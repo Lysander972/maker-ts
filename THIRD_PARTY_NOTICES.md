@@ -23,3 +23,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+# OpenFastTrace
+
+OpenFastTrace 4.12.1 standalone JAR is used as the requirements-traceability CLI.
+
+- Upstream source and GPL-3.0 license: https://github.com/itsallcode/openfasttrace/tree/4.12.1
+- Release: https://github.com/itsallcode/openfasttrace/releases/tag/4.12.1
+- Artifact: `tools/openfasttrace/openfasttrace-4.12.1.jar`
+- SHA-256: `c2fada67389e8af202d60c78bf007c8134d3b96a735705d05f52b56993eec529`

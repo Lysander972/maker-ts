@@ -4,9 +4,11 @@
 
 TapTap Maker MCP 初始化的游戏项目集中放在 [`workspaces/`](workspaces/README.md)，与工具链源码隔离。
 
+需求基线与验证追踪使用 OpenFastTrace，统一维护在 [`requirements/requirements.md`](requirements/requirements.md)。行为验证继续使用普通 `node:test` 测试。
+
 ## 本地运行
 
-使用 Node.js 24.11.1 和 npm 11.6.2。在仓库根目录执行以下命令。
+使用 Node.js 24.11.1、npm 11.6.2 和 Java 21。在仓库根目录执行以下命令。
 
 ```powershell
 npm ci
@@ -19,7 +21,7 @@ npm run hooks:install
 
 `npm run check -- --project ./author --game-entry src/main.ts` 会读取指定目录的 tsconfig.json，游戏入口相对于该目录解析。省略入口时仅执行工程检查。工具本身的源码在 `src`，Maker 的 `scripts` 和 `assets` 由项目单独管理。
 
-`hooks:install` 将当前仓库的 core.hooksPath 设为 .githooks。提交前从 Git 暂存树提取 src、package.json 和 tsconfig.json，使用本地已安装的依赖运行同一个 check。CI 在干净检出后执行 npm ci、检查和测试。
+`npm test` 先运行固定版本 OpenFastTrace 的需求追踪报告，再执行普通 `node:test` 套件。`hooks:install` 将当前仓库的 core.hooksPath 设为 .githooks。提交前从 Git 暂存树提取 src、package.json 和 tsconfig.json，使用本地已安装的依赖运行同一个 check。CI 在干净检出后安装 Node.js 与 Java，再执行 npm ci、检查和测试。
 
 ## 通用规则检查
 
@@ -53,4 +55,4 @@ npm test
 
 2026-12-17 本地验收通过。107 个样本的通用规则编号及次数、含环图可达集合与原仓一致。独立目录完成 npm ci、自检和 6 组测试。提交钩子通过暂存区与工作区分离试验，暂存违规时报告 `src/inspection/probe.ts:1:17 TK038`，只在工作区违规时放行。
 
-阶段 A 使用 `workspaces/maker-empty/` 作为 Maker 项目目录。在该目录准备最小项目和 Runtime，再验证 TS 类编译为 Lua 后与原生模块互调、状态更新及截图。
+阶段 A 使用 `workspaces/maker-empty/` 作为 Maker 项目目录。在该目录准备最小项目和 Runtime，将 TS 类单向编译为 Lua。编译允许丢失类型标注、注释等源码信息。生成的 Lua 调用引擎的 Lua API，运行断言验证页面状态并保存截图。

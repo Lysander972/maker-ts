@@ -113,6 +113,7 @@ test('transitive layer violations, cycles, re-exports and Node imports retain th
   )
 })
 
+// [utest->req~cli-check-diagnostics~1]
 test('CLI and service agree on file, rule, line, column, remediation and exit status', async (t) => {
   const root = project(t, {
     'sample.ts':
