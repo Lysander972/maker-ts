@@ -12,8 +12,8 @@ export interface AchievementError {
   message: string
 }
 export interface AchievementCallbacks {
-  onSuccess?: (result: AchievementResult) => unknown
-  onFailure?: (code: number, error: AchievementError) => unknown
+  onSuccess?: (result: AchievementResult) => void
+  onFailure?: (code: number, error: AchievementError) => void
 }
 export interface SDK {
   SetAchievementToastEnabled(enabled: boolean): void
@@ -22,15 +22,15 @@ export interface SDK {
   IncrementAchievement(achievementId: string, steps: number): void
   RegisterAchievementListener(listener: AchievementCallbacks): void
   UnregisterAchievementListener(): void
-  ShowRewardVideoAd(callback: (result: RewardVideoAdResult) => unknown): boolean
+  ShowRewardVideoAd(callback: (result: RewardVideoAdResult) => void): boolean
   VibrateShort(type?: 'light' | 'medium' | 'heavy'): boolean
   VibrateLong(): boolean
   GetNativeExitMenuRect(): NativeExitMenuRect | undefined
-  LogEvent(self: SDK, name: string, callback: (code: number, message: string) => unknown): boolean
+  LogEvent(name: string, callback: (code: number, message: string) => void): boolean
   LogEvent(
     name: string,
-    properties?: Readonly<Record<string, unknown>>,
-    callback?: (code: number, message: string) => unknown,
+    properties?: Record<string, string | number | boolean>,
+    callback?: (code: number, message: string) => void,
   ): boolean
   LeaderboardCollection: LeaderboardCollectionEnum
   OpenLeaderboard(
@@ -536,9 +536,9 @@ export declare const AnimationState: {
   (model: AnimatedModel, animation: Animation): AnimationState
   (node: Node, animation: Animation): AnimationState
   (): AnimationState
-  'new'(self: AnimationState, model: AnimatedModel, animation: Animation): AnimationState
   'new'(model: AnimatedModel, animation: Animation): AnimationState
-  'new'(self: AnimationState, node: Node, animation: Animation): AnimationState
+  'new'(model: AnimatedModel, animation: Animation): AnimationState
+  'new'(node: Node, animation: Animation): AnimationState
   'new'(node: Node, animation: Animation): AnimationState
   'new'(): AnimationState
 }
@@ -883,17 +883,34 @@ export interface AudioBuffer extends Omit<
     attack?: number,
   ): AudioBuffer
   AddGrains(
-    options: Readonly<Record<string, unknown>> | undefined,
+    options:
+      | {
+          from?: number
+          to?: number
+          fall?: number
+          minLength?: number
+          maxLength?: number
+          minGain?: number
+          maxGain?: number
+          gainCurve?: number
+          gainDecay?: number
+          decay?: number
+          wrap?: boolean
+        }
+      | undefined,
     random: RandomGenerator,
     count: number,
   ): AudioBuffer
   Biquad(
     frequency: number | AudioBuffer,
     q: number | AudioBuffer | undefined,
-    options: Readonly<Record<string, unknown>> | undefined,
+    options: { interval?: number; passes?: number } | undefined,
     type: BiquadType,
   ): AudioBuffer
-  OnePole(frequency: number | AudioBuffer, options?: Readonly<Record<string, unknown>>): AudioBuffer
+  OnePole(
+    frequency: number | AudioBuffer,
+    options?: { interval?: number; initial?: number },
+  ): AudioBuffer
   Decay(tau: number, attack?: number): AudioBuffer
   Fade(inSeconds: number, outSeconds: number): AudioBuffer
   SoftClip(drive: number): AudioBuffer
@@ -904,7 +921,7 @@ export interface AudioBuffer extends Omit<
 export declare const AudioBuffer: {
   (sampleRate: number, seconds: number): AudioBuffer
   (): AudioBuffer
-  'new'(self: AudioBuffer, sampleRate: number, seconds: number): AudioBuffer
+  'new'(sampleRate: number, seconds: number): AudioBuffer
   'new'(sampleRate: number, seconds: number): AudioBuffer
   'new'(): AudioBuffer
 }
@@ -927,7 +944,7 @@ export interface AudioGainEffect extends Omit<AudioEffect, 'gain' | 'SetGain' | 
 export declare const AudioGainEffect: {
   (gain?: number): AudioGainEffect
   (): AudioGainEffect
-  'new'(self: AudioGainEffect, gain?: number): AudioGainEffect
+  'new'(gain?: number): AudioGainEffect
   'new'(gain?: number): AudioGainEffect
   'new'(): AudioGainEffect
 }
@@ -1003,7 +1020,7 @@ export interface AudioSoftClipEffect extends Omit<
 export declare const AudioSoftClipEffect: {
   (threshold?: number): AudioSoftClipEffect
   (): AudioSoftClipEffect
-  'new'(self: AudioSoftClipEffect, threshold?: number): AudioSoftClipEffect
+  'new'(threshold?: number): AudioSoftClipEffect
   'new'(threshold?: number): AudioSoftClipEffect
   'new'(): AudioSoftClipEffect
 }
@@ -1135,7 +1152,7 @@ export interface AnimationBlendWeight {
 export declare const AnimationBlendWeight: {
   (path: string, w: number, s?: number): AnimationBlendWeight
   (): AnimationBlendWeight
-  'new'(self: AnimationBlendWeight, path: string, w: number, s?: number): AnimationBlendWeight
+  'new'(path: string, w: number, s?: number): AnimationBlendWeight
   'new'(path: string, w: number, s?: number): AnimationBlendWeight
   'new'(): AnimationBlendWeight
 }
@@ -1280,19 +1297,19 @@ export declare const BoundingBox: {
   (poly: Polyhedron): BoundingBox
   (sphere: Sphere): BoundingBox
   (): BoundingBox
-  'new'(self: BoundingBox, box: BoundingBox): BoundingBox
   'new'(box: BoundingBox): BoundingBox
-  'new'(self: BoundingBox, rect: Rect): BoundingBox
+  'new'(box: BoundingBox): BoundingBox
   'new'(rect: Rect): BoundingBox
-  'new'(self: BoundingBox, min: Vector3, max: Vector3): BoundingBox
+  'new'(rect: Rect): BoundingBox
   'new'(min: Vector3, max: Vector3): BoundingBox
-  'new'(self: BoundingBox, min: number, max: number): BoundingBox
+  'new'(min: Vector3, max: Vector3): BoundingBox
   'new'(min: number, max: number): BoundingBox
-  'new'(self: BoundingBox, frustum: Frustum): BoundingBox
+  'new'(min: number, max: number): BoundingBox
   'new'(frustum: Frustum): BoundingBox
-  'new'(self: BoundingBox, poly: Polyhedron): BoundingBox
+  'new'(frustum: Frustum): BoundingBox
   'new'(poly: Polyhedron): BoundingBox
-  'new'(self: BoundingBox, sphere: Sphere): BoundingBox
+  'new'(poly: Polyhedron): BoundingBox
+  'new'(sphere: Sphere): BoundingBox
   'new'(sphere: Sphere): BoundingBox
   'new'(): BoundingBox
 }
@@ -1823,9 +1840,9 @@ export declare const CheckBox: { (): CheckBox; 'new'(): CheckBox }
 export interface ClientCloudRankItem {
   userId: number
   player: number
-  iscore: Readonly<Record<string, unknown>>
-  score: Readonly<Record<string, unknown>>
-  sscore: Readonly<Record<string, unknown>>
+  iscore: Record<string, number>
+  score: Record<string, unknown>
+  sscore: Record<string, string>
 }
 export interface ClientCloudBatchGet {
   Key(key: string): ClientCloudBatchGet
@@ -1849,7 +1866,7 @@ export interface ClientCloud {
   ): [string | undefined, string | undefined]
   LoadScene(
     slot: string,
-    options?: unknown,
+    options?: Record<string | number, unknown>,
     events?: CloudSceneLoadEvents,
   ): [string | undefined, string | undefined]
   Get(key: string, events: ScoreEvents): void
@@ -1859,13 +1876,12 @@ export interface ClientCloud {
   BatchGet(): ClientCloudBatchGet
   BatchSet(): ClientCloudBatchSet
   GetRankList(
-    self: ClientCloud,
     key: string,
     start: number,
     count: number,
     events: ScoreEvents,
     ...args: string[]
-  ): unknown
+  ): void
   GetRankList(
     key: string,
     start: number,
@@ -1888,12 +1904,12 @@ export interface CloudSceneSaveOptions {
   blockSize?: number
 }
 export interface CloudSceneSaveEvents {
-  ok?: (info: CloudSceneInfo) => unknown
-  error?: (code: string, reason: string) => unknown
+  ok?: (info: CloudSceneInfo) => void
+  error?: (code: string, reason: string) => void
 }
 export interface CloudSceneLoadEvents {
-  ok?: (scene: Scene, data: unknown, info: CloudSceneInfo) => unknown
-  error?: (code: string, reason: string) => unknown
+  ok?: (scene: Scene, data: unknown, info: CloudSceneInfo) => void
+  error?: (code: string, reason: string) => void
 }
 export declare const clientCloud: ClientCloud
 export declare const clientScore: ClientCloud
@@ -2246,13 +2262,13 @@ export declare const Color: {
   (r: number, g: number, b: number): Color
   (r: number, g: number, b: number, a: number): Color
   (): Color
-  'new'(self: Color, color: Color): Color
   'new'(color: Color): Color
-  'new'(self: Color, color: Color, a: number): Color
+  'new'(color: Color): Color
   'new'(color: Color, a: number): Color
-  'new'(self: Color, r: number, g: number, b: number): Color
+  'new'(color: Color, a: number): Color
   'new'(r: number, g: number, b: number): Color
-  'new'(self: Color, r: number, g: number, b: number, a: number): Color
+  'new'(r: number, g: number, b: number): Color
+  'new'(r: number, g: number, b: number, a: number): Color
   'new'(r: number, g: number, b: number, a: number): Color
   'new'(): Color
 }
@@ -2318,9 +2334,16 @@ export interface Component extends Omit<
   enabledEffective: boolean
   node: Node
   scene: Scene
-  GetComponent(
-    ...args: Parameters<__union_func__type_str__ret_ComponentT>
-  ): ReturnType<__union_func__type_str__ret_ComponentT>
+  GetComponent<
+    K extends Parameters<__union_func__type_str__ret_ComponentT>[0],
+    F extends Extract<
+      __union_func__type_str__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<__union_func__type_str__ret_ComponentT, (type: K, ...args: never[]) => unknown>,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
   SetEnabled(enable: boolean): undefined
   Remove(): undefined
   Dispose(): undefined
@@ -2396,7 +2419,7 @@ export interface ComputeDispatch extends Omit<
       | IntVector3
       | Matrix3
       | Matrix4
-      | unknown
+      | Record<string | number, unknown>
       | VectorBuffer
       | Variant,
     name: string,
@@ -4074,7 +4097,12 @@ export interface Drawable extends Omit<
     value: boolean | number | Vector2 | Vector3 | Vector4 | Color | IntVector2 | IntVector3,
     name: string,
   ): undefined
-  SetInstanceShaderParameters(values: Readonly<Record<string, unknown>>): undefined
+  SetInstanceShaderParameters(
+    values: Record<
+      string,
+      boolean | number | Vector2 | Vector3 | Vector4 | Color | IntVector2 | IntVector3
+    >,
+  ): undefined
   GetInstanceShaderParameter(name: string): Variant
   ClearInstanceShaderParameter(name: string): undefined
   ClearInstanceShaderParameters(): undefined
@@ -4571,29 +4599,29 @@ export type KnownEventName =
   | 'WorldPartitionReady'
 export interface AnimationAllStoppingEventEventData {
   Node: VariantWithPtr
-  GetPtr(self: AnimationAllStoppingEventEventData, field: 'Node'): AnimationState
+  GetPtr(field: 'Node'): AnimationState
 }
 export interface AnimationControllerPostUpdateEventData {
   Node: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: AnimationControllerPostUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: AnimationControllerPostUpdateEventData, field: 'Node'): Node
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Node'): Node
 }
 export interface AnimationControllerPreUpdateEventData {
   Node: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: AnimationControllerPreUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: AnimationControllerPreUpdateEventData, field: 'Node'): Node
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Node'): Node
 }
 export interface AnimationFinishedEventData {
   Node: VariantWithPtr
   Animation: VariantWithPtr
   Name: VariantWithString
   Looped: VariantWithBool
-  GetBool(self: AnimationFinishedEventData, field: 'Looped'): boolean
-  GetPtr(self: AnimationFinishedEventData, field: 'Node'): Node
-  GetPtr(self: AnimationFinishedEventData, field: 'Animation'): Animation
-  GetString(self: AnimationFinishedEventData, field: 'Name'): string
+  GetBool(field: 'Looped'): boolean
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Animation'): Animation
+  GetString(field: 'Name'): string
 }
 export interface AnimationFinishedEventExEventData {
   Node: VariantWithPtr
@@ -4604,24 +4632,24 @@ export interface AnimationFinishedEventExEventData {
   Animation: VariantWithPtr
   Name: VariantWithString
   Looped: VariantWithBool
-  GetBool(self: AnimationFinishedEventExEventData, field: 'Completed'): boolean
-  GetBool(self: AnimationFinishedEventExEventData, field: 'Looped'): boolean
-  GetPtr(self: AnimationFinishedEventExEventData, field: 'Node'): Node
-  GetPtr(self: AnimationFinishedEventExEventData, field: 'State'): AnimationState
-  GetPtr(self: AnimationFinishedEventExEventData, field: 'Animation'): Animation
-  GetString(self: AnimationFinishedEventExEventData, field: 'Name'): string
-  GetStringHash(self: AnimationFinishedEventExEventData, field: 'HandleHash'): StringHash
-  GetStringHash(self: AnimationFinishedEventExEventData, field: 'NameHash'): StringHash
+  GetBool(field: 'Completed'): boolean
+  GetBool(field: 'Looped'): boolean
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'State'): AnimationState
+  GetPtr(field: 'Animation'): Animation
+  GetString(field: 'Name'): string
+  GetStringHash(field: 'HandleHash'): StringHash
+  GetStringHash(field: 'NameHash'): StringHash
 }
 export interface AnimationSuppressedEventEventData {
   Node: VariantWithPtr
   HandleHash: VariantWithStringHash
   NameHash: VariantWithStringHash
   Occluded: VariantWithBool
-  GetBool(self: AnimationSuppressedEventEventData, field: 'Occluded'): boolean
-  GetPtr(self: AnimationSuppressedEventEventData, field: 'Node'): Node
-  GetStringHash(self: AnimationSuppressedEventEventData, field: 'HandleHash'): StringHash
-  GetStringHash(self: AnimationSuppressedEventEventData, field: 'NameHash'): StringHash
+  GetBool(field: 'Occluded'): boolean
+  GetPtr(field: 'Node'): Node
+  GetStringHash(field: 'HandleHash'): StringHash
+  GetStringHash(field: 'NameHash'): StringHash
 }
 export interface AnimationTriggerEventData {
   Node: VariantWithPtr
@@ -4629,16 +4657,16 @@ export interface AnimationTriggerEventData {
   Name: VariantWithString
   Time: VariantWithFloat
   Data: Variant
-  GetFloat(self: AnimationTriggerEventData, field: 'Time'): number
-  GetPtr(self: AnimationTriggerEventData, field: 'Node'): Node
-  GetPtr(self: AnimationTriggerEventData, field: 'Animation'): Animation
-  GetString(self: AnimationTriggerEventData, field: 'Name'): string
+  GetFloat(field: 'Time'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Animation'): Animation
+  GetString(field: 'Name'): string
 }
 export interface AnimationUpdateEventData {
   Scene: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: AnimationUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: AnimationUpdateEventData, field: 'Scene'): Scene
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface AppDidEnterBackgroundEventData {}
 export interface AppDidEnterForebackgroundEventData {}
@@ -4649,12 +4677,12 @@ export interface AppWillEnterForegroundEventData {}
 export interface AsyncExecFinishedEventData {
   RequestID: VariantWithInt
   ExitCode: VariantWithInt
-  GetInt(self: AsyncExecFinishedEventData, field: 'RequestID'): number
-  GetInt(self: AsyncExecFinishedEventData, field: 'ExitCode'): number
+  GetInt(field: 'RequestID'): number
+  GetInt(field: 'ExitCode'): number
 }
 export interface AsyncLoadFinishedEventData {
   Scene: VariantWithPtr
-  GetPtr(self: AsyncLoadFinishedEventData, field: 'Scene'): Scene
+  GetPtr(field: 'Scene'): Scene
 }
 export interface AsyncLoadProgressEventData {
   Scene: VariantWithPtr
@@ -4663,51 +4691,51 @@ export interface AsyncLoadProgressEventData {
   TotalNodes: VariantWithInt
   LoadedResources: VariantWithInt
   TotalResources: VariantWithInt
-  GetFloat(self: AsyncLoadProgressEventData, field: 'Progress'): number
-  GetInt(self: AsyncLoadProgressEventData, field: 'LoadedNodes'): number
-  GetInt(self: AsyncLoadProgressEventData, field: 'TotalNodes'): number
-  GetInt(self: AsyncLoadProgressEventData, field: 'LoadedResources'): number
-  GetInt(self: AsyncLoadProgressEventData, field: 'TotalResources'): number
-  GetPtr(self: AsyncLoadProgressEventData, field: 'Scene'): Scene
+  GetFloat(field: 'Progress'): number
+  GetInt(field: 'LoadedNodes'): number
+  GetInt(field: 'TotalNodes'): number
+  GetInt(field: 'LoadedResources'): number
+  GetInt(field: 'TotalResources'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface AttributeAnimationAddedEventData {
   ObjectAnimation: VariantWithPtr
   AttributeAnimationName: VariantWithString
-  GetPtr(self: AttributeAnimationAddedEventData, field: 'ObjectAnimation'): ObjectAnimation
-  GetString(self: AttributeAnimationAddedEventData, field: 'AttributeAnimationName'): string
+  GetPtr(field: 'ObjectAnimation'): ObjectAnimation
+  GetString(field: 'AttributeAnimationName'): string
 }
 export interface AttributeAnimationRemovedEventData {
   ObjectAnimation: VariantWithPtr
   AttributeAnimationName: VariantWithString
-  GetPtr(self: AttributeAnimationRemovedEventData, field: 'ObjectAnimation'): ObjectAnimation
-  GetString(self: AttributeAnimationRemovedEventData, field: 'AttributeAnimationName'): string
+  GetPtr(field: 'ObjectAnimation'): ObjectAnimation
+  GetString(field: 'AttributeAnimationName'): string
 }
 export interface AttributeAnimationUpdateEventData {
   Scene: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: AttributeAnimationUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: AttributeAnimationUpdateEventData, field: 'Scene'): Scene
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface BeforeBeginFrameEventData {
   FrameNumber: VariantWithInt
   TimeStep: VariantWithFloat
-  GetFloat(self: BeforeBeginFrameEventData, field: 'TimeStep'): number
-  GetInt(self: BeforeBeginFrameEventData, field: 'FrameNumber'): number
+  GetFloat(field: 'TimeStep'): number
+  GetInt(field: 'FrameNumber'): number
 }
 export interface BeforeRestartGameEventData {}
 export interface BeginAllViewRenderEventData {}
 export interface BeginFrameEventData {
   FrameNumber: VariantWithInt
   TimeStep: VariantWithFloat
-  GetFloat(self: BeginFrameEventData, field: 'TimeStep'): number
-  GetInt(self: BeginFrameEventData, field: 'FrameNumber'): number
+  GetFloat(field: 'TimeStep'): number
+  GetInt(field: 'FrameNumber'): number
 }
 export interface BeginRenderingEventData {}
 export interface BeginReplayFrameEventData {
   FrameNumber: VariantWithInt
   TimeStep: VariantWithFloat
-  GetFloat(self: BeginReplayFrameEventData, field: 'TimeStep'): number
-  GetInt(self: BeginReplayFrameEventData, field: 'FrameNumber'): number
+  GetFloat(field: 'TimeStep'): number
+  GetInt(field: 'FrameNumber'): number
 }
 export interface BeginViewRenderEventData {
   View: VariantWithPtr
@@ -4715,11 +4743,11 @@ export interface BeginViewRenderEventData {
   Surface: VariantWithPtr
   Scene: VariantWithPtr
   Camera: VariantWithPtr
-  GetPtr(self: BeginViewRenderEventData, field: 'View'): View
-  GetPtr(self: BeginViewRenderEventData, field: 'Texture'): Texture
-  GetPtr(self: BeginViewRenderEventData, field: 'Surface'): RenderSurface
-  GetPtr(self: BeginViewRenderEventData, field: 'Scene'): Scene
-  GetPtr(self: BeginViewRenderEventData, field: 'Camera'): Camera
+  GetPtr(field: 'View'): View
+  GetPtr(field: 'Texture'): Texture
+  GetPtr(field: 'Surface'): RenderSurface
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Camera'): Camera
 }
 export interface BeginViewUpdateEventData {
   View: VariantWithPtr
@@ -4727,15 +4755,15 @@ export interface BeginViewUpdateEventData {
   Surface: VariantWithPtr
   Scene: VariantWithPtr
   Camera: VariantWithPtr
-  GetPtr(self: BeginViewUpdateEventData, field: 'View'): View
-  GetPtr(self: BeginViewUpdateEventData, field: 'Texture'): Texture
-  GetPtr(self: BeginViewUpdateEventData, field: 'Surface'): RenderSurface
-  GetPtr(self: BeginViewUpdateEventData, field: 'Scene'): Scene
-  GetPtr(self: BeginViewUpdateEventData, field: 'Camera'): Camera
+  GetPtr(field: 'View'): View
+  GetPtr(field: 'Texture'): Texture
+  GetPtr(field: 'Surface'): RenderSurface
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Camera'): Camera
 }
 export interface BoneHierarchyCreatedEventData {
   Node: VariantWithPtr
-  GetPtr(self: BoneHierarchyCreatedEventData, field: 'Node'): Node
+  GetPtr(field: 'Node'): Node
 }
 export interface ChangeLanguageEventData {}
 export interface ClickEventData {
@@ -4745,12 +4773,12 @@ export interface ClickEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: ClickEventData, field: 'X'): number
-  GetInt(self: ClickEventData, field: 'Y'): number
-  GetInt(self: ClickEventData, field: 'Button'): number
-  GetInt(self: ClickEventData, field: 'Buttons'): number
-  GetInt(self: ClickEventData, field: 'Qualifiers'): number
-  GetPtr(self: ClickEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ClickEndEventData {
   Element: VariantWithPtr
@@ -4760,82 +4788,82 @@ export interface ClickEndEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: ClickEndEventData, field: 'X'): number
-  GetInt(self: ClickEndEventData, field: 'Y'): number
-  GetInt(self: ClickEndEventData, field: 'Button'): number
-  GetInt(self: ClickEndEventData, field: 'Buttons'): number
-  GetInt(self: ClickEndEventData, field: 'Qualifiers'): number
-  GetPtr(self: ClickEndEventData, field: 'Element'): UIElement
-  GetPtr(self: ClickEndEventData, field: 'BeginElement'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
+  GetPtr(field: 'BeginElement'): UIElement
 }
 export interface ClientConnectedEventData {
   Connection: VariantWithPtr
-  GetPtr(self: ClientConnectedEventData, field: 'Connection'): Connection
+  GetPtr(field: 'Connection'): Connection
 }
 export interface ClientDisconnectedEventData {
   Connection: VariantWithPtr
-  GetPtr(self: ClientDisconnectedEventData, field: 'Connection'): Connection
+  GetPtr(field: 'Connection'): Connection
 }
 export interface ClientIdentityEventData {
   Connection: VariantWithPtr
   Allow: VariantWithBool
-  GetBool(self: ClientIdentityEventData, field: 'Allow'): boolean
-  GetPtr(self: ClientIdentityEventData, field: 'Connection'): Connection
+  GetBool(field: 'Allow'): boolean
+  GetPtr(field: 'Connection'): Connection
 }
 export interface ClientIdentityAcceptedEventData {
   Connection: VariantWithPtr
-  GetPtr(self: ClientIdentityAcceptedEventData, field: 'Connection'): Connection
+  GetPtr(field: 'Connection'): Connection
 }
 export interface ClientSceneLoadedEventData {
   Connection: VariantWithPtr
-  GetPtr(self: ClientSceneLoadedEventData, field: 'Connection'): Connection
+  GetPtr(field: 'Connection'): Connection
 }
 export interface ComponentAddedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
   Component: VariantWithPtr
-  GetPtr(self: ComponentAddedEventData, field: 'Scene'): Scene
-  GetPtr(self: ComponentAddedEventData, field: 'Node'): Node
-  GetPtr(self: ComponentAddedEventData, field: 'Component'): Component
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Component'): Component
 }
 export interface ComponentClonedEventData {
   Scene: VariantWithPtr
   Component: VariantWithPtr
   CloneComponent: VariantWithPtr
-  GetPtr(self: ComponentClonedEventData, field: 'Scene'): Scene
-  GetPtr(self: ComponentClonedEventData, field: 'Component'): Component
-  GetPtr(self: ComponentClonedEventData, field: 'CloneComponent'): Component
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Component'): Component
+  GetPtr(field: 'CloneComponent'): Component
 }
 export interface ComponentEnabledChangedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
   Component: VariantWithPtr
-  GetPtr(self: ComponentEnabledChangedEventData, field: 'Scene'): Scene
-  GetPtr(self: ComponentEnabledChangedEventData, field: 'Node'): Node
-  GetPtr(self: ComponentEnabledChangedEventData, field: 'Component'): Component
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Component'): Component
 }
 export interface ComponentRemovedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
   Component: VariantWithPtr
-  GetPtr(self: ComponentRemovedEventData, field: 'Scene'): Scene
-  GetPtr(self: ComponentRemovedEventData, field: 'Node'): Node
-  GetPtr(self: ComponentRemovedEventData, field: 'Component'): Component
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Component'): Component
 }
 export interface ComputeDispatchFailedEventData {
   Shader: VariantWithString
   Sequence: VariantWithInt
   Error: VariantWithString
-  GetInt(self: ComputeDispatchFailedEventData, field: 'Sequence'): number
-  GetString(self: ComputeDispatchFailedEventData, field: 'Shader'): string
-  GetString(self: ComputeDispatchFailedEventData, field: 'Error'): string
+  GetInt(field: 'Sequence'): number
+  GetString(field: 'Shader'): string
+  GetString(field: 'Error'): string
 }
 export interface ConnectFailedEventData {}
 export interface ConsoleCommandEventData {
   Command: VariantWithString
   Id: VariantWithString
-  GetString(self: ConsoleCommandEventData, field: 'Command'): string
-  GetString(self: ConsoleCommandEventData, field: 'Id'): string
+  GetString(field: 'Command'): string
+  GetString(field: 'Id'): string
 }
 export interface CrowdAgentFailureEventData {
   Node: VariantWithPtr
@@ -4844,12 +4872,12 @@ export interface CrowdAgentFailureEventData {
   Velocity: VariantWithVector3
   CrowdAgentState: VariantWithInt
   CrowdTargetState: VariantWithInt
-  GetInt(self: CrowdAgentFailureEventData, field: 'CrowdAgentState'): number
-  GetInt(self: CrowdAgentFailureEventData, field: 'CrowdTargetState'): number
-  GetPtr(self: CrowdAgentFailureEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentFailureEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentFailureEventData, field: 'Position'): Vector3
-  GetVector3(self: CrowdAgentFailureEventData, field: 'Velocity'): Vector3
+  GetInt(field: 'CrowdAgentState'): number
+  GetInt(field: 'CrowdTargetState'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
+  GetVector3(field: 'Velocity'): Vector3
 }
 export interface CrowdAgentFormationEventData {
   Node: VariantWithPtr
@@ -4857,11 +4885,11 @@ export interface CrowdAgentFormationEventData {
   Index: VariantWithInt
   Size: VariantWithInt
   Position: VariantWithVector3
-  GetInt(self: CrowdAgentFormationEventData, field: 'Index'): number
-  GetInt(self: CrowdAgentFormationEventData, field: 'Size'): number
-  GetPtr(self: CrowdAgentFormationEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentFormationEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentFormationEventData, field: 'Position'): Vector3
+  GetInt(field: 'Index'): number
+  GetInt(field: 'Size'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
 }
 export interface CrowdAgentNodeFailureEventData {
   Node: VariantWithPtr
@@ -4870,12 +4898,12 @@ export interface CrowdAgentNodeFailureEventData {
   Velocity: VariantWithVector3
   CrowdAgentState: VariantWithInt
   CrowdTargetState: VariantWithInt
-  GetInt(self: CrowdAgentNodeFailureEventData, field: 'CrowdAgentState'): number
-  GetInt(self: CrowdAgentNodeFailureEventData, field: 'CrowdTargetState'): number
-  GetPtr(self: CrowdAgentNodeFailureEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentNodeFailureEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentNodeFailureEventData, field: 'Position'): Vector3
-  GetVector3(self: CrowdAgentNodeFailureEventData, field: 'Velocity'): Vector3
+  GetInt(field: 'CrowdAgentState'): number
+  GetInt(field: 'CrowdTargetState'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
+  GetVector3(field: 'Velocity'): Vector3
 }
 export interface CrowdAgentNodeFormationEventData {
   Node: VariantWithPtr
@@ -4883,11 +4911,11 @@ export interface CrowdAgentNodeFormationEventData {
   Index: VariantWithInt
   Size: VariantWithInt
   Position: VariantWithVector3
-  GetInt(self: CrowdAgentNodeFormationEventData, field: 'Index'): number
-  GetInt(self: CrowdAgentNodeFormationEventData, field: 'Size'): number
-  GetPtr(self: CrowdAgentNodeFormationEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentNodeFormationEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentNodeFormationEventData, field: 'Position'): Vector3
+  GetInt(field: 'Index'): number
+  GetInt(field: 'Size'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
 }
 export interface CrowdAgentNodeRepositionEventData {
   Node: VariantWithPtr
@@ -4896,12 +4924,12 @@ export interface CrowdAgentNodeRepositionEventData {
   Velocity: VariantWithVector3
   Arrived: VariantWithBool
   TimeStep: VariantWithFloat
-  GetBool(self: CrowdAgentNodeRepositionEventData, field: 'Arrived'): boolean
-  GetFloat(self: CrowdAgentNodeRepositionEventData, field: 'TimeStep'): number
-  GetPtr(self: CrowdAgentNodeRepositionEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentNodeRepositionEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentNodeRepositionEventData, field: 'Position'): Vector3
-  GetVector3(self: CrowdAgentNodeRepositionEventData, field: 'Velocity'): Vector3
+  GetBool(field: 'Arrived'): boolean
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
+  GetVector3(field: 'Velocity'): Vector3
 }
 export interface CrowdAgentNodeStateChangedEventData {
   Node: VariantWithPtr
@@ -4910,12 +4938,12 @@ export interface CrowdAgentNodeStateChangedEventData {
   Velocity: VariantWithVector3
   CrowdAgentState: VariantWithInt
   CrowdTargetState: VariantWithInt
-  GetInt(self: CrowdAgentNodeStateChangedEventData, field: 'CrowdAgentState'): number
-  GetInt(self: CrowdAgentNodeStateChangedEventData, field: 'CrowdTargetState'): number
-  GetPtr(self: CrowdAgentNodeStateChangedEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentNodeStateChangedEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentNodeStateChangedEventData, field: 'Position'): Vector3
-  GetVector3(self: CrowdAgentNodeStateChangedEventData, field: 'Velocity'): Vector3
+  GetInt(field: 'CrowdAgentState'): number
+  GetInt(field: 'CrowdTargetState'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
+  GetVector3(field: 'Velocity'): Vector3
 }
 export interface CrowdAgentRepositionEventData {
   Node: VariantWithPtr
@@ -4924,12 +4952,12 @@ export interface CrowdAgentRepositionEventData {
   Velocity: VariantWithVector3
   Arrived: VariantWithBool
   TimeStep: VariantWithFloat
-  GetBool(self: CrowdAgentRepositionEventData, field: 'Arrived'): boolean
-  GetFloat(self: CrowdAgentRepositionEventData, field: 'TimeStep'): number
-  GetPtr(self: CrowdAgentRepositionEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentRepositionEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentRepositionEventData, field: 'Position'): Vector3
-  GetVector3(self: CrowdAgentRepositionEventData, field: 'Velocity'): Vector3
+  GetBool(field: 'Arrived'): boolean
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
+  GetVector3(field: 'Velocity'): Vector3
 }
 export interface CrowdAgentStateChangedEventData {
   Node: VariantWithPtr
@@ -4938,12 +4966,12 @@ export interface CrowdAgentStateChangedEventData {
   Velocity: VariantWithVector3
   CrowdAgentState: VariantWithInt
   CrowdTargetState: VariantWithInt
-  GetInt(self: CrowdAgentStateChangedEventData, field: 'CrowdAgentState'): number
-  GetInt(self: CrowdAgentStateChangedEventData, field: 'CrowdTargetState'): number
-  GetPtr(self: CrowdAgentStateChangedEventData, field: 'Node'): Node
-  GetPtr(self: CrowdAgentStateChangedEventData, field: 'CrowdAgent'): CrowdAgent
-  GetVector3(self: CrowdAgentStateChangedEventData, field: 'Position'): Vector3
-  GetVector3(self: CrowdAgentStateChangedEventData, field: 'Velocity'): Vector3
+  GetInt(field: 'CrowdAgentState'): number
+  GetInt(field: 'CrowdTargetState'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CrowdAgent'): CrowdAgent
+  GetVector3(field: 'Position'): Vector3
+  GetVector3(field: 'Velocity'): Vector3
 }
 export interface CustomValueEventData {}
 export interface DbCursorEventData {
@@ -4954,23 +4982,23 @@ export interface DbCursorEventData {
   ColHeaders: VariantWithStringVector
   Filter: VariantWithBool
   Abort: VariantWithBool
-  GetBool(self: DbCursorEventData, field: 'Filter'): boolean
-  GetBool(self: DbCursorEventData, field: 'Abort'): boolean
-  GetInt(self: DbCursorEventData, field: 'NumCols'): number
-  GetPtr(self: DbCursorEventData, field: 'DbConnection'): DbConnection
-  GetString(self: DbCursorEventData, field: 'SQL'): string
-  GetStringVector(self: DbCursorEventData, field: 'ColHeaders'): ReadonlyArray<string>
-  GetVariantVector(self: DbCursorEventData, field: 'ColValues'): ReadonlyArray<Variant>
+  GetBool(field: 'Filter'): boolean
+  GetBool(field: 'Abort'): boolean
+  GetInt(field: 'NumCols'): number
+  GetPtr(field: 'DbConnection'): DbConnection
+  GetString(field: 'SQL'): string
+  GetStringVector(field: 'ColHeaders'): ReadonlyArray<string>
+  GetVariantVector(field: 'ColValues'): ReadonlyArray<Variant>
 }
 export interface DefocusedEventData {
   Element: VariantWithPtr
-  GetPtr(self: DefocusedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface DeviceLostEventData {}
 export interface DeviceResetEventData {}
 export interface DiskQuotaExceededEventData {
   Path: VariantWithString
-  GetString(self: DiskQuotaExceededEventData, field: 'Path'): string
+  GetString(field: 'Path'): string
 }
 export interface DoubleClickEventData {
   Element: VariantWithPtr
@@ -4981,14 +5009,14 @@ export interface DoubleClickEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: DoubleClickEventData, field: 'X'): number
-  GetInt(self: DoubleClickEventData, field: 'Y'): number
-  GetInt(self: DoubleClickEventData, field: 'XBegin'): number
-  GetInt(self: DoubleClickEventData, field: 'YBegin'): number
-  GetInt(self: DoubleClickEventData, field: 'Button'): number
-  GetInt(self: DoubleClickEventData, field: 'Buttons'): number
-  GetInt(self: DoubleClickEventData, field: 'Qualifiers'): number
-  GetPtr(self: DoubleClickEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'XBegin'): number
+  GetInt(field: 'YBegin'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface DragBeginEventData {
   Element: VariantWithPtr
@@ -4998,13 +5026,13 @@ export interface DragBeginEventData {
   ElementY: VariantWithInt
   Buttons: VariantWithInt
   NumButtons: VariantWithInt
-  GetInt(self: DragBeginEventData, field: 'X'): number
-  GetInt(self: DragBeginEventData, field: 'Y'): number
-  GetInt(self: DragBeginEventData, field: 'ElementX'): number
-  GetInt(self: DragBeginEventData, field: 'ElementY'): number
-  GetInt(self: DragBeginEventData, field: 'Buttons'): number
-  GetInt(self: DragBeginEventData, field: 'NumButtons'): number
-  GetPtr(self: DragBeginEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'ElementX'): number
+  GetInt(field: 'ElementY'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'NumButtons'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface DragCancelEventData {
   Element: VariantWithPtr
@@ -5014,29 +5042,29 @@ export interface DragCancelEventData {
   ElementY: VariantWithInt
   Buttons: VariantWithInt
   NumButtons: VariantWithInt
-  GetInt(self: DragCancelEventData, field: 'X'): number
-  GetInt(self: DragCancelEventData, field: 'Y'): number
-  GetInt(self: DragCancelEventData, field: 'ElementX'): number
-  GetInt(self: DragCancelEventData, field: 'ElementY'): number
-  GetInt(self: DragCancelEventData, field: 'Buttons'): number
-  GetInt(self: DragCancelEventData, field: 'NumButtons'): number
-  GetPtr(self: DragCancelEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'ElementX'): number
+  GetInt(field: 'ElementY'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'NumButtons'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface DragDropFinishEventData {
   Source: VariantWithPtr
   Target: VariantWithPtr
   Accept: VariantWithBool
-  GetBool(self: DragDropFinishEventData, field: 'Accept'): boolean
-  GetPtr(self: DragDropFinishEventData, field: 'Source'): UIElement
-  GetPtr(self: DragDropFinishEventData, field: 'Target'): UIElement
+  GetBool(field: 'Accept'): boolean
+  GetPtr(field: 'Source'): UIElement
+  GetPtr(field: 'Target'): UIElement
 }
 export interface DragDropTestEventData {
   Source: VariantWithPtr
   Target: VariantWithPtr
   Accept: VariantWithBool
-  GetBool(self: DragDropTestEventData, field: 'Accept'): boolean
-  GetPtr(self: DragDropTestEventData, field: 'Source'): UIElement
-  GetPtr(self: DragDropTestEventData, field: 'Target'): UIElement
+  GetBool(field: 'Accept'): boolean
+  GetPtr(field: 'Source'): UIElement
+  GetPtr(field: 'Target'): UIElement
 }
 export interface DragEndEventData {
   Element: VariantWithPtr
@@ -5046,13 +5074,13 @@ export interface DragEndEventData {
   ElementY: VariantWithInt
   Buttons: VariantWithInt
   NumButtons: VariantWithInt
-  GetInt(self: DragEndEventData, field: 'X'): number
-  GetInt(self: DragEndEventData, field: 'Y'): number
-  GetInt(self: DragEndEventData, field: 'ElementX'): number
-  GetInt(self: DragEndEventData, field: 'ElementY'): number
-  GetInt(self: DragEndEventData, field: 'Buttons'): number
-  GetInt(self: DragEndEventData, field: 'NumButtons'): number
-  GetPtr(self: DragEndEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'ElementX'): number
+  GetInt(field: 'ElementY'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'NumButtons'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface DragMoveEventData {
   Element: VariantWithPtr
@@ -5064,40 +5092,40 @@ export interface DragMoveEventData {
   ElementY: VariantWithInt
   Buttons: VariantWithInt
   NumButtons: VariantWithInt
-  GetInt(self: DragMoveEventData, field: 'X'): number
-  GetInt(self: DragMoveEventData, field: 'Y'): number
-  GetInt(self: DragMoveEventData, field: 'DX'): number
-  GetInt(self: DragMoveEventData, field: 'DY'): number
-  GetInt(self: DragMoveEventData, field: 'ElementX'): number
-  GetInt(self: DragMoveEventData, field: 'ElementY'): number
-  GetInt(self: DragMoveEventData, field: 'Buttons'): number
-  GetInt(self: DragMoveEventData, field: 'NumButtons'): number
-  GetPtr(self: DragMoveEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'DX'): number
+  GetInt(field: 'DY'): number
+  GetInt(field: 'ElementX'): number
+  GetInt(field: 'ElementY'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'NumButtons'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface DrawableBatchesChangedEventData {
   Drawable: VariantWithPtr
-  GetPtr(self: DrawableBatchesChangedEventData, field: 'Drawable'): Drawable
+  GetPtr(field: 'Drawable'): Drawable
 }
 export interface DropFileEventData {
   FileName: VariantWithString
-  GetString(self: DropFileEventData, field: 'FileName'): string
+  GetString(field: 'FileName'): string
 }
 export interface DumpTestEventData {}
 export interface ElementAddedEventData {
   Root: VariantWithPtr
   Parent: VariantWithPtr
   Element: VariantWithPtr
-  GetPtr(self: ElementAddedEventData, field: 'Root'): UIElement
-  GetPtr(self: ElementAddedEventData, field: 'Parent'): UIElement
-  GetPtr(self: ElementAddedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Root'): UIElement
+  GetPtr(field: 'Parent'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ElementRemovedEventData {
   Root: VariantWithPtr
   Parent: VariantWithPtr
   Element: VariantWithPtr
-  GetPtr(self: ElementRemovedEventData, field: 'Root'): UIElement
-  GetPtr(self: ElementRemovedEventData, field: 'Parent'): UIElement
-  GetPtr(self: ElementRemovedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Root'): UIElement
+  GetPtr(field: 'Parent'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface EndAllViewsRenderEventData {}
 export interface EndFrameEventData {}
@@ -5108,11 +5136,11 @@ export interface EndViewRenderEventData {
   Surface: VariantWithPtr
   Scene: VariantWithPtr
   Camera: VariantWithPtr
-  GetPtr(self: EndViewRenderEventData, field: 'View'): View
-  GetPtr(self: EndViewRenderEventData, field: 'Texture'): Texture
-  GetPtr(self: EndViewRenderEventData, field: 'Surface'): RenderSurface
-  GetPtr(self: EndViewRenderEventData, field: 'Scene'): Scene
-  GetPtr(self: EndViewRenderEventData, field: 'Camera'): Camera
+  GetPtr(field: 'View'): View
+  GetPtr(field: 'Texture'): Texture
+  GetPtr(field: 'Surface'): RenderSurface
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Camera'): Camera
 }
 export interface EndViewUpdateEventData {
   View: VariantWithPtr
@@ -5120,50 +5148,50 @@ export interface EndViewUpdateEventData {
   Surface: VariantWithPtr
   Scene: VariantWithPtr
   Camera: VariantWithPtr
-  GetPtr(self: EndViewUpdateEventData, field: 'View'): View
-  GetPtr(self: EndViewUpdateEventData, field: 'Texture'): Texture
-  GetPtr(self: EndViewUpdateEventData, field: 'Surface'): RenderSurface
-  GetPtr(self: EndViewUpdateEventData, field: 'Scene'): Scene
-  GetPtr(self: EndViewUpdateEventData, field: 'Camera'): Camera
+  GetPtr(field: 'View'): View
+  GetPtr(field: 'Texture'): Texture
+  GetPtr(field: 'Surface'): RenderSurface
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Camera'): Camera
 }
 export interface ExitRequestedEventData {}
 export interface FileChangedEventData {
   FileName: VariantWithString
   ResourceName: VariantWithString
-  GetString(self: FileChangedEventData, field: 'FileName'): string
-  GetString(self: FileChangedEventData, field: 'ResourceName'): string
+  GetString(field: 'FileName'): string
+  GetString(field: 'ResourceName'): string
 }
 export interface FileSelectedEventData {
   FileName: VariantWithString
   Filter: VariantWithString
   OK: VariantWithBool
-  GetBool(self: FileSelectedEventData, field: 'OK'): boolean
-  GetString(self: FileSelectedEventData, field: 'FileName'): string
-  GetString(self: FileSelectedEventData, field: 'Filter'): string
+  GetBool(field: 'OK'): boolean
+  GetString(field: 'FileName'): string
+  GetString(field: 'Filter'): string
 }
 export interface FinishResourcesEventData {}
 export interface FocusChangedEventData {
   Element: VariantWithPtr
   ClickedElement: VariantWithPtr
-  GetPtr(self: FocusChangedEventData, field: 'Element'): UIElement
-  GetPtr(self: FocusChangedEventData, field: 'ClickedElement'): UIElement
+  GetPtr(field: 'Element'): UIElement
+  GetPtr(field: 'ClickedElement'): UIElement
 }
 export interface FocusedEventData {
   Element: VariantWithPtr
   ByKey: VariantWithBool
-  GetBool(self: FocusedEventData, field: 'ByKey'): boolean
-  GetPtr(self: FocusedEventData, field: 'Element'): UIElement
+  GetBool(field: 'ByKey'): boolean
+  GetPtr(field: 'Element'): UIElement
 }
 export interface FrameIdleEventData {
   Budget: VariantWithInt64
-  GetInt64(self: FrameIdleEventData, field: 'Budget'): number
+  GetInt64(field: 'Budget'): number
 }
 export interface GPUHandleChangedEventData {}
 export interface GameSessionStartedEventData {
   IsReconnect: VariantWithBool
   SessionId: VariantWithString
-  GetBool(self: GameSessionStartedEventData, field: 'IsReconnect'): boolean
-  GetString(self: GameSessionStartedEventData, field: 'SessionId'): string
+  GetBool(field: 'IsReconnect'): boolean
+  GetString(field: 'SessionId'): string
 }
 export interface GestureInputEventData {
   GestureID: VariantWithInt
@@ -5171,15 +5199,15 @@ export interface GestureInputEventData {
   CenterY: VariantWithInt
   NumFingers: VariantWithInt
   Error: VariantWithFloat
-  GetFloat(self: GestureInputEventData, field: 'Error'): number
-  GetInt(self: GestureInputEventData, field: 'GestureID'): number
-  GetInt(self: GestureInputEventData, field: 'CenterX'): number
-  GetInt(self: GestureInputEventData, field: 'CenterY'): number
-  GetInt(self: GestureInputEventData, field: 'NumFingers'): number
+  GetFloat(field: 'Error'): number
+  GetInt(field: 'GestureID'): number
+  GetInt(field: 'CenterX'): number
+  GetInt(field: 'CenterY'): number
+  GetInt(field: 'NumFingers'): number
 }
 export interface GestureRecordedEventData {
   GestureID: VariantWithInt
-  GetInt(self: GestureRecordedEventData, field: 'GestureID'): number
+  GetInt(field: 'GestureID'): number
 }
 export interface HoverBeginEventData {
   Element: VariantWithPtr
@@ -5187,29 +5215,29 @@ export interface HoverBeginEventData {
   Y: VariantWithInt
   ElementX: VariantWithInt
   ElementY: VariantWithInt
-  GetInt(self: HoverBeginEventData, field: 'X'): number
-  GetInt(self: HoverBeginEventData, field: 'Y'): number
-  GetInt(self: HoverBeginEventData, field: 'ElementX'): number
-  GetInt(self: HoverBeginEventData, field: 'ElementY'): number
-  GetPtr(self: HoverBeginEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'ElementX'): number
+  GetInt(field: 'ElementY'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface HoverEndEventData {
   Element: VariantWithPtr
-  GetPtr(self: HoverEndEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface IKEffectorTargetChangedEventData {
   EffectorNode: VariantWithPtr
   TargetNode: VariantWithPtr
-  GetPtr(self: IKEffectorTargetChangedEventData, field: 'EffectorNode'): Node
-  GetPtr(self: IKEffectorTargetChangedEventData, field: 'TargetNode'): Node
+  GetPtr(field: 'EffectorNode'): Node
+  GetPtr(field: 'TargetNode'): Node
 }
 export interface InputBeginEventData {}
 export interface InputEndEventData {}
 export interface InputFocusEventData {
   Focus: VariantWithBool
   Minimized: VariantWithBool
-  GetBool(self: InputFocusEventData, field: 'Focus'): boolean
-  GetBool(self: InputFocusEventData, field: 'Minimized'): boolean
+  GetBool(field: 'Focus'): boolean
+  GetBool(field: 'Minimized'): boolean
 }
 export interface InputResetEventData {}
 export interface InterceptNetworkUpdateEventData {
@@ -5218,10 +5246,10 @@ export interface InterceptNetworkUpdateEventData {
   Index: VariantWithInt
   Name: VariantWithString
   Value: Variant
-  GetInt(self: InterceptNetworkUpdateEventData, field: 'TimeStamp'): number
-  GetInt(self: InterceptNetworkUpdateEventData, field: 'Index'): number
-  GetPtr(self: InterceptNetworkUpdateEventData, field: 'Serializable'): Serializable
-  GetString(self: InterceptNetworkUpdateEventData, field: 'Name'): string
+  GetInt(field: 'TimeStamp'): number
+  GetInt(field: 'Index'): number
+  GetPtr(field: 'Serializable'): Serializable
+  GetString(field: 'Name'): string
 }
 export interface ItemClickedEventData {
   Element: VariantWithPtr
@@ -5230,18 +5258,18 @@ export interface ItemClickedEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: ItemClickedEventData, field: 'Selection'): number
-  GetInt(self: ItemClickedEventData, field: 'Button'): number
-  GetInt(self: ItemClickedEventData, field: 'Buttons'): number
-  GetInt(self: ItemClickedEventData, field: 'Qualifiers'): number
-  GetPtr(self: ItemClickedEventData, field: 'Element'): UIElement
-  GetPtr(self: ItemClickedEventData, field: 'Item'): UIElement
+  GetInt(field: 'Selection'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
+  GetPtr(field: 'Item'): UIElement
 }
 export interface ItemDeselectedEventData {
   Element: VariantWithPtr
   Selection: VariantWithInt
-  GetInt(self: ItemDeselectedEventData, field: 'Selection'): number
-  GetPtr(self: ItemDeselectedEventData, field: 'Element'): UIElement
+  GetInt(field: 'Selection'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ItemDoubleClickedEventData {
   Element: VariantWithPtr
@@ -5250,54 +5278,54 @@ export interface ItemDoubleClickedEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: ItemDoubleClickedEventData, field: 'Selection'): number
-  GetInt(self: ItemDoubleClickedEventData, field: 'Button'): number
-  GetInt(self: ItemDoubleClickedEventData, field: 'Buttons'): number
-  GetInt(self: ItemDoubleClickedEventData, field: 'Qualifiers'): number
-  GetPtr(self: ItemDoubleClickedEventData, field: 'Element'): UIElement
-  GetPtr(self: ItemDoubleClickedEventData, field: 'Item'): UIElement
+  GetInt(field: 'Selection'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
+  GetPtr(field: 'Item'): UIElement
 }
 export interface ItemSelectedEventData {
   Element: VariantWithPtr
   Selection: VariantWithInt
-  GetInt(self: ItemSelectedEventData, field: 'Selection'): number
-  GetPtr(self: ItemSelectedEventData, field: 'Element'): UIElement
+  GetInt(field: 'Selection'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface JoystickAxisMoveEventData {
   JoystickID: VariantWithInt
   Button: VariantWithInt
   Position: VariantWithFloat
-  GetFloat(self: JoystickAxisMoveEventData, field: 'Position'): number
-  GetInt(self: JoystickAxisMoveEventData, field: 'JoystickID'): number
-  GetInt(self: JoystickAxisMoveEventData, field: 'Button'): number
+  GetFloat(field: 'Position'): number
+  GetInt(field: 'JoystickID'): number
+  GetInt(field: 'Button'): number
 }
 export interface JoystickButtonDownEventData {
   JoystickID: VariantWithInt
   Button: VariantWithInt
-  GetInt(self: JoystickButtonDownEventData, field: 'JoystickID'): number
-  GetInt(self: JoystickButtonDownEventData, field: 'Button'): number
+  GetInt(field: 'JoystickID'): number
+  GetInt(field: 'Button'): number
 }
 export interface JoystickButtonUpEventData {
   JoystickID: VariantWithInt
   Button: VariantWithInt
-  GetInt(self: JoystickButtonUpEventData, field: 'JoystickID'): number
-  GetInt(self: JoystickButtonUpEventData, field: 'Button'): number
+  GetInt(field: 'JoystickID'): number
+  GetInt(field: 'Button'): number
 }
 export interface JoystickConnectedEventData {
   JoystickID: VariantWithInt
-  GetInt(self: JoystickConnectedEventData, field: 'JoystickID'): number
+  GetInt(field: 'JoystickID'): number
 }
 export interface JoystickDisconnectedEventData {
   JoystickID: VariantWithInt
-  GetInt(self: JoystickDisconnectedEventData, field: 'JoystickID'): number
+  GetInt(field: 'JoystickID'): number
 }
 export interface JoystickHatMoveEventData {
   JoystickID: VariantWithInt
   Button: VariantWithInt
   Position: VariantWithInt
-  GetInt(self: JoystickHatMoveEventData, field: 'JoystickID'): number
-  GetInt(self: JoystickHatMoveEventData, field: 'Button'): number
-  GetInt(self: JoystickHatMoveEventData, field: 'Position'): number
+  GetInt(field: 'JoystickID'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Position'): number
 }
 export interface KeyDownEventData {
   Key: VariantWithInt
@@ -5305,52 +5333,52 @@ export interface KeyDownEventData {
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
   Repeat: VariantWithBool
-  GetBool(self: KeyDownEventData, field: 'Repeat'): boolean
-  GetInt(self: KeyDownEventData, field: 'Key'): number
-  GetInt(self: KeyDownEventData, field: 'Scancode'): number
-  GetInt(self: KeyDownEventData, field: 'Buttons'): number
-  GetInt(self: KeyDownEventData, field: 'Qualifiers'): number
+  GetBool(field: 'Repeat'): boolean
+  GetInt(field: 'Key'): number
+  GetInt(field: 'Scancode'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
 }
 export interface KeyUpEventData {
   Key: VariantWithInt
   Scancode: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: KeyUpEventData, field: 'Key'): number
-  GetInt(self: KeyUpEventData, field: 'Scancode'): number
-  GetInt(self: KeyUpEventData, field: 'Buttons'): number
-  GetInt(self: KeyUpEventData, field: 'Qualifiers'): number
+  GetInt(field: 'Key'): number
+  GetInt(field: 'Scancode'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
 }
 export interface LayoutUpdatedEventData {
   Element: VariantWithPtr
-  GetPtr(self: LayoutUpdatedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface LoadFailedEventData {
   ResourceName: VariantWithString
-  GetString(self: LoadFailedEventData, field: 'ResourceName'): string
+  GetString(field: 'ResourceName'): string
 }
 export interface LogMessageEventData {
   Message: VariantWithString
   Level: VariantWithInt
   CustomLog: VariantWithString
-  GetInt(self: LogMessageEventData, field: 'Level'): number
-  GetString(self: LogMessageEventData, field: 'Message'): string
-  GetString(self: LogMessageEventData, field: 'CustomLog'): string
+  GetInt(field: 'Level'): number
+  GetString(field: 'Message'): string
+  GetString(field: 'CustomLog'): string
 }
 export interface MenuSelectedEventData {
   Element: VariantWithPtr
-  GetPtr(self: MenuSelectedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface MergeLightEventData {}
 export interface MessageACKEventData {
   OK: VariantWithBool
-  GetBool(self: MessageACKEventData, field: 'OK'): boolean
+  GetBool(field: 'OK'): boolean
 }
 export interface ModalChangedEventData {
   Element: VariantWithPtr
   Modal: VariantWithBool
-  GetBool(self: ModalChangedEventData, field: 'Modal'): boolean
-  GetPtr(self: ModalChangedEventData, field: 'Element'): UIElement
+  GetBool(field: 'Modal'): boolean
+  GetPtr(field: 'Element'): UIElement
 }
 export interface MouseButtonDownEventData {
   X: VariantWithInt
@@ -5358,11 +5386,11 @@ export interface MouseButtonDownEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: MouseButtonDownEventData, field: 'X'): number
-  GetInt(self: MouseButtonDownEventData, field: 'Y'): number
-  GetInt(self: MouseButtonDownEventData, field: 'Button'): number
-  GetInt(self: MouseButtonDownEventData, field: 'Buttons'): number
-  GetInt(self: MouseButtonDownEventData, field: 'Qualifiers'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
 }
 export interface MouseButtonUpEventData {
   X: VariantWithInt
@@ -5370,17 +5398,17 @@ export interface MouseButtonUpEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: MouseButtonUpEventData, field: 'X'): number
-  GetInt(self: MouseButtonUpEventData, field: 'Y'): number
-  GetInt(self: MouseButtonUpEventData, field: 'Button'): number
-  GetInt(self: MouseButtonUpEventData, field: 'Buttons'): number
-  GetInt(self: MouseButtonUpEventData, field: 'Qualifiers'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
 }
 export interface MouseModeChangedEventData {
   Mode: VariantWithInt
   MouseLocked: VariantWithBool
-  GetBool(self: MouseModeChangedEventData, field: 'MouseLocked'): boolean
-  GetInt(self: MouseModeChangedEventData, field: 'Mode'): number
+  GetBool(field: 'MouseLocked'): boolean
+  GetInt(field: 'Mode'): number
 }
 export interface MouseMoveEventData {
   X: VariantWithInt
@@ -5389,24 +5417,24 @@ export interface MouseMoveEventData {
   DY: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: MouseMoveEventData, field: 'X'): number
-  GetInt(self: MouseMoveEventData, field: 'Y'): number
-  GetInt(self: MouseMoveEventData, field: 'DX'): number
-  GetInt(self: MouseMoveEventData, field: 'DY'): number
-  GetInt(self: MouseMoveEventData, field: 'Buttons'): number
-  GetInt(self: MouseMoveEventData, field: 'Qualifiers'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'DX'): number
+  GetInt(field: 'DY'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
 }
 export interface MouseVisibleChangedEventData {
   Visible: VariantWithBool
-  GetBool(self: MouseVisibleChangedEventData, field: 'Visible'): boolean
+  GetBool(field: 'Visible'): boolean
 }
 export interface MouseWheelEventData {
   Wheel: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: MouseWheelEventData, field: 'Wheel'): number
-  GetInt(self: MouseWheelEventData, field: 'Buttons'): number
-  GetInt(self: MouseWheelEventData, field: 'Qualifiers'): number
+  GetInt(field: 'Wheel'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
 }
 export interface MultiGestureEventData {
   CenterX: VariantWithInt
@@ -5414,38 +5442,38 @@ export interface MultiGestureEventData {
   NumFingers: VariantWithInt
   DTheta: VariantWithFloat
   DDist: VariantWithFloat
-  GetFloat(self: MultiGestureEventData, field: 'DTheta'): number
-  GetFloat(self: MultiGestureEventData, field: 'DDist'): number
-  GetInt(self: MultiGestureEventData, field: 'CenterX'): number
-  GetInt(self: MultiGestureEventData, field: 'CenterY'): number
-  GetInt(self: MultiGestureEventData, field: 'NumFingers'): number
+  GetFloat(field: 'DTheta'): number
+  GetFloat(field: 'DDist'): number
+  GetInt(field: 'CenterX'): number
+  GetInt(field: 'CenterY'): number
+  GetInt(field: 'NumFingers'): number
 }
 export interface NameChangedEventData {
   Element: VariantWithPtr
-  GetPtr(self: NameChangedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface NanoVGRenderEventData {}
 export interface NavigationAllTilesRemovedEventData {
   Node: VariantWithPtr
   Mesh: VariantWithPtr
-  GetPtr(self: NavigationAllTilesRemovedEventData, field: 'Node'): Node
-  GetPtr(self: NavigationAllTilesRemovedEventData, field: 'Mesh'): NavigationMesh
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Mesh'): NavigationMesh
 }
 export interface NavigationAreaRebuiltEventData {
   Node: VariantWithPtr
   Mesh: VariantWithPtr
   BoundsMin: VariantWithVector3
   BoundsMax: VariantWithVector3
-  GetPtr(self: NavigationAreaRebuiltEventData, field: 'Node'): Node
-  GetPtr(self: NavigationAreaRebuiltEventData, field: 'Mesh'): NavigationMesh
-  GetVector3(self: NavigationAreaRebuiltEventData, field: 'BoundsMin'): Vector3
-  GetVector3(self: NavigationAreaRebuiltEventData, field: 'BoundsMax'): Vector3
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Mesh'): NavigationMesh
+  GetVector3(field: 'BoundsMin'): Vector3
+  GetVector3(field: 'BoundsMax'): Vector3
 }
 export interface NavigationMeshRebuiltEventData {
   Node: VariantWithPtr
   Mesh: VariantWithPtr
-  GetPtr(self: NavigationMeshRebuiltEventData, field: 'Node'): Node
-  GetPtr(self: NavigationMeshRebuiltEventData, field: 'Mesh'): NavigationMesh
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Mesh'): NavigationMesh
 }
 export interface NavigationObstacleAddedEventData {
   Node: VariantWithPtr
@@ -5453,11 +5481,11 @@ export interface NavigationObstacleAddedEventData {
   Position: VariantWithVector3
   Radius: VariantWithFloat
   Height: VariantWithFloat
-  GetFloat(self: NavigationObstacleAddedEventData, field: 'Radius'): number
-  GetFloat(self: NavigationObstacleAddedEventData, field: 'Height'): number
-  GetPtr(self: NavigationObstacleAddedEventData, field: 'Node'): Node
-  GetPtr(self: NavigationObstacleAddedEventData, field: 'Obstacle'): Obstacle
-  GetVector3(self: NavigationObstacleAddedEventData, field: 'Position'): Vector3
+  GetFloat(field: 'Radius'): number
+  GetFloat(field: 'Height'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Obstacle'): Obstacle
+  GetVector3(field: 'Position'): Vector3
 }
 export interface NavigationObstacleRemovedEventData {
   Node: VariantWithPtr
@@ -5465,75 +5493,75 @@ export interface NavigationObstacleRemovedEventData {
   Position: VariantWithVector3
   Radius: VariantWithFloat
   Height: VariantWithFloat
-  GetFloat(self: NavigationObstacleRemovedEventData, field: 'Radius'): number
-  GetFloat(self: NavigationObstacleRemovedEventData, field: 'Height'): number
-  GetPtr(self: NavigationObstacleRemovedEventData, field: 'Node'): Node
-  GetPtr(self: NavigationObstacleRemovedEventData, field: 'Obstacle'): Obstacle
-  GetVector3(self: NavigationObstacleRemovedEventData, field: 'Position'): Vector3
+  GetFloat(field: 'Radius'): number
+  GetFloat(field: 'Height'): number
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Obstacle'): Obstacle
+  GetVector3(field: 'Position'): Vector3
 }
 export interface NavigationTileAddedEventData {
   Node: VariantWithPtr
   Mesh: VariantWithPtr
   Tile: VariantWithIntVector2
-  GetIntVector2(self: NavigationTileAddedEventData, field: 'Tile'): IntVector2
-  GetPtr(self: NavigationTileAddedEventData, field: 'Node'): Node
-  GetPtr(self: NavigationTileAddedEventData, field: 'Mesh'): NavigationMesh
+  GetIntVector2(field: 'Tile'): IntVector2
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Mesh'): NavigationMesh
 }
 export interface NavigationTileRemovedEventData {
   Node: VariantWithPtr
   Mesh: VariantWithPtr
   Tile: VariantWithIntVector2
-  GetIntVector2(self: NavigationTileRemovedEventData, field: 'Tile'): IntVector2
-  GetPtr(self: NavigationTileRemovedEventData, field: 'Node'): Node
-  GetPtr(self: NavigationTileRemovedEventData, field: 'Mesh'): NavigationMesh
+  GetIntVector2(field: 'Tile'): IntVector2
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Mesh'): NavigationMesh
 }
 export interface NetworkBannedEventData {}
 export interface NetworkHostDiscoveredEventData {
   Address: VariantWithString
   Port: VariantWithInt
   Beacon: VariantWithVariantMap
-  GetInt(self: NetworkHostDiscoveredEventData, field: 'Port'): number
-  GetString(self: NetworkHostDiscoveredEventData, field: 'Address'): string
-  GetVariantMap(self: NetworkHostDiscoveredEventData, field: 'Beacon'): VariantMap | undefined
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
+  GetVariantMap(field: 'Beacon'): VariantMap | undefined
 }
 export interface NetworkInvalidPasswordEventData {}
 export interface NetworkMessageEventData {
   Connection: VariantWithPtr
   MessageID: VariantWithInt
   Data: VariantWithBuffer
-  GetBuffer(self: NetworkMessageEventData, field: 'Data'): VectorBuffer
-  GetInt(self: NetworkMessageEventData, field: 'MessageID'): number
-  GetPtr(self: NetworkMessageEventData, field: 'Connection'): Connection
+  GetBuffer(field: 'Data'): VectorBuffer
+  GetInt(field: 'MessageID'): number
+  GetPtr(field: 'Connection'): Connection
 }
 export interface NetworkNatMasterConnectionFailedEventData {
   Address: VariantWithString
   Port: VariantWithInt
-  GetInt(self: NetworkNatMasterConnectionFailedEventData, field: 'Port'): number
-  GetString(self: NetworkNatMasterConnectionFailedEventData, field: 'Address'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
 }
 export interface NetworkNatMasterConnectionSucceededEventData {
   Address: VariantWithString
   Port: VariantWithInt
-  GetInt(self: NetworkNatMasterConnectionSucceededEventData, field: 'Port'): number
-  GetString(self: NetworkNatMasterConnectionSucceededEventData, field: 'Address'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
 }
 export interface NetworkNatPunchtroughFailedEventData {
   Address: VariantWithString
   Port: VariantWithInt
-  GetInt(self: NetworkNatPunchtroughFailedEventData, field: 'Port'): number
-  GetString(self: NetworkNatPunchtroughFailedEventData, field: 'Address'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
 }
 export interface NetworkNatPunchtroughSucceededEventData {
   Address: VariantWithString
   Port: VariantWithInt
-  GetInt(self: NetworkNatPunchtroughSucceededEventData, field: 'Port'): number
-  GetString(self: NetworkNatPunchtroughSucceededEventData, field: 'Address'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
 }
 export interface NetworkReconnectedEventData {}
 export interface NetworkReconnectingEventData {}
 export interface NetworkSceneLoadFailedEventData {
   Connection: VariantWithPtr
-  GetPtr(self: NetworkSceneLoadFailedEventData, field: 'Connection'): Connection
+  GetPtr(field: 'Connection'): Connection
 }
 export interface NetworkUpdateEventData {}
 export interface NetworkUpdateSentEventData {}
@@ -5541,9 +5569,9 @@ export interface NodeAddedEventData {
   Scene: VariantWithPtr
   Parent: VariantWithPtr
   Node: VariantWithPtr
-  GetPtr(self: NodeAddedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeAddedEventData, field: 'Parent'): Node
-  GetPtr(self: NodeAddedEventData, field: 'Node'): Node
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Parent'): Node
+  GetPtr(field: 'Node'): Node
 }
 export interface NodeBeginContact2DEventData {
   Body: VariantWithPtr
@@ -5552,20 +5580,20 @@ export interface NodeBeginContact2DEventData {
   Contacts: VariantWithBuffer
   Shape: VariantWithPtr
   OtherShape: VariantWithPtr
-  GetBuffer(self: NodeBeginContact2DEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: NodeBeginContact2DEventData, field: 'Body'): RigidBody2D
-  GetPtr(self: NodeBeginContact2DEventData, field: 'OtherNode'): Node
-  GetPtr(self: NodeBeginContact2DEventData, field: 'OtherBody'): RigidBody2D
-  GetPtr(self: NodeBeginContact2DEventData, field: 'Shape'): CollisionShape2D
-  GetPtr(self: NodeBeginContact2DEventData, field: 'OtherShape'): CollisionShape2D
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'Body'): RigidBody2D
+  GetPtr(field: 'OtherNode'): Node
+  GetPtr(field: 'OtherBody'): RigidBody2D
+  GetPtr(field: 'Shape'): CollisionShape2D
+  GetPtr(field: 'OtherShape'): CollisionShape2D
 }
 export interface NodeClonedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
   CloneNode: VariantWithPtr
-  GetPtr(self: NodeClonedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeClonedEventData, field: 'Node'): Node
-  GetPtr(self: NodeClonedEventData, field: 'CloneNode'): Node
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'CloneNode'): Node
 }
 export interface NodeCollisionEventData {
   Node: VariantWithPtr
@@ -5574,12 +5602,12 @@ export interface NodeCollisionEventData {
   OtherBody: VariantWithPtr
   Trigger: VariantWithBool
   Contacts: VariantWithBuffer
-  GetBool(self: NodeCollisionEventData, field: 'Trigger'): boolean
-  GetBuffer(self: NodeCollisionEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: NodeCollisionEventData, field: 'Node'): Node
-  GetPtr(self: NodeCollisionEventData, field: 'Body'): RigidBody
-  GetPtr(self: NodeCollisionEventData, field: 'OtherNode'): Node
-  GetPtr(self: NodeCollisionEventData, field: 'OtherBody'): RigidBody
+  GetBool(field: 'Trigger'): boolean
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Body'): RigidBody
+  GetPtr(field: 'OtherNode'): Node
+  GetPtr(field: 'OtherBody'): RigidBody
 }
 export interface NodeCollisionEndEventData {
   Node: VariantWithPtr
@@ -5587,11 +5615,11 @@ export interface NodeCollisionEndEventData {
   OtherNode: VariantWithPtr
   OtherBody: VariantWithPtr
   Trigger: VariantWithBool
-  GetBool(self: NodeCollisionEndEventData, field: 'Trigger'): boolean
-  GetPtr(self: NodeCollisionEndEventData, field: 'Node'): Node
-  GetPtr(self: NodeCollisionEndEventData, field: 'Body'): RigidBody
-  GetPtr(self: NodeCollisionEndEventData, field: 'OtherNode'): Node
-  GetPtr(self: NodeCollisionEndEventData, field: 'OtherBody'): RigidBody
+  GetBool(field: 'Trigger'): boolean
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Body'): RigidBody
+  GetPtr(field: 'OtherNode'): Node
+  GetPtr(field: 'OtherBody'): RigidBody
 }
 export interface NodeCollisionStartEventData {
   Node: VariantWithPtr
@@ -5600,18 +5628,18 @@ export interface NodeCollisionStartEventData {
   OtherBody: VariantWithPtr
   Trigger: VariantWithBool
   Contacts: VariantWithBuffer
-  GetBool(self: NodeCollisionStartEventData, field: 'Trigger'): boolean
-  GetBuffer(self: NodeCollisionStartEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: NodeCollisionStartEventData, field: 'Node'): Node
-  GetPtr(self: NodeCollisionStartEventData, field: 'Body'): RigidBody
-  GetPtr(self: NodeCollisionStartEventData, field: 'OtherNode'): Node
-  GetPtr(self: NodeCollisionStartEventData, field: 'OtherBody'): RigidBody
+  GetBool(field: 'Trigger'): boolean
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Body'): RigidBody
+  GetPtr(field: 'OtherNode'): Node
+  GetPtr(field: 'OtherBody'): RigidBody
 }
 export interface NodeEnabledChangedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
-  GetPtr(self: NodeEnabledChangedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeEnabledChangedEventData, field: 'Node'): Node
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
 }
 export interface NodeEndContact2DEventData {
   Body: VariantWithPtr
@@ -5620,42 +5648,42 @@ export interface NodeEndContact2DEventData {
   Contacts: VariantWithBuffer
   Shape: VariantWithPtr
   OtherShape: VariantWithPtr
-  GetBuffer(self: NodeEndContact2DEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: NodeEndContact2DEventData, field: 'Body'): RigidBody2D
-  GetPtr(self: NodeEndContact2DEventData, field: 'OtherNode'): Node
-  GetPtr(self: NodeEndContact2DEventData, field: 'OtherBody'): RigidBody2D
-  GetPtr(self: NodeEndContact2DEventData, field: 'Shape'): CollisionShape2D
-  GetPtr(self: NodeEndContact2DEventData, field: 'OtherShape'): CollisionShape2D
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'Body'): RigidBody2D
+  GetPtr(field: 'OtherNode'): Node
+  GetPtr(field: 'OtherBody'): RigidBody2D
+  GetPtr(field: 'Shape'): CollisionShape2D
+  GetPtr(field: 'OtherShape'): CollisionShape2D
 }
 export interface NodeNameChangedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
-  GetPtr(self: NodeNameChangedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeNameChangedEventData, field: 'Node'): Node
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
 }
 export interface NodeRemovedEventData {
   Scene: VariantWithPtr
   Parent: VariantWithPtr
   Node: VariantWithPtr
-  GetPtr(self: NodeRemovedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeRemovedEventData, field: 'Parent'): Node
-  GetPtr(self: NodeRemovedEventData, field: 'Node'): Node
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Parent'): Node
+  GetPtr(field: 'Node'): Node
 }
 export interface NodeTagAddedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
   Tag: VariantWithString
-  GetPtr(self: NodeTagAddedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeTagAddedEventData, field: 'Node'): Node
-  GetString(self: NodeTagAddedEventData, field: 'Tag'): string
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
+  GetString(field: 'Tag'): string
 }
 export interface NodeTagRemovedEventData {
   Scene: VariantWithPtr
   Node: VariantWithPtr
   Tag: VariantWithString
-  GetPtr(self: NodeTagRemovedEventData, field: 'Scene'): Scene
-  GetPtr(self: NodeTagRemovedEventData, field: 'Node'): Node
-  GetString(self: NodeTagRemovedEventData, field: 'Tag'): string
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Node'): Node
+  GetString(field: 'Tag'): string
 }
 export interface NodeUpdateContact2DEventData {
   Body: VariantWithPtr
@@ -5665,35 +5693,35 @@ export interface NodeUpdateContact2DEventData {
   Shape: VariantWithPtr
   OtherShape: VariantWithPtr
   Enabled: VariantWithBool
-  GetBool(self: NodeUpdateContact2DEventData, field: 'Enabled'): boolean
-  GetBuffer(self: NodeUpdateContact2DEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: NodeUpdateContact2DEventData, field: 'Body'): RigidBody2D
-  GetPtr(self: NodeUpdateContact2DEventData, field: 'OtherNode'): Node
-  GetPtr(self: NodeUpdateContact2DEventData, field: 'OtherBody'): RigidBody2D
-  GetPtr(self: NodeUpdateContact2DEventData, field: 'Shape'): CollisionShape2D
-  GetPtr(self: NodeUpdateContact2DEventData, field: 'OtherShape'): CollisionShape2D
+  GetBool(field: 'Enabled'): boolean
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'Body'): RigidBody2D
+  GetPtr(field: 'OtherNode'): Node
+  GetPtr(field: 'OtherBody'): RigidBody2D
+  GetPtr(field: 'Shape'): CollisionShape2D
+  GetPtr(field: 'OtherShape'): CollisionShape2D
 }
 export interface OrientationChangedEventData {
   Orientation: VariantWithInt
-  GetInt(self: OrientationChangedEventData, field: 'Orientation'): number
+  GetInt(field: 'Orientation'): number
 }
 export interface ParticleEffectFinishedEventData {
   Node: VariantWithPtr
   Effect: VariantWithPtr
-  GetPtr(self: ParticleEffectFinishedEventData, field: 'Node'): Node
-  GetPtr(self: ParticleEffectFinishedEventData, field: 'Effect'): ParticleEffect
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Effect'): ParticleEffect
 }
 export interface ParticlesDurationEventData {
   Node: VariantWithPtr
   Effect: VariantWithPtr
-  GetPtr(self: ParticlesDurationEventData, field: 'Node'): Node
-  GetPtr(self: ParticlesDurationEventData, field: 'Effect'): ParticleEffect2D
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Effect'): ParticleEffect2D
 }
 export interface ParticlesEndEventData {
   Node: VariantWithPtr
   Effect: VariantWithPtr
-  GetPtr(self: ParticlesEndEventData, field: 'Node'): Node
-  GetPtr(self: ParticlesEndEventData, field: 'Effect'): ParticleEffect2D
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Effect'): ParticleEffect2D
 }
 export interface PhysicsBeginContact2DEventData {
   World: VariantWithPtr
@@ -5704,14 +5732,14 @@ export interface PhysicsBeginContact2DEventData {
   Contacts: VariantWithBuffer
   ShapeA: VariantWithPtr
   ShapeB: VariantWithPtr
-  GetBuffer(self: PhysicsBeginContact2DEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'World'): PhysicsWorld2D
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'BodyA'): RigidBody2D
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'BodyB'): RigidBody2D
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'NodeA'): Node
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'NodeB'): Node
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'ShapeA'): CollisionShape2D
-  GetPtr(self: PhysicsBeginContact2DEventData, field: 'ShapeB'): CollisionShape2D
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'World'): PhysicsWorld2D
+  GetPtr(field: 'BodyA'): RigidBody2D
+  GetPtr(field: 'BodyB'): RigidBody2D
+  GetPtr(field: 'NodeA'): Node
+  GetPtr(field: 'NodeB'): Node
+  GetPtr(field: 'ShapeA'): CollisionShape2D
+  GetPtr(field: 'ShapeB'): CollisionShape2D
 }
 export interface PhysicsCollisionEventData {
   World: VariantWithPtr
@@ -5721,13 +5749,13 @@ export interface PhysicsCollisionEventData {
   BodyB: VariantWithPtr
   Trigger: VariantWithBool
   Contacts: VariantWithBuffer
-  GetBool(self: PhysicsCollisionEventData, field: 'Trigger'): boolean
-  GetBuffer(self: PhysicsCollisionEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: PhysicsCollisionEventData, field: 'World'): PhysicsWorld
-  GetPtr(self: PhysicsCollisionEventData, field: 'NodeA'): Node
-  GetPtr(self: PhysicsCollisionEventData, field: 'NodeB'): Node
-  GetPtr(self: PhysicsCollisionEventData, field: 'BodyA'): RigidBody
-  GetPtr(self: PhysicsCollisionEventData, field: 'BodyB'): RigidBody
+  GetBool(field: 'Trigger'): boolean
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'World'): PhysicsWorld
+  GetPtr(field: 'NodeA'): Node
+  GetPtr(field: 'NodeB'): Node
+  GetPtr(field: 'BodyA'): RigidBody
+  GetPtr(field: 'BodyB'): RigidBody
 }
 export interface PhysicsCollisionEndEventData {
   World: VariantWithPtr
@@ -5736,12 +5764,12 @@ export interface PhysicsCollisionEndEventData {
   BodyA: VariantWithPtr
   BodyB: VariantWithPtr
   Trigger: VariantWithBool
-  GetBool(self: PhysicsCollisionEndEventData, field: 'Trigger'): boolean
-  GetPtr(self: PhysicsCollisionEndEventData, field: 'World'): PhysicsWorld
-  GetPtr(self: PhysicsCollisionEndEventData, field: 'NodeA'): Node
-  GetPtr(self: PhysicsCollisionEndEventData, field: 'NodeB'): Node
-  GetPtr(self: PhysicsCollisionEndEventData, field: 'BodyA'): RigidBody
-  GetPtr(self: PhysicsCollisionEndEventData, field: 'BodyB'): RigidBody
+  GetBool(field: 'Trigger'): boolean
+  GetPtr(field: 'World'): PhysicsWorld
+  GetPtr(field: 'NodeA'): Node
+  GetPtr(field: 'NodeB'): Node
+  GetPtr(field: 'BodyA'): RigidBody
+  GetPtr(field: 'BodyB'): RigidBody
 }
 export interface PhysicsCollisionStartEventData {
   World: VariantWithPtr
@@ -5751,13 +5779,13 @@ export interface PhysicsCollisionStartEventData {
   BodyB: VariantWithPtr
   Trigger: VariantWithBool
   Contacts: VariantWithBuffer
-  GetBool(self: PhysicsCollisionStartEventData, field: 'Trigger'): boolean
-  GetBuffer(self: PhysicsCollisionStartEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: PhysicsCollisionStartEventData, field: 'World'): PhysicsWorld
-  GetPtr(self: PhysicsCollisionStartEventData, field: 'NodeA'): Node
-  GetPtr(self: PhysicsCollisionStartEventData, field: 'NodeB'): Node
-  GetPtr(self: PhysicsCollisionStartEventData, field: 'BodyA'): RigidBody
-  GetPtr(self: PhysicsCollisionStartEventData, field: 'BodyB'): RigidBody
+  GetBool(field: 'Trigger'): boolean
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'World'): PhysicsWorld
+  GetPtr(field: 'NodeA'): Node
+  GetPtr(field: 'NodeB'): Node
+  GetPtr(field: 'BodyA'): RigidBody
+  GetPtr(field: 'BodyB'): RigidBody
 }
 export interface PhysicsEndContact2DEventData {
   World: VariantWithPtr
@@ -5768,38 +5796,38 @@ export interface PhysicsEndContact2DEventData {
   Contacts: VariantWithBuffer
   ShapeA: VariantWithPtr
   ShapeB: VariantWithPtr
-  GetBuffer(self: PhysicsEndContact2DEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'World'): PhysicsWorld2D
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'BodyA'): RigidBody2D
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'BodyB'): RigidBody2D
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'NodeA'): Node
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'NodeB'): Node
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'ShapeA'): CollisionShape2D
-  GetPtr(self: PhysicsEndContact2DEventData, field: 'ShapeB'): CollisionShape2D
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'World'): PhysicsWorld2D
+  GetPtr(field: 'BodyA'): RigidBody2D
+  GetPtr(field: 'BodyB'): RigidBody2D
+  GetPtr(field: 'NodeA'): Node
+  GetPtr(field: 'NodeB'): Node
+  GetPtr(field: 'ShapeA'): CollisionShape2D
+  GetPtr(field: 'ShapeB'): CollisionShape2D
 }
 export interface PhysicsMotionStatesEventData {
   World: VariantWithPtr
   TimeStep: VariantWithFloat
   FrameNumber: VariantWithInt
-  GetFloat(self: PhysicsMotionStatesEventData, field: 'TimeStep'): number
-  GetInt(self: PhysicsMotionStatesEventData, field: 'FrameNumber'): number
-  GetPtr(self: PhysicsMotionStatesEventData, field: 'World'): PhysicsWorld
+  GetFloat(field: 'TimeStep'): number
+  GetInt(field: 'FrameNumber'): number
+  GetPtr(field: 'World'): PhysicsWorld
 }
 export interface PhysicsPostStepEventData {
   World: VariantWithPtr
   TimeStep: VariantWithFloat
   FrameNumber: VariantWithInt
-  GetFloat(self: PhysicsPostStepEventData, field: 'TimeStep'): number
-  GetInt(self: PhysicsPostStepEventData, field: 'FrameNumber'): number
-  GetPtr(self: PhysicsPostStepEventData, field: 'World'): PhysicsWorld
+  GetFloat(field: 'TimeStep'): number
+  GetInt(field: 'FrameNumber'): number
+  GetPtr(field: 'World'): PhysicsWorld
 }
 export interface PhysicsPreStepEventData {
   World: VariantWithPtr
   TimeStep: VariantWithFloat
   FrameNumber: VariantWithInt
-  GetFloat(self: PhysicsPreStepEventData, field: 'TimeStep'): number
-  GetInt(self: PhysicsPreStepEventData, field: 'FrameNumber'): number
-  GetPtr(self: PhysicsPreStepEventData, field: 'World'): PhysicsWorld
+  GetFloat(field: 'TimeStep'): number
+  GetInt(field: 'FrameNumber'): number
+  GetPtr(field: 'World'): PhysicsWorld
 }
 export interface PhysicsUpdateContact2DEventData {
   World: VariantWithPtr
@@ -5811,97 +5839,97 @@ export interface PhysicsUpdateContact2DEventData {
   ShapeA: VariantWithPtr
   ShapeB: VariantWithPtr
   Enabled: VariantWithBool
-  GetBool(self: PhysicsUpdateContact2DEventData, field: 'Enabled'): boolean
-  GetBuffer(self: PhysicsUpdateContact2DEventData, field: 'Contacts'): VectorBuffer
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'World'): PhysicsWorld2D
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'BodyA'): RigidBody2D
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'BodyB'): RigidBody2D
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'NodeA'): Node
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'NodeB'): Node
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'ShapeA'): CollisionShape2D
-  GetPtr(self: PhysicsUpdateContact2DEventData, field: 'ShapeB'): CollisionShape2D
+  GetBool(field: 'Enabled'): boolean
+  GetBuffer(field: 'Contacts'): VectorBuffer
+  GetPtr(field: 'World'): PhysicsWorld2D
+  GetPtr(field: 'BodyA'): RigidBody2D
+  GetPtr(field: 'BodyB'): RigidBody2D
+  GetPtr(field: 'NodeA'): Node
+  GetPtr(field: 'NodeB'): Node
+  GetPtr(field: 'ShapeA'): CollisionShape2D
+  GetPtr(field: 'ShapeB'): CollisionShape2D
 }
 export interface PlayerSessionDisconnectedEventData {
   Connection: VariantWithPtr
   UserId: VariantWithInt64
   ReconnectTimeout: VariantWithFloat
-  GetFloat(self: PlayerSessionDisconnectedEventData, field: 'ReconnectTimeout'): number
-  GetInt64(self: PlayerSessionDisconnectedEventData, field: 'UserId'): number
-  GetPtr(self: PlayerSessionDisconnectedEventData, field: 'Connection'): Connection
+  GetFloat(field: 'ReconnectTimeout'): number
+  GetInt64(field: 'UserId'): number
+  GetPtr(field: 'Connection'): Connection
 }
 export interface PlayerSessionJoinedEventData {
   Connection: VariantWithPtr
   UserId: VariantWithInt64
-  GetInt64(self: PlayerSessionJoinedEventData, field: 'UserId'): number
-  GetPtr(self: PlayerSessionJoinedEventData, field: 'Connection'): Connection
+  GetInt64(field: 'UserId'): number
+  GetPtr(field: 'Connection'): Connection
 }
 export interface PlayerSessionLeftEventData {
   UserId: VariantWithInt64
   Reason: VariantWithString
-  GetInt64(self: PlayerSessionLeftEventData, field: 'UserId'): number
-  GetString(self: PlayerSessionLeftEventData, field: 'Reason'): string
+  GetInt64(field: 'UserId'): number
+  GetString(field: 'Reason'): string
 }
 export interface PlayerSessionReconnectedEventData {
   Connection: VariantWithPtr
   UserId: VariantWithInt64
-  GetInt64(self: PlayerSessionReconnectedEventData, field: 'UserId'): number
-  GetPtr(self: PlayerSessionReconnectedEventData, field: 'Connection'): Connection
+  GetInt64(field: 'UserId'): number
+  GetPtr(field: 'Connection'): Connection
 }
 export interface PositionedEventData {
   Element: VariantWithPtr
   X: VariantWithInt
   Y: VariantWithInt
-  GetInt(self: PositionedEventData, field: 'X'): number
-  GetInt(self: PositionedEventData, field: 'Y'): number
-  GetPtr(self: PositionedEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface PostPreRenderUIEventData {}
 export interface PostRenderUIEventData {}
 export interface PostRenderUpdateEventData {
   TimeStep: VariantWithFloat
-  GetFloat(self: PostRenderUpdateEventData, field: 'TimeStep'): number
+  GetFloat(field: 'TimeStep'): number
 }
 export interface PostUpdateEventData {
   TimeStep: VariantWithFloat
-  GetFloat(self: PostUpdateEventData, field: 'TimeStep'): number
+  GetFloat(field: 'TimeStep'): number
 }
 export interface PreEndFrameEventData {}
 export interface PreRenderUIEventData {}
 export interface PreRenderUpdateEventData {}
 export interface PressedEventData {
   Element: VariantWithPtr
-  GetPtr(self: PressedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ProgressBarChangedEventData {
   Element: VariantWithPtr
   Value: VariantWithFloat
-  GetFloat(self: ProgressBarChangedEventData, field: 'Value'): number
-  GetPtr(self: ProgressBarChangedEventData, field: 'Element'): UIElement
+  GetFloat(field: 'Value'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ReleasedEventData {
   Element: VariantWithPtr
-  GetPtr(self: ReleasedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ReloadFailedEventData {}
 export interface ReloadFinishedEventData {}
 export interface ReloadStartedEventData {}
 export interface RemoteEventDataEventData {
   Connection: VariantWithPtr
-  GetPtr(self: RemoteEventDataEventData, field: 'Connection'): Connection
+  GetPtr(field: 'Connection'): Connection
 }
 export interface RenderPathEventEventData {
   Name: VariantWithString
   Scene: VariantWithPtr
   RenderTarget: VariantWithPtr
-  GetPtr(self: RenderPathEventEventData, field: 'Scene'): Scene
-  GetPtr(self: RenderPathEventEventData, field: 'RenderTarget'): Texture2D
-  GetString(self: RenderPathEventEventData, field: 'Name'): string
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'RenderTarget'): Texture2D
+  GetString(field: 'Name'): string
 }
 export interface RenderQualityApplyEventData {}
 export interface RenderSurfaceUpdateEventData {}
 export interface RenderUpdateEventData {
   TimeStep: VariantWithFloat
-  GetFloat(self: RenderUpdateEventData, field: 'TimeStep'): number
+  GetFloat(field: 'TimeStep'): number
 }
 export interface ResizedEventData {
   Element: VariantWithPtr
@@ -5909,63 +5937,63 @@ export interface ResizedEventData {
   Height: VariantWithInt
   DX: VariantWithInt
   DY: VariantWithInt
-  GetInt(self: ResizedEventData, field: 'Width'): number
-  GetInt(self: ResizedEventData, field: 'Height'): number
-  GetInt(self: ResizedEventData, field: 'DX'): number
-  GetInt(self: ResizedEventData, field: 'DY'): number
-  GetPtr(self: ResizedEventData, field: 'Element'): UIElement
+  GetInt(field: 'Width'): number
+  GetInt(field: 'Height'): number
+  GetInt(field: 'DX'): number
+  GetInt(field: 'DY'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ResourceBackgroundLoadedEventData {
   ResourceName: VariantWithString
   Success: VariantWithBool
   Resource: VariantWithPtr
-  GetBool(self: ResourceBackgroundLoadedEventData, field: 'Success'): boolean
-  GetPtr(self: ResourceBackgroundLoadedEventData, field: 'Resource'): Resource
-  GetString(self: ResourceBackgroundLoadedEventData, field: 'ResourceName'): string
+  GetBool(field: 'Success'): boolean
+  GetPtr(field: 'Resource'): Resource
+  GetString(field: 'ResourceName'): string
 }
 export interface ResourceNotFoundEventData {
   ResourceName: VariantWithString
-  GetString(self: ResourceNotFoundEventData, field: 'ResourceName'): string
+  GetString(field: 'ResourceName'): string
 }
 export interface RuntimeDebuggerSelectionChangedEventData {
   Node: VariantWithPtr
   Component: VariantWithPtr
-  GetPtr(self: RuntimeDebuggerSelectionChangedEventData, field: 'Node'): Node
-  GetPtr(self: RuntimeDebuggerSelectionChangedEventData, field: 'Component'): Component
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'Component'): Component
 }
 export interface SDLRawInputEventData {
   SDLEvent: VariantWithPtr
   Consumed: VariantWithBool
-  GetBool(self: SDLRawInputEventData, field: 'Consumed'): boolean
-  GetPtr(self: SDLRawInputEventData, field: 'SDLEvent'): SDL_Event
+  GetBool(field: 'Consumed'): boolean
+  GetPtr(field: 'SDLEvent'): SDL_Event
 }
 export interface SceneDrawableUpdateFinishedEventData {
   Scene: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: SceneDrawableUpdateFinishedEventData, field: 'TimeStep'): number
-  GetPtr(self: SceneDrawableUpdateFinishedEventData, field: 'Scene'): Scene
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface SceneLoadFinishedEventData {
   Scene: VariantWithPtr
-  GetPtr(self: SceneLoadFinishedEventData, field: 'Scene'): Scene
+  GetPtr(field: 'Scene'): Scene
 }
 export interface ScenePostUpdateEventData {
   Scene: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: ScenePostUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: ScenePostUpdateEventData, field: 'Scene'): Scene
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface SceneSubsystemUpdateEventData {
   Scene: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: SceneSubsystemUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: SceneSubsystemUpdateEventData, field: 'Scene'): Scene
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface SceneUpdateEventData {
   Scene: VariantWithPtr
   TimeStep: VariantWithFloat
-  GetFloat(self: SceneUpdateEventData, field: 'TimeStep'): number
-  GetPtr(self: SceneUpdateEventData, field: 'Scene'): Scene
+  GetFloat(field: 'TimeStep'): number
+  GetPtr(field: 'Scene'): Scene
 }
 export interface ScreenModeEventData {
   Width: VariantWithInt
@@ -5976,24 +6004,24 @@ export interface ScreenModeEventData {
   HighDPI: VariantWithBool
   Monitor: VariantWithInt
   RefreshRate: VariantWithInt
-  GetBool(self: ScreenModeEventData, field: 'Fullscreen'): boolean
-  GetBool(self: ScreenModeEventData, field: 'Borderless'): boolean
-  GetBool(self: ScreenModeEventData, field: 'Resizable'): boolean
-  GetBool(self: ScreenModeEventData, field: 'HighDPI'): boolean
-  GetInt(self: ScreenModeEventData, field: 'Width'): number
-  GetInt(self: ScreenModeEventData, field: 'Height'): number
-  GetInt(self: ScreenModeEventData, field: 'Monitor'): number
-  GetInt(self: ScreenModeEventData, field: 'RefreshRate'): number
+  GetBool(field: 'Fullscreen'): boolean
+  GetBool(field: 'Borderless'): boolean
+  GetBool(field: 'Resizable'): boolean
+  GetBool(field: 'HighDPI'): boolean
+  GetInt(field: 'Width'): number
+  GetInt(field: 'Height'): number
+  GetInt(field: 'Monitor'): number
+  GetInt(field: 'RefreshRate'): number
 }
 export interface ScrollBarChangedEventData {
   Element: VariantWithPtr
   Value: VariantWithFloat
-  GetFloat(self: ScrollBarChangedEventData, field: 'Value'): number
-  GetPtr(self: ScrollBarChangedEventData, field: 'Element'): UIElement
+  GetFloat(field: 'Value'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface SelectionChangedEventData {
   Element: VariantWithPtr
-  GetPtr(self: SelectionChangedEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ServerConnectedEventData {}
 export interface ServerDisconnectedEventData {}
@@ -6001,112 +6029,112 @@ export interface ShaderCompileEventData {
   Name: VariantWithString
   ShortName: VariantWithString
   Status: VariantWithInt
-  GetInt(self: ShaderCompileEventData, field: 'Status'): number
-  GetString(self: ShaderCompileEventData, field: 'Name'): string
-  GetString(self: ShaderCompileEventData, field: 'ShortName'): string
+  GetInt(field: 'Status'): number
+  GetString(field: 'Name'): string
+  GetString(field: 'ShortName'): string
 }
 export interface ShaderUncompressEventData {
   Name: VariantWithString
-  GetString(self: ShaderUncompressEventData, field: 'Name'): string
+  GetString(field: 'Name'): string
 }
 export interface SliderChangedEventData {
   Element: VariantWithPtr
   Value: VariantWithFloat
-  GetFloat(self: SliderChangedEventData, field: 'Value'): number
-  GetPtr(self: SliderChangedEventData, field: 'Element'): UIElement
+  GetFloat(field: 'Value'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface SliderPagedEventData {
   Element: VariantWithPtr
   Offset: VariantWithInt
   Pressed: VariantWithBool
-  GetBool(self: SliderPagedEventData, field: 'Pressed'): boolean
-  GetInt(self: SliderPagedEventData, field: 'Offset'): number
-  GetPtr(self: SliderPagedEventData, field: 'Element'): UIElement
+  GetBool(field: 'Pressed'): boolean
+  GetInt(field: 'Offset'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface SoundFinishedEventData {
   Node: VariantWithPtr
   SoundSource: VariantWithPtr
   Sound: VariantWithPtr
-  GetPtr(self: SoundFinishedEventData, field: 'Node'): Node
-  GetPtr(self: SoundFinishedEventData, field: 'SoundSource'): SoundSource
-  GetPtr(self: SoundFinishedEventData, field: 'Sound'): Sound
+  GetPtr(field: 'Node'): Node
+  GetPtr(field: 'SoundSource'): SoundSource
+  GetPtr(field: 'Sound'): Sound
 }
 export interface TargetPositionChangedEventData {}
 export interface TargetRotationChangedEventData {}
 export interface TemporaryChangedEventData {
   Serializable: VariantWithPtr
-  GetPtr(self: TemporaryChangedEventData, field: 'Serializable'): Serializable
+  GetPtr(field: 'Serializable'): Serializable
 }
 export interface TerrainCreatedEventData {
   Node: VariantWithPtr
-  GetPtr(self: TerrainCreatedEventData, field: 'Node'): Node
+  GetPtr(field: 'Node'): Node
 }
 export interface TextChangedEventData {
   Element: VariantWithPtr
   Text: VariantWithString
-  GetPtr(self: TextChangedEventData, field: 'Element'): UIElement
-  GetString(self: TextChangedEventData, field: 'Text'): string
+  GetPtr(field: 'Element'): UIElement
+  GetString(field: 'Text'): string
 }
 export interface TextEditingEventData {
   Composition: VariantWithString
   Cursor: VariantWithInt
   SelectionLength: VariantWithInt
-  GetInt(self: TextEditingEventData, field: 'Cursor'): number
-  GetInt(self: TextEditingEventData, field: 'SelectionLength'): number
-  GetString(self: TextEditingEventData, field: 'Composition'): string
+  GetInt(field: 'Cursor'): number
+  GetInt(field: 'SelectionLength'): number
+  GetString(field: 'Composition'): string
 }
 export interface TextEntryEventData {
   Element: VariantWithPtr
   Text: VariantWithString
-  GetPtr(self: TextEntryEventData, field: 'Element'): UIElement
-  GetString(self: TextEntryEventData, field: 'Text'): string
+  GetPtr(field: 'Element'): UIElement
+  GetString(field: 'Text'): string
 }
 export interface TextFinishedEventData {
   Element: VariantWithPtr
   Text: VariantWithString
   Value: VariantWithFloat
-  GetFloat(self: TextFinishedEventData, field: 'Value'): number
-  GetPtr(self: TextFinishedEventData, field: 'Element'): UIElement
-  GetString(self: TextFinishedEventData, field: 'Text'): string
+  GetFloat(field: 'Value'): number
+  GetPtr(field: 'Element'): UIElement
+  GetString(field: 'Text'): string
 }
 export interface TextInputEventData {
   Text: VariantWithString
-  GetString(self: TextInputEventData, field: 'Text'): string
+  GetString(field: 'Text'): string
 }
 export interface TextureFroamtWarnEventData {}
 export interface ToggledEventData {
   Element: VariantWithPtr
   State: VariantWithBool
-  GetBool(self: ToggledEventData, field: 'State'): boolean
-  GetPtr(self: ToggledEventData, field: 'Element'): UIElement
+  GetBool(field: 'State'): boolean
+  GetPtr(field: 'Element'): UIElement
 }
 export interface TouchEventData {
   Element: VariantWithPtr
   X: VariantWithInt
   Y: VariantWithInt
-  GetInt(self: TouchEventData, field: 'X'): number
-  GetInt(self: TouchEventData, field: 'Y'): number
-  GetPtr(self: TouchEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface TouchBeginEventData {
   TouchID: VariantWithInt
   X: VariantWithInt
   Y: VariantWithInt
   Pressure: VariantWithFloat
-  GetFloat(self: TouchBeginEventData, field: 'Pressure'): number
-  GetInt(self: TouchBeginEventData, field: 'TouchID'): number
-  GetInt(self: TouchBeginEventData, field: 'X'): number
-  GetInt(self: TouchBeginEventData, field: 'Y'): number
+  GetFloat(field: 'Pressure'): number
+  GetInt(field: 'TouchID'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
 }
 export interface TouchEndEventData {
   TouchID: VariantWithInt
   X: VariantWithInt
   Y: VariantWithInt
   Canceled: VariantWithBool
-  GetBool(self: TouchEndEventData, field: 'Canceled'): boolean
-  GetInt(self: TouchEndEventData, field: 'TouchID'): number
-  GetInt(self: TouchEndEventData, field: 'X'): number
-  GetInt(self: TouchEndEventData, field: 'Y'): number
+  GetBool(field: 'Canceled'): boolean
+  GetInt(field: 'TouchID'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
 }
 export interface TouchMoveEventData {
   TouchID: VariantWithInt
@@ -6115,50 +6143,50 @@ export interface TouchMoveEventData {
   DX: VariantWithInt
   DY: VariantWithInt
   Pressure: VariantWithFloat
-  GetFloat(self: TouchMoveEventData, field: 'Pressure'): number
-  GetInt(self: TouchMoveEventData, field: 'TouchID'): number
-  GetInt(self: TouchMoveEventData, field: 'X'): number
-  GetInt(self: TouchMoveEventData, field: 'Y'): number
-  GetInt(self: TouchMoveEventData, field: 'DX'): number
-  GetInt(self: TouchMoveEventData, field: 'DY'): number
+  GetFloat(field: 'Pressure'): number
+  GetInt(field: 'TouchID'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'DX'): number
+  GetInt(field: 'DY'): number
 }
 export interface TransportConnectFailedEventData {
   Address: VariantWithString
   Port: VariantWithInt
   Protocol: VariantWithString
   Error: VariantWithString
-  GetInt(self: TransportConnectFailedEventData, field: 'Port'): number
-  GetString(self: TransportConnectFailedEventData, field: 'Address'): string
-  GetString(self: TransportConnectFailedEventData, field: 'Protocol'): string
-  GetString(self: TransportConnectFailedEventData, field: 'Error'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
+  GetString(field: 'Protocol'): string
+  GetString(field: 'Error'): string
 }
 export interface TransportConnectedEventData {
   Address: VariantWithString
   Port: VariantWithInt
   Protocol: VariantWithString
-  GetInt(self: TransportConnectedEventData, field: 'Port'): number
-  GetString(self: TransportConnectedEventData, field: 'Address'): string
-  GetString(self: TransportConnectedEventData, field: 'Protocol'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
+  GetString(field: 'Protocol'): string
 }
 export interface TransportDataEventData {
   Address: VariantWithString
   Port: VariantWithInt
   Protocol: VariantWithString
   Data: VariantWithBuffer
-  GetBuffer(self: TransportDataEventData, field: 'Data'): VectorBuffer
-  GetInt(self: TransportDataEventData, field: 'Port'): number
-  GetString(self: TransportDataEventData, field: 'Address'): string
-  GetString(self: TransportDataEventData, field: 'Protocol'): string
+  GetBuffer(field: 'Data'): VectorBuffer
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
+  GetString(field: 'Protocol'): string
 }
 export interface TransportDisconnectedEventData {
   Address: VariantWithString
   Port: VariantWithInt
   Protocol: VariantWithString
   Reason: VariantWithString
-  GetInt(self: TransportDisconnectedEventData, field: 'Port'): number
-  GetString(self: TransportDisconnectedEventData, field: 'Address'): string
-  GetString(self: TransportDisconnectedEventData, field: 'Protocol'): string
-  GetString(self: TransportDisconnectedEventData, field: 'Reason'): string
+  GetInt(field: 'Port'): number
+  GetString(field: 'Address'): string
+  GetString(field: 'Protocol'): string
+  GetString(field: 'Reason'): string
 }
 export interface UIDropFileEventData {
   FileName: VariantWithString
@@ -6167,12 +6195,12 @@ export interface UIDropFileEventData {
   Y: VariantWithInt
   ElementX: VariantWithInt
   ElementY: VariantWithInt
-  GetInt(self: UIDropFileEventData, field: 'X'): number
-  GetInt(self: UIDropFileEventData, field: 'Y'): number
-  GetInt(self: UIDropFileEventData, field: 'ElementX'): number
-  GetInt(self: UIDropFileEventData, field: 'ElementY'): number
-  GetPtr(self: UIDropFileEventData, field: 'Element'): UIElement
-  GetString(self: UIDropFileEventData, field: 'FileName'): string
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'ElementX'): number
+  GetInt(field: 'ElementY'): number
+  GetPtr(field: 'Element'): UIElement
+  GetString(field: 'FileName'): string
 }
 export interface UIMouseClickEventData {
   Element: VariantWithPtr
@@ -6181,12 +6209,12 @@ export interface UIMouseClickEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseClickEventData, field: 'X'): number
-  GetInt(self: UIMouseClickEventData, field: 'Y'): number
-  GetInt(self: UIMouseClickEventData, field: 'Button'): number
-  GetInt(self: UIMouseClickEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseClickEventData, field: 'Qualifiers'): number
-  GetPtr(self: UIMouseClickEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface UIMouseClickEndEventData {
   Element: VariantWithPtr
@@ -6196,13 +6224,13 @@ export interface UIMouseClickEndEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseClickEndEventData, field: 'X'): number
-  GetInt(self: UIMouseClickEndEventData, field: 'Y'): number
-  GetInt(self: UIMouseClickEndEventData, field: 'Button'): number
-  GetInt(self: UIMouseClickEndEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseClickEndEventData, field: 'Qualifiers'): number
-  GetPtr(self: UIMouseClickEndEventData, field: 'Element'): UIElement
-  GetPtr(self: UIMouseClickEndEventData, field: 'BeginElement'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
+  GetPtr(field: 'BeginElement'): UIElement
 }
 export interface UIMouseClickReplayEventData {
   Control: VariantWithString
@@ -6211,12 +6239,12 @@ export interface UIMouseClickReplayEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseClickReplayEventData, field: 'X'): number
-  GetInt(self: UIMouseClickReplayEventData, field: 'Y'): number
-  GetInt(self: UIMouseClickReplayEventData, field: 'Button'): number
-  GetInt(self: UIMouseClickReplayEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseClickReplayEventData, field: 'Qualifiers'): number
-  GetString(self: UIMouseClickReplayEventData, field: 'Control'): string
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetString(field: 'Control'): string
 }
 export interface UIMouseClickReplayPlayEventData {
   Control: VariantWithString
@@ -6225,12 +6253,12 @@ export interface UIMouseClickReplayPlayEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseClickReplayPlayEventData, field: 'X'): number
-  GetInt(self: UIMouseClickReplayPlayEventData, field: 'Y'): number
-  GetInt(self: UIMouseClickReplayPlayEventData, field: 'Button'): number
-  GetInt(self: UIMouseClickReplayPlayEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseClickReplayPlayEventData, field: 'Qualifiers'): number
-  GetString(self: UIMouseClickReplayPlayEventData, field: 'Control'): string
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetString(field: 'Control'): string
 }
 export interface UIMouseClickedEventData {
   Element: VariantWithPtr
@@ -6240,13 +6268,13 @@ export interface UIMouseClickedEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseClickedEventData, field: 'X'): number
-  GetInt(self: UIMouseClickedEventData, field: 'Y'): number
-  GetInt(self: UIMouseClickedEventData, field: 'Button'): number
-  GetInt(self: UIMouseClickedEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseClickedEventData, field: 'Qualifiers'): number
-  GetPtr(self: UIMouseClickedEventData, field: 'Element'): UIElement
-  GetPtr(self: UIMouseClickedEventData, field: 'BeginElement'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
+  GetPtr(field: 'BeginElement'): UIElement
 }
 export interface UIMouseDoubleClickEventData {
   Element: VariantWithPtr
@@ -6257,22 +6285,22 @@ export interface UIMouseDoubleClickEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseDoubleClickEventData, field: 'X'): number
-  GetInt(self: UIMouseDoubleClickEventData, field: 'Y'): number
-  GetInt(self: UIMouseDoubleClickEventData, field: 'XBegin'): number
-  GetInt(self: UIMouseDoubleClickEventData, field: 'YBegin'): number
-  GetInt(self: UIMouseDoubleClickEventData, field: 'Button'): number
-  GetInt(self: UIMouseDoubleClickEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseDoubleClickEventData, field: 'Qualifiers'): number
-  GetPtr(self: UIMouseDoubleClickEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'XBegin'): number
+  GetInt(field: 'YBegin'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface UIMouseEnterEventData {
   Element: VariantWithPtr
-  GetPtr(self: UIMouseEnterEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface UIMouseLeaveEventData {
   Element: VariantWithPtr
-  GetPtr(self: UIMouseLeaveEventData, field: 'Element'): UIElement
+  GetPtr(field: 'Element'): UIElement
 }
 export interface UIMouseRealClickEventData {
   Element: VariantWithPtr
@@ -6281,42 +6309,42 @@ export interface UIMouseRealClickEventData {
   Button: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UIMouseRealClickEventData, field: 'X'): number
-  GetInt(self: UIMouseRealClickEventData, field: 'Y'): number
-  GetInt(self: UIMouseRealClickEventData, field: 'Button'): number
-  GetInt(self: UIMouseRealClickEventData, field: 'Buttons'): number
-  GetInt(self: UIMouseRealClickEventData, field: 'Qualifiers'): number
-  GetPtr(self: UIMouseRealClickEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetInt(field: 'Button'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface UnhandledKeyEventData {
   Element: VariantWithPtr
   Key: VariantWithInt
   Buttons: VariantWithInt
   Qualifiers: VariantWithInt
-  GetInt(self: UnhandledKeyEventData, field: 'Key'): number
-  GetInt(self: UnhandledKeyEventData, field: 'Buttons'): number
-  GetInt(self: UnhandledKeyEventData, field: 'Qualifiers'): number
-  GetPtr(self: UnhandledKeyEventData, field: 'Element'): UIElement
+  GetInt(field: 'Key'): number
+  GetInt(field: 'Buttons'): number
+  GetInt(field: 'Qualifiers'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface UnknownResourceTypeEventData {
   ResourceType: VariantWithStringHash
-  GetStringHash(self: UnknownResourceTypeEventData, field: 'ResourceType'): StringHash
+  GetStringHash(field: 'ResourceType'): StringHash
 }
 export interface UpdateEventData {
   TimeStep: VariantWithFloat
-  GetFloat(self: UpdateEventData, field: 'TimeStep'): number
+  GetFloat(field: 'TimeStep'): number
 }
 export interface UpdateSmoothingEventData {
   Constant: VariantWithFloat
   SquaredSnapThreshold: VariantWithFloat
-  GetFloat(self: UpdateSmoothingEventData, field: 'Constant'): number
-  GetFloat(self: UpdateSmoothingEventData, field: 'SquaredSnapThreshold'): number
+  GetFloat(field: 'Constant'): number
+  GetFloat(field: 'SquaredSnapThreshold'): number
 }
 export interface UserStatEventData {
   Type: VariantWithString
   Arg: VariantWithString
-  GetString(self: UserStatEventData, field: 'Type'): string
-  GetString(self: UserStatEventData, field: 'Arg'): string
+  GetString(field: 'Type'): string
+  GetString(field: 'Arg'): string
 }
 export interface ViewBakeShadowMapEventData {}
 export interface ViewBuffersReadyEventData {
@@ -6325,19 +6353,19 @@ export interface ViewBuffersReadyEventData {
   Surface: VariantWithPtr
   Scene: VariantWithPtr
   Camera: VariantWithPtr
-  GetPtr(self: ViewBuffersReadyEventData, field: 'View'): View
-  GetPtr(self: ViewBuffersReadyEventData, field: 'Texture'): Texture
-  GetPtr(self: ViewBuffersReadyEventData, field: 'Surface'): RenderSurface
-  GetPtr(self: ViewBuffersReadyEventData, field: 'Scene'): Scene
-  GetPtr(self: ViewBuffersReadyEventData, field: 'Camera'): Camera
+  GetPtr(field: 'View'): View
+  GetPtr(field: 'Texture'): Texture
+  GetPtr(field: 'Surface'): RenderSurface
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Camera'): Camera
 }
 export interface ViewChangedEventData {
   Element: VariantWithPtr
   X: VariantWithInt
   Y: VariantWithInt
-  GetInt(self: ViewChangedEventData, field: 'X'): number
-  GetInt(self: ViewChangedEventData, field: 'Y'): number
-  GetPtr(self: ViewChangedEventData, field: 'Element'): UIElement
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
+  GetPtr(field: 'Element'): UIElement
 }
 export interface ViewGlobalShaderParametersEventData {
   View: VariantWithPtr
@@ -6345,17 +6373,17 @@ export interface ViewGlobalShaderParametersEventData {
   Surface: VariantWithPtr
   Scene: VariantWithPtr
   Camera: VariantWithPtr
-  GetPtr(self: ViewGlobalShaderParametersEventData, field: 'View'): View
-  GetPtr(self: ViewGlobalShaderParametersEventData, field: 'Texture'): Texture
-  GetPtr(self: ViewGlobalShaderParametersEventData, field: 'Surface'): RenderSurface
-  GetPtr(self: ViewGlobalShaderParametersEventData, field: 'Scene'): Scene
-  GetPtr(self: ViewGlobalShaderParametersEventData, field: 'Camera'): Camera
+  GetPtr(field: 'View'): View
+  GetPtr(field: 'Texture'): Texture
+  GetPtr(field: 'Surface'): RenderSurface
+  GetPtr(field: 'Scene'): Scene
+  GetPtr(field: 'Camera'): Camera
 }
 export interface VisibleChangedEventData {
   Element: VariantWithPtr
   Visible: VariantWithBool
-  GetBool(self: VisibleChangedEventData, field: 'Visible'): boolean
-  GetPtr(self: VisibleChangedEventData, field: 'Element'): UIElement
+  GetBool(field: 'Visible'): boolean
+  GetPtr(field: 'Element'): UIElement
 }
 export interface VoxelAssemblyMemberDetachedEventData {
   Assembly: VariantWithPtr
@@ -6364,35 +6392,35 @@ export interface VoxelAssemblyMemberDetachedEventData {
   Torque: VariantWithVector3
   BreakFactor: VariantWithFloat
   Reason: Variant
-  GetFloat(self: VoxelAssemblyMemberDetachedEventData, field: 'BreakFactor'): number
-  GetPtr(self: VoxelAssemblyMemberDetachedEventData, field: 'Assembly'): VoxelAssembly
-  GetPtr(self: VoxelAssemblyMemberDetachedEventData, field: 'Volume'): VoxelVolume
-  GetVector3(self: VoxelAssemblyMemberDetachedEventData, field: 'Force'): Vector3
-  GetVector3(self: VoxelAssemblyMemberDetachedEventData, field: 'Torque'): Vector3
+  GetFloat(field: 'BreakFactor'): number
+  GetPtr(field: 'Assembly'): VoxelAssembly
+  GetPtr(field: 'Volume'): VoxelVolume
+  GetVector3(field: 'Force'): Vector3
+  GetVector3(field: 'Torque'): Vector3
 }
 export interface VoxelAssemblyRootChangedEventData {
   Assembly: VariantWithPtr
   OldRoot: VariantWithPtr
   NewRoot: VariantWithPtr
-  GetPtr(self: VoxelAssemblyRootChangedEventData, field: 'Assembly'): VoxelAssembly
-  GetPtr(self: VoxelAssemblyRootChangedEventData, field: 'OldRoot'): VoxelVolume
-  GetPtr(self: VoxelAssemblyRootChangedEventData, field: 'NewRoot'): VoxelVolume
+  GetPtr(field: 'Assembly'): VoxelAssembly
+  GetPtr(field: 'OldRoot'): VoxelVolume
+  GetPtr(field: 'NewRoot'): VoxelVolume
 }
 export interface VoxelContactEventData {
   VolumeA: VariantWithPtr
   VolumeB: VariantWithPtr
   Position: VariantWithVector3
   Velocity: VariantWithFloat
-  GetFloat(self: VoxelContactEventData, field: 'Velocity'): number
-  GetPtr(self: VoxelContactEventData, field: 'VolumeA'): VoxelVolume
-  GetPtr(self: VoxelContactEventData, field: 'VolumeB'): VoxelVolume
-  GetVector3(self: VoxelContactEventData, field: 'Position'): Vector3
+  GetFloat(field: 'Velocity'): number
+  GetPtr(field: 'VolumeA'): VoxelVolume
+  GetPtr(field: 'VolumeB'): VoxelVolume
+  GetVector3(field: 'Position'): Vector3
 }
 export interface VoxelContentReadyEventData {
   Volume: VariantWithPtr
   CollisionReady: VariantWithBool
-  GetBool(self: VoxelContentReadyEventData, field: 'CollisionReady'): boolean
-  GetPtr(self: VoxelContentReadyEventData, field: 'Volume'): VoxelVolume
+  GetBool(field: 'CollisionReady'): boolean
+  GetPtr(field: 'Volume'): VoxelVolume
 }
 export interface VoxelDamagedEventData {
   Volume: VariantWithPtr
@@ -6400,46 +6428,46 @@ export interface VoxelDamagedEventData {
   Radius: VariantWithFloat
   Removed: VariantWithInt
   Material: VariantWithInt
-  GetFloat(self: VoxelDamagedEventData, field: 'Radius'): number
-  GetInt(self: VoxelDamagedEventData, field: 'Removed'): number
-  GetInt(self: VoxelDamagedEventData, field: 'Material'): number
-  GetPtr(self: VoxelDamagedEventData, field: 'Volume'): VoxelVolume
-  GetVector3(self: VoxelDamagedEventData, field: 'Position'): Vector3
+  GetFloat(field: 'Radius'): number
+  GetInt(field: 'Removed'): number
+  GetInt(field: 'Material'): number
+  GetPtr(field: 'Volume'): VoxelVolume
+  GetVector3(field: 'Position'): Vector3
 }
 export interface VoxelFragmentFrozenEventData {
   Volume: VariantWithPtr
   Position: VariantWithVector3
-  GetPtr(self: VoxelFragmentFrozenEventData, field: 'Volume'): VoxelVolume
-  GetVector3(self: VoxelFragmentFrozenEventData, field: 'Position'): Vector3
+  GetPtr(field: 'Volume'): VoxelVolume
+  GetVector3(field: 'Position'): Vector3
 }
 export interface VoxelInitialSyncFinishedEventData {
   World: VariantWithPtr
-  GetPtr(self: VoxelInitialSyncFinishedEventData, field: 'World'): VoxelPhysicsWorld
+  GetPtr(field: 'World'): VoxelPhysicsWorld
 }
 export interface VoxelSeveredEventData {
   Volume: VariantWithPtr
   Fragment: VariantWithPtr
   Voxels: VariantWithInt
   Anchored: VariantWithBool
-  GetBool(self: VoxelSeveredEventData, field: 'Anchored'): boolean
-  GetInt(self: VoxelSeveredEventData, field: 'Voxels'): number
-  GetPtr(self: VoxelSeveredEventData, field: 'Volume'): VoxelVolume
-  GetPtr(self: VoxelSeveredEventData, field: 'Fragment'): VoxelVolume
+  GetBool(field: 'Anchored'): boolean
+  GetInt(field: 'Voxels'): number
+  GetPtr(field: 'Volume'): VoxelVolume
+  GetPtr(field: 'Fragment'): VoxelVolume
 }
 export interface VoxelSyncFailedEventData {
   Reason: VariantWithString
-  GetString(self: VoxelSyncFailedEventData, field: 'Reason'): string
+  GetString(field: 'Reason'): string
 }
 export interface WindowClosedEventData {}
 export interface WindowPosEventData {
   X: VariantWithInt
   Y: VariantWithInt
-  GetInt(self: WindowPosEventData, field: 'X'): number
-  GetInt(self: WindowPosEventData, field: 'Y'): number
+  GetInt(field: 'X'): number
+  GetInt(field: 'Y'): number
 }
 export interface WorldPartitionReadyEventData {
   Component: VariantWithPtr
-  GetPtr(self: WorldPartitionReadyEventData, field: 'Component'): WorldPartitionComponent
+  GetPtr(field: 'Component'): WorldPartitionComponent
 }
 export type FileMode = number
 export declare const FILE_READ: FileMode
@@ -6665,9 +6693,9 @@ export declare const File: {
   (fileName: string, mode?: FileMode): File
   (package: PackageFile, fileName: string): File
   (): File
-  'new'(self: File, fileName: string, mode?: FileMode): File
   'new'(fileName: string, mode?: FileMode): File
-  'new'(self: File, package: PackageFile, fileName: string): File
+  'new'(fileName: string, mode?: FileMode): File
+  'new'(package: PackageFile, fileName: string): File
   'new'(package: PackageFile, fileName: string): File
   'new'(): File
 }
@@ -6874,12 +6902,7 @@ export interface FloatCurveKey {
 export declare const FloatCurveKey: {
   (time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
   (): FloatCurveKey
-  'new'(
-    self: FloatCurveKey,
-    time: number,
-    value: number,
-    interpMode?: FloatCurveInterpolation,
-  ): FloatCurveKey
+  'new'(time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
   'new'(time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
   'new'(): FloatCurveKey
 }
@@ -6905,7 +6928,7 @@ export interface FloatCurve {
 export declare const FloatCurve: {
   (other: FloatCurve): FloatCurve
   (): FloatCurve
-  'new'(self: FloatCurve, other: FloatCurve): FloatCurve
+  'new'(other: FloatCurve): FloatCurve
   'new'(other: FloatCurve): FloatCurve
   'new'(): FloatCurve
 }
@@ -6985,7 +7008,7 @@ export interface Frustum {
 export declare const Frustum: {
   (frustum: Frustum): Frustum
   (): Frustum
-  'new'(self: Frustum, frustum: Frustum): Frustum
+  'new'(frustum: Frustum): Frustum
   'new'(frustum: Frustum): Frustum
   'new'(): Frustum
 }
@@ -7540,7 +7563,6 @@ export declare const VertexElement: {
   ): VertexElement
   (): VertexElement
   'new'(
-    self: VertexElement,
     type: VertexElementType,
     semantic: VertexElementSemantic,
     index?: number,
@@ -7787,11 +7809,9 @@ export interface HttpClient extends Omit<
   SetBody(data: string): HttpClient
   SetContentType(contentType: string): HttpClient
   SetTimeout(msecs: number): HttpClient
-  OnSuccess(callback: (client: HttpClient, response: HttpResponse) => unknown): HttpClient
-  OnError(callback: (client: HttpClient, statusCode: number, error: string) => unknown): HttpClient
-  OnProgress(
-    callback: (client: HttpClient, downloaded: number, total: number) => unknown,
-  ): HttpClient
+  OnSuccess(callback: (client: HttpClient, response: HttpResponse) => void): HttpClient
+  OnError(callback: (client: HttpClient, statusCode: number, error: string) => void): HttpClient
+  OnProgress(callback: (client: HttpClient, downloaded: number, total: number) => void): HttpClient
   Send(): undefined
   Cancel(): undefined
   GetContext(): Context
@@ -9036,17 +9056,17 @@ export declare const JSONValue: {
   (value: JSONObject): JSONValue
   (value: JSONValue): JSONValue
   (): JSONValue
-  'new'(self: JSONValue, value: boolean): JSONValue
   'new'(value: boolean): JSONValue
-  'new'(self: JSONValue, value: string): JSONValue
+  'new'(value: boolean): JSONValue
   'new'(value: string): JSONValue
-  'new'(self: JSONValue, value: number): JSONValue
+  'new'(value: string): JSONValue
   'new'(value: number): JSONValue
-  'new'(self: JSONValue, value: JSONArray): JSONValue
+  'new'(value: number): JSONValue
   'new'(value: JSONArray): JSONValue
-  'new'(self: JSONValue, value: JSONObject): JSONValue
+  'new'(value: JSONArray): JSONValue
   'new'(value: JSONObject): JSONValue
-  'new'(self: JSONValue, value: JSONValue): JSONValue
+  'new'(value: JSONObject): JSONValue
+  'new'(value: JSONValue): JSONValue
   'new'(value: JSONValue): JSONValue
   'new'(): JSONValue
 }
@@ -9417,7 +9437,7 @@ export interface KawaiiPhysics extends Omit<
 export declare const KawaiiPhysics: {
   (context: Context): KawaiiPhysics
   (): KawaiiPhysics
-  'new'(self: KawaiiPhysics, context: Context): KawaiiPhysics
+  'new'(context: Context): KawaiiPhysics
   'new'(context: Context): KawaiiPhysics
   'new'(): KawaiiPhysics
 }
@@ -9523,8 +9543,8 @@ export interface LeaderboardScoreInput {
   score: number
 }
 export interface LeaderboardCallbacks {
-  onSuccess?: (data?: unknown) => unknown
-  onFailure?: (code: number, message: string) => unknown
+  onSuccess?: (data?: Record<string | number, unknown>) => void
+  onFailure?: (code: number, message: string) => void
 }
 export interface SDK {}
 export type LightType = number
@@ -9540,12 +9560,7 @@ export interface BiasParameters {
 export declare const BiasParameters: {
   (constantBias: number, slopeScaledBias: number, normalOffset?: number): BiasParameters
   (): BiasParameters
-  'new'(
-    self: BiasParameters,
-    constantBias: number,
-    slopeScaledBias: number,
-    normalOffset?: number,
-  ): BiasParameters
+  'new'(constantBias: number, slopeScaledBias: number, normalOffset?: number): BiasParameters
   'new'(constantBias: number, slopeScaledBias: number, normalOffset?: number): BiasParameters
   'new'(): BiasParameters
 }
@@ -9564,7 +9579,6 @@ export declare const CascadeParameters: {
   ): CascadeParameters
   (): CascadeParameters
   'new'(
-    self: CascadeParameters,
     split1: number,
     split2: number,
     split3: number,
@@ -9599,7 +9613,6 @@ export declare const FocusParameters: {
   ): FocusParameters
   (): FocusParameters
   'new'(
-    self: FocusParameters,
     focus: boolean,
     nonUniform: boolean,
     autoSize: boolean,
@@ -10251,2552 +10264,2438 @@ export declare const LOG_NONE: number
 export declare const log: Log
 export declare function SubscribeToEvent(
   eventName: string,
-  functionOrFunctionName: (eventType: StringHash | string, eventData: VariantMap) => unknown,
+  functionOrFunctionName: (eventType: StringHash | string, eventData: VariantMap) => void,
 ): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationAllStoppingEvent',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AnimationAllStoppingEventEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationAllStoppingEventEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationControllerPostUpdate',
   callback: (
     eventType: StringHash | string,
     eventData: AnimationControllerPostUpdateEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationControllerPreUpdate',
   callback: (
     eventType: StringHash | string,
     eventData: AnimationControllerPreUpdateEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationFinished',
-  callback: (eventType: StringHash | string, eventData: AnimationFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationFinishedEventEx',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AnimationFinishedEventExEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationFinishedEventExEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationSuppressedEvent',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AnimationSuppressedEventEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationSuppressedEventEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationTrigger',
-  callback: (eventType: StringHash | string, eventData: AnimationTriggerEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationTriggerEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AnimationUpdate',
-  callback: (eventType: StringHash | string, eventData: AnimationUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AppDidEnterBackground',
-  callback: (eventType: StringHash | string, eventData: AppDidEnterBackgroundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppDidEnterBackgroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AppDidEnterForebackground',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AppDidEnterForebackgroundEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppDidEnterForebackgroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AppLowMemory',
-  callback: (eventType: StringHash | string, eventData: AppLowMemoryEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppLowMemoryEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AppTerminating',
-  callback: (eventType: StringHash | string, eventData: AppTerminatingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppTerminatingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AppWillEnterBackground',
-  callback: (eventType: StringHash | string, eventData: AppWillEnterBackgroundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppWillEnterBackgroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AppWillEnterForeground',
-  callback: (eventType: StringHash | string, eventData: AppWillEnterForegroundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppWillEnterForegroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AsyncExecFinished',
-  callback: (eventType: StringHash | string, eventData: AsyncExecFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AsyncExecFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AsyncLoadFinished',
-  callback: (eventType: StringHash | string, eventData: AsyncLoadFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AsyncLoadFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AsyncLoadProgress',
-  callback: (eventType: StringHash | string, eventData: AsyncLoadProgressEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AsyncLoadProgressEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AttributeAnimationAdded',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AttributeAnimationAddedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AttributeAnimationAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AttributeAnimationRemoved',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AttributeAnimationRemovedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AttributeAnimationRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'AttributeAnimationUpdate',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AttributeAnimationUpdateEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AttributeAnimationUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeforeBeginFrame',
-  callback: (eventType: StringHash | string, eventData: BeforeBeginFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeforeBeginFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeforeRestartGame',
-  callback: (eventType: StringHash | string, eventData: BeforeRestartGameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeforeRestartGameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeginAllViewRender',
-  callback: (eventType: StringHash | string, eventData: BeginAllViewRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginAllViewRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeginFrame',
-  callback: (eventType: StringHash | string, eventData: BeginFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeginRendering',
-  callback: (eventType: StringHash | string, eventData: BeginRenderingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginRenderingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeginReplayFrame',
-  callback: (eventType: StringHash | string, eventData: BeginReplayFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginReplayFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeginViewRender',
-  callback: (eventType: StringHash | string, eventData: BeginViewRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginViewRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BeginViewUpdate',
-  callback: (eventType: StringHash | string, eventData: BeginViewUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginViewUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'BoneHierarchyCreated',
-  callback: (eventType: StringHash | string, eventData: BoneHierarchyCreatedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BoneHierarchyCreatedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ChangeLanguage',
-  callback: (eventType: StringHash | string, eventData: ChangeLanguageEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ChangeLanguageEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Click',
-  callback: (eventType: StringHash | string, eventData: ClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ClickEnd',
-  callback: (eventType: StringHash | string, eventData: ClickEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClickEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ClientConnected',
-  callback: (eventType: StringHash | string, eventData: ClientConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ClientDisconnected',
-  callback: (eventType: StringHash | string, eventData: ClientDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ClientIdentity',
-  callback: (eventType: StringHash | string, eventData: ClientIdentityEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientIdentityEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ClientIdentityAccepted',
-  callback: (eventType: StringHash | string, eventData: ClientIdentityAcceptedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientIdentityAcceptedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ClientSceneLoaded',
-  callback: (eventType: StringHash | string, eventData: ClientSceneLoadedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientSceneLoadedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ComponentAdded',
-  callback: (eventType: StringHash | string, eventData: ComponentAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ComponentCloned',
-  callback: (eventType: StringHash | string, eventData: ComponentClonedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentClonedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ComponentEnabledChanged',
-  callback: (
-    eventType: StringHash | string,
-    eventData: ComponentEnabledChangedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentEnabledChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ComponentRemoved',
-  callback: (eventType: StringHash | string, eventData: ComponentRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ComputeDispatchFailed',
-  callback: (eventType: StringHash | string, eventData: ComputeDispatchFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComputeDispatchFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ConnectFailed',
-  callback: (eventType: StringHash | string, eventData: ConnectFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ConnectFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ConsoleCommand',
-  callback: (eventType: StringHash | string, eventData: ConsoleCommandEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ConsoleCommandEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentFailure',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentFailureEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentFailureEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentFormation',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentFormationEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentFormationEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentNodeFailure',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeFailureEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeFailureEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentNodeFormation',
-  callback: (
-    eventType: StringHash | string,
-    eventData: CrowdAgentNodeFormationEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeFormationEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentNodeReposition',
-  callback: (
-    eventType: StringHash | string,
-    eventData: CrowdAgentNodeRepositionEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeRepositionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentNodeStateChanged',
   callback: (
     eventType: StringHash | string,
     eventData: CrowdAgentNodeStateChangedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentReposition',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentRepositionEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentRepositionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CrowdAgentStateChanged',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentStateChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentStateChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'CustomValue',
-  callback: (eventType: StringHash | string, eventData: CustomValueEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CustomValueEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DbCursor',
-  callback: (eventType: StringHash | string, eventData: DbCursorEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DbCursorEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Defocused',
-  callback: (eventType: StringHash | string, eventData: DefocusedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DefocusedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DeviceLost',
-  callback: (eventType: StringHash | string, eventData: DeviceLostEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DeviceLostEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DeviceReset',
-  callback: (eventType: StringHash | string, eventData: DeviceResetEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DeviceResetEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DiskQuotaExceeded',
-  callback: (eventType: StringHash | string, eventData: DiskQuotaExceededEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DiskQuotaExceededEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DoubleClick',
-  callback: (eventType: StringHash | string, eventData: DoubleClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DoubleClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DragBegin',
-  callback: (eventType: StringHash | string, eventData: DragBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DragCancel',
-  callback: (eventType: StringHash | string, eventData: DragCancelEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragCancelEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DragDropFinish',
-  callback: (eventType: StringHash | string, eventData: DragDropFinishEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragDropFinishEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DragDropTest',
-  callback: (eventType: StringHash | string, eventData: DragDropTestEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragDropTestEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DragEnd',
-  callback: (eventType: StringHash | string, eventData: DragEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DragMove',
-  callback: (eventType: StringHash | string, eventData: DragMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DrawableBatchesChanged',
-  callback: (eventType: StringHash | string, eventData: DrawableBatchesChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DrawableBatchesChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DropFile',
-  callback: (eventType: StringHash | string, eventData: DropFileEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DropFileEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'DumpTest',
-  callback: (eventType: StringHash | string, eventData: DumpTestEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DumpTestEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ElementAdded',
-  callback: (eventType: StringHash | string, eventData: ElementAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ElementAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ElementRemoved',
-  callback: (eventType: StringHash | string, eventData: ElementRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ElementRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'EndAllViewsRender',
-  callback: (eventType: StringHash | string, eventData: EndAllViewsRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndAllViewsRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'EndFrame',
-  callback: (eventType: StringHash | string, eventData: EndFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'EndRendering',
-  callback: (eventType: StringHash | string, eventData: EndRenderingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndRenderingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'EndViewRender',
-  callback: (eventType: StringHash | string, eventData: EndViewRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndViewRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'EndViewUpdate',
-  callback: (eventType: StringHash | string, eventData: EndViewUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndViewUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ExitRequested',
-  callback: (eventType: StringHash | string, eventData: ExitRequestedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ExitRequestedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'FileChanged',
-  callback: (eventType: StringHash | string, eventData: FileChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FileChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'FileSelected',
-  callback: (eventType: StringHash | string, eventData: FileSelectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FileSelectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'FinishResources',
-  callback: (eventType: StringHash | string, eventData: FinishResourcesEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FinishResourcesEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'FocusChanged',
-  callback: (eventType: StringHash | string, eventData: FocusChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FocusChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Focused',
-  callback: (eventType: StringHash | string, eventData: FocusedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FocusedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'FrameIdle',
-  callback: (eventType: StringHash | string, eventData: FrameIdleEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FrameIdleEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'GPUHandleChanged',
-  callback: (eventType: StringHash | string, eventData: GPUHandleChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GPUHandleChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'GameSessionStarted',
-  callback: (eventType: StringHash | string, eventData: GameSessionStartedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GameSessionStartedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'GestureInput',
-  callback: (eventType: StringHash | string, eventData: GestureInputEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GestureInputEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'GestureRecorded',
-  callback: (eventType: StringHash | string, eventData: GestureRecordedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GestureRecordedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'HoverBegin',
-  callback: (eventType: StringHash | string, eventData: HoverBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: HoverBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'HoverEnd',
-  callback: (eventType: StringHash | string, eventData: HoverEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: HoverEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'IKEffectorTargetChanged',
-  callback: (
-    eventType: StringHash | string,
-    eventData: IKEffectorTargetChangedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: IKEffectorTargetChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'InputBegin',
-  callback: (eventType: StringHash | string, eventData: InputBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'InputEnd',
-  callback: (eventType: StringHash | string, eventData: InputEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'InputFocus',
-  callback: (eventType: StringHash | string, eventData: InputFocusEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputFocusEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'InputReset',
-  callback: (eventType: StringHash | string, eventData: InputResetEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputResetEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'InterceptNetworkUpdate',
-  callback: (eventType: StringHash | string, eventData: InterceptNetworkUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InterceptNetworkUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ItemClicked',
-  callback: (eventType: StringHash | string, eventData: ItemClickedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemClickedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ItemDeselected',
-  callback: (eventType: StringHash | string, eventData: ItemDeselectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemDeselectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ItemDoubleClicked',
-  callback: (eventType: StringHash | string, eventData: ItemDoubleClickedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemDoubleClickedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ItemSelected',
-  callback: (eventType: StringHash | string, eventData: ItemSelectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemSelectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'JoystickAxisMove',
-  callback: (eventType: StringHash | string, eventData: JoystickAxisMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickAxisMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'JoystickButtonDown',
-  callback: (eventType: StringHash | string, eventData: JoystickButtonDownEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickButtonDownEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'JoystickButtonUp',
-  callback: (eventType: StringHash | string, eventData: JoystickButtonUpEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickButtonUpEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'JoystickConnected',
-  callback: (eventType: StringHash | string, eventData: JoystickConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'JoystickDisconnected',
-  callback: (eventType: StringHash | string, eventData: JoystickDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'JoystickHatMove',
-  callback: (eventType: StringHash | string, eventData: JoystickHatMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickHatMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'KeyDown',
-  callback: (eventType: StringHash | string, eventData: KeyDownEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: KeyDownEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'KeyUp',
-  callback: (eventType: StringHash | string, eventData: KeyUpEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: KeyUpEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'LayoutUpdated',
-  callback: (eventType: StringHash | string, eventData: LayoutUpdatedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: LayoutUpdatedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'LoadFailed',
-  callback: (eventType: StringHash | string, eventData: LoadFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: LoadFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'LogMessage',
-  callback: (eventType: StringHash | string, eventData: LogMessageEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: LogMessageEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MenuSelected',
-  callback: (eventType: StringHash | string, eventData: MenuSelectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MenuSelectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MergeLight',
-  callback: (eventType: StringHash | string, eventData: MergeLightEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MergeLightEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MessageACK',
-  callback: (eventType: StringHash | string, eventData: MessageACKEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MessageACKEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ModalChanged',
-  callback: (eventType: StringHash | string, eventData: ModalChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ModalChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MouseButtonDown',
-  callback: (eventType: StringHash | string, eventData: MouseButtonDownEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseButtonDownEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MouseButtonUp',
-  callback: (eventType: StringHash | string, eventData: MouseButtonUpEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseButtonUpEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MouseModeChanged',
-  callback: (eventType: StringHash | string, eventData: MouseModeChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseModeChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MouseMove',
-  callback: (eventType: StringHash | string, eventData: MouseMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MouseVisibleChanged',
-  callback: (eventType: StringHash | string, eventData: MouseVisibleChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseVisibleChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MouseWheel',
-  callback: (eventType: StringHash | string, eventData: MouseWheelEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseWheelEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'MultiGesture',
-  callback: (eventType: StringHash | string, eventData: MultiGestureEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MultiGestureEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NameChanged',
-  callback: (eventType: StringHash | string, eventData: NameChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NameChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NanoVGRender',
-  callback: (eventType: StringHash | string, eventData: NanoVGRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NanoVGRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationAllTilesRemoved',
-  callback: (
-    eventType: StringHash | string,
-    eventData: NavigationAllTilesRemovedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationAllTilesRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationAreaRebuilt',
-  callback: (eventType: StringHash | string, eventData: NavigationAreaRebuiltEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationAreaRebuiltEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationMeshRebuilt',
-  callback: (eventType: StringHash | string, eventData: NavigationMeshRebuiltEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationMeshRebuiltEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationObstacleAdded',
-  callback: (
-    eventType: StringHash | string,
-    eventData: NavigationObstacleAddedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationObstacleAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationObstacleRemoved',
-  callback: (
-    eventType: StringHash | string,
-    eventData: NavigationObstacleRemovedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationObstacleRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationTileAdded',
-  callback: (eventType: StringHash | string, eventData: NavigationTileAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationTileAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NavigationTileRemoved',
-  callback: (eventType: StringHash | string, eventData: NavigationTileRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationTileRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkBanned',
-  callback: (eventType: StringHash | string, eventData: NetworkBannedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkBannedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkHostDiscovered',
-  callback: (eventType: StringHash | string, eventData: NetworkHostDiscoveredEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkHostDiscoveredEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkInvalidPassword',
-  callback: (eventType: StringHash | string, eventData: NetworkInvalidPasswordEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkInvalidPasswordEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkMessage',
-  callback: (eventType: StringHash | string, eventData: NetworkMessageEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkMessageEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkNatMasterConnectionFailed',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatMasterConnectionFailedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkNatMasterConnectionSucceeded',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatMasterConnectionSucceededEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkNatPunchtroughFailed',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatPunchtroughFailedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkNatPunchtroughSucceeded',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatPunchtroughSucceededEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkReconnected',
-  callback: (eventType: StringHash | string, eventData: NetworkReconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkReconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkReconnecting',
-  callback: (eventType: StringHash | string, eventData: NetworkReconnectingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkReconnectingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkSceneLoadFailed',
-  callback: (eventType: StringHash | string, eventData: NetworkSceneLoadFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkSceneLoadFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkUpdate',
-  callback: (eventType: StringHash | string, eventData: NetworkUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NetworkUpdateSent',
-  callback: (eventType: StringHash | string, eventData: NetworkUpdateSentEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkUpdateSentEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeAdded',
-  callback: (eventType: StringHash | string, eventData: NodeAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeBeginContact2D',
-  callback: (eventType: StringHash | string, eventData: NodeBeginContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeBeginContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeCloned',
-  callback: (eventType: StringHash | string, eventData: NodeClonedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeClonedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeCollision',
-  callback: (eventType: StringHash | string, eventData: NodeCollisionEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeCollisionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeCollisionEnd',
-  callback: (eventType: StringHash | string, eventData: NodeCollisionEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeCollisionEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeCollisionStart',
-  callback: (eventType: StringHash | string, eventData: NodeCollisionStartEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeCollisionStartEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeEnabledChanged',
-  callback: (eventType: StringHash | string, eventData: NodeEnabledChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeEnabledChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeEndContact2D',
-  callback: (eventType: StringHash | string, eventData: NodeEndContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeEndContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeNameChanged',
-  callback: (eventType: StringHash | string, eventData: NodeNameChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeNameChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeRemoved',
-  callback: (eventType: StringHash | string, eventData: NodeRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeTagAdded',
-  callback: (eventType: StringHash | string, eventData: NodeTagAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeTagAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeTagRemoved',
-  callback: (eventType: StringHash | string, eventData: NodeTagRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeTagRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'NodeUpdateContact2D',
-  callback: (eventType: StringHash | string, eventData: NodeUpdateContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeUpdateContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'OrientationChanged',
-  callback: (eventType: StringHash | string, eventData: OrientationChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: OrientationChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ParticleEffectFinished',
-  callback: (eventType: StringHash | string, eventData: ParticleEffectFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ParticleEffectFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ParticlesDuration',
-  callback: (eventType: StringHash | string, eventData: ParticlesDurationEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ParticlesDurationEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ParticlesEnd',
-  callback: (eventType: StringHash | string, eventData: ParticlesEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ParticlesEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsBeginContact2D',
-  callback: (eventType: StringHash | string, eventData: PhysicsBeginContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsBeginContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsCollision',
-  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsCollisionEnd',
-  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsCollisionStart',
-  callback: (eventType: StringHash | string, eventData: PhysicsCollisionStartEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsCollisionStartEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsEndContact2D',
-  callback: (eventType: StringHash | string, eventData: PhysicsEndContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsEndContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsMotionStates',
-  callback: (eventType: StringHash | string, eventData: PhysicsMotionStatesEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsMotionStatesEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsPostStep',
-  callback: (eventType: StringHash | string, eventData: PhysicsPostStepEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsPostStepEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsPreStep',
-  callback: (eventType: StringHash | string, eventData: PhysicsPreStepEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsPreStepEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PhysicsUpdateContact2D',
-  callback: (eventType: StringHash | string, eventData: PhysicsUpdateContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsUpdateContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PlayerSessionDisconnected',
-  callback: (
-    eventType: StringHash | string,
-    eventData: PlayerSessionDisconnectedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PlayerSessionJoined',
-  callback: (eventType: StringHash | string, eventData: PlayerSessionJoinedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionJoinedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PlayerSessionLeft',
-  callback: (eventType: StringHash | string, eventData: PlayerSessionLeftEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionLeftEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PlayerSessionReconnected',
-  callback: (
-    eventType: StringHash | string,
-    eventData: PlayerSessionReconnectedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionReconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Positioned',
-  callback: (eventType: StringHash | string, eventData: PositionedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PositionedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PostPreRenderUI',
-  callback: (eventType: StringHash | string, eventData: PostPreRenderUIEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostPreRenderUIEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PostRenderUI',
-  callback: (eventType: StringHash | string, eventData: PostRenderUIEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostRenderUIEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PostRenderUpdate',
-  callback: (eventType: StringHash | string, eventData: PostRenderUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostRenderUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PostUpdate',
-  callback: (eventType: StringHash | string, eventData: PostUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PreEndFrame',
-  callback: (eventType: StringHash | string, eventData: PreEndFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PreEndFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PreRenderUI',
-  callback: (eventType: StringHash | string, eventData: PreRenderUIEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PreRenderUIEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'PreRenderUpdate',
-  callback: (eventType: StringHash | string, eventData: PreRenderUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PreRenderUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Pressed',
-  callback: (eventType: StringHash | string, eventData: PressedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PressedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ProgressBarChanged',
-  callback: (eventType: StringHash | string, eventData: ProgressBarChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ProgressBarChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Released',
-  callback: (eventType: StringHash | string, eventData: ReleasedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReleasedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ReloadFailed',
-  callback: (eventType: StringHash | string, eventData: ReloadFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReloadFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ReloadFinished',
-  callback: (eventType: StringHash | string, eventData: ReloadFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReloadFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ReloadStarted',
-  callback: (eventType: StringHash | string, eventData: ReloadStartedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReloadStartedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'RemoteEventData',
-  callback: (eventType: StringHash | string, eventData: RemoteEventDataEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RemoteEventDataEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'RenderPathEvent',
-  callback: (eventType: StringHash | string, eventData: RenderPathEventEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderPathEventEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'RenderQualityApply',
-  callback: (eventType: StringHash | string, eventData: RenderQualityApplyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderQualityApplyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'RenderSurfaceUpdate',
-  callback: (eventType: StringHash | string, eventData: RenderSurfaceUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderSurfaceUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'RenderUpdate',
-  callback: (eventType: StringHash | string, eventData: RenderUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Resized',
-  callback: (eventType: StringHash | string, eventData: ResizedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ResizedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ResourceBackgroundLoaded',
-  callback: (
-    eventType: StringHash | string,
-    eventData: ResourceBackgroundLoadedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ResourceBackgroundLoadedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ResourceNotFound',
-  callback: (eventType: StringHash | string, eventData: ResourceNotFoundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ResourceNotFoundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'RuntimeDebuggerSelectionChanged',
   callback: (
     eventType: StringHash | string,
     eventData: RuntimeDebuggerSelectionChangedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SDLRawInput',
-  callback: (eventType: StringHash | string, eventData: SDLRawInputEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SDLRawInputEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SceneDrawableUpdateFinished',
   callback: (
     eventType: StringHash | string,
     eventData: SceneDrawableUpdateFinishedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SceneLoadFinished',
-  callback: (eventType: StringHash | string, eventData: SceneLoadFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SceneLoadFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ScenePostUpdate',
-  callback: (eventType: StringHash | string, eventData: ScenePostUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ScenePostUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SceneSubsystemUpdate',
-  callback: (eventType: StringHash | string, eventData: SceneSubsystemUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SceneSubsystemUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SceneUpdate',
-  callback: (eventType: StringHash | string, eventData: SceneUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SceneUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ScreenMode',
-  callback: (eventType: StringHash | string, eventData: ScreenModeEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ScreenModeEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ScrollBarChanged',
-  callback: (eventType: StringHash | string, eventData: ScrollBarChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ScrollBarChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SelectionChanged',
-  callback: (eventType: StringHash | string, eventData: SelectionChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SelectionChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ServerConnected',
-  callback: (eventType: StringHash | string, eventData: ServerConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ServerConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ServerDisconnected',
-  callback: (eventType: StringHash | string, eventData: ServerDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ServerDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ShaderCompile',
-  callback: (eventType: StringHash | string, eventData: ShaderCompileEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ShaderCompileEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ShaderUncompress',
-  callback: (eventType: StringHash | string, eventData: ShaderUncompressEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ShaderUncompressEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SliderChanged',
-  callback: (eventType: StringHash | string, eventData: SliderChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SliderChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SliderPaged',
-  callback: (eventType: StringHash | string, eventData: SliderPagedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SliderPagedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'SoundFinished',
-  callback: (eventType: StringHash | string, eventData: SoundFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SoundFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TargetPositionChanged',
-  callback: (eventType: StringHash | string, eventData: TargetPositionChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TargetPositionChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TargetRotationChanged',
-  callback: (eventType: StringHash | string, eventData: TargetRotationChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TargetRotationChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TemporaryChanged',
-  callback: (eventType: StringHash | string, eventData: TemporaryChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TemporaryChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TerrainCreated',
-  callback: (eventType: StringHash | string, eventData: TerrainCreatedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TerrainCreatedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TextChanged',
-  callback: (eventType: StringHash | string, eventData: TextChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TextEditing',
-  callback: (eventType: StringHash | string, eventData: TextEditingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextEditingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TextEntry',
-  callback: (eventType: StringHash | string, eventData: TextEntryEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextEntryEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TextFinished',
-  callback: (eventType: StringHash | string, eventData: TextFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TextInput',
-  callback: (eventType: StringHash | string, eventData: TextInputEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextInputEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TextureFroamtWarn',
-  callback: (eventType: StringHash | string, eventData: TextureFroamtWarnEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextureFroamtWarnEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Toggled',
-  callback: (eventType: StringHash | string, eventData: ToggledEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ToggledEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Touch',
-  callback: (eventType: StringHash | string, eventData: TouchEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TouchBegin',
-  callback: (eventType: StringHash | string, eventData: TouchBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TouchEnd',
-  callback: (eventType: StringHash | string, eventData: TouchEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TouchMove',
-  callback: (eventType: StringHash | string, eventData: TouchMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TransportConnectFailed',
-  callback: (eventType: StringHash | string, eventData: TransportConnectFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportConnectFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TransportConnected',
-  callback: (eventType: StringHash | string, eventData: TransportConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TransportData',
-  callback: (eventType: StringHash | string, eventData: TransportDataEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportDataEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'TransportDisconnected',
-  callback: (eventType: StringHash | string, eventData: TransportDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIDropFile',
-  callback: (eventType: StringHash | string, eventData: UIDropFileEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIDropFileEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseClick',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseClickEnd',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseClickReplay',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseClickReplayPlay',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayPlayEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayPlayEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseClicked',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseDoubleClick',
-  callback: (eventType: StringHash | string, eventData: UIMouseDoubleClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseDoubleClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseEnter',
-  callback: (eventType: StringHash | string, eventData: UIMouseEnterEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseEnterEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseLeave',
-  callback: (eventType: StringHash | string, eventData: UIMouseLeaveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseLeaveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UIMouseRealClick',
-  callback: (eventType: StringHash | string, eventData: UIMouseRealClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseRealClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UnhandledKey',
-  callback: (eventType: StringHash | string, eventData: UnhandledKeyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UnhandledKeyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UnknownResourceType',
-  callback: (eventType: StringHash | string, eventData: UnknownResourceTypeEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UnknownResourceTypeEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'Update',
-  callback: (eventType: StringHash | string, eventData: UpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UpdateSmoothing',
-  callback: (eventType: StringHash | string, eventData: UpdateSmoothingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UpdateSmoothingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'UserStat',
-  callback: (eventType: StringHash | string, eventData: UserStatEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UserStatEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ViewBakeShadowMap',
-  callback: (eventType: StringHash | string, eventData: ViewBakeShadowMapEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ViewBakeShadowMapEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ViewBuffersReady',
-  callback: (eventType: StringHash | string, eventData: ViewBuffersReadyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ViewBuffersReadyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ViewChanged',
-  callback: (eventType: StringHash | string, eventData: ViewChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ViewChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'ViewGlobalShaderParameters',
   callback: (
     eventType: StringHash | string,
     eventData: ViewGlobalShaderParametersEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VisibleChanged',
-  callback: (eventType: StringHash | string, eventData: VisibleChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VisibleChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelAssemblyMemberDetached',
   callback: (
     eventType: StringHash | string,
     eventData: VoxelAssemblyMemberDetachedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelAssemblyRootChanged',
-  callback: (
-    eventType: StringHash | string,
-    eventData: VoxelAssemblyRootChangedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelAssemblyRootChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelContact',
-  callback: (eventType: StringHash | string, eventData: VoxelContactEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelContactEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelContentReady',
-  callback: (eventType: StringHash | string, eventData: VoxelContentReadyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelContentReadyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelDamaged',
-  callback: (eventType: StringHash | string, eventData: VoxelDamagedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelDamagedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelFragmentFrozen',
-  callback: (eventType: StringHash | string, eventData: VoxelFragmentFrozenEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelFragmentFrozenEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelInitialSyncFinished',
-  callback: (
-    eventType: StringHash | string,
-    eventData: VoxelInitialSyncFinishedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelInitialSyncFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelSevered',
-  callback: (eventType: StringHash | string, eventData: VoxelSeveredEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelSeveredEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'VoxelSyncFailed',
-  callback: (eventType: StringHash | string, eventData: VoxelSyncFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelSyncFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'WindowClosed',
-  callback: (eventType: StringHash | string, eventData: WindowClosedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: WindowClosedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'WindowPos',
-  callback: (eventType: StringHash | string, eventData: WindowPosEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: WindowPosEventData) => void,
+): void
 export declare function SubscribeToEvent(
   eventName: 'WorldPartitionReady',
-  callback: (eventType: StringHash | string, eventData: WorldPartitionReadyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: WorldPartitionReadyEventData) => void,
+): void
 export declare function SubscribeToEvent(eventName: unknown, functionOrFunctionName: unknown): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: string,
-  functionOrFunctionName: (eventType: StringHash | string, eventData: VariantMap) => unknown,
+  functionOrFunctionName: (eventType: StringHash | string, eventData: VariantMap) => void,
 ): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationAllStoppingEvent',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AnimationAllStoppingEventEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationAllStoppingEventEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationControllerPostUpdate',
   callback: (
     eventType: StringHash | string,
     eventData: AnimationControllerPostUpdateEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationControllerPreUpdate',
   callback: (
     eventType: StringHash | string,
     eventData: AnimationControllerPreUpdateEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationFinished',
-  callback: (eventType: StringHash | string, eventData: AnimationFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationFinishedEventEx',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AnimationFinishedEventExEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationFinishedEventExEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationSuppressedEvent',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AnimationSuppressedEventEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationSuppressedEventEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationTrigger',
-  callback: (eventType: StringHash | string, eventData: AnimationTriggerEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationTriggerEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AnimationUpdate',
-  callback: (eventType: StringHash | string, eventData: AnimationUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AnimationUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AppDidEnterBackground',
-  callback: (eventType: StringHash | string, eventData: AppDidEnterBackgroundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppDidEnterBackgroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AppDidEnterForebackground',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AppDidEnterForebackgroundEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppDidEnterForebackgroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AppLowMemory',
-  callback: (eventType: StringHash | string, eventData: AppLowMemoryEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppLowMemoryEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AppTerminating',
-  callback: (eventType: StringHash | string, eventData: AppTerminatingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppTerminatingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AppWillEnterBackground',
-  callback: (eventType: StringHash | string, eventData: AppWillEnterBackgroundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppWillEnterBackgroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AppWillEnterForeground',
-  callback: (eventType: StringHash | string, eventData: AppWillEnterForegroundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AppWillEnterForegroundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AsyncExecFinished',
-  callback: (eventType: StringHash | string, eventData: AsyncExecFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AsyncExecFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AsyncLoadFinished',
-  callback: (eventType: StringHash | string, eventData: AsyncLoadFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AsyncLoadFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AsyncLoadProgress',
-  callback: (eventType: StringHash | string, eventData: AsyncLoadProgressEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AsyncLoadProgressEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AttributeAnimationAdded',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AttributeAnimationAddedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AttributeAnimationAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AttributeAnimationRemoved',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AttributeAnimationRemovedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AttributeAnimationRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'AttributeAnimationUpdate',
-  callback: (
-    eventType: StringHash | string,
-    eventData: AttributeAnimationUpdateEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: AttributeAnimationUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeforeBeginFrame',
-  callback: (eventType: StringHash | string, eventData: BeforeBeginFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeforeBeginFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeforeRestartGame',
-  callback: (eventType: StringHash | string, eventData: BeforeRestartGameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeforeRestartGameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeginAllViewRender',
-  callback: (eventType: StringHash | string, eventData: BeginAllViewRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginAllViewRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeginFrame',
-  callback: (eventType: StringHash | string, eventData: BeginFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeginRendering',
-  callback: (eventType: StringHash | string, eventData: BeginRenderingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginRenderingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeginReplayFrame',
-  callback: (eventType: StringHash | string, eventData: BeginReplayFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginReplayFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeginViewRender',
-  callback: (eventType: StringHash | string, eventData: BeginViewRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginViewRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BeginViewUpdate',
-  callback: (eventType: StringHash | string, eventData: BeginViewUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BeginViewUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'BoneHierarchyCreated',
-  callback: (eventType: StringHash | string, eventData: BoneHierarchyCreatedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: BoneHierarchyCreatedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ChangeLanguage',
-  callback: (eventType: StringHash | string, eventData: ChangeLanguageEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ChangeLanguageEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Click',
-  callback: (eventType: StringHash | string, eventData: ClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ClickEnd',
-  callback: (eventType: StringHash | string, eventData: ClickEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClickEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ClientConnected',
-  callback: (eventType: StringHash | string, eventData: ClientConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ClientDisconnected',
-  callback: (eventType: StringHash | string, eventData: ClientDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ClientIdentity',
-  callback: (eventType: StringHash | string, eventData: ClientIdentityEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientIdentityEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ClientIdentityAccepted',
-  callback: (eventType: StringHash | string, eventData: ClientIdentityAcceptedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientIdentityAcceptedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ClientSceneLoaded',
-  callback: (eventType: StringHash | string, eventData: ClientSceneLoadedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ClientSceneLoadedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ComponentAdded',
-  callback: (eventType: StringHash | string, eventData: ComponentAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ComponentCloned',
-  callback: (eventType: StringHash | string, eventData: ComponentClonedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentClonedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ComponentEnabledChanged',
-  callback: (
-    eventType: StringHash | string,
-    eventData: ComponentEnabledChangedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentEnabledChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ComponentRemoved',
-  callback: (eventType: StringHash | string, eventData: ComponentRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComponentRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ComputeDispatchFailed',
-  callback: (eventType: StringHash | string, eventData: ComputeDispatchFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ComputeDispatchFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ConnectFailed',
-  callback: (eventType: StringHash | string, eventData: ConnectFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ConnectFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ConsoleCommand',
-  callback: (eventType: StringHash | string, eventData: ConsoleCommandEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ConsoleCommandEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentFailure',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentFailureEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentFailureEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentFormation',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentFormationEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentFormationEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentNodeFailure',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeFailureEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeFailureEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentNodeFormation',
-  callback: (
-    eventType: StringHash | string,
-    eventData: CrowdAgentNodeFormationEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeFormationEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentNodeReposition',
-  callback: (
-    eventType: StringHash | string,
-    eventData: CrowdAgentNodeRepositionEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentNodeRepositionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentNodeStateChanged',
   callback: (
     eventType: StringHash | string,
     eventData: CrowdAgentNodeStateChangedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentReposition',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentRepositionEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentRepositionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CrowdAgentStateChanged',
-  callback: (eventType: StringHash | string, eventData: CrowdAgentStateChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CrowdAgentStateChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'CustomValue',
-  callback: (eventType: StringHash | string, eventData: CustomValueEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: CustomValueEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DbCursor',
-  callback: (eventType: StringHash | string, eventData: DbCursorEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DbCursorEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Defocused',
-  callback: (eventType: StringHash | string, eventData: DefocusedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DefocusedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DeviceLost',
-  callback: (eventType: StringHash | string, eventData: DeviceLostEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DeviceLostEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DeviceReset',
-  callback: (eventType: StringHash | string, eventData: DeviceResetEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DeviceResetEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DiskQuotaExceeded',
-  callback: (eventType: StringHash | string, eventData: DiskQuotaExceededEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DiskQuotaExceededEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DoubleClick',
-  callback: (eventType: StringHash | string, eventData: DoubleClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DoubleClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DragBegin',
-  callback: (eventType: StringHash | string, eventData: DragBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DragCancel',
-  callback: (eventType: StringHash | string, eventData: DragCancelEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragCancelEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DragDropFinish',
-  callback: (eventType: StringHash | string, eventData: DragDropFinishEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragDropFinishEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DragDropTest',
-  callback: (eventType: StringHash | string, eventData: DragDropTestEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragDropTestEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DragEnd',
-  callback: (eventType: StringHash | string, eventData: DragEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DragMove',
-  callback: (eventType: StringHash | string, eventData: DragMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DragMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DrawableBatchesChanged',
-  callback: (eventType: StringHash | string, eventData: DrawableBatchesChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DrawableBatchesChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DropFile',
-  callback: (eventType: StringHash | string, eventData: DropFileEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DropFileEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'DumpTest',
-  callback: (eventType: StringHash | string, eventData: DumpTestEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: DumpTestEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ElementAdded',
-  callback: (eventType: StringHash | string, eventData: ElementAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ElementAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ElementRemoved',
-  callback: (eventType: StringHash | string, eventData: ElementRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ElementRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'EndAllViewsRender',
-  callback: (eventType: StringHash | string, eventData: EndAllViewsRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndAllViewsRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'EndFrame',
-  callback: (eventType: StringHash | string, eventData: EndFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'EndRendering',
-  callback: (eventType: StringHash | string, eventData: EndRenderingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndRenderingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'EndViewRender',
-  callback: (eventType: StringHash | string, eventData: EndViewRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndViewRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'EndViewUpdate',
-  callback: (eventType: StringHash | string, eventData: EndViewUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: EndViewUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ExitRequested',
-  callback: (eventType: StringHash | string, eventData: ExitRequestedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ExitRequestedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'FileChanged',
-  callback: (eventType: StringHash | string, eventData: FileChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FileChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'FileSelected',
-  callback: (eventType: StringHash | string, eventData: FileSelectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FileSelectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'FinishResources',
-  callback: (eventType: StringHash | string, eventData: FinishResourcesEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FinishResourcesEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'FocusChanged',
-  callback: (eventType: StringHash | string, eventData: FocusChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FocusChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Focused',
-  callback: (eventType: StringHash | string, eventData: FocusedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FocusedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'FrameIdle',
-  callback: (eventType: StringHash | string, eventData: FrameIdleEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: FrameIdleEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'GPUHandleChanged',
-  callback: (eventType: StringHash | string, eventData: GPUHandleChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GPUHandleChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'GameSessionStarted',
-  callback: (eventType: StringHash | string, eventData: GameSessionStartedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GameSessionStartedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'GestureInput',
-  callback: (eventType: StringHash | string, eventData: GestureInputEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GestureInputEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'GestureRecorded',
-  callback: (eventType: StringHash | string, eventData: GestureRecordedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: GestureRecordedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'HoverBegin',
-  callback: (eventType: StringHash | string, eventData: HoverBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: HoverBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'HoverEnd',
-  callback: (eventType: StringHash | string, eventData: HoverEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: HoverEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'IKEffectorTargetChanged',
-  callback: (
-    eventType: StringHash | string,
-    eventData: IKEffectorTargetChangedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: IKEffectorTargetChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'InputBegin',
-  callback: (eventType: StringHash | string, eventData: InputBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'InputEnd',
-  callback: (eventType: StringHash | string, eventData: InputEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'InputFocus',
-  callback: (eventType: StringHash | string, eventData: InputFocusEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputFocusEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'InputReset',
-  callback: (eventType: StringHash | string, eventData: InputResetEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InputResetEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'InterceptNetworkUpdate',
-  callback: (eventType: StringHash | string, eventData: InterceptNetworkUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: InterceptNetworkUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ItemClicked',
-  callback: (eventType: StringHash | string, eventData: ItemClickedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemClickedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ItemDeselected',
-  callback: (eventType: StringHash | string, eventData: ItemDeselectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemDeselectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ItemDoubleClicked',
-  callback: (eventType: StringHash | string, eventData: ItemDoubleClickedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemDoubleClickedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ItemSelected',
-  callback: (eventType: StringHash | string, eventData: ItemSelectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ItemSelectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'JoystickAxisMove',
-  callback: (eventType: StringHash | string, eventData: JoystickAxisMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickAxisMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'JoystickButtonDown',
-  callback: (eventType: StringHash | string, eventData: JoystickButtonDownEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickButtonDownEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'JoystickButtonUp',
-  callback: (eventType: StringHash | string, eventData: JoystickButtonUpEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickButtonUpEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'JoystickConnected',
-  callback: (eventType: StringHash | string, eventData: JoystickConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'JoystickDisconnected',
-  callback: (eventType: StringHash | string, eventData: JoystickDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'JoystickHatMove',
-  callback: (eventType: StringHash | string, eventData: JoystickHatMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: JoystickHatMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'KeyDown',
-  callback: (eventType: StringHash | string, eventData: KeyDownEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: KeyDownEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'KeyUp',
-  callback: (eventType: StringHash | string, eventData: KeyUpEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: KeyUpEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'LayoutUpdated',
-  callback: (eventType: StringHash | string, eventData: LayoutUpdatedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: LayoutUpdatedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'LoadFailed',
-  callback: (eventType: StringHash | string, eventData: LoadFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: LoadFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'LogMessage',
-  callback: (eventType: StringHash | string, eventData: LogMessageEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: LogMessageEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MenuSelected',
-  callback: (eventType: StringHash | string, eventData: MenuSelectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MenuSelectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MergeLight',
-  callback: (eventType: StringHash | string, eventData: MergeLightEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MergeLightEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MessageACK',
-  callback: (eventType: StringHash | string, eventData: MessageACKEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MessageACKEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ModalChanged',
-  callback: (eventType: StringHash | string, eventData: ModalChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ModalChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MouseButtonDown',
-  callback: (eventType: StringHash | string, eventData: MouseButtonDownEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseButtonDownEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MouseButtonUp',
-  callback: (eventType: StringHash | string, eventData: MouseButtonUpEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseButtonUpEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MouseModeChanged',
-  callback: (eventType: StringHash | string, eventData: MouseModeChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseModeChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MouseMove',
-  callback: (eventType: StringHash | string, eventData: MouseMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MouseVisibleChanged',
-  callback: (eventType: StringHash | string, eventData: MouseVisibleChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseVisibleChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MouseWheel',
-  callback: (eventType: StringHash | string, eventData: MouseWheelEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MouseWheelEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'MultiGesture',
-  callback: (eventType: StringHash | string, eventData: MultiGestureEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: MultiGestureEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NameChanged',
-  callback: (eventType: StringHash | string, eventData: NameChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NameChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NanoVGRender',
-  callback: (eventType: StringHash | string, eventData: NanoVGRenderEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NanoVGRenderEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationAllTilesRemoved',
-  callback: (
-    eventType: StringHash | string,
-    eventData: NavigationAllTilesRemovedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationAllTilesRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationAreaRebuilt',
-  callback: (eventType: StringHash | string, eventData: NavigationAreaRebuiltEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationAreaRebuiltEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationMeshRebuilt',
-  callback: (eventType: StringHash | string, eventData: NavigationMeshRebuiltEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationMeshRebuiltEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationObstacleAdded',
-  callback: (
-    eventType: StringHash | string,
-    eventData: NavigationObstacleAddedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationObstacleAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationObstacleRemoved',
-  callback: (
-    eventType: StringHash | string,
-    eventData: NavigationObstacleRemovedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationObstacleRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationTileAdded',
-  callback: (eventType: StringHash | string, eventData: NavigationTileAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationTileAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NavigationTileRemoved',
-  callback: (eventType: StringHash | string, eventData: NavigationTileRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NavigationTileRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkBanned',
-  callback: (eventType: StringHash | string, eventData: NetworkBannedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkBannedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkHostDiscovered',
-  callback: (eventType: StringHash | string, eventData: NetworkHostDiscoveredEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkHostDiscoveredEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkInvalidPassword',
-  callback: (eventType: StringHash | string, eventData: NetworkInvalidPasswordEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkInvalidPasswordEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkMessage',
-  callback: (eventType: StringHash | string, eventData: NetworkMessageEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkMessageEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkNatMasterConnectionFailed',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatMasterConnectionFailedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkNatMasterConnectionSucceeded',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatMasterConnectionSucceededEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkNatPunchtroughFailed',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatPunchtroughFailedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkNatPunchtroughSucceeded',
   callback: (
     eventType: StringHash | string,
     eventData: NetworkNatPunchtroughSucceededEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkReconnected',
-  callback: (eventType: StringHash | string, eventData: NetworkReconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkReconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkReconnecting',
-  callback: (eventType: StringHash | string, eventData: NetworkReconnectingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkReconnectingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkSceneLoadFailed',
-  callback: (eventType: StringHash | string, eventData: NetworkSceneLoadFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkSceneLoadFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkUpdate',
-  callback: (eventType: StringHash | string, eventData: NetworkUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NetworkUpdateSent',
-  callback: (eventType: StringHash | string, eventData: NetworkUpdateSentEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NetworkUpdateSentEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeAdded',
-  callback: (eventType: StringHash | string, eventData: NodeAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeBeginContact2D',
-  callback: (eventType: StringHash | string, eventData: NodeBeginContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeBeginContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeCloned',
-  callback: (eventType: StringHash | string, eventData: NodeClonedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeClonedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeCollision',
-  callback: (eventType: StringHash | string, eventData: NodeCollisionEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeCollisionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeCollisionEnd',
-  callback: (eventType: StringHash | string, eventData: NodeCollisionEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeCollisionEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeCollisionStart',
-  callback: (eventType: StringHash | string, eventData: NodeCollisionStartEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeCollisionStartEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeEnabledChanged',
-  callback: (eventType: StringHash | string, eventData: NodeEnabledChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeEnabledChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeEndContact2D',
-  callback: (eventType: StringHash | string, eventData: NodeEndContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeEndContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeNameChanged',
-  callback: (eventType: StringHash | string, eventData: NodeNameChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeNameChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeRemoved',
-  callback: (eventType: StringHash | string, eventData: NodeRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeTagAdded',
-  callback: (eventType: StringHash | string, eventData: NodeTagAddedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeTagAddedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeTagRemoved',
-  callback: (eventType: StringHash | string, eventData: NodeTagRemovedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeTagRemovedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'NodeUpdateContact2D',
-  callback: (eventType: StringHash | string, eventData: NodeUpdateContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: NodeUpdateContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'OrientationChanged',
-  callback: (eventType: StringHash | string, eventData: OrientationChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: OrientationChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ParticleEffectFinished',
-  callback: (eventType: StringHash | string, eventData: ParticleEffectFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ParticleEffectFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ParticlesDuration',
-  callback: (eventType: StringHash | string, eventData: ParticlesDurationEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ParticlesDurationEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ParticlesEnd',
-  callback: (eventType: StringHash | string, eventData: ParticlesEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ParticlesEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsBeginContact2D',
-  callback: (eventType: StringHash | string, eventData: PhysicsBeginContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsBeginContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsCollision',
-  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsCollisionEnd',
-  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsCollisionEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsCollisionStart',
-  callback: (eventType: StringHash | string, eventData: PhysicsCollisionStartEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsCollisionStartEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsEndContact2D',
-  callback: (eventType: StringHash | string, eventData: PhysicsEndContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsEndContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsMotionStates',
-  callback: (eventType: StringHash | string, eventData: PhysicsMotionStatesEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsMotionStatesEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsPostStep',
-  callback: (eventType: StringHash | string, eventData: PhysicsPostStepEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsPostStepEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsPreStep',
-  callback: (eventType: StringHash | string, eventData: PhysicsPreStepEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsPreStepEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PhysicsUpdateContact2D',
-  callback: (eventType: StringHash | string, eventData: PhysicsUpdateContact2DEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PhysicsUpdateContact2DEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PlayerSessionDisconnected',
-  callback: (
-    eventType: StringHash | string,
-    eventData: PlayerSessionDisconnectedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PlayerSessionJoined',
-  callback: (eventType: StringHash | string, eventData: PlayerSessionJoinedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionJoinedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PlayerSessionLeft',
-  callback: (eventType: StringHash | string, eventData: PlayerSessionLeftEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionLeftEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PlayerSessionReconnected',
-  callback: (
-    eventType: StringHash | string,
-    eventData: PlayerSessionReconnectedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PlayerSessionReconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Positioned',
-  callback: (eventType: StringHash | string, eventData: PositionedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PositionedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PostPreRenderUI',
-  callback: (eventType: StringHash | string, eventData: PostPreRenderUIEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostPreRenderUIEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PostRenderUI',
-  callback: (eventType: StringHash | string, eventData: PostRenderUIEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostRenderUIEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PostRenderUpdate',
-  callback: (eventType: StringHash | string, eventData: PostRenderUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostRenderUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PostUpdate',
-  callback: (eventType: StringHash | string, eventData: PostUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PostUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PreEndFrame',
-  callback: (eventType: StringHash | string, eventData: PreEndFrameEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PreEndFrameEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PreRenderUI',
-  callback: (eventType: StringHash | string, eventData: PreRenderUIEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PreRenderUIEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'PreRenderUpdate',
-  callback: (eventType: StringHash | string, eventData: PreRenderUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PreRenderUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Pressed',
-  callback: (eventType: StringHash | string, eventData: PressedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: PressedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ProgressBarChanged',
-  callback: (eventType: StringHash | string, eventData: ProgressBarChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ProgressBarChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Released',
-  callback: (eventType: StringHash | string, eventData: ReleasedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReleasedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ReloadFailed',
-  callback: (eventType: StringHash | string, eventData: ReloadFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReloadFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ReloadFinished',
-  callback: (eventType: StringHash | string, eventData: ReloadFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReloadFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ReloadStarted',
-  callback: (eventType: StringHash | string, eventData: ReloadStartedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ReloadStartedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'RemoteEventData',
-  callback: (eventType: StringHash | string, eventData: RemoteEventDataEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RemoteEventDataEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'RenderPathEvent',
-  callback: (eventType: StringHash | string, eventData: RenderPathEventEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderPathEventEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'RenderQualityApply',
-  callback: (eventType: StringHash | string, eventData: RenderQualityApplyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderQualityApplyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'RenderSurfaceUpdate',
-  callback: (eventType: StringHash | string, eventData: RenderSurfaceUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderSurfaceUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'RenderUpdate',
-  callback: (eventType: StringHash | string, eventData: RenderUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: RenderUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Resized',
-  callback: (eventType: StringHash | string, eventData: ResizedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ResizedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ResourceBackgroundLoaded',
-  callback: (
-    eventType: StringHash | string,
-    eventData: ResourceBackgroundLoadedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ResourceBackgroundLoadedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ResourceNotFound',
-  callback: (eventType: StringHash | string, eventData: ResourceNotFoundEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ResourceNotFoundEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'RuntimeDebuggerSelectionChanged',
   callback: (
     eventType: StringHash | string,
     eventData: RuntimeDebuggerSelectionChangedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SDLRawInput',
-  callback: (eventType: StringHash | string, eventData: SDLRawInputEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SDLRawInputEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SceneDrawableUpdateFinished',
   callback: (
     eventType: StringHash | string,
     eventData: SceneDrawableUpdateFinishedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SceneLoadFinished',
-  callback: (eventType: StringHash | string, eventData: SceneLoadFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SceneLoadFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ScenePostUpdate',
-  callback: (eventType: StringHash | string, eventData: ScenePostUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ScenePostUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SceneSubsystemUpdate',
-  callback: (eventType: StringHash | string, eventData: SceneSubsystemUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SceneSubsystemUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SceneUpdate',
-  callback: (eventType: StringHash | string, eventData: SceneUpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SceneUpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ScreenMode',
-  callback: (eventType: StringHash | string, eventData: ScreenModeEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ScreenModeEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ScrollBarChanged',
-  callback: (eventType: StringHash | string, eventData: ScrollBarChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ScrollBarChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SelectionChanged',
-  callback: (eventType: StringHash | string, eventData: SelectionChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SelectionChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ServerConnected',
-  callback: (eventType: StringHash | string, eventData: ServerConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ServerConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ServerDisconnected',
-  callback: (eventType: StringHash | string, eventData: ServerDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ServerDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ShaderCompile',
-  callback: (eventType: StringHash | string, eventData: ShaderCompileEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ShaderCompileEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ShaderUncompress',
-  callback: (eventType: StringHash | string, eventData: ShaderUncompressEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ShaderUncompressEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SliderChanged',
-  callback: (eventType: StringHash | string, eventData: SliderChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SliderChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SliderPaged',
-  callback: (eventType: StringHash | string, eventData: SliderPagedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SliderPagedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'SoundFinished',
-  callback: (eventType: StringHash | string, eventData: SoundFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: SoundFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TargetPositionChanged',
-  callback: (eventType: StringHash | string, eventData: TargetPositionChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TargetPositionChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TargetRotationChanged',
-  callback: (eventType: StringHash | string, eventData: TargetRotationChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TargetRotationChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TemporaryChanged',
-  callback: (eventType: StringHash | string, eventData: TemporaryChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TemporaryChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TerrainCreated',
-  callback: (eventType: StringHash | string, eventData: TerrainCreatedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TerrainCreatedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TextChanged',
-  callback: (eventType: StringHash | string, eventData: TextChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TextEditing',
-  callback: (eventType: StringHash | string, eventData: TextEditingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextEditingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TextEntry',
-  callback: (eventType: StringHash | string, eventData: TextEntryEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextEntryEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TextFinished',
-  callback: (eventType: StringHash | string, eventData: TextFinishedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TextInput',
-  callback: (eventType: StringHash | string, eventData: TextInputEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextInputEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TextureFroamtWarn',
-  callback: (eventType: StringHash | string, eventData: TextureFroamtWarnEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TextureFroamtWarnEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Toggled',
-  callback: (eventType: StringHash | string, eventData: ToggledEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ToggledEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Touch',
-  callback: (eventType: StringHash | string, eventData: TouchEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TouchBegin',
-  callback: (eventType: StringHash | string, eventData: TouchBeginEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchBeginEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TouchEnd',
-  callback: (eventType: StringHash | string, eventData: TouchEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TouchMove',
-  callback: (eventType: StringHash | string, eventData: TouchMoveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TouchMoveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TransportConnectFailed',
-  callback: (eventType: StringHash | string, eventData: TransportConnectFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportConnectFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TransportConnected',
-  callback: (eventType: StringHash | string, eventData: TransportConnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportConnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TransportData',
-  callback: (eventType: StringHash | string, eventData: TransportDataEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportDataEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'TransportDisconnected',
-  callback: (eventType: StringHash | string, eventData: TransportDisconnectedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: TransportDisconnectedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIDropFile',
-  callback: (eventType: StringHash | string, eventData: UIDropFileEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIDropFileEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseClick',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseClickEnd',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickEndEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickEndEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseClickReplay',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseClickReplayPlay',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayPlayEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickReplayPlayEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseClicked',
-  callback: (eventType: StringHash | string, eventData: UIMouseClickedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseClickedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseDoubleClick',
-  callback: (eventType: StringHash | string, eventData: UIMouseDoubleClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseDoubleClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseEnter',
-  callback: (eventType: StringHash | string, eventData: UIMouseEnterEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseEnterEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseLeave',
-  callback: (eventType: StringHash | string, eventData: UIMouseLeaveEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseLeaveEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UIMouseRealClick',
-  callback: (eventType: StringHash | string, eventData: UIMouseRealClickEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UIMouseRealClickEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UnhandledKey',
-  callback: (eventType: StringHash | string, eventData: UnhandledKeyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UnhandledKeyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UnknownResourceType',
-  callback: (eventType: StringHash | string, eventData: UnknownResourceTypeEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UnknownResourceTypeEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'Update',
-  callback: (eventType: StringHash | string, eventData: UpdateEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UpdateEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UpdateSmoothing',
-  callback: (eventType: StringHash | string, eventData: UpdateSmoothingEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UpdateSmoothingEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'UserStat',
-  callback: (eventType: StringHash | string, eventData: UserStatEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: UserStatEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ViewBakeShadowMap',
-  callback: (eventType: StringHash | string, eventData: ViewBakeShadowMapEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ViewBakeShadowMapEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ViewBuffersReady',
-  callback: (eventType: StringHash | string, eventData: ViewBuffersReadyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ViewBuffersReadyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ViewChanged',
-  callback: (eventType: StringHash | string, eventData: ViewChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: ViewChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'ViewGlobalShaderParameters',
   callback: (
     eventType: StringHash | string,
     eventData: ViewGlobalShaderParametersEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VisibleChanged',
-  callback: (eventType: StringHash | string, eventData: VisibleChangedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VisibleChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelAssemblyMemberDetached',
   callback: (
     eventType: StringHash | string,
     eventData: VoxelAssemblyMemberDetachedEventData,
-  ) => unknown,
-): unknown
+  ) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelAssemblyRootChanged',
-  callback: (
-    eventType: StringHash | string,
-    eventData: VoxelAssemblyRootChangedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelAssemblyRootChangedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelContact',
-  callback: (eventType: StringHash | string, eventData: VoxelContactEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelContactEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelContentReady',
-  callback: (eventType: StringHash | string, eventData: VoxelContentReadyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelContentReadyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelDamaged',
-  callback: (eventType: StringHash | string, eventData: VoxelDamagedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelDamagedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelFragmentFrozen',
-  callback: (eventType: StringHash | string, eventData: VoxelFragmentFrozenEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelFragmentFrozenEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelInitialSyncFinished',
-  callback: (
-    eventType: StringHash | string,
-    eventData: VoxelInitialSyncFinishedEventData,
-  ) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelInitialSyncFinishedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelSevered',
-  callback: (eventType: StringHash | string, eventData: VoxelSeveredEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelSeveredEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'VoxelSyncFailed',
-  callback: (eventType: StringHash | string, eventData: VoxelSyncFailedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: VoxelSyncFailedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'WindowClosed',
-  callback: (eventType: StringHash | string, eventData: WindowClosedEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: WindowClosedEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'WindowPos',
-  callback: (eventType: StringHash | string, eventData: WindowPosEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: WindowPosEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: Object,
   eventName: 'WorldPartitionReady',
-  callback: (eventType: StringHash | string, eventData: WorldPartitionReadyEventData) => unknown,
-): unknown
+  callback: (eventType: StringHash | string, eventData: WorldPartitionReadyEventData) => void,
+): void
 export declare function SubscribeToEvent(
   sender: unknown,
   eventName: unknown,
@@ -12860,12 +12759,12 @@ export interface LuaScriptObject {
   GetNode(): Node
   SubscribeToEvent(
     eventType: StringHash | string,
-    callback: (self: LuaScriptObject, eventType: StringHash, eventData: VariantMap) => unknown,
+    callback: (eventType: StringHash, eventData: VariantMap) => void,
   ): void
   SubscribeToEvent(
     sender: Object,
     eventType: StringHash | string,
-    callback: (self: LuaScriptObject, eventType: StringHash, eventData: VariantMap) => unknown,
+    callback: (eventType: StringHash, eventData: VariantMap) => void,
   ): void
   UnsubscribeFromEvent(eventType: StringHash | string): void
   UnsubscribeFromEvent(sender: Object, eventType: StringHash | string): void
@@ -12876,19 +12775,19 @@ export interface LuaScriptObject {
   HasSubscribedToEvent(sender: Object, eventType: StringHash | string): boolean
 }
 export declare const LuaScriptObject: {
-  Start: (self: LuaScriptObject) => unknown | undefined
-  Stop: (self: LuaScriptObject) => unknown | undefined
-  DelayedStart: (self: LuaScriptObject) => unknown | undefined
-  Update: (self: LuaScriptObject, timeStep: number) => unknown | undefined
-  PostUpdate: (self: LuaScriptObject, timeStep: number) => unknown | undefined
-  FixedUpdate: (self: LuaScriptObject, timeStep: number) => unknown | undefined
-  FixedPostUpdate: (self: LuaScriptObject, timeStep: number) => unknown | undefined
-  Load: (self: LuaScriptObject, deserializer: Deserializer) => unknown | undefined
-  Save: (self: LuaScriptObject, serializer: Serializer) => unknown | undefined
-  ReadNetworkUpdate: (self: LuaScriptObject, deserializer: Deserializer) => unknown | undefined
-  WriteNetworkUpdate: (self: LuaScriptObject, serializer: Serializer) => unknown | undefined
-  ApplyAttributes: (self: LuaScriptObject) => unknown | undefined
-  TransformChanged: (self: LuaScriptObject) => unknown | undefined
+  Start: (() => void) | undefined
+  Stop: (() => void) | undefined
+  DelayedStart: (() => void) | undefined
+  Update: ((timeStep: number) => void) | undefined
+  PostUpdate: ((timeStep: number) => void) | undefined
+  FixedUpdate: ((timeStep: number) => void) | undefined
+  FixedPostUpdate: ((timeStep: number) => void) | undefined
+  Load: ((deserializer: Deserializer) => void) | undefined
+  Save: ((serializer: Serializer) => void) | undefined
+  ReadNetworkUpdate: ((deserializer: Deserializer) => void) | undefined
+  WriteNetworkUpdate: ((serializer: Serializer) => void) | undefined
+  ApplyAttributes: (() => void) | undefined
+  TransformChanged: (() => void) | undefined
 }
 export declare function ScriptObject(): LuaScriptObject
 export interface SurfaceShader extends Omit<Resource, never> {}
@@ -13156,10 +13055,9 @@ export declare const Matrix2: {
     v22: number,
   ): Matrix2
   (): Matrix2
-  'new'(self: Matrix2, matrix: Matrix2): Matrix2
+  'new'(matrix: Matrix2): Matrix2
   'new'(matrix: Matrix2): Matrix2
   'new'(
-    self: Matrix2,
     v00: number,
     v01: number,
     v02: number,
@@ -13227,10 +13125,9 @@ export declare const Matrix3: {
     v22: number,
   ): Matrix3
   (): Matrix3
-  'new'(self: Matrix3, matrix: Matrix3): Matrix3
+  'new'(matrix: Matrix3): Matrix3
   'new'(matrix: Matrix3): Matrix3
   'new'(
-    self: Matrix3,
     v00: number,
     v01: number,
     v02: number,
@@ -13319,14 +13216,13 @@ export declare const Matrix3x4: {
   (translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
   (translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
   (): Matrix3x4
-  'new'(self: Matrix3x4, matrix: Matrix3x4): Matrix3x4
   'new'(matrix: Matrix3x4): Matrix3x4
-  'new'(self: Matrix3x4, matrix: Matrix3): Matrix3x4
+  'new'(matrix: Matrix3x4): Matrix3x4
   'new'(matrix: Matrix3): Matrix3x4
-  'new'(self: Matrix3x4, matrix: Matrix4): Matrix3x4
+  'new'(matrix: Matrix3): Matrix3x4
+  'new'(matrix: Matrix4): Matrix3x4
   'new'(matrix: Matrix4): Matrix3x4
   'new'(
-    self: Matrix3x4,
     v00: number,
     v01: number,
     v02: number,
@@ -13354,9 +13250,9 @@ export declare const Matrix3x4: {
     v22: number,
     v23: number,
   ): Matrix3x4
-  'new'(self: Matrix3x4, translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
   'new'(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
-  'new'(self: Matrix3x4, translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
+  'new'(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
+  'new'(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
   'new'(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
   'new'(): Matrix3x4
 }
@@ -13430,12 +13326,11 @@ export declare const Matrix4: {
     v33: number,
   ): Matrix4
   (): Matrix4
-  'new'(self: Matrix4, matrix: Matrix4): Matrix4
   'new'(matrix: Matrix4): Matrix4
-  'new'(self: Matrix4, matrix: Matrix3): Matrix4
+  'new'(matrix: Matrix4): Matrix4
+  'new'(matrix: Matrix3): Matrix4
   'new'(matrix: Matrix3): Matrix4
   'new'(
-    self: Matrix4,
     v00: number,
     v01: number,
     v02: number,
@@ -13537,7 +13432,6 @@ export declare const MessageBox: {
   ): MessageBox
   (): MessageBox
   'new'(
-    self: MessageBox,
     messageString?: string,
     titleString?: string,
     layoutFile?: XMLFile,
@@ -13614,7 +13508,6 @@ export interface Model extends Omit<
   GetMorphRangeStart(bufferIndex: number): number
   GetMorphRangeCount(bufferIndex: number): number
   SetVertexBuffers(
-    self: Model,
     buffers: ReadonlyArray<VertexBuffer>,
     morphRangeStarts: ReadonlyArray<number>,
     morphRangeCounts: ReadonlyArray<number>,
@@ -13801,7 +13694,7 @@ export interface NamedPipe extends Omit<
 export declare const NamedPipe: {
   (pipeName: string, isServer: boolean): NamedPipe
   (): NamedPipe
-  'new'(self: NamedPipe, pipeName: string, isServer: boolean): NamedPipe
+  'new'(pipeName: string, isServer: boolean): NamedPipe
   'new'(pipeName: string, isServer: boolean): NamedPipe
   'new'(): NamedPipe
 }
@@ -13873,13 +13766,33 @@ export declare function nvgRotate(ctx: NVGContextWrapper, angle: number): undefi
 export declare function nvgSkewX(ctx: NVGContextWrapper, angle: number): undefined
 export declare function nvgSkewY(ctx: NVGContextWrapper, angle: number): undefined
 export declare function nvgScale(ctx: NVGContextWrapper, x: number, y: number): undefined
-export declare function nvgCurrentTransform(ctx: NVGContextWrapper, xform: unknown): undefined
-export declare function nvgTransformIdentity(dst: unknown): undefined
-export declare function nvgTransformTranslate(dst: unknown, tx: number, ty: number): undefined
-export declare function nvgTransformScale(dst: unknown, sx: number, sy: number): undefined
-export declare function nvgTransformRotate(dst: unknown, a: number): undefined
-export declare function nvgTransformSkewX(dst: unknown, a: number): undefined
-export declare function nvgTransformSkewY(dst: unknown, a: number): undefined
+export declare function nvgCurrentTransform(
+  ctx: NVGContextWrapper,
+  xform: Record<string | number, unknown>,
+): undefined
+export declare function nvgTransformIdentity(dst: Record<string | number, unknown>): undefined
+export declare function nvgTransformTranslate(
+  dst: Record<string | number, unknown>,
+  tx: number,
+  ty: number,
+): undefined
+export declare function nvgTransformScale(
+  dst: Record<string | number, unknown>,
+  sx: number,
+  sy: number,
+): undefined
+export declare function nvgTransformRotate(
+  dst: Record<string | number, unknown>,
+  a: number,
+): undefined
+export declare function nvgTransformSkewX(
+  dst: Record<string | number, unknown>,
+  a: number,
+): undefined
+export declare function nvgTransformSkewY(
+  dst: Record<string | number, unknown>,
+  a: number,
+): undefined
 export declare function nvgDegToRad(deg: number): number
 export declare function nvgRadToDeg(rad: number): number
 export declare function nvgCreateImage(
@@ -14108,7 +14021,7 @@ export declare function nvgTextBounds(
   string: string,
   endStr?: undefined,
   bounds?: ReadonlyArray<number>,
-): ReadonlyArray<unknown> | undefined
+): [number, ReadonlyArray<number> | undefined]
 export declare function nvgTextBounds(
   ctx: NVGContextWrapper,
   x: number,
@@ -14807,21 +14720,73 @@ export interface Node extends Omit<
   numChildren: number
   numComponents: number
   numNetworkComponents: number
-  CreateComponent(
-    ...args: Parameters<__union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT>
-  ): ReturnType<__union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT>
-  GetOrCreateComponent(
-    ...args: Parameters<__union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT>
-  ): ReturnType<__union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT>
-  GetComponent(
-    ...args: Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT>
-  ): ReturnType<__union_func__type_str__recursive_bool_opt__ret_ComponentT>
-  GetParentComponent(
-    ...args: Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT>
-  ): ReturnType<__union_func__type_str__recursive_bool_opt__ret_ComponentT>
-  GetComponents(
-    ...args: Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT_arr>
-  ): ReturnType<__union_func__type_str__recursive_bool_opt__ret_ComponentT_arr>
+  CreateComponent<
+    K extends
+      Parameters<__union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT>[0],
+    F extends Extract<
+      __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
+  GetOrCreateComponent<
+    K extends
+      Parameters<__union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT>[0],
+    F extends Extract<
+      __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
+  GetComponent<
+    K extends Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT>[0],
+    F extends Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
+  GetParentComponent<
+    K extends Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT>[0],
+    F extends Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
+  GetComponents<
+    K extends Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT_arr>[0],
+    F extends Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT_arr,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT_arr,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
   SaveXML(dest: File, indentation?: string): boolean
   SaveJSON(dest: File, indentation?: string): boolean
   SetName(name: string): undefined
@@ -15227,12 +15192,7 @@ export interface PackageFile extends Omit<
 export declare const PackageFile: {
   (fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
   (): PackageFile
-  'new'(
-    self: PackageFile,
-    fileName: string,
-    mode?: PackageIOMode,
-    startOffset?: number,
-  ): PackageFile
+  'new'(fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
   'new'(fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
   'new'(): PackageFile
 }
@@ -15352,9 +15312,9 @@ export declare const ColorFrame: {
   (color: Color): ColorFrame
   (color: Color, time: number): ColorFrame
   (): ColorFrame
-  'new'(self: ColorFrame, color: Color): ColorFrame
   'new'(color: Color): ColorFrame
-  'new'(self: ColorFrame, color: Color, time: number): ColorFrame
+  'new'(color: Color): ColorFrame
+  'new'(color: Color, time: number): ColorFrame
   'new'(color: Color, time: number): ColorFrame
   'new'(): ColorFrame
 }
@@ -15929,13 +15889,13 @@ export declare const Plane: {
   (normal: Vector3, point: Vector3): Plane
   (plane: Vector4): Plane
   (): Plane
-  'new'(self: Plane, plane: Plane): Plane
   'new'(plane: Plane): Plane
-  'new'(self: Plane, v0: Vector3, v1: Vector3, v2: Vector3): Plane
+  'new'(plane: Plane): Plane
   'new'(v0: Vector3, v1: Vector3, v2: Vector3): Plane
-  'new'(self: Plane, normal: Vector3, point: Vector3): Plane
+  'new'(v0: Vector3, v1: Vector3, v2: Vector3): Plane
   'new'(normal: Vector3, point: Vector3): Plane
-  'new'(self: Plane, plane: Vector4): Plane
+  'new'(normal: Vector3, point: Vector3): Plane
+  'new'(plane: Vector4): Plane
   'new'(plane: Vector4): Plane
   'new'(): Plane
 }
@@ -15960,11 +15920,11 @@ export declare const Polyhedron: {
   (box: BoundingBox): Polyhedron
   (frustum: Frustum): Polyhedron
   (): Polyhedron
-  'new'(self: Polyhedron, polyhedron: Polyhedron): Polyhedron
   'new'(polyhedron: Polyhedron): Polyhedron
-  'new'(self: Polyhedron, box: BoundingBox): Polyhedron
+  'new'(polyhedron: Polyhedron): Polyhedron
   'new'(box: BoundingBox): Polyhedron
-  'new'(self: Polyhedron, frustum: Frustum): Polyhedron
+  'new'(box: BoundingBox): Polyhedron
+  'new'(frustum: Frustum): Polyhedron
   'new'(frustum: Frustum): Polyhedron
   'new'(): Polyhedron
 }
@@ -16038,10 +15998,38 @@ export interface ProceduralGeometry extends Omit<
   SetVertexColor(color: Color): ProceduralGeometry
   MultiplyVertexColor(color: Color): ProceduralGeometry
   SetBone(boneIndex: number): ProceduralGeometry
-  ApplyNoiseColor(params?: Readonly<Record<string, unknown>>): ProceduralGeometry
-  ApplyGradientColor(params?: Readonly<Record<string, unknown>>): ProceduralGeometry
-  ApplyGrime(params?: Readonly<Record<string, unknown>>): ProceduralGeometry
-  Deform(fn: (x: number, y: number, z: number) => number | unknown | undefined): ProceduralGeometry
+  ApplyNoiseColor(params?: {
+    scale?: number | Vector3
+    base?: number
+    range?: number
+    seed?: number
+  }): ProceduralGeometry
+  ApplyGradientColor(params?: {
+    axis?: Vector3
+    from?: number
+    to?: number
+    colorFrom?: Color
+    colorTo?: Color
+  }): ProceduralGeometry
+  ApplyGrime(params?: {
+    strength?: number
+    seed?: number
+    largeScale?: number
+    largeAmount?: number
+    smallScale?: number
+    smallAmount?: number
+    upFacingAmount?: number
+    groundHeight?: number
+    groundDarken?: number
+    groundTint?: Color
+  }): ProceduralGeometry
+  Deform(
+    fn: (
+      x: number,
+      y: number,
+      z: number,
+    ) => [number | Vector3, number | undefined, number | undefined],
+  ): ProceduralGeometry
   ToModel(skeleton?: Skeleton): Model
   FillCustomGeometry(geometry: CustomGeometry): boolean
   GetVertexCount(): number
@@ -16433,21 +16421,21 @@ export declare const Quaternion: {
   (xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
   (matrix: Matrix3): Quaternion
   (): Quaternion
-  'new'(self: Quaternion, quat: Quaternion): Quaternion
   'new'(quat: Quaternion): Quaternion
-  'new'(self: Quaternion, w: number, x: number, y: number, z: number): Quaternion
+  'new'(quat: Quaternion): Quaternion
   'new'(w: number, x: number, y: number, z: number): Quaternion
-  'new'(self: Quaternion, angle: number, axis: Vector3): Quaternion
+  'new'(w: number, x: number, y: number, z: number): Quaternion
   'new'(angle: number, axis: Vector3): Quaternion
-  'new'(self: Quaternion, angle: number): Quaternion
+  'new'(angle: number, axis: Vector3): Quaternion
   'new'(angle: number): Quaternion
-  'new'(self: Quaternion, x: number, y: number, z: number): Quaternion
+  'new'(angle: number): Quaternion
   'new'(x: number, y: number, z: number): Quaternion
-  'new'(self: Quaternion, start: Vector3, end: Vector3): Quaternion
+  'new'(x: number, y: number, z: number): Quaternion
   'new'(start: Vector3, end: Vector3): Quaternion
-  'new'(self: Quaternion, xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
+  'new'(start: Vector3, end: Vector3): Quaternion
   'new'(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
-  'new'(self: Quaternion, matrix: Matrix3): Quaternion
+  'new'(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
+  'new'(matrix: Matrix3): Quaternion
   'new'(matrix: Matrix3): Quaternion
   'new'(): Quaternion
 }
@@ -16469,7 +16457,7 @@ export interface RandomGenerator {
 export declare const RandomGenerator: {
   (seed?: number): RandomGenerator
   (): RandomGenerator
-  'new'(self: RandomGenerator, seed?: number): RandomGenerator
+  'new'(seed?: number): RandomGenerator
   'new'(seed?: number): RandomGenerator
   'new'(): RandomGenerator
 }
@@ -16492,9 +16480,9 @@ export declare const Ray: {
   (origin: Vector3, direction: Vector3): Ray
   (ray: Ray): Ray
   (): Ray
-  'new'(self: Ray, origin: Vector3, direction: Vector3): Ray
   'new'(origin: Vector3, direction: Vector3): Ray
-  'new'(self: Ray, ray: Ray): Ray
+  'new'(origin: Vector3, direction: Vector3): Ray
+  'new'(ray: Ray): Ray
   'new'(ray: Ray): Ray
   'new'(): Ray
 }
@@ -16659,13 +16647,13 @@ export declare const Rect: {
   (left: number, top: number, right: number, bottom: number): Rect
   (vector: Vector4): Rect
   (): Rect
-  'new'(self: Rect, rect: Rect): Rect
   'new'(rect: Rect): Rect
-  'new'(self: Rect, min: Vector2, max: Vector2): Rect
+  'new'(rect: Rect): Rect
   'new'(min: Vector2, max: Vector2): Rect
-  'new'(self: Rect, left: number, top: number, right: number, bottom: number): Rect
+  'new'(min: Vector2, max: Vector2): Rect
   'new'(left: number, top: number, right: number, bottom: number): Rect
-  'new'(self: Rect, vector: Vector4): Rect
+  'new'(left: number, top: number, right: number, bottom: number): Rect
+  'new'(vector: Vector4): Rect
   'new'(vector: Vector4): Rect
   'new'(): Rect
 }
@@ -16690,9 +16678,9 @@ export declare const IntRect: {
   (left: number, top: number, right: number, bottom: number): IntRect
   (min: IntVector2, max: IntVector2): IntRect
   (): IntRect
-  'new'(self: IntRect, left: number, top: number, right: number, bottom: number): IntRect
   'new'(left: number, top: number, right: number, bottom: number): IntRect
-  'new'(self: IntRect, min: IntVector2, max: IntVector2): IntRect
+  'new'(left: number, top: number, right: number, bottom: number): IntRect
+  'new'(min: IntVector2, max: IntVector2): IntRect
   'new'(min: IntVector2, max: IntVector2): IntRect
   'new'(): IntRect
 }
@@ -16865,7 +16853,7 @@ export interface RenderSurface {
 export declare const RenderSurface: {
   (parentTexture: Texture): RenderSurface
   (): RenderSurface
-  'new'(self: RenderSurface, parentTexture: Texture): RenderSurface
+  'new'(parentTexture: Texture): RenderSurface
   'new'(parentTexture: Texture): RenderSurface
   'new'(): RenderSurface
 }
@@ -17098,9 +17086,20 @@ export interface ResourceCache {
   numBackgroundLoadResources: number
   resourceDirs: ReadonlyArray<string>
   finishBackgroundResourcesMs: number
-  GetResource(
-    ...args: Parameters<__union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT>
-  ): ReturnType<__union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT>
+  GetResource<
+    K extends
+      Parameters<__union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT>[0],
+    F extends Extract<
+      __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
   AddResourceDir(pathName: string, append?: boolean): boolean
   ReleaseAllResources(force?: boolean): undefined
   ReloadResource(resource: Resource): boolean
@@ -17130,29 +17129,22 @@ export interface ResourceCache {
   SanitateResourceName(name: string): string
   SanitateResourceDirName(name: string): string
   ReleaseResource(type: string, name: string, force?: boolean): undefined
-  GetResRefs(
-    self: ResourceCache,
-    uris: ReadonlyArray<string>,
-    includeSelf?: boolean,
-  ): ReadonlyArray<string>
+  GetResRefs(uris: ReadonlyArray<string>, includeSelf?: boolean): ReadonlyArray<string>
   GetResRefs(uri: string, includeSelf?: boolean): ReadonlyArray<string>
   GetResInfo(uri: string): ResInfo | undefined
   GetResVirtualPath(uri: string): string
   GetResUuid(uri: string): string
   GetResUuidPath(uri: string): string
-  DownloadResource(
-    uri: string,
-    onComplete?: (success: boolean, errorMessage: string) => unknown,
-  ): void
+  DownloadResource(uri: string, onComplete?: (success: boolean, errorMessage: string) => void): void
   DownloadResources(
     uris: ReadonlyArray<string>,
-    onComplete?: (success: boolean, failedCount: number) => unknown,
+    onComplete?: (success: boolean, failedCount: number) => void,
     onProgress?: (
       completed: number,
       total: number,
       downloadedBytes: number,
       totalBytes: number,
-    ) => unknown,
+    ) => void,
   ): number
   CancelDownload(uri: string): boolean
   CancelDownloadGroup(groupId: number): void
@@ -17160,11 +17152,11 @@ export interface ResourceCache {
   GetResourceAsync(
     typeName: string,
     uri: string,
-    callback: (resource: Resource | undefined) => unknown,
+    callback: (resource: Resource | undefined) => void,
   ): void
   ObserveDownloads(
-    onProgress: (completedCount: number, totalCount: number, completedBytes: number) => unknown,
-    onComplete?: (completedBytes: number) => unknown,
+    onProgress: (completedCount: number, totalCount: number, completedBytes: number) => void,
+    onComplete?: (completedBytes: number) => void,
   ): number
   StopObservingDownloads(observerId: number): void
 }
@@ -17723,9 +17715,19 @@ export interface Scene extends Omit<
   asyncLoadingMs: number
   threadedUpdate: boolean
   varNamesAttr: string
-  GetComponent(
-    ...args: Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT>
-  ): ReturnType<__union_func__type_str__recursive_bool_opt__ret_ComponentT>
+  GetComponent<
+    K extends Parameters<__union_func__type_str__recursive_bool_opt__ret_ComponentT>[0],
+    F extends Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__recursive_bool_opt__ret_ComponentT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
   Load(source: File): boolean
   Load(fileName: string): boolean
   Save(dest: File): boolean
@@ -17818,11 +17820,11 @@ export interface SceneArchive {
 }
 export declare const SceneArchive: {}
 export declare const sceneArchive: SceneArchive
-export type ScoreValue = number | string | unknown
+export type ScoreValue = number | string | Record<string | number, unknown>
 export interface ScoreEvents {
-  ok?: (...args: unknown[]) => unknown
-  error?: (code: number, reason: string) => unknown
-  timeout?: () => unknown
+  ok?: (...args: unknown[]) => void
+  error?: (code: number, reason: string) => void
+  timeout?: () => void
 }
 export interface ScoreData {
   [key: string]: ScoreValue | ((...args: never[]) => unknown)
@@ -17948,7 +17950,7 @@ export declare const score: {
     map_name: string | undefined,
     player_id: ReadonlyArray<number | number> | undefined,
     events?: ScoreEvents,
-    ...args: (string | unknown)[]
+    ...args: (string | Record<string | number, unknown>)[]
   ): undefined
   message_query(
     player_id: number | undefined,
@@ -18264,16 +18266,16 @@ export interface ServerCloudBatchGet {
 }
 export interface ServerCloudBatchGetResult {
   userId: number
-  score: Readonly<Record<string, unknown>>
-  iscore: Readonly<Record<string, unknown>>
-  sscore: Readonly<Record<string, unknown>>
+  score: Record<string, unknown>
+  iscore: Record<string, number>
+  sscore: Record<string, string>
 }
 export interface ServerCloudRankItem {
   userId: number
   player: number
-  score: Readonly<Record<string, unknown>>
-  iscore: Readonly<Record<string, unknown>>
-  sscore: Readonly<Record<string, unknown>>
+  score: Record<string, unknown>
+  iscore: Record<string, number>
+  sscore: Record<string, string>
 }
 export interface ServerCloudBatchSet {
   Set(key: string, value: unknown): ServerCloudBatchSet
@@ -18350,7 +18352,7 @@ export interface ServerCloudMessage {
     value: unknown,
     events?: ScoreEvents,
   ): void
-  Get(userId: number, key: string, read: boolean | unknown, events: ScoreEvents): void
+  Get(userId: number, key: string, read: boolean | false, events: ScoreEvents): void
   MarkRead(messageId: number, events?: ScoreEvents): void
   Delete(messageId: number, events?: ScoreEvents): void
 }
@@ -18384,7 +18386,7 @@ export interface ServerCloud {
   LoadScene(
     target: CloudSceneTarget,
     slot: string,
-    options?: unknown,
+    options?: Record<string | number, unknown>,
     events?: CloudSceneLoadEvents,
   ): [string | undefined, string | undefined]
   Get(userId: number, key: string, events: ScoreEvents): void
@@ -18395,13 +18397,7 @@ export interface ServerCloud {
   BatchGet(userId?: number): ServerCloudBatchGet
   BatchSet(userId: number): ServerCloudBatchSet
   BatchCommit(description: string): ServerCloudCommit
-  GetRankList(
-    self: ServerCloud,
-    key: string,
-    start: number,
-    count: number,
-    events: ScoreEvents,
-  ): unknown
+  GetRankList(key: string, start: number, count: number, events: ScoreEvents): void
   GetRankList(
     key: string,
     start: number,
@@ -18424,13 +18420,13 @@ export interface CloudSceneTarget {
 export declare const serverCloud: ServerCloud
 export interface ServerShop {}
 export declare const Shop: {
-  getUserOrders(userId: number, callback: (result: ShopUserOrdersResult) => unknown): unknown
+  getUserOrders(userId: number, callback: (result: ShopUserOrdersResult) => void): void
   getUserOrders(
     userId: number,
     options: ShopUserOrdersOptions | undefined,
-    callback: (result: ShopUserOrdersResult) => unknown,
+    callback: (result: ShopUserOrdersResult) => void,
   ): void
-  onDeliver(callback: (context: ShopDeliveryContext) => unknown): void
+  onDeliver(callback: (context: ShopDeliveryContext) => void): void
 }
 export interface ShopUserOrdersCursor {
   createdAt: string
@@ -18446,7 +18442,7 @@ export type ShopDeliveryStatus = 'pending_delivery' | 'delivered' | 'retrying' |
 export interface ShopUserOrder {
   orderId: string
   productId: string
-  product: unknown | undefined
+  product: Record<string | number, unknown> | undefined
   amount: string
   deliveryStatus: ShopDeliveryStatus | undefined
   createdAt: number
@@ -18490,7 +18486,15 @@ export declare const Bone: { (): Bone; 'new'(): Bone }
 export interface Skeleton {
   numBones: number
   rootBone: Bone
-  FromBones(bones: Readonly<Record<string, unknown>>): Skeleton
+  FromBones(
+    bones: ReadonlyArray<{
+      name: string
+      parent?: string
+      position?: Vector3
+      rotation?: Quaternion
+      scale?: Vector3
+    }>,
+  ): Skeleton
   GetNumBones(): number
   GetRootBone(): Bone
   GetBone(name: string): Bone
@@ -19053,15 +19057,15 @@ export declare const Sphere: {
   (frustum: Frustum): Sphere
   (poly: Polyhedron): Sphere
   (): Sphere
-  'new'(self: Sphere, sphere: Sphere): Sphere
   'new'(sphere: Sphere): Sphere
-  'new'(self: Sphere, center: Vector3, radius: number): Sphere
+  'new'(sphere: Sphere): Sphere
   'new'(center: Vector3, radius: number): Sphere
-  'new'(self: Sphere, box: BoundingBox): Sphere
+  'new'(center: Vector3, radius: number): Sphere
   'new'(box: BoundingBox): Sphere
-  'new'(self: Sphere, frustum: Frustum): Sphere
+  'new'(box: BoundingBox): Sphere
   'new'(frustum: Frustum): Sphere
-  'new'(self: Sphere, poly: Polyhedron): Sphere
+  'new'(frustum: Frustum): Sphere
+  'new'(poly: Polyhedron): Sphere
   'new'(poly: Polyhedron): Sphere
   'new'(): Sphere
 }
@@ -19235,11 +19239,11 @@ export interface SpineInstance extends Omit<
   GetSlotNames(): ReadonlyArray<string>
   SetAttachment(slotName: string, attachmentName: string): undefined
   SetMix(fromAnim: string, toAnim: string, duration: number): undefined
-  SetCompleteListener(fn: unknown): undefined
-  SetStartListener(fn: unknown): undefined
-  SetEndListener(fn: unknown): undefined
-  SetDisposeListener(fn: unknown): undefined
-  SetEventListener(fn: unknown): undefined
+  SetCompleteListener(fn: (...args: unknown[]) => unknown): undefined
+  SetStartListener(fn: (...args: unknown[]) => unknown): undefined
+  SetEndListener(fn: (...args: unknown[]) => unknown): undefined
+  SetDisposeListener(fn: (...args: unknown[]) => unknown): undefined
+  SetEventListener(fn: (...args: unknown[]) => unknown): undefined
 }
 export declare const SpineInstance: {}
 export declare function nvgSpineCreate(ctx: NVGContextWrapper): SpineInstance
@@ -19266,9 +19270,9 @@ export declare const Spline: {
   (mode: InterpolationMode): Spline
   (rhs: Spline): Spline
   (): Spline
-  'new'(self: Spline, mode: InterpolationMode): Spline
   'new'(mode: InterpolationMode): Spline
-  'new'(self: Spline, rhs: Spline): Spline
+  'new'(mode: InterpolationMode): Spline
+  'new'(rhs: Spline): Spline
   'new'(rhs: Spline): Spline
   'new'(): Spline
 }
@@ -19669,9 +19673,9 @@ export declare const StringHash: {
   (rhs: StringHash | string): StringHash
   (str: string): StringHash
   (): StringHash
-  'new'(self: StringHash, rhs: StringHash | string): StringHash
   'new'(rhs: StringHash | string): StringHash
-  'new'(self: StringHash, str: string): StringHash
+  'new'(rhs: StringHash | string): StringHash
+  'new'(str: string): StringHash
   'new'(str: string): StringHash
   'new'(): StringHash
 }
@@ -19693,7 +19697,7 @@ export declare function ToVector4(source: string, allowMissingCoords?: boolean):
 export declare function ToMatrix3(source: string): Matrix3
 export declare function ToMatrix3x4(source: string): Matrix3x4
 export declare function ToMatrix4(source: string): Matrix4
-export declare function ToString(value: unknown | string): string
+export declare function ToString(value: (...args: unknown[]) => unknown | string): string
 export declare function ToStringHex(value: number): string
 export declare function IsAlpha(ch: number): boolean
 export declare function IsDigit(ch: number): boolean
@@ -21630,9 +21634,19 @@ export interface UIElement extends Omit<
   indentWidth: number
   traversalMode: TraversalMode
   elementEventSender: boolean
-  CreateChild(
-    ...args: Parameters<__union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT>
-  ): ReturnType<__union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT>
+  CreateChild<
+    K extends Parameters<__union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT>[0],
+    F extends Extract<
+      __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<
+      __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT,
+      (type: K, ...args: never[]) => unknown
+    >,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
   GetScreenPosition(): IntVector2
   LoadXML(source: Deserializer): boolean
   LoadXML(fileName: string): boolean
@@ -21905,13 +21919,13 @@ export declare const ResourceRef: {
   (type: string, name: string): ResourceRef
   (rhs: ResourceRef): ResourceRef
   (): ResourceRef
-  'new'(self: ResourceRef, type: StringHash | string): ResourceRef
   'new'(type: StringHash | string): ResourceRef
-  'new'(self: ResourceRef, type: StringHash | string, name: string): ResourceRef
+  'new'(type: StringHash | string): ResourceRef
   'new'(type: StringHash | string, name: string): ResourceRef
-  'new'(self: ResourceRef, type: string, name: string): ResourceRef
+  'new'(type: StringHash | string, name: string): ResourceRef
   'new'(type: string, name: string): ResourceRef
-  'new'(self: ResourceRef, rhs: ResourceRef): ResourceRef
+  'new'(type: string, name: string): ResourceRef
+  'new'(rhs: ResourceRef): ResourceRef
   'new'(rhs: ResourceRef): ResourceRef
   'new'(): ResourceRef
 }
@@ -21922,7 +21936,7 @@ export interface ResourceRefList {
 export declare const ResourceRefList: {
   (type: StringHash | string): ResourceRefList
   (): ResourceRefList
-  'new'(self: ResourceRefList, type: StringHash | string): ResourceRefList
+  'new'(type: StringHash | string): ResourceRefList
   'new'(type: StringHash | string): ResourceRefList
   'new'(): ResourceRefList
 }
@@ -21932,9 +21946,16 @@ export interface Variant {
   typeName: string
   zero: boolean
   empty: boolean
-  GetPtr(
-    ...args: Parameters<__union_func__type_str__ret_RefCountedT>
-  ): ReturnType<__union_func__type_str__ret_RefCountedT>
+  GetPtr<
+    K extends Parameters<__union_func__type_str__ret_RefCountedT>[0],
+    F extends Extract<
+      __union_func__type_str__ret_RefCountedT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<__union_func__type_str__ret_RefCountedT, (type: K, ...args: never[]) => unknown>,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
   _Setup(type: string): undefined
   Clear(): undefined
   Set(rhs: VariantInput): undefined
@@ -21973,8 +21994,8 @@ export interface Variant {
   ToString(): string
   IsZero(): boolean
   IsEmpty(): boolean
-  GetPtr(self: Variant): RefCounted
-  GetVariantMap(self: Variant): VariantMap | undefined
+  GetPtr(): RefCounted
+  GetVariantMap(): VariantMap | undefined
 }
 export declare const Variant: {
   (value: boolean): Variant
@@ -22005,11 +22026,11 @@ export declare const Variant: {
   'new'(value: IntVector2): Variant
   'new'(value: IntVector3): Variant
   'new'(value: unknown): Variant
-  'new'(self: Variant, value: VariantInput): Variant
   'new'(value: VariantInput): Variant
-  'new'(self: Variant, type: string, value: string): Variant
+  'new'(value: VariantInput): Variant
   'new'(type: string, value: string): Variant
-  'new'(self: Variant, type: VariantType, value: string): Variant
+  'new'(type: string, value: string): Variant
+  'new'(type: VariantType, value: string): Variant
   'new'(type: VariantType, value: string): Variant
   'new'(): Variant
 }
@@ -22084,87 +22105,94 @@ export interface VariantMap {
 }
 export declare const VariantMap: { (): VariantMap; 'new'(): VariantMap }
 export interface VariantWithInt {
-  GetInt(self: VariantWithInt): number
-  GetUInt(self: VariantWithInt): number
+  GetInt(): number
+  GetUInt(): number
 }
 export interface VariantWithInt64 {
-  GetInt64(self: VariantWithInt64): number
-  GetUInt64(self: VariantWithInt64): number
+  GetInt64(): number
+  GetUInt64(): number
 }
 export interface VariantWithBool {
-  GetBool(self: VariantWithBool): boolean
+  GetBool(): boolean
 }
 export interface VariantWithFloat {
-  GetFloat(self: VariantWithFloat): number
-  GetDouble(self: VariantWithFloat): number
+  GetFloat(): number
+  GetDouble(): number
 }
 export interface VariantWithString {
-  GetString(self: VariantWithString): string
+  GetString(): string
 }
 export interface VariantWithStringHash {
-  GetStringHash(self: VariantWithStringHash): StringHash | string
+  GetStringHash(): StringHash | string
 }
 export interface VariantWithVector2 {
-  GetVector2(self: VariantWithVector2): Vector2
+  GetVector2(): Vector2
 }
 export interface VariantWithVector3 {
-  GetVector3(self: VariantWithVector3): Vector3
+  GetVector3(): Vector3
 }
 export interface VariantWithVector4 {
-  GetVector4(self: VariantWithVector4): Vector4
+  GetVector4(): Vector4
 }
 export interface VariantWithQuaternion {
-  GetQuaternion(self: VariantWithQuaternion): Quaternion
+  GetQuaternion(): Quaternion
 }
 export interface VariantWithColor {
-  GetColor(self: VariantWithColor): Color
+  GetColor(): Color
 }
 export interface VariantWithRect {
-  GetRect(self: VariantWithRect): Rect
+  GetRect(): Rect
 }
 export interface VariantWithIntRect {
-  GetIntRect(self: VariantWithIntRect): IntRect
+  GetIntRect(): IntRect
 }
 export interface VariantWithIntVector2 {
-  GetIntVector2(self: VariantWithIntVector2): IntVector2
+  GetIntVector2(): IntVector2
 }
 export interface VariantWithIntVector3 {
-  GetIntVector3(self: VariantWithIntVector3): IntVector3
+  GetIntVector3(): IntVector3
 }
 export interface VariantWithMatrix3 {
-  GetMatrix3(self: VariantWithMatrix3): Matrix3
+  GetMatrix3(): Matrix3
 }
 export interface VariantWithMatrix3x4 {
-  GetMatrix3x4(self: VariantWithMatrix3x4): Matrix3x4
+  GetMatrix3x4(): Matrix3x4
 }
 export interface VariantWithMatrix4 {
-  GetMatrix4(self: VariantWithMatrix4): Matrix4
+  GetMatrix4(): Matrix4
 }
 export interface VariantWithResourceRef {
-  GetResourceRef(self: VariantWithResourceRef): ResourceRef
+  GetResourceRef(): ResourceRef
 }
 export interface VariantWithResourceRefList {
-  GetResourceRefList(self: VariantWithResourceRefList): ResourceRefList
+  GetResourceRefList(): ResourceRefList
 }
 export interface VariantWithVariantVector {
-  GetVariantVector(self: VariantWithVariantVector): ReadonlyArray<Variant>
+  GetVariantVector(): ReadonlyArray<Variant>
 }
 export interface VariantWithStringVector {
-  GetStringVector(self: VariantWithStringVector): ReadonlyArray<string>
+  GetStringVector(): ReadonlyArray<string>
 }
 export interface VariantWithVariantMap {
-  GetVariantMap(self: VariantWithVariantMap): VariantMap | undefined
+  GetVariantMap(): VariantMap | undefined
 }
 export interface VariantWithPtr {
-  GetPtr(
-    ...args: Parameters<__union_func__type_str__ret_RefCountedT>
-  ): ReturnType<__union_func__type_str__ret_RefCountedT>
-  GetPtr(self: VariantWithPtr): RefCounted
-  GetVoidPtr(self: VariantWithPtr, type: string): unknown
+  GetPtr<
+    K extends Parameters<__union_func__type_str__ret_RefCountedT>[0],
+    F extends Extract<
+      __union_func__type_str__ret_RefCountedT,
+      (type: K, ...args: never[]) => unknown
+    > = Extract<__union_func__type_str__ret_RefCountedT, (type: K, ...args: never[]) => unknown>,
+  >(
+    type: K,
+    ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+  ): ReturnType<F>
+  GetPtr(): RefCounted
+  GetVoidPtr(type: string): unknown
 }
 export interface Variant {}
 export interface VariantWithBuffer {
-  GetBuffer(self: VariantWithBuffer): VectorBuffer
+  GetBuffer(): VectorBuffer
 }
 export type VariantGeneric = Variant
 export interface VariantMap {}
@@ -22185,7 +22213,7 @@ export type VariantInput =
   | Matrix3x4
   | Matrix4
   | Variant
-  | unknown
+  | Record<string | number, unknown>
 export interface Vector2 {
   // @operator eq(Vector2): boolean
   // @operator add(number): Vector2
@@ -22225,9 +22253,9 @@ export declare const Vector2: {
   (vector: Vector2): Vector2
   (x: number, y: number): Vector2
   (): Vector2
-  'new'(self: Vector2, vector: Vector2): Vector2
   'new'(vector: Vector2): Vector2
-  'new'(self: Vector2, x: number, y: number): Vector2
+  'new'(vector: Vector2): Vector2
+  'new'(x: number, y: number): Vector2
   'new'(x: number, y: number): Vector2
   'new'(): Vector2
 }
@@ -22256,9 +22284,9 @@ export declare const IntVector2: {
   (x: number, y: number): IntVector2
   (rhs: IntVector2): IntVector2
   (): IntVector2
-  'new'(self: IntVector2, x: number, y: number): IntVector2
   'new'(x: number, y: number): IntVector2
-  'new'(self: IntVector2, rhs: IntVector2): IntVector2
+  'new'(x: number, y: number): IntVector2
+  'new'(rhs: IntVector2): IntVector2
   'new'(rhs: IntVector2): IntVector2
   'new'(): IntVector2
 }
@@ -22326,15 +22354,15 @@ export declare const Vector3: {
   (x: number, y: number, z: number): Vector3
   (x: number, y: number): Vector3
   (): Vector3
-  'new'(self: Vector3, vector: Vector3): Vector3
   'new'(vector: Vector3): Vector3
-  'new'(self: Vector3, vector: Vector2, z: number): Vector3
+  'new'(vector: Vector3): Vector3
   'new'(vector: Vector2, z: number): Vector3
-  'new'(self: Vector3, vector: Vector2): Vector3
+  'new'(vector: Vector2, z: number): Vector3
   'new'(vector: Vector2): Vector3
-  'new'(self: Vector3, x: number, y: number, z: number): Vector3
+  'new'(vector: Vector2): Vector3
   'new'(x: number, y: number, z: number): Vector3
-  'new'(self: Vector3, x: number, y: number): Vector3
+  'new'(x: number, y: number, z: number): Vector3
+  'new'(x: number, y: number): Vector3
   'new'(x: number, y: number): Vector3
   'new'(): Vector3
 }
@@ -22366,9 +22394,9 @@ export declare const IntVector3: {
   (x: number, y: number, z: number): IntVector3
   (rhs: IntVector3): IntVector3
   (): IntVector3
-  'new'(self: IntVector3, x: number, y: number, z: number): IntVector3
   'new'(x: number, y: number, z: number): IntVector3
-  'new'(self: IntVector3, rhs: IntVector3): IntVector3
+  'new'(x: number, y: number, z: number): IntVector3
+  'new'(rhs: IntVector3): IntVector3
   'new'(rhs: IntVector3): IntVector3
   'new'(): IntVector3
 }
@@ -22415,11 +22443,11 @@ export declare const Vector4: {
   (vector: Vector3, w: number): Vector4
   (x: number, y: number, z: number, w: number): Vector4
   (): Vector4
-  'new'(self: Vector4, vector: Vector4): Vector4
   'new'(vector: Vector4): Vector4
-  'new'(self: Vector4, vector: Vector3, w: number): Vector4
+  'new'(vector: Vector4): Vector4
   'new'(vector: Vector3, w: number): Vector4
-  'new'(self: Vector4, x: number, y: number, z: number, w: number): Vector4
+  'new'(vector: Vector3, w: number): Vector4
+  'new'(x: number, y: number, z: number, w: number): Vector4
   'new'(x: number, y: number, z: number, w: number): Vector4
   'new'(): Vector4
 }
@@ -22532,7 +22560,7 @@ export interface VectorBuffer {
 export declare const VectorBuffer: {
   (source: Deserializer, size: number): VectorBuffer
   (): VectorBuffer
-  'new'(self: VectorBuffer, source: Deserializer, size: number): VectorBuffer
+  'new'(source: Deserializer, size: number): VectorBuffer
   'new'(source: Deserializer, size: number): VectorBuffer
   'new'(): VectorBuffer
 }
@@ -22686,7 +22714,7 @@ export interface VideoPlayer extends Omit<
     source: string,
     width?: number,
     height?: number,
-    callback?: (result: number) => unknown,
+    callback?: (result: number) => void,
   ): boolean
   IsAsyncLoading(): boolean
 }
@@ -22762,15 +22790,9 @@ export declare const Viewport: {
   (scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
   (scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
   (): Viewport
-  'new'(self: Viewport, scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
   'new'(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
-  'new'(
-    self: Viewport,
-    scene: Scene,
-    camera: Camera,
-    rect: IntRect,
-    renderPath?: RenderPath,
-  ): Viewport
+  'new'(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
+  'new'(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
   'new'(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
   'new'(): Viewport
 }
@@ -25220,29 +25242,29 @@ export declare function YGNodeStyleGetPositionType(node: YGNodeRef): number
 export declare function YGNodeStyleGetFlexWrap(node: YGNodeRef): number
 export declare function YGNodeStyleGetFlexGrow(node: YGNodeRef): number
 export declare function YGNodeStyleGetFlexShrink(node: YGNodeRef): number
-export declare function YGNodeStyleGetFlexBasis(node: YGNodeRef): Readonly<Record<string, unknown>>
-export declare function YGNodeStyleGetWidth(node: YGNodeRef): Readonly<Record<string, unknown>>
-export declare function YGNodeStyleGetHeight(node: YGNodeRef): Readonly<Record<string, unknown>>
-export declare function YGNodeStyleGetMinWidth(node: YGNodeRef): Readonly<Record<string, unknown>>
-export declare function YGNodeStyleGetMinHeight(node: YGNodeRef): Readonly<Record<string, unknown>>
-export declare function YGNodeStyleGetMaxWidth(node: YGNodeRef): Readonly<Record<string, unknown>>
-export declare function YGNodeStyleGetMaxHeight(node: YGNodeRef): Readonly<Record<string, unknown>>
+export declare function YGNodeStyleGetFlexBasis(node: YGNodeRef): { value: number; unit: number }
+export declare function YGNodeStyleGetWidth(node: YGNodeRef): { value: number; unit: number }
+export declare function YGNodeStyleGetHeight(node: YGNodeRef): { value: number; unit: number }
+export declare function YGNodeStyleGetMinWidth(node: YGNodeRef): { value: number; unit: number }
+export declare function YGNodeStyleGetMinHeight(node: YGNodeRef): { value: number; unit: number }
+export declare function YGNodeStyleGetMaxWidth(node: YGNodeRef): { value: number; unit: number }
+export declare function YGNodeStyleGetMaxHeight(node: YGNodeRef): { value: number; unit: number }
 export declare function YGNodeStyleGetPosition(
   node: YGNodeRef,
   edge: number,
-): Readonly<Record<string, unknown>>
+): { value: number; unit: number }
 export declare function YGNodeStyleGetMargin(
   node: YGNodeRef,
   edge: number,
-): Readonly<Record<string, unknown>>
+): { value: number; unit: number }
 export declare function YGNodeStyleGetPadding(
   node: YGNodeRef,
   edge: number,
-): Readonly<Record<string, unknown>>
+): { value: number; unit: number }
 export declare function YGNodeStyleGetGap(
   node: YGNodeRef,
   gutter: number,
-): Readonly<Record<string, unknown>>
+): { value: number; unit: number }
 export declare function YGNodeGetLiveCount(): number
 export declare function YGGetUndefined(): number
 export declare function YGNodeSetBaselineValue(node: YGNodeRef, baseline: number): undefined
@@ -26122,14 +26144,14 @@ export declare const tolua: {
   type(object: unknown): string
 }
 export interface coroutine {
-  start(func: unknown): unknown
+  start(func: (...args: unknown[]) => unknown): [boolean, unknown]
   sleep(time: number): unknown
-  update(steptime: number): unknown
+  update(steptime: number): void
   waitevent(event: string): unknown
-  sendevent(event: string): unknown
+  sendevent(event: string): void
 }
 export declare const coroutine: {
-  start(func: unknown): boolean
+  start(func: (...args: unknown[]) => unknown): boolean
   sleep(time: number): unknown
   update(steptime: number): void
   waitevent(event: string): unknown
@@ -26151,15 +26173,15 @@ export declare const common: {
   get_server_time(): number
   setDeviceOrientation(options: DeviceOrientationRequest): undefined
   onDeviceOrientationChange(
-    listener: ((res: DeviceOrientationChangeResult) => unknown) | undefined,
+    listener: ((res: DeviceOrientationChangeResult) => void) | undefined,
   ): undefined
 }
 export interface LaunchReferrerInfo {
   appId: string | undefined
-  extraData: unknown | undefined
+  extraData: Record<string | number, unknown> | undefined
 }
 export interface LaunchOptions {
-  query: Readonly<Record<string, unknown>> | undefined
+  query: Record<string, string> | undefined
   referrerInfo: LaunchReferrerInfo | undefined
 }
 export interface ProjectLaunchOptions {
@@ -26168,8 +26190,8 @@ export interface ProjectLaunchOptions {
 }
 export interface DeviceOrientationRequest {
   value: 'portrait' | 'landscape'
-  onSuccess?: () => unknown
-  onError?: (err: Readonly<Record<string, unknown>>) => unknown
+  onSuccess?: () => void
+  onError?: (err: { errMsg: string }) => void
 }
 export interface DeviceOrientationChangeResult {
   value: 'portrait' | 'landscape' | 'landscapeReverse'
@@ -26181,8 +26203,8 @@ export interface UserNicknameInfo {
 }
 export interface GetUserNicknameOptions {
   userIds: ReadonlyArray<UserNicknameId>
-  onSuccess?: (nicknames: ReadonlyArray<UserNicknameInfo>) => unknown
-  onError?: (errorCode: number) => unknown
+  onSuccess?: (nicknames: ReadonlyArray<UserNicknameInfo>) => void
+  onError?: (errorCode: number) => void
 }
 export declare function IsNetworkMode(): boolean
 export declare function GetUserId(): number
@@ -26198,529 +26220,418 @@ export declare const cjson: {
   null(): undefined
 }
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AimOffset = (
-  self: unknown,
   type: 'AimOffset',
   recursive?: boolean,
 ) => AimOffset
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimatedModel = (
-  self: unknown,
   type: 'AnimatedModel',
   recursive?: boolean,
 ) => AnimatedModel
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimatedSprite2D = (
-  self: unknown,
   type: 'AnimatedSprite2D',
   recursive?: boolean,
 ) => AnimatedSprite2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimationController = (
-  self: unknown,
   type: 'AnimationController',
   recursive?: boolean,
 ) => AnimationController
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimationStateMachine = (
-  self: unknown,
   type: 'AnimationStateMachine',
   recursive?: boolean,
 ) => AnimationStateMachine
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_BillboardSet = (
-  self: unknown,
   type: 'BillboardSet',
   recursive?: boolean,
 ) => BillboardSet
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Camera = (
-  self: unknown,
   type: 'Camera',
   recursive?: boolean,
 ) => Camera
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CascadeParticleSystemInstance =
-  (
-    self: unknown,
-    type: 'CascadeParticleSystemInstance',
-    recursive?: boolean,
-  ) => CascadeParticleSystemInstance
+  (type: 'CascadeParticleSystemInstance', recursive?: boolean) => CascadeParticleSystemInstance
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CharacterComponent = (
-  self: unknown,
   type: 'CharacterComponent',
   recursive?: boolean,
 ) => CharacterComponent
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionBox2D = (
-  self: unknown,
   type: 'CollisionBox2D',
   recursive?: boolean,
 ) => CollisionBox2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionChain2D = (
-  self: unknown,
   type: 'CollisionChain2D',
   recursive?: boolean,
 ) => CollisionChain2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionCircle2D = (
-  self: unknown,
   type: 'CollisionCircle2D',
   recursive?: boolean,
 ) => CollisionCircle2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionEdge2D = (
-  self: unknown,
   type: 'CollisionEdge2D',
   recursive?: boolean,
 ) => CollisionEdge2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionPolygon2D = (
-  self: unknown,
   type: 'CollisionPolygon2D',
   recursive?: boolean,
 ) => CollisionPolygon2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionShape = (
-  self: unknown,
   type: 'CollisionShape',
   recursive?: boolean,
 ) => CollisionShape
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionShape2D = (
-  self: unknown,
   type: 'CollisionShape2D',
   recursive?: boolean,
 ) => CollisionShape2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Component = (
-  self: unknown,
   type: 'Component',
   recursive?: boolean,
 ) => Component
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Constraint = (
-  self: unknown,
   type: 'Constraint',
   recursive?: boolean,
 ) => Constraint
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Constraint2D = (
-  self: unknown,
   type: 'Constraint2D',
   recursive?: boolean,
 ) => Constraint2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintDistance2D = (
-  self: unknown,
   type: 'ConstraintDistance2D',
   recursive?: boolean,
 ) => ConstraintDistance2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintFriction2D = (
-  self: unknown,
   type: 'ConstraintFriction2D',
   recursive?: boolean,
 ) => ConstraintFriction2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintGear2D = (
-  self: unknown,
   type: 'ConstraintGear2D',
   recursive?: boolean,
 ) => ConstraintGear2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintMotor2D = (
-  self: unknown,
   type: 'ConstraintMotor2D',
   recursive?: boolean,
 ) => ConstraintMotor2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintMouse2D = (
-  self: unknown,
   type: 'ConstraintMouse2D',
   recursive?: boolean,
 ) => ConstraintMouse2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintPrismatic2D = (
-  self: unknown,
   type: 'ConstraintPrismatic2D',
   recursive?: boolean,
 ) => ConstraintPrismatic2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintPulley2D = (
-  self: unknown,
   type: 'ConstraintPulley2D',
   recursive?: boolean,
 ) => ConstraintPulley2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintRevolute2D = (
-  self: unknown,
   type: 'ConstraintRevolute2D',
   recursive?: boolean,
 ) => ConstraintRevolute2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintRope2D = (
-  self: unknown,
   type: 'ConstraintRope2D',
   recursive?: boolean,
 ) => ConstraintRope2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintWeld2D = (
-  self: unknown,
   type: 'ConstraintWeld2D',
   recursive?: boolean,
 ) => ConstraintWeld2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintWheel2D = (
-  self: unknown,
   type: 'ConstraintWheel2D',
   recursive?: boolean,
 ) => ConstraintWheel2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CrowdAgent = (
-  self: unknown,
   type: 'CrowdAgent',
   recursive?: boolean,
 ) => CrowdAgent
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CrowdManager = (
-  self: unknown,
   type: 'CrowdManager',
   recursive?: boolean,
 ) => CrowdManager
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CustomGeometry = (
-  self: unknown,
   type: 'CustomGeometry',
   recursive?: boolean,
 ) => CustomGeometry
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DebugRenderer = (
-  self: unknown,
   type: 'DebugRenderer',
   recursive?: boolean,
 ) => DebugRenderer
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DecalSet = (
-  self: unknown,
   type: 'DecalSet',
   recursive?: boolean,
 ) => DecalSet
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DepthOfField = (
-  self: unknown,
   type: 'DepthOfField',
   recursive?: boolean,
 ) => DepthOfField
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Drawable = (
-  self: unknown,
   type: 'Drawable',
   recursive?: boolean,
 ) => Drawable
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Drawable2D = (
-  self: unknown,
   type: 'Drawable2D',
   recursive?: boolean,
 ) => Drawable2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DynamicNavigationMesh = (
-  self: unknown,
   type: 'DynamicNavigationMesh',
   recursive?: boolean,
 ) => DynamicNavigationMesh
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_FFTWaterSurface = (
-  self: unknown,
   type: 'FFTWaterSurface',
   recursive?: boolean,
 ) => FFTWaterSurface
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_GerstnerWaterSurface = (
-  self: unknown,
   type: 'GerstnerWaterSurface',
   recursive?: boolean,
 ) => GerstnerWaterSurface
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_GrassField = (
-  self: unknown,
   type: 'GrassField',
   recursive?: boolean,
 ) => GrassField
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_IKConstraint = (
-  self: unknown,
   type: 'IKConstraint',
   recursive?: boolean,
 ) => IKConstraint
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_IKEffector = (
-  self: unknown,
   type: 'IKEffector',
   recursive?: boolean,
 ) => IKEffector
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_IKSolver = (
-  self: unknown,
   type: 'IKSolver',
   recursive?: boolean,
 ) => IKSolver
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_KawaiiPhysics = (
-  self: unknown,
   type: 'KawaiiPhysics',
   recursive?: boolean,
 ) => KawaiiPhysics
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_KinematicCharacterController =
-  (
-    self: unknown,
-    type: 'KinematicCharacterController',
-    recursive?: boolean,
-  ) => KinematicCharacterController
+  (type: 'KinematicCharacterController', recursive?: boolean) => KinematicCharacterController
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Light = (
-  self: unknown,
   type: 'Light',
   recursive?: boolean,
 ) => Light
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_LocalFogVolume = (
-  self: unknown,
   type: 'LocalFogVolume',
   recursive?: boolean,
 ) => LocalFogVolume
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_LogicComponent = (
-  self: unknown,
   type: 'LogicComponent',
   recursive?: boolean,
 ) => LogicComponent
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_LuaScriptInstance = (
-  self: unknown,
   type: 'LuaScriptInstance',
   recursive?: boolean,
 ) => LuaScriptInstance
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_MergedStaticModel = (
-  self: unknown,
   type: 'MergedStaticModel',
   recursive?: boolean,
 ) => MergedStaticModel
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_NavArea = (
-  self: unknown,
   type: 'NavArea',
   recursive?: boolean,
 ) => NavArea
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Navigable = (
-  self: unknown,
   type: 'Navigable',
   recursive?: boolean,
 ) => Navigable
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_NavigationMesh = (
-  self: unknown,
   type: 'NavigationMesh',
   recursive?: boolean,
 ) => NavigationMesh
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_NetworkPriority = (
-  self: unknown,
   type: 'NetworkPriority',
   recursive?: boolean,
 ) => NetworkPriority
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Obstacle = (
-  self: unknown,
   type: 'Obstacle',
   recursive?: boolean,
 ) => Obstacle
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Octree = (
-  self: unknown,
   type: 'Octree',
   recursive?: boolean,
 ) => Octree
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_OffMeshConnection = (
-  self: unknown,
   type: 'OffMeshConnection',
   recursive?: boolean,
 ) => OffMeshConnection
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Paintable = (
-  self: unknown,
   type: 'Paintable',
   recursive?: boolean,
 ) => Paintable
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ParticleEmitter = (
-  self: unknown,
   type: 'ParticleEmitter',
   recursive?: boolean,
 ) => ParticleEmitter
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ParticleEmitter2D = (
-  self: unknown,
   type: 'ParticleEmitter2D',
   recursive?: boolean,
 ) => ParticleEmitter2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PhysicsWorld = (
-  self: unknown,
   type: 'PhysicsWorld',
   recursive?: boolean,
 ) => PhysicsWorld
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PhysicsWorld2D = (
-  self: unknown,
   type: 'PhysicsWorld2D',
   recursive?: boolean,
 ) => PhysicsWorld2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PlaneWaterSurface = (
-  self: unknown,
   type: 'PlaneWaterSurface',
   recursive?: boolean,
 ) => PlaneWaterSurface
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PrefabReference = (
-  self: unknown,
   type: 'PrefabReference',
   recursive?: boolean,
 ) => PrefabReference
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ProceduralSky = (
-  self: unknown,
   type: 'ProceduralSky',
   recursive?: boolean,
 ) => ProceduralSky
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RaycastVehicle = (
-  self: unknown,
   type: 'RaycastVehicle',
   recursive?: boolean,
 ) => RaycastVehicle
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Renderer2D = (
-  self: unknown,
   type: 'Renderer2D',
   recursive?: boolean,
 ) => Renderer2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RibbonTrail = (
-  self: unknown,
   type: 'RibbonTrail',
   recursive?: boolean,
 ) => RibbonTrail
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RigidBody = (
-  self: unknown,
   type: 'RigidBody',
   recursive?: boolean,
 ) => RigidBody
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RigidBody2D = (
-  self: unknown,
   type: 'RigidBody2D',
   recursive?: boolean,
 ) => RigidBody2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SkinTextureBuffer = (
-  self: unknown,
   type: 'SkinTextureBuffer',
   recursive?: boolean,
 ) => SkinTextureBuffer
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SkyAtmosphere = (
-  self: unknown,
   type: 'SkyAtmosphere',
   recursive?: boolean,
 ) => SkyAtmosphere
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SkyLightCapture = (
-  self: unknown,
   type: 'SkyLightCapture',
   recursive?: boolean,
 ) => SkyLightCapture
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Skybox = (
-  self: unknown,
   type: 'Skybox',
   recursive?: boolean,
 ) => Skybox
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SoundListener = (
-  self: unknown,
   type: 'SoundListener',
   recursive?: boolean,
 ) => SoundListener
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SoundSource = (
-  self: unknown,
   type: 'SoundSource',
   recursive?: boolean,
 ) => SoundSource
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SoundSource3D = (
-  self: unknown,
   type: 'SoundSource3D',
   recursive?: boolean,
 ) => SoundSource3D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SplinePath = (
-  self: unknown,
   type: 'SplinePath',
   recursive?: boolean,
 ) => SplinePath
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticModel = (
-  self: unknown,
   type: 'StaticModel',
   recursive?: boolean,
 ) => StaticModel
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticModelGroup = (
-  self: unknown,
   type: 'StaticModelGroup',
   recursive?: boolean,
 ) => StaticModelGroup
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticModelMerger = (
-  self: unknown,
   type: 'StaticModelMerger',
   recursive?: boolean,
 ) => StaticModelMerger
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticSprite2D = (
-  self: unknown,
   type: 'StaticSprite2D',
   recursive?: boolean,
 ) => StaticSprite2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StretchableSprite2D = (
-  self: unknown,
   type: 'StretchableSprite2D',
   recursive?: boolean,
 ) => StretchableSprite2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Terrain = (
-  self: unknown,
   type: 'Terrain',
   recursive?: boolean,
 ) => Terrain
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_TerrainPatch = (
-  self: unknown,
   type: 'TerrainPatch',
   recursive?: boolean,
 ) => TerrainPatch
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Text3D = (
-  self: unknown,
   type: 'Text3D',
   recursive?: boolean,
 ) => Text3D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_TileMap2D = (
-  self: unknown,
   type: 'TileMap2D',
   recursive?: boolean,
 ) => TileMap2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_TileMapLayer2D = (
-  self: unknown,
   type: 'TileMapLayer2D',
   recursive?: boolean,
 ) => TileMapLayer2D
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_UIComponent = (
-  self: unknown,
   type: 'UIComponent',
   recursive?: boolean,
 ) => UIComponent
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VolumetricCloud = (
-  self: unknown,
   type: 'VolumetricCloud',
   recursive?: boolean,
 ) => VolumetricCloud
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelAssembly = (
-  self: unknown,
   type: 'VoxelAssembly',
   recursive?: boolean,
 ) => VoxelAssembly
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelCharacterController = (
-  self: unknown,
   type: 'VoxelCharacterController',
   recursive?: boolean,
 ) => VoxelCharacterController
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelConstraint = (
-  self: unknown,
   type: 'VoxelConstraint',
   recursive?: boolean,
 ) => VoxelConstraint
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelPhysicsWorld = (
-  self: unknown,
   type: 'VoxelPhysicsWorld',
   recursive?: boolean,
 ) => VoxelPhysicsWorld
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelRollingContact = (
-  self: unknown,
   type: 'VoxelRollingContact',
   recursive?: boolean,
 ) => VoxelRollingContact
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelVehicle = (
-  self: unknown,
   type: 'VoxelVehicle',
   recursive?: boolean,
 ) => VoxelVehicle
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelVolume = (
-  self: unknown,
   type: 'VoxelVolume',
   recursive?: boolean,
 ) => VoxelVolume
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WaterBody = (
-  self: unknown,
   type: 'WaterBody',
   recursive?: boolean,
 ) => WaterBody
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WaterSurface = (
-  self: unknown,
   type: 'WaterSurface',
   recursive?: boolean,
 ) => WaterSurface
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WaterWorld = (
-  self: unknown,
   type: 'WaterWorld',
   recursive?: boolean,
 ) => WaterWorld
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionCell = (
-  self: unknown,
   type: 'WorldPartitionCell',
   recursive?: boolean,
 ) => WorldPartitionCell
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionComponent = (
-  self: unknown,
   type: 'WorldPartitionComponent',
   recursive?: boolean,
 ) => WorldPartitionComponent
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Zone = (
-  self: unknown,
   type: 'Zone',
   recursive?: boolean,
 ) => Zone
@@ -26831,449 +26742,345 @@ export type __union_func__type_str__recursive_bool_opt__ret_ComponentT =
   | __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionComponent
   | __union_func__type_str__recursive_bool_opt__ret_ComponentT_Zone
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_AimOffset = (
-  self: unknown,
   type: 'AimOffset',
   mode?: CreateMode,
   id?: number,
 ) => AimOffset
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_AnimatedModel =
-  (self: unknown, type: 'AnimatedModel', mode?: CreateMode, id?: number) => AnimatedModel
+  (type: 'AnimatedModel', mode?: CreateMode, id?: number) => AnimatedModel
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_AnimatedSprite2D =
-  (self: unknown, type: 'AnimatedSprite2D', mode?: CreateMode, id?: number) => AnimatedSprite2D
+  (type: 'AnimatedSprite2D', mode?: CreateMode, id?: number) => AnimatedSprite2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_AnimationController =
-  (
-    self: unknown,
-    type: 'AnimationController',
-    mode?: CreateMode,
-    id?: number,
-  ) => AnimationController
+  (type: 'AnimationController', mode?: CreateMode, id?: number) => AnimationController
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_AnimationStateMachine =
-  (
-    self: unknown,
-    type: 'AnimationStateMachine',
-    mode?: CreateMode,
-    id?: number,
-  ) => AnimationStateMachine
+  (type: 'AnimationStateMachine', mode?: CreateMode, id?: number) => AnimationStateMachine
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_BillboardSet = (
-  self: unknown,
   type: 'BillboardSet',
   mode?: CreateMode,
   id?: number,
 ) => BillboardSet
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Camera = (
-  self: unknown,
   type: 'Camera',
   mode?: CreateMode,
   id?: number,
 ) => Camera
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CascadeParticleSystemInstance =
   (
-    self: unknown,
     type: 'CascadeParticleSystemInstance',
     mode?: CreateMode,
     id?: number,
   ) => CascadeParticleSystemInstance
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CharacterComponent =
-  (self: unknown, type: 'CharacterComponent', mode?: CreateMode, id?: number) => CharacterComponent
+  (type: 'CharacterComponent', mode?: CreateMode, id?: number) => CharacterComponent
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionBox2D =
-  (self: unknown, type: 'CollisionBox2D', mode?: CreateMode, id?: number) => CollisionBox2D
+  (type: 'CollisionBox2D', mode?: CreateMode, id?: number) => CollisionBox2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionChain2D =
-  (self: unknown, type: 'CollisionChain2D', mode?: CreateMode, id?: number) => CollisionChain2D
+  (type: 'CollisionChain2D', mode?: CreateMode, id?: number) => CollisionChain2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionCircle2D =
-  (self: unknown, type: 'CollisionCircle2D', mode?: CreateMode, id?: number) => CollisionCircle2D
+  (type: 'CollisionCircle2D', mode?: CreateMode, id?: number) => CollisionCircle2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionEdge2D =
-  (self: unknown, type: 'CollisionEdge2D', mode?: CreateMode, id?: number) => CollisionEdge2D
+  (type: 'CollisionEdge2D', mode?: CreateMode, id?: number) => CollisionEdge2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionPolygon2D =
-  (self: unknown, type: 'CollisionPolygon2D', mode?: CreateMode, id?: number) => CollisionPolygon2D
+  (type: 'CollisionPolygon2D', mode?: CreateMode, id?: number) => CollisionPolygon2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionShape =
-  (self: unknown, type: 'CollisionShape', mode?: CreateMode, id?: number) => CollisionShape
+  (type: 'CollisionShape', mode?: CreateMode, id?: number) => CollisionShape
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CollisionShape2D =
-  (self: unknown, type: 'CollisionShape2D', mode?: CreateMode, id?: number) => CollisionShape2D
+  (type: 'CollisionShape2D', mode?: CreateMode, id?: number) => CollisionShape2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Component = (
-  self: unknown,
   type: 'Component',
   mode?: CreateMode,
   id?: number,
 ) => Component
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Constraint = (
-  self: unknown,
   type: 'Constraint',
   mode?: CreateMode,
   id?: number,
 ) => Constraint
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Constraint2D = (
-  self: unknown,
   type: 'Constraint2D',
   mode?: CreateMode,
   id?: number,
 ) => Constraint2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintDistance2D =
-  (
-    self: unknown,
-    type: 'ConstraintDistance2D',
-    mode?: CreateMode,
-    id?: number,
-  ) => ConstraintDistance2D
+  (type: 'ConstraintDistance2D', mode?: CreateMode, id?: number) => ConstraintDistance2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintFriction2D =
-  (
-    self: unknown,
-    type: 'ConstraintFriction2D',
-    mode?: CreateMode,
-    id?: number,
-  ) => ConstraintFriction2D
+  (type: 'ConstraintFriction2D', mode?: CreateMode, id?: number) => ConstraintFriction2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintGear2D =
-  (self: unknown, type: 'ConstraintGear2D', mode?: CreateMode, id?: number) => ConstraintGear2D
+  (type: 'ConstraintGear2D', mode?: CreateMode, id?: number) => ConstraintGear2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintMotor2D =
-  (self: unknown, type: 'ConstraintMotor2D', mode?: CreateMode, id?: number) => ConstraintMotor2D
+  (type: 'ConstraintMotor2D', mode?: CreateMode, id?: number) => ConstraintMotor2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintMouse2D =
-  (self: unknown, type: 'ConstraintMouse2D', mode?: CreateMode, id?: number) => ConstraintMouse2D
+  (type: 'ConstraintMouse2D', mode?: CreateMode, id?: number) => ConstraintMouse2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintPrismatic2D =
-  (
-    self: unknown,
-    type: 'ConstraintPrismatic2D',
-    mode?: CreateMode,
-    id?: number,
-  ) => ConstraintPrismatic2D
+  (type: 'ConstraintPrismatic2D', mode?: CreateMode, id?: number) => ConstraintPrismatic2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintPulley2D =
-  (self: unknown, type: 'ConstraintPulley2D', mode?: CreateMode, id?: number) => ConstraintPulley2D
+  (type: 'ConstraintPulley2D', mode?: CreateMode, id?: number) => ConstraintPulley2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintRevolute2D =
-  (
-    self: unknown,
-    type: 'ConstraintRevolute2D',
-    mode?: CreateMode,
-    id?: number,
-  ) => ConstraintRevolute2D
+  (type: 'ConstraintRevolute2D', mode?: CreateMode, id?: number) => ConstraintRevolute2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintRope2D =
-  (self: unknown, type: 'ConstraintRope2D', mode?: CreateMode, id?: number) => ConstraintRope2D
+  (type: 'ConstraintRope2D', mode?: CreateMode, id?: number) => ConstraintRope2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintWeld2D =
-  (self: unknown, type: 'ConstraintWeld2D', mode?: CreateMode, id?: number) => ConstraintWeld2D
+  (type: 'ConstraintWeld2D', mode?: CreateMode, id?: number) => ConstraintWeld2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ConstraintWheel2D =
-  (self: unknown, type: 'ConstraintWheel2D', mode?: CreateMode, id?: number) => ConstraintWheel2D
+  (type: 'ConstraintWheel2D', mode?: CreateMode, id?: number) => ConstraintWheel2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CrowdAgent = (
-  self: unknown,
   type: 'CrowdAgent',
   mode?: CreateMode,
   id?: number,
 ) => CrowdAgent
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CrowdManager = (
-  self: unknown,
   type: 'CrowdManager',
   mode?: CreateMode,
   id?: number,
 ) => CrowdManager
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_CustomGeometry =
-  (self: unknown, type: 'CustomGeometry', mode?: CreateMode, id?: number) => CustomGeometry
+  (type: 'CustomGeometry', mode?: CreateMode, id?: number) => CustomGeometry
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_DebugRenderer =
-  (self: unknown, type: 'DebugRenderer', mode?: CreateMode, id?: number) => DebugRenderer
+  (type: 'DebugRenderer', mode?: CreateMode, id?: number) => DebugRenderer
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_DecalSet = (
-  self: unknown,
   type: 'DecalSet',
   mode?: CreateMode,
   id?: number,
 ) => DecalSet
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_DepthOfField = (
-  self: unknown,
   type: 'DepthOfField',
   mode?: CreateMode,
   id?: number,
 ) => DepthOfField
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Drawable = (
-  self: unknown,
   type: 'Drawable',
   mode?: CreateMode,
   id?: number,
 ) => Drawable
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Drawable2D = (
-  self: unknown,
   type: 'Drawable2D',
   mode?: CreateMode,
   id?: number,
 ) => Drawable2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_DynamicNavigationMesh =
-  (
-    self: unknown,
-    type: 'DynamicNavigationMesh',
-    mode?: CreateMode,
-    id?: number,
-  ) => DynamicNavigationMesh
+  (type: 'DynamicNavigationMesh', mode?: CreateMode, id?: number) => DynamicNavigationMesh
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_FFTWaterSurface =
-  (self: unknown, type: 'FFTWaterSurface', mode?: CreateMode, id?: number) => FFTWaterSurface
+  (type: 'FFTWaterSurface', mode?: CreateMode, id?: number) => FFTWaterSurface
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_GerstnerWaterSurface =
-  (
-    self: unknown,
-    type: 'GerstnerWaterSurface',
-    mode?: CreateMode,
-    id?: number,
-  ) => GerstnerWaterSurface
+  (type: 'GerstnerWaterSurface', mode?: CreateMode, id?: number) => GerstnerWaterSurface
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_GrassField = (
-  self: unknown,
   type: 'GrassField',
   mode?: CreateMode,
   id?: number,
 ) => GrassField
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_IKConstraint = (
-  self: unknown,
   type: 'IKConstraint',
   mode?: CreateMode,
   id?: number,
 ) => IKConstraint
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_IKEffector = (
-  self: unknown,
   type: 'IKEffector',
   mode?: CreateMode,
   id?: number,
 ) => IKEffector
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_IKSolver = (
-  self: unknown,
   type: 'IKSolver',
   mode?: CreateMode,
   id?: number,
 ) => IKSolver
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_KawaiiPhysics =
-  (self: unknown, type: 'KawaiiPhysics', mode?: CreateMode, id?: number) => KawaiiPhysics
+  (type: 'KawaiiPhysics', mode?: CreateMode, id?: number) => KawaiiPhysics
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_KinematicCharacterController =
   (
-    self: unknown,
     type: 'KinematicCharacterController',
     mode?: CreateMode,
     id?: number,
   ) => KinematicCharacterController
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Light = (
-  self: unknown,
   type: 'Light',
   mode?: CreateMode,
   id?: number,
 ) => Light
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_LocalFogVolume =
-  (self: unknown, type: 'LocalFogVolume', mode?: CreateMode, id?: number) => LocalFogVolume
+  (type: 'LocalFogVolume', mode?: CreateMode, id?: number) => LocalFogVolume
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_LogicComponent =
-  (self: unknown, type: 'LogicComponent', mode?: CreateMode, id?: number) => LogicComponent
+  (type: 'LogicComponent', mode?: CreateMode, id?: number) => LogicComponent
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_LuaScriptInstance =
-  (self: unknown, type: 'LuaScriptInstance', mode?: CreateMode, id?: number) => LuaScriptInstance
+  (type: 'LuaScriptInstance', mode?: CreateMode, id?: number) => LuaScriptInstance
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_MergedStaticModel =
-  (self: unknown, type: 'MergedStaticModel', mode?: CreateMode, id?: number) => MergedStaticModel
+  (type: 'MergedStaticModel', mode?: CreateMode, id?: number) => MergedStaticModel
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_NavArea = (
-  self: unknown,
   type: 'NavArea',
   mode?: CreateMode,
   id?: number,
 ) => NavArea
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Navigable = (
-  self: unknown,
   type: 'Navigable',
   mode?: CreateMode,
   id?: number,
 ) => Navigable
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_NavigationMesh =
-  (self: unknown, type: 'NavigationMesh', mode?: CreateMode, id?: number) => NavigationMesh
+  (type: 'NavigationMesh', mode?: CreateMode, id?: number) => NavigationMesh
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_NetworkPriority =
-  (self: unknown, type: 'NetworkPriority', mode?: CreateMode, id?: number) => NetworkPriority
+  (type: 'NetworkPriority', mode?: CreateMode, id?: number) => NetworkPriority
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Obstacle = (
-  self: unknown,
   type: 'Obstacle',
   mode?: CreateMode,
   id?: number,
 ) => Obstacle
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Octree = (
-  self: unknown,
   type: 'Octree',
   mode?: CreateMode,
   id?: number,
 ) => Octree
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_OffMeshConnection =
-  (self: unknown, type: 'OffMeshConnection', mode?: CreateMode, id?: number) => OffMeshConnection
+  (type: 'OffMeshConnection', mode?: CreateMode, id?: number) => OffMeshConnection
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Paintable = (
-  self: unknown,
   type: 'Paintable',
   mode?: CreateMode,
   id?: number,
 ) => Paintable
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ParticleEmitter =
-  (self: unknown, type: 'ParticleEmitter', mode?: CreateMode, id?: number) => ParticleEmitter
+  (type: 'ParticleEmitter', mode?: CreateMode, id?: number) => ParticleEmitter
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ParticleEmitter2D =
-  (self: unknown, type: 'ParticleEmitter2D', mode?: CreateMode, id?: number) => ParticleEmitter2D
+  (type: 'ParticleEmitter2D', mode?: CreateMode, id?: number) => ParticleEmitter2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_PhysicsWorld = (
-  self: unknown,
   type: 'PhysicsWorld',
   mode?: CreateMode,
   id?: number,
 ) => PhysicsWorld
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_PhysicsWorld2D =
-  (self: unknown, type: 'PhysicsWorld2D', mode?: CreateMode, id?: number) => PhysicsWorld2D
+  (type: 'PhysicsWorld2D', mode?: CreateMode, id?: number) => PhysicsWorld2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_PlaneWaterSurface =
-  (self: unknown, type: 'PlaneWaterSurface', mode?: CreateMode, id?: number) => PlaneWaterSurface
+  (type: 'PlaneWaterSurface', mode?: CreateMode, id?: number) => PlaneWaterSurface
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_PrefabReference =
-  (self: unknown, type: 'PrefabReference', mode?: CreateMode, id?: number) => PrefabReference
+  (type: 'PrefabReference', mode?: CreateMode, id?: number) => PrefabReference
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_ProceduralSky =
-  (self: unknown, type: 'ProceduralSky', mode?: CreateMode, id?: number) => ProceduralSky
+  (type: 'ProceduralSky', mode?: CreateMode, id?: number) => ProceduralSky
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_RaycastVehicle =
-  (self: unknown, type: 'RaycastVehicle', mode?: CreateMode, id?: number) => RaycastVehicle
+  (type: 'RaycastVehicle', mode?: CreateMode, id?: number) => RaycastVehicle
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Renderer2D = (
-  self: unknown,
   type: 'Renderer2D',
   mode?: CreateMode,
   id?: number,
 ) => Renderer2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_RibbonTrail = (
-  self: unknown,
   type: 'RibbonTrail',
   mode?: CreateMode,
   id?: number,
 ) => RibbonTrail
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_RigidBody = (
-  self: unknown,
   type: 'RigidBody',
   mode?: CreateMode,
   id?: number,
 ) => RigidBody
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_RigidBody2D = (
-  self: unknown,
   type: 'RigidBody2D',
   mode?: CreateMode,
   id?: number,
 ) => RigidBody2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SkinTextureBuffer =
-  (self: unknown, type: 'SkinTextureBuffer', mode?: CreateMode, id?: number) => SkinTextureBuffer
+  (type: 'SkinTextureBuffer', mode?: CreateMode, id?: number) => SkinTextureBuffer
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SkyAtmosphere =
-  (self: unknown, type: 'SkyAtmosphere', mode?: CreateMode, id?: number) => SkyAtmosphere
+  (type: 'SkyAtmosphere', mode?: CreateMode, id?: number) => SkyAtmosphere
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SkyLightCapture =
-  (self: unknown, type: 'SkyLightCapture', mode?: CreateMode, id?: number) => SkyLightCapture
+  (type: 'SkyLightCapture', mode?: CreateMode, id?: number) => SkyLightCapture
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Skybox = (
-  self: unknown,
   type: 'Skybox',
   mode?: CreateMode,
   id?: number,
 ) => Skybox
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SoundListener =
-  (self: unknown, type: 'SoundListener', mode?: CreateMode, id?: number) => SoundListener
+  (type: 'SoundListener', mode?: CreateMode, id?: number) => SoundListener
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SoundSource = (
-  self: unknown,
   type: 'SoundSource',
   mode?: CreateMode,
   id?: number,
 ) => SoundSource
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SoundSource3D =
-  (self: unknown, type: 'SoundSource3D', mode?: CreateMode, id?: number) => SoundSource3D
+  (type: 'SoundSource3D', mode?: CreateMode, id?: number) => SoundSource3D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_SplinePath = (
-  self: unknown,
   type: 'SplinePath',
   mode?: CreateMode,
   id?: number,
 ) => SplinePath
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_StaticModel = (
-  self: unknown,
   type: 'StaticModel',
   mode?: CreateMode,
   id?: number,
 ) => StaticModel
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_StaticModelGroup =
-  (self: unknown, type: 'StaticModelGroup', mode?: CreateMode, id?: number) => StaticModelGroup
+  (type: 'StaticModelGroup', mode?: CreateMode, id?: number) => StaticModelGroup
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_StaticModelMerger =
-  (self: unknown, type: 'StaticModelMerger', mode?: CreateMode, id?: number) => StaticModelMerger
+  (type: 'StaticModelMerger', mode?: CreateMode, id?: number) => StaticModelMerger
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_StaticSprite2D =
-  (self: unknown, type: 'StaticSprite2D', mode?: CreateMode, id?: number) => StaticSprite2D
+  (type: 'StaticSprite2D', mode?: CreateMode, id?: number) => StaticSprite2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_StretchableSprite2D =
-  (
-    self: unknown,
-    type: 'StretchableSprite2D',
-    mode?: CreateMode,
-    id?: number,
-  ) => StretchableSprite2D
+  (type: 'StretchableSprite2D', mode?: CreateMode, id?: number) => StretchableSprite2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Terrain = (
-  self: unknown,
   type: 'Terrain',
   mode?: CreateMode,
   id?: number,
 ) => Terrain
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_TerrainPatch = (
-  self: unknown,
   type: 'TerrainPatch',
   mode?: CreateMode,
   id?: number,
 ) => TerrainPatch
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Text3D = (
-  self: unknown,
   type: 'Text3D',
   mode?: CreateMode,
   id?: number,
 ) => Text3D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_TileMap2D = (
-  self: unknown,
   type: 'TileMap2D',
   mode?: CreateMode,
   id?: number,
 ) => TileMap2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_TileMapLayer2D =
-  (self: unknown, type: 'TileMapLayer2D', mode?: CreateMode, id?: number) => TileMapLayer2D
+  (type: 'TileMapLayer2D', mode?: CreateMode, id?: number) => TileMapLayer2D
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_UIComponent = (
-  self: unknown,
   type: 'UIComponent',
   mode?: CreateMode,
   id?: number,
 ) => UIComponent
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VolumetricCloud =
-  (self: unknown, type: 'VolumetricCloud', mode?: CreateMode, id?: number) => VolumetricCloud
+  (type: 'VolumetricCloud', mode?: CreateMode, id?: number) => VolumetricCloud
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelAssembly =
-  (self: unknown, type: 'VoxelAssembly', mode?: CreateMode, id?: number) => VoxelAssembly
+  (type: 'VoxelAssembly', mode?: CreateMode, id?: number) => VoxelAssembly
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelCharacterController =
-  (
-    self: unknown,
-    type: 'VoxelCharacterController',
-    mode?: CreateMode,
-    id?: number,
-  ) => VoxelCharacterController
+  (type: 'VoxelCharacterController', mode?: CreateMode, id?: number) => VoxelCharacterController
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelConstraint =
-  (self: unknown, type: 'VoxelConstraint', mode?: CreateMode, id?: number) => VoxelConstraint
+  (type: 'VoxelConstraint', mode?: CreateMode, id?: number) => VoxelConstraint
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelPhysicsWorld =
-  (self: unknown, type: 'VoxelPhysicsWorld', mode?: CreateMode, id?: number) => VoxelPhysicsWorld
+  (type: 'VoxelPhysicsWorld', mode?: CreateMode, id?: number) => VoxelPhysicsWorld
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelRollingContact =
-  (
-    self: unknown,
-    type: 'VoxelRollingContact',
-    mode?: CreateMode,
-    id?: number,
-  ) => VoxelRollingContact
+  (type: 'VoxelRollingContact', mode?: CreateMode, id?: number) => VoxelRollingContact
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelVehicle = (
-  self: unknown,
   type: 'VoxelVehicle',
   mode?: CreateMode,
   id?: number,
 ) => VoxelVehicle
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_VoxelVolume = (
-  self: unknown,
   type: 'VoxelVolume',
   mode?: CreateMode,
   id?: number,
 ) => VoxelVolume
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_WaterBody = (
-  self: unknown,
   type: 'WaterBody',
   mode?: CreateMode,
   id?: number,
 ) => WaterBody
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_WaterSurface = (
-  self: unknown,
   type: 'WaterSurface',
   mode?: CreateMode,
   id?: number,
 ) => WaterSurface
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_WaterWorld = (
-  self: unknown,
   type: 'WaterWorld',
   mode?: CreateMode,
   id?: number,
 ) => WaterWorld
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_WorldPartitionCell =
-  (self: unknown, type: 'WorldPartitionCell', mode?: CreateMode, id?: number) => WorldPartitionCell
+  (type: 'WorldPartitionCell', mode?: CreateMode, id?: number) => WorldPartitionCell
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_WorldPartitionComponent =
-  (
-    self: unknown,
-    type: 'WorldPartitionComponent',
-    mode?: CreateMode,
-    id?: number,
-  ) => WorldPartitionComponent
+  (type: 'WorldPartitionComponent', mode?: CreateMode, id?: number) => WorldPartitionComponent
 export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Zone = (
-  self: unknown,
   type: 'Zone',
   mode?: CreateMode,
   id?: number,
@@ -27385,531 +27192,420 @@ export type __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_Compone
   | __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_WorldPartitionComponent
   | __union_func__type_str__mode_CreateMode_opt__id_int_opt__ret_ComponentT_Zone
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AimOffset_arr = (
-  self: unknown,
   type: 'AimOffset',
   recursive?: boolean,
 ) => ReadonlyArray<AimOffset>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimatedModel_arr = (
-  self: unknown,
   type: 'AnimatedModel',
   recursive?: boolean,
 ) => ReadonlyArray<AnimatedModel>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimatedSprite2D_arr = (
-  self: unknown,
   type: 'AnimatedSprite2D',
   recursive?: boolean,
 ) => ReadonlyArray<AnimatedSprite2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimationController_arr = (
-  self: unknown,
   type: 'AnimationController',
   recursive?: boolean,
 ) => ReadonlyArray<AnimationController>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AnimationStateMachine_arr = (
-  self: unknown,
   type: 'AnimationStateMachine',
   recursive?: boolean,
 ) => ReadonlyArray<AnimationStateMachine>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_BillboardSet_arr = (
-  self: unknown,
   type: 'BillboardSet',
   recursive?: boolean,
 ) => ReadonlyArray<BillboardSet>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Camera_arr = (
-  self: unknown,
   type: 'Camera',
   recursive?: boolean,
 ) => ReadonlyArray<Camera>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CascadeParticleSystemInstance_arr =
   (
-    self: unknown,
     type: 'CascadeParticleSystemInstance',
     recursive?: boolean,
   ) => ReadonlyArray<CascadeParticleSystemInstance>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CharacterComponent_arr = (
-  self: unknown,
   type: 'CharacterComponent',
   recursive?: boolean,
 ) => ReadonlyArray<CharacterComponent>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionBox2D_arr = (
-  self: unknown,
   type: 'CollisionBox2D',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionBox2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionChain2D_arr = (
-  self: unknown,
   type: 'CollisionChain2D',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionChain2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionCircle2D_arr = (
-  self: unknown,
   type: 'CollisionCircle2D',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionCircle2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionEdge2D_arr = (
-  self: unknown,
   type: 'CollisionEdge2D',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionEdge2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionPolygon2D_arr = (
-  self: unknown,
   type: 'CollisionPolygon2D',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionPolygon2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionShape_arr = (
-  self: unknown,
   type: 'CollisionShape',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionShape>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CollisionShape2D_arr = (
-  self: unknown,
   type: 'CollisionShape2D',
   recursive?: boolean,
 ) => ReadonlyArray<CollisionShape2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Component_arr = (
-  self: unknown,
   type: 'Component',
   recursive?: boolean,
 ) => ReadonlyArray<Component>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Constraint_arr = (
-  self: unknown,
   type: 'Constraint',
   recursive?: boolean,
 ) => ReadonlyArray<Constraint>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Constraint2D_arr = (
-  self: unknown,
   type: 'Constraint2D',
   recursive?: boolean,
 ) => ReadonlyArray<Constraint2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintDistance2D_arr = (
-  self: unknown,
   type: 'ConstraintDistance2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintDistance2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintFriction2D_arr = (
-  self: unknown,
   type: 'ConstraintFriction2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintFriction2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintGear2D_arr = (
-  self: unknown,
   type: 'ConstraintGear2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintGear2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintMotor2D_arr = (
-  self: unknown,
   type: 'ConstraintMotor2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintMotor2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintMouse2D_arr = (
-  self: unknown,
   type: 'ConstraintMouse2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintMouse2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintPrismatic2D_arr = (
-  self: unknown,
   type: 'ConstraintPrismatic2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintPrismatic2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintPulley2D_arr = (
-  self: unknown,
   type: 'ConstraintPulley2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintPulley2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintRevolute2D_arr = (
-  self: unknown,
   type: 'ConstraintRevolute2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintRevolute2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintRope2D_arr = (
-  self: unknown,
   type: 'ConstraintRope2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintRope2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintWeld2D_arr = (
-  self: unknown,
   type: 'ConstraintWeld2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintWeld2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ConstraintWheel2D_arr = (
-  self: unknown,
   type: 'ConstraintWheel2D',
   recursive?: boolean,
 ) => ReadonlyArray<ConstraintWheel2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CrowdAgent_arr = (
-  self: unknown,
   type: 'CrowdAgent',
   recursive?: boolean,
 ) => ReadonlyArray<CrowdAgent>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CrowdManager_arr = (
-  self: unknown,
   type: 'CrowdManager',
   recursive?: boolean,
 ) => ReadonlyArray<CrowdManager>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_CustomGeometry_arr = (
-  self: unknown,
   type: 'CustomGeometry',
   recursive?: boolean,
 ) => ReadonlyArray<CustomGeometry>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DebugRenderer_arr = (
-  self: unknown,
   type: 'DebugRenderer',
   recursive?: boolean,
 ) => ReadonlyArray<DebugRenderer>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DecalSet_arr = (
-  self: unknown,
   type: 'DecalSet',
   recursive?: boolean,
 ) => ReadonlyArray<DecalSet>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DepthOfField_arr = (
-  self: unknown,
   type: 'DepthOfField',
   recursive?: boolean,
 ) => ReadonlyArray<DepthOfField>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Drawable_arr = (
-  self: unknown,
   type: 'Drawable',
   recursive?: boolean,
 ) => ReadonlyArray<Drawable>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Drawable2D_arr = (
-  self: unknown,
   type: 'Drawable2D',
   recursive?: boolean,
 ) => ReadonlyArray<Drawable2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_DynamicNavigationMesh_arr = (
-  self: unknown,
   type: 'DynamicNavigationMesh',
   recursive?: boolean,
 ) => ReadonlyArray<DynamicNavigationMesh>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_FFTWaterSurface_arr = (
-  self: unknown,
   type: 'FFTWaterSurface',
   recursive?: boolean,
 ) => ReadonlyArray<FFTWaterSurface>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_GerstnerWaterSurface_arr = (
-  self: unknown,
   type: 'GerstnerWaterSurface',
   recursive?: boolean,
 ) => ReadonlyArray<GerstnerWaterSurface>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_GrassField_arr = (
-  self: unknown,
   type: 'GrassField',
   recursive?: boolean,
 ) => ReadonlyArray<GrassField>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_IKConstraint_arr = (
-  self: unknown,
   type: 'IKConstraint',
   recursive?: boolean,
 ) => ReadonlyArray<IKConstraint>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_IKEffector_arr = (
-  self: unknown,
   type: 'IKEffector',
   recursive?: boolean,
 ) => ReadonlyArray<IKEffector>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_IKSolver_arr = (
-  self: unknown,
   type: 'IKSolver',
   recursive?: boolean,
 ) => ReadonlyArray<IKSolver>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_KawaiiPhysics_arr = (
-  self: unknown,
   type: 'KawaiiPhysics',
   recursive?: boolean,
 ) => ReadonlyArray<KawaiiPhysics>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_KinematicCharacterController_arr =
   (
-    self: unknown,
     type: 'KinematicCharacterController',
     recursive?: boolean,
   ) => ReadonlyArray<KinematicCharacterController>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Light_arr = (
-  self: unknown,
   type: 'Light',
   recursive?: boolean,
 ) => ReadonlyArray<Light>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_LocalFogVolume_arr = (
-  self: unknown,
   type: 'LocalFogVolume',
   recursive?: boolean,
 ) => ReadonlyArray<LocalFogVolume>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_LogicComponent_arr = (
-  self: unknown,
   type: 'LogicComponent',
   recursive?: boolean,
 ) => ReadonlyArray<LogicComponent>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_LuaScriptInstance_arr = (
-  self: unknown,
   type: 'LuaScriptInstance',
   recursive?: boolean,
 ) => ReadonlyArray<LuaScriptInstance>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_MergedStaticModel_arr = (
-  self: unknown,
   type: 'MergedStaticModel',
   recursive?: boolean,
 ) => ReadonlyArray<MergedStaticModel>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_NavArea_arr = (
-  self: unknown,
   type: 'NavArea',
   recursive?: boolean,
 ) => ReadonlyArray<NavArea>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Navigable_arr = (
-  self: unknown,
   type: 'Navigable',
   recursive?: boolean,
 ) => ReadonlyArray<Navigable>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_NavigationMesh_arr = (
-  self: unknown,
   type: 'NavigationMesh',
   recursive?: boolean,
 ) => ReadonlyArray<NavigationMesh>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_NetworkPriority_arr = (
-  self: unknown,
   type: 'NetworkPriority',
   recursive?: boolean,
 ) => ReadonlyArray<NetworkPriority>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Obstacle_arr = (
-  self: unknown,
   type: 'Obstacle',
   recursive?: boolean,
 ) => ReadonlyArray<Obstacle>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Octree_arr = (
-  self: unknown,
   type: 'Octree',
   recursive?: boolean,
 ) => ReadonlyArray<Octree>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_OffMeshConnection_arr = (
-  self: unknown,
   type: 'OffMeshConnection',
   recursive?: boolean,
 ) => ReadonlyArray<OffMeshConnection>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Paintable_arr = (
-  self: unknown,
   type: 'Paintable',
   recursive?: boolean,
 ) => ReadonlyArray<Paintable>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ParticleEmitter_arr = (
-  self: unknown,
   type: 'ParticleEmitter',
   recursive?: boolean,
 ) => ReadonlyArray<ParticleEmitter>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ParticleEmitter2D_arr = (
-  self: unknown,
   type: 'ParticleEmitter2D',
   recursive?: boolean,
 ) => ReadonlyArray<ParticleEmitter2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PhysicsWorld_arr = (
-  self: unknown,
   type: 'PhysicsWorld',
   recursive?: boolean,
 ) => ReadonlyArray<PhysicsWorld>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PhysicsWorld2D_arr = (
-  self: unknown,
   type: 'PhysicsWorld2D',
   recursive?: boolean,
 ) => ReadonlyArray<PhysicsWorld2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PlaneWaterSurface_arr = (
-  self: unknown,
   type: 'PlaneWaterSurface',
   recursive?: boolean,
 ) => ReadonlyArray<PlaneWaterSurface>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_PrefabReference_arr = (
-  self: unknown,
   type: 'PrefabReference',
   recursive?: boolean,
 ) => ReadonlyArray<PrefabReference>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_ProceduralSky_arr = (
-  self: unknown,
   type: 'ProceduralSky',
   recursive?: boolean,
 ) => ReadonlyArray<ProceduralSky>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RaycastVehicle_arr = (
-  self: unknown,
   type: 'RaycastVehicle',
   recursive?: boolean,
 ) => ReadonlyArray<RaycastVehicle>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Renderer2D_arr = (
-  self: unknown,
   type: 'Renderer2D',
   recursive?: boolean,
 ) => ReadonlyArray<Renderer2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RibbonTrail_arr = (
-  self: unknown,
   type: 'RibbonTrail',
   recursive?: boolean,
 ) => ReadonlyArray<RibbonTrail>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RigidBody_arr = (
-  self: unknown,
   type: 'RigidBody',
   recursive?: boolean,
 ) => ReadonlyArray<RigidBody>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_RigidBody2D_arr = (
-  self: unknown,
   type: 'RigidBody2D',
   recursive?: boolean,
 ) => ReadonlyArray<RigidBody2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SkinTextureBuffer_arr = (
-  self: unknown,
   type: 'SkinTextureBuffer',
   recursive?: boolean,
 ) => ReadonlyArray<SkinTextureBuffer>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SkyAtmosphere_arr = (
-  self: unknown,
   type: 'SkyAtmosphere',
   recursive?: boolean,
 ) => ReadonlyArray<SkyAtmosphere>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SkyLightCapture_arr = (
-  self: unknown,
   type: 'SkyLightCapture',
   recursive?: boolean,
 ) => ReadonlyArray<SkyLightCapture>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Skybox_arr = (
-  self: unknown,
   type: 'Skybox',
   recursive?: boolean,
 ) => ReadonlyArray<Skybox>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SoundListener_arr = (
-  self: unknown,
   type: 'SoundListener',
   recursive?: boolean,
 ) => ReadonlyArray<SoundListener>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SoundSource_arr = (
-  self: unknown,
   type: 'SoundSource',
   recursive?: boolean,
 ) => ReadonlyArray<SoundSource>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SoundSource3D_arr = (
-  self: unknown,
   type: 'SoundSource3D',
   recursive?: boolean,
 ) => ReadonlyArray<SoundSource3D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_SplinePath_arr = (
-  self: unknown,
   type: 'SplinePath',
   recursive?: boolean,
 ) => ReadonlyArray<SplinePath>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticModel_arr = (
-  self: unknown,
   type: 'StaticModel',
   recursive?: boolean,
 ) => ReadonlyArray<StaticModel>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticModelGroup_arr = (
-  self: unknown,
   type: 'StaticModelGroup',
   recursive?: boolean,
 ) => ReadonlyArray<StaticModelGroup>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticModelMerger_arr = (
-  self: unknown,
   type: 'StaticModelMerger',
   recursive?: boolean,
 ) => ReadonlyArray<StaticModelMerger>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StaticSprite2D_arr = (
-  self: unknown,
   type: 'StaticSprite2D',
   recursive?: boolean,
 ) => ReadonlyArray<StaticSprite2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_StretchableSprite2D_arr = (
-  self: unknown,
   type: 'StretchableSprite2D',
   recursive?: boolean,
 ) => ReadonlyArray<StretchableSprite2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Terrain_arr = (
-  self: unknown,
   type: 'Terrain',
   recursive?: boolean,
 ) => ReadonlyArray<Terrain>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_TerrainPatch_arr = (
-  self: unknown,
   type: 'TerrainPatch',
   recursive?: boolean,
 ) => ReadonlyArray<TerrainPatch>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Text3D_arr = (
-  self: unknown,
   type: 'Text3D',
   recursive?: boolean,
 ) => ReadonlyArray<Text3D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_TileMap2D_arr = (
-  self: unknown,
   type: 'TileMap2D',
   recursive?: boolean,
 ) => ReadonlyArray<TileMap2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_TileMapLayer2D_arr = (
-  self: unknown,
   type: 'TileMapLayer2D',
   recursive?: boolean,
 ) => ReadonlyArray<TileMapLayer2D>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_UIComponent_arr = (
-  self: unknown,
   type: 'UIComponent',
   recursive?: boolean,
 ) => ReadonlyArray<UIComponent>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VolumetricCloud_arr = (
-  self: unknown,
   type: 'VolumetricCloud',
   recursive?: boolean,
 ) => ReadonlyArray<VolumetricCloud>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelAssembly_arr = (
-  self: unknown,
   type: 'VoxelAssembly',
   recursive?: boolean,
 ) => ReadonlyArray<VoxelAssembly>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelCharacterController_arr =
-  (
-    self: unknown,
-    type: 'VoxelCharacterController',
-    recursive?: boolean,
-  ) => ReadonlyArray<VoxelCharacterController>
+  (type: 'VoxelCharacterController', recursive?: boolean) => ReadonlyArray<VoxelCharacterController>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelConstraint_arr = (
-  self: unknown,
   type: 'VoxelConstraint',
   recursive?: boolean,
 ) => ReadonlyArray<VoxelConstraint>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelPhysicsWorld_arr = (
-  self: unknown,
   type: 'VoxelPhysicsWorld',
   recursive?: boolean,
 ) => ReadonlyArray<VoxelPhysicsWorld>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelRollingContact_arr = (
-  self: unknown,
   type: 'VoxelRollingContact',
   recursive?: boolean,
 ) => ReadonlyArray<VoxelRollingContact>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelVehicle_arr = (
-  self: unknown,
   type: 'VoxelVehicle',
   recursive?: boolean,
 ) => ReadonlyArray<VoxelVehicle>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_VoxelVolume_arr = (
-  self: unknown,
   type: 'VoxelVolume',
   recursive?: boolean,
 ) => ReadonlyArray<VoxelVolume>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WaterBody_arr = (
-  self: unknown,
   type: 'WaterBody',
   recursive?: boolean,
 ) => ReadonlyArray<WaterBody>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WaterSurface_arr = (
-  self: unknown,
   type: 'WaterSurface',
   recursive?: boolean,
 ) => ReadonlyArray<WaterSurface>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WaterWorld_arr = (
-  self: unknown,
   type: 'WaterWorld',
   recursive?: boolean,
 ) => ReadonlyArray<WaterWorld>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionCell_arr = (
-  self: unknown,
   type: 'WorldPartitionCell',
   recursive?: boolean,
 ) => ReadonlyArray<WorldPartitionCell>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionComponent_arr =
-  (
-    self: unknown,
-    type: 'WorldPartitionComponent',
-    recursive?: boolean,
-  ) => ReadonlyArray<WorldPartitionComponent>
+  (type: 'WorldPartitionComponent', recursive?: boolean) => ReadonlyArray<WorldPartitionComponent>
 export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_Zone_arr = (
-  self: unknown,
   type: 'Zone',
   recursive?: boolean,
 ) => ReadonlyArray<Zone>
@@ -28019,420 +27715,267 @@ export type __union_func__type_str__recursive_bool_opt__ret_ComponentT_arr =
   | __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionCell_arr
   | __union_func__type_str__recursive_bool_opt__ret_ComponentT_WorldPartitionComponent_arr
   | __union_func__type_str__recursive_bool_opt__ret_ComponentT_Zone_arr
-export type __union_func__type_str__ret_ComponentT_AimOffset = (
-  self: unknown,
-  type: 'AimOffset',
-) => AimOffset
+export type __union_func__type_str__ret_ComponentT_AimOffset = (type: 'AimOffset') => AimOffset
 export type __union_func__type_str__ret_ComponentT_AnimatedModel = (
-  self: unknown,
   type: 'AnimatedModel',
 ) => AnimatedModel
 export type __union_func__type_str__ret_ComponentT_AnimatedSprite2D = (
-  self: unknown,
   type: 'AnimatedSprite2D',
 ) => AnimatedSprite2D
 export type __union_func__type_str__ret_ComponentT_AnimationController = (
-  self: unknown,
   type: 'AnimationController',
 ) => AnimationController
 export type __union_func__type_str__ret_ComponentT_AnimationStateMachine = (
-  self: unknown,
   type: 'AnimationStateMachine',
 ) => AnimationStateMachine
 export type __union_func__type_str__ret_ComponentT_BillboardSet = (
-  self: unknown,
   type: 'BillboardSet',
 ) => BillboardSet
-export type __union_func__type_str__ret_ComponentT_Camera = (
-  self: unknown,
-  type: 'Camera',
-) => Camera
+export type __union_func__type_str__ret_ComponentT_Camera = (type: 'Camera') => Camera
 export type __union_func__type_str__ret_ComponentT_CascadeParticleSystemInstance = (
-  self: unknown,
   type: 'CascadeParticleSystemInstance',
 ) => CascadeParticleSystemInstance
 export type __union_func__type_str__ret_ComponentT_CharacterComponent = (
-  self: unknown,
   type: 'CharacterComponent',
 ) => CharacterComponent
 export type __union_func__type_str__ret_ComponentT_CollisionBox2D = (
-  self: unknown,
   type: 'CollisionBox2D',
 ) => CollisionBox2D
 export type __union_func__type_str__ret_ComponentT_CollisionChain2D = (
-  self: unknown,
   type: 'CollisionChain2D',
 ) => CollisionChain2D
 export type __union_func__type_str__ret_ComponentT_CollisionCircle2D = (
-  self: unknown,
   type: 'CollisionCircle2D',
 ) => CollisionCircle2D
 export type __union_func__type_str__ret_ComponentT_CollisionEdge2D = (
-  self: unknown,
   type: 'CollisionEdge2D',
 ) => CollisionEdge2D
 export type __union_func__type_str__ret_ComponentT_CollisionPolygon2D = (
-  self: unknown,
   type: 'CollisionPolygon2D',
 ) => CollisionPolygon2D
 export type __union_func__type_str__ret_ComponentT_CollisionShape = (
-  self: unknown,
   type: 'CollisionShape',
 ) => CollisionShape
 export type __union_func__type_str__ret_ComponentT_CollisionShape2D = (
-  self: unknown,
   type: 'CollisionShape2D',
 ) => CollisionShape2D
-export type __union_func__type_str__ret_ComponentT_Component = (
-  self: unknown,
-  type: 'Component',
-) => Component
-export type __union_func__type_str__ret_ComponentT_Constraint = (
-  self: unknown,
-  type: 'Constraint',
-) => Constraint
+export type __union_func__type_str__ret_ComponentT_Component = (type: 'Component') => Component
+export type __union_func__type_str__ret_ComponentT_Constraint = (type: 'Constraint') => Constraint
 export type __union_func__type_str__ret_ComponentT_Constraint2D = (
-  self: unknown,
   type: 'Constraint2D',
 ) => Constraint2D
 export type __union_func__type_str__ret_ComponentT_ConstraintDistance2D = (
-  self: unknown,
   type: 'ConstraintDistance2D',
 ) => ConstraintDistance2D
 export type __union_func__type_str__ret_ComponentT_ConstraintFriction2D = (
-  self: unknown,
   type: 'ConstraintFriction2D',
 ) => ConstraintFriction2D
 export type __union_func__type_str__ret_ComponentT_ConstraintGear2D = (
-  self: unknown,
   type: 'ConstraintGear2D',
 ) => ConstraintGear2D
 export type __union_func__type_str__ret_ComponentT_ConstraintMotor2D = (
-  self: unknown,
   type: 'ConstraintMotor2D',
 ) => ConstraintMotor2D
 export type __union_func__type_str__ret_ComponentT_ConstraintMouse2D = (
-  self: unknown,
   type: 'ConstraintMouse2D',
 ) => ConstraintMouse2D
 export type __union_func__type_str__ret_ComponentT_ConstraintPrismatic2D = (
-  self: unknown,
   type: 'ConstraintPrismatic2D',
 ) => ConstraintPrismatic2D
 export type __union_func__type_str__ret_ComponentT_ConstraintPulley2D = (
-  self: unknown,
   type: 'ConstraintPulley2D',
 ) => ConstraintPulley2D
 export type __union_func__type_str__ret_ComponentT_ConstraintRevolute2D = (
-  self: unknown,
   type: 'ConstraintRevolute2D',
 ) => ConstraintRevolute2D
 export type __union_func__type_str__ret_ComponentT_ConstraintRope2D = (
-  self: unknown,
   type: 'ConstraintRope2D',
 ) => ConstraintRope2D
 export type __union_func__type_str__ret_ComponentT_ConstraintWeld2D = (
-  self: unknown,
   type: 'ConstraintWeld2D',
 ) => ConstraintWeld2D
 export type __union_func__type_str__ret_ComponentT_ConstraintWheel2D = (
-  self: unknown,
   type: 'ConstraintWheel2D',
 ) => ConstraintWheel2D
-export type __union_func__type_str__ret_ComponentT_CrowdAgent = (
-  self: unknown,
-  type: 'CrowdAgent',
-) => CrowdAgent
+export type __union_func__type_str__ret_ComponentT_CrowdAgent = (type: 'CrowdAgent') => CrowdAgent
 export type __union_func__type_str__ret_ComponentT_CrowdManager = (
-  self: unknown,
   type: 'CrowdManager',
 ) => CrowdManager
 export type __union_func__type_str__ret_ComponentT_CustomGeometry = (
-  self: unknown,
   type: 'CustomGeometry',
 ) => CustomGeometry
 export type __union_func__type_str__ret_ComponentT_DebugRenderer = (
-  self: unknown,
   type: 'DebugRenderer',
 ) => DebugRenderer
-export type __union_func__type_str__ret_ComponentT_DecalSet = (
-  self: unknown,
-  type: 'DecalSet',
-) => DecalSet
+export type __union_func__type_str__ret_ComponentT_DecalSet = (type: 'DecalSet') => DecalSet
 export type __union_func__type_str__ret_ComponentT_DepthOfField = (
-  self: unknown,
   type: 'DepthOfField',
 ) => DepthOfField
-export type __union_func__type_str__ret_ComponentT_Drawable = (
-  self: unknown,
-  type: 'Drawable',
-) => Drawable
-export type __union_func__type_str__ret_ComponentT_Drawable2D = (
-  self: unknown,
-  type: 'Drawable2D',
-) => Drawable2D
+export type __union_func__type_str__ret_ComponentT_Drawable = (type: 'Drawable') => Drawable
+export type __union_func__type_str__ret_ComponentT_Drawable2D = (type: 'Drawable2D') => Drawable2D
 export type __union_func__type_str__ret_ComponentT_DynamicNavigationMesh = (
-  self: unknown,
   type: 'DynamicNavigationMesh',
 ) => DynamicNavigationMesh
 export type __union_func__type_str__ret_ComponentT_FFTWaterSurface = (
-  self: unknown,
   type: 'FFTWaterSurface',
 ) => FFTWaterSurface
 export type __union_func__type_str__ret_ComponentT_GerstnerWaterSurface = (
-  self: unknown,
   type: 'GerstnerWaterSurface',
 ) => GerstnerWaterSurface
-export type __union_func__type_str__ret_ComponentT_GrassField = (
-  self: unknown,
-  type: 'GrassField',
-) => GrassField
+export type __union_func__type_str__ret_ComponentT_GrassField = (type: 'GrassField') => GrassField
 export type __union_func__type_str__ret_ComponentT_IKConstraint = (
-  self: unknown,
   type: 'IKConstraint',
 ) => IKConstraint
-export type __union_func__type_str__ret_ComponentT_IKEffector = (
-  self: unknown,
-  type: 'IKEffector',
-) => IKEffector
-export type __union_func__type_str__ret_ComponentT_IKSolver = (
-  self: unknown,
-  type: 'IKSolver',
-) => IKSolver
+export type __union_func__type_str__ret_ComponentT_IKEffector = (type: 'IKEffector') => IKEffector
+export type __union_func__type_str__ret_ComponentT_IKSolver = (type: 'IKSolver') => IKSolver
 export type __union_func__type_str__ret_ComponentT_KawaiiPhysics = (
-  self: unknown,
   type: 'KawaiiPhysics',
 ) => KawaiiPhysics
 export type __union_func__type_str__ret_ComponentT_KinematicCharacterController = (
-  self: unknown,
   type: 'KinematicCharacterController',
 ) => KinematicCharacterController
-export type __union_func__type_str__ret_ComponentT_Light = (self: unknown, type: 'Light') => Light
+export type __union_func__type_str__ret_ComponentT_Light = (type: 'Light') => Light
 export type __union_func__type_str__ret_ComponentT_LocalFogVolume = (
-  self: unknown,
   type: 'LocalFogVolume',
 ) => LocalFogVolume
 export type __union_func__type_str__ret_ComponentT_LogicComponent = (
-  self: unknown,
   type: 'LogicComponent',
 ) => LogicComponent
 export type __union_func__type_str__ret_ComponentT_LuaScriptInstance = (
-  self: unknown,
   type: 'LuaScriptInstance',
 ) => LuaScriptInstance
 export type __union_func__type_str__ret_ComponentT_MergedStaticModel = (
-  self: unknown,
   type: 'MergedStaticModel',
 ) => MergedStaticModel
-export type __union_func__type_str__ret_ComponentT_NavArea = (
-  self: unknown,
-  type: 'NavArea',
-) => NavArea
-export type __union_func__type_str__ret_ComponentT_Navigable = (
-  self: unknown,
-  type: 'Navigable',
-) => Navigable
+export type __union_func__type_str__ret_ComponentT_NavArea = (type: 'NavArea') => NavArea
+export type __union_func__type_str__ret_ComponentT_Navigable = (type: 'Navigable') => Navigable
 export type __union_func__type_str__ret_ComponentT_NavigationMesh = (
-  self: unknown,
   type: 'NavigationMesh',
 ) => NavigationMesh
 export type __union_func__type_str__ret_ComponentT_NetworkPriority = (
-  self: unknown,
   type: 'NetworkPriority',
 ) => NetworkPriority
-export type __union_func__type_str__ret_ComponentT_Obstacle = (
-  self: unknown,
-  type: 'Obstacle',
-) => Obstacle
-export type __union_func__type_str__ret_ComponentT_Octree = (
-  self: unknown,
-  type: 'Octree',
-) => Octree
+export type __union_func__type_str__ret_ComponentT_Obstacle = (type: 'Obstacle') => Obstacle
+export type __union_func__type_str__ret_ComponentT_Octree = (type: 'Octree') => Octree
 export type __union_func__type_str__ret_ComponentT_OffMeshConnection = (
-  self: unknown,
   type: 'OffMeshConnection',
 ) => OffMeshConnection
-export type __union_func__type_str__ret_ComponentT_Paintable = (
-  self: unknown,
-  type: 'Paintable',
-) => Paintable
+export type __union_func__type_str__ret_ComponentT_Paintable = (type: 'Paintable') => Paintable
 export type __union_func__type_str__ret_ComponentT_ParticleEmitter = (
-  self: unknown,
   type: 'ParticleEmitter',
 ) => ParticleEmitter
 export type __union_func__type_str__ret_ComponentT_ParticleEmitter2D = (
-  self: unknown,
   type: 'ParticleEmitter2D',
 ) => ParticleEmitter2D
 export type __union_func__type_str__ret_ComponentT_PhysicsWorld = (
-  self: unknown,
   type: 'PhysicsWorld',
 ) => PhysicsWorld
 export type __union_func__type_str__ret_ComponentT_PhysicsWorld2D = (
-  self: unknown,
   type: 'PhysicsWorld2D',
 ) => PhysicsWorld2D
 export type __union_func__type_str__ret_ComponentT_PlaneWaterSurface = (
-  self: unknown,
   type: 'PlaneWaterSurface',
 ) => PlaneWaterSurface
 export type __union_func__type_str__ret_ComponentT_PrefabReference = (
-  self: unknown,
   type: 'PrefabReference',
 ) => PrefabReference
 export type __union_func__type_str__ret_ComponentT_ProceduralSky = (
-  self: unknown,
   type: 'ProceduralSky',
 ) => ProceduralSky
 export type __union_func__type_str__ret_ComponentT_RaycastVehicle = (
-  self: unknown,
   type: 'RaycastVehicle',
 ) => RaycastVehicle
-export type __union_func__type_str__ret_ComponentT_Renderer2D = (
-  self: unknown,
-  type: 'Renderer2D',
-) => Renderer2D
+export type __union_func__type_str__ret_ComponentT_Renderer2D = (type: 'Renderer2D') => Renderer2D
 export type __union_func__type_str__ret_ComponentT_RibbonTrail = (
-  self: unknown,
   type: 'RibbonTrail',
 ) => RibbonTrail
-export type __union_func__type_str__ret_ComponentT_RigidBody = (
-  self: unknown,
-  type: 'RigidBody',
-) => RigidBody
+export type __union_func__type_str__ret_ComponentT_RigidBody = (type: 'RigidBody') => RigidBody
 export type __union_func__type_str__ret_ComponentT_RigidBody2D = (
-  self: unknown,
   type: 'RigidBody2D',
 ) => RigidBody2D
 export type __union_func__type_str__ret_ComponentT_SkinTextureBuffer = (
-  self: unknown,
   type: 'SkinTextureBuffer',
 ) => SkinTextureBuffer
 export type __union_func__type_str__ret_ComponentT_SkyAtmosphere = (
-  self: unknown,
   type: 'SkyAtmosphere',
 ) => SkyAtmosphere
 export type __union_func__type_str__ret_ComponentT_SkyLightCapture = (
-  self: unknown,
   type: 'SkyLightCapture',
 ) => SkyLightCapture
-export type __union_func__type_str__ret_ComponentT_Skybox = (
-  self: unknown,
-  type: 'Skybox',
-) => Skybox
+export type __union_func__type_str__ret_ComponentT_Skybox = (type: 'Skybox') => Skybox
 export type __union_func__type_str__ret_ComponentT_SoundListener = (
-  self: unknown,
   type: 'SoundListener',
 ) => SoundListener
 export type __union_func__type_str__ret_ComponentT_SoundSource = (
-  self: unknown,
   type: 'SoundSource',
 ) => SoundSource
 export type __union_func__type_str__ret_ComponentT_SoundSource3D = (
-  self: unknown,
   type: 'SoundSource3D',
 ) => SoundSource3D
-export type __union_func__type_str__ret_ComponentT_SplinePath = (
-  self: unknown,
-  type: 'SplinePath',
-) => SplinePath
+export type __union_func__type_str__ret_ComponentT_SplinePath = (type: 'SplinePath') => SplinePath
 export type __union_func__type_str__ret_ComponentT_StaticModel = (
-  self: unknown,
   type: 'StaticModel',
 ) => StaticModel
 export type __union_func__type_str__ret_ComponentT_StaticModelGroup = (
-  self: unknown,
   type: 'StaticModelGroup',
 ) => StaticModelGroup
 export type __union_func__type_str__ret_ComponentT_StaticModelMerger = (
-  self: unknown,
   type: 'StaticModelMerger',
 ) => StaticModelMerger
 export type __union_func__type_str__ret_ComponentT_StaticSprite2D = (
-  self: unknown,
   type: 'StaticSprite2D',
 ) => StaticSprite2D
 export type __union_func__type_str__ret_ComponentT_StretchableSprite2D = (
-  self: unknown,
   type: 'StretchableSprite2D',
 ) => StretchableSprite2D
-export type __union_func__type_str__ret_ComponentT_Terrain = (
-  self: unknown,
-  type: 'Terrain',
-) => Terrain
+export type __union_func__type_str__ret_ComponentT_Terrain = (type: 'Terrain') => Terrain
 export type __union_func__type_str__ret_ComponentT_TerrainPatch = (
-  self: unknown,
   type: 'TerrainPatch',
 ) => TerrainPatch
-export type __union_func__type_str__ret_ComponentT_Text3D = (
-  self: unknown,
-  type: 'Text3D',
-) => Text3D
-export type __union_func__type_str__ret_ComponentT_TileMap2D = (
-  self: unknown,
-  type: 'TileMap2D',
-) => TileMap2D
+export type __union_func__type_str__ret_ComponentT_Text3D = (type: 'Text3D') => Text3D
+export type __union_func__type_str__ret_ComponentT_TileMap2D = (type: 'TileMap2D') => TileMap2D
 export type __union_func__type_str__ret_ComponentT_TileMapLayer2D = (
-  self: unknown,
   type: 'TileMapLayer2D',
 ) => TileMapLayer2D
 export type __union_func__type_str__ret_ComponentT_UIComponent = (
-  self: unknown,
   type: 'UIComponent',
 ) => UIComponent
 export type __union_func__type_str__ret_ComponentT_VolumetricCloud = (
-  self: unknown,
   type: 'VolumetricCloud',
 ) => VolumetricCloud
 export type __union_func__type_str__ret_ComponentT_VoxelAssembly = (
-  self: unknown,
   type: 'VoxelAssembly',
 ) => VoxelAssembly
 export type __union_func__type_str__ret_ComponentT_VoxelCharacterController = (
-  self: unknown,
   type: 'VoxelCharacterController',
 ) => VoxelCharacterController
 export type __union_func__type_str__ret_ComponentT_VoxelConstraint = (
-  self: unknown,
   type: 'VoxelConstraint',
 ) => VoxelConstraint
 export type __union_func__type_str__ret_ComponentT_VoxelPhysicsWorld = (
-  self: unknown,
   type: 'VoxelPhysicsWorld',
 ) => VoxelPhysicsWorld
 export type __union_func__type_str__ret_ComponentT_VoxelRollingContact = (
-  self: unknown,
   type: 'VoxelRollingContact',
 ) => VoxelRollingContact
 export type __union_func__type_str__ret_ComponentT_VoxelVehicle = (
-  self: unknown,
   type: 'VoxelVehicle',
 ) => VoxelVehicle
 export type __union_func__type_str__ret_ComponentT_VoxelVolume = (
-  self: unknown,
   type: 'VoxelVolume',
 ) => VoxelVolume
-export type __union_func__type_str__ret_ComponentT_WaterBody = (
-  self: unknown,
-  type: 'WaterBody',
-) => WaterBody
+export type __union_func__type_str__ret_ComponentT_WaterBody = (type: 'WaterBody') => WaterBody
 export type __union_func__type_str__ret_ComponentT_WaterSurface = (
-  self: unknown,
   type: 'WaterSurface',
 ) => WaterSurface
-export type __union_func__type_str__ret_ComponentT_WaterWorld = (
-  self: unknown,
-  type: 'WaterWorld',
-) => WaterWorld
+export type __union_func__type_str__ret_ComponentT_WaterWorld = (type: 'WaterWorld') => WaterWorld
 export type __union_func__type_str__ret_ComponentT_WorldPartitionCell = (
-  self: unknown,
   type: 'WorldPartitionCell',
 ) => WorldPartitionCell
 export type __union_func__type_str__ret_ComponentT_WorldPartitionComponent = (
-  self: unknown,
   type: 'WorldPartitionComponent',
 ) => WorldPartitionComponent
-export type __union_func__type_str__ret_ComponentT_Zone = (self: unknown, type: 'Zone') => Zone
+export type __union_func__type_str__ret_ComponentT_Zone = (type: 'Zone') => Zone
 export type __union_func__type_str__ret_ComponentT =
   | __union_func__type_str__ret_ComponentT_AimOffset
   | __union_func__type_str__ret_ComponentT_AnimatedModel
@@ -28540,117 +28083,98 @@ export type __union_func__type_str__ret_ComponentT =
   | __union_func__type_str__ret_ComponentT_WorldPartitionComponent
   | __union_func__type_str__ret_ComponentT_Zone
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_BorderImage = (
-  self: unknown,
   type: 'BorderImage',
   name?: string,
   index?: number,
 ) => BorderImage
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Button = (
-  self: unknown,
   type: 'Button',
   name?: string,
   index?: number,
 ) => Button
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_CheckBox = (
-  self: unknown,
   type: 'CheckBox',
   name?: string,
   index?: number,
 ) => CheckBox
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Cursor = (
-  self: unknown,
   type: 'Cursor',
   name?: string,
   index?: number,
 ) => Cursor
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_DropDownList = (
-  self: unknown,
   type: 'DropDownList',
   name?: string,
   index?: number,
 ) => DropDownList
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_HierarchyContainer =
-  (self: unknown, type: 'HierarchyContainer', name?: string, index?: number) => HierarchyContainer
+  (type: 'HierarchyContainer', name?: string, index?: number) => HierarchyContainer
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_LineEdit = (
-  self: unknown,
   type: 'LineEdit',
   name?: string,
   index?: number,
 ) => LineEdit
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_ListView = (
-  self: unknown,
   type: 'ListView',
   name?: string,
   index?: number,
 ) => ListView
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Menu = (
-  self: unknown,
   type: 'Menu',
   name?: string,
   index?: number,
 ) => Menu
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_ProgressBar = (
-  self: unknown,
   type: 'ProgressBar',
   name?: string,
   index?: number,
 ) => ProgressBar
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_ScrollBar = (
-  self: unknown,
   type: 'ScrollBar',
   name?: string,
   index?: number,
 ) => ScrollBar
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_ScrollView = (
-  self: unknown,
   type: 'ScrollView',
   name?: string,
   index?: number,
 ) => ScrollView
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Slider = (
-  self: unknown,
   type: 'Slider',
   name?: string,
   index?: number,
 ) => Slider
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Sprite = (
-  self: unknown,
   type: 'Sprite',
   name?: string,
   index?: number,
 ) => Sprite
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Text = (
-  self: unknown,
   type: 'Text',
   name?: string,
   index?: number,
 ) => Text
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_ToolTip = (
-  self: unknown,
   type: 'ToolTip',
   name?: string,
   index?: number,
 ) => ToolTip
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_UIElement = (
-  self: unknown,
   type: 'UIElement',
   name?: string,
   index?: number,
 ) => UIElement
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_UISelectable = (
-  self: unknown,
   type: 'UISelectable',
   name?: string,
   index?: number,
 ) => UISelectable
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_View3D = (
-  self: unknown,
   type: 'View3D',
   name?: string,
   index?: number,
 ) => View3D
 export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Window = (
-  self: unknown,
   type: 'Window',
   name?: string,
   index?: number,
@@ -28677,151 +28201,89 @@ export type __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT 
   | __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_View3D
   | __union_func__type_str__name_str_opt__index_int_opt__ret_UIElementT_Window
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Animation =
-  (self: unknown, type: 'Animation', name: string, sendEventOnFailure?: boolean) => Animation
+  (type: 'Animation', name: string, sendEventOnFailure?: boolean) => Animation
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_AnimationSet2D =
-  (
-    self: unknown,
-    type: 'AnimationSet2D',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => AnimationSet2D
+  (type: 'AnimationSet2D', name: string, sendEventOnFailure?: boolean) => AnimationSet2D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_BlendSpaceResource =
-  (
-    self: unknown,
-    type: 'BlendSpaceResource',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => BlendSpaceResource
+  (type: 'BlendSpaceResource', name: string, sendEventOnFailure?: boolean) => BlendSpaceResource
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_CPUTexture =
-  (self: unknown, type: 'CPUTexture', name: string, sendEventOnFailure?: boolean) => CPUTexture
+  (type: 'CPUTexture', name: string, sendEventOnFailure?: boolean) => CPUTexture
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_CascadeParticleSystem =
   (
-    self: unknown,
     type: 'CascadeParticleSystem',
     name: string,
     sendEventOnFailure?: boolean,
   ) => CascadeParticleSystem
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_ColorLUT =
-  (self: unknown, type: 'ColorLUT', name: string, sendEventOnFailure?: boolean) => ColorLUT
+  (type: 'ColorLUT', name: string, sendEventOnFailure?: boolean) => ColorLUT
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Font = (
-  self: unknown,
   type: 'Font',
   name: string,
   sendEventOnFailure?: boolean,
 ) => Font
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Image = (
-  self: unknown,
   type: 'Image',
   name: string,
   sendEventOnFailure?: boolean,
 ) => Image
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_JSONFile =
-  (self: unknown, type: 'JSONFile', name: string, sendEventOnFailure?: boolean) => JSONFile
+  (type: 'JSONFile', name: string, sendEventOnFailure?: boolean) => JSONFile
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Material =
-  (self: unknown, type: 'Material', name: string, sendEventOnFailure?: boolean) => Material
+  (type: 'Material', name: string, sendEventOnFailure?: boolean) => Material
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Model = (
-  self: unknown,
   type: 'Model',
   name: string,
   sendEventOnFailure?: boolean,
 ) => Model
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_ObjectAnimation =
-  (
-    self: unknown,
-    type: 'ObjectAnimation',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => ObjectAnimation
+  (type: 'ObjectAnimation', name: string, sendEventOnFailure?: boolean) => ObjectAnimation
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_ParticleEffect =
-  (
-    self: unknown,
-    type: 'ParticleEffect',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => ParticleEffect
+  (type: 'ParticleEffect', name: string, sendEventOnFailure?: boolean) => ParticleEffect
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_ParticleEffect2D =
-  (
-    self: unknown,
-    type: 'ParticleEffect2D',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => ParticleEffect2D
+  (type: 'ParticleEffect2D', name: string, sendEventOnFailure?: boolean) => ParticleEffect2D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_PrefabResource =
-  (
-    self: unknown,
-    type: 'PrefabResource',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => PrefabResource
+  (type: 'PrefabResource', name: string, sendEventOnFailure?: boolean) => PrefabResource
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Resource =
-  (self: unknown, type: 'Resource', name: string, sendEventOnFailure?: boolean) => Resource
+  (type: 'Resource', name: string, sendEventOnFailure?: boolean) => Resource
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_ResourceWithMetadata =
-  (
-    self: unknown,
-    type: 'ResourceWithMetadata',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => ResourceWithMetadata
+  (type: 'ResourceWithMetadata', name: string, sendEventOnFailure?: boolean) => ResourceWithMetadata
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Sound = (
-  self: unknown,
   type: 'Sound',
   name: string,
   sendEventOnFailure?: boolean,
 ) => Sound
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Sprite2D =
-  (self: unknown, type: 'Sprite2D', name: string, sendEventOnFailure?: boolean) => Sprite2D
+  (type: 'Sprite2D', name: string, sendEventOnFailure?: boolean) => Sprite2D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_SpriteSheet2D =
-  (
-    self: unknown,
-    type: 'SpriteSheet2D',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => SpriteSheet2D
+  (type: 'SpriteSheet2D', name: string, sendEventOnFailure?: boolean) => SpriteSheet2D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_SurfaceShader =
-  (
-    self: unknown,
-    type: 'SurfaceShader',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => SurfaceShader
+  (type: 'SurfaceShader', name: string, sendEventOnFailure?: boolean) => SurfaceShader
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_SvgResource =
-  (self: unknown, type: 'SvgResource', name: string, sendEventOnFailure?: boolean) => SvgResource
+  (type: 'SvgResource', name: string, sendEventOnFailure?: boolean) => SvgResource
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Technique =
-  (self: unknown, type: 'Technique', name: string, sendEventOnFailure?: boolean) => Technique
+  (type: 'Technique', name: string, sendEventOnFailure?: boolean) => Technique
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Texture = (
-  self: unknown,
   type: 'Texture',
   name: string,
   sendEventOnFailure?: boolean,
 ) => Texture
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Texture2D =
-  (self: unknown, type: 'Texture2D', name: string, sendEventOnFailure?: boolean) => Texture2D
+  (type: 'Texture2D', name: string, sendEventOnFailure?: boolean) => Texture2D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Texture2DArray =
-  (
-    self: unknown,
-    type: 'Texture2DArray',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => Texture2DArray
+  (type: 'Texture2DArray', name: string, sendEventOnFailure?: boolean) => Texture2DArray
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_Texture3D =
-  (self: unknown, type: 'Texture3D', name: string, sendEventOnFailure?: boolean) => Texture3D
+  (type: 'Texture3D', name: string, sendEventOnFailure?: boolean) => Texture3D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_TextureCube =
-  (self: unknown, type: 'TextureCube', name: string, sendEventOnFailure?: boolean) => TextureCube
+  (type: 'TextureCube', name: string, sendEventOnFailure?: boolean) => TextureCube
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_TmxFile2D =
-  (self: unknown, type: 'TmxFile2D', name: string, sendEventOnFailure?: boolean) => TmxFile2D
+  (type: 'TmxFile2D', name: string, sendEventOnFailure?: boolean) => TmxFile2D
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_ValueAnimation =
-  (
-    self: unknown,
-    type: 'ValueAnimation',
-    name: string,
-    sendEventOnFailure?: boolean,
-  ) => ValueAnimation
+  (type: 'ValueAnimation', name: string, sendEventOnFailure?: boolean) => ValueAnimation
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_VideoTexture =
-  (self: unknown, type: 'VideoTexture', name: string, sendEventOnFailure?: boolean) => VideoTexture
+  (type: 'VideoTexture', name: string, sendEventOnFailure?: boolean) => VideoTexture
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_VoxelModel =
-  (self: unknown, type: 'VoxelModel', name: string, sendEventOnFailure?: boolean) => VoxelModel
+  (type: 'VoxelModel', name: string, sendEventOnFailure?: boolean) => VoxelModel
 export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_XMLFile = (
-  self: unknown,
   type: 'XMLFile',
   name: string,
   sendEventOnFailure?: boolean,
@@ -28860,819 +28322,482 @@ export type __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_R
   | __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_VideoTexture
   | __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_VoxelModel
   | __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT_XMLFile
-export type __union_func__type_str__ret_RefCountedT_AimOffset = (
-  self: unknown,
-  type: 'AimOffset',
-) => AimOffset
-export type __union_func__type_str__ret_RefCountedT_Animatable = (
-  self: unknown,
-  type: 'Animatable',
-) => Animatable
+export type __union_func__type_str__ret_RefCountedT_AimOffset = (type: 'AimOffset') => AimOffset
+export type __union_func__type_str__ret_RefCountedT_Animatable = (type: 'Animatable') => Animatable
 export type __union_func__type_str__ret_RefCountedT_AnimatedModel = (
-  self: unknown,
   type: 'AnimatedModel',
 ) => AnimatedModel
 export type __union_func__type_str__ret_RefCountedT_AnimatedSprite2D = (
-  self: unknown,
   type: 'AnimatedSprite2D',
 ) => AnimatedSprite2D
-export type __union_func__type_str__ret_RefCountedT_Animation = (
-  self: unknown,
-  type: 'Animation',
-) => Animation
+export type __union_func__type_str__ret_RefCountedT_Animation = (type: 'Animation') => Animation
 export type __union_func__type_str__ret_RefCountedT_AnimationController = (
-  self: unknown,
   type: 'AnimationController',
 ) => AnimationController
 export type __union_func__type_str__ret_RefCountedT_AnimationSet2D = (
-  self: unknown,
   type: 'AnimationSet2D',
 ) => AnimationSet2D
 export type __union_func__type_str__ret_RefCountedT_AnimationStateMachine = (
-  self: unknown,
   type: 'AnimationStateMachine',
 ) => AnimationStateMachine
-export type __union_func__type_str__ret_RefCountedT_Audio = (self: unknown, type: 'Audio') => Audio
+export type __union_func__type_str__ret_RefCountedT_Audio = (type: 'Audio') => Audio
 export type __union_func__type_str__ret_RefCountedT_AudioBiquadEffect = (
-  self: unknown,
   type: 'AudioBiquadEffect',
 ) => AudioBiquadEffect
 export type __union_func__type_str__ret_RefCountedT_AudioBuffer = (
-  self: unknown,
   type: 'AudioBuffer',
 ) => AudioBuffer
 export type __union_func__type_str__ret_RefCountedT_AudioCompressorEffect = (
-  self: unknown,
   type: 'AudioCompressorEffect',
 ) => AudioCompressorEffect
 export type __union_func__type_str__ret_RefCountedT_AudioEffect = (
-  self: unknown,
   type: 'AudioEffect',
 ) => AudioEffect
 export type __union_func__type_str__ret_RefCountedT_AudioGainEffect = (
-  self: unknown,
   type: 'AudioGainEffect',
 ) => AudioGainEffect
 export type __union_func__type_str__ret_RefCountedT_AudioReverbEffect = (
-  self: unknown,
   type: 'AudioReverbEffect',
 ) => AudioReverbEffect
 export type __union_func__type_str__ret_RefCountedT_AudioSoftClipEffect = (
-  self: unknown,
   type: 'AudioSoftClipEffect',
 ) => AudioSoftClipEffect
 export type __union_func__type_str__ret_RefCountedT_BillboardSet = (
-  self: unknown,
   type: 'BillboardSet',
 ) => BillboardSet
 export type __union_func__type_str__ret_RefCountedT_BlendSpace1D = (
-  self: unknown,
   type: 'BlendSpace1D',
 ) => BlendSpace1D
 export type __union_func__type_str__ret_RefCountedT_BlendSpace2D = (
-  self: unknown,
   type: 'BlendSpace2D',
 ) => BlendSpace2D
 export type __union_func__type_str__ret_RefCountedT_BlendSpaceBase = (
-  self: unknown,
   type: 'BlendSpaceBase',
 ) => BlendSpaceBase
 export type __union_func__type_str__ret_RefCountedT_BlendSpaceResource = (
-  self: unknown,
   type: 'BlendSpaceResource',
 ) => BlendSpaceResource
 export type __union_func__type_str__ret_RefCountedT_BorderImage = (
-  self: unknown,
   type: 'BorderImage',
 ) => BorderImage
-export type __union_func__type_str__ret_RefCountedT_Button = (
-  self: unknown,
-  type: 'Button',
-) => Button
-export type __union_func__type_str__ret_RefCountedT_CPUTexture = (
-  self: unknown,
-  type: 'CPUTexture',
-) => CPUTexture
-export type __union_func__type_str__ret_RefCountedT_Camera = (
-  self: unknown,
-  type: 'Camera',
-) => Camera
+export type __union_func__type_str__ret_RefCountedT_Button = (type: 'Button') => Button
+export type __union_func__type_str__ret_RefCountedT_CPUTexture = (type: 'CPUTexture') => CPUTexture
+export type __union_func__type_str__ret_RefCountedT_Camera = (type: 'Camera') => Camera
 export type __union_func__type_str__ret_RefCountedT_CascadeParticleSystem = (
-  self: unknown,
   type: 'CascadeParticleSystem',
 ) => CascadeParticleSystem
 export type __union_func__type_str__ret_RefCountedT_CascadeParticleSystemInstance = (
-  self: unknown,
   type: 'CascadeParticleSystemInstance',
 ) => CascadeParticleSystemInstance
 export type __union_func__type_str__ret_RefCountedT_CharacterComponent = (
-  self: unknown,
   type: 'CharacterComponent',
 ) => CharacterComponent
-export type __union_func__type_str__ret_RefCountedT_CheckBox = (
-  self: unknown,
-  type: 'CheckBox',
-) => CheckBox
+export type __union_func__type_str__ret_RefCountedT_CheckBox = (type: 'CheckBox') => CheckBox
 export type __union_func__type_str__ret_RefCountedT_CollisionBox2D = (
-  self: unknown,
   type: 'CollisionBox2D',
 ) => CollisionBox2D
 export type __union_func__type_str__ret_RefCountedT_CollisionChain2D = (
-  self: unknown,
   type: 'CollisionChain2D',
 ) => CollisionChain2D
 export type __union_func__type_str__ret_RefCountedT_CollisionCircle2D = (
-  self: unknown,
   type: 'CollisionCircle2D',
 ) => CollisionCircle2D
 export type __union_func__type_str__ret_RefCountedT_CollisionEdge2D = (
-  self: unknown,
   type: 'CollisionEdge2D',
 ) => CollisionEdge2D
 export type __union_func__type_str__ret_RefCountedT_CollisionPolygon2D = (
-  self: unknown,
   type: 'CollisionPolygon2D',
 ) => CollisionPolygon2D
 export type __union_func__type_str__ret_RefCountedT_CollisionShape = (
-  self: unknown,
   type: 'CollisionShape',
 ) => CollisionShape
 export type __union_func__type_str__ret_RefCountedT_CollisionShape2D = (
-  self: unknown,
   type: 'CollisionShape2D',
 ) => CollisionShape2D
-export type __union_func__type_str__ret_RefCountedT_ColorLUT = (
-  self: unknown,
-  type: 'ColorLUT',
-) => ColorLUT
-export type __union_func__type_str__ret_RefCountedT_Component = (
-  self: unknown,
-  type: 'Component',
-) => Component
+export type __union_func__type_str__ret_RefCountedT_ColorLUT = (type: 'ColorLUT') => ColorLUT
+export type __union_func__type_str__ret_RefCountedT_Component = (type: 'Component') => Component
 export type __union_func__type_str__ret_RefCountedT_ComputeBuffer = (
-  self: unknown,
   type: 'ComputeBuffer',
 ) => ComputeBuffer
 export type __union_func__type_str__ret_RefCountedT_ComputeDispatch = (
-  self: unknown,
   type: 'ComputeDispatch',
 ) => ComputeDispatch
 export type __union_func__type_str__ret_RefCountedT_ComputeReadback = (
-  self: unknown,
   type: 'ComputeReadback',
 ) => ComputeReadback
-export type __union_func__type_str__ret_RefCountedT_Connection = (
-  self: unknown,
-  type: 'Connection',
-) => Connection
-export type __union_func__type_str__ret_RefCountedT_Console = (
-  self: unknown,
-  type: 'Console',
-) => Console
-export type __union_func__type_str__ret_RefCountedT_Constraint = (
-  self: unknown,
-  type: 'Constraint',
-) => Constraint
+export type __union_func__type_str__ret_RefCountedT_Connection = (type: 'Connection') => Connection
+export type __union_func__type_str__ret_RefCountedT_Console = (type: 'Console') => Console
+export type __union_func__type_str__ret_RefCountedT_Constraint = (type: 'Constraint') => Constraint
 export type __union_func__type_str__ret_RefCountedT_Constraint2D = (
-  self: unknown,
   type: 'Constraint2D',
 ) => Constraint2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintDistance2D = (
-  self: unknown,
   type: 'ConstraintDistance2D',
 ) => ConstraintDistance2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintFriction2D = (
-  self: unknown,
   type: 'ConstraintFriction2D',
 ) => ConstraintFriction2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintGear2D = (
-  self: unknown,
   type: 'ConstraintGear2D',
 ) => ConstraintGear2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintMotor2D = (
-  self: unknown,
   type: 'ConstraintMotor2D',
 ) => ConstraintMotor2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintMouse2D = (
-  self: unknown,
   type: 'ConstraintMouse2D',
 ) => ConstraintMouse2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintPrismatic2D = (
-  self: unknown,
   type: 'ConstraintPrismatic2D',
 ) => ConstraintPrismatic2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintPulley2D = (
-  self: unknown,
   type: 'ConstraintPulley2D',
 ) => ConstraintPulley2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintRevolute2D = (
-  self: unknown,
   type: 'ConstraintRevolute2D',
 ) => ConstraintRevolute2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintRope2D = (
-  self: unknown,
   type: 'ConstraintRope2D',
 ) => ConstraintRope2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintWeld2D = (
-  self: unknown,
   type: 'ConstraintWeld2D',
 ) => ConstraintWeld2D
 export type __union_func__type_str__ret_RefCountedT_ConstraintWheel2D = (
-  self: unknown,
   type: 'ConstraintWheel2D',
 ) => ConstraintWheel2D
-export type __union_func__type_str__ret_RefCountedT_CrowdAgent = (
-  self: unknown,
-  type: 'CrowdAgent',
-) => CrowdAgent
+export type __union_func__type_str__ret_RefCountedT_CrowdAgent = (type: 'CrowdAgent') => CrowdAgent
 export type __union_func__type_str__ret_RefCountedT_CrowdManager = (
-  self: unknown,
   type: 'CrowdManager',
 ) => CrowdManager
-export type __union_func__type_str__ret_RefCountedT_Cursor = (
-  self: unknown,
-  type: 'Cursor',
-) => Cursor
+export type __union_func__type_str__ret_RefCountedT_Cursor = (type: 'Cursor') => Cursor
 export type __union_func__type_str__ret_RefCountedT_CustomGeometry = (
-  self: unknown,
   type: 'CustomGeometry',
 ) => CustomGeometry
-export type __union_func__type_str__ret_RefCountedT_Database = (
-  self: unknown,
-  type: 'Database',
-) => Database
+export type __union_func__type_str__ret_RefCountedT_Database = (type: 'Database') => Database
 export type __union_func__type_str__ret_RefCountedT_DbConnection = (
-  self: unknown,
   type: 'DbConnection',
 ) => DbConnection
-export type __union_func__type_str__ret_RefCountedT_DebugHud = (
-  self: unknown,
-  type: 'DebugHud',
-) => DebugHud
+export type __union_func__type_str__ret_RefCountedT_DebugHud = (type: 'DebugHud') => DebugHud
 export type __union_func__type_str__ret_RefCountedT_DebugRenderer = (
-  self: unknown,
   type: 'DebugRenderer',
 ) => DebugRenderer
-export type __union_func__type_str__ret_RefCountedT_DecalSet = (
-  self: unknown,
-  type: 'DecalSet',
-) => DecalSet
+export type __union_func__type_str__ret_RefCountedT_DecalSet = (type: 'DecalSet') => DecalSet
 export type __union_func__type_str__ret_RefCountedT_DepthOfField = (
-  self: unknown,
   type: 'DepthOfField',
 ) => DepthOfField
 export type __union_func__type_str__ret_RefCountedT_DownloadManager = (
-  self: unknown,
   type: 'DownloadManager',
 ) => DownloadManager
 export type __union_func__type_str__ret_RefCountedT_DownloadTask = (
-  self: unknown,
   type: 'DownloadTask',
 ) => DownloadTask
-export type __union_func__type_str__ret_RefCountedT_Drawable = (
-  self: unknown,
-  type: 'Drawable',
-) => Drawable
-export type __union_func__type_str__ret_RefCountedT_Drawable2D = (
-  self: unknown,
-  type: 'Drawable2D',
-) => Drawable2D
+export type __union_func__type_str__ret_RefCountedT_Drawable = (type: 'Drawable') => Drawable
+export type __union_func__type_str__ret_RefCountedT_Drawable2D = (type: 'Drawable2D') => Drawable2D
 export type __union_func__type_str__ret_RefCountedT_DropDownList = (
-  self: unknown,
   type: 'DropDownList',
 ) => DropDownList
 export type __union_func__type_str__ret_RefCountedT_DynamicNavigationMesh = (
-  self: unknown,
   type: 'DynamicNavigationMesh',
 ) => DynamicNavigationMesh
-export type __union_func__type_str__ret_RefCountedT_Engine = (
-  self: unknown,
-  type: 'Engine',
-) => Engine
+export type __union_func__type_str__ret_RefCountedT_Engine = (type: 'Engine') => Engine
 export type __union_func__type_str__ret_RefCountedT_FFTWaterSurface = (
-  self: unknown,
   type: 'FFTWaterSurface',
 ) => FFTWaterSurface
-export type __union_func__type_str__ret_RefCountedT_File = (self: unknown, type: 'File') => File
+export type __union_func__type_str__ret_RefCountedT_File = (type: 'File') => File
 export type __union_func__type_str__ret_RefCountedT_FileSelector = (
-  self: unknown,
   type: 'FileSelector',
 ) => FileSelector
-export type __union_func__type_str__ret_RefCountedT_FileSystem = (
-  self: unknown,
-  type: 'FileSystem',
-) => FileSystem
-export type __union_func__type_str__ret_RefCountedT_Font = (self: unknown, type: 'Font') => Font
+export type __union_func__type_str__ret_RefCountedT_FileSystem = (type: 'FileSystem') => FileSystem
+export type __union_func__type_str__ret_RefCountedT_Font = (type: 'Font') => Font
 export type __union_func__type_str__ret_RefCountedT_FontManager = (
-  self: unknown,
   type: 'FontManager',
 ) => FontManager
-export type __union_func__type_str__ret_RefCountedT_Geometry = (
-  self: unknown,
-  type: 'Geometry',
-) => Geometry
+export type __union_func__type_str__ret_RefCountedT_Geometry = (type: 'Geometry') => Geometry
 export type __union_func__type_str__ret_RefCountedT_GerstnerWaterSurface = (
-  self: unknown,
   type: 'GerstnerWaterSurface',
 ) => GerstnerWaterSurface
-export type __union_func__type_str__ret_RefCountedT_Graphics = (
-  self: unknown,
-  type: 'Graphics',
-) => Graphics
-export type __union_func__type_str__ret_RefCountedT_GrassField = (
-  self: unknown,
-  type: 'GrassField',
-) => GrassField
+export type __union_func__type_str__ret_RefCountedT_Graphics = (type: 'Graphics') => Graphics
+export type __union_func__type_str__ret_RefCountedT_GrassField = (type: 'GrassField') => GrassField
 export type __union_func__type_str__ret_RefCountedT_HierarchyContainer = (
-  self: unknown,
   type: 'HierarchyContainer',
 ) => HierarchyContainer
-export type __union_func__type_str__ret_RefCountedT_HttpClient = (
-  self: unknown,
-  type: 'HttpClient',
-) => HttpClient
+export type __union_func__type_str__ret_RefCountedT_HttpClient = (type: 'HttpClient') => HttpClient
 export type __union_func__type_str__ret_RefCountedT_HttpManager = (
-  self: unknown,
   type: 'HttpManager',
 ) => HttpManager
 export type __union_func__type_str__ret_RefCountedT_HttpRequest = (
-  self: unknown,
   type: 'HttpRequest',
 ) => HttpRequest
 export type __union_func__type_str__ret_RefCountedT_IKConstraint = (
-  self: unknown,
   type: 'IKConstraint',
 ) => IKConstraint
-export type __union_func__type_str__ret_RefCountedT_IKEffector = (
-  self: unknown,
-  type: 'IKEffector',
-) => IKEffector
-export type __union_func__type_str__ret_RefCountedT_IKSolver = (
-  self: unknown,
-  type: 'IKSolver',
-) => IKSolver
-export type __union_func__type_str__ret_RefCountedT_Image = (self: unknown, type: 'Image') => Image
+export type __union_func__type_str__ret_RefCountedT_IKEffector = (type: 'IKEffector') => IKEffector
+export type __union_func__type_str__ret_RefCountedT_IKSolver = (type: 'IKSolver') => IKSolver
+export type __union_func__type_str__ret_RefCountedT_Image = (type: 'Image') => Image
 export type __union_func__type_str__ret_RefCountedT_IndexBuffer = (
-  self: unknown,
   type: 'IndexBuffer',
 ) => IndexBuffer
-export type __union_func__type_str__ret_RefCountedT_Input = (self: unknown, type: 'Input') => Input
-export type __union_func__type_str__ret_RefCountedT_JSONFile = (
-  self: unknown,
-  type: 'JSONFile',
-) => JSONFile
+export type __union_func__type_str__ret_RefCountedT_Input = (type: 'Input') => Input
+export type __union_func__type_str__ret_RefCountedT_JSONFile = (type: 'JSONFile') => JSONFile
 export type __union_func__type_str__ret_RefCountedT_KawaiiPhysics = (
-  self: unknown,
   type: 'KawaiiPhysics',
 ) => KawaiiPhysics
 export type __union_func__type_str__ret_RefCountedT_KinematicCharacterController = (
-  self: unknown,
   type: 'KinematicCharacterController',
 ) => KinematicCharacterController
-export type __union_func__type_str__ret_RefCountedT_Light = (self: unknown, type: 'Light') => Light
-export type __union_func__type_str__ret_RefCountedT_LineEdit = (
-  self: unknown,
-  type: 'LineEdit',
-) => LineEdit
-export type __union_func__type_str__ret_RefCountedT_ListView = (
-  self: unknown,
-  type: 'ListView',
-) => ListView
+export type __union_func__type_str__ret_RefCountedT_Light = (type: 'Light') => Light
+export type __union_func__type_str__ret_RefCountedT_LineEdit = (type: 'LineEdit') => LineEdit
+export type __union_func__type_str__ret_RefCountedT_ListView = (type: 'ListView') => ListView
 export type __union_func__type_str__ret_RefCountedT_LocalFogVolume = (
-  self: unknown,
   type: 'LocalFogVolume',
 ) => LocalFogVolume
 export type __union_func__type_str__ret_RefCountedT_Localization = (
-  self: unknown,
   type: 'Localization',
 ) => Localization
-export type __union_func__type_str__ret_RefCountedT_Log = (self: unknown, type: 'Log') => Log
+export type __union_func__type_str__ret_RefCountedT_Log = (type: 'Log') => Log
 export type __union_func__type_str__ret_RefCountedT_LogicComponent = (
-  self: unknown,
   type: 'LogicComponent',
 ) => LogicComponent
 export type __union_func__type_str__ret_RefCountedT_LuaScriptInstance = (
-  self: unknown,
   type: 'LuaScriptInstance',
 ) => LuaScriptInstance
-export type __union_func__type_str__ret_RefCountedT_Material = (
-  self: unknown,
-  type: 'Material',
-) => Material
-export type __union_func__type_str__ret_RefCountedT_Menu = (self: unknown, type: 'Menu') => Menu
+export type __union_func__type_str__ret_RefCountedT_Material = (type: 'Material') => Material
+export type __union_func__type_str__ret_RefCountedT_Menu = (type: 'Menu') => Menu
 export type __union_func__type_str__ret_RefCountedT_MergedStaticModel = (
-  self: unknown,
   type: 'MergedStaticModel',
 ) => MergedStaticModel
-export type __union_func__type_str__ret_RefCountedT_MessageBox = (
-  self: unknown,
-  type: 'MessageBox',
-) => MessageBox
-export type __union_func__type_str__ret_RefCountedT_Model = (self: unknown, type: 'Model') => Model
-export type __union_func__type_str__ret_RefCountedT_NamedPipe = (
-  self: unknown,
-  type: 'NamedPipe',
-) => NamedPipe
-export type __union_func__type_str__ret_RefCountedT_NavArea = (
-  self: unknown,
-  type: 'NavArea',
-) => NavArea
-export type __union_func__type_str__ret_RefCountedT_Navigable = (
-  self: unknown,
-  type: 'Navigable',
-) => Navigable
+export type __union_func__type_str__ret_RefCountedT_MessageBox = (type: 'MessageBox') => MessageBox
+export type __union_func__type_str__ret_RefCountedT_Model = (type: 'Model') => Model
+export type __union_func__type_str__ret_RefCountedT_NamedPipe = (type: 'NamedPipe') => NamedPipe
+export type __union_func__type_str__ret_RefCountedT_NavArea = (type: 'NavArea') => NavArea
+export type __union_func__type_str__ret_RefCountedT_Navigable = (type: 'Navigable') => Navigable
 export type __union_func__type_str__ret_RefCountedT_NavigationMesh = (
-  self: unknown,
   type: 'NavigationMesh',
 ) => NavigationMesh
 export type __union_func__type_str__ret_RefCountedT_NetworkPriority = (
-  self: unknown,
   type: 'NetworkPriority',
 ) => NetworkPriority
-export type __union_func__type_str__ret_RefCountedT_Node = (self: unknown, type: 'Node') => Node
-export type __union_func__type_str__ret_RefCountedT_Object = (
-  self: unknown,
-  type: 'Object',
-) => Object
+export type __union_func__type_str__ret_RefCountedT_Node = (type: 'Node') => Node
+export type __union_func__type_str__ret_RefCountedT_Object = (type: 'Object') => Object
 export type __union_func__type_str__ret_RefCountedT_ObjectAnimation = (
-  self: unknown,
   type: 'ObjectAnimation',
 ) => ObjectAnimation
-export type __union_func__type_str__ret_RefCountedT_Obstacle = (
-  self: unknown,
-  type: 'Obstacle',
-) => Obstacle
-export type __union_func__type_str__ret_RefCountedT_Octree = (
-  self: unknown,
-  type: 'Octree',
-) => Octree
+export type __union_func__type_str__ret_RefCountedT_Obstacle = (type: 'Obstacle') => Obstacle
+export type __union_func__type_str__ret_RefCountedT_Octree = (type: 'Octree') => Octree
 export type __union_func__type_str__ret_RefCountedT_OffMeshConnection = (
-  self: unknown,
   type: 'OffMeshConnection',
 ) => OffMeshConnection
 export type __union_func__type_str__ret_RefCountedT_PackageFile = (
-  self: unknown,
   type: 'PackageFile',
 ) => PackageFile
-export type __union_func__type_str__ret_RefCountedT_Paintable = (
-  self: unknown,
-  type: 'Paintable',
-) => Paintable
+export type __union_func__type_str__ret_RefCountedT_Paintable = (type: 'Paintable') => Paintable
 export type __union_func__type_str__ret_RefCountedT_ParameterContext = (
-  self: unknown,
   type: 'ParameterContext',
 ) => ParameterContext
 export type __union_func__type_str__ret_RefCountedT_ParticleEffect = (
-  self: unknown,
   type: 'ParticleEffect',
 ) => ParticleEffect
 export type __union_func__type_str__ret_RefCountedT_ParticleEffect2D = (
-  self: unknown,
   type: 'ParticleEffect2D',
 ) => ParticleEffect2D
 export type __union_func__type_str__ret_RefCountedT_ParticleEmitter = (
-  self: unknown,
   type: 'ParticleEmitter',
 ) => ParticleEmitter
 export type __union_func__type_str__ret_RefCountedT_ParticleEmitter2D = (
-  self: unknown,
   type: 'ParticleEmitter2D',
 ) => ParticleEmitter2D
-export type __union_func__type_str__ret_RefCountedT_Pass = (self: unknown, type: 'Pass') => Pass
+export type __union_func__type_str__ret_RefCountedT_Pass = (type: 'Pass') => Pass
 export type __union_func__type_str__ret_RefCountedT_PhysicsWorld = (
-  self: unknown,
   type: 'PhysicsWorld',
 ) => PhysicsWorld
 export type __union_func__type_str__ret_RefCountedT_PhysicsWorld2D = (
-  self: unknown,
   type: 'PhysicsWorld2D',
 ) => PhysicsWorld2D
 export type __union_func__type_str__ret_RefCountedT_PlaneWaterSurface = (
-  self: unknown,
   type: 'PlaneWaterSurface',
 ) => PlaneWaterSurface
 export type __union_func__type_str__ret_RefCountedT_PrefabReference = (
-  self: unknown,
   type: 'PrefabReference',
 ) => PrefabReference
 export type __union_func__type_str__ret_RefCountedT_PrefabResource = (
-  self: unknown,
   type: 'PrefabResource',
 ) => PrefabResource
 export type __union_func__type_str__ret_RefCountedT_ProceduralGeometry = (
-  self: unknown,
   type: 'ProceduralGeometry',
 ) => ProceduralGeometry
 export type __union_func__type_str__ret_RefCountedT_ProceduralSky = (
-  self: unknown,
   type: 'ProceduralSky',
 ) => ProceduralSky
 export type __union_func__type_str__ret_RefCountedT_ProgressBar = (
-  self: unknown,
   type: 'ProgressBar',
 ) => ProgressBar
 export type __union_func__type_str__ret_RefCountedT_RaycastVehicle = (
-  self: unknown,
   type: 'RaycastVehicle',
 ) => RaycastVehicle
-export type __union_func__type_str__ret_RefCountedT_RefCounted = (
-  self: unknown,
-  type: 'RefCounted',
-) => RefCounted
-export type __union_func__type_str__ret_RefCountedT_Renderer2D = (
-  self: unknown,
-  type: 'Renderer2D',
-) => Renderer2D
-export type __union_func__type_str__ret_RefCountedT_Resource = (
-  self: unknown,
-  type: 'Resource',
-) => Resource
+export type __union_func__type_str__ret_RefCountedT_RefCounted = (type: 'RefCounted') => RefCounted
+export type __union_func__type_str__ret_RefCountedT_Renderer2D = (type: 'Renderer2D') => Renderer2D
+export type __union_func__type_str__ret_RefCountedT_Resource = (type: 'Resource') => Resource
 export type __union_func__type_str__ret_RefCountedT_ResourceWithMetadata = (
-  self: unknown,
   type: 'ResourceWithMetadata',
 ) => ResourceWithMetadata
 export type __union_func__type_str__ret_RefCountedT_RibbonTrail = (
-  self: unknown,
   type: 'RibbonTrail',
 ) => RibbonTrail
-export type __union_func__type_str__ret_RefCountedT_RigidBody = (
-  self: unknown,
-  type: 'RigidBody',
-) => RigidBody
+export type __union_func__type_str__ret_RefCountedT_RigidBody = (type: 'RigidBody') => RigidBody
 export type __union_func__type_str__ret_RefCountedT_RigidBody2D = (
-  self: unknown,
   type: 'RigidBody2D',
 ) => RigidBody2D
 export type __union_func__type_str__ret_RefCountedT_RuntimeDebugger = (
-  self: unknown,
   type: 'RuntimeDebugger',
 ) => RuntimeDebugger
-export type __union_func__type_str__ret_RefCountedT_Scene = (self: unknown, type: 'Scene') => Scene
-export type __union_func__type_str__ret_RefCountedT_ScrollBar = (
-  self: unknown,
-  type: 'ScrollBar',
-) => ScrollBar
-export type __union_func__type_str__ret_RefCountedT_ScrollView = (
-  self: unknown,
-  type: 'ScrollView',
-) => ScrollView
+export type __union_func__type_str__ret_RefCountedT_Scene = (type: 'Scene') => Scene
+export type __union_func__type_str__ret_RefCountedT_ScrollBar = (type: 'ScrollBar') => ScrollBar
+export type __union_func__type_str__ret_RefCountedT_ScrollView = (type: 'ScrollView') => ScrollView
 export type __union_func__type_str__ret_RefCountedT_Serializable = (
-  self: unknown,
   type: 'Serializable',
 ) => Serializable
 export type __union_func__type_str__ret_RefCountedT_SkinTextureBuffer = (
-  self: unknown,
   type: 'SkinTextureBuffer',
 ) => SkinTextureBuffer
 export type __union_func__type_str__ret_RefCountedT_SkyAtmosphere = (
-  self: unknown,
   type: 'SkyAtmosphere',
 ) => SkyAtmosphere
 export type __union_func__type_str__ret_RefCountedT_SkyLightCapture = (
-  self: unknown,
   type: 'SkyLightCapture',
 ) => SkyLightCapture
-export type __union_func__type_str__ret_RefCountedT_Skybox = (
-  self: unknown,
-  type: 'Skybox',
-) => Skybox
-export type __union_func__type_str__ret_RefCountedT_Slider = (
-  self: unknown,
-  type: 'Slider',
-) => Slider
-export type __union_func__type_str__ret_RefCountedT_Sound = (self: unknown, type: 'Sound') => Sound
+export type __union_func__type_str__ret_RefCountedT_Skybox = (type: 'Skybox') => Skybox
+export type __union_func__type_str__ret_RefCountedT_Slider = (type: 'Slider') => Slider
+export type __union_func__type_str__ret_RefCountedT_Sound = (type: 'Sound') => Sound
 export type __union_func__type_str__ret_RefCountedT_SoundListener = (
-  self: unknown,
   type: 'SoundListener',
 ) => SoundListener
 export type __union_func__type_str__ret_RefCountedT_SoundSource = (
-  self: unknown,
   type: 'SoundSource',
 ) => SoundSource
 export type __union_func__type_str__ret_RefCountedT_SoundSource3D = (
-  self: unknown,
   type: 'SoundSource3D',
 ) => SoundSource3D
-export type __union_func__type_str__ret_RefCountedT_SpineBone = (
-  self: unknown,
-  type: 'SpineBone',
-) => SpineBone
+export type __union_func__type_str__ret_RefCountedT_SpineBone = (type: 'SpineBone') => SpineBone
 export type __union_func__type_str__ret_RefCountedT_SpineInstance = (
-  self: unknown,
   type: 'SpineInstance',
 ) => SpineInstance
-export type __union_func__type_str__ret_RefCountedT_SpineSlot = (
-  self: unknown,
-  type: 'SpineSlot',
-) => SpineSlot
-export type __union_func__type_str__ret_RefCountedT_SplinePath = (
-  self: unknown,
-  type: 'SplinePath',
-) => SplinePath
-export type __union_func__type_str__ret_RefCountedT_Sprite = (
-  self: unknown,
-  type: 'Sprite',
-) => Sprite
-export type __union_func__type_str__ret_RefCountedT_Sprite2D = (
-  self: unknown,
-  type: 'Sprite2D',
-) => Sprite2D
+export type __union_func__type_str__ret_RefCountedT_SpineSlot = (type: 'SpineSlot') => SpineSlot
+export type __union_func__type_str__ret_RefCountedT_SplinePath = (type: 'SplinePath') => SplinePath
+export type __union_func__type_str__ret_RefCountedT_Sprite = (type: 'Sprite') => Sprite
+export type __union_func__type_str__ret_RefCountedT_Sprite2D = (type: 'Sprite2D') => Sprite2D
 export type __union_func__type_str__ret_RefCountedT_SpriteSheet2D = (
-  self: unknown,
   type: 'SpriteSheet2D',
 ) => SpriteSheet2D
 export type __union_func__type_str__ret_RefCountedT_StaticModel = (
-  self: unknown,
   type: 'StaticModel',
 ) => StaticModel
 export type __union_func__type_str__ret_RefCountedT_StaticModelGroup = (
-  self: unknown,
   type: 'StaticModelGroup',
 ) => StaticModelGroup
 export type __union_func__type_str__ret_RefCountedT_StaticModelMerger = (
-  self: unknown,
   type: 'StaticModelMerger',
 ) => StaticModelMerger
 export type __union_func__type_str__ret_RefCountedT_StaticSprite2D = (
-  self: unknown,
   type: 'StaticSprite2D',
 ) => StaticSprite2D
 export type __union_func__type_str__ret_RefCountedT_StretchableSprite2D = (
-  self: unknown,
   type: 'StretchableSprite2D',
 ) => StretchableSprite2D
 export type __union_func__type_str__ret_RefCountedT_SurfaceShader = (
-  self: unknown,
   type: 'SurfaceShader',
 ) => SurfaceShader
-export type __union_func__type_str__ret_RefCountedT_SvgElement = (
-  self: unknown,
-  type: 'SvgElement',
-) => SvgElement
+export type __union_func__type_str__ret_RefCountedT_SvgElement = (type: 'SvgElement') => SvgElement
 export type __union_func__type_str__ret_RefCountedT_SvgInstance = (
-  self: unknown,
   type: 'SvgInstance',
 ) => SvgInstance
 export type __union_func__type_str__ret_RefCountedT_SvgResource = (
-  self: unknown,
   type: 'SvgResource',
 ) => SvgResource
-export type __union_func__type_str__ret_RefCountedT_Technique = (
-  self: unknown,
-  type: 'Technique',
-) => Technique
-export type __union_func__type_str__ret_RefCountedT_Terrain = (
-  self: unknown,
-  type: 'Terrain',
-) => Terrain
+export type __union_func__type_str__ret_RefCountedT_Technique = (type: 'Technique') => Technique
+export type __union_func__type_str__ret_RefCountedT_Terrain = (type: 'Terrain') => Terrain
 export type __union_func__type_str__ret_RefCountedT_TerrainPatch = (
-  self: unknown,
   type: 'TerrainPatch',
 ) => TerrainPatch
-export type __union_func__type_str__ret_RefCountedT_Text = (self: unknown, type: 'Text') => Text
-export type __union_func__type_str__ret_RefCountedT_Text3D = (
-  self: unknown,
-  type: 'Text3D',
-) => Text3D
-export type __union_func__type_str__ret_RefCountedT_Texture = (
-  self: unknown,
-  type: 'Texture',
-) => Texture
-export type __union_func__type_str__ret_RefCountedT_Texture2D = (
-  self: unknown,
-  type: 'Texture2D',
-) => Texture2D
+export type __union_func__type_str__ret_RefCountedT_Text = (type: 'Text') => Text
+export type __union_func__type_str__ret_RefCountedT_Text3D = (type: 'Text3D') => Text3D
+export type __union_func__type_str__ret_RefCountedT_Texture = (type: 'Texture') => Texture
+export type __union_func__type_str__ret_RefCountedT_Texture2D = (type: 'Texture2D') => Texture2D
 export type __union_func__type_str__ret_RefCountedT_Texture2DArray = (
-  self: unknown,
   type: 'Texture2DArray',
 ) => Texture2DArray
-export type __union_func__type_str__ret_RefCountedT_Texture3D = (
-  self: unknown,
-  type: 'Texture3D',
-) => Texture3D
+export type __union_func__type_str__ret_RefCountedT_Texture3D = (type: 'Texture3D') => Texture3D
 export type __union_func__type_str__ret_RefCountedT_TextureCube = (
-  self: unknown,
   type: 'TextureCube',
 ) => TextureCube
-export type __union_func__type_str__ret_RefCountedT_TileMap2D = (
-  self: unknown,
-  type: 'TileMap2D',
-) => TileMap2D
+export type __union_func__type_str__ret_RefCountedT_TileMap2D = (type: 'TileMap2D') => TileMap2D
 export type __union_func__type_str__ret_RefCountedT_TileMapLayer2D = (
-  self: unknown,
   type: 'TileMapLayer2D',
 ) => TileMapLayer2D
-export type __union_func__type_str__ret_RefCountedT_Time = (self: unknown, type: 'Time') => Time
-export type __union_func__type_str__ret_RefCountedT_TmxFile2D = (
-  self: unknown,
-  type: 'TmxFile2D',
-) => TmxFile2D
-export type __union_func__type_str__ret_RefCountedT_ToolTip = (
-  self: unknown,
-  type: 'ToolTip',
-) => ToolTip
-export type __union_func__type_str__ret_RefCountedT_UI = (self: unknown, type: 'UI') => UI
+export type __union_func__type_str__ret_RefCountedT_Time = (type: 'Time') => Time
+export type __union_func__type_str__ret_RefCountedT_TmxFile2D = (type: 'TmxFile2D') => TmxFile2D
+export type __union_func__type_str__ret_RefCountedT_ToolTip = (type: 'ToolTip') => ToolTip
+export type __union_func__type_str__ret_RefCountedT_UI = (type: 'UI') => UI
 export type __union_func__type_str__ret_RefCountedT_UIComponent = (
-  self: unknown,
   type: 'UIComponent',
 ) => UIComponent
-export type __union_func__type_str__ret_RefCountedT_UIElement = (
-  self: unknown,
-  type: 'UIElement',
-) => UIElement
+export type __union_func__type_str__ret_RefCountedT_UIElement = (type: 'UIElement') => UIElement
 export type __union_func__type_str__ret_RefCountedT_UISelectable = (
-  self: unknown,
   type: 'UISelectable',
 ) => UISelectable
 export type __union_func__type_str__ret_RefCountedT_ValueAnimation = (
-  self: unknown,
   type: 'ValueAnimation',
 ) => ValueAnimation
 export type __union_func__type_str__ret_RefCountedT_VertexBuffer = (
-  self: unknown,
   type: 'VertexBuffer',
 ) => VertexBuffer
 export type __union_func__type_str__ret_RefCountedT_VideoPlayer = (
-  self: unknown,
   type: 'VideoPlayer',
 ) => VideoPlayer
 export type __union_func__type_str__ret_RefCountedT_VideoTexture = (
-  self: unknown,
   type: 'VideoTexture',
 ) => VideoTexture
-export type __union_func__type_str__ret_RefCountedT_View3D = (
-  self: unknown,
-  type: 'View3D',
-) => View3D
+export type __union_func__type_str__ret_RefCountedT_View3D = (type: 'View3D') => View3D
 export type __union_func__type_str__ret_RefCountedT_VolumetricCloud = (
-  self: unknown,
   type: 'VolumetricCloud',
 ) => VolumetricCloud
 export type __union_func__type_str__ret_RefCountedT_VoxelAssembly = (
-  self: unknown,
   type: 'VoxelAssembly',
 ) => VoxelAssembly
 export type __union_func__type_str__ret_RefCountedT_VoxelCharacterController = (
-  self: unknown,
   type: 'VoxelCharacterController',
 ) => VoxelCharacterController
 export type __union_func__type_str__ret_RefCountedT_VoxelConstraint = (
-  self: unknown,
   type: 'VoxelConstraint',
 ) => VoxelConstraint
-export type __union_func__type_str__ret_RefCountedT_VoxelModel = (
-  self: unknown,
-  type: 'VoxelModel',
-) => VoxelModel
+export type __union_func__type_str__ret_RefCountedT_VoxelModel = (type: 'VoxelModel') => VoxelModel
 export type __union_func__type_str__ret_RefCountedT_VoxelPhysicsWorld = (
-  self: unknown,
   type: 'VoxelPhysicsWorld',
 ) => VoxelPhysicsWorld
 export type __union_func__type_str__ret_RefCountedT_VoxelRollingContact = (
-  self: unknown,
   type: 'VoxelRollingContact',
 ) => VoxelRollingContact
 export type __union_func__type_str__ret_RefCountedT_VoxelVehicle = (
-  self: unknown,
   type: 'VoxelVehicle',
 ) => VoxelVehicle
 export type __union_func__type_str__ret_RefCountedT_VoxelVolume = (
-  self: unknown,
   type: 'VoxelVolume',
 ) => VoxelVolume
-export type __union_func__type_str__ret_RefCountedT_WaterBody = (
-  self: unknown,
-  type: 'WaterBody',
-) => WaterBody
+export type __union_func__type_str__ret_RefCountedT_WaterBody = (type: 'WaterBody') => WaterBody
 export type __union_func__type_str__ret_RefCountedT_WaterSurface = (
-  self: unknown,
   type: 'WaterSurface',
 ) => WaterSurface
 export type __union_func__type_str__ret_RefCountedT_WaterViewState = (
-  self: unknown,
   type: 'WaterViewState',
 ) => WaterViewState
-export type __union_func__type_str__ret_RefCountedT_WaterWorld = (
-  self: unknown,
-  type: 'WaterWorld',
-) => WaterWorld
-export type __union_func__type_str__ret_RefCountedT_Window = (
-  self: unknown,
-  type: 'Window',
-) => Window
+export type __union_func__type_str__ret_RefCountedT_WaterWorld = (type: 'WaterWorld') => WaterWorld
+export type __union_func__type_str__ret_RefCountedT_Window = (type: 'Window') => Window
 export type __union_func__type_str__ret_RefCountedT_WorldPartitionCell = (
-  self: unknown,
   type: 'WorldPartitionCell',
 ) => WorldPartitionCell
 export type __union_func__type_str__ret_RefCountedT_WorldPartitionComponent = (
-  self: unknown,
   type: 'WorldPartitionComponent',
 ) => WorldPartitionComponent
-export type __union_func__type_str__ret_RefCountedT_XMLFile = (
-  self: unknown,
-  type: 'XMLFile',
-) => XMLFile
-export type __union_func__type_str__ret_RefCountedT_Zone = (self: unknown, type: 'Zone') => Zone
+export type __union_func__type_str__ret_RefCountedT_XMLFile = (type: 'XMLFile') => XMLFile
+export type __union_func__type_str__ret_RefCountedT_Zone = (type: 'Zone') => Zone
 export type __union_func__type_str__ret_RefCountedT =
   | __union_func__type_str__ret_RefCountedT_AimOffset
   | __union_func__type_str__ret_RefCountedT_Animatable

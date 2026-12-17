@@ -22,6 +22,7 @@ export interface MakerApiEntry {
   readonly owner: string
   readonly name: string
   readonly invocation: string
+  readonly documentation: string
   readonly declaration: string
   readonly annotations: string[]
 }

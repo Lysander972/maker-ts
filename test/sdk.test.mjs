@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -37,7 +37,7 @@ const moduleSource = ts.createSourceFile(
 const facts = literal(moduleSource.statements[1].members[1].initializer)
 const declaration = await new TypeScriptDeclarationSerializer().serialize(facts)
 const dts = '.maker/types/maker-sdk.d.ts'
-const files = await new ProjectScaffolder().create(declaration)
+const files = await new ProjectScaffolder().create(facts)
 
 test('facts are a typed static literal matching the complete SDK and lock', () => {
   assert.deepEqual(moduleSource.parseDiagnostics, [])
@@ -149,25 +149,110 @@ test('source locations and every declaration, receiver and overload agree with t
   assert.deepEqual(actual.sort(), expected.sort())
 })
 
+// @need verification: verification-scaffold-complete
+test('API reference indexes every entry and operator types preserve all operand signatures', () => {
+  const manual = files.get('docs/maker-api.md')
+  assert.ok(manual.includes('控制宿主原生成就解锁提示。'))
+  const locations = []
+  let source = ''
+  for (const line of manual.split('\n')) {
+    if (line.startsWith('## ')) source = line.slice(3)
+    if (line.startsWith('### ')) locations.push(source + ':' + line.split(' · L').at(-1))
+  }
+  assert.deepEqual(
+    locations,
+    facts.entries.map((e) => e.source + ':' + e.line),
+  )
+  const types = files.get('.maker/types/maker-operators.d.ts')
+  assert.equal(types, read('src/sdk/maker-operators.d.ts'))
+  const ast = ts.createSourceFile('maker-operators.d.ts', types, ts.ScriptTarget.Latest, true)
+  const actual = ast.statements[1].members.map((m) =>
+    [m.name.text, ...m.parameters.map((p) => p.type.getText()), m.type.getText()]
+      .map((t) => t.replaceAll('SDK.', '').replaceAll(' ', ''))
+      .join(':'),
+  )
+  const expected = facts.entries
+    .filter((e) => e.kind === 'operator')
+    .map((e) =>
+      [
+        e.name.split('(')[0],
+        e.owner,
+        ...(e.name.includes('(') ? [e.name.split('(')[1].slice(0, -1)] : []),
+        e.declaration.split(': ')[1],
+      ]
+        .join(':')
+        .replaceAll('integer', 'number'),
+    )
+  assert.deepEqual(actual, expected)
+})
+
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   const allowed = [
-    'src/sdk/maker-facts.ts',
     'src/sdk/MakerApiFacts.ts',
+    'src/sdk/maker-facts.ts',
     'src/sdk/TypeScriptDeclarationSerializer.ts',
+    'src/sdk/ApiReference.ts',
+    'src/sdk/maker-sdk.lock.json',
   ]
-  assert.deepEqual(
-    [...files.keys()].sort(),
-    [
-      dts,
-      '.gitmodules',
-      '.githooks/pre-commit',
-      'package.json',
-      'tsconfig.json',
-      '.maker/sdk/bin.mjs',
-      ...allowed.map((path) => '.maker/sdk/' + path),
-    ].sort(),
-  )
-  for (const source of allowed) assert.equal(files.get('.maker/sdk/' + source), read(source))
+  const checks = [
+    'src/cli/CheckCommand.ts',
+    'src/infrastructure/TypeScriptProject.ts',
+    'src/infrastructure/CloneScanner.ts',
+    'src/inspection/ArchitectureReachability.ts',
+    'src/inspection/ArchitectureRules.ts',
+    'src/inspection/CheckService.ts',
+    'src/inspection/Diagnostic.ts',
+    'src/inspection/StyleInspection.ts',
+    'src/inspection/rules/BackgroundProcess.ts',
+    'src/inspection/rules/CheckedExceptionRules.ts',
+    'src/inspection/rules/CodebaseConfiguration.ts',
+    'src/inspection/rules/CognitiveComplexity.ts',
+    'src/inspection/rules/DuplicateKnowledge.ts',
+    'src/inspection/rules/FieldPresence.ts',
+    'src/inspection/rules/ServiceConstruction.ts',
+    'src/inspection/rules/StructuralRules.ts',
+    'src/inspection/rules/TestFileIsolation.ts',
+    'src/inspection/rules/TypeScriptPrograms.ts',
+    'src/inspection/rules/TypeScriptSource.ts',
+  ]
+  const templates = [
+    'package.json',
+    'package-lock.json',
+    'src/main.ts',
+    'test/main.test.mjs',
+    'requirements/index.rst',
+    'AGENTS.md',
+    '.agents/skills/maker-game-change/SKILL.md',
+    '.agents/skills/maker-sdk-lookup/SKILL.md',
+    '.gitignore',
+    '.gitattributes',
+    '.github/workflows/check.yml',
+    'bin/maker-tool.mjs',
+    '.githooks/check-index.mjs',
+    '.githooks/pre-commit',
+    '.gitmodules',
+    'tsconfig.json',
+    '.maker/sdk/bin.mjs',
+  ]
+  const expected = [
+    dts,
+    '.maker/types/maker-operators.d.ts',
+    'docs/maker-api.md',
+    ...templates,
+    ...allowed.map((p) => '.maker/sdk/' + p),
+    ...checks.map((p) => '.maker/check/' + p),
+  ]
+  assert.deepEqual([...files.keys()].sort(), expected.sort())
+  for (const path of templates) assert.equal(files.get(path), read('templates/game/' + path), path)
+  for (const path of allowed) assert.equal(files.get('.maker/sdk/' + path), read(path), path)
+  for (const path of checks) assert.equal(files.get('.maker/check/' + path), read(path), path)
+  for (const path of templates.filter((p) => p.endsWith('/SKILL.md'))) {
+    const [start, front, body] = files.get(path).split('---')
+    assert.equal(start, '')
+    assert.ok(front.includes('name: ' + path.split('/')[2] + '\n'))
+    assert.ok(front.includes('description: '))
+    assert.ok(body.includes('docs/maker-api.md') || body.includes('requirements/index.rst'))
+  }
   const manifest = JSON.parse(files.get('package.json'))
   const config = JSON.parse(files.get('tsconfig.json'))
   assert.equal(config.compilerOptions.strict, true)
@@ -213,14 +298,53 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
     run('git', 'config', '-f', '.gitmodules', 'submodule.build-artifacts.url'),
     '.maker/build-artifacts.bundle',
   )
-  mkdirSync(join(cwd, 'src'))
+  const paths = run('git', 'ls-files', '--cached', '--others', '--exclude-standard')
+    .split('\n')
+    .map((p) => p.replaceAll('\r', ''))
+  assert.deepEqual(
+    paths.sort(),
+    [...files.keys(), '.maker/build-artifacts.bundle', 'build-artifacts'].sort(),
+  )
+  const gameTests = execFileSync(
+    process.execPath,
+    ['--import=tsx', '--test', '--test-reporter=tap', 'test/main.test.mjs'],
+    {
+      cwd,
+      encoding: 'utf8',
+      windowsHide: true,
+      env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+    },
+  )
+  assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
+  run(process.execPath, 'bin/maker-tool.mjs', 'check')
+  run('git', 'add', '.')
+  const main = join(cwd, 'src/main.ts')
+  const good = read(main)
+  writeFileSync(main, "import 'node:fs'\nexport class Bad {}\nexport const bad: number = 'oops'\n")
+  run('git', 'hook', 'run', 'pre-commit')
+  run('git', 'add', 'src/main.ts')
+  writeFileSync(main, good)
+  const rejected = spawnSync('git', ['hook', 'run', 'pre-commit'], {
+    cwd,
+    encoding: 'utf8',
+    windowsHide: true,
+  })
+  assert.notEqual(rejected.status, 0)
+  assert.ok(rejected.stderr.includes('MK003'), rejected.stderr)
+  assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
+  assert.ok(rejected.stderr.includes('TK027'), rejected.stderr)
+  run('git', 'add', 'src/main.ts')
+
   writeFileSync(
     join(cwd, 'src/main.ts'),
-    "import {Vector3, type Node} from 'maker'\nexport function move(n:Node){n.SetPosition(Vector3(1,2,3))}\n",
+    "import {Vector3, type Node} from 'maker'\nexport function move(n:Node){n.SetPosition(Vector3(1,2,3))}\nexport function camera(n:Node):import('maker').Camera{return n.GetComponent('Camera')}\n// @ts-expect-error Vector3 arguments are numbers\nVector3('x',2,3)\n",
   )
   run(process.execPath, resolve('node_modules/typescript/bin/tsc'))
-  writeFileSync(join(cwd, dts), '')
+  const generated = [dts, '.maker/types/maker-operators.d.ts', 'docs/maker-api.md']
+  for (const path of generated) writeFileSync(join(cwd, path), '')
+  assert.ok(run('git', 'diff', '--name-only', '--', '.maker/types', 'docs').includes(dts))
   run(process.execPath, '--import=tsx', '.maker/sdk/bin.mjs')
-  assert.equal(read(join(cwd, dts)), declaration)
+  for (const path of generated) assert.equal(read(join(cwd, path)), files.get(path), path)
+  run('git', 'diff', '--exit-code', '--', '.maker/types', 'docs')
   assert.deepEqual(readdirSync(join(cwd, '.maker/sdk')).sort(), ['bin.mjs', 'src'])
 })

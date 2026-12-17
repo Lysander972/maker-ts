@@ -22,7 +22,7 @@ export class Main {
         new TypeScript.TypeScriptDeclarationSerializer()
       if (args[0] === 'sync-sdk')
         return new SyncSdkCommand(new Lua.LuaDeclarationAnalyzer(), serializer).run()
-      return new InitCommand(serializer, new ProjectScaffolder(), new GitWorkspaceAdapter()).run()
+      return new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run()
     }
     const service: CheckService = new CheckService(new TypeScriptProject(), new CloneScanner())
     const command: CheckCommand = new CheckCommand(service)

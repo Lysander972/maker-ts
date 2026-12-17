@@ -41,11 +41,20 @@ export class LuaDeclarationAnalyzer {
 class DeclarationFile {
   private owner: string = ''
   private pending: string[] = []
+  private readonly comments: string[] = []
   public constructor(
     private readonly source: string,
     private readonly entries: MakerApiEntry[],
   ) {}
   public read(text: string, line: number): void {
+    if (text.startsWith('--- ')) {
+      this.comments.push(text.slice(4))
+      return
+    }
+    if (text === '') {
+      this.comments.length = 0
+      return
+    }
     if (text.startsWith('---| ')) {
       this.entries.at(-1)?.annotations.push(text.slice(5))
       return
@@ -132,6 +141,7 @@ class DeclarationFile {
       kind,
       owner,
       name,
+      documentation: this.comments.splice(0).join('\n'),
       invocation,
       declaration,
       annotations,

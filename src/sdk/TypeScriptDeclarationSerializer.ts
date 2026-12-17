@@ -127,7 +127,16 @@ export class TypeScriptDeclarationSerializer {
     if (e.kind === MakerApiKind.Value) return `${e.name}:${this.valueType(e)};`
     const annotation: string = this.annotationType(e.declaration.slice(e.name.length))
     if (annotation.startsWith('__union_func__'))
-      return e.name + '(...args: Parameters<' + annotation + '>):ReturnType<' + annotation + '>;'
+      return (
+        e.name +
+        '<K extends Parameters<' +
+        annotation +
+        '>[0], F extends Extract<' +
+        annotation +
+        ', (type: K, ...args: never[]) => unknown> = Extract<' +
+        annotation +
+        ', (type: K, ...args: never[]) => unknown>>(type: K, ...args: Parameters<F> extends [unknown,...infer Rest] ? Rest : never):ReturnType<F>;'
+      )
     if (annotation.startsWith('fun(') && !e.name.endsWith('?') && !annotation.endsWith('?'))
       return e.name + this.functionType(annotation, ': ') + ';'
     const name: string = e.name === '[string]' ? '[key:string]' : e.name
@@ -202,27 +211,21 @@ export class TypeScriptDeclarationSerializer {
     const normalized: string = value.trim()
     if (normalized.startsWith('? '))
       return `${this.typeScriptType(normalized.slice(2))} | undefined`
+    if (normalized.startsWith('fun(')) return this.functionType(normalized)
     if (normalized.endsWith('?'))
       return this.typeScriptType(normalized.slice(0, -1)) + ' | undefined'
     if (normalized.endsWith('|nil'))
       return '(' + this.typeScriptType(normalized.slice(0, -4)) + ') | undefined'
-    if (normalized.startsWith('fun(')) return this.functionType(normalized)
-    if (
-      normalized === '' ||
-      normalized === 'any' ||
-      normalized === 'self' ||
-      normalized === 'function' ||
-      normalized === 'userdata' ||
-      normalized === 'thread'
-    )
-      return 'unknown'
+    if (normalized === 'function' || normalized === 'lua_Function')
+      return '(...args: unknown[]) => unknown'
+    if (normalized === 'false' || normalized === 'true') return normalized
     if (normalized === 'nil') return 'undefined'
     if (normalized === 'integer' || normalized === 'number') return 'number'
     if (normalized === 'boolean' || normalized === 'string') return normalized
-    if (normalized.startsWith('{') || normalized.startsWith('table<'))
-      return 'Readonly<Record<string, unknown>>'
     if (normalized.endsWith('[]'))
-      return `ReadonlyArray<${this.typeScriptType(normalized.slice(0, -2))}>`
+      return 'ReadonlyArray<' + this.typeScriptType(normalized.slice(0, -2)) + '>'
+    if (normalized.startsWith('{') || normalized.startsWith('table'))
+      return this.tableType(normalized)
     if (this.types.has(normalized)) return normalized
 
     if (normalized.includes('|')) return this.unionType(normalized)
@@ -231,14 +234,37 @@ export class TypeScriptDeclarationSerializer {
     return 'unknown'
   }
 
+  private tableType(value: string): string {
+    if (value === 'table') return 'Record<string | number, unknown>'
+    if (value.startsWith('table<'))
+      return 'Record<string, ' + this.typeScriptType(value.slice(value.indexOf(',') + 1, -1)) + '>'
+    return (
+      '{' +
+      this.splitParameters(value.slice(1, -1))
+        .map((field: string): string => {
+          const colon: number = field.indexOf(':')
+          return field.slice(0, colon) + ': ' + this.typeScriptType(field.slice(colon + 1))
+        })
+        .join(';') +
+      '}'
+    )
+  }
+  private callbackResult(value: string): string {
+    if (!value.startsWith(':')) return 'void'
+    const returns: string[] = this.splitParameters(this.annotationType(value.slice(1))).map(
+      (part: string): string => this.typeScriptType(part),
+    )
+    return returns.length > 1 ? '[' + returns.join(',') + ']' : returns.join('')
+  }
   private functionType(value: string, separator: string = ' => '): string {
     const open: number = value.indexOf('(')
     const close: number = this.closingParenthesis(value, open)
     const parameters: string = this.parameterTypes(value.slice(open + 1, close))
     const returnAnnotation: string = value.slice(close + 1).trim()
-    const result: string = returnAnnotation.startsWith(':')
-      ? this.typeScriptType(this.annotationType(returnAnnotation.slice(1)))
-      : 'unknown'
+    const result: string = this.callbackResult(returnAnnotation)
+    const suffix: string =
+      returnAnnotation === '?' || returnAnnotation === '|nil' ? ' | undefined' : ''
+    if (suffix !== '') return '(( ' + parameters + ' ) => ' + result + ')' + suffix
     return `(${parameters})${separator}${result}`
   }
 
@@ -249,12 +275,12 @@ export class TypeScriptDeclarationSerializer {
       const separator: number = parameter.indexOf(':')
       const declaredName: string =
         separator < 0 ? parameter.trim() : parameter.slice(0, separator).trim()
-      const optional: boolean = declaredName.endsWith('?')
-      const name: string = optional ? declaredName.slice(0, -1) : declaredName
-      const type: string =
-        separator < 0 ? 'unknown' : this.typeScriptType(parameter.slice(separator + 1).trim())
-      if (declaredName === '...') parameters.push('...args: (' + type + ')[]')
-      else parameters.push(`${name}${optional ? '?' : ''}: ${type}`)
+      if (declaredName === 'self') continue
+      parameters.push(
+        this.parameter(
+          separator < 0 ? declaredName : declaredName + ' ' + parameter.slice(separator + 1).trim(),
+        ),
+      )
     }
     return this.argumentsList(parameters)
   }

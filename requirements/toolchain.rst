@@ -516,3 +516,43 @@ Maker 声明与自包含初始化
    :implements: impl-sdk-init-maker, dsn-sdk-init-maker, req-cli-init-1, req-cli-sync-sdk-1
 
    test/sdk.test.mjs 校验 TS 字面量静态读取和逐条比对、DTS 归属、白名单、格式、类型检查、Git 索引和迁移后命令。
+
+完整脚手架交付
+--------------
+
+.. source:: 核对并落实整体脚手架
+   :id: req-scaffold-complete-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 我的需求被落实了吗 脚手架生成整体被落实了吗
+   |
+   | 我要求完全落实
+
+.. interpretation:: 补齐初始化交付与验收
+   :id: interpretation-scaffold-complete
+   :status: active
+   :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1
+
+   沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。
+
+.. design:: 游戏项目自检与 SDK 交付
+   :id: dsn-scaffold-complete
+   :status: approved
+   :implements: interpretation-scaffold-complete, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
+
+   从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。检查器按显式清单迁移，项目命令、暂存区钩子和 CI 共用检查服务。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+
+.. implementation:: 作者项目模板及生成流水线
+   :id: impl-scaffold-complete
+   :status: approved
+   :implements: dsn-scaffold-complete, req-cli-init-1
+
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件及检查器。src/sdk 生成签名、运算符类型和手册。
+
+.. verification:: 独立清单及真实项目检查
+   :id: verification-scaffold-complete
+   :status: approved
+   :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
+
+   test/sdk.test.mjs 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。

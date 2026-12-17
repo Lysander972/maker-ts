@@ -1,91 +1,70 @@
 import { readFileSync } from 'node:fs'
-import prettier from 'prettier'
-import manifest from '../../package.json' with { type: 'json' }
+import { ApiReference } from '../sdk/ApiReference.ts'
+import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
+import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 
-// @need implementation: impl-sdk-init-maker
+// @need implementation: impl-scaffold-complete
 export class ProjectScaffolder {
-  private readonly sources: readonly string[] = [
-    'src/sdk/maker-facts.ts',
-    'src/sdk/MakerApiFacts.ts',
-    'src/sdk/TypeScriptDeclarationSerializer.ts',
+  private readonly templates: readonly string[] = [
+    'package.json',
+    'package-lock.json',
+    'src/main.ts',
+    'test/main.test.mjs',
+    'requirements/index.rst',
+    'AGENTS.md',
+    '.agents/skills/maker-game-change/SKILL.md',
+    '.agents/skills/maker-sdk-lookup/SKILL.md',
+    '.gitignore',
+    '.gitattributes',
+    '.github/workflows/check.yml',
+    'bin/maker-tool.mjs',
+    '.githooks/check-index.mjs',
+    '.githooks/pre-commit',
+    '.gitmodules',
+    'tsconfig.json',
+    '.maker/sdk/bin.mjs',
   ]
-  public async create(declaration: string): Promise<ReadonlyMap<string, string>> {
-    const {
-      prettier: version,
-      tsx,
-      typescript,
-    }: typeof manifest.dependencies = manifest.dependencies
+  private readonly sdk: readonly string[] = [
+    'src/sdk/MakerApiFacts.ts',
+    'src/sdk/maker-facts.ts',
+    'src/sdk/TypeScriptDeclarationSerializer.ts',
+    'src/sdk/ApiReference.ts',
+    'src/sdk/maker-sdk.lock.json',
+  ]
+  private readonly checks: readonly string[] = [
+    'src/cli/CheckCommand.ts',
+    'src/infrastructure/TypeScriptProject.ts',
+    'src/infrastructure/CloneScanner.ts',
+    'src/inspection/ArchitectureReachability.ts',
+    'src/inspection/ArchitectureRules.ts',
+    'src/inspection/CheckService.ts',
+    'src/inspection/Diagnostic.ts',
+    'src/inspection/StyleInspection.ts',
+    'src/inspection/rules/BackgroundProcess.ts',
+    'src/inspection/rules/CheckedExceptionRules.ts',
+    'src/inspection/rules/CodebaseConfiguration.ts',
+    'src/inspection/rules/CognitiveComplexity.ts',
+    'src/inspection/rules/DuplicateKnowledge.ts',
+    'src/inspection/rules/FieldPresence.ts',
+    'src/inspection/rules/ServiceConstruction.ts',
+    'src/inspection/rules/StructuralRules.ts',
+    'src/inspection/rules/TestFileIsolation.ts',
+    'src/inspection/rules/TypeScriptPrograms.ts',
+    'src/inspection/rules/TypeScriptSource.ts',
+  ]
+  public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
+    const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
-      ['.maker/types/maker-sdk.d.ts', declaration],
-      [
-        'package.json',
-        JSON.stringify({
-          name: 'maker-game',
-          private: true,
-          type: 'module',
-          scripts: {
-            typecheck: 'tsc --noEmit',
-            'sync-sdk': 'node --import=tsx .maker/sdk/bin.mjs',
-          },
-          devDependencies: { prettier: version, tsx, typescript },
-          prettier: manifest.prettier,
-        }),
-      ],
-      [
-        'tsconfig.json',
-        JSON.stringify({
-          compilerOptions: {
-            target: 'ES2022',
-            lib: ['ES2022'],
-            types: [],
-            module: 'NodeNext',
-            strict: true,
-            noEmit: true,
-            noUncheckedIndexedAccess: true,
-            exactOptionalPropertyTypes: true,
-            noImplicitOverride: true,
-            noUnusedLocals: true,
-            noUnusedParameters: true,
-            noFallthroughCasesInSwitch: true,
-            verbatimModuleSyntax: true,
-            jsx: 'preserve',
-            paths: { maker: ['./.maker/types/maker-sdk.d.ts'] },
-          },
-          include: ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'],
-        }),
-      ],
-      ['.githooks/pre-commit', '#!/bin/sh\nset -eu\nnpm run typecheck\n'],
-      [
-        '.gitmodules',
-        '[submodule "build-artifacts"]\n\tpath = build-artifacts\n\turl = .maker/build-artifacts.bundle\n',
-      ],
-      [
-        '.maker/sdk/bin.mjs',
-        `import {writeFileSync} from 'node:fs'
-import {MakerFacts} from './src/sdk/maker-facts.ts'
-import {TypeScriptDeclarationSerializer} from './src/sdk/TypeScriptDeclarationSerializer.ts'
-
-writeFileSync('.maker/types/maker-sdk.d.ts',await new TypeScriptDeclarationSerializer().serialize(MakerFacts.data))
-`,
-      ],
+      ['.maker/types/maker-sdk.d.ts', await new TypeScriptDeclarationSerializer().serialize(facts)],
+      ['.maker/types/maker-operators.d.ts', await reference.operators()],
+      ['docs/maker-api.md', reference.manual()],
     ])
-    for (const [path, content] of files) {
-      if (!path.endsWith('.json') && !path.endsWith('.mjs')) continue
-      files.set(
-        path,
-        await prettier.format(content, {
-          filepath: path,
-          singleQuote: true,
-          semi: false,
-          printWidth: 100,
-        }),
-      )
-    }
-    for (const source of this.sources)
-      files.set(
-        '.maker/sdk/' + source,
-        readFileSync(new URL('../../' + source, import.meta.url), 'utf8').replaceAll('\r\n', '\n'),
-      )
+    for (const path of this.templates) files.set(path, this.read('templates/game/' + path))
+    for (const path of this.sdk) files.set('.maker/sdk/' + path, this.read(path))
+    for (const path of this.checks) files.set('.maker/check/' + path, this.read(path))
     return files
+  }
+  private read(path: string): string {
+    return readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
   }
 }
