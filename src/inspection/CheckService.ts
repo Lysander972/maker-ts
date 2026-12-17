@@ -25,6 +25,7 @@ export interface CloneInspection {
   scan(root: string, files: readonly string[]): readonly Diagnostic[]
 }
 
+// @need implementation: impl-governance-checker
 export class CheckService {
   private readonly projects: ProjectReader
   private readonly clones: CloneInspection

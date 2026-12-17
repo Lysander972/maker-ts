@@ -1,14 +1,14 @@
 # Maker Tool
 
-按 [OpenFastTrace 需求基线](requirements/requirements.md) 分阶段交付 Maker 工具链。阶段 0 已落地通用风格检查、CLI、暂存区钩子和 CI。
+按 [Sphinx-Needs 需求基线](requirements/index.rst) 交付 Maker 工具链。通用风格检查、CLI、暂存区钩子和 CI 已落地。
 
 TapTap Maker MCP 初始化的游戏项目集中放在 [`workspaces/`](workspaces/README.md)，与工具链源码隔离。
 
-需求基线与验证追踪使用 OpenFastTrace，统一维护在 [`requirements/requirements.md`](requirements/requirements.md)。行为验证继续使用普通 `node:test` 测试。
+需求、原话、解读、设计、实现与行为验证统一维护在 [`requirements/`](requirements/index.rst)，使用 Sphinx-Needs 建立关系图。行为验证使用普通 `node:test` 测试。
 
 ## 本地运行
 
-使用 Node.js 24.11.1、npm 11.6.2 和 Java 21。在仓库根目录执行以下命令。
+使用 Node.js 24.11.1、npm 11.6.2 和 uv。在仓库根目录执行以下命令。
 
 ```powershell
 npm ci
@@ -21,7 +21,7 @@ npm run hooks:install
 
 `npm run check -- --project ./author --game-entry src/main.ts` 会读取指定目录的 tsconfig.json，游戏入口相对于该目录解析。省略入口时仅执行工程检查。工具本身的源码在 `src`，Maker 的 `scripts` 和 `assets` 由项目单独管理。
 
-`npm test` 先运行固定版本 OpenFastTrace 的需求追踪报告，再执行普通 `node:test` 套件。`hooks:install` 将当前仓库的 core.hooksPath 设为 .githooks。提交前从 Git 暂存树提取 src、package.json 和 tsconfig.json，使用本地已安装的依赖运行同一个 check。CI 在干净检出后安装 Node.js 与 Java，再执行 npm ci、检查和测试。
+`npm run requirements:build` 显式构建 Sphinx-Needs 需求关系图，`npm run requirements:audit` 显式审计需求与链接。两项命令均独立运行，不属于提交门禁。`npm test` 运行普通 `node:test` 套件。`hooks:install` 将当前仓库的 core.hooksPath 设为 .githooks。提交前从 Git 暂存树提取 src、package.json 和 tsconfig.json，使用本地已安装的依赖运行同一个 check。
 
 ## 通用规则检查
 

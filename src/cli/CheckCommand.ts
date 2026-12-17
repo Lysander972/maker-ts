@@ -21,7 +21,7 @@ export class CheckCommand {
     this.service = service
   }
 
-  // [impl->req~cli-check-diagnostics~1]
+  // @need implementation: impl-governance-checker
   public async run(args: readonly string[]): Promise<number> {
     const { values, positionals }: Arguments = parseArgs({
       args: [...args],

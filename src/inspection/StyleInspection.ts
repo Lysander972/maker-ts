@@ -14,6 +14,7 @@ import {
 } from './rules/StructuralRules.ts'
 import type { Diagnostics } from './Diagnostic.ts'
 
+// @need implementation: impl-governance-checker
 export class StyleInspection {
   private readonly linter: Linter
   private readonly config: Linter.Config[]

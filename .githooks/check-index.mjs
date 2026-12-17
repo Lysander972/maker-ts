@@ -30,6 +30,7 @@ if (files.length) {
       mkdirSync(dirname(target), { recursive: true })
       writeFileSync(target, git('show', tree + ':' + file))
     }
+    // @need implementation: design-audit-boundary
     const result = spawnSync(process.execPath, ['bin/maker-tool.mjs', 'check'], {
       cwd: root,
       stdio: 'inherit',

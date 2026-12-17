@@ -19,6 +19,7 @@ interface Report {
   readonly duplicates: readonly Duplicate[]
 }
 
+// @need implementation: impl-governance-checker
 export class CloneScanner implements CloneInspection {
   private static readonly site: z.ZodType<Site> = z.object({ name: z.string(), start: z.number() })
   private readonly report: z.ZodType<Report> = z.object({

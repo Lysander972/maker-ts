@@ -11,8 +11,9 @@
   },
   "scripts": {
     "check": "node bin/maker-tool.mjs check",
-    "requirements:trace": "java -jar tools/openfasttrace/openfasttrace-4.12.1.jar trace requirements src test",
-    "test": "npm run requirements:trace && node --import=tsx --test test/*.test.mjs",
+    "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
+    "requirements:audit": "npm run requirements:build",
+    "test": "node --import=tsx --test test/*.test.mjs",
     "compare:quillkit": "node test/compare-quillkit.mjs",
     "hooks:install": "git config --local core.hooksPath .githooks"
   },
