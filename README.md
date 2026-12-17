@@ -1,48 +1,55 @@
 # Maker Tool
 
-按 [Sphinx-Needs 需求基线](requirements/index.rst) 交付 Maker 工具链。通用风格检查、CLI、暂存区钩子和 CI 已落地。
+Maker Tool 是面向 TapTap Maker 游戏开发者的 TypeScript 工具链。它从 Maker 的 Lua API 声明生成类型定义和可搜索的 API 手册，让你在编辑器里查看方法签名，在运行游戏前发现参数类型错误和不适用于游戏环境的 Node.js 依赖。
 
-TapTap Maker MCP 初始化的游戏项目集中放在 [`workspaces/`](workspaces/README.md)，与工具链源码隔离。
+## 快速开始
 
-需求、原话、解读、设计、实现与行为验证统一维护在 [`requirements/`](requirements/index.rst)，使用 Sphinx-Needs 建立关系图。行为验证使用普通 `node:test` 测试。
+需要 Node.js 24.11.1 或更高版本、npm 和 Git。
 
-## 本地运行
-
-使用 Node.js 24.11.1、npm 11.6.2 和 uv。在仓库根目录执行以下命令。
+以下示例假设仓库目录名为 `Maker`。在仓库根目录打开 PowerShell，创建与仓库同级的游戏项目 `my-game`。
 
 ```powershell
 npm ci
+New-Item -ItemType Directory -Path ../my-game
+Set-Location ../my-game
+node ../Maker/bin/maker-tool.mjs init
+npm ci
 npm run check
 npm test
-npm run hooks:install
 ```
 
-`npm run check -- --json` 输出文件数和诊断数组。诊断包含项目相对路径、从 1 开始的行列、规则编号和修正建议。正常退出码为 0，发现问题时为 1。
+看到检查结果为零个问题、入口测试通过，就可以用编辑器打开 `my-game`。游戏入口是 `src/main.ts`，对应的测试在 `test/main.test.mjs`。
 
-`npm run check -- --project ./author --game-entry src/main.ts` 会读取指定目录的 tsconfig.json，游戏入口相对于该目录解析。省略入口时仅执行工程检查。工具本身的源码在 `src`，Maker 的 `scripts` 和 `assets` 由项目单独管理。
+## 在 TypeScript 中使用 Maker API
 
-`npm run requirements:build` 显式构建 Sphinx-Needs 需求关系图，`npm run requirements:audit` 显式审计需求与链接。两项命令均独立运行，不属于提交门禁。`npm test` 运行普通 `node:test` 套件。`hooks:install` 将当前仓库的 core.hooksPath 设为 .githooks。提交前从 Git 暂存树提取 src、package.json 和 tsconfig.json，使用本地已安装的依赖运行同一个 check。
+假设你想把一个场景节点放到出生点并启用它。在 `my-game/src/Spawn.ts` 中写入以下代码。
 
-## 通用规则检查
+```ts
+import type { Node, Vector3 } from 'maker'
 
-| 编号                                      | 检查内容                                                            |
-| ----------------------------------------- | ------------------------------------------------------------------- |
-| MK023、MK026、MK032、MK033、MK038、MK039  | 联合类型及投影、内联对象类型、字典类型、类型别名、any、动态类型计算 |
-| MK027、MK030、MK056                       | 类私有成员、纯转发方法、缺少理由的空值兜底                          |
-| MK001、MK002                              | 工具链跨层运行时引用、循环依赖                                      |
-| MK003、MK004                              | 游戏入口可达的 Node 内置模块、入口未纳入工程                        |
-| ESLint、SonarJS、Unicorn、Prettier、jscpd | 语法、类型、坏味道、认知复杂度、测试证据、后台进程、格式和重复代码  |
+export class Spawn {
+  private constructor() {}
 
-`bootstrap` 负责装配。检查服务通过 ProjectReader 读取项目。inspection 禁止运行时依赖 cli、bootstrap 和 infrastructure，cli 和 infrastructure 之间禁止互相引用及回引 bootstrap。依赖图保留传递路径，跳过显式类型导入和导出。
+  public static place(node: Node, position: Vector3): void {
+    node.SetPosition(position)
+    node.SetEnabled(true)
+  }
+}
+```
 
-当前依赖图使用 TypeScript Program 内有实现源码的模块及 Node 内置模块。仅提供声明的第三方包、动态计算模块名和生成 Lua 的依赖分析留给后续编译阶段。
+在 `my-game` 中运行 `npm run typecheck`。试着把 `node.SetPosition(position)` 改成 `node.SetPosition(position.x)`，TypeScript 会指出这里需要完整的 `Vector3`，单个坐标是 `number`。
 
-## SDK 和游戏脚手架
+在 `docs/maker-api.md` 搜索 `Node:SetPosition` 可以查到 Lua 签名和原始声明位置。在编辑器里跳转到 `SetPosition` 的定义，可以查看对应的 TypeScript 声明。
 
-在工具仓库执行 `npm run sync-sdk`，从 `workspaces/maker-empty-sdk/` 生成静态事实、类型声明和版本锁。进入新项目目录执行 `maker-tool init`，用内置数据创建作者工程、检查器、API 手册和本地产物子模块。
+## 游戏项目命令
 
-在生成的游戏项目中执行 `npm ci` 安装依赖，执行 `npm run check` 和 `npm test` 检查源码与行为。项目内的 `npm run sync-sdk` 使用随项目交付的静态事实重建声明和手册。
+| 命令 | 用途 |
+| --- | --- |
+| `npm run typecheck` | 检查游戏源码与 Maker API 的类型是否匹配 |
+| `npm run check` | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
+| `npm test` | 运行 `test/` 下的测试 |
+| `npm run sync-sdk` | 从项目内置的 SDK 快照重新生成类型声明和 API 手册 |
 
-## 检查回归
+## SDK 参考
 
-`npm test` 使用 [结构规则样本](test/fixtures/structural-rules.json) 核对 107 组诊断编号与次数，并验证依赖图最短路径、CLI 诊断和脚手架提交钩子。
+可以直接浏览仓库中的 [Maker API 类型声明](src/sdk/maker-sdk.d.ts)、[Lua 运算符类型](src/sdk/maker-operators.d.ts) 和 [SDK 版本信息](src/sdk/maker-sdk.lock.json)。

@@ -14,3 +14,17 @@
 - 遵循 fail-fast 和最小必要实现。只有实际输入边界才做校验，不增加无依据的空值防御、特判、fallback 或兼容分支。
 - 工具执行使用后台原生入口，不操作桌面或浏览器界面，不弹出或切换终端窗口，不抢占用户焦点。文本与代码修改使用平台原生文件工具，不使用 Python 或 sed。
 - 已明确的目标和授权直接执行，不重复提问。Git 提交保留正常钩子；未经用户明确要求，不执行重置、恢复、清理等破坏性回滚。
+
+## 文档分工
+
+- 根目录 `README.md` 面向游戏开发者，介绍项目能力、环境要求、快速开始、可执行示例和项目命令。示例使用当前仓库可用的入口，在新生成的项目中验证。
+- 工具仓库的 AI 协作提示、需求追踪操作、工程维护和提交流程写在本文件。生成项目的协作约定放在 `templates/game/AGENTS.md`，专项操作指南放在模板的 `.agents/skills/` 下。
+
+## 工具仓库维护
+
+- 在仓库根目录执行 `npm ci` 安装锁定依赖。`npm run check` 检查工具源码，`npm test` 验证工程规则、SDK 生成和脚手架。`npm run check -- --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
+- 检查独立游戏工程时，使用 `npm run check -- --project ../my-game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。
+- `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
+- 更新 SDK 输入时，在工具仓库运行 `npm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.mjs` 的独立预期清单。
+- 需要检查需求图时使用 uv 和 `npm run requirements:build` 或 `npm run requirements:audit`。需求入口为 `requirements/index.rst`。
+- `npm run hooks:install` 配置当前仓库的 `.githooks`。提交钩子从 Git 暂存树提取检查输入，使用本地依赖运行 `check`。排查工作区通过而提交失败的情况时，先核对暂存内容。
