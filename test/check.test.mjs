@@ -70,6 +70,22 @@ test('type-only edges do not create cycles or pull CLI native dependencies into 
   })
 })
 
+test('Maker project cases keep game-runtime checks separate from the QuillKit baseline', async () => {
+  const root = resolve('test/fixtures/maker-projects/node-module-reachable')
+  const report = await service.check(root, Option.some('src/main.ts'))
+  assert.deepEqual(
+    report.diagnostics
+      .filter((diagnostic) => diagnostic.rule === 'MK003')
+      .map((diagnostic) => [
+        diagnostic.file,
+        diagnostic.line,
+        diagnostic.column,
+        diagnostic.message,
+      ]),
+    [['src/main.ts', 1, 30, '游戏运行时依赖 Node 内置模块，移到工具侧。src/main.ts → node:fs']],
+  )
+})
+
 test('transitive layer violations, cycles, re-exports and Node imports retain the complete path', async (t) => {
   const root = project(t, {
     'inspection/main.ts': "import '../shared.ts'",
