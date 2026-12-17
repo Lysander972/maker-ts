@@ -52,6 +52,20 @@ export interface SourcePackage {
 export class StructuralRules {
   private constructor() {}
 
+  private static readonly regexRules: readonly FormatRule[] = [
+    {
+      id: 'TK035',
+      rule: { kind: 'regex' },
+      message: '禁止正则字面量；结构化解析优先，外部单行格式校验经 @format-exempt 登记。',
+    },
+    {
+      id: 'TK036',
+      rule: {
+        any: [{ pattern: 'RegExp($$$ARGS)' }, { pattern: 'new RegExp($$$ARGS)' }],
+      },
+      message: '禁止构造正则匹配器；结构化解析优先，确需正则经 @format-exempt 登记。',
+    },
+  ]
   private static readonly repeatedSchema: Rule = {
     all: [
       {
@@ -186,20 +200,6 @@ export class StructuralRules {
         message: '对象 schema 必须挂在显式注解的声明上，对象结构必须落到具名契约。',
       },
     ]
-    const exemptableRules: FormatRule[] = [
-      {
-        id: 'TK035',
-        rule: { kind: 'regex' },
-        message: '禁止正则字面量；结构化解析优先，外部单行格式校验经 @format-exempt 登记。',
-      },
-      {
-        id: 'TK036',
-        rule: {
-          any: [{ pattern: 'RegExp($$$ARGS)' }, { pattern: 'new RegExp($$$ARGS)' }],
-        },
-        message: '禁止构造正则匹配器；结构化解析优先，确需正则经 @format-exempt 登记。',
-      },
-    ]
     for (const rule of rules) {
       for (const node of root.findAll({ rule: rule.rule })) {
         violations.push(
@@ -215,21 +215,7 @@ export class StructuralRules {
       sourceFile,
       StaticExemptionTag.Passthrough,
     )
-    for (const rule of exemptableRules) {
-      for (const node of root.findAll({ rule: rule.rule })) {
-        if (
-          formatExemptRanges.some(
-            (range: ReviewRange): boolean =>
-              node.range().start.index >= range.start && node.range().start.index < range.end,
-          )
-        ) {
-          continue
-        }
-        violations.push(
-          `${relativePath}:${String(node.range().start.line + 1)}:${String(node.range().start.column + 1)}: ${rule.id} ${rule.message}`,
-        )
-      }
-    }
+    violations.push(...StructuralRules.regexViolationsFromRoot(sourceFile, root))
     violations.push(
       ...StructuralRules.semanticViolations(
         sourceFile,
@@ -241,7 +227,48 @@ export class StructuralRules {
     return violations
   }
 
-  private static fallbackViolations(sourceFile: ts.SourceFile): string[] {
+  // @need implementation: impl-regex-scripts
+  public static regexViolations(sourceFile: ts.SourceFile): string[] {
+    const root: SgNode = parse(
+      sourceFile.fileName.endsWith('.tsx') ? Lang.Tsx : Lang.TypeScript,
+      sourceFile.text,
+    ).root()
+    return StructuralRules.regexViolationsFromRoot(sourceFile, root)
+  }
+
+  private static regexViolationsFromRoot(sourceFile: ts.SourceFile, root: SgNode): string[] {
+    const formatExemptRanges: readonly ReviewRange[] = StructuralRules.exemptRanges(
+      sourceFile,
+      StaticExemptionTag.Format,
+    )
+    const violations: string[] = []
+    for (const rule of StructuralRules.regexRules) {
+      for (const node of root.findAll({ rule: rule.rule })) {
+        if (
+          formatExemptRanges.some(
+            (range: ReviewRange): boolean =>
+              node.range().start.index >= range.start && node.range().start.index < range.end,
+          )
+        ) {
+          continue
+        }
+        violations.push(
+          sourceFile.fileName +
+            ':' +
+            String(node.range().start.line + 1) +
+            ':' +
+            String(node.range().start.column + 1) +
+            ': ' +
+            rule.id +
+            ' ' +
+            rule.message,
+        )
+      }
+    }
+    return violations
+  }
+  // @need implementation: impl-fallback
+  public static fallbackViolations(sourceFile: ts.SourceFile): string[] {
     const violations: string[] = []
     const report: (node: ts.Node, message: string) => void = (
       node: ts.Node,

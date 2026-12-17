@@ -90,3 +90,40 @@
    :implements: interpretation-governance-migration, design-audit-boundary
 
    `.githooks/check-index.mjs` 只从暂存树运行 `maker-tool check`。根 `package.json` 的 `npm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
+
+空值兜底检查
+------------
+
+.. source:: 加强 Toolkit 的 fallback 检查
+   :id: req-fallback-source
+   :status: approved
+
+   | 增强静态检查能力 把toolkit的fallback禁令加上 这个关键特性怎么坏了
+
+.. interpretation:: 受管实现与测试逐处登记空值兜底
+   :id: interpretation-fallback
+   :status: active
+   :implements: req-fallback-source
+
+   沿用 Toolkit 的 TK056。每个 ``??`` 或 ``??=`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
+
+.. design:: 脚本与 TypeScript 共用语法树规则
+   :id: design-fallback
+   :status: approved
+   :implements: interpretation-fallback
+
+   对检查服务收集的 JavaScript 脚本运行同一个 TK056 遍历，保留文件、行列和修正建议。已由 TypeScript 工程检查的文件只检查一次。
+
+.. implementation:: 检查服务统一调度 TK056
+   :id: impl-fallback
+   :status: approved
+   :implements: design-fallback
+
+   CheckService 分配文件，StyleInspection 调用 StructuralRules 中的空值兜底检查。
+
+.. verification:: 通过检查服务和 CLI 验证 TK056
+   :id: verification-fallback
+   :status: approved
+   :implements: impl-fallback, design-fallback
+
+   在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。

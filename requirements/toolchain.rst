@@ -366,3 +366,78 @@ Maker 工具链需求基线
    Comment:
    参考资料包括 [TypeScriptToLua `this` 参数指南](https://typescripttolua.github.io/docs/the-self-parameter/) 和[配置参考](https://typescripttolua.github.io/docs/configuration/)。
 
+强制可空检查
+------------
+
+.. source:: 清除所有赋值路径均有值的强制可空
+   :id: req-field-presence-source-maker
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 还有 针对不可空的字段或者变量的强行可空也不行 一切赋值路径都得出非空 还强行可空 就是垃圾 必须铲除
+
+.. interpretation:: 按符号汇总字段与变量的所有赋值
+   :id: interpretation-field-presence-maker
+   :status: active
+   :implements: req-field-presence-source-maker
+
+   字段或变量使用 ``Option`` 表达可空时，只要声明初始化及后续赋值的每条路径都可证明为 ``Some``，就报告冗余包装。任一路径可为空或来源不明时保留可空类型。追踪依赖真实 TypeScript 符号，不按同名标识符推断。
+
+.. design:: 使用项目类型检查器分析写入
+   :id: design-field-presence-maker
+   :status: approved
+   :implements: interpretation-field-presence-maker
+
+   TK057 在 TypeScript Program 层面合并字段初始化、属性及变量赋值、上下文类型的对象字面量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
+
+.. implementation:: 类型化检查服务报告 TK057
+   :id: impl-field-presence
+   :status: approved
+   :implements: design-field-presence-maker, impl-governance-checker
+
+   检查服务在各源文件局部检查之后，将 TK057 声明位置转换为文件、行、列诊断。
+
+.. verification:: 检查服务验证字段和变量的全路径有值规则
+   :id: verification-field-presence
+   :status: approved
+   :implements: impl-field-presence, design-field-presence-maker
+
+   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 Maker CLI 核对 TK057 诊断位置及失败状态码。
+
+正则滥用检查
+------------
+
+.. source:: 将滥用正则纳入禁止项
+   :id: req-regex-prohibition-source-maker
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 继续强化检查 把滥用正则计入禁止项
+
+.. interpretation:: 正则默认禁止并按需登记
+   :id: interpretation-regex-prohibition-maker
+   :status: active
+   :implements: req-regex-prohibition-source-maker
+
+   沿用 TK035 和 TK036。产品实现与工具脚本中的正则字面量和 RegExp 构造默认报告违规。确有外部单行格式校验需求时，按 Toolkit 的 ``@format-exempt`` 规则在所属声明逐处说明理由。测试源码沿用专门的正则使用规则。
+
+.. design:: 统一检查 TypeScript 与 JavaScript 实现
+   :id: design-regex-scripts-maker
+   :status: approved
+   :implements: interpretation-regex-prohibition-maker
+
+   TypeScript 沿用根静态结构检查，JavaScript 实现脚本调用同一组 TK035/TK036 语法规则。正则与构造器各自输出规则编号、路径、行列，豁免仅覆盖所属声明。
+
+.. implementation:: JavaScript 实现脚本执行 TK035 与 TK036
+   :id: impl-regex-scripts
+   :status: approved
+   :implements: design-regex-scripts-maker, impl-governance-checker
+
+   StyleInspection 对非测试脚本调用 StructuralRules.regexViolations，并保留 Toolkit 的逐声明格式豁免。
+
+.. verification:: 脚本正则违规可定位且豁免只覆盖所属声明
+   :id: verification-regex-scripts
+   :status: approved
+   :implements: impl-regex-scripts, design-regex-scripts-maker
+
+   CLI 回归验证 JavaScript 脚本中的正则字面量和 RegExp 构造分别触发 TK035/TK036，字符串和注释不触发，带理由的所属声明豁免有效。

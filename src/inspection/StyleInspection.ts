@@ -84,7 +84,19 @@ export class StyleInspection {
     if (implementation && valid) this.results.findings.push(...this.complexity.check(syntax, ''))
   }
 
-  public async lint(file: string, text: string): Promise<boolean> {
+  // @need implementation: impl-fallback
+  public async inspectScript(file: string, text: string): Promise<void> {
+    const syntax: ts.SourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+    for (const issue of [
+      ...StructuralRules.fallbackViolations(syntax),
+      ...(!StyleInspection.isTest(file) ? StructuralRules.regexViolations(syntax) : []),
+    ]) {
+      this.reportIssue(file, issue)
+    }
+    await this.lint(file, text)
+  }
+
+  private async lint(file: string, text: string): Promise<boolean> {
     const messages: Linter.LintMessage[] = this.linter.verify(text, this.config, {
       filename: join(this.root, file),
     })

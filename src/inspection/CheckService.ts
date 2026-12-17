@@ -3,6 +3,7 @@ import ts from 'typescript'
 import { ArchitectureRules } from './ArchitectureRules.ts'
 import { Diagnostics, type Diagnostic } from './Diagnostic.ts'
 import { StyleInspection } from './StyleInspection.ts'
+import { FieldPresence } from './rules/FieldPresence.ts'
 import type { SourcePackage } from './rules/StructuralRules.ts'
 
 export interface CheckResult {
@@ -45,8 +46,7 @@ export class CheckService {
     for (const error of errors) results.compiler(error)
     if (Option.isSome(program)) {
       for (const error of ts.getPreEmitDiagnostics(program.value)) results.compiler(error)
-      const scripts: ReadonlyMap<string, string> = this.projects.scripts(root)
-      files = await this.inspect(root, program.value, results, gameEntry, scripts)
+      files = await this.inspect(root, program.value, results, gameEntry)
     }
     results.findings.sort((a: Diagnostic, b: Diagnostic): number => {
       if (a.file !== b.file) return a.file.localeCompare(b.file)
@@ -62,7 +62,6 @@ export class CheckService {
     program: ts.Program,
     results: Diagnostics,
     gameEntry: Option.Option<string>,
-    scripts: ReadonlyMap<string, string>,
   ): Promise<number> {
     const architecture: ArchitectureRules = new ArchitectureRules(results)
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -85,6 +84,23 @@ export class CheckService {
       })
     }
     architecture.check(gameEntry)
+    // @need implementation: impl-field-presence
+    for (const field of FieldPresence.check(program, sources)) {
+      const source: ts.SourceFile = field.getSourceFile()
+      const { line, character }: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
+        field.getStart(source),
+      )
+      results.findings.push({
+        file: results.path(source.fileName),
+        line: line + 1,
+        column: character + 1,
+        rule: 'TK057',
+        message: '所有赋值都能证明非空时，删除字段或变量上的冗余 Option 包装。',
+      })
+    }
+    // @need implementation: impl-fallback
+    const scripts: Map<string, string> = new Map(this.projects.scripts(root))
+    for (const file of files) scripts.delete(file)
     const style: StyleInspection = new StyleInspection(
       root,
       program,
@@ -94,7 +110,7 @@ export class CheckService {
     )
     for (const source of sources) await style.inspect(source)
     style.checkVocabulary()
-    for (const [file, text] of scripts) await style.lint(file, text)
+    for (const [file, text] of scripts) await style.inspectScript(file, text)
     results.findings.push(...this.clones.scan(root, [...files, ...scripts.keys()]))
     return files.length + scripts.size
   }

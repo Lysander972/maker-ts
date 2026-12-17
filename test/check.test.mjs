@@ -13,7 +13,7 @@ import samples from './fixtures/quillkit.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject(), new CloneScanner())
 
-function project(t, files) {
+function project(t, files, compilerOptions = {}) {
   mkdirSync('.tmp', { recursive: true })
   const root = mkdtempSync(resolve('.tmp/check-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
@@ -28,6 +28,7 @@ function project(t, files) {
         allowImportingTsExtensions: true,
         skipLibCheck: true,
         types: ['node'],
+        ...compilerOptions,
       },
       include: ['src'],
     }),
@@ -137,6 +138,132 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   )
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(JSON.parse(cli.stdout), report)
+})
+
+// @need verification: verification-regex-scripts
+test('TK035 and TK036 cover implementation scripts with declaration-scoped format exemptions', async (t) => {
+  const root = project(t, { 'main.ts': 'export const value = 1\n' })
+  writeFileSync(
+    join(root, 'config.cjs'),
+    `const pattern = /foo/
+const direct = RegExp('foo')
+const constructed = new RegExp('foo')
+/** @format-exempt 外部协议要求验证固定单行格式。 */
+function requiredMatcher() {
+  return /bar/.test(value)
+}
+const text = 'RegExp(/foo/)'
+`,
+  )
+  const cli = spawnSync(
+    process.execPath,
+    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(cli.status, 1, cli.stderr)
+  assert.deepEqual(
+    JSON.parse(cli.stdout)
+      .diagnostics.filter((d) => d.rule === 'TK035' || d.rule === 'TK036')
+      .map((d) => [d.rule, d.file, d.line]),
+    [
+      ['TK035', 'config.cjs', 1],
+      ['TK036', 'config.cjs', 2],
+      ['TK036', 'config.cjs', 3],
+    ],
+  )
+})
+
+test('TK057 rejects fields and variables wrapped as nullable when every write is present', async (t) => {
+  const root = project(
+    t,
+    {
+      'model.ts': `import { Option as O } from 'effect'
+export class Fixed {
+  public value: O.Option<number>
+  public constructor(flag: boolean) {
+    const one = O.some(1)
+    this.value = flag ? one : O.fromNullishOr(2)
+  }
+}
+export class Changing {
+  public value: O.Option<number> = O.some(1)
+  public clear(): void { this.value = O.none() }
+}
+export interface Row { readonly key: O.Option<string> }
+export const row: Row = { key: O.some('a') }
+export const input: O.Option<string> = O.fromUndefinedOr(new Map<string, string>().get('x'))
+export let selection: O.Option<number> = O.some(1)
+selection = O.some(2)
+`,
+      'writer.ts': `import { Option as O } from 'effect'
+import { Fixed } from './model.ts'
+export function update(instance: Fixed): void { instance.value = O.some(3) }
+`,
+    },
+    { strictPropertyInitialization: false },
+  )
+  const cli = spawnSync(
+    process.execPath,
+    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(cli.status, 1, cli.stderr)
+  assert.deepEqual(
+    JSON.parse(cli.stdout)
+      .diagnostics.filter((d) => d.rule === 'TK057')
+      .map((d) => [d.file, d.line, d.column]),
+    [
+      ['src/model.ts', 3, 3],
+      ['src/model.ts', 5, 11],
+      ['src/model.ts', 13, 24],
+      ['src/model.ts', 16, 12],
+    ],
+  )
+})
+
+test('TK056 checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
+  const root = project(
+    t,
+    {
+      'main.ts': 'export const name = process.env.NAME ?? "guest"\n',
+      'sample.js': 'value ??= initial\n',
+    },
+    { allowJs: true },
+  )
+  mkdirSync(join(root, 'test'))
+  writeFileSync(
+    join(root, 'test/sample.test.mjs'),
+    `/** @fallback 首次读取时初始化缓存。 */
+function read() {
+  cache ??= initial
+  return cache ?? empty
+}
+/** @fallback 外层缺少名称时使用公开名称。 */
+function outer() {
+  const nested = () => label ?? name
+  return label ?? nested()
+}
+`,
+  )
+  writeFileSync(join(root, 'config.cjs'), 'const text = "a ?? b"\nmodule.exports = a ?? b\n')
+  const cli = spawnSync(
+    process.execPath,
+    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  const report = JSON.parse(cli.stdout)
+  assert.deepEqual(
+    report.diagnostics.filter((d) => d.rule === 'TK056').map((d) => [d.file, d.line, d.column]),
+    [
+      ['config.cjs', 2, 20],
+      ['src/main.ts', 1, 38],
+      ['src/sample.js', 1, 7],
+      ['test/sample.test.mjs', 4, 16],
+      ['test/sample.test.mjs', 8, 30],
+    ],
+  )
+  assert.equal(report.files, 4)
+  assert.equal(cli.status, 1, cli.stderr)
 })
 
 test('missing entry and missing config surface diagnostics', async (t) => {
