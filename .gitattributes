@@ -1,0 +1,2 @@
+/.githooks/pre-commit text eol=lf
+/src/bootstrap/main.ts text eol=lf

@@ -1,0 +1,351 @@
+import tseslint from 'typescript-eslint'
+import unicorn from 'eslint-plugin-unicorn'
+import sonarjs from 'eslint-plugin-sonarjs'
+import eslintComments from '@eslint-community/eslint-plugin-eslint-comments'
+import { defineConfig } from 'eslint/config'
+import type { Linter } from 'eslint'
+import { RegexConfigurationRules, TestEvidenceRules, UnionTypeRules } from './StructuralRules.ts'
+import { BackgroundProcess } from './BackgroundProcess.ts'
+import { TestFileIsolation } from './TestFileIsolation.ts'
+import { ServiceConstruction } from './ServiceConstruction.ts'
+
+interface RestrictedSelector {
+  readonly selector: string
+  readonly message: string
+}
+
+/** @anchor java-style-config */
+export class CodebaseConfiguration {
+  private static readonly testFileIsolation: Linter.Config = {
+    languageOptions: { parser: tseslint.parser },
+    plugins: {
+      'toolkit-test-files': {
+        meta: { name: 'toolkit-test-files', version: '1' },
+        rules: { isolation: TestFileIsolation.rule },
+      },
+    },
+    rules: { 'toolkit-test-files/isolation': 'error' },
+  }
+
+  private static readonly restrictedGlobals: readonly string[] = [
+    'require',
+    'module',
+    'exports',
+    '__dirname',
+    '__filename',
+  ]
+  private static readonly staticOopGlobals: readonly string[] = [
+    ...CodebaseConfiguration.restrictedGlobals,
+    'Reflect',
+    'Proxy',
+    'Function',
+  ]
+
+  private constructor() {}
+
+  /** @anchor java-style-config */
+  public static create(
+    implementationRelativePaths: readonly string[],
+    testRelativePaths: readonly string[],
+    typeInformation: Linter.ParserOptions,
+  ): Linter.Config[] {
+    const bareErrors: readonly string[] = [
+      'Error',
+      'AggregateError',
+      'EvalError',
+      'RangeError',
+      'ReferenceError',
+      'SyntaxError',
+      'TypeError',
+      'URIError',
+    ]
+    const exportedDeclarations: RestrictedSelector = {
+      selector:
+        'ExportNamedDeclaration:not([declaration.type="ClassDeclaration"]):not([declaration.type="TSInterfaceDeclaration"]):not([declaration.type="TSEnumDeclaration"]):not([declaration.type="TSTypeAliasDeclaration"])',
+      message: '直接导出 class、interface、enum 或 type 别名。',
+    }
+    const standaloneFunction: RestrictedSelector = {
+      selector: 'FunctionDeclaration',
+      message: '函数行为放入类方法。',
+    }
+    const predicate: RestrictedSelector = {
+      selector: 'TSTypePredicate',
+      message: '禁止类型谓词 is，类型判断使用 instanceof 或结构化解析。',
+    }
+    const typeAssertion: RestrictedSelector = {
+      selector: 'TSAsExpression',
+      message: '禁止 as 断言；用显式类型、schema 收窄或受检工厂表达。',
+    }
+    const restrictedSyntax: ['error', ...object[]] = [
+      'error',
+      typeAssertion,
+      predicate,
+      {
+        selector: 'Identifier[optional=true]',
+        message: '禁止可选形参；缺省语义经 Option 或显式重载表达。',
+      },
+      {
+        selector: 'TSPropertySignature[optional=true], TSMethodSignature[optional=true]',
+        message: '禁止可选成员；可空语义经 Option 字段表达。',
+      },
+      {
+        selector: 'TSUndefinedKeyword',
+        message: '类型注解禁止 undefined；可空语义经 Option 包装表达。',
+      },
+      {
+        selector:
+          'PropertyDefinition[accessibility!="private"][readonly!=true], TSParameterProperty[accessibility!="private"][readonly!=true]',
+        message: '可变状态必须私有；对外字段必须只读。',
+      },
+      {
+        selector:
+          ':matches(FunctionExpression, ArrowFunctionExpression, TSMethodSignature, TSFunctionType) > Identifier.params > TSTypeAnnotation > TSArrayType',
+        message: '数组输入必须使用 readonly 数组。',
+      },
+      {
+        selector:
+          ':matches(FunctionExpression, ArrowFunctionExpression, TSMethodSignature, TSFunctionType) > Identifier.params > TSTypeAnnotation > TSTypeReference' +
+          CodebaseConfiguration.attributes(['typeName.name'], ['Array', 'Map', 'Set']),
+        message: '集合输入必须使用 ReadonlyArray、ReadonlyMap 或 ReadonlySet。',
+      },
+      {
+        selector:
+          'Program > :not(ImportDeclaration):not(ClassDeclaration):not(TSInterfaceDeclaration):not(TSEnumDeclaration):not(TSTypeAliasDeclaration):not(ExportNamedDeclaration)',
+        message: '顶层只允许 import、class、interface、enum、type 别名。',
+      },
+      exportedDeclarations,
+      standaloneFunction,
+    ]
+    const namedFailure: object = {
+      selector: [
+        ':matches(NewExpression, CallExpression)' +
+          CodebaseConfiguration.attributes(['callee.name'], bareErrors),
+        'MemberExpression' +
+          CodebaseConfiguration.attributes(
+            ['object.name'],
+            ['globalThis', 'global', 'window', 'self'],
+          ) +
+          CodebaseConfiguration.attributes(['property.name', 'property.value'], bareErrors),
+        'VariableDeclarator' + CodebaseConfiguration.attributes(['init.name'], bareErrors),
+      ].join(', '),
+      message: '使用可按类型或代码识别的具名异常，并将诊断信息、上下文及原始原因分字段保存。',
+    }
+    const rules: Linter.RulesRecord = {
+      'no-var': 'error',
+      'eslint-comments/no-use': ['error', { allow: ['eslint-disable-next-line'] }],
+      'eslint-comments/no-restricted-disable': [
+        'error',
+        '*',
+        '!no-restricted-properties',
+        '!toolkit-regex',
+        'toolkit-regex/*',
+        '!toolkit-regex/configuration',
+        '!toolkit-test-regex',
+        'toolkit-test-regex/*',
+        '!toolkit-test-regex/usage',
+      ],
+      'eslint-comments/require-description': 'error',
+      'no-param-reassign': ['error', { props: true }],
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/prefer-readonly': 'error',
+      ...Object.fromEntries(
+        [
+          'no-eval',
+          'no-constant-binary-expression',
+          'no-duplicate-case',
+          'no-fallthrough',
+          'no-unsafe-finally',
+          'no-unreachable',
+          'no-unreachable-loop',
+          'no-unsafe-negation',
+          'no-self-assign',
+          'no-self-compare',
+          'no-sequences',
+        ].map((name: string): readonly [string, 'error'] => [name, 'error']),
+      ),
+      'no-implicit-coercion': ['error', { boolean: false }],
+      'no-new-wrappers': 'error',
+      'no-promise-executor-return': 'error',
+      'array-callback-return': 'error',
+      'no-loss-of-precision': 'error',
+      'no-compare-neg-zero': 'error',
+      '@typescript-eslint/require-array-sort-compare': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
+      '@typescript-eslint/no-unsafe-enum-comparison': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true },
+      ],
+      'no-template-curly-in-string': 'error',
+      eqeqeq: ['error', 'always'],
+      '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'explicit' }],
+      '@typescript-eslint/explicit-function-return-type': [
+        'error',
+        { allowExpressions: false, allowTypedFunctionExpressions: false },
+      ],
+      '@typescript-eslint/typedef': [
+        'error',
+        {
+          parameter: true,
+          arrowParameter: true,
+          memberVariableDeclaration: true,
+          variableDeclaration: true,
+          arrayDestructuring: true,
+          objectDestructuring: true,
+        },
+      ],
+      '@typescript-eslint/no-extraneous-class': ['error', { allowStaticOnly: true }],
+      '@typescript-eslint/no-invalid-void-type': ['error', { allowAsThisParameter: true }],
+      'no-restricted-globals': ['error', ...CodebaseConfiguration.restrictedGlobals],
+      '@typescript-eslint/strict-boolean-expressions': [
+        'error',
+        {
+          allowAny: false,
+          allowString: false,
+          allowNumber: false,
+          allowNullableObject: false,
+          allowNullableBoolean: false,
+          allowNullableString: false,
+          allowNullableNumber: false,
+        },
+      ],
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      'unicorn/no-useless-collection-argument': 'error',
+      'unicorn/no-unnecessary-string-trim': 'error',
+      'unicorn/prefer-string-slice': 'error',
+      'unicorn/prefer-code-point': 'error',
+      'unicorn/no-hex-escape': 'error',
+      'unicorn/escape-case': 'error',
+      'unicorn/throw-new-error': 'error',
+      'unicorn/no-instanceof-array': 'error',
+      'no-restricted-syntax': restrictedSyntax,
+    }
+    const configuration: Linter.Config[] = [
+      {
+        linterOptions: {
+          reportUnusedDisableDirectives: 'error',
+          reportUnusedInlineConfigs: 'error',
+        },
+      },
+      ...tseslint.configs.strictTypeChecked,
+      {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        languageOptions: {
+          parserOptions: {
+            ...typeInformation,
+          },
+        },
+      },
+      {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        plugins: { sonarjs, 'eslint-comments': eslintComments },
+        rules,
+      },
+      CodebaseConfiguration.production(implementationRelativePaths),
+      {
+        files: [...implementationRelativePaths],
+        plugins: {
+          'toolkit-construction': { rules: { factory: ServiceConstruction.rule } },
+        },
+        rules: { 'toolkit-construction/factory': 'error' },
+      },
+      {
+        files: [...implementationRelativePaths],
+        plugins: {
+          'toolkit-structure': {
+            meta: { name: 'maker-structure', version: '1' },
+            rules: { 'list-subscript': UnionTypeRules.listSubscript },
+          },
+        },
+        rules: { 'toolkit-structure/list-subscript': 'error' },
+      } satisfies Linter.Config,
+
+      {
+        ...tseslint.configs.disableTypeChecked,
+        files: ['**/*.{js,mjs,cjs}'],
+        linterOptions: { noInlineConfig: true },
+      },
+      {
+        files: ['**/*.{ts,tsx,mts,cts,js,mjs,cjs}'],
+        plugins: { unicorn, 'toolkit-process': { rules: { background: BackgroundProcess.rule } } },
+        rules: {
+          'toolkit-process/background': 'error',
+          'unicorn/prefer-structured-clone': 'error',
+        },
+      },
+      {
+        files: ['src/inspection/rules/CodebaseConfiguration.ts'],
+        plugins: {
+          'toolkit-regex': { rules: { configuration: RegexConfigurationRules.lintRegex } },
+        },
+        rules: { 'toolkit-regex/configuration': 'error' },
+      },
+      {
+        files: [...testRelativePaths],
+        plugins: {
+          sonarjs,
+          toolkit: { rules: { 'test-evidence': TestEvidenceRules.testEvidence } },
+          'toolkit-test-regex': { rules: { usage: RegexConfigurationRules.lintTestRegex } },
+        },
+        rules: {
+          'sonarjs/no-trivial-assertions': 'error',
+          'toolkit/test-evidence': 'error',
+          'toolkit-test-regex/usage': 'error',
+        },
+      },
+      {
+        files: [...implementationRelativePaths],
+        rules: {
+          'no-restricted-syntax': [...restrictedSyntax, namedFailure],
+        },
+      },
+    ]
+    if (testRelativePaths.length > 0)
+      configuration.push({
+        files: [...testRelativePaths],
+        ...CodebaseConfiguration.testFileIsolation,
+      })
+    return defineConfig(
+      configuration.filter((entry: Linter.Config): boolean => entry.files?.length !== 0),
+    )
+  }
+  private static attributes(paths: readonly string[], names: readonly string[]): string {
+    return (
+      ':matches(' +
+      paths
+        .flatMap((path: string): string[] =>
+          names.map((name: string): string => `[${path}=${JSON.stringify(name)}]`),
+        )
+        .join(', ') +
+      ')'
+    )
+  }
+  private static production(implementationRelativePaths: readonly string[]): Linter.Config {
+    return {
+      files: [...implementationRelativePaths],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          { checkGlobalObject: true, globals: [...CodebaseConfiguration.staticOopGlobals] },
+        ],
+        'no-empty': ['error', { allowEmptyCatch: false }],
+        'no-useless-catch': 'error',
+        'preserve-caught-error': [
+          'error',
+          {
+            requireCatchParameter: true,
+          },
+        ],
+        'unicorn/no-useless-fallback-in-spread': 'error',
+        'sonarjs/no-ignored-exceptions': 'error',
+        'sonarjs/no-dead-store': 'error',
+        'sonarjs/no-duplicated-branches': 'error',
+        'sonarjs/no-all-duplicated-branches': 'error',
+        'sonarjs/no-identical-functions': 'error',
+      },
+    }
+  }
+}

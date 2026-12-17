@@ -1,0 +1,100 @@
+import { Option } from 'effect'
+import ts from 'typescript'
+import { ArchitectureRules } from './ArchitectureRules.ts'
+import { Diagnostics, type Diagnostic } from './Diagnostic.ts'
+import { StyleInspection } from './StyleInspection.ts'
+import type { SourcePackage } from './rules/StructuralRules.ts'
+
+export interface CheckResult {
+  readonly files: number
+  readonly diagnostics: readonly Diagnostic[]
+}
+
+export interface Project {
+  readonly program: Option.Option<ts.Program>
+  readonly errors: readonly ts.Diagnostic[]
+}
+
+export interface ProjectReader {
+  read(root: string): Project
+  packages(root: string, files: readonly string[]): readonly SourcePackage[]
+  scripts(root: string): ReadonlyMap<string, string>
+}
+
+export interface CloneInspection {
+  scan(root: string, files: readonly string[]): readonly Diagnostic[]
+}
+
+export class CheckService {
+  private readonly projects: ProjectReader
+  private readonly clones: CloneInspection
+
+  public constructor(projects: ProjectReader, clones: CloneInspection) {
+    this.projects = projects
+    this.clones = clones
+  }
+
+  public async check(
+    root: string,
+    gameEntry: Option.Option<string> = Option.none(),
+  ): Promise<CheckResult> {
+    const results: Diagnostics = new Diagnostics(root)
+    const { program, errors }: Project = this.projects.read(root)
+    let files: number = 0
+    for (const error of errors) results.compiler(error)
+    if (Option.isSome(program)) {
+      for (const error of ts.getPreEmitDiagnostics(program.value)) results.compiler(error)
+      const scripts: ReadonlyMap<string, string> = this.projects.scripts(root)
+      files = await this.inspect(root, program.value, results, gameEntry, scripts)
+    }
+    results.findings.sort((a: Diagnostic, b: Diagnostic): number => {
+      if (a.file !== b.file) return a.file.localeCompare(b.file)
+      if (a.line !== b.line) return a.line - b.line
+      if (a.column !== b.column) return a.column - b.column
+      return a.rule.localeCompare(b.rule)
+    })
+    return { files, diagnostics: results.findings }
+  }
+
+  private async inspect(
+    root: string,
+    program: ts.Program,
+    results: Diagnostics,
+    gameEntry: Option.Option<string>,
+    scripts: ReadonlyMap<string, string>,
+  ): Promise<number> {
+    const architecture: ArchitectureRules = new ArchitectureRules(results)
+    const checker: ts.TypeChecker = program.getTypeChecker()
+    const sources: ts.SourceFile[] = []
+    for (const source of program.getSourceFiles()) {
+      if (source.isDeclarationFile) continue
+      architecture.collect(source, checker)
+      if (!program.isSourceFileFromExternalLibrary(source)) sources.push(source)
+    }
+    const files: string[] = sources.map((source: ts.SourceFile): string =>
+      results.path(source.fileName),
+    )
+    if (Option.isSome(gameEntry) && !files.includes(gameEntry.value)) {
+      results.findings.push({
+        file: gameEntry.value,
+        line: 1,
+        column: 1,
+        rule: 'MK004',
+        message: '游戏入口不在当前 TS 工程中，请检查入口路径和 tsconfig.json。',
+      })
+    }
+    architecture.check(gameEntry)
+    const style: StyleInspection = new StyleInspection(
+      root,
+      program,
+      [...files, ...scripts.keys()],
+      this.projects.packages(root, files),
+      results,
+    )
+    for (const source of sources) await style.inspect(source)
+    style.checkVocabulary()
+    for (const [file, text] of scripts) await style.lint(file, text)
+    results.findings.push(...this.clones.scan(root, [...files, ...scripts.keys()]))
+    return files.length + scripts.size
+  }
+}
