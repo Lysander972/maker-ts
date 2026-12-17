@@ -1,6 +1,6 @@
 # Maker Tool
 
-按 [Maker Agent 工作流设计](docs/Maker-Agent-工作流设计.md) 分批迁移 QuillKit。阶段 0 已落地通用风格检查、CLI、暂存区钩子和 CI。
+按 [OpenFastTrace 需求基线](requirements/requirements.md) 分阶段交付 Maker 工具链。阶段 0 已落地通用风格检查、CLI、暂存区钩子和 CI。
 
 TapTap Maker MCP 初始化的游戏项目集中放在 [`workspaces/`](workspaces/README.md)，与工具链源码隔离。
 
