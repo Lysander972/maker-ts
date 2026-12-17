@@ -1,5 +1,5 @@
 import { Option } from 'effect'
-// QuillKit ArchitectureReachability, retaining the shortest import chain for diagnostics.
+
 export class ArchitectureReachability {
   private readonly successors: Map<string, Set<string>> = new Map<string, Set<string>>()
 

@@ -17,7 +17,7 @@ export class ServiceConstruction {
   private constructor() {}
 
   public static readonly rule: Rule.RuleModule = {
-    meta: { schema: [], messages: { construction: 'TK045 {{message}}' } },
+    meta: { schema: [], messages: { construction: 'MK045 {{message}}' } },
     create(context: Rule.RuleContext): Rule.RuleListener {
       const { program, source }: ESLintTypeSource = TypeScriptPrograms.fromParser(context)
       return {

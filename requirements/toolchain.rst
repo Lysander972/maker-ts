@@ -292,7 +292,7 @@ Maker 工具链需求基线
    :status: approved
    :implements: req-toolchain-self-hosting-1
 
-   盘点 `C:\Toolkit-workspace\Toolkit` 中现有的检查器、启动路径、依赖、资源、并发、缓存、临时文件、CI、语言风格、失败处理和测试约束。将适用于 Maker 的通用工程规则迁移到 CLI、声明生成器、编译器适配器和工作区模板。规则按适用范围落地，使用正例和反例验证关键行为。规则迁移不要求建立全局强制审计一致性门禁，审计只在变更风险、发布或用户明确要求时执行。生成的 SDK 数据通过结构和覆盖率测试验证。
+   CLI、声明生成器、编译器适配器和工作区模板共用 Maker 工程规则。通过正反例验证依赖边界、资源、并发、缓存、临时文件、CI、语言风格和失败处理。按需运行需求审计。生成的 SDK 数据通过结构和覆盖率测试验证。
 
 .. design:: Maker 事实与 SDK 同步
    :id: dsn-maker-facts-and-sdk-1
@@ -388,21 +388,21 @@ Maker 工具链需求基线
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   TK057 在 TypeScript Program 层面合并字段初始化、属性及变量赋值、上下文类型的对象字面量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
+   MK057 在 TypeScript Program 层面合并字段初始化、属性及变量赋值、上下文类型的对象字面量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
 
-.. implementation:: 类型化检查服务报告 TK057
+.. implementation:: 类型化检查服务报告 MK057
    :id: impl-field-presence
    :status: approved
    :implements: design-field-presence-maker, impl-governance-checker
 
-   检查服务在各源文件局部检查之后，将 TK057 声明位置转换为文件、行、列诊断。
+   检查服务在各源文件局部检查之后，将 MK057 声明位置转换为文件、行、列诊断。
 
 .. verification:: 检查服务验证字段和变量的全路径有值规则
    :id: verification-field-presence
    :status: approved
    :implements: impl-field-presence, design-field-presence-maker
 
-   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 Maker CLI 核对 TK057 诊断位置及失败状态码。
+   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 Maker CLI 核对 MK057 诊断位置及失败状态码。
 
 正则滥用检查
 ------------
@@ -419,28 +419,28 @@ Maker 工具链需求基线
    :status: active
    :implements: req-regex-prohibition-source-maker
 
-   沿用 TK035 和 TK036。产品实现与工具脚本中的正则字面量和 RegExp 构造默认报告违规。确有外部单行格式校验需求时，按 Toolkit 的 ``@format-exempt`` 规则在所属声明逐处说明理由。测试源码沿用专门的正则使用规则。
+   沿用 MK035 和 MK036。产品实现与工具脚本中的正则字面量和 RegExp 构造默认报告违规。确有外部单行格式校验需求时，按 ``@format-exempt`` 规则在所属声明逐处说明理由。测试源码沿用专门的正则使用规则。
 
 .. design:: 统一检查 TypeScript 与 JavaScript 实现
    :id: design-regex-scripts-maker
    :status: approved
    :implements: interpretation-regex-prohibition-maker
 
-   TypeScript 沿用根静态结构检查，JavaScript 实现脚本调用同一组 TK035/TK036 语法规则。正则与构造器各自输出规则编号、路径、行列，豁免仅覆盖所属声明。
+   TypeScript 沿用根静态结构检查，JavaScript 实现脚本调用同一组 MK035/MK036 语法规则。正则与构造器各自输出规则编号、路径、行列，豁免仅覆盖所属声明。
 
-.. implementation:: JavaScript 实现脚本执行 TK035 与 TK036
+.. implementation:: JavaScript 实现脚本执行 MK035 与 MK036
    :id: impl-regex-scripts
    :status: approved
    :implements: design-regex-scripts-maker, impl-governance-checker
 
-   StyleInspection 对非测试脚本调用 StructuralRules.regexViolations，并保留 Toolkit 的逐声明格式豁免。
+   StyleInspection 对非测试脚本调用 StructuralRules.regexViolations，按所属声明核对格式豁免。
 
 .. verification:: 脚本正则违规可定位且豁免只覆盖所属声明
    :id: verification-regex-scripts
    :status: approved
    :implements: impl-regex-scripts, design-regex-scripts-maker
 
-   CLI 回归验证 JavaScript 脚本中的正则字面量和 RegExp 构造分别触发 TK035/TK036，字符串和注释不触发，带理由的所属声明豁免有效。
+   CLI 回归验证 JavaScript 脚本中的正则字面量和 RegExp 构造分别触发 MK035/MK036，字符串和注释不触发，带理由的所属声明豁免有效。
 
 Maker 声明与自包含初始化
 ------------------------

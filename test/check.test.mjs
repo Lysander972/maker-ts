@@ -9,7 +9,8 @@ import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { Option } from 'effect'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { StructuralRules, UnionTypeRules } from '../src/inspection/rules/StructuralRules.ts'
-import samples from './fixtures/quillkit.json' with { type: 'json' }
+import { ArchitectureReachability } from '../src/inspection/ArchitectureReachability.ts'
+import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject(), new CloneScanner())
 
@@ -41,7 +42,20 @@ function project(t, files, compilerOptions = {}) {
   return root
 }
 
-test('QuillKit baseline matches rule IDs and multiplicities for all source examples', () => {
+// @need verification: verification-maker-naming
+test('cyclic imports retain the shortest path to each reachable file', () => {
+  const graph = new ArchitectureReachability()
+  graph.connect('entry', 'relay')
+  graph.connect('relay', 'cli')
+  graph.connect('cli', 'relay')
+  graph.connect('entry', 'cli')
+  graph.connect('cli', 'native')
+  const previous = graph.expand('entry')
+  assert.deepEqual([...previous.keys()].sort(), ['cli', 'entry', 'native', 'relay'])
+  assert.deepEqual(ArchitectureReachability.path(previous, 'native'), ['entry', 'cli', 'native'])
+})
+
+test('structural checks match expected rule IDs and counts for all source examples', () => {
   assert.equal(samples.length, 107)
   for (const [text, expected] of samples) {
     const source = ts.createSourceFile('src/sample.ts', text, ts.ScriptTarget.Latest, true)
@@ -71,7 +85,7 @@ test('type-only edges do not create cycles or pull CLI native dependencies into 
   })
 })
 
-test('Maker project cases keep game-runtime checks separate from the QuillKit baseline', async () => {
+test('game entry checks report dependencies reachable from Maker projects', async () => {
   const root = resolve('test/fixtures/maker-projects/node-module-reachable')
   const report = await service.check(root, Option.some('src/main.ts'))
   assert.deepEqual(
@@ -123,12 +137,12 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   const report = await service.check(root)
   assert.deepEqual(
     report.diagnostics
-      .filter((d) => d.rule.startsWith('TK') || d.rule.startsWith('TS'))
+      .filter((d) => d.rule.startsWith('MK') || d.rule.startsWith('TS'))
       .map((d) => [d.rule, d.line, d.column]),
     [
       ['TS2322', 1, 7],
-      ['TK027', 2, 1],
-      ['TK030', 3, 3],
+      ['MK027', 2, 1],
+      ['MK030', 3, 3],
     ],
   )
   const cli = spawnSync(
@@ -141,7 +155,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
 })
 
 // @need verification: verification-regex-scripts
-test('TK035 and TK036 cover implementation scripts with declaration-scoped format exemptions', async (t) => {
+test('MK035 and MK036 cover implementation scripts with declaration-scoped format exemptions', async (t) => {
   const root = project(t, { 'main.ts': 'export const value = 1\n' })
   writeFileSync(
     join(root, 'config.cjs'),
@@ -163,17 +177,17 @@ const text = 'RegExp(/foo/)'
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(
     JSON.parse(cli.stdout)
-      .diagnostics.filter((d) => d.rule === 'TK035' || d.rule === 'TK036')
+      .diagnostics.filter((d) => d.rule === 'MK035' || d.rule === 'MK036')
       .map((d) => [d.rule, d.file, d.line]),
     [
-      ['TK035', 'config.cjs', 1],
-      ['TK036', 'config.cjs', 2],
-      ['TK036', 'config.cjs', 3],
+      ['MK035', 'config.cjs', 1],
+      ['MK036', 'config.cjs', 2],
+      ['MK036', 'config.cjs', 3],
     ],
   )
 })
 
-test('TK057 rejects fields and variables wrapped as nullable when every write is present', async (t) => {
+test('MK057 rejects fields and variables wrapped as nullable when every write is present', async (t) => {
   const root = project(
     t,
     {
@@ -210,7 +224,7 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(
     JSON.parse(cli.stdout)
-      .diagnostics.filter((d) => d.rule === 'TK057')
+      .diagnostics.filter((d) => d.rule === 'MK057')
       .map((d) => [d.file, d.line, d.column]),
     [
       ['src/model.ts', 3, 3],
@@ -221,7 +235,7 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
   )
 })
 
-test('TK056 checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
+test('MK056 checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
   const root = project(
     t,
     {
@@ -253,7 +267,7 @@ function outer() {
   )
   const report = JSON.parse(cli.stdout)
   assert.deepEqual(
-    report.diagnostics.filter((d) => d.rule === 'TK056').map((d) => [d.file, d.line, d.column]),
+    report.diagnostics.filter((d) => d.rule === 'MK056').map((d) => [d.file, d.line, d.column]),
     [
       ['config.cjs', 2, 20],
       ['src/main.ts', 1, 38],
@@ -345,12 +359,12 @@ assert.equal(text, text)
     'no-var',
     '@typescript-eslint/typedef',
     '@typescript-eslint/no-unsafe-type-assertion',
-    'toolkit-construction/factory',
-    'TK051',
-    'toolkit-process/background',
-    'toolkit/test-evidence',
+    'maker-construction/factory',
+    'MK051',
+    'maker-process/background',
+    'maker/test-evidence',
     'sonarjs/cognitive-complexity',
-    'TK035',
+    'MK035',
     'duplicate-knowledge',
     'jscpd',
     'prettier',

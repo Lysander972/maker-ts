@@ -33,7 +33,7 @@ export class CheckedExceptionRules {
               file: source.fileName,
               line: position.line + 1,
               column: position.character + 1,
-              rule: 'TK051',
+              rule: 'MK051',
               message: '缺少覆盖所抛出异常的 JSDoc @throws 契约。',
             })
           }

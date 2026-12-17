@@ -2,7 +2,7 @@
 
 此目录保存以 Maker 项目结构组织的检查案例。每个子目录都是独立工程，包含自己的 `tsconfig.json` 和源码，可由 `CheckService` 直接检查。
 
-案例聚焦 Maker 游戏入口、Lua 侧模块和工程配置带来的验证场景。通用规则使用统一规则集，QuillKit 基线只保留在 `../quillkit.json`，不会把原仓库的产品特定样例混入 Maker 案例。
+案例聚焦 Maker 游戏入口、Lua 侧模块和工程配置带来的验证场景。通用规则样本见 [结构检查用例](../structural-rules.json)。
 
 ## 案例目录
 

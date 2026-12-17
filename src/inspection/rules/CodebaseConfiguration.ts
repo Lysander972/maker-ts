@@ -15,16 +15,17 @@ interface RestrictedSelector {
 }
 
 /** @anchor java-style-config */
+// @need implementation: impl-maker-naming
 export class CodebaseConfiguration {
   private static readonly testFileIsolation: Linter.Config = {
     languageOptions: { parser: tseslint.parser },
     plugins: {
-      'toolkit-test-files': {
-        meta: { name: 'toolkit-test-files', version: '1' },
+      'maker-test-files': {
+        meta: { name: 'maker-test-files', version: '1' },
         rules: { isolation: TestFileIsolation.rule },
       },
     },
-    rules: { 'toolkit-test-files/isolation': 'error' },
+    rules: { 'maker-test-files/isolation': 'error' },
   }
 
   private static readonly restrictedGlobals: readonly string[] = [
@@ -137,12 +138,12 @@ export class CodebaseConfiguration {
         'error',
         '*',
         '!no-restricted-properties',
-        '!toolkit-regex',
-        'toolkit-regex/*',
-        '!toolkit-regex/configuration',
-        '!toolkit-test-regex',
-        'toolkit-test-regex/*',
-        '!toolkit-test-regex/usage',
+        '!maker-regex',
+        'maker-regex/*',
+        '!maker-regex/configuration',
+        '!maker-test-regex',
+        'maker-test-regex/*',
+        '!maker-test-regex/usage',
       ],
       'eslint-comments/require-description': 'error',
       'no-param-reassign': ['error', { props: true }],
@@ -248,19 +249,19 @@ export class CodebaseConfiguration {
       {
         files: [...implementationRelativePaths],
         plugins: {
-          'toolkit-construction': { rules: { factory: ServiceConstruction.rule } },
+          'maker-construction': { rules: { factory: ServiceConstruction.rule } },
         },
-        rules: { 'toolkit-construction/factory': 'error' },
+        rules: { 'maker-construction/factory': 'error' },
       },
       {
         files: [...implementationRelativePaths],
         plugins: {
-          'toolkit-structure': {
+          'maker-structure': {
             meta: { name: 'maker-structure', version: '1' },
             rules: { 'list-subscript': UnionTypeRules.listSubscript },
           },
         },
-        rules: { 'toolkit-structure/list-subscript': 'error' },
+        rules: { 'maker-structure/list-subscript': 'error' },
       } satisfies Linter.Config,
 
       {
@@ -270,30 +271,30 @@ export class CodebaseConfiguration {
       },
       {
         files: ['**/*.{ts,tsx,mts,cts,js,mjs,cjs}'],
-        plugins: { unicorn, 'toolkit-process': { rules: { background: BackgroundProcess.rule } } },
+        plugins: { unicorn, 'maker-process': { rules: { background: BackgroundProcess.rule } } },
         rules: {
-          'toolkit-process/background': 'error',
+          'maker-process/background': 'error',
           'unicorn/prefer-structured-clone': 'error',
         },
       },
       {
         files: ['src/inspection/rules/CodebaseConfiguration.ts'],
         plugins: {
-          'toolkit-regex': { rules: { configuration: RegexConfigurationRules.lintRegex } },
+          'maker-regex': { rules: { configuration: RegexConfigurationRules.lintRegex } },
         },
-        rules: { 'toolkit-regex/configuration': 'error' },
+        rules: { 'maker-regex/configuration': 'error' },
       },
       {
         files: [...testRelativePaths],
         plugins: {
           sonarjs,
-          toolkit: { rules: { 'test-evidence': TestEvidenceRules.testEvidence } },
-          'toolkit-test-regex': { rules: { usage: RegexConfigurationRules.lintTestRegex } },
+          maker: { rules: { 'test-evidence': TestEvidenceRules.testEvidence } },
+          'maker-test-regex': { rules: { usage: RegexConfigurationRules.lintTestRegex } },
         },
         rules: {
           'sonarjs/no-trivial-assertions': 'error',
-          'toolkit/test-evidence': 'error',
-          'toolkit-test-regex/usage': 'error',
+          'maker/test-evidence': 'error',
+          'maker-test-regex/usage': 'error',
         },
       },
       {

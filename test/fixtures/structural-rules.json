@@ -1,50 +1,50 @@
 [
-  ["function f() { type T = { x: string } }", ["TK033"]],
+  ["function f() { type T = { x: string } }", ["MK033"]],
   ["function f() { return x as { y: string } }", []],
-  ["interface T { f(): {x: number} }", ["TK026"]],
+  ["interface T { f(): {x: number} }", ["MK026"]],
   ["const x = f<{id: string}>()", []],
-  ["function f(a: { x: string }){}", ["TK026"]],
-  ["interface T { a: Array<{id:string}> }", ["TK026"]],
+  ["function f(a: { x: string }){}", ["MK026"]],
+  ["interface T { a: Array<{id:string}> }", ["MK026"]],
   [
     "class T { private x=0; /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
-    ["TK030"]
+    ["MK030"]
   ],
   [
     "class T { private x=0;\n /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
     []
   ],
-  ["interface I { [k: string]: {id:string} }", ["TK026"]],
-  ["const value: string | Buffer = read()", ["TK023"]],
+  ["interface I { [k: string]: {id:string} }", ["MK026"]],
+  ["const value: string | Buffer = read()", ["MK023"]],
   ["const text = \"const value: string | Buffer = read()\"", []],
-  ["const value: Array<string | number> = read()", ["TK023"]],
+  ["const value: Array<string | number> = read()", ["MK023"]],
   ["const text = \"const value: Array<string | number> = read()\"", []],
-  ["const cached: Options | null = resolve()", ["TK023"]],
+  ["const cached: Options | null = resolve()", ["MK023"]],
   ["const text = \"const cached: Options | null = resolve()\"", []],
-  ["const mode: 'build' | null = parse()", ["TK023"]],
+  ["const mode: 'build' | null = parse()", ["MK023"]],
   ["const text = \"const mode: 'build' | null = parse()\"", []],
-  ["const value: { id: number } = find()", ["TK026"]],
+  ["const value: { id: number } = find()", ["MK026"]],
   ["const text = \"const value: { id: number } = find()\"", []],
-  ["const value: Array<{ id: number }> = findAll()", ["TK026"]],
+  ["const value: Array<{ id: number }> = findAll()", ["MK026"]],
   ["const text = \"const value: Array<{ id: number }> = findAll()\"", []],
-  ["const schema: z.ZodObject<{ id: z.ZodString }> = build()", ["TK026"]],
+  ["const schema: z.ZodObject<{ id: z.ZodString }> = build()", ["MK026"]],
   ["const text = \"const schema: z.ZodObject<{ id: z.ZodString }> = build()\"", []],
-  ["interface Nested { readonly head: { ref: string } }", ["TK026"]],
+  ["interface Nested { readonly head: { ref: string } }", ["MK026"]],
   ["const text = \"interface Nested { readonly head: { ref: string } }\"", []],
-  ["export class PublicOnly { public value(): number { return 1 } }", ["TK027"]],
+  ["export class PublicOnly { public value(): number { return 1 } }", ["MK027"]],
   ["const text = \"export class PublicOnly { public value(): number { return 1 } }\"", []],
   [
     "export class OnlyStatic { private static readonly token: string = 'x' public value(): number { return 1 } }",
-    ["TK027"]
+    ["MK027"]
   ],
   [
     "const text = \"export class OnlyStatic { private static readonly token: string = 'x' public value(): number { return 1 } }\"",
     []
   ],
-  ["export class Sample { public f(x: Input): Output { return this.g(x) } }", ["TK027", "TK030"]],
+  ["export class Sample { public f(x: Input): Output { return this.g(x) } }", ["MK027", "MK030"]],
   ["const text = \"export class Sample { public f(x: Input): Output { return this.g(x) } }\"", []],
   [
     "export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }",
-    ["TK027", "TK030"]
+    ["MK027", "MK030"]
   ],
   [
     "const text = \"export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }\"",
@@ -52,74 +52,74 @@
   ],
   [
     "export class Sample { public write(message: string): void { this.output.append(message) } }",
-    ["TK027", "TK030"]
+    ["MK027", "MK030"]
   ],
   [
     "const text = \"export class Sample { public write(message: string): void { this.output.append(message) } }\"",
     []
   ],
-  ["const value: Record<string, unknown> = read()", ["TK032", "TK048"]],
+  ["const value: Record<string, unknown> = read()", ["MK032", "MK048"]],
   ["const text = \"const value: Record<string, unknown> = read()\"", []],
-  ["const value: Map<string, object> = read()", ["TK032"]],
+  ["const value: Map<string, object> = read()", ["MK032"]],
   ["const text = \"const value: Map<string, object> = read()\"", []],
-  ["const value: Record<string, Record<string, string>> = read()", ["TK032"]],
+  ["const value: Record<string, Record<string, string>> = read()", ["MK032"]],
   ["const text = \"const value: Record<string, Record<string, string>> = read()\"", []],
-  ["interface Index { readonly [key: string]: unknown }", ["TK032", "TK048"]],
+  ["interface Index { readonly [key: string]: unknown }", ["MK032", "MK048"]],
   ["const text = \"interface Index { readonly [key: string]: unknown }\"", []],
-  ["type Sample = { id: number }", ["TK033"]],
+  ["type Sample = { id: number }", ["MK033"]],
   ["const text = \"type Sample = { id: number }\"", []],
-  ["type Sample = (input: string) => number", ["TK033"]],
+  ["type Sample = (input: string) => number", ["MK033"]],
   ["const text = \"type Sample = (input: string) => number\"", []],
-  ["type Sample = string | number", ["TK023", "TK033"]],
+  ["type Sample = string | number", ["MK023", "MK033"]],
   ["const text = \"type Sample = string | number\"", []],
-  ["type Sample = 'a' | 1", ["TK023", "TK033"]],
+  ["type Sample = 'a' | 1", ["MK023", "MK033"]],
   ["const text = \"type Sample = 'a' | 1\"", []],
-  ["type Sample = ReadonlyArray<string>", ["TK033"]],
+  ["type Sample = ReadonlyArray<string>", ["MK033"]],
   ["const text = \"type Sample = ReadonlyArray<string>\"", []],
-  ["const mode: 'build' | 'test' = parse()", ["TK023"]],
+  ["const mode: 'build' | 'test' = parse()", ["MK023"]],
   ["const text = \"const mode: 'build' | 'test' = parse()\"", []],
-  ["function pick(input: 'build' | 'test'): void {}", ["TK023"]],
+  ["function pick(input: 'build' | 'test'): void {}", ["MK023"]],
   ["const text = \"function pick(input: 'build' | 'test'): void {}\"", []],
-  ["function mode(): 'build' | 'test' { return 'build' }", ["TK023"]],
+  ["function mode(): 'build' | 'test' { return 'build' }", ["MK023"]],
   ["const text = \"function mode(): 'build' | 'test' { return 'build' }\"", []],
-  ["function pick(input: number | null): void {}", ["TK023"]],
+  ["function pick(input: number | null): void {}", ["MK023"]],
   ["const text = \"function pick(input: number | null): void {}\"", []],
-  ["type State = string", ["TK033"]],
-  ["interface State<Value> { value: Value extends string ? string : number }", ["TK039"]],
-  ["interface State { value: any }", ["TK038"]],
-  ["interface State { value: `state:${string}` }", ["TK023", "TK039"]],
-  ["const value = options.timeout ?? Defaults.timeout", ["TK056"]],
-  ["const value = first ?? second ?? third", ["TK056", "TK056"]],
-  ["function read(): void { target ??= defaultValue }", ["TK056"]],
-  ["/** @fallback */\nfunction read(): string { return value ?? \"\" }", ["TK056", "TK056"]],
+  ["type State = string", ["MK033"]],
+  ["interface State<Value> { value: Value extends string ? string : number }", ["MK039"]],
+  ["interface State { value: any }", ["MK038"]],
+  ["interface State { value: `state:${string}` }", ["MK023", "MK039"]],
+  ["const value = options.timeout ?? Defaults.timeout", ["MK056"]],
+  ["const value = first ?? second ?? third", ["MK056", "MK056"]],
+  ["function read(): void { target ??= defaultValue }", ["MK056"]],
+  ["/** @fallback */\nfunction read(): string { return value ?? \"\" }", ["MK056", "MK056"]],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nfunction read(): string { return label ?? name }",
     []
   ],
   [
     "/** @fallback 首次使用时创建快照。 */\nfunction read(): string { target ??= snapshot; return target ?? \"\" }",
-    ["TK056"]
+    ["MK056"]
   ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nclass Sample { public read(): string { return label ?? name } }",
-    ["TK027", "TK056", "TK056"]
+    ["MK027", "MK056", "MK056"]
   ],
   ["const text = \"value ?? empty\"", []],
   ["class Sample { private constructor() {} }", []],
   ["class Sample { private x = 1; public read() { return this.x } }", []],
-  ["interface X { a: T[keyof T] }", ["TK023"]],
+  ["interface X { a: T[keyof T] }", ["MK023"]],
   ["interface X { a: T[\"a\"] }", []],
-  ["const value = JSON.parse(text)", ["TK028"]],
-  ["function read(): unknown { return JSON.parse(text) }", ["TK028", "TK048"]],
-  ["const schema = z.object({ id: z.string() })", ["TK029"]],
+  ["const value = JSON.parse(text)", ["MK028"]],
+  ["function read(): unknown { return JSON.parse(text) }", ["MK028", "MK048"]],
+  ["const schema = z.object({ id: z.string() })", ["MK029"]],
   [
     "function build(): unknown { return z.strictObject({ id: z.string() }).parse(input) }",
-    ["TK029", "TK048"]
+    ["MK029", "MK048"]
   ],
-  ["const pattern = /ab+c/", ["TK035"]],
-  ["const matched: boolean = /ab+c/.test(input)", ["TK035"]],
-  ["const pattern = new RegExp('ab+c')", ["TK036"]],
-  ["const pattern = RegExp('ab+c')", ["TK036"]],
+  ["const pattern = /ab+c/", ["MK035"]],
+  ["const matched: boolean = /ab+c/.test(input)", ["MK035"]],
+  ["const pattern = new RegExp('ab+c')", ["MK036"]],
+  ["const pattern = RegExp('ab+c')", ["MK036"]],
   [
     "import { Cache } from 'effect'\nfunction make(): void { const cache: Cache.Cache<string, string> = yield* Cache.make({ capacity: 1, lookup: () => Effect.succeed('x') }) }",
     []
@@ -128,30 +128,30 @@
     "import { Effect } from 'effect'\nfunction read(): void { /** @cache-lifecycle workspace */ const value: Effect.Effect<number> = yield* Effect.cached(Effect.succeed(1)) }",
     []
   ],
-  ["const result = input[key]", ["TK047"]],
-  ["const key = \"x\"; const result = input[key]", ["TK047"]],
-  ["const result = \"x\" in input", ["TK047"]],
-  ["const result = Object.keys(input)", ["TK047"]],
+  ["const result = input[key]", ["MK047"]],
+  ["const key = \"x\"; const result = input[key]", ["MK047"]],
+  ["const result = \"x\" in input", ["MK047"]],
+  ["const result = Object.keys(input)", ["MK047"]],
   ["const result = input[0]", []],
-  ["interface T { value: unknown }", ["TK048"]],
-  ["try {} catch (error) { throw error }", ["TK050"]],
+  ["interface T { value: unknown }", ["MK048"]],
+  ["try {} catch (error) { throw error }", ["MK050"]],
   ["try {} catch (error: unknown) { throw error }", []],
   ["/** @external-input-exempt 来自 JSON */\nfunction read(value: unknown): void {}", []],
-  ["/** @bad-exempt xx */\nclass X { private constructor() {} }", ["TK049"]],
+  ["/** @bad-exempt xx */\nclass X { private constructor() {} }", ["MK049"]],
   ["class X { private constructor() {} public *generate(): Iterable<number> { yield 1 } }", []],
-  ["for(const item of items){const schema: z.ZodType<A> = z.object({a:z.string()})}", ["TK044"]],
+  ["for(const item of items){const schema: z.ZodType<A> = z.object({a:z.string()})}", ["MK044"]],
   ["const x = schema.parse(JSON.parse(input))", []],
   [
     "class X { private constructor() {} public static f(): void { const r = new RegExp(\"x\") } }",
-    ["TK036"]
+    ["MK036"]
   ],
   ["/** @format-exempt 工具输入 */\nfunction test(): boolean { return /foo/.test(\"x\") }", []],
-  ["function read(value: unknown) { return JSON.parse(text) }", ["TK028", "TK048"]],
-  ["const x = { a: 1 }; delete x.a", ["TK047"]],
-  ["const y = import(name)", ["TK047"]],
+  ["function read(value: unknown) { return JSON.parse(text) }", ["MK028", "MK048"]],
+  ["const x = { a: 1 }; delete x.a", ["MK047"]],
+  ["const y = import(name)", ["MK047"]],
   ["const z = import(\"./sample.ts\")", []],
   [
     "function test(){ try {} catch(error: unknown) { if(error instanceof Error) { return } } }",
-    ["TK050"]
+    ["MK050"]
   ]
 ]

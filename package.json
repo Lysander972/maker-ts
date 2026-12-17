@@ -15,7 +15,6 @@
     "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
     "requirements:audit": "npm run requirements:build",
     "test": "node --import=tsx --test test/*.test.mjs",
-    "compare:quillkit": "node test/compare-quillkit.mjs",
     "hooks:install": "git config --local core.hooksPath .githooks"
   },
   "dependencies": {

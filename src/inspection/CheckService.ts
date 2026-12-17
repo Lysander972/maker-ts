@@ -94,7 +94,7 @@ export class CheckService {
         file: results.path(source.fileName),
         line: line + 1,
         column: character + 1,
-        rule: 'TK057',
+        rule: 'MK057',
         message: '所有赋值都能证明非空时，删除字段或变量上的冗余 Option 包装。',
       })
     }

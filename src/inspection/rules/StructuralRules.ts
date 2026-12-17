@@ -33,10 +33,10 @@ interface StyleFinding {
 }
 
 enum StyleRule {
-  Union = 'TK023 禁止新增联合类型或联合投影；可空使用 Option，有限值域直接使用枚举。',
-  Catch = 'TK050 catch 的绑定使用显式 unknown；类型分派使用 if 链并在最终 else 原样重抛。',
-  Unknown = 'TK048 unknown 只允许用于 catch 或已说明理由的外部输入边界。',
-  Runtime = 'TK047 禁止以计算键、属性存在性或反射绕过静态结构；使用具名成员、显式判别或具名集合。',
+  Union = 'MK023 禁止新增联合类型或联合投影；可空使用 Option，有限值域直接使用枚举。',
+  Catch = 'MK050 catch 的绑定使用显式 unknown；类型分派使用 if 链并在最终 else 原样重抛。',
+  Unknown = 'MK048 unknown 只允许用于 catch 或已说明理由的外部输入边界。',
+  Runtime = 'MK047 禁止以计算键、属性存在性或反射绕过静态结构；使用具名成员、显式判别或具名集合。',
 }
 
 export interface SourcePackage {
@@ -54,12 +54,12 @@ export class StructuralRules {
 
   private static readonly regexRules: readonly FormatRule[] = [
     {
-      id: 'TK035',
+      id: 'MK035',
       rule: { kind: 'regex' },
       message: '禁止正则字面量；结构化解析优先，外部单行格式校验经 @format-exempt 登记。',
     },
     {
-      id: 'TK036',
+      id: 'MK036',
       rule: {
         any: [{ pattern: 'RegExp($$$ARGS)' }, { pattern: 'new RegExp($$$ARGS)' }],
       },
@@ -148,13 +148,13 @@ export class StructuralRules {
       .findAll({ rule: StructuralRules.repeatedSchema })
       .map(
         (node: SgNode): string =>
-          `${relativePath}:${String(node.range().start.line + 1)}:${String(node.range().start.column + 1)}: TK044 循环和直接递归中复用 Zod 对象 schema，将构造提到重复执行范围之外。`,
+          `${relativePath}:${String(node.range().start.line + 1)}:${String(node.range().start.column + 1)}: MK044 循环和直接递归中复用 Zod 对象 schema，将构造提到重复执行范围之外。`,
       )
     violations.push(...StructuralRules.fallbackViolations(sourceFile))
     if (!implementation) return violations
     const rules: FormatRule[] = [
       {
-        id: 'TK026',
+        id: 'MK026',
         rule: {
           kind: 'object_type',
           inside: { kind: 'type_annotation', stopBy: 'end' },
@@ -162,7 +162,7 @@ export class StructuralRules {
         message: '对象结构必须具名 interface 声明，禁止内联抄写成员。',
       },
       {
-        id: 'TK028',
+        id: 'MK028',
         rule: {
           pattern: 'JSON.parse($$$ARGS)',
           not: {
@@ -178,7 +178,7 @@ export class StructuralRules {
         message: 'JSON.parse 结果必须直接经 schema parse 校验。',
       },
       {
-        id: 'TK029',
+        id: 'MK029',
         rule: {
           any: [{ pattern: 'z.object($$$FIELDS)' }, { pattern: 'z.strictObject($$$FIELDS)' }],
           not: {
@@ -278,7 +278,7 @@ export class StructuralRules {
         node.getStart(sourceFile),
       )
       violations.push(
-        `${sourceFile.fileName}:${String(line + 1)}:${String(character + 1)}: TK056 ${message}`,
+        `${sourceFile.fileName}:${String(line + 1)}:${String(character + 1)}: MK056 ${message}`,
       )
     }
     const fallbackTag: string = StaticExemptionTag.Fallback
@@ -385,7 +385,7 @@ export class StructuralRules {
         if (!barrier) {
           report(
             node,
-            'TK027',
+            'MK027',
             '类必须以私有构造器或私有实例成员维持名义屏障；同构类禁止结构兼容。',
           )
         }
@@ -413,7 +413,7 @@ export class StructuralRules {
           ) {
             report(
               node,
-              'TK032',
+              'MK032',
               'KV 容器禁止携带混沌类型参数或嵌套裸 KV；真字典用原始或具名键值，收窄入口使用 @format-exempt 豁免标签。',
             )
             break
@@ -425,23 +425,23 @@ export class StructuralRules {
         StructuralRules.isOpaque(node.type) &&
         !exempted(node)
       ) {
-        report(node, 'TK032', '索引签名禁止混沌值类型；外部输入收窄入口经 @format-exempt 登记。')
+        report(node, 'MK032', '索引签名禁止混沌值类型；外部输入收窄入口经 @format-exempt 登记。')
       }
       if (ts.isTypeAliasDeclaration(node))
         report(
           node,
-          'TK033',
+          'MK033',
           '禁止 type 类型别名；有限值域使用 enum，对象契约使用 interface，行为使用 class。',
         )
       if (node.kind === ts.SyntaxKind.AnyKeyword)
-        report(node, 'TK038', '禁止 any；输入边界使用具名 schema 收窄，内部使用明确类型。')
+        report(node, 'MK038', '禁止 any；输入边界使用具名 schema 收窄，内部使用明确类型。')
       if (
         ts.isConditionalTypeNode(node) ||
         ts.isInferTypeNode(node) ||
         ts.isMappedTypeNode(node) ||
         ts.isTemplateLiteralTypeNode(node)
       )
-        report(node, 'TK039', '禁止动态类型计算；声明具名 interface、enum 或 class。')
+        report(node, 'MK039', '禁止动态类型计算；声明具名 interface、enum 或 class。')
     }
     const boundaryTags: ReadonlySet<string> = new Set([
       StaticExemptionTag.ExternalInput,
@@ -452,12 +452,12 @@ export class StructuralRules {
       for (const tag of ts.getJSDocTags(node)) {
         const name: string = tag.tagName.text
         if (name.endsWith('-exempt') && !registeredTags.safeParse(name).success)
-          report(tag, 'TK049', '静态检查豁免标签必须在 StaticExemptionTag 登记。')
+          report(tag, 'MK049', '静态检查豁免标签必须在 StaticExemptionTag 登记。')
         if (
           boundaryTags.has(name) &&
           (Option.isNone(Option.fromUndefinedOr(tag.comment)) || !ts.isFunctionLike(node))
         )
-          report(tag, 'TK049', '外部输入豁免应标记到具体边界声明并说明输入来源。')
+          report(tag, 'MK049', '外部输入豁免应标记到具体边界声明并说明输入来源。')
       }
       collectContracts(node)
       typeViolations(node)
@@ -507,7 +507,7 @@ export class StructuralRules {
       if (forwarded) {
         report(
           method,
-          'TK030',
+          'MK030',
           '纯转发壳必须消除：零加工转发没有承载行为；确需保留时使用方法级 @passthrough-exempt 理由标签。',
         )
       }
@@ -719,7 +719,7 @@ export class ModuleImportRules {
           targetOwner.value.rootRelativePath !== sourceOwner.value.rootRelativePath
         )
           violations.push(
-            `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: TK041 跨包 import 必须使用目标包 exports：${specifier} -> ${targetOwner.value.name}`,
+            `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: MK041 跨包 import 必须使用目标包 exports：${specifier} -> ${targetOwner.value.name}`,
           )
         return
       }
@@ -731,11 +731,11 @@ export class ModuleImportRules {
       if (Option.isNone(targetOwner)) return
       if (targetOwner.value.rootRelativePath === sourceOwner.value.rootRelativePath)
         violations.push(
-          `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: TK041 包内 import 必须使用相对路径：${specifier}`,
+          `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: MK041 包内 import 必须使用相对路径：${specifier}`,
         )
       else if (!sourceOwner.value.dependencies.includes(targetOwner.value.name))
         violations.push(
-          `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: TK041 跨包 import 必须在来源包声明直接依赖：${targetOwner.value.name}`,
+          `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: MK041 跨包 import 必须在来源包声明直接依赖：${targetOwner.value.name}`,
         )
     }
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
@@ -1000,7 +1000,7 @@ export class UnionTypeRules {
             )
             context.report({
               loc: { line: position.line + 1, column: position.character },
-              message: 'TK047 数值下标只用于列表。字典请使用 Map 或 ReadonlyMap。',
+              message: 'MK047 数值下标只用于列表。字典请使用 Map 或 ReadonlyMap。',
             })
           }
         }
@@ -1418,12 +1418,12 @@ export class TestEvidenceRules {
     ): void => {
       if (Option.isNone(actual)) return
       if (inspectsSource(actual.value) || (substring && readsSource(actual.value)))
-        report(node, 'TKTEST001 源码子串不能充当行为证据；请验证执行结果或解析后的结构。')
+        report(node, 'MKTEST001 源码子串不能充当行为证据；请验证执行结果或解析后的结构。')
       if (
         Option.isSome(expected) &&
         actual.value.getText(sourceFile) === expected.value.getText(sourceFile)
       )
-        report(node, 'TKTEST002 实际值和预期值是同一表达式；预期须独立于被测实现。')
+        report(node, 'MKTEST002 实际值和预期值是同一表达式；预期须独立于被测实现。')
     }
     const bindValue: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {

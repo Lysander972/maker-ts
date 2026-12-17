@@ -27,8 +27,8 @@ npm run hooks:install
 
 | 编号                                      | 检查内容                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------- |
-| TK023、TK026、TK032、TK033、TK038、TK039  | 联合类型及投影、内联对象类型、字典类型、类型别名、any、动态类型计算 |
-| TK027、TK030、TK056                       | 类私有成员、纯转发方法、缺少理由的空值兜底                          |
+| MK023、MK026、MK032、MK033、MK038、MK039  | 联合类型及投影、内联对象类型、字典类型、类型别名、any、动态类型计算 |
+| MK027、MK030、MK056                       | 类私有成员、纯转发方法、缺少理由的空值兜底                          |
 | MK001、MK002                              | 工具链跨层运行时引用、循环依赖                                      |
 | MK003、MK004                              | 游戏入口可达的 Node 内置模块、入口未纳入工程                        |
 | ESLint、SonarJS、Unicorn、Prettier、jscpd | 语法、类型、坏味道、认知复杂度、测试证据、后台进程、格式和重复代码  |
@@ -37,22 +37,12 @@ npm run hooks:install
 
 当前依赖图使用 TypeScript Program 内有实现源码的模块及 Node 内置模块。仅提供声明的第三方包、动态计算模块名和生成 Lua 的依赖分析留给后续编译阶段。
 
-## 迁移基线与复跑
+## SDK 和游戏脚手架
 
-来源为 QuillKit 提交 `44de4074191318acadf07af92f8838a93292f03e`。
+在工具仓库执行 `npm run sync-sdk`，从 `workspaces/maker-empty-sdk/` 生成静态事实、类型声明和版本锁。进入新项目目录执行 `maker-tool init`，用内置数据创建作者工程、检查器、API 手册和本地产物子模块。
 
-- 从 `tools/governance/coding/eslint/StructuralRules.ts` 提取通用结构、联合类型、正则和测试证据检查，沿用 TK 编号。缓存生命周期、生成器、Wasm、文件代、宿主渲染器和 QuillKit 组合根规则不迁入 Maker，新工程从空基线检查全部源码。
-- 从 `tools/governance/architecture/derive-rules.ts` 提取 ArchitectureReachability，保留遍历前驱以输出路径。Maker 的分层约束单独使用 MK 编号。
-- 样本取自 `test/modules/tools/style_rules.test.ts`、`static_oop.test.ts` 以及补充的边界用例。原检查器输出的编号及次数固定在 `test/fixtures/quillkit.json`。
-- 运行依赖为 TypeScript 6.0.3。类型检查使用 @types/node 24.11.1 和传递依赖 undici-types 7.16.0。锁定依赖均无本项目额外原生扩展和安装脚本。Node 直接运行可擦除的 TypeScript 语法。
+在生成的游戏项目中执行 `npm ci` 安装依赖，执行 `npm run check` 和 `npm test` 检查源码与行为。项目内的 `npm run sync-sdk` 使用随项目交付的静态事实重建声明和手册。
 
-常规测试独立运行。需要重新核对基线时，在已装好依赖的对应版本 Toolkit 旁执行以下命令。
+## 检查回归
 
-```powershell
-npm run compare:quillkit -- ../Toolkit
-npm test
-```
-
-2026-12-17 本地验收通过。107 个样本的通用规则编号及次数、含环图可达集合与原仓一致。独立目录完成 npm ci、自检和 6 组测试。提交钩子通过暂存区与工作区分离试验，暂存违规时报告 `src/inspection/probe.ts:1:17 TK038`，只在工作区违规时放行。
-
-阶段 A 使用 `workspaces/maker-empty/` 作为 Maker 项目目录。在该目录准备最小项目和 Runtime，将 TS 类单向编译为 Lua。编译允许丢失类型标注、注释等源码信息。生成的 Lua 调用引擎的 Lua API，运行断言验证页面状态并保存截图。
+`npm test` 使用 [结构规则样本](test/fixtures/structural-rules.json) 核对 107 组诊断编号与次数，并验证依赖图最短路径、CLI 诊断和脚手架提交钩子。

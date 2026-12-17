@@ -287,6 +287,7 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
   }
 })
 
+// @need verification: verification-maker-naming
 test('zero argument init creates a gitlink, checks game sources and regenerates from the migrated SDK', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/sdk-game-'))
@@ -349,7 +350,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   assert.notEqual(rejected.status, 0)
   assert.ok(rejected.stderr.includes('MK003'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
-  assert.ok(rejected.stderr.includes('TK027'), rejected.stderr)
+  assert.ok(rejected.stderr.includes('MK027'), rejected.stderr)
   run('git', 'add', 'src/main.ts')
 
   writeFileSync(
