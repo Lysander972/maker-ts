@@ -1,6 +1,8 @@
 # Maker Tool
 
-按 [Maker Agent 工作流设计](Maker-Agent-工作流设计.md) 分批迁移 QuillKit。阶段 0 已落地通用风格检查、CLI、暂存区钩子和 CI。
+按 [Maker Agent 工作流设计](docs/Maker-Agent-工作流设计.md) 分批迁移 QuillKit。阶段 0 已落地通用风格检查、CLI、暂存区钩子和 CI。
+
+TapTap Maker MCP 初始化的游戏项目集中放在 [`workspaces/`](workspaces/README.md)，与工具链源码隔离。
 
 ## 本地运行
 
@@ -51,4 +53,4 @@ npm test
 
 2026-12-17 本地验收通过。107 个样本的通用规则编号及次数、含环图可达集合与原仓一致。独立目录完成 npm ci、自检和 6 组测试。提交钩子通过暂存区与工作区分离试验，暂存违规时报告 `src/inspection/probe.ts:1:17 TK038`，只在工作区违规时放行。
 
-下一步进入阶段 A。Maker MCP 0.0.46 已绑定本目录，本地缺少 project.json 和 Runtime。先准备最小项目与运行环境，再验证 TS 类编译为 Lua 后与原生模块互调、状态更新及截图。
+阶段 A 使用 `workspaces/maker-empty/` 作为 Maker 项目目录。在该目录准备最小项目和 Runtime，再验证 TS 类编译为 Lua 后与原生模块互调、状态更新及截图。
