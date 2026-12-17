@@ -1,0 +1,65 @@
+[[terms]]
+group = "需求追踪"
+zh = "需求记录"
+en = "requirement record"
+description = "完整保留用户原话及上下文，通过稳定 ID 关联解读、设计、实现和行为验证。"
+
+[[terms]]
+group = "需求追踪"
+zh = "解读"
+en = "interpretation"
+description = "从需求记录推导出的约束、范围及可观察结果。"
+
+[[terms]]
+group = "需求追踪"
+zh = "决策"
+en = "decision"
+description = "说明选型、已有能力与取舍。"
+
+[[terms]]
+group = "需求追踪"
+zh = "设计"
+en = "design"
+description = "描述行为、职责与边界，包含适用的可执行场景。"
+
+[[terms]]
+group = "需求追踪"
+zh = "实现"
+en = "implementation"
+description = "记录承担设计职责的实现组件与入口。"
+
+[[terms]]
+group = "需求追踪"
+zh = "验证"
+en = "verification"
+description = "说明检查入口以及实际核对的行为和结果。"
+
+[[terms]]
+group = "需求追踪"
+zh = "验收"
+en = "acceptance"
+description = "按交付目标核对检查及可观察结果。"
+
+[[terms]]
+group = "需求追踪"
+zh = "需求检视"
+en = "requirements review"
+description = "按标准核对需求条目及其直接关联内容。"
+
+[[terms]]
+group = "架构"
+zh = "TypeScript"
+en = "TypeScript"
+description = "Agent 编写的游戏逻辑与工具链源码语言。"
+
+[[terms]]
+group = "架构"
+zh = "TSX"
+en = "TSX"
+description = "Agent 编写的 UI 视图格式。"
+
+[[terms]]
+group = "架构"
+zh = "编译产物"
+en = "compiled artifact"
+description = "由 TypeScript 或 TSX 构建生成的 Lua 或 .ui.json 文件。"

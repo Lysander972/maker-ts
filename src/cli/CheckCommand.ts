@@ -1,6 +1,8 @@
 import { Option } from 'effect'
 import { relative, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
+import { z } from 'zod'
+import { CommandArguments } from './CommandArguments.ts'
+import type { ParsedCommand } from './CommandArguments.ts'
 import type { CheckService, CheckResult } from '../inspection/CheckService.ts'
 
 interface Options {
@@ -9,13 +11,13 @@ interface Options {
   readonly 'game-entry': string
 }
 
-interface Arguments {
-  readonly values: Options
-  readonly positionals: readonly string[]
-}
-
 export class CheckCommand {
   private readonly service: CheckService
+  private static readonly options: z.ZodType<Options> = z.object({
+    project: z.string(),
+    json: z.boolean(),
+    'game-entry': z.string(),
+  })
 
   public constructor(service: CheckService) {
     this.service = service
@@ -23,15 +25,15 @@ export class CheckCommand {
 
   // @need implementation: impl-governance-checker
   public async run(args: readonly string[]): Promise<number> {
-    const { values, positionals }: Arguments = parseArgs({
-      args: [...args],
-      allowPositionals: true,
-      options: {
+    const { values, positionals }: ParsedCommand<Options> = CommandArguments.parse(
+      args,
+      {
         json: { type: 'boolean', default: false },
         project: { type: 'string', default: '.' },
         'game-entry': { type: 'string', default: '' },
       },
-    })
+      CheckCommand.options,
+    )
     if (positionals.length !== 1 || positionals[0] !== 'check') {
       console.error('用法 maker-tool check [--project 目录] [--game-entry 相对路径] [--json]')
       return 2

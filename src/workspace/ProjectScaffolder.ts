@@ -33,6 +33,7 @@ export class ProjectScaffolder {
   ]
   private readonly checks: readonly string[] = [
     'src/cli/CheckCommand.ts',
+    'src/cli/CommandArguments.ts',
     'src/infrastructure/TypeScriptProject.ts',
     'src/infrastructure/CloneScanner.ts',
     'src/inspection/ArchitectureReachability.ts',

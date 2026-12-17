@@ -205,9 +205,9 @@ Maker 工具链需求基线
    :status: approved
    :implements: req-layered-toolchain-1, req-cli-init-1, req-cli-sync-sdk-1
 
-   该工具链采用 Node.js 和严格 TypeScript 构建为模块化单体。单一 CLI 服务于开发者、Agent、Git 钩子和 CI。启动层加载项目配置并装配依赖。CLI 解析参数并呈现服务返回的结构化结果。应用服务编排用例。领域规则和编译器规则保持可独立测试。基础设施层负责文件系统、进程和 Maker CLI 适配器。
+   该工具链采用 Node.js 和严格 TypeScript 构建为模块化单体。Agent 的作者输入限定为 TypeScript 和 TSX。编译器在构建时将作者输入直接映射为运行时所需的 Lua 和 `.ui.json` 产物，运行时不承担作者源码与另一套作者语言之间的双向架构。单一 CLI 服务于开发者、Agent、Git 钩子和 CI。启动层加载项目配置并装配依赖。CLI 解析参数并呈现服务返回的结构化结果。应用服务编排用例。领域规则和编译器规则保持可独立测试。基础设施层负责文件系统、进程和 Maker CLI 适配器。
 
-   保留构造器注入、按职责划分模块、公开服务与类型边界，以及明确的依赖方向。反射扫描、动态代理、AOP 和新增 IoC 容器不在范围内。使用 TypeScript Compiler API 分析作者源码。工具本身的 TypeScript 与游戏作者编写的 TypeScript 使用不同项目；游戏产物为 Lua，UI 产物为 `.ui.json`。
+   保留构造器注入、按职责划分模块、公开服务与类型边界，以及明确的依赖方向。反射扫描、动态代理、AOP 和新增 IoC 容器不在范围内。使用 TypeScript Compiler API 分析作者源码。工具本身的 TypeScript 与作者工作区的 TypeScript/TSX 保持项目边界，但作者只通过 TypeScript/TSX 表达游戏逻辑和 UI；Lua 与 `.ui.json` 是编译产物。
 
    模块职责映射：
    - `workspace` 和 `integration` 通过 `init` 管理项目映射、规则安装、Git 和 CI 配置。
@@ -216,7 +216,7 @@ Maker 工具链需求基线
    - `compiler`、`ui` 和 `mapping` 通过 `build` 与 `import` 生成 Lua/UI JSON，并导入受支持的现有 UI。
    - `preview` 和 `tracking` 通过 `verify` 记录运行时断言和截图。
 
-   典型的 `sync-sdk` 流程会将工作区路径从 CLI 传给应用服务，通过仓储读取快照，解析 Lua 声明，生成 TypeScript 声明，对比覆盖率，并返回类型化报告。使用相同输入调用服务和 CLI 时，应得到相同的摘要、差异和诊断信息。
+   内部 `sync-sdk` 无需参数，读取库内固定的 Maker 声明，生成可直接静态解析的 `maker-facts.ts`、声明和版本锁。项目内同步命令从随项目交付的静态事实重建声明和手册。
 
 .. design:: Agent 工作流与诊断
    :id: dsn-maker-agent-change-cycle-1
@@ -292,7 +292,7 @@ Maker 工具链需求基线
    :status: approved
    :implements: req-toolchain-self-hosting-1
 
-   盘点 `C:\Toolkit-workspace\Toolkit` 中现有的检查器、启动路径、依赖和测试。将迁移后的通用工程检查用于 Maker CLI、声明生成器和编译器适配器。使用正例和反例对工具链及游戏工作区运行相同检查。触发一个跨层违规和一个有代表性的设计异味，再验证规则 ID、文件、行和列。生成的 SDK 数据通过结构和覆盖率测试验证。
+   盘点 `C:\Toolkit-workspace\Toolkit` 中现有的检查器、启动路径、依赖、资源、并发、缓存、临时文件、CI、语言风格、失败处理和测试约束。将适用于 Maker 的通用工程规则迁移到 CLI、声明生成器、编译器适配器和工作区模板。规则按适用范围落地，使用正例和反例验证关键行为。规则迁移不要求建立全局强制审计一致性门禁，审计只在变更风险、发布或用户明确要求时执行。生成的 SDK 数据通过结构和覆盖率测试验证。
 
 .. design:: Maker 事实与 SDK 同步
    :id: dsn-maker-facts-and-sdk-1
@@ -501,7 +501,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-sdk-init-maker, dsn-maker-facts-and-sdk-1, dsn-maker-workspace-mapping-1
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 将带出处的事实写入 maker-facts.ts 的 MakerFacts.data 静态只读字段，初始化器只含对象、数组及基本字面量。init 从该模块生成 maker-sdk.d.ts、作者配置和钩子。.maker/sdk 白名单包含类型模型、事实模块、声明序列化器和执行入口。输入与分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 将带出处的事实写入 maker-facts.ts 的 MakerFacts.data 静态只读字段，初始化器只含对象、数组及基本字面量。init 从该模块生成 maker-sdk.d.ts、作者配置和钩子。.maker/sdk 白名单包含类型模型、事实模块、版本锁、声明序列化器、API 手册生成器和执行入口。.maker/check 仅迁移检查命令及其依赖。输入与分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker
@@ -528,6 +528,8 @@ Maker 声明与自包含初始化
    | 我的需求被落实了吗 脚手架生成整体被落实了吗
    |
    | 我要求完全落实
+   |
+   | 提交 合并进main 并且把main的未提交整理好 完全对齐我的需求 消除歪曲行为
 
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
@@ -539,7 +541,9 @@ Maker 声明与自包含初始化
 .. design:: 游戏项目自检与 SDK 交付
    :id: dsn-scaffold-complete
    :status: approved
-   :implements: interpretation-scaffold-complete, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
+   :implements: interpretation-scaffold-complete, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
+
+   GLOSSARY.toml 提供术语说明，用户原话与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
 
    从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。检查器按显式清单迁移，项目命令、暂存区钩子和 CI 共用检查服务。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 

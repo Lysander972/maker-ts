@@ -196,6 +196,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ]
   const checks = [
     'src/cli/CheckCommand.ts',
+    'src/cli/CommandArguments.ts',
     'src/infrastructure/TypeScriptProject.ts',
     'src/infrastructure/CloneScanner.ts',
     'src/inspection/ArchitectureReachability.ts',
@@ -267,6 +268,22 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
         ts.createSourceFile(filepath, text, ts.ScriptTarget.Latest, true).parseDiagnostics,
         [],
       )
+  }
+})
+
+test('init and sync-sdk reject extra input before writing a project', (t) => {
+  mkdirSync('.tmp', { recursive: true })
+  const cwd = mkdtempSync(resolve('.tmp/invalid-cli-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  for (const command of ['init', 'sync-sdk']) {
+    const result = spawnSync(process.execPath, [resolve('bin/maker-tool.mjs'), command, 'extra'], {
+      cwd,
+      windowsHide: true,
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 2, result.stderr)
+    assert.equal(result.stderr.trim(), '用法 maker-tool ' + command)
+    assert.deepEqual(readdirSync(cwd), [])
   }
 })
 
