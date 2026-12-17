@@ -1,6 +1,22 @@
 # Maker Tool
 
-Maker Tool 是面向 TapTap Maker 游戏开发者的 TypeScript 工具链。它从 Maker 的 Lua API 声明生成类型定义和可搜索的 API 手册，让你在编辑器里查看方法签名，在运行游戏前发现参数类型错误和不适用于游戏环境的 Node.js 依赖。
+**Maker Tool 是一套以 AI 为一等公民的 TapTap Maker 游戏开发工具链。** 你用自然语言描述玩法，AI 负责编写代码、验证游戏规则，并根据你的反馈调整实现。
+
+> 玩家掉下悬崖后，回到上一个点亮的存档点。如果还没点亮过存档点，就回到出生地。
+
+这就是一个完整的玩法需求。你决定玩家在哪里复活，AI 负责记录存档点、调用 Maker 的位置接口，并测试两种复活情形。
+
+## 为什么让 AI 用 TypeScript 开发
+
+Maker Tool 将 Maker API 整理成 TypeScript 类型声明，为 AI 提供一个能随时检查代码的开发环境。AI 可以充分利用丰富的 TypeScript 训练语料，用类型清晰地表达游戏状态、事件和界面数据。
+
+以复活为例，设置角色位置需要完整的三维坐标。如果 AI 只传入了横坐标，类型检查就会指出出错的代码和所需的类型。AI 可以在运行游戏前修正这类错误，再用测试验证角色是否回到了正确的地点。这两层检查让 AI 生成的代码更可靠。
+
+## 从源码到 Maker 游戏
+
+工具链采用确定性的单向编译设计。AI 用 TypeScript 编写游戏逻辑，用 TSX 描述界面。按这一设计，编译器会把它们分别转换为 Maker 可直接运行和上传的 Lua 脚本与 UI JSON 文件。相同的源码和构建配置会生成一致的结果。
+
+当前版本支持项目初始化、API 查询、类型检查和自动化测试。单向编译是下一阶段的开发目标。
 
 ## 快速开始
 
@@ -18,28 +34,7 @@ npm run check
 npm test
 ```
 
-看到检查结果为零个问题、入口测试通过，就可以用编辑器打开 `my-game`。游戏入口是 `src/main.ts`，对应的测试在 `test/main.test.mjs`。
-
-## 在 TypeScript 中使用 Maker API
-
-假设你想把一个场景节点放到出生点并启用它。在 `my-game/src/Spawn.ts` 中写入以下代码。
-
-```ts
-import type { Node, Vector3 } from 'maker'
-
-export class Spawn {
-  private constructor() {}
-
-  public static place(node: Node, position: Vector3): void {
-    node.SetPosition(position)
-    node.SetEnabled(true)
-  }
-}
-```
-
-在 `my-game` 中运行 `npm run typecheck`。试着把 `node.SetPosition(position)` 改成 `node.SetPosition(position.x)`，TypeScript 会指出这里需要完整的 `Vector3`，单个坐标是 `number`。
-
-在 `docs/maker-api.md` 搜索 `Node:SetPosition` 可以查到 Lua 签名和原始声明位置。在编辑器里跳转到 `SetPosition` 的定义，可以查看对应的 TypeScript 声明。
+检查和入口测试通过后，用 AI 编程工具打开 `my-game`，描述你想实现的第一个玩法。项目已包含 Maker API 手册、类型声明和可运行的测试示例。
 
 ## 游戏项目命令
 
