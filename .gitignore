@@ -1,3 +1,7 @@
 node_modules
 /workspaces/*
 !/workspaces/README.md
+!/workspaces/maker-empty-sdk/
+!/workspaces/build-artifacts.bundle
+/.maker/
+/.tmp/

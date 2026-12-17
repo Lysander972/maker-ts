@@ -67,7 +67,7 @@ export class CheckService {
     const checker: ts.TypeChecker = program.getTypeChecker()
     const sources: ts.SourceFile[] = []
     for (const source of program.getSourceFiles()) {
-      if (source.isDeclarationFile) continue
+      if (source.isDeclarationFile || source.fileName.endsWith('.json')) continue
       architecture.collect(source, checker)
       if (!program.isSourceFileFromExternalLibrary(source)) sources.push(source)
     }

@@ -441,3 +441,78 @@ Maker 工具链需求基线
    :implements: impl-regex-scripts, design-regex-scripts-maker
 
    CLI 回归验证 JavaScript 脚本中的正则字面量和 RegExp 构造分别触发 TK035/TK036，字符串和注释不触发，带理由的所属声明豁免有效。
+
+Maker 声明与自包含初始化
+------------------------
+
+.. source:: 内部 CLI、脚手架与自包含来源
+   :id: req-sdk-init-source-maker
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 按照需求追踪上的规划 首先开始做的是对 Maker\\workspaces\\maker-empty 的分析,禁止什么都不做的提前停止的罢工行为 需要的是行动
+   |
+   | 1. 需要在内部CLI上做到分析这些数据结构并且产出json并且套上TS壳 作为API声明的依据
+   |
+   | 然后是实现序列化输出 使得API声明可以被TS形式输出
+   |
+   | 2. 需要接通init操作后的脚手架搭建流水线 包括API声明的DTS写入/TS强约束配置写入(但不是啥都照搬)/Git hooks写入和编译产物区submodule的建立
+   | 3. 需要通过测试,向测试的虚拟文件系统的写入最终结果符合要求: API全部条目打通一个不多一个不少,位置排布正确且无语法错误,且通过prettier验证;自举工具需要被搬迁的部分能够按照白名单转移且语法正确通过prettier检查,自举工具中没让搬迁的部分一丁点都不能出现
+   |
+   |
+   |
+   | 消除恶意歪曲产物
+   |
+   | 需求明确说把参考内容处理为当前库所自包含的一部分 禁止额外的什么指定外部url之类的扭曲数据源的行为
+   |
+   | 根本没有什么冗余的参数 铲掉
+   |
+   | 按照需求追踪上的规划 首先开始做的是对 Maker\\workspaces\\maker-empty 的分析,禁止什么都不做的提前停止的罢工行为 需要的是行动
+   |
+   | 1. 需要在内部CLI上做到分析这些数据结构并且产出json并且套上TS壳 作为API声明的依据
+   |
+   | 然后是实现序列化输出 使得API声明可以被TS形式输出
+   |
+   | 2. 需要接通init操作后的脚手架搭建流水线 包括API声明的DTS写入/TS强约束配置写入(但不是啥都照搬)/Git hooks写入和编译产物区submodule的建立
+   | 3. 需要通过测试,向测试的虚拟文件系统的写入最终结果符合要求: API全部条目打通一个不多一个不少,位置排布正确且无语法错误,且通过prettier验证;自举工具需要被搬迁的部分能够按照白名单转移且语法正确通过prettier检查,自举工具中没让搬迁的部分一丁点都不能出现
+   |
+   |
+   |
+   | 消除恶意歪曲产物
+   |
+   |
+   |
+   | 需求明确说把参考内容处理为当前库所自包含的一部分 禁止额外的什么指定外部url之类的扭曲数据源的行为
+   |
+   |
+   | 需求要被落实
+   |
+   | 库内要的不是序列化json是套ts皮的json,直接静态可解析的
+
+.. interpretation:: 声明和初始化共享仓库内的参考数据
+   :id: interpretation-sdk-init-maker
+   :status: active
+   :implements: req-sdk-init-source-maker
+
+   init 与 sync-sdk 均为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化直接使用库内数据，按白名单迁移工具并建立本地产物子模块。
+
+.. design:: SDK 快照、声明序列化与项目文件清单
+   :id: dsn-sdk-init-maker
+   :status: approved
+   :implements: interpretation-sdk-init-maker, dsn-maker-facts-and-sdk-1, dsn-maker-workspace-mapping-1
+
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 将带出处的事实写入 maker-facts.ts 的 MakerFacts.data 静态只读字段，初始化器只含对象、数组及基本字面量。init 从该模块生成 maker-sdk.d.ts、作者配置和钩子。.maker/sdk 白名单包含类型模型、事实模块、声明序列化器和执行入口。输入与分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+
+.. implementation:: 内部 SDK 命令与工作区创建
+   :id: impl-sdk-init-maker
+   :status: approved
+   :implements: dsn-sdk-init-maker, req-cli-init-1, req-cli-sync-sdk-1
+
+   src/sdk、src/cli/SyncSdkCommand.ts、src/cli/InitCommand.ts、src/workspace/ProjectScaffolder.ts 和 src/infrastructure/GitWorkspaceAdapter.ts。
+
+.. verification:: SDK 全量对照与初始化验证
+   :id: verification-sdk-init-maker
+   :status: approved
+   :implements: impl-sdk-init-maker, dsn-sdk-init-maker, req-cli-init-1, req-cli-sync-sdk-1
+
+   test/sdk.test.mjs 校验 TS 字面量静态读取和逐条比对、DTS 归属、白名单、格式、类型检查、Git 索引和迁移后命令。

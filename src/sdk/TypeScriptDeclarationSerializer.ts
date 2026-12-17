@@ -1,0 +1,328 @@
+import prettier from 'prettier'
+import {
+  MakerApiKind,
+  MakerInvocation,
+  type MakerApiEntry,
+  type MakerApiFacts,
+} from './MakerApiFacts.ts'
+
+// @need implementation: impl-sdk-init-maker
+export class TypeScriptDeclarationSerializer {
+  private readonly types: Set<string> = new Set()
+  public async serialize(facts: MakerApiFacts): Promise<string> {
+    this.indexTypes(facts)
+    const groups: Map<string, MakerApiEntry[]> = Map.groupBy(
+      facts.entries,
+      (e: MakerApiEntry): string => e.owner,
+    )
+    const lines: string[] = []
+    const emitted: Set<string> = new Set()
+    const instances: Set<string> = new Set()
+    for (const e of facts.entries) {
+      if (e.kind === MakerApiKind.Alias) {
+        const alias: string =
+          e.annotations.length > 0
+            ? e.annotations
+                .map((line: string): string => this.typeScriptType(this.annotationType(line)))
+                .join(' | ')
+            : this.typeScriptType(e.declaration.slice(e.name.length).trim())
+        lines.push(`type ${e.name} = ${alias};`)
+      }
+      if (e.kind === MakerApiKind.Class) {
+        lines.push(this.renderInterface(e, groups, instances))
+        instances.add(e.name)
+      }
+      if (e.kind === MakerApiKind.Function && e.owner === '')
+        lines.push(this.method(e, 'declare function ' + e.name))
+      if (e.kind === MakerApiKind.Value && e.owner === '' && !emitted.has(e.name)) {
+        emitted.add(e.name)
+        lines.push(this.renderObject(e, groups))
+      }
+    }
+    lines.push(...this.additionalObjects(groups, emitted, instances))
+    return prettier.format(
+      lines
+        .map(
+          (line: string): string =>
+            'export ' + line.replaceAll('\ndeclare function ', '\nexport declare function '),
+        )
+        .join('\n'),
+      { parser: 'typescript', singleQuote: true, semi: false, printWidth: 100 },
+    )
+  }
+  private indexTypes(facts: MakerApiFacts): void {
+    this.types.clear()
+    for (const entry of facts.entries)
+      if (entry.kind === MakerApiKind.Class || entry.kind === MakerApiKind.Alias)
+        this.types.add(entry.name)
+  }
+  private additionalObjects(
+    groups: ReadonlyMap<string, MakerApiEntry[]>,
+    emitted: ReadonlySet<string>,
+    instances: ReadonlySet<string>,
+  ): string[] {
+    const lines: string[] = []
+    for (const [name, members] of groups)
+      if (name !== '' && !emitted.has(name) && !instances.has(name))
+        lines.push(
+          'declare const ' +
+            name +
+            ':{' +
+            members.map((m: MakerApiEntry): string => this.member(m)).join('\n') +
+            '};',
+        )
+    return lines
+  }
+  private renderInterface(
+    e: MakerApiEntry,
+    groups: ReadonlyMap<string, MakerApiEntry[]>,
+    instances: ReadonlySet<string>,
+  ): string {
+    const parent: string = e.declaration.startsWith(e.name + ' : ')
+      ? this.annotationType(e.declaration.slice(e.name.length + 3))
+      : ''
+    const members: MakerApiEntry[] = this.members(groups, e.name)
+    const own: MakerApiEntry[] = members.filter(
+      (m: MakerApiEntry): boolean =>
+        m.invocation === MakerInvocation.Instance &&
+        m.kind !== MakerApiKind.Operator &&
+        !instances.has(e.name),
+    )
+    const keys: string = own
+      .map((m: MakerApiEntry): string => JSON.stringify(m.name.replace('?', '')))
+      .join('|')
+    const base: string = this.types.has(parent)
+      ? ' extends Omit<' + parent + ',' + (keys.length === 0 ? 'never' : keys) + '>'
+      : ''
+    const body: string[] = own.map((m: MakerApiEntry): string => this.member(m))
+    const operators: string[] = members
+      .filter(
+        (m: MakerApiEntry): boolean => m.kind === MakerApiKind.Operator && m.source === e.source,
+      )
+      .map((m: MakerApiEntry): string => '// @operator ' + m.declaration)
+    return `interface ${e.name}${base} {\n${[...operators, ...body].join('\n')}\n}`
+  }
+  private renderObject(e: MakerApiEntry, groups: ReadonlyMap<string, MakerApiEntry[]>): string {
+    const members: MakerApiEntry[] = this.members(groups, e.name)
+    const statics: string[] = members
+      .filter(
+        (m: MakerApiEntry): boolean =>
+          m.invocation === MakerInvocation.Static || !this.types.has(e.name),
+      )
+      .map((m: MakerApiEntry): string => this.member(m))
+    const calls: string[] = this.overloads(e, '')
+    const type: string = this.valueType(e)
+    const value: string =
+      [...calls, ...statics].length > 0
+        ? `${type === '{}' ? '' : type + ' & '}{${[...calls, ...statics].join('\n')}}`
+        : type
+    return `declare const ${e.name}: ${value};`
+  }
+  /** @fallback EmmyLua permits classes and constants without members. */
+  private members(groups: ReadonlyMap<string, MakerApiEntry[]>, name: string): MakerApiEntry[] {
+    return groups.get(name) ?? []
+  }
+  private member(e: MakerApiEntry): string {
+    if (e.kind === MakerApiKind.Function) return this.method(e, JSON.stringify(e.name))
+    if (e.kind === MakerApiKind.Value) return `${e.name}:${this.valueType(e)};`
+    const annotation: string = this.annotationType(e.declaration.slice(e.name.length))
+    if (annotation.startsWith('__union_func__'))
+      return e.name + '(...args: Parameters<' + annotation + '>):ReturnType<' + annotation + '>;'
+    if (annotation.startsWith('fun(') && !e.name.endsWith('?') && !annotation.endsWith('?'))
+      return e.name + this.functionType(annotation, ': ') + ';'
+    const name: string = e.name === '[string]' ? '[key:string]' : e.name
+    return `${name}:${this.typeScriptType(annotation)}${name.startsWith('[') ? ' | ((...args: never[]) => unknown)' : ''};`
+  }
+  private valueType(e: MakerApiEntry): string {
+    const type: string = e.annotations
+      .filter((a: string): boolean => a.startsWith('@type '))
+      .join('')
+    if (type !== '') return this.typeScriptType(this.annotationType(type.slice(6)))
+    const literal: string = e.declaration.slice(e.declaration.indexOf('=') + 1).trim()
+    return literal === '{}' ? '{}' : this.typeScriptType(literal)
+  }
+  private overloads(e: MakerApiEntry, name: string): string[] {
+    return e.annotations
+      .filter((a: string): boolean => a.startsWith('@overload '))
+      .map((a: string): string => name + this.functionType(a.slice(10), ': ') + ';')
+  }
+  private method(e: MakerApiEntry, name: string): string {
+    const params: string[] = []
+    const returns: string[] = []
+    for (const a of e.annotations) {
+      if (a.startsWith('@param '))
+        params.push(this.parameter(a.slice(7)).replace('_:', '_' + String(params.length) + ':'))
+      if (a.startsWith('@return '))
+        for (const value of this.splitParameters(this.annotationType(a.slice(8))))
+          returns.push(this.typeScriptType(this.annotationType(value)))
+    }
+    if (params.length === 0 && !e.declaration.includes('()'))
+      for (const param of e.declaration
+        .slice(e.declaration.indexOf('(') + 1, e.declaration.indexOf(')'))
+        .split(','))
+        params.push(param.trim() + ':unknown')
+    const result: string =
+      returns.length > 1
+        ? '[' + returns.join(',') + ']'
+        : returns.length === 0
+          ? 'void'
+          : returns.join('')
+    return [...this.overloads(e, name), `${name}(${this.argumentsList(params)}): ${result};`].join(
+      '\n',
+    )
+  }
+  private argumentsList(params: readonly string[]): string {
+    const last: number = params.findLastIndex(
+      (p: string): boolean => !p.includes('?:') && !p.startsWith('...'),
+    )
+    return params
+      .map((p: string, i: number): string =>
+        i < last && p.indexOf('?:') === p.indexOf(':') - 1
+          ? p.replace('?:', ':') + ' | undefined'
+          : p,
+      )
+      .join(', ')
+  }
+  private parameter(annotation: string): string {
+    const value: string = annotation.trim()
+    const separator: number = value.indexOf(' ')
+    const declaredName: string = separator < 0 ? value : value.slice(0, separator)
+    const optional: boolean = declaredName.endsWith('?')
+    const name: string =
+      declaredName === '...' ? '...args' : optional ? declaredName.slice(0, -1) : declaredName
+    const type: string =
+      separator < 0
+        ? 'unknown'
+        : this.typeScriptType(this.annotationType(value.slice(separator + 1)))
+    if (declaredName === '...') return '...args: (' + type + ')[]'
+    return `${name}${optional ? '?' : ''}: ${type}`
+  }
+
+  private typeScriptType(value: string): string {
+    const normalized: string = value.trim()
+    if (normalized.startsWith('? '))
+      return `${this.typeScriptType(normalized.slice(2))} | undefined`
+    if (normalized.endsWith('?'))
+      return this.typeScriptType(normalized.slice(0, -1)) + ' | undefined'
+    if (normalized.endsWith('|nil'))
+      return '(' + this.typeScriptType(normalized.slice(0, -4)) + ') | undefined'
+    if (normalized.startsWith('fun(')) return this.functionType(normalized)
+    if (
+      normalized === '' ||
+      normalized === 'any' ||
+      normalized === 'self' ||
+      normalized === 'function' ||
+      normalized === 'userdata' ||
+      normalized === 'thread'
+    )
+      return 'unknown'
+    if (normalized === 'nil') return 'undefined'
+    if (normalized === 'integer' || normalized === 'number') return 'number'
+    if (normalized === 'boolean' || normalized === 'string') return normalized
+    if (normalized.startsWith('{') || normalized.startsWith('table<'))
+      return 'Readonly<Record<string, unknown>>'
+    if (normalized.endsWith('[]'))
+      return `ReadonlyArray<${this.typeScriptType(normalized.slice(0, -2))}>`
+    if (this.types.has(normalized)) return normalized
+
+    if (normalized.includes('|')) return this.unionType(normalized)
+    if (normalized.startsWith('"') || normalized.startsWith("'")) return normalized
+    if (normalized === 'T') return normalized
+    return 'unknown'
+  }
+
+  private functionType(value: string, separator: string = ' => '): string {
+    const open: number = value.indexOf('(')
+    const close: number = this.closingParenthesis(value, open)
+    const parameters: string = this.parameterTypes(value.slice(open + 1, close))
+    const returnAnnotation: string = value.slice(close + 1).trim()
+    const result: string = returnAnnotation.startsWith(':')
+      ? this.typeScriptType(this.annotationType(returnAnnotation.slice(1)))
+      : 'unknown'
+    return `(${parameters})${separator}${result}`
+  }
+
+  private parameterTypes(value: string): string {
+    if (value.trim() === '') return ''
+    const parameters: string[] = []
+    for (const parameter of this.splitParameters(value)) {
+      const separator: number = parameter.indexOf(':')
+      const declaredName: string =
+        separator < 0 ? parameter.trim() : parameter.slice(0, separator).trim()
+      const optional: boolean = declaredName.endsWith('?')
+      const name: string = optional ? declaredName.slice(0, -1) : declaredName
+      const type: string =
+        separator < 0 ? 'unknown' : this.typeScriptType(parameter.slice(separator + 1).trim())
+      if (declaredName === '...') parameters.push('...args: (' + type + ')[]')
+      else parameters.push(`${name}${optional ? '?' : ''}: ${type}`)
+    }
+    return this.argumentsList(parameters)
+  }
+
+  private splitParameters(value: string): readonly string[] {
+    const parameters: string[] = []
+    let start: number = 0
+    let depth: number = 0
+    for (const [index, character] of value.split('').entries()) {
+      if (character === '(' || character === '{' || character === '<') depth += 1
+      if (character === ')' || character === '}' || character === '>') depth -= 1
+      if (character === ',' && depth === 0) {
+        parameters.push(value.slice(start, index).trim())
+        start = index + 1
+      }
+    }
+    parameters.push(value.slice(start).trim())
+    return parameters
+  }
+
+  private unionType(value: string): string {
+    const types: string[] = []
+    for (const member of value.split('|')) types.push(this.typeScriptType(member.trim()))
+    return types.join(' | ')
+  }
+
+  private closingParenthesis(value: string, open: number): number {
+    let depth: number = 0
+    for (const [index, character] of value.slice(open).split('').entries()) {
+      if (character === '(') depth += 1
+      if (character === ')') depth -= 1
+      if (depth === 0) return open + index
+    }
+    return value.length - 1
+  }
+
+  private endsType(text: string, index: number): boolean {
+    return (
+      text.at(index - 1) !== ',' &&
+      text.at(index - 1) !== ':' &&
+      text.at(index - 1) !== '|' &&
+      text.at(index + 1) !== '|'
+    )
+  }
+  private annotationType(value: string): string {
+    const annotation: string = value.trim()
+    let quote: string = ''
+    let depth: number = 0
+    let end: number = annotation.length
+    for (const [index, character] of annotation.split('').entries()) {
+      if (quote !== '') {
+        quote = quote.replace(character, '')
+        continue
+      }
+      if (character === '"' || character === "'") {
+        quote = character
+        continue
+      }
+      if (character === '(' || character === '{' || character === '<' || character === '[')
+        depth += 1
+      if (character === ')' || character === '}' || character === '>' || character === ']')
+        depth -= 1
+      if (character === ' ' && depth === 0 && this.endsType(annotation, index)) {
+        end = index
+        break
+      }
+    }
+    const type: string = annotation.slice(0, end).trim()
+    return type
+  }
+}

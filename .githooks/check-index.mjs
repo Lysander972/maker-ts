@@ -2,7 +2,8 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-const git = (...args) => execFileSync('git', [...args], { windowsHide: true })
+const git = (...args) =>
+  execFileSync('git', [...args], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 })
 const tree = git('write-tree').toString().trim()
 const files = git(
   'ls-tree',
