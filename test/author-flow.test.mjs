@@ -1,3 +1,9 @@
+import { environment } from '../templates/game/.maker/environment.mjs'
+import { createHash } from 'node:crypto'
+import { dirname, basename } from 'node:path'
+import { spawn, execFileSync } from 'node:child_process'
+import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
@@ -8,72 +14,72 @@ import {
   rmSync,
   writeFileSync,
   existsSync,
+  readdirSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { homedir } from 'node:os'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
 
+function makerRuntimeInstallation() {
+  const home = homedir()
+  const cliRoot = join(home, '.taptap-maker/mcp-runtime')
+  const cliPaths = existsSync(cliRoot)
+    ? readdirSync(cliRoot, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => join(cliRoot, entry.name, 'dist/maker.js'))
+        .sort()
+        .reverse()
+    : []
+  const cli = cliPaths.find((file) => existsSync(file))
+  const installation = join(home, '.taptap-maker/runtime/installation.json')
+  const runtime = existsSync(installation)
+    ? JSON.parse(readFileSync(installation, 'utf8')).executable
+    : undefined
+  return cli && runtime && existsSync(runtime) ? { cli, runtime } : undefined
+}
+
 // @need verification: verification-author-flow
-test('new author project keeps typed references across check, build, import and runtime', (t) => {
+// @need verification: verification-maker-store-sample
+// @need verification: verification-cli-runtime-workflows
+test('new author project keeps typed references across check, build, import and runtime', async (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/author-flow-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const isolated = join(cwd, '.tmp/isolated.exe')
+  mkdirSync(dirname(isolated), { recursive: true })
+  execFileSync(
+    join(environment.windowsDirectory(), 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
+    ['/nologo', '/out:' + isolated, resolve('test/fixtures/IsolatedRuntime.cs')],
+    { windowsHide: true },
+  )
   const invoke = (args, expected = 0) => {
-    const result = spawnSync(process.execPath, [...args], {
-      cwd,
-      encoding: 'utf8',
-      windowsHide: true,
-    })
+    const result = spawnSync(
+      args[1] === 'preview' ? isolated : process.execPath,
+      [...(args[1] === 'preview' ? [process.execPath] : []), ...args],
+      {
+        cwd,
+        encoding: 'utf8',
+        windowsHide: true,
+      },
+    )
     assert.equal(result.status, expected, result.stdout + result.stderr)
     return result.stdout + result.stderr
   }
   const command = (args, expected) => invoke(['bin/maker-tool.mjs', ...args], expected)
   const read = (file) => readFileSync(join(cwd, file), 'utf8')
   invoke([resolve('bin/maker-tool.mjs'), 'init'])
-  mkdirSync(join(cwd, 'src/components'))
-  mkdirSync(join(cwd, 'assets/data'), { recursive: true })
-  writeFileSync(join(cwd, 'assets/data/price.txt'), '30')
-  writeFileSync(join(cwd, 'src/components/Caption.tsx'), 'export default <Label text="Store" />\n')
-  const page = `import { assets } from 'maker/assets'
-export default (
-  <Panel width={320} height={200}>
-    <Caption id="title" />
-    <Label id="balance" text="100" />
-    <Button id="buy" text={assets['data/price.txt']} />
-    <Label text="data/price.txt" />
-  </Panel>
-)
-`
-  const game = `import { cache, type File, LOG_INFO, log, Vector3 } from 'maker'
-import { UI } from 'maker/ui'
-import shop from './shop.jsx'
-
-export class Game {
-  private constructor() {}
-  public static start(): void {
-    UI.Init({ theme: 'default-dark' })
-    const page: MakerUiInstance = UI.LoadJSON(shop)
-    UI.SetRoot(page.GetRoot())
-    const button: MakerRuntimeButton = page.Find('buy')
-    const balance: MakerRuntimeLabel = page.Find('balance')
-    const file: File = cache.GetFile(String(button.props.text))
-    const price: number = Number(file.ReadString())
-    file.Close()
-    button.OnEvent('click', (): void => {
-      const amount: number = Number(balance.GetText())
-      if (amount >= price) balance.SetText(String(amount - price))
-    })
-    button.OnClick()
-    const title: boolean = page.Find('title').props.id === 'title'
-    if (balance.GetText() === '70' && title && Vector3(3, 4, 0).Length() === 5)
-      log.Write(LOG_INFO, 'AUTHOR_FLOW_OK_70')
-  }
-}
-`
+  cpSync(join(cwd, 'examples/store/src'), join(cwd, 'src'), { recursive: true })
+  cpSync(join(cwd, 'examples/store/assets'), join(cwd, 'assets'), { recursive: true })
+  const page = readFileSync(join(cwd, 'src/shop.tsx'), 'utf8')
+  const game = readFileSync(join(cwd, 'src/main.ts'), 'utf8')
   const main = join(cwd, 'src/main.ts')
   const view = join(cwd, 'src/shop.tsx')
-  writeFileSync(main, game)
-  writeFileSync(view, page)
+  mkdirSync(join(cwd, 'build-artifacts/scripts'), { recursive: true })
+  writeFileSync(
+    join(cwd, 'build-artifacts/scripts/store-state.lua'),
+    readFileSync(join(cwd, 'examples/store/scripts/store-state.lua'), 'utf8'),
+  )
   command(['typecheck'])
   command(['check'])
   command(['build'])
@@ -82,72 +88,209 @@ export class Game {
   luaparse.parse(lua, { luaVersion: '5.1' })
   const layout = () => JSON.parse(read('build-artifacts/assets/ui/shop.ui.json'))
   const first = layout()
-  assert.equal(first.children[2].text, 'data/price.txt')
+  assert.equal(first.children[3].text, 'data/price.txt')
+  assert.equal(first.children[4].text, 'data/price.txt')
   command(['import', 'assets/ui/shop.ui.json'])
   command(['build'])
   assert.deepEqual(layout(), first)
-  assert.deepEqual(JSON.parse(read('.maker/ui-references/shop.ui.json')), ['$.children[2].text'])
+  assert.deepEqual(JSON.parse(read('.maker/ui-references/shop.ui.json')), ['$.children[3].text'])
   assert.equal(read('build-artifacts/scripts/main.lua'), lua)
-  if (process.env.MAKER_FLOW_CLI) {
-    for (const name of ['.maker-mcp/config.json', 'urhox-libs', '.maker/ai-dev-kit-version.json'])
-      cpSync(resolve('workspaces/maker-empty', name), join(target, name), { recursive: true })
-    const result = invoke([
-      process.env.MAKER_FLOW_CLI,
-      'preview',
-      'validate',
-      '--target-dir',
-      target,
-      '--runtime',
-      process.env.MAKER_FLOW_RUNTIME,
-      '--entry',
-      'main.lua',
-      '--mode',
-      'validate',
-      '--validate-frames',
-      '12',
-      '--nosound',
-      '--json',
-    ])
-    const report = JSON.parse(
-      result
-        .trim()
-        .split('\n')
-        .filter((line) => line.startsWith('{'))
-        .at(-1),
+  const edited = structuredClone(first)
+  edited.children[1].fontSize = 25
+  writeFileSync(join(target, 'assets/ui/shop.ui.json'), JSON.stringify(edited))
+  command(['import', 'assets/ui/shop.ui.json'])
+  command(['build'])
+  assert.deepEqual(layout(), edited)
+  writeFileSync(view, page)
+  command(['build'])
+  const second = mkdtempSync(resolve('.tmp/store-rebuild-'))
+  t.after(() => rmSync(second, { recursive: true, force: true }))
+  const runSecond = (...args) =>
+    execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
+  runSecond(resolve('bin/maker-tool.mjs'), 'init')
+  for (const folder of ['src', 'assets', 'scripts'])
+    cpSync(
+      join(second, 'examples/store', folder),
+      join(second, folder === 'scripts' ? 'build-artifacts/scripts' : folder),
+      { recursive: true },
     )
-    t.diagnostic(report.evidence_directory)
-    const validation = JSON.parse(
-      readFileSync(join(report.evidence_directory, 'result.json'), 'utf8'),
-    ).report
-    assert.equal(validation.result, 'PASS', JSON.stringify(validation.phases))
-    const events = readFileSync(join(report.evidence_directory, 'runtime.log'), 'utf8')
+  runSecond('bin/maker-tool.mjs', 'build')
+  function digest(root) {
+    const hash = createHash('sha256')
+    for (const dir of ['scripts', 'assets', '.project']) {
+      const base = join(root, 'build-artifacts', dir)
+      for (const file of readdirSync(base, { recursive: true, withFileTypes: true })
+        .filter((f) => f.isFile())
+        .map((f) => join(f.parentPath, f.name))
+        .sort())
+        hash.update(file.slice(root.length)).update(readFileSync(file))
+    }
+    return hash.digest('hex')
+  }
+  assert.equal(digest(cwd), digest(second))
+  const other = join(cwd, 'src/other.tsx')
+  writeFileSync(other, 'export default <Panel><Button id="buy" /></Panel>\n')
+  for (const [file, original, token, invalid, reason] of [
+    [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
+    [
+      main,
+      game,
+      "OnEvent('click', (): void",
+      "OnEvent('click', (wrong: number): void",
+      'MakerRuntimeButton',
+    ],
+    [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
+    [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
+  ]) {
+    const changed = original.replace(token, invalid)
+    assert.notEqual(changed, original)
+    writeFileSync(file, changed)
+    const report = JSON.parse(command(['check', '--json'], 1))
+    const issue = report.diagnostics.find((item) => item.message.includes(reason))
+    assert.ok(issue, JSON.stringify(report))
+    const location = basename(issue.file) + ':' + issue.line + ':' + issue.column
+    for (const action of ['typecheck', 'build']) {
+      const output = command([action], 1)
+      assert.ok(output.includes(location) && output.includes(reason), output)
+    }
+    writeFileSync(file, original)
+  }
+  rmSync(other)
+  const watcher = spawn(process.execPath, ['bin/maker-tool.mjs', 'dev'], { cwd, windowsHide: true })
+  let messages = ''
+  watcher.stdout.on('data', (data) => {
+    messages += data
+  })
+  watcher.stderr.on('data', (data) => {
+    messages += data
+  })
+  async function waitForBuild(predicate) {
+    for (let attempt = 0; attempt < 300; attempt++) {
+      if (predicate()) return
+      await delay(100)
+    }
+    assert.fail(messages)
+  }
+  try {
+    await waitForBuild(() => messages.includes('已生成'))
+    writeFileSync(view, page.replace('width="100%"', 'misspelled="100%"'))
+    await waitForBuild(() => messages.includes('misspelled'))
+    writeFileSync(view, page.replace('fontSize={24}', 'fontSize={26}'))
+    await waitForBuild(() => messages.split('已生成').length >= 3)
+    assert.equal(layout().children[1].fontSize, 26)
+  } finally {
+    const stopped = once(watcher, 'exit')
+    watcher.kill()
+    await stopped
+  }
+  writeFileSync(view, page)
+  const price = join(cwd, 'assets/data/price.txt')
+  rmSync(price)
+  const missing = command(['build'], 1)
+  assert.ok(missing.includes('shop.tsx:') && missing.includes('data/price.txt'), missing)
+  writeFileSync(join(cwd, 'assets/data/cost.txt'), '30')
+  writeFileSync(view, page.replace("assets['data/price.txt']", "assets['data/cost.txt']"))
+  writeFileSync(main, game.replace("assets['data/price.txt']", "assets['data/cost.txt']"))
+  command(['build'])
+  assert.equal(existsSync(join(target, 'assets/data/price.txt')), false)
+  assert.equal(layout().children[3].text, 'data/cost.txt')
+  assert.equal(layout().children[4].text, 'data/price.txt')
+  rmSync(join(cwd, 'assets/data/cost.txt'))
+  writeFileSync(price, '30')
+  writeFileSync(main, game)
+  writeFileSync(view, page)
+  const maker = makerRuntimeInstallation()
+  assert.ok(maker, '默认验收需要本机 Maker CLI 与 Runtime')
+  const reference = resolve('workspaces/maker-empty')
+  for (const name of ['.maker-mcp/config.json', 'urhox-libs', '.maker/ai-dev-kit-version.json'])
+    cpSync(join(reference, name), join(target, name), { recursive: true })
+  const binding = JSON.parse(read('build-artifacts/.maker-mcp/config.json'))
+  writeFileSync(
+    join(cwd, 'maker.json'),
+    JSON.stringify({ cli: maker.cli, appId: String(binding.project_id) }),
+  )
+  const runtimeDir = join(cwd, '.tmp/runtime')
+  cpSync(dirname(maker.runtime), runtimeDir, {
+    recursive: true,
+    filter: (file) => !['User', 'logs'].includes(basename(file)),
+  })
+  const logo = join(runtimeDir, 'Res/Textures/LogoLarge.png')
+  if (!existsSync(logo)) {
+    const response = await fetch('https://tapcode-sce.spark.xd.com/src/web/src/LogoLarge.png')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(
+      createHash('sha256').update(bytes).digest('hex'),
+      '5175132af157047ea5506640037754a468c686cf3909ea1bc04108a747594ec6',
+    )
+    mkdirSync(dirname(logo), { recursive: true })
+    writeFileSync(logo, bytes)
+  }
+  const runtime = join(runtimeDir, basename(maker.runtime))
+  const evidence = mkdtempSync(resolve('.tmp/store-evidence-'))
+  t.diagnostic(evidence)
+  const hashes = new Set()
+  function validate(args, marker, expected = 0) {
+    const output = command([...args, '--scenario', marker, '--runtime', runtime], expected)
+    const directory = output.trim().split('证据位于 ').at(-1).split('\n')[0].trim()
+    const data = JSON.parse(readFileSync(join(directory, 'maker-evidence.json'), 'utf8'))
+    const report = JSON.parse(readFileSync(join(directory, 'result.json'), 'utf8')).report
+    assert.equal(report.result, 'PASS')
+    for (const phase of ['load', 'init', 'run']) assert.equal(report.phases[phase].result, 'PASS')
+    assert.equal(data.scenario, marker)
+    assert.equal(data.platform, process.platform)
+    assert.equal(data.sourceHash.length, 64)
+    assert.equal(data.artifactHash.length, 64)
+    assert.equal(data.runtimeVersion, JSON.parse(read('.tmp/runtime/build.json')).version)
+    const entries = readFileSync(join(directory, 'runtime.log'), 'utf8')
       .trim()
       .split('\n')
       .map((line) => JSON.parse(line).text)
-    assert.ok(events.some((text) => text.trim().endsWith('AUTHOR_FLOW_OK_70')))
-    assert.equal(read('build-artifacts/scripts/main.lua'), lua)
+    assert.ok(entries.includes('[lua] INFO: ' + marker))
+    cpSync(directory, join(evidence, basename(directory)), { recursive: true })
+    return { data, directory }
   }
-  writeFileSync(main, game.replace('Vector3(3,', 'Vector3("bad",'))
-  assert.notEqual(command(['build'], 1).indexOf('main.ts:'), -1)
-  writeFileSync(main, game)
-  writeFileSync(
-    join(cwd, 'src/other.tsx'),
-    'export default <Panel><Button id="buy" /><Label id="otherOnly" /></Panel>\n',
+  for (const [amount, marker] of [
+    ['20', 'STORE_ASSERT_INSUFFICIENT'],
+    ['100', 'STORE_ASSERT_PURCHASED'],
+  ]) {
+    writeFileSync(join(cwd, 'assets/data/balance.txt'), amount)
+    const check = validate(['verify', '--expect', marker], marker)
+    assert.deepEqual(check.data.missingMarkers, [])
+    for (const [width, height] of [
+      [390, 844],
+      [320, 568],
+    ]) {
+      const { data, directory } = validate(
+        [
+          'preview',
+          '--expect',
+          marker,
+          '--mode',
+          'both',
+          '--width',
+          String(width),
+          '--height',
+          String(height),
+          '--screenshot-frame',
+          '60',
+        ],
+        marker,
+      )
+      assert.equal(data.sourceHash, check.data.sourceHash)
+      assert.equal(data.artifactHash, check.data.artifactHash)
+      assert.equal(data.screenshots.length, 1)
+      const png = readFileSync(join(directory, data.screenshots[0]))
+      assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a')
+      assert.equal(png.readUInt32BE(16), width)
+      assert.equal(png.readUInt32BE(20), height)
+      hashes.add(createHash('sha256').update(png).digest('hex'))
+    }
+  }
+  assert.equal(hashes.size, 4)
+  assert.equal(read('build-artifacts/scripts/main.lua'), lua)
+  assert.deepEqual(
+    validate(['verify', '--expect', 'STORE_ASSERT_INSUFFICIENT'], 'STORE_ASSERT_PURCHASED', 1).data
+      .missingMarkers,
+    ['STORE_ASSERT_INSUFFICIENT'],
   )
-  writeFileSync(view, page.replace('id="buy"', 'id="renamed"'))
-  assert.notEqual(command(['build'], 1).indexOf('buy'), -1)
-  writeFileSync(view, page.replace('width={320}', 'misspelled={320}'))
-  assert.notEqual(command(['build'], 1).indexOf('misspelled'), -1)
-  writeFileSync(view, page)
-  command(['import', 'assets/ui/shop.ui.json'])
-  rmSync(join(cwd, 'assets/data/price.txt'))
-  assert.notEqual(command(['build'], 1).indexOf('shop.tsx:'), -1)
-  writeFileSync(
-    view,
-    page
-      .replace("import { assets } from 'maker/assets'\n", '')
-      .replace("{assets['data/price.txt']}", '"empty"'),
-  )
-  command(['build'])
-  assert.equal(existsSync(join(target, 'assets/data/price.txt')), false)
 })

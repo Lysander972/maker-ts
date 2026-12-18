@@ -13,3 +13,12 @@
 - `pnpm run import -- assets/ui/<路径>.ui.json` 将 Maker 布局按同一路径导回 `src/<路径>.tsx`。
 - 在 `docs/maker-api.md` 查找 API 和来源，类型从 `maker` 导入。项目 SDK 快照位于 `.maker/sdk/`。
 - 首次安装执行 `pnpm install --frozen-lockfile`。克隆后执行 `pnpm run hooks:install`。提交前执行 `pnpm run check` 和 `pnpm test`，根据需求 ID 附上运行时断言或界面截图。
+
+## 运行与验收
+
+- `pnpm run typecheck`、`pnpm run check` 和 `pnpm run build` 共用 TS、TSX、API 和资源分析。check 追加工程检查，build 写入产物。
+- `pnpm run dev` 监视源码、资源和 tsconfig，修复错误后自动重建。按 Ctrl+C 停止。
+- 绑定 Maker 后使用 `pnpm run verify --expect 断言标记` 进行无头验证。游戏用 `log.Write(LOG_INFO, '断言标记')` 单独记录成功断言。使用 `pnpm run preview --width 320 --height 568 --screenshot-frame 60` 获取截图。两者都先构建，支持 `--scenario` 标记输入和 `--runtime` 指定运行程序。
+- 在 `.maker/verification/<运行 ID>/` 查看版本、哈希、日志、断言和截图。商店示例见 [examples/store](examples/store/README.md)。
+
+环境变量统一在 `.maker/environment.mjs` 注册，工具脚本按用途调用。禁止在其他文件直接读写环境变量或自行拼装子进程环境。

@@ -1,0 +1,73 @@
+{
+  "defaultCommand": "pnpm test",
+  "ciEntrypoint": ".github/workflows/check.yml",
+  "jobs": {
+    "check": {
+      "command": "pnpm run test:static",
+      "runner": "ubuntu-latest",
+      "trigger": "push / pull_request"
+    },
+    "maker-runtime": {
+      "command": "pnpm run test:author-flow",
+      "runner": ["self-hosted", "Windows", "maker-runtime"],
+      "trigger": "push main"
+    }
+  },
+  "suites": [
+    {
+      "file": "test/acceptance-matrix.test.mjs",
+      "job": "check",
+      "needs": ["verification-acceptance-matrix"],
+      "behavior": "默认测试、CI 分工和需求锚点"
+    },
+    {
+      "file": "test/architecture.test.mjs",
+      "job": "check",
+      "needs": ["verification-maker-c4-architecture"],
+      "behavior": "C4 模块依赖"
+    },
+    {
+      "file": "test/check.test.mjs",
+      "job": "check",
+      "needs": [
+        "verification-maker-naming",
+        "verification-check-diagnostics",
+        "verification-regex-scripts",
+        "verification-environment-registry"
+      ],
+      "behavior": "工程诊断与检查规则"
+    },
+    {
+      "file": "test/compiler.test.mjs",
+      "job": "check",
+      "needs": ["verification-typescript-lua-translation", "verification-author-types"],
+      "behavior": "Lua 5.1、接收者、参数与类型"
+    },
+    {
+      "file": "test/sdk.test.mjs",
+      "job": "check",
+      "needs": [
+        "verification-sdk-init-maker",
+        "verification-scaffold-complete",
+        "verification-maker-naming"
+      ],
+      "behavior": "声明生成、初始化和提交钩子"
+    },
+    {
+      "file": "test/ui-transpiler.test.mjs",
+      "job": "check",
+      "needs": ["verification-tsx-ui-json-roundtrip", "verification-author-projection"],
+      "behavior": "静态 TSX、UI 往返、注册和资源投影"
+    },
+    {
+      "file": "test/author-flow.test.mjs",
+      "job": "maker-runtime",
+      "needs": [
+        "verification-author-flow",
+        "verification-maker-store-sample",
+        "verification-cli-runtime-workflows"
+      ],
+      "behavior": "新工程、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图"
+    }
+  ]
+}

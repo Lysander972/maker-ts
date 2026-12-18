@@ -15,6 +15,7 @@ const files = git(
   'src',
   'bin',
   'test',
+  'templates/game',
   '.githooks',
   'package.json',
   'tsconfig.json',

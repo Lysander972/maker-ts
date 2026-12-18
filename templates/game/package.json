@@ -18,6 +18,9 @@
     "import": "node bin/maker-tool.mjs import",
     "maker:init": "node bin/maker-tool.mjs maker-init",
     "typecheck": "node bin/maker-tool.mjs typecheck",
+    "preview": "node bin/maker-tool.mjs preview",
+    "verify": "node bin/maker-tool.mjs verify",
+    "dev": "node bin/maker-tool.mjs dev",
     "sync-sdk": "node --import=tsx .maker/sdk/bin.mjs",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test": "node --import=tsx --test test/*.test.mjs"

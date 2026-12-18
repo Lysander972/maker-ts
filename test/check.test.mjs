@@ -1,3 +1,4 @@
+import { environment } from '../templates/game/.maker/environment.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -366,4 +367,52 @@ assert.equal(text, text)
     'prettier',
   ])
     assert.ok(rules.has(rule), rule + ' ' + JSON.stringify(report.diagnostics))
+})
+
+// @need verification: verification-environment-registry
+test('environment access is restricted to the registry across author and tool files', async (t) => {
+  const root = project(
+    t,
+    {
+      'external.ts': "export const value = globalThis['process'].env.VALUE\n",
+      'local.ts': 'function execute(process: () => void) { process() }\n',
+      'direct.ts': 'export const testValue = process.env.VALUE\n',
+      'alias.ts': 'const alias = process\nexport const value = alias.env.VALUE\n',
+      'page.tsx': "export default <Panel text={process['env'].VALUE} />\n",
+      'regular.ts': "export const text = 'process.env.VALUE'\n",
+      'child.ts':
+        "import { spawnSync } from 'node:child_process'\nspawnSync('node', [], { windowsHide: true, env: { VALUE: 'yes' } })\n",
+    },
+    { jsx: 'preserve' },
+  )
+  mkdirSync(join(root, '.maker'))
+  writeFileSync(join(root, '.maker/environment.mjs'), 'export const value = process.env.VALUE\n')
+  writeFileSync(join(root, '.maker/other.mjs'), 'const { env } = process\n')
+  writeFileSync(join(root, 'entry.mjs'), "import { env as values } from 'node:process'\n")
+  const { diagnostics } = await service.check(root)
+  assert.deepEqual(
+    diagnostics
+      .filter((d) => d.rule === 'maker-process/environment' || d.message.startsWith('子进程环境'))
+      .map((d) => d.file)
+      .sort(),
+    [
+      '.maker/other.mjs',
+      'entry.mjs',
+      'src/alias.ts',
+      'src/child.ts',
+      'src/direct.ts',
+      'src/external.ts',
+      'src/page.tsx',
+    ],
+  )
+})
+
+test('registered child environments are isolated and immutable', () => {
+  const before = environment.independentTests()
+  const init = environment.makerInit()
+  assert.equal(init.CI, '1')
+  assert.equal(init.BROWSER, 'none')
+  assert.equal(Object.hasOwn(before, 'NODE_TEST_CONTEXT'), false)
+  assert.ok(Object.isFrozen(before) && Object.isFrozen(init))
+  assert.deepEqual(environment.independentTests(), before)
 })

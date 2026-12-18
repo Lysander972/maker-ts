@@ -1,3 +1,4 @@
+import { environment } from './environment.mjs'
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
@@ -22,7 +23,7 @@ export function initializeMaker([entry, ...selection]) {
     if (lstatSync(config).isSymbolicLink()) return 2
     const binding = identity.parse(JSON.parse(readFileSync(config, 'utf8')))
     if (selection.length > 0) return 2
-    entry = entry ?? binding.cli
+    if (entry === undefined) entry = binding.cli
     selection = ['--app-id', binding.appId]
   }
   if (!entry || !isAbsolute(entry) || !entry.endsWith('.js')) {
@@ -74,7 +75,7 @@ export function initializeMaker([entry, ...selection]) {
     ],
     {
       cwd: target,
-      env: { ...process.env, CI: '1', BROWSER: 'none' },
+      env: environment.makerInit(),
       windowsHide: true,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],

@@ -165,7 +165,7 @@ test('Maker initialization creates its fixed target and stores binding only afte
     writeFileSync(
       cli,
       `const args=process.argv.slice(2)
-if(args.join('|')!==['init','--target-dir',process.cwd(),'--app-id','test-app','--skip-confirm','--skip-mcp-install','--no-open','--json'].join('|')||process.env.BROWSER!=='none')process.exit(4)
+if(args.join('|')!==['init','--target-dir',process.cwd(),'--app-id','test-app','--skip-confirm','--skip-mcp-install','--no-open','--json'].join('|')||process.env.BROWSER!=='none'||process.env.CI!=='1')process.exit(4)
 console.log(JSON.stringify({step:'app',data:{app_id:'test-app'}}))
 console.log(JSON.stringify({step:'done',data:{}}))`,
     )

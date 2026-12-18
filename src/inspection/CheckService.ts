@@ -14,6 +14,7 @@ export interface CheckResult {
 export interface Project {
   readonly program: Option.Option<ts.Program>
   readonly errors: readonly ts.Diagnostic[]
+  readonly projection: readonly Diagnostic[]
 }
 
 export interface ProjectReader {
@@ -41,11 +42,11 @@ export class CheckService {
     gameEntry: Option.Option<string> = Option.none(),
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
-    const { program, errors }: Project = this.projects.read(root)
+    const { program, errors, projection }: Project = this.projects.read(root)
+    results.findings.push(...projection)
     let files: number = 0
     for (const error of errors) results.compiler(error)
     if (Option.isSome(program)) {
-      for (const error of ts.getPreEmitDiagnostics(program.value)) results.compiler(error)
       files = await this.inspect(root, program.value, results, gameEntry)
     }
     results.findings.sort((a: Diagnostic, b: Diagnostic): number => {

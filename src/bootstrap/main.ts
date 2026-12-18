@@ -1,3 +1,5 @@
+import { Option } from 'effect'
+import type { Project } from '../inspection/CheckService.ts'
 import { CheckCommand } from '../cli/CheckCommand.ts'
 import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
 import { CheckService } from '../inspection/CheckService.ts'
@@ -28,7 +30,7 @@ export class Main {
         new ArchitectureCheckService(new TypeScriptProject(), ArchitectureModelFile.source),
       ).run(process.cwd())
     }
-    if (args[0] === 'build')
+    if (args[0] === 'build' || args[0] === 'typecheck')
       return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).run(args)
     if (args[0] === 'import') return new ImportUiCommand(process.cwd()).run(args)
     if (args[0] === 'sync-sdk' || args[0] === 'init') {
@@ -42,7 +44,14 @@ export class Main {
         return new SyncSdkCommand(new Lua.LuaDeclarationAnalyzer(), serializer).run()
       return new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run()
     }
-    const service: CheckService = new CheckService(new TypeScriptProject(), new CloneScanner())
+    const projects: TypeScriptProject = args.includes('--game-entry')
+      ? new TypeScriptProject(
+          Option.some((root: string): Project =>
+            new BuildCommand(new TypeScriptToLuaCompiler(), root).read(),
+          ),
+        )
+      : new TypeScriptProject()
+    const service: CheckService = new CheckService(projects, new CloneScanner())
     const command: CheckCommand = new CheckCommand(service)
     return command.run(args)
   }

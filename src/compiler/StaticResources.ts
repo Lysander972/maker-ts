@@ -78,12 +78,7 @@ export class StaticResources {
     for (const file of this.project.inputs(true)) {
       const ids: Set<string> = new Set()
       this.pageIds.set(resolve(file), ids)
-      const source: ts.SourceFile = ts.createSourceFile(
-        file,
-        readFileSync(file, 'utf8'),
-        ts.ScriptTarget.Latest,
-        true,
-      )
+      const source: ts.SourceFile = this.project.page(file)
       const visit: (node: ts.Node) => void = (node: ts.Node): void => {
         if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
           this.collectIds(node, (id: string): void => {

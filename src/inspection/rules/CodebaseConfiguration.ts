@@ -271,11 +271,24 @@ export class CodebaseConfiguration {
       },
       {
         files: ['**/*.{ts,tsx,mts,cts,js,mjs,cjs}'],
-        plugins: { unicorn, 'maker-process': { rules: { background: BackgroundProcess.rule } } },
+        plugins: {
+          unicorn,
+          'maker-process': {
+            rules: {
+              background: BackgroundProcess.rule,
+              environment: BackgroundProcess.environment,
+            },
+          },
+        },
         rules: {
           'maker-process/background': 'error',
+          'maker-process/environment': 'error',
           'unicorn/prefer-structured-clone': 'error',
         },
+      },
+      {
+        files: ['.maker/environment.mjs', 'templates/game/.maker/environment.mjs'],
+        rules: { 'maker-process/environment': 'off' },
       },
       {
         files: ['src/inspection/rules/CodebaseConfiguration.ts'],

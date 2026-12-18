@@ -165,3 +165,37 @@ Maker 检查器命名与代码归属
    :implements: impl-maker-naming, design-maker-naming
 
    test/check.test.mjs 对照 107 组样本的诊断编号与数量，验证含环依赖图的最短路径。test/sdk.test.mjs 核对项目检查器和提交钩子的诊断。
+
+.. source:: 环境变量集中管理
+   :id: req-environment-registry
+   :status: approved
+
+   环境变量必须集中注册和管理，禁止分散读取、修改或在各处拼装子进程环境。
+
+.. interpretation:: 环境读写边界
+   :id: interpretation-environment-registry
+   :status: active
+   :implements: req-environment-registry
+
+   工具、测试和生成工程共享声明与用途。调用方按用途使用，新增变量在同一处登记。子进程配置不得修改父进程环境。
+
+.. design:: 按用途提供环境配置
+   :id: design-environment-registry
+   :status: approved
+   :implements: interpretation-environment-registry
+
+   模板中的环境模块作为单一来源，随脚手架交付。以具名方法读取 Windows 系统目录，构造静默初始化与独立测试的子进程环境。工程检查和提交钩子拒绝绕过注册入口。
+
+.. implementation:: 共享注册模块与检查规则
+   :id: impl-environment-registry
+   :status: active
+   :implements: design-environment-registry
+
+   .maker/environment.mjs 统一环境变量和子进程策略。maker-process/environment 定位未授权访问。
+
+.. verification:: 环境隔离与旁路诊断
+   :id: verification-environment-registry
+   :status: active
+   :implements: impl-environment-registry
+
+   验证具名配置、父进程隔离、静默初始化和独立测试进程，检查 TS、TSX、脚本中的直接访问、解构、别名和子进程覆盖。

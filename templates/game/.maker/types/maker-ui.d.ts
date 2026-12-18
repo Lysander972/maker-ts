@@ -72,6 +72,7 @@ interface MakerRuntimeWidget {
   readonly props: MakerWidgetProps
 }
 interface MakerRuntimeLabel extends MakerRuntimeWidget {
+  readonly props: MakerLabelProps
   GetText(): string
   SetText(text: string): this
 }
@@ -79,6 +80,8 @@ interface MakerRuntimeButton extends MakerRuntimeWidget {
   readonly props: MakerButtonProps
   SetText(text: string): this
   OnEvent(name: 'click', callback: (this: void, button: MakerRuntimeButton) => void): void
+  SetDisabled(disabled: boolean): void
+  IsDisabled(): boolean
   OnClick(): void
 }
 interface MakerPageNodes {}

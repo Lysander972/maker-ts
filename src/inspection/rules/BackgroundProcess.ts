@@ -1,5 +1,5 @@
-import { getPropertyName, getStringIfConstant } from '@eslint-community/eslint-utils'
-import { win32 } from 'node:path'
+import { findVariable, getPropertyName, getStringIfConstant } from '@eslint-community/eslint-utils'
+import { relative, resolve, dirname, win32 } from 'node:path'
 import { Option } from 'effect'
 import type { Rule, Scope } from 'eslint'
 import { z } from 'zod'
@@ -40,12 +40,79 @@ export class BackgroundProcess {
 
   private constructor() {}
 
+  // @need implementation: impl-environment-registry
+  public static readonly environment: Rule.RuleModule = {
+    meta: {
+      schema: [],
+      messages: { access: '环境变量必须在 .maker/environment.mjs 集中注册，按用途调用。' },
+    },
+    create(context: Rule.RuleContext): Rule.RuleListener {
+      return {
+        'MemberExpression[object.name="globalThis"], MemberExpression[object.name="global"], MemberExpression[object.type="MetaProperty"]'(
+          node: Rule.Node,
+        ): void {
+          if (node.type !== 'MemberExpression') return
+          const key: ReturnType<typeof getPropertyName> = getPropertyName(
+            node,
+            context.sourceCode.getScope(node),
+          )
+          if (node.object.type === 'MetaProperty' ? key === 'env' : key === 'process')
+            context.report({ node, messageId: 'access' })
+        },
+        'Identifier[name="process"]'(node: Rule.Node): void {
+          if (node.type !== 'Identifier') return
+          const local: ReturnType<typeof findVariable> = findVariable(
+            context.sourceCode.getScope(node),
+            'process',
+          )
+          if (local !== null && local.defs.length > 0) return
+          const owner: Rule.Node = node.parent
+          if (owner.type === 'MemberExpression') {
+            if (owner.property === node && !owner.computed) {
+              return
+            }
+            const key: ReturnType<typeof getPropertyName> = getPropertyName(
+              owner,
+              context.sourceCode.getScope(node),
+            )
+            if (typeof key === 'string' && key !== 'env') return
+          }
+          if (owner.type === 'Property' && owner.key === node && !owner.shorthand) return
+          context.report({ node, messageId: 'access' })
+        },
+        'ImportDeclaration, ExportNamedDeclaration, ExportAllDeclaration, ImportExpression, CallExpression[callee.name="require"]'(
+          node: Rule.Node,
+        ): void {
+          if (node.type === 'CallExpression') {
+            const arg: Option.Option<Parameters<Rule.RuleContext['sourceCode']['getScope']>[0]> =
+              Option.fromUndefinedOr(node.arguments[0])
+            if (
+              Option.isSome(arg) &&
+              arg.value.type === 'Literal' &&
+              ['node:process', 'process'].includes(String(arg.value.value))
+            )
+              context.report({ node, messageId: 'access' })
+          } else if (
+            (node.type === 'ImportDeclaration' ||
+              node.type === 'ExportNamedDeclaration' ||
+              node.type === 'ExportAllDeclaration' ||
+              node.type === 'ImportExpression') &&
+            node.source?.type === 'Literal' &&
+            ['node:process', 'process'].includes(String(node.source.value))
+          )
+            context.report({ node, messageId: 'access' })
+        },
+      }
+    },
+  }
+
   public static readonly rule: Rule.RuleModule = {
     meta: {
       schema: [],
       messages: {
         access: '后台进程能力必须通过具名导入直接调用，禁止转交、动态加载或间接执行。',
         shell: '后台命令不得直接经过命令解释器或终端启动器。请直接调用工具的原生入口。',
+        environment: '子进程环境必须使用 .maker/environment.mjs 提供的具名配置。',
         options:
           '后台进程必须使用参数数组和显式 windowsHide: true；禁止 shell、detached 和不可静态确定的选项。',
       },
@@ -194,8 +261,43 @@ export class BackgroundProcess {
       context.report({ node: call.value, messageId: 'options' })
       return
     }
+    for (const property of options.value.properties) {
+      if (property.type !== 'Property' || getPropertyName(property) !== 'env') continue
+      const value: typeof property.value = property.value
+      if (
+        value.type !== 'CallExpression' ||
+        value.callee.type !== 'MemberExpression' ||
+        value.callee.object.type !== 'Identifier' ||
+        !BackgroundProcess.registered(context, value.callee.object)
+      )
+        context.report({ node: property, messageId: 'environment' })
+    }
     if (BackgroundProcess.shell(BackgroundProcess.value(context, executable.value, identifier)))
       context.report({ node: executable.value, messageId: 'shell' })
+  }
+
+  private static registered(
+    context: Rule.RuleContext,
+    identifier: Parameters<Rule.RuleContext['sourceCode']['getScope']>[0],
+  ): boolean {
+    if (identifier.type !== 'Identifier') return false
+    const variable: ReturnType<typeof findVariable> = findVariable(
+      context.sourceCode.getScope(identifier),
+      identifier.name,
+    )
+    const definition: Option.Option<Scope.Definition> = Option.fromUndefinedOr(variable?.defs[0])
+    if (Option.isNone(definition) || definition.value.type !== 'ImportBinding') return false
+    const binding: Scope.Definition = definition.value
+    if (
+      binding.node.type !== 'ImportSpecifier' ||
+      binding.node.imported.type !== 'Identifier' ||
+      binding.node.imported.name !== 'environment'
+    )
+      return false
+    const target: string = resolve(dirname(context.filename), String(binding.parent.source.value))
+    return ['.maker/environment.mjs', 'templates/game/.maker/environment.mjs'].includes(
+      relative(context.cwd, target).replaceAll('\\', '/'),
+    )
   }
 
   private static hidden(

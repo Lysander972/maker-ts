@@ -1,5 +1,4 @@
 import { Option } from 'effect'
-import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Record as Dictionary } from 'effect'
 import ts from 'typescript'
@@ -10,7 +9,14 @@ export interface UiJsonFile {
   readonly path: string
   readonly contents: string
 }
+export interface UiIssue {
+  readonly file: string
+  readonly line: number
+  readonly column: number
+  readonly message: string
+}
 export interface UiTsxResult {
+  readonly issues: readonly UiIssue[]
   readonly files: readonly UiJsonFile[]
   readonly diagnostics: readonly string[]
 }
@@ -52,31 +58,62 @@ export class UiTsxCompiler {
       contents: this.toTsx(text, file, assets),
     }
   }
-  public compile(
-    configFile: string,
-    project: AuthorProject = new AuthorProject(configFile),
-  ): UiTsxResult {
+  public compile(configFile: string): UiTsxResult {
+    const project: AuthorProject = new AuthorProject(configFile)
+    const program: ts.Program = ts.createProgram(
+      project.config.fileNames,
+      project.config.options,
+      project.luaHost(project.config.options),
+    )
+    const errors: readonly ts.Diagnostic[] = program.getSyntacticDiagnostics()
+    if (errors.length > 0)
+      return {
+        files: [],
+        issues: [],
+        diagnostics: errors.map((error: ts.Diagnostic): string =>
+          ts.flattenDiagnosticMessageText(error.messageText, '\n'),
+        ),
+      }
+    return this.compileProgram(project, program)
+  }
+  public compileProgram(project: AuthorProject, program: ts.Program): UiTsxResult {
     const files: UiJsonFile[] = []
-    const diagnostics: string[] = []
+    const issues: UiIssue[] = []
     for (const file of project.inputs(true)) {
       if (project.outside(project.root, file)) {
-        diagnostics.push(file + ' 超出源码根目录')
+        issues.push({ file, line: 1, column: 1, message: '超出源码根目录' })
         continue
       }
       try {
         files.push({
           path: resolve(project.target, 'assets', project.uiResource(file)),
-          contents: this.toJson(readFileSync(file, 'utf8'), file),
+          contents: this.toJsonSource(
+            Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(file))),
+          ),
         })
         this.references.set(project.uiResource(file).slice(3), [...this.bindings])
       } catch (error: unknown) {
-        if (error instanceof LayoutError) diagnostics.push(error.message)
-        else {
+        if (error instanceof LayoutError) {
+          const parts: string[] = error.location.slice(file.length + 1).split(':')
+          issues.push({
+            file,
+            line: Number(parts[0]),
+            column: Number(parts[1]),
+            message: error.message.slice(error.location.length + 1),
+          })
+        } else {
           throw error
         }
       }
     }
-    return { files, diagnostics }
+    return {
+      files,
+      issues,
+      diagnostics: issues.map(
+        (issue: UiIssue): string =>
+          issue.file + ':' + String(issue.line) + ':' + String(issue.column) + ' ' + issue.message,
+      ),
+    }
   }
 
   /** @throws {LayoutError} 静态页面语法或属性非法。 */
@@ -89,14 +126,12 @@ export class UiTsxCompiler {
       true,
       ts.ScriptKind.TSX,
     )
-    const program: ts.Program = ts.createProgram({
-      rootNames: [file],
-      options: { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve },
-      host: { ...ts.createCompilerHost({}), getSourceFile: (): ts.SourceFile => source },
+    const result: ts.TranspileOutput = ts.transpileModule(text, {
+      fileName: file,
+      reportDiagnostics: true,
+      compilerOptions: { jsx: ts.JsxEmit.Preserve },
     })
-    const first: Option.Option<ts.Diagnostic> = Option.fromUndefinedOr(
-      program.getSyntacticDiagnostics(source)[0],
-    )
+    const first: Option.Option<ts.Diagnostic> = Option.fromUndefinedOr(result.diagnostics?.[0])
     if (Option.isSome(first)) {
       const error: ts.Diagnostic = first.value
       const point: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
@@ -108,6 +143,10 @@ export class UiTsxCompiler {
         ts.flattenDiagnosticMessageText(error.messageText, '\n'),
       )
     }
+    return this.toJsonSource(source)
+  }
+  private toJsonSource(source: ts.SourceFile): string {
+    this.bindings.length = 0
     const assets: Option.Option<string> = this.assetImport(source)
     const entry: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements.at(-1))
     if (Option.isNone(entry)) throw this.invalid(source, '缺少根节点')

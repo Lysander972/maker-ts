@@ -38,12 +38,18 @@ pnpm test
 
 ## 游戏项目命令
 
-| 命令 | 用途 |
-| --- | --- |
-| `pnpm run typecheck` | 检查游戏源码与 Maker API 的类型是否匹配 |
-| `pnpm run check` | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
-| `pnpm test` | 运行 `test/` 下的测试 |
-| `pnpm run sync-sdk` | 从项目内置的 SDK 快照重新生成类型声明和 API 手册 |
+| 命令                 | 用途                                                        |
+| -------------------- | ----------------------------------------------------------- |
+| `pnpm run typecheck` | 检查游戏源码与 Maker API 的类型是否匹配                     |
+| `pnpm run check`     | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
+| `pnpm run build`     | 把 TS、TSX 和资源生成到 Maker 工程                          |
+| `pnpm run dev`       | 修改源码或资源后自动重建                                    |
+| `pnpm run preview`   | 在已绑定的 Maker 工程中运行并截图                           |
+| `pnpm run verify`    | 构建并在 Maker Runtime 中运行无头验证                       |
+| `pnpm test`          | 运行 `test/` 下的测试                                       |
+| `pnpm run sync-sdk`  | 从项目内置的 SDK 快照重新生成类型声明和 API 手册            |
+
+完整购买流程见[商店示例](templates/game/examples/store/README.md)。
 
 ## SDK 参考
 

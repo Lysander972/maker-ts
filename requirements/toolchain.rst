@@ -6,17 +6,17 @@ Maker 工具链需求基线
 .. feature:: Maker 工具链
    :id: feat-maker-toolchain-1
    :status: approved
-   :required_types: req
+   :required_types: source
 
    Maker 工具链提供基于 TypeScript 的游戏开发环境，具备项目脚手架、静态检查、编译和原生预览能力。
 
    Comment:
    这同时也是一个工程实践项目。有关效率和质量的结论以实际 Maker 任务的测量结果及留存证据为依据。
 
-.. requirement:: CLI 诊断
+.. source:: CLI 诊断
    :id: req-cli-check-diagnostics-1
    :status: approved
-   :required_types: dsn, impl, utest
+   :required_types: design, implementation, verification
    :implements: feat-maker-toolchain-1
 
    `check` 命令发现违规时，应返回相对于项目的文件路径、行号和列号、规则标识符、诊断消息，并以失败状态码退出。
@@ -24,178 +24,213 @@ Maker 工具链需求基线
    Rationale:
    Agent 和开发者需要通过 CLI 与结构化输出，从同一检查服务获取可直接采取行动的诊断信息。
 
-.. requirement:: maker init
+.. source:: maker init
    :id: req-cli-init-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    `maker init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 声明与文档、规范驱动的工作流和 Agent Skills，然后退出。
 
-.. requirement:: maker build
+.. source:: maker build
    :id: req-cli-build-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    `maker build` 应将工作区编译一次，生成 Lua 和 Maker UI JSON，然后退出。编译可能会丢弃类型注解等 TypeScript 源码信息。生成的 Lua 应保持游戏行为，并使用正确的接收者和参数调用引擎 Lua API。
 
-.. requirement:: maker preview
+.. source:: maker preview
    :id: req-cli-preview-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    `maker preview` 应在 Maker Runtime 中运行编译产物，渲染一次预览，然后退出。
 
-.. requirement:: maker dev
+.. source:: maker dev
    :id: req-cli-dev-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    `maker dev` 应持续监视工作区文件，并在停止前自动重新构建发生变化的游戏源码。单次执行命令应能独立于此会话运行。
 
-.. requirement:: SDK 同步
+.. source:: SDK 同步
    :id: req-cli-sync-sdk-1
    :status: approved
-   :required_types: dsn, impl, utest
+   :required_types: design, implementation, verification
    :implements: feat-maker-toolchain-1
 
    `maker-tool sync-sdk` 应从当前可用的 Maker Lua 声明中提取带版本的事实快照和 TypeScript 声明。
 
-.. requirement:: 现有 UI 导入
+.. source:: 现有 UI 导入
    :id: req-cli-import-ui-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    `maker-tool import` 应导入受支持的现有 `.ui.json` 布局并保留稳定的节点标识；对于不支持的结构，应报告其源码位置。
 
-.. requirement:: 运行时验证
+.. source:: 运行时验证
    :id: req-cli-verify-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    `maker-tool verify` 应运行指定的 Maker 工作区，返回运行时断言和带源码位置的失败信息，并在需要时记录截图和版本证据。
 
-.. requirement:: 分层工具链
+.. source:: 分层工具链
    :id: req-layered-toolchain-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    开发工具链应使用严格的 TypeScript，并通过明确的模块边界划分启动装配、CLI 展示、应用工作流、领域与编译器规则，以及基础设施。
 
-.. requirement:: Agent 变更周期
+.. source:: Agent 变更周期
    :id: req-agent-change-cycle-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    Agent 应能遵循一个可重复的周期，从确认行为和发现项目 API 开始，依次完成编辑、静态检查、产物生成、Maker 运行时验证、修正和可复现交付。
 
-.. requirement:: Maker UI 与 SDK 契约
+.. source:: Maker UI 与 SDK 契约
    :id: req-maker-ui-sdk-contracts-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    Maker 组件属性、子节点规则、事件契约和 SDK 声明应以带版本的平台事实为依据，并支持编写时检查和生成产物验证。
 
-.. requirement:: TSX 编写体验评估
+.. source:: TSX 编写体验评估
    :id: req-ui-author-format-evaluation-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    UI 作者文件采用 TSX。基于 Maker 评估本地编辑准确性、可读性、诊断能力、Lua 集成成本和渲染反馈时间。
 
-.. requirement:: TypeScript 到 Lua 的运行时契约
+.. source:: TypeScript 到 Lua 的运行时契约
    :id: req-typescript-lua-runtime-contract-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
-   初期游戏代码编译器应采用从 TypeScript 到 Lua 的单向编译，并保持运行时行为、方法接收者约定、参数与返回值语义，以及 Maker 支持的模块加载方式。
+   游戏代码应通过精确的 API 声明调用真实 Maker API，生成符合目标 Lua 语法的代码。编译器应采用从 TypeScript 到 Lua 的单向编译，并保持运行时行为、方法接收者约定、参数与返回值语义，以及 Maker 支持的模块加载方式。
 
-.. requirement:: 作者工作区与 Maker 工作区的归属
+.. source:: 作者工作区与 Maker 工作区的归属
    :id: req-workspace-mapping-ownership-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    作者源码工作区和 Maker 运行时工作区应明确各自的归属和路径映射。生成产物应可重复；映射文件出现冲突修改时，应在导入或重新构建前报告可处理的差异。
 
-.. requirement:: 预览证据
+.. source:: 预览证据
    :id: req-preview-evidence-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    每项运行时验证结果都应标明用于评估变更的源码与产物版本、目标平台、视口、输入状态、断言、日志和截图。
 
-.. requirement:: 商店示例验收
+.. source:: 商店示例验收
    :id: req-maker-store-sample-acceptance-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    首个集成式 Maker 示例应实现一套商店购买流程，串联 UI 布局、TypeScript 编写的行为、现有 Lua 状态、运行时断言和截图。该示例应验证余额不足时的反馈、购买成功及余额更新、窄屏布局、带源码位置的 UI 或事件错误、布局导入/编辑/重新生成后的标识一致性，以及干净检出环境中的可复现产物。
 
-.. requirement:: 对比评估
+.. implementation:: 商店运行样例
+   :id: impl-maker-store-sample
+   :status: active
+   :implements: dsn-maker-store-sample-1, dsn-author-flow
+
+   templates/game/examples/store/ 提供 TSX 商店、TypeScript 交互、类型化原生状态模块、Lua 状态实现和价格资源。脚手架将样例与预览、验证及监听 CLI 一并交付。单一集成测试从样例源码运行检查、构建、导入、重新构建和 Maker Runtime。
+
+.. verification:: 商店断言和四视口截图
+   :id: verification-maker-store-sample
+   :status: active
+   :implements: impl-maker-store-sample
+
+   默认 pnpm test 运行 test/author-flow.test.mjs。测试自动发现已安装的 Maker CLI 和 Runtime，不依赖环境变量。Runtime 不可用时测试失败并报告缺失安装。验证余额不足及购买成功断言。分别对 390×844、320×568 两种视口和两种商店状态收集 PNG，核对 PNG 尺寸、运行报告、来源与产物哈希。
+
+.. implementation:: 生成工程运行工作流 CLI
+   :id: impl-cli-runtime-workflows
+   :status: active
+   :implements: dsn-maker-runtime-evidence-1, dsn-maker-workspace-mapping-1, dsn-author-flow
+
+   模板单一 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
+
+.. verification:: 运行工作流及默认测试覆盖矩阵
+   :id: verification-cli-runtime-workflows
+   :status: active
+   :implements: impl-cli-runtime-workflows
+
+   test/acceptance-matrix.test.mjs 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件。生成工程运行三个工作流，验证监听重建和错误恢复。运行行为和截图由商店集成测试执行。
+
+.. verification:: 唯一默认验收矩阵
+   :id: verification-acceptance-matrix
+   :status: active
+   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample
+
+   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例。pnpm test 运行索引中的全部套件。CI 运行时任务使用具备 Maker CLI 与 Runtime 的 Windows maker-runtime runner，不以环境变量开关跳过真实运行。
+
+.. source:: 对比评估
    :id: req-maker-agent-comparative-evaluation-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    应使用相同的模型、任务、初始修订版本、资源和验收标准，将该工具链与 Maker 工作流基线进行评估，并报告实测改进、无明显变化、回退和失败情况。
 
-.. requirement:: 工具链自检
+.. source:: 工具链自检
    :id: req-toolchain-self-hosting-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    工具链应对自身的 TypeScript 和 JavaScript 实现运行适用的架构、风格和测试质量检查，并通过成功与失败示例验证规则标识符和源码位置。
 
-.. requirement:: Maker 事实溯源
+.. source:: Maker 事实溯源
    :id: req-maker-facts-provenance-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    生成的 Maker API 事实应保留来源路径、源码位置、平台版本和可用状态，以便审查变更和未解决的声明。
 
-.. requirement:: SDK 快照可复现性
+.. source:: SDK 快照可复现性
    :id: req-maker-sdk-snapshot-reproducibility-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    SDK 同步应根据锁定的声明输入生成确定性快照；使用相同输入重复同步时不应产生任何变更。
 
-.. requirement:: 运行时依赖审计
+.. source:: 运行时依赖审计
    :id: req-maker-runtime-dependency-audit-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    工具链应从游戏入口追踪可达的运行时依赖，覆盖 TypeScript 导入以及生成或现有的 Lua 模块；区分仅供开发使用的依赖，并附带证据报告尚未解析的动态或原生依赖。
 
-.. requirement:: Maker API 覆盖率
+.. source:: Maker API 覆盖率
    :id: req-maker-api-coverage-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    API 覆盖率报告应分别列出声明覆盖率、成功编译覆盖率，以及在 Maker Runtime 中实际调用过的 API，并包含尚未解决的签名和调用约定。
 
-.. requirement:: 分阶段交付
+.. source:: 分阶段交付
    :id: req-maker-toolchain-staged-delivery-1
    :status: approved
-   :required_types: dsn
+   :required_types: design
    :implements: feat-maker-toolchain-1
 
    工具链应分阶段交付自检、TypeScript 到 Lua 的运行时验证、SDK 同步、类型化 UI 与视觉反馈、项目工作区集成和实证评估；每个阶段都应能独立验证。
@@ -259,16 +294,16 @@ Maker 工具链需求基线
 .. design:: 运行时预览与证据
    :id: dsn-maker-runtime-evidence-1
    :status: approved
-   :implements: req-cli-preview-1, req-cli-verify-1, req-preview-evidence-1
+   :implements: interpretation-author-flow, req-cli-preview-1, req-cli-verify-1, req-preview-evidence-1
 
-   通过绑定的 Maker CLI/MCP 项目调用 Maker Runtime。分别测量类型检查、编译、运行时启动和截图耗时。只有在测量确认重复解析是主要成本时，才复用编译器进程。只有迭代证据表明显式调用经常被跳过时，才增加文件监视功能。
+   通过绑定的 Maker CLI/MCP 项目调用 Maker Runtime。图形测试使用隔离桌面。对缺少启动贴图的 Runtime 在测试副本补入已核对 SHA-256 的官方贴图。分别测量类型检查、编译、运行时启动和截图耗时。只有在测量确认重复解析是主要成本时，才复用编译器进程。dev 持续监听源码、配置和资源，在修复错误后自动重新构建。
 
-   每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及余额充足和不足的状态。常规 CI 执行无窗口验证；图形环境按指定帧和尺寸截图。截图用于证明渲染状态，断言和引擎结果则应单独报告。
+   每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及余额充足和不足的状态。主分支 CI 在独立 Windows 运行环境执行无头断言和固定帧截图。拉取请求运行静态套件。截图用于证明渲染状态，断言和引擎结果则应单独报告。
 
 .. design:: 商店示例验收
    :id: dsn-maker-store-sample-1
    :status: approved
-   :implements: req-maker-store-sample-acceptance-1
+   :implements: req-maker-store-sample-acceptance-1, interpretation-author-flow
 
    首个完整 Maker 任务是实现一套商店购买流程，使用现有 Maker 页面、现有 Lua 商品/余额状态，以及由 TypeScript 编写的交互。验收证据包括：
    - 余额不足时禁用购买并显示原因，通过断言和截图验证；
@@ -564,31 +599,17 @@ Maker 声明与自包含初始化
 转译阶段
 ---------------------
 
-.. source:: 开始实现规划中的转译功能
-   :id: req-typescript-lua-translation-source
-   :status: approved
-   :implements: feat-maker-toolchain-1
-
-   | 按照规划实施下一步 实现转译功能
-
-.. source:: 明确转译、Lua 语法、this 接收者和 Maker API 类型验收
-   :id: req-typescript-lua-mapping-source
-   :status: approved
-   :implements: feat-maker-toolchain-1
-
-   TypeScript 游戏逻辑单向编译为 Lua。通过 API 声明使用的值、函数和方法必须对应真实 Maker API，保持接收者、参数和返回值语义，生成符合目标 Lua 语法的代码。
-
 .. interpretation:: 校验 Lua 语法、Maker API 接收者和参数类型
    :id: interpretation-typescript-lua-mapping
    :status: active
-   :implements: req-typescript-lua-mapping-source, req-cli-build-1, req-typescript-lua-runtime-contract-1
+   :implements: req-typescript-lua-runtime-contract-1, req-cli-build-1
 
    转译应保留 TypeScript 表达的行为。无 TypeScript 语法错误的输入应产生可由 Lua 5.1 解析的代码。针对 Maker API 的实例方法调用应把 `this` 对象作为 Lua 方法接收者，并依据 SDK 声明检查参数及返回类型。 类型导入和运行时值导入分别验证。值导入应解析到 Maker 实际提供的符号，调用不得引入虚构的运行时模块或额外接收者。
 
 .. interpretation:: 推进阶段 A 的 TypeScript 到 Lua 编译
    :id: interpretation-typescript-lua-translation
    :status: active
-   :implements: req-typescript-lua-translation-source, req-cli-build-1, req-typescript-lua-runtime-contract-1
+   :implements: req-typescript-lua-runtime-contract-1, req-cli-build-1
 
    按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。
 
@@ -609,7 +630,7 @@ Maker 声明与自包含初始化
 .. verification:: TypeScript 到 Lua 转译回归
    :id: verification-typescript-lua-translation
    :status: approved
-   :implements: impl-typescript-lua-translation, dsn-typescript-lua-translation, interpretation-typescript-lua-translation, req-typescript-lua-mapping-source
+   :implements: impl-typescript-lua-translation
 
    node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型，使用 Lua 5.1 解析器解析生成文件，并验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。
 
@@ -706,7 +727,7 @@ UI 双向转换
 .. interpretation:: 对完整的作者工程执行类型检查
    :id: interpretation-author-types
    :status: active
-   :implements: req-author-types-source, req-tsx-ui-json-lossless-source, req-typescript-lua-mapping-source
+   :implements: req-author-types-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
 
    类型约束贯穿模块解析、页面导出、组件属性和 API 调用。只有标签语法解析或全组件共用任意属性字典时，拼错属性、错误值和不匹配的页面引用会逃过检查。
 
@@ -799,21 +820,21 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。
+   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。统一追踪现有 TypeScript/Lua、UI、Maker 初始化、预览、开发、验证和商店验收要求，默认测试须实际运行 Maker 并提供统一验收索引。
 
 .. interpretation:: 以交付给作者的入口执行验收
    :id: interpretation-author-flow
    :status: active
-   :implements: req-author-flow-source, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-mapping-source
+   :implements: req-author-flow-source, req-maker-store-sample-acceptance-1, req-cli-dev-1, req-cli-preview-1, req-cli-verify-1, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
 
-   在同一新工程中检查类型、构建、导回、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。
+   在同一新工程中检查类型、构建、导回、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。此前分散的需求和验收通过 Need 关系汇入同一默认验收矩阵。
 
 .. design:: TS 作者入口与运行证据
    :id: dsn-author-flow
    :status: approved
-   :implements: interpretation-author-flow, dsn-author-projection, dsn-author-types
+   :implements: interpretation-author-flow, req-cli-preview-1, req-cli-verify-1, req-cli-dev-1, dsn-author-projection, dsn-author-types
 
-   将模板 Game.start 映射到 Maker Start。通过 maker/ui 声明实际 UrhoX UI 库，编译到官方模块。类型检查、构建、导入共用资源及页面信息。反向转换按已有资源清单恢复静态引用。运行时测试只提供官方依赖和配置，执行原始 main.lua，要求运行报告和业务结果同时成功。
+   将模板 Game.start 映射到 Maker Start。通过 maker/ui 声明实际 UrhoX UI 库，编译到官方模块。typecheck、check 和 build 共享同一工程分析，每次调用用同一 TypeScript Program 检查 API、页面和资源，生成 Lua 和 UI。check 追加工程规则，build 写入产物。导入共用资源及页面信息。反向转换按已有资源清单恢复静态引用。运行时测试只提供官方依赖和配置，执行原始 main.lua，要求运行报告和业务结果同时成功。
 
 .. implementation:: 作者工程与运行时对接
    :id: impl-author-flow

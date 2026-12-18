@@ -1,3 +1,9 @@
+import type { Project } from '../inspection/CheckService.ts'
+import { Option } from 'effect'
+import { relative } from 'node:path'
+import type { TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
+import type { Diagnostic } from '../inspection/Diagnostic.ts'
+import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
 import { StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -5,6 +11,13 @@ import { dirname, resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
 
+interface AuthorAnalysis {
+  readonly project: AuthorProject
+  readonly resources: StaticResources
+  readonly result: TypeScriptToLuaResult
+  readonly layouts: UiTsxCompiler
+  readonly ui: UiTsxResult
+}
 // @need implementation: impl-typescript-lua-translation
 export class BuildCommand {
   private readonly compiler: TypeScriptToLuaCompiler
@@ -15,11 +28,8 @@ export class BuildCommand {
     this.projectRoot = projectRoot
   }
 
-  public async run(args: readonly string[]): Promise<number> {
-    if (args.length !== 1 || args[0] !== 'build') {
-      console.error('用法 maker-tool build')
-      return 2
-    }
+  // @need implementation: impl-author-flow
+  private analyze(): AuthorAnalysis {
     const config: string = resolve(this.projectRoot, 'tsconfig.json')
     const project: AuthorProject = new AuthorProject(config)
     const resources: StaticResources = new StaticResources(project)
@@ -30,11 +40,32 @@ export class BuildCommand {
       resources,
     )
     const layouts: UiTsxCompiler = new UiTsxCompiler()
-    const ui: ReturnType<UiTsxCompiler['compile']> = layouts.compile(config, project)
+    const ui: UiTsxResult = layouts.compileProgram(project, result.program)
+    return { project, resources, result, layouts, ui }
+  }
+  public read(): Project {
+    const { result, ui }: AuthorAnalysis = this.analyze()
+    return {
+      program: Option.some(result.program),
+      errors: result.issues,
+      projection: ui.issues.map((issue: UiIssue): Diagnostic => ({
+        ...issue,
+        file: relative(this.projectRoot, issue.file).replaceAll('\\', '/'),
+        rule: 'MKUI',
+      })),
+    }
+  }
+  public async run(args: readonly string[]): Promise<number> {
+    if (args.length !== 1 || (args[0] !== 'build' && args[0] !== 'typecheck')) {
+      console.error('用法 maker-tool build | typecheck')
+      return 2
+    }
+    const { project, resources, result, layouts, ui }: AuthorAnalysis = this.analyze()
     if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
       for (const diagnostic of [...result.diagnostics, ...ui.diagnostics]) console.error(diagnostic)
       return 1
     }
+    if (args[0] === 'typecheck') return 0
     if ((result.emitSkipped || result.files.length === 0) && ui.files.length === 0) {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1

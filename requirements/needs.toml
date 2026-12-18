@@ -26,13 +26,6 @@ color = "#c6dbef"
 style = "node"
 
 [[needs.types]]
-directive = "requirement"
-title = "需求"
-prefix = "REQ"
-color = "#fdae6b"
-style = "node"
-
-[[needs.types]]
 directive = "interpretation"
 title = "需求解读"
 prefix = "INT"

@@ -72,10 +72,7 @@ export class ArchitectureCheckService {
           ArchitectureCheckService.formatDiagnostic(error),
         ),
       ]
-    const compilerErrors: readonly ts.Diagnostic[] = [
-      ...project.errors,
-      ...ts.getPreEmitDiagnostics(program.value),
-    ]
+    const compilerErrors: readonly ts.Diagnostic[] = [...project.errors]
     if (compilerErrors.length > 0)
       return [
         ...model.diagnostics,

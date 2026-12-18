@@ -14,6 +14,9 @@ interface Manifest {
 }
 
 export class TypeScriptProject implements ProjectReader {
+  public constructor(
+    private readonly author: Option.Option<(root: string) => Project> = Option.none(),
+  ) {}
   private readonly system: ts.System = ts.sys
 
   private static readonly manifest: z.ZodType<Manifest> = z.object({
@@ -49,16 +52,27 @@ export class TypeScriptProject implements ProjectReader {
 
   public scripts(root: string): ReadonlyMap<string, string> {
     const scripts: Map<string, string> = new Map()
-    for (const file of globSync(['*.{js,mjs,cjs}', '{src,bin,test,.githooks}/**/*.{js,mjs,cjs}'], {
-      cwd: root,
-      exclude: ['**/node_modules/**'],
-    })) {
+    for (const file of globSync(
+      [
+        '*.{js,mjs,cjs}',
+        '{src,bin,test,.githooks}/**/*.{js,mjs,cjs}',
+        '.maker/**/*.mjs',
+        'templates/game/**/*.mjs',
+        'templates/game/.maker/**/*.mjs',
+        'templates/game/.githooks/*.mjs',
+      ],
+      {
+        cwd: root,
+        exclude: ['**/node_modules/**'],
+      },
+    )) {
       scripts.set(file.replaceAll('\\', '/'), readFileSync(join(root, file), 'utf8'))
     }
     return scripts
   }
 
   public read(root: string): Project {
+    if (Option.isSome(this.author)) return this.author.value(root)
     const errors: ts.Diagnostic[] = []
     const config: Option.Option<ts.ParsedCommandLine> = Option.fromUndefinedOr(
       ts.getParsedCommandLineOfConfigFile(
@@ -72,10 +86,12 @@ export class TypeScriptProject implements ProjectReader {
         },
       ),
     )
-    if (Option.isNone(config)) return { errors, program: Option.none() }
+    if (Option.isNone(config)) return { errors, program: Option.none(), projection: [] }
+    const program: ts.Program = ts.createProgram(config.value.fileNames, config.value.options)
     return {
-      program: Option.some(ts.createProgram(config.value.fileNames, config.value.options)),
-      errors: config.value.errors,
+      program: Option.some(program),
+      errors: [...config.value.errors, ...ts.getPreEmitDiagnostics(program)],
+      projection: [],
     }
   }
 }

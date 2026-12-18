@@ -18,6 +18,8 @@ export interface LuaOutputFile {
 }
 
 export interface TypeScriptToLuaResult {
+  readonly program: ts.Program
+  readonly issues: readonly ts.Diagnostic[]
   readonly files: readonly LuaOutputFile[]
   readonly diagnostics: readonly string[]
   readonly emitSkipped: boolean
@@ -99,10 +101,11 @@ export class TypeScriptToLuaCompiler {
             },
           })
     const diagnostics: string[] = []
-    for (const diagnostic of ts.sortAndDeduplicateDiagnostics([
+    const issues: readonly ts.Diagnostic[] = ts.sortAndDeduplicateDiagnostics([
       ...parsed.errors,
       ...result.diagnostics,
-    ])) {
+    ])
+    for (const diagnostic of issues) {
       const diagnosticFile: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(diagnostic.file)
       const start: Option.Option<number> = Option.fromUndefinedOr(diagnostic.start)
       if (Option.isSome(diagnosticFile) && Option.isSome(start)) {
@@ -115,6 +118,8 @@ export class TypeScriptToLuaCompiler {
       } else diagnostics.push(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
     }
     return {
+      program,
+      issues,
       files,
       diagnostics,
       emitSkipped: result.emitSkipped,
@@ -193,11 +198,18 @@ export class TypeScriptToLuaCompiler {
     const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
       statement.importClause?.namedBindings,
     )
-    if (
-      ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === 'maker'
-    ) {
-      return Option.isSome(bindings) ? this.makerBindings(bindings.value, context) : []
+    if (ts.isStringLiteral(statement.moduleSpecifier) && Option.isSome(bindings)) {
+      const name: string = statement.moduleSpecifier.text
+      if (name === 'maker')
+        return this.moduleBindings(bindings.value, context, lua.createIdentifier('_G'))
+      if (name.startsWith('maker/native/'))
+        return this.moduleBindings(
+          bindings.value,
+          context,
+          lua.createCallExpression(lua.createIdentifier('require'), [
+            lua.createStringLiteral('@NoResolution:' + name.slice('maker/native/'.length)),
+          ]),
+        )
     }
     if (
       Option.isNone(module) ||
@@ -205,9 +217,20 @@ export class TypeScriptToLuaCompiler {
       !module.value.fileName.endsWith('.tsx')
     )
       return context.superTransformStatements(statement)
-    const path: lua.StringLiteral = lua.createStringLiteral(
+    return this.pageBindings(
+      statement,
+      context,
+      bindings,
       project.uiResource(module.value.fileName),
     )
+  }
+  private pageBindings(
+    statement: ts.ImportDeclaration,
+    context: lua.TransformationContext,
+    bindings: Option.Option<ts.NamedImportBindings>,
+    resource: string,
+  ): lua.Statement[] {
+    const path: lua.StringLiteral = lua.createStringLiteral(resource)
     const name: Option.Option<ts.Identifier> = Option.fromUndefinedOr(statement.importClause?.name)
     if (Option.isSome(name)) return this.localBinding(context, name.value, path)
     if (Option.isNone(bindings)) return []
@@ -255,15 +278,15 @@ export class TypeScriptToLuaCompiler {
           lua.createTableFieldExpression(table, lua.createStringLiteral(key)),
         ]),
       )
-    return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] =>
-      this.localBinding(context, entry.name, table),
-    )
+    return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] => {
+      return entry.isTypeOnly ? [] : this.localBinding(context, entry.name, table)
+    })
   }
-  private makerBindings(
+  private moduleBindings(
     names: ts.NamedImportBindings,
     context: lua.TransformationContext,
+    globals: lua.Expression,
   ): lua.Statement[] {
-    const globals: lua.Identifier = lua.createIdentifier('_G')
     if (ts.isNamespaceImport(names)) return this.localBinding(context, names.name, globals)
     return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] => {
       if (entry.isTypeOnly || !context.resolver.isReferencedAliasDeclaration(entry)) return []

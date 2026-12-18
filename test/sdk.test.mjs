@@ -1,3 +1,4 @@
+import { environment } from '../templates/game/.maker/environment.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -259,6 +260,17 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.gitmodules',
     'tsconfig.json',
     '.maker/initialize.mjs',
+    '.maker/environment.mjs',
+    '.maker/runtime.mjs',
+    '.maker/dev.mjs',
+    'examples/store/README.md',
+    'examples/store/scripts/store-state.lua',
+    'examples/store/src/components/Caption.tsx',
+    'examples/store/src/main.ts',
+    'examples/store/src/shop.tsx',
+    'examples/store/src/store-state.d.ts',
+    'examples/store/assets/data/price.txt',
+    'examples/store/assets/data/balance.txt',
     ...read('templates/game/.maker/types/maker-ui.d.ts')
       .split('\n')
       .filter((line) => line.startsWith('/// <reference'))
@@ -409,7 +421,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
       cwd,
       encoding: 'utf8',
       windowsHide: true,
-      env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+      env: environment.independentTests(),
     },
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
@@ -419,7 +431,10 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   run('git', 'add', '.')
   const main = join(cwd, 'src/main.ts')
   const good = read(main)
-  writeFileSync(main, "import 'node:fs'\nexport class Bad {}\nexport const bad: number = 'oops'\n")
+  writeFileSync(
+    main,
+    "import 'node:fs'\nprocess.env.NAME\nexport class Bad {}\nexport const bad: number = 'oops'\n",
+  )
   run('git', 'hook', 'run', 'pre-commit')
   run('git', 'add', 'src/main.ts')
   writeFileSync(main, good)
@@ -429,6 +444,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
     windowsHide: true,
   })
   assert.notEqual(rejected.status, 0)
+  assert.ok(rejected.stderr.includes('maker-process/environment'), rejected.stderr)
   assert.ok(rejected.stderr.includes('MK003'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('MK027'), rejected.stderr)

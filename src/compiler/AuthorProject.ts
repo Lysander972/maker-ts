@@ -7,6 +7,21 @@ export class AuthorProject {
   public readonly target: string
   public readonly config: ts.ParsedCommandLine
   public readonly root: string
+  private readonly pages: Map<string, ts.SourceFile> = new Map()
+  public page(file: string): ts.SourceFile {
+    const key: string = resolve(file)
+    const current: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(this.pages.get(key))
+    if (Option.isSome(current)) return current.value
+    const source: ts.SourceFile = ts.createSourceFile(
+      file,
+      Option.getOrThrow(Option.fromUndefinedOr(this.system.readFile(file))),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    )
+    this.pages.set(key, source)
+    return source
+  }
   private readonly system: ts.System = ts.sys
   public constructor(configFile: string) {
     const base: string = dirname(resolve(configFile))
@@ -55,7 +70,7 @@ export class AuthorProject {
     return 'ui/' + relative(this.root, file).slice(0, -4).split(sep).join('/') + '.ui.json'
   }
   public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
-    const host: ts.CompilerHost = ts.createCompilerHost(options)
+    const host: ts.CompilerHost = ts.createCompilerHost(options, true)
     const allowed: (file: string) => boolean = (file: string): boolean =>
       this.outside(this.target, file)
     return {
@@ -66,7 +81,11 @@ export class AuthorProject {
       getSourceFile: (
         ...[file, version]: Parameters<ts.CompilerHost['getSourceFile']>
       ): ReturnType<ts.CompilerHost['getSourceFile']> =>
-        allowed(file) ? host.getSourceFile(file, version) : undefined,
+        allowed(file)
+          ? file.endsWith('.tsx')
+            ? this.page(file)
+            : host.getSourceFile(file, version)
+          : undefined,
     }
   }
 }
