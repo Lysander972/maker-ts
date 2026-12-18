@@ -18,7 +18,7 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
-import { test } from 'node:test'
+import { after, before, test } from 'node:test'
 import luaparse from 'luaparse'
 import {
   assertCompiledWorkspace,
@@ -93,23 +93,6 @@ async function runtimeValidation(
     join(cwd, 'maker.json'),
     JSON.stringify({ cli: maker.cli, appId: String(binding.project_id) }),
   )
-  const runtimeDir = mkdtempSync(resolve('.tmp/store-runtime-'))
-  t.after(() => rmSync(runtimeDir, { recursive: true, force: true }))
-  cpSync(dirname(maker.runtime), runtimeDir, {
-    recursive: true,
-    filter: (file) => !['User', 'logs'].includes(basename(file)),
-  })
-  const logo = join(runtimeDir, 'Res/Textures/LogoLarge.png')
-  if (!existsSync(logo)) {
-    const response = await fetch('https://tapcode-sce.spark.xd.com/src/web/src/LogoLarge.png')
-    const bytes = Buffer.from(await response.arrayBuffer())
-    assert.equal(
-      createHash('sha256').update(bytes).digest('hex'),
-      '5175132af157047ea5506640037754a468c686cf3909ea1bc04108a747594ec6',
-    )
-    mkdirSync(dirname(logo), { recursive: true })
-    writeFileSync(logo, bytes)
-  }
   const runtime = join(runtimeDir, basename(maker.runtime))
   const evidence = mkdtempSync(resolve('.tmp/maker-evidence-'))
   t.diagnostic(evidence)
@@ -320,3 +303,74 @@ test('new author project keeps typed references across check, build, import and 
     ['STORE_ASSERT_INSUFFICIENT'],
   )
 })
+
+// @need verification: verification-ts-game-cases
+let runtimeDir: string
+before(async () => {
+  mkdirSync('.tmp', { recursive: true })
+  const maker = makerRuntimeInstallation()
+  assert.ok(maker)
+  runtimeDir = mkdtempSync(resolve('.tmp/maker-runtime-'))
+  cpSync(dirname(maker.runtime), runtimeDir, {
+    recursive: true,
+    filter: (file) => !['User', 'logs'].includes(basename(file)),
+  })
+  const logo = join(runtimeDir, 'Res/Textures/LogoLarge.png')
+  if (!existsSync(logo)) {
+    const response = await fetch('https://tapcode-sce.spark.xd.com/src/web/src/LogoLarge.png')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(
+      createHash('sha256').update(bytes).digest('hex'),
+      '5175132af157047ea5506640037754a468c686cf3909ea1bc04108a747594ec6',
+    )
+    mkdirSync(dirname(logo), { recursive: true })
+    writeFileSync(logo, bytes)
+  }
+})
+after(() => rmSync(runtimeDir, { recursive: true, force: true }))
+for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
+  test('Maker mini game ' + name, async (t) => {
+    const { cwd, read, command } = authorWorkspace(t)
+    const game = resolve('test/games', name)
+    cpSync(join(game, 'src'), join(cwd, 'src'), { recursive: true })
+    assertWorkspace(cwd)
+    command(['check'])
+    command(['build'])
+    assertCompiledWorkspace(cwd)
+    for (const file of ['maker-resources.d.ts', 'maker-registry.json']) {
+      const relative = join('.maker/types', file)
+      assert.equal(
+        read(relative),
+        readFileSync(join(game, relative), 'utf8').replaceAll('\r\n', '\n'),
+      )
+    }
+    const main = read('build-artifacts/scripts/main.lua')
+    luaparse.parse(main, { luaVersion: '5.1' })
+    const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(', ':OnEvent(']
+    if (name === 'snake' || name === 'blocks') calls.push('SubscribeToEvent(', 'time:GetTimeStep()')
+    for (const call of calls) assert.ok(main.includes(call), call)
+    cpSync(join(game, 'src/main.ts'), join(cwd, 'src/demo.ts'))
+    const verification = readFileSync(join(game, 'test/verify.ts'), 'utf8')
+    writeFileSync(join(cwd, 'src/main.ts'), verification.replace('../src/main.js', './demo.js'))
+    command(['build'])
+    assertCompiledWorkspace(cwd)
+    const validate = await runtimeValidation(t, cwd, read, command)
+    const marker = 'PASS_' + name
+    const { data } = validate(
+      [
+        'preview',
+        '--expect',
+        marker,
+        '--width',
+        '320',
+        '--height',
+        '568',
+        '--screenshot-frame',
+        '110',
+      ],
+      marker,
+    )
+    assert.deepEqual(data.missingMarkers, [])
+    assert.equal(data.screenshots.length, 1)
+  })
+}

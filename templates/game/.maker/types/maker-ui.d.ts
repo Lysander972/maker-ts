@@ -70,7 +70,9 @@ declare function NanoVG(props: MakerWidgetProps): MakerUiPage
 // @need implementation: impl-author-flow
 // urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
 interface MakerRuntimeWidget {
+  AddChild(child: MakerRuntimeWidget): void
   readonly props: MakerWidgetProps
+  SetBackgroundColor(color: string): this
 }
 interface MakerRuntimeLabel extends MakerRuntimeWidget {
   readonly props: MakerLabelProps
@@ -92,6 +94,9 @@ interface MakerUiInstance {
 }
 declare module 'maker/ui' {
   export const UI: {
+    Panel(this: void, props: MakerPanelProps): MakerRuntimeWidget
+    Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
+    Button(this: void, props: MakerButtonProps): MakerRuntimeButton
     Init(this: void, options: { theme: string }): void
     LoadJSON(this: void, page: MakerUiPage, handlers?: object): MakerUiInstance
     SetRoot(this: void, widget: MakerRuntimeWidget): void

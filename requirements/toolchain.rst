@@ -181,7 +181,7 @@ Maker 工具链需求基线
 
    Maker Tool 仓库应长期保存一组真实的 TypeScript 小游戏工程，作为本项目的测试数据。优先通过这些工程证明游戏能从源码构建并在 Maker Runtime 中跑通，同时证明编译产物正确访问底层 Maker API。
 
-   首批案例暂定为 2048、贪吃蛇、俄罗斯方块和数独。
+   首批交付 2048、贪吃蛇、俄罗斯方块玩法和数独四个可实际运行的简易示例。每个示例都应有完整玩法和可操作的完整界面。
 
 .. interpretation:: 分别验证玩法运行与编译后的 API 调用
    :id: interpretation-ts-game-examples
@@ -197,7 +197,7 @@ Maker 工具链需求基线
    :status: proposed
    :implements: interpretation-ts-game-examples, dsn-typescript-lua-translation, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
 
-   在 Maker Tool 工作区的 test/fixtures/ 下按游戏保存独立的 TS 游戏工程、必要资源、初始状态、操作序列与预期结果。测试在临时副本中执行正常构建，解析生成的 Lua 核对 API 调用，并让 Maker Runtime 运行同一份产物。按案例记录源码和产物版本、断言、日志与截图。仓库中的案例不依赖预置 Lua 玩法脚本。
+   在 Maker Tool 工作区的 test/games/ 下按游戏保存独立的 TS 游戏工程、必要资源、初始状态、操作序列与预期结果。测试在临时副本中执行正常构建，核对生成的 Lua 调用，并通过 TS 验收入口在 Maker Runtime 中操作游戏。按案例记录源码和产物版本、断言、日志与截图。仓库中的案例不依赖预置 Lua 玩法脚本。
 
    首批候选场景：
 
@@ -206,36 +206,50 @@ Maker 工具链需求基线
    - 俄罗斯方块：移动、旋转并落定方块，核对满行消除和上方方块下移。
    - 数独：在固定题面填入冲突数字，核对冲突反馈，修正并填完后核对完成状态。
 
-.. source:: 用真实 TypeScript 小游戏验证工具链
+.. source:: 小游戏案例的工作区和类型声明
    :id: req-ts-game-cases
    :status: approved
    :required_types: interpretation, design
    :implements: feat-maker-toolchain-1
 
-   优先用一系列真实的 TypeScript 小游戏项目证明从源码到游戏运行的流程可以跑通，并验证编译生成的 Lua 能正确访问 Maker 底层 API。各案例工程是 Maker Tool 项目的一部分，作为测试数据纳入仓库长期保存。
-
-   首批案例暂定为 2048、贪吃蛇、俄罗斯方块和数独。
+   测试目录里的每个小游戏应具备标准 TS 游戏工作区结构。共用内容通过链接复用，避免重复保存 SDK。静态资源索引按游戏独立维护。直接打开案例的 TS、TSX 文件时即可解析 Maker API、UI 组件、页面节点和事件类型。
 
 .. interpretation:: 小游戏工程的可复现性与验收范围
    :id: interpretation-ts-game-cases
    :status: active
-   :implements: req-ts-game-cases, req-typescript-lua-runtime-contract-1, req-maker-api-coverage-1, req-author-flow-source
+   :implements: req-ts-game-cases, req-ts-game-examples, req-typescript-lua-runtime-contract-1, req-maker-api-coverage-1, req-author-flow-source
 
    每个案例都应能从仓库中保存的工程重新构建，在 Maker Runtime 中接受操作并完成可验证的核心玩法。玩法、状态和事件处理只写 TS，界面用 TSX。游戏 Lua 全部由构建生成。逐个案例核对其实际使用的 Maker API，从 TS 调用点追踪到生成的 Lua 调用和运行结果。
 
 .. design:: 小游戏案例的构建与行为验证
    :id: dsn-ts-game-cases
-   :status: pending
-   :implements: interpretation-ts-game-cases, dsn-author-flow, dsn-typescript-lua-runtime-1, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
+   :status: approved
+   :implements: interpretation-ts-game-cases, req-ts-game-cases, dsn-author-flow, dsn-typescript-lua-runtime-1, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
+
+   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。声明入口相对引用工具仓库的 SDK 和 UI 声明，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，链接到各工作区。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
 
    仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
 
-   首批建议用以下场景验证核心玩法，具体用例随案例选定后落实。
+   每个案例提供棋盘、操作、状态反馈、结束判定和重新开始。数字合并和数独按操作推进，贪吃蛇与原创落块游戏使用 Maker 帧更新。验证以下场景。
 
    - 2048：在固定棋盘上执行一次移动，核对合并位置、每个方块的合并次数和得分。
    - 贪吃蛇：按给定方向移动，核对吃到食物后的长度和发生碰撞后的游戏状态。
    - 俄罗斯方块：在指定棋盘上旋转并落定方块，核对消行及上方方块下移的结果。
    - 数独：在给定题面上填数，核对固定格保护、行列及宫内冲突和完成判定。
+
+.. implementation:: 四个 TS 游戏案例
+   :id: impl-ts-game-cases
+   :status: active
+   :implements: dsn-ts-game-cases
+
+   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色，按钮通过页面事件调用规则。
+
+.. verification:: 小游戏行为和 Maker 运行
+   :id: verification-ts-game-cases
+   :status: active
+   :implements: impl-ts-game-cases
+
+   使用 node:test 验证玩法规则及结束、重开。逐个工程检查生成脚本中 API 调用和方法接收者，通过 Maker Runtime 执行页面交互并核对断言和截图。
 
 .. source:: 商店示例验收
    :id: req-maker-store-sample-acceptance-1

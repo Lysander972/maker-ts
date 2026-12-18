@@ -16,6 +16,12 @@
   },
   "suites": [
     {
+      "file": "test/games.test.ts",
+      "job": "check",
+      "needs": ["verification-ts-game-cases"],
+      "behavior": "四款小游戏的固定局面、操作与结束判定"
+    },
+    {
       "file": "test/acceptance-matrix.test.ts",
       "job": "check",
       "needs": ["verification-acceptance-matrix"],
@@ -67,9 +73,10 @@
       "needs": [
         "verification-author-flow",
         "verification-maker-store-sample",
-        "verification-cli-runtime-workflows"
+        "verification-cli-runtime-workflows",
+        "verification-ts-game-cases"
       ],
-      "behavior": "新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图"
+      "behavior": "新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新"
     }
   ]
 }
