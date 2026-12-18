@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
@@ -10,10 +10,17 @@ const outputs = new Map<string, Map<string, string>>()
 
 export function assertWorkspace(root: string) {
   const expected = outputs.get(root)
+  const bound = existsSync(join(root, 'build-artifacts/.maker-mcp/config.json'))
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!entry.name.toLowerCase().endsWith('.lua') || entry.isDirectory()) continue
     const file = join(entry.parentPath, entry.name)
     const path = relative(root, file)
+    const [target, area, ...rest] = path.replaceAll('\\', '/').split('/')
+    if (bound && target === 'build-artifacts' && area && area !== 'scripts') {
+      if (area === '.maker-preview') continue
+      const official = resolve('workspaces/maker-empty', area, ...rest)
+      if (existsSync(official) && readFileSync(official).equals(readFileSync(file))) continue
+    }
     assert.ok(expected && expected.has(file), '独立 Lua 文件 ' + path)
     assert.equal(readFileSync(file, 'utf8'), expected.get(file), 'Lua 内容与来源不符 ' + path)
   }

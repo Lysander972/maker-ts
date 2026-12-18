@@ -82,7 +82,7 @@ export function initializeMaker([entry, ...selection]: string[]) {
     },
   )
   if (result.error) throw result.error
-  const event = z.object({ step: z.string(), data: z.unknown() })
+  const event = z.object({ step: z.string(), data: z.unknown().optional() })
   const app = z.object({ app_id: z.string().min(1) })
   let appId
   for (const line of result.stdout.split('\n').filter(Boolean)) {

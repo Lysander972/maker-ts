@@ -191,16 +191,14 @@ export class TypeScriptToLuaCompiler {
         lua.createIdentifier('start'),
         [],
       )
+      const start: lua.FunctionExpression = lua.createFunctionExpression(
+        lua.createBlock([lua.createExpressionStatement(call)]),
+      )
+      start.flags = lua.NodeFlags.Declaration
       file.statements.splice(
         file.statements.length - 1,
         0,
-        lua.createAssignmentStatement(
-          lua.createTableIndexExpression(
-            lua.createIdentifier('_G'),
-            lua.createStringLiteral('Start'),
-          ),
-          lua.createFunctionExpression(lua.createBlock([lua.createExpressionStatement(call)])),
-        ),
+        lua.createAssignmentStatement(lua.createIdentifier('Start'), start),
       )
     }
     return file

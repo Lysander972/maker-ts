@@ -58,6 +58,9 @@ export class TypeScriptProject implements ProjectReader {
         if (entry.isDirectory()) {
           if (
             entry.name !== 'node_modules' &&
+            !(
+              entry.name === 'build-artifacts' && existsSync(join(root, directory, 'tsconfig.json'))
+            ) &&
             ![
               '.git',
               'requirements/.venv',

@@ -237,10 +237,31 @@ Maker 工具链需求基线
    - 俄罗斯方块：在指定棋盘上旋转并落定方块，核对消行及上方方块下移的结果。
    - 数独：在给定题面上填数，核对固定格保护、行列及宫内冲突和完成判定。
 
+.. source:: 可由玩家直接体验的 Maker 版本
+   :id: req-playable-maker-builds
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   四个小游戏要从实际源码编译，使用 Maker 运行和发布，提供玩家可打开的体验入口。
+
+.. interpretation:: 正常游戏入口交付
+   :id: interpretation-playable-maker-builds
+   :status: active
+   :implements: req-playable-maker-builds
+
+   交付使用游戏自身的 Game.start，记录每个项目的远端构建结果和可玩地址。区分远端试玩和正式上架状态。
+
+.. design:: Maker 远端构建入口
+   :id: dsn-playable-maker-builds
+   :status: approved
+   :implements: interpretation-playable-maker-builds
+
+   转译器用全局 function Start() 声明满足 Maker 远端入口检查。初始化仅对 app 事件解析项目 ID，进度事件可不带 data。
+
 .. implementation:: 四个 TS 游戏案例
    :id: impl-ts-game-cases
    :status: active
-   :implements: dsn-ts-game-cases
+   :implements: dsn-ts-game-cases, dsn-playable-maker-builds
 
    test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色，按钮通过页面事件调用规则。
 

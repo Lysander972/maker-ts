@@ -345,6 +345,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
       )
     }
     const main = read('build-artifacts/scripts/main.lua')
+    assert.ok(main.includes('function Start()'))
     luaparse.parse(main, { luaVersion: '5.1' })
     const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(', ':OnEvent(']
     if (name === 'snake' || name === 'blocks') calls.push('SubscribeToEvent(', 'time:GetTimeStep()')
