@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
 import { Main } from '../src/bootstrap/main.ts'
+import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 
 // @need verification: verification-typescript-lua-translation
@@ -61,6 +62,63 @@ export class BonusCounter extends Counter {
     assert.equal(compiler.compile(configPath).files[0]?.contents, output.contents)
   } finally {
     rmSync(root, { recursive: true })
+  }
+})
+
+// @need verification: verification-author-types
+test('resolves typed TSX page imports and Maker value imports in a single project', () => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-page-'))
+  try {
+    mkdirSync(join(root, 'src/pages'), { recursive: true })
+    mkdirSync(join(root, '.maker/types'), { recursive: true })
+    cpSync('templates/game/.maker/types/ui', join(root, '.maker/types/ui'), { recursive: true })
+    cpSync('src/sdk/api', join(root, '.maker/types/api'), { recursive: true })
+    for (const name of ['maker-sdk.d.ts', 'maker-operators.d.ts', 'maker-ui.d.ts']) {
+      const source = name === 'maker-ui.d.ts' ? 'templates/game/.maker/types/' : 'src/sdk/'
+      writeFileSync(join(root, '.maker/types', name), readFileSync(source + name))
+    }
+    writeFileSync(join(root, 'package.json'), '{"type":"module"}')
+    const config = relative('.', join(root, 'tsconfig.json'))
+    writeFileSync(config, readFileSync('templates/game/tsconfig.json'))
+    const page = join(root, 'src/pages/shop.tsx')
+    const ui = new UiTsxCompiler()
+    const original = 'export default <Panel width={320}><Label text="金币" /></Panel>'
+    const json = ui.toJson(original, page)
+    writeFileSync(page, ui.toTsx(json, 'shop.ui.json'))
+    writeFileSync(
+      join(root, 'src/main.ts'),
+      `import shop from './pages/shop.jsx'
+import { Vector3 as Vec, type Node, GetAudio } from 'maker'
+export const page: MakerUiPage = shop
+export function move(node: Node) { node.SetPosition(Vec(1,2,3)) }
+export const audio = GetAudio()`,
+    )
+    const result = compiler.compile(config)
+    assert.deepEqual(result.diagnostics, [])
+    assert.equal(result.files.length, 1)
+    const output = result.files[0].contents
+    luaparse.parse(output, { luaVersion: '5.1' })
+    assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
+    assert.ok(output.includes('_G.Vector3'), output)
+    assert.ok(output.includes(':SetPosition(Vec(1, 2, 3))'), output)
+    assert.ok(output.includes('GetAudio()'), output)
+    assert.ok(!output.includes('require('), output)
+    const [asset] = ui.compile(config).files
+    assert.equal(resolve(asset.path), join(root, 'build-artifacts/assets/ui/pages/shop.ui.json'))
+    assert.deepEqual(JSON.parse(asset.contents), JSON.parse(json))
+    writeFileSync(
+      page,
+      'export default <Panel misspelled={123}><Label text={42}/><Button variant="invalid"/></Panel>',
+    )
+    const bad = compiler.compile(config)
+    assert.deepEqual(bad.files, [])
+    for (const expected of ['misspelled', 'number', 'invalid'])
+      assert.ok(
+        bad.diagnostics.some((d) => d.includes('shop.tsx:1:') && d.includes(expected)),
+        bad.diagnostics.join('\n'),
+      )
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })
 

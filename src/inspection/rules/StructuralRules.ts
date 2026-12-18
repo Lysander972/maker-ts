@@ -1066,6 +1066,26 @@ export class UnionTypeRules {
     )
   }
 
+  // @need implementation: impl-author-projection
+  // 仅允许由生成资源表声明的静态键，局部同名变量仍受 MK047 约束。
+  private static isAssetReference(
+    node: ts.ElementAccessExpression,
+    checker: ts.TypeChecker,
+  ): boolean {
+    if (!ts.isStringLiteral(node.argumentExpression) || !ts.isIdentifier(node.expression))
+      return false
+    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      checker.getSymbolAtLocation(node.expression)?.declarations?.[0],
+    )
+    if (
+      Option.isNone(declaration) ||
+      !ts.isImportSpecifier(declaration.value) ||
+      TypeScriptSource.importedName(declaration.value) !== 'assets'
+    )
+      return false
+    const specifier: ts.Expression = declaration.value.parent.parent.parent.moduleSpecifier
+    return ts.isStringLiteral(specifier) && specifier.text === 'maker/assets'
+  }
   private static isRuntimeReflection(
     node: ts.Node,
     sourceFile: ts.SourceFile,
@@ -1081,6 +1101,7 @@ export class UnionTypeRules {
       const key: ts.Expression = UnionTypeRules.memberExpression(node.argumentExpression)
       if (ts.isNumericLiteral(key) || UnionTypeRules.isProtocolKey(key)) return false
       const checker: ts.TypeChecker = TypeScriptPrograms.singleSource(sourceFile)
+      if (UnionTypeRules.isAssetReference(node, checker)) return false
       return !UnionTypeRules.isNumericIndex(
         checker.getTypeAtLocation(node.argumentExpression),
         checker,

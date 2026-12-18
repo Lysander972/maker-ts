@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 import { z } from 'zod'
 
@@ -7,20 +7,29 @@ import { z } from 'zod'
 export function initializeMaker([entry, ...selection]) {
   const target = resolve('build-artifacts')
   const config = resolve('maker.json')
-  mkdirSync(target, { recursive: true })
-  const identity = z.strictObject({ appId: z.string().trim().min(1) })
+  const identity = z.strictObject({
+    appId: z
+      .string()
+      .trim()
+      .min(1)
+      .refine((id) => !id.startsWith('-')),
+    cli: z
+      .string()
+      .refine(isAbsolute)
+      .refine((path) => path.endsWith('.js')),
+  })
+  if (existsSync(config)) {
+    if (lstatSync(config).isSymbolicLink()) return 2
+    const binding = identity.parse(JSON.parse(readFileSync(config, 'utf8')))
+    if (selection.length > 0) return 2
+    entry = entry ?? binding.cli
+    selection = ['--app-id', binding.appId]
+  }
   if (!entry || !isAbsolute(entry) || !entry.endsWith('.js')) {
     console.error('maker-init <官方 maker.js 绝对路径> [--app-id ID | --create --name 名称]')
     return 2
   }
-  if (existsSync(config)) {
-    const { appId } = identity.parse(JSON.parse(readFileSync(config, 'utf8')))
-    if (selection.length > 0) {
-      console.error('项目已绑定，请直接运行 maker-init 和 CLI 路径')
-      return 2
-    }
-    selection = ['--app-id', appId]
-  } else if (
+  if (
     !(
       selection.length === 2 &&
       selection[0] === '--app-id' &&
@@ -38,6 +47,18 @@ export function initializeMaker([entry, ...selection]) {
     console.error('首次使用请指定 --app-id ID 或 --create --name 名称')
     return 2
   }
+  if (existsSync(target)) {
+    if (
+      lstatSync(target).isSymbolicLink() ||
+      readdirSync(target, { recursive: true, withFileTypes: true }).some((file) =>
+        file.isSymbolicLink(),
+      )
+    ) {
+      console.error('初始化目录存在链接，拒绝越界写入')
+      return 2
+    }
+  }
+  mkdirSync(target, { recursive: true })
   const result = spawnSync(
     process.execPath,
     [
@@ -51,7 +72,13 @@ export function initializeMaker([entry, ...selection]) {
       '--no-open',
       '--json',
     ],
-    { cwd: target, windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    {
+      cwd: target,
+      env: { ...process.env, CI: '1', BROWSER: 'none' },
+      windowsHide: true,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
   )
   if (result.error) throw result.error
   const event = z.object({ step: z.string(), data: z.unknown() })
@@ -69,7 +96,7 @@ export function initializeMaker([entry, ...selection]) {
     if (step === 'dev_kit_warning') console.error('Maker 开发套件安装出现警告')
     if (step === 'done' && result.status === 0 && appId) {
       if (!existsSync(config))
-        writeFileSync(config, JSON.stringify({ appId }, null, 2) + '\n', { flag: 'wx' })
+        writeFileSync(config, JSON.stringify({ appId, cli: entry }, null, 2) + '\n', { flag: 'wx' })
       console.log('Maker 已绑定 build-artifacts')
       return 0
     }

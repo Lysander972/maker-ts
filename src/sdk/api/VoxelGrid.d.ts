@@ -1,0 +1,34 @@
+/** @noSelf */
+declare module 'maker' {
+  interface VoxelGrid {
+    dimensions: IntVector3
+    solidCount: number
+    IsSolid(x: number, y: number, z: number): boolean
+    SetSolid(x: number, y: number, z: number, solid: boolean): undefined
+    GetVoxelMaterial(x: number, y: number, z: number): number
+    SetVoxelMaterial(x: number, y: number, z: number, material: number): undefined
+    PaintBox(
+      x0: number,
+      y0: number,
+      z0: number,
+      x1: number,
+      y1: number,
+      z1: number,
+      material: number,
+    ): undefined
+    FillBox(
+      x0: number,
+      y0: number,
+      z0: number,
+      x1: number,
+      y1: number,
+      z1: number,
+      solid: boolean,
+    ): undefined
+    Clear(): undefined
+    IsFaceExposed(x: number, y: number, z: number, face: number): boolean
+    GetDimensions(): IntVector3
+    GetSolidCount(): number
+  }
+  const VoxelGrid: {}
+}

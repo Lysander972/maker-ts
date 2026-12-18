@@ -9,10 +9,10 @@ export class AuthorProject {
   public readonly root: string
   private readonly system: ts.System = ts.sys
   public constructor(configFile: string) {
-    const base: string = dirname(configFile)
+    const base: string = dirname(resolve(configFile))
     this.target = resolve(base, 'build-artifacts')
     const source: ts.JsonSourceFile = ts.readJsonConfigFile(
-      configFile,
+      resolve(configFile),
       this.system.readFile.bind(this.system),
     )
     this.config = ts.parseJsonSourceFileConfigFileContent(
@@ -51,10 +51,13 @@ export class AuthorProject {
       (file: string): boolean => file.endsWith('.tsx') === ui && this.outside(this.target, file),
     )
   }
+  public uiResource(file: string): string {
+    return 'ui/' + relative(this.root, file).slice(0, -4).split(sep).join('/') + '.ui.json'
+  }
   public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
     const host: ts.CompilerHost = ts.createCompilerHost(options)
     const allowed: (file: string) => boolean = (file: string): boolean =>
-      this.outside(this.target, file) && !file.endsWith('.tsx')
+      this.outside(this.target, file)
     return {
       ...host,
       fileExists: (file: string): boolean => allowed(file) && host.fileExists(file),

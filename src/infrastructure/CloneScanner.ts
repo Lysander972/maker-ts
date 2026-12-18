@@ -28,7 +28,13 @@ export class CloneScanner implements CloneInspection {
 
   public scan(root: string, files: readonly string[]): readonly Diagnostic[] {
     const paths: string[] = files.filter(
-      (file: string): boolean => !file.startsWith('test/') && !file.startsWith('tests/'),
+      // @need implementation: impl-author-projection
+      // 同步生成的事实表和索引按来源逐项校验。生成器和序列化器仍参与代码重复检查。
+      (file: string): boolean =>
+        !file.startsWith('test/') &&
+        !file.startsWith('tests/') &&
+        !file.startsWith('src/sdk/facts/') &&
+        file !== 'src/sdk/maker-facts.ts',
     )
     if (paths.length === 0) return []
     using output: ReturnType<typeof mkdtempDisposableSync> = mkdtempDisposableSync(

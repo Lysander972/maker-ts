@@ -8,17 +8,51 @@ import {
 
 // @need implementation: impl-sdk-init-maker
 export class TypeScriptDeclarationSerializer {
+  private readonly emitted: Set<string> = new Set()
+  private readonly instances: Set<string> = new Set()
   private readonly types: Set<string> = new Set()
-  public async serialize(facts: MakerApiFacts): Promise<string> {
+  public async serialize(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
     this.indexTypes(facts)
     const groups: Map<string, MakerApiEntry[]> = Map.groupBy(
       facts.entries,
       (e: MakerApiEntry): string => e.owner,
     )
+    const modules: Map<string, string[]> = new Map()
+    this.emitted.clear()
+    this.instances.clear()
+    for (const [source, entries] of Map.groupBy(
+      facts.entries,
+      (item: MakerApiEntry): string => item.source,
+    )) {
+      modules.set('api/' + source.slice(9, -6) + '.d.ts', this.renderSource(entries, groups))
+    }
+    modules.set('api/globals.d.ts', this.additionalObjects(groups, this.emitted, this.instances))
+    const files: Map<string, string> = new Map()
+    const index: string[] = []
+    for (const [path, lines] of modules) {
+      index.push('/// <reference path="./' + path + '" />')
+      files.set(
+        path,
+        await prettier.format(
+          "/** @noSelf */\ndeclare module 'maker' {\n" +
+            lines
+              .join('\n')
+              .replaceAll('declare function ', 'function ')
+              .replaceAll('declare const ', 'const ') +
+            '\n}',
+          { parser: 'typescript', singleQuote: true, semi: false, printWidth: 100 },
+        ),
+      )
+    }
+    files.set('maker-sdk.d.ts', index.join('\n') + "\nexport * from 'maker'\n")
+    return files
+  }
+  private renderSource(
+    entries: readonly MakerApiEntry[],
+    groups: ReadonlyMap<string, MakerApiEntry[]>,
+  ): string[] {
     const lines: string[] = []
-    const emitted: Set<string> = new Set()
-    const instances: Set<string> = new Set()
-    for (const e of facts.entries) {
+    for (const e of entries) {
       if (e.kind === MakerApiKind.Alias) {
         const alias: string =
           e.annotations.length > 0
@@ -29,26 +63,17 @@ export class TypeScriptDeclarationSerializer {
         lines.push(`type ${e.name} = ${alias};`)
       }
       if (e.kind === MakerApiKind.Class) {
-        lines.push(this.renderInterface(e, groups, instances))
-        instances.add(e.name)
+        lines.push(this.renderInterface(e, groups, this.instances))
+        this.instances.add(e.name)
       }
       if (e.kind === MakerApiKind.Function && e.owner === '')
         lines.push(this.method(e, 'declare function ' + e.name))
-      if (e.kind === MakerApiKind.Value && e.owner === '' && !emitted.has(e.name)) {
-        emitted.add(e.name)
+      if (e.kind === MakerApiKind.Value && e.owner === '' && !this.emitted.has(e.name)) {
+        this.emitted.add(e.name)
         lines.push(this.renderObject(e, groups))
       }
     }
-    lines.push(...this.additionalObjects(groups, emitted, instances))
-    return prettier.format(
-      lines
-        .map(
-          (line: string): string =>
-            'export ' + line.replaceAll('\ndeclare function ', '\nexport declare function '),
-        )
-        .join('\n'),
-      { parser: 'typescript', singleQuote: true, semi: false, printWidth: 100 },
-    )
+    return lines
   }
   private indexTypes(facts: MakerApiFacts): void {
     this.types.clear()
@@ -123,7 +148,15 @@ export class TypeScriptDeclarationSerializer {
     return groups.get(name) ?? []
   }
   private member(e: MakerApiEntry): string {
-    if (e.kind === MakerApiKind.Function) return this.method(e, JSON.stringify(e.name))
+    if (e.kind === MakerApiKind.Function) {
+      const method: string = this.method(e, JSON.stringify(e.name))
+      return e.invocation === MakerInvocation.Static
+        ? method
+            .split('\n')
+            .map((signature: string): string => '/** @noSelf */\n' + signature)
+            .join('\n')
+        : method
+    }
     if (e.kind === MakerApiKind.Value) return `${e.name}:${this.valueType(e)};`
     const annotation: string = this.annotationType(e.declaration.slice(e.name.length))
     if (annotation.startsWith('__union_func__'))

@@ -1,7 +1,9 @@
+import { StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { Option } from 'effect'
+import * as lua from 'typescript-to-lua'
 import {
   LuaLibImportKind,
   LuaTarget,
@@ -22,11 +24,13 @@ export interface TypeScriptToLuaResult {
 }
 
 // @need implementation: impl-typescript-lua-translation
+// @need implementation: impl-author-types
 export class TypeScriptToLuaCompiler {
   private readonly transpiler: Transpiler = new Transpiler()
   public compile(
     configFile: string,
     project: AuthorProject = new AuthorProject(configFile),
+    resources: StaticResources = new StaticResources(project),
   ): TypeScriptToLuaResult {
     const files: LuaOutputFile[] = []
     const parsed: ts.ParsedCommandLine = project.config
@@ -35,25 +39,55 @@ export class TypeScriptToLuaCompiler {
       luaLibImport: LuaLibImportKind.Inline,
       luaTarget: LuaTarget.Lua51,
       jsx: ts.JsxEmit.React,
+      jsxFactory: 'MakerUI',
       noEmit: false,
       noEmitOnError: true,
       outDir: resolve(project.target, 'scripts'),
     }
     const program: ts.Program = ts.createProgram(
-      project.inputs(false),
+      [
+        ...new Set([
+          ...project.inputs(false),
+          ...project.inputs(true),
+          ...ts.sys.readDirectory(resolve(project.target, '../.maker/types'), ['.d.ts']),
+        ]),
+      ],
       options,
       project.luaHost(options),
     )
-    const result: EmitResult = this.transpiler.emit({
-      program,
-      writeFile: (path: string, contents: string): void => {
-        files.push({ path, contents })
-      },
-    })
+    const errors: readonly ts.Diagnostic[] = ts.getPreEmitDiagnostics(program)
+    const result: EmitResult =
+      errors.length > 0
+        ? { emitSkipped: true, diagnostics: errors }
+        : this.transpiler.emit({
+            program,
+            sourceFiles: program
+              .getSourceFiles()
+              .filter(
+                (source: ts.SourceFile): boolean =>
+                  !source.isDeclarationFile && !source.fileName.endsWith('.tsx'),
+              ),
+            plugins: [
+              {
+                visitors: Object.fromEntries([
+                  [
+                    ts.SyntaxKind.ImportDeclaration,
+                    (
+                      statement: ts.ImportDeclaration,
+                      context: lua.TransformationContext,
+                    ): lua.Statement[] =>
+                      this.importBindings(statement, context, project, resources),
+                  ],
+                ]),
+              },
+            ],
+            writeFile: (path: string, contents: string): void => {
+              files.push({ path, contents })
+            },
+          })
     const diagnostics: string[] = []
     for (const diagnostic of ts.sortAndDeduplicateDiagnostics([
       ...parsed.errors,
-      ...ts.getPreEmitDiagnostics(program),
       ...result.diagnostics,
     ])) {
       const diagnosticFile: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(diagnostic.file)
@@ -72,5 +106,112 @@ export class TypeScriptToLuaCompiler {
       diagnostics,
       emitSkipped: result.emitSkipped,
     }
+  }
+  private importBindings(
+    statement: ts.ImportDeclaration,
+    context: lua.TransformationContext,
+    project: AuthorProject,
+    resources: StaticResources,
+  ): lua.Statement[] {
+    const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(statement.importClause)
+    if (Option.isSome(clause) && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
+    if (
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === 'maker/assets' &&
+      Option.isSome(clause)
+    )
+      return this.assetBindings(clause.value, context, resources)
+    const module: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      context.checker.getSymbolAtLocation(statement.moduleSpecifier)?.valueDeclaration,
+    )
+    const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
+      statement.importClause?.namedBindings,
+    )
+    if (
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === 'maker'
+    ) {
+      return Option.isSome(bindings) ? this.makerBindings(bindings.value, context) : []
+    }
+    if (
+      Option.isNone(module) ||
+      !ts.isSourceFile(module.value) ||
+      !module.value.fileName.endsWith('.tsx')
+    )
+      return context.superTransformStatements(statement)
+    const path: lua.StringLiteral = lua.createStringLiteral(
+      project.uiResource(module.value.fileName),
+    )
+    const name: Option.Option<ts.Identifier> = Option.fromUndefinedOr(statement.importClause?.name)
+    if (Option.isSome(name)) return this.localBinding(context, name.value, path)
+    if (Option.isNone(bindings)) return []
+    if (ts.isNamespaceImport(bindings.value))
+      return this.localBinding(
+        context,
+        bindings.value.name,
+        lua.createTableExpression([
+          lua.createTableFieldExpression(path, lua.createStringLiteral('default')),
+        ]),
+      )
+    return bindings.value.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] =>
+      entry.isTypeOnly ? [] : this.localBinding(context, entry.name, path),
+    )
+  }
+  private assetBindings(
+    clause: ts.ImportClause,
+    context: lua.TransformationContext,
+    resources: StaticResources,
+  ): lua.Statement[] {
+    const table: lua.TableExpression = lua.createTableExpression(
+      resources.paths.map((path: string): lua.TableFieldExpression =>
+        lua.createTableFieldExpression(
+          lua.createStringLiteral(path),
+          lua.createStringLiteral(path),
+        ),
+      ),
+    )
+    const names: ts.NamedImportBindings = Option.getOrThrow(
+      Option.fromUndefinedOr(clause.namedBindings),
+    )
+    if (ts.isNamespaceImport(names))
+      return this.localBinding(
+        context,
+        names.name,
+        lua.createTableExpression([
+          lua.createTableFieldExpression(table, lua.createStringLiteral('assets')),
+        ]),
+      )
+    return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] =>
+      this.localBinding(context, entry.name, table),
+    )
+  }
+  private makerBindings(
+    names: ts.NamedImportBindings,
+    context: lua.TransformationContext,
+  ): lua.Statement[] {
+    const globals: lua.Identifier = lua.createIdentifier('_G')
+    if (ts.isNamespaceImport(names)) return this.localBinding(context, names.name, globals)
+    return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] => {
+      if (entry.isTypeOnly || !context.resolver.isReferencedAliasDeclaration(entry)) return []
+      const key: string = Option.match(Option.fromUndefinedOr(entry.propertyName), {
+        onNone: (): string => entry.name.text,
+        onSome: (property: ts.ModuleExportName): string => property.text,
+      })
+      return this.localBinding(
+        context,
+        entry.name,
+        lua.createTableIndexExpression(globals, lua.createStringLiteral(key)),
+      )
+    })
+  }
+  private localBinding(
+    context: lua.TransformationContext,
+    name: ts.Identifier,
+    value: lua.Expression,
+  ): lua.Statement[] {
+    const local: lua.Expression = context.transformExpression(name)
+    return lua.isIdentifier(local)
+      ? [lua.createVariableDeclarationStatement(local, value, name)]
+      : []
   }
 }

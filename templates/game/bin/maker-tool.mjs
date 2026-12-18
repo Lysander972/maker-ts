@@ -6,6 +6,12 @@ if (process.argv[2] === 'maker-init') {
   const { ImportUiCommand } = await import('../.maker/build/src/cli/ImportUiCommand.ts')
   process.exitCode = await new ImportUiCommand(process.cwd()).run(process.argv.slice(2))
 } else if (process.argv[2] === 'build') {
+  if (process.argv.length === 4 && process.argv[3] === '--reinit') {
+    const { initializeMaker } = await import('../.maker/initialize.mjs')
+    const status = initializeMaker([])
+    if (status !== 0) process.exit(status)
+    process.argv.pop()
+  }
   const { BuildCommand } = await import('../.maker/build/src/cli/BuildCommand.ts')
   const { TypeScriptToLuaCompiler } =
     await import('../.maker/build/src/compiler/TypeScriptToLuaCompiler.ts')

@@ -501,7 +501,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-sdk-init-maker, dsn-maker-facts-and-sdk-1, dsn-maker-workspace-mapping-1
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 将带出处的事实写入 maker-facts.ts 的 MakerFacts.data 静态只读字段，初始化器只含对象、数组及基本字面量。init 从该模块生成 maker-sdk.d.ts、作者配置和钩子。.maker/sdk 白名单包含类型模型、事实模块、版本锁、声明序列化器、API 手册生成器和执行入口。.maker/check 仅迁移检查命令及其依赖。输入与分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型、版本锁、序列化器、手册生成器和执行入口。分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker
@@ -717,6 +717,20 @@ UI 双向转换
 
    在同一 TypeScript 工程中解析 TS 和 TSX，按组件 schema 生成精确的属性、必填项、枚举、事件和子节点类型。对完整工程执行语义诊断后分别生成 Lua 和静态 UI。验收使用真实模块导入，合法页面应可供 TS 使用，错误 API 参数、未知组件属性、属性值类型错误及错误页面引用应在生成前定位到源码。
 
+.. implementation:: 作者工程类型检查和静态导入
+   :id: impl-author-types
+   :status: active
+   :implements: dsn-author-types
+
+   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 按组件区分属性。UiTsxCompiler 反向生成默认导出。
+
+.. verification:: 真实工作区的页面和 API 导入
+   :id: verification-author-types
+   :status: active
+   :implements: impl-author-types
+
+   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。
+
 .. source:: 支持文件的位置、组织与维护
    :id: req-support-files-source
    :status: approved
@@ -758,6 +772,27 @@ UI 双向转换
    :implements: interpretation-static-tables, dsn-support-files
 
    从注册定义和作者资源清单生成类型化静态数据，按 Maker 文件定位规则翻译引用。验收覆盖增删、改名、失效引用、重复生成一致性、游戏入口间接依赖文件系统，以及 Maker Runtime 按生成引用加载对应文件。
+
+.. design:: 作者资源、组件注册与受限重建
+   :id: dsn-author-projection
+   :status: approved
+   :implements: dsn-static-tables, dsn-tsx-ui-json-lossless, dsn-support-files
+
+   工程根目录 assets 中的文件按相对路径投影。由同一清单生成 maker/assets 类型和 Lua 资源值。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建从 maker.json 恢复官方入口与 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
+
+.. implementation:: 支持文件与工程投影
+   :id: impl-author-projection
+   :status: active
+   :implements: dsn-author-projection
+
+   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
+
+.. verification:: 支持文件与投影回归
+   :id: verification-author-projection
+   :status: active
+   :implements: impl-author-projection
+
+   对照 SDK 来源和分块清单，验证生成项目同步、资源增删改名、注册调用、类型错误、初始化参数重放及目录重定向拒绝。
 
 .. source:: 包管理工具
    :id: req-pnpm

@@ -1,0 +1,22 @@
+/** @noSelf */
+declare module 'maker' {
+  interface CollisionEdge2D extends Omit<
+    CollisionShape2D,
+    | 'vertex1'
+    | 'vertex2'
+    | 'SetVertex1'
+    | 'SetVertex2'
+    | 'SetVertices'
+    | 'GetVertex1'
+    | 'GetVertex2'
+  > {
+    vertex1: Vector2
+    vertex2: Vector2
+    SetVertex1(vertex: Vector2): undefined
+    SetVertex2(vertex: Vector2): undefined
+    SetVertices(vertex1: Vector2, vertex2: Vector2): undefined
+    GetVertex1(): Vector2
+    GetVertex2(): Vector2
+  }
+  const CollisionEdge2D: {}
+}

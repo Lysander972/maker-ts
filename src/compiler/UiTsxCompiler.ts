@@ -1,6 +1,6 @@
 import { Option } from 'effect'
 import { readFileSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { Record as Dictionary } from 'effect'
 import ts from 'typescript'
 import { z } from 'zod'
@@ -16,6 +16,7 @@ export interface UiTsxResult {
 }
 
 interface DocumentIds {
+  readonly assets: Option.Option<string>
   readonly values: Set<string>
 }
 class LayoutError extends Error {
@@ -55,9 +56,8 @@ export class UiTsxCompiler {
         continue
       }
       try {
-        const target: string = resolve(project.target, 'assets/ui', relative(project.root, file))
         files.push({
-          path: target.slice(0, -4) + '.ui.json',
+          path: resolve(project.target, 'assets', project.uiResource(file)),
           contents: this.toJson(readFileSync(file, 'utf8'), file),
         })
       } catch (error: unknown) {
@@ -98,21 +98,39 @@ export class UiTsxCompiler {
         ts.flattenDiagnosticMessageText(error.messageText, '\n'),
       )
     }
-    const entry: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements[0])
+    const assets: Option.Option<string> = this.assetImport(source)
+    const entry: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements.at(-1))
     if (Option.isNone(entry)) throw this.invalid(source, '缺少根节点')
     const statement: ts.Statement = entry.value
     if (
-      source.statements.length !== 1 ||
-      !(
-        ts.isExpressionStatement(statement) ||
-        (ts.isExportAssignment(statement) && statement.isExportEquals !== true)
-      )
+      source.statements.length !== (Option.isSome(assets) ? 2 : 1) ||
+      !ts.isExportAssignment(statement) ||
+      statement.isExportEquals === true
     )
-      throw this.invalid(source, '需要一个静态 JSX 根节点')
+      throw this.invalid(source, 'TSX 页面必须用 export default 导出一个静态根节点')
     let root: ts.Expression = statement.expression
     while (ts.isParenthesizedExpression(root)) root = root.expression
-    const data: z.util.JSONType = this.element(root, { values: new Set() })
+    const data: z.util.JSONType = this.element(root, { values: new Set(), assets })
     return JSON.stringify(data, null, 2) + '\n'
+  }
+  private assetImport(source: ts.SourceFile): Option.Option<string> {
+    const first: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements[0])
+    if (Option.isNone(first) || !ts.isImportDeclaration(first.value)) return Option.none()
+    const spec: ts.Expression = first.value.moduleSpecifier
+    if (!ts.isStringLiteral(spec) || spec.text !== 'maker/assets') return Option.none()
+    const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
+      first.value.importClause?.namedBindings,
+    )
+    if (
+      Option.isNone(bindings) ||
+      !ts.isNamedImports(bindings.value) ||
+      bindings.value.elements.length !== 1
+    )
+      return Option.none()
+    return Option.map(
+      Option.fromUndefinedOr(bindings.value.elements[0]),
+      (entry: ts.ImportSpecifier): string => entry.name.text,
+    )
   }
   /** @throws {LayoutError} 节点无法映射。 */
   private element(node: ts.Node, ids: DocumentIds): z.util.JSONType {
@@ -131,7 +149,7 @@ export class UiTsxCompiler {
         fields.has(attr.name.text)
       )
         throw this.invalid(attr, '非法或重复属性')
-      const value: z.util.JSONType = this.attribute(attr)
+      const value: z.util.JSONType = this.attribute(attr, ids.assets)
       if (attr.name.text === 'id') this.register(value, ids, attr)
       fields.set(attr.name.text, value)
     }
@@ -146,14 +164,24 @@ export class UiTsxCompiler {
     }
     return children
   }
-  private attribute(attr: ts.JsxAttribute): z.util.JSONType {
+  private attribute(attr: ts.JsxAttribute, assets: Option.Option<string>): z.util.JSONType {
     const initial: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
     if (Option.isNone(initial)) return true
     const init: ts.JsxAttributeValue = initial.value
     if (ts.isStringLiteral(init)) return init.text
     if (ts.isJsxExpression(init)) {
       const expr: Option.Option<ts.Expression> = Option.fromUndefinedOr(init.expression)
-      if (Option.isSome(expr)) return this.literal(expr.value)
+      if (Option.isSome(expr)) {
+        const value: ts.Expression = expr.value
+        if (
+          ts.isElementAccessExpression(value) &&
+          ts.isIdentifier(value.expression) &&
+          Option.contains(assets, value.expression.text) &&
+          ts.isStringLiteral(value.argumentExpression)
+        )
+          return value.argumentExpression.text
+        return this.literal(value)
+      }
     }
     throw this.invalid(attr, '需要静态属性值')
   }
@@ -210,7 +238,7 @@ export class UiTsxCompiler {
   /** @throws {LayoutError} JSON 结构不符合静态 UI 契约。 */
   public toTsx(text: string, file: string): string {
     const data: z.util.JSONType = z.json().parse(JSON.parse(text))
-    const output: string = this.print(data, 0, file, '$') + '\n'
+    const output: string = 'export default ' + this.print(data, 0, file, '$') + '\n'
     this.toJson(output, file + '.tsx')
     return output
   }

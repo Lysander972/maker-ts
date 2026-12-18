@@ -1,0 +1,965 @@
+import type { MakerApiEntry } from '../MakerApiFacts.ts'
+// ---@meta
+// --- Auto-generated from Network/Connection
+// --- SceneSyncMode enum values
+// ---@alias SceneSyncMode integer
+// ---@type SceneSyncMode
+// ---@type SceneSyncMode
+// ---@class RemoteEvent
+// ---@field senderID integer
+// ---@field eventType StringHash|string
+// ---@field eventData VariantMap
+// ---@field inOrder boolean
+// ---@class Connection : Object
+// ---@field identity VariantMap
+// ---@field scene Scene
+// ---@field controls Controls
+// ---@field timeStamp number -- unsigned char
+// ---@field position Vector3
+// ---@field rotation Quaternion
+// ---@field client boolean
+// ---@field connected boolean
+// ---@field connectPending boolean
+// ---@field sceneLoaded boolean
+// ---@field logStatistics boolean
+// ---@field address string
+// ---@field port integer -- unsigned short
+// ---@field roundTripTime number
+// ---@field lastHeardTime number
+// ---@field bytesInPerSec number
+// ---@field bytesOutPerSec number
+// ---@field packetsInPerSec number
+// ---@field packetsOutPerSec number
+// ---@field numDownloads integer
+// ---@field downloadName string
+// ---@field downloadProgress number
+// ---@field pulseButtonMask integer
+// ---@param msgID integer
+// ---@param reliable boolean
+// ---@param inOrder boolean
+// ---@param msg VectorBuffer
+// ---@return nil
+// ---@param eventType StringHash|string
+// ---@param inOrder boolean
+// ---@param eventData? VariantMap
+// ---@return nil
+// ---@param eventType string
+// ---@param inOrder boolean
+// ---@param eventData? VariantMap
+// ---@return nil
+// ---@param node Node
+// ---@param eventType StringHash|string
+// ---@param inOrder boolean
+// ---@param eventData? VariantMap
+// ---@return nil
+// ---@param node Node
+// ---@param eventType string
+// ---@param inOrder boolean
+// ---@param eventData? VariantMap
+// ---@return nil
+// ---@param newScene Scene
+// ---@return nil
+// ---@param newScene Scene
+// ---@param mode SceneSyncMode
+// ---@return nil
+// ---@return SceneSyncMode
+// ---@param identity VariantMap
+// ---@return nil
+// ---@param newControls Controls
+// ---@return nil
+// ---@param position Vector3
+// ---@return nil
+// ---@param rotation Quaternion
+// ---@return nil
+// ---@param connectPending boolean
+// ---@return nil
+// ---@param enable boolean
+// ---@return nil
+// ---@param waitMSec? integer
+// ---@return nil
+// ---@param package PackageFile
+// ---@return nil
+// ---@param mask integer
+// ---@return nil
+// ---@return integer
+// ---@return VariantMap
+// ---@return Scene
+// ---@return Controls
+// ---@return number
+// ---@return Vector3
+// ---@return Quaternion
+// ---@return boolean
+// ---@return boolean
+// ---@return boolean
+// ---@return boolean
+// ---@return boolean
+// ---@return string
+// ---@return integer
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return string
+// ---@return integer
+// ---@return string
+// ---@return number
+export class SourceFacts {
+  private constructor() {}
+  public static readonly entries: readonly MakerApiEntry[] = [
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 6,
+      kind: 'alias',
+      owner: '',
+      name: 'SceneSyncMode',
+      documentation: 'SceneSyncMode enum values',
+      invocation: 'global',
+      declaration: 'SceneSyncMode integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 9,
+      kind: 'value',
+      owner: '',
+      name: 'SCENE_SYNC_DEFAULT',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'SCENE_SYNC_DEFAULT = 0',
+      annotations: ['@type SceneSyncMode'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 11,
+      kind: 'value',
+      owner: '',
+      name: 'SCENE_SYNC_SERVER_REPLICATED',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'SCENE_SYNC_SERVER_REPLICATED = SCENE_SYNC_SERVER_REPLICATED',
+      annotations: ['@type SceneSyncMode'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 13,
+      kind: 'class',
+      owner: '',
+      name: 'RemoteEvent',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RemoteEvent',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 14,
+      kind: 'field',
+      owner: 'RemoteEvent',
+      name: 'senderID',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'senderID integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 15,
+      kind: 'field',
+      owner: 'RemoteEvent',
+      name: 'eventType',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'eventType StringHash|string',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 16,
+      kind: 'field',
+      owner: 'RemoteEvent',
+      name: 'eventData',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'eventData VariantMap',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 17,
+      kind: 'field',
+      owner: 'RemoteEvent',
+      name: 'inOrder',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'inOrder boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 18,
+      kind: 'value',
+      owner: '',
+      name: 'RemoteEvent',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RemoteEvent = {}',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 21,
+      kind: 'class',
+      owner: '',
+      name: 'Connection',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'Connection : Object',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 22,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'identity',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'identity VariantMap',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 23,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'scene',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'scene Scene',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 24,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'controls',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'controls Controls',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 25,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'timeStamp',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'timeStamp number -- unsigned char',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 26,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'position',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'position Vector3',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 27,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'rotation',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'rotation Quaternion',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 28,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'client',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'client boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 29,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'connected',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'connected boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 30,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'connectPending',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'connectPending boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 31,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'sceneLoaded',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'sceneLoaded boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 32,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'logStatistics',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'logStatistics boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 33,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'address',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'address string',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 34,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'port',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'port integer -- unsigned short',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 35,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'roundTripTime',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'roundTripTime number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 36,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'lastHeardTime',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'lastHeardTime number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 37,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'bytesInPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'bytesInPerSec number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 38,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'bytesOutPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'bytesOutPerSec number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 39,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'packetsInPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'packetsInPerSec number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 40,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'packetsOutPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'packetsOutPerSec number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 41,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'numDownloads',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'numDownloads integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 42,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'downloadName',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'downloadName string',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 43,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'downloadProgress',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'downloadProgress number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 44,
+      kind: 'field',
+      owner: 'Connection',
+      name: 'pulseButtonMask',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'pulseButtonMask integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 45,
+      kind: 'value',
+      owner: '',
+      name: 'Connection',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'Connection = {}',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 52,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SendMessage',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SendMessage(msgID, reliable, inOrder, msg) end',
+      annotations: [
+        '@param msgID integer',
+        '@param reliable boolean',
+        '@param inOrder boolean',
+        '@param msg VectorBuffer',
+        '@return nil',
+      ],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 58,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SendRemoteEvent',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SendRemoteEvent(eventType, inOrder, eventData) end',
+      annotations: [
+        '@param eventType StringHash|string',
+        '@param inOrder boolean',
+        '@param eventData? VariantMap',
+        '@return nil',
+      ],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 64,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SendRemoteEvent',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SendRemoteEvent(eventType, inOrder, eventData) end',
+      annotations: [
+        '@param eventType string',
+        '@param inOrder boolean',
+        '@param eventData? VariantMap',
+        '@return nil',
+      ],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 71,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SendRemoteEvent',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SendRemoteEvent(node, eventType, inOrder, eventData) end',
+      annotations: [
+        '@param node Node',
+        '@param eventType StringHash|string',
+        '@param inOrder boolean',
+        '@param eventData? VariantMap',
+        '@return nil',
+      ],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 78,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SendRemoteEvent',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SendRemoteEvent(node, eventType, inOrder, eventData) end',
+      annotations: [
+        '@param node Node',
+        '@param eventType string',
+        '@param inOrder boolean',
+        '@param eventData? VariantMap',
+        '@return nil',
+      ],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 82,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetScene',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetScene(newScene) end',
+      annotations: ['@param newScene Scene', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 87,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetScene',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetScene(newScene, mode) end',
+      annotations: ['@param newScene Scene', '@param mode SceneSyncMode', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 90,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetSceneSyncMode',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetSceneSyncMode() end',
+      annotations: ['@return SceneSyncMode'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 94,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetIdentity',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetIdentity(identity) end',
+      annotations: ['@param identity VariantMap', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 98,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetControls',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetControls(newControls) end',
+      annotations: ['@param newControls Controls', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 102,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetPosition',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetPosition(position) end',
+      annotations: ['@param position Vector3', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 106,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetRotation',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetRotation(rotation) end',
+      annotations: ['@param rotation Quaternion', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 110,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetConnectPending',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetConnectPending(connectPending) end',
+      annotations: ['@param connectPending boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 114,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetLogStatistics',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetLogStatistics(enable) end',
+      annotations: ['@param enable boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 118,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'Disconnect',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:Disconnect(waitMSec) end',
+      annotations: ['@param waitMSec? integer', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 122,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SendPackageToClient',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SendPackageToClient(package) end',
+      annotations: ['@param package PackageFile', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 126,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'SetPulseButtonMask',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:SetPulseButtonMask(mask) end',
+      annotations: ['@param mask integer', '@return nil'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 129,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetPulseButtonMask',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetPulseButtonMask() end',
+      annotations: ['@return integer'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 132,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetIdentity',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetIdentity() end',
+      annotations: ['@return VariantMap'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 135,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetScene',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetScene() end',
+      annotations: ['@return Scene'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 138,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetControls',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetControls() end',
+      annotations: ['@return Controls'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 141,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetTimeStamp',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetTimeStamp() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 144,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetPosition',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetPosition() end',
+      annotations: ['@return Vector3'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 147,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetRotation',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetRotation() end',
+      annotations: ['@return Quaternion'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 150,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'IsClient',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:IsClient() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 153,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'IsConnected',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:IsConnected() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 156,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'IsConnectPending',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:IsConnectPending() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 159,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'IsSceneLoaded',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:IsSceneLoaded() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 162,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetLogStatistics',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetLogStatistics() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 165,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetAddress',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetAddress() end',
+      annotations: ['@return string'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 168,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetPort',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetPort() end',
+      annotations: ['@return integer'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 171,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetRoundTripTime',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetRoundTripTime() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 174,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetLastHeardTime',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetLastHeardTime() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 177,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetBytesInPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetBytesInPerSec() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 180,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetBytesOutPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetBytesOutPerSec() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 183,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetPacketsInPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetPacketsInPerSec() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 186,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetPacketsOutPerSec',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetPacketsOutPerSec() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 189,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'ToString',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:ToString() end',
+      annotations: ['@return string'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 192,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetNumDownloads',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetNumDownloads() end',
+      annotations: ['@return integer'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 195,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetDownloadName',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetDownloadName() end',
+      annotations: ['@return string'],
+    },
+    {
+      source: '.emmylua/Connection.d.lua',
+      line: 198,
+      kind: 'function',
+      owner: 'Connection',
+      name: 'GetDownloadProgress',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Connection:GetDownloadProgress() end',
+      annotations: ['@return number'],
+    },
+  ]
+}

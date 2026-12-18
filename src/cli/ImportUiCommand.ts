@@ -1,3 +1,5 @@
+import ts from 'typescript'
+import prettier from 'prettier'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
@@ -36,8 +38,43 @@ export class ImportUiCommand {
       project.root,
       uiRelative,
     )
+    const options: ts.CompilerOptions = {
+      ...project.config.options,
+      jsx: ts.JsxEmit.Preserve,
+      noEmit: true,
+    }
+    const host: ts.CompilerHost = project.luaHost(options)
+    const read: ts.CompilerHost['getSourceFile'] = host.getSourceFile.bind(host)
+    host.getSourceFile = (
+      file: string,
+      version: Parameters<ts.CompilerHost['getSourceFile']>[1],
+    ): ReturnType<ts.CompilerHost['getSourceFile']> =>
+      resolve(file) === source.path
+        ? ts.createSourceFile(file, source.contents, version, true, ts.ScriptKind.TSX)
+        : read(file, version)
+    const program: ts.Program = ts.createProgram(
+      [...project.inputs(false), ...project.inputs(true), source.path],
+      options,
+      host,
+    )
+    const diagnostics: readonly ts.Diagnostic[] = program.getSemanticDiagnostics(
+      program.getSourceFile(source.path),
+    )
+    if (diagnostics.length > 0) {
+      for (const issue of diagnostics)
+        console.error(uiFile + ' ' + ts.flattenDiagnosticMessageText(issue.messageText, '\n'))
+      return 1
+    }
     await mkdir(dirname(source.path), { recursive: true })
-    await writeFile(source.path, source.contents)
+    await writeFile(
+      source.path,
+      await prettier.format(source.contents, {
+        filepath: source.path,
+        singleQuote: true,
+        semi: false,
+        printWidth: 100,
+      }),
+    )
     console.log('已导入 ' + uiFile + ' 到 ' + source.path)
     return 0
   }

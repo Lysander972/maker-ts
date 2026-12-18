@@ -1,0 +1,533 @@
+import type { MakerApiEntry } from '../MakerApiFacts.ts'
+// ---@meta
+// --- Auto-generated from Graphics/Paintable
+// --- PaintBlendMode enum values
+// ---@alias PaintBlendMode integer
+// ---@type PaintBlendMode
+// ---@type PaintBlendMode
+// ---@type PaintBlendMode
+// ---@class PaintBrush
+// ---@overload fun(): PaintBrush
+// ---@field radiusUV number
+// ---@field radiusWorld number
+// ---@field strength number
+// ---@field paintColor Color
+// ---@field colorOpacity number
+// ---@field metallic number
+// ---@field roughness number
+// ---@field metallicOpacity number
+// ---@field roughnessOpacity number
+// ---@field blendMode PaintBlendMode
+// ---@return PaintBrush
+// ---@class PaintRaycastHit
+// ---@overload fun(): PaintRaycastHit
+// ---@field hit boolean
+// ---@field position Vector3
+// ---@field normal Vector3
+// ---@field uv Vector2
+// ---@field barycentric Vector3
+// ---@field distance number
+// ---@field geometryIndex integer
+// ---@field primitiveIndex integer
+// ---@field paintSurfaceIndex integer
+// ---@return PaintRaycastHit
+// ---@class Paintable : Component
+// ---@field paintResolution integer
+// ---@field targetDrawable Drawable
+// ---@param resolution integer
+// ---@return nil
+// ---@return integer
+// ---@return Drawable
+// ---@param paintSurfaceIndex? integer
+// ---@return Texture2DArray
+// ---@param worldRay Ray
+// ---@param maxDistance? number
+// ---@return PaintRaycastHit
+// ---@param paintSurfaceIndex integer
+// ---@param uv Vector2
+// ---@param brush PaintBrush
+// ---@return boolean
+// ---@param worldRay Ray
+// ---@param brush PaintBrush
+// ---@param maxDistance? number
+// ---@return boolean
+// ---@param paintSurfaceIndex? integer
+// ---@return boolean
+// ---@return boolean
+export class SourceFacts {
+  private constructor() {}
+  public static readonly entries: readonly MakerApiEntry[] = [
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 6,
+      kind: 'alias',
+      owner: '',
+      name: 'PaintBlendMode',
+      documentation: 'PaintBlendMode enum values',
+      invocation: 'global',
+      declaration: 'PaintBlendMode integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 9,
+      kind: 'value',
+      owner: '',
+      name: 'PAINT_BLEND_REPLACE',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PAINT_BLEND_REPLACE = 0',
+      annotations: ['@type PaintBlendMode'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 11,
+      kind: 'value',
+      owner: '',
+      name: 'PAINT_BLEND_ADD',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PAINT_BLEND_ADD = PAINT_BLEND_ADD',
+      annotations: ['@type PaintBlendMode'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 13,
+      kind: 'value',
+      owner: '',
+      name: 'PAINT_BLEND_ERASE',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PAINT_BLEND_ERASE = PAINT_BLEND_ERASE',
+      annotations: ['@type PaintBlendMode'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 15,
+      kind: 'class',
+      owner: '',
+      name: 'PaintBrush',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PaintBrush',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 17,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'radiusUV',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'radiusUV number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 18,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'radiusWorld',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'radiusWorld number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 19,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'strength',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'strength number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 20,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'paintColor',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'paintColor Color',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 21,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'colorOpacity',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'colorOpacity number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 22,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'metallic',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'metallic number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 23,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'roughness',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'roughness number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 24,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'metallicOpacity',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'metallicOpacity number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 25,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'roughnessOpacity',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'roughnessOpacity number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 26,
+      kind: 'field',
+      owner: 'PaintBrush',
+      name: 'blendMode',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'blendMode PaintBlendMode',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 27,
+      kind: 'value',
+      owner: '',
+      name: 'PaintBrush',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PaintBrush = {}',
+      annotations: ['@overload fun(): PaintBrush'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 30,
+      kind: 'function',
+      owner: 'PaintBrush',
+      name: 'new',
+      documentation: '',
+      invocation: 'static',
+      declaration: 'PaintBrush.new() end',
+      annotations: ['@return PaintBrush'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 33,
+      kind: 'class',
+      owner: '',
+      name: 'PaintRaycastHit',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PaintRaycastHit',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 35,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'hit',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'hit boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 36,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'position',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'position Vector3',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 37,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'normal',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'normal Vector3',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 38,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'uv',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'uv Vector2',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 39,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'barycentric',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'barycentric Vector3',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 40,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'distance',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'distance number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 41,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'geometryIndex',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'geometryIndex integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 42,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'primitiveIndex',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'primitiveIndex integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 43,
+      kind: 'field',
+      owner: 'PaintRaycastHit',
+      name: 'paintSurfaceIndex',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'paintSurfaceIndex integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 44,
+      kind: 'value',
+      owner: '',
+      name: 'PaintRaycastHit',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'PaintRaycastHit = {}',
+      annotations: ['@overload fun(): PaintRaycastHit'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 47,
+      kind: 'function',
+      owner: 'PaintRaycastHit',
+      name: 'new',
+      documentation: '',
+      invocation: 'static',
+      declaration: 'PaintRaycastHit.new() end',
+      annotations: ['@return PaintRaycastHit'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 50,
+      kind: 'class',
+      owner: '',
+      name: 'Paintable',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'Paintable : Component',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 51,
+      kind: 'field',
+      owner: 'Paintable',
+      name: 'paintResolution',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'paintResolution integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 52,
+      kind: 'field',
+      owner: 'Paintable',
+      name: 'targetDrawable',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'targetDrawable Drawable',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 53,
+      kind: 'value',
+      owner: '',
+      name: 'Paintable',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'Paintable = {}',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 57,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'SetPaintResolution',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:SetPaintResolution(resolution) end',
+      annotations: ['@param resolution integer', '@return nil'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 60,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'GetPaintResolution',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:GetPaintResolution() end',
+      annotations: ['@return integer'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 63,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'GetTargetDrawable',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:GetTargetDrawable() end',
+      annotations: ['@return Drawable'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 67,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'GetPaintMap',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:GetPaintMap(paintSurfaceIndex) end',
+      annotations: ['@param paintSurfaceIndex? integer', '@return Texture2DArray'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 72,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'RaycastUV',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:RaycastUV(worldRay, maxDistance) end',
+      annotations: ['@param worldRay Ray', '@param maxDistance? number', '@return PaintRaycastHit'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 78,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'PaintAtUV',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:PaintAtUV(paintSurfaceIndex, uv, brush) end',
+      annotations: [
+        '@param paintSurfaceIndex integer',
+        '@param uv Vector2',
+        '@param brush PaintBrush',
+        '@return boolean',
+      ],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 84,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'PaintAtRay',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:PaintAtRay(worldRay, brush, maxDistance) end',
+      annotations: [
+        '@param worldRay Ray',
+        '@param brush PaintBrush',
+        '@param maxDistance? number',
+        '@return boolean',
+      ],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 88,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'ClearPaint',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:ClearPaint(paintSurfaceIndex) end',
+      annotations: ['@param paintSurfaceIndex? integer', '@return boolean'],
+    },
+    {
+      source: '.emmylua/Paintable.d.lua',
+      line: 91,
+      kind: 'function',
+      owner: 'Paintable',
+      name: 'CommitDirtyPaintMaps',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Paintable:CommitDirtyPaintMaps() end',
+      annotations: ['@return boolean'],
+    },
+  ]
+}

@@ -35,28 +35,29 @@ const moduleSource = ts.createSourceFile(
   ts.ScriptTarget.Latest,
   true,
 )
-const facts = literal(moduleSource.statements[1].members[1].initializer)
+const chunks = sources.map((source) => 'src/sdk/facts/' + source.slice(9, -6) + '.ts')
+const facts = (await import('../src/sdk/maker-facts.ts')).MakerFacts.data
 const declaration = await new TypeScriptDeclarationSerializer().serialize(facts)
 const dts = '.maker/types/maker-sdk.d.ts'
 const files = await new ProjectScaffolder().create(facts)
 
 test('facts are a typed static literal matching the complete SDK and lock', () => {
   assert.deepEqual(moduleSource.parseDiagnostics, [])
-  assert.equal(moduleSource.statements.length, 2)
-  assert.ok(moduleSource.statements[0].importClause.isTypeOnly)
-  const statement = moduleSource.statements[1]
-  assert.ok(statement.modifiers.some((m) => m.kind === ts.SyntaxKind.ExportKeyword))
-  assert.ok(ts.isClassDeclaration(statement))
-  assert.equal(statement.name.text, 'MakerFacts')
-  assert.equal(statement.members.length, 2)
-  const field = statement.members[1]
-  assert.ok(ts.isPropertyDeclaration(field))
-  assert.ok(field.modifiers.some((m) => m.kind === ts.SyntaxKind.StaticKeyword))
-  assert.ok(field.modifiers.some((m) => m.kind === ts.SyntaxKind.ReadonlyKeyword))
-  assert.equal(field.name.text, 'data')
-  assert.equal(field.type.getText(), 'MakerApiFacts')
+  assert.equal(moduleSource.statements.length, chunks.length + 2)
+  const entries = []
+  for (const [index, path] of chunks.entries()) {
+    const text = read(path)
+    const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
+    assert.deepEqual(ast.parseDiagnostics, [])
+    entries.push(...literal(ast.statements[1].members[1].initializer))
+    for (const line of read(join(root, sources[index]))
+      .split('\n')
+      .filter((l) => l.includes('--')))
+      assert.ok(text.includes('// ' + line.trimEnd()), path + ' ' + line)
+  }
+  assert.deepEqual(entries, facts.entries)
   assert.deepEqual(facts, new LuaDeclarationAnalyzer().analyze())
-  assert.equal(declaration, read('src/sdk/maker-sdk.d.ts'))
+  for (const [path, text] of declaration) assert.equal(text, read('src/sdk/' + path), path)
   assert.deepEqual(JSON.parse(read('src/sdk/maker-sdk.lock.json')), {
     sourceVersion: facts.sourceVersion,
     declarationHash: facts.declarationHash,
@@ -115,7 +116,20 @@ test('source locations and every declaration, receiver and overload agree with t
     expected.push(member && !classes.has(receiver) ? receiver + '.' + member : path)
   }
   expected.push(...globals)
-  const ast = ts.createSourceFile(dts, files.get(dts), ts.ScriptTarget.Latest, true)
+  const blocks = []
+  for (const path of declaration.keys()) {
+    if (!path.startsWith('api/')) continue
+    const mod = ts.createSourceFile(
+      path,
+      files.get('.maker/types/' + path),
+      ts.ScriptTarget.Latest,
+      true,
+    )
+    assert.deepEqual(mod.parseDiagnostics, [])
+    assert.equal(mod.statements[0].name.text, 'maker')
+    blocks.push(...mod.statements[0].body.statements.map((x) => x.getFullText()))
+  }
+  const ast = ts.createSourceFile(dts, blocks.join('\n'), ts.ScriptTarget.Latest, true)
   assert.deepEqual(ast.parseDiagnostics, [])
   const actual = []
   for (const statement of ast.statements) {
@@ -191,6 +205,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   const allowed = [
     'src/sdk/MakerApiFacts.ts',
     'src/sdk/maker-facts.ts',
+    ...chunks,
     'src/sdk/TypeScriptDeclarationSerializer.ts',
     'src/sdk/ApiReference.ts',
     'src/sdk/maker-sdk.lock.json',
@@ -223,6 +238,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/compiler/TypeScriptToLuaCompiler.ts',
     'src/compiler/UiTsxCompiler.ts',
     'src/compiler/AuthorProject.ts',
+    'src/compiler/StaticResources.ts',
   ]
   const templates = [
     'package.json',
@@ -243,10 +259,18 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.gitmodules',
     'tsconfig.json',
     '.maker/initialize.mjs',
+    ...read('templates/game/.maker/types/maker-ui.d.ts')
+      .split('\n')
+      .filter((line) => line.startsWith('/// <reference'))
+      .map((line) => '.maker/types/' + line.split('"')[1].slice(2)),
     '.maker/sdk/bin.mjs',
   ]
   const expected = [
     dts,
+    ...[
+      ...new Set(facts.entries.map((e) => '.maker/types/api/' + e.source.slice(9, -6) + '.d.ts')),
+    ],
+    '.maker/types/api/globals.d.ts',
     '.maker/types/maker-operators.d.ts',
     '.maker/types/maker-ui.d.ts',
     'docs/maker-api.md',
@@ -303,7 +327,7 @@ test('Maker UI declarations type-check nested static TSX authoring', () => {
   const jsxPath = resolve('.tmp/maker-ui-typecheck.tsx')
   const jsx = ts.createSourceFile(
     jsxPath,
-    '<Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" enabled /></Panel>',
+    'export default <Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" disabled /></Panel>',
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX,

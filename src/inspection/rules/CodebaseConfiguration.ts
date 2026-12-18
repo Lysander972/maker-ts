@@ -77,6 +77,8 @@ export class CodebaseConfiguration {
       selector: 'TSAsExpression',
       message: '禁止 as 断言；用显式类型、schema 收窄或受检工厂表达。',
     }
+    const topLevel: string =
+      'Program > :not(ImportDeclaration):not(ClassDeclaration):not(TSInterfaceDeclaration):not(TSEnumDeclaration):not(TSTypeAliasDeclaration):not(ExportNamedDeclaration)'
     const restrictedSyntax: ['error', ...object[]] = [
       'error',
       typeAssertion,
@@ -108,11 +110,6 @@ export class CodebaseConfiguration {
           ':matches(FunctionExpression, ArrowFunctionExpression, TSMethodSignature, TSFunctionType) > Identifier.params > TSTypeAnnotation > TSTypeReference' +
           CodebaseConfiguration.attributes(['typeName.name'], ['Array', 'Map', 'Set']),
         message: '集合输入必须使用 ReadonlyArray、ReadonlyMap 或 ReadonlySet。',
-      },
-      {
-        selector:
-          'Program > :not(ImportDeclaration):not(ClassDeclaration):not(TSInterfaceDeclaration):not(TSEnumDeclaration):not(TSTypeAliasDeclaration):not(ExportNamedDeclaration)',
-        message: '顶层只允许 import、class、interface、enum、type 别名。',
       },
       exportedDeclarations,
       standaloneFunction,
@@ -222,7 +219,10 @@ export class CodebaseConfiguration {
       'unicorn/escape-case': 'error',
       'unicorn/throw-new-error': 'error',
       'unicorn/no-instanceof-array': 'error',
-      'no-restricted-syntax': restrictedSyntax,
+      'no-restricted-syntax': [
+        ...restrictedSyntax,
+        { selector: topLevel, message: '顶层只允许 import、class、interface、enum、type 别名。' },
+      ],
     }
     const configuration: Linter.Config[] = [
       {
@@ -300,7 +300,27 @@ export class CodebaseConfiguration {
       {
         files: [...implementationRelativePaths],
         rules: {
-          'no-restricted-syntax': [...restrictedSyntax, namedFailure],
+          'no-restricted-syntax': [
+            ...restrictedSyntax,
+            namedFailure,
+            {
+              selector: topLevel,
+              message: '顶层只允许 import、class、interface、enum、type 别名。',
+            },
+          ],
+        },
+      },
+      {
+        files: ['**/*.tsx'],
+        rules: {
+          'no-restricted-syntax': [
+            ...restrictedSyntax,
+            namedFailure,
+            {
+              selector: topLevel + ':not(ExportDefaultDeclaration[declaration.type="JSXElement"])',
+              message: 'TSX 页面通过默认导出静态根节点。',
+            },
+          ],
         },
       },
     ]

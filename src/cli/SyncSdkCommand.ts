@@ -1,7 +1,7 @@
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import prettier from 'prettier'
 import type { LuaDeclarationAnalyzer } from '../sdk/LuaDeclarationAnalyzer.ts'
-import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
+import type { MakerApiEntry, MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import type { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 import { ApiReference } from '../sdk/ApiReference.ts'
 import manifest from '../../package.json' with { type: 'json' }
@@ -13,25 +13,65 @@ export class SyncSdkCommand {
     private readonly analyzer: LuaDeclarationAnalyzer,
     private readonly serializer: TypeScriptDeclarationSerializer,
   ) {}
+  /** @fallback Lua 文件可仅含说明而无声明。 */
   public async run(): Promise<number> {
     const facts: MakerApiFacts = this.analyzer.analyze()
-    const source: string = await prettier.format(
-      `import type { MakerApiFacts } from './MakerApiFacts.ts'
-
-export class MakerFacts {
- private constructor() {}
- public static readonly data: MakerApiFacts = ${JSON.stringify(facts, null, 2)}
-}
-`,
-      { parser: 'typescript', singleQuote: true, semi: false, printWidth: 100 },
+    const imports: string[] = []
+    const entries: string[] = []
+    mkdirSync(new URL('facts/', this.output), { recursive: true })
+    mkdirSync(new URL('api/', this.output), { recursive: true })
+    const groups: Map<string, MakerApiEntry[]> = Map.groupBy(
+      facts.entries,
+      (item: MakerApiEntry): string => item.source,
     )
-    const dts: string = await this.serializer.serialize(facts)
+    for (const file of readdirSync(
+      new URL('../../workspaces/maker-empty-sdk/.emmylua/', this.output),
+    ).sort()) {
+      const source: string = '.emmylua/' + file
+      const items: readonly MakerApiEntry[] = Array.from(groups.get(source) ?? [])
+      const name: string = source.slice(9, -6)
+      const symbol: string = 'part' + String(imports.length)
+      const path: string = 'facts/' + name + '.ts'
+      imports.push('import { SourceFacts as ' + symbol + " } from './" + path + "'")
+      entries.push('...' + symbol + '.entries')
+      const original: string = readFileSync(
+        new URL('../../workspaces/maker-empty-sdk/' + source, this.output),
+        'utf8',
+      ).replaceAll('\r\n', '\n')
+      const notes: string = original
+        .split('\n')
+        .filter((line: string): boolean => line.includes('--'))
+        .map((line: string): string => '// ' + line)
+        .join('\n')
+      writeFileSync(
+        new URL(path, this.output),
+        await this.format(
+          "import type { MakerApiEntry } from '../MakerApiFacts.ts'\n" +
+            notes +
+            '\nexport class SourceFacts {private constructor() {} public static readonly entries: readonly MakerApiEntry[] = ' +
+            JSON.stringify(items) +
+            '}',
+        ),
+      )
+    }
+    const source: string = await this.format(
+      "import type { MakerApiFacts } from './MakerApiFacts.ts'\n" +
+        imports.join('\n') +
+        '\nexport class MakerFacts {private constructor() {} public static readonly data: MakerApiFacts = {sourceVersion:' +
+        JSON.stringify(facts.sourceVersion) +
+        ', declarationHash:' +
+        JSON.stringify(facts.declarationHash) +
+        ', entries:[' +
+        entries.join(',') +
+        ']}}',
+    )
+    for (const [path, content] of await this.serializer.serialize(facts))
+      writeFileSync(new URL(path, this.output), content)
     writeFileSync(
       new URL('maker-operators.d.ts', this.output),
       await new ApiReference(facts).operators(),
     )
     writeFileSync(new URL('maker-facts.ts', this.output), source)
-    writeFileSync(new URL('maker-sdk.d.ts', this.output), dts)
     writeFileSync(
       new URL('maker-sdk.lock.json', this.output),
       JSON.stringify(
@@ -45,5 +85,13 @@ export class MakerFacts {
       ) + '\n',
     )
     return 0
+  }
+  private async format(source: string): Promise<string> {
+    return prettier.format(source, {
+      parser: 'typescript',
+      singleQuote: true,
+      semi: false,
+      printWidth: 100,
+    })
   }
 }

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { ApiReference } from '../sdk/ApiReference.ts'
 import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
@@ -32,6 +32,9 @@ export class ProjectScaffolder {
       '.gitmodules',
       'tsconfig.json',
       '.maker/initialize.mjs',
+      ...readdirSync(new URL('../../templates/game/.maker/types/ui/', import.meta.url)).map(
+        (file: string): string => '.maker/types/ui/' + file,
+      ),
       '.maker/sdk/bin.mjs',
     ],
     sdk: [
@@ -66,7 +69,7 @@ export class ProjectScaffolder {
     build: [
       'src/cli/BuildCommand.ts',
       'src/cli/ImportUiCommand.ts',
-      ...['TypeScriptToLuaCompiler', 'UiTsxCompiler', 'AuthorProject'].map(
+      ...['TypeScriptToLuaCompiler', 'UiTsxCompiler', 'AuthorProject', 'StaticResources'].map(
         (name: string): string => 'src/compiler/' + name + '.ts',
       ),
     ],
@@ -74,11 +77,16 @@ export class ProjectScaffolder {
   public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
     const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
-      ['.maker/types/maker-sdk.d.ts', await new TypeScriptDeclarationSerializer().serialize(facts)],
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
       ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
       ['docs/maker-api.md', reference.manual()],
     ])
+    for (const [path, content] of await new TypeScriptDeclarationSerializer().serialize(facts))
+      files.set('.maker/types/' + path, content)
+    for (const name of readdirSync(new URL('../sdk/facts/', import.meta.url))) {
+      const path: string = 'src/sdk/facts/' + name
+      files.set('.maker/sdk/' + path, this.read(path))
+    }
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
     for (const path of this.files.sdk) files.set('.maker/sdk/' + path, this.read(path))
     for (const path of this.files.checks) files.set('.maker/check/' + path, this.read(path))

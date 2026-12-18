@@ -1,0 +1,22 @@
+/** @noSelf */
+declare module 'maker' {
+  interface WorldPartitionCell extends Omit<
+    Component,
+    | 'pendingCount'
+    | 'ready'
+    | 'IncrementPending'
+    | 'DecrementPending'
+    | 'GetPendingCount'
+    | 'IsReady'
+    | 'FindInParents'
+  > {
+    pendingCount: number
+    ready: boolean
+    IncrementPending(): undefined
+    DecrementPending(): undefined
+    GetPendingCount(): number
+    IsReady(): boolean
+    FindInParents(node: Node): WorldPartitionCell
+  }
+  const WorldPartitionCell: {}
+}

@@ -1,0 +1,96 @@
+// Widgets/TimePicker.lua
+interface MakerTimePickerProps extends MakerWidgetProps {
+  // ---@field fieldBorderRadius? number|table Trigger corner sizes in logical pixels
+  readonly fieldBorderRadius?: number | MakerUiTable
+  // ---@field popupBorderRadius? number|table Popup corner sizes in logical pixels
+  readonly popupBorderRadius?: number | MakerUiTable
+  // ---@field fieldCornerShape? "round"|"bevel" Trigger contour, sized by fieldBorderRadius
+  readonly fieldCornerShape?: 'round' | 'bevel'
+  // ---@field popupCornerShape? "round"|"bevel" Popup contour, sized by popupBorderRadius
+  readonly popupCornerShape?: 'round' | 'bevel'
+  // ---@field size? string "sm" | "md" | "lg" (default: "md")
+  readonly size?: string
+  // ---@field placeholder? string Placeholder text (default: "Select time")
+  readonly placeholder?: string
+  // ---@field variant? string "outlined" | "filled" | "standard" (default: "outlined")
+  readonly variant?: string
+  // ---@field disabled? boolean Disable the picker
+  readonly disabled?: boolean
+  // ---@field readOnly? boolean Read-only mode
+  readonly readOnly?: boolean
+  // ---@field use24Hour? boolean Use 24-hour format (default: true)
+  readonly use24Hour?: boolean
+  // ---@field showSeconds? boolean Show seconds column
+  readonly showSeconds?: boolean
+  // ---@field minuteStep? number Minute step (1, 5, 10, 15, 30)
+  readonly minuteStep?: number
+  // ---@field secondStep? number Second step
+  readonly secondStep?: number
+  // ---@field minTime? table Minimum time {hour, minute, second}
+  readonly minTime?: MakerUiTable
+  // ---@field maxTime? table Maximum time {hour, minute, second}
+  readonly maxTime?: MakerUiTable
+  // ---@field hour? number Initial hour
+  readonly hour?: number
+  // ---@field minute? number Initial minute
+  readonly minute?: number
+  // ---@field second? number Initial second
+  readonly second?: number
+  // ---@field value? table Initial value {hour, minute, second}
+  readonly value?: MakerUiTable
+  // ---@field primaryColor? RGBAColor|string Primary color override
+  readonly primaryColor?: readonly [number, number, number, number?] | string
+  // ---@field fontSize? number Custom font size override
+  readonly fontSize?: number
+  // ---@field itemHeight? number Custom item height override
+  readonly itemHeight?: number
+  // ---@field fieldFontSize? number Font size (pt) for field text (default: fontSize from size preset)
+  readonly fieldFontSize?: number
+  // ---@field fieldFontWeight? string Font weight for field text (default: fontWeight)
+  readonly fieldFontWeight?: string
+  // ---@field fieldIdleBorderColor? RGBAColor|string Field border color when closed
+  readonly fieldIdleBorderColor?: readonly [number, number, number, number?] | string
+  // ---@field fieldIdleBorderWidth? number Field border width when closed
+  readonly fieldIdleBorderWidth?: number
+  // ---@field fieldOpenBorderColor? RGBAColor|string Field border color when popup is open
+  readonly fieldOpenBorderColor?: readonly [number, number, number, number?] | string
+  // ---@field fieldOpenBorderWidth? number Field border width when popup is open
+  readonly fieldOpenBorderWidth?: number
+  // ---@field fieldTextColor? RGBAColor|string Field value text color
+  readonly fieldTextColor?: readonly [number, number, number, number?] | string
+  // ---@field placeholderColor? RGBAColor|string Field placeholder text color
+  readonly placeholderColor?: readonly [number, number, number, number?] | string
+  // ---@field iconColor? RGBAColor|string Built-in field icon color
+  readonly iconColor?: readonly [number, number, number, number?] | string
+  // ---@field showIcon? boolean Show built-in field icon (default: false)
+  readonly showIcon?: boolean
+  // ---@field trailing? Widget|string Custom trailing content inside the field
+  readonly trailing?: string
+  // ---@field selectedFontWeight? string Font weight for selected time item (default: fontWeight)
+  readonly selectedFontWeight?: string
+  // ---@field selectedFontSize? number Font size for selected time item (default: fontSize)
+  readonly selectedFontSize?: number
+  // ---@field selectedItemBorderRadius? number Border radius for selected time item (default: borderRadius)
+  readonly selectedItemBorderRadius?: number
+  // ---@field selectedItemBoxShadow? table|false Selected time item shadow
+  readonly selectedItemBoxShadow?: MakerUiTable | false
+  // ---@field columnSelectedItemBoxShadow? table Per-column selected item shadow { hour = boxShadow, minute = boxShadow, second = boxShadow, ampm = boxShadow }
+  readonly columnSelectedItemBoxShadow?: MakerUiTable
+  // ---@field itemHoverBorderRadius? number Border radius for hovered time item (default: borderRadius)
+  readonly itemHoverBorderRadius?: number
+  // ---@field itemHoverBgColor? RGBAColor|string Hovered time item background color
+  readonly itemHoverBgColor?: readonly [number, number, number, number?] | string
+  // ---@field columnDividerColor? RGBAColor|string Time column divider color
+  readonly columnDividerColor?: readonly [number, number, number, number?] | string
+  // ---@field columnDividerWidth? number Time column divider width
+  readonly columnDividerWidth?: number
+  // ---@field popupBgColor? RGBAColor|string Popup panel background color (default: surface)
+  readonly popupBgColor?: readonly [number, number, number, number?] | string
+  // ---@field popupBackgroundGradient? table Popup panel background gradient drawn over popupBgColor
+  readonly popupBackgroundGradient?: MakerUiTable
+  // ---@field popupBoxShadow? table|false Popup panel shadow; false disables the default shadow
+  readonly popupBoxShadow?: MakerUiTable | false
+  // ---@field popupBorderColor? RGBAColor|string Popup panel border color
+  readonly popupBorderColor?: readonly [number, number, number, number?] | string
+}
+declare function TimePicker(props: MakerTimePickerProps): MakerUiPage

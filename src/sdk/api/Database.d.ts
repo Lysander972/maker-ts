@@ -1,0 +1,22 @@
+/** @noSelf */
+declare module 'maker' {
+  type DBAPI = number
+  const DBAPI_SQLITE: DBAPI
+  const DBAPI_ODBC: DBAPI
+  interface Database extends Omit<
+    Object,
+    'pooling' | 'poolSize' | 'Connect' | 'Disconnect' | 'IsPooling' | 'GetPoolSize' | 'SetPoolSize'
+  > {
+    pooling: boolean
+    poolSize: number
+    Connect(connectionString: string): DbConnection
+    Disconnect(connection: DbConnection): undefined
+    IsPooling(): boolean
+    GetPoolSize(): number
+    SetPoolSize(poolSize: number): undefined
+  }
+  const Database: {}
+  function GetDBAPI(): DBAPI
+  function GetDatabase(): Database
+  const database: Database
+}

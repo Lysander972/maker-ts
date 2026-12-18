@@ -1,0 +1,1116 @@
+import type { MakerApiEntry } from '../MakerApiFacts.ts'
+// ---@meta
+// --- Auto-generated from Graphics/Camera
+// ---@class Camera : Component
+// ---@field farClip number
+// ---@field nearClip number
+// ---@field fov number
+// ---@field orthoSize number
+// ---@field aspectRatio number
+// ---@field zoom number
+// ---@field lodBias number
+// ---@field viewMask integer
+// ---@field viewOverrideFlags ViewOverride
+// ---@field fillMode FillMode
+// ---@field orthographic boolean
+// ---@field autoAspectRatio boolean
+// ---@field frustum Frustum
+// ---@field projection Matrix4
+// ---@field gpuProjection Matrix4
+// ---@field view Matrix3x4
+// ---@field halfViewSize number
+// ---@field viewSpaceFrustum Frustum
+// ---@field projectionOffset Vector2
+// ---@field useReflection boolean
+// ---@field reflectionPlane Plane
+// ---@field useClipping boolean
+// ---@field clipPlane Plane
+// ---@field reverseZ boolean
+// ---@field projectionValid boolean
+// ---@field effectiveWorldTransform Matrix3x4
+// ---@param nearClip number
+// ---@return nil
+// ---@param farClip number
+// ---@return nil
+// ---@param fov number
+// ---@return nil
+// ---@param orthoSize number
+// ---@return nil
+// ---@param orthoSize Vector2
+// ---@return nil
+// ---@param aspectRatio number
+// ---@return nil
+// ---@param mode FillMode
+// ---@return nil
+// ---@param zoom number
+// ---@return nil
+// ---@param bias number
+// ---@return nil
+// ---@param mask integer
+// ---@return nil
+// ---@param flags ViewOverride
+// ---@return nil
+// ---@param enable boolean
+// ---@return nil
+// ---@param enable boolean
+// ---@return nil
+// ---@param offset Vector2
+// ---@return nil
+// ---@param enable boolean
+// ---@return nil
+// ---@param reflectionPlane Plane
+// ---@return nil
+// ---@param enable boolean
+// ---@return nil
+// ---@param clipPlane Plane
+// ---@return nil
+// ---@param projection Matrix4
+// ---@return nil
+// ---@param enable boolean
+// ---@return nil
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return number
+// ---@return integer
+// ---@return ViewOverride
+// ---@return FillMode
+// ---@return boolean
+// ---@return boolean
+// ---@return Frustum
+// ---@return Matrix4
+// ---@return Matrix4
+// ---@return Matrix3x4
+// ---@param near Vector3
+// ---@param far Vector3
+// ---@return nil
+// ---@return number
+// ---@param nearClip number
+// ---@param farClip number
+// ---@return Frustum
+// ---@return Frustum
+// ---@param nearClip number
+// ---@param farClip number
+// ---@return Frustum
+// ---@param x number
+// ---@param y number
+// ---@return Ray
+// ---@param worldPos Vector3
+// ---@return Vector2
+// ---@param screenPos Vector3
+// ---@return Vector3
+// ---@return Vector2
+// ---@return boolean
+// ---@return Plane
+// ---@return boolean
+// ---@return Plane
+// ---@return boolean
+// ---@return boolean
+// ---@return number
+// ---@param worldPos Vector3
+// ---@return number
+// ---@param worldPos Vector3
+// ---@return number
+// ---@param distance number
+// ---@param scale number
+// ---@param bias number
+// ---@return number
+// ---@return boolean
+// ---@return Matrix3x4
+// -- Global variables
+// ---@type integer
+// ---@type integer
+// ---@type integer
+// ---@type integer
+export class SourceFacts {
+  private constructor() {}
+  public static readonly entries: readonly MakerApiEntry[] = [
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 6,
+      kind: 'class',
+      owner: '',
+      name: 'Camera',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'Camera : Component',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 7,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'farClip',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'farClip number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 8,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'nearClip',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'nearClip number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 9,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'fov',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'fov number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 10,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'orthoSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'orthoSize number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 11,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'aspectRatio',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'aspectRatio number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 12,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'zoom',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'zoom number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 13,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'lodBias',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'lodBias number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 14,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'viewMask',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'viewMask integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 15,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'viewOverrideFlags',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'viewOverrideFlags ViewOverride',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 16,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'fillMode',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'fillMode FillMode',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 17,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'orthographic',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'orthographic boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 18,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'autoAspectRatio',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'autoAspectRatio boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 19,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'frustum',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'frustum Frustum',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 20,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'projection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'projection Matrix4',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 21,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'gpuProjection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'gpuProjection Matrix4',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 22,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'view',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'view Matrix3x4',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 23,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'halfViewSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'halfViewSize number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 24,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'viewSpaceFrustum',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'viewSpaceFrustum Frustum',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 25,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'projectionOffset',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'projectionOffset Vector2',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 26,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'useReflection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'useReflection boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 27,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'reflectionPlane',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'reflectionPlane Plane',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 28,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'useClipping',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'useClipping boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 29,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'clipPlane',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'clipPlane Plane',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 30,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'reverseZ',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'reverseZ boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 31,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'projectionValid',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'projectionValid boolean',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 32,
+      kind: 'field',
+      owner: 'Camera',
+      name: 'effectiveWorldTransform',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'effectiveWorldTransform Matrix3x4',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 33,
+      kind: 'value',
+      owner: '',
+      name: 'Camera',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'Camera = {}',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 37,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetNearClip',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetNearClip(nearClip) end',
+      annotations: ['@param nearClip number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 41,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetFarClip',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetFarClip(farClip) end',
+      annotations: ['@param farClip number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 45,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetFov',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetFov(fov) end',
+      annotations: ['@param fov number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 49,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetOrthoSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetOrthoSize(orthoSize) end',
+      annotations: ['@param orthoSize number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 53,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetOrthoSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetOrthoSize(orthoSize) end',
+      annotations: ['@param orthoSize Vector2', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 57,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetAspectRatio',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetAspectRatio(aspectRatio) end',
+      annotations: ['@param aspectRatio number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 61,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetFillMode',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetFillMode(mode) end',
+      annotations: ['@param mode FillMode', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 65,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetZoom',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetZoom(zoom) end',
+      annotations: ['@param zoom number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 69,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetLodBias',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetLodBias(bias) end',
+      annotations: ['@param bias number', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 73,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetViewMask',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetViewMask(mask) end',
+      annotations: ['@param mask integer', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 77,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetViewOverrideFlags',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetViewOverrideFlags(flags) end',
+      annotations: ['@param flags ViewOverride', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 81,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetOrthographic',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetOrthographic(enable) end',
+      annotations: ['@param enable boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 85,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetAutoAspectRatio',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetAutoAspectRatio(enable) end',
+      annotations: ['@param enable boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 89,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetProjectionOffset',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetProjectionOffset(offset) end',
+      annotations: ['@param offset Vector2', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 93,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetUseReflection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetUseReflection(enable) end',
+      annotations: ['@param enable boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 97,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetReflectionPlane',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetReflectionPlane(reflectionPlane) end',
+      annotations: ['@param reflectionPlane Plane', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 101,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetUseClipping',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetUseClipping(enable) end',
+      annotations: ['@param enable boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 105,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetClipPlane',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetClipPlane(clipPlane) end',
+      annotations: ['@param clipPlane Plane', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 109,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetProjection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetProjection(projection) end',
+      annotations: ['@param projection Matrix4', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 113,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'SetReverseZ',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:SetReverseZ(enable) end',
+      annotations: ['@param enable boolean', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 116,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetFarClip',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetFarClip() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 119,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetNearClip',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetNearClip() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 122,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetFov',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetFov() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 125,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetOrthoSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetOrthoSize() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 128,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetAspectRatio',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetAspectRatio() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 131,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetZoom',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetZoom() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 134,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetLodBias',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetLodBias() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 137,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetViewMask',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetViewMask() end',
+      annotations: ['@return integer'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 140,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetViewOverrideFlags',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetViewOverrideFlags() end',
+      annotations: ['@return ViewOverride'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 143,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetFillMode',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetFillMode() end',
+      annotations: ['@return FillMode'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 146,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'IsOrthographic',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:IsOrthographic() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 149,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetAutoAspectRatio',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetAutoAspectRatio() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 152,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetFrustum',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetFrustum() end',
+      annotations: ['@return Frustum'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 155,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetProjection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetProjection() end',
+      annotations: ['@return Matrix4'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 158,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetGPUProjection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetGPUProjection() end',
+      annotations: ['@return Matrix4'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 161,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetView',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetView() end',
+      annotations: ['@return Matrix3x4'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 166,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetFrustumSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetFrustumSize(near, far) end',
+      annotations: ['@param near Vector3', '@param far Vector3', '@return nil'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 169,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetHalfViewSize',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetHalfViewSize() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 174,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetSplitFrustum',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetSplitFrustum(nearClip, farClip) end',
+      annotations: ['@param nearClip number', '@param farClip number', '@return Frustum'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 177,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetViewSpaceFrustum',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetViewSpaceFrustum() end',
+      annotations: ['@return Frustum'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 182,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetViewSpaceSplitFrustum',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetViewSpaceSplitFrustum(nearClip, farClip) end',
+      annotations: ['@param nearClip number', '@param farClip number', '@return Frustum'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 187,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetScreenRay',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetScreenRay(x, y) end',
+      annotations: ['@param x number', '@param y number', '@return Ray'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 191,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'WorldToScreenPoint',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:WorldToScreenPoint(worldPos) end',
+      annotations: ['@param worldPos Vector3', '@return Vector2'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 195,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'ScreenToWorldPoint',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:ScreenToWorldPoint(screenPos) end',
+      annotations: ['@param screenPos Vector3', '@return Vector3'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 198,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetProjectionOffset',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetProjectionOffset() end',
+      annotations: ['@return Vector2'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 201,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetUseReflection',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetUseReflection() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 204,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetReflectionPlane',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetReflectionPlane() end',
+      annotations: ['@return Plane'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 207,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetUseClipping',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetUseClipping() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 210,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetClipPlane',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetClipPlane() end',
+      annotations: ['@return Plane'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 213,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetReverseZ',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetReverseZ() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 216,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'UseReverseZ',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:UseReverseZ() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 219,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetFarthestDepthValue',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetFarthestDepthValue() end',
+      annotations: ['@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 223,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetDistance',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetDistance(worldPos) end',
+      annotations: ['@param worldPos Vector3', '@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 227,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetDistanceSquared',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetDistanceSquared(worldPos) end',
+      annotations: ['@param worldPos Vector3', '@return number'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 233,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetLodDistance',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetLodDistance(distance, scale, bias) end',
+      annotations: [
+        '@param distance number',
+        '@param scale number',
+        '@param bias number',
+        '@return number',
+      ],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 236,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'IsProjectionValid',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:IsProjectionValid() end',
+      annotations: ['@return boolean'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 239,
+      kind: 'function',
+      owner: 'Camera',
+      name: 'GetEffectiveWorldTransform',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'Camera:GetEffectiveWorldTransform() end',
+      annotations: ['@return Matrix3x4'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 244,
+      kind: 'value',
+      owner: '',
+      name: 'VO_NONE',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'VO_NONE = nil',
+      annotations: ['@type integer'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 246,
+      kind: 'value',
+      owner: '',
+      name: 'VO_MATERIAL_QUALITY',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'VO_MATERIAL_QUALITY = nil',
+      annotations: ['@type integer'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 248,
+      kind: 'value',
+      owner: '',
+      name: 'VO_DISABLE_SHADOWS',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'VO_DISABLE_SHADOWS = nil',
+      annotations: ['@type integer'],
+    },
+    {
+      source: '.emmylua/Camera.d.lua',
+      line: 250,
+      kind: 'value',
+      owner: '',
+      name: 'VO_DISABLE_OCCLUSION',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'VO_DISABLE_OCCLUSION = nil',
+      annotations: ['@type integer'],
+    },
+  ]
+}

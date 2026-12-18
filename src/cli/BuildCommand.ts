@@ -1,3 +1,4 @@
+import { StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -21,9 +22,12 @@ export class BuildCommand {
     }
     const config: string = resolve(this.projectRoot, 'tsconfig.json')
     const project: AuthorProject = new AuthorProject(config)
+    const resources: StaticResources = new StaticResources(project)
+    resources.synchronize()
     const result: ReturnType<TypeScriptToLuaCompiler['compile']> = this.compiler.compile(
       config,
       project,
+      resources,
     )
     const ui: ReturnType<UiTsxCompiler['compile']> = new UiTsxCompiler().compile(config, project)
     if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
@@ -35,9 +39,16 @@ export class BuildCommand {
       return 1
     }
     for (const output of [...result.files, ...ui.files]) {
+      resources.verifyTarget(resolve(output.path))
       await mkdir(dirname(resolve(output.path)), { recursive: true })
-      await writeFile(resolve(output.path), output.contents)
+      await writeFile(
+        resolve(output.path),
+        (resolve(output.path) === resolve(project.target, 'scripts/main.lua')
+          ? resources.registrations()
+          : '') + output.contents,
+      )
     }
+    resources.copy()
     console.log(
       `已生成 ${String(result.files.length)} 个 Lua 文件和 ${String(ui.files.length)} 个 UI 文件。`,
     )

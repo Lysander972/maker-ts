@@ -1,0 +1,2 @@
+/** @noSelf */
+declare module 'maker' {}

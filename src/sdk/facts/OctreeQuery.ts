@@ -1,0 +1,261 @@
+import type { MakerApiEntry } from '../MakerApiFacts.ts'
+// ---@meta
+// --- Auto-generated from Graphics/OctreeQuery
+// --- RayQueryLevel enum values
+// ---@alias RayQueryLevel integer
+// ---@type RayQueryLevel
+// ---@type RayQueryLevel
+// ---@type RayQueryLevel
+// ---@type RayQueryLevel
+// ---@type RayQueryLevel
+// ---@class OctreeQueryResult
+// ---@overload fun(): OctreeQueryResult
+// ---@field drawable Drawable
+// ---@field node Node
+// ---@return OctreeQueryResult
+// ---@class RayQueryResult
+// ---@overload fun(): RayQueryResult
+// ---@field position Vector3
+// ---@field normal Vector3
+// ---@field textureUV Vector2
+// ---@field distance number
+// ---@field drawable Drawable
+// ---@field node Node
+// ---@field subObject integer
+// ---@return RayQueryResult
+export class SourceFacts {
+  private constructor() {}
+  public static readonly entries: readonly MakerApiEntry[] = [
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 6,
+      kind: 'alias',
+      owner: '',
+      name: 'RayQueryLevel',
+      documentation: 'RayQueryLevel enum values',
+      invocation: 'global',
+      declaration: 'RayQueryLevel integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 9,
+      kind: 'value',
+      owner: '',
+      name: 'RAY_AABB',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RAY_AABB = 0',
+      annotations: ['@type RayQueryLevel'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 11,
+      kind: 'value',
+      owner: '',
+      name: 'RAY_OBB',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RAY_OBB = RAY_OBB',
+      annotations: ['@type RayQueryLevel'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 13,
+      kind: 'value',
+      owner: '',
+      name: 'RAY_TRIANGLE',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RAY_TRIANGLE = RAY_TRIANGLE',
+      annotations: ['@type RayQueryLevel'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 15,
+      kind: 'value',
+      owner: '',
+      name: 'RAY_TRIANGLE_UV',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RAY_TRIANGLE_UV = RAY_TRIANGLE_UV',
+      annotations: ['@type RayQueryLevel'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 17,
+      kind: 'value',
+      owner: '',
+      name: 'RAY_CONVEXHULL',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RAY_CONVEXHULL = RAY_CONVEXHULL',
+      annotations: ['@type RayQueryLevel'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 19,
+      kind: 'class',
+      owner: '',
+      name: 'OctreeQueryResult',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'OctreeQueryResult',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 21,
+      kind: 'field',
+      owner: 'OctreeQueryResult',
+      name: 'drawable',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'drawable Drawable',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 22,
+      kind: 'field',
+      owner: 'OctreeQueryResult',
+      name: 'node',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'node Node',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 23,
+      kind: 'value',
+      owner: '',
+      name: 'OctreeQueryResult',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'OctreeQueryResult = {}',
+      annotations: ['@overload fun(): OctreeQueryResult'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 26,
+      kind: 'function',
+      owner: 'OctreeQueryResult',
+      name: 'new',
+      documentation: '',
+      invocation: 'static',
+      declaration: 'OctreeQueryResult.new() end',
+      annotations: ['@return OctreeQueryResult'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 29,
+      kind: 'class',
+      owner: '',
+      name: 'RayQueryResult',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RayQueryResult',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 31,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'position',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'position Vector3',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 32,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'normal',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'normal Vector3',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 33,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'textureUV',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'textureUV Vector2',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 34,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'distance',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'distance number',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 35,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'drawable',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'drawable Drawable',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 36,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'node',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'node Node',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 37,
+      kind: 'field',
+      owner: 'RayQueryResult',
+      name: 'subObject',
+      documentation: '',
+      invocation: 'instance',
+      declaration: 'subObject integer',
+      annotations: [],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 38,
+      kind: 'value',
+      owner: '',
+      name: 'RayQueryResult',
+      documentation: '',
+      invocation: 'global',
+      declaration: 'RayQueryResult = {}',
+      annotations: ['@overload fun(): RayQueryResult'],
+    },
+    {
+      source: '.emmylua/OctreeQuery.d.lua',
+      line: 41,
+      kind: 'function',
+      owner: 'RayQueryResult',
+      name: 'new',
+      documentation: '',
+      invocation: 'static',
+      declaration: 'RayQueryResult.new() end',
+      annotations: ['@return RayQueryResult'],
+    },
+  ]
+}

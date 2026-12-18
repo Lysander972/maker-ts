@@ -14,8 +14,7 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true,
-    "jsx": "preserve",
-    "paths": { "maker": ["./.maker/types/maker-sdk.d.ts"] }
+    "jsx": "preserve"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", ".maker/types/**/*.d.ts"]
 }

@@ -1,0 +1,9 @@
+/** @noSelf */
+declare module 'maker' {
+  interface Renderer2D extends Omit<Drawable, 'AddDrawable' | 'RemoveDrawable' | 'GetMaterial'> {
+    AddDrawable(drawable: Drawable2D): undefined
+    RemoveDrawable(drawable: Drawable2D): undefined
+    GetMaterial(texture: Texture2D, blendMode: BlendMode): Material
+  }
+  const Renderer2D: {}
+}

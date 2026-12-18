@@ -1,0 +1,16 @@
+/** @noSelf */
+declare module 'maker' {
+  interface CollisionCircle2D extends Omit<
+    CollisionShape2D,
+    'radius' | 'center' | 'SetRadius' | 'SetCenter' | 'SetCenter' | 'GetRadius' | 'GetCenter'
+  > {
+    radius: number
+    center: Vector2
+    SetRadius(radius: number): undefined
+    SetCenter(center: Vector2): undefined
+    SetCenter(x: number, y: number): undefined
+    GetRadius(): number
+    GetCenter(): Vector2
+  }
+  const CollisionCircle2D: {}
+}

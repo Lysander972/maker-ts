@@ -1,0 +1,24 @@
+/** @noSelf */
+declare module 'maker' {
+  interface UISelectable extends Omit<
+    UIElement,
+    | 'selectionColor'
+    | 'hoverColor'
+    | 'SetSelectionColor'
+    | 'SetHoverColor'
+    | 'GetSelectionColor'
+    | 'GetHoverColor'
+  > {
+    selectionColor: Color
+    hoverColor: Color
+    SetSelectionColor(color: Color): undefined
+    SetHoverColor(color: Color): undefined
+    GetSelectionColor(): Color
+    GetHoverColor(): Color
+  }
+  const UISelectable: {
+    (): UISelectable
+    /** @noSelf */
+    'new'(): UISelectable
+  }
+}

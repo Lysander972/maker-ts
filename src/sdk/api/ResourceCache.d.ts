@@ -1,0 +1,91 @@
+/** @noSelf */
+declare module 'maker' {
+  interface ResourceCache {
+    totalMemoryUse: number
+    autoReloadResources: boolean
+    returnFailedResources: boolean
+    searchPackagesFirst: boolean
+    numBackgroundLoadResources: number
+    resourceDirs: ReadonlyArray<string>
+    finishBackgroundResourcesMs: number
+    GetResource<
+      K extends
+        Parameters<__union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT>[0],
+      F extends Extract<
+        __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT,
+        (type: K, ...args: never[]) => unknown
+      > = Extract<
+        __union_func__type_str__name_str__sendEventOnFailure_bool_opt__ret_ResourceT,
+        (type: K, ...args: never[]) => unknown
+      >,
+    >(
+      type: K,
+      ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+    ): ReturnType<F>
+    AddResourceDir(pathName: string, append?: boolean): boolean
+    ReleaseAllResources(force?: boolean): undefined
+    ReloadResource(resource: Resource): boolean
+    ReloadResourceWithDependencies(fileName: string): undefined
+    SetMemoryBudget(type: StringHash | string, budget: number): undefined
+    SetMemoryBudget(type: string, budget: number): undefined
+    SetAutoReloadResources(enable: boolean): undefined
+    SetReturnFailedResources(enable: boolean): undefined
+    SetSearchPackagesFirst(value: boolean): undefined
+    SetFinishBackgroundResourcesMs(ms: number): undefined
+    GetFile(name: string): File
+    GetResourceAsyncEx(type: string, name: string, sendEventOnFailure?: boolean): Resource
+    GetExistingResource(type: string, name: string): Resource
+    BackgroundLoadResource(type: string, name: string, sendEventOnFailure?: boolean): boolean
+    GetNumBackgroundLoadResources(): number
+    GetResourceDirs(): ReadonlyArray<string>
+    Exists(name: string): boolean
+    GetMemoryBudget(type: StringHash | string): number
+    GetMemoryUse(type: StringHash | string): number
+    GetTotalMemoryUse(): number
+    GetResourceFileName(name: string): string
+    GetAutoReloadResources(): boolean
+    GetReturnFailedResources(): boolean
+    GetSearchPackagesFirst(): boolean
+    GetFinishBackgroundResourcesMs(): number
+    GetPreferredResourceDir(path: string): string
+    SanitateResourceName(name: string): string
+    SanitateResourceDirName(name: string): string
+    ReleaseResource(type: string, name: string, force?: boolean): undefined
+    GetResRefs(uris: ReadonlyArray<string>, includeSelf?: boolean): ReadonlyArray<string>
+    GetResRefs(uri: string, includeSelf?: boolean): ReadonlyArray<string>
+    GetResInfo(uri: string): ResInfo | undefined
+    GetResVirtualPath(uri: string): string
+    GetResUuid(uri: string): string
+    GetResUuidPath(uri: string): string
+    DownloadResource(
+      uri: string,
+      onComplete?: (success: boolean, errorMessage: string) => void,
+    ): void
+    DownloadResources(
+      uris: ReadonlyArray<string>,
+      onComplete?: (success: boolean, failedCount: number) => void,
+      onProgress?: (
+        completed: number,
+        total: number,
+        downloadedBytes: number,
+        totalBytes: number,
+      ) => void,
+    ): number
+    CancelDownload(uri: string): boolean
+    CancelDownloadGroup(groupId: number): void
+    GetDownloadState(uri: string): DownloadTaskState
+    GetResourceAsync(
+      typeName: string,
+      uri: string,
+      callback: (resource: Resource | undefined) => void,
+    ): void
+    ObserveDownloads(
+      onProgress: (completedCount: number, totalCount: number, completedBytes: number) => void,
+      onComplete?: (completedBytes: number) => void,
+    ): number
+    StopObservingDownloads(observerId: number): void
+  }
+  const ResourceCache: {}
+  function GetCache(): ResourceCache
+  const cache: ResourceCache
+}

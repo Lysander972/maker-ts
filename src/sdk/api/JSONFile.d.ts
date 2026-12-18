@@ -1,0 +1,14 @@
+/** @noSelf */
+declare module 'maker' {
+  interface JSONFile extends Omit<Resource, 'FromString' | 'ToString' | 'GetRoot' | 'Save'> {
+    FromString(source: string): boolean
+    ToString(indendation?: string): string
+    GetRoot(): JSONValue
+    Save(fileName: string, indentation?: string): boolean
+  }
+  const JSONFile: {
+    (): JSONFile
+    /** @noSelf */
+    'new'(): JSONFile
+  }
+}

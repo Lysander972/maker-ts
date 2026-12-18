@@ -1,35 +1,67 @@
-type MakerUiValue =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly MakerUiValue[]
-  | { readonly [key: string]: MakerUiValue }
-
-interface MakerUiNode {
-  readonly __makerUiNode: unique symbol
-}
-
-interface MakerUiProps {
-  readonly id?: string
-  readonly children?: MakerUiNode | readonly MakerUiNode[]
-  readonly [property: string]: MakerUiValue | MakerUiNode | readonly MakerUiNode[] | undefined
-}
-
-interface MakerUiComponent {
-  (props: MakerUiProps): MakerUiNode
-}
-
-declare const Panel: MakerUiComponent
-declare const Label: MakerUiComponent
-declare const Button: MakerUiComponent
-declare const NanoVG: MakerUiComponent
-declare const SafeAreaView: MakerUiComponent
-declare const ScrollView: MakerUiComponent
-
+/// <reference path="./ui/Accordion.d.ts" />
+/// <reference path="./ui/Alert.d.ts" />
+/// <reference path="./ui/Avatar.d.ts" />
+/// <reference path="./ui/Badge.d.ts" />
+/// <reference path="./ui/Breadcrumb.d.ts" />
+/// <reference path="./ui/Button.d.ts" />
+/// <reference path="./ui/Calendar.d.ts" />
+/// <reference path="./ui/Card.d.ts" />
+/// <reference path="./ui/Carousel.d.ts" />
+/// <reference path="./ui/ChatWindow.d.ts" />
+/// <reference path="./ui/Checkbox.d.ts" />
+/// <reference path="./ui/Chip.d.ts" />
+/// <reference path="./ui/ColorPicker.d.ts" />
+/// <reference path="./ui/DatePicker.d.ts" />
+/// <reference path="./ui/Divider.d.ts" />
+/// <reference path="./ui/DragDropContext.d.ts" />
+/// <reference path="./ui/Drawer.d.ts" />
+/// <reference path="./ui/Dropdown.d.ts" />
+/// <reference path="./ui/FileUpload.d.ts" />
+/// <reference path="./ui/ItemSlot.d.ts" />
+/// <reference path="./ui/Label.d.ts" />
+/// <reference path="./ui/List.d.ts" />
+/// <reference path="./ui/Menu.d.ts" />
+/// <reference path="./ui/Modal.d.ts" />
+/// <reference path="./ui/Pagination.d.ts" />
+/// <reference path="./ui/Panel.d.ts" />
+/// <reference path="./ui/Popover.d.ts" />
+/// <reference path="./ui/ProgressBar.d.ts" />
+/// <reference path="./ui/Rating.d.ts" />
+/// <reference path="./ui/RichText.d.ts" />
+/// <reference path="./ui/SafeAreaView.d.ts" />
+/// <reference path="./ui/ScrollView.d.ts" />
+/// <reference path="./ui/SimpleGrid.d.ts" />
+/// <reference path="./ui/Skeleton.d.ts" />
+/// <reference path="./ui/SkillTree.d.ts" />
+/// <reference path="./ui/Slider.d.ts" />
+/// <reference path="./ui/Slot.d.ts" />
+/// <reference path="./ui/Spine.d.ts" />
+/// <reference path="./ui/Sprite.d.ts" />
+/// <reference path="./ui/Stepper.d.ts" />
+/// <reference path="./ui/Svg.d.ts" />
+/// <reference path="./ui/Table.d.ts" />
+/// <reference path="./ui/Tabs.d.ts" />
+/// <reference path="./ui/TextField.d.ts" />
+/// <reference path="./ui/TimePicker.d.ts" />
+/// <reference path="./ui/Timeline.d.ts" />
+/// <reference path="./ui/Toast.d.ts" />
+/// <reference path="./ui/Toggle.d.ts" />
+/// <reference path="./ui/Tooltip.d.ts" />
+/// <reference path="./ui/Tree.d.ts" />
+/// <reference path="./ui/Values.d.ts" />
+/// <reference path="./ui/VirtualList.d.ts" />
+/// <reference path="./ui/Widget.d.ts" />
+// Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
+// @need implementation: impl-author-types
+declare function MakerUI(): MakerUiPage
+type MakerUiPage = string & { readonly __makerUiPage: unique symbol }
 declare namespace JSX {
-  type Element = MakerUiNode
+  type Element = MakerUiPage
   interface ElementChildrenAttribute {
     children: unknown
   }
 }
+interface MakerContainer {
+  readonly children?: MakerUiPage | readonly MakerUiPage[]
+}
+declare function NanoVG(props: MakerWidgetProps): MakerUiPage

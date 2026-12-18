@@ -1,3 +1,5 @@
+import { cpSync, symlinkSync, renameSync } from 'node:fs'
+import luaparse from 'luaparse'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -8,14 +10,14 @@ import { Main } from '../src/bootstrap/main.ts'
 import { initializeMaker } from '../templates/game/.maker/initialize.mjs'
 
 // @need verification: verification-tsx-ui-json-roundtrip
-test('translates static JSX into Maker JSON and preserves its tree on round trip', () => {
+test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
   try {
     mkdirSync(join(root, 'src'), { recursive: true })
     writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ include: ['src/**/*.tsx'] }))
     writeFileSync(
       join(root, 'src', 'shop.tsx'),
-      '<Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" options={[1, { label: "buy" }]} /></Panel>',
+      'export default <Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" backgroundColor={[1, 2, 3, 255]} /></Panel>',
     )
     const compiler = new UiTsxCompiler()
     const result = compiler.compile(join(root, 'tsconfig.json'))
@@ -28,7 +30,7 @@ test('translates static JSX into Maker JSON and preserves its tree on round trip
       width: 320,
       children: [
         { type: 'Label', id: 'title', text: '金币' },
-        { type: 'Button', id: 'buy', options: [1, { label: 'buy' }] },
+        { type: 'Button', id: 'buy', backgroundColor: [1, 2, 3, 255] },
       ],
     })
     writeFileSync(
@@ -39,7 +41,8 @@ test('translates static JSX into Maker JSON and preserves its tree on round trip
       JSON.parse(compiler.compile(join(root, 'tsconfig.json')).files[0].contents),
       value,
     )
-    const duplicateId = '<Panel id="shop"><Label id="same" /><Label id="same" /></Panel>'
+    const duplicateId =
+      'export default <Panel id="shop"><Label id="same" /><Label id="same" /></Panel>'
     assert.throws(
       () => compiler.toJson(duplicateId, 'duplicate.tsx'),
       (error) => error.message.includes('id 必须是文档内唯一'),
@@ -49,15 +52,16 @@ test('translates static JSX into Maker JSON and preserves its tree on round trip
   }
 })
 
-test('rejects dynamic JSX and invalid UI JSON', () => {
+test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
   try {
     writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ include: ['*.tsx'] }))
     const compiler = new UiTsxCompiler()
     for (const source of [
-      '<Panel width={value} />',
-      '<Panel {...props} />',
-      '<Panel><Label></Panel>',
+      '<Panel />',
+      'export default <Panel width={value} />',
+      'export default <Panel {...props} />',
+      'export default <Panel><Label></Panel>',
     ]) {
       writeFileSync(join(root, 'bad.tsx'), source)
       assert.ok(compiler.compile(join(root, 'tsconfig.json')).diagnostics.length > 0)
@@ -87,7 +91,9 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
       JSON.stringify({ compilerOptions: { target: 'ES2022' }, include: ['**/*.ts', '**/*.tsx'] }),
     )
     writeFileSync(join(root, 'src', 'main.ts'), 'export const score = 1')
-    writeFileSync(join(root, 'src', 'shop.tsx'), '<Panel id="shop" />')
+    writeFileSync(join(root, 'src', 'shop.tsx'), 'export default <Panel id="shop" />')
+    cpSync('templates/game/.maker/types/ui', join(root, 'ui'), { recursive: true })
+    writeFileSync(join(root, 'ui.d.ts'), readFileSync('templates/game/.maker/types/maker-ui.d.ts'))
     writeFileSync(join(root, 'build-artifacts', 'broken.ts'), 'this is invalid TypeScript !!!')
     writeFileSync(join(root, 'build-artifacts', 'broken.tsx'), '<Invalid>')
     process.chdir(root)
@@ -112,15 +118,27 @@ test('import maps Maker assets/ui back to the matching author TSX path', async (
     mkdirSync(join(root, 'build-artifacts', 'assets', 'ui'), { recursive: true })
     writeFileSync(
       join(root, 'tsconfig.json'),
-      JSON.stringify({ compilerOptions: { rootDir: './src' }, include: ['src/**/*.tsx'] }),
+      JSON.stringify({
+        compilerOptions: { rootDir: './src' },
+        include: ['src/**/*.tsx', '.maker/types/**/*.d.ts'],
+      }),
     )
     writeFileSync(
       join(root, 'build-artifacts', 'assets', 'ui', 'shop.ui.json'),
       JSON.stringify({ type: 'Panel', id: 'shop' }),
     )
+    cpSync('templates/game/.maker/types', join(root, '.maker/types'), { recursive: true })
     process.chdir(root)
     assert.equal(await Main.run(['import', 'assets/ui/shop.ui.json']), 0)
-    assert.equal(readFileSync(join(root, 'src', 'shop.tsx'), 'utf8'), '<Panel id={"shop"} />\n')
+    assert.equal(
+      readFileSync(join(root, 'src', 'shop.tsx'), 'utf8'),
+      "export default <Panel id={'shop'} />\n",
+    )
+    writeFileSync(
+      join(root, 'build-artifacts/assets/ui/shop.ui.json'),
+      JSON.stringify({ type: 'Panel', misspelled: 3 }),
+    )
+    assert.equal(await Main.run(['import', 'assets/ui/shop.ui.json']), 1)
     const compiler = new UiTsxCompiler()
     assert.deepEqual(
       JSON.parse(compiler.toJson(readFileSync(join(root, 'src', 'shop.tsx'), 'utf8'), 'shop.tsx')),
@@ -144,6 +162,19 @@ test('Maker initialization creates its fixed target and stores binding only afte
     process.chdir(root)
     assert.equal(initializeMaker([cli, '--app-id', 'test-app']), 0)
     assert.equal(JSON.parse(readFileSync(join(root, 'maker.json'), 'utf8')).appId, 'test-app')
+    writeFileSync(
+      cli,
+      `const args=process.argv.slice(2)
+if(args.join('|')!==['init','--target-dir',process.cwd(),'--app-id','test-app','--skip-confirm','--skip-mcp-install','--no-open','--json'].join('|')||process.env.BROWSER!=='none')process.exit(4)
+console.log(JSON.stringify({step:'app',data:{app_id:'test-app'}}))
+console.log(JSON.stringify({step:'done',data:{}}))`,
+    )
+    assert.equal(initializeMaker([]), 0)
+    const outside = join(root, 'outside')
+    mkdirSync(outside)
+    symlinkSync(outside, join(root, 'build-artifacts', 'nested'), 'junction')
+    assert.equal(initializeMaker([]), 2)
+    rmSync(join(root, 'build-artifacts', 'nested'), { recursive: true })
     rmSync(join(root, 'maker.json'))
     writeFileSync(
       cli,
@@ -151,6 +182,72 @@ test('Maker initialization creates its fixed target and stores binding only afte
     )
     assert.equal(initializeMaker([cli, '--app-id', 'test-app']), 1)
     assert.equal(existsSync(join(root, 'maker.json')), false)
+  } finally {
+    process.chdir(previous)
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+// @need verification: verification-author-projection
+test('projects typed asset references and registers TSX components from author files', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-assets-'))
+  const previous = process.cwd()
+  try {
+    for (const path of ['src/components', 'assets/image', '.maker/types'])
+      mkdirSync(join(root, path), { recursive: true })
+    cpSync('templates/game/.maker/types/ui', join(root, '.maker/types/ui'), { recursive: true })
+    for (const path of ['tsconfig.json', '.maker/types/maker-ui.d.ts'])
+      writeFileSync(join(root, path), readFileSync('templates/game/' + path))
+    writeFileSync(join(root, 'package.json'), '{"type":"module"}')
+    process.chdir(root)
+    writeFileSync(join(root, 'src/components/ItemRow.tsx'), 'export default <Label text="金币" />')
+    writeFileSync(
+      join(root, 'src/shop.tsx'),
+      "import {assets as images} from 'maker/assets'\nexport default <Panel backgroundImage={images['image/coin.png']}><ItemRow id=\"gold\" /></Panel>",
+    )
+    writeFileSync(
+      join(root, 'src/main.ts'),
+      `import {assets} from 'maker/assets'
+import shop from './shop.jsx'
+export const image=assets['image/coin.png']
+export const view=shop`,
+    )
+    const bytes = Buffer.from([0, 129, 255, 1])
+    writeFileSync(join(root, 'assets/image/coin.png'), bytes)
+    assert.equal(await Main.run(['build']), 0)
+    assert.equal(
+      JSON.parse(readFileSync('build-artifacts/assets/ui/shop.ui.json', 'utf8')).backgroundImage,
+      'image/coin.png',
+    )
+    const lua = readFileSync('build-artifacts/scripts/main.lua', 'utf8')
+    const tree = luaparse.parse(lua, { luaVersion: '5.1', encodingMode: 'x-user-defined' })
+    const registration = tree.body[1].expression
+    assert.equal(registration.base.identifier.name, 'RegisterComponent')
+    assert.deepEqual(
+      registration.arguments.map((arg) => arg.value),
+      ['ItemRow', 'ui/components/ItemRow.ui.json'],
+    )
+    const table = tree.body.find(
+      (stmt) => stmt.type === 'LocalStatement' && stmt.variables[0].name === 'assets',
+    )
+    assert.equal(table.init[0].fields[0].value.value, 'image/coin.png')
+    assert.deepEqual(readFileSync('build-artifacts/assets/image/coin.png'), bytes)
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'))
+        .preload_groups,
+      ['default'],
+    )
+    const registry = () => JSON.parse(readFileSync('.maker/types/maker-registry.json', 'utf8'))
+    assert.deepEqual(registry(), {
+      assets: ['image/coin.png'],
+      components: { ItemRow: 'ui/components/ItemRow.ui.json' },
+    })
+    renameSync(join(root, 'assets/image/coin.png'), join(root, 'assets/image/gold.png'))
+    assert.equal(await Main.run(['build']), 1)
+    assert.deepEqual(registry().assets, ['image/gold.png'])
+    rmSync(join(root, 'assets/image/gold.png'))
+    assert.equal(await Main.run(['build']), 1)
+    assert.deepEqual(registry().assets, [])
   } finally {
     process.chdir(previous)
     rmSync(root, { recursive: true, force: true })
