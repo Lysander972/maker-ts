@@ -89,7 +89,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-audit-boundary
 
-   `.githooks/check-index.mjs` 只从暂存树运行 `maker-tool check`。根 `package.json` 的 `npm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
+   `.githooks/check-index.mjs` 只从暂存树运行 `maker-tool check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
 
 空值兜底检查
 ------------

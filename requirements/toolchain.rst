@@ -560,3 +560,45 @@ Maker 声明与自包含初始化
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
    test/sdk.test.mjs 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。
+
+.. source:: 包管理工具
+   :id: req-pnpm
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 调整包管理工具 改为pnpm
+
+.. source:: 移除 npm 旁路
+   :id: req-pnpm-only
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 移除npm的旁路 然后提交到main
+
+.. interpretation:: 统一工具仓库与生成项目的包管理
+   :id: interpretation-pnpm
+   :status: active
+   :implements: req-pnpm, req-pnpm-only
+
+   工具仓库和新建游戏项目均使用 pnpm 安装依赖、执行脚本及运行 CI。拒绝 npm 安装和运行项目脚本。
+
+.. design:: 锁定 pnpm 版本和依赖
+   :id: dsn-pnpm
+   :status: approved
+   :implements: interpretation-pnpm
+
+   两份 package.json 固定同一 pnpm 版本，各自维护 pnpm-lock.yaml。通过 devEngines.packageManager 拦截 npm 命令。pnpm-workspace.yaml 只允许 esbuild 执行依赖构建脚本。CI 使用冻结锁文件安装。
+
+.. implementation:: 交付 pnpm 锁文件
+   :id: impl-pnpm
+   :status: approved
+   :implements: dsn-pnpm
+
+   src/workspace/ProjectScaffolder.ts 将模板锁文件交付给独立项目。
+
+.. verification:: 独立项目安装与检查
+   :id: verification-pnpm
+   :status: approved
+   :implements: impl-pnpm, dsn-pnpm, req-pnpm
+
+   test/sdk.test.mjs 核对生成清单和两份包管理器约束，在工具仓库和生成项目中使用 pnpm 冻结安装并运行检查和测试。

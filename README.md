@@ -20,18 +20,18 @@ Maker Tool 将 Maker API 整理成 TypeScript 类型声明，为 AI 提供一个
 
 ## 快速开始
 
-需要 Node.js 24.11.1 或更高版本、npm 和 Git。
+需要 Node.js 24.11.1 或更高版本、pnpm 11.1.2 和 Git。
 
 以下示例假设仓库目录名为 `Maker`。在仓库根目录打开 PowerShell，创建与仓库同级的游戏项目 `my-game`。
 
 ```powershell
-npm ci
+pnpm install --frozen-lockfile
 New-Item -ItemType Directory -Path ../my-game
 Set-Location ../my-game
 node ../Maker/bin/maker-tool.mjs init
-npm ci
-npm run check
-npm test
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm test
 ```
 
 检查和入口测试通过后，用 AI 编程工具打开 `my-game`，描述你想实现的第一个玩法。项目已包含 Maker API 手册、类型声明和可运行的测试示例。
@@ -40,10 +40,10 @@ npm test
 
 | 命令 | 用途 |
 | --- | --- |
-| `npm run typecheck` | 检查游戏源码与 Maker API 的类型是否匹配 |
-| `npm run check` | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
-| `npm test` | 运行 `test/` 下的测试 |
-| `npm run sync-sdk` | 从项目内置的 SDK 快照重新生成类型声明和 API 手册 |
+| `pnpm run typecheck` | 检查游戏源码与 Maker API 的类型是否匹配 |
+| `pnpm run check` | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
+| `pnpm test` | 运行 `test/` 下的测试 |
+| `pnpm run sync-sdk` | 从项目内置的 SDK 快照重新生成类型声明和 API 手册 |
 
 ## SDK 参考
 

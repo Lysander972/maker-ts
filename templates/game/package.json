@@ -1,6 +1,13 @@
 {
   "name": "maker-game",
   "private": true,
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "11.1.2",
+      "onFail": "error"
+    }
+  },
   "type": "module",
   "engines": {
     "node": ">=24.11.1"

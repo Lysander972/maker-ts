@@ -218,7 +218,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ]
   const templates = [
     'package.json',
-    'package-lock.json',
+    'pnpm-lock.yaml', // verification-pnpm
+    'pnpm-workspace.yaml',
     'src/main.ts',
     'test/main.test.mjs',
     'requirements/index.rst',
@@ -255,6 +256,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     assert.ok(body.includes('docs/maker-api.md') || body.includes('requirements/index.rst'))
   }
   const manifest = JSON.parse(files.get('package.json'))
+  for (const project of [JSON.parse(read('package.json')), manifest]) {
+    assert.deepEqual(project.devEngines.packageManager, {
+      name: 'pnpm',
+      version: '11.1.2',
+      onFail: 'error',
+    })
+  }
   const config = JSON.parse(files.get('tsconfig.json'))
   assert.equal(config.compilerOptions.strict, true)
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)

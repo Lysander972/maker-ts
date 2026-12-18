@@ -7,7 +7,8 @@ import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSer
 export class ProjectScaffolder {
   private readonly templates: readonly string[] = [
     'package.json',
-    'package-lock.json',
+    'pnpm-lock.yaml', // impl-pnpm
+    'pnpm-workspace.yaml',
     'src/main.ts',
     'test/main.test.mjs',
     'requirements/index.rst',
