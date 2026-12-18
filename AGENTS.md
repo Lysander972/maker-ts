@@ -22,7 +22,7 @@
 
 ## 工具仓库维护
 
-- 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `architecture/model.c4` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
+- 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `architecture/model.c4` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
 - 检查独立游戏工程时，使用 `pnpm run check --project ../my-game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
 - 更新 SDK 输入时，在工具仓库运行 `pnpm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.mjs` 的独立预期清单。
