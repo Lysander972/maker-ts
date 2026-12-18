@@ -702,12 +702,16 @@ Maker 声明与自包含初始化
    |
    | 提交 合并进main 并且把main的未提交整理好 完全对齐我的需求 消除歪曲行为
 
+   在真实 TS 开发环境中核查游戏工作区的编辑器报错，以回归测试复现，检查全仓 TS 和 TSX 文件并修复断裂的引用。
+
 .. source:: 游戏工作区协作指南和术语
    :id: req-game-workspace-guide
    :status: approved
    :implements: feat-maker-toolchain-1
 
    脚手架初始化应交付单独编写的固定 AGENTS.md，说明需求追踪、TS 游戏工作区与 Maker Lua 工作区的区别和操作流程。术语表参照 Toolkit 区分工具仓库工作区、TS 游戏工作区和位于固定输出子目录、由标准 Maker 工具初始化的 Maker Lua 工作区。
+
+   游戏工作区的 AGENTS.md 应指明视觉反馈的位置和查看方法，现有小游戏案例同步使用这份指南。
 
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
@@ -716,6 +720,10 @@ Maker 声明与自包含初始化
 
    沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、官方初始化、开发、构建与验证。
 
+   Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
+
+   模板和初始化后的项目都要检查编辑器自动发现的配置，覆盖 SDK、工具、测试和示例。游戏源码保持独立的 Maker 类型环境。
+
 .. design:: 游戏项目自检与 SDK 交付
    :id: dsn-scaffold-complete
    :status: approved
@@ -723,7 +731,13 @@ Maker 声明与自包含初始化
 
    从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
 
+   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。模板在工具仓库解析待迁移源码，生成项目使用本地源码。商店示例使用独立资源索引，共享 Maker 声明。
+
    从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。检查器按显式清单迁移，项目命令、暂存区钩子和 CI 共用检查服务。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+
+   指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
+
+   Maker 在启动前拒绝预览时，保留本次运行目录，显示 result.json 中的原始错误和证据位置，避免读取未生成的运行时信息。
 
 .. implementation:: 作者项目模板及生成流水线
    :id: impl-scaffold-complete
@@ -738,6 +752,10 @@ Maker 声明与自包含初始化
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
    test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
+
+   脚手架测试核对视觉反馈指引中的预览命令、运行目录和截图索引。
+
+   按源码所在目录自动查找 TypeScript 项目，检查模板和新建项目的文件归属、语法及类型诊断，核对全仓 TS、TSX 文件覆盖范围。
 
 转译阶段
 ---------------------

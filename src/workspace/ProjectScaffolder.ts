@@ -30,13 +30,18 @@ export class ProjectScaffolder {
       '.githooks/pre-commit',
       '.gitmodules',
       'tsconfig.json',
-      'tsconfig.node.json',
+      '.maker/tsconfig.json',
+      '.githooks/tsconfig.json',
+      'bin/tsconfig.json',
+      'test/tsconfig.json',
       '.maker/initialize.ts',
       '.maker/environment.ts',
       '.maker/runtime.ts',
       '.maker/dev.ts',
       ...[
         'README.md',
+        'tsconfig.json',
+        'maker-resources.d.ts',
         'src/components/Caption.tsx',
         'src/main.ts',
         'src/shop.tsx',
@@ -90,6 +95,7 @@ export class ProjectScaffolder {
     const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
       ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
+      ['tsconfig.node.json', this.read('templates/game/tsconfig.node.base.json')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
       ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],

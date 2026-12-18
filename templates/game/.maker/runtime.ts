@@ -116,6 +116,14 @@ export function runMakerRuntime([command, ...args]: string[]) {
   const evidence = resolve(summary.evidence_directory)
   const outcome = JSON.parse(readFileSync(join(evidence, 'result.json'), 'utf8'))
   const runId = z.uuid().parse(outcome.run_id)
+  const destination = resolve(project, '.maker/verification', runId)
+  mkdirSync(dirname(destination), { recursive: true })
+  cpSync(evidence, destination, { recursive: true })
+  if (!outcome.ok && !outcome.report) {
+    console.error(outcome.error)
+    console.error('Maker 运行验收失败。证据位于 ' + destination)
+    return 1
+  }
   const screenshots = filesUnder(evidence)
     .filter((file) => file.endsWith('.png'))
     .map((file) => file.slice(evidence.length + 1))
@@ -126,9 +134,6 @@ export function runMakerRuntime([command, ...args]: string[]) {
   const log = readFileSync(join(evidence, 'runtime.log'), 'utf8')
   const messages = new Set(jsonLines(log).map((entry) => entry.text))
   const missing = expected.filter((marker) => !messages.has('[lua] INFO: ' + marker))
-  const destination = resolve(project, '.maker/verification', runId)
-  mkdirSync(dirname(destination), { recursive: true })
-  cpSync(evidence, destination, { recursive: true })
   writeFileSync(
     join(destination, 'maker-evidence.json'),
     JSON.stringify(

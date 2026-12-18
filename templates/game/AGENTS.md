@@ -32,7 +32,16 @@ pnpm run maker:init -- "<官方 maker.js 绝对路径>" --app-id "<项目 ID>"
 1. **记录行为。** 在 `requirements/index.rst` 查找已有需求，记录创作者提出的目标、条件及可观察结果。给需求、实现和验证分别分配稳定 ID，用 `:implements:` 从验证关联到实现，再从实现关联到需求。例如 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY`。在源码和测试中分别标注 `// @need implementation: GAME_ENTRY_IMPL` 与 `// @need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。
 2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API，从 `maker/assets` 引用资源。页面使用 `import shop from './pages/shop.jsx'` 引用 TSX。通过 `maker/ui` 的 `UI.Init`、`UI.LoadJSON(shop, handlers)` 和 `UI.SetRoot` 初始化并显示页面。用稳定的节点 ID 和类型化事件处理器连接玩法。
 3. **检查和构建。** 运行 `pnpm run typecheck`、`pnpm run check` 和 `pnpm test`，再运行 `pnpm run build`。持续开发可用 `pnpm run dev`。检查页面往返一致性时，用 `pnpm run import -- assets/ui/pages/shop.ui.json` 导回对应 TSX，核对差异并重建。该命令会写入源码，保留 `.maker/ui-references/` 中的资源引用信息。
-4. **验证行为。** 在绑定的工程中运行 `pnpm run verify -- --expect <业务断言标记>`，标记须由游戏在行为验证成功后输出。界面变更用 `pnpm run preview -- --width 390 --height 844 --screenshot-frame 60` 检查显示效果。将 `.maker/verification/` 下对应的报告、日志和截图与验收条件逐项核对，向创作者说明结果。
+4. **验证行为。** 在绑定的工程中运行 `pnpm run verify --expect <业务断言标记>`，标记须由游戏在行为验证成功后输出。涉及画面变化时，按下节检查实际截图。
+
+## 视觉反馈在哪里
+
+截图保存在 **TS 游戏工作区根目录** 下的 `.maker/verification/<运行 ID>/`。每次运行都有独立目录，以本次命令打印的“证据位于”路径为准。
+
+1. 在游戏根目录运行 `pnpm run preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏或验收入口实际触发该状态。`--scenario` 只给报告命名。
+2. 打开该目录的 `maker-evidence.json`，核对 `scenario`、`viewport`、`screenshotFrame`。将 `screenshots` 中的每条相对路径拼到该目录下，例如 `.maker/verification/<运行 ID>/screenshot.png`。用图片查看工具逐张检查文字是否截断、控件是否重叠或出界、操作后的画面是否符合预期。布局改动再用 320×568 窄屏复查。
+3. 若没有截图，先核对运行模式。`verify` 和 `preview --mode validate` 只做无头验证。若启动失败、没有 `maker-evidence.json`，先看同目录 `result.json` 的 `error` 和 `next_step`，再查 `runtime.log`。若正在运行的 Web 试玩占用项目，保留试玩会话，用独立验收工程截图或等会话结束后再预览。按新运行 ID 复查。
+4. 回复创作者时附上可直接打开的截图链接、场景、视口和实际观察结果，另列业务断言结果。对比多次运行时，用 `sourceHash` 和 `artifactHash` 核对源码和产物版本。
 
 ## 类型与资源
 

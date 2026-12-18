@@ -16,6 +16,7 @@ export function assertWorkspace(root: string) {
     const file = join(entry.parentPath, entry.name)
     const path = relative(root, file)
     const [target, area, ...rest] = path.replaceAll('\\', '/').split('/')
+    if (target === 'node_modules') continue
     if (bound && target === 'build-artifacts' && area && area !== 'scripts') {
       if (area === '.maker-preview') continue
       const official = resolve('workspaces/maker-empty', area, ...rest)

@@ -1,6 +1,7 @@
 */.maker/tool
 */.maker/sdk
 */.maker/*.ts
+*/.maker/tsconfig.json
 */.maker/verification/
 */.maker/asset-outputs.json
 */.maker/ui-references/

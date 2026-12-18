@@ -3,7 +3,7 @@ import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import prettier from 'prettier'
 import ts from 'typescript'
@@ -299,12 +299,17 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.githooks/pre-commit',
     '.gitmodules',
     'tsconfig.json',
-    'tsconfig.node.json',
+    '.maker/tsconfig.json',
+    '.githooks/tsconfig.json',
+    'bin/tsconfig.json',
+    'test/tsconfig.json',
     '.maker/initialize.ts',
     '.maker/environment.ts',
     '.maker/runtime.ts',
     '.maker/dev.ts',
     'examples/store/README.md',
+    'examples/store/tsconfig.json',
+    'examples/store/maker-resources.d.ts',
     'examples/store/src/components/Caption.tsx',
     'examples/store/src/main.ts',
     'examples/store/src/shop.tsx',
@@ -318,6 +323,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.maker/sdk/bin.ts',
   ]
   const expected = [
+    'tsconfig.node.json',
     '.githooks/check-index.ts',
     'GLOSSARY.toml',
     dts,
@@ -334,6 +340,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     ...build.map((p) => '.maker/tool/' + p),
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
+  assert.equal(files.get('tsconfig.node.json'), read('templates/game/tsconfig.node.base.json'))
   assert.equal(files.get('GLOSSARY.toml')!, read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
   assert.notEqual(guide, read('AGENTS.md'))
@@ -346,6 +353,12 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'build-artifacts/',
     'pnpm run maker:init',
     'pnpm run verify',
+    'pnpm run preview --mode both',
+    '.maker/verification/<运行 ID>/',
+    'maker-evidence.json',
+    'screenshots',
+    'screenshotFrame',
+    'runtime.log',
   ])
     assert.ok(guide.includes(step))
   assert.equal(
@@ -393,6 +406,60 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
         [],
       )
   }
+})
+
+test('TypeScript discovers every workspace source and resolves its imports', (t) => {
+  mkdirSync('.tmp', { recursive: true })
+  const cwd = mkdtempSync(resolve('.tmp/editor-game-'))
+  t.after(() => closeWorkspace(cwd))
+  execFileSync(process.execPath, [resolve('bin/maker-tool.ts'), 'init'], { cwd, windowsHide: true })
+  const repository = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '*.ts', '*.tsx'],
+    {
+      encoding: 'utf8',
+      windowsHide: true,
+    },
+  )
+    .split('\0')
+    .filter(Boolean)
+  const generated = [...files.keys()].filter(
+    (path) => path.endsWith('.ts') || path.endsWith('.tsx'),
+  )
+  const sources = [
+    ...repository.map((path) => resolve(path)),
+    ...generated.map((path) => join(cwd, path)),
+  ]
+  const projects = Map.groupBy(sources, (file) => {
+    const config = ts.findConfigFile(dirname(file), ts.sys.fileExists)
+    assert.ok(config, file)
+    return config
+  })
+  const errors: string[] = []
+  for (const [path, inputs] of projects) {
+    const config = ts.getParsedCommandLineOfConfigFile(
+      path,
+      {},
+      {
+        ...ts.sys,
+        onUnRecoverableConfigFileDiagnostic: (issue) =>
+          assert.fail(ts.flattenDiagnosticMessageText(issue.messageText, ' ')),
+      },
+    )
+    assert.ok(config)
+    const program = ts.createProgram(config.fileNames, config.options)
+    for (const file of inputs)
+      if (!program.getSourceFile(file)) errors.push(file + ' outside ' + path)
+    for (const issue of [...config.errors, ...ts.getPreEmitDiagnostics(program)])
+      errors.push(
+        ts.formatDiagnostic(issue, {
+          getCanonicalFileName: (name) => name,
+          getCurrentDirectory: ts.sys.getCurrentDirectory,
+          getNewLine: () => '\n',
+        }),
+      )
+  }
+  assert.deepEqual(errors, [])
 })
 
 test('Maker UI declarations type-check nested static TSX authoring', () => {
