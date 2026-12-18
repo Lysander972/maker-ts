@@ -794,6 +794,41 @@ UI 双向转换
 
    对照 SDK 来源和分块清单，验证生成项目同步、资源增删改名、注册调用、类型错误、初始化参数重放及目录重定向拒绝。
 
+.. source:: 以同一作者工程的实际行为确认全流程
+   :id: req-author-flow-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。
+
+.. interpretation:: 以交付给作者的入口执行验收
+   :id: interpretation-author-flow
+   :status: active
+   :implements: req-author-flow-source, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-mapping-source
+
+   在同一新工程中检查类型、构建、导回、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。
+
+.. design:: TS 作者入口与运行证据
+   :id: dsn-author-flow
+   :status: approved
+   :implements: interpretation-author-flow, dsn-author-projection, dsn-author-types
+
+   将模板 Game.start 映射到 Maker Start。通过 maker/ui 声明实际 UrhoX UI 库，编译到官方模块。类型检查、构建、导入共用资源及页面信息。反向转换按已有资源清单恢复静态引用。运行时测试只提供官方依赖和配置，执行原始 main.lua，要求运行报告和业务结果同时成功。
+
+.. implementation:: 作者工程与运行时对接
+   :id: impl-author-flow
+   :status: active
+   :implements: dsn-author-flow
+
+   编译器导出生命周期入口并映射 UI 库。生成项目在检查前刷新支持文件。UI 导入恢复资源引用。
+
+.. verification:: 同工程正反例与无头运行
+   :id: verification-author-flow
+   :status: active
+   :implements: impl-author-flow
+
+   使用新生成工程的实际 CLI。比较导入前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。
+
 .. source:: 包管理工具
    :id: req-pnpm
    :status: approved

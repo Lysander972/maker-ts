@@ -29,7 +29,8 @@ export class BuildCommand {
       project,
       resources,
     )
-    const ui: ReturnType<UiTsxCompiler['compile']> = new UiTsxCompiler().compile(config, project)
+    const layouts: UiTsxCompiler = new UiTsxCompiler()
+    const ui: ReturnType<UiTsxCompiler['compile']> = layouts.compile(config, project)
     if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
       for (const diagnostic of [...result.diagnostics, ...ui.diagnostics]) console.error(diagnostic)
       return 1
@@ -47,6 +48,11 @@ export class BuildCommand {
           ? resources.registrations()
           : '') + output.contents,
       )
+    }
+    for (const [file, refs] of layouts.references) {
+      const map: string = resolve(this.projectRoot, '.maker/ui-references', file)
+      await mkdir(dirname(map), { recursive: true })
+      await writeFile(map, JSON.stringify(refs) + '\n')
     }
     resources.copy()
     console.log(

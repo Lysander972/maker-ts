@@ -65,3 +65,31 @@ interface MakerContainer {
   readonly children?: MakerUiPage | readonly MakerUiPage[]
 }
 declare function NanoVG(props: MakerWidgetProps): MakerUiPage
+
+// @need implementation: impl-author-flow
+// urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
+interface MakerRuntimeWidget {
+  readonly props: MakerWidgetProps
+}
+interface MakerRuntimeLabel extends MakerRuntimeWidget {
+  GetText(): string
+  SetText(text: string): this
+}
+interface MakerRuntimeButton extends MakerRuntimeWidget {
+  readonly props: MakerButtonProps
+  SetText(text: string): this
+  OnEvent(name: 'click', callback: (this: void, button: MakerRuntimeButton) => void): void
+  OnClick(): void
+}
+interface MakerPageNodes {}
+interface MakerUiInstance {
+  GetRoot(): MakerRuntimeWidget
+  Find<K extends keyof MakerPageNodes>(id: K): MakerPageNodes[K]
+}
+declare module 'maker/ui' {
+  export const UI: {
+    Init(this: void, options: { theme: string }): void
+    LoadJSON(this: void, page: MakerUiPage): MakerUiInstance
+    SetRoot(this: void, widget: MakerRuntimeWidget): void
+  }
+}

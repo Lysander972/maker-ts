@@ -1,4 +1,6 @@
 import ts from 'typescript'
+import { existsSync } from 'node:fs'
+import { z } from 'zod'
 import prettier from 'prettier'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
@@ -32,11 +34,15 @@ export class ImportUiCommand {
       return 2
     }
     const project: AuthorProject = new AuthorProject(resolve(this.projectRoot, 'tsconfig.json'))
+    const map: string = resolve(this.projectRoot, '.maker/ui-references', uiRelative)
     const source: UiJsonFile = this.compiler.importTsx(
       await readFile(uiFile, 'utf8'),
       uiFile,
       project.root,
       uiRelative,
+      new Set(
+        existsSync(map) ? z.array(z.string()).parse(JSON.parse(await readFile(map, 'utf8'))) : [],
+      ),
     )
     const options: ts.CompilerOptions = {
       ...project.config.options,

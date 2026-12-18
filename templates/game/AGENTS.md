@@ -1,5 +1,7 @@
 # 游戏工作区
 
+在 `src/main.ts` 导出 `Game` 类并实现 `public static start(): void`。编译器生成 Maker 的 `Start` 入口。使用 `import { UI } from 'maker/ui'` 调用 UrhoX UI，先 `UI.Init({ theme: 'default-dark' })`，再用 `UI.LoadJSON(shop)` 读取导入的页面，通过 `UI.SetRoot(page.GetRoot())` 显示。运行 `pnpm run typecheck` 刷新类型并检查引用。页面资源引用位置保存在 `.maker/ui-references/`，随工程保留。
+
 在 `requirements/index.rst` 记录行为、稳定 ID、实现和验收关系。保留用户原话。修改前先明确可观察的验收结果。
 
 - 从 `src/main.ts` 进入游戏代码。作者文件放在 `src/`，运行时产物归 `build-artifacts/` 子模块。

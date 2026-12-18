@@ -1,5 +1,14 @@
 import 'tsx/esm'
-if (process.argv[2] === 'maker-init') {
+// @need implementation: impl-author-flow
+if (['check', 'typecheck', 'import'].includes(process.argv[2])) {
+  const { AuthorProject } = await import('../.maker/build/src/compiler/AuthorProject.ts')
+  const { StaticResources } = await import('../.maker/build/src/compiler/StaticResources.ts')
+  new StaticResources(new AuthorProject('tsconfig.json')).synchronize()
+}
+if (process.argv[2] === 'typecheck') {
+  process.argv = [process.execPath, 'tsc', '--noEmit']
+  await import('typescript/bin/tsc')
+} else if (process.argv[2] === 'maker-init') {
   const { initializeMaker } = await import('../.maker/initialize.mjs')
   process.exitCode = initializeMaker(process.argv.slice(3))
 } else if (process.argv[2] === 'import') {

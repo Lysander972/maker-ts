@@ -1,4 +1,16 @@
-import { existsSync, mkdirSync, readdirSync, writeFileSync, copyFileSync, lstatSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  writeFileSync,
+  copyFileSync,
+  lstatSync,
+  readFileSync,
+  unlinkSync,
+} from 'node:fs'
+import { Option } from 'effect'
+import ts from 'typescript'
+import { z } from 'zod'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 
@@ -16,6 +28,8 @@ class ResourceError extends Error {
 // @need implementation: impl-author-projection
 export class StaticResources {
   public readonly paths: readonly string[]
+  private readonly nodes: Map<string, Set<string>> = new Map()
+  private readonly pageIds: Map<string, Set<string>> = new Map()
   private readonly components: Map<string, string> = new Map()
   private readonly directory: string
   private readonly root: string
@@ -60,6 +74,29 @@ export class StaticResources {
       lines.push('    readonly ' + key + ': ' + key)
     }
     lines.push('  }', '}')
+    this.nodes.clear()
+    for (const file of this.project.inputs(true)) {
+      const ids: Set<string> = new Set()
+      this.pageIds.set(resolve(file), ids)
+      const source: ts.SourceFile = ts.createSourceFile(
+        file,
+        readFileSync(file, 'utf8'),
+        ts.ScriptTarget.Latest,
+        true,
+      )
+      const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+        if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
+          this.collectIds(node, (id: string): void => {
+            ids.add(id)
+          })
+        ts.forEachChild(node, visit)
+      }
+      visit(source)
+    }
+    lines.push('interface MakerPageNodes {')
+    for (const [id, kinds] of this.nodes)
+      lines.push('readonly ' + JSON.stringify(id) + ': ' + Array.from(kinds).join(' | '))
+    lines.push('}')
     for (const name of this.components.keys())
       lines.push(
         'declare function ' + name + '(props: MakerWidgetProps & MakerContainer): MakerUiPage',
@@ -74,6 +111,83 @@ export class StaticResources {
       ) + '\n',
     )
   }
+  /** @fallback 首次遇到节点 ID 时创建它的组件类型集合。 */
+  private collectIds(node: ts.JsxOpeningLikeElement, collect: (id: string) => void): void {
+    const tag: string = node.tagName.getText()
+    for (const prop of node.attributes.properties) {
+      if (!ts.isJsxAttribute(prop) || prop.name.getText() !== 'id') continue
+      const init: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(prop.initializer)
+      if (Option.isNone(init)) continue
+      const literal: Option.Option<ts.Node> = ts.isJsxExpression(init.value)
+        ? Option.fromUndefinedOr(init.value.expression)
+        : init
+      if (Option.isNone(literal) || !ts.isStringLiteral(literal.value)) continue
+      const value: ts.StringLiteral = literal.value
+      collect(value.text)
+      const kinds: Set<string> = this.nodes.get(value.text) ?? new Set()
+      kinds.add('MakerRuntime' + (tag === 'Button' || tag === 'Label' ? tag : 'Widget'))
+      this.nodes.set(value.text, kinds)
+    }
+  }
+  public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
+    const errors: ts.Diagnostic[] = []
+    const checker: ts.TypeChecker = program.getTypeChecker()
+    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+      if (
+        ts.isCallExpression(node) &&
+        ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'Find'
+      ) {
+        const id: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[0])
+        const page: Option.Option<string> = this.loadedPage(node.expression.expression, checker)
+        if (
+          Option.isSome(id) &&
+          ts.isStringLiteral(id.value) &&
+          Option.isSome(page) &&
+          this.pageIds.get(page.value)?.has(id.value.text) === false
+        ) {
+          errors.push({
+            category: ts.DiagnosticCategory.Error,
+            code: 9001,
+            file: node.getSourceFile(),
+            start: id.value.getStart(),
+            length: id.value.getWidth(),
+            messageText: page.value + ' 中不存在节点 ' + id.value.text,
+          })
+        }
+      }
+      ts.forEachChild(node, visit)
+    }
+    for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
+    return errors
+  }
+  private loadedPage(receiver: ts.Expression, checker: ts.TypeChecker): Option.Option<string> {
+    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      checker.getSymbolAtLocation(receiver)?.valueDeclaration,
+    )
+    const expr: Option.Option<ts.Expression> =
+      Option.isSome(declaration) && ts.isVariableDeclaration(declaration.value)
+        ? Option.fromUndefinedOr(declaration.value.initializer)
+        : Option.some(receiver)
+    if (
+      Option.isNone(expr) ||
+      !ts.isCallExpression(expr.value) ||
+      !ts.isPropertyAccessExpression(expr.value.expression) ||
+      expr.value.expression.name.text !== 'LoadJSON'
+    )
+      return Option.none()
+    const arg: Option.Option<ts.Expression> = Option.fromUndefinedOr(expr.value.arguments[0])
+    if (Option.isNone(arg)) return Option.none()
+    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+      checker.getSymbolAtLocation(arg.value),
+    )
+    if (Option.isNone(symbol) || (symbol.value.flags & ts.SymbolFlags.Alias) === 0)
+      return Option.none()
+    return Option.map(
+      Option.fromUndefinedOr(checker.getAliasedSymbol(symbol.value).declarations?.[0]),
+      (item: ts.Declaration): string => resolve(item.getSourceFile().fileName),
+    )
+  }
   public registrations(): string {
     if (this.components.size === 0) return ''
     const lines: string[] = ['local ____loader = require("urhox-libs/UI/Core/UILoader")']
@@ -84,6 +198,19 @@ export class StaticResources {
     return lines.join('\n') + '\n'
   }
   public copy(): void {
+    const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
+    if (existsSync(manifest)) {
+      for (const old of z.array(z.string()).parse(JSON.parse(readFileSync(manifest, 'utf8')))) {
+        const output: string = resolve(this.project.target, 'assets', old)
+        if (
+          this.paths.includes(old) ||
+          this.project.outside(resolve(this.project.target, 'assets'), output)
+        )
+          continue
+        this.verifyTarget(output)
+        if (existsSync(output)) unlinkSync(output)
+      }
+    }
     const config: string = resolve(this.project.target, '.project/resources.json')
     this.verifyTarget(config)
     mkdirSync(dirname(config), { recursive: true })
@@ -97,6 +224,7 @@ export class StaticResources {
       mkdirSync(dirname(target), { recursive: true })
       copyFileSync(resolve(this.directory, path), target)
     }
+    writeFileSync(manifest, JSON.stringify(this.paths, null, 2) + '\n')
   }
   /** @throws {ResourceError} 禁止写入链接目标。 */
   public verifyTarget(file: string): void {

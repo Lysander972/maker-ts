@@ -34,14 +34,22 @@ class LayoutError extends Error {
 
 // @need implementation: impl-tsx-ui-json-transpiler
 export class UiTsxCompiler {
+  public readonly references: Map<string, string[]> = new Map()
+  private readonly bindings: string[] = []
   private readonly schema: z.ZodType<Record<string, z.util.JSONType>> = z.record(
     z.string(),
     z.json(),
   )
-  public importTsx(text: string, file: string, sourceRoot: string, uiRelative: string): UiJsonFile {
+  public importTsx(
+    text: string,
+    file: string,
+    sourceRoot: string,
+    uiRelative: string,
+    assets: ReadonlySet<string>,
+  ): UiJsonFile {
     return {
       path: resolve(sourceRoot, uiRelative.slice(0, -8) + '.tsx'),
-      contents: this.toTsx(text, file),
+      contents: this.toTsx(text, file, assets),
     }
   }
   public compile(
@@ -60,6 +68,7 @@ export class UiTsxCompiler {
           path: resolve(project.target, 'assets', project.uiResource(file)),
           contents: this.toJson(readFileSync(file, 'utf8'), file),
         })
+        this.references.set(project.uiResource(file).slice(3), [...this.bindings])
       } catch (error: unknown) {
         if (error instanceof LayoutError) diagnostics.push(error.message)
         else {
@@ -72,6 +81,7 @@ export class UiTsxCompiler {
 
   /** @throws {LayoutError} 静态页面语法或属性非法。 */
   public toJson(text: string, file: string): string {
+    this.bindings.length = 0
     const source: ts.SourceFile = ts.createSourceFile(
       file,
       text,
@@ -110,7 +120,7 @@ export class UiTsxCompiler {
       throw this.invalid(source, 'TSX 页面必须用 export default 导出一个静态根节点')
     let root: ts.Expression = statement.expression
     while (ts.isParenthesizedExpression(root)) root = root.expression
-    const data: z.util.JSONType = this.element(root, { values: new Set(), assets })
+    const data: z.util.JSONType = this.element(root, { values: new Set(), assets }, '$')
     return JSON.stringify(data, null, 2) + '\n'
   }
   private assetImport(source: ts.SourceFile): Option.Option<string> {
@@ -133,7 +143,7 @@ export class UiTsxCompiler {
     )
   }
   /** @throws {LayoutError} 节点无法映射。 */
-  private element(node: ts.Node, ids: DocumentIds): z.util.JSONType {
+  private element(node: ts.Node, ids: DocumentIds, path: string): z.util.JSONType {
     if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node))
       throw this.invalid(node, '仅接受静态标签')
     const tag: ts.JsxOpeningLikeElement = ts.isJsxElement(node) ? node.openingElement : node
@@ -149,22 +159,26 @@ export class UiTsxCompiler {
         fields.has(attr.name.text)
       )
         throw this.invalid(attr, '非法或重复属性')
-      const value: z.util.JSONType = this.attribute(attr, ids.assets)
+      const value: z.util.JSONType = this.attribute(attr, ids.assets, path + '.' + attr.name.text)
       if (attr.name.text === 'id') this.register(value, ids, attr)
       fields.set(attr.name.text, value)
     }
-    if (ts.isJsxElement(node)) fields.set('children', this.children(node, ids))
+    if (ts.isJsxElement(node)) fields.set('children', this.children(node, ids, path))
     return Object.fromEntries(fields)
   }
-  private children(node: ts.JsxElement, ids: DocumentIds): z.util.JSONType[] {
+  private children(node: ts.JsxElement, ids: DocumentIds, path: string): z.util.JSONType[] {
     const children: z.util.JSONType[] = []
     for (const child of node.children) {
       if (ts.isJsxText(child) && child.text.trim() === '') continue
-      children.push(this.element(child, ids))
+      children.push(this.element(child, ids, path + '.children[' + String(children.length) + ']'))
     }
     return children
   }
-  private attribute(attr: ts.JsxAttribute, assets: Option.Option<string>): z.util.JSONType {
+  private attribute(
+    attr: ts.JsxAttribute,
+    assets: Option.Option<string>,
+    path: string,
+  ): z.util.JSONType {
     const initial: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
     if (Option.isNone(initial)) return true
     const init: ts.JsxAttributeValue = initial.value
@@ -178,8 +192,10 @@ export class UiTsxCompiler {
           ts.isIdentifier(value.expression) &&
           Option.contains(assets, value.expression.text) &&
           ts.isStringLiteral(value.argumentExpression)
-        )
+        ) {
+          this.bindings.push(path)
           return value.argumentExpression.text
+        }
         return this.literal(value)
       }
     }
@@ -236,14 +252,26 @@ export class UiTsxCompiler {
     )
   }
   /** @throws {LayoutError} JSON 结构不符合静态 UI 契约。 */
-  public toTsx(text: string, file: string): string {
+  public toTsx(text: string, file: string, assets: ReadonlySet<string> = new Set()): string {
     const data: z.util.JSONType = z.json().parse(JSON.parse(text))
-    const output: string = 'export default ' + this.print(data, 0, file, '$') + '\n'
+    const references: ResourceReferences = { assets, used: new Set() }
+    const body: string = this.print(data, 0, file, '$', references)
+    const output: string =
+      (references.used.size > 0 ? "import { assets } from 'maker/assets'\n" : '') +
+      'export default ' +
+      body +
+      '\n'
     this.toJson(output, file + '.tsx')
     return output
   }
   /** @throws {LayoutError} 非法组件、属性或子树。 */
-  private print(data: z.util.JSONType, depth: number, file: string, path: string): string {
+  private print(
+    data: z.util.JSONType,
+    depth: number,
+    file: string,
+    path: string,
+    references: ResourceReferences,
+  ): string {
     const node: Record<string, z.util.JSONType> = this.schema.parse(data)
     if (typeof node.type !== 'string' || !this.validName(node.type))
       throw new LayoutError(file, path + '.type', '非法组件名')
@@ -252,13 +280,22 @@ export class UiTsxCompiler {
     for (const [key, value] of Dictionary.toEntries(node)) {
       if (key === 'children' || key === 'type') continue
       if (!this.validName(key)) throw new LayoutError(file, path, '非法属性名 ' + key)
-      start += ' ' + key + '={' + JSON.stringify(value) + '}'
+      const asset: boolean = typeof value === 'string' && references.assets.has(path + '.' + key)
+      if (asset) references.used.add(path + '.' + key)
+      start +=
+        ' ' +
+        key +
+        '={' +
+        (asset ? 'assets[' + JSON.stringify(value) + ']' : JSON.stringify(value)) +
+        '}'
     }
     if (Option.isNone(Option.fromUndefinedOr(node.children))) return start + ' />'
     if (!Array.isArray(node.children)) throw new LayoutError(file, path + '.children', '需要数组')
     const lines: string[] = [start + '>']
     for (const [index, child] of node.children.entries())
-      lines.push(this.print(child, depth + 1, file, path + '.children[' + String(index) + ']'))
+      lines.push(
+        this.print(child, depth + 1, file, path + '.children[' + String(index) + ']', references),
+      )
     lines.push(indent + '</' + node.type + '>')
     return lines.join('\n')
   }
@@ -279,4 +316,8 @@ export class UiTsxCompiler {
       )
     )
   }
+}
+interface ResourceReferences {
+  readonly assets: ReadonlySet<string>
+  readonly used: Set<string>
 }

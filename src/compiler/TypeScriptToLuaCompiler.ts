@@ -40,6 +40,7 @@ export class TypeScriptToLuaCompiler {
       luaTarget: LuaTarget.Lua51,
       jsx: ts.JsxEmit.React,
       jsxFactory: 'MakerUI',
+      noResolvePaths: ['urhox-libs/UI'],
       noEmit: false,
       noEmitOnError: true,
       outDir: resolve(project.target, 'scripts'),
@@ -55,7 +56,10 @@ export class TypeScriptToLuaCompiler {
       options,
       project.luaHost(options),
     )
-    const errors: readonly ts.Diagnostic[] = ts.getPreEmitDiagnostics(program)
+    const errors: readonly ts.Diagnostic[] = [
+      ...ts.getPreEmitDiagnostics(program),
+      ...resources.pageDiagnostics(program),
+    ]
     const result: EmitResult =
       errors.length > 0
         ? { emitSkipped: true, diagnostics: errors }
@@ -69,16 +73,25 @@ export class TypeScriptToLuaCompiler {
               ),
             plugins: [
               {
-                visitors: Object.fromEntries([
-                  [
-                    ts.SyntaxKind.ImportDeclaration,
-                    (
-                      statement: ts.ImportDeclaration,
-                      context: lua.TransformationContext,
-                    ): lua.Statement[] =>
-                      this.importBindings(statement, context, project, resources),
-                  ],
-                ]),
+                visitors: {
+                  ...Object.fromEntries([
+                    [
+                      ts.SyntaxKind.SourceFile,
+                      (file: ts.SourceFile, context: lua.TransformationContext): lua.File =>
+                        this.entry(file, context, project),
+                    ],
+                  ]),
+                  ...Object.fromEntries([
+                    [
+                      ts.SyntaxKind.ImportDeclaration,
+                      (
+                        statement: ts.ImportDeclaration,
+                        context: lua.TransformationContext,
+                      ): lua.Statement[] =>
+                        this.importBindings(statement, context, project, resources),
+                    ],
+                  ]),
+                },
               },
             ],
             writeFile: (path: string, contents: string): void => {
@@ -107,6 +120,48 @@ export class TypeScriptToLuaCompiler {
       emitSkipped: result.emitSkipped,
     }
   }
+  // @need implementation: impl-author-flow
+  private entry(
+    source: ts.SourceFile,
+    context: lua.TransformationContext,
+    project: AuthorProject,
+  ): lua.File {
+    const file: lua.File = Option.getOrThrow(
+      Option.fromUndefinedOr(context.superTransformNode(source).find(lua.isFile)),
+    )
+    if (resolve(source.fileName) !== resolve(project.root, 'main.ts')) return file
+    const game: boolean = source.statements.some(
+      (item: ts.Statement): boolean =>
+        ts.isClassDeclaration(item) &&
+        item.name?.text === 'Game' &&
+        (ts.getCombinedModifierFlags(item) & ts.ModifierFlags.Export) !== 0 &&
+        item.members.some(
+          (member: ts.ClassElement): boolean =>
+            ts.isMethodDeclaration(member) &&
+            member.name.getText() === 'start' &&
+            (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) !== 0,
+        ),
+    )
+    if (game) {
+      const call: lua.MethodCallExpression = lua.createMethodCallExpression(
+        lua.createIdentifier('Game'),
+        lua.createIdentifier('start'),
+        [],
+      )
+      file.statements.splice(
+        file.statements.length - 1,
+        0,
+        lua.createAssignmentStatement(
+          lua.createTableIndexExpression(
+            lua.createIdentifier('_G'),
+            lua.createStringLiteral('Start'),
+          ),
+          lua.createFunctionExpression(lua.createBlock([lua.createExpressionStatement(call)])),
+        ),
+      )
+    }
+    return file
+  }
   private importBindings(
     statement: ts.ImportDeclaration,
     context: lua.TransformationContext,
@@ -121,6 +176,17 @@ export class TypeScriptToLuaCompiler {
       Option.isSome(clause)
     )
       return this.assetBindings(clause.value, context, resources)
+    if (
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === 'maker/ui' &&
+      Option.isSome(clause)
+    ) {
+      const library: lua.CallExpression = lua.createCallExpression(
+        lua.createIdentifier('require'),
+        [lua.createStringLiteral('urhox-libs/UI')],
+      )
+      return this.libraryBindings(clause.value, context, library, 'UI')
+    }
     const module: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
       context.checker.getSymbolAtLocation(statement.moduleSpecifier)?.valueDeclaration,
     )
@@ -170,6 +236,14 @@ export class TypeScriptToLuaCompiler {
         ),
       ),
     )
+    return this.libraryBindings(clause, context, table, 'assets')
+  }
+  private libraryBindings(
+    clause: ts.ImportClause,
+    context: lua.TransformationContext,
+    table: lua.Expression,
+    key: string,
+  ): lua.Statement[] {
     const names: ts.NamedImportBindings = Option.getOrThrow(
       Option.fromUndefinedOr(clause.namedBindings),
     )
@@ -178,7 +252,7 @@ export class TypeScriptToLuaCompiler {
         context,
         names.name,
         lua.createTableExpression([
-          lua.createTableFieldExpression(table, lua.createStringLiteral('assets')),
+          lua.createTableFieldExpression(table, lua.createStringLiteral(key)),
         ]),
       )
     return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] =>

@@ -13,6 +13,8 @@ const files = git(
   tree,
   '--',
   '.maker/check',
+  '.maker/build',
+  'assets',
   '.maker/types',
   'src',
   'bin',
