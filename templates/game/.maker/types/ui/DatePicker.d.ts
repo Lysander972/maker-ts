@@ -1,5 +1,26 @@
 // Widgets/DatePicker.lua
-interface MakerDatePickerProps extends MakerWidgetProps {
+interface MakerDatePickerEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(picker: DatePicker, value: table) Value change callback
+  readonly onChange: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerDatePickerProps },
+    value: MakerDateSelection,
+  ) => void
+  // ---@field onOpen? fun(picker: DatePicker) Open callback
+  readonly onOpen: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerDatePickerProps },
+  ) => void
+  // ---@field onClose? fun(picker: DatePicker) Close callback
+  readonly onClose: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerDatePickerProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly DatePicker: MakerDatePickerEvents
+}
+interface MakerDatePickerProps extends MakerWidgetProps, MakerEventFields<MakerDatePickerEvents> {
   // ---@field prevIcon? string Previous-month glyph; nil keeps the built-in triangle
   readonly prevIcon?: string
   // ---@field nextIcon? string Next-month glyph; nil keeps the built-in triangle

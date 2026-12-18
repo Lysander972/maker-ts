@@ -1,5 +1,16 @@
 // Widgets/Checkbox.lua
-interface MakerCheckboxProps extends MakerWidgetProps {
+interface MakerCheckboxEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Checkbox, checked: boolean) Change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerCheckboxProps },
+    checked: boolean,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Checkbox: MakerCheckboxEvents
+}
+interface MakerCheckboxProps extends MakerWidgetProps, MakerEventFields<MakerCheckboxEvents> {
   readonly label?: string
   readonly checked?: boolean
   readonly disabled?: boolean

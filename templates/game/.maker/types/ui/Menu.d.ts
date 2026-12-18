@@ -1,5 +1,21 @@
 // Widgets/Menu.lua
-interface MakerMenuProps extends MakerWidgetProps {
+interface MakerMenuEvents extends MakerWidgetEvents {
+  // ---@field onItemClick? fun(self: Menu, item: MenuItem) Item click callback
+  readonly onItemClick: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerMenuProps },
+    item: MakerMenuItem,
+  ) => void
+  // ---@field onClose? fun(self: Menu) Close callback
+  readonly onClose: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerMenuProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Menu: MakerMenuEvents
+}
+interface MakerMenuProps extends MakerWidgetProps, MakerEventFields<MakerMenuEvents> {
   // ---@field headerBgColor? RGBAColor|string Header row background; omitted leaves it transparent.
   readonly headerBgColor?: readonly [number, number, number, number?] | string
   // ---@field headerFontSize? number Header row font size in points; defaults to 85% of item size.

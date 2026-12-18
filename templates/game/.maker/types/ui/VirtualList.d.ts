@@ -1,5 +1,17 @@
 // Components/VirtualList.lua
-interface MakerVirtualListProps extends MakerWidgetProps {
+interface MakerVirtualListEvents extends MakerWidgetEvents {
+  // ---@field onItemClick? fun(data: any, index: integer, widget: Widget) Item click callback
+  readonly onItemClick: (
+    this: void,
+    data: MakerUiData,
+    index: number,
+    widget: MakerRuntimeWidget,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly VirtualList: MakerVirtualListEvents
+}
+interface MakerVirtualListProps extends MakerWidgetProps, MakerEventFields<MakerVirtualListEvents> {
   // ---@field data? table Array of data items (default: empty)
   readonly data?: MakerUiTable
   // ---@field itemHeight number Height of each item row (required)

@@ -1,3 +1,4 @@
+/// <reference path="./ui/Events.d.ts" />
 /// <reference path="./ui/Accordion.d.ts" />
 /// <reference path="./ui/Alert.d.ts" />
 /// <reference path="./ui/Avatar.d.ts" />
@@ -79,7 +80,7 @@ interface MakerRuntimeLabel extends MakerRuntimeWidget {
 interface MakerRuntimeButton extends MakerRuntimeWidget {
   readonly props: MakerButtonProps
   SetText(text: string): this
-  OnEvent(name: 'click', callback: (this: void, button: MakerRuntimeButton) => void): void
+  OnEvent(name: 'click', callback: MakerButtonEvents['onClick']): void
   SetDisabled(disabled: boolean): void
   IsDisabled(): boolean
   OnClick(): void
@@ -92,7 +93,7 @@ interface MakerUiInstance {
 declare module 'maker/ui' {
   export const UI: {
     Init(this: void, options: { theme: string }): void
-    LoadJSON(this: void, page: MakerUiPage): MakerUiInstance
+    LoadJSON(this: void, page: MakerUiPage, handlers?: object): MakerUiInstance
     SetRoot(this: void, widget: MakerRuntimeWidget): void
   }
 }

@@ -102,7 +102,7 @@ Maker 工具链需求基线
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   Maker 组件属性、子节点规则、事件契约和 SDK 声明应以带版本的平台事实为依据，并支持编写时检查和生成产物验证。
+   Maker 组件属性、子节点规则、TSX 组件事件及其参数契约和 SDK 声明应以带版本的平台事实为依据，并支持编写时检查和生成产物验证。
 
 .. source:: TSX 编写体验评估
    :id: req-ui-author-format-evaluation-1
@@ -170,7 +170,7 @@ Maker 工具链需求基线
    :status: active
    :implements: impl-cli-runtime-workflows
 
-   test/acceptance-matrix.test.mjs 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件。生成工程运行三个工作流，验证监听重建和错误恢复。运行行为和截图由商店集成测试执行。
+   test/acceptance-matrix.test.mjs 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。运行行为和截图由商店集成测试执行。
 
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
@@ -727,14 +727,16 @@ UI 双向转换
 .. interpretation:: 对完整的作者工程执行类型检查
    :id: interpretation-author-types
    :status: active
-   :implements: req-author-types-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
+   :implements: req-author-types-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1, req-maker-ui-sdk-contracts-1
 
-   类型约束贯穿模块解析、页面导出、组件属性和 API 调用。只有标签语法解析或全组件共用任意属性字典时，拼错属性、错误值和不匹配的页面引用会逃过检查。
+   类型约束贯穿模块解析、页面导出、组件属性和 API 调用。组件事件引用须在 TSX 中可检查，页面加载时按该页面引用核对处理器及参数。只有标签语法解析或全组件共用任意属性字典时，拼错属性、错误值和不匹配的页面引用会逃过检查。
 
 .. design:: 以工程类型检查结果约束两类产物
    :id: dsn-author-types
    :status: approved
    :implements: interpretation-author-types, dsn-maker-ui-authoring-1, dsn-tsx-ui-json-lossless, dsn-typescript-lua-translation
+
+   按 UI 1.1.0 的 UILoader.expandPropValue 与 UI.LoadJSON 使用 ``onClick="$purchase"`` 和第二参数中的同名处理器。事件字段从组件回调签名派生，保留静态引用供 JSON 往返，控制器类型按页面生成。禁止将普通字符串用作回调。
 
    在同一 TypeScript 工程中解析 TS 和 TSX，按组件 schema 生成精确的属性、必填项、枚举、事件和子节点类型。对完整工程执行语义诊断后分别生成 Lua 和静态 UI。验收使用真实模块导入，合法页面应可供 TS 使用，错误 API 参数、未知组件属性、属性值类型错误及错误页面引用应在生成前定位到源码。
 
@@ -743,14 +745,14 @@ UI 双向转换
    :status: active
    :implements: dsn-author-types
 
-   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 按组件区分属性。UiTsxCompiler 反向生成默认导出。
+   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 按组件区分属性。StaticResources 从页面事件引用生成处理器契约，按加载页面检查参数。UiTsxCompiler 反向生成默认导出。
 
 .. verification:: 真实工作区的页面和 API 导入
    :id: verification-author-types
    :status: active
    :implements: impl-author-types
 
-   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。
+   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在商店运行中断言实际回调接收者和调用次数。
 
 .. source:: 支持文件的位置、组织与维护
    :id: req-support-files-source

@@ -1,5 +1,17 @@
 // Widgets/Stepper.lua
-interface MakerStepperProps extends MakerWidgetProps {
+interface MakerStepperEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Stepper, step: number) Step change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerStepperProps },
+    step: number,
+    oldStep: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Stepper: MakerStepperEvents
+}
+interface MakerStepperProps extends MakerWidgetProps, MakerEventFields<MakerStepperEvents> {
   readonly value?: number
   readonly min?: number
   readonly max?: number

@@ -1,5 +1,26 @@
 // Widgets/Chip.lua
-interface MakerChipProps extends MakerWidgetProps {
+interface MakerChipEvents extends MakerWidgetEvents {
+  // ---@field onDelete? fun(self: Chip) Delete callback
+  readonly onDelete: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerChipProps },
+  ) => void
+  // ---@field onRemove? fun(self: Chip) Alias for onDelete
+  readonly onRemove: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerChipProps },
+  ) => void
+  // ---@field onSelect? fun(self: Chip, selected: boolean) Selection callback
+  readonly onSelect: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerChipProps },
+    selected: boolean,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Chip: MakerChipEvents
+}
+interface MakerChipProps extends MakerWidgetProps, MakerEventFields<MakerChipEvents> {
   readonly text?: string
   readonly label?: string
   readonly variant?: 'primary' | 'secondary' | 'outline'

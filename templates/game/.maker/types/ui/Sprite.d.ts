@@ -1,5 +1,18 @@
 // Widgets/Sprite.lua
-interface MakerSpriteProps extends MakerWidgetProps {
+interface MakerSpriteEvents extends MakerWidgetEvents {
+  // ---@field onComplete? fun(animName: string) Called when non-looping animation ends
+  readonly onComplete: (this: void, animName: string) => void
+  // ---@field onLoop? fun(count: number) Called on each loop iteration
+  readonly onLoop: (this: void, count: number) => void
+  // ---@field onFrameChange? fun(frame: number, localFrame: number) Called on frame change
+  readonly onFrameChange: (this: void, frame: number, localFrame: number) => void
+  // ---@field onPlay? fun(name: string, prevName: string|nil) Called right after Play starts an animation — fired once the new animation's size/pivot/box are already updated, so GetCurrentAnimation/GetSourceSize/GetPivot/box read the NEW values (use it to re-layout on switch). name = animation now playing, prevName = previous (nil on first play). Fires on switch/restart, not on an ignored same-animation replay
+  readonly onPlay: (this: void, name: string, prevName: string | undefined) => void
+}
+interface MakerEventSchema {
+  readonly Sprite: MakerSpriteEvents
+}
+interface MakerSpriteProps extends MakerWidgetProps, MakerEventFields<MakerSpriteEvents> {
   // ---@field sheet? SpriteSheet|string A ready SpriteSheet (or path); takes priority over src. Mutually exclusive with src (if both given, src is ignored)
   readonly sheet?: string
   // ---@field src? string Single-atlas JSON path (auto-loads via cached SpriteSheet.Load). All animations in its `animations` array register as named animations — preferred layout

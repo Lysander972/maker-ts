@@ -16,7 +16,19 @@ interface MakerAccordionItem {
   // ---@field defaultExpanded? boolean Start expanded
   readonly defaultExpanded?: boolean
 }
-interface MakerAlertAction {
+interface MakerEventSchema {
+  readonly 'Alert.action': {
+    readonly onClick: (
+      this: void,
+      alert: MakerRuntimeWidget & { readonly props: MakerAlertProps },
+    ) => void
+  }
+  readonly 'Timeline.items': {
+    readonly onClick: (this: void, item: MakerTimelineItem, index: number) => void
+  }
+}
+interface MakerAlertAction extends MakerEventFields<MakerEventSchema['Alert.action']> {
+  // ---@field onClick? fun(alert: Alert) Action click callback
   // ---@field text string Action button text
   readonly text: string
 }
@@ -116,7 +128,8 @@ interface MakerTabItem {
   // ---@field disabled? boolean Is tab disabled
   readonly disabled?: boolean
 }
-interface MakerTimelineItem {
+interface MakerTimelineItem extends MakerEventFields<MakerEventSchema['Timeline.items']> {
+  // ---@field onClick? fun(item: TimelineItem, index: number) Item click callback
   // ---@field title? string Item title
   readonly title?: string
   // ---@field description? string Item description

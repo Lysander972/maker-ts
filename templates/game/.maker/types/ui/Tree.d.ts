@@ -1,5 +1,51 @@
 // Widgets/Tree.lua
-interface MakerTreeProps extends MakerWidgetProps {
+interface MakerTreeEvents extends MakerWidgetEvents {
+  // ---@field onSelect? fun(tree: Tree, selectedKeys: any[], node: TreeNode) Selection callback
+  readonly onSelect: (
+    this: void,
+    tree: MakerRuntimeWidget & { readonly props: MakerTreeProps },
+    selectedKeys: readonly MakerUiData[],
+    node: MakerTreeNode,
+  ) => void
+  // ---@field onCheck? fun(tree: Tree, checkedKeys: any[]) Check callback
+  readonly onCheck: (
+    this: void,
+    tree: MakerRuntimeWidget & { readonly props: MakerTreeProps },
+    checkedKeys: readonly MakerUiData[],
+  ) => void
+  // ---@field onExpand? fun(tree: Tree, key: any, node: TreeNode) Expand callback
+  readonly onExpand: (
+    this: void,
+    tree: MakerRuntimeWidget & { readonly props: MakerTreeProps },
+    key: MakerUiData,
+    node: MakerTreeNode,
+  ) => void
+  // ---@field onCollapse? fun(tree: Tree, key: any, node: TreeNode) Collapse callback
+  readonly onCollapse: (
+    this: void,
+    tree: MakerRuntimeWidget & { readonly props: MakerTreeProps },
+    key: MakerUiData,
+    node: MakerTreeNode,
+  ) => void
+  // ---@field onNodeClick? fun(tree: Tree, node: TreeNode, key: any) Node click callback
+  readonly onNodeClick: (
+    this: void,
+    tree: MakerRuntimeWidget & { readonly props: MakerTreeProps },
+    node: MakerTreeNode,
+    key: MakerUiData,
+  ) => void
+  // ---@field onNodeDoubleClick? fun(tree: Tree, node: TreeNode, key: any) Node double-click callback
+  readonly onNodeDoubleClick: (
+    this: void,
+    tree: MakerRuntimeWidget & { readonly props: MakerTreeProps },
+    node: MakerTreeNode,
+    key: MakerUiData,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Tree: MakerTreeEvents
+}
+interface MakerTreeProps extends MakerWidgetProps, MakerEventFields<MakerTreeEvents> {
   // ---@field branchTextColor? RGBAColor|string Unselected branch text; falls back to textColor.
   readonly branchTextColor?: readonly [number, number, number, number?] | string
   // ---@field branchFontWeight? string Branch font weight; falls back to fontWeight.

@@ -1,5 +1,41 @@
 // Widgets/FileUpload.lua
-interface MakerFileUploadProps extends MakerWidgetProps {
+interface MakerFileUploadEvents extends MakerWidgetEvents {
+  // ---@field onFileSelect? fun(upload: FileUpload, file: table) File selection callback
+  readonly onFileSelect: (
+    this: void,
+    upload: MakerRuntimeWidget & { readonly props: MakerFileUploadProps },
+    file: MakerUiTable,
+  ) => void
+  // ---@field onFileRemove? fun(upload: FileUpload, file: table) File removal callback
+  readonly onFileRemove: (
+    this: void,
+    upload: MakerRuntimeWidget & { readonly props: MakerFileUploadProps },
+    file: MakerUiTable,
+  ) => void
+  // ---@field onUploadProgress? fun(upload: FileUpload, file: table, progress: number) Progress callback
+  readonly onUploadProgress: (
+    this: void,
+    upload: MakerRuntimeWidget & { readonly props: MakerFileUploadProps },
+    file: MakerUiTable,
+    progress: number,
+  ) => void
+  // ---@field onUploadComplete? fun(upload: FileUpload, file: table) Upload complete callback
+  readonly onUploadComplete: (
+    this: void,
+    upload: MakerRuntimeWidget & { readonly props: MakerFileUploadProps },
+    file: MakerUiTable,
+  ) => void
+  // ---@field onError? fun(upload: FileUpload, message: string) Error callback
+  readonly onError: (
+    this: void,
+    upload: MakerRuntimeWidget & { readonly props: MakerFileUploadProps },
+    message: string,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly FileUpload: MakerFileUploadEvents
+}
+interface MakerFileUploadProps extends MakerWidgetProps, MakerEventFields<MakerFileUploadEvents> {
   // ---@field iconOffsetY? number Dropzone icon center offset from the zone center (default: -16).
   readonly iconOffsetY?: number
   // ---@field labelOffsetY? number Dropzone label offset from the zone center; omitted preserves legacy layout.

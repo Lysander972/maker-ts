@@ -1,5 +1,17 @@
 // Widgets/Tabs.lua
-interface MakerTabsProps extends MakerWidgetProps {
+interface MakerTabsEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Tabs, tabId: string|number, tab: TabItem?) Tab change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerTabsProps },
+    tabId: string | number,
+    tab: MakerTabItem | undefined,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Tabs: MakerTabsEvents
+}
+interface MakerTabsProps extends MakerWidgetProps, MakerEventFields<MakerTabsEvents> {
   // ---@field variantTabWidth? table Per-variant preferred horizontal tab width; shrinks to available space. Vertical headers use tabWidth.
   readonly variantTabWidth?: MakerUiTable
   // ---@field tabs? TabItem[] List of tabs

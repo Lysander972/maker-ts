@@ -1,5 +1,16 @@
 // Widgets/Toggle.lua
-interface MakerToggleProps extends MakerWidgetProps {
+interface MakerToggleEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Toggle, value: boolean) Change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerToggleProps },
+    value: boolean,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Toggle: MakerToggleEvents
+}
+interface MakerToggleProps extends MakerWidgetProps, MakerEventFields<MakerToggleEvents> {
   readonly label?: string
   readonly checked?: boolean
   readonly disabled?: boolean

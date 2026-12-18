@@ -1,5 +1,14 @@
 // Components/SkillTree.lua
-interface MakerSkillTreeProps extends MakerWidgetProps {
+interface MakerSkillTreeEvents extends MakerWidgetEvents {
+  // ---@field onNodeClick? fun(node: table) Callback when node is clicked
+  readonly onNodeClick: (this: void, node: MakerUiTable) => void
+  // ---@field onNodeUnlock? fun(node: table) Callback when trying to unlock a node
+  readonly onNodeUnlock: (this: void, node: MakerUiTable) => void
+}
+interface MakerEventSchema {
+  readonly SkillTree: MakerSkillTreeEvents
+}
+interface MakerSkillTreeProps extends MakerWidgetProps, MakerEventFields<MakerSkillTreeEvents> {
   // ---@field nodes? table[] Skill node data array (default: empty)
   readonly nodes?: ReadonlyArray<MakerUiTable>
   // ---@field nodeSize? number Node size in pixels (default: 64)

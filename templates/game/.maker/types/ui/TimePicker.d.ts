@@ -1,5 +1,26 @@
 // Widgets/TimePicker.lua
-interface MakerTimePickerProps extends MakerWidgetProps {
+interface MakerTimePickerEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(picker: TimePicker, value: table) Value change callback
+  readonly onChange: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerTimePickerProps },
+    value: MakerTime | undefined,
+  ) => void
+  // ---@field onOpen? fun(picker: TimePicker) Open callback
+  readonly onOpen: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerTimePickerProps },
+  ) => void
+  // ---@field onClose? fun(picker: TimePicker) Close callback
+  readonly onClose: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerTimePickerProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly TimePicker: MakerTimePickerEvents
+}
+interface MakerTimePickerProps extends MakerWidgetProps, MakerEventFields<MakerTimePickerEvents> {
   // ---@field fieldBorderRadius? number|table Trigger corner sizes in logical pixels
   readonly fieldBorderRadius?: number | MakerUiTable
   // ---@field popupBorderRadius? number|table Popup corner sizes in logical pixels

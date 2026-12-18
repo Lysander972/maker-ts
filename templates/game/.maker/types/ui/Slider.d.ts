@@ -1,5 +1,22 @@
 // Widgets/Slider.lua
-interface MakerSliderProps extends MakerWidgetProps {
+interface MakerSliderEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Slider, value: number) Change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerSliderProps },
+    value: number,
+  ) => void
+  // ---@field onChangeEnd? fun(self: Slider, value: number) Change end callback
+  readonly onChangeEnd: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerSliderProps },
+    value: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Slider: MakerSliderEvents
+}
+interface MakerSliderProps extends MakerWidgetProps, MakerEventFields<MakerSliderEvents> {
   readonly value?: number
   readonly min?: number
   readonly max?: number

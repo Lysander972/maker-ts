@@ -1,5 +1,17 @@
 // Widgets/Timeline.lua
-interface MakerTimelineProps extends MakerWidgetProps {
+interface MakerTimelineEvents extends MakerWidgetEvents {
+  // ---@field onItemClick? fun(timeline: Timeline, item: TimelineItem, index: number) Item click callback
+  readonly onItemClick: (
+    this: void,
+    timeline: MakerRuntimeWidget & { readonly props: MakerTimelineProps },
+    item: MakerTimelineItem,
+    index: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Timeline: MakerTimelineEvents
+}
+interface MakerTimelineProps extends MakerWidgetProps, MakerEventFields<MakerTimelineEvents> {
   // ---@field items? TimelineItem[] Timeline items array
   readonly items?: ReadonlyArray<MakerTimelineItem>
   // ---@field size? string "sm" | "md" | "lg" (default: "md")

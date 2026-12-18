@@ -1,5 +1,12 @@
 // Widgets/Button.lua
-interface MakerButtonProps extends MakerWidgetProps {
+interface MakerButtonEvents extends Omit<MakerWidgetEvents, 'onClick'> {
+  // ---@field onClick? fun(self: Button, event?: PointerEvent) Click callback; self is this button
+  readonly onClick: (this: void, self: MakerRuntimeButton, event?: MakerPointerEvent) => void
+}
+interface MakerEventSchema {
+  readonly Button: MakerButtonEvents
+}
+interface MakerButtonProps extends MakerWidgetProps, MakerEventFields<MakerButtonEvents> {
   readonly text?: string
   readonly fontSize?: number
   readonly fontFamily?: string

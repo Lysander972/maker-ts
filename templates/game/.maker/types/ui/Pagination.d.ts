@@ -1,5 +1,16 @@
 // Widgets/Pagination.lua
-interface MakerPaginationProps extends MakerWidgetProps {
+interface MakerPaginationEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(pagination: Pagination, page: number) Page change callback
+  readonly onChange: (
+    this: void,
+    pagination: MakerRuntimeWidget & { readonly props: MakerPaginationProps },
+    page: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Pagination: MakerPaginationEvents
+}
+interface MakerPaginationProps extends MakerWidgetProps, MakerEventFields<MakerPaginationEvents> {
   readonly current?: number
   readonly total?: number
   readonly disabled?: boolean

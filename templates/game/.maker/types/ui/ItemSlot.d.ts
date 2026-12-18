@@ -1,5 +1,16 @@
 // Components/ItemSlot.lua
-interface MakerItemSlotProps extends MakerWidgetProps {
+interface MakerItemSlotEvents extends MakerWidgetEvents {
+  // ---@field onSlotClick? fun(slot: ItemSlot, item: table) Click callback
+  readonly onSlotClick: (
+    this: void,
+    slot: MakerRuntimeWidget & { readonly props: MakerItemSlotProps },
+    item: MakerUiTable,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly ItemSlot: MakerItemSlotEvents
+}
+interface MakerItemSlotProps extends MakerWidgetProps, MakerEventFields<MakerItemSlotEvents> {
   // ---@field slotId string|number Unique slot identifier
   readonly slotId: string | number
   // ---@field slotCategory? string Slot category: "equipment" or "inventory" (default: "inventory")

@@ -5,12 +5,13 @@
     "check": {
       "command": "pnpm run test:static",
       "runner": "ubuntu-latest",
-      "trigger": "push / pull_request"
+      "trigger": ["push", "pull_request"]
     },
     "maker-runtime": {
       "command": "pnpm run test:author-flow",
       "runner": ["self-hosted", "Windows", "maker-runtime"],
-      "trigger": "push main"
+      "trigger": ["push"],
+      "condition": "github.event_name == 'push' && github.ref == 'refs/heads/main'"
     }
   },
   "suites": [
@@ -41,7 +42,7 @@
       "file": "test/compiler.test.mjs",
       "job": "check",
       "needs": ["verification-typescript-lua-translation", "verification-author-types"],
-      "behavior": "Lua 5.1、接收者、参数与类型"
+      "behavior": "Lua 5.1、接收者、TSX 事件引用与页面处理器参数"
     },
     {
       "file": "test/sdk.test.mjs",
@@ -67,7 +68,7 @@
         "verification-maker-store-sample",
         "verification-cli-runtime-workflows"
       ],
-      "behavior": "新工程、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图"
+      "behavior": "新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图"
     }
   ]
 }

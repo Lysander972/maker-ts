@@ -1,5 +1,26 @@
 // Widgets/ColorPicker.lua
-interface MakerColorPickerProps extends MakerWidgetProps {
+interface MakerColorPickerEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(picker: ColorPicker, value: table) Value change callback
+  readonly onChange: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerColorPickerProps },
+    value: MakerColor,
+  ) => void
+  // ---@field onOpen? fun(picker: ColorPicker) Open callback
+  readonly onOpen: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerColorPickerProps },
+  ) => void
+  // ---@field onClose? fun(picker: ColorPicker) Close callback
+  readonly onClose: (
+    this: void,
+    picker: MakerRuntimeWidget & { readonly props: MakerColorPickerProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly ColorPicker: MakerColorPickerEvents
+}
+interface MakerColorPickerProps extends MakerWidgetProps, MakerEventFields<MakerColorPickerEvents> {
   // ---@field fieldCornerShape? "round"|"bevel" Trigger contour; does not affect the SV area
   readonly fieldCornerShape?: 'round' | 'bevel'
   // ---@field fieldBorderRadius? number|table Trigger corner sizes in logical pixels

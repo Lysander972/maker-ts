@@ -2,7 +2,7 @@
 
 在已用 `maker:init` 绑定的空工程中，把本例的 `src/` 和 `assets/` 内容分别复制到工程同名目录，把 `scripts/store-state.lua` 放入 `build-artifacts/scripts/`。这会替换空工程的入口。
 
-Lua 维护商品名称和余额，TS 通过 `maker/native/store-state` 引用声明，绑定 TSX 页面的购买事件。启动时触发两次购买，第二次点击应被禁用。价格为 30。
+Lua 维护商品名称和余额，TS 通过 `maker/native/store-state` 引用声明，TSX 页面用 `onClick="$purchase"` 引用购买处理器。`UI.LoadJSON(shop, handlers)` 加载页面时将引用展开为回调，`MakerPageEvents` 约束处理器名称与参数。启动时触发两次购买，第二次点击应被禁用。价格为 30。
 
 1. 运行 `pnpm run typecheck`、`pnpm run check` 和 `pnpm run build`。
 2. 保留 `assets/data/balance.txt` 中的 20，运行 `pnpm run verify --expect STORE_ASSERT_INSUFFICIENT`。页面应显示余额 20、余额不足提示和禁用按钮。

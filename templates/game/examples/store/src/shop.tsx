@@ -12,7 +12,7 @@ export default (
     <Caption id="title" />
     <Label id="balance" text="20 coins" fontSize={24} />
     <Label id="status" text="Tap Buy to check your balance." />
-    <Button id="buy" text={assets['data/price.txt']} />
+    <Button id="buy" onClick="$purchase" text={assets['data/price.txt']} />
     <Label visible={false} text="data/price.txt" />
     <Label id="product" width="100%" fontSize={18} whiteSpace="normal" wordBreak="break-word" />
   </Panel>

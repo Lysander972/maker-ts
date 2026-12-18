@@ -1,5 +1,14 @@
 // Widgets/RichText.lua
-interface MakerRichTextProps extends MakerWidgetProps {
+interface MakerRichTextEvents extends MakerWidgetEvents {
+  // ---@field onLinkClick? fun(url: string, text: string) Link click callback
+  readonly onLinkClick: (this: void, url: string, text: string) => void
+  // ---@field onItemClick? fun(item: table, bounds: table) Item click callback
+  readonly onItemClick: (this: void, item: MakerUiTable, bounds: MakerUiTable) => void
+}
+interface MakerEventSchema {
+  readonly RichText: MakerRichTextEvents
+}
+interface MakerRichTextProps extends MakerWidgetProps, MakerEventFields<MakerRichTextEvents> {
   readonly text?: string
 
   // ---@field content? string Text content with tags

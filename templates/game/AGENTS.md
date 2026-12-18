@@ -22,3 +22,7 @@
 - 在 `.maker/verification/<运行 ID>/` 查看版本、哈希、日志、断言和截图。商店示例见 [examples/store](examples/store/README.md)。
 
 环境变量统一在 `.maker/environment.mjs` 注册，工具脚本按用途调用。禁止在其他文件直接读写环境变量或自行拼装子进程环境。
+
+## TSX 事件
+
+在 TSX 中写 `<Button id="buy" onClick="$purchase" />`。运行 `pnpm run typecheck` 后，使用生成的 `MakerPageEvents['ui/shop.ui.json']` 为处理器对象标注类型，将它作为 `UI.LoadJSON(shop, handlers)` 的第二个参数。Maker 会将静态引用展开为同名函数。回调参数按各组件的声明检查，按钮收到自身和可选指针事件，滑块变化收到自身和数值。完整示例见 `examples/store/src/`。

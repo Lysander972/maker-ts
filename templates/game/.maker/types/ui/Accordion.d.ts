@@ -1,5 +1,16 @@
 // Widgets/Accordion.lua
-interface MakerAccordionProps extends MakerWidgetProps {
+interface MakerAccordionEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Accordion, expandedItems: table) Expansion change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerAccordionProps },
+    expandedItems: readonly (string | number)[],
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Accordion: MakerAccordionEvents
+}
+interface MakerAccordionProps extends MakerWidgetProps, MakerEventFields<MakerAccordionEvents> {
   // ---@field items? AccordionItem[] Accordion items
   readonly items?: ReadonlyArray<MakerAccordionItem>
   // ---@field variant? string "default" | "outlined" | "separated" (default: "default")

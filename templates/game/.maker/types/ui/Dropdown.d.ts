@@ -1,5 +1,17 @@
 // Widgets/Dropdown.lua
-interface MakerDropdownProps extends MakerWidgetProps {
+interface MakerDropdownEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: Dropdown, value: any, option: DropdownOption) Change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerDropdownProps },
+    value: MakerUiData,
+    option: MakerDropdownOption,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Dropdown: MakerDropdownEvents
+}
+interface MakerDropdownProps extends MakerWidgetProps, MakerEventFields<MakerDropdownEvents> {
   readonly value?: string
   readonly placeholder?: string
   readonly disabled?: boolean

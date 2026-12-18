@@ -1,5 +1,14 @@
 // Components/ChatWindow.lua
-interface MakerChatWindowProps extends MakerWidgetProps {
+interface MakerChatWindowEvents extends MakerWidgetEvents {
+  // ---@field onItemClick? fun(item: table) Item click callback
+  readonly onItemClick: (this: void, item: MakerUiTable) => void
+  // ---@field onLinkClick? fun(url: string, text: string) Link click callback
+  readonly onLinkClick: (this: void, url: string, text: string) => void
+}
+interface MakerEventSchema {
+  readonly ChatWindow: MakerChatWindowEvents
+}
+interface MakerChatWindowProps extends MakerWidgetProps, MakerEventFields<MakerChatWindowEvents> {
   // ---@field messages? table[] Initial messages
   readonly messages?: ReadonlyArray<MakerUiTable>
   // ---@field maxMessages? number Maximum messages to keep (default: 100)

@@ -1,5 +1,36 @@
 // Widgets/Table.lua
-interface MakerTableProps extends MakerWidgetProps {
+interface MakerTableEvents extends MakerWidgetEvents {
+  // ---@field onRowClick? fun(table: Table, row: table, index: number) Row click callback
+  readonly onRowClick: (
+    this: void,
+    table: MakerRuntimeWidget & { readonly props: MakerTableProps },
+    row: MakerUiTable,
+    index: number,
+  ) => void
+  // ---@field onRowSelect? fun(table: Table, selectedIndices: number[]) Row selection callback
+  readonly onRowSelect: (
+    this: void,
+    table: MakerRuntimeWidget & { readonly props: MakerTableProps },
+    selectedIndices: number[],
+  ) => void
+  // ---@field onSort? fun(table: Table, column: string, direction: string) Sort callback
+  readonly onSort: (
+    this: void,
+    table: MakerRuntimeWidget & { readonly props: MakerTableProps },
+    column: string,
+    direction: string,
+  ) => void
+  // ---@field onPageChange? fun(table: Table, page: number) Page change callback
+  readonly onPageChange: (
+    this: void,
+    table: MakerRuntimeWidget & { readonly props: MakerTableProps },
+    page: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Table: MakerTableEvents
+}
+interface MakerTableProps extends MakerWidgetProps, MakerEventFields<MakerTableEvents> {
   // ---@field columnTextColor? table Per-column default cell colors keyed by column key; values accept RGBA arrays or color strings.
   readonly columnTextColor?: MakerUiTable
   // ---@field columns? TableColumn[] Column definitions

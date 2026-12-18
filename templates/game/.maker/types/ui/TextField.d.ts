@@ -1,5 +1,32 @@
 // Widgets/TextField.lua
-interface MakerTextFieldProps extends MakerWidgetProps {
+interface MakerTextFieldEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(self: TextField, value: string) Value change callback
+  readonly onChange: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerTextFieldProps },
+    value: string,
+  ) => void
+  // ---@field onSubmit? fun(self: TextField, value: string) Submit callback (Enter key)
+  readonly onSubmit: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerTextFieldProps },
+    value: string,
+  ) => void
+  // ---@field onFocus? fun(self: TextField) Focus callback
+  readonly onFocus: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerTextFieldProps },
+  ) => void
+  // ---@field onBlur? fun(self: TextField) Blur callback
+  readonly onBlur: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerTextFieldProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly TextField: MakerTextFieldEvents
+}
+interface MakerTextFieldProps extends MakerWidgetProps, MakerEventFields<MakerTextFieldEvents> {
   readonly value?: string
   readonly placeholder?: string
   readonly fontSize?: number

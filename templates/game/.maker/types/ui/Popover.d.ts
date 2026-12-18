@@ -1,5 +1,21 @@
 // Widgets/Popover.lua
-interface MakerPopoverProps extends MakerWidgetProps, MakerContainer {
+interface MakerPopoverEvents extends MakerWidgetEvents {
+  // ---@field onOpen? fun(popover: Popover) Called when popover opens
+  readonly onOpen: (
+    this: void,
+    popover: MakerRuntimeWidget & { readonly props: MakerPopoverProps },
+  ) => void
+  // ---@field onClose? fun(popover: Popover) Called when popover closes
+  readonly onClose: (
+    this: void,
+    popover: MakerRuntimeWidget & { readonly props: MakerPopoverProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Popover: MakerPopoverEvents
+}
+interface MakerPopoverProps
+  extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerPopoverEvents> {
   readonly title?: string
   readonly message?: string
 

@@ -1,5 +1,16 @@
 // Widgets/Svg.lua
-interface MakerSvgProps extends MakerWidgetProps {
+interface MakerSvgEvents extends MakerWidgetEvents {
+  // ---@field onClick? fun(widget: Svg, event: PointerEvent)
+  readonly onClick: (
+    this: void,
+    widget: MakerRuntimeWidget & { readonly props: MakerSvgProps },
+    event?: MakerPointerEvent,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Svg: MakerSvgEvents
+}
+interface MakerSvgProps extends MakerWidgetProps, MakerEventFields<MakerSvgEvents> {
   // ---@field src? string Preloaded or explicitly downloaded SVG resource path.
   readonly src?: string
   // ---@field objectFit? "contain"|"cover"|"fill"|"none" Centered fitting; defaults to contain.

@@ -1,5 +1,31 @@
 // Widgets/Carousel.lua
-interface MakerCarouselProps extends MakerWidgetProps, MakerContainer {
+interface MakerCarouselEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(carousel: Carousel, index: number) Slide change callback
+  readonly onChange: (
+    this: void,
+    carousel: MakerRuntimeWidget & { readonly props: MakerCarouselProps },
+    index: number,
+  ) => void
+  // ---@field onSlideStart? fun(carousel: Carousel, from: number, to: number) Slide animation start callback
+  readonly onSlideStart: (
+    this: void,
+    carousel: MakerRuntimeWidget & { readonly props: MakerCarouselProps },
+    from: number,
+    to: number,
+  ) => void
+  // ---@field onSlideEnd? fun(carousel: Carousel, from: number, to: number) Slide animation end callback
+  readonly onSlideEnd: (
+    this: void,
+    carousel: MakerRuntimeWidget & { readonly props: MakerCarouselProps },
+    from: number,
+    to: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Carousel: MakerCarouselEvents
+}
+interface MakerCarouselProps
+  extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerCarouselEvents> {
   // ---@field items? table[] Carousel slide items array
   readonly items?: ReadonlyArray<MakerUiTable>
   // ---@field initialIndex? number Initial slide index (default: 1)

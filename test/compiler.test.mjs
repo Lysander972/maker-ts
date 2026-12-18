@@ -65,6 +65,57 @@ export class BonusCounter extends Counter {
   }
 })
 
+test('TSX events derive page-specific callback arguments and survive import', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(join(root, 'src'))
+  cpSync('templates/game/.maker/types', join(root, '.maker/types'), { recursive: true })
+  cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
+  writeFileSync(join(root, 'package.json'), '{"type":"module"}')
+  const file = join(root, 'src/form.tsx')
+  const source =
+    '<Panel onPointerDown="$point"><Slider onChange="$slide"/><Checkbox onChange="$toggle"/><TextField onSubmit="$send"/><Alert action={{text:"OK",onClick:"$accept"}}/><Timeline items={[{title:"Open",onClick:"$open"}]}/></Panel>'
+  writeFileSync(file, 'export default ' + source)
+  const main = join(root, 'src/main.ts')
+  const controller = `import {UI} from 'maker/ui'
+import form from './form.jsx'
+const handlers:MakerPageEvents['ui/form.ui.json']={
+ point:(event,widget)=>{void event.pointerId;void widget.props},
+ slide:(_slider,value:number)=>{void value},
+ toggle:(_checkbox,value:boolean)=>{void value},
+ send:(_input,value:string)=>{void value},
+ accept:alert=>{void alert.props},
+ open:(item,index)=>{void item.title;void index}
+}
+export const page=UI.LoadJSON(form,handlers)`
+  writeFileSync(main, controller)
+  const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
+  const build = new BuildCommand(compiler, root)
+  assert.equal(await build.run(['build']), 0)
+  const json = readFileSync(join(root, 'build-artifacts/assets/ui/form.ui.json'), 'utf8')
+  const ui = new UiTsxCompiler()
+  const roundtrip = ui.toTsx(json, 'form.ui.json')
+  writeFileSync(file, roundtrip)
+  assert.equal(await build.run(['typecheck']), 0)
+  assert.deepEqual(JSON.parse(ui.toJson(roundtrip, file)), JSON.parse(json))
+  for (const [from, to] of [
+    ['value:number', 'value:string'],
+    ['value:boolean', 'value:number'],
+    ['value:string', 'value:boolean'],
+    ['UI.LoadJSON(form,handlers)', 'UI.LoadJSON(form,{slide:handlers.slide})'],
+  ]) {
+    writeFileSync(main, controller.replace(from, to))
+    const report = build.read()
+    assert.ok(
+      report.errors.some(
+        (issue) => issue.file?.fileName.endsWith('main.ts') && [2322, 9002].includes(issue.code),
+      ),
+      from,
+    )
+  }
+  assert.throws(() => ui.toJson('export default <Button onClick="$bad:default"/>', file))
+})
+
 // @need verification: verification-author-types
 test('resolves typed TSX page imports and Maker value imports in a single project', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-page-'))

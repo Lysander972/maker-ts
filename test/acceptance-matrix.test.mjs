@@ -16,6 +16,11 @@ test('default suites, CI jobs and verification anchors agree', () => {
   assert.deepEqual(expand(scripts.test), matrix.suites.map((suite) => suite.file).sort())
   for (const [job, config] of Object.entries(matrix.jobs)) {
     const entry = workflow.jobs[job]
+    assert.equal(entry.if, config.condition)
+    const triggers = workflow.on.filter(
+      (event) => !entry.if || entry.if.includes("github.event_name == '" + event + "'"),
+    )
+    assert.deepEqual(triggers, config.trigger)
     assert.deepEqual(entry['runs-on'], config.runner)
     assert.ok(entry.steps.some((step) => step.run === config.command))
     assert.deepEqual(

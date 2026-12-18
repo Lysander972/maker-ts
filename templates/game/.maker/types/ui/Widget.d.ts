@@ -1,5 +1,84 @@
 // Core/Widget.lua
-interface MakerWidgetProps {
+interface MakerWidgetEvents {
+  // ---@field onPointerEnter? fun(event: PointerEvent, widget: Widget)
+  readonly onPointerEnter: (
+    this: void,
+    event: MakerPointerEvent,
+    widget: MakerRuntimeWidget,
+  ) => void
+  // ---@field onPointerLeave? fun(event: PointerEvent, widget: Widget)
+  readonly onPointerLeave: (
+    this: void,
+    event: MakerPointerEvent,
+    widget: MakerRuntimeWidget,
+  ) => void
+  // ---@field onPointerDown? fun(event: PointerEvent, widget: Widget)
+  readonly onPointerDown: (this: void, event: MakerPointerEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPointerUp? fun(event: PointerEvent, widget: Widget)
+  readonly onPointerUp: (this: void, event: MakerPointerEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPointerMove? fun(event: PointerEvent, widget: Widget)
+  readonly onPointerMove: (this: void, event: MakerPointerEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPointerCancel? fun(event: PointerEvent, widget: Widget)
+  readonly onPointerCancel: (
+    this: void,
+    event: MakerPointerEvent,
+    widget: MakerRuntimeWidget,
+  ) => void
+  // ---@field onClick? fun(widget: Widget, event?: PointerEvent)
+  readonly onClick: (this: void, widget: MakerRuntimeWidget, event?: MakerPointerEvent) => void
+  // ---@field onTap? fun(event: GestureEvent, widget: Widget)
+  readonly onTap: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onDoubleTap? fun(event: GestureEvent, widget: Widget)
+  readonly onDoubleTap: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onLongPress? fun(event: GestureEvent, widget: Widget)
+  readonly onLongPress: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onLongPressStart? fun(event: GestureEvent, widget: Widget)
+  readonly onLongPressStart: (
+    this: void,
+    event: MakerGestureEvent,
+    widget: MakerRuntimeWidget,
+  ) => void
+  // ---@field onLongPressEnd? fun(event: GestureEvent, widget: Widget)
+  readonly onLongPressEnd: (
+    this: void,
+    event: MakerGestureEvent,
+    widget: MakerRuntimeWidget,
+  ) => void
+  // ---@field onSwipe? fun(event: GestureEvent, widget: Widget)
+  readonly onSwipe: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onSwipeLeft? fun(event: GestureEvent, widget: Widget)
+  readonly onSwipeLeft: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onSwipeRight? fun(event: GestureEvent, widget: Widget)
+  readonly onSwipeRight: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onSwipeUp? fun(event: GestureEvent, widget: Widget)
+  readonly onSwipeUp: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onSwipeDown? fun(event: GestureEvent, widget: Widget)
+  readonly onSwipeDown: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPan? fun(event: GestureEvent, widget: Widget)
+  readonly onPan: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPanStart? fun(event: GestureEvent, widget: Widget)
+  readonly onPanStart: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPanMove? fun(event: GestureEvent, widget: Widget)
+  readonly onPanMove: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPanEnd? fun(event: GestureEvent, widget: Widget)
+  readonly onPanEnd: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPinch? fun(event: GestureEvent, widget: Widget)
+  readonly onPinch: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPinchStart? fun(event: GestureEvent, widget: Widget)
+  readonly onPinchStart: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPinchMove? fun(event: GestureEvent, widget: Widget)
+  readonly onPinchMove: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onPinchEnd? fun(event: GestureEvent, widget: Widget)
+  readonly onPinchEnd: (this: void, event: MakerGestureEvent, widget: MakerRuntimeWidget) => void
+  // ---@field onFocus? fun(widget: Widget)
+  readonly onFocus: (this: void, widget: MakerRuntimeWidget) => void
+  // ---@field onBlur? fun(widget: Widget)
+  readonly onBlur: (this: void, widget: MakerRuntimeWidget) => void
+}
+interface MakerEventSchema {
+  readonly Widget: MakerWidgetEvents
+}
+interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   readonly id?: string
   readonly visible?: boolean
   readonly width?: number | `${number}%` | 'auto'

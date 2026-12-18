@@ -9,7 +9,21 @@ export class Game {
   private constructor() {}
   public static start(): void {
     UI.Init({ theme: 'default-dark' })
-    const page: MakerUiInstance = UI.LoadJSON(shop)
+    let clicks: number = 0
+    const handlers: MakerPageEvents['ui/shop.ui.json'] = {
+      purchase: (sender: MakerRuntimeButton): void => {
+        if (sender !== button) return
+        clicks++
+        const result: PurchaseResult = store.Purchase(price)
+        sender.SetDisabled(true)
+        if (result === 'insufficient') status.SetText('Not enough coins.')
+        else {
+          balance.SetText(String(store.GetBalance()) + ' coins')
+          status.SetText('Purchase complete.')
+        }
+      },
+    }
+    const page: MakerUiInstance = UI.LoadJSON(shop, handlers)
     UI.SetRoot(page.GetRoot())
     const button: MakerRuntimeButton = page.Find('buy')
     const balance: MakerRuntimeLabel = page.Find('balance')
@@ -25,17 +39,6 @@ export class Game {
     product.SetText(store.GetProduct())
     button.SetText('Buy for ' + String(price) + ' coins')
     balance.SetText(String(store.GetBalance()) + ' coins')
-    let clicks: number = 0
-    button.OnEvent('click', (): void => {
-      clicks++
-      const result: PurchaseResult = store.Purchase(price)
-      button.SetDisabled(true)
-      if (result === 'insufficient') status.SetText('Not enough coins.')
-      else {
-        balance.SetText(String(store.GetBalance()) + ' coins')
-        status.SetText('Purchase complete.')
-      }
-    })
     button.OnClick()
     button.OnClick()
     if (clicks !== 1 || !button.IsDisabled() || price !== 30) return

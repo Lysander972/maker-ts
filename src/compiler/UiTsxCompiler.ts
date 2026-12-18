@@ -199,6 +199,7 @@ export class UiTsxCompiler {
       )
         throw this.invalid(attr, '非法或重复属性')
       const value: z.util.JSONType = this.attribute(attr, ids.assets, path + '.' + attr.name.text)
+      this.checkEvent(attr, attr.name.text, value)
       if (attr.name.text === 'id') this.register(value, ids, attr)
       fields.set(attr.name.text, value)
     }
@@ -271,9 +272,20 @@ export class UiTsxCompiler {
         fields.has(property.name.text)
       )
         throw this.invalid(property, '需要唯一静态属性')
-      fields.set(property.name.text, this.literal(property.initializer))
+      const item: z.util.JSONType = this.literal(property.initializer)
+      this.checkEvent(property, property.name.text, item)
+      fields.set(property.name.text, item)
     }
     return Object.fromEntries(fields)
+  }
+  private checkEvent(node: ts.Node, key: string, value: z.util.JSONType): void {
+    if (
+      key.startsWith('on') &&
+      key.length > 2 &&
+      key.charAt(2) !== key.charAt(2).toLowerCase() &&
+      (typeof value !== 'string' || !value.startsWith('$') || !this.validName(value.slice(1)))
+    )
+      throw this.invalid(node, '事件引用须为 $处理器名')
   }
   private register(value: z.util.JSONType, ids: DocumentIds, node: ts.Node): void {
     if (typeof value !== 'string' || value.trim() === '' || ids.values.has(value))

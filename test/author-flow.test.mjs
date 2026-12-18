@@ -88,6 +88,7 @@ test('new author project keeps typed references across check, build, import and 
   luaparse.parse(lua, { luaVersion: '5.1' })
   const layout = () => JSON.parse(read('build-artifacts/assets/ui/shop.ui.json'))
   const first = layout()
+  assert.equal(first.children[3].onClick, '$purchase')
   assert.equal(first.children[3].text, 'data/price.txt')
   assert.equal(first.children[4].text, 'data/price.txt')
   command(['import', 'assets/ui/shop.ui.json'])
@@ -132,13 +133,10 @@ test('new author project keeps typed references across check, build, import and 
   writeFileSync(other, 'export default <Panel><Button id="buy" /></Panel>\n')
   for (const [file, original, token, invalid, reason] of [
     [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
-    [
-      main,
-      game,
-      "OnEvent('click', (): void",
-      "OnEvent('click', (wrong: number): void",
-      'MakerRuntimeButton',
-    ],
+    [main, game, 'sender: MakerRuntimeButton', 'sender: number', 'MakerRuntimeButton'],
+    [view, page, 'onClick="$purchase"', 'onChange="$purchase"', 'onChange'],
+    [view, page, 'onClick="$purchase"', 'onClick="purchase"', 'purchase'],
+    [main, game, 'UI.LoadJSON(shop, handlers)', 'UI.LoadJSON(shop)', '事件处理器缺失'],
     [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
     [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
   ]) {

@@ -1,5 +1,30 @@
 // Widgets/Calendar.lua
-interface MakerCalendarProps extends MakerWidgetProps {
+interface MakerCalendarEvents extends MakerWidgetEvents {
+  // ---@field onDateSelect? fun(calendar: Calendar, date: table) Date selection callback
+  readonly onDateSelect: (
+    this: void,
+    calendar: MakerRuntimeWidget & { readonly props: MakerCalendarProps },
+    date: MakerDate,
+  ) => void
+  // ---@field onMonthChange? fun(calendar: Calendar, year: number, month: number) Month change callback
+  readonly onMonthChange: (
+    this: void,
+    calendar: MakerRuntimeWidget & { readonly props: MakerCalendarProps },
+    year: number,
+    month: number,
+  ) => void
+  // ---@field onEventClick? fun(calendar: Calendar, events: table[], date: table) Event click callback
+  readonly onEventClick: (
+    this: void,
+    calendar: MakerRuntimeWidget & { readonly props: MakerCalendarProps },
+    events: readonly MakerUiTable[],
+    date: MakerDate,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Calendar: MakerCalendarEvents
+}
+interface MakerCalendarProps extends MakerWidgetProps, MakerEventFields<MakerCalendarEvents> {
   // ---@field prevIcon? string Previous-month glyph; nil keeps the built-in triangle
   readonly prevIcon?: string
   // ---@field nextIcon? string Next-month glyph; nil keeps the built-in triangle

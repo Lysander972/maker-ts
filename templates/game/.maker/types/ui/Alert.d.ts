@@ -1,5 +1,15 @@
 // Widgets/Alert.lua
-interface MakerAlertProps extends MakerWidgetProps {
+interface MakerAlertEvents extends MakerWidgetEvents {
+  // ---@field onClose? fun(self: Alert) Close callback
+  readonly onClose: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerAlertProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Alert: MakerAlertEvents
+}
+interface MakerAlertProps extends MakerWidgetProps, MakerEventFields<MakerAlertEvents> {
   readonly title?: string
   readonly message?: string
   readonly variant?: 'primary' | 'secondary' | 'danger' | 'success'

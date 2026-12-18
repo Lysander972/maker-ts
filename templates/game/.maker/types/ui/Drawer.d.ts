@@ -1,5 +1,27 @@
 // Widgets/Drawer.lua
-interface MakerDrawerProps extends MakerWidgetProps, MakerContainer {
+interface MakerDrawerEvents extends MakerWidgetEvents {
+  // ---@field onOpen? fun(drawer: Drawer) Called when drawer opens
+  readonly onOpen: (
+    this: void,
+    drawer: MakerRuntimeWidget & { readonly props: MakerDrawerProps },
+  ) => void
+  // ---@field onClose? fun(drawer: Drawer) Called when drawer closes
+  readonly onClose: (
+    this: void,
+    drawer: MakerRuntimeWidget & { readonly props: MakerDrawerProps },
+  ) => void
+  // ---@field onChange? fun(drawer: Drawer, isOpen: boolean) Called when open state changes
+  readonly onChange: (
+    this: void,
+    drawer: MakerRuntimeWidget & { readonly props: MakerDrawerProps },
+    isOpen: boolean,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Drawer: MakerDrawerEvents
+}
+interface MakerDrawerProps
+  extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerDrawerEvents> {
   // ---@field closeIcon? string Optional close glyph; nil keeps the built-in X
   readonly closeIcon?: string
   // ---@field closeIconSize? number Close glyph size in logical pixels

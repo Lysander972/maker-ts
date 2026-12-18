@@ -1,5 +1,22 @@
 // Widgets/Rating.lua
-interface MakerRatingProps extends MakerWidgetProps {
+interface MakerRatingEvents extends MakerWidgetEvents {
+  // ---@field onChange? fun(rating: Rating, value: number) Value change callback
+  readonly onChange: (
+    this: void,
+    rating: MakerRuntimeWidget & { readonly props: MakerRatingProps },
+    value: number,
+  ) => void
+  // ---@field onHover? fun(rating: Rating, value: number) Hover value callback
+  readonly onHover: (
+    this: void,
+    rating: MakerRuntimeWidget & { readonly props: MakerRatingProps },
+    value: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Rating: MakerRatingEvents
+}
+interface MakerRatingProps extends MakerWidgetProps, MakerEventFields<MakerRatingEvents> {
   readonly value?: number
   readonly max?: number
   readonly disabled?: boolean

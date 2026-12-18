@@ -1,5 +1,18 @@
 // Widgets/ScrollView.lua
-interface MakerScrollViewProps extends MakerWidgetProps, MakerContainer {
+interface MakerScrollViewEvents extends MakerWidgetEvents {
+  // ---@field onScroll? fun(self: ScrollView, scrollX: number, scrollY: number) Scroll callback
+  readonly onScroll: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerScrollViewProps },
+    scrollX: number,
+    scrollY: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly ScrollView: MakerScrollViewEvents
+}
+interface MakerScrollViewProps
+  extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerScrollViewEvents> {
   readonly scrollX?: boolean
   readonly scrollY?: boolean
   readonly showScrollbar?: boolean

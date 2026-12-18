@@ -1,5 +1,21 @@
 // Widgets/Modal.lua
-interface MakerModalProps extends MakerWidgetProps, MakerContainer {
+interface MakerModalEvents extends MakerWidgetEvents {
+  // ---@field onClose? fun(self: Modal) Close callback
+  readonly onClose: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerModalProps },
+  ) => void
+  // ---@field onOpen? fun(self: Modal) Open callback
+  readonly onOpen: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerModalProps },
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Modal: MakerModalEvents
+}
+interface MakerModalProps
+  extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerModalEvents> {
   readonly title?: string
   readonly message?: string
 

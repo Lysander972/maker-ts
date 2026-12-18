@@ -1,5 +1,28 @@
 // Widgets/List.lua
-interface MakerListProps extends MakerWidgetProps {
+interface MakerListEvents extends MakerWidgetEvents {
+  // ---@field onSelect? fun(self: List, selected: table|nil) Selection change callback
+  readonly onSelect: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerListProps },
+    selected: string | number | readonly (string | number)[] | undefined,
+  ) => void
+  // ---@field onItemClick? fun(self: List, item: UI.ListItemData) Item click callback
+  readonly onItemClick: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerListProps },
+    item: MakerListItemData,
+  ) => void
+  // ---@field onItemDoubleClick? fun(self: List, item: UI.ListItemData) Item double-click callback
+  readonly onItemDoubleClick: (
+    this: void,
+    self: MakerRuntimeWidget & { readonly props: MakerListProps },
+    item: MakerListItemData,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly List: MakerListEvents
+}
+interface MakerListProps extends MakerWidgetProps, MakerEventFields<MakerListEvents> {
   // ---@field itemSelectedFontWeight? string Selected enabled item font weight; defaults to fontWeight.
   readonly itemSelectedFontWeight?: string
   // ---@field items? UI.ListItemData[] List of items

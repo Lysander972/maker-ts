@@ -1,5 +1,17 @@
 // Widgets/Breadcrumb.lua
-interface MakerBreadcrumbProps extends MakerWidgetProps {
+interface MakerBreadcrumbEvents extends MakerWidgetEvents {
+  // ---@field onItemClick? fun(breadcrumb: Breadcrumb, item: table, index: number) Item click callback
+  readonly onItemClick: (
+    this: void,
+    breadcrumb: MakerRuntimeWidget & { readonly props: MakerBreadcrumbProps },
+    item: MakerUiTable,
+    index: number,
+  ) => void
+}
+interface MakerEventSchema {
+  readonly Breadcrumb: MakerBreadcrumbEvents
+}
+interface MakerBreadcrumbProps extends MakerWidgetProps, MakerEventFields<MakerBreadcrumbEvents> {
   // ---@field items? table[] Breadcrumb items array {label, icon, onClick}
   readonly items?: ReadonlyArray<MakerUiTable>
   // ---@field separator? string "slash" | "arrow" | "chevron" | "dot" | "dash" (default: "slash")
