@@ -37,7 +37,7 @@ export class StyleInspection {
     this.linter = new Linter({ cwd: root })
     const typedFiles: readonly string[] = files.filter(StyleInspection.isTypeScript)
     this.config = CodebaseConfiguration.create(
-      typedFiles.filter((file: string): boolean => !StyleInspection.isTest(file)),
+      typedFiles.filter((file: string): boolean => StyleInspection.isImplementation(file)),
       files.filter(StyleInspection.isTest),
       { tsconfigRootDir: root, programs: [program] },
     )
@@ -47,9 +47,18 @@ export class StyleInspection {
     return ['.ts', '.tsx', '.mts', '.cts'].some((suffix: string): boolean => file.endsWith(suffix))
   }
 
+  private static isImplementation(file: string): boolean {
+    return (
+      !StyleInspection.isTest(file) &&
+      !['bin/', '.githooks/', '.maker/', 'templates/game/'].some((prefix: string): boolean =>
+        file.startsWith(prefix),
+      )
+    )
+  }
   private static isTest(this: void, file: string): boolean {
     return (
       file.startsWith('test/') ||
+      file.includes('/test/') ||
       file.startsWith('tests/') ||
       file.includes('.test.') ||
       file.includes('.spec.')
@@ -58,7 +67,7 @@ export class StyleInspection {
 
   public async inspect(source: ts.SourceFile): Promise<void> {
     const file: string = this.results.path(source.fileName)
-    const implementation: boolean = !StyleInspection.isTest(file)
+    const implementation: boolean = StyleInspection.isImplementation(file)
     const syntax: ts.SourceFile = ts.createSourceFile(
       file,
       source.text,
@@ -68,6 +77,9 @@ export class StyleInspection {
     const issues: string[] = [
       ...StructuralRules.check(syntax, implementation),
       ...UnionTypeRules.checkUnions(syntax, ''),
+      ...(!implementation && !StyleInspection.isTest(file)
+        ? StructuralRules.regexViolations(syntax)
+        : []),
     ]
     if (implementation) {
       this.texts.set(file, source.text)

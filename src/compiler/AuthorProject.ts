@@ -23,6 +23,7 @@ export class AuthorProject {
     return source
   }
   private readonly system: ts.System = ts.sys
+  /** @fallback 未指定 rootDir 时，以配置文件所在目录为源码根目录。 */
   public constructor(configFile: string) {
     const base: string = dirname(resolve(configFile))
     this.target = resolve(base, 'build-artifacts')

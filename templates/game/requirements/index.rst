@@ -16,4 +16,4 @@
    :id: GAME_ENTRY_TEST
    :implements: GAME_ENTRY_IMPL
 
-   test/main.test.mjs 调用入口并检查正常返回。
+   test/main.test.ts 调用入口并检查正常返回。

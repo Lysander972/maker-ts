@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
 
 // @need implementation: impl-cli-runtime-workflows
-function filesUnder(directory) {
+function filesUnder(directory: string) {
   if (!existsSync(directory)) return []
   return readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
@@ -13,14 +13,14 @@ function filesUnder(directory) {
     .sort()
 }
 
-function fingerprint(files, root) {
+function fingerprint(files: string[], root: string) {
   const hash = createHash('sha256')
   for (const file of files)
     hash.update(file.slice(root.length)).update('\0').update(readFileSync(file)).update('\0')
   return hash.digest('hex')
 }
 
-function jsonLines(output) {
+function jsonLines(output: string): { evidence_directory: string; text: string }[] {
   return output.split('\n').flatMap((line) => {
     try {
       return [JSON.parse(line)]
@@ -31,7 +31,7 @@ function jsonLines(output) {
 }
 
 // @need implementation: impl-cli-runtime-workflows
-export function runMakerRuntime([command, ...args]) {
+export function runMakerRuntime([command, ...args]: string[]) {
   const project = resolve('.')
   const target = resolve(project, 'build-artifacts')
   const binding = z

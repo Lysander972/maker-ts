@@ -48,6 +48,7 @@ export class BuildCommand {
   public read(): Project {
     const { result, ui }: AuthorAnalysis = this.analyze()
     return {
+      node: Option.none(),
       program: Option.some(result.program),
       errors: result.issues,
       projection: ui.issues.map((issue: UiIssue): Diagnostic => ({

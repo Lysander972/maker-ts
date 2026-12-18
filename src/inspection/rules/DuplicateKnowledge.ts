@@ -97,6 +97,9 @@ export class DuplicateKnowledge {
   }
 
   /** @fallback 枚举成员没有显式初始值时，保留声明节点以表明其值来自自动编号。 */
+  private static enumValue(this: void, member: ts.EnumMember): ts.Node {
+    return Option.getOrElse(Option.fromUndefinedOr(member.initializer), (): ts.Node => member)
+  }
   private static declaration(
     node: ts.Node,
   ): Option.Option<readonly [string, readonly ts.Node[], VocabularyKind]> {
@@ -105,9 +108,7 @@ export class DuplicateKnowledge {
     if (ts.isEnumDeclaration(node))
       return Option.some([
         node.name.text,
-        node.members.map((member: ts.EnumMember): ts.Node =>
-          Option.getOrElse(Option.fromUndefinedOr(member.initializer), (): ts.Node => member),
-        ),
+        node.members.map(DuplicateKnowledge.enumValue),
         VocabularyKind.Enum,
       ])
     if (

@@ -1,3 +1,4 @@
+import matrix from './acceptance-matrix.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
@@ -5,10 +6,9 @@ import { parse } from 'yaml'
 
 // @need verification: verification-acceptance-matrix
 test('default suites, CI jobs and verification anchors agree', () => {
-  const matrix = JSON.parse(readFileSync('test/acceptance-matrix.json', 'utf8'))
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
   const workflow = parse(readFileSync(matrix.ciEntrypoint, 'utf8'))
-  const expand = (script) =>
+  const expand = (script: string) =>
     globSync(script.split(' ').slice(3))
       .map((file) => file.replaceAll('\\', '/'))
       .sort()
@@ -16,15 +16,15 @@ test('default suites, CI jobs and verification anchors agree', () => {
   assert.deepEqual(expand(scripts.test), matrix.suites.map((suite) => suite.file).sort())
   for (const [job, config] of Object.entries(matrix.jobs)) {
     const entry = workflow.jobs[job]
-    assert.equal(entry.if, config.condition)
+    assert.equal(entry.if, 'condition' in config ? config.condition : undefined)
     const triggers = workflow.on.filter(
-      (event) => !entry.if || entry.if.includes("github.event_name == '" + event + "'"),
+      (event: string) => !entry.if || entry.if.includes("github.event_name == '" + event + "'"),
     )
     assert.deepEqual(triggers, config.trigger)
     assert.deepEqual(entry['runs-on'], config.runner)
-    assert.ok(entry.steps.some((step) => step.run === config.command))
+    assert.ok(entry.steps.some((step: { run?: string }) => step.run === config.command))
     assert.deepEqual(
-      expand(scripts[config.command.split(' ').at(-1)]),
+      expand(scripts[config.command.slice('pnpm run '.length)]),
       matrix.suites
         .filter((suite) => suite.job === job)
         .map((suite) => suite.file)

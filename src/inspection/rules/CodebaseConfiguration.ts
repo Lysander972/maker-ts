@@ -231,19 +231,35 @@ export class CodebaseConfiguration {
           reportUnusedInlineConfigs: 'error',
         },
       },
-      ...tseslint.configs.strictTypeChecked,
+      { plugins: { '@typescript-eslint': tseslint.plugin } },
+      ...tseslint.configs.strictTypeChecked.map((entry: Linter.Config): Linter.Config => ({
+        ...entry,
+        files: [...implementationRelativePaths],
+      })),
       {
         files: ['**/*.{ts,tsx,mts,cts}'],
         languageOptions: {
+          parser: tseslint.parser,
           parserOptions: {
             ...typeInformation,
           },
         },
       },
       {
-        files: ['**/*.{ts,tsx,mts,cts}'],
+        files: [...implementationRelativePaths],
         plugins: { sonarjs, 'eslint-comments': eslintComments },
         rules,
+      },
+      {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        rules: {
+          '@typescript-eslint/no-explicit-any': 'error',
+          '@typescript-eslint/ban-ts-comment': [
+            'error',
+            { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true },
+          ],
+          'no-var': 'error',
+        },
       },
       CodebaseConfiguration.production(implementationRelativePaths),
       {
@@ -287,7 +303,7 @@ export class CodebaseConfiguration {
         },
       },
       {
-        files: ['.maker/environment.mjs', 'templates/game/.maker/environment.mjs'],
+        files: ['.maker/environment.ts', 'templates/game/.maker/environment.ts'],
         rules: { 'maker-process/environment': 'off' },
       },
       {

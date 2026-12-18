@@ -1,6 +1,9 @@
 import { watch } from 'node:fs'
 // @need implementation: impl-cli-runtime-workflows
-export async function runDevelopmentWatch(projectRoot, build) {
+export async function runDevelopmentWatch(
+  projectRoot: string,
+  build: { run(args: string[]): Promise<number> },
+) {
   async function rebuild() {
     try {
       return await build.run(['build'])
@@ -17,7 +20,7 @@ export async function runDevelopmentWatch(projectRoot, build) {
     if (file === 'tsconfig.json' || file.startsWith('src/') || file.startsWith('assets/'))
       scheduleBuild()
   })
-  let timer
+  let timer: Parameters<typeof clearTimeout>[0]
   let pending = false
   let running = false
   async function scheduleBuild() {
@@ -33,7 +36,7 @@ export async function runDevelopmentWatch(projectRoot, build) {
       running = false
     }, 120)
   }
-  await new Promise((resolve) => {
+  await new Promise<void>((resolve) => {
     function stop() {
       clearTimeout(timer)
       watcher.close()

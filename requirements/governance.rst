@@ -82,14 +82,14 @@
    :status: approved
    :implements: interpretation-governance-migration, design-governance-trace, impl-governance-checker
 
-   `test/check.test.mjs` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。
+   `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。
 
 .. verification:: 提交钩子不运行需求审计
    :id: test-audit-not-commit-gate
    :status: approved
    :implements: interpretation-governance-migration, design-audit-boundary
 
-   `.githooks/check-index.mjs` 只从暂存树运行 `maker-tool check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
+   `.githooks/check-index.ts` 只从暂存树运行 `maker-tool check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
 
 空值兜底检查
 ------------
@@ -98,35 +98,39 @@
    :id: req-fallback-source
    :status: approved
 
-   | 增强静态检查能力 把toolkit的fallback禁令加上 这个关键特性怎么坏了
+   fallback 必须显式登记。测试使用 TypeScript，禁止将实现或测试拆成 mjs 脚本绕过类型约束，检查与提交门禁必须拦截此类旁路。只有证实某处必须使用 .mjs 时，才将该文件列入白名单。
 
 .. interpretation:: 受管实现与测试逐处登记空值兜底
    :id: interpretation-fallback
    :status: active
    :implements: req-fallback-source
 
-   MK056 检查空值兜底。每个 ``??`` 或 ``??=`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
+   实现、测试、辅助模块与工程入口均使用 TypeScript 并接受类型检查，目录和文件名不产生豁免。MK056 检查空值兜底。每个 ``??``、``??=`` 或 ``Option.getOrElse`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
 
-.. design:: 脚本与 TypeScript 共用语法树规则
+   .mjs 例外须有可复现的技术依据，仅适用于已证实无法改用 TypeScript 的文件。
+
+.. design:: 检查登记和工程源码语言
    :id: design-fallback
    :status: approved
    :implements: interpretation-fallback
 
-   对检查服务收集的 JavaScript 脚本运行同一个 MK056 遍历，保留文件、行列和修正建议。已由 TypeScript 工程检查的文件只检查一次。
+   MK056 按所属函数核对登记，拒绝多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。生成工程的构建与检查模块共享 .maker/tool/src 目录以保留相对类型导入。
+
+   出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 MK056 检查。
 
 .. implementation:: 检查服务统一调度 MK056
    :id: impl-fallback
    :status: approved
    :implements: design-fallback
 
-   CheckService 分配文件，StyleInspection 调用 StructuralRules 中的空值兜底检查。
+   TypeScriptProject 枚举脚本并检查类型，CheckService 报告语言违规，两个提交钩子提取暂存脚本，StyleInspection 调用 StructuralRules 中的空值兜底检查。
 
 .. verification:: 通过检查服务和 CLI 验证 MK056
    :id: verification-fallback
    :status: approved
    :implements: impl-fallback, design-fallback
 
-   在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。
+   验证嵌套脚本、测试类型错误和多余登记被拦截。在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。
 
 Maker 检查器命名与代码归属
 --------------------------
@@ -164,7 +168,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: impl-maker-naming, design-maker-naming
 
-   test/check.test.mjs 对照 107 组样本的诊断编号与数量，验证含环依赖图的最短路径。test/sdk.test.mjs 核对项目检查器和提交钩子的诊断。
+   test/check.test.ts 对照 107 组样本的诊断编号与数量，验证含环依赖图的最短路径。test/sdk.test.ts 核对项目检查器和提交钩子的诊断。
 
 .. source:: 环境变量集中管理
    :id: req-environment-registry
@@ -191,7 +195,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-environment-registry
 
-   .maker/environment.mjs 统一环境变量和子进程策略。maker-process/environment 定位未授权访问。
+   .maker/environment.ts 统一环境变量和子进程策略。maker-process/environment 定位未授权访问。
 
 .. verification:: 环境隔离与旁路诊断
    :id: verification-environment-registry

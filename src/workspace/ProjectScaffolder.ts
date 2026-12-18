@@ -18,7 +18,7 @@ export class ProjectScaffolder {
       'pnpm-lock.yaml', // impl-pnpm
       'pnpm-workspace.yaml',
       'src/main.ts',
-      'test/main.test.mjs',
+      'test/main.test.ts',
       'requirements/index.rst',
       'AGENTS.md',
       '.agents/skills/maker-game-change/SKILL.md',
@@ -26,15 +26,15 @@ export class ProjectScaffolder {
       '.gitignore',
       '.gitattributes',
       '.github/workflows/check.yml',
-      'bin/maker-tool.mjs',
-      '.githooks/check-index.mjs',
+      'bin/maker-tool.ts',
       '.githooks/pre-commit',
       '.gitmodules',
       'tsconfig.json',
-      '.maker/initialize.mjs',
-      '.maker/environment.mjs',
-      '.maker/runtime.mjs',
-      '.maker/dev.mjs',
+      'tsconfig.node.json',
+      '.maker/initialize.ts',
+      '.maker/environment.ts',
+      '.maker/runtime.ts',
+      '.maker/dev.ts',
       ...[
         'README.md',
         'src/components/Caption.tsx',
@@ -47,7 +47,7 @@ export class ProjectScaffolder {
       ...readdirSync(new URL('../../templates/game/.maker/types/ui/', import.meta.url)).map(
         (file: string): string => '.maker/types/ui/' + file,
       ),
-      '.maker/sdk/bin.mjs',
+      '.maker/sdk/bin.ts',
     ],
     sdk: [
       'src/sdk/MakerApiFacts.ts',
@@ -89,6 +89,7 @@ export class ProjectScaffolder {
   public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
     const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
+      ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
       ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
@@ -102,8 +103,8 @@ export class ProjectScaffolder {
     }
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
     for (const path of this.files.sdk) files.set('.maker/sdk/' + path, this.read(path))
-    for (const path of this.files.checks) files.set('.maker/check/' + path, this.read(path))
-    for (const path of this.files.build) files.set('.maker/build/' + path, this.read(path))
+    for (const path of this.files.checks) files.set('.maker/tool/' + path, this.read(path))
+    for (const path of this.files.build) files.set('.maker/tool/' + path, this.read(path))
     return files
   }
   private read(path: string): string {

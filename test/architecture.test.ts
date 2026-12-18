@@ -1,4 +1,4 @@
-import { closeWorkspace } from './author-workspace.mjs'
+import { closeWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -16,11 +16,11 @@ test('the C4 graph matches source ownership and actual TypeScript imports', asyn
     mkdirSync(join(root, 'architecture'), { recursive: true })
     mkdirSync(join(root, 'src/alpha'), { recursive: true })
     mkdirSync(join(root, 'src/beta'), { recursive: true })
-    const model = (dependency) => `
+    const model = (dependency: string) => `
 specification { element system element container }
 model {
   maker = system 'Fixture' {
-    metadata { cliEntry 'bin/maker-tool.mjs' }
+    metadata { cliEntry 'bin/maker-tool.ts' }
     alpha = container 'Alpha' { metadata { sourcePath 'src/alpha' } }
     beta = container 'Beta' { metadata { sourcePath 'src/beta' } }
   }
@@ -44,7 +44,7 @@ views { view architecture { include * autoLayout LeftRight } }
     )
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ bin: { 'maker-tool': 'bin/maker-tool.mjs' } }),
+      JSON.stringify({ bin: { 'maker-tool': 'bin/maker-tool.ts' } }),
     )
     writeFileSync(join(root, 'architecture/model.c4'), model("maker.alpha -> maker.beta 'uses'"))
     writeFileSync(join(root, 'src/alpha/main.ts'), 'export const alpha = 1')
@@ -58,7 +58,7 @@ views { view architecture { include * autoLayout LeftRight } }
       join(root, 'package.json'),
       JSON.stringify({
         bin: {
-          'maker-tool': 'bin/maker-tool.mjs',
+          'maker-tool': 'bin/maker-tool.ts',
           'other-tool': 'bin/other.mjs',
         },
       }),
@@ -69,7 +69,7 @@ views { view architecture { include * autoLayout LeftRight } }
     )
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ bin: { 'maker-tool': 'bin/maker-tool.mjs' } }),
+      JSON.stringify({ bin: { 'maker-tool': 'bin/maker-tool.ts' } }),
     )
 
     const stale = await service.check(root)

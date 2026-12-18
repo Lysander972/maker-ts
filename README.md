@@ -28,7 +28,7 @@ Maker Tool 将 Maker API 整理成 TypeScript 类型声明，为 AI 提供一个
 pnpm install --frozen-lockfile
 New-Item -ItemType Directory -Path ../my-game
 Set-Location ../my-game
-node ../Maker/bin/maker-tool.mjs init
+node ../Maker/bin/maker-tool.ts init
 pnpm install --frozen-lockfile
 pnpm run check
 pnpm test

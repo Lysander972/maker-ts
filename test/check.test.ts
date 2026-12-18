@@ -1,5 +1,5 @@
-import { assertWorkspace, closeWorkspace } from './author-workspace.mjs'
-import { environment } from '../templates/game/.maker/environment.mjs'
+import { assertWorkspace, closeWorkspace } from './author-workspace.ts'
+import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,11 @@ import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject(), new CloneScanner())
 
-function project(t, files, compilerOptions = {}) {
+function project(
+  t: import('node:test').TestContext,
+  files: Record<string, string>,
+  compilerOptions = {},
+) {
   mkdirSync('.tmp', { recursive: true })
   const root = mkdtempSync(resolve('.tmp/check-'))
   t.after(() => closeWorkspace(root))
@@ -59,14 +63,14 @@ test('cyclic imports retain the shortest path to each reachable file', () => {
 
 test('structural checks match expected rule IDs and counts for all source examples', () => {
   assert.equal(samples.length, 107)
-  for (const [text, expected] of samples) {
+  for (const [text, expected] of samples as [string, string[]][]) {
     const source = ts.createSourceFile('src/sample.ts', text, ts.ScriptTarget.Latest, true)
     const results = [
       ...StructuralRules.check(source),
       ...UnionTypeRules.checkUnions(source, ''),
       ...UnionTypeRules.checkBoundaries(source, ''),
     ]
-    assert.deepEqual(results.map((item) => item.split(': ')[1].slice(0, 5)).sort(), expected, text)
+    assert.deepEqual(results.map((item) => item.split(': ')[1]!.slice(0, 5)).sort(), expected, text)
   }
 })
 
@@ -121,7 +125,7 @@ test('cycles, re-exports and Node imports retain the complete path', async (t) =
     ],
   )
   assert.ok(
-    diagnostics[1].message.endsWith(
+    diagnostics[1]!.message.endsWith(
       'src/inspection/main.ts → src/shared.ts → src/cli/run.ts → node:fs',
     ),
   )
@@ -146,7 +150,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -170,13 +174,13 @@ const text = 'RegExp(/foo/)'
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(
-    JSON.parse(cli.stdout)
-      .diagnostics.filter((d) => d.rule === 'MK035' || d.rule === 'MK036')
+    (JSON.parse(cli.stdout) as import('../src/inspection/CheckService.ts').CheckResult).diagnostics
+      .filter((d) => d.rule === 'MK035' || d.rule === 'MK036')
       .map((d) => [d.rule, d.file, d.line]),
     [
       ['MK035', 'config.cjs', 1],
@@ -217,13 +221,13 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(
-    JSON.parse(cli.stdout)
-      .diagnostics.filter((d) => d.rule === 'MK057')
+    (JSON.parse(cli.stdout) as import('../src/inspection/CheckService.ts').CheckResult).diagnostics
+      .filter((d) => d.rule === 'MK057')
       .map((d) => [d.file, d.line, d.column]),
     [
       ['src/model.ts', 3, 3],
@@ -261,10 +265,10 @@ function outer() {
   writeFileSync(join(root, 'config.cjs'), 'const text = "a ?? b"\nmodule.exports = a ?? b\n')
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.mjs', 'check', '--project', root, '--json'],
+    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
-  const report = JSON.parse(cli.stdout)
+  const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)
   assert.deepEqual(
     report.diagnostics.filter((d) => d.rule === 'MK056').map((d) => [d.file, d.line, d.column]),
     [
@@ -275,8 +279,31 @@ function outer() {
       ['test/sample.test.mjs', 8, 30],
     ],
   )
+  assert.deepEqual(
+    report.diagnostics.filter((d) => d.rule === 'MK058').map((d) => d.file),
+    ['config.cjs', 'src/sample.js', 'test/sample.test.mjs'],
+  )
   assert.equal(report.files, 4)
   assert.equal(cli.status, 1, cli.stderr)
+})
+
+// @need verification: verification-fallback
+test('nested scripts cannot escape the language gate and registrations must be used', async (t) => {
+  const root = project(t, {
+    'option.ts': 'function readOption(){return Option.getOrElse(value,()=>0)}\n',
+    'main.ts': '/** @fallback 缺失时使用默认名称。 */\nfunction read(){return "name"}\n',
+  })
+  mkdirSync(join(root, 'tools/deep'), { recursive: true })
+  writeFileSync(join(root, 'tools/deep/part.mjs'), 'export const part = 1\n')
+  const { diagnostics } = await service.check(root)
+  assert.deepEqual(
+    diagnostics.filter((d) => ['MK056', 'MK058'].includes(d.rule)).map((d) => [d.rule, d.file]),
+    [
+      ['MK056', 'src/main.ts'],
+      ['MK056', 'src/option.ts'],
+      ['MK058', 'tools/deep/part.mjs'],
+    ],
+  )
 })
 
 test('missing entry and missing config surface diagnostics', async (t) => {
@@ -284,10 +311,10 @@ test('missing entry and missing config surface diagnostics', async (t) => {
   assert.equal(
     (await service.check(root, Option.some('src/missing.ts'))).diagnostics.find(
       (d) => d.rule === 'MK004',
-    ).rule,
+    )?.rule,
     'MK004',
   )
-  assert.equal((await service.check(join(root, 'missing'))).diagnostics[0].rule, 'TS5083')
+  assert.equal((await service.check(join(root, 'missing'))).diagnostics[0]!.rule, 'TS5083')
 })
 
 test('all generic style gates run together on TypeScript and JavaScript sources', async (t) => {
@@ -388,7 +415,7 @@ test('environment access is restricted to the registry across author and tool fi
     { jsx: 'preserve' },
   )
   mkdirSync(join(root, '.maker'))
-  writeFileSync(join(root, '.maker/environment.mjs'), 'export const value = process.env.VALUE\n')
+  writeFileSync(join(root, '.maker/environment.ts'), 'export const value = process.env.VALUE\n')
   writeFileSync(join(root, '.maker/other.mjs'), 'const { env } = process\n')
   writeFileSync(join(root, 'entry.mjs'), "import { env as values } from 'node:process'\n")
   const { diagnostics } = await service.check(root)

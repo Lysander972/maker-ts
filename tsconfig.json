@@ -15,5 +15,13 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "bin/*.ts",
+    ".githooks/*.ts",
+    "templates/game/.maker/*.ts",
+    "templates/game/test/**/*.ts"
+  ],
+  "exclude": ["test/fixtures", "test/games"]
 }

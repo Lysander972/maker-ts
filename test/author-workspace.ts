@@ -6,43 +6,43 @@ import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 
 // @need verification: verification-author-flow
-const outputs = new Map()
+const outputs = new Map<string, Map<string, string>>()
 
-export function assertWorkspace(root) {
+export function assertWorkspace(root: string) {
   const expected = outputs.get(root)
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!entry.name.toLowerCase().endsWith('.lua') || entry.isDirectory()) continue
     const file = join(entry.parentPath, entry.name)
     const path = relative(root, file)
-    assert.ok(expected?.has(file), '独立 Lua 文件 ' + path)
+    assert.ok(expected && expected.has(file), '独立 Lua 文件 ' + path)
     assert.equal(readFileSync(file, 'utf8'), expected.get(file), 'Lua 内容与来源不符 ' + path)
   }
 }
 
-export function assertCompiledWorkspace(root) {
+export function assertCompiledWorkspace(root: string, requireOutputs = true) {
   const config = join(root, 'tsconfig.json')
   const project = new AuthorProject(config)
   const resources = new StaticResources(project)
   const result = new TypeScriptToLuaCompiler().compile(config, project, resources)
   assert.deepEqual(result.diagnostics, [])
-  const expected = new Map()
+  const expected = new Map<string, string>()
   for (const { path, contents } of result.files) {
     const file = resolve(path)
     const prefix =
       file === join(project.target, 'scripts/main.lua') ? resources.registrations() : ''
     expected.set(file, prefix + contents)
-    assert.equal(readFileSync(file, 'utf8'), expected.get(file), file)
+    if (requireOutputs) assert.equal(readFileSync(file, 'utf8'), expected.get(file), file)
   }
   outputs.set(root, expected)
   assertWorkspace(root)
 }
 
-export function recordMakerLibrary(root, reference) {
+export function recordMakerLibrary(root: string, reference: string) {
   const library = join(reference, 'urhox-libs')
-  for (const file of readdirSync(library, { recursive: true })) {
+  for (const file of readdirSync(library, { recursive: true, encoding: 'utf8' })) {
     if (file.toLowerCase().endsWith('.lua'))
       outputs
-        .get(root)
+        .get(root)!
         .set(
           join(root, 'build-artifacts/urhox-libs', file),
           readFileSync(join(library, file), 'utf8'),
@@ -50,7 +50,7 @@ export function recordMakerLibrary(root, reference) {
   }
 }
 
-export function closeWorkspace(root) {
+export function closeWorkspace(root: string) {
   try {
     assertWorkspace(root)
   } finally {

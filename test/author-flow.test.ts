@@ -1,4 +1,4 @@
-import { environment } from '../templates/game/.maker/environment.mjs'
+import { environment } from '../templates/game/.maker/environment.ts'
 import { createHash } from 'node:crypto'
 import { dirname, basename } from 'node:path'
 import { spawn, execFileSync } from 'node:child_process'
@@ -25,7 +25,7 @@ import {
   assertWorkspace,
   closeWorkspace,
   recordMakerLibrary,
-} from './author-workspace.mjs'
+} from './author-workspace.ts'
 
 function makerRuntimeInstallation() {
   const home = homedir()
@@ -45,10 +45,7 @@ function makerRuntimeInstallation() {
   return cli && runtime && existsSync(runtime) ? { cli, runtime } : undefined
 }
 
-// @need verification: verification-author-flow
-// @need verification: verification-maker-store-sample
-// @need verification: verification-cli-runtime-workflows
-test('new author project keeps typed references across check, build, import and runtime', async (t) => {
+function authorWorkspace(t: import('node:test').TestContext) {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/author-flow-'))
   t.after(() => closeWorkspace(cwd))
@@ -59,7 +56,7 @@ test('new author project keeps typed references across check, build, import and 
     ['/nologo', '/out:' + isolated, resolve('test/fixtures/IsolatedRuntime.cs')],
     { windowsHide: true },
   )
-  const invoke = (args, expected = 0) => {
+  const invoke = (args: string[], expected = 0) => {
     const result = spawnSync(
       args[1] === 'preview' ? isolated : process.execPath,
       [...(args[1] === 'preview' ? [process.execPath] : []), ...args],
@@ -72,9 +69,82 @@ test('new author project keeps typed references across check, build, import and 
     assert.equal(result.status, expected, result.stdout + result.stderr)
     return result.stdout + result.stderr
   }
-  const command = (args, expected) => invoke(['bin/maker-tool.mjs', ...args], expected)
-  const read = (file) => readFileSync(join(cwd, file), 'utf8')
-  invoke([resolve('bin/maker-tool.mjs'), 'init'])
+  const command = (args: string[], expected = 0) => invoke(['bin/maker-tool.ts', ...args], expected)
+  const read = (file: string) => readFileSync(join(cwd, file), 'utf8')
+  invoke([resolve('bin/maker-tool.ts'), 'init'])
+  return { cwd, read, command }
+}
+
+async function runtimeValidation(
+  t: import('node:test').TestContext,
+  cwd: string,
+  read: (file: string) => string,
+  command: ReturnType<typeof authorWorkspace>['command'],
+) {
+  const target = join(cwd, 'build-artifacts')
+  const maker = makerRuntimeInstallation()
+  assert.ok(maker, '默认验收需要本机 Maker CLI 与 Runtime')
+  const reference = resolve('workspaces/maker-empty')
+  recordMakerLibrary(cwd, reference)
+  for (const name of ['.maker-mcp/config.json', 'urhox-libs', '.maker/ai-dev-kit-version.json'])
+    cpSync(join(reference, name), join(target, name), { recursive: true })
+  const binding = JSON.parse(read('build-artifacts/.maker-mcp/config.json'))
+  writeFileSync(
+    join(cwd, 'maker.json'),
+    JSON.stringify({ cli: maker.cli, appId: String(binding.project_id) }),
+  )
+  const runtimeDir = mkdtempSync(resolve('.tmp/store-runtime-'))
+  t.after(() => rmSync(runtimeDir, { recursive: true, force: true }))
+  cpSync(dirname(maker.runtime), runtimeDir, {
+    recursive: true,
+    filter: (file) => !['User', 'logs'].includes(basename(file)),
+  })
+  const logo = join(runtimeDir, 'Res/Textures/LogoLarge.png')
+  if (!existsSync(logo)) {
+    const response = await fetch('https://tapcode-sce.spark.xd.com/src/web/src/LogoLarge.png')
+    const bytes = Buffer.from(await response.arrayBuffer())
+    assert.equal(
+      createHash('sha256').update(bytes).digest('hex'),
+      '5175132af157047ea5506640037754a468c686cf3909ea1bc04108a747594ec6',
+    )
+    mkdirSync(dirname(logo), { recursive: true })
+    writeFileSync(logo, bytes)
+  }
+  const runtime = join(runtimeDir, basename(maker.runtime))
+  const evidence = mkdtempSync(resolve('.tmp/maker-evidence-'))
+  t.diagnostic(evidence)
+  function validate(args: string[], marker: string, expected = 0) {
+    assertWorkspace(cwd)
+    const output = command([...args, '--scenario', marker, '--runtime', runtime], expected)
+    const directory = output.trim().split('证据位于 ').at(-1)!.split('\n')[0]!.trim()
+    const data = JSON.parse(readFileSync(join(directory, 'maker-evidence.json'), 'utf8'))
+    const report = JSON.parse(readFileSync(join(directory, 'result.json'), 'utf8')).report
+    assert.equal(report.result, 'PASS')
+    for (const phase of ['load', 'init', 'run']) assert.equal(report.phases[phase].result, 'PASS')
+    assert.equal(data.scenario, marker)
+    assert.equal(data.platform, process.platform)
+    assert.equal(data.sourceHash.length, 64)
+    assert.equal(data.artifactHash.length, 64)
+    assert.equal(
+      data.runtimeVersion,
+      JSON.parse(readFileSync(join(runtimeDir, 'build.json'), 'utf8')).version,
+    )
+    const entries = readFileSync(join(directory, 'runtime.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line).text)
+    assert.ok(entries.includes('[lua] INFO: ' + marker))
+    cpSync(directory, join(evidence, basename(directory)), { recursive: true })
+    return { data, directory }
+  }
+  return validate
+}
+
+// @need verification: verification-author-flow
+// @need verification: verification-maker-store-sample
+// @need verification: verification-cli-runtime-workflows
+test('new author project keeps typed references across check, build, import and runtime', async (t) => {
+  const { cwd, read, command } = authorWorkspace(t)
   cpSync(join(cwd, 'examples/store/src'), join(cwd, 'src'), { recursive: true })
   cpSync(join(cwd, 'examples/store/assets'), join(cwd, 'assets'), { recursive: true })
   const page = readFileSync(join(cwd, 'src/shop.tsx'), 'utf8')
@@ -110,15 +180,15 @@ test('new author project keeps typed references across check, build, import and 
   command(['build'])
   const second = mkdtempSync(resolve('.tmp/store-rebuild-'))
   t.after(() => closeWorkspace(second))
-  const runSecond = (...args) =>
+  const runSecond = (...args: string[]) =>
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
-  runSecond(resolve('bin/maker-tool.mjs'), 'init')
+  runSecond(resolve('bin/maker-tool.ts'), 'init')
   for (const folder of ['src', 'assets'])
     cpSync(join(second, 'examples/store', folder), join(second, folder), { recursive: true })
   assertWorkspace(second)
-  runSecond('bin/maker-tool.mjs', 'build')
+  runSecond('bin/maker-tool.ts', 'build')
   assertCompiledWorkspace(second)
-  function digest(root) {
+  function digest(root: string) {
     const hash = createHash('sha256')
     for (const dir of ['scripts', 'assets', '.project']) {
       const base = join(root, 'build-artifacts', dir)
@@ -141,12 +211,14 @@ test('new author project keeps typed references across check, build, import and 
     [main, game, 'UI.LoadJSON(shop, handlers)', 'UI.LoadJSON(shop)', '事件处理器缺失'],
     [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
     [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
-  ]) {
+  ] as const) {
     const changed = original.replace(token, invalid)
     assert.notEqual(changed, original)
     writeFileSync(file, changed)
     const report = JSON.parse(command(['check', '--json'], 1))
-    const issue = report.diagnostics.find((item) => item.message.includes(reason))
+    const issue = report.diagnostics.find(
+      (item: import('../src/inspection/Diagnostic.ts').Diagnostic) => item.message.includes(reason),
+    )
     assert.ok(issue, JSON.stringify(report))
     const location = basename(issue.file) + ':' + issue.line + ':' + issue.column
     for (const action of ['typecheck', 'build']) {
@@ -156,7 +228,7 @@ test('new author project keeps typed references across check, build, import and 
     writeFileSync(file, original)
   }
   rmSync(other)
-  const watcher = spawn(process.execPath, ['bin/maker-tool.mjs', 'dev'], { cwd, windowsHide: true })
+  const watcher = spawn(process.execPath, ['bin/maker-tool.ts', 'dev'], { cwd, windowsHide: true })
   let messages = ''
   watcher.stdout.on('data', (data) => {
     messages += data
@@ -164,7 +236,7 @@ test('new author project keeps typed references across check, build, import and 
   watcher.stderr.on('data', (data) => {
     messages += data
   })
-  async function waitForBuild(predicate) {
+  async function waitForBuild(predicate: () => boolean) {
     for (let attempt = 0; attempt < 300; attempt++) {
       if (predicate()) return
       await delay(100)
@@ -201,73 +273,19 @@ test('new author project keeps typed references across check, build, import and 
   writeFileSync(view, page)
   command(['build'])
   assertCompiledWorkspace(cwd)
-  const maker = makerRuntimeInstallation()
-  assert.ok(maker, '默认验收需要本机 Maker CLI 与 Runtime')
-  const reference = resolve('workspaces/maker-empty')
-  recordMakerLibrary(cwd, reference)
-  for (const name of ['.maker-mcp/config.json', 'urhox-libs', '.maker/ai-dev-kit-version.json'])
-    cpSync(join(reference, name), join(target, name), { recursive: true })
-  const binding = JSON.parse(read('build-artifacts/.maker-mcp/config.json'))
-  writeFileSync(
-    join(cwd, 'maker.json'),
-    JSON.stringify({ cli: maker.cli, appId: String(binding.project_id) }),
-  )
-  const runtimeDir = mkdtempSync(resolve('.tmp/store-runtime-'))
-  t.after(() => rmSync(runtimeDir, { recursive: true, force: true }))
-  cpSync(dirname(maker.runtime), runtimeDir, {
-    recursive: true,
-    filter: (file) => !['User', 'logs'].includes(basename(file)),
-  })
-  const logo = join(runtimeDir, 'Res/Textures/LogoLarge.png')
-  if (!existsSync(logo)) {
-    const response = await fetch('https://tapcode-sce.spark.xd.com/src/web/src/LogoLarge.png')
-    const bytes = Buffer.from(await response.arrayBuffer())
-    assert.equal(
-      createHash('sha256').update(bytes).digest('hex'),
-      '5175132af157047ea5506640037754a468c686cf3909ea1bc04108a747594ec6',
-    )
-    mkdirSync(dirname(logo), { recursive: true })
-    writeFileSync(logo, bytes)
-  }
-  const runtime = join(runtimeDir, basename(maker.runtime))
-  const evidence = mkdtempSync(resolve('.tmp/store-evidence-'))
-  t.diagnostic(evidence)
+  const validate = await runtimeValidation(t, cwd, read, command)
   const hashes = new Set()
-  function validate(args, marker, expected = 0) {
-    assertWorkspace(cwd)
-    const output = command([...args, '--scenario', marker, '--runtime', runtime], expected)
-    const directory = output.trim().split('证据位于 ').at(-1).split('\n')[0].trim()
-    const data = JSON.parse(readFileSync(join(directory, 'maker-evidence.json'), 'utf8'))
-    const report = JSON.parse(readFileSync(join(directory, 'result.json'), 'utf8')).report
-    assert.equal(report.result, 'PASS')
-    for (const phase of ['load', 'init', 'run']) assert.equal(report.phases[phase].result, 'PASS')
-    assert.equal(data.scenario, marker)
-    assert.equal(data.platform, process.platform)
-    assert.equal(data.sourceHash.length, 64)
-    assert.equal(data.artifactHash.length, 64)
-    assert.equal(
-      data.runtimeVersion,
-      JSON.parse(readFileSync(join(runtimeDir, 'build.json'), 'utf8')).version,
-    )
-    const entries = readFileSync(join(directory, 'runtime.log'), 'utf8')
-      .trim()
-      .split('\n')
-      .map((line) => JSON.parse(line).text)
-    assert.ok(entries.includes('[lua] INFO: ' + marker))
-    cpSync(directory, join(evidence, basename(directory)), { recursive: true })
-    return { data, directory }
-  }
   for (const [amount, marker] of [
     ['20', 'STORE_ASSERT_INSUFFICIENT'],
     ['100', 'STORE_ASSERT_PURCHASED'],
-  ]) {
+  ] as const) {
     writeFileSync(join(cwd, 'assets/data/balance.txt'), amount)
     const check = validate(['verify', '--expect', marker], marker)
     assert.deepEqual(check.data.missingMarkers, [])
     for (const [width, height] of [
       [390, 844],
       [320, 568],
-    ]) {
+    ] as const) {
       const { data, directory } = validate(
         [
           'preview',

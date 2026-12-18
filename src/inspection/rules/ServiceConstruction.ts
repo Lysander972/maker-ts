@@ -72,6 +72,7 @@ export class ServiceConstruction {
     return diagnostics
   }
 
+  /** @fallback 匿名类没有声明名，诊断中使用匿名类标识。 */
   private static violation(
     declaration: ts.ClassDeclaration,
     node: ts.NewExpression,

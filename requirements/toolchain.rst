@@ -257,7 +257,7 @@ Maker 工具链需求基线
    :status: active
    :implements: impl-maker-store-sample
 
-   默认 pnpm test 运行 test/author-flow.test.mjs。两个新工程都只复制 TS、TSX 和数据资源，由构建生成入口与商店状态脚本并比较产物。测试自动发现已安装的 Maker CLI 和 Runtime，不依赖环境变量。Runtime 不可用时测试失败并报告缺失安装。验证余额不足及购买成功断言。分别对 390×844、320×568 两种视口和两种商店状态收集 PNG，核对 PNG 尺寸、运行报告、来源与产物哈希。
+   默认 pnpm test 运行 test/author-flow.test.ts。两个新工程都只复制 TS、TSX 和数据资源，由构建生成入口与商店状态脚本并比较产物。测试自动发现已安装的 Maker CLI 和 Runtime，不依赖环境变量。Runtime 不可用时测试失败并报告缺失安装。验证余额不足及购买成功断言。分别对 390×844、320×568 两种视口和两种商店状态收集 PNG，核对 PNG 尺寸、运行报告、来源与产物哈希。
 
 .. implementation:: 生成工程运行工作流 CLI
    :id: impl-cli-runtime-workflows
@@ -271,7 +271,7 @@ Maker 工具链需求基线
    :status: active
    :implements: impl-cli-runtime-workflows
 
-   test/acceptance-matrix.test.mjs 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。运行行为和截图由商店集成测试执行。
+   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。运行行为和截图由商店集成测试执行。
 
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
@@ -651,7 +651,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: impl-sdk-init-maker, dsn-sdk-init-maker, req-cli-init-1, req-cli-sync-sdk-1
 
-   test/sdk.test.mjs 校验 TS 字面量静态读取和逐条比对、DTS 归属、白名单、格式、类型检查、Git 索引和迁移后命令。
+   test/sdk.test.ts 校验 TS 字面量静态读取和逐条比对、DTS 归属、白名单、格式、类型检查、Git 索引和迁移后命令。
 
 完整脚手架交付
 --------------
@@ -702,7 +702,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
-   test/sdk.test.mjs 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
+   test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
 转译阶段
 ---------------------
@@ -757,14 +757,14 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-maker-c4-architecture-source, req-layered-toolchain-1
 
-   build、check、init、sync-sdk 和 architecture 都从 bin/maker-tool.mjs 进入并由 Main 路由，不新增旁路启动脚本。LikeC4 C4 图定义源码容器、层级和允许依赖。架构自检解析图并对照 TypeScript 实际模块依赖，容器归属和依赖关系均由该图推导。
+   build、check、init、sync-sdk 和 architecture 都从 bin/maker-tool.ts 进入并由 Main 路由，不新增旁路启动脚本。LikeC4 C4 图定义源码容器、层级和允许依赖。架构自检解析图并对照 TypeScript 实际模块依赖，容器归属和依赖关系均由该图推导。
 
 .. design:: LikeC4 源码分层图与依赖边自检
    :id: dsn-maker-c4-architecture
    :status: approved
    :implements: interpretation-maker-c4-architecture, dsn-maker-modular-architecture-1, req-maker-c4-architecture-source
 
-   `architecture/model.c4` 是源码模块归属、唯一 CLI 入口和允许跨层依赖的唯一基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施容器，并以层标签排列视图。`check:architecture` 仍通过 `bin/maker-tool.mjs architecture` 启动；检查器解析 LikeC4 模型并核对项目 `bin` 唯一指向图中 `cliEntry`，随后要求每个 src 文件恰好归属一个容器、每个容器路径命中实际源码，并要求模型依赖边与 TypeScript 导入边一致。
+   `architecture/model.c4` 是源码模块归属、唯一 CLI 入口和允许跨层依赖的唯一基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施容器，并以层标签排列视图。`check:architecture` 仍通过 `bin/maker-tool.ts architecture` 启动；检查器解析 LikeC4 模型并核对项目 `bin` 唯一指向图中 `cliEntry`，随后要求每个 src 文件恰好归属一个容器、每个容器路径命中实际源码，并要求模型依赖边与 TypeScript 导入边一致。
 
 .. implementation:: 单一 CLI 分发和 C4 架构检查
    :id: impl-maker-c4-architecture
@@ -816,14 +816,14 @@ UI 双向转换
    :status: active
    :implements: dsn-tsx-ui-json-lossless, dsn-maker-workspace-mapping-1
 
-   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-tool.mjs`` 分派初始化、编译和导入。
+   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-tool.ts`` 分派初始化、编译和导入。
 
 .. verification:: UI 转译往返保持契约信息
    :id: verification-tsx-ui-json-roundtrip
    :status: active
    :implements: impl-tsx-ui-json-transpiler, dsn-tsx-ui-json-lossless
 
-   `test/ui-transpiler.test.mjs` 使用嵌套节点与自定义组件验证 TSX → `.ui.json` → TSX → `.ui.json` 的结构一致性，并验证非法组件名、动态属性、spread、畸形 TSX 与非法 JSON 节点均被拒绝。`test/sdk.test.mjs` 验证模板声明支持嵌套 TSX 类型检查。构建集成验证 Maker 子目录中的 `.ts`/`.tsx` 不进入编译输入，UI 产物固定映射到 Maker `assets/ui/`。
+   `test/ui-transpiler.test.ts` 使用嵌套节点与自定义组件验证 TSX → `.ui.json` → TSX → `.ui.json` 的结构一致性，并验证非法组件名、动态属性、spread、畸形 TSX 与非法 JSON 节点均被拒绝。`test/sdk.test.ts` 验证模板声明支持嵌套 TSX 类型检查。构建集成验证 Maker 子目录中的 `.ts`/`.tsx` 不进入编译输入，UI 产物固定映射到 Maker `assets/ui/`。
 
 .. source:: TS 与 TSX 共用精确类型契约
    :id: req-author-types-source
@@ -1000,4 +1000,4 @@ UI 双向转换
    :status: approved
    :implements: impl-pnpm, dsn-pnpm, req-pnpm
 
-   test/sdk.test.mjs 核对生成清单和两份包管理器约束，在工具仓库和生成项目中使用 pnpm 冻结安装并运行检查和测试。
+   test/sdk.test.ts 核对生成清单和两份包管理器约束，在工具仓库和生成项目中使用 pnpm 冻结安装并运行检查和测试。

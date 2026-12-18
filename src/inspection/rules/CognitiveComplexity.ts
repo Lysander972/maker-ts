@@ -43,7 +43,8 @@ export class CognitiveComplexity {
   })
   private readonly linter: Linter = new Linter()
 
-  /** @throws {CognitiveComplexityError} SonarJS 诊断无法映射到函数。 */
+  /** @throws {CognitiveComplexityError} SonarJS 诊断无法映射到函数。
+   * @fallback 新函数没有历史评分，以复杂度阈值作为上限。 */
   public check(source: ts.SourceFile, baseline: string): readonly Diagnostic[] {
     if (source.text === baseline) return []
     const current: readonly ComplexityFinding[] = this.findings(source)
@@ -119,6 +120,10 @@ export class CognitiveComplexity {
     })
   }
 
+  /** @fallback 同名函数首次出现前计数为零，序号从一开始。 */
+  private static nextOrdinal(counts: ReadonlyMap<string, number>, key: string): number {
+    return Option.getOrElse(Option.fromUndefinedOr(counts.get(key)), (): number => 0) + 1
+  }
   private static sites(source: ts.SourceFile): readonly FunctionSite[] {
     const sites: FunctionSite[] = []
     const counts: Map<string, number> = new Map()
@@ -131,8 +136,7 @@ export class CognitiveComplexity {
       if (Option.isSome(declaration)) {
         const label: string = CognitiveComplexity.functionName(declaration.value, source)
         const key: string = JSON.stringify([...scope, label])
-        const ordinal: number =
-          Option.getOrElse(Option.fromUndefinedOr(counts.get(key)), (): number => 0) + 1
+        const ordinal: number = CognitiveComplexity.nextOrdinal(counts, key)
         counts.set(key, ordinal)
         const nested: readonly string[] = [...scope, label + '#' + String(ordinal)]
         const start: number =

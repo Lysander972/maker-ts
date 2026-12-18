@@ -12,6 +12,7 @@ export interface CheckResult {
 }
 
 export interface Project {
+  readonly node: Option.Option<ts.Program>
   readonly program: Option.Option<ts.Program>
   readonly errors: readonly ts.Diagnostic[]
   readonly projection: readonly Diagnostic[]
@@ -42,12 +43,29 @@ export class CheckService {
     gameEntry: Option.Option<string> = Option.none(),
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
-    const { program, errors, projection }: Project = this.projects.read(root)
+    const { program, errors, projection, node }: Project = this.projects.read(root)
     results.findings.push(...projection)
     let files: number = 0
     for (const error of errors) results.compiler(error)
     if (Option.isSome(program)) {
       files = await this.inspect(root, program.value, results, gameEntry)
+    }
+    if (Option.isSome(node)) {
+      const entries: readonly string[] = node.value
+        .getRootFileNames()
+        .filter((file: string): boolean => !file.endsWith('.d.ts'))
+      const style: StyleInspection = new StyleInspection(
+        root,
+        node.value,
+        entries.map((file: string): string => results.path(file)),
+        [],
+        results,
+      )
+      for (const file of entries)
+        await style.inspect(
+          Option.getOrThrow(Option.fromUndefinedOr(node.value.getSourceFile(file))),
+        )
+      files += entries.length
     }
     results.findings.sort((a: Diagnostic, b: Diagnostic): number => {
       if (a.file !== b.file) return a.file.localeCompare(b.file)
@@ -101,6 +119,14 @@ export class CheckService {
     }
     // @need implementation: impl-fallback
     const scripts: Map<string, string> = new Map(this.projects.scripts(root))
+    for (const file of scripts.keys())
+      results.findings.push({
+        file,
+        line: 1,
+        column: 1,
+        rule: 'MK058',
+        message: '实现、测试与工程脚本必须使用 TypeScript，禁止以 JavaScript 绕过类型检查。',
+      })
     for (const file of files) scripts.delete(file)
     const style: StyleInspection = new StyleInspection(
       root,

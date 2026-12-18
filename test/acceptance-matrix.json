@@ -16,36 +16,37 @@
   },
   "suites": [
     {
-      "file": "test/acceptance-matrix.test.mjs",
+      "file": "test/acceptance-matrix.test.ts",
       "job": "check",
       "needs": ["verification-acceptance-matrix"],
       "behavior": "默认测试、CI 分工和需求锚点"
     },
     {
-      "file": "test/architecture.test.mjs",
+      "file": "test/architecture.test.ts",
       "job": "check",
       "needs": ["verification-maker-c4-architecture"],
       "behavior": "C4 模块依赖"
     },
     {
-      "file": "test/check.test.mjs",
+      "file": "test/check.test.ts",
       "job": "check",
       "needs": [
         "verification-maker-naming",
         "verification-check-diagnostics",
         "verification-regex-scripts",
+        "verification-fallback",
         "verification-environment-registry"
       ],
       "behavior": "工程诊断与检查规则"
     },
     {
-      "file": "test/compiler.test.mjs",
+      "file": "test/compiler.test.ts",
       "job": "check",
       "needs": ["verification-typescript-lua-translation", "verification-author-types"],
       "behavior": "Lua 5.1、接收者、TSX 事件引用与页面处理器参数"
     },
     {
-      "file": "test/sdk.test.mjs",
+      "file": "test/sdk.test.ts",
       "job": "check",
       "needs": [
         "verification-sdk-init-maker",
@@ -55,13 +56,13 @@
       "behavior": "声明生成、初始化和提交钩子"
     },
     {
-      "file": "test/ui-transpiler.test.mjs",
+      "file": "test/ui-transpiler.test.ts",
       "job": "check",
       "needs": ["verification-tsx-ui-json-roundtrip", "verification-author-projection"],
       "behavior": "静态 TSX、UI 往返、注册和资源投影"
     },
     {
-      "file": "test/author-flow.test.mjs",
+      "file": "test/author-flow.test.ts",
       "job": "maker-runtime",
       "needs": [
         "verification-author-flow",

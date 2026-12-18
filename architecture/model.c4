@@ -17,7 +17,7 @@ model {
 
   maker = system 'Maker Tool' {
     description '通过唯一 CLI 入口装配工具工作流；源码层级和模块依赖以本图为准。'
-    metadata { cliEntry 'bin/maker-tool.mjs' }
+    metadata { cliEntry 'bin/maker-tool.ts' }
 
     bootstrap = container '启动装配' {
       #composition

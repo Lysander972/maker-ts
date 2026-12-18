@@ -1,4 +1,4 @@
-import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.mjs'
+import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -12,7 +12,7 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
 // @need verification: verification-typescript-lua-translation
 const compiler = new TypeScriptToLuaCompiler()
 
-function configureProject(root) {
+function configureProject(root: string) {
   mkdirSync(join(root, 'build-artifacts'))
   const configPath = join(root, 'tsconfig.json')
   writeFileSync(
@@ -106,7 +106,7 @@ export const page=UI.LoadJSON(form,handlers)`
     ['value:boolean', 'value:number'],
     ['value:string', 'value:boolean'],
     ['UI.LoadJSON(form,handlers)', 'UI.LoadJSON(form,{slide:handlers.slide})'],
-  ]) {
+  ] as const) {
     writeFileSync(main, controller.replace(from, to))
     const report = build.read()
     assert.ok(
@@ -150,7 +150,7 @@ export const audio = GetAudio()`,
     const result = compiler.compile(config)
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
-    const output = result.files[0].contents
+    const output = result.files[0]!.contents
     luaparse.parse(output, { luaVersion: '5.1' })
     assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
     assert.ok(output.includes('_G.Vector3'), output)
@@ -158,6 +158,7 @@ export const audio = GetAudio()`,
     assert.ok(output.includes('GetAudio()'), output)
     assert.ok(!output.includes('require('), output)
     const [asset] = ui.compile(config).files
+    assert.ok(asset)
     assert.equal(resolve(asset.path), join(root, 'build-artifacts/assets/ui/pages/shop.ui.json'))
     assert.deepEqual(JSON.parse(asset.contents), JSON.parse(json))
     writeFileSync(
@@ -295,7 +296,9 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
     writeFileSync(output.path, output.contents + '\n')
     assert.throws(
       () => assertWorkspace(root),
-      (error) => error.message.startsWith('Lua 内容与来源不符 ' + relative(root, output.path)),
+      (error) =>
+        error instanceof Error &&
+        error.message.startsWith('Lua 内容与来源不符 ' + relative(root, output.path)),
     )
     writeFileSync(output.path, output.contents)
   } finally {

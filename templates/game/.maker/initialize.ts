@@ -1,11 +1,11 @@
-import { environment } from './environment.mjs'
+import { environment } from './environment.ts'
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 import { z } from 'zod'
 
 // @need implementation: impl-tsx-ui-json-transpiler
-export function initializeMaker([entry, ...selection]) {
+export function initializeMaker([entry, ...selection]: string[]) {
   const target = resolve('build-artifacts')
   const config = resolve('maker.json')
   const identity = z.strictObject({
@@ -34,15 +34,15 @@ export function initializeMaker([entry, ...selection]) {
     !(
       selection.length === 2 &&
       selection[0] === '--app-id' &&
-      selection[1].trim() &&
-      !selection[1].startsWith('-')
+      selection[1]!.trim() &&
+      !selection[1]!.startsWith('-')
     ) &&
     !(
       selection.length === 3 &&
       selection[0] === '--create' &&
       selection[1] === '--name' &&
-      selection[2].trim() &&
-      !selection[2].startsWith('-')
+      selection[2]!.trim() &&
+      !selection[2]!.startsWith('-')
     )
   ) {
     console.error('首次使用请指定 --app-id ID 或 --create --name 名称')
@@ -83,11 +83,12 @@ export function initializeMaker([entry, ...selection]) {
   )
   if (result.error) throw result.error
   const event = z.object({ step: z.string(), data: z.unknown() })
+  const app = z.object({ app_id: z.string().min(1) })
   let appId
   for (const line of result.stdout.split('\n').filter(Boolean)) {
     const { step, data } = event.parse(JSON.parse(line))
     if (step === 'app') {
-      const { app_id } = z.object({ app_id: z.string().min(1) }).parse(data)
+      const { app_id } = app.parse(data)
       if (selection[0] === '--app-id' && selection[1] !== app_id) {
         console.error('Maker 返回了不同项目')
         return 1

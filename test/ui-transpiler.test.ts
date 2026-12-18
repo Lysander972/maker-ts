@@ -1,4 +1,4 @@
-import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.mjs'
+import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
 import { cpSync, symlinkSync, renameSync } from 'node:fs'
 import luaparse from 'luaparse'
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { Main } from '../src/bootstrap/main.ts'
-import { initializeMaker } from '../templates/game/.maker/initialize.mjs'
+import { initializeMaker } from '../templates/game/.maker/initialize.ts'
 
 // @need verification: verification-tsx-ui-json-roundtrip
 test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
@@ -24,7 +24,7 @@ test('translates a TSX module into Maker JSON and preserves its tree on round tr
     const result = compiler.compile(join(root, 'tsconfig.json'))
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
-    const value = JSON.parse(result.files[0].contents)
+    const value = JSON.parse(result.files[0]!.contents)
     assert.deepEqual(value, {
       type: 'Panel',
       id: 'shop',
@@ -36,17 +36,17 @@ test('translates a TSX module into Maker JSON and preserves its tree on round tr
     })
     writeFileSync(
       join(root, 'src', 'shop.tsx'),
-      compiler.toTsx(result.files[0].contents, 'shop.ui.json'),
+      compiler.toTsx(result.files[0]!.contents, 'shop.ui.json'),
     )
     assert.deepEqual(
-      JSON.parse(compiler.compile(join(root, 'tsconfig.json')).files[0].contents),
+      JSON.parse(compiler.compile(join(root, 'tsconfig.json')).files[0]!.contents),
       value,
     )
     const duplicateId =
       'export default <Panel id="shop"><Label id="same" /><Label id="same" /></Panel>'
     assert.throws(
       () => compiler.toJson(duplicateId, 'duplicate.tsx'),
-      (error) => error.message.includes('id 必须是文档内唯一'),
+      (error) => error instanceof Error && error.message.includes('id 必须是文档内唯一'),
     )
   } finally {
     closeWorkspace(root)
@@ -226,16 +226,27 @@ export const view=shop`,
     )
     const lua = readFileSync('build-artifacts/scripts/main.lua', 'utf8')
     const tree = luaparse.parse(lua, { luaVersion: '5.1', encodingMode: 'x-user-defined' })
-    const registration = tree.body[1].expression
+    const call = tree.body[1]
+    assert.ok(call?.type === 'CallStatement' && call.expression.type === 'CallExpression')
+    const registration = call.expression
+    assert.equal(registration.base.type, 'MemberExpression')
     assert.equal(registration.base.identifier.name, 'RegisterComponent')
     assert.deepEqual(
-      registration.arguments.map((arg) => arg.value),
+      registration.arguments.map((arg) => {
+        assert.equal(arg.type, 'StringLiteral')
+        return arg.value
+      }),
       ['ItemRow', 'ui/components/ItemRow.ui.json'],
     )
     const table = tree.body.find(
-      (stmt) => stmt.type === 'LocalStatement' && stmt.variables[0].name === 'assets',
+      (stmt) => stmt.type === 'LocalStatement' && stmt.variables[0]?.name === 'assets',
     )
-    assert.equal(table.init[0].fields[0].value.value, 'image/coin.png')
+    assert.equal(table?.type, 'LocalStatement')
+    const init = table.init[0]
+    assert.equal(init?.type, 'TableConstructorExpression')
+    const value = init.fields[0]?.value
+    assert.equal(value?.type, 'StringLiteral')
+    assert.equal(value.value, 'image/coin.png')
     assert.deepEqual(readFileSync('build-artifacts/assets/image/coin.png'), bytes)
     assert.deepEqual(
       JSON.parse(readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'))

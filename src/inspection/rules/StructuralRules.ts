@@ -288,11 +288,19 @@ export class StructuralRules {
     ): number => {
       if (
         node.kind === ts.SyntaxKind.QuestionQuestionToken ||
-        node.kind === ts.SyntaxKind.QuestionQuestionEqualsToken
+        node.kind === ts.SyntaxKind.QuestionQuestionEqualsToken ||
+        (ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          ts.isIdentifier(node.expression.expression) &&
+          node.expression.expression.text === 'Option' &&
+          node.expression.name.text === 'getOrElse')
       ) {
-        if (remaining > 0) return remaining - 1
-        report(node, '空值兜底须在所属方法声明逐处登记 @fallback 并说明理由。')
-        return 0
+        if (remaining === 0) report(node, '空值兜底须在所属方法声明逐处登记 @fallback 并说明理由。')
+        let unused: number = Math.max(0, remaining - 1)
+        ts.forEachChild(node, (child: ts.Node): void => {
+          unused = visit(child, unused)
+        })
+        return unused
       }
       const newScope: boolean = ts.isFunctionLike(node)
       let available: number = newScope ? 0 : remaining
@@ -316,6 +324,8 @@ export class StructuralRules {
       ts.forEachChild(node, (child: ts.Node): void => {
         available = visit(child, available)
       })
+      if (newScope && available > 0)
+        report(node, '@fallback 必须对应当前函数中实际使用的空值兜底。')
       return newScope ? remaining : available
     }
     visit(sourceFile, 0)
@@ -1086,6 +1096,7 @@ export class UnionTypeRules {
     const specifier: ts.Expression = declaration.value.parent.parent.parent.moduleSpecifier
     return ts.isStringLiteral(specifier) && specifier.text === 'maker/assets'
   }
+  /** @fallback 解构未重命名时，属性名与绑定名相同。 */
   private static isRuntimeReflection(
     node: ts.Node,
     sourceFile: ts.SourceFile,

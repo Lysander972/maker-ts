@@ -44,7 +44,7 @@ export class BackgroundProcess {
   public static readonly environment: Rule.RuleModule = {
     meta: {
       schema: [],
-      messages: { access: '环境变量必须在 .maker/environment.mjs 集中注册，按用途调用。' },
+      messages: { access: '环境变量必须在 .maker/environment.ts 集中注册，按用途调用。' },
     },
     create(context: Rule.RuleContext): Rule.RuleListener {
       return {
@@ -112,7 +112,7 @@ export class BackgroundProcess {
       messages: {
         access: '后台进程能力必须通过具名导入直接调用，禁止转交、动态加载或间接执行。',
         shell: '后台命令不得直接经过命令解释器或终端启动器。请直接调用工具的原生入口。',
-        environment: '子进程环境必须使用 .maker/environment.mjs 提供的具名配置。',
+        environment: '子进程环境必须使用 .maker/environment.ts 提供的具名配置。',
         options:
           '后台进程必须使用参数数组和显式 windowsHide: true；禁止 shell、detached 和不可静态确定的选项。',
       },
@@ -295,7 +295,7 @@ export class BackgroundProcess {
     )
       return false
     const target: string = resolve(dirname(context.filename), String(binding.parent.source.value))
-    return ['.maker/environment.mjs', 'templates/game/.maker/environment.mjs'].includes(
+    return ['.maker/environment.ts', 'templates/game/.maker/environment.ts'].includes(
       relative(context.cwd, target).replaceAll('\\', '/'),
     )
   }
