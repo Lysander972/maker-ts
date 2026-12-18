@@ -1,7 +1,8 @@
+import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.mjs'
 import { environment } from '../templates/game/.maker/environment.mjs'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import prettier from 'prettier'
@@ -264,11 +265,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.maker/runtime.mjs',
     '.maker/dev.mjs',
     'examples/store/README.md',
-    'examples/store/scripts/store-state.lua',
     'examples/store/src/components/Caption.tsx',
     'examples/store/src/main.ts',
     'examples/store/src/shop.tsx',
-    'examples/store/src/store-state.d.ts',
+    'examples/store/src/store-state.ts',
     'examples/store/assets/data/price.txt',
     'examples/store/assets/data/balance.txt',
     ...read('templates/game/.maker/types/maker-ui.d.ts')
@@ -278,6 +278,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.maker/sdk/bin.mjs',
   ]
   const expected = [
+    'GLOSSARY.toml',
     dts,
     ...[
       ...new Set(facts.entries.map((e) => '.maker/types/api/' + e.source.slice(9, -6) + '.d.ts')),
@@ -292,6 +293,20 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     ...build.map((p) => '.maker/build/' + p),
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
+  assert.equal(files.get('GLOSSARY.toml'), read('GLOSSARY.toml'))
+  const guide = files.get('AGENTS.md')
+  assert.notEqual(guide, read('AGENTS.md'))
+  for (const term of ['Maker Tool 工作区', 'TS 游戏工作区', 'Maker Lua 工作区']) {
+    assert.ok(guide.includes(term))
+    assert.ok(files.get('GLOSSARY.toml').includes('zh = "' + term + '"'))
+  }
+  for (const step of [
+    'requirements/index.rst',
+    'build-artifacts/',
+    'pnpm run maker:init',
+    'pnpm run verify',
+  ])
+    assert.ok(guide.includes(step))
   assert.equal(
     files.get('.maker/types/maker-ui.d.ts'),
     read('templates/game/.maker/types/maker-ui.d.ts'),
@@ -365,7 +380,7 @@ test('Maker UI declarations type-check nested static TSX authoring', () => {
 test('init and sync-sdk reject extra input before writing a project', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/invalid-cli-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  t.after(() => closeWorkspace(cwd))
   for (const command of ['init', 'sync-sdk']) {
     const result = spawnSync(process.execPath, [resolve('bin/maker-tool.mjs'), command, 'extra'], {
       cwd,
@@ -382,7 +397,7 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
 test('zero argument init creates a gitlink, checks game sources and regenerates from the migrated SDK', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/sdk-game-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  t.after(() => closeWorkspace(cwd))
   const run = (program, ...args) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
   run(process.execPath, resolve('bin/maker-tool.mjs'), 'init')
@@ -426,7 +441,9 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
   run(process.execPath, 'bin/maker-tool.mjs', 'check')
+  assertWorkspace(cwd)
   run(process.execPath, 'bin/maker-tool.mjs', 'build')
+  assertCompiledWorkspace(cwd)
   luaparse.parse(read(join(cwd, 'build-artifacts/scripts/main.lua')), { luaVersion: '5.1' })
   run('git', 'add', '.')
   const main = join(cwd, 'src/main.ts')

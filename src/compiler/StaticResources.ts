@@ -58,6 +58,7 @@ export class StaticResources {
         .join('/')
       if (entry.isSymbolicLink()) throw new ResourceError(path, '资源不能通过链接越界')
       if (entry.isFile()) {
+        if (path.toLowerCase().endsWith('.lua')) continue
         if (path.endsWith('.ui.json') && path.startsWith('ui/'))
           throw new ResourceError(path, '页面由 TSX 生成')
         files.push(path)

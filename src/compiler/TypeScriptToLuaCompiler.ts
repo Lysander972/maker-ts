@@ -47,6 +47,7 @@ export class TypeScriptToLuaCompiler {
       noEmitOnError: true,
       outDir: resolve(project.target, 'scripts'),
     }
+    const host: ts.CompilerHost = project.luaHost(options)
     const program: ts.Program = ts.createProgram(
       [
         ...new Set([
@@ -56,12 +57,13 @@ export class TypeScriptToLuaCompiler {
         ]),
       ],
       options,
-      project.luaHost(options),
+      host,
     )
     const errors: readonly ts.Diagnostic[] = [
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
     ]
+    const independent: ts.Diagnostic[] = []
     const result: EmitResult =
       errors.length > 0
         ? { emitSkipped: true, diagnostics: errors }
@@ -75,6 +77,23 @@ export class TypeScriptToLuaCompiler {
               ),
             plugins: [
               {
+                moduleResolution: (
+                  name: string,
+                  file: string,
+                ): ReturnType<NonNullable<lua.Plugin['moduleResolution']>> => {
+                  const resolved: Option.Option<ts.ResolvedModuleFull> = Option.fromUndefinedOr(
+                    ts.resolveModuleName(name, file, options, host).resolvedModule,
+                  )
+                  return Option.getOrUndefined(
+                    Option.map(
+                      Option.filter(
+                        resolved,
+                        (item: ts.ResolvedModuleFull): boolean => item.extension === '.ts',
+                      ),
+                      (item: ts.ResolvedModuleFull): string => item.resolvedFileName,
+                    ),
+                  )
+                },
                 visitors: {
                   ...Object.fromEntries([
                     [
@@ -96,7 +115,25 @@ export class TypeScriptToLuaCompiler {
                 },
               },
             ],
-            writeFile: (path: string, contents: string): void => {
+            writeFile: (
+              ...[path, contents, , , sources]: Parameters<ts.WriteFileCallback>
+            ): void => {
+              if (
+                sources?.some(
+                  (source: ts.SourceFile): boolean =>
+                    !source.isDeclarationFile && source.fileName.endsWith('.ts'),
+                ) !== true
+              ) {
+                independent.push({
+                  category: ts.DiagnosticCategory.Error,
+                  code: 9003,
+                  file: undefined,
+                  start: undefined,
+                  length: undefined,
+                  messageText: '禁止独立 Lua，游戏脚本必须由 TypeScript 编译生成 ' + path,
+                })
+                return
+              }
               files.push({ path, contents })
             },
           })
@@ -104,6 +141,7 @@ export class TypeScriptToLuaCompiler {
     const issues: readonly ts.Diagnostic[] = ts.sortAndDeduplicateDiagnostics([
       ...parsed.errors,
       ...result.diagnostics,
+      ...independent,
     ])
     for (const diagnostic of issues) {
       const diagnosticFile: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(diagnostic.file)
@@ -198,19 +236,12 @@ export class TypeScriptToLuaCompiler {
     const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
       statement.importClause?.namedBindings,
     )
-    if (ts.isStringLiteral(statement.moduleSpecifier) && Option.isSome(bindings)) {
-      const name: string = statement.moduleSpecifier.text
-      if (name === 'maker')
-        return this.moduleBindings(bindings.value, context, lua.createIdentifier('_G'))
-      if (name.startsWith('maker/native/'))
-        return this.moduleBindings(
-          bindings.value,
-          context,
-          lua.createCallExpression(lua.createIdentifier('require'), [
-            lua.createStringLiteral('@NoResolution:' + name.slice('maker/native/'.length)),
-          ]),
-        )
-    }
+    if (
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === 'maker' &&
+      Option.isSome(bindings)
+    )
+      return this.moduleBindings(bindings.value, context, lua.createIdentifier('_G'))
     if (
       Option.isNone(module) ||
       !ts.isSourceFile(module.value) ||

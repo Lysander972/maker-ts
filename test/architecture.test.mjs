@@ -1,5 +1,6 @@
+import { closeWorkspace } from './author-workspace.mjs'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -93,7 +94,7 @@ views { view architecture { include * autoLayout LeftRight } }
     const unowned = await service.check(root)
     assert.ok(unowned.some((message) => message.includes('src/orphan/main.ts')))
   } finally {
-    rmSync(root, { recursive: true })
+    closeWorkspace(root)
   }
 })
 

@@ -1,7 +1,8 @@
+import { assertWorkspace, closeWorkspace } from './author-workspace.mjs'
 import { environment } from '../templates/game/.maker/environment.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
@@ -18,7 +19,7 @@ const service = new CheckService(new TypeScriptProject(), new CloneScanner())
 function project(t, files, compilerOptions = {}) {
   mkdirSync('.tmp', { recursive: true })
   const root = mkdtempSync(resolve('.tmp/check-'))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
+  t.after(() => closeWorkspace(root))
   writeFileSync(
     join(root, 'tsconfig.json'),
     JSON.stringify({
@@ -88,6 +89,7 @@ test('type-only edges do not create cycles or pull CLI native dependencies into 
 
 test('game entry checks report dependencies reachable from Maker projects', async () => {
   const root = resolve('test/fixtures/maker-projects/node-module-reachable')
+  assertWorkspace(root)
   const report = await service.check(root, Option.some('src/main.ts'))
   assert.deepEqual(
     report.diagnostics

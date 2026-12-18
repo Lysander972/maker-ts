@@ -1,3 +1,4 @@
+import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.mjs'
 import { cpSync, symlinkSync, renameSync } from 'node:fs'
 import luaparse from 'luaparse'
 import assert from 'node:assert/strict'
@@ -48,7 +49,7 @@ test('translates a TSX module into Maker JSON and preserves its tree on round tr
       (error) => error.message.includes('id 必须是文档内唯一'),
     )
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })
 
@@ -76,7 +77,7 @@ test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
     )
     assert.throws(() => compiler.toTsx('{"type":"Panel","children":{}}', 'bad.ui.json'))
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })
 
@@ -97,7 +98,9 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
     writeFileSync(join(root, 'build-artifacts', 'broken.ts'), 'this is invalid TypeScript !!!')
     writeFileSync(join(root, 'build-artifacts', 'broken.tsx'), '<Invalid>')
     process.chdir(root)
+    assertWorkspace(root)
     assert.equal(await Main.run(['build']), 0)
+    assertCompiledWorkspace(root)
     assert.deepEqual(
       JSON.parse(
         readFileSync(join(root, 'build-artifacts', 'assets', 'ui', 'src', 'shop.ui.json'), 'utf8'),
@@ -106,7 +109,7 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
     )
   } finally {
     process.chdir(previous)
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })
 
@@ -146,7 +149,7 @@ test('import maps Maker assets/ui back to the matching author TSX path', async (
     )
   } finally {
     process.chdir(previous)
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })
 
@@ -184,7 +187,7 @@ console.log(JSON.stringify({step:'done',data:{}}))`,
     assert.equal(existsSync(join(root, 'maker.json')), false)
   } finally {
     process.chdir(previous)
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })
 
@@ -214,7 +217,9 @@ export const view=shop`,
     )
     const bytes = Buffer.from([0, 129, 255, 1])
     writeFileSync(join(root, 'assets/image/coin.png'), bytes)
+    assertWorkspace(root)
     assert.equal(await Main.run(['build']), 0)
+    assertCompiledWorkspace(root)
     assert.equal(
       JSON.parse(readFileSync('build-artifacts/assets/ui/shop.ui.json', 'utf8')).backgroundImage,
       'image/coin.png',
@@ -250,6 +255,6 @@ export const view=shop`,
     assert.deepEqual(registry().assets, [])
   } finally {
     process.chdir(previous)
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })

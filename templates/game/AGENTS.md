@@ -1,28 +1,39 @@
-# 游戏工作区
+# TS 游戏工作区协作指南
 
-在 `src/main.ts` 导出 `Game` 类并实现 `public static start(): void`。编译器生成 Maker 的 `Start` 入口。使用 `import { UI } from 'maker/ui'` 调用 UrhoX UI，先 `UI.Init({ theme: 'default-dark' })`，再用 `UI.LoadJSON(shop)` 读取导入的页面，通过 `UI.SetRoot(page.GetRoot())` 显示。运行 `pnpm run typecheck` 刷新类型并检查引用。页面资源引用位置保存在 `.maker/ui-references/`，随工程保留。
+在本目录执行项目命令。游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
 
-在 `requirements/index.rst` 记录行为、稳定 ID、实现和验收关系。保留用户原话。修改前先明确可观察的验收结果。
+## 工作区与文件归属
 
-- 从 `src/main.ts` 进入游戏代码。作者文件放在 `src/`，运行时产物归 `build-artifacts/` 子模块。
-- UI 页面使用有类型的 TSX 模块。例如在 `src/pages/shop.tsx` 中写 `export default <Panel><Label text="商店" /></Panel>`，在 `src/main.ts` 中用 `import shop from './pages/shop.jsx'` 引用。NodeNext 将该导入解析到 TSX 源文件。构建时 `shop` 对应 Maker 资源路径 `ui/pages/shop.ui.json`，文件写入 `build-artifacts/assets/ui/pages/shop.ui.json`。节点可显式提供唯一 `id` 供事件和逻辑绑定。
-- 支持文件集中在 `.maker/`。API 声明和 TSX 组件类型位于 `.maker/types/`，SDK 事实和生成入口位于 `.maker/sdk/`。通过项目的 `sync-sdk` 脚本重建 API 声明。组件类型随工具模板更新。禁止直接篡改支持文件、添加同名声明或放宽类型绕过检查。
-- 将文件放在外层 `assets/` 中。例如 `import { assets } from 'maker/assets'` 后用 `assets['image/coin.png']` 引用 `assets/image/coin.png`。构建前生成 `.maker/types/maker-resources.d.ts` 和 `maker-registry.json`，资源按原相对路径复制并预加载。禁止在游戏代码中调用 Node 文件系统。
-- 在 `src/components/ItemRow.tsx` 默认导出组件模板，其他页面可以直接使用 `<ItemRow />`。模块名须是唯一的组件名。编译器为主入口生成注册调用。内置组件定义按组件存放在 `.maker/types/ui/`，API 声明按来源存放在 `.maker/types/api/`，原文见 `.maker/sdk/src/sdk/facts/`。
-- 首次使用运行 `pnpm run maker:init -- <Maker CLI 绝对路径> --create --name <项目名>`，或用 `--app-id <ID>` 绑定已有项目。首次成功后根目录 `maker.json` 保存 CLI 绝对路径和 appId。`pnpm run maker:init` 重放绑定，`pnpm run build -- --reinit` 先重建绑定再编译。普通 build 离线运行。初始化仅在 build-artifacts 内静默执行。
-- `pnpm run import -- assets/ui/<路径>.ui.json` 将 Maker 布局按同一路径导回 `src/<路径>.tsx`。
-- 在 `docs/maker-api.md` 查找 API 和来源，类型从 `maker` 导入。项目 SDK 快照位于 `.maker/sdk/`。
-- 首次安装执行 `pnpm install --frozen-lockfile`。克隆后执行 `pnpm run hooks:install`。提交前执行 `pnpm run check` 和 `pnpm test`，根据需求 ID 附上运行时断言或界面截图。
+术语见 `GLOSSARY.toml`。Maker Tool 工作区是开发工具链的仓库，负责提供脚手架、编译器和 SDK。当前游戏的源码与运行产物分属以下两个工作区。
 
-## 运行与验收
+| 工作区           | 位置                          | 职责                                                                               |
+| ---------------- | ----------------------------- | ---------------------------------------------------------------------------------- |
+| TS 游戏工作区    | 当前根目录                    | 维护 `src/`、`assets/`、`requirements/` 和 `test/`，在这里运行检查、构建和验证命令 |
+| Maker Lua 工作区 | 固定子目录 `build-artifacts/` | 由官方 Maker CLI 初始化的标准 Maker 工程，接收构建产物并交给 Maker Runtime 运行    |
 
-- `pnpm run typecheck`、`pnpm run check` 和 `pnpm run build` 共用 TS、TSX、API 和资源分析。check 追加工程检查，build 写入产物。
-- `pnpm run dev` 监视源码、资源和 tsconfig，修复错误后自动重建。按 Ctrl+C 停止。
-- 绑定 Maker 后使用 `pnpm run verify --expect 断言标记` 进行无头验证。游戏用 `log.Write(LOG_INFO, '断言标记')` 单独记录成功断言。使用 `pnpm run preview --width 320 --height 568 --screenshot-frame 60` 获取截图。两者都先构建，支持 `--scenario` 标记输入和 `--runtime` 指定运行程序。
-- 在 `.maker/verification/<运行 ID>/` 查看版本、哈希、日志、断言和截图。商店示例见 [examples/store](examples/store/README.md)。
+`src/main.ts` 中导出的 `Game.start()` 编译为 Maker 启动入口。其他 TS 模块随入口编译到 `build-artifacts/scripts/`。例如，`src/pages/shop.tsx` 编译为 `build-artifacts/assets/ui/pages/shop.ui.json`。外层 `assets/` 的资源按相对路径复制到内层 `assets/`。
 
-环境变量统一在 `.maker/environment.mjs` 注册，工具脚本按用途调用。禁止在其他文件直接读写环境变量或自行拼装子进程环境。
+修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。
 
-## TSX 事件
+## 首次准备
 
-在 TSX 中写 `<Button id="buy" onClick="$purchase" />`。运行 `pnpm run typecheck` 后，使用生成的 `MakerPageEvents['ui/shop.ui.json']` 为处理器对象标注类型，将它作为 `UI.LoadJSON(shop, handlers)` 的第二个参数。Maker 会将静态引用展开为同名函数。回调参数按各组件的声明检查，按钮收到自身和可选指针事件，滑块变化收到自身和数值。完整示例见 `examples/store/src/`。
+1. 运行 `pnpm install --frozen-lockfile`。克隆后运行 `pnpm run hooks:install`。
+2. 确认 `maker.json` 中的绑定。首次绑定时按项目情况选择一条命令，替换尖括号中的内容。
+
+```powershell
+pnpm run maker:init -- "<官方 maker.js 绝对路径>" --create --name "<游戏名>"
+pnpm run maker:init -- "<官方 maker.js 绝对路径>" --app-id "<项目 ID>"
+```
+
+初始化调用官方 Maker CLI，只在 `build-artifacts/` 内建立标准工程。成功后外层 `maker.json` 保存 CLI 路径和项目 ID。已有绑定时用 `pnpm run maker:init` 重放。日常构建使用 `pnpm run build`，需要重新初始化并构建时运行 `pnpm run build -- --reinit`。
+
+## 从需求到验收
+
+1. **记录行为。** 在 `requirements/index.rst` 查找已有需求，记录创作者提出的目标、条件及可观察结果。给需求、实现和验证分别分配稳定 ID，用 `:implements:` 从验证关联到实现，再从实现关联到需求。例如 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY`。在源码和测试中分别标注 `// @need implementation: GAME_ENTRY_IMPL` 与 `// @need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。
+2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API，从 `maker/assets` 引用资源。页面使用 `import shop from './pages/shop.jsx'` 引用 TSX。通过 `maker/ui` 的 `UI.Init`、`UI.LoadJSON(shop, handlers)` 和 `UI.SetRoot` 初始化并显示页面。用稳定的节点 ID 和类型化事件处理器连接玩法。
+3. **检查和构建。** 运行 `pnpm run typecheck`、`pnpm run check` 和 `pnpm test`，再运行 `pnpm run build`。持续开发可用 `pnpm run dev`。检查页面往返一致性时，用 `pnpm run import -- assets/ui/pages/shop.ui.json` 导回对应 TSX，核对差异并重建。该命令会写入源码，保留 `.maker/ui-references/` 中的资源引用信息。
+4. **验证行为。** 在绑定的工程中运行 `pnpm run verify -- --expect <业务断言标记>`，标记须由游戏在行为验证成功后输出。界面变更用 `pnpm run preview -- --width 390 --height 844 --screenshot-frame 60` 检查显示效果。将 `.maker/verification/` 下对应的报告、日志和截图与验收条件逐项核对，向创作者说明结果。
+
+## 类型与资源
+
+`.maker/types/` 保存 API 声明、组件类型和资源表。`.maker/sdk/` 保存 SDK 快照。用 `pnpm run sync-sdk` 重建 API 声明和手册。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。

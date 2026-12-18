@@ -118,7 +118,44 @@ Maker 工具链需求基线
    :required_types: design
    :implements: feat-maker-toolchain-1
 
+   游戏源码只允许使用 TypeScript 和 TSX。全部玩法逻辑、状态和事件处理用 TypeScript 编写，界面用 TSX 描述。Lua 仅为单向编译产物。严禁 TS 与 Lua 混写，严禁假设存在或需要手写 Lua 玩法模块。此要求同样适用于示例、测试和验收。任何模拟用户工作区的用例只要出现独立 Lua 文件就必须断言失败，包括未引用的文件和放入产物目录的文件。
+
    游戏代码应通过精确的 API 声明调用真实 Maker API，生成符合目标 Lua 语法的代码。编译器应采用从 TypeScript 到 Lua 的单向编译，并保持运行时行为、方法接收者约定、参数与返回值语义，以及 Maker 支持的模块加载方式。
+
+.. source:: 编译时提示独立 Lua
+   :id: req-independent-lua-warning
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   编译时若工作区出现独立 Lua 文件，应提示“工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰”。
+
+.. interpretation:: 区分游戏源码和标准 Maker 工程内容
+   :id: interpretation-independent-lua-warning
+   :status: active
+   :implements: req-independent-lua-warning, req-typescript-lua-runtime-contract-1
+
+   提示用于指出独立脚本，不自动删除文件，不引入混合编译。正常编译产物和 Maker 官方库不触发提示。模拟工作区的独立 Lua 失败断言继续生效。
+
+.. design:: 构建报告独立脚本路径
+   :id: dsn-independent-lua-warning
+   :status: approved
+   :implements: interpretation-independent-lua-warning
+
+   构建扫描外层游戏文件及内层 scripts 目录，排除依赖、版本库和当前编译输出。向标准错误流报告提示与相对路径。提示本身不改变退出码。资源投影排除 Lua。
+
+.. source:: 存量 Maker 项目一次性迁移到 TypeScript
+   :id: req-existing-maker-to-ts
+   :status: pending
+   :implements: feat-maker-toolchain-1
+
+   未来可选任务。初始化存量项目时，将已有 Lua 一次性反向转译为 TypeScript。生成的 TS 再正向编译后，游戏行为必须与原项目一致，不要求 Lua 文件逐字相同。
+
+.. interpretation:: 一次性迁移的验收边界
+   :id: interpretation-existing-maker-to-ts
+   :status: pending
+   :implements: req-existing-maker-to-ts, req-typescript-lua-runtime-contract-1
+
+   迁移仅发生在初始化阶段。迁移后仍只维护 TS 和 TSX，沿用单向构建。验收比较相同输入下原项目与重新编译项目的可观察行为。
 
 .. source:: 作者工作区与 Maker 工作区的归属
    :id: req-workspace-mapping-ownership-1
@@ -136,27 +173,91 @@ Maker 工具链需求基线
 
    每项运行时验证结果都应标明用于评估变更的源码与产物版本、目标平台、视口、输入状态、断言、日志和截图。
 
+.. source:: 持久化真实 TypeScript 小游戏案例
+   :id: req-ts-game-examples
+   :status: approved
+   :required_types: interpretation
+   :implements: feat-maker-toolchain-1
+
+   Maker Tool 仓库应长期保存一组真实的 TypeScript 小游戏工程，作为本项目的测试数据。优先通过这些工程证明游戏能从源码构建并在 Maker Runtime 中跑通，同时证明编译产物正确访问底层 Maker API。
+
+   首批案例暂定为 2048、贪吃蛇、俄罗斯方块和数独。
+
+.. interpretation:: 分别验证玩法运行与编译后的 API 调用
+   :id: interpretation-ts-game-examples
+   :status: active
+   :implements: req-ts-game-examples, req-typescript-lua-runtime-contract-1, req-maker-api-coverage-1, req-author-flow-source
+
+   每个案例都应能从仓库检出的工程独立重建。玩法、状态和输入处理使用 TS，界面使用 TSX。测试从这些源码生成 Lua，并在 Maker Runtime 中实际执行关键玩法操作，核对状态变化及界面反馈。
+
+   对案例实际使用的底层 API，逐项关联 TS 调用位置、生成的 Lua 调用和运行时结果。核对目标 API、接收者、参数顺序与取值，以及用到的返回值和回调语义。
+
+.. design:: 小游戏工程与可重复验收场景
+   :id: dsn-ts-game-examples
+   :status: proposed
+   :implements: interpretation-ts-game-examples, dsn-typescript-lua-translation, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
+
+   在 Maker Tool 工作区的 test/fixtures/ 下按游戏保存独立的 TS 游戏工程、必要资源、初始状态、操作序列与预期结果。测试在临时副本中执行正常构建，解析生成的 Lua 核对 API 调用，并让 Maker Runtime 运行同一份产物。按案例记录源码和产物版本、断言、日志与截图。仓库中的案例不依赖预置 Lua 玩法脚本。
+
+   首批候选场景：
+
+   - 2048：一行四个 2 向左滑动后，核对两个 4 和本次增加的 8 分，在新方块生成前检查合并结果。
+   - 贪吃蛇：转向吃到食物后核对长度和得分，再触发自身碰撞并核对结束状态。
+   - 俄罗斯方块：移动、旋转并落定方块，核对满行消除和上方方块下移。
+   - 数独：在固定题面填入冲突数字，核对冲突反馈，修正并填完后核对完成状态。
+
+.. source:: 用真实 TypeScript 小游戏验证工具链
+   :id: req-ts-game-cases
+   :status: approved
+   :required_types: interpretation, design
+   :implements: feat-maker-toolchain-1
+
+   优先用一系列真实的 TypeScript 小游戏项目证明从源码到游戏运行的流程可以跑通，并验证编译生成的 Lua 能正确访问 Maker 底层 API。各案例工程是 Maker Tool 项目的一部分，作为测试数据纳入仓库长期保存。
+
+   首批案例暂定为 2048、贪吃蛇、俄罗斯方块和数独。
+
+.. interpretation:: 小游戏工程的可复现性与验收范围
+   :id: interpretation-ts-game-cases
+   :status: active
+   :implements: req-ts-game-cases, req-typescript-lua-runtime-contract-1, req-maker-api-coverage-1, req-author-flow-source
+
+   每个案例都应能从仓库中保存的工程重新构建，在 Maker Runtime 中接受操作并完成可验证的核心玩法。玩法、状态和事件处理只写 TS，界面用 TSX。游戏 Lua 全部由构建生成。逐个案例核对其实际使用的 Maker API，从 TS 调用点追踪到生成的 Lua 调用和运行结果。
+
+.. design:: 小游戏案例的构建与行为验证
+   :id: dsn-ts-game-cases
+   :status: pending
+   :implements: interpretation-ts-game-cases, dsn-author-flow, dsn-typescript-lua-runtime-1, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
+
+   仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
+
+   首批建议用以下场景验证核心玩法，具体用例随案例选定后落实。
+
+   - 2048：在固定棋盘上执行一次移动，核对合并位置、每个方块的合并次数和得分。
+   - 贪吃蛇：按给定方向移动，核对吃到食物后的长度和发生碰撞后的游戏状态。
+   - 俄罗斯方块：在指定棋盘上旋转并落定方块，核对消行及上方方块下移的结果。
+   - 数独：在给定题面上填数，核对固定格保护、行列及宫内冲突和完成判定。
+
 .. source:: 商店示例验收
    :id: req-maker-store-sample-acceptance-1
    :status: approved
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   首个集成式 Maker 示例应实现一套商店购买流程，串联 UI 布局、TypeScript 编写的行为、现有 Lua 状态、运行时断言和截图。该示例应验证余额不足时的反馈、购买成功及余额更新、窄屏布局、带源码位置的 UI 或事件错误、布局导入/编辑/重新生成后的标识一致性，以及干净检出环境中的可复现产物。
+   首个集成式 Maker 示例应实现一套商店购买流程，串联 TSX 布局、TypeScript 编写的行为和状态、运行时断言和截图。该示例应验证余额不足时的反馈、购买成功及余额更新、窄屏布局、带源码位置的 UI 或事件错误、布局导入/编辑/重新生成后的标识一致性，以及干净检出环境中的可复现产物。
 
 .. implementation:: 商店运行样例
    :id: impl-maker-store-sample
    :status: active
    :implements: dsn-maker-store-sample-1, dsn-author-flow
 
-   templates/game/examples/store/ 提供 TSX 商店、TypeScript 交互、类型化原生状态模块、Lua 状态实现和价格资源。脚手架将样例与预览、验证及监听 CLI 一并交付。单一集成测试从样例源码运行检查、构建、导入、重新构建和 Maker Runtime。
+   templates/game/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架将样例与预览、验证及监听 CLI 一并交付。单一集成测试从样例源码运行检查、构建、导入、重新构建和 Maker Runtime。
 
 .. verification:: 商店断言和四视口截图
    :id: verification-maker-store-sample
    :status: active
    :implements: impl-maker-store-sample
 
-   默认 pnpm test 运行 test/author-flow.test.mjs。测试自动发现已安装的 Maker CLI 和 Runtime，不依赖环境变量。Runtime 不可用时测试失败并报告缺失安装。验证余额不足及购买成功断言。分别对 390×844、320×568 两种视口和两种商店状态收集 PNG，核对 PNG 尺寸、运行报告、来源与产物哈希。
+   默认 pnpm test 运行 test/author-flow.test.mjs。两个新工程都只复制 TS、TSX 和数据资源，由构建生成入口与商店状态脚本并比较产物。测试自动发现已安装的 Maker CLI 和 Runtime，不依赖环境变量。Runtime 不可用时测试失败并报告缺失安装。验证余额不足及购买成功断言。分别对 390×844、320×568 两种视口和两种商店状态收集 PNG，核对 PNG 尺寸、运行报告、来源与产物哈希。
 
 .. implementation:: 生成工程运行工作流 CLI
    :id: impl-cli-runtime-workflows
@@ -217,7 +318,7 @@ Maker 工具链需求基线
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   工具链应从游戏入口追踪可达的运行时依赖，覆盖 TypeScript 导入以及生成或现有的 Lua 模块；区分仅供开发使用的依赖，并附带证据报告尚未解析的动态或原生依赖。
+   工具链应从游戏入口追踪可达的运行时依赖，覆盖 TypeScript 导入以及由 TypeScript 生成的 Lua 模块；区分仅供开发使用的依赖，并附带证据报告尚未解析的动态或原生依赖。
 
 .. source:: Maker API 覆盖率
    :id: req-maker-api-coverage-1
@@ -271,16 +372,16 @@ Maker 工具链需求基线
 
    组件和 API 声明应基于当前 Maker 编辑器、运行时加载规则、SDK 资料和已验证资源生成，并记录来源版本与目标版本。根据同一份组件规范生成作者侧类型和产物验证规则，涵盖组件专属属性、必填字段、枚举、支持的子节点、节点 ID、资源、事件引用和跨文件约束。稳定声明直接生成到工作区；只有测得声明体量或语言服务延迟确有需要时，才考虑虚拟文件系统。
 
-   页面契约定义稳定的节点 ID、事件及参数、可写状态和节点引用。生成的 TypeScript 声明支持编辑时检查，生成的 Lua 负责处理运行时事件。Lua 状态和游戏行为仍由运行时侧维护。
+   页面契约定义稳定的节点 ID、事件及参数、可写状态和节点引用。生成的 TypeScript 声明支持编辑时检查，生成的 Lua 负责处理运行时事件。状态和游戏行为全部定义在 TypeScript 源码中。
 
 .. design:: 单向编译与对象行为
    :id: dsn-typescript-lua-runtime-1
    :status: approved
-   :implements: req-cli-build-1, req-cli-preview-1, req-typescript-lua-runtime-contract-1
+   :implements: req-cli-build-1, req-cli-preview-1, req-typescript-lua-runtime-contract-1, interpretation-typescript-lua-translation
 
    使用现有编译器将 TypeScript 游戏逻辑单向编译为 Lua。类型注解、注释和源码结构可能会丢失。生成的 Lua 必须保持原有行为，并遵循 Maker 实际采用的 Lua API 接收者、参数、返回值、数组索引、模块加载和回调约定。UI 布局依据 `dsn-tsx-ui-json-lossless` 定义的固定契约双向转换，用往返测试验证信息保持。
 
-   首个运行时验证应将一个 TypeScript 类编译后，与现有原生 Lua 模块一同加载。运行两个实例并验证状态隔离、继承、方法重写、回调接收者和可见的页面状态更新。应根据真实运行时断言确定支持的编译器子集，不能只检查 Lua 语法是否有效。
+   首个运行时验证应将 TypeScript 类及其依赖一同编译，加载生成的模块。运行两个实例并验证状态隔离、继承、方法重写、回调接收者和可见的页面状态更新。应根据真实运行时断言确定支持的编译器子集，不能只检查 Lua 语法是否有效。
 
 .. design:: 工作区映射与产物归属
    :id: dsn-maker-workspace-mapping-1
@@ -289,7 +390,7 @@ Maker 工具链需求基线
 
    游戏工程统一使用根目录下的 ``build-artifacts/`` 子模块作为 Maker 项目。``workspaces/maker-empty/`` 是工具仓库的平台参考样本。构建从配置枚举和模块加载两个环节排除产物树。
 
-   构建应确定性地生成 `.ui.json` 和 Lua 文件。目标位置遵循 Maker 官方规范；未规定时按 TSX 源文件相对位置映射。UI 双向转译遵循 `dsn-tsx-ui-json-lossless`，往返验证固定契约内的信息无损。由 TypeScript 编写的玩法文件应从其作者源码重新生成。现有原生 Lua 仍归 Maker 项目所有。CI 应使用锁定版本重新构建并检测生成产物是否发生偏移；只有 Maker 构建要求时，提交中才包含生成产物。
+   构建应确定性地生成 `.ui.json` 和 Lua 文件。目标位置遵循 Maker 官方规范；未规定时按 TSX 源文件相对位置映射。UI 双向转译遵循 `dsn-tsx-ui-json-lossless`，往返验证固定契约内的信息无损。所有玩法脚本均从 TypeScript 重新生成，产物目录不得提供玩法源码。CI 应使用锁定版本重新构建并检测生成产物是否发生偏移；只有 Maker 构建要求时，提交中才包含生成产物。
 
 .. design:: 运行时预览与证据
    :id: dsn-maker-runtime-evidence-1
@@ -303,9 +404,9 @@ Maker 工具链需求基线
 .. design:: 商店示例验收
    :id: dsn-maker-store-sample-1
    :status: approved
-   :implements: req-maker-store-sample-acceptance-1, interpretation-author-flow
+   :implements: req-maker-store-sample-acceptance-1, interpretation-author-flow, interpretation-typescript-lua-translation
 
-   首个完整 Maker 任务是实现一套商店购买流程，使用现有 Maker 页面、现有 Lua 商品/余额状态，以及由 TypeScript 编写的交互。验收证据包括：
+   首个完整 Maker 任务是实现一套商店购买流程，使用 TSX 描述页面，用 TypeScript 实现商品、余额、购买规则和页面交互。验收证据包括：
    - 余额不足时禁用购买并显示原因，通过断言和截图验证；
    - 购买成功后更新余额，通过事件/余额断言和截图验证；
    - 商品名称较长时仍能在窄屏上完整显示，通过固定视口和固定文本验证；
@@ -318,7 +419,7 @@ Maker 工具链需求基线
    :status: approved
    :implements: req-maker-agent-comparative-evaluation-1
 
-   使用相同的模型、任务、初始修订版本、资源和验收规则，将官方 Maker Agent 工作流与该工具链进行比较。分别重复新界面、本地布局和 UI/Lua 行为变更。比较不同格式时应使用同一后端和渲染器。
+   使用相同的模型、任务、初始修订版本、资源和验收规则，将官方 Maker Agent 工作流与该工具链进行比较。分别重复新建界面、调整布局和修改玩法行为三类任务。比较不同格式时应使用同一后端和渲染器。
 
    记录包含工具启动、诊断、编译和渲染时间在内的完成耗时；行为断言通过率和固定清单中的视觉缺陷；有效编辑轮次、首次发现错误的阶段和人工介入情况；以及干净工作区中的可复现性，并附带关联源码的截图和日志。保留每项任务的原始证据及重复测量结果。报告改进、无明显变化和回退。演示内容包括捕获类型错误、根据截图修正，以及干净检出后的重新构建。
 
@@ -566,19 +667,26 @@ Maker 声明与自包含初始化
    |
    | 提交 合并进main 并且把main的未提交整理好 完全对齐我的需求 消除歪曲行为
 
+.. source:: 游戏工作区协作指南和术语
+   :id: req-game-workspace-guide
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   脚手架初始化应交付单独编写的固定 AGENTS.md，说明需求追踪、TS 游戏工作区与 Maker Lua 工作区的区别和操作流程。术语表参照 Toolkit 区分工具仓库工作区、TS 游戏工作区和位于固定输出子目录、由标准 Maker 工具初始化的 Maker Lua 工作区。
+
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
    :status: active
-   :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1
+   :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。
+   沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、官方初始化、开发、构建与验证。
 
 .. design:: 游戏项目自检与 SDK 交付
    :id: dsn-scaffold-complete
    :status: approved
    :implements: interpretation-scaffold-complete, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
 
-   GLOSSARY.toml 提供术语说明，需求记录与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
+   从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
 
    从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。检查器按显式清单迁移，项目命令、暂存区钩子和 CI 共用检查服务。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
@@ -587,14 +695,14 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-scaffold-complete, req-cli-init-1
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件及检查器。src/sdk 生成签名、运算符类型和手册。
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件及检查器。src/sdk 生成签名、运算符类型和手册。 初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
    :status: approved
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
-   test/sdk.test.mjs 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。
+   test/sdk.test.mjs 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
 转译阶段
 ---------------------
@@ -611,28 +719,28 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-typescript-lua-runtime-contract-1, req-cli-build-1
 
-   按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。
+   按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。游戏模块必须有 TypeScript 实现。不得通过声明文件、特殊导入、预置脚本或测试注入接入手写 Lua 玩法。Maker SDK 的类型声明仅用于调用平台 API。
 
 .. design:: 基于 TypeScriptToLua 的 Lua 编译
    :id: dsn-typescript-lua-translation
    :status: approved
    :implements: interpretation-typescript-lua-translation, interpretation-typescript-lua-mapping, dsn-typescript-lua-runtime-1, dsn-maker-staged-roadmap-1
 
-   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.1，使用 CommonJS 模块输出并内联 Lua 运行库，输出包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并用 Lua 5.1 解析器验证产物语法。 使用生成项目的公开导入路径验证 ``Vector3(1, 2, 3)`` 等值调用，核对 Lua 的符号来源、实参数量和顺序，并在 Maker Runtime 验证返回值。
+   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.1，使用 CommonJS 模块输出并内联 Lua 运行库，输出包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并用 Lua 5.1 解析器验证产物语法。 使用生成项目的公开导入路径验证 ``Vector3(1, 2, 3)`` 等值调用，核对 Lua 的符号来源、实参数量和顺序，并在 Maker Runtime 验证返回值。 NodeNext 相对导入按 TypeScript 解析到实现文件。转译器只接收有 TS 实现来源的游戏脚本输出。
 
 .. implementation:: TypeScriptToLua 集成与 build 命令
    :id: impl-typescript-lua-translation
    :status: approved
-   :implements: dsn-typescript-lua-translation, req-cli-build-1
+   :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning
 
-   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-tool build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。
+   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-tool build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
 .. verification:: TypeScript 到 Lua 转译回归
    :id: verification-typescript-lua-translation
    :status: approved
    :implements: impl-typescript-lua-translation
 
-   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型，使用 Lua 5.1 解析器解析生成文件，并验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。
+   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型，使用 Lua 5.1 解析器解析生成文件，并验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。 验证重复构建不产生混写提示，根目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
 
 单一 CLI 与 C4 自检
 -------------------------
@@ -822,35 +930,35 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。统一追踪现有 TypeScript/Lua、UI、Maker 初始化、预览、开发、验证和商店验收要求，默认测试须实际运行 Maker 并提供统一验收索引。
+   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。统一追踪 TypeScript 到 Lua 的单向编译、UI、Maker 初始化、预览、开发、验证和商店验收要求，默认测试须实际运行 Maker 并提供统一验收索引。
 
 .. interpretation:: 以交付给作者的入口执行验收
    :id: interpretation-author-flow
    :status: active
    :implements: req-author-flow-source, req-maker-store-sample-acceptance-1, req-cli-dev-1, req-cli-preview-1, req-cli-verify-1, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
 
-   在同一新工程中检查类型、构建、导回、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。此前分散的需求和验收通过 Need 关系汇入同一默认验收矩阵。
+   只提供 TS、TSX 和数据资源，不预置任何玩法脚本。在同一新工程中检查类型、构建、导回、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。此前分散的需求和验收通过 Need 关系汇入同一默认验收矩阵。 验收按文件来源判断，目录名、同名 TS 或类型声明都不能证明 Lua 来自编译。
 
 .. design:: TS 作者入口与运行证据
    :id: dsn-author-flow
    :status: approved
    :implements: interpretation-author-flow, req-cli-preview-1, req-cli-verify-1, req-cli-dev-1, dsn-author-projection, dsn-author-types
 
-   将模板 Game.start 映射到 Maker Start。通过 maker/ui 声明实际 UrhoX UI 库，编译到官方模块。typecheck、check 和 build 共享同一工程分析，每次调用用同一 TypeScript Program 检查 API、页面和资源，生成 Lua 和 UI。check 追加工程规则，build 写入产物。导入共用资源及页面信息。反向转换按已有资源清单恢复静态引用。运行时测试只提供官方依赖和配置，执行原始 main.lua，要求运行报告和业务结果同时成功。
+   将模板 Game.start 映射到 Maker Start。通过 maker/ui 声明实际 UrhoX UI 库，编译到官方模块。typecheck、check 和 build 共享同一工程分析，每次调用用同一 TypeScript Program 检查 API、页面和资源，生成 Lua 和 UI。check 追加工程规则，build 写入产物。导入共用资源及页面信息。反向转换按已有资源清单恢复静态引用。运行时测试只提供官方依赖和配置，执行原始 main.lua，要求运行报告和业务结果同时成功。测试递归核对工作区内的 Lua 路径和内容。游戏脚本必须与 TS 重新编译的输出一致，平台库必须与 Maker 官方输入逐文件一致。
 
 .. implementation:: 作者工程与运行时对接
    :id: impl-author-flow
    :status: active
    :implements: dsn-author-flow
 
-   编译器导出生命周期入口并映射 UI 库。生成项目在检查前刷新支持文件。UI 导入恢复资源引用。
+   编译器导出生命周期入口并映射 UI 库。生成项目在检查前刷新支持文件。UI 导入恢复资源引用。转译器拒绝缺少 TypeScript 实现来源的独立 Lua 输出。
 
 .. verification:: 同工程正反例与无头运行
    :id: verification-author-flow
    :status: active
    :implements: impl-author-flow
 
-   使用新生成工程的实际 CLI。比较导入前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。
+   使用新生成工程的实际 CLI。比较导入前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。所有模拟工作区共用独立 Lua 断言，覆盖未引用脚本、产物目录额外脚本和同名产物替换。
 
 .. source:: 包管理工具
    :id: req-pnpm

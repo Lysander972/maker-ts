@@ -20,6 +20,12 @@ import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
+import {
+  assertCompiledWorkspace,
+  assertWorkspace,
+  closeWorkspace,
+  recordMakerLibrary,
+} from './author-workspace.mjs'
 
 function makerRuntimeInstallation() {
   const home = homedir()
@@ -45,7 +51,7 @@ function makerRuntimeInstallation() {
 test('new author project keeps typed references across check, build, import and runtime', async (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/author-flow-'))
-  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  t.after(() => closeWorkspace(cwd))
   const isolated = join(cwd, '.tmp/isolated.exe')
   mkdirSync(dirname(isolated), { recursive: true })
   execFileSync(
@@ -75,15 +81,13 @@ test('new author project keeps typed references across check, build, import and 
   const game = readFileSync(join(cwd, 'src/main.ts'), 'utf8')
   const main = join(cwd, 'src/main.ts')
   const view = join(cwd, 'src/shop.tsx')
-  mkdirSync(join(cwd, 'build-artifacts/scripts'), { recursive: true })
-  writeFileSync(
-    join(cwd, 'build-artifacts/scripts/store-state.lua'),
-    readFileSync(join(cwd, 'examples/store/scripts/store-state.lua'), 'utf8'),
-  )
+  assertWorkspace(cwd)
   command(['typecheck'])
   command(['check'])
   command(['build'])
   const target = join(cwd, 'build-artifacts')
+  assertCompiledWorkspace(cwd)
+  assert.ok(read('build-artifacts/scripts/store-state.lua').length > 0)
   const lua = read('build-artifacts/scripts/main.lua')
   luaparse.parse(lua, { luaVersion: '5.1' })
   const layout = () => JSON.parse(read('build-artifacts/assets/ui/shop.ui.json'))
@@ -105,17 +109,15 @@ test('new author project keeps typed references across check, build, import and 
   writeFileSync(view, page)
   command(['build'])
   const second = mkdtempSync(resolve('.tmp/store-rebuild-'))
-  t.after(() => rmSync(second, { recursive: true, force: true }))
+  t.after(() => closeWorkspace(second))
   const runSecond = (...args) =>
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
   runSecond(resolve('bin/maker-tool.mjs'), 'init')
-  for (const folder of ['src', 'assets', 'scripts'])
-    cpSync(
-      join(second, 'examples/store', folder),
-      join(second, folder === 'scripts' ? 'build-artifacts/scripts' : folder),
-      { recursive: true },
-    )
+  for (const folder of ['src', 'assets'])
+    cpSync(join(second, 'examples/store', folder), join(second, folder), { recursive: true })
+  assertWorkspace(second)
   runSecond('bin/maker-tool.mjs', 'build')
+  assertCompiledWorkspace(second)
   function digest(root) {
     const hash = createHash('sha256')
     for (const dir of ['scripts', 'assets', '.project']) {
@@ -197,9 +199,12 @@ test('new author project keeps typed references across check, build, import and 
   writeFileSync(price, '30')
   writeFileSync(main, game)
   writeFileSync(view, page)
+  command(['build'])
+  assertCompiledWorkspace(cwd)
   const maker = makerRuntimeInstallation()
   assert.ok(maker, '默认验收需要本机 Maker CLI 与 Runtime')
   const reference = resolve('workspaces/maker-empty')
+  recordMakerLibrary(cwd, reference)
   for (const name of ['.maker-mcp/config.json', 'urhox-libs', '.maker/ai-dev-kit-version.json'])
     cpSync(join(reference, name), join(target, name), { recursive: true })
   const binding = JSON.parse(read('build-artifacts/.maker-mcp/config.json'))
@@ -207,7 +212,8 @@ test('new author project keeps typed references across check, build, import and 
     join(cwd, 'maker.json'),
     JSON.stringify({ cli: maker.cli, appId: String(binding.project_id) }),
   )
-  const runtimeDir = join(cwd, '.tmp/runtime')
+  const runtimeDir = mkdtempSync(resolve('.tmp/store-runtime-'))
+  t.after(() => rmSync(runtimeDir, { recursive: true, force: true }))
   cpSync(dirname(maker.runtime), runtimeDir, {
     recursive: true,
     filter: (file) => !['User', 'logs'].includes(basename(file)),
@@ -228,6 +234,7 @@ test('new author project keeps typed references across check, build, import and 
   t.diagnostic(evidence)
   const hashes = new Set()
   function validate(args, marker, expected = 0) {
+    assertWorkspace(cwd)
     const output = command([...args, '--scenario', marker, '--runtime', runtime], expected)
     const directory = output.trim().split('证据位于 ').at(-1).split('\n')[0].trim()
     const data = JSON.parse(readFileSync(join(directory, 'maker-evidence.json'), 'utf8'))
@@ -238,7 +245,10 @@ test('new author project keeps typed references across check, build, import and 
     assert.equal(data.platform, process.platform)
     assert.equal(data.sourceHash.length, 64)
     assert.equal(data.artifactHash.length, 64)
-    assert.equal(data.runtimeVersion, JSON.parse(read('.tmp/runtime/build.json')).version)
+    assert.equal(
+      data.runtimeVersion,
+      JSON.parse(readFileSync(join(runtimeDir, 'build.json'), 'utf8')).version,
+    )
     const entries = readFileSync(join(directory, 'runtime.log'), 'utf8')
       .trim()
       .split('\n')

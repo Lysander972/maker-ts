@@ -1,7 +1,8 @@
+import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.mjs'
 import assert from 'node:assert/strict'
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
 import { Main } from '../src/bootstrap/main.ts'
@@ -61,13 +62,13 @@ export class BonusCounter extends Counter {
     assert.ok(output.contents.includes('return ____exports'))
     assert.equal(compiler.compile(configPath).files[0]?.contents, output.contents)
   } finally {
-    rmSync(root, { recursive: true })
+    closeWorkspace(root)
   }
 })
 
 test('TSX events derive page-specific callback arguments and survive import', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
-  t.after(() => rmSync(root, { recursive: true, force: true }))
+  t.after(() => closeWorkspace(root))
   mkdirSync(join(root, 'src'))
   cpSync('templates/game/.maker/types', join(root, '.maker/types'), { recursive: true })
   cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
@@ -91,7 +92,9 @@ export const page=UI.LoadJSON(form,handlers)`
   writeFileSync(main, controller)
   const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
   const build = new BuildCommand(compiler, root)
+  assertWorkspace(root)
   assert.equal(await build.run(['build']), 0)
+  assertCompiledWorkspace(root)
   const json = readFileSync(join(root, 'build-artifacts/assets/ui/form.ui.json'), 'utf8')
   const ui = new UiTsxCompiler()
   const roundtrip = ui.toTsx(json, 'form.ui.json')
@@ -169,7 +172,7 @@ export const audio = GetAudio()`,
         bad.diagnostics.join('\n'),
       )
   } finally {
-    rmSync(root, { recursive: true, force: true })
+    closeWorkspace(root)
   }
 })
 
@@ -183,7 +186,7 @@ test('returns TypeScript diagnostics with source positions', () => {
     assert.ok(result.diagnostics[0]?.includes('example.ts:1:14'))
     assert.ok(result.diagnostics[0]?.includes("Type 'string' is not assignable to type 'number'"))
   } finally {
-    rmSync(root, { recursive: true })
+    closeWorkspace(root)
   }
 })
 
@@ -227,7 +230,7 @@ export class InvalidController {
     assert.equal(invalid.files.length, 0)
     assert.ok(invalid.diagnostics[0]?.includes('Vector3'))
   } finally {
-    rmSync(root, { recursive: true })
+    closeWorkspace(root)
   }
 })
 
@@ -240,11 +243,11 @@ test('rejects TypeScript syntax errors without emitting Lua', () => {
     assert.equal(result.files.length, 0)
     assert.ok(result.diagnostics[0]?.includes('invalid-syntax.ts:1:'))
   } finally {
-    rmSync(root, { recursive: true })
+    closeWorkspace(root)
   }
 })
 
-test('build writes Lua files produced by TypeScriptToLua', async () => {
+test('build writes Lua files produced by TypeScriptToLua', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-tstl-'))
   try {
     const sourcePath = join(root, 'main.ts')
@@ -254,16 +257,48 @@ test('build writes Lua files produced by TypeScriptToLua', async () => {
     let status
     try {
       process.chdir(root)
+      assertWorkspace(root)
       status = await Main.run(['build'])
     } finally {
       process.chdir(previousRoot)
     }
     assert.equal(status, 0)
+    assertCompiledWorkspace(root)
     const output = compiler.compile(join(root, 'tsconfig.json')).files[0]
     assert.ok(output)
     assert.equal(readFileSync(resolve(output.path), 'utf8'), output.contents)
     assert.ok(output.path.endsWith('main.lua'))
+    const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
+    const build = new BuildCommand(compiler, root)
+    const warnings = t.mock.method(console, 'warn', () => {})
+    assert.equal(await build.run(['build']), 0)
+    const valid = readFileSync(sourcePath, 'utf8')
+    writeFileSync(sourcePath, 'export const value = ;')
+    assert.equal(await build.run(['build']), 1)
+    writeFileSync(sourcePath, valid)
+    assert.equal(warnings.mock.callCount(), 0)
+    for (const path of ['unused.lua', 'assets/extra.LUA', 'build-artifacts/scripts/extra.lua']) {
+      const file = join(root, path)
+      mkdirSync(dirname(file), { recursive: true })
+      cpSync(output.path, file)
+      assert.throws(() => assertWorkspace(root), {
+        message: '独立 Lua 文件 ' + relative(root, file),
+      })
+      assert.equal(await build.run(['build']), 0)
+      assert.deepEqual(
+        warnings.mock.calls.map((call) => call.arguments),
+        [['工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + relative(root, file)]],
+      )
+      warnings.mock.resetCalls()
+      rmSync(file)
+    }
+    writeFileSync(output.path, output.contents + '\n')
+    assert.throws(
+      () => assertWorkspace(root),
+      (error) => error.message.startsWith('Lua 内容与来源不符 ' + relative(root, output.path)),
+    )
+    writeFileSync(output.path, output.contents)
   } finally {
-    rmSync(root, { recursive: true })
+    closeWorkspace(root)
   }
 })

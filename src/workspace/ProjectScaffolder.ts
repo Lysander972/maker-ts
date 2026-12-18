@@ -37,11 +37,10 @@ export class ProjectScaffolder {
       '.maker/dev.mjs',
       ...[
         'README.md',
-        'scripts/store-state.lua',
         'src/components/Caption.tsx',
         'src/main.ts',
         'src/shop.tsx',
-        'src/store-state.d.ts',
+        'src/store-state.ts',
         'assets/data/price.txt',
         'assets/data/balance.txt',
       ].map((file: string): string => 'examples/store/' + file),
@@ -90,6 +89,7 @@ export class ProjectScaffolder {
   public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
     const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
+      ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
       ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
       ['docs/maker-api.md', reference.manual()],
