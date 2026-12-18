@@ -248,6 +248,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   const expected = [
     dts,
     '.maker/types/maker-operators.d.ts',
+    '.maker/types/maker-ui.d.ts',
     'docs/maker-api.md',
     ...templates,
     ...allowed.map((p) => '.maker/sdk/' + p),
@@ -255,6 +256,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     ...build.map((p) => '.maker/build/' + p),
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
+  assert.equal(
+    files.get('.maker/types/maker-ui.d.ts'),
+    read('templates/game/.maker/types/maker-ui.d.ts'),
+  )
   for (const path of templates) assert.equal(files.get(path), read('templates/game/' + path), path)
   for (const path of allowed) assert.equal(files.get('.maker/sdk/' + path), read(path), path)
   for (const path of checks) assert.equal(files.get('.maker/check/' + path), read(path), path)
@@ -292,6 +297,33 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
         [],
       )
   }
+})
+
+test('Maker UI declarations type-check nested static TSX authoring', () => {
+  const jsxPath = resolve('.tmp/maker-ui-typecheck.tsx')
+  const jsx = ts.createSourceFile(
+    jsxPath,
+    '<Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" enabled /></Panel>',
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  const host = ts.createCompilerHost({ jsx: ts.JsxEmit.Preserve, strict: true, noEmit: true })
+  const fileExists = host.fileExists.bind(host)
+  const readFile = host.readFile.bind(host)
+  const getSourceFile = host.getSourceFile.bind(host)
+  host.fileExists = (file) => resolve(file) === jsxPath || fileExists(file)
+  host.readFile = (file) => (resolve(file) === jsxPath ? jsx.text : readFile(file))
+  host.getSourceFile = (file, languageVersion, onError, shouldCreateNewSourceFile) =>
+    resolve(file) === jsxPath
+      ? jsx
+      : getSourceFile(file, languageVersion, onError, shouldCreateNewSourceFile)
+  const program = ts.createProgram(
+    [jsxPath, resolve('templates/game/.maker/types/maker-ui.d.ts')],
+    { jsx: ts.JsxEmit.Preserve, strict: true, noEmit: true },
+    host,
+  )
+  assert.deepEqual(ts.getPreEmitDiagnostics(program), [])
 })
 
 test('init and sync-sdk reject extra input before writing a project', (t) => {

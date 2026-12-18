@@ -680,21 +680,21 @@ UI 双向转换
 
    Maker CLI 0.0.46 的 runInit 和 resolveProjectSelection 接受互斥的 ``--create --name`` 和 ``--app-id``。生成项目的 ``maker-init`` 将选择写入外层 ``maker.json``，成功后以官方返回的 appId 固定绑定。复用时只传 ID。固定传入 ``--target-dir``、``--no-open``、``--skip-confirm``、``--skip-mcp-install`` 和 ``--json``，避免启动工作台、登录回调和 IDE 安装。普通 build 仅做本地投影。
 
-   为受支持的 TSX 静态标签层级和 `.ui.json` 结构固定字段、元素、层级及静态内容映射。按 UI 1.1.0 的 UILoader.lua 将标签对应 type，支持合法标识符表示的自定义组件，静态属性平铺，成对标签保留有序 children 数组，自闭合省略 children。文档内显式 ID 唯一。反向转换将指定 UI 文件映射回对应源码路径，往返验证检查契约内信息无损保留。输入按语法及结构规则判定，非法输入拒绝。
+   为受支持的 TSX 静态标签层级和 `.ui.json` 结构固定字段、元素、层级及静态内容映射。按 UI 1.1.0 的 UILoader.lua 将标签对应 type，支持合法标识符表示的自定义组件，静态属性平铺，成对标签保留有序 children 数组，自闭合省略 children。模板向外层 TypeScript 项目提供 Maker UI JSX 声明，使作者 TSX 可通过项目类型检查。文档内显式 ID 唯一。反向转换将指定 UI 文件映射回对应源码路径，往返验证检查契约内信息无损保留。输入按语法及结构规则判定，非法输入拒绝。
 
 .. implementation:: TSX 与 Maker UI JSON 编译器
    :id: impl-tsx-ui-json-transpiler
    :status: active
    :implements: dsn-tsx-ui-json-lossless, dsn-maker-workspace-mapping-1
 
-   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-tool.mjs`` 分派初始化、编译和导入。
+   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-tool.mjs`` 分派初始化、编译和导入。
 
 .. verification:: UI 转译往返保持契约信息
    :id: verification-tsx-ui-json-roundtrip
    :status: active
    :implements: impl-tsx-ui-json-transpiler, dsn-tsx-ui-json-lossless
 
-   `test/ui-transpiler.test.mjs` 使用嵌套节点与自定义组件验证 TSX → `.ui.json` → TSX → `.ui.json` 的结构一致性，并验证非法组件名、动态属性、spread、畸形 TSX 与非法 JSON 节点均被拒绝。构建集成验证 Maker 子目录中的 `.ts`/`.tsx` 不进入编译输入，UI 产物固定映射到 Maker `assets/ui/`。
+   `test/ui-transpiler.test.mjs` 使用嵌套节点与自定义组件验证 TSX → `.ui.json` → TSX → `.ui.json` 的结构一致性，并验证非法组件名、动态属性、spread、畸形 TSX 与非法 JSON 节点均被拒绝。`test/sdk.test.mjs` 验证模板声明支持嵌套 TSX 类型检查。构建集成验证 Maker 子目录中的 `.ts`/`.tsx` 不进入编译输入，UI 产物固定映射到 Maker `assets/ui/`。
 
 .. source:: 包管理工具
    :id: req-pnpm

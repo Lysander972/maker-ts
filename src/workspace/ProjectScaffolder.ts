@@ -76,6 +76,7 @@ export class ProjectScaffolder {
     const files: Map<string, string> = new Map([
       ['.maker/types/maker-sdk.d.ts', await new TypeScriptDeclarationSerializer().serialize(facts)],
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
+      ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
       ['docs/maker-api.md', reference.manual()],
     ])
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
