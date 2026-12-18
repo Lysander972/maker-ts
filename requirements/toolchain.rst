@@ -561,6 +561,121 @@ Maker 声明与自包含初始化
 
    test/sdk.test.mjs 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。
 
+转译阶段
+---------------------
+
+.. source:: 开始实现规划中的转译功能
+   :id: req-typescript-lua-translation-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 按照规划实施下一步 实现转译功能
+
+.. source:: 明确转译、Lua 语法、this 接收者和 Maker API 类型验收
+   :id: req-typescript-lua-mapping-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 验收标准包括 TS的转译成果准确地映射为Lua 且无语法错误的TS也能输出无语法错误的Lua 针对this指代的方式要处理好 使得衔接Maker API的方法都能准确地以符合Lua的语法的形式去调用 参数和要求的类型也得对的上
+
+.. interpretation:: 校验 Lua 语法、Maker API 接收者和参数类型
+   :id: interpretation-typescript-lua-mapping
+   :status: active
+   :implements: req-typescript-lua-mapping-source, req-cli-build-1, req-typescript-lua-runtime-contract-1
+
+   转译应保留 TypeScript 表达的行为。无 TypeScript 语法错误的输入应产生可由 Lua 5.1 解析的代码。针对 Maker API 的实例方法调用应把 `this` 对象作为 Lua 方法接收者，并依据 SDK 声明检查参数及返回类型。
+
+.. interpretation:: 推进阶段 A 的 TypeScript 到 Lua 编译
+   :id: interpretation-typescript-lua-translation
+   :status: active
+   :implements: req-typescript-lua-translation-source, req-cli-build-1, req-typescript-lua-runtime-contract-1
+
+   按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。
+
+.. design:: 基于 TypeScriptToLua 的 Lua 编译
+   :id: dsn-typescript-lua-translation
+   :status: approved
+   :implements: interpretation-typescript-lua-translation, interpretation-typescript-lua-mapping, dsn-typescript-lua-runtime-1, dsn-maker-staged-roadmap-1
+
+   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.1，使用 CommonJS 模块输出并内联 Lua 运行库，输出包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并用 Lua 5.1 解析器验证产物语法。
+
+.. implementation:: TypeScriptToLua 集成与 build 命令
+   :id: impl-typescript-lua-translation
+   :status: approved
+   :implements: dsn-typescript-lua-translation, req-cli-build-1
+
+   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-tool build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。
+
+.. verification:: TypeScript 到 Lua 转译回归
+   :id: verification-typescript-lua-translation
+   :status: approved
+   :implements: impl-typescript-lua-translation, dsn-typescript-lua-translation, interpretation-typescript-lua-translation, req-typescript-lua-mapping-source
+
+   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型，使用 Lua 5.1 解析器解析生成文件，并验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。
+
+单一 CLI 与 C4 自检
+-------------------------
+
+.. source:: 明确单一 CLI 入口与 C4 架构自检要求
+   :id: req-maker-c4-architecture-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | 什么单入口CLI? 整个项目不是唯一的CLI启动入口吗? 又有旁路? 我需要架构检查! 现在是不是没做架构检查 我需要和旁边Toolkit一样地引用C4架构图自检 并且设置清晰的架构图 进行分层
+
+.. interpretation:: 所有 CLI 命令共用一个启动入口并以 C4 模型自检源码分层
+   :id: interpretation-maker-c4-architecture
+   :status: active
+   :implements: req-maker-c4-architecture-source, req-layered-toolchain-1
+
+   build、check、init、sync-sdk 和 architecture 都从 bin/maker-tool.mjs 进入并由 Main 路由，不新增旁路启动脚本。LikeC4 C4 图定义源码容器、层级和允许依赖。架构自检解析图并对照 TypeScript 实际模块依赖，容器归属和依赖关系均由该图推导。
+
+.. design:: LikeC4 源码分层图与依赖边自检
+   :id: dsn-maker-c4-architecture
+   :status: approved
+   :implements: interpretation-maker-c4-architecture, dsn-maker-modular-architecture-1, req-maker-c4-architecture-source
+
+   `architecture/model.c4` 是源码模块归属、唯一 CLI 入口和允许跨层依赖的唯一基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施容器，并以层标签排列视图。`check:architecture` 仍通过 `bin/maker-tool.mjs architecture` 启动；检查器解析 LikeC4 模型并核对项目 `bin` 唯一指向图中 `cliEntry`，随后要求每个 src 文件恰好归属一个容器、每个容器路径命中实际源码，并要求模型依赖边与 TypeScript 导入边一致。
+
+.. implementation:: 单一 CLI 分发和 C4 架构检查
+   :id: impl-maker-c4-architecture
+   :status: approved
+   :implements: dsn-maker-c4-architecture, interpretation-maker-c4-architecture
+
+   `src/bootstrap/main.ts` 路由 architecture 命令。`src/inspection/ArchitectureCheck.ts` 使用锁定的 LikeC4 language-server 解析 C4 模型，并以 TypeScript 项目接口检查实际导入图。`src/infrastructure/ArchitectureModelFile.ts` 校验 C4 的 CLI 入口与 package.json 的唯一 bin。`src/workspace/GitWorkspace.ts` 提供初始化端口，基础设施 Git 适配器在 bootstrap 中注入。
+
+.. verification:: C4 分层与唯一 CLI 入口验证
+   :id: verification-maker-c4-architecture
+   :status: approved
+   :implements: impl-maker-c4-architecture, dsn-maker-c4-architecture, req-maker-c4-architecture-source
+
+   `pnpm run check:architecture` 验证模型语法、package.json 唯一 bin、源码目录覆盖、唯一容器归属及模型边与真实模块导入边一致。正反例验证移除已用依赖边、增加未建模导入或增加额外 CLI bin 均失败；CLI 启动测试验证 architecture 命令经同一 Main 入口路由。
+
+UI 双向转换
+-----------------------
+
+.. source:: TSX 与 .ui.json 的双向无损转换契约
+   :id: req-tsx-ui-json-lossless-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   | TSX 和.ui.json的转换要求双向无损 预先设定好固定的契约 根据合法模式设置schema 不符合标准的畸形TSX不被接受 只接受按规定写的特定类型的无语法错误的一系列嵌套的标签层级静态内容
+   | .ui.json一侧的要求也是 符合规范的被完整接受 生成有层次的TSX 不符合规范的拒绝 没有强制"兼容"的说法 根据此更新需求文档
+
+.. interpretation:: 在固定契约内完整接受并往返转换
+   :id: interpretation-tsx-ui-json-lossless
+   :status: active
+   :implements: req-tsx-ui-json-lossless-source, req-ui-author-format-evaluation-1, req-cli-import-ui-1
+
+   TSX 与 `.ui.json` 按预先固定的契约双向转换。TSX 输入仅接受语法正确且符合规定元素类型、嵌套层级及静态内容形式的结构；超出契约或畸形输入均拒绝。`.ui.json` 输入按同一契约和规范判断，符合规范的内容完整接受并生成有层次的 TSX，不符合规范的内容拒绝。转换不得丢失契约涵盖的信息，也不引入强制兼容行为。
+
+.. design:: 以合法模式定义双向 schema 和转换
+   :id: dsn-tsx-ui-json-lossless
+   :status: approved
+   :implements: interpretation-tsx-ui-json-lossless
+
+   为受支持的 TSX 静态标签层级和 `.ui.json` 结构分别定义 schema，并固定两者之间的字段、元素、层级及静态内容映射。输入先按对应 schema 与语法规则判定，合法输入完整转换为另一侧的有层次结构，非法输入报告拒绝结果。往返验证检查契约内信息无损保留。
+
 .. source:: 包管理工具
    :id: req-pnpm
    :status: approved
@@ -568,26 +683,26 @@ Maker 声明与自包含初始化
 
    | 调整包管理工具 改为pnpm
 
-.. source:: 移除 npm 旁路
+.. source:: 移除 pnpm 旁路
    :id: req-pnpm-only
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | 移除npm的旁路 然后提交到main
+   | 移除pnpm的旁路 然后提交到main
 
 .. interpretation:: 统一工具仓库与生成项目的包管理
    :id: interpretation-pnpm
    :status: active
    :implements: req-pnpm, req-pnpm-only
 
-   工具仓库和新建游戏项目均使用 pnpm 安装依赖、执行脚本及运行 CI。拒绝 npm 安装和运行项目脚本。
+   工具仓库和新建游戏项目均使用 pnpm 安装依赖、执行脚本及运行 CI。拒绝 pnpm 安装和运行项目脚本。
 
 .. design:: 锁定 pnpm 版本和依赖
    :id: dsn-pnpm
    :status: approved
    :implements: interpretation-pnpm
 
-   两份 package.json 固定同一 pnpm 版本，各自维护 pnpm-lock.yaml。通过 devEngines.packageManager 拦截 npm 命令。pnpm-workspace.yaml 只允许 esbuild 执行依赖构建脚本。CI 使用冻结锁文件安装。
+   两份 package.json 固定同一 pnpm 版本，各自维护 pnpm-lock.yaml。通过 devEngines.packageManager 拦截 pnpm 命令。pnpm-workspace.yaml 只允许 esbuild 执行依赖构建脚本。CI 使用冻结锁文件安装。
 
 .. implementation:: 交付 pnpm 锁文件
    :id: impl-pnpm

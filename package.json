@@ -18,6 +18,7 @@
   },
   "scripts": {
     "check": "node bin/maker-tool.mjs check",
+    "check:architecture": "node bin/maker-tool.mjs architecture",
     "sync-sdk": "node bin/maker-tool.mjs sync-sdk",
     "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
     "requirements:audit": "pnpm run requirements:build",
@@ -38,12 +39,16 @@
     "prettier": "3.9.10",
     "ts-api-utils": "2.5.0",
     "tsx": "4.23.13",
-    "typescript": "6.0.3",
     "typescript-eslint": "8.69.0",
     "zod": "4.6.4"
   },
   "devDependencies": {
-    "@types/node": "24.11.1"
+    "@likec4/language-server": "1.59.3",
+    "@types/node": "24.11.1",
+    "bundle-require": "5.1.0",
+    "luaparse": "0.3.1",
+    "typescript": "6.0.2",
+    "typescript-to-lua": "1.37.5"
   },
   "prettier": {
     "tabWidth": 2,

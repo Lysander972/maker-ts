@@ -14,6 +14,7 @@
   },
   "scripts": {
     "check": "node bin/maker-tool.mjs check",
+    "build": "node bin/maker-tool.mjs build",
     "typecheck": "tsc --noEmit",
     "sync-sdk": "node --import=tsx .maker/sdk/bin.mjs",
     "hooks:install": "git config --local core.hooksPath .githooks",
@@ -32,8 +33,9 @@
     "prettier": "3.9.10",
     "ts-api-utils": "2.5.0",
     "tsx": "4.23.13",
-    "typescript": "6.0.3",
+    "typescript": "6.0.2",
     "typescript-eslint": "8.69.0",
+    "typescript-to-lua": "1.37.5",
     "zod": "4.6.4"
   },
   "prettier": {

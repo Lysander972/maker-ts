@@ -4,56 +4,66 @@ import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 
 // @need implementation: impl-scaffold-complete
+interface ProjectScaffolderFiles {
+  readonly templates: readonly string[]
+  readonly sdk: readonly string[]
+  readonly checks: readonly string[]
+  readonly build: readonly string[]
+}
+
 export class ProjectScaffolder {
-  private readonly templates: readonly string[] = [
-    'package.json',
-    'pnpm-lock.yaml', // impl-pnpm
-    'pnpm-workspace.yaml',
-    'src/main.ts',
-    'test/main.test.mjs',
-    'requirements/index.rst',
-    'AGENTS.md',
-    '.agents/skills/maker-game-change/SKILL.md',
-    '.agents/skills/maker-sdk-lookup/SKILL.md',
-    '.gitignore',
-    '.gitattributes',
-    '.github/workflows/check.yml',
-    'bin/maker-tool.mjs',
-    '.githooks/check-index.mjs',
-    '.githooks/pre-commit',
-    '.gitmodules',
-    'tsconfig.json',
-    '.maker/sdk/bin.mjs',
-  ]
-  private readonly sdk: readonly string[] = [
-    'src/sdk/MakerApiFacts.ts',
-    'src/sdk/maker-facts.ts',
-    'src/sdk/TypeScriptDeclarationSerializer.ts',
-    'src/sdk/ApiReference.ts',
-    'src/sdk/maker-sdk.lock.json',
-  ]
-  private readonly checks: readonly string[] = [
-    'src/cli/CheckCommand.ts',
-    'src/cli/CommandArguments.ts',
-    'src/infrastructure/TypeScriptProject.ts',
-    'src/infrastructure/CloneScanner.ts',
-    'src/inspection/ArchitectureReachability.ts',
-    'src/inspection/ArchitectureRules.ts',
-    'src/inspection/CheckService.ts',
-    'src/inspection/Diagnostic.ts',
-    'src/inspection/StyleInspection.ts',
-    'src/inspection/rules/BackgroundProcess.ts',
-    'src/inspection/rules/CheckedExceptionRules.ts',
-    'src/inspection/rules/CodebaseConfiguration.ts',
-    'src/inspection/rules/CognitiveComplexity.ts',
-    'src/inspection/rules/DuplicateKnowledge.ts',
-    'src/inspection/rules/FieldPresence.ts',
-    'src/inspection/rules/ServiceConstruction.ts',
-    'src/inspection/rules/StructuralRules.ts',
-    'src/inspection/rules/TestFileIsolation.ts',
-    'src/inspection/rules/TypeScriptPrograms.ts',
-    'src/inspection/rules/TypeScriptSource.ts',
-  ]
+  private readonly files: ProjectScaffolderFiles = {
+    templates: [
+      'package.json',
+      'pnpm-lock.yaml', // impl-pnpm
+      'pnpm-workspace.yaml',
+      'src/main.ts',
+      'test/main.test.mjs',
+      'requirements/index.rst',
+      'AGENTS.md',
+      '.agents/skills/maker-game-change/SKILL.md',
+      '.agents/skills/maker-sdk-lookup/SKILL.md',
+      '.gitignore',
+      '.gitattributes',
+      '.github/workflows/check.yml',
+      'bin/maker-tool.mjs',
+      '.githooks/check-index.mjs',
+      '.githooks/pre-commit',
+      '.gitmodules',
+      'tsconfig.json',
+      '.maker/sdk/bin.mjs',
+    ],
+    sdk: [
+      'src/sdk/MakerApiFacts.ts',
+      'src/sdk/maker-facts.ts',
+      'src/sdk/TypeScriptDeclarationSerializer.ts',
+      'src/sdk/ApiReference.ts',
+      'src/sdk/maker-sdk.lock.json',
+    ],
+    checks: [
+      'src/cli/CheckCommand.ts',
+      'src/cli/CommandArguments.ts',
+      'src/infrastructure/TypeScriptProject.ts',
+      'src/infrastructure/CloneScanner.ts',
+      'src/inspection/ArchitectureReachability.ts',
+      'src/inspection/ArchitectureRules.ts',
+      'src/inspection/CheckService.ts',
+      'src/inspection/Diagnostic.ts',
+      'src/inspection/StyleInspection.ts',
+      'src/inspection/rules/BackgroundProcess.ts',
+      'src/inspection/rules/CheckedExceptionRules.ts',
+      'src/inspection/rules/CodebaseConfiguration.ts',
+      'src/inspection/rules/CognitiveComplexity.ts',
+      'src/inspection/rules/DuplicateKnowledge.ts',
+      'src/inspection/rules/FieldPresence.ts',
+      'src/inspection/rules/ServiceConstruction.ts',
+      'src/inspection/rules/StructuralRules.ts',
+      'src/inspection/rules/TestFileIsolation.ts',
+      'src/inspection/rules/TypeScriptPrograms.ts',
+      'src/inspection/rules/TypeScriptSource.ts',
+    ],
+    build: ['src/cli/BuildCommand.ts', 'src/compiler/TypeScriptToLuaCompiler.ts'],
+  }
   public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
     const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
@@ -61,9 +71,10 @@ export class ProjectScaffolder {
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
       ['docs/maker-api.md', reference.manual()],
     ])
-    for (const path of this.templates) files.set(path, this.read('templates/game/' + path))
-    for (const path of this.sdk) files.set('.maker/sdk/' + path, this.read(path))
-    for (const path of this.checks) files.set('.maker/check/' + path, this.read(path))
+    for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
+    for (const path of this.files.sdk) files.set('.maker/sdk/' + path, this.read(path))
+    for (const path of this.files.checks) files.set('.maker/check/' + path, this.read(path))
+    for (const path of this.files.build) files.set('.maker/build/' + path, this.read(path))
     return files
   }
   private read(path: string): string {

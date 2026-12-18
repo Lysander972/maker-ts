@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process'
 import { copyFileSync } from 'node:fs'
+import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
 
 // @need implementation: impl-sdk-init-maker
-export class GitWorkspaceAdapter {
+export class GitWorkspaceAdapter implements GitWorkspace {
   private readonly bundle: string = '.maker/build-artifacts.bundle'
   public initialize(): void {
     copyFileSync(new URL('../../workspaces/build-artifacts.bundle', import.meta.url), this.bundle)

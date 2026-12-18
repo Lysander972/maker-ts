@@ -44,7 +44,7 @@
    :status: approved
    :implements: interpretation-governance-migration, interpretation-sphinx-needs-baseline
 
-   `requirements/` 是唯一需求存放位置，Sphinx-Needs 负责解析原生 reStructuredText Need、验证 ID 与链接并生成关系图。原话 Need 链接到解读 Need，解读链接到设计 Need，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。工程检查以 Maker 的入口和目录为准。
+   `requirements/` 是唯一需求存放位置，Sphinx-Needs 负责解析原生 reStructuredText Need、验证 ID 与链接并生成关系图。Need ID 使用小写字母开头的小写字母、数字和连字符，`requirements/conf.py` 配置对应校验表达式。原话 Need 链接到解读 Need，解读链接到设计 Need，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。工程检查以 Maker 的入口和目录为准。
 
 .. design:: 审计运行边界
    :id: design-audit-boundary
@@ -68,7 +68,7 @@
    :status: approved
    :implements: design-governance-trace, design-audit-boundary
 
-   Sphinx 与 Sphinx-Needs 由 `requirements/pyproject.toml` 锁定。`requirements/conf.py` 配置扩展和 Need 类型，`requirements/index.rst` 装配需求图。需求图命令由根 `package.json` 提供显式入口，不接入 `.githooks/`。
+   Sphinx 与 Sphinx-Needs 由 `requirements/pyproject.toml` 锁定。`requirements/conf.py` 配置扩展、Need 类型和仓库稳定 ID 格式，`requirements/index.rst` 装配需求图。需求图命令由根 `package.json` 提供显式入口，不接入 `.githooks/`。
 
 .. verification:: Sphinx-Needs 关系图可从实现和验证回溯到原话
    :id: test-governance-trace

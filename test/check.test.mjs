@@ -101,7 +101,7 @@ test('game entry checks report dependencies reachable from Maker projects', asyn
   )
 })
 
-test('transitive layer violations, cycles, re-exports and Node imports retain the complete path', async (t) => {
+test('cycles, re-exports and Node imports retain the complete path', async (t) => {
   const root = project(t, {
     'inspection/main.ts': "import '../shared.ts'",
     'shared.ts': "export * from './cli/run.ts'",
@@ -114,7 +114,6 @@ test('transitive layer violations, cycles, re-exports and Node imports retain th
     [
       ['src/cli/run.ts', 'MK002', 1, 8],
       ['src/cli/run.ts', 'MK003', 2, 8],
-      ['src/inspection/main.ts', 'MK001', 1, 8],
       ['src/shared.ts', 'MK002', 1, 15],
     ],
   )
@@ -122,9 +121,6 @@ test('transitive layer violations, cycles, re-exports and Node imports retain th
     diagnostics[1].message.endsWith(
       'src/inspection/main.ts → src/shared.ts → src/cli/run.ts → node:fs',
     ),
-  )
-  assert.ok(
-    diagnostics[2].message.endsWith('src/inspection/main.ts → src/shared.ts → src/cli/run.ts'),
   )
 })
 

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import prettier from 'prettier'
 import ts from 'typescript'
+import luaparse from 'luaparse'
 import { LuaDeclarationAnalyzer } from '../src/sdk/LuaDeclarationAnalyzer.ts'
 import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
@@ -216,6 +217,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/inspection/rules/TypeScriptPrograms.ts',
     'src/inspection/rules/TypeScriptSource.ts',
   ]
+  const build = ['src/cli/BuildCommand.ts', 'src/compiler/TypeScriptToLuaCompiler.ts']
   const templates = [
     'package.json',
     'pnpm-lock.yaml', // verification-pnpm
@@ -243,11 +245,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     ...templates,
     ...allowed.map((p) => '.maker/sdk/' + p),
     ...checks.map((p) => '.maker/check/' + p),
+    ...build.map((p) => '.maker/build/' + p),
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
   for (const path of templates) assert.equal(files.get(path), read('templates/game/' + path), path)
   for (const path of allowed) assert.equal(files.get('.maker/sdk/' + path), read(path), path)
   for (const path of checks) assert.equal(files.get('.maker/check/' + path), read(path), path)
+  for (const path of build) assert.equal(files.get('.maker/build/' + path), read(path), path)
   for (const path of templates.filter((p) => p.endsWith('/SKILL.md'))) {
     const [start, front, body] = files.get(path).split('---')
     assert.equal(start, '')
@@ -265,9 +269,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   }
   const config = JSON.parse(files.get('tsconfig.json'))
   assert.equal(config.compilerOptions.strict, true)
+  assert.equal(config.compilerOptions.rootDir, './src')
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)
   assert.deepEqual(config.compilerOptions.types, [])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'])
+  assert.equal(manifest.scripts.build, 'node bin/maker-tool.mjs build')
+  assert.equal(manifest.devDependencies['typescript-to-lua'], '1.37.5')
+  assert.equal(manifest.devDependencies.typescript, '6.0.2')
   for (const [filepath, text] of files) {
     if (!['.ts', '.mjs', '.json'].some((ext) => filepath.endsWith(ext))) continue
     assert.equal(await prettier.check(text, { filepath, ...manifest.prettier }), true, filepath)
@@ -343,6 +351,8 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
   run(process.execPath, 'bin/maker-tool.mjs', 'check')
+  run(process.execPath, 'bin/maker-tool.mjs', 'build')
+  luaparse.parse(read(join(cwd, 'build-artifacts/main.lua')), { luaVersion: '5.1' })
   run('git', 'add', '.')
   const main = join(cwd, 'src/main.ts')
   const good = read(main)

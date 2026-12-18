@@ -1,8 +1,17 @@
 import 'tsx/esm'
-const { CheckCommand } = await import('../.maker/check/src/cli/CheckCommand.ts')
-const { CheckService } = await import('../.maker/check/src/inspection/CheckService.ts')
-const { TypeScriptProject } =
-  await import('../.maker/check/src/infrastructure/TypeScriptProject.ts')
-const { CloneScanner } = await import('../.maker/check/src/infrastructure/CloneScanner.ts')
-const command = new CheckCommand(new CheckService(new TypeScriptProject(), new CloneScanner()))
-process.exitCode = await command.run([...process.argv.slice(2), '--game-entry', 'src/main.ts'])
+if (process.argv[2] === 'build') {
+  const { BuildCommand } = await import('../.maker/build/src/cli/BuildCommand.ts')
+  const { TypeScriptToLuaCompiler } =
+    await import('../.maker/build/src/compiler/TypeScriptToLuaCompiler.ts')
+  process.exitCode = await new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).run(
+    process.argv.slice(2),
+  )
+} else {
+  const { CheckCommand } = await import('../.maker/check/src/cli/CheckCommand.ts')
+  const { CheckService } = await import('../.maker/check/src/inspection/CheckService.ts')
+  const { TypeScriptProject } =
+    await import('../.maker/check/src/infrastructure/TypeScriptProject.ts')
+  const { CloneScanner } = await import('../.maker/check/src/infrastructure/CloneScanner.ts')
+  const command = new CheckCommand(new CheckService(new TypeScriptProject(), new CloneScanner()))
+  process.exitCode = await command.run([...process.argv.slice(2), '--game-entry', 'src/main.ts'])
+}

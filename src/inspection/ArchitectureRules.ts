@@ -101,32 +101,15 @@ export class ArchitectureRules {
             '游戏运行时依赖 Node 内置模块，移到工具侧。' + chain.join(' → '),
           )
         }
-      } else this.checkLayer(edge)
+      } else this.checkDependencyCycle(edge)
     }
   }
 
-  private static readonly forbidden: ReadonlyMap<string, readonly string[]> = new Map<
-    string,
-    string[]
-  >([
-    ['src/inspection/', ['src/bootstrap/', 'src/cli/', 'src/infrastructure/']],
-    ['src/cli/', ['src/bootstrap/', 'src/infrastructure/']],
-    ['src/infrastructure/', ['src/bootstrap/', 'src/cli/']],
-  ])
-  private checkLayer({ source, site, target }: ImportEdge): void {
+  private checkDependencyCycle({ source, site, target }: ImportEdge): void {
     const fromTarget: ReadonlyMap<string, string> = this.graph.expand(target)
     if (fromTarget.has(source)) {
       const cycle: string[] = [source, ...ArchitectureReachability.path(fromTarget, source)]
       this.results.report(site, 'MK002', '拆分循环依赖。' + cycle.join(' → '))
-    }
-    for (const [layer, blocked] of ArchitectureRules.forbidden) {
-      if (!source.startsWith(layer)) continue
-      for (const file of fromTarget.keys()) {
-        if (!blocked.some((prefix: string): boolean => file.startsWith(prefix))) continue
-        const chain: string[] = [source, ...ArchitectureReachability.path(fromTarget, file)]
-        this.results.report(site, 'MK001', '跨层依赖应通过构造器注入。' + chain.join(' → '))
-        break
-      }
     }
   }
 }

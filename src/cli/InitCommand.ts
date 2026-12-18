@@ -1,13 +1,13 @@
 import { chmodSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
-import type { GitWorkspaceAdapter } from '../infrastructure/GitWorkspaceAdapter.ts'
+import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
 
 // @need implementation: impl-sdk-init-maker
 export class InitCommand {
   public constructor(
     private readonly scaffolder: ProjectScaffolder,
-    private readonly git: GitWorkspaceAdapter,
+    private readonly git: GitWorkspace,
   ) {}
   private readonly hook: string = '.githooks/pre-commit'
   public async run(): Promise<number> {
