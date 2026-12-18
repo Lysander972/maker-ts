@@ -1,7 +1,14 @@
 import ts from 'typescript'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
+import { AuthorProject } from './AuthorProject.ts'
 import { Option } from 'effect'
-import { LuaLibImportKind, LuaTarget, transpileProject } from 'typescript-to-lua'
+import {
+  LuaLibImportKind,
+  LuaTarget,
+  Transpiler,
+  type CompilerOptions,
+  type EmitResult,
+} from 'typescript-to-lua'
 
 export interface LuaOutputFile {
   readonly path: string
@@ -16,26 +23,39 @@ export interface TypeScriptToLuaResult {
 
 // @need implementation: impl-typescript-lua-translation
 export class TypeScriptToLuaCompiler {
-  private readonly transpile: typeof transpileProject = transpileProject
-
-  public compile(configFile: string): TypeScriptToLuaResult {
+  private readonly transpiler: Transpiler = new Transpiler()
+  public compile(
+    configFile: string,
+    project: AuthorProject = new AuthorProject(configFile),
+  ): TypeScriptToLuaResult {
     const files: LuaOutputFile[] = []
-    const result: ReturnType<typeof transpileProject> = this.transpile(
-      configFile,
-      {
-        luaLibImport: LuaLibImportKind.Inline,
-        luaTarget: LuaTarget.Lua51,
-        jsx: ts.JsxEmit.React,
-        noEmit: false,
-        noEmitOnError: true,
-        outDir: resolve(dirname(configFile), 'build-artifacts'),
-      },
-      (path: string, contents: string): void => {
+    const parsed: ts.ParsedCommandLine = project.config
+    const options: CompilerOptions = {
+      ...parsed.options,
+      luaLibImport: LuaLibImportKind.Inline,
+      luaTarget: LuaTarget.Lua51,
+      jsx: ts.JsxEmit.React,
+      noEmit: false,
+      noEmitOnError: true,
+      outDir: resolve(project.target, 'scripts'),
+    }
+    const program: ts.Program = ts.createProgram(
+      project.inputs(false),
+      options,
+      project.luaHost(options),
+    )
+    const result: EmitResult = this.transpiler.emit({
+      program,
+      writeFile: (path: string, contents: string): void => {
         files.push({ path, contents })
       },
-    )
+    })
     const diagnostics: string[] = []
-    for (const diagnostic of result.diagnostics) {
+    for (const diagnostic of ts.sortAndDeduplicateDiagnostics([
+      ...parsed.errors,
+      ...ts.getPreEmitDiagnostics(program),
+      ...result.diagnostics,
+    ])) {
       const diagnosticFile: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(diagnostic.file)
       const start: Option.Option<number> = Option.fromUndefinedOr(diagnostic.start)
       if (Option.isSome(diagnosticFile) && Option.isSome(start)) {

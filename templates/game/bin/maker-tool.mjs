@@ -1,5 +1,11 @@
 import 'tsx/esm'
-if (process.argv[2] === 'build') {
+if (process.argv[2] === 'maker-init') {
+  const { initializeMaker } = await import('../.maker/initialize.mjs')
+  process.exitCode = initializeMaker(process.argv.slice(3))
+} else if (process.argv[2] === 'import') {
+  const { ImportUiCommand } = await import('../.maker/build/src/cli/ImportUiCommand.ts')
+  process.exitCode = await new ImportUiCommand(process.cwd()).run(process.argv.slice(2))
+} else if (process.argv[2] === 'build') {
   const { BuildCommand } = await import('../.maker/build/src/cli/BuildCommand.ts')
   const { TypeScriptToLuaCompiler } =
     await import('../.maker/build/src/compiler/TypeScriptToLuaCompiler.ts')

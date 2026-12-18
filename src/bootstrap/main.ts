@@ -13,6 +13,7 @@ import { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { ArchitectureCheckCommand } from '../cli/ArchitectureCheckCommand.ts'
 import { ArchitectureCheckService } from '../inspection/ArchitectureCheck.ts'
 import { ArchitectureModelFile } from '../infrastructure/ArchitectureModelFile.ts'
+import { ImportUiCommand } from '../cli/ImportUiCommand.ts'
 
 export class Main {
   private constructor() {}
@@ -29,6 +30,7 @@ export class Main {
     }
     if (args[0] === 'build')
       return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).run(args)
+    if (args[0] === 'import') return new ImportUiCommand(process.cwd()).run(args)
     if (args[0] === 'sync-sdk' || args[0] === 'init') {
       if (args.length !== 1) {
         console.error('用法 maker-tool ' + args[0])

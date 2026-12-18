@@ -1,6 +1,8 @@
-import { writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { AuthorProject } from '../compiler/AuthorProject.ts'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
+import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
 
 // @need implementation: impl-typescript-lua-translation
 export class BuildCommand {
@@ -17,19 +19,28 @@ export class BuildCommand {
       console.error('用法 maker-tool build')
       return 2
     }
+    const config: string = resolve(this.projectRoot, 'tsconfig.json')
+    const project: AuthorProject = new AuthorProject(config)
     const result: ReturnType<TypeScriptToLuaCompiler['compile']> = this.compiler.compile(
-      resolve(this.projectRoot, 'tsconfig.json'),
+      config,
+      project,
     )
-    if (result.diagnostics.length > 0) {
-      for (const diagnostic of result.diagnostics) console.error(diagnostic)
+    const ui: ReturnType<UiTsxCompiler['compile']> = new UiTsxCompiler().compile(config, project)
+    if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
+      for (const diagnostic of [...result.diagnostics, ...ui.diagnostics]) console.error(diagnostic)
       return 1
     }
-    if (result.emitSkipped || result.files.length === 0) {
+    if ((result.emitSkipped || result.files.length === 0) && ui.files.length === 0) {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
     }
-    for (const output of result.files) await writeFile(resolve(output.path), output.contents)
-    console.log(`已生成 ${String(result.files.length)} 个 Lua 文件。`)
+    for (const output of [...result.files, ...ui.files]) {
+      await mkdir(dirname(resolve(output.path)), { recursive: true })
+      await writeFile(resolve(output.path), output.contents)
+    }
+    console.log(
+      `已生成 ${String(result.files.length)} 个 Lua 文件和 ${String(ui.files.length)} 个 UI 文件。`,
+    )
     return 0
   }
 }

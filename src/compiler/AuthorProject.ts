@@ -1,0 +1,69 @@
+import { Option } from 'effect'
+import ts from 'typescript'
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+
+// @need implementation: impl-tsx-ui-json-transpiler
+export class AuthorProject {
+  public readonly target: string
+  public readonly config: ts.ParsedCommandLine
+  public readonly root: string
+  private readonly system: ts.System = ts.sys
+  public constructor(configFile: string) {
+    const base: string = dirname(configFile)
+    this.target = resolve(base, 'build-artifacts')
+    const source: ts.JsonSourceFile = ts.readJsonConfigFile(
+      configFile,
+      this.system.readFile.bind(this.system),
+    )
+    this.config = ts.parseJsonSourceFileConfigFileContent(
+      source,
+      {
+        ...this.system,
+        readDirectory: (
+          ...[dir, extensions, excludes, includes, depth]: Parameters<ts.System['readDirectory']>
+        ): string[] =>
+          this.system.readDirectory(
+            dir,
+            extensions,
+            [
+              ...(Option.isNone(Option.fromUndefinedOr(excludes))
+                ? ['node_modules', 'bower_components', 'jspm_packages']
+                : Option.getOrThrow(Option.fromUndefinedOr(excludes))),
+              this.target,
+            ],
+            includes,
+            depth,
+          ),
+      },
+      base,
+    )
+    this.root = resolve(
+      base,
+      Option.getOrElse(Option.fromUndefinedOr(this.config.options.rootDir), (): string => '.'),
+    )
+  }
+  public outside(directory: string, file: string): boolean {
+    const path: string = relative(directory, file)
+    return path === '..' || path.startsWith('..' + sep) || isAbsolute(path)
+  }
+  public inputs(ui: boolean): string[] {
+    return this.config.fileNames.filter(
+      (file: string): boolean => file.endsWith('.tsx') === ui && this.outside(this.target, file),
+    )
+  }
+  public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
+    const host: ts.CompilerHost = ts.createCompilerHost(options)
+    const allowed: (file: string) => boolean = (file: string): boolean =>
+      this.outside(this.target, file) && !file.endsWith('.tsx')
+    return {
+      ...host,
+      fileExists: (file: string): boolean => allowed(file) && host.fileExists(file),
+      readFile: (file: string): ReturnType<ts.CompilerHost['readFile']> =>
+        allowed(file) ? host.readFile(file) : undefined,
+      getSourceFile: (
+        ...[file, version]: Parameters<ts.CompilerHost['getSourceFile']>
+      ): ReturnType<ts.CompilerHost['getSourceFile']> =>
+        allowed(file) ? host.getSourceFile(file, version) : undefined,
+    }
+  }
+}

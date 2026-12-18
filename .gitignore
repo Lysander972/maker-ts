@@ -5,3 +5,4 @@ node_modules
 !/workspaces/build-artifacts.bundle
 /.maker/
 /.tmp/
+/_build/

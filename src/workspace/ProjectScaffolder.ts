@@ -31,6 +31,7 @@ export class ProjectScaffolder {
       '.githooks/pre-commit',
       '.gitmodules',
       'tsconfig.json',
+      '.maker/initialize.mjs',
       '.maker/sdk/bin.mjs',
     ],
     sdk: [
@@ -62,7 +63,13 @@ export class ProjectScaffolder {
       'src/inspection/rules/TypeScriptPrograms.ts',
       'src/inspection/rules/TypeScriptSource.ts',
     ],
-    build: ['src/cli/BuildCommand.ts', 'src/compiler/TypeScriptToLuaCompiler.ts'],
+    build: [
+      'src/cli/BuildCommand.ts',
+      'src/cli/ImportUiCommand.ts',
+      ...['TypeScriptToLuaCompiler', 'UiTsxCompiler', 'AuthorProject'].map(
+        (name: string): string => 'src/compiler/' + name + '.ts',
+      ),
+    ],
   }
   public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
     const reference: ApiReference = new ApiReference(facts)

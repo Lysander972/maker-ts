@@ -1,0 +1,254 @@
+import { Option } from 'effect'
+import { readFileSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
+import { Record as Dictionary } from 'effect'
+import ts from 'typescript'
+import { z } from 'zod'
+import { AuthorProject } from './AuthorProject.ts'
+
+export interface UiJsonFile {
+  readonly path: string
+  readonly contents: string
+}
+export interface UiTsxResult {
+  readonly files: readonly UiJsonFile[]
+  readonly diagnostics: readonly string[]
+}
+
+interface DocumentIds {
+  readonly values: Set<string>
+}
+class LayoutError extends Error {
+  private readonly sourcePosition: string
+  public constructor(file: string, location: string, message: string) {
+    const sourcePosition: string = file + ':' + location
+    super(sourcePosition + ' ' + message)
+    this.sourcePosition = sourcePosition
+    this.name = 'LayoutError'
+  }
+  public get location(): string {
+    return this.sourcePosition
+  }
+}
+
+// @need implementation: impl-tsx-ui-json-transpiler
+export class UiTsxCompiler {
+  private readonly schema: z.ZodType<Record<string, z.util.JSONType>> = z.record(
+    z.string(),
+    z.json(),
+  )
+  public importTsx(text: string, file: string, sourceRoot: string, uiRelative: string): UiJsonFile {
+    return {
+      path: resolve(sourceRoot, uiRelative.slice(0, -8) + '.tsx'),
+      contents: this.toTsx(text, file),
+    }
+  }
+  public compile(
+    configFile: string,
+    project: AuthorProject = new AuthorProject(configFile),
+  ): UiTsxResult {
+    const files: UiJsonFile[] = []
+    const diagnostics: string[] = []
+    for (const file of project.inputs(true)) {
+      if (project.outside(project.root, file)) {
+        diagnostics.push(file + ' 超出源码根目录')
+        continue
+      }
+      try {
+        const target: string = resolve(project.target, 'assets/ui', relative(project.root, file))
+        files.push({
+          path: target.slice(0, -4) + '.ui.json',
+          contents: this.toJson(readFileSync(file, 'utf8'), file),
+        })
+      } catch (error: unknown) {
+        if (error instanceof LayoutError) diagnostics.push(error.message)
+        else {
+          throw error
+        }
+      }
+    }
+    return { files, diagnostics }
+  }
+
+  /** @throws {LayoutError} 静态页面语法或属性非法。 */
+  public toJson(text: string, file: string): string {
+    const source: ts.SourceFile = ts.createSourceFile(
+      file,
+      text,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    )
+    const program: ts.Program = ts.createProgram({
+      rootNames: [file],
+      options: { noLib: true, noResolve: true, jsx: ts.JsxEmit.Preserve },
+      host: { ...ts.createCompilerHost({}), getSourceFile: (): ts.SourceFile => source },
+    })
+    const first: Option.Option<ts.Diagnostic> = Option.fromUndefinedOr(
+      program.getSyntacticDiagnostics(source)[0],
+    )
+    if (Option.isSome(first)) {
+      const error: ts.Diagnostic = first.value
+      const point: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
+        z.number().parse(error.start),
+      )
+      throw new LayoutError(
+        file,
+        String(point.line + 1) + ':' + String(point.character + 1),
+        ts.flattenDiagnosticMessageText(error.messageText, '\n'),
+      )
+    }
+    const entry: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements[0])
+    if (Option.isNone(entry)) throw this.invalid(source, '缺少根节点')
+    const statement: ts.Statement = entry.value
+    if (
+      source.statements.length !== 1 ||
+      !(
+        ts.isExpressionStatement(statement) ||
+        (ts.isExportAssignment(statement) && statement.isExportEquals !== true)
+      )
+    )
+      throw this.invalid(source, '需要一个静态 JSX 根节点')
+    let root: ts.Expression = statement.expression
+    while (ts.isParenthesizedExpression(root)) root = root.expression
+    const data: z.util.JSONType = this.element(root, { values: new Set() })
+    return JSON.stringify(data, null, 2) + '\n'
+  }
+  /** @throws {LayoutError} 节点无法映射。 */
+  private element(node: ts.Node, ids: DocumentIds): z.util.JSONType {
+    if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node))
+      throw this.invalid(node, '仅接受静态标签')
+    const tag: ts.JsxOpeningLikeElement = ts.isJsxElement(node) ? node.openingElement : node
+    if (!ts.isIdentifier(tag.tagName) || Option.isSome(Option.fromUndefinedOr(tag.typeArguments)))
+      throw this.invalid(tag, '无效的 Maker 组件')
+    const fields: Map<string, z.util.JSONType> = new Map()
+    fields.set('type', tag.tagName.text)
+    for (const attr of tag.attributes.properties) {
+      if (
+        !ts.isJsxAttribute(attr) ||
+        !ts.isIdentifier(attr.name) ||
+        attr.name.text === 'children' ||
+        fields.has(attr.name.text)
+      )
+        throw this.invalid(attr, '非法或重复属性')
+      const value: z.util.JSONType = this.attribute(attr)
+      if (attr.name.text === 'id') this.register(value, ids, attr)
+      fields.set(attr.name.text, value)
+    }
+    if (ts.isJsxElement(node)) fields.set('children', this.children(node, ids))
+    return Object.fromEntries(fields)
+  }
+  private children(node: ts.JsxElement, ids: DocumentIds): z.util.JSONType[] {
+    const children: z.util.JSONType[] = []
+    for (const child of node.children) {
+      if (ts.isJsxText(child) && child.text.trim() === '') continue
+      children.push(this.element(child, ids))
+    }
+    return children
+  }
+  private attribute(attr: ts.JsxAttribute): z.util.JSONType {
+    const initial: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
+    if (Option.isNone(initial)) return true
+    const init: ts.JsxAttributeValue = initial.value
+    if (ts.isStringLiteral(init)) return init.text
+    if (ts.isJsxExpression(init)) {
+      const expr: Option.Option<ts.Expression> = Option.fromUndefinedOr(init.expression)
+      if (Option.isSome(expr)) return this.literal(expr.value)
+    }
+    throw this.invalid(attr, '需要静态属性值')
+  }
+  private literal(value: ts.Expression): z.util.JSONType {
+    if (ts.isStringLiteral(value)) return value.text
+    if (ts.isNumericLiteral(value)) return this.number(value)
+    if (
+      ts.isPrefixUnaryExpression(value) &&
+      value.operator === ts.SyntaxKind.MinusToken &&
+      ts.isNumericLiteral(value.operand)
+    )
+      return -this.number(value.operand)
+    if (value.kind === ts.SyntaxKind.TrueKeyword) return true
+    if (value.kind === ts.SyntaxKind.FalseKeyword) return false
+    if (value.kind === ts.SyntaxKind.NullKeyword) return null
+    if (ts.isArrayLiteralExpression(value))
+      return value.elements.map((item: ts.Expression): z.util.JSONType => this.literal(item))
+    if (ts.isObjectLiteralExpression(value)) return this.object(value)
+    throw this.invalid(value, '不接受动态表达式')
+  }
+  private number(value: ts.NumericLiteral): number {
+    const n: number = Number(value.text)
+    if (!Number.isFinite(n)) throw this.invalid(value, '数值超出范围')
+    return n
+  }
+  private object(value: ts.ObjectLiteralExpression): z.util.JSONType {
+    const fields: Map<string, z.util.JSONType> = new Map()
+    for (const property of value.properties) {
+      if (
+        !ts.isPropertyAssignment(property) ||
+        (!ts.isIdentifier(property.name) && !ts.isStringLiteral(property.name)) ||
+        fields.has(property.name.text)
+      )
+        throw this.invalid(property, '需要唯一静态属性')
+      fields.set(property.name.text, this.literal(property.initializer))
+    }
+    return Object.fromEntries(fields)
+  }
+  private register(value: z.util.JSONType, ids: DocumentIds, node: ts.Node): void {
+    if (typeof value !== 'string' || value.trim() === '' || ids.values.has(value))
+      throw this.invalid(node, 'id 必须是文档内唯一的非空字符串')
+    ids.values.add(value)
+  }
+  /** @throws {LayoutError} 返回文件位置和失败原因。 */
+  private invalid(node: ts.Node, message: string): LayoutError {
+    const source: ts.SourceFile = node.getSourceFile()
+    const p: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(node.getStart(source))
+    return new LayoutError(
+      source.fileName,
+      String(p.line + 1) + ':' + String(p.character + 1),
+      message,
+    )
+  }
+  /** @throws {LayoutError} JSON 结构不符合静态 UI 契约。 */
+  public toTsx(text: string, file: string): string {
+    const data: z.util.JSONType = z.json().parse(JSON.parse(text))
+    const output: string = this.print(data, 0, file, '$') + '\n'
+    this.toJson(output, file + '.tsx')
+    return output
+  }
+  /** @throws {LayoutError} 非法组件、属性或子树。 */
+  private print(data: z.util.JSONType, depth: number, file: string, path: string): string {
+    const node: Record<string, z.util.JSONType> = this.schema.parse(data)
+    if (typeof node.type !== 'string' || !this.validName(node.type))
+      throw new LayoutError(file, path + '.type', '非法组件名')
+    const indent: string = '  '.repeat(depth)
+    let start: string = indent + '<' + node.type
+    for (const [key, value] of Dictionary.toEntries(node)) {
+      if (key === 'children' || key === 'type') continue
+      if (!this.validName(key)) throw new LayoutError(file, path, '非法属性名 ' + key)
+      start += ' ' + key + '={' + JSON.stringify(value) + '}'
+    }
+    if (Option.isNone(Option.fromUndefinedOr(node.children))) return start + ' />'
+    if (!Array.isArray(node.children)) throw new LayoutError(file, path + '.children', '需要数组')
+    const lines: string[] = [start + '>']
+    for (const [index, child] of node.children.entries())
+      lines.push(this.print(child, depth + 1, file, path + '.children[' + String(index) + ']'))
+    lines.push(indent + '</' + node.type + '>')
+    return lines.join('\n')
+  }
+  private validName(key: string): boolean {
+    const chars: string[] = Array.from(key)
+    return (
+      chars.length > 0 &&
+      chars.every((c: string, i: number): boolean =>
+        i === 0
+          ? ts.isIdentifierStart(
+              Option.getOrThrow(Option.fromUndefinedOr(c.codePointAt(0))),
+              ts.ScriptTarget.Latest,
+            )
+          : ts.isIdentifierPart(
+              Option.getOrThrow(Option.fromUndefinedOr(c.codePointAt(0))),
+              ts.ScriptTarget.Latest,
+            ),
+      )
+    )
+  }
+}

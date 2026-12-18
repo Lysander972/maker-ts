@@ -1,7 +1,7 @@
 Maker 工具链需求基线
 ====================
 
-以下条目保留原需求正文、状态、说明、Needs 类型约束和 Covers 追踪关系，以 Sphinx-Needs Need 与字段、关系表达。
+以下条目以中性需求记录保留目标、范围、条件、约束和验收语义，并以 Sphinx-Needs Need 与字段、关系表达。
 
 .. feature:: Maker 工具链
    :id: feat-maker-toolchain-1
@@ -205,7 +205,7 @@ Maker 工具链需求基线
    :status: approved
    :implements: req-layered-toolchain-1, req-cli-init-1, req-cli-sync-sdk-1
 
-   该工具链采用 Node.js 和严格 TypeScript 构建为模块化单体。Agent 的作者输入限定为 TypeScript 和 TSX。编译器在构建时将作者输入直接映射为运行时所需的 Lua 和 `.ui.json` 产物，运行时不承担作者源码与另一套作者语言之间的双向架构。单一 CLI 服务于开发者、Agent、Git 钩子和 CI。启动层加载项目配置并装配依赖。CLI 解析参数并呈现服务返回的结构化结果。应用服务编排用例。领域规则和编译器规则保持可独立测试。基础设施层负责文件系统、进程和 Maker CLI 适配器。
+   该工具链采用 Node.js 和严格 TypeScript 构建为模块化单体。作者在工具工作区中使用 TypeScript 和 TSX，构建生成 Lua 与 `.ui.json`。TSX 与 `.ui.json` 的双向转换用于验证固定契约内的信息保持，不作为游戏业务主线。Maker 项目位于目标工作区子目录，由 Maker 官方 CLI 在该目录初始化；该子目录顶层之下的全部内容均不作为编译输入。单一 CLI 服务于开发者、Agent、Git 钩子和 CI。启动层加载项目配置并装配依赖。CLI 解析参数并呈现服务返回的结构化结果。应用服务编排用例。领域规则和编译器规则保持可独立测试。基础设施层负责文件系统、进程和 Maker CLI 适配器。
 
    保留构造器注入、按职责划分模块、公开服务与类型边界，以及明确的依赖方向。反射扫描、动态代理、AOP 和新增 IoC 容器不在范围内。使用 TypeScript Compiler API 分析作者源码。工具本身的 TypeScript 与作者工作区的 TypeScript/TSX 保持项目边界，但作者只通过 TypeScript/TSX 表达游戏逻辑和 UI；Lua 与 `.ui.json` 是编译产物。
 
@@ -243,18 +243,18 @@ Maker 工具链需求基线
    :status: approved
    :implements: req-cli-build-1, req-cli-preview-1, req-typescript-lua-runtime-contract-1
 
-   使用现有编译器将 TypeScript 游戏逻辑单向编译为 Lua。类型注解、注释和源码结构可能会丢失。生成的 Lua 必须保持原有行为，并遵循 Maker 实际采用的 Lua API 接收者、参数、返回值、数组索引、模块加载和回调约定。反向执行 Lua 到 TypeScript 的导入属于单独评估，不在首版编译器实现范围内；导入受支持的现有 UI 布局仍是一项独立能力。
+   使用现有编译器将 TypeScript 游戏逻辑单向编译为 Lua。类型注解、注释和源码结构可能会丢失。生成的 Lua 必须保持原有行为，并遵循 Maker 实际采用的 Lua API 接收者、参数、返回值、数组索引、模块加载和回调约定。UI 布局依据 `dsn-tsx-ui-json-lossless` 定义的固定契约双向转换，用往返测试验证信息保持。
 
    首个运行时验证应将一个 TypeScript 类编译后，与现有原生 Lua 模块一同加载。运行两个实例并验证状态隔离、继承、方法重写、回调接收者和可见的页面状态更新。应根据真实运行时断言确定支持的编译器子集，不能只检查 Lua 语法是否有效。
 
 .. design:: 工作区映射与产物归属
    :id: dsn-maker-workspace-mapping-1
    :status: approved
-   :implements: req-cli-init-1, req-cli-build-1, req-cli-import-ui-1, req-workspace-mapping-ownership-1
+   :implements: req-cli-init-1, req-cli-build-1, req-cli-import-ui-1, req-workspace-mapping-ownership-1, interpretation-tsx-ui-json-lossless
 
-   作者编写的 TypeScript/TSX 与项目契约应和 Maker 运行时项目分开。初始 Maker 项目位于 `workspaces/maker-empty/`。Maker 模板和 SDK 文件应保留在该项目边界内，不得散落到工具链根目录。CLI 映射应明确标识源文件和目标文件的归属。
+   游戏工程统一使用根目录下的 ``build-artifacts/`` 子模块作为 Maker 项目。``workspaces/maker-empty/`` 是工具仓库的平台参考样本。构建从配置枚举和模块加载两个环节排除产物树。
 
-   正向构建应确定性地生成 `.ui.json` 和 Lua 文件，并记录源码到产物的位置映射。布局导入应保留节点标识，并对比导入树与重新生成的树。由 TypeScript 编写的玩法文件应从其作者源码重新生成。现有原生 Lua 仍归 Maker 项目所有。若映射布局的两侧都发生变更，应在显式导入前报告冲突及位置。CI 应使用锁定版本重新构建并检测生成产物是否发生偏移；只有 Maker 构建要求时，提交中才包含生成产物。
+   构建应确定性地生成 `.ui.json` 和 Lua 文件。目标位置遵循 Maker 官方规范；未规定时按 TSX 源文件相对位置映射。UI 双向转译遵循 `dsn-tsx-ui-json-lossless`，往返验证固定契约内的信息无损。由 TypeScript 编写的玩法文件应从其作者源码重新生成。现有原生 Lua 仍归 Maker 项目所有。CI 应使用锁定版本重新构建并检测生成产物是否发生偏移；只有 Maker 构建要求时，提交中才包含生成产物。
 
 .. design:: 运行时预览与证据
    :id: dsn-maker-runtime-evidence-1
@@ -345,7 +345,7 @@ Maker 工具链需求基线
 
    **阶段 0 — 工具链自检。** 提取并固定通用检查，构建严格 TypeScript CLI 和诊断服务，将其接入仓库钩子与 CI，然后使用正例/反例验证迁移后的规则。验收标准：干净环境中的自检通过，违规项能标明对应规则和源码位置。
 
-   **阶段 A — 正向编译与原生运行时。** 将一个小型 TypeScript 类编译为 Lua，并在 Maker 页面中从现有 Lua 模块调用它。只有现有布局确有需要时，才单独评估反向 UI 导入。验收标准：锁定编译器后产物确定；Lua 模块能加载；类、方法和回调断言通过；状态更新可见；截图关联到对应版本。
+   **阶段 A — 正向编译与原生运行时。** 将 TypeScript/TSX 分别编译为 Lua 和 Maker `.ui.json`，并在目标工作区子目录通过 Maker 官方 CLI 初始化项目。验收标准：子目录内文件均不参与源码输入；Maker 规范规定产物位置时遵循规范，否则按源文件相对位置映射；锁定编译器后产物确定；Lua 模块能加载；类、方法和回调断言通过；UI 状态更新可见；截图关联到对应版本。
 
    **阶段 B — SDK 同步与覆盖率。** 根据锁定的 Lua 声明生成事实和类型声明，对每个公共签名进行编译检查，并保留升级差异。验收标准：相同输入不产生变更；签名变更能定位受影响的调用；报告分别列出声明、编译和运行时覆盖率。
 
@@ -543,7 +543,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-scaffold-complete, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
 
-   GLOSSARY.toml 提供术语说明，用户原话与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
+   GLOSSARY.toml 提供术语说明，需求记录与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
 
    从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。检查器按显式清单迁移，项目命令、暂存区钩子和 CI 共用检查服务。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
@@ -659,22 +659,42 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | TSX 和.ui.json的转换要求双向无损 预先设定好固定的契约 根据合法模式设置schema 不符合标准的畸形TSX不被接受 只接受按规定写的特定类型的无语法错误的一系列嵌套的标签层级静态内容
-   | .ui.json一侧的要求也是 符合规范的被完整接受 生成有层次的TSX 不符合规范的拒绝 没有强制"兼容"的说法 根据此更新需求文档
+   #. 作者在工具工作区中使用 TSX，编译产物为 Maker 使用的 ``.ui.json``。
+   #. TSX 与 ``.ui.json`` 按固定契约双向转换，使用往返结果验证信息无损；此能力用于验证，不是业务主线。
+   #. 仅接受符合契约的 TSX 语法、静态标签层级与内容，以及符合 Maker 规范的 ``.ui.json``；不符合时拒绝。
+   #. 产物位置遵循 Maker 规范；没有位置规范时按源文件相对位置映射。
+   #. Maker 项目作为目标工作区的子目录，由官方 CLI 在该目录初始化。其顶层之下所有内容在编译时均不作为输入。
+   #. 外层 TS 项目保存新建、绑定及编译投影所需信息。新建和绑定使用同一个固定目标，初始化和构建均抑制额外端口监听与浏览器启动。
 
 .. interpretation:: 在固定契约内完整接受并往返转换
    :id: interpretation-tsx-ui-json-lossless
    :status: active
    :implements: req-tsx-ui-json-lossless-source, req-ui-author-format-evaluation-1, req-cli-import-ui-1
 
-   TSX 与 `.ui.json` 按预先固定的契约双向转换。TSX 输入仅接受语法正确且符合规定元素类型、嵌套层级及静态内容形式的结构；超出契约或畸形输入均拒绝。`.ui.json` 输入按同一契约和规范判断，符合规范的内容完整接受并生成有层次的 TSX，不符合规范的内容拒绝。转换不得丢失契约涵盖的信息，也不引入强制兼容行为。
+   项目身份与布局均由外层工程确定。初始化显式选择新建或绑定，构建无需交互、联网或读取目标中的配置。编译采用单向数据流，将外层 TSX 项目中可静态表达的页面和节点信息投影为 Maker `.ui.json`。反向转换作为独立验证能力，证明固定契约涵盖的信息往返不丢失，不承载游戏业务主线。TSX 输入仅接受语法正确且符合规定元素类型、嵌套层级及静态内容形式的结构；超出契约或畸形输入均拒绝。`.ui.json` 输入按同一契约和 Maker 规范判断，符合规范的内容生成有层次的 TSX，不符合规范的内容拒绝。
 
 .. design:: 以合法模式定义双向 schema 和转换
    :id: dsn-tsx-ui-json-lossless
    :status: approved
    :implements: interpretation-tsx-ui-json-lossless
 
-   为受支持的 TSX 静态标签层级和 `.ui.json` 结构分别定义 schema，并固定两者之间的字段、元素、层级及静态内容映射。输入先按对应 schema 与语法规则判定，合法输入完整转换为另一侧的有层次结构，非法输入报告拒绝结果。往返验证检查契约内信息无损保留。
+   Maker CLI 0.0.46 的 runInit 和 resolveProjectSelection 接受互斥的 ``--create --name`` 和 ``--app-id``。生成项目的 ``maker-init`` 将选择写入外层 ``maker.json``，成功后以官方返回的 appId 固定绑定。复用时只传 ID。固定传入 ``--target-dir``、``--no-open``、``--skip-confirm``、``--skip-mcp-install`` 和 ``--json``，避免启动工作台、登录回调和 IDE 安装。普通 build 仅做本地投影。
+
+   为受支持的 TSX 静态标签层级和 `.ui.json` 结构固定字段、元素、层级及静态内容映射。按 UI 1.1.0 的 UILoader.lua 将标签对应 type，支持合法标识符表示的自定义组件，静态属性平铺，成对标签保留有序 children 数组，自闭合省略 children。文档内显式 ID 唯一。反向转换将指定 UI 文件映射回对应源码路径，往返验证检查契约内信息无损保留。输入按语法及结构规则判定，非法输入拒绝。
+
+.. implementation:: TSX 与 Maker UI JSON 编译器
+   :id: impl-tsx-ui-json-transpiler
+   :status: active
+   :implements: dsn-tsx-ui-json-lossless, dsn-maker-workspace-mapping-1
+
+   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-tool.mjs`` 分派初始化、编译和导入。
+
+.. verification:: UI 转译往返保持契约信息
+   :id: verification-tsx-ui-json-roundtrip
+   :status: active
+   :implements: impl-tsx-ui-json-transpiler, dsn-tsx-ui-json-lossless
+
+   `test/ui-transpiler.test.mjs` 使用嵌套节点与自定义组件验证 TSX → `.ui.json` → TSX → `.ui.json` 的结构一致性，并验证非法组件名、动态属性、spread、畸形 TSX 与非法 JSON 节点均被拒绝。构建集成验证 Maker 子目录中的 `.ts`/`.tsx` 不进入编译输入，UI 产物固定映射到 Maker `assets/ui/`。
 
 .. source:: 包管理工具
    :id: req-pnpm

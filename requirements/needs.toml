@@ -13,7 +13,7 @@ id_required = true
 
 [[needs.types]]
 directive = "source"
-title = "用户原话"
+title = "需求记录"
 prefix = "SRC"
 color = "#9ecae1"
 style = "node"

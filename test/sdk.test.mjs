@@ -217,7 +217,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/inspection/rules/TypeScriptPrograms.ts',
     'src/inspection/rules/TypeScriptSource.ts',
   ]
-  const build = ['src/cli/BuildCommand.ts', 'src/compiler/TypeScriptToLuaCompiler.ts']
+  const build = [
+    'src/cli/BuildCommand.ts',
+    'src/cli/ImportUiCommand.ts',
+    'src/compiler/TypeScriptToLuaCompiler.ts',
+    'src/compiler/UiTsxCompiler.ts',
+    'src/compiler/AuthorProject.ts',
+  ]
   const templates = [
     'package.json',
     'pnpm-lock.yaml', // verification-pnpm
@@ -236,6 +242,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.githooks/pre-commit',
     '.gitmodules',
     'tsconfig.json',
+    '.maker/initialize.mjs',
     '.maker/sdk/bin.mjs',
   ]
   const expected = [
@@ -352,7 +359,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
   run(process.execPath, 'bin/maker-tool.mjs', 'check')
   run(process.execPath, 'bin/maker-tool.mjs', 'build')
-  luaparse.parse(read(join(cwd, 'build-artifacts/main.lua')), { luaVersion: '5.1' })
+  luaparse.parse(read(join(cwd, 'build-artifacts/scripts/main.lua')), { luaVersion: '5.1' })
   run('git', 'add', '.')
   const main = join(cwd, 'src/main.ts')
   const good = read(main)
