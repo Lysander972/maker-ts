@@ -19,9 +19,9 @@ interface MakerTabsProps extends MakerWidgetProps, MakerEventFields<MakerTabsEve
   // ---@field activeTab? string|number Currently active tab ID
   readonly activeTab?: string | number
   // ---@field variant? string "line" | "enclosed" | "pills" (default: "line")
-  readonly variant?: string
+  readonly variant?: 'line' | 'enclosed' | 'pills'
   // ---@field orientation? string "horizontal" | "vertical" (default: "horizontal")
-  readonly orientation?: string
+  readonly orientation?: 'horizontal' | 'vertical'
   // ---@field tabHeight? number Tab height (default: 40)
   readonly tabHeight?: number
   // ---@field tabWidth? number Tab width for vertical orientation (default: 120)

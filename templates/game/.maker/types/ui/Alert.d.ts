@@ -12,15 +12,15 @@ interface MakerEventSchema {
 interface MakerAlertProps extends MakerWidgetProps, MakerEventFields<MakerAlertEvents> {
   readonly title?: string
   readonly message?: string
-  readonly variant?: 'primary' | 'secondary' | 'danger' | 'success'
+  readonly variant?: 'filled' | 'outlined' | 'standard'
   readonly icon?: string
 
   // ---@field severity? string "info" | "success" | "warning" | "error" (default: "info")
-  readonly severity?: string
+  readonly severity?: 'info' | 'success' | 'warning' | 'error'
   // ---@field text? string Alias for message
   readonly text?: string
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field closable? boolean Show close button
   readonly closable?: boolean
   // ---@field closeable? boolean Alias for closable

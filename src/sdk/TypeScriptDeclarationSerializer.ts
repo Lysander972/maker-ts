@@ -1,3 +1,4 @@
+import { Option } from 'effect'
 import prettier from 'prettier'
 import {
   MakerApiKind,
@@ -188,21 +189,36 @@ export class TypeScriptDeclarationSerializer {
       .filter((a: string): boolean => a.startsWith('@overload '))
       .map((a: string): string => name + this.functionType(a.slice(10), ': ') + ';')
   }
+  private signatureParameters(e: MakerApiEntry): string[] {
+    const annotations: string[] = e.annotations.filter((line: string): boolean =>
+      line.startsWith('@param '),
+    )
+    const names: string[] = e.declaration
+      .slice(e.declaration.indexOf('(') + 1, e.declaration.indexOf(')'))
+      .split(',')
+      .map((p: string): string => p.trim())
+      .filter((p: string): boolean => p.length > 0)
+    if (annotations.length === 0) return names.map((param: string): string => param + ':unknown')
+    const byName: Map<string, string> = new Map(
+      annotations.map((line: string): [string, string] => [
+        line.slice(7, (line + ' ').indexOf(' ', 7)).replace('?', ''),
+        line.slice(7),
+      ]),
+    )
+    return names.map((param: string, index: number): string => {
+      const annotation: string = Option.getOrThrow(Option.fromUndefinedOr(byName.get(param)))
+      const parameter: string = this.parameter(annotation)
+      return param === '_' ? parameter.replace('_:', '_' + String(index) + ':') : parameter
+    })
+  }
   private method(e: MakerApiEntry, name: string): string {
-    const params: string[] = []
+    const params: string[] = this.signatureParameters(e)
     const returns: string[] = []
     for (const a of e.annotations) {
-      if (a.startsWith('@param '))
-        params.push(this.parameter(a.slice(7)).replace('_:', '_' + String(params.length) + ':'))
       if (a.startsWith('@return '))
         for (const value of this.splitParameters(this.annotationType(a.slice(8))))
           returns.push(this.typeScriptType(this.annotationType(value)))
     }
-    if (params.length === 0 && !e.declaration.includes('()'))
-      for (const param of e.declaration
-        .slice(e.declaration.indexOf('(') + 1, e.declaration.indexOf(')'))
-        .split(','))
-        params.push(param.trim() + ':unknown')
     const result: string =
       returns.length > 1
         ? '[' + returns.join(',') + ']'

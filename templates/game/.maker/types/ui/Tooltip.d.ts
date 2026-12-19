@@ -1,5 +1,7 @@
 // Widgets/Tooltip.lua
-interface MakerTooltipProps extends MakerWidgetProps {
+interface MakerTooltipProps extends Omit<MakerWidgetProps, 'position'> {
+  readonly position?: 'top' | 'bottom' | 'left' | 'right'
+  readonly maxWidth?: number
   readonly title?: string
   readonly message?: string
 

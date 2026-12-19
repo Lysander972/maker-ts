@@ -28,7 +28,7 @@ interface MakerListProps extends MakerWidgetProps, MakerEventFields<MakerListEve
   // ---@field items? UI.ListItemData[] List of items
   readonly items?: ReadonlyArray<MakerListItemData>
   // ---@field variant? string "simple" | "inset" | "dense" (default: "simple")
-  readonly variant?: string
+  readonly variant?: 'simple' | 'inset' | 'dense'
   // ---@field selectable? boolean Enable item selection
   readonly selectable?: boolean
   // ---@field multiSelect? boolean Allow multiple selection

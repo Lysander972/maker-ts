@@ -579,7 +579,7 @@ declare module 'maker' {
     SetFogColor(color: Color): undefined
     SetFogDensity(density: number): undefined
     SetFogStart(start: number): undefined
-    SetFogEnd(end_0: number): undefined
+    SetFogEnd(end_: number): undefined
     SetFogHeight(height: number): undefined
     SetFogHeightScale(scale: number): undefined
     SetPriority(priority: number): undefined

@@ -36,7 +36,7 @@ interface MakerCalendarProps extends MakerWidgetProps, MakerEventFields<MakerCal
   // ---@field navBtnBorderColor? RGBAColor|string Navigation stroke color; defaults to theme border.
   readonly navBtnBorderColor?: readonly [number, number, number, number?] | string
   // ---@field variant? string "default" | "compact" | "full" (default: "default")
-  readonly variant?: string
+  readonly variant?: 'default' | 'compact' | 'full'
   // ---@field showWeekNumbers? boolean Show week numbers column
   readonly showWeekNumbers?: boolean
   // ---@field firstDayOfWeek? number 0 = Sunday, 1 = Monday (default: 0)

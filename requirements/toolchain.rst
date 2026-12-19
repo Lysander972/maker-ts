@@ -944,10 +944,24 @@ UI 双向转换
 
    TS 与 TSX 文件均须通过 TypeScript 原生语法引用精确的 API 和组件 schema 定义。TSX 页面导出及其在 TS 中的引用必须具有可检查的类型。
 
+   通过自动化测试持续核对 Maker 与作者侧声明的同步和正确性，主动发现没有被案例使用或由用户点出的差异。
+
+   全面扫描 Maker 公开接口资料，交叉检查声明、实现和文档。在工作区根目录用 Markdown 记录官方 Lua 接口声明缺陷和依据。
+
+   临时修复集中登记和管理，官方修复后程序应直接指出可以淘汰的补丁。
+
 .. interpretation:: 对完整的作者工程执行类型检查
    :id: interpretation-author-types
    :status: active
    :implements: req-author-types-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1, req-maker-ui-sdk-contracts-1
+
+   独立从 Maker 获取组件、属性、枚举和事件。既检查缺失，也检查多余定义和错误类型。输入版本变化、提取遗漏、类型退化或默认测试脱离 CI 都应使验证失败。
+
+   从公开文件清单发现检查对象，按成员定位声明内部矛盾和不同来源的差异。区分直接矛盾与待复核项。
+
+   补丁按原始输入定位到组件和成员，核对修复前提并区分仍需要、已修复和原始定义变化三种情况。
+
+   引擎声明的形参顺序由函数签名确定，参数类型按名称关联。校验遍历每个公开函数的生成声明，登记的错序修复随上游变化接受复核。
 
    类型约束贯穿模块解析、页面导出、组件属性和 API 调用。组件事件引用须在 TSX 中可检查，页面加载时按该页面引用核对处理器及参数。只有标签语法解析或全组件共用任意属性字典时，拼错属性、错误值和不匹配的页面引用会逃过检查。
 
@@ -955,6 +969,12 @@ UI 双向转换
    :id: dsn-author-types
    :status: approved
    :implements: interpretation-author-types, dsn-maker-ui-authoring-1, dsn-tsx-ui-json-lossless, dsn-typescript-lua-translation
+
+   静态测试读取随 SDK 版本保存的 UI 输入，按组件合并 Inspector 属性与运行时 Props 注解，按运行时实现补充 Inspector 未列出的能力。用 TypeScript 检查最终标签的属性及事件。运行时测试从 maker-empty 提取相同输入并逐项对照。测试期间只读基线，差异按来源和成员报告。
+
+   对 .emmylua、urhox-libs、engine-docs 递归枚举，核对参数注解、定义、属性读写、枚举、调用和文档签名。按版本输出 MAKER_LUA_ISSUES.md，测试比较完整报告，故障注入独立于案例数据。
+
+   在同一注册表维护修复前后的声明与来源。测试先用未修正的输入判断补丁状态，再对副本应用有效补丁并验证交付声明；不写回官方文件。官方已修复、前提变化和重复登记均由测试报告。
 
    按 UI 1.1.0 的 UILoader.expandPropValue 与 UI.LoadJSON 使用 ``onClick="$purchase"`` 和第二参数中的同名处理器。事件字段从组件回调签名派生，保留静态引用供 JSON 往返，控制器类型按页面生成。禁止将普通字符串用作回调。
 
@@ -971,6 +991,8 @@ UI 双向转换
    :id: verification-author-types
    :status: active
    :implements: impl-author-types
+
+   默认测试和静态 CI 检查组件声明并用故意损坏的声明验证报错。运行时 CI 核对官方输入。
 
    在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在商店运行中断言实际回调接收者和调用次数。
 

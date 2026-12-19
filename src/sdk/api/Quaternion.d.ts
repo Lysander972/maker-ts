@@ -25,7 +25,7 @@ declare module 'maker' {
     IDENTITY: Quaternion
     FromAngleAxis(angle: number, axis: Vector3): undefined
     FromEulerAngles(x: number, y: number, z: number): undefined
-    FromRotationTo(start: Vector3, end_1: Vector3): undefined
+    FromRotationTo(start: Vector3, end_: Vector3): undefined
     FromAxes(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): undefined
     FromRotationMatrix(matrix: Matrix3): undefined
     FromLookRotation(direction: Vector3, up?: Vector3): boolean

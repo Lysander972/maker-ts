@@ -12,7 +12,7 @@ interface MakerEventSchema {
   readonly Dropdown: MakerDropdownEvents
 }
 interface MakerDropdownProps extends MakerWidgetProps, MakerEventFields<MakerDropdownEvents> {
-  readonly value?: string
+  readonly value?: MakerUiData
   readonly placeholder?: string
   readonly disabled?: boolean
   readonly maxVisibleItems?: number

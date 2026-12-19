@@ -23,10 +23,11 @@
     "check": "node bin/maker-tool.ts check",
     "check:architecture": "node bin/maker-tool.ts architecture",
     "sync-sdk": "node bin/maker-tool.ts sync-sdk",
+    "sync-ui": "node --import=tsx bin/sync-ui.ts",
     "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
     "requirements:audit": "pnpm run requirements:build",
     "test": "node --import=tsx --test test/*.test.ts",
-    "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/sdk.test.ts test/ui-transpiler.test.ts",
+    "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/sdk.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=tsx --test test/author-flow.test.ts",
     "hooks:install": "git config --local core.hooksPath .githooks"
   },
@@ -51,8 +52,10 @@
     "@likec4/language-server": "1.59.3",
     "@types/luaparse": "^0.2.13",
     "@types/node": "24.11.1",
+    "@types/pngjs": "6.0.5",
     "bundle-require": "5.1.0",
     "luaparse": "0.3.1",
+    "pngjs": "7.0.0",
     "typescript": "6.0.2",
     "typescript-to-lua": "1.37.5",
     "yaml": "2.9.1"

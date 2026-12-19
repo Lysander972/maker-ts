@@ -45,7 +45,7 @@ interface MakerFileUploadProps extends MakerWidgetProps, MakerEventFields<MakerF
   // ---@field hintGap? number Distance from label to hint in logical pixels (default: 18).
   readonly hintGap?: number
   // ---@field variant? string "dropzone" | "button" | "inline" (default: "dropzone")
-  readonly variant?: string
+  readonly variant?: 'dropzone' | 'button' | 'inline'
   // ---@field multiple? boolean Allow multiple file selection (default: false)
   readonly multiple?: boolean
   // ---@field accept? string Accepted file types e.g. "image/*", ".pdf,.doc" (default: "*")
@@ -83,7 +83,7 @@ interface MakerFileUploadProps extends MakerWidgetProps, MakerEventFields<MakerF
   // ---@field dropzoneDraggingBorderColor? RGBAColor|string Drop zone dragging border color
   readonly dropzoneDraggingBorderColor?: readonly [number, number, number, number?] | string
   // ---@field dropzoneBorderStyle? string "solid" | "dashed" (default: "dashed")
-  readonly dropzoneBorderStyle?: string
+  readonly dropzoneBorderStyle?: 'solid' | 'dashed'
   // ---@field iconSize? number Icon wrapper size (default: 46)
   readonly iconSize?: number
   // ---@field iconBgColor? RGBAColor|string Icon wrapper background color

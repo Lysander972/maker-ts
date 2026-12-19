@@ -10,7 +10,10 @@ interface MakerPaginationEvents extends MakerWidgetEvents {
 interface MakerEventSchema {
   readonly Pagination: MakerPaginationEvents
 }
-interface MakerPaginationProps extends MakerWidgetProps, MakerEventFields<MakerPaginationEvents> {
+interface MakerPaginationProps
+  extends Omit<MakerWidgetProps, 'shape'>, MakerEventFields<MakerPaginationEvents> {
+  readonly shape?: 'rounded' | 'circular' | 'square'
+  readonly gap?: number
   readonly current?: number
   readonly total?: number
   readonly disabled?: boolean
@@ -38,9 +41,9 @@ interface MakerPaginationProps extends MakerWidgetProps, MakerEventFields<MakerP
   // ---@field boundaryCount? number Pages shown at start/end (default: 1)
   readonly boundaryCount?: number
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field variant? string "outlined" | "filled" | "text" (default: "outlined")
-  readonly variant?: string
+  readonly variant?: 'outlined' | 'filled' | 'text'
   // ---@field showFirstButton? boolean Show first page button (default: false)
   readonly showFirstButton?: boolean
   // ---@field showLastButton? boolean Show last page button (default: false)

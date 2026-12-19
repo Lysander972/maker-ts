@@ -85,8 +85,8 @@ declare module 'maker' {
     inView: boolean
     zone: Zone
     SetInstanceShaderParameter(
-      value: boolean | number | Vector2 | Vector3 | Vector4 | Color | IntVector2 | IntVector3,
       name: string,
+      value: boolean | number | Vector2 | Vector3 | Vector4 | Color | IntVector2 | IntVector3,
     ): undefined
     SetInstanceShaderParameters(
       values: Record<

@@ -22,6 +22,6 @@ interface MakerScrollViewProps
   // ---@field bounces? boolean Enable bounce effect at edges
   readonly bounces?: boolean
   // ---@field scrollSnapType? string "y mandatory" | "y proximity" | "x mandatory" | "x proximity"
-  readonly scrollSnapType?: string
+  readonly scrollSnapType?: 'y mandatory' | 'y proximity' | 'x mandatory' | 'x proximity'
 }
 declare function ScrollView(props: MakerScrollViewProps): MakerUiPage

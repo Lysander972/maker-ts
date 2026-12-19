@@ -51,6 +51,7 @@ declare module 'maker' {
     SetShader(resourceName: string): boolean
     SetShader(shader: SurfaceShader): boolean
     SetShaderParameter(
+      name: string,
       value:
         | number
         | boolean
@@ -65,7 +66,6 @@ declare module 'maker' {
         | Record<string | number, unknown>
         | VectorBuffer
         | Variant,
-      name: string,
     ): boolean
     SetTexture(name: string, texture: Texture): boolean
     SetImage(name: string, texture: Texture, mip?: number): boolean

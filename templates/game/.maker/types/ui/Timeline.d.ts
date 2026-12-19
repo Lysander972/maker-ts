@@ -11,15 +11,18 @@ interface MakerTimelineEvents extends MakerWidgetEvents {
 interface MakerEventSchema {
   readonly Timeline: MakerTimelineEvents
 }
-interface MakerTimelineProps extends MakerWidgetProps, MakerEventFields<MakerTimelineEvents> {
+interface MakerTimelineProps
+  extends Omit<MakerWidgetProps, 'position'>, MakerEventFields<MakerTimelineEvents> {
+  readonly position?: 'left' | 'right' | 'alternate'
+  readonly gap?: number
   // ---@field items? TimelineItem[] Timeline items array
   readonly items?: ReadonlyArray<MakerTimelineItem>
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field variant? string "default" | "outlined" | "filled" (default: "default")
-  readonly variant?: string
+  readonly variant?: 'default' | 'outlined' | 'filled'
   // ---@field connectorStyle? string "solid" | "dashed" | "dotted" (default: "solid")
-  readonly connectorStyle?: string
+  readonly connectorStyle?: 'solid' | 'dashed' | 'dotted'
   // ---@field showConnector? boolean Show connector lines (default: true)
   readonly showConnector?: boolean
   // ---@field lineColor? RGBAColor|string Connector line color (default: border)

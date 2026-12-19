@@ -19,6 +19,9 @@ import {
 import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { after, before, test } from 'node:test'
+import { publicFiles, scan, scanUiUses } from './maker-public.ts'
+import { verifyInstalledPatches } from './maker-ui-patches.ts'
+import { makerUiInput } from './maker-ui.ts'
 import luaparse from 'luaparse'
 import {
   assertCompiledWorkspace,
@@ -27,6 +30,24 @@ import {
   recordMakerLibrary,
 } from './author-workspace.ts'
 
+
+// @need verification: verification-author-types
+test('Maker UI input matches the installed Dev Kit', () => {
+  const expected = JSON.parse(readFileSync('workspaces/maker-empty-sdk/ui.json', 'utf8'))
+  const installed = makerUiInput('workspaces/maker-empty')
+  const files = publicFiles('workspaces/maker-empty')
+  const actual = scan(files)
+  verifyInstalledPatches(installed, actual.findings)
+  assert.deepEqual(
+    scanUiUses(files, installed),
+    JSON.parse(readFileSync('workspaces/maker-empty-sdk/ui-uses.json', 'utf8')),
+  )
+  assert.deepEqual(
+    actual,
+    JSON.parse(readFileSync('workspaces/maker-empty-sdk/public.json', 'utf8')),
+  )
+  assert.deepEqual(installed, expected)
+})
 
 function makerRuntimeInstallation() {
   const home = homedir()

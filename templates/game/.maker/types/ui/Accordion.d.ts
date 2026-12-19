@@ -14,7 +14,7 @@ interface MakerAccordionProps extends MakerWidgetProps, MakerEventFields<MakerAc
   // ---@field items? AccordionItem[] Accordion items
   readonly items?: ReadonlyArray<MakerAccordionItem>
   // ---@field variant? string "default" | "outlined" | "separated" (default: "default")
-  readonly variant?: string
+  readonly variant?: 'default' | 'outlined' | 'separated'
   // ---@field allowMultiple? boolean Allow multiple items expanded
   readonly allowMultiple?: boolean
   // ---@field expandedItems? table List of expanded item ids

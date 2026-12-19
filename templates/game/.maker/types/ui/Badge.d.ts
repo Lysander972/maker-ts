@@ -1,8 +1,9 @@
 // Widgets/Badge.lua
-interface MakerBadgeProps extends MakerWidgetProps {
+interface MakerBadgeProps extends Omit<MakerWidgetProps, 'position'> {
+  readonly position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
   readonly text?: string
   readonly label?: string
-  readonly variant?: 'primary' | 'secondary' | 'danger' | 'success'
+  readonly variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'error'
   readonly size?: 'xs' | 'sm' | 'md' | 'lg'
   readonly fontSize?: number
   readonly fontColor?: string | readonly [number, number, number, number?]

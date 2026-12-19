@@ -38,9 +38,9 @@ interface MakerTableProps extends MakerWidgetProps, MakerEventFields<MakerTableE
   // ---@field data? table[] Row data array
   readonly data?: ReadonlyArray<MakerUiTable>
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field variant? string "default" | "striped" | "bordered" (default: "default")
-  readonly variant?: string
+  readonly variant?: 'default' | 'striped' | 'bordered'
   // ---@field sortable? boolean Enable column sorting (default: false)
   readonly sortable?: boolean
   // ---@field selectable? boolean Enable row selection (default: false)
@@ -58,7 +58,7 @@ interface MakerTableProps extends MakerWidgetProps, MakerEventFields<MakerTableE
   // ---@field sortColumn? string Initial sort column key
   readonly sortColumn?: string
   // ---@field sortDirection? string "asc" | "desc" (default: "asc")
-  readonly sortDirection?: string
+  readonly sortDirection?: 'asc' | 'desc'
   // ---@field pagination? boolean Enable pagination (default: false)
   readonly pagination?: boolean
   // ---@field pageSize? number Rows per page (default: 10)

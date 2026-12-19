@@ -144,17 +144,12 @@ declare module 'maker' {
     SetDrawOffMeshConnections(enable: boolean): undefined
     SetDrawNavAreas(enable: boolean): undefined
     FindNearestPoint(point: Vector3, extents?: Vector3): Vector3
-    MoveAlongSurface(
-      start: Vector3,
-      end_1: Vector3,
-      extents?: Vector3,
-      maxVisited?: number,
-    ): Vector3
-    FindPath(start: Vector3, end_1: Vector3, extents?: Vector3): ReadonlyArray<Vector3>
+    MoveAlongSurface(start: Vector3, end_: Vector3, extents?: Vector3, maxVisited?: number): Vector3
+    FindPath(start: Vector3, end_: Vector3, extents?: Vector3): ReadonlyArray<Vector3>
     GetRandomPoint(): Vector3
     GetRandomPointInCircle(center: Vector3, radius: number, extents?: Vector3): Vector3
     GetDistanceToWall(point: Vector3, radius: number, extents?: Vector3): number
-    Raycast(start: Vector3, end_1: Vector3, extents?: Vector3): Vector3
+    Raycast(start: Vector3, end_: Vector3, extents?: Vector3): Vector3
     DrawDebugGeometry(depthTest: boolean): undefined
     GetTileSize(): number
     GetCellSize(): number

@@ -26,6 +26,7 @@ interface MakerEventSchema {
 }
 interface MakerCarouselProps
   extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerCarouselEvents> {
+  readonly transition?: 'slide' | 'fade' | 'none'
   // ---@field items? table[] Carousel slide items array
   readonly items?: ReadonlyArray<MakerUiTable>
   // ---@field initialIndex? number Initial slide index (default: 1)
@@ -41,9 +42,9 @@ interface MakerCarouselProps
   // ---@field showIndicators? boolean Show page indicators (default: true)
   readonly showIndicators?: boolean
   // ---@field indicatorPosition? string "bottom" | "top" (default: "bottom")
-  readonly indicatorPosition?: string
+  readonly indicatorPosition?: 'bottom' | 'top'
   // ---@field arrowStyle? string "inside" | "outside" (default: "inside")
-  readonly arrowStyle?: string
+  readonly arrowStyle?: 'inside' | 'outside'
   // ---@field transitionDuration? number Transition duration in seconds (default: 0.3)
   readonly transitionDuration?: number
   // ---@field loop? boolean Enable infinite loop (default: true)

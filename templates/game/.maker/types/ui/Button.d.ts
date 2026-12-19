@@ -13,7 +13,7 @@ interface MakerButtonProps extends MakerWidgetProps, MakerEventFields<MakerButto
   readonly fontWeight?: string
   readonly textAlign?: 'left' | 'center' | 'right'
   readonly verticalAlign?: 'top' | 'middle' | 'bottom'
-  readonly variant?: 'primary' | 'secondary' | 'danger' | 'success' | 'outline' | 'ghost'
+  readonly variant?: 'primary' | 'secondary' | 'danger' | 'success' | 'outline' | 'ghost' | 'error'
   readonly size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   readonly disabled?: boolean
   readonly textColor?: string | readonly [number, number, number, number?]

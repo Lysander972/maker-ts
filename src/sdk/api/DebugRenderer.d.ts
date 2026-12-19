@@ -38,8 +38,8 @@ declare module 'maker' {
     frustum: Frustum
     SetLineAntiAlias(enable: boolean): undefined
     SetView(camera: Camera): undefined
-    AddLine(start: Vector3, end_1: Vector3, color: Color, depthTest?: boolean): undefined
-    AddLine(start: Vector3, end_1: Vector3, color: number, depthTest?: boolean): undefined
+    AddLine(start: Vector3, end_: Vector3, color: Color, depthTest?: boolean): undefined
+    AddLine(start: Vector3, end_: Vector3, color: number, depthTest?: boolean): undefined
     AddTriangle(v1: Vector3, v2: Vector3, v3: Vector3, color: Color, depthTest?: boolean): undefined
     AddTriangle(
       v1: Vector3,

@@ -30,9 +30,9 @@ interface MakerColorPickerProps extends MakerWidgetProps, MakerEventFields<Maker
   // ---@field popupBorderRadius? number|table Popup corner sizes in logical pixels
   readonly popupBorderRadius?: number | MakerUiTable
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field variant? string "outlined" | "filled" (default: "outlined")
-  readonly variant?: string
+  readonly variant?: 'outlined' | 'filled'
   // ---@field disabled? boolean Disable the picker
   readonly disabled?: boolean
   // ---@field showAlpha? boolean Show alpha channel slider

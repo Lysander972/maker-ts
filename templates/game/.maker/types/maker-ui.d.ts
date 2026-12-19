@@ -99,6 +99,7 @@ interface MakerRuntimeTextField extends MakerRuntimeWidget {
 interface MakerPageNodes {}
 interface MakerUiInstance {
   GetRoot(): MakerRuntimeWidget
+  FindAll(typeName: string): readonly MakerRuntimeWidget[]
   Find<K extends keyof MakerPageNodes>(id: K): MakerPageNodes[K]
 }
 declare module 'maker/ui' {

@@ -15,9 +15,9 @@ interface MakerBreadcrumbProps extends MakerWidgetProps, MakerEventFields<MakerB
   // ---@field items? table[] Breadcrumb items array {label, icon, onClick}
   readonly items?: ReadonlyArray<MakerUiTable>
   // ---@field separator? string "slash" | "arrow" | "chevron" | "dot" | "dash" (default: "slash")
-  readonly separator?: string
+  readonly separator?: 'slash' | 'arrow' | 'chevron' | 'dot' | 'dash'
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field fontSize? number Custom font size
   readonly fontSize?: number
   // ---@field maxItems? number Max items before collapse (0 = no limit)

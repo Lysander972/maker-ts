@@ -29,11 +29,11 @@ interface MakerStepperProps extends MakerWidgetProps, MakerEventFields<MakerStep
   // ---@field activeStep? number Current active step, 0-indexed (default: 0)
   readonly activeStep?: number
   // ---@field orientation? string "horizontal" | "vertical" (default: "horizontal")
-  readonly orientation?: string
+  readonly orientation?: 'horizontal' | 'vertical'
   // ---@field variant? string "default" | "dots" | "simple" (default: "default")
-  readonly variant?: string
+  readonly variant?: 'default' | 'dots' | 'simple'
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field clickable? boolean Allow clicking on steps
   readonly clickable?: boolean
   // ---@field showConnector? boolean Show connector lines (default: true)

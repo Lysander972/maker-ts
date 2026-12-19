@@ -474,7 +474,7 @@ test('Maker UI declarations type-check nested static TSX authoring', () => {
   const jsxPath = resolve('.tmp/maker-ui-typecheck.tsx')
   const jsx = ts.createSourceFile(
     jsxPath,
-    'export default <Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" disabled /></Panel>',
+    'export default <Panel id="shop" width={320} backgroundFit="sliced" backgroundSlice={[8, 12, 16, 20]}><Label id="title" text="金币" /><Button id="buy" disabled /></Panel>',
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX,

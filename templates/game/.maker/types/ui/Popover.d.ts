@@ -16,13 +16,15 @@ interface MakerEventSchema {
 }
 interface MakerPopoverProps
   extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerPopoverEvents> {
+  readonly maxWidth?: number
   readonly title?: string
   readonly message?: string
 
   // ---@field placement? string "top" | "bottom" | "left" | "right" | "top-start" | "top-end" | "bottom-start" | "bottom-end" (default: "bottom")
-  readonly placement?: string
+  readonly placement?:
+    'top' | 'bottom' | 'left' | 'right' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end'
   // ---@field trigger? string "click" | "hover" | "focus" | "manual" (default: "click")
-  readonly trigger?: string
+  readonly trigger?: 'click' | 'hover' | 'focus' | 'manual'
   // ---@field offset? number Distance from anchor element (default: 8)
   readonly offset?: number
   // ---@field content? string|fun(nvg: any, x: number, y: number, w: number, h: number) Popover content

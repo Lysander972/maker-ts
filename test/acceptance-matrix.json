@@ -37,6 +37,7 @@
       "file": "test/check.test.ts",
       "job": "check",
       "needs": [
+        "verification-tsx-duplicate-exclusion",
         "verification-maker-naming",
         "verification-check-diagnostics",
         "verification-regex-scripts",
@@ -56,21 +57,32 @@
       "job": "check",
       "needs": [
         "verification-sdk-init-maker",
+        "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
         "verification-maker-naming"
       ],
       "behavior": "声明生成、初始化和提交钩子"
     },
     {
+      "file": "test/ui-contract.test.ts",
+      "job": "check",
+      "needs": ["verification-author-types"],
+      "behavior": "Maker UI 全组件字段、枚举、必填项与事件签名同步及反例"
+    },
+    {
       "file": "test/ui-transpiler.test.ts",
       "job": "check",
-      "needs": ["verification-tsx-ui-json-roundtrip", "verification-author-projection"],
-      "behavior": "静态 TSX、UI 往返、注册和资源投影"
+      "needs": [
+        "verification-tsx-ui-json-roundtrip",
+        "verification-author-projection"
+      ],
+      "behavior": "静态 TSX、UI 往返、注册、资源投影"
     },
     {
       "file": "test/author-flow.test.ts",
       "job": "maker-runtime",
       "needs": [
+        "verification-author-types",
         "verification-author-flow",
         "verification-maker-store-sample",
         "verification-cli-runtime-workflows",

@@ -30,11 +30,11 @@ interface MakerTimePickerProps extends MakerWidgetProps, MakerEventFields<MakerT
   // ---@field popupCornerShape? "round"|"bevel" Popup contour, sized by popupBorderRadius
   readonly popupCornerShape?: 'round' | 'bevel'
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field placeholder? string Placeholder text (default: "Select time")
   readonly placeholder?: string
   // ---@field variant? string "outlined" | "filled" | "standard" (default: "outlined")
-  readonly variant?: string
+  readonly variant?: 'outlined' | 'filled' | 'standard'
   // ---@field disabled? boolean Disable the picker
   readonly disabled?: boolean
   // ---@field readOnly? boolean Read-only mode

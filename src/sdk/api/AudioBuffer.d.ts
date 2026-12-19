@@ -83,18 +83,18 @@ declare module 'maker' {
     Fract(): AudioBuffer
     Clamp(min: number, max: number): AudioBuffer
     AddSin(
-      gain: number | AudioBuffer | undefined,
       phase: AudioBuffer,
       multiplier?: number,
       offset?: number,
+      gain?: number | AudioBuffer,
     ): AudioBuffer
-    AddNoise(gain: number | AudioBuffer | undefined, random: RandomGenerator): AudioBuffer
+    AddNoise(random: RandomGenerator, gain?: number | AudioBuffer): AudioBuffer
     AddSteps(random: RandomGenerator, interval: number, min: number, max: number): AudioBuffer
     AddOscillator(
-      frequency: number | AudioBuffer,
-      gain: number | AudioBuffer | undefined,
       wave: OscillatorWave,
+      frequency: number | AudioBuffer,
       phase?: number,
+      gain?: number | AudioBuffer,
     ): AudioBuffer
     AddModes(
       modes: ReadonlyArray<ReadonlyArray<number>>,
@@ -102,29 +102,27 @@ declare module 'maker' {
       attack?: number,
     ): AudioBuffer
     AddGrains(
-      options:
-        | {
-            from?: number
-            to?: number
-            fall?: number
-            minLength?: number
-            maxLength?: number
-            minGain?: number
-            maxGain?: number
-            gainCurve?: number
-            gainDecay?: number
-            decay?: number
-            wrap?: boolean
-          }
-        | undefined,
       random: RandomGenerator,
       count: number,
+      options?: {
+        from?: number
+        to?: number
+        fall?: number
+        minLength?: number
+        maxLength?: number
+        minGain?: number
+        maxGain?: number
+        gainCurve?: number
+        gainDecay?: number
+        decay?: number
+        wrap?: boolean
+      },
     ): AudioBuffer
     Biquad(
-      frequency: number | AudioBuffer,
-      q: number | AudioBuffer | undefined,
-      options: { interval?: number; passes?: number } | undefined,
       type: BiquadType,
+      frequency: number | AudioBuffer,
+      q?: number | AudioBuffer,
+      options?: { interval?: number; passes?: number },
     ): AudioBuffer
     OnePole(
       frequency: number | AudioBuffer,

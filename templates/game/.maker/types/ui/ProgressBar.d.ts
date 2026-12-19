@@ -10,7 +10,7 @@ interface MakerProgressBarProps extends MakerWidgetProps {
   // ---@field showLabel? boolean Show percentage label
   readonly showLabel?: boolean
   // ---@field variant? string "primary" | "success" | "warning" | "error"
-  readonly variant?: string
+  readonly variant?: 'primary' | 'success' | 'warning' | 'error'
   // ---@field indeterminate? boolean Indeterminate (loading) mode
   readonly indeterminate?: boolean
   // ---@field fillColor? RGBAColor|string Custom fill color (overrides variant)

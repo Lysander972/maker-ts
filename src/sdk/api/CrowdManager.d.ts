@@ -56,11 +56,11 @@ declare module 'maker' {
     FindNearestPoint(point: Vector3, queryFilterType: number): Vector3
     MoveAlongSurface(
       start: Vector3,
-      end_1: Vector3,
+      end_: Vector3,
       queryFilterType: number,
       maxVisited?: number,
     ): Vector3
-    FindPath(start: Vector3, end_1: Vector3, queryFilterType: number): ReadonlyArray<Vector3>
+    FindPath(start: Vector3, end_: Vector3, queryFilterType: number): ReadonlyArray<Vector3>
     GetRandomPoint(queryFilterType: number): Vector3
     GetRandomPointInCircle(center: Vector3, radius: number, queryFilterType: number): Vector3
     GetDistanceToWall(
@@ -70,7 +70,7 @@ declare module 'maker' {
       hitPos?: Vector3,
       hitNormal?: Vector3,
     ): number
-    Raycast(start: Vector3, end_1: Vector3, queryFilterType: number, hitNormal?: Vector3): Vector3
+    Raycast(start: Vector3, end_: Vector3, queryFilterType: number, hitNormal?: Vector3): Vector3
     GetMaxAgents(): number
     GetMaxAgentRadius(): number
     GetNavigationMesh(): NavigationMesh

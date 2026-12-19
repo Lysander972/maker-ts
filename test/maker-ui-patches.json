@@ -1,0 +1,231 @@
+[
+  {
+    "id": "Widget.backgroundFit",
+    "source": "props",
+    "before": ["backgroundFit? string \"fill\" | \"contain\" | \"cover\""],
+    "after": ["backgroundFit? string \"fill\" | \"contain\" | \"cover\" | \"sliced\""],
+    "reason": "Core/Widget.lua:3884 渲染分支支持 sliced"
+  },
+  {
+    "id": "Widget.backgroundSlice",
+    "source": "props",
+    "before": [
+      "backgroundSlice? table 9-slice numeric array {top, right, bottom, left}; source pixels and destination base pixels"
+    ],
+    "after": ["backgroundSlice? Insets"],
+    "reason": "Core/Widget.lua:3976 源图与目标按上右下左四项取值"
+  },
+  {
+    "id": "Widget.position",
+    "source": "props",
+    "before": [
+      "position? string \"relative\" | \"absolute\"",
+      "position? string \"sticky\" for sticky positioning in ScrollView (vertical only)"
+    ],
+    "after": ["position? string \"relative\" | \"absolute\" | \"sticky\""],
+    "reason": "Core/Widget.lua:127 和 215 同名字段分成两处"
+  },
+  {
+    "id": "Stepper.onChange",
+    "source": "props",
+    "before": ["onChange? fun(self: Stepper, step: number) Step change callback"],
+    "after": ["onChange? fun(self: Stepper, step: number, oldStep: number)"],
+    "reason": "Widgets/Stepper.lua:672 实际传入上一步"
+  },
+  {
+    "id": "Svg.onClick",
+    "source": "props",
+    "before": ["onClick? fun(widget: Svg, event: PointerEvent)"],
+    "after": ["onClick? fun(widget: Svg, event?: PointerEvent)"],
+    "reason": "Widgets/Svg.lua:44 沿用 Core/Widget.lua:178 的可选事件"
+  },
+  {
+    "id": "Spine.src",
+    "source": "props",
+    "before": [],
+    "after": ["src string"],
+    "reason": "Widgets/Spine.lua 读取 props.src，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.skin",
+    "source": "props",
+    "before": [],
+    "after": ["skin? string"],
+    "reason": "Widgets/Spine.lua 读取 props.skin，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.animation",
+    "source": "props",
+    "before": [],
+    "after": ["animation? string"],
+    "reason": "Widgets/Spine.lua 读取 props.animation，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.flipX",
+    "source": "props",
+    "before": [],
+    "after": ["flipX? boolean"],
+    "reason": "Widgets/Spine.lua 读取 props.flipX，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.defaultMix",
+    "source": "props",
+    "before": [],
+    "after": ["defaultMix? number"],
+    "reason": "Widgets/Spine.lua 读取 props.defaultMix，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.loop",
+    "source": "props",
+    "before": [],
+    "after": ["loop? boolean"],
+    "reason": "Widgets/Spine.lua 读取 props.loop，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.speed",
+    "source": "props",
+    "before": [],
+    "after": ["speed? number"],
+    "reason": "Widgets/Spine.lua 读取 props.speed，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.pma",
+    "source": "props",
+    "before": [],
+    "after": ["pma? boolean"],
+    "reason": "Widgets/Spine.lua 读取 props.pma，缺少 SpineProps"
+  },
+  {
+    "id": "Spine.objectFit",
+    "source": "props",
+    "before": [],
+    "after": ["objectFit? \"contain\"|\"cover\"|\"fill\"|\"none\""],
+    "reason": "Widgets/Spine.lua 读取 props.objectFit，缺少 SpineProps"
+  },
+  {
+    "id": "Alert.variant",
+    "source": "inspector",
+    "before": ["primary", "secondary", "danger", "success"],
+    "after": ["filled", "outlined", "standard"],
+    "reason": "Core/UIInspector/Schema.lua 与 AlertProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Chip.variant",
+    "source": "inspector",
+    "before": ["primary", "secondary", "outline"],
+    "after": ["filled", "outlined", "soft"],
+    "reason": "Core/UIInspector/Schema.lua 与 ChipProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Badge.variant",
+    "source": "inspector",
+    "before": ["primary", "secondary", "danger", "success"],
+    "after": ["primary", "secondary", "success", "warning", "error"],
+    "reason": "Core/UIInspector/Schema.lua 与 BadgeProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Widget.flexWrap",
+    "source": "inspector",
+    "before": ["nowrap", "wrap", "wrap-reverse"],
+    "after": ["no-wrap", "wrap", "wrap-reverse"],
+    "reason": "Core/UIInspector/Schema.lua 与 WidgetProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Widget.pointerEvents",
+    "source": "inspector",
+    "before": ["auto", "none", "box-none"],
+    "after": ["auto", "none", "box-none", "box-only"],
+    "reason": "Core/UIInspector/Schema.lua 与 WidgetProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Widget.cursor",
+    "source": "inspector",
+    "before": ["default", "pointer", "move", "text", "grab", "grabbing", "not-allowed"],
+    "after": ["default", "pointer", "move", "text", "grab", "grabbing", "not-allowed", "crosshair"],
+    "reason": "Core/UIInspector/Schema.lua 与 WidgetProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Button.variant",
+    "source": "inspector",
+    "before": ["primary", "secondary", "danger", "success", "outline", "ghost"],
+    "after": ["primary", "secondary", "danger", "success", "outline", "ghost", "error"],
+    "reason": "Core/UIInspector/Schema.lua 与 ButtonProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Widget.backgroundFit",
+    "source": "inspector",
+    "before": ["cover", "contain", "fill", "none"],
+    "after": ["cover", "contain", "fill", "none", "sliced"],
+    "reason": "Core/UIInspector/Schema.lua 与 WidgetProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "Avatar.size",
+    "source": "inspector",
+    "before": ["sm", "md", "lg"],
+    "after": ["xs", "sm", "md", "lg", "xl"],
+    "reason": "Core/UIInspector/Schema.lua 与 AvatarProps 取值不一致，见 MAKER_LUA_ISSUES.md"
+  },
+  {
+    "id": "AudioBuffer:AddGrains",
+    "source": "parameters",
+    "before": ["options", "random", "count"],
+    "after": ["random", "count", "options"],
+    "reason": ".emmylua/AudioBuffer.d.lua:202 以第 206 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "AudioBuffer:AddNoise",
+    "source": "parameters",
+    "before": ["gain", "random"],
+    "after": ["random", "gain"],
+    "reason": ".emmylua/AudioBuffer.d.lua:164 以第 167 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "AudioBuffer:AddOscillator",
+    "source": "parameters",
+    "before": ["frequency", "gain", "wave", "phase"],
+    "after": ["wave", "frequency", "phase", "gain"],
+    "reason": ".emmylua/AudioBuffer.d.lua:180 以第 185 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "AudioBuffer:AddSin",
+    "source": "parameters",
+    "before": ["gain", "phase", "multiplier", "offset"],
+    "after": ["phase", "multiplier", "offset", "gain"],
+    "reason": ".emmylua/AudioBuffer.d.lua:156 以第 161 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "AudioBuffer:Biquad",
+    "source": "parameters",
+    "before": ["frequency", "q", "options", "type"],
+    "after": ["type", "frequency", "q", "options"],
+    "reason": ".emmylua/AudioBuffer.d.lua:212 以第 217 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "ComputeDispatch:SetShaderParameter",
+    "source": "parameters",
+    "before": ["value", "name"],
+    "after": ["name", "value"],
+    "reason": ".emmylua/ComputeDispatch.d.lua:89 以第 92 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "Drawable:SetInstanceShaderParameter",
+    "source": "parameters",
+    "before": ["value", "name"],
+    "after": ["name", "value"],
+    "reason": ".emmylua/Drawable.d.lua:29 以第 32 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "SceneArchive:Save",
+    "source": "parameters",
+    "before": ["destination", "scene", "options"],
+    "after": ["scene", "destination", "options"],
+    "reason": ".emmylua/SceneArchive.d.lua:10 以第 15 行形参为准，按名称匹配注解"
+  },
+  {
+    "id": "Menu.onItemClick",
+    "source": "props",
+    "before": ["onItemClick? fun(self: Menu, item: MenuItem) Item click callback"],
+    "after": ["onItemClick? fun(self: Menu, item: MenuItem, index: number)"],
+    "reason": "Widgets/Menu.lua:333,734 两处调用均传递菜单项索引"
+  }
+]

@@ -1,7 +1,7 @@
 // Widgets/Card.lua
 interface MakerCardProps extends MakerWidgetProps, MakerContainer {
   // ---@field variant? string "elevated" | "outlined" | "filled" (default: "elevated")
-  readonly variant?: string
+  readonly variant?: 'elevated' | 'outlined' | 'filled'
   // ---@field elevation? number Shadow elevation 0-5 (default: 2)
   readonly elevation?: number
   // ---@field hoverable? boolean Enable hover effect

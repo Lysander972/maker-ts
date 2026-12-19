@@ -1,7 +1,9 @@
 // Widgets/Avatar.lua
-interface MakerAvatarProps extends MakerWidgetProps {
+interface MakerAvatarProps extends Omit<MakerWidgetProps, 'shape'> {
+  readonly borderWidth?: number
+  readonly shape?: 'circle' | 'rounded' | 'square'
   readonly icon?: string
-  readonly size?: 'sm' | 'md' | 'lg'
+  readonly size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number
 
   // ---@field src? string Image source path
   readonly src?: string
@@ -10,9 +12,9 @@ interface MakerAvatarProps extends MakerWidgetProps {
   // ---@field initials? string Direct initials override
   readonly initials?: string
   // ---@field status? string "online" | "offline" | "away" | "busy"
-  readonly status?: string
+  readonly status?: 'online' | 'offline' | 'away' | 'busy'
   // ---@field statusPosition? string "bottom-right" | "top-right" | "bottom-left" | "top-left"
-  readonly statusPosition?: string
+  readonly statusPosition?: 'bottom-right' | 'top-right' | 'bottom-left' | 'top-left'
   // ---@field showBorder? boolean Show border ring
   readonly showBorder?: boolean
   // ---@field shapeBackgroundColor? table Per-shape background colors { circle = color, rounded = color, square = color }

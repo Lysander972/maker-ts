@@ -115,8 +115,8 @@ declare module 'maker' {
     SetShaderParameterAnimationSpeed(name: string, speed: number): undefined
     SetTexture(unit: TextureUnit, texture: Texture): undefined
     SetSurfaceTexture(sourceName: string, texture: Texture): boolean
-    SetUVTransform(offset: Vector2, rotation: number, repeat_2: Vector2): undefined
-    SetUVTransform(offset: Vector2, rotation: number, repeat_2: number): undefined
+    SetUVTransform(offset: Vector2, rotation: number, repeat_: Vector2): undefined
+    SetUVTransform(offset: Vector2, rotation: number, repeat_: number): undefined
     SetUVTiling(tiling: Vector2): undefined
     SetUVOffset(offset: Vector2): undefined
     SetUVSpeed(speed: Vector2): undefined

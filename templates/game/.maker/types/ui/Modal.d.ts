@@ -38,7 +38,7 @@ interface MakerModalProps
   // ---@field isOpen? boolean Is modal visible
   readonly isOpen?: boolean
   // ---@field size? string "sm" | "md" | "lg" | "xl" | "fullscreen" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg' | 'xl' | 'fullscreen'
   // ---@field closeOnOverlay? boolean Close when clicking overlay (default: true)
   readonly closeOnOverlay?: boolean
   // ---@field closeOnEscape? boolean Close on Escape key (default: true)

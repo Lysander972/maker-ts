@@ -17,6 +17,7 @@ interface MakerEventSchema {
   readonly Rating: MakerRatingEvents
 }
 interface MakerRatingProps extends MakerWidgetProps, MakerEventFields<MakerRatingEvents> {
+  readonly gap?: number
   readonly value?: number
   readonly max?: number
   readonly disabled?: boolean
@@ -26,9 +27,9 @@ interface MakerRatingProps extends MakerWidgetProps, MakerEventFields<MakerRatin
   // ---@field precision? number Rating precision: 1 = full, 0.5 = half, 0.1 = tenth (default: 1)
   readonly precision?: number
   // ---@field size? string "xs" | "sm" | "md" | "lg" | "xl" (default: "md")
-  readonly size?: string
+  readonly size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   // ---@field icon? string "star" | "heart" | "circle" | "square" (default: "star")
-  readonly icon?: string
+  readonly icon?: 'star' | 'heart' | 'circle' | 'square'
   // ---@field readOnly? boolean Read-only mode (default: false)
   readonly readOnly?: boolean
   // ---@field highlightSelectedOnly? boolean Only highlight the selected star (default: false)

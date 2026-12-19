@@ -21,7 +21,8 @@ interface MakerEventSchema {
   readonly Drawer: MakerDrawerEvents
 }
 interface MakerDrawerProps
-  extends MakerWidgetProps, MakerContainer, MakerEventFields<MakerDrawerEvents> {
+  extends Omit<MakerWidgetProps, 'position'>, MakerContainer, MakerEventFields<MakerDrawerEvents> {
+  readonly position?: 'left' | 'right' | 'top' | 'bottom'
   // ---@field closeIcon? string Optional close glyph; nil keeps the built-in X
   readonly closeIcon?: string
   // ---@field closeIconSize? number Close glyph size in logical pixels
@@ -37,7 +38,7 @@ interface MakerDrawerProps
   // ---@field size? number Width for left/right, height for top/bottom (default: 300)
   readonly size?: number
   // ---@field variant? string "temporary" | "permanent" | "persistent" (default: "temporary")
-  readonly variant?: string
+  readonly variant?: 'temporary' | 'permanent' | 'persistent'
   // ---@field showOverlay? boolean Show overlay background for temporary variant (default: true)
   readonly showOverlay?: boolean
   // ---@field overlayOpacity? number Overlay opacity 0-1 (default: 0.5)

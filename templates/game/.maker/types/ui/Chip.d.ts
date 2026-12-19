@@ -23,14 +23,14 @@ interface MakerEventSchema {
 interface MakerChipProps extends MakerWidgetProps, MakerEventFields<MakerChipEvents> {
   readonly text?: string
   readonly label?: string
-  readonly variant?: 'primary' | 'secondary' | 'outline'
+  readonly variant?: 'filled' | 'outlined' | 'soft'
   readonly size?: 'sm' | 'md' | 'lg'
   readonly disabled?: boolean
   readonly fontSize?: number
   readonly fontColor?: string | readonly [number, number, number, number?]
 
   // ---@field color? string "default" | "primary" | "secondary" | "success" | "warning" | "error"
-  readonly color?: string
+  readonly color?: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error'
   // ---@field variantBgColor? table Two-dimensional background color map { [variant] = { [color] = RGBAColor } }
   readonly variantBgColor?: MakerUiTable
   // ---@field variantTextColor? table Two-dimensional text color map { [variant] = { [color] = RGBAColor } }

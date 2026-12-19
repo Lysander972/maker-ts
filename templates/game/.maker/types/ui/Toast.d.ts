@@ -1,5 +1,6 @@
 // Widgets/Toast.lua
-interface MakerToastProps extends MakerWidgetProps {
+interface MakerToastProps extends Omit<MakerWidgetProps, 'position'> {
+  readonly position?: 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right'
   readonly title?: string
   readonly message?: string
   readonly variant?: 'info' | 'success' | 'warning' | 'error'

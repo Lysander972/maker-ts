@@ -1,9 +1,9 @@
 // Widgets/Skeleton.lua
 interface MakerSkeletonProps extends MakerWidgetProps {
   // ---@field variant? string "text" | "rectangular" | "circular" | "rounded" (default: "text")
-  readonly variant?: string
+  readonly variant?: 'text' | 'rectangular' | 'circular' | 'rounded'
   // ---@field animation? string "pulse" | "wave" | "none" (default: "pulse")
-  readonly animation?: string
+  readonly animation?: 'pulse' | 'wave' | 'none'
   // ---@field lines? number Number of text lines for text variant (default: 1)
   readonly lines?: number
   // ---@field lineHeight? number Height of each text line (default: 16)

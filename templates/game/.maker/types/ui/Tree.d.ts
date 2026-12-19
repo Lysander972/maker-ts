@@ -57,7 +57,7 @@ interface MakerTreeProps extends MakerWidgetProps, MakerEventFields<MakerTreeEve
   // ---@field data? TreeNode[] Alias for nodes
   readonly data?: ReadonlyArray<MakerTreeNode>
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field selectable? boolean Enable node selection (default: true)
   readonly selectable?: boolean
   // ---@field multiSelect? boolean Allow multiple selection (default: false)

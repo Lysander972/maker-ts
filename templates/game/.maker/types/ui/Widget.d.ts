@@ -1,4 +1,5 @@
 // Core/Widget.lua
+type MakerCorner = number | readonly [number, number]
 interface MakerWidgetEvents {
   // ---@field onPointerEnter? fun(event: PointerEvent, widget: Widget)
   readonly onPointerEnter: (
@@ -90,19 +91,25 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   readonly flex?: number
   readonly flexBasis?: number | `${number}%` | 'auto'
   readonly aspectRatio?: number
-  readonly position?: 'relative' | 'absolute'
+  readonly position?: 'relative' | 'absolute' | 'sticky'
   readonly left?: number | `${number}%` | 'auto'
   readonly top?: number | `${number}%` | 'auto'
   readonly right?: number | `${number}%` | 'auto'
   readonly bottom?: number | `${number}%` | 'auto'
-  readonly margin?: number | readonly [number, number] | readonly [number, number, number, number]
+  readonly margin?:
+    | number
+    | readonly [number, number]
+    | readonly [number, number, number, number]
+    | `${number}%`
+    | 'auto'
   readonly marginTop?: number | `${number}%` | 'auto'
   readonly marginRight?: number | `${number}%` | 'auto'
   readonly marginBottom?: number | `${number}%` | 'auto'
   readonly marginLeft?: number | `${number}%` | 'auto'
   readonly marginHorizontal?: number | `${number}%` | 'auto'
   readonly marginVertical?: number | `${number}%` | 'auto'
-  readonly padding?: number | readonly [number, number] | readonly [number, number, number, number]
+  readonly padding?:
+    number | readonly [number, number] | readonly [number, number, number, number] | `${number}%`
   readonly paddingTop?: number | `${number}%` | 'auto'
   readonly paddingRight?: number | `${number}%` | 'auto'
   readonly paddingBottom?: number | `${number}%` | 'auto'
@@ -118,22 +125,24 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
     'stretch' | 'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around'
   readonly flexGrow?: number
   readonly flexShrink?: number
-  readonly flexWrap?: 'nowrap' | 'wrap' | 'wrap-reverse'
-  readonly gap?: number
-  readonly rowGap?: number
-  readonly columnGap?: number
-  readonly backgroundColor?: string | readonly [number, number, number, number?]
+  readonly flexWrap?: 'no-wrap' | 'wrap' | 'wrap-reverse'
+  readonly gap?: number | `${number}%`
+  readonly rowGap?: number | `${number}%`
+  readonly columnGap?: number | `${number}%`
+  readonly backgroundColor?: string | readonly [number, number, number, number?] | false
   readonly backgroundImage?: string
-  readonly backgroundFit?: 'cover' | 'contain' | 'fill' | 'none'
+  readonly backgroundFit?: 'cover' | 'contain' | 'fill' | 'none' | 'sliced'
   readonly imageTint?: string | readonly [number, number, number, number?]
   readonly borderColor?: string | readonly [number, number, number, number?]
-  readonly borderWidth?: number
-  readonly borderRadius?: number
+  readonly borderWidth?:
+    number | readonly [number, number] | readonly [number, number, number, number]
+  readonly borderRadius?: number | readonly [MakerCorner, MakerCorner, MakerCorner, MakerCorner]
   readonly opacity?: number
   readonly zIndex?: number
   readonly overflow?: 'visible' | 'hidden' | 'scroll'
-  readonly pointerEvents?: 'auto' | 'none' | 'box-none'
-  readonly cursor?: 'default' | 'pointer' | 'move' | 'text' | 'grab' | 'grabbing' | 'not-allowed'
+  readonly pointerEvents?: 'auto' | 'none' | 'box-none' | 'box-only'
+  readonly cursor?:
+    'default' | 'pointer' | 'move' | 'text' | 'grab' | 'grabbing' | 'not-allowed' | 'crosshair'
   readonly scale?: number
   readonly rotate?: number
   readonly translateX?: number
@@ -144,7 +153,7 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   // ---@field clipDecorations? boolean Clip theme-injected decoration children to this widget border-box
   readonly clipDecorations?: boolean
   // ---@field backgroundSlice? table 9-slice numeric array {top, right, bottom, left}; source pixels and destination base pixels
-  readonly backgroundSlice?: MakerUiTable
+  readonly backgroundSlice?: readonly [top: number, right: number, bottom: number, left: number]
   // ---@field cornerShape? "round"|"bevel" CSS corner shape; bevel uses borderRadius. Background/uniform borders only, not child clipping or shadows.
   readonly cornerShape?: 'round' | 'bevel'
   // ---@field borderRadiusTopLeft? number Top-left corner radius (overrides borderRadius)
@@ -174,7 +183,7 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   // ---@field borderRightColor? RGBAColor|string Right border color
   readonly borderRightColor?: readonly [number, number, number, number?] | string
   // ---@field shape? string "rounded" | "square" | "circle" | "ellipse". Use cornerShape="bevel" for cut corners; shadows, per-side borders and child clipping are not supported for bevel.
-  readonly shape?: string
+  readonly shape?: 'rounded' | 'square' | 'circle' | 'ellipse'
   // ---@field backgroundGradient? table { type="linear"|"radial", direction, from={RGBA}, to={RGBA} }
   readonly backgroundGradient?: MakerUiTable
   // ---@field backdropBlur? number Backdrop blur intensity (visual approximation, not true Gaussian)
@@ -198,7 +207,7 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   // ---@field transformOrigin? string|table "center" | "top-left" | { x, y } (default: "center")
   readonly transformOrigin?: string | MakerUiTable
   // ---@field visibility? string "visible" | "hidden" (default: "visible", hidden keeps layout space)
-  readonly visibility?: string
+  readonly visibility?: 'visible' | 'hidden'
   // ---@field stickyOffset? number Offset from top when sticky (default: 0)
   readonly stickyOffset?: number
   // ---@field clipPath? string|table Clip shape: "circle"|"ellipse"|{type="circle",radius=N}|{type="ellipse",rx=N,ry=N}

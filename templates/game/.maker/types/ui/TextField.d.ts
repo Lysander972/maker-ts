@@ -1,5 +1,5 @@
 // Widgets/TextField.lua
-interface MakerTextFieldEvents extends MakerWidgetEvents {
+interface MakerTextFieldEvents extends Omit<MakerWidgetEvents, 'onFocus' | 'onBlur'> {
   // ---@field onChange? fun(self: TextField, value: string) Value change callback
   readonly onChange: (
     this: void,
@@ -27,6 +27,7 @@ interface MakerEventSchema {
   readonly TextField: MakerTextFieldEvents
 }
 interface MakerTextFieldProps extends MakerWidgetProps, MakerEventFields<MakerTextFieldEvents> {
+  readonly borderWidth?: number
   readonly value?: string
   readonly placeholder?: string
   readonly fontSize?: number

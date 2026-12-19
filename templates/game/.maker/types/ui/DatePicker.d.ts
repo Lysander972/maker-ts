@@ -40,13 +40,13 @@ interface MakerDatePickerProps extends MakerWidgetProps, MakerEventFields<MakerD
   // ---@field todayBtnFontWeight? string Today button font weight (default: bold).
   readonly todayBtnFontWeight?: string
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field placeholder? string Placeholder text (default: "Select date")
   readonly placeholder?: string
   // ---@field format? string Date format string (default: "yyyy-mm-dd")
   readonly format?: string
   // ---@field variant? string "outlined" | "filled" | "standard" (default: "outlined")
-  readonly variant?: string
+  readonly variant?: 'outlined' | 'filled' | 'standard'
   // ---@field disabled? boolean Disable the picker
   readonly disabled?: boolean
   // ---@field readOnly? boolean Read-only mode
@@ -56,7 +56,7 @@ interface MakerDatePickerProps extends MakerWidgetProps, MakerEventFields<MakerD
   // ---@field maxDate? table Maximum date {year, month, day}
   readonly maxDate?: MakerUiTable
   // ---@field selectionMode? string "single" | "range" | "multiple" (default: "single")
-  readonly selectionMode?: string
+  readonly selectionMode?: 'single' | 'range' | 'multiple'
   // ---@field value? table Initial value {year, month, day}
   readonly value?: MakerUiTable
   // ---@field selectedDate? table Alias for value

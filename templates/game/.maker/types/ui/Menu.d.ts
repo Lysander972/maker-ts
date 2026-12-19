@@ -5,6 +5,7 @@ interface MakerMenuEvents extends MakerWidgetEvents {
     this: void,
     self: MakerRuntimeWidget & { readonly props: MakerMenuProps },
     item: MakerMenuItem,
+    index: number,
   ) => void
   // ---@field onClose? fun(self: Menu) Close callback
   readonly onClose: (
@@ -27,9 +28,9 @@ interface MakerMenuProps extends MakerWidgetProps, MakerEventFields<MakerMenuEve
   // ---@field items? MenuItem[] Menu items
   readonly items?: ReadonlyArray<MakerMenuItem>
   // ---@field size? string "sm" | "md" | "lg" (default: "md")
-  readonly size?: string
+  readonly size?: 'sm' | 'md' | 'lg'
   // ---@field variant? string "elevated" | "outlined" | "flat" (default: "elevated")
-  readonly variant?: string
+  readonly variant?: 'elevated' | 'outlined' | 'flat'
   // ---@field dense? boolean Use dense layout
   readonly dense?: boolean
   // ---@field showIcons? boolean Show icons (default: true)
@@ -43,7 +44,7 @@ interface MakerMenuProps extends MakerWidgetProps, MakerEventFields<MakerMenuEve
   // ---@field anchorY? number Anchor Y position
   readonly anchorY?: number
   // ---@field anchorOrigin? string Anchor origin "top-left" | "top-right" | "bottom-left" | "bottom-right"
-  readonly anchorOrigin?: string
+  readonly anchorOrigin?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
   // ---@field fontSize? number Custom font size
   readonly fontSize?: number
   // ---@field iconSize? number Custom icon size
