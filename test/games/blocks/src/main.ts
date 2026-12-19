@@ -105,6 +105,8 @@ export class Game {
         flexDirection: 'row',
         gap: 2,
         flexGrow: 1,
+        flexBasis: 0,
+        minHeight: 0,
         width: '100%',
       })
       page.Find('grid').AddChild(row)

@@ -108,6 +108,13 @@ declare module 'maker/ui' {
     Button(this: void, props: MakerButtonProps): MakerRuntimeButton
     Init(this: void, options: { theme: string; scale?: number | ((this: void) => number) }): void
     GetScale(this: void): number
+    readonly Scale: {
+      readonly DEFAULT: (this: void) => number
+      readonly DPR: (this: void) => number
+      readonly DPR_DENSITY_ADAPTIVE: (this: void) => number
+      readonly DESIGN_RESOLUTION: (this: void, w: number, h: number) => (this: void) => number
+      readonly DESIGN_SHORT_SIDE: (this: void, shortSide: number) => (this: void) => number
+    }
     HandlePointerDown(this: void, event: MakerPointerEvent): void
     HandlePointerMove(this: void, event: MakerPointerEvent): void
     HandlePointerUp(this: void, event: MakerPointerEvent): void

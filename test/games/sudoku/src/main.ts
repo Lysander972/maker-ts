@@ -57,6 +57,8 @@ export class Game {
         flexDirection: 'row',
         gap: 1,
         flexGrow: 1,
+        flexBasis: 0,
+        minHeight: 0,
         width: '100%',
         marginBottom: y % 3 === 2 && y < 8 ? 2 : 0,
       })
@@ -65,6 +67,8 @@ export class Game {
         const index: number = y * 9 + x
         const cell: MakerRuntimeButton = UI.Button({
           flexGrow: 1,
+          flexBasis: 0,
+          minWidth: 0,
           height: '100%',
           borderRadius: 1,
           textColor: '#142f52',

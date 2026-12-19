@@ -13,7 +13,14 @@ export default (
       <Label id="stats" fontSize={18} fontColor="#9eefff" />
     </Panel>
     <Label id="hint" fontSize={15} fontColor="#f4eeff" />
-    <Panel flexGrow={1} width="100%" alignItems="center" justifyContent="center">
+    <Panel
+      flexGrow={1}
+      flexBasis={0}
+      minHeight={0}
+      width="100%"
+      alignItems="center"
+      justifyContent="center"
+    >
       <Panel height="100%" aspectRatio={0.6667} maxWidth="100%">
         <Panel
           id="grid"

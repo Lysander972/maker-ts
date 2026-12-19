@@ -294,7 +294,7 @@ Maker 工具链需求基线
    :status: approved
    :implements: interpretation-ts-game-layout, dsn-ts-game-cases
 
-   根节点 height 为 100%。棋盘外包一层 flexGrow 为 1 的容器并在其中居中放置棋盘。2048、贪吃蛇、数独棋盘 aspectRatio 为 1，宽度 100%、maxHeight 100%。星屿落块棋盘 aspectRatio 为 8/12，高度 100%、maxWidth 100%。运行时创建的行与格子在棋盘内 flexGrow 均分。透明 pad 绝对铺满棋盘。
+   根节点 height 为 100%。棋盘外包一层 flexGrow 为 1 的容器并在其中居中放置棋盘。2048、贪吃蛇、数独棋盘 aspectRatio 为 1，宽度 100%、maxHeight 100%。星屿落块棋盘 aspectRatio 为 8/12，高度 100%、maxWidth 100%。棋盘容器从零基准分配剩余高度，为底栏保留操作空间。运行时创建的行与格子在棋盘内 flexGrow 均分，数独格子显式取消按钮固有最小宽度。透明 pad 绝对铺满棋盘。
 
 .. source:: 可由玩家直接体验的 Maker 版本
    :id: req-playable-maker-builds
