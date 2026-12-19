@@ -14,22 +14,30 @@ export default (
       <Label id="stats" fontSize={18} fontColor="#9eefff" />
     </Panel>
     <Label id="hint" fontSize={15} fontColor="#f4eeff" />
-    <Panel
-      id="grid"
-      backgroundColor="#17132b"
-      borderRadius={14}
-      padding={6}
-      flexDirection="column"
-      gap={2}
-    />
-    <Panel
-      id="controls"
-      flexDirection="row"
-      flexWrap="wrap"
-      justifyContent="center"
-      width={296}
-      gap={6}
-    />
+    <Panel width={202} height={298}>
+      <Panel
+        id="grid"
+        width={202}
+        height={298}
+        backgroundColor="#17132b"
+        borderRadius={14}
+        padding={6}
+        flexDirection="column"
+        gap={2}
+      />
+      <Panel
+        id="pad"
+        position="absolute"
+        left={0}
+        top={0}
+        width={202}
+        height={298}
+        backgroundColor="#ffffff00"
+        onPointerDown="$down"
+        onPointerMove="$move"
+        onPointerUp="$up"
+      />
+    </Panel>
     <Panel flexDirection="row" gap={8}>
       <Button
         id="play"

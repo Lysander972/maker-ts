@@ -12,7 +12,7 @@ export class Board {
     return '得分  ' + String(this.score)
   }
   public message(): string {
-    return this.end === '' ? '移动数字，合成 2048' : this.end
+    return this.end === '' ? '滑动或方向键移动，合成 2048' : this.end
   }
   private line(start: number, stride: number): boolean {
     const line: number[] = []

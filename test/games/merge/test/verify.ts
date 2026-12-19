@@ -1,21 +1,46 @@
 import { Game as Demo } from '../src/main.js'
 import { log, LOG_INFO } from 'maker'
 // @need verification: verification-ts-game-cases
+function touch(x: number, y: number): MakerPointerEvent {
+  return {
+    type: 'touch',
+    pointerId: 1,
+    pointerType: 'touch',
+    button: 0,
+    buttons: 1,
+    x,
+    y,
+    pressure: 1,
+    isPrimary: true,
+    timestamp: 0,
+    deltaX: 0,
+    deltaY: 0,
+  }
+}
+function text(cells: readonly MakerRuntimeLabel[], index: number): string {
+  let n: number = 0
+  for (const cell of cells) {
+    if (n === index) return cell.GetText()
+    n++
+  }
+  throw new Error('格子不存在')
+}
 export class Game {
   private constructor() {}
   public static start(): void {
     const view: ReturnType<typeof Demo.start> = Demo.start()
-    const { keys, page } = view
-    const original: string = page.Find('hint').GetText()
-    keys[0]?.OnClick()
+    const pad: MakerRuntimeWidget = view.page.Find('pad')
+    const original: string = view.page.Find('hint').GetText()
+    view.down(touch(120, 80), pad)
+    view.up(touch(40, 80), pad)
     if (
-      view.cells[4]?.GetText() !== '2' ||
-      view.cells[8]?.GetText() !== '2' ||
-      (view.cells[10]?.GetText() === '2' && view.cells[5]?.GetText() === '2')
+      text(view.cells, 4) !== '2' ||
+      text(view.cells, 8) !== '2' ||
+      (text(view.cells, 10) === '2' && text(view.cells, 5) === '2')
     )
       return
-    page.Find('reset').OnClick()
-    if (page.Find('hint').GetText() !== original) return
+    view.page.Find('reset').OnClick()
+    if (view.page.Find('hint').GetText() !== original) return
     log.Write(LOG_INFO, 'PASS_merge')
   }
 }

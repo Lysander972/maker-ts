@@ -22,13 +22,14 @@ export class Board {
   }
   public message(): string {
     if (this.over) return '堆到顶了，点重开再试'
-    return this.active ? '铺满一行即可消除' : '点开始，让方块落下'
+    return this.active ? '滑动平移，点按旋转，下滑落下' : '点开始后滑动平移，点按旋转'
   }
   public playing(): boolean {
     return this.active
   }
   public toggle(): void {
-    if (!this.over) this.active = !this.active
+    if (this.over) return
+    this.active = !this.active
   }
   private positions(): number[] {
     return this.shape.map((p: number): number => p + this.x + this.y * 8)

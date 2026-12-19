@@ -112,6 +112,11 @@ test('blocks rotate, stop at walls, clear rows and end on blocked spawn', () => 
 })
 test('sudoku protects clues, rejects conflicts, erases and finishes a full solution', () => {
   const board = new Sudoku()
+  board.step(1, 0)
+  board.enter(6)
+  assert.equal(board.value(3), 6)
+  board.enter(0)
+  assert.equal(board.value(3), 0)
   board.select(0)
   board.enter(0)
   assert.equal(board.value(0), 5)

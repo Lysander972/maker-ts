@@ -1,12 +1,27 @@
 import screen from './screen.jsx'
 import { Board } from './board.js'
 import { UI } from 'maker/ui'
+import {
+  SubscribeToEvent,
+  input,
+  KEY_0,
+  KEY_1,
+  KEY_BACKSPACE,
+  KEY_DELETE,
+  KEY_DOWN,
+  KEY_KP_0,
+  KEY_KP_1,
+  KEY_LEFT,
+  KEY_R,
+  KEY_RIGHT,
+  KEY_UP,
+} from 'maker'
 
 // @need implementation: impl-ts-game-cases
 interface View {
   readonly page: MakerUiInstance
-  readonly keys: readonly MakerRuntimeButton[]
   readonly cells: readonly MakerRuntimeButton[]
+  readonly digits: readonly MakerRuntimeButton[]
   readonly state: () => Board
 }
 // @need implementation: GAME_SUDOKU_IMPL
@@ -15,8 +30,11 @@ export class Game {
   public static start(): View {
     UI.Init({ theme: 'default-dark' })
     let board: Board = new Board()
-
     const handlers: MakerPageEvents['ui/screen.ui.json'] = {
+      erase: (): void => {
+        board.enter(0)
+        paint()
+      },
       reset: (): void => {
         board = new Board()
         paint()
@@ -24,10 +42,10 @@ export class Game {
     }
     const page: MakerUiInstance = UI.LoadJSON(screen, handlers)
     const cells: MakerRuntimeButton[] = []
+    const digits: MakerRuntimeButton[] = []
     const paint: () => void = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
-
       cells.forEach((cell: MakerRuntimeButton, i: number): void => {
         cell.SetBackgroundColor(board.color(i))
         const value: number = board.value(i)
@@ -61,28 +79,53 @@ export class Game {
         row.AddChild(cell)
       }
     }
-    const keys: MakerRuntimeButton[] = []
-    const labels: string[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '擦除']
-    labels.forEach((text: string, i: number): void => {
+    for (let n: number = 1; n <= 9; n++) {
+      const value: number = n
       const key: MakerRuntimeButton = UI.Button({
-        text,
-        width: 52,
+        text: String(value),
+        width: 92,
         height: 42,
         padding: 0,
-        fontSize: 16,
+        fontSize: 18,
         borderRadius: 10,
         backgroundColor: '#2762ae',
         textColor: '#ffffff',
       })
       key.OnEvent('click', (): void => {
-        board.enter((i + 1) % 10)
+        board.enter(value)
         paint()
       })
-      keys.push(key)
-      page.Find('controls').AddChild(key)
-    })
+      digits.push(key)
+      page.Find('digits').AddChild(key)
+    }
     UI.SetRoot(page.GetRoot())
     paint()
-    return { page, keys, cells, state: (): Board => board }
+    SubscribeToEvent('Update', (): void => {
+      for (let n: number = 1; n <= 9; n++) {
+        if (input.GetKeyPress(KEY_1 + (n - 1)) || input.GetKeyPress(KEY_KP_1 + (n - 1))) {
+          board.enter(n)
+          paint()
+          return
+        }
+      }
+      if (
+        input.GetKeyPress(KEY_0) ||
+        input.GetKeyPress(KEY_KP_0) ||
+        input.GetKeyPress(KEY_BACKSPACE) ||
+        input.GetKeyPress(KEY_DELETE)
+      ) {
+        board.enter(0)
+        paint()
+        return
+      }
+      if (input.GetKeyPress(KEY_LEFT)) board.step(-1, 0)
+      else if (input.GetKeyPress(KEY_RIGHT)) board.step(1, 0)
+      else if (input.GetKeyPress(KEY_UP)) board.step(0, -1)
+      else if (input.GetKeyPress(KEY_DOWN)) board.step(0, 1)
+      else if (input.GetKeyPress(KEY_R)) board = new Board()
+      else return
+      paint()
+    })
+    return { page, cells, digits, state: (): Board => board }
   }
 }

@@ -1,22 +1,39 @@
 import { Game as Demo } from '../src/main.js'
 import { log, LOG_INFO, SubscribeToEvent } from 'maker'
 // @need verification: verification-ts-game-cases
+function touch(x: number, y: number): MakerPointerEvent {
+  return {
+    type: 'touch',
+    pointerId: 1,
+    pointerType: 'touch',
+    button: 0,
+    buttons: 1,
+    x,
+    y,
+    pressure: 1,
+    isPrimary: true,
+    timestamp: 0,
+    deltaX: 0,
+    deltaY: 0,
+  }
+}
 export class Game {
   private constructor() {}
   public static start(): void {
     const view: ReturnType<typeof Demo.start> = Demo.start()
-    const { keys, page } = view
-    const original: string = page.Find('hint').GetText()
-    keys[1]?.OnClick()
+    const pad: MakerRuntimeWidget = view.page.Find('pad')
+    const original: string = view.page.Find('hint').GetText()
+    view.down(touch(100, 100), pad)
+    view.up(touch(100, 40), pad)
     if (!view.state().playing()) return
     view.state().tick()
     if (view.state().color(64) !== '#e5fa85') return
-    page.Find('reset').OnClick()
-    if (page.Find('hint').GetText() !== original) return
-    page.Find('play').OnClick()
+    view.page.Find('reset').OnClick()
+    if (view.page.Find('hint').GetText() !== original) return
+    view.page.Find('play').OnClick()
     SubscribeToEvent('PostUpdate', (): void => {
       if (view.state().playing() && view.state().color(76) !== '#e5fa85') {
-        page.Find('play').OnClick()
+        view.page.Find('play').OnClick()
         log.Write(LOG_INFO, 'PASS_snake')
       }
     })

@@ -1,11 +1,30 @@
 import screen from './screen.jsx'
 import { Board } from './board.js'
 import { UI } from 'maker/ui'
-import { SubscribeToEvent, time } from 'maker'
+import {
+  SubscribeToEvent,
+  time,
+  input,
+  KEY_A,
+  KEY_D,
+  KEY_DOWN,
+  KEY_LEFT,
+  KEY_P,
+  KEY_R,
+  KEY_RIGHT,
+  KEY_S,
+  KEY_SPACE,
+  KEY_UP,
+  KEY_W,
+  KEY_X,
+} from 'maker'
+
 // @need implementation: impl-ts-game-cases
 interface View {
   readonly page: MakerUiInstance
-  readonly keys: readonly MakerRuntimeButton[]
+  readonly down: MakerWidgetEvents['onPointerDown']
+  readonly move: MakerWidgetEvents['onPointerMove']
+  readonly up: MakerWidgetEvents['onPointerUp']
   readonly cells: readonly MakerRuntimeWidget[]
   readonly state: () => Board
 }
@@ -16,6 +35,47 @@ export class Game {
     UI.Init({ theme: 'default-dark' })
     let board: Board = new Board()
     let elapsed: number = 0
+    let startX: number = 0
+    let startY: number = 0
+    let lastX: number = 0
+    let lastY: number = 0
+    let steps: number = 0
+    const down: MakerWidgetEvents['onPointerDown'] = (event: MakerPointerEvent): void => {
+      startX = event.x
+      startY = event.y
+      lastX = event.x
+      lastY = event.y
+      steps = 0
+    }
+    const move: MakerWidgetEvents['onPointerMove'] = (event: MakerPointerEvent): void => {
+      let dirty: boolean = false
+      while (event.x - lastX <= -24) {
+        board.slide(-1)
+        lastX -= 24
+        steps++
+        dirty = true
+      }
+      while (event.x - lastX >= 24) {
+        board.slide(1)
+        lastX += 24
+        steps++
+        dirty = true
+      }
+      while (event.y - lastY >= 24) {
+        board.tick()
+        lastY += 24
+        steps++
+        dirty = true
+      }
+      if (dirty) paint()
+    }
+    const up: MakerWidgetEvents['onPointerUp'] = (event: MakerPointerEvent): void => {
+      const dx: number = event.x - startX
+      const dy: number = event.y - startY
+      if (steps === 0 && Math.abs(dx) < 16 && Math.abs(dy) < 16) board.rotate()
+      else if (steps === 0 && dy > 72 && Math.abs(dy) > Math.abs(dx)) board.drop()
+      paint()
+    }
     const handlers: MakerPageEvents['ui/screen.ui.json'] = {
       toggle: (): void => {
         board.toggle()
@@ -26,6 +86,9 @@ export class Game {
         elapsed = 0
         paint()
       },
+      down,
+      move,
+      up,
     }
     const page: MakerUiInstance = UI.LoadJSON(screen, handlers)
     const cells: MakerRuntimeWidget[] = []
@@ -42,46 +105,52 @@ export class Game {
       page.Find('grid').AddChild(row)
       for (let x: number = 0; x < 8; x++) {
         const cell: MakerRuntimeWidget = UI.Panel({ width: 22, height: 22, borderRadius: 4 })
-
         cells.push(cell)
         row.AddChild(cell)
       }
     }
-    const keys: MakerRuntimeButton[] = []
-    const labels: string[] = ['左', '旋转', '右', '下', '直落']
-    labels.forEach((text: string, i: number): void => {
-      const key: MakerRuntimeButton = UI.Button({
-        text,
-        width: 52,
-        height: 42,
-        padding: 0,
-        fontSize: 16,
-        borderRadius: 10,
-        backgroundColor: '#9eefff',
-        textColor: '#201a37',
-      })
-      key.OnEvent('click', (): void => {
-        if (i === 0) board.slide(-1)
-        if (i === 1) board.rotate()
-        if (i === 2) board.slide(1)
-        if (i === 3) board.tick()
-        if (i === 4) board.drop()
-        paint()
-      })
-      keys.push(key)
-      page.Find('controls').AddChild(key)
-    })
     UI.SetRoot(page.GetRoot())
     paint()
-    SubscribeToEvent('Update', (): void => {
-      if (!board.playing()) return
-      elapsed += time.GetTimeStep()
-      if (elapsed >= 0.55) {
-        elapsed = 0
-        board.tick()
-        paint()
+    const taps: () => boolean = (): boolean => {
+      if (input.GetKeyPress(KEY_LEFT) || input.GetKeyPress(KEY_A)) {
+        board.slide(-1)
+        return true
       }
+      if (input.GetKeyPress(KEY_RIGHT) || input.GetKeyPress(KEY_D)) {
+        board.slide(1)
+        return true
+      }
+      if (input.GetKeyPress(KEY_UP) || input.GetKeyPress(KEY_W) || input.GetKeyPress(KEY_X)) {
+        board.rotate()
+        return true
+      }
+      if (input.GetKeyPress(KEY_SPACE)) {
+        board.drop()
+        return true
+      }
+      if (input.GetKeyPress(KEY_P)) {
+        board.toggle()
+        return true
+      }
+      if (!input.GetKeyPress(KEY_R)) return false
+      board = new Board()
+      elapsed = 0
+      return true
+    }
+    const fall: (dt: number) => boolean = (dt: number): boolean => {
+      if (!board.playing()) return false
+      elapsed += dt
+      const interval: number = input.GetKeyDown(KEY_DOWN) || input.GetKeyDown(KEY_S) ? 0.05 : 0.55
+      if (elapsed < interval) return false
+      elapsed = 0
+      board.tick()
+      return true
+    }
+    SubscribeToEvent('Update', (): void => {
+      const tapped: boolean = taps()
+      const dropped: boolean = fall(time.GetTimeStep())
+      if (tapped || dropped) paint()
     })
-    return { page, keys, cells, state: (): Board => board }
+    return { page, down, move, up, cells, state: (): Board => board }
   }
 }

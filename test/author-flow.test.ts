@@ -349,8 +349,10 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     const main = read('build-artifacts/scripts/main.lua')
     assert.ok(main.includes('function Start()'))
     luaparse.parse(main, { luaVersion: '5.1' })
-    const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(', ':OnEvent(']
-    if (name === 'snake' || name === 'blocks') calls.push('SubscribeToEvent(', 'time:GetTimeStep()')
+    const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(']
+    calls.push('SubscribeToEvent(', 'input:GetKeyPress(')
+    if (name === 'snake' || name === 'blocks') calls.push('time:GetTimeStep()')
+    if (name === 'sudoku') calls.push(':OnEvent(')
     for (const call of calls) assert.ok(main.includes(call), call)
     cpSync(join(game, 'src/main.ts'), join(cwd, 'src/demo.ts'))
     const verification = readFileSync(join(game, 'test/verify.ts'), 'utf8')

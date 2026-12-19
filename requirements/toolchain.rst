@@ -230,12 +230,49 @@ Maker 工具链需求基线
 
    仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
 
-   每个案例提供棋盘、操作、状态反馈、结束判定和重新开始。数字合并和数独按操作推进，贪吃蛇与原创落块游戏使用 Maker 帧更新。验证以下场景。
+   每个案例提供棋盘、操作、状态反馈、结束判定和重新开始。数字合并和数独按操作推进，贪吃蛇与原创落块游戏使用 Maker 帧更新。玩法输入走棋盘指针与键盘，重开和暂停等元操作可以保留按钮。验证以下场景。
 
    - 2048：在固定棋盘上执行一次移动，核对合并位置、每个方块的合并次数和得分。
    - 贪吃蛇：按给定方向移动，核对吃到食物后的长度和发生碰撞后的游戏状态。
    - 俄罗斯方块：在指定棋盘上旋转并落定方块，核对消行及上方方块下移的结果。
    - 数独：在给定题面上填数，核对固定格保护、行列及宫内冲突和完成判定。
+
+.. source:: 小游戏案例的真实操作
+   :id: req-ts-game-controls
+   :status: approved
+   :required_types: interpretation, design
+   :implements: feat-maker-toolchain-1
+
+   四个小游戏案例必须在真实移动端和 PC 上可直接操作，并符合各玩法既有惯例。方向类玩法使用棋盘滑动和键盘，点选类玩法使用点击。不得用屏幕方向键按钮代替滑动或键盘。重开、暂停等元操作可以保留按钮。
+
+.. source:: 操作状态按真实可缺建模
+   :id: req-ts-game-input-presence
+   :status: approved
+   :required_types: interpretation, design
+   :implements: feat-maker-toolchain-1
+
+   值域按是否真实可缺建模。始终存在的操作状态必须是实值，不得写成可空，也不得用空值兜底代替真实输入边界。只有实际输入边界才做校验。
+
+.. interpretation:: 按玩法惯例选择指针、点击和键盘
+   :id: interpretation-ts-game-controls
+   :status: active
+   :implements: req-ts-game-controls, req-ts-game-input-presence, req-ts-game-examples
+
+   操作方式由玩法惯例决定，而不是由验收是否方便点击按钮决定。2048 与贪吃蛇一次滑动对应一次方向；星屿落块在棋盘上滑动平移、点按旋转、下滑落下；数独点格后点数字或按键盘填入。PC 同步提供方向键、WASD 和数字键。运行时验收走同一套指针或点击入口。
+
+   指针手势的起点、步进计数和已经创建的棋盘格子、数字键在读取时都有值，因此必须是实值。把非空状态写成可空或用空值兜底迁就检查，违反操作状态按真实可缺建模。
+
+.. design:: 四案例输入与元操作分工
+   :id: dsn-ts-game-controls
+   :status: approved
+   :implements: interpretation-ts-game-controls, dsn-ts-game-cases
+
+   棋盘覆盖透明 pad。按下把起点写入数字字段，抬手用终点减起点判定方向。2048 与贪吃蛇一次抬手移动一次；星屿落块在移动中按位移步进平移或软降，抬手且未步进时点按旋转或长滑直落。坐标和步进计数始终为数字，不引入可空原点。已创建格子和数字键按遍历读取，不使用可选链。
+
+   - 2048：棋盘滑动一次移动一次；方向键和 WASD 同步；重开保留按钮，R 键同效。
+   - 贪吃蛇：滑动或方向键转向并可开局；空格或 P 暂停；重开保留按钮。
+   - 星屿落块：滑动平移，点按旋转，下滑软降，长滑或空格直落；方向键、WASD、上键或 X 旋转；暂停和重开保留按钮。
+   - 数独：点格后点数字键盘或按 1-9；方向键改选区；退格或 0 擦除。数字键盘保留，因为移动端没有物理数字键。
 
 .. source:: 可由玩家直接体验的 Maker 版本
    :id: req-playable-maker-builds
@@ -261,16 +298,16 @@ Maker 工具链需求基线
 .. implementation:: 四个 TS 游戏案例
    :id: impl-ts-game-cases
    :status: active
-   :implements: dsn-ts-game-cases, dsn-playable-maker-builds
+   :implements: dsn-ts-game-cases, dsn-ts-game-controls, dsn-playable-maker-builds
 
-   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色，按钮通过页面事件调用规则。
+   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。
 
 .. verification:: 小游戏行为和 Maker 运行
    :id: verification-ts-game-cases
    :status: active
    :implements: impl-ts-game-cases
 
-   使用 node:test 验证玩法规则及结束、重开。逐个工程检查生成脚本中 API 调用和方法接收者，通过 Maker Runtime 执行页面交互并核对断言和截图。
+   使用 node:test 验证玩法规则及结束、重开。逐个工程检查源码、生成脚本中的 API 调用和方法接收者。通过 Maker Runtime 调用同一套指针按下/抬手或点击入口，核对 PASS_merge、PASS_snake、PASS_blocks、PASS_sudoku 与截图。验收遍历已创建格子和数字键，不按可空下标读取。
 
 .. source:: 商店示例验收
    :id: req-maker-store-sample-acceptance-1

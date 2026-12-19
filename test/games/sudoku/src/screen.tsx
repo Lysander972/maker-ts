@@ -23,7 +23,7 @@ export default (
       gap={1}
     />
     <Panel
-      id="controls"
+      id="digits"
       flexDirection="row"
       flexWrap="wrap"
       justifyContent="center"
@@ -32,9 +32,19 @@ export default (
     />
     <Panel flexDirection="row" gap={8}>
       <Button
+        id="erase"
+        text="擦除"
+        width={140}
+        height={42}
+        backgroundColor="#d5e6ff"
+        borderColor="#2762ae"
+        textColor="#2762ae"
+        onClick="$erase"
+      />
+      <Button
         id="reset"
         text="重开"
-        width={290}
+        width={140}
         height={42}
         backgroundColor="#d5e6ff"
         borderColor="#2762ae"

@@ -1,11 +1,30 @@
 import screen from './screen.jsx'
 import { Board } from './board.js'
 import { UI } from 'maker/ui'
+import {
+  SubscribeToEvent,
+  input,
+  KEY_A,
+  KEY_D,
+  KEY_DOWN,
+  KEY_LEFT,
+  KEY_R,
+  KEY_RIGHT,
+  KEY_S,
+  KEY_UP,
+  KEY_W,
+} from 'maker'
 
+interface Shift {
+  readonly key: number
+  readonly alt: number
+  readonly dir: number
+}
 // @need implementation: impl-ts-game-cases
 interface View {
   readonly page: MakerUiInstance
-  readonly keys: readonly MakerRuntimeButton[]
+  readonly down: MakerWidgetEvents['onPointerDown']
+  readonly up: MakerWidgetEvents['onPointerUp']
   readonly cells: readonly MakerRuntimeLabel[]
   readonly state: () => Board
 }
@@ -15,19 +34,33 @@ export class Game {
   public static start(): View {
     UI.Init({ theme: 'default-dark' })
     let board: Board = new Board()
-
+    let startX: number = 0
+    let startY: number = 0
+    const down: MakerWidgetEvents['onPointerDown'] = (event: MakerPointerEvent): void => {
+      startX = event.x
+      startY = event.y
+    }
+    const up: MakerWidgetEvents['onPointerUp'] = (event: MakerPointerEvent): void => {
+      const dx: number = event.x - startX
+      const dy: number = event.y - startY
+      if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return
+      if (Math.abs(dx) > Math.abs(dy)) board.move(dx < 0 ? 1 : -1)
+      else board.move(dy < 0 ? 4 : -4)
+      paint()
+    }
     const handlers: MakerPageEvents['ui/screen.ui.json'] = {
       reset: (): void => {
         board = new Board()
         paint()
       },
+      down,
+      up,
     }
     const page: MakerUiInstance = UI.LoadJSON(screen, handlers)
     const cells: MakerRuntimeLabel[] = []
     const paint: () => void = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
-
       cells.forEach((cell: MakerRuntimeLabel, i: number): void => {
         cell.SetBackgroundColor(board.color(i))
         const value: number = board.value(i)
@@ -48,36 +81,36 @@ export class Game {
           fontWeight: 'bold',
           fontColor: '#32232a',
         })
-
         cells.push(cell)
         row.AddChild(cell)
       }
     }
-    const keys: MakerRuntimeButton[] = []
-    const labels: string[] = ['左', '上', '下', '右']
-    labels.forEach((text: string, i: number): void => {
-      const key: MakerRuntimeButton = UI.Button({
-        text,
-        width: 68,
-        height: 42,
-        padding: 0,
-        fontSize: 16,
-        borderRadius: 10,
-        backgroundColor: '#ffb460',
-        textColor: '#281f20',
-      })
-      key.OnEvent('click', (): void => {
-        if (i === 0) board.move(1)
-        if (i === 1) board.move(4)
-        if (i === 2) board.move(-4)
-        if (i === 3) board.move(-1)
-        paint()
-      })
-      keys.push(key)
-      page.Find('controls').AddChild(key)
-    })
     UI.SetRoot(page.GetRoot())
     paint()
-    return { page, keys, cells, state: (): Board => board }
+    const shifts: readonly Shift[] = [
+      { key: KEY_LEFT, alt: KEY_A, dir: 1 },
+      { key: KEY_RIGHT, alt: KEY_D, dir: -1 },
+      { key: KEY_UP, alt: KEY_W, dir: 4 },
+      { key: KEY_DOWN, alt: KEY_S, dir: -4 },
+    ]
+    SubscribeToEvent('Update', (): void => {
+      if (
+        shifts.some((shift: Shift): boolean => {
+          if (input.GetKeyPress(shift.key) || input.GetKeyPress(shift.alt)) {
+            board.move(shift.dir)
+            return true
+          }
+          return false
+        })
+      ) {
+        paint()
+        return
+      }
+      if (input.GetKeyPress(KEY_R)) {
+        board = new Board()
+        paint()
+      }
+    })
+    return { page, down, up, cells, state: (): Board => board }
   }
 }

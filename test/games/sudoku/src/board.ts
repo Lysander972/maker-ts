@@ -4,7 +4,7 @@ export class Board {
     '530070000600195000098000060800060003400803001700020006060000280000419005000080079'
   private readonly digits: number[] = []
   private selected: number = 2
-  private note: string = '选中空格，再点数字'
+  private note: string = '点格后点数字，或按键盘 1-9'
   private done: boolean = false
   public constructor() {
     for (let i: number = 0; i < 81; i++) this.digits.push(Number(this.puzzle.charAt(i)))
@@ -24,7 +24,7 @@ export class Board {
   public select(i: number): void {
     if (this.done) return
     this.selected = i
-    this.note = this.fixed(i) ? '题目数字不可修改' : '选择数字或擦除'
+    this.note = this.fixed(i) ? '题目数字不可修改' : '点数字或按键填入'
   }
   private peer(i: number): boolean {
     const s: number = this.selected
@@ -45,7 +45,12 @@ export class Board {
     }
     this.digits[this.selected] = n
     this.done = !this.digits.includes(0)
-    this.note = this.done ? '全部正确，解题成功！' : '选中空格，再点数字'
+    this.note = this.done ? '全部正确，解题成功！' : '点格后点数字，或按键盘 1-9'
+  }
+  public step(dx: number, dy: number): void {
+    const x: number = (this.selected % 9) + dx
+    const y: number = Math.floor(this.selected / 9) + dy
+    if (x >= 0 && x < 9 && y >= 0 && y < 9) this.select(y * 9 + x)
   }
   public color(i: number): string {
     if (i === this.selected) return '#ffbe6b'

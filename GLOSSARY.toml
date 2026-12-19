@@ -20,7 +20,13 @@ description = "嵌入 TS 游戏工作区固定输出目录 build-artifacts/ 的�
 group = "需求追踪"
 zh = "需求记录"
 en = "requirement record"
-description = "完整保留用户原话及上下文，通过稳定 ID 关联解读、设计、实现和行为验证。"
+description = "用中性、分层表达保留持续有效的目标、范围、条件、约束与验收语义，不逐字照录过程性表达和情绪。通过稳定 ID 关联解读、设计、实现和行为验证。"
+
+[[terms]]
+group = "需求追踪"
+zh = "原则"
+en = "principle"
+description = "跨实现持续有效的约束，说明如何建模和何时校验，不绑定某一实现选择。"
 
 [[terms]]
 group = "需求追踪"
