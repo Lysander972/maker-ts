@@ -8,7 +8,9 @@ import { assertCompiledWorkspace } from './author-workspace.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
 
-// @need verification: verification-ts-game-cases
+/**
+ * @need verification: verification-ts-game-cases
+ */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   test(name + ' resolves Maker types in place and contains no independent Lua', () => {
     const root = resolve('test/games', name)
