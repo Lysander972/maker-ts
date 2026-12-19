@@ -101,10 +101,19 @@ export class Game {
       })
     }
     for (let y: number = 0; y < 12; y++) {
-      const row: MakerRuntimeWidget = UI.Panel({ flexDirection: 'row', gap: 2 })
+      const row: MakerRuntimeWidget = UI.Panel({
+        flexDirection: 'row',
+        gap: 2,
+        flexGrow: 1,
+        width: '100%',
+      })
       page.Find('grid').AddChild(row)
       for (let x: number = 0; x < 8; x++) {
-        const cell: MakerRuntimeWidget = UI.Panel({ width: 22, height: 22, borderRadius: 4 })
+        const cell: MakerRuntimeWidget = UI.Panel({
+          flexGrow: 1,
+          height: '100%',
+          borderRadius: 4,
+        })
         cells.push(cell)
         row.AddChild(cell)
       }

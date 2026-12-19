@@ -56,14 +56,16 @@ export class Game {
       const row: MakerRuntimeWidget = UI.Panel({
         flexDirection: 'row',
         gap: 1,
+        flexGrow: 1,
+        width: '100%',
         marginBottom: y % 3 === 2 && y < 8 ? 2 : 0,
       })
       page.Find('grid').AddChild(row)
       for (let x: number = 0; x < 9; x++) {
         const index: number = y * 9 + x
         const cell: MakerRuntimeButton = UI.Button({
-          width: 30,
-          height: 30,
+          flexGrow: 1,
+          height: '100%',
           borderRadius: 1,
           textColor: '#142f52',
           fontSize: 17,

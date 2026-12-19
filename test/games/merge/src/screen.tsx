@@ -3,9 +3,8 @@ export default (
   <Panel
     width="100%"
     height="100%"
-    alignItems="center"
-    justifyContent="center"
     flexDirection="column"
+    alignItems="center"
     gap={10}
     backgroundColor="#281f20"
   >
@@ -14,28 +13,30 @@ export default (
       <Label id="stats" fontSize={18} fontColor="#ffb460" />
     </Panel>
     <Label id="hint" fontSize={15} fontColor="#fff2d6" />
-    <Panel width={290} height={290}>
-      <Panel
-        id="grid"
-        width={290}
-        height={290}
-        backgroundColor="#3b2e2b"
-        borderRadius={14}
-        padding={6}
-        flexDirection="column"
-        gap={6}
-      />
-      <Panel
-        id="pad"
-        position="absolute"
-        left={0}
-        top={0}
-        width={290}
-        height={290}
-        backgroundColor="#ffffff00"
-        onPointerDown="$down"
-        onPointerUp="$up"
-      />
+    <Panel flexGrow={1} width="100%" alignItems="center" justifyContent="center">
+      <Panel width="100%" aspectRatio={1} maxHeight="100%">
+        <Panel
+          id="grid"
+          width="100%"
+          height="100%"
+          backgroundColor="#3b2e2b"
+          borderRadius={14}
+          padding={6}
+          flexDirection="column"
+          gap={6}
+        />
+        <Panel
+          id="pad"
+          position="absolute"
+          left={0}
+          top={0}
+          width="100%"
+          height="100%"
+          backgroundColor="#ffffff00"
+          onPointerDown="$down"
+          onPointerUp="$up"
+        />
+      </Panel>
     </Panel>
     <Button
       id="reset"

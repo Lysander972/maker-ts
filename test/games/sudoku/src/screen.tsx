@@ -3,9 +3,8 @@ export default (
   <Panel
     width="100%"
     height="100%"
-    alignItems="center"
-    justifyContent="center"
     flexDirection="column"
+    alignItems="center"
     gap={10}
     backgroundColor="#edf3fc"
   >
@@ -14,14 +13,19 @@ export default (
       <Label id="stats" fontSize={18} fontColor="#2762ae" />
     </Panel>
     <Label id="hint" fontSize={15} fontColor="#163c62" />
-    <Panel
-      id="grid"
-      backgroundColor="#476786"
-      borderRadius={3}
-      padding={3}
-      flexDirection="column"
-      gap={1}
-    />
+    <Panel flexGrow={1} width="100%" alignItems="center" justifyContent="center">
+      <Panel
+        id="grid"
+        width="100%"
+        aspectRatio={1}
+        maxHeight="100%"
+        backgroundColor="#476786"
+        borderRadius={3}
+        padding={3}
+        flexDirection="column"
+        gap={1}
+      />
+    </Panel>
     <Panel
       id="digits"
       flexDirection="row"

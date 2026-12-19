@@ -68,12 +68,17 @@ export class Game {
       })
     }
     for (let y: number = 0; y < 4; y++) {
-      const row: MakerRuntimeWidget = UI.Panel({ flexDirection: 'row', gap: 6 })
+      const row: MakerRuntimeWidget = UI.Panel({
+        flexDirection: 'row',
+        gap: 6,
+        flexGrow: 1,
+        width: '100%',
+      })
       page.Find('grid').AddChild(row)
       for (let x: number = 0; x < 4; x++) {
         const cell: MakerRuntimeLabel = UI.Label({
-          width: 65,
-          height: 65,
+          flexGrow: 1,
+          height: '100%',
           borderRadius: 9,
           textAlign: 'center',
           verticalAlign: 'middle',
