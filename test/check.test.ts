@@ -48,6 +48,24 @@ function project(
   return root
 }
 
+// @need verification: verification-tsx-duplicate-exclusion
+test('CloneScanner excludes TSX layout clones but keeps TypeScript clone diagnostics', (t) => {
+  const duplicate = Array.from(
+    { length: 25 },
+    (_: unknown, index: number): string =>
+      'const value' + String(index) + ': number = ' + String(index) + '\n',
+  ).join('')
+  const root = project(t, {
+    'page-a.tsx': duplicate,
+    'page-b.tsx': duplicate,
+    'logic-a.ts': duplicate,
+    'logic-b.ts': duplicate,
+  })
+  const scanner = new CloneScanner()
+  assert.deepEqual(scanner.scan(root, ['src/page-a.tsx', 'src/page-b.tsx']), [])
+  assert.ok(scanner.scan(root, ['src/logic-a.ts', 'src/logic-b.ts']).length > 0)
+})
+
 // @need verification: verification-maker-naming
 test('cyclic imports retain the shortest path to each reachable file', () => {
   const graph = new ArchitectureReachability()

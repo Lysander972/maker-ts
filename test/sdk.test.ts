@@ -83,6 +83,14 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
   })
 })
 
+// @need verification: verification-tsx-duplicate-exclusion
+test('scaffolded CloneScanner excludes TSX layout clones', () => {
+  const scanner = files.get('.maker/tool/src/infrastructure/CloneScanner.ts')
+  assert.ok(scanner?.includes("!file.endsWith('.tsx')"))
+  assert.ok(scanner?.includes("'--format=typescript'"))
+  assert.ok(!scanner?.includes("'--format=typescript,tsx'"))
+})
+
 test('source locations and every declaration, receiver and overload agree with the SDK', () => {
   const locations = []
   const expected = []

@@ -34,7 +34,8 @@ export class CloneScanner implements CloneInspection {
         !file.startsWith('test/') &&
         !file.startsWith('tests/') &&
         !file.startsWith('src/sdk/facts/') &&
-        file !== 'src/sdk/maker-facts.ts',
+        file !== 'src/sdk/maker-facts.ts' &&
+        !file.endsWith('.tsx'),
     )
     if (paths.length === 0) return []
     using output: ReturnType<typeof mkdtempDisposableSync> = mkdtempDisposableSync(
@@ -43,8 +44,8 @@ export class CloneScanner implements CloneInspection {
     const result: SpawnSyncReturns<string> = runJscpd(
       [
         ...paths,
-        '--format=typescript,tsx',
-        '--cross-formats=typescript,tsx',
+        '--format=typescript',
+        '--cross-formats=typescript',
         '--skip-comments',
         '--ignore-identifiers=consistent',
         '--ignore-literals',

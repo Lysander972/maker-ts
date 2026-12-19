@@ -204,3 +204,41 @@ Maker 检查器命名与代码归属
    :implements: impl-environment-registry
 
    验证具名配置、父进程隔离、静默初始化和独立测试进程，检查 TS、TSX、脚本中的直接访问、解构、别名和子进程覆盖。
+
+TSX 静态页面不参与代码重复扫描
+------------------------------
+
+.. source:: TSX 重复扫描排除
+   :id: req-tsx-duplicate-exclusion-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   TSX 页面是静态 UI 布局。重复检查不得把 TSX 页面结构当成玩法或工具逻辑重复。模板工程和 Toolkit 库本身都必须排除 TSX 文件，和 reference、import 等支持文件边界保持一致。
+
+.. interpretation:: 重复检查只比较可执行 TypeScript
+   :id: interpretation-tsx-duplicate-exclusion
+   :status: active
+   :implements: req-tsx-duplicate-exclusion-source
+
+   jscpd 只检查参与工具和玩法逻辑的 TypeScript 文件。TSX 仍接受语法、类型、资源和 UI 契约检查，不进入代码重复扫描。
+
+.. design:: CloneScanner 的 TSX 文件边界
+   :id: design-tsx-duplicate-exclusion
+   :status: approved
+   :implements: interpretation-tsx-duplicate-exclusion
+
+   CloneScanner 在调用 jscpd 前过滤 .tsx 文件，并将扫描格式限定为 TypeScript。Toolkit 源码和 ProjectScaffolder 交付给模板工程的同一份检查器采用相同规则。
+
+.. implementation:: 实现 TSX 重复排除
+   :id: impl-tsx-duplicate-exclusion
+   :status: active
+   :implements: design-tsx-duplicate-exclusion
+
+   src/infrastructure/CloneScanner.ts 过滤 .tsx 文件并使用 TypeScript 扫描格式。ProjectScaffolder 将该检查器复制到新建工程的 .maker/tool/src/infrastructure/CloneScanner.ts。
+
+.. verification:: 验证 Toolkit 与模板检查器
+   :id: verification-tsx-duplicate-exclusion
+   :status: active
+   :implements: impl-tsx-duplicate-exclusion, design-tsx-duplicate-exclusion
+
+   test/check.test.ts 验证 TSX 静态页面不产生 jscpd 诊断，TypeScript 重复仍产生诊断。test/sdk.test.ts 核对脚手架交付的 CloneScanner 保留相同的 TSX 排除规则。
