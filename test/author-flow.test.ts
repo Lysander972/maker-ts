@@ -27,6 +27,7 @@ import {
   recordMakerLibrary,
 } from './author-workspace.ts'
 
+
 function makerRuntimeInstallation() {
   const home = homedir()
   const cliRoot = join(home, '.taptap-maker/mcp-runtime')
@@ -333,6 +334,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     const { cwd, read, command } = authorWorkspace(t)
     const game = resolve('test/games', name)
     cpSync(join(game, 'src'), join(cwd, 'src'), { recursive: true })
+    cpSync(join(game, 'assets'), join(cwd, 'assets'), { recursive: true })
     assertWorkspace(cwd)
     command(['check'])
     command(['build'])
