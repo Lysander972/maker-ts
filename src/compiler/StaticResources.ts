@@ -167,7 +167,10 @@ export class StaticResources {
       const value: ts.StringLiteral = literal.value
       collect(value.text)
       const kinds: Set<string> = this.nodes.get(value.text) ?? new Set()
-      kinds.add('MakerRuntime' + (tag === 'Button' || tag === 'Label' ? tag : 'Widget'))
+      kinds.add(
+        'MakerRuntime' +
+          (tag === 'Button' || tag === 'Label' || tag === 'TextField' ? tag : 'Widget'),
+      )
       this.nodes.set(value.text, kinds)
     }
   }

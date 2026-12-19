@@ -71,6 +71,10 @@ declare function NanoVG(props: MakerWidgetProps): MakerUiPage
 // urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
 interface MakerRuntimeWidget {
   AddChild(child: MakerRuntimeWidget): void
+  ClearChildren(): void
+  Remove(): void
+  SetVisible(visible: boolean): void
+  SetStyle(style: MakerWidgetProps): void
   readonly props: MakerWidgetProps
   SetBackgroundColor(color: string): this
 }
@@ -87,6 +91,11 @@ interface MakerRuntimeButton extends MakerRuntimeWidget {
   IsDisabled(): boolean
   OnClick(): void
 }
+interface MakerRuntimeTextField extends MakerRuntimeWidget {
+  readonly props: MakerTextFieldProps
+  SetValue(value: string): void
+  GetValue(): string
+}
 interface MakerPageNodes {}
 interface MakerUiInstance {
   GetRoot(): MakerRuntimeWidget
@@ -97,7 +106,13 @@ declare module 'maker/ui' {
     Panel(this: void, props: MakerPanelProps): MakerRuntimeWidget
     Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
     Button(this: void, props: MakerButtonProps): MakerRuntimeButton
-    Init(this: void, options: { theme: string }): void
+    Init(this: void, options: { theme: string; scale?: number | ((this: void) => number) }): void
+    GetScale(this: void): number
+    HandlePointerDown(this: void, event: MakerPointerEvent): void
+    HandlePointerMove(this: void, event: MakerPointerEvent): void
+    HandlePointerUp(this: void, event: MakerPointerEvent): void
+    GetWidth(this: void): number
+    GetHeight(this: void): number
     LoadJSON(this: void, page: MakerUiPage, handlers?: object): MakerUiInstance
     SetRoot(this: void, widget: MakerRuntimeWidget): void
   }
