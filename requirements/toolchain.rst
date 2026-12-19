@@ -253,6 +253,14 @@ Maker 工具链需求基线
 
    值域按是否真实可缺建模。始终存在的操作状态必须是实值，不得写成可空，也不得用空值兜底代替真实输入边界。只有实际输入边界才做校验。
 
+.. source:: 案例画面全屏适配
+   :id: req-ts-game-layout
+   :status: approved
+   :required_types: interpretation, design
+   :implements: feat-maker-toolchain-1
+
+   四个小游戏案例的画面按当前视口全屏适配，不得做成固定像素居中卡片。全屏适配不得改变格网单元格固有比例。
+
 .. interpretation:: 按玩法惯例选择指针、点击和键盘
    :id: interpretation-ts-game-controls
    :status: active
@@ -261,6 +269,13 @@ Maker 工具链需求基线
    操作方式由玩法惯例决定，而不是由验收是否方便点击按钮决定。2048 与贪吃蛇一次滑动对应一次方向；星屿落块在棋盘上滑动平移、点按旋转、下滑落下；数独点格后点数字或按键盘填入。PC 同步提供方向键、WASD 和数字键。运行时验收走同一套指针或点击入口。
 
    指针手势的起点、步进计数和已经创建的棋盘格子、数字键在读取时都有值，因此必须是实值。把非空状态写成可空或用空值兜底迁就检查，违反操作状态按真实可缺建模。
+
+.. interpretation:: 棋盘区按视口缩放且保持格网比例
+   :id: interpretation-ts-game-layout
+   :status: active
+   :implements: req-ts-game-layout, req-ts-game-examples
+
+   玩法棋盘所在区域占用根节点扣除标题、提示和元操作后的剩余高度，在视口内缩放，不得再包一层固定像素居中外框。格网单元格在棋盘内均分，棋盘用宽高比约束外形，不靠单轴拉伸格子去填空白。
 
 .. design:: 四案例输入与元操作分工
    :id: dsn-ts-game-controls
@@ -273,6 +288,13 @@ Maker 工具链需求基线
    - 贪吃蛇：滑动或方向键转向并可开局；空格或 P 暂停；重开保留按钮。
    - 星屿落块：滑动平移，点按旋转，下滑软降，长滑或空格直落；方向键、WASD、上键或 X 旋转；暂停和重开保留按钮。
    - 数独：点格后点数字键盘或按 1-9；方向键改选区；退格或 0 擦除。数字键盘保留，因为移动端没有物理数字键。
+
+.. design:: 四案例棋盘视口缩放
+   :id: dsn-ts-game-layout
+   :status: approved
+   :implements: interpretation-ts-game-layout, dsn-ts-game-cases
+
+   根节点 height 为 100%。棋盘外包一层 flexGrow 为 1 的容器并在其中居中放置棋盘。2048、贪吃蛇、数独棋盘 aspectRatio 为 1，宽度 100%、maxHeight 100%。星屿落块棋盘 aspectRatio 为 8/12，高度 100%、maxWidth 100%。运行时创建的行与格子在棋盘内 flexGrow 均分。透明 pad 绝对铺满棋盘。
 
 .. source:: 可由玩家直接体验的 Maker 版本
    :id: req-playable-maker-builds
@@ -298,9 +320,9 @@ Maker 工具链需求基线
 .. implementation:: 四个 TS 游戏案例
    :id: impl-ts-game-cases
    :status: active
-   :implements: dsn-ts-game-cases, dsn-ts-game-controls, dsn-playable-maker-builds
+   :implements: dsn-ts-game-cases, dsn-ts-game-controls, dsn-ts-game-layout, dsn-playable-maker-builds
 
-   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。
+   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。棋盘区按 dsn-ts-game-layout 在视口内缩放。
 
 .. verification:: 小游戏行为和 Maker 运行
    :id: verification-ts-game-cases
