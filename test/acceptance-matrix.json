@@ -50,7 +50,7 @@
       "file": "test/compiler.test.ts",
       "job": "check",
       "needs": ["verification-typescript-lua-translation", "verification-author-types"],
-      "behavior": "Lua 5.1、接收者、TSX 事件引用与页面处理器参数"
+      "behavior": "Lua 5.4 编译目标、数组展开、接收者、TSX 事件引用与页面处理器参数"
     },
     {
       "file": "test/sdk.test.ts",

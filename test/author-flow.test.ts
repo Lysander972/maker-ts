@@ -164,7 +164,7 @@ test('new author project keeps typed references across check, build, import and 
   assertCompiledWorkspace(cwd)
   assert.ok(read('build-artifacts/scripts/store-state.lua').length > 0)
   const lua = read('build-artifacts/scripts/main.lua')
-  luaparse.parse(lua, { luaVersion: '5.1' })
+  luaparse.parse(lua, { luaVersion: '5.3' })
   const layout = () => JSON.parse(read('build-artifacts/assets/ui/shop.ui.json'))
   const first = layout()
   assert.equal(first.children[3].onClick, '$purchase')
@@ -369,7 +369,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     }
     const main = read('build-artifacts/scripts/main.lua')
     assert.ok(main.includes('function Start()'))
-    luaparse.parse(main, { luaVersion: '5.1' })
+    luaparse.parse(main, { luaVersion: '5.3' })
     const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(']
     calls.push('SubscribeToEvent(', 'input:GetKeyPress(')
     if (name === 'snake' || name === 'blocks') calls.push('time:GetTimeStep()')

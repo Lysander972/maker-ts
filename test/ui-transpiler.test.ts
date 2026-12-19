@@ -225,7 +225,7 @@ export const view=shop`,
       'image/coin.png',
     )
     const lua = readFileSync('build-artifacts/scripts/main.lua', 'utf8')
-    const tree = luaparse.parse(lua, { luaVersion: '5.1', encodingMode: 'x-user-defined' })
+    const tree = luaparse.parse(lua, { luaVersion: '5.3', encodingMode: 'x-user-defined' })
     const call = tree.body[1]
     assert.ok(call?.type === 'CallStatement' && call.expression.type === 'CallExpression')
     const registration = call.expression

@@ -146,14 +146,18 @@ test('resolves typed TSX page imports and Maker value imports in a single projec
 import { Vector3 as Vec, type Node, GetAudio } from 'maker'
 export const page: MakerUiPage = shop
 export function move(node: Node) { node.SetPosition(Vec(1,2,3)) }
+const frame = { shade: [0, 0, 0, 255] }
+export const shadeColor = [...frame.shade]
 export const audio = GetAudio()`,
     )
     const result = compiler.compile(config)
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
     const output = result.files[0]!.contents
-    luaparse.parse(output, { luaVersion: '5.1' })
+    luaparse.parse(output, { luaVersion: '5.3' })
     assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
+    assert.ok(output.includes('table.unpack(frame.shade)'), output)
+    assert.ok(!output.includes('{unpack(frame.shade)'), output)
     assert.ok(output.includes('_G.Vector3'), output)
     assert.ok(output.includes(':SetPosition(Vec(1, 2, 3))'), output)
     assert.ok(output.includes('GetAudio()'), output)
@@ -217,7 +221,7 @@ export class Controller {
     assert.ok(output)
     assert.ok(output.contents.includes('self.node:SetPosition(position)'))
     assert.ok(output.contents.includes('self.node:GetPosition()'))
-    assert.doesNotThrow(() => luaparse.parse(output.contents, { luaVersion: '5.1' }))
+    assert.doesNotThrow(() => luaparse.parse(output.contents, { luaVersion: '5.3' }))
 
     const invalidPath = join(root, 'invalid.ts')
     writeFileSync(

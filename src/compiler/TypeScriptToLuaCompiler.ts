@@ -39,7 +39,7 @@ export class TypeScriptToLuaCompiler {
     const options: CompilerOptions = {
       ...parsed.options,
       luaLibImport: LuaLibImportKind.Inline,
-      luaTarget: LuaTarget.Lua51,
+      luaTarget: LuaTarget.Lua54,
       jsx: ts.JsxEmit.React,
       jsxFactory: 'MakerUI',
       noResolvePaths: ['urhox-libs/UI'],

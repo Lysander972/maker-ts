@@ -564,7 +564,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   assertWorkspace(cwd)
   run(process.execPath, 'bin/maker-tool.ts', 'build')
   assertCompiledWorkspace(cwd)
-  luaparse.parse(read(join(cwd, 'build-artifacts/scripts/main.lua')), { luaVersion: '5.1' })
+  luaparse.parse(read(join(cwd, 'build-artifacts/scripts/main.lua')), { luaVersion: '5.3' })
   run('git', 'add', '.')
   const main = join(cwd, 'src/main.ts')
   const good = read(main)
