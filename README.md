@@ -1,6 +1,6 @@
 # <img src="docs/ludocue.svg" width="42" height="42" alt="" align="center"> LudoCue
 
-[查看 GitHub Pages 上的类型检查示例](https://lysander972.github.io/LudoCue/)
+[类型检查示例](https://lysander972.github.io/LudoCue/) · [游戏案例](https://lysander972.github.io/LudoCue/games.html) · [四个小游戏源码](https://github.com/Lysander972/LudoCue/tree/public/test/games)
 
 **LudoCue 是一套以 AI 为一等公民的 TapTap Maker 游戏开发工具链。** 你用自然语言描述玩法，AI 负责编写代码、验证游戏规则，并根据你的反馈调整实现。
 
