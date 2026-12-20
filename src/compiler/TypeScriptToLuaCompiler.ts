@@ -1,10 +1,11 @@
-import { StaticResources } from './StaticResources.ts'
+import { OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
-import { resolve } from 'node:path'
+import { dirname, relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { Option } from 'effect'
 import * as lua from 'typescript-to-lua'
 import {
+  getEmitPath,
   LuaLibImportKind,
   LuaTarget,
   Transpiler,
@@ -64,6 +65,21 @@ export class TypeScriptToLuaCompiler {
       options,
       host,
     )
+    const scripts: ts.SourceFile[] = program
+      .getSourceFiles()
+      .filter(
+        (source: ts.SourceFile): boolean =>
+          !source.isDeclarationFile && !source.fileName.endsWith('.tsx'),
+      )
+    const outputs: OutputPaths = new OutputPaths()
+    for (const script of scripts) {
+      const source: string = relative(dirname(project.target), script.fileName).split(sep).join('/')
+      const target: string = relative(project.target, getEmitPath(script.fileName, program))
+        .split(sep)
+        .join('/')
+      outputs.add(source, target)
+      outputs.add(source, target + '.map')
+    }
     const errors: readonly ts.Diagnostic[] = [
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
@@ -74,12 +90,7 @@ export class TypeScriptToLuaCompiler {
         ? { emitSkipped: true, diagnostics: errors }
         : this.transpiler.emit({
             program,
-            sourceFiles: program
-              .getSourceFiles()
-              .filter(
-                (source: ts.SourceFile): boolean =>
-                  !source.isDeclarationFile && !source.fileName.endsWith('.tsx'),
-              ),
+            sourceFiles: scripts,
             plugins: [
               {
                 moduleResolution: (

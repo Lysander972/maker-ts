@@ -299,7 +299,27 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
     assert.equal(await build.run(['build']), 1)
     writeFileSync(sourcePath, valid)
     assert.equal(warnings.mock.callCount(), 0)
-    for (const path of ['unused.lua', 'assets/extra.LUA', 'build-artifacts/scripts/extra.lua']) {
+    const nested = join(root, '.tmp', 'reference')
+    const script = join(nested, 'scripts', 'main.lua')
+    mkdirSync(dirname(script), { recursive: true })
+    cpSync(output.path, script)
+    for (const marker of ['.maker-mcp/config.json', '.maker/ai-dev-kit-version.json']) {
+      const file = join(nested, marker)
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, '{}')
+    }
+    assert.throws(() => AuthorWorkspace.assertWorkspace(root), {
+      message: '独立 Lua 文件 ' + relative(root, script),
+    })
+    assert.equal(await build.run(['build']), 0)
+    assert.equal(warnings.mock.callCount(), 0)
+    rmSync(script)
+    for (const path of [
+      'unused.lua',
+      '.tmp/other/unused.lua',
+      'assets/extra.LUA',
+      'build-artifacts/scripts/extra.lua',
+    ]) {
       const file = join(root, path)
       mkdirSync(dirname(file), { recursive: true })
       cpSync(output.path, file)

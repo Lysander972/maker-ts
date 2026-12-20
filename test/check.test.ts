@@ -10,6 +10,7 @@ import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { Option } from 'effect'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
+import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { StructuralRules, UnionTypeRules } from '../src/inspection/rules/StructuralRules.ts'
 import { ArchitectureReachability } from '../src/inspection/ArchitectureReachability.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
@@ -69,6 +70,198 @@ test('CloneScanner excludes TSX layout clones but keeps TypeScript clone diagnos
   assert.ok(scanner.scan(root, ['src/logic-a.ts', 'src/logic-b.ts']).length > 0)
 })
 
+// @need verification: verification-tsx-duplicate-exclusion
+test('support files are excluded from both duplicate checks while SDK tooling remains in scope', (t) => {
+  const text = [
+    "export enum Action { Open = 'open', Close = 'close' }",
+    'export class Generator {',
+    '  public render(n: number): number {',
+    ...Array.from({ length: 20 }, (_, n) => '    if (n === ' + n + ') return n + ' + n),
+    '    return n',
+    '  }',
+    '}',
+  ].join('\n')
+  const support = [
+    'src/sdk/facts/Timer.ts',
+    'src/sdk/maker-facts.ts',
+    'src/sdk/MakerApiFacts.ts',
+    'src/sdk/api/Timer.ts',
+    'reference/input.ts',
+    'import/ui.ts',
+    '.maker/types/ui/Label.ts',
+    '.maker/types/maker-resources.d.ts',
+    '.maker/sdk/src/sdk/facts/Timer.ts',
+    '.maker/sdk/src/sdk/maker-facts.ts',
+    '.maker/ui-references/form.ts',
+    'templates/game/.maker/types/ui/Label.ts',
+    'src/model.d.ts',
+    'src/model.d.mts',
+    'src/model.d.cts',
+    'src/layout.tsx',
+  ]
+  const tools = ['src/sdk/ApiReference.ts', 'src/sdk/TypeScriptDeclarationSerializer.ts']
+  const root = CheckProject.create(t, {})
+  const sources = new Map<string, string>()
+  for (const file of [...support, ...tools]) {
+    const target = join(root, file)
+    mkdirSync(join(target, '..'), { recursive: true })
+    writeFileSync(target, text)
+    sources.set(file, text)
+  }
+  const scanner = new CloneScanner()
+  assert.deepEqual(scanner.scan(root, support), [])
+  const matches = scanner.scan(root, [...sources.keys()])
+  assert.ok(
+    matches.some((issue) =>
+      tools.some((file) => file !== issue.file && issue.message.includes(file)),
+    ),
+  )
+  for (const issue of matches) {
+    assert.ok(tools.includes(issue.file))
+    assert.ok(tools.some((file) => issue.message.includes(file)))
+  }
+  const vocabularies = [...DuplicateKnowledge.scan(sources.entries()).values()]
+  assert.equal(vocabularies.length, 1)
+  for (const file of tools) assert.ok(vocabularies[0]!.includes(file))
+})
+
+// @need verification: verification-tsx-duplicate-exclusion
+test('static registrations do not mask duplicate methods or callbacks in the same TS file', (t) => {
+  const entries = Array.from(
+    { length: 24 },
+    (_, n) => "    ['tile" + n + "', assets.ui.tile_" + n + '$png],',
+  )
+  const header = [
+    "import { assets } from 'maker/assets'",
+    'interface Schema {',
+    ...entries.map((_, n) => '  readonly value' + n + ': string'),
+    '}',
+    'export class Tiles {',
+    '  private static readonly files = new Map([',
+    ...entries,
+    '  ])',
+  ]
+  const onlyData = [...header, '}'].join('\n')
+  const body = Array.from(
+    { length: 20 },
+    (_, n) => '    if (value === ' + n + ') return value * ' + (n + 1),
+  )
+  const mixed = [
+    ...header,
+    '  public choose(value: number): number {',
+    ...body,
+    '    return value',
+    '  }',
+    '}',
+  ].join('\r\n')
+  const callback = [
+    ...header,
+    '  private readonly actions = [ (value: number): number => {',
+    ...body,
+    '    return value',
+    '  } ]',
+    '}',
+  ].join('\n')
+  const root = CheckProject.create(t, {
+    'tables/a.ts': onlyData,
+    'tables/b.ts': onlyData,
+    'a/tiles.ts': mixed,
+    'b/tiles.ts': mixed,
+    'a/actions.ts': callback,
+    'b/actions.ts': callback,
+  })
+  const scanner = new CloneScanner()
+  assert.deepEqual(scanner.scan(root, ['src/tables/a.ts', 'src/tables/b.ts']), [])
+  for (const name of ['tiles.ts', 'actions.ts']) {
+    const paths = ['src/a/' + name, 'src/b/' + name]
+    const issues = scanner.scan(root, paths)
+    assert.ok(
+      issues.some((issue) =>
+        paths.some((file) => file !== issue.file && issue.message.includes(file)),
+      ),
+    )
+    for (const issue of issues) {
+      assert.equal(issue.rule, 'jscpd')
+      assert.ok(paths.includes(issue.file))
+      assert.ok(issue.line >= header.length && issue.line <= header.length + body.length + 1)
+    }
+  }
+})
+
+// @need verification: verification-tsx-duplicate-exclusion
+test('CloneScanner rejects shifted self matches but retains independent methods in one file', (t) => {
+  const fields = Array.from(
+    { length: 10 },
+    (_, i) => '  private readonly track' + i + ' = new Tween(0)',
+  )
+  const body = [
+    '    let total = input + 2',
+    '    while (total < 80) {',
+    '      if (input > 7) total += Math.floor(input / 3)',
+    '      else total += 4',
+    '      input += 1',
+    '    }',
+    '    return Math.min(100, total * 2)',
+    '  }',
+  ]
+  const root = CheckProject.create(t, {
+    'fields.ts': ['class Panel {', ...fields, '}'].join('\n'),
+    'methods.ts': [
+      'class Logic {',
+      '  left(input: number) {',
+      ...body,
+      '  right(input: number) {',
+      ...body,
+      '}',
+    ].join('\n'),
+  })
+  const scanner = new CloneScanner()
+  assert.deepEqual(scanner.scan(root, ['src/fields.ts']), [])
+  const issues = scanner.scan(root, ['src/methods.ts'])
+  assert.ok(
+    issues.some(
+      (issue) => issue.file === 'src/methods.ts' && issue.message.includes('src/methods.ts:'),
+    ),
+  )
+})
+
+// @need verification: verification-tsx-duplicate-exclusion
+test('CloneScanner distinguishes disjoint field reads from shared fields and calculations', (t) => {
+  const source = (prefix: string, suffix = ''): string =>
+    [
+      'interface 数据 { 名称: string }',
+      'class RecordReader {',
+      '  read(input: Input) {',
+      '    return {',
+      ...Array.from({ length: 8 }, (_, i) => {
+        const key = prefix + i
+        return '      ' + key + ': input.read("' + key + '")' + suffix + ','
+      }),
+      '    }',
+      '  }',
+      '}',
+    ].join('\n')
+  const root = CheckProject.create(t, {
+    'first.ts': source('first'),
+    'second.ts': source('second'),
+    'copy.ts': source('first'),
+    'left.ts': source('left', ' + 1'),
+    'right.ts': source('right', ' + 1'),
+    'shared.ts': source('second').replaceAll('second3', 'first3'),
+  })
+  const scanner = new CloneScanner()
+  assert.deepEqual(scanner.scan(root, ['src/first.ts', 'src/second.ts']), [])
+  for (const other of ['src/copy.ts', 'src/shared.ts'])
+    assert.ok(
+      scanner.scan(root, ['src/first.ts', other]).some((issue) => issue.file !== 'tsconfig.json'),
+    )
+  assert.ok(
+    scanner
+      .scan(root, ['src/left.ts', 'src/right.ts'])
+      .some((issue) => issue.file === 'src/left.ts' || issue.file === 'src/right.ts'),
+  )
+})
+
 // @need verification: verification-maker-naming
 test('cyclic imports retain the shortest path to each reachable file', () => {
   const graph = new ArchitectureReachability()
@@ -80,6 +273,72 @@ test('cyclic imports retain the shortest path to each reachable file', () => {
   const previous = graph.expand('entry')
   assert.deepEqual([...previous.keys()].sort(), ['cli', 'entry', 'native', 'relay'])
   assert.deepEqual(ArchitectureReachability.path(previous, 'native'), ['entry', 'cli', 'native'])
+})
+
+// @need verification: verification-check-diagnostics
+test('MK027 recognizes private parameter properties and MK047 separates value tests from reflection', () => {
+  const source = ts.createSourceFile(
+    'src/model.ts',
+    [
+      'class Stored { constructor(private readonly value: number) {} }',
+      'class Public { constructor(public readonly value: number) {} }',
+      'class Local { constructor(value: number) {} }',
+      'const missing = value === undefined',
+      'const present = undefined !== row.value',
+      'const capability = typeof row.load === "function"',
+      'const exists = "value" in row',
+      'const computed = row[key] !== undefined',
+      'const absent = typeof row.value === "undefined"',
+    ].join('\n'),
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  const diagnostics = [
+    ...StructuralRules.check(source),
+    ...UnionTypeRules.checkBoundaries(source, ''),
+  ]
+  assert.deepEqual(
+    diagnostics.map((issue) => [issue.split(':')[1], issue.split(': ')[1]!.slice(0, 5)]),
+    [
+      ['2', 'MK027'],
+      ['3', 'MK027'],
+      ['6', 'MK047'],
+      ['7', 'MK047'],
+      ['8', 'MK047'],
+      ['9', 'MK047'],
+    ],
+  )
+})
+
+// @need verification: verification-check-diagnostics
+test('MK047 confines dictionary enumeration to the documented external parameter', () => {
+  const source = ts.createSourceFile(
+    'src/input.ts',
+    [
+      'class Input {',
+      '  /** @external-input-exempt SDK JSON response */',
+      '  static load(raw: unknown, user: object) {',
+      '    if (typeof raw !== "object" || raw === null) return',
+      '    const pairs = Object.entries(raw)',
+      '    Object.entries(user)',
+      '    Object.keys(raw)',
+      '    raw[key]',
+      '    const nested = () => Object.entries(raw)',
+      '    { const raw = user; Object.entries(raw) }',
+      '    return pairs',
+      '  }',
+      '  static other(raw: unknown) { return Object.entries(raw) }',
+      '}',
+    ].join('\n'),
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  const issues = UnionTypeRules.checkBoundaries(source, '')
+  assert.deepEqual(
+    issues.filter((issue) => issue.includes('MK047')).map((issue) => Number(issue.split(':')[1])),
+    [6, 7, 8, 9, 10, 13],
+  )
+  assert.ok(issues.some((issue) => issue.includes('MK048')))
 })
 
 test('structural checks match expected rule IDs and counts for all source examples', () => {
@@ -392,6 +651,10 @@ class ExceptionProbe {
     'other.ts': `enum Second { Closed = 'closed', Open = 'open' }
 class Other {
   private constructor() {}
+  public run(value: number): number {
+    ${Array.from({ length: 16 }, (_, n) => 'if (value === ' + n + ') return ' + n).join('\n    ')}
+    return value
+  }
 }
 `,
     'bad.test.ts': `import { readFileSync } from 'node:fs'

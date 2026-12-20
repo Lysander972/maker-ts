@@ -22,6 +22,13 @@ class UiDeclarationCheck {
       labels.set(lines.length, label)
       lines.push('type Case' + lines.length + ' = Check<' + condition + '>')
     }
+    lines.push(
+      'declare const page: MakerUiInstance',
+      'const glows = page.FindAll("Spine")',
+      'const panels = page.FindAll("Panel")',
+    )
+    check('Spine lookup', 'Equal<typeof glows, readonly MakerRuntimeSpine[]>')
+    check('Panel lookup', 'Equal<typeof panels, readonly MakerRuntimeWidget[]>')
     const base = expected.get('Widget')!
     for (const [name, { props, events, required }] of expected) {
       const type = 'Parameters<typeof ' + name + '>[0]'
@@ -96,6 +103,8 @@ test('Maker UI declarations match all exported component inputs and event signat
 })
 test('Maker UI sync detects lost enum members, fields, wrong types and event signatures', () => {
   const failures = UiDeclarationCheck.differences((file, text) => {
+    if (file.endsWith('maker-ui.d.ts'))
+      return text.replace('readonly MakerRuntimeSpine[]', 'readonly MakerRuntimeWidget[]')
     if (file.endsWith('Widget.d.ts'))
       return text
         .replace(" | 'sliced'", '')
@@ -109,6 +118,7 @@ test('Maker UI sync detects lost enum members, fields, wrong types and event sig
   for (const key of [
     'Widget.backgroundFit',
     'Widget.opacity',
+    'Spine lookup',
     'Spine keys',
     'Spine.flipX',
     'Toggle.onChange handler',

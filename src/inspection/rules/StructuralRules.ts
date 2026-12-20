@@ -138,6 +138,7 @@ export class StructuralRules {
    * @anchor structural-rules
    * @anchor runtime-validation
    */
+  // @need implementation: impl-governance-checker
   public static check(sourceFile: ts.SourceFile, implementation: boolean = true): string[] {
     const relativePath: string = sourceFile.fileName
     const root: SgNode = parse(
@@ -382,7 +383,19 @@ export class StructuralRules {
                 (modifier: ts.Modifier): boolean => modifier.kind === ts.SyntaxKind.PrivateKeyword,
               ) === true
           if (ts.isConstructorDeclaration(member)) {
-            return privateMember
+            return (
+              privateMember ||
+              member.parameters.some(
+                (parameter: ts.ParameterDeclaration): boolean =>
+                  ts.isParameterPropertyDeclaration(parameter, member) &&
+                  ts
+                    .getModifiers(parameter)
+                    ?.some(
+                      (modifier: ts.Modifier): boolean =>
+                        modifier.kind === ts.SyntaxKind.PrivateKeyword,
+                    ) === true,
+              )
+            )
           }
           const staticMember: boolean =
             ts
@@ -1096,6 +1109,40 @@ export class UnionTypeRules {
     const specifier: ts.Expression = declaration.value.parent.parent.parent.moduleSpecifier
     return ts.isStringLiteral(specifier) && specifier.text === 'maker/assets'
   }
+  // @need implementation: impl-governance-checker
+  // 外部字典只在接收原始参数的函数内枚举，嵌套回调不能沿用外层登记。
+  private static inputEntries(node: ts.PropertyAccessExpression, source: ts.SourceFile): boolean {
+    const call: ts.Node = node.parent
+    if (node.name.text !== 'entries' || !ts.isCallExpression(call) || call.expression !== node)
+      return false
+    const input: Option.Option<ts.Expression> = Option.fromUndefinedOr(call.arguments.at(0))
+    if (Option.isNone(input) || !ts.isIdentifier(input.value)) return false
+    const owner: Option.Option<ts.Node> = Option.fromUndefinedOr(
+      ts.findAncestor(node, ts.isFunctionLike),
+    )
+    if (Option.isNone(owner) || !ts.isFunctionLike(owner.value)) return false
+    const parameter: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      TypeScriptPrograms.singleSource(source).getSymbolAtLocation(input.value)?.valueDeclaration,
+    )
+    if (
+      Option.isNone(parameter) ||
+      !ts.isParameter(parameter.value) ||
+      parameter.value.parent !== owner.value ||
+      parameter.value.type?.kind !== ts.SyntaxKind.UnknownKeyword
+    )
+      return false
+    const external: string = StaticExemptionTag.ExternalInput
+    return ts
+      .getJSDocTags(owner.value)
+      .some(
+        (tag: ts.JSDocTag): boolean =>
+          tag.tagName.text === external &&
+          Option.exists(
+            Option.fromUndefinedOr(ts.getTextOfJSDocComment(tag.comment)),
+            (text: string): boolean => text.trim().length > 0,
+          ),
+      )
+  }
   /** @fallback 解构未重命名时，属性名与绑定名相同。 */
   private static isRuntimeReflection(
     node: ts.Node,
@@ -1128,7 +1175,8 @@ export class UnionTypeRules {
       return (
         ['hasOwnProperty', 'propertyIsEnumerable', 'isPrototypeOf', '__proto__'].includes(name) ||
         (UnionTypeRules.objectReflection.has(name) &&
-          UnionTypeRules.isObjectConstructor(UnionTypeRules.memberExpression(node.expression)))
+          UnionTypeRules.isObjectConstructor(UnionTypeRules.memberExpression(node.expression)) &&
+          !UnionTypeRules.inputEntries(node, sourceFile))
       )
     }
     if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
@@ -1175,14 +1223,10 @@ export class UnionTypeRules {
     const operands: readonly ts.Expression[] = [node.left, node.right].map(
       UnionTypeRules.memberExpression,
     )
-    const missing: boolean = operands.some(
-      (operand: ts.Expression): boolean => ts.isIdentifier(operand) && operand.text === 'undefined',
-    )
     const capability: boolean = operands.some(
       (operand: ts.Expression): boolean =>
         ts.isStringLiteralLike(operand) && ['undefined', 'function'].includes(operand.text),
     )
-    if (missing) return true
     return operands.some((operand: ts.Expression): boolean => {
       if (ts.isTypeOfExpression(operand)) {
         const value: ts.Expression = UnionTypeRules.memberExpression(operand.expression)

@@ -1,17 +1,26 @@
 import { runJscpd } from 'jscpd'
-import { mkdtempDisposableSync, readFileSync } from 'node:fs'
+import { mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, relative, toNamespacedPath } from 'node:path'
+import { basename, join } from 'node:path'
+import { Option } from 'effect'
 import { z } from 'zod'
 import type { SpawnSyncReturns } from 'node:child_process'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { CloneInspection } from '../inspection/CheckService.ts'
+import { DuplicateScope } from '../inspection/rules/DuplicateScope.ts'
+import { TypeScriptSource } from '../inspection/rules/TypeScriptSource.ts'
 
+interface Location {
+  readonly position: number
+}
 interface Site {
   readonly name: string
   readonly start: number
+  readonly startLoc: Location
+  readonly endLoc: Location
 }
 interface Duplicate {
+  readonly kind: string
   readonly firstFile: Site
   readonly secondFile: Site
 }
@@ -20,30 +29,42 @@ interface Report {
 }
 
 // @need implementation: impl-governance-checker
+// @need implementation: impl-tsx-duplicate-exclusion
+// @need implementation: impl-author-projection
 export class CloneScanner implements CloneInspection {
-  private static readonly site: z.ZodType<Site> = z.object({ name: z.string(), start: z.number() })
+  private static readonly location: z.ZodType<Location> = z.object({ position: z.number() })
+  private static readonly site: z.ZodType<Site> = z.object({
+    name: z.string(),
+    start: z.number(),
+    startLoc: CloneScanner.location,
+    endLoc: CloneScanner.location,
+  })
   private readonly report: z.ZodType<Report> = z.object({
-    duplicates: z.array(z.object({ firstFile: CloneScanner.site, secondFile: CloneScanner.site })),
+    duplicates: z.array(
+      z.object({ kind: z.string(), firstFile: CloneScanner.site, secondFile: CloneScanner.site }),
+    ),
   })
 
   public scan(root: string, files: readonly string[]): readonly Diagnostic[] {
-    const paths: string[] = files.filter(
-      // @need implementation: impl-author-projection
-      // 同步生成的事实表和索引按来源逐项校验。生成器和序列化器仍参与代码重复检查。
-      (file: string): boolean =>
-        !file.startsWith('test/') &&
-        !file.startsWith('tests/') &&
-        !file.startsWith('src/sdk/facts/') &&
-        file !== 'src/sdk/maker-facts.ts' &&
-        !file.endsWith('.tsx'),
-    )
-    if (paths.length === 0) return []
     using output: ReturnType<typeof mkdtempDisposableSync> = mkdtempDisposableSync(
       join(tmpdir(), 'maker-clones-'),
     )
+    const originals: Map<string, DuplicateScope> = new Map()
+    for (const file of files) {
+      if (file.startsWith('test/') || file.startsWith('tests/') || !DuplicateScope.includes(file))
+        continue
+      const text: string = readFileSync(join(root, file), 'utf8')
+      const scope: DuplicateScope = new DuplicateScope(TypeScriptSource.parse(text, file))
+      const code: string = scope.implementation()
+      if (code.trim().length === 0) continue
+      const name: string = String(originals.size) + '-' + basename(file)
+      originals.set(name, scope)
+      writeFileSync(join(output.path, name), code)
+    }
+    if (originals.size === 0) return []
     const result: SpawnSyncReturns<string> = runJscpd(
       [
-        ...paths,
+        output.path,
         '--format=typescript',
         '--cross-formats=typescript',
         '--skip-comments',
@@ -68,15 +89,48 @@ export class CloneScanner implements CloneInspection {
     const report: Report = this.report.parse(
       JSON.parse(readFileSync(join(output.path, 'jscpd-report.json'), 'utf8')),
     )
-    const local: (site: Site) => string = (site: Site): string =>
-      relative(toNamespacedPath(root), site.name).replaceAll('\\', '/')
-    return report.duplicates.map(({ firstFile, secondFile }: Duplicate): Diagnostic => ({
-      file: local(firstFile),
-      line: firstFile.start,
-      column: 1,
-      rule: 'jscpd',
-      message:
-        '代码与 ' + local(secondFile) + ':' + String(secondFile.start) + ' 重复，请提取公共实现。',
-    }))
+    const local: (site: Site) => DuplicateScope = (site: Site): DuplicateScope =>
+      Option.getOrThrow(Option.fromUndefinedOr(originals.get(basename(site.name))))
+    return report.duplicates
+      .filter(CloneScanner.independent)
+      .filter(({ kind, firstFile, secondFile }: Duplicate): boolean => {
+        if (kind !== 'renamed') return true
+        const first: ReadonlySet<string> = local(firstFile).mappedFields(
+          firstFile.startLoc.position,
+          firstFile.endLoc.position,
+        )
+        if (first.size === 0) return true
+        const second: ReadonlySet<string> = local(secondFile).mappedFields(
+          secondFile.startLoc.position,
+          secondFile.endLoc.position,
+        )
+        return (
+          second.size === 0 || Array.from(first).some((key: string): boolean => second.has(key))
+        )
+      })
+      .map(({ firstFile, secondFile }: Duplicate): Diagnostic => {
+        const first: DuplicateScope = local(firstFile)
+        const second: DuplicateScope = local(secondFile)
+        return {
+          file: first.path,
+          line: first.line(firstFile.start),
+          column: 1,
+          rule: 'jscpd',
+          message:
+            '代码与 ' +
+            second.path +
+            ':' +
+            String(second.line(secondFile.start)) +
+            ' 重复，请提取公共实现。',
+        }
+      })
+  }
+  // 连续声明错位匹配时会复用同一段源码。按偏移比较，保留同一行内相邻的独立实现。
+  private static independent(this: void, { firstFile, secondFile }: Duplicate): boolean {
+    return (
+      firstFile.name !== secondFile.name ||
+      firstFile.endLoc.position <= secondFile.startLoc.position ||
+      secondFile.endLoc.position <= firstFile.startLoc.position
+    )
   }
 }

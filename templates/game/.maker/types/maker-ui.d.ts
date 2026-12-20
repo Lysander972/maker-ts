@@ -94,6 +94,15 @@ interface MakerRuntimeWidget {
   readonly props: Omit<MakerWidgetProps, keyof MakerWidgetEvents>
   SetBackgroundColor(color: string): this
 }
+// @need implementation: impl-author-types
+interface MakerRuntimeSpine extends MakerRuntimeWidget {
+  readonly props: MakerSpineProps
+  IsLoaded(): boolean
+  SetAnimation(name: string, loop: boolean): void
+  GetAnimationDuration(track: number): number
+  GetTrackTime(track: number): number
+  SetSpeed(speed: number): void
+}
 interface MakerRuntimeLabel extends MakerRuntimeWidget {
   readonly props: MakerLabelProps
   GetText(): string
@@ -115,6 +124,7 @@ interface MakerRuntimeTextField extends MakerRuntimeWidget {
 interface MakerPageNodes {}
 interface MakerUiInstance {
   GetRoot(): MakerRuntimeWidget
+  FindAll(typeName: 'Spine'): readonly MakerRuntimeSpine[]
   FindAll(typeName: string): readonly MakerRuntimeWidget[]
   Find<K extends keyof MakerPageNodes>(id: K): MakerPageNodes[K]
 }

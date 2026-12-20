@@ -32,7 +32,7 @@ declare module 'maker' {
     GetTimeStamp(): string
     Sleep(mSec: number): undefined
   }
-  const Time: {}
+  const Time: Pick<Time, 'GetTimeSinceEpochMs'>
   function GetTime(): Time
   const time: Time
 }

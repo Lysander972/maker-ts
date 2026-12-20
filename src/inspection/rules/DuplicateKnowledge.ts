@@ -1,5 +1,6 @@
 import ts from 'typescript'
 import { Option } from 'effect'
+import { DuplicateScope } from './DuplicateScope.ts'
 
 interface Vocabulary {
   readonly name: string
@@ -24,6 +25,7 @@ export class DuplicateKnowledge {
   ): ReadonlyMap<string, string> {
     const vocabularies: Map<string, Vocabulary[]> = new Map()
     for (const [relativePath, text] of sources) {
+      if (!DuplicateScope.includes(relativePath)) continue
       const file: ts.SourceFile = ts.createSourceFile(relativePath, text, ts.ScriptTarget.Latest)
       DuplicateKnowledge.collect(file, (key: string, found: Vocabulary): void => {
         const matches: Option.Option<Vocabulary[]> = Option.fromUndefinedOr(vocabularies.get(key))

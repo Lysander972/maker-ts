@@ -300,6 +300,87 @@ test('file and directory members remain distinct across replacement and incremen
 })
 
 // @need verification: verification-asset-whitelist
+test('output conflicts name both inputs, explain the collision and preserve earlier outputs', async (t) => {
+  const { root, build } = EventProject.create(t)
+  const errors = t.mock.method(console, 'error', () => {})
+  const ui = join(root, 'assets/ui')
+  mkdirSync(ui, { recursive: true })
+  const prior = join(root, 'build-artifacts/assets/ui/form.ui.json')
+  mkdirSync(join(root, 'build-artifacts/assets/ui'), { recursive: true })
+  writeFileSync(prior, 'previous')
+  for (const [name, reason] of [
+    ['form.ui.json', '目标路径相同'],
+    ['FORM.ui.json', '仅大小写不同'],
+    ['form.ui.json/icon.png', '文件与目录同名'],
+  ] as const) {
+    const file = join(ui, name)
+    if (name.includes('/')) mkdirSync(join(ui, 'form.ui.json'))
+    writeFileSync(file, 'resource')
+    const projection = build.read().projection
+    assert.equal(projection.length, 1)
+    const diagnostic = projection[0]!
+    assert.equal(diagnostic.file, 'assets/ui/' + name)
+    assert.equal(diagnostic.rule, 'MKOUTPUT')
+    for (const part of [
+      reason,
+      'src/form.tsx',
+      'assets/ui/' + name,
+      'build-artifacts/assets/ui/form.ui.json',
+      '重命名',
+      '更新引用',
+    ])
+      assert.ok(diagnostic.message.includes(part), diagnostic.message)
+    if (name.endsWith('.ui.json')) assert.ok(diagnostic.message.includes('避免使用 .ui.json 后缀'))
+    assert.equal(await build.run(['build']), 1)
+    assert.equal(await build.run(['typecheck']), 1)
+    for (const call of errors.mock.calls.slice(-2))
+      assert.deepEqual(call.arguments, ['MKOUTPUT ' + diagnostic.message])
+    assert.equal(readFileSync(prior, 'utf8'), 'previous')
+    assert.equal(readFileSync(file, 'utf8'), 'resource')
+    assert.equal(existsSync(join(root, 'build-artifacts/scripts/main.lua')), false)
+    rmSync(join(ui, name.split('/')[0]!), { recursive: true })
+  }
+  writeFileSync(join(ui, 'other.ui.json'), 'reserved')
+  assert.ok(build.read().projection[0]!.message.includes('TSX 页面保留路径'))
+  unlinkSync(join(ui, 'other.ui.json'))
+  writeFileSync(join(ui, 'form-data.json'), 'resource')
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  assert.equal(JSON.parse(readFileSync(prior, 'utf8')).type, 'Panel')
+  assert.equal(
+    readFileSync(join(root, 'build-artifacts/assets/ui/form-data.json'), 'utf8'),
+    'resource',
+  )
+})
+
+test('Unicode-equivalent outputs and Lua module names cannot alias another source', async (t) => {
+  const { root, build } = EventProject.create(t)
+  const log = t.mock.method(console, 'error', () => {})
+  mkdirSync(join(root, 'assets/ui'), { recursive: true })
+  const page = join(root, 'src/café.tsx')
+  writeFileSync(page, 'export default <Panel />')
+  const asset = join(root, 'assets/ui/cafe\u0301.ui.json')
+  writeFileSync(asset, 'resource')
+  assert.equal(await build.run(['build']), 1)
+  const unicode = String(log.mock.calls[0]!.arguments[0])
+  for (const part of [
+    'Unicode 规范化后相同',
+    'src/café.tsx',
+    'assets/ui/cafe\u0301.ui.json',
+    '重命名',
+  ])
+    assert.ok(unicode.includes(part), unicode)
+  unlinkSync(asset)
+  for (const name of ['a.b', 'a_b'])
+    writeFileSync(join(root, 'src', name + '.ts'), 'export const key = 1')
+  assert.equal(await build.run(['build']), 1)
+  const lua = String(log.mock.calls[1]!.arguments[0])
+  for (const part of ['src/a.b.ts', 'src/a_b.ts', 'build-artifacts/scripts/a_b.lua', '重命名'])
+    assert.ok(lua.includes(part), lua)
+  assert.equal(existsSync(join(root, 'build-artifacts')), false)
+})
+
+// @need verification: verification-asset-whitelist
 test('relative imports, path subscripts and raw file names cannot expand or bypass the whitelist', (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))

@@ -27,6 +27,74 @@ class ResourceError extends Error {
   }
 }
 
+interface OutputEntry {
+  readonly source: string
+  readonly target: string
+  readonly directory: boolean
+}
+
+export class OutputConflict extends Error {
+  public constructor(
+    private readonly path: string,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'OutputConflict'
+  }
+  public get source(): string {
+    return this.path
+  }
+}
+
+// @need implementation: impl-author-projection
+export class OutputPaths {
+  private readonly entries: Map<string, OutputEntry> = new Map()
+
+  /** @throws {OutputConflict} 两份产物占用同一文件或文件占用父目录。 */
+  public add(
+    source: string,
+    target: string,
+    advice: string = '请重命名其中一个源文件或其所在目录，更新引用后重新构建。',
+  ): void {
+    const parts: string[] = target.split('/')
+    let path: string = ''
+    for (const [index, part] of parts.entries()) {
+      path += '/' + part
+      const key: string = path.normalize('NFC').toLowerCase()
+      const directory: boolean = index < parts.length - 1
+      const previous: Option.Option<OutputEntry> = Option.fromUndefinedOr(this.entries.get(key))
+      if (Option.isNone(previous)) {
+        this.entries.set(key, { source, target, directory })
+      } else if (!directory || !previous.value.directory) {
+        const first: OutputEntry = previous.value
+        const reason: string =
+          directory || first.directory ? '文件与目录同名' : this.reason(first.target, target)
+        throw new OutputConflict(
+          source,
+          '产物路径冲突（' +
+            reason +
+            '） ' +
+            first.source +
+            ' → build-artifacts/' +
+            first.target +
+            '，' +
+            source +
+            ' → build-artifacts/' +
+            target +
+            '。' +
+            advice,
+        )
+      }
+    }
+  }
+  private reason(first: string, second: string): string {
+    if (first === second) return '目标路径相同'
+    if (first.normalize('NFC') === second.normalize('NFC')) return 'Unicode 规范化后相同'
+    if (first.toLowerCase() === second.toLowerCase()) return '仅大小写不同'
+    return 'Unicode 规范化并忽略大小写后相同'
+  }
+}
+
 // @need implementation: impl-author-projection
 export class StaticResources {
   public readonly paths: readonly string[]
@@ -44,13 +112,39 @@ export class StaticResources {
     this.root = dirname(project.target)
     this.directory = resolve(this.root, 'assets')
     this.paths = this.scan().sort()
+    const pages: string[] = project.inputs(true).sort()
+    this.checkOutputs(pages)
     this.tree = this.indexAssets(this.paths, '', '    ')
     const components: string = resolve(project.root, 'components')
-    for (const file of project.inputs(true).sort()) {
+    for (const file of pages) {
       if (project.outside(components, file)) continue
       const name: string = basename(file, '.tsx')
       if (this.components.has(name)) throw new ResourceError(name, '重复的组件名')
       this.components.set(name, project.uiResource(file))
+    }
+  }
+  /** @throws {OutputConflict} 静态资源与页面共用 Maker 的 assets 目录。 */
+  private checkOutputs(pages: readonly string[]): void {
+    const outputs: OutputPaths = new OutputPaths()
+    for (const page of pages) {
+      if (this.project.outside(this.project.root, page)) continue
+      outputs.add(
+        relative(this.root, page).split(sep).join('/'),
+        'assets/' + this.project.uiResource(page),
+      )
+    }
+    for (const path of this.paths) {
+      const file: string = 'assets/' + path
+      const lower: string = path.toLowerCase()
+      if (lower.startsWith('ui/') && lower.endsWith('.ui.json')) {
+        const advice: string = '请重命名静态资源，避免使用 .ui.json 后缀，更新引用后重新构建。'
+        outputs.add(file, file, advice)
+        throw new OutputConflict(
+          file,
+          file + ' → build-artifacts/' + file + ' 占用 TSX 页面保留路径。' + advice,
+        )
+      }
+      outputs.add(file, file)
     }
   }
   /** @throws {ResourceError} 拒绝链接资源。 */
@@ -66,8 +160,6 @@ export class StaticResources {
       if (entry.isSymbolicLink()) throw new ResourceError(path, '资源不能通过链接越界')
       if (entry.isFile()) {
         if (path.toLowerCase().endsWith('.lua')) continue
-        if (path.endsWith('.ui.json') && path.startsWith('ui/'))
-          throw new ResourceError(path, '页面由 TSX 生成')
         paths.push(path)
       }
     }
@@ -184,7 +276,9 @@ export class StaticResources {
       const kinds: Set<string> = this.nodes.get(value.text) ?? new Set()
       kinds.add(
         'MakerRuntime' +
-          (tag === 'Button' || tag === 'Label' || tag === 'TextField' ? tag : 'Widget'),
+          (tag === 'Button' || tag === 'Label' || tag === 'TextField' || tag === 'Spine'
+            ? tag
+            : 'Widget'),
       )
       this.nodes.set(value.text, kinds)
     }

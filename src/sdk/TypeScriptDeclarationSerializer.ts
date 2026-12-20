@@ -142,6 +142,16 @@ export class TypeScriptDeclarationSerializer {
       [...calls, ...statics].length > 0
         ? `${type === '{}' ? '' : type + ' & '}{${[...calls, ...statics].join('\n')}}`
         : type
+    // Timer.d.lua 声明了冒号方法，Runtime 的纪元毫秒接口以全局 Time 为接收者。
+    if (
+      e.name === 'Time' &&
+      e.source === '.emmylua/Timer.d.lua' &&
+      members.some(
+        (method: MakerApiEntry): boolean =>
+          method.name === 'GetTimeSinceEpochMs' && method.invocation === MakerInvocation.Instance,
+      )
+    )
+      return `declare const Time: Pick<Time, 'GetTimeSinceEpochMs'>${value === '{}' ? '' : ' & ' + value};`
     return `declare const ${e.name}: ${value};`
   }
   /** @fallback EmmyLua permits classes and constants without members. */

@@ -1,14 +1,14 @@
 import type { Project } from '../inspection/CheckService.ts'
-import { Option } from 'effect'
+import { Option, Result } from 'effect'
 import { relative } from 'node:path'
 import type { TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { getEmitPath } from 'typescript-to-lua'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
-import { StaticResources } from '../compiler/StaticResources.ts'
+import { OutputConflict, StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { readdirSync, type Dirent } from 'node:fs'
+import { existsSync, readdirSync, type Dirent } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
@@ -31,7 +31,24 @@ export class BuildCommand {
   }
 
   // @need implementation: impl-author-flow
-  private analyze(): AuthorAnalysis {
+  private analyze(): Result.Result<AuthorAnalysis, Diagnostic> {
+    try {
+      return Result.succeed(this.compile())
+    } catch (error: unknown) {
+      if (error instanceof OutputConflict) {
+        return Result.fail({
+          file: error.source,
+          line: 1,
+          column: 1,
+          rule: 'MKOUTPUT',
+          message: error.message,
+        })
+      } else {
+        throw error
+      }
+    }
+  }
+  private compile(): AuthorAnalysis {
     const config: string = resolve(this.projectRoot, 'tsconfig.json')
     const project: AuthorProject = new AuthorProject(config)
     const resources: StaticResources = new StaticResources(project)
@@ -46,7 +63,15 @@ export class BuildCommand {
     return { project, resources, result, layouts, ui }
   }
   public read(): Project {
-    const { result, ui }: AuthorAnalysis = this.analyze()
+    const analysis: Result.Result<AuthorAnalysis, Diagnostic> = this.analyze()
+    if (Result.isFailure(analysis))
+      return {
+        node: Option.none(),
+        program: Option.none(),
+        errors: [],
+        projection: [analysis.failure],
+      }
+    const { result, ui }: AuthorAnalysis = analysis.success
     return {
       node: Option.none(),
       program: Option.some(result.program),
@@ -57,6 +82,14 @@ export class BuildCommand {
         rule: 'MKUI',
       })),
     }
+  }
+  // 临时目录中的独立 Maker 工程自行管理脚本和官方库，普通临时文件仍需检查。
+  private isTemporaryProject(project: AuthorProject, path: string): boolean {
+    return (
+      !project.outside(resolve(this.projectRoot, '.tmp'), dirname(path)) &&
+      existsSync(resolve(path, '.maker-mcp/config.json')) &&
+      existsSync(resolve(path, '.maker/ai-dev-kit-version.json'))
+    )
   }
   private reportIndependentLua(project: AuthorProject, result: TypeScriptToLuaResult): void {
     const generated: Set<string> = new Set()
@@ -71,6 +104,7 @@ export class BuildCommand {
         if (entry.isDirectory()) {
           if (entry.name === '.git' || entry.name === 'node_modules') continue
           if (dir === project.target && entry.name !== 'scripts') continue
+          if (this.isTemporaryProject(project, path)) continue
           scan(path)
         } else if (entry.name.toLowerCase().endsWith('.lua') && !generated.has(path))
           paths.push(relative(this.projectRoot, path))
@@ -87,7 +121,12 @@ export class BuildCommand {
       console.error('用法 maker-tool build | typecheck')
       return 2
     }
-    const { project, resources, result, layouts, ui }: AuthorAnalysis = this.analyze()
+    const analysis: Result.Result<AuthorAnalysis, Diagnostic> = this.analyze()
+    if (Result.isFailure(analysis)) {
+      console.error(analysis.failure.rule + ' ' + analysis.failure.message)
+      return 1
+    }
+    const { project, resources, result, layouts, ui }: AuthorAnalysis = analysis.success
     if (args[0] === 'build') this.reportIndependentLua(project, result)
     if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
       for (const diagnostic of [...result.diagnostics, ...ui.diagnostics]) console.error(diagnostic)

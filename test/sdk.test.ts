@@ -92,11 +92,21 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
 })
 
 // @need verification: verification-tsx-duplicate-exclusion
-test('scaffolded CloneScanner excludes TSX layout clones', () => {
-  const scanner = files.get('.maker/tool/src/infrastructure/CloneScanner.ts')
-  assert.ok(scanner?.includes("!file.endsWith('.tsx')"))
-  assert.ok(scanner?.includes("'--format=typescript'"))
-  assert.ok(!scanner?.includes("'--format=typescript,tsx'"))
+test('scaffolded duplicate checks use the same support file boundaries as the tool', () => {
+  for (const source of [
+    'src/infrastructure/CloneScanner.ts',
+    'src/inspection/rules/DuplicateScope.ts',
+    'src/inspection/rules/DuplicateKnowledge.ts',
+  ])
+    assert.equal(files.get('.maker/tool/' + source), SdkSource.read(source))
+})
+
+// @need verification: verification-sdk-init-maker
+test('the epoch millisecond clock on the global Time receiver uses the SDK signature', () => {
+  const timer = declaration.get('api/Timer.d.ts')!
+  assert.ok(timer.includes("const Time: Pick<Time, 'GetTimeSinceEpochMs'>"))
+  assert.ok(timer.includes('GetTimeSinceEpochMs(): number'))
+  assert.ok(timer.includes('const time: Time'))
 })
 
 test('source locations and every declaration, receiver and overload agree with the SDK', () => {
@@ -283,6 +293,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/inspection/rules/CodebaseConfiguration.ts',
     'src/inspection/rules/CognitiveComplexity.ts',
     'src/inspection/rules/DuplicateKnowledge.ts',
+    'src/inspection/rules/DuplicateScope.ts',
     'src/inspection/rules/FieldPresence.ts',
     'src/inspection/rules/ServiceConstruction.ts',
     'src/inspection/rules/StructuralRules.ts',

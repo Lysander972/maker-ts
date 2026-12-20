@@ -20,6 +20,14 @@
    #. 建立从需求记录、解读到设计、实现和验证的可追踪关系。
    #. 需求记录写持续有效的需求和原则，用中性表达保留目标、范围、条件、约束和验收语义，不逐字照录会话原话、情绪或催办。
 
+.. source:: 纠正面向对象风格与结构诊断
+   :id: req-oop-diagnostics
+   :status: approved
+
+   纠正私有参数属性和显式缺值比较的误报。
+
+   逐项消除诊断。其他项目也会普遍遇到的误报应修正检查规则。其余问题清理冗余，对已核实且相互独立的实现说明不重复的依据。
+
 需求解读
 --------
 
@@ -36,6 +44,15 @@
    :implements: req-governance-sphinx-needs-source
 
    本仓库需求以 Sphinx-Needs 原生 Need 为唯一基线。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
+
+.. interpretation:: 区分实例身份、值判断与结构探测
+   :id: interpretation-oop-diagnostics
+   :status: active
+   :implements: req-oop-diagnostics
+
+   构造器中的私有参数属性属于实例。与 undefined 比较只能判定当前值，无法判定属性是否存在。动态取键、属性存在性探测和反射仍受约束。游戏的可变状态归属相应对象，配置、节点与资源保留可检查的类型。
+
+   同一段源码与自身错位匹配时，重叠部分不能算作两份独立实现。按不同字段名逐项读取数据时，不能仅因读取形式相同就要求提取公共实现。外部 JSON 和云回调的数据在读取时收窄，玩法代码按具名字段或集合访问。
 
 架构与设计
 ------------
@@ -54,13 +71,22 @@
 
    需求图构建与审计由显式命令运行。提交钩子保持仓库现有暂存内容检查，不调用需求审计或需求图构建作为提交条件。
 
+.. design:: 实例成员识别与游戏对象边界
+   :id: design-oop-diagnostics
+   :status: approved
+   :implements: interpretation-oop-diagnostics
+
+   MK027 按 TypeScript 的参数属性和可见性识别私有实例状态。MK047 区分值比较与 in、typeof 成员能力探测、反射及计算键。用结构规则正反例和游戏行为验证这些边界。
+
+   在带来源说明的外部输入方法内，允许用 Object.entries 枚举直接传入的 unknown 参数，将外部字典转换为具名集合。该范围不延伸到嵌套函数、业务对象、动态下标或其他反射操作。用正反样本检查边界。
+
 实现与验证
 ----------
 
 .. implementation:: Maker 治理检查器承载迁移后的通用规则
    :id: impl-governance-checker
    :status: approved
-   :implements: design-governance-trace
+   :implements: design-governance-trace, design-oop-diagnostics
 
    治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-tool check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
 
@@ -81,7 +107,7 @@
 .. verification:: CLI 与检查服务返回相同的结构化诊断
    :id: verification-check-diagnostics
    :status: approved
-   :implements: interpretation-governance-migration, design-governance-trace, impl-governance-checker
+   :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker
 
    `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。
 
@@ -205,40 +231,51 @@ Maker 检查器命名与代码归属
 
    验证具名配置、父进程隔离、静默初始化和独立测试进程，检查 TS、TSX、脚本中的直接访问、解构、别名和子进程覆盖。
 
-TSX 静态页面不参与代码重复扫描
-------------------------------
+静态页面与支持文件的重复检测范围
+------------------------------------
 
-.. source:: TSX 重复扫描排除
+.. source:: 排除静态页面与支持文件
    :id: req-tsx-duplicate-exclusion-source
    :status: approved
    :implements: feat-maker-toolchain-1
 
    TSX 页面是静态 UI 布局。重复检查不得把 TSX 页面结构当成玩法或工具逻辑重复。模板工程和 Toolkit 库本身都必须排除 TSX 文件，和 reference、import 等支持文件边界保持一致。
 
+   支持文件本身不参与重复代码判定，消除声明、静态注册和资源表造成的误报。
+
 .. interpretation:: 重复检查只比较可执行 TypeScript
    :id: interpretation-tsx-duplicate-exclusion
    :status: active
-   :implements: req-tsx-duplicate-exclusion-source
+   :implements: req-tsx-duplicate-exclusion-source, req-support-files-source
 
-   jscpd 只检查参与工具和玩法逻辑的 TypeScript 文件。TSX 仍接受语法、类型、资源和 UI 契约检查，不进入代码重复扫描。
+   API 定义、TSX schema、静态注册信息和资源表按支持文件管理。生成和使用这些数据的工具、玩法代码仍参与重复检查。静态页面和支持文件继续接受原有类型、资源和契约检查。
 
-.. design:: CloneScanner 的 TSX 文件边界
+.. design:: 按文件职责与声明结构确定扫描范围
    :id: design-tsx-duplicate-exclusion
    :status: approved
-   :implements: interpretation-tsx-duplicate-exclusion
+   :implements: interpretation-tsx-duplicate-exclusion, interpretation-oop-diagnostics
 
-   CloneScanner 在调用 jscpd 前过滤 .tsx 文件，并将扫描格式限定为 TypeScript。Toolkit 源码和 ProjectScaffolder 交付给模板工程的同一份检查器采用相同规则。
+   工具仓库与 TS 游戏工作区共用支持文件边界。重复代码和重复词表检查跳过支持目录中的声明、事实和索引。保留 SDK 生成器、序列化器和工程工具。
 
-.. implementation:: 实现 TSX 重复排除
+   CloneScanner 在调用 jscpd 前排除 TSX、声明文件及支持文件。对同时包含静态表与实现的 TS 文件，按语法树去除导入声明、类型声明和静态表，保留方法、回调和其他执行逻辑。扫描使用原行号，诊断指向原始文件。普通业务词表仍由独立的词表规则检查。
+
+   同一文件中的两段匹配按扫描器给出的起止偏移判断是否重叠。只报告互不重叠的片段，跨文件的匹配不受偏移相同影响。
+
+   对标识符归一化造成的匹配，按扫描片段的语法树核对对象字段。两侧都只有连续的直接读取，且属性名与读取键一一对应、两组字段没有交集时，视为独立映射。保留包含运算、回调、控制流或共同字段的重复报告。
+
+.. implementation:: 统一重复检测范围
    :id: impl-tsx-duplicate-exclusion
    :status: active
    :implements: design-tsx-duplicate-exclusion
 
-   src/infrastructure/CloneScanner.ts 过滤 .tsx 文件并使用 TypeScript 扫描格式。ProjectScaffolder 将该检查器复制到新建工程的 .maker/tool/src/infrastructure/CloneScanner.ts。
+   src/inspection/rules/DuplicateScope.ts 定义文件边界与静态声明判定。CloneScanner 使用临时扫描输入，DuplicateKnowledge 复用文件边界。ProjectScaffolder 将相同实现交付到新建工程的 .maker/tool/。
 
 .. verification:: 验证 Toolkit 与模板检查器
    :id: verification-tsx-duplicate-exclusion
    :status: active
    :implements: impl-tsx-duplicate-exclusion, design-tsx-duplicate-exclusion
 
-   test/check.test.ts 验证 TSX 静态页面不产生 jscpd 诊断，TypeScript 重复仍产生诊断。test/sdk.test.ts 核对脚手架交付的 CloneScanner 保留相同的 TSX 排除规则。
+   test/check.test.ts 验证静态页面、支持文件和资源表不产生重复噪声，混合文件中的方法与回调、SDK 生成逻辑仍能报出原文件和行号。test/sdk.test.ts 核对脚手架交付的检查器与范围规则。
+
+   用连续字段形成的错位匹配和同一文件中的两份独立方法，验证自重叠过滤与实际重复报告。
+   跨文件比较不同字段、相同字段和带业务计算的读取，验证只排除独立的直接映射。

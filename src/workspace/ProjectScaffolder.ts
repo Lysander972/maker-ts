@@ -76,6 +76,7 @@ export class ProjectScaffolder {
       'src/inspection/rules/CodebaseConfiguration.ts',
       'src/inspection/rules/CognitiveComplexity.ts',
       'src/inspection/rules/DuplicateKnowledge.ts',
+      'src/inspection/rules/DuplicateScope.ts',
       'src/inspection/rules/FieldPresence.ts',
       'src/inspection/rules/ServiceConstruction.ts',
       'src/inspection/rules/StructuralRules.ts',

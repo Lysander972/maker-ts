@@ -155,14 +155,14 @@ Maker 工具链需求基线
    :status: active
    :implements: req-independent-lua-warning, req-typescript-lua-runtime-contract-1
 
-   提示用于指出独立脚本，不自动删除文件，不引入混合编译。正常编译产物和 Maker 官方库不触发提示。模拟工作区的独立 Lua 失败断言继续生效。
+   提示用于指出独立脚本，不自动删除文件，不引入混合编译。正常编译产物和 Maker 官方库不触发提示。临时目录内另行绑定的 Maker 工程有独立的脚本和开发包，归属该工程。模拟工作区的独立 Lua 失败断言继续生效。
 
 .. design:: 构建报告独立脚本路径
    :id: dsn-independent-lua-warning
    :status: approved
    :implements: interpretation-independent-lua-warning
 
-   构建扫描外层游戏文件及内层 scripts 目录，排除依赖、版本库和当前编译输出。向标准错误流报告提示与相对路径。提示本身不改变退出码。资源投影排除 Lua。
+   构建扫描外层游戏文件及内层 scripts 目录，排除依赖、版本库和当前编译输出。仅在工程根目录的 ``.tmp/`` 下，用 ``.maker-mcp/config.json`` 和 ``.maker/ai-dev-kit-version.json`` 识别另行绑定的 Maker 工程，扫描到该工程根时停止下探。普通临时目录继续扫描。向标准错误流报告提示与相对路径。提示本身不改变退出码。资源投影排除 Lua。
 
 .. source:: 存量 Maker 项目一次性迁移到 TypeScript
    :id: req-existing-maker-to-ts
@@ -752,6 +752,8 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-sdk-init-maker, dsn-maker-facts-and-sdk-1, dsn-maker-workspace-mapping-1
 
+   依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
+
    保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型、版本锁、序列化器、手册生成器和执行入口。分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. implementation:: 内部 SDK 命令与工作区创建
@@ -767,6 +769,8 @@ Maker 声明与自包含初始化
    :implements: impl-sdk-init-maker, dsn-sdk-init-maker, req-cli-init-1, req-cli-sync-sdk-1
 
    test/sdk.test.ts 校验 TS 字面量静态读取和逐条比对、DTS 归属、白名单、格式、类型检查、Git 索引和迁移后命令。
+
+   校验 Time 的纪元毫秒方法沿用 SDK 中的函数签名。
 
 完整脚手架交付
 --------------
@@ -884,7 +888,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: impl-typescript-lua-translation
 
-   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型。对 ``[...frame.shade]`` 编译输入检查 Lua 5.4 目标生成 ``table.unpack(frame.shade)``。验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。验证重复构建不产生混写提示，根目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
+   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型。对 ``[...frame.shade]`` 编译输入检查 Lua 5.4 目标生成 ``table.unpack(frame.shade)``。验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。验证重复构建及临时目录中另行绑定的 Maker 工程不产生混写提示，根目录、普通临时目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
 
 单一 CLI 与 C4 自检
 -------------------------
@@ -1044,6 +1048,8 @@ UI 双向转换
    :status: approved
    :implements: interpretation-author-types, dsn-maker-ui-authoring-1, dsn-tsx-ui-json-lossless, dsn-typescript-lua-translation
 
+   页面按节点 ID 查找 Spine、或按组件名批量查找 Spine 时，返回类型保留控件的动画与轨道接口。通用控件查询仍使用基础控件类型。
+
    静态测试读取随 SDK 版本保存的 UI 输入，按组件合并 Inspector 属性与运行时 Props 注解，按运行时实现补充 Inspector 未列出的能力。用 TypeScript 检查最终标签的属性及事件。运行时测试从 maker-empty 提取相同输入并逐项对照。测试期间只读基线，差异按来源和成员报告。
 
    对 .emmylua、urhox-libs、engine-docs 递归枚举，核对参数注解、定义、属性读写、枚举、调用和文档签名。按版本输出 MAKER_LUA_ISSUES.md，测试比较完整报告，故障注入独立于案例数据。
@@ -1059,6 +1065,8 @@ UI 双向转换
    :status: active
    :implements: dsn-author-types, dsn-tsx-event-references, dsn-native-tsx
 
+   maker-ui.d.ts 声明 MakerRuntimeSpine 和 FindAll 的 Spine 重载。StaticResources 将 Spine 节点登记为同一类型。
+
    AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换页面函数和事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 允许游戏源码按上下文推断类型。
 
 .. verification:: TSX 事件引用专项回归
@@ -1072,6 +1080,8 @@ UI 双向转换
    :id: verification-author-types
    :status: active
    :implements: impl-author-types
+
+   类型测试检查 Spine 和通用控件查询的返回类型。
 
    默认测试和静态 CI 检查组件声明并用故意损坏的声明验证报错。运行时 CI 核对官方输入。
 
@@ -1103,14 +1113,14 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   静态注册信息由程序生成，避免手工维护重复的注册实现。根据工程资源生成静态资源表并纳入支持文件。静态索引是文件资源白名单，必须优先按白名单约束引用。游戏 TS 和 TSX 通过资源表的静态成员引用文件，避免使用文件路径下标。文件名中的点与下划线，以及同名文件与目录必须可区分。禁止借助 Node 的 ``fs`` 等旁路读取。编译后 Lua 使用符合 Maker 规范的文件资源引用。
+   静态注册信息由程序生成，避免手工维护重复的注册实现。根据工程资源生成静态资源表并纳入支持文件。静态索引是文件资源白名单，必须优先按白名单约束引用。游戏 TS 和 TSX 通过资源表的静态成员引用文件，避免使用文件路径下标。文件名中的点与下划线，以及同名文件与目录必须可区分。产物路径因大小写、Unicode 规范等价或静态资源与生成页面重名发生冲突时，明确报告冲突并建议重命名。禁止借助 Node 的 ``fs`` 等旁路读取。编译后 Lua 使用符合 Maker 规范的文件资源引用。
 
 .. interpretation:: 区分生成期资源扫描与游戏运行时引用
    :id: interpretation-static-tables
    :status: active
    :implements: req-static-tables-source, req-support-files-source
 
-   静态注册项和资源表分别从权威输入派生。工具先枚举工程资源。作者源码不能通过导入文件扩大白名单，也不能靠手写或拼接路径绕过索引。按目录和文件逐级提供成员补全，成员只由原始路径和文件或目录的身份确定。重命名、删除或同一路径改换文件与目录后，旧引用报错，不能转指另一项。运行时从已登记的资源中选择。生成的 Lua 不依赖 Node 文件系统。
+   静态注册项和资源表分别从权威输入派生。工具先枚举工程资源。作者源码不能通过导入文件扩大白名单，也不能靠手写或拼接路径绕过索引。按目录和文件逐级提供成员补全，成员只由原始路径和文件或目录的身份确定。重命名、删除或同一路径改换文件与目录后，旧引用报错，不能转指另一项。运行时从已登记的资源中选择。生成的 Lua 不依赖 Node 文件系统。构建写入产物前核对路径，指出冲突双方的源码、目标路径和原因，建议作者重命名后更新引用。禁止自动改名或互相覆盖。
 
 .. design:: 从工程输入重建注册项和资源表
    :id: dsn-static-tables
@@ -1124,14 +1134,16 @@ UI 双向转换
    :status: approved
    :implements: dsn-static-tables, dsn-tsx-ui-json-lossless, dsn-support-files
 
-   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建从 maker.json 恢复官方入口与 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
+   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。
+
+   对静态资源、TSX 生成的 UI JSON、Lua 和行号映射的实际目标路径做 NFC 规范化并忽略大小写，仅用于冲突比较。相同文件目标或文件占用另一产物的父目录均拒绝写入。保留 ui/ 下页面文件由 TSX 生成的约束。build、typecheck 和 check 使用 MKOUTPUT 报告首个冲突。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建从 maker.json 恢复官方入口与 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
 
 .. implementation:: 支持文件与工程投影
    :id: impl-author-projection
    :status: active
    :implements: dsn-author-projection, dsn-native-tsx
 
-   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。StaticResources 按文件和目录分别编码，生成资源白名单及静态成员映射，TypeScriptToLuaCompiler 与 UiTsxCompiler 共用该清单。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
+   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。StaticResources 按文件和目录分别编码，生成资源白名单及静态成员映射，TypeScriptToLuaCompiler 与 UiTsxCompiler 共用该清单。StaticResources 与 TypeScriptToLuaCompiler 用 OutputPaths 核对产物路径，BuildCommand 将冲突转换为诊断。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
 
 .. verification:: 支持文件与投影回归
    :id: verification-author-projection
@@ -1145,7 +1157,7 @@ UI 双向转换
    :status: active
    :implements: impl-author-projection
 
-   验证成员补全、别名和下标拒绝。覆盖点与下划线、原始转义字符、数字开头、多点文件、无扩展名、目录同名及文件与目录双向替换。核对旧引用失效、其他成员稳定且增量构建保留无关文件。验证源码目录的文件及相对导入不能扩充索引，拒绝手写和拼接路径。核对已登记资源的动态选择、Lua 加载参数、UI JSON、复制结果和导回引用，保留同值文本。
+   验证成员补全、别名和下标拒绝。覆盖点与下划线、原始转义字符、数字开头、多点文件、无扩展名、目录同名及文件与目录双向替换。核对旧引用失效、其他成员稳定且增量构建保留无关文件。验证相同目标、大小写、Unicode 规范等价、文件与目录占用以及 Lua 输出重名。检查诊断中的来源、目标、重命名建议、失败状态和既有产物保持不变。验证源码目录的文件及相对导入不能扩充索引，拒绝手写和拼接路径。核对已登记资源的动态选择、Lua 加载参数、UI JSON、复制结果和导回引用，保留同值文本。
 
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source
