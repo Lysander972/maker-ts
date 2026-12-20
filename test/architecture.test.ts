@@ -20,7 +20,7 @@ test('the C4 graph matches source ownership and actual TypeScript imports', asyn
 specification { element system element container }
 model {
   maker = system 'Fixture' {
-    metadata { cliEntry 'bin/ludocue.ts' }
+    metadata { cliEntry 'bin/maker-ts.ts' }
     alpha = container 'Alpha' { metadata { sourcePath 'src/alpha' } }
     beta = container 'Beta' { metadata { sourcePath 'src/beta' } }
   }
@@ -44,7 +44,7 @@ views { view architecture { include * autoLayout LeftRight } }
     )
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ bin: { ludocue: 'bin/ludocue.ts' } }),
+      JSON.stringify({ bin: { 'maker-ts': 'bin/maker-ts.ts' } }),
     )
     writeFileSync(join(root, 'architecture/model.c4'), model("maker.alpha -> maker.beta 'uses'"))
     writeFileSync(join(root, 'src/alpha/main.ts'), 'export const alpha = 1')
@@ -58,7 +58,7 @@ views { view architecture { include * autoLayout LeftRight } }
       join(root, 'package.json'),
       JSON.stringify({
         bin: {
-          ludocue: 'bin/ludocue.ts',
+          'maker-ts': 'bin/maker-ts.ts',
           'other-tool': 'bin/other.mjs',
         },
       }),
@@ -69,7 +69,7 @@ views { view architecture { include * autoLayout LeftRight } }
     )
     writeFileSync(
       join(root, 'package.json'),
-      JSON.stringify({ bin: { ludocue: 'bin/ludocue.ts' } }),
+      JSON.stringify({ bin: { 'maker-ts': 'bin/maker-ts.ts' } }),
     )
 
     const stale = await service.check(root)

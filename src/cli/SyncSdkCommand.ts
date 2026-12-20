@@ -1,5 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import prettier from 'prettier'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import type { LuaDeclarationAnalyzer } from '../sdk/LuaDeclarationAnalyzer.ts'
 import type { MakerApiEntry, MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import type { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
@@ -8,7 +10,8 @@ import manifest from '../../package.json' with { type: 'json' }
 
 // @need implementation: impl-sdk-init-maker
 export class SyncSdkCommand {
-  private readonly output: URL = new URL('../sdk/', import.meta.url)
+  // @need implementation: impl-bun-aot
+  private readonly output: URL = pathToFileURL(resolve('src/sdk') + '/')
   public constructor(
     private readonly analyzer: LuaDeclarationAnalyzer,
     private readonly serializer: TypeScriptDeclarationSerializer,

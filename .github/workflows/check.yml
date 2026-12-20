@@ -1,4 +1,4 @@
-name: LudoCue
+name: maker-ts
 on: [push, pull_request]
 permissions:
   contents: read

@@ -34,7 +34,7 @@ class StagedTree {
           writeFileSync(target, StagedTree.git('show', tree + ':' + file))
         }
         // @need implementation: design-audit-boundary
-        const result = spawnSync(process.execPath, ['bin/ludocue.ts', 'check'], {
+        const result = spawnSync(process.execPath, ['bin/maker-ts.ts', 'check'], {
           cwd: root,
           stdio: 'inherit',
           windowsHide: true,

@@ -4,7 +4,7 @@ import { z, type ZodSafeParseResult } from 'zod'
 import type { ArchitectureModelSource } from '../inspection/ArchitectureCheck.ts'
 
 interface PackageBinary {
-  readonly ludocue: string
+  readonly 'maker-ts': string
 }
 
 interface PackageManifest {
@@ -19,7 +19,7 @@ export class ArchitectureModelFile {
     read: (root: string): string => readFileSync(join(root, 'architecture/model.c4'), 'utf8'),
     matchesCliEntrypoint: (root: string, entrypoint: string): boolean => {
       const schema: z.ZodType<PackageManifest> = z.object({
-        bin: z.object({ ludocue: z.literal(entrypoint) }).strict(),
+        bin: z.object({ 'maker-ts': z.literal(entrypoint) }).strict(),
       })
       const manifest: ZodSafeParseResult<PackageManifest> = schema.safeParse(
         JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')),

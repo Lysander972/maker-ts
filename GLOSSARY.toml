@@ -1,7 +1,7 @@
 [[terms]]
 group = "工作区"
-zh = "LudoCue 工作区"
-en = "LudoCue workspace"
+zh = "maker-ts 工作区"
+en = "maker-ts workspace"
 description = "维护工具链的仓库工作区。src/ 实现工具，templates/game/ 保存生成游戏项目所用的模板，requirements/ 追踪工具需求。"
 
 [[terms]]

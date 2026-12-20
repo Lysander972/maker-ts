@@ -5,7 +5,7 @@ case "$1" in
   public) exec node .githooks/publication.ts check "$2" ;;
 esac
 case "$2" in
-  */LudoCue.git|*/LudoCue)
+  */maker-ts.git|*/maker-ts)
     echo '请用 git push public 发布展示分支。' >&2
     exit 1 ;;
 esac

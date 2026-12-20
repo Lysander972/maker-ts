@@ -4,7 +4,7 @@
 /docs/index.html text eol=lf
 /docs/games.html text eol=lf
 /docs/*.png binary
-/docs/ludocue.svg text eol=lf
+/docs/maker-ts.svg text eol=lf
 /src/bootstrap/main.ts text eol=lf
 /workspaces/build-artifacts.bundle binary
 /workspaces/maker-empty-sdk/** text eol=lf

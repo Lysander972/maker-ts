@@ -5,12 +5,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f7ff" />
-    <link rel="icon" type="image/svg+xml" href="./ludocue.svg" />
+    <link rel="icon" type="image/svg+xml" href="./maker-ts.svg" />
     <meta
       name="description"
       content="用 TypeScript 与 TSX 为 TapTap Maker 开发游戏。从失灵的商店按钮到四种支付方式，对照 AI 分别编写的 TS 与原生 Lua。"
     />
-    <title>LudoCue · 用 TypeScript 和 TSX 开发 TapTap Maker 游戏</title>
+    <title>maker-ts · 用 TypeScript 和 TSX 开发 TapTap Maker 游戏</title>
     <style>
       :root {
         --ink: #152958;
@@ -915,8 +915,8 @@
   <body>
     <header id="top">
       <a class="brand" href="./">
-        <img src="./ludocue.svg" width="43" height="43" alt="" />
-        LudoCue
+        <img src="./maker-ts.svg" width="43" height="43" alt="" />
+        maker-ts
       </a>
       <nav class="chapters" aria-label="章节目录">
         <a href="#binding"><span>简单案例</span>按钮排错</a>
@@ -925,7 +925,7 @@
         <a href="#research"><span>高资源语言</span>训练语料</a>
       </nav>
       <a href="./games.html">游戏案例</a>
-      <a href="https://github.com/Lysander972/LudoCue#readme">GitHub ↗</a>
+      <a href="https://github.com/Lysander972/maker-ts#readme">GitHub ↗</a>
     </header>
     <nav class="index" aria-label="快速切换章节">
       <div class="index-links">
@@ -942,7 +942,7 @@
         <div>
           <h1>用 TypeScript 和 TSX<br />开发 TapTap Maker 游戏</h1>
           <p>
-            <strong>LudoCue</strong> 是给 AI 编程工具用的游戏开发工具链。你描述玩法，AI
+            <strong>maker-ts</strong> 是给 AI 编程工具用的游戏开发工具链。你描述玩法，AI
             写逻辑和界面。编辑器检查调用是否匹配，Maker 运行游戏，验证玩家实际看到的结果。
           </p>
           <a href="#binding">跟着一个失灵的按钮查问题 ↓</a>
@@ -1014,13 +1014,13 @@
           <use href="#spark" x="393" y="172" fill="#2347c7" />
         </svg>
       </div>
-      <ol class="path" aria-label="LudoCue 工作原理">
+      <ol class="path" aria-label="maker-ts 工作原理">
         <li>
           <b>把规则写成类型</b>AI 用 TSX 声明控件与事件，用 TypeScript
           定义游戏对象。编辑器能沿着类型找到跨文件的引用。
         </li>
         <li>
-          <b>构建时检查两边是否对得上</b>接口不匹配时，错误指向源码。通过检查后，LudoCue
+          <b>构建时检查两边是否对得上</b>接口不匹配时，错误指向源码。通过检查后，maker-ts
           把逻辑编译成 Lua，把布局转成标准 UI JSON。
         </li>
         <li>
@@ -1814,6 +1814,29 @@ Shop.__index = Shop
           0。分别从商店、活动页各领一次，再回到商店点第三次。预期前两次成功，第三次提示已限购，库存还剩
           1 件。类型能保证免费，活动到底允许领几次，得用这条测试核对。
         </p>
+        <h3 id="roblox-ts">同样用 TypeScript 做游戏，Roblox 怎么做？</h3>
+        <p>
+          <a href="https://roblox-ts.com/">roblox-ts 官网的熔岩示例</a>里，角色碰到熔岩会受到 100
+          点伤害。代码先找出带有 <code>Lava</code> 标签的对象，用
+          <code>IsA('BasePart')</code> 确认它是实体部件，再监听 <code>Touched</code>。 这一步也让
+          TypeScript 知道部件有触碰事件，编辑器能补全回调参数。
+        </p>
+        <dl>
+          <div>
+            <dt><a href="https://roblox-ts.com/docs/">roblox-ts</a></dt>
+            <dd>
+              用 Roblox API 的类型声明检查触碰事件和伤害参数，再把 TypeScript 编译成 Luau，交给
+              Roblox 运行。
+            </dd>
+          </div>
+          <div>
+            <dt>maker-ts</dt>
+            <dd>
+              商店按钮同样靠类型把事件和回调连起来。TypeScript 逻辑生成 Lua，TSX 布局生成
+              <code>.ui.json</code>，由 TapTap Maker 加载。
+            </dd>
+          </div>
+        </dl>
         <p>
           这些检查用到了项目里的类型。再往前一步，AI
           最初是从哪里学会用类、泛型和回调写出这套商店的？
@@ -1854,7 +1877,7 @@ Shop.__index = Shop
           </p>
           <p>
             回到这家商店。模型可以从训练中学会常见的按钮写法，只有项目本身能告诉它，这里的事件叫
-            <code>purchase</code>，而且售价必须是数字。LudoCue
+            <code>purchase</code>，而且售价必须是数字。maker-ts
             把这些信息交给编辑器和编译器，每次改动都能核对。
           </p>
         </div>
@@ -1868,14 +1891,14 @@ Shop.__index = Shop
         <p>
           把容易遗漏的约定交给类型检查，比如免费领取的两种价格必须为零。把玩家能观察到的结果写成测试，比如缺一张券时，背包、金币和库存都保持原状。
         </p>
-        <a href="https://github.com/Lysander972/LudoCue#readme">看 LudoCue 如何验证游戏规则 ↗</a>
+        <a href="https://github.com/Lysander972/maker-ts#readme">看 maker-ts 如何验证游戏规则 ↗</a>
       </section>
     </main>
     <footer>
       <span
-        ><img src="./ludocue.svg" width="29" height="29" alt="" />LudoCue · TapTap Maker
+        ><img src="./maker-ts.svg" width="29" height="29" alt="" />maker-ts · TapTap Maker
         游戏开发工具链</span
-      ><a href="https://github.com/Lysander972/LudoCue">在 GitHub 查看 README</a>
+      ><a href="https://github.com/Lysander972/maker-ts">在 GitHub 查看 README</a>
     </footer>
     <script>
       const links = Array.from(document.querySelectorAll('.index-links a'))

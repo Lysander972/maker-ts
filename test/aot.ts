@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { test } from 'node:test'
+import { AuthorWorkspace } from './author-workspace.ts'
+import { MakerFacts } from '../src/sdk/maker-facts.ts'
+import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
+
+// @need verification: verification-bun-aot
+test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) => {
+  const binary = resolve('_build/maker-ts' + (process.platform === 'win32' ? '.exe' : ''))
+  const cwd = mkdtempSync(resolve('.tmp/aot-'))
+  t.after(() => AuthorWorkspace.close(cwd))
+  const invalid = spawnSync(binary, ['init', 'extra'], { cwd, windowsHide: true, encoding: 'utf8' })
+  assert.equal(invalid.status, 2)
+  assert.equal(invalid.stderr.trim(), '用法 maker-ts init')
+  execFileSync(binary, ['init'], { cwd, windowsHide: true })
+  const files = await new ProjectScaffolder().create(MakerFacts.data)
+  for (const [name, content] of files)
+    assert.equal(readFileSync(join(cwd, name), 'utf8'), content, name)
+  writeFileSync(
+    join(cwd, 'src/title.tsx'),
+    'export default function Title() { return <Label id="title" text="Ready" /> }',
+  )
+  execFileSync(binary, ['build'], { cwd, windowsHide: true })
+  AuthorWorkspace.assertCompiled(cwd)
+  const title = readFileSync(join(cwd, 'build-artifacts/assets/ui/title.ui.json'), 'utf8')
+  assert.ok(title.includes('"Ready"'))
+})

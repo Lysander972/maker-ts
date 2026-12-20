@@ -35,7 +35,7 @@ export class CheckCommand {
       CheckCommand.options,
     )
     if (positionals.length !== 1 || positionals[0] !== 'check') {
-      console.error('用法 ludocue check [--project 目录] [--game-entry 相对路径] [--json]')
+      console.error('用法 maker-ts check [--project 目录] [--game-entry 相对路径] [--json]')
       return 2
     }
     const root: string = resolve(values.project)

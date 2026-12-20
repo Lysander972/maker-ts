@@ -32,15 +32,15 @@ test('store example reports the result and remaining balance after each purchase
 // @need verification: verification-public-site
 test('public README keeps the site and papers but excludes private instructions and file links', () => {
   const text = publicReadme(readFileSync('README.md', 'utf8'))
-  assert.ok(text.startsWith('# <img src="docs/ludocue.svg"'))
-  assert.ok(text.split('\n')[0]!.endsWith(' LudoCue'))
-  assert.ok(text.includes('https://lysander972.github.io/LudoCue/'))
+  assert.ok(text.startsWith('# <img src="docs/maker-ts.svg"'))
+  assert.ok(text.split('\n')[0]!.endsWith(' maker-ts'))
+  assert.ok(text.includes('https://lysander972.github.io/maker-ts/'))
   assert.ok(text.includes('https://arxiv.org/'))
   assert.ok(text.includes('商店界面'))
   for (const link of text.split('](').slice(1)) assert.ok(link.startsWith('https://'))
-  assert.ok(!text.includes('LudoCue-private'))
+  assert.ok(!text.includes('maker-ts-private'))
   assert.ok(!text.includes('## 快速开始'))
-  assert.throws(() => publicReadme('# LudoCue'))
+  assert.throws(() => publicReadme('# maker-ts'))
 })
 
 // @need verification: verification-public-site
@@ -49,11 +49,11 @@ test('the showcase publishes only the four example games and the displayed artwo
   const expected = [
     'docs/index.html',
     'docs/games.html',
-    'docs/ludocue.svg',
+    'docs/maker-ts.svg',
     'test/games/README.md',
   ]
   const sources = page
-    .split('href="https://github.com/Lysander972/LudoCue/tree/public/test/games/')
+    .split('href="https://github.com/Lysander972/maker-ts/tree/public/test/games/')
     .slice(1)
     .map((part) => part.split('"')[0])
   assert.deepEqual(sources.sort(), ['blocks/src', 'merge/src', 'snake/src', 'sudoku/src'])
@@ -71,6 +71,14 @@ test('the showcase publishes only the four example games and the displayed artwo
     }
   }
   assert.deepEqual(assets.slice().sort(), expected.sort())
+})
+
+// @need verification: verification-public-site
+test('roblox-ts and maker-ts show the source example and each platform output', () => {
+  const html = readFileSync('docs/index.html', 'utf8')
+  const example = html.split('id="roblox-ts"')[1]!.split('</dl>')[0]!
+  for (const text of ['https://roblox-ts.com/', 'Touched', 'Luau', 'maker-ts', 'Lua', '.ui.json'])
+    assert.ok(example.includes(text), text)
 })
 
 // @need verification: verification-public-site

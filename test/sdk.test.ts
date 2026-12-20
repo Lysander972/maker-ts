@@ -322,7 +322,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.gitignore',
     '.gitattributes',
     '.github/workflows/check.yml',
-    'bin/ludocue.ts',
+    'bin/maker-ts.ts',
     '.githooks/pre-commit',
     '.gitmodules',
     'tsconfig.json',
@@ -374,7 +374,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
   assert.notEqual(guide, SdkSource.read('AGENTS.md'))
-  for (const term of ['LudoCue 工作区', 'TS 游戏工作区', 'Maker Lua 工作区']) {
+  for (const term of ['maker-ts 工作区', 'TS 游戏工作区', 'Maker Lua 工作区']) {
     assert.ok(guide.includes(term))
     assert.ok(files.get('GLOSSARY.toml')!.includes('zh = "' + term + '"'))
   }
@@ -424,7 +424,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)
   assert.deepEqual(config.compilerOptions.types, [])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'])
-  assert.equal(manifest.scripts.build, 'node bin/ludocue.ts build')
+  assert.equal(manifest.scripts.build, 'node bin/maker-ts.ts build')
   assert.equal(manifest.devDependencies['typescript-to-lua'], '1.37.5')
   assert.equal(manifest.devDependencies.typescript, '6.0.2')
   for (const [filepath, text] of files) {
@@ -446,7 +446,7 @@ test('TypeScript discovers every workspace source and resolves its imports', (t)
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/editor-game-'))
   t.after(() => AuthorWorkspace.close(cwd))
-  execFileSync(process.execPath, [resolve('bin/ludocue.ts'), 'init'], { cwd, windowsHide: true })
+  execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'init'], { cwd, windowsHide: true })
   const repository = execFileSync(
     'git',
     ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '*.ts', '*.tsx'],
@@ -528,13 +528,13 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
   const cwd = mkdtempSync(resolve('.tmp/invalid-cli-'))
   t.after(() => AuthorWorkspace.close(cwd))
   for (const command of ['init', 'sync-sdk']) {
-    const result = spawnSync(process.execPath, [resolve('bin/ludocue.ts'), command, 'extra'], {
+    const result = spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), command, 'extra'], {
       cwd,
       windowsHide: true,
       encoding: 'utf8',
     })
     assert.equal(result.status, 2, result.stderr)
-    assert.equal(result.stderr.trim(), '用法 ludocue ' + command)
+    assert.equal(result.stderr.trim(), '用法 maker-ts ' + command)
     assert.deepEqual(readdirSync(cwd), [])
   }
 })
@@ -546,7 +546,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   t.after(() => AuthorWorkspace.close(cwd))
   const run = (program: string, ...args: string[]) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
-  run(process.execPath, resolve('bin/ludocue.ts'), 'init')
+  run(process.execPath, resolve('bin/maker-ts.ts'), 'init')
   for (const [path, content] of files) assert.equal(SdkSource.read(join(cwd, path)), content, path)
   assert.deepEqual(
     readdirSync(join(cwd, '.maker/sdk'), { recursive: true, withFileTypes: true })
@@ -586,9 +586,9 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
     },
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
-  run(process.execPath, 'bin/ludocue.ts', 'check')
+  run(process.execPath, 'bin/maker-ts.ts', 'check')
   AuthorWorkspace.assertWorkspace(cwd)
-  run(process.execPath, 'bin/ludocue.ts', 'build')
+  run(process.execPath, 'bin/maker-ts.ts', 'build')
   AuthorWorkspace.assertCompiled(cwd)
   luaparse.parse(SdkSource.read(join(cwd, 'build-artifacts/scripts/main.lua')), {
     luaVersion: '5.3',

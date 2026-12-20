@@ -1,7 +1,8 @@
 import { chmodSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import type { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
+import { MakerFacts } from '../sdk/maker-facts.ts'
 
 // @need implementation: impl-sdk-init-maker
 export class InitCommand {
@@ -11,8 +12,6 @@ export class InitCommand {
   ) {}
   private readonly hook: string = '.githooks/pre-commit'
   public async run(): Promise<number> {
-    const { MakerFacts }: typeof import('../sdk/maker-facts.ts') =
-      await import('../sdk/maker-facts.ts')
     const files: ReadonlyMap<string, string> = await this.scaffolder.create(MakerFacts.data)
     for (const path of [...files.keys(), 'build-artifacts', '.maker/build-artifacts.bundle'])
       if (existsSync(path)) {
@@ -20,7 +19,7 @@ export class InitCommand {
         return 1
       }
     for (const [path, content] of files) {
-      mkdirSync(dirname(path), { recursive: true })
+      mkdirSync(dirname(resolve(path)), { recursive: true })
       writeFileSync(path, content)
     }
     chmodSync(this.hook, 0o755)

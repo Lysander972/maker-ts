@@ -31,7 +31,7 @@ export class ImportUiCommand {
       uiRelative.startsWith('..' + sep) ||
       isAbsolute(uiRelative)
     ) {
-      console.error('用法 ludocue import assets/ui/<相对路径>.ui.json')
+      console.error('用法 maker-ts import assets/ui/<相对路径>.ui.json')
       return 2
     }
     const project: AuthorProject = new AuthorProject(resolve(this.projectRoot, 'tsconfig.json'))

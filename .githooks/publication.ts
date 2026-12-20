@@ -24,10 +24,10 @@ function git(...args: string[]): string {
   return execFileSync('git', [...args], { encoding: 'utf8', windowsHide: true })
 }
 
-const destination = 'git@github.com:Lysander972/LudoCue.git'
+const destination = 'git@github.com:Lysander972/maker-ts.git'
 export const assets = [
   'docs/index.html',
-  'docs/ludocue.svg',
+  'docs/maker-ts.svg',
   'docs/games.html',
   'test/games/README.md',
   ...['blocks', 'merge', 'snake', 'sudoku'].flatMap((game) =>
@@ -37,11 +37,13 @@ export const assets = [
   ),
 ]
 const documents = ['README.md', ...assets]
+const retired = ['docs/ludocue.svg']
 const branch = 'refs/heads/public'
 
 function sync(): void {
   const readme = publicReadme(git('show', 'main:README.md'))
-  const dir = resolve(git('rev-parse', '--git-common-dir').trim(), 'ludocue-public')
+  const checkout = git('for-each-ref', '--format=%(worktreepath)', branch).trim()
+  const dir = checkout || resolve(git('rev-parse', '--git-common-dir').trim(), 'maker-ts-public')
   const local = (...args: string[]) => git('-C', dir, ...args)
   if (!existsSync(dir)) {
     const refs = git('for-each-ref', '--format=%(refname)', branch, 'refs/remotes/public/public')
@@ -63,9 +65,10 @@ function sync(): void {
       }),
     )
   }
+  local('rm', '--ignore-unmatch', '--', ...retired)
   local('add', '--', ...documents)
   if (local('diff', '--cached', '--name-only'))
-    console.log(local('commit', '-m', '更新 LudoCue 项目说明、网站与小游戏源码'))
+    console.log(local('commit', '-m', '更新 maker-ts 项目说明、网站与小游戏源码'))
 }
 
 function check(): void {
@@ -75,8 +78,10 @@ function check(): void {
     if (source !== branch || target !== branch) throw new Error('只允许推送 public 分支')
     const files = git('log', '--format=', '--name-only', '--root', '-m', commit!)
     for (const name of files.split('\n').filter(Boolean))
-      if (!documents.includes(name)) throw new Error('公开历史包含其他文件 ' + name)
+      if (![...documents, ...retired].includes(name))
+        throw new Error('公开历史包含其他文件 ' + name)
     if (
+      git('ls-tree', '--name-only', commit!, '--', ...retired).trim() ||
       git('show', commit + ':README.md') !== publicReadme(git('show', 'main:README.md')) ||
       git('diff', '--name-only', commit!, 'main', '--', ...assets).trim()
     )

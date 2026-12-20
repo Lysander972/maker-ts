@@ -1,4 +1,4 @@
-project = "LudoCue 工具链需求"
+project = "maker-ts 工具链需求"
 # @need implementation: impl-sphinx-needs
 extensions = ["sphinx_needs"]
 needs_from_toml = "needs.toml"

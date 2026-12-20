@@ -88,7 +88,7 @@
    :status: approved
    :implements: design-governance-trace, design-oop-diagnostics
 
-   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `ludocue check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
+   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
 
 .. implementation:: Sphinx-Needs 显式构建入口
    :id: impl-sphinx-needs
@@ -116,7 +116,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-audit-boundary
 
-   `.githooks/check-index.ts` 只从暂存树运行 `ludocue check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
+   `.githooks/check-index.ts` 只从暂存树运行 `maker-ts check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
 
 空值兜底检查
 ------------
@@ -239,7 +239,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   TSX 页面是静态 UI 布局。重复检查不得把 TSX 页面结构当成玩法或工具逻辑重复。模板工程和 LudoCue 本身都必须排除 TSX 文件，和 reference、import 等支持文件边界保持一致。
+   TSX 页面是静态 UI 布局。重复检查不得把 TSX 页面结构当成玩法或工具逻辑重复。模板工程和 maker-ts 本身都必须排除 TSX 文件，和 reference、import 等支持文件边界保持一致。
 
    支持文件本身不参与重复代码判定，消除声明、静态注册和资源表造成的误报。
 
@@ -270,7 +270,7 @@ Maker 检查器命名与代码归属
 
    src/inspection/rules/DuplicateScope.ts 定义文件边界与静态声明判定。CloneScanner 使用临时扫描输入，DuplicateKnowledge 复用文件边界。ProjectScaffolder 将相同实现交付到新建工程的 .maker/tool/。
 
-.. verification:: 验证 LudoCue 与模板检查器
+.. verification:: 验证 maker-ts 与模板检查器
    :id: verification-tsx-duplicate-exclusion
    :status: active
    :implements: impl-tsx-duplicate-exclusion, design-tsx-duplicate-exclusion
@@ -287,6 +287,8 @@ Maker 检查器命名与代码归属
    :id: req-public-site
    :status: approved
    :implements: feat-maker-toolchain-1
+
+   仓库用简短的名称表达 Maker 和 TypeScript 的关联。GitHub Pages 增加 roblox-ts 的同类开发案例。
 
    使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支保留 README、GitHub Pages 和四个小游戏的源码，使用本地 Git 钩子同步，暂不附许可证，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
 
@@ -305,6 +307,8 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: req-public-site
 
+   两个仓库共用名称，保留私有仓库后缀。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
+
    公开提交必须与私有历史隔离。只同步展示材料与四个小游戏的玩法、界面及测试。工具链、项目绑定和 SDK 留在私有仓库。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
 
    将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
@@ -313,14 +317,16 @@ Maker 检查器命名与代码归属
 
    用独立章节归纳前两个案例中的维护收益，并引出语言资源的影响。章节标题、导航和索引使用一致的顺序，读者可直接跳转或逐章阅读。
 
-.. design:: LudoCue 双仓库发布
+.. design:: maker-ts 双仓库发布
    :id: design-public-site
    :status: approved
    :implements: interpretation-public-site
 
-   产品名为 LudoCue，命令为 ludocue。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
+   公开仓库为 maker-ts，私有仓库为 maker-ts-private。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
-   从点击、回调计数到布局诊断，再展示商店对象、等价实现的指标及训练语料研究。网页、标签页与 README 引用同一份 docs/ludocue.svg。公开同步逐文件列出页面资源。
+   产品名为 maker-ts，命令为 maker-ts。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
+
+   从点击、回调计数到布局诊断，再展示商店对象、等价实现的指标及训练语料研究。网页、标签页与 README 引用同一份 docs/maker-ts.svg。公开同步逐文件列出页面资源。
 
    四种购买方式共用库存。TypeScript 用自定义价格类型和映射类型约束价格、限购和提示，Lua 用原生表和加载时检查表达相同要求。用 Knots 分别测量交易方法、检查和完整模块。标准 UI JSON 和 TSX 各自编写，验证其布局和运行时事件引用一致。
 
@@ -333,7 +339,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-public-site
 
-   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/index.html 提供双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/ludocue.ts 定义命令入口。
+   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/index.html 提供双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
@@ -345,3 +351,39 @@ Maker 检查器命名与代码归属
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。
    解析发布页面，核对四章顺序、链接目标、长章节内的高亮、相邻章节跳转与首尾边界。
    对照公开树逐文件核实四组游戏源文件，运行初始局面测试，检查案例页图像与公开入口。
+   核对 roblox-ts 案例的来源及两种转译目标。
+
+.. source:: 使用 Bun AOT 编译工具链
+   :id: req-bun-aot
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   使用 Bun 的提前编译能力将当前工具链编译为二进制可执行文件。
+
+.. interpretation:: 工具链可直接执行
+   :id: interpretation-bun-aot
+   :status: active
+   :implements: req-bun-aot
+
+   二进制执行现有 CLI 命令，游戏项目仍由 TypeScript 和 TSX 生成 Lua 与 UI JSON。
+
+.. design:: 从统一入口编译本机程序
+   :id: design-bun-aot
+   :status: approved
+   :implements: interpretation-bun-aot
+
+   用 Bun 1.5 的 bun compile 将 bin/maker-ts.ts 和导入的工具代码提前编译为机器码。构建产物存放在 _build 下，沿用 Main 分派和既有脚手架清单。
+
+.. implementation:: maker-ts 二进制构建
+   :id: impl-bun-aot
+   :status: active
+   :implements: design-bun-aot
+
+   package.json 提供 build:aot，bin/maker-ts.ts 共用源码入口。
+
+.. verification:: 运行编译后的 CLI
+   :id: verification-bun-aot
+   :status: active
+   :implements: impl-bun-aot
+
+   test/aot.ts 通过 pnpm run test:aot 执行，核对参数错误、每个脚手架文件的内容、Lua 和 UI JSON 产物。

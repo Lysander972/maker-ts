@@ -15,9 +15,9 @@ model {
     description '提供进程、文件系统、TypeScript 编译器和 Lua 转译器。'
   }
 
-  maker = system 'LudoCue' {
+  maker = system 'maker-ts' {
     description '通过唯一 CLI 入口装配工具工作流；源码层级和模块依赖以本图为准。'
-    metadata { cliEntry 'bin/ludocue.ts' }
+    metadata { cliEntry 'bin/maker-ts.ts' }
 
     bootstrap = container '启动装配' {
       #composition
@@ -82,7 +82,7 @@ model {
 
 views {
   view architecture {
-    title 'LudoCue 源码分层与依赖方向'
+    title 'maker-ts 源码分层与依赖方向'
     include *
     autoLayout LeftRight
   }

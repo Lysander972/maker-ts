@@ -1,14 +1,14 @@
-LudoCue 工具链需求基线
-====================
+maker-ts 工具链需求基线
+======================
 
 以下条目以中性需求记录保留目标、范围、条件、约束和验收语义，并以 Sphinx-Needs Need 与字段、关系表达。
 
-.. feature:: LudoCue 工具链
+.. feature:: maker-ts 工具链
    :id: feat-maker-toolchain-1
    :status: approved
    :required_types: source
 
-   LudoCue 工具链提供基于 TypeScript 的游戏开发环境，具备项目脚手架、静态检查、编译和原生预览能力。
+   maker-ts 工具链提供基于 TypeScript 的游戏开发环境，具备项目脚手架、静态检查、编译和原生预览能力。
 
    Comment:
    这同时也是一个工程实践项目。有关效率和质量的结论以实际 Maker 任务的测量结果及留存证据为依据。
@@ -24,37 +24,37 @@ LudoCue 工具链需求基线
    Rationale:
    Agent 和开发者需要通过 CLI 与结构化输出，从同一检查服务获取可直接采取行动的诊断信息。
 
-.. source:: ludocue init
+.. source:: maker-ts init
    :id: req-cli-init-1
    :status: approved
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `ludocue init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 声明与文档、规范驱动的工作流和 Agent Skills，然后退出。
+   `maker-ts init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 声明与文档、规范驱动的工作流和 Agent Skills，然后退出。
 
-.. source:: ludocue build
+.. source:: maker-ts build
    :id: req-cli-build-1
    :status: approved
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `ludocue build` 应将工作区编译一次，生成 Lua 和 Maker UI JSON，然后退出。编译可能会丢弃类型注解等 TypeScript 源码信息。生成的 Lua 应保持游戏行为，并使用正确的接收者和参数调用引擎 Lua API。
+   `maker-ts build` 应将工作区编译一次，生成 Lua 和 Maker UI JSON，然后退出。编译可能会丢弃类型注解等 TypeScript 源码信息。生成的 Lua 应保持游戏行为，并使用正确的接收者和参数调用引擎 Lua API。
 
-.. source:: ludocue preview
+.. source:: maker-ts preview
    :id: req-cli-preview-1
    :status: approved
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `ludocue preview` 应在 Maker Runtime 中运行编译产物，渲染一次预览，然后退出。
+   `maker-ts preview` 应在 Maker Runtime 中运行编译产物，渲染一次预览，然后退出。
 
-.. source:: ludocue dev
+.. source:: maker-ts dev
    :id: req-cli-dev-1
    :status: approved
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `ludocue dev` 应持续监视工作区文件，并在停止前自动重新构建发生变化的游戏源码。单次执行命令应能独立于此会话运行。
+   `maker-ts dev` 应持续监视工作区文件，并在停止前自动重新构建发生变化的游戏源码。单次执行命令应能独立于此会话运行。
 
 .. source:: SDK 同步
    :id: req-cli-sync-sdk-1
@@ -62,7 +62,7 @@ LudoCue 工具链需求基线
    :required_types: design, implementation, verification
    :implements: feat-maker-toolchain-1
 
-   `ludocue sync-sdk` 应从当前可用的 Maker Lua 声明中提取带版本的事实快照和 TypeScript 声明。
+   `maker-ts sync-sdk` 应从当前可用的 Maker Lua 声明中提取带版本的事实快照和 TypeScript 声明。
 
 .. source:: 现有 UI 导入
    :id: req-cli-import-ui-1
@@ -70,7 +70,7 @@ LudoCue 工具链需求基线
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `ludocue import` 应导入受支持的现有 `.ui.json` 布局并保留稳定的节点标识；对于不支持的结构，应报告其源码位置。
+   `maker-ts import` 应导入受支持的现有 `.ui.json` 布局并保留稳定的节点标识；对于不支持的结构，应报告其源码位置。
 
 .. source:: 运行时验证
    :id: req-cli-verify-1
@@ -78,7 +78,7 @@ LudoCue 工具链需求基线
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `ludocue verify` 应运行指定的 Maker 工作区，返回运行时断言和带源码位置的失败信息，并在需要时记录截图和版本证据。
+   `maker-ts verify` 应运行指定的 Maker 工作区，返回运行时断言和带源码位置的失败信息，并在需要时记录截图和版本证据。
 
 .. source:: 分层工具链
    :id: req-layered-toolchain-1
@@ -200,7 +200,7 @@ LudoCue 工具链需求基线
    :required_types: interpretation
    :implements: feat-maker-toolchain-1
 
-   LudoCue 仓库应长期保存一组真实的 TypeScript 小游戏工程，作为本项目的测试数据。优先通过这些工程证明游戏能从源码构建并在 Maker Runtime 中跑通，同时证明编译产物正确访问底层 Maker API。
+   maker-ts 仓库应长期保存一组真实的 TypeScript 小游戏工程，作为本项目的测试数据。优先通过这些工程证明游戏能从源码构建并在 Maker Runtime 中跑通，同时证明编译产物正确访问底层 Maker API。
 
    首批交付 2048、贪吃蛇、俄罗斯方块玩法和数独四个可实际运行的简易示例。每个示例都应有完整玩法和可操作的完整界面。
 
@@ -218,7 +218,7 @@ LudoCue 工具链需求基线
    :status: proposed
    :implements: interpretation-ts-game-examples, dsn-typescript-lua-translation, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
 
-   在 LudoCue 工作区的 test/games/ 下按游戏保存独立的 TS 游戏工程、必要资源、初始状态、操作序列与预期结果。测试在临时副本中执行正常构建，核对生成的 Lua 调用，并通过 TS 验收入口在 Maker Runtime 中操作游戏。按案例记录源码和产物版本、断言、日志与截图。仓库中的案例不依赖预置 Lua 玩法脚本。
+   在 maker-ts 工作区的 test/games/ 下按游戏保存独立的 TS 游戏工程、必要资源、初始状态、操作序列与预期结果。测试在临时副本中执行正常构建，核对生成的 Lua 调用，并通过 TS 验收入口在 Maker Runtime 中操作游戏。按案例记录源码和产物版本、断言、日志与截图。仓库中的案例不依赖预置 Lua 玩法脚本。
 
    首批候选场景：
 
@@ -874,7 +874,7 @@ Maker 声明与自包含初始化
 
    TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，分别收集 Lua 和源码映射。BuildCommand 将两者原样写入 scripts 目录。
 
-   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 ludocue build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
+   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
 .. verification:: 从 Lua 产物行号追溯 TypeScript
    :id: verification-lua-source-map
@@ -905,14 +905,14 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-maker-c4-architecture-source, req-layered-toolchain-1
 
-   build、check、init、sync-sdk 和 architecture 都从 bin/ludocue.ts 进入并由 Main 路由，不新增旁路启动脚本。LikeC4 C4 图定义源码容器、层级和允许依赖。架构自检解析图并对照 TypeScript 实际模块依赖，容器归属和依赖关系均由该图推导。
+   build、check、init、sync-sdk 和 architecture 都从 bin/maker-ts.ts 进入并由 Main 路由，不新增旁路启动脚本。LikeC4 C4 图定义源码容器、层级和允许依赖。架构自检解析图并对照 TypeScript 实际模块依赖，容器归属和依赖关系均由该图推导。
 
 .. design:: LikeC4 源码分层图与依赖边自检
    :id: dsn-maker-c4-architecture
    :status: approved
    :implements: interpretation-maker-c4-architecture, dsn-maker-modular-architecture-1, req-maker-c4-architecture-source
 
-   `architecture/model.c4` 是源码模块归属、唯一 CLI 入口和允许跨层依赖的唯一基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施容器，并以层标签排列视图。`check:architecture` 仍通过 `bin/ludocue.ts architecture` 启动；检查器解析 LikeC4 模型并核对项目 `bin` 唯一指向图中 `cliEntry`，随后要求每个 src 文件恰好归属一个容器、每个容器路径命中实际源码，并要求模型依赖边与 TypeScript 导入边一致。
+   `architecture/model.c4` 是源码模块归属、唯一 CLI 入口和允许跨层依赖的唯一基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施容器，并以层标签排列视图。`check:architecture` 仍通过 `bin/maker-ts.ts architecture` 启动；检查器解析 LikeC4 模型并核对项目 `bin` 唯一指向图中 `cliEntry`，随后要求每个 src 文件恰好归属一个容器、每个容器路径命中实际源码，并要求模型依赖边与 TypeScript 导入边一致。
 
 .. implementation:: 单一 CLI 分发和 C4 架构检查
    :id: impl-maker-c4-architecture
@@ -964,7 +964,7 @@ UI 双向转换
    :status: active
    :implements: dsn-tsx-ui-json-lossless, dsn-maker-workspace-mapping-1
 
-   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/ludocue.ts`` 分派初始化、编译和导入。
+   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-ts.ts`` 分派初始化、编译和导入。
 
 .. verification:: UI 转译往返保持契约信息
    :id: verification-tsx-ui-json-roundtrip

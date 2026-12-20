@@ -1,5 +1,5 @@
 {
-  "name": "ludocue",
+  "name": "maker-ts",
   "version": "0.1.0",
   "private": true,
   "devEngines": {
@@ -11,7 +11,7 @@
   },
   "type": "module",
   "bin": {
-    "ludocue": "bin/ludocue.ts"
+    "maker-ts": "bin/maker-ts.ts"
   },
   "engines": {
     "node": ">=24.11.1"
@@ -19,14 +19,16 @@
   "scripts": {
     "postinstall": "node --import=tsx bin/prepare-games.ts",
     "games:prepare": "node --import=tsx bin/prepare-games.ts",
+    "build:aot": "bun compile bin/maker-ts.ts --root . --asset templates/game --asset GLOSSARY.toml --asset .githooks/check-index.ts --asset workspaces/build-artifacts.bundle --asset src/sdk/facts --asset src/sdk/maker-facts.ts --asset src/sdk/maker-sdk.lock.json --asset src/sdk/MakerApiFacts.ts --asset src/sdk/TypeScriptDeclarationSerializer.ts --asset src/sdk/ApiReference.ts --asset src/cli --asset src/compiler --asset src/infrastructure --asset src/inspection --asset node_modules/typescript/lib --asset node_modules/typescript-to-lua/dist/lualib/universal --outfile _build/maker-ts",
     "format": "prettier --write",
-    "check": "node bin/ludocue.ts check",
-    "check:architecture": "node bin/ludocue.ts architecture",
-    "sync-sdk": "node bin/ludocue.ts sync-sdk",
+    "check": "node bin/maker-ts.ts check",
+    "check:architecture": "node bin/maker-ts.ts architecture",
+    "sync-sdk": "node bin/maker-ts.ts sync-sdk",
     "sync-ui": "node --import=tsx bin/sync-ui.ts",
     "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
     "requirements:audit": "pnpm run requirements:build",
     "test": "node --import=tsx --test test/*.test.ts",
+    "test:aot": "node --import=tsx --test test/aot.ts",
     "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=tsx --test test/author-flow.test.ts",
     "hooks:install": "git config --local core.hooksPath .githooks",

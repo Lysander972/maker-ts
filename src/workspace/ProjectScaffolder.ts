@@ -26,7 +26,7 @@ export class ProjectScaffolder {
       '.gitignore',
       '.gitattributes',
       '.github/workflows/check.yml',
-      'bin/ludocue.ts',
+      'bin/maker-ts.ts',
       '.githooks/pre-commit',
       '.gitmodules',
       'tsconfig.json',

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join, relative, resolve } from 'node:path'
 import {
   MakerApiKind,
   MakerInvocation,
@@ -10,9 +9,8 @@ import {
 } from './MakerApiFacts.ts'
 // @need implementation: impl-sdk-init-maker
 export class LuaDeclarationAnalyzer {
-  private readonly root: string = fileURLToPath(
-    new URL('../../workspaces/maker-empty-sdk/', import.meta.url),
-  )
+  // @need implementation: impl-bun-aot
+  private readonly root: string = resolve('workspaces/maker-empty-sdk')
   public analyze(): MakerApiFacts {
     const entries: MakerApiEntry[] = []
     const directory: string = join(this.root, '.emmylua')
