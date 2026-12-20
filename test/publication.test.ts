@@ -82,6 +82,29 @@ test('roblox-ts and maker-ts show the source example and each platform output', 
 })
 
 // @need verification: verification-public-site
+test('the editing study reports first writes separately from all source edits', () => {
+  const page = readFileSync('docs/index.html', 'utf8')
+  const section = page.split('id="research">')[1]!.split('</section>')[0]!
+  const cells = section
+    .split('<td>')
+    .slice(1)
+    .map((cell) => cell.split('</td>')[0])
+  assert.deepEqual(cells, [
+    'TypeScript',
+    '100%',
+    '78 / 78',
+    '150 / 150',
+    'JavaScript',
+    '100%',
+    '72 / 72',
+    '133 / 133',
+  ])
+  assert.ok(section.includes('2604.00239v1#S4.T3'))
+  assert.ok(section.includes('static-typing/claude-code-lsp/runs/'))
+  assert.ok(section.includes('getSyntacticDiagnostics'))
+})
+
+// @need verification: verification-public-site
 test('before, failed click and fixed click have distinct Runtime captures', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const frames = html
