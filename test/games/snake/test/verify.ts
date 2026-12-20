@@ -1,7 +1,9 @@
+import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
 import { log, LOG_INFO, SubscribeToEvent } from 'maker'
 // @need verification: verification-ts-game-cases
 
+// @need verification: GAME_SNAKE_TEST
 export class Game {
   private static touch(x: number, y: number): MakerPointerEvent {
     return {
@@ -22,6 +24,47 @@ export class Game {
   private constructor() {}
   public static start(): void {
     const view: ReturnType<typeof Demo.start> = Demo.start()
+    const surface = view.page.Find('surface').props
+    const width = Number(surface.width)
+    const height = Number(surface.height)
+    for (const panel of [
+      surface,
+      view.page.Find('heading').props,
+      view.page.Find('actions').props,
+      view.page.Find('hint').props,
+    ]) {
+      if (
+        Number(panel.left) < 0 ||
+        Number(panel.top) < 0 ||
+        Number(panel.left) + Number(panel.width) > UI.GetWidth() ||
+        Number(panel.top) + Number(panel.height) > UI.GetHeight()
+      )
+        throw new Error('控件超出视口')
+    }
+    if (Math.min(width, height) < Math.min(UI.GetWidth(), UI.GetHeight()) * 0.48)
+      throw new Error('棋盘过小')
+    const cells = view.cells
+    if (cells.length !== 144) throw new Error('格数错误')
+    let first: number = 0
+    cells.forEach((cell: MakerRuntimeWidget, index: number): void => {
+      const props = cell.props
+      const size = Number(props.width)
+      if (index === 0) first = size
+      if (
+        size !== first ||
+        size !== Number(props.height) ||
+        Number(props.left) < 0 ||
+        Number(props.top) < 0 ||
+        Number(props.left) + size > width ||
+        Number(props.top) + size > height
+      )
+        throw new Error('格子尺寸或边界错误')
+      const column = index % 12
+      const row = Math.floor(index / 12)
+      const pitch = first + 3
+      if (Number(props.left) !== 8 + column * pitch || Number(props.top) !== 8 + row * pitch)
+        throw new Error('行列不对齐')
+    })
     const pad: MakerRuntimeWidget = view.page.Find('pad')
     const original: string = view.page.Find('hint').GetText()
     view.down(Game.touch(100, 100), pad)

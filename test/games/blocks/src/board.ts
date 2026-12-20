@@ -22,7 +22,7 @@ export class Board {
   }
   public message(): string {
     if (this.over) return '堆到顶了，点重开再试'
-    return this.active ? '滑动平移，点按旋转，下滑落下' : '点开始后滑动平移，点按旋转'
+    return this.active ? '按住拖动 · 轻点旋转' : '横拖平移 · 下拖加速'
   }
   public playing(): boolean {
     return this.active
@@ -39,6 +39,11 @@ export class Board {
       (p: number): boolean =>
         x + (p % 8) >= 0 && x + (p % 8) < 8 && this.field[p + x + y * 8] === 0,
     )
+  }
+  public landing(): number[] {
+    let row: number = this.y
+    while (this.fits(this.x, row + 1, this.shape)) row++
+    return this.shape.map((p: number): number => p + this.x + row * 8)
   }
   public slide(dx: number): void {
     if (this.active && this.fits(this.x + dx, this.y, this.shape)) this.x += dx
@@ -81,7 +86,7 @@ export class Board {
     this.lock()
   }
   public color(i: number): string {
-    const palette: string[] = ['#342b52', '#f9bc68', '#64e1e3', '#f28bb4', '#be9aff', '#85dc94']
+    const palette: string[] = ['#1c2340', '#f9bc68', '#64e1e3', '#f28bb4', '#be9aff', '#85dc94']
     const key: number = this.positions().includes(i) ? this.kind + 1 : Number(this.field[i])
     return String(palette[key])
   }

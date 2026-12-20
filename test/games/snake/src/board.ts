@@ -13,7 +13,7 @@ export class Board {
   }
   public message(): string {
     if (this.end !== '') return this.end
-    return this.active ? '吃掉红果，避开墙和蛇身' : '滑动或方向键出发'
+    return this.active ? '吃红果，避开墙和蛇身' : '滑动或用方向键转向'
   }
   public toggle(): void {
     if (this.end === '') this.active = !this.active

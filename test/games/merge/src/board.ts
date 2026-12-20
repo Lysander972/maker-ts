@@ -1,5 +1,15 @@
 // @need implementation: impl-ts-game-cases
+export interface Motion {
+  readonly from: number
+  readonly to: number
+}
 export class Board {
+  public readonly motions: Motion[] = []
+  public readonly merged: number[] = []
+  private spawnIndex: number = -1
+  public get spawned(): number {
+    return this.spawnIndex
+  }
   private score: number = 0
   private end: string = ''
   public constructor(
@@ -12,31 +22,34 @@ export class Board {
     return '得分  ' + String(this.score)
   }
   public message(): string {
-    return this.end === '' ? '滑动或方向键移动，合成 2048' : this.end
+    return this.end === '' ? '滑动或用方向键合并数字' : this.end
   }
   private line(start: number, stride: number): boolean {
-    const line: number[] = []
+    const sources: number[] = []
     for (let i: number = 0; i < 4; i++) {
-      const v: number = this.value(start + i * stride)
-      if (v > 0) line.push(v)
-    }
-    const merged: number[] = []
-    for (let k: number = 0; k < line.length; k++) {
-      let v: number = Number(line[k])
-      if (v === line[k + 1]) {
-        v *= 2
-        this.score += v
-        k++
-      }
-      merged.push(v)
+      const index: number = start + i * stride
+      if (this.value(index) > 0) sources.push(index)
     }
     let changed: boolean = false
-    for (let j: number = 0; j < 4; j++) {
-      const value: number = j < merged.length ? Number(merged[j]) : 0
-      const index: number = start + j * stride
-      if (value !== this.value(index)) changed = true
-      this.tiles[index] = value
+    let count: number = 0
+    for (let k: number = 0; k < sources.length; k++) {
+      const from: number = Number(sources[k])
+      const to: number = start + count * stride
+      let value: number = this.value(from)
+      this.motions.push({ from, to })
+      if (from !== to) changed = true
+      if (k + 1 < sources.length && this.value(Number(sources[k + 1])) === value) {
+        k++
+        this.motions.push({ from: Number(sources[k]), to })
+        this.merged.push(to)
+        value *= 2
+        this.score += value
+        changed = true
+      }
+      this.tiles[to] = value
+      count++
     }
+    for (let j: number = count; j < 4; j++) this.tiles[start + j * stride] = 0
     return changed
   }
   private movesLeft(): boolean {
@@ -47,6 +60,9 @@ export class Board {
     return false
   }
   public move(direction: number): void {
+    this.motions.length = 0
+    this.merged.length = 0
+    this.spawnIndex = -1
     if (this.end !== '') return
     const step: number = Math.abs(direction)
     let moved: boolean = false
@@ -63,6 +79,7 @@ export class Board {
     for (let i: number = 0; i < 16; i++) if (this.value(i) === 0) empty.push(i)
     const slot: number = Math.floor(Math.random() * empty.length)
     const index: number = Number(empty[slot])
+    this.spawnIndex = index
     this.tiles[index] = Math.random() < 0.9 ? 2 : 4
   }
   public color(i: number): string {

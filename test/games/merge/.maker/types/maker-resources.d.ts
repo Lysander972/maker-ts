@@ -3,9 +3,12 @@ declare module 'maker/assets' {
   }
 }
 interface MakerPageNodes {
+readonly "heading": MakerRuntimeWidget
 readonly "stats": MakerRuntimeLabel
 readonly "hint": MakerRuntimeLabel
+readonly "surface": MakerRuntimeWidget
 readonly "grid": MakerRuntimeWidget
 readonly "pad": MakerRuntimeWidget
+readonly "actions": MakerRuntimeWidget
 readonly "reset": MakerRuntimeButton
 }

@@ -10,62 +10,91 @@ interface Props {
 
 export default function Screen({ down, up, toggle, reset }: Props) {
   return (
-    <Panel
-      width="100%"
-      height="100%"
-      flexDirection="column"
-      alignItems="center"
-      gap={10}
-      backgroundColor="#10332f"
-    >
-      <Panel width={296} flexDirection="row" alignItems="center" justifyContent="space-between">
-        <Label text="贪吃蛇" fontWeight="bold" fontSize={30} fontColor="#e2ffef" />
-        <Label id="stats" fontSize={18} fontColor="#97edab" />
+    <Panel width="100%" height="100%" backgroundColor="#0b2928">
+      <Panel
+        id="heading"
+        position="absolute"
+        height={58}
+        flexDirection="row"
+        alignItems="center"
+        justifyContent="space-between"
+      >
+        <Label
+          text="青果贪吃蛇"
+          fontWeight="bold"
+          fontSize={28}
+          fontColor="#efffec"
+          padding={0}
+          lineHeight={1}
+        />
+        <Label
+          id="stats"
+          minWidth={100}
+          height={42}
+          padding={0}
+          textAlign="center"
+          verticalAlign="middle"
+          borderRadius={13}
+          backgroundColor="#1a433d"
+          fontSize={16}
+          fontWeight="bold"
+          fontColor="#efffec"
+        />
       </Panel>
-      <Label id="hint" fontSize={15} fontColor="#e2ffef" />
-      <Panel flexGrow={1} width="100%" alignItems="center" justifyContent="center">
-        <Panel width="100%" aspectRatio={1} maxHeight="100%">
-          <Panel
-            id="grid"
-            width="100%"
-            height="100%"
-            backgroundColor="#123a34"
-            borderRadius={14}
-            padding={6}
-            flexDirection="column"
-            gap={2}
-          />
-          <Panel
-            id="pad"
-            position="absolute"
-            left={0}
-            top={0}
-            width="100%"
-            height="100%"
-            backgroundColor="#ffffff00"
-            onPointerDown={down}
-            onPointerUp={up}
-          />
-        </Panel>
+      <Label
+        id="hint"
+        position="absolute"
+        height={36}
+        padding={0}
+        textAlign="center"
+        verticalAlign="middle"
+        fontSize={15}
+        fontColor="#abdbcf"
+      />
+      <Panel id="surface" position="absolute" borderRadius={16} backgroundColor="#103632">
+        <Panel id="grid" position="absolute" left={0} top={0} width="100%" height="100%" />
+        <Panel
+          id="pad"
+          position="absolute"
+          left={0}
+          top={0}
+          width="100%"
+          height="100%"
+          backgroundColor="#ffffff00"
+          onPointerDown={down}
+          onPointerUp={up}
+        />
       </Panel>
-      <Panel flexDirection="row" gap={8}>
+
+      <Panel id="actions" position="absolute" height={58} flexDirection="row" gap={12}>
         <Button
           id="play"
           text="开始"
-          width={140}
-          height={42}
-          backgroundColor="#97edab"
-          textColor="#10332f"
+          flexBasis={0}
+          flexGrow={1}
+          minWidth={0}
+          height="100%"
+          padding={0}
+          borderRadius={15}
+          backgroundColor="#baf17b"
+          textColor="#0b2928"
+          fontWeight="bold"
+          fontSize={18}
           onClick={toggle}
         />
         <Button
           id="reset"
           text="重开"
-          width={140}
-          height={42}
-          backgroundColor="#21564b"
-          borderColor="#97edab"
-          textColor="#97edab"
+          flexBasis={0}
+          flexGrow={1}
+          minWidth={0}
+          height="100%"
+          padding={0}
+          borderRadius={15}
+          backgroundColor="#214a43"
+          textColor="#efffec"
+          fontSize={18}
+          fontWeight="bold"
           onClick={reset}
         />
       </Panel>

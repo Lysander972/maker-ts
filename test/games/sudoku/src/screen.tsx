@@ -8,66 +8,80 @@ interface Props {
 
 export default function Screen({ erase, reset }: Props) {
   return (
-    <Panel
-      width="100%"
-      height="100%"
-      flexDirection="column"
-      alignItems="center"
-      gap={10}
-      backgroundColor="#edf3fc"
-    >
-      <Panel width={296} flexDirection="row" alignItems="center" justifyContent="space-between">
-        <Label text="数独" fontWeight="bold" fontSize={30} fontColor="#163c62" />
-        <Label id="stats" fontSize={18} fontColor="#2762ae" />
-      </Panel>
-      <Label id="hint" fontSize={15} fontColor="#163c62" />
+    <Panel width="100%" height="100%" backgroundColor="#edf4ff">
       <Panel
-        flexGrow={1}
-        flexBasis={0}
-        minHeight={0}
-        width="100%"
+        id="heading"
+        position="absolute"
+        height={58}
+        flexDirection="row"
         alignItems="center"
-        justifyContent="center"
+        justifyContent="space-between"
       >
-        <Panel
-          id="grid"
-          width="100%"
-          aspectRatio={1}
-          maxHeight="100%"
-          backgroundColor="#476786"
-          borderRadius={3}
-          padding={3}
-          flexDirection="column"
-          gap={1}
+        <Label
+          text="九宫数独"
+          fontWeight="bold"
+          fontSize={28}
+          fontColor="#132f56"
+          padding={0}
+          lineHeight={1}
+        />
+        <Label
+          id="stats"
+          minWidth={100}
+          height={42}
+          padding={0}
+          textAlign="center"
+          verticalAlign="middle"
+          borderRadius={13}
+          backgroundColor="#d6e7ff"
+          fontSize={16}
+          fontWeight="bold"
+          fontColor="#132f56"
         />
       </Panel>
-      <Panel
-        id="digits"
-        flexDirection="row"
-        flexWrap="wrap"
-        justifyContent="center"
-        width={296}
-        gap={6}
+      <Label
+        id="hint"
+        position="absolute"
+        height={36}
+        padding={0}
+        textAlign="center"
+        verticalAlign="middle"
+        fontSize={15}
+        fontColor="#496588"
       />
-      <Panel flexDirection="row" gap={8}>
+      <Panel id="surface" position="absolute" borderRadius={6} backgroundColor="#284c7a">
+        <Panel id="grid" position="absolute" left={0} top={0} width="100%" height="100%" />
+      </Panel>
+      <Panel id="digits" position="absolute" />
+      <Panel id="actions" position="absolute" height={58} flexDirection="row" gap={12}>
         <Button
           id="erase"
           text="擦除"
-          width={140}
-          height={42}
-          backgroundColor="#d5e6ff"
-          borderColor="#2762ae"
-          textColor="#2762ae"
+          flexBasis={0}
+          flexGrow={1}
+          minWidth={0}
+          height="100%"
+          padding={0}
+          borderRadius={15}
+          backgroundColor="#2664cb"
+          textColor="#ffffff"
+          fontWeight="bold"
+          fontSize={18}
           onClick={erase}
         />
         <Button
           id="reset"
           text="重开"
-          width={140}
-          height={42}
-          backgroundColor="#d5e6ff"
-          borderColor="#2762ae"
-          textColor="#2762ae"
+          flexBasis={0}
+          flexGrow={1}
+          minWidth={0}
+          height="100%"
+          padding={0}
+          borderRadius={15}
+          backgroundColor="#d8e6fc"
+          textColor="#132f56"
+          fontSize={18}
+          fontWeight="bold"
           onClick={reset}
         />
       </Panel>
