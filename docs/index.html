@@ -84,7 +84,7 @@
         align-items: center;
         gap: 14px;
         padding: 20px 0;
-        border-bottom: 1px solid #c2cde8;
+        margin-bottom: 32px;
         text-decoration: none;
       }
       .cases-link strong {
@@ -341,8 +341,7 @@
         font-size: 21px;
         margin: 0 0 9px;
       }
-      .story p,
-      .ending p {
+      .story p {
         max-width: 42em;
         font-size: 17px;
         line-height: 1.9;
@@ -469,10 +468,6 @@
       .story .evidence {
         margin-bottom: 0;
       }
-      .ending h2 {
-        margin: 0 0 14px;
-        font-size: clamp(26px, 3.1vw, 37px);
-      }
       footer img {
         vertical-align: middle;
         margin-right: 10px;
@@ -509,21 +504,6 @@
       }
       .evidence p {
         font-size: 16px;
-      }
-      .ending {
-        background: var(--ink);
-        color: white;
-        border-radius: 18px;
-        padding: clamp(24px, 4vw, 52px);
-        margin-bottom: 52px;
-      }
-      .ending h2 {
-        color: var(--gold);
-      }
-      .ending a {
-        display: inline-block;
-        margin-top: 20px;
-        color: white;
       }
       fieldset {
         min-inline-size: 0;
@@ -728,10 +708,6 @@
         }
         .cases td {
           font-size: 13px;
-        }
-        .ending {
-          padding: 24px 20px;
-          margin-bottom: 32px;
         }
         .compare {
           grid-template-columns: minmax(0, 1fr);
@@ -942,10 +918,10 @@
         <div>
           <h1>用 TypeScript 和 TSX<br />开发 TapTap Maker 游戏</h1>
           <p>
-            <strong>maker-ts</strong> 是给 AI 编程工具用的游戏开发工具链。你描述玩法，AI
-            写逻辑和界面。编辑器检查调用是否匹配，Maker 运行游戏，验证玩家实际看到的结果。
+            你描述玩法，AI 写逻辑和界面。<strong>maker-ts</strong>
+            在构建时检查事件名和参数类型，再把游戏交给 Maker 运行。
           </p>
-          <a href="#binding">跟着一个失灵的按钮查问题 ↓</a>
+          <a href="#binding">排查失灵的购买按钮 ↓</a>
         </div>
         <svg
           class="scene"
@@ -1015,25 +991,19 @@
         </svg>
       </div>
       <ol class="path" aria-label="maker-ts 工作原理">
+        <li><b>声明类型</b>用 TSX 声明按钮和事件，用 TypeScript 定义购买函数的参数。</li>
         <li>
-          <b>把规则写成类型</b>AI 用 TSX 声明控件与事件，用 TypeScript
-          定义游戏对象。编辑器能沿着类型找到跨文件的引用。
+          <b>检查并编译</b>事件名或参数不匹配时，诊断会指向源码。检查通过后，逻辑生成 Lua，布局生成
+          UI JSON。
         </li>
-        <li>
-          <b>构建时检查两边是否对得上</b>接口不匹配时，错误指向源码。通过检查后，maker-ts
-          把逻辑编译成 Lua，把布局转成标准 UI JSON。
-        </li>
-        <li>
-          <b>在 Maker 里验证行为</b>调用官方 CLI 启动
-          Runtime，用截图、日志和断言核对按钮、库存与购买结果。
-        </li>
+        <li><b>验证玩法</b>用官方 CLI 启动 Maker Runtime，通过截图、日志和断言核对购买结果。</li>
       </ol>
       <section class="story" id="binding">
         <div class="chapter-title"><span>简单案例</span>按钮排错</div>
-        <h2>做一家商店。按钮点了，为什么没反应？</h2>
+        <h2>点了购买按钮，为什么没反应？</h2>
         <p>
-          先做一个最小功能。货架上有一只背包，点一下 Buy，状态应该从 Available 变成 Purchased。AI
-          写好了 Lua 和 UI JSON，商店正常打开，点完按钮，背包却还在原地。
+          AI 用 Lua 和 UI JSON 写了一家商店。点击 Buy，背包状态应该从 Available 变成
+          Purchased，实际却没变。
         </p>
         <div class="compare photos">
           <figure>
@@ -1056,14 +1026,10 @@
           </figure>
         </div>
         <p class="trace">
-          <strong>Maker Runtime 1.43.0 实测</strong>　加载、初始化、运行三个阶段都通过了，错误数都是
-          0。运行时也没说哪个名字拼错了。
+          <strong>Maker Runtime 1.43.0 实测</strong>　加载、初始化和运行均未报错。
         </p>
-        <h3 class="subhead">第一反应：购买函数被执行了吗？</h3>
-        <p>
-          在点击入口和购买函数里各放一个计数器，再让
-          <code>buy</code> 打一行日志。上面两张图底部显示的就是这两个数。
-        </p>
+        <h3 class="subhead">购买函数执行了吗？</h3>
+        <p>分别统计按钮点击和购买回调的次数，并在 <code>buy</code> 中打印日志。</p>
         <div class="compare">
           <figure>
             <figcaption>probe.lua · 手写的点击测试</figcaption>
@@ -1090,12 +1056,8 @@
             <h3>只出现了点击日志</h3>
             <pre><code>[lua] INFO: Clicks: 1    Callbacks: 0</code></pre>
             <p>
-              测试已经调用了按钮的 <code>OnClick()</code>，但
-              <code>buy called</code> 一次都没出现。问题发生在按钮接收点击之后、进入购买函数之前。
-            </p>
-            <p>
-              再看传给 <code>UI.LoadJSON</code> 的表。Lua 里明明有
-              <code>purchase = buy</code>。那么，<strong>界面要找的也是 purchase 吗？</strong>
+              <code>OnClick()</code> 触发了，<code>buy</code> 却没执行。Lua 把函数绑定到
+              <code>purchase</code>，再看布局里写的名字。
             </p>
           </div>
         </div>
@@ -1125,18 +1087,16 @@
     click()
 <span class="key">end</span></code></pre>
           <p>
-            截图来自三次独立的本地运行，视口为 480 × 280，取第 504
-            帧。第一组停在点击前，第二组调用一次
-            <code>OnClick()</code
-            >，第三组只修正布局里的事件引用后再点一次。计数器记录的是程序触发的点击和实际回调次数。
+            三次运行均取 480 × 280 视口的第 504 帧，分别记录点击前、调用一次
+            <code>OnClick()</code> 后，以及修正事件名后再次点击的状态。
           </p>
         </details>
       </section>
       <section class="story" id="layout">
-        <h2>原来，布局里两个字母写反了</h2>
+        <h2>布局把 purchase 拼成了 purchsae</h2>
         <p>
-          对照同一张商店界面。标准 JSON 里的 <code>$purchase</code> 是一个按名字查找的占位符。TSX
-          里的 <code>purchase</code> 是一个已声明的函数参数。把两边的名字都拼错，看看会发生什么。
+          JSON 用 <code>$purchase</code> 按名称查找回调，TSX 直接引用函数参数
+          <code>purchase</code>。
         </p>
         <fieldset>
           <legend>切换布局中的回调名</legend>
@@ -1146,7 +1106,7 @@
             name="spelling"
           />
           <div class="control">
-            <strong>同一布局，标准 JSON 37 行，TSX 连同类型声明 21 行</strong>
+            <strong>切换回调名，对比两种布局</strong>
             <div class="switch">
               <label for="typo">拼错名称</label><label for="fix">修正拼写</label>
             </div>
@@ -1198,9 +1158,8 @@
                 <div class="broken">
                   <div class="state">JSON 解析成功，回调被跳过</div>
                   <p>
-                    字符串 <code>"$purchsae"</code> 完全符合 JSON
-                    语法。加载器找不到同名函数，也没有默认值，就跳过了
-                    <code>onClick</code>。按钮依旧可见。
+                    <code>"$purchsae"</code>
+                    是合法字符串。加载器找不到对应函数，按钮仍然可见，点击却无效。
                   </p>
                 </div>
                 <div class="fixed">
@@ -1244,10 +1203,7 @@
                     <b>shop.tsx · 第 18 行，第 68 列</b>
                     <p lang="en">Cannot find name 'purchsae'. Did you mean 'purchase'?</p>
                   </div>
-                  <p>
-                    TSX 的语法也能通过。TypeScript 语言服务在核对标识符时发现，当前作用域里只有
-                    <code>purchase</code>。AI 在启动游戏前就能定位错误。
-                  </p>
+                  <p>编辑器在启动游戏前就能指出拼错的参数名。</p>
                 </div>
                 <div class="fixed">
                   <div class="state">0 条语义诊断</div>
@@ -1259,11 +1215,8 @@
         </fieldset>
         <div class="explain repair">
           <div>
-            <h3>两个字母换回来，再点一下</h3>
-            <p>
-              保持 Lua 不变，把布局中的 <code>$purchsae</code> 改回
-              <code>$purchase</code>。这次状态变成了 Purchased。
-            </p>
+            <h3>修正后，购买成功</h3>
+            <p>只把布局里的 <code>$purchsae</code> 改回 <code>$purchase</code>，再点一次 Buy。</p>
             <div class="trace">
               <code>[lua] INFO: buy called</code><code>[lua] INFO: Clicks: 1　Callbacks: 1</code>
             </div>
@@ -1275,15 +1228,14 @@
               width="480"
               height="280"
             />
-            <figcaption>修正后的本地实测</figcaption>
+            <figcaption>点击后 · Purchased</figcaption>
           </figure>
         </div>
         <details>
           <summary>怎样比较行数？TS 入口如何绑定页面？</summary>
           <p>
-            两份布局分别编写，按仓库格式化规则排版，去掉空行和注释。TSX 的标签树占 13
-            行，包含导入、类型和函数共 21 行。标准 JSON 占 37 行。这个例子少写了 16
-            行，行数会随排版而变。
+            两份布局独立编写，格式化后排除空行和注释。TSX 的标签树占 13 行，加上导入、类型和函数共
+            21 行，比标准 JSON 少 16 行。
           </p>
           <pre><code id="ts-entry"><span class="key">import</span> { UI } <span class="key">from</span> 'maker/ui'
 <span class="key">import</span> { log, LOG_INFO } <span class="key">from</span> 'maker'
@@ -1307,25 +1259,23 @@
   }
 }</code></pre>
           <p>
-            如果布局引用改对了，但 AI 修改入口时又把 <code>purchase</code> 写成
-            <code>purchsae</code>，<code>UI.LoadJSON</code> 会从页面推导出合法的绑定名，在调用处报告
-            TS2561。
+            如果拼错的是入口里的 <code>purchase</code>，<code>UI.LoadJSON</code>
+            会根据页面参数在调用处报告 TS2561。
           </p>
         </details>
         <p class="takeaway">
-          一次拼写错误只要改两个字母。麻烦的是，AI
-          下一次改名时可能更新了一个文件，却漏了另一个。语言服务能提前指出两处约定已经对不上。否则，有些问题要等运行时才报错，像这个按钮一样静默失效的问题，第一条反馈可能就来自玩家。
+          AI
+          改了事件名却漏改调用处，类型检查能标出旧名字。像这样不报错的按钮故障，可能直到玩家点击才会暴露。
         </p>
       </section>
       <section class="story" id="store">
         <div class="chapter-title"><span>复杂案例</span>混合支付</div>
-        <h2>如果背包多了三种获取方式呢？</h2>
+        <h2>同一个背包，怎样避免免费领取时扣钱？</h2>
         <p>
-          现在，背包可以花 30 金币购买、用 1 张券兑换、免费领一次，或者用 20 金币和 1
-          张券组合购买。四种方式共享库存，各自限购。AI
-          既要把规则写对，还要保证下次改活动时，免费领取不会被误配成收费。
+          背包可以花 30 金币购买、用 1 张券兑换、免费领一次，或用 20 金币加 1
+          张券购买。四种方式共享库存，各自限购。
         </p>
-        <h3 class="subhead">让类型直接表达「这件商品不能收券」</h3>
+        <h3 class="subhead">用类型限定可收取的货币</h3>
         <div class="compare">
           <figure>
             <figcaption>TypeScript · 自定义每种方式能收什么</figcaption>
@@ -1346,13 +1296,10 @@
           <div class="aside">
             <h3>同一个 Offer，四种约定</h3>
             <p>
-              <code>Offer&lt;number, 0&gt;</code> 允许设置金币价格，但券的数量只能是数字
-              <strong>0</strong>。免费领取用 <code>Offer&lt;0, 0&gt;</code>，两项都锁定为零。
+              <code>Offer&lt;number, 0&gt;</code> 只收金币。免费领取用
+              <code>Offer&lt;0, 0&gt;</code>，金币和券都必须为零。
             </p>
-            <p>
-              这里的 <code>0</code> 是字面量类型。把免费领取的金币价格从 0 改成
-              1，两者都是数字，编译器仍然会指出错误。
-            </p>
+            <p>这里的 <code>0</code> 是字面量类型。把免费商品的价格填成 1 金币，编辑器就会报错。</p>
             <div class="trace">
               <code>gift: { coins: 1, vouchers: 0, … }</code
               ><code>TS2322 · Type '1' is not assignable to type '0'.</code>
@@ -1360,8 +1307,8 @@
           </div>
         </div>
         <p>
-          再看 <code>Shop</code>。每个实例保存自己的商品限额和玩家余额。<code>keyof Catalog</code>
-          自动得到四个合法入口名，新增一种方式只需更新目录和对应数据，购买方法的参数就跟着变化。
+          <code>Shop</code> 保存限额和余额。<code>keyof Catalog</code>
+          从商品目录推导购买方法接受的参数，目录新增选项时，参数类型随之更新。
         </p>
         <div class="compare">
           <figure>
@@ -1401,11 +1348,10 @@ Shop.__index = Shop
 <span class="key">end</span></code></pre>
           </figure>
         </div>
-        <h3 class="subhead">Lua 怎样在玩家点击前发现同一批错误？</h3>
+        <h3 class="subhead">Lua 如何检查同一组规则？</h3>
         <p>
-          Lua
-          也能用对象封装状态，表的键和值可以自由组织。这份原生实现用一张允许收费的货币表，在加载商店时检查每个配置。这样给免费商品误填
-          1 金币时，测试同样能提前失败。
+          手写 Lua 用一张表列出每种方式允许收取的货币，加载商店时由
+          <code>checkOffers</code> 逐项核对。
         </p>
         <div class="compare">
           <figure>
@@ -1432,11 +1378,8 @@ Shop.__index = Shop
 checkOffers(catalog())</code></pre>
           </figure>
           <div class="aside">
-            <h3>分别植入 10 个错误</h3>
-            <p>
-              每次从正确版本出发，只改一处。两边都发现了全部 10 个错误。TypeScript
-              在编辑时给出诊断，Lua 在 Maker 加载模块时触发断言。
-            </p>
+            <h3>两份实现都发现了 10 个错误</h3>
+            <p>每次只改错一处。TypeScript 在编辑时给出诊断，Lua 在 Maker 加载模块时触发断言。</p>
             <table class="ledger cases">
               <caption>
                 每格为发现数 / 植入数
@@ -1471,17 +1414,12 @@ checkOffers(catalog())</code></pre>
                 </tr>
               </tbody>
             </table>
-            <p>
-              区别在于谁负责逐项检查。TS 直接复用编辑器和编译器的类型检查，Lua 这边要维护
-              <code>checkOffers</code> 里的遍历和判断。
-            </p>
           </div>
         </div>
-        <h3 class="subhead">把检查拿走，只看一次购买</h3>
+        <h3 class="subhead">金币够了，少一张券会怎样？</h3>
         <p>
-          玩家有 20
-          金币，却没有券。两份实现都先查库存和限额，再查两种余额。任意一项不满足就直接返回，玩家仍有
-          20 金币。
+          两份实现都先查库存和限额，再查余额。玩家有 20 金币、0
+          张券时，混合支付失败，金币和库存保持不变。
         </p>
         <div class="compare">
           <figure>
@@ -1518,23 +1456,19 @@ checkOffers(catalog())</code></pre>
           </figure>
         </div>
         <p>
-          如果 AI 把混合支付的 20 写成 19 呢？这两个价格都符合
-          <code>number</code>。两边的配置检查都通过了。我们用同一批输入重跑，<strong
-            >44 笔交易的结果或状态发生变化，其中 4 笔原本不该成交。</strong
-          >
-          所以规格里的具体价格还需要行为测试来核对。
+          把混合支付的价格从 20 改成 19，两边的配置检查都能通过。用相同输入重跑，
+          <strong>44 笔交易的结果或状态发生变化，其中 4 笔原本不该成交。</strong>
         </p>
       </section>
       <section id="measurement" class="story">
         <h2>实现相同约束，TS 少写了多少？</h2>
         <p class="limit">
-          让 AI 按同一份商店规则分别写 TypeScript 和原生
-          Lua。两份源码都包含商品配置、对象初始化、购买、状态读取，以及在第一次购买前发现上面 10
-          种错误的约束。
+          AI 按同一份规则分别编写 TypeScript 和原生
+          Lua，包含商品配置、初始化、配置检查、购买和状态读取。
         </p>
         <table class="ledger cases">
           <caption>
-            完整商店模块 · 两份独立编写的源码
+            商店模块的代码量与认知复杂度
           </caption>
           <thead>
             <tr>
@@ -1572,9 +1506,8 @@ checkOffers(catalog())</code></pre>
           </tbody>
         </table>
         <p class="takeaway">
-          交易规则本身一样复杂。差距来自配置检查。TS
-          把哪些值可以出现写进类型，工具据此检查每一项。写 Lua 时，AI
-          还得把这种约定实现为可执行的判断。下一次调整规则，维护者也得读懂这些判断。
+          两个购买方法的认知复杂度都是 4 分。差距来自 Lua 的配置检查函数，TypeScript
+          用类型声明表达了同一组约束。
         </p>
         <details class="evidence">
           <summary>核对完整测量口径与两份源码</summary>
@@ -1583,19 +1516,12 @@ checkOffers(catalog())</code></pre>
               href="https://github.com/brandon-arrendondo/knots/releases/tag/v2.2.0"
               >Knots 2.2.0</a
             >
-            分别扫描两份作者源码，逐函数累加 <code>cognitive</code>。TS
-            的配置约束没有运行时检查函数，计入行数，控制流得分为零。两边构造和读取状态的函数都是 0
-            分，Lua 的 <code>checkOffers</code> 是 4 分。
+            逐函数累加 <code>cognitive</code>。类型声明计入行数，控制流得分为零。
           </p>
+          <p>去掉 Lua 的配置检查和货币表后，模块剩 31 行，认知复杂度合计为 4。</p>
           <p>
-            如果去掉 Lua 的配置检查和它使用的货币表，模块为 31 行，认知复杂度合计为
-            4。这个版本保留交易逻辑，同时失去了上述加载检查。
-          </p>
-          <p>
-            这里的 50% 是这对样本的静态分数差。<a href="https://arxiv.org/abs/2007.12520"
-              >Muñoz Barón 等人的研究</a
-            >发现，认知复杂度与理解耗时及主观评价相关。要知道人或 AI
-            实际节省多少时间，还需记录完成相同改动的耗时。
+            <a href="https://arxiv.org/abs/2007.12520">Muñoz Barón 等人的研究</a
+            >发现，认知复杂度与理解耗时及主观评价相关。
           </p>
           <div class="compare">
             <figure>
@@ -1710,12 +1636,10 @@ Shop.__index = Shop
             </figure>
           </div>
         </details>
-        <h3 class="subhead">同样的 432 笔交易，结果一致吗？</h3>
+        <h3 class="subhead">432 笔交易，结果逐项一致</h3>
         <p>
-          用 Node.js 执行 TS，用 Maker Runtime 直接执行手写 Lua。4 种支付方式 × 6 档金币 × 3 档券 ×
-          3 档库存，共 216 组。每组连续购买两次，<strong
-            >432 笔的返回文案、余额、券数、库存和剩余限额逐项一致。</strong
-          >
+          用 Node.js 执行 TS，用 Maker Runtime 执行手写 Lua。4 种支付方式 × 6 档金币 × 3 档券 × 3
+          档库存，共 216 组。每组连续购买两次，核对返回文案、余额、券数、库存和剩余限额。
         </p>
         <table class="ledger cases">
           <caption>
@@ -1760,95 +1684,77 @@ Shop.__index = Shop
           <summary>查看输入与实测分布</summary>
           <p>
             金币取 0、19、20、29、30、60，券和库存分别取 0、1、2。97 笔成功、188 笔售罄、26
-            笔限购、75 笔金币不足、46
-            笔缺券。每组都在同一个对象上发起两次购买。对照错价时只改混合支付价格，保留其余输入。
+            笔限购、75 笔金币不足、46 笔缺券。错价实验只改混合支付价格。
           </p>
         </details>
       </section>
       <section class="story benefits" id="benefits">
         <div class="chapter-title"><span>TS 的好处</span>减少遗漏</div>
-        <h2>用 TypeScript，下一次改需求能省下什么？</h2>
-        <p>
-          周末活动要上线了。你告诉 AI，“背包从每人免费领一次改成两次，商店和活动页共用这两次机会。”
-        </p>
-        <p>
-          在前面的商店里，真正要改的只有 <code>gift</code> 这一行。限额从 1 改成 2，金币和券都保持为
-          0。
-        </p>
+        <h2>周末活动改成每人免费领两次</h2>
+        <p>商店和活动页共用领取次数。把 <code>gift</code> 的 <code>limit</code> 从 1 改成 2。</p>
         <div class="trace">
           <code>gift: { coins: 0, vouchers: 0, limit: <strong>2</strong>, label: 'Claimed' }</code>
         </div>
         <dl>
           <div>
-            <dt>少找一遍调用点</dt>
+            <dt>跨文件改名</dt>
             <dd>
-              要是活动页还要把 <code>purchase</code> 改名为 <code>claim</code>，TSX
-              的事件声明能把按钮和加载页面的代码连起来。编辑器可以查找引用、跨文件重命名。漏改时，诊断会指向旧名字，省去<a
+              把 <code>purchase</code> 改成
+              <code>claim</code> 时，编辑器可以同步重命名按钮和入口里的引用。漏改时，诊断会指向<a
                 href="#layout"
-                >从点击日志反查布局</a
-              >的过程。
+                >旧事件名</a
+              >。
             </dd>
           </div>
           <div>
-            <dt>少记一条业务约定</dt>
+            <dt>保持免费</dt>
             <dd>
-              <code>Offer&lt;0, 0&gt;</code> 把“免费”写进了类型。即使 AI
-              从混合支付那一行复制了价格，编辑器也会标出错误。<code>keyof Catalog</code>
-              让购买方法直接使用目录中已有的名称，新增领取方式时无需再维护一份名称列表。
+              <code>Offer&lt;0, 0&gt;</code>
+              要求两种价格都为零。误填了混合支付的价格，编辑器会直接标出错误。
             </dd>
           </div>
           <div>
-            <dt>少改几处判断</dt>
+            <dt>共用限额</dt>
             <dd>
-              活动页和商店页共用一个 <code>Shop</code> 实例。两边都调用
-              <code>buy('gift')</code
-              >，剩余次数由这个对象管理。改限额只需改商品配置，两个按钮都沿用同一套判断。<a
+              两个页面都在同一个 <code>Shop</code> 实例上调用 <code>buy('gift')</code>，共用一份<a
                 href="#measurement"
-                >前面的实测</a
-              >也显示，TS 省下的代码主要来自配置检查。
+                >购买逻辑</a
+              >。
             </dd>
           </div>
         </dl>
         <p class="takeaway">
-          <strong>还要验证第三次点击。</strong> 设库存为 3，金币和券都是
-          0。分别从商店、活动页各领一次，再回到商店点第三次。预期前两次成功，第三次提示已限购，库存还剩
-          1 件。类型能保证免费，活动到底允许领几次，得用这条测试核对。
+          <strong>验证第三次点击。</strong>库存设为 3，金币和券都设为
+          0。从商店和活动页各领一次，再回商店领取。前两次应成功，第三次应提示已限购，库存还剩 1 件。
         </p>
-        <h3 id="roblox-ts">同样用 TypeScript 做游戏，Roblox 怎么做？</h3>
+        <h3 id="roblox-ts">Roblox 里的同类案例</h3>
         <p>
-          <a href="https://roblox-ts.com/">roblox-ts 官网的熔岩示例</a>里，角色碰到熔岩会受到 100
-          点伤害。代码先找出带有 <code>Lava</code> 标签的对象，用
-          <code>IsA('BasePart')</code> 确认它是实体部件，再监听 <code>Touched</code>。 这一步也让
-          TypeScript 知道部件有触碰事件，编辑器能补全回调参数。
+          在 <a href="https://roblox-ts.com/">roblox-ts 的熔岩示例</a>中，角色碰到熔岩会受到 100
+          点伤害。用 <code>IsA('BasePart')</code> 确认带有
+          <code>Lava</code> 标签的对象是实体部件后，TypeScript 就能识别它的
+          <code>Touched</code> 事件。
         </p>
         <dl>
           <div>
             <dt><a href="https://roblox-ts.com/docs/">roblox-ts</a></dt>
-            <dd>
-              用 Roblox API 的类型声明检查触碰事件和伤害参数，再把 TypeScript 编译成 Luau，交给
-              Roblox 运行。
-            </dd>
+            <dd>根据 Roblox API 声明检查触碰回调和伤害参数，把 TypeScript 编译成 Luau。</dd>
           </div>
           <div>
             <dt>maker-ts</dt>
             <dd>
-              商店按钮同样靠类型把事件和回调连起来。TypeScript 逻辑生成 Lua，TSX 布局生成
-              <code>.ui.json</code>，由 TapTap Maker 加载。
+              检查商店按钮和购买回调的绑定，将 TypeScript 编译成 Lua，将 TSX 转成
+              <code>.ui.json</code>。
             </dd>
           </div>
         </dl>
-        <p>
-          这些检查用到了项目里的类型。再往前一步，AI
-          最初是从哪里学会用类、泛型和回调写出这套商店的？
-        </p>
       </section>
       <section class="story" id="research">
         <div class="chapter-title"><span>高资源语言</span>训练语料</div>
         <div class="reading">
           <h2>为什么让 AI 用高资源语言写游戏？</h2>
           <p>
-            给商店增加一个购买入口，AI
-            要读懂类、回调和跨文件引用。训练语料里这类代码越丰富，模型就有越多机会学习这些写法。研究分别回答了两个问题。
+            给商店增加购买入口，AI
+            要读懂类、回调和跨文件引用。训练语料越丰富，模型接触这些写法的机会就越多。
           </p>
           <h3>TypeScript 的例子有多少？</h3>
           <p>
@@ -1857,12 +1763,10 @@ Shop.__index = Shop
             8，属于高资源语言。单独统计的 TSX 排第 18，Lua 排第 31，两者属于中资源语言。
           </p>
           <p>
-            在这批数据里，TypeScript 有 2,385 亿个 token，TSX 有 550 亿个，Lua 有 235 亿个。 单看
-            TypeScript，语料规模约为 Lua 的
-            <strong>10.1 倍</strong
-            >。这个数字描述的是公开样本量，具体模型会用哪些样本、各训练几次，取决于训练方案。
+            这批语料中，TypeScript 有 2,385 亿个 token，TSX 有 550 亿个，Lua 有 235 亿个。TypeScript
+            的样本量约为 Lua 的 <strong>10.1 倍</strong>。
           </p>
-          <h3>训练时多看一些，真的有用吗？</h3>
+          <h3>训练语料的配比如何影响结果？</h3>
           <p>
             <a href="https://proceedings.mlr.press/v202/orlanski23a.html"
               >Orlanski 等人（ICML 2023）</a
@@ -1872,33 +1776,18 @@ Shop.__index = Shop
           <p>
             <a href="https://aclanthology.org/2026.findings-acl.487/"
               >Yang 等人（ACL Findings 2026）</a
-            >还发现，语法相近的语言可以在联合训练中相互促进。JavaScript 与 TypeScript
-            就是其中一对。模型除了能从 TypeScript 样本中学习，也能利用两种语言共通的写法。
-          </p>
-          <p>
-            回到这家商店。模型可以从训练中学会常见的按钮写法，只有项目本身能告诉它，这里的事件叫
-            <code>purchase</code>，而且售价必须是数字。maker-ts
-            把这些信息交给编辑器和编译器，每次改动都能核对。
+            >发现，语法相近的语言可以在联合训练中相互促进，JavaScript 与 TypeScript 就是一例。
           </p>
         </div>
       </section>
       <a class="cases-link" href="./games.html">
-        <span>四个小游戏的 TypeScript、TSX 源码</span>
+        <span>四个小游戏的源码</span>
         <strong>看游戏案例 →</strong>
       </a>
-      <section class="ending">
-        <h2>下次让 AI 改商店时</h2>
-        <p>
-          把容易遗漏的约定交给类型检查，比如免费领取的两种价格必须为零。把玩家能观察到的结果写成测试，比如缺一张券时，背包、金币和库存都保持原状。
-        </p>
-        <a href="https://github.com/Lysander972/maker-ts#readme">看 maker-ts 如何验证游戏规则 ↗</a>
-      </section>
     </main>
     <footer>
-      <span
-        ><img src="./maker-ts.svg" width="29" height="29" alt="" />maker-ts · TapTap Maker
-        游戏开发工具链</span
-      ><a href="https://github.com/Lysander972/maker-ts">在 GitHub 查看 README</a>
+      <span><img src="./maker-ts.svg" width="29" height="29" alt="" />maker-ts</span>
+      <a href="https://github.com/Lysander972/maker-ts#readme">在 GitHub 查看 README</a>
     </footer>
     <script>
       const links = Array.from(document.querySelectorAll('.index-links a'))
