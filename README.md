@@ -1,4 +1,4 @@
-# LudoCue
+# <img src="docs/ludocue.svg" width="42" height="42" alt="" align="center"> LudoCue
 
 [查看 GitHub Pages 上的类型检查示例](https://lysander972.github.io/LudoCue/)
 
