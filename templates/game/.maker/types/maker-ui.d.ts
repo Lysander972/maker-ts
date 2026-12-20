@@ -55,6 +55,11 @@
 // Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
 // @need implementation: impl-author-types
 declare function MakerUI(): MakerUiPage
+// @need implementation: impl-author-projection
+type MakerAsset = string & { readonly __makerAsset: unique symbol }
+declare module 'maker/assets' {
+  export type Asset = MakerAsset
+}
 type MakerUiPage = string & { readonly __makerUiPage: unique symbol }
 type MakerLayout = (props: never) => MakerUiPage
 // 各候选页面都可能被加载，绑定对象须满足它们的全部参数。

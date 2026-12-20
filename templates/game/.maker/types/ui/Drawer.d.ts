@@ -56,7 +56,7 @@ interface MakerDrawerProps
   // ---@field headerBgColor? RGBAColor|string Header background color
   readonly headerBgColor?: readonly [number, number, number, number?] | string
   // ---@field headerBackgroundImage? string Header background image
-  readonly headerBackgroundImage?: string
+  readonly headerBackgroundImage?: MakerAsset
   // ---@field headerBackgroundImageOpacity? number Header background image opacity, 0-1
   readonly headerBackgroundImageOpacity?: number
   // ---@field titleTextColor? RGBAColor|string String header title text color

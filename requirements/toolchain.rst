@@ -1009,21 +1009,21 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   降低 AI 编写游戏时需要掌握的专用语法。使用函数组件、具名事件类型或直接函数签名、模块化 UI 类型、局部及回调类型推断。相对导入 TS 和 TSX 时可省略扩展名，资源支持默认导入。
+   降低 AI 编写游戏时需要掌握的专用语法。使用函数组件、具名事件类型或直接函数签名、模块化 UI 类型、局部及回调类型推断。相对导入 TS 和 TSX 时可省略扩展名。
 
 .. interpretation:: 由编译器处理 Maker 专有表示
    :id: interpretation-native-tsx
    :status: active
    :implements: req-native-tsx, req-tsx-event-references, req-static-tables-source
 
-   让源码、类型提示、工程检查、生成模板和导回页面使用相同写法。保留静态页面、按页事件检查和资源存在性校验。玩法逻辑和闭包在 TS 绑定，资源引用和页面函数在构建时解析。
+   让源码、类型提示、工程检查、生成模板和导回页面使用相同写法。保留静态页面、按页事件检查和资源白名单约束。玩法逻辑和闭包在 TS 绑定，资源引用和页面函数在构建时解析。
 
-.. design:: 函数组件、模块类型与静态资源导入
+.. design:: 函数组件、模块类型与静态资源表引用
    :id: dsn-native-tsx
    :status: approved
    :implements: interpretation-native-tsx, dsn-static-tables
 
-   游戏采用 Bundler 模块解析。maker/ui 提供控件、页面和处理器类型。页面函数只返回一个静态根节点，UI.LoadJSON 从参数类型推断处理器并保持 Lua 回调参数顺序。游戏检查允许局部变量和上下文回调推断。相对资源导入从 assets 或源码目录解析，产物沿用资源相对路径，冲突报错。页面导回根据构建记录恢复资源导入。
+   游戏采用 Bundler 模块解析。maker/ui 提供控件、页面和处理器类型。页面函数只返回一个静态根节点，UI.LoadJSON 从参数类型推断处理器并保持 Lua 回调参数顺序。游戏检查允许局部变量和上下文回调推断。TS 和 TSX 从 maker/assets 引用静态资源表。页面导回根据构建记录恢复表引用，保留同值的普通文本。
 
 .. interpretation:: 由页面类型约束事件绑定
    :id: interpretation-tsx-event-references
@@ -1066,7 +1066,7 @@ UI 双向转换
    :status: active
    :implements: impl-author-types
 
-   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对函数组件、补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。验证无扩展名导入、资源默认导入、错误路径和导回。商店示例用运行时断言核对回调接收者和购买结果。
+   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对函数组件、补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。验证无扩展名模块导入、静态资源表引用、错误路径和导回。商店示例用运行时断言核对回调接收者和购买结果。
 
 .. verification:: 真实工作区的页面和 API 导入
    :id: verification-author-types
@@ -1103,14 +1103,14 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   静态注册信息由程序生成，避免手工维护重复的注册实现。根据工程资源生成静态资源表并纳入支持文件。游戏 TS 通过资源表引用文件，禁止借助 Node 的 ``fs`` 等旁路读取。编译后 Lua 使用符合 Maker 规范的文件资源引用。
+   静态注册信息由程序生成，避免手工维护重复的注册实现。根据工程资源生成静态资源表并纳入支持文件。静态索引是文件资源白名单，必须优先按白名单约束引用。游戏 TS 和 TSX 通过资源表的静态成员引用文件，避免使用文件路径下标。文件名中的点与下划线，以及同名文件与目录必须可区分。禁止借助 Node 的 ``fs`` 等旁路读取。编译后 Lua 使用符合 Maker 规范的文件资源引用。
 
 .. interpretation:: 区分生成期资源扫描与游戏运行时引用
    :id: interpretation-static-tables
    :status: active
    :implements: req-static-tables-source, req-support-files-source
 
-   静态注册项和资源表分别从权威输入派生。文件枚举属于工具职责，作者代码中的资源引用可静态解析，生成的 Lua 不依赖 Node 文件系统。
+   静态注册项和资源表分别从权威输入派生。工具先枚举工程资源。作者源码不能通过导入文件扩大白名单，也不能靠手写或拼接路径绕过索引。按目录和文件逐级提供成员补全，成员只由原始路径和文件或目录的身份确定。重命名、删除或同一路径改换文件与目录后，旧引用报错，不能转指另一项。运行时从已登记的资源中选择。生成的 Lua 不依赖 Node 文件系统。
 
 .. design:: 从工程输入重建注册项和资源表
    :id: dsn-static-tables
@@ -1124,14 +1124,14 @@ UI 双向转换
    :status: approved
    :implements: dsn-static-tables, dsn-tsx-ui-json-lossless, dsn-support-files
 
-   工程根目录 assets 中的文件按相对路径投影。由同一清单生成 maker/assets 类型和 Lua 资源值。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建从 maker.json 恢复官方入口与 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
+   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建从 maker.json 恢复官方入口与 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
 
 .. implementation:: 支持文件与工程投影
    :id: impl-author-projection
    :status: active
    :implements: dsn-author-projection, dsn-native-tsx
 
-   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
+   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。StaticResources 按文件和目录分别编码，生成资源白名单及静态成员映射，TypeScriptToLuaCompiler 与 UiTsxCompiler 共用该清单。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
 
 .. verification:: 支持文件与投影回归
    :id: verification-author-projection
@@ -1139,6 +1139,13 @@ UI 双向转换
    :implements: impl-author-projection
 
    对照 SDK 来源和分块清单，验证生成项目同步、资源增删改名、注册调用、类型错误、初始化参数重放及目录重定向拒绝。
+
+.. verification:: 静态资源白名单
+   :id: verification-asset-whitelist
+   :status: active
+   :implements: impl-author-projection
+
+   验证成员补全、别名和下标拒绝。覆盖点与下划线、原始转义字符、数字开头、多点文件、无扩展名、目录同名及文件与目录双向替换。核对旧引用失效、其他成员稳定且增量构建保留无关文件。验证源码目录的文件及相对导入不能扩充索引，拒绝手写和拼接路径。核对已登记资源的动态选择、Lua 加载参数、UI JSON、复制结果和导回引用，保留同值文本。
 
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { applyUiPatches } from './maker-ui-patches.ts'
-import type { makerUiInput } from './maker-ui.ts'
+import { UiPatches } from './maker-ui-patches.ts'
+import type { MakerUiInput } from './maker-ui.ts'
 
 // @need verification: verification-author-types
 const root = 'workspaces/maker-empty-sdk/'
-export const raw: ReturnType<typeof makerUiInput> = JSON.parse(
+export const raw: ReturnType<typeof MakerUiInput.read> = JSON.parse(
   readFileSync(root + 'ui.json', 'utf8'),
 )
-export const input = applyUiPatches(raw)
+export const input = UiPatches.apply(raw)
 const layout = 'number | `${number}%` | "auto"'
 const color = 'string | readonly [number,number,number,number?]'
 const spacing = 'number | readonly [number,number] | readonly [number,number,number,number]'
@@ -46,117 +46,146 @@ const eventTables: Record<string, string> = {
   'TimePicker.value': 'MakerTime | undefined',
   'List.selected': 'string | number | readonly (string | number)[] | undefined',
 }
-function valueType(type: string): string {
-  if (type in kinds) return kinds[type]!
-  if (type.endsWith('[]')) return 'readonly ' + valueType(type.slice(0, -2)) + '[]'
-  if (type.includes('|')) return type.split('|').map(valueType).join(' | ')
-  if (type.startsWith('"')) return type
-  if (type.endsWith('?')) return valueType(type.slice(0, -1)) + ' | undefined'
-  if (type in input.components) {
-    if (type === 'Button' || type === 'Widget') return 'MakerRuntime' + type
-    return 'MakerRuntimeWidget & { readonly props: Maker' + type + 'Props }'
-  }
-  assert.ok(
-    type.replace('UI.', '').charAt(0).toUpperCase() === type.replace('UI.', '').charAt(0),
-    type,
-  )
-  return 'Maker' + type.replace('UI.', '')
-}
-function handler(name: string, line: string) {
-  const parameters = line
-    .split('fun(')[1]!
-    .split(')')[0]!
-    .split(', ')
-    .map((part) => {
-      const [key, type] = part.split(': ')
-      const mapped =
-        name + '.' + key in eventTables ? eventTables[name + '.' + key]! : valueType(type!)
-      return key + ': ' + mapped
-    })
-  return '(this:void, ' + parameters.join(',') + ') => void'
-}
-const containers = new Set([
-  'Card',
-  'Carousel',
-  'Drawer',
-  'Modal',
-  'Panel',
-  'Popover',
-  'SafeAreaView',
-  'ScrollView',
-  'SimpleGrid',
-])
-function projected(name: string) {
-  const props = new Map<string, string>()
-  const events = new Map<string, string>()
-  const required = new Set<string>()
-  const choices = new Map<string, Set<string>>()
-  const options = (key: string, values: string[]) => {
-    const all = new Set([...(choices.has(key) ? choices.get(key)! : []), ...values])
-    choices.set(key, all)
-    props.set(key, [...all].map((v) => JSON.stringify(v)).join(' | '))
-  }
-  for (const [key, kind] of Object.entries(name in input.schema ? input.schema[name]! : {})) {
-    if (Array.isArray(kind)) {
-      assert.ok(kind.length, name + '.' + key)
-      options(key, kind)
-    } else {
-      assert.ok(typeof kind === 'string' && kind in kinds, String(kind))
-      props.set(key, kinds[kind]!)
+export class UiContract {
+  private constructor() {}
+  private static valueType(type: string): string {
+    if (type in kinds) return kinds[type]!
+    if (type.endsWith('[]')) return 'readonly ' + UiContract.valueType(type.slice(0, -2)) + '[]'
+    if (type.includes('|')) return type.split('|').map(UiContract.valueType).join(' | ')
+    if (type.startsWith('"')) return type
+    if (type.endsWith('?')) return UiContract.valueType(type.slice(0, -1)) + ' | undefined'
+    if (type in input.components) {
+      if (type === 'Button' || type === 'Widget') return 'MakerRuntime' + type
+      return 'MakerRuntimeWidget & { readonly props: Maker' + type + 'Props }'
     }
-  }
-  for (const line of input.components[name]!) {
-    if (line.startsWith('[string] any')) continue
-    const [token, type] = line.split(' ') as [string, string]
-    const key = token.replace('?', '')
-    // Runtime objects and non-event functions cannot be represented in static UI JSON.
-    if (
-      ['Widget', 'Widget[]', 'Widget|fun(nvg:', 'InventoryManager', 'DragDropContext'].includes(
-        type,
-      )
+    assert.ok(
+      type.replace('UI.', '').charAt(0).toUpperCase() === type.replace('UI.', '').charAt(0),
+      type,
     )
-      continue
-    if (type.startsWith('fun(')) {
-      if (key.startsWith('on')) {
-        events.set(key, handler(name, line))
-        props.set(key, handler(name, line))
+    return 'Maker' + type.replace('UI.', '')
+  }
+  private static handler(name: string, line: string) {
+    const parameters = line
+      .split('fun(')[1]!
+      .split(')')[0]!
+      .split(', ')
+      .map((part) => {
+        const [key, type] = part.split(': ')
+        const mapped =
+          name + '.' + key in eventTables
+            ? eventTables[name + '.' + key]!
+            : UiContract.valueType(type!)
+        return key + ': ' + mapped
+      })
+    return '(this:void, ' + parameters.join(',') + ') => void'
+  }
+  private static readonly containers = new Set([
+    'Card',
+    'Carousel',
+    'Drawer',
+    'Modal',
+    'Panel',
+    'Popover',
+    'SafeAreaView',
+    'ScrollView',
+    'SimpleGrid',
+  ])
+  private static projected(name: string) {
+    const props = new Map<string, string>()
+    const events = new Map<string, string>()
+    const required = new Set<string>()
+    const choices = new Map<string, Set<string>>()
+    const options = (key: string, values: string[]) => {
+      const all = new Set([...(choices.has(key) ? choices.get(key)! : []), ...values])
+      choices.set(key, all)
+      props.set(key, [...all].map((v) => JSON.stringify(v)).join(' | '))
+    }
+    for (const [key, kind] of Object.entries(name in input.schema ? input.schema[name]! : {})) {
+      if (Array.isArray(kind)) {
+        assert.ok(kind.length, name + '.' + key)
+        options(key, kind)
+      } else {
+        assert.ok(typeof kind === 'string' && kind in kinds, String(kind))
+        props.set(key, kinds[kind]!)
       }
-      continue
     }
-    if (!token.endsWith('?')) required.add(key)
-    // eslint-disable-next-line maker-test-regex/usage -- 提取注解中连续的字符串枚举，排除后面的示例文字。
-    const group = line.match(/"[^"]+"(?:\s*\|\s*"[^"]+")+/)?.[0]
-    if (
-      group &&
-      (type === 'string' || type === 'string|number' || type.startsWith('"')) &&
-      !line.includes('"100"-"900"')
-    ) {
-      const values = group.split('"').filter((_, i) => i % 2 === 1)
-      options(key, values)
-      if (type === 'string|number') props.set(key, props.get(key) + ' | number')
-    } else if (!choices.has(key)) props.set(key, valueType(type))
+    for (const line of input.components[name]!) {
+      if (line.startsWith('[string] any')) continue
+      const [token, type] = line.split(' ') as [string, string]
+      const key = token.replace('?', '')
+      // Runtime objects and non-event functions cannot be represented in static UI JSON.
+      if (
+        ['Widget', 'Widget[]', 'Widget|fun(nvg:', 'InventoryManager', 'DragDropContext'].includes(
+          type,
+        )
+      )
+        continue
+      if (type.startsWith('fun(')) {
+        if (key.startsWith('on')) {
+          events.set(key, UiContract.handler(name, line))
+          props.set(key, UiContract.handler(name, line))
+        }
+        continue
+      }
+      if (!token.endsWith('?')) required.add(key)
+      // eslint-disable-next-line maker-test-regex/usage -- 提取注解中连续的字符串枚举，排除后面的示例文字。
+      const group = line.match(/"[^"]+"(?:\s*\|\s*"[^"]+")+/)?.[0]
+      if (
+        group &&
+        (type === 'string' || type === 'string|number' || type.startsWith('"')) &&
+        !line.includes('"100"-"900"')
+      ) {
+        const values = group.split('"').filter((_, i) => i % 2 === 1)
+        options(key, values)
+        if (type === 'string|number') props.set(key, props.get(key) + ' | number')
+      } else if (!choices.has(key)) props.set(key, UiContract.valueType(type))
+    }
+    if (name !== 'Widget' && props.has('backgroundColor'))
+      props.set('backgroundColor', color + ' | false')
+    if (name === 'Widget') {
+      props.set('margin', props.get('margin') + ' | "auto"')
+      props.set('borderWidth', spacing)
+      props.set(
+        'borderRadius',
+        'number | readonly [MakerCorner, MakerCorner, MakerCorner, MakerCorner]',
+      )
+      for (const key of ['gap', 'rowGap', 'columnGap']) props.set(key, 'number | `${number}%`')
+    }
+    if (name === 'Label')
+      props.set('pointerEvents', UiContract.projected('Widget').props.get('pointerEvents')!)
+    if (name === 'Button') {
+      props.set('borderWidth', spacing)
+      props.set('padding', spacing + ' | `${number}%`')
+    }
+    // @need verification: verification-asset-whitelist
+    for (const key of [
+      'backgroundImage',
+      'hoverBackgroundImage',
+      'pressedBackgroundImage',
+      'disabledBackgroundImage',
+      'headerBackgroundImage',
+      'coverImage',
+      'src',
+      'sheet',
+    ]) {
+      if (props.has(key)) props.set(key, 'MakerAsset')
+    }
+    if (name === 'Button')
+      props.set('variantBackgroundImage', 'Readonly<Record<string, MakerAsset>>')
+    if (name === 'Sprite')
+      props.set(
+        'animations',
+        'Readonly<Record<string,MakerAsset>> | readonly {readonly name:string; readonly src:MakerAsset}[]',
+      )
+    if (UiContract.containers.has(name))
+      props.set('children', 'MakerUiPage | readonly MakerUiPage[]')
+    return { props, events, required }
   }
-  if (name !== 'Widget' && props.has('backgroundColor'))
-    props.set('backgroundColor', color + ' | false')
-  if (name === 'Widget') {
-    props.set('margin', props.get('margin') + ' | "auto"')
-    props.set('borderWidth', spacing)
-    props.set(
-      'borderRadius',
-      'number | readonly [MakerCorner, MakerCorner, MakerCorner, MakerCorner]',
-    )
-    for (const key of ['gap', 'rowGap', 'columnGap']) props.set(key, 'number | `${number}%`')
-  }
-  if (name === 'Label') props.set('pointerEvents', projected('Widget').props.get('pointerEvents')!)
-  if (name === 'Button') {
-    props.set('borderWidth', spacing)
-    props.set('padding', spacing + ' | `${number}%`')
-  }
-  if (containers.has(name)) props.set('children', 'MakerUiPage | readonly MakerUiPage[]')
-  return { props, events, required }
-}
 
-export function expectedUi() {
-  const types = new Map(Object.keys(input.components).map((name) => [name, projected(name)]))
-  return types
+  public static expected() {
+    const types = new Map(
+      Object.keys(input.components).map((name) => [name, UiContract.projected(name)]),
+    )
+    return types
+  }
 }

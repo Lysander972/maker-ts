@@ -1,4 +1,4 @@
-import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
 import {
   cpSync,
@@ -21,23 +21,26 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
 // @need verification: verification-typescript-lua-translation
 const compiler = new TypeScriptToLuaCompiler()
 
-function configureProject(root: string) {
-  mkdirSync(join(root, 'build-artifacts'))
-  const configPath = join(root, 'tsconfig.json')
-  writeFileSync(
-    configPath,
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'NodeNext',
-        moduleResolution: 'NodeNext',
-        strict: true,
-        noEmit: true,
-      },
-      include: ['*.ts'],
-    }),
-  )
-  return configPath
+class CompilerProject {
+  private constructor() {}
+  public static configure(root: string) {
+    mkdirSync(join(root, 'build-artifacts'))
+    const configPath = join(root, 'tsconfig.json')
+    writeFileSync(
+      configPath,
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022',
+          module: 'NodeNext',
+          moduleResolution: 'NodeNext',
+          strict: true,
+          noEmit: true,
+        },
+        include: ['*.ts'],
+      }),
+    )
+    return configPath
+  }
 }
 
 test('compiles classes, state, constructors, inheritance, and method receivers with TypeScriptToLua', () => {
@@ -57,7 +60,7 @@ export class BonusCounter extends Counter {
   add(amount: number): number { return super.add(amount) + 1 }
 }`,
     )
-    const configPath = configureProject(root)
+    const configPath = CompilerProject.configure(root)
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
@@ -73,14 +76,14 @@ export class BonusCounter extends Counter {
     assert.equal(repeated.files[0]?.contents, output.contents)
     assert.deepEqual(repeated.sourceMaps, result.sourceMaps)
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
 // @need verification: verification-lua-source-map
 test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
-  t.after(() => closeWorkspace(root))
+  t.after(() => AuthorWorkspace.close(root))
   mkdirSync(join(root, 'src/components'), { recursive: true })
   mkdirSync(join(root, 'src/game'))
   cpSync('templates/game/.maker/types/ui', join(root, '.maker/types/ui'), { recursive: true })
@@ -113,7 +116,7 @@ export class Game {
   assert.equal(await build.run(['typecheck']), 0)
   assert.equal(existsSync(scripts), false)
   assert.equal(await build.run(['build']), 0)
-  assertCompiledWorkspace(root)
+  AuthorWorkspace.assertCompiled(root)
   for (const [module, statement, line] of [
     ['main', 'counter:add(7)', 5],
     ['game/counter', 'self.value = self.value + amount', 4],
@@ -190,7 +193,7 @@ export const audio = GetAudio()`,
         bad.diagnostics.join('\n'),
       )
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -199,13 +202,13 @@ test('returns TypeScript diagnostics with source positions', () => {
   try {
     const sourcePath = join(root, 'example.ts')
     writeFileSync(sourcePath, 'export const result: number = "wrong"')
-    const result = compiler.compile(configureProject(root))
+    const result = compiler.compile(CompilerProject.configure(root))
     assert.equal(result.files.length, 0)
     assert.deepEqual(result.sourceMaps, [])
     assert.ok(result.diagnostics[0]?.includes('example.ts:1:14'))
     assert.ok(result.diagnostics[0]?.includes("Type 'string' is not assignable to type 'number'"))
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -226,7 +229,7 @@ export class Controller {
   }
 }`,
     )
-    const configPath = configureProject(root)
+    const configPath = CompilerProject.configure(root)
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
@@ -249,7 +252,7 @@ export class InvalidController {
     assert.equal(invalid.files.length, 0)
     assert.ok(invalid.diagnostics[0]?.includes('Vector3'))
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -258,11 +261,11 @@ test('rejects TypeScript syntax errors without emitting Lua', () => {
   try {
     const sourcePath = join(root, 'invalid-syntax.ts')
     writeFileSync(sourcePath, 'export const value = ;')
-    const result = compiler.compile(configureProject(root))
+    const result = compiler.compile(CompilerProject.configure(root))
     assert.equal(result.files.length, 0)
     assert.ok(result.diagnostics[0]?.includes('invalid-syntax.ts:1:'))
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -271,18 +274,18 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
   try {
     const sourcePath = join(root, 'main.ts')
     writeFileSync(sourcePath, 'export class Main { value = 1 }')
-    configureProject(root)
+    CompilerProject.configure(root)
     const previousRoot = process.cwd()
     let status
     try {
       process.chdir(root)
-      assertWorkspace(root)
+      AuthorWorkspace.assertWorkspace(root)
       status = await Main.run(['build'])
     } finally {
       process.chdir(previousRoot)
     }
     assert.equal(status, 0)
-    assertCompiledWorkspace(root)
+    AuthorWorkspace.assertCompiled(root)
     const output = compiler.compile(join(root, 'tsconfig.json')).files[0]
     assert.ok(output)
     assert.equal(readFileSync(resolve(output.path), 'utf8'), output.contents)
@@ -300,7 +303,7 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
       const file = join(root, path)
       mkdirSync(dirname(file), { recursive: true })
       cpSync(output.path, file)
-      assert.throws(() => assertWorkspace(root), {
+      assert.throws(() => AuthorWorkspace.assertWorkspace(root), {
         message: '独立 Lua 文件 ' + relative(root, file),
       })
       assert.equal(await build.run(['build']), 0)
@@ -313,13 +316,13 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
     }
     writeFileSync(output.path, output.contents + '\n')
     assert.throws(
-      () => assertWorkspace(root),
+      () => AuthorWorkspace.assertWorkspace(root),
       (error) =>
         error instanceof Error &&
         error.message.startsWith('Lua 内容与来源不符 ' + relative(root, output.path)),
     )
     writeFileSync(output.path, output.contents)
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })

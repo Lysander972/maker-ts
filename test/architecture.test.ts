@@ -1,4 +1,4 @@
-import { closeWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -94,7 +94,7 @@ views { view architecture { include * autoLayout LeftRight } }
     const unowned = await service.check(root)
     assert.ok(unowned.some((message) => message.includes('src/orphan/main.ts')))
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 

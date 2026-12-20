@@ -13,7 +13,7 @@ interface MakerEventSchema {
 interface MakerSvgProps
   extends Omit<MakerWidgetProps, 'onClick'>, MakerEventFields<MakerSvgEvents> {
   // ---@field src? string Preloaded or explicitly downloaded SVG resource path.
-  readonly src?: string
+  readonly src?: MakerAsset
   // ---@field objectFit? "contain"|"cover"|"fill"|"none" Centered fitting; defaults to contain.
   readonly objectFit?: 'contain' | 'cover' | 'fill' | 'none'
 }

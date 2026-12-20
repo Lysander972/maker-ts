@@ -2,100 +2,100 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
 import ts from 'typescript'
-import { scan } from './maker-public.ts'
-import {
-  applyUiPatches,
-  checkParameterPatches,
-  verifyInstalledPatches,
-} from './maker-ui-patches.ts'
+import { MakerPublicApi } from './maker-public.ts'
+import { UiPatches } from './maker-ui-patches.ts'
 import patches from './maker-ui-patches.json' with { type: 'json' }
-import { expectedUi, input, raw } from './maker-ui-contract.ts'
+import { UiContract, input, raw } from './maker-ui-contract.ts'
 
 // @need verification: verification-author-types
 const root = 'workspaces/maker-empty-sdk/'
-function differences(edit: (file: string, text: string) => string) {
-  const expected = expectedUi()
-  const lines = [
-    'type Equal<A,B> = (<T>()=>T extends A ? 1 : 2) extends (<T>()=>T extends B ? 1 : 2) ? true : false',
-    'type Check<T extends true> = T',
-  ]
-  const labels = new Map<number, string>()
-  const check = (label: string, condition: string) => {
-    labels.set(lines.length, label)
-    lines.push('type Case' + lines.length + ' = Check<' + condition + '>')
-  }
-  const base = expected.get('Widget')!
-  for (const [name, { props, events, required }] of expected) {
-    const type = 'Parameters<typeof ' + name + '>[0]'
-    const keys = new Set([...base.props.keys(), ...props.keys()])
-    check(
-      name + ' keys',
-      'Equal<keyof ' + type + ', ' + [...keys].map((k) => JSON.stringify(k)).join('|') + '>',
-    )
-    for (const [key, shape] of props) {
-      const actual = type + '["' + key + '"]'
-      check(
-        name + '.' + key,
-        'Equal<' + actual + ', (' + shape + ')' + (required.has(key) ? '' : ' | undefined') + '>',
-      )
-      check(
-        name + '.' + key + ' required',
-        'Equal<{} extends Pick<' + type + ',"' + key + '">?false:true,' + required.has(key) + '>',
-      )
+class UiDeclarationCheck {
+  private constructor() {}
+  public static differences(edit: (file: string, text: string) => string) {
+    const expected = UiContract.expected()
+    const lines = [
+      'type Equal<A,B> = (<T>()=>T extends A ? 1 : 2) extends (<T>()=>T extends B ? 1 : 2) ? true : false',
+      'type Check<T extends true> = T',
+    ]
+    const labels = new Map<number, string>()
+    const check = (label: string, condition: string) => {
+      labels.set(lines.length, label)
+      lines.push('type Case' + lines.length + ' = Check<' + condition + '>')
     }
-    for (const [key, shape] of events)
+    const base = expected.get('Widget')!
+    for (const [name, { props, events, required }] of expected) {
+      const type = 'Parameters<typeof ' + name + '>[0]'
+      const keys = new Set([...base.props.keys(), ...props.keys()])
       check(
-        name + '.' + key + ' handler',
-        'Equal<MakerEventHandler<"' + name + '","' + key + '">,' + shape + '>',
+        name + ' keys',
+        'Equal<keyof ' + type + ', ' + [...keys].map((k) => JSON.stringify(k)).join('|') + '>',
       )
-  }
-  const config: ts.CompilerOptions = {
-    strict: true,
-    types: [],
-    noEmit: true,
-    skipLibCheck: false,
-    target: ts.ScriptTarget.ES2024,
-  }
-  const host = ts.createCompilerHost(config)
-  const load = host.readFile
-  const probe = 'maker-ui-probe.ts'
-  const get = host.getSourceFile
-  host.getSourceFile = (file, version, onError, create) => {
-    if (file.endsWith(probe))
-      return ts.createSourceFile(file, lines.join('\n'), ts.ScriptTarget.Latest, true)
-    if (file.endsWith('.d.ts') && file.includes('.maker'))
-      return ts.createSourceFile(file, edit(file, load(file)!), ts.ScriptTarget.Latest, true)
-    return get(file, version, onError, create)
-  }
-  const program = ts.createProgram(
-    [probe, 'templates/game/.maker/types/maker-ui.d.ts'],
-    config,
-    host,
-  )
-  const names = program
-    .getSourceFiles()
-    .filter((f) => f.fileName.includes('.maker'))
-    .flatMap((f) => f.statements.filter(ts.isFunctionDeclaration).map((d) => d.name!.text))
-  assert.deepEqual(names.sort(), [...expected.keys(), 'Slot', 'NanoVG', 'MakerUI'].sort())
-  return ts.getPreEmitDiagnostics(program).map((d) => {
-    const file = d.file!,
-      line = file.getLineAndCharacterOfPosition(d.start!).line
-    return (
-      (file.fileName.endsWith(probe) ? labels.get(line) : file.fileName + ':' + (line + 1)) +
-      ' ' +
-      ts.flattenDiagnosticMessageText(d.messageText, ' ')
+      for (const [key, shape] of props) {
+        const actual = type + '["' + key + '"]'
+        check(
+          name + '.' + key,
+          'Equal<' + actual + ', (' + shape + ')' + (required.has(key) ? '' : ' | undefined') + '>',
+        )
+        check(
+          name + '.' + key + ' required',
+          'Equal<{} extends Pick<' + type + ',"' + key + '">?false:true,' + required.has(key) + '>',
+        )
+      }
+      for (const [key, shape] of events)
+        check(
+          name + '.' + key + ' handler',
+          'Equal<MakerEventHandler<"' + name + '","' + key + '">,' + shape + '>',
+        )
+    }
+    const config: ts.CompilerOptions = {
+      strict: true,
+      types: [],
+      noEmit: true,
+      skipLibCheck: false,
+      target: ts.ScriptTarget.ES2024,
+    }
+    const host = ts.createCompilerHost(config)
+    const load = host.readFile
+    const probe = 'maker-ui-probe.ts'
+    const get = host.getSourceFile
+    host.getSourceFile = (file, version, onError, create) => {
+      if (file.endsWith(probe))
+        return ts.createSourceFile(file, lines.join('\n'), ts.ScriptTarget.Latest, true)
+      if (file.endsWith('.d.ts') && file.includes('.maker'))
+        return ts.createSourceFile(file, edit(file, load(file)!), ts.ScriptTarget.Latest, true)
+      return get(file, version, onError, create)
+    }
+    const program = ts.createProgram(
+      [probe, 'templates/game/.maker/types/maker-ui.d.ts'],
+      config,
+      host,
     )
-  })
+    const names = program
+      .getSourceFiles()
+      .filter((f) => f.fileName.includes('.maker'))
+      .flatMap((f) => f.statements.filter(ts.isFunctionDeclaration).map((d) => d.name!.text))
+    assert.deepEqual(names.sort(), [...expected.keys(), 'Slot', 'NanoVG', 'MakerUI'].sort())
+    return ts.getPreEmitDiagnostics(program).map((d) => {
+      const file = d.file!,
+        line = file.getLineAndCharacterOfPosition(d.start!).line
+      return (
+        (file.fileName.endsWith(probe) ? labels.get(line) : file.fileName + ':' + (line + 1)) +
+        ' ' +
+        ts.flattenDiagnosticMessageText(d.messageText, ' ')
+      )
+    })
+  }
 }
+
 test('Maker UI declarations match all exported component inputs and event signatures', () => {
   assert.equal(input.version, readFileSync(root + 'version.txt', 'utf8').trim())
   assert.deepEqual(
-    differences((_, text) => text),
+    UiDeclarationCheck.differences((_, text) => text),
     [],
   )
 })
 test('Maker UI sync detects lost enum members, fields, wrong types and event signatures', () => {
-  const failures = differences((file, text) => {
+  const failures = UiDeclarationCheck.differences((file, text) => {
     if (file.endsWith('Widget.d.ts'))
       return text
         .replace(" | 'sliced'", '')
@@ -124,16 +124,16 @@ test('official repairs, changed definitions and duplicate patches are identified
   const entry = patches.find((p) => p.id === 'Widget.backgroundFit' && p.source === 'inspector')!
   repaired.schema.Widget!.backgroundFit = entry.after
   assert.throws(
-    () => applyUiPatches(repaired),
+    () => UiPatches.apply(repaired),
     (error) => String(error).includes('可淘汰 inspector.Widget.backgroundFit'),
   )
   repaired.schema.Widget!.backgroundFit = ['newMode']
   assert.throws(
-    () => applyUiPatches(repaired),
+    () => UiPatches.apply(repaired),
     (error) => String(error).includes('复核 inspector.Widget.backgroundFit'),
   )
   assert.throws(
-    () => applyUiPatches(raw, [entry, entry]),
+    () => UiPatches.apply(raw, [entry, entry]),
     (error) => String(error).includes('重复补丁'),
   )
 })
@@ -145,9 +145,11 @@ test('all engine parameter annotations agree with the registered exceptions and 
     const path = '.emmylua/' + name.replaceAll('\\', '/')
     files.set(path, readFileSync(root + path, 'utf8').replaceAll('\r\n', '\n'))
   }
-  const result = scan(files)
-  checkParameterPatches(result.findings)
-  const baseline: ReturnType<typeof scan> = JSON.parse(readFileSync(root + 'public.json', 'utf8'))
+  const result = MakerPublicApi.scan(files)
+  UiPatches.checkParameters(result.findings)
+  const baseline: ReturnType<typeof MakerPublicApi.scan> = JSON.parse(
+    readFileSync(root + 'public.json', 'utf8'),
+  )
   for (const [path, hash] of Object.entries(result.hashes))
     assert.equal(hash, baseline.hashes[path], path)
   const actual = new Map<string, Set<string>>()
@@ -199,10 +201,12 @@ test('all engine parameter annotations agree with the registered exceptions and 
 test('an upgrade reports retired UI and engine patches together', () => {
   const updated = structuredClone(raw)
   updated.schema.Widget!.backgroundFit = ['fill', 'contain', 'cover', 'none', 'sliced']
-  const audit: ReturnType<typeof scan> = JSON.parse(readFileSync(root + 'public.json', 'utf8'))
+  const audit: ReturnType<typeof MakerPublicApi.scan> = JSON.parse(
+    readFileSync(root + 'public.json', 'utf8'),
+  )
   assert.throws(
     () =>
-      verifyInstalledPatches(
+      UiPatches.verifyInstalled(
         updated,
         audit.findings.filter((line) => !line.includes('AudioBuffer:AddNoise ')),
       ),

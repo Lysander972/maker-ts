@@ -1,16 +1,10 @@
 declare module 'maker/assets' {
   export const assets: {
-    readonly 'data/balance.txt': 'data/balance.txt'
-    readonly 'data/price.txt': 'data/price.txt'
+    readonly data: {
+      readonly balance$txt: Asset & 'data/balance.txt'
+      readonly price$txt: Asset & 'data/price.txt'
+    }
   }
-}
-declare module '*/assets/data/balance.txt' {
-  const path: string
-  export default path
-}
-declare module '*/assets/data/price.txt' {
-  const path: string
-  export default path
 }
 interface MakerPageNodes {
   readonly title: MakerRuntimeWidget

@@ -14,11 +14,12 @@ interface MakerEventSchema {
 }
 interface MakerSpriteProps extends MakerWidgetProps, MakerEventFields<MakerSpriteEvents> {
   readonly animations?:
-    Readonly<Record<string, string>> | readonly { readonly name: string; readonly src: string }[]
+    | Readonly<Record<string, MakerAsset>>
+    | readonly { readonly name: string; readonly src: MakerAsset }[]
   // ---@field sheet? SpriteSheet|string A ready SpriteSheet (or path); takes priority over src. Mutually exclusive with src (if both given, src is ignored)
-  readonly sheet?: string
+  readonly sheet?: MakerAsset
   // ---@field src? string Single-atlas JSON path (auto-loads via cached SpriteSheet.Load). All animations in its `animations` array register as named animations — preferred layout
-  readonly src?: string
+  readonly src?: MakerAsset
   // ---@field defaultAnimation? string Which registered animation to auto-play on mount (paired with autoPlay). If omitted, the first registered animation plays
   readonly defaultAnimation?: string
   // ---@field frame? string Frame key for static display (e.g. "idle_0001"); calls GotoAndStop internally

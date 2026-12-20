@@ -1,4 +1,4 @@
-import { assertWorkspace, closeWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -16,36 +16,39 @@ import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject(), new CloneScanner())
 
-function project(
-  t: import('node:test').TestContext,
-  files: Record<string, string>,
-  compilerOptions = {},
-) {
-  mkdirSync('.tmp', { recursive: true })
-  const root = mkdtempSync(resolve('.tmp/check-'))
-  t.after(() => closeWorkspace(root))
-  writeFileSync(
-    join(root, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        strict: true,
-        noEmit: true,
-        module: 'NodeNext',
-        target: 'ES2024',
-        allowImportingTsExtensions: true,
-        skipLibCheck: true,
-        types: ['node'],
-        ...compilerOptions,
-      },
-      include: ['src'],
-    }),
-  )
-  for (const [file, text] of Object.entries(files)) {
-    const target = join(root, 'src', file)
-    mkdirSync(join(target, '..'), { recursive: true })
-    writeFileSync(target, text)
+class CheckProject {
+  private constructor() {}
+  public static create(
+    t: import('node:test').TestContext,
+    files: Record<string, string>,
+    compilerOptions = {},
+  ) {
+    mkdirSync('.tmp', { recursive: true })
+    const root = mkdtempSync(resolve('.tmp/check-'))
+    t.after(() => AuthorWorkspace.close(root))
+    writeFileSync(
+      join(root, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          strict: true,
+          noEmit: true,
+          module: 'NodeNext',
+          target: 'ES2024',
+          allowImportingTsExtensions: true,
+          skipLibCheck: true,
+          types: ['node'],
+          ...compilerOptions,
+        },
+        include: ['src'],
+      }),
+    )
+    for (const [file, text] of Object.entries(files)) {
+      const target = join(root, 'src', file)
+      mkdirSync(join(target, '..'), { recursive: true })
+      writeFileSync(target, text)
+    }
+    return root
   }
-  return root
 }
 
 // @need verification: verification-tsx-duplicate-exclusion
@@ -55,7 +58,7 @@ test('CloneScanner excludes TSX layout clones but keeps TypeScript clone diagnos
     (_: unknown, index: number): string =>
       'const value' + String(index) + ': number = ' + String(index) + '\n',
   ).join('')
-  const root = project(t, {
+  const root = CheckProject.create(t, {
     'page-a.tsx': duplicate,
     'page-b.tsx': duplicate,
     'logic-a.ts': duplicate,
@@ -93,7 +96,7 @@ test('structural checks match expected rule IDs and counts for all source exampl
 })
 
 test('type-only edges do not create cycles or pull CLI native dependencies into the game', async (t) => {
-  const root = project(t, {
+  const root = CheckProject.create(t, {
     'game.ts':
       "import type { Config } from './cli/run.ts'\nexport interface Game extends Config {\n  readonly id: number\n}\n",
     'cli/run.ts':
@@ -111,7 +114,7 @@ test('type-only edges do not create cycles or pull CLI native dependencies into 
 
 test('game entry checks report dependencies reachable from Maker projects', async () => {
   const root = resolve('test/fixtures/maker-projects/node-module-reachable')
-  assertWorkspace(root)
+  AuthorWorkspace.assertWorkspace(root)
   const report = await service.check(root, Option.some('src/main.ts'))
   assert.deepEqual(
     report.diagnostics
@@ -127,7 +130,7 @@ test('game entry checks report dependencies reachable from Maker projects', asyn
 })
 
 test('cycles, re-exports and Node imports retain the complete path', async (t) => {
-  const root = project(t, {
+  const root = CheckProject.create(t, {
     'inspection/main.ts': "import '../shared.ts'",
     'shared.ts': "export * from './cli/run.ts'",
     'cli/run.ts': "import '../shared.ts'\nimport 'node:fs'",
@@ -151,7 +154,7 @@ test('cycles, re-exports and Node imports retain the complete path', async (t) =
 
 // @need verification: verification-check-diagnostics
 test('CLI and service agree on file, rule, line, column, remediation and exit status', async (t) => {
-  const root = project(t, {
+  const root = CheckProject.create(t, {
     'sample.ts':
       'const count: number = "bad"\nclass A {\n  public send(x: number) { return Math.abs(x) }\n}',
   })
@@ -177,7 +180,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
 
 // @need verification: verification-regex-scripts
 test('MK035 and MK036 cover implementation scripts with declaration-scoped format exemptions', async (t) => {
-  const root = project(t, { 'main.ts': 'export const value = 1\n' })
+  const root = CheckProject.create(t, { 'main.ts': 'export const value = 1\n' })
   writeFileSync(
     join(root, 'config.cjs'),
     `const pattern = /foo/
@@ -209,7 +212,7 @@ const text = 'RegExp(/foo/)'
 })
 
 test('MK057 rejects fields and variables wrapped as nullable when every write is present', async (t) => {
-  const root = project(
+  const root = CheckProject.create(
     t,
     {
       'model.ts': `import { Option as O } from 'effect'
@@ -257,7 +260,7 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
 })
 
 test('MK056 checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
-  const root = project(
+  const root = CheckProject.create(
     t,
     {
       'main.ts': 'export const name = process.env.NAME ?? "guest"\n',
@@ -307,7 +310,7 @@ function outer() {
 
 // @need verification: verification-fallback
 test('nested scripts cannot escape the language gate and registrations must be used', async (t) => {
-  const root = project(t, {
+  const root = CheckProject.create(t, {
     'option.ts': 'function readOption(){return Option.getOrElse(value,()=>0)}\n',
     'main.ts': '/** @fallback 缺失时使用默认名称。 */\nfunction read(){return "name"}\n',
   })
@@ -325,7 +328,7 @@ test('nested scripts cannot escape the language gate and registrations must be u
 })
 
 test('missing entry and missing config surface diagnostics', async (t) => {
-  const root = project(t, { 'main.ts': 'export const value = 1' })
+  const root = CheckProject.create(t, { 'main.ts': 'export const value = 1' })
   assert.equal(
     (await service.check(root, Option.some('src/missing.ts'))).diagnostics.find(
       (d) => d.rule === 'MK004',
@@ -336,7 +339,7 @@ test('missing entry and missing config surface diagnostics', async (t) => {
 })
 
 test('all generic style gates run together on TypeScript and JavaScript sources', async (t) => {
-  const root = project(t, {
+  const root = CheckProject.create(t, {
     'bad.ts': `import { spawn } from 'node:child_process'
 var value = 1
 export const exposed = value
@@ -418,7 +421,7 @@ assert.equal(text, text)
 
 // @need verification: verification-environment-registry
 test('environment access is restricted to the registry across author and tool files', async (t) => {
-  const root = project(
+  const root = CheckProject.create(
     t,
     {
       'external.ts': "export const value = globalThis['process'].env.VALUE\n",

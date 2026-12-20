@@ -102,6 +102,20 @@ export class TypeScriptToLuaCompiler {
                 visitors: {
                   ...Object.fromEntries([
                     [
+                      ts.SyntaxKind.PropertyAccessExpression,
+                      (
+                        node: ts.PropertyAccessExpression,
+                        context: lua.TransformationContext,
+                      ): lua.Expression => {
+                        const path: Option.Option<string> = resources.reference(node)
+                        return Option.isSome(path)
+                          ? lua.createStringLiteral(path.value, node)
+                          : context.superTransformExpression(node)
+                      },
+                    ],
+                  ]),
+                  ...Object.fromEntries([
+                    [
                       ts.SyntaxKind.SourceFile,
                       (file: ts.SourceFile, context: lua.TransformationContext): lua.File =>
                         this.entry(file, context, project, resources),
@@ -113,8 +127,7 @@ export class TypeScriptToLuaCompiler {
                       (
                         statement: ts.ImportDeclaration,
                         context: lua.TransformationContext,
-                      ): lua.Statement[] =>
-                        this.importBindings(statement, context, project, resources),
+                      ): lua.Statement[] => this.importBindings(statement, context, project),
                     ],
                   ]),
                 },
@@ -217,23 +230,15 @@ export class TypeScriptToLuaCompiler {
     statement: ts.ImportDeclaration,
     context: lua.TransformationContext,
     project: AuthorProject,
-    resources: StaticResources,
   ): lua.Statement[] {
     const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(statement.importClause)
     if (Option.isSome(clause) && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
-    const asset: Option.Option<string> = resources.importPath(statement)
-    if (Option.isSome(asset)) {
-      const name: ts.Identifier = Option.getOrThrow(
-        Option.fromUndefinedOr(statement.importClause?.name),
-      )
-      return this.localBinding(context, name, lua.createStringLiteral(asset.value))
-    }
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker/assets' &&
       Option.isSome(clause)
     )
-      return this.assetBindings(clause.value, context, resources)
+      return []
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker/ui' &&
@@ -291,21 +296,6 @@ export class TypeScriptToLuaCompiler {
     return bindings.value.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] =>
       entry.isTypeOnly ? [] : this.localBinding(context, entry.name, path),
     )
-  }
-  private assetBindings(
-    clause: ts.ImportClause,
-    context: lua.TransformationContext,
-    resources: StaticResources,
-  ): lua.Statement[] {
-    const table: lua.TableExpression = lua.createTableExpression(
-      resources.paths.map((path: string): lua.TableFieldExpression =>
-        lua.createTableFieldExpression(
-          lua.createStringLiteral(path),
-          lua.createStringLiteral(path),
-        ),
-      ),
-    )
-    return this.libraryBindings(clause, context, table, 'assets')
   }
   private libraryBindings(
     clause: ts.ImportClause,

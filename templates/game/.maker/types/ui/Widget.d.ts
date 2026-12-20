@@ -130,7 +130,7 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   readonly rowGap?: number | `${number}%`
   readonly columnGap?: number | `${number}%`
   readonly backgroundColor?: string | readonly [number, number, number, number?] | false
-  readonly backgroundImage?: string
+  readonly backgroundImage?: MakerAsset
   readonly backgroundFit?: 'cover' | 'contain' | 'fill' | 'none' | 'sliced'
   readonly imageTint?: string | readonly [number, number, number, number?]
   readonly borderColor?: string | readonly [number, number, number, number?]

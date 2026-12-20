@@ -3,20 +3,20 @@ import { join } from 'node:path'
 import ts from 'typescript'
 import prettier from 'prettier'
 import assert from 'node:assert/strict'
-import { expectedUi } from '../test/maker-ui-contract.ts'
-import { makerUiInput } from '../test/maker-ui.ts'
-import { verifyInstalledPatches } from '../test/maker-ui-patches.ts'
-import { publicFiles, scan, scanUiUses } from '../test/maker-public.ts'
+import { UiContract } from '../test/maker-ui-contract.ts'
+import { MakerUiInput } from '../test/maker-ui.ts'
+import { UiPatches } from '../test/maker-ui-patches.ts'
+import { MakerPublicApi } from '../test/maker-public.ts'
 import manifest from '../package.json' with { type: 'json' }
 import patches from '../test/maker-ui-patches.json' with { type: 'json' }
 
 // @need implementation: impl-author-types
 const root = 'workspaces/maker-empty'
-const installed = makerUiInput(root)
-const files = publicFiles(root)
-const audit = scan(files)
-const uses = scanUiUses(files, installed)
-verifyInstalledPatches(installed, audit.findings)
+const installed = MakerUiInput.read(root)
+const files = MakerPublicApi.read(root)
+const audit = MakerPublicApi.scan(files)
+const uses = MakerPublicApi.scanUiUses(files, installed)
+UiPatches.verifyInstalled(installed, audit.findings)
 for (const [name, value] of Object.entries({
   'ui.json': installed,
   'public.json': audit,
@@ -28,7 +28,7 @@ for (const [name, value] of Object.entries({
     name,
   )
 }
-const contract = expectedUi()
+const contract = UiContract.expected()
 const keys = new Map<string, Set<string>>()
 for (const patch of patches) {
   if (patch.source === 'parameters') continue

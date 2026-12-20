@@ -11,7 +11,7 @@ interface MakerCardProps extends MakerWidgetProps, MakerContainer {
   // ---@field header? Widget|string Header content or title string
   readonly header?: string
   // ---@field coverImage? string Cover image path
-  readonly coverImage?: string
+  readonly coverImage?: MakerAsset
   // ---@field coverHeight? number Cover image height (default: 160)
   readonly coverHeight?: number
   // ---@field outlinedBorderWidth? number Outlined variant border width

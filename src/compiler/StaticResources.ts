@@ -7,6 +7,7 @@ import {
   lstatSync,
   readFileSync,
   unlinkSync,
+  rmdirSync,
 } from 'node:fs'
 import { Option } from 'effect'
 import ts from 'typescript'
@@ -25,11 +26,14 @@ class ResourceError extends Error {
     return this.path
   }
 }
+
 // @need implementation: impl-author-projection
 export class StaticResources {
   public readonly paths: readonly string[]
-  private readonly sources: Map<string, string> = new Map()
-  private readonly names: Map<string, string> = new Map()
+  private readonly tree: z.util.JSONType
+  private readonly declarations: string[] = []
+  private readonly files: Map<string, string> = new Map()
+  private readonly references: Map<ts.Node, string> = new Map()
   private readonly nodes: Map<string, Set<string>> = new Map()
   private readonly pageIds: Map<string, Set<string>> = new Map()
   private readonly components: Map<string, string> = new Map()
@@ -39,10 +43,8 @@ export class StaticResources {
   public constructor(private readonly project: AuthorProject) {
     this.root = dirname(project.target)
     this.directory = resolve(this.root, 'assets')
-    this.scan()
-    this.collectImports()
-    this.paths = Array.from(this.sources.keys()).sort()
-    for (const [name, file] of this.sources) this.names.set(file, name)
+    this.paths = this.scan().sort()
+    this.tree = this.indexAssets(this.paths, '', '    ')
     const components: string = resolve(project.root, 'components')
     for (const file of project.inputs(true).sort()) {
       if (project.outside(components, file)) continue
@@ -52,8 +54,9 @@ export class StaticResources {
     }
   }
   /** @throws {ResourceError} 拒绝链接资源。 */
-  private scan(): void {
-    if (!existsSync(this.directory)) return
+  private scan(): string[] {
+    const paths: string[] = []
+    if (!existsSync(this.directory)) return paths
     if (lstatSync(this.directory).isSymbolicLink())
       throw new ResourceError(this.directory, '资源目录不能是链接')
     for (const entry of readdirSync(this.directory, { recursive: true, withFileTypes: true })) {
@@ -65,41 +68,63 @@ export class StaticResources {
         if (path.toLowerCase().endsWith('.lua')) continue
         if (path.endsWith('.ui.json') && path.startsWith('ui/'))
           throw new ResourceError(path, '页面由 TSX 生成')
-        this.sources.set(path, resolve(entry.parentPath, entry.name))
+        paths.push(path)
       }
     }
+    return paths
   }
-  /** @throws {ResourceError} 资源不能越过源码目录或覆盖另一份资源。 */
-  private collectImports(): void {
-    for (const file of [...this.project.inputs(false), ...this.project.inputs(true)]) {
-      if (file.endsWith('.d.ts')) continue
-      const source: string = readFileSync(file, 'utf8')
-      for (const ref of ts.preProcessFile(source, true, true).importedFiles) {
-        if (!this.isResource(ref.fileName)) continue
-        const absolute: string = resolve(dirname(file), ref.fileName)
-        if (
-          this.project.outside(this.project.root, absolute) ||
-          !this.project.outside(this.project.target, absolute) ||
-          !this.project.outside(this.directory, absolute)
-        )
-          continue
-        this.addLocal(absolute)
+  // 单个 $ 分隔文件主名和扩展名。原名中的 $ 与非法字符按码点转义，目录只使用转义。
+  private static identifier(this: void, part: string): string {
+    return Array.from(part, (character: string, index: number): string => {
+      const code: number = Option.getOrThrow(Option.fromUndefinedOr(character.codePointAt(0)))
+      const valid: boolean =
+        index === 0
+          ? ts.isIdentifierStart(code, ts.ScriptTarget.Latest)
+          : ts.isIdentifierPart(code, ts.ScriptTarget.Latest)
+      return valid && character !== '$' ? character : '$$' + code.toString(16) + '_'
+    }).join('')
+  }
+  private static fileName(name: string): string {
+    const dot: number = name.lastIndexOf('.')
+    if (dot <= 0 || dot === name.length - 1) return StaticResources.identifier(name) + '$'
+    return (
+      StaticResources.identifier(name.slice(0, dot)) +
+      '$' +
+      StaticResources.identifier(name.slice(dot + 1))
+    )
+  }
+  public static member(path: string): string {
+    const parts: string[] = path.split('/')
+    const file: string = Option.getOrThrow(Option.fromUndefinedOr(parts.pop()))
+    return [...parts.map(StaticResources.identifier), StaticResources.fileName(file)].join('.')
+  }
+  private indexAssets(files: readonly string[], prefix: string, indent: string): z.util.JSONType {
+    const groups: Map<string, string[]> = Map.groupBy(files, (file: string): string =>
+      file.slice(prefix.length).split('/', 1).join(''),
+    )
+    const entries: Map<string, z.util.JSONType> = new Map()
+    for (const [part, paths] of groups) {
+      const source: string = prefix + part
+      const file: boolean = paths.includes(source)
+      const key: string = file ? StaticResources.fileName(part) : StaticResources.identifier(part)
+      const declaration: string = indent + 'readonly ' + key + ': '
+      if (file) {
+        this.files.set(StaticResources.member(source), source)
+        entries.set(key, source)
+        this.declarations.push(declaration + 'Asset & ' + JSON.stringify(source))
+      } else {
+        this.declarations.push(declaration + '{')
+        entries.set(key, this.indexAssets(paths, source + '/', indent + '  '))
+        this.declarations.push(indent + '}')
       }
     }
+    return Object.fromEntries(entries)
   }
-  /** @throws {ResourceError} 源码目录中的资源与 assets 共享输出路径。 */
-  private addLocal(file: string): void {
-    if (!existsSync(file)) return
-    const name: string = relative(this.project.root, file).split(sep).join('/')
-    if (this.sources.get(name) === file) return
-    if (this.sources.has(name) || name.endsWith('.ui.json'))
-      throw new ResourceError(name, '资源输出路径冲突')
-    let current: string = file
-    while (!this.project.outside(this.project.root, current)) {
-      if (lstatSync(current).isSymbolicLink()) throw new ResourceError(file, '资源不能通过链接越界')
-      current = dirname(current)
-    }
-    if (lstatSync(file).isFile()) this.sources.set(name, file)
+  public pathFor(member: string): Option.Option<string> {
+    return Option.fromUndefinedOr(this.files.get(member))
+  }
+  public reference(node: ts.Node): Option.Option<string> {
+    return Option.fromUndefinedOr(this.references.get(node))
   }
   private isResource(specifier: string): boolean {
     const extension: string = extname(specifier).toLowerCase()
@@ -109,37 +134,11 @@ export class StaticResources {
       !['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.cjs', '.mjs', '.lua'].includes(extension)
     )
   }
-  public importPath(item: ts.ImportDeclaration): Option.Option<string> {
-    const spec: ts.Expression = item.moduleSpecifier
-    if (!ts.isStringLiteral(spec) || !this.isResource(spec.text)) return Option.none()
-    const file: string = resolve(dirname(item.getSourceFile().fileName), spec.text)
-    return Option.fromUndefinedOr(this.names.get(file))
-  }
-  public sourcePath(name: string): string {
-    return Option.getOrThrow(Option.fromUndefinedOr(this.sources.get(name)))
-  }
   public synchronize(): void {
     const types: string = resolve(this.root, '.maker/types')
     mkdirSync(types, { recursive: true })
     const lines: string[] = ["declare module 'maker/assets' {", '  export const assets: {']
-    for (const path of this.paths) {
-      const key: string = JSON.stringify(path)
-      lines.push('    readonly ' + key + ': ' + key)
-    }
-    lines.push('  }', '}')
-    const modules: Set<string> = new Set()
-    for (const name of this.paths) {
-      const file: string = this.sourcePath(name)
-      const suffix: string = this.project.outside(this.directory, file)
-        ? basename(name)
-        : 'assets/' + name
-      modules.add(
-        'declare module ' +
-          JSON.stringify('*/' + suffix) +
-          ' { const path: string; export default path }',
-      )
-    }
-    lines.push(...modules)
+    lines.push(...this.declarations, '  }', '}')
     this.nodes.clear()
     for (const file of this.project.inputs(true)) {
       const ids: Set<string> = new Set()
@@ -167,7 +166,7 @@ export class StaticResources {
     writeFileSync(
       resolve(types, 'maker-registry.json'),
       JSON.stringify(
-        { assets: this.paths, components: Object.fromEntries(this.components) },
+        { assets: this.paths, members: this.tree, components: Object.fromEntries(this.components) },
         null,
         2,
       ) + '\n',
@@ -206,15 +205,16 @@ export class StaticResources {
     const checker: ts.TypeChecker = program.getTypeChecker()
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node)) errors.push(...this.importDiagnostics(node))
-      if (ts.isCallExpression(node) && !node.getSourceFile().fileName.endsWith('.tsx')) {
-        const declaration: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
-          checker.getResolvedSignature(node)?.getDeclaration(),
-        )
-        if (
-          Option.isSome(declaration) &&
-          declaration.value.getSourceFile().fileName.endsWith('.tsx')
-        )
-          errors.push(this.diagnostic(node.expression, '静态页面请通过 UI.LoadJSON 加载'))
+      if (
+        ts.isIdentifier(node) &&
+        !ts.isImportSpecifier(node.parent) &&
+        !ts.isNamespaceImport(node.parent)
+      )
+        errors.push(...this.assetDiagnostics(node, checker))
+      if (ts.isCallExpression(node)) errors.push(...this.callDiagnostics(node, checker))
+      if (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) {
+        if (this.isAsset(node, checker) && !this.isAsset(node.expression, checker))
+          errors.push(this.diagnostic(node, '请从 maker/assets 静态索引取值，不能断言为 Asset'))
       }
       if (
         ts.isCallExpression(node) &&
@@ -244,6 +244,87 @@ export class StaticResources {
     for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
     return errors
   }
+  private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
+    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+      checker.getSymbolAtLocation(node),
+    )
+    if (Option.isNone(symbol) || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return []
+    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      symbol.value.declarations?.[0],
+    )
+    if (Option.isNone(declaration) || !ts.isImportSpecifier(declaration.value)) return []
+    const item: ts.Node = declaration.value.parent.parent.parent
+    if (
+      !ts.isImportDeclaration(item) ||
+      !ts.isStringLiteral(item.moduleSpecifier) ||
+      item.moduleSpecifier.text !== 'maker/assets' ||
+      declaration.value.isTypeOnly ||
+      declaration.value.parent.parent.phaseModifier === ts.SyntaxKind.TypeKeyword
+    )
+      return []
+    const keys: string[] = []
+    let current: ts.Expression = node
+    while (ts.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
+      keys.push(current.parent.name.text)
+      current = current.parent
+      const path: Option.Option<string> = this.pathFor(keys.join('.'))
+      if (Option.isSome(path)) {
+        this.references.set(current, path.value)
+        return []
+      }
+    }
+    return [this.diagnostic(current, '请用静态成员引用已登记的文件资源 ' + current.getText())]
+  }
+  private isAsset(node: ts.Expression, checker: ts.TypeChecker): boolean {
+    const type: ts.Type = checker.getTypeAtLocation(node)
+    const brand: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+      checker.resolveName('MakerAsset', node, ts.SymbolFlags.Type, false),
+    )
+    return (
+      Option.isSome(brand) &&
+      (type.flags & ts.TypeFlags.Any) === 0 &&
+      checker.isTypeAssignableTo(type, checker.getDeclaredTypeOfSymbol(brand.value))
+    )
+  }
+  private callDiagnostics(node: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
+    const signature: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
+      checker.getResolvedSignature(node)?.getDeclaration(),
+    )
+    if (Option.isNone(signature)) return []
+    const declaration: ts.SignatureDeclaration = signature.value
+    const source: string = declaration.getSourceFile().fileName
+    if (source.endsWith('.tsx') && !node.getSourceFile().fileName.endsWith('.tsx'))
+      return [this.diagnostic(node.expression, '静态页面请通过 UI.LoadJSON 加载')]
+    if (
+      !ts.isMethodSignature(declaration) ||
+      !ts.isInterfaceDeclaration(declaration.parent) ||
+      declaration.parent.name.text !== 'ResourceCache' ||
+      basename(source) !== 'ResourceCache.d.ts'
+    )
+      return []
+    const method: string = declaration.name.getText()
+    if (!StaticResources.fileMethods.has(method) && !StaticResources.resourceMethods.has(method))
+      return []
+    const argument: Option.Option<ts.Expression> = Option.fromUndefinedOr(
+      StaticResources.fileMethods.has(method) ? node.arguments[0] : node.arguments[1],
+    )
+    if (Option.isNone(argument) || this.isAsset(argument.value, checker)) return []
+    return [this.diagnostic(argument.value, method + ' 的文件资源须从 maker/assets 静态索引取值')]
+  }
+  private static readonly fileMethods: ReadonlySet<string> = new Set([
+    'GetFile',
+    'Exists',
+    'GetResourceFileName',
+    'ReloadResourceWithDependencies',
+  ])
+  private static readonly resourceMethods: ReadonlySet<string> = new Set([
+    'GetResource',
+    'GetResourceAsync',
+    'GetResourceAsyncEx',
+    'GetExistingResource',
+    'BackgroundLoadResource',
+    'ReleaseResource',
+  ])
   private diagnostic(node: ts.Node, messageText: string): ts.Diagnostic {
     return {
       category: ts.DiagnosticCategory.Error,
@@ -256,15 +337,19 @@ export class StaticResources {
   }
   private importDiagnostics(item: ts.ImportDeclaration): ts.Diagnostic[] {
     const spec: ts.Expression = item.moduleSpecifier
-    if (!ts.isStringLiteral(spec) || !this.isResource(spec.text)) return []
-    if (Option.isNone(this.importPath(item)))
-      return [this.diagnostic(spec, '未找到静态资源 ' + spec.text)]
-    if (
-      Option.isNone(Option.fromUndefinedOr(item.importClause?.name)) ||
-      Option.isSome(Option.fromUndefinedOr(item.importClause?.namedBindings))
-    )
-      return [this.diagnostic(item, '静态资源须使用默认导入')]
-    return []
+    if (!ts.isStringLiteral(spec)) return []
+    if (spec.text === 'maker/assets') {
+      const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
+        item.importClause?.namedBindings,
+      )
+      if (
+        item.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
+        (Option.isNone(bindings) || !ts.isNamedImports(bindings.value))
+      )
+        return [this.diagnostic(spec, '请从 maker/assets 具名导入 assets')]
+    }
+    if (!this.isResource(spec.text)) return []
+    return [this.diagnostic(spec, '文件资源请通过 maker/assets 静态索引引用 ' + spec.text)]
   }
   private loadedPage(receiver: ts.Expression, checker: ts.TypeChecker): Option.Option<string> {
     const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
@@ -302,6 +387,15 @@ export class StaticResources {
       )
     return lines.join('\n') + '\n'
   }
+  private removeOutput(output: string): void {
+    unlinkSync(output)
+    const root: string = resolve(this.project.target, 'assets')
+    let directory: string = dirname(output)
+    while (directory !== root && readdirSync(directory).length === 0) {
+      rmdirSync(directory)
+      directory = dirname(directory)
+    }
+  }
   public copy(): void {
     const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
     if (existsSync(manifest)) {
@@ -313,7 +407,7 @@ export class StaticResources {
         )
           continue
         this.verifyTarget(output)
-        if (existsSync(output)) unlinkSync(output)
+        if (existsSync(output)) this.removeOutput(output)
       }
     }
     const config: string = resolve(this.project.target, '.project/resources.json')
@@ -327,7 +421,7 @@ export class StaticResources {
       const target: string = resolve(this.project.target, 'assets', path)
       this.verifyTarget(target)
       mkdirSync(dirname(target), { recursive: true })
-      copyFileSync(this.sourcePath(path), target)
+      copyFileSync(resolve(this.directory, path), target)
     }
     writeFileSync(manifest, JSON.stringify(this.paths, null, 2) + '\n')
   }

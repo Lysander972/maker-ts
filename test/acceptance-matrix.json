@@ -49,8 +49,12 @@
     {
       "file": "test/compiler.test.ts",
       "job": "check",
-      "needs": ["verification-typescript-lua-translation", "verification-author-types"],
-      "behavior": "Lua 5.4 编译目标、数组展开、接收者、TSX 事件引用与页面处理器参数"
+      "needs": [
+        "verification-typescript-lua-translation",
+        "verification-lua-source-map",
+        "verification-author-types"
+      ],
+      "behavior": "Lua 5.4 编译目标、源码映射、数组展开、接收者、TSX 事件引用与页面处理器参数"
     },
     {
       "file": "test/sdk.test.ts",
@@ -62,6 +66,16 @@
         "verification-maker-naming"
       ],
       "behavior": "声明生成、初始化和提交钩子"
+    },
+    {
+      "file": "test/tsx-events.test.ts",
+      "job": "check",
+      "needs": [
+        "verification-tsx-event-references",
+        "verification-author-projection",
+        "verification-asset-whitelist"
+      ],
+      "behavior": "TSX 事件引用、页面类型推断与资源引用往返"
     },
     {
       "file": "test/ui-contract.test.ts",

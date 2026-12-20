@@ -4,7 +4,7 @@ import { Board as Merge } from './games/merge/src/board.ts'
 import { Board as Snake } from './games/snake/src/board.ts'
 import { Board as Blocks } from './games/blocks/src/board.ts'
 import { Board as Sudoku } from './games/sudoku/src/board.ts'
-import { assertCompiledWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
 
@@ -14,7 +14,7 @@ import { resolve } from 'node:path'
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   test(name + ' resolves Maker types in place and contains no independent Lua', () => {
     const root = resolve('test/games', name)
-    assertCompiledWorkspace(root, false)
+    AuthorWorkspace.assertCompiled(root, false)
     const config = ts.getParsedCommandLineOfConfigFile(
       resolve(root, 'test/tsconfig.json'),
       {},

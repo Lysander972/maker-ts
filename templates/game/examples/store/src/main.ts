@@ -1,5 +1,4 @@
-import pricePath from '../assets/data/price.txt'
-import balancePath from '../assets/data/balance.txt'
+import { assets } from 'maker/assets'
 import { cache, LOG_INFO, log, Vector3 } from 'maker'
 import { UI } from 'maker/ui'
 import { Store } from './store-state'
@@ -28,10 +27,10 @@ export class Game {
     const button = page.Find('buy')
     const balance = page.Find('balance')
     const status = page.Find('status')
-    const priceFile = cache.GetFile(pricePath)
+    const priceFile = cache.GetFile(assets.data.price$txt)
     const price = Number(priceFile.ReadString())
     priceFile.Close()
-    const wallet = cache.GetFile(balancePath)
+    const wallet = cache.GetFile(assets.data.balance$txt)
     const initial = Number(wallet.ReadString())
     wallet.Close()
     const store = new Store(initial)

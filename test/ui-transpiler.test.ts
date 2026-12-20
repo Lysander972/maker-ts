@@ -1,4 +1,4 @@
-import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import { cpSync, symlinkSync, renameSync } from 'node:fs'
 import luaparse from 'luaparse'
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { Main } from '../src/bootstrap/main.ts'
-import { initializeMaker } from '../templates/game/.maker/initialize.ts'
+import { MakerInitializer } from '../templates/game/.maker/initialize.ts'
 
 // @need verification: verification-tsx-ui-json-roundtrip
 test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
@@ -49,7 +49,7 @@ test('translates a TSX module into Maker JSON and preserves its tree on round tr
       (error) => error instanceof Error && error.message.includes('id 必须是文档内唯一'),
     )
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -77,7 +77,7 @@ test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
     )
     assert.throws(() => compiler.toTsx('{"type":"Panel","children":{}}', 'bad.ui.json'))
   } finally {
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -98,9 +98,9 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
     writeFileSync(join(root, 'build-artifacts', 'broken.ts'), 'this is invalid TypeScript !!!')
     writeFileSync(join(root, 'build-artifacts', 'broken.tsx'), '<Invalid>')
     process.chdir(root)
-    assertWorkspace(root)
+    AuthorWorkspace.assertWorkspace(root)
     assert.equal(await Main.run(['build']), 0)
-    assertCompiledWorkspace(root)
+    AuthorWorkspace.assertCompiled(root)
     assert.deepEqual(
       JSON.parse(
         readFileSync(join(root, 'build-artifacts', 'assets', 'ui', 'src', 'shop.ui.json'), 'utf8'),
@@ -109,7 +109,7 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
     )
   } finally {
     process.chdir(previous)
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -149,7 +149,7 @@ test('import maps Maker assets/ui back to the matching author TSX path', async (
     )
   } finally {
     process.chdir(previous)
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -163,7 +163,7 @@ test('Maker initialization creates its fixed target and stores binding only afte
       "const args = process.argv.slice(2); if (!args.includes('--no-open') || !args.includes('--skip-mcp-install') || !args.includes('--json')) process.exit(3); console.log(JSON.stringify({step:'app',data:{app_id:'test-app'}})); console.log(JSON.stringify({step:'done',data:{}}))",
     )
     process.chdir(root)
-    assert.equal(initializeMaker([cli, '--app-id', 'test-app']), 0)
+    assert.equal(new MakerInitializer().run([cli, '--app-id', 'test-app']), 0)
     assert.equal(JSON.parse(readFileSync(join(root, 'maker.json'), 'utf8')).appId, 'test-app')
     writeFileSync(
       cli,
@@ -172,22 +172,22 @@ if(args.join('|')!==['init','--target-dir',process.cwd(),'--app-id','test-app','
 console.log(JSON.stringify({step:'app',data:{app_id:'test-app'}}))
 console.log(JSON.stringify({step:'done',data:{}}))`,
     )
-    assert.equal(initializeMaker([]), 0)
+    assert.equal(new MakerInitializer().run([]), 0)
     const outside = join(root, 'outside')
     mkdirSync(outside)
     symlinkSync(outside, join(root, 'build-artifacts', 'nested'), 'junction')
-    assert.equal(initializeMaker([]), 2)
+    assert.equal(new MakerInitializer().run([]), 2)
     rmSync(join(root, 'build-artifacts', 'nested'), { recursive: true })
     rmSync(join(root, 'maker.json'))
     writeFileSync(
       cli,
       "console.log(JSON.stringify({step:'app',data:{app_id:'test-app'}})); process.exit(1)",
     )
-    assert.equal(initializeMaker([cli, '--app-id', 'test-app']), 1)
+    assert.equal(new MakerInitializer().run([cli, '--app-id', 'test-app']), 1)
     assert.equal(existsSync(join(root, 'maker.json')), false)
   } finally {
     process.chdir(previous)
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })
 
@@ -206,20 +206,20 @@ test('projects typed asset references and registers TSX components from author f
     writeFileSync(join(root, 'src/components/ItemRow.tsx'), 'export default <Label text="金币" />')
     writeFileSync(
       join(root, 'src/shop.tsx'),
-      "import {assets as images} from 'maker/assets'\nexport default <Panel backgroundImage={images['image/coin.png']}><ItemRow id=\"gold\" /></Panel>",
+      'import {assets as images} from \'maker/assets\'\nexport default <Panel backgroundImage={images.image.coin$png}><ItemRow id="gold" /></Panel>',
     )
     writeFileSync(
       join(root, 'src/main.ts'),
       `import {assets} from 'maker/assets'
 import shop from './shop.jsx'
-export const image=assets['image/coin.png']
+export const image=assets.image.coin$png
 export const view=shop`,
     )
     const bytes = Buffer.from([0, 129, 255, 1])
     writeFileSync(join(root, 'assets/image/coin.png'), bytes)
-    assertWorkspace(root)
+    AuthorWorkspace.assertWorkspace(root)
     assert.equal(await Main.run(['build']), 0)
-    assertCompiledWorkspace(root)
+    AuthorWorkspace.assertCompiled(root)
     assert.equal(
       JSON.parse(readFileSync('build-artifacts/assets/ui/shop.ui.json', 'utf8')).backgroundImage,
       'image/coin.png',
@@ -238,15 +238,16 @@ export const view=shop`,
       }),
       ['ItemRow', 'ui/components/ItemRow.ui.json'],
     )
-    const table = tree.body.find(
-      (stmt) => stmt.type === 'LocalStatement' && stmt.variables[0]?.name === 'assets',
+    const binding = tree.body.find(
+      (stmt) =>
+        stmt.type === 'AssignmentStatement' &&
+        stmt.variables[0]?.type === 'MemberExpression' &&
+        stmt.variables[0].identifier.name === 'image',
     )
-    assert.equal(table?.type, 'LocalStatement')
-    const init = table.init[0]
-    assert.equal(init?.type, 'TableConstructorExpression')
-    const value = init.fields[0]?.value
-    assert.equal(value?.type, 'StringLiteral')
-    assert.equal(value.value, 'image/coin.png')
+    assert.equal(binding?.type, 'AssignmentStatement')
+    const image = binding.init[0]
+    assert.equal(image?.type, 'StringLiteral')
+    assert.equal(image.value, 'image/coin.png')
     assert.deepEqual(readFileSync('build-artifacts/assets/image/coin.png'), bytes)
     assert.deepEqual(
       JSON.parse(readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'))
@@ -256,6 +257,7 @@ export const view=shop`,
     const registry = () => JSON.parse(readFileSync('.maker/types/maker-registry.json', 'utf8'))
     assert.deepEqual(registry(), {
       assets: ['image/coin.png'],
+      members: { image: { coin$png: 'image/coin.png' } },
       components: { ItemRow: 'ui/components/ItemRow.ui.json' },
     })
     renameSync(join(root, 'assets/image/coin.png'), join(root, 'assets/image/gold.png'))
@@ -266,6 +268,6 @@ export const view=shop`,
     assert.deepEqual(registry().assets, [])
   } finally {
     process.chdir(previous)
-    closeWorkspace(root)
+    AuthorWorkspace.close(root)
   }
 })

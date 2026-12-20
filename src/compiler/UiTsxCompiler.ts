@@ -1,5 +1,5 @@
 import { Option } from 'effect'
-import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { StaticResources } from './StaticResources.ts'
 import { Record as Dictionary } from 'effect'
 import ts from 'typescript'
@@ -24,6 +24,7 @@ export interface UiTsxResult {
 
 interface DocumentIds {
   readonly assets: Option.Option<string>
+  readonly resources: Option.Option<StaticResources>
   readonly values: Set<string>
 }
 class LayoutError extends Error {
@@ -53,7 +54,6 @@ export class UiTsxCompiler {
     ['onPointerMove', 'PointerHandler'],
     ['onPointerCancel', 'PointerHandler'],
   ])
-  private readonly assets: Map<string, string> = new Map()
   private readonly events: Map<string, string> = new Map()
   private readonly bindings: string[] = []
   private readonly schema: z.ZodType<Record<string, z.util.JSONType>> = z.record(
@@ -172,21 +172,17 @@ export class UiTsxCompiler {
   private toJsonSource(source: ts.SourceFile, resources: Option.Option<StaticResources>): string {
     this.bindings.length = 0
     this.events.clear()
-    const assets: Option.Option<string> = this.imports(source, resources)
+    const assets: Option.Option<string> = this.imports(source)
     const entry: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements.at(-1))
     if (Option.isNone(entry)) throw this.invalid(source, '缺少根节点')
     let root: ts.Expression = this.layout(entry.value)
     while (ts.isParenthesizedExpression(root)) root = root.expression
-    const data: z.util.JSONType = this.element(root, { values: new Set(), assets }, '$')
+    const data: z.util.JSONType = this.element(root, { values: new Set(), assets, resources }, '$')
     return JSON.stringify(data, null, 2) + '\n'
   }
   /** @throws {LayoutError} 页面只允许导入类型和静态资源。 */
-  private imports(
-    source: ts.SourceFile,
-    resources: Option.Option<StaticResources>,
-  ): Option.Option<string> {
+  private imports(source: ts.SourceFile): Option.Option<string> {
     let table: Option.Option<string> = Option.none()
-    this.assets.clear()
     for (const item of source.statements.slice(0, -1)) {
       if (ts.isInterfaceDeclaration(item) || ts.isTypeAliasDeclaration(item)) continue
       if (!ts.isImportDeclaration(item) || !ts.isStringLiteral(item.moduleSpecifier))
@@ -194,18 +190,9 @@ export class UiTsxCompiler {
       const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(item.importClause)
       if (Option.isNone(clause)) throw this.invalid(item, '需要类型或资源导入')
       if (clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) continue
-      const name: Option.Option<ts.Identifier> = Option.fromUndefinedOr(clause.value.name)
-      if (Option.isNone(name)) {
-        table = this.assetTable(clause.value, item.moduleSpecifier.text, table)
-        continue
-      }
-      const resource: Option.Option<string> = Option.flatMap(
-        resources,
-        (r: StaticResources): Option.Option<string> => r.importPath(item),
-      )
-      if (Option.isNone(resource))
-        throw this.invalid(item, '未找到静态资源 ' + item.moduleSpecifier.text)
-      this.assets.set(name.value.text, resource.value)
+      if (Option.isSome(Option.fromUndefinedOr(clause.value.name)))
+        throw this.invalid(item, '文件资源请通过 maker/assets 静态索引引用')
+      table = this.assetTable(clause.value, item.moduleSpecifier.text, table)
     }
     return table
   }
@@ -276,8 +263,7 @@ export class UiTsxCompiler {
         !ts.isIdentifier(item.name) ||
         !ts.isIdentifier(key) ||
         Option.isSome(Option.fromUndefinedOr(item.dotDotDotToken)) ||
-        Option.isSome(Option.fromUndefinedOr(item.initializer)) ||
-        this.assets.has(item.name.text)
+        Option.isSome(Option.fromUndefinedOr(item.initializer))
       )
         throw this.invalid(item, '事件引用须为静态标识符')
       this.events.set(item.name.text, key.text)
@@ -300,7 +286,7 @@ export class UiTsxCompiler {
         fields.has(attr.name.text)
       )
         throw this.invalid(attr, '非法或重复属性')
-      const value: z.util.JSONType = this.attribute(attr, ids.assets, path + '.' + attr.name.text)
+      const value: z.util.JSONType = this.attribute(attr, ids, path + '.' + attr.name.text)
       if (attr.name.text === 'id') this.register(value, ids, attr)
       fields.set(attr.name.text, value)
     }
@@ -315,11 +301,7 @@ export class UiTsxCompiler {
     }
     return children
   }
-  private attribute(
-    attr: ts.JsxAttribute,
-    assets: Option.Option<string>,
-    path: string,
-  ): z.util.JSONType {
+  private attribute(attr: ts.JsxAttribute, ids: DocumentIds, path: string): z.util.JSONType {
     const initial: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
     if (this.eventKey(attr.name.getText())) {
       if (Option.isNone(initial) || !ts.isJsxExpression(initial.value))
@@ -334,23 +316,10 @@ export class UiTsxCompiler {
     if (!ts.isJsxExpression(init)) throw this.invalid(attr, '需要静态属性值')
     const expr: Option.Option<ts.Expression> = Option.fromUndefinedOr(init.expression)
     if (Option.isNone(expr)) throw this.invalid(attr, '需要静态属性值')
-    const value: ts.Expression = expr.value
-    if (ts.isIdentifier(value) && this.assets.has(value.text)) {
-      this.bindings.push(path)
-      return Option.getOrThrow(Option.fromUndefinedOr(this.assets.get(value.text)))
-    }
-    if (
-      ts.isElementAccessExpression(value) &&
-      ts.isIdentifier(value.expression) &&
-      Option.contains(assets, value.expression.text) &&
-      ts.isStringLiteral(value.argumentExpression)
-    ) {
-      this.bindings.push(path)
-      return value.argumentExpression.text
-    }
-    return this.literal(value)
+    return this.literal(expr.value, ids, path)
   }
-  private literal(value: ts.Expression): z.util.JSONType {
+  private literal(value: ts.Expression, ids: DocumentIds, path: string): z.util.JSONType {
+    if (ts.isPropertyAccessExpression(value)) return this.assetValue(value, ids, path)
     if (ts.isStringLiteral(value)) return value.text
     if (ts.isNumericLiteral(value)) return this.number(value)
     if (
@@ -363,16 +332,42 @@ export class UiTsxCompiler {
     if (value.kind === ts.SyntaxKind.FalseKeyword) return false
     if (value.kind === ts.SyntaxKind.NullKeyword) return null
     if (ts.isArrayLiteralExpression(value))
-      return value.elements.map((item: ts.Expression): z.util.JSONType => this.literal(item))
-    if (ts.isObjectLiteralExpression(value)) return this.object(value)
+      return value.elements.map((item: ts.Expression, index: number): z.util.JSONType =>
+        this.literal(item, ids, path + '[' + String(index) + ']'),
+      )
+    if (ts.isObjectLiteralExpression(value)) return this.object(value, ids, path)
     throw this.invalid(value, '不接受动态表达式')
+  }
+  /** @throws {LayoutError} 静态资源成员须命中本次扫描结果。 */
+  private assetValue(value: ts.PropertyAccessExpression, ids: DocumentIds, path: string): string {
+    let root: ts.Expression = value
+    const keys: string[] = []
+    while (ts.isPropertyAccessExpression(root)) {
+      keys.unshift(root.name.text)
+      root = root.expression
+    }
+    if (
+      !ts.isIdentifier(root) ||
+      !Option.contains(ids.assets, root.text) ||
+      this.events.has(root.text) ||
+      Option.isNone(ids.resources)
+    )
+      throw this.invalid(value, '文件资源请通过 maker/assets 静态成员引用')
+    const file: Option.Option<string> = ids.resources.value.pathFor(keys.join('.'))
+    if (Option.isNone(file)) throw this.invalid(value, '静态资源索引中不存在 ' + value.getText())
+    this.bindings.push(path)
+    return file.value
   }
   private number(value: ts.NumericLiteral): number {
     const n: number = Number(value.text)
     if (!Number.isFinite(n)) throw this.invalid(value, '数值超出范围')
     return n
   }
-  private object(value: ts.ObjectLiteralExpression): z.util.JSONType {
+  private object(
+    value: ts.ObjectLiteralExpression,
+    ids: DocumentIds,
+    path: string,
+  ): z.util.JSONType {
     const fields: Map<string, z.util.JSONType> = new Map()
     for (const property of value.properties) {
       if (
@@ -383,7 +378,7 @@ export class UiTsxCompiler {
         throw this.invalid(property, '需要唯一静态属性')
       const item: z.util.JSONType = this.eventKey(property.name.text)
         ? this.eventValue(property.initializer)
-        : this.literal(property.initializer)
+        : this.literal(property.initializer, ids, path + '.' + property.name.text)
       fields.set(property.name.text, item)
     }
     return Object.fromEntries(fields)
@@ -423,22 +418,14 @@ export class UiTsxCompiler {
     const data: z.util.JSONType = z.json().parse(JSON.parse(text))
     const references: ResourceReferences = {
       assets,
-      used: new Map(),
+      resources,
+      used: new Set(),
       events: new Map(),
       types: new Set(),
     }
     const body: string = this.print(data, 0, file, '$', references)
     const imports: string[] = []
-    if (Option.isSome(resources)) {
-      for (const [name, local] of references.used) {
-        const from: string = relative(dirname(file), resources.value.sourcePath(name))
-          .split(sep)
-          .join('/')
-        imports.push(
-          'import ' + local + ' from ' + JSON.stringify(from.startsWith('.') ? from : './' + from),
-        )
-      }
-    }
+    if (references.used.size > 0) imports.push("import { assets } from 'maker/assets'")
     const fields: string[] = []
     for (const [name, signatures] of references.events)
       fields.push(name + ': ' + Array.from(signatures).join(' & '))
@@ -468,7 +455,52 @@ export class UiTsxCompiler {
     const title: string = name.charAt(0).toUpperCase() + name.slice(1)
     return this.validName(title) ? title : 'Page'
   }
-  /** @throws {LayoutError} 非法组件、属性或子树。 */
+  /** @throws {LayoutError} 导回前核对原始路径，防止映射到同名成员。 */
+  private printAsset(
+    value: string,
+    file: string,
+    path: string,
+    references: ResourceReferences,
+  ): string {
+    const member: string = StaticResources.member(value)
+    const registered: Option.Option<string> = Option.flatMap(
+      references.resources,
+      (index: StaticResources): Option.Option<string> => index.pathFor(member),
+    )
+    if (!Option.contains(registered, value))
+      throw new LayoutError(file, path, '静态资源索引中不存在 ' + value)
+    references.used.add(member)
+    return 'assets.' + member
+  }
+  /** @throws {LayoutError} 事件值必须对应页面处理器。 */
+  private printEvent(
+    value: z.util.JSONType,
+    tag: string,
+    key: string,
+    file: string,
+    path: string,
+    references: ResourceReferences,
+  ): string {
+    if (typeof value !== 'string' || !value.startsWith('$') || !this.validName(value.slice(1)))
+      throw new LayoutError(file, path, '事件引用须为 $处理器名')
+    const name: string = value.slice(1)
+    if (!references.events.has(name)) references.events.set(name, new Set())
+    const signatures: Set<string> = Option.getOrThrow(
+      Option.fromUndefinedOr(references.events.get(name)),
+    )
+    const event: string = key.startsWith('onPointer') ? key : tag + '.' + key
+    const type: Option.Option<string> = Option.fromUndefinedOr(
+      UiTsxCompiler.handlerTypes.get(event),
+    )
+    if (Option.isSome(type)) {
+      references.types.add(type.value)
+      signatures.add(type.value)
+    } else {
+      references.types.add('EventHandler')
+      signatures.add('EventHandler<' + JSON.stringify(tag) + ', ' + JSON.stringify(key) + '>')
+    }
+    return name
+  }
   private printValue(
     value: z.util.JSONType,
     tag: string,
@@ -477,33 +509,15 @@ export class UiTsxCompiler {
     path: string,
     references: ResourceReferences,
   ): string {
-    if (this.eventKey(key)) {
-      if (typeof value !== 'string' || !value.startsWith('$') || !this.validName(value.slice(1)))
-        throw new LayoutError(file, path, '事件引用须为 $处理器名')
-      const name: string = value.slice(1)
-      if (!references.events.has(name)) references.events.set(name, new Set())
-      const signatures: Set<string> = Option.getOrThrow(
-        Option.fromUndefinedOr(references.events.get(name)),
-      )
-      const event: string = key.startsWith('onPointer') ? key : tag + '.' + key
-      const type: Option.Option<string> = Option.fromUndefinedOr(
-        UiTsxCompiler.handlerTypes.get(event),
-      )
-      if (Option.isSome(type)) {
-        references.types.add(type.value)
-        signatures.add(type.value)
-      } else {
-        references.types.add('EventHandler')
-        signatures.add('EventHandler<' + JSON.stringify(tag) + ', ' + JSON.stringify(key) + '>')
-      }
-      return name
-    }
+    if (this.eventKey(key)) return this.printEvent(value, tag, key, file, path, references)
+    if (typeof value === 'string' && references.assets.has(path))
+      return this.printAsset(value, file, path, references)
     if (Array.isArray(value))
       return (
         '[' +
         value
-          .map((item: z.util.JSONType): string =>
-            this.printValue(item, tag, key, file, path, references),
+          .map((item: z.util.JSONType, index: number): string =>
+            this.printValue(item, tag, key, file, path + '[' + String(index) + ']', references),
           )
           .join(', ') +
         ']'
@@ -537,10 +551,7 @@ export class UiTsxCompiler {
       if (key === 'children' || key === 'type') continue
       if (!this.validName(key)) throw new LayoutError(file, path, '非法属性名 ' + key)
       const property: string = path + '.' + key
-      const code: string =
-        typeof value === 'string' && references.assets.has(property)
-          ? this.assetName(value, references)
-          : this.printValue(value, node.type, key, file, property, references)
+      const code: string = this.printValue(value, node.type, key, file, property, references)
       start += ' ' + key + '={' + code + '}'
     }
     if (Option.isNone(Option.fromUndefinedOr(node.children))) return start + ' />'
@@ -552,23 +563,6 @@ export class UiTsxCompiler {
       )
     lines.push(indent + '</' + node.type + '>')
     return lines.join('\n')
-  }
-  private assetName(path: string, references: ResourceReferences): string {
-    const prior: Option.Option<string> = Option.fromUndefinedOr(references.used.get(path))
-    if (Option.isSome(prior)) return prior.value
-    const stem: string = basename(path, extname(path))
-    const base: string = this.validName(stem)
-      ? stem.charAt(0).toLowerCase() + stem.slice(1) + 'Asset'
-      : 'asset'
-    const names: Set<string> = new Set(references.used.values())
-    let local: string = base
-    let index: number = 1
-    while (names.has(local) || references.events.has(local)) {
-      index++
-      local = base + String(index)
-    }
-    references.used.set(path, local)
-    return local
   }
   private validName(key: string): boolean {
     const chars: string[] = Array.from(key)
@@ -589,8 +583,9 @@ export class UiTsxCompiler {
   }
 }
 interface ResourceReferences {
+  readonly resources: Option.Option<StaticResources>
   readonly assets: ReadonlySet<string>
-  readonly used: Map<string, string>
+  readonly used: Set<string>
   readonly types: Set<string>
   readonly events: Map<string, Set<string>>
 }

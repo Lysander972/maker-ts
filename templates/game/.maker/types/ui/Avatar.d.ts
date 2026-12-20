@@ -6,7 +6,7 @@ interface MakerAvatarProps extends Omit<MakerWidgetProps, 'shape'> {
   readonly size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number
 
   // ---@field src? string Image source path
-  readonly src?: string
+  readonly src?: MakerAsset
   // ---@field name? string Name for generating initials
   readonly name?: string
   // ---@field initials? string Direct initials override

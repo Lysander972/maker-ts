@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test, type TestContext } from 'node:test'
@@ -9,7 +18,7 @@ import { BuildCommand } from '../src/cli/BuildCommand.ts'
 import { ImportUiCommand } from '../src/cli/ImportUiCommand.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
-import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 
 // @need verification: verification-tsx-event-references
 const form = `import type { ButtonClickHandler, PointerHandler, SliderChangeHandler, CheckboxChangeHandler, TextSubmitHandler, EventHandler } from 'maker/ui'
@@ -46,28 +55,31 @@ export const page = UI.LoadJSON(form, {
   open: (item,index) => {void item.title;void index}
 })`
 
-function project(t: TestContext) {
-  const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
-  t.after(() => closeWorkspace(root))
-  mkdirSync(join(root, 'src'))
-  for (const name of ['ui', 'maker-ui.d.ts'])
-    cpSync(join('templates/game/.maker/types', name), join(root, '.maker/types', name), {
-      recursive: true,
-    })
-  cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
-  writeFileSync(join(root, 'package.json'), '{"type":"module"}')
-  const view = join(root, 'src/form.tsx')
-  const controller = join(root, 'src/main.ts')
-  writeFileSync(view, form)
-  writeFileSync(controller, main)
-  assertWorkspace(root)
-  return { root, view, controller, build: new BuildCommand(new TypeScriptToLuaCompiler(), root) }
+class EventProject {
+  private constructor() {}
+  public static create(t: TestContext) {
+    const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
+    t.after(() => AuthorWorkspace.close(root))
+    mkdirSync(join(root, 'src'))
+    for (const name of ['ui', 'maker-ui.d.ts'])
+      cpSync(join('templates/game/.maker/types', name), join(root, '.maker/types', name), {
+        recursive: true,
+      })
+    cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
+    writeFileSync(join(root, 'package.json'), '{"type":"module"}')
+    const view = join(root, 'src/form.tsx')
+    const controller = join(root, 'src/main.ts')
+    writeFileSync(view, form)
+    writeFileSync(controller, main)
+    AuthorWorkspace.assertWorkspace(root)
+    return { root, view, controller, build: new BuildCommand(new TypeScriptToLuaCompiler(), root) }
+  }
 }
 
 test('TSX event references survive CLI import and remain static in Lua', async (t) => {
-  const { root, view, build } = project(t)
+  const { root, view, build } = EventProject.create(t)
   assert.equal(await build.run(['build']), 0)
-  assertCompiledWorkspace(root)
+  AuthorWorkspace.assertCompiled(root)
   const file = 'assets/ui/form.ui.json'
   const output = join(root, 'build-artifacts', file)
   const layout = readFileSync(output, 'utf8')
@@ -119,24 +131,24 @@ test('TSX event references survive CLI import and remain static in Lua', async (
 })
 
 // @need verification: verification-author-projection
-test('function pages and TS import local and shared assets with the same runtime paths', async (t) => {
-  const { root, view, controller, build } = project(t)
+// @need verification: verification-asset-whitelist
+test('static members preserve whitelisted paths in Lua, nested UI fields and TSX import', async (t) => {
+  const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets/icons'), { recursive: true })
   const image = Buffer.from([0, 128, 255])
   writeFileSync(join(root, 'src/background.png'), image)
   writeFileSync(join(root, 'assets/settings.json'), '{"volume":1}')
   writeFileSync(join(root, 'assets/icons/buy.png'), image)
-  writeFileSync(join(root, 'assets/icons/background.png'), image)
+  writeFileSync(join(root, 'assets/icons/2-背景.png'), image)
+  writeFileSync(join(root, 'assets/icons/unused.png'), image)
   writeFileSync(
     view,
     `import type { Button } from 'maker/ui'
-import background from './background.png'
-import icon from '../assets/icons/buy.png'
-import hover from '../assets/icons/background.png'
+import { assets as art } from 'maker/assets'
 interface Props { purchase: (button: Button) => void }
 export default function Shop({purchase}: Props) {
-  return <Panel backgroundImage={background}>
-    <Button id="buy" icon={icon} hoverBackgroundImage={hover} onClick={purchase} text="icons/buy.png"/>
+  return <Panel backgroundImage={art.icons.$$32_$$2d_背景$png}>
+    <Button id="buy" icon={art.icons.buy$png} hoverBackgroundImage={art.icons.$$32_$$2d_背景$png} variantBackgroundImage={{primary:art.icons.buy$png}} onClick={purchase} text="icons/buy.png"/>
   </Panel>
 }`,
   )
@@ -144,40 +156,46 @@ export default function Shop({purchase}: Props) {
     controller,
     `import { UI, type Page } from 'maker/ui'
 import Shop from './form'
-import settings from '../assets/settings.json'
-import background from './background.png'
-export const configPath:string = settings
+import { assets as files, type Asset } from 'maker/assets'
+export const configPath:Asset = files.settings$json
 export const page: Page = UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })
-export const image = background`,
+declare const selected:boolean
+export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2d_背景$png`,
   )
   assert.equal(await build.run(['build']), 0)
-  assertCompiledWorkspace(root)
+  AuthorWorkspace.assertCompiled(root)
   const output = join(root, 'build-artifacts')
   const layout = 'assets/ui/form.ui.json'
   const json = JSON.parse(readFileSync(join(output, layout), 'utf8'))
-  assert.equal(json.backgroundImage, 'background.png')
+  assert.equal(json.backgroundImage, 'icons/2-背景.png')
+  assert.equal(existsSync(join(output, 'assets/background.png')), false)
   assert.deepEqual(json.children[0], {
     type: 'Button',
     id: 'buy',
     icon: 'icons/buy.png',
-    hoverBackgroundImage: 'icons/background.png',
+    hoverBackgroundImage: 'icons/2-背景.png',
+    variantBackgroundImage: { primary: 'icons/buy.png' },
     onClick: '$purchase',
     text: 'icons/buy.png',
   })
-  for (const name of ['background.png', 'icons/buy.png'])
+  for (const name of ['icons/2-背景.png', 'icons/buy.png'])
     assert.deepEqual(readFileSync(join(output, 'assets', name)), image)
   const values: string[] = []
   const parameters: string[][] = []
-  luaparse.parse(readFileSync(join(output, 'scripts/main.lua'), 'utf8'), {
+  luaparse.parse(readFileSync(join(output, 'scripts/main.lua')).toString('latin1'), {
     luaVersion: '5.3',
-    encodingMode: 'x-user-defined',
+    encodingMode: 'pseudo-latin1',
     onCreateNode(node) {
-      if (node.type === 'StringLiteral' && node.value !== null) values.push(node.value)
+      if (node.type === 'StringLiteral' && node.value !== null)
+        values.push(Buffer.from(node.value, 'latin1').toString('utf8'))
       if (node.type === 'FunctionDeclaration')
         parameters.push(node.parameters.map((p) => (p.type === 'Identifier' ? p.name : '...')))
     },
   })
-  assert.ok(values.includes('background.png'))
+  assert.ok(values.includes('icons/2-背景.png'))
+  assert.ok(values.includes('icons/buy.png'))
+  assert.ok(!values.includes('icons/unused.png'))
+  assert.ok(!values.includes('maker/assets'))
   assert.ok(values.includes('settings.json'))
   assert.ok(values.includes('ui/form.ui.json'))
   assert.deepEqual(parameters, [['button']])
@@ -186,27 +204,140 @@ export const image = background`,
   assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
   assert.deepEqual(
     JSON.parse(readFileSync(join(root, '.maker/ui-references/form.ui.json'), 'utf8')),
-    ['$.backgroundImage', '$.children[0].icon', '$.children[0].hoverBackgroundImage'],
+    [
+      '$.backgroundImage',
+      '$.children[0].icon',
+      '$.children[0].hoverBackgroundImage',
+      '$.children[0].variantBackgroundImage.primary',
+    ],
   )
-  writeFileSync(join(root, 'assets/background.png'), image)
-  assert.throws(() => build.read(), { message: 'background.png 资源输出路径冲突' })
+  const restored = readFileSync(view, 'utf8')
+  assert.ok(restored.includes('assets.icons.$$32_$$2d_背景$png'))
+  assert.ok(restored.includes('assets.icons.buy$png'))
+  assert.ok(restored.includes("text={'icons/buy.png'}"))
+  json.backgroundImage = 'icons/2_背景.png'
+  writeFileSync(join(output, layout), JSON.stringify(json))
+  await assert.rejects(new ImportUiCommand(root).run(['import', layout]), { name: 'LayoutError' })
+  assert.equal(readFileSync(view, 'utf8'), restored)
 })
 
-test('asset imports report missing files and paths outside the project at the import', (t) => {
-  const { root, controller, build } = project(t)
-  writeFileSync(join(root, 'src/valid.png'), 'image')
-  writeFileSync(
-    controller,
-    `import valid from './valid.png'
-import missing from './missing.png'
-import outside from '../../valid.png'
-export const paths=[valid,missing,outside]`,
-  )
-  const issues = build.read().errors.filter((issue) => issue.code === 9002)
+// @need verification: verification-asset-whitelist
+test('file and directory members remain distinct across replacement and incremental builds', async (t) => {
+  const { root, controller, view, build } = EventProject.create(t)
+  const input = join(root, 'assets')
+  const output = join(root, 'build-artifacts/assets')
+  const index = () =>
+    JSON.parse(readFileSync(join(root, '.maker/types/maker-registry.json'), 'utf8')).members
+  mkdirSync(input)
+  const names = {
+    '金币图标.png': '金币图标$png',
+    金币图标_png: '金币图标_png$',
+    金币图标$png: '金币图标$$24_png$',
+    'a.b.png': 'a$$2e_b$png',
+    'a_b.png': 'a_b$png',
+    'a-b.png': 'a$$2d_b$png',
+    'a$$2d_b.png': 'a$$24_$$24_2d_b$png',
+    '1.png': '$$31_$png',
+    '_1.png': '_1$png',
+    '.hidden': '$$2e_hidden$',
+    'a b.png': 'a$$20_b$png',
+    'a.💰': 'a$$$1f4b0_',
+  }
+  for (const name of Object.keys(names)) writeFileSync(join(input, name), name)
+  const file = join(input, '金币图标.png')
+  assert.throws(() => mkdirSync(file), { code: 'EEXIST' })
+  const header = "import {assets} from 'maker/assets'\n"
+  const bindings = Object.values(names).map((key) => 'assets.' + key)
+  writeFileSync(controller, header + 'export const refs = [' + bindings.join(',') + ']')
+  writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  const original = index()
   assert.deepEqual(
-    issues.map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line),
-    [1, 2],
+    original,
+    Object.fromEntries(Object.entries(names).map(([name, key]) => [key, name])),
   )
+  for (const name of Object.keys(names))
+    assert.equal(readFileSync(join(output, name), 'utf8'), name)
+  const target = join(output, '金币图标.png')
+  unlinkSync(file)
+  mkdirSync(join(file, '图标'), { recursive: true })
+  writeFileSync(join(file, '图标/小.png'), 'small')
+  const report = build.read()
+  for (const source of [controller, view])
+    assert.ok(
+      report.errors.some(
+        (issue) => issue.file && resolve(issue.file.fileName) === source && issue.code === 9002,
+      ),
+    )
+  assert.equal(index().金币图标_png$, '金币图标_png')
+  assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
+  writeFileSync(controller, header + 'export const ref = assets.金币图标_png$')
+  writeFileSync(
+    view,
+    header + 'export default <Panel backgroundImage={assets.金币图标$$2e_png.图标.小$png}/>',
+  )
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  assert.equal(readFileSync(join(target, '图标/小.png'), 'utf8'), 'small')
+  assert.equal(await new ImportUiCommand(root).run(['import', 'assets/ui/form.ui.json']), 0)
+  const restored = readFileSync(view, 'utf8')
+  assert.ok(restored.includes('assets.金币图标$$2e_png.图标.小$png'))
+  rmSync(file, { recursive: true })
+  writeFileSync(file, 'restored')
+  assert.ok(
+    build
+      .read()
+      .errors.some(
+        (issue) => issue.file && resolve(issue.file.fileName) === view && issue.code === 9002,
+      ),
+  )
+  writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  assert.equal(readFileSync(target, 'utf8'), 'restored')
+  assert.deepEqual(index(), original)
+})
+
+// @need verification: verification-asset-whitelist
+test('relative imports, path subscripts and raw file names cannot expand or bypass the whitelist', (t) => {
+  const { root, view, controller, build } = EventProject.create(t)
+  mkdirSync(join(root, 'assets'))
+  writeFileSync(join(root, 'src/local.png'), 'source')
+  writeFileSync(join(root, 'assets/valid.png'), 'registered')
+  writeFileSync(
+    join(root, '.maker/types/index.d.ts'),
+    '/// <reference path="' + resolve('src/sdk/maker-sdk.d.ts').replaceAll('\\', '/') + '" />',
+  )
+  writeFileSync(view, 'export default <Panel backgroundImage="valid.png" />')
+  const source = [
+    "import {assets, type Asset} from 'maker/assets'",
+    "import {cache} from 'maker'",
+    "import local from './local.png'",
+    "import valid from '../assets/valid.png'",
+    'export const paths = [local,valid]',
+    "export const raw = assets['valid.png']",
+    "export const subscript = assets['valid$png']",
+    "cache.GetFile('valid.png')",
+    "cache.GetResource('Texture2D', 'valid' + '.png')",
+    "export const fake = 'valid.png' as Asset",
+    'cache.GetFile(assets.valid$png)',
+    'const other = {GetFile(name:string) {return name}}',
+    "other.GetFile('business text')",
+    "import * as files from 'maker/assets'",
+    'export const invalid = files.assets.valid$png',
+  ]
+  writeFileSync(controller, source.join('\n'))
+  const issues = build.read().errors
+  const positions = issues
+    .filter((issue) => issue.code === 9002)
+    .map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line)
+  assert.deepEqual(positions, [2, 3, 5, 6, 7, 8, 9, 13])
+  assert.ok(issues.some((issue) => issue.code === 2322 && resolve(issue.file!.fileName) === view))
+  const registry = JSON.parse(readFileSync(join(root, '.maker/types/maker-registry.json'), 'utf8'))
+  assert.deepEqual(registry.assets, ['valid.png'])
+  assert.deepEqual(registry.members, { valid$png: 'valid.png' })
+  assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 
 test('TSX only accepts statically bound event names, including nested callbacks', () => {
@@ -236,7 +367,7 @@ test('TSX only accepts statically bound event names, including nested callbacks'
 })
 
 test('TSX reports bad references at the binding and invalid handlers at the load site', async (t) => {
-  const { root, view, controller, build } = project(t)
+  const { root, view, controller, build } = EventProject.create(t)
   const invalid = [
     ['onClick={press}', 'onClick={pres}'],
     ['onChange={slide}', 'onChange={toggle}'],
@@ -287,7 +418,7 @@ UI.LoadJSON(form,wrong)`,
 })
 
 test('TS logic must load a static page instead of calling its function', (t) => {
-  const { controller, build } = project(t)
+  const { controller, build } = EventProject.create(t)
   writeFileSync(
     controller,
     main +
@@ -300,7 +431,7 @@ test('TS logic must load a static page instead of calling its function', (t) => 
 })
 
 test('dynamic page selection requires the combined handlers and infers their parameters', (t) => {
-  const { root, controller, build } = project(t)
+  const { root, controller, build } = EventProject.create(t)
   writeFileSync(
     join(root, 'src/small.tsx'),
     `import type {Button} from 'maker/ui'
@@ -329,7 +460,13 @@ export const page=UI.LoadJSON(pages[key],`,
 })
 
 test('editor completes both sides, infers callback types and renames the same event across files', (t) => {
-  const { root, controller, view } = project(t)
+  const { root, controller, view, build } = EventProject.create(t)
+  mkdirSync(join(root, 'assets/icons'), { recursive: true })
+  writeFileSync(join(root, 'assets/icons/金币.png'), 'image')
+  const withIcon =
+    main + "\nimport {assets} from 'maker/assets'\nexport const icon = assets.icons.金币$png"
+  writeFileSync(controller, withIcon)
+  assert.equal(build.read().errors.length, 0)
   const config = ts.getParsedCommandLineOfConfigFile(
     join(root, 'tsconfig.json'),
     {},
@@ -356,6 +493,8 @@ test('editor completes both sides, infers callback types and renames the same ev
   for (const file of [view, controller]) assert.deepEqual(service.getSemanticDiagnostics(file), [])
   const completions = (file: string, offset: number) =>
     service.getCompletionsAtPosition(file, offset, {})!.entries.map((entry) => entry.name)
+  assert.deepEqual(completions(controller, withIcon.indexOf('icons.')), ['icons'])
+  assert.deepEqual(completions(controller, withIcon.indexOf('金币$png')), ['金币$png'])
   assert.ok(completions(view, form.indexOf('press}')).includes('press'))
   assert.ok(completions(controller, main.indexOf('press:')).includes('press'))
   for (const [name, type] of [

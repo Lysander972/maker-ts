@@ -26,11 +26,11 @@ interface MakerButtonProps
   readonly hoverBorderColor?: string | readonly [number, number, number, number?]
 
   // ---@field hoverBackgroundImage? string Hover state background image
-  readonly hoverBackgroundImage?: string
+  readonly hoverBackgroundImage?: MakerAsset
   // ---@field pressedBackgroundImage? string Pressed state background image
-  readonly pressedBackgroundImage?: string
+  readonly pressedBackgroundImage?: MakerAsset
   // ---@field disabledBackgroundImage? string Disabled state background image
-  readonly disabledBackgroundImage?: string
+  readonly disabledBackgroundImage?: MakerAsset
   // ---@field hoverBackgroundImageOpacity? number Hover state background image opacity, 0-1
   readonly hoverBackgroundImageOpacity?: number
   // ---@field pressedBackgroundImageOpacity? number Pressed state background image opacity, 0-1
@@ -56,7 +56,7 @@ interface MakerButtonProps
   // ---@field variantPressedBoxShadow? table Per-variant pressed box shadow { variant_name = boxShadow_array|false }
   readonly variantPressedBoxShadow?: MakerUiTable
   // ---@field variantBackgroundImage? table Per-variant default background image { variant_name = imagePath }
-  readonly variantBackgroundImage?: MakerUiTable
+  readonly variantBackgroundImage?: Readonly<Record<string, MakerAsset>>
   // ---@field variantBackgroundImageOpacity? table Per-variant default background image opacity { variant_name = 0-1 }
   readonly variantBackgroundImageOpacity?: MakerUiTable
   // ---@field minFontSize? number Auto-fit lower bound (same units as fontSize). Default when omitted under UI.defaultAutoFitText: DEFAULT_AUTOFIT_MIN_FONT_SIZE (8; box-local, not i18n bare-nvg CSS min).

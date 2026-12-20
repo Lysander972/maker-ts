@@ -11,22 +11,22 @@ if (command === 'preview' || command === 'verify') {
   const status = await build.run(['build'])
   if (status !== 0) process.exitCode = status
   else {
-    const { runMakerRuntime } = await import('../.maker/runtime.ts')
-    process.exitCode = runMakerRuntime(args)
+    const { MakerRuntime } = await import('../.maker/runtime.ts')
+    process.exitCode = new MakerRuntime().run(args)
   }
 } else if (command === 'dev' && args.length === 1) {
-  const { runDevelopmentWatch } = await import('../.maker/dev.ts')
-  await runDevelopmentWatch(process.cwd(), build)
+  const { DevelopmentWatch } = await import('../.maker/dev.ts')
+  await new DevelopmentWatch(process.cwd(), build).run()
 } else if (command === 'maker-init') {
-  const { initializeMaker } = await import('../.maker/initialize.ts')
-  process.exitCode = initializeMaker(args.slice(1))
+  const { MakerInitializer } = await import('../.maker/initialize.ts')
+  process.exitCode = new MakerInitializer().run(args.slice(1))
 } else if (command === 'import') {
   const { ImportUiCommand } = await import('../.maker/tool/src/cli/ImportUiCommand.ts')
   process.exitCode = await new ImportUiCommand(process.cwd()).run(args)
 } else if (command === 'build' || command === 'typecheck') {
   if (command === 'build' && args.length === 2 && args[1] === '--reinit') {
-    const { initializeMaker } = await import('../.maker/initialize.ts')
-    const status = initializeMaker([])
+    const { MakerInitializer } = await import('../.maker/initialize.ts')
+    const status = new MakerInitializer().run([])
     if (status !== 0) process.exit(status)
     args.pop()
   }

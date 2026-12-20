@@ -1,4 +1,4 @@
-import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -13,27 +13,34 @@ import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclaratio
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 
 // @need verification: verification-sdk-init-maker
-const read = (path: string) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
+class SdkSource {
+  private constructor() {}
+  public static read(path: string) {
+    return readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
+  }
+  public static literal(node: ts.Expression): unknown {
+    if (ts.isStringLiteral(node)) return node.text
+    if (ts.isNumericLiteral(node)) return Number(node.text)
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(SdkSource.literal)
+    assert.ok(ts.isObjectLiteralExpression(node))
+    return Object.fromEntries(
+      node.properties.map((prop) => {
+        assert.ok(ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name))
+        return [prop.name.text, SdkSource.literal(prop.initializer)]
+      }),
+    )
+  }
+}
+
 const root = 'workspaces/maker-empty-sdk'
 const sources = readdirSync(join(root, '.emmylua'), { recursive: true, encoding: 'utf8' })
   .filter((p) => p.endsWith('.d.lua'))
   .map((p) => '.emmylua/' + p.replaceAll('\\', '/'))
   .sort()
-function literal(node: ts.Expression): unknown {
-  if (ts.isStringLiteral(node)) return node.text
-  if (ts.isNumericLiteral(node)) return Number(node.text)
-  if (ts.isArrayLiteralExpression(node)) return node.elements.map(literal)
-  assert.ok(ts.isObjectLiteralExpression(node))
-  return Object.fromEntries(
-    node.properties.map((prop) => {
-      assert.ok(ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name))
-      return [prop.name.text, literal(prop.initializer)]
-    }),
-  )
-}
+
 const moduleSource = ts.createSourceFile(
   'maker-facts.ts',
-  read('src/sdk/maker-facts.ts'),
+  SdkSource.read('src/sdk/maker-facts.ts'),
   ts.ScriptTarget.Latest,
   true,
 )
@@ -52,7 +59,7 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
   assert.equal(moduleSource.statements.length, chunks.length + 2)
   const entries = []
   for (const [index, path] of chunks.entries()) {
-    const text = read(path)
+    const text = SdkSource.read(path)
     const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
     assert.deepEqual(
       (ast as ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }).parseDiagnostics,
@@ -67,19 +74,20 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
         field.initializer &&
         ts.isArrayLiteralExpression(field.initializer),
     )
-    entries.push(...field.initializer.elements.map(literal))
-    for (const line of read(join(root, sources[index]!))
+    entries.push(...field.initializer.elements.map(SdkSource.literal))
+    for (const line of SdkSource.read(join(root, sources[index]!))
       .split('\n')
       .filter((l) => l.includes('--')))
       assert.ok(text.includes('// ' + line.trimEnd()), path + ' ' + line)
   }
   assert.deepEqual(entries, facts.entries)
   assert.deepEqual(facts, new LuaDeclarationAnalyzer().analyze())
-  for (const [path, text] of declaration) assert.equal(text, read('src/sdk/' + path), path)
-  assert.deepEqual(JSON.parse(read('src/sdk/maker-sdk.lock.json')), {
+  for (const [path, text] of declaration)
+    assert.equal(text, SdkSource.read('src/sdk/' + path), path)
+  assert.deepEqual(JSON.parse(SdkSource.read('src/sdk/maker-sdk.lock.json')), {
     sourceVersion: facts.sourceVersion,
     declarationHash: facts.declarationHash,
-    generatorVersion: JSON.parse(read('package.json')).version,
+    generatorVersion: JSON.parse(SdkSource.read('package.json')).version,
   })
 })
 
@@ -98,7 +106,7 @@ test('source locations and every declaration, receiver and overload agree with t
   const classes = new Set()
   const methods = []
   for (const source of sources) {
-    const text = read(join(root, source))
+    const text = SdkSource.read(join(root, source))
     let owner = ''
     let overloads = 0
     for (const [i, raw] of text.split('\n').entries()) {
@@ -226,7 +234,7 @@ test('API reference indexes every entry and operator types preserve all operand 
     facts.entries.map((e) => e.source + ':' + e.line),
   )
   const types = files.get('.maker/types/maker-operators.d.ts')!
-  assert.equal(types, read('src/sdk/maker-operators.d.ts'))
+  assert.equal(types, SdkSource.read('src/sdk/maker-operators.d.ts'))
   const ast = ts.createSourceFile('maker-operators.d.ts', types, ts.ScriptTarget.Latest, true)
   const operators = ast.statements[1]
   assert.ok(operators && ts.isInterfaceDeclaration(operators))
@@ -324,7 +332,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'examples/store/src/store-state.ts',
     'examples/store/assets/data/price.txt',
     'examples/store/assets/data/balance.txt',
-    ...read('templates/game/.maker/types/maker-ui.d.ts')
+    ...SdkSource.read('templates/game/.maker/types/maker-ui.d.ts')
       .split('\n')
       .filter((line) => line.startsWith('/// <reference'))
       .map((line) => '.maker/types/' + line.split('"')[1]!.slice(2)),
@@ -348,10 +356,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     ...build.map((p) => '.maker/tool/' + p),
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
-  assert.equal(files.get('tsconfig.node.json'), read('templates/game/tsconfig.node.base.json'))
-  assert.equal(files.get('GLOSSARY.toml')!, read('GLOSSARY.toml'))
+  assert.equal(
+    files.get('tsconfig.node.json'),
+    SdkSource.read('templates/game/tsconfig.node.base.json'),
+  )
+  assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
-  assert.notEqual(guide, read('AGENTS.md'))
+  assert.notEqual(guide, SdkSource.read('AGENTS.md'))
   for (const term of ['Maker Tool 工作区', 'TS 游戏工作区', 'Maker Lua 工作区']) {
     assert.ok(guide.includes(term))
     assert.ok(files.get('GLOSSARY.toml')!.includes('zh = "' + term + '"'))
@@ -371,12 +382,16 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     assert.ok(guide.includes(step))
   assert.equal(
     files.get('.maker/types/maker-ui.d.ts')!,
-    read('templates/game/.maker/types/maker-ui.d.ts'),
+    SdkSource.read('templates/game/.maker/types/maker-ui.d.ts'),
   )
-  for (const path of templates) assert.equal(files.get(path)!, read('templates/game/' + path), path)
-  for (const path of allowed) assert.equal(files.get('.maker/sdk/' + path)!, read(path), path)
-  for (const path of checks) assert.equal(files.get('.maker/tool/' + path)!, read(path), path)
-  for (const path of build) assert.equal(files.get('.maker/tool/' + path)!, read(path), path)
+  for (const path of templates)
+    assert.equal(files.get(path)!, SdkSource.read('templates/game/' + path), path)
+  for (const path of allowed)
+    assert.equal(files.get('.maker/sdk/' + path)!, SdkSource.read(path), path)
+  for (const path of checks)
+    assert.equal(files.get('.maker/tool/' + path)!, SdkSource.read(path), path)
+  for (const path of build)
+    assert.equal(files.get('.maker/tool/' + path)!, SdkSource.read(path), path)
   for (const path of templates.filter((p) => p.endsWith('/SKILL.md'))) {
     const [start, front, body] = files.get(path)!.split('---')
     assert.equal(start, '')
@@ -385,7 +400,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     assert.ok(body!.includes('docs/maker-api.md') || body!.includes('requirements/index.rst'))
   }
   const manifest = JSON.parse(files.get('package.json')!)
-  for (const project of [JSON.parse(read('package.json')), manifest]) {
+  for (const project of [JSON.parse(SdkSource.read('package.json')), manifest]) {
     assert.deepEqual(project.devEngines.packageManager, {
       name: 'pnpm',
       version: '11.1.2',
@@ -419,7 +434,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
 test('TypeScript discovers every workspace source and resolves its imports', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/editor-game-'))
-  t.after(() => closeWorkspace(cwd))
+  t.after(() => AuthorWorkspace.close(cwd))
   execFileSync(process.execPath, [resolve('bin/maker-tool.ts'), 'init'], { cwd, windowsHide: true })
   const repository = execFileSync(
     'git',
@@ -500,7 +515,7 @@ test('Maker UI declarations type-check nested static TSX authoring', () => {
 test('init and sync-sdk reject extra input before writing a project', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/invalid-cli-'))
-  t.after(() => closeWorkspace(cwd))
+  t.after(() => AuthorWorkspace.close(cwd))
   for (const command of ['init', 'sync-sdk']) {
     const result = spawnSync(process.execPath, [resolve('bin/maker-tool.ts'), command, 'extra'], {
       cwd,
@@ -517,11 +532,11 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
 test('zero argument init creates a gitlink, checks game sources and regenerates from the migrated SDK', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/sdk-game-'))
-  t.after(() => closeWorkspace(cwd))
+  t.after(() => AuthorWorkspace.close(cwd))
   const run = (program: string, ...args: string[]) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
   run(process.execPath, resolve('bin/maker-tool.ts'), 'init')
-  for (const [path, content] of files) assert.equal(read(join(cwd, path)), content, path)
+  for (const [path, content] of files) assert.equal(SdkSource.read(join(cwd, path)), content, path)
   assert.deepEqual(
     readdirSync(join(cwd, '.maker/sdk'), { recursive: true, withFileTypes: true })
       .filter((e) => e.isFile())
@@ -561,13 +576,15 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
   run(process.execPath, 'bin/maker-tool.ts', 'check')
-  assertWorkspace(cwd)
+  AuthorWorkspace.assertWorkspace(cwd)
   run(process.execPath, 'bin/maker-tool.ts', 'build')
-  assertCompiledWorkspace(cwd)
-  luaparse.parse(read(join(cwd, 'build-artifacts/scripts/main.lua')), { luaVersion: '5.3' })
+  AuthorWorkspace.assertCompiled(cwd)
+  luaparse.parse(SdkSource.read(join(cwd, 'build-artifacts/scripts/main.lua')), {
+    luaVersion: '5.3',
+  })
   run('git', 'add', '.')
   const main = join(cwd, 'src/main.ts')
-  const good = read(main)
+  const good = SdkSource.read(main)
   writeFileSync(
     main,
     "import 'node:fs'\nprocess.env.NAME\nexport class Bad {}\nexport const bad: number = 'oops'\n",
@@ -601,7 +618,8 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   for (const path of generated) writeFileSync(join(cwd, path), '')
   assert.ok(run('git', 'diff', '--name-only', '--', '.maker/types', 'docs').includes(dts))
   run(process.execPath, '--import=tsx', '.maker/sdk/bin.ts')
-  for (const path of generated) assert.equal(read(join(cwd, path)), files.get(path)!, path)
+  for (const path of generated)
+    assert.equal(SdkSource.read(join(cwd, path)), files.get(path)!, path)
   run('git', 'diff', '--exit-code', '--', '.maker/types', 'docs')
   assert.deepEqual(readdirSync(join(cwd, '.maker/sdk')).sort(), ['bin.ts', 'src'])
 })

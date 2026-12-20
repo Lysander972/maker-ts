@@ -56,7 +56,7 @@ interface MakerModalProps
   // ---@field headerHeight? number Header height (default: 56)
   readonly headerHeight?: number
   // ---@field headerBackgroundImage? string Header background image
-  readonly headerBackgroundImage?: string
+  readonly headerBackgroundImage?: MakerAsset
   // ---@field headerBackgroundImageOpacity? number Header background image opacity, 0-1
   readonly headerBackgroundImageOpacity?: number
   // ---@field headerStripeColor? RGBAColor|string Header bottom stripe color
