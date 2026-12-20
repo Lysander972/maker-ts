@@ -27,7 +27,7 @@
     "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
     "requirements:audit": "pnpm run requirements:build",
     "test": "node --import=tsx --test test/*.test.ts",
-    "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/sdk.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
+    "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=tsx --test test/author-flow.test.ts",
     "hooks:install": "git config --local core.hooksPath .githooks"
   },

@@ -340,14 +340,23 @@ export class CodebaseConfiguration {
         },
       },
       {
+        // @need implementation: impl-author-types
+        // definePage 的解构参数和 JSX 返回值由页面声明推断，静态表达式由 UiTsxCompiler 校验。
         files: ['**/*.tsx'],
         rules: {
+          '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
+          '@typescript-eslint/typedef': [
+            'error',
+            { memberVariableDeclaration: true, variableDeclaration: true },
+          ],
           'no-restricted-syntax': [
             ...restrictedSyntax,
             namedFailure,
             {
-              selector: topLevel + ':not(ExportDefaultDeclaration[declaration.type="JSXElement"])',
-              message: 'TSX 页面通过默认导出静态根节点。',
+              selector:
+                topLevel +
+                ':not(ExportDefaultDeclaration[declaration.type="JSXElement"]):not(ExportDefaultDeclaration[declaration.type="CallExpression"][declaration.arguments.0.type="ArrowFunctionExpression"][declaration.arguments.0.body.type="JSXElement"])',
+              message: 'TSX 页面默认导出静态根节点或 definePage 声明。',
             },
           ],
         },

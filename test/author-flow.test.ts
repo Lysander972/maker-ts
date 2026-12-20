@@ -211,9 +211,9 @@ test('new author project keeps typed references across check, build, import and 
   for (const [file, original, token, invalid, reason] of [
     [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
     [main, game, 'sender: MakerRuntimeButton', 'sender: number', 'MakerRuntimeButton'],
-    [view, page, 'onClick="$purchase"', 'onChange="$purchase"', 'onChange'],
-    [view, page, 'onClick="$purchase"', 'onClick="purchase"', 'purchase'],
-    [main, game, 'UI.LoadJSON(shop, handlers)', 'UI.LoadJSON(shop)', '事件处理器缺失'],
+    [view, page, 'onClick={purchase}', 'onChange={purchase}', 'onChange'],
+    [view, page, 'onClick={purchase}', 'onClick="purchase"', '事件须使用 JSX 引用表达式'],
+    [main, game, 'UI.LoadJSON(shop, handlers)', 'UI.LoadJSON(shop)', 'MakerUiPage'],
     [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
     [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
   ] as const) {

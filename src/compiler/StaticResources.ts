@@ -76,15 +76,12 @@ export class StaticResources {
     }
     lines.push('  }', '}')
     this.nodes.clear()
-    const contracts: string[] = []
     for (const file of this.project.inputs(true)) {
-      const handlers: string[] = []
       const ids: Set<string> = new Set()
       this.pageIds.set(resolve(file), ids)
       const source: ts.SourceFile = this.project.page(file)
       const visit: (node: ts.Node) => void = (node: ts.Node): void => {
         if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-          handlers.push(...this.events(node))
           this.collectIds(node, (id: string): void => {
             ids.add(id)
           })
@@ -92,12 +89,7 @@ export class StaticResources {
         ts.forEachChild(node, visit)
       }
       visit(source)
-      if (handlers.length > 0)
-        contracts.push(
-          'readonly ' + JSON.stringify(this.project.uiResource(file)) + ': ' + handlers.join(' & '),
-        )
     }
-    lines.push('interface MakerPageEvents {', ...contracts, '}')
     lines.push('interface MakerPageNodes {')
     for (const [id, kinds] of this.nodes)
       lines.push('readonly ' + JSON.stringify(id) + ': ' + Array.from(kinds).join(' | '))
@@ -115,47 +107,6 @@ export class StaticResources {
         2,
       ) + '\n',
     )
-  }
-  // @need implementation: impl-author-types
-  private events(node: ts.JsxOpeningLikeElement): string[] {
-    const fields: string[] = []
-    for (const attr of node.attributes.properties) {
-      if (!ts.isJsxAttribute(attr)) continue
-      const tag: string = node.tagName.getText()
-      const key: string = attr.name.getText()
-      const expr: Option.Option<ts.StringLiteral> = this.attributeText(attr)
-      if (Option.isSome(expr)) fields.push(...this.eventField(tag, key, expr.value.text))
-      else {
-        const nested: (item: ts.Node) => void = (item: ts.Node): void => {
-          if (
-            ts.isPropertyAssignment(item) &&
-            ts.isStringLiteral(item.initializer) &&
-            (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name))
-          )
-            fields.push(...this.eventField(tag + '.' + key, item.name.text, item.initializer.text))
-          ts.forEachChild(item, nested)
-        }
-        ts.forEachChild(attr, nested)
-      }
-    }
-    return fields
-  }
-  private eventField(tag: string, key: string, value: string): string[] {
-    if (
-      !key.startsWith('on') ||
-      key.charAt(2) === key.charAt(2).toLowerCase() ||
-      !value.startsWith('$')
-    )
-      return []
-    return [
-      '{readonly ' +
-        JSON.stringify(value.slice(1)) +
-        ':MakerEventHandler<' +
-        JSON.stringify(tag) +
-        ',' +
-        JSON.stringify(key) +
-        '>}',
-    ]
   }
   /** @fallback 首次遇到节点 ID 时创建它的组件类型集合。 */
   private collectIds(node: ts.JsxOpeningLikeElement, collect: (id: string) => void): void {
@@ -184,16 +135,13 @@ export class StaticResources {
       ? Option.some(expr.value)
       : Option.none()
   }
+  // @need implementation: impl-author-types
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
-      if (
-        ts.isCallExpression(node) &&
-        ts.isPropertyAccessExpression(node.expression) &&
-        node.expression.name.text === 'LoadJSON'
-      )
-        errors.push(...this.eventDiagnostics(node, checker))
+      if (ts.isCallExpression(node) && !node.getSourceFile().fileName.endsWith('.tsx'))
+        errors.push(...this.pageDeclarationDiagnostics(node, checker))
       if (
         ts.isCallExpression(node) &&
         ts.isPropertyAccessExpression(node.expression) &&
@@ -222,39 +170,31 @@ export class StaticResources {
     for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
     return errors
   }
-  private eventDiagnostics(call: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
-    const page: Option.Option<string> = this.loadedPage(call, checker)
-    if (Option.isNone(page)) return []
-    const schema: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
-      checker.resolveName('MakerPageEvents', call, ts.SymbolFlags.Type, false),
+  private pageDeclarationDiagnostics(
+    call: ts.CallExpression,
+    checker: ts.TypeChecker,
+  ): ts.Diagnostic[] {
+    const declaration: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
+      checker.getResolvedSignature(call)?.getDeclaration(),
     )
-    if (Option.isNone(schema)) return []
-    const key: string = this.project.uiResource(page.value)
-    const entry: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
-      checker.getDeclaredTypeOfSymbol(schema.value).getProperty(key),
-    )
-    if (Option.isNone(entry)) return []
-    const contract: ts.Type = checker.getTypeOfSymbolAtLocation(entry.value, call)
-    const arg: Option.Option<ts.Expression> = Option.fromUndefinedOr(call.arguments[1])
+    if (Option.isNone(declaration) || !ts.isFunctionDeclaration(declaration.value)) return []
+    const scope: ts.Node = declaration.value.parent
     if (
-      Option.isSome(arg) &&
-      checker.isTypeAssignableTo(checker.getTypeAtLocation(arg.value), contract)
+      declaration.value.name?.text === 'definePage' &&
+      ts.isModuleBlock(scope) &&
+      scope.parent.name.text === 'maker/ui'
     )
-      return []
-    const at: ts.Node = Option.isSome(arg) ? arg.value : call
-    return [
-      {
-        category: ts.DiagnosticCategory.Error,
-        code: 9002,
-        file: call.getSourceFile(),
-        start: at.getStart(),
-        length: at.getWidth(),
-        messageText:
-          key +
-          ' 事件处理器缺失或参数不匹配：' +
-          checker.typeToString(contract, call, ts.TypeFormatFlags.NoTruncation),
-      },
-    ]
+      return [
+        {
+          category: ts.DiagnosticCategory.Error,
+          code: 9002,
+          file: call.getSourceFile(),
+          start: call.expression.getStart(),
+          length: call.expression.getWidth(),
+          messageText: 'definePage 只能用于 TSX 页面的默认导出',
+        },
+      ]
+    return []
   }
   private loadedPage(receiver: ts.Expression, checker: ts.TypeChecker): Option.Option<string> {
     const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(

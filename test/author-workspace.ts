@@ -36,9 +36,7 @@ export function assertCompiledWorkspace(root: string, requireOutputs = true) {
   const expected = new Map<string, string>()
   for (const { path, contents } of result.files) {
     const file = resolve(path)
-    const prefix =
-      file === join(project.target, 'scripts/main.lua') ? resources.registrations() : ''
-    expected.set(file, prefix + contents)
+    expected.set(file, contents)
     if (requireOutputs) assert.equal(readFileSync(file, 'utf8'), expected.get(file), file)
   }
   outputs.set(root, expected)

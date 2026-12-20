@@ -30,7 +30,7 @@ export class Game {
   public static start(): View {
     UI.Init({ theme: 'default-dark' })
     let board: Board = new Board()
-    const handlers: MakerPageEvents['ui/screen.ui.json'] = {
+    const handlers: MakerPageEvents<typeof screen> = {
       erase: (): void => {
         board.enter(0)
         paint()

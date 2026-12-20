@@ -26,7 +26,8 @@ interface MakerTextFieldEvents extends Omit<MakerWidgetEvents, 'onFocus' | 'onBl
 interface MakerEventSchema {
   readonly TextField: MakerTextFieldEvents
 }
-interface MakerTextFieldProps extends MakerWidgetProps, MakerEventFields<MakerTextFieldEvents> {
+interface MakerTextFieldProps
+  extends Omit<MakerWidgetProps, 'onFocus' | 'onBlur'>, MakerEventFields<MakerTextFieldEvents> {
   readonly borderWidth?: number
   readonly value?: string
   readonly placeholder?: string

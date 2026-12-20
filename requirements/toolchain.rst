@@ -122,6 +122,27 @@ Maker 工具链需求基线
 
    游戏代码应通过精确的 API 声明调用真实 Maker API，生成符合目标 Lua 语法的代码。编译器应采用从 TypeScript 到 Lua 的单向编译，并保持运行时行为、方法接收者约定、参数与返回值语义，以及 Maker 支持的模块加载方式。
 
+.. source:: Lua 产物的行号映射
+   :id: req-lua-source-map
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   编译时应为 Lua 产物输出行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。
+
+.. interpretation:: 按实际运行的脚本行号定位源码
+   :id: interpretation-lua-source-map
+   :status: active
+   :implements: req-lua-source-map, req-cli-build-1
+
+   映射覆盖入口和其他游戏模块。组件注册和内联运行库占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。
+
+.. design:: 随 Lua 文件输出 TypeScriptToLua 源码映射
+   :id: dsn-lua-source-map
+   :status: approved
+   :implements: interpretation-lua-source-map
+
+   在 TypeScriptToLua 打印入口脚本前加入组件注册代码。使用编译器生成的 Source Map，在每个脚本旁写入同名 ``.lua.map`` 文件。源路径相对于映射文件解析。映射与脚本分别收集，沿用构建的诊断、写入边界与脚本计数。
+
 .. source:: 编译时提示独立 Lua
    :id: req-independent-lua-warning
    :status: approved
@@ -845,9 +866,18 @@ Maker 声明与自包含初始化
 .. implementation:: TypeScriptToLua 集成与 build 命令
    :id: impl-typescript-lua-translation
    :status: approved
-   :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning
+   :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning, dsn-lua-source-map
+
+   TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，分别收集 Lua 和源码映射。BuildCommand 将两者原样写入 scripts 目录。
 
    src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-tool build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
+
+.. verification:: 从 Lua 产物行号追溯 TypeScript
+   :id: verification-lua-source-map
+   :status: approved
+   :implements: impl-typescript-lua-translation
+
+   node:test 读取构建写出的脚本和映射，按 Lua 语句的实际行号查回入口和子目录模块的 TS 文件及行号，覆盖组件注册、内联运行库、重复构建和编译失败。
 
 .. verification:: TypeScript 到 Lua 转译回归
    :id: verification-typescript-lua-translation
@@ -967,6 +997,27 @@ UI 双向转换
 
    类型约束贯穿模块解析、页面导出、组件属性和 API 调用。组件事件引用须在 TSX 中可检查，页面加载时按该页面引用核对处理器及参数。只有标签语法解析或全组件共用任意属性字典时，拼错属性、错误值和不匹配的页面引用会逃过检查。
 
+.. source:: TSX 事件使用有类型的引用
+   :id: req-tsx-event-references
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   TSX 通过 definePage 和解构参数使用原生表达式引用事件。编辑时提供名称补全、参数推断与类型检查，专门验证引用约束和转换结果。
+
+.. interpretation:: 由页面类型约束事件绑定
+   :id: interpretation-tsx-event-references
+   :status: active
+   :implements: req-tsx-event-references, interpretation-author-types
+
+   页面声明所需处理器，控件仅接受签名相符的静态引用，逻辑在 TS 加载页面时绑定。动态选页应满足所有候选页面。保持现有 Maker 资源路径、事件展开行为和静态页面往返。
+
+.. design:: 静态事件引用与页面处理器推断
+   :id: dsn-tsx-event-references
+   :status: approved
+   :implements: interpretation-tsx-event-references, dsn-tsx-ui-json-lossless
+
+   definePage 将声明的回调签名映射成不可调用的引用，页面导出类型保留处理器类型。UI.LoadJSON 从页面推断第二参数。静态转换识别解构绑定，直接属性和嵌套属性中的引用均输出为 UI JSON 的 $name，反向按组件和事件签名重建引用。无事件页面直接导出静态根节点。TSX 不生成运行时代码。
+
 .. design:: 以工程类型检查结果约束两类产物
    :id: dsn-author-types
    :status: approved
@@ -978,16 +1029,23 @@ UI 双向转换
 
    在同一注册表维护修复前后的声明与来源。测试先用未修正的输入判断补丁状态，再对副本应用有效补丁并验证交付声明；不写回官方文件。官方已修复、前提变化和重复登记均由测试报告。
 
-   按 UI 1.1.0 的 UILoader.expandPropValue 与 UI.LoadJSON 使用 ``onClick="$purchase"`` 和第二参数中的同名处理器。事件字段从组件回调签名派生，保留静态引用供 JSON 往返，控制器类型按页面生成。禁止将普通字符串用作回调。
+   按 UI 1.1.0 的 UILoader.expandPropValue 与 UI.LoadJSON 从第二参数取得同名处理器。事件字段从组件回调签名派生，按 dsn-tsx-event-references 转换静态引用。
 
    在同一 TypeScript 工程中解析 TS 和 TSX，按组件 schema 生成精确的属性、必填项、枚举、事件和子节点类型。对完整工程执行语义诊断后分别生成 Lua 和静态 UI。验收使用真实模块导入，合法页面应可供 TS 使用，错误 API 参数、未知组件属性、属性值类型错误及错误页面引用应在生成前定位到源码。
 
 .. implementation:: 作者工程类型检查和静态导入
    :id: impl-author-types
    :status: active
-   :implements: dsn-author-types
+   :implements: dsn-author-types, dsn-tsx-event-references
 
-   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 按组件区分属性。StaticResources 从页面事件引用生成处理器契约，按加载页面检查参数。UiTsxCompiler 反向生成默认导出。
+   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 允许 TSX 页面声明通过上下文推断解构参数和返回类型，由静态转换检查导入来源和页面结构。
+
+.. verification:: TSX 事件引用专项回归
+   :id: verification-tsx-event-references
+   :status: active
+   :implements: impl-author-types
+
+   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。
 
 .. verification:: 真实工作区的页面和 API 导入
    :id: verification-author-types

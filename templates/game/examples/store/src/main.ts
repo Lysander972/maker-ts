@@ -10,7 +10,7 @@ export class Game {
   public static start(): void {
     UI.Init({ theme: 'default-dark' })
     let clicks: number = 0
-    const handlers: MakerPageEvents['ui/shop.ui.json'] = {
+    const handlers: MakerPageEvents<typeof shop> = {
       purchase: (sender: MakerRuntimeButton): void => {
         if (sender !== button) return
         clicks++

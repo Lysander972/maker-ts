@@ -21,6 +21,7 @@ export interface TypeScriptToLuaResult {
   readonly program: ts.Program
   readonly issues: readonly ts.Diagnostic[]
   readonly files: readonly LuaOutputFile[]
+  readonly sourceMaps: readonly LuaOutputFile[]
   readonly diagnostics: readonly string[]
   readonly emitSkipped: boolean
 }
@@ -35,6 +36,7 @@ export class TypeScriptToLuaCompiler {
     resources: StaticResources = new StaticResources(project),
   ): TypeScriptToLuaResult {
     const files: LuaOutputFile[] = []
+    const sourceMaps: LuaOutputFile[] = []
     const parsed: ts.ParsedCommandLine = project.config
     const options: CompilerOptions = {
       ...parsed.options,
@@ -42,7 +44,10 @@ export class TypeScriptToLuaCompiler {
       luaTarget: LuaTarget.Lua54,
       jsx: ts.JsxEmit.React,
       jsxFactory: 'MakerUI',
-      noResolvePaths: ['urhox-libs/UI'],
+      noResolvePaths: ['urhox-libs/UI', 'urhox-libs/UI/Core/UILoader'],
+      sourceMap: true,
+      inlineSourceMap: false,
+      sourceRoot: '',
       noEmit: false,
       noEmitOnError: true,
       outDir: resolve(project.target, 'scripts'),
@@ -99,7 +104,7 @@ export class TypeScriptToLuaCompiler {
                     [
                       ts.SyntaxKind.SourceFile,
                       (file: ts.SourceFile, context: lua.TransformationContext): lua.File =>
-                        this.entry(file, context, project),
+                        this.entry(file, context, project, resources),
                     ],
                   ]),
                   ...Object.fromEntries([
@@ -134,7 +139,8 @@ export class TypeScriptToLuaCompiler {
                 })
                 return
               }
-              files.push({ path, contents })
+              const outputs: LuaOutputFile[] = path.endsWith('.lua.map') ? sourceMaps : files
+              outputs.push({ path, contents })
             },
           })
     const diagnostics: string[] = []
@@ -159,6 +165,7 @@ export class TypeScriptToLuaCompiler {
       program,
       issues,
       files,
+      sourceMaps,
       diagnostics,
       emitSkipped: result.emitSkipped,
     }
@@ -168,11 +175,14 @@ export class TypeScriptToLuaCompiler {
     source: ts.SourceFile,
     context: lua.TransformationContext,
     project: AuthorProject,
+    resources: StaticResources,
   ): lua.File {
     const file: lua.File = Option.getOrThrow(
       Option.fromUndefinedOr(context.superTransformNode(source).find(lua.isFile)),
     )
     if (resolve(source.fileName) !== resolve(project.root, 'main.ts')) return file
+    // 在打印前加入注册代码，让源码映射包含入口脚本的实际行偏移。
+    file.trivia = resources.registrations() + file.trivia
     const game: boolean = source.statements.some(
       (item: ts.Statement): boolean =>
         ts.isClassDeclaration(item) &&

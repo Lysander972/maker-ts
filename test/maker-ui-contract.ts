@@ -119,7 +119,7 @@ function projected(name: string) {
     if (type.startsWith('fun(')) {
       if (key.startsWith('on')) {
         events.set(key, handler(name, line))
-        props.set(key, 'MakerEventReference')
+        props.set(key, 'MakerEventReference<' + handler(name, line) + '>')
       }
       continue
     }

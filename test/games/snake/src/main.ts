@@ -52,7 +52,7 @@ export class Game {
       else board.turn(dy < 0 ? -12 : 12)
       paint()
     }
-    const handlers: MakerPageEvents['ui/screen.ui.json'] = {
+    const handlers: MakerPageEvents<typeof screen> = {
       toggle: (): void => {
         board.toggle()
         paint()

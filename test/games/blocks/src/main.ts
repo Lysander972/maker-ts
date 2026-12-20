@@ -76,7 +76,7 @@ export class Game {
       else if (steps === 0 && dy > 72 && Math.abs(dy) > Math.abs(dx)) board.drop()
       paint()
     }
-    const handlers: MakerPageEvents['ui/screen.ui.json'] = {
+    const handlers: MakerPageEvents<typeof screen> = {
       toggle: (): void => {
         board.toggle()
         paint()

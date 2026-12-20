@@ -10,7 +10,8 @@ interface MakerSvgEvents extends MakerWidgetEvents {
 interface MakerEventSchema {
   readonly Svg: MakerSvgEvents
 }
-interface MakerSvgProps extends MakerWidgetProps, MakerEventFields<MakerSvgEvents> {
+interface MakerSvgProps
+  extends Omit<MakerWidgetProps, 'onClick'>, MakerEventFields<MakerSvgEvents> {
   // ---@field src? string Preloaded or explicitly downloaded SVG resource path.
   readonly src?: string
   // ---@field objectFit? "contain"|"cover"|"fill"|"none" Centered fitting; defaults to contain.

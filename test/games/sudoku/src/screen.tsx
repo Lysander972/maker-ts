@@ -1,5 +1,12 @@
 // @need implementation: impl-ts-game-cases
-export default (
+import { definePage } from 'maker/ui'
+
+interface Events {
+  erase: MakerButtonEvents['onClick']
+  reset: MakerButtonEvents['onClick']
+}
+
+export default definePage<Events>(({ erase, reset }) => (
   <Panel
     width="100%"
     height="100%"
@@ -50,7 +57,7 @@ export default (
         backgroundColor="#d5e6ff"
         borderColor="#2762ae"
         textColor="#2762ae"
-        onClick="$erase"
+        onClick={erase}
       />
       <Button
         id="reset"
@@ -60,8 +67,8 @@ export default (
         backgroundColor="#d5e6ff"
         borderColor="#2762ae"
         textColor="#2762ae"
-        onClick="$reset"
+        onClick={reset}
       />
     </Panel>
   </Panel>
-)
+))

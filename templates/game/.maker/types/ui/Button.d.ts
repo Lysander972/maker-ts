@@ -6,7 +6,8 @@ interface MakerButtonEvents extends Omit<MakerWidgetEvents, 'onClick'> {
 interface MakerEventSchema {
   readonly Button: MakerButtonEvents
 }
-interface MakerButtonProps extends MakerWidgetProps, MakerEventFields<MakerButtonEvents> {
+interface MakerButtonProps
+  extends Omit<MakerWidgetProps, 'onClick'>, MakerEventFields<MakerButtonEvents> {
   readonly text?: string
   readonly fontSize?: number
   readonly fontFamily?: string

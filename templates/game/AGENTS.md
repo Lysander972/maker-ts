@@ -13,6 +13,8 @@
 
 `src/main.ts` 中导出的 `Game.start()` 编译为 Maker 启动入口。其他 TS 模块随入口编译到 `build-artifacts/scripts/`。例如，`src/pages/shop.tsx` 编译为 `build-artifacts/assets/ui/pages/shop.ui.json`。外层 `assets/` 的资源按相对路径复制到内层 `assets/`。
 
+排查 Lua 报错时，用同次构建的同名 `.lua.map` 查回 TS 源文件和行号。例如，`scripts/main.lua` 对应 `scripts/main.lua.map`，映射中的源路径相对于映射文件所在目录解析。
+
 修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。
 
 ## 首次准备
@@ -30,7 +32,7 @@ pnpm run maker:init -- "<官方 maker.js 绝对路径>" --app-id "<项目 ID>"
 ## 从需求到验收
 
 1. **记录行为。** 在 `requirements/index.rst` 查找已有需求，记录创作者提出的目标、条件及可观察结果。给需求、实现和验证分别分配稳定 ID，用 `:implements:` 从验证关联到实现，再从实现关联到需求。例如 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY`。在源码和测试中分别标注 `// @need implementation: GAME_ENTRY_IMPL` 与 `// @need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。
-2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API，从 `maker/assets` 引用资源。页面使用 `import shop from './pages/shop.jsx'` 引用 TSX。通过 `maker/ui` 的 `UI.Init`、`UI.LoadJSON(shop, handlers)` 和 `UI.SetRoot` 初始化并显示页面。用稳定的节点 ID 和类型化事件处理器连接玩法。
+2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API，从 `maker/assets` 引用资源。页面使用 `import shop from './pages/shop.jsx'` 引用 TSX。通过 `maker/ui` 的 `UI.Init`、`UI.LoadJSON(shop, handlers)` 和 `UI.SetRoot` 初始化并显示页面。有事件的页面从 `maker/ui` 导入 `definePage`，用 `definePage<Events>(({ press }) => <Button onClick={press} />)` 引用事件，`Events` 中的 `press` 类型为 `MakerButtonEvents['onClick']`。处理器写在 TS 中，由 `UI.LoadJSON` 推断参数，单独声明时用 `MakerPageEvents<typeof shop>`。
 3. **检查和构建。** 运行 `pnpm run typecheck`、`pnpm run check` 和 `pnpm test`，再运行 `pnpm run build`。持续开发可用 `pnpm run dev`。检查页面往返一致性时，用 `pnpm run import -- assets/ui/pages/shop.ui.json` 导回对应 TSX，核对差异并重建。该命令会写入源码，保留 `.maker/ui-references/` 中的资源引用信息。
 4. **验证行为。** 在绑定的工程中运行 `pnpm run verify --expect <业务断言标记>`，标记须由游戏在行为验证成功后输出。涉及画面变化时，按下节检查实际截图。
 

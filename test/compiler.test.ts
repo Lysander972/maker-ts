@@ -1,6 +1,15 @@
 import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { SourceMap } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -60,64 +69,67 @@ export class BonusCounter extends Counter {
     assert.ok(output.contents.includes('__TS__ClassExtends(BonusCounter, ____exports.Counter)'))
     assert.ok(output.contents.includes('BonusCounter.____super.prototype.add(self, amount)'))
     assert.ok(output.contents.includes('return ____exports'))
-    assert.equal(compiler.compile(configPath).files[0]?.contents, output.contents)
+    const repeated = compiler.compile(configPath)
+    assert.equal(repeated.files[0]?.contents, output.contents)
+    assert.deepEqual(repeated.sourceMaps, result.sourceMaps)
   } finally {
     closeWorkspace(root)
   }
 })
 
-test('TSX events derive page-specific callback arguments and survive import', async (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
+// @need verification: verification-lua-source-map
+test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
   t.after(() => closeWorkspace(root))
-  mkdirSync(join(root, 'src'))
+  mkdirSync(join(root, 'src/components'), { recursive: true })
+  mkdirSync(join(root, 'src/game'))
   cpSync('templates/game/.maker/types/ui', join(root, '.maker/types/ui'), { recursive: true })
-  cpSync('templates/game/.maker/types/maker-ui.d.ts', join(root, '.maker/types/maker-ui.d.ts'))
-  cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
+  for (const file of ['tsconfig.json', '.maker/types/maker-ui.d.ts'])
+    cpSync(join('templates/game', file), join(root, file))
   writeFileSync(join(root, 'package.json'), '{"type":"module"}')
-  const file = join(root, 'src/form.tsx')
-  const source =
-    '<Panel onPointerDown="$point"><Slider onChange="$slide"/><Checkbox onChange="$toggle"/><TextField onSubmit="$send"/><Alert action={{text:"OK",onClick:"$accept"}}/><Timeline items={[{title:"Open",onClick:"$open"}]}/></Panel>'
-  writeFileSync(file, 'export default ' + source)
-  const main = join(root, 'src/main.ts')
-  const controller = `import {UI} from 'maker/ui'
-import form from './form.jsx'
-const handlers:MakerPageEvents['ui/form.ui.json']={
- point:(event,widget)=>{void event.pointerId;void widget.props},
- slide:(_slider,value:number)=>{void value},
- toggle:(_checkbox,value:boolean)=>{void value},
- send:(_input,value:string)=>{void value},
- accept:alert=>{void alert.props},
- open:(item,index)=>{void item.title;void index}
-}
-export const page=UI.LoadJSON(form,handlers)`
-  writeFileSync(main, controller)
+  writeFileSync(join(root, 'src/components/Score.tsx'), 'export default <Label text="分数" />')
+  writeFileSync(
+    join(root, 'src/main.ts'),
+    `import { Counter } from './game/counter.js'
+export class Game {
+  static start(): void {
+    const counter = new Counter()
+    counter.add(7)
+  }
+}`,
+  )
+  writeFileSync(
+    join(root, 'src/game/counter.ts'),
+    `export class Counter {
+  value = 0
+  add(amount: number): void {
+    this.value += amount
+  }
+}`,
+  )
   const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
   const build = new BuildCommand(compiler, root)
-  assertWorkspace(root)
+  const scripts = join(root, 'build-artifacts/scripts')
+  assert.equal(await build.run(['typecheck']), 0)
+  assert.equal(existsSync(scripts), false)
   assert.equal(await build.run(['build']), 0)
   assertCompiledWorkspace(root)
-  const json = readFileSync(join(root, 'build-artifacts/assets/ui/form.ui.json'), 'utf8')
-  const ui = new UiTsxCompiler()
-  const roundtrip = ui.toTsx(json, 'form.ui.json')
-  writeFileSync(file, roundtrip)
-  assert.equal(await build.run(['typecheck']), 0)
-  assert.deepEqual(JSON.parse(ui.toJson(roundtrip, file)), JSON.parse(json))
-  for (const [from, to] of [
-    ['value:number', 'value:string'],
-    ['value:boolean', 'value:number'],
-    ['value:string', 'value:boolean'],
-    ['UI.LoadJSON(form,handlers)', 'UI.LoadJSON(form,{slide:handlers.slide})'],
+  for (const [module, statement, line] of [
+    ['main', 'counter:add(7)', 5],
+    ['game/counter', 'self.value = self.value + amount', 4],
   ] as const) {
-    writeFileSync(main, controller.replace(from, to))
-    const report = build.read()
-    assert.ok(
-      report.errors.some(
-        (issue) => issue.file?.fileName.endsWith('main.ts') && [2322, 9002].includes(issue.code),
-      ),
-      from,
-    )
+    const file = join(scripts, module + '.lua')
+    const lua = readFileSync(file, 'utf8').split('\n')
+    const map = new SourceMap(JSON.parse(readFileSync(file + '.map', 'utf8')))
+    const offset = lua.findIndex((text) => text.includes(statement))
+    assert.ok(offset >= 0, statement)
+    const entry = map.findEntry(offset, lua[offset]!.indexOf(statement))
+    assert.ok('originalSource' in entry)
+    assert.equal(entry.generatedLine, offset)
+    assert.equal(resolve(dirname(file), entry.originalSource), join(root, 'src', module + '.ts'))
+    assert.equal(entry.originalLine + 1, line)
+    assert.deepEqual(map.findEntry(0, 0), {})
   }
-  assert.throws(() => ui.toJson('export default <Button onClick="$bad:default"/>', file))
 })
 
 // @need verification: verification-author-types
@@ -189,6 +201,7 @@ test('returns TypeScript diagnostics with source positions', () => {
     writeFileSync(sourcePath, 'export const result: number = "wrong"')
     const result = compiler.compile(configureProject(root))
     assert.equal(result.files.length, 0)
+    assert.deepEqual(result.sourceMaps, [])
     assert.ok(result.diagnostics[0]?.includes('example.ts:1:14'))
     assert.ok(result.diagnostics[0]?.includes("Type 'string' is not assignable to type 'number'"))
   } finally {

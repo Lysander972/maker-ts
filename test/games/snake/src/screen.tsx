@@ -1,5 +1,14 @@
 // @need implementation: impl-ts-game-cases
-export default (
+import { definePage } from 'maker/ui'
+
+interface Events {
+  down: MakerWidgetEvents['onPointerDown']
+  up: MakerWidgetEvents['onPointerUp']
+  toggle: MakerButtonEvents['onClick']
+  reset: MakerButtonEvents['onClick']
+}
+
+export default definePage<Events>(({ down, up, toggle, reset }) => (
   <Panel
     width="100%"
     height="100%"
@@ -33,8 +42,8 @@ export default (
           width="100%"
           height="100%"
           backgroundColor="#ffffff00"
-          onPointerDown="$down"
-          onPointerUp="$up"
+          onPointerDown={down}
+          onPointerUp={up}
         />
       </Panel>
     </Panel>
@@ -46,7 +55,7 @@ export default (
         height={42}
         backgroundColor="#97edab"
         textColor="#10332f"
-        onClick="$toggle"
+        onClick={toggle}
       />
       <Button
         id="reset"
@@ -56,8 +65,8 @@ export default (
         backgroundColor="#21564b"
         borderColor="#97edab"
         textColor="#97edab"
-        onClick="$reset"
+        onClick={reset}
       />
     </Panel>
   </Panel>
-)
+))

@@ -55,7 +55,14 @@
 // Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
 // @need implementation: impl-author-types
 declare function MakerUI(): MakerUiPage
-type MakerUiPage = string & { readonly __makerUiPage: unique symbol }
+declare const makerPage: unique symbol
+type MakerUiPage<Events extends object = Record<never, never>> = string & {
+  readonly [makerPage]: (events: Events) => Events
+}
+// 联合类型的页面需要同时满足所有候选页面的处理器签名。
+type MakerPageEvents<Page> = [Page] extends [{ readonly [makerPage]: (events: infer E) => object }]
+  ? E
+  : never
 declare namespace JSX {
   type Element = MakerUiPage
   interface ElementChildrenAttribute {
@@ -75,7 +82,7 @@ interface MakerRuntimeWidget {
   Remove(): void
   SetVisible(visible: boolean): void
   SetStyle(style: MakerWidgetProps): void
-  readonly props: MakerWidgetProps
+  readonly props: Omit<MakerWidgetProps, keyof MakerWidgetEvents>
   SetBackgroundColor(color: string): this
 }
 interface MakerRuntimeLabel extends MakerRuntimeWidget {
@@ -103,6 +110,9 @@ interface MakerUiInstance {
   Find<K extends keyof MakerPageNodes>(id: K): MakerPageNodes[K]
 }
 declare module 'maker/ui' {
+  export function definePage<
+    Events extends { [K in keyof Events]: (this: void, ...args: never[]) => void },
+  >(layout: (events: MakerEventRefs<Events>) => MakerUiPage): MakerUiPage<Events>
   export const UI: {
     Panel(this: void, props: MakerPanelProps): MakerRuntimeWidget
     Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
@@ -121,7 +131,12 @@ declare module 'maker/ui' {
     HandlePointerUp(this: void, event: MakerPointerEvent): void
     GetWidth(this: void): number
     GetHeight(this: void): number
-    LoadJSON(this: void, page: MakerUiPage, handlers?: object): MakerUiInstance
+    LoadJSON(this: void, page: MakerUiPage): MakerUiInstance
+    LoadJSON<Page extends string & { readonly [makerPage]: (events: never) => object }>(
+      this: void,
+      page: Page,
+      handlers: MakerPageEvents<NoInfer<Page>>,
+    ): MakerUiInstance
     SetRoot(this: void, widget: MakerRuntimeWidget): void
   }
 }

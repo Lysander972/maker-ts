@@ -98,15 +98,10 @@ export class BuildCommand {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
     }
-    for (const output of [...result.files, ...ui.files]) {
+    for (const output of [...result.files, ...result.sourceMaps, ...ui.files]) {
       resources.verifyTarget(resolve(output.path))
       await mkdir(dirname(resolve(output.path)), { recursive: true })
-      await writeFile(
-        resolve(output.path),
-        (resolve(output.path) === resolve(project.target, 'scripts/main.lua')
-          ? resources.registrations()
-          : '') + output.contents,
-      )
+      await writeFile(resolve(output.path), output.contents)
     }
     for (const [file, refs] of layouts.references) {
       const map: string = resolve(this.projectRoot, '.maker/ui-references', file)

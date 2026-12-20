@@ -48,7 +48,7 @@ export class Game {
       else board.move(dy < 0 ? 4 : -4)
       paint()
     }
-    const handlers: MakerPageEvents['ui/screen.ui.json'] = {
+    const handlers: MakerPageEvents<typeof screen> = {
       reset: (): void => {
         board = new Board()
         paint()
