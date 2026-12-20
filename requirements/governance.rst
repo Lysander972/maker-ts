@@ -288,7 +288,9 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支仅保留 README 与 GitHub Pages，使用本地 Git 钩子同步，不附开源许可证，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
+   使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支保留 README、GitHub Pages 和四个小游戏的源码，使用本地 Git 钩子同步，暂不附许可证，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
+
+   公开 2048、贪吃蛇、星屿落块、数独四个小游戏的源码。
 
    通过连贯的游戏场景逐步说明 TSX、TypeScript、面向对象和类型约束如何影响维护时的认知负担。使用跨语言工具比较等价的 TypeScript 和 Lua 代码，给出实测差异，并引用研究说明高资源语言的优势。设计与产品名一致的统一标志。
 
@@ -303,7 +305,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: req-public-site
 
-   公开提交必须与私有历史隔离。主分支中的源码变更不产生公开提交。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
+   公开提交必须与私有历史隔离。只同步展示材料与四个小游戏的玩法、界面及测试。工具链、项目绑定和 SDK 留在私有仓库。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
 
    将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
 
@@ -324,12 +326,14 @@ Maker 检查器命名与代码归属
 
    顶部导航分两行显示章节类别和主题。宽屏右侧固定索引跟随阅读位置，窄屏用底部导航，均可跳转相邻章节。布局排查归入简单案例，复杂度实测归入复杂案例，保留各自的页内链接。
 
+   独立游戏案例页列出四个小游戏的源码与测试，从已提交树按字节同步，推送时核对内容与历史范围。
+
 .. implementation:: 本地同步与静态页面
    :id: impl-public-site
    :status: active
    :implements: design-public-site
 
-   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/index.html 提供双片段示例。package.json 和 bin/ludocue.ts 定义命令入口。
+   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/index.html 提供双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/ludocue.ts 定义命令入口。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
@@ -340,3 +344,4 @@ Maker 检查器命名与代码归属
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。
    解析发布页面，核对四章顺序、链接目标、长章节内的高亮、相邻章节跳转与首尾边界。
+   对照公开树逐文件核实四组游戏源文件，运行初始局面测试，检查案例页图像与公开入口。

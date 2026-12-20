@@ -43,8 +43,9 @@
 
 - `origin/main` 指向私有仓库 `Lysander972/LudoCue-private`。本机 `maker` 保留原 TapTap 游戏远端。公开仓库 `Lysander972/LudoCue` 的唯一分支为 `public`，从 `/docs` 发布 GitHub Pages。
 - 新克隆在安装依赖后运行 `pnpm run hooks:install`，再运行 `git remote add -t public --no-tags public git@github.com:Lysander972/LudoCue.git` 和 `git fetch public`，先获取已有公开历史。
-- 在 `main` 修改 `docs/index.html`、`docs/ludocue.svg` 和根 README。提交后，`post-commit` 从已提交内容更新独立的公开工作树。README 只取 `<!-- public:end -->` 之前的内容，内部源码链接保留文字。公开内容相同时不创建提交。手动同步入口为 `pnpm run public:sync`。
-- 用 `git push origin main` 推送完整工程。用 `git push public public` 发布展示内容。`pre-push` 核对目标、分支、历史文件和当前发布内容。公开仓库只保留 README 和页面，不建立标签、Release 或开源许可证。
+- 在 `main` 维护根 README、网站及小游戏。提交后，`post-commit` 按 `.githooks/publication.ts` 的文件清单从提交更新独立的公开工作树。README 只取 `<!-- public:end -->` 之前的内容，内部源码链接保留文字。公开内容相同时不创建提交。手动同步入口为 `pnpm run public:sync`。
+- 用 `git push origin main` 推送完整工程。用 `git push public public` 发布展示内容。`pre-push` 核对目标、分支、历史文件和当前发布内容。公开仓库保留 README、页面以及 blocks、merge、snake、sudoku 的源文件和测试。
+- 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `pnpm run check`、`pnpm test`、`pnpm run build` 检查和构建。运行 `pnpm run preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
 
 ### 工具与检查
 

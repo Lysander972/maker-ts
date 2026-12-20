@@ -1,16 +1,14 @@
-# Maker 小游戏
+# LudoCue 小游戏源码
 
-在单个游戏目录运行 `pnpm run preview` 后，按输出的“证据位于”路径打开 `.maker/verification/<运行 ID>/maker-evidence.json`，查看 `screenshots` 列出的图片。仓库的 `pnpm run test:author-flow` 使用独立临时工程，留存目录由每个用例单独打印，截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
+四个小游戏都用 TypeScript 实现规则和输入，用 TSX 描述界面。先从棋盘看玩法，再沿着入口里的事件回调追到界面更新。
 
-在 LudoCue 仓库根目录执行 `pnpm run games:prepare`，即可为四个案例建立共用文件链接，并按各自的 TSX 和资源更新类型索引。仓库安装脚本也调用这一入口。共享脚手架位于 `.tmp/game-template/`。游戏的 `.maker/types/index.d.ts` 直接引用仓库中的 Maker SDK 和 UI 声明。
+| 游戏                | 操作                                       | 棋盘规则                        | 游戏入口                      | 界面                                |
+| ------------------- | ------------------------------------------ | ------------------------------- | ----------------------------- | ----------------------------------- |
+| [2048](merge/)      | 滑动或用方向键合并相同数字，凑出 2048      | [board.ts](merge/src/board.ts)  | [main.ts](merge/src/main.ts)  | [screen.tsx](merge/src/screen.tsx)  |
+| [贪吃蛇](snake/)    | 转向吃果，避开墙和自己的身体               | [board.ts](snake/src/board.ts)  | [main.ts](snake/src/main.ts)  | [screen.tsx](snake/src/screen.tsx)  |
+| [星屿落块](blocks/) | 滑动平移，点按旋转，下滑落下，铺满整行消除 | [board.ts](blocks/src/board.ts) | [main.ts](blocks/src/main.ts) | [screen.tsx](blocks/src/screen.tsx) |
+| [数独](sudoku/)     | 选中空格后点数字或用键盘填数，完成棋盘     | [board.ts](sudoku/src/board.ts) | [main.ts](sudoku/src/main.ts) | [screen.tsx](sudoku/src/screen.tsx) |
 
-进入下列任一目录，用 `pnpm run check` 检查工程，`pnpm test` 验证初始局面，`pnpm run build` 生成标准 Maker 产物。首次绑定与预览见各工作区的 `AGENTS.md`。
+每个目录中的 `test/main.test.ts` 用 Node.js 测试初始局面。安装 Node.js 和 tsx 后，可在本目录运行 `node --import=tsx --test */test/main.test.ts`。游戏入口、界面和 `test/verify.ts` 运行时验证依赖 LudoCue 与 TapTap Maker 环境。
 
-| 目录   | 游戏     | 操作                                       |
-| ------ | -------- | ------------------------------------------ |
-| merge  | 2048     | 滑动或方向键合并相同数字，达到 2048 获胜   |
-| snake  | 贪吃蛇   | 滑动或方向键转向吃果，避开墙和身体         |
-| blocks | 星屿落块 | 滑动平移、点按旋转、下滑落下，铺满行消除   |
-| sudoku | 数独     | 点格后点数字或按键盘填数，填完全部空格获胜 |
-
-在仓库根目录运行 `pnpm run test:static` 检查类型和固定局面。运行 `pnpm run test:author-flow` 在独立工程中执行 Maker Runtime 验收，核对 API 调用、滑动或点击、重开和截图。验收入口位于各案例的 `test/verify.ts`。
+四个小游戏的源码公开供查阅，暂不附许可证。

@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
-import { publicReadme } from '../.githooks/publication.ts'
+import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/examples/store/src/store-state.ts'
 
 // @need verification: verification-public-site
@@ -41,6 +41,36 @@ test('public README keeps the site and papers but excludes private instructions 
   assert.ok(!text.includes('LudoCue-private'))
   assert.ok(!text.includes('## 快速开始'))
   assert.throws(() => publicReadme('# LudoCue'))
+})
+
+// @need verification: verification-public-site
+test('the showcase publishes only the four example games and the displayed artwork', () => {
+  const page = readFileSync('docs/games.html', 'utf8')
+  const expected = [
+    'docs/index.html',
+    'docs/games.html',
+    'docs/ludocue.svg',
+    'test/games/README.md',
+  ]
+  const sources = page
+    .split('href="https://github.com/Lysander972/LudoCue/tree/public/test/games/')
+    .slice(1)
+    .map((part) => part.split('"')[0])
+  assert.deepEqual(sources.sort(), ['blocks/src', 'merge/src', 'snake/src', 'sudoku/src'])
+  for (const game of ['blocks', 'merge', 'snake', 'sudoku']) {
+    for (const name of [
+      'src/main.ts',
+      'src/board.ts',
+      'src/screen.tsx',
+      'test/main.test.ts',
+      'test/verify.ts',
+    ]) {
+      const path = 'test/games/' + game + '/' + name
+      assert.ok(readFileSync(path).length > 0)
+      expected.push(path)
+    }
+  }
+  assert.deepEqual(assets.slice().sort(), expected.sort())
 })
 
 // @need verification: verification-public-site

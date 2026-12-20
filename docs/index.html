@@ -79,6 +79,26 @@
         display: flex;
         gap: clamp(22px, 3vw, 50px);
       }
+      .cases-link {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px 0;
+        border-bottom: 1px solid #c2cde8;
+        text-decoration: none;
+      }
+      .cases-link strong {
+        margin-left: auto;
+        white-space: nowrap;
+      }
+      @media (max-width: 900px) {
+        header {
+          flex-wrap: wrap;
+        }
+        .cases-link {
+          flex-wrap: wrap;
+        }
+      }
       header a,
       .index a {
         text-decoration: none;
@@ -904,6 +924,7 @@
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
         <a href="#research"><span>高资源语言</span>训练语料</a>
       </nav>
+      <a href="./games.html">游戏案例</a>
       <a href="https://github.com/Lysander972/LudoCue#readme">GitHub ↗</a>
     </header>
     <nav class="index" aria-label="快速切换章节">
@@ -1838,6 +1859,10 @@ Shop.__index = Shop
           </p>
         </div>
       </section>
+      <a class="cases-link" href="./games.html">
+        <span>四个小游戏的 TypeScript、TSX 源码</span>
+        <strong>看游戏案例 →</strong>
+      </a>
       <section class="ending">
         <h2>下次让 AI 改商店时</h2>
         <p>

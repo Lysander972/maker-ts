@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 // @need implementation: impl-public-site
 export function publicReadme(source: string): string {
@@ -25,7 +25,17 @@ function git(...args: string[]): string {
 }
 
 const destination = 'git@github.com:Lysander972/LudoCue.git'
-const assets = ['docs/index.html', 'docs/ludocue.svg']
+export const assets = [
+  'docs/index.html',
+  'docs/ludocue.svg',
+  'docs/games.html',
+  'test/games/README.md',
+  ...['blocks', 'merge', 'snake', 'sudoku'].flatMap((game) =>
+    ['src/board.ts', 'src/main.ts', 'src/screen.tsx', 'test/main.test.ts', 'test/verify.ts'].map(
+      (path) => 'test/games/' + game + '/' + path,
+    ),
+  ),
+]
 const documents = ['README.md', ...assets]
 const branch = 'refs/heads/public'
 
@@ -41,12 +51,21 @@ function sync(): void {
   }
   if (local('branch', '--show-current').trim() !== 'public' || local('status', '--porcelain'))
     throw new Error('请检查公开工作树分支和未提交改动 ' + dir)
-  mkdirSync(join(dir, 'docs'), { recursive: true })
   writeFileSync(join(dir, 'README.md'), readme)
-  for (const asset of assets) writeFileSync(join(dir, asset), git('show', 'main:' + asset))
+  for (const asset of assets) {
+    const target = join(dir, asset)
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(
+      target,
+      execFileSync('git', ['show', 'main:' + asset], {
+        windowsHide: true,
+        maxBuffer: 8 * 1024 * 1024,
+      }),
+    )
+  }
   local('add', '--', ...documents)
   if (local('diff', '--cached', '--name-only'))
-    console.log(local('commit', '-m', '更新 LudoCue 项目说明与网站'))
+    console.log(local('commit', '-m', '更新 LudoCue 项目说明、网站与小游戏源码'))
 }
 
 function check(): void {
@@ -59,7 +78,7 @@ function check(): void {
       if (!documents.includes(name)) throw new Error('公开历史包含其他文件 ' + name)
     if (
       git('show', commit + ':README.md') !== publicReadme(git('show', 'main:README.md')) ||
-      assets.some((asset) => git('show', commit + ':' + asset) !== git('show', 'main:' + asset))
+      git('diff', '--name-only', commit!, 'main', '--', ...assets).trim()
     )
       throw new Error('请先运行 pnpm run public:sync 同步主分支')
   }
