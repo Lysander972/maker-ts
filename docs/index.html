@@ -27,9 +27,9 @@
         box-sizing: border-box;
       }
       body {
-        max-width: 1200px;
+        max-width: 1392px;
         margin: auto;
-        padding: 0 clamp(18px, 4vw, 48px);
+        padding: 0 212px 0 44px;
       }
       header,
       footer,
@@ -75,16 +75,198 @@
         outline: 3px solid var(--blue);
         outline-offset: 5px;
       }
-      header nav {
+      .chapters {
         display: flex;
-        gap: clamp(18px, 3vw, 38px);
-        font-size: 15px;
+        gap: clamp(22px, 3vw, 50px);
       }
-      header a {
+      header a,
+      .index a {
         text-decoration: none;
       }
-      header a:hover {
-        text-decoration: underline;
+      .chapters a,
+      .index-links a {
+        display: grid;
+        gap: 3px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .chapters span,
+      .index-links span {
+        color: #50628c;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .index {
+        position: fixed;
+        right: max(20px, calc((100vw - 1392px) / 2 + 20px));
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 158px;
+        padding: 10px;
+        border: 1px solid #c2cde8;
+        border-radius: 16px;
+        background: white;
+        box-shadow: 0 5px 24px #1529580d;
+      }
+      .index-links {
+        grid-column: 1 / -1;
+        display: grid;
+        gap: 4px;
+        padding-bottom: 9px;
+        margin-bottom: 7px;
+        border-bottom: 1px solid #d5def4;
+      }
+      .index-links a {
+        border-radius: 9px;
+        padding: 11px 10px;
+        font-size: 15px;
+      }
+      .index-links a:hover,
+      .step:hover {
+        background: var(--paper);
+      }
+      .index-links a[aria-current='location'] {
+        background: var(--ink);
+        color: white;
+      }
+      .index-links a[aria-current='location'] span {
+        color: var(--gold);
+      }
+      .step {
+        border-radius: 7px;
+        padding: 10px 1px;
+        font-size: 14px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .step[aria-disabled='true'] {
+        color: #8492ae;
+        pointer-events: none;
+      }
+      .index a:focus-visible {
+        outline-offset: 0;
+      }
+      .chapter-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+        font-weight: 700;
+        color: var(--blue);
+        font-size: 16px;
+      }
+      .chapter-title span {
+        color: var(--ink);
+        font-size: 14px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: var(--gold);
+      }
+      .story {
+        scroll-margin-top: 12px;
+      }
+      .benefits dl {
+        margin: 26px 0 32px;
+      }
+      .benefits dl > div {
+        display: grid;
+        grid-template-columns: minmax(188px, 27%) 1fr;
+        gap: 24px;
+        padding: 22px 0;
+        border-top: 1px solid #c2cde8;
+      }
+      .benefits dt {
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.6;
+      }
+      .benefits dd {
+        margin: 0;
+        line-height: 1.85;
+        max-width: 41em;
+      }
+      .benefits .takeaway {
+        max-width: 52em;
+      }
+      .benefits .trace strong {
+        background: var(--gold);
+        padding: 2px 5px;
+        border-radius: 4px;
+      }
+      @media (max-width: 1119px), (max-height: 480px) {
+        html {
+          scroll-padding-bottom: 90px;
+        }
+        body {
+          max-width: 1180px;
+          padding: 0 clamp(16px, 4vw, 44px) calc(86px + env(safe-area-inset-bottom));
+        }
+        .index {
+          top: auto;
+          bottom: 0;
+          right: 0;
+          left: 0;
+          width: 100%;
+          transform: none;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+          border-radius: 0;
+          border-width: 1px 0 0;
+        }
+        .index-links {
+          flex: 1;
+          max-width: 720px;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 2px;
+          margin: 0;
+          padding: 0;
+          border: 0;
+        }
+        .index-links a {
+          text-align: center;
+          padding: 7px 1px;
+        }
+        .step {
+          display: grid;
+          place-items: center;
+          width: 46px;
+          height: 48px;
+          padding: 0;
+          font-size: 21px;
+        }
+        #previous {
+          order: -1;
+        }
+        .step span {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) {
+        .chapters {
+          display: none;
+        }
+        .index {
+          padding-inline: 3px;
+        }
+        .index-links a {
+          font-size: clamp(12px, 3.15vw, 15px);
+          line-height: 1.45;
+        }
+        .index-links span {
+          font-size: clamp(11px, 3vw, 13px);
+        }
+        .step {
+          width: clamp(30px, 9vw, 44px);
+        }
+        .benefits dl > div {
+          grid-template-columns: 1fr;
+          gap: 7px;
+        }
       }
       header {
         border-bottom: 1px solid #c2cde8;
@@ -504,9 +686,6 @@
         .scene {
           max-width: 315px;
         }
-        header nav a:not(:last-child) {
-          display: none;
-        }
         .story {
           padding: 34px 0;
         }
@@ -714,19 +893,29 @@
     </style>
   </head>
   <body>
-    <header>
+    <header id="top">
       <a class="brand" href="./">
         <img src="./ludocue.svg" width="43" height="43" alt="" />
         LudoCue
       </a>
-      <nav aria-label="章节">
-        <a href="#binding">按钮排错</a>
-        <a href="#store">自定义类型</a>
-        <a href="#measurement">复杂度实测</a>
-        <a href="#research">研究依据</a>
-        <a href="https://github.com/Lysander972/LudoCue#readme">GitHub ↗</a>
+      <nav class="chapters" aria-label="章节目录">
+        <a href="#binding"><span>简单案例</span>按钮排错</a>
+        <a href="#store"><span>复杂案例</span>混合支付</a>
+        <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
+        <a href="#research"><span>高资源语言</span>训练语料</a>
       </nav>
+      <a href="https://github.com/Lysander972/LudoCue#readme">GitHub ↗</a>
     </header>
+    <nav class="index" aria-label="快速切换章节">
+      <div class="index-links">
+        <a href="#binding"><span>简单案例</span>按钮排错</a>
+        <a href="#store"><span>复杂案例</span>混合支付</a>
+        <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
+        <a href="#research"><span>高资源语言</span>训练语料</a>
+      </div>
+      <a class="step" id="previous" aria-label="上一章" href="#top">↑<span> 上一章</span></a>
+      <a class="step" id="next" aria-label="下一章" href="#binding"><span>下一章 </span>↓</a>
+    </nav>
     <main>
       <div class="intro">
         <div>
@@ -819,6 +1008,7 @@
         </li>
       </ol>
       <section class="story" id="binding">
+        <div class="chapter-title"><span>简单案例</span>按钮排错</div>
         <h2>做一家商店。按钮点了，为什么没反应？</h2>
         <p>
           先做一个最小功能。货架上有一只背包，点一下 Buy，状态应该从 Available 变成 Purchased。AI
@@ -1107,6 +1297,7 @@
         </p>
       </section>
       <section class="story" id="store">
+        <div class="chapter-title"><span>复杂案例</span>混合支付</div>
         <h2>如果背包多了三种获取方式呢？</h2>
         <p>
           现在，背包可以花 30 金币购买、用 1 张券兑换、免费领一次，或者用 20 金币和 1
@@ -1553,7 +1744,62 @@ Shop.__index = Shop
           </p>
         </details>
       </section>
+      <section class="story benefits" id="benefits">
+        <div class="chapter-title"><span>TS 的好处</span>减少遗漏</div>
+        <h2>用 TypeScript，下一次改需求能省下什么？</h2>
+        <p>
+          周末活动要上线了。你告诉 AI，“背包从每人免费领一次改成两次，商店和活动页共用这两次机会。”
+        </p>
+        <p>
+          在前面的商店里，真正要改的只有 <code>gift</code> 这一行。限额从 1 改成 2，金币和券都保持为
+          0。
+        </p>
+        <div class="trace">
+          <code>gift: { coins: 0, vouchers: 0, limit: <strong>2</strong>, label: 'Claimed' }</code>
+        </div>
+        <dl>
+          <div>
+            <dt>少找一遍调用点</dt>
+            <dd>
+              要是活动页还要把 <code>purchase</code> 改名为 <code>claim</code>，TSX
+              的事件声明能把按钮和加载页面的代码连起来。编辑器可以查找引用、跨文件重命名。漏改时，诊断会指向旧名字，省去<a
+                href="#layout"
+                >从点击日志反查布局</a
+              >的过程。
+            </dd>
+          </div>
+          <div>
+            <dt>少记一条业务约定</dt>
+            <dd>
+              <code>Offer&lt;0, 0&gt;</code> 把“免费”写进了类型。即使 AI
+              从混合支付那一行复制了价格，编辑器也会标出错误。<code>keyof Catalog</code>
+              让购买方法直接使用目录中已有的名称，新增领取方式时无需再维护一份名称列表。
+            </dd>
+          </div>
+          <div>
+            <dt>少改几处判断</dt>
+            <dd>
+              活动页和商店页共用一个 <code>Shop</code> 实例。两边都调用
+              <code>buy('gift')</code
+              >，剩余次数由这个对象管理。改限额只需改商品配置，两个按钮都沿用同一套判断。<a
+                href="#measurement"
+                >前面的实测</a
+              >也显示，TS 省下的代码主要来自配置检查。
+            </dd>
+          </div>
+        </dl>
+        <p class="takeaway">
+          <strong>还要验证第三次点击。</strong> 设库存为 3，金币和券都是
+          0。分别从商店、活动页各领一次，再回到商店点第三次。预期前两次成功，第三次提示已限购，库存还剩
+          1 件。类型能保证免费，活动到底允许领几次，得用这条测试核对。
+        </p>
+        <p>
+          这些检查用到了项目里的类型。再往前一步，AI
+          最初是从哪里学会用类、泛型和回调写出这套商店的？
+        </p>
+      </section>
       <section class="story" id="research">
+        <div class="chapter-title"><span>高资源语言</span>训练语料</div>
         <div class="reading">
           <h2>为什么让 AI 用高资源语言写游戏？</h2>
           <p>
@@ -1606,5 +1852,44 @@ Shop.__index = Shop
         游戏开发工具链</span
       ><a href="https://github.com/Lysander972/LudoCue">在 GitHub 查看 README</a>
     </footer>
+    <script>
+      const links = Array.from(document.querySelectorAll('.index-links a'))
+      const chapters = links.map((link) => document.querySelector(link.hash))
+      const previous = document.getElementById('previous')
+      const next = document.getElementById('next')
+      let active
+
+      function setStep(link, target, label) {
+        link.setAttribute('aria-label', label)
+        if (target) {
+          link.setAttribute('href', target)
+          link.removeAttribute('aria-disabled')
+        } else {
+          link.removeAttribute('href')
+          link.setAttribute('aria-disabled', 'true')
+        }
+      }
+
+      function updateIndex() {
+        const line = Math.min(150, innerHeight * 0.25)
+        const current = chapters.findLastIndex(
+          (section) => section.getBoundingClientRect().top <= line,
+        )
+        if (active === current) return
+        active = current
+        links.forEach((link, index) => {
+          if (index === current) link.setAttribute('aria-current', 'location')
+          else link.removeAttribute('aria-current')
+        })
+        const back = current === 0 ? '#top' : links[current - 1]?.hash
+        setStep(previous, back, current === 0 ? '返回页首' : '上一章')
+        previous.querySelector('span').textContent = current === 0 ? ' 页首' : ' 上一章'
+        setStep(next, links[current + 1]?.hash, current < 0 ? '进入第一章' : '下一章')
+      }
+      updateIndex()
+      window.addEventListener('scroll', updateIndex, { passive: true })
+      window.addEventListener('resize', updateIndex)
+      new ResizeObserver(updateIndex).observe(document.body)
+    </script>
   </body>
 </html>
