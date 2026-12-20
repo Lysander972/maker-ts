@@ -292,6 +292,8 @@ Maker 检查器命名与代码归属
 
    通过连贯的游戏场景逐步说明 TSX、TypeScript、面向对象和类型约束如何影响维护时的认知负担。使用跨语言工具比较等价的 TypeScript 和 Lua 代码，给出实测差异，并引用研究说明高资源语言的优势。设计与产品名一致的统一标志。
 
+   案例代码应提供理解调用和运行结果所需的上下文。用复杂度更高的游戏改动和可核对的数据，展示 TypeScript 表达业务规则及约束多处实现的能力。
+
 .. interpretation:: 独立公开历史与可核对的示例
    :id: interpretation-public-site
    :status: active
@@ -301,6 +303,8 @@ Maker 检查器命名与代码归属
 
    将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
 
+   将事件声明、绑定、调用和购买结果对应起来。区分增加需求时查漏的能力和正确实现执行后的行为，展示类型检查未覆盖的业务错误。
+
 .. design:: LudoCue 双仓库发布
    :id: design-public-site
    :status: approved
@@ -309,6 +313,8 @@ Maker 检查器命名与代码归属
    产品名为 LudoCue，命令为 ludocue。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
 
    沿购买流程解释事件绑定、商店对象和扣款规则，继续展示等价方法的指标及训练语料研究。网页、标签页与 README 引用同一份 docs/ludocue.svg。公开同步逐文件列出页面资源。
+
+   在三种既有购买方式上增加混合支付。用同一枚举约束价格、限购和提示三张表，由商店对象管理余额、库存与剩余限额。实测遗漏配置及错误数值，交叉覆盖金币、券、库存和重复购买，展示 TypeScript 方法和生成的 Lua 方法。
 
 .. implementation:: 本地同步与静态页面
    :id: impl-public-site
@@ -324,3 +330,4 @@ Maker 检查器命名与代码归属
 
    test/publication.test.ts 核对公开文档边界和页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
+   test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态；同一批输入在 Maker Runtime 中逐笔对照。

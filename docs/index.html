@@ -162,41 +162,121 @@
         align-items: center;
         gap: clamp(32px, 6vw, 85px);
       }
-      .linkage {
+      .explain > *,
+      .compare > * {
+        min-width: 0;
+      }
+      figure {
+        margin: 0;
+        background: var(--ink);
+        color: white;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      figcaption {
+        padding: 13px 20px;
+        background: #203b77;
+        color: white;
+        font-weight: 650;
+      }
+      figure pre,
+      .compare pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .story .compare {
+        margin: 25px 0 28px;
+      }
+      .story h3.subhead {
+        margin: 38px 0 12px;
+        font-size: 24px;
+      }
+      .story .trace {
         background: #e1eaff;
-        padding: 26px 28px;
-        border-radius: 16px;
+        border-left: 4px solid var(--blue);
+        padding: 15px 20px;
+        margin: 16px 0 0;
       }
-      .linkage div {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8px;
-        flex-wrap: wrap;
+      .trace code {
+        display: block;
+        color: var(--ink);
       }
-      .linkage span {
+      .migration {
+        margin: 26px 0 20px;
+        padding: clamp(16px, 3vw, 30px);
+        background: #e1eaff;
+        border-radius: 14px;
+      }
+      .migration label {
+        display: inline-block;
+        border-radius: 8px;
+        background: white;
+        box-shadow: inset 0 0 0 1px #a0b7f0;
+        margin: 14px 3px 15px 0;
+        padding: 9px 12px;
+      }
+      .migration label::before {
+        content: '＋';
+        margin-right: 3px;
+      }
+      .migration input:focus-visible + label {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .migration input:checked + label {
+        background: var(--blue);
+        color: white;
+      }
+      .migration input:checked + label::before {
+        content: '✓';
+      }
+      .messages {
+        background: white;
+        border-radius: 10px;
+        padding: 10px 16px;
+        line-height: 1.85;
+      }
+      .messages div {
+        padding: 4px 0;
+      }
+      .messages b {
+        color: var(--error);
+        margin-right: 9px;
+      }
+      .messages .complete b {
+        color: var(--good);
+      }
+      .complete,
+      #price-added:checked ~ .messages .price-error,
+      #limit-added:checked ~ .messages .limit-error,
+      #label-added:checked ~ .messages .label-error {
+        display: none;
+      }
+      #price-added:checked ~ #limit-added:checked ~ #label-added:checked ~ .messages .complete {
+        display: block;
+      }
+      .comment {
+        color: #b5c9ee;
+      }
+      .added {
+        color: #93fbd4;
+      }
+      .story .cases {
+        margin: 22px 0;
+      }
+      .cases td {
         font-size: 15px;
       }
-      .linkage b {
-        font-size: 17px;
+      .story details pre {
+        border-radius: 10px;
+        margin: 14px 0;
+        white-space: pre-wrap;
       }
-      .linkage code {
-        color: var(--blue);
-        display: block;
-        margin: 9px 0;
-        font-size: 17px;
+      .story summary {
+        line-height: 1.6;
       }
-      .linkage .wire {
-        height: 36px;
-        margin-left: 14px;
-        border-left: 2px dashed #6c85cf;
-        display: flex;
-        align-items: center;
-        padding-left: 15px;
-        font-size: 14px;
-      }
-      .linkage div:last-child {
-        margin-top: 9px;
+      .story .limit {
+        max-width: 50em;
       }
       .compare h3 {
         margin: 0;
@@ -382,7 +462,7 @@
           monospace;
       }
       pre code {
-        font-size: clamp(14px, 1.52vw, 18px);
+        font-size: clamp(13px, 1.22vw, 15px);
         font-weight: 400;
       }
       .key {
@@ -506,11 +586,15 @@
         .ledger :is(td, th) {
           padding: 12px 5px;
         }
-        .linkage {
-          padding: 18px;
+        .migration label {
+          padding: 8px;
+          font-size: 14px;
         }
-        .linkage code {
-          font-size: 15px;
+        .story .cases th {
+          white-space: normal;
+        }
+        .cases td {
+          font-size: 13px;
         }
         .ending {
           padding: 24px 20px;
@@ -531,7 +615,7 @@
           padding: 15px;
         }
         pre code {
-          font-size: clamp(11px, 3.5vw, 17px);
+          font-size: clamp(12px, 3.35vw, 15px);
         }
       }
     </style>
@@ -544,7 +628,7 @@
       </a>
       <nav aria-label="章节">
         <a href="#binding">事件绑定</a>
-        <a href="#store">购买逻辑</a>
+        <a href="#store">混合支付</a>
         <a href="#measurement">复杂度实测</a>
         <a href="#research">研究依据</a>
         <a href="https://github.com/Lysander972/LudoCue#readme">GitHub ↗</a>
@@ -632,21 +716,33 @@
         <div>
           <h2>先别查扣款，购买函数执行了吗？</h2>
           <p>
-            商店分在两个文件里。界面要在点击时发出购买请求，游戏逻辑要接住请求，执行
-            <code>buy</code>。两边靠同一个名字 <code>purchase</code> 接上。
+            <code>shop.tsx</code> 的 <code>Props</code> 要求调用方提供一个叫
+            <code>purchase</code> 的函数。按钮通过 <code>onClick</code> 引用它，编译后的 UI JSON
+            把这个引用写成 <code>"$purchase"</code>。
           </p>
           <p>
-            如果 AI 在逻辑里写成了
-            <code>purchsae</code>，界面照样能画出来。第一步是查购买函数到底执行了几次。
+            加载页面时，把 <code>purchase</code> 绑定到实际函数 <code>buy</code>。
+            先把扣款换成计数，再触发一次点击。计数器是 0 就说明购买函数根本没被调用。
           </p>
         </div>
-        <div class="linkage">
-          <div><b>shop.tsx</b><span>声明按钮需要的回调</span></div>
-          <code>purchase: ButtonClickHandler</code>
-          <div class="wire">加载页面时核对名称和参数</div>
-          <code>purchase: buy</code>
-          <div><b>main.ts</b><span>交给购买函数处理</span></div>
-        </div>
+        <figure>
+          <figcaption>shop.tsx · 省略布局和样式</figcaption>
+          <pre><code><span class="key">import type</span> { ButtonClickHandler } <span class="key">from</span> 'maker/ui'
+
+<span class="key">interface</span> Props {
+  <span class="value">purchase</span>: ButtonClickHandler
+}
+
+<span class="key">export default function</span> Shop({ purchase }: Props) {
+  <span class="key">return</span> (
+    &lt;Panel&gt;
+      &lt;Button id="buy" text="Buy"
+        onClick={<span class="value">purchase</span>} /&gt;
+      &lt;Label id="count" text="Callbacks: -" /&gt;
+    &lt;/Panel&gt;
+  )
+}</code></pre>
+        </figure>
       </section>
       <h2 style="font-size: clamp(24px, 3vw, 34px); margin-bottom: 18px">只换两个字母，试试看</h2>
       <fieldset>
@@ -662,12 +758,28 @@
         <div class="compare" aria-live="polite">
           <article>
             <div class="caption">
-              <h3>Lua</h3>
+              <h3>main.lua</h3>
               <span>Maker Runtime 1.43.0</span>
             </div>
-            <pre><code><span class="key">local</span> page = UI.LoadJSON(Shop, {
-  <span class="value broken">purchsae</span><span class="fixed">purchase</span> = buy
-})</code></pre>
+            <pre><code><span class="key">local</span> UI = require("urhox-libs/UI")
+<span class="key">local</span> Shop = "ui/shop.ui.json"
+
+<span class="key">function</span> Start()
+  UI.Init({theme = "default-dark"})
+  <span class="key">local</span> count = 0
+  <span class="key">local function</span> buy()
+    count = count + 1
+  <span class="key">end</span>
+
+  <span class="key">local</span> page = UI.LoadJSON(Shop, {
+    <span class="value broken">purchsae</span><span class="fixed">purchase</span> = buy
+  })
+  UI.SetRoot(page:GetRoot())
+  page:Find("buy"):OnClick()
+  page:Find("count"):SetText(
+    "Callbacks: " .. tostring(count)
+  )
+<span class="key">end</span></code></pre>
             <div class="outcome">
               <div class="broken">
                 <div class="state">运行通过，购买回调 0 次</div>
@@ -696,12 +808,29 @@
           </article>
           <article>
             <div class="caption">
-              <h3>TypeScript</h3>
-              <span>语言服务 6.0.2</span>
+              <h3>main.ts</h3>
+              <span>TypeScript 6.0.2</span>
             </div>
-            <pre><code><span class="key">const</span> page = UI.LoadJSON(Shop, {
-  <mark class="broken">purchsae</mark><span class="fixed">purchase</span>: buy
-})</code></pre>
+            <pre><code><span class="key">import</span> { UI } <span class="key">from</span> 'maker/ui'
+<span class="key">import</span> Shop <span class="key">from</span> './shop'
+
+<span class="key">export class</span> Game {
+  <span class="key">private</span> constructor() {}
+  <span class="key">public static</span> start(): void {
+    UI.Init({ theme: 'default-dark' })
+    <span class="key">let</span> count = 0
+    <span class="key">const</span> buy = () =&gt; { count++ }
+
+    <span class="key">const</span> page = UI.LoadJSON(Shop, {
+      <mark class="broken">purchsae</mark><span class="fixed">purchase</span>: buy,
+    })
+    UI.SetRoot(page.GetRoot())
+    page.Find('buy').OnClick()
+    page.Find('count').SetText(
+      'Callbacks: ' + String(count)
+    )
+  }
+}</code></pre>
             <div class="outcome">
               <div class="broken">
                 <div class="state">编辑时发现错误 · TS2561</div>
@@ -728,11 +857,10 @@
         </div>
       </fieldset>
       <p class="note">
-        <strong>TSX 在这里做了什么？</strong> 按钮通过
-        <code>onClick={purchase}</code> 引用页面声明的回调。TypeScript
-        从页面推导出加载时需要提供哪些函数。下次给事件改名，漏改的调用处就会报错，AI
-        也能用编辑器跨文件重命名。构建时，LudoCue 把 TSX 转成 Maker UI JSON，把 TypeScript 编译成
-        Lua。
+        <strong>为什么报错落在 main.ts？</strong> <code>UI.LoadJSON</code> 从第一个参数
+        <code>Shop</code> 推导第二个参数必须提供的回调。即使
+        <code>buy</code> 本身写对了，键名拼错也过不了检查。给 TSX
+        的事件改名时，编辑器还能跨文件找到需要一起修改的绑定。
       </p>
       <details>
         <summary>查看实测方法和日志</summary>
@@ -752,55 +880,294 @@
           >
         </p>
       </details>
-      <section id="store" class="story explain">
-        <div>
-          <h2>按钮修好了。谁来管这 100 金币？</h2>
-          <p>
-            第二天，你想在背包里加一个「再买一个」的入口。要是每个按钮都自己查余额、扣款、更新数字，改一次购买规则就得记得把每个入口都找一遍。
-          </p>
-          <p>
-            商店示例用一个 <code>Store</code> 对象保存余额。两个入口都可以调用同一个对象的
-            <code>purchase</code> 方法。钱不够就返回失败，余额不变。钱够了才扣款，返回成功。
-          </p>
-          <p>
-            <strong>面向对象把规则收在一处，类型检查把边界守住。</strong> Lua
-            也可以把状态和方法放在一起。在 TypeScript 里，把余额设为私有字段后，AI
-            在另一个文件里直接改它，编辑器就会指出来。
-          </p>
+      <section id="store" class="story">
+        <h2>新需求：允许金币和兑换券一起付</h2>
+        <p class="limit">
+          原来背包有三种获取方式，花 30 金币、用 1 张券，或者免费领取一次。现在加第四种，20 金币加 1
+          张券，每人限购一次。四个入口共用库存。混合支付时，金币和券缺一项都不能扣。
+        </p>
+        <div class="compare">
+          <figure>
+            <figcaption>store-evolution.ts · 支付方式与价格</figcaption>
+            <pre><code>export enum Payment {
+  Coins = 'coins',
+  Voucher = 'voucher',
+  Gift = 'gift',
+<span class="added">  Mixed = 'mixed',</span>
+}
+
+interface Price {
+  readonly coins: number
+  readonly vouchers: number
+}
+
+const prices: <span class="value">Record&lt;Payment, Price&gt;</span> = {
+  coins: { coins: 30, vouchers: 0 },
+  voucher: { coins: 0, vouchers: 1 },
+  gift: { coins: 0, vouchers: 0 },
+<span class="added">  mixed: { coins: 20, vouchers: 1 },</span>
+}</code></pre>
+          </figure>
+          <figure>
+            <figcaption>同一个 Payment · 限购次数和成功提示</figcaption>
+            <pre><code>const limits: <span class="value">Record&lt;Payment, number&gt;</span> = {
+  coins: 2,
+  voucher: 2,
+  gift: 1,
+<span class="added">  mixed: 1,</span>
+}
+
+const labels: <span class="value">Record&lt;Payment, string&gt;</span> = {
+  coins: 'Paid',
+  voucher: 'Redeemed',
+  gift: 'Claimed',
+<span class="added">  mixed: 'Combined',</span>
+}</code></pre>
+          </figure>
         </div>
-        <div class="linkage">
-          <h3>新增入口时，少记两条约定</h3>
-          <code>purchase(price: number): boolean</code>
-          <p>传入数字价格，得到是否购买成功的结果。</p>
-          <p>
-            <b>传入了文本「30」</b><br />TS2345 提示参数类型有误。先把价格文件里的文本转换成数字。
-          </p>
-          <p>
-            <b>在按钮里直接改余额</b><br />TS2341 指出
-            <code>balance</code> 是私有字段。由商店统一处理扣款。
-          </p>
+        <p class="limit">
+          绿色是这次新增的四行。<code>Record&lt;Payment, Price&gt;</code>
+          要求每种支付方式都有一份完整的价格。限购表和文案表沿用同一组键，但值分别是数字和字符串。只要在枚举中加入
+          <code>Mixed</code>，三张表就会同时接受检查。
+        </p>
+        <fieldset class="migration">
+          <legend>选择已补齐的表项，查看对应的 TypeScript 诊断</legend>
+          <h3>只加了枚举，接下来还漏了什么？</h3>
+          <p>勾选你已经补上的配置，查看这组改动对应的编译结果。</p>
+          <input type="checkbox" id="price-added" /><label for="price-added">价格</label>
+          <input type="checkbox" id="limit-added" /><label for="limit-added">限购</label>
+          <input type="checkbox" id="label-added" /><label for="label-added">提示</label>
+          <div class="messages" aria-live="polite">
+            <div class="price-error">
+              <b>TS2741</b> <code>prices</code> 缺少 <code>mixed</code> 的价格
+            </div>
+            <div class="limit-error">
+              <b>TS2741</b> <code>limits</code> 缺少 <code>mixed</code> 的限购次数
+            </div>
+            <div class="label-error">
+              <b>TS2741</b> <code>labels</code> 缺少 <code>mixed</code> 的成功提示
+            </div>
+            <div class="complete"><b>0 条诊断</b> 四种支付方式都有价格、限购次数和成功提示。</div>
+          </div>
+        </fieldset>
+        <p class="limit">
+          我们把这 8 种组合逐一交给 TypeScript 6.0.2 检查。7
+          种漏配组合都准确指出了缺项，完整组合通过。把 20 写成字符串
+          <code>'20'</code>，还会在价格表里得到 <code>TS2322</code>。
+        </p>
+        <h3 class="subhead">只漏提示，钱还会扣吗？</h3>
+        <p>
+          玩家有 60 金币、2 张券，库存 2 件。我们从生成的 Lua 中只删去 <code>labels.mixed</code>，在
+          Maker Runtime 里购买一次。两次运行均为 PASS。
+        </p>
+        <div class="compare">
+          <figure>
+            <figcaption>Lua · 删去一项后的成功提示表</figcaption>
+            <pre><code><span class="key">local</span> labels = {
+  coins = "Paid",
+  voucher = "Redeemed",
+  gift = "Claimed"
+}
+
+<span class="comment">-- 在 buy 内部，扣款后查表</span>
+<span class="comment">-- 此时 mode 为 "mixed"</span>
+<span class="key">return</span> labels[mode]</code></pre>
+          </figure>
+          <figure>
+            <figcaption>Maker Runtime · 同一笔混合支付</figcaption>
+            <pre><code><span class="comment">-- 返回值 | 金币,券,库存,剩余限额</span>
+
+<span class="comment">-- 只删掉 mixed 的提示</span>
+ORDER <span class="value">nil</span>|40,1,1,0
+
+<span class="comment">-- 补齐配置</span>
+ORDER <span class="added">Combined</span>|40,1,1,0</code></pre>
+          </figure>
         </div>
+        <p>
+          <strong>钱和券都扣了，库存也少了一件，调用方却拿不到成功提示。</strong> 同样的遗漏在
+          TypeScript 里，加载商店之前就能定位到文案表。
+        </p>
       </section>
       <section class="story" id="measurement">
+        <h2>金币够，券不够。怎么保证一枚都不扣？</h2>
+        <p class="limit">
+          用同一个 <code>Shop</code> 对象管理四个入口的余额、库存和限购次数。<code>buy</code>
+          先把四项都检查一遍，全部满足才修改状态。新增混合支付时，扣款方法一行也不用改。
+        </p>
+        <div class="compare">
+          <figure>
+            <figcaption>TypeScript · Shop 类中的 buy 方法</figcaption>
+            <pre><code>  <span class="key">public</span> buy(mode: Payment): string {
+    <span class="key">const</span> price = prices[mode]
+    <span class="key">if</span> (this.stock === 0) <span class="key">return</span> 'Sold out'
+    <span class="key">if</span> (this.remaining[mode] === 0) <span class="key">return</span> 'Limit'
+    <span class="key">if</span> (this.coins &lt; price.coins) <span class="key">return</span> 'Need coins'
+    <span class="key">if</span> (this.vouchers &lt; price.vouchers) <span class="key">return</span> 'Need voucher'
+
+    this.coins -= price.coins
+    this.vouchers -= price.vouchers
+    this.stock--
+    this.remaining[mode]--
+    <span class="key">return</span> labels[mode]
+  }</code></pre>
+          </figure>
+          <figure>
+            <figcaption>Lua · 同一方法的编译产物</figcaption>
+            <pre><code><span class="key">function</span> Shop.prototype.buy(self, mode)
+    <span class="key">local</span> price = prices[mode]
+    <span class="key">if</span> self.stock == 0 <span class="key">then</span>
+        <span class="key">return</span> "Sold out"
+    <span class="key">end</span>
+    <span class="key">if</span> self.remaining[mode] == 0 <span class="key">then</span>
+        <span class="key">return</span> "Limit"
+    <span class="key">end</span>
+    <span class="key">if</span> self.coins &lt; price.coins <span class="key">then</span>
+        <span class="key">return</span> "Need coins"
+    <span class="key">end</span>
+    <span class="key">if</span> self.vouchers &lt; price.vouchers <span class="key">then</span>
+        <span class="key">return</span> "Need voucher"
+    <span class="key">end</span>
+    self.coins = self.coins - price.coins
+    self.vouchers = self.vouchers - price.vouchers
+    self.stock = self.stock - 1
+    <span class="key">local</span> ____self_remaining_0, ____mode_1 = self.remaining, mode
+    ____self_remaining_0[____mode_1] = ____self_remaining_0[____mode_1] - 1
+    <span class="key">return</span> labels[mode]
+<span class="key">end</span></code></pre>
+          </figure>
+        </div>
+        <details class="evidence">
+          <summary>看对象怎样保存状态，以及按钮怎样调用它</summary>
+          <pre><code>export class Shop {
+  private readonly remaining = { ...limits }
+
+  public constructor(
+    private coins: number,
+    private vouchers: number,
+    private stock: number,
+  ) {}
+
+  <span class="comment">// buy 方法见上方</span>
+}
+
+<span class="comment">// main.ts · 用 ShopPage 区分界面和商店对象</span>
+<span class="key">import</span> ShopPage <span class="key">from</span> './shop'
+<span class="key">import</span> { Payment, Shop } <span class="key">from</span> './store-evolution'
+
+<span class="comment">// 在 Game.start() 中替换原来的计数回调</span>
+<span class="key">const</span> shop = new Shop(60, 2, 2)
+<span class="key">const</span> page = UI.LoadJSON(ShopPage, {
+  purchase: () =&gt; {
+    <span class="key">const</span> message = shop.buy(Payment.Mixed)
+    page.Find('count').SetText(message)
+  },
+})
+UI.SetRoot(page.GetRoot())
+page.Find('buy').OnClick()  <span class="comment">// Combined</span>
+page.Find('buy').OnClick()  <span class="comment">// Limit</span></code></pre>
+          <p>
+            这里复用前面的 <code>count</code> 标签显示结果。把 <code>new Shop</code> 放在回调外，
+            第二次点击才会沿用第一次的限额。若在每次点击时都新建商店，限额也会回到 1。
+            从按钮里直接改 <code>shop.coins</code> 会触发 TS2341。
+          </p>
+        </details>
+        <h3 class="subhead">连续买两次，逐笔检查发生了什么</h3>
+        <p class="limit">
+          以下四组都用混合支付，初始库存均为
+          2。每组只创建一个商店对象，第二次购买沿用第一次留下的余额、库存和限额。
+        </p>
+        <table class="ledger cases">
+          <caption>
+            混合支付 · 20 金币加 1 张券，限购 1 次
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">金币 / 券</th>
+              <th scope="col">第一次</th>
+              <th scope="col">第二次</th>
+              <th scope="col">最终金币 / 券</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>19 / 1</td>
+              <td>金币不足</td>
+              <td>金币不足</td>
+              <td>19 / 1</td>
+            </tr>
+            <tr>
+              <td>20 / 0</td>
+              <td>缺券</td>
+              <td>缺券</td>
+              <td>20 / 0</td>
+            </tr>
+            <tr>
+              <td>20 / 1</td>
+              <td>成功</td>
+              <td>已限购</td>
+              <td>0 / 0</td>
+            </tr>
+            <tr>
+              <td>60 / 2</td>
+              <td>成功</td>
+              <td>已限购</td>
+              <td>40 / 1</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          完整测试覆盖 4 种支付方式、6 档金币、3 档券和 3 档库存，共 216 组，每组购买两次。Node.js
+          运行 TS，Maker Runtime 运行生成的 Lua。<strong
+            >432 笔交易的返回文案、金币、券、库存和剩余限额逐项相同。</strong
+          >
+        </p>
+        <details class="evidence">
+          <summary>查看输入范围与 432 笔交易的结果分布</summary>
+          <p>
+            金币取 0、19、20、29、30、60，券和库存分别取
+            0、1、2。按购买方法的判断顺序，库存耗尽优先于限购，限购优先于余额不足。
+          </p>
+          <p>
+            97 笔成功，其中金币支付 15 笔、用券 30 笔、免费领取 36 笔、混合支付 16 笔。另有 188
+            笔售罄、26 笔限购、75 笔金币不足、46
+            笔缺券。独立测试按可购买数量核对每次返回值和剩余资源。
+          </p>
+        </details>
+        <h3 class="subhead">再故意写错一次，让价格少 1 金币</h3>
+        <p>
+          把混合支付从 20 金币改成 19，数字类型仍然正确，编译通过。重跑相同输入，<strong
+            >44 笔的返回值或状态发生变化，其中 4 笔本应被拒绝却成交了。</strong
+          >
+        </p>
+        <div class="trace">
+          <b>玩家只有 19 金币和 1 张券，库存 2 件</b>
+          <code>定价 20　Need coins → 19 金币、1 张券、库存 2</code>
+          <code>误填 19　Combined　 → 0 金币、0 张券、库存 1</code>
+        </div>
+        <p class="note">
+          类型声明能表达「每种支付方式都得有价格」，也能要求价格是数字。这里的
+          <code>number</code> 允许 19 和 20，具体该收多少钱，得由玩法测试给出预期。
+        </p>
+        <h3 class="subhead">复杂度工具测到了什么？</h3>
         <div class="explain">
           <div>
-            <h2>少记几件事，代码就更简单了吗？</h2>
             <p>
-              我们拿同一个扣款方法做了对照。TypeScript 源码和 LudoCue 生成的 Lua
-              都只有一次余额判断。用
+              用
               <a href="https://github.com/brandon-arrendondo/knots/releases/tag/v2.2.0"
                 >Knots 2.2.0</a
               >
-              分析，两边的认知复杂度都是 1，降幅为 <strong>0%</strong>。
+              对照上面两个 <code>buy</code> 方法。两边都是四次提前返回，认知复杂度同为 4。TS
+              的有效代码行少 9 行，主要差在条件语句和限额更新的写法。
             </p>
             <p>
-              减少的是调用者要记住的事。面向对象让两个入口共享一套规则，类型让 AI
-              在写代码时就知道该传什么、会返回什么。上面两类错误都能在编辑时定位。判断余额够不够的那条分支，依然要读懂。
+              维护时能少记的是「新增一种支付方式要同步改哪几张表」。这个差别能从 7
+              组漏配实验中看到。单看分支数，无法量出开发者少花了多少精力。
             </p>
           </div>
           <table class="ledger">
             <caption>
-              同一个购买方法的静态分析结果
+              同一 buy 方法的静态分析结果
             </caption>
             <thead>
               <tr>
@@ -812,13 +1179,13 @@
             <tbody>
               <tr>
                 <td>认知复杂度</td>
-                <td>1</td>
-                <td>1</td>
+                <td>4</td>
+                <td>4</td>
               </tr>
               <tr>
                 <td>圈复杂度</td>
-                <td>2</td>
-                <td>2</td>
+                <td>5</td>
+                <td>5</td>
               </tr>
               <tr>
                 <td>最深嵌套层数</td>
@@ -827,63 +1194,25 @@
               </tr>
               <tr>
                 <td>有效代码行数</td>
-                <td>5</td>
-                <td>7</td>
+                <td>12</td>
+                <td>21</td>
               </tr>
               <tr>
                 <td>AI 推理难度估分 <small>（AIRD）</small></td>
-                <td>6</td>
-                <td>8</td>
+                <td>13</td>
+                <td>13</td>
               </tr>
             </tbody>
           </table>
         </div>
         <details class="evidence">
-          <summary>展开六次购买的结果和计分方法</summary>
+          <summary>查看测量口径</summary>
           <p>
-            我们在 Node.js 和 Maker Runtime 中分别运行同一段购买测试。每组用新的商店对象，以 30
-            金币的价格连续调用两次购买方法。六次返回值和余额逐项相同。
-          </p>
-          <table class="ledger">
-            <caption>
-              每次调用后的结果与剩余金币
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">初始余额</th>
-                <th scope="col">第一次</th>
-                <th scope="col">第二次</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>20</td>
-                <td>失败，20</td>
-                <td>失败，20</td>
-              </tr>
-              <tr>
-                <td>30</td>
-                <td>成功，0</td>
-                <td>失败，0</td>
-              </tr>
-              <tr>
-                <td>100</td>
-                <td>成功，70</td>
-                <td>成功，40</td>
-              </tr>
-            </tbody>
-          </table>
-          <p>
-            用 <code>knots --format json --score-components</code> 分析商店示例的
-            <code>store-state.ts</code> 和编译后的 <code>store-state.lua</code>，只取
-            <code>purchase</code> 与
-            <code>Store.prototype.purchase</code>。这里比较的是同一实现的两种表示，没有引入手写 Lua
-            或另一套设计。
-          </p>
-          <p>
-            AIRD 是 Knots 对 AI 修改函数难度的启发式估分。两边原始分为 6.15 和 7.80，相差 1.65
-            分，其中 1.50 分来自工具的可测试性相关项，0.15
-            分来自代码行数。这个分差不能换算成人的认知负担降幅。
+            运行 <code>knots --format json --score-components</code>，分别读取
+            <code>store-evolution.ts</code> 中的 <code>buy</code> 和
+            <code>store-evolution.lua</code> 中的
+            <code>Shop.prototype.buy</code>。比较的是同一实现的两种表示。AIRD
+            是工具估分，不能直接换算成开发耗时。
           </p>
           <p>
             <a href="https://arxiv.org/abs/2007.12520">Muñoz Barón 等人（ESEM 2020）</a>汇总了 427
@@ -934,9 +1263,8 @@
       <section class="ending">
         <h2>回到那笔交易。现在还剩 70 金币。</h2>
         <p>
-          最后一步，让 AI
-          在游戏里连点两次。商店示例会在首次购买后禁用按钮，验证回调只执行一次、余额从 100 变为
-          70。再给玩家 20 金币试一次，应该提示余额不足，金币一枚也不扣。
+          最后回到原来的金币按钮。商店界面在第一次点击后禁用按钮，连点两次也只扣 30。
+          换成混合支付，就要多检查两件事：券不够时金币不变，购买成功后再点也不能突破限额。
         </p>
         <a href="https://github.com/Lysander972/LudoCue#readme">看 LudoCue 如何验证游戏规则 ↗</a>
       </section>
