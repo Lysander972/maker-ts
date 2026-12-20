@@ -37,7 +37,6 @@
       footer,
       nav,
       .brand,
-      .status,
       .title {
         display: flex;
         align-items: center;
@@ -126,19 +125,14 @@
         line-height: 1.5;
       }
       .status {
+        display: inline-block;
         margin-top: 26px;
         font-size: 15px;
-        flex-wrap: wrap;
-      }
-      .status span {
         background: var(--gold);
         border: 2px solid var(--ink);
         border-radius: 24px;
         padding: 5px 16px;
         font-weight: 700;
-      }
-      .status a {
-        color: var(--blue);
       }
       .pair {
         display: grid;
@@ -302,11 +296,10 @@
     </header>
     <main>
       <section class="source" id="games">
-        <div class="eyebrow">TypeScript ＋ TSX</div>
-        <h1>四个小游戏，四种棋盘规则</h1>
+        <h1>四个小游戏的源码</h1>
         <p>
-          从 <code>board.ts</code> 看一步操作怎样改变棋盘，再看
-          <code>main.ts</code> 如何接收输入、更新 <code>screen.tsx</code> 中的界面。
+          <code>board.ts</code> 定义棋盘规则，<code>main.ts</code> 处理输入，<code>screen.tsx</code>
+          描述界面。
         </p>
         <div class="games">
           <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/merge/src">
@@ -359,12 +352,11 @@
         </div>
         <p>
           <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games"
-            >查看四个小游戏的源码和测试 ↗</a
+            >查看全部源码和测试 ↗</a
           >
-          · 暂不附许可证
         </p>
       </section>
     </main>
-    <footer><a href="./">← 回到 maker-ts 工具链介绍</a><a href="#top">回到页首 ↑</a></footer>
+    <footer><a href="./">← 返回 maker-ts 首页</a><a href="#top">回到页首 ↑</a></footer>
   </body>
 </html>
