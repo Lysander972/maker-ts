@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { test } from 'node:test'
+import ts from 'typescript'
+import { PNG } from 'pngjs'
+import { publicReadme } from '../.githooks/publication.ts'
+
+// @need verification: verification-public-site
+test('public README keeps the site and papers but excludes private instructions and file links', () => {
+  const text = publicReadme(readFileSync('README.md', 'utf8'))
+  assert.ok(text.startsWith('# LudoCue'))
+  assert.ok(text.includes('https://lysander972.github.io/LudoCue/'))
+  assert.ok(text.includes('https://arxiv.org/'))
+  assert.ok(text.includes('商店界面'))
+  for (const link of text.split('](').slice(1)) assert.ok(link.startsWith('https://'))
+  assert.ok(!text.includes('LudoCue-private'))
+  assert.ok(!text.includes('## 快速开始'))
+  assert.throws(() => publicReadme('# LudoCue'))
+})
+
+// @need verification: verification-public-site
+test('the two Runtime captures decode at the measured viewport and show distinct results', () => {
+  const html = readFileSync('docs/index.html', 'utf8')
+  const frames = html
+    .split('data:image/png;base64,')
+    .slice(1)
+    .map((data) => PNG.sync.read(Buffer.from(data.slice(0, data.indexOf('"')), 'base64')))
+  assert.deepEqual(
+    frames.map(({ width, height }) => [width, height]),
+    [
+      [480, 240],
+      [480, 240],
+    ],
+  )
+  assert.ok(!frames[0]!.data.equals(frames[1]!.data))
+})
+
+// @need verification: verification-public-site
+test('the language service diagnoses the misspelled purchase binding and suggests its name', () => {
+  const config = ts.getParsedCommandLineOfConfigFile(
+    resolve('templates/game/examples/store/tsconfig.json'),
+    {},
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (d) => assert.fail(String(d.messageText)) },
+  )!
+  const service = ts.createLanguageService({
+    ...ts.sys,
+    useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
+    getCompilationSettings: () => config.options,
+    getScriptFileNames: () => config.fileNames,
+    getScriptVersion: () => '1',
+    getDefaultLibFileName: ts.getDefaultLibFilePath,
+    getCurrentDirectory: () => resolve('templates/game/examples/store'),
+    getScriptSnapshot(path) {
+      const source = ts.sys.readFile(path)
+      if (source !== undefined)
+        return ts.ScriptSnapshot.fromString(
+          source.replace('purchase: (sender)', 'purchsae: (sender)'),
+        )
+    },
+  })
+  const diagnostics = service.getSemanticDiagnostics(
+    resolve('templates/game/examples/store/src/main.ts'),
+  )
+  service.dispose()
+  const issue = diagnostics.find((d) => d.code === 2561)
+  assert.ok(issue)
+  assert.ok(ts.flattenDiagnosticMessageText(issue.messageText, ' ').includes("'purchase'"))
+  assert.equal(issue.file!.text.slice(issue.start!, issue.start! + issue.length!), 'purchsae')
+})

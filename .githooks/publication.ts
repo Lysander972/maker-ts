@@ -1,0 +1,71 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+
+// @need implementation: impl-public-site
+export function publicReadme(source: string): string {
+  const end = source.indexOf('<!-- public:end -->')
+  if (end < 0) throw new Error('README.md 缺少公开内容结束标记')
+  let text = source.slice(0, end)
+  for (const dir of ['src/', 'templates/', 'test/']) {
+    let link = text.indexOf('](' + dir)
+    while (link !== -1) {
+      const start = text.lastIndexOf('[', link)
+      const stop = text.indexOf(')', link)
+      if (start < 0 || stop < 0) throw new Error('无效的 README 内部链接')
+      text = text.slice(0, start) + text.slice(start + 1, link) + text.slice(stop + 1)
+      link = text.indexOf('](' + dir)
+    }
+  }
+  return text.trimEnd() + '\n'
+}
+
+function git(...args: string[]): string {
+  return execFileSync('git', [...args], { encoding: 'utf8', windowsHide: true })
+}
+
+const destination = 'git@github.com:Lysander972/LudoCue.git'
+const page = 'docs/index.html'
+const branch = 'refs/heads/public'
+
+function sync(): void {
+  const readme = publicReadme(git('show', 'main:README.md'))
+  const html = git('show', 'main:' + page)
+  const dir = resolve(git('rev-parse', '--git-common-dir').trim(), 'ludocue-public')
+  const local = (...args: string[]) => git('-C', dir, ...args)
+  if (!existsSync(dir)) {
+    const refs = git('for-each-ref', '--format=%(refname)', branch, 'refs/remotes/public/public')
+    if (refs.split('\n').includes(branch)) git('worktree', 'add', dir, 'public')
+    else if (refs) git('worktree', 'add', '-b', 'public', dir, 'public/public')
+    else git('worktree', 'add', '--orphan', '-b', 'public', dir)
+  }
+  if (local('branch', '--show-current').trim() !== 'public' || local('status', '--porcelain'))
+    throw new Error('请检查公开工作树分支和未提交改动 ' + dir)
+  mkdirSync(join(dir, 'docs'), { recursive: true })
+  writeFileSync(join(dir, 'README.md'), readme)
+  writeFileSync(join(dir, page), html)
+  local('add', '--', 'README.md', page)
+  if (local('diff', '--cached', '--name-only'))
+    console.log(local('commit', '-m', '更新 LudoCue 项目说明与网站'))
+}
+
+function check(): void {
+  if (process.argv[3] !== destination) throw new Error('公开仓库地址不匹配')
+  for (const update of readFileSync(0, 'utf8').trim().split('\n').filter(Boolean)) {
+    const [source, commit, target] = update.split(' ')
+    if (source !== branch || target !== branch) throw new Error('只允许推送 public 分支')
+    const files = git('log', '--format=', '--name-only', '--root', '-m', commit!)
+    for (const name of files.split('\n').filter(Boolean))
+      if (name !== 'README.md' && name !== page) throw new Error('公开历史包含其他文件 ' + name)
+    if (
+      git('show', commit + ':README.md') !== publicReadme(git('show', 'main:README.md')) ||
+      git('show', commit + ':' + page) !== git('show', 'main:' + page)
+    )
+      throw new Error('请先运行 pnpm run public:sync 同步主分支')
+  }
+}
+
+if (import.meta.main) {
+  if (process.argv[2] === 'sync') sync()
+  else check()
+}

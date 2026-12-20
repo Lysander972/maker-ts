@@ -1,5 +1,5 @@
 {
-  "name": "maker-tool",
+  "name": "ludocue",
   "version": "0.1.0",
   "private": true,
   "devEngines": {
@@ -11,7 +11,7 @@
   },
   "type": "module",
   "bin": {
-    "maker-tool": "bin/maker-tool.ts"
+    "ludocue": "bin/ludocue.ts"
   },
   "engines": {
     "node": ">=24.11.1"
@@ -20,16 +20,17 @@
     "postinstall": "node --import=tsx bin/prepare-games.ts",
     "games:prepare": "node --import=tsx bin/prepare-games.ts",
     "format": "prettier --write",
-    "check": "node bin/maker-tool.ts check",
-    "check:architecture": "node bin/maker-tool.ts architecture",
-    "sync-sdk": "node bin/maker-tool.ts sync-sdk",
+    "check": "node bin/ludocue.ts check",
+    "check:architecture": "node bin/ludocue.ts architecture",
+    "sync-sdk": "node bin/ludocue.ts sync-sdk",
     "sync-ui": "node --import=tsx bin/sync-ui.ts",
     "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
     "requirements:audit": "pnpm run requirements:build",
     "test": "node --import=tsx --test test/*.test.ts",
     "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=tsx --test test/author-flow.test.ts",
-    "hooks:install": "git config --local core.hooksPath .githooks"
+    "hooks:install": "git config --local core.hooksPath .githooks",
+    "public:sync": "node .githooks/publication.ts sync"
   },
   "dependencies": {
     "@ast-grep/napi": "0.45.3",

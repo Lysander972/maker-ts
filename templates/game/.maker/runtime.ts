@@ -59,7 +59,7 @@ export class MakerRuntime {
       else if (args[index] === '--expect') expected.push(z.string().min(1).parse(args[++index]))
       else {
         console.error(
-          '用法 maker ' +
+          '用法 ludocue ' +
             command +
             (command === 'preview'
               ? ' [--mode both|validate] [--screenshot-frame 帧] [--width 宽] [--height 高]'

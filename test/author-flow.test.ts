@@ -87,10 +87,9 @@ class AuthorFlow {
       assert.equal(result.status, expected, result.stdout + result.stderr)
       return result.stdout + result.stderr
     }
-    const command = (args: string[], expected = 0) =>
-      invoke(['bin/maker-tool.ts', ...args], expected)
+    const command = (args: string[], expected = 0) => invoke(['bin/ludocue.ts', ...args], expected)
     const read = (file: string) => readFileSync(join(cwd, file), 'utf8')
-    invoke([resolve('bin/maker-tool.ts'), 'init'])
+    invoke([resolve('bin/ludocue.ts'), 'init'])
     return { cwd, read, command }
   }
   public static async runtimeValidation(
@@ -184,11 +183,11 @@ test('new author project keeps typed references across check, build, import and 
   t.after(() => AuthorWorkspace.close(second))
   const runSecond = (...args: string[]) =>
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
-  runSecond(resolve('bin/maker-tool.ts'), 'init')
+  runSecond(resolve('bin/ludocue.ts'), 'init')
   for (const folder of ['src', 'assets'])
     cpSync(join(second, 'examples/store', folder), join(second, folder), { recursive: true })
   AuthorWorkspace.assertWorkspace(second)
-  runSecond('bin/maker-tool.ts', 'build')
+  runSecond('bin/ludocue.ts', 'build')
   AuthorWorkspace.assertCompiled(second)
   function digest(root: string) {
     const hash = createHash('sha256')
@@ -230,7 +229,7 @@ test('new author project keeps typed references across check, build, import and 
     writeFileSync(file, original)
   }
   rmSync(other)
-  const watcher = spawn(process.execPath, ['bin/maker-tool.ts', 'dev'], { cwd, windowsHide: true })
+  const watcher = spawn(process.execPath, ['bin/ludocue.ts', 'dev'], { cwd, windowsHide: true })
   let messages = ''
   watcher.stdout.on('data', (data) => {
     messages += data

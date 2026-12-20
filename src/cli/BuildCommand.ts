@@ -118,7 +118,7 @@ export class BuildCommand {
   }
   public async run(args: readonly string[]): Promise<number> {
     if (args.length !== 1 || (args[0] !== 'build' && args[0] !== 'typecheck')) {
-      console.error('用法 maker-tool build | typecheck')
+      console.error('用法 ludocue build | typecheck')
       return 2
     }
     const analysis: Result.Result<AuthorAnalysis, Diagnostic> = this.analyze()

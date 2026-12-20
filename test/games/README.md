@@ -2,7 +2,7 @@
 
 在单个游戏目录运行 `pnpm run preview` 后，按输出的“证据位于”路径打开 `.maker/verification/<运行 ID>/maker-evidence.json`，查看 `screenshots` 列出的图片。仓库的 `pnpm run test:author-flow` 使用独立临时工程，留存目录由每个用例单独打印，截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
 
-在 Maker Tool 仓库根目录执行 `pnpm run games:prepare`，即可为四个案例建立共用文件链接，并按各自的 TSX 和资源更新类型索引。仓库安装脚本也调用这一入口。共享脚手架位于 `.tmp/game-template/`。游戏的 `.maker/types/index.d.ts` 直接引用仓库中的 Maker SDK 和 UI 声明。
+在 LudoCue 仓库根目录执行 `pnpm run games:prepare`，即可为四个案例建立共用文件链接，并按各自的 TSX 和资源更新类型索引。仓库安装脚本也调用这一入口。共享脚手架位于 `.tmp/game-template/`。游戏的 `.maker/types/index.d.ts` 直接引用仓库中的 Maker SDK 和 UI 声明。
 
 进入下列任一目录，用 `pnpm run check` 检查工程，`pnpm test` 验证初始局面，`pnpm run build` 生成标准 Maker 产物。首次绑定与预览见各工作区的 `AGENTS.md`。
 

@@ -1,5 +1,5 @@
 [project]
-name = "Maker 工具链需求"
+name = "LudoCue 工具链需求"
 version = "1"
 root_doc = "index"
 language = "zh_CN"

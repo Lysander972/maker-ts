@@ -430,7 +430,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
+    ['bin/ludocue.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -454,7 +454,7 @@ const text = 'RegExp(/foo/)'
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
+    ['bin/ludocue.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -501,7 +501,7 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
+    ['bin/ludocue.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -545,7 +545,7 @@ function outer() {
   writeFileSync(join(root, 'config.cjs'), 'const text = "a ?? b"\nmodule.exports = a ?? b\n')
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-tool.ts', 'check', '--project', root, '--json'],
+    ['bin/ludocue.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)

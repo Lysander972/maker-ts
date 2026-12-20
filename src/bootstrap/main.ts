@@ -23,7 +23,7 @@ export class Main {
   public static async run(args: readonly string[]): Promise<number> {
     if (args[0] === 'architecture') {
       if (args.length !== 1) {
-        console.error('用法 maker-tool architecture')
+        console.error('用法 ludocue architecture')
         return 2
       }
       return new ArchitectureCheckCommand(
@@ -35,7 +35,7 @@ export class Main {
     if (args[0] === 'import') return new ImportUiCommand(process.cwd()).run(args)
     if (args[0] === 'sync-sdk' || args[0] === 'init') {
       if (args.length !== 1) {
-        console.error('用法 maker-tool ' + args[0])
+        console.error('用法 ludocue ' + args[0])
         return 2
       }
       const serializer: TypeScript.TypeScriptDeclarationSerializer =

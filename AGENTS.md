@@ -39,6 +39,15 @@
 
 ## 工具仓库维护
 
+### LudoCue 公开展示
+
+- `origin/main` 指向私有仓库 `Lysander972/LudoCue-private`。本机 `maker` 保留原 TapTap 游戏远端。公开仓库 `Lysander972/LudoCue` 的唯一分支为 `public`，从 `/docs` 发布 GitHub Pages。
+- 新克隆在安装依赖后运行 `pnpm run hooks:install`，再运行 `git remote add -t public --no-tags public git@github.com:Lysander972/LudoCue.git` 和 `git fetch public`，先获取已有公开历史。
+- 在 `main` 修改 `docs/index.html` 和根 README。提交后，`post-commit` 从已提交内容更新独立的公开工作树。README 只取 `<!-- public:end -->` 之前的内容，内部源码链接保留文字。公开内容相同时不创建提交。手动同步入口为 `pnpm run public:sync`。
+- 用 `git push origin main` 推送完整工程。用 `git push public public` 发布展示内容。`pre-push` 核对目标、分支、历史文件和当前发布内容。公开仓库只保留 README 和页面，不建立标签、Release 或开源许可证。
+
+### 工具与检查
+
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `architecture/model.c4` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
 - 检查独立游戏工程时，使用 `pnpm run check --project ../my-game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。

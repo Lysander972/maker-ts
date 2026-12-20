@@ -13,14 +13,14 @@
     "node": ">=24.11.1"
   },
   "scripts": {
-    "check": "node bin/maker-tool.ts check",
-    "build": "node bin/maker-tool.ts build",
-    "import": "node bin/maker-tool.ts import",
-    "maker:init": "node bin/maker-tool.ts maker-init",
-    "typecheck": "node bin/maker-tool.ts typecheck",
-    "preview": "node bin/maker-tool.ts preview",
-    "verify": "node bin/maker-tool.ts verify",
-    "dev": "node bin/maker-tool.ts dev",
+    "check": "node bin/ludocue.ts check",
+    "build": "node bin/ludocue.ts build",
+    "import": "node bin/ludocue.ts import",
+    "maker:init": "node bin/ludocue.ts maker-init",
+    "typecheck": "node bin/ludocue.ts typecheck",
+    "preview": "node bin/ludocue.ts preview",
+    "verify": "node bin/ludocue.ts verify",
+    "dev": "node bin/ludocue.ts dev",
     "sync-sdk": "node --import=tsx .maker/sdk/bin.ts",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test": "node --import=tsx --test test/*.test.ts"

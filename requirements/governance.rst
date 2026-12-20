@@ -88,7 +88,7 @@
    :status: approved
    :implements: design-governance-trace, design-oop-diagnostics
 
-   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-tool check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
+   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `ludocue check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
 
 .. implementation:: Sphinx-Needs 显式构建入口
    :id: impl-sphinx-needs
@@ -116,7 +116,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-audit-boundary
 
-   `.githooks/check-index.ts` 只从暂存树运行 `maker-tool check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
+   `.githooks/check-index.ts` 只从暂存树运行 `ludocue check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
 
 空值兜底检查
 ------------
@@ -239,7 +239,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   TSX 页面是静态 UI 布局。重复检查不得把 TSX 页面结构当成玩法或工具逻辑重复。模板工程和 Toolkit 库本身都必须排除 TSX 文件，和 reference、import 等支持文件边界保持一致。
+   TSX 页面是静态 UI 布局。重复检查不得把 TSX 页面结构当成玩法或工具逻辑重复。模板工程和 LudoCue 本身都必须排除 TSX 文件，和 reference、import 等支持文件边界保持一致。
 
    支持文件本身不参与重复代码判定，消除声明、静态注册和资源表造成的误报。
 
@@ -270,7 +270,7 @@ Maker 检查器命名与代码归属
 
    src/inspection/rules/DuplicateScope.ts 定义文件边界与静态声明判定。CloneScanner 使用临时扫描输入，DuplicateKnowledge 复用文件边界。ProjectScaffolder 将相同实现交付到新建工程的 .maker/tool/。
 
-.. verification:: 验证 Toolkit 与模板检查器
+.. verification:: 验证 LudoCue 与模板检查器
    :id: verification-tsx-duplicate-exclusion
    :status: active
    :implements: impl-tsx-duplicate-exclusion, design-tsx-duplicate-exclusion
@@ -278,4 +278,42 @@ Maker 检查器命名与代码归属
    test/check.test.ts 验证静态页面、支持文件和资源表不产生重复噪声，混合文件中的方法与回调、SDK 生成逻辑仍能报出原文件和行号。test/sdk.test.ts 核对脚手架交付的检查器与范围规则。
 
    用连续字段形成的错位匹配和同一文件中的两份独立方法，验证自重叠过滤与实际重复报告。
+
+产品名称与公开展示
+------------------
+
+.. source:: 统一工具名称并分离公开展示内容
+   :id: req-public-site
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支仅保留 README 与 GitHub Pages，使用本地 Git 钩子同步，不附开源许可证，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
+
+.. interpretation:: 独立公开历史与可核对的示例
+   :id: interpretation-public-site
+   :status: active
+   :implements: req-public-site
+
+   公开提交必须与私有历史隔离。主分支中的源码变更不产生公开提交。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
+
+.. design:: LudoCue 双仓库发布
+   :id: design-public-site
+   :status: approved
+   :implements: interpretation-public-site
+
+   产品名为 LudoCue，命令为 ludocue。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
+
+.. implementation:: 本地同步与静态页面
+   :id: impl-public-site
+   :status: active
+   :implements: design-public-site
+
+   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/index.html 提供双片段示例。package.json 和 bin/ludocue.ts 定义命令入口。
+
+.. verification:: 检查公开历史与片段诊断
+   :id: verification-public-site
+   :status: active
+   :implements: impl-public-site
+
+   test/publication.test.ts 核对公开文档边界和页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
    跨文件比较不同字段、相同字段和带业务计算的读取，验证只排除独立的直接映射。
