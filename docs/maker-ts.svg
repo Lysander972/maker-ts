@@ -1,6 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="name">
   <title id="name">maker-ts</title>
-  <rect width="96" height="96" rx="23" fill="#2347c7"/>
-  <path d="M19 72V25l23 29 23-29v47" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round"/>
-  <path d="M76 49l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffcf46"/>
+  <defs>
+    <linearGradient id="sky" x1="45%" y1="0%" x2="55%" y2="100%">
+      <stop stop-color="#68d8c6"/>
+      <stop offset=".48" stop-color="#4798cf"/>
+      <stop offset="1" stop-color="#5653bf"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#sky)"/>
+  <path fill="#e2fffa" d="M26 8c2 0 2 5 4.5 7.5S38 18 38 20s-5 2-7.5 4.5S28 32 26 32s-2-5-4.5-7.5S14 22 14 20s5-2 7.5-4.5S24 8 26 8Z"/>
+  <g fill="#fff">
+    <path d="M14 39h36v9H38v34H26V48H14Z"/>
+    <path d="M83 40v10c-3.8-2.5-8-3.7-12.4-3.7-4.1 0-6.4 1.5-6.4 3.9 0 2.6 2.5 3.9 9.1 6.6C82 60.3 86 63.8 86 70.4 86 78.7 79.1 83 68.6 83c-5.6 0-10.9-1-15-3.1V69.4c4.3 3.3 9.4 5.2 14.5 5.2 4.1 0 6.5-1.4 6.5-4 0-2.5-2.3-4-9.3-6.8C57.1 60.5 53 56.9 53 50.6 53 42.7 60.1 38 70.6 38c4.9 0 9.1.7 12.4 2Z"/>
+  </g>
 </svg>
