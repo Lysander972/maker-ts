@@ -278,6 +278,7 @@ Maker 检查器命名与代码归属
    test/check.test.ts 验证静态页面、支持文件和资源表不产生重复噪声，混合文件中的方法与回调、SDK 生成逻辑仍能报出原文件和行号。test/sdk.test.ts 核对脚手架交付的检查器与范围规则。
 
    用连续字段形成的错位匹配和同一文件中的两份独立方法，验证自重叠过滤与实际重复报告。
+   跨文件比较不同字段、相同字段和带业务计算的读取，验证只排除独立的直接映射。
 
 产品名称与公开展示
 ------------------
@@ -289,6 +290,8 @@ Maker 检查器命名与代码归属
 
    使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支仅保留 README 与 GitHub Pages，使用本地 Git 钩子同步，不附开源许可证，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
 
+   通过连贯的游戏场景逐步说明 TSX、TypeScript、面向对象和类型约束如何影响维护时的认知负担。使用跨语言工具比较等价的 TypeScript 和 Lua 代码，给出实测差异，并引用研究说明高资源语言的优势。设计与产品名一致的统一标志。
+
 .. interpretation:: 独立公开历史与可核对的示例
    :id: interpretation-public-site
    :status: active
@@ -296,12 +299,16 @@ Maker 检查器命名与代码归属
 
    公开提交必须与私有历史隔离。主分支中的源码变更不产生公开提交。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
 
+   将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
+
 .. design:: LudoCue 双仓库发布
    :id: design-public-site
    :status: approved
    :implements: interpretation-public-site
 
    产品名为 LudoCue，命令为 ludocue。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
+
+   沿购买流程解释事件绑定、商店对象和扣款规则，继续展示等价方法的指标及训练语料研究。网页、标签页与 README 引用同一份 docs/ludocue.svg。公开同步逐文件列出页面资源。
 
 .. implementation:: 本地同步与静态页面
    :id: impl-public-site
@@ -316,4 +323,4 @@ Maker 检查器命名与代码归属
    :implements: impl-public-site
 
    test/publication.test.ts 核对公开文档边界和页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
-   跨文件比较不同字段、相同字段和带业务计算的读取，验证只排除独立的直接映射。
+   对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。

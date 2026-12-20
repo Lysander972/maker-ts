@@ -5,11 +5,35 @@ import { test } from 'node:test'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
 import { publicReadme } from '../.githooks/publication.ts'
+import { Store } from '../templates/game/examples/store/src/store-state.ts'
+
+// @need verification: verification-public-site
+test('store example reports the result and remaining balance after each purchase', () => {
+  const transactions = [20, 30, 100].map((initial) => {
+    const store = new Store(initial)
+    return [30, 30].map((price) => [store.purchase(price), store.getBalance()])
+  })
+  assert.deepEqual(transactions, [
+    [
+      [false, 20],
+      [false, 20],
+    ],
+    [
+      [true, 0],
+      [false, 0],
+    ],
+    [
+      [true, 70],
+      [true, 40],
+    ],
+  ])
+})
 
 // @need verification: verification-public-site
 test('public README keeps the site and papers but excludes private instructions and file links', () => {
   const text = publicReadme(readFileSync('README.md', 'utf8'))
-  assert.ok(text.startsWith('# LudoCue'))
+  assert.ok(text.startsWith('# <img src="docs/ludocue.svg"'))
+  assert.ok(text.split('\n')[0]!.endsWith(' LudoCue'))
   assert.ok(text.includes('https://lysander972.github.io/LudoCue/'))
   assert.ok(text.includes('https://arxiv.org/'))
   assert.ok(text.includes('商店界面'))

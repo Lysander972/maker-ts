@@ -43,7 +43,7 @@
 
 - `origin/main` 指向私有仓库 `Lysander972/LudoCue-private`。本机 `maker` 保留原 TapTap 游戏远端。公开仓库 `Lysander972/LudoCue` 的唯一分支为 `public`，从 `/docs` 发布 GitHub Pages。
 - 新克隆在安装依赖后运行 `pnpm run hooks:install`，再运行 `git remote add -t public --no-tags public git@github.com:Lysander972/LudoCue.git` 和 `git fetch public`，先获取已有公开历史。
-- 在 `main` 修改 `docs/index.html` 和根 README。提交后，`post-commit` 从已提交内容更新独立的公开工作树。README 只取 `<!-- public:end -->` 之前的内容，内部源码链接保留文字。公开内容相同时不创建提交。手动同步入口为 `pnpm run public:sync`。
+- 在 `main` 修改 `docs/index.html`、`docs/ludocue.svg` 和根 README。提交后，`post-commit` 从已提交内容更新独立的公开工作树。README 只取 `<!-- public:end -->` 之前的内容，内部源码链接保留文字。公开内容相同时不创建提交。手动同步入口为 `pnpm run public:sync`。
 - 用 `git push origin main` 推送完整工程。用 `git push public public` 发布展示内容。`pre-push` 核对目标、分支、历史文件和当前发布内容。公开仓库只保留 README 和页面，不建立标签、Release 或开源许可证。
 
 ### 工具与检查

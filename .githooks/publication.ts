@@ -25,12 +25,12 @@ function git(...args: string[]): string {
 }
 
 const destination = 'git@github.com:Lysander972/LudoCue.git'
-const page = 'docs/index.html'
+const assets = ['docs/index.html', 'docs/ludocue.svg']
+const documents = ['README.md', ...assets]
 const branch = 'refs/heads/public'
 
 function sync(): void {
   const readme = publicReadme(git('show', 'main:README.md'))
-  const html = git('show', 'main:' + page)
   const dir = resolve(git('rev-parse', '--git-common-dir').trim(), 'ludocue-public')
   const local = (...args: string[]) => git('-C', dir, ...args)
   if (!existsSync(dir)) {
@@ -43,8 +43,8 @@ function sync(): void {
     throw new Error('请检查公开工作树分支和未提交改动 ' + dir)
   mkdirSync(join(dir, 'docs'), { recursive: true })
   writeFileSync(join(dir, 'README.md'), readme)
-  writeFileSync(join(dir, page), html)
-  local('add', '--', 'README.md', page)
+  for (const asset of assets) writeFileSync(join(dir, asset), git('show', 'main:' + asset))
+  local('add', '--', ...documents)
   if (local('diff', '--cached', '--name-only'))
     console.log(local('commit', '-m', '更新 LudoCue 项目说明与网站'))
 }
@@ -56,10 +56,10 @@ function check(): void {
     if (source !== branch || target !== branch) throw new Error('只允许推送 public 分支')
     const files = git('log', '--format=', '--name-only', '--root', '-m', commit!)
     for (const name of files.split('\n').filter(Boolean))
-      if (name !== 'README.md' && name !== page) throw new Error('公开历史包含其他文件 ' + name)
+      if (!documents.includes(name)) throw new Error('公开历史包含其他文件 ' + name)
     if (
       git('show', commit + ':README.md') !== publicReadme(git('show', 'main:README.md')) ||
-      git('show', commit + ':' + page) !== git('show', 'main:' + page)
+      assets.some((asset) => git('show', commit + ':' + asset) !== git('show', 'main:' + asset))
     )
       throw new Error('请先运行 pnpm run public:sync 同步主分支')
   }
