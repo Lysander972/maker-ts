@@ -1,5 +1,6 @@
 import { Option } from 'effect'
-import { resolve } from 'node:path'
+import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
+import { StaticResources } from './StaticResources.ts'
 import { Record as Dictionary } from 'effect'
 import ts from 'typescript'
 import { z } from 'zod'
@@ -41,6 +42,18 @@ class LayoutError extends Error {
 // @need implementation: impl-tsx-ui-json-transpiler
 export class UiTsxCompiler {
   public readonly references: Map<string, string[]> = new Map()
+  private static readonly handlerTypes: ReadonlyMap<string, string> = new Map([
+    ['Button.onClick', 'ButtonClickHandler'],
+    ['TextField.onChange', 'TextChangeHandler'],
+    ['TextField.onSubmit', 'TextSubmitHandler'],
+    ['Slider.onChange', 'SliderChangeHandler'],
+    ['Checkbox.onChange', 'CheckboxChangeHandler'],
+    ['onPointerDown', 'PointerHandler'],
+    ['onPointerUp', 'PointerHandler'],
+    ['onPointerMove', 'PointerHandler'],
+    ['onPointerCancel', 'PointerHandler'],
+  ])
+  private readonly assets: Map<string, string> = new Map()
   private readonly events: Map<string, string> = new Map()
   private readonly bindings: string[] = []
   private readonly schema: z.ZodType<Record<string, z.util.JSONType>> = z.record(
@@ -49,14 +62,15 @@ export class UiTsxCompiler {
   )
   public importTsx(
     text: string,
-    file: string,
     sourceRoot: string,
     uiRelative: string,
     assets: ReadonlySet<string>,
+    resources: StaticResources,
   ): UiJsonFile {
+    const path: string = resolve(sourceRoot, uiRelative.slice(0, -8) + '.tsx')
     return {
-      path: resolve(sourceRoot, uiRelative.slice(0, -8) + '.tsx'),
-      contents: this.toTsx(text, file, assets),
+      path,
+      contents: this.toTsx(text, path, assets, Option.some(resources)),
     }
   }
   public compile(configFile: string): UiTsxResult {
@@ -75,9 +89,13 @@ export class UiTsxCompiler {
           ts.flattenDiagnosticMessageText(error.messageText, '\n'),
         ),
       }
-    return this.compileProgram(project, program)
+    return this.compileProgram(project, program, new StaticResources(project))
   }
-  public compileProgram(project: AuthorProject, program: ts.Program): UiTsxResult {
+  public compileProgram(
+    project: AuthorProject,
+    program: ts.Program,
+    resources: StaticResources,
+  ): UiTsxResult {
     const files: UiJsonFile[] = []
     const issues: UiIssue[] = []
     for (const file of project.inputs(true)) {
@@ -90,6 +108,7 @@ export class UiTsxCompiler {
           path: resolve(project.target, 'assets', project.uiResource(file)),
           contents: this.toJsonSource(
             Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(file))),
+            Option.some(resources),
           ),
         })
         this.references.set(project.uiResource(file).slice(3), [...this.bindings])
@@ -118,7 +137,11 @@ export class UiTsxCompiler {
   }
 
   /** @throws {LayoutError} 静态页面语法或属性非法。 */
-  public toJson(text: string, file: string): string {
+  public toJson(
+    text: string,
+    file: string,
+    resources: Option.Option<StaticResources> = Option.none(),
+  ): string {
     this.bindings.length = 0
     const source: ts.SourceFile = ts.createSourceFile(
       file,
@@ -144,106 +167,121 @@ export class UiTsxCompiler {
         ts.flattenDiagnosticMessageText(error.messageText, '\n'),
       )
     }
-    return this.toJsonSource(source)
+    return this.toJsonSource(source, resources)
   }
-  private toJsonSource(source: ts.SourceFile): string {
+  private toJsonSource(source: ts.SourceFile, resources: Option.Option<StaticResources>): string {
     this.bindings.length = 0
     this.events.clear()
-    const imports: ReadonlyMap<string, string> = this.imports(source)
+    const assets: Option.Option<string> = this.imports(source, resources)
     const entry: Option.Option<ts.Statement> = Option.fromUndefinedOr(source.statements.at(-1))
-    if (
-      Option.isNone(entry) ||
-      !ts.isExportAssignment(entry.value) ||
-      entry.value.isExportEquals === true
-    )
-      throw this.invalid(source, 'TSX 页面必须用 export default 导出一个静态根节点')
-    let root: ts.Expression = entry.value.expression
+    if (Option.isNone(entry)) throw this.invalid(source, '缺少根节点')
+    let root: ts.Expression = this.layout(entry.value)
     while (ts.isParenthesizedExpression(root)) root = root.expression
-    if (ts.isCallExpression(root)) root = this.pageRoot(root, imports)
-    while (ts.isParenthesizedExpression(root)) root = root.expression
-    const assets: Option.Option<string> = Option.fromUndefinedOr(imports.get('assets'))
     const data: z.util.JSONType = this.element(root, { values: new Set(), assets }, '$')
     return JSON.stringify(data, null, 2) + '\n'
   }
-  /** @throws {LayoutError} 限定静态页面导入的值。 */
-  private imports(source: ts.SourceFile): ReadonlyMap<string, string> {
-    const imports: Map<string, string> = new Map()
+  /** @throws {LayoutError} 页面只允许导入类型和静态资源。 */
+  private imports(
+    source: ts.SourceFile,
+    resources: Option.Option<StaticResources>,
+  ): Option.Option<string> {
+    let table: Option.Option<string> = Option.none()
+    this.assets.clear()
     for (const item of source.statements.slice(0, -1)) {
       if (ts.isInterfaceDeclaration(item) || ts.isTypeAliasDeclaration(item)) continue
       if (!ts.isImportDeclaration(item) || !ts.isStringLiteral(item.moduleSpecifier))
         throw this.invalid(item, '页面只允许导入、类型声明和静态根节点')
-      for (const entry of this.pageImports(item)) {
-        const original: Option.Option<ts.ModuleExportName> = Option.fromUndefinedOr(
-          entry.propertyName,
-        )
-        const name: string = Option.isSome(original) ? original.value.text : entry.name.text
-        const moduleName: string = item.moduleSpecifier.text
-        const allowed: boolean =
-          (moduleName === 'maker/assets' && name === 'assets') ||
-          (moduleName === 'maker/ui' && name === 'definePage')
-        if (!allowed || imports.has(name))
-          throw this.invalid(entry, '页面只允许导入 assets 和 definePage')
-        imports.set(name, entry.name.text)
+      const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(item.importClause)
+      if (Option.isNone(clause)) throw this.invalid(item, '需要类型或资源导入')
+      if (clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) continue
+      const name: Option.Option<ts.Identifier> = Option.fromUndefinedOr(clause.value.name)
+      if (Option.isNone(name)) {
+        table = this.assetTable(clause.value, item.moduleSpecifier.text, table)
+        continue
       }
+      const resource: Option.Option<string> = Option.flatMap(
+        resources,
+        (r: StaticResources): Option.Option<string> => r.importPath(item),
+      )
+      if (Option.isNone(resource))
+        throw this.invalid(item, '未找到静态资源 ' + item.moduleSpecifier.text)
+      this.assets.set(name.value.text, resource.value)
     }
-    return imports
+    return table
   }
-  /** @throws {LayoutError} 页面仅导入静态资源、事件声明和类型。 */
-  private pageImports(item: ts.ImportDeclaration): readonly ts.ImportSpecifier[] {
-    const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(item.importClause)
-    if (Option.isNone(clause)) throw this.invalid(item, '需要具名导入')
-    if (clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
+  /** @throws {LayoutError} 具名值导入只允许静态资源表。 */
+  private assetTable(
+    clause: ts.ImportClause,
+    moduleName: string,
+    current: Option.Option<string>,
+  ): Option.Option<string> {
     const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
-      clause.value.namedBindings,
+      clause.namedBindings,
     )
-    if (
-      Option.isSome(Option.fromUndefinedOr(clause.value.name)) ||
-      Option.isNone(bindings) ||
-      !ts.isNamedImports(bindings.value)
-    )
-      throw this.invalid(item, '需要具名导入')
-    return bindings.value.elements.filter((entry: ts.ImportSpecifier): boolean => !entry.isTypeOnly)
+    if (Option.isNone(bindings) || !ts.isNamedImports(bindings.value))
+      throw this.invalid(clause, '需要静态资源导入')
+    let table: Option.Option<string> = current
+    for (const entry of bindings.value.elements) {
+      if (entry.isTypeOnly) continue
+      const original: Option.Option<ts.ModuleExportName> = Option.fromUndefinedOr(
+        entry.propertyName,
+      )
+      if (
+        moduleName !== 'maker/assets' ||
+        (Option.isSome(original) ? original.value.text : entry.name.text) !== 'assets'
+      )
+        throw this.invalid(entry, '页面只允许导入类型和静态资源')
+      table = Option.some(entry.name.text)
+    }
+    return table
   }
-  /** @throws {LayoutError} 页面必须直接返回静态根节点。 */
-  private pageRoot(call: ts.CallExpression, imports: ReadonlyMap<string, string>): ts.Expression {
-    const layout: Option.Option<ts.Expression> = Option.fromUndefinedOr(call.arguments[0])
+  /** @throws {LayoutError} 页面只接受静态 JSX，函数参数声明页面所需的事件。 */
+  private layout(entry: ts.Statement): ts.Expression {
+    if (ts.isExportAssignment(entry) && entry.isExportEquals !== true) return entry.expression
     if (
-      !ts.isIdentifier(call.expression) ||
-      call.expression.text !== imports.get('definePage') ||
-      call.typeArguments?.length !== 1 ||
-      call.arguments.length !== 1 ||
-      Option.isNone(layout) ||
-      !ts.isArrowFunction(layout.value) ||
-      Option.isSome(Option.fromUndefinedOr(layout.value.modifiers)) ||
-      layout.value.parameters.length !== 1 ||
-      ts.isBlock(layout.value.body)
+      !ts.isFunctionDeclaration(entry) ||
+      (ts.getCombinedModifierFlags(entry) & ts.ModifierFlags.Default) === 0 ||
+      (ts.getCombinedModifierFlags(entry) & ts.ModifierFlags.Async) !== 0 ||
+      Option.isSome(Option.fromUndefinedOr(entry.asteriskToken)) ||
+      entry.parameters.length > 1 ||
+      entry.body?.statements.length !== 1
     )
-      throw this.invalid(call, '需要 definePage<事件类型>(({ 事件名 }) => <根节点 />)')
-    const param: ts.ParameterDeclaration = Option.getOrThrow(
-      Option.fromUndefinedOr(layout.value.parameters[0]),
+      throw this.invalid(entry, '页面须默认导出静态根节点或只返回 JSX 的函数组件')
+    const param: Option.Option<ts.ParameterDeclaration> = Option.fromUndefinedOr(
+      entry.parameters[0],
     )
+    if (Option.isSome(param)) this.pageProps(param.value)
+    const statement: ts.Statement = Option.getOrThrow(
+      Option.fromUndefinedOr(entry.body.statements[0]),
+    )
+    if (!ts.isReturnStatement(statement))
+      throw this.invalid(statement, '页面函数只允许返回静态根节点')
+    const root: Option.Option<ts.Expression> = Option.fromUndefinedOr(statement.expression)
+    if (Option.isNone(root)) throw this.invalid(statement, '缺少根节点')
+    return root.value
+  }
+  /** @throws {LayoutError} 事件须来自页面 Props。 */
+  private pageProps(param: ts.ParameterDeclaration): void {
     if (
       !ts.isObjectBindingPattern(param.name) ||
       Option.isSome(Option.fromUndefinedOr(param.initializer)) ||
-      Option.isSome(Option.fromUndefinedOr(param.dotDotDotToken))
+      Option.isSome(Option.fromUndefinedOr(param.dotDotDotToken)) ||
+      Option.isNone(Option.fromUndefinedOr(param.type))
     )
-      throw this.invalid(param, '页面事件须用对象解构参数')
-    for (const item of param.name.elements) this.eventBinding(item, imports)
-    return layout.value.body
-  }
-  /** @throws {LayoutError} 解构项必须是静态的事件名。 */
-  private eventBinding(item: ts.BindingElement, imports: ReadonlyMap<string, string>): void {
-    const property: Option.Option<ts.PropertyName> = Option.fromUndefinedOr(item.propertyName)
-    const key: ts.Node = Option.isSome(property) ? property.value : item.name
-    if (
-      !ts.isIdentifier(item.name) ||
-      !ts.isIdentifier(key) ||
-      Option.isSome(Option.fromUndefinedOr(item.dotDotDotToken)) ||
-      Option.isSome(Option.fromUndefinedOr(item.initializer)) ||
-      item.name.text === imports.get('assets')
-    )
-      throw this.invalid(item, '事件引用须为静态标识符')
-    this.events.set(item.name.text, key.text)
+      throw this.invalid(param, '请用带类型的解构参数声明页面事件')
+    for (const item of param.name.elements) {
+      const property: Option.Option<ts.PropertyName> = Option.fromUndefinedOr(item.propertyName)
+      const key: ts.Node = Option.isSome(property) ? property.value : item.name
+      if (
+        !ts.isIdentifier(item.name) ||
+        !ts.isIdentifier(key) ||
+        Option.isSome(Option.fromUndefinedOr(item.dotDotDotToken)) ||
+        Option.isSome(Option.fromUndefinedOr(item.initializer)) ||
+        this.assets.has(item.name.text)
+      )
+        throw this.invalid(item, '事件引用须为静态标识符')
+      this.events.set(item.name.text, key.text)
+    }
   }
   /** @throws {LayoutError} 节点无法映射。 */
   private element(node: ts.Node, ids: DocumentIds, path: string): z.util.JSONType {
@@ -297,6 +335,10 @@ export class UiTsxCompiler {
     const expr: Option.Option<ts.Expression> = Option.fromUndefinedOr(init.expression)
     if (Option.isNone(expr)) throw this.invalid(attr, '需要静态属性值')
     const value: ts.Expression = expr.value
+    if (ts.isIdentifier(value) && this.assets.has(value.text)) {
+      this.bindings.push(path)
+      return Option.getOrThrow(Option.fromUndefinedOr(this.assets.get(value.text)))
+    }
     if (
       ts.isElementAccessExpression(value) &&
       ts.isIdentifier(value.expression) &&
@@ -354,7 +396,7 @@ export class UiTsxCompiler {
       const name: Option.Option<string> = Option.fromUndefinedOr(this.events.get(node.text))
       if (Option.isSome(name)) return '$' + name.value
     }
-    throw this.invalid(node, '事件须引用 definePage 解构的处理器')
+    throw this.invalid(node, '事件须引用页面参数中的处理器')
   }
   private register(value: z.util.JSONType, ids: DocumentIds, node: ts.Node): void {
     if (typeof value !== 'string' || value.trim() === '' || ids.values.has(value))
@@ -372,26 +414,59 @@ export class UiTsxCompiler {
     )
   }
   /** @throws {LayoutError} JSON 结构不符合静态 UI 契约。 */
-  public toTsx(text: string, file: string, assets: ReadonlySet<string> = new Set()): string {
+  public toTsx(
+    text: string,
+    file: string,
+    assets: ReadonlySet<string> = new Set(),
+    resources: Option.Option<StaticResources> = Option.none(),
+  ): string {
     const data: z.util.JSONType = z.json().parse(JSON.parse(text))
-    const references: ResourceReferences = { assets, used: new Set(), events: new Map() }
+    const references: ResourceReferences = {
+      assets,
+      used: new Map(),
+      events: new Map(),
+      types: new Set(),
+    }
     const body: string = this.print(data, 0, file, '$', references)
-    let output: string = references.used.size > 0 ? "import { assets } from 'maker/assets'\n" : ''
-    if (references.events.size > 0) {
-      const fields: string[] = []
-      for (const [name, signatures] of references.events)
-        fields.push(name + ': ' + Array.from(signatures).join(' & '))
-      output +=
-        "import { definePage } from 'maker/ui'\ninterface Events {\n" + fields.join('\n') + '\n}\n'
-      output +=
-        'export default definePage<Events>(({ ' +
-        Array.from(references.events.keys()).join(', ') +
-        ' }) => (' +
-        body +
-        '))\n'
-    } else output += 'export default ' + body + '\n'
-    this.toJson(output, file + '.tsx')
+    const imports: string[] = []
+    if (Option.isSome(resources)) {
+      for (const [name, local] of references.used) {
+        const from: string = relative(dirname(file), resources.value.sourcePath(name))
+          .split(sep)
+          .join('/')
+        imports.push(
+          'import ' + local + ' from ' + JSON.stringify(from.startsWith('.') ? from : './' + from),
+        )
+      }
+    }
+    const fields: string[] = []
+    for (const [name, signatures] of references.events)
+      fields.push(name + ': ' + Array.from(signatures).join(' & '))
+    if (fields.length > 0)
+      imports.push(
+        'import type { ' + Array.from(references.types).join(', ') + " } from 'maker/ui'",
+        'interface Props {',
+        ...fields,
+        '}',
+      )
+    const layout: string =
+      fields.length === 0
+        ? 'export default ' + body
+        : 'export default function ' +
+          this.componentName(file) +
+          '({ ' +
+          Array.from(references.events.keys()).join(', ') +
+          ' }: Props) { return (' +
+          body +
+          ') }'
+    const output: string = [...imports, layout, ''].join('\n')
+    this.toJson(output, file + '.tsx', resources)
     return output
+  }
+  private componentName(file: string): string {
+    const name: string = basename(file).split('.').slice(0, 1).join('')
+    const title: string = name.charAt(0).toUpperCase() + name.slice(1)
+    return this.validName(title) ? title : 'Page'
   }
   /** @throws {LayoutError} 非法组件、属性或子树。 */
   private printValue(
@@ -410,7 +485,17 @@ export class UiTsxCompiler {
       const signatures: Set<string> = Option.getOrThrow(
         Option.fromUndefinedOr(references.events.get(name)),
       )
-      signatures.add('MakerEventHandler<' + JSON.stringify(tag) + ', ' + JSON.stringify(key) + '>')
+      const event: string = key.startsWith('onPointer') ? key : tag + '.' + key
+      const type: Option.Option<string> = Option.fromUndefinedOr(
+        UiTsxCompiler.handlerTypes.get(event),
+      )
+      if (Option.isSome(type)) {
+        references.types.add(type.value)
+        signatures.add(type.value)
+      } else {
+        references.types.add('EventHandler')
+        signatures.add('EventHandler<' + JSON.stringify(tag) + ', ' + JSON.stringify(key) + '>')
+      }
       return name
     }
     if (Array.isArray(value))
@@ -451,16 +536,12 @@ export class UiTsxCompiler {
     for (const [key, value] of Dictionary.toEntries(node)) {
       if (key === 'children' || key === 'type') continue
       if (!this.validName(key)) throw new LayoutError(file, path, '非法属性名 ' + key)
-      const asset: boolean = typeof value === 'string' && references.assets.has(path + '.' + key)
-      if (asset) references.used.add(path + '.' + key)
-      start +=
-        ' ' +
-        key +
-        '={' +
-        (asset
-          ? 'assets[' + JSON.stringify(value) + ']'
-          : this.printValue(value, node.type, key, file, path + '.' + key, references)) +
-        '}'
+      const property: string = path + '.' + key
+      const code: string =
+        typeof value === 'string' && references.assets.has(property)
+          ? this.assetName(value, references)
+          : this.printValue(value, node.type, key, file, property, references)
+      start += ' ' + key + '={' + code + '}'
     }
     if (Option.isNone(Option.fromUndefinedOr(node.children))) return start + ' />'
     if (!Array.isArray(node.children)) throw new LayoutError(file, path + '.children', '需要数组')
@@ -471,6 +552,23 @@ export class UiTsxCompiler {
       )
     lines.push(indent + '</' + node.type + '>')
     return lines.join('\n')
+  }
+  private assetName(path: string, references: ResourceReferences): string {
+    const prior: Option.Option<string> = Option.fromUndefinedOr(references.used.get(path))
+    if (Option.isSome(prior)) return prior.value
+    const stem: string = basename(path, extname(path))
+    const base: string = this.validName(stem)
+      ? stem.charAt(0).toLowerCase() + stem.slice(1) + 'Asset'
+      : 'asset'
+    const names: Set<string> = new Set(references.used.values())
+    let local: string = base
+    let index: number = 1
+    while (names.has(local) || references.events.has(local)) {
+      index++
+      local = base + String(index)
+    }
+    references.used.set(path, local)
+    return local
   }
   private validName(key: string): boolean {
     const chars: string[] = Array.from(key)
@@ -492,6 +590,7 @@ export class UiTsxCompiler {
 }
 interface ResourceReferences {
   readonly assets: ReadonlySet<string>
-  readonly used: Set<string>
+  readonly used: Map<string, string>
+  readonly types: Set<string>
   readonly events: Map<string, Set<string>>
 }

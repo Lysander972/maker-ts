@@ -1,5 +1,5 @@
 import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
-import { cpSync, symlinkSync, renameSync, readdirSync } from 'node:fs'
+import { cpSync, symlinkSync, renameSync } from 'node:fs'
 import luaparse from 'luaparse'
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'

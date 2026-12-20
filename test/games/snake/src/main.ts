@@ -1,6 +1,6 @@
-import screen from './screen.jsx'
-import { Board } from './board.js'
-import { UI } from 'maker/ui'
+import Screen from './screen'
+import { Board } from './board'
+import { UI, type Page, type PointerEvent, type PointerHandler, type Widget } from 'maker/ui'
 import {
   SubscribeToEvent,
   time,
@@ -25,10 +25,10 @@ interface Turn {
 }
 // @need implementation: impl-ts-game-cases
 interface View {
-  readonly page: MakerUiInstance
-  readonly down: MakerWidgetEvents['onPointerDown']
-  readonly up: MakerWidgetEvents['onPointerUp']
-  readonly cells: readonly MakerRuntimeWidget[]
+  readonly page: Page
+  readonly down: PointerHandler
+  readonly up: PointerHandler
+  readonly cells: readonly Widget[]
   readonly state: () => Board
 }
 // @need implementation: GAME_SNAKE_IMPL
@@ -40,11 +40,11 @@ export class Game {
     let elapsed: number = 0
     let startX: number = 0
     let startY: number = 0
-    const down: MakerWidgetEvents['onPointerDown'] = (event: MakerPointerEvent): void => {
+    const down: PointerHandler = (event: PointerEvent): void => {
       startX = event.x
       startY = event.y
     }
-    const up: MakerWidgetEvents['onPointerUp'] = (event: MakerPointerEvent): void => {
+    const up: PointerHandler = (event: PointerEvent): void => {
       const dx: number = event.x - startX
       const dy: number = event.y - startY
       if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return
@@ -52,7 +52,7 @@ export class Game {
       else board.turn(dy < 0 ? -12 : 12)
       paint()
     }
-    const handlers: MakerPageEvents<typeof screen> = {
+    const page = UI.LoadJSON(Screen, {
       toggle: (): void => {
         board.toggle()
         paint()
@@ -64,19 +64,18 @@ export class Game {
       },
       down,
       up,
-    }
-    const page: MakerUiInstance = UI.LoadJSON(screen, handlers)
-    const cells: MakerRuntimeWidget[] = []
+    })
+    const cells: Widget[] = []
     const paint: () => void = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
       page.Find('play').SetText(board.playing() ? '暂停' : '开始')
-      cells.forEach((cell: MakerRuntimeWidget, i: number): void => {
+      cells.forEach((cell: Widget, i: number): void => {
         cell.SetBackgroundColor(board.color(i))
       })
     }
     for (let y: number = 0; y < 12; y++) {
-      const row: MakerRuntimeWidget = UI.Panel({
+      const row: Widget = UI.Panel({
         flexDirection: 'row',
         gap: 2,
         flexGrow: 1,
@@ -84,7 +83,7 @@ export class Game {
       })
       page.Find('grid').AddChild(row)
       for (let x: number = 0; x < 12; x++) {
-        const cell: MakerRuntimeWidget = UI.Panel({
+        const cell: Widget = UI.Panel({
           flexGrow: 1,
           height: '100%',
           borderRadius: 7,

@@ -12,17 +12,18 @@ import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { assertCompiledWorkspace, assertWorkspace, closeWorkspace } from './author-workspace.ts'
 
 // @need verification: verification-tsx-event-references
-const form = `import { definePage } from 'maker/ui'
-interface Events {
-  press: MakerButtonEvents['onClick']
-  point: MakerWidgetEvents['onPointerDown']
-  slide: MakerSliderEvents['onChange']
-  toggle: MakerCheckboxEvents['onChange']
-  send: MakerTextFieldEvents['onSubmit']
-  accept: MakerEventHandler<'Alert.action','onClick'>
-  open: MakerEventHandler<'Timeline.items','onClick'>
+const form = `import type { ButtonClickHandler, PointerHandler, SliderChangeHandler, CheckboxChangeHandler, TextSubmitHandler, EventHandler } from 'maker/ui'
+interface Props {
+  press: ButtonClickHandler
+  point: PointerHandler
+  slide: SliderChangeHandler
+  toggle: CheckboxChangeHandler
+  send: TextSubmitHandler
+  accept: EventHandler<'Alert.action','onClick'>
+  open: EventHandler<'Timeline.items','onClick'>
 }
-export default definePage<Events>(({press,point,slide,toggle,send,accept,open}) => (
+export default function Form({press,point,slide,toggle,send,accept,open}:Props) {
+  return (
   <Panel onPointerDown={point}>
     <Button onClick={press} text="$press" />
     <Button onClick={press} />
@@ -32,9 +33,9 @@ export default definePage<Events>(({press,point,slide,toggle,send,accept,open}) 
     <Alert action={{text:"OK",onClick:accept}} />
     <Timeline items={[{title:"Open",onClick:open}]} />
   </Panel>
-))`
+) }`
 const main = `import {UI} from 'maker/ui'
-import form from './form.jsx'
+import form from './form'
 export const page = UI.LoadJSON(form, {
   press: (button,event) => {button.SetDisabled(true);void event?.pointerId},
   point: (event,widget) => {void event.pointerId;void widget.props},
@@ -85,7 +86,7 @@ test('TSX event references survive CLI import and remain static in Lua', async (
     luaVersion: '5.3',
     encodingMode: 'x-user-defined',
     onCreateNode(node) {
-      if (node.type === 'Identifier') assert.notEqual(node.name, 'definePage')
+      if (node.type === 'Identifier') assert.notEqual(node.name, 'Form')
       if (
         node.type === 'CallExpression' &&
         node.base.type === 'MemberExpression' &&
@@ -117,6 +118,97 @@ test('TSX event references survive CLI import and remain static in Lua', async (
   assert.equal(readFileSync(join(scripts, 'main.lua'), 'utf8'), lua)
 })
 
+// @need verification: verification-author-projection
+test('function pages and TS import local and shared assets with the same runtime paths', async (t) => {
+  const { root, view, controller, build } = project(t)
+  mkdirSync(join(root, 'assets/icons'), { recursive: true })
+  const image = Buffer.from([0, 128, 255])
+  writeFileSync(join(root, 'src/background.png'), image)
+  writeFileSync(join(root, 'assets/settings.json'), '{"volume":1}')
+  writeFileSync(join(root, 'assets/icons/buy.png'), image)
+  writeFileSync(join(root, 'assets/icons/background.png'), image)
+  writeFileSync(
+    view,
+    `import type { Button } from 'maker/ui'
+import background from './background.png'
+import icon from '../assets/icons/buy.png'
+import hover from '../assets/icons/background.png'
+interface Props { purchase: (button: Button) => void }
+export default function Shop({purchase}: Props) {
+  return <Panel backgroundImage={background}>
+    <Button id="buy" icon={icon} hoverBackgroundImage={hover} onClick={purchase} text="icons/buy.png"/>
+  </Panel>
+}`,
+  )
+  writeFileSync(
+    controller,
+    `import { UI, type Page } from 'maker/ui'
+import Shop from './form'
+import settings from '../assets/settings.json'
+import background from './background.png'
+export const configPath:string = settings
+export const page: Page = UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })
+export const image = background`,
+  )
+  assert.equal(await build.run(['build']), 0)
+  assertCompiledWorkspace(root)
+  const output = join(root, 'build-artifacts')
+  const layout = 'assets/ui/form.ui.json'
+  const json = JSON.parse(readFileSync(join(output, layout), 'utf8'))
+  assert.equal(json.backgroundImage, 'background.png')
+  assert.deepEqual(json.children[0], {
+    type: 'Button',
+    id: 'buy',
+    icon: 'icons/buy.png',
+    hoverBackgroundImage: 'icons/background.png',
+    onClick: '$purchase',
+    text: 'icons/buy.png',
+  })
+  for (const name of ['background.png', 'icons/buy.png'])
+    assert.deepEqual(readFileSync(join(output, 'assets', name)), image)
+  const values: string[] = []
+  const parameters: string[][] = []
+  luaparse.parse(readFileSync(join(output, 'scripts/main.lua'), 'utf8'), {
+    luaVersion: '5.3',
+    encodingMode: 'x-user-defined',
+    onCreateNode(node) {
+      if (node.type === 'StringLiteral' && node.value !== null) values.push(node.value)
+      if (node.type === 'FunctionDeclaration')
+        parameters.push(node.parameters.map((p) => (p.type === 'Identifier' ? p.name : '...')))
+    },
+  })
+  assert.ok(values.includes('background.png'))
+  assert.ok(values.includes('settings.json'))
+  assert.ok(values.includes('ui/form.ui.json'))
+  assert.deepEqual(parameters, [['button']])
+  assert.equal(await new ImportUiCommand(root).run(['import', layout]), 0)
+  assert.equal(await build.run(['build']), 0)
+  assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(root, '.maker/ui-references/form.ui.json'), 'utf8')),
+    ['$.backgroundImage', '$.children[0].icon', '$.children[0].hoverBackgroundImage'],
+  )
+  writeFileSync(join(root, 'assets/background.png'), image)
+  assert.throws(() => build.read(), { message: 'background.png 资源输出路径冲突' })
+})
+
+test('asset imports report missing files and paths outside the project at the import', (t) => {
+  const { root, controller, build } = project(t)
+  writeFileSync(join(root, 'src/valid.png'), 'image')
+  writeFileSync(
+    controller,
+    `import valid from './valid.png'
+import missing from './missing.png'
+import outside from '../../valid.png'
+export const paths=[valid,missing,outside]`,
+  )
+  const issues = build.read().errors.filter((issue) => issue.code === 9002)
+  assert.deepEqual(
+    issues.map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line),
+    [1, 2],
+  )
+})
+
 test('TSX only accepts statically bound event names, including nested callbacks', () => {
   const ui = new UiTsxCompiler()
   const file = 'form.tsx'
@@ -138,7 +230,8 @@ test('TSX only accepts statically bound event names, including nested callbacks'
       bad,
     )
   assert.throws(() => ui.toJson(form.replace('onClick:open', 'onClick:"$open"'), file))
-  assert.throws(() => ui.toJson(form.replace("from 'maker/ui'", "from './other.js'"), file))
+  assert.throws(() => ui.toJson(form.replace('return (', 'const value=1; return ('), file))
+  assert.throws(() => ui.toJson(form.replace('function Form', 'async function Form'), file))
   assert.throws(() => ui.toTsx('{"type":"Button","onClick":"$bad:default"}', 'bad.ui.json'))
 })
 
@@ -150,7 +243,6 @@ test('TSX reports bad references at the binding and invalid handlers at the load
     ['onSubmit={send}', 'onSubmit={slide}'],
     ['onClick:accept', 'onClick:open'],
     ['onClick={press}', 'onClick={press()}'],
-    ['onClick={press}', 'onClick={() => {}}'],
     ['onClick={press}', 'onClick="$press"'],
   ] as const
   const cases = invalid.map(([from, to]) => form.replace(from, to))
@@ -174,6 +266,7 @@ UI.LoadJSON(form,wrong)`,
   const errors = (file: string) =>
     report.errors.filter((issue) => issue.file && resolve(issue.file.fileName) === file)
   assert.deepEqual(errors(view), [])
+  assert.ok(report.projection.some((issue) => issue.message.includes('事件须引用')))
   for (const [i, [, token]] of invalid.entries()) {
     const source = cases[i]!
     const position = source.indexOf(token)
@@ -193,17 +286,15 @@ UI.LoadJSON(form,wrong)`,
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 
-test('definePage cannot be invoked as a Lua runtime API through a TS alias', (t) => {
+test('TS logic must load a static page instead of calling its function', (t) => {
   const { controller, build } = project(t)
   writeFileSync(
     controller,
-    `import {definePage as layout} from 'maker/ui'
-declare const root: MakerUiPage
-export const invalid = layout<{press: MakerButtonEvents['onClick']}>(()=>root)`,
+    main +
+      '\nexport const invalid = form(pageHandlers)\ndeclare const pageHandlers: MakerPageEvents<typeof form>',
   )
-  const issues = build.read().errors
   assert.deepEqual(
-    issues.map((issue) => issue.code),
+    build.read().errors.map((issue) => issue.code),
     [9002],
   )
 })
@@ -212,16 +303,22 @@ test('dynamic page selection requires the combined handlers and infers their par
   const { root, controller, build } = project(t)
   writeFileSync(
     join(root, 'src/small.tsx'),
-    `import {definePage} from 'maker/ui'
-export default definePage<{press:MakerButtonEvents['onClick']}>(({press})=><Button onClick={press}/>)`,
+    `import type {Button} from 'maker/ui'
+interface Props { press:(button:Button)=>void }
+export default function Small({press}: Props){return <Button onClick={press}/> }`,
   )
-  const source = main.replace(
-    'export const page = UI.LoadJSON(form,',
-    `import small from './small.jsx'
+  const source = main
+    .replace(
+      'press: (button,event) => {button.SetDisabled(true);void event?.pointerId}',
+      'press: button => button.SetDisabled(true)',
+    )
+    .replace(
+      'export const page = UI.LoadJSON(form,',
+      `import small from './small'
 const pages={form,small}
 declare const key:keyof typeof pages
 export const page=UI.LoadJSON(pages[key],`,
-  )
+    )
   writeFileSync(controller, source + '\nUI.LoadJSON(pages[key],{press:()=>{}})')
   const report = build.read()
   assert.deepEqual(

@@ -1,6 +1,6 @@
-import screen from './screen.jsx'
-import { Board } from './board.js'
-import { UI } from 'maker/ui'
+import Screen from './screen'
+import { Board } from './board'
+import { UI, type Button, type Page, type Widget } from 'maker/ui'
 import {
   SubscribeToEvent,
   input,
@@ -19,9 +19,9 @@ import {
 
 // @need implementation: impl-ts-game-cases
 interface View {
-  readonly page: MakerUiInstance
-  readonly cells: readonly MakerRuntimeButton[]
-  readonly digits: readonly MakerRuntimeButton[]
+  readonly page: Page
+  readonly cells: readonly Button[]
+  readonly digits: readonly Button[]
   readonly state: () => Board
 }
 // @need implementation: GAME_SUDOKU_IMPL
@@ -30,7 +30,7 @@ export class Game {
   public static start(): View {
     UI.Init({ theme: 'default-dark' })
     let board: Board = new Board()
-    const handlers: MakerPageEvents<typeof screen> = {
+    const page = UI.LoadJSON(Screen, {
       erase: (): void => {
         board.enter(0)
         paint()
@@ -39,21 +39,20 @@ export class Game {
         board = new Board()
         paint()
       },
-    }
-    const page: MakerUiInstance = UI.LoadJSON(screen, handlers)
-    const cells: MakerRuntimeButton[] = []
-    const digits: MakerRuntimeButton[] = []
+    })
+    const cells: Button[] = []
+    const digits: Button[] = []
     const paint: () => void = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
-      cells.forEach((cell: MakerRuntimeButton, i: number): void => {
+      cells.forEach((cell: Button, i: number): void => {
         cell.SetBackgroundColor(board.color(i))
         const value: number = board.value(i)
         cell.SetText(value === 0 ? '' : String(value))
       })
     }
     for (let y: number = 0; y < 9; y++) {
-      const row: MakerRuntimeWidget = UI.Panel({
+      const row: Widget = UI.Panel({
         flexDirection: 'row',
         gap: 1,
         flexGrow: 1,
@@ -65,7 +64,7 @@ export class Game {
       page.Find('grid').AddChild(row)
       for (let x: number = 0; x < 9; x++) {
         const index: number = y * 9 + x
-        const cell: MakerRuntimeButton = UI.Button({
+        const cell: Button = UI.Button({
           flexGrow: 1,
           flexBasis: 0,
           minWidth: 0,
@@ -87,7 +86,7 @@ export class Game {
     }
     for (let n: number = 1; n <= 9; n++) {
       const value: number = n
-      const key: MakerRuntimeButton = UI.Button({
+      const key: Button = UI.Button({
         text: String(value),
         width: 92,
         height: 42,

@@ -210,10 +210,10 @@ test('new author project keeps typed references across check, build, import and 
   writeFileSync(other, 'export default <Panel><Button id="buy" /></Panel>\n')
   for (const [file, original, token, invalid, reason] of [
     [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
-    [main, game, 'sender: MakerRuntimeButton', 'sender: number', 'MakerRuntimeButton'],
+    [main, game, '(sender) =>', '(sender: number) =>', 'MakerRuntimeButton'],
     [view, page, 'onClick={purchase}', 'onChange={purchase}', 'onChange'],
     [view, page, 'onClick={purchase}', 'onClick="purchase"', '事件须使用 JSX 引用表达式'],
-    [main, game, 'UI.LoadJSON(shop, handlers)', 'UI.LoadJSON(shop)', 'MakerUiPage'],
+    [main, game, 'purchase: (sender)', 'unknown: (sender)', 'unknown'],
     [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
     [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
   ] as const) {
@@ -266,8 +266,8 @@ test('new author project keeps typed references across check, build, import and 
   const missing = command(['build'], 1)
   assert.ok(missing.includes('shop.tsx:') && missing.includes('data/price.txt'), missing)
   writeFileSync(join(cwd, 'assets/data/cost.txt'), '30')
-  writeFileSync(view, page.replace("assets['data/price.txt']", "assets['data/cost.txt']"))
-  writeFileSync(main, game.replace("assets['data/price.txt']", "assets['data/cost.txt']"))
+  writeFileSync(view, page.replace('../assets/data/price.txt', '../assets/data/cost.txt'))
+  writeFileSync(main, game.replace('../assets/data/price.txt', '../assets/data/cost.txt'))
   command(['build'])
   assert.equal(existsSync(join(target, 'assets/data/price.txt')), false)
   assert.equal(layout().children[3].text, 'data/cost.txt')

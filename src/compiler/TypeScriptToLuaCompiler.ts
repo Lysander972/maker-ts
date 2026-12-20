@@ -221,6 +221,13 @@ export class TypeScriptToLuaCompiler {
   ): lua.Statement[] {
     const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(statement.importClause)
     if (Option.isSome(clause) && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
+    const asset: Option.Option<string> = resources.importPath(statement)
+    if (Option.isSome(asset)) {
+      const name: ts.Identifier = Option.getOrThrow(
+        Option.fromUndefinedOr(statement.importClause?.name),
+      )
+      return this.localBinding(context, name, lua.createStringLiteral(asset.value))
+    }
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker/assets' &&

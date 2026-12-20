@@ -4,6 +4,7 @@ import { z } from 'zod'
 import prettier from 'prettier'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { UiTsxCompiler, type UiJsonFile } from '../compiler/UiTsxCompiler.ts'
 
@@ -37,12 +38,12 @@ export class ImportUiCommand {
     const map: string = resolve(this.projectRoot, '.maker/ui-references', uiRelative)
     const source: UiJsonFile = this.compiler.importTsx(
       await readFile(uiFile, 'utf8'),
-      uiFile,
       project.root,
       uiRelative,
       new Set(
         existsSync(map) ? z.array(z.string()).parse(JSON.parse(await readFile(map, 'utf8'))) : [],
       ),
+      new StaticResources(project),
     )
     const options: ts.CompilerOptions = {
       ...project.config.options,

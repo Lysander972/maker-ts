@@ -4,6 +4,14 @@ declare module 'maker/assets' {
     readonly 'data/price.txt': 'data/price.txt'
   }
 }
+declare module '*/assets/data/balance.txt' {
+  const path: string
+  export default path
+}
+declare module '*/assets/data/price.txt' {
+  const path: string
+  export default path
+}
 interface MakerPageNodes {
   readonly title: MakerRuntimeWidget
   readonly balance: MakerRuntimeLabel

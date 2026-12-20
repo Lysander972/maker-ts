@@ -1,20 +1,21 @@
-import { assets } from 'maker/assets'
-import { cache, LOG_INFO, log, Vector3, type File } from 'maker'
+import pricePath from '../assets/data/price.txt'
+import balancePath from '../assets/data/balance.txt'
+import { cache, LOG_INFO, log, Vector3 } from 'maker'
 import { UI } from 'maker/ui'
-import { Store } from './store-state.js'
-import shop from './shop.jsx'
+import { Store } from './store-state'
+import Shop from './shop'
 
 // @need implementation: impl-maker-store-sample
 export class Game {
   private constructor() {}
   public static start(): void {
     UI.Init({ theme: 'default-dark' })
-    let clicks: number = 0
-    const handlers: MakerPageEvents<typeof shop> = {
-      purchase: (sender: MakerRuntimeButton): void => {
+    let clicks = 0
+    const page = UI.LoadJSON(Shop, {
+      purchase: (sender) => {
         if (sender !== button) return
         clicks++
-        const purchased: boolean = store.purchase(price)
+        const purchased = store.purchase(price)
         sender.SetDisabled(true)
         if (!purchased) status.SetText('Not enough coins.')
         else {
@@ -22,20 +23,19 @@ export class Game {
           status.SetText('Purchase complete.')
         }
       },
-    }
-    const page: MakerUiInstance = UI.LoadJSON(shop, handlers)
+    })
     UI.SetRoot(page.GetRoot())
-    const button: MakerRuntimeButton = page.Find('buy')
-    const balance: MakerRuntimeLabel = page.Find('balance')
-    const status: MakerRuntimeLabel = page.Find('status')
-    const priceFile: File = cache.GetFile(assets['data/price.txt'])
-    const price: number = Number(priceFile.ReadString())
+    const button = page.Find('buy')
+    const balance = page.Find('balance')
+    const status = page.Find('status')
+    const priceFile = cache.GetFile(pricePath)
+    const price = Number(priceFile.ReadString())
     priceFile.Close()
-    const wallet: File = cache.GetFile(assets['data/balance.txt'])
-    const initial: number = Number(wallet.ReadString())
+    const wallet = cache.GetFile(balancePath)
+    const initial = Number(wallet.ReadString())
     wallet.Close()
-    const store: Store = new Store(initial)
-    const product: MakerRuntimeLabel = page.Find('product')
+    const store = new Store(initial)
+    const product = page.Find('product')
     product.SetText(store.product)
     button.SetText('Buy for ' + String(price) + ' coins')
     balance.SetText(String(store.getBalance()) + ' coins')

@@ -60,6 +60,7 @@ export class CheckService {
         entries.map((file: string): string => results.path(file)),
         [],
         results,
+        false,
       )
       for (const file of entries)
         await style.inspect(
@@ -134,6 +135,7 @@ export class CheckService {
       [...files, ...scripts.keys()],
       this.projects.packages(root, files),
       results,
+      Option.isSome(gameEntry),
     )
     for (const source of sources) await style.inspect(source)
     style.checkVocabulary()

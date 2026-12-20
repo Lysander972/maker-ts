@@ -42,7 +42,7 @@ export class BuildCommand {
       resources,
     )
     const layouts: UiTsxCompiler = new UiTsxCompiler()
-    const ui: UiTsxResult = layouts.compileProgram(project, result.program)
+    const ui: UiTsxResult = layouts.compileProgram(project, result.program, resources)
     return { project, resources, result, layouts, ui }
   }
   public read(): Project {

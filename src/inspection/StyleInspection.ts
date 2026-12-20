@@ -30,6 +30,7 @@ export class StyleInspection {
     files: readonly string[],
     packages: readonly SourcePackage[],
     results: Diagnostics,
+    game: boolean,
   ) {
     this.root = root
     this.results = results
@@ -40,6 +41,7 @@ export class StyleInspection {
       typedFiles.filter((file: string): boolean => StyleInspection.isImplementation(file)),
       files.filter(StyleInspection.isTest),
       { tsconfigRootDir: root, programs: [program] },
+      game,
     )
   }
 

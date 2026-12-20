@@ -1002,7 +1002,28 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   TSX 通过 definePage 和解构参数使用原生表达式引用事件。编辑时提供名称补全、参数推断与类型检查，专门验证引用约束和转换结果。
+   TSX 用函数组件和解构参数引用事件。编辑时提供名称补全、参数推断与类型检查，专门验证引用约束和转换结果。
+
+.. source:: 游戏源码采用常用 TypeScript 和 TSX 写法
+   :id: req-native-tsx
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   降低 AI 编写游戏时需要掌握的专用语法。使用函数组件、具名事件类型或直接函数签名、模块化 UI 类型、局部及回调类型推断。相对导入 TS 和 TSX 时可省略扩展名，资源支持默认导入。
+
+.. interpretation:: 由编译器处理 Maker 专有表示
+   :id: interpretation-native-tsx
+   :status: active
+   :implements: req-native-tsx, req-tsx-event-references, req-static-tables-source
+
+   让源码、类型提示、工程检查、生成模板和导回页面使用相同写法。保留静态页面、按页事件检查和资源存在性校验。玩法逻辑和闭包在 TS 绑定，资源引用和页面函数在构建时解析。
+
+.. design:: 函数组件、模块类型与静态资源导入
+   :id: dsn-native-tsx
+   :status: approved
+   :implements: interpretation-native-tsx, dsn-static-tables
+
+   游戏采用 Bundler 模块解析。maker/ui 提供控件、页面和处理器类型。页面函数只返回一个静态根节点，UI.LoadJSON 从参数类型推断处理器并保持 Lua 回调参数顺序。游戏检查允许局部变量和上下文回调推断。相对资源导入从 assets 或源码目录解析，产物沿用资源相对路径，冲突报错。页面导回根据构建记录恢复资源导入。
 
 .. interpretation:: 由页面类型约束事件绑定
    :id: interpretation-tsx-event-references
@@ -1016,7 +1037,7 @@ UI 双向转换
    :status: approved
    :implements: interpretation-tsx-event-references, dsn-tsx-ui-json-lossless
 
-   definePage 将声明的回调签名映射成不可调用的引用，页面导出类型保留处理器类型。UI.LoadJSON 从页面推断第二参数。静态转换识别解构绑定，直接属性和嵌套属性中的引用均输出为 UI JSON 的 $name，反向按组件和事件签名重建引用。无事件页面直接导出静态根节点。TSX 不生成运行时代码。
+   页面函数的 Props 声明回调签名。静态转换只接受解构参数中的事件引用，直接属性和嵌套属性均输出为 UI JSON 的 $name，反向按组件和事件签名重建引用。无事件页面可直接导出静态根节点。TSX 不生成运行时代码。
 
 .. design:: 以工程类型检查结果约束两类产物
    :id: dsn-author-types
@@ -1036,16 +1057,16 @@ UI 双向转换
 .. implementation:: 作者工程类型检查和静态导入
    :id: impl-author-types
    :status: active
-   :implements: dsn-author-types, dsn-tsx-event-references
+   :implements: dsn-author-types, dsn-tsx-event-references, dsn-native-tsx
 
-   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 允许 TSX 页面声明通过上下文推断解构参数和返回类型，由静态转换检查导入来源和页面结构。
+   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换页面函数和事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 允许游戏源码按上下文推断类型。
 
 .. verification:: TSX 事件引用专项回归
    :id: verification-tsx-event-references
    :status: active
    :implements: impl-author-types
 
-   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。
+   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对函数组件、补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。验证无扩展名导入、资源默认导入、错误路径和导回。商店示例用运行时断言核对回调接收者和购买结果。
 
 .. verification:: 真实工作区的页面和 API 导入
    :id: verification-author-types
@@ -1108,7 +1129,7 @@ UI 双向转换
 .. implementation:: 支持文件与工程投影
    :id: impl-author-projection
    :status: active
-   :implements: dsn-author-projection
+   :implements: dsn-author-projection, dsn-native-tsx
 
    SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
 

@@ -55,14 +55,18 @@
 // Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
 // @need implementation: impl-author-types
 declare function MakerUI(): MakerUiPage
-declare const makerPage: unique symbol
-type MakerUiPage<Events extends object = Record<never, never>> = string & {
-  readonly [makerPage]: (events: Events) => Events
-}
-// 联合类型的页面需要同时满足所有候选页面的处理器签名。
-type MakerPageEvents<Page> = [Page] extends [{ readonly [makerPage]: (events: infer E) => object }]
-  ? E
+type MakerUiPage = string & { readonly __makerUiPage: unique symbol }
+type MakerLayout = (props: never) => MakerUiPage
+// 各候选页面都可能被加载，绑定对象须满足它们的全部参数。
+type MakerPageBinding<Page> = Page extends (props: infer Props) => MakerUiPage
+  ? (handlers: {
+      [K in keyof Props]: Props[K] extends (...args: infer A) => void
+        ? (this: void, ...args: A) => void
+        : never
+    }) => void
   : never
+type MakerPageEvents<Page> =
+  MakerPageBinding<Page> extends (handlers: infer All) => void ? All : never
 declare namespace JSX {
   type Element = MakerUiPage
   interface ElementChildrenAttribute {
@@ -110,9 +114,21 @@ interface MakerUiInstance {
   Find<K extends keyof MakerPageNodes>(id: K): MakerPageNodes[K]
 }
 declare module 'maker/ui' {
-  export function definePage<
-    Events extends { [K in keyof Events]: (this: void, ...args: never[]) => void },
-  >(layout: (events: MakerEventRefs<Events>) => MakerUiPage): MakerUiPage<Events>
+  export type Button = MakerRuntimeButton
+  export type Widget = MakerRuntimeWidget
+  export type Label = MakerRuntimeLabel
+  export type TextField = MakerRuntimeTextField
+  export type Page = MakerUiInstance
+  export type PointerEvent = MakerPointerEvent
+  export type GestureEvent = MakerGestureEvent
+  export type ButtonClickHandler = MakerButtonEvents['onClick']
+  export type TextChangeHandler = MakerTextFieldEvents['onChange']
+  export type TextSubmitHandler = MakerTextFieldEvents['onSubmit']
+  export type PointerHandler = MakerWidgetEvents['onPointerDown']
+  export type SliderChangeHandler = MakerSliderEvents['onChange']
+  export type CheckboxChangeHandler = MakerCheckboxEvents['onChange']
+  export type EventHandler<Tag, Key> = MakerEventHandler<Tag, Key>
+  export type PageProps<P extends MakerLayout> = MakerPageEvents<P>
   export const UI: {
     Panel(this: void, props: MakerPanelProps): MakerRuntimeWidget
     Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
@@ -131,11 +147,11 @@ declare module 'maker/ui' {
     HandlePointerUp(this: void, event: MakerPointerEvent): void
     GetWidth(this: void): number
     GetHeight(this: void): number
-    LoadJSON(this: void, page: MakerUiPage): MakerUiInstance
-    LoadJSON<Page extends string & { readonly [makerPage]: (events: never) => object }>(
+    LoadJSON(this: void, page: MakerUiPage | (() => MakerUiPage)): MakerUiInstance
+    LoadJSON<P extends MakerLayout>(
       this: void,
-      page: Page,
-      handlers: MakerPageEvents<NoInfer<Page>>,
+      page: P,
+      handlers: MakerPageEvents<NoInfer<P>>,
     ): MakerUiInstance
     SetRoot(this: void, widget: MakerRuntimeWidget): void
   }

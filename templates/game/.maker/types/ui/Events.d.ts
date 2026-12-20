@@ -1,9 +1,6 @@
 // @need implementation: impl-author-types
 // UI 1.1.0 Core/UILoader.lua expands $name from the second argument of UI.LoadJSON.
-declare const makerEvent: unique symbol
-type MakerEventReference<Handler> = { readonly [makerEvent]: Handler }
-type MakerEventRefs<Events> = { readonly [K in keyof Events]: MakerEventReference<Events[K]> }
-type MakerEventFields<Events> = Partial<MakerEventRefs<Events>>
+type MakerEventFields<Events> = Partial<Events>
 interface MakerPointerEvent {
   readonly type: string
   readonly pointerId: number

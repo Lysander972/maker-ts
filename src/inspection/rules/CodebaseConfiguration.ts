@@ -49,6 +49,7 @@ export class CodebaseConfiguration {
     implementationRelativePaths: readonly string[],
     testRelativePaths: readonly string[],
     typeInformation: Linter.ParserOptions,
+    game: boolean,
   ): Linter.Config[] {
     const bareErrors: readonly string[] = [
       'Error',
@@ -66,7 +67,7 @@ export class CodebaseConfiguration {
       message: '直接导出 class、interface、enum 或 type 别名。',
     }
     const standaloneFunction: RestrictedSelector = {
-      selector: 'FunctionDeclaration',
+      selector: 'FunctionDeclaration:not(ExportDefaultDeclaration > FunctionDeclaration)',
       message: '函数行为放入类方法。',
     }
     const predicate: RestrictedSelector = {
@@ -181,17 +182,17 @@ export class CodebaseConfiguration {
       '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'explicit' }],
       '@typescript-eslint/explicit-function-return-type': [
         'error',
-        { allowExpressions: false, allowTypedFunctionExpressions: false },
+        { allowExpressions: game, allowTypedFunctionExpressions: game },
       ],
       '@typescript-eslint/typedef': [
         'error',
         {
           parameter: true,
-          arrowParameter: true,
+          arrowParameter: !game,
           memberVariableDeclaration: true,
-          variableDeclaration: true,
-          arrayDestructuring: true,
-          objectDestructuring: true,
+          variableDeclaration: !game,
+          arrayDestructuring: !game,
+          objectDestructuring: !game,
         },
       ],
       '@typescript-eslint/no-extraneous-class': ['error', { allowStaticOnly: true }],
@@ -341,10 +342,10 @@ export class CodebaseConfiguration {
       },
       {
         // @need implementation: impl-author-types
-        // definePage 的解构参数和 JSX 返回值由页面声明推断，静态表达式由 UiTsxCompiler 校验。
+        // TSX 函数组件的返回值由 JSX 推断，静态布局由 UiTsxCompiler 校验。
         files: ['**/*.tsx'],
         rules: {
-          '@typescript-eslint/explicit-function-return-type': ['error', { allowExpressions: true }],
+          '@typescript-eslint/explicit-function-return-type': 'off',
           '@typescript-eslint/typedef': [
             'error',
             { memberVariableDeclaration: true, variableDeclaration: true },
@@ -355,8 +356,8 @@ export class CodebaseConfiguration {
             {
               selector:
                 topLevel +
-                ':not(ExportDefaultDeclaration[declaration.type="JSXElement"]):not(ExportDefaultDeclaration[declaration.type="CallExpression"][declaration.arguments.0.type="ArrowFunctionExpression"][declaration.arguments.0.body.type="JSXElement"])',
-              message: 'TSX 页面默认导出静态根节点或 definePage 声明。',
+                ':not(ExportDefaultDeclaration[declaration.type="JSXElement"]):not(ExportDefaultDeclaration[declaration.type="FunctionDeclaration"])',
+              message: 'TSX 页面默认导出静态根节点或函数组件。',
             },
           ],
         },
