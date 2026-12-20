@@ -1,4 +1,4 @@
-# LudoCue 小游戏源码
+# maker-ts 小游戏源码
 
 四个小游戏都用 TypeScript 实现规则和输入，用 TSX 描述界面。先从棋盘看玩法，再沿着入口里的事件回调追到界面更新。
 
@@ -9,6 +9,6 @@
 | [方块消行](blocks/) | 按住左右拖动平移，下拖加速，轻点旋转，铺满整行消除 | [board.ts](blocks/src/board.ts) | [main.ts](blocks/src/main.ts) | [screen.tsx](blocks/src/screen.tsx) |
 | [数独](sudoku/)     | 选中空格后点数字或用键盘填数，完成棋盘             | [board.ts](sudoku/src/board.ts) | [main.ts](sudoku/src/main.ts) | [screen.tsx](sudoku/src/screen.tsx) |
 
-每个目录中的 `test/main.test.ts` 用 Node.js 测试初始局面。安装 Node.js 和 tsx 后，可在本目录运行 `node --import=tsx --test */test/main.test.ts`。游戏入口、界面和 `test/verify.ts` 运行时验证依赖 LudoCue 与 TapTap Maker 环境。
+每个目录中的 `test/main.test.ts` 用 Node.js 测试初始局面。安装 Node.js 和 tsx 后，可在本目录运行 `node --import=tsx --test */test/main.test.ts`。游戏入口、界面和 `test/verify.ts` 运行时验证依赖 maker-ts 与 TapTap Maker 环境。
 
 四个小游戏的源码公开供查阅，暂不附许可证。
