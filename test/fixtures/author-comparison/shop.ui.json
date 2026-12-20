@@ -1,0 +1,37 @@
+{
+  "type": "Panel",
+  "width": "100%",
+  "height": "100%",
+  "backgroundColor": "#152958",
+  "alignItems": "center",
+  "justifyContent": "center",
+  "gap": 10,
+  "children": [
+    {
+      "type": "Label",
+      "text": "TRAIL PACK",
+      "fontSize": 24
+    },
+    {
+      "type": "Button",
+      "id": "buy",
+      "text": "Buy",
+      "width": 176,
+      "height": 48,
+      "onClick": "$purchsae"
+    },
+    {
+      "type": "Label",
+      "id": "status",
+      "text": "Available",
+      "fontSize": 18,
+      "fontColor": "#ffcf46"
+    },
+    {
+      "type": "Label",
+      "id": "trace",
+      "text": "Clicks: 0    Callbacks: 0",
+      "fontSize": 16
+    }
+  ]
+}

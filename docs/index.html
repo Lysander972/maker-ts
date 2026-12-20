@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="./ludocue.svg" />
     <meta
       name="description"
-      content="跟着一笔 30 金币的交易，看看 LudoCue 怎样用 TSX 连接按钮，用 TypeScript 管理余额，再用 Maker Runtime 验证结果。"
+      content="用 TypeScript 与 TSX 为 TapTap Maker 开发游戏。从失灵的商店按钮到四种支付方式，对照 AI 分别编写的 TS 与原生 Lua。"
     />
     <title>LudoCue · 用 TypeScript 和 TSX 开发 TapTap Maker 游戏</title>
     <style>
@@ -200,60 +200,6 @@
       .trace code {
         display: block;
         color: var(--ink);
-      }
-      .migration {
-        margin: 26px 0 20px;
-        padding: clamp(16px, 3vw, 30px);
-        background: #e1eaff;
-        border-radius: 14px;
-      }
-      .migration label {
-        display: inline-block;
-        border-radius: 8px;
-        background: white;
-        box-shadow: inset 0 0 0 1px #a0b7f0;
-        margin: 14px 3px 15px 0;
-        padding: 9px 12px;
-      }
-      .migration label::before {
-        content: '＋';
-        margin-right: 3px;
-      }
-      .migration input:focus-visible + label {
-        outline: 3px solid var(--blue);
-        outline-offset: 3px;
-      }
-      .migration input:checked + label {
-        background: var(--blue);
-        color: white;
-      }
-      .migration input:checked + label::before {
-        content: '✓';
-      }
-      .messages {
-        background: white;
-        border-radius: 10px;
-        padding: 10px 16px;
-        line-height: 1.85;
-      }
-      .messages div {
-        padding: 4px 0;
-      }
-      .messages b {
-        color: var(--error);
-        margin-right: 9px;
-      }
-      .messages .complete b {
-        color: var(--good);
-      }
-      .complete,
-      #price-added:checked ~ .messages .price-error,
-      #limit-added:checked ~ .messages .limit-error,
-      #label-added:checked ~ .messages .label-error {
-        display: none;
-      }
-      #price-added:checked ~ #limit-added:checked ~ #label-added:checked ~ .messages .complete {
-        display: block;
       }
       .comment {
         color: #b5c9ee;
@@ -507,14 +453,6 @@
       .outcome code {
         font-size: 0.94em;
       }
-      .outcome img {
-        display: block;
-        width: 100%;
-        max-width: 318px;
-        height: auto;
-        margin: 16px 0;
-        border-radius: 8px;
-      }
       .diagnostic {
         padding: 15px;
         background: var(--paper);
@@ -586,10 +524,6 @@
         .ledger :is(td, th) {
           padding: 12px 5px;
         }
-        .migration label {
-          padding: 8px;
-          font-size: 14px;
-        }
         .story .cases th {
           white-space: normal;
         }
@@ -618,6 +552,165 @@
           font-size: clamp(12px, 3.35vw, 15px);
         }
       }
+      .intro h1 {
+        font-size: clamp(34px, 4vw, 53px);
+        line-height: 1.23;
+      }
+      .intro strong {
+        color: var(--blue);
+      }
+      .intro > div {
+        min-width: 0;
+      }
+      .path {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr 1fr;
+        gap: 25px;
+        padding: 0;
+        margin: 0 0 48px;
+      }
+      .path li {
+        padding: 18px 0;
+        border-top: 3px solid #97b0ef;
+        line-height: 1.8;
+        font-size: 16px;
+      }
+      .path b {
+        display: block;
+        font-size: 19px;
+        margin-bottom: 5px;
+      }
+      .path li:nth-child(2) {
+        border-color: var(--blue);
+      }
+      .path li:last-child {
+        border-color: #dd9d0a;
+      }
+      .photos img,
+      .photo img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .photos figcaption,
+      .photo figcaption {
+        background: #203b77;
+        text-align: center;
+      }
+      .photos {
+        max-width: 990px;
+      }
+      .aside {
+        padding: 12px 0 0 12px;
+        min-width: 0;
+      }
+      .aside pre {
+        border-radius: 10px;
+        margin: 16px 0;
+      }
+      .story .takeaway {
+        max-width: 48em;
+        background: #e1eaff;
+        border-left: 4px solid var(--blue);
+        padding: 18px 22px;
+        margin: 22px 0 0;
+      }
+      .story details {
+        max-width: none;
+        margin: 24px 0 0;
+      }
+      .story details .compare {
+        align-items: start;
+      }
+      .story details pre {
+        overflow-wrap: anywhere;
+      }
+      .story details figure pre {
+        margin: 0;
+      }
+      .repair {
+        margin-top: 38px;
+      }
+      .layout-code {
+        align-items: start;
+      }
+      .layout-code pre {
+        font-size: 14px;
+      }
+      .layout-code .outcome p {
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .layout-code .diagnostic {
+        margin: 0;
+        padding: 12px;
+      }
+      .layout-code .diagnostic p {
+        margin-bottom: 0;
+      }
+      .layout-code .diagnostic + p {
+        margin-top: 8px;
+      }
+      .story .cases {
+        width: 100%;
+        max-width: 880px;
+      }
+      .story .cases td {
+        font-family: inherit;
+      }
+      .story .compare {
+        gap: clamp(16px, 2.5vw, 30px);
+      }
+      .story .compare pre code {
+        font-size: clamp(12px, 1.15vw, 14px);
+      }
+      .story figure code {
+        overflow-wrap: anywhere;
+      }
+      fieldset {
+        margin-top: 24px;
+      }
+      .story .reading strong {
+        color: var(--blue);
+      }
+      @media (max-width: 760px) {
+        .path {
+          grid-template-columns: 1fr;
+          gap: 0;
+          margin: 0 0 24px;
+        }
+        .path li {
+          padding: 12px 0;
+        }
+        .intro h1 {
+          font-size: clamp(27px, 7vw, 40px);
+        }
+        .aside {
+          padding: 0;
+        }
+        .layout-code .outcome {
+          min-height: auto;
+        }
+        .story .cases {
+          table-layout: auto;
+        }
+        .story .cases th {
+          white-space: normal;
+        }
+        .story .cases td {
+          font-size: 13px;
+        }
+        .story .trace {
+          font-size: 14px;
+        }
+        .story .trace code {
+          white-space: pre-wrap;
+        }
+        .story .compare pre code {
+          font-size: clamp(12px, 3.25vw, 15px);
+        }
+      }
     </style>
   </head>
   <body>
@@ -627,8 +720,8 @@
         LudoCue
       </a>
       <nav aria-label="章节">
-        <a href="#binding">事件绑定</a>
-        <a href="#store">混合支付</a>
+        <a href="#binding">按钮排错</a>
+        <a href="#store">自定义类型</a>
         <a href="#measurement">复杂度实测</a>
         <a href="#research">研究依据</a>
         <a href="https://github.com/Lysander972/LudoCue#readme">GitHub ↗</a>
@@ -637,20 +730,19 @@
     <main>
       <div class="intro">
         <div>
-          <h1>背包卖 30 金币，<br />怎么一枚也没扣？</h1>
+          <h1>用 TypeScript 和 TSX<br />开发 TapTap Maker 游戏</h1>
           <p>
-            你让 AI 给 TapTap Maker 游戏做一家商店。玩家带着 100 金币进店，点了「购买」。预期余额是
-            70，屏幕上却还是 100。游戏照常运行，连一条报错都没有。
+            <strong>LudoCue</strong> 是给 AI 编程工具用的游戏开发工具链。你描述玩法，AI
+            写逻辑和界面。编辑器检查调用是否匹配，Maker 运行游戏，验证玩家实际看到的结果。
           </p>
-          <p>跟着这次点击，看看 LudoCue 怎样用 TypeScript 和 TSX 帮 AI 找到问题。</p>
-          <a href="#binding">从这次点击查起 ↓</a>
+          <a href="#binding">跟着一个失灵的按钮查问题 ↓</a>
         </div>
         <svg
           class="scene"
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 460 364"
           role="img"
-          aria-label="示意图，背包售价 30 金币，点击购买后仍有 100 金币"
+          aria-label="游戏商店中的背包与购买按钮"
         >
           <defs>
             <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
@@ -712,381 +804,717 @@
           <use href="#spark" x="393" y="172" fill="#2347c7" />
         </svg>
       </div>
-      <section class="story explain" id="binding">
-        <div>
-          <h2>先别查扣款，购买函数执行了吗？</h2>
-          <p>
-            <code>shop.tsx</code> 的 <code>Props</code> 要求调用方提供一个叫
-            <code>purchase</code> 的函数。按钮通过 <code>onClick</code> 引用它，编译后的 UI JSON
-            把这个引用写成 <code>"$purchase"</code>。
-          </p>
-          <p>
-            加载页面时，把 <code>purchase</code> 绑定到实际函数 <code>buy</code>。
-            先把扣款换成计数，再触发一次点击。计数器是 0 就说明购买函数根本没被调用。
-          </p>
+      <ol class="path" aria-label="LudoCue 工作原理">
+        <li>
+          <b>把规则写成类型</b>AI 用 TSX 声明控件与事件，用 TypeScript
+          定义游戏对象。编辑器能沿着类型找到跨文件的引用。
+        </li>
+        <li>
+          <b>构建时检查两边是否对得上</b>接口不匹配时，错误指向源码。通过检查后，LudoCue
+          把逻辑编译成 Lua，把布局转成标准 UI JSON。
+        </li>
+        <li>
+          <b>在 Maker 里验证行为</b>调用官方 CLI 启动
+          Runtime，用截图、日志和断言核对按钮、库存与购买结果。
+        </li>
+      </ol>
+      <section class="story" id="binding">
+        <h2>做一家商店。按钮点了，为什么没反应？</h2>
+        <p>
+          先做一个最小功能。货架上有一只背包，点一下 Buy，状态应该从 Available 变成 Purchased。AI
+          写好了 Lua 和 UI JSON，商店正常打开，点完按钮，背包却还在原地。
+        </p>
+        <div class="compare photos">
+          <figure>
+            <img
+              alt="Maker 点击前，Available，点击 0 次，回调 0 次"
+              src="data:image/png;base64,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"
+              width="480"
+              height="280"
+            />
+            <figcaption>点击前 · Available</figcaption>
+          </figure>
+          <figure>
+            <img
+              alt="Maker 点击后仍为 Available，点击 1 次，回调 0 次"
+              src="data:image/png;base64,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"
+              width="480"
+              height="280"
+            />
+            <figcaption>点击后 · 仍是 Available</figcaption>
+          </figure>
         </div>
-        <figure>
-          <figcaption>shop.tsx · 省略布局和样式</figcaption>
-          <pre><code><span class="key">import type</span> { ButtonClickHandler } <span class="key">from</span> 'maker/ui'
+        <p class="trace">
+          <strong>Maker Runtime 1.43.0 实测</strong>　加载、初始化、运行三个阶段都通过了，错误数都是
+          0。运行时也没说哪个名字拼错了。
+        </p>
+        <h3 class="subhead">第一反应：购买函数被执行了吗？</h3>
+        <p>
+          在点击入口和购买函数里各放一个计数器，再让
+          <code>buy</code> 打一行日志。上面两张图底部显示的就是这两个数。
+        </p>
+        <div class="compare">
+          <figure>
+            <figcaption>probe.lua · 手写的点击测试</figcaption>
+            <pre><code id="counter">    <span class="key">local</span> calls = 0
+    <span class="key">local</span> <span class="key">function</span> buy()
+        <span class="value">calls = calls + 1</span>
+        log:Write(LOG_INFO, "buy called")
+    <span class="key">end</span>
+
+    <span class="key">local</span> page = UI.LoadJSON("ui/shop.ui.json", {purchase = buy})
+    UI.SetRoot(page:GetRoot())
+    <span class="key">local</span> clicks = 0
+    <span class="key">local</span> <span class="key">function</span> click()
+        <span class="value">clicks = clicks + 1</span>
+        page:Find("buy"):OnClick()
+        <span class="key">local</span> trace = "Clicks: " .. clicks .. "    Callbacks: " .. calls
+        page:Find("trace"):SetText(trace)
+        <span class="key">if</span> calls &gt; 0 <span class="key">then</span> page:Find("status"):SetText("Purchased") <span class="key">end</span>
+        log:Write(LOG_INFO, trace)
+    <span class="key">end</span>
+    click()</code></pre>
+          </figure>
+          <div class="aside">
+            <h3>只出现了点击日志</h3>
+            <pre><code>[lua] INFO: Clicks: 1    Callbacks: 0</code></pre>
+            <p>
+              测试已经调用了按钮的 <code>OnClick()</code>，但
+              <code>buy called</code> 一次都没出现。问题发生在按钮接收点击之后、进入购买函数之前。
+            </p>
+            <p>
+              再看传给 <code>UI.LoadJSON</code> 的表。Lua 里明明有
+              <code>purchase = buy</code>。那么，<strong>界面要找的也是 purchase 吗？</strong>
+            </p>
+          </div>
+        </div>
+        <details>
+          <summary>查看完整 Lua 入口和截图方法</summary>
+          <pre><code id="probe"><span class="key">local</span> UI = require("urhox-libs/UI")
+
+<span class="key">function</span> Start()
+    UI.Init({theme = "<span class="key">default</span>-dark"})
+    <span class="key">local</span> calls = 0
+    <span class="key">local</span> <span class="key">function</span> buy()
+        calls = calls + 1
+        log:Write(LOG_INFO, "buy called")
+    <span class="key">end</span>
+
+    <span class="key">local</span> page = UI.LoadJSON("ui/shop.ui.json", {purchase = buy})
+    UI.SetRoot(page:GetRoot())
+    <span class="key">local</span> clicks = 0
+    <span class="key">local</span> <span class="key">function</span> click()
+        clicks = clicks + 1
+        page:Find("buy"):OnClick()
+        <span class="key">local</span> trace = "Clicks: " .. clicks .. "    Callbacks: " .. calls
+        page:Find("trace"):SetText(trace)
+        <span class="key">if</span> calls &gt; 0 <span class="key">then</span> page:Find("status"):SetText("Purchased") <span class="key">end</span>
+        log:Write(LOG_INFO, trace)
+    <span class="key">end</span>
+    click()
+<span class="key">end</span></code></pre>
+          <p>
+            截图来自三次独立的本地运行，视口为 480 × 280，取第 504
+            帧。第一组停在点击前，第二组调用一次
+            <code>OnClick()</code
+            >，第三组只修正布局里的事件引用后再点一次。计数器记录的是程序触发的点击和实际回调次数。
+          </p>
+        </details>
+      </section>
+      <section class="story" id="layout">
+        <h2>原来，布局里两个字母写反了</h2>
+        <p>
+          对照同一张商店界面。标准 JSON 里的 <code>$purchase</code> 是一个按名字查找的占位符。TSX
+          里的 <code>purchase</code> 是一个已声明的函数参数。把两边的名字都拼错，看看会发生什么。
+        </p>
+        <fieldset>
+          <legend>切换布局中的回调名</legend>
+          <input type="radio" id="typo" name="spelling" checked /><input
+            type="radio"
+            id="fix"
+            name="spelling"
+          />
+          <div class="control">
+            <strong>同一布局，标准 JSON 37 行，TSX 连同类型声明 21 行</strong>
+            <div class="switch">
+              <label for="typo">拼错名称</label><label for="fix">修正拼写</label>
+            </div>
+          </div>
+          <div class="compare layout-code" aria-live="polite">
+            <article>
+              <div class="caption">
+                <h3>shop.ui.json</h3>
+                <span>37 行</span>
+              </div>
+              <pre><code id="json-layout">{
+  <span class="key">"type"</span>: "Panel",
+  <span class="key">"width"</span>: "100%",
+  <span class="key">"height"</span>: "100%",
+  <span class="key">"backgroundColor"</span>: "#152958",
+  <span class="key">"alignItems"</span>: "center",
+  <span class="key">"justifyContent"</span>: "center",
+  <span class="key">"gap"</span>: 10,
+  <span class="key">"children"</span>: [
+    {
+      <span class="key">"type"</span>: "Label",
+      <span class="key">"text"</span>: "TRAIL PACK",
+      <span class="key">"fontSize"</span>: 24
+    },
+    {
+      <span class="key">"type"</span>: "Button",
+      <span class="key">"id"</span>: "buy",
+      <span class="key">"text"</span>: "Buy",
+      <span class="key">"width"</span>: 176,
+      <span class="key">"height"</span>: 48,
+      <span class="key">"onClick"</span>: "<mark class="broken">$purchsae</mark><span class="fixed">$purchase</span>"
+    },
+    {
+      <span class="key">"type"</span>: "Label",
+      <span class="key">"id"</span>: "status",
+      <span class="key">"text"</span>: "Available",
+      <span class="key">"fontSize"</span>: 18,
+      <span class="key">"fontColor"</span>: "#ffcf46"
+    },
+    {
+      <span class="key">"type"</span>: "Label",
+      <span class="key">"id"</span>: "trace",
+      <span class="key">"text"</span>: "Clicks: 0    Callbacks: 0",
+      <span class="key">"fontSize"</span>: 16
+    }
+  ]
+}</code></pre>
+              <div class="outcome">
+                <div class="broken">
+                  <div class="state">JSON 解析成功，回调被跳过</div>
+                  <p>
+                    字符串 <code>"$purchsae"</code> 完全符合 JSON
+                    语法。加载器找不到同名函数，也没有默认值，就跳过了
+                    <code>onClick</code>。按钮依旧可见。
+                  </p>
+                </div>
+                <div class="fixed">
+                  <div class="state">点击 1 次，回调 1 次</div>
+                  <p>名称与 Lua 绑定一致，运行日志中出现了 <code>buy called</code>。</p>
+                </div>
+              </div>
+            </article>
+            <article>
+              <div class="caption">
+                <h3>shop.tsx</h3>
+                <span>21 行</span>
+              </div>
+              <pre><code id="tsx-layout"><span class="key">import</span> <span class="key">type</span> { ButtonClickHandler } <span class="key">from</span> 'maker/ui'
 
 <span class="key">interface</span> Props {
-  <span class="value">purchase</span>: ButtonClickHandler
+  purchase: ButtonClickHandler
 }
 
-<span class="key">export default function</span> Shop({ purchase }: Props) {
+<span class="key">export</span> <span class="key">default</span> <span class="key">function</span> Shop({ purchase }: Props) {
   <span class="key">return</span> (
-    &lt;Panel&gt;
-      &lt;Button id="buy" text="Buy"
-        onClick={<span class="value">purchase</span>} /&gt;
-      &lt;Label id="count" text="Callbacks: -" /&gt;
+    &lt;Panel
+      width="100%"
+      height="100%"
+      backgroundColor="#152958"
+      alignItems="center"
+      justifyContent="center"
+      gap={10}
+    &gt;
+      &lt;Label text="TRAIL PACK" fontSize={24} /&gt;
+      &lt;Button id="buy" text="Buy" width={176} height={48} onClick={<mark class="broken">purchsae</mark><span class="fixed">purchase</span>} /&gt;
+      &lt;Label id="status" text="Available" fontSize={18} fontColor="#ffcf46" /&gt;
+      &lt;Label id="trace" text="Clicks: 0    Callbacks: 0" fontSize={16} /&gt;
     &lt;/Panel&gt;
   )
 }</code></pre>
-        </figure>
-      </section>
-      <h2 style="font-size: clamp(24px, 3vw, 34px); margin-bottom: 18px">只换两个字母，试试看</h2>
-      <fieldset>
-        <legend>切换购买事件名，对照语言服务诊断与运行截图</legend>
-        <input id="typo" type="radio" name="spelling" checked />
-        <input id="fix" type="radio" name="spelling" />
-        <div class="control">
-          <strong>同一个购买按钮，只改一个事件名</strong>
-          <div class="switch">
-            <label for="typo">拼错名称</label><label for="fix">修正拼写</label>
+              <div class="outcome">
+                <div class="broken">
+                  <div class="state">编辑时 · TS2552</div>
+                  <div class="diagnostic">
+                    <b>shop.tsx · 第 18 行，第 68 列</b>
+                    <p lang="en">Cannot find name 'purchsae'. Did you mean 'purchase'?</p>
+                  </div>
+                  <p>
+                    TSX 的语法也能通过。TypeScript 语言服务在核对标识符时发现，当前作用域里只有
+                    <code>purchase</code>。AI 在启动游戏前就能定位错误。
+                  </p>
+                </div>
+                <div class="fixed">
+                  <div class="state">0 条语义诊断</div>
+                  <p>构建生成的布局与修正后的标准 JSON 逐项一致，包括控件顺序、样式和事件名。</p>
+                </div>
+              </div>
+            </article>
           </div>
+        </fieldset>
+        <div class="explain repair">
+          <div>
+            <h3>两个字母换回来，再点一下</h3>
+            <p>
+              保持 Lua 不变，把布局中的 <code>$purchsae</code> 改回
+              <code>$purchase</code>。这次状态变成了 Purchased。
+            </p>
+            <div class="trace">
+              <code>[lua] INFO: buy called</code><code>[lua] INFO: Clicks: 1　Callbacks: 1</code>
+            </div>
+          </div>
+          <figure class="photo">
+            <img
+              alt="修正事件名后，Purchased，点击 1 次，回调 1 次"
+              src="data:image/png;base64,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"
+              width="480"
+              height="280"
+            />
+            <figcaption>修正后的本地实测</figcaption>
+          </figure>
         </div>
-        <div class="compare" aria-live="polite">
-          <article>
-            <div class="caption">
-              <h3>main.lua</h3>
-              <span>Maker Runtime 1.43.0</span>
-            </div>
-            <pre><code><span class="key">local</span> UI = require("urhox-libs/UI")
-<span class="key">local</span> Shop = "ui/shop.ui.json"
-
-<span class="key">function</span> Start()
-  UI.Init({theme = "default-dark"})
-  <span class="key">local</span> count = 0
-  <span class="key">local function</span> buy()
-    count = count + 1
-  <span class="key">end</span>
-
-  <span class="key">local</span> page = UI.LoadJSON(Shop, {
-    <span class="value broken">purchsae</span><span class="fixed">purchase</span> = buy
-  })
-  UI.SetRoot(page:GetRoot())
-  page:Find("buy"):OnClick()
-  page:Find("count"):SetText(
-    "Callbacks: " .. tostring(count)
-  )
-<span class="key">end</span></code></pre>
-            <div class="outcome">
-              <div class="broken">
-                <div class="state">运行通过，购买回调 0 次</div>
-                <img
-                  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAeAAAADwCAYAAADYdbe6AAAjm0lEQVR42u3dB3gUdf7H8c/skoRUeu+gdBBRARX0b+/lVNTDjh2sKIiod4r9PEE9PRt66tnwzvP0LGc5GwqCoIIgIL0F6ZCE9Oz8n+9Mkt1NgQSSQML79Tx5mGwmszs/JvvZXx1HOxCMSewUm9T6lNjkNqcGYxI7BurVb+0EYpIFAACiuKG89FB+dmpB3vbluelr3s/NSP2gIG/7svL2d8p6MBCT0D6hSc9x8Y32u5oiBQBg12RtWfxs5qZfHgjlZa7caQDHpbQ/P6X1oFfkBGIoOgAAdr9qnJb63cU5aSvfjHw4GPlNQtOe45JbHvxXOU6QEgMAoAo4TjAupd05UigvL3PDlFIBbDVfL3wBAECVi01scUxBbtrCgpxtc+37gAr7fL1mZwAAUG0say1ziwPYBlzR5wsAQDVzAjFe5loA21QjRjsDAFAzLHMtewM2z5fiAACg5lj2BmyRDYoCAIAaDODkNqdaE3RHigIAgJrjrS5py0tSFAAA1BzL3gBrOwMAULMsewMUAwAAe6AWTBEAAEAAAwBAAAMAAAIYAAACGAAAEMAAABDAAACAAAYAgAAGAAAEMAAABDAAAAQwAAAggAEAIIABAAABDAAAAQwAAAhgAAAIYAAAQAADAEAAAwBAAAMAAAIYAAACGAAAEMAAANRC9SgC1LTk9u3U6vDD1KRnL8UkN1CwfrwCQS5F1JxQQb4KsrOUl75Nm36Zp7XfTlX6ylUUDAhg1E1Jbdto//PPU+NuvSkM7FH2gS+QmKyYxGQltGyrdkefoM0L5mrR5MnKWL2GAkKNCCY26303xYDq1vHkk9X76pFKaNqCwsBeKb5pc7U58ii5oXxtXbSIAgE1YNR+PYdfplaHDqEgsNdzHEddzjxHCS1a6JcX/0aBoFoxCAvVW/M95WTCF7WOXbPWagMQwKiVrM+38xlnUxColTqfebZ3DQMEMGqd/c87z2vSA2oju3Zt0CBAAKNWsalGjbsz2hm1m43Yt2sZIIBRa9g8X4BrGSCAUcNskQ2AaxkggFHDbIUrgGsZIIBRw2x5SYBrGSCAUdMXFms7g2sZIIABACCAAQAAa0ED1aFNfUcHNip/EZL8kLQ9X9qQ62p5pqvsAsoMIIAB7LZ2CY7ObBWs0L4hV/o5LaR3U0NameVSeMA+giZoYE//ETrSAQ0CuqN7PR3UkD9JgBowgCpj9drVhbVba5iOD0qNYx1FNlIHHemyDkEtSHe1vYCaMEAAA9ht2QWu7pmfH/VYYtDRaa0COrZ5uNZbPyj1ayh9u4kyAwhgANXCarmTVxeoR4rjDdoq0iTWAjl6VFanBEfBiNbpddlSen50LdmasjsnRg/8slq3DfBqFic1iAn/LCtfWpNdfi27Q4KjmEDp4wAggIE6wSJwfbYbFcC5odLBOKJLUI0iAvS5ZQWasSV6PwvMsV2j/6QfXJivJdvt+AFd1yU8KCyzwNWoOfnKLyODrRY+rls9r0nc5IWkm3/O4z8LqGKM+AD25B+gI7WNj/4zXJRR9f2/c9JC2pIXPm5C0FGvlLL//HslB4rDt+h3qf0CBDBQZ8QHHF3crp7XPFxkWaarpdurPoCtUv3NxujjHlLOPOUDGkQ/Pn0zA8KA6kATNFAD4gKObtnP/3NzHCmhntQqLrqfdVueq0nL81VdcffNppBObRUoHnndr0FAsYEC5YbC+9jP+kQEsNV856aF+A8ECGCgdrKmZhtsVR5rHn58cYE3uKq6bMp1vTDtU9j0bH29vVMC+mFrOGBtEFdyvfDr/HFrKCqgAVTh+wJFAOx5NsDqru71NLRNMKr/tap9XaIZekCJZug+JfqFSw70AkANGKhVbCTx26nhkUxWyWwY42j/JMeb8qPChThOaBFQYj1HL63Ir5bXMWdbSNvyAsVTkvo2CCguWKCcwpd2QMNwINs0qV/Sqf4CBDBQi+W7rj5bX3aYDWgc0JUdg8V9s4ObOPpyg+PdpKGq2QJb32xydUpL/9lsynHflIC+3xLyPhC0iw8H8KytrliQC6g+NEEDe9iMzSEtSItOuj4Nqq8desqmgqiBXgcWPlfJPmp7XQAIYKBO25gb/X1KzE4CeDfyeWOOND8i8C3srfm7R1L4oDYi+9cMqr8AAQzUcS3rR3+fU2Lhi5KLYyWUcafDGKfiqfzlxnDtNj7oqEuSo27J0c3PIfIXIICBuuyQRgFvMFakVSXuC5xWYkxW1xL71/PupFTxP+fZ20JKi1iH8phmATWJDR9zOs3PQLVjEBZQE590HUcHRtzr15p8G8f6yz72KtH3ajdZ+GlbdACuybQbMoS/H9AooM251pQcUkqs4wVox4SK14BtcNXUTa5ObOH/TuR9iG2+cHWsxgWAAAZqXFxAGtk5WKFgnLSsoFQTtAXy4KbRv39ii4D3Fcn6bhvEVCyIv95YUOr35Q2+ckX8AjXwwZwiAPYO63KkRxfla1566fizJuNlO5mW9O7aAv1vQ8WbjtfnSAvKeK4ZW2h+BqgBA3WUWzjQalOeqxXbrcnZ9UK2vHm39vBTSwp0Taeg9ivR/2vLWL6xKuQtKXlwo8p9pp62uUDdk8NvA79ll+5/BkAAA7XGd5tD3ldV2prn6qFf873FMtolOAo4rjbkSIszwgtmzNwS0hWVqME2iy259CT3HQQIYABlshpqVdRS44LSkKbh2nTRKlkACGAAVczuymTze+2OR8M7BqIGbFmNfXMuAQwQwACq3L09YxQbcL11nyN7ku2+v++uZfAVQAADqHKNYx21iFOpdSytzvviigJqvwABDKA6lFw9S4Xzhl9ZGfJGYAMggFEH5G9PV73EZApiL7Iow9WrKwuUEiPlhKTULGlBRsi7VzF2fC0DBDBqjYzUVWq4f08KYi9iS0x+uZFm5l25loHqwEpYqBa/TZ8mN0TVCrWbXcN2LQMEMGqN9bN+0paFP1IQqNXsGrZrGSCAUWvkZWxX6rRp2rp0HoWBWsmuXbuG7VoGqgN9wKg2m+csUMOunRTKzVZS2y6KTWpIoWCvl5uxVRmrlihz02/eNQxUl2Bis953UwyoDqG8POWlZSi+eUNlrlulgtxsxcQnKRATS+Fgr5Oflalty+dr29J5ys/arrVfz1DW+k0UDKgBo3ZKW7ZKMUmJanZQby+E7SuuYRPFNWjq1YiDsfUViItTIMiliBr8cFiQr1BOjvehMDdji3K2bVbO1o3FP98wa6537QIEMGq1TT8v8PrRWh0xQI7jKGfrJu8L2Nu4ruvVfAlfEMCoUzVha85r3Le7GnXrTIFgr7Nl4VKvzzdveyaFAQIYdYu9sa2b9oM2/7xQSe1aKaltK8UkJaheQn0FYmIoINQYG5+Qn5mtvIxMZaxeq4xVaxntDAIY+0AQZ2zXlvmLvS8A2FcxDxgAAAIYAAACGAAAEMAAABDAAACAAAYAgAAGAAAEMAAABDAAACCAAQAggAEAIIABAAABDAAAAQwAAAhgAAAIYAAAQAADAEAAAwAAAhgAAAIYAAACGAAAEMAAANQ19SgCYNc0b9ZU7du38bbnzlug7OycGn/e2XN+UV5eHv8ZAAEM7DsGHnqQRlx7qbd91VW3aNWq1Kifd2jfVuf//ndKT0vXy6+8pe3bM6v8eYcNu1ZbtmzlPwMggIHaJxAMaOCA/jrssEPUsWM7paQkKzc3VytXrtGUKd9pytfTVRAqqPRxr7n2EvXr19vbTktP16uvvr1Pl3P9+nE6/vj/U9MmjbVw0RJ9+80MLj4QwMC+qmevbrrpxqvUrl3rUj9r27a1F8rnnnuG/vzIX7V02YpKHTu/IBza+XkF+2T5JqckqWePrhow4EAdceRhSkpM8B7/+OMvCGAQwBQB9lVHHzVYo265RsFg0Pt+0aJlmjnzJ23cuEmxMbHq3bu7Bh16kDp1aq+JE8fr2hG3KTX1twof/6mnXtTQc05XRkaG3vn3R/tkGV8+fJhOOOEoLjaAAAZ8vXp1Kw5f65udMOEZTZ36fdQ+/373I7Vv10bjxt2oJUuWVyp8zW9r1+svf5m0T5fzjz/OVVZWdvH3p5x6nGLq8bYDEMDYNy/6YFCjRvnhayOI7xj3gBb+uqTMfVeuWqPRo+9Rdk4uBbcLvvpqqvdV5LjjjiSAAQIY+6r/O+pwtW7d0tuePPndcsO3SHrG9l16noYNUtS8RVNve9nyVcrLLX+6kOM46t59P/Xt21ONGzdSXl6+1+c89dsZuzS9qWHDBmrevIm3vX7dRm3dlhb1cxuhffAh/dS8eVO5rqs1a9Zqxvc/ad1v67lAAAIYqB5WCzM5OTn6178+rLbnGXLkoTucplSke/f9df31l6tz5w6lfpZ25UV6+pmX9OWXUyv8vMnJSZow4R61atVCa9b8pptvurP4ZzGxMbrphit19DFDSv3eta6rr7+epmeeeUVbt24rfrxHj/115ZUXafv27Xr88ee1ceNmLiKAAAYqJzYuVr17dfe2Z86craysrD36eo44YpBGj7nOaxY3Cxcu9vqbY2NjdfDBB3g12eHDh2natFneB4adsSlVY267zgtf69u+++5Homrw140cXhy+3347Qz//PN+rAffq1V2DDx+gI488TLNmzdGnn35V/Ds333xN8SjxSy45T48++jQXEkAAA5XTqWN7L6TMgoWL9+xr6dRet44e6YVv2rZ0Pfjg4/pp9rzin8fFxenii4fq66+/q1D4mssuPV8HH3SAQiFXDz34hFavDte6rUn82GP92r81vb/00pvFP3vvvY+9kB046KCo8DVJSQnF24mJCVxEAAEMVF6TJo2Ktzes27hHX8tVV13kDUiysPzDHx4u1Rdtofv8869W+HhHHnGozjnnNG970vN/18xZs6N+3q59GwUCTmHtd3qp37cm8rKayV955S2NGDlc2ZnZeuut97iIAAIYqLz4hPji7azs7D32Olq0bF68SpaNEt7ZQLCK1KZvHnW1t/3Jp1+WOe84PT2jeLt//77evOeK+O9/v9DnX3yrUH5B1OIiAHYPd0PCPiUUESBFC3DsCX16dy/e/uab6bt1rJQGyfrjH2/1mqx/mbdQTz7xQpn7rVixWr/+utTbvvTS83VjOSuAlSU3J5fwBQhgYNelpaUXbzdq1HCPvY6WLZuFg3H5ql0+TjAY0O2336gWLfzj1YuJUYEbKnNfG2x1772PeoO8zIknHqXnnntUDz98lzf4qt4e/EACEMBAHbcmYjWrDh3a7rHXERcbV7ydk7vri3zY9KB+B/RSxvZMFRQUqGvXzjr91BPK3d+mEN14w52aOOFZrVi52nvM5h6PHXu9Jr0w0RvABYAABqrcut82FM9x7d+/zx57HZH9z4lJibt8HJvGZE3D9987Qe8Uzmm++JJz1axpk3J/x+7sZP3E114zRmPH3udNR7LasdWi7xl/mw45pB8XCkAAA1XLgmbq1Jnett3tqHdEX2xNilxXukuXjrt1rCcef96bvvTa6297Ndz4+PreqOWKlMXs2fN0330Tdcstf1R6WoY3StpGZwMggIEq9+57//XCR4VNuMHAzvs+LdSqUtECGObYo4fs8nHefPOd4nm7tmTlM8++7G0PGtRfgwcPrPBx5s9fpH++/X7xBxNbsAQAAQxUqZUrVuvjj7/0tq3P9Oabr9phCNttCydNmqg2hetHV4VNm7Zo+vQfve0D+/fRkCGDyt3XRjmX5733Pon63u6xWzT/d8SIS6MWzoiJiVH7HfR7FxSOcrZ/bcpREVva8pyhp+nkk4+p0IcVAAQwUK7nnntFy5at9LaPOfYIPTrxHq/v09ZK9v4wAo4XzmNvv0Gjx4xU48YNdd75Z0YdIz8vL6KGHF/p1/DCC68V32hh9OgROu2046NGIls/7ujRIzXh0XuKX1dFPPPXl5SXn++N8rZlLItcdtn5evLJB3XRRUNLrWhlz3X6Gf7grZ/n/BI15ej2sTd49/W9/vor9Pthv6vw60hOSvT6lSO/ihYCsfKKfNyW3AT2NSzEgX2S3aN27O336Y5xN3mjgLt17aLx429TqCCkjIztik+o79UYi8yY8aOefvqlqGMsX7G6eNvm4b74tzf0v8++rvBrsGUi77//Mf3hrlFewI4YcZk3P9cerx8Xp7bt/JWr7DX16tlNP/00t0LHtZHek998VxdeeLZOOulo/e/zKVo4f7HXtGwrbw0bdpbOPvsUr9l585atSklOUt8+Pb1mZ5vv+8KLb0Qdb7+unYu3u3XrUuHzGzr0dA099/Qyf2aDx+yriK0/feedD3JhghowsC+w9Zdvv/0+PfbYc16ztApvZmBNvkXha7fpmzDhGe+mBpE3ljcL5i/SD7PmeNtWQ+5fuLJVZcyc+ZNGXjdW3333g7ckZUJCvLp27eI1FTuOvOPfeNOdFQ7fIv/453verQXtNoc33HCFF+S23OX48Y9q3ryF3qIdthKXNa8ffHA/L3xtNa5bR9+txYujV8iaNvX74m0bMQ2gajjNepzvUgyAvHvj2txga57NzsrRqlVrouYNl/kJNhhQ37691LBBspYuW1kc5LvCgn+/Lp28PtfMzEwtXrxcW7ZsrZZztebpLp07KDklSVmZ2d6c4LVr15V7jgf17+u1DFitGQABDABArUUTNAAABDAAAAQwAAAggAEAIIABAAABDAAAAQwAAAhgAAAIYAAAQAADAEAAAwBAAAMAAAIYAAACGAAAEMAAABDAAACAAAYAgAAGAAAEMAAABDAAAAQwAAAggAEAIIABAAABDAAAAQwAAAhgAAAIYAAAQAADAEAAAwBAAAMAgOpWjyLAvq55Q+mh4f727GWuHn/HqbZ9amu5TJvv6vmPHC4WgABGXVU/VmqUJOXlu9qc4SgUqv7nTKwvnTrI9bbjYqt3n9ok8nyy8yV9VPvPyf5fmiZL6VlSWiZ/byCAsY/r1FK67HhXxx0kdW4pOYUVraxcV9/MlVfz+nI25YRdd1Q/VzeeKQ3qLgUKO94WrpYmfSj9/fOa+aAHEMDYa8TGSHcNk6440VUwWPrn8bHScf3ty9UH06Wbn3G0dTvlhsoZPdTV6KGlH+/WVnrkKunY/tLlE6TcfMoKBDD2AckJ0utjXQ3sHn5s3grp8x+lVRsdxdaTerR3deogqUGCdMpAqym7OuY2RwXUVlBBZw9Wcfiu3ijd97r0wyJHbZtJY4a6GtRDOuFgV+Mvlsa+SB83CGDUcdYE+MwN4fDdlCbd8FdHn/5Qck9Hf3xFuudiVxccLb38mQhfVFhCnHTvpX4f9sY06ZQ7Ha3d7P9s+Tpp+nxH/7jL1WE9pctOkF793NXc5YQwavC9kCJATbvoaNdrWi56YzzpjrLC12cDZazp+ezx0t8+5s0RFXfOEKlpir/98GQVh2+RvAJp7Av+NWXjDq46mTIDNWDUYTYKdfS54e+vf9LxaiM7M2VuxcO3XTOpdRNXAcev8axYL7luzZ5nyZp6swbSfq2lAldamupqY1rlP0xUxXnVC0hd2vivJzNHWrym5kYDxwSlLq2lpoXPvTRV1dqnf8ZhfuHk5kn/nFJ2eS9YZU3SUv/9pVMGSLc86wczQACjzjltgD+/1NgI5//9VDXHtXC79HhXpw2SWjUuetR/A16xTnposqO3v6m589ye7f87pLerW4dKh/aI/vn0Ba7u/rujWYtq5rzaNpVuOsvVmYdJKQkRHxQKpE9+cHTva9Li1F0716FHSDec4b+m7xY6GvN89AeDhonSmPOk8490lRQfftz2mfqL9Jd3HX1eznVgo5a7tXX10UxH67dWLuwHdiss64Xh/4+yfDHHD2Abl9Cnk6sfFtPSAgIYddApA8PvzK9+vvvHs5rcHy90vebGQDkdKh1aSE/f4KpFI0d//U/NnKed5WPXSsOOKvvn1v/93nhX1zzm6D/Tq/e8fne4NOFq15vXW5KNPj/pEFfH9JMue7T8roDy9N/P1cSr/RHtNsjpT5Ojw7dJivT+va66tAo/lpUrxQb95z68l325evkzR6Ofiz62DaCy8zOjz3U1ZJSjLRkVe12dW/uvycxdvuN9/X5f/3n6dJR+WMzfKQhg1EEDI2qCX83Z/ZpGwyT/jdpCypqyX/lM+nauo3VbpJRE6azB/vxP6+O78wJXH33vaNlv1X+e5wz2Y9gC4/kPLdhcZWQ52q+N6/U1Dunt19IsYOaPdkrVPqvqvKzG++yN4UT84idHL33q6tfVjhLq+1O8rj3Nb6advbTyH35evNUPOmtSvvBhRxu2Re9z1wUqDt9X/+fokX/4fbF27of2lG45x/VquR/NKOuDQ/h1W6vJ4b1dvf9dxa6Zji3Cv7tq/Y73XRnx8/bN+RsFAYw6yJoiiwbFWJDY6OfdtWiN9Pi/Ha3aIE3+UsqP6HtN3Sw98Ia/yMKos12v//OCo13d93rNNDF+9qOj658qOk//OZes9WuZz94onXGo64XXbedJV06s+vOyqTYTrwkH0V0vS89+EH4t5udljnf8Fo1VqSZemyb2t1tctW7s13hHPunolxXR+9iHBztHFfa13vJcuHZs/axf/+z37fft5JYZ/r9tif4+dVPF/9+aJIe3d9bfvjniOmzakL9T1BxGQaPGNI94cys5InV3PDRZeu3z6JCK9MJ/w9uDe9XMuVo/4kUPl/0hw4Lz9hfc4oUfTh7gqkGCW+Xndes5Km52ttrnsx+UHURrNvkDkSrjvktdDehe9Dodb6GUklLiw88/f2XZA8bssdlLy35dD73pf4hZvUG69zWnUq8xKT58TKud70hk/3BZzfQANWDUevUj1kfOzq2557VmUatxt2gktW9RM8+5Kc1VQaj8mpfVyqwGeOyBrj9gqIejT2ZV3XlZDbWo9mkDrf78j6o7N5uTfenx/va/p0qPvVP2fmlZfrhZqB3Zxx9EVpkPXlZGwx6MrrFX+I0tYmW1/J2Mao4c9RzLOyIIYNRFkUv9xcZUbzNw0xRXfTs73nKDHZqHR98m7UU1nDlLLYD9bRvtXJEAruh59eoQrs3ZoKLUKmpxOKSb9PAVfrD/uMRfQKW8qVBW07cavPV5N06RPnvY1cS3pclfO0qv5qlPBSG3zDAu800wEN43j+UoQQCjLtoaMYK1eQN3l2o2O9Knky2+4C/yYYFWNLI1UmAvmmES2cfZvGHVnlfHluFt63+tClaDfXGUG1VL3FlgjX/N8fqJ7a5KNmjrgeH+oLG3p0gvf+pozrLqKdusnPDI5vjYHV9r8XHhfTOzmYIEAhh10PptUk6uvxiHvZnbzRayqqAp2t7gH7kqvLqWCufITl8g/bLSRge73ht/myZ7V3lEhldcTOmQ2J3zsmUYi9it93ZXnA26utVv7raarQ2wOrCLNPyEHd8n2EZXD59g088cjTrL9T5M2Gu76Fj7cr15wOP+VnoA125faxEDyhqn7HjfyJ9vSq/6D4YAAYw9zt64bbSrDd6xOaD271dzdu+YtjrUR/e7Xg3SmkLf+NIGG7mavzLyTdTRXRe4e115JMeXH5K7e145ER9s4mN3P1BsIRCrJVp/8kV/ku4Y5jdzj/u99OEMfyDXjtggrQ+mO96CJBcf5+r0Q/2pSLYO8ycPuLr4kfIX49gVka+nXVNnJ9dQuAxtwBdQUxgFjRr1ecR9fW0u6+56cLhb3Hx7xQRHNz2tEiG19+oU0Uy8akPVnlfq5nDZ2tzjqjL2RX9k8ujC1a6sn/nByyt+/GnzpWufcHTQCEf/+sY/H5uK9dR1rtciUlVsGlfR6PHu7Xe8b8/24XKdv4raLwhg1FFvfeV4tSgVLpbfYTdGJduSikWDmGxEcVkrSu3NhvQJB5fdIq8qz8tWdyq6yfwhXf1lFnfX0+/7/bZm5q+OXv/Cf/zEg6XTBlbuWNb/fc0T0nvf+d/bilkDe1Rd2doo+9lL/O2B3dwdjm62lbhUOEiwstOxAAIYtYYtV/jWFH/bmiCfGOFWaOqH3Rt4cO/ox6w/smiZxiWpO665OHtZxeaofm7hgCpp6Vrr063a87IbLHwzz9+26V9XnrR7teDvF0r3vBr9ZDY3d0u6v/3AcDdqjemK+mRW+JiNkqq2jD+c4R/bPnyccFDZ+9hYhMN7+ttfzq6aMQkAAYy91r2v+rchNNYn+PKYsheiKGKDkN4bL710q6tu7aJDpsj+5TSzWsjb/YQj1yKuCT3aq9zntNHAf7o8/P3Ed6IXqaiq83r8nXC4jTrLv7FBeSFuN1QI7ODdYMUGFdeoi2xOl+57I/yhoWR/tAX//Ze5apRc/v9tz/YRS0ZucEuV0xvjXP3wlKtbzq78/8EbX7jFfeFjznOj5qEXGXe+Px7BvMjtLlHDgonNet9NMaAmZeY4mrHQ0VmD/SDp3FIadrSNjnW8+ZuO43hv6La60x8udDV6qFQ/xt/XmmQXF9YKbZEHa8a2mpOt4Wu3AJyzzPFGF1ut2oL7uZtcnTwg/Ny2z4R/OaXCbOTp/rYt2vDqZ45Criq9j72OK0/yt602eOExUoNEG1nreMsd2pxdey3P3+wWrzlsg9CsZhkZwFV1XrbGcesmUt9Ofsj4a0s73uMW8tb3OqSP9NRIV1ee7C/JGHknoMjzsRq6DaIqyZq6jzrAf54DOktf/ewotXAA1MOXu96N7i84yl/swm59mJMXvv+u3STizt/7r81Gd9tSmpHlMP4SV787zF/72lo/vphdueUo7TqLqecP9LIlUK0pfvoCx7sFotWK7WYXFx/n7ztlrt0zmABGzWIUNPYIa9L83d3SpJv9NYvtDXL0UD9sy5rnui1Tuu5J6eOZ0W+S97/uaNIof/+x50m3DnW9ZlELvqKm7b9/JmXnhcOkJFtRyka/2uuwBS5WvObqqFsdLVxduX0i2QIUZxwqjTjNvsquAf60RLrqMadUzbKqzsvcNslRYn3/NoQWuGPOdTXmXH96kC1QEVnrjWxdqCh77WMmOfr0Qdc71qNXuTr2NsfrT122zn8em+Zz7yXSPRfZjSVcr5nXplg1Klyv2fa58enS91Bu2ajE940r//om/NPx7th0dD8/xGf8xfU+aKQk+fdGVuHI5+ueJHxBDRj7kLWbHb36ueMtmtC5lcrsQ7Q369e/cLyRwGWtGWwBuGK9o8N6+U2etiCFjcwNBvzanL2x2jzVTi0db2BTWTVFFS57ePIhfs3MjvH9Qsdbv7gy+0TWGG2FqOc+tEUoHK+vN7Kv1s7p2fcdjXzKUUY5c3Sr6rzs8f9852jlBql723DoWa2z6DXZilajn3f0zPtOuTX68mrAKpxz2zjFgk5q2sCv5X43X14rxz+mOIqL8Zvj7Tzs+W10d3xc+IPY8EcdzVxU+tgh1ymc/uSv5HXPK+EadIU/ILjSe9McBQOON2/ZPnTYcxctXGLToy79s3+XKaCmOc16nO9SDNjjF6IjdW3j1y5TEu1GBY5WrpN+XBo9p7U89uY+qIc/p9NWM7IVlmwqSmVYUFozZV6B692lp6w35YrsU5I1p9vN4RskuVqz0fEW0tjRDeKr+rwiy9jKt2cHV0n1HW9lMjue3e6wulmtvW9n1/vAUD/Wv02j3YlpxU6e22qv+7eVPp3leH3Ou8M+4B3a05/elZ7paOav/qBAgAAGAGAfwihoAAAIYAAACGAAAEAAAwBAAAMAAAIYAAACGAAAEMAAABDAAACAAAYAgAAGAIAABgAABDAAAAQwAAAggAEAIIABAAABDAAAAQwAAAhgAAAIYAAACGAAAEAAAwBAAAMAAAIYAAACGAAAEMAAABDAAACAAAYAgAAGAIAABgAABDAAAHUxgN1QXjrFAABAzbHsDYTys1MpCgAAao5lb6Agb/tyigIAgJpj2RvITV/zPkUBAEDNsewN5GakfkBRAABQgwGckfqBNUEvy9qy+FmKAwCA6meZa9nrTUPK3PTLAzYki2IBAKAauaE8L3MlBQu/31aQm74oLqXdOZQOAADVIy112oX5WRu/LQ5gU5Czba4UyotNbHEMRQQAQNXavmHOHdlbFj9d9H0w8od5mRumFOSmLYxLbnOGHCdIcQEAsJvcUJ7VfCPD1zhl7RuISWif0KTnuPhG+11NyQEAsGtswJX1+YbyMleW/Jmzo18MxiR2ik1qfUpscptTgzGJHQP16rd2AjHJFCkAAKUquum2wpUtsmHzfG2qkY12Lm///wenrF0vPwZwcwAAAABJRU5ErkJggg=="
-                  width="480"
-                  height="240"
-                  alt="Maker Runtime 截图，Buy 按钮可见，点击 1 次，回调 0 次"
-                />
-                <p>
-                  加载器找不到 <code>$purchase</code> 对应的函数，静默跳过了
-                  <code>onClick</code>。按钮仍然显示。
-                </p>
-              </div>
-              <div class="fixed">
-                <div class="state">运行通过，购买回调 1 次</div>
-                <img
-                  src="data:image/png;base64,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"
-                  width="480"
-                  height="240"
-                  alt="修正后的 Maker Runtime 截图，点击 1 次，回调 1 次"
-                />
-                <p>绑定名与页面要求一致，按钮点击时调用了 <code>buy</code>。</p>
-              </div>
-            </div>
-          </article>
-          <article>
-            <div class="caption">
-              <h3>main.ts</h3>
-              <span>TypeScript 6.0.2</span>
-            </div>
-            <pre><code><span class="key">import</span> { UI } <span class="key">from</span> 'maker/ui'
+        <details>
+          <summary>怎样比较行数？TS 入口如何绑定页面？</summary>
+          <p>
+            两份布局分别编写，按仓库格式化规则排版，去掉空行和注释。TSX 的标签树占 13
+            行，包含导入、类型和函数共 21 行。标准 JSON 占 37 行。这个例子少写了 16
+            行，行数会随排版而变。
+          </p>
+          <pre><code id="ts-entry"><span class="key">import</span> { UI } <span class="key">from</span> 'maker/ui'
+<span class="key">import</span> { log, LOG_INFO } <span class="key">from</span> 'maker'
 <span class="key">import</span> Shop <span class="key">from</span> './shop'
 
-<span class="key">export class</span> Game {
+<span class="key">export</span> <span class="key">class</span> Game {
   <span class="key">private</span> constructor() {}
-  <span class="key">public static</span> start(): void {
+  <span class="key">public</span> static start(): void {
     UI.Init({ theme: 'default-dark' })
-    <span class="key">let</span> count = 0
-    <span class="key">const</span> buy = () =&gt; { count++ }
-
+    <span class="key">let</span> calls = 0
     <span class="key">const</span> page = UI.LoadJSON(Shop, {
-      <mark class="broken">purchsae</mark><span class="fixed">purchase</span>: buy,
+      purchase: () =&gt; {
+        calls++
+        log.Write(LOG_INFO, 'buy called')
+      },
     })
     UI.SetRoot(page.GetRoot())
     page.Find('buy').OnClick()
-    page.Find('count').SetText(
-      'Callbacks: ' + String(count)
-    )
+    page.Find('trace').SetText('Clicks: 1    Callbacks: ' + String(calls))
+    <span class="key">if</span> (calls &gt; 0) page.Find('status').SetText('Purchased')
   }
 }</code></pre>
-            <div class="outcome">
-              <div class="broken">
-                <div class="state">编辑时发现错误 · TS2561</div>
-                <div class="diagnostic">
-                  <b>main.ts · 第 12 行，第 7 列</b>
-                  <p>页面要求 <code>purchase</code>，传进来的 <code>purchsae</code> 是未知属性。</p>
-                  <code lang="en">Did you mean to write 'purchase'?</code>
-                </div>
-                <p>
-                  TSX 声明的事件名决定了 <code>UI.LoadJSON</code> 接受哪些属性。AI
-                  可以直接定位到拼错的名字。
-                </p>
-              </div>
-              <div class="fixed">
-                <div class="state">事件绑定通过检查</div>
-                <div class="diagnostic">
-                  <b>main.ts · 0 条语义诊断</b>
-                  <p>事件名匹配，函数 <code>buy</code> 也符合按钮回调的类型要求。</p>
-                </div>
-                <p>LudoCue 将这个绑定编译到 Lua。切换前后的截图记录了同一按钮的运行结果。</p>
-              </div>
-            </div>
-          </article>
-        </div>
-      </fieldset>
-      <p class="note">
-        <strong>为什么报错落在 main.ts？</strong> <code>UI.LoadJSON</code> 从第一个参数
-        <code>Shop</code> 推导第二个参数必须提供的回调。即使
-        <code>buy</code> 本身写对了，键名拼错也过不了检查。给 TSX
-        的事件改名时，编辑器还能跨文件找到需要一起修改的绑定。
-      </p>
-      <details>
-        <summary>查看实测方法和日志</summary>
-        <p>
-          本地 Maker Runtime 在 480 × 240 视口加载商店，调用一次按钮的 <code>OnClick()</code>，在第
-          504 帧截图。两次运行只改了回调名，均完成 584 帧。加载、初始化和运行三个阶段均为
-          PASS，错误列表均为空。两次都有相同的三条启动警告，涉及项目信息、映射表和用户存档。
-        </p>
-        <p>拼错时的 Lua 日志　<code>[lua] INFO: Clicks: 1 / Callbacks: 0</code></p>
-        <p>修正后的 Lua 日志　<code>[lua] INFO: Clicks: 1 / Callbacks: 1</code></p>
-        <p>TypeScript 语言服务对同一处事件绑定给出的原始诊断如下。</p>
-        <p lang="en">
-          <code
-            >Object literal may only specify known properties, but 'purchsae' does not exist in type
-            '{ purchase: (this: void, self: MakerRuntimeButton, event?: MakerPointerEvent |
-            undefined) =&gt; void; }'. Did you mean to write 'purchase'?</code
-          >
-        </p>
-      </details>
-      <section id="store" class="story">
-        <h2>新需求：允许金币和兑换券一起付</h2>
-        <p class="limit">
-          原来背包有三种获取方式，花 30 金币、用 1 张券，或者免费领取一次。现在加第四种，20 金币加 1
-          张券，每人限购一次。四个入口共用库存。混合支付时，金币和券缺一项都不能扣。
-        </p>
-        <div class="compare">
-          <figure>
-            <figcaption>store-evolution.ts · 支付方式与价格</figcaption>
-            <pre><code>export enum Payment {
-  Coins = 'coins',
-  Voucher = 'voucher',
-  Gift = 'gift',
-<span class="added">  Mixed = 'mixed',</span>
-}
-
-interface Price {
-  readonly coins: number
-  readonly vouchers: number
-}
-
-const prices: <span class="value">Record&lt;Payment, Price&gt;</span> = {
-  coins: { coins: 30, vouchers: 0 },
-  voucher: { coins: 0, vouchers: 1 },
-  gift: { coins: 0, vouchers: 0 },
-<span class="added">  mixed: { coins: 20, vouchers: 1 },</span>
-}</code></pre>
-          </figure>
-          <figure>
-            <figcaption>同一个 Payment · 限购次数和成功提示</figcaption>
-            <pre><code>const limits: <span class="value">Record&lt;Payment, number&gt;</span> = {
-  coins: 2,
-  voucher: 2,
-  gift: 1,
-<span class="added">  mixed: 1,</span>
-}
-
-const labels: <span class="value">Record&lt;Payment, string&gt;</span> = {
-  coins: 'Paid',
-  voucher: 'Redeemed',
-  gift: 'Claimed',
-<span class="added">  mixed: 'Combined',</span>
-}</code></pre>
-          </figure>
-        </div>
-        <p class="limit">
-          绿色是这次新增的四行。<code>Record&lt;Payment, Price&gt;</code>
-          要求每种支付方式都有一份完整的价格。限购表和文案表沿用同一组键，但值分别是数字和字符串。只要在枚举中加入
-          <code>Mixed</code>，三张表就会同时接受检查。
-        </p>
-        <fieldset class="migration">
-          <legend>选择已补齐的表项，查看对应的 TypeScript 诊断</legend>
-          <h3>只加了枚举，接下来还漏了什么？</h3>
-          <p>勾选你已经补上的配置，查看这组改动对应的编译结果。</p>
-          <input type="checkbox" id="price-added" /><label for="price-added">价格</label>
-          <input type="checkbox" id="limit-added" /><label for="limit-added">限购</label>
-          <input type="checkbox" id="label-added" /><label for="label-added">提示</label>
-          <div class="messages" aria-live="polite">
-            <div class="price-error">
-              <b>TS2741</b> <code>prices</code> 缺少 <code>mixed</code> 的价格
-            </div>
-            <div class="limit-error">
-              <b>TS2741</b> <code>limits</code> 缺少 <code>mixed</code> 的限购次数
-            </div>
-            <div class="label-error">
-              <b>TS2741</b> <code>labels</code> 缺少 <code>mixed</code> 的成功提示
-            </div>
-            <div class="complete"><b>0 条诊断</b> 四种支付方式都有价格、限购次数和成功提示。</div>
-          </div>
-        </fieldset>
-        <p class="limit">
-          我们把这 8 种组合逐一交给 TypeScript 6.0.2 检查。7
-          种漏配组合都准确指出了缺项，完整组合通过。把 20 写成字符串
-          <code>'20'</code>，还会在价格表里得到 <code>TS2322</code>。
-        </p>
-        <h3 class="subhead">只漏提示，钱还会扣吗？</h3>
-        <p>
-          玩家有 60 金币、2 张券，库存 2 件。我们从生成的 Lua 中只删去 <code>labels.mixed</code>，在
-          Maker Runtime 里购买一次。两次运行均为 PASS。
-        </p>
-        <div class="compare">
-          <figure>
-            <figcaption>Lua · 删去一项后的成功提示表</figcaption>
-            <pre><code><span class="key">local</span> labels = {
-  coins = "Paid",
-  voucher = "Redeemed",
-  gift = "Claimed"
-}
-
-<span class="comment">-- 在 buy 内部，扣款后查表</span>
-<span class="comment">-- 此时 mode 为 "mixed"</span>
-<span class="key">return</span> labels[mode]</code></pre>
-          </figure>
-          <figure>
-            <figcaption>Maker Runtime · 同一笔混合支付</figcaption>
-            <pre><code><span class="comment">-- 返回值 | 金币,券,库存,剩余限额</span>
-
-<span class="comment">-- 只删掉 mixed 的提示</span>
-ORDER <span class="value">nil</span>|40,1,1,0
-
-<span class="comment">-- 补齐配置</span>
-ORDER <span class="added">Combined</span>|40,1,1,0</code></pre>
-          </figure>
-        </div>
-        <p>
-          <strong>钱和券都扣了，库存也少了一件，调用方却拿不到成功提示。</strong> 同样的遗漏在
-          TypeScript 里，加载商店之前就能定位到文案表。
+          <p>
+            如果布局引用改对了，但 AI 修改入口时又把 <code>purchase</code> 写成
+            <code>purchsae</code>，<code>UI.LoadJSON</code> 会从页面推导出合法的绑定名，在调用处报告
+            TS2561。
+          </p>
+        </details>
+        <p class="takeaway">
+          一次拼写错误只要改两个字母。麻烦的是，AI
+          下一次改名时可能更新了一个文件，却漏了另一个。语言服务能提前指出两处约定已经对不上。否则，有些问题要等运行时才报错，像这个按钮一样静默失效的问题，第一条反馈可能就来自玩家。
         </p>
       </section>
-      <section class="story" id="measurement">
-        <h2>金币够，券不够。怎么保证一枚都不扣？</h2>
-        <p class="limit">
-          用同一个 <code>Shop</code> 对象管理四个入口的余额、库存和限购次数。<code>buy</code>
-          先把四项都检查一遍，全部满足才修改状态。新增混合支付时，扣款方法一行也不用改。
+      <section class="story" id="store">
+        <h2>如果背包多了三种获取方式呢？</h2>
+        <p>
+          现在，背包可以花 30 金币购买、用 1 张券兑换、免费领一次，或者用 20 金币和 1
+          张券组合购买。四种方式共享库存，各自限购。AI
+          既要把规则写对，还要保证下次改活动时，免费领取不会被误配成收费。
+        </p>
+        <h3 class="subhead">让类型直接表达「这件商品不能收券」</h3>
+        <div class="compare">
+          <figure>
+            <figcaption>TypeScript · 自定义每种方式能收什么</figcaption>
+            <pre><code id="types"><span class="key">interface</span> Offer&lt;Coins <span class="key">extends</span> <span class="key">number</span>, Vouchers <span class="key">extends</span> <span class="key">number</span>&gt; {
+  <span class="key">readonly</span> coins: Coins
+  <span class="key">readonly</span> vouchers: Vouchers
+  limit: <span class="key">number</span>
+  <span class="key">readonly</span> label: <span class="key">string</span>
+}
+
+<span class="key">interface</span> Catalog {
+  coins: Offer&lt;<span class="key">number</span>, 0&gt;
+  voucher: Offer&lt;0, <span class="key">number</span>&gt;
+  gift: <span class="added">Offer&lt;0, 0&gt;</span>
+  mixed: Offer&lt;<span class="key">number</span>, <span class="key">number</span>&gt;
+}</code></pre>
+          </figure>
+          <div class="aside">
+            <h3>同一个 Offer，四种约定</h3>
+            <p>
+              <code>Offer&lt;number, 0&gt;</code> 允许设置金币价格，但券的数量只能是数字
+              <strong>0</strong>。免费领取用 <code>Offer&lt;0, 0&gt;</code>，两项都锁定为零。
+            </p>
+            <p>
+              这里的 <code>0</code> 是字面量类型。把免费领取的金币价格从 0 改成
+              1，两者都是数字，编译器仍然会指出错误。
+            </p>
+            <div class="trace">
+              <code>gift: { coins: 1, vouchers: 0, … }</code
+              ><code>TS2322 · Type '1' is not assignable to type '0'.</code>
+            </div>
+          </div>
+        </div>
+        <p>
+          再看 <code>Shop</code>。每个实例保存自己的商品限额和玩家余额。<code>keyof Catalog</code>
+          自动得到四个合法入口名，新增一种方式只需更新目录和对应数据，购买方法的参数就跟着变化。
         </p>
         <div class="compare">
           <figure>
-            <figcaption>TypeScript · Shop 类中的 buy 方法</figcaption>
-            <pre><code>  <span class="key">public</span> buy(mode: Payment): string {
-    <span class="key">const</span> price = prices[mode]
-    <span class="key">if</span> (this.stock === 0) <span class="key">return</span> 'Sold out'
-    <span class="key">if</span> (this.remaining[mode] === 0) <span class="key">return</span> 'Limit'
-    <span class="key">if</span> (this.coins &lt; price.coins) <span class="key">return</span> 'Need coins'
-    <span class="key">if</span> (this.vouchers &lt; price.vouchers) <span class="key">return</span> 'Need voucher'
+            <figcaption>TypeScript · 目录和实例状态</figcaption>
+            <pre><code id="ts-state"><span class="key">export</span> <span class="key">class</span> Shop {
+  <span class="key">private</span> <span class="key">readonly</span> offers: Catalog = {
+    coins: { coins: 30, vouchers: 0, limit: 2, label: 'Paid' },
+    voucher: { coins: 0, vouchers: 1, limit: 2, label: 'Redeemed' },
+    gift: { coins: 0, vouchers: 0, limit: 1, label: 'Claimed' },
+    mixed: { coins: 20, vouchers: 1, limit: 1, label: 'Combined' },
+  }
 
-    this.coins -= price.coins
-    this.vouchers -= price.vouchers
-    this.stock--
-    this.remaining[mode]--
-    <span class="key">return</span> labels[mode]
-  }</code></pre>
+  <span class="key">public</span> constructor(
+    <span class="key">private</span> coins: <span class="key">number</span>,
+    <span class="key">private</span> vouchers: <span class="key">number</span>,
+    <span class="key">private</span> stock: <span class="key">number</span>,
+  ) {}</code></pre>
           </figure>
           <figure>
-            <figcaption>Lua · 同一方法的编译产物</figcaption>
-            <pre><code><span class="key">function</span> Shop.prototype.buy(self, mode)
-    <span class="key">local</span> price = prices[mode]
-    <span class="key">if</span> self.stock == 0 <span class="key">then</span>
-        <span class="key">return</span> "Sold out"
-    <span class="key">end</span>
-    <span class="key">if</span> self.remaining[mode] == 0 <span class="key">then</span>
-        <span class="key">return</span> "Limit"
-    <span class="key">end</span>
-    <span class="key">if</span> self.coins &lt; price.coins <span class="key">then</span>
-        <span class="key">return</span> "Need coins"
-    <span class="key">end</span>
-    <span class="key">if</span> self.vouchers &lt; price.vouchers <span class="key">then</span>
-        <span class="key">return</span> "Need voucher"
-    <span class="key">end</span>
-    self.coins = self.coins - price.coins
-    self.vouchers = self.vouchers - price.vouchers
-    self.stock = self.stock - 1
-    <span class="key">local</span> ____self_remaining_0, ____mode_1 = self.remaining, mode
-    ____self_remaining_0[____mode_1] = ____self_remaining_0[____mode_1] - 1
-    <span class="key">return</span> labels[mode]
+            <figcaption>手写 Lua · 同一套商品和状态</figcaption>
+            <pre><code id="lua-state"><span class="key">local</span> <span class="key">function</span> catalog()
+    <span class="key">return</span> {
+        coins   = {coins = 30, vouchers = 0, limit = 2, label = "Paid"},
+        voucher = {coins = 0,  vouchers = 1, limit = 2, label = "Redeemed"},
+        gift    = {coins = 0,  vouchers = 0, limit = 1, label = "Claimed"},
+        mixed   = {coins = 20, vouchers = 1, limit = 1, label = "Combined"},
+    }
+<span class="key">end</span>
+
+<span class="key">local</span> Shop = {}
+Shop.__index = Shop
+
+<span class="key">function</span> Shop.new(coins, vouchers, stock)
+    <span class="key">return</span> setmetatable({
+        coins = coins, vouchers = vouchers, stock = stock, offers = catalog()
+    }, Shop)
 <span class="key">end</span></code></pre>
           </figure>
         </div>
-        <details class="evidence">
-          <summary>看对象怎样保存状态，以及按钮怎样调用它</summary>
-          <pre><code>export class Shop {
-  private readonly remaining = { ...limits }
-
-  public constructor(
-    private coins: number,
-    private vouchers: number,
-    private stock: number,
-  ) {}
-
-  <span class="comment">// buy 方法见上方</span>
+        <h3 class="subhead">Lua 怎样在玩家点击前发现同一批错误？</h3>
+        <p>
+          Lua
+          也能用对象封装状态，表的键和值可以自由组织。这份原生实现用一张允许收费的货币表，在加载商店时检查每个配置。这样给免费商品误填
+          1 金币时，测试同样能提前失败。
+        </p>
+        <div class="compare">
+          <figure>
+            <figcaption>手写 Lua · 在模块加载时检查</figcaption>
+            <pre><code id="lua-check"><span class="key">local</span> currencies = {
+    coins = {coins = true},
+    voucher = {vouchers = true},
+    gift = {},
+    mixed = {coins = true, vouchers = true},
 }
 
-<span class="comment">// main.ts · 用 ShopPage 区分界面和商店对象</span>
-<span class="key">import</span> ShopPage <span class="key">from</span> './shop'
-<span class="key">import</span> { Payment, Shop } <span class="key">from</span> './store-evolution'
+<span class="key">local</span> <span class="key">function</span> checkOffers(offers)
+    <span class="key">for</span> mode, allowed <span class="key">in</span> pairs(currencies) <span class="key">do</span>
+        <span class="key">local</span> offer = assert(offers[mode], mode)
+        assert(<span class="key">type</span>(offer.limit) == "<span class="key">number</span>", mode .. ".limit")
+        assert(<span class="key">type</span>(offer.label) == "<span class="key">string</span>", mode .. ".label")
+        <span class="key">for</span> _, key <span class="key">in</span> ipairs({"coins", "vouchers"}) <span class="key">do</span>
+            <span class="key">local</span> amount = offer[key]
+            assert(<span class="key">type</span>(amount) == "<span class="key">number</span>", mode .. "." .. key)
+            assert(allowed[key] <span class="key">or</span> amount == 0, mode .. "." .. key)
+        <span class="key">end</span>
+    <span class="key">end</span>
+<span class="key">end</span>
+checkOffers(catalog())</code></pre>
+          </figure>
+          <div class="aside">
+            <h3>分别植入 10 个错误</h3>
+            <p>
+              每次从正确版本出发，只改一处。两边都发现了全部 10 个错误。TypeScript
+              在编辑时给出诊断，Lua 在 Maker 加载模块时触发断言。
+            </p>
+            <table class="ledger cases">
+              <caption>
+                每格为发现数 / 植入数
+              </caption>
+              <thead>
+                <tr>
+                  <th>错误</th>
+                  <th>TS</th>
+                  <th>原生 Lua</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>缺少混合支付</td>
+                  <td>1 / 1</td>
+                  <td>1 / 1</td>
+                </tr>
+                <tr>
+                  <td>缺价格、券数、限额或提示</td>
+                  <td>4 / 4</td>
+                  <td>4 / 4</td>
+                </tr>
+                <tr>
+                  <td>价格写成文本</td>
+                  <td>1 / 1</td>
+                  <td>1 / 1</td>
+                </tr>
+                <tr>
+                  <td>向不允许的货币收费</td>
+                  <td>4 / 4</td>
+                  <td>4 / 4</td>
+                </tr>
+              </tbody>
+            </table>
+            <p>
+              区别在于谁负责逐项检查。TS 直接复用编辑器和编译器的类型检查，Lua 这边要维护
+              <code>checkOffers</code> 里的遍历和判断。
+            </p>
+          </div>
+        </div>
+        <h3 class="subhead">把检查拿走，只看一次购买</h3>
+        <p>
+          玩家有 20
+          金币，却没有券。两份实现都先查库存和限额，再查两种余额。任意一项不满足就直接返回，玩家仍有
+          20 金币。
+        </p>
+        <div class="compare">
+          <figure>
+            <figcaption>TypeScript · Shop.buy</figcaption>
+            <pre><code id="ts-buy">  <span class="key">public</span> buy(mode: keyof Catalog): <span class="key">string</span> {
+    <span class="key">const</span> offer = this.offers[mode]
+    <span class="key">if</span> (this.stock === 0) <span class="key">return</span> 'Sold out'
+    <span class="key">if</span> (offer.limit === 0) <span class="key">return</span> 'Limit'
+    <span class="key">if</span> (this.coins &lt; offer.coins) <span class="key">return</span> 'Need coins'
+    <span class="key">if</span> (this.vouchers &lt; offer.vouchers) <span class="key">return</span> 'Need voucher'
 
-<span class="comment">// 在 Game.start() 中替换原来的计数回调</span>
-<span class="key">const</span> shop = new Shop(60, 2, 2)
-<span class="key">const</span> page = UI.LoadJSON(ShopPage, {
-  purchase: () =&gt; {
-    <span class="key">const</span> message = shop.buy(Payment.Mixed)
-    page.Find('count').SetText(message)
-  },
-})
-UI.SetRoot(page.GetRoot())
-page.Find('buy').OnClick()  <span class="comment">// Combined</span>
-page.Find('buy').OnClick()  <span class="comment">// Limit</span></code></pre>
-          <p>
-            这里复用前面的 <code>count</code> 标签显示结果。把 <code>new Shop</code> 放在回调外，
-            第二次点击才会沿用第一次的限额。若在每次点击时都新建商店，限额也会回到 1。
-            从按钮里直接改 <code>shop.coins</code> 会触发 TS2341。
-          </p>
-        </details>
-        <h3 class="subhead">连续买两次，逐笔检查发生了什么</h3>
+    this.coins -= offer.coins
+    this.vouchers -= offer.vouchers
+    this.stock--
+    offer.limit--
+    <span class="key">return</span> offer.label
+  }</code></pre>
+          </figure>
+          <figure>
+            <figcaption>手写 Lua · Shop:buy</figcaption>
+            <pre><code id="lua-buy"><span class="key">function</span> Shop:buy(mode)
+    <span class="key">local</span> offer = self.offers[mode]
+    <span class="key">if</span> self.stock == 0 <span class="key">then</span> <span class="key">return</span> "Sold out" <span class="key">end</span>
+    <span class="key">if</span> offer.limit == 0 <span class="key">then</span> <span class="key">return</span> "Limit" <span class="key">end</span>
+    <span class="key">if</span> self.coins &lt; offer.coins <span class="key">then</span> <span class="key">return</span> "Need coins" <span class="key">end</span>
+    <span class="key">if</span> self.vouchers &lt; offer.vouchers <span class="key">then</span> <span class="key">return</span> "Need voucher" <span class="key">end</span>
+
+    self.coins = self.coins - offer.coins
+    self.vouchers = self.vouchers - offer.vouchers
+    self.stock = self.stock - 1
+    offer.limit = offer.limit - 1
+    <span class="key">return</span> offer.label
+<span class="key">end</span></code></pre>
+          </figure>
+        </div>
+        <p>
+          如果 AI 把混合支付的 20 写成 19 呢？这两个价格都符合
+          <code>number</code>。两边的配置检查都通过了。我们用同一批输入重跑，<strong
+            >44 笔交易的结果或状态发生变化，其中 4 笔原本不该成交。</strong
+          >
+          所以规格里的具体价格还需要行为测试来核对。
+        </p>
+      </section>
+      <section id="measurement" class="story">
+        <h2>实现相同约束，TS 少写了多少？</h2>
         <p class="limit">
-          以下四组都用混合支付，初始库存均为
-          2。每组只创建一个商店对象，第二次购买沿用第一次留下的余额、库存和限额。
+          让 AI 按同一份商店规则分别写 TypeScript 和原生
+          Lua。两份源码都包含商品配置、对象初始化、购买、状态读取，以及在第一次购买前发现上面 10
+          种错误的约束。
         </p>
         <table class="ledger cases">
           <caption>
-            混合支付 · 20 金币加 1 张券，限购 1 次
+            完整商店模块 · 两份独立编写的源码
           </caption>
           <thead>
             <tr>
-              <th scope="col">金币 / 券</th>
-              <th scope="col">第一次</th>
-              <th scope="col">第二次</th>
-              <th scope="col">最终金币 / 券</th>
+              <th>测量范围</th>
+              <th>TypeScript</th>
+              <th>手写 Lua</th>
+              <th>差异</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>完整模块行数</td>
+              <td>40</td>
+              <td>50</td>
+              <td>少 20%</td>
+            </tr>
+            <tr>
+              <td>函数认知复杂度之和</td>
+              <td>4</td>
+              <td>8</td>
+              <td>低 50%</td>
+            </tr>
+            <tr>
+              <td>其中，配置检查</td>
+              <td>0</td>
+              <td>4</td>
+              <td>少 4 分</td>
+            </tr>
+            <tr>
+              <td>其中，购买方法</td>
+              <td>4</td>
+              <td>4</td>
+              <td>相同</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="takeaway">
+          交易规则本身一样复杂。差距来自配置检查。TS
+          把哪些值可以出现写进类型，工具据此检查每一项。写 Lua 时，AI
+          还得把这种约定实现为可执行的判断。下一次调整规则，维护者也得读懂这些判断。
+        </p>
+        <details class="evidence">
+          <summary>核对完整测量口径与两份源码</summary>
+          <p>
+            上表按手写 Lua 为基准。行数包含类型声明和配置，排除空行、注释、测试入口与页面布局。<a
+              href="https://github.com/brandon-arrendondo/knots/releases/tag/v2.2.0"
+              >Knots 2.2.0</a
+            >
+            分别扫描两份作者源码，逐函数累加 <code>cognitive</code>。TS
+            的配置约束没有运行时检查函数，计入行数，控制流得分为零。两边构造和读取状态的函数都是 0
+            分，Lua 的 <code>checkOffers</code> 是 4 分。
+          </p>
+          <p>
+            如果去掉 Lua 的配置检查和它使用的货币表，模块为 31 行，认知复杂度合计为
+            4。这个版本保留交易逻辑，同时失去了上述加载检查。
+          </p>
+          <p>
+            这里的 50% 是这对样本的静态分数差。<a href="https://arxiv.org/abs/2007.12520"
+              >Muñoz Barón 等人的研究</a
+            >发现，认知复杂度与理解耗时及主观评价相关。要知道人或 AI
+            实际节省多少时间，还需记录完成相同改动的耗时。
+          </p>
+          <div class="compare">
+            <figure>
+              <figcaption>store-evolution.ts · 完整实现</figcaption>
+              <pre><code id="full-ts"><span class="key">interface</span> Offer&lt;Coins <span class="key">extends</span> <span class="key">number</span>, Vouchers <span class="key">extends</span> <span class="key">number</span>&gt; {
+  <span class="key">readonly</span> coins: Coins
+  <span class="key">readonly</span> vouchers: Vouchers
+  limit: <span class="key">number</span>
+  <span class="key">readonly</span> label: <span class="key">string</span>
+}
+
+<span class="key">interface</span> Catalog {
+  coins: Offer&lt;<span class="key">number</span>, 0&gt;
+  voucher: Offer&lt;0, <span class="key">number</span>&gt;
+  gift: Offer&lt;0, 0&gt;
+  mixed: Offer&lt;<span class="key">number</span>, <span class="key">number</span>&gt;
+}
+
+<span class="key">export</span> <span class="key">class</span> Shop {
+  <span class="key">private</span> <span class="key">readonly</span> offers: Catalog = {
+    coins: { coins: 30, vouchers: 0, limit: 2, label: 'Paid' },
+    voucher: { coins: 0, vouchers: 1, limit: 2, label: 'Redeemed' },
+    gift: { coins: 0, vouchers: 0, limit: 1, label: 'Claimed' },
+    mixed: { coins: 20, vouchers: 1, limit: 1, label: 'Combined' },
+  }
+
+  <span class="key">public</span> constructor(
+    <span class="key">private</span> coins: <span class="key">number</span>,
+    <span class="key">private</span> vouchers: <span class="key">number</span>,
+    <span class="key">private</span> stock: <span class="key">number</span>,
+  ) {}
+
+  <span class="key">public</span> buy(mode: keyof Catalog): <span class="key">string</span> {
+    <span class="key">const</span> offer = this.offers[mode]
+    <span class="key">if</span> (this.stock === 0) <span class="key">return</span> 'Sold out'
+    <span class="key">if</span> (offer.limit === 0) <span class="key">return</span> 'Limit'
+    <span class="key">if</span> (this.coins &lt; offer.coins) <span class="key">return</span> 'Need coins'
+    <span class="key">if</span> (this.vouchers &lt; offer.vouchers) <span class="key">return</span> 'Need voucher'
+
+    this.coins -= offer.coins
+    this.vouchers -= offer.vouchers
+    this.stock--
+    offer.limit--
+    <span class="key">return</span> offer.label
+  }
+
+  <span class="key">public</span> state(mode: keyof Catalog): <span class="key">string</span> {
+    <span class="key">return</span> [this.coins, this.vouchers, this.stock, this.offers[mode].limit].join(',')
+  }
+}</code></pre>
+            </figure>
+            <figure>
+              <figcaption>shop.lua · 完整实现</figcaption>
+              <pre><code id="full-lua"><span class="key">local</span> <span class="key">function</span> catalog()
+    <span class="key">return</span> {
+        coins   = {coins = 30, vouchers = 0, limit = 2, label = "Paid"},
+        voucher = {coins = 0,  vouchers = 1, limit = 2, label = "Redeemed"},
+        gift    = {coins = 0,  vouchers = 0, limit = 1, label = "Claimed"},
+        mixed   = {coins = 20, vouchers = 1, limit = 1, label = "Combined"},
+    }
+<span class="key">end</span>
+
+<span class="key">local</span> currencies = {
+    coins = {coins = true},
+    voucher = {vouchers = true},
+    gift = {},
+    mixed = {coins = true, vouchers = true},
+}
+
+<span class="key">local</span> <span class="key">function</span> checkOffers(offers)
+    <span class="key">for</span> mode, allowed <span class="key">in</span> pairs(currencies) <span class="key">do</span>
+        <span class="key">local</span> offer = assert(offers[mode], mode)
+        assert(<span class="key">type</span>(offer.limit) == "<span class="key">number</span>", mode .. ".limit")
+        assert(<span class="key">type</span>(offer.label) == "<span class="key">string</span>", mode .. ".label")
+        <span class="key">for</span> _, key <span class="key">in</span> ipairs({"coins", "vouchers"}) <span class="key">do</span>
+            <span class="key">local</span> amount = offer[key]
+            assert(<span class="key">type</span>(amount) == "<span class="key">number</span>", mode .. "." .. key)
+            assert(allowed[key] <span class="key">or</span> amount == 0, mode .. "." .. key)
+        <span class="key">end</span>
+    <span class="key">end</span>
+<span class="key">end</span>
+checkOffers(catalog())
+
+<span class="key">local</span> Shop = {}
+Shop.__index = Shop
+
+<span class="key">function</span> Shop.new(coins, vouchers, stock)
+    <span class="key">return</span> setmetatable({
+        coins = coins, vouchers = vouchers, stock = stock, offers = catalog()
+    }, Shop)
+<span class="key">end</span>
+
+<span class="key">function</span> Shop:buy(mode)
+    <span class="key">local</span> offer = self.offers[mode]
+    <span class="key">if</span> self.stock == 0 <span class="key">then</span> <span class="key">return</span> "Sold out" <span class="key">end</span>
+    <span class="key">if</span> offer.limit == 0 <span class="key">then</span> <span class="key">return</span> "Limit" <span class="key">end</span>
+    <span class="key">if</span> self.coins &lt; offer.coins <span class="key">then</span> <span class="key">return</span> "Need coins" <span class="key">end</span>
+    <span class="key">if</span> self.vouchers &lt; offer.vouchers <span class="key">then</span> <span class="key">return</span> "Need voucher" <span class="key">end</span>
+
+    self.coins = self.coins - offer.coins
+    self.vouchers = self.vouchers - offer.vouchers
+    self.stock = self.stock - 1
+    offer.limit = offer.limit - 1
+    <span class="key">return</span> offer.label
+<span class="key">end</span>
+
+<span class="key">function</span> Shop:state(mode)
+    <span class="key">return</span> table.concat({self.coins, self.vouchers, self.stock, self.offers[mode].limit}, ",")
+<span class="key">end</span>
+
+<span class="key">return</span> Shop</code></pre>
+            </figure>
+          </div>
+        </details>
+        <h3 class="subhead">同样的 432 笔交易，结果一致吗？</h3>
+        <p>
+          用 Node.js 执行 TS，用 Maker Runtime 直接执行手写 Lua。4 种支付方式 × 6 档金币 × 3 档券 ×
+          3 档库存，共 216 组。每组连续购买两次，<strong
+            >432 笔的返回文案、余额、券数、库存和剩余限额逐项一致。</strong
+          >
+        </p>
+        <table class="ledger cases">
+          <caption>
+            摘选四组混合支付 · 初始库存 2 件，限购 1 次
+          </caption>
+          <thead>
+            <tr>
+              <th>金币 / 券</th>
+              <th>第一次</th>
+              <th>第二次</th>
+              <th>最终金币 / 券</th>
             </tr>
           </thead>
           <tbody>
@@ -1116,108 +1544,12 @@ page.Find('buy').OnClick()  <span class="comment">// Limit</span></code></pre>
             </tr>
           </tbody>
         </table>
-        <p>
-          完整测试覆盖 4 种支付方式、6 档金币、3 档券和 3 档库存，共 216 组，每组购买两次。Node.js
-          运行 TS，Maker Runtime 运行生成的 Lua。<strong
-            >432 笔交易的返回文案、金币、券、库存和剩余限额逐项相同。</strong
-          >
-        </p>
         <details class="evidence">
-          <summary>查看输入范围与 432 笔交易的结果分布</summary>
+          <summary>查看输入与实测分布</summary>
           <p>
-            金币取 0、19、20、29、30、60，券和库存分别取
-            0、1、2。按购买方法的判断顺序，库存耗尽优先于限购，限购优先于余额不足。
-          </p>
-          <p>
-            97 笔成功，其中金币支付 15 笔、用券 30 笔、免费领取 36 笔、混合支付 16 笔。另有 188
-            笔售罄、26 笔限购、75 笔金币不足、46
-            笔缺券。独立测试按可购买数量核对每次返回值和剩余资源。
-          </p>
-        </details>
-        <h3 class="subhead">再故意写错一次，让价格少 1 金币</h3>
-        <p>
-          把混合支付从 20 金币改成 19，数字类型仍然正确，编译通过。重跑相同输入，<strong
-            >44 笔的返回值或状态发生变化，其中 4 笔本应被拒绝却成交了。</strong
-          >
-        </p>
-        <div class="trace">
-          <b>玩家只有 19 金币和 1 张券，库存 2 件</b>
-          <code>定价 20　Need coins → 19 金币、1 张券、库存 2</code>
-          <code>误填 19　Combined　 → 0 金币、0 张券、库存 1</code>
-        </div>
-        <p class="note">
-          类型声明能表达「每种支付方式都得有价格」，也能要求价格是数字。这里的
-          <code>number</code> 允许 19 和 20，具体该收多少钱，得由玩法测试给出预期。
-        </p>
-        <h3 class="subhead">复杂度工具测到了什么？</h3>
-        <div class="explain">
-          <div>
-            <p>
-              用
-              <a href="https://github.com/brandon-arrendondo/knots/releases/tag/v2.2.0"
-                >Knots 2.2.0</a
-              >
-              对照上面两个 <code>buy</code> 方法。两边都是四次提前返回，认知复杂度同为 4。TS
-              的有效代码行少 9 行，主要差在条件语句和限额更新的写法。
-            </p>
-            <p>
-              维护时能少记的是「新增一种支付方式要同步改哪几张表」。这个差别能从 7
-              组漏配实验中看到。单看分支数，无法量出开发者少花了多少精力。
-            </p>
-          </div>
-          <table class="ledger">
-            <caption>
-              同一 buy 方法的静态分析结果
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">指标</th>
-                <th scope="col">TS 源码</th>
-                <th scope="col">Lua 产物</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>认知复杂度</td>
-                <td>4</td>
-                <td>4</td>
-              </tr>
-              <tr>
-                <td>圈复杂度</td>
-                <td>5</td>
-                <td>5</td>
-              </tr>
-              <tr>
-                <td>最深嵌套层数</td>
-                <td>1</td>
-                <td>1</td>
-              </tr>
-              <tr>
-                <td>有效代码行数</td>
-                <td>12</td>
-                <td>21</td>
-              </tr>
-              <tr>
-                <td>AI 推理难度估分 <small>（AIRD）</small></td>
-                <td>13</td>
-                <td>13</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <details class="evidence">
-          <summary>查看测量口径</summary>
-          <p>
-            运行 <code>knots --format json --score-components</code>，分别读取
-            <code>store-evolution.ts</code> 中的 <code>buy</code> 和
-            <code>store-evolution.lua</code> 中的
-            <code>Shop.prototype.buy</code>。比较的是同一实现的两种表示。AIRD
-            是工具估分，不能直接换算成开发耗时。
-          </p>
-          <p>
-            <a href="https://arxiv.org/abs/2007.12520">Muñoz Barón 等人（ESEM 2020）</a>汇总了 427
-            段代码的约 2.4
-            万次理解评估。认知复杂度与理解耗时、主观评价相关，与答题正确率等指标的关系并不一致。
+            金币取 0、19、20、29、30、60，券和库存分别取 0、1、2。97 笔成功、188 笔售罄、26
+            笔限购、75 笔金币不足、46
+            笔缺券。每组都在同一个对象上发起两次购买。对照错价时只改混合支付价格，保留其余输入。
           </p>
         </details>
       </section>
@@ -1261,10 +1593,9 @@ page.Find('buy').OnClick()  <span class="comment">// Limit</span></code></pre>
         </div>
       </section>
       <section class="ending">
-        <h2>回到那笔交易。现在还剩 70 金币。</h2>
+        <h2>下次让 AI 改商店时</h2>
         <p>
-          最后回到原来的金币按钮。商店界面在第一次点击后禁用按钮，连点两次也只扣 30。
-          换成混合支付，就要多检查两件事：券不够时金币不变，购买成功后再点也不能突破限额。
+          把容易遗漏的约定交给类型检查，比如免费领取的两种价格必须为零。把玩家能观察到的结果写成测试，比如缺一张券时，背包、金币和库存都保持原状。
         </p>
         <a href="https://github.com/Lysander972/LudoCue#readme">看 LudoCue 如何验证游戏规则 ↗</a>
       </section>

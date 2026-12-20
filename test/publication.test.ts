@@ -44,7 +44,7 @@ test('public README keeps the site and papers but excludes private instructions 
 })
 
 // @need verification: verification-public-site
-test('the two Runtime captures decode at the measured viewport and show distinct results', () => {
+test('before, failed click and fixed click have distinct Runtime captures', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const frames = html
     .split('data:image/png;base64,')
@@ -53,20 +53,24 @@ test('the two Runtime captures decode at the measured viewport and show distinct
   assert.deepEqual(
     frames.map(({ width, height }) => [width, height]),
     [
-      [480, 240],
-      [480, 240],
+      [480, 280],
+      [480, 280],
+      [480, 280],
     ],
   )
   assert.ok(!frames[0]!.data.equals(frames[1]!.data))
+  assert.ok(!frames[1]!.data.equals(frames[2]!.data))
 })
 
 // @need verification: verification-public-site
-test('the language service diagnoses the misspelled purchase binding and suggests its name', () => {
+test('the language service locates the misspelled TSX reference and suggests purchase', () => {
   const config = ts.getParsedCommandLineOfConfigFile(
     resolve('templates/game/examples/store/tsconfig.json'),
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (d) => assert.fail(String(d.messageText)) },
   )!
+  const view = resolve('templates/game/examples/store/src/shop.tsx')
+  const example = readFileSync('test/fixtures/author-comparison/shop.tsx', 'utf8')
   const service = ts.createLanguageService({
     ...ts.sys,
     useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
@@ -76,18 +80,17 @@ test('the language service diagnoses the misspelled purchase binding and suggest
     getDefaultLibFileName: ts.getDefaultLibFilePath,
     getCurrentDirectory: () => resolve('templates/game/examples/store'),
     getScriptSnapshot(path) {
-      const source = ts.sys.readFile(path)
-      if (source !== undefined)
-        return ts.ScriptSnapshot.fromString(
-          source.replace('purchase: (sender)', 'purchsae: (sender)'),
-        )
+      const source =
+        resolve(path) === view
+          ? example.replace('onClick={purchase}', 'onClick={purchsae}')
+          : ts.sys.readFile(path)
+      if (source !== undefined) return ts.ScriptSnapshot.fromString(source)
     },
   })
-  const diagnostics = service.getSemanticDiagnostics(
-    resolve('templates/game/examples/store/src/main.ts'),
-  )
+  assert.deepEqual(service.getSyntacticDiagnostics(view), [])
+  const diagnostics = service.getSemanticDiagnostics(view)
   service.dispose()
-  const issue = diagnostics.find((d) => d.code === 2561)
+  const issue = diagnostics.find((d) => d.code === 2552)
   assert.ok(issue)
   assert.ok(ts.flattenDiagnosticMessageText(issue.messageText, ' ').includes("'purchase'"))
   assert.equal(issue.file!.text.slice(issue.start!, issue.start! + issue.length!), 'purchsae')

@@ -1,39 +1,25 @@
 // @need implementation: impl-public-site
-export enum Payment {
-  Coins = 'coins',
-  Voucher = 'voucher',
-  Gift = 'gift',
-  Mixed = 'mixed',
+interface Offer<Coins extends number, Vouchers extends number> {
+  readonly coins: Coins
+  readonly vouchers: Vouchers
+  limit: number
+  readonly label: string
 }
 
-interface Price {
-  readonly coins: number
-  readonly vouchers: number
-}
-
-const prices: Record<Payment, Price> = {
-  coins: { coins: 30, vouchers: 0 },
-  voucher: { coins: 0, vouchers: 1 },
-  gift: { coins: 0, vouchers: 0 },
-  mixed: { coins: 20, vouchers: 1 },
-}
-
-const limits: Record<Payment, number> = {
-  coins: 2,
-  voucher: 2,
-  gift: 1,
-  mixed: 1,
-}
-
-const labels: Record<Payment, string> = {
-  coins: 'Paid',
-  voucher: 'Redeemed',
-  gift: 'Claimed',
-  mixed: 'Combined',
+interface Catalog {
+  coins: Offer<number, 0>
+  voucher: Offer<0, number>
+  gift: Offer<0, 0>
+  mixed: Offer<number, number>
 }
 
 export class Shop {
-  private readonly remaining = { ...limits }
+  private readonly offers: Catalog = {
+    coins: { coins: 30, vouchers: 0, limit: 2, label: 'Paid' },
+    voucher: { coins: 0, vouchers: 1, limit: 2, label: 'Redeemed' },
+    gift: { coins: 0, vouchers: 0, limit: 1, label: 'Claimed' },
+    mixed: { coins: 20, vouchers: 1, limit: 1, label: 'Combined' },
+  }
 
   public constructor(
     private coins: number,
@@ -41,21 +27,21 @@ export class Shop {
     private stock: number,
   ) {}
 
-  public buy(mode: Payment): string {
-    const price = prices[mode]
+  public buy(mode: keyof Catalog): string {
+    const offer = this.offers[mode]
     if (this.stock === 0) return 'Sold out'
-    if (this.remaining[mode] === 0) return 'Limit'
-    if (this.coins < price.coins) return 'Need coins'
-    if (this.vouchers < price.vouchers) return 'Need voucher'
+    if (offer.limit === 0) return 'Limit'
+    if (this.coins < offer.coins) return 'Need coins'
+    if (this.vouchers < offer.vouchers) return 'Need voucher'
 
-    this.coins -= price.coins
-    this.vouchers -= price.vouchers
+    this.coins -= offer.coins
+    this.vouchers -= offer.vouchers
     this.stock--
-    this.remaining[mode]--
-    return labels[mode]
+    offer.limit--
+    return offer.label
   }
 
-  public state(mode: Payment): string {
-    return [this.coins, this.vouchers, this.stock, this.remaining[mode]].join(',')
+  public state(mode: keyof Catalog): string {
+    return [this.coins, this.vouchers, this.stock, this.offers[mode].limit].join(',')
   }
 }
