@@ -898,7 +898,7 @@
         <a href="#binding"><span>简单案例</span>按钮排错</a>
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
-        <a href="#research"><span>高资源语言</span>训练语料</a>
+        <a href="#research"><span>高资源语言</span>编辑实测</a>
       </nav>
       <a href="./games.html">游戏案例</a>
       <a href="https://github.com/Lysander972/maker-ts#readme">GitHub ↗</a>
@@ -908,7 +908,7 @@
         <a href="#binding"><span>简单案例</span>按钮排错</a>
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
-        <a href="#research"><span>高资源语言</span>训练语料</a>
+        <a href="#research"><span>高资源语言</span>编辑实测</a>
       </div>
       <a class="step" id="previous" aria-label="上一章" href="#top">↑<span> 上一章</span></a>
       <a class="step" id="next" aria-label="下一章" href="#binding"><span>下一章 </span>↓</a>
@@ -1749,35 +1749,89 @@ Shop.__index = Shop
         </dl>
       </section>
       <section class="story" id="research">
-        <div class="chapter-title"><span>高资源语言</span>训练语料</div>
+        <div class="chapter-title"><span>高资源语言</span>编辑实测</div>
         <div class="reading">
-          <h2>为什么让 AI 用高资源语言写游戏？</h2>
+          <h2>AI 修改已有代码，写入后有多少能通过语法检查？</h2>
           <p>
-            给商店增加购买入口，AI
-            要读懂类、回调和跨文件引用。训练语料越丰富，模型接触这些写法的机会就越多。
+            我们复算了
+            <a
+              href="https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time"
+              >Evil Martians 2026 年 11 月的实验记录</a
+            >。 Claude Opus 5.5 在 6 个开源项目中处理了 25 个修复任务。<strong
+              >283 次编辑写入后，完整文件都通过了语法检查。</strong
+            >其中包括每轮任务的首次写入。
           </p>
-          <h3>TypeScript 的例子有多少？</h3>
+          <table class="ledger cases">
+            <caption>
+              通过语法检查的次数 / 成功写入次数
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">语言</th>
+                <th scope="col">语法通过率</th>
+                <th scope="col">每轮首次</th>
+                <th scope="col">全部编辑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>TypeScript</td>
+                <td>100%</td>
+                <td>78 / 78</td>
+                <td>150 / 150</td>
+              </tr>
+              <tr>
+                <td>JavaScript</td>
+                <td>100%</td>
+                <td>72 / 72</td>
+                <td>133 / 133</td>
+              </tr>
+            </tbody>
+          </table>
           <p>
-            <a href="https://arxiv.org/html/2604.00239v1">Raihan 等人（2026，附录 A）</a>合并了 7
-            个代码语料库，按文件去重后统计了 646 种语言。TypeScript 排第
-            8，属于高资源语言。单独统计的 TSX 排第 18，Lua 排第 31，两者属于中资源语言。
+            <a href="https://arxiv.org/html/2604.00239v1#S4.T3">Raihan 等人（2026，表 3）</a
+            >按公开代码语料量划分语言。JavaScript 排第 2，TypeScript 排第 8，都属于高资源语言。
           </p>
+          <h3>语法通过后，为什么还要检查类型？</h3>
           <p>
-            这批语料中，TypeScript 有 2,385 亿个 token，TSX 有 550 亿个，Lua 有 235 亿个。TypeScript
-            的样本量约为 Lua 的 <strong>10.1 倍</strong>。
+            看
+            <a
+              href="https://github.com/irinanazarova/coding-agents-myths/blob/53dcc9f50b20d24a7b67d79e104356a5f06ffb9a/static-typing/claude-code-lsp/runs/full-a2/nolsp-edit/babel__babel-14532/projects/-testbed/e5ea1875-2572-42e4-b05a-e32044e58a7c.jsonl#L72-L82"
+              >Babel 的两次编辑</a
+            >。AI 先在判断条件里调用
+            <code>isUpdateExpression</code
+            >，下一步才补上导入。两个版本语法都正确，第一版却找不到这个函数。
           </p>
-          <h3>训练语料的配比如何影响结果？</h3>
-          <p>
-            <a href="https://proceedings.mlr.press/v202/orlanski23a.html"
-              >Orlanski 等人（ICML 2023）</a
-            >改变了 14 种语言在训练集中的占比。让分布更均衡后，低资源语言的平均 pass@k 相对提高了
-            66.48%，高资源语言则下降了 12.94%。这里的 pass@k 指生成 k 次至少有一次通过测试的概率。
+          <p class="takeaway">
+            <a href="#layout">商店按钮</a>也是同一个道理。<code>purchsae</code>
+            是合法的标识符。TypeScript 检查它指向哪个函数时，才会提示你改成 <code>purchase</code>。
           </p>
-          <p>
-            <a href="https://aclanthology.org/2026.findings-acl.487/"
-              >Yang 等人（ACL Findings 2026）</a
-            >发现，语法相近的语言可以在联合训练中相互促进，JavaScript 与 TypeScript 就是一例。
-          </p>
+          <details class="evidence">
+            <summary>查看原始记录与复算方法</summary>
+            <p>
+              <a
+                href="https://github.com/irinanazarova/coding-agents-myths/tree/53dcc9f50b20d24a7b67d79e104356a5f06ffb9a/static-typing/claude-code-lsp"
+                >Claude Code 2.1.330 实验记录</a
+              >中， <code>nolsp-edit</code> 和
+              <code>lsp-edit</code> 两组分别关闭、开启语言服务。每题每组跑 3 次，TypeScript 13
+              题，JavaScript 12 题。
+            </p>
+            <p>
+              我们按任务的起始提交和会话记录，逐次还原 <code>src/</code> 或
+              <code>lib/</code> 中已有源码的 <code>Edit</code> 操作，排除测试文件和新建文件。两次
+              TypeScript 请求在写入前被拒绝，一次匹配到两处文本，一次参数无效。
+            </p>
+            <p>
+              TypeScript 用 6.0.2 版编译器的 <code>getSyntacticDiagnostics</code>。JavaScript 用
+              Prettier 3.9.10 内置的 Babel 解析器，带 <code>@flow</code> 的文件启用 Flow。
+            </p>
+            <ul>
+              <li>TypeScript 共 150 次，Vue 91 次、Babel 31 次、Docusaurus 28 次。</li>
+              <li>
+                JavaScript 共 133 次，Axios 78 次、three.js 37 次、Immutable.js 12 次、Babel 6 次。
+              </li>
+            </ul>
+          </details>
         </div>
       </section>
       <a class="cases-link" href="./games.html">
