@@ -82,26 +82,42 @@ test('roblox-ts and maker-ts show the source example and each platform output', 
 })
 
 // @need verification: verification-public-site
-test('the editing study reports first writes separately from all source edits', () => {
+test('the syntax comparison pairs TypeScript and Lua in the same commits', () => {
   const page = readFileSync('docs/index.html', 'utf8')
   const section = page.split('id="research">')[1]!.split('</section>')[0]!
-  const cells = section
-    .split('<td>')
+  const tables = section
+    .split('<tbody>')
     .slice(1)
-    .map((cell) => cell.split('</td>')[0])
-  assert.deepEqual(cells, [
-    'TypeScript',
-    '100%',
-    '78 / 78',
-    '150 / 150',
-    'JavaScript',
-    '100%',
-    '72 / 72',
-    '133 / 133',
+    .map((table) =>
+      table
+        .split('</tbody>')[0]!
+        .split('<tr>')
+        .slice(1)
+        .map((row) =>
+          row
+            .split('<td>')
+            .slice(1)
+            .map((cell) => cell.split('</td>')[0]!),
+        ),
+    )
+  const [summary, details] = tables
+  assert.equal(details!.length, 15)
+  const commits = new Set<string>()
+  let typescript = 0
+  let lua = 0
+  for (const [entry, tsCount, luaCount] of details!) {
+    const link = entry!.split('href="')[1]!.split('"')[0]!
+    assert.ok(link.startsWith('https://github.com/huacnlee/pobt/commit/'))
+    commits.add(link)
+    assert.ok(Number(tsCount) > 0 && Number(luaCount) > 0)
+    typescript += Number(tsCount)
+    lua += Number(luaCount)
+  }
+  assert.deepEqual([commits.size, typescript, lua], [15, 35, 27])
+  assert.deepEqual(summary, [
+    ['TypeScript', '100%', '35 / 35'],
+    ['Lua', '100%', '27 / 27'],
   ])
-  assert.ok(section.includes('2604.00239v1#S4.T3'))
-  assert.ok(section.includes('static-typing/claude-code-lsp/runs/'))
-  assert.ok(section.includes('getSyntacticDiagnostics'))
 })
 
 // @need verification: verification-public-site
