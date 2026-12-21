@@ -44,12 +44,89 @@ test('public README keeps the site and papers but excludes private instructions 
 })
 
 // @need verification: verification-public-site
+test('public documents identify the embedded Maker release and carry its MIT notice', () => {
+  const upstream = 'node_modules/@taptap/maker/'
+  const { name, version, license } = JSON.parse(readFileSync(upstream + 'package.json', 'utf8'))
+  assert.equal(license, 'MIT')
+  const notice = readFileSync(upstream + 'LICENSE', 'utf8').replaceAll('\r\n', '\n')
+  assert.equal(readFileSync('docs/maker-cli-license.txt', 'utf8').replaceAll('\r\n', '\n'), notice)
+  for (const file of ['README.md', 'docs/index.html', 'docs/games.html']) {
+    const text = readFileSync(file, 'utf8')
+    const published = (file === 'README.md' ? publicReadme(text) : text)
+      .split('\n')
+      .map((line) => line.trim())
+      .join(' ')
+    for (const value of [
+      name + ' ' + version,
+      'https://www.npmjs.com/package/' + name + '/v/' + version,
+      'github.com/taptap/instant-games-open-mcp/tree/main/packages/maker',
+      notice.split('\n')[2]!,
+      'maker-cli-license.txt',
+      '#source-map',
+    ])
+      assert.ok(published.includes(value), file + ' ' + value)
+  }
+})
+
+// @need verification: verification-public-site
+test('the selectable Source Map frames point to the displayed blocks source lines', () => {
+  const html = readFileSync('docs/index.html', 'utf8')
+  const guide = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n')
+  const readme = publicReadme(guide)
+  const diagnostics = readFileSync(
+    'templates/game/.agents/skills/taptap-maker-local/references/diagnostics.md',
+    'utf8',
+  ).replaceAll('\r\n', '\n')
+  const command = 'node bin/maker-ts.ts trace "$stack"'
+  const samples = [guide, diagnostics].map((text) =>
+    text.split("$stack = @'\n")[1]!.split("\n'@\n"),
+  )
+  for (const [, invocation] of samples) assert.equal(invocation!.split('\n')[0], command)
+  const commands = html
+    .split('<code>')
+    .slice(1)
+    .map((block) => block.split('</code>')[0])
+  assert.equal(commands.filter((entry) => entry === command).length, 1)
+  const ids = html
+    .split(' id="')
+    .slice(1)
+    .map((value) => value.split('"')[0]!)
+  const targets = html
+    .split('href="#')
+    .slice(1)
+    .map((value) => value.split('"')[0]!)
+  assert.deepEqual(
+    targets.filter((target) => !ids.includes(target)),
+    [],
+  )
+  const frames = html.split('name="frame"').slice(1)
+  assert.equal(frames.length, 4)
+  assert.equal(frames.filter((frame) => frame.split('/>')[0]!.includes('checked')).length, 1)
+  for (const [i, frame] of frames.entries()) {
+    assert.ok(frame.includes('id="frame-' + i + '" aria-describedby="source-' + i + '"'))
+    const lua = frame.split('<label for="frame-' + i + '">')[1]!.split('</label>')[0]!
+    const panel = frame.split('<div id="source-' + i + '">')[1]!.split('</div>')[0]!
+    const ts = panel.split('<b>')[1]!.split('</b')[0]!
+    for (const [stack] of samples) assert.equal(stack!.split('\n')[i], lua)
+    if (lua === 'engine.lua:3') {
+      assert.equal(ts, lua)
+      continue
+    }
+    assert.ok(readme.includes(ts + ' [' + lua + ']'), lua)
+    const [file, row] = ts.split(':')
+    const line = readFileSync('test/games/blocks/' + file, 'utf8').split('\n')[Number(row) - 1]!
+    assert.ok(panel.includes('<code>' + line.trim() + '</code>'), ts)
+  }
+})
+
+// @need verification: verification-public-site
 test('the showcase publishes only the four example games and the displayed artwork', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
     'docs/index.html',
     'docs/games.html',
     'docs/maker-ts.svg',
+    'docs/maker-cli-license.txt',
     'test/games/README.md',
   ]
   const sources = page

@@ -688,7 +688,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: impl-field-presence, design-field-presence-maker
 
-   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 Maker CLI 核对 MK057 诊断位置及失败状态码。
+   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 maker-ts check 核对 MK057 诊断位置及失败状态码。
 
 正则滥用检查
 ------------
@@ -832,18 +832,18 @@ Maker 声明与自包含初始化
 
    游戏工作区的 AGENTS.md 应指明视觉反馈的位置和查看方法，现有小游戏案例同步使用这份指南。
 
-   TS 游戏工作区应直接提供 Maker 官方开源仓库的 Skills。保留上游原文基线，逐项按 TS 游戏工作区的使用场景调整。调用 Maker 时避免重复生成 Skills 和 Agent 配置。
+   TS 游戏工作区应直接提供 Maker 官方开源仓库的 Skills。保留上游原文基线，逐项按 TS 游戏工作区的使用场景调整。调用 Maker 时避免重复生成 Skills 和 Agent 配置。随命令和设计变化复核技能，从 Maker CLI 初始化指南选取适用内容纳入游戏协作指南，说明调用栈定位方法并保留上游许可。
 
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、官方初始化、开发、构建与验证。
+   沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
 
-   新建项目和示例从同一模板获得官方技能。技能在外层发现，游戏源码和资源由外层维护，官方工具在内层运行。重复使用已有绑定时避免重复安装。保留已有项目和用户配置。
+   新建项目和示例从同一模板获得官方技能。技能在外层发现，游戏源码和资源由外层维护，本 CLI 在外层调度，内置库对内层产物执行项目操作。重复使用已有绑定时避免重复安装。保留已有项目和用户配置。
 
    模板和初始化后的项目都要检查编辑器自动发现的配置，覆盖 SDK、工具、测试和示例。游戏源码保持独立的 Maker 类型环境。
 
@@ -852,7 +852,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-scaffold-complete, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
 
-   从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。仅 check 命令使用参数解析器，init 和 sync-sdk 均拒绝额外参数。
+   从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。创建工作区的 init 和 sync-sdk 均拒绝额外参数，maker init 按命令声明处理项目绑定参数。
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。模板在工具仓库解析待迁移源码，生成项目使用本地源码。商店示例使用独立资源索引，共享 Maker 声明。
 
@@ -860,9 +860,9 @@ Maker 声明与自包含初始化
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
-   以 taptap/instant-games-open-mcp 提交 93b98894bdbe0b37e922756bf0c593bc4a26bdd1 的 skills/ 为基线。将 13 个技能的说明、参考文档、配置数据与许可按原目录交付到 .agents/skills/。可执行工具使用官方发行物，游戏工程不引入独立 Lua 示例和第三方实现脚本。逐项核对项目入口、资源归属、构建与验证步骤。
+   以 taptap/instant-games-open-mcp 提交 93b98894bdbe0b37e922756bf0c593bc4a26bdd1 的 skills/ 为基线。将 13 个技能的说明、参考文档、配置数据与许可按原目录交付到 .agents/skills/。可执行工具使用官方发行物，游戏工程不引入独立 Lua 示例和第三方实现脚本。逐项核对项目入口、资源归属、构建与验证步骤。从官方 AGENTS.md 选取运行时事件、界面、资源、预览和云操作指引，按 TS 源码、同次构建的映射和运行证据改写。
 
-   在上游初始化逻辑中保留鉴权、项目选择和绑定，裁去开发套件安装器、工作台、IDE 注册和全局工程登记。内层已有用户文件原样保留。
+   在上游初始化逻辑中保留鉴权、项目选择和绑定，裁去开发套件安装器、工作台自动启动、IDE 注册和全局工程登记。内层已有用户文件原样保留。
 
    项目、开发套件、插件和升级四项分别处理绑定、内置声明查询、注册和版本切换。项目检查从产物定位 TS 源码。UI 设计、框选复核、图层分离、素材切分与已有 Lua 界面迁移最终交付外层资源或 TSX。家具、精灵堆叠和景深场景使用外层资源与 TS 播放逻辑。原文引用的独立脚本改用已绑定的官方能力或本工程构建与验证入口。
 
@@ -875,7 +875,7 @@ Maker 声明与自包含初始化
 
    src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件及检查器。src/sdk 生成签名、运算符类型和手册。 初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml。
 
-   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及 .maker/vendor/ 的库与许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
@@ -886,7 +886,7 @@ Maker 声明与自包含初始化
 
    脚手架测试核对视觉反馈指引中的预览命令、运行目录和截图索引。
 
-   test/sdk.test.ts 独立核对技能清单、内容和场景指引。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、内层生成文件去重以及用户文件保留。
+   test/sdk.test.ts 独立核对技能清单、命令示例、许可和场景指引。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、内层生成文件去重以及用户文件保留。
 
    按源码所在目录自动查找 TypeScript 项目，检查模板和新建项目的文件归属、语法及类型诊断，核对全仓 TS、TSX 文件覆盖范围。
 

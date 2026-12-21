@@ -292,9 +292,9 @@ Maker 检查器命名与代码归属
 
    项目标志以 TS 字样为前景，背景采用渐变色和一颗十字星。提取 TapTap Maker 标志的视觉元素独立绘制，十字星可偏离中心。
 
-   使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支保留 README、GitHub Pages 和四个小游戏的源码，使用本地 Git 钩子同步，不附许可证，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
+   使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支保留 README、GitHub Pages 和四个小游戏的源码，使用本地 Git 钩子同步，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
 
-   公开文案保持简洁，去掉重复解释。未提供许可证时省略相关说明。
+   公开文案保持简洁，去掉重复解释。README 和 Pages 说明内置 Maker CLI 的来源、版本和 MIT 许可，介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
 
    高资源语言章节引用近期论文对照 TypeScript 与 Lua 的语法通过率和语义正确性，重点关注修改已有代码的场景。选择小模型配小案例或大模型配大规模工程任务，直接采用论文报告的结果。核对论文和模型的发布时间，撤下过时的模型评测数据。
 
@@ -315,7 +315,7 @@ Maker 检查器命名与代码归属
 
    两个仓库共用名称，保留私有仓库后缀。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
 
-   网站与两份公开 README 聚焦玩法、源码、操作和实测依据。仓库发布安排留在维护文档中。
+   网站与两份公开 README 聚焦玩法、源码、操作和实测依据。仓库发布安排留在维护文档中。说明工具、游戏引擎和云服务各自的职责。保留第三方许可原文并明确适用范围。
 
    对照同一论文中相同模型、同类任务和相同指标的结果。区分语法检查、编译和功能测试，标明模型版本、发布时间、论文日期和任务规模。相对指标给出基准，读图近似值标明来源。
 
@@ -334,13 +334,13 @@ Maker 检查器命名与代码归属
 .. design:: maker-ts 双仓库发布
    :id: design-public-site
    :status: approved
-   :implements: interpretation-public-site, dsn-asset-build
+   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map
 
    公开仓库为 maker-ts，私有仓库为 maker-ts-private。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
    产品名为 maker-ts，命令为 maker-ts。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
 
-   从点击、回调计数到布局诊断，再展示商店对象、等价实现的指标及高资源语言的编辑实测。网页、标签页与 README 引用同一份 docs/maker-ts.svg。公开同步逐文件列出页面资源。
+   从点击、回调计数到布局诊断，再展示商店对象、等价实现的指标及高资源语言的编辑实测。网页、标签页与 README 引用同一份 docs/maker-ts.svg。公开同步逐文件列出页面资源。用方块消行同一构建中的脚本和源码演示逐帧定位，保留引擎帧与原始位置。
 
    引用 Neupane 和 Sharma 2026 年 12 月预印本图 1 对照 Qwen3.5-9B 在相同 HumanEval 题目上的相对功能通过率，按图 2 说明公开代码量与生成表现的关系。用 Singhal 等人 2026 年 10 月论文表 12 说明 Nemotron 3.5 仓库语料规模。商店示例单独说明语法、事件绑定和玩法测试的分工。
 
@@ -361,14 +361,14 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-public-site
 
-   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/index.html 提供双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
+   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/maker-cli-license.txt 收录 @taptap/maker 发行包的 LICENSE。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
    :status: active
    :implements: impl-public-site
 
-   test/publication.test.ts 核对公开文档边界和页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
+   test/publication.test.ts 核对公开文档边界、发行包版本、许可原文、调用栈示例与页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。

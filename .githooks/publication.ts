@@ -28,6 +28,7 @@ const destination = 'git@github.com:Lysander972/maker-ts.git'
 export const assets = [
   'docs/index.html',
   'docs/maker-ts.svg',
+  'docs/maker-cli-license.txt',
   'docs/games.html',
   'test/games/README.md',
   ...['blocks', 'merge', 'snake', 'sudoku'].flatMap((game) =>

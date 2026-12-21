@@ -11,8 +11,8 @@ description: 检查 TS 游戏工作区的模块职责、资源依赖、重复文
        pnpm run maker project-check capabilities
        pnpm run maker project-check collect
 
-3. 沿各脚本同次构建的 .lua.map 定位外层 TS 文件、函数和行。按职责归组每个收集到的脚本。UI 节点从 assets/ui/ 的相对路径回到 src/ 下同名 TSX。区分官方库与业务模块。
-4. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和 .meta 核对引用。优先改源资源或配置，重建后用 verify 记录的 localBytes 对比同项目脚本和资源大小。
+3. 有脚本位置时用 pnpm run maker trace scripts/main.lua:46，换成实际文件、行和列。按同次构建的 .lua.map 回查 TS，保留未映射的引擎帧。按职责归组每个收集到的脚本。UI 节点从 assets/ui/ 的相对路径回到 src/ 下同名 TSX。区分官方库与业务模块。
+4. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和 .meta 核对引用。优先改源资源或配置，用 pnpm run verify 自动构建并按 localBytes 对比同项目脚本和资源大小。
 5. 用户需要工作台报告时，按 capabilities 契约填写分析，保留本次 factsRevision 和 resultRevision。使用 pnpm run maker project-check publish --input-file <分析文件>，再用 pnpm run maker project-check show 复核。若版本冲突，重新收集变动部分。
 
 ## 素材判断

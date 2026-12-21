@@ -1,4 +1,4 @@
 interface:
-  display_name: 'TapTap Maker Plugin Setup'
-  short_description: 'Manage Maker plugin migration and setup safely.'
-  default_prompt: 'Check my TapTap Maker plugin setup and continue safely.'
+  display_name: "TapTap Maker 客户端注册"
+  short_description: "检查已有 Maker 插件与独立 MCP 注册，按需迁移或恢复配置"
+  default_prompt: "使用 $taptap-maker-plugin-lifecycle 检查当前客户端的 Maker 注册并说明来源。"

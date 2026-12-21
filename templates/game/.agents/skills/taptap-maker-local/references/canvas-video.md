@@ -61,8 +61,7 @@ copy when the CLI explicitly reports that their video sources cannot be changed.
 Use `--input-file` with UTF-8 JSON to avoid shell quoting differences, especially on Windows.
 Run `pnpm run maker canvas` from the TS workspace. Each edit needs `--page-id`, `--canvas-id` and the latest `--revision`;
 reuse the conversation's `--session-id`. Never reuse a revision blindly across saved edits.
-If the card is already configured correctly, skip redundant edits. In the UI, select the
-input mode in the video's parameter panel before selecting the two reference images.
+If the card is already configured correctly, skip redundant edits.
 
 ## Diagnose without resubmitting
 
@@ -75,8 +74,8 @@ input mode in the video's parameter panel before selecting the two reference ima
   block. Remaining failures/unknown states may need UI handling; no generic CLI unlock exists.
 - Missing task ID, query timeout or unknown result: preserve the attempt/operation identity.
   Do not automatically create a new canvas/card to evade the blocker and resubmit paid work.
-  For diagnosis, use a separate canvas for non-generating configuration checks. A new paid
-  attempt requires checking the original result where possible and explicit user authorization.
+  Inspect the existing saved card and operation without generating. Only start another paid
+  attempt when authorized, after checking the original result.
 - Content rejection: preserve the actual upstream error. It is separate from reference
   configuration. Do not promise that changing style or model will pass review, or silently
   change the requested character/style and pay for another attempt.

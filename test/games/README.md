@@ -9,5 +9,5 @@
 | [方块消行](blocks/) | 按住左右拖动平移，下拖加速，轻点旋转，铺满整行消除 | [board.ts](blocks/src/board.ts) | [main.ts](blocks/src/main.ts) | [screen.tsx](blocks/src/screen.tsx) |
 | [数独](sudoku/)     | 选中空格后点数字或用键盘填数，完成棋盘             | [board.ts](sudoku/src/board.ts) | [main.ts](sudoku/src/main.ts) | [screen.tsx](sudoku/src/screen.tsx) |
 
-安装 Node.js 和 tsx 后，在本目录运行 `node --import=tsx --test */test/main.test.ts` 测试四个游戏的初始局面。运行游戏和 `test/verify.ts` 需要 maker-ts 与 TapTap Maker。
+安装 Node.js 和 tsx 后，在本目录运行 `node --import=tsx --test */test/main.test.ts` 测试四个游戏的初始局面。公开目录提供源码和测试。运行游戏和 `test/verify.ts` 需要完整的 TS 游戏工作区和 Maker Runtime。可从[方块消行的 Source Map 示例](https://lysander972.github.io/maker-ts/#source-map)追踪画面刷新、落点计算和碰撞判断。
 

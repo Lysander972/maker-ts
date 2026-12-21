@@ -431,6 +431,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
   assert.notEqual(guide, SdkSource.read('AGENTS.md'))
+  const upstream = 'node_modules/@taptap/maker/'
+  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
+    assert.equal(files.get('.maker/vendor/' + name), SdkSource.read(upstream + name))
+  assert.equal(files.get('.agents/skills/LICENSE'), SdkSource.read(upstream + 'LICENSE'))
+  const { version } = JSON.parse(SdkSource.read(upstream + 'package.json'))
+  for (const doc of [guide, files.get('.agents/skills/README.md')!])
+    assert.ok(doc.includes('https://www.npmjs.com/package/@taptap/maker/v/' + version))
   for (const term of ['maker-ts 工作区', 'TS 游戏工作区', 'Maker Lua 工作区']) {
     assert.ok(guide.includes(term))
     assert.ok(files.get('GLOSSARY.toml')!.includes('zh = "' + term + '"'))
@@ -446,6 +453,11 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'screenshots',
     'screenshotFrame',
     'runtime.log',
+    'typescript.log',
+    'pnpm run maker trace',
+    'pnpm run maker build --reinit',
+    'time.GetTimeStep()',
+    'UI.SetRoot',
   ])
     assert.ok(guide.includes(step))
   assert.equal(
@@ -536,6 +548,8 @@ test('game skills resolve their references and use the TS workspace for each wor
         assert.ok(files.has(posix.join(posix.dirname(path), link)), path + ' -> ' + link)
     }
     for (const legacy of [
+      'pnpm run build -- --reinit',
+      'pnpm run import -- ',
       'maker.json.cli',
       'maker_status_lite',
       '--target-dir',
@@ -561,6 +575,18 @@ test('Maker command declarations cover the embedded operations and help never di
   const help = async (...args: string[]) => {
     assert.equal(await command.run(args), 0, args.join(' '))
     return output.pop()!
+  }
+  const examples = new Set<string>()
+  for (const [file, text] of files) {
+    if (file !== 'AGENTS.md' && !(file.startsWith('.agents/skills/') && file.endsWith('.md')))
+      continue
+    // eslint-disable-next-line maker-test-regex/usage -- 提取 Markdown 里的命令名，排除选项和文件路径。
+    const names = text.matchAll(/pnpm run maker ([a-z][a-z-]*(?: [a-z][a-z-]*(?![a-z./]))*)/g)
+    for (const match of names) examples.add(match[1]!)
+  }
+  for (const example of examples) {
+    if (example === 'help') continue
+    await help(...example.split(' '), '--help')
   }
   const top = await help('help')
   assert.ok(top.includes('doctor') && top.includes('runtime refresh'))

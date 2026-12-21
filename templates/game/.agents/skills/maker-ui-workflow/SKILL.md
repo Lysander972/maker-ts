@@ -28,5 +28,5 @@ description: 在 TS 游戏工作区把设计稿、已有切图或画布交付还
 
    示例图片对应 assets/ui/shop.png。在 TS 中从 maker/ui 导入 UI，用 UI.LoadJSON(Shop, { buy }) 绑定实际回调。检查后再编译，src/pages/shop.tsx 对应 build-artifacts/assets/ui/pages/shop.ui.json。
 
-4. 运行 pnpm run typecheck、pnpm run check、pnpm test 和 pnpm run build。使用 pnpm run maker ui check --file assets/ui/pages/shop.ui.json 核对生成文件。0.0.47 的检查器会将 $开头的 TSX 事件引用报告为 UI_CALLBACK。逐项对照 TSX 参数、UI.LoadJSON 回调和实际点击结果，保留原始诊断。按[预览](../taptap-maker-local/references/preview.md)检查重叠、裁切、文字、点击和状态变化。修正落在 TSX 或 TS。
-5. 需要验往返时记录源文件差异，运行 pnpm run import -- assets/ui/pages/shop.ui.json。该命令会写回 TSX，保留 .maker/ui-references/，比较重建后的布局与资源引用。
+4. 运行 pnpm run check 和 pnpm test。绑定项目需要检查 UI JSON 时先构建，再使用 pnpm run maker ui check --file assets/ui/pages/shop.ui.json 核对生成文件。0.0.47 的检查器会将 $开头的 TSX 事件引用报告为 UI_CALLBACK。逐项对照 TSX 参数、UI.LoadJSON 回调和实际点击结果，保留原始诊断。按[预览](../taptap-maker-local/references/preview.md)检查重叠、裁切、文字、点击和状态变化。修正落在 TSX 或 TS。
+5. 需要验往返时记录源文件差异，运行 pnpm run maker import assets/ui/pages/shop.ui.json。该命令会写回 TSX，保留 .maker/ui-references/，比较重建后的布局与资源引用。

@@ -1,6 +1,6 @@
 # TS 游戏工作区技能
 
-从根目录 [AGENTS.md](../../AGENTS.md) 开始。游戏逻辑写在 src/ 的 TS 中，界面使用 TSX，文件资源放在 assets/。在根目录运行项目命令，运行 pnpm run maker help 选择任务，涉及云端的命令自动读取已有绑定。
+从根目录 [AGENTS.md](../../AGENTS.md) 开始。游戏逻辑写在 src/ 的 TS 中，界面使用 TSX，文件资源放在 assets/。在根目录运行项目命令，运行 pnpm run maker help 选择任务，本地编译、预览、验证和查帮助无需绑定。操作已绑定项目时，命令从 maker.json 读取 appId。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
 
 | 技能                                                                      | 使用场景                                |
 | ------------------------------------------------------------------------- | --------------------------------------- |
@@ -9,7 +9,7 @@
 | [taptap-maker-local](taptap-maker-local/SKILL.md)                         | 绑定、构建、预览、画布和交付            |
 | [taptap-maker-dev-kit-guide](taptap-maker-dev-kit-guide/SKILL.md)         | 定位引擎声明与项目示例                  |
 | [taptap-maker-plugin-lifecycle](taptap-maker-plugin-lifecycle/SKILL.md)   | 检查插件与独立 MCP 重复注册             |
-| [update-taptap-mcp](update-taptap-mcp/SKILL.md)                           | 升级内置 Maker 库并核对项目绑定             |
+| [update-taptap-mcp](update-taptap-mcp/SKILL.md)                           | 升级内置 Maker 库并核对项目绑定         |
 | [maker-project-check](maker-project-check/SKILL.md)                       | 检查模块、资源依赖和包体                |
 | [maker-ui-workflow](maker-ui-workflow/SKILL.md)                           | 将设计稿或切图实现为 TSX 页面           |
 | [maker-ui-bbox-workflow](maker-ui-bbox-workflow/SKILL.md)                 | 复核画布拆分、缺图和错位                |
@@ -19,5 +19,7 @@
 | [maker-scene-furniture-workflow](maker-scene-furniture-workflow/SKILL.md) | 家具拆件、摆放和入场时序                |
 | [maker-sprite-stack-workflow](maker-sprite-stack-workflow/SKILL.md)       | 四视图切片、载具与分层动画              |
 | [maker-hd2d-scene-workflow](maker-hd2d-scene-workflow/SKILL.md)           | 六层景深、雾和相机视差                  |
+
+项目内置 TapTap Team 的 [Maker CLI · @taptap/maker 0.0.47](https://www.npmjs.com/package/@taptap/maker/v/0.0.47)。Copyright (c) 2025-2026 TapTap Team。随库交付 [MIT 许可](../../.maker/vendor/LICENSE) 和[第三方声明](../../.maker/vendor/THIRD_PARTY_NOTICES.md)。
 
 前两项为本项目自有技能。其余 13 项基于 [TapTap Maker 开源技能](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills) 按本工作区调整，保留[上游许可](LICENSE)和[UI 转换许可](lua-ui-to-json/LICENSE)。
