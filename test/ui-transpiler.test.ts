@@ -153,6 +153,56 @@ test('import maps Maker assets/ui back to the matching author TSX path', async (
   }
 })
 
+// @need verification: verification-scaffold-complete
+test('Maker initialization keeps one set of agent instructions and reuses the installed project', () => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-agents-'))
+  const previous = process.cwd()
+  const target = join(root, 'build-artifacts')
+  const cli = join(root, 'maker.js')
+  try {
+    process.chdir(root)
+    mkdirSync(join(target, '.agents/skills/my-game'), { recursive: true })
+    writeFileSync(join(target, '.agents/skills/my-game/SKILL.md'), 'user')
+    writeFileSync(join(target, 'CLAUDE.md'), 'my instructions')
+    writeFileSync(
+      cli,
+      `const fs = require('node:fs')
+const args = process.argv.slice(2)
+if (args.join('|') !== ['init','--target-dir',process.cwd(),'--create','--name','Shop','--skip-confirm','--skip-mcp-install','--no-open','--json'].join('|')) process.exit(4)
+for (const name of ['.installer','.agents','.claude','.codex','.cursor','.gemini']) {
+  fs.mkdirSync(name + '/skills/ui-split', {recursive:true})
+  fs.writeFileSync(name + '/skills/ui-split/SKILL.md','official')
+}
+for (const name of ['.maker-mcp','.maker','urhox-libs']) fs.mkdirSync(name)
+fs.writeFileSync('.maker-mcp/config.json',JSON.stringify({project_id:'shop'}))
+fs.writeFileSync('.maker/ai-dev-kit-version.json','{}')
+fs.writeFileSync('AGENTS.md','Lua')
+fs.writeFileSync('CLAUDE.md','@AGENTS.md')
+console.log(JSON.stringify({step:'app',data:{app_id:'shop'}}))
+console.log(JSON.stringify({step:'dev_kit',data:{installedEntries:['skills','AGENTS.md','CLAUDE.md']}}))
+console.log(JSON.stringify({step:'done'}))`,
+    )
+    assert.equal(new MakerInitializer().run([cli, '--create', '--name', 'Shop']), 0)
+    assert.equal(existsSync(join(target, 'AGENTS.md')), false)
+    assert.equal(readFileSync(join(target, 'CLAUDE.md'), 'utf8'), 'my instructions')
+    assert.equal(readFileSync(join(target, '.agents/skills/my-game/SKILL.md'), 'utf8'), 'user')
+    assert.equal(
+      readFileSync(join(target, '.installer/skills/ui-split/SKILL.md'), 'utf8'),
+      'official',
+    )
+    for (const client of ['.agents', '.claude', '.codex', '.cursor', '.gemini'])
+      assert.equal(existsSync(join(target, client, 'skills/ui-split')), false)
+    writeFileSync(cli, 'process.exit(5)')
+    assert.equal(new MakerInitializer().run([]), 0)
+    writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'other' }))
+    assert.equal(new MakerInitializer().run([]), 1)
+  } finally {
+    process.chdir(previous)
+    AuthorWorkspace.close(root)
+  }
+})
+
+// @need verification: verification-tsx-ui-json-roundtrip
 test('Maker initialization creates its fixed target and stores binding only after success', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-init-'))
   const previous = process.cwd()

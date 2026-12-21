@@ -556,7 +556,7 @@ maker-ts 工具链需求基线
 
 
    Comment:
-   2026-12-17 检查的事实快照记录了 Maker MCP 0.0.46 和 Lua LSP 0.22.2。在运行时需求依赖平台特定事实前，应重新核实这些事实。
+   2026-12-21 核对的本机版本为 Maker CLI / MCP 0.0.47、dev-kit 20261211-031648 和 Lua LSP 0.22.2。在运行时需求依赖平台特定事实前，应重新核实这些事实。
 
 .. design:: 运行时依赖与原生能力审计
    :id: dsn-maker-runtime-dependency-audit-1
@@ -797,6 +797,8 @@ Maker 声明与自包含初始化
 
    游戏工作区的 AGENTS.md 应指明视觉反馈的位置和查看方法，现有小游戏案例同步使用这份指南。
 
+   TS 游戏工作区应直接提供 Maker 官方开源仓库的 Skills。保留上游原文基线，逐项按 TS 游戏工作区的使用场景调整。调用官方 CLI 时避免重复生成 Skills 和 Agent 配置。
+
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
    :status: active
@@ -805,6 +807,8 @@ Maker 声明与自包含初始化
    沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、官方初始化、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
+
+   新建项目和示例从同一模板获得官方技能。技能在外层发现，游戏源码和资源由外层维护，官方工具在内层运行。重复使用已有绑定时避免重复安装。保留已有项目和用户配置。
 
    模板和初始化后的项目都要检查编辑器自动发现的配置，覆盖 SDK、工具、测试和示例。游戏源码保持独立的 Maker 类型环境。
 
@@ -821,6 +825,10 @@ Maker 声明与自包含初始化
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
+   以 taptap/instant-games-open-mcp 提交 93b98894bdbe0b37e922756bf0c593bc4a26bdd1 的 skills/ 为基线。将 13 个技能的说明、参考文档、配置数据与许可按原目录交付到 .agents/skills/。可执行工具使用官方发行物，游戏工程不引入独立 Lua 示例和第三方实现脚本。逐项核对项目入口、资源归属、构建与验证步骤。
+
+   官方 0.0.47 的 init 总会准备 dev-kit。沿用 --skip-mcp-install 和 --no-open，已有完整绑定时复用。以官方安装结果和安装前目录内容区分新生成的 Agent 文件与已有文件，只清理本次安装产生的冗余入口。
+
    Maker 在启动前拒绝预览时，保留本次运行目录，显示 result.json 中的原始错误和证据位置，避免读取未生成的运行时信息。
 
 .. implementation:: 作者项目模板及生成流水线
@@ -830,6 +838,8 @@ Maker 声明与自包含初始化
 
    src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件及检查器。src/sdk 生成签名、运算符类型和手册。 初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml。
 
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料。templates/game/.maker/initialize.ts 管理绑定复用和官方安装产生的内层 Agent 入口。
+
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
    :status: approved
@@ -838,6 +848,8 @@ Maker 声明与自包含初始化
    test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
    脚手架测试核对视觉反馈指引中的预览命令、运行目录和截图索引。
+
+   test/sdk.test.ts 独立核对技能清单、内容和场景指引。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、内层生成文件去重以及用户文件保留。
 
    按源码所在目录自动查找 TypeScript 项目，检查模板和新建项目的文件归属、语法及类型诊断，核对全仓 TS、TSX 文件覆盖范围。
 
@@ -955,7 +967,7 @@ UI 双向转换
    :status: approved
    :implements: interpretation-tsx-ui-json-lossless
 
-   Maker CLI 0.0.46 的 runInit 和 resolveProjectSelection 接受互斥的 ``--create --name`` 和 ``--app-id``。生成项目的 ``maker-init`` 将选择写入外层 ``maker.json``，成功后以官方返回的 appId 固定绑定。复用时只传 ID。固定传入 ``--target-dir``、``--no-open``、``--skip-confirm``、``--skip-mcp-install`` 和 ``--json``，避免启动工作台、登录回调和 IDE 安装。普通 build 仅做本地投影。 需要重新初始化时，从外层配置恢复绑定和目标参数。以目标目录外的文件快照、进程工作目录、实参及窗口行为验证执行边界，覆盖目标目录重定向到区外的情况。
+   Maker CLI 0.0.47 的 runInit 和 resolveProjectSelection 接受互斥的 ``--create --name`` 和 ``--app-id``。生成项目的 ``maker-init`` 将选择写入外层 ``maker.json``，成功后以官方返回的 appId 固定绑定。复用时只传 ID。固定传入 ``--target-dir``、``--no-open``、``--skip-confirm``、``--skip-mcp-install`` 和 ``--json``，避免启动工作台、登录回调和 IDE 安装。普通 build 仅做本地投影。 需要重新初始化时，从外层配置恢复绑定和目标参数。以目标目录外的文件快照、进程工作目录、实参及窗口行为验证执行边界，覆盖目标目录重定向到区外的情况。
 
    为受支持的 TSX 静态标签层级和 `.ui.json` 结构固定字段、元素、层级及静态内容映射。按 UI 1.1.0 的 UILoader.lua 将标签对应 type，支持合法标识符表示的自定义组件，静态属性平铺，成对标签保留有序 children 数组，自闭合省略 children。根据 TypeScript 解析出的页面模块生成静态 UI 引用，引用路径与产物路径共用同一映射。反向生成可导入的 TSX 模块。验证两个方向的往返，比较节点类型、属性值及类型、层级、顺序和空子节点列表的存在性。文档内显式 ID 唯一。反向转换将指定 UI 文件映射回对应源码路径，往返验证检查契约内信息无损保留。输入按语法及结构规则判定，非法输入拒绝。
 
