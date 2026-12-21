@@ -82,52 +82,38 @@ test('roblox-ts and maker-ts show the source example and each platform output', 
 })
 
 // @need verification: verification-public-site
-test('the research section quotes completion Pass@1 by language and task', () => {
+test('the research section dates the study and model and labels the relative Pass@1 figures', () => {
   const page = readFileSync('docs/index.html', 'utf8')
   const section = page.split('id="research">')[1]!.split('</section>')[0]!
-  const tables = section
-    .split('<tbody>')
+  const text = section
+    .split('\n')
+    .map((line) => line.trim())
+    .join(' ')
+  for (const label of [
+    '2026 年 12 月 14 日',
+    '2026 年 3 月 2 日发布的 Qwen3.5-9B',
+    '151 道 HumanEval',
+    'Pass@1',
+    'Python',
+    '估读',
+  ])
+    assert.ok(text.includes(label), label)
+  const columns = section
+    .split('<th scope="col">')
     .slice(1)
-    .map((table) =>
-      table
-        .split('</tbody>')[0]!
-        .split('<tr>')
-        .slice(1)
-        .map((row) =>
-          row
-            .split('<td>')
-            .slice(1)
-            .map((field) => field.split('</td>')[0]!.trim()),
-        ),
-    )
-  assert.deepEqual(tables, [
-    [
-      ['CodeLlama-Instruct', '27.5%', '20.0%'],
-      ['CodeQwen1.5-Chat', '56.3%', '51.3%'],
-      ['Magicoder-S-DS', '62.5%', '57.5%'],
-      ['MCoder', '60.0%', '56.3%'],
-    ],
-    [
-      ['DeepSeekCoder 1.3B', '27.4%', '19.2%'],
-      ['StableCode 3B', '29.6%', '17.1%'],
-      ['StarCoderBase 3B', '22.8%', '18.0%'],
-      ['StarCoder2 3B', '34.4%', '28.0%'],
-    ],
-  ])
-  for (const table of section.split('<table').slice(1)) {
-    const header = table.split('</thead>')[0]!
-    assert.ok(header.includes('Pass@1'))
-    assert.ok(header.includes('>TypeScript</th>') && header.includes('>Lua</th>'))
-    assert.ok(header.indexOf('>TypeScript</th>') < header.indexOf('>Lua</th>'))
-  }
+    .map((part) => part.split('</th>')[0])
+  const values = section
+    .split('<td>')
+    .slice(1)
+    .map((part) => part.split('</td>')[0])
+  assert.deepEqual(columns, ['任务', 'TypeScript', 'Lua'])
+  assert.deepEqual(values, ['补全函数体', '约 1.06 倍', '约 0.73 倍'])
   for (const source of [
-    '2406.07436#page=7',
-    '2402.19173#page=24',
-    '2410.14766#page=12',
-    '2402.19173#page=5',
-    '2612.22722#page=5',
+    'html/2612.22722v1#S4.F1',
+    'html/2612.22722v1#S4.F2',
+    'pdf/2610.22019v1#page=15',
   ])
-    assert.ok(section.includes('https://arxiv.org/pdf/' + source))
+    assert.ok(section.includes('https://arxiv.org/' + source))
 })
 
 // @need verification: verification-public-site
