@@ -25,9 +25,9 @@ TSX 用 `onClick={purchase}` 引用购买函数，编辑器可以跨文件查找
 
 ## 从源码到 Maker 游戏
 
-maker-ts 用于新建游戏项目。AI 在 TS 游戏工作区编写 TypeScript 和 TSX，构建后生成 Lua 脚本和 UI JSON，写入 `build-artifacts/` 下的 Maker Lua 工作区。类型声明和 API 手册来自内置 SDK 快照。初始化 Maker 工程、验证、预览和上传由官方 Maker CLI 完成。
+maker-ts 用于新建游戏项目。AI 在 TS 游戏工作区编写 TypeScript 和 TSX，构建后生成 Lua 脚本和 UI JSON，写入 `build-artifacts/` 下的 Maker Lua 工作区。类型声明和 API 手册来自内置 SDK 快照。项目自带 Maker 命令，AI 可以在游戏根目录完成绑定、界面检查、素材生成、验证、预览和上传。
 
-运行报错时，用脚本旁的 `.lua.map` 查找对应的 TypeScript 文件和行号。反向转译仅用于验证界面。把商店的 `shop.ui.json` 导回 TSX 再构建，前后两份 JSON 逐字节一致。
+运行报错时，CLI 自动把脚本栈映射回 TypeScript 文件和行号。运行目录中的 `typescript.log` 保留定位结果。反向转译仅用于验证界面。把商店的 `shop.ui.json` 导回 TSX 再构建，前后两份 JSON 逐字节一致。
 
 ## AI 编程与训练语料
 
