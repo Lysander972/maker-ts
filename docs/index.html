@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="./maker-ts.svg" />
     <meta
       name="description"
-      content="用 TypeScript 与 TSX 为 TapTap Maker 开发游戏。从商店按钮排错到混合支付，对照 AI 编写的 TS 与原生 Lua，再看资源裁剪和图片压缩怎样缩小游戏包体。"
+      content="用 TypeScript 与 TSX 为 TapTap Maker 开发游戏。看 AI 怎样在一个工作区里检查事件、验证玩法，用 Source Map 从运行日志追到源码。"
     />
     <title>maker-ts · 用 TypeScript 和 TSX 开发 TapTap Maker 游戏</title>
     <style>
@@ -896,6 +896,95 @@
           font-size: clamp(12px, 3.25vw, 15px);
         }
       }
+      .stack-map {
+        display: grid;
+        grid-template-columns: minmax(260px, 37%) minmax(0, 1fr);
+        margin: 24px 0;
+        padding: 12px;
+        gap: 4px 12px;
+        border-radius: 18px;
+        background: var(--ink);
+        color: white;
+      }
+      .stack-map input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .stack-map label {
+        grid-column: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        font:
+          15px/1.5 Consolas,
+          monospace;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+        border-radius: 9px;
+      }
+      .stack-map label:hover {
+        background: #28457a;
+      }
+      .stack-map input:checked + label {
+        background: var(--gold);
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .stack-map input:checked + label::after {
+        content: '→';
+        margin-left: auto;
+      }
+      .stack-map input:focus-visible + label {
+        outline: 3px solid white;
+      }
+      .stack-map div {
+        display: none;
+        grid-column: 2;
+        grid-row: 1 / 5;
+        background: white;
+        color: var(--ink);
+        border-radius: 10px;
+        padding: clamp(16px, 3vw, 32px);
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+      }
+      .stack-map input:checked + label + div {
+        display: block;
+      }
+      .stack-map b {
+        display: block;
+        font:
+          bold 19px/1.5 Consolas,
+          monospace;
+        color: var(--blue);
+      }
+      .stack-map div code {
+        display: block;
+        margin: 12px 0;
+        color: var(--good);
+        background: #e7f6f0;
+        padding: 10px;
+        white-space: pre-wrap;
+      }
+      @media (max-width: 760px) {
+        .stack-map {
+          display: block;
+          padding: 8px;
+        }
+        .stack-map label {
+          padding: 12px 8px;
+          font-size: 14px;
+        }
+        .stack-map input:checked + label::after {
+          content: '↓';
+        }
+        .stack-map div {
+          margin: 5px 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1008,7 +1097,12 @@
           <b>检查并编译</b>事件名或参数不匹配时，诊断会指向源码。检查通过后，逻辑生成 Lua，布局生成
           UI JSON。
         </li>
-        <li><b>验证玩法</b>用官方 CLI 启动 Maker Runtime，通过截图、日志和断言核对购买结果。</li>
+        <li>
+          <b>验证玩法</b>用<a href="#workspace">项目命令</a>启动 Maker Runtime，核对截图和断言，从<a
+            href="#source-map"
+            >调用栈追到源码</a
+          >。
+        </li>
       </ol>
       <section class="story" id="binding">
         <div class="chapter-title"><span>简单案例</span>按钮排错</div>
@@ -1735,6 +1829,103 @@ Shop.__index = Shop
           <strong>验证第三次点击。</strong>库存设为 3，金币和券都设为
           0。从商店和活动页各领一次，再回商店领取。前两次应成功，第三次应提示已限购，库存还剩 1 件。
         </p>
+        <h3 id="workspace">改完代码，AI 怎样把游戏跑起来？</h3>
+        <p>
+          你可以在熟悉的编辑器里交给 AI 一个 TS 游戏工作区。它能读项目自带的 API 手册和 Skills，
+          用类型声明查找引用，改 TS 玩法与 TSX 界面，再用同一个入口检查代码、运行游戏和核对截图。
+          生成的 Lua 和 UI JSON 留在 <code>build-artifacts/</code>，下次修改仍从源码开始。
+        </p>
+        <dl>
+          <div>
+            <dt>构建时打包</dt>
+            <dd>
+              maker-ts 将官方 Maker CLI
+              的项目、画布、认证和预览功能作为库打包。项目可离线编译，官方游戏引擎按需安装。
+            </dd>
+          </div>
+          <div>
+            <dt>一个入口调度</dt>
+            <dd>
+              命令行和工作台共用命令声明，在当前进程直接调用内置库。无需全局安装官方 CLI、另启 MCP
+              服务或重复注册编辑器插件。 绑定只保存项目
+              ID。启动、刷新预览和提交远端构建前先编译，类型错误会阻止后续操作。
+            </dd>
+          </div>
+          <div>
+            <dt>同一份产物试玩</dt>
+            <dd>
+              桌面预览直接读取编译目录，Web
+              预览把同一份文件装入引擎内存。用断言检查是否真的扣款，用截图核对玩家看到的余额。远端构建按需单独提交。
+            </dd>
+          </div>
+        </dl>
+        <p>
+          <a href="https://www.npmjs.com/package/@taptap/maker/v/0.0.47"
+            >Maker CLI · @taptap/maker 0.0.47</a
+          >
+          ·
+          <a href="https://github.com/taptap/instant-games-open-mcp/tree/main/packages/maker"
+            >上游源码</a
+          >
+          · <a href="./maker-cli-license.txt">MIT 许可原文</a><br />Copyright (c) 2025-2026 TapTap
+          Team
+        </p>
+        <h3 id="source-map">落点画错了，从哪一行查起？</h3>
+        <p id="stack-title">
+          方块消行每次刷新画面，都会预测方块能落到哪一行。下面用一次实际构建的行号组合了示例调用栈。
+          选择一个运行时位置，查看 Source Map 对应的源码和排查思路。
+        </p>
+        <div class="stack-map" role="radiogroup" aria-labelledby="stack-title">
+          <input type="radio" name="frame" id="frame-0" aria-describedby="source-0" checked />
+          <label for="frame-0">scripts/board.lua:320</label>
+          <div id="source-0">
+            <b>src/board.ts:38:5</b><code>return shape.every(</code>Board.fits
+            逐格检查当前形状。若落点穿过障碍，先查格子是否越界、棋盘对应位置是否为空。
+          </div>
+          <input type="radio" name="frame" id="frame-1" aria-describedby="source-1" />
+          <label for="frame-1">scripts/board.lua:327:11</label>
+          <div id="source-1">
+            <b>src/board.ts:45:12</b
+            ><code>while (this.fits(this.x, row + 1, this.shape)) row++</code>Board.landing
+            每次多试一行，在第一次放不下时停住。保留原日志的第 11 列，才能定位到这次调用。
+          </div>
+          <input type="radio" name="frame" id="frame-2" aria-describedby="source-2" />
+          <label for="frame-2">scripts/main.lua:172</label>
+          <div id="source-2">
+            <b>src/main.ts:111:13</b><code>const landing: number[] = board.landing()</code>paint
+            用返回的格子画落点。如果计算正确，接着查绘制时哪些格子允许显示阴影。
+          </div>
+          <input type="radio" name="frame" id="frame-3" aria-describedby="source-3" />
+          <label for="frame-3">engine.lua:3</label>
+          <div id="source-3">
+            <b>engine.lua:3</b
+            >引擎帧没有对应的游戏源码，保留原始位置。回到上面的业务帧，检查游戏交给引擎的数据。
+          </div>
+        </div>
+        <p>
+          从栈顶往下查，<code>fits</code> 判断能否放下，<code>landing</code> 计算落点，<code
+            >paint</code
+          >
+          画出阴影。
+          <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/blocks/src"
+            >查看方块消行源码 ↗</a
+          >
+        </p>
+        <details>
+          <summary>在自己的游戏里追踪调用栈</summary>
+          <p>
+            查看本次验证目录中的 <code>typescript.log</code>，方括号里是原始脚本位置。用
+            <code>runtime.log</code> 对照完整日志。交互试玩用
+            <code>pnpm run maker runtime logs</code>。
+          </p>
+          <pre><code>pnpm run maker trace scripts/board.lua:327:11</code></pre>
+          <p>
+            将参数换成自己的位置。多行栈可在游戏根目录用
+            <code>node bin/maker-ts.ts trace "$stack"</code> 传入，保留原始换行。命令读取同次构建的
+            Lua 和 <code>.lua.map</code>。 调用顺序来自日志，映射补上 TS
+            文件、行和列。未匹配的帧保持原样。重新构建后，查旧问题用当次保存的日志和证据。
+          </p>
+        </details>
         <h3 id="roblox-ts">Roblox 里的同类案例</h3>
         <p>
           在 <a href="https://roblox-ts.com/">roblox-ts 的熔岩示例</a>中，角色碰到熔岩会受到 100

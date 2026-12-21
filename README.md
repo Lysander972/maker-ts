@@ -23,11 +23,40 @@ TSX 用 `onClick={purchase}` 引用购买函数，编辑器可以跨文件查找
 
 复活时，`SetWorldPosition` 要求传入 `Vector3`。只传横坐标会触发类型错误。出生地和存档点都是 `Vector3`，角色是否回到正确的位置要靠玩法测试验证。
 
-## 从源码到 Maker 游戏
+## 在一个项目里写、跑、查
 
-maker-ts 用于新建游戏项目。AI 在 TS 游戏工作区编写 TypeScript 和 TSX，构建后生成 Lua 脚本和 UI JSON，写入 `build-artifacts/` 下的 Maker Lua 工作区。类型声明和 API 手册来自内置 SDK 快照。项目自带 Maker 命令，AI 可以在游戏根目录完成绑定、界面检查、素材生成、验证、预览和上传。
+AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Maker API、查找事件引用。项目自带 SDK 快照、API 手册、Skills 和验收规则。你可以让 AI 在同一项目里复现问题、改源码、跑断言，再给出修改前后的截图。
 
-运行报错时，CLI 自动把脚本栈映射回 TypeScript 文件和行号。运行目录中的 `typescript.log` 保留定位结果。反向转译仅用于验证界面。把商店的 `shop.ui.json` 导回 TSX 再构建，前后两份 JSON 逐字节一致。
+| 改动         | maker-ts 做什么                           | 你可以核对什么                     |
+| ------------ | ----------------------------------------- | ---------------------------------- |
+| 调整复活位置 | 检查 TypeScript 并编译为 Lua              | 存档点和出生地两种情况下的实际落点 |
+| 调整商店按钮 | 把 TSX 编译为 Maker UI JSON，检查事件绑定 | 点击后的余额、按钮状态和窄屏截图   |
+| 替换图片     | 按配置裁剪、压缩并复制资源                | 资源报告和实际画面                 |
+
+只维护 TS、TSX 和原始资源。`build-artifacts/` 下的 Maker Lua 工作区接收编译产物。界面反向导入仅用于验证 TSX 和 UI JSON 往返一致。
+
+**命令行和工作台共用一套命令。** maker-ts 构建时把 Maker CLI 中的项目、画布、云服务与预览函数打包为库，执行时在当前进程直接调用。游戏项目无需全局安装官方 CLI、启动独立 MCP 服务或向编辑器注册插件。绑定只记录项目 ID，Skills 和协作指南只在外层维护一份。
+
+本地构建可离线完成。运行游戏时按需安装官方 Maker Runtime。桌面引擎读取编译目录，Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
+
+## 从运行日志找到出错的 TypeScript
+
+[方块消行的调用栈演示](https://lysander972.github.io/maker-ts/#source-map)用一次实际构建的行号组合了一段示例栈。画面刷新时，`paint` 调用 `Board.landing` 预判落点，后者逐行调用 `Board.fits` 判断能否继续下落。沿日志从上往下读，就能从判断条件追到调用它的画面代码。
+
+```text
+src/board.ts:38:5 [scripts/board.lua:320]
+src/board.ts:45:12 [scripts/board.lua:327:11]
+src/main.ts:111:13 [scripts/main.lua:172]
+engine.lua:3
+```
+
+Source Map 将每个已记录的脚本位置换回源码文件、行、列，方括号里保留原始位置。引擎帧原样显示。先查最上面的业务帧，再沿调用者检查输入，修复 TS 后重跑相同场景。
+
+## 上游组件与许可
+
+maker-ts 使用 TapTap Team 的 [Maker CLI · @taptap/maker 0.0.47](https://www.npmjs.com/package/@taptap/maker/v/0.0.47)（官方命令 `taptap-maker`），并针对工作区调整了启动、调度和预览方式。[上游源码](https://github.com/taptap/instant-games-open-mcp/tree/main/packages/maker) · [MIT 许可原文](https://lysander972.github.io/maker-ts/maker-cli-license.txt)
+
+Copyright (c) 2025-2026 TapTap Team。该许可适用于上游 Maker CLI 及其在项目中使用的代码。随库交付的 `.maker/vendor/LICENSE` 和 `.maker/vendor/THIRD_PARTY_NOTICES.md` 保留版权与第三方声明。改编的 [13 个上游 Skills](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills) 随附各自的许可。
 
 ## AI 编程与训练语料
 
@@ -39,7 +68,7 @@ maker-ts 用于新建游戏项目。AI 在 TS 游戏工作区编写 TypeScript �
 
 **修改已有代码时，哪种语言更快？** 两组 MiniGit 实验都让 AI 为已有实现增加 6 条命令。两种语言均通过全部测试，平均耗时如下。
 
-| 编程工具与模型 | 每种语言的重复次数 | TypeScript | Lua |
-| --- | ---: | ---: | ---: |
-| [Claude Code · Opus 4.6](https://github.com/mame/ai-coding-lang-bench/blob/main/results/report.md) | 20 | 63.1 ± 17.8 秒 | 47.2 ± 5.2 秒 |
-| [Codex · GPT-5.4](https://github.com/banteg/minigit-bench/blob/main/results/report.md) | 3 | 51.1 ± 10.5 秒 | 69.9 ± 29.9 秒 |
+| 编程工具与模型                                                                                     | 每种语言的重复次数 |     TypeScript |            Lua |
+| -------------------------------------------------------------------------------------------------- | -----------------: | -------------: | -------------: |
+| [Claude Code · Opus 4.6](https://github.com/mame/ai-coding-lang-bench/blob/main/results/report.md) |                 20 | 63.1 ± 17.8 秒 |  47.2 ± 5.2 秒 |
+| [Codex · GPT-5.4](https://github.com/banteg/minigit-bench/blob/main/results/report.md)             |                  3 | 51.1 ± 10.5 秒 | 69.9 ± 29.9 秒 |
