@@ -117,6 +117,46 @@ test('the research section dates the study and model and labels the relative Pas
 })
 
 // @need verification: verification-public-site
+test('both chapter menus end with the asset optimization chapter', () => {
+  const html = readFileSync('docs/index.html', 'utf8')
+  const chapters = ['binding', 'store', 'benefits', 'research', 'extensions']
+  const menus = html
+    .split('<nav ')
+    .slice(1)
+    .map((part) => part.split('</nav>')[0]!)
+  assert.equal(menus.length, 2)
+  for (const menu of menus)
+    assert.deepEqual(
+      menu
+        .split('<a href="#')
+        .slice(1)
+        .map((item) => item.split('"')[0]),
+      chapters,
+    )
+  const stories = html
+    .split('<section ')
+    .slice(1)
+    .map((section) => section.split('</section>')[0]!)
+  assert.deepEqual(
+    stories
+      .filter((section) => section.includes('class="chapter-title"'))
+      .map((section) => section.split('id="')[1]!.split('"')[0]),
+    chapters,
+  )
+  const last = stories.at(-1)!
+  for (const label of [
+    '更多的扩展',
+    '资源裁剪',
+    '图片压缩',
+    'Maker Lua 工作区',
+    'localBytes',
+    '临时内存',
+    '纹理格式',
+  ])
+    assert.ok(last.includes(label), label)
+})
+
+// @need verification: verification-public-site
 test('before, failed click and fixed click have distinct Runtime captures', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const frames = html
