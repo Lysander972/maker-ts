@@ -898,7 +898,7 @@
         <a href="#binding"><span>简单案例</span>按钮排错</a>
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
-        <a href="#research"><span>高资源语言</span>编辑实测</a>
+        <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
       </nav>
       <a href="./games.html">游戏案例</a>
       <a href="https://github.com/Lysander972/maker-ts#readme">GitHub ↗</a>
@@ -908,7 +908,7 @@
         <a href="#binding"><span>简单案例</span>按钮排错</a>
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
-        <a href="#research"><span>高资源语言</span>编辑实测</a>
+        <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
       </div>
       <a class="step" id="previous" aria-label="上一章" href="#top">↑<span> 上一章</span></a>
       <a class="step" id="next" aria-label="下一章" href="#binding"><span>下一章 </span>↓</a>
@@ -1749,89 +1749,235 @@ Shop.__index = Shop
         </dl>
       </section>
       <section class="story" id="research">
-        <div class="chapter-title"><span>高资源语言</span>编辑实测</div>
+        <div class="chapter-title"><span>高资源语言</span>TS 与 Lua</div>
         <div class="reading">
-          <h2>AI 修改已有代码，写入后有多少能通过语法检查？</h2>
+          <h2>同一次改动，TypeScript 和 Lua 的语法通过率有差别吗？</h2>
           <p>
-            我们复算了
-            <a
-              href="https://evilmartians.com/chronicles/type-errors-cost-our-coding-agents-under-one-percent-of-their-time"
-              >Evil Martians 2026 年 11 月的实验记录</a
-            >。 Claude Opus 5.5 在 6 个开源项目中处理了 25 个修复任务。<strong
-              >283 次编辑写入后，完整文件都通过了语法检查。</strong
-            >其中包括每轮任务的首次写入。
+            <a href="https://arxiv.org/pdf/2208.08227#page=4">MultiPL-E 表 1</a>按使用频率把
+            TypeScript 列入高频组（High），Lua 列入小众组（Niche）。
+            <a href="https://arxiv.org/html/2604.00239v1#A1.T4">Raihan 等人 2026 年统计的公开语料</a
+            >包含 2,385 万个 TypeScript 文件和 235 万个 Lua 文件，前者约为后者的
+            <strong>10.2 倍</strong>。
+          </p>
+          <p>
+            我们从游戏配装工具 <a href="https://github.com/huacnlee/pobt">POBT</a> 中选出 15
+            次同时修改两种语言的提交，都有 Claude Opus 5.5
+            共同署名。逐份解析提交后的完整源码，<strong>两种语言的语法通过率都是 100%。</strong>
           </p>
           <table class="ledger cases">
             <caption>
-              通过语法检查的次数 / 成功写入次数
+              同一批提交中修改过的源文件
             </caption>
             <thead>
               <tr>
                 <th scope="col">语言</th>
                 <th scope="col">语法通过率</th>
-                <th scope="col">每轮首次</th>
-                <th scope="col">全部编辑</th>
+                <th scope="col">通过 / 总数</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>TypeScript</td>
                 <td>100%</td>
-                <td>78 / 78</td>
-                <td>150 / 150</td>
+                <td>35 / 35</td>
               </tr>
               <tr>
-                <td>JavaScript</td>
+                <td>Lua</td>
                 <td>100%</td>
-                <td>72 / 72</td>
-                <td>133 / 133</td>
+                <td>27 / 27</td>
               </tr>
             </tbody>
           </table>
           <p>
-            <a href="https://arxiv.org/html/2604.00239v1#S4.T3">Raihan 等人（2026，表 3）</a
-            >按公开代码语料量划分语言。JavaScript 排第 2，TypeScript 排第 8，都属于高资源语言。
-          </p>
-          <h3>语法通过后，为什么还要检查类型？</h3>
-          <p>
-            看
-            <a
-              href="https://github.com/irinanazarova/coding-agents-myths/blob/53dcc9f50b20d24a7b67d79e104356a5f06ffb9a/static-typing/claude-code-lsp/runs/full-a2/nolsp-edit/babel__babel-14532/projects/-testbed/e5ea1875-2572-42e4-b05a-e32044e58a7c.jsonl#L72-L82"
-              >Babel 的两次编辑</a
-            >。AI 先在判断条件里调用
-            <code>isUpdateExpression</code
-            >，下一步才补上导入。两个版本语法都正确，第一版却找不到这个函数。
-          </p>
-          <p class="takeaway">
-            <a href="#layout">商店按钮</a>也是同一个道理。<code>purchsae</code>
-            是合法的标识符。TypeScript 检查它指向哪个函数时，才会提示你改成 <code>purchase</code>。
+            例如，<a
+              href="https://github.com/huacnlee/pobt/commit/687e0eb7c6ce5a739eb95dd70246944eff1318a3"
+              >12 月 19 日的配装导入改动</a
+            >同时修改了 <code>session.ts</code> 和
+            <code>loadouts.lua</code
+            >。两个文件提交时都能解析。提交记录看不到编辑过程中修正过几次语法错误。
           </p>
           <details class="evidence">
-            <summary>查看原始记录与复算方法</summary>
+            <summary>查看 15 次提交和检查方法</summary>
             <p>
-              <a
-                href="https://github.com/irinanazarova/coding-agents-myths/tree/53dcc9f50b20d24a7b67d79e104356a5f06ffb9a/static-typing/claude-code-lsp"
-                >Claude Code 2.1.330 实验记录</a
-              >中， <code>nolsp-edit</code> 和
-              <code>lsp-edit</code> 两组分别关闭、开启语言服务。每题每组跑 3 次，TypeScript 13
-              题，JavaScript 12 题。
+              2026 年 11 月 1 日至 12 月 19 日，POBT 有 210 条由 Claude Opus 5.5
+              共同署名的非合并提交。保留同时修改 <code>src/</code> 下已有 <code>.ts</code> 和
+              <code>ext/pobt-native/src/</code> 下已有 <code>.lua</code> 的提交，排除测试目录和
+              <code>.d.ts</code>。
             </p>
             <p>
-              我们按任务的起始提交和会话记录，逐次还原 <code>src/</code> 或
-              <code>lib/</code> 中已有源码的 <code>Edit</code> 操作，排除测试文件和新建文件。两次
-              TypeScript 请求在写入前被拒绝，一次匹配到两处文本，一次参数无效。
+              TypeScript 用 6.0.2 版编译器的 <code>getSyntacticDiagnostics</code> 检查。Lua 用
+              <code>luaparse</code> 0.3.1 按 Lua 5.3 语法解析。每个文件在每次提交中只计一次。
             </p>
-            <p>
-              TypeScript 用 6.0.2 版编译器的 <code>getSyntacticDiagnostics</code>。JavaScript 用
-              Prettier 3.9.10 内置的 Babel 解析器，带 <code>@flow</code> 的文件启用 Flow。
-            </p>
-            <ul>
-              <li>TypeScript 共 150 次，Vue 91 次、Babel 31 次、Docusaurus 28 次。</li>
-              <li>
-                JavaScript 共 133 次，Axios 78 次、three.js 37 次、Immutable.js 12 次、Babel 6 次。
-              </li>
-            </ul>
+            <table class="ledger cases">
+              <caption>
+                各次提交修改的源文件数
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">日期和提交</th>
+                  <th scope="col">TypeScript</th>
+                  <th scope="col">Lua</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/687e0eb7c6ce5a739eb95dd70246944eff1318a3"
+                      >12-19 · 687e0eb</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/e3a4e2dfa4de096f61b14e8a496640d9a0658fe9"
+                      >12-19 · e3a4e2d</a
+                    >
+                  </td>
+                  <td>5</td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/cce17c8980cfb94964f54ea0e814e9c5a410ff63"
+                      >12-19 · cce17c8</a
+                    >
+                  </td>
+                  <td>5</td>
+                  <td>5</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/724ec86c7a139e9a1f2a7fe20634f74537eab08e"
+                      >12-14 · 724ec86</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/f46a08570015b1702f1ecdf97be6b58405e33971"
+                      >12-13 · f46a085</a
+                    >
+                  </td>
+                  <td>3</td>
+                  <td>4</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/7c20db0e7e9b2eb6899ae3628b85d5cc19f34e5f"
+                      >12-12 · 7c20db0</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/90e956dae56c7823d23fdceef7fa3dc534025b38"
+                      >12-12 · 90e956d</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/392f71e51312c4bfcfcf48f1e8600dbbfebf5f43"
+                      >12-09 · 392f71e</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/ce0dca53b235d984fd8a799f62f29469be6cf280"
+                      >12-06 · ce0dca5</a
+                    >
+                  </td>
+                  <td>3</td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/b132a3157b298ea72fa833994b4b90c41e6d680b"
+                      >12-06 · b132a31</a
+                    >
+                  </td>
+                  <td>2</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/7d6b14b1dd34276e03b715a2b16becbfa9d4cd08"
+                      >12-02 · 7d6b14b</a
+                    >
+                  </td>
+                  <td>6</td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/47bac478c4afd05025c406c4657e21527108c60f"
+                      >11-29 · 47bac47</a
+                    >
+                  </td>
+                  <td>2</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/864d5a484838c58c1deebd4d12f0d55ca1ebe754"
+                      >11-29 · 864d5a4</a
+                    >
+                  </td>
+                  <td>2</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/5910135b442eabf34623605cd7319c28b9521b01"
+                      >11-24 · 5910135</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+                <tr>
+                  <td>
+                    <a
+                      href="https://github.com/huacnlee/pobt/commit/58f87b411e86b996886cfbb5ffa832673bdb491b"
+                      >11-24 · 58f87b4</a
+                    >
+                  </td>
+                  <td>1</td>
+                  <td>1</td>
+                </tr>
+              </tbody>
+            </table>
           </details>
+          <p class="takeaway">
+            <a href="#layout">商店按钮</a>展示了语法检查之后的区别。把 <code>purchase</code> 拼成
+            <code>purchsae</code>，两边的语法都合法。TypeScript 会在编辑时指出未声明的名字，Maker 的
+            JSON 加载器会跳过找不到的回调。
+          </p>
         </div>
       </section>
       <a class="cases-link" href="./games.html">
