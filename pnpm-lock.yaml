@@ -17,6 +17,9 @@ importers:
       '@eslint-community/eslint-utils':
         specifier: 4.10.1
         version: 4.10.1(eslint@10.10.0)
+      '@taptap/maker':
+        specifier: 0.0.47
+        version: 0.0.47
       '@types/esquery':
         specifier: 1.5.4
         version: 1.5.4
@@ -75,6 +78,9 @@ importers:
       bundle-require:
         specifier: 5.1.0
         version: 5.1.0(esbuild@0.28.1)
+      esbuild:
+        specifier: 0.28.1
+        version: 0.28.1
       luaparse:
         specifier: 0.3.1
         version: 0.3.1
@@ -616,6 +622,11 @@ packages:
 
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284':
     resolution: {integrity: sha512-ruk3blMs9BE9RNSp9LPpWZAIjxJmq4Cp00E3cELIHz7Kym3WxdWGRlKOMYLRQ5tJg/de7jN5AtEElY3bGIfTcw==}
+
+  '@taptap/maker@0.0.47':
+    resolution: {integrity: sha512-kEmzfSCFQAzFpf/u8eCIQDX8YD6miH6Jlv4du/IHgjjoMSzS393sKyzRhHe5msRhDAAYXO9gmeKwy69CZhU3Hg==}
+    engines: {node: '>=18.14.1'}
+    hasBin: true
 
   '@ts-graphviz/adapter@3.0.13':
     resolution: {integrity: sha512-DijEzwb92WdXylLG1pGGVqFB6rSKaj1tNMYwzJVUt5r3spmhudcVoA4HV5H7XVwLKmfUrIJzjBEO9waTwB0avg==}
@@ -2065,6 +2076,8 @@ snapshots:
   '@lume/kiwi@0.4.4': {}
 
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284': {}
+
+  '@taptap/maker@0.0.47': {}
 
   '@ts-graphviz/adapter@3.0.13':
     dependencies:

@@ -10,6 +10,9 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { SourceMap } from 'node:module'
+import { MakerCommand } from '../templates/game/.maker/maker.ts'
+import { makerLibrary } from '../templates/game/.maker/library.ts'
+import { RuntimeStack } from '../templates/game/.maker/stack.ts'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -117,6 +120,22 @@ export class Game {
   assert.equal(existsSync(scripts), false)
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
+  const stack = new RuntimeStack(join(root, 'build-artifacts'))
+  const lib = { ...makerLibrary() }
+  const owner = new lib.PreviewOwner()
+  t.after(() => owner.close())
+  const command = new MakerCommand(
+    {
+      async run() {
+        assert.fail('reading logs must not build')
+      },
+    },
+    () => lib,
+  )
+  const live = lib.createConsoleExecutor({
+    previewOwner: owner,
+    dispatch: (task, session) => command.workbench(task, session),
+  })
   for (const [module, statement, line] of [
     ['main', 'counter:add(7)', 5],
     ['game/counter', 'self.value = self.value + amount', 4],
@@ -132,6 +151,27 @@ export class Game {
     assert.equal(resolve(dirname(file), entry.originalSource), join(root, 'src', module + '.ts'))
     assert.equal(entry.originalLine + 1, line)
     assert.deepEqual(map.findEntry(0, 0), {})
+    const frame = '[string "' + module + '"]:' + String(offset + 1)
+    const raw =
+      'scripts/' +
+      module +
+      '.lua:' +
+      String(offset + 1) +
+      ':' +
+      String(lua[offset]!.indexOf(statement) + 1)
+    const source = 'src/' + module + '.ts:' + String(line) + ':'
+    assert.ok(stack.map(frame).startsWith(source), stack.map(frame))
+    assert.ok(stack.map(raw).startsWith(source))
+    lib.executePreviewOperation = async () => ({
+      ok: true,
+      logs: [{ cursor: 7, text: frame }],
+      errors: [raw, 'engine.lua:3'],
+    })
+    const response = await live({ action: 'preview.logs', project: join(root, 'build-artifacts') })
+    assert.deepEqual(response.logs, [{ cursor: 7, text: stack.map(frame) }])
+    assert.deepEqual(response.errors, [stack.map(raw), 'engine.lua:3'])
+    assert.equal(stack.map(module + '.lua:1'), module + '.lua:1')
+    assert.equal(stack.map('engine.lua:3'), 'engine.lua:3')
   }
 })
 

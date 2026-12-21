@@ -1,6 +1,6 @@
 # 制作配方
 
-所有素材路径相对 --source-root，不允许逃出该根目录。--recipe 可放工作目录，输出必须新建。
+以画布素材包根目录解析配方内的相对路径。将参考图和制作配方与最终游戏资源分开保存。
 固定格式 version:1；size:[宽,高]；background 和 reference 必须与 size 同尺寸；playback.speed 默认 1。
 
     {

@@ -16,7 +16,7 @@
     "check": "node bin/maker-ts.ts check",
     "build": "node bin/maker-ts.ts build",
     "import": "node bin/maker-ts.ts import",
-    "maker:init": "node bin/maker-ts.ts maker-init",
+    "maker": "node bin/maker-ts.ts",
     "typecheck": "node bin/maker-ts.ts typecheck",
     "preview": "node bin/maker-ts.ts preview",
     "verify": "node bin/maker-ts.ts verify",

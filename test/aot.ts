@@ -16,6 +16,19 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
   assert.equal(invalid.status, 2)
   assert.equal(invalid.stderr.trim(), '用法 maker-ts init')
   execFileSync(binary, ['init'], { cwd, windowsHide: true })
+  const embedded = execFileSync(binary, ['maker', 'ui', 'capabilities'], {
+    cwd,
+    windowsHide: true,
+    encoding: 'utf8',
+  })
+  assert.ok(JSON.parse(embedded).commands.includes('inspect'))
+  assert.ok(!embedded.includes('--target-dir'))
+  const help = execFileSync(binary, ['maker', 'runtime', '--help'], {
+    cwd,
+    windowsHide: true,
+    encoding: 'utf8',
+  })
+  assert.ok(help.includes('runtime refresh') && help.includes('runtime logs'))
   const files = await new ProjectScaffolder().create(MakerFacts.data)
   for (const [name, content] of files)
     assert.equal(readFileSync(join(cwd, name), 'utf8'), content, name)

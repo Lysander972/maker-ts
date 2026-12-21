@@ -17,8 +17,8 @@ import {
   readdirSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { homedir } from 'node:os'
-import { after, before, test } from 'node:test'
+import { makerLibrary } from '../templates/game/.maker/library.ts'
+import { test } from 'node:test'
 import { MakerPublicApi } from './maker-public.ts'
 import { UiPatches } from './maker-ui-patches.ts'
 import { MakerUiInput } from './maker-ui.ts'
@@ -46,23 +46,6 @@ test('Maker UI input matches the installed Dev Kit', () => {
 
 class AuthorFlow {
   private constructor() {}
-  public static installation() {
-    const home = homedir()
-    const cliRoot = join(home, '.taptap-maker/mcp-runtime')
-    const cliPaths = existsSync(cliRoot)
-      ? readdirSync(cliRoot, { withFileTypes: true })
-          .filter((entry) => entry.isDirectory())
-          .map((entry) => join(cliRoot, entry.name, 'dist/maker.js'))
-          .sort()
-          .reverse()
-      : []
-    const cli = cliPaths.find((file) => existsSync(file))
-    const installation = join(home, '.taptap-maker/runtime/installation.json')
-    const runtime = existsSync(installation)
-      ? JSON.parse(readFileSync(installation, 'utf8')).executable
-      : undefined
-    return cli && runtime && existsSync(runtime) ? { cli, runtime } : undefined
-  }
   public static create(t: import('node:test').TestContext) {
     mkdirSync('.tmp', { recursive: true })
     const cwd = mkdtempSync(resolve('.tmp/author-flow-'))
@@ -95,27 +78,18 @@ class AuthorFlow {
   public static async runtimeValidation(
     t: import('node:test').TestContext,
     cwd: string,
-    read: (file: string) => string,
     command: ReturnType<typeof AuthorFlow.create>['command'],
   ) {
-    const target = join(cwd, 'build-artifacts')
-    const maker = AuthorFlow.installation()
-    assert.ok(maker, '默认验收需要本机 Maker CLI 与 Runtime')
-    const reference = resolve('workspaces/maker-empty')
-    AuthorWorkspace.recordMakerLibrary(cwd, reference)
-    for (const name of ['.maker-mcp/config.json', 'urhox-libs', '.maker/ai-dev-kit-version.json'])
-      cpSync(join(reference, name), join(target, name), { recursive: true })
-    const binding = JSON.parse(read('build-artifacts/.maker-mcp/config.json'))
-    writeFileSync(
-      join(cwd, 'maker.json'),
-      JSON.stringify({ cli: maker.cli, appId: String(binding.project_id) }),
-    )
-    const runtime = join(runtimeDir, basename(maker.runtime))
+    const runtime = makerLibrary().previewInstallation(join(cwd, 'build-artifacts')).executable
+    assert.ok(runtime, '默认验收需要本机 Maker Runtime')
+    const runtimeVersion = JSON.parse(
+      readFileSync(join(dirname(runtime), 'build.json'), 'utf8'),
+    ).version
     const evidence = mkdtempSync(resolve('.tmp/maker-evidence-'))
     t.diagnostic(evidence)
     function validate(args: string[], marker: string, expected = 0) {
       AuthorWorkspace.assertWorkspace(cwd)
-      const output = command([...args, '--scenario', marker, '--runtime', runtime], expected)
+      const output = command([...args, '--scenario', marker], expected)
       const directory = output.trim().split('证据位于 ').at(-1)!.split('\n')[0]!.trim()
       const data = JSON.parse(readFileSync(join(directory, 'maker-evidence.json'), 'utf8'))
       const report = JSON.parse(readFileSync(join(directory, 'result.json'), 'utf8')).report
@@ -125,11 +99,10 @@ class AuthorFlow {
       assert.equal(data.platform, process.platform)
       assert.equal(data.sourceHash.length, 64)
       assert.equal(data.artifactHash.length, 64)
-      assert.ok(data.clientBytes > 0)
-      assert.equal(
-        data.runtimeVersion,
-        JSON.parse(readFileSync(join(runtimeDir, 'build.json'), 'utf8')).version,
-      )
+      assert.ok(data.localBytes > 0)
+      assert.equal(report.launch_mode, 'local-resource-dirs')
+      assert.ok(existsSync(join(directory, data.sourceLog)))
+      assert.equal(data.runtimeVersion, runtimeVersion)
       const entries = readFileSync(join(directory, 'runtime.log'), 'utf8')
         .trim()
         .split('\n')
@@ -275,7 +248,7 @@ test('new author project keeps typed references across check, build, import and 
   writeFileSync(view, page)
   command(['build'])
   AuthorWorkspace.assertCompiled(cwd)
-  const validate = await AuthorFlow.runtimeValidation(t, cwd, read, command)
+  const validate = await AuthorFlow.runtimeValidation(t, cwd, command)
   const hashes = new Set()
   for (const [amount, marker] of [
     ['20', 'STORE_ASSERT_INSUFFICIENT'],
@@ -324,29 +297,6 @@ test('new author project keeps typed references across check, build, import and 
 })
 
 // @need verification: verification-ts-game-cases
-let runtimeDir: string
-before(async () => {
-  mkdirSync('.tmp', { recursive: true })
-  const maker = AuthorFlow.installation()
-  assert.ok(maker)
-  runtimeDir = mkdtempSync(resolve('.tmp/maker-runtime-'))
-  cpSync(dirname(maker.runtime), runtimeDir, {
-    recursive: true,
-    filter: (file) => !['User', 'logs'].includes(basename(file)),
-  })
-  const logo = join(runtimeDir, 'Res/Textures/LogoLarge.png')
-  if (!existsSync(logo)) {
-    const response = await fetch('https://tapcode-sce.spark.xd.com/src/web/src/LogoLarge.png')
-    const bytes = Buffer.from(await response.arrayBuffer())
-    assert.equal(
-      createHash('sha256').update(bytes).digest('hex'),
-      '5175132af157047ea5506640037754a468c686cf3909ea1bc04108a747594ec6',
-    )
-    mkdirSync(dirname(logo), { recursive: true })
-    writeFileSync(logo, bytes)
-  }
-})
-after(() => rmSync(runtimeDir, { recursive: true, force: true }))
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   test('Maker mini game ' + name, async (t) => {
     const { cwd, read, command } = AuthorFlow.create(t)
@@ -377,7 +327,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     writeFileSync(join(cwd, 'src/main.ts'), verification.replace('../src/main.js', './demo.js'))
     command(['build'])
     AuthorWorkspace.assertCompiled(cwd)
-    const validate = await AuthorFlow.runtimeValidation(t, cwd, read, command)
+    const validate = await AuthorFlow.runtimeValidation(t, cwd, command)
     const marker = 'PASS_' + name
     const { data } = validate(
       [

@@ -5,10 +5,13 @@ export class DevelopmentWatch {
   private pending = false
   private running = false
 
-  public constructor(
-    private readonly projectRoot: string,
-    private readonly build: { run(args: string[]): Promise<number> },
-  ) {}
+  private readonly projectRoot: string
+  private readonly build: { run(args: string[]): Promise<number> }
+
+  public constructor(projectRoot: string, build: DevelopmentWatch['build']) {
+    this.projectRoot = projectRoot
+    this.build = build
+  }
 
   private async rebuild(): Promise<number> {
     try {

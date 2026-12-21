@@ -1,2 +1,3 @@
 * text=auto eol=lf
 .maker/build-artifacts.bundle binary
+.maker/vendor/maker.bundle binary

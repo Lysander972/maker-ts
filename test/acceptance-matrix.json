@@ -42,7 +42,8 @@
         "verification-check-diagnostics",
         "verification-regex-scripts",
         "verification-fallback",
-        "verification-environment-registry"
+        "verification-environment-registry",
+        "verification-asset-build"
       ],
       "behavior": "工程诊断与检查规则"
     },
@@ -63,7 +64,8 @@
         "verification-sdk-init-maker",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
-        "verification-maker-naming"
+        "verification-maker-naming",
+        "verification-maker-workspace-commands"
       ],
       "behavior": "声明生成、初始化和提交钩子"
     },
@@ -73,7 +75,8 @@
       "needs": [
         "verification-tsx-event-references",
         "verification-author-projection",
-        "verification-asset-whitelist"
+        "verification-asset-whitelist",
+        "verification-asset-build"
       ],
       "behavior": "TSX 事件引用、页面类型推断与资源引用往返"
     },
@@ -88,7 +91,9 @@
       "job": "check",
       "needs": [
         "verification-tsx-ui-json-roundtrip",
-        "verification-author-projection"
+        "verification-author-projection",
+        "verification-maker-workspace-commands",
+        "verification-scaffold-complete"
       ],
       "behavior": "静态 TSX、UI 往返、注册、资源投影"
     },
@@ -103,6 +108,18 @@
         "verification-ts-game-cases"
       ],
       "behavior": "新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新"
+    },
+    {
+      "file": "test/publication.test.ts",
+      "job": "check",
+      "needs": ["verification-public-site"],
+      "behavior": "展示页发布内容与示例"
+    },
+    {
+      "file": "test/store-evolution.test.ts",
+      "job": "check",
+      "needs": ["verification-public-site"],
+      "behavior": "商店支付、库存与限额"
     }
   ]
 }

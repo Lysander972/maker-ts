@@ -35,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           $reference = Join-Path $HOME 'maker-empty'
-          foreach ($name in @('.maker-mcp/config.json', '.maker/ai-dev-kit-version.json', 'urhox-libs', '.emmylua', 'engine-docs')) {
+          foreach ($name in @('urhox-libs', '.emmylua', 'engine-docs')) {
             $target = Join-Path 'workspaces/maker-empty' $name
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
             Copy-Item -LiteralPath (Join-Path $reference $name) -Destination $target -Recurse
@@ -46,6 +46,7 @@ jobs:
         with:
           name: store-evidence
           path: |
-            .tmp/store-evidence-*/**/screenshot.png
-            .tmp/store-evidence-*/**/maker-evidence.json
+            .tmp/maker-evidence-*/**/screenshot.png
+            .tmp/maker-evidence-*/**/maker-evidence.json
+            .tmp/maker-evidence-*/**/typescript.log
           include-hidden-files: true

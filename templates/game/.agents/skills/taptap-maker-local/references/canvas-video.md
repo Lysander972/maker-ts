@@ -3,7 +3,7 @@
 Read for canvas video authoring, reference-count errors or video task recovery. For page,
 project, revision and operation handling, follow [Canvas Capability Guide](canvas.md).
 These are canvas CLI capabilities, not a promise that every remote video tool option is
-exposed by the canvas. Use the installed version's `canvas capabilities` as the parameter source.
+exposed by the canvas. Use the installed version's `pnpm run maker canvas capabilities` as the parameter source.
 
 ## Modes and prerequisites
 
@@ -59,7 +59,7 @@ copy when the CLI explicitly reports that their video sources cannot be changed.
    whole group unless the user requested its downstream steps as well.
 
 Use `--input-file` with UTF-8 JSON to avoid shell quoting differences, especially on Windows.
-Each edit also needs `--target-dir`, `--page-id`, `--canvas-id` and the latest `--revision`;
+Run `pnpm run maker canvas` from the TS workspace. Each edit needs `--page-id`, `--canvas-id` and the latest `--revision`;
 reuse the conversation's `--session-id`. Never reuse a revision blindly across saved edits.
 If the card is already configured correctly, skip redundant edits. In the UI, select the
 input mode in the video's parameter panel before selecting the two reference images.

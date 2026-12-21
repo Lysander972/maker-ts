@@ -1,50 +1,23 @@
-# skills
+# TS 游戏工作区技能
 
-仓库内置的 11 个 Maker Skill。每个目录下是 `SKILL.md` 加可选 `references/`、`scripts/`。
-它们是给 Agent 执行的任务路由，不是纯文档。
+从根目录 [AGENTS.md](../../AGENTS.md) 开始。游戏逻辑写在 src/ 的 TS 中，界面使用 TSX，文件资源放在 assets/。在根目录运行项目命令，运行 pnpm run maker help 选择任务，涉及云端的命令自动读取已有绑定。
 
-## 清单
+| 技能                                                                      | 使用场景                                |
+| ------------------------------------------------------------------------- | --------------------------------------- |
+| [maker-game-change](maker-game-change/SKILL.md)                           | 从需求到玩法、测试与证据                |
+| [maker-sdk-lookup](maker-sdk-lookup/SKILL.md)                             | 查询类型、签名和运算符                  |
+| [taptap-maker-local](taptap-maker-local/SKILL.md)                         | 绑定、构建、预览、画布和交付            |
+| [taptap-maker-dev-kit-guide](taptap-maker-dev-kit-guide/SKILL.md)         | 定位引擎声明与项目示例                  |
+| [taptap-maker-plugin-lifecycle](taptap-maker-plugin-lifecycle/SKILL.md)   | 检查插件与独立 MCP 重复注册             |
+| [update-taptap-mcp](update-taptap-mcp/SKILL.md)                           | 升级内置 Maker 库并核对项目绑定             |
+| [maker-project-check](maker-project-check/SKILL.md)                       | 检查模块、资源依赖和包体                |
+| [maker-ui-workflow](maker-ui-workflow/SKILL.md)                           | 将设计稿或切图实现为 TSX 页面           |
+| [maker-ui-bbox-workflow](maker-ui-bbox-workflow/SKILL.md)                 | 复核画布拆分、缺图和错位                |
+| [seedream-ui-workflow](seedream-ui-workflow/SKILL.md)                     | 分层提取透明素材与坐标                  |
+| [ui-split](ui-split/SKILL.md)                                             | 切图并核对文字和素材绑定                |
+| [lua-ui-to-json](lua-ui-to-json/SKILL.md)                                 | 将已有界面迁到 TSX 并检查生成的 UI JSON |
+| [maker-scene-furniture-workflow](maker-scene-furniture-workflow/SKILL.md) | 家具拆件、摆放和入场时序                |
+| [maker-sprite-stack-workflow](maker-sprite-stack-workflow/SKILL.md)       | 四视图切片、载具与分层动画              |
+| [maker-hd2d-scene-workflow](maker-hd2d-scene-workflow/SKILL.md)           | 六层景深、雾和相机视差                  |
 
-| Skill                            | 用途                                                             |
-| -------------------------------- | ---------------------------------------------------------------- |
-| `taptap-maker-local`             | 初始化、克隆、检查、预览、同步、提交 Maker 游戏；打开控制台      |
-| `taptap-maker-dev-kit-guide`     | 解释克隆项目时安装的本地 AI dev kit 内容与用法                   |
-| `taptap-maker-plugin-lifecycle`  | 插件与旧独立 MCP 的迁移、恢复、验证流程                          |
-| `update-taptap-mcp`              | 升级本地 Maker MCP 包与客户端配置                                |
-| `maker-project-check`            | 检查本地 Maker 项目的架构与资源，再发布                          |
-| `maker-ui-workflow`              | UI 设计稿拆解、切图、布局复原                                    |
-| `maker-ui-bbox-workflow`         | 「UI 拆分和拼装」流程的执行与复核                                |
-| `maker-scene-furniture-workflow` | 场景家具独立入场模板：首尾帧动作参考                             |
-| `maker-sprite-stack-workflow`    | 精灵堆叠伪 3D 模板：四视图切层（俯视/横版车轮分离）与 UrhoX 接入 |
-| `maker-hd2d-scene-workflow`      | 横版 2.5D 景深光影模板：6 层 Plane.mdl + Zone 雾与实时光影       |
-| `seedream-ui-workflow`           | 用 Seedream 图层分离把 UI 设计稿切成独立 PNG                     |
-| `ui-split`                       | 把 UI 设计稿切分为独立透明素材，保留 Bbox 与文字                 |
-| `lua-ui-to-json`                 | 把 UrhoX Lua UI 提取为 `.ui.json` 并诊断                         |
-
-## 构建期依赖（不只是一份说明）
-
-下面三个文件被构建流程真实引用，改它们等于改产物，必须同步校验：
-
-| 文件                                                   | 被谁使用                                        |
-| ------------------------------------------------------ | ----------------------------------------------- |
-| `skills/maker-ui-workflow/scripts/assemble-ui-lib.mjs` | `packages/maker-ui-editor` 的 `./ui-assembly`   |
-| `skills/lua-ui-to-json/scripts/ui-json-check.cjs`      | `packages/maker-ui-editor` 的 `./ui-json-check` |
-| `skills/lua-ui-to-json/runtime/MakerNanoVG.lua`        | UI 编辑器的 NanoVG 校验与预览                   |
-
-改动这三处后必须执行：
-
-```bash
-npm run maker:shared:build              # 重新打包共享包
-npm run test:maker:ui-editor-page       # UI 编辑器单页验收
-node --test scripts/tests/test-maker-ui-layout.mjs
-```
-
-涉及公开导出变化时，按 `CONTRIBUTING.md` 的说明运行
-`npm run maker:api-surface:update` 并确认快照 diff。
-
-## 维护约定
-
-- `SKILL.md` 的 `description` 决定触发时机，改动后同步检查是否有测试断言其文案
-  （`src/__tests__/makerPublicSurface.test.ts` 与各插件打包测试）。
-- Skill 面向 Agent，写可执行步骤和判定条件，不要堆背景资料。
-- 新增 Skill 时同步更新本表，并检查 `scripts/prepare-maker-*.js` 是否需要打包它。
+前两项为本项目自有技能。其余 13 项基于 [TapTap Maker 开源技能](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills) 按本工作区调整，保留[上游许可](LICENSE)和[UI 转换许可](lua-ui-to-json/LICENSE)。

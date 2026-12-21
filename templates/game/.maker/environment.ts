@@ -6,9 +6,6 @@ export const environment = Object.freeze({
   windowsDirectory() {
     return z.string().min(1).parse(process.env.SystemRoot)
   },
-  makerInit() {
-    return Object.freeze({ ...process.env, CI: '1', BROWSER: 'none' })
-  },
   independentTests() {
     const child = { ...process.env }
     delete child.NODE_TEST_CONTEXT

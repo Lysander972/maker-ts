@@ -25,9 +25,9 @@ TSX 用 `onClick={purchase}` 引用购买函数，编辑器可以[跨文件查�
 
 ## 从源码到 Maker 游戏
 
-maker-ts 用于新建游戏项目。AI 在 TS 游戏工作区编写 TypeScript 和 TSX，构建后生成 Lua 脚本和 UI JSON，写入 `build-artifacts/` 下的 Maker Lua 工作区。类型声明和 API 手册来自内置 SDK 快照。初始化 Maker 工程、验证、预览和上传由官方 Maker CLI 完成。
+maker-ts 用于新建游戏项目。AI 在 TS 游戏工作区编写 TypeScript 和 TSX，构建后生成 Lua 脚本和 UI JSON，写入 `build-artifacts/` 下的 Maker Lua 工作区。类型声明和 API 手册来自内置 SDK 快照。项目自带 Maker 命令，AI 可以在游戏根目录完成绑定、界面检查、素材生成、验证、预览和上传。
 
-运行报错时，用脚本旁的 `.lua.map` 查找对应的 TypeScript 文件和行号。反向转译仅用于验证界面。把商店的 `shop.ui.json` 导回 TSX 再构建，前后两份 JSON 逐字节一致。
+运行报错时，CLI 自动把脚本栈映射回 TypeScript 文件和行号。运行目录中的 `typescript.log` 保留定位结果。反向转译仅用于验证界面。把商店的 `shop.ui.json` 导回 TSX 再构建，前后两份 JSON 逐字节一致。
 
 ## AI 编程与训练语料
 
@@ -66,13 +66,15 @@ pnpm test
 
 ## 游戏项目命令
 
+在游戏根目录运行 `pnpm run maker help` 查看功能。工作区内置 Maker 库，本地构建、验证和预览都可在绑定前使用。用 `pnpm run maker runtime status` 检查引擎，缺少时运行 `pnpm run maker runtime install`。已有 Maker 项目用 `pnpm run maker init --app-id <项目ID>` 绑定，新建时用 `pnpm run maker init --create --name "<游戏名>"`。绑定后用 `pnpm run maker status` 查看状态。例如，让 AI 检查商店页面时，它可以先构建，再运行 `pnpm run maker ui list` 查找页面。用 `pnpm run maker ui --help` 查看操作，`pnpm run maker runtime --help` 查看交互预览和日志命令。
+
 | 命令                 | 用途                                                        |
 | -------------------- | ----------------------------------------------------------- |
 | `pnpm run typecheck` | 检查游戏源码与 Maker API 的类型是否匹配                     |
 | `pnpm run check`     | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
 | `pnpm run build`     | 把 TS、TSX 和资源生成到 Maker 工程                          |
 | `pnpm run dev`       | 修改源码或资源后自动重建                                    |
-| `pnpm run preview`   | 在已绑定的 Maker 工程中运行并截图                           |
+| `pnpm run preview`   | 在本地运行游戏并截图                                        |
 | `pnpm run verify`    | 构建并在 Maker Runtime 中运行无头验证                       |
 | `pnpm test`          | 运行 `test/` 下的测试                                       |
 | `pnpm run sync-sdk`  | 从项目内置的 SDK 快照重新生成类型声明和 API 手册            |

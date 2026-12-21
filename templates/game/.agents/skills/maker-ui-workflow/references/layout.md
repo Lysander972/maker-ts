@@ -39,14 +39,8 @@
 
 右上角固定按钮，只对父容器的顶边和右边：
 
-```json
-{
-  "position": "absolute",
-  "top": 24,
-  "right": 24,
-  "width": 88,
-  "height": 88
-}
+```tsx
+<Button id="close" text="关闭" position="absolute" top={24} right={24} width={88} height={88} />
 ```
 
 底部左右各一颗按钮：两颗都 `position: "absolute"`、`bottom` 相同，左边那颗写 `left`，

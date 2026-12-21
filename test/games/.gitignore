@@ -1,3 +1,4 @@
+*/.maker/vendor
 */.maker/tool
 */.maker/sdk
 */.maker/*.ts

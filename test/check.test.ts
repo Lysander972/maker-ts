@@ -738,10 +738,7 @@ test('environment access is restricted to the registry across author and tool fi
 
 test('registered child environments are isolated and immutable', () => {
   const before = environment.independentTests()
-  const init = environment.makerInit()
-  assert.equal(init.CI, '1')
-  assert.equal(init.BROWSER, 'none')
   assert.equal(Object.hasOwn(before, 'NODE_TEST_CONTEXT'), false)
-  assert.ok(Object.isFrozen(before) && Object.isFrozen(init))
+  assert.ok(Object.isFrozen(before))
   assert.deepEqual(environment.independentTests(), before)
 })
