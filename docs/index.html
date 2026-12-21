@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="./maker-ts.svg" />
     <meta
       name="description"
-      content="用 TypeScript 与 TSX 为 TapTap Maker 开发游戏。从失灵的商店按钮到四种支付方式，对照 AI 分别编写的 TS 与原生 Lua。"
+      content="用 TypeScript 与 TSX 为 TapTap Maker 开发游戏。从商店按钮排错到混合支付，对照 AI 编写的 TS 与原生 Lua，再看资源裁剪和图片压缩怎样缩小游戏包体。"
     />
     <title>maker-ts · 用 TypeScript 和 TSX 开发 TapTap Maker 游戏</title>
     <style>
@@ -77,7 +77,7 @@
       }
       .chapters {
         display: flex;
-        gap: clamp(22px, 3vw, 50px);
+        gap: clamp(18px, 2.4vw, 38px);
       }
       .cases-link {
         display: flex;
@@ -241,7 +241,7 @@
         .index-links {
           flex: 1;
           max-width: 720px;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(5, minmax(0, 1fr));
           gap: 2px;
           margin: 0;
           padding: 0;
@@ -464,6 +464,16 @@
       }
       .story .reading strong {
         color: var(--blue);
+      }
+      @media (max-width: 520px) {
+        .index-links span {
+          display: none;
+        }
+        .index-links a {
+          min-height: 44px;
+          align-content: center;
+          font-size: clamp(11px, 3.3vw, 14px);
+        }
       }
       .story .evidence {
         margin-bottom: 0;
@@ -899,6 +909,7 @@
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
         <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
+        <a href="#extensions"><span>更多的扩展</span>资源优化</a>
       </nav>
       <a href="./games.html">游戏案例</a>
       <a href="https://github.com/Lysander972/maker-ts#readme">GitHub ↗</a>
@@ -909,6 +920,7 @@
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
         <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
+        <a href="#extensions"><span>更多的扩展</span>资源优化</a>
       </div>
       <a class="step" id="previous" aria-label="上一章" href="#top">↑<span> 上一章</span></a>
       <a class="step" id="next" aria-label="下一章" href="#binding"><span>下一章 </span>↓</a>
@@ -1800,6 +1812,38 @@ Shop.__index = Shop
           </p>
         </div>
       </section>
+      <section class="story" id="extensions">
+        <div class="chapter-title"><span>更多的扩展</span>资源优化</div>
+        <div class="reading">
+          <h2>商店换了背包图，旧图还要打进包里吗？</h2>
+          <p>你让 AI 画了三版背包，挑了一版放进商店。另两版可以留着以后用，玩家也不用下载它们。</p>
+          <p>
+            你可以在
+            <code>config/assets.ts</code> 里开启<strong>资源裁剪和图片压缩</strong>。三张原图都留在
+            TS 游戏工作区。编译时，maker-ts 只把商店引用的那张图压缩后写入 Maker Lua 工作区。
+          </p>
+          <h3>怎样核对包体变化？</h3>
+          <p>
+            运行
+            <code>npx --yes=false maker-ts build</code
+            >，查看构建报告中裁剪和压缩分别节省的字节数。运行时才确定路径的素材，可以在
+            <code>config/assets.ts</code> 里加入保留名单。
+          </p>
+          <p>
+            <code>npx --yes=false maker-ts verify --json</code> 返回的
+            <code>localBytes</code> 统计内存编译的脚本与资源，排除 .map 和
+            .meta。发布时以客户端清单为准。
+          </p>
+          <h3>运行时也能少用内存吗？</h3>
+          <p>
+            如果游戏启动时会整组加载商店素材，裁掉两张旧图就能省下加载它们的内存。压缩后的图片文件更小，读取时也可能少用一些临时内存。
+          </p>
+          <p class="takeaway">
+            商店背景换成 JPEG
+            后，玩家下载的数据少了。只要解码后的像素尺寸和纹理格式相同，这张图占用的纹理内存就不变。
+          </p>
+        </div>
+      </section>
       <a class="cases-link" href="./games.html">
         <span>四个小游戏的源码</span>
         <strong>看游戏案例 →</strong>
@@ -1829,9 +1873,10 @@ Shop.__index = Shop
 
       function updateIndex() {
         const line = Math.min(150, innerHeight * 0.25)
-        const current = chapters.findLastIndex(
-          (section) => section.getBoundingClientRect().top <= line,
-        )
+        const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+        const current = atEnd
+          ? chapters.length - 1
+          : chapters.findLastIndex((section) => section.getBoundingClientRect().top <= line)
         if (active === current) return
         active = current
         links.forEach((link, index) => {
