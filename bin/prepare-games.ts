@@ -19,6 +19,7 @@ const files = await new ProjectScaffolder().create(MakerFacts.data)
 const roots = new Set<string>()
 for (const [file, content] of files) {
   if (
+    file.startsWith('config/') ||
     file.startsWith('.maker/types/') ||
     file === 'tsconfig.json' ||
     file.startsWith('src/') ||
@@ -39,6 +40,12 @@ for (const [file, content] of files) {
 }
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   const root = resolve('test/games', name)
+  // 可编辑配置逐游戏保存，不能使用共享硬链接。
+  mkdirSync(join(root, 'config'), { recursive: true })
+  const config = join(root, 'config/assets.ts')
+  if (!existsSync(config)) writeFileSync(config, files.get('config/assets.ts')!)
+  const configProject = join(root, 'config/tsconfig.json')
+  if (!existsSync(configProject)) writeFileSync(configProject, files.get('config/tsconfig.json')!)
   for (const file of roots) {
     const source = join(common, file)
     const target = join(root, file)

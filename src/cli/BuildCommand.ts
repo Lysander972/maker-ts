@@ -1,21 +1,25 @@
 import type { Project } from '../inspection/CheckService.ts'
 import { Option, Result } from 'effect'
 import { relative } from 'node:path'
-import type { TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
+import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
+import { AssetError } from '../compiler/AssetConfig.ts'
 import { getEmitPath } from 'typescript-to-lua'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
 import { OutputConflict, StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { existsSync, readdirSync, type Dirent } from 'node:fs'
+import { readdirSync, type Dirent } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
 
-interface AuthorAnalysis {
+interface PreparedBuild {
   readonly project: AuthorProject
   readonly resources: StaticResources
+  readonly compilation: Compilation
+}
+interface AuthorAnalysis {
   readonly result: TypeScriptToLuaResult
   readonly layouts: UiTsxCompiler
   readonly ui: UiTsxResult
@@ -31,9 +35,16 @@ export class BuildCommand {
   }
 
   // @need implementation: impl-author-flow
-  private analyze(): Result.Result<AuthorAnalysis, Diagnostic> {
+  private analyze(): Result.Result<PreparedBuild, Diagnostic> {
     try {
-      return Result.succeed(this.compile())
+      const project: AuthorProject = new AuthorProject(resolve(this.projectRoot, 'tsconfig.json'))
+      const resources: StaticResources = new StaticResources(project)
+      resources.synchronize()
+      return Result.succeed({
+        project,
+        resources,
+        compilation: this.compiler.prepare(project, resources),
+      })
     } catch (error: unknown) {
       if (error instanceof OutputConflict) {
         return Result.fail({
@@ -43,27 +54,27 @@ export class BuildCommand {
           rule: 'MKOUTPUT',
           message: error.message,
         })
+      } else if (error instanceof AssetError) {
+        return Result.fail({
+          file: error.source,
+          line: 1,
+          column: 1,
+          rule: 'MKASSET',
+          message: error.message,
+        })
       } else {
         throw error
       }
     }
   }
-  private compile(): AuthorAnalysis {
-    const config: string = resolve(this.projectRoot, 'tsconfig.json')
-    const project: AuthorProject = new AuthorProject(config)
-    const resources: StaticResources = new StaticResources(project)
-    resources.synchronize()
-    const result: ReturnType<TypeScriptToLuaCompiler['compile']> = this.compiler.compile(
-      config,
-      project,
-      resources,
-    )
+  private compile({ project, resources, compilation }: PreparedBuild): AuthorAnalysis {
+    const result: TypeScriptToLuaResult = this.compiler.emit(compilation, project, resources)
     const layouts: UiTsxCompiler = new UiTsxCompiler()
     const ui: UiTsxResult = layouts.compileProgram(project, result.program, resources)
-    return { project, resources, result, layouts, ui }
+    return { result, layouts, ui }
   }
   public read(): Project {
-    const analysis: Result.Result<AuthorAnalysis, Diagnostic> = this.analyze()
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
     if (Result.isFailure(analysis))
       return {
         node: Option.none(),
@@ -71,7 +82,7 @@ export class BuildCommand {
         errors: [],
         projection: [analysis.failure],
       }
-    const { result, ui }: AuthorAnalysis = analysis.success
+    const { result, ui }: AuthorAnalysis = this.compile(analysis.success)
     return {
       node: Option.none(),
       program: Option.some(result.program),
@@ -82,14 +93,6 @@ export class BuildCommand {
         rule: 'MKUI',
       })),
     }
-  }
-  // 临时目录中的独立 Maker 工程自行管理脚本和官方库，普通临时文件仍需检查。
-  private isTemporaryProject(project: AuthorProject, path: string): boolean {
-    return (
-      !project.outside(resolve(this.projectRoot, '.tmp'), dirname(path)) &&
-      existsSync(resolve(path, '.maker-mcp/config.json')) &&
-      existsSync(resolve(path, '.maker/ai-dev-kit-version.json'))
-    )
   }
   private reportIndependentLua(project: AuthorProject, result: TypeScriptToLuaResult): void {
     const generated: Set<string> = new Set()
@@ -104,7 +107,7 @@ export class BuildCommand {
         if (entry.isDirectory()) {
           if (entry.name === '.git' || entry.name === 'node_modules') continue
           if (dir === project.target && entry.name !== 'scripts') continue
-          if (this.isTemporaryProject(project, path)) continue
+          if (AuthorProject.isTemporaryProject(this.projectRoot, path)) continue
           scan(path)
         } else if (entry.name.toLowerCase().endsWith('.lua') && !generated.has(path))
           paths.push(relative(this.projectRoot, path))
@@ -121,12 +124,15 @@ export class BuildCommand {
       console.error('用法 maker-ts build | typecheck')
       return 2
     }
-    const analysis: Result.Result<AuthorAnalysis, Diagnostic> = this.analyze()
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
     if (Result.isFailure(analysis)) {
       console.error(analysis.failure.rule + ' ' + analysis.failure.message)
       return 1
     }
-    const { project, resources, result, layouts, ui }: AuthorAnalysis = analysis.success
+    const { project, resources, compilation }: PreparedBuild = analysis.success
+    if (args[0] === 'build' && compilation.errors.length === 0 && !(await this.encode(resources)))
+      return 1
+    const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.success)
     if (args[0] === 'build') this.reportIndependentLua(project, result)
     if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
       for (const diagnostic of [...result.diagnostics, ...ui.diagnostics]) console.error(diagnostic)
@@ -137,6 +143,28 @@ export class BuildCommand {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
     }
+    await this.write(resources, result, layouts, ui)
+    return 0
+  }
+  private async encode(resources: StaticResources): Promise<boolean> {
+    try {
+      await resources.build.encode()
+      return true
+    } catch (error: unknown) {
+      if (error instanceof AssetError) {
+        console.error('MKASSET ' + error.message)
+        return false
+      } else {
+        throw error
+      }
+    }
+  }
+  private async write(
+    resources: StaticResources,
+    result: TypeScriptToLuaResult,
+    layouts: UiTsxCompiler,
+    ui: UiTsxResult,
+  ): Promise<void> {
     for (const output of [...result.files, ...result.sourceMaps, ...ui.files]) {
       resources.verifyTarget(resolve(output.path))
       await mkdir(dirname(resolve(output.path)), { recursive: true })
@@ -151,6 +179,5 @@ export class BuildCommand {
     console.log(
       `已生成 ${String(result.files.length)} 个 Lua 文件和 ${String(ui.files.length)} 个 UI 文件。`,
     )
-    return 0
   }
 }

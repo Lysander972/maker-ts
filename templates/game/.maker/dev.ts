@@ -39,7 +39,12 @@ export class DevelopmentWatch {
     const watcher = watch(this.projectRoot, { recursive: true }, (_event, filename) => {
       if (filename === null) return
       const file = filename.toString().replaceAll('\\', '/')
-      if (file === 'tsconfig.json' || file.startsWith('src/') || file.startsWith('assets/'))
+      if (
+        file === 'tsconfig.json' ||
+        file === 'config/assets.ts' ||
+        file.startsWith('src/') ||
+        file.startsWith('assets/')
+      )
         this.scheduleBuild()
     })
     await new Promise<void>((resolve) => {

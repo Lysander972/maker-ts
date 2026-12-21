@@ -14,6 +14,7 @@ import ts from 'typescript'
 import { z } from 'zod'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
+import { AssetBuild } from './AssetBuild.ts'
 
 class ResourceError extends Error {
   private readonly path: string
@@ -97,6 +98,8 @@ export class OutputPaths {
 
 // @need implementation: impl-author-projection
 export class StaticResources {
+  public readonly build: AssetBuild
+  private readonly outputs: OutputPaths = new OutputPaths()
   public readonly paths: readonly string[]
   private readonly tree: z.util.JSONType
   private readonly declarations: string[] = []
@@ -112,6 +115,7 @@ export class StaticResources {
     this.root = dirname(project.target)
     this.directory = resolve(this.root, 'assets')
     this.paths = this.scan().sort()
+    this.build = new AssetBuild(this.root, this.paths)
     const pages: string[] = project.inputs(true).sort()
     this.checkOutputs(pages)
     this.tree = this.indexAssets(this.paths, '', '    ')
@@ -125,7 +129,7 @@ export class StaticResources {
   }
   /** @throws {OutputConflict} 静态资源与页面共用 Maker 的 assets 目录。 */
   private checkOutputs(pages: readonly string[]): void {
-    const outputs: OutputPaths = new OutputPaths()
+    const outputs: OutputPaths = this.outputs
     for (const page of pages) {
       if (this.project.outside(this.project.root, page)) continue
       outputs.add(
@@ -216,7 +220,9 @@ export class StaticResources {
     return Option.fromUndefinedOr(this.files.get(member))
   }
   public reference(node: ts.Node): Option.Option<string> {
-    return Option.fromUndefinedOr(this.references.get(node))
+    return Option.map(Option.fromUndefinedOr(this.references.get(node)), (file: string): string =>
+      this.build.target(file),
+    )
   }
   private isResource(specifier: string): boolean {
     const extension: string = extname(specifier).toLowerCase()
@@ -336,6 +342,11 @@ export class StaticResources {
       ts.forEachChild(node, visit)
     }
     for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
+    if (errors.length === 0) {
+      this.build.plan(this.references.values())
+      for (const [source, target] of this.build.outputs)
+        if (source !== target) this.outputs.add('assets/' + source, 'assets/' + target)
+    }
     return errors
   }
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
@@ -492,11 +503,12 @@ export class StaticResources {
   }
   public copy(): void {
     const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
+    const targets: Set<string> = new Set(this.build.outputs.values())
     if (existsSync(manifest)) {
       for (const old of z.array(z.string()).parse(JSON.parse(readFileSync(manifest, 'utf8')))) {
         const output: string = resolve(this.project.target, 'assets', old)
         if (
-          this.paths.includes(old) ||
+          targets.has(old) ||
           this.project.outside(resolve(this.project.target, 'assets'), output)
         )
           continue
@@ -509,15 +521,20 @@ export class StaticResources {
     mkdirSync(dirname(config), { recursive: true })
     writeFileSync(
       config,
-      JSON.stringify({ groups: { default: ['**'] }, preload_groups: ['default'] }, null, 2) + '\n',
+      JSON.stringify(
+        { groups: { default: this.build.groups }, preload_groups: ['default'] },
+        null,
+        2,
+      ) + '\n',
     )
-    for (const path of this.paths) {
+    for (const [source, path] of this.build.outputs) {
       const target: string = resolve(this.project.target, 'assets', path)
       this.verifyTarget(target)
       mkdirSync(dirname(target), { recursive: true })
-      copyFileSync(resolve(this.directory, path), target)
+      copyFileSync(this.build.input(source), target)
     }
-    writeFileSync(manifest, JSON.stringify(this.paths, null, 2) + '\n')
+    writeFileSync(manifest, JSON.stringify([...targets], null, 2) + '\n')
+    this.build.summarize()
   }
   /** @throws {ResourceError} 禁止写入链接目标。 */
   public verifyTarget(file: string): void {

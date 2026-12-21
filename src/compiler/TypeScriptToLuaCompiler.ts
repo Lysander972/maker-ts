@@ -18,6 +18,14 @@ export interface LuaOutputFile {
   readonly contents: string
 }
 
+export interface Compilation {
+  readonly program: ts.Program
+  readonly options: CompilerOptions
+  readonly host: ts.CompilerHost
+  readonly errors: readonly ts.Diagnostic[]
+  readonly scripts: ts.SourceFile[]
+}
+
 export interface TypeScriptToLuaResult {
   readonly program: ts.Program
   readonly issues: readonly ts.Diagnostic[]
@@ -36,8 +44,9 @@ export class TypeScriptToLuaCompiler {
     project: AuthorProject = new AuthorProject(configFile),
     resources: StaticResources = new StaticResources(project),
   ): TypeScriptToLuaResult {
-    const files: LuaOutputFile[] = []
-    const sourceMaps: LuaOutputFile[] = []
+    return this.emit(this.prepare(project, resources), project, resources)
+  }
+  public prepare(project: AuthorProject, resources: StaticResources): Compilation {
     const parsed: ts.ParsedCommandLine = project.config
     const options: CompilerOptions = {
       ...parsed.options,
@@ -81,9 +90,20 @@ export class TypeScriptToLuaCompiler {
       outputs.add(source, target + '.map')
     }
     const errors: readonly ts.Diagnostic[] = [
+      ...parsed.errors,
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
     ]
+    return { program, options, host, errors, scripts }
+  }
+  public emit(
+    compilation: Compilation,
+    project: AuthorProject,
+    resources: StaticResources,
+  ): TypeScriptToLuaResult {
+    const { program, options, host, errors, scripts }: Compilation = compilation
+    const files: LuaOutputFile[] = []
+    const sourceMaps: LuaOutputFile[] = []
     const independent: ts.Diagnostic[] = []
     const result: EmitResult =
       errors.length > 0
@@ -169,7 +189,6 @@ export class TypeScriptToLuaCompiler {
           })
     const diagnostics: string[] = []
     const issues: readonly ts.Diagnostic[] = ts.sortAndDeduplicateDiagnostics([
-      ...parsed.errors,
       ...result.diagnostics,
       ...independent,
     ])

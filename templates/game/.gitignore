@@ -1,3 +1,5 @@
 node_modules/
 .tmp/
 .maker/verification/
+.maker/asset-report.json
+.maker/asset-cache/

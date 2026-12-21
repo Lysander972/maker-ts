@@ -13,6 +13,12 @@
 
 `src/main.ts` 中导出的 `Game.start()` 编译为 Maker 启动入口。其他 TS 模块随入口编译到 `build-artifacts/scripts/`。例如，`src/pages/shop.tsx` 编译为 `build-artifacts/assets/ui/pages/shop.ui.json`。外层 `assets/` 的资源按相对路径复制到内层 `assets/`。
 
+`config/assets.ts` 是可编辑的支持文件。直接修改 `assetConfig` 常量，`pnpm run dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
+
+- `prune.enabled` 开启裁剪。TS、TSX 的静态引用及 `keep` 里的路径或 glob 作为根，递归保留 JSON、JSONC、FSM、BlendSpace、glTF、XML 和 Spine 图集依赖。动态加载或外部工具引用的文件用 `keep: ['effects/**', 'data/shop.json']` 登记。
+- `images.enabled` 开启图片压缩，`format` 可用 `'original'`、`'png'`、`'jpeg'` 或 `'webp'`，`quality` 为 1 到 100 的整数。默认原格式、质量 80。用 `exclude` 排除路径或 glob。单文件可设 `files: [{ path: 'ui/home.png', format: 'jpeg', quality: 65 }, { path: 'ui/icon.png', enabled: false }]`。保留名单和间接依赖保留原路径。编码后体积未减小或目标 JPEG 会丢失透明通道时沿用原图。Maker Runtime 1.43.0 实测无法用 Texture2D 加载 WebP，使用该运行时请选原格式或 JPEG。
+- `pnpm run build` 输出静态资源总量、裁剪和压缩节省的字节数。`.maker/asset-report.json` 列出源文件、输出路径与各自大小。`verify` 和 `preview` 从官方客户端清单统计项目文件大小，包含脚本和 UI，排除远端资源，并与同项目上一次验收比较。
+
 排查 Lua 报错时，用同次构建的同名 `.lua.map` 查回 TS 源文件和行号。例如，`scripts/main.lua` 对应 `scripts/main.lua.map`，映射中的源路径相对于映射文件所在目录解析。
 
 修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。

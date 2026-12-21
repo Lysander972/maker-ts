@@ -682,6 +682,22 @@ assert.equal(text, text)
     assert.ok(rules.has(rule), rule + ' ' + JSON.stringify(report.diagnostics))
 })
 
+// @need verification: verification-asset-build
+test('only the editable workspace resource configuration permits a top-level constant export', async (t) => {
+  const text = 'export const assetConfig: number = 1\n'
+  const root = CheckProject.create(t, {
+    'assets.ts': text,
+    'main.ts': "import '../config/assets.ts'\n",
+  })
+  mkdirSync(join(root, 'config'))
+  writeFileSync(join(root, 'config/assets.ts'), text)
+  const { diagnostics } = await service.check(root)
+  assert.deepEqual(
+    diagnostics.filter((d) => d.rule === 'no-restricted-syntax').map((d) => d.file),
+    ['src/assets.ts'],
+  )
+})
+
 // @need verification: verification-environment-registry
 test('environment access is restricted to the registry across author and tool files', async (t) => {
   const root = CheckProject.create(

@@ -1,5 +1,5 @@
 maker-ts 工具链需求基线
-======================
+=======================
 
 以下条目以中性需求记录保留目标、范围、条件、约束和验收语义，并以 Sphinx-Needs Need 与字段、关系表达。
 
@@ -1158,6 +1158,41 @@ UI 双向转换
    :implements: impl-author-projection
 
    验证成员补全、别名和下标拒绝。覆盖点与下划线、原始转义字符、数字开头、多点文件、无扩展名、目录同名及文件与目录双向替换。核对旧引用失效、其他成员稳定且增量构建保留无关文件。验证相同目标、大小写、Unicode 规范等价、文件与目录占用以及 Lua 输出重名。检查诊断中的来源、目标、重命名建议、失败状态和既有产物保持不变。验证源码目录的文件及相对导入不能扩充索引，拒绝手写和拼接路径。核对已登记资源的动态选择、Lua 加载参数、UI JSON、复制结果和导回引用，保留同值文本。
+
+.. source:: 可配置的资源裁剪、图片压缩与构建体积报告
+   :id: req-asset-build-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   在固定位置允许作者编辑承载配置数据的支持文件，以受类型约束的 TS 常量配置资源构建。按 Maker 官方引用策略和文件格式裁剪未引用资源，允许手动登记额外保留项。开启有损压缩后可替换图片格式（包括 PNG 转 WebP），支持默认质量与逐文件调整。构建报告说明包体体积变化。
+
+.. interpretation:: 区分作者资源和实际交付文件
+   :id: interpretation-asset-build
+   :status: active
+   :implements: req-asset-build-source, req-static-tables-source, req-support-files-source
+
+   仅在指定的可编辑支持文件放开配置常量声明，保留对业务源码和生成文件的检查。保留完整的作者资源和类型索引。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
+
+.. design:: 根据静态引用生成资源输出清单
+   :id: dsn-asset-build
+   :status: approved
+   :implements: interpretation-asset-build, dsn-author-projection
+
+   在 TS 游戏工作区固定的 config/assets.ts 允许导出静态配置常量。纳入 Node 类型检查，构建从语法树读取字面量并校验配置。两项优化独立开启。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
+
+.. implementation:: 构建配置和资源处理
+   :id: impl-asset-build
+   :status: active
+   :implements: dsn-asset-build
+
+   ProjectScaffolder 交付配置和类型。CodebaseConfiguration 限定常量导出位置。StaticResources 与 BuildCommand 协调引用收集、资源处理、产物清单和报告。MakerRuntime 从本次官方客户端清单汇总项目文件字节数，与上一次通过验证的同一项目比较。
+
+.. verification:: 资源构建配置与产物一致性
+   :id: verification-asset-build
+   :status: active
+   :implements: impl-asset-build
+
+   node:test 核对可编辑支持文件白名单与配置诊断、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
 
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source

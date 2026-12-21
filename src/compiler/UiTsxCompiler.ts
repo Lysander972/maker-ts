@@ -356,7 +356,7 @@ export class UiTsxCompiler {
     const file: Option.Option<string> = ids.resources.value.pathFor(keys.join('.'))
     if (Option.isNone(file)) throw this.invalid(value, '静态资源索引中不存在 ' + value.getText())
     this.bindings.push(path)
-    return file.value
+    return ids.resources.value.build.target(file.value)
   }
   private number(value: ts.NumericLiteral): number {
     const n: number = Number(value.text)
@@ -419,6 +419,11 @@ export class UiTsxCompiler {
     const references: ResourceReferences = {
       assets,
       resources,
+      original: Option.match(resources, {
+        onNone: (): ReadonlyMap<string, string> => new Map(),
+        onSome: (index: StaticResources): ReadonlyMap<string, string> =>
+          index.build.originalPaths(),
+      }),
       used: new Set(),
       events: new Map(),
       types: new Set(),
@@ -455,19 +460,26 @@ export class UiTsxCompiler {
     const title: string = name.charAt(0).toUpperCase() + name.slice(1)
     return this.validName(title) ? title : 'Page'
   }
-  /** @throws {LayoutError} 导回前核对原始路径，防止映射到同名成员。 */
+  /**
+   * @throws {LayoutError} 导回前核对原始路径，防止映射到同名成员。
+   * @fallback 未转换的资源直接使用页面中的文件名。
+   */
   private printAsset(
     value: string,
     file: string,
     path: string,
     references: ResourceReferences,
   ): string {
-    const member: string = StaticResources.member(value)
+    const source: string = Option.getOrElse(
+      Option.fromUndefinedOr(references.original.get(value)),
+      (): string => value,
+    )
+    const member: string = StaticResources.member(source)
     const registered: Option.Option<string> = Option.flatMap(
       references.resources,
       (index: StaticResources): Option.Option<string> => index.pathFor(member),
     )
-    if (!Option.contains(registered, value))
+    if (!Option.contains(registered, source))
       throw new LayoutError(file, path, '静态资源索引中不存在 ' + value)
     references.used.add(member)
     return 'assets.' + member
@@ -583,6 +595,7 @@ export class UiTsxCompiler {
   }
 }
 interface ResourceReferences {
+  readonly original: ReadonlyMap<string, string>
   readonly resources: Option.Option<StaticResources>
   readonly assets: ReadonlySet<string>
   readonly used: Set<string>

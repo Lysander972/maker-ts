@@ -308,8 +308,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/compiler/UiTsxCompiler.ts',
     'src/compiler/AuthorProject.ts',
     'src/compiler/StaticResources.ts',
+    'src/compiler/AssetConfig.ts',
+    'src/compiler/AssetBuild.ts',
+    'src/compiler/AssetDependencies.ts',
   ]
   const templates = [
+    'config/assets.ts',
+    'config/tsconfig.json',
     'package.json',
     'pnpm-lock.yaml', // verification-pnpm
     'pnpm-workspace.yaml',

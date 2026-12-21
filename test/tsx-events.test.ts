@@ -5,6 +5,8 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
+  statSync,
   rmSync,
   unlinkSync,
   writeFileSync,
@@ -14,6 +16,7 @@ import { join, resolve } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import ts from 'typescript'
 import luaparse from 'luaparse'
+import sharp from 'sharp'
 import { BuildCommand } from '../src/cli/BuildCommand.ts'
 import { ImportUiCommand } from '../src/cli/ImportUiCommand.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
@@ -128,6 +131,134 @@ test('TSX event references survive CLI import and remain static in Lua', async (
   assert.equal(await build.run(['build']), 0)
   assert.equal(readFileSync(output, 'utf8'), layout)
   assert.equal(readFileSync(join(scripts, 'main.lua'), 'utf8'), lua)
+})
+
+// @need verification: verification-asset-build
+test('asset build follows dependencies, converts bound paths and reconciles incremental outputs', async (t) => {
+  const { root, view, controller, build } = EventProject.create(t)
+  mkdirSync(join(root, 'config'))
+  const config = join(root, 'config/assets.ts')
+  const input = join(root, 'assets')
+  const output = join(root, 'build-artifacts/assets')
+  const cache = join(root, '.maker/asset-cache')
+  const write = (path: string, content: Parameters<typeof writeFileSync>[1]) => {
+    mkdirSync(join(input, path, '..'), { recursive: true })
+    writeFileSync(join(input, path), content)
+  }
+  const raw = Buffer.alloc(128 * 128 * 4)
+  for (let i = 0; i < raw.length; i += 4) {
+    raw[i] = i / 4
+    raw[i + 1] = i / 512
+    raw[i + 2] = (i / 4) ** 2
+    raw[i + 3] = i % 256
+  }
+  const image = await sharp(raw, { raw: { width: 128, height: 128, channels: 4 } })
+    .png({ compressionLevel: 0 })
+    .toBuffer()
+  for (const file of ['home.png', 'icon.png', 'fx/page.png', 'skip.png', 'fixed.png'])
+    write(file, image)
+  write('orphan.png', 'unused')
+  write('fx/load.jsonc', '{ // "orphan.png"\n "chain": ["motion.fsm", "model.skel"] }')
+  write('fx/motion.fsm', '{"more":"tree.blendspace"}')
+  write('fx/tree.blendspace', '{"resource":"mat.xml","back":"motion.fsm"}')
+  write('fx/mat.xml', '<texture src="../fixed.png"/>')
+  write('fx/model.skel', 'skeleton')
+  write('fx/model.atlas', '\npage.png\nsize: 128,128\n')
+  write('dynamic/one.json', '{"sound":"audio.ogg"}')
+  write('dynamic/audio.ogg', 'audio')
+  const header = "import {assets} from 'maker/assets'\n"
+  writeFileSync(
+    controller,
+    header + 'export const list = [assets.home$png, assets.fx.load$jsonc, assets.skip$png]',
+  )
+  writeFileSync(
+    view,
+    header +
+      'export default <Panel backgroundImage={assets.icon$png}><Label text="icon.png"/></Panel>',
+  )
+  const configure = (quality: number) =>
+    writeFileSync(
+      config,
+      `export const assetConfig = {
+    prune:{enabled:true,keep:['dynamic/*.json']},
+    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png'],files:[{path:'icon.png',quality:42}]},
+  }`,
+    )
+  configure(83)
+  assert.equal(await build.run(['typecheck']), 0)
+  assert.equal(existsSync(cache), false)
+  assert.equal(await build.run(['build']), 0)
+  const lua = () => readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8')
+  const layout = 'assets/ui/form.ui.json'
+  const ui = () => JSON.parse(readFileSync(join(root, 'build-artifacts', layout), 'utf8'))
+  assert.ok(lua().includes('home.webp'))
+  assert.equal(ui().backgroundImage, 'icon.webp')
+  assert.equal(ui().children[0].text, 'icon.png')
+  const read = (file: string) => readFileSync(join(output, file))
+  for (const f of [
+    'fx/page.png',
+    'fx/model.atlas',
+    'fx/model.skel',
+    'fx/mat.xml',
+    'fixed.png',
+    'skip.png',
+    'dynamic/audio.ogg',
+  ])
+    assert.deepEqual(read(f), readFileSync(join(input, f)))
+  assert.equal(existsSync(join(output, 'orphan.png')), false)
+  assert.equal(existsSync(join(output, 'home.png')), false)
+  assert.deepEqual(read('icon.webp'), await sharp(image).webp({ quality: 42 }).toBuffer())
+  assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 83 }).toBuffer())
+  assert.equal((await sharp(read('icon.webp')).metadata()).hasAlpha, true)
+  const report = JSON.parse(readFileSync(join(root, '.maker/asset-report.json'), 'utf8'))
+  assert.equal(report.prunedBytes, 6)
+  assert.equal(
+    report.compressedBytes,
+    image.length * 2 - read('icon.webp').length - read('home.webp').length,
+  )
+  assert.equal(report.outputBytes, report.inputBytes - report.prunedBytes - report.compressedBytes)
+  assert.deepEqual(readFileSync(join(input, 'icon.png')), image)
+  const group = JSON.parse(
+    readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'),
+  ).groups.default
+  assert.ok(group.includes('dynamic/audio.ogg') && !group.includes('**'))
+  assert.equal(await new ImportUiCommand(root).run(['import', layout]), 0)
+  assert.ok(readFileSync(view, 'utf8').includes('assets.icon$png'))
+  const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
+  configure(60)
+  assert.equal(await build.run(['build']), 0)
+  assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 60 }).toBuffer())
+  assert.ok(readdirSync(cache).some((f) => times.includes(statSync(join(cache, f)).mtimeMs)))
+  assert.equal(ui().backgroundImage, 'icon.webp')
+  write('home.webp', 'collision')
+  assert.equal(build.read().projection[0]?.rule, 'MKOUTPUT')
+  unlinkSync(join(input, 'home.webp'))
+  configure(101)
+  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
+  writeFileSync(config, 'export const assetConfig = {prune: {enabled: true}')
+  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
+  writeFileSync(config, 'export const assetConfig = { images: { quality: Math.random() } }')
+  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
+  const opaque = await sharp(image).removeAlpha().png({ compressionLevel: 0 }).toBuffer()
+  write('home.png', opaque)
+  writeFileSync(
+    config,
+    "export const assetConfig = {prune:{enabled:true},images:{enabled:true,format:'jpeg',quality:75}}",
+  )
+  assert.equal(await build.run(['build']), 0)
+  assert.deepEqual(read('home.jpg'), await sharp(opaque).jpeg({ quality: 75 }).toBuffer())
+  assert.ok(lua().includes('home.jpg'))
+  assert.deepEqual(read('icon.png'), image)
+  assert.equal(ui().backgroundImage, 'icon.png')
+  assert.equal(existsSync(join(output, 'dynamic/audio.ogg')), false)
+  assert.equal(existsSync(join(output, 'home.webp')), false)
+  write('home.png', image)
+  writeFileSync(config, 'export const assetConfig = {}')
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  assert.equal(existsSync(join(output, 'home.jpg')), false)
+  assert.deepEqual(read('home.png'), image)
+  assert.equal(read('orphan.png').toString(), 'unused')
 })
 
 // @need verification: verification-author-projection

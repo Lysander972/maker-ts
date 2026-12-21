@@ -1,0 +1,5 @@
+{
+  "extends": "../../../templates/game/tsconfig.json",
+  "compilerOptions": { "rootDir": "." },
+  "include": ["*.ts", "*.tsx", "../../../templates/game/.maker/types/**/*.d.ts"]
+}

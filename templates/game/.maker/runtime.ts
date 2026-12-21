@@ -6,6 +6,34 @@ import { z } from 'zod'
 
 // @need implementation: impl-cli-runtime-workflows
 export class MakerRuntime {
+  // @need implementation: impl-asset-build
+  private static clientSize(manifest: string) {
+    const { files } = z
+      .object({
+        files: z.array(z.object({ size: z.number().optional(), source: z.string().optional() })),
+      })
+      .parse(JSON.parse(readFileSync(manifest, 'utf8')))
+    return files
+      .filter((file) => !file.source)
+      .reduce((sum, file) => sum + z.number().parse(file.size), 0)
+  }
+
+  private static reportSize(project: string, appId: string, runId: string, bytes: number) {
+    const file = join(project, '.maker/verification/client-size.json')
+    let change = ''
+    if (existsSync(file)) {
+      const previous = z
+        .object({ appId: z.string(), bytes: z.number() })
+        .parse(JSON.parse(readFileSync(file, 'utf8')))
+      if (previous.appId === appId) {
+        const diff = bytes - previous.bytes
+        change = '，较上次验收 ' + (diff > 0 ? '+' : '') + String(diff) + ' 字节'
+      }
+    }
+    writeFileSync(file, JSON.stringify({ appId, runId, bytes }, null, 2) + '\n')
+    console.log('Maker 客户端项目资源 ' + String(bytes) + ' 字节' + change)
+  }
+
   private static filesUnder(directory: string) {
     if (!existsSync(directory)) return []
     return readdirSync(directory, { recursive: true, withFileTypes: true })
@@ -73,7 +101,11 @@ export class MakerRuntime {
       (file) => file.endsWith('.ts') || file.endsWith('.tsx'),
     )
     const assetFiles = MakerRuntime.filesUnder(resolve(project, 'assets'))
-    const sourceHash = MakerRuntime.fingerprint([...sourceFiles, ...assetFiles], project)
+    const config = resolve(project, 'config/assets.ts')
+    const sourceHash = MakerRuntime.fingerprint(
+      [...sourceFiles, ...assetFiles, ...(existsSync(config) ? [config] : [])],
+      project,
+    )
     const artifactFiles = MakerRuntime.filesUnder(resolve(target, 'scripts')).concat(
       MakerRuntime.filesUnder(resolve(target, 'assets')),
     )
@@ -133,6 +165,7 @@ export class MakerRuntime {
       readFileSync(join(dirname(invocation.executable), 'build.json'), 'utf8'),
     ).version
     const log = readFileSync(join(evidence, 'runtime.log'), 'utf8')
+    const clientBytes = MakerRuntime.clientSize(outcome.preparation.manifest_path)
     const messages = new Set(MakerRuntime.jsonLines(log).map((entry) => entry.text))
     const missing = expected.filter((marker) => !messages.has('[lua] INFO: ' + marker))
     writeFileSync(
@@ -145,6 +178,7 @@ export class MakerRuntime {
           startedAt,
           sourceHash,
           artifactHash,
+          clientBytes,
           runtimeVersion,
           platform: process.platform,
           scenario,
@@ -175,6 +209,7 @@ export class MakerRuntime {
       console.error('Maker 运行验收失败。证据位于 ' + destination)
       return 1
     }
+    MakerRuntime.reportSize(project, binding.appId, runId, clientBytes)
     console.log('Maker 运行验收通过。证据位于 ' + destination)
     return 0
   }

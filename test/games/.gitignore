@@ -4,6 +4,8 @@
 */.maker/tsconfig.json
 */.maker/verification/
 */.maker/asset-outputs.json
+*/.maker/asset-report.json
+*/.maker/asset-cache/
 */.maker/ui-references/
 */.maker/build-artifacts.bundle
 */.agents

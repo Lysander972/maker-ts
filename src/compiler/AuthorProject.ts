@@ -1,9 +1,22 @@
 import { Option } from 'effect'
+import { existsSync } from 'node:fs'
 import ts from 'typescript'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 
 // @need implementation: impl-tsx-ui-json-transpiler
 export class AuthorProject {
+  // 临时目录中的独立 Maker 工程自行管理脚本和官方库，普通临时文件仍需检查。
+  public static isTemporaryProject(root: string, directory: string): boolean {
+    const path: string = relative(resolve(root, '.tmp'), directory)
+    return (
+      path.length > 0 &&
+      path !== '..' &&
+      !path.startsWith('..' + sep) &&
+      !isAbsolute(path) &&
+      existsSync(resolve(directory, '.maker-mcp/config.json')) &&
+      existsSync(resolve(directory, '.maker/ai-dev-kit-version.json'))
+    )
+  }
   public readonly target: string
   public readonly config: ts.ParsedCommandLine
   public readonly root: string

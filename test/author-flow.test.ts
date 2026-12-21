@@ -125,6 +125,7 @@ class AuthorFlow {
       assert.equal(data.platform, process.platform)
       assert.equal(data.sourceHash.length, 64)
       assert.equal(data.artifactHash.length, 64)
+      assert.ok(data.clientBytes > 0)
       assert.equal(
         data.runtimeVersion,
         JSON.parse(readFileSync(join(runtimeDir, 'build.json'), 'utf8')).version,

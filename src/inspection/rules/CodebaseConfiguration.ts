@@ -112,7 +112,6 @@ export class CodebaseConfiguration {
           CodebaseConfiguration.attributes(['typeName.name'], ['Array', 'Map', 'Set']),
         message: '集合输入必须使用 ReadonlyArray、ReadonlyMap 或 ReadonlySet。',
       },
-      exportedDeclarations,
       standaloneFunction,
     ]
     const namedFailure: object = {
@@ -222,6 +221,7 @@ export class CodebaseConfiguration {
       'unicorn/no-instanceof-array': 'error',
       'no-restricted-syntax': [
         ...restrictedSyntax,
+        exportedDeclarations,
         { selector: topLevel, message: '顶层只允许 import、class、interface、enum、type 别名。' },
       ],
     }
@@ -332,10 +332,29 @@ export class CodebaseConfiguration {
         rules: {
           'no-restricted-syntax': [
             ...restrictedSyntax,
+            exportedDeclarations,
             namedFailure,
             {
               selector: topLevel,
               message: '顶层只允许 import、class、interface、enum、type 别名。',
+            },
+          ],
+        },
+      },
+      {
+        // @need implementation: impl-asset-build
+        // 仅工作区固定的可编辑支持文件允许导出资源配置常量。
+        files: implementationRelativePaths.filter(
+          (file: string): boolean => file === 'config/assets.ts',
+        ),
+        rules: {
+          'no-restricted-syntax': [
+            ...restrictedSyntax,
+            namedFailure,
+            { selector: topLevel, message: '配置文件只允许类型导入和配置常量。' },
+            {
+              selector: 'ExportNamedDeclaration:not([declaration.kind="const"])',
+              message: '资源配置请导出 const 常量。',
             },
           ],
         },
@@ -352,6 +371,7 @@ export class CodebaseConfiguration {
           ],
           'no-restricted-syntax': [
             ...restrictedSyntax,
+            exportedDeclarations,
             namedFailure,
             {
               selector:

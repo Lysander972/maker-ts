@@ -14,6 +14,8 @@ interface ProjectScaffolderFiles {
 export class ProjectScaffolder {
   private readonly files: ProjectScaffolderFiles = {
     templates: [
+      'config/assets.ts',
+      'config/tsconfig.json',
       'package.json',
       'pnpm-lock.yaml', // impl-pnpm
       'pnpm-workspace.yaml',
@@ -85,6 +87,9 @@ export class ProjectScaffolder {
       'src/inspection/rules/TypeScriptSource.ts',
     ],
     build: [
+      'src/compiler/AssetConfig.ts',
+      'src/compiler/AssetBuild.ts',
+      'src/compiler/AssetDependencies.ts',
       'src/cli/BuildCommand.ts',
       'src/cli/ImportUiCommand.ts',
       ...['TypeScriptToLuaCompiler', 'UiTsxCompiler', 'AuthorProject', 'StaticResources'].map(

@@ -1,0 +1,222 @@
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { matchesGlob, posix, resolve } from 'node:path'
+import { Option } from 'effect'
+import { z } from 'zod'
+import {
+  AssetConfig,
+  AssetError,
+  type AssetOptions,
+  type ImageFile,
+  type ImageSettings,
+} from './AssetConfig.ts'
+import { AssetDependencies } from './AssetDependencies.ts'
+
+interface AssetEntry {
+  readonly source: string
+  readonly target: string
+  readonly inputBytes: number
+  readonly outputBytes: number
+  readonly quality: number
+}
+
+interface AssetReport {
+  readonly inputBytes: number
+  readonly prunedBytes: number
+  readonly compressedBytes: number
+  readonly outputBytes: number
+  readonly files: readonly AssetEntry[]
+}
+
+interface MappingReport {
+  readonly files: readonly AssetMapping[]
+}
+interface AssetMapping {
+  readonly source: string
+  readonly target: string
+}
+
+// @need implementation: impl-asset-build
+export class AssetBuild {
+  private readonly config: AssetOptions
+  private readonly dependencies: AssetDependencies
+  private readonly overrides: Map<string, ImageFile> = new Map()
+  private readonly targets: Map<string, string> = new Map()
+  private readonly encodings: Map<string, ImageSettings> = new Map()
+  private readonly encoded: Map<string, string> = new Map()
+  private readonly cache: string
+  private readonly report: string
+  private readonly directory: string
+  private static readonly mapping: z.ZodType<AssetMapping> = z.object({
+    source: z.string(),
+    target: z.string(),
+  })
+  private static readonly images: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp'])
+
+  /** @throws {AssetError} 单文件选项必须指向一个存在的图片。 */
+  public constructor(
+    root: string,
+    private readonly paths: readonly string[],
+  ) {
+    this.config = AssetConfig.read(root)
+    this.directory = resolve(root, 'assets')
+    this.cache = resolve(root, '.maker/asset-cache')
+    this.report = resolve(root, '.maker/asset-report.json')
+    this.dependencies = new AssetDependencies(this.directory, paths)
+    for (const item of this.config.images.files) {
+      if (
+        !paths.includes(item.path) ||
+        !AssetBuild.images.has(posix.extname(item.path).toLowerCase())
+      )
+        throw new AssetError(AssetConfig.file, '未找到可配置的图片 ' + item.path)
+      if (this.overrides.has(item.path))
+        throw new AssetError(AssetConfig.file, '重复的图片配置 ' + item.path)
+      this.overrides.set(item.path, item)
+    }
+  }
+  public plan(roots: Iterable<string>): void {
+    this.dependencies.collect(roots, this.config)
+    for (const file of this.dependencies.retained) {
+      this.targets.set(file, file)
+      if (!this.config.images.enabled || this.dependencies.fixed.has(file)) continue
+      const ext: string = posix.extname(file)
+      if (!AssetBuild.images.has(ext.toLowerCase())) continue
+      const settings: ImageSettings = { ...this.config.images, ...this.overrides.get(file) }
+      if (
+        !settings.enabled ||
+        this.config.images.exclude.some((pattern: string): boolean => matchesGlob(file, pattern))
+      )
+        continue
+      this.encodings.set(file, settings)
+      if (settings.format === 'jpeg') this.targets.set(file, file.slice(0, -ext.length) + '.jpg')
+      else if (settings.format !== 'original')
+        this.targets.set(file, file.slice(0, -ext.length) + '.' + settings.format)
+    }
+  }
+  public get outputs(): ReadonlyMap<string, string> {
+    return this.targets
+  }
+  public get groups(): readonly string[] {
+    return this.config.prune.enabled
+      ? ['scripts/**', 'assets/ui/**/*.ui.json', ...this.targets.values()]
+      : ['**']
+  }
+  /** @fallback 单独编译或导回页面时尚未规划转换，使用作者路径。 */
+  public target(file: string): string {
+    return Option.getOrElse(Option.fromUndefinedOr(this.targets.get(file)), (): string => file)
+  }
+  /** @fallback 没有更小的编码结果时直接复制原文件。 */
+  public input(file: string): string {
+    return Option.getOrElse(Option.fromUndefinedOr(this.encoded.get(file)), (): string =>
+      resolve(this.directory, file),
+    )
+  }
+  public originalPaths(): ReadonlyMap<string, string> {
+    const result: Map<string, string> = new Map()
+    if (!existsSync(this.report)) return result
+    const data: z.ZodType<MappingReport> = z.object({ files: z.array(AssetBuild.mapping) })
+    for (const item of data.parse(JSON.parse(readFileSync(this.report, 'utf8'))).files)
+      if (item.target.length > 0) result.set(item.target, item.source)
+    return result
+  }
+  private static async compress(
+    image: import('sharp').Sharp,
+    suffix: string,
+    quality: number,
+  ): Promise<Buffer> {
+    if (suffix === '.png') image.png({ palette: true, quality })
+    else if (suffix === '.webp') image.webp({ quality })
+    else image.jpeg({ quality })
+    return image.toBuffer()
+  }
+  private async encodeFile(
+    file: string,
+    settings: ImageSettings,
+    sharp: typeof import('sharp').default,
+  ): Promise<void> {
+    const original: Buffer = readFileSync(resolve(this.directory, file))
+    const target: string = this.target(file)
+    const suffix: string = posix.extname(target).toLowerCase()
+    const key: string = createHash('sha256')
+      .update(JSON.stringify([sharp.versions, suffix, settings.quality]))
+      .update(original)
+      .digest('hex')
+    const output: string = resolve(this.cache, key + suffix)
+    if (!existsSync(output)) {
+      const image: import('sharp').Sharp = sharp(original).autoOrient()
+      const metadata: import('sharp').Metadata = await image.metadata()
+      if (
+        (settings.format === 'jpeg' && metadata.hasAlpha) ||
+        (metadata.pages !== undefined && metadata.pages > 1)
+      ) {
+        this.targets.set(file, file)
+        return
+      }
+      writeFileSync(output, await AssetBuild.compress(image, suffix, settings.quality))
+    }
+    if (statSync(output).size < original.length) this.encoded.set(file, output)
+    else this.targets.set(file, file)
+  }
+  /** @throws {AssetError} 编码错误标明源图，避免写入不完整的构建结果。 */
+  public async encode(): Promise<void> {
+    if (this.encodings.size === 0) return
+    const { default: sharp }: typeof import('sharp') = await import('sharp')
+    mkdirSync(this.cache, { recursive: true })
+    for (const [file, settings] of this.encodings) {
+      try {
+        await this.encodeFile(file, settings, sharp)
+      } catch (error: unknown) {
+        if (error instanceof Error) throw new AssetError(file, error.message, { cause: error })
+        else {
+          throw error
+        }
+      }
+    }
+  }
+  /** @fallback 已裁剪的文件没有输出路径，以空串记录。 */
+  public summarize(): void {
+    const files: AssetEntry[] = []
+    let inputBytes: number = 0
+    let prunedBytes: number = 0
+    let outputBytes: number = 0
+    for (const source of this.paths) {
+      const before: number = statSync(resolve(this.directory, source)).size
+      const target: string = Option.getOrElse(
+        Option.fromUndefinedOr(this.targets.get(source)),
+        (): string => '',
+      )
+      const after: number = target.length === 0 ? 0 : statSync(this.input(source)).size
+      inputBytes += before
+      if (target.length === 0) prunedBytes += before
+      outputBytes += after
+      const quality: number = this.encoded.has(source)
+        ? Option.getOrThrow(Option.fromUndefinedOr(this.encodings.get(source))).quality
+        : 0
+      files.push({ source, target, inputBytes: before, outputBytes: after, quality })
+    }
+    const compressedBytes: number = inputBytes - prunedBytes - outputBytes
+    const report: AssetReport = { inputBytes, prunedBytes, compressedBytes, outputBytes, files }
+    if (
+      files.some((item: AssetEntry): boolean => item.quality > 0 && item.target.endsWith('.webp'))
+    )
+      console.warn(
+        'WebP 已输出。Maker Runtime 1.43.0 实测无法以 Texture2D 加载 WebP，供该运行时加载的图片请选 original。',
+      )
+    writeFileSync(this.report, JSON.stringify(report, null, 2) + '\n')
+    const percent: string =
+      inputBytes === 0 ? '0' : ((1 - outputBytes / inputBytes) * 100).toFixed(1)
+    console.log(
+      '静态资源 ' +
+        String(inputBytes) +
+        ' → ' +
+        String(outputBytes) +
+        ' 字节，裁剪 ' +
+        String(prunedBytes) +
+        ' 字节，图片压缩节省 ' +
+        String(compressedBytes) +
+        ' 字节，共减少 ' +
+        percent +
+        '%。详见 .maker/asset-report.json',
+    )
+  }
+}

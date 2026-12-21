@@ -46,6 +46,8 @@
     "esquery": "1.7.0",
     "jscpd": "5.4.3",
     "prettier": "3.9.10",
+    "saxes": "6.0.0",
+    "sharp": "0.35.6",
     "ts-api-utils": "2.5.0",
     "tsx": "4.23.13",
     "typescript-eslint": "8.69.0",
