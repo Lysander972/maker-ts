@@ -1519,10 +1519,6 @@ checkOffers(catalog())</code></pre>
             逐函数累加 <code>cognitive</code>。类型声明计入行数，控制流得分为零。
           </p>
           <p>去掉 Lua 的配置检查和货币表后，模块剩 31 行，认知复杂度合计为 4。</p>
-          <p>
-            <a href="https://arxiv.org/abs/2007.12520">Muñoz Barón 等人的研究</a
-            >发现，认知复杂度与理解耗时及主观评价相关。
-          </p>
           <div class="compare">
             <figure>
               <figcaption>store-evolution.ts · 完整实现</figcaption>
@@ -1751,109 +1747,56 @@ Shop.__index = Shop
       <section class="story" id="research">
         <div class="chapter-title"><span>高资源语言</span>TS 与 Lua</div>
         <div class="reading">
-          <h2>给已有函数补几行代码，AI 用哪种语言更容易写对？</h2>
+          <h2>同一批函数题，AI 用哪种语言更容易写对？</h2>
           <p>
-            <a href="https://arxiv.org/pdf/2406.07436#page=7">McEval 表 2</a
-            >让模型根据前后文补回缺失的几行代码，再运行测试。四个 7B 模型在 TypeScript
-            上的通过率都高于 Lua，差距为 <strong>3.7 至 7.5 个百分点</strong>。
+            <a href="https://arxiv.org/abs/2612.22722"
+              >Neupane 和 Sharma 在 2026 年 12 月 14 日发布的预印本</a
+            >比较了 18 种语言。给定相同的 151 道 HumanEval 题，<strong
+              >Qwen3.5-9B 用 TypeScript 补全的函数比用 Lua 补全的更常通过全部测试。</strong
+            >
           </p>
           <table class="ledger cases">
             <caption>
-              McEval 多行补全 · Pass@1
+              功能测试通过率（Pass@1）相对于同一模型的 Python 表现
             </caption>
             <thead>
               <tr>
-                <th scope="col">7B 模型</th>
+                <th scope="col">任务</th>
                 <th scope="col">TypeScript</th>
                 <th scope="col">Lua</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>CodeLlama-Instruct</td>
-                <td>27.5%</td>
-                <td>20.0%</td>
-              </tr>
-              <tr>
-                <td>CodeQwen1.5-Chat</td>
-                <td>56.3%</td>
-                <td>51.3%</td>
-              </tr>
-              <tr>
-                <td>Magicoder-S-DS</td>
-                <td>62.5%</td>
-                <td>57.5%</td>
-              </tr>
-              <tr>
-                <td>MCoder</td>
-                <td>60.0%</td>
-                <td>56.3%</td>
+                <td>补全函数体</td>
+                <td>约 1.06 倍</td>
+                <td>约 0.73 倍</td>
               </tr>
             </tbody>
           </table>
           <p>
-            <strong>Pass@1</strong>
-            表示模型给出一份答案就能通过该题全部测试的概率。比如商店里，玩家恰好有 20
-            金币时，把余额判断里的 <code>&lt;</code> 写成
-            <code>&lt;=</code>，代码能运行，购买却会失败。
+            研究使用的是<a href="https://github.com/QwenLM/Qwen3.8#news"
+              >2026 年 3 月 2 日发布的 Qwen3.5-9B</a
+            >。模型根据函数签名和说明作答，每题每种语言生成 10 份答案。表中倍数按<a
+              href="https://arxiv.org/html/2612.22722v1#S4.F1"
+              >图 1 的橙色方块</a
+            >估读，基准是 Python 的 Pass@1（61%）。
           </p>
-          <h3>换用同一套题，差距还在吗？</h3>
+          <h3>公开代码量和正确率有什么关系？</h3>
           <p>
-            McEval 为不同语言分别出题。<a href="https://arxiv.org/pdf/2402.19173#page=24"
-              >StarCoder2 表 10</a
-            >用 MultiPL-E 将 HumanEval 题目翻译成多种语言，每题采样 50 次。在 1.3B 至 3B
-            这一组，四个模型的 TS 得分都更高。
+            <a href="https://arxiv.org/html/2612.22722v1#S4.F2">同一研究的图 2</a
+            >显示，六个模型在公开代码较少的语言上，写出正确函数的能力普遍下降，判断已有函数对错的能力下降得较慢。
           </p>
-          <table class="ledger cases">
-            <caption>
-              MultiPL-E 函数补全 · Pass@1
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">模型</th>
-                <th scope="col">TypeScript</th>
-                <th scope="col">Lua</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>DeepSeekCoder 1.3B</td>
-                <td>27.4%</td>
-                <td>19.2%</td>
-              </tr>
-              <tr>
-                <td>StableCode 3B</td>
-                <td>29.6%</td>
-                <td>17.1%</td>
-              </tr>
-              <tr>
-                <td>StarCoderBase 3B</td>
-                <td>22.8%</td>
-                <td>18.0%</td>
-              </tr>
-              <tr>
-                <td>StarCoder2 3B</td>
-                <td>34.4%</td>
-                <td>28.0%</td>
-              </tr>
-            </tbody>
-          </table>
-          <h3>Lua 代码会在哪一步出错？</h3>
           <p>
-            <a href="https://arxiv.org/pdf/2410.14766#page=12">Nyamsuren 表 6</a>按错误类型分析了
-            608 道 Lua 生成题。4 位量化的 CodeLlama 7B Instruct 给出的全部答案中，<strong
-              >4% 有语法错误，9% 在运行时报错，50% 能运行却没通过测试</strong
-            >。
-          </p>
-          <h3>这些差异和公开代码量有什么关系？</h3>
-          <p>
-            <a href="https://arxiv.org/pdf/2402.19173#page=5">StarCoder2 表 1</a>显示，The Stack v2
-            去重后有 2,385 万个 TypeScript 文件和 235 万个 Lua 文件。
+            以另一项研究公开的训练数据为例，<a href="https://arxiv.org/pdf/2610.22019v1#page=15"
+              >Singhal 等人（2026 年 10 月，表 12）</a
+            >统计了 Nemotron 3.5 中期训练使用的仓库语料。TypeScript 有 132 亿个 token，Lua 有 5.1
+            亿个。
           </p>
           <p class="takeaway">
-            <a href="https://arxiv.org/pdf/2612.22722#page=5">Neupane 和 Sharma（2026，图 2）</a>在
-            18
-            种语言上比较了六个模型。随着公开代码量减少，模型写出正确答案的能力比判断已有答案对错的能力下降得更快。
+            回到商店。少写一个括号，语法检查会报错。把 <code>purchase</code> 拼成
+            <code>purchsae</code>，类型检查能找到未声明的名字。把余额判断里的 <code>&lt;</code> 改成
+            <code>&lt;=</code>，得让恰好有 20 金币和 1 张券的玩家买一次，才能发现误判。
           </p>
         </div>
       </section>
