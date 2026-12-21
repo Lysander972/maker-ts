@@ -1751,232 +1751,109 @@ Shop.__index = Shop
       <section class="story" id="research">
         <div class="chapter-title"><span>高资源语言</span>TS 与 Lua</div>
         <div class="reading">
-          <h2>同一次改动，TypeScript 和 Lua 的语法通过率有差别吗？</h2>
+          <h2>给已有函数补几行代码，AI 用哪种语言更容易写对？</h2>
           <p>
-            <a href="https://arxiv.org/pdf/2208.08227#page=4">MultiPL-E 表 1</a>按使用频率把
-            TypeScript 列入高频组（High），Lua 列入小众组（Niche）。
-            <a href="https://arxiv.org/html/2604.00239v1#A1.T4">Raihan 等人 2026 年统计的公开语料</a
-            >包含 2,385 万个 TypeScript 文件和 235 万个 Lua 文件，前者约为后者的
-            <strong>10.2 倍</strong>。
-          </p>
-          <p>
-            我们从游戏配装工具 <a href="https://github.com/huacnlee/pobt">POBT</a> 中选出 15
-            次同时修改两种语言的提交，都有 Claude Opus 5.5
-            共同署名。逐份解析提交后的完整源码，<strong>两种语言的语法通过率都是 100%。</strong>
+            <a href="https://arxiv.org/pdf/2406.07436#page=7">McEval 表 2</a
+            >让模型根据前后文补回缺失的几行代码，再运行测试。四个 7B 模型在 TypeScript
+            上的通过率都高于 Lua，差距为 <strong>3.7 至 7.5 个百分点</strong>。
           </p>
           <table class="ledger cases">
             <caption>
-              同一批提交中修改过的源文件
+              McEval 多行补全 · Pass@1
             </caption>
             <thead>
               <tr>
-                <th scope="col">语言</th>
-                <th scope="col">语法通过率</th>
-                <th scope="col">通过 / 总数</th>
+                <th scope="col">7B 模型</th>
+                <th scope="col">TypeScript</th>
+                <th scope="col">Lua</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>TypeScript</td>
-                <td>100%</td>
-                <td>35 / 35</td>
+                <td>CodeLlama-Instruct</td>
+                <td>27.5%</td>
+                <td>20.0%</td>
               </tr>
               <tr>
-                <td>Lua</td>
-                <td>100%</td>
-                <td>27 / 27</td>
+                <td>CodeQwen1.5-Chat</td>
+                <td>56.3%</td>
+                <td>51.3%</td>
+              </tr>
+              <tr>
+                <td>Magicoder-S-DS</td>
+                <td>62.5%</td>
+                <td>57.5%</td>
+              </tr>
+              <tr>
+                <td>MCoder</td>
+                <td>60.0%</td>
+                <td>56.3%</td>
               </tr>
             </tbody>
           </table>
           <p>
-            例如，<a
-              href="https://github.com/huacnlee/pobt/commit/687e0eb7c6ce5a739eb95dd70246944eff1318a3"
-              >12 月 19 日的配装导入改动</a
-            >同时修改了 <code>session.ts</code> 和
-            <code>loadouts.lua</code
-            >。两个文件提交时都能解析。提交记录看不到编辑过程中修正过几次语法错误。
+            <strong>Pass@1</strong>
+            表示模型给出一份答案就能通过该题全部测试的概率。比如商店里，玩家恰好有 20
+            金币时，把余额判断里的 <code>&lt;</code> 写成
+            <code>&lt;=</code>，代码能运行，购买却会失败。
           </p>
-          <details class="evidence">
-            <summary>查看 15 次提交和检查方法</summary>
-            <p>
-              2026 年 11 月 1 日至 12 月 19 日，POBT 有 210 条由 Claude Opus 5.5
-              共同署名的非合并提交。保留同时修改 <code>src/</code> 下已有 <code>.ts</code> 和
-              <code>ext/pobt-native/src/</code> 下已有 <code>.lua</code> 的提交，排除测试目录和
-              <code>.d.ts</code>。
-            </p>
-            <p>
-              TypeScript 用 6.0.2 版编译器的 <code>getSyntacticDiagnostics</code> 检查。Lua 用
-              <code>luaparse</code> 0.3.1 按 Lua 5.3 语法解析。每个文件在每次提交中只计一次。
-            </p>
-            <table class="ledger cases">
-              <caption>
-                各次提交修改的源文件数
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">日期和提交</th>
-                  <th scope="col">TypeScript</th>
-                  <th scope="col">Lua</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/687e0eb7c6ce5a739eb95dd70246944eff1318a3"
-                      >12-19 · 687e0eb</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/e3a4e2dfa4de096f61b14e8a496640d9a0658fe9"
-                      >12-19 · e3a4e2d</a
-                    >
-                  </td>
-                  <td>5</td>
-                  <td>3</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/cce17c8980cfb94964f54ea0e814e9c5a410ff63"
-                      >12-19 · cce17c8</a
-                    >
-                  </td>
-                  <td>5</td>
-                  <td>5</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/724ec86c7a139e9a1f2a7fe20634f74537eab08e"
-                      >12-14 · 724ec86</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/f46a08570015b1702f1ecdf97be6b58405e33971"
-                      >12-13 · f46a085</a
-                    >
-                  </td>
-                  <td>3</td>
-                  <td>4</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/7c20db0e7e9b2eb6899ae3628b85d5cc19f34e5f"
-                      >12-12 · 7c20db0</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/90e956dae56c7823d23fdceef7fa3dc534025b38"
-                      >12-12 · 90e956d</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/392f71e51312c4bfcfcf48f1e8600dbbfebf5f43"
-                      >12-09 · 392f71e</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/ce0dca53b235d984fd8a799f62f29469be6cf280"
-                      >12-06 · ce0dca5</a
-                    >
-                  </td>
-                  <td>3</td>
-                  <td>2</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/b132a3157b298ea72fa833994b4b90c41e6d680b"
-                      >12-06 · b132a31</a
-                    >
-                  </td>
-                  <td>2</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/7d6b14b1dd34276e03b715a2b16becbfa9d4cd08"
-                      >12-02 · 7d6b14b</a
-                    >
-                  </td>
-                  <td>6</td>
-                  <td>3</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/47bac478c4afd05025c406c4657e21527108c60f"
-                      >11-29 · 47bac47</a
-                    >
-                  </td>
-                  <td>2</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/864d5a484838c58c1deebd4d12f0d55ca1ebe754"
-                      >11-29 · 864d5a4</a
-                    >
-                  </td>
-                  <td>2</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/5910135b442eabf34623605cd7319c28b9521b01"
-                      >11-24 · 5910135</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-                <tr>
-                  <td>
-                    <a
-                      href="https://github.com/huacnlee/pobt/commit/58f87b411e86b996886cfbb5ffa832673bdb491b"
-                      >11-24 · 58f87b4</a
-                    >
-                  </td>
-                  <td>1</td>
-                  <td>1</td>
-                </tr>
-              </tbody>
-            </table>
-          </details>
+          <h3>换用同一套题，差距还在吗？</h3>
+          <p>
+            McEval 为不同语言分别出题。<a href="https://arxiv.org/pdf/2402.19173#page=24"
+              >StarCoder2 表 10</a
+            >用 MultiPL-E 将 HumanEval 题目翻译成多种语言，每题采样 50 次。在 1.3B 至 3B
+            这一组，四个模型的 TS 得分都更高。
+          </p>
+          <table class="ledger cases">
+            <caption>
+              MultiPL-E 函数补全 · Pass@1
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">模型</th>
+                <th scope="col">TypeScript</th>
+                <th scope="col">Lua</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DeepSeekCoder 1.3B</td>
+                <td>27.4%</td>
+                <td>19.2%</td>
+              </tr>
+              <tr>
+                <td>StableCode 3B</td>
+                <td>29.6%</td>
+                <td>17.1%</td>
+              </tr>
+              <tr>
+                <td>StarCoderBase 3B</td>
+                <td>22.8%</td>
+                <td>18.0%</td>
+              </tr>
+              <tr>
+                <td>StarCoder2 3B</td>
+                <td>34.4%</td>
+                <td>28.0%</td>
+              </tr>
+            </tbody>
+          </table>
+          <h3>Lua 代码会在哪一步出错？</h3>
+          <p>
+            <a href="https://arxiv.org/pdf/2410.14766#page=12">Nyamsuren 表 6</a>按错误类型分析了
+            608 道 Lua 生成题。4 位量化的 CodeLlama 7B Instruct 给出的全部答案中，<strong
+              >4% 有语法错误，9% 在运行时报错，50% 能运行却没通过测试</strong
+            >。
+          </p>
+          <h3>这些差异和公开代码量有什么关系？</h3>
+          <p>
+            <a href="https://arxiv.org/pdf/2402.19173#page=5">StarCoder2 表 1</a>显示，The Stack v2
+            去重后有 2,385 万个 TypeScript 文件和 235 万个 Lua 文件。
+          </p>
           <p class="takeaway">
-            <a href="#layout">商店按钮</a>展示了语法检查之后的区别。把 <code>purchase</code> 拼成
-            <code>purchsae</code>，两边的语法都合法。TypeScript 会在编辑时指出未声明的名字，Maker 的
-            JSON 加载器会跳过找不到的回调。
+            <a href="https://arxiv.org/pdf/2612.22722#page=5">Neupane 和 Sharma（2026，图 2）</a>在
+            18
+            种语言上比较了六个模型。随着公开代码量减少，模型写出正确答案的能力比判断已有答案对错的能力下降得更快。
           </p>
         </div>
       </section>

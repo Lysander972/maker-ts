@@ -82,7 +82,7 @@ test('roblox-ts and maker-ts show the source example and each platform output', 
 })
 
 // @need verification: verification-public-site
-test('the syntax comparison pairs TypeScript and Lua in the same commits', () => {
+test('the research section quotes completion Pass@1 by language and task', () => {
   const page = readFileSync('docs/index.html', 'utf8')
   const section = page.split('id="research">')[1]!.split('</section>')[0]!
   const tables = section
@@ -97,27 +97,37 @@ test('the syntax comparison pairs TypeScript and Lua in the same commits', () =>
           row
             .split('<td>')
             .slice(1)
-            .map((cell) => cell.split('</td>')[0]!),
+            .map((field) => field.split('</td>')[0]!.trim()),
         ),
     )
-  const [summary, details] = tables
-  assert.equal(details!.length, 15)
-  const commits = new Set<string>()
-  let typescript = 0
-  let lua = 0
-  for (const [entry, tsCount, luaCount] of details!) {
-    const link = entry!.split('href="')[1]!.split('"')[0]!
-    assert.ok(link.startsWith('https://github.com/huacnlee/pobt/commit/'))
-    commits.add(link)
-    assert.ok(Number(tsCount) > 0 && Number(luaCount) > 0)
-    typescript += Number(tsCount)
-    lua += Number(luaCount)
-  }
-  assert.deepEqual([commits.size, typescript, lua], [15, 35, 27])
-  assert.deepEqual(summary, [
-    ['TypeScript', '100%', '35 / 35'],
-    ['Lua', '100%', '27 / 27'],
+  assert.deepEqual(tables, [
+    [
+      ['CodeLlama-Instruct', '27.5%', '20.0%'],
+      ['CodeQwen1.5-Chat', '56.3%', '51.3%'],
+      ['Magicoder-S-DS', '62.5%', '57.5%'],
+      ['MCoder', '60.0%', '56.3%'],
+    ],
+    [
+      ['DeepSeekCoder 1.3B', '27.4%', '19.2%'],
+      ['StableCode 3B', '29.6%', '17.1%'],
+      ['StarCoderBase 3B', '22.8%', '18.0%'],
+      ['StarCoder2 3B', '34.4%', '28.0%'],
+    ],
   ])
+  for (const table of section.split('<table').slice(1)) {
+    const header = table.split('</thead>')[0]!
+    assert.ok(header.includes('Pass@1'))
+    assert.ok(header.includes('>TypeScript</th>') && header.includes('>Lua</th>'))
+    assert.ok(header.indexOf('>TypeScript</th>') < header.indexOf('>Lua</th>'))
+  }
+  for (const source of [
+    '2406.07436#page=7',
+    '2402.19173#page=24',
+    '2410.14766#page=12',
+    '2402.19173#page=5',
+    '2612.22722#page=5',
+  ])
+    assert.ok(section.includes('https://arxiv.org/pdf/' + source))
 })
 
 // @need verification: verification-public-site
