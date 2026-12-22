@@ -5,6 +5,33 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f7ff" />
+    <link rel="stylesheet" href="./theme.css" />
+    <script>
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+      const root = document.documentElement
+      const themeKey = 'maker-ts.theme'
+      function readTheme() {
+        return localStorage.getItem(themeKey) || (systemTheme.matches ? 'dark' : 'light')
+      }
+      root.dataset.theme = readTheme()
+      document.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.querySelector('.theme-toggle')
+        const color = document.querySelector('meta[name="theme-color"]')
+        function applyTheme() {
+          root.dataset.theme = readTheme()
+          const dark = root.dataset.theme === 'dark'
+          toggle.setAttribute('aria-pressed', String(dark))
+          toggle.title = dark ? '切换到日间模式' : '切换到夜间模式'
+          color.content = getComputedStyle(root).backgroundColor
+        }
+        applyTheme()
+        systemTheme.onchange = applyTheme
+        toggle.onclick = () => {
+          localStorage.setItem(themeKey, root.dataset.theme === 'dark' ? 'light' : 'dark')
+          applyTheme()
+        }
+      })
+    </script>
     <meta
       name="description"
       content="阅读 2048、贪吃蛇、方块消行和数独的 TypeScript 与 TSX 源码。"
@@ -13,12 +40,6 @@
     <title>游戏案例 · 四个小游戏源码 · maker-ts</title>
     <style>
       :root {
-        --ink: #152958;
-        --blue: #254cce;
-        --gold: #ffd357;
-        --line: #c2cde8;
-        color: var(--ink);
-        background: #f4f7ff;
         font:
           17px/1.8 'Segoe UI',
           'PingFang SC',
@@ -52,7 +73,6 @@
         border-bottom: 1px solid var(--line);
       }
       nav {
-        gap: clamp(14px, 3vw, 36px);
         font-size: 15px;
       }
       a {
@@ -129,7 +149,8 @@
         margin-top: 26px;
         font-size: 15px;
         background: var(--gold);
-        border: 2px solid var(--ink);
+        color: var(--navy);
+        border: 2px solid var(--edge);
         border-radius: 24px;
         padding: 5px 16px;
         font-weight: 700;
@@ -147,9 +168,9 @@
         display: block;
         width: 100%;
         height: auto;
-        border: 3px solid var(--ink);
+        border: 3px solid var(--edge);
         border-radius: 18px;
-        box-shadow: 0 6px 0 var(--ink);
+        box-shadow: 0 6px 0 var(--edge);
       }
       figure a {
         display: block;
@@ -170,7 +191,7 @@
       }
       dd,
       .source p {
-        color: #394e7b;
+        color: var(--muted);
       }
       .source {
         padding: 60px 0;
@@ -184,18 +205,18 @@
         gap: 18px;
       }
       .games a {
-        background: white;
-        border: 2px solid var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--edge);
         border-radius: 16px;
         padding: 22px;
         display: grid;
         grid-template-columns: auto 1fr auto;
         align-items: center;
         gap: 18px;
-        box-shadow: 0 4px var(--ink);
+        box-shadow: 0 4px var(--edge);
       }
       .games a:hover {
-        background: #fff5d0;
+        background: var(--hover);
         text-decoration: none;
       }
       .games a::after {
@@ -210,7 +231,7 @@
         display: block;
         font-size: 15px;
         font-weight: 400;
-        color: #394e7b;
+        color: var(--muted);
       }
       .games svg {
         width: 58px;
@@ -289,9 +310,30 @@
       <a class="brand" href="./"
         ><img src="./maker-ts.svg" width="43" height="43" alt="" />maker-ts</a
       >
-      <nav aria-label="游戏案例">
+      <nav class="site-links" aria-label="游戏案例">
         <a href="#games">小游戏源码 ↓</a
         ><a href="https://github.com/Lysander972/maker-ts">GitHub ↗</a>
+        <button class="theme-toggle" type="button" aria-label="夜间模式" aria-pressed="false">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </g>
+          </svg>
+        </button>
       </nav>
     </header>
     <main>
@@ -323,7 +365,7 @@
               <path
                 d="M8 46H45Q55 46 55 36T45 26H21Q12 26 12 16V9"
                 fill="none"
-                stroke="#138365"
+                stroke="var(--good)"
                 stroke-linecap="round"
                 stroke-width="10"
               />
@@ -332,7 +374,7 @@
             <span><b>贪吃蛇</b><small>吃到果子的那一步，蛇尾还要移动吗？</small></span>
           </a>
           <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/blocks/src">
-            <svg aria-hidden="true" viewBox="0 0 60 60" fill="#254cce">
+            <svg aria-hidden="true" viewBox="0 0 60 60" fill="var(--blue)">
               <path d="M3 3h16v16H3zM3 22h16v16H3zM3 41h16v16H3zM22 41h16v16H22zM41 41h16v16H41z" />
               <path d="M22 22h16v16H22zM41 22h16v16H41zM41 3h16v16H41z" fill="#ffd357" />
             </svg>
@@ -341,7 +383,7 @@
           <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/sudoku/src">
             <svg aria-hidden="true" viewBox="0 0 60 60">
               <path d="M20 0v60M40 0v60M0 20h60M0 40h60" stroke="#687cab" stroke-width="2" />
-              <g font-size="18" fill="#254cce">
+              <g font-size="18" fill="var(--blue)">
                 <text x="5" y="16">9</text>
                 <text x="25" y="36">3</text>
                 <text x="45" y="55">6</text>

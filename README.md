@@ -21,7 +21,7 @@ maker-ts --help
 
 也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
 
-初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。首次试玩时用 `maker-ts maker runtime install` 安装引擎。
+初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。首次试玩用 `maker-ts maker runtime install` 安装原生引擎。运行 `maker-ts verify` 还需用 `maker-ts maker runtime install --target web` 安装 Web 引擎。
 
 ## 为什么让 AI 用 TypeScript 开发
 
@@ -42,15 +42,17 @@ TSX 用 `onClick={purchase}` 引用购买函数，编辑器可以[跨文件查�
 
 AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Maker API、查找事件引用。项目自带 SDK 快照、API 手册、Skills 和验收规则。你可以让 AI 在同一项目里复现问题、改源码、跑断言，再给出修改前后的截图。
 
-| 改动         | maker-ts 做什么                           | 你可以核对什么                     |
-| ------------ | ----------------------------------------- | ---------------------------------- |
-| 调整复活位置 | 检查 TypeScript 并编译为 Lua              | 存档点和出生地两种情况下的实际落点 |
-| 调整商店按钮 | 把 TSX 编译为 Maker UI JSON，检查事件绑定 | 点击后的余额、按钮状态和窄屏截图   |
-| 替换图片     | 按配置裁剪、压缩并复制资源                | 资源报告和实际画面                 |
+| 改动         | maker-ts 做什么                        | 你可以核对什么                     |
+| ------------ | -------------------------------------- | ---------------------------------- |
+| 调整复活位置 | 检查 TypeScript 并编译为 Lua           | 存档点和出生地两种情况下的实际落点 |
+| 调整商店按钮 | 检查事件绑定和文字越界，编译为 UI JSON | 点击后的余额、按钮状态和窄屏截图   |
+| 替换图片     | 按配置裁剪、压缩并复制资源             | 资源报告和实际画面                 |
 
 所有操作都在 TS 游戏工作区根目录完成。AI 在 `src/` 写 TS 和 TSX，在 `config/` 修改有类型提示的配置，在 `assets/` 使用原始素材。maker-ts 自动处理项目绑定、素材读写、配置转换和构建，无需进入 `build-artifacts/` 或另开 Maker 工具。
 
 本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
+
+例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `maker-ts preview` 从游戏入口启动并截图。
 
 本地构建可离线完成。运行游戏时按需安装官方 Maker Runtime。桌面引擎读取编译目录，Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
 
@@ -140,25 +142,27 @@ pnpm test
 
 - **本地运行**　用 `maker-ts maker runtime status` 查看引擎，缺少时运行 `maker-ts maker runtime install`。交互试玩用 `maker-ts maker runtime start`、`runtime logs`、`runtime refresh`、`runtime stop`。刷新会丢失内存中的游戏进度。
 - **绑定项目**　参见[绑定 TapTap Maker 项目](#绑定-taptap-maker-项目)，按已有项目、新建项目或恢复绑定选择命令。
-- **素材**　用 `maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。编译时自动处理产物元数据。
-- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，强制推送本地构建产物后触发远端构建，`maker-ts maker qrcode --help` 查看测试二维码参数。
+- **素材**　用 `maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。已绑定项目在构建时自动补齐产物元数据。
+- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，强制推送本地构建产物并触发远端构建。绑定分支上远端独有的提交会被覆盖。`maker-ts maker qrcode --help` 查看测试二维码参数。
 
-| 命令                 | 用途                                                        |
-| -------------------- | ----------------------------------------------------------- |
-| `maker-ts typecheck` | 检查游戏源码与 Maker API 的类型是否匹配                     |
-| `maker-ts check`     | 检查类型、代码格式、循环依赖以及游戏入口引入的 Node.js 模块 |
-| `maker-ts build`     | 把 TS、TSX 和资源生成到 Maker 工程                          |
-| `maker-ts dev`       | 修改源码或资源后自动重建                                    |
-| `maker-ts preview`   | 在本地运行游戏并截图                                        |
-| `maker-ts verify`    | 构建并在 Maker Runtime 中运行无头验证                       |
-| `pnpm test`          | 运行 `test/` 下的测试                                       |
-| `maker-ts sync-sdk`  | 从与游戏版本锁一致的全局 SDK 快照重新生成类型声明和 API 手册            |
+| 命令                 | 用途                                                         |
+| -------------------- | ------------------------------------------------------------ |
+| `maker-ts typecheck` | 检查游戏源码与 Maker API 的类型是否匹配                      |
+| `maker-ts check`     | 检查类型、格式、依赖、纹理用途、文字越界和界面约束           |
+| `maker-ts build`     | 把 TS、TSX 和资源生成到 Maker 工程                           |
+| `maker-ts dev`       | 修改源码或资源后自动重建                                     |
+| `maker-ts preview`   | 在本地运行游戏并截图                                         |
+| `maker-ts verify`    | 在内存中编译并运行无头验收，默认运行 120 帧                  |
+| `pnpm test`          | 运行 `test/` 下的测试                                        |
+| `maker-ts sync-sdk`  | 从与游戏版本锁一致的全局 SDK 快照重新生成类型声明和 API 手册 |
 
 ## 按运行 ID 排查调用栈
 
 `maker-ts verify` 和 `maker-ts preview` 当场输出 TS 文件、行、列，方括号里保留原始脚本位置。交互试玩的 `maker-ts maker runtime logs` 也自动映射。直接从第一个相关业务帧排查。引擎帧和没有同一生成行映射的帧保持原样。
 
-复查旧运行时，用当次 `.maker/verification/<运行 ID>/` 下的 `typescript.log` 和 `result.json`。`runtime.log` 保存原始消息，`maker-evidence.json` 中的 `locations`、`sourceHash` 和 `artifactHash` 可用于核对位置和版本。修复后用原场景复验。
+复查内存验收时，`maker-ts verify --json` 的标准输出是结果，标准错误是日志和调用栈。需要留档时重定向这两路输出。
+
+复查图形预览时，用当次 `.maker/verification/<运行 ID>/` 下的 `typescript.log` 和 `result.json`。`runtime.log` 保存原始消息，`maker-evidence.json` 中的 `locations`、`sourceHash` 和 `artifactHash` 可用于核对位置和版本。修复后用原场景复验。
 
 ## 内置 Maker 库如何交付
 

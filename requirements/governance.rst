@@ -296,6 +296,8 @@ Maker 检查器命名与代码归属
 
    公开文案保持简洁，去掉重复解释。README 和 Pages 说明内置 Maker CLI 的来源、版本和 MIT 许可，介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
 
+   GitHub Pages 提供夜间模式。工具行为变化时，核对公开页面与相关文档中的操作说明。
+
    高资源语言章节引用近期论文对照 TypeScript 与 Lua 的语法通过率和语义正确性，重点关注修改已有代码的场景。选择小模型配小案例或大模型配大规模工程任务，直接采用论文报告的结果。核对论文和模型的发布时间，撤下过时的模型评测数据。
 
    公开 2048、贪吃蛇、方块消行、数独四个小游戏的源码。
@@ -317,6 +319,8 @@ Maker 检查器命名与代码归属
 
    网站与两份公开 README 聚焦玩法、源码、操作和实测依据。仓库发布安排留在维护文档中。说明工具、游戏引擎和云服务各自的职责。保留第三方许可原文并明确适用范围。
 
+   首页和游戏案例页均可在夜间阅读。导航、代码与交互状态保持可辨，实机截图保留原色。文档区分内存验收和图形预览，说明各自的运行条件和结果位置。
+
    对照同一论文中相同模型、同类任务和相同指标的结果。区分语法检查、编译和功能测试，标明模型版本、发布时间、论文日期和任务规模。相对指标给出基准，读图近似值标明来源。
 
    TS 应在网页导航和标签页的小尺寸下可辨认。渐变和单颗十字星体现 Maker 的平台特色。
@@ -334,7 +338,9 @@ Maker 检查器命名与代码归属
 .. design:: maker-ts 双仓库发布
    :id: design-public-site
    :status: approved
-   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map
+   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint
+
+   两页共用配色和页头开关。首次按系统偏好选择明暗，手动切换后在本站保存选择，打开另一页或刷新时在正文显示前应用。深蓝底配浅色文字，保留金色选中标记和红绿诊断色。
 
    公开仓库为 maker-ts，私有仓库为 maker-ts-private。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
@@ -363,12 +369,15 @@ Maker 检查器命名与代码归属
 
    .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/maker-cli-license.txt 收录 @taptap/maker 发行包的 LICENSE。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
+   docs/theme.css 提供两页共用的配色与开关样式，随页面一起同步。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
+
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
    :status: active
    :implements: impl-public-site
 
    test/publication.test.ts 核对公开文档边界、发行包版本、许可原文、调用栈示例与页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
+   核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。

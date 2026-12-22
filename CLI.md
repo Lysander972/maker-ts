@@ -21,7 +21,7 @@ maker-ts build
 maker-ts maker runtime status
 ```
 
-引擎缺失时运行 `maker-ts maker runtime install`。检查画面用 `maker-ts preview`，交互试玩用 `maker-ts maker runtime start`。仅在需要访问远端项目时登录和绑定。
+用 `maker-ts maker runtime install` 安装原生引擎。内存验收还需要 `maker-ts maker runtime install --target web` 安装的 Web 引擎。检查画面用 `maker-ts preview`，交互试玩用 `maker-ts maker runtime start`。仅在需要访问远端项目时登录和绑定。
 
 ## 绑定 TapTap Maker 项目
 
@@ -110,7 +110,7 @@ maker-ts verify --case sell --frames 120 --expect PASS_sell
 maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 ```
 
-图形预览使用 `preview --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
+图形预览从 `src/main.ts` 启动，使用 `maker-ts preview --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -195,4 +195,4 @@ maker-ts maker dialogue --line "店主:欢迎！" --line "玩家:你好" --outpu
 
 游戏工程的 `pnpm test` 运行 Node 测试，`pnpm run hooks:install` 在克隆后配置 Git 钩子。暂存树检查调用全局 `maker-ts check`。
 
-工具仓库的 [CLI 入口](bin/maker-ts.ts) 调用[项目命令](src/bootstrap/ProjectCommand.ts)及[官方操作](templates/game/.maker/maker.ts)。[项目绑定](templates/game/.maker/initialize.ts)、[监听](templates/game/.maker/dev.ts)和[验收](templates/game/.maker/runtime.ts)随全局工具运行。构建安装见 [README](README.md)。
+工具仓库的 [CLI 入口](bin/maker-ts.ts) 调用[项目命令](src/bootstrap/ProjectCommand.ts)及[官方操作](templates/game/.maker/maker.ts)。[项目绑定](templates/game/.maker/initialize.ts)、[监听](templates/game/.maker/dev.ts)、[图形预览](templates/game/.maker/runtime.ts)和[内存验收](bin/validation.ts)随全局工具运行。构建安装见 [README](README.md)。

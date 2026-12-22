@@ -4,7 +4,7 @@
 
     maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60
 
-场景名只标记报告。要看购买后、暂停或失败状态，先让测试入口在指定帧前触发对应动作。画面变化时用 320×568 或目标横屏复查。检查输出路径下的 maker-evidence.json，逐个读取 screenshots 的相对路径。核对视口、帧、场景与预期状态，报告实际截图路径。
+图形预览从 src/main.ts 启动。--case 会切换到内存验收，--scenario 只标记报告。要看购买后、暂停或失败状态，先让游戏在指定帧前触发对应动作。画面变化时用 320×568 或目标横屏复查。检查输出路径下的 maker-evidence.json，逐个读取 screenshots 的相对路径。核对视口、帧、场景与预期状态，报告实际截图路径。
 
 交互预览先运行 maker-ts maker runtime status 核对当前会话，按任务需要用 maker-ts maker runtime start 启动。Web 目标使用 maker-ts maker runtime start --target web，首次使用可运行 maker-ts maker runtime install --target web。使用 maker-ts maker runtime logs 查看带源码位置的日志。maker-ts maker runtime refresh 会重建并重置内存进度，按授权刷新活跃会话。要求停止时优先运行 maker-ts maker runtime stop，不自动重启。Web 服务由启动进程托管，返回项目专用地址，引擎从内存读取这次编译的文件。
 

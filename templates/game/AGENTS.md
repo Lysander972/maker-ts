@@ -34,7 +34,7 @@
 ## 首次准备
 
 1. 确认全局 maker-ts 已加入 PATH，运行 `pnpm install --frozen-lockfile`。克隆后运行 `pnpm run hooks:install`。
-2. 本地构建和运行可直接使用。用 `maker-ts maker runtime status` 查原生引擎，缺少时运行 `maker-ts maker runtime install`。需要云端项目时按实际目标绑定。
+2. 本地构建和运行可直接使用。用 `maker-ts maker runtime status` 查原生引擎，缺少时运行 `maker-ts maker runtime install`。内存验收还需要 `maker-ts maker runtime install --target web` 安装的 Web 引擎。需要云端项目时按实际目标绑定。
 
 ```powershell
 maker-ts init --app-id "<项目 ID>"
@@ -78,18 +78,18 @@ maker-ts init --create --name "<游戏名>"
 
 ## 视觉反馈在哪里
 
-截图保存在 **TS 游戏工作区根目录** 下的 `.maker/verification/<运行 ID>/`。每次运行都有独立目录，以本次命令打印的“证据位于”路径为准。
+截图保存在 **TS 游戏工作区根目录** 下的 `.maker/verification/<运行 ID>/`。每次图形预览都有独立目录，以本次命令打印的“证据位于”路径为准。
 
-1. 在游戏根目录运行 `maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏或验收入口实际触发该状态。`--scenario` 只给报告命名。
+1. 在游戏根目录运行 `maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏入口在截图帧前触发该状态。`--scenario` 只给报告命名。
 2. 打开该目录的 `maker-evidence.json`，核对 `scenario`、`viewport`、`screenshotFrame`。将 `screenshots` 中的每条相对路径拼到该目录下，例如 `.maker/verification/<运行 ID>/screenshot.png`。用图片查看工具逐张检查文字是否截断、控件是否重叠或出界、操作后的画面是否符合预期。布局改动再用 320×568 窄屏复查。
-3. 若没有截图，先核对运行模式。`verify` 和 `preview --mode validate` 只向输出流返回结果。图形预览启动失败、没有 `maker-evidence.json` 时，先看同目录 `result.json` 的 `error` 和 `next_step`，再查 `runtime.log`。复用当前项目和已安装的引擎。按新运行 ID 复查。
+3. 若没有截图，先核对运行模式。`verify`、`preview --mode validate` 和带 `--case` 的 `preview` 都在内存中验收，只向输出流返回结果。图形预览启动失败、没有 `maker-evidence.json` 时，先看同目录 `result.json` 的 `error` 和 `next_step`，再查 `runtime.log`。复用当前项目和已安装的引擎。按新运行 ID 复查。
 4. 回复创作者时附上可直接打开的截图链接、场景、视口和实际观察结果，另列业务断言结果。对比多次运行时，用 `sourceHash` 和 `artifactHash` 核对源码和产物版本。
 
 ## 从运行栈定位源码
 
 运行命令自动映射 Lua 堆栈。直接使用返回的 TS 文件、行、列定位第一个相关业务帧，禁止抄录堆栈或另发映射命令。方括号内保留原始帧，未匹配的引擎帧原样显示。
 
-复查旧运行用当次 `typescript.log` 和 `maker-evidence.json` 的 `locations`，原始消息保存在 `runtime.log`。交互试玩需要更多日志时用 `maker-ts maker runtime logs`。向外报告错误时保留命令、版本、位置和原因，移除令牌和账号隐私。详见[调用栈排查](.agents/skills/taptap-maker-local/references/diagnostics.md)。
+复查图形预览用当次 `typescript.log` 和 `maker-evidence.json` 的 `locations`，原始消息保存在 `runtime.log`。交互试玩需要更多日志时用 `maker-ts maker runtime logs`。向外报告错误时保留命令、版本、位置和原因，移除令牌和账号隐私。详见[调用栈排查](.agents/skills/taptap-maker-local/references/diagnostics.md)。
 
 ## 类型与资源
 

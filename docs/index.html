@@ -5,6 +5,33 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f7ff" />
+    <link rel="stylesheet" href="./theme.css" />
+    <script>
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+      const root = document.documentElement
+      const themeKey = 'maker-ts.theme'
+      function readTheme() {
+        return localStorage.getItem(themeKey) || (systemTheme.matches ? 'dark' : 'light')
+      }
+      root.dataset.theme = readTheme()
+      document.addEventListener('DOMContentLoaded', () => {
+        const toggle = document.querySelector('.theme-toggle')
+        const color = document.querySelector('meta[name="theme-color"]')
+        function applyTheme() {
+          root.dataset.theme = readTheme()
+          const dark = root.dataset.theme === 'dark'
+          toggle.setAttribute('aria-pressed', String(dark))
+          toggle.title = dark ? '切换到日间模式' : '切换到夜间模式'
+          color.content = getComputedStyle(root).backgroundColor
+        }
+        applyTheme()
+        systemTheme.onchange = applyTheme
+        toggle.onclick = () => {
+          localStorage.setItem(themeKey, root.dataset.theme === 'dark' ? 'light' : 'dark')
+          applyTheme()
+        }
+      })
+    </script>
     <link rel="icon" type="image/svg+xml" href="./maker-ts.svg" />
     <meta
       name="description"
@@ -13,15 +40,7 @@
     <title>maker-ts · 用 TypeScript 和 TSX 开发 TapTap Maker 游戏</title>
     <style>
       :root {
-        --ink: #152958;
-        --blue: #254cce;
-        --paper: #f4f7ff;
-        --gold: #ffd357;
-        --error: #a42b24;
-        --good: #086448;
         font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-        color: var(--ink);
-        background: var(--paper);
       }
       * {
         box-sizing: border-box;
@@ -95,6 +114,11 @@
         header {
           flex-wrap: wrap;
         }
+        .chapters {
+          order: 1;
+          width: 100%;
+          justify-content: space-between;
+        }
         .cases-link {
           flex-wrap: wrap;
         }
@@ -112,7 +136,7 @@
       }
       .chapters span,
       .index-links span {
-        color: #50628c;
+        color: var(--muted);
         font-size: 13px;
         font-weight: 500;
       }
@@ -126,9 +150,9 @@
         grid-template-columns: 1fr 1fr;
         width: 158px;
         padding: 10px;
-        border: 1px solid #c2cde8;
+        border: 1px solid var(--line);
         border-radius: 16px;
-        background: white;
+        background: var(--surface);
         box-shadow: 0 5px 24px #1529580d;
       }
       .index-links {
@@ -137,7 +161,7 @@
         gap: 4px;
         padding-bottom: 9px;
         margin-bottom: 7px;
-        border-bottom: 1px solid #d5def4;
+        border-bottom: 1px solid var(--line);
       }
       .index-links a {
         border-radius: 9px;
@@ -149,7 +173,7 @@
         background: var(--paper);
       }
       .index-links a[aria-current='location'] {
-        background: var(--ink);
+        background: var(--selected);
         color: white;
       }
       .index-links a[aria-current='location'] span {
@@ -179,7 +203,7 @@
         font-size: 16px;
       }
       .chapter-title span {
-        color: var(--ink);
+        color: var(--navy);
         font-size: 14px;
         padding: 5px 10px;
         border-radius: 6px;
@@ -196,7 +220,7 @@
         grid-template-columns: minmax(188px, 27%) 1fr;
         gap: 24px;
         padding: 22px 0;
-        border-top: 1px solid #c2cde8;
+        border-top: 1px solid var(--line);
       }
       .benefits dt {
         font-size: 19px;
@@ -212,6 +236,7 @@
         max-width: 52em;
       }
       .benefits .trace strong {
+        color: var(--navy);
         background: var(--gold);
         padding: 2px 5px;
         border-radius: 4px;
@@ -289,7 +314,7 @@
         }
       }
       header {
-        border-bottom: 1px solid #c2cde8;
+        border-bottom: 1px solid var(--line);
       }
       .intro {
         display: grid;
@@ -329,7 +354,7 @@
       }
       .story {
         padding: 52px 0;
-        border-top: 1px solid #c2cde8;
+        border-top: 1px solid var(--line);
       }
       .story h2 {
         font-size: clamp(26px, 3.1vw, 37px);
@@ -369,7 +394,7 @@
       }
       figure {
         margin: 0;
-        background: var(--ink);
+        background: var(--code);
         color: white;
         border-radius: 14px;
         overflow: hidden;
@@ -393,7 +418,7 @@
         font-size: 24px;
       }
       .story .trace {
-        background: #e1eaff;
+        background: var(--tint);
         border-left: 4px solid var(--blue);
         padding: 15px 20px;
         margin: 16px 0 0;
@@ -497,13 +522,13 @@
       .ledger :is(td, th) {
         text-align: right;
         padding: 14px 10px;
-        border-bottom: 1px solid #c2cde8;
+        border-bottom: 1px solid var(--line);
       }
       .ledger :is(td, th):first-child {
         text-align: left;
       }
       .ledger thead {
-        background: #e1eaff;
+        background: var(--tint);
       }
       .ledger td {
         font-family: Consolas, monospace;
@@ -535,10 +560,10 @@
         font-size: 16px;
       }
       .switch {
-        border: 2px solid var(--ink);
+        border: 2px solid var(--edge);
         border-radius: 10px;
         overflow: hidden;
-        background: white;
+        background: var(--surface);
       }
       label {
         cursor: pointer;
@@ -552,7 +577,7 @@
       }
       #typo:checked ~ .control [for='typo'],
       #fix:checked ~ .control [for='fix'] {
-        background: var(--ink);
+        background: var(--selected);
         color: white;
       }
       #typo:checked ~ .compare .fixed,
@@ -565,11 +590,11 @@
         gap: 20px;
       }
       article {
-        background: white;
-        border: 2px solid var(--ink);
+        background: var(--surface);
+        border: 2px solid var(--edge);
         border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 5px var(--ink);
+        box-shadow: 0 5px var(--edge);
       }
       h2 {
         margin: 0;
@@ -578,16 +603,17 @@
       }
       .caption {
         padding: 16px 22px;
-        background: #f9fbff;
+        background: var(--surface);
       }
       .caption span {
         font-size: 14px;
       }
       article:last-child .caption {
+        color: var(--navy);
         background: var(--gold);
       }
       pre {
-        background: var(--ink);
+        background: var(--code);
         color: white;
         margin: 0;
         padding: 18px clamp(14px, 2vw, 26px);
@@ -672,7 +698,7 @@
         outline: 3px solid var(--blue);
       }
       footer {
-        border-top: 1px solid #b2c1df;
+        border-top: 1px solid var(--line);
         padding: 22px 0 36px;
         font-size: 14px;
         flex-wrap: wrap;
@@ -796,7 +822,7 @@
       }
       .story .takeaway {
         max-width: 48em;
-        background: #e1eaff;
+        background: var(--tint);
         border-left: 4px solid var(--blue);
         padding: 18px 22px;
         margin: 22px 0 0;
@@ -903,7 +929,7 @@
         padding: 12px;
         gap: 4px 12px;
         border-radius: 18px;
-        background: var(--ink);
+        background: var(--code);
         color: white;
       }
       .stack-map input {
@@ -930,7 +956,7 @@
       }
       .stack-map input:checked + label {
         background: var(--gold);
-        color: var(--ink);
+        color: var(--navy);
         font-weight: 700;
       }
       .stack-map input:checked + label::after {
@@ -944,7 +970,7 @@
         display: none;
         grid-column: 2;
         grid-row: 1 / 5;
-        background: white;
+        background: var(--surface);
         color: var(--ink);
         border-radius: 10px;
         padding: clamp(16px, 3vw, 32px);
@@ -965,7 +991,7 @@
         display: block;
         margin: 12px 0;
         color: var(--good);
-        background: #e7f6f0;
+        background: var(--success);
         padding: 10px;
         white-space: pre-wrap;
       }
@@ -1000,8 +1026,31 @@
         <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
         <a href="#extensions"><span>更多的扩展</span>资源优化</a>
       </nav>
-      <a href="./games.html">游戏案例</a>
-      <a href="https://github.com/Lysander972/maker-ts#readme">GitHub ↗</a>
+      <div class="site-links">
+        <a href="./games.html">游戏案例</a>
+        <a href="https://github.com/Lysander972/maker-ts#readme">GitHub ↗</a>
+        <button class="theme-toggle" type="button" aria-label="夜间模式" aria-pressed="false">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </g>
+          </svg>
+        </button>
+      </div>
     </header>
     <nav class="index" aria-label="快速切换章节">
       <div class="index-links">
@@ -1831,31 +1880,41 @@ Shop.__index = Shop
         </p>
         <h3 id="workspace">改完代码，AI 怎样把游戏跑起来？</h3>
         <p>
-          你可以在熟悉的编辑器里交给 AI 一个 TS 游戏工作区。它能读项目自带的 API 手册和 Skills，
-          用类型声明查找引用，改 TS 玩法与 TSX 界面，再用同一个入口检查代码、运行游戏和核对截图。
-          生成的 Lua 和 UI JSON 留在 <code>build-artifacts/</code>，下次修改仍从源码开始。
+          把“购买”改成“花 30 金币购买”，按钮还能放得下吗？AI 在 TS 游戏工作区修改 TSX， 用
+          <code>maker-ts check</code>
+          按字号估算单行文字是否超出按钮内宽，再看窄屏截图确认价格完整可见。
         </p>
         <dl>
           <div>
-            <dt>构建时打包</dt>
+            <dt>在项目里操作</dt>
             <dd>
-              maker-ts 将官方 Maker CLI
-              的项目、画布、认证和预览功能作为库打包。项目可离线编译，官方游戏引擎按需安装。
+              maker-ts 内置官方 Maker CLI。AI 在游戏根目录用
+              <code>maker-ts maker doctor</code> 查看绑定和引擎状态，按命令提示继续操作。
+              项目可以离线编译，游戏引擎按需安装。
             </dd>
           </div>
           <div>
-            <dt>一个入口调度</dt>
+            <dt>核对扣款</dt>
             <dd>
-              全局 maker-ts 调用内置库，按项目需要提供官方能力。无需全局安装官方 CLI、另启 MCP
-              服务或重复注册编辑器插件。 绑定只保存项目
-              ID。启动、刷新预览和提交远端构建前先编译，类型错误会阻止后续操作。
+              在 <code>test/purchase.ts</code> 导出的 <code>Game.start()</code> 里模拟购买，
+              检查余额是否从 100 变成 70，通过后输出 <code>PASS_purchase</code>。运行
+              <code>maker-ts verify --case purchase --expect PASS_purchase</code>，
+              在内存中独立编译和运行。没收到这条消息，验收就会失败。
             </dd>
           </div>
           <div>
-            <dt>同一份产物试玩</dt>
+            <dt>检查画面</dt>
             <dd>
-              桌面预览直接读取编译目录，Web
-              预览把同一份文件装入引擎内存。用断言检查是否真的扣款，用截图核对玩家看到的余额。远端构建按需单独提交。
+              用 <code>maker-ts preview --width 320 --height 568 --screenshot-frame 60</code>
+              从游戏入口启动，截取第 60 帧，检查按钮和余额。桌面预览读取编译目录，Web
+              试玩把同一份产物装入内存。
+            </dd>
+          </div>
+          <div>
+            <dt>提交远端构建</dt>
+            <dd>
+              确认要提交时，<code>maker-ts maker submit</code> 会自检并补齐产物的
+              <code>.meta</code>，再强制推送到绑定的 Maker 项目分支，覆盖远端独有的提交。
             </dd>
           </div>
         </dl>
@@ -1914,13 +1973,13 @@ Shop.__index = Shop
         <details>
           <summary>在自己的游戏里追踪调用栈</summary>
           <p>
-            查看本次验证目录中的 <code>typescript.log</code>，方括号里是原始脚本位置。用
-            <code>runtime.log</code> 对照完整日志。交互试玩用
-            <code>maker-ts maker runtime logs</code>。
+            命令会自动映射 Lua 堆栈。先读 TS 文件、行和列，方括号里保留原始位置。
+            <code>maker-ts verify --json</code> 把结果写到标准输出，日志和调用栈写到标准错误。
           </p>
           <p>
-            命令执行时自动映射 Lua 堆栈，直接按输出中的 TS 文件、行和列定位。方括号保留原始位置，
-            未匹配的帧保持原样。重新构建后，查旧问题用当次保存的日志和证据。
+            复查图形预览时，在 <code>maker-ts preview</code> 打印的目录里看
+            <code>typescript.log</code>，用 <code>runtime.log</code> 对照原始消息。交互试玩用
+            <code>maker-ts maker runtime logs</code>。
           </p>
         </details>
         <h3 id="roblox-ts">Roblox 里的同类案例</h3>
@@ -2004,7 +2063,12 @@ Shop.__index = Shop
         <div class="chapter-title"><span>更多的扩展</span>资源优化</div>
         <div class="reading">
           <h2>商店换了背包图，旧图还要打进包里吗？</h2>
-          <p>你让 AI 画了三版背包，挑了一版放进商店。另两版可以留着以后用，玩家也不用下载它们。</p>
+          <p>
+            你让 AI 画了三版背包，挑了一版放进商店。用
+            <code>maker-ts maker image generate</code> 生成图片时，AI 可以用
+            <code>--output assets/ui/bag.png</code> 指定保存位置。
+            已绑定项目在构建时自动为产物补齐元数据。
+          </p>
           <p>
             你可以在
             <code>config/assets.ts</code> 里开启<strong>资源裁剪和图片压缩</strong>。三张原图都留在

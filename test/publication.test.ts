@@ -2,12 +2,89 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
+import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
 import { parse } from 'yaml'
 import { manifest } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/examples/store/src/store-state.ts'
+
+// @need verification: verification-public-site
+test('Pages follows the system until a reader chooses a theme for both pages', () => {
+  const storage = new Map<string, string>()
+  function openPage(file: string, dark: boolean) {
+    const html = readFileSync(file, 'utf8')
+    const head = html.split('</head>')[0]!
+    assert.ok(head.includes('href="./theme.css"'))
+    const script = head.split('<script>')[1]!.split('</script>')[0]!
+    const button = html.split('<button class="theme-toggle"')[1]!.split('>')[0]!
+    assert.ok(button.includes('aria-label="夜间模式"'))
+    const preference = { matches: dark, onchange: () => {} }
+    const root = { dataset: { theme: '' } }
+    const attributes = new Map<string, string>()
+    const toggle = { setAttribute: attributes.set.bind(attributes), onclick: () => {} }
+    const document = {
+      documentElement: root,
+      querySelector: (selector: string) => (selector === '.theme-toggle' ? toggle : {}),
+      addEventListener(event: string, ready: () => void) {
+        assert.equal(event, 'DOMContentLoaded')
+        assert.ok(root.dataset.theme)
+        ready()
+      },
+    }
+    runInNewContext(script, {
+      document,
+      matchMedia(query: string) {
+        assert.equal(query, '(prefers-color-scheme: dark)')
+        return preference
+      },
+      localStorage: { getItem: storage.get.bind(storage), setItem: storage.set.bind(storage) },
+      getComputedStyle: () => ({ backgroundColor: '' }),
+    })
+    return {
+      preference,
+      toggle,
+      check(theme: string) {
+        assert.equal(root.dataset.theme, theme)
+        assert.equal(attributes.get('aria-pressed'), String(theme === 'dark'))
+      },
+    }
+  }
+
+  const home = openPage('docs/index.html', true)
+  home.check('dark')
+  home.preference.matches = false
+  home.preference.onchange()
+  home.check('light')
+  home.toggle.onclick()
+  home.check('dark')
+  const games = openPage('docs/games.html', false)
+  games.check('dark')
+  games.preference.onchange()
+  games.check('dark')
+  games.toggle.onclick()
+  openPage('docs/index.html', true).check('light')
+})
+
+// @need verification: verification-public-site
+test('guides distinguish validation output from graphical preview logs', () => {
+  for (const file of ['README.md', 'CLI.md', 'templates/game/AGENTS.md']) {
+    assert.ok(
+      readFileSync(file, 'utf8').includes('maker-ts maker runtime install --target web'),
+      file,
+    )
+  }
+  const paragraphs = readFileSync('docs/index.html', 'utf8')
+    .split('<p>')
+    .map((part) => part.split('</p>')[0]!)
+  for (const terms of [
+    ['maker-ts verify --json', '标准输出', '标准错误'],
+    ['maker-ts preview', 'typescript.log', 'runtime.log'],
+    ['maker-ts verify --json', 'localBytes'],
+  ])
+    assert.ok(paragraphs.some((paragraph) => terms.every((term) => paragraph.includes(term))))
+})
 
 // @need verification: verification-public-site
 test('store example reports the result and remaining balance after each purchase', () => {
@@ -149,6 +226,7 @@ test('the public branch syncs the npm workflow, the four example games and their
     '.github/workflows/npm.yml',
     'docs/index.html',
     'docs/games.html',
+    'docs/theme.css',
     'docs/maker-ts.svg',
     'docs/maker-cli-license.txt',
     'test/games/README.md',

@@ -9,7 +9,7 @@ description: 检查 TS 游戏工作区的模块职责、资源依赖、重复文
 
 
 2. 直接使用运行结果中的 TS 文件和行列，保留未映射的引擎帧。按职责归组每个收集到的脚本。UI 节点从 assets/ui/ 的相对路径回到 src/ 下同名 TSX。区分官方库与业务模块。
-3. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和构建报告核对引用。优先改源资源或配置，用 maker-ts verify 自动构建并按 localBytes 对比同项目脚本和资源大小。
+3. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和构建报告核对引用。优先改源资源或配置。改动前后用相同入口运行 maker-ts verify --json，对比两次结果的 localBytes。
 
 ## 素材判断
 
