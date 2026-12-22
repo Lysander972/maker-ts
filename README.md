@@ -12,7 +12,7 @@ AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存�
 
 ## 安装与使用
 
-Windows x64 上安装 Node.js 后，在 PowerShell 中全局安装一次，所有游戏共用同一个 CLI。
+Windows x64 的 `maker-ts` npm 包尚未发布。发布后可在 PowerShell 中全局安装一次，所有游戏共用同一个 CLI。
 
 ```powershell
 npm install -g maker-ts
