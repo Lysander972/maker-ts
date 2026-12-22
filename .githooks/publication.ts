@@ -26,6 +26,7 @@ function git(...args: string[]): string {
 
 const destination = 'git@github.com:Lysander972/maker-ts.git'
 export const assets = [
+  '.github/workflows/npm.yml',
   'docs/index.html',
   'docs/maker-ts.svg',
   'docs/maker-cli-license.txt',
@@ -38,9 +39,10 @@ export const assets = [
   ),
 ]
 const documents = ['README.md', ...assets]
-const retired = ['docs/ludocue.svg']
+const retired = ['docs/ludocue.svg', 'npm/.gitattributes']
 const branch = 'refs/heads/public'
 
+// @need implementation: impl-npm-publish
 function sync(): void {
   const readme = publicReadme(git('show', 'main:README.md'))
   const checkout = git('for-each-ref', '--format=%(worktreepath)', branch).trim()

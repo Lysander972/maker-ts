@@ -4,6 +4,8 @@ import { resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
+import { parse } from 'yaml'
+import { manifest } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/examples/store/src/store-state.ts'
 
@@ -113,10 +115,38 @@ test('the selectable Source Map frames point to the displayed blocks source line
   }
 })
 
+// @need verification: verification-npm-publish
+test('npm publishes the documented Windows CLI only on manual dispatch', () => {
+  assert.equal(manifest.name, 'maker-ts')
+  assert.deepEqual(manifest.os, ['win32'])
+  assert.deepEqual(manifest.cpu, ['x64'])
+  assert.deepEqual(manifest.bin, { 'maker-ts': 'maker-ts.exe' })
+  assert.deepEqual(manifest.files, [
+    'maker-ts.exe',
+    'maker-cli-license.txt',
+    'THIRD_PARTY_NOTICES.md',
+  ])
+  for (const text of [
+    publicReadme(readFileSync('README.md', 'utf8')),
+    readFileSync('CLI.md', 'utf8'),
+  ]) {
+    assert.ok(text.includes('npm install -g ' + manifest.name))
+    assert.ok(text.includes('npx ' + manifest.name + ' --help'))
+  }
+  const workflow = parse(readFileSync('.github/workflows/npm.yml', 'utf8'))
+  assert.equal(workflow.on, 'workflow_dispatch')
+  const { environment, steps } = workflow.jobs.publish
+  assert.equal(environment, 'npm')
+  assert.equal(steps.at(-1).run, 'npm publish ./npm/maker-ts.tgz --access public')
+  assert.equal(steps.at(-1).env.NODE_AUTH_TOKEN, '${{ secrets.NPM_TOKEN }}')
+  assert.ok(!JSON.stringify(steps.slice(0, -1)).includes('NPM_TOKEN'))
+})
+
 // @need verification: verification-public-site
-test('the showcase publishes only the four example games and the displayed artwork', () => {
+test('the public branch syncs the npm workflow, the four example games and their sources', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
+    '.github/workflows/npm.yml',
     'docs/index.html',
     'docs/games.html',
     'docs/maker-ts.svg',

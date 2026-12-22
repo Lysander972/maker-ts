@@ -10,6 +10,19 @@
 
 AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存档点前后的复活位置。
 
+## 安装与使用
+
+Windows x64 的 `maker-ts` npm 包尚未发布。发布后可在 PowerShell 中全局安装一次，所有游戏共用同一个 CLI。
+
+```powershell
+npm install -g maker-ts
+maker-ts --help
+```
+
+也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
+
+初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。首次试玩时用 `maker-ts maker runtime install` 安装引擎。
+
 ## 为什么让 AI 用 TypeScript 开发
 
 maker-ts 为 Maker API 和界面控件提供类型声明。每次[构建](src/cli/BuildCommand.ts)都会检查属性名、事件绑定和参数类型。
@@ -108,7 +121,7 @@ Copyright (c) 2025-2026 TapTap Team。该许可适用于上游 Maker CLI 及其�
 
 需要 Node.js 24.11.1 或更高版本、pnpm 11.1.2 和 Git。
 
-将全局 `maker-ts` 加入 PATH 后，在游戏仓库的上级目录创建 `Game`。
+运行 `npm install -g maker-ts` 后，在游戏仓库的上级目录创建 `Game`。
 
 ```powershell
 New-Item -ItemType Directory -Path Game

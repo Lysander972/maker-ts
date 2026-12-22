@@ -321,7 +321,7 @@ Maker 检查器命名与代码归属
 
    TS 应在网页导航和标签页的小尺寸下可辨认。渐变和单颗十字星体现 Maker 的平台特色。
 
-   公开提交必须与私有历史隔离。只同步展示材料与四个小游戏的玩法、界面及测试。工具链、项目绑定和 SDK 留在私有仓库。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
+   公开提交必须与私有历史隔离。公开分支保留展示材料、四个小游戏的玩法、界面及测试，以及手动发布工作流。工具链源码、闭源二进制、项目绑定和 SDK 源目录不进入公开分支。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
 
    将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
 
@@ -412,3 +412,38 @@ Maker 检查器命名与代码归属
    :implements: impl-bun-aot
 
    test/aot.ts 通过 pnpm run test:aot 执行，核对参数错误、每个脚手架文件的内容、Lua 和 UI JSON 产物。
+
+.. source:: 手动发布 CLI 到 npm
+   :id: req-npm-publish
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   保留使用 npm 环境和 NPM_TOKEN 的手动发布流程。公开仓库和展示页保持公开，公开分支及其历史不包含闭源二进制或发布包。允许流程缺少发布输入。文档使用正确的包名说明 npm 全局安装和 npx 运行方式。
+
+.. interpretation:: 分发已编译的统一入口
+   :id: interpretation-npm-publish
+   :status: active
+   :implements: req-npm-publish
+
+   两种使用方式均运行 maker-ts，同一份包承载命令和内置资源。提交或推送代码不自动发布版本。
+
+.. design:: 分离本机打包和公开工作流
+   :id: design-npm-publish
+   :status: approved
+   :implements: interpretation-npm-publish, design-bun-aot, design-public-site
+
+   Windows x64 构建通过 AOT 验证后，读取根清单中的包名与版本，用独立清单在本地打包程序和第三方声明。公开分支只同步发布流程定义，推送检查按文件清单排除压缩包和二进制。流程仅由 workflow_dispatch 启动，在 npm 环境中仅向发布步骤提供令牌。
+
+.. implementation:: 本地制作 npm 包
+   :id: impl-npm-publish
+   :status: active
+   :implements: design-npm-publish
+
+   pnpm run build:npm 调用 bin/package-npm.ts 和 npm pack，产物保存在 _build/npm。.githooks/publication.ts 仅将 .github/workflows/npm.yml 加入公开同步清单。
+
+.. verification:: 验证 npm 交付内容和两种调用方式
+   :id: verification-npm-publish
+   :status: active
+   :implements: impl-npm-publish
+
+   test/publication.test.ts 核对公开文件清单、文档和手动工作流。用本地压缩包验证 npx 和全局安装后的 maker-ts，核对公开分支历史不含发布包。

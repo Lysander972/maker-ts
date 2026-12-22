@@ -19,6 +19,7 @@
   "scripts": {
     "postinstall": "node bin/build-maker.ts && node --import=tsx bin/prepare-games.ts",
     "games:prepare": "node --import=tsx bin/prepare-games.ts",
+    "build:npm": "node bin/package-npm.ts && cd _build/npm && npm pack",
     "build:aot": "node bin/build-maker.ts && bun compile bin/maker-ts.ts --loader .bundle:js --root . --asset templates/game --asset GLOSSARY.toml --asset .githooks/check-index.ts --asset workspaces/build-artifacts.bundle --asset src/compiler/AssetOptions.d.ts --asset src/sdk/facts --asset src/sdk/maker-facts.ts --asset src/sdk/maker-sdk.lock.json --asset src/sdk/MakerApiFacts.ts --asset src/sdk/TypeScriptDeclarationSerializer.ts --asset src/sdk/ApiReference.ts --asset node_modules/typescript/lib --asset node_modules/typescript-to-lua/dist/lualib/universal --outfile _build/maker-ts",
     "format": "prettier --write",
     "check": "node bin/maker-ts.ts check",

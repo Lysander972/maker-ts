@@ -2,9 +2,13 @@
 
 maker-ts 0.1.0 内置 TapTap Maker 0.0.47。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的 28 项官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/maker-commands.rst)。
 
+## 安装与使用
+
+Windows x64 的 `maker-ts` npm 包尚未发布。发布后可用 `npm install -g maker-ts` 全局安装，运行 `maker-ts --help` 查看命令。也可直接运行 `npx maker-ts --help`，例如 `npx maker-ts init` 和 `npx maker-ts maker runtime status`。
+
 ## 从空目录到试玩
 
-安装一次全局可执行文件后，在新建的 Game 目录运行以下命令。项目测试使用 Node.js ≥ 24.11.1 和 pnpm 11.1.2，初始化需要 Git。
+在新建的 Game 目录运行以下命令。项目测试使用 Node.js ≥ 24.11.1 和 pnpm 11.1.2，初始化需要 Git。
 
 ```powershell
 maker-ts init

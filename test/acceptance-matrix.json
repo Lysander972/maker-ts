@@ -114,8 +114,8 @@
     {
       "file": "test/publication.test.ts",
       "job": "check",
-      "needs": ["verification-public-site"],
-      "behavior": "展示页发布内容与示例"
+      "needs": ["verification-npm-publish", "verification-public-site"],
+      "behavior": "展示页发布内容、示例与 npm 手动发布"
     },
     {
       "file": "test/store-evolution.test.ts",
