@@ -4,7 +4,7 @@
 
 **maker-ts 是面向 AI 编程的 TapTap Maker 游戏开发工具链。** 你描述玩法，AI 编写逻辑和界面，运行测试，再根据反馈调整。
 
-**maker-ts CLI 已集成 TapTap 官方 Maker 工具链，在 TS 游戏工作区统一调度所需的官方 CLI 和 MCP 功能，无需重复安装官方工具链。** Maker Runtime 按需安装。
+maker-ts 内置 TapTap 官方 Maker CLI，在 TS 游戏工作区统一调度所需的 CLI 和 MCP 功能。运行游戏需另行安装官方 UrhoX 运行时。
 
 > 玩家掉下悬崖后，回到上一个点亮的存档点。如果还没点亮过存档点，就回到出生地。
 
@@ -21,7 +21,22 @@ maker-ts --help
 
 也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
 
-初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。首次试玩用 `maker-ts maker runtime install` 安装原生引擎。运行 `maker-ts verify` 还需用 `maker-ts maker runtime install --target web` 安装 Web 引擎。
+初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。
+
+## 合规说明
+
+maker-ts 内置了上游依赖 [Maker CLI · @taptap/maker 0.0.47](https://www.npmjs.com/package/@taptap/maker/v/0.0.47) 的修改版。上游 Maker CLI 代码采用 [MIT 许可](https://lysander972.github.io/maker-ts/maker-cli-license.txt)。
+
+Copyright (c) 2025-2026 TapTap Team · [上游源码](https://github.com/taptap/instant-games-open-mcp/tree/main/packages/maker)
+
+[Maker CLI 第三方声明（three.js、yoga-layout）](https://lysander972.github.io/maker-ts/maker-cli-third-party-notices.txt) · [Maker Skills 许可](https://lysander972.github.io/maker-ts/maker-skills-license.txt) · [lua-ui-to-json 许可](https://lysander972.github.io/maker-ts/lua-ui-to-json-license.txt) · [urhox-libs 许可](https://lysander972.github.io/maker-ts/urhox-libs-license.txt)
+
+maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式，并针对 TS 游戏工作区改编了 [13 个上游 Skills](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills)。
+
+出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。请在游戏项目根目录按需安装。
+
+- 本地试玩前，用 `maker-ts maker runtime install` 安装原生引擎。
+- 运行 `maker-ts verify` 前，还需用 `maker-ts maker runtime install --target web` 安装 Web 引擎。
 
 ## 为什么让 AI 用 TypeScript 开发
 
@@ -95,12 +110,6 @@ engine.lua:3
 ```
 
 Source Map 将每个已记录的脚本位置换回源码文件、行、列，方括号里保留原始位置。引擎帧原样显示。先查最上面的业务帧，再沿调用者检查输入，修复 TS 后重跑相同场景。
-
-## 上游组件与许可
-
-maker-ts 使用 TapTap Team 的 [Maker CLI · @taptap/maker 0.0.47](https://www.npmjs.com/package/@taptap/maker/v/0.0.47)（官方命令 `taptap-maker`），并针对工作区调整了启动、调度和预览方式。[上游源码](https://github.com/taptap/instant-games-open-mcp/tree/main/packages/maker) · [MIT 许可原文](https://lysander972.github.io/maker-ts/maker-cli-license.txt)
-
-Copyright (c) 2025-2026 TapTap Team。该许可适用于上游 Maker CLI 及其在项目中使用的代码。随库交付的 `.maker/vendor/LICENSE` 和 `.maker/vendor/THIRD_PARTY_NOTICES.md` 保留版权与第三方声明。改编的 [13 个上游 Skills](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills) 随附各自的许可。
 
 ## AI 编程与训练语料
 

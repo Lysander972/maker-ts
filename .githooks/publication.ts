@@ -31,6 +31,10 @@ export const assets = [
   'docs/theme.css',
   'docs/maker-ts.svg',
   'docs/maker-cli-license.txt',
+  'docs/maker-cli-third-party-notices.txt',
+  'docs/maker-skills-license.txt',
+  'docs/lua-ui-to-json-license.txt',
+  'docs/urhox-libs-license.txt',
   'docs/games.html',
   'test/games/README.md',
   ...['blocks', 'merge', 'snake', 'sudoku'].flatMap((game) =>

@@ -294,7 +294,11 @@ Maker 检查器命名与代码归属
 
    使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支保留 README、GitHub Pages 和四个小游戏的源码，使用本地 Git 钩子同步，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
 
-   公开文案保持简洁，去掉重复解释。README 和 Pages 说明内置 Maker CLI 的来源、版本和 MIT 许可，介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
+   公开文案保持简洁，去掉重复解释。README 和 Pages 介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
+
+   README 和 Pages 的合规说明标明上游 Maker CLI 依赖、来源、版本、版权和 MIT 许可。说明出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时，并给出安装命令。Pages 各页在页面最底部展示相同内容，随页面滚动。
+
+   公开仓库随附工程中全部上游许可证和第三方声明原文。
 
    GitHub Pages 提供夜间模式。工具行为变化时，核对公开页面与相关文档中的操作说明。
 
@@ -317,7 +321,9 @@ Maker 检查器命名与代码归属
 
    两个仓库共用名称，保留私有仓库后缀。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
 
-   网站与两份公开 README 聚焦玩法、源码、操作和实测依据。仓库发布安排留在维护文档中。说明工具、游戏引擎和云服务各自的职责。保留第三方许可原文并明确适用范围。
+   网站与两份公开 README 聚焦玩法、源码、操作和实测依据。仓库发布安排留在维护文档中。说明工具、游戏引擎和云服务各自的职责。保留第三方许可原文并明确适用范围。区分内置的 Maker CLI 与另行安装的 UrhoX 运行时，分别说明本地试玩和验收所需的引擎。
+
+   按组件标注 Maker CLI、其第三方依赖、上游 Skills、UI 转换技能和 urhox-libs 的许可。库的许可与官方运行时的安装说明分开。
 
    首页和游戏案例页均可在夜间阅读。导航、代码与交互状态保持可辨，实机截图保留原色。文档区分内存验收和图形预览，说明各自的运行条件和结果位置。
 
@@ -341,6 +347,8 @@ Maker 检查器命名与代码归属
    :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint
 
    两页共用配色和页头开关。首次按系统偏好选择明暗，手动切换后在本站保存选择，打开另一页或刷新时在正文显示前应用。深蓝底配浅色文字，保留金色选中标记和红绿诊断色。
+
+   README 公开区与各页页脚按组件链接 docs 下的许可和第三方声明原文，列出原生引擎与 Web 引擎安装命令。合规说明放在页脚导航之后，沿用正常文档流。将全部原文纳入公开同步和推送核对清单。
 
    公开仓库为 maker-ts，私有仓库为 maker-ts-private。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
@@ -367,9 +375,9 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-public-site
 
-   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/maker-cli-license.txt 收录 @taptap/maker 发行包的 LICENSE。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
+   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
-   docs/theme.css 提供两页共用的配色与开关样式，随页面一起同步。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
+   docs/theme.css 提供两页共用的配色、开关与合规说明样式，随页面一起同步。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
@@ -378,6 +386,7 @@ Maker 检查器命名与代码归属
 
    test/publication.test.ts 核对公开文档边界、发行包版本、许可原文、调用栈示例与页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
    核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
+   核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对公开清单与许可原文。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。

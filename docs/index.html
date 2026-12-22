@@ -1918,17 +1918,6 @@ Shop.__index = Shop
             </dd>
           </div>
         </dl>
-        <p>
-          <a href="https://www.npmjs.com/package/@taptap/maker/v/0.0.47"
-            >Maker CLI · @taptap/maker 0.0.47</a
-          >
-          ·
-          <a href="https://github.com/taptap/instant-games-open-mcp/tree/main/packages/maker"
-            >上游源码</a
-          >
-          · <a href="./maker-cli-license.txt">MIT 许可原文</a><br />Copyright (c) 2025-2026 TapTap
-          Team
-        </p>
         <h3 id="source-map">落点画错了，从哪一行查起？</h3>
         <p id="stack-title">
           方块消行每次刷新画面，都会预测方块能落到哪一行。下面用一次实际构建的行号组合了示例调用栈。
@@ -2104,6 +2093,41 @@ Shop.__index = Shop
     <footer>
       <span><img src="./maker-ts.svg" width="29" height="29" alt="" />maker-ts</span>
       <a href="https://github.com/Lysander972/maker-ts#readme">在 GitHub 查看 README</a>
+      <div class="compliance">
+        <h2>合规说明</h2>
+        <p>
+          maker-ts 内置了上游依赖
+          <a href="https://www.npmjs.com/package/@taptap/maker/v/0.0.47"
+            >Maker CLI · @taptap/maker 0.0.47</a
+          >
+          的修改版。上游 Maker CLI 代码采用 <a href="./maker-cli-license.txt">MIT 许可</a>。
+        </p>
+        <p>
+          Copyright (c) 2025-2026 TapTap Team ·
+          <a href="https://github.com/taptap/instant-games-open-mcp/tree/main/packages/maker"
+            >上游源码</a
+          >
+        </p>
+        <p>
+          <a href="./maker-cli-third-party-notices.txt"
+            >Maker CLI 第三方声明（three.js、yoga-layout）</a
+          >
+          · <a href="./maker-skills-license.txt">Maker Skills 许可</a> ·
+          <a href="./lua-ui-to-json-license.txt">lua-ui-to-json 许可</a> ·
+          <a href="./urhox-libs-license.txt">urhox-libs 许可</a>
+        </p>
+        <p>
+          出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX
+          运行时。请在游戏项目根目录按需安装。
+        </p>
+        <ul>
+          <li>本地试玩前，用 <code>maker-ts maker runtime install</code> 安装原生引擎。</li>
+          <li>
+            运行 <code>maker-ts verify</code> 前，还需用
+            <code>maker-ts maker runtime install --target web</code> 安装 Web 引擎。
+          </li>
+        </ul>
+      </div>
     </footer>
     <script>
       const links = Array.from(document.querySelectorAll('.index-links a'))

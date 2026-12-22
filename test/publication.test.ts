@@ -123,28 +123,72 @@ test('public README keeps the site and papers but excludes private instructions 
 })
 
 // @need verification: verification-public-site
-test('public documents identify the embedded Maker release and carry its MIT notice', () => {
+test('public documents identify the Maker CLI license and UrhoX installation requirements', () => {
   const upstream = 'node_modules/@taptap/maker/'
   const { name, version, license } = JSON.parse(readFileSync(upstream + 'package.json', 'utf8'))
   assert.equal(license, 'MIT')
   const notice = readFileSync(upstream + 'LICENSE', 'utf8').replaceAll('\r\n', '\n')
   assert.equal(readFileSync('docs/maker-cli-license.txt', 'utf8').replaceAll('\r\n', '\n'), notice)
-  for (const file of ['README.md', 'docs/index.html', 'docs/games.html']) {
+  const skills = 'templates/game/.agents/skills/'
+  for (const [file, source] of [
+    ['maker-cli-third-party-notices.txt', upstream + 'THIRD_PARTY_NOTICES.md'],
+    ['maker-skills-license.txt', skills + 'LICENSE'],
+    ['lua-ui-to-json-license.txt', skills + 'lua-ui-to-json/LICENSE'],
+  ] as const) {
+    assert.equal(
+      readFileSync('docs/' + file, 'utf8').replaceAll('\r\n', '\n'),
+      readFileSync(source, 'utf8').replaceAll('\r\n', '\n'),
+      file,
+    )
+  }
+  const libraries = readFileSync('docs/urhox-libs-license.txt', 'utf8').replaceAll('\r\n', '\n')
+  assert.ok(libraries.startsWith('MIT License\n\nCopyright (c) 2026 TapTap\n'))
+  assert.equal(
+    libraries.slice(libraries.indexOf('Permission is hereby granted')),
+    notice.slice(notice.indexOf('Permission is hereby granted')),
+  )
+  const pages = assets.filter((file) => file.endsWith('.html'))
+  const footers = new Set<string>()
+  for (const file of ['README.md', ...pages]) {
     const text = readFileSync(file, 'utf8')
-    const published = (file === 'README.md' ? publicReadme(text) : text)
+    const published = file === 'README.md' ? publicReadme(text) : text
+    assert.ok(published.includes('#source-map'), file)
+    let section: string
+    if (file === 'README.md') {
+      section = published.split('## 合规说明')[1]!.split('\n## ')[0]!
+    } else {
+      const footer = published.split('<footer>')[1]!.split('</footer>')[0]!.trim()
+      section = footer.split('<div class="compliance">')[1]!.trim()
+      assert.ok(section.startsWith('<h2>合规说明</h2>'), file)
+      assert.equal(section.indexOf('</div>'), section.length - '</div>'.length, file)
+      footers.add(section)
+    }
+    const content = section
       .split('\n')
       .map((line) => line.trim())
       .join(' ')
+    const prefix = file === 'README.md' ? 'https://lysander972.github.io/maker-ts/' : './'
+    for (const asset of assets.filter((name) => name.endsWith('.txt'))) {
+      const url = prefix + asset.slice('docs/'.length)
+      assert.ok(
+        content.includes(file === 'README.md' ? '](' + url + ')' : 'href="' + url + '"'),
+        url,
+      )
+    }
     for (const value of [
       name + ' ' + version,
       'https://www.npmjs.com/package/' + name + '/v/' + version,
       'github.com/taptap/instant-games-open-mcp/tree/main/packages/maker',
       notice.split('\n')[2]!,
-      'maker-cli-license.txt',
-      '#source-map',
+      'MIT 许可',
+      '并非完全自包含',
+      '官方 UrhoX 运行时',
+      'maker-ts maker runtime install' + (file === 'README.md' ? '`' : '</code>'),
+      'maker-ts maker runtime install --target web',
     ])
-      assert.ok(published.includes(value), file + ' ' + value)
+      assert.ok(content.includes(value), file + ' ' + value)
   }
+  assert.equal(footers.size, 1)
 })
 
 // @need verification: verification-public-site
@@ -229,6 +273,10 @@ test('the public branch syncs the npm workflow, the four example games and their
     'docs/theme.css',
     'docs/maker-ts.svg',
     'docs/maker-cli-license.txt',
+    'docs/maker-cli-third-party-notices.txt',
+    'docs/maker-skills-license.txt',
+    'docs/lua-ui-to-json-license.txt',
+    'docs/urhox-libs-license.txt',
     'test/games/README.md',
   ]
   const sources = page
