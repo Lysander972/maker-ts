@@ -4,6 +4,8 @@
 
 **maker-ts 是面向 AI 编程的 TapTap Maker 游戏开发工具链。** 你描述玩法，AI 编写逻辑和界面，运行测试，再根据反馈调整。
 
+**maker-ts CLI 已集成 TapTap 官方 Maker 工具链，在 TS 游戏工作区统一调度所需的官方 CLI 和 MCP 功能，无需重复安装官方工具链。** Maker Runtime 按需安装。
+
 > 玩家掉下悬崖后，回到上一个点亮的存档点。如果还没点亮过存档点，就回到出生地。
 
 AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存档点前后的复活位置。
@@ -33,11 +35,38 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 | 调整商店按钮 | 把 TSX 编译为 Maker UI JSON，检查事件绑定 | 点击后的余额、按钮状态和窄屏截图   |
 | 替换图片     | 按配置裁剪、压缩并复制资源                | 资源报告和实际画面                 |
 
-只维护 TS、TSX 和原始资源。`build-artifacts/` 下的 Maker Lua 工作区接收编译产物。界面反向导入仅用于验证 TSX 和 UI JSON 往返一致。
+只维护 TS、TSX 和原始资源。`build-artifacts/` 下的 Maker Lua 工作区接收编译产物。游戏界面只编辑 TSX，反向转换只在往返测试中进行。
 
-**命令行和工作台共用一套命令。** maker-ts 构建时把 Maker CLI 中的项目、画布、云服务与预览函数打包为库，执行时在当前进程直接调用。游戏项目无需全局安装官方 CLI、启动独立 MCP 服务或向编辑器注册插件。绑定只记录项目 ID，Skills 和协作指南只在外层维护一份。
+本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
 
 本地构建可离线完成。运行游戏时按需安装官方 Maker Runtime。桌面引擎读取编译目录，Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
+
+## 绑定 TapTap Maker 项目
+
+在游戏仓库根目录 `Game/` 操作。新目录先运行一次 `maker-ts init` 创建本地工程。本地检查、构建和试玩可以先做，使用云服务时再绑定。
+
+**1. 登录并查找项目**
+
+首次登录时，在 PowerShell 7.1 或更高版本运行下面的命令。看到提示后粘贴 TapTap Maker 个人访问令牌（PAT），按回车。已登录可直接运行第二行。
+
+```powershell
+Read-Host "Maker PAT" -MaskInput | maker-ts maker login --pat-stdin
+maker-ts maker apps | ConvertFrom-Json | Select-Object name, id
+```
+
+**2. 按项目情况选一种方式**
+
+- **已有云端项目**　按 `name` 找到游戏，把同一行的 `id` 填入 `maker-ts init --app-id "<项目 ID>"`。
+- **新建云端项目**　运行 `maker-ts init --create --name "我的游戏"`，创建成功后自动绑定。
+- **已有 `Game/maker.json`**　直接运行 `maker-ts init`，按已保存的 `appId` 复用或恢复绑定。
+
+**3. 确认绑定**
+
+```powershell
+maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
+```
+
+`bound` 为 `True` 且 `appId` 与目标项目的 `id` 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
 
 ## 从运行日志找到出错的 TypeScript
 

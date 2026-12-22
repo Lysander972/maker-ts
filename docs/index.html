@@ -1846,7 +1846,7 @@ Shop.__index = Shop
           <div>
             <dt>一个入口调度</dt>
             <dd>
-              命令行和工作台共用命令声明，在当前进程直接调用内置库。无需全局安装官方 CLI、另启 MCP
+              全局 maker-ts 调用内置库，按项目需要提供官方能力。无需全局安装官方 CLI、另启 MCP
               服务或重复注册编辑器插件。 绑定只保存项目
               ID。启动、刷新预览和提交远端构建前先编译，类型错误会阻止后续操作。
             </dd>
@@ -1916,14 +1916,11 @@ Shop.__index = Shop
           <p>
             查看本次验证目录中的 <code>typescript.log</code>，方括号里是原始脚本位置。用
             <code>runtime.log</code> 对照完整日志。交互试玩用
-            <code>pnpm run maker runtime logs</code>。
+            <code>maker-ts maker runtime logs</code>。
           </p>
-          <pre><code>pnpm run maker trace scripts/board.lua:327:11</code></pre>
           <p>
-            将参数换成自己的位置。多行栈可在游戏根目录用
-            <code>node bin/maker-ts.ts trace "$stack"</code> 传入，保留原始换行。命令读取同次构建的
-            Lua 和 <code>.lua.map</code>。 调用顺序来自日志，映射补上 TS
-            文件、行和列。未匹配的帧保持原样。重新构建后，查旧问题用当次保存的日志和证据。
+            命令执行时自动映射 Lua 堆栈，直接按输出中的 TS 文件、行和列定位。方括号保留原始位置，
+            未匹配的帧保持原样。重新构建后，查旧问题用当次保存的日志和证据。
           </p>
         </details>
         <h3 id="roblox-ts">Roblox 里的同类案例</h3>
