@@ -110,11 +110,18 @@ test('TSX event references survive in-memory conversion and remain static in Lua
   const scripts = join(root, 'build-artifacts/scripts')
   const lua = readFileSync(join(scripts, 'main.lua'), 'utf8')
   const loads: luaparse.CallExpression[] = []
+  const assertions: luaparse.CallExpression[] = []
   luaparse.parse(lua, {
     luaVersion: '5.3',
     encodingMode: 'x-user-defined',
     onCreateNode(node) {
       if (node.type === 'Identifier') assert.notEqual(node.name, 'Form')
+      if (
+        node.type === 'CallExpression' &&
+        node.base.type === 'Identifier' &&
+        node.base.name === 'assert'
+      )
+        assertions.push(node)
       if (
         node.type === 'CallExpression' &&
         node.base.type === 'MemberExpression' &&
@@ -124,6 +131,10 @@ test('TSX event references survive in-memory conversion and remain static in Lua
     },
   })
   assert.equal(loads.length, 1)
+  // assert 的唯一实参必须是原调用，确保 Lua 将第二个返回值作为错误信息传入。
+  assert.ok(
+    assertions.some((call) => call.arguments.length === 1 && call.arguments[0] === loads[0]),
+  )
   const [page, handlers] = loads[0]!.arguments
   assert.ok(page?.type === 'Identifier' && page.name === 'form')
   assert.ok(handlers?.type === 'TableConstructorExpression')

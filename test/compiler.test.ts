@@ -84,6 +84,35 @@ export class BonusCounter extends Counter {
   }
 })
 
+// @need verification: verification-lua-lsp
+test('Lua 注解保留数组和条件对象的类型，局部枚举独立初始化并支持合并', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-lua-types-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'actions.ts'),
+    `enum Stage { First = 1 }
+enum Stage { Next = 2 }
+export enum PublicStage { Done = 3 }
+export function read(text: string, active: boolean) {
+  const keys = text.split('_'), ids: number[] = [1, 2]
+  const selected = active ? { label: keys[0], id: ids[1] } : undefined
+  return [selected?.label, Stage[Stage.Next], PublicStage.Done]
+}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const code = result.files[0]!.contents
+  assert.equal(code.split('local Stage = {}').length, 2)
+  assert.ok(code.includes('Stage[Stage.Next] = "Next"'))
+  assert.ok(code.includes('____exports.PublicStage.Done = 3'))
+  assert.ok(code.includes('---@type string[]\n    local keys'))
+  assert.ok(code.includes('---@type number[]\n    local ids'))
+  assert.ok(code.includes('---@type { label: string, id: number }?\n    local selected'))
+  assert.ok(!code.includes('@diagnostic'))
+  luaparse.parse(code, { luaVersion: '5.3' })
+})
+
 // @need verification: verification-server-entry
 test('项目声明的服务端入口独立启动，云事务保留接收者，服务端不注册 UI', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-server-'))

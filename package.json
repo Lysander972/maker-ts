@@ -30,6 +30,7 @@
     "requirements:audit": "pnpm run requirements:build",
     "test": "node --import=tsx --test test/*.test.ts",
     "test:aot": "node --import=tsx --test test/aot.ts",
+    "test:lua-lsp": "node --import=tsx --test test/lua-lsp.ts",
     "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/publication.test.ts test/store-evolution.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=tsx --test test/author-flow.test.ts",
     "hooks:install": "git config --local core.hooksPath .githooks",
@@ -66,6 +67,7 @@
     "pngjs": "7.0.0",
     "typescript": "6.0.2",
     "typescript-to-lua": "1.37.5",
+    "vscode-languageserver-protocol": "3.17.5",
     "yaml": "2.9.1",
     "esbuild": "0.28.1"
   },

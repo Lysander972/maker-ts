@@ -2,6 +2,7 @@ import { OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
+import { LuaAnnotations } from './LuaAnnotations.ts'
 import { Option } from 'effect'
 import * as lua from 'typescript-to-lua'
 import {
@@ -36,9 +37,10 @@ export interface TypeScriptToLuaResult {
 }
 
 // @need implementation: impl-typescript-lua-translation
+// @need implementation: impl-lua-lsp
 // @need implementation: impl-author-types
 export class TypeScriptToLuaCompiler {
-  private readonly transpiler: Transpiler = new Transpiler()
+  private readonly transpiler: Transpiler = new Transpiler({ emitHost: LuaAnnotations.host })
   public compile(
     configFile: string,
     project: AuthorProject = new AuthorProject(configFile),
@@ -133,6 +135,7 @@ export class TypeScriptToLuaCompiler {
             program,
             sourceFiles: scripts,
             plugins: [
+              new LuaAnnotations(program.getTypeChecker()),
               {
                 moduleResolution: (
                   name: string,

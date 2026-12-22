@@ -53,6 +53,7 @@
       "job": "check",
       "needs": [
         "verification-typescript-lua-translation",
+        "verification-lua-lsp",
         "verification-server-entry",
         "verification-lua-source-map",
         "verification-maker-workspace-commands",

@@ -158,6 +158,16 @@ maker-ts 工具链需求基线
 
    游戏代码应通过精确的 API 声明调用真实 Maker API，生成符合目标 Lua 语法的代码。编译器应采用从 TypeScript 到 Lua 的单向编译，并保持运行时行为、方法接收者约定、参数与返回值语义，以及 Maker 支持的模块加载方式。
 
+.. source:: 云端 Lua 诊断的可信度
+   :id: req-lua-lsp
+   :status: approved
+   :required_types: design
+   :implements: feat-maker-toolchain-1
+
+   编译产物应携带类型注解和说明注释，避免云端 Agent 在常见语法下频繁误报。自动生成多种语法的编译产物并运行 Lua 语言服务诊断，覆盖数组索引、枚举初始化、对象字段等场景，保留对真实错误的发现能力。
+
+   按实际赋值和调用路径核对空值警告。对不可空的值消除误报，对确实可能为空的值保留错误发现能力。
+
 .. source:: Lua 产物的行号映射
    :id: req-lua-source-map
    :status: approved
@@ -1066,6 +1076,40 @@ Maker 声明与自包含初始化
    标准库调用以 Maker 的 Lua 5.4 为准。静态语法检查覆盖生成代码使用的语法，标准库行为在 Maker Runtime 中执行验证。
 
    按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。游戏模块必须有 TypeScript 实现。不得通过声明文件、特殊导入、预置脚本或测试注入接入手写 Lua 玩法。Maker SDK 的类型声明仅用于调用平台 API。
+
+.. interpretation:: 区分转译丢失的类型和真实的 Lua 错误
+   :id: interpretation-lua-lsp
+   :status: active
+   :implements: req-lua-lsp
+
+   检查显式和推断类型、跨模块取值及控制流收窄。局部枚举初始化不得意外读取全局，字符串拆分结果应可按 Lua 下标访问，条件取值经非空判断后应能访问实际定义的成员。用错误对照核实诊断有效，不能按文件、行号或变量名消音。
+
+   追踪必填解构参数和穷举分支的返回值。区分类型信息丢失与外部资源加载失败，避免同一次失败在后续每个使用点重复报告。
+
+.. design:: 在打印 Lua 前保留类型信息
+   :id: dsn-lua-lsp
+   :status: approved
+   :implements: interpretation-lua-lsp, req-lua-lsp, dsn-typescript-lua-translation
+
+   在 TypeScriptToLua 转换和打印阶段按符号、类型及运行库签名生成 EmmyLua 注解和注释。局部枚举使用新表，保留声明合并、导出及数字反查。注释行进入源码映射。使用 Maker 随附的原生 EmmyLua 服务对自动组合的 TS 用例及真实游戏模块执行诊断。
+
+   为解构绑定和返回非空对象的穷举分支保留类型。Maker UI.LoadJSON 在加载失败时返回 nil 和错误消息，TS 工作区声明返回页面实例。编译器在该调用处用 Lua assert 传递加载错误，正常返回时只交付页面实例。
+
+   保留条件表达式和 switch 各次比较的布尔类型，避免把前一次判断的结果沿用到重新赋值之后。内联错误栈按目标 Lua 5.4 生成。
+
+.. implementation:: Lua 注解生成
+   :id: impl-lua-lsp
+   :status: approved
+   :implements: dsn-lua-lsp
+
+   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。内联库在读取时补充函数签名，展开使用 Lua 5.4 的 table.unpack。
+
+.. verification:: 生成多种语法并运行 Lua 诊断
+   :id: verification-lua-lsp
+   :status: approved
+   :implements: impl-lua-lsp
+
+   pnpm run test:lua-lsp 使用 node:test 组合声明、集合、对象、控制流、调用及模块语法，按编译器输出逐文件请求诊断。合成用例和四个游戏的实际产物都要求零错误和零警告。复查源码映射，使用内存中的错误对照检验未知全局、对象和数组的错误字段及未收窄的可空访问仍会被报告。服务不可用或未返回预期诊断时检查失败。
 
 .. design:: 基于 TypeScriptToLua 的 Lua 编译
    :id: dsn-typescript-lua-translation

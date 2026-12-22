@@ -93,6 +93,9 @@ importers:
       typescript-to-lua:
         specifier: 1.37.5
         version: 1.37.5(typescript@6.0.2)
+      vscode-languageserver-protocol:
+        specifier: 3.17.5
+        version: 3.17.5
       yaml:
         specifier: 2.9.1
         version: 2.9.1
