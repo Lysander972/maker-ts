@@ -64,22 +64,22 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 ```powershell
 Read-Host "Maker PAT" -MaskInput | maker-ts maker login --pat-stdin
-maker-ts maker apps | ConvertFrom-Json | Select-Object name, id
+maker-ts maker apps
 ```
 
 **2. 按项目情况选一种方式**
 
-- **已有云端项目**　按 `name` 找到游戏，把同一行的 `id` 填入 `maker-ts init --app-id "<项目 ID>"`。
+- **已有云端项目**　按名称找到游戏，把同一行的项目 ID 填入 `maker-ts init --app-id "<项目 ID>"`。
 - **新建云端项目**　运行 `maker-ts init --create --name "我的游戏"`，创建成功后自动绑定。
 - **已有 `Game/maker.json`**　直接运行 `maker-ts init`，按已保存的 `appId` 复用或恢复绑定。
 
 **3. 确认绑定**
 
 ```powershell
-maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
+maker-ts maker doctor
 ```
 
-`bound` 为 `True` 且 `appId` 与目标项目的 `id` 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
+看到“已绑定”且项目 ID 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
 
 ## 从运行日志找到出错的 TypeScript
 
