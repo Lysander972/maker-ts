@@ -48,7 +48,7 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 | 调整商店按钮 | 把 TSX 编译为 Maker UI JSON，检查事件绑定 | 点击后的余额、按钮状态和窄屏截图   |
 | 替换图片     | 按配置裁剪、压缩并复制资源                | 资源报告和实际画面                 |
 
-只维护 TS、TSX 和原始资源。`build-artifacts/` 下的 Maker Lua 工作区接收编译产物。游戏界面只编辑 TSX，反向转换只在往返测试中进行。
+所有操作都在 TS 游戏工作区根目录完成。AI 在 `src/` 写 TS 和 TSX，在 `config/` 修改有类型提示的配置，在 `assets/` 使用原始素材。maker-ts 自动处理项目绑定、素材读写、配置转换和构建，无需进入 `build-artifacts/` 或另开 Maker 工具。
 
 本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
 
