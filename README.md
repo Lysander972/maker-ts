@@ -21,7 +21,7 @@ maker-ts --help
 
 也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
 
-初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。首次试玩时用 `maker-ts maker runtime install` 安装引擎。
+初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。首次试玩用 `maker-ts maker runtime install` 安装原生引擎。运行 `maker-ts verify` 还需用 `maker-ts maker runtime install --target web` 安装 Web 引擎。
 
 ## 为什么让 AI 用 TypeScript 开发
 
@@ -42,15 +42,17 @@ TSX 用 `onClick={purchase}` 引用购买函数，编辑器可以跨文件查找
 
 AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Maker API、查找事件引用。项目自带 SDK 快照、API 手册、Skills 和验收规则。你可以让 AI 在同一项目里复现问题、改源码、跑断言，再给出修改前后的截图。
 
-| 改动         | maker-ts 做什么                           | 你可以核对什么                     |
-| ------------ | ----------------------------------------- | ---------------------------------- |
-| 调整复活位置 | 检查 TypeScript 并编译为 Lua              | 存档点和出生地两种情况下的实际落点 |
-| 调整商店按钮 | 把 TSX 编译为 Maker UI JSON，检查事件绑定 | 点击后的余额、按钮状态和窄屏截图   |
-| 替换图片     | 按配置裁剪、压缩并复制资源                | 资源报告和实际画面                 |
+| 改动         | maker-ts 做什么                        | 你可以核对什么                     |
+| ------------ | -------------------------------------- | ---------------------------------- |
+| 调整复活位置 | 检查 TypeScript 并编译为 Lua           | 存档点和出生地两种情况下的实际落点 |
+| 调整商店按钮 | 检查事件绑定和文字越界，编译为 UI JSON | 点击后的余额、按钮状态和窄屏截图   |
+| 替换图片     | 按配置裁剪、压缩并复制资源             | 资源报告和实际画面                 |
 
 所有操作都在 TS 游戏工作区根目录完成。AI 在 `src/` 写 TS 和 TSX，在 `config/` 修改有类型提示的配置，在 `assets/` 使用原始素材。maker-ts 自动处理项目绑定、素材读写、配置转换和构建，无需进入 `build-artifacts/` 或另开 Maker 工具。
 
 本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
+
+例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `maker-ts preview` 从游戏入口启动并截图。
 
 本地构建可离线完成。运行游戏时按需安装官方 Maker Runtime。桌面引擎读取编译目录，Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
 
