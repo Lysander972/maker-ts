@@ -229,7 +229,7 @@ const patches: [string, string, string][] = [
   [
     'periodicChecks.has("lua-lsp.status")||periodicChecks.register(',
     'previewsActive=()=>{try{return options3.hasActivePreview',
-    'periodicChecks.start();let luaLspStatus=()=>({ready:false,status:"managed",version:null,nextAction:"pnpm run maker check"}),',
+    'periodicChecks.start();let luaLspStatus=()=>({ready:false,status:"managed",version:null,nextAction:"maker-ts check"}),',
   ],
   [
     'fetchRuntimeRelease:signal=>fetchRuntimeRelease(signal),fetchWebRuntimeRelease:signal=>fetchWebRuntimeRelease(signal),html:getConsoleHtml2()',
@@ -293,7 +293,7 @@ const patches: [string, string, string][] = [
   [
     "next_action:'当前项目没有已连接的自由画布页。",
     '}:{}});return}if(action==="inspect"&&options3.saved',
-    "next_action:'请运行 pnpm run maker console open --page canvas，连接返回的工作台地址。'",
+    "next_action:'当前项目未连接画布。'",
   ],
   // 直接导出命令使用的函数。登录只从标准输入读取 PAT。
   ['async function runMakerCli(argv)', 'function runPluginLifecycle(parsed,ctx)', ''],
@@ -311,73 +311,6 @@ for (const [start, end, replacement] of patches) {
   code = code.slice(0, from) + replacement + code.slice(to)
 }
 
-// 直接从上游局部变量提取命令选项，使校验和帮助使用同一份数据。
-function expose(
-  name: string,
-  start: string,
-  end: string,
-  reference: string,
-  marker: string,
-): string {
-  const from = code.indexOf(start + marker)
-  const to = code.indexOf(end, from + start.length)
-  if (from < 0 || to < 0) throw new Error('Maker 声明缺失 ' + name)
-  const value = code.slice(from + start.length, to)
-  code = code.slice(0, from + start.length) + reference + code.slice(to)
-  return value
-}
-const uiOptions = expose(
-  'ui',
-  'let allowed=',
-  ';if(!action||!Object.hasOwn(allowed,action))throw new ConsoleError("使用 ui',
-  'uiOptions',
-  '{capabilities:[],"nanovg-adapter":',
-)
-const projectOptions = expose(
-  'project-check',
-  'let allowed=',
-  ';if(!action||!Object.hasOwn(allowed,action)||positionals.length)',
-  'projectOptions',
-  '{capabilities:[],collect:',
-)
-const canvasOptions = expose(
-  'canvas',
-  'let localOptions=',
-  ',automationAction=canvasAutomationCapabilities()',
-  'canvasOptions',
-  '{capabilities:[],"model-settings":',
-)
-const canvasFields = expose(
-  'canvas flags',
-  'let allowed=new Set(',
-  ');for(let key2 of Object.keys(options3))if(!allowed.has(key2))throw new Error(action+',
-  'canvasFields(action,automationAction)',
-  '["target_dir","session_id","json","env",',
-)
-const uiCapabilities = expose(
-  'ui capabilities',
-  'if(action==="capabilities"){print(',
-  ');return}if(action==="nanovg-adapter")',
-  'workspaceUi()',
-  '{...uiCliCapabilities',
-)
-code += [
-  'const uiOptions=' +
-    uiOptions +
-    ',projectOptions=' +
-    projectOptions +
-    ',canvasOptions=' +
-    canvasOptions +
-    ';',
-  'function canvasFields(action,automationAction){const localOptions=canvasOptions;return ' +
-    canvasFields +
-    '}',
-  'function workspaceUi(){return ' + uiCapabilities + '}',
-  'function workspaceDeclarations(){const canvas=canvasAutomationCapabilities();return {ui:uiOptions,"project-check":projectOptions,canvas:Object.fromEntries([...Object.keys(canvasOptions),...canvas.actions].map(action=>[action,canvasFields(action,canvas.actions.includes(action))])),svg:commandContracts}}',
-  'const descriptions={ui:workspaceUi,canvas:canvasAutomationCapabilities,"project-check":()=>projectCheckCapabilities,svg:()=>({ok:true,...capabilities,designSystem:getDesignSystemManifest()})};',
-].join('\n')
-
-code += '\nimport {AsyncLocalStorage as WorkspaceScope} from "node:async_hooks";\n'
 code += '\nimport {workspaceWebFiles,workspacePlayer} from "./maker-web.ts";\n'
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
 
@@ -387,10 +320,7 @@ code = code
     'if(!closing&&pathname==="/ui-live/leave")',
     'if(!closing&&pathname==="/game/files"){sendJson2([...files.keys()]);return}if(!closing&&pathname==="/game/project.json"){serveLocalFile(request2,response,files.get("/game/.project%2Fproject.json"),false);return}if(!closing&&pathname==="/ui-live/leave")',
   )
-  .replace(
-    'createConsoleExecutor({entry:process.argv[1],previewOwner})',
-    'createConsoleExecutor({previewOwner,dispatch:workspaceScope.getStore()})',
-  )
+
   .replace('warnings=repairLocalValidationSkillFilter(project)', 'warnings=[]')
   .replace(
     'cwd:source2,shell:!1,detached:!1,windowsHide:!1',
@@ -446,26 +376,21 @@ code = code
     'scopeArgs=[]',
   )
   .replace('...scope2?.targetDir?["--target-dir",scope2.targetDir]:["--standalone"],', '')
-  .replace(
-    'command:["taptap-maker",...args.map(quote)]',
-    'command:["pnpm run maker",...args.map(quote)]',
-  )
+
   .replaceAll(
     '此版本由插件管理，请通过插件市场更新。',
     '请在 maker-ts 工作区更新锁定的 Maker 版本并重新构建。',
   )
-  .replaceAll('taptap-maker svg ', 'pnpm run maker svg ')
-  .replaceAll('taptap-maker git ', 'pnpm run maker git ')
   .replaceAll(
     'taptap-maker preview install --web --target-dir <PROJECT_ABSOLUTE_PATH>',
-    'pnpm run maker runtime install --target web',
+    'maker-ts maker runtime install --target web',
   )
   .replaceAll(
     'taptap-maker preview install --target-dir <PROJECT_ABSOLUTE_PATH>',
-    'pnpm run maker runtime install',
+    'maker-ts maker runtime install',
   )
-  .replaceAll('taptap-maker login', 'pnpm run maker login --pat-stdin')
-  .replaceAll('taptap-maker init', 'pnpm run maker init')
+  .replaceAll('taptap-maker login', 'maker-ts maker login --pat-stdin')
+  .replaceAll('taptap-maker init', 'maker-ts init')
   .replaceAll(' --target-dir ABSOLUTE_PROJECT', '')
   // Bun 编译版的 argv[1] 指向虚拟源码，工作台需要对磁盘上的启动文件做 stat。
   .replaceAll(
@@ -475,11 +400,8 @@ code = code
 code += [
   'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
   'function workspaceTool(name,input){return withProxy(manager=>invokeMaker(name,input,manager))}',
-  'async function closeConsole(){if(workspaceConsole){await workspaceConsole.close();workspaceConsole=undefined}}',
-  'const local=Object.fromEntries(Object.entries({ui:runUiCli,canvas:runCanvasCli,svg:runSvgCli,"project-check":runProjectCheckCli,git:runGitCli,image:runImageCli,console:runConsoleCli}).map(([name,run])=>[name,request=>run(request.command[1],request.options,request.positionals)]));',
-  'const workspaceContext={json:true};Object.assign(local,{settings:r=>runSettingsCli(r.command[1],r,workspaceContext),apps:r=>runApps(r,workspaceContext),plugin:r=>runPluginLifecycle(r,workspaceContext),logs:r=>runLogsWatch(r,workspaceContext)});',
-  'const workspaceScope=new WorkspaceScope();function invokeLocal(request,dispatch){return workspaceScope.run(dispatch,()=>local[request.command[0]](request))}',
-  'export {BOOLEAN_OPTIONS as booleanOptions,descriptions,workspaceDeclarations as declarations,invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,closeConsole,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
+  'function invokeLocal(request){const [command,action]=request.command;if(command==="apps")return runApps(request,{json:true});if(command==="logs"&&action==="watch")return runLogsWatch(request,{json:true});if(command==="canvas"&&action==="audio-characters")return runCanvasCli(action,request.options,request.positionals);throw new Error("未公开的 Maker 操作")}',
+  'export {invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
 ].join('\n')
 
 const output = 'templates/game/.maker/vendor'

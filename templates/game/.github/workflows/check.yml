@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, maker-ts]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -15,7 +15,7 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run sync-sdk
+      - run: maker-ts sync-sdk
       - run: git diff --exit-code -- .maker/types docs/maker-api.md
-      - run: pnpm run check
+      - run: maker-ts check
       - run: pnpm test

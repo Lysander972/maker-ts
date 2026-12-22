@@ -70,7 +70,8 @@ class AuthorFlow {
       assert.equal(result.status, expected, result.stdout + result.stderr)
       return result.stdout + result.stderr
     }
-    const command = (args: string[], expected = 0) => invoke(['bin/maker-ts.ts', ...args], expected)
+    const command = (args: string[], expected = 0) =>
+      invoke([resolve('bin/maker-ts.ts'), ...args], expected)
     const read = (file: string) => readFileSync(join(cwd, file), 'utf8')
     invoke([resolve('bin/maker-ts.ts'), 'init'])
     return { cwd, read, command }
@@ -118,7 +119,7 @@ class AuthorFlow {
 // @need verification: verification-author-flow
 // @need verification: verification-maker-store-sample
 // @need verification: verification-cli-runtime-workflows
-test('new author project keeps typed references across check, build, import and runtime', async (t) => {
+test('new author project keeps typed references across check, TSX edits, build and runtime', async (t) => {
   const { cwd, read, command } = AuthorFlow.create(t)
   cpSync(join(cwd, 'examples/store/src'), join(cwd, 'src'), { recursive: true })
   cpSync(join(cwd, 'examples/store/assets'), join(cwd, 'assets'), { recursive: true })
@@ -140,15 +141,13 @@ test('new author project keeps typed references across check, build, import and 
   assert.equal(first.children[3].onClick, '$purchase')
   assert.equal(first.children[3].text, 'data/price.txt')
   assert.equal(first.children[4].text, 'data/price.txt')
-  command(['import', 'assets/ui/shop.ui.json'])
   command(['build'])
   assert.deepEqual(layout(), first)
   assert.deepEqual(JSON.parse(read('.maker/ui-references/shop.ui.json')), ['$.children[3].text'])
   assert.equal(read('build-artifacts/scripts/main.lua'), lua)
   const edited = structuredClone(first)
   edited.children[1].fontSize = 25
-  writeFileSync(join(target, 'assets/ui/shop.ui.json'), JSON.stringify(edited))
-  command(['import', 'assets/ui/shop.ui.json'])
+  writeFileSync(view, page.replace('fontSize={24}', 'fontSize={25}'))
   command(['build'])
   assert.deepEqual(layout(), edited)
   writeFileSync(view, page)
@@ -161,7 +160,7 @@ test('new author project keeps typed references across check, build, import and 
   for (const folder of ['src', 'assets'])
     cpSync(join(second, 'examples/store', folder), join(second, folder), { recursive: true })
   AuthorWorkspace.assertWorkspace(second)
-  runSecond('bin/maker-ts.ts', 'build')
+  runSecond(resolve('bin/maker-ts.ts'), 'build')
   AuthorWorkspace.assertCompiled(second)
   function digest(root: string) {
     const hash = createHash('sha256')
@@ -203,7 +202,10 @@ test('new author project keeps typed references across check, build, import and 
     writeFileSync(file, original)
   }
   rmSync(other)
-  const watcher = spawn(process.execPath, ['bin/maker-ts.ts', 'dev'], { cwd, windowsHide: true })
+  const watcher = spawn(process.execPath, [resolve('bin/maker-ts.ts'), 'dev'], {
+    cwd,
+    windowsHide: true,
+  })
   let messages = ''
   watcher.stdout.on('data', (data) => {
     messages += data

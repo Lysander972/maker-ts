@@ -36,7 +36,7 @@ export class MakerProject {
   public static boundApp(root = process.cwd()): string {
     const project = resolve(this.target(root), '.maker-mcp/config.json')
     if (!existsSync(resolve(root, 'maker.json')) || !existsSync(project))
-      throw new Error('请先运行 pnpm run maker init 绑定项目')
+      throw new Error('请先运行 maker-ts init 绑定项目')
     const appId = this.appId(root)
     if (!this.matches(appId, root)) throw new Error('Maker 工程与 maker.json 的项目 ID 不一致')
     return appId

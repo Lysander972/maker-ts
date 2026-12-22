@@ -4,10 +4,10 @@
 
 `src/store-state.ts` 定义商品、余额和购买规则。`src/main.ts` 创建商店实例并绑定事件。`src/shop.tsx` 默认导出函数组件 `Shop`，在 `Props` 中用 `ButtonClickHandler` 声明购买事件，通过 `onClick={purchase}` 引用。`UI.LoadJSON(Shop, { purchase: … })` 自动推断按钮类型。价格和余额文件从 `maker/assets` 的静态索引取值，例如 `assets.data.price$txt`。启动时触发两次购买，第二次点击应被禁用。价格为 30。
 
-1. 运行 `pnpm run check`。下列验证和预览命令会自动构建。
-2. 保留 `assets/data/balance.txt` 中的 20，运行 `pnpm run verify --expect STORE_ASSERT_INSUFFICIENT`。页面应显示余额 20、余额不足提示和禁用按钮。
-3. 运行 `pnpm run preview --width 390 --height 844 --screenshot-frame 60`，再用宽 320、高 568 重试。检查商品全名换行后完整可见。
-4. 将余额文件改为 100，运行 `pnpm run verify --expect STORE_ASSERT_PURCHASED`，再按上述两种尺寸截图。页面应显示余额 70 和购买成功提示。
-5. 在 `.maker/verification/` 按运行 ID 查看报告、日志、截图和 `maker-evidence.json`。用 `pnpm run maker runtime status` 查看本机引擎，缺少时运行 `pnpm run maker runtime install`。
+1. 运行 `maker-ts check`。下列验证和预览命令会自动构建。
+2. 保留 `assets/data/balance.txt` 中的 20，运行 `maker-ts verify --expect STORE_ASSERT_INSUFFICIENT`。页面应显示余额 20、余额不足提示和禁用按钮。
+3. 运行 `maker-ts preview --width 390 --height 844 --screenshot-frame 60`，再用宽 320、高 568 重试。检查商品全名换行后完整可见。
+4. 将余额文件改为 100，运行 `maker-ts verify --expect STORE_ASSERT_PURCHASED`，再按上述两种尺寸截图。页面应显示余额 70 和购买成功提示。
+5. 在 `.maker/verification/` 按运行 ID 查看报告、日志、截图和 `maker-evidence.json`。用 `maker-ts maker runtime status` 查看本机引擎，缺少时运行 `maker-ts maker runtime install`。
 
-用 `pnpm run dev` 持续重建。布局改在 `src/shop.tsx`。仅在验证往返一致性时，保存当前源码和构建出的页面内容，用 `pnpm run maker import assets/ui/shop.ui.json` 写回 TSX，再构建并比对 UI JSON、事件和资源引用。
+用 `maker-ts dev` 持续重建。布局改在 `src/shop.tsx`。仅在验证往返一致性时，保存当前源码和构建出的页面内容，用 `maker-ts import assets/ui/shop.ui.json` 写回 TSX，再构建并比对 UI JSON、事件和资源引用。

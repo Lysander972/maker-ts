@@ -18,7 +18,8 @@ import ts from 'typescript'
 import luaparse from 'luaparse'
 import sharp from 'sharp'
 import { BuildCommand } from '../src/cli/BuildCommand.ts'
-import { ImportUiCommand } from '../src/cli/ImportUiCommand.ts'
+import { AuthorProject } from '../src/compiler/AuthorProject.ts'
+import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
@@ -60,6 +61,18 @@ export const page = UI.LoadJSON(form, {
 
 class EventProject {
   private constructor() {}
+  public static reverse(root: string, file: string) {
+    const project = new AuthorProject(join(root, 'tsconfig.json'))
+    const layout = file.slice('assets/ui/'.length)
+    const refs = JSON.parse(readFileSync(join(root, '.maker/ui-references', layout), 'utf8'))
+    return new UiTsxCompiler().importTsx(
+      readFileSync(join(root, 'build-artifacts', file), 'utf8'),
+      project.root,
+      layout,
+      new Set<string>(refs),
+      new StaticResources(project),
+    ).contents
+  }
   public static create(t: TestContext) {
     const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
     t.after(() => AuthorWorkspace.close(root))
@@ -79,7 +92,7 @@ class EventProject {
   }
 }
 
-test('TSX event references survive CLI import and remain static in Lua', async (t) => {
+test('TSX event references survive in-memory conversion and remain static in Lua', async (t) => {
   const { root, view, build } = EventProject.create(t)
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
@@ -125,8 +138,8 @@ test('TSX event references survive CLI import and remain static in Lua', async (
     ['button', 'event'],
   )
   assert.equal(existsSync(join(scripts, 'form.lua')), false)
-  assert.equal(await new ImportUiCommand(root).run(['import', file]), 0)
-  const restored = readFileSync(view, 'utf8')
+  const restored = EventProject.reverse(root, file)
+  assert.equal(readFileSync(view, 'utf8'), form)
   assert.deepEqual(JSON.parse(new UiTsxCompiler().toJson(restored, view)), json)
   assert.equal(await build.run(['build']), 0)
   assert.equal(readFileSync(output, 'utf8'), layout)
@@ -222,8 +235,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'),
   ).groups.default
   assert.ok(group.includes('dynamic/audio.ogg') && !group.includes('**'))
-  assert.equal(await new ImportUiCommand(root).run(['import', layout]), 0)
-  assert.ok(readFileSync(view, 'utf8').includes('assets.icon$png'))
+  assert.ok(EventProject.reverse(root, layout).includes('assets.icon$png'))
   const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
   configure(60)
   assert.equal(await build.run(['build']), 0)
@@ -330,7 +342,7 @@ export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2
   assert.ok(values.includes('settings.json'))
   assert.ok(values.includes('ui/form.ui.json'))
   assert.deepEqual(parameters, [['button']])
-  assert.equal(await new ImportUiCommand(root).run(['import', layout]), 0)
+  const original = readFileSync(view, 'utf8')
   assert.equal(await build.run(['build']), 0)
   assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
   assert.deepEqual(
@@ -342,14 +354,14 @@ export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2
       '$.children[0].variantBackgroundImage.primary',
     ],
   )
-  const restored = readFileSync(view, 'utf8')
+  const restored = EventProject.reverse(root, layout)
   assert.ok(restored.includes('assets.icons.$$32_$$2d_背景$png'))
   assert.ok(restored.includes('assets.icons.buy$png'))
-  assert.ok(restored.includes("text={'icons/buy.png'}"))
+  assert.ok(restored.includes('text={' + JSON.stringify(json.children[0].text) + '}'))
   json.backgroundImage = 'icons/2_背景.png'
   writeFileSync(join(output, layout), JSON.stringify(json))
-  await assert.rejects(new ImportUiCommand(root).run(['import', layout]), { name: 'LayoutError' })
-  assert.equal(readFileSync(view, 'utf8'), restored)
+  assert.throws(() => EventProject.reverse(root, layout), { name: 'LayoutError' })
+  assert.equal(readFileSync(view, 'utf8'), original)
 })
 
 // @need verification: verification-asset-whitelist
@@ -411,8 +423,7 @@ test('file and directory members remain distinct across replacement and incremen
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(readFileSync(join(target, '图标/小.png'), 'utf8'), 'small')
-  assert.equal(await new ImportUiCommand(root).run(['import', 'assets/ui/form.ui.json']), 0)
-  const restored = readFileSync(view, 'utf8')
+  const restored = EventProject.reverse(root, 'assets/ui/form.ui.json')
   assert.ok(restored.includes('assets.金币图标$$2e_png.图标.小$png'))
   rmSync(file, { recursive: true })
   writeFileSync(file, 'restored')

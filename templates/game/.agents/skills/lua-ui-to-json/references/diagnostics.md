@@ -1,6 +1,6 @@
 # 按故障定位
 
-先核对本次构建产物。已绑定项目可按[项目上下文](../../taptap-maker-local/references/project.md)运行 pnpm run maker ui inspect --file assets/ui/shop.ui.json 和 pnpm run maker ui check --file assets/ui/shop.ui.json。替换为实际页面。--file 相对 build-artifacts/。
+用 maker-ts check 检查 TSX，再用 maker-ts preview 核对当前场景截图。修改 src/ 下的页面，构建重新生成界面。
 
 - 缺节点时对照 TSX 中的组件、id、父级和注册信息。核对页面导入与 UI.LoadJSON 所用组件一致。
 - 缺图时查外层 assets/、maker/assets 成员、.maker/asset-report.json、输出文件和 .meta。裁剪启用时核对动态资源是否登记。

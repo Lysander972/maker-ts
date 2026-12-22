@@ -3,37 +3,13 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import ts from 'typescript'
 import { Option } from 'effect'
+import type { AssetOptions, ImageConfig, ImageFile, PruneConfig } from './AssetOptions.d.ts'
 
 export enum ImageFormat {
   Webp = 'webp',
   Jpeg = 'jpeg',
   Png = 'png',
   Original = 'original',
-}
-
-export interface ImageSettings {
-  readonly quality: number
-  readonly format: Lowercase<keyof typeof ImageFormat>
-  readonly enabled: boolean
-}
-
-export interface ImageFile extends Partial<ImageSettings> {
-  readonly path: string
-}
-
-interface ImageConfig extends ImageSettings {
-  readonly files: readonly ImageFile[]
-  readonly exclude: readonly string[]
-}
-
-interface PruneConfig {
-  readonly enabled: boolean
-  readonly keep: readonly string[]
-}
-
-export interface AssetOptions {
-  readonly prune: PruneConfig
-  readonly images: ImageConfig
 }
 
 export class AssetError extends Error {

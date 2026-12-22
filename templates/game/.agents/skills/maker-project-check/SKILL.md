@@ -1,19 +1,15 @@
 ---
 name: maker-project-check
-description: 检查 TS 游戏工作区的模块职责、资源依赖、重复文件与包体，按需发布 Maker 项目检查报告。
+description: 检查 TS 游戏工作区的模块职责、资源依赖、重复文件与包体。
 ---
 
 # 检查源码与实际产物
 
-1. 在根目录读 requirements/index.rst 和 src/main.ts，执行 pnpm run check、pnpm test、pnpm run build。记录 .maker/asset-report.json 的来源、目标和大小。先处理构建失败，避免检查旧产物。
-2. 按[项目上下文](../taptap-maker-local/references/project.md)核对绑定，运行以下命令。
+1. 在根目录读 requirements/index.rst 和 src/main.ts，执行 maker-ts check、pnpm test、maker-ts build。记录 .maker/asset-report.json 的来源、目标和大小。先处理构建失败，避免检查旧产物。
 
-       pnpm run maker project-check capabilities
-       pnpm run maker project-check collect
 
-3. 有脚本位置时用 pnpm run maker trace scripts/main.lua:46，换成实际文件、行和列。按同次构建的 .lua.map 回查 TS，保留未映射的引擎帧。按职责归组每个收集到的脚本。UI 节点从 assets/ui/ 的相对路径回到 src/ 下同名 TSX。区分官方库与业务模块。
-4. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和 .meta 核对引用。优先改源资源或配置，用 pnpm run verify 自动构建并按 localBytes 对比同项目脚本和资源大小。
-5. 用户需要工作台报告时，按 capabilities 契约填写分析，保留本次 factsRevision 和 resultRevision。使用 pnpm run maker project-check publish --input-file <分析文件>，再用 pnpm run maker project-check show 复核。若版本冲突，重新收集变动部分。
+2. 直接使用运行结果中的 TS 文件和行列，保留未映射的引擎帧。按职责归组每个收集到的脚本。UI 节点从 assets/ui/ 的相对路径回到 src/ 下同名 TSX。区分官方库与业务模块。
+3. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和 .meta 核对引用。优先改源资源或配置，用 maker-ts verify 自动构建并按 localBytes 对比同项目脚本和资源大小。
 
 ## 素材判断
 

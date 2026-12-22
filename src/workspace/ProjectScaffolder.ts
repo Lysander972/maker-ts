@@ -7,8 +7,6 @@ import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSer
 interface ProjectScaffolderFiles {
   readonly templates: readonly string[]
   readonly sdk: readonly string[]
-  readonly checks: readonly string[]
-  readonly build: readonly string[]
 }
 
 export class ProjectScaffolder {
@@ -50,9 +48,6 @@ export class ProjectScaffolder {
         'taptap-maker-dev-kit-guide/SKILL.md',
         'taptap-maker-local/SKILL.md',
         'taptap-maker-local/references/assets.md',
-        'taptap-maker-local/references/canvas-video.md',
-        'taptap-maker-local/references/canvas.md',
-        'taptap-maker-local/references/console.md',
         'taptap-maker-local/references/dev-kit.md',
         'taptap-maker-local/references/diagnostics.md',
         'taptap-maker-local/references/git.md',
@@ -60,7 +55,6 @@ export class ProjectScaffolder {
         'taptap-maker-local/references/preview-windows.md',
         'taptap-maker-local/references/preview.md',
         'taptap-maker-local/references/project.md',
-        'taptap-maker-local/references/svg-editor.md',
         'taptap-maker-local/references/ui-motion.md',
         'taptap-maker-local/references/validation.md',
         'taptap-maker-plugin-lifecycle/SKILL.md',
@@ -72,24 +66,14 @@ export class ProjectScaffolder {
       '.gitignore',
       '.gitattributes',
       '.github/workflows/check.yml',
-      'bin/maker-ts.ts',
       '.githooks/pre-commit',
       '.gitmodules',
       'tsconfig.json',
       '.maker/tsconfig.json',
       '.githooks/tsconfig.json',
-      'bin/tsconfig.json',
       'test/tsconfig.json',
-      '.maker/initialize.ts',
-      '.maker/maker.ts',
-      '.maker/library.ts',
-      '.maker/stack.ts',
-      '.maker/vendor/maker.bundle',
       '.maker/vendor/LICENSE',
       '.maker/vendor/THIRD_PARTY_NOTICES.md',
-      '.maker/environment.ts',
-      '.maker/runtime.ts',
-      '.maker/dev.ts',
       ...[
         'README.md',
         'tsconfig.json',
@@ -104,70 +88,35 @@ export class ProjectScaffolder {
       ...readdirSync(new URL('../../templates/game/.maker/types/ui/', import.meta.url)).map(
         (file: string): string => '.maker/types/ui/' + file,
       ),
-      '.maker/sdk/bin.ts',
     ],
-    sdk: [
-      'src/sdk/MakerApiFacts.ts',
-      'src/sdk/maker-facts.ts',
-      'src/sdk/TypeScriptDeclarationSerializer.ts',
-      'src/sdk/ApiReference.ts',
-      'src/sdk/maker-sdk.lock.json',
-    ],
-    checks: [
-      'src/cli/CheckCommand.ts',
-      'src/cli/CommandArguments.ts',
-      'src/infrastructure/TypeScriptProject.ts',
-      'src/infrastructure/CloneScanner.ts',
-      'src/inspection/ArchitectureReachability.ts',
-      'src/inspection/ArchitectureRules.ts',
-      'src/inspection/CheckService.ts',
-      'src/inspection/Diagnostic.ts',
-      'src/inspection/StyleInspection.ts',
-      'src/inspection/rules/BackgroundProcess.ts',
-      'src/inspection/rules/CheckedExceptionRules.ts',
-      'src/inspection/rules/CodebaseConfiguration.ts',
-      'src/inspection/rules/CognitiveComplexity.ts',
-      'src/inspection/rules/DuplicateKnowledge.ts',
-      'src/inspection/rules/DuplicateScope.ts',
-      'src/inspection/rules/FieldPresence.ts',
-      'src/inspection/rules/ServiceConstruction.ts',
-      'src/inspection/rules/StructuralRules.ts',
-      'src/inspection/rules/TestFileIsolation.ts',
-      'src/inspection/rules/TypeScriptPrograms.ts',
-      'src/inspection/rules/TypeScriptSource.ts',
-    ],
-    build: [
-      'src/compiler/AssetConfig.ts',
-      'src/compiler/AssetBuild.ts',
-      'src/compiler/AssetDependencies.ts',
-      'src/bootstrap/ProjectCommand.ts',
-      'src/cli/BuildCommand.ts',
-      'src/cli/ImportUiCommand.ts',
-      ...['TypeScriptToLuaCompiler', 'UiTsxCompiler', 'AuthorProject', 'StaticResources'].map(
-        (name: string): string => 'src/compiler/' + name + '.ts',
-      ),
-    ],
+    sdk: ['src/sdk/MakerApiFacts.ts', 'src/sdk/maker-facts.ts', 'src/sdk/maker-sdk.lock.json'],
   }
   public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
-    const reference: ApiReference = new ApiReference(facts)
+    const declarations: ReadonlyMap<string, string> = await this.declarations(facts)
     const files: Map<string, string> = new Map([
       ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
       ['tsconfig.node.json', this.read('templates/game/tsconfig.node.base.json')],
+      ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
-      ['.maker/types/maker-operators.d.ts', await reference.operators()],
       ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
-      ['docs/maker-api.md', reference.manual()],
     ])
-    for (const [path, content] of await new TypeScriptDeclarationSerializer().serialize(facts))
-      files.set('.maker/types/' + path, content)
+    for (const [path, content] of declarations) files.set(path, content)
     for (const name of readdirSync(new URL('../sdk/facts/', import.meta.url))) {
       const path: string = 'src/sdk/facts/' + name
       files.set('.maker/sdk/' + path, this.read(path))
     }
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
     for (const path of this.files.sdk) files.set('.maker/sdk/' + path, this.read(path))
-    for (const path of this.files.checks) files.set('.maker/tool/' + path, this.read(path))
-    for (const path of this.files.build) files.set('.maker/tool/' + path, this.read(path))
+    return files
+  }
+  public async declarations(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
+    const reference: ApiReference = new ApiReference(facts)
+    const files: Map<string, string> = new Map([
+      ['.maker/types/maker-operators.d.ts', await reference.operators()],
+      ['docs/maker-api.md', reference.manual()],
+    ])
+    for (const [path, content] of await new TypeScriptDeclarationSerializer().serialize(facts))
+      files.set('.maker/types/' + path, content)
     return files
   }
   private read(path: string): string {

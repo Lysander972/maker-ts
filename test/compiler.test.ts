@@ -84,6 +84,7 @@ export class BonusCounter extends Counter {
 })
 
 // @need verification: verification-lua-source-map
+// @need verification: verification-maker-workspace-commands
 test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
   t.after(() => AuthorWorkspace.close(root))
@@ -162,14 +163,34 @@ export class Game {
     const source = 'src/' + module + '.ts:' + String(line) + ':'
     assert.ok(stack.map(frame).startsWith(source), stack.map(frame))
     assert.ok(stack.map(raw).startsWith(source))
-    lib.executePreviewOperation = async () => ({
-      ok: true,
-      logs: [{ cursor: 7, text: frame }],
-      errors: [raw, 'engine.lua:3'],
-    })
-    const response = await live({ action: 'preview.logs', project: join(root, 'build-artifacts') })
+    const messages: string[] = []
+    const task = {
+      action: 'preview.logs',
+      project: join(root, 'build-artifacts'),
+      onOutput: (text: string) => messages.push(text),
+    }
+    const message = [frame, raw, 'engine.lua:3'].join('\n')
+    const translated = [stack.map(frame), stack.map(raw), 'engine.lua:3'].join('\n')
+    lib.executePreviewOperation = async (_action, _options, _signal, _owner, output) => {
+      output!(message)
+      return {
+        ok: false,
+        logs: [{ cursor: 7, text: frame }],
+        errors: [raw, 'engine.lua:3'],
+        error: message,
+      }
+    }
+    const response = await live(task)
+    assert.deepEqual(messages, [translated])
+    assert.equal(response.error, translated)
     assert.deepEqual(response.logs, [{ cursor: 7, text: stack.map(frame) }])
     assert.deepEqual(response.errors, [stack.map(raw), 'engine.lua:3'])
+    lib.executePreviewOperation = async () => {
+      throw new Error(message)
+    }
+    const failure = await live(task)
+    assert.equal(failure.ok, false)
+    assert.equal(failure.error, translated)
     assert.equal(stack.map(module + '.lua:1'), module + '.lua:1')
     assert.equal(stack.map('engine.lua:3'), 'engine.lua:3')
   }

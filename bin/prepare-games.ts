@@ -27,13 +27,6 @@ for (const [file, content] of files) {
     file.startsWith('requirements/')
   )
     continue
-  if (file.startsWith('.maker/vendor/')) {
-    const vendor = resolve(common, '.maker/vendor')
-    if (!existsSync(vendor))
-      symlinkSync(resolve('templates/game/.maker/vendor'), vendor, 'junction')
-    roots.set('.maker/vendor', vendor)
-    continue
-  }
   const target = join(common, file)
   mkdirSync(dirname(target), { recursive: true })
   if (!existsSync(target) || readFileSync(target, 'utf8') !== content)

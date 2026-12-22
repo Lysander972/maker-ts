@@ -6,7 +6,6 @@ import { CheckService } from '../inspection/CheckService.ts'
 import { CloneScanner } from '../infrastructure/CloneScanner.ts'
 import { BuildCommand } from '../cli/BuildCommand.ts'
 import { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
-import { ImportUiCommand } from '../cli/ImportUiCommand.ts'
 
 // @need implementation: impl-maker-workspace-commands
 export class ProjectCommand {
@@ -18,7 +17,6 @@ export class ProjectCommand {
   ): Promise<number> {
     if (args[0] === 'build' || args[0] === 'typecheck')
       return new BuildCommand(new TypeScriptToLuaCompiler(), directory).run(args)
-    if (args[0] === 'import') return new ImportUiCommand(directory).run(args)
     const projects: TypeScriptProject = args.includes('--game-entry')
       ? new TypeScriptProject(
           Option.some((root: string): Project =>

@@ -1,3 +1,3 @@
 #!/bin/sh
 set -eu
-exec node .githooks/check-index.ts
+exec node .githooks/check-index.ts node bin/maker-ts.ts

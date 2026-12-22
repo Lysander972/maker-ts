@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { posix, resolve, matchesGlob } from 'node:path'
 import { SaxesParser, type SaxesAttribute } from 'saxes'
 import ts from 'typescript'
-import { AssetError, type AssetOptions } from './AssetConfig.ts'
+import { AssetError } from './AssetConfig.ts'
+import type { AssetOptions } from './AssetOptions.d.ts'
 
 // @need implementation: impl-asset-build
 export class AssetDependencies {

@@ -1,4 +1,4 @@
-import type { AssetOptions } from '../.maker/tool/src/compiler/AssetConfig.ts'
+import type { AssetOptions } from './AssetOptions.d.ts'
 
 // 相对 assets/ 填写路径。keep 和 exclude 支持 glob，files 按单文件覆盖。
 export const assetConfig: AssetOptions = {

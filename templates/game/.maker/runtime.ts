@@ -117,19 +117,22 @@ export class MakerRuntime {
     if (width !== null) options.width = String(width)
     if (height !== null) options.height = String(height)
     const controller = new AbortController()
+    const stack = new RuntimeStack(target)
     const cancel = () => controller.abort()
     process.once('SIGINT', cancel)
     process.once('SIGTERM', cancel)
     let outcome
     try {
       outcome = await makerLibrary().runSkillValidation(target, options, controller.signal)
+    } catch (error) {
+      console.error(stack.map(error instanceof Error ? error.message : String(error)))
+      return 1
     } finally {
       process.removeListener('SIGINT', cancel)
       process.removeListener('SIGTERM', cancel)
     }
     const runId = z.uuid().parse(outcome.run_id)
     const destination = resolve(outcome.evidence_directory)
-    const stack = new RuntimeStack(target)
     const log = readFileSync(join(destination, 'runtime.log'), 'utf8')
     const entries = MakerRuntime.jsonLines(log)
     const mapped = entries.map((item) => stack.map(item.text))
@@ -190,13 +193,14 @@ export class MakerRuntime {
       (mode === 'both' && screenshots.length !== 1)
     ) {
       console.error(
-        stack.map(
-          JSON.stringify({
+        JSON.stringify(
+          {
             phases: outcome.report.phases,
             error: outcome.error,
             missing,
             screenshots,
-          }),
+          },
+          (_key, value) => (typeof value === 'string' ? stack.map(value) : value),
         ),
       )
       console.error('Maker 运行验收失败。证据位于 ' + destination)

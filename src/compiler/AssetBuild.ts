@@ -3,13 +3,8 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { matchesGlob, posix, resolve } from 'node:path'
 import { Option } from 'effect'
 import { z } from 'zod'
-import {
-  AssetConfig,
-  AssetError,
-  type AssetOptions,
-  type ImageFile,
-  type ImageSettings,
-} from './AssetConfig.ts'
+import { AssetConfig, AssetError } from './AssetConfig.ts'
+import type { AssetOptions, ImageFile, ImageSettings } from './AssetOptions.d.ts'
 import { AssetDependencies } from './AssetDependencies.ts'
 
 interface AssetEntry {

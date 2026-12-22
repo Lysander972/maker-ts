@@ -6,6 +6,7 @@ maker-ts 工具链需求
 
    governance
    toolchain
+   maker-commands
 
 需求关系图
 ----------

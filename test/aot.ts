@@ -16,12 +16,12 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
   assert.equal(invalid.status, 2)
   assert.equal(invalid.stderr.trim(), '用法 maker-ts init')
   execFileSync(binary, ['init'], { cwd, windowsHide: true })
-  const embedded = execFileSync(binary, ['maker', 'ui', 'capabilities'], {
+  const embedded = execFileSync(binary, ['maker', 'doctor'], {
     cwd,
     windowsHide: true,
     encoding: 'utf8',
   })
-  assert.ok(JSON.parse(embedded).commands.includes('inspect'))
+  assert.equal(JSON.parse(embedded).bound, false)
   assert.ok(!embedded.includes('--target-dir'))
   const help = execFileSync(binary, ['maker', 'runtime', '--help'], {
     cwd,
@@ -29,6 +29,16 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
     encoding: 'utf8',
   })
   assert.ok(help.includes('runtime refresh') && help.includes('runtime logs'))
+  for (const args of [
+    ['maker', 'init'],
+    ['maker', 'ui', 'open'],
+    ['import', 'assets/ui/main.ui.json'],
+    ['maker', 'build'],
+  ]) {
+    const hidden = spawnSync(binary, [...args], { cwd, windowsHide: true, encoding: 'utf8' })
+    assert.equal(hidden.status, 2, hidden.stderr)
+  }
+  execFileSync(binary, ['sync-sdk'], { cwd, windowsHide: true })
   const files = await new ProjectScaffolder().create(MakerFacts.data)
   for (const [name, content] of files)
     assert.equal(readFileSync(join(cwd, name), 'utf8'), content, name)

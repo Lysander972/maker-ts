@@ -50,24 +50,9 @@ export interface TaskResult {
 export interface PreviewOwner {
   close(): Promise<void>
 }
-export interface SvgContract {
-  usage: string
-  flags: { flag: string; argument?: string }[]
-}
 interface MakerLibrary {
-  readonly booleanOptions: ReadonlySet<string>
-  declarations(): {
-    ui: Record<string, string[]>
-    canvas: Record<string, string[]>
-    'project-check': Record<string, string[]>
-    svg: Record<string, SvgContract>
-  }
-  descriptions: Record<string, () => Record<string, unknown>>
   PreviewOwner: new () => PreviewOwner
-  invokeLocal(
-    request: Request,
-    dispatch: (task: WorkbenchTask, owner: PreviewOwner) => Promise<TaskResult>,
-  ): Promise<void>
+  invokeLocal(request: Request): Promise<void>
   createConsoleExecutor(options: {
     previewOwner: PreviewOwner
     dispatch: (task: WorkbenchTask, owner: PreviewOwner) => Promise<TaskResult>
@@ -91,7 +76,6 @@ interface MakerLibrary {
   parseArgs(argv: string[]): Request
   runPatSet(request: Request, context: { json: true }): Promise<void>
   runInit(request: Request, context: { json: true; silent: true }): Promise<string>
-  closeConsole(): Promise<void>
   listMakerTools(): Promise<{ tools: ToolSchema[] }>
   workspaceTool(
     name: string,

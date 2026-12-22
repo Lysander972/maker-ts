@@ -1,4 +1,4 @@
 interface:
-  display_name: "TapTap Maker 客户端注册"
-  short_description: "检查已有 Maker 插件与独立 MCP 注册，按需迁移或恢复配置"
-  default_prompt: "使用 $taptap-maker-plugin-lifecycle 检查当前客户端的 Maker 注册并说明来源。"
+  display_name: "TapTap Maker 项目绑定与客户端"
+  short_description: "区分当前游戏绑定与客户端插件配置"
+  default_prompt: "使用 $taptap-maker-plugin-lifecycle 核对游戏绑定与全局 CLI 版本。"

@@ -19,11 +19,8 @@
   },
   "include": [
     "config/assets.ts",
-    "bin/**/*.ts",
     ".githooks/**/*.ts",
-    ".maker/*.ts",
     ".maker/sdk/**/*.ts",
-    ".maker/tool/**/*.ts",
     "test/**/*.ts",
     ".maker/types/**/*.d.ts"
   ]

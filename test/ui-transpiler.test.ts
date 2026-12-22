@@ -113,44 +113,12 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
   }
 })
 
-test('import maps Maker assets/ui back to the matching author TSX path', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
-  const previous = process.cwd()
-  try {
-    mkdirSync(join(root, 'src'), { recursive: true })
-    mkdirSync(join(root, 'build-artifacts', 'assets', 'ui'), { recursive: true })
-    writeFileSync(
-      join(root, 'tsconfig.json'),
-      JSON.stringify({
-        compilerOptions: { rootDir: './src' },
-        include: ['src/**/*.tsx', '.maker/types/**/*.d.ts'],
-      }),
-    )
-    writeFileSync(
-      join(root, 'build-artifacts', 'assets', 'ui', 'shop.ui.json'),
-      JSON.stringify({ type: 'Panel', id: 'shop' }),
-    )
-    cpSync('templates/game/.maker/types', join(root, '.maker/types'), { recursive: true })
-    process.chdir(root)
-    assert.equal(await Main.run(['import', 'assets/ui/shop.ui.json']), 0)
-    assert.equal(
-      readFileSync(join(root, 'src', 'shop.tsx'), 'utf8'),
-      "export default <Panel id={'shop'} />\n",
-    )
-    writeFileSync(
-      join(root, 'build-artifacts/assets/ui/shop.ui.json'),
-      JSON.stringify({ type: 'Panel', misspelled: 3 }),
-    )
-    assert.equal(await Main.run(['import', 'assets/ui/shop.ui.json']), 1)
-    const compiler = new UiTsxCompiler()
-    assert.deepEqual(
-      JSON.parse(compiler.toJson(readFileSync(join(root, 'src', 'shop.tsx'), 'utf8'), 'shop.tsx')),
-      { type: 'Panel', id: 'shop' },
-    )
-  } finally {
-    process.chdir(previous)
-    AuthorWorkspace.close(root)
-  }
+test('UI round trips in memory without exposing a source-writing command', async () => {
+  const compiler = new UiTsxCompiler()
+  const layout = { type: 'Panel', id: 'shop' }
+  const source = compiler.toTsx(JSON.stringify(layout), 'shop.tsx')
+  assert.deepEqual(JSON.parse(compiler.toJson(source, 'shop.tsx')), layout)
+  assert.equal(await Main.run(['import', 'assets/ui/shop.ui.json']), 2)
 })
 
 // @need verification: verification-maker-workspace-commands

@@ -64,13 +64,13 @@ maker-ts 工具链需求基线
 
    `maker-ts sync-sdk` 应从当前可用的 Maker Lua 声明中提取带版本的事实快照和 TypeScript 声明。
 
-.. source:: 现有 UI 导入
+.. source:: UI 只通过 TSX 编辑
    :id: req-cli-import-ui-1
    :status: approved
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   `maker-ts import` 应导入受支持的现有 `.ui.json` 布局并保留稳定的节点标识；对于不支持的结构，应报告其源码位置。
+   游戏界面只通过 TSX 编辑。反向转换只用于验证布局、节点标识与引用的一致性，不写回源码或提供另一条编辑路径。
 
 .. source:: 运行时验证
    :id: req-cli-verify-1
@@ -358,14 +358,14 @@ maker-ts 工具链需求基线
    :required_types: design
    :implements: feat-maker-toolchain-1
 
-   首个集成式 Maker 示例应实现一套商店购买流程，串联 TSX 布局、TypeScript 编写的行为和状态、运行时断言和截图。该示例应验证余额不足时的反馈、购买成功及余额更新、窄屏布局、带源码位置的 UI 或事件错误、布局导入/编辑/重新生成后的标识一致性，以及干净检出环境中的可复现产物。
+   首个集成式 Maker 示例应实现一套商店购买流程，串联 TSX 布局、TypeScript 编写的行为和状态、运行时断言和截图。该示例应验证余额不足时的反馈、购买成功及余额更新、窄屏布局、带源码位置的 UI 或事件错误、TSX 编辑与内存往返后的标识一致性，以及干净检出环境中的可复现产物。
 
 .. implementation:: 商店运行样例
    :id: impl-maker-store-sample
    :status: active
    :implements: dsn-maker-store-sample-1, dsn-author-flow
 
-   templates/game/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架将样例与预览、验证及监听 CLI 一并交付。单一集成测试从样例源码运行检查、构建、导入、重新构建和 Maker Runtime。
+   templates/game/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架交付样例，由全局 CLI 预览、验证及监听。单一集成测试从样例源码运行检查、构建、修改 TSX、重新构建和 Maker Runtime。
 
 .. verification:: 商店断言和四视口截图
    :id: verification-maker-store-sample
@@ -379,7 +379,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-runtime-evidence-1, dsn-maker-workspace-mapping-1, dsn-author-flow
 
-   模板单一 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
+   全局 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
 
 .. verification:: 运行工作流及默认测试覆盖矩阵
    :id: verification-cli-runtime-workflows
@@ -464,7 +464,7 @@ maker-ts 工具链需求基线
    - `workspace` 和 `integration` 通过 `init` 管理项目映射、规则安装、Git 和 CI 配置。
    - `sdk` 通过 `sync-sdk` 提取 Lua 声明、生成事实与类型，并测量覆盖率。
    - `inspection` 通过 `check` 执行类型、OOP、架构和代码异味检查。
-   - `compiler`、`ui` 和 `mapping` 通过 `build` 与 `import` 生成 Lua/UI JSON，并导入受支持的现有 UI。
+   - `compiler`、`ui` 和 `mapping` 通过 `build` 生成 Lua 和 UI JSON，反向转换仅在内存中验证一致性。
    - `preview` 和 `tracking` 通过 `verify` 记录运行时断言和截图。
 
    内部 `sync-sdk` 无需参数，读取库内固定的 Maker 声明，生成可直接静态解析的 `maker-facts.ts`、声明和版本锁。项目内同步命令从随项目交付的静态事实重建声明和手册。
@@ -526,7 +526,7 @@ maker-ts 工具链需求基线
    - 购买成功后更新余额，通过事件/余额断言和截图验证；
    - 商品名称较长时仍能在窄屏上完整显示，通过固定视口和固定文本验证；
    - 无效的控件属性和事件参数会产生包含文件与行号的诊断；
-   - 导入、编辑和重新生成后仍保留稳定的页面/节点数据，通过树结构和产物对比验证；
+   - 编辑 TSX 并重新生成后仍保留稳定的页面和节点数据，通过树结构和产物对比验证；
    - 干净检出后重新构建能得到相同产物，通过 CI 和产物哈希验证。
 
 .. design:: 对比评估
@@ -587,40 +587,50 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1
 
-   共享命令包括 `init`、`sync-sdk`、`check`、`build`、`verify` 和 `import`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。运行时证据应关联源码、生成结果、声明版本和需求 ID。
+   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。运行时证据应关联源码、生成结果、声明版本和需求 ID。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   由本项目 CLI 统一调度 Maker 功能，构建时自包含，消除隐性外部依赖。把上游 Maker 作为库直接调用，保留已有能力，避免另起 Maker 进程、重复实现以及侵入性的项目和 Agent 配置。允许对上游依赖打补丁。运行时由 CLI 代理，错误通过源码映射回到 TS。集中命令声明与执行控制，工作台和命令行遵循同一工作区规则，帮助与技能反映实际可执行的命令。
+   使用一个全局 maker-ts CLI，移除游戏仓库的重复启动脚本。本库命令使用 maker-ts，Maker 官方能力经选择后使用 maker-ts maker 前缀，只保留当前任务不可替代的操作，清单见 :need:`dsn-maker-command-selection`。初始化由本库统一负责，不再公开 maker-ts maker init。按当前场景复核既有入口，接入 Maker CLI 和 MCP 提供的能力时，不额外定义冗余 CLI 命令。命令执行时能定位到 TS 源码的 Lua 堆栈应当场翻译，减少模型交互次数。禁止要求模型摘抄堆栈或另发命令完成本次运行的定位。
+
+   由本项目 CLI 统一调度 Maker 功能，构建时自包含，消除隐性外部依赖。把上游 Maker 作为库直接调用，复用必要的官方能力，避免另起 Maker 进程、重复实现以及侵入性的项目和 Agent 配置。允许对上游依赖打补丁。运行时由 CLI 代理，错误通过源码映射回到 TS。集中命令声明与执行控制，官方操作遵循同一工作区规则，帮助与技能反映实际可执行的命令。
 
 .. interpretation:: 工作区负责选择调用方式
    :id: interpretation-maker-workspace-commands
    :status: active
    :implements: req-maker-workspace-commands, req-game-workspace-guide
 
-   直接在现有工作区更新和清理冗余文件，共享已安装的依赖和运行环境。用户使用同一项目命令入口，无需配置本机脚本绝对路径、选择传输协议或重复指定内层目录。技能给出可在项目根目录执行的步骤。普通本地构建保持离线，远端提交由独立命令触发。游戏工作区不依赖全局 Maker CLI、IDE 注册或单独运行的 MCP 服务。原生引擎是运行目标，工具负责选择和启动它。运行结果保留原始信息与对应源码位置。工作台按任务指向的 TS 游戏工作区执行，构建失败时不启动预览、提交或生成二维码。帮助查询无需绑定，不执行命令。
+   游戏工程使用 PATH 中的 maker-ts，项目内不再维护另一份 CLI。只公开适用于 TS 游戏工作区的官方操作。按接入前已有的游戏工作区操作和上游提供的功能核对命令来源。已有结果中的字段和执行中可完成的处理不再拆成单独的命令。CLI 和工作台在同一次调用中返回对应的 TS 文件、行、列及原始帧。无法定位的帧原样保留。协作指引直接使用当次结果。
+
+   直接在现有工作区更新和清理冗余文件，共享已安装的依赖和运行环境。用户使用同一项目命令入口，无需配置本机脚本绝对路径、选择传输协议或重复指定内层目录。技能给出可在项目根目录执行的步骤。普通本地构建保持离线，远端提交由独立命令触发。游戏工作区使用全局 maker-ts，无需另外安装官方 Maker CLI、IDE 注册或单独运行的 MCP 服务。原生引擎是运行目标，工具负责选择和启动它。运行结果保留原始信息与对应源码位置。工作台按任务指向的 TS 游戏工作区执行，构建失败时不启动预览、提交或生成二维码。帮助查询无需绑定，不执行命令。
 
 .. design:: 工作区命令与官方适配
    :id: dsn-maker-workspace-commands
    :status: approved
    :implements: interpretation-maker-workspace-commands, dsn-maker-cli-ci-workflow-1, dsn-lua-source-map
 
-   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库与许可随脚手架和 AOT 交付。复用上游元数据参数检查和写锁，按同一版本内置的资源标识及关联文件规则，用 TS 替换仅有解释器实现的写入段。单机验证直接使用引擎的本地目录模式，日志和报告直接写入工作区。内层固定为 build-artifacts/，maker.json 记录 appId。按项目注入参数和工作目录，帮助直接读取工具声明。初始化统一使用 pnpm run maker init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览直接读取编译目录，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次 .lua.map 解析脚本位置，保留原始证据。
+   本库 check、build、typecheck、dev、verify、preview 直接从顶层调用。UI 仅从 TSX 生成，反向测试不写源码。maker-ts init 创建游戏并管理项目绑定。官方动作使用明确清单，新增声明不会自动公开。沿用 Maker 的 doctor 入口一次返回内置版本、项目绑定和工程诊断。RuntimeStack 按本次运行的工程解析栈帧。验收与交互预览在输出日志、转发工作台消息和报告异常时共用这一映射。
+
+   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游元数据参数检查和写锁，按同一版本内置的资源标识及关联文件规则，用 TS 替换仅有解释器实现的写入段。单机验证直接使用引擎的本地目录模式，日志和报告直接写入工作区。内层固定为 build-artifacts/，maker.json 记录 appId。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览直接读取编译目录，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次 .lua.map 解析脚本位置，保留原始证据。
 
 .. implementation:: 生成项目的统一命令分发
    :id: impl-maker-workspace-commands
    :status: active
    :implements: dsn-maker-workspace-commands, dsn-scaffold-complete
 
-   工具和游戏入口共用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。.maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理共用构建期封装的库。工作区技能和 AGENTS.md 使用 pnpm run maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand，提供上游操作声明和进程内函数。
+   MakerCommand 按选定的动作读取声明，初始化由全局入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
+
+   全局 bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。.maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理共用构建期封装的库。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand，提供上游操作声明和进程内函数。
 
 .. verification:: 工作区命令和官方调用边界
    :id: verification-maker-workspace-commands
    :status: active
    :implements: impl-maker-workspace-commands
+
+   test/sdk.test.ts 按来源核对命令分组和未选中的上游操作，确认游戏内没有启动脚本和工具副本。test/sdk.test.ts 核对帮助中无额外的版本、状态和堆栈查询入口，单次诊断返回版本和绑定状态。test/compiler.test.ts 用真实编译产生的多模块映射核对一次调用中的实时消息、返回结果及异常，确认保留引擎帧且无需二次查询。
 
    test/sdk.test.ts 在生成项目中检查帮助、官方本地及远端工具接口、参数及错误传递、项目路径约束、提交前构建和技能指引。test/ui-transpiler.test.ts 验证初始化参数和绑定复用。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。逐项检查命令帮助及项目参数，验证工作台回调、构建失败阻断、预览日志映射和绑定范围。
 
@@ -780,16 +790,16 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-sdk-init-source-maker
 
-   init 与 sync-sdk 均为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化直接使用库内数据，按白名单迁移工具并建立本地产物子模块。
+   init 可零参数创建工程或按参数绑定，sync-sdk 为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化直接使用库内数据，按白名单交付 SDK 数据与声明并建立本地产物子模块。
 
 .. design:: SDK 快照、声明序列化与项目文件清单
    :id: dsn-sdk-init-maker
    :status: approved
-   :implements: interpretation-sdk-init-maker, dsn-maker-facts-and-sdk-1, dsn-maker-workspace-mapping-1
+   :implements: interpretation-sdk-init-maker, interpretation-maker-workspace-commands, dsn-maker-facts-and-sdk-1, dsn-maker-workspace-mapping-1
 
    依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型、版本锁、序列化器、手册生成器和执行入口。分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型和版本锁，游戏内 sync-sdk 核对声明哈希，使用全局 CLI 内置的同版事实、序列化器与手册生成器。分析器保留在工具仓库。build-artifacts 由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker
@@ -839,7 +849,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用零参数与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、Maker 项目绑定、开发、构建与验证。
+   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。 游戏指南应让使用者从 TS 游戏工作区独立完成需求登记、Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
 
@@ -850,13 +860,13 @@ Maker 声明与自包含初始化
 .. design:: 游戏项目自检与 SDK 交付
    :id: dsn-scaffold-complete
    :status: approved
-   :implements: interpretation-scaffold-complete, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
+   :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
 
-   从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。创建工作区的 init 和 sync-sdk 均拒绝额外参数，maker init 按命令声明处理项目绑定参数。
+   从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。init 接受绑定选项，sync-sdk 拒绝额外参数。
 
-   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。模板在工具仓库解析待迁移源码，生成项目使用本地源码。商店示例使用独立资源索引，共享 Maker 声明。
+   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用全局工具。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。检查器按显式清单迁移，项目命令、暂存区钩子和 CI 共用检查服务。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求和验证示例、项目技能、锁定依赖与 CI。项目命令、暂存区钩子和 CI 使用全局 maker-ts check。游戏 CI 使用预装全局 CLI 且标记为 maker-ts 的运行器。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -873,9 +883,9 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-scaffold-complete, req-cli-init-1
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件及检查器。src/sdk 生成签名、运算符类型和手册。 初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml。
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件和类型配置。src/sdk 生成签名、运算符类型和手册。 初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml。
 
-   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及 .maker/vendor/ 的库与许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
@@ -1002,18 +1012,18 @@ UI 双向转换
 .. design:: 以合法模式定义双向 schema 和转换
    :id: dsn-tsx-ui-json-lossless
    :status: approved
-   :implements: interpretation-tsx-ui-json-lossless
+   :implements: interpretation-tsx-ui-json-lossless, interpretation-maker-command-selection
 
    使用上游项目选择函数处理互斥的 --create --name 和 --app-id，使用固定内层绝对目录。首次成功后仅保存 appId，已有绑定直接复用，缺失时按记录的 ID 重建。初始化拒绝目录重定向及项目 ID 冲突，不启动工作台、安装环境或改写 Agent 配置。普通 build 仅做本地投影。
 
-   为受支持的 TSX 静态标签层级和 `.ui.json` 结构固定字段、元素、层级及静态内容映射。按 UI 1.1.0 的 UILoader.lua 将标签对应 type，支持合法标识符表示的自定义组件，静态属性平铺，成对标签保留有序 children 数组，自闭合省略 children。根据 TypeScript 解析出的页面模块生成静态 UI 引用，引用路径与产物路径共用同一映射。反向生成可导入的 TSX 模块。验证两个方向的往返，比较节点类型、属性值及类型、层级、顺序和空子节点列表的存在性。文档内显式 ID 唯一。反向转换将指定 UI 文件映射回对应源码路径，往返验证检查契约内信息无损保留。输入按语法及结构规则判定，非法输入拒绝。
+   为受支持的 TSX 静态标签层级和 `.ui.json` 结构固定字段、元素、层级及静态内容映射。按 UI 1.1.0 的 UILoader.lua 将标签对应 type，支持合法标识符表示的自定义组件，静态属性平铺，成对标签保留有序 children 数组，自闭合省略 children。根据 TypeScript 解析出的页面模块生成静态 UI 引用，引用路径与产物路径共用同一映射。反向生成可导入的 TSX 模块。验证两个方向的往返，比较节点类型、属性值及类型、层级、顺序和空子节点列表的存在性。文档内显式 ID 唯一。反向转换在内存中按源码路径构造 TSX，往返验证检查契约内信息无损保留。输入按语法及结构规则判定，非法输入拒绝。
 
 .. implementation:: TSX 与 Maker UI JSON 编译器
    :id: impl-tsx-ui-json-transpiler
    :status: active
    :implements: dsn-tsx-ui-json-lossless, dsn-maker-workspace-mapping-1
 
-   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。``ImportUiCommand`` 将指定文件写入对应 TSX 源码路径。生成工程由 ``templates/game/bin/maker-ts.ts`` 分派初始化、编译和导入。
+   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``build-artifacts/assets/ui/``，Lua 写入 ``build-artifacts/scripts/``。往返测试在内存里验证逆向结果，不提供写回入口。
 
 .. verification:: UI 转译往返保持契约信息
    :id: verification-tsx-ui-json-roundtrip
@@ -1255,7 +1265,7 @@ UI 双向转换
    :status: active
    :implements: req-author-flow-source, req-maker-store-sample-acceptance-1, req-cli-dev-1, req-cli-preview-1, req-cli-verify-1, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
 
-   只提供 TS、TSX 和数据资源，不预置任何玩法脚本。在同一新工程中检查类型、构建、导回、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。此前分散的需求和验收通过 Need 关系汇入同一默认验收矩阵。 验收按文件来源判断，目录名、同名 TS 或类型声明都不能证明 Lua 来自编译。
+   只提供 TS、TSX 和数据资源，不预置任何玩法脚本。在同一新工程中检查类型、构建、在内存中验证往返、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。此前分散的需求和验收通过 Need 关系汇入同一默认验收矩阵。 验收按文件来源判断，目录名、同名 TS 或类型声明都不能证明 Lua 来自编译。
 
 .. design:: TS 作者入口与运行证据
    :id: dsn-author-flow
@@ -1269,14 +1279,14 @@ UI 双向转换
    :status: active
    :implements: dsn-author-flow
 
-   编译器导出生命周期入口并映射 UI 库。生成项目在检查前刷新支持文件。UI 导入恢复资源引用。转译器拒绝缺少 TypeScript 实现来源的独立 Lua 输出。
+   编译器导出生命周期入口并映射 UI 库。生成项目在检查前刷新支持文件。UI 往返测试在内存中恢复资源引用。转译器拒绝缺少 TypeScript 实现来源的独立 Lua 输出。
 
 .. verification:: 同工程正反例与无头运行
    :id: verification-author-flow
    :status: active
    :implements: impl-author-flow
 
-   使用新生成工程的实际 CLI。比较导入前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。所有模拟工作区共用独立 Lua 断言，覆盖未引用脚本、产物目录额外脚本和同名产物替换。
+   在新生成工程运行全局 CLI。比较内存往返前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。所有模拟工作区共用独立 Lua 断言，覆盖未引用脚本、产物目录额外脚本和同名产物替换。
 
 .. source:: 包管理工具
    :id: req-pnpm
@@ -1297,7 +1307,7 @@ UI 双向转换
    :status: active
    :implements: req-pnpm, req-pnpm-only
 
-   工具仓库和新建游戏项目均使用 pnpm 安装依赖、执行脚本及运行 CI。拒绝 pnpm 安装和运行项目脚本。
+   工具仓库和新建游戏项目使用 pnpm 安装依赖和运行测试。游戏 CLI 操作直接调用全局 maker-ts。
 
 .. design:: 锁定 pnpm 版本和依赖
    :id: dsn-pnpm

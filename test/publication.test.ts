@@ -77,16 +77,10 @@ test('the selectable Source Map frames point to the displayed blocks source line
     'templates/game/.agents/skills/taptap-maker-local/references/diagnostics.md',
     'utf8',
   ).replaceAll('\r\n', '\n')
-  const command = 'node bin/maker-ts.ts trace "$stack"'
-  const samples = [guide, diagnostics].map((text) =>
-    text.split("$stack = @'\n")[1]!.split("\n'@\n"),
-  )
-  for (const [, invocation] of samples) assert.equal(invocation!.split('\n')[0], command)
-  const commands = html
-    .split('<code>')
-    .slice(1)
-    .map((block) => block.split('</code>')[0])
-  assert.equal(commands.filter((entry) => entry === command).length, 1)
+  for (const text of [guide, diagnostics, html]) {
+    assert.ok(text.includes('自动映射'))
+    assert.ok(!text.includes('maker trace ') && !text.includes('maker-ts.ts trace '))
+  }
   const ids = html
     .split(' id="')
     .slice(1)
@@ -107,7 +101,7 @@ test('the selectable Source Map frames point to the displayed blocks source line
     const lua = frame.split('<label for="frame-' + i + '">')[1]!.split('</label>')[0]!
     const panel = frame.split('<div id="source-' + i + '">')[1]!.split('</div>')[0]!
     const ts = panel.split('<b>')[1]!.split('</b')[0]!
-    for (const [stack] of samples) assert.equal(stack!.split('\n')[i], lua)
+    assert.ok(diagnostics.includes(ts === lua ? lua : ts + ' [' + lua + ']'), lua)
     if (lua === 'engine.lua:3') {
       assert.equal(ts, lua)
       continue

@@ -53,6 +53,7 @@
       "needs": [
         "verification-typescript-lua-translation",
         "verification-lua-source-map",
+        "verification-maker-workspace-commands",
         "verification-author-types"
       ],
       "behavior": "Lua 5.4 编译目标、源码映射、数组展开、接收者、TSX 事件引用与页面处理器参数"
@@ -65,6 +66,7 @@
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
         "verification-maker-naming",
+        "verification-maker-command-selection",
         "verification-maker-workspace-commands"
       ],
       "behavior": "声明生成、初始化和提交钩子"
