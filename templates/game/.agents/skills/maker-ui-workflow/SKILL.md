@@ -26,6 +26,6 @@ description: 在 TS 游戏工作区把设计稿、已有切图还原为可维护
          )
        }
 
-   示例图片对应 assets/ui/shop.png。在 TS 中从 maker/ui 导入 UI，用 UI.LoadJSON(Shop, { buy }) 绑定实际回调。检查后再编译，src/pages/shop.tsx 对应 build-artifacts/assets/ui/pages/shop.ui.json。
+   示例图片对应 assets/ui/shop.png。在 TS 中从 maker/ui 导入 UI，用 UI.LoadJSON(Shop, { buy }) 绑定实际回调。编辑 src/pages/shop.tsx 后用 maker-ts preview 核对画面。
 
 4. 运行 maker-ts check 和 pnpm test。用 maker-ts preview 核对重叠、裁切、文字、点击和状态变化。界面只改 TSX。

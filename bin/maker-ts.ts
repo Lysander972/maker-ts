@@ -4,7 +4,7 @@
 // @need implementation: impl-maker-command-selection
 // @need implementation: impl-maker-workspace-commands
 import { existsSync } from 'node:fs'
-import { MakerInitializer } from '../templates/game/.maker/initialize.ts'
+import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
 import { DevelopmentWatch } from '../templates/game/.maker/dev.ts'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
@@ -54,6 +54,7 @@ async function main(args: string[]) {
   }
   if (name === 'init' && existsSync('.maker/types')) {
     if (args.length === 1 && !existsSync('maker.json')) {
+      await MakerProject.initialize(process.cwd(), false)
       console.log('TS 游戏工作区已初始化')
       return 0
     }

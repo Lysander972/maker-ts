@@ -1,0 +1,16 @@
+import type { SettingsOptions } from './MakerOptions.d.ts'
+
+export const settings: SettingsOptions = {
+  sources: {
+    engine: { tag: 'stable' },
+    'engine-res': { tag: 'stable' },
+    'urhox-libs': { tag: '1.0' },
+    'official-res': { tag: 'stable' },
+  },
+  build: {
+    generate_fs_path: true,
+    output_dir: '../dist',
+    asset_dirs: ['../assets', '../scripts'],
+    asset_ignores: [],
+  },
+}

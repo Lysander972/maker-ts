@@ -18,7 +18,7 @@
     "noEmit": true
   },
   "include": [
-    "config/assets.ts",
+    "config/*.ts",
     ".githooks/**/*.ts",
     ".maker/sdk/**/*.ts",
     "test/**/*.ts",

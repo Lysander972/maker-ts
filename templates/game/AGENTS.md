@@ -1,6 +1,8 @@
 # TS 游戏工作区协作指南
 
-在本目录执行项目命令。游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
+**所有操作都在本目录运行 maker-ts。** maker-ts 自动定位绑定、读写素材、转换配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。即使会话中有独立 Maker MCP 工具，也统一使用本项目 CLI。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。
+
+游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
 
 ## 工作区与文件归属
 
@@ -11,7 +13,11 @@
 | TS 游戏工作区    | 当前根目录                    | 维护 `src/`、`assets/`、`requirements/` 和 `test/`，在这里运行检查、构建和验证命令 |
 | Maker Lua 工作区 | 固定子目录 `build-artifacts/` | 由内置 Maker 库初始化的标准 Maker 工程，接收构建产物并交给 Maker Runtime 运行      |
 
-`src/main.ts` 中导出的 `Game.start()` 编译为 Maker 启动入口。其他 TS 模块随入口编译到 `build-artifacts/scripts/`。例如，`src/pages/shop.tsx` 编译为 `build-artifacts/assets/ui/pages/shop.ui.json`。外层 `assets/` 的资源按相对路径复制到内层 `assets/`。
+`src/main.ts` 中导出的 `Game.start()` 编译为 Maker 启动入口。编辑 `src/`、`config/` 和 `assets/` 即可。maker-ts 自动生成脚本、界面、配置及资源。
+
+## 游戏配置
+
+编辑 `config/` 下的 TS 常量。项目资料与发布参数在 `project.ts`，引擎与运行参数在 `settings.ts`，语言在 `i18n.ts`，附加资源组与预加载在 `resources.ts`。保留类型导入和类型标注，只填写静态数据。平台分配的身份由 `maker-ts init` 导入。用 `maker-ts check` 定位错误，`maker-ts build` 按这些常量覆盖对应 Maker JSON。默认资源组由构建自动生成。
 
 `config/assets.ts` 是可编辑的支持文件。直接修改 `assetConfig` 常量，`maker-ts dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
 
@@ -23,7 +29,7 @@
 
 ## 选择技能
 
-从 [.agents/skills/README.md](.agents/skills/README.md) 按任务选用技能。改玩法先看 maker-game-change，查类型用 maker-sdk-lookup，绑定、预览和定位项目命令用 taptap-maker-local。生成的候选资源经核对后放回外层 assets/，通过 TS 或 TSX 引用并重建。
+从 [.agents/skills/README.md](.agents/skills/README.md) 按任务选用技能。改玩法先看 maker-game-change，查类型用 maker-sdk-lookup，绑定、素材、预览和交付用 taptap-maker-local。生成素材按返回的 `assets/` 路径核对，在 TS 或 TSX 引用后重建。
 
 ## 首次准备
 
@@ -50,7 +56,7 @@ maker-ts init --create --name "<游戏名>"
 | 查看反馈             | maker-ts maker feedback --help                        |
 | 明确要求提交远端构建 | maker-ts maker submit                                 |
 
-服务参数使用 --input-file 指向相对外层的 JSON 对象文件，或用 --input 传 JSON。界面文档、元数据等项目内资源路径相对 build-artifacts/。本地 build 保持离线。下列操作按创作者授权的目标执行。
+服务请求用 `--input-file` 指向 JSON 对象文件，或用 `--input` 传 JSON。请求文件、参考图和元数据路径都相对游戏根目录。新素材直接保存到 `assets/`，可立即用作下一次编辑的输入。本地 build 保持离线。下列操作按创作者授权的目标执行。
 
 - **素材。** 通过 maker-ts maker image generate --help 等查询输入。根据授权生成素材，保留任务 ID 和元数据。
 - **云服务。** 查广告配置用 `maker-ts maker ads --help` 核对输入和当前项目。外层 Git 提交、`maker-ts maker submit` 提交远端构建、`maker-ts maker qrcode` 生成测试二维码各自独立。本地验收无需上传。

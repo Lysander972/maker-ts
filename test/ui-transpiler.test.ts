@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { Main } from '../src/bootstrap/main.ts'
-import { MakerInitializer } from '../templates/game/.maker/initialize.ts'
+import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
 
 // @need verification: verification-tsx-ui-json-roundtrip
 test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
@@ -144,6 +144,16 @@ test('Maker binds in process, preserves existing guides and never installs agent
     calls.push(request.command)
     mkdirSync(join(target, '.maker-mcp'))
     writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'shop' }))
+    mkdirSync(join(target, '.project'), { recursive: true })
+    writeFileSync(
+      join(target, '.project/project.json'),
+      JSON.stringify({
+        version: '1.0.0',
+        entry: 'main.lua',
+        project_id: 'm_shop',
+        author: { id: 'shop-owner' },
+      }),
+    )
     return 'shop'
   })
   const failure = new MakerInitializer(async () => {
@@ -153,7 +163,27 @@ test('Maker binds in process, preserves existing guides and never installs agent
   assert.equal(existsSync('maker.json'), false)
   assert.equal(await init.run(['--create', '--name', 'Shop']), 0)
   assert.deepEqual(JSON.parse(readFileSync('maker.json', 'utf8')), { appId: 'shop' })
+  const project = readFileSync(join(root, 'config/project.ts'), 'utf8')
+  writeFileSync(join(root, 'config/project.ts'), project.replace('1.0.0', '1.2.3'))
+  await MakerProject.completeProject(root, { taptap_publish: { title: 'Shop' } })
+  await MakerProject.completeProject(root, {
+    taptap_publish: { title: 'Old', screen_orientation: 'portrait' },
+  })
+  rmSync(join(root, 'config/settings.ts'))
   assert.equal(await init.run([]), 0)
+  assert.equal(
+    JSON.parse(readFileSync(join(target, '.project/project.json'), 'utf8')).version,
+    '1.2.3',
+  )
+  assert.ok(existsSync('config/settings.ts'))
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(target, '.project/project.json'), 'utf8')).taptap_publish,
+    { title: 'Shop', screen_orientation: 'portrait' },
+  )
+  assert.equal(
+    JSON.parse(readFileSync(join(target, '.project/project.json'), 'utf8')).project_id,
+    'm_shop',
+  )
   assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), 'my instructions')
   for (const name of [
     '.installer',

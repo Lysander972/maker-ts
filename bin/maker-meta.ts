@@ -1,5 +1,12 @@
 import { createHash, randomInt } from 'node:crypto'
-import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+  copyFileSync,
+} from 'node:fs'
 import { join, extname } from 'node:path'
 
 // @need implementation: impl-maker-workspace-commands
@@ -106,11 +113,18 @@ export class MakerMetadata {
 
   public constructor(root: string) {
     this.root = root
-    const project = JSON.parse(readFileSync(join(root, '.project/project.json'), 'utf8'))
+    const configuration = join(root, 'build-artifacts/.project/project.json')
+    if (!existsSync(configuration))
+      throw new Error(
+        '缺少平台项目资料，请在 TS 游戏工作区运行 maker-ts init 恢复 config/project.ts',
+      )
+    const project = JSON.parse(readFileSync(configuration, 'utf8'))
     const author = project.author?.id
     const game = project.id || project.project_id
     if (typeof author !== 'string' || !author.trim() || typeof game !== 'string' || !game.trim())
-      throw new Error('资源元数据需要 author.id 和项目 ID')
+      throw new Error(
+        'config/project.ts 缺少平台分配的 author.id 和 project_id，请在游戏根目录运行 maker-ts init 同步项目资料',
+      )
     this.identity = Buffer.concat(
       [author, game].map((value) => createHash('sha256').update(value).digest().subarray(0, 4)),
     )
@@ -146,6 +160,8 @@ export class MakerMetadata {
 
   public generate(paths: string[]) {
     for (const name of paths) {
+      if (name !== 'assets' && !name.startsWith('assets/'))
+        throw new Error('资源路径必须位于 assets/ ' + name)
       let parent = this.root
       for (const part of name.split('/')) {
         if (
@@ -166,6 +182,10 @@ export class MakerMetadata {
     const known = new Set<string>()
     for (const file of this.files) {
       const meta = join(this.root, file + '.meta')
+      // 旧工程已有的 UUID 由 Maker 分配，首次处理对应源资源时沿用。
+      const previous = join(this.root, 'build-artifacts', file + '.meta')
+      if (!existsSync(meta) && existsSync(previous) && lstatSync(previous).isFile())
+        copyFileSync(previous, meta)
       if (existsSync(meta)) {
         if (!lstatSync(meta).isFile()) throw new Error('无效的元数据路径 ' + meta)
         const id = JSON.parse(readFileSync(meta, 'utf8')).uuid

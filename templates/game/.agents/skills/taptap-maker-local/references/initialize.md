@@ -5,6 +5,6 @@
     maker-ts init --app-id "<项目 ID>"
     maker-ts init --create --name "<游戏名>"
 
-按创作者目标选一条。项目自动使用锁定版本，固定内层目录，关闭交互、工作台与重复的 IDE 安装。创建成功后核对 maker-ts maker doctor。若创建中断，先查已有项目 ID，避免重复创建。
+按创作者目标选一条。maker-ts init 自动准备配置与素材目录，绑定时导入已有项目资料。已有游戏也在根目录运行 maker-ts init 补齐配置。编辑 config/ 下的 TS 常量，保留类型标注。项目、作者和发布 ID 使用平台分配值。创建成功后核对 maker-ts maker doctor。若创建中断，先查已有项目 ID，避免重复创建。
 
 普通构建运行 maker-ts build。需要先恢复再构建时用 maker-ts build --reinit。

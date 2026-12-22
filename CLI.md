@@ -2,6 +2,8 @@
 
 maker-ts 0.1.0 内置 TapTap Maker 0.0.47。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的 28 项官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/maker-commands.rst)。
 
+**在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、转换配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
+
 ## 安装与使用
 
 Windows x64 的 `maker-ts` npm 包尚未发布。发布后可用 `npm install -g maker-ts` 全局安装，运行 `maker-ts --help` 查看命令。也可直接运行 `npx maker-ts --help`，例如 `npx maker-ts init` 和 `npx maker-ts maker runtime status`。
@@ -48,7 +50,21 @@ maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
 
 `bound` 为 `True` 且 `appId` 与目标项目的 `id` 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
 
-若提示“Maker 工程与 maker.json 的项目 ID 不一致”，核对 `Game/maker.json` 的 `appId` 和 `Game/build-artifacts/.maker-mcp/config.json` 的 `project_id`。确认当前目录和内层工程属于同一项目后再继续。创建中断时先用 `maker-ts maker apps` 查询云端是否已创建，避免重复建项目。
+若项目 ID 不一致，命令会列出两个 ID。用 `maker-ts maker apps` 核对游戏名称、当前目录与 `maker.json` 的 appId。创建中断时先查已有项目，避免重复创建。
+
+## 编辑游戏配置
+
+`maker-ts init` 在 `config/` 中准备可编辑的 TS 常量。已有游戏在根目录执行同一命令即可补齐文件。绑定时导入平台资料，保留作者修改。保留类型导入和常量的类型标注，只填写静态数据。编辑器按 `MakerOptions.d.ts` 补全字段，`maker-ts check`、`typecheck` 和 `build` 都检查类型。构建成功后，maker-ts 用这些配置重新生成对应的 Maker JSON。
+
+| 编辑位置 | 用途 |
+| --- | --- |
+| `config/project.ts` | 版本、项目资料、发布标题、分类和屏幕方向。项目、作者和发布 ID 由平台分配。 |
+| `config/settings.ts` | 引擎资源、构建、运行和多人设置。 |
+| `config/i18n.ts` | 源语言、目标语言与文本提取规则。 |
+| `config/resources.ts` | 附加资源组和预加载组名。构建自动生成 default 组。 |
+| `config/assets.ts` | 资源保留、裁剪和图片编码。 |
+
+例如把 `config/settings.ts` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。服务的 `--input-file` 是一次性请求参数，和上表的工程配置分开。
 
 ## 本库命令
 
@@ -61,7 +77,7 @@ maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
 | `maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖循环与重复代码等。在游戏根目录默认从 src/main.ts 检查游戏依赖。 |
 | `maker-ts typecheck` | 同步资源信息，检查类型、编译和界面诊断。 |
 | `maker-ts build [--reinit]` | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。 |
-| `maker-ts dev` | 立即构建并监听 src/、assets/、tsconfig.json 和 config/assets.ts。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。 |
+| `maker-ts dev` | 立即构建并监听 src/、assets/、tsconfig.json 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。 |
 | `maker-ts verify`、`maker-ts preview` | 自动构建后运行验收。下节列出全部参数。 |
 | `maker-ts sync-sdk` | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
 | `maker-ts architecture` | 在工具仓库核对 architecture/model.c4 与源码依赖。 |
@@ -100,10 +116,10 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 下方命令表均省略 `maker-ts maker`。例如 `runtime install` 的完整写法为 `maker-ts maker runtime install`。无参数、help、--help 和 -h 均可查询帮助。`maker-ts maker runtime --help` 列出分组，`maker-ts maker image generate --help` 返回 JSON Schema。未列出的操作不透传给上游。
 
-- **目录与绑定**　TS 游戏工作区保存源码。内层 Maker Lua 工作区固定为 `build-artifacts/`。命令行禁止指定 `--target-dir`、`--standalone`，当前游戏决定项目目录。绑定检查要求外层 `maker.json` 的 `appId` 与内层 `.maker-mcp/config.json` 的 `project_id` 一致。
-- **自动构建**　`verify`、`preview`、`runtime start`、`runtime refresh`、`submit`、`qrcode` 先执行本地 TS 构建。失败时停止后续操作。需要绑定的命令先校验绑定。其余读取产物的命令沿用现有文件。
+- **目录与绑定**　用 `maker-ts maker doctor` 查看当前游戏目录、项目 ID 和配置状态。maker-ts 自动校验绑定并指定 Maker 工程。参考图、源素材和 `meta` 路径以游戏根目录为准。生成素材在 `assets/`，反馈附件在 `logs/`，云端日志在 `.maker/logs/runtime/`。
+- **自动构建**　`verify`、`preview`、`runtime start`、`runtime refresh`、`submit`、`qrcode` 先执行本地 TS 构建。失败时停止后续操作。需要绑定的命令先校验绑定。素材生成、编辑和元数据操作可在首次构建前使用。
 - **输出与退出码**　字符串直接打印，对象序列化为 JSON。本地 Maker 操作默认使用 JSON。自动构建会先输出构建摘要，脚本处理时要区分摘要和结果。显式返回码优先，否则成功为 0、执行失败为 1。未知命令、无参命令多传参数及明确的用法错误通常为 2。工作区捕获的解析异常、绑定错误等为 1，错误写入标准错误。
-- **符号**　`<…>` 表示需替换的值，方括号表示可选，竖线表示择一，省略号表示可重复。UI 和画布的参数列列出可识别字段，具体必填条件随动作和对象变化。
+- **符号**　`<…>` 表示需替换的值，方括号表示可选，竖线表示择一，省略号表示可重复。
 
 ### 账号与诊断
 
@@ -131,11 +147,11 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 ## 服务命令
 
-16 项均要求绑定。没有参数时发送空对象。带参数时从 `--input 'JSON对象'` 与 `--input-file 文件` 中选一种，文件相对当前目录解析，使用 UTF-8。工作区管理 `target_dir`、`app_id`、`build_trigger`、`standalone`，调用者传入这些字段会报错。表中按服务声明区分必填与可选字段，字段名区分大小写。各动作的枚举、嵌套对象与条件约束可通过对应命令的 `--help` 查询。
+16 项均要求绑定。带参数时从 `--input 'JSON对象'` 与 `--input-file 文件` 中选一种，文件相对游戏根目录解析，使用 UTF-8。maker-ts 管理项目路径、绑定、提交方式和脚本目录。表中字段名区分大小写。各动作的枚举、嵌套对象与条件约束可通过对应命令的 `--help` 查询。
 
 | 命令 | 功能 | 必填字段 | 可选字段 |
 | --- | --- | --- | --- |
-| `submit` | 本地构建通过后请求远端构建 | — | `entry`、`scriptsPath`、`entry_client`、`entry_server`、`multiplayer`、`timeout_ms`、`message`、`files`、`confirm_remote_build_without_submit` |
+| `submit` | 本地构建通过后请求远端构建。入口用 `src/main.ts` 等 TS 源路径，脚本目录和提交范围由工具管理 | — | `entry`、`entry_client`、`entry_server`、`multiplayer`、`timeout_ms`、`message`、`confirm_remote_build_without_submit` |
 | `qrcode` | 构建并生成测试二维码 | — | `confirmed_screen_orientation` |
 | `whitelist` | 添加测试白名单用户 | `user_id` | — |
 | `ads` | 查询广告配置 | — | — |
@@ -155,6 +171,7 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 图片公共字段为 `aspect_ratio`、`transparent`、`reference_images`、`seed`、`thinking_level`、`resolution`、`model`、`quality`。一般服务返回 JSON，读取 `content` 中的文本并查看 `isError`。`meta` 用返回对象的 `success` 判定。生成视频后用任务 ID 查询，角色配音先试音再按候选确认。
 
 ```powershell
+maker-ts maker image generate --input '{"name":"金币","prompt":"金色硬币图标","target_size":"256x256"}'
 maker-ts maker meta assets/images/icon.png assets/images/logo.png
 maker-ts maker video query --input '{"task_id":"替换为创建结果中的任务ID"}'
 ```

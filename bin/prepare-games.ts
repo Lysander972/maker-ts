@@ -12,6 +12,7 @@ import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
+import { MakerProject } from '../templates/game/.maker/initialize.ts'
 
 // @need implementation: impl-ts-game-cases
 const common = resolve('.tmp/game-template')
@@ -57,5 +58,6 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   }
   for (const directory of ['assets', 'build-artifacts'])
     mkdirSync(join(root, directory), { recursive: true })
+  await MakerProject.initialize(root, false)
   new StaticResources(new AuthorProject(join(root, 'tsconfig.json'))).synchronize()
 }

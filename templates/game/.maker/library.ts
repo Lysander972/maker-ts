@@ -85,8 +85,30 @@ interface MakerLibrary {
     input: { target_dir: string; paths: string[] },
     signal: AbortSignal,
   ): Promise<{ success: boolean }>
-  inspectMakerProjectHealth(target: string, mode: 'status'): { status: string; issues: unknown[] }
-  inspectMakerProjectInitialization(target: string): { status: string }
+  prepareWorkspaceArgs(request: {
+    toolName: string
+    targetDir: string
+    args: Record<string, unknown>
+  }): Promise<Record<string, unknown>>
+  saveWorkspaceResult(request: {
+    toolName: string
+    targetDir: string
+    result: { content: { type: string; text: string }[] }
+  }): Promise<{ content: { text: string }[] }>
+  inspectMakerProjectHealth(
+    target: string,
+    mode: 'status',
+  ): {
+    status: string
+    issues: { path: string; message: string }[]
+    canBuild: boolean
+    canGenerateTestQrcode: boolean
+  }
+  inspectMakerProjectInitialization(target: string): {
+    status: string
+    missingFields?: string[]
+    error?: string
+  }
   previewInstallation(target: string): { install_state: string; executable?: string }
   runSkillValidation(
     target: string,

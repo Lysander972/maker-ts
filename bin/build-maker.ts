@@ -350,6 +350,34 @@ code = code.replace(
 
 code = code.replace('pid_file:pidFile,pid:process.pid,...replacedWatcher,', '')
 
+// 代理鉴权和远端提交保留 Maker 工程。原图、音视频、模型、反馈、映射和云日志属于 TS 游戏工作区。
+code = code
+  .replace(
+    'prepareRemoteProxyToolArgsAsync({toolName:options3.name,targetDir:proxy.projectRoot,',
+    'prepareWorkspaceArgs({toolName:options3.name,targetDir:proxy.projectRoot,',
+  )
+  .replace(
+    'materializeRemoteProxyToolAssets({toolName:options3.name,targetDir:proxy.projectRoot,',
+    'saveWorkspaceResult({toolName:options3.name,targetDir:proxy.projectRoot,',
+  )
+  .replace(
+    'runtimeDir=path122.join(proxy.projectRoot,',
+    'runtimeDir=path122.join(workspaceRoot(proxy.projectRoot),',
+  )
+  .replace('project_root:proxy.projectRoot,', 'project_root:workspaceRoot(proxy.projectRoot),')
+  .replace(
+    'writeRuntimeLogRawResponse(proxy.projectRoot,result)',
+    'writeRuntimeLogRawResponse(workspaceRoot(proxy.projectRoot),result)',
+  )
+  .replace(
+    'watchRuntimeLogs({projectRoot:proxy.projectRoot,',
+    'watchRuntimeLogs({projectRoot:workspaceRoot(proxy.projectRoot),',
+  )
+  .replace(
+    'options3.toolName==="generate_image"?normalizeImageReferenceAssetArgs',
+    'options3.toolName==="text_to_sound_effect"?{...options3.args,reference_image:rewriteGeneratedAssetReference(options3.targetDir,options3.args.reference_image,readGeneratedAssetRegistry(options3.targetDir),{assetDirs:IMAGE_ASSET_DIRS,mediaKind:"image",maxBytes:5*1024*1024})}:options3.toolName==="generate_image"?normalizeImageReferenceAssetArgs',
+  )
+
 code = code.replace(
   'call:mcp.callRemoteProxyTool,prepare:',
   'call:args=>withProxy(manager=>callRemoteProxyTool({...args,manager})),prepare:',
@@ -398,6 +426,10 @@ code = code
     'fs100.realpathSync(process.versions.bun ? process.execPath : process.argv[1])',
   )
 code += [
+  'import {dirname as workspaceRoot} from "node:path";',
+  'function prepareWorkspaceArgs(request){return prepareRemoteProxyToolArgsAsync({...request,targetDir:workspaceRoot(request.targetDir)})}',
+  'function saveWorkspaceResult(request){return materializeRemoteProxyToolAssets({...request,targetDir:workspaceRoot(request.targetDir)})}',
+  'export {prepareWorkspaceArgs,saveWorkspaceResult};',
   'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
   'function workspaceTool(name,input){return withProxy(manager=>invokeMaker(name,input,manager))}',
   'function invokeLocal(request){const [command,action]=request.command;if(command==="apps")return runApps(request,{json:true});if(command==="logs"&&action==="watch")return runLogsWatch(request,{json:true});if(command==="canvas"&&action==="audio-characters")return runCanvasCli(action,request.options,request.positionals);throw new Error("未公开的 Maker 操作")}',

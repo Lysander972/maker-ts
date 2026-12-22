@@ -10,4 +10,4 @@
 | 配乐与音效 | maker-ts maker music、maker-ts maker sound generate |
 | 角色对白 | 先用 maker-ts maker canvas audio-characters --q <角色名> 核对现有绑定和路由。按需使用 maker-ts maker voice audition、maker-ts maker voice confirm 和 maker-ts maker dialogue。 |
 
-将采用的素材放入外层 assets/。界面只在 TSX 中引用，玩法在 TS 中引用。用 maker-ts build 生成资源索引。需要补齐引擎元数据时使用 maker-ts maker meta assets/ui/shop.png，保留已有 UUID。检查 .maker/asset-report.json 和运行截图。
+在游戏根目录执行 maker-ts maker image generate --input-file request.json。参考图填写 assets/ui/shop.png 等源路径。生成素材直接保存在游戏的 assets/，按返回路径查看并继续编辑，无需进入产物目录或搬运文件。用 maker-ts maker meta assets/ui/shop.png 为源资源补齐元数据，保留已有 UUID。运行 maker-ts build 生成资源索引，在 TS 或 TSX 中引用并核对 .maker/asset-report.json 和截图。

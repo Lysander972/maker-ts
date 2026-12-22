@@ -41,6 +41,8 @@
 
 ## 工具仓库维护
 
+处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。所有项目操作都用 `maker-ts`。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、生成配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
+
 ### maker-ts 公开展示
 
 - `origin/main` 指向私有仓库 `Lysander972/maker-ts-private`。本机 `maker` 保留原 TapTap 游戏远端。公开仓库 `Lysander972/maker-ts` 的唯一分支为 `public`，从 `/docs` 发布 GitHub Pages。

@@ -343,9 +343,16 @@ export class CodebaseConfiguration {
       },
       {
         // @need implementation: impl-asset-build
-        // 仅工作区固定的可编辑支持文件允许导出资源配置常量。
-        files: implementationRelativePaths.filter(
-          (file: string): boolean => file === 'config/assets.ts',
+        // @need implementation: impl-maker-workspace-commands
+        // 仅固定的可编辑支持文件允许导出配置常量。
+        files: implementationRelativePaths.filter((file: string): boolean =>
+          [
+            'config/assets.ts',
+            'config/project.ts',
+            'config/settings.ts',
+            'config/i18n.ts',
+            'config/resources.ts',
+          ].includes(file),
         ),
         rules: {
           'no-restricted-syntax': [
@@ -354,7 +361,7 @@ export class CodebaseConfiguration {
             { selector: topLevel, message: '配置文件只允许类型导入和配置常量。' },
             {
               selector: 'ExportNamedDeclaration:not([declaration.kind="const"])',
-              message: '资源配置请导出 const 常量。',
+              message: '配置请导出 const 常量。',
             },
           ],
         },

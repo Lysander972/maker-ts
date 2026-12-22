@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
+import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { RuntimeStack } from './stack.ts'
 
 // @need implementation: impl-maker-command-selection
@@ -20,13 +21,23 @@ interface Command {
   usage: string
   bound?: boolean
   build?: boolean
+  configuration?: boolean
   workbench?: string
   tool?: string
   execute(input: Invocation): Promise<TaskResult>
 }
 
 const result = (code: number): TaskResult => ({ ok: code === 0, code })
-const managed = new Set(['target_dir', 'app_id', 'build_trigger', 'standalone'])
+const managed = new Set([
+  'target_dir',
+  'app_id',
+  'build_trigger',
+  'standalone',
+  'scriptsPath',
+  'files',
+])
+const workspace =
+  '在 TS 游戏工作区根目录运行。maker-ts 自动处理项目绑定和产物目录，文件路径相对游戏根目录。'
 
 export class MakerCommand {
   private readonly project: { run(args: string[], directory?: string): Promise<number> }
@@ -83,6 +94,7 @@ export class MakerCommand {
         usage: (name === 'meta' ? '路径... | ' : '') + '[--input JSON | --input-file 文件]',
         bound: true,
         build: name === 'submit' || name === 'qrcode',
+        configuration: name === 'meta' || name === 'ads' || name === 'whitelist',
         tool,
         ...(workbench ? { workbench } : {}),
         execute: (input) => this.service(tool, input),
@@ -99,22 +111,45 @@ export class MakerCommand {
       this.commands.set(name, {
         usage,
         bound,
+        configuration: name === 'canvas audio-characters',
         execute: (input) => this.local(name, input),
       })
   }
 
   private status(): TaskResult {
-    const target = MakerProject.target()
+    const root = process.cwd()
+    const target = MakerProject.target(root)
     const lib = this.library()
     const bound = existsSync('maker.json')
+    const { status, issues, canBuild, canGenerateTestQrcode } = lib.inspectMakerProjectHealth(
+      target,
+      'status',
+    )
+    const initialization = lib.inspectMakerProjectInitialization(target)
     return {
       ok: true,
       value: {
         version: lib.version,
+        workspace: root,
         bound,
         ...(bound ? { appId: MakerProject.boundApp() } : {}),
-        health: lib.inspectMakerProjectHealth(target, 'status'),
-        initialization: lib.inspectMakerProjectInitialization(target),
+        health: {
+          status,
+          issues: issues.map((issue) => ({
+            ...issue,
+            path: issue.path
+              .replace('.project/project.json', 'config/project.ts')
+              .replace('.project/settings.json', 'config/settings.ts')
+              .replace('.project/resources.json', 'config/resources.ts'),
+          })),
+          canBuild,
+          canGenerateTestQrcode,
+        },
+        initialization: {
+          status: initialization.status,
+          missingFields: initialization.missingFields,
+          error: initialization.error,
+        },
         runtime: lib.previewInstallation(target).install_state,
       },
     }
@@ -142,10 +177,28 @@ export class MakerCommand {
       const properties = Object.fromEntries(
         Object.entries(schema.properties).filter(([field]) => !managed.has(field)),
       )
+      if (name === 'submit') {
+        for (const key of ['entry', 'entry_client', 'entry_server'])
+          properties[key] = {
+            type: 'string',
+            description: '相对游戏根目录的 TS 入口，例如 src/main.ts。maker-ts 自动映射编译结果。',
+          }
+      }
+      if (name === 'sound generate')
+        properties.reference_image = {
+          type: 'string',
+          description: '游戏根目录相对路径、HTTP(S) URL 或 data URL。PNG/JPEG/WebP，最大 5 MiB。',
+        }
+      if (name === 'video query')
+        properties.task_id = {
+          type: 'string',
+          description: '由 maker-ts maker video create 返回的任务 ID。',
+        }
       console.log(
         JSON.stringify(
           {
             ...schema,
+            description: workspace,
             properties,
             required: schema.required?.filter((field) => !managed.has(field)),
             usage: this.usage(name, command),
@@ -159,7 +212,7 @@ export class MakerCommand {
       const groups = Map.groupBy(entries, ([key]) => key.split(' ')[0]!)
       const lines = [
         'maker-ts maker <命令> [参数]',
-        '用 <命令> --help 查看参数，服务命令支持 --input JSON 或 --input-file 文件。',
+        workspace + ' 用 <命令> --help 查看参数，服务命令支持 --input JSON 或 --input-file 文件。',
       ]
       for (const items of groups.values()) lines.push(items.map(([key]) => key).join(' | '))
       console.log(lines.join('\n'))
@@ -229,6 +282,7 @@ export class MakerCommand {
       if (Object.keys(input.payload).some((key) => managed.has(key)))
         throw new Error('项目及提交方式由工作区绑定指定')
     }
+    if (command.configuration) new MakerConfiguration(root).write(input.target!)
     if (command.build) {
       const build = result(await this.project.run(['build'], root))
       if (!build.ok) return { ...build, error: 'TS 构建失败，已停止本次操作。' }
@@ -241,7 +295,10 @@ export class MakerCommand {
     const root = dirname(task.project)
     try {
       if (resolve(task.project) !== MakerProject.target(root))
-        return { ok: false, error: '工作台项目必须指向 TS 游戏工作区的 build-artifacts' }
+        return {
+          ok: false,
+          error: '工作台项目与当前游戏不匹配，请在 TS 游戏工作区运行 maker-ts maker doctor',
+        }
       if (task.action === 'lua-lsp.check')
         return result(
           await this.project.run(['check', '--project', root, '--game-entry', 'src/main.ts'], root),
@@ -325,22 +382,48 @@ export class MakerCommand {
 
   private async service(
     tool: string,
-    { payload, target: directory, task }: Invocation,
+    { payload, target: directory, task, root }: Invocation,
   ): Promise<TaskResult> {
     const input = payload!
     const target = directory!
     const lib = this.library()
-    if (tool === 'maker_build_current_directory') input.build_trigger = 'explicit_remote_build'
+    if (tool === 'maker_build_current_directory') {
+      input.build_trigger = 'explicit_remote_build'
+      for (const key of ['entry', 'entry_client', 'entry_server']) {
+        if (!(key in input)) continue
+        const source = z.string().parse(input[key]).replaceAll('\\', '/')
+        const entry = source.slice(4, -3) + '.lua'
+        if (
+          !source.startsWith('src/') ||
+          !source.endsWith('.ts') ||
+          source.split('/').includes('..') ||
+          !existsSync(resolve(root, source)) ||
+          !existsSync(resolve(target, 'scripts', entry))
+        )
+          throw new Error('提交入口应为本次构建的 src/ 下的 TS 文件 ' + source)
+        input[key] = entry
+        input.scriptsPath = 'scripts'
+      }
+    }
     if (tool === 'generate_resource_meta') {
       const { paths } = z.strictObject({ paths: z.array(z.string()).min(1).max(100) }).parse(input)
       const value = await lib.generateResourceMeta(
-        { paths, target_dir: target },
+        { paths, target_dir: root },
         new AbortController().signal,
       )
       return { ok: value.success, value }
     }
-    if (tool === 'generate_test_qrcode' && task)
-      return lib.executeQrcodeCommand(target, task.confirmedOrientation, undefined, task)
+    if (tool === 'generate_test_qrcode') {
+      const orientation = task ? task.confirmedOrientation : input.confirmed_screen_orientation
+      if (orientation !== undefined || task?.publication) {
+        const publication = { ...task?.publication }
+        if (orientation !== undefined)
+          publication.screen_orientation = z.enum(['portrait', 'landscape']).parse(orientation)
+        await MakerProject.completeProject(root, { taptap_publish: publication })
+        new MakerConfiguration(root).write(target)
+      }
+      if (task) return lib.executeQrcodeCommand(target, task.confirmedOrientation, undefined, task)
+    }
     const value = await lib.workspaceTool(tool, { ...input, target_dir: target })
     if (task) {
       const summary = value.content.map((item) => item.text).join('\n')

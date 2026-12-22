@@ -12,6 +12,11 @@ interface ProjectScaffolderFiles {
 export class ProjectScaffolder {
   private readonly files: ProjectScaffolderFiles = {
     templates: [
+      'config/MakerOptions.d.ts',
+      'config/project.ts',
+      'config/settings.ts',
+      'config/i18n.ts',
+      'config/resources.ts',
       'config/assets.ts',
       'config/tsconfig.json',
       'package.json',

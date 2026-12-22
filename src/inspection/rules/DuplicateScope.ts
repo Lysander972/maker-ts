@@ -44,7 +44,13 @@ export class DuplicateScope {
       ? project.slice('.maker/sdk/'.length)
       : project
     return (
-      project !== 'config/assets.ts' &&
+      ![
+        'config/assets.ts',
+        'config/project.ts',
+        'config/settings.ts',
+        'config/i18n.ts',
+        'config/resources.ts',
+      ].includes(project) &&
       path !== 'src/sdk/maker-facts.ts' &&
       path !== 'src/sdk/MakerApiFacts.ts' &&
       !DuplicateScope.supportDirectories.some((directory: string): boolean =>

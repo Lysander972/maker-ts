@@ -78,6 +78,7 @@
         "verification-tsx-event-references",
         "verification-author-projection",
         "verification-asset-whitelist",
+        "verification-maker-workspace-commands",
         "verification-asset-build"
       ],
       "behavior": "TSX 事件引用、页面类型推断与资源引用往返"

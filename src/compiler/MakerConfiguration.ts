@@ -1,0 +1,148 @@
+import { existsSync, lstatSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { Option } from 'effect'
+import ts from 'typescript'
+import { z } from 'zod'
+import { AssetConfig, AssetError } from './AssetConfig.ts'
+
+interface MakerDocument {
+  readonly name: string
+  readonly value: Record<string, z.util.JSONType>
+}
+
+// @need implementation: impl-maker-workspace-commands
+export class MakerConfiguration {
+  public static readonly types: ReadonlyMap<string, string> = new Map([
+    ['project', 'ProjectOptions'],
+    ['settings', 'SettingsOptions'],
+    ['i18n', 'I18nOptions'],
+    ['resources', 'ResourcesOptions'],
+  ])
+  public static readonly voices: readonly string[] = [
+    'doubao-voices.json',
+    'audio-voice-mapping.json',
+    'elevenlabs-voice-mapping.json',
+  ]
+  private readonly data: MakerDocument[] = []
+  private readonly root: string
+  private readonly groups: Map<string, string[]> = new Map()
+  private readonly resourceOptions: Record<string, z.util.JSONType> = {
+    preload_groups: ['default'],
+  }
+  public get keep(): readonly string[] {
+    return Array.from(this.groups.values()).flat()
+  }
+
+  /** @throws {AssetError} 配置文件必须是按声明类型检查过的静态常量。 */
+  public constructor(root: string) {
+    this.root = root
+    const config: string = resolve(root, 'config')
+    if (
+      !existsSync(resolve(config, 'MakerOptions.d.ts')) &&
+      !existsSync(resolve(config, 'project.ts'))
+    )
+      return
+    const files: string[] = Array.from(MakerConfiguration.types.keys(), (key: string): string =>
+      resolve(config, key + '.ts'),
+    )
+    const options: ts.CompilerOptions = {
+      strict: true,
+      exactOptionalPropertyTypes: true,
+      types: [],
+      skipLibCheck: true,
+      lib: ['lib.es5.d.ts'],
+      module: ts.ModuleKind.NodeNext,
+      allowImportingTsExtensions: true,
+      noEmit: true,
+    }
+    const host: ts.CompilerHost = ts.createCompilerHost(options, true)
+    const program: ts.Program = ts.createProgram(files, options, host)
+    for (const [name, type] of MakerConfiguration.types) {
+      const path: string = 'config/' + name + '.ts'
+      const file: string = resolve(root, path)
+      const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(
+        program.getSourceFile(file),
+      )
+      if (Option.isNone(source))
+        throw new AssetError(path, '缺少配置，请在游戏根目录运行 maker-ts init')
+      const errors: readonly ts.Diagnostic[] = [
+        ...program.getSyntacticDiagnostics(source.value),
+        ...program.getSemanticDiagnostics(source.value),
+      ]
+      if (errors.length > 0) throw new AssetError(path, ts.formatDiagnostics(errors, host))
+      const value: z.util.JSONType = AssetConfig.constant(source.value, path, name, type)
+      if (typeof value !== 'object' || value === null || Array.isArray(value))
+        throw new AssetError(path, '配置须为对象')
+      if (name === 'resources') this.readGroups(value)
+      else this.data.push({ name, value })
+    }
+  }
+
+  /**
+   * @external-input-exempt 资源组名称由作者定义，在静态数据入口转换为 Map。
+   * @throws {AssetError} 保留默认组供构建生成。
+   */
+  private loadGroups(input: unknown): void {
+    if (typeof input !== 'object' || input === null)
+      throw new AssetError('config/resources.ts', '请填写资源组')
+    for (const [name, patterns] of Object.entries(input)) {
+      if (name === 'default')
+        throw new AssetError('config/resources.ts', 'default 由构建自动生成，请使用其他组名')
+      this.groups.set(name, z.array(z.string()).parse(patterns))
+    }
+  }
+
+  /** @throws {AssetError} 预加载项必须引用实际存在的资源组。 */
+  private readGroups(value: Record<string, z.util.JSONType>): void {
+    const path: string = 'config/resources.ts'
+    this.loadGroups(value.groups)
+    for (const name of z.array(z.string()).parse(value.preload_groups))
+      if (name !== 'default' && !this.groups.has(name))
+        throw new AssetError(path, '预加载组不存在 ' + name)
+    Object.assign(this.resourceOptions, value)
+  }
+
+  public initialize(target: string): void {
+    for (const folder of ['assets/image', 'assets/sprites', 'assets/video', 'assets/audio'])
+      mkdirSync(resolve(this.root, folder), { recursive: true })
+    this.write(target)
+    mkdirSync(resolve(target, 'scripts'), { recursive: true })
+    mkdirSync(resolve(target, 'assets'), { recursive: true })
+    if (!existsSync(resolve(target, '.project/resources.json'))) this.resources(target, ['**'])
+  }
+
+  /** @throws {AssetError} 配置产物必须位于项目内。 */
+  private static destination(target: string, name: string): string {
+    const directory: string = resolve(target, '.project')
+    const file: string = resolve(directory, name)
+    for (const path of [target, directory, file])
+      if (existsSync(path) && lstatSync(path).isSymbolicLink())
+        throw new AssetError(path, '产物路径不能是链接')
+    mkdirSync(directory, { recursive: true })
+    return file
+  }
+
+  public write(target: string): void {
+    for (const { name, value } of this.data) {
+      const output: string = MakerConfiguration.destination(target, name + '.json')
+      writeFileSync(
+        output,
+        JSON.stringify({ $schema: '../schemas/' + name + '.schema.json', ...value }, null, 2) +
+          '\n',
+      )
+    }
+    for (const name of MakerConfiguration.voices) {
+      const source: string = resolve(this.root, '.project', name)
+      if (existsSync(source)) copyFileSync(source, MakerConfiguration.destination(target, name))
+    }
+  }
+
+  public resources(target: string, files: readonly string[]): void {
+    const groups: Record<string, readonly string[]> = {
+      default: files,
+      ...Object.fromEntries(this.groups),
+    }
+    const output: string = MakerConfiguration.destination(target, 'resources.json')
+    writeFileSync(output, JSON.stringify({ ...this.resourceOptions, groups }, null, 2) + '\n')
+  }
+}

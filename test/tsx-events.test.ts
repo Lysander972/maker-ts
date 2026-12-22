@@ -147,6 +147,7 @@ test('TSX event references survive in-memory conversion and remain static in Lua
 })
 
 // @need verification: verification-asset-build
+// @need verification: verification-maker-workspace-commands
 test('asset build follows dependencies, converts bound paths and reconciles incremental outputs', async (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'config'))
@@ -198,6 +199,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   }`,
     )
   configure(83)
+  write('home.png.meta', '{"uuid":"same"}')
   assert.equal(await build.run(['typecheck']), 0)
   assert.equal(existsSync(cache), false)
   assert.equal(await build.run(['build']), 0)
@@ -220,6 +222,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     assert.deepEqual(read(f), readFileSync(join(input, f)))
   assert.equal(existsSync(join(output, 'orphan.png')), false)
   assert.equal(existsSync(join(output, 'home.png')), false)
+  assert.equal(read('home.webp.meta').toString(), '{"uuid":"same"}')
   assert.deepEqual(read('icon.webp'), await sharp(image).webp({ quality: 42 }).toBuffer())
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 83 }).toBuffer())
   assert.equal((await sharp(read('icon.webp')).metadata()).hasAlpha, true)
@@ -264,6 +267,8 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(ui().backgroundImage, 'icon.png')
   assert.equal(existsSync(join(output, 'dynamic/audio.ogg')), false)
   assert.equal(existsSync(join(output, 'home.webp')), false)
+  assert.equal(existsSync(join(output, 'home.webp.meta')), false)
+  assert.equal(read('home.jpg.meta').toString(), '{"uuid":"same"}')
   write('home.png', image)
   writeFileSync(config, 'export const assetConfig = {}')
   assert.equal(await build.run(['build']), 0)

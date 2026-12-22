@@ -26,3 +26,9 @@
 */tsconfig.node.json
 */build-artifacts/
 */maker.json
+*/.project/
+*/config/project.ts
+*/config/settings.ts
+*/config/resources.ts
+*/config/i18n.ts
+*/config/MakerOptions.d.ts

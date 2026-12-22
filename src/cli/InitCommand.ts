@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path'
 import type { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
 import { MakerFacts } from '../sdk/maker-facts.ts'
+import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
 
 // @need implementation: impl-sdk-init-maker
 export class InitCommand {
@@ -24,6 +25,7 @@ export class InitCommand {
     }
     chmodSync(this.hook, 0o755)
     this.git.initialize()
+    new MakerConfiguration(process.cwd()).initialize(resolve('build-artifacts'))
     return 0
   }
 }

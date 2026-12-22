@@ -52,8 +52,10 @@ export class AssetBuild {
   public constructor(
     root: string,
     private readonly paths: readonly string[],
+    keep: readonly string[] = [],
   ) {
-    this.config = AssetConfig.read(root)
+    const config: AssetOptions = AssetConfig.read(root)
+    this.config = { ...config, prune: { ...config.prune, keep: [...config.prune.keep, ...keep] } }
     this.directory = resolve(root, 'assets')
     this.cache = resolve(root, '.maker/asset-cache')
     this.report = resolve(root, '.maker/asset-report.json')

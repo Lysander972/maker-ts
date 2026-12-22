@@ -59,7 +59,7 @@ export class MakerRuntime {
   public async run([command, ...args]: string[]): Promise<number> {
     const project = resolve('.')
     const target = MakerProject.target()
-    const appId = existsSync('maker.json') ? MakerProject.boundApp() : 'local'
+    const appId = existsSync('maker.json') ? MakerProject.appId() : 'local'
     let scenario = ''
     let runtime
     let mode = command === 'preview' ? 'both' : 'validate'
@@ -96,15 +96,25 @@ export class MakerRuntime {
       (file) => file.endsWith('.ts') || file.endsWith('.tsx'),
     )
     const assetFiles = MakerRuntime.filesUnder(resolve(project, 'assets'))
-    const config = resolve(project, 'config/assets.ts')
+    const config = MakerRuntime.filesUnder(resolve(project, 'config')).filter(
+      (file) => file.endsWith('.ts') && !file.endsWith('.d.ts'),
+    )
     const sourceHash = MakerRuntime.fingerprint(
-      [...sourceFiles, ...assetFiles, ...(existsSync(config) ? [config] : [])],
+      [
+        ...sourceFiles,
+        ...assetFiles,
+        ...config,
+        ...MakerRuntime.filesUnder(resolve(project, '.project')),
+      ],
       project,
     )
     const artifactFiles = MakerRuntime.filesUnder(resolve(target, 'scripts')).concat(
       MakerRuntime.filesUnder(resolve(target, 'assets')),
     )
-    const artifactHash = MakerRuntime.fingerprint(artifactFiles, target)
+    const artifactHash = MakerRuntime.fingerprint(
+      artifactFiles.concat(MakerRuntime.filesUnder(resolve(target, '.project'))),
+      target,
+    )
     const startedAt = new Date().toISOString()
     const options: ValidationOptions = {
       entry: 'main.lua',

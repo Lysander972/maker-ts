@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 import { AssetBuild } from './AssetBuild.ts'
+import { MakerConfiguration } from './MakerConfiguration.ts'
 
 class ResourceError extends Error {
   private readonly path: string
@@ -99,6 +100,7 @@ export class OutputPaths {
 // @need implementation: impl-author-projection
 export class StaticResources {
   public readonly build: AssetBuild
+  private readonly configuration: MakerConfiguration
   private readonly outputs: OutputPaths = new OutputPaths()
   public readonly paths: readonly string[]
   private readonly tree: z.util.JSONType
@@ -113,9 +115,10 @@ export class StaticResources {
   /** @throws {ResourceError} 重复注册或资源越界。 */
   public constructor(private readonly project: AuthorProject) {
     this.root = dirname(project.target)
+    this.configuration = new MakerConfiguration(this.root)
     this.directory = resolve(this.root, 'assets')
     this.paths = this.scan().sort()
-    this.build = new AssetBuild(this.root, this.paths)
+    this.build = new AssetBuild(this.root, this.paths, this.configuration.keep)
     const pages: string[] = project.inputs(true).sort()
     this.checkOutputs(pages)
     this.tree = this.indexAssets(this.paths, '', '    ')
@@ -163,7 +166,7 @@ export class StaticResources {
         .join('/')
       if (entry.isSymbolicLink()) throw new ResourceError(path, '资源不能通过链接越界')
       if (entry.isFile()) {
-        if (path.toLowerCase().endsWith('.lua')) continue
+        if (path.toLowerCase().endsWith('.lua') || path.endsWith('.meta')) continue
         paths.push(path)
       }
     }
@@ -504,6 +507,8 @@ export class StaticResources {
   public copy(): void {
     const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
     const targets: Set<string> = new Set(this.build.outputs.values())
+    for (const [source, path] of this.build.outputs)
+      if (existsSync(resolve(this.directory, source + '.meta'))) targets.add(path + '.meta')
     if (existsSync(manifest)) {
       for (const old of z.array(z.string()).parse(JSON.parse(readFileSync(manifest, 'utf8')))) {
         const output: string = resolve(this.project.target, 'assets', old)
@@ -516,22 +521,17 @@ export class StaticResources {
         if (existsSync(output)) this.removeOutput(output)
       }
     }
-    const config: string = resolve(this.project.target, '.project/resources.json')
-    this.verifyTarget(config)
-    mkdirSync(dirname(config), { recursive: true })
-    writeFileSync(
-      config,
-      JSON.stringify(
-        { groups: { default: this.build.groups }, preload_groups: ['default'] },
-        null,
-        2,
-      ) + '\n',
-    )
+    this.configuration.write(this.project.target)
+    this.configuration.resources(this.project.target, this.build.groups)
     for (const [source, path] of this.build.outputs) {
       const target: string = resolve(this.project.target, 'assets', path)
       this.verifyTarget(target)
       mkdirSync(dirname(target), { recursive: true })
       copyFileSync(this.build.input(source), target)
+      if (targets.has(path + '.meta')) {
+        this.verifyTarget(target + '.meta')
+        copyFileSync(resolve(this.directory, source + '.meta'), target + '.meta')
+      }
     }
     writeFileSync(manifest, JSON.stringify([...targets], null, 2) + '\n')
     this.build.summarize()
