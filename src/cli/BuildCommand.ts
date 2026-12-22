@@ -9,7 +9,7 @@ import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
 import { OutputConflict, StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { readdirSync, readFileSync, existsSync, type Dirent } from 'node:fs'
 import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
 import { dirname, resolve } from 'node:path'
@@ -26,6 +26,14 @@ interface AuthorAnalysis {
   readonly result: TypeScriptToLuaResult
   readonly layouts: UiTsxCompiler
   readonly ui: UiTsxResult
+}
+export interface ValidationBuild {
+  readonly files: ReadonlyMap<string, Uint8Array>
+  readonly sourceMaps: ReadonlyMap<string, string>
+  readonly tests: readonly string[]
+}
+export interface SourceMapReceiver {
+  receive(maps: ReadonlyMap<string, string>): void
 }
 // @need implementation: impl-typescript-lua-translation
 export class BuildCommand {
@@ -107,7 +115,7 @@ export class BuildCommand {
   }
   // @need implementation: impl-case-run
   /** @throws {AssetError} 测试编译错误包含源码位置，不产生可运行结果。 */
-  public async validation(scenario: string): Promise<ReadonlyMap<string, Uint8Array>> {
+  public async validation(scenario: string): Promise<ValidationBuild> {
     const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze(scenario, false)
     if (Result.isFailure(analysis))
       throw new AssetError(analysis.failure.file, analysis.failure.message)
@@ -121,7 +129,7 @@ export class BuildCommand {
     ]
     if (diagnostics.length > 0) throw new AssetError('验收编译', diagnostics.join('\n'))
     const files: Map<string, Uint8Array> = new Map()
-    for (const output of [...result.files, ...result.sourceMaps, ...ui.files])
+    for (const output of [...result.files, ...ui.files])
       files.set(
         relative(project.target, output.path).replaceAll('\\', '/'),
         Buffer.from(output.contents),
@@ -141,7 +149,26 @@ export class BuildCommand {
         Option.isSome(encoded) ? encoded.value : readFileSync(resources.build.input(source)),
       )
     }
-    return files
+    const directory: string = resolve(project.base, 'test')
+    const tests: string[] = compilation.scripts
+      .map((source: ts.SourceFile): string => resolve(source.fileName))
+      .filter((file: string): boolean => !project.outside(directory, file))
+      .sort()
+    return { files, sourceMaps: result.sourceMaps, tests }
+  }
+  public sourceMaps(): ReadonlyMap<string, string> {
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze('', false)
+    if (Result.isFailure(analysis)) return new Map()
+    const { project, resources, compilation }: PreparedBuild = analysis.success
+    resources.build.useBuiltPaths()
+    const result: TypeScriptToLuaResult = this.compiler.emit(compilation, project, resources)
+    const maps: Map<string, string> = new Map(result.sourceMaps)
+    for (const script of result.files) {
+      const path: string = relative(project.target, script.path).replaceAll('\\', '/')
+      if (!existsSync(script.path) || readFileSync(script.path, 'utf8') !== script.contents)
+        maps.delete(path)
+    }
+    return maps
   }
   public read(): Project {
     const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
@@ -164,22 +191,34 @@ export class BuildCommand {
       })),
     }
   }
-  private reportIndependentLua(project: AuthorProject, result: TypeScriptToLuaResult): void {
+  // 旧版在脚本旁写入映射，已移除模块也可能留下映射和元数据。
+  private legacyMap(project: AuthorProject, entry: Dirent, path: string): boolean {
+    return (
+      entry.isFile() &&
+      (entry.name.endsWith('.lua.map') || entry.name.endsWith('.lua.map.meta')) &&
+      !project.outside(resolve(project.target, 'scripts'), path)
+    )
+  }
+  private scanDirectory(project: AuthorProject, entry: Dirent, path: string): boolean {
+    if (entry.name === '.git' || entry.name === 'node_modules') return false
+    if (entry.parentPath === project.target) return entry.name === 'scripts'
+    return !AuthorProject.isTemporaryProject(this.projectRoot, path)
+  }
+  private scanScripts(project: AuthorProject, result: TypeScriptToLuaResult): string[] {
     const generated: Set<string> = new Set()
     for (const source of result.program.getSourceFiles())
       if (!source.isDeclarationFile && source.fileName.endsWith('.ts'))
         generated.add(resolve(getEmitPath(source.fileName, result.program)))
     const paths: string[] = []
+    const oldMaps: string[] = []
     const scan: (dir: string) => void = (dir: string): void => {
       const entries: Dirent[] = readdirSync(dir, { withFileTypes: true })
       for (const entry of entries) {
         const path: string = resolve(dir, entry.name)
         if (entry.isDirectory()) {
-          if (entry.name === '.git' || entry.name === 'node_modules') continue
-          if (dir === project.target && entry.name !== 'scripts') continue
-          if (AuthorProject.isTemporaryProject(this.projectRoot, path)) continue
-          scan(path)
-        } else if (entry.name.toLowerCase().endsWith('.lua') && !generated.has(path))
+          if (this.scanDirectory(project, entry, path)) scan(path)
+        } else if (this.legacyMap(project, entry, path)) oldMaps.push(path)
+        else if (entry.name.toLowerCase().endsWith('.lua') && !generated.has(path))
           paths.push(relative(this.projectRoot, path))
       }
     }
@@ -188,8 +227,12 @@ export class BuildCommand {
       console.warn(
         '工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + paths.sort().join('\n'),
       )
+    return oldMaps
   }
-  public async run(args: readonly string[]): Promise<number> {
+  public async run(
+    args: readonly string[],
+    receive: Option.Option<SourceMapReceiver> = Option.none(),
+  ): Promise<number> {
     if (args.length !== 1 || (args[0] !== 'build' && args[0] !== 'typecheck')) {
       console.error('用法 maker-ts build | typecheck')
       return 2
@@ -203,7 +246,7 @@ export class BuildCommand {
     if (args[0] === 'build' && compilation.errors.length === 0 && !(await this.encode(resources)))
       return 1
     const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.success)
-    if (args[0] === 'build') this.reportIndependentLua(project, result)
+    const oldMaps: string[] = args[0] === 'build' ? this.scanScripts(project, result) : []
     const diagnostics: string[] = [
       ...result.diagnostics,
       ...ui.diagnostics,
@@ -218,7 +261,12 @@ export class BuildCommand {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
     }
+    for (const file of oldMaps) {
+      resources.verifyTarget(file)
+      await unlink(file)
+    }
     await this.write(resources, result, layouts, ui)
+    if (Option.isSome(receive)) receive.value.receive(result.sourceMaps)
     return 0
   }
   private async encode(resources: StaticResources): Promise<boolean> {
@@ -240,7 +288,7 @@ export class BuildCommand {
     layouts: UiTsxCompiler,
     ui: UiTsxResult,
   ): Promise<void> {
-    for (const output of [...result.files, ...result.sourceMaps, ...ui.files]) {
+    for (const output of [...result.files, ...ui.files]) {
       resources.verifyTarget(resolve(output.path))
       await mkdir(dirname(resolve(output.path)), { recursive: true })
       await writeFile(resolve(output.path), output.contents)

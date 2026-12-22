@@ -127,21 +127,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   编译时应为 Lua 产物输出行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。
+   编译时应生成行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。映射只供工具诊断使用，避免侵入游戏工程、远端游戏仓库和发布包。在能控制重复计算的前提下优先采用纯内存方案。
 
 .. interpretation:: 按实际运行的脚本行号定位源码
    :id: interpretation-lua-source-map
    :status: active
    :implements: req-lua-source-map, req-cli-build-1
 
-   映射覆盖入口和其他游戏模块。组件注册和内联运行库占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。
+   映射覆盖入口和其他游戏模块。组件注册和内联运行库占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。预览和无头验收复用本次编译结果。独立查询日志时按需恢复匹配游戏脚本的映射，避免按行重复计算。已有工程再次构建和提交时应移除旧映射。
 
-.. design:: 随 Lua 文件输出 TypeScriptToLua 源码映射
+.. design:: 在 CLI 中按脚本路径管理源码映射
    :id: dsn-lua-source-map
    :status: approved
    :implements: interpretation-lua-source-map
 
-   在 TypeScriptToLua 打印入口脚本前加入组件注册代码。使用编译器生成的 Source Map，在每个脚本旁写入同名 ``.lua.map`` 文件。源路径相对于映射文件解析。映射与脚本分别收集，沿用构建的诊断、写入边界与脚本计数。
+   在 TypeScriptToLua 打印入口脚本前加入组件注册代码。按游戏工程内的 Lua 相对路径在内存中索引 Source Map，源路径相对脚本目录解析。独立日志命令首次遇到本地游戏脚本时，读取已有资源清单，在内存中只转译一次。仅使用与磁盘脚本内容相符的映射，无法匹配时保留原始栈。构建清理 scripts 下旧版生成的 ``.lua.map`` 及其元数据，沿用产物写入边界。引擎输入及产物指纹只使用游戏文件。
 
 .. source:: 编译时提示独立 Lua
    :id: req-independent-lua-warning
@@ -634,7 +634,7 @@ maker-ts 工具链需求基线
 
    本库 check、build、typecheck、dev、verify、preview 直接从顶层调用。UI 仅从 TSX 生成，反向测试不写源码。maker-ts init 创建游戏并管理项目绑定。官方动作使用明确清单，新增声明不会自动公开。沿用 Maker 的 doctor 入口一次返回内置版本、项目绑定和工程诊断。RuntimeStack 按本次运行的工程解析栈帧。验收与交互预览在输出日志、转发工作台消息和报告异常时共用这一映射。
 
-   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。内层固定为 build-artifacts/，maker.json 记录 appId。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，再自动将服务调用路由到 build-artifacts/。调用者无需指定或进入内层目录。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览直接读取编译目录，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次 .lua.map 解析脚本位置，保留原始证据。
+   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。内层固定为 build-artifacts/，maker.json 记录 appId。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，再自动将服务调用路由到 build-artifacts/。调用者无需指定或进入内层目录。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览直接读取编译目录，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
 
    config/ 中的 project.ts、settings.ts、i18n.ts 和 resources.ts 分别声明项目、引擎、国际化和资源组。MakerOptions.d.ts 表达标准 schema 与锁定版本的发布字段。只允许类型导入和静态常量，检查和构建都验证类型且不执行配置。init 交付默认值，绑定时从已有工程或已抓取的远端补齐资料，保留真实的项目、作者和发布 ID。dev 监听配置，build 输出 .project/ 下同名 JSON。默认资源组由 config/assets.ts 和构建清单生成，附加分组与预加载项由 resources.ts 提供。服务使用内层绑定鉴权，在 TS 游戏工作区读取和保存素材、映射、反馈与日志。提交的脚本路径和文件范围由构建管理。命令覆盖见 :need:`dsn-maker-command-selection`。
 
@@ -760,9 +760,9 @@ maker-ts 工具链需求基线
 .. implementation:: 编译并运行独立场景
    :id: impl-case-run
    :status: approved
-   :implements: design-case-run
+   :implements: design-case-run, dsn-lua-source-map
 
-   BuildCommand 在内存中编译场景，独立的引擎实例接收编译结果、入口与帧数，在报告完成时返回断言和日志。
+   BuildCommand 在内存中编译场景。CLI 保留映射用于解析日志，从编译输入获取测试依赖。独立的引擎实例接收游戏文件、入口与帧数，在报告完成时返回断言和日志。
 
 .. verification:: 独立运行和并发运行
    :id: verification-case-run
@@ -1043,16 +1043,16 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning, dsn-lua-source-map
 
-   TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，分别收集 Lua 和源码映射。BuildCommand 将两者原样写入 scripts 目录。
+   TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，分别收集 Lua 和源码映射。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
 
    src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
 .. verification:: 从 Lua 产物行号追溯 TypeScript
    :id: verification-lua-source-map
    :status: approved
-   :implements: impl-typescript-lua-translation
+   :implements: impl-typescript-lua-translation, impl-case-run, impl-maker-workspace-commands
 
-   node:test 读取构建写出的脚本和映射，按 Lua 语句的实际行号查回入口和子目录模块的 TS 文件及行号，覆盖组件注册、内联运行库、重复构建和编译失败。
+   node:test 按 Lua 语句的实际行号查回入口和子目录模块的 TS 文件及行号，覆盖组件注册、内联运行库、独立读取日志、无头验收、重复构建和编译失败。核对引擎输入没有映射，使用本地裸仓库验证旧映射随提交移除。
 
 .. verification:: TypeScript 到 Lua 转译回归
    :id: verification-typescript-lua-translation
@@ -1307,7 +1307,7 @@ UI 双向转换
 
    只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。
 
-   对静态资源、TSX 生成的 UI JSON、Lua 和行号映射的实际目标路径做 NFC 规范化并忽略大小写，仅用于冲突比较。相同文件目标或文件占用另一产物的父目录均拒绝写入。保留 ui/ 下页面文件由 TSX 生成的约束。build、typecheck 和 check 使用 MKOUTPUT 报告首个冲突。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建调用内置初始化函数，从 maker.json 恢复 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
+   对静态资源、TSX 生成的 UI JSON 和 Lua 的实际目标路径做 NFC 规范化并忽略大小写，仅用于冲突比较。相同文件目标或文件占用另一产物的父目录均拒绝写入。保留 ui/ 下页面文件由 TSX 生成的约束。build、typecheck 和 check 使用 MKOUTPUT 报告首个冲突。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建调用内置初始化函数，从 maker.json 恢复 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
 
 .. implementation:: 支持文件与工程投影
    :id: impl-author-projection

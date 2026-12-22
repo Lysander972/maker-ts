@@ -117,6 +117,11 @@ export class AssetBuild {
       if (item.target.length > 0) result.set(item.target, item.source)
     return result
   }
+  // @need implementation: impl-typescript-lua-translation
+  // 独立日志查询复用上次构建实际选用的图片路径，避免重新编码。
+  public useBuiltPaths(): void {
+    for (const [target, source] of this.originalPaths()) this.targets.set(source, target)
+  }
   private static async compress(
     image: import('sharp').Sharp,
     suffix: string,

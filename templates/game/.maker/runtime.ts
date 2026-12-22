@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { makerLibrary, type ValidationOptions } from './library.ts'
-import { RuntimeStack } from './stack.ts'
+import type { RuntimeStack } from './stack.ts'
 import { makerText } from './output.ts'
 import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -75,7 +75,7 @@ export class MakerRuntime {
       project,
     )
   }
-  public async run([command, ...args]: string[]): Promise<number> {
+  public async run([command, ...args]: string[], stack: RuntimeStack): Promise<number> {
     const project = resolve('.')
     const target = MakerProject.target()
     const appId = existsSync('maker.json') ? MakerProject.appId() : 'local'
@@ -132,7 +132,6 @@ export class MakerRuntime {
     if (width !== null) options.width = String(width)
     if (height !== null) options.height = String(height)
     const controller = new AbortController()
-    const stack = new RuntimeStack(target)
     const cancel = () => controller.abort()
     process.once('SIGINT', cancel)
     process.once('SIGTERM', cancel)

@@ -88,9 +88,7 @@ function engineFiles(runtime: string) {
     version: web.version,
   }
 }
-const sources = z.object({ sources: z.array(z.string()) })
-function fingerprints(files: ReadonlyMap<string, Uint8Array>) {
-  const tests = new Set<string>()
+function fingerprints(files: ReadonlyMap<string, Uint8Array>, tests: readonly string[]) {
   const hash = createHash('sha256')
   let localBytes = 0
   for (const group of ['scripts/', 'assets/', '.project/']) {
@@ -100,25 +98,22 @@ function fingerprints(files: ReadonlyMap<string, Uint8Array>) {
       const bytes = files.get(key)!
       hash.update(join('/', key)).update('\0').update(bytes).update('\0')
       if (group !== '.project/' && !key.endsWith('.map')) localBytes += bytes.byteLength
-      if (key.startsWith('scripts/test/') && key.endsWith('.lua.map')) {
-        const map = sources.parse(JSON.parse(new TextDecoder().decode(bytes)))
-        for (const file of map.sources) tests.add(resolve('build-artifacts', dirname(key), file))
-      }
     }
   }
   return {
     localBytes,
-    sourceHash: MakerRuntime.sourceHash(process.cwd(), [...tests].sort()),
+    sourceHash: MakerRuntime.sourceHash(process.cwd(), tests),
     artifactHash: hash.digest('hex'),
   }
 }
 export async function runValidation(args: string[], log: (line: string) => void) {
   const config = options(args)
-  const files = await ProjectCommand.validation(config.name)
+  const build = await ProjectCommand.validation(config.name)
+  const { files, tests } = build
   const engine = engineFiles(config.runtime)
   const entry = config.name ? 'test/' + config.name + '.lua' : 'main.lua'
-  const stack = new RuntimeStack(resolve('build-artifacts'), files)
-  const fingerprint = fingerprints(files)
+  const stack = new RuntimeStack(resolve('build-artifacts'), build)
+  const fingerprint = fingerprints(files, tests)
   const pending = new Set(config.expected)
   const errors: string[] = []
   const source = readFileSync(new URL('./validation-worker.ts', import.meta.url), 'utf8')

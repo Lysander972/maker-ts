@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { RuntimeStack } from './stack.ts'
+import type { SourceMapReceiver } from '../../../src/cli/BuildCommand.ts'
 import { makerText } from './output.ts'
 
 import { parseOptions, option, number, flag, choices, type Fields, type Values } from './options.ts'
@@ -19,6 +20,7 @@ interface Invocation {
   target?: string
   task?: WorkbenchTask
   owner?: PreviewOwner
+  stack?: RuntimeStack
 }
 interface Command {
   about: string
@@ -33,7 +35,9 @@ interface Command {
 }
 const result = (code: number): TaskResult => ({ ok: code === 0, code })
 export class MakerCommand {
-  private readonly project: { run(args: string[], directory?: string): Promise<number> }
+  private readonly project: {
+    run(args: string[], directory?: string, receive?: SourceMapReceiver): Promise<number>
+  }
   private readonly library: typeof makerLibrary
   private readonly commands = new Map<string, Command>()
 
@@ -265,7 +269,9 @@ export class MakerCommand {
     }
     if (command.configuration) new MakerConfiguration(root).write(input.target!)
     if (command.build) {
-      const build = result(await this.project.run(['build'], root))
+      if (command.workbench?.startsWith('preview.'))
+        input.stack = new RuntimeStack(MakerProject.target(root))
+      const build = result(await this.project.run(['build'], root, input.stack))
       if (!build.ok) return { ...build, error: 'TS 构建失败，已停止本次操作。' }
       task?.signal?.throwIfAborted()
     }
@@ -294,7 +300,7 @@ export class MakerCommand {
 
   private async runtime(
     action: string,
-    { root, payload, task, owner }: Invocation,
+    { root, payload, task, owner, stack }: Invocation,
   ): Promise<TaskResult> {
     const lib = this.library()
     const target = MakerProject.target(root)
@@ -306,15 +312,12 @@ export class MakerCommand {
     if (action === 'update') options.update = true
     if (action === 'logs') options.tail = true
     const session = action === 'start' && !owner ? new lib.PreviewOwner() : owner
-    let stack: RuntimeStack
-    const translate = (raw: string) => {
-      const message = makerText(raw)
-      if (!stack) {
-        if (!existsSync(resolve(target, 'scripts'))) return message
-        stack = new RuntimeStack(target)
-      }
-      return stack.map(message)
+    if (!stack) {
+      const { ProjectCommand } = await import('../../../src/bootstrap/ProjectCommand.ts')
+      stack = new RuntimeStack(target, { load: () => ProjectCommand.sourceMaps(root) })
     }
+    const runtimeStack = stack
+    const translate = (raw: string) => runtimeStack.map(makerText(raw))
     const output = task?.onOutput
     let response: TaskResult
     try {

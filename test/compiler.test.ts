@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { SourceMap } from 'node:module'
+import { Option } from 'effect'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { RuntimeStack } from '../templates/game/.maker/stack.ts'
@@ -117,18 +118,37 @@ export class Game {
   const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
   const build = new BuildCommand(compiler, root)
   const scripts = join(root, 'build-artifacts/scripts')
+  const target = dirname(scripts)
   assert.equal(await build.run(['typecheck']), 0)
   assert.equal(existsSync(scripts), false)
-  assert.equal(await build.run(['build']), 0)
+  const memory = await build.validation('')
+  assert.equal(existsSync(scripts), false)
+  assert.deepEqual(
+    [...memory.files.keys()].filter((key) => key.endsWith('.map')),
+    [],
+  )
+  const validation = new RuntimeStack(target, memory)
+  const stack = new RuntimeStack(target)
+  assert.equal(await build.run(['build'], Option.some(stack)), 0)
   AuthorWorkspace.assertCompiled(root)
-  const stack = new RuntimeStack(join(root, 'build-artifacts'))
+  const restore = t.mock.method(build, 'sourceMaps')
+  const logs = new RuntimeStack(target, { load: () => build.sourceMaps() })
+  assert.equal(logs.map('engine.lua:3'), 'engine.lua:3')
+  assert.equal(restore.mock.callCount(), 0)
   const lib = { ...makerLibrary() }
   const owner = new lib.PreviewOwner()
   t.after(() => owner.close())
+  let builds = 0
+  let mainFrame = ''
   const command = new MakerCommand(
     {
-      async run() {
-        assert.fail('reading logs must not build')
+      async run(args, directory, receiver) {
+        assert.deepEqual(args, ['build'])
+        assert.equal(directory, root)
+        assert.ok(receiver)
+        builds++
+        receiver.receive(memory.sourceMaps)
+        return 0
       },
     },
     () => lib,
@@ -143,7 +163,9 @@ export class Game {
   ] as const) {
     const file = join(scripts, module + '.lua')
     const lua = readFileSync(file, 'utf8').split('\n')
-    const map = new SourceMap(JSON.parse(readFileSync(file + '.map', 'utf8')))
+    assert.equal(existsSync(file + '.map'), false)
+    assert.ok(!lua.some((text) => text.includes('sourceMappingURL')))
+    const map = new SourceMap(JSON.parse(memory.sourceMaps.get('scripts/' + module + '.lua')!))
     const offset = lua.findIndex((text) => text.includes(statement))
     assert.ok(offset >= 0, statement)
     const entry = map.findEntry(offset, lua[offset]!.indexOf(statement))
@@ -153,6 +175,7 @@ export class Game {
     assert.equal(entry.originalLine + 1, line)
     assert.deepEqual(map.findEntry(0, 0), {})
     const frame = '[string "' + module + '"]:' + String(offset + 1)
+    if (module === 'main') mainFrame = frame
     const raw =
       'scripts/' +
       module +
@@ -163,6 +186,9 @@ export class Game {
     const source = 'src/' + module + '.ts:' + String(line) + ':'
     assert.ok(stack.map(frame).startsWith(source), stack.map(frame))
     assert.ok(stack.map(raw).startsWith(source))
+    assert.equal(validation.map(frame), stack.map(frame))
+    assert.equal(logs.map(raw), stack.map(raw))
+    assert.equal(restore.mock.callCount(), 1)
     const messages: string[] = []
     const task = {
       action: 'preview.logs',
@@ -194,6 +220,20 @@ export class Game {
     assert.equal(stack.map(module + '.lua:1'), module + '.lua:1')
     assert.equal(stack.map('engine.lua:3'), 'engine.lua:3')
   }
+  const main = join(root, 'src/main.ts')
+  writeFileSync(main, readFileSync(main, 'utf8').replace('counter.add(7)', 'counter.add(9)'))
+  const changed = build.sourceMaps()
+  assert.equal(changed.has('scripts/main.lua'), false)
+  assert.equal(changed.has('scripts/game/counter.lua'), true)
+  assert.deepEqual(readFileSync(join(scripts, 'main.lua')), memory.files.get('scripts/main.lua'))
+  assert.equal(builds, 0)
+  lib.executePreviewOperation = async () => ({ ok: false, error: mainFrame })
+  assert.equal(
+    (await live({ action: 'preview.refresh', project: target })).error,
+    stack.map(mainFrame),
+  )
+  assert.equal((await live({ action: 'preview.logs', project: target })).error, mainFrame)
+  assert.equal(builds, 1)
 })
 
 // @need verification: verification-author-types
@@ -265,7 +305,7 @@ test('returns TypeScript diagnostics with source positions', () => {
     writeFileSync(sourcePath, 'export const result: number = "wrong"')
     const result = compiler.compile(CompilerProject.configure(root))
     assert.equal(result.files.length, 0)
-    assert.deepEqual(result.sourceMaps, [])
+    assert.equal(result.sourceMaps.size, 0)
     assert.ok(result.diagnostics[0]?.includes('example.ts:1:14'))
     assert.ok(result.diagnostics[0]?.includes("Type 'string' is not assignable to type 'number'"))
   } finally {
@@ -364,14 +404,15 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
     const script = join(nested, 'scripts', 'main.lua')
     mkdirSync(dirname(script), { recursive: true })
     cpSync(output.path, script)
+    assert.throws(() => AuthorWorkspace.assertWorkspace(root), {
+      message: '独立 Lua 文件 ' + relative(root, script),
+    })
     for (const marker of ['.maker-mcp/config.json', '.maker/ai-dev-kit-version.json']) {
       const file = join(nested, marker)
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, '{}')
     }
-    assert.throws(() => AuthorWorkspace.assertWorkspace(root), {
-      message: '独立 Lua 文件 ' + relative(root, script),
-    })
+    AuthorWorkspace.assertWorkspace(root)
     assert.equal(await build.run(['build']), 0)
     assert.equal(warnings.mock.callCount(), 0)
     rmSync(script)

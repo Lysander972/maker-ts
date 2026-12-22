@@ -66,6 +66,7 @@
         "verification-sdk-init-maker",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
+        "verification-lua-source-map",
         "verification-maker-naming",
         "verification-maker-command-selection",
         "verification-maker-workspace-commands"

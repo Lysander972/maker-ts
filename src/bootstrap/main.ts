@@ -3,6 +3,8 @@ import { dirname, resolve } from 'node:path'
 import { MakerFacts } from '../sdk/maker-facts.ts'
 import { z } from 'zod'
 import { ProjectCommand } from './ProjectCommand.ts'
+import { Option } from 'effect'
+import type { SourceMapReceiver } from '../cli/BuildCommand.ts'
 import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
 import { SyncSdkCommand } from '../cli/SyncSdkCommand.ts'
 import * as Lua from '../sdk/LuaDeclarationAnalyzer.ts'
@@ -38,6 +40,7 @@ export class Main {
   public static async run(
     args: readonly string[],
     directory: string = process.cwd(),
+    receive: Option.Option<SourceMapReceiver> = Option.none(),
   ): Promise<number> {
     if (args[0] === 'architecture') {
       if (args.length !== 1) {
@@ -63,6 +66,6 @@ export class Main {
         return new SyncSdkCommand(new Lua.LuaDeclarationAnalyzer(), serializer).run()
       return new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run()
     }
-    return ProjectCommand.run(args, directory)
+    return ProjectCommand.run(args, directory, receive)
   }
 }

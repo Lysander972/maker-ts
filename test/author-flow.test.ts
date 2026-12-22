@@ -373,7 +373,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
     const { TypeScriptToLuaCompiler } = await import('../src/compiler/TypeScriptToLuaCompiler.ts')
     const build = new BuildCommand(new TypeScriptToLuaCompiler(), game)
-    const compiled = await build.validation('')
+    const { files: compiled } = await build.validation('')
     const main = new TextDecoder().decode(compiled.get('scripts/main.lua'))
     assert.ok(main.includes('function Start()'))
     luaparse.parse(main, { luaVersion: '5.3' })

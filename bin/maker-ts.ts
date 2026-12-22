@@ -6,6 +6,9 @@
 import { existsSync } from 'node:fs'
 import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
+import { RuntimeStack } from '../templates/game/.maker/stack.ts'
+import { Option } from 'effect'
+import type { SourceMapReceiver } from '../src/cli/BuildCommand.ts'
 import { DevelopmentWatch } from '../templates/game/.maker/dev.ts'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { makerText } from '../templates/game/.maker/output.ts'
@@ -28,9 +31,9 @@ if (!process.versions.bun) {
   if (validationRequest(process.argv.slice(2))) environment.useMemoryCache()
   ;(await import('tsx/esm/api')).register()
 }
-async function run(args: string[], directory = process.cwd()) {
+async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {
   const { Main } = await import('../src/bootstrap/main.ts')
-  const code = await Main.run(args, directory)
+  const code = await Main.run(args, directory, Option.fromUndefinedOr(receive))
   // @need implementation: impl-maker-workspace-commands
   // 绑定前平台尚未分配作者与项目身份，离线编译不生成虚构 UUID。
   if (code === 0 && args[0] === 'build' && existsSync(resolve(directory, 'maker.json'))) {
@@ -110,9 +113,10 @@ async function main(args: string[]) {
     return validate(args)
   }
   if (name === 'preview') {
-    const code = await run(['build'])
+    const stack = new RuntimeStack(MakerProject.target())
+    const code = await run(['build'], process.cwd(), stack)
     if (code !== 0) return code
-    return new MakerRuntime().run(args)
+    return new MakerRuntime().run(args, stack)
   }
   if (name === 'build' && args.length === 2 && args[1] === '--reinit') {
     const code = await new MakerInitializer().run([])

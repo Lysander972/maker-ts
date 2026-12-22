@@ -30,7 +30,7 @@ export interface TypeScriptToLuaResult {
   readonly program: ts.Program
   readonly issues: readonly ts.Diagnostic[]
   readonly files: readonly LuaOutputFile[]
-  readonly sourceMaps: readonly LuaOutputFile[]
+  readonly sourceMaps: ReadonlyMap<string, string>
   readonly diagnostics: readonly string[]
   readonly emitSkipped: boolean
 }
@@ -90,7 +90,6 @@ export class TypeScriptToLuaCompiler {
         .split(sep)
         .join('/')
       outputs.add(source, target)
-      outputs.add(source, target + '.map')
     }
     const errors: readonly ts.Diagnostic[] = [
       ...parsed.errors,
@@ -106,7 +105,7 @@ export class TypeScriptToLuaCompiler {
   ): TypeScriptToLuaResult {
     const { program, options, host, errors, scripts }: Compilation = compilation
     const files: LuaOutputFile[] = []
-    const sourceMaps: LuaOutputFile[] = []
+    const sourceMaps: Map<string, string> = new Map()
     const independent: ts.Diagnostic[] = []
     const result: EmitResult =
       errors.length > 0
@@ -186,8 +185,12 @@ export class TypeScriptToLuaCompiler {
                 })
                 return
               }
-              const outputs: LuaOutputFile[] = path.endsWith('.lua.map') ? sourceMaps : files
-              outputs.push({ path, contents })
+              if (path.endsWith('.lua.map')) {
+                const script: string = relative(project.target, path.slice(0, -4))
+                  .split(sep)
+                  .join('/')
+                sourceMaps.set(script, contents)
+              } else files.push({ path, contents })
             },
           })
     const diagnostics: string[] = []

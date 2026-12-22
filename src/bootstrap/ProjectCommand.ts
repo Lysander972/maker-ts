@@ -4,23 +4,28 @@ import { CheckCommand } from '../cli/CheckCommand.ts'
 import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
 import { CheckService } from '../inspection/CheckService.ts'
 import { CloneScanner } from '../infrastructure/CloneScanner.ts'
-import { BuildCommand } from '../cli/BuildCommand.ts'
+import { BuildCommand, type ValidationBuild, type SourceMapReceiver } from '../cli/BuildCommand.ts'
 import { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 
 // @need implementation: impl-maker-workspace-commands
 export class ProjectCommand {
   private constructor() {}
 
-  public static validation(scenario: string): Promise<ReadonlyMap<string, Uint8Array>> {
+  public static sourceMaps(directory: string): ReadonlyMap<string, string> {
+    return new BuildCommand(new TypeScriptToLuaCompiler(), directory).sourceMaps()
+  }
+
+  public static validation(scenario: string): Promise<ValidationBuild> {
     return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).validation(scenario)
   }
 
   public static async run(
     args: readonly string[],
-    directory: string = process.cwd(),
+    directory: string,
+    receive: Option.Option<SourceMapReceiver>,
   ): Promise<number> {
     if (args[0] === 'build' || args[0] === 'typecheck')
-      return new BuildCommand(new TypeScriptToLuaCompiler(), directory).run(args)
+      return new BuildCommand(new TypeScriptToLuaCompiler(), directory).run(args, receive)
     const projects: TypeScriptProject = args.includes('--game-entry')
       ? new TypeScriptProject(
           Option.some((root: string): Project =>

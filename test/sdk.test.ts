@@ -502,7 +502,7 @@ test('game skills resolve their references and use the TS workspace for each wor
     'maker-ui-bbox-workflow': 'TSX',
     'seedream-ui-workflow': 'design-pixels',
     'ui-split': 'bindings.json',
-    'lua-ui-to-json': '.lua.map',
+    'lua-ui-to-json': '源码映射',
     'maker-hd2d-scene-workflow': '透视相机',
     'maker-scene-furniture-workflow': 'scene.json',
     'maker-sprite-stack-workflow': 'maker/assets',
@@ -1364,6 +1364,7 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
 })
 
 // @need verification: verification-maker-workspace-commands
+// @need verification: verification-lua-source-map
 test('generated workspace uses the global CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/service-game-'))
@@ -1570,8 +1571,29 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   )
   put('build-artifacts/assets/data/pair.xml.meta', '{')
   put('build-artifacts/assets/ui/source.png.meta', '{"group":"ui"}')
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-C', target, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
+  const legacy = [
+    'scripts/main.lua.map',
+    'scripts/old/removed.lua.map',
+    'scripts/old/removed.lua.map.meta',
+  ]
+  for (const file of legacy) put('build-artifacts/' + file, '{}')
+  git('add', '--', ...legacy)
+  git(
+    '-c',
+    'user.name=Maker',
+    '-c',
+    'user.email=maker@example.com',
+    'commit',
+    '-m',
+    'legacy maps',
+    '--',
+    ...legacy,
+  )
   const corrected = build('build')
   assert.equal(corrected.status, 0, corrected.stderr)
+  for (const file of legacy) assert.equal(existsSync(join(target, file)), false)
   assert.deepEqual(metadata('assets/data/name.txt'), asset)
   assert.equal(metadata('assets/data/pair.xml').uuid.length, 24)
   assert.equal(metadata('assets/data/pair.txt').config, metadata('assets/data/pair.xml').uuid)
@@ -1579,8 +1601,6 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.ok(!SdkSource.read(join(cwd, '.maker/types/maker-resources.d.ts')).includes('$meta'))
   // 使用本次构建的真实产物以及本地裸仓库验证分叉和拒推。
   const remote = join(cwd, '.tmp/remote.git')
-  const git = (...args: string[]) =>
-    execFileSync('git', ['-C', target, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
   const head = () => git('rev-parse', 'HEAD')
   const base = head()
   git('init', '--quiet', '--bare', '--initial-branch=main', remote)
@@ -1598,11 +1618,17 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     'cloud',
   )
   git('push', '--quiet', 'origin', cloud + ':refs/heads/main')
+  const remoteMaps = () =>
+    git('-C', remote, 'ls-tree', '-r', '--name-only', 'main')
+      .split('\n')
+      .filter((path) => path.includes('.lua.map'))
+  assert.deepEqual(remoteMaps(), legacy)
   const submit = () => library.submitWorkspace(target, { message: 'deliver' })
   const delivered = await submit()
   assert.ok(delivered.pushed, delivered.failure?.message)
   assert.equal(git('show', '-s', '--format=%P', 'HEAD'), base)
   assert.equal(git('-C', remote, 'rev-parse', 'main'), head())
+  assert.deepEqual(remoteMaps(), [])
   const committed = head()
   assert.ok((await submit()).pushed)
   assert.equal(head(), committed)
