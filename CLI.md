@@ -33,22 +33,22 @@ maker-ts maker runtime status
 
 ```powershell
 Read-Host "Maker PAT" -MaskInput | maker-ts maker login --pat-stdin
-maker-ts maker apps | ConvertFrom-Json | Select-Object name, id
+maker-ts maker apps
 ```
 
 **2. 按项目情况选一种方式**
 
-- **已有云端项目**　按 `name` 找到游戏，把同一行的 `id` 填入 `maker-ts init --app-id "<项目 ID>"`。
+- **已有云端项目**　按名称找到游戏，把同一行的项目 ID 填入 `maker-ts init --app-id "<项目 ID>"`。
 - **新建云端项目**　运行 `maker-ts init --create --name "我的游戏"`，创建成功后自动绑定。
 - **已有 `Game/maker.json`**　直接运行 `maker-ts init`，按已保存的 `appId` 复用或恢复绑定。
 
 **3. 确认绑定**
 
 ```powershell
-maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
+maker-ts maker doctor
 ```
 
-`bound` 为 `True` 且 `appId` 与目标项目的 `id` 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
+看到“已绑定”且项目 ID 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
 
 若项目 ID 不一致，命令会列出两个 ID。用 `maker-ts maker apps` 核对游戏名称、当前目录与 `maker.json` 的 appId。创建中断时先查已有项目，避免重复创建。
 
@@ -64,7 +64,7 @@ maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
 | `config/resources.ts` | 附加资源组和预加载组名。构建自动生成 default 组。 |
 | `config/assets.ts` | 资源保留、裁剪和图片编码。 |
 
-例如把 `config/settings.ts` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。服务的 `--input-file` 是一次性请求参数，和上表的工程配置分开。
+例如把 `config/settings.ts` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。命令选项只影响当次请求。
 
 ## 本库命令
 
@@ -74,7 +74,7 @@ maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
 | `maker-ts init` | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 build-artifacts 子模块。已有绑定时复用或恢复。 |
 | `maker-ts init --app-id ID` | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。 |
 | `maker-ts init --create --name 名称` | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。 |
-| `maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖循环与重复代码等。在游戏根目录默认从 src/main.ts 检查游戏依赖。 |
+| `maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖、纹理用途、文本越界和界面约束。在游戏根目录默认从 src/main.ts 检查游戏依赖。 |
 | `maker-ts typecheck` | 同步资源信息，检查类型、编译和界面诊断。 |
 | `maker-ts build [--reinit]` | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。 |
 | `maker-ts dev` | 立即构建并监听 src/、assets/、tsconfig.json 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。 |
@@ -83,6 +83,8 @@ maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
 | `maker-ts architecture` | 在工具仓库核对 architecture/model.c4 与源码依赖。 |
 
 UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifacts/assets/ui/**/*.ui.json`。事件逻辑写在 TS 中。逆向转换只在测试内存中用于验证结构、事件和资源引用一致性。
+
+`MK059` 检查静态文字的宽高、行数和父级裁剪。宽度按 ASCII 半个字号、其他字符一个字号估算，结合字间距、边框、内边距和最小字号计算折行。`MK060` 检查尺寸矛盾、无效透明度、九宫格缺少参数、Sprite 互斥属性和禁止点击却绑定 onClick 的按钮。纹理检查同时核对资源引用和转换目标。SVG 用于矢量图时使用 `Svg`，用作纹理时请转成 PNG。
 
 从工具仓库检查已有游戏可运行 `maker-ts check --project ../Game --game-entry src/main.ts --json`。文本模式把每个问题按 `文件:行:列 规则 消息` 写到标准错误，文件数与问题数写到标准输出。JSON 模式输出一个对象，例如 `{"files":12,"diagnostics":[]}`。每项诊断包含 `file`、`line`、`column`、`rule`、`message`。
 
@@ -94,17 +96,21 @@ UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifact
 
 | 命令 | 默认行为和结果 |
 | --- | --- |
-| `maker-ts verify` | 先构建，运行 60 帧无头验证，关闭声音，入口为 `scripts/main.lua`。 |
-| `maker-ts preview` | 先构建，默认 `--mode both`，第 60 帧截图，运行帧数为截图帧加 80。传 `--mode validate` 时按 60 帧验证。 |
+| `maker-ts verify` | 内存编译和无头验证，默认运行 120 帧。省略 `--case` 时使用正式游戏入口。 |
+| `maker-ts preview` | 默认原生图形预览，截图帧加 80 帧。`--mode validate` 或 `--case` 选择内存验收。 |
 
-`verify` 和 `preview` 均接受 `--runtime 文件`、`--scenario 名称`、可重复的 `--expect 标记`、`--width 宽` 和 `--height 高`。宽高各为 100 至 4096 的整数。场景名记入验收证据。每个标记须在日志中精确匹配一条 `[lua] INFO: 标记`。只有 `preview` 接受 `--mode both|validate` 和正整数 `--screenshot-frame 帧`。
+用 `--case buy` 执行 `test/buy.ts` 导出的 `Game.start()`。支持子目录。每个实例独立编译、读写内存存档并收集断言。用 `--frames` 设置帧数，`--scenario` 只命名报告。可重复给出 `--expect`，要求每条 INFO 消息完全匹配。宽高各为 100 至 4096 的整数。
+
+内存验收使用 Node 24、Maker Web Runtime 的单线程 WebAssembly 引擎和本机原生 Runtime 的资源包。`--runtime` 指定资源包所在安装目录中的可执行文件。stdout 返回结果，`--json` 返回一份 JSON，stderr 输出该实例的日志与映射后的错误。编译失败、运行失败和缺少断言都返回非零退出码。持久化由调用者重定向输出。
 
 ```powershell
 maker-ts verify --scenario start --expect READY --expect MENU_VISIBLE
+maker-ts verify --case buy --expect PASS_buy --json
+maker-ts verify --case sell --frames 120 --expect PASS_sell
 maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 ```
 
-上例的两个标记需要游戏实际打印。运行结果须为 `PASS`、调用成功、标记全部出现，且 `both` 模式恰好生成一张 PNG。失败时先查命令打印的证据目录，通常为 `.maker/verification/<运行 ID>/`。
+图形预览使用 `preview --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -114,11 +120,11 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 ## 官方能力
 
-下方命令表均省略 `maker-ts maker`。例如 `runtime install` 的完整写法为 `maker-ts maker runtime install`。无参数、help、--help 和 -h 均可查询帮助。`maker-ts maker runtime --help` 列出分组，`maker-ts maker image generate --help` 返回 JSON Schema。未列出的操作不透传给上游。
+下方命令表均省略 `maker-ts maker`。例如 `runtime install` 的完整写法为 `maker-ts maker runtime install`。无参数、help、--help 和 -h 均可查询帮助。`maker-ts maker runtime --help` 列出分组，`maker-ts maker image generate --help` 列出字段类型、必填项和取值约束。未列出的操作不透传给上游。
 
-- **目录与绑定**　用 `maker-ts maker doctor` 查看当前游戏目录、项目 ID 和配置状态。maker-ts 自动校验绑定并指定 Maker 工程。参考图、源素材和 `meta` 路径以游戏根目录为准。生成素材在 `assets/`，反馈附件在 `logs/`，云端日志在 `.maker/logs/runtime/`。
-- **自动构建**　`verify`、`preview`、`runtime start`、`runtime refresh`、`submit`、`qrcode` 先执行本地 TS 构建。失败时停止后续操作。需要绑定的命令先校验绑定。素材生成、编辑和元数据操作可在首次构建前使用。
-- **输出与退出码**　字符串直接打印，对象序列化为 JSON。本地 Maker 操作默认使用 JSON。自动构建会先输出构建摘要，脚本处理时要区分摘要和结果。显式返回码优先，否则成功为 0、执行失败为 1。未知命令、无参命令多传参数及明确的用法错误通常为 2。工作区捕获的解析异常、绑定错误等为 1，错误写入标准错误。
+- **目录与绑定**　用 `maker-ts maker doctor` 查看当前游戏目录、项目 ID 和配置状态。maker-ts 自动校验绑定并指定 Maker 工程。参考图、源素材和 `--output` 路径以游戏根目录为准。生成素材在 `assets/`，反馈附件在 `logs/`，云端日志在 `.maker/logs/runtime/`。
+- **自动构建**　`verify`、`preview`、`runtime start`、`runtime refresh`、`submit`、`qrcode` 先执行本地 TS 构建。失败时停止后续操作。需要绑定的命令先校验绑定。首次构建前即可生成、编辑素材。已绑定项目在构建收尾时自动补齐产物元数据，保留有效 UUID 并修复同名配置关联。
+- **输出与退出码**　命令按操作展示结果、任务 ID、下一步和文件路径。自动构建会先输出构建摘要。显式返回码优先，否则成功为 0、执行失败为 1。未知命令、无参命令多传参数及明确的用法错误通常为 2。工作区捕获的解析异常、绑定错误等为 1，错误写入标准错误。
 - **符号**　`<…>` 表示需替换的值，方括号表示可选，竖线表示择一，省略号表示可重复。
 
 ### 账号与诊断
@@ -147,37 +153,46 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 ## 服务命令
 
-16 项均要求绑定。带参数时从 `--input 'JSON对象'` 与 `--input-file 文件` 中选一种，文件相对游戏根目录解析，使用 UTF-8。maker-ts 管理项目路径、绑定、提交方式和脚本目录。表中字段名区分大小写。各动作的枚举、嵌套对象与条件约束可通过对应命令的 `--help` 查询。
+`maker-ts maker submit` 以本地构建为准。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。仅对绑定的 Maker 项目分支使用 `git push --force`，会覆盖远端独有的提交。推送被拒时保留本地提交并报告原因。
 
-| 命令 | 功能 | 必填字段 | 可选字段 |
-| --- | --- | --- | --- |
-| `submit` | 本地构建通过后请求远端构建。入口用 `src/main.ts` 等 TS 源路径，脚本目录和提交范围由工具管理 | — | `entry`、`entry_client`、`entry_server`、`multiplayer`、`timeout_ms`、`message`、`confirm_remote_build_without_submit` |
-| `qrcode` | 构建并生成测试二维码 | — | `confirmed_screen_orientation` |
-| `whitelist` | 添加测试白名单用户 | `user_id` | — |
-| `ads` | 查询广告配置 | — | — |
-| `feedback` | 查询调试反馈，按选项标记已处理 | — | `developer_id`、`limit`、`status`、`fetch_and_mark_processed`、`moment_id`、`user_id`、`game_session_id` |
-| `meta` | 生成资源元数据 | `paths`，1 至 100 个字符串 | 也可直接传多个路径 |
-| `image generate` | 生成图片 | `prompt`、`name`、`target_size` | 下方图片公共字段和 `reference_image` |
-| `image edit` | 按提示修改图片 | `image`、`prompt`、`name`、`target_size` | 下方图片公共字段 |
-| `model` | 创建或继续处理 3D 资产任务 | `action` | `asset_id`、`task_id`、`step_id`、`payload` |
-| `music` | 生成音乐 | `prompt` | `customMode`、`instrumental`、`style`、`title`、`negativeTags`、`vocalGender`、`imageUrls`、`videoUrls`、`audioUrls` |
-| `video create` | 创建视频任务 | `mode` | `model`、`prompt`、`images`、`videos`、`audios`、`generate_audio`、`resolution`、`ratio`、`duration`、`user_confirmed`、`return_last_frame`、`suppress_preview_links`、`enable_web_search`、`execution_expires_after` |
-| `video query` | 按创建时返回的任务 ID 查询 | `task_id` | `suppress_preview_links` |
-| `sound generate` | 生成音效 | `text` | `duration_seconds`、`loop`、`output_name`、`reference_image` |
-| `dialogue` | 合成对白 | `inputs` | `language_code`、`stability`、`output_name` |
-| `voice audition` | 生成角色试音候选 | `character_name`、`character_description`、`audition_line` | `candidate_count` |
-| `voice confirm` | 确认角色音色 | `character_name` | `selected_index` |
+以下命令需要项目绑定。命令示例中的选项可以直接输入。用对应命令的 `--help` 查看操作指引、选项和示例。回执会给出当前步骤需要的确认、等待时间或恢复方法。请求中断时先核对任务、结果和用量，避免重复计费。
 
-图片公共字段为 `aspect_ratio`、`transparent`、`reference_images`、`seed`、`thinking_level`、`resolution`、`model`、`quality`。一般服务返回 JSON，读取 `content` 中的文本并查看 `isError`。`meta` 用返回对象的 `success` 判定。生成视频后用任务 ID 查询，角色配音先试音再按候选确认。
+### 保存素材
+
+用 `--output` 指定游戏根目录下的 `assets/` 路径。图片用 PNG，成片用 MP4，音频扩展名要和服务返回的格式一致。模型指定目录。省略时按服务默认目录保存。已有文件请换用新名称。生成阶段不在源素材目录写入 `.meta`。
 
 ```powershell
-maker-ts maker image generate --input '{"name":"金币","prompt":"金色硬币图标","target_size":"256x256"}'
-maker-ts maker meta assets/images/icon.png assets/images/logo.png
-maker-ts maker video query --input '{"task_id":"替换为创建结果中的任务ID"}'
+maker-ts maker image generate --prompt "金色硬币图标" --size 256x256 --output assets/ui/coin.png
+maker-ts maker image edit --image assets/ui/coin.png --prompt "换成银色" --size 256x256 --output assets/ui/silver.png
+maker-ts maker video create --first assets/ui/coin.png --prompt "金币旋转" --duration 5
+maker-ts maker video query --task-id 123 --output assets/video/opening.mp4
+maker-ts maker dialogue --line "店主:欢迎！" --line "玩家:你好" --output assets/audio/shop.mp3
 ```
+
+| 命令 | 常用选项 |
+| --- | --- |
+| `image generate`、`image edit` | `--prompt`、`--size`，用 `--output` 或 `--name` 命名。编辑时用 `--image` 指定原图，多张参考图重复传 `--reference` |
+| `model` | `--action start --front assets/ui/coin.png`，查询时用 `--action query --asset-id ID --output assets/props/coin`。高级选项可重复传 `--option 键=值` |
+| `music` | `--prompt "轻快的商店配乐"`，自定义配乐同时给出 `--style` 和 `--title` |
+| `video create` | 文字用 `--prompt`，首尾帧用 `--first`、`--last`，多媒体参考用可重复的 `--image`、`--video`、`--audio`。按服务估价获得确认后才用 `--confirmed` |
+| `video query` | `--task-id ID` 查询原任务，完成后按 `--output` 保存视频 |
+| `sound generate` | `--prompt "拾取金币" --duration 1`，循环音效加 `--loop` |
+| `voice audition` | `--character 角色 --description 音色 --line 试音台词`，台词至少 100 字符 |
+| `voice confirm` | `--character 角色 --index 1`，省略编号时使用推荐候选 |
+| `dialogue` | 每句一个 `--line "角色:台词"`，按输入顺序合成 |
+
+### 项目交付和反馈
+
+| 命令 | 常用选项 |
+| --- | --- |
+| `submit` | `--entry src/main.ts --message "更新关卡"`。多人项目可用 `--multiplayer --max-players 4 --match free_match` |
+| `qrcode` | `--orientation portrait` 或 `--orientation landscape` |
+| `whitelist` | `--user-id 123` |
+| `ads` | 查询当前游戏的广告配置，无参数 |
+| `feedback` | 默认只读。用 `--status unread` 查未处理反馈，`--session-id ID` 查游戏局日志，明确要求标记时用 `--mark-processed` |
 
 ## 工程入口
 
-游戏工程的 `pnpm test` 运行 Node 测试，`pnpm run hooks:install` 在克隆后配置 Git 钩子。暂存树检查和游戏 CI 都调用全局 maker-ts，CI 使用预装此命令并带有 maker-ts 标签的自托管运行器。
+游戏工程的 `pnpm test` 运行 Node 测试，`pnpm run hooks:install` 在克隆后配置 Git 钩子。暂存树检查调用全局 `maker-ts check`。
 
 工具仓库的 [CLI 入口](bin/maker-ts.ts) 调用[项目命令](src/bootstrap/ProjectCommand.ts)及[官方操作](templates/game/.maker/maker.ts)。[项目绑定](templates/game/.maker/initialize.ts)、[监听](templates/game/.maker/dev.ts)和[验收](templates/game/.maker/runtime.ts)随全局工具运行。构建安装见 [README](README.md)。

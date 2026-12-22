@@ -12,6 +12,7 @@ import { Option } from 'effect'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { StructuralRules, UnionTypeRules } from '../src/inspection/rules/StructuralRules.ts'
+import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
 import { ArchitectureReachability } from '../src/inspection/ArchitectureReachability.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
@@ -736,6 +737,125 @@ test('environment access is restricted to the registry across author and tool fi
   )
 })
 
+// @need verification: verification-text-overflow-lint
+test('MK059 warns when static text height exceeds the box inner height', () => {
+  const source = ts.createSourceFile(
+    'src/page.tsx',
+    [
+      'export default function Page() {',
+      '  return (',
+      '    <Panel>',
+      '      <Label height={20} fontSize={32} text="标题" />',
+      '      <Label height={40} fontSize={32} lineHeight={1} text="标题" />',
+      '      <Label height={40} fontSize={32} lineHeight={1.5} text="标题" />',
+      '      <Label height={40} fontSize={32} padding={12} text="标题" />',
+      '      <Label height={40} fontSize={16} text={"a\\nb\\nc"} />',
+      '      <Label height={20} fontSize={32} minFontSize={8} text="标题" />',
+      '      <Label height="100%" fontSize={32} text="标题" />',
+      '      <Button height={20} fontSize={32} text="开始" />',
+      '      <RichText height={20} fontSize={16} text="说明" />',
+      '    </Panel>',
+      '  )',
+      '}',
+    ].join('\n'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  assert.deepEqual(
+    TextOverflow.check(source).map((finding) => {
+      const { line }: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
+        finding.site.getStart(source),
+      )
+      return [line + 1, finding.message]
+    }),
+    [
+      [4, '警告：文字高度 32 超过文本框内高 20。字号 32、行高 1、1 行。'],
+      [6, '警告：文字高度 48 超过文本框内高 40。字号 32、行高 1.5、1 行。'],
+      [7, '警告：文字高度 32 超过文本框内高 16。字号 32、行高 1、1 行。'],
+      [8, '警告：文字高度 48 超过文本框内高 40。字号 16、行高 1、3 行。'],
+      [11, '警告：文字高度 32 超过文本框内高 20。字号 32、行高 1、1 行。'],
+      [12, '警告：文字高度 22.4 超过文本框内高 20。字号 16、行高 1.4、1 行。'],
+    ],
+  )
+})
+
+// @need verification: verification-text-overflow-lint
+test('MK059 is reported by check with source position and failure status', async (t) => {
+  const root = CheckProject.create(
+    t,
+    {
+      'page.tsx': 'export default <Label height={18} fontSize={28} text="关卡" />\n',
+    },
+    { jsx: 'preserve' },
+  )
+  const cli = spawnSync(
+    process.execPath,
+    ['bin/maker-ts.ts', 'check', '--project', root, '--json'],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(cli.status, 1, cli.stderr)
+  const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)
+  assert.deepEqual(
+    report.diagnostics
+      .filter((d) => d.rule === 'MK059')
+      .map((d) => [d.file, d.line, d.column, d.message]),
+    [['src/page.tsx', 1, 23, '警告：文字高度 28 超过文本框内高 18。字号 28、行高 1、1 行。']],
+  )
+})
+
+// @need verification: verification-text-overflow-lint
+test('游戏 TSX 检查内框、折行、裁切和可静态确定的约束', () => {
+  const view = ts.createSourceFile(
+    'game.tsx',
+    `<Panel width={200} height={80} overflow="hidden">
+ <Label width="50%" height={24} fontSize={24} text="超过四个字" />
+ <Label width={100} height={50} fontSize={20} paddingHorizontal={6} text="五个中文字" whiteSpace="nowrap" />
+ <Label width={100} height="25%" fontSize={24} text="字" />
+ <Label position="absolute" left={150} width={60} height={30} fontSize={16} text="字" />
+ <Label width={100} height={30} fontSize={20} text="字" minFontSize={22} />
+ <Label width={100} height={40} fontSize={20} text="正好五个字" />
+ <Label width={100} height={20} fontSize={20} text="正好五个字" borderWidth={1} maxLines={2}/>
+ <Panel opacity={1.1} minWidth={70} maxWidth={50} />
+ <Panel backgroundFit="sliced" />
+ <Sprite src={atlas} sheet={sheet} />
+ <Label width={80} height={30} fontSize={20} text="正好五个字" minFontSize={16} />
+ <Label width={80} fontSize={20} maxLines={1} text={"a\\nb"} />
+ <Button onClick={play} pointerEvents="none" />
+ <Label width={39} fontSize={20} height={40} text="三行字" />
+ <TextField width={48} height={20} fontSize={20} placeholder="手机号" />
+ <RichText content="多行内容" height={20} width={28} />
+ <Panel height={5} borderWidth={5} />
+ <Label width={12} height={42} fontSize={20} text="ab" />
+ </Panel>`,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  )
+  assert.deepEqual(
+    TextOverflow.check(view).map((f) => [
+      view.getLineAndCharacterOfPosition(f.site.getStart()).line + 1,
+      f.rule,
+    ]),
+    [
+      [2, 'MK059'],
+      [3, 'MK059'],
+      [4, 'MK059'],
+      [5, 'MK059'],
+      [6, 'MK060'],
+      [8, 'MK059'],
+      [9, 'MK060'],
+      [9, 'MK060'],
+      [10, 'MK060'],
+      [11, 'MK060'],
+      [13, 'MK059'],
+      [14, 'MK060'],
+      [15, 'MK059'],
+      [16, 'MK059'],
+      [17, 'MK059'],
+    ],
+  )
+})
 test('registered child environments are isolated and immutable', () => {
   const before = environment.independentTests()
   assert.equal(Object.hasOwn(before, 'NODE_TEST_CONTEXT'), false)

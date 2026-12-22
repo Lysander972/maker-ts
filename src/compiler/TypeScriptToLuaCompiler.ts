@@ -1,6 +1,6 @@
 import { OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
-import { dirname, relative, resolve, sep } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { Option } from 'effect'
 import * as lua from 'typescript-to-lua'
@@ -60,6 +60,7 @@ export class TypeScriptToLuaCompiler {
       sourceRoot: '',
       noEmit: false,
       noEmitOnError: true,
+      rootDir: project.scenario === '' ? project.root : project.base,
       outDir: resolve(project.target, 'scripts'),
     }
     const host: ts.CompilerHost = project.luaHost(options)
@@ -68,7 +69,9 @@ export class TypeScriptToLuaCompiler {
         ...new Set([
           ...project.inputs(false),
           ...project.inputs(true),
-          ...ts.sys.readDirectory(resolve(project.target, '../.maker/types'), ['.d.ts']),
+          ...(project.scenario === '' ? [] : [project.entry]),
+          ...project.virtualSources.keys(),
+          ...ts.sys.readDirectory(resolve(project.base, '.maker/types'), ['.d.ts']),
         ]),
       ],
       options,
@@ -82,7 +85,7 @@ export class TypeScriptToLuaCompiler {
       )
     const outputs: OutputPaths = new OutputPaths()
     for (const script of scripts) {
-      const source: string = relative(dirname(project.target), script.fileName).split(sep).join('/')
+      const source: string = relative(project.base, script.fileName).split(sep).join('/')
       const target: string = relative(project.target, getEmitPath(script.fileName, program))
         .split(sep)
         .join('/')
@@ -223,7 +226,7 @@ export class TypeScriptToLuaCompiler {
     const file: lua.File = Option.getOrThrow(
       Option.fromUndefinedOr(context.superTransformNode(source).find(lua.isFile)),
     )
-    if (resolve(source.fileName) !== resolve(project.root, 'main.ts')) return file
+    if (resolve(source.fileName) !== project.entry) return file
     // 在打印前加入注册代码，让源码映射包含入口脚本的实际行偏移。
     file.trivia = resources.registrations() + file.trivia
     const game: boolean = source.statements.some(
@@ -238,6 +241,15 @@ export class TypeScriptToLuaCompiler {
             (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) !== 0,
         ),
     )
+    if (!game && project.scenario !== '')
+      context.diagnostics.push({
+        category: ts.DiagnosticCategory.Error,
+        code: 9004,
+        file: source,
+        start: 0,
+        length: 1,
+        messageText: '验收入口需要导出 Game 类及静态 start 方法',
+      })
     if (game) {
       const call: lua.MethodCallExpression = lua.createMethodCallExpression(
         lua.createIdentifier('Game'),

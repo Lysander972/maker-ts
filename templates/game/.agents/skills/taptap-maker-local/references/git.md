@@ -2,4 +2,4 @@
 
 在 TS 游戏工作区根目录用 git status --short 查看 TS、TSX、资源、配置及需求的改动。maker-ts 自动构建并处理产物提交，无需进入产物目录。
 
-创作者要求远端构建时，运行 maker-ts maker submit。它先构建再提交。手机测试用 maker-ts maker qrcode，按实际屏幕方向传入 confirmed_screen_orientation。查看反馈用 maker-ts maker feedback，按授权选择是否标记已处理。
+创作者要求远端构建时，运行 maker-ts maker submit。它先构建、自检并补齐缺失的 .meta，保留已有 UUID，再提交并强制推送本地产物。远端独有的提交会被覆盖。推送被拒时保留本地提交，按返回的原因处理。手机测试用 maker-ts maker qrcode，按实际屏幕方向传入 --orientation portrait 或 --orientation landscape。查看反馈用 maker-ts maker feedback，默认只读，授权标记后传 --mark-processed。

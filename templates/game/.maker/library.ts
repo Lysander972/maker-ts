@@ -52,7 +52,15 @@ export interface PreviewOwner {
 }
 interface MakerLibrary {
   PreviewOwner: new () => PreviewOwner
-  invokeLocal(request: Request): Promise<void>
+  submitWorkspace(
+    directory: string,
+    options: { message: string },
+  ): Promise<{
+    committed: boolean
+    pushed: boolean
+    failure?: { classification: string; message: string }
+  }>
+  invokeLocal(request: Request, write: (value: unknown) => void): Promise<void>
   createConsoleExecutor(options: {
     previewOwner: PreviewOwner
     dispatch: (task: WorkbenchTask, owner: PreviewOwner) => Promise<TaskResult>
@@ -74,17 +82,22 @@ interface MakerLibrary {
   ): Promise<TaskResult>
   readonly version: string
   parseArgs(argv: string[]): Request
-  runPatSet(request: Request, context: { json: true }): Promise<void>
+  runPatSet(request: Request, context: { json: true; silent: true }): Promise<void>
   runInit(request: Request, context: { json: true; silent: true }): Promise<string>
   listMakerTools(): Promise<{ tools: ToolSchema[] }>
   workspaceTool(
     name: string,
     input: Record<string, unknown>,
-  ): Promise<{ isError?: boolean; content: { text: string }[] }>
+    destination?: string,
+  ): Promise<{
+    isError?: boolean
+    content: { type?: string; text?: string }[]
+    structuredContent?: unknown
+  }>
   generateResourceMeta(
     input: { target_dir: string; paths: string[] },
     signal: AbortSignal,
-  ): Promise<{ success: boolean }>
+  ): Promise<{ success: boolean; results: { path: string; status: string }[] }>
   prepareWorkspaceArgs(request: {
     toolName: string
     targetDir: string
@@ -93,6 +106,8 @@ interface MakerLibrary {
   saveWorkspaceResult(request: {
     toolName: string
     targetDir: string
+    destination?: string
+    fetchImpl?: typeof fetch
     result: { content: { type: string; text: string }[] }
   }): Promise<{ content: { text: string }[] }>
   inspectMakerProjectHealth(
@@ -123,7 +138,7 @@ interface MakerLibrary {
   }>
 }
 
-// 普通构建与工程检查不加载 Maker。AOT 静态链接和 Node 模块缓存复用同一份产物。
+// 未绑定的离线构建与工程检查不加载 Maker。AOT 静态链接和 Node 模块缓存复用同一份产物。
 export function makerLibrary(): MakerLibrary {
   return process.versions.bun
     ? require('./vendor/maker.bundle')

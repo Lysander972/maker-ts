@@ -39,6 +39,7 @@ export class AssetBuild {
   private readonly targets: Map<string, string> = new Map()
   private readonly encodings: Map<string, ImageSettings> = new Map()
   private readonly encoded: Map<string, string> = new Map()
+  public readonly buffers: Map<string, Buffer> = new Map()
   private readonly cache: string
   private readonly report: string
   private readonly directory: string
@@ -130,6 +131,7 @@ export class AssetBuild {
     file: string,
     settings: ImageSettings,
     sharp: typeof import('sharp').default,
+    persist: boolean,
   ): Promise<void> {
     const original: Buffer = readFileSync(resolve(this.directory, file))
     const target: string = this.target(file)
@@ -149,19 +151,25 @@ export class AssetBuild {
         this.targets.set(file, file)
         return
       }
-      writeFileSync(output, await AssetBuild.compress(image, suffix, settings.quality))
+      const bytes: Buffer = await AssetBuild.compress(image, suffix, settings.quality)
+      if (!persist) {
+        if (bytes.length < original.length) this.buffers.set(file, bytes)
+        else this.targets.set(file, file)
+        return
+      }
+      writeFileSync(output, bytes)
     }
     if (statSync(output).size < original.length) this.encoded.set(file, output)
     else this.targets.set(file, file)
   }
   /** @throws {AssetError} 编码错误标明源图，避免写入不完整的构建结果。 */
-  public async encode(): Promise<void> {
+  public async encode(persist: boolean = true): Promise<void> {
     if (this.encodings.size === 0) return
     const { default: sharp }: typeof import('sharp') = await import('sharp')
-    mkdirSync(this.cache, { recursive: true })
+    if (persist) mkdirSync(this.cache, { recursive: true })
     for (const [file, settings] of this.encodings) {
       try {
-        await this.encodeFile(file, settings, sharp)
+        await this.encodeFile(file, settings, sharp, persist)
       } catch (error: unknown) {
         if (error instanceof Error) throw new AssetError(file, error.message, { cause: error })
         else {

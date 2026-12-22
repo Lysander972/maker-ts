@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { makerLibrary, type ValidationOptions } from './library.ts'
 import { RuntimeStack } from './stack.ts'
+import { makerText } from './output.ts'
 import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
@@ -56,6 +57,24 @@ export class MakerRuntime {
     })
   }
 
+  public static sourceHash(project: string, tests: readonly string[] = []) {
+    const sources = MakerRuntime.filesUnder(resolve(project, 'src')).filter(
+      (file) => file.endsWith('.ts') || file.endsWith('.tsx'),
+    )
+    const config = MakerRuntime.filesUnder(resolve(project, 'config')).filter(
+      (file) => file.endsWith('.ts') && !file.endsWith('.d.ts'),
+    )
+    return MakerRuntime.fingerprint(
+      [
+        ...sources,
+        ...tests,
+        ...MakerRuntime.filesUnder(resolve(project, 'assets')),
+        ...config,
+        ...MakerRuntime.filesUnder(resolve(project, '.project')),
+      ],
+      project,
+    )
+  }
   public async run([command, ...args]: string[]): Promise<number> {
     const project = resolve('.')
     const target = MakerProject.target()
@@ -91,28 +110,14 @@ export class MakerRuntime {
         return 2
       }
     }
-    const sourceRoot = resolve(project, 'src')
-    const sourceFiles = MakerRuntime.filesUnder(sourceRoot).filter(
-      (file) => file.endsWith('.ts') || file.endsWith('.tsx'),
-    )
-    const assetFiles = MakerRuntime.filesUnder(resolve(project, 'assets'))
-    const config = MakerRuntime.filesUnder(resolve(project, 'config')).filter(
-      (file) => file.endsWith('.ts') && !file.endsWith('.d.ts'),
-    )
-    const sourceHash = MakerRuntime.fingerprint(
-      [
-        ...sourceFiles,
-        ...assetFiles,
-        ...config,
-        ...MakerRuntime.filesUnder(resolve(project, '.project')),
-      ],
-      project,
-    )
+    const sourceHash = MakerRuntime.sourceHash(project)
     const artifactFiles = MakerRuntime.filesUnder(resolve(target, 'scripts')).concat(
       MakerRuntime.filesUnder(resolve(target, 'assets')),
     )
     const artifactHash = MakerRuntime.fingerprint(
-      artifactFiles.concat(MakerRuntime.filesUnder(resolve(target, '.project'))),
+      artifactFiles
+        .concat(MakerRuntime.filesUnder(resolve(target, '.project')))
+        .filter((file) => !file.endsWith('.meta')),
       target,
     )
     const startedAt = new Date().toISOString()
@@ -135,7 +140,7 @@ export class MakerRuntime {
     try {
       outcome = await makerLibrary().runSkillValidation(target, options, controller.signal)
     } catch (error) {
-      console.error(stack.map(error instanceof Error ? error.message : String(error)))
+      console.error(stack.map(makerText(error instanceof Error ? error.message : String(error))))
       return 1
     } finally {
       process.removeListener('SIGINT', cancel)
@@ -150,7 +155,7 @@ export class MakerRuntime {
     writeFileSync(join(destination, 'typescript.log'), mapped.join('\n') + '\n')
     if (locations.length) console.error(locations.join('\n'))
     if (!outcome.report) {
-      console.error(stack.map(String(outcome.error)))
+      console.error(stack.map(makerText(outcome.error)))
       console.error('Maker 运行验收失败。证据位于 ' + destination)
       return 1
     }
@@ -203,14 +208,8 @@ export class MakerRuntime {
       (mode === 'both' && screenshots.length !== 1)
     ) {
       console.error(
-        JSON.stringify(
-          {
-            phases: outcome.report.phases,
-            error: outcome.error,
-            missing,
-            screenshots,
-          },
-          (_key, value) => (typeof value === 'string' ? stack.map(value) : value),
+        stack.map(
+          makerText({ phases: outcome.report.phases, error: outcome.error, missing, screenshots }),
         ),
       )
       console.error('Maker 运行验收失败。证据位于 ' + destination)

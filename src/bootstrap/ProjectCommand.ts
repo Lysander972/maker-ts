@@ -11,6 +11,10 @@ import { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 export class ProjectCommand {
   private constructor() {}
 
+  public static validation(scenario: string): Promise<ReadonlyMap<string, Uint8Array>> {
+    return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).validation(scenario)
+  }
+
   public static async run(
     args: readonly string[],
     directory: string = process.cwd(),

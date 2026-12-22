@@ -1,0 +1,544 @@
+import { basename, extname } from 'node:path'
+import { choices, flag, number, option, type Fields, type Values } from './options.ts'
+import { assetDestination } from './destination.ts'
+import * as receipt from './receipts.ts'
+
+// @need implementation: impl-maker-command-selection
+// @need implementation: impl-maker-workspace-commands
+export interface Service {
+  name: string
+  tool: string
+  about: string
+  guide: string[]
+  fields: Fields
+  example?: string
+  build?: boolean
+  configuration?: boolean
+  workbench?: string
+  extension?: string
+  translate?: (input: Values) => Values
+  render: receipt.Render
+  renderText?: (message: string) => string
+}
+
+const required = { required: true }
+const many = { multiple: true }
+const output = option('文件', '保存到 assets/ 下的相对路径，省略时使用官方默认目录')
+const prompt = option('描述', '生成内容', required)
+const imageFields: Fields = {
+  prompt,
+  size: option('宽x高', '最终像素尺寸，例如 256x256', { ...required, target: 'target_size' }),
+  output,
+  name: option('名称', '不含扩展名，指定 --output 时从文件名推断'),
+  reference: option(
+    '参考图',
+    '路径或 URL，可重复，最多 14 张。image3 最多 3 张，seedream 最多 10 张',
+    { ...many, target: 'reference_images' },
+  ),
+  transparent: flag('生成透明背景'),
+  ratio: choices('1:1 2:3 3:2 3:4 4:3 9:16 16:9 21:9 5:4 4:5', '画面比例', {
+    target: 'aspect_ratio',
+  }),
+  model: choices('default nanobanana gpt image3 seedream', '图像模型'),
+  quality: choices('low medium high xhigh max auto', '图像质量'),
+  resolution: choices('0.5K 1K 2K 4K', '生成分辨率'),
+  thinking: choices('minimal high', '推理强度', { target: 'thinking_level' }),
+  seed: number('整数', '随机种子'),
+}
+function imageRequest(input: Values) {
+  if (!input.name) throw new Error('请用 --output 指定图片文件，或用 --name 命名')
+  const size = String(input.target_size).split('x')
+  if (size.length !== 2 || size.some((n) => !Number.isInteger(Number(n)) || Number(n) <= 0))
+    throw new Error('--size 需要宽x高，例如 256x256')
+  return input
+}
+
+function group(input: Values, keys: string[]): Values {
+  const selected: Values = {}
+  for (const key of keys)
+    if (key in input) {
+      selected[key] = input[key]
+      delete input[key]
+    }
+  return selected
+}
+function submitRequest(input: Values) {
+  const multi = group(input, ['enabled', 'max_players', 'background_match'])
+  const match = group(input, ['desc_name', 'player_number', 'immediately_start', 'match_timeout'])
+  if (typeof multi.max_players === 'number' && (multi.max_players < 2 || multi.max_players > 100))
+    throw new Error('--max-players 范围为 2–100')
+  if (
+    typeof match.player_number === 'number' &&
+    typeof multi.max_players === 'number' &&
+    match.player_number > multi.max_players
+  )
+    throw new Error('--match-players 不能超过 --max-players')
+  if (Object.keys(match).length) multi.match_info = match
+  if ('persistent_world' in input) {
+    multi.persistent_world = { enabled: input.persistent_world }
+    delete input.persistent_world
+  }
+  if (Object.keys(multi).length) input.multiplayer = multi
+  return input
+}
+function modelRequest(input: Values) {
+  const payload = group(input, [
+    'prompt',
+    'generation_strategy',
+    'quality_tier',
+    'operation',
+    'subject_type',
+    'confirm',
+  ])
+  const views = group(input, ['front', 'left', 'back', 'right'])
+  if (Object.keys(views).length) payload.images = views
+  if (Array.isArray(input.option)) {
+    payload.options = Object.fromEntries(
+      input.option.map((pair: string) => {
+        const i = pair.indexOf('=')
+        if (i <= 0 || i === pair.length - 1) throw new Error('--option 需要 键=值')
+        const value = pair.slice(i + 1)
+        return [
+          pair.slice(0, i),
+          value === 'true' || value === 'false'
+            ? value === 'true'
+            : Number.isFinite(Number(value))
+              ? Number(value)
+              : value,
+        ]
+      }),
+    )
+    delete input.option
+  }
+  if (input.action === 'query' && !input.asset_id && !input.task_id)
+    throw new Error('模型查询需要 --asset-id 或 --task-id')
+  if (input.action === 'continue' && (!input.asset_id || !input.step_id))
+    throw new Error('继续模型任务需要 --asset-id 和 --step-id')
+  if (input.action === 'post_process' && (!input.asset_id || !payload.operation))
+    throw new Error('模型后处理需要 --asset-id 和 --operation')
+  if (
+    input.action === 'start' &&
+    payload.generation_strategy === 'reviewed' &&
+    payload.prompt &&
+    !payload.subject_type
+  )
+    throw new Error('审核模式的文字输入需要 --subject')
+  if (Object.keys(payload).length) input.payload = payload
+  return input
+}
+function videoRequest(input: Values) {
+  const { first, last, image, video, audio } = group(input, [
+    'first',
+    'last',
+    'image',
+    'video',
+    'audio',
+  ])
+  if (last && !first) throw new Error('--last 需要同时指定 --first')
+  if (first && (image || video || audio)) throw new Error('首尾帧和多媒体参考不能同时使用')
+  if (first) {
+    input.mode = last ? 'first_last_frame' : 'first_frame'
+    input.images = [
+      { role: 'first_frame', url: first },
+      ...(last ? [{ role: 'last_frame', url: last }] : []),
+    ]
+  } else if (image || video || audio) {
+    input.mode = 'multi_modal_reference'
+    for (const [kind, list] of Object.entries({ image, video, audio }))
+      if (Array.isArray(list))
+        input[kind + 's'] = list.map((url) => ({ role: 'reference_' + kind, url }))
+  } else {
+    if (!input.prompt) throw new Error('文字生成视频需要 --prompt')
+    input.mode = 'text_to_video'
+  }
+  if (input.enable_web_search && input.mode !== 'text_to_video')
+    throw new Error('--web-search 仅适用于文字生成视频')
+  return input
+}
+function dialogueRequest(input: Values) {
+  const { line, ...rest } = input
+  return {
+    ...rest,
+    inputs: (line as string[]).map((item) => {
+      const split = item.indexOf(':')
+      if (split < 1 || !item.slice(split + 1).trim()) throw new Error('--line 需要 "角色:台词"')
+      return { character_name: item.slice(0, split).trim(), text: item.slice(split + 1).trim() }
+    }),
+  }
+}
+function musicRequest(input: Values) {
+  const refs = [input.imageUrls, input.videoUrls, input.audioUrls].map((list) =>
+    Array.isArray(list) ? list.length : 0,
+  )
+  if (refs[0]! > 5 || refs[1]! > 1 || refs.reduce((sum, n) => sum + n, 0) > 10)
+    throw new Error('配乐最多使用 5 张图片、1 个视频，参考素材总数不超过 10')
+  if (input.instrumental || input.style || input.title) input.customMode = true
+  if (input.customMode && (!input.style || !input.title))
+    throw new Error('自定义配乐需要 --style 和 --title')
+  if (input.customMode && (input.imageUrls || input.videoUrls || input.audioUrls))
+    throw new Error('参考素材仅适用于普通配乐')
+  return input
+}
+function soundRequest(input: Values) {
+  if (
+    typeof input.duration_seconds === 'number' &&
+    (input.duration_seconds <= 0 || input.duration_seconds > 120)
+  )
+    throw new Error('--duration 必须大于 0 且不超过 120 秒')
+  return input
+}
+function auditionRequest(input: Values) {
+  if (Array.from(String(input.audition_line)).length < 100)
+    throw new Error('--line 试音台词至少需要 100 个字符')
+  if (
+    typeof input.candidate_count === 'number' &&
+    (!Number.isInteger(input.candidate_count) ||
+      input.candidate_count < 1 ||
+      input.candidate_count > 3)
+  )
+    throw new Error('--count 需要 1–3 的整数')
+  return input
+}
+const character = option('角色', '角色名称', { ...required, target: 'character_name' })
+const noPreview = flag('隐藏远端预览链接', 'suppress_preview_links')
+const taskId = option('ID', '创建任务返回的 ID')
+const audioName = option('名称', '音频文件名，不含扩展名', { target: 'output_name' })
+const imageExample = '--prompt "金色硬币" --size 256x256 --output assets/ui/coin.png'
+const imageGuide =
+  '用户未指定模型时用 default。每张本地图片或 data URL 最多 10 MiB。优先使用返回的本地路径。'
+const voiceGuide =
+  '先用 maker-ts maker canvas audio-characters --q <角色> 核对角色和音色路由。重名或绑定不可用时先解决，豆包路由使用画布音频功能。'
+const selectionGuide = [voiceGuide, '同一项目逐个角色完成试音和确认。']
+export const services: Service[] = [
+  {
+    name: 'submit',
+    tool: 'maker_build_current_directory',
+    workbench: 'build',
+    build: true,
+    about: '构建并自检，强制推送本地产物，覆盖远端独有的提交。',
+    guide: [
+      '仅在明确要求提交、推送产物或远端构建时使用。先用 maker-ts maker doctor 核对绑定。本地试玩用 maker-ts maker runtime start。',
+      '提交前检查待推送内容和重复素材。assets/ 变更达 80 个文件时可建议每批至多 80 个，素材和 .meta 一起提交。',
+      '单个素材达 20 MiB 或合计达 200 MiB 时提醒一次即可。以上建议不阻止提交。',
+      '超时先核对远端状态和本地诊断，避免重复提交。构建成功后用 maker-ts maker logs watch 查看云端运行日志。',
+    ],
+    fields: {
+      message: option('说明', '提交说明'),
+      entry: option('TS 文件', '游戏入口，如 src/main.ts'),
+      'client-entry': option('TS 文件', '客户端入口', { target: 'entry_client' }),
+      'server-entry': option('TS 文件', '服务端入口', { target: 'entry_server' }),
+      multiplayer: flag('开启多人游戏', 'enabled'),
+      'single-player': option('', '关闭多人游戏', { negative: true, target: 'enabled' }),
+      'max-players': number('人数', '最大人数 2–100'),
+      'background-match': flag('后台匹配'),
+      match: choices('free_match free_match_with_ai', '匹配方式', { target: 'desc_name' }),
+      'match-players': number('人数', '开始所需人数', { target: 'player_number' }),
+      'start-now': flag('立即开始', 'immediately_start'),
+      'match-timeout': number('秒', '等待 AI 补位时间'),
+      'persistent-world': flag('开启持久世界'),
+      'timeout-ms': number('毫秒', '远端构建超时'),
+    },
+    translate: submitRequest,
+    render: receipt.submission,
+  },
+  {
+    name: 'image generate',
+    tool: 'generate_image',
+    about: '按描述生成 PNG 图片。用 --output 指定文件，或用 --name 自动命名。',
+    guide: ['一次生成一张新图。修改原图用 maker-ts maker image edit。', imageGuide],
+    fields: imageFields,
+    extension: '.png',
+    translate: imageRequest,
+    render: receipt.image,
+    example: imageExample,
+  },
+  {
+    name: 'image edit',
+    tool: 'edit_image',
+    about: '按描述编辑原图。用 --output 指定新 PNG 文件，或用 --name 自动命名。',
+    guide: [
+      '--image 指定原图，--reference 补充参考图。image3、seedream 的张数上限包含原图。',
+      imageGuide,
+    ],
+    fields: { image: option('原图', '源图片路径或 URL', required), ...imageFields },
+    extension: '.png',
+    translate: imageRequest,
+    render: receipt.image,
+    example:
+      '--image assets/ui/coin.png --prompt "改为银色" --size 256x256 --output assets/ui/silver.png',
+  },
+  {
+    name: 'model',
+    tool: 'create_3d_asset',
+    about: '生成或查询模型。继续任务时提供资产和步骤 ID。',
+    guide: [
+      '直接生成用 direct。需要预览时用 reviewed，向用户展示全部预览，等明确同意后再用 continue。',
+      '用 query 查进度，get_options 查步骤选项，post_process 做后处理。优先使用返回的本地文件。',
+    ],
+    fields: {
+      action: choices('start continue query get_options post_process', '任务操作', required),
+      'asset-id': option('ID', '模型资产 ID'),
+      'task-id': taskId,
+      'step-id': option('步骤', '继续任务或查看选项的步骤'),
+      prompt: option('描述', '模型外观'),
+      front: option('图片', '正面'),
+      back: option('图片', '背面'),
+      left: option('图片', '左侧'),
+      right: option('图片', '右侧'),
+      strategy: choices('direct reviewed reviewed_multiview', '生成策略', {
+        target: 'generation_strategy',
+      }),
+      subject: choices('biped quadruped scenery other', '审核模式下的主体类别', {
+        target: 'subject_type',
+      }),
+      quality: choices('fast balanced high_quality', '模型质量', { target: 'quality_tier' }),
+      operation: choices('rig texture retopology convert', '后处理操作'),
+      option: option('键=值', '服务支持的高级选项，可重复', many),
+      confirm: flag('确认当前步骤'),
+      output: option('目录', '模型和预览图保存到 assets/ 下的目录'),
+    },
+    example: '--action query --asset-id 123 --output assets/props/robot',
+    translate: modelRequest,
+    render: receipt.model,
+  },
+  {
+    name: 'music',
+    tool: 'text_to_music',
+    about: '生成配乐。指定风格和曲名时启用自定义模式。',
+    guide: [
+      '背景音乐或歌曲用此命令，音效用 maker-ts maker sound generate。',
+      '普通模式可引用公开 HTTP(S) 地址或已有远端映射的素材。自定义模式用 --style 和 --title。',
+      '服务每 20 秒查一次进度，最长等待 50 分钟。超时保留任务 ID，先核对原任务。',
+    ],
+    fields: {
+      prompt,
+      output,
+      style: option('风格', '音乐风格'),
+      title: option('曲名', '自定义曲名'),
+      instrumental: flag('纯音乐'),
+      avoid: option('风格', '要排除的风格', { target: 'negativeTags' }),
+      vocal: choices('m f', '歌声音色', { target: 'vocalGender' }),
+      image: option('图片', '参考图片，最多 5 张', { ...many, target: 'imageUrls' }),
+      video: option('视频', '参考视频，最多 1 个', { ...many, target: 'videoUrls' }),
+      audio: option('音频', '参考音频，总参考数最多 10 个', { ...many, target: 'audioUrls' }),
+    },
+    translate: musicRequest,
+    render: receipt.music,
+  },
+  {
+    name: 'video create',
+    tool: 'create_video_task',
+    about: '创建视频任务。按输入自动选择文字、首尾帧或多媒体参考模式。成片用 video query 保存。',
+    guide: [
+      '仅在用户明确要求生成视频时调用。按秒估算积分，时长省略或为 -1 时按模型最长时长计算。',
+      '2.0 每秒 200 积分，最长 15 秒。2.5 每秒 300 积分，最长 30 秒。',
+      'wan 最长 30 秒。480p、720p、1080p 每秒分别 42、84、168 积分，省略分辨率按 1080p 计。',
+      '仅当预估超过 1000 积分时，告知估算值并说明实际扣费以生成结果为准。',
+      '等用户明确同意后，在原参数上加 --confirmed。未超出门槛时省略此选项。',
+      '参考图片、视频、音频单个上限分别为 30、50、15 MiB。返回待处理任务后至少等 120 秒再查询。',
+    ],
+    fields: {
+      prompt: option('描述', '纯文字模式必填'),
+      first: option('图片', '首帧'),
+      last: option('图片', '尾帧'),
+      image: option('图片', '参考图，可重复', many),
+      video: option('视频', '参考视频，可重复', many),
+      audio: option('音频', '参考音频，可重复', many),
+      model: choices('default 2.0 2.5 wan', '视频模型'),
+      resolution: choices('480p 720p 1080p', '分辨率'),
+      ratio: choices('16:9 4:3 1:1 3:4 9:16 21:9 adaptive', '画面比例'),
+      duration: number('秒', '视频时长，-1 由模型决定'),
+      'generate-audio': flag('生成有声视频'),
+      'no-audio': option('', '静音', { negative: true, target: 'generate_audio' }),
+      'no-last-frame': option('', '省略尾帧链接', { negative: true, target: 'return_last_frame' }),
+      'web-search': flag('文字模式下联网搜索', 'enable_web_search'),
+      'no-preview': noPreview,
+      'expires-in': number('秒', '任务过期时间', { target: 'execution_expires_after' }),
+      confirmed: flag('仅在创作者确认费用后使用', 'user_confirmed'),
+    },
+    translate: videoRequest,
+    render: receipt.video,
+    example: '--first assets/ui/coin.png --prompt "金币旋转" --duration 5',
+  },
+  {
+    name: 'video query',
+    tool: 'query_video_task',
+    about: '查询原任务，完成后保存视频。',
+    guide: [
+      '创建返回待处理任务或并发受限时查原任务。仍在处理时至少间隔 120 秒，完成后查询可释放任务名额。',
+      '优先使用本地视频和尾帧，仅在需要外部分享时提供远端链接。',
+    ],
+    fields: { 'task-id': { ...taskId, ...required }, output, 'no-preview': noPreview },
+    extension: '.mp4',
+    render: receipt.video,
+    example: '--task-id 123 --output assets/video/opening.mp4',
+  },
+  {
+    name: 'sound generate',
+    tool: 'text_to_sound_effect',
+    about: '合成单个音效。',
+    guide: [
+      '用中文或英文描述声音。时长为近似值，超过 120 秒请分段生成并自行拼接。优先使用本地音频。',
+    ],
+    fields: {
+      prompt: option('描述', '声音描述', { ...required, target: 'text' }),
+      output,
+      name: audioName,
+      duration: number('秒', '大于 0，最多 120 秒', { target: 'duration_seconds' }),
+      loop: flag('无缝循环'),
+      reference: option('图片', '参考图，最多 5 MiB', { target: 'reference_image' }),
+    },
+    translate: soundRequest,
+    render: receipt.sound,
+  },
+  {
+    name: 'dialogue',
+    tool: 'text_to_dialogue',
+    about: '按输入顺序合成已绑定角色的对白。',
+    guide: [
+      voiceGuide,
+      '缺少音色时先用 maker-ts maker voice audition 试音，再用 maker-ts maker voice confirm 绑定。',
+      '用 [sad]、[laughing] 和标点控制语气与停顿。优先使用本地对白。',
+    ],
+    fields: {
+      line: option('角色:台词', '每句一个 --line', { ...required, ...many }),
+      output,
+      name: audioName,
+      language: option('语言', '默认 cmn', { target: 'language_code' }),
+      stability: number('数值', '0–1，默认 0.5'),
+    },
+    translate: dialogueRequest,
+    render: receipt.dialogue,
+    example: '--line "店主:欢迎！" --line "玩家:你好" --output assets/audio/shop.mp3',
+  },
+  {
+    name: 'voice audition',
+    tool: 'audition_voices_for_character',
+    about: '生成角色试音候选。',
+    guide: [
+      ...selectionGuide,
+      '按角色性格和说话方式准备试音台词。试听文件不作正式素材。',
+      '向用户展示全部临时试听，等明确选择后再确认音色。',
+    ],
+    fields: {
+      character,
+      description: option('描述', '角色音色', { ...required, target: 'character_description' }),
+      line: option('台词', '至少 100 个字符', { ...required, target: 'audition_line' }),
+      count: number('数量', '1–3 个候选，默认 3 个', { target: 'candidate_count' }),
+    },
+    translate: auditionRequest,
+    render: receipt.audition,
+  },
+  {
+    name: 'voice confirm',
+    tool: 'confirm_character_voice',
+    about: '为角色保存选中的音色。',
+    guide: [
+      ...selectionGuide,
+      '仅在用户明确选定试音编号后传 --index，明确接受推荐时才可省略。',
+      '每次确认占用一个 ElevenLabs 音色名额。绑定后用 maker-ts maker dialogue 合成对白。',
+    ],
+    fields: {
+      character,
+      index: number('编号', '从 1 开始，明确接受推荐时可省略', { target: 'selected_index' }),
+    },
+    render: receipt.voice,
+    example: '--character 店主 --index 2',
+  },
+  {
+    name: 'qrcode',
+    tool: 'generate_test_qrcode',
+    workbench: 'qrcode',
+    build: true,
+    about: '为绑定的游戏生成手机测试二维码。',
+    guide: [
+      '仅用于用户要求扫码测试，或广告查询提示缺少应用或开发者身份。可能上传测试版本并创建 TapTap 应用。',
+      '首次省略 --orientation。仅在缺少方向时请用户选择横屏或竖屏，确认后重试。已有方向不可修改。',
+    ],
+    fields: {
+      orientation: choices('portrait landscape', '已确认的屏幕方向', {
+        target: 'confirmed_screen_orientation',
+      }),
+    },
+    render: receipt.qrcode,
+    renderText: receipt.qrMessage,
+  },
+  {
+    name: 'whitelist',
+    tool: 'add_test_whitelist',
+    configuration: true,
+    about: '授权指定 TapTap 用户测试当前游戏。',
+    guide: ['先完成首次提交和测试二维码生成。仅填写用户明确提供的 TapTap 用户 ID。'],
+    fields: { 'user-id': number('ID', 'TapTap 用户 ID', required) },
+    render: receipt.whitelist,
+  },
+  {
+    name: 'ads',
+    tool: 'get_ad_config',
+    configuration: true,
+    about: '查询当前游戏广告位。',
+    guide: [
+      '先查广告接入指南，用 maker-ts maker doctor 核对项目配置，再查询广告状态。缺少配置时不要自动提交。',
+      '缺少应用或开发者身份时先用 maker-ts maker qrcode 一次，再查广告。未开通时展示提示和链接，等用户处理后再查。',
+      '远端同步只更新云端配置。接入和测试前核对 config/settings.ts 中的 @runtime.ad。',
+    ],
+    fields: {},
+    render: receipt.ads,
+  },
+  {
+    name: 'feedback',
+    tool: 'get_debug_feedbacks',
+    about: '查看反馈和附件。默认只读，--mark-processed 会标记为已处理。',
+    guide: [
+      '仅读取已下载的本地日志和截图。候选路径和远端地址不代表文件已下载。',
+      '用 --session-id 查本局日志。如有更多历史，按返回进度继续。',
+    ],
+    fields: {
+      'developer-id': number('ID', '开发者 ID'),
+      limit: number('条数', '默认 5 条'),
+      status: choices('all unread processed', '反馈状态'),
+      'mark-processed': flag('取回未处理项并标记', 'fetch_and_mark_processed'),
+      'moment-id': option('ID', '帖子 ID'),
+      'user-id': option('ID', '玩家 ID'),
+      'session-id': option('ID', '查询本局日志', { target: 'game_session_id' }),
+    },
+    translate: (input) => {
+      if (
+        input.fetch_and_mark_processed &&
+        (input.status !== undefined || input.moment_id || input.game_session_id)
+      )
+        throw new Error('--mark-processed 仅适用于拉取未处理反馈，请移除状态、帖子或游戏局选项')
+      if (input.status !== undefined)
+        input.status = ['all', 'unread', 'processed'].indexOf(String(input.status))
+      if (!input.fetch_and_mark_processed) input.fetch_and_mark_processed = false
+      return input
+    },
+    render: receipt.feedback,
+  },
+]
+
+// 官方提示中引用的服务名随同一张命令表翻译，避免引导 AI 直接调用内层工具。
+export function serviceMessage(service: Service, message: string): string {
+  let result = service.renderText ? service.renderText(message) : message
+  for (const { name, tool } of services) result = result.replaceAll(tool, 'maker-ts maker ' + name)
+  return result
+}
+
+export function serviceInput(service: Service, root: string, input: Values) {
+  const { output, ...parameters } = input
+  let destination
+  if (typeof output === 'string') {
+    destination = assetDestination(
+      root,
+      output,
+      service.tool === 'create_3d_asset',
+      service.extension || '',
+    )
+    const stem = basename(destination, extname(destination))
+    if (service.fields.name) {
+      const key = service.fields.name.target || 'name'
+      if (!parameters[key]) parameters[key] = stem
+    }
+  }
+  return { payload: service.translate ? service.translate(parameters) : parameters, destination }
+}

@@ -28,4 +28,4 @@
    :id: GAME_MERGE_TEST
    :implements: GAME_MERGE_IMPL
 
-   test/main.test.ts 检查初始状态。test/verify.ts 核对一次移动中的来源、目标、合并和生成位置，验证滑动过程与重开。
+   test/main.test.ts 检查初始状态。test/verify.ts 观察滑动中间位置，按运行时实际经过的动画时间核对目标、合并、生成位置与重开。

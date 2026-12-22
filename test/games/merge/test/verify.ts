@@ -1,6 +1,6 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
-import { log, LOG_INFO, SubscribeToEvent } from 'maker'
+import { log, LOG_INFO, SubscribeToEvent, time } from 'maker'
 // @need verification: verification-ts-game-cases
 
 // @need verification: GAME_MERGE_TEST
@@ -77,18 +77,24 @@ export class Game {
     const original: string = view.page.Find('hint').GetText()
     const tile = Game.label(view.cells, 5)
     const start = Number(tile.props.left)
-    const finish = Number(Game.label(view.cells, 4).props.left)
+    const finish = Number(view.slots[4]!.props.left)
     let frame: number = 0
     let moved: boolean = false
+    let seconds: number = 0
+    let finished: boolean = false
     SubscribeToEvent('PostUpdate', (): void => {
+      if (finished) return
       frame++
       if (frame === 12) {
         view.down(Game.touch(120, 80), pad)
         view.up(Game.touch(40, 80), pad)
       }
+      if (frame <= 12) return
+      seconds += time.GetTimeStep()
       const left = Number(tile.props.left)
-      if (frame > 12 && left > finish && left < start) moved = true
-      if (frame !== 58) return
+      if (left > finish && left < start) moved = true
+      if (seconds < 0.27) return
+      finished = true
       if (
         !moved ||
         Game.label(view.cells, 4).GetText() !== '2' ||

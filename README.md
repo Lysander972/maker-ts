@@ -64,22 +64,22 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 ```powershell
 Read-Host "Maker PAT" -MaskInput | maker-ts maker login --pat-stdin
-maker-ts maker apps | ConvertFrom-Json | Select-Object name, id
+maker-ts maker apps
 ```
 
 **2. 按项目情况选一种方式**
 
-- **已有云端项目**　按 `name` 找到游戏，把同一行的 `id` 填入 `maker-ts init --app-id "<项目 ID>"`。
+- **已有云端项目**　按名称找到游戏，把同一行的项目 ID 填入 `maker-ts init --app-id "<项目 ID>"`。
 - **新建云端项目**　运行 `maker-ts init --create --name "我的游戏"`，创建成功后自动绑定。
 - **已有 `Game/maker.json`**　直接运行 `maker-ts init`，按已保存的 `appId` 复用或恢复绑定。
 
 **3. 确认绑定**
 
 ```powershell
-maker-ts maker doctor | ConvertFrom-Json | Select-Object bound, appId
+maker-ts maker doctor
 ```
 
-`bound` 为 `True` 且 `appId` 与目标项目的 `id` 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
+看到“已绑定”且项目 ID 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
 
 ## 从运行日志找到出错的 TypeScript
 
@@ -140,7 +140,8 @@ pnpm test
 
 - **本地运行**　用 `maker-ts maker runtime status` 查看引擎，缺少时运行 `maker-ts maker runtime install`。交互试玩用 `maker-ts maker runtime start`、`runtime logs`、`runtime refresh`、`runtime stop`。刷新会丢失内存中的游戏进度。
 - **绑定项目**　参见[绑定 TapTap Maker 项目](#绑定-taptap-maker-项目)，按已有项目、新建项目或恢复绑定选择命令。
-- **交付**　用 `maker-ts maker submit` 提交远端构建，`maker-ts maker qrcode --help` 查看测试二维码参数。
+- **素材**　用 `maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。编译时自动处理产物元数据。
+- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，强制推送本地构建产物后触发远端构建，`maker-ts maker qrcode --help` 查看测试二维码参数。
 
 | 命令                 | 用途                                                        |
 | -------------------- | ----------------------------------------------------------- |
@@ -161,13 +162,11 @@ pnpm test
 
 ## 内置 Maker 库如何交付
 
-工具仓库锁定 `@taptap/maker`。安装依赖时 `bin/build-maker.ts` 校验发行包入口的 SHA-256，应用当前版本的补丁，去掉自动启动、遥测、IDE 注册和重复安装开发套件与 Skills 的流程。保留上游项目选择、工具声明、认证和会话处理。`bin/maker-meta.ts` 负责写入资源元数据，`bin/maker-web.ts` 将编译产物装入 Web 引擎。改动补丁后用 `pnpm run build:maker` 重建 `templates/game/.maker/vendor/maker.bundle` 和随附声明。
+工具仓库锁定 `@taptap/maker`。安装依赖时 `bin/build-maker.ts` 校验发行包入口的 SHA-256，应用当前版本的补丁，去掉自动启动、遥测、IDE 注册和重复安装开发套件与 Skills 的流程。保留上游项目选择、工具声明、认证和会话处理。`bin/maker-meta.ts` 用纯 TypeScript 实现该版本的资源元数据规则，在已绑定游戏的最终构建阶段自动补齐和修复，`bin/maker-web.ts` 将编译产物装入 Web 引擎。改动补丁后用 `pnpm run build:maker` 重建 `templates/game/.maker/vendor/maker.bundle` 和随附声明。
 
 各游戏使用全局 CLI 内置的 Maker 库。引擎版本查 `maker-ts maker runtime status`，游戏 SDK 版本查 `.maker/sdk/src/sdk/maker-sdk.lock.json` 中的 `sourceVersion`。
 
 ## 构建 maker-ts 可执行文件
-
-游戏 CI 使用已安装全局 maker-ts 的自托管运行器，标签为 `maker-ts`。
 
 在完整仓库根目录使用全局安装的 [Bun 1.5](https://bun.com/docs/compiler/aot) 运行 `pnpm run build:aot`。Windows x64 的产物为 `_build/maker-ts.exe`。Bun 将工具代码提前编译为机器码，程序内置 Bun 运行时、Maker 库、游戏模板和 SDK 快照。官方游戏引擎按需安装。
 

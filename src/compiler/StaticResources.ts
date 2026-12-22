@@ -100,7 +100,7 @@ export class OutputPaths {
 // @need implementation: impl-author-projection
 export class StaticResources {
   public readonly build: AssetBuild
-  private readonly configuration: MakerConfiguration
+  public readonly configuration: MakerConfiguration
   private readonly outputs: OutputPaths = new OutputPaths()
   public readonly paths: readonly string[]
   private readonly tree: z.util.JSONType
@@ -235,9 +235,8 @@ export class StaticResources {
       !['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.cjs', '.mjs', '.lua'].includes(extension)
     )
   }
-  public synchronize(): void {
+  public synchronize(persist: boolean = true): void {
     const types: string = resolve(this.root, '.maker/types')
-    mkdirSync(types, { recursive: true })
     const lines: string[] = ["declare module 'maker/assets' {", '  export const assets: {']
     lines.push(...this.declarations, '  }', '}')
     this.nodes.clear()
@@ -263,7 +262,17 @@ export class StaticResources {
       lines.push(
         'declare function ' + name + '(props: MakerWidgetProps & MakerContainer): MakerUiPage',
       )
-    writeFileSync(resolve(types, 'maker-resources.d.ts'), lines.join('\n') + '\n')
+    const file: string = resolve(types, 'maker-resources.d.ts')
+    const declarations: string = lines.join('\n') + '\n'
+    if (!persist) {
+      this.project.virtualSources.set(
+        file,
+        ts.createSourceFile(file, declarations, ts.ScriptTarget.Latest, true),
+      )
+      return
+    }
+    mkdirSync(types, { recursive: true })
+    writeFileSync(file, declarations)
     writeFileSync(
       resolve(types, 'maker-registry.json'),
       JSON.stringify(
@@ -347,10 +356,105 @@ export class StaticResources {
     for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
     if (errors.length === 0) {
       this.build.plan(this.references.values())
+      errors.push(...this.textureDiagnostics(program, checker))
       for (const [source, target] of this.build.outputs)
         if (source !== target) this.outputs.add('assets/' + source, 'assets/' + target)
     }
     return errors
+  }
+  // @need implementation: impl-text-overflow-lint
+  private textureDiagnostics(program: ts.Program, checker: ts.TypeChecker): ts.Diagnostic[] {
+    const errors: ts.Diagnostic[] = []
+    const inspect: (value: ts.Expression) => void = (value: ts.Expression): void => {
+      const type: ts.Type = checker.getTypeAtLocation(value)
+      const paths: Set<string> = new Set()
+      for (const variant of type.isUnion() ? type.types : [type]) {
+        for (const part of variant.isIntersection() ? variant.types : [variant])
+          if (part.isStringLiteral()) paths.add(part.value)
+      }
+      for (const file of paths) {
+        const target: string = this.build.target(file)
+        if (!this.build.outputs.has(file)) continue
+        if (
+          ['.svg', '.webp', '.json', '.txt', '.wav', '.mp3', '.ogg', '.skel', '.atlas'].includes(
+            extname(target).toLowerCase(),
+          )
+        )
+          errors.push(
+            this.diagnostic(
+              value,
+              'Texture2D 无法加载 ' + target + '，请使用 PNG 或 JPEG。SVG 请使用 Svg 控件。',
+            ),
+          )
+      }
+    }
+    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+      if (ts.isJsxAttribute(node)) this.textureAttribute(node, inspect)
+      if (
+        ts.isPropertyAssignment(node) &&
+        StaticResources.images.has(node.name.getText()) &&
+        this.isAsset(node.initializer, checker)
+      )
+        inspect(node.initializer)
+      if (ts.isCallExpression(node)) this.textureCall(node, checker, inspect)
+      ts.forEachChild(node, visit)
+    }
+    for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
+    return errors
+  }
+  private static readonly images: ReadonlySet<string> = new Set([
+    'backgroundImage',
+    'pressedBackgroundImage',
+    'hoverBackgroundImage',
+    'disabledBackgroundImage',
+    'coverImage',
+    'headerBackgroundImage',
+    'icon',
+  ])
+  private textureAttribute(node: ts.JsxAttribute, inspect: (arg: ts.Expression) => void): void {
+    if (
+      node.initializer === undefined ||
+      !ts.isJsxExpression(node.initializer) ||
+      node.initializer.expression === undefined
+    )
+      return
+    const key: string = node.name.getText()
+    const value: ts.Expression = node.initializer.expression
+    if (key === 'variantBackgroundImage' && ts.isObjectLiteralExpression(value)) {
+      for (const prop of value.properties)
+        if (ts.isPropertyAssignment(prop)) inspect(prop.initializer)
+    } else if (
+      StaticResources.images.has(key) ||
+      (key === 'src' && node.parent.parent.tagName.getText() === 'Avatar')
+    )
+      inspect(value)
+  }
+  private textureCall(
+    node: ts.CallExpression,
+    checker: ts.TypeChecker,
+    inspect: (arg: ts.Expression) => void,
+  ): void {
+    if (!ts.isPropertyAccessExpression(node.expression)) return
+    const name: string = node.expression.name.text
+    const first: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[0])
+    if (Option.isNone(first)) return
+    if (name === 'SetBackgroundImage' && this.isAsset(first.value, checker)) inspect(first.value)
+    const second: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[1])
+    if (
+      Option.isNone(second) ||
+      !StaticResources.resourceMethods.has(name) ||
+      !ts.isStringLiteral(first.value) ||
+      first.value.text !== 'Texture2D'
+    )
+      return
+    const signature: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
+      checker.getResolvedSignature(node)?.getDeclaration(),
+    )
+    if (
+      Option.isSome(signature) &&
+      basename(signature.value.getSourceFile().fileName) === 'ResourceCache.d.ts'
+    )
+      inspect(second.value)
   }
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
     const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
@@ -507,8 +611,9 @@ export class StaticResources {
   public copy(): void {
     const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
     const targets: Set<string> = new Set(this.build.outputs.values())
-    for (const [source, path] of this.build.outputs)
-      if (existsSync(resolve(this.directory, source + '.meta'))) targets.add(path + '.meta')
+    // @need implementation: impl-maker-workspace-commands
+    // 元数据归构建目录所有，与受管资源一起清理，旧清单中的旁文件也保留到对应资源被移除。
+    for (const path of this.build.outputs.values()) targets.add(path + '.meta')
     if (existsSync(manifest)) {
       for (const old of z.array(z.string()).parse(JSON.parse(readFileSync(manifest, 'utf8')))) {
         const output: string = resolve(this.project.target, 'assets', old)
@@ -528,10 +633,6 @@ export class StaticResources {
       this.verifyTarget(target)
       mkdirSync(dirname(target), { recursive: true })
       copyFileSync(this.build.input(source), target)
-      if (targets.has(path + '.meta')) {
-        this.verifyTarget(target + '.meta')
-        copyFileSync(resolve(this.directory, source + '.meta'), target + '.meta')
-      }
     }
     writeFileSync(manifest, JSON.stringify([...targets], null, 2) + '\n')
     this.build.summarize()

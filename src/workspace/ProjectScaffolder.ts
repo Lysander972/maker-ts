@@ -70,7 +70,6 @@ export class ProjectScaffolder {
       ].map((file: string): string => '.agents/skills/' + file),
       '.gitignore',
       '.gitattributes',
-      '.github/workflows/check.yml',
       '.githooks/pre-commit',
       '.gitmodules',
       'tsconfig.json',

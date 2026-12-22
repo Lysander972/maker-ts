@@ -195,10 +195,11 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
       config,
       `export const assetConfig = {
     prune:{enabled:true,keep:['dynamic/*.json']},
-    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png'],files:[{path:'icon.png',quality:42}]},
+    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png'],files:[{path:'icon.png',format:'png',quality:42}]},
   }`,
     )
   configure(83)
+  // 源目录中的旧旁文件不应被复制到转码结果。
   write('home.png.meta', '{"uuid":"same"}')
   assert.equal(await build.run(['typecheck']), 0)
   assert.equal(existsSync(cache), false)
@@ -207,7 +208,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   const layout = 'assets/ui/form.ui.json'
   const ui = () => JSON.parse(readFileSync(join(root, 'build-artifacts', layout), 'utf8'))
   assert.ok(lua().includes('home.webp'))
-  assert.equal(ui().backgroundImage, 'icon.webp')
+  assert.equal(ui().backgroundImage, 'icon.png')
   assert.equal(ui().children[0].text, 'icon.png')
   const read = (file: string) => readFileSync(join(output, file))
   for (const f of [
@@ -222,15 +223,19 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     assert.deepEqual(read(f), readFileSync(join(input, f)))
   assert.equal(existsSync(join(output, 'orphan.png')), false)
   assert.equal(existsSync(join(output, 'home.png')), false)
-  assert.equal(read('home.webp.meta').toString(), '{"uuid":"same"}')
-  assert.deepEqual(read('icon.webp'), await sharp(image).webp({ quality: 42 }).toBuffer())
+  assert.equal(existsSync(join(output, 'home.webp.meta')), false)
+  writeFileSync(join(output, 'home.webp.meta'), '{}')
+  assert.deepEqual(
+    read('icon.png'),
+    await sharp(image).png({ palette: true, quality: 42 }).toBuffer(),
+  )
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 83 }).toBuffer())
-  assert.equal((await sharp(read('icon.webp')).metadata()).hasAlpha, true)
+  assert.equal((await sharp(read('icon.png')).metadata()).hasAlpha, true)
   const report = JSON.parse(readFileSync(join(root, '.maker/asset-report.json'), 'utf8'))
   assert.equal(report.prunedBytes, 6)
   assert.equal(
     report.compressedBytes,
-    image.length * 2 - read('icon.webp').length - read('home.webp').length,
+    image.length * 2 - read('icon.png').length - read('home.webp').length,
   )
   assert.equal(report.outputBytes, report.inputBytes - report.prunedBytes - report.compressedBytes)
   assert.deepEqual(readFileSync(join(input, 'icon.png')), image)
@@ -244,7 +249,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(await build.run(['build']), 0)
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 60 }).toBuffer())
   assert.ok(readdirSync(cache).some((f) => times.includes(statSync(join(cache, f)).mtimeMs)))
-  assert.equal(ui().backgroundImage, 'icon.webp')
+  assert.equal(ui().backgroundImage, 'icon.png')
   write('home.webp', 'collision')
   assert.equal(build.read().projection[0]?.rule, 'MKOUTPUT')
   unlinkSync(join(input, 'home.webp'))
@@ -268,7 +273,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(existsSync(join(output, 'dynamic/audio.ogg')), false)
   assert.equal(existsSync(join(output, 'home.webp')), false)
   assert.equal(existsSync(join(output, 'home.webp.meta')), false)
-  assert.equal(read('home.jpg.meta').toString(), '{"uuid":"same"}')
+  assert.equal(existsSync(join(output, 'home.jpg.meta')), false)
   write('home.png', image)
   writeFileSync(config, 'export const assetConfig = {}')
   assert.equal(await build.run(['build']), 0)
@@ -568,6 +573,45 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 
+// @need verification: verification-text-overflow-lint
+test('texture uses reject SVG and WebP while Svg and raw file access remain available', async (t) => {
+  const { root, view, controller, build } = EventProject.create(t)
+  mkdirSync(join(root, 'assets'))
+  for (const file of ['icon.svg', 'bad.webp', 'good.png'])
+    writeFileSync(join(root, 'assets', file), file)
+  writeFileSync(
+    join(root, '.maker/types/index.d.ts'),
+    '/// <reference path="' + resolve('src/sdk/maker-sdk.d.ts').replaceAll('\\', '/') + '" />',
+  )
+  const header = "import {assets} from 'maker/assets'\n"
+  const calls =
+    header + "import {cache} from 'maker'\nconst file=assets.icon$svg\ncache.GetFile(file)\n"
+  writeFileSync(controller, calls + "cache.GetResource('Texture2D',file)")
+  writeFileSync(
+    view,
+    header +
+      'export default <Panel backgroundImage={assets.icon$svg}><Button hoverBackgroundImage={assets.bad$webp}/><Svg src={assets.icon$svg}/></Panel>',
+  )
+  const issues = build
+    .read()
+    .errors.filter((x) => String(x.messageText).includes('Texture2D 无法加载'))
+  assert.equal(issues.length, 3)
+  assert.equal(await build.run(['build']), 1)
+  assert.ok(!existsSync(join(root, 'build-artifacts')))
+  writeFileSync(controller, calls)
+  writeFileSync(
+    view,
+    header +
+      'export default <Panel backgroundImage={assets.good$png}><Svg src={assets.icon$svg}/></Panel>',
+  )
+  assert.equal(await build.run(['typecheck']), 0)
+  mkdirSync(join(root, 'config'))
+  writeFileSync(
+    join(root, 'config/assets.ts'),
+    "export const assetConfig={images:{enabled:true,format:'webp'}}",
+  )
+  assert.ok(build.read().errors.some((x) => String(x.messageText).includes('good.webp')))
+})
 test('TSX only accepts statically bound event names, including nested callbacks', () => {
   const ui = new UiTsxCompiler()
   const file = 'form.tsx'

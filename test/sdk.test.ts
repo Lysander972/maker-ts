@@ -1,3 +1,11 @@
+import {
+  services as serviceTable,
+  serviceInput,
+  serviceMessage,
+} from '../templates/game/.maker/services.ts'
+import { parseOptions } from '../templates/game/.maker/options.ts'
+import { serviceReceipt } from '../templates/game/.maker/receipts.ts'
+import { resourceUuid } from '../bin/maker-meta.ts'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { MakerProject } from '../templates/game/.maker/initialize.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
@@ -342,7 +350,6 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.agents/skills/update-taptap-mcp/SKILL.md',
     '.gitignore',
     '.gitattributes',
-    '.github/workflows/check.yml',
     '.githooks/pre-commit',
     '.gitmodules',
     'tsconfig.json',
@@ -569,11 +576,16 @@ test('Maker command declarations cover the embedded operations and help never di
   const actual = top
     .split('\n')
     .slice(2)
-    .flatMap((line) => line.split(' | '))
+    .map((line) => line.split('  ')[0]!)
     .filter(Boolean)
   assert.deepEqual(actual.sort(), allowed.sort())
   for (const name of allowed)
     assert.ok((await help(...name.split(' '), '--help')).includes('maker-ts maker ' + name))
+  const video = await help('video', 'create', '--help')
+  for (const phrase of ['明确要求', '1000 积分', '168 积分', '--confirmed', '120 秒'])
+    assert.ok(video.includes(phrase), phrase)
+  assert.ok((await help('voice', 'confirm', '--help')).includes('明确接受推荐'))
+  assert.ok((await help('model', '--help')).includes('展示全部预览'))
   t.mock.method(console, 'error', () => {})
   for (const name of namesIn(hidden!)) {
     assert.equal(await command.run(name.split(' ')), 2, name)
@@ -583,7 +595,6 @@ test('Maker command declarations cover the embedded operations and help never di
   assert.equal(await help('runtime', '--help'), await help('help', 'runtime'))
   const services = [
     'submit',
-    'meta',
     'image generate',
     'image edit',
     'model',
@@ -600,13 +611,22 @@ test('Maker command declarations cover the embedded operations and help never di
     'feedback',
   ]
   for (const name of services) {
-    const schema = JSON.parse(await help(...name.split(' '), '--help'))
-    assert.ok(schema.usage.startsWith('maker-ts maker ' + name + ' '))
-    assert.ok(schema.description.includes('TS 游戏工作区根目录'))
-    for (const field of ['target_dir', 'app_id', 'build_trigger', 'files', 'scriptsPath']) {
-      assert.equal(schema.properties[field], undefined)
-      assert.ok(!schema.required?.includes(field))
-    }
+    const usage = await help(...name.split(' '), '--help')
+    assert.ok(usage.startsWith('maker-ts maker ' + name))
+    assert.ok(usage.includes('操作指引') && usage.includes('避免重复请求'), name)
+    const service = serviceTable.find((entry) => entry.name === name)!
+    assert.ok(service.guide.length && service.guide.every((line) => usage.includes(line)), name)
+    assert.ok(!usage.includes(service.tool), name)
+    assert.ok(!usage.includes('--input') && !usage.includes('properties:'))
+    for (const field of [
+      'target_dir',
+      'app_id',
+      'build_trigger',
+      'files',
+      'scriptsPath',
+      'confirm_remote_build_without_submit',
+    ])
+      assert.ok(!usage.includes('--' + field.replaceAll('_', '-') + ' '), field)
   }
 })
 
@@ -636,6 +656,7 @@ test('Maker routes every public operation from the game root without calling the
     () => lib,
   )
   t.mock.method(console, 'log', () => {})
+  t.mock.method(console, 'error', () => {})
   t.mock.method(lib, 'runPatSet', async () => {
     calls.push('login')
   })
@@ -653,11 +674,6 @@ test('Maker routes every public operation from the game root without calling the
     calls.push(name)
     return { content: [] }
   })
-  t.mock.method(lib, 'generateResourceMeta', async (input: { target_dir: string }) => {
-    assert.equal(input.target_dir, root)
-    calls.push('meta')
-    return { success: true }
-  })
   t.mock.method(
     lib,
     'executePreviewOperation',
@@ -667,25 +683,32 @@ test('Maker routes every public operation from the game root without calling the
       return { ok: true }
     },
   )
+  assert.equal(
+    await command.run(['submit', '--input', '{"confirm_remote_build_without_submit":true}']),
+    2,
+  )
+  assert.deepEqual(calls, [])
   const operations = new Map([
     ['login --pat-stdin', 'login'],
     ['apps', 'apps'],
     ['canvas audio-characters', 'canvas audio-characters'],
     ['logs watch', 'logs watch'],
     ['submit', 'maker_build_current_directory'],
-    ['meta assets/image', 'meta'],
-    ['image generate', 'generate_image'],
-    ['image edit', 'edit_image'],
-    ['model', 'create_3d_asset'],
-    ['music', 'text_to_music'],
-    ['video create', 'create_video_task'],
-    ['video query', 'query_video_task'],
-    ['sound generate', 'text_to_sound_effect'],
-    ['dialogue', 'text_to_dialogue'],
-    ['voice audition', 'audition_voices_for_character'],
-    ['voice confirm', 'confirm_character_voice'],
+    ['image generate --prompt 图标 --size 64x64 --name coin', 'generate_image'],
+    ['image edit --image assets/a.png --prompt 图标 --size 64x64 --name coin', 'edit_image'],
+    ['model --action query --asset-id a', 'create_3d_asset'],
+    ['music --prompt 轻快', 'text_to_music'],
+    ['video create --prompt 旋转', 'create_video_task'],
+    ['video query --task-id t', 'query_video_task'],
+    ['sound generate --prompt 金币', 'text_to_sound_effect'],
+    ['dialogue --line 店主:你好', 'text_to_dialogue'],
+    [
+      'voice audition --character 店主 --description 温和 --line ' + '台词'.repeat(50),
+      'audition_voices_for_character',
+    ],
+    ['voice confirm --character 店主', 'confirm_character_voice'],
     ['qrcode', 'generate_test_qrcode'],
-    ['whitelist', 'add_test_whitelist'],
+    ['whitelist --user-id 123', 'add_test_whitelist'],
     ['ads', 'get_ad_config'],
     ['feedback', 'get_debug_feedbacks'],
   ])
@@ -697,10 +720,7 @@ test('Maker routes every public operation from the game root without calling the
     const build = ['submit', 'qrcode', 'runtime start', 'runtime refresh'].includes(name)
     assert.deepEqual(calls.splice(0), build ? ['build', operation] : [operation], name)
   }
-  assert.equal(
-    await command.run(['qrcode', '--input', '{"confirmed_screen_orientation":"portrait"}']),
-    0,
-  )
+  assert.equal(await command.run(['qrcode', '--orientation', 'portrait']), 0)
   assert.equal(
     JSON.parse(SdkSource.read(join(target, '.project/project.json'))).taptap_publish
       .screen_orientation,
@@ -712,6 +732,457 @@ test('Maker routes every public operation from the game root without calling the
       .screen_orientation,
     'portrait',
   )
+})
+
+// @need verification: verification-maker-workspace-commands
+test('Maker 0.0.47 UUID v1 matches fixed identity, random and timestamp vectors', () => {
+  assert.equal(resourceUuid('作者', 'sample', 0x2345678, 1800000000123), 'EaKzwYbBWv80SC3-TV4lneXR')
+  assert.equal(resourceUuid('author', 'game', 0, 1700000000000), 'AAAAAWO3sBsahaAeqJ4X0DRG')
+})
+
+test('Maker extracts a model archive in process', async (t) => {
+  const cwd = mkdtempSync(resolve('.tmp/model-'))
+  t.after(() => AuthorWorkspace.close(cwd))
+  // 只含一个 piece.mdl 的小型 ZIP，使用 data URL 走正式下载与解压路径。
+  const model = {
+    assetId: 'piece',
+    format: 'mdl',
+    materialization: 'extract',
+    targetDirectory: 'assets/model/piece',
+    suggestedFileName: 'model.zip',
+    modelUrl:
+      'data:application/zip;base64,UEsDBAoAAAAAAPYOl12Q+sqyBAAAAAQAAAAJAAkAcGllY2UubWRsVVQFAAGguSprMzANClBLAQIAAAoAAAAAAPYOl12Q+sqyBAAAAAQAAAAJAAkAAAAAAAEAAAAAAAAAAABwaWVjZS5tZGxVVAUAAaC5KmtQSwUGAAAAAAEAAQBAAAAANAAAAAAA',
+  }
+  const saved = await makerLibrary().saveWorkspaceResult({
+    toolName: 'create_3d_asset',
+    targetDir: join(cwd, 'build-artifacts'),
+    destination: 'assets/props/scene',
+    result: { content: [{ type: 'text', text: JSON.stringify({ model_files: [model] }) }] },
+  })
+  assert.ok(saved.content[0]!.text.includes('assets/props/scene/piece.mdl'), saved.content[0]!.text)
+  assert.equal(SdkSource.read(join(cwd, 'assets/props/scene/piece.mdl')).trim(), '30')
+})
+
+test('every service maps flat options to declared Maker fields and shows a task-specific receipt', async () => {
+  const declared = (await makerLibrary().listMakerTools()).tools
+  const cases: Record<string, [string, Record<string, unknown>, string]> = {
+    submit: [
+      '--multiplayer --max-players 4 --match free_match --match-players 2',
+      { mode: 'remote_build', submitResult: { commitHash: 'abcd' } },
+      'abcd',
+    ],
+    'image generate': [
+      '--prompt 图 --size 64x64 --reference a --reference b --output assets/new/icon.png',
+      { localPath: 'assets/new/icon.png', previewUrl: 'https://unused' },
+      'assets/new/icon.png',
+    ],
+    'image edit': [
+      '--image a.png --prompt 图 --size 32x32 --name b',
+      { localPath: 'assets/b.png' },
+      'assets/b.png',
+    ],
+    model: [
+      '--action start --front a.png --strategy direct --option pbr=true',
+      { asset_id: 'a1', preview_assets: { front: { localPath: 'assets/front.png' } } },
+      'assets/front.png',
+    ],
+    music: [
+      '--prompt 音乐 --title 歌 --style 流行',
+      { music: { title: '歌', localPath: 'assets/a.mp3' } },
+      'assets/a.mp3',
+    ],
+    'video create': [
+      '--first a --last b --duration 4',
+      { task_id: 't1', status: 'running' },
+      'video query --task-id t1',
+    ],
+    'video query': [
+      '--task-id t1',
+      { task_id: 't1', status: 'succeeded', localPath: 'assets/a.mp4' },
+      'assets/a.mp4',
+    ],
+    'sound generate': [
+      '--prompt 风声 --duration 2 --loop',
+      { audio_files: [{ localPath: 'assets/wind.wav' }] },
+      'assets/wind.wav',
+    ],
+    dialogue: [
+      '--line 店主:你好:朋友 --line 玩家:你好',
+      { audio_files: [{ localPath: 'assets/shop.mp3' }] },
+      '店主、玩家',
+    ],
+    'voice audition': [
+      '--character A --description 明亮 --line ' + '字'.repeat(100),
+      { candidates: [{ name: '清脆', audioUrl: 'https://audio' }] },
+      '清脆',
+    ],
+    'voice confirm': [
+      '--character A --index 1',
+      { mapping: { characterName: 'A', voiceId: 'v7' } },
+      'v7',
+    ],
+    qrcode: ['--orientation portrait', { qrcode_url: 'https://qr' }, 'https://qr'],
+    whitelist: ['--user-id 42', { success: true }, '42'],
+    ads: ['', { config: { reward: 'ad1' } }, 'ad1'],
+    feedback: [
+      '--user-id 1234567890123456789 --status unread',
+      {
+        summary: { feedbacks: [{ feedback_id: 45, content: '黑屏', local_log_paths: ['logs/a'] }] },
+      },
+      '黑屏',
+    ],
+  }
+  const requests = new Map<string, Record<string, unknown>>()
+  for (const service of serviceTable) {
+    const [args, value, expected] = cases[service.name]!
+    const request = serviceInput(
+      service,
+      process.cwd(),
+      parseOptions(args ? args.split(' ') : [], service.fields),
+    )
+    const schema = declared.find((item) => item.name === service.tool)!.inputSchema
+    for (const key of Object.keys(request.payload))
+      assert.ok(key in schema.properties, service.name + ' ' + key)
+    for (const key of schema.required || [])
+      if (key !== 'target_dir') assert.ok(key in request.payload, service.name + ' ' + key)
+    requests.set(service.name, request.payload)
+    const response = serviceReceipt(
+      { structuredContent: { ...value, request_id: 'noise', debug: 'noise' } },
+      request.payload,
+      service.render,
+    )
+    assert.ok(
+      response.ok &&
+        response.summary.includes(expected) &&
+        !response.summary.includes('noise') &&
+        !response.summary.includes('unused'),
+      service.name + ' ' + response.summary,
+    )
+  }
+  assert.equal(requests.size, Object.keys(cases).length)
+  assert.deepEqual(requests.get('image generate'), {
+    prompt: '图',
+    target_size: '64x64',
+    name: 'icon',
+    reference_images: ['a', 'b'],
+  })
+  assert.deepEqual(requests.get('submit'), {
+    multiplayer: {
+      enabled: true,
+      max_players: 4,
+      match_info: { desc_name: 'free_match', player_number: 2 },
+    },
+  })
+  assert.deepEqual(requests.get('model'), {
+    action: 'start',
+    payload: { images: { front: 'a.png' }, generation_strategy: 'direct', options: { pbr: true } },
+  })
+  assert.deepEqual(requests.get('video create'), {
+    mode: 'first_last_frame',
+    images: [
+      { url: 'a', role: 'first_frame' },
+      { url: 'b', role: 'last_frame' },
+    ],
+    duration: 4,
+  })
+  assert.deepEqual(requests.get('dialogue'), {
+    inputs: [
+      { character_name: '店主', text: '你好:朋友' },
+      { character_name: '玩家', text: '你好' },
+    ],
+  })
+  assert.deepEqual(requests.get('feedback'), {
+    user_id: '1234567890123456789',
+    status: 1,
+    fetch_and_mark_processed: false,
+  })
+})
+
+test('Maker receipts keep actionable errors, QR links and useful local state', () => {
+  const qr = serviceTable.find((s) => s.name === 'qrcode')!
+  const render = (value: string) =>
+    serviceReceipt({ content: [{ type: 'text', text: value }] }, {}, qr.render, qr.renderText)
+      .summary
+  assert.equal(
+    render('![测试](https://example.invalid/qr.png)'),
+    '测试二维码  https://example.invalid/qr.png',
+  )
+  assert.ok(
+    render('Maker QR orientation is not configured yet.\n- next_action: ask').includes(
+      '--orientation',
+    ),
+  )
+  assert.equal(
+    render('请用手机扫码。\n![测试](https://example.invalid/qr.png)\n十分钟内有效。'),
+    '请用手机扫码。\n测试二维码  https://example.invalid/qr.png\n十分钟内有效。',
+  )
+  const image = serviceTable.find((s) => s.name === 'image generate')!
+  const hint = '请检查透明边缘。'
+  const saved = {
+    localPath: 'assets/generate_image.png',
+    message: '请核对尺寸。',
+    next_action: hint,
+  }
+  const result = serviceReceipt(
+    {
+      content: [{ text: JSON.stringify(saved) }, { text: hint }],
+      structuredContent: {
+        results: [saved],
+        message: '请预览成品。',
+        next_step: hint,
+        hint: '背景应透明。',
+      },
+    },
+    {},
+    image.render,
+    (s) => serviceMessage(image, s),
+  )
+  assert.equal(
+    result.summary,
+    'assets/generate_image.png\n请核对尺寸。\n请检查透明边缘。\n请预览成品。\n背景应透明。',
+  )
+  const interrupted = serviceReceipt(
+    {
+      isError: true,
+      recoveryHint: '请检查原任务。',
+      structuredContent: { execution_state: 'unknown', error: '连接中断' },
+    },
+    {},
+    image.render,
+  )
+  assert.ok(
+    !interrupted.ok &&
+      interrupted.summary.includes('请检查原任务。') &&
+      interrupted.summary.includes('用量'),
+  )
+  const voice = serviceTable.find((s) => s.name === 'voice confirm')!
+  const confirmed = serviceReceipt(
+    {
+      structuredContent: {
+        mapping: { characterName: '店主', voiceId: '1' },
+        next_step_hint:
+          'Call text_to_dialogue with character_name and text. The confirmed voice mapping is reused automatically.',
+      },
+    },
+    {},
+    voice.render,
+  )
+  assert.ok(
+    confirmed.summary.includes('店主') &&
+      confirmed.summary.includes('maker-ts maker dialogue --line') &&
+      !confirmed.summary.includes('text_to_dialogue'),
+  )
+  const model = serviceTable.find((s) => s.name === 'model')!
+  const review = serviceReceipt(
+    {
+      structuredContent: {
+        asset_id: 'a',
+        step_id: 'review',
+        preview: { front: 'https://front', left: 'https://left' },
+        preview_assets: { front: { localPath: 'assets/front.png' } },
+      },
+    },
+    {},
+    model.render,
+  )
+  for (const part of ['assets/front.png', 'https://left', '明确同意', '--step-id review'])
+    assert.ok(review.summary.includes(part))
+  assert.ok(!review.summary.includes('https://front'))
+  const failed = serviceReceipt(
+    { structuredContent: { success: true, download: { success: false, error: 'HTTP 404' } } },
+    {},
+    image.render,
+  )
+  assert.equal(failed.ok, false)
+  assert.equal(failed.summary, 'HTTP 404')
+  for (const path of [
+    '../assets/a.png',
+    'build-artifacts/assets/a.png',
+    'assets/../build-artifacts/a.png',
+    'assets/bad.meta',
+  ])
+    assert.throws(() =>
+      serviceInput(image, process.cwd(), { prompt: 'x', target_size: '32x32', output: path }),
+    )
+  const submit = serviceTable.find((s) => s.name === 'submit')!
+  const blocked = serviceReceipt(
+    { isError: true, structuredContent: { settingsStatus: { issues: ['bad entry'] } } },
+    {},
+    submit.render,
+  )
+  assert.equal(blocked.summary, 'config/settings.ts  bad entry')
+  const rejected = serviceReceipt(
+    {
+      isError: true,
+      structuredContent: {
+        mode: 'submit_failed_before_build',
+        submitResult: {
+          status: 'failed_after_commit',
+          failure: { stderr: '拒绝推送', nextAction: '稍后重试 maker_build_current_directory。' },
+        },
+      },
+    },
+    {},
+    submit.render,
+    (s) => serviceMessage(submit, s),
+  )
+  assert.ok(
+    rejected.summary.includes('本地提交已保留') &&
+      rejected.summary.includes('稍后重试 maker-ts maker submit。'),
+  )
+  const ads = serviceTable.find((s) => s.name === 'ads')!
+  const inactive = serviceReceipt(
+    {
+      structuredContent: {
+        data: {
+          ad: { status: 0, url: 'https://ads' },
+          warning: '请先开通。',
+          next_action: '完成后重试 get_ad_config。',
+        },
+      },
+    },
+    {},
+    ads.render,
+    (s) => serviceMessage(ads, s),
+  )
+  assert.ok(
+    inactive.summary.includes('https://ads') &&
+      inactive.summary.includes('请先开通。') &&
+      inactive.summary.includes('完成后重试 maker-ts maker ads。'),
+  )
+})
+
+test('selected audio and video outputs stay in the game workspace', async (t) => {
+  const root = mkdtempSync(resolve('.tmp/selected-art-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const targetDir = join(root, 'build-artifacts')
+  for (const [toolName, destination, payload] of [
+    [
+      'text_to_sound_effect',
+      'assets/sounds/bell.wav',
+      {
+        audio_files: [
+          {
+            audioUrl: 'https://example.invalid/bell.wav',
+            format: 'wav',
+            mimeType: 'audio/wav',
+            kind: 'sound_effect',
+            targetDirectory: 'assets/audio/sfx',
+            suggestedFileName: 'bell.wav',
+          },
+        ],
+      },
+    ],
+    [
+      'text_to_music',
+      'assets/songs/a.mp3',
+      { success: true, music: { title: 'song', audioUrl: 'https://example.invalid/music.mp3' } },
+    ],
+    [
+      'query_video_task',
+      'assets/movies/a.mp4',
+      { task_id: '123', status: 'succeeded', cdn_url: 'https://example.invalid/a.mp4' },
+    ],
+  ] as const) {
+    const result = await makerLibrary().saveWorkspaceResult({
+      targetDir,
+      toolName,
+      destination,
+      fetchImpl: async () => new Response('sample'),
+      result: { content: [{ type: 'text', text: JSON.stringify(payload) }] },
+    })
+    assert.ok(result.content[0]!.text.includes(destination), result.content[0]!.text)
+    assert.equal(SdkSource.read(join(root, destination)), 'sample')
+  }
+  assert.ok(!existsSync(targetDir))
+  assert.ok(!existsSync(join(root, 'assets/audio')))
+  assert.ok(!existsSync(join(root, 'assets/video')))
+})
+
+test('Maker CLI renders nested MCP text, paths and errors without serializing the envelope', async (t) => {
+  const lib = { ...makerLibrary() }
+  const command = new MakerCommand(
+    {
+      async run() {
+        return 0
+      },
+    },
+    () => lib,
+  )
+  t.mock.method(MakerProject, 'boundApp', () => 'game')
+  const stdout: string[] = []
+  const stderr: string[] = []
+  t.mock.method(console, 'log', (line: string) => stdout.push(line))
+  t.mock.method(console, 'error', (line: string) => stderr.push(line))
+  const file = 'C:\\new\\test\\图片.png'
+  const success = {
+    content: [
+      { type: 'text', text: '任务完成' },
+      {
+        type: 'text',
+        text: JSON.stringify(
+          JSON.stringify({
+            task_id: '00045',
+            files: [file],
+            output: JSON.stringify({ message: '第一行\n第二行' }),
+          }),
+        ),
+      },
+      { type: 'text', text: '[info] ' + file },
+    ],
+  }
+  const service = t.mock.method(lib, 'workspaceTool', async () => success)
+  const query = () => command.run(['video', 'query', '--task-id', '00045'])
+  assert.equal(await query(), 0)
+  const report = stdout.pop()!
+  for (const part of ['任务完成', '任务  00045', file, '第一行\n第二行', '[info] ' + file])
+    assert.ok(report.includes(part), report)
+  assert.ok(!report.includes('content') && !report.includes('task_id'))
+  service.mock.mockImplementationOnce(async () => ({
+    isError: true,
+    content: [
+      { type: 'text', text: 'MCP error: ' + JSON.stringify({ error: '提交失败\n请检查' }) },
+    ],
+  }))
+  assert.equal(await command.run(['feedback']), 1)
+  assert.equal(stderr.pop(), '提交失败\n请检查')
+  assert.equal(stdout.length, 0)
+  service.mock.mockImplementationOnce(async () => ({
+    content: [],
+    structuredContent: { task_id: '007' },
+  }))
+  assert.equal(await query(), 0)
+  assert.equal(
+    stdout.pop(),
+    '任务  007\n至少等待 120 秒再查询  maker-ts maker video query --task-id 007',
+  )
+  service.mock.mockImplementationOnce(async () => ({
+    content: [
+      { type: 'text', text: '已生成' },
+      { type: 'text', text: '{"task_id":"009"}' },
+    ],
+    structuredContent: { results: [{ task_id: '009' }, { localPath: file }] },
+  }))
+  assert.equal(await query(), 0)
+  const mixed = stdout.pop()!
+  assert.ok(mixed.includes(file) && mixed.split('任务  009').length === 2, mixed)
+  service.mock.mockImplementationOnce(async () => {
+    throw new Error(JSON.stringify({ message: '输入有误' }))
+  })
+  assert.equal(
+    await command.run([
+      'image',
+      'generate',
+      '--prompt',
+      '金币',
+      '--name',
+      'coin',
+      '--size',
+      '64x64',
+    ]),
+    1,
+  )
+  assert.equal(stderr.pop(), 'message: 输入有误')
 })
 
 test('Maker workbench uses the selected TS root, gates side effects on build, and preserves task parameters', async (t) => {
@@ -932,44 +1403,58 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     return result.stdout + result.stderr
   }
   assert.ok(invoke(['help']).includes('image generate'))
-  const diagnosis = JSON.parse(invoke(['doctor']))
-  assert.equal(
-    diagnosis.version,
-    JSON.parse(SdkSource.read('package.json')).dependencies['@taptap/maker'],
-  )
-  assert.equal(diagnosis.bound, false)
-  assert.equal(diagnosis.workspace, cwd)
-  assert.equal(diagnosis.health.canBuild, true)
+  const diagnosis = invoke(['doctor'])
+  const version = JSON.parse(SdkSource.read('package.json')).dependencies['@taptap/maker']
+  for (const item of ['Maker ' + version, '未绑定', cwd, '构建可用'])
+    assert.ok(diagnosis.includes(item), diagnosis)
+  assert.ok(!existsSync(join(cwd, '.github/workflows/check.yml')))
   assert.ok(invoke(['ui', 'capabilities'], 2).includes('未知命令'))
   assert.ok(invoke(['init'], 2).includes('未知命令'))
   const embedded = SdkSource.read('templates/game/.maker/vendor/maker.bundle')
   for (const removed of [
+    'python setup',
+    'python/setup',
+    'import sysconfig',
+    'import zipfile',
+    'maker-resource-meta-',
+    'from meta_generator import',
+    'project_builder.py',
+    'Fast-forwarding Maker project from',
+    'Fetching cloud workspace commit',
+    'committing cloud changes',
     '__maker-proxy',
     'taptap-maker-tool-call-forwarder',
     'taptap-maker-build-forwarder',
     'taptap-maker-runtime-log-forwarder',
   ])
     assert.ok(!embedded.includes(removed), removed)
-  const schema = JSON.parse(invoke(['image', 'generate', '--help']))
-  assert.ok(schema.required.includes('prompt'))
-  assert.equal(schema.properties.target_dir, undefined)
+  const usage = invoke(['image', 'generate', '--help'])
+  assert.ok(usage.includes('--prompt <描述>') && usage.includes('--output'))
+  assert.ok(!usage.includes('target_dir'))
   put('maker.json', JSON.stringify({ appId: 'sample' }))
   put('build-artifacts/.maker-mcp/config.json', JSON.stringify({ project_id: 'sample' }))
   put('assets/data/name.txt', 'coin')
   put('assets/data/name.json', '{}')
-  const generated = JSON.parse(invoke(['meta', 'assets/data/name.txt']))
-  assert.equal(generated.results.length, 2)
-  const asset = JSON.parse(SdkSource.read(join(cwd, 'assets/data/name.txt.meta')))
-  const config = JSON.parse(SdkSource.read(join(cwd, 'assets/data/name.json.meta')))
-  assert.equal(asset.config, config.uuid)
-  assert.equal(asset.uuid.length, 24)
-  put('request.json', JSON.stringify({ paths: ['assets/data/name.txt'] }))
-  const preserved = JSON.parse(invoke(['meta', '--input-file', 'request.json']))
-  assert.equal(preserved.results[0].status, 'preserved')
-  assert.equal(preserved.results[0].uuid, asset.uuid)
-  assert.ok(invoke(['meta', '../outside'], 1).includes('资源路径'))
-  assert.ok(invoke(['meta', 'assets/data/name.txt', '--target-dir=..'], 1).includes('工作区指定'))
-  assert.ok(invoke(['image', 'generate', '--input', '{"target_dir":".."}'], 1).includes('绑定指定'))
+  assert.ok(invoke(['meta', 'assets/data/name.txt'], 2).includes('未知命令'))
+  put('assets/data/pair.txt', 'paired')
+  put('assets/data/pair.xml', '<root/>')
+  put('assets/data/pair.json', '{}')
+  put('assets/data/readme.md', 'documentation')
+  assert.ok(
+    invoke(
+      [
+        'image',
+        'generate',
+        '--prompt',
+        'x',
+        '--size',
+        '32x32',
+        '--output',
+        'build-artifacts/assets/x.png',
+      ],
+      1,
+    ).includes('assets/'),
+  )
   const library = makerLibrary()
   put('assets/ui/source.png', 'source')
   put('build-artifacts/assets/ui/source.png', 'stale')
@@ -986,6 +1471,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   const saved = await library.saveWorkspaceResult({
     targetDir: target,
     toolName: 'generate_image',
+    destination: 'assets/ui/generated/coin.png',
     result: {
       content: [
         { type: 'text', text: JSON.stringify({ success: true, name: 'coin', previewUrl: data }) },
@@ -993,7 +1479,15 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     },
   })
   const image = JSON.parse(saved.content[0]!.text)
+  assert.equal(image.localPath, 'assets/ui/generated/coin.png')
   assert.equal(image.absolutePath, join(cwd, image.localPath))
+  assert.equal(existsSync(image.absolutePath + '.meta'), false)
+  const reuse = await library.prepareWorkspaceArgs({
+    toolName: 'edit_image',
+    targetDir: target,
+    args: { image: image.localPath },
+  })
+  assert.equal(reuse.image, data)
   assert.equal(SdkSource.read(image.absolutePath), 'source')
   assert.ok(existsSync(join(cwd, '.maker/assets/generated-assets.json')))
   assert.equal(existsSync(join(target, image.localPath)), false)
@@ -1044,6 +1538,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     }),
   )
   put('build-artifacts/.project/settings.json', '{}')
+  put('build-artifacts/assets/ui/panel.ui.json', '{}')
   const projected = build('build')
   assert.equal(projected.status, 0, projected.stderr)
   AuthorWorkspace.assertCompiled(cwd)
@@ -1055,14 +1550,97 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     JSON.parse(SdkSource.read(join(target, '.project/resources.json'))).groups.extra,
     ['data/name.txt'],
   )
-  assert.deepEqual(JSON.parse(SdkSource.read(join(target, 'assets/data/name.txt.meta'))), asset)
+  const metadata = (file: string) => JSON.parse(SdkSource.read(join(target, file + '.meta')))
+  const asset = metadata('assets/data/name.txt')
+  assert.equal(asset.uuid.length, 24)
+  assert.equal(asset.config, metadata('assets/data/name.json').uuid)
+  assert.equal(metadata('assets/data/pair.txt').config, metadata('assets/data/pair.xml').uuid)
+  assert.equal(metadata('assets/ui/panel.ui.json').path_refs, true)
+  assert.equal(metadata('scripts/main.lua').path_refs, true)
+  assert.equal(existsSync(join(target, 'assets/data/readme.md.meta')), false)
+  assert.equal(existsSync(join(target, 'scripts/main.lua.map.meta')), false)
+  assert.ok(
+    !readdirSync(join(cwd, 'assets'), { recursive: true, encoding: 'utf8' }).some((p) =>
+      p.endsWith('.meta'),
+    ),
+  )
+  put(
+    'build-artifacts/assets/data/name.txt.meta',
+    JSON.stringify({ uuid: asset.uuid, config: 'stale' }),
+  )
+  put('build-artifacts/assets/data/pair.xml.meta', '{')
+  put('build-artifacts/assets/ui/source.png.meta', '{"group":"ui"}')
+  const corrected = build('build')
+  assert.equal(corrected.status, 0, corrected.stderr)
+  assert.deepEqual(metadata('assets/data/name.txt'), asset)
+  assert.equal(metadata('assets/data/pair.xml').uuid.length, 24)
+  assert.equal(metadata('assets/data/pair.txt').config, metadata('assets/data/pair.xml').uuid)
+  assert.equal(metadata('assets/ui/source.png').group, 'ui')
   assert.ok(!SdkSource.read(join(cwd, '.maker/types/maker-resources.d.ts')).includes('$meta'))
+  // 使用本次构建的真实产物以及本地裸仓库验证分叉和拒推。
+  const remote = join(cwd, '.tmp/remote.git')
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-C', target, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
+  const head = () => git('rev-parse', 'HEAD')
+  const base = head()
+  git('init', '--quiet', '--bare', '--initial-branch=main', remote)
+  git('remote', 'set-url', 'origin', remote)
+  const cloud = git(
+    '-c',
+    'user.name=Maker',
+    '-c',
+    'user.email=maker@example.com',
+    'commit-tree',
+    'HEAD^{tree}',
+    '-p',
+    base,
+    '-m',
+    'cloud',
+  )
+  git('push', '--quiet', 'origin', cloud + ':refs/heads/main')
+  const submit = () => library.submitWorkspace(target, { message: 'deliver' })
+  const delivered = await submit()
+  assert.ok(delivered.pushed, delivered.failure?.message)
+  assert.equal(git('show', '-s', '--format=%P', 'HEAD'), base)
+  assert.equal(git('-C', remote, 'rev-parse', 'main'), head())
+  const committed = head()
+  assert.ok((await submit()).pushed)
+  assert.equal(head(), committed)
+  const script = JSON.parse(git('show', 'HEAD:scripts/main.lua.meta'))
+  assert.equal(script.path_refs, true)
+  assert.equal(JSON.parse(git('show', 'HEAD:assets/ui/panel.ui.json.meta')).path_refs, true)
+  assert.equal(script.uuid.length, 24)
+  assert.equal(JSON.parse(git('show', 'HEAD:assets/data/name.txt.meta')).uuid, asset.uuid)
+  assert.equal(JSON.parse(git('show', 'HEAD:assets/ui/source.png.meta')).uuid.length, 24)
+  put('build-artifacts/assets/data/name.txt.meta', JSON.stringify({ uuid: script.uuid }))
+  const invalid = build('build')
+  assert.equal(invalid.status, 1)
+  assert.ok(invalid.stderr.includes('重复的资源 UUID'), invalid.stderr)
+  assert.equal(head(), committed)
+  assert.equal(git('diff', '--cached', '--name-only'), '')
+  put('build-artifacts/assets/data/name.txt.meta', JSON.stringify(asset, null, 2))
+  const hook = join(remote, 'hooks/pre-receive')
+  writeFileSync(hook, '#!/bin/sh\necho "Working directory has unstaged changes" >&2\nexit 1\n', {
+    mode: 0o755,
+  })
+  put('build-artifacts/assets/data/name.txt', 'new')
+  const rejected = await submit()
+  assert.equal(
+    rejected.failure?.classification,
+    'cloud_workspace_blocked',
+    rejected.failure?.message,
+  )
+  assert.ok(rejected.committed && !rejected.pushed)
+  assert.notEqual(head(), committed)
+  assert.equal(git('-C', remote, 'rev-parse', 'main'), committed)
+  assert.equal(git('show', 'HEAD:assets/data/name.txt'), 'new')
+  assert.equal(JSON.parse(git('show', 'HEAD:scripts/main.lua.meta')).uuid, script.uuid)
   put('src/main.ts', 'export const failure: number = "bad"')
   assert.ok(invoke(['submit'], 1).includes('main.ts'))
   assert.ok(invoke(['qrcode'], 1).includes('main.ts'))
   assert.ok(invoke(['runtime', 'refresh'], 1).includes('main.ts'))
   put('maker.json', JSON.stringify({ appId: 'different' }))
-  assert.ok(invoke(['meta', 'assets/data/name.txt'], 1).includes('不一致'))
+  assert.ok(invoke(['ads'], 1).includes('不一致'))
 })
 
 test('Maker UI declarations type-check nested static TSX authoring', () => {

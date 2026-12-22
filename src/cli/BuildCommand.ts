@@ -1,4 +1,5 @@
 import type { Project } from '../inspection/CheckService.ts'
+import type ts from 'typescript'
 import { Option, Result } from 'effect'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
@@ -9,10 +10,12 @@ import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
 import { OutputConflict, StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { readdirSync, type Dirent } from 'node:fs'
+import { readdirSync, readFileSync, existsSync, type Dirent } from 'node:fs'
+import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
 import { dirname, resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
+import { TextOverflow } from '../inspection/rules/TextOverflow.ts'
 
 interface PreparedBuild {
   readonly project: AuthorProject
@@ -35,11 +38,17 @@ export class BuildCommand {
   }
 
   // @need implementation: impl-author-flow
-  private analyze(): Result.Result<PreparedBuild, Diagnostic> {
+  private analyze(
+    scenario: string = '',
+    persist: boolean = true,
+  ): Result.Result<PreparedBuild, Diagnostic> {
     try {
-      const project: AuthorProject = new AuthorProject(resolve(this.projectRoot, 'tsconfig.json'))
+      const project: AuthorProject = new AuthorProject(
+        resolve(this.projectRoot, 'tsconfig.json'),
+        scenario,
+      )
       const resources: StaticResources = new StaticResources(project)
-      resources.synchronize()
+      resources.synchronize(persist)
       return Result.succeed({
         project,
         resources,
@@ -72,6 +81,67 @@ export class BuildCommand {
     const layouts: UiTsxCompiler = new UiTsxCompiler()
     const ui: UiTsxResult = layouts.compileProgram(project, result.program, resources)
     return { result, layouts, ui }
+  }
+  private layoutDiagnostics(project: AuthorProject): string[] {
+    const diagnostics: string[] = []
+    for (const file of project.inputs(true)) {
+      const source: ts.SourceFile = project.page(file)
+      for (const finding of TextOverflow.check(source)) {
+        const position: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
+          finding.site.getStart(source),
+        )
+        diagnostics.push(
+          relative(this.projectRoot, file) +
+            ':' +
+            String(position.line + 1) +
+            ':' +
+            String(position.character + 1) +
+            ' ' +
+            finding.rule +
+            ' ' +
+            finding.message,
+        )
+      }
+    }
+    return diagnostics
+  }
+  // @need implementation: impl-case-run
+  /** @throws {AssetError} 测试编译错误包含源码位置，不产生可运行结果。 */
+  public async validation(scenario: string): Promise<ReadonlyMap<string, Uint8Array>> {
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze(scenario, false)
+    if (Result.isFailure(analysis))
+      throw new AssetError(analysis.failure.file, analysis.failure.message)
+    const { project, resources, compilation }: PreparedBuild = analysis.success
+    if (compilation.errors.length === 0) await resources.build.encode(false)
+    const { result, ui }: AuthorAnalysis = this.compile(analysis.success)
+    const diagnostics: string[] = [
+      ...result.diagnostics,
+      ...ui.diagnostics,
+      ...this.layoutDiagnostics(project),
+    ]
+    if (diagnostics.length > 0) throw new AssetError('验收编译', diagnostics.join('\n'))
+    const files: Map<string, Uint8Array> = new Map()
+    for (const output of [...result.files, ...result.sourceMaps, ...ui.files])
+      files.set(
+        relative(project.target, output.path).replaceAll('\\', '/'),
+        Buffer.from(output.contents),
+      )
+    for (const [file, contents] of resources.configuration.documents(resources.build.groups))
+      files.set('.project/' + file, Buffer.from(contents))
+    for (const voice of MakerConfiguration.voices) {
+      const input: string = resolve(this.projectRoot, '.project', voice)
+      if (existsSync(input)) files.set('.project/' + voice, readFileSync(input))
+    }
+    for (const [source, target] of resources.build.outputs) {
+      const encoded: Option.Option<Buffer> = Option.fromUndefinedOr(
+        resources.build.buffers.get(source),
+      )
+      files.set(
+        'assets/' + target,
+        Option.isSome(encoded) ? encoded.value : readFileSync(resources.build.input(source)),
+      )
+    }
+    return files
   }
   public read(): Project {
     const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
@@ -134,8 +204,13 @@ export class BuildCommand {
       return 1
     const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.success)
     if (args[0] === 'build') this.reportIndependentLua(project, result)
-    if (result.diagnostics.length > 0 || ui.diagnostics.length > 0) {
-      for (const diagnostic of [...result.diagnostics, ...ui.diagnostics]) console.error(diagnostic)
+    const diagnostics: string[] = [
+      ...result.diagnostics,
+      ...ui.diagnostics,
+      ...this.layoutDiagnostics(project),
+    ]
+    if (diagnostics.length > 0) {
+      for (const diagnostic of diagnostics) console.error(diagnostic)
       return 1
     }
     if (args[0] === 'typecheck') return 0

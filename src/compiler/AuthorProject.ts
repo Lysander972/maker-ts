@@ -17,7 +17,11 @@ export class AuthorProject {
       existsSync(resolve(directory, '.maker/ai-dev-kit-version.json'))
     )
   }
+  // @need implementation: impl-case-run
   public readonly target: string
+  public readonly base: string
+  public readonly virtualSources: Map<string, ts.SourceFile> = new Map()
+  public readonly entry: string
   public readonly config: ts.ParsedCommandLine
   public readonly root: string
   private readonly pages: Map<string, ts.SourceFile> = new Map()
@@ -37,8 +41,12 @@ export class AuthorProject {
   }
   private readonly system: ts.System = ts.sys
   /** @fallback 未指定 rootDir 时，以配置文件所在目录为源码根目录。 */
-  public constructor(configFile: string) {
+  public constructor(
+    configFile: string,
+    public readonly scenario: string = '',
+  ) {
     const base: string = dirname(resolve(configFile))
+    this.base = base
     this.target = resolve(base, 'build-artifacts')
     const source: ts.JsonSourceFile = ts.readJsonConfigFile(
       resolve(configFile),
@@ -70,6 +78,8 @@ export class AuthorProject {
       base,
       Option.getOrElse(Option.fromUndefinedOr(this.config.options.rootDir), (): string => '.'),
     )
+    this.entry =
+      scenario === '' ? resolve(this.root, 'main.ts') : resolve(base, 'test', scenario + '.ts')
   }
   public outside(directory: string, file: string): boolean {
     const path: string = relative(directory, file)
@@ -89,17 +99,24 @@ export class AuthorProject {
       this.outside(this.target, file)
     return {
       ...host,
-      fileExists: (file: string): boolean => allowed(file) && host.fileExists(file),
+      fileExists: (file: string): boolean =>
+        allowed(file) && (this.virtualSources.has(resolve(file)) || host.fileExists(file)),
       readFile: (file: string): ReturnType<ts.CompilerHost['readFile']> =>
-        allowed(file) ? host.readFile(file) : undefined,
+        this.virtualSources.has(resolve(file))
+          ? this.virtualSources.get(resolve(file))?.text
+          : allowed(file)
+            ? host.readFile(file)
+            : undefined,
       getSourceFile: (
         ...[file, version]: Parameters<ts.CompilerHost['getSourceFile']>
       ): ReturnType<ts.CompilerHost['getSourceFile']> =>
-        allowed(file)
-          ? file.endsWith('.tsx')
-            ? this.page(file)
-            : host.getSourceFile(file, version)
-          : undefined,
+        this.virtualSources.has(resolve(file))
+          ? this.virtualSources.get(resolve(file))
+          : allowed(file)
+            ? file.endsWith('.tsx')
+              ? this.page(file)
+              : host.getSourceFile(file, version)
+            : undefined,
     }
   }
 }

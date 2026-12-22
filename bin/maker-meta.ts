@@ -1,16 +1,25 @@
 import { createHash, randomInt } from 'node:crypto'
-import {
-  existsSync,
-  lstatSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-  copyFileSync,
-} from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, extname } from 'node:path'
 
 // @need implementation: impl-maker-workspace-commands
-// 0.0.47 内置 ProjectBuilder 只提供解释器实现。保持资源 ID 的版本、字段与关联规则。
+// 为避免技术栈分叉，按 Maker 0.0.47 的资源规则做受控重复实现。
+// UUID v1 使用 26 位随机数、作者和项目摘要及 6 字节毫秒时间。
+export function resourceUuid(author: string, game: string, random: number, time: number): string {
+  const header = Buffer.alloc(4)
+  header.writeUInt32BE(random * 8 + 1)
+  const seed = Buffer.from('5a3c9f1e7b2d8a4f6c1a9e3b5d2f0100000000', 'hex')
+  seed.writeUInt32BE(random, 15)
+  const mask = createHash('sha256').update(seed).digest()
+  const payload = Buffer.concat([
+    ...[author, game].map((value) => createHash('sha256').update(value).digest().subarray(0, 4)),
+    Buffer.alloc(6),
+  ])
+  payload.writeUIntBE(time, 8, 6)
+  for (let i = 0; i < payload.length; i++) payload[i] = payload[i]! ^ mask[i]!
+  return Buffer.concat([header, payload]).toString('base64url')
+}
+
 export class MakerMetadata {
   private static readonly ignored = new Set([
     '.meta',
@@ -109,38 +118,35 @@ export class MakerMetadata {
   private readonly files = new Set<string>()
   private readonly skipped = new Set<string>()
   private readonly ids = new Map<string, string>()
-  private readonly identity: Buffer
+  private readonly author: string
+  private readonly game: string
+  private readonly known = new Set<string>()
+  private readonly existing = new Map<string, Record<string, unknown>>()
 
   public constructor(root: string) {
     this.root = root
-    const configuration = join(root, 'build-artifacts/.project/project.json')
+    const configuration = join(root, '.project/project.json')
     if (!existsSync(configuration))
       throw new Error(
         '缺少平台项目资料，请在 TS 游戏工作区运行 maker-ts init 恢复 config/project.ts',
       )
-    const project = JSON.parse(readFileSync(configuration, 'utf8'))
-    const author = project.author?.id
-    const game = project.id || project.project_id
+    const data = JSON.parse(readFileSync(configuration, 'utf8'))
+    const author = data.author?.id
+    const game = data.id || data.project_id
     if (typeof author !== 'string' || !author.trim() || typeof game !== 'string' || !game.trim())
       throw new Error(
         'config/project.ts 缺少平台分配的 author.id 和 project_id，请在游戏根目录运行 maker-ts init 同步项目资料',
       )
-    this.identity = Buffer.concat(
-      [author, game].map((value) => createHash('sha256').update(value).digest().subarray(0, 4)),
-    )
+    this.author = author
+    this.game = game
   }
 
   private uuid(): string {
-    const random = randomInt(2 ** 26)
-    const header = Buffer.alloc(4)
-    header.writeUInt32BE(random * 8 + 1)
-    const seed = Buffer.from('5a3c9f1e7b2d8a4f6c1a9e3b5d2f0100000000', 'hex')
-    seed.writeUInt32BE(random, 15)
-    const mask = createHash('sha256').update(seed).digest()
-    const payload = Buffer.concat([this.identity, Buffer.alloc(6)])
-    payload.writeUIntBE(Date.now(), 8, 6)
-    for (let i = 0; i < payload.length; i++) payload[i] = payload[i]! ^ mask[i]!
-    return Buffer.concat([header, payload]).toString('base64url')
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const id = resourceUuid(this.author, this.game, randomInt(2 ** 26), Date.now())
+      if (!this.known.has(id)) return id
+    }
+    throw new Error('生成资源 UUID 时发生重复')
   }
 
   private collect(name: string): void {
@@ -152,16 +158,15 @@ export class MakerMetadata {
         if (!child.startsWith('.') && !MakerMetadata.excluded.has(child))
           this.collect(name + '/' + child)
     } else if (stat.isFile()) {
-      if (MakerMetadata.ignored.has(extname(name).toLowerCase())) this.skipped.add(name)
+      if (name.endsWith('.lua.map') || MakerMetadata.ignored.has(extname(name).toLowerCase()))
+        this.skipped.add(name)
       else this.files.add(name)
-      if (this.files.size + this.skipped.size > 5000) throw new Error('一次最多处理 5000 个文件')
+      if (this.files.size > 5000) throw new Error('一次最多处理 5000 个资源')
     } else throw new Error('不是普通资源文件 ' + name)
   }
 
   public generate(paths: string[]) {
     for (const name of paths) {
-      if (name !== 'assets' && !name.startsWith('assets/'))
-        throw new Error('资源路径必须位于 assets/ ' + name)
       let parent = this.root
       for (const part of name.split('/')) {
         if (
@@ -177,58 +182,75 @@ export class MakerMetadata {
       }
       this.collect(name)
     }
-    const associated = new Map<string, string>()
-    const existing = new Set<string>()
-    const known = new Set<string>()
-    for (const file of this.files) {
-      const meta = join(this.root, file + '.meta')
-      // 旧工程已有的 UUID 由 Maker 分配，首次处理对应源资源时沿用。
-      const previous = join(this.root, 'build-artifacts', file + '.meta')
-      if (!existsSync(meta) && existsSync(previous) && lstatSync(previous).isFile())
-        copyFileSync(previous, meta)
-      if (existsSync(meta)) {
-        if (!lstatSync(meta).isFile()) throw new Error('无效的元数据路径 ' + meta)
-        const id = JSON.parse(readFileSync(meta, 'utf8')).uuid
-        if (
-          typeof id !== 'string' ||
-          id.length !== 24 ||
-          Buffer.from(id, 'base64url').toString('base64url') !== id ||
-          known.has(id)
-        )
-          throw new Error('无效或重复的资源 UUID ' + file)
-        known.add(id)
-        existing.add(file)
-        this.ids.set(file, id)
+    // 校验请求范围内的已有文件，再生成新文件。关联配置与资源共享 UUID 生成器。
+    for (const file of this.files) this.readExisting(file)
+    for (const file of this.files) if (!this.ids.has(file)) this.record(file, this.uuid())
+    const repaired = new Set<string>()
+    for (const [file, uuid] of this.ids) {
+      const suffix = extname(file).toLowerCase()
+      const previous = this.existing.get(file)
+      const data: Record<string, unknown> = { ...previous, uuid }
+      if (MakerMetadata.scanned.has(suffix)) data.path_refs = true
+      // 官方关联规则优先同名 XML，其次 JSON。
+      if (suffix !== '.xml' && suffix !== '.json') {
+        const stem = file.slice(0, file.length - suffix.length)
+        const config = this.ids.get(stem + '.xml') || this.ids.get(stem + '.json')
+        if (config) data.config = config
+        else delete data.config
+      }
+      if (
+        previous &&
+        previous.uuid === uuid &&
+        previous.config === data.config &&
+        previous.path_refs === data.path_refs
+      )
         continue
-      }
-      this.ids.set(file, this.uuid())
-      const ext = extname(file)
-      if (['.json', '.xml'].includes(ext.toLowerCase())) continue
-      for (const suffix of ['.xml', '.json']) {
-        const config = file.slice(0, file.length - ext.length) + suffix
-        const absolute = join(this.root, config)
-        if (!existsSync(absolute)) continue
-        if (!lstatSync(absolute).isFile()) throw new Error('无效的关联配置 ' + config)
-        this.files.add(config)
-        associated.set(file, config)
-        break
-      }
+      if (previous) repaired.add(file)
+      writeFileSync(join(this.root, file + '.meta'), JSON.stringify(data, null, 2), {
+        flag: previous ? 'w' : 'wx',
+      })
     }
     const results: { path: string; status: string; metaPath?: string; uuid?: string }[] = []
-    for (const [path, uuid] of this.ids) {
-      const metaPath = path + '.meta'
-      const config = associated.get(path)
-      if (!existing.has(path)) {
-        const data = {
-          uuid,
-          ...(config ? { config: this.ids.get(config) } : {}),
-          ...(MakerMetadata.scanned.has(extname(path).toLowerCase()) ? { path_refs: true } : {}),
-        }
-        writeFileSync(join(this.root, metaPath), JSON.stringify(data, null, 2), { flag: 'wx' })
-      }
-      results.push({ path, status: existing.has(path) ? 'preserved' : 'generated', metaPath, uuid })
-    }
+    for (const [path, uuid] of this.ids)
+      results.push({
+        path,
+        status: repaired.has(path)
+          ? 'repaired'
+          : this.existing.has(path)
+            ? 'preserved'
+            : 'generated',
+        metaPath: path + '.meta',
+        uuid,
+      })
     for (const path of this.skipped) results.push({ path, status: 'skipped' })
     return { success: true, projectPath: this.root, results }
+  }
+  private record(file: string, id: string): void {
+    if (this.known.has(id)) throw new Error('重复的资源 UUID ' + file)
+    this.known.add(id)
+    this.ids.set(file, id)
+  }
+
+  private readExisting(file: string): void {
+    const meta = join(this.root, file + '.meta')
+    if (!existsSync(meta)) return
+    if (!lstatSync(meta).isFile()) throw new Error('无效的元数据路径 ' + meta)
+    // 仅修复编译产物。损坏的旁文件可由本次构建重建，合法扩展字段继续保留。
+    const content = readFileSync(meta, 'utf8')
+    let data: Record<string, unknown> = {}
+    try {
+      const parsed = JSON.parse(content)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error
+    }
+    this.existing.set(file, data)
+    const id = data.uuid
+    if (
+      typeof id === 'string' &&
+      id.length === 24 &&
+      Buffer.from(id, 'base64url').toString('base64url') === id
+    )
+      this.record(file, id)
   }
 }

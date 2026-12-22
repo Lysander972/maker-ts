@@ -1,44 +1,37 @@
 import { makerLibrary, type WorkbenchTask, type TaskResult, type PreviewOwner } from './library.ts'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { RuntimeStack } from './stack.ts'
+import { makerText } from './output.ts'
+
+import { parseOptions, option, number, flag, choices, type Fields, type Values } from './options.ts'
+import { services, serviceInput, serviceMessage, type Service } from './services.ts'
+import { apps, characters, cloudLog, runtime, serviceReceipt } from './receipts.ts'
 
 // @need implementation: impl-maker-command-selection
 // @need implementation: impl-maker-workspace-commands
 interface Invocation {
-  args: string[]
   root: string
-  payload?: Record<string, unknown>
+  payload: Values
   target?: string
   task?: WorkbenchTask
   owner?: PreviewOwner
 }
-
 interface Command {
-  usage: string
+  about: string
+  guide?: readonly string[]
+  fields: Fields
+  example?: string
   bound?: boolean
   build?: boolean
   configuration?: boolean
   workbench?: string
-  tool?: string
   execute(input: Invocation): Promise<TaskResult>
 }
-
 const result = (code: number): TaskResult => ({ ok: code === 0, code })
-const managed = new Set([
-  'target_dir',
-  'app_id',
-  'build_trigger',
-  'standalone',
-  'scriptsPath',
-  'files',
-])
-const workspace =
-  '在 TS 游戏工作区根目录运行。maker-ts 自动处理项目绑定和产物目录，文件路径相对游戏根目录。'
-
 export class MakerCommand {
   private readonly project: { run(args: string[], directory?: string): Promise<number> }
   private readonly library: typeof makerLibrary
@@ -48,71 +41,93 @@ export class MakerCommand {
     this.library = library
     this.project = project
     this.commands.set('login', {
-      usage: '--pat-stdin',
-      execute: async ({ args }) => {
-        if (args.length !== 1 || args[0] !== '--pat-stdin')
-          throw new Error('用法 maker-ts maker login --pat-stdin')
+      about: '从标准输入读取 Maker 个人访问令牌。',
+      fields: { 'pat-stdin': option('', '从标准输入读取 PAT', { required: true }) },
+      execute: async () => {
         const lib = this.library()
-        await lib.runPatSet(lib.parseArgs(['login', ...args]), { json: true })
-        return result(0)
+        await lib.runPatSet(lib.parseArgs(['login', '--pat-stdin']), { json: true, silent: true })
+        return { ok: true, summary: 'Maker 登录成功' }
       },
     })
     this.commands.set('doctor', {
-      usage: '',
+      about: '查看当前工作区的绑定、项目诊断和引擎状态。',
+      guide: [
+        '开始或恢复工作时先核对当前项目。未绑定时可用 maker-ts maker apps 查询项目，再用 maker-ts init 绑定。',
+      ],
+      fields: {},
       execute: async () => this.status(),
     })
-    for (const action of ['status', 'install', 'update', 'start', 'refresh', 'stop', 'logs']) {
-      const selectable = ['start', 'install', 'update'].includes(action)
+    const target = choices('desktop web', '运行目标，默认 desktop')
+    for (const [action, about, fields, guide] of [
+      ['status', '查看引擎安装和会话状态。', {}],
+      ['install', '安装引擎。', { target }, ['首次安装需要下载引擎，确认允许下载后再运行。']],
+      ['update', '更新引擎。', { target }],
+      [
+        'start',
+        '构建后开始本地试玩。',
+        { target, auth: choices('guest player', '游客或玩家身份') },
+        [
+          '先用 maker-ts maker runtime status 核对引擎和会话。多人服务端改动需另行提交。',
+          '启动后检查实际玩法和日志。用 maker-ts maker runtime logs 查看报错位置。',
+        ],
+      ],
+      ['refresh', '重新构建并刷新试玩。', {}, ['仅用于正在运行的试玩。重启引擎会重置试玩进度。']],
+      ['stop', '停止当前试玩。', {}],
+      ['logs', '查看最新运行日志和对应的 TS 位置。', {}],
+    ] as const)
       this.commands.set('runtime ' + action, {
-        usage: selectable
-          ? '[--target desktop|web]' + (action === 'start' ? ' [--auth guest|player]' : '')
-          : '',
-        workbench: 'preview.' + action,
+        about,
+        fields,
+        ...(guide && { guide }),
         build: action === 'start' || action === 'refresh',
+        workbench: 'preview.' + action,
         execute: (input) => this.runtime(action, input),
       })
-    }
-    for (const [name, tool, workbench] of [
-      ['submit', 'maker_build_current_directory', 'build'],
-      ['meta', 'generate_resource_meta'],
-      ['image generate', 'generate_image'],
-      ['image edit', 'edit_image'],
-      ['model', 'create_3d_asset'],
-      ['music', 'text_to_music'],
-      ['video create', 'create_video_task'],
-      ['video query', 'query_video_task'],
-      ['sound generate', 'text_to_sound_effect'],
-      ['dialogue', 'text_to_dialogue'],
-      ['voice audition', 'audition_voices_for_character'],
-      ['voice confirm', 'confirm_character_voice'],
-      ['qrcode', 'generate_test_qrcode', 'qrcode'],
-      ['whitelist', 'add_test_whitelist'],
-      ['ads', 'get_ad_config'],
-      ['feedback', 'get_debug_feedbacks'],
-    ] as const)
-      this.commands.set(name, {
-        usage: (name === 'meta' ? '路径... | ' : '') + '[--input JSON | --input-file 文件]',
+    for (const service of services)
+      this.commands.set(service.name, {
+        ...service,
+        guide: [...service.guide, '请求中断时先核对远端结果、任务状态和用量，避免重复请求。'],
         bound: true,
-        build: name === 'submit' || name === 'qrcode',
-        configuration: name === 'meta' || name === 'ads' || name === 'whitelist',
-        tool,
-        ...(workbench ? { workbench } : {}),
-        execute: (input) => this.service(tool, input),
+        execute: (input) => this.service(service, input),
       })
-    for (const [name, usage, bound] of [
-      ['apps', '[--all]', false],
-      ['canvas audio-characters', '[--q 名称] [--with-lines]', true],
+    for (const [name, about, fields, render] of [
+      ['apps', '列出可绑定项目的名称和 ID。', { all: flag('显示全部项目') }, apps],
+      [
+        'canvas audio-characters',
+        '试音、确认音色和合成对白前用 --q 核对角色与音色绑定。重名时改用角色 ID。',
+        { q: option('名称或 ID', '精确查找角色'), 'with-lines': flag('附带角色台词') },
+        characters,
+      ],
       [
         'logs watch',
-        '[--interval 时长] [--timeout-ms 毫秒] [--max-polls 次数] [--max-consecutive-failures 次数] [--limit 条数] [--reset]',
-        true,
+        '持续拉取当前游戏的云端日志。',
+        {
+          interval: option('时长', '轮询间隔，默认 5s'),
+          'timeout-ms': number('毫秒', '单次请求超时'),
+          'max-polls': number('次数', '最大轮询次数'),
+          'max-consecutive-failures': number('次数', '连续失败上限'),
+          limit: number('条数', '每次拉取上限'),
+          reset: flag('清空本地日志后重新拉取'),
+        },
+        cloudLog,
       ],
     ] as const)
       this.commands.set(name, {
-        usage,
-        bound,
+        about,
+        fields,
+        bound: name !== 'apps',
         configuration: name === 'canvas audio-characters',
-        execute: (input) => this.local(name, input),
+        execute: async ({ payload, target }) => {
+          const options = { ...payload, ...(target ? { target_dir: target } : {}) }
+          await this.library().invokeLocal(
+            { command: name.split(' '), positionals: [], options },
+            (value) => {
+              const message = render(value)
+              if (message) console.log(message)
+            },
+          )
+          return result(0)
+        },
       })
   }
 
@@ -126,97 +141,68 @@ export class MakerCommand {
       'status',
     )
     const initialization = lib.inspectMakerProjectInitialization(target)
-    return {
-      ok: true,
-      value: {
-        version: lib.version,
-        workspace: root,
-        bound,
-        ...(bound ? { appId: MakerProject.boundApp() } : {}),
-        health: {
-          status,
-          issues: issues.map((issue) => ({
-            ...issue,
-            path: issue.path
-              .replace('.project/project.json', 'config/project.ts')
-              .replace('.project/settings.json', 'config/settings.ts')
-              .replace('.project/resources.json', 'config/resources.ts'),
-          })),
-          canBuild,
-          canGenerateTestQrcode,
-        },
-        initialization: {
-          status: initialization.status,
-          missingFields: initialization.missingFields,
-          error: initialization.error,
-        },
-        runtime: lib.previewInstallation(target).install_state,
-      },
-    }
+    const summary = [
+      'Maker ' + lib.version + '  ' + root,
+      bound ? '已绑定  ' + MakerProject.boundApp() : '未绑定，可离线构建',
+      '项目  ' +
+        status +
+        '  ·  构建' +
+        (canBuild ? '可用' : '受阻') +
+        '  ·  测试二维码' +
+        (canGenerateTestQrcode ? '可用' : '待配置'),
+      '引擎  ' + lib.previewInstallation(target).install_state,
+      ...issues.map(
+        (issue) =>
+          issue.path.replace('.project/', 'config/').replace('.json', '.ts') + '  ' + issue.message,
+      ),
+    ]
+    if (initialization.missingFields?.length)
+      summary.push('缺少  ' + initialization.missingFields.join('、'))
+    if (initialization.error) summary.push(initialization.error)
+    return { ok: true, summary: summary.join('\n') }
   }
-
   private list(prefix: string) {
     return [...this.commands].filter(
       ([name]) => !prefix || name === prefix || name.startsWith(prefix + ' '),
     )
   }
 
-  private usage(name: string, command: Command) {
-    return ('maker-ts maker ' + name + ' ' + command.usage).trim()
-  }
-
-  private async help(name: string): Promise<number> {
+  private help(name: string): number {
     const entries = this.list(name)
     if (!entries.length) return this.unknown(name)
     const command = this.commands.get(name)
-    if (command?.tool) {
-      const { tools } = await this.library().listMakerTools()
-      const found = tools.find((item) => item.name === command.tool)
-      if (!found) throw new Error('Maker 未提供 ' + command.tool)
-      const schema = found.inputSchema
-      const properties = Object.fromEntries(
-        Object.entries(schema.properties).filter(([field]) => !managed.has(field)),
-      )
-      if (name === 'submit') {
-        for (const key of ['entry', 'entry_client', 'entry_server'])
-          properties[key] = {
-            type: 'string',
-            description: '相对游戏根目录的 TS 入口，例如 src/main.ts。maker-ts 自动映射编译结果。',
-          }
-      }
-      if (name === 'sound generate')
-        properties.reference_image = {
-          type: 'string',
-          description: '游戏根目录相对路径、HTTP(S) URL 或 data URL。PNG/JPEG/WebP，最大 5 MiB。',
-        }
-      if (name === 'video query')
-        properties.task_id = {
-          type: 'string',
-          description: '由 maker-ts maker video create 返回的任务 ID。',
-        }
+    if (!command) {
       console.log(
-        JSON.stringify(
-          {
-            ...schema,
-            description: workspace,
-            properties,
-            required: schema.required?.filter((field) => !managed.has(field)),
-            usage: this.usage(name, command),
-          },
-          null,
-          2,
-        ),
+        [
+          'maker-ts maker <命令> [选项]',
+          '用 maker-ts maker <命令> --help 查看参数。',
+          ...entries.map(([key, c]) => key.padEnd(26) + '  ' + c.about),
+        ].join('\n'),
       )
-    } else if (name) console.log(entries.map(([key, value]) => this.usage(key, value)).join('\n'))
-    else {
-      const groups = Map.groupBy(entries, ([key]) => key.split(' ')[0]!)
-      const lines = [
-        'maker-ts maker <命令> [参数]',
-        workspace + ' 用 <命令> --help 查看参数，服务命令支持 --input JSON 或 --input-file 文件。',
-      ]
-      for (const items of groups.values()) lines.push(items.map(([key]) => key).join(' | '))
-      console.log(lines.join('\n'))
+      return 0
     }
+    const fields = Object.entries(command.fields)
+    const heading = 'maker-ts maker ' + name
+    const lines = [heading + (fields.length ? ' [选项]' : ''), command.about]
+    if (command.guide) lines.push('', '操作指引', ...command.guide.map((item) => '  ' + item))
+    for (const required of [true, false]) {
+      const group = fields.filter(([, f]) => !!f.required === required)
+      if (!group.length) continue
+      lines.push('', required ? '必填' : '可选')
+      for (const [key, f] of group) {
+        const flag = '  --' + key + (f.label ? ' <' + f.label + '>' : '') + (f.multiple ? '…' : '')
+        // 参数标签中的汉字在终端占两列。
+        const extra = [...f.label].filter((c) => c >= '一' && c <= '鿿').length
+        lines.push(
+          flag.padEnd(24 - extra) +
+            '  ' +
+            f.description +
+            (f.choices ? '  ' + f.choices.join(' | ') : ''),
+        )
+      }
+    }
+    if (command.example) lines.push('', heading + ' ' + command.example)
+    console.log(lines.join('\n'))
     return 0
   }
 
@@ -244,43 +230,38 @@ export class MakerCommand {
       if (!end) return await this.help(args.join(' '))
       const name = args.slice(0, end).join(' ')
       const command = this.commands.get(name)!
-      if (
-        args
-          .slice(end)
-          .some((arg) =>
-            ['--target-dir', '--standalone'].includes(arg.split('=')[0]!.replaceAll('_', '-')),
-          )
-      )
-        throw new Error('项目目录由工作区指定')
-      if (args.length > end && !command.usage) {
-        console.error('用法 ' + this.usage(name, command))
+      let payload: Values
+      try {
+        payload = parseOptions(args.slice(end), command.fields)
+      } catch (error) {
+        const issue = error instanceof Error ? error.message : String(error)
+        const message = issue.startsWith('Unknown option')
+          ? '未知选项 ' + issue.split("'")[1]
+          : issue.startsWith('Option ') && issue.includes('argument')
+            ? '请为 ' + issue.split("'")[1] + ' 提供参数'
+            : issue
+        console.error(message + '\n用法  maker-ts maker ' + name + ' --help')
         return 2
       }
-      const outcome = await this.dispatch(command, { args: args.slice(end), root: process.cwd() })
-      if ('value' in outcome)
-        console.log(
-          typeof outcome.value === 'string' ? outcome.value : JSON.stringify(outcome.value),
-        )
-      else if (!('code' in outcome)) console.log(JSON.stringify(outcome))
-      if (!outcome.ok && outcome.error) console.error(outcome.error)
+      const outcome = await this.dispatch(command, { root: process.cwd(), payload })
+      const text = outcome.summary || outcome.error
+      if (text) {
+        if (outcome.ok) console.log(text)
+        else console.error(text)
+      }
       return typeof outcome.code === 'number' ? outcome.code : outcome.ok ? 0 : 1
     } catch (error) {
-      console.error(error instanceof Error ? error.message : String(error))
+      console.error(makerText(error instanceof Error ? error.message : String(error)))
       return 1
     }
   }
 
   private async dispatch(command: Command, input: Invocation): Promise<TaskResult> {
-    const { root, task, args } = input
+    const { root, task } = input
     task?.signal?.throwIfAborted()
     if (command.bound) {
       MakerProject.boundApp(root)
       input.target = MakerProject.target(root)
-    }
-    if (command.tool) {
-      input.payload = this.input(command.tool, args)
-      if (Object.keys(input.payload).some((key) => managed.has(key)))
-        throw new Error('项目及提交方式由工作区绑定指定')
     }
     if (command.configuration) new MakerConfiguration(root).write(input.target!)
     if (command.build) {
@@ -305,37 +286,29 @@ export class MakerCommand {
         )
       const command = [...this.commands.values()].find((entry) => entry.workbench === task.action)
       if (!command) return { ok: false, error: '工作区没有此操作 ' + task.action }
-      return await this.dispatch(command, { args: [], root, task, owner })
+      return await this.dispatch(command, { payload: {}, root, task, owner })
     } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : String(error) }
+      return { ok: false, error: makerText(error instanceof Error ? error.message : String(error)) }
     }
   }
 
   private async runtime(
     action: string,
-    { root, args, task, owner }: Invocation,
+    { root, payload, task, owner }: Invocation,
   ): Promise<TaskResult> {
     const lib = this.library()
     const target = MakerProject.target(root)
-    const options: Record<string, unknown> = { target_dir: target }
-    if (['start', 'update', 'install'].includes(action)) {
-      const request = lib.parseArgs(['runtime', ...args])
-      if (request.positionals.length) throw new Error('请使用命名参数')
-      const schema = z.strictObject({ target: z.enum(['desktop', 'web']).optional() })
-      Object.assign(
-        options,
-        action === 'start'
-          ? schema.extend({ auth: z.enum(['guest', 'player']).optional() }).parse(request.options)
-          : schema.parse(request.options),
-      )
-      if (task?.previewTarget) options.target = task.previewTarget
-      if (task?.previewAuthMode && action === 'start') options.auth = task.previewAuthMode
-    }
+    if (!existsSync(target))
+      throw new Error('请在 TS 游戏工作区根目录执行，首次使用先运行 maker-ts init。')
+    const options: Values = { ...payload, target_dir: target }
+    if (task?.previewTarget) options.target = task.previewTarget
+    if (task?.previewAuthMode && action === 'start') options.auth = task.previewAuthMode
     if (action === 'update') options.update = true
     if (action === 'logs') options.tail = true
     const session = action === 'start' && !owner ? new lib.PreviewOwner() : owner
     let stack: RuntimeStack
-    const translate = (message: string) => {
+    const translate = (raw: string) => {
+      const message = makerText(raw)
       if (!stack) {
         if (!existsSync(resolve(target, 'scripts'))) return message
         stack = new RuntimeStack(target)
@@ -366,25 +339,15 @@ export class MakerCommand {
       response.logs = response.logs.map((row) => ({ ...row, text: translate(row.text) }))
     if (response.errors) response.errors = response.errors.map(translate)
     if (response.error) response.error = translate(response.error)
+    if (!task) response.summary = runtime(action, response)
     return response
   }
-
-  private async local(name: string, { args, target }: Invocation): Promise<TaskResult> {
-    const lib = this.library()
-    const request = lib.parseArgs([...name.split(' '), ...args])
-    const { options } = request
-    if ('app_id' in options || 'scope' in options) throw new Error('项目及设置范围由工作区指定')
-    if (target) options.target_dir = target
-    options.json = true
-    await lib.invokeLocal(request)
-    return result(Number(process.exitCode || 0))
-  }
-
   private async service(
-    tool: string,
+    service: Service,
     { payload, target: directory, task, root }: Invocation,
   ): Promise<TaskResult> {
-    const input = payload!
+    const tool = service.tool
+    const { payload: input, destination } = serviceInput(service, root, payload)
     const target = directory!
     const lib = this.library()
     if (tool === 'maker_build_current_directory') {
@@ -405,14 +368,6 @@ export class MakerCommand {
         input.scriptsPath = 'scripts'
       }
     }
-    if (tool === 'generate_resource_meta') {
-      const { paths } = z.strictObject({ paths: z.array(z.string()).min(1).max(100) }).parse(input)
-      const value = await lib.generateResourceMeta(
-        { paths, target_dir: root },
-        new AbortController().signal,
-      )
-      return { ok: value.success, value }
-    }
     if (tool === 'generate_test_qrcode') {
       const orientation = task ? task.confirmedOrientation : input.confirmed_screen_orientation
       if (orientation !== undefined || task?.publication) {
@@ -424,26 +379,14 @@ export class MakerCommand {
       }
       if (task) return lib.executeQrcodeCommand(target, task.confirmedOrientation, undefined, task)
     }
-    const value = await lib.workspaceTool(tool, { ...input, target_dir: target })
+    const value = await lib.workspaceTool(tool, { ...input, target_dir: target }, destination)
+    const response = serviceReceipt(value, input, service.render, (message) =>
+      serviceMessage(service, message),
+    )
     if (task) {
-      const summary = value.content.map((item) => item.text).join('\n')
-      task.onOutput?.(summary)
-      return {
-        ok: !value.isError,
-        summary,
-        result: value,
-        ...(value.isError ? { error: summary } : {}),
-      }
+      task.onOutput?.(response.summary)
+      return { ...response, result: value, ...(!response.ok ? { error: response.summary } : {}) }
     }
-    return { ok: !value.isError, value }
-  }
-  private input(tool: string, args: string[]): Record<string, unknown> {
-    if (args.length === 0) return {}
-    if (tool === 'generate_resource_meta' && !args[0]!.startsWith('-')) return { paths: args }
-    const [flag, value] = z
-      .tuple([z.enum(['--input', '--input-file']), z.string().min(1)])
-      .parse(args)
-    const json = flag === '--input-file' ? readFileSync(resolve(value), 'utf8') : value
-    return z.record(z.string(), z.unknown()).parse(JSON.parse(json))
+    return response
   }
 }

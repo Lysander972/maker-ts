@@ -27,7 +27,7 @@ Maker 命令的展示与隐藏
 
 顶层 init 准备标准配置并管理绑定。check、typecheck、sync-sdk 读取 TS 游戏工作区，architecture 检查工具仓库。build、dev 统一投影源码、配置与资源，verify、preview 在构建后运行并将证据写回 TS 游戏工作区。所有帮助均可离线查询。
 
-下列官方命令从同一个根目录调用。login、apps 使用账号。doctor 返回当前游戏的绑定及配置诊断。runtime 分组管理引擎和运行会话，start、refresh、submit 和 qrcode 先构建。提交范围与脚本目录由工具确定。meta 处理源资源。图像、模型、音乐、视频、音效、对白、试音和音色确认使用当前游戏的素材与映射。canvas audio-characters 查询同一角色配置。ads、whitelist 使用已绑定的项目身份。feedback 和 logs watch 将附件和日志交给当前游戏。
+下列官方命令从同一个根目录调用。login、apps 使用账号。doctor 返回当前游戏的绑定及配置诊断。runtime 分组管理引擎和运行会话，start、refresh、submit 和 qrcode 先构建。提交范围与脚本目录由工具确定。最终构建自动管理产物元数据。图像、模型、音乐、视频、音效、对白、试音和音色确认使用当前游戏的素材与映射。canvas audio-characters 查询同一角色配置。ads、whitelist 使用已绑定的项目身份。feedback 和 logs watch 将附件和日志交给当前游戏。
 
 展示清单
 --------
@@ -59,9 +59,7 @@ Maker 命令的展示与隐藏
    * - ``runtime logs``
      - 读取活跃引擎的日志和错误位置，验收证据属于另一次运行。
    * - ``submit``
-     - 向绑定项目提交产物并触发官方远端构建，本地 build 仅生成文件。
-   * - ``meta``
-     - 按引擎规则生成资源 UUID 和关联元数据，复制文件无法分配这些关联。
+     - 自检并补齐本地构建产物，强制推送到绑定项目后触发官方远端构建。
    * - ``image generate``
      - 通过 Maker 图像服务由描述生成新素材。
    * - ``image edit``
@@ -112,6 +110,8 @@ Maker 命令的展示与隐藏
      - 音效可逐项用 sound generate 生成。
    * - ``image compress``
      - 构建按 config/assets.ts 统一完成压缩。
+   * - ``meta``
+     - 构建统一生成产物元数据，创作者无需维护源素材的旁文件。
    * - ``git status``
      - 作者在 TS 游戏工作区查看源码变更，产物提交状态由 submit 报告。
    * - ``git sync``
@@ -153,7 +153,7 @@ Maker 命令的展示与隐藏
    * - ``ui patch``
      - 修改生成文件会被下次构建覆盖，修改 TSX 后再检查产物。
    * - ``ui check``
-     - 本库 check 已校验 TSX 属性与事件，避免把编译的回调引用误报。
+     - 本库 check 已校验 TSX 属性、事件与静态文本框高度。上游 ui check 跳过 layout-and-fonts，且会把编译后的回调引用误报。
    * - ``ui preview``
      - 依赖独立 UI 编辑页，使用顶层 preview 验收真实游戏。
    * - ``ui layout``
@@ -462,11 +462,11 @@ Maker 命令的展示与隐藏
    :status: active
    :implements: dsn-maker-command-selection
 
-   bin/maker-ts.ts 负责顶层分派。templates/game/.maker/maker.ts 显式选取命令，读取对应的上游参数声明。内部构建和检查不另设官方入口。
+   bin/maker-ts.ts 负责顶层分派。templates/game/.maker/maker.ts 显式选取命令，集中登记各命令的选项、帮助、执行和结果翻译。services.ts 对接上游服务字段并登记逐项操作引导，receipts.ts 按结果状态翻译回执与下一步提示。内部构建和检查不另设官方入口。
 
 .. verification:: 展示清单与实际操作一一相符
    :id: verification-maker-command-selection
    :status: active
    :implements: impl-maker-command-selection, dsn-maker-command-selection
 
-   test/sdk.test.ts 对照两份清单检查命令集、帮助、参数查询和直接调用。验证隐藏命令不触发项目操作，增加上游声明不会自动产生新入口。核对初始化、登录、UI 旁路拒绝、构建和预览归属。
+   test/sdk.test.ts 对照两份清单检查命令集、帮助、参数查询和直接调用。验证隐藏命令不触发项目操作，增加上游声明不会自动产生新入口。核对初始化、登录、UI 旁路拒绝、构建和预览归属。逐项检查扁平选项、操作引导、结果摘要和隐藏的手动 meta 命令。

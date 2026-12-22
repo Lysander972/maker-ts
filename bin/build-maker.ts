@@ -47,13 +47,133 @@ const patches: [string, string, string][] = [
   [
     'function emit(ctx,step,message,data){',
     'function emitProgress(ctx,step,progress)',
-    'function emit(ctx,step,message,data){if(ctx.silent)return;writeJson3({step,status:"ok",message,data})}',
+    'function emit(ctx,step,message,data){if(!ctx.silent)ctx.write({step,message,data})}',
   ],
-  // 官方 JS 已校验请求并取得项目写锁。只替换锁内的解释器调用。
+  // 提交与已确认的二维码共用官方鉴权和提交过程。本地产物是推送的唯一来源。
+  [
+    'let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);if(remoteSyncStatus.status==="needs_pull")',
+    'let statusBefore=await readGit(["status","--porcelain"],cwd)',
+    'return submitWorkspace(cwd,options3)}async function submitWorkspace(cwd,options3){',
+  ],
+  // 工作树干净时仍推送本地 HEAD，远端可能已产生独立提交。
+  [
+    'if(!statusBefore.trim()&&!options3.allowEmpty&&!unpushed.hasUnpushedCommits)',
+    'let committed=!1,commitHash,message,transientRetries=0,failed=',
+    '',
+  ],
+  [
+    'if(remoteSyncStatus.status==="diverged"){let mergeFailure=await mergeMakerRemote',
+    'let push=()=>(options3.onProgress',
+    '',
+  ],
+  [
+    'gitStepWithTransientRetry(["push","origin",',
+    '],{cwd,stage:"push",onProgress:options3.onProgress}',
+    'gitStepWithTransientRetry(["push","--force","origin","HEAD:"+branch',
+  ],
+  [
+    'catch(error2){let failure=toMakerGitFailure(error2,"push");if(failure.classification',
+    'return options3.onProgress?.({progress:100,total:100,phase:"done",message:"Maker project push completed"})',
+    'catch(error2){return failed(toMakerGitFailure(error2,"push"))}',
+  ],
+  [
+    'function nextActionForFailure(classification){let remoteDiagnosis=',
+    'switch(classification){case"git_missing"',
+    'function nextActionForFailure(classification){const remoteDiagnosis="本地提交已保留。请根据远端错误处理后重试 maker-ts maker submit。";',
+  ],
+  [
+    'case"cloud_workspace_blocked":return"本地提交已经保留',
+    'case"merge_conflict":return',
+    'case"cloud_workspace_blocked":return "Maker 云端工作区拒绝推送。本地提交已保留。";',
+  ],
+  // 已编译产物直接交给引擎，移除独立生成器、预览准备脚本及其调用入口。
+  [
+    ',PREVIEW_BUILDER_DIGEST="',
+    'import{createHash as createHash11}from"node:crypto";function renderLiveDevEntryShim',
+    '}});',
+  ],
+  [
+    'function materializePreviewBuilder(){',
+    'var PREPARE_FINGERPRINT_FILE,PREPARE_IO_CONCURRENCY,init_prepare=',
+    '',
+  ],
+  [
+    'init_builderSource();init_localBuilder();',
+    'init_liveDevBridge();init_assets();init_diagnosticRedaction();',
+    '',
+  ],
+  ['var RESOURCE_META_RUNNER,init_resourceMetaSource=', 'import fs50 from"node:fs";', ''],
+  [
+    'init_prepare();init_builderSource();init_python();init_recoveryMutex();init_resourceMetaSource();',
+    'RESOURCE_META_TOOL={name:"generate_resource_meta"',
+    'init_builderSource();init_recoveryMutex();',
+  ],
+  [
+    'description:"Generate missing UrhoX resource .meta files and their UUIDs',
+    'inputSchema:{type:"object",additionalProperties:!1,required:["target_dir","paths"]',
+    'description:"为游戏资源补齐缺失的 .meta，保留已有 UUID。",',
+  ],
+  [
+    'else if(action==="prepare")result=await withPreviewLock(project,async()=>',
+    'else if(action==="status")result=await previewStatus(project)',
+    '',
+  ],
+  // 模型下载直接复用官方引擎安装模块的进程内 ZIP 解压。
+  [
+    'extractZip(archive.absolutePath,targetAbsolutePath,"3D model asset")',
+    ';let entrypointExtension=stringField2(options3.modelFile.entrypointExtension)',
+    'await extractRuntimeArchive(archive.absolutePath,targetAbsolutePath)',
+  ],
+  ['PYTHON_ZIP_EXTRACT_SCRIPT=String.raw', 'AiDevKitSkillInstallerError=class', ''],
+  ['function getMakerPythonConfigPath(){', 'function hasMakerPluginDistribution(', ''],
+  [
+    'function luaLspPresentation(status) {',
+    'function luaCheckSummary(task, checking = false)',
+    'function luaLspPresentation(){return {label:"工作区检查",status:"工作区检查",detail:"按 TS 游戏工作区配置检查源码",nextAction:"maker-ts check",tone:"good"}}',
+  ],
+  // 去掉资源交付和状态查询中的环境探测和自动安装入口。
+  [
+    'if(delivery&&delivery.steps.meta!=="done"){let python=await checkMakerPythonEnvironmentAsync();',
+    'return status}importArchive(record12,manifest,base,designPng)',
+    '',
+  ],
+  [
+    'if(!(await checkMakerPythonEnvironmentAsync(signal)).ready)delivery.steps.meta="blocked"',
+    'try{let result=await generateResourceMeta({target_dir:this.root,paths:[delivery.directory]}',
+    '',
+  ],
+  [
+    'if(suffix==="canvases/python/setup"&&method==="POST")',
+    'if(suffix==="canvases/recognition-models"&&method==="GET")',
+    '',
+  ],
+  [
+    'if(auto&&status.delivery?.steps.meta==="blocked"&&options3.store.setupPython',
+    'if(deliveries.set(groupId,{key:deliveryKey(found.members),value:status})',
+    '',
+  ],
+  ['setupPython:()=>request2("/canvases/python/setup"', 'uiEditorUrl:file3=>', ''],
+  [
+    'python=checkMakerPythonEnvironment(),luaLsp=checkMakerLuaLspEnvironment({pythonEnvironment:python}),',
+    'packageUpdateStatus=await getMakerPackageUpdateStatus',
+    '',
+  ],
+  ['`- python: ${python.status}`', 'workbenchSummaryLine,workflowPreferencesSummaryLine', ''],
+  [
+    'formatMakerPythonEnvironmentStatus(python),"",formatMakerLuaLspEnvironmentStatus(luaLsp),',
+    '"",packageUpdateText,',
+    '',
+  ],
+  // 最终构建只在产物目录内调用官方请求校验和项目写锁。
   [
     ',temporary;try{let python=await checkMakerPythonEnvironmentAsync(signal);if(!python.ready||!python.python)throw new Error("Python 环境未就绪',
     'var RESOURCE_META_TOOL,init_resourceMeta=',
     ';try{return {...new MakerMetadata(root2).generate(args.paths),generatorCommit:PREVIEW_BUILDER_COMMIT}}finally{await release()}}',
+  ],
+  [
+    'if(ctx.json){writeJson3(projects);return}',
+    'async function runLogin(parsed,ctx)',
+    'const sorted=sortProjectsByRecentActivity(projects);ctx.write(showAll?sorted:sorted.slice(0,MAKER_PROJECT_DEFAULT_TEXT_LIMIT))}',
   ],
   // 已编译工程直接用 Runtime 的本地目录模式，保留官方验证与截图报告。
   [
@@ -85,11 +205,22 @@ const patches: [string, string, string][] = [
     'if(finishValidationRun(run2,output2),typeof options3.output_dir',
     '',
   ],
+  // 发给服务的参数中不包含工作区保存路径。直接返回已脱敏的构建数据与错误。
+  [
+    'let toolResult={isError:!isMakerBuildActivitySuccessful(result.mode),content:[{type:"text",text:formatBuildResult(result,progressSummary)}]}',
+    ';return reportMakerMcpActivityFromPromise(contextPromise,{toolName:name,requestId:extra.requestId,durationMs:Date.now()-startedAt,success:isMakerBuildActivitySuccessful(result.mode)',
+    'let toolResult={isError:!isMakerBuildActivitySuccessful(result.mode),content:[],structuredContent:sanitizeRemoteDiagnosticValue(result)}',
+  ],
+  [
+    'let result=await callRemoteProxyTool({targetDir:proxyProject.targetDir,name,args:remoteArgs,',
+    'progressToken:request2.params._meta?.progressToken,extra,manager:remoteProxyManager',
+    'let result=await callRemoteProxyTool({targetDir:proxyProject.targetDir,name,args:remoteArgs,destination,',
+  ],
   // 复用官方工具处理器、代理鉴权、会话和重试逻辑，在内存中传递请求。
   [
     'async function startMakerMcpServer(){',
     'if(name==="maker_build_current_directory"){let args=request2.params.arguments',
-    'async function invokeMaker(name,input,remoteProxyManager){const access=await resolveMakerMcpAccessState(getMakerEnvironment(void 0,input.target_dir));if(access.blocked)throw new Error(access.message);const request2={params:{name,arguments:input}},extra={},listClientRoots=undefined;try{',
+    'async function invokeMaker(name,input,remoteProxyManager,destination){const access=await resolveMakerMcpAccessState(getMakerEnvironment(void 0,input.target_dir));if(access.blocked)throw new Error(access.message);const request2={params:{name,arguments:input}},extra={},listClientRoots=undefined;try{',
   ],
 
   [
@@ -313,6 +444,112 @@ for (const [start, end, replacement] of patches) {
 
 code += '\nimport {workspaceWebFiles,workspacePlayer} from "./maker-web.ts";\n'
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
+code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
+code = code
+  .replace('云端工作区阻塞推送，自动恢复未完成。', '云端工作区拒绝推送。')
+  .replaceAll(
+    'JSON.stringify(sanitizeDiagnosticValue(progress))',
+    'makerText(sanitizeDiagnosticValue(progress))',
+  )
+  .replace(
+    'JSON.stringify(sanitizeDiagnosticValue({...progress,phase:"qrcode"',
+    'makerText(sanitizeDiagnosticValue({...progress,phase:"qrcode"',
+  )
+  .replace(
+    '{isError:!0,content:[{type:"text",text:formatToolException(name,error2)}]}',
+    'workspaceFailure(error2)',
+  )
+  .replace(
+    'indent(formatUnknownForDiagnostics(sanitizeRemoteProxyToolResult(result)))',
+    'indent(makerText(sanitizeRemoteProxyToolResult(result)))',
+  )
+
+// 下载与登记使用同一个结果路径。固定版本的写入点缺失时终止打包。
+const assetPatches: [string, string][] = [
+  [
+    'fs26.writeFileSync(absolutePath,Buffer.from(await response.arrayBuffer()))',
+    'fs26.writeFileSync(absolutePath,Buffer.from(await response.arrayBuffer()),{flag:"wx"})',
+  ],
+  [
+    'fs47.createWriteStream(target,{mode})',
+    'fs47.createWriteStream(target,{mode,flags:model?"wx":"w"})',
+  ],
+  [
+    'payload:parsed,now:options3.now??new Date,fetchImpl:',
+    'payload:parsed,destination:options3.destination,now:options3.now??new Date,fetchImpl:',
+  ],
+  [
+    'let parsed=JSON.parse(text4);return typeof parsed=="object"',
+    'let parsed=JSON.parse(text4);while(typeof parsed==="string")parsed=JSON.parse(parsed);return typeof parsed=="object"',
+  ],
+  [
+    'relativeDir:"assets/image",extension:"png",now:options3.now,',
+    'relativeDir:"assets/image",destination:options3.destination,extension:"png",now:options3.now,',
+  ],
+  [
+    'relativeDir:"assets/audio",extension:extensionFromUrl(stringField2(music.audioUrl))',
+    'relativeDir:"assets/audio",destination:options3.destination,extension:extensionFromUrl(stringField2(music.audioUrl))',
+  ],
+  [
+    'relativeDir:"assets/video",extension:"mp4"',
+    'relativeDir:"assets/video",destination:options3.destination,extension:"mp4"',
+  ],
+  [
+    'existing=findExistingMaterializedVideo(options3.targetDir,{taskId,cdnUrl})',
+    'existing=!options3.destination&&findExistingMaterializedVideo(options3.targetDir,{taskId,cdnUrl})',
+  ],
+  ['!localPath2.startsWith("assets/video/")', '!localPath2.startsWith("assets/")'],
+  [
+    'async function materializeAsset(options3){if(!options3.url||!options3.baseName)return;',
+    'async function materializeAsset(options3){if(!options3.url)return;if(options3.destination)return saveSelectedAsset(options3);if(!options3.baseName)return;',
+  ],
+  [
+    'targetDirectory:expectedDirectory,fileName:suggestedFileName',
+    'destination:options3.destination,index:audioFiles.length,targetDirectory:expectedDirectory,fileName:suggestedFileName',
+  ],
+  [
+    'async function materializeAudioAsset(options3){let relativeDir=',
+    'async function materializeAudioAsset(options3){if(options3.destination)return saveSelectedAsset(options3);let relativeDir=',
+  ],
+  [
+    'let existing=findExistingCreate3dAssetDelivery({targetDir:options3.targetDir,assetId,remoteUrl})',
+    'let existing=!options3.destination&&findExistingCreate3dAssetDelivery({targetDir:options3.targetDir,assetId,remoteUrl})',
+  ],
+  [
+    'targetDirectory=stringField2(options3.modelFile.targetDirectory)',
+    'targetDirectory=options3.destination||stringField2(options3.modelFile.targetDirectory)',
+  ],
+  [
+    'modelAssetRoot=path29.resolve(options3.targetDir,MODEL_ASSET_DIRS[0])',
+    'modelAssetRoot=path29.resolve(options3.targetDir,options3.destination?"assets":MODEL_ASSET_DIRS[0])',
+  ],
+  [
+    '!isKnownAssetPath(targetDirectory,MODEL_ASSET_DIRS)',
+    '!isKnownAssetPath(targetDirectory,options3.destination?["assets"]:MODEL_ASSET_DIRS)',
+  ],
+  [
+    'relativeDir:IMAGE_ASSET_DIRS[0],extension:extensionFromUrl(url2)',
+    'relativeDir:options3.destination||IMAGE_ASSET_DIRS[0],extension:extensionFromUrl(url2)',
+  ],
+  [
+    'await extractRuntimeArchive(archive.absolutePath,targetAbsolutePath)',
+    'await extractRuntimeArchive(archive.absolutePath,targetAbsolutePath,undefined,true)',
+  ],
+  [
+    'async function extractRuntimeArchive(archivePath,staging,signal){',
+    'async function extractRuntimeArchive(archivePath,staging,signal,model=false){',
+  ],
+  [
+    'for await(let entry of zipFile.eachEntry()){if(signal?.aborted)',
+    'for await(let entry of zipFile.eachEntry()){if(model&&entry.fileName.endsWith(".meta"))continue;if(signal?.aborted)',
+  ],
+]
+for (const [start, replacement] of assetPatches) {
+  if (!code.includes(start)) throw new Error('Maker 素材补丁位置缺失 ' + start)
+  code = code.replace(start, replacement)
+}
+code +=
+  '\nimport {selectedAssetPath} from "../templates/game/.maker/destination.ts";\nfunction saveSelectedAsset(options){return materializeAssetAtPath({...options,relativePath:selectedAssetPath(options)})}\n'
 
 code = code
   .replace('...localBundle?{webRuntimeDir:localBundle.directory}:{}', 'runtimeBundle:localBundle')
@@ -332,7 +569,15 @@ code = code.replace(
   'if(clearInterval(this.timer),!this.filename||(!this.offset&&!fs38.existsSync(this.filename)))return!0;',
 )
 
-code = code.replace('resolveEmbeddedProxyCommand:()=>resolveEmbeddedProxyCommand,', '')
+code = code
+  .replace('resolveEmbeddedProxyCommand:()=>resolveEmbeddedProxyCommand,', '')
+  .replaceAll('init_python();', '')
+  .replaceAll('init_luaLsp();', '')
+  .replace('"logs","python","lua-lsp","agents"', '"logs","agents"')
+  .replace(
+    '"- Python and maker-lua-lsp affect local Lua diagnostics, not MCP connection or remote build.",',
+    '',
+  )
 
 const tracking = 'return reportMakerMcpActivityFromPromise(contextPromise,'
 
@@ -358,7 +603,7 @@ code = code
   )
   .replace(
     'materializeRemoteProxyToolAssets({toolName:options3.name,targetDir:proxy.projectRoot,',
-    'saveWorkspaceResult({toolName:options3.name,targetDir:proxy.projectRoot,',
+    'saveWorkspaceResult({toolName:options3.name,targetDir:proxy.projectRoot,destination:options3.destination,',
   )
   .replace(
     'runtimeDir=path122.join(proxy.projectRoot,',
@@ -427,13 +672,28 @@ code = code
   )
 code += [
   'import {dirname as workspaceRoot} from "node:path";',
+  // 代理的恢复建议与脱敏结果分开传递，保留原错误，避免把包装文本和调用栈当作提示。
+  `function workspaceFailure(error) {
+    if (error instanceof RemoteProxyToolResultError)
+      return sanitizeRemoteDiagnosticValue({...error.result, isError:true, recoveryHint:error.recoveryHint})
+    const original = error instanceof RemoteProxyToolCallError ? error.originalError : error
+    const recoveryHint = error instanceof MakerGitNotFoundError
+      ? isGitSpawnDenied(error.environment.spawnErrorCode)
+        ? "请排查当前客户端的 Git 子进程启动权限，不要建议重装 Git 或刷新 PAT。"
+        : "先安装 Git，确认 git --version 可用后再试。"
+      : error.recoveryHint
+    return {isError:true,content:[],structuredContent:sanitizeRemoteDiagnosticValue({
+      error: original instanceof Error ? original.message : String(original),
+      execution_state:error.executionState, recoveryHint
+    })}
+  }`,
   'function prepareWorkspaceArgs(request){return prepareRemoteProxyToolArgsAsync({...request,targetDir:workspaceRoot(request.targetDir)})}',
   'function saveWorkspaceResult(request){return materializeRemoteProxyToolAssets({...request,targetDir:workspaceRoot(request.targetDir)})}',
   'export {prepareWorkspaceArgs,saveWorkspaceResult};',
   'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
-  'function workspaceTool(name,input){return withProxy(manager=>invokeMaker(name,input,manager))}',
-  'function invokeLocal(request){const [command,action]=request.command;if(command==="apps")return runApps(request,{json:true});if(command==="logs"&&action==="watch")return runLogsWatch(request,{json:true});if(command==="canvas"&&action==="audio-characters")return runCanvasCli(action,request.options,request.positionals);throw new Error("未公开的 Maker 操作")}',
-  'export {invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
+  'function workspaceTool(name,input,destination){return withProxy(manager=>invokeMaker(name,input,manager,destination))}',
+  'function invokeLocal(request,write){const [command,action]=request.command;if(command==="apps")return runApps(request,{write});if(command==="logs"&&action==="watch")return runLogsWatch(request,{write});if(command==="canvas"&&action==="audio-characters")return write(queryCharacters(workspaceRoot(request.options.target_dir),request.options.q,request.options.with_lines));throw new Error("未公开的 Maker 操作")}',
+  'export {submitWorkspace,invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
 ].join('\n')
 
 const output = 'templates/game/.maker/vendor'

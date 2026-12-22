@@ -8,14 +8,27 @@ export class RuntimeStack {
   private readonly maps = new Map<string, { map: SourceMap; lines: string[] }>()
   private readonly root: string
 
-  public constructor(target: string) {
+  private readonly memory?: ReadonlyMap<string, Uint8Array>
+  public constructor(target: string, memory?: ReadonlyMap<string, Uint8Array>) {
     this.root = dirname(target)
+    if (memory) {
+      this.memory = memory
+      for (const key of memory.keys())
+        if (key.startsWith('scripts/') && key.endsWith('.lua.map'))
+          this.files.set(key.slice(8, -8), join(target, key))
+      return
+    }
     const scripts = join(target, 'scripts')
     for (const name of readdirSync(scripts, { recursive: true, encoding: 'utf8' }))
       if (name.endsWith('.lua.map'))
         this.files.set(name.slice(0, -8).replaceAll('\\', '/'), join(scripts, name))
   }
 
+  private read(file: string) {
+    if (!this.memory) return readFileSync(file, 'utf8')
+    const key = relative(join(this.root, 'build-artifacts'), file).replaceAll('\\', '/')
+    return new TextDecoder().decode(this.memory.get(key))
+  }
   /** @format-exempt Runtime 单行栈使用 [string "模块"]:行 或 文件.lua:行:列。 */
   public map(text: string): string {
     return text.replace(
@@ -30,8 +43,8 @@ export class RuntimeStack {
         let source = this.maps.get(file)
         if (!source) {
           source = {
-            map: new SourceMap(JSON.parse(readFileSync(file, 'utf8'))),
-            lines: readFileSync(file.slice(0, -4), 'utf8').split('\n'),
+            map: new SourceMap(JSON.parse(this.read(file))),
+            lines: this.read(file.slice(0, -4)).split('\n'),
           }
           this.maps.set(file, source)
         }

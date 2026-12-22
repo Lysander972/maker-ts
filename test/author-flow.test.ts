@@ -1,7 +1,7 @@
 import { environment } from '../templates/game/.maker/environment.ts'
 import { createHash } from 'node:crypto'
 import { dirname, basename } from 'node:path'
-import { spawn, execFileSync } from 'node:child_process'
+import { spawn, execFileSync, execFile } from 'node:child_process'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
@@ -257,7 +257,7 @@ test('new author project keeps typed references across check, TSX edits, build a
     ['100', 'STORE_ASSERT_PURCHASED'],
   ] as const) {
     writeFileSync(join(cwd, 'assets/data/balance.txt'), amount)
-    const check = validate(['verify', '--expect', marker], marker)
+    const check = await verifyMemory(cwd, '', marker)
     assert.deepEqual(check.data.missingMarkers, [])
     for (const [width, height] of [
       [390, 844],
@@ -292,31 +292,89 @@ test('new author project keeps typed references across check, TSX edits, build a
   assert.equal(hashes.size, 4)
   assert.equal(read('build-artifacts/scripts/main.lua'), lua)
   assert.deepEqual(
-    validate(['verify', '--expect', 'STORE_ASSERT_INSUFFICIENT'], 'STORE_ASSERT_PURCHASED', 1).data
-      .missingMarkers,
+    (await verifyMemory(cwd, '', 'STORE_ASSERT_INSUFFICIENT', 1)).data.missingMarkers,
     ['STORE_ASSERT_INSUFFICIENT'],
   )
 })
 
+// @need verification: verification-case-run
+async function verifyMemory(cwd: string, name: string, marker: string, expected = 0) {
+  const args = [
+    '--permission',
+    '--allow-fs-read=*',
+    '--allow-worker',
+    '--allow-child-process',
+    '--allow-addons',
+    resolve('bin/maker-ts.ts'),
+    'verify',
+    '--json',
+    '--expect',
+    marker,
+    '--frames',
+    '120',
+    '--width',
+    '320',
+    '--height',
+    '568',
+  ]
+  if (name) args.push('--case', name)
+  const { stdout, stderr, code } = await new Promise<{
+    stdout: string
+    stderr: string
+    code: number
+  }>((done, reject) => {
+    execFile(
+      process.execPath,
+      [...args],
+      { cwd, windowsHide: true, encoding: 'utf8', timeout: 60000 },
+      (error, stdout, stderr) => {
+        if (error && typeof error.code !== 'number') reject(error)
+        else done({ stdout, stderr, code: error ? Number(error.code) : 0 })
+      },
+    )
+  })
+  assert.equal(code, expected, stderr.slice(-1500))
+  const data = JSON.parse(stdout)
+  assert.equal(data.ok, expected === 0)
+  assert.equal(data.report.result, 'PASS')
+  return { data, stderr }
+}
+
+test('同一工作区并发验收分离入口、日志与断言', async (t) => {
+  const { cwd } = AuthorFlow.create(t)
+  for (const name of ['buy', 'sell']) {
+    writeFileSync(
+      join(cwd, 'test', name + '.ts'),
+      "import { log, LOG_INFO } from 'maker'\n" +
+        "export class Game { public static start(): void { log.Write(LOG_INFO, 'PASS_" +
+        name +
+        "') } }\n",
+    )
+  }
+  const [buy, sell] = await Promise.all([
+    verifyMemory(cwd, 'buy', 'PASS_buy'),
+    verifyMemory(cwd, 'sell', 'PASS_sell'),
+  ])
+  assert.equal(buy.data.entry, 'test/buy.lua')
+  assert.equal(sell.data.entry, 'test/sell.lua')
+  assert.ok(!buy.stderr.includes('PASS_sell'))
+  assert.ok(!sell.stderr.includes('PASS_buy'))
+  assert.notEqual(buy.data.sourceHash, sell.data.sourceHash)
+  assert.notEqual(buy.data.artifactHash, sell.data.artifactHash)
+  const failure = await verifyMemory(cwd, 'buy', 'PASS_sell', 1)
+  assert.deepEqual(failure.data.missingMarkers, ['PASS_sell'])
+  assert.ok(failure.stderr.includes('PASS_buy'))
+})
+
 // @need verification: verification-ts-game-cases
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
-  test('Maker mini game ' + name, async (t) => {
-    const { cwd, read, command } = AuthorFlow.create(t)
+  test('Maker mini game ' + name, async () => {
     const game = resolve('test/games', name)
-    cpSync(join(game, 'src'), join(cwd, 'src'), { recursive: true })
-    cpSync(join(game, 'assets'), join(cwd, 'assets'), { recursive: true })
-    AuthorWorkspace.assertWorkspace(cwd)
-    command(['check'])
-    command(['build'])
-    AuthorWorkspace.assertCompiled(cwd)
-    for (const file of ['maker-resources.d.ts', 'maker-registry.json']) {
-      const relative = join('.maker/types', file)
-      assert.equal(
-        read(relative),
-        readFileSync(join(game, relative), 'utf8').replaceAll('\r\n', '\n'),
-      )
-    }
-    const main = read('build-artifacts/scripts/main.lua')
+    const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
+    const { TypeScriptToLuaCompiler } = await import('../src/compiler/TypeScriptToLuaCompiler.ts')
+    const build = new BuildCommand(new TypeScriptToLuaCompiler(), game)
+    const compiled = await build.validation('')
+    const main = new TextDecoder().decode(compiled.get('scripts/main.lua'))
     assert.ok(main.includes('function Start()'))
     luaparse.parse(main, { luaVersion: '5.3' })
     const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(']
@@ -324,28 +382,9 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     if (name === 'snake' || name === 'blocks') calls.push('time:GetTimeStep()')
     if (name === 'sudoku') calls.push(':OnEvent(')
     for (const call of calls) assert.ok(main.includes(call), call)
-    cpSync(join(game, 'src/main.ts'), join(cwd, 'src/demo.ts'))
-    const verification = readFileSync(join(game, 'test/verify.ts'), 'utf8')
-    writeFileSync(join(cwd, 'src/main.ts'), verification.replace('../src/main.js', './demo.js'))
-    command(['build'])
-    AuthorWorkspace.assertCompiled(cwd)
-    const validate = await AuthorFlow.runtimeValidation(t, cwd, command)
-    const marker = 'PASS_' + name
-    const { data } = validate(
-      [
-        'preview',
-        '--expect',
-        marker,
-        '--width',
-        '320',
-        '--height',
-        '568',
-        '--screenshot-frame',
-        '110',
-      ],
-      marker,
-    )
+    const { data } = await verifyMemory(game, 'verify', 'PASS_' + name)
     assert.deepEqual(data.missingMarkers, [])
-    assert.equal(data.screenshots.length, 1)
+    assert.equal(data.entry, 'test/verify.lua')
+    assert.ok(!compiled.has('scripts/test/verify.lua'))
   })
 }

@@ -21,7 +21,7 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
     windowsHide: true,
     encoding: 'utf8',
   })
-  assert.equal(JSON.parse(embedded).bound, false)
+  assert.ok(embedded.includes('未绑定'))
   assert.ok(!embedded.includes('--target-dir'))
   const help = execFileSync(binary, ['maker', 'runtime', '--help'], {
     cwd,

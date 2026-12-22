@@ -122,14 +122,15 @@ export class MakerConfiguration {
     return file
   }
 
+  private document(name: string, value: Record<string, z.util.JSONType>): string {
+    return (
+      JSON.stringify({ $schema: '../schemas/' + name + '.schema.json', ...value }, null, 2) + '\n'
+    )
+  }
   public write(target: string): void {
     for (const { name, value } of this.data) {
       const output: string = MakerConfiguration.destination(target, name + '.json')
-      writeFileSync(
-        output,
-        JSON.stringify({ $schema: '../schemas/' + name + '.schema.json', ...value }, null, 2) +
-          '\n',
-      )
+      writeFileSync(output, this.document(name, value))
     }
     for (const name of MakerConfiguration.voices) {
       const source: string = resolve(this.root, '.project', name)
@@ -137,12 +138,21 @@ export class MakerConfiguration {
     }
   }
 
-  public resources(target: string, files: readonly string[]): void {
+  public documents(files: readonly string[]): ReadonlyMap<string, string> {
+    const result: Map<string, string> = new Map()
+    for (const { name, value } of this.data) result.set(name + '.json', this.document(name, value))
+    result.set('resources.json', this.resourceDocument(files))
+    return result
+  }
+  private resourceDocument(files: readonly string[]): string {
     const groups: Record<string, readonly string[]> = {
       default: files,
       ...Object.fromEntries(this.groups),
     }
+    return JSON.stringify({ ...this.resourceOptions, groups }, null, 2) + '\n'
+  }
+  public resources(target: string, files: readonly string[]): void {
     const output: string = MakerConfiguration.destination(target, 'resources.json')
-    writeFileSync(output, JSON.stringify({ ...this.resourceOptions, groups }, null, 2) + '\n')
+    writeFileSync(output, this.resourceDocument(files))
   }
 }
