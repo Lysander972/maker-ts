@@ -40,6 +40,42 @@ maker-ts 工具链需求基线
 
    `maker-ts build` 应将工作区编译一次，生成 Lua 和 Maker UI JSON，然后退出。编译可能会丢弃类型注解等 TypeScript 源码信息。生成的 Lua 应保持游戏行为，并使用正确的接收者和参数调用引擎 Lua API。
 
+.. source:: TypeScript 服务端事务
+   :id: req-server-entry
+   :status: approved
+   :required_types: design, implementation, verification
+   :implements: feat-maker-toolchain-1
+
+   游戏作者可以在 TS 游戏工作区用 TypeScript 编辑并构建服务端逻辑和云事务。
+
+.. interpretation:: 客户端和服务端独立启动
+   :id: interpretation-server-entry
+   :status: active
+   :implements: req-server-entry
+
+   在同一个工程声明两个入口。构建应使服务端可独立运行，保留 SDK 的事务方法和回调类型。
+
+.. design:: 按项目配置生成启动函数
+   :id: design-server-entry
+   :status: approved
+   :implements: interpretation-server-entry
+
+   使用 project.ts 的 entry@server 和 entry@client 定位源码。客户端注册 UI，独立服务端只调用自己的 Game.start。缺失的入口或启动方法在构建时报告。场景验收仍只启动选定用例。
+
+.. implementation:: 入口选择与转译
+   :id: impl-server-entry
+   :status: approved
+   :implements: design-server-entry
+
+   MakerConfiguration 提取入口，TypeScriptToLuaCompiler 验证并生成各自的 Start。
+
+.. verification:: 双入口与事务调用
+   :id: verification-server-entry
+   :status: approved
+   :implements: impl-server-entry
+
+   检查独立入口、事务调用接收者、UI 注册范围和错误配置诊断。
+
 .. source:: maker-ts preview
    :id: req-cli-preview-1
    :status: approved

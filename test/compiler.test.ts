@@ -84,6 +84,43 @@ export class BonusCounter extends Counter {
   }
 })
 
+// @need verification: verification-server-entry
+test('项目声明的服务端入口独立启动，云事务保留接收者，服务端不注册 UI', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-server-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  cpSync('templates/game/config', join(root, 'config'), { recursive: true })
+  writeFileSync(
+    join(root, 'config/project.ts'),
+    `import type { ProjectOptions } from './MakerOptions.d.ts'
+export const project: ProjectOptions = { version: '1.0.0', 'entry@server': 'host.lua', 'entry@client': 'view.lua' }`,
+  )
+  writeFileSync(join(root, 'view.ts'), 'export class Game { static start(): void {} }')
+  const host = join(root, 'host.ts')
+  assert.ok(
+    compiler.compile(config).diagnostics.join(' ').includes('entry@server 未找到源码 host.ts'),
+  )
+  writeFileSync(host, 'export class Game {}')
+  assert.ok(compiler.compile(config).diagnostics.join(' ').includes('入口需要导出 Game'))
+  writeFileSync(
+    host,
+    `/// <reference path="${resolve('src/sdk/maker-sdk.d.ts').replaceAll('\\', '/')}" />
+import { serverCloud } from 'maker'
+export class Game { static start(): void {
+  serverCloud.BatchCommit('test').QuotaAdd(1, 'daily', 1, 1).Commit()
+} }`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const server = result.files.find((f) => f.path.endsWith('host.lua'))!.contents
+  assert.ok(server.includes('function Start('))
+  for (const call of [':BatchCommit(', ':QuotaAdd(', ':Commit(']) assert.ok(server.includes(call))
+  assert.ok(!server.includes('UILoader'))
+  assert.ok(
+    result.files.find((f) => f.path.endsWith('view.lua'))!.contents.includes('function Start('),
+  )
+})
+
 // @need verification: verification-lua-source-map
 // @need verification: verification-maker-workspace-commands
 test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {

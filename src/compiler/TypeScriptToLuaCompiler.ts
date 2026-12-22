@@ -91,11 +91,30 @@ export class TypeScriptToLuaCompiler {
         .join('/')
       outputs.add(source, target)
     }
-    const errors: readonly ts.Diagnostic[] = [
+    const errors: ts.Diagnostic[] = [
       ...parsed.errors,
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
     ]
+    // @need implementation: impl-server-entry
+    if (project.scenario === '') {
+      for (const [key, entry] of resources.configuration.entries) {
+        const path: string = resolve(project.root, entry)
+        if (
+          !project.outside(project.root, path) &&
+          scripts.some((s: ts.SourceFile): boolean => resolve(s.fileName) === path)
+        )
+          continue
+        errors.push({
+          category: ts.DiagnosticCategory.Error,
+          code: 9005,
+          file: undefined,
+          start: undefined,
+          length: undefined,
+          messageText: 'config/project.ts ' + key + ' 未找到源码 ' + entry,
+        })
+      }
+    }
     return { program, options, host, errors, scripts }
   }
   public emit(
@@ -229,9 +248,18 @@ export class TypeScriptToLuaCompiler {
     const file: lua.File = Option.getOrThrow(
       Option.fromUndefinedOr(context.superTransformNode(source).find(lua.isFile)),
     )
-    if (resolve(source.fileName) !== project.entry) return file
+    const path: string = resolve(source.fileName)
+    const matches: (key: string) => boolean = (key: string): boolean =>
+      project.scenario === '' &&
+      Option.exists(
+        Option.fromUndefinedOr(resources.configuration.entries.get(key)),
+        (entry: string): boolean => resolve(project.root, entry) === path,
+      )
+    const server: boolean = matches('entry@server')
+    const client: boolean = matches('entry@client')
+    if (path !== project.entry && !server && !client) return file
     // 在打印前加入注册代码，让源码映射包含入口脚本的实际行偏移。
-    file.trivia = resources.registrations() + file.trivia
+    if (!server || client) file.trivia = resources.registrations() + file.trivia
     const game: boolean = source.statements.some(
       (item: ts.Statement): boolean =>
         ts.isClassDeclaration(item) &&
@@ -244,14 +272,15 @@ export class TypeScriptToLuaCompiler {
             (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) !== 0,
         ),
     )
-    if (!game && project.scenario !== '')
+    if (!game && (project.scenario !== '' || server || client))
       context.diagnostics.push({
         category: ts.DiagnosticCategory.Error,
         code: 9004,
         file: source,
         start: 0,
         length: 1,
-        messageText: '验收入口需要导出 Game 类及静态 start 方法',
+        messageText:
+          (project.scenario !== '' ? '验收' : '项目') + '入口需要导出 Game 类及静态 start 方法',
       })
     if (game) {
       const call: lua.MethodCallExpression = lua.createMethodCallExpression(

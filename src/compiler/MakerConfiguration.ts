@@ -12,6 +12,8 @@ interface MakerDocument {
 
 // @need implementation: impl-maker-workspace-commands
 export class MakerConfiguration {
+  // @need implementation: impl-server-entry
+  public readonly entries: Map<string, string> = new Map()
   public static readonly types: ReadonlyMap<string, string> = new Map([
     ['project', 'ProjectOptions'],
     ['settings', 'SettingsOptions'],
@@ -73,9 +75,17 @@ export class MakerConfiguration {
       const value: z.util.JSONType = AssetConfig.constant(source.value, path, name, type)
       if (typeof value !== 'object' || value === null || Array.isArray(value))
         throw new AssetError(path, '配置须为对象')
+      if (name === 'project') this.readEntries(value)
       if (name === 'resources') this.readGroups(value)
       else this.data.push({ name, value })
     }
+  }
+
+  private readEntries(value: Record<string, z.util.JSONType>): void {
+    const { 'entry@client': client, 'entry@server': server }: Record<string, z.util.JSONType> =
+      value
+    if (typeof client === 'string') this.entries.set('entry@client', client.slice(0, -4) + '.ts')
+    if (typeof server === 'string') this.entries.set('entry@server', server.slice(0, -4) + '.ts')
   }
 
   /**
