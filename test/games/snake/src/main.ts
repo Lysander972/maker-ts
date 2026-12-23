@@ -119,14 +119,12 @@ export class Game {
       page
         .Find('heading')
         .SetStyle({ left: side, top: heading, width: controls, height: compact ? 40 : 58 })
-      page
-        .Find('hint')
-        .SetStyle({
-          left: side,
-          top: heading + (compact ? 40 : 58),
-          width: controls,
-          height: compact ? 28 : 36,
-        })
+      page.Find('hint').SetStyle({
+        left: side,
+        top: heading + (compact ? 40 : 58),
+        width: controls,
+        height: compact ? 28 : 36,
+      })
       page.Find('actions').SetStyle({ left: side, top: actions, width: controls })
       cells.forEach((cell: Widget, i: number): void => {
         cell.SetStyle({
