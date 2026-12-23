@@ -135,14 +135,12 @@ export class Game {
       page
         .Find('heading')
         .SetStyle({ left: side, top: heading, width: controls, height: compact ? 40 : 58 })
-      page
-        .Find('hint')
-        .SetStyle({
-          left: side,
-          top: heading + (compact ? 40 : 58),
-          width: controls,
-          height: compact ? 28 : 36,
-        })
+      page.Find('hint').SetStyle({
+        left: side,
+        top: heading + (compact ? 40 : 58),
+        width: controls,
+        height: compact ? 28 : 36,
+      })
       page.Find('actions').SetStyle({ left: side, top: actions + keypad + 16, width: controls })
       page.Find('digits').SetStyle({ left: side, top: actions, width: controls, height: keypad })
       const columns: number = 9 / rows
