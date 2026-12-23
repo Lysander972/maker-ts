@@ -1,4 +1,6 @@
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 import type { ButtonClickHandler } from 'maker/ui'
 
 interface Props {

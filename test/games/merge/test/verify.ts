@@ -1,9 +1,10 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
 import { log, LOG_INFO, SubscribeToEvent, time } from 'maker'
-// @need verification: verification-ts-game-cases
-
-// @need verification: GAME_MERGE_TEST
+/**
+ * @need verification: verification-ts-game-cases
+ * @need verification: GAME_MERGE_TEST
+ */
 export class Game {
   private static touch(x: number, y: number): MakerPointerEvent {
     return {

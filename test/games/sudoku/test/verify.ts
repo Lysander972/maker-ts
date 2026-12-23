@@ -1,9 +1,10 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
 import { log, LOG_INFO } from 'maker'
-// @need verification: verification-ts-game-cases
-
-// @need verification: GAME_SUDOKU_TEST
+/**
+ * @need verification: verification-ts-game-cases
+ * @need verification: GAME_SUDOKU_TEST
+ */
 export class Game {
   private static click(buttons: readonly MakerRuntimeButton[], index: number): void {
     let n: number = 0

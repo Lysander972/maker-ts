@@ -1,4 +1,6 @@
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 export class Board {
   private heading: number = 1
   private next: number = 1

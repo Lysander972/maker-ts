@@ -2,13 +2,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Board } from '../src/board.js'
 
-// @need verification: GAME_BLOCKS_TEST
+/**
+ * @need verification: GAME_BLOCKS_TEST
+ */
 test('方块消行初始状态', () => {
   const board = new Board()
   assert.equal(board.stats(), '消行  0')
 })
 
-// @need verification: GAME_BLOCKS_TEST
+/**
+ * @need verification: GAME_BLOCKS_TEST
+ */
 test('落点预览随平移与旋转改变，和直落结果一致', () => {
   const field: number[] = Array(96).fill(0)
   const board = new Board(field)

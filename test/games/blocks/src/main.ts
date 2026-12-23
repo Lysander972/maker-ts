@@ -19,7 +19,9 @@ import {
   KEY_X,
 } from 'maker'
 
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 interface View {
   readonly page: Page
   readonly down: PointerHandler
@@ -29,7 +31,9 @@ interface View {
   readonly cells: readonly Widget[]
   readonly state: () => Board
 }
-// @need implementation: GAME_BLOCKS_IMPL
+/**
+ * @need implementation: GAME_BLOCKS_IMPL
+ */
 export class Game {
   private constructor() {}
   public static start(): View {

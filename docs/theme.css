@@ -1,4 +1,6 @@
-/* @need implementation: impl-public-site */
+/**
+ * @need implementation: impl-public-site
+ */
 :root {
   color-scheme: light;
   --navy: #152958;
