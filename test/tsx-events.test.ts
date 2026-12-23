@@ -183,6 +183,8 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   for (const file of ['home.png', 'icon.png', 'fx/page.png', 'skip.png', 'fixed.png'])
     write(file, image)
   write('orphan.png', 'unused')
+  write('../submission/images/home.png', image)
+  write('../submission/draft.png', image)
   write('fx/load.jsonc', '{ // "orphan.png"\n "chain": ["motion.fsm", "model.skel"] }')
   write('fx/motion.fsm', '{"more":"tree.blendspace"}')
   write('fx/tree.blendspace', '{"resource":"mat.xml","back":"motion.fsm"}')
@@ -205,7 +207,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     writeFileSync(
       config,
       `export const assetConfig = {
-    prune:{enabled:true,keep:['dynamic/*.json']},
+    prune:{enabled:true,keep:['dynamic/*.json','../submission/images/**']},
     images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png'],files:[{path:'icon.png',format:'png',quality:42}]},
   }`,
     )
@@ -232,6 +234,9 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     'dynamic/audio.ogg',
   ])
     assert.deepEqual(read(f), readFileSync(join(input, f)))
+  const submission = join(root, 'build-artifacts/.project/submission')
+  assert.deepEqual(readFileSync(join(submission, 'images/home.png')), image)
+  assert.equal(existsSync(join(submission, 'draft.png')), false)
   assert.equal(existsSync(join(output, 'orphan.png')), false)
   assert.equal(existsSync(join(output, 'home.png')), false)
   assert.equal(existsSync(join(output, 'home.webp.meta')), false)

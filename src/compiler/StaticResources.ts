@@ -111,7 +111,7 @@ export class StaticResources {
   private readonly pageIds: Map<string, Set<string>> = new Map()
   private readonly components: Map<string, string> = new Map()
   // @need implementation: impl-asset-build
-  public readonly submission: readonly string[]
+  private readonly submission: readonly string[]
   private readonly root: string
   /** @throws {ResourceError} 重复注册或资源越界。 */
   public constructor(private readonly project: AuthorProject) {
