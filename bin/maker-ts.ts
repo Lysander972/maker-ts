@@ -63,7 +63,9 @@ const usage = new Map([
   ['verify', runtimeOptions + validationOptions],
   [
     'preview',
-    runtimeOptions + ' [--mode both|validate] [--screenshot-frame 帧]' + validationOptions,
+    runtimeOptions +
+      ' [--mode both|validate] [--screenshot-frame 帧] [--network]' +
+      validationOptions,
   ],
   ['sync-sdk', ''],
   ['architecture', ''],

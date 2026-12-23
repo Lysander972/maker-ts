@@ -58,8 +58,8 @@ export class MakerCommand {
       guide: [
         '开始或恢复工作时先核对当前项目。未绑定时可用 maker-ts maker apps 查询项目，再用 maker-ts init 绑定。',
       ],
-      fields: {},
-      execute: async () => this.status(),
+      fields: { 'cloud-diff': option('路径', '查看云端工作区状态和该路径的差异') },
+      execute: async ({ payload }) => this.status(payload.cloud_diff),
     })
     const target = choices('desktop web', '运行目标，默认 desktop')
     for (const [action, about, fields, guide] of [
@@ -135,7 +135,7 @@ export class MakerCommand {
       })
   }
 
-  private status(): TaskResult {
+  private async status(cloudPath: unknown): Promise<TaskResult> {
     const root = process.cwd()
     const target = MakerProject.target(root)
     const lib = this.library()
@@ -145,9 +145,10 @@ export class MakerCommand {
       'status',
     )
     const initialization = lib.inspectMakerProjectInitialization(target)
+    const appId = bound || cloudPath ? MakerProject.boundApp(root) : undefined
     const summary = [
       'Maker ' + lib.version + '  ' + root,
-      bound ? '已绑定  ' + MakerProject.boundApp() : '未绑定，可离线构建',
+      appId ? '已绑定  ' + appId : '未绑定，可离线构建',
       '项目  ' +
         status +
         '  ·  构建' +
@@ -163,6 +164,20 @@ export class MakerCommand {
     if (initialization.missingFields?.length)
       summary.push('缺少  ' + initialization.missingFields.join('、'))
     if (initialization.error) summary.push(initialization.error)
+    if (appId && typeof cloudPath === 'string') {
+      const { branch, head, files } = await lib.getCloudGitStatus(appId)
+      summary.push('云端  ' + branch + '  ' + head)
+      const file = files.find((item) => item.path === cloudPath)
+      if (!file) summary.push('云端改动列表中未找到 ' + cloudPath)
+      else {
+        summary.push(file.indexStatus + file.worktreeStatus + '  ' + file.path)
+        for (const staged of [true, false]) {
+          const status = staged ? file.indexStatus : file.worktreeStatus
+          if (status.trim() && status !== '?')
+            summary.push((await lib.getCloudGitDiff(appId, { path: cloudPath, staged })).patch)
+        }
+      }
+    }
     return { ok: true, summary: summary.join('\n') }
   }
   private list(prefix: string) {
@@ -369,6 +384,20 @@ export class MakerCommand {
           throw new Error('提交入口应为本次构建的 src/ 下的 TS 文件 ' + source)
         input[key] = entry
         input.scriptsPath = 'scripts'
+      }
+      if (typeof input.commit_cloud === 'string') {
+        const path = input.commit_cloud
+        delete input.commit_cloud
+        const appId = MakerProject.appId(root)
+        const { head, files } = await lib.getCloudGitStatus(appId)
+        if (!files.some((file) => file.path === path))
+          throw new Error('云端改动列表中未找到 ' + path)
+        const { commitSha } = await lib.commitCloudGit(appId, {
+          message: 'chore: commit cloud changes',
+          paths: [path],
+          expectedHead: head,
+        })
+        console.log('云端提交  ' + commitSha + '  ' + path)
       }
     }
     if (tool === 'generate_test_qrcode') {

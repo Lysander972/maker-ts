@@ -91,6 +91,9 @@ export class AssetBuild {
         this.targets.set(file, file.slice(0, -ext.length) + '.' + settings.format)
     }
   }
+  public kept(path: string): boolean {
+    return this.config.prune.keep.some((pattern: string): boolean => matchesGlob(path, pattern))
+  }
   public get outputs(): ReadonlyMap<string, string> {
     return this.targets
   }

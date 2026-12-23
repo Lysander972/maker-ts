@@ -15,6 +15,7 @@ export interface ValidationOptions {
   mode: string
   validate_frames: string
   nosound: boolean
+  network?: boolean
   runtime?: string
   screenshot_frame?: string
   width?: string
@@ -52,13 +53,26 @@ export interface PreviewOwner {
 }
 interface MakerLibrary {
   PreviewOwner: new () => PreviewOwner
+  getCloudGitStatus(appId: string): Promise<{
+    head: string
+    branch: string
+    files: { path: string; indexStatus: string; worktreeStatus: string }[]
+  }>
+  getCloudGitDiff(
+    appId: string,
+    options: { path: string; staged: boolean },
+  ): Promise<{ patch: string }>
+  commitCloudGit(
+    appId: string,
+    input: { message: string; paths: string[]; expectedHead: string },
+  ): Promise<{ commitSha: string }>
   submitWorkspace(
     directory: string,
     options: { message: string },
   ): Promise<{
     committed: boolean
     pushed: boolean
-    failure?: { classification: string; message: string }
+    failure?: { classification: string; message: string; nextAction: string }
   }>
   invokeLocal(request: Request, write: (value: unknown) => void): Promise<void>
   createConsoleExecutor(options: {

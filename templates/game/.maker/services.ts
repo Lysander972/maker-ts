@@ -224,6 +224,10 @@ export const services: Service[] = [
     ],
     fields: {
       message: option('说明', '提交说明'),
+      'commit-cloud': option(
+        '路径',
+        '先提交该路径的云端改动，再强制推送本地产物。先用 maker-ts maker doctor --cloud-diff 核对并保留所需内容',
+      ),
       entry: option('TS 文件', '游戏入口，如 src/main.ts'),
       'client-entry': option('TS 文件', '客户端入口', { target: 'entry_client' }),
       'server-entry': option('TS 文件', '服务端入口', { target: 'entry_server' }),

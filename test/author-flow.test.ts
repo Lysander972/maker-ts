@@ -251,6 +251,14 @@ test('new author project keeps typed references across check, TSX edits, build a
   command(['build'])
   AuthorWorkspace.assertCompiled(cwd)
   const validate = await AuthorFlow.runtimeValidation(t, cwd, command)
+  const invalidNetworkPreview = command(
+    ['preview', '--mode', 'both', '--network', '--screenshot-frame', '60'],
+    1,
+  )
+  assert.ok(
+    invalidNetworkPreview.includes('--network is only valid for network/server projects.'),
+    invalidNetworkPreview,
+  )
   const hashes = new Set()
   for (const [amount, marker] of [
     ['20', 'STORE_ASSERT_INSUFFICIENT'],

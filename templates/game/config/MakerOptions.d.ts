@@ -56,6 +56,13 @@ export interface ProjectOptions {
     promotional_image?: string
     screenshot_urls?: string[]
     icon_url?: string
+    promotional_image_url?: string
+    cover_horizontal?: string
+    cover_horizontal_url?: string
+    cover_vertical?: string
+    cover_vertical_url?: string
+    square_promotional_image?: string
+    square_promotional_image_url?: string
   }
   dc_publish_sync?: Record<string, unknown>
   metadata?: Record<string, unknown>

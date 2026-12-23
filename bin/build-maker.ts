@@ -14,6 +14,8 @@ if (
 )
   throw new Error('Maker 发行文件已变更，需核对构建补丁与库接口')
 
+const cloudBlocked =
+  'case"cloud_workspace_blocked":return "云端工作区有未提交改动。用 maker-ts maker doctor --cloud-diff <路径> 查看差异。保留所需内容后，用 maker-ts maker submit --commit-cloud <路径> 提交该路径的云端改动并强制推送本地产物。";'
 const patches: [string, string, string][] = [
   // 去掉独立应用启动、信号处理和默认 stdio 服务。
   ['installCrashLogging();async function main()', 'function installCrashLogging()', ''],
@@ -77,14 +79,30 @@ const patches: [string, string, string][] = [
     'catch(error2){return failed(toMakerGitFailure(error2,"push"))}',
   ],
   [
+    // 云端拒推说明带有 Authorization 请求头示例，先识别明确的工作区阻塞。
+    'function classifyGitFailure(message){return',
+    '/ENOENT|cannot find|spawn git',
+    'function classifyGitFailure(message){if(isCloudWorkspaceBlockedMessage(message))return "cloud_workspace_blocked";return',
+  ],
+  [
+    '?"auth":isCloudWorkspaceBlockedMessage(message)?"cloud_workspace_blocked":',
+    'getMakerGitRetryDecision(message).retry?',
+    '?"auth":',
+  ],
+  [
     'function nextActionForFailure(classification){let remoteDiagnosis=',
     'switch(classification){case"git_missing"',
     'function nextActionForFailure(classification){const remoteDiagnosis="本地提交已保留。请根据远端错误处理后重试 maker-ts maker submit。";',
   ],
   [
+    'case"cloud_workspace_blocked":return`云端工作区阻塞推送',
+    'case"merge_conflict":return',
+    cloudBlocked,
+  ],
+  [
     'case"cloud_workspace_blocked":return"本地提交已经保留',
     'case"merge_conflict":return',
-    'case"cloud_workspace_blocked":return "Maker 云端工作区拒绝推送。本地提交已保留。";',
+    cloudBlocked,
   ],
   // 已编译产物直接交给引擎，移除独立生成器、预览准备脚本及其调用入口。
   [
@@ -446,7 +464,6 @@ code += '\nimport {workspaceWebFiles,workspacePlayer} from "./maker-web.ts";\n'
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
 code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
 code = code
-  .replace('云端工作区阻塞推送，自动恢复未完成。', '云端工作区拒绝推送。')
   .replaceAll(
     'JSON.stringify(sanitizeDiagnosticValue(progress))',
     'makerText(sanitizeDiagnosticValue(progress))',
@@ -690,6 +707,7 @@ code += [
   'function prepareWorkspaceArgs(request){return prepareRemoteProxyToolArgsAsync({...request,targetDir:workspaceRoot(request.targetDir)})}',
   'function saveWorkspaceResult(request){return materializeRemoteProxyToolAssets({...request,targetDir:workspaceRoot(request.targetDir)})}',
   'export {prepareWorkspaceArgs,saveWorkspaceResult};',
+  'export {getCloudGitStatus,getCloudGitDiff,commitCloudGit};',
   'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
   'function workspaceTool(name,input,destination){return withProxy(manager=>invokeMaker(name,input,manager,destination))}',
   'function invokeLocal(request,write){const [command,action]=request.command;if(command==="apps")return runApps(request,{write});if(command==="logs"&&action==="watch")return runLogsWatch(request,{write});if(command==="canvas"&&action==="audio-characters")return write(queryCharacters(workspaceRoot(request.options.target_dir),request.options.q,request.options.with_lines));throw new Error("未公开的 Maker 操作")}',

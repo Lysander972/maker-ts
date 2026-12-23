@@ -43,7 +43,7 @@ Maker 命令的展示与隐藏
    * - ``apps``
      - 由账号服务列出可绑定的项目 ID，本地尚无绑定时无法从工程推断。
    * - ``doctor``
-     - 读取内置库的项目健康检查、绑定一致性和初始化状态，定位无法交付的原因。
+     - 读取项目健康检查、绑定一致性和初始化状态。用 --cloud-diff 查看阻塞推送的云端路径差异。
    * - ``runtime status``
      - 读取引擎安装状态和活跃会话，区分运行目标和实际进程。
    * - ``runtime install``
@@ -59,7 +59,7 @@ Maker 命令的展示与隐藏
    * - ``runtime logs``
      - 读取活跃引擎的日志和错误位置，验收证据属于另一次运行。
    * - ``submit``
-     - 自检并补齐本地构建产物，强制推送到绑定项目后触发官方远端构建。
+     - 自检并补齐本地构建产物，强制推送到绑定项目后触发官方远端构建。显式传入 --commit-cloud 时先提交指定路径的云端改动。
    * - ``image generate``
      - 通过 Maker 图像服务由描述生成新素材。
    * - ``image edit``
@@ -119,11 +119,11 @@ Maker 命令的展示与隐藏
    * - ``git push``
      - 游戏交付由 submit 负责，单独传输仓库使用 Git。
    * - ``git cloud-status``
-     - 当前交付依赖平台构建回执，不维护独立云端编辑树。
+     - doctor --cloud-diff 一并返回云端状态。
    * - ``git cloud-diff``
-     - 对比受控源码和产物用 Git，不在云端另编游戏。
+     - 由 doctor --cloud-diff 查看指定路径的云端差异。
    * - ``git cloud-commit``
-     - 独立提交云端改动会绕过本次 TS 构建，平台交付使用 submit。
+     - 由 submit --commit-cloud 在本地构建成功后按路径处理。
    * - ``settings get``
      - 项目按显式命令执行，无需独立工作台偏好。
    * - ``settings set``

@@ -671,6 +671,7 @@ test('Maker routes every public operation from the game root without calling the
   )
   t.mock.method(lib, 'workspaceTool', async (name: string, input: Record<string, unknown>) => {
     assert.equal(input.target_dir, target)
+    assert.ok(!('commit_cloud' in input))
     calls.push(name)
     return { content: [] }
   })
@@ -687,7 +688,7 @@ test('Maker routes every public operation from the game root without calling the
     await command.run(['submit', '--input', '{"confirm_remote_build_without_submit":true}']),
     2,
   )
-  assert.deepEqual(calls, [])
+  assert.equal(calls.length, 0)
   const operations = new Map([
     ['login --pat-stdin', 'login'],
     ['apps', 'apps'],
@@ -720,6 +721,45 @@ test('Maker routes every public operation from the game root without calling the
     const build = ['submit', 'qrcode', 'runtime start', 'runtime refresh'].includes(name)
     assert.deepEqual(calls.splice(0), build ? ['build', operation] : [operation], name)
   }
+  const cloudPath = '.project/project.json'
+  t.mock.method(lib, 'getCloudGitStatus', async (appId: string) => {
+    assert.equal(appId, 'sample')
+    calls.push('status')
+    return {
+      head: 'before',
+      branch: 'main',
+      files: [
+        { path: cloudPath, indexStatus: ' ', worktreeStatus: 'M' },
+        { path: 'other', indexStatus: '?', worktreeStatus: '?' },
+      ],
+    }
+  })
+  t.mock.method(lib, 'getCloudGitDiff', async (appId: string, options: unknown) => {
+    assert.equal(appId, 'sample')
+    assert.deepEqual(options, { path: cloudPath, staged: false })
+    calls.push('diff')
+    return { patch: '+ changed' }
+  })
+  const commit = t.mock.method(lib, 'commitCloudGit', async (appId: string, input: unknown) => {
+    assert.equal(appId, 'sample')
+    assert.deepEqual(input, {
+      message: 'chore: commit cloud changes',
+      paths: [cloudPath],
+      expectedHead: 'before',
+    })
+    calls.push('commit')
+    return { commitSha: 'after' }
+  })
+  assert.equal(await command.run(['doctor', '--cloud-diff', cloudPath]), 0)
+  assert.deepEqual(calls.splice(0), ['status', 'diff'])
+  const deliver = ['submit', '--commit-cloud', cloudPath]
+  assert.equal(await command.run(deliver), 0)
+  assert.deepEqual(calls.splice(0), ['build', 'status', 'commit', 'maker_build_current_directory'])
+  commit.mock.mockImplementationOnce(async () => {
+    throw new Error('HEAD changed')
+  })
+  assert.equal(await command.run(deliver), 1)
+  assert.deepEqual(calls.splice(0), ['build', 'status'])
   assert.equal(await command.run(['qrcode', '--orientation', 'portrait']), 0)
   assert.equal(
     JSON.parse(SdkSource.read(join(target, '.project/project.json'))).taptap_publish
@@ -1392,6 +1432,10 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
       project_id: 'sample',
       author: { id: 'author' },
       entry: 'main.lua',
+      assets: {
+        cover_vertical: './_uploads/cover.jpg',
+        promotional_image_url: 'https://example.org/banner.jpg',
+      },
     }),
   )
   const invoke = (args: string[], expected = 0) => {
@@ -1542,6 +1586,10 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   put('build-artifacts/assets/ui/panel.ui.json', '{}')
   const projected = build('build')
   assert.equal(projected.status, 0, projected.stderr)
+  assert.deepEqual(JSON.parse(SdkSource.read(join(target, '.project/project.json'))).assets, {
+    cover_vertical: './_uploads/cover.jpg',
+    promotional_image_url: 'https://example.org/banner.jpg',
+  })
   AuthorWorkspace.assertCompiled(cwd)
   assert.deepEqual(
     JSON.parse(SdkSource.read(join(target, '.project/settings.json'))).build.asset_ignores,
@@ -1661,6 +1709,20 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.equal(git('-C', remote, 'rev-parse', 'main'), committed)
   assert.equal(git('show', 'HEAD:assets/data/name.txt'), 'new')
   assert.equal(JSON.parse(git('show', 'HEAD:scripts/main.lua.meta')).uuid, script.uuid)
+  writeFileSync(
+    hook,
+    '#!/bin/sh\necho "[pre-receive] 推送被拒：本次推送要修改的路径在云端工作区有未提交改动或未跟踪文件：" >&2\necho "  .project/project.json" >&2\necho "请求头 Authorization=<redacted>" >&2\nexit 1\n',
+  )
+  const blocked = await submit()
+  assert.equal(blocked.failure?.classification, 'cloud_workspace_blocked')
+  assert.ok(blocked.failure!.message.includes('.project/project.json'))
+  assert.ok(blocked.failure!.nextAction.includes('doctor --cloud-diff'))
+  assert.ok(blocked.failure!.nextAction.includes('submit --commit-cloud'))
+  assert.ok(!blocked.failure!.nextAction.includes('login'))
+  writeFileSync(hook, '#!/bin/sh\necho "Authentication failed" >&2\nexit 1\n')
+  const auth = await submit()
+  assert.equal(auth.failure?.classification, 'auth')
+  assert.ok(auth.failure!.nextAction.includes('login'))
   put('src/main.ts', 'export const failure: number = "bad"')
   assert.ok(invoke(['submit'], 1).includes('main.ts'))
   assert.ok(invoke(['qrcode'], 1).includes('main.ts'))

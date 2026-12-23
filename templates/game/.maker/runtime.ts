@@ -82,6 +82,7 @@ export class MakerRuntime {
     let scenario = ''
     let runtime
     let mode = command === 'preview' ? 'both' : 'validate'
+    let network = false
     let frame = 60
     let width = null
     let height = null
@@ -92,6 +93,7 @@ export class MakerRuntime {
         runtime = resolve(z.string().min(1).parse(args[++index]))
       else if (args[index] === '--mode' && command === 'preview')
         mode = z.enum(['both', 'validate']).parse(args[++index])
+      else if (args[index] === '--network' && command === 'preview') network = true
       else if (args[index] === '--screenshot-frame' && command === 'preview')
         frame = z.number().int().positive().parse(Number(args[++index]))
       else if (args[index] === '--width')
@@ -127,6 +129,7 @@ export class MakerRuntime {
       validate_frames: String(mode === 'validate' ? 60 : frame + 80),
       nosound: true,
     }
+    if (network) options.network = true
     if (runtime) options.runtime = runtime
     if (mode === 'both') options.screenshot_frame = String(frame)
     if (width !== null) options.width = String(width)

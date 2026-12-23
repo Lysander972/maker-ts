@@ -56,31 +56,31 @@ maker-ts maker doctor
 
 `maker-ts init` 在 `config/` 中准备可编辑的 TS 常量。已有游戏在根目录执行同一命令即可补齐文件。绑定时导入平台资料，保留作者修改。保留类型导入和常量的类型标注，只填写静态数据。编辑器按 `MakerOptions.d.ts` 补全字段，`maker-ts check`、`typecheck` 和 `build` 都检查类型。构建成功后，maker-ts 用这些配置重新生成对应的 Maker JSON。
 
-| 编辑位置 | 用途 |
-| --- | --- |
-| `config/project.ts` | 版本、项目资料、发布标题、分类和屏幕方向。项目、作者和发布 ID 由平台分配。 |
-| `config/settings.ts` | 引擎资源、构建、运行和多人设置。 |
-| `config/i18n.ts` | 源语言、目标语言与文本提取规则。 |
-| `config/resources.ts` | 附加资源组和预加载组名。构建自动生成 default 组。 |
-| `config/assets.ts` | 资源保留、裁剪和图片编码。 |
+| 编辑位置              | 用途                                                                       |
+| --------------------- | -------------------------------------------------------------------------- |
+| `config/project.ts`   | 版本、项目资料、发布标题、分类和屏幕方向。项目、作者和发布 ID 由平台分配。 |
+| `config/settings.ts`  | 引擎资源、构建、运行和多人设置。                                           |
+| `config/i18n.ts`      | 源语言、目标语言与文本提取规则。                                           |
+| `config/resources.ts` | 附加资源组和预加载组名。构建自动生成 default 组。                          |
+| `config/assets.ts`    | 资源保留、裁剪和图片编码。                                                 |
 
 例如把 `config/settings.ts` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。命令选项只影响当次请求。
 
 ## 本库命令
 
-| 命令 | 输入、结果与影响 |
-| --- | --- |
-| `maker-ts --help` | 列出本库入口。使用 `maker-ts preview --help` 等查看单项参数。 |
-| `maker-ts init` | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 build-artifacts 子模块。已有绑定时复用或恢复。 |
-| `maker-ts init --app-id ID` | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。 |
-| `maker-ts init --create --name 名称` | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。 |
-| `maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖、纹理用途、文本越界和界面约束。在游戏根目录默认从 src/main.ts 检查游戏依赖。 |
-| `maker-ts typecheck` | 同步资源信息，检查类型、编译和界面诊断。 |
-| `maker-ts build [--reinit]` | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。 |
-| `maker-ts dev` | 立即构建并监听 src/、assets/、tsconfig.json 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。 |
-| `maker-ts verify`、`maker-ts preview` | 自动构建后运行验收。下节列出全部参数。 |
-| `maker-ts sync-sdk` | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
-| `maker-ts architecture` | 在工具仓库核对 architecture/model.c4 与源码依赖。 |
+| 命令                                                               | 输入、结果与影响                                                                                                                          |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `maker-ts --help`                                                  | 列出本库入口。使用 `maker-ts preview --help` 等查看单项参数。                                                                             |
+| `maker-ts init`                                                    | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 build-artifacts 子模块。已有绑定时复用或恢复。                                         |
+| `maker-ts init --app-id ID`                                        | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。                                                                        |
+| `maker-ts init --create --name 名称`                               | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。                                                                         |
+| `maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖、纹理用途、文本越界和界面约束。在游戏根目录默认从 src/main.ts 检查游戏依赖。                                         |
+| `maker-ts typecheck`                                               | 同步资源信息，检查类型、编译和界面诊断。                                                                                                  |
+| `maker-ts build [--reinit]`                                        | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。                                                    |
+| `maker-ts dev`                                                     | 立即构建并监听 src/、assets/、tsconfig.json 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                              |
+| `maker-ts verify`、`maker-ts preview`                              | 自动构建后运行验收。下节列出全部参数。                                                                                                    |
+| `maker-ts sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
+| `maker-ts architecture`                                            | 在工具仓库核对 architecture/model.c4 与源码依赖。                                                                                         |
 
 UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifacts/assets/ui/**/*.ui.json`。事件逻辑写在 TS 中。逆向转换只在测试内存中用于验证结构、事件和资源引用一致性。
 
@@ -94,10 +94,10 @@ UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifact
 
 `verify`、`preview` 和交互预览在本次调用中自动映射可定位的 Lua 帧。直接使用输出中的 TS 位置，例如 `src/board.ts:45:12 [scripts/board.lua:327:11]`。引擎帧和没有对应源码的帧保持原样。
 
-| 命令 | 默认行为和结果 |
-| --- | --- |
-| `maker-ts verify` | 内存编译和无头验证，默认运行 120 帧。省略 `--case` 时使用正式游戏入口。 |
-| `maker-ts preview` | 默认原生图形预览，截图帧加 80 帧。`--mode validate` 或 `--case` 选择内存验收。 |
+| 命令               | 默认行为和结果                                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maker-ts verify`  | 内存编译和无头验证，默认运行 120 帧。省略 `--case` 时使用正式游戏入口。                                                                        |
+| `maker-ts preview` | 默认原生图形预览，截图帧加 80 帧。联网或服务端工程在预览时加 `--network`，为本次运行分配测试服务。`--mode validate` 或 `--case` 选择内存验收。 |
 
 用 `--case buy` 执行 `test/buy.ts` 导出的 `Game.start()`。支持子目录。每个实例独立编译、读写内存存档并收集断言。用 `--frames` 设置帧数，`--scenario` 只命名报告。可重复给出 `--expect`，要求每条 INFO 消息完全匹配。宽高各为 100 至 4096 的整数。
 
@@ -112,11 +112,11 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 图形预览从 `src/main.ts` 启动，使用 `maker-ts preview --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
 
-| 文件 | 用途 |
-| --- | --- |
-| `invocation.json`、`result.json` | 核对实际引擎调用、运行阶段及结果。 |
-| `runtime.log`、`typescript.log` | 前者逐行记录 JSON，取 `text` 查看原始消息。后者包含映射后的 TS 堆栈。 |
-| `maker-evidence.json` | 有运行报告时生成。查看 `missingMarkers`、`locations`、`screenshots`，再按 `sourceHash`、`artifactHash`、`runtimeVersion` 核对版本。 |
+| 文件                             | 用途                                                                                                                                |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `invocation.json`、`result.json` | 核对实际引擎调用、运行阶段及结果。                                                                                                  |
+| `runtime.log`、`typescript.log`  | 前者逐行记录 JSON，取 `text` 查看原始消息。后者包含映射后的 TS 堆栈。                                                               |
+| `maker-evidence.json`            | 有运行报告时生成。查看 `missingMarkers`、`locations`、`screenshots`，再按 `sourceHash`、`artifactHash`、`runtimeVersion` 核对版本。 |
 
 ## 官方能力
 
@@ -129,31 +129,33 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 ### 账号与诊断
 
-| 命令 | 使用方式 |
-| --- | --- |
-| `login --pat-stdin` | 从标准输入读取个人访问令牌。 |
-| `apps [--all]` | 查询账号可用的项目 ID。 |
-| `doctor` | 返回版本、绑定状态、项目 ID、健康状态、初始化状态和引擎安装状态。 |
-| `canvas audio-characters [--q 名称] [--with-lines]` | 在绑定项目中查询角色和音色路由。试音、确认、合成对白前先核对。 |
-| `logs watch [--interval 时长] [--timeout-ms 毫秒] [--max-polls 次数] [--max-consecutive-failures 次数] [--limit 条数] [--reset]` | 轮询绑定项目的云端日志。默认间隔 5 秒，超时 3600000 毫秒。 |
+| 命令                                                                                                                             | 使用方式                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `login --pat-stdin`                                                                                                              | 从标准输入读取个人访问令牌。                                      |
+| `apps [--all]`                                                                                                                   | 查询账号可用的项目 ID。                                           |
+| `doctor`                                                                                                                         | 返回版本、绑定状态、项目 ID、健康状态、初始化状态和引擎安装状态。 |
+| `canvas audio-characters [--q 名称] [--with-lines]`                                                                              | 在绑定项目中查询角色和音色路由。试音、确认、合成对白前先核对。    |
+| `logs watch [--interval 时长] [--timeout-ms 毫秒] [--max-polls 次数] [--max-consecutive-failures 次数] [--limit 条数] [--reset]` | 轮询绑定项目的云端日志。默认间隔 5 秒，超时 3600000 毫秒。        |
 
 ### 交互试玩
 
-| 命令 | 交互 |
-| --- | --- |
-| `runtime status` | 查询引擎安装和运行状态。 |
-| `runtime install [--target desktop\|web]` | 安装指定目标的引擎。 |
-| `runtime update [--target desktop\|web]` | 使用更新模式执行安装。 |
+| 命令                                                           | 交互                                                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `runtime status`                                               | 查询引擎安装和运行状态。                                                     |
+| `runtime install [--target desktop\|web]`                      | 安装指定目标的引擎。                                                         |
+| `runtime update [--target desktop\|web]`                       | 使用更新模式执行安装。                                                       |
 | `runtime start [--target desktop\|web] [--auth guest\|player]` | 构建后以游客或玩家身份启动。进程存活时保留托管会话，Ctrl+C 或 SIGTERM 关闭。 |
-| `runtime logs` | 读取日志末尾，使用构建映射还原错误位置。 |
-| `runtime refresh` | 重新构建并刷新，丢失当前内存中的游戏进度。 |
-| `runtime stop` | 停止试玩会话。 |
+| `runtime logs`                                                 | 读取日志末尾，使用构建映射还原错误位置。                                     |
+| `runtime refresh`                                              | 重新构建并刷新，丢失当前内存中的游戏进度。                                   |
+| `runtime stop`                                                 | 停止试玩会话。                                                               |
 
 常见顺序为 `runtime status` → 缺少引擎时 `runtime install` → `runtime start` → 修改源码 → `runtime refresh` → `runtime logs` → `runtime stop`。需要重复检查同一条件时，用 `maker-ts verify --expect` 记录可判定的结果。
 
 ## 服务命令
 
 `maker-ts maker submit` 以本地构建为准。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。仅对绑定的 Maker 项目分支使用 `git push --force`，会覆盖远端独有的提交。推送被拒时保留本地提交并报告原因。
+
+若云端工作区有未提交改动，用 `maker-ts maker doctor --cloud-diff .project/project.json` 查看拒推路径的差异。将需要保留的发布资料写入 `config/project.ts` 后，运行 `maker-ts maker submit --commit-cloud .project/project.json`。命令先构建，随后只提交指定路径的云端改动，打印云端提交号，再强制推送本地产物。其他路径按拒推提示替换。
 
 以下命令需要项目绑定。命令示例中的选项可以直接输入。用对应命令的 `--help` 查看操作指引、选项和示例。回执会给出当前步骤需要的确认、等待时间或恢复方法。请求中断时先核对任务、结果和用量，避免重复计费。
 
@@ -169,27 +171,27 @@ maker-ts maker video query --task-id 123 --output assets/video/opening.mp4
 maker-ts maker dialogue --line "店主:欢迎！" --line "玩家:你好" --output assets/audio/shop.mp3
 ```
 
-| 命令 | 常用选项 |
-| --- | --- |
-| `image generate`、`image edit` | `--prompt`、`--size`，用 `--output` 或 `--name` 命名。编辑时用 `--image` 指定原图，多张参考图重复传 `--reference` |
-| `model` | `--action start --front assets/ui/coin.png`，查询时用 `--action query --asset-id ID --output assets/props/coin`。高级选项可重复传 `--option 键=值` |
-| `music` | `--prompt "轻快的商店配乐"`，自定义配乐同时给出 `--style` 和 `--title` |
-| `video create` | 文字用 `--prompt`，首尾帧用 `--first`、`--last`，多媒体参考用可重复的 `--image`、`--video`、`--audio`。按服务估价获得确认后才用 `--confirmed` |
-| `video query` | `--task-id ID` 查询原任务，完成后按 `--output` 保存视频 |
-| `sound generate` | `--prompt "拾取金币" --duration 1`，循环音效加 `--loop` |
-| `voice audition` | `--character 角色 --description 音色 --line 试音台词`，台词至少 100 字符 |
-| `voice confirm` | `--character 角色 --index 1`，省略编号时使用推荐候选 |
-| `dialogue` | 每句一个 `--line "角色:台词"`，按输入顺序合成 |
+| 命令                           | 常用选项                                                                                                                                           |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `image generate`、`image edit` | `--prompt`、`--size`，用 `--output` 或 `--name` 命名。编辑时用 `--image` 指定原图，多张参考图重复传 `--reference`                                  |
+| `model`                        | `--action start --front assets/ui/coin.png`，查询时用 `--action query --asset-id ID --output assets/props/coin`。高级选项可重复传 `--option 键=值` |
+| `music`                        | `--prompt "轻快的商店配乐"`，自定义配乐同时给出 `--style` 和 `--title`                                                                             |
+| `video create`                 | 文字用 `--prompt`，首尾帧用 `--first`、`--last`，多媒体参考用可重复的 `--image`、`--video`、`--audio`。按服务估价获得确认后才用 `--confirmed`      |
+| `video query`                  | `--task-id ID` 查询原任务，完成后按 `--output` 保存视频                                                                                            |
+| `sound generate`               | `--prompt "拾取金币" --duration 1`，循环音效加 `--loop`                                                                                            |
+| `voice audition`               | `--character 角色 --description 音色 --line 试音台词`，台词至少 100 字符                                                                           |
+| `voice confirm`                | `--character 角色 --index 1`，省略编号时使用推荐候选                                                                                               |
+| `dialogue`                     | 每句一个 `--line "角色:台词"`，按输入顺序合成                                                                                                      |
 
 ### 项目交付和反馈
 
-| 命令 | 常用选项 |
-| --- | --- |
-| `submit` | `--entry src/main.ts --message "更新关卡"`。多人项目可用 `--multiplayer --max-players 4 --match free_match` |
-| `qrcode` | `--orientation portrait` 或 `--orientation landscape` |
-| `whitelist` | `--user-id 123` |
-| `ads` | 查询当前游戏的广告配置，无参数 |
-| `feedback` | 默认只读。用 `--status unread` 查未处理反馈，`--session-id ID` 查游戏局日志，明确要求标记时用 `--mark-processed` |
+| 命令        | 常用选项                                                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------------- |
+| `submit`    | `--entry src/main.ts --message "更新关卡"`。多人项目可用 `--multiplayer --max-players 4 --match free_match`      |
+| `qrcode`    | `--orientation portrait` 或 `--orientation landscape`                                                            |
+| `whitelist` | `--user-id 123`                                                                                                  |
+| `ads`       | 查询当前游戏的广告配置，无参数                                                                                   |
+| `feedback`  | 默认只读。用 `--status unread` 查未处理反馈，`--session-id ID` 查游戏局日志，明确要求标记时用 `--mark-processed` |
 
 ## 工程入口
 

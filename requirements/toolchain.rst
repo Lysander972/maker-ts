@@ -84,6 +84,13 @@ maker-ts 工具链需求基线
 
    `maker-ts preview` 应在 Maker Runtime 中运行编译产物，渲染一次预览，然后退出。
 
+.. interpretation:: 联机工程的本地图形预览
+   :id: interpretation-cli-network-preview
+   :status: active
+   :implements: req-cli-preview-1
+
+   联机或服务端工程的本地图形预览需要使用一次性测试服务运行在线客户端。该预览应保留现有的运行报告与截图流程，不修改游戏的正式运行配置。
+
 .. source:: maker-ts dev
    :id: req-cli-dev-1
    :status: approved
@@ -423,16 +430,16 @@ maker-ts 工具链需求基线
 .. implementation:: 生成工程运行工作流 CLI
    :id: impl-cli-runtime-workflows
    :status: active
-   :implements: dsn-maker-runtime-evidence-1, dsn-maker-workspace-mapping-1, dsn-author-flow
+   :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow
 
-   全局 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
+   全局 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
 
 .. verification:: 运行工作流及默认测试覆盖矩阵
    :id: verification-cli-runtime-workflows
    :status: active
    :implements: impl-cli-runtime-workflows
 
-   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。运行行为和截图由商店集成测试执行。
+   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
 
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
@@ -562,6 +569,13 @@ maker-ts 工具链需求基线
 
    每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及余额充足和不足的状态。主分支 CI 在独立 Windows 运行环境执行无头断言和固定帧截图。拉取请求运行静态套件。截图用于证明渲染状态，断言和引擎结果则应单独报告。
 
+.. design:: 联机工程的 Maker Runtime 预览
+   :id: dsn-cli-network-preview
+   :status: active
+   :implements: interpretation-cli-network-preview, req-cli-preview-1
+
+   图形预览命令以显式 `--network` 向 Maker Runtime 提交联机模式，并从编译项目版本生成 ``dist/latest.json`` 供测试服务读取。Maker Runtime 据工程网络配置分配本次预览的测试服务；单机工程拒绝网络选项。预览仍使用原有截图帧、视口和运行证据目录。
+
 .. design:: 商店示例验收
    :id: dsn-maker-store-sample-1
    :status: approved
@@ -650,6 +664,8 @@ maker-ts 工具链需求基线
 
    提交 Maker 产物前应复用官方能力自检并补齐缺失的 .meta 等必要文件。以开发者本地内容为准，强制推送产物，禁止云端自动修复、拉取或合并反向改变本地内容。
 
+   云端工作区有未提交改动导致拒推时，准确说明原因和受影响的路径，能处理阻塞并完成本次上传。区分云端拒推与登录失败。
+
    为保持技术栈统一、避免技术栈分叉，明确选择受控重复实现。对官方实现中依赖 Python 等其他语言且能稳定复现的行为，必须用纯 TypeScript 实现，禁止跨语言旁路。可直接复用的官方能力继续复用。
 
    公开复用的官方 CLI 和 MCP 方法必须集中注册请求与结果翻译。输入和输出按各自任务重排，压平复杂 JSON，去掉噪声并重写有干扰的提示，终端显示可读文本。各方法可以独立实现翻译。面向 AI 的操作引导必须保留。足够精简的提示沿用原文，冗长提示按终端输出惯例精简重写。
@@ -669,7 +685,11 @@ maker-ts 工具链需求基线
 
    作者配置沿用资源配置的受控支持文件规则，保留字段补全和类型诊断。构建仅从静态数据生成 Maker 所需的 JSON。平台分配的项目身份和服务管理的映射由工具维护。
 
+   已核对的发布文案、图标、宣传图与封面由项目配置保存，构建时保留平台分配的素材路径和地址。
+
    首次绑定时已有的作者配置继续生效。init 从绑定资料补齐缺失的身份字段。明确确认的二维码发布选项保存在项目配置中，后续构建继续使用。项目诊断指向可修改的 TS 文件。
+
+   云端拒推说明中的请求头示例不代表鉴权失败。保留本地提交，允许查看绑定项目的云端差异，显式指定路径后才提交该路径的云端改动并继续交付本地产物。
 
    远端构建和已确认提交的二维码操作共用产物提交策略。自检或补齐失败时阻止提交和推送。受控重复实现仅覆盖需要跨语言执行且可稳定复现的部分。元数据由最终构建阶段统一以纯 TS 生成，以锁定的官方版本和行为用例验证一致性。构建期和运行期均不调用或转译其他语言的生成器。普通构建和外层 Git 提交保持本地操作。各命令从同一注册表取得用法、参数转换和结果处理。帮助说明作者需要填写的字段。回执保留文件路径、任务 ID、诊断、下一步和退出状态，去掉重复回显、传输包装和内部调试说明。去噪应保留调用前提、用户确认、费用、等待时间、结果使用和失败恢复指引。已有结果摘要时仍显示适用的引导，同一提示只显示一次。
 
@@ -685,6 +705,10 @@ maker-ts 工具链需求基线
    config/ 中的 project.ts、settings.ts、i18n.ts 和 resources.ts 分别声明项目、引擎、国际化和资源组。MakerOptions.d.ts 表达标准 schema 与锁定版本的发布字段。只允许类型导入和静态常量，检查和构建都验证类型且不执行配置。init 交付默认值，绑定时从已有工程或已抓取的远端补齐资料，保留真实的项目、作者和发布 ID。dev 监听配置，build 输出 .project/ 下同名 JSON。默认资源组由 config/assets.ts 和构建清单生成，附加分组与预加载项由 resources.ts 提供。服务使用内层绑定鉴权，在 TS 游戏工作区读取和保存素材、映射、反馈与日志。提交的脚本路径和文件范围由构建管理。命令覆盖见 :need:`dsn-maker-command-selection`。
 
    构建写入标准配置、脚本、UI 和资源后，已绑定项目在 Maker Lua 工作区生成 .meta，保留有效 UUID，重建损坏或缺少 UUID 的产物元数据并修复同名关联。重复有效 UUID 涉及引用歧义，提交前报告对应路径并停止。未绑定项目在平台分配身份前可离线构建。提交复用最终构建结果并执行官方工程检查。复用上游鉴权、暂存、提交和网络重试。仅对绑定项目的当前分支推送本地 HEAD，使用 --force，移除提交前快进、分叉合并和推送被拒后的云端修复。推送失败保留本地提交并报告原因。
+
+   官方 Git 失败分类优先识别云端工作区阻塞，再匹配鉴权信息。doctor --cloud-diff <路径> 读取云端状态和指定路径的差异。submit --commit-cloud <路径> 在本地构建成功后复用官方按路径提交接口，带上云端当前 HEAD，报告云端提交号后继续原有推送和构建。提交失败时停止交付。默认提交不写入云端工作区的未提交改动。
+
+   ProjectOptions.assets 声明平台返回的宣传图地址、方形宣传图及横竖封面的路径和地址，由 MakerConfiguration 从 config/project.ts 写入构建产物。
 
    使用命名选项、布尔开关和可重复的列表项。注册表按命令定义工作区参数、服务字段、组合约束、结果摘要与示例。提交映射 TS 入口和多人设置，素材命令分开处理参考图、模型视角、首尾帧及对白。视频查询指定成片路径，模型指定目录。反馈默认只读，显式指定 --mark-processed 才标记处理。--output 相对于游戏根目录，限制在 assets/ 下，在官方保存和登记前确定最终路径，不上传本地输出选项。
 
@@ -703,10 +727,14 @@ maker-ts 工具链需求基线
 
    bin/maker-ts.ts 在最终构建调用 bin/maker-meta.ts 的纯 TS 实现。bin/build-maker.ts 保留官方写锁、素材登记和强制推送。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
 
+   bin/build-maker.ts 调整 Git 错误分类顺序并导出官方云端 Git 接口。MakerCommand 通过当前绑定执行诊断和显式路径提交。
+
 .. verification:: 工作区命令和官方调用边界
    :id: verification-maker-workspace-commands
    :status: active
    :implements: impl-maker-workspace-commands
+
+   test/sdk.test.ts 验证包含 Authorization 示例的拒推、实际鉴权失败、云端差异查询、限定路径提交及失败阻断。
 
    test/sdk.test.ts 按来源核对命令分组和未选中的上游操作，确认游戏内没有启动脚本和工具副本。test/sdk.test.ts 核对帮助中无额外的版本、状态和堆栈查询入口，单次诊断返回版本和绑定状态。test/compiler.test.ts 用真实编译产生的多模块映射核对一次调用中的实时消息、返回结果及异常，确认保留引擎帧且无需二次查询。
 
@@ -1422,28 +1450,28 @@ UI 双向转换
    :status: active
    :implements: req-asset-build-source, req-static-tables-source, req-support-files-source
 
-   仅在指定的可编辑支持文件放开配置常量声明，保留对业务源码和生成文件的检查。Maker 配置沿用相同约束，见 :need:`dsn-maker-workspace-commands`。保留完整的作者资源和类型索引。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
+   仅在指定的可编辑支持文件放开配置常量声明，保留对业务源码和生成文件的检查。Maker 配置沿用相同约束，见 :need:`dsn-maker-workspace-commands`。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
 
 .. design:: 根据静态引用生成资源输出清单
    :id: dsn-asset-build
    :status: approved
    :implements: interpretation-asset-build, dsn-author-projection
 
-   在 TS 游戏工作区固定的 config/assets.ts 允许导出静态配置常量。纳入 Node 类型检查，构建从语法树读取字面量并校验配置。两项优化独立开启。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
+   在 TS 游戏工作区固定的 config/assets.ts 允许导出静态配置常量。纳入 Node 类型检查，构建从语法树读取字面量并校验配置。两项优化独立开启。按 assets/ 相对路径匹配 ../submission/ 下的白名单文件，原样输出到 .project/submission/，保持 project.json 内的相对引用。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
 
 .. implementation:: 构建配置和资源处理
    :id: impl-asset-build
    :status: active
    :implements: dsn-asset-build
 
-   ProjectScaffolder 交付配置和类型。CodebaseConfiguration 限定常量导出位置。StaticResources 与 BuildCommand 协调引用收集、资源处理、产物清单和报告。无头验收从内存统计脚本和资源字节数，排除源码映射和元数据。原生图形预览与上一次通过预览的同一项目比较。发布包体以发布清单为准。
+   ProjectScaffolder 交付配置和类型。CodebaseConfiguration 限定常量导出位置。StaticResources 按白名单复制提审文件。StaticResources 与 BuildCommand 协调引用收集、资源处理、产物清单和报告。无头验收从内存统计脚本和资源字节数，排除源码映射和元数据。原生图形预览与上一次通过预览的同一项目比较。发布包体以发布清单为准。
 
 .. verification:: 资源构建配置与产物一致性
    :id: verification-asset-build
    :status: active
    :implements: impl-asset-build
 
-   node:test 核对可编辑支持文件白名单与配置诊断、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
+   node:test 核对提审原图和配置引用的一致性，核对可编辑支持文件白名单与配置诊断、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
 
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source

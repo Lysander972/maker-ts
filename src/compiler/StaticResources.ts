@@ -110,15 +110,19 @@ export class StaticResources {
   private readonly nodes: Map<string, Set<string>> = new Map()
   private readonly pageIds: Map<string, Set<string>> = new Map()
   private readonly components: Map<string, string> = new Map()
-  private readonly directory: string
+  // @need implementation: impl-asset-build
+  public readonly submission: readonly string[]
   private readonly root: string
   /** @throws {ResourceError} 重复注册或资源越界。 */
   public constructor(private readonly project: AuthorProject) {
     this.root = dirname(project.target)
     this.configuration = new MakerConfiguration(this.root)
-    this.directory = resolve(this.root, 'assets')
-    this.paths = this.scan().sort()
+    this.paths = this.scan(resolve(this.root, 'assets')).sort()
     this.build = new AssetBuild(this.root, this.paths, this.configuration.keep)
+    // 提审资料位于游戏根目录，keep 以 assets/ 为基准。原图随发布配置交付。
+    this.submission = this.scan(resolve(this.root, 'submission')).filter((file: string): boolean =>
+      this.build.kept('../submission/' + file),
+    )
     const pages: string[] = project.inputs(true).sort()
     this.checkOutputs(pages)
     this.tree = this.indexAssets(this.paths, '', '    ')
@@ -155,13 +159,13 @@ export class StaticResources {
     }
   }
   /** @throws {ResourceError} 拒绝链接资源。 */
-  private scan(): string[] {
+  private scan(directory: string): string[] {
     const paths: string[] = []
-    if (!existsSync(this.directory)) return paths
-    if (lstatSync(this.directory).isSymbolicLink())
-      throw new ResourceError(this.directory, '资源目录不能是链接')
-    for (const entry of readdirSync(this.directory, { recursive: true, withFileTypes: true })) {
-      const path: string = relative(this.directory, resolve(entry.parentPath, entry.name))
+    if (!existsSync(directory)) return paths
+    if (lstatSync(directory).isSymbolicLink())
+      throw new ResourceError(directory, '资源目录不能是链接')
+    for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+      const path: string = relative(directory, resolve(entry.parentPath, entry.name))
         .split(sep)
         .join('/')
       if (entry.isSymbolicLink()) throw new ResourceError(path, '资源不能通过链接越界')
@@ -627,6 +631,12 @@ export class StaticResources {
       }
     }
     this.configuration.write(this.project.target)
+    for (const file of this.submission) {
+      const target: string = resolve(this.project.target, '.project/submission', file)
+      this.verifyTarget(target)
+      mkdirSync(dirname(target), { recursive: true })
+      copyFileSync(resolve(this.root, 'submission', file), target)
+    }
     this.configuration.resources(this.project.target, this.build.groups)
     for (const [source, path] of this.build.outputs) {
       const target: string = resolve(this.project.target, 'assets', path)

@@ -46,17 +46,6 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   if (!existsSync(config)) writeFileSync(config, files.get('config/assets.ts')!)
   const configProject = join(root, 'config/tsconfig.json')
   if (!existsSync(configProject)) writeFileSync(configProject, files.get('config/tsconfig.json')!)
-  // @need implementation: impl-server-entry
-  const project = join(root, 'config/project.ts')
-  if (existsSync(join(root, 'src/server.ts')) && !existsSync(project))
-    writeFileSync(
-      project,
-      `import type { ProjectOptions } from './MakerOptions.d.ts'
-export const project: ProjectOptions = {
-  version: '1.0.0', entry: 'main.lua', 'entry@client': 'main.lua', 'entry@server': 'server.lua',
-}
-`,
-    )
   for (const [file, source] of roots) {
     const target = join(root, file)
     const info = statSync(source)

@@ -49,12 +49,12 @@ maker-ts init --create --name "<游戏名>"
 
 在游戏根目录运行 maker-ts --help 查看本库命令，maker-ts maker --help 查看选用的官方命令。用 maker-ts maker doctor 查看版本和项目状态。交付前自动构建，错误直接定位到源码。
 
-| 任务                 | 命令                                                  |
-| -------------------- | ----------------------------------------------------- |
-| 查看图片生成参数     | maker-ts maker image generate --help                  |
+| 任务                 | 命令                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| 查看图片生成参数     | maker-ts maker image generate --help                                                   |
 | 指定生成图片保存位置 | maker-ts maker image generate --prompt 金币 --size 256x256 --output assets/ui/coin.png |
-| 查看反馈             | maker-ts maker feedback --help                        |
-| 明确要求提交远端构建 | maker-ts maker submit                                 |
+| 查看反馈             | maker-ts maker feedback --help                                                         |
+| 明确要求提交远端构建 | maker-ts maker submit                                                                  |
 
 服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 maker-ts build 在产物区生成并修复元数据。
 
@@ -80,7 +80,7 @@ maker-ts init --create --name "<游戏名>"
 
 截图保存在 **TS 游戏工作区根目录** 下的 `.maker/verification/<运行 ID>/`。每次图形预览都有独立目录，以本次命令打印的“证据位于”路径为准。
 
-1. 在游戏根目录运行 `maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏入口在截图帧前触发该状态。`--scenario` 只给报告命名。
+1. 在游戏根目录运行 `maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏入口在截图帧前触发该状态。`--scenario` 只给报告命名。联网或服务端工程在预览命令中加 `--network`，为本次运行分配测试服务。
 2. 打开该目录的 `maker-evidence.json`，核对 `scenario`、`viewport`、`screenshotFrame`。将 `screenshots` 中的每条相对路径拼到该目录下，例如 `.maker/verification/<运行 ID>/screenshot.png`。用图片查看工具逐张检查文字是否截断、控件是否重叠或出界、操作后的画面是否符合预期。布局改动再用 320×568 窄屏复查。
 3. 若没有截图，先核对运行模式。`verify`、`preview --mode validate` 和带 `--case` 的 `preview` 都在内存中验收，只向输出流返回结果。图形预览启动失败、没有 `maker-evidence.json` 时，先看同目录 `result.json` 的 `error` 和 `next_step`，再查 `runtime.log`。复用当前项目和已安装的引擎。按新运行 ID 复查。
 4. 回复创作者时附上可直接打开的截图链接、场景、视口和实际观察结果，另列业务断言结果。对比多次运行时，用 `sourceHash` 和 `artifactHash` 核对源码和产物版本。
