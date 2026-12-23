@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 export class MakerUiInput {
   private constructor() {}
   public static read(root: string) {

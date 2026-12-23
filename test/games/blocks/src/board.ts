@@ -1,4 +1,6 @@
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 export class Board {
   private readonly pieces: number[][] = [
     [0, 1, 2],

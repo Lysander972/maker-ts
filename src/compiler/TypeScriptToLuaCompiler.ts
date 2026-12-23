@@ -36,9 +36,11 @@ export interface TypeScriptToLuaResult {
   readonly emitSkipped: boolean
 }
 
-// @need implementation: impl-typescript-lua-translation
-// @need implementation: impl-lua-lsp
-// @need implementation: impl-author-types
+/**
+ * @need implementation: impl-typescript-lua-translation
+ * @need implementation: impl-lua-lsp
+ * @need implementation: impl-author-types
+ */
 export class TypeScriptToLuaCompiler {
   private readonly transpiler: Transpiler = new Transpiler({ emitHost: LuaAnnotations.host })
   public compile(
@@ -98,7 +100,9 @@ export class TypeScriptToLuaCompiler {
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
     ]
-    // @need implementation: impl-server-entry
+    /**
+     * @need implementation: impl-server-entry
+     */
     if (project.scenario === '') {
       for (const [key, entry] of resources.configuration.entries) {
         const path: string = resolve(project.root, entry)
@@ -241,7 +245,9 @@ export class TypeScriptToLuaCompiler {
       emitSkipped: result.emitSkipped,
     }
   }
-  // @need implementation: impl-author-flow
+  /**
+   * @need implementation: impl-author-flow
+   */
   private entry(
     source: ts.SourceFile,
     context: lua.TransformationContext,

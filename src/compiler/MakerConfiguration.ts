@@ -10,9 +10,13 @@ interface MakerDocument {
   readonly value: Record<string, z.util.JSONType>
 }
 
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
 export class MakerConfiguration {
-  // @need implementation: impl-server-entry
+  /**
+   * @need implementation: impl-server-entry
+   */
   public readonly entries: Map<string, string> = new Map()
   public static readonly types: ReadonlyMap<string, string> = new Map([
     ['project', 'ProjectOptions'],

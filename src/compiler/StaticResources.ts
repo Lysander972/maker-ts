@@ -48,7 +48,9 @@ export class OutputConflict extends Error {
   }
 }
 
-// @need implementation: impl-author-projection
+/**
+ * @need implementation: impl-author-projection
+ */
 export class OutputPaths {
   private readonly entries: Map<string, OutputEntry> = new Map()
 
@@ -97,7 +99,9 @@ export class OutputPaths {
   }
 }
 
-// @need implementation: impl-author-projection
+/**
+ * @need implementation: impl-author-projection
+ */
 export class StaticResources {
   public readonly build: AssetBuild
   public readonly configuration: MakerConfiguration
@@ -110,7 +114,9 @@ export class StaticResources {
   private readonly nodes: Map<string, Set<string>> = new Map()
   private readonly pageIds: Map<string, Set<string>> = new Map()
   private readonly components: Map<string, string> = new Map()
-  // @need implementation: impl-asset-build
+  /**
+   * @need implementation: impl-asset-build
+   */
   private readonly submission: readonly string[]
   private readonly root: string
   /** @throws {ResourceError} 重复注册或资源越界。 */
@@ -315,7 +321,9 @@ export class StaticResources {
       ? Option.some(expr.value)
       : Option.none()
   }
-  // @need implementation: impl-author-types
+  /**
+   * @need implementation: impl-author-types
+   */
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -366,7 +374,9 @@ export class StaticResources {
     }
     return errors
   }
-  // @need implementation: impl-text-overflow-lint
+  /**
+   * @need implementation: impl-text-overflow-lint
+   */
   private textureDiagnostics(program: ts.Program, checker: ts.TypeChecker): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const inspect: (value: ts.Expression) => void = (value: ts.Expression): void => {
@@ -615,8 +625,10 @@ export class StaticResources {
   public copy(): void {
     const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
     const targets: Set<string> = new Set(this.build.outputs.values())
-    // @need implementation: impl-maker-workspace-commands
-    // 元数据归构建目录所有，与受管资源一起清理，旧清单中的旁文件也保留到对应资源被移除。
+    /**
+     * 元数据归构建目录所有，与受管资源一起清理，旧清单中的旁文件也保留到对应资源被移除。
+     * @need implementation: impl-maker-workspace-commands
+     */
     for (const path of this.build.outputs.values()) targets.add(path + '.meta')
     if (existsSync(manifest)) {
       for (const old of z.array(z.string()).parse(JSON.parse(readFileSync(manifest, 'utf8')))) {

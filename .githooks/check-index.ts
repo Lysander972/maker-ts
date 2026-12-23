@@ -10,7 +10,9 @@ class StagedTree {
 
   public static check(): void {
     const tree = StagedTree.git('write-tree').toString().trim()
-    // @need implementation: impl-fallback
+    /**
+     * @need implementation: impl-fallback
+     */
     const files = StagedTree.git('ls-tree', '-r', '-z', '--name-only', tree)
       .toString()
       .split('\0')
@@ -33,7 +35,9 @@ class StagedTree {
           mkdirSync(dirname(target), { recursive: true })
           writeFileSync(target, StagedTree.git('show', tree + ':' + file))
         }
-        // @need implementation: design-audit-boundary
+        /**
+         * @need implementation: design-audit-boundary
+         */
         const [program, ...args] = process.argv.slice(2)
         const result = spawnSync(program!, [...args, 'check'], {
           cwd: root,

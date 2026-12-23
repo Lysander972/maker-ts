@@ -12,8 +12,10 @@ import { parseOptions, option, number, flag, choices, type Fields, type Values }
 import { services, serviceInput, serviceMessage, type Service } from './services.ts'
 import { apps, characters, cloudLog, runtime, serviceReceipt } from './receipts.ts'
 
-// @need implementation: impl-maker-command-selection
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-command-selection
+ * @need implementation: impl-maker-workspace-commands
+ */
 interface Invocation {
   root: string
   payload: Values

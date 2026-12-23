@@ -40,7 +40,9 @@ class LayoutError extends Error {
   }
 }
 
-// @need implementation: impl-tsx-ui-json-transpiler
+/**
+ * @need implementation: impl-tsx-ui-json-transpiler
+ */
 export class UiTsxCompiler {
   public readonly references: Map<string, string[]> = new Map()
   private static readonly handlerTypes: ReadonlyMap<string, string> = new Map([

@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, realpathSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
-// @need implementation: impl-maker-workspace-commands
-// 路由只接受索引内的编码路径，文件来自当前工程的脚本、资源和引擎配置。
+/**
+ * 路由只接受索引内的编码路径，文件来自当前工程的脚本、资源和引擎配置。
+ * @need implementation: impl-maker-workspace-commands
+ */
 export function workspaceWebFiles(project: string) {
   const files = new Map<string, string>()
   for (const directory of ['scripts', 'assets', '.project']) {

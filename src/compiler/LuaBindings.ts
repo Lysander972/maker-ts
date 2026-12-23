@@ -48,8 +48,10 @@ interface LibraryReceiver {
   readonly uses: number[]
 }
 
-// @need implementation: impl-lua-lsp
-// 每个模块先解析所有词法绑定，再分配名称，避免占用后声明的局部名或全局名。
+/**
+ * 每个模块先解析所有词法绑定，再分配名称，避免占用后声明的局部名或全局名。
+ * @need implementation: impl-lua-lsp
+ */
 export class LuaBindings {
   // 锁定的 TSTL 内联库以 self 为首参。用 Lua 语法位置区分各层接收者，保留库内原有行号。
   public static library(source: string): string {

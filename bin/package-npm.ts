@@ -1,7 +1,9 @@
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import project from '../package.json' with { type: 'json' }
 
-// @need implementation: impl-npm-publish
+/**
+ * @need implementation: impl-npm-publish
+ */
 export const manifest = {
   name: project.name,
   version: project.version,

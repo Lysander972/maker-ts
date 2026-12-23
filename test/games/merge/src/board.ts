@@ -1,4 +1,6 @@
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 export interface Motion {
   readonly from: number
   readonly to: number

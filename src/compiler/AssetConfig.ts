@@ -17,7 +17,9 @@ export class AssetError extends Error {
   }
 }
 
-// @need implementation: impl-asset-build
+/**
+ * @need implementation: impl-asset-build
+ */
 export class AssetConfig {
   private constructor() {}
   public static readonly file: string = 'config/assets.ts'

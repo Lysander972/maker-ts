@@ -9,7 +9,9 @@ import { ArchitectureCheckService } from '../src/inspection/ArchitectureCheck.ts
 import { ArchitectureModelFile } from '../src/infrastructure/ArchitectureModelFile.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 
-// @need verification: verification-maker-c4-architecture
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
 test('the C4 graph matches source ownership and actual TypeScript imports', async () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-architecture-'))
   try {

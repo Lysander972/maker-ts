@@ -1,4 +1,6 @@
-// @need implementation: impl-sdk-init-maker
+/**
+ * @need implementation: impl-sdk-init-maker
+ */
 export class MakerApiKind {
   private constructor() {}
   public static readonly Alias: string = 'alias'

@@ -53,7 +53,9 @@ class CheckProject {
   }
 }
 
-// @need verification: verification-tsx-duplicate-exclusion
+/**
+ * @need verification: verification-tsx-duplicate-exclusion
+ */
 test('CloneScanner excludes TSX layout clones but keeps TypeScript clone diagnostics', (t) => {
   const duplicate = Array.from(
     { length: 25 },
@@ -71,7 +73,9 @@ test('CloneScanner excludes TSX layout clones but keeps TypeScript clone diagnos
   assert.ok(scanner.scan(root, ['src/logic-a.ts', 'src/logic-b.ts']).length > 0)
 })
 
-// @need verification: verification-tsx-duplicate-exclusion
+/**
+ * @need verification: verification-tsx-duplicate-exclusion
+ */
 test('support files are excluded from both duplicate checks while SDK tooling remains in scope', (t) => {
   const text = [
     "export enum Action { Open = 'open', Close = 'close' }",
@@ -126,7 +130,9 @@ test('support files are excluded from both duplicate checks while SDK tooling re
   for (const file of tools) assert.ok(vocabularies[0]!.includes(file))
 })
 
-// @need verification: verification-tsx-duplicate-exclusion
+/**
+ * @need verification: verification-tsx-duplicate-exclusion
+ */
 test('static registrations do not mask duplicate methods or callbacks in the same TS file', (t) => {
   const entries = Array.from(
     { length: 24 },
@@ -189,7 +195,9 @@ test('static registrations do not mask duplicate methods or callbacks in the sam
   }
 })
 
-// @need verification: verification-tsx-duplicate-exclusion
+/**
+ * @need verification: verification-tsx-duplicate-exclusion
+ */
 test('CloneScanner rejects shifted self matches but retains independent methods in one file', (t) => {
   const fields = Array.from(
     { length: 10 },
@@ -226,7 +234,9 @@ test('CloneScanner rejects shifted self matches but retains independent methods 
   )
 })
 
-// @need verification: verification-tsx-duplicate-exclusion
+/**
+ * @need verification: verification-tsx-duplicate-exclusion
+ */
 test('CloneScanner distinguishes disjoint field reads from shared fields and calculations', (t) => {
   const source = (prefix: string, suffix = ''): string =>
     [
@@ -263,7 +273,9 @@ test('CloneScanner distinguishes disjoint field reads from shared fields and cal
   )
 })
 
-// @need verification: verification-maker-naming
+/**
+ * @need verification: verification-maker-naming
+ */
 test('cyclic imports retain the shortest path to each reachable file', () => {
   const graph = new ArchitectureReachability()
   graph.connect('entry', 'relay')
@@ -276,7 +288,9 @@ test('cyclic imports retain the shortest path to each reachable file', () => {
   assert.deepEqual(ArchitectureReachability.path(previous, 'native'), ['entry', 'cli', 'native'])
 })
 
-// @need verification: verification-check-diagnostics
+/**
+ * @need verification: verification-check-diagnostics
+ */
 test('MK027 recognizes private parameter properties and MK047 separates value tests from reflection', () => {
   const source = ts.createSourceFile(
     'src/model.ts',
@@ -311,7 +325,9 @@ test('MK027 recognizes private parameter properties and MK047 separates value te
   )
 })
 
-// @need verification: verification-check-diagnostics
+/**
+ * @need verification: verification-check-diagnostics
+ */
 test('MK047 confines dictionary enumeration to the documented external parameter', () => {
   const source = ts.createSourceFile(
     'src/input.ts',
@@ -412,7 +428,9 @@ test('cycles, re-exports and Node imports retain the complete path', async (t) =
   )
 })
 
-// @need verification: verification-check-diagnostics
+/**
+ * @need verification: verification-check-diagnostics
+ */
 test('CLI and service agree on file, rule, line, column, remediation and exit status', async (t) => {
   const root = CheckProject.create(t, {
     'sample.ts':
@@ -438,7 +456,9 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   assert.deepEqual(JSON.parse(cli.stdout), report)
 })
 
-// @need verification: verification-regex-scripts
+/**
+ * @need verification: verification-regex-scripts
+ */
 test('MK035 and MK036 cover implementation scripts with declaration-scoped format exemptions', async (t) => {
   const root = CheckProject.create(t, { 'main.ts': 'export const value = 1\n' })
   writeFileSync(
@@ -568,7 +588,9 @@ function outer() {
   assert.equal(cli.status, 1, cli.stderr)
 })
 
-// @need verification: verification-fallback
+/**
+ * @need verification: verification-fallback
+ */
 test('nested scripts cannot escape the language gate and registrations must be used', async (t) => {
   const root = CheckProject.create(t, {
     'option.ts': 'function readOption(){return Option.getOrElse(value,()=>0)}\n',
@@ -683,7 +705,9 @@ assert.equal(text, text)
     assert.ok(rules.has(rule), rule + ' ' + JSON.stringify(report.diagnostics))
 })
 
-// @need verification: verification-asset-build
+/**
+ * @need verification: verification-asset-build
+ */
 test('only the editable workspace resource configuration permits a top-level constant export', async (t) => {
   const text = 'export const assetConfig: number = 1\n'
   const root = CheckProject.create(t, {
@@ -699,7 +723,9 @@ test('only the editable workspace resource configuration permits a top-level con
   )
 })
 
-// @need verification: verification-environment-registry
+/**
+ * @need verification: verification-environment-registry
+ */
 test('environment access is restricted to the registry across author and tool files', async (t) => {
   const root = CheckProject.create(
     t,
@@ -737,7 +763,9 @@ test('environment access is restricted to the registry across author and tool fi
   )
 })
 
-// @need verification: verification-text-overflow-lint
+/**
+ * @need verification: verification-text-overflow-lint
+ */
 test('MK059 warns when static text height exceeds the box inner height', () => {
   const source = ts.createSourceFile(
     'src/page.tsx',
@@ -780,7 +808,9 @@ test('MK059 warns when static text height exceeds the box inner height', () => {
   )
 })
 
-// @need verification: verification-text-overflow-lint
+/**
+ * @need verification: verification-text-overflow-lint
+ */
 test('MK059 is reported by check with source position and failure status', async (t) => {
   const root = CheckProject.create(
     t,
@@ -804,7 +834,9 @@ test('MK059 is reported by check with source position and failure status', async
   )
 })
 
-// @need verification: verification-text-overflow-lint
+/**
+ * @need verification: verification-text-overflow-lint
+ */
 test('游戏 TSX 检查内框、折行、裁切和可静态确定的约束', () => {
   const view = ts.createSourceFile(
     'game.tsx',

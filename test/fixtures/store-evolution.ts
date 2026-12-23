@@ -1,4 +1,6 @@
-// @need implementation: impl-public-site
+/**
+ * @need implementation: impl-public-site
+ */
 interface Offer<Coins extends number, Vouchers extends number> {
   readonly coins: Coins
   readonly vouchers: Vouchers

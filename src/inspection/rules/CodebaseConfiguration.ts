@@ -14,8 +14,10 @@ interface RestrictedSelector {
   readonly message: string
 }
 
-/** @anchor java-style-config */
-// @need implementation: impl-maker-naming
+/**
+ * @anchor java-style-config
+ * @need implementation: impl-maker-naming
+ */
 export class CodebaseConfiguration {
   private static readonly testFileIsolation: Linter.Config = {
     languageOptions: { parser: tseslint.parser },
@@ -342,9 +344,11 @@ export class CodebaseConfiguration {
         },
       },
       {
-        // @need implementation: impl-asset-build
-        // @need implementation: impl-maker-workspace-commands
-        // 仅固定的可编辑支持文件允许导出配置常量。
+        /**
+         * 仅固定的可编辑支持文件允许导出配置常量。
+         * @need implementation: impl-asset-build
+         * @need implementation: impl-maker-workspace-commands
+         */
         files: implementationRelativePaths.filter((file: string): boolean =>
           [
             'config/assets.ts',
@@ -367,8 +371,10 @@ export class CodebaseConfiguration {
         },
       },
       {
-        // @need implementation: impl-author-types
-        // TSX 函数组件的返回值由 JSX 推断，静态布局由 UiTsxCompiler 校验。
+        /**
+         * TSX 函数组件的返回值由 JSX 推断，静态布局由 UiTsxCompiler 校验。
+         * @need implementation: impl-author-types
+         */
         files: ['**/*.tsx'],
         rules: {
           '@typescript-eslint/explicit-function-return-type': 'off',

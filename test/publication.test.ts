@@ -10,7 +10,9 @@ import { manifest } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/examples/store/src/store-state.ts'
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('Pages follows the system until a reader chooses a theme for both pages', () => {
   const storage = new Map<string, string>()
   function openPage(file: string, dark: boolean) {
@@ -67,7 +69,9 @@ test('Pages follows the system until a reader chooses a theme for both pages', (
   openPage('docs/index.html', true).check('light')
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('guides distinguish validation output from graphical preview logs', () => {
   for (const file of ['README.md', 'CLI.md', 'templates/game/AGENTS.md']) {
     assert.ok(
@@ -86,7 +90,9 @@ test('guides distinguish validation output from graphical preview logs', () => {
     assert.ok(paragraphs.some((paragraph) => terms.every((term) => paragraph.includes(term))))
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('store example reports the result and remaining balance after each purchase', () => {
   const transactions = [20, 30, 100].map((initial) => {
     const store = new Store(initial)
@@ -108,7 +114,9 @@ test('store example reports the result and remaining balance after each purchase
   ])
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('public README keeps the site and papers but excludes private instructions and file links', () => {
   const text = publicReadme(readFileSync('README.md', 'utf8'))
   assert.ok(text.startsWith('# <img src="docs/maker-ts.svg"'))
@@ -122,7 +130,9 @@ test('public README keeps the site and papers but excludes private instructions 
   assert.throws(() => publicReadme('# maker-ts'))
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('public documents identify the Maker CLI license and UrhoX installation requirements', () => {
   const upstream = 'node_modules/@taptap/maker/'
   const { name, version, license } = JSON.parse(readFileSync(upstream + 'package.json', 'utf8'))
@@ -191,7 +201,9 @@ test('public documents identify the Maker CLI license and UrhoX installation req
   assert.equal(footers.size, 1)
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('the selectable Source Map frames point to the displayed blocks source lines', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const guide = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n')
@@ -236,7 +248,9 @@ test('the selectable Source Map frames point to the displayed blocks source line
   }
 })
 
-// @need verification: verification-npm-publish
+/**
+ * @need verification: verification-npm-publish
+ */
 test('npm publishes the documented Windows CLI only on manual dispatch', () => {
   assert.equal(manifest.name, 'maker-ts')
   assert.deepEqual(manifest.os, ['win32'])
@@ -263,7 +277,9 @@ test('npm publishes the documented Windows CLI only on manual dispatch', () => {
   assert.ok(!JSON.stringify(steps.slice(0, -1)).includes('NPM_TOKEN'))
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('the public branch syncs the npm workflow, the four example games and their sources', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
@@ -300,7 +316,9 @@ test('the public branch syncs the npm workflow, the four example games and their
   assert.deepEqual(assets.slice().sort(), expected.sort())
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('roblox-ts and maker-ts show the source example and each platform output', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const example = html.split('id="roblox-ts"')[1]!.split('</dl>')[0]!
@@ -308,7 +326,9 @@ test('roblox-ts and maker-ts show the source example and each platform output', 
     assert.ok(example.includes(text), text)
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('the research section dates the study and model and labels the relative Pass@1 figures', () => {
   const page = readFileSync('docs/index.html', 'utf8')
   const section = page.split('id="research">')[1]!.split('</section>')[0]!
@@ -343,7 +363,9 @@ test('the research section dates the study and model and labels the relative Pas
     assert.ok(section.includes('https://arxiv.org/' + source))
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('both chapter menus end with the asset optimization chapter', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const chapters = ['binding', 'store', 'benefits', 'research', 'extensions']
@@ -383,7 +405,9 @@ test('both chapter menus end with the asset optimization chapter', () => {
     assert.ok(last.includes(label), label)
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('before, failed click and fixed click have distinct Runtime captures', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const frames = html
@@ -402,7 +426,9 @@ test('before, failed click and fixed click have distinct Runtime captures', () =
   assert.ok(!frames[1]!.data.equals(frames[2]!.data))
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('the language service locates the misspelled TSX reference and suggests purchase', () => {
   const config = ts.getParsedCommandLineOfConfigFile(
     resolve('templates/game/examples/store/tsconfig.json'),

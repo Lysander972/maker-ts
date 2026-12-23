@@ -7,9 +7,13 @@ import {
   type MakerApiEntry,
   type MakerApiFacts,
 } from './MakerApiFacts.ts'
-// @need implementation: impl-sdk-init-maker
+/**
+ * @need implementation: impl-sdk-init-maker
+ */
 export class LuaDeclarationAnalyzer {
-  // @need implementation: impl-bun-aot
+  /**
+   * @need implementation: impl-bun-aot
+   */
   private readonly root: string = resolve('workspaces/maker-empty-sdk')
   public analyze(): MakerApiFacts {
     const entries: MakerApiEntry[] = []

@@ -1,6 +1,8 @@
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util'
 
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
 export interface Field {
   label: string
   description: string

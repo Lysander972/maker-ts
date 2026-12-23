@@ -1,8 +1,10 @@
 import { existsSync, lstatSync } from 'node:fs'
 import { extname, join } from 'node:path'
 
-// @need implementation: impl-maker-workspace-commands
-// --output 是本地选项。先于计费请求检查位置，写入时由官方素材登记使用同一路径。
+/**
+ * --output 是本地选项。先于计费请求检查位置，写入时由官方素材登记使用同一路径。
+ * @need implementation: impl-maker-workspace-commands
+ */
 export function assetDestination(
   root: string,
   path: string,

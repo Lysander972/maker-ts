@@ -10,7 +10,9 @@ import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { Main } from '../src/bootstrap/main.ts'
 import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
 
-// @need verification: verification-tsx-ui-json-roundtrip
+/**
+ * @need verification: verification-tsx-ui-json-roundtrip
+ */
 test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
   try {
@@ -121,9 +123,11 @@ test('UI round trips in memory without exposing a source-writing command', async
   assert.equal(await Main.run(['import', 'assets/ui/shop.ui.json']), 2)
 })
 
-// @need verification: verification-maker-workspace-commands
-// @need verification: verification-scaffold-complete
-// @need verification: verification-tsx-ui-json-roundtrip
+/**
+ * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-scaffold-complete
+ * @need verification: verification-tsx-ui-json-roundtrip
+ */
 test('Maker binds in process, preserves existing guides and never installs agent files', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-init-'))
   const previous = process.cwd()
@@ -206,7 +210,9 @@ test('Maker binds in process, preserves existing guides and never installs agent
   assert.deepEqual(calls, [['init'], ['init']])
 })
 
-// @need verification: verification-author-projection
+/**
+ * @need verification: verification-author-projection
+ */
 test('projects typed asset references and registers TSX components from author files', async () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-assets-'))
   const previous = process.cwd()

@@ -8,9 +8,13 @@ import type { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarati
 import { ApiReference } from '../sdk/ApiReference.ts'
 import manifest from '../../package.json' with { type: 'json' }
 
-// @need implementation: impl-sdk-init-maker
+/**
+ * @need implementation: impl-sdk-init-maker
+ */
 export class SyncSdkCommand {
-  // @need implementation: impl-bun-aot
+  /**
+   * @need implementation: impl-bun-aot
+   */
   private readonly output: URL = pathToFileURL(resolve('src/sdk') + '/')
   public constructor(
     private readonly analyzer: LuaDeclarationAnalyzer,

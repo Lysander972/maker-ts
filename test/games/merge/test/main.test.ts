@@ -2,13 +2,17 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Board } from '../src/board.js'
 
-// @need verification: GAME_MERGE_TEST
+/**
+ * @need verification: GAME_MERGE_TEST
+ */
 test('2048初始状态', () => {
   const board = new Board()
   assert.equal(board.stats(), '得分  0')
 })
 
-// @need verification: GAME_MERGE_TEST
+/**
+ * @need verification: GAME_MERGE_TEST
+ */
 test('四个相同数字按移动方向两两合并，滑动轨迹与新增位置对应', () => {
   const board = new Board([2, 2, 2, 2, ...Array(12).fill(0)])
   board.move(-1)
@@ -25,7 +29,9 @@ test('四个相同数字按移动方向两两合并，滑动轨迹与新增位�
   assert.ok([2, 4].includes(board.value(board.spawned)))
 })
 
-// @need verification: GAME_MERGE_TEST
+/**
+ * @need verification: GAME_MERGE_TEST
+ */
 test('无效移动不新增数字，反向纵移不复用上次合并', () => {
   const board = new Board([4, 8, ...Array(14).fill(0)])
   board.move(4)

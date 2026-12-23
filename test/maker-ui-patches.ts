@@ -3,7 +3,9 @@ import records from './maker-ui-patches.json' with { type: 'json' }
 import { isDeepStrictEqual } from 'node:util'
 import assert from 'node:assert/strict'
 
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 export class UiPatches {
   private constructor() {}
   public static apply(raw: ReturnType<typeof MakerUiInput.read>, registry = records) {

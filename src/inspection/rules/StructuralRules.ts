@@ -137,8 +137,8 @@ export class StructuralRules {
   /**
    * @anchor structural-rules
    * @anchor runtime-validation
+   * @need implementation: impl-governance-checker
    */
-  // @need implementation: impl-governance-checker
   public static check(sourceFile: ts.SourceFile, implementation: boolean = true): string[] {
     const relativePath: string = sourceFile.fileName
     const root: SgNode = parse(
@@ -228,7 +228,9 @@ export class StructuralRules {
     return violations
   }
 
-  // @need implementation: impl-regex-scripts
+  /**
+   * @need implementation: impl-regex-scripts
+   */
   public static regexViolations(sourceFile: ts.SourceFile): string[] {
     const root: SgNode = parse(
       sourceFile.fileName.endsWith('.tsx') ? Lang.Tsx : Lang.TypeScript,
@@ -268,7 +270,9 @@ export class StructuralRules {
     }
     return violations
   }
-  // @need implementation: impl-fallback
+  /**
+   * @need implementation: impl-fallback
+   */
   public static fallbackViolations(sourceFile: ts.SourceFile): string[] {
     const violations: string[] = []
     const report: (node: ts.Node, message: string) => void = (
@@ -1089,8 +1093,10 @@ export class UnionTypeRules {
     )
   }
 
-  // @need implementation: impl-author-projection
-  // 仅允许由生成资源表声明的静态键，局部同名变量仍受 MK047 约束。
+  /**
+   * 仅允许由生成资源表声明的静态键，局部同名变量仍受 MK047 约束。
+   * @need implementation: impl-author-projection
+   */
   private static isAssetReference(
     node: ts.ElementAccessExpression,
     checker: ts.TypeChecker,
@@ -1109,8 +1115,10 @@ export class UnionTypeRules {
     const specifier: ts.Expression = declaration.value.parent.parent.parent.moduleSpecifier
     return ts.isStringLiteral(specifier) && specifier.text === 'maker/assets'
   }
-  // @need implementation: impl-governance-checker
-  // 外部字典只在接收原始参数的函数内枚举，嵌套回调不能沿用外层登记。
+  /**
+   * 外部字典只在接收原始参数的函数内枚举，嵌套回调不能沿用外层登记。
+   * @need implementation: impl-governance-checker
+   */
   private static inputEntries(node: ts.PropertyAccessExpression, source: ts.SourceFile): boolean {
     const call: ts.Node = node.parent
     if (node.name.text !== 'entries' || !ts.isCallExpression(call) || call.expression !== node)

@@ -30,7 +30,9 @@ import { LuaDeclarationAnalyzer } from '../src/sdk/LuaDeclarationAnalyzer.ts'
 import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 
-// @need verification: verification-sdk-init-maker
+/**
+ * @need verification: verification-sdk-init-maker
+ */
 class SdkSource {
   private constructor() {}
   public static read(path: string) {
@@ -109,7 +111,9 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
   })
 })
 
-// @need verification: verification-tsx-duplicate-exclusion
+/**
+ * @need verification: verification-tsx-duplicate-exclusion
+ */
 test('games use global checks without copying implementation files', () => {
   assert.deepEqual(
     [...files.keys()].filter((path) => path.startsWith('.maker/tool/') || path.startsWith('bin/')),
@@ -118,7 +122,9 @@ test('games use global checks without copying implementation files', () => {
   assert.ok(files.get('.githooks/pre-commit')!.includes('check-index.ts maker-ts'))
 })
 
-// @need verification: verification-sdk-init-maker
+/**
+ * @need verification: verification-sdk-init-maker
+ */
 test('the epoch millisecond clock on the global Time receiver uses the SDK signature', () => {
   const timer = declaration.get('api/Timer.d.ts')!
   assert.ok(timer.includes("const Time: Pick<Time, 'GetTimeSinceEpochMs'>"))
@@ -246,7 +252,9 @@ test('source locations and every declaration, receiver and overload agree with t
   assert.deepEqual(actual.sort(), expected.sort())
 })
 
-// @need verification: verification-scaffold-complete
+/**
+ * @need verification: verification-scaffold-complete
+ */
 test('API reference indexes every entry and operator types preserve all operand signatures', () => {
   const manual = files.get('docs/maker-api.md')!
   assert.ok(manual.includes('控制宿主原生成就解锁提示。'))
@@ -286,6 +294,9 @@ test('API reference indexes every entry and operator types preserve all operand 
   assert.deepEqual(actual, expected)
 })
 
+/**
+ * @need verification: verification-pnpm
+ */
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   const allowed = [
     'src/sdk/MakerApiFacts.ts',
@@ -302,7 +313,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'config/assets.ts',
     'config/tsconfig.json',
     'package.json',
-    'pnpm-lock.yaml', // verification-pnpm
+    'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
     'src/main.ts',
     'test/main.test.ts',
@@ -488,7 +499,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   }
 })
 
-// @need verification: verification-scaffold-complete
+/**
+ * @need verification: verification-scaffold-complete
+ */
 test('game skills resolve their references and use the TS workspace for each workflow', () => {
   const tasks = {
     'maker-game-change': 'requirements/index.rst',
@@ -537,8 +550,10 @@ test('game skills resolve their references and use the TS workspace for each wor
   }
 })
 
-// @need verification: verification-maker-workspace-commands
-// @need verification: verification-maker-command-selection
+/**
+ * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-maker-command-selection
+ */
 test('Maker command declarations cover the embedded operations and help never dispatches them', async (t) => {
   const command = new MakerCommand({
     async run() {
@@ -774,7 +789,9 @@ test('Maker routes every public operation from the game root without calling the
   )
 })
 
-// @need verification: verification-maker-workspace-commands
+/**
+ * @need verification: verification-maker-workspace-commands
+ */
 test('Maker 0.0.47 UUID v1 matches fixed identity, random and timestamp vectors', () => {
   assert.equal(resourceUuid('作者', 'sample', 0x2345678, 1800000000123), 'EaKzwYbBWv80SC3-TV4lneXR')
   assert.equal(resourceUuid('author', 'game', 0, 1700000000000), 'AAAAAWO3sBsahaAeqJ4X0DRG')
@@ -1348,7 +1365,9 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
   assert.equal(process.cwd(), cwd)
 })
 
-// @need verification: verification-maker-workspace-commands
+/**
+ * @need verification: verification-maker-workspace-commands
+ */
 test('TypeScript discovers every workspace source and resolves its imports', async (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/editor-game-'))
@@ -1403,8 +1422,10 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
   assert.deepEqual(errors, [])
 })
 
-// @need verification: verification-maker-workspace-commands
-// @need verification: verification-lua-source-map
+/**
+ * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-lua-source-map
+ */
 test('generated workspace uses the global CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/service-game-'))
@@ -1774,7 +1795,9 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
   }
 })
 
-// @need verification: verification-maker-naming
+/**
+ * @need verification: verification-maker-naming
+ */
 test('zero argument init creates a gitlink, checks game sources and regenerates from the migrated SDK', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/sdk-game-'))

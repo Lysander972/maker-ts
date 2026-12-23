@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs'
 import { UiPatches } from './maker-ui-patches.ts'
 import type { MakerUiInput } from './maker-ui.ts'
 
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 const root = 'workspaces/maker-empty-sdk/'
 export const raw: ReturnType<typeof MakerUiInput.read> = JSON.parse(
   readFileSync(root + 'ui.json', 'utf8'),
@@ -157,7 +159,9 @@ export class UiContract {
       props.set('borderWidth', spacing)
       props.set('padding', spacing + ' | `${number}%`')
     }
-    // @need verification: verification-asset-whitelist
+    /**
+     * @need verification: verification-asset-whitelist
+     */
     for (const key of [
       'backgroundImage',
       'hoverBackgroundImage',

@@ -7,7 +7,9 @@ import { CloneScanner } from '../infrastructure/CloneScanner.ts'
 import { BuildCommand, type ValidationBuild, type SourceMapReceiver } from '../cli/BuildCommand.ts'
 import { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
 export class ProjectCommand {
   private constructor() {}
 

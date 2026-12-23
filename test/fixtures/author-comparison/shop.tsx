@@ -1,4 +1,6 @@
-// @need implementation: impl-public-site
+/**
+ * @need implementation: impl-public-site
+ */
 import type { ButtonClickHandler } from 'maker/ui'
 
 interface Props {

@@ -1,7 +1,9 @@
 import { Option } from 'effect'
 import ts from 'typescript'
 
-// @need implementation: impl-field-presence
+/**
+ * @need implementation: impl-field-presence
+ */
 export class FieldPresence {
   private readonly writes: Map<ts.Declaration, boolean> = new Map()
 

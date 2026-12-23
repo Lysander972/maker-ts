@@ -2,9 +2,13 @@ import matrix from './acceptance-matrix.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import ts from 'typescript'
+import { TypeScriptSource } from '../src/inspection/rules/TypeScriptSource.ts'
 import { parse } from 'yaml'
 
-// @need verification: verification-acceptance-matrix
+/**
+ * @need verification: verification-acceptance-matrix
+ */
 test('default suites, CI jobs and verification anchors agree', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
   const workflow = parse(readFileSync(matrix.ciEntrypoint, 'utf8'))
@@ -32,11 +36,21 @@ test('default suites, CI jobs and verification anchors agree', () => {
     )
   }
   for (const suite of matrix.suites) {
-    const anchors = readFileSync(suite.file, 'utf8')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.startsWith('// @need verification: '))
-      .map((line) => line.split(': ')[1])
-    assert.deepEqual([...new Set(anchors)].sort(), suite.needs.sort(), suite.file)
+    const source = TypeScriptSource.parse(readFileSync(suite.file, 'utf8'), suite.file)
+    const anchors = new Set<string>()
+    function collect(node: ts.Node): void {
+      for (const tag of ts.getJSDocTags(node)) {
+        if (tag.tagName.text !== 'need') continue
+        const line = source.getLineAndCharacterOfPosition(tag.getStart(source)).line
+        assert.ok(source.getLineAndCharacterOfPosition(tag.parent.pos).line < line, suite.file)
+        assert.ok(line < source.getLineAndCharacterOfPosition(tag.parent.end).line, suite.file)
+        const label = ts.getTextOfJSDocComment(tag.comment)
+        assert.ok(label, suite.file)
+        if (label.startsWith('verification: ')) anchors.add(label.slice('verification: '.length))
+      }
+      ts.forEachChild(node, collect)
+    }
+    collect(source)
+    assert.deepEqual([...anchors].sort(), suite.needs.sort(), suite.file)
   }
 })

@@ -1,4 +1,6 @@
-// @need implementation: impl-case-run
+/**
+ * @need implementation: impl-case-run
+ */
 import { readFileSync, readdirSync, writeSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { createRequire } from 'node:module'

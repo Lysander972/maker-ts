@@ -3,7 +3,9 @@ import { ApiReference } from '../sdk/ApiReference.ts'
 import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 
-// @need implementation: impl-scaffold-complete
+/**
+ * @need implementation: impl-scaffold-complete
+ */
 interface ProjectScaffolderFiles {
   readonly templates: readonly string[]
   readonly sdk: readonly string[]
@@ -11,6 +13,9 @@ interface ProjectScaffolderFiles {
 
 export class ProjectScaffolder {
   private readonly files: ProjectScaffolderFiles = {
+    /**
+     * @need implementation: impl-pnpm
+     */
     templates: [
       'config/MakerOptions.d.ts',
       'config/project.ts',
@@ -20,7 +25,7 @@ export class ProjectScaffolder {
       'config/assets.ts',
       'config/tsconfig.json',
       'package.json',
-      'pnpm-lock.yaml', // impl-pnpm
+      'pnpm-lock.yaml',
       'pnpm-workspace.yaml',
       'src/main.ts',
       'test/main.test.ts',

@@ -6,7 +6,9 @@ import {
   type MakerApiFacts,
 } from './MakerApiFacts.ts'
 
-// @need implementation: impl-scaffold-complete
+/**
+ * @need implementation: impl-scaffold-complete
+ */
 export class ApiReference {
   public constructor(private readonly facts: MakerApiFacts) {}
   private readonly title: string = '# Maker API'

@@ -5,7 +5,9 @@ import ts from 'typescript'
 import { AssetError } from './AssetConfig.ts'
 import type { AssetOptions } from './AssetOptions.d.ts'
 
-// @need implementation: impl-asset-build
+/**
+ * @need implementation: impl-asset-build
+ */
 export class AssetDependencies {
   public readonly retained: Set<string> = new Set()
   public readonly fixed: Set<string> = new Set()

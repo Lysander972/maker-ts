@@ -18,6 +18,7 @@
 
    #. 采用 Sphinx-Needs 作为唯一需求追踪基线。
    #. 建立从需求记录、解读到设计、实现和验证的可追踪关系。
+   #. TS 和 TSX 源码用多行 JSDoc 标注需求锚点。同一对象的全部标签写在一个注释块中，每个标签独占一行。
    #. 需求记录写持续有效的需求和原则，用中性表达保留目标、范围、条件、约束和验收语义，不逐字照录会话原话、情绪或催办。
 
 .. source:: 纠正面向对象风格与结构诊断
@@ -45,6 +46,8 @@
 
    本仓库需求以 Sphinx-Needs 原生 Need 为唯一基线。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
 
+   maker-ts 工作区与 TS 游戏工作区的实现和测试采用相同的标注方式。单个标签也使用多行 JSDoc。追加锚点时复用对象已有的 JSDoc，保留说明和其他标签。
+
 .. interpretation:: 区分实例身份、值判断与结构探测
    :id: interpretation-oop-diagnostics
    :status: active
@@ -63,6 +66,8 @@
    :implements: interpretation-governance-migration, interpretation-sphinx-needs-baseline
 
    `requirements/` 是唯一需求存放位置，Sphinx-Needs 负责解析原生 reStructuredText Need、验证 ID 与链接并生成关系图。Need ID 使用小写字母开头的小写字母、数字和连字符，`requirements/conf.py` 配置对应校验表达式。中性需求记录链接到解读 Need，解读 Need 链接到设计 Need，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。需求记录允许在不改变有效语义的前提下归纳表达，后续纠正通过更新需求记录及关系落实，历史由 Git diff 保留。工程检查以 Maker 的入口和目录为准。
+
+   在对应声明或语句前的多行 JSDoc 中，使用 ``@need implementation: ID`` 关联实现，使用 ``@need verification: ID`` 关联验证。验收矩阵读取同一块中的每条验证标签，按测试文件核对 ID 集合。
 
 .. design:: 审计运行边界
    :id: design-audit-boundary
@@ -94,6 +99,8 @@
    :id: impl-sphinx-needs
    :status: approved
    :implements: design-governance-trace, design-audit-boundary
+
+   ``templates/game/AGENTS.md`` 和模板入口、测试示范源码锚点写法。``test/acceptance-matrix.test.ts`` 通过 TypeScript 读取 JSDoc 标签。
 
    Sphinx 与 Sphinx-Needs 由 `requirements/pyproject.toml` 锁定。`requirements/conf.py` 配置扩展、Need 类型和仓库稳定 ID 格式，`requirements/index.rst` 装配需求图。需求图命令由根 `package.json` 提供显式入口，不接入 `.githooks/`。
 

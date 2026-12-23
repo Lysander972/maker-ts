@@ -71,7 +71,7 @@ maker-ts init --create --name "<游戏名>"
 
 ## 从需求到验收
 
-1. **记录行为。** 在 `requirements/index.rst` 查找已有需求，记录创作者提出的目标、条件及可观察结果。给需求、实现和验证分别分配稳定 ID，用 `:implements:` 从验证关联到实现，再从实现关联到需求。例如 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY`。在源码和测试中分别标注 `// @need implementation: GAME_ENTRY_IMPL` 与 `// @need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。
+1. **记录行为。** 在 `requirements/index.rst` 查找已有需求，记录创作者提出的目标、条件及可观察结果。给需求、实现和验证分别分配稳定 ID，用 `:implements:` 从验证关联到实现，再从实现关联到需求。例如 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY`。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个。已有说明和标签保留在同一块内。
 2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `examples/store/src/shop.tsx`。用 `UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })` 绑定处理器，局部变量和回调使用类型推断。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
 3. **检查和构建。** 运行 maker-ts check 和 pnpm test。只需产物时用 maker-ts build，持续开发用 maker-ts dev。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
 4. **验证行为。** 从当前工程运行 `maker-ts verify --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。

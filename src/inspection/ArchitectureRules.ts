@@ -10,7 +10,9 @@ interface ImportEdge {
   readonly site: ts.StringLiteralLike
 }
 
-// @need implementation: impl-governance-checker
+/**
+ * @need implementation: impl-governance-checker
+ */
 export class ArchitectureRules {
   private readonly graph: ArchitectureReachability = new ArchitectureReachability()
   private readonly imports: ImportEdge[] = []

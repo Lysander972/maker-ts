@@ -103,9 +103,9 @@ maker-ts maker doctor
 [方块消行的调用栈演示](https://lysander972.github.io/maker-ts/#source-map)用一次实际构建的行号组合了一段示例栈。画面刷新时，`paint` 调用 `Board.landing` 预判落点，后者逐行调用 `Board.fits` 判断能否继续下落。沿日志从上往下读，就能从判断条件追到调用它的画面代码。
 
 ```text
-src/board.ts:38:5 [scripts/board.lua:320]
-src/board.ts:45:12 [scripts/board.lua:327:11]
-src/main.ts:111:13 [scripts/main.lua:172]
+src/board.ts:40:5 [scripts/board.lua:323]
+src/board.ts:47:12 [scripts/board.lua:331:11]
+src/main.ts:115:13 [scripts/main.lua:190]
 engine.lua:3
 ```
 

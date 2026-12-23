@@ -10,7 +10,9 @@ import { MakerPublicApi } from '../test/maker-public.ts'
 import manifest from '../package.json' with { type: 'json' }
 import patches from '../test/maker-ui-patches.json' with { type: 'json' }
 
-// @need implementation: impl-author-types
+/**
+ * @need implementation: impl-author-types
+ */
 const root = 'workspaces/maker-empty'
 const installed = MakerUiInput.read(root)
 const files = MakerPublicApi.read(root)

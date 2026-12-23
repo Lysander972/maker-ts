@@ -29,7 +29,9 @@ export interface CloneInspection {
   scan(root: string, files: readonly string[]): readonly Diagnostic[]
 }
 
-// @need implementation: impl-governance-checker
+/**
+ * @need implementation: impl-governance-checker
+ */
 export class CheckService {
   private readonly projects: ProjectReader
   private readonly clones: CloneInspection
@@ -105,12 +107,16 @@ export class CheckService {
       })
     }
     architecture.check(gameEntry)
-    // @need implementation: impl-text-overflow-lint
+    /**
+     * @need implementation: impl-text-overflow-lint
+     */
     for (const source of sources) {
       for (const finding of TextOverflow.check(source))
         results.report(finding.site, finding.rule, finding.message)
     }
-    // @need implementation: impl-field-presence
+    /**
+     * @need implementation: impl-field-presence
+     */
     for (const field of FieldPresence.check(program, sources)) {
       const source: ts.SourceFile = field.getSourceFile()
       const { line, character }: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
@@ -124,7 +130,9 @@ export class CheckService {
         message: '所有赋值都能证明非空时，删除字段或变量上的冗余 Option 包装。',
       })
     }
-    // @need implementation: impl-fallback
+    /**
+     * @need implementation: impl-fallback
+     */
     const scripts: Map<string, string> = new Map(this.projects.scripts(root))
     for (const file of scripts.keys())
       results.findings.push({

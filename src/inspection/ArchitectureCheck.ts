@@ -42,7 +42,9 @@ interface LikeC4ModelDiagnostic {
   readonly message: string
 }
 
-// @need implementation: impl-maker-c4-architecture
+/**
+ * @need implementation: impl-maker-c4-architecture
+ */
 export class ArchitectureCheckService {
   private readonly projects: ProjectReader
   private readonly modelSource: ArchitectureModelSource

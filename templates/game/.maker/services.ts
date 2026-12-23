@@ -3,8 +3,10 @@ import { choices, flag, number, option, type Fields, type Values } from './optio
 import { assetDestination } from './destination.ts'
 import * as receipt from './receipts.ts'
 
-// @need implementation: impl-maker-command-selection
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-command-selection
+ * @need implementation: impl-maker-workspace-commands
+ */
 export interface Service {
   name: string
   tool: string

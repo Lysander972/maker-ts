@@ -1,6 +1,8 @@
 import { createRequire } from 'node:module'
 
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
 interface ToolSchema {
   name: string
   inputSchema: {

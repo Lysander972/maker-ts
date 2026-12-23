@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// @need implementation: impl-public-site
-// @need implementation: impl-bun-aot
-// @need implementation: impl-maker-command-selection
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-public-site
+ * @need implementation: impl-bun-aot
+ * @need implementation: impl-maker-command-selection
+ * @need implementation: impl-maker-workspace-commands
+ */
 import { existsSync } from 'node:fs'
 import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
@@ -34,8 +36,10 @@ if (!process.versions.bun) {
 async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {
   const { Main } = await import('../src/bootstrap/main.ts')
   const code = await Main.run(args, directory, Option.fromUndefinedOr(receive))
-  // @need implementation: impl-maker-workspace-commands
-  // 绑定前平台尚未分配作者与项目身份，离线编译不生成虚构 UUID。
+  /**
+   * 绑定前平台尚未分配作者与项目身份，离线编译不生成虚构 UUID。
+   * @need implementation: impl-maker-workspace-commands
+   */
   if (code === 0 && args[0] === 'build' && existsSync(resolve(directory, 'maker.json'))) {
     MakerProject.boundApp(directory)
     const target = MakerProject.target(directory)

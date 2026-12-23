@@ -2,7 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
-// @need implementation: impl-public-site
+/**
+ * @need implementation: impl-public-site
+ */
 export function publicReadme(source: string): string {
   const end = source.indexOf('<!-- public:end -->')
   if (end < 0) throw new Error('README.md 缺少公开内容结束标记')
@@ -47,7 +49,9 @@ const documents = ['README.md', ...assets]
 const retired = ['docs/ludocue.svg', 'npm/.gitattributes']
 const branch = 'refs/heads/public'
 
-// @need implementation: impl-npm-publish
+/**
+ * @need implementation: impl-npm-publish
+ */
 function sync(): void {
   const readme = publicReadme(git('show', 'main:README.md'))
   const checkout = git('for-each-ref', '--format=%(worktreepath)', branch).trim()

@@ -9,7 +9,9 @@ interface StackInput {
   load?: () => ReadonlyMap<string, string>
 }
 
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
 export class RuntimeStack implements SourceMapReceiver {
   private sourceMaps?: ReadonlyMap<string, string>
   private readonly maps = new Map<string, { map: SourceMap; lines: string[] }>()

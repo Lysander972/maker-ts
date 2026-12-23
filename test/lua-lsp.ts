@@ -11,7 +11,9 @@ import * as lsp from 'vscode-languageserver-protocol/node.js'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
 
-// @need verification: verification-lua-lsp
+/**
+ * @need verification: verification-lua-lsp
+ */
 const compiler = new TypeScriptToLuaCompiler()
 const executable = join(
   homedir(),

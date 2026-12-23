@@ -22,7 +22,9 @@ import { Main } from '../src/bootstrap/main.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 
-// @need verification: verification-typescript-lua-translation
+/**
+ * @need verification: verification-typescript-lua-translation
+ */
 const compiler = new TypeScriptToLuaCompiler()
 
 class CompilerProject {
@@ -84,7 +86,9 @@ export class BonusCounter extends Counter {
   }
 })
 
-// @need verification: verification-lua-lsp
+/**
+ * @need verification: verification-lua-lsp
+ */
 test('Lua 注解保留数组和条件对象的类型，局部枚举独立初始化并支持合并', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-lua-types-'))
   t.after(() => AuthorWorkspace.close(root))
@@ -113,7 +117,9 @@ export function read(text: string, active: boolean) {
   luaparse.parse(code, { luaVersion: '5.3' })
 })
 
-// @need verification: verification-server-entry
+/**
+ * @need verification: verification-server-entry
+ */
 test('项目声明的服务端入口独立启动，云事务保留接收者，服务端不注册 UI', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-server-'))
   t.after(() => AuthorWorkspace.close(root))
@@ -150,8 +156,10 @@ export class Game { static start(): void {
   )
 })
 
-// @need verification: verification-lua-source-map
-// @need verification: verification-maker-workspace-commands
+/**
+ * @need verification: verification-lua-source-map
+ * @need verification: verification-maker-workspace-commands
+ */
 test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
   t.after(() => AuthorWorkspace.close(root))
@@ -302,7 +310,9 @@ export class Game {
   assert.equal(builds, 1)
 })
 
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 test('resolves typed TSX page imports and Maker value imports in a single project', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-page-'))
   try {

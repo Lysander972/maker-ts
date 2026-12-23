@@ -2,7 +2,9 @@ import ts from 'typescript'
 import { Option } from 'effect'
 import { TypeScriptSource } from './TypeScriptSource.ts'
 
-// @need implementation: impl-tsx-duplicate-exclusion
+/**
+ * @need implementation: impl-tsx-duplicate-exclusion
+ */
 export class DuplicateScope {
   private readonly assets: ReadonlySet<string>
   private readonly starts: Map<number, number> = new Map()

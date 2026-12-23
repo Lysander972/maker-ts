@@ -7,7 +7,9 @@ import { AuthorWorkspace } from './author-workspace.ts'
 import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 
-// @need verification: verification-bun-aot
+/**
+ * @need verification: verification-bun-aot
+ */
 test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) => {
   const binary = resolve('_build/maker-ts' + (process.platform === 'win32' ? '.exe' : ''))
   const cwd = mkdtempSync(resolve('.tmp/aot-'))

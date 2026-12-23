@@ -2,8 +2,10 @@ import { relative, isAbsolute } from 'node:path'
 import { decode, makerText } from './output.ts'
 import type { Values } from './options.ts'
 
-// @need implementation: impl-maker-workspace-commands
-// 只在响应边界解开 MCP 文本。下游按命令读取有用字段，保留原始对象供工作台使用。
+/**
+ * 只在响应边界解开 MCP 文本。下游按命令读取有用字段，保留原始对象供工作台使用。
+ * @need implementation: impl-maker-workspace-commands
+ */
 export type Render = (value: Values, input: Values, advise: (result: Values) => void) => string
 export function qrMessage(message: string) {
   if (message.includes('Maker QR orientation is not configured'))

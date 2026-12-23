@@ -7,7 +7,9 @@ import {
   type MakerApiFacts,
 } from './MakerApiFacts.ts'
 
-// @need implementation: impl-sdk-init-maker
+/**
+ * @need implementation: impl-sdk-init-maker
+ */
 export class TypeScriptDeclarationSerializer {
   private readonly emitted: Set<string> = new Set()
   private readonly instances: Set<string> = new Set()

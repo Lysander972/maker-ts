@@ -4,8 +4,10 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
-// @need implementation: impl-maker-workspace-commands
-// 0.0.47 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
+/**
+ * 0.0.47 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
+ * @need implementation: impl-maker-workspace-commands
+ */
 const source = fileURLToPath(import.meta.resolve('@taptap/maker'))
 let code = readFileSync(source, 'utf8')
 if (

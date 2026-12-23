@@ -448,7 +448,9 @@ maker-ts 工具链需求基线
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
    :status: active
-   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample
+   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample, impl-sphinx-needs
+
+   验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。
 
    test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例。pnpm test 运行索引中的全部套件。CI 运行时任务使用具备 Maker Runtime 的 Windows maker-runtime runner，不以环境变量开关跳过真实运行。
 

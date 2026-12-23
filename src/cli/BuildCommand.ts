@@ -35,7 +35,9 @@ export interface ValidationBuild {
 export interface SourceMapReceiver {
   receive(maps: ReadonlyMap<string, string>): void
 }
-// @need implementation: impl-typescript-lua-translation
+/**
+ * @need implementation: impl-typescript-lua-translation
+ */
 export class BuildCommand {
   private readonly compiler: TypeScriptToLuaCompiler
   private readonly projectRoot: string
@@ -45,7 +47,9 @@ export class BuildCommand {
     this.projectRoot = projectRoot
   }
 
-  // @need implementation: impl-author-flow
+  /**
+   * @need implementation: impl-author-flow
+   */
   private analyze(
     scenario: string = '',
     persist: boolean = true,
@@ -113,8 +117,10 @@ export class BuildCommand {
     }
     return diagnostics
   }
-  // @need implementation: impl-case-run
-  /** @throws {AssetError} 测试编译错误包含源码位置，不产生可运行结果。 */
+  /**
+   * @need implementation: impl-case-run
+   * @throws {AssetError} 测试编译错误包含源码位置，不产生可运行结果。
+   */
   public async validation(scenario: string): Promise<ValidationBuild> {
     const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze(scenario, false)
     if (Result.isFailure(analysis))

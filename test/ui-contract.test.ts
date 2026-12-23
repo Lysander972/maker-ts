@@ -7,7 +7,9 @@ import { UiPatches } from './maker-ui-patches.ts'
 import patches from './maker-ui-patches.json' with { type: 'json' }
 import { UiContract, input, raw } from './maker-ui-contract.ts'
 
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 const root = 'workspaces/maker-empty-sdk/'
 class UiDeclarationCheck {
   private constructor() {}

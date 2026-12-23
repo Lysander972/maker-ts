@@ -28,7 +28,9 @@ interface Shift {
   readonly alt: number
   readonly dir: number
 }
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 interface View {
   readonly page: Page
   readonly down: PointerHandler
@@ -37,7 +39,9 @@ interface View {
   readonly slots: readonly Widget[]
   readonly state: () => Board
 }
-// @need implementation: GAME_MERGE_IMPL
+/**
+ * @need implementation: GAME_MERGE_IMPL
+ */
 export class Game {
   private constructor() {}
   public static start(): View {

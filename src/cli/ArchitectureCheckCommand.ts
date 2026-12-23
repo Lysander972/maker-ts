@@ -1,6 +1,8 @@
 import type { ArchitectureCheckService } from '../inspection/ArchitectureCheck.ts'
 
-// @need implementation: impl-maker-c4-architecture
+/**
+ * @need implementation: impl-maker-c4-architecture
+ */
 export class ArchitectureCheckCommand {
   private readonly service: ArchitectureCheckService
   public constructor(service: ArchitectureCheckService) {

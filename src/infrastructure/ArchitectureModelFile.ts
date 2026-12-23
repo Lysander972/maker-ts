@@ -11,7 +11,9 @@ interface PackageManifest {
   readonly bin: PackageBinary
 }
 
-// @need implementation: impl-maker-c4-architecture
+/**
+ * @need implementation: impl-maker-c4-architecture
+ */
 export class ArchitectureModelFile {
   private constructor() {}
 

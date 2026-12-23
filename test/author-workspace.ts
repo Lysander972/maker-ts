@@ -5,8 +5,9 @@ import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 
-// @need verification: verification-author-flow
-
+/**
+ * @need verification: verification-author-flow
+ */
 export class AuthorWorkspace {
   private static readonly outputs = new Map<string, Map<string, string>>()
   private constructor() {}

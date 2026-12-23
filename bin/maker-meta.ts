@@ -2,9 +2,11 @@ import { createHash, randomInt } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, extname } from 'node:path'
 
-// @need implementation: impl-maker-workspace-commands
-// 为避免技术栈分叉，按 Maker 0.0.47 的资源规则做受控重复实现。
-// UUID v1 使用 26 位随机数、作者和项目摘要及 6 字节毫秒时间。
+/**
+ * 为避免技术栈分叉，按 Maker 0.0.47 的资源规则做受控重复实现。
+ * UUID v1 使用 26 位随机数、作者和项目摘要及 6 字节毫秒时间。
+ * @need implementation: impl-maker-workspace-commands
+ */
 export function resourceUuid(author: string, game: string, random: number, time: number): string {
   const header = Buffer.alloc(4)
   header.writeUInt32BE(random * 8 + 1)

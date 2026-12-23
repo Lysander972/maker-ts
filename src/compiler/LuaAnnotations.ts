@@ -103,7 +103,9 @@ class AnnotatedPrinter extends lua.LuaPrinter {
   }
 }
 
-// @need implementation: impl-lua-lsp
+/**
+ * @need implementation: impl-lua-lsp
+ */
 export class LuaAnnotations implements lua.Plugin {
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly parameters: WeakMap<lua.Expression, EventParameter[]> = new WeakMap()

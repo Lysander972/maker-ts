@@ -4,7 +4,9 @@ import { UI } from 'maker/ui'
 import { Store } from './store-state'
 import Shop from './shop'
 
-// @need implementation: impl-maker-store-sample
+/**
+ * @need implementation: impl-maker-store-sample
+ */
 export class Game {
   private constructor() {}
   public static start(): void {

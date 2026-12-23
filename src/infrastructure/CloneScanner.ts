@@ -28,9 +28,11 @@ interface Report {
   readonly duplicates: readonly Duplicate[]
 }
 
-// @need implementation: impl-governance-checker
-// @need implementation: impl-tsx-duplicate-exclusion
-// @need implementation: impl-author-projection
+/**
+ * @need implementation: impl-governance-checker
+ * @need implementation: impl-tsx-duplicate-exclusion
+ * @need implementation: impl-author-projection
+ */
 export class CloneScanner implements CloneInspection {
   private static readonly location: z.ZodType<Location> = z.object({ position: z.number() })
   private static readonly site: z.ZodType<Site> = z.object({

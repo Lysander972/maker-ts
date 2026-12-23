@@ -16,7 +16,9 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import { makerLibrary } from './library.ts'
 
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
 export class MakerProject {
   private constructor() {}
 
@@ -223,9 +225,11 @@ export class MakerProject {
   }
 }
 
-// @need implementation: impl-scaffold-complete
-// @need implementation: impl-tsx-ui-json-transpiler
-// @need implementation: impl-maker-workspace-commands
+/**
+ * @need implementation: impl-scaffold-complete
+ * @need implementation: impl-tsx-ui-json-transpiler
+ * @need implementation: impl-maker-workspace-commands
+ */
 export class MakerInitializer {
   private readonly bind: ReturnType<typeof makerLibrary>['runInit']
   public constructor(bind = makerLibrary().runInit) {

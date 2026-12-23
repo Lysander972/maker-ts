@@ -1,4 +1,6 @@
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 import { UI } from 'maker/ui'
 import { log, LOG_INFO } from 'maker'
 import Shop from './shop'

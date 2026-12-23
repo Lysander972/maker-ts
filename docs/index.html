@@ -1925,22 +1925,22 @@ Shop.__index = Shop
         </p>
         <div class="stack-map" role="radiogroup" aria-labelledby="stack-title">
           <input type="radio" name="frame" id="frame-0" aria-describedby="source-0" checked />
-          <label for="frame-0">scripts/board.lua:320</label>
+          <label for="frame-0">scripts/board.lua:323</label>
           <div id="source-0">
-            <b>src/board.ts:38:5</b><code>return shape.every(</code>Board.fits
+            <b>src/board.ts:40:5</b><code>return shape.every(</code>Board.fits
             逐格检查当前形状。若落点穿过障碍，先查格子是否越界、棋盘对应位置是否为空。
           </div>
           <input type="radio" name="frame" id="frame-1" aria-describedby="source-1" />
-          <label for="frame-1">scripts/board.lua:327:11</label>
+          <label for="frame-1">scripts/board.lua:331:11</label>
           <div id="source-1">
-            <b>src/board.ts:45:12</b
+            <b>src/board.ts:47:12</b
             ><code>while (this.fits(this.x, row + 1, this.shape)) row++</code>Board.landing
             每次多试一行，在第一次放不下时停住。保留原日志的第 11 列，才能定位到这次调用。
           </div>
           <input type="radio" name="frame" id="frame-2" aria-describedby="source-2" />
-          <label for="frame-2">scripts/main.lua:172</label>
+          <label for="frame-2">scripts/main.lua:190</label>
           <div id="source-2">
-            <b>src/main.ts:111:13</b><code>const landing: number[] = board.landing()</code>paint
+            <b>src/main.ts:115:13</b><code>const landing: number[] = board.landing()</code>paint
             用返回的格子画落点。如果计算正确，接着查绘制时哪些格子允许显示阴影。
           </div>
           <input type="radio" name="frame" id="frame-3" aria-describedby="source-3" />

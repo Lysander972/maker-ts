@@ -24,7 +24,9 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
 
-// @need verification: verification-tsx-event-references
+/**
+ * @need verification: verification-tsx-event-references
+ */
 const form = `import type { ButtonClickHandler, PointerHandler, SliderChangeHandler, CheckboxChangeHandler, TextSubmitHandler, EventHandler } from 'maker/ui'
 interface Props {
   press: ButtonClickHandler
@@ -157,8 +159,10 @@ test('TSX event references survive in-memory conversion and remain static in Lua
   assert.equal(readFileSync(join(scripts, 'main.lua'), 'utf8'), lua)
 })
 
-// @need verification: verification-asset-build
-// @need verification: verification-maker-workspace-commands
+/**
+ * @need verification: verification-asset-build
+ * @need verification: verification-maker-workspace-commands
+ */
 test('asset build follows dependencies, converts bound paths and reconciles incremental outputs', async (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'config'))
@@ -299,8 +303,10 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(read('orphan.png').toString(), 'unused')
 })
 
-// @need verification: verification-author-projection
-// @need verification: verification-asset-whitelist
+/**
+ * @need verification: verification-author-projection
+ * @need verification: verification-asset-whitelist
+ */
 test('static members preserve whitelisted paths in Lua, nested UI fields and TSX import', async (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets/icons'), { recursive: true })
@@ -390,7 +396,9 @@ export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2
   assert.equal(readFileSync(view, 'utf8'), original)
 })
 
-// @need verification: verification-asset-whitelist
+/**
+ * @need verification: verification-asset-whitelist
+ */
 test('file and directory members remain distinct across replacement and incremental builds', async (t) => {
   const { root, controller, view, build } = EventProject.create(t)
   const input = join(root, 'assets')
@@ -467,7 +475,9 @@ test('file and directory members remain distinct across replacement and incremen
   assert.deepEqual(index(), original)
 })
 
-// @need verification: verification-asset-whitelist
+/**
+ * @need verification: verification-asset-whitelist
+ */
 test('output conflicts name both inputs, explain the collision and preserve earlier outputs', async (t) => {
   const { root, build } = EventProject.create(t)
   const errors = t.mock.method(console, 'error', () => {})
@@ -548,7 +558,9 @@ test('Unicode-equivalent outputs and Lua module names cannot alias another sourc
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 
-// @need verification: verification-asset-whitelist
+/**
+ * @need verification: verification-asset-whitelist
+ */
 test('relative imports, path subscripts and raw file names cannot expand or bypass the whitelist', (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
@@ -589,7 +601,9 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 
-// @need verification: verification-text-overflow-lint
+/**
+ * @need verification: verification-text-overflow-lint
+ */
 test('texture uses reject SVG and WebP while Svg and raw file access remain available', async (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))

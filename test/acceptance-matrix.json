@@ -18,7 +18,9 @@
     {
       "file": "test/games.test.ts",
       "job": "check",
-      "needs": ["verification-ts-game-cases"],
+      "needs": [
+        "verification-ts-game-cases"
+      ],
       "behavior": "四款小游戏的固定局面、操作与结束判定"
     },
     {
@@ -68,6 +70,7 @@
         "verification-sdk-init-maker",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
+        "verification-pnpm",
         "verification-lua-source-map",
         "verification-maker-naming",
         "verification-maker-command-selection",

@@ -23,7 +23,9 @@ export class CheckCommand {
     this.service = service
   }
 
-  // @need implementation: impl-governance-checker
+  /**
+   * @need implementation: impl-governance-checker
+   */
   public async run(args: readonly string[]): Promise<number> {
     const { values, positionals }: ParsedCommand<Options> = CommandArguments.parse(
       args,

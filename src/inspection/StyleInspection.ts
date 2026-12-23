@@ -14,7 +14,9 @@ import {
 } from './rules/StructuralRules.ts'
 import type { Diagnostics } from './Diagnostic.ts'
 
-// @need implementation: impl-governance-checker
+/**
+ * @need implementation: impl-governance-checker
+ */
 export class StyleInspection {
   private readonly linter: Linter
   private readonly config: Linter.Config[]
@@ -98,7 +100,9 @@ export class StyleInspection {
     if (implementation && valid) this.results.findings.push(...this.complexity.check(syntax, ''))
   }
 
-  // @need implementation: impl-fallback
+  /**
+   * @need implementation: impl-fallback
+   */
   public async inspectScript(file: string, text: string): Promise<void> {
     const syntax: ts.SourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
     for (const issue of [

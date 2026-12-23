@@ -17,14 +17,18 @@ import {
   KEY_UP,
 } from 'maker'
 
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 interface View {
   readonly page: Page
   readonly cells: readonly Button[]
   readonly digits: readonly Button[]
   readonly state: () => Board
 }
-// @need implementation: GAME_SUDOKU_IMPL
+/**
+ * @need implementation: GAME_SUDOKU_IMPL
+ */
 export class Game {
   private constructor() {}
   public static start(): View {

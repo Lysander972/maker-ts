@@ -1,4 +1,6 @@
-// @need implementation: impl-maker-store-sample
+/**
+ * @need implementation: impl-maker-store-sample
+ */
 export class Store {
   public readonly product: string = "Starlight Expedition Collector's Backpack"
   private balance: number

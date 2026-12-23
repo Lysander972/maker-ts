@@ -5,7 +5,9 @@ import { test } from 'node:test'
 import ts from 'typescript'
 import { Shop } from './fixtures/store-evolution.ts'
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('the catalog enforces payment-specific prices and required fields', () => {
   const file = resolve('test/fixtures/store-evolution.ts')
   const original = readFileSync(file, 'utf8')
@@ -38,7 +40,9 @@ test('the catalog enforces payment-specific prices and required fields', () => {
   assert.deepEqual(diagnose(original.replace('coins: 20', 'coins: 19')), [])
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('432 attempts agree on payment, wallet, stock and remaining quota', () => {
   const cases = [
     ['coins', 30, 0, 2, 'Paid'],
@@ -75,7 +79,9 @@ test('432 attempts agree on payment, wallet, stock and remaining quota', () => {
   assert.equal(attempts, 432)
 })
 
-// @need verification: verification-public-site
+/**
+ * @need verification: verification-public-site
+ */
 test('payment modes share stock but keep independent quotas', () => {
   const shop = new Shop(60, 2, 2)
   assert.equal(shop.buy('mixed'), 'Combined')

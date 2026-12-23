@@ -52,10 +52,14 @@
 /// <reference path="./ui/Values.d.ts" />
 /// <reference path="./ui/VirtualList.d.ts" />
 /// <reference path="./ui/Widget.d.ts" />
-// Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
-// @need implementation: impl-author-types
+/**
+ * Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
+ * @need implementation: impl-author-types
+ */
 declare function MakerUI(): MakerUiPage
-// @need implementation: impl-author-projection
+/**
+ * @need implementation: impl-author-projection
+ */
 type MakerAsset = string & { readonly __makerAsset: unique symbol }
 declare module 'maker/assets' {
   export type Asset = MakerAsset
@@ -83,8 +87,10 @@ interface MakerContainer {
 }
 declare function NanoVG(props: MakerWidgetProps): MakerUiPage
 
-// @need implementation: impl-author-flow
-// urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
+/**
+ * urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
+ * @need implementation: impl-author-flow
+ */
 interface MakerRuntimeWidget {
   AddChild(child: MakerRuntimeWidget): void
   ClearChildren(): void
@@ -94,7 +100,9 @@ interface MakerRuntimeWidget {
   readonly props: Omit<MakerWidgetProps, keyof MakerWidgetEvents>
   SetBackgroundColor(color: string): this
 }
-// @need implementation: impl-author-types
+/**
+ * @need implementation: impl-author-types
+ */
 interface MakerRuntimeSpine extends MakerRuntimeWidget {
   readonly props: MakerSpineProps
   IsLoaded(): boolean

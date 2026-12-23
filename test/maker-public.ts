@@ -2,7 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 export class MakerPublicApi {
   private constructor() {}
   public static read(root: string) {

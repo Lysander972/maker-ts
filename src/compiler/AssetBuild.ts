@@ -31,7 +31,9 @@ interface AssetMapping {
   readonly target: string
 }
 
-// @need implementation: impl-asset-build
+/**
+ * @need implementation: impl-asset-build
+ */
 export class AssetBuild {
   private readonly config: AssetOptions
   private readonly dependencies: AssetDependencies
@@ -120,8 +122,10 @@ export class AssetBuild {
       if (item.target.length > 0) result.set(item.target, item.source)
     return result
   }
-  // @need implementation: impl-typescript-lua-translation
-  // 独立日志查询复用上次构建实际选用的图片路径，避免重新编码。
+  /**
+   * 独立日志查询复用上次构建实际选用的图片路径，避免重新编码。
+   * @need implementation: impl-typescript-lua-translation
+   */
   public useBuiltPaths(): void {
     for (const [target, source] of this.originalPaths()) this.targets.set(source, target)
   }

@@ -1,7 +1,9 @@
 import { z } from 'zod'
 
-// @need implementation: impl-environment-registry
-// 环境变量仅在此登记。读取按需进行，覆盖只作用于相应子进程。
+/**
+ * 环境变量仅在此登记。读取按需进行，覆盖只作用于相应子进程。
+ * @need implementation: impl-environment-registry
+ */
 export const environment = Object.freeze({
   useMemoryCache() {
     process.env.TSX_DISABLE_CACHE = '1'

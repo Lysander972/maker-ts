@@ -7,9 +7,13 @@ import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
 
-// @need implementation: impl-cli-runtime-workflows
+/**
+ * @need implementation: impl-cli-runtime-workflows
+ */
 export class MakerRuntime {
-  // @need implementation: impl-asset-build
+  /**
+   * @need implementation: impl-asset-build
+   */
   private static localSize(files: readonly string[]): number {
     return files
       .filter((file) => !file.endsWith('.map') && !file.endsWith('.meta'))

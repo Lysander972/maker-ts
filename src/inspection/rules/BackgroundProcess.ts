@@ -40,7 +40,9 @@ export class BackgroundProcess {
 
   private constructor() {}
 
-  // @need implementation: impl-environment-registry
+  /**
+   * @need implementation: impl-environment-registry
+   */
   public static readonly environment: Rule.RuleModule = {
     meta: {
       schema: [],

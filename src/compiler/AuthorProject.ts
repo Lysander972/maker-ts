@@ -3,7 +3,9 @@ import { existsSync } from 'node:fs'
 import ts from 'typescript'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 
-// @need implementation: impl-tsx-ui-json-transpiler
+/**
+ * @need implementation: impl-tsx-ui-json-transpiler
+ */
 export class AuthorProject {
   // 临时目录中的独立 Maker 工程自行管理脚本和官方库，普通临时文件仍需检查。
   public static isTemporaryProject(root: string, directory: string): boolean {
@@ -17,7 +19,9 @@ export class AuthorProject {
       existsSync(resolve(directory, '.maker/ai-dev-kit-version.json'))
     )
   }
-  // @need implementation: impl-case-run
+  /**
+   * @need implementation: impl-case-run
+   */
   public readonly target: string
   public readonly base: string
   public readonly virtualSources: Map<string, ts.SourceFile> = new Map()

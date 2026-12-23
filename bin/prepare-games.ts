@@ -14,7 +14,9 @@ import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { MakerProject } from '../templates/game/.maker/initialize.ts'
 
-// @need implementation: impl-ts-game-cases
+/**
+ * @need implementation: impl-ts-game-cases
+ */
 const common = resolve('.tmp/game-template')
 const files = await new ProjectScaffolder().create(MakerFacts.data)
 const roots = new Map<string, string>()

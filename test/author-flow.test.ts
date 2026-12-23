@@ -25,8 +25,9 @@ import { MakerUiInput } from './maker-ui.ts'
 import luaparse from 'luaparse'
 import { AuthorWorkspace } from './author-workspace.ts'
 
-
-// @need verification: verification-author-types
+/**
+ * @need verification: verification-author-types
+ */
 test('Maker UI input matches the installed Dev Kit', () => {
   const expected = JSON.parse(readFileSync('workspaces/maker-empty-sdk/ui.json', 'utf8'))
   const installed = MakerUiInput.read('workspaces/maker-empty')
@@ -116,9 +117,11 @@ class AuthorFlow {
   }
 }
 
-// @need verification: verification-author-flow
-// @need verification: verification-maker-store-sample
-// @need verification: verification-cli-runtime-workflows
+/**
+ * @need verification: verification-author-flow
+ * @need verification: verification-maker-store-sample
+ * @need verification: verification-cli-runtime-workflows
+ */
 test('new author project keeps typed references across check, TSX edits, build and runtime', async (t) => {
   const { cwd, read, command } = AuthorFlow.create(t)
   cpSync(join(cwd, 'examples/store/src'), join(cwd, 'src'), { recursive: true })
@@ -305,7 +308,9 @@ test('new author project keeps typed references across check, TSX edits, build a
   )
 })
 
-// @need verification: verification-case-run
+/**
+ * @need verification: verification-case-run
+ */
 async function verifyMemory(cwd: string, name: string, marker: string, expected = 0) {
   const args = [
     '--permission',
@@ -374,7 +379,9 @@ test('同一工作区并发验收分离入口、日志与断言', async (t) => {
   assert.ok(failure.stderr.includes('PASS_buy'))
 })
 
-// @need verification: verification-ts-game-cases
+/**
+ * @need verification: verification-ts-game-cases
+ */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   test('Maker mini game ' + name, async () => {
     const game = resolve('test/games', name)

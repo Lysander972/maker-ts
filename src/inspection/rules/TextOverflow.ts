@@ -13,7 +13,9 @@ export interface TextOverflowFinding {
   readonly rule: string
 }
 
-// @need implementation: impl-text-overflow-lint
+/**
+ * @need implementation: impl-text-overflow-lint
+ */
 class LayoutBox {
   private readonly values: Map<string, ts.Expression> = new Map()
   public readonly sites: Map<string, ts.JsxAttribute> = new Map()
@@ -153,7 +155,9 @@ class LayoutBox {
   }
 }
 
-// @need implementation: impl-text-overflow-lint
+/**
+ * @need implementation: impl-text-overflow-lint
+ */
 export class TextOverflow {
   private constructor() {}
   public static readonly rule: string = 'MK059'

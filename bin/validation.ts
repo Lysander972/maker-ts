@@ -1,4 +1,6 @@
-// @need implementation: impl-case-run
+/**
+ * @need implementation: impl-case-run
+ */
 import { readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'

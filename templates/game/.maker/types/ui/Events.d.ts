@@ -1,5 +1,7 @@
-// @need implementation: impl-author-types
-// UI 1.1.0 Core/UILoader.lua expands $name from the second argument of UI.LoadJSON.
+/**
+ * UI 1.1.0 Core/UILoader.lua expands $name from the second argument of UI.LoadJSON.
+ * @need implementation: impl-author-types
+ */
 type MakerEventFields<Events> = Partial<Events>
 interface MakerPointerEvent {
   readonly type: string

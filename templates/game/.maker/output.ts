@@ -1,5 +1,7 @@
-// @need implementation: impl-maker-workspace-commands
-// 只解码完整 JSON 值。普通日志、Windows 路径和无法解析的片段保持原文。
+/**
+ * 只解码完整 JSON 值。普通日志、Windows 路径和无法解析的片段保持原文。
+ * @need implementation: impl-maker-workspace-commands
+ */
 export function decode(text: string): unknown {
   const value = text.trim()
   if (!['{', '[', '"'].includes(value.charAt(0))) return text
