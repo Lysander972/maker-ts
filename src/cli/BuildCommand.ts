@@ -4,15 +4,14 @@ import { Option, Result } from 'effect'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'
-import { getEmitPath } from 'typescript-to-lua'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
 import { OutputConflict, StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
-import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { readdirSync, readFileSync, existsSync, type Dirent } from 'node:fs'
 import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
-import { dirname, resolve } from 'node:path'
+import { BuildOutput } from '../compiler/BuildOutput.ts'
+import { resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
 import { TextOverflow } from '../inspection/rules/TextOverflow.ts'
@@ -197,34 +196,20 @@ export class BuildCommand {
       })),
     }
   }
-  // 旧版在脚本旁写入映射，已移除模块也可能留下映射和元数据。
-  private legacyMap(project: AuthorProject, entry: Dirent, path: string): boolean {
-    return (
-      entry.isFile() &&
-      (entry.name.endsWith('.lua.map') || entry.name.endsWith('.lua.map.meta')) &&
-      !project.outside(resolve(project.target, 'scripts'), path)
-    )
-  }
   private scanDirectory(project: AuthorProject, entry: Dirent, path: string): boolean {
     if (entry.name === '.git' || entry.name === 'node_modules') return false
-    if (entry.parentPath === project.target) return entry.name === 'scripts'
+    if (path === project.target) return false
     return !AuthorProject.isTemporaryProject(this.projectRoot, path)
   }
-  private scanScripts(project: AuthorProject, result: TypeScriptToLuaResult): string[] {
-    const generated: Set<string> = new Set()
-    for (const source of result.program.getSourceFiles())
-      if (!source.isDeclarationFile && source.fileName.endsWith('.ts'))
-        generated.add(resolve(getEmitPath(source.fileName, result.program)))
+  private scanScripts(project: AuthorProject): void {
     const paths: string[] = []
-    const oldMaps: string[] = []
     const scan: (dir: string) => void = (dir: string): void => {
       const entries: Dirent[] = readdirSync(dir, { withFileTypes: true })
       for (const entry of entries) {
         const path: string = resolve(dir, entry.name)
         if (entry.isDirectory()) {
           if (this.scanDirectory(project, entry, path)) scan(path)
-        } else if (this.legacyMap(project, entry, path)) oldMaps.push(path)
-        else if (entry.name.toLowerCase().endsWith('.lua') && !generated.has(path))
+        } else if (entry.name.toLowerCase().endsWith('.lua'))
           paths.push(relative(this.projectRoot, path))
       }
     }
@@ -233,7 +218,6 @@ export class BuildCommand {
       console.warn(
         '工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + paths.sort().join('\n'),
       )
-    return oldMaps
   }
   public async run(
     args: readonly string[],
@@ -252,7 +236,6 @@ export class BuildCommand {
     if (args[0] === 'build' && compilation.errors.length === 0 && !(await this.encode(resources)))
       return 1
     const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.success)
-    const oldMaps: string[] = args[0] === 'build' ? this.scanScripts(project, result) : []
     const diagnostics: string[] = [
       ...result.diagnostics,
       ...ui.diagnostics,
@@ -267,11 +250,8 @@ export class BuildCommand {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
     }
-    for (const file of oldMaps) {
-      resources.verifyTarget(file)
-      await unlink(file)
-    }
-    await this.write(resources, result, layouts, ui)
+    this.scanScripts(project)
+    this.write(resources, result, layouts, ui)
     if (Option.isSome(receive)) receive.value.receive(result.sourceMaps)
     return 0
   }
@@ -288,23 +268,24 @@ export class BuildCommand {
       }
     }
   }
-  private async write(
+  /**
+   * @need implementation: impl-build-output-sync
+   */
+  private write(
     resources: StaticResources,
     result: TypeScriptToLuaResult,
     layouts: UiTsxCompiler,
     ui: UiTsxResult,
-  ): Promise<void> {
-    for (const output of [...result.files, ...ui.files]) {
-      resources.verifyTarget(resolve(output.path))
-      await mkdir(dirname(resolve(output.path)), { recursive: true })
-      await writeFile(resolve(output.path), output.contents)
-    }
-    for (const [file, refs] of layouts.references) {
-      const map: string = resolve(this.projectRoot, '.maker/ui-references', file)
-      await mkdir(dirname(map), { recursive: true })
-      await writeFile(map, JSON.stringify(refs) + '\n')
-    }
-    resources.copy()
+  ): void {
+    const files: Map<string, string> = new Map()
+    for (const output of [...result.files, ...ui.files])
+      files.set(resolve(output.path), output.contents)
+    resources.copy(files)
+    for (const [file, refs] of layouts.references)
+      BuildOutput.writeChanged(
+        resolve(this.projectRoot, '.maker/ui-references', file),
+        Buffer.from(JSON.stringify(refs) + '\n'),
+      )
     console.log(
       `已生成 ${String(result.files.length)} 个 Lua 文件和 ${String(ui.files.length)} 个 UI 文件。`,
     )

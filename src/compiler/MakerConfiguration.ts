@@ -1,5 +1,6 @@
-import { existsSync, lstatSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { BuildOutput } from './BuildOutput.ts'
 import { Option } from 'effect'
 import ts from 'typescript'
 import { z } from 'zod'
@@ -141,14 +142,18 @@ export class MakerConfiguration {
       JSON.stringify({ $schema: '../schemas/' + name + '.schema.json', ...value }, null, 2) + '\n'
     )
   }
+  /**
+   * @need implementation: impl-build-output-sync
+   */
   public write(target: string): void {
     for (const { name, value } of this.data) {
       const output: string = MakerConfiguration.destination(target, name + '.json')
-      writeFileSync(output, this.document(name, value))
+      BuildOutput.writeChanged(output, Buffer.from(this.document(name, value)))
     }
     for (const name of MakerConfiguration.voices) {
       const source: string = resolve(this.root, '.project', name)
-      if (existsSync(source)) copyFileSync(source, MakerConfiguration.destination(target, name))
+      if (existsSync(source))
+        BuildOutput.writeChanged(MakerConfiguration.destination(target, name), readFileSync(source))
     }
   }
 
@@ -167,6 +172,6 @@ export class MakerConfiguration {
   }
   public resources(target: string, files: readonly string[]): void {
     const output: string = MakerConfiguration.destination(target, 'resources.json')
-    writeFileSync(output, this.resourceDocument(files))
+    BuildOutput.writeChanged(output, Buffer.from(this.resourceDocument(files)))
   }
 }

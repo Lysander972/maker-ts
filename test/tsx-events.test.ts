@@ -7,6 +7,7 @@ import {
   readFileSync,
   readdirSync,
   statSync,
+  utimesSync,
   rmSync,
   unlinkSync,
   writeFileSync,
@@ -93,6 +94,61 @@ class EventProject {
     return { root, view, controller, build: new BuildCommand(new TypeScriptToLuaCompiler(), root) }
   }
 }
+
+/**
+ * @need verification: verification-build-output-sync
+ */
+test('构建按完整输出清除失效文件，仅改写内容变化的产物', async (t) => {
+  const { root, view, controller, build } = EventProject.create(t)
+  const target = join(root, 'build-artifacts')
+  const server = join(root, 'src/server.ts')
+  const asset = join(root, 'assets/message.txt')
+  mkdirSync(join(root, 'assets'), { recursive: true })
+  writeFileSync(asset, 'abc')
+  writeFileSync(server, 'export const value = 1')
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  const expired = ['scripts/server.lua', 'assets/ui/form.ui.json']
+  for (const file of expired) {
+    assert.ok(existsSync(join(target, file)))
+    writeFileSync(join(target, file + '.meta'), 'metadata')
+  }
+  const stable = [
+    'scripts/main.lua',
+    'assets/ui/form.ui.json',
+    'assets/message.txt',
+    '.project/resources.json',
+  ]
+  const times = () => stable.map((file) => statSync(join(target, file)).mtimeMs)
+  for (const file of stable) utimesSync(join(target, file), 100000, 100000)
+  const before = times()
+  writeFileSync(join(target, 'scripts/.luarc.json'), '{}')
+  writeFileSync(join(target, 'assets/message.txt.meta'), 'identity')
+  assert.equal(await build.run(['build']), 0)
+  assert.deepEqual(times(), before)
+  unlinkSync(server)
+  unlinkSync(view)
+  writeFileSync(controller, 'export const value = ;')
+  assert.equal(await build.run(['build']), 1)
+  assert.deepEqual(times(), before)
+  assert.ok(existsSync(join(target, expired[0]!)))
+  writeFileSync(controller, 'export const value = 2')
+  writeFileSync(asset, 'def')
+  writeFileSync(join(target, 'assets/orphan.png'), 'orphan')
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  for (const file of expired) {
+    assert.equal(existsSync(join(target, file)), false)
+    assert.equal(existsSync(join(target, file + '.meta')), false)
+  }
+  assert.equal(existsSync(join(target, 'assets/orphan.png')), false)
+  assert.equal(readFileSync(join(target, 'assets/message.txt'), 'utf8'), 'def')
+  assert.equal(readFileSync(join(target, 'assets/message.txt.meta'), 'utf8'), 'identity')
+  assert.equal(readFileSync(join(target, 'scripts/.luarc.json'), 'utf8'), '{}')
+  writeFileSync(join(target, 'assets/message.txt'), 'xyz')
+  assert.equal(await build.run(['build']), 0)
+  assert.equal(readFileSync(join(target, 'assets/message.txt'), 'utf8'), 'def')
+})
 
 test('TSX event references survive in-memory conversion and remain static in Lua', async (t) => {
   const { root, view, build } = EventProject.create(t)
@@ -291,6 +347,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.deepEqual(read('icon.png'), image)
   assert.equal(ui().backgroundImage, 'icon.png')
   assert.equal(existsSync(join(output, 'dynamic/audio.ogg')), false)
+  assert.equal(existsSync(join(submission, 'images/home.png')), false)
   assert.equal(existsSync(join(output, 'home.webp')), false)
   assert.equal(existsSync(join(output, 'home.webp.meta')), false)
   assert.equal(existsSync(join(output, 'home.jpg.meta')), false)

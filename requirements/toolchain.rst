@@ -1452,6 +1452,41 @@ UI 双向转换
 
    验证成员补全、别名和下标拒绝。覆盖点与下划线、原始转义字符、数字开头、多点文件、无扩展名、目录同名及文件与目录双向替换。核对旧引用失效、其他成员稳定且增量构建保留无关文件。验证相同目标、大小写、Unicode 规范等价、文件与目录占用以及 Lua 输出重名。检查诊断中的来源、目标、重命名建议、失败状态和既有产物保持不变。验证源码目录的文件及相对导入不能扩充索引，拒绝手写和拼接路径。核对已登记资源的动态选择、Lua 加载参数、UI JSON、复制结果和导回引用，保留同值文本。
 
+.. source:: 构建全量覆盖产物区，按差异落盘
+   :id: req-build-output-sync
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   每次编译成功后，目标区域应与本次完整编译结果一致。只对实际变化的文件执行写入和删除，内容未变的文件保持原状。
+
+.. interpretation:: 由构建统一维护产物
+   :id: interpretation-build-output-sync
+   :status: active
+   :implements: req-build-output-sync
+
+   新增、删除、重命名和内容变化均由构建处理。已删源码对应的产物和元数据不得残留。相同输入再次构建不改写相同字节的文件，目标内容被改动后可以修复。
+
+.. design:: 对照目标目录和当前输出集合
+   :id: dsn-build-output-sync
+   :status: approved
+   :implements: interpretation-build-output-sync, dsn-author-projection
+
+   编译和诊断成功后，按当前脚本、界面、资源、提审文件和配置确定目标，先核对路径边界。清理失效文件及空目录，保留有效文件的元数据及 Maker 工程管理文件。写入前比较目标内容，普通构建与恢复绑定后的构建共用同一流程。
+
+.. implementation:: 构建输出同步
+   :id: impl-build-output-sync
+   :status: active
+   :implements: dsn-build-output-sync
+
+   BuildCommand 汇集编译结果，StaticResources 同步目标树，MakerConfiguration 初始化和构建按内容写入。
+
+.. verification:: 目标集合与文件修改时间
+   :id: verification-build-output-sync
+   :status: active
+   :implements: impl-build-output-sync
+
+   删除服务端脚本和页面后重建，验证脚本、页面和对应元数据清理。验证同内容不写、同长度变化能修复、编译失败不清理、工程管理文件保留。
+
 .. source:: 可配置的资源裁剪、图片压缩与构建体积报告
    :id: req-asset-build-source
    :status: approved

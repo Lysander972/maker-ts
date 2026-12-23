@@ -492,12 +492,7 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
     assert.equal(await build.run(['build']), 0)
     assert.equal(warnings.mock.callCount(), 0)
     rmSync(script)
-    for (const path of [
-      'unused.lua',
-      '.tmp/other/unused.lua',
-      'assets/extra.LUA',
-      'build-artifacts/scripts/extra.lua',
-    ]) {
+    for (const path of ['unused.lua', '.tmp/other/unused.lua', 'assets/extra.LUA']) {
       const file = join(root, path)
       mkdirSync(dirname(file), { recursive: true })
       cpSync(output.path, file)

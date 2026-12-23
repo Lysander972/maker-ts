@@ -1,20 +1,11 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  writeFileSync,
-  copyFileSync,
-  lstatSync,
-  readFileSync,
-  unlinkSync,
-  rmdirSync,
-} from 'node:fs'
+import { existsSync, readdirSync, lstatSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs'
 import { Option } from 'effect'
 import ts from 'typescript'
 import { z } from 'zod'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 import { AssetBuild } from './AssetBuild.ts'
+import { BuildOutput } from './BuildOutput.ts'
 import { MakerConfiguration } from './MakerConfiguration.ts'
 
 class ResourceError extends Error {
@@ -281,16 +272,14 @@ export class StaticResources {
       )
       return
     }
-    mkdirSync(types, { recursive: true })
-    writeFileSync(file, declarations)
-    writeFileSync(
-      resolve(types, 'maker-registry.json'),
+    BuildOutput.writeChanged(file, Buffer.from(declarations))
+    const registry: string =
       JSON.stringify(
         { assets: this.paths, members: this.tree, components: Object.fromEntries(this.components) },
         null,
         2,
-      ) + '\n',
-    )
+      ) + '\n'
+    BuildOutput.writeChanged(resolve(types, 'maker-registry.json'), Buffer.from(registry))
   }
   /** @fallback 首次遇到节点 ID 时创建它的组件类型集合。 */
   private collectIds(node: ts.JsxOpeningLikeElement, collect: (id: string) => void): void {
@@ -613,50 +602,72 @@ export class StaticResources {
       )
     return lines.join('\n') + '\n'
   }
+  /** @throws {ResourceError} 同步前拒绝链接，避免清理越界。 */
+  private collectStale(directory: string, targets: ReadonlySet<string>): string[] {
+    this.verifyTarget(directory)
+    if (!existsSync(directory)) return []
+    const stale: string[] = []
+    for (const entry of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+      const path: string = resolve(entry.parentPath, entry.name)
+      if (entry.isSymbolicLink()) throw new ResourceError(path, '产物路径不能是链接')
+      if (entry.isFile() && !targets.has(path)) stale.push(path)
+    }
+    return stale
+  }
+
+  private obsolete(targets: ReadonlySet<string>): string[] {
+    const root: string = this.project.target
+    const stale: string[] = ['scripts', 'assets', '.project/submission'].flatMap(
+      (folder: string): string[] => this.collectStale(resolve(root, folder), targets),
+    )
+    for (const name of MakerConfiguration.voices) {
+      const file: string = resolve(root, '.project', name)
+      for (const path of [file, file + '.meta'])
+        if (!targets.has(path) && existsSync(path)) stale.push(path)
+    }
+    return stale
+  }
+
   private removeOutput(output: string): void {
     unlinkSync(output)
-    const root: string = resolve(this.project.target, 'assets')
     let directory: string = dirname(output)
-    while (directory !== root && readdirSync(directory).length === 0) {
+    while (directory !== this.project.target && readdirSync(directory).length === 0) {
       rmdirSync(directory)
       directory = dirname(directory)
     }
   }
-  public copy(): void {
-    const manifest: string = resolve(this.root, '.maker/asset-outputs.json')
-    const targets: Set<string> = new Set(this.build.outputs.values())
-    /**
-     * 元数据归构建目录所有，与受管资源一起清理，旧清单中的旁文件也保留到对应资源被移除。
-     * @need implementation: impl-maker-workspace-commands
-     */
-    for (const path of this.build.outputs.values()) targets.add(path + '.meta')
-    if (existsSync(manifest)) {
-      for (const old of z.array(z.string()).parse(JSON.parse(readFileSync(manifest, 'utf8')))) {
-        const output: string = resolve(this.project.target, 'assets', old)
-        if (
-          targets.has(old) ||
-          this.project.outside(resolve(this.project.target, 'assets'), output)
-        )
-          continue
-        this.verifyTarget(output)
-        if (existsSync(output)) this.removeOutput(output)
-      }
+
+  /**
+   * @need implementation: impl-build-output-sync
+   * @need implementation: impl-maker-workspace-commands
+   */
+  public copy(compiled: ReadonlyMap<string, string>): void {
+    const root: string = this.project.target
+    const files: Map<string, () => Buffer> = new Map()
+    for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
+    for (const [name, contents] of this.configuration.documents(this.build.groups))
+      files.set(resolve(root, '.project', name), (): Buffer => Buffer.from(contents))
+    for (const name of MakerConfiguration.voices) {
+      const source: string = resolve(this.root, '.project', name)
+      if (existsSync(source))
+        files.set(resolve(root, '.project', name), (): Buffer => readFileSync(source))
     }
-    this.configuration.write(this.project.target)
-    for (const file of this.submission) {
-      const target: string = resolve(this.project.target, '.project/submission', file)
-      this.verifyTarget(target)
-      mkdirSync(dirname(target), { recursive: true })
-      copyFileSync(resolve(this.root, 'submission', file), target)
+    for (const file of this.submission)
+      files.set(resolve(root, '.project/submission', file), (): Buffer =>
+        readFileSync(resolve(this.root, 'submission', file)),
+      )
+    for (const [source, path] of this.build.outputs)
+      files.set(resolve(root, 'assets', path), (): Buffer => readFileSync(this.build.input(source)))
+    const targets: Set<string> = new Set([resolve(root, 'scripts/.luarc.json')])
+    for (const path of files.keys()) {
+      this.verifyTarget(path)
+      targets.add(path)
+      targets.add(path + '.meta')
     }
-    this.configuration.resources(this.project.target, this.build.groups)
-    for (const [source, path] of this.build.outputs) {
-      const target: string = resolve(this.project.target, 'assets', path)
-      this.verifyTarget(target)
-      mkdirSync(dirname(target), { recursive: true })
-      copyFileSync(this.build.input(source), target)
-    }
-    writeFileSync(manifest, JSON.stringify([...targets], null, 2) + '\n')
+    const stale: string[] = this.obsolete(targets)
+    for (const path of stale) this.verifyTarget(path)
+    for (const path of stale) this.removeOutput(path)
+    for (const [path, contents] of files) BuildOutput.writeChanged(path, contents())
     this.build.summarize()
   }
   /** @throws {ResourceError} 禁止写入链接目标。 */

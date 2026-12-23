@@ -4,6 +4,7 @@ import { matchesGlob, posix, resolve } from 'node:path'
 import { Option } from 'effect'
 import { z } from 'zod'
 import { AssetConfig, AssetError } from './AssetConfig.ts'
+import { BuildOutput } from './BuildOutput.ts'
 import type { AssetOptions, ImageFile, ImageSettings } from './AssetOptions.d.ts'
 import { AssetDependencies } from './AssetDependencies.ts'
 
@@ -219,7 +220,7 @@ export class AssetBuild {
       console.warn(
         'WebP 已输出。Maker Runtime 1.43.0 实测无法以 Texture2D 加载 WebP，供该运行时加载的图片请选 original。',
       )
-    writeFileSync(this.report, JSON.stringify(report, null, 2) + '\n')
+    BuildOutput.writeChanged(this.report, Buffer.from(JSON.stringify(report, null, 2) + '\n'))
     const percent: string =
       inputBytes === 0 ? '0' : ((1 - outputBytes / inputBytes) * 100).toFixed(1)
     console.log(

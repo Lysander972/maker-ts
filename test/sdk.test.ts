@@ -1604,7 +1604,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     }),
   )
   put('build-artifacts/.project/settings.json', '{}')
-  put('build-artifacts/assets/ui/panel.ui.json', '{}')
+  put('src/panel.tsx', 'export default function PanelPage() { return <Panel /> }')
   const projected = build('build')
   assert.equal(projected.status, 0, projected.stderr)
   assert.deepEqual(JSON.parse(SdkSource.read(join(target, '.project/project.json'))).assets, {
