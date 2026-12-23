@@ -305,6 +305,8 @@ Maker 检查器命名与代码归属
 
    README 和 Pages 的合规说明标明上游 Maker CLI 依赖、来源、版本、版权和 MIT 许可。说明出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时，并给出安装命令。Pages 各页在页面最底部展示相同内容，随页面滚动。
 
+   README、Pages 和 npm CLI 发行包还应随附核心依赖 TypeScriptToLua 的 MIT 许可原文。
+
    公开仓库随附工程中全部上游许可证和第三方声明原文。
 
    GitHub Pages 提供夜间模式。工具行为变化时，核对公开页面与相关文档中的操作说明。
@@ -382,7 +384,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-public-site
 
-   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
+   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含 Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
    docs/theme.css 提供两页共用的配色、开关与合规说明样式，随页面一起同步。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
 
@@ -391,7 +393,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: impl-public-site
 
-   test/publication.test.ts 核对公开文档边界、发行包版本、许可原文、调用栈示例与页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
+   test/publication.test.ts 核对公开文档边界、发行包版本、Maker CLI 与 TypeScriptToLua 许可原文、npm 文件清单、调用栈示例与页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
    核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
    核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对公开清单与许可原文。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。

@@ -18,8 +18,8 @@ importers:
         specifier: 4.10.1
         version: 4.10.1(eslint@10.10.0)
       '@taptap/maker':
-        specifier: 0.0.47
-        version: 0.0.47
+        specifier: 0.0.48
+        version: 0.0.48
       '@types/esquery':
         specifier: 1.5.4
         version: 1.5.4
@@ -626,8 +626,8 @@ packages:
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284':
     resolution: {integrity: sha512-ruk3blMs9BE9RNSp9LPpWZAIjxJmq4Cp00E3cELIHz7Kym3WxdWGRlKOMYLRQ5tJg/de7jN5AtEElY3bGIfTcw==}
 
-  '@taptap/maker@0.0.47':
-    resolution: {integrity: sha512-kEmzfSCFQAzFpf/u8eCIQDX8YD6miH6Jlv4du/IHgjjoMSzS393sKyzRhHe5msRhDAAYXO9gmeKwy69CZhU3Hg==}
+  '@taptap/maker@0.0.48':
+    resolution: {integrity: sha512-G5RiqaThyQNb2zfGKftIU2uQMjIVJU8OO34hEMr7vgx/K29Mu7CvKoryUVP4nk2GE1r3g3o7xH2bJIC8TLdv1A==}
     engines: {node: '>=18.14.1'}
     hasBin: true
 
@@ -2080,7 +2080,7 @@ snapshots:
 
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284': {}
 
-  '@taptap/maker@0.0.47': {}
+  '@taptap/maker@0.0.48': {}
 
   '@ts-graphviz/adapter@3.0.13':
     dependencies:

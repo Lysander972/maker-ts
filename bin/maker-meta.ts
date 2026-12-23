@@ -3,7 +3,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, extname } from 'node:path'
 
 /**
- * 为避免技术栈分叉，按 Maker 0.0.47 的资源规则做受控重复实现。
+ * 为避免技术栈分叉，按 Maker 0.0.48 的资源规则做受控重复实现。
  * UUID v1 使用 26 位随机数、作者和项目摘要及 6 字节毫秒时间。
  * @need implementation: impl-maker-workspace-commands
  */

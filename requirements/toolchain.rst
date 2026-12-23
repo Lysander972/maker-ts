@@ -35,10 +35,38 @@ maker-ts 工具链需求基线
 .. source:: maker-ts build
    :id: req-cli-build-1
    :status: approved
-   :required_types: design
+   :required_types: design, implementation, verification
    :implements: feat-maker-toolchain-1
 
-   `maker-ts build` 应将工作区编译一次，生成 Lua 和 Maker UI JSON，然后退出。编译可能会丢弃类型注解等 TypeScript 源码信息。生成的 Lua 应保持游戏行为，并使用正确的接收者和参数调用引擎 Lua API。
+   `maker-ts build` 应将工作区编译一次，生成 Lua 和 Maker UI JSON，然后退出。编译可能会丢弃类型注解等 TypeScript 源码信息。生成的 Lua 应保持游戏行为，并使用正确的接收者和参数调用引擎 Lua API。编译成功后应在编译产物工作区生成 `AGENTS.md`，说明该工作区由 maker-ts 编译生成、不含上游 TS 源码、Lua 类型注解来自 TS 侧源码，且产物针对发布进行了裁剪和压缩。
+
+.. interpretation:: 编译产物工作区说明
+   :id: interpretation-build-artifact-agents
+   :status: active
+   :implements: req-cli-build-1
+
+   说明文件随成功构建写入编译产物目录根部，让该目录的使用者了解产物来源、源码边界、类型注解来源和发布处理方式。
+
+.. design:: 在编译产物目录写入说明
+   :id: design-build-artifact-agents
+   :status: approved
+   :implements: interpretation-build-artifact-agents
+
+   BuildCommand 在编译产物成功写入后，将 `AGENTS.md` 写入 `project.target` 根目录。说明文件不经资源清单处理。
+
+.. implementation:: 生成编译产物说明文件
+   :id: impl-build-artifact-agents
+   :status: active
+   :implements: design-build-artifact-agents
+
+   BuildCommand 使用 BuildOutput.writeChanged 写入编译产物根目录下的 `AGENTS.md`。
+
+.. verification:: 检查编译产物说明文件
+   :id: verification-build-artifact-agents
+   :status: active
+   :implements: impl-build-artifact-agents
+
+   test/compiler.test.ts 执行成功构建后检查 `build-artifacts/AGENTS.md`，核对工作区归属、源码边界、类型注解来源和发布裁剪压缩说明。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry
@@ -622,7 +650,7 @@ maker-ts 工具链需求基线
 
 
    Comment:
-   2026-12-21 核对的本机版本为 Maker CLI / MCP 0.0.47、dev-kit 20261211-031648 和 Lua LSP 0.22.2。在运行时需求依赖平台特定事实前，应重新核实这些事实。
+   2026-12-24 核对的本机版本为 Maker CLI / MCP 0.0.48、dev-kit 20261211-031648 和 Lua LSP 0.22.2。在运行时需求依赖平台特定事实前，应重新核实这些事实。
 
 .. design:: 运行时依赖与原生能力审计
    :id: dsn-maker-runtime-dependency-audit-1

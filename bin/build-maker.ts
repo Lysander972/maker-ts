@@ -5,14 +5,14 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 /**
- * 0.0.47 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
+ * 0.0.48 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
  * @need implementation: impl-maker-workspace-commands
  */
 const source = fileURLToPath(import.meta.resolve('@taptap/maker'))
 let code = readFileSync(source, 'utf8')
 if (
   createHash('sha256').update(code).digest('hex') !==
-  '576ae9af4823000bedda2bee4146f7a31d5a27a5ad2508e6a0be289974599ea1'
+  'b0c8a9839bb620277cb556f1906c0a09ca942407ec3f0a8844a163479367cde3'
 )
   throw new Error('Maker 发行文件已变更，需核对构建补丁与库接口')
 
@@ -203,7 +203,7 @@ const patches: [string, string, string][] = [
   ],
 
   [
-    'if(classification.preparation_required?(assets=await startPreviewAssetServer(source2,signal),cache2=openPreviewDownloadCache(path59',
+    'if(classification.preparation_required?(assets=await startPreviewAssetServer(source2,signal),cache2=openPreviewDownloadCache(path60',
     'args=[runtimeEntry,"-tapcode_dir="+source2]',
     'if(',
   ],
@@ -366,7 +366,7 @@ const patches: [string, string, string][] = [
   ],
 
   [
-    ',pidFile=path122.join(runtimeDir,"watcher.pid"),replacedWatcher=',
+    ',pidFile=path123.join(runtimeDir,"watcher.pid"),replacedWatcher=',
     'runtimeLogClient=createRemoteRuntimeLogClient(proxy,timeoutMs)',
     ',',
   ],
@@ -384,8 +384,8 @@ const patches: [string, string, string][] = [
   ],
   [
     'fetchRuntimeRelease:signal=>fetchRuntimeRelease(signal),fetchWebRuntimeRelease:signal=>fetchWebRuntimeRelease(signal),html:getConsoleHtml2()',
-    'historyFile:path106.join(home(),"tasks.json")',
-    'html:getConsoleHtml2(),version:VERSION3,packageRoot:path106.resolve(process.cwd()),distribution:"maker-ts",',
+    'historyFile:path107.join(home(),"tasks.json")',
+    'html:getConsoleHtml2(),version:VERSION3,packageRoot:path107.resolve(process.cwd()),distribution:"maker-ts",',
   ],
   // 所有工作台动作交回工作区。上游只持有预览会话和原生操作。
   [
@@ -395,7 +395,7 @@ const patches: [string, string, string][] = [
   ],
   [
     'async function executeBuildCommand(directory3,injected)',
-    'init_qrcodePreflight();init_qrcodeInteraction();init_git2();async function executeQrcodeCommand(',
+    'init_qrcodePreflight();init_qrcodeInteraction();init_git2();init_projects();async function executeQrcodeCommand(',
     '',
   ],
   [

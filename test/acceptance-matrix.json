@@ -59,9 +59,10 @@
         "verification-server-entry",
         "verification-lua-source-map",
         "verification-maker-workspace-commands",
-        "verification-author-types"
+        "verification-author-types",
+        "verification-build-artifact-agents"
       ],
-      "behavior": "Lua 5.4 编译目标、源码映射、数组展开、接收者、TSX 事件引用与页面处理器参数"
+      "behavior": "Lua 5.4 编译目标、源码映射、编译产物说明、数组展开、接收者、TSX 事件引用与页面处理器参数"
     },
     {
       "file": "test/sdk.test.ts",
@@ -74,7 +75,8 @@
         "verification-lua-source-map",
         "verification-maker-naming",
         "verification-maker-command-selection",
-        "verification-maker-workspace-commands"
+        "verification-maker-workspace-commands",
+        "verification-author-types"
       ],
       "behavior": "声明生成、初始化、本地提交钩子、Maker 双向参数与回执翻译、指定素材路径、构建元数据和强制推送"
     },
@@ -87,7 +89,8 @@
         "verification-asset-whitelist",
         "verification-text-overflow-lint",
         "verification-maker-workspace-commands",
-        "verification-asset-build"
+        "verification-asset-build",
+        "verification-build-output-sync"
       ],
       "behavior": "TSX 事件引用、页面类型推断与资源引用往返"
     },

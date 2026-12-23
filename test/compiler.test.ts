@@ -446,7 +446,11 @@ test('rejects TypeScript syntax errors without emitting Lua', () => {
   }
 })
 
-test('build writes Lua files produced by TypeScriptToLua', async (t) => {
+/**
+ * @need verification: verification-build-artifact-agents
+ * @need verification: verification-typescript-lua-translation
+ */
+test('build writes Lua files and the compiled-workspace guide', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-tstl-'))
   try {
     const sourcePath = join(root, 'main.ts')
@@ -463,6 +467,14 @@ test('build writes Lua files produced by TypeScriptToLua', async (t) => {
     }
     assert.equal(status, 0)
     AuthorWorkspace.assertCompiled(root)
+    const artifactGuide = readFileSync(join(root, 'build-artifacts', 'AGENTS.md'), 'utf8')
+    for (const term of [
+      'maker-ts 编译产物工作区',
+      '不包含上游 TypeScript 或 TSX 源码',
+      '根据 TS 侧源码为 Lua 产物附加类型注解',
+      '针对发布进行裁剪和压缩',
+    ])
+      assert.ok(artifactGuide.includes(term), term)
     const output = compiler.compile(join(root, 'tsconfig.json')).files[0]
     assert.ok(output)
     assert.equal(readFileSync(resolve(output.path), 'utf8'), output.contents)

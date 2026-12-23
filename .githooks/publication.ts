@@ -34,6 +34,7 @@ export const assets = [
   'docs/maker-ts.svg',
   'docs/maker-cli-license.txt',
   'docs/maker-cli-third-party-notices.txt',
+  'docs/typescript-to-lua-license.txt',
   'docs/maker-skills-license.txt',
   'docs/lua-ui-to-json-license.txt',
   'docs/urhox-libs-license.txt',

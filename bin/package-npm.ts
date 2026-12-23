@@ -12,7 +12,12 @@ export const manifest = {
   os: ['win32'],
   cpu: ['x64'],
   bin: { 'maker-ts': 'maker-ts.exe' },
-  files: ['maker-ts.exe', 'maker-cli-license.txt', 'THIRD_PARTY_NOTICES.md'],
+  files: [
+    'maker-ts.exe',
+    'maker-cli-license.txt',
+    'typescript-to-lua-license.txt',
+    'THIRD_PARTY_NOTICES.md',
+  ],
 }
 
 if (import.meta.main) {
@@ -22,6 +27,7 @@ if (import.meta.main) {
   writeFileSync('_build/npm/package.json', JSON.stringify(manifest, null, 2) + '\n')
   copyFileSync('_build/maker-ts.exe', '_build/npm/maker-ts.exe')
   copyFileSync('templates/game/.maker/vendor/LICENSE', '_build/npm/maker-cli-license.txt')
+  copyFileSync('docs/typescript-to-lua-license.txt', '_build/npm/typescript-to-lua-license.txt')
   copyFileSync(
     'templates/game/.maker/vendor/THIRD_PARTY_NOTICES.md',
     '_build/npm/THIRD_PARTY_NOTICES.md',

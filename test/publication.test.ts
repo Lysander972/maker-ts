@@ -133,7 +133,7 @@ test('public README keeps the site and papers but excludes private instructions 
 /**
  * @need verification: verification-public-site
  */
-test('public documents identify the Maker CLI license and UrhoX installation requirements', () => {
+test('public documents include Maker CLI and TSTL licenses with UrhoX installation requirements', () => {
   const upstream = 'node_modules/@taptap/maker/'
   const { name, version, license } = JSON.parse(readFileSync(upstream + 'package.json', 'utf8'))
   assert.equal(license, 'MIT')
@@ -142,6 +142,7 @@ test('public documents identify the Maker CLI license and UrhoX installation req
   const skills = 'templates/game/.agents/skills/'
   for (const [file, source] of [
     ['maker-cli-third-party-notices.txt', upstream + 'THIRD_PARTY_NOTICES.md'],
+    ['typescript-to-lua-license.txt', 'node_modules/typescript-to-lua/LICENSE'],
     ['maker-skills-license.txt', skills + 'LICENSE'],
     ['lua-ui-to-json-license.txt', skills + 'lua-ui-to-json/LICENSE'],
   ] as const) {
@@ -259,6 +260,7 @@ test('npm publishes the documented Windows CLI only on manual dispatch', () => {
   assert.deepEqual(manifest.files, [
     'maker-ts.exe',
     'maker-cli-license.txt',
+    'typescript-to-lua-license.txt',
     'THIRD_PARTY_NOTICES.md',
   ])
   for (const text of [
@@ -290,6 +292,7 @@ test('the public branch syncs the npm workflow, the four example games and their
     'docs/maker-ts.svg',
     'docs/maker-cli-license.txt',
     'docs/maker-cli-third-party-notices.txt',
+    'docs/typescript-to-lua-license.txt',
     'docs/maker-skills-license.txt',
     'docs/lua-ui-to-json-license.txt',
     'docs/urhox-libs-license.txt',

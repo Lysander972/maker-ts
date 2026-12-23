@@ -41,7 +41,7 @@
     "@ast-grep/napi": "0.45.3",
     "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
     "@eslint-community/eslint-utils": "4.10.1",
-    "@taptap/maker": "0.0.47",
+    "@taptap/maker": "0.0.48",
     "@types/esquery": "1.5.4",
     "effect": "4.0.0",
     "eslint": "10.10.0",

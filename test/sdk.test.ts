@@ -792,7 +792,7 @@ test('Maker routes every public operation from the game root without calling the
 /**
  * @need verification: verification-maker-workspace-commands
  */
-test('Maker 0.0.47 UUID v1 matches fixed identity, random and timestamp vectors', () => {
+test('Maker 0.0.48 UUID v1 matches fixed identity, random and timestamp vectors', () => {
   assert.equal(resourceUuid('作者', 'sample', 0x2345678, 1800000000123), 'EaKzwYbBWv80SC3-TV4lneXR')
   assert.equal(resourceUuid('author', 'game', 0, 1700000000000), 'AAAAAWO3sBsahaAeqJ4X0DRG')
 })
