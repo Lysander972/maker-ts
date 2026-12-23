@@ -138,6 +138,29 @@ export function read(keys: string[]) {
 }`,
   )
   sources.set(
+    'receivers',
+    `export class Counter {
+  value = 4
+  read(self2: number) {
+    const outer = () => this.value + self2
+    function inner(this: {value: number}, n: number) {
+      const capture = () => this.value + n
+      return capture() + outer()
+    }
+    const item = { value: 3, inner, read() { return this.inner(2) } }
+    return item.read() + this.value
+  }
+}`,
+  )
+  sources.set(
+    'bindings',
+    `export function read(value: number, value2: number, ignored: number) {
+  const outer = () => value
+  const add = (value: number) => value + value + outer()
+  return add(value2) + value
+}`,
+  )
+  sources.set(
     'tuple',
     `
 export function read(line: string) {
@@ -346,6 +369,66 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
     const entry = map.findEntry(line, lines[line]!.indexOf('names'))
     assert.ok('originalLine' in entry)
     assert.equal(entry.originalLine + 1, 4)
+    const receivers = result.files.find((file) => basename(file.path) === 'receivers.lua')!.contents
+    assert.ok(receivers.includes('return self.value + self2'))
+    assert.ok(receivers.includes('local function inner(self3, n)'))
+    assert.ok(receivers.includes('return self3.value + n'))
+    assert.ok(receivers.includes('return item:read() + self.value'))
+    const sources = syntaxCases()
+    for (const [module, generated, token, original, row, originalColumns] of [
+      ['receivers', 'local function inner(self3, n)', 'self3', 'this', 4, [19]],
+      ['receivers', 'return self3.value + n', 'self3', 'this', 5, [28]],
+      [
+        'bindings',
+        'function ____exports.read',
+        '_ignored',
+        'ignored',
+        0,
+        [sources.get('bindings')!.indexOf('ignored')],
+      ],
+      ['bindings', 'function add(____, value3)', 'value3', 'value', 2, [15]],
+      ['bindings', 'return value3 + value3', 'value3', 'value', 2, [33, 41]],
+      ['shadow', 'local Mode2 = {}', 'Mode2', 'Mode', 3, [9]],
+      ['shadow', 'return a + Mode2.B', 'Mode2', 'Mode', 3, [35]],
+      ['fold', 'function(____, sum2, n)', 'sum2', 'sum', 1, [29, 39]],
+      ['model', 'return {current = __TS__New(Move)}', 'Move', 'Move', 5, [66]],
+    ] as const) {
+      const path = module + '.lua'
+      const contents = result.files.find((file) => basename(file.path) === path)!.contents
+      if (token !== original)
+        assert.ok(contents.includes('-- TS ' + original + ' -> ' + token), module)
+      const output = contents.split('\n')
+      const index = output.findIndex((line) => line.includes(generated))
+      assert.ok(index >= 0, generated)
+      const sourceMap = new SourceMap(JSON.parse(result.sourceMaps.get('scripts/' + path)!))
+      let column = -1
+      for (const originalColumn of originalColumns) {
+        column = output[index]!.indexOf(token, column + 1)
+        assert.ok(column >= 0, output[index])
+        const point = sourceMap.findEntry(index, column)
+        assert.ok('originalSource' in point)
+        assert.equal(basename(point.originalSource), module + '.ts')
+        assert.deepEqual(
+          point,
+          {
+            generatedLine: index,
+            generatedColumn: column,
+            originalSource: point.originalSource,
+            originalLine: row,
+            originalColumn,
+            name: original,
+          },
+          output[index],
+        )
+        assert.equal(
+          sources
+            .get(module)!
+            .split('\n')
+            [row]!.slice(originalColumn, originalColumn + original.length),
+          original,
+        )
+      }
+    }
   }
   const root = mkdtempSync(join(tmpdir(), 'maker-lsp-'))
   const files = new Map<string, string>()
@@ -416,21 +499,17 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
         return report.items
       }
       const problems: string[] = []
-      for (const uri of files.keys()) {
+      for (const [uri, source] of files) {
+        const lines = source.split('\n')
         for (const d of await pull(uri)) {
           const code = String(d.code)
-          if (
-            d.severity === lsp.DiagnosticSeverity.Error ||
-            d.severity === lsp.DiagnosticSeverity.Warning
-          ) {
-            const line = d.range.start.line
-            problems.push(
-              `${basename(uri)}:${line + 1} ${code} ${d.message} ${files.get(uri)!.split('\n')[line]!.trim()}`,
-            )
-          }
+          const { start } = d.range
+          problems.push(
+            `${basename(uri)}:${start.line + 1} ${code} ${d.message} ${lines[start.line]!.trim()}`,
+          )
         }
       }
-      console.log(name, init.serverInfo, files.size, 'files', problems.length, 'errors or warnings')
+      console.log(name, init.serverInfo, files.size, 'files', problems.length, 'problems')
       if (name === 'syntax') {
         const original = files.get(control)
         assert.ok(original && original.includes('action.label'))

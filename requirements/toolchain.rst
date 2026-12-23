@@ -175,12 +175,16 @@ maker-ts 工具链需求基线
 
    按实际赋值和调用路径核对空值警告。对不可空的值消除误报，对确实可能为空的值保留错误发现能力。
 
+   保持运行行为，消除编译产物中的局部变量重名、未使用和优先使用局部别名提示。编译时记录上下文并动态避让重名，生成映射注释。测试覆盖这些提示、警告和错误。
+
 .. source:: Lua 产物的行号映射
    :id: req-lua-source-map
    :status: approved
    :implements: feat-maker-toolchain-1
 
    编译时应生成行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。映射只供工具诊断使用，避免侵入游戏工程、远端游戏仓库和发布包。在能控制重复计算的前提下优先采用纯内存方案。
+
+   对编译时改名的标识符，声明和各处引用均可通过 source map 还原 TypeScript 文件、原名、行和列。
 
 .. interpretation:: 按实际运行的脚本行号定位源码
    :id: interpretation-lua-source-map
@@ -1114,16 +1118,20 @@ Maker 声明与自包含初始化
 
    追踪必填解构参数和穷举分支的返回值。区分类型信息丢失与外部资源加载失败，避免同一次失败在后续每个使用点重复报告。
 
+   依据作用域和符号区分同名声明，保留接收者参数位置、初始化副作用、嵌套函数各自的绑定和箭头函数对外层接收者的捕获。映射指向每次使用的位置。
+
 .. design:: 在打印 Lua 前保留类型信息
    :id: dsn-lua-lsp
    :status: approved
-   :implements: interpretation-lua-lsp, req-lua-lsp, dsn-typescript-lua-translation
+   :implements: interpretation-lua-lsp, req-lua-lsp, dsn-typescript-lua-translation, dsn-lua-source-map
 
    在 TypeScriptToLua 转换和打印阶段按符号、类型及运行库签名生成 EmmyLua 注解和注释。局部枚举使用新表，保留声明合并、导出及数字反查。注释行进入源码映射。使用 Maker 随附的原生 EmmyLua 服务对自动组合的 TS 用例及真实游戏模块执行诊断。
 
    为解构绑定和返回非空对象的穷举分支保留类型。Maker UI.LoadJSON 在加载失败时返回 nil 和错误消息，TS 工作区声明返回页面实例。编译器在该调用处用 Lua assert 传递加载错误，正常返回时只交付页面实例。
 
    保留条件表达式和 switch 各次比较的布尔类型，避免把前一次判断的结果沿用到重新赋值之后。内联错误栈按目标 Lua 5.4 生成。
+
+   打印前记录 Lua 作用域、声明、引用及可用的导出别名。为重名绑定分配空闲名称，未使用绑定保留位置并加下划线前缀。声明改名附映射注释，打印节点携带原名和原始坐标。内联集合迭代器区分集合与迭代器，错误工厂保留未使用的首参数位置。
 
 .. implementation:: Lua 注解生成
    :id: impl-lua-lsp
@@ -1132,12 +1140,16 @@ Maker 声明与自包含初始化
 
    TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。内联库在读取时补充函数签名，展开使用 Lua 5.4 的 table.unpack。
 
+   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaAnnotations 在读取内联库时区分迭代器和未使用形参。
+
 .. verification:: 生成多种语法并运行 Lua 诊断
    :id: verification-lua-lsp
    :status: approved
    :implements: impl-lua-lsp
 
    pnpm run test:lua-lsp 使用 node:test 组合声明、集合、对象、控制流、调用及模块语法，按编译器输出逐文件请求诊断。合成用例和四个游戏的实际产物都要求零错误和零警告。复查源码映射，使用内存中的错误对照检验未知全局、对象和数组的错误字段及未收窄的可空访问仍会被报告。服务不可用或未返回预期诊断时检查失败。
+
+   检查所有级别的诊断。覆盖嵌套函数、同名参数、闭包、局部枚举、集合迭代器和错误构造器，按生成位置逐个核对改名声明和引用的原名、行列与源文件。
 
 .. design:: 基于 TypeScriptToLua 的 Lua 编译
    :id: dsn-typescript-lua-translation

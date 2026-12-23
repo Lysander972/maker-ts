@@ -2,9 +2,15 @@ import { Option } from 'effect'
 import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
+import { LuaBindings } from './LuaBindings.ts'
 
 interface ModuleBindings {
   readonly types: ReadonlyMap<lua.SymbolId, string>
+}
+
+interface EventParameter {
+  readonly id: lua.Identifier
+  readonly type: string
 }
 
 // 变量提升可能把 local 函数改写成赋值，在打印时给两种形式保留相同的调用签名。
@@ -15,9 +21,10 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     program: ts.Program,
     file: string,
     signatures: WeakMap<lua.Expression, string>,
-    private readonly parameters: WeakMap<lua.Expression, string[]>,
+    private readonly parameters: WeakMap<lua.Expression, EventParameter[]>,
     private readonly bindings: ReadonlyMap<lua.SymbolId, string>,
     private readonly results: WeakMap<lua.Expression, string>,
+    private readonly locals: LuaBindings,
   ) {
     super(host, program, file)
     this.signatures = signatures
@@ -25,16 +32,24 @@ class AnnotatedPrinter extends lua.LuaPrinter {
   public override printExpression(
     expression: lua.Expression,
   ): ReturnType<lua.LuaPrinter['printExpression']> {
+    if (lua.isTableIndexExpression(expression)) {
+      const alias: Option.Option<lua.Identifier> = this.locals.alias(expression)
+      if (Option.isSome(alias))
+        return this.createSourceNode(expression, alias.value.text, alias.value.text)
+    }
     const code: ReturnType<lua.LuaPrinter['printExpression']> = super.printExpression(expression)
     const result: Option.Option<string> = Option.fromUndefinedOr(this.results.get(expression))
     if (Option.isSome(result))
       return this.concatNodes('(', code, ' --[[@as ' + result.value + ']])')
-    const comments: Option.Option<string[]> = Option.fromUndefinedOr(
+    const comments: Option.Option<EventParameter[]> = Option.fromUndefinedOr(
       this.parameters.get(expression),
     )
     if (Option.isNone(comments)) return code
     const newline: string = '\n' + this.currentIndent
-    return this.concatNodes(comments.value.join(newline), newline, code)
+    const annotations: string[] = comments.value.map(
+      (param: EventParameter): string => '---@param ' + param.id.text + ' ' + param.type,
+    )
+    return this.concatNodes(annotations.join(newline), newline, code)
   }
   public override printStatement(
     statement: lua.Statement,
@@ -49,7 +64,10 @@ class AnnotatedPrinter extends lua.LuaPrinter {
       if (types.length === statement.left.length)
         return super.printStatement({
           ...statement,
-          leadingComments: ['-@type ' + types.join(', ')],
+          leadingComments: [
+            ...Option.toArray(Option.fromUndefinedOr(statement.leadingComments)).flat(),
+            '-@type ' + types.join(', '),
+          ],
         })
     }
     if (lua.isVariableDeclarationStatement(statement) || lua.isAssignmentStatement(statement)) {
@@ -60,7 +78,10 @@ class AnnotatedPrinter extends lua.LuaPrinter {
       if (Option.isSome(overload))
         return super.printStatement({
           ...statement,
-          leadingComments: ['-@overload ' + overload.value],
+          leadingComments: [
+            ...Option.toArray(Option.fromUndefinedOr(statement.leadingComments)).flat(),
+            '-@overload ' + overload.value,
+          ],
         })
     }
     return super.printStatement(statement)
@@ -85,7 +106,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
 // @need implementation: impl-lua-lsp
 export class LuaAnnotations implements lua.Plugin {
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
-  private readonly parameters: WeakMap<lua.Expression, string[]> = new WeakMap()
+  private readonly parameters: WeakMap<lua.Expression, EventParameter[]> = new WeakMap()
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
   private readonly results: WeakMap<lua.Expression, string> = new WeakMap()
   public constructor(private readonly checker: ts.TypeChecker) {}
@@ -103,15 +124,17 @@ export class LuaAnnotations implements lua.Plugin {
       this.parameters,
       Option.getOrThrow(Option.fromUndefinedOr(this.bindings.get(tree))).types,
       this.results,
+      new LuaBindings(tree, Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(file)))),
     ).print(tree)
 
   // 内联库由打印器直接读取，没有 TS 语法节点。打印前补充签名，让行号映射包含注释。
   public static readonly host: lua.EmitHost = {
     ...ts.sys,
     readFile: (file: string): ReturnType<ts.System['readFile']> => {
-      const source: ReturnType<ts.System['readFile']> = ts.sys.readFile(file)
-      if (source === undefined || !file.replaceAll('\\', '/').includes('/lualib/universal/'))
-        return source
+      const content: ReturnType<ts.System['readFile']> = ts.sys.readFile(file)
+      if (content === undefined || !file.replaceAll('\\', '/').includes('/lualib/universal/'))
+        return content
+      const source: string = LuaBindings.library(content)
       switch (basename(file)) {
         case 'Error.lua':
           // 固定目标为 Lua 5.4，保留该版本的堆栈起始层和消息格式。
@@ -177,6 +200,17 @@ export class LuaAnnotations implements lua.Plugin {
   }
 
   public readonly visitors: lua.Visitors = {
+    ...Object.fromEntries([
+      [
+        ts.SyntaxKind.Identifier,
+        (node: ts.Identifier, context: lua.TransformationContext): lua.Expression => {
+          const value: lua.Expression = context.superTransformExpression(node)
+          // TSTL 生成导出表索引时丢失了标识符位置。
+          if (lua.isTableIndexExpression(value)) lua.setNodeOriginal(value, node)
+          return value
+        },
+      ],
+    ]),
     ...Object.fromEntries([
       [
         ts.SyntaxKind.SourceFile,
@@ -339,7 +373,7 @@ export class LuaAnnotations implements lua.Plugin {
     arrow: lua.FunctionExpression,
     context: lua.TransformationContext,
   ): void {
-    const comments: string[] = []
+    const comments: EventParameter[] = []
     for (const param of node.parameters) {
       if (param.type === undefined || !ts.isIdentifier(param.name)) continue
       const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
@@ -368,8 +402,7 @@ export class LuaAnnotations implements lua.Plugin {
       const name: Option.Option<lua.Identifier> = Option.fromUndefinedOr(
         arrow.params?.find((p: lua.Identifier): boolean => p.symbolId === id.value),
       )
-      if (Option.isSome(name))
-        comments.push('---@param ' + name.value.text + ' ' + symbol.value.name)
+      if (Option.isSome(name)) comments.push({ id: name.value, type: symbol.value.name })
     }
     if (comments.length > 0) this.parameters.set(arrow, comments)
   }

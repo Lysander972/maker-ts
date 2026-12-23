@@ -73,7 +73,7 @@ export class BonusCounter extends Counter {
     assert.ok(output.path.endsWith('counter.lua'))
     assert.ok(output.contents.includes('__TS__Class()'))
     assert.ok(output.contents.includes('self.value = self.value + amount'))
-    assert.ok(output.contents.includes('__TS__ClassExtends(BonusCounter, ____exports.Counter)'))
+    assert.ok(output.contents.includes('__TS__ClassExtends(BonusCounter, Counter)'))
     assert.ok(output.contents.includes('BonusCounter.____super.prototype.add(self, amount)'))
     assert.ok(output.contents.includes('return ____exports'))
     const repeated = compiler.compile(configPath)
