@@ -1358,7 +1358,7 @@ UI 双向转换
    :status: active
    :implements: dsn-author-types, dsn-tsx-event-references, dsn-native-tsx
 
-   maker-ui.d.ts 声明 MakerRuntimeSpine 和 FindAll 的 Spine 重载。StaticResources 将 Spine 节点登记为同一类型。
+   maker-ui.d.ts 声明 MakerRuntimeSpine 和 FindAll 的 Spine 重载，并声明 MakerRuntimeWidget.Destroy 的递归销毁接口。StaticResources 将 Spine 节点登记为同一类型。
 
    AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换页面函数和事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 允许游戏源码按上下文推断类型。
 
@@ -1378,7 +1378,7 @@ UI 双向转换
 
    默认测试和静态 CI 检查组件声明并用故意损坏的声明验证报错。运行时 CI 核对官方输入。
 
-   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在商店运行中断言实际回调接收者和调用次数。
+   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。使用 ``MakerRuntimeWidget.Destroy`` 验证声明可供 UI 所有权管理器释放节点树。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在商店运行中断言实际回调接收者和调用次数。
 
 .. source:: 支持文件的位置、组织与维护
    :id: req-support-files-source

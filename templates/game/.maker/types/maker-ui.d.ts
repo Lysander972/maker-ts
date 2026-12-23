@@ -90,10 +90,12 @@ declare function NanoVG(props: MakerWidgetProps): MakerUiPage
 /**
  * urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
  * @need implementation: impl-author-flow
+ * @need implementation: impl-author-types
  */
 interface MakerRuntimeWidget {
   AddChild(child: MakerRuntimeWidget): void
   ClearChildren(): void
+  Destroy(): void
   Remove(): void
   SetVisible(visible: boolean): void
   SetStyle(style: MakerWidgetProps): void

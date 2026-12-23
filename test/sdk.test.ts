@@ -1752,11 +1752,14 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.ok(invoke(['ads'], 1).includes('不一致'))
 })
 
-test('Maker UI declarations type-check nested static TSX authoring', () => {
+/**
+ * @need verification: verification-author-types
+ */
+test('Maker UI declarations type-check nested static TSX authoring and recursive widget release', () => {
   const jsxPath = resolve('.tmp/maker-ui-typecheck.tsx')
   const jsx = ts.createSourceFile(
     jsxPath,
-    'export default <Panel id="shop" width={320} backgroundFit="sliced" backgroundSlice={[8, 12, 16, 20]}><Label id="title" text="金币" /><Button id="buy" disabled /></Panel>',
+    'export const release = (widget: MakerRuntimeWidget): void => widget.Destroy()\nexport default <Panel id="shop" width={320} backgroundFit="sliced" backgroundSlice={[8, 12, 16, 20]}><Label id="title" text="金币" /><Button id="buy" disabled /></Panel>',
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX,
