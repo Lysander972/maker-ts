@@ -26,12 +26,28 @@
 
 从 [.agents/skills/README.md](.agents/skills/README.md) 按任务选用技能。改玩法先看 maker-game-change，查类型用 maker-sdk-lookup，绑定、素材、预览和交付用 taptap-maker-local。生成素材按返回的 `assets/` 路径核对，在 TS 或 TSX 引用后重建。
 
-## 首次准备
+## 在云端和本地使用游戏仓库的 maker-ts
 
-命令格式为 `npx --yes=false maker-ts <命令>`。例如，`npx --yes=false maker-ts build` 通过本项目 `node_modules/.bin/` 调用 `devDependencies` 里的 `maker-ts`。`--yes=false` 禁止临时安装。已装好开发依赖时直接执行项目命令。
+克隆后在游戏根目录执行一次。即使云端设置了 `NODE_ENV=production`，`--include=dev` 也会安装和列出开发依赖。版本由 `package-lock.json` 锁定。
 
-1. 克隆后在游戏根目录运行 `npm ci --include=dev` 安装锁定的开发依赖，再用 `npx --yes=false maker-ts --help` 核对入口。云端使用同一组命令。运行 `npm run hooks:install` 配置提交钩子。
-2. 直接运行验收或试玩命令。Linux 图形预览复用游戏根目录下可执行的 `.cli/UrhoXRuntime`，缺失时报告路径。Windows 和 macOS 使用官方托管引擎。内存验收使用 Web 引擎。Web 引擎和官方托管引擎缺失时会自动补装，完成后给出警告。离线使用前可通过 `npx --yes=false maker-ts maker runtime install --target web` 备齐验收资源，Windows 和 macOS 可通过 `npx --yes=false maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
+```sh
+npm ci --include=dev
+npm ls --include=dev maker-ts --depth=0
+npm run hooks:install
+```
+
+已安装依赖后，直接用 `npx --yes=false maker-ts <命令>`。npx 优先调用本项目 `node_modules/.bin/` 中的 `maker-ts`，`--yes=false` 禁止临时安装。无需全局安装或修改 PATH。
+
+```sh
+npx --yes=false maker-ts --help
+npx --yes=false maker-ts check
+npm test
+npx --yes=false maker-ts build
+```
+
+## 运行时与项目绑定
+
+Linux 图形预览复用游戏根目录下可执行的 `.cli/UrhoXRuntime`，缺失时报告路径。Windows 和 macOS 使用官方托管引擎。内存验收使用 Web 引擎。Web 引擎和官方托管引擎缺失时会自动补装，完成后给出警告。离线使用前可通过 `npx --yes=false maker-ts maker runtime install --target web` 备齐验收资源，Windows 和 macOS 可通过 `npx --yes=false maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
 
 ```powershell
 npx --yes=false maker-ts init --app-id "<项目 ID>"

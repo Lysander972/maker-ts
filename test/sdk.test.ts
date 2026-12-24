@@ -429,6 +429,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'i18n.json',
     'requirements/index.rst',
     'npm ci --include=dev',
+    'npm ls --include=dev maker-ts --depth=0',
     'npx --yes=false maker-ts --help',
     'npx --yes=false maker-ts check',
     'npx --yes=false maker-ts build',

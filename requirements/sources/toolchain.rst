@@ -1083,7 +1083,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
+   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖、核对实际版本并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
 
@@ -1625,7 +1625,7 @@ UI 双向转换
    :status: approved
    :implements: interpretation-pnpm
 
-   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏模板使用 package-lock.json 和 npm ci --include=dev，模板指南、技能和示例使用 npm test、npm run。
+   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏模板使用 package-lock.json 和 npm ci --include=dev，云端和本地通过 npm ls --include=dev maker-ts --depth=0 核对安装版本，模板指南、技能和示例使用 npm test、npm run。
 
 .. implementation:: 交付游戏工程的 npm 锁文件
    :id: impl-pnpm
