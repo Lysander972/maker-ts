@@ -124,7 +124,6 @@ export class ProjectScaffolder {
     const reference: ApiReference = new ApiReference(facts)
     const files: Map<string, string> = new Map([
       ['.maker/types/maker-operators.d.ts', await reference.operators()],
-      ['docs/maker-api.md', reference.manual()],
     ])
     for (const [path, content] of await new TypeScriptDeclarationSerializer().serialize(facts))
       files.set('.maker/types/' + path, content)

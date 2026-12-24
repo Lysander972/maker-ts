@@ -255,18 +255,10 @@ test('source locations and every declaration, receiver and overload agree with t
 /**
  * @need verification: verification-scaffold-complete
  */
-test('API reference indexes every entry and operator types preserve all operand signatures', () => {
-  const manual = files.get('docs/maker-api.md')!
-  assert.ok(manual.includes('控制宿主原生成就解锁提示。'))
-  const locations = []
-  let source = ''
-  for (const line of manual.split('\n')) {
-    if (line.startsWith('## ')) source = line.slice(3)
-    if (line.startsWith('### ')) locations.push(source + ':' + line.split(' · L').at(-1))
-  }
-  assert.deepEqual(
-    locations,
-    facts.entries.map((e) => e.source + ':' + e.line),
+test('游戏保留 SDK 原始说明和运算符签名，省去重复 API 手册', () => {
+  assert.ok(!files.has('docs/maker-api.md'))
+  assert.ok(
+    files.get('.maker/sdk/src/sdk/facts/Achievement.ts')!.includes('控制宿主原生成就解锁提示。'),
   )
   const types = files.get('.maker/types/maker-operators.d.ts')!
   assert.equal(types, SdkSource.read('src/sdk/maker-operators.d.ts'))
@@ -397,7 +389,6 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.maker/types/api/globals.d.ts',
     '.maker/types/maker-operators.d.ts',
     '.maker/types/maker-ui.d.ts',
-    'docs/maker-api.md',
     ...templates,
     ...allowed.map((p) => '.maker/sdk/' + p),
   ]
@@ -527,7 +518,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
 test('game skills resolve their references and use the TS workspace for each workflow', () => {
   const tasks = {
     'maker-game-change': 'requirements/index.rst',
-    'maker-sdk-lookup': 'docs/maker-api.md',
+    'maker-sdk-lookup': '.maker/types/api/',
     'taptap-maker-local': 'maker.json',
     'taptap-maker-dev-kit-guide': '.maker/types/',
     'taptap-maker-plugin-lifecycle': 'maker-ts maker doctor',
@@ -1990,10 +1981,11 @@ test('zero argument init creates one repository, checks game sources and regener
     "import {Vector3, type Node} from 'maker'\nexport function move(n:Node){n.SetPosition(Vector3(1,2,3))}\nexport function camera(n:Node):import('maker').Camera{return n.GetComponent('Camera')}\n// @ts-expect-error Vector3 arguments are numbers\nVector3('x',2,3)\n",
   )
   run(process.execPath, resolve('node_modules/typescript/bin/tsc'))
-  const generated = [dts, '.maker/types/maker-operators.d.ts', 'docs/maker-api.md']
+  const generated = [dts, '.maker/types/maker-operators.d.ts']
   for (const path of generated) writeFileSync(join(cwd, path), '')
   assert.ok(run('git', 'diff', '--name-only', '--', '.maker/types', 'docs').includes(dts))
   run(process.execPath, resolve('bin/maker-ts.ts'), 'sync-sdk')
+  assert.ok(!existsSync(join(cwd, 'docs/maker-api.md')))
   for (const path of generated)
     assert.equal(SdkSource.read(join(cwd, path)), files.get(path)!, path)
   run('git', 'diff', '--exit-code', '--', '.maker/types', 'docs')

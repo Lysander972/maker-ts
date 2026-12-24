@@ -59,7 +59,7 @@ maker-ts init --create --name "<游戏名>"
 
 ## Maker 运行时约定
 
-- 先查 `docs/maker-api.md` 和 `.maker/types/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
+- 先查 `.maker/types/api/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
 - 同一全局事件后一次订阅会覆盖前一次。集中调用 `SubscribeToEvent('Update', …)`，由一个入口分发更新。按 `time.GetTimeStep()` 累计秒数，业务帧从场景开始自行计数。
 - 持有正在使用的 `Scene` 的强引用。坐标等值类型修改后将整个向量写回节点。读取存档失败时保留原数据，先定位失败原因。
 - UI 先 `UI.Init`，再 `UI.LoadJSON` 绑定页面和回调，用 `UI.SetRoot` 挂载。布局按 `UI.GetWidth()` 和 `UI.GetHeight()` 给出的逻辑尺寸计算，截图按实际像素核对。
@@ -69,7 +69,7 @@ maker-ts init --create --name "<游戏名>"
 安装依赖后，在游戏根目录操作。新项目用 `requirements/index.rst` 中的游戏入口示例走通一次追踪流程。修改玩法时先查现有记录，保留已有 ID。新增条目用字母开头，后接字母、数字、下划线或连字符。
 
 1. **记录行为。** 在 `requirements/index.rst` 写清目标、触发条件和可观察结果。依次补充解读、设计、实现、验证，每项有独立的 `:id:`，用 `:implements:` 指向上一层。入口示例可从 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY_DESIGN → GAME_ENTRY_SCOPE → GAME_ENTRY` 回溯。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个，保留已有说明和标签。
-2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `.maker/examples/store/src/shop.tsx`。用 `UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })` 绑定处理器，局部变量和回调使用类型推断。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
+2. **实现玩法。** 从 `src/main.ts` 进入。从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `.maker/examples/store/src/shop.tsx`。用 `UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })` 绑定处理器，局部变量和回调使用类型推断。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
 3. **检查和构建。** 运行 maker-ts check 和 npm test。只需产物时用 maker-ts build，持续开发用 maker-ts dev。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
 4. **验证行为。** 从当前工程运行 `maker-ts verify --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。
 
@@ -92,4 +92,4 @@ maker-ts init --create --name "<游戏名>"
 
 ## 类型与资源
 
-`.maker/types/` 保存 API 声明、组件类型和资源表。`.maker/sdk/` 保存 SDK 快照。用 `maker-ts sync-sdk` 核对声明版本锁并从全局 SDK 重建 API 声明和手册。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。
+`.maker/types/` 保存 API 声明、组件类型和资源表。`.maker/sdk/` 保存 SDK 快照。用 `maker-ts sync-sdk` 核对声明版本锁并从全局 SDK 重建 API 声明。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。

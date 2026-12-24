@@ -90,7 +90,7 @@ maker-ts maker doctor
 | `maker-ts dev`                                                     | 立即构建并监听 src/、assets/、tsconfig.json、.project/ 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                   |
 | `maker-ts verify --built`                                          | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                                          |
 | `maker-ts verify`、`maker-ts preview`                              | 自动构建后运行验收。下节列出全部参数。                                                                                                    |
-| `maker-ts sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
+| `maker-ts sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型声明。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
 | `maker-ts architecture`                                            | 在工具仓库核对 `tools/architecture/` 与源码依赖（`@lilysandros/requirements-trace`）。                                                    |
 
 UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifacts/assets/ui/**/*.ui.json`。事件逻辑写在 TS 中。逆向转换只在测试内存中用于验证结构、事件和资源引用一致性。

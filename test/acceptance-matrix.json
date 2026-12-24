@@ -72,6 +72,7 @@
         "verification-sdk-init-maker",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
+        "verification-case-run",
         "verification-pnpm",
         "verification-lua-source-map",
         "verification-maker-naming",
@@ -122,6 +123,7 @@
         "verification-author-flow",
         "verification-maker-store-sample",
         "verification-cli-runtime-workflows",
+        "verification-maker-workspace-commands",
         "verification-case-run",
         "verification-ts-game-cases"
       ],

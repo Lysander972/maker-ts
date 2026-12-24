@@ -27,7 +27,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   `maker-ts init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 声明与文档、规范驱动的工作流和 Agent Skills，然后退出。游戏工作区模板不交付 CI 工作流。
+   `maker-ts init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 类型声明和原始说明、规范驱动的工作流和 Agent Skills，然后退出。游戏工作区模板不交付 CI 工作流。
 
 .. source:: maker-ts build
    :id: req-cli-build-1
@@ -523,7 +523,7 @@ maker-ts 工具链需求基线
    - `compiler`、`ui` 和 `mapping` 通过 `build` 生成 Lua 和 UI JSON，反向转换仅在内存中验证一致性。
    - `preview` 和 `tracking` 通过 `verify` 记录运行时断言和截图。
 
-   内部 `sync-sdk` 无需参数，读取库内固定的 Maker 声明，生成可直接静态解析的 `maker-facts.ts`、声明和版本锁。项目内同步命令从随项目交付的静态事实重建声明和手册。
+   内部 `sync-sdk` 无需参数，读取库内固定的 Maker 声明，生成可直接静态解析的 `maker-facts.ts`、声明和版本锁。项目内同步命令从随项目交付的静态事实重建类型声明。
 
 .. design:: Agent 工作流与诊断
    :id: dsn-maker-agent-change-cycle-1
@@ -1008,7 +1008,7 @@ Maker 声明与自包含初始化
 
    依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型和版本锁，游戏内 sync-sdk 核对声明哈希，使用全局 CLI 内置的同版事实、序列化器与手册生成器。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型和版本锁，游戏内 sync-sdk 核对声明哈希，使用全局 CLI 内置的同版事实与声明序列化器。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker
@@ -1051,6 +1051,8 @@ Maker 声明与自包含初始化
 
    游戏工作区的 AGENTS.md 应指明视觉反馈的位置和查看方法，现有小游戏案例同步使用这份指南。
 
+   移除游戏工作区 docs/ 内重复的 Maker API 手册。
+
    TS 游戏工作区应直接提供 Maker 官方开源仓库的 Skills。保留上游原文基线，逐项按 TS 游戏工作区的使用场景调整。调用 Maker 时避免重复生成 Skills 和 Agent 配置。随命令和设计变化复核技能，从 Maker CLI 初始化指南选取适用内容纳入游戏协作指南，说明调用栈定位方法并保留上游许可。
 
 .. interpretation:: 补齐初始化交付与验收
@@ -1058,7 +1060,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和文档、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装依赖、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
+   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装依赖、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
 
@@ -1075,7 +1077,7 @@ Maker 声明与自包含初始化
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用全局工具。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。项目命令和暂存区钩子使用全局 maker-ts check。声明与 API 手册使用同一份事实。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。项目命令和暂存区钩子使用全局 maker-ts check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -1092,7 +1094,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-scaffold-complete, req-cli-init-1
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件和类型配置。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名、运算符类型和手册。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件和类型配置。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
    ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
@@ -1101,7 +1103,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
-   test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对 API 手册、白名单和脚本，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
+   test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对声明、原始注释、白名单和脚本，确认初始化和同步均不生成重复 API 手册，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
    脚手架测试核对模板的 npm 版本、两条需求命令、审计与 BDD 设置、需求图输出目录，以及视觉反馈指引中的预览命令、运行目录和截图索引。
 

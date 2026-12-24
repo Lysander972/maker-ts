@@ -1,48 +1,13 @@
 import prettier from 'prettier'
-import {
-  MakerApiKind,
-  MakerInvocation,
-  type MakerApiEntry,
-  type MakerApiFacts,
-} from './MakerApiFacts.ts'
+import { MakerApiKind, type MakerApiEntry, type MakerApiFacts } from './MakerApiFacts.ts'
 
 /**
  * @need implementation: impl-scaffold-complete
  */
 export class ApiReference {
-  public constructor(private readonly facts: MakerApiFacts) {}
-  private readonly title: string = '# Maker API'
-  public manual(): string {
-    const lines: string[] = [
-      this.title,
-      '',
-      'SDK ' + this.facts.sourceVersion + ' · ' + this.facts.declarationHash,
-      '',
-      '按原始文件和行号检索。冒号表示实例调用，点表示静态调用。运算符对应 maker-operators.d.ts 中的类型契约。',
-      '',
-    ]
-    let source: string = ''
-    for (const entry of this.facts.entries) {
-      if (source !== entry.source) {
-        source = entry.source
-        lines.push('## ' + source, '')
-      }
-      const prefix: string =
-        entry.owner === ''
-          ? ''
-          : entry.owner + (entry.invocation === MakerInvocation.Instance ? ':' : '.')
-      lines.push(
-        '### ' + prefix + entry.name + ' · L' + String(entry.line),
-        '',
-        entry.documentation,
-        '~~~lua',
-        ...entry.annotations,
-        entry.declaration,
-        '~~~',
-        '',
-      )
-    }
-    return lines.join('\n')
+  private readonly facts: MakerApiFacts
+  public constructor(facts: MakerApiFacts) {
+    this.facts = facts
   }
   public async operators(): Promise<string> {
     const lines: string[] = []
