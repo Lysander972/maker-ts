@@ -1,6 +1,6 @@
 # TS 游戏工作区协作指南
 
-**所有操作都在本目录运行 maker-ts。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。即使会话中有独立 Maker MCP 工具，也统一使用本项目 CLI。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。
+**所有操作都在本目录用 `npx --yes=false maker-ts` 调用开发依赖。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。即使会话中有独立 Maker MCP 工具，也统一使用本项目 CLI。查绑定用 `npx --yes=false maker-ts maker doctor`，生成图片用 `npx --yes=false maker-ts maker image generate`。
 
 游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
 
@@ -12,13 +12,13 @@
 
 ## 游戏配置
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
 
-`config/assets.ts` 是可编辑的支持文件。直接修改 `assetConfig` 常量，`maker-ts dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
+`config/assets.ts` 是可编辑的支持文件。直接修改 `assetConfig` 常量，`npx --yes=false maker-ts dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
 
 - `prune.enabled` 开启裁剪。TS、TSX 的静态引用及 `keep` 里的路径或 glob 作为根，递归保留 JSON、JSONC、FSM、BlendSpace、glTF、XML 和 Spine 图集依赖。动态加载或外部工具引用的文件用 `keep: ['effects/**', 'data/shop.json']` 登记。
 - `images.enabled` 开启图片压缩，`format` 可用 `'original'`、`'png'`、`'jpeg'` 或 `'webp'`，`quality` 为 1 到 100 的整数。默认原格式、质量 80。用 `exclude` 排除路径或 glob。单文件可设 `files: [{ path: 'ui/home.png', format: 'jpeg', quality: 65 }, { path: 'ui/icon.png', enabled: false }]`。保留名单和间接依赖保留原路径。编码后体积未减小或目标 JPEG 会丢失透明通道时沿用原图。Maker Runtime 1.43.0 实测无法用 Texture2D 加载 WebP，使用该运行时请选原格式或 JPEG。
-- `maker-ts build` 输出静态资源总量、裁剪和压缩节省的字节数。`.maker/asset-report.json` 列出源文件、输出路径与各自大小。`verify` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
+- `npx --yes=false maker-ts build` 输出静态资源总量、裁剪和压缩节省的字节数。`.maker/asset-report.json` 列出源文件、输出路径与各自大小。`verify` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
 
 修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。
 
@@ -28,34 +28,36 @@
 
 ## 首次准备
 
-1. 在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。运行 `npm ci`。克隆后运行 `npm run hooks:install`。
-2. 直接运行验收或试玩命令。Linux 图形预览复用游戏根目录下可执行的 `.cli/UrhoXRuntime`，缺失时报告路径。Windows 和 macOS 使用官方托管引擎。内存验收使用 Web 引擎。Web 引擎和官方托管引擎缺失时会自动补装，完成后给出警告。离线使用前可通过 `maker-ts maker runtime install --target web` 备齐验收资源，Windows 和 macOS 可通过 `maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
+命令格式为 `npx --yes=false maker-ts <命令>`。例如，`npx --yes=false maker-ts build` 通过本项目 `node_modules/.bin/` 调用 `devDependencies` 里的 `maker-ts`。`--yes=false` 禁止临时安装。已装好开发依赖时直接执行项目命令。
+
+1. 克隆后在游戏根目录运行 `npm ci --include=dev` 安装锁定的开发依赖，再用 `npx --yes=false maker-ts --help` 核对入口。云端使用同一组命令。运行 `npm run hooks:install` 配置提交钩子。
+2. 直接运行验收或试玩命令。Linux 图形预览复用游戏根目录下可执行的 `.cli/UrhoXRuntime`，缺失时报告路径。Windows 和 macOS 使用官方托管引擎。内存验收使用 Web 引擎。Web 引擎和官方托管引擎缺失时会自动补装，完成后给出警告。离线使用前可通过 `npx --yes=false maker-ts maker runtime install --target web` 备齐验收资源，Windows 和 macOS 可通过 `npx --yes=false maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
 
 ```powershell
-maker-ts init --app-id "<项目 ID>"
-maker-ts init --create --name "<游戏名>"
+npx --yes=false maker-ts init --app-id "<项目 ID>"
+npx --yes=false maker-ts init --create --name "<游戏名>"
 ```
 
-新建与绑定二选一。需要登录时通过标准输入向 `maker-ts maker login --pat-stdin` 提供 PAT，禁止把凭据写进参数、文件或日志。`maker.json` 只保存 appId。已有绑定用 `maker-ts init` 复用或恢复，恢复后立即构建用 `maker-ts build --reinit`。
+新建与绑定二选一。需要登录时通过标准输入向 `npx --yes=false maker-ts maker login --pat-stdin` 提供 PAT，禁止把凭据写进参数、文件或日志。`maker.json` 只保存 appId。已有绑定用 `npx --yes=false maker-ts init` 复用或恢复，恢复后立即构建用 `npx --yes=false maker-ts build --reinit`。
 
-全局 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker/v/0.0.48)，许可见 [.maker/vendor/LICENSE](.maker/vendor/LICENSE) 和[第三方声明](.maker/vendor/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
+工作区依赖的 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker/v/0.0.48)，许可见 [.maker/vendor/LICENSE](.maker/vendor/LICENSE) 和[第三方声明](.maker/vendor/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
 
 ## 项目命令
 
-在游戏根目录运行 maker-ts --help 查看本库命令，maker-ts maker --help 查看选用的官方命令。用 maker-ts maker doctor 查看版本和项目状态。交付前自动构建，错误直接定位到源码。
+在游戏根目录运行 npx --yes=false maker-ts --help 查看本库命令，npx --yes=false maker-ts maker --help 查看选用的官方命令。用 npx --yes=false maker-ts maker doctor 查看版本和项目状态。交付前自动构建，错误直接定位到源码。
 
-| 任务                 | 命令                                                                                   |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| 查看图片生成参数     | maker-ts maker image generate --help                                                   |
-| 指定生成图片保存位置 | maker-ts maker image generate --prompt 金币 --size 256x256 --output assets/ui/coin.png |
-| 查看反馈             | maker-ts maker feedback --help                                                         |
-| 明确要求提交远端构建 | maker-ts maker submit                                                                  |
+| 任务                 | 命令                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| 查看图片生成参数     | npx --yes=false maker-ts maker image generate --help                                                   |
+| 指定生成图片保存位置 | npx --yes=false maker-ts maker image generate --prompt 金币 --size 256x256 --output assets/ui/coin.png |
+| 查看反馈             | npx --yes=false maker-ts maker feedback --help                                                         |
+| 明确要求提交远端构建 | npx --yes=false maker-ts maker submit                                                                  |
 
-服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 maker-ts build 在产物区生成并修复元数据。
+服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 npx --yes=false maker-ts build 在产物区生成并修复元数据。
 
-- **素材。** 通过 maker-ts maker image generate --help 等查询输入。根据授权生成素材，保留任务 ID 和返回的源路径。
-- **云服务。** 查广告配置用 `maker-ts maker ads --help` 核对输入和当前项目。外层 Git 提交、`maker-ts maker submit` 提交远端构建、`maker-ts maker qrcode` 生成测试二维码各自独立。提交前自动自检并补齐 .meta。直接在游戏根目录按官方流程同步远端。遇到冲突时停止推送，手动解决并提交后再继续。用 `maker-ts verify --built` 直接验收仓库内的构建产物。本地验收无需上传。
-- **交互预览。** `maker-ts maker runtime status` 查当前状态，`maker-ts maker runtime start` 启动。刷新会重置内存进度，仅按当前任务对活跃会话执行 `maker-ts maker runtime refresh`。收到停止要求优先执行 `maker-ts maker runtime stop`，保留停止状态。
+- **素材。** 通过 npx --yes=false maker-ts maker image generate --help 等查询输入。根据授权生成素材，保留任务 ID 和返回的源路径。
+- **云服务。** 查广告配置用 `npx --yes=false maker-ts maker ads --help` 核对输入和当前项目。外层 Git 提交、`npx --yes=false maker-ts maker submit` 提交远端构建、`npx --yes=false maker-ts maker qrcode` 生成测试二维码各自独立。提交前自动自检并补齐 .meta。直接在游戏根目录按官方流程同步远端。遇到冲突时停止推送，手动解决并提交后再继续。用 `npx --yes=false maker-ts verify --built` 直接验收仓库内的构建产物。本地验收无需上传。
+- **交互预览。** `npx --yes=false maker-ts maker runtime status` 查当前状态，`npx --yes=false maker-ts maker runtime start` 启动。刷新会重置内存进度，仅按当前任务对活跃会话执行 `npx --yes=false maker-ts maker runtime refresh`。收到停止要求优先执行 `npx --yes=false maker-ts maker runtime stop`，保留停止状态。
 
 ## Maker 运行时约定
 
@@ -70,8 +72,8 @@ maker-ts init --create --name "<游戏名>"
 
 1. **记录行为。** 在 `requirements/index.rst` 写清目标、触发条件和可观察结果。依次补充解读、设计、实现、验证，每项有独立的 `:id:`，用 `:implements:` 指向上一层。入口示例可从 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY_DESIGN → GAME_ENTRY_SCOPE → GAME_ENTRY` 回溯。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个，保留已有说明和标签。
 2. **实现玩法。** 从 `src/main.ts` 进入。从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `.maker/examples/store/src/shop.tsx`。用 `UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })` 绑定处理器，局部变量和回调使用类型推断。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
-3. **检查和构建。** 运行 maker-ts check 和 npm test。只需产物时用 maker-ts build，持续开发用 maker-ts dev。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
-4. **验证行为。** 从当前工程运行 `maker-ts verify --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。
+3. **检查和构建。** 运行 npx --yes=false maker-ts check 和 npm test。只需产物时用 npx --yes=false maker-ts build，持续开发用 npx --yes=false maker-ts dev。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
+4. **验证行为。** 从当前工程运行 `npx --yes=false maker-ts verify --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。
 
 修改需求后用 `npm run requirements:audit` 检查条目 ID 和关联目标。用 `npm run requirements:build` 生成需求图，打开 `_build/requirements/local/graph/output/index.html` 查看条目，读取同目录的 `needs.json` 核对正反向关系。配置在 `requirements/ubproject.toml`，审计和 BDD 默认关闭，两个命令按需运行。提交钩子只运行工程检查。
 
@@ -79,7 +81,7 @@ maker-ts init --create --name "<游戏名>"
 
 截图保存在 **TS 游戏工作区根目录** 下的 `.maker/verification/<运行 ID>/`。每次图形预览都有独立目录，以本次命令打印的“证据位于”路径为准。
 
-1. 在游戏根目录运行 `maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏入口在截图帧前触发该状态。`--scenario` 只给报告命名。联网或服务端工程在预览命令中加 `--network`，为本次运行分配测试服务。
+1. 在游戏根目录运行 `npx --yes=false maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，先让游戏入口在截图帧前触发该状态。`--scenario` 只给报告命名。联网或服务端工程在预览命令中加 `--network`，为本次运行分配测试服务。
 2. 打开该目录的 `maker-evidence.json`，核对 `scenario`、`viewport`、`screenshotFrame`。将 `screenshots` 中的每条相对路径拼到该目录下，例如 `.maker/verification/<运行 ID>/screenshot.png`。用图片查看工具逐张检查文字是否截断、控件是否重叠或出界、操作后的画面是否符合预期。布局改动再用 320×568 窄屏复查。
 3. 若没有截图，先核对运行模式。`verify`、`preview --mode validate` 和带 `--case` 的 `preview` 都在内存中验收，只向输出流返回结果。图形预览启动失败、没有 `maker-evidence.json` 时，先看同目录 `result.json` 的 `error` 和 `next_step`，再查 `runtime.log`。复用当前项目和已安装的引擎。按新运行 ID 复查。
 4. 回复创作者时附上可直接打开的截图链接、场景、视口和实际观察结果，另列业务断言结果。对比多次运行时，用 `sourceHash` 和 `artifactHash` 核对源码和产物版本。
@@ -88,8 +90,8 @@ maker-ts init --create --name "<游戏名>"
 
 运行命令自动映射 Lua 堆栈。直接使用返回的 TS 文件、行、列定位第一个相关业务帧，禁止抄录堆栈或另发映射命令。方括号内保留原始帧，未匹配的引擎帧原样显示。
 
-复查图形预览用当次 `typescript.log` 和 `maker-evidence.json` 的 `locations`，原始消息保存在 `runtime.log`。交互试玩需要更多日志时用 `maker-ts maker runtime logs`。向外报告错误时保留命令、版本、位置和原因，移除令牌和账号隐私。详见[调用栈排查](.agents/skills/taptap-maker-local/references/diagnostics.md)。
+复查图形预览用当次 `typescript.log` 和 `maker-evidence.json` 的 `locations`，原始消息保存在 `runtime.log`。交互试玩需要更多日志时用 `npx --yes=false maker-ts maker runtime logs`。向外报告错误时保留命令、版本、位置和原因，移除令牌和账号隐私。详见[调用栈排查](.agents/skills/taptap-maker-local/references/diagnostics.md)。
 
 ## 类型与资源
 
-`.maker/types/` 保存 API 声明、组件类型和资源表。`.maker/sdk/` 保存 SDK 快照。用 `maker-ts sync-sdk` 核对声明版本锁并从全局 SDK 重建 API 声明。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。
+`.maker/types/` 保存 API 声明、组件类型和资源表。`.maker/sdk/` 保存 SDK 快照。用 `npx --yes=false maker-ts sync-sdk` 核对声明版本锁并从当前工作区 maker-ts 内置 SDK 重建 API 声明。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。

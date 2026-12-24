@@ -4,9 +4,9 @@
 
 ## 查看运行结果
 
-- 内存验收用 `maker-ts verify --json`，标准输出返回结果，标准错误输出日志和调用栈。需要复查时保存两路输出。
-- 图形预览用 `maker-ts preview`。复查时看 `.maker/verification/<运行 ID>/` 下的 `typescript.log`、`result.json`。`runtime.log` 保留 JSON 原文，`maker-evidence.json` 记录 `locations`、`sourceHash` 和 `artifactHash`。
-- 交互试玩查看命令返回的映射消息。需要更多上下文时用 `maker-ts maker runtime logs`。`maker-ts maker logs watch` 读取绑定项目的云端日志。
+- 内存验收用 `npx --yes=false maker-ts verify --json`，标准输出返回结果，标准错误输出日志和调用栈。需要复查时保存两路输出。
+- 图形预览用 `npx --yes=false maker-ts preview`。复查时看 `.maker/verification/<运行 ID>/` 下的 `typescript.log`、`result.json`。`runtime.log` 保留 JSON 原文，`maker-evidence.json` 记录 `locations`、`sourceHash` 和 `artifactHash`。
+- 交互试玩查看命令返回的映射消息。需要更多上下文时用 `npx --yes=false maker-ts maker runtime logs`。`npx --yes=false maker-ts maker logs watch` 读取绑定项目的云端日志。
 - 报告保留错误、位置、版本与复现步骤，去除 PAT、会话凭据和个人信息。
 
 ## 方块消行的自动映射结果

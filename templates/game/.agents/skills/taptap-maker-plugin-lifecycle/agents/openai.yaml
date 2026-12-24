@@ -1,4 +1,4 @@
 interface:
   display_name: "TapTap Maker 项目绑定与客户端"
   short_description: "区分当前游戏绑定与客户端插件配置"
-  default_prompt: "使用 $taptap-maker-plugin-lifecycle 核对游戏绑定与全局 CLI 版本。"
+  default_prompt: "使用 $taptap-maker-plugin-lifecycle 核对游戏绑定与工作区 maker-ts 版本。"

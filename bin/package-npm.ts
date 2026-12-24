@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
-import { publicReadme } from '../.githooks/publication.ts'
+import { publicReadme } from './publication.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import { build, buildSync } from 'esbuild'
 import {
@@ -24,6 +24,7 @@ const notices = ['maker-cli-license.txt', 'typescript-to-lua-license.txt', 'THIR
 const registry = 'https://registry.npmjs.org/'
 const common = {
   version: project.version,
+  license: project.license,
   description: 'TypeScript and TSX toolchain for TapTap Maker',
   repository: 'git+https://github.com/Lysander972/maker-ts.git',
   engines: project.engines,
@@ -63,6 +64,7 @@ export const manifest = {
     luaparse,
   },
   files: [
+    'LICENSE',
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
@@ -109,6 +111,7 @@ function pack(pkg: { name: string }) {
   mkdirSync(cwd, { recursive: true })
   writeFileSync(resolve(cwd, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   writeFileSync(resolve(cwd, 'README.md'), npmReadme())
+  copyFileSync('LICENSE', resolve(cwd, 'LICENSE'))
   copyFileSync('templates/game/.maker/vendor/LICENSE', resolve(cwd, notices[0]!))
   copyFileSync('docs/typescript-to-lua-license.txt', resolve(cwd, notices[1]!))
   copyFileSync('templates/game/.maker/vendor/THIRD_PARTY_NOTICES.md', resolve(cwd, notices[2]!))

@@ -83,7 +83,7 @@ Maker 命令的展示与隐藏
 * ``console open`` 不开放可切换至 UI 编辑器的工作台入口。
 * ``console status`` 不提供独立工作台服务，无需查询其状态。
 * ``console stop`` 没有 CLI 托管的编辑器会话需要终止。
-* ``plugin inspect`` 客户端注册状态不决定全局 CLI 的项目绑定，工程状态由 doctor 提供。
+* ``plugin inspect`` 客户端注册状态不决定工作区 CLI 的项目绑定，工程状态由 doctor 提供。
 * ``plugin migrate`` 修改客户端注册与游戏交付无关，内置调用无需另装 MCP。
 * ``plugin restore`` 游戏工程不接管客户端安装历史或备份恢复。
 * ``ui capabilities`` UI 契约由 TSX 类型声明与编译器提供。
@@ -228,7 +228,7 @@ Maker 命令的展示与隐藏
 * ``mcp verify`` 内置调用不依赖客户端连接。
 * ``mcp report`` 独立服务的连接报告不属于游戏验收。
 * ``agents update`` 协作指南由脚手架按 TS 工作流提供。
-* ``upgrade`` 由全局 maker-ts 管理内置库版本。
+* ``upgrade`` 由工作区 maker-ts 依赖版本管理内置库版本。
 * ``dev-kit update`` 避免覆盖类型快照和项目约定。
 * ``user-skills pull`` 避免用上游通用指引覆盖 TS 游戏的专项指引。
 * ``pat set`` login --pat-stdin 已提供相同的登录方式。

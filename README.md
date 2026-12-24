@@ -1,6 +1,6 @@
 # <img src="docs/maker-ts.svg" width="42" height="42" alt="" align="center"> maker-ts
 
-[类型检查示例](https://lysander972.github.io/maker-ts/) · [游戏案例](https://lysander972.github.io/maker-ts/games.html) · [四个小游戏源码](https://github.com/Lysander972/maker-ts/tree/public/test/games)
+[类型检查示例](https://lysander972.github.io/maker-ts/) · [游戏案例](https://lysander972.github.io/maker-ts/games.html) · [四个小游戏源码](https://github.com/Lysander972/maker-ts/tree/main/test/games)
 
 **maker-ts 是面向 AI 编程的 TapTap Maker 游戏开发工具链。** 你描述玩法，AI 编写逻辑和界面，运行测试，再根据反馈调整。
 
@@ -12,18 +12,39 @@ AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存�
 
 ## 安装与使用
 
-`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。在终端中全局安装一次，所有游戏共用同一个 CLI。
+需要 Node.js 24.11.1 或更高版本、npm 和 Git。支持 Windows x64、Linux x64 和 macOS arm64。
 
-```powershell
-npm install -g maker-ts
-maker-ts --help
+**已有游戏仓库**
+
+**在游戏仓库根目录用 `npx --yes=false maker-ts <命令>` 调用本项目的开发依赖。** 例如，检查用 `npx --yes=false maker-ts check`，构建用 `npx --yes=false maker-ts build`。
+
+克隆后先运行一次 `npm ci --include=dev`。npm 按 `package-lock.json` 安装 `devDependencies` 中的 `maker-ts`，并在 `node_modules/.bin/` 创建命令入口。`npx` 优先查找该入口，`--yes=false` 禁止临时安装。云端和本地用法相同，已安装依赖时直接运行下面的第 2 行及后续命令。
+
+```sh
+npm ci --include=dev
+npx --yes=false maker-ts --help
+npx --yes=false maker-ts check
+npm test
+npx --yes=false maker-ts build
 ```
 
-也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
+**新建游戏**
 
-初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和随附的 npm。在新项目根目录运行 `npm ci` 安装锁定依赖，再运行 `npm test` 验证入口。
+在空目录里用 npx 一次性运行脚手架，再把 `maker-ts` 安装到该游戏的 `devDependencies`。
+
+```sh
+npx --yes maker-ts@latest init
+npm install --save-dev --include=dev maker-ts@latest
+npx --yes=false maker-ts check
+npm test
+npx --yes=false maker-ts build
+```
+
+将 `package.json` 和 `package-lock.json` 一起提交。云端克隆后按上面的步骤运行，无需全局安装。
 
 ## 合规说明
+
+[maker-ts 完整源码](https://github.com/Lysander972/maker-ts)中的自有代码采用 [LGPL-3.0-only](https://github.com/Lysander972/maker-ts/blob/main/LICENSE)。上游组件保留各自的许可。
 
 maker-ts 内置了上游依赖 [Maker CLI · @taptap/maker 0.0.48](https://www.npmjs.com/package/@taptap/maker/v/0.0.48) 的修改版。上游 Maker CLI 代码采用 [MIT 许可](https://lysander972.github.io/maker-ts/maker-cli-license.txt)。
 
@@ -35,8 +56,8 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 
 出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts 会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
 
-- Windows 和 macOS 桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。Linux 上的 `maker-ts preview` 直接复用游戏根目录下可执行的 `.cli/UrhoXRuntime` 截图。
-- 内存验收用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。`maker-ts verify` 无需桌面引擎和项目绑定。
+- Windows 和 macOS 桌面试玩用 `npx --yes=false maker-ts maker runtime install` 安装原生引擎。Linux 上的 `npx --yes=false maker-ts preview` 直接复用游戏根目录下可执行的 `.cli/UrhoXRuntime` 截图。
+- 内存验收用 `npx --yes=false maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。`npx --yes=false maker-ts verify` 无需桌面引擎和项目绑定。
 
 ## 为什么让 AI 用 TypeScript 开发
 
@@ -65,37 +86,37 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 在游戏仓库根目录运行命令。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。将 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 一起提交，远端可直接运行。已安装引擎时可用 `maker-ts verify --built` 直接验收这些文件。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。将 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 一起提交，远端可直接运行。已安装引擎时可用 `npx --yes=false maker-ts verify --built` 直接验收这些文件。
 
-本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
+本库命令在工作区根目录执行，例如 `npx --yes=false maker-ts build`。选用的官方能力使用 `npx --yes=false maker-ts maker`，例如 `npx --yes=false maker-ts maker runtime install`。
 
-例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `maker-ts preview` 从游戏入口启动并截图。
+例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `npx --yes=false maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `npx --yes=false maker-ts preview` 从游戏入口启动并截图。
 
 本地构建可离线完成。图形预览使用原生引擎读取编译目录，内存验收使用 Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
 
 ## 绑定 TapTap Maker 项目
 
-在游戏仓库根目录 `Game/` 操作。新目录先运行一次 `maker-ts init` 创建本地工程。本地检查、构建和试玩可以先做，使用云服务时再绑定。
+在游戏仓库根目录 `Game/` 操作。新目录先按上面的步骤创建游戏。本地检查、构建和试玩可以先做，使用云服务时再绑定。
 
 **1. 登录并查找项目**
 
 首次登录时，在 PowerShell 7.1 或更高版本运行下面的命令。看到提示后粘贴 TapTap Maker 个人访问令牌（PAT），按回车。已登录可直接运行第二行。
 
 ```powershell
-Read-Host "Maker PAT" -MaskInput | maker-ts maker login --pat-stdin
-maker-ts maker apps
+Read-Host "Maker PAT" -MaskInput | npx --yes=false maker-ts maker login --pat-stdin
+npx --yes=false maker-ts maker apps
 ```
 
 **2. 按项目情况选一种方式**
 
-- **已有云端项目**　按名称找到游戏，把同一行的项目 ID 填入 `maker-ts init --app-id "<项目 ID>"`。
-- **新建云端项目**　运行 `maker-ts init --create --name "我的游戏"`，创建成功后自动绑定。
-- **已有 `Game/maker.json`**　直接运行 `maker-ts init`，按已保存的 `appId` 复用或恢复绑定。
+- **已有云端项目**　按名称找到游戏，把同一行的项目 ID 填入 `npx --yes=false maker-ts init --app-id "<项目 ID>"`。
+- **新建云端项目**　运行 `npx --yes=false maker-ts init --create --name "我的游戏"`，创建成功后自动绑定。
+- **已有 `Game/maker.json`**　直接运行 `npx --yes=false maker-ts init`，按已保存的 `appId` 复用或恢复绑定。
 
 **3. 确认绑定**
 
 ```powershell
-maker-ts maker doctor
+npx --yes=false maker-ts maker doctor
 ```
 
 看到“已绑定”且项目 ID 一致，就绑定好了。绑定信息保存在 `Game/maker.json`。
@@ -130,50 +151,37 @@ Source Map 将每个已记录的脚本位置换回源码文件、行、列，方
 
 <!-- public:end -->
 
-## 快速开始
+## 开始创作
 
-需要 Node.js 24.11.1 或更高版本、npm 和 Git。
-
-运行 `npm install -g maker-ts` 后，在游戏仓库的上级目录创建 `Game`。
-
-```powershell
-New-Item -ItemType Directory -Path Game
-Set-Location Game
-maker-ts init
-npm ci
-maker-ts check
-npm test
-```
-
-检查和入口测试通过后，用 AI 编程工具打开 `Game`，描述你想实现的第一个玩法。项目已包含 Maker API 类型声明和可运行的测试示例。
+检查和入口测试通过后，用 AI 编程工具打开游戏根目录，描述你想实现的第一个玩法。项目已包含 Maker API 类型声明和可运行的测试示例。
 
 例如，告诉 AI「连吃三颗星星加 10 分，碰到障碍就中断连击」。AI 会在 `requirements/index.rst` 记录计分与中断条件，关联实现和测试。想看每条规则对应的代码和验收条件时，在游戏根目录运行 `npm run requirements:build`，打开 `_build/requirements/local/graph/output/index.html`。
 
 ## 游戏项目命令
 
-在游戏根目录用 `maker-ts --help` 查看本库命令，`maker-ts maker help` 查看选用的官方命令。`maker-ts maker help runtime` 与 `maker-ts maker runtime --help` 读取同一份声明，查询帮助无需绑定。`maker-ts maker doctor` 显示内置版本。
+在游戏根目录用 `npx --yes=false maker-ts --help` 查看本库命令，`npx --yes=false maker-ts maker help` 查看选用的官方命令。`npx --yes=false maker-ts maker help runtime` 与 `npx --yes=false maker-ts maker runtime --help` 读取同一份声明，查询帮助无需绑定。`npx --yes=false maker-ts maker doctor` 显示内置版本。
 
-- **本地运行**　用 `maker-ts maker runtime status` 查看引擎。交互试玩用 `maker-ts maker runtime start`、`runtime logs`、`runtime refresh`、`runtime stop`。刷新会丢失内存中的游戏进度。
+- **本地运行**　用 `npx --yes=false maker-ts maker runtime status` 查看引擎。交互试玩用 `npx --yes=false maker-ts maker runtime start`、`runtime logs`、`runtime refresh`、`runtime stop`。刷新会丢失内存中的游戏进度。
 - **绑定项目**　参见[绑定 TapTap Maker 项目](#绑定-taptap-maker-项目)，按已有项目、新建项目或恢复绑定选择命令。
-- **素材**　用 `maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。已绑定项目在构建时自动补齐产物元数据。
-- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，在游戏根目录同步完整仓库并触发远端构建。遇到冲突时先手动解决并提交。`maker-ts maker qrcode --help` 查看测试二维码参数。
+- **素材**　用 `npx --yes=false maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。已绑定项目在构建时自动补齐产物元数据。
+- **交付**　用 `npx --yes=false maker-ts maker submit` 自检并补齐元数据，在游戏根目录同步完整仓库并触发远端构建。遇到冲突时先手动解决并提交。`npx --yes=false maker-ts maker qrcode --help` 查看测试二维码参数。
 
-| 命令                 | 用途                                                         |
-| -------------------- | ------------------------------------------------------------ |
-| `maker-ts typecheck` | 检查游戏源码与 Maker API 的类型是否匹配                      |
-| `maker-ts check`     | 检查类型、格式、依赖、纹理用途、文字越界和界面约束           |
-| `maker-ts build`     | 把 TS、TSX 和资源生成到 Maker 工程                           |
-| `maker-ts dev`       | 修改源码或资源后自动重建                                     |
-| `maker-ts preview`   | 在本地运行游戏并截图                                         |
-| `maker-ts verify`    | 在内存中编译并运行无头验收，默认运行 120 帧                  |
-| `npm test`          | 运行 `test/` 下的测试                                        |
-| `maker-ts sync-sdk`  | 从与游戏版本锁一致的全局 SDK 快照重新生成类型声明 |
+| 命令                                 | 用途                                                          |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `npx --yes=false maker-ts typecheck` | 检查游戏源码与 Maker API 的类型是否匹配                       |
+| `npx --yes=false maker-ts check`     | 检查类型、格式、依赖、纹理用途、文字越界和界面约束            |
+| `npx --yes=false maker-ts build`     | 把 TS、TSX 和资源生成到 Maker 工程                            |
+| `npx --yes=false maker-ts dev`       | 修改源码或资源后自动重建                                      |
+| `npx --yes=false maker-ts preview`   | 在本地运行游戏并截图                                          |
+| `npx --yes=false maker-ts verify`    | 在内存中编译并运行无头验收，默认运行 120 帧                   |
+| `npm test`                           | 运行 `test/` 下的测试                                         |
+| `npx --yes=false maker-ts sync-sdk`  | 从与当前工作区 maker-ts 版本锁一致的 SDK 快照重新生成类型声明 |
 
 ## 按运行 ID 排查调用栈
 
-`maker-ts verify` 和 `maker-ts preview` 当场输出 TS 文件、行、列，方括号里保留原始脚本位置。交互试玩的 `maker-ts maker runtime logs` 也自动映射。直接从第一个相关业务帧排查。引擎帧和没有同一生成行映射的帧保持原样。
+`npx --yes=false maker-ts verify` 和 `npx --yes=false maker-ts preview` 当场输出 TS 文件、行、列，方括号里保留原始脚本位置。交互试玩的 `npx --yes=false maker-ts maker runtime logs` 也自动映射。直接从第一个相关业务帧排查。引擎帧和没有同一生成行映射的帧保持原样。
 
-复查内存验收时，`maker-ts verify --json` 的标准输出是结果，标准错误是日志和调用栈。需要留档时重定向这两路输出。
+复查内存验收时，`npx --yes=false maker-ts verify --json` 的标准输出是结果，标准错误是日志和调用栈。需要留档时重定向这两路输出。
 
 复查图形预览时，用当次 `.maker/verification/<运行 ID>/` 下的 `typescript.log` 和 `result.json`。`runtime.log` 保存原始消息，`maker-evidence.json` 中的 `locations`、`sourceHash` 和 `artifactHash` 可用于核对位置和版本。修复后用原场景复验。
 
@@ -181,13 +189,13 @@ npm test
 
 工具仓库锁定 `@taptap/maker`。安装依赖时 `bin/build-maker.ts` 校验发行包入口的 SHA-256，应用当前版本的补丁，去掉自动启动、遥测、IDE 注册和重复安装开发套件与 Skills 的流程。保留上游项目选择、工具声明、认证和会话处理。`bin/maker-meta.ts` 用纯 TypeScript 实现该版本的资源元数据规则，在已绑定游戏的最终构建阶段自动补齐和修复，`bin/maker-web.ts` 将编译产物装入 Web 引擎。改动补丁后用 `pnpm run build:maker` 重建 `templates/game/.maker/vendor/maker.bundle` 和随附声明。
 
-各游戏使用全局 CLI 内置的 Maker 库。引擎版本查 `maker-ts maker runtime status`，游戏 SDK 版本查 `.maker/sdk/src/sdk/maker-sdk.lock.json` 中的 `sourceVersion`。
+各游戏通过工作区安装的 maker-ts 使用内置 Maker 库。引擎版本查 `npx --yes=false maker-ts maker runtime status`，游戏 SDK 版本查 `.maker/sdk/src/sdk/maker-sdk.lock.json` 中的 `sourceVersion`。
 
 ## 构建 maker-ts 可执行文件
 
 在完整仓库根目录使用全局安装的 [Bun 1.5](https://bun.com/docs/compiler/aot) 运行 `pnpm run build:aot`。Windows x64 的产物为 `_build/maker-ts.exe`。Bun 将工具代码提前编译为机器码，程序内置 Bun 运行时、Maker 库、游戏模板和 SDK 快照。官方游戏引擎按需安装。
 
-将可执行文件加入 PATH 后，在空目录运行 `maker-ts init` 创建项目，需要 Git。在游戏目录运行 `maker-ts build` 生成 Lua 和 UI JSON。用 `maker-ts maker help` 查询项目命令。在完整仓库根目录运行 `pnpm run test:aot` 验证二进制，或运行 `maker-ts sync-sdk` 从 `workspaces/maker-empty-sdk/` 更新 `src/sdk/`。
+在完整仓库根目录运行 `pnpm run test:aot` 验证二进制，或运行 `pnpm run sync-sdk` 从 `workspaces/maker-empty-sdk/` 更新 `src/sdk/`。
 
 ### 手动制作 npm 发行包
 

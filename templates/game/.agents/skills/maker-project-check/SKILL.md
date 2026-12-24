@@ -5,11 +5,11 @@ description: 检查 TS 游戏工作区的模块职责、资源依赖、重复文
 
 # 检查源码与实际产物
 
-1. 在根目录读 requirements/index.rst 和 src/main.ts，执行 maker-ts check、npm test、maker-ts build。记录 .maker/asset-report.json 的来源、目标和大小。先处理构建失败，避免检查旧产物。
+1. 在根目录读 requirements/index.rst 和 src/main.ts，执行 npx --yes=false maker-ts check、npm test、npx --yes=false maker-ts build。记录 .maker/asset-report.json 的来源、目标和大小。先处理构建失败，避免检查旧产物。
 
 
 2. 直接使用运行结果中的 TS 文件和行列，保留未映射的引擎帧。按职责归组每个收集到的脚本。UI 节点从 assets/ui/ 的相对路径回到 src/ 下同名 TSX。区分官方库与业务模块。
-3. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和构建报告核对引用。优先改源资源或配置。改动前后用相同入口运行 maker-ts verify --json，对比两次结果的 localBytes。
+3. 结合 config/assets.ts 的 prune.keep、images.exclude、动态索引、依赖文件和构建报告核对引用。优先改源资源或配置。改动前后用相同入口运行 npx --yes=false maker-ts verify --json，对比两次结果的 localBytes。
 
 ## 素材判断
 

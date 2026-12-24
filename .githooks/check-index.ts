@@ -46,8 +46,7 @@ class StagedTree {
         /**
          * @need implementation: design-audit-boundary
          */
-        const [program, ...args] = process.argv.slice(2)
-        const result = spawnSync(program!, [...args, 'check'], {
+        const result = spawnSync(process.execPath, [resolve(process.argv[2]!), 'check'], {
           cwd: root,
           stdio: 'inherit',
           windowsHide: true,

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
@@ -13,7 +13,7 @@ import {
   publishOnce,
   releaseAction,
 } from '../bin/package-npm.ts'
-import { assets, publicReadme } from '../.githooks/publication.ts'
+import { assets, publicReadme } from '../bin/publication.ts'
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
 /**
@@ -123,7 +123,7 @@ test('store example reports the result and remaining balance after each purchase
 /**
  * @need verification: verification-public-site
  */
-test('public README keeps the site and papers but excludes private instructions and file links', () => {
+test('npm README links to the public source and leaves maintainer instructions in the repository', () => {
   const text = publicReadme(readFileSync('README.md', 'utf8'))
   assert.ok(text.startsWith('# <img src="docs/maker-ts.svg"'))
   assert.ok(text.split('\n')[0]!.endsWith(' maker-ts'))
@@ -131,8 +131,10 @@ test('public README keeps the site and papers but excludes private instructions 
   assert.ok(text.includes('https://arxiv.org/'))
   assert.ok(text.includes('商店界面'))
   for (const link of text.split('](').slice(1)) assert.ok(link.startsWith('https://'))
-  assert.ok(!text.includes('maker-ts-private'))
-  assert.ok(!text.includes('## 快速开始'))
+  assert.ok(
+    text.includes('https://github.com/Lysander972/maker-ts/blob/main/src/cli/BuildCommand.ts'),
+  )
+  assert.ok(!text.includes('## 构建 maker-ts 可执行文件'))
   assert.throws(() => publicReadme('# maker-ts'))
 })
 
@@ -193,6 +195,8 @@ test('public documents include Maker CLI and TSTL licenses with UrhoX installati
       )
     }
     for (const value of [
+      'LGPL-3.0-only',
+      'https://github.com/Lysander972/maker-ts/blob/main/LICENSE',
       name + ' ' + version,
       'https://www.npmjs.com/package/' + name + '/v/' + version,
       'github.com/taptap/instant-games-open-mcp/tree/main/packages/maker',
@@ -322,14 +326,19 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
 /**
  * @need verification: verification-npm-publish
  */
-test('npm publishes one global CLI with three compiled targets', () => {
+test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.equal(manifest.name, 'maker-ts')
+  assert.equal(manifest.license, 'LGPL-3.0-only')
+  const license = readFileSync('LICENSE', 'utf8')
+  assert.ok(license.includes('GNU LESSER GENERAL PUBLIC LICENSE'))
+  assert.ok(license.includes('GNU GENERAL PUBLIC LICENSE'))
   assert.ok(manifest.dependencies['@lilysandros/requirements-trace'])
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')
   assert.deepEqual(manifest.bin, { 'maker-ts': 'npm-cli.mjs' })
   for (const file of [
+    'LICENSE',
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
@@ -349,10 +358,14 @@ test('npm publishes one global CLI with three compiled targets', () => {
     publicReadme(readFileSync('README.md', 'utf8')),
   )
   for (const text of [readme, readFileSync('CLI.md', 'utf8')]) {
-    assert.ok(text.includes('npm install -g ' + manifest.name))
-    assert.ok(text.includes('npx ' + manifest.name + ' --help'))
+    assert.ok(text.includes('npm ci --include=dev'))
+    assert.ok(text.includes('npx --yes=false maker-ts --help'))
+    assert.ok(text.includes('npx --yes maker-ts@latest init'))
+    assert.ok(text.includes('npm install --save-dev --include=dev maker-ts@latest'))
+    assert.ok(!text.includes('npm install maker-ts'))
+    assert.ok(!text.includes('npm install -g ' + manifest.name))
   }
-  assert.ok(!assets.includes('.github/workflows/npm.yml'))
+  assert.ok(existsSync('.github/workflows/npm.yml'))
   assert.equal(
     JSON.parse(readFileSync('package.json', 'utf8')).scripts['publish:npm'],
     'node bin/package-npm.ts publish',
@@ -362,7 +375,7 @@ test('npm publishes one global CLI with three compiled targets', () => {
 /**
  * @need verification: verification-public-site
  */
-test('the public branch syncs the four example games and their sources', () => {
+test('the site manifest lists the four example games and their sources', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
     'docs/index.html',
@@ -378,7 +391,7 @@ test('the public branch syncs the four example games and their sources', () => {
     'test/games/README.md',
   ]
   const sources = page
-    .split('href="https://github.com/Lysander972/maker-ts/tree/public/test/games/')
+    .split('href="https://github.com/Lysander972/maker-ts/tree/main/test/games/')
     .slice(1)
     .map((part) => part.split('"')[0])
   assert.deepEqual(sources.sort(), ['blocks/src', 'merge/src', 'snake/src', 'sudoku/src'])

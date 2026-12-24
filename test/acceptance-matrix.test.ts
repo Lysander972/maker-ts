@@ -11,7 +11,12 @@ import { parse } from 'yaml'
  */
 test('default suites, CI jobs and verification anchors agree', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
-  const workflow = parse(readFileSync(matrix.ciEntrypoint, 'utf8'))
+  const workflows = Object.fromEntries(
+    Object.entries(matrix.workflows).map(([name, path]) => [
+      name,
+      parse(readFileSync(path, 'utf8')),
+    ]),
+  )
   const expand = (script: string) =>
     globSync(script.split(' ').slice(3))
       .map((file) => file.replaceAll('\\', '/'))
@@ -19,6 +24,7 @@ test('default suites, CI jobs and verification anchors agree', () => {
   assert.equal(matrix.defaultCommand, 'pnpm test')
   assert.deepEqual(expand(scripts.test), matrix.suites.map((suite) => suite.file).sort())
   for (const [job, config] of Object.entries(matrix.jobs)) {
+    const workflow = workflows[config.workflow]
     const entry = workflow.jobs[job]
     assert.equal(entry.if, 'condition' in config ? config.condition : undefined)
     const triggers = workflow.on.filter(
@@ -27,13 +33,12 @@ test('default suites, CI jobs and verification anchors agree', () => {
     assert.deepEqual(triggers, config.trigger)
     assert.deepEqual(entry['runs-on'], config.runner)
     assert.ok(entry.steps.some((step: { run?: string }) => step.run === config.command))
-    assert.deepEqual(
-      expand(scripts[config.command.slice('pnpm run '.length)]),
-      matrix.suites
-        .filter((suite) => suite.job === job)
-        .map((suite) => suite.file)
-        .sort(),
-    )
+    const suites = matrix.suites.filter((suite) => suite.job === job)
+    if (suites.length)
+      assert.deepEqual(
+        expand(scripts[config.command.slice('pnpm run '.length)]),
+        suites.map((suite) => suite.file).sort(),
+      )
   }
   for (const suite of matrix.suites) {
     const source = TypeScriptSource.parse(readFileSync(suite.file, 'utf8'), suite.file)

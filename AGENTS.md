@@ -42,23 +42,22 @@
 
 ## 工具仓库维护
 
-处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。所有项目操作都用 `maker-ts`。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
+处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。游戏项目使用开发依赖，安装用 `npm ci --include=dev`，命令用 `npx --yes=false maker-ts`。查绑定用 `npx --yes=false maker-ts maker doctor`，生成图片用 `npx --yes=false maker-ts maker image generate`。即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
 
-### maker-ts 公开展示
+### maker-ts 开源仓库
 
-- `origin/main` 指向私有仓库 `Lysander972/maker-ts-private`。本机 `maker` 保留原 TapTap 游戏远端。公开仓库 `Lysander972/maker-ts` 的唯一分支为 `public`，从 `/docs` 发布 GitHub Pages。
-- 新克隆在安装依赖后运行 `pnpm run hooks:install`，再运行 `git remote add -t public --no-tags public git@github.com:Lysander972/maker-ts.git` 和 `git fetch public`，先获取已有公开历史。
-- 在 `main` 维护根 README、网站及小游戏。提交后，`post-commit` 按 `.githooks/publication.ts` 的文件清单从提交更新独立的公开工作树。README 只取 `<!-- public:end -->` 之前的内容，内部源码链接保留文字。公开内容相同时不创建提交。手动同步入口为 `pnpm run public:sync`。
-- 用 `git push origin main` 推送完整工程。用 `git push public public` 发布展示内容。`pre-push` 核对目标、分支、历史文件和当前发布内容。公开仓库保留 README、页面以及 blocks、merge、snake、sudoku 的源文件和测试。
-- 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `maker-ts check`、`npm test`、`maker-ts build` 检查和构建。运行 `maker-ts preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
+- GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支保存完整工具链源码。GitHub Pages 从 `/docs` 发布。本机 `maker` 远端可继续保留 TapTap 游戏项目绑定。
+- README 在 `<!-- public:end -->` 之前的内容进入 npm 发行包和对外文案；之后保留进一步的操作和维护说明。`bin/publication.ts` 提取 npm 文案并将源码链接指向 GitHub main。
+- `git push` 到 `main` 后，`.github/workflows/npm.yml` 在官方仓库用 `NPM_TOKEN` 运行 `pnpm run publish:npm`；同版本已发布时脚本只查询 registry。本地仍可直接执行 `pnpm run publish:npm` 或 `pnpm run build:npm`。公开页面随附上游 Maker CLI 的 MIT 许可原文，更新依赖时从发行包 LICENSE 同步到 `docs/maker-cli-license.txt` 并核对版本和署名。自有代码采用 LGPL-3.0-only，仓库和 npm 包随附根目录 LICENSE，不建立标签或 Release。
+- 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `npx --yes=false maker-ts check`、`npm test`、`npx --yes=false maker-ts build` 检查和构建。运行 `npx --yes=false maker-ts preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
 
 ### 工具与检查
 
-- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。发布 npm 版直接执行 `pnpm run publish:npm`。命令按 package.json 的版本查重、构建、打包并一次上传三个平台共用的 maker-ts 包。只需本地打包时用 `pnpm run build:npm`。两个入口都从根 README 提取公开部分，将图标替换为 Pages 绝对地址并写入包根目录的 README.md。闭源程序和压缩包只留在 `_build/`，不进公开仓库或 CI。
-- 无交互发布时，在发布机的凭据管理器里配置仅限 maker-ts 的 npm 细粒度写入令牌，开启 npm 的 `Bypass 2FA` 发布权限，通过环境变量 `NPM_TOKEN` 注入。未设置时复用用户 npm 登录。发布使用项目锁定的 npm CLI。交互终端可直接完成验证，后台没有令牌时通过 npm stage publish 上传待批准包。在交互终端再次运行 `pnpm run publish:npm`，脚本核对本地压缩包与待批准记录后调用 npm stage approve。后台重跑只报告已有记录。用 `pnpm run publish:npm --archive` 可复用已检查的当前版本压缩包。认证失败停止，禁止自动重复申请验证。已获 npm 成功回执的版本在 `_build/npm/` 保存 `.published.json`，重跑只查询公开状态。
+- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。CI 与本地共用 `pnpm run publish:npm`：按 package.json 版本查重、esbuild 打包三平台入口并上传 maker-ts。只需本地打包时用 `pnpm run build:npm`。发行说明从根 README 提取公开部分，将图标替换为 Pages 绝对地址。Bun AOT 二进制和 npm 压缩包只留在 `_build/`，不提交到 Git。
+- GitHub Actions 的 `npm` 环境保护变量 `NPM_TOKEN` 供工作流无交互发布。本地无令牌时可复用 npm 登录；无交互且无令牌时脚本可走 npm stage publish，在交互终端再次运行以批准。用 `pnpm run publish:npm --archive` 可复用已检查的当前版本压缩包。认证失败停止。已获 npm 成功回执的版本在 `_build/npm/` 保存 `.published.json`。
 
-- 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 或 `maker-ts architecture` 根据 `tools/architecture/` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
-- 检查独立游戏工程时，使用 `maker-ts check --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。
+- 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `tools/architecture/` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
+- 检查独立游戏工程时，使用 `pnpm run check --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
 - 更新 SDK 输入时，在工具仓库运行 `pnpm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。TS 游戏工作区使用 npm，模板依赖变动时在 `templates/game/` 运行 `npm install --package-lock-only`。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.ts` 的独立预期清单。
 - 需要检查需求图时使用 `pnpm run requirements:build` 或 `pnpm run requirements:audit`（`requirements-trace` CLI）。需求入口为 `requirements/index.rst`，正文位于 `requirements/sources/`，配置为 `requirements/ubproject.toml`。构建后查看 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。工具仓库与模板锁定同一 npm 发行版。

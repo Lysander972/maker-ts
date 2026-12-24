@@ -1,6 +1,7 @@
 {
   "name": "maker-ts",
   "version": "0.1.6",
+  "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
     "packageManager": {
@@ -34,7 +35,6 @@
     "test:static": "node --import=tsx --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/publication.test.ts test/store-evolution.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=tsx --test test/author-flow.test.ts",
     "hooks:install": "git config --local core.hooksPath .githooks",
-    "public:sync": "node .githooks/publication.ts sync",
     "build:maker": "node bin/build-maker.ts",
     "build:aot:windows": "node bin/package-npm.ts target win32-x64 && pnpm run build:aot",
     "build:aot:linux": "node bin/package-npm.ts target linux-x64 && pnpm run build:aot",

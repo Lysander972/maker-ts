@@ -344,7 +344,7 @@
           描述界面。
         </p>
         <div class="games">
-          <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/merge/src">
+          <a href="https://github.com/Lysander972/maker-ts/tree/main/test/games/merge/src">
             <svg aria-hidden="true" viewBox="0 0 60 60">
               <rect x="3" y="3" width="54" height="54" rx="12" fill="#ffd357" />
               <text
@@ -360,7 +360,7 @@
             </svg>
             <span><b>2048</b><small>同一行的四个 2，滑一次会合成什么？</small></span>
           </a>
-          <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/snake/src">
+          <a href="https://github.com/Lysander972/maker-ts/tree/main/test/games/snake/src">
             <svg aria-hidden="true" viewBox="0 0 60 60">
               <path
                 d="M8 46H45Q55 46 55 36T45 26H21Q12 26 12 16V9"
@@ -373,14 +373,14 @@
             </svg>
             <span><b>贪吃蛇</b><small>吃到果子的那一步，蛇尾还要移动吗？</small></span>
           </a>
-          <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/blocks/src">
+          <a href="https://github.com/Lysander972/maker-ts/tree/main/test/games/blocks/src">
             <svg aria-hidden="true" viewBox="0 0 60 60" fill="var(--blue)">
               <path d="M3 3h16v16H3zM3 22h16v16H3zM3 41h16v16H3zM22 41h16v16H22zM41 41h16v16H41z" />
               <path d="M22 22h16v16H22zM41 22h16v16H41zM41 3h16v16H41z" fill="#ffd357" />
             </svg>
             <span><b>方块消行</b><small>按住拖动时，怎样预判方块会落在哪里？</small></span>
           </a>
-          <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games/sudoku/src">
+          <a href="https://github.com/Lysander972/maker-ts/tree/main/test/games/sudoku/src">
             <svg aria-hidden="true" viewBox="0 0 60 60">
               <path d="M20 0v60M40 0v60M0 20h60M0 40h60" stroke="#687cab" stroke-width="2" />
               <g font-size="18" fill="var(--blue)">
@@ -393,7 +393,7 @@
           </a>
         </div>
         <p>
-          <a href="https://github.com/Lysander972/maker-ts/tree/public/test/games"
+          <a href="https://github.com/Lysander972/maker-ts/tree/main/test/games"
             >查看全部源码和测试 ↗</a
           >
         </p>
@@ -405,6 +405,11 @@
       <a href="#top">回到页首 ↑</a>
       <div class="compliance">
         <h2>合规说明</h2>
+        <p>
+          <a href="https://github.com/Lysander972/maker-ts">maker-ts 完整源码</a>中的自有代码采用
+          <a href="https://github.com/Lysander972/maker-ts/blob/main/LICENSE">LGPL-3.0-only</a>。
+          上游组件保留各自的许可。
+        </p>
         <p>
           maker-ts 内置了上游依赖
           <a href="https://www.npmjs.com/package/@taptap/maker/v/0.0.48"
@@ -432,10 +437,10 @@
           会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
         </p>
         <ul>
-          <li>桌面试玩用 <code>maker-ts maker runtime install</code> 安装原生引擎。</li>
+          <li>桌面试玩用 <code>npx --yes=false maker-ts maker runtime install</code> 安装原生引擎。</li>
           <li>
-            内存验收用 <code>maker-ts maker runtime install --target web</code> 安装 Web
-            引擎及验收资源。 <code>maker-ts verify</code> 无需桌面引擎和项目绑定。
+            内存验收用 <code>npx --yes=false maker-ts maker runtime install --target web</code> 安装 Web
+            引擎及验收资源。 <code>npx --yes=false maker-ts verify</code> 无需桌面引擎和项目绑定。
           </li>
         </ul>
       </div>

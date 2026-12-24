@@ -1,0 +1,23 @@
+# @need implementation: impl-npm-publish
+name: Publish maker-ts to npm
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'Lysander972/maker-ts' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run publish:npm
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

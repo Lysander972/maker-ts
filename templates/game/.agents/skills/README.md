@@ -1,6 +1,6 @@
 # TS 游戏工作区技能
 
-从根目录 [AGENTS.md](../../AGENTS.md) 开始。项目操作统一在 TS 游戏工作区根目录运行 maker-ts。项目状态用 maker-ts maker doctor，素材生成用 maker-ts maker image generate。maker-ts 自动处理绑定、配置检查和产物，无需进入产物目录或调用独立 Maker MCP。玩法和界面写在 src/，在 .project/ 编辑 JSON，测试写在 test/，素材在 assets/。本地编译、预览、验证和查帮助无需绑定。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
+从根目录 [AGENTS.md](../../AGENTS.md) 开始。克隆后在 TS 游戏工作区根目录运行 `npm ci --include=dev`，用 `npx --yes=false maker-ts` 调用本地开发依赖。项目状态用 npx --yes=false maker-ts maker doctor，素材生成用 npx --yes=false maker-ts maker image generate。maker-ts 自动处理绑定、配置检查和产物，无需进入产物目录或调用独立 Maker MCP。玩法和界面写在 src/，在 .project/ 编辑 JSON，测试写在 test/，素材在 assets/。本地编译、预览、验证和查帮助无需绑定。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
 
 | 技能                                                                      | 使用场景                                |
 | ------------------------------------------------------------------------- | --------------------------------------- |
@@ -20,6 +20,6 @@
 | [maker-sprite-stack-workflow](maker-sprite-stack-workflow/SKILL.md)       | 四视图切片、载具与分层动画              |
 | [maker-hd2d-scene-workflow](maker-hd2d-scene-workflow/SKILL.md)           | 六层景深、雾和相机视差                  |
 
-全局 maker-ts 内置 TapTap Team 的 [Maker CLI · @taptap/maker 0.0.48](https://www.npmjs.com/package/@taptap/maker/v/0.0.48)。Copyright (c) 2025-2026 TapTap Team。随库交付 [MIT 许可](../../.maker/vendor/LICENSE) 和[第三方声明](../../.maker/vendor/THIRD_PARTY_NOTICES.md)。
+工作区依赖的 maker-ts 内置 TapTap Team 的 [Maker CLI · @taptap/maker 0.0.48](https://www.npmjs.com/package/@taptap/maker/v/0.0.48)。Copyright (c) 2025-2026 TapTap Team。随库交付 [MIT 许可](../../.maker/vendor/LICENSE) 和[第三方声明](../../.maker/vendor/THIRD_PARTY_NOTICES.md)。
 
 前两项为本项目自有技能。其余 13 项基于 [TapTap Maker 开源技能](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills) 按本工作区调整，保留[上游许可](LICENSE)和[UI 转换许可](lua-ui-to-json/LICENSE)。

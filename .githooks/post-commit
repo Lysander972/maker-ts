@@ -1,8 +1,0 @@
-#!/bin/sh
-set -eu
-# @need implementation: impl-public-site
-if test "$(git branch --show-current)" = main && git remote get-url public >/dev/null 2>&1
-then
-  unset $(git rev-parse --local-env-vars)
-  exec node .githooks/publication.ts sync
-fi

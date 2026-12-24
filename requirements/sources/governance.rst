@@ -311,7 +311,7 @@ Maker 检查器命名与代码归属
 产品名称与公开展示
 ------------------
 
-.. source:: 统一工具名称并分离公开展示内容
+.. source:: 公开完整工具链与游戏示例
    :id: req-public-site
    :status: approved
    :implements: feat-maker-toolchain-1
@@ -320,7 +320,7 @@ Maker 检查器命名与代码归属
 
    项目标志以 TS 字样为前景，背景采用渐变色和一颗十字星。提取 TapTap Maker 标志的视觉元素独立绘制，十字星可偏离中心。
 
-   使用能体现游戏开发场景的统一名称。私有 GitHub 主分支保留完整工程和网站。公开分支保留 README、GitHub Pages 和四个小游戏的源码，使用本地 Git 钩子同步，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
+   使用能体现游戏开发场景的统一名称。GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支直接保存完整工具链源码、网站 `docs/` 和示例游戏，不维护单独的公开历史，不发布 Release。页面用两个简短的代码片段对照 TypeScript 语言服务诊断和 Lua 实际行为，展示类型约束的必要性，优先用 Maker 本地运行截图佐证。
 
    公开文案保持简洁，去掉重复解释。README 和 Pages 介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
 
@@ -328,7 +328,7 @@ Maker 检查器命名与代码归属
 
    README、Pages 和 npm CLI 发行包还应随附核心依赖 TypeScriptToLua 的 MIT 许可原文。
 
-   公开仓库随附工程中全部上游许可证和第三方声明原文。
+   maker-ts 自有代码采用 LGPL-3.0-only 开源。公开仓库随附工程中全部上游许可证和第三方声明原文。
 
    GitHub Pages 提供夜间模式。工具行为变化时，核对公开页面与相关文档中的操作说明。
 
@@ -344,14 +344,14 @@ Maker 检查器命名与代码归属
 
    正文依次讲述简单案例、复杂案例、使用 TypeScript 的好处和选用高资源语言的原因，最后以“更多的扩展”介绍编译输出 Maker Lua 工作区时的未引用资源裁剪和图片压缩，说明包体与运行时内存收益。导航区分章节层级与主题，页面一侧提供便于上下切换章节的索引。
 
-.. interpretation:: 独立公开历史与可核对的示例
+.. interpretation:: 单仓库开源与可核对的示例
    :id: interpretation-public-site
    :status: active
    :implements: req-public-site
 
-   两个仓库共用名称，保留私有仓库后缀。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
+   官方 GitHub 仓库直接公开完整工具链。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
 
-   网站与两份公开 README 聚焦玩法、源码、操作和实测依据。仓库发布安排留在维护文档中。说明工具、游戏引擎和云服务各自的职责。保留第三方许可原文并明确适用范围。区分内置的 Maker CLI 与另行安装的 UrhoX 运行时，分别说明本地试玩和验收所需的引擎。
+   网站与 npm 用的公开 README 聚焦玩法、源码、操作和实测依据；维护者协作说明留在 `<!-- public:end -->` 之后。说明工具、游戏引擎和云服务各自的职责。仓库、网站和 npm 包标明自有代码许可，并区分各上游组件的许可范围。区分内置的 Maker CLI 与另行安装的 UrhoX 运行时，分别说明本地试玩和验收所需的引擎。
 
    按组件标注 Maker CLI、其第三方依赖、上游 Skills、UI 转换技能和 urhox-libs 的许可。库的许可与官方运行时的安装说明分开。
 
@@ -361,7 +361,7 @@ Maker 检查器命名与代码归属
 
    TS 应在网页导航和标签页的小尺寸下可辨认。渐变和单颗十字星体现 Maker 的平台特色。
 
-   公开提交必须与私有历史隔离。公开分支保留展示材料、四个小游戏的玩法、界面及测试。npm 发布由本地脚本执行，旧的手动发布工作流仅保留在历史提交中。工具链源码、闭源二进制、项目绑定和 SDK 源目录不进入公开分支。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
+   `docs/`、四个小游戏源码与网站资源随 `main` 一并推送。GitHub Actions 在官方仓库用 `NPM_TOKEN` 运行 `pnpm run publish:npm`；Bun AOT 二进制和 `_build/` 产物不提交。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
 
    将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
 
@@ -371,22 +371,20 @@ Maker 检查器命名与代码归属
 
    末章从创作者替换素材的场景说明哪些文件进入构建输出，区分客户端项目资源大小、加载时的临时内存与解码后的纹理占用。
 
-.. design:: maker-ts 双仓库发布
+.. design:: maker-ts 开源仓库与 Pages
    :id: design-public-site
    :status: approved
    :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint
 
    两页共用配色和页头开关。首次按系统偏好选择明暗，手动切换后在本站保存选择，打开另一页或刷新时在正文显示前应用。深蓝底配浅色文字，保留金色选中标记和红绿诊断色。
 
-   README 公开区与各页页脚按组件链接 docs 下的许可和第三方声明原文，列出原生引擎与 Web 引擎安装命令。合规说明放在页脚导航之后，沿用正常文档流。将全部原文纳入公开同步和推送核对清单。
+   README 公开区与各页页脚按组件链接 docs 下的许可和第三方声明原文，列出原生引擎与 Web 引擎安装命令。合规说明放在页脚导航之后，沿用正常文档流。
 
-   公开仓库为 maker-ts，私有仓库为 maker-ts-private。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
+   官方仓库 `Lysander972/maker-ts` 的 `main` 保存全量源码。GitHub Pages 从 `/docs` 发布。根目录 LICENSE 收录 LGPL v3 及其引用的 GPL v3 全文，仓库与 npm 包元数据声明 LGPL-3.0-only。页面与示例游戏的源码链接指向 `tree/main`。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
-   产品名为 maker-ts，命令为 maker-ts。origin/main 保存全量内容。主分支提交后，从已提交的 README 公开区和 docs/index.html 更新独立的 public 分支。公开推送检查分支、目标和历史文件清单。GitHub Pages 从公开仓库的 /docs 发布。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
+   产品名为 maker-ts，命令为 maker-ts。以同一购买回调的绑定名拼写错误对照 TypeScript 语言服务诊断和 Maker Lua 运行行为，用实际截图与运行结果展示修正前后的差异。
 
-   公开同步从当前树移除已退役的 .github/workflows/npm.yml，推送检查允许既有历史包含该路径，禁止当前发布树保留它。
-
-   从点击、回调计数到布局诊断，再展示商店对象、等价实现的指标及高资源语言的编辑实测。网页、标签页与 README 引用同一份 docs/maker-ts.svg。公开同步逐文件列出页面资源。用方块消行同一构建中的脚本和源码演示逐帧定位，保留引擎帧与原始位置。
+   从点击、回调计数到布局诊断，再展示商店对象、等价实现的指标及高资源语言的编辑实测。网页、标签页与 README 引用同一份 docs/maker-ts.svg。测试逐文件核对页面资源。用方块消行同一构建中的脚本和源码演示逐帧定位，保留引擎帧与原始位置。
 
    引用 Neupane 和 Sharma 2026 年 12 月预印本图 1 对照 Qwen3.5-9B 在相同 HumanEval 题目上的相对功能通过率，按图 2 说明公开代码量与生成表现的关系。用 Singhal 等人 2026 年 10 月论文表 12 说明 Nemotron 3.5 仓库语料规模。商店示例单独说明语法、事件绑定和玩法测试的分工。
 
@@ -396,29 +394,29 @@ Maker 检查器命名与代码归属
 
    顶部导航分两行显示章节类别和主题。宽屏右侧固定索引跟随阅读位置，窄屏用底部导航，均可跳转相邻章节。布局排查归入简单案例，复杂度实测归入复杂案例，保留各自的页内链接。
 
-   独立游戏案例页列出四个小游戏的源码与测试，从已提交树按字节同步，推送时核对内容与历史范围。
+   独立游戏案例页列出四个小游戏的源码与测试，测试核对清单与仓库路径一致。
 
    首页用截图、诊断和交易表格说明结果，正文解释原因，测量细节放在折叠区。游戏案例页直接给出玩法和源码入口。
 
    末章沿用商店背包案例，说明如何核对构建前后的资源体积。以静态资源报告解释裁剪和压缩的贡献，内存收益按加载条件说明。
 
-.. implementation:: 本地同步与静态页面
+.. implementation:: 公开文案提取与静态页面
    :id: impl-public-site
    :status: active
    :implements: design-public-site
 
-   .githooks/post-commit、.githooks/pre-push 和 .githooks/publication.ts 负责同步和推送检查。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含 Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
+   `bin/publication.ts` 提取 README 公开区并列出网站资源清单。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含根目录 LICENSE、Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
-   docs/theme.css 提供两页共用的配色、开关与合规说明样式，随页面一起同步。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
+   docs/theme.css 提供两页共用的配色、开关与合规说明样式，随源码发布。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
    :status: active
    :implements: impl-public-site
 
-   test/publication.test.ts 核对公开文档边界、发行包版本、Maker CLI 与 TypeScriptToLua 许可原文、npm 文件清单、调用栈示例与页面诊断。核对独立历史、文件清单、重复同步、私有与公开 GitHub 仓库可见性、Pages 实际响应和 Release 数量。
+   test/publication.test.ts 核对公开文档边界、发行包版本、Maker CLI 与 TypeScriptToLua 许可原文、npm 文件清单、调用栈示例与页面诊断、网站资源清单、npm CI 工作流和源码树链接。
    核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
-   核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对公开清单与许可原文。
+   核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对自有代码许可标识、完整条款和第三方声明。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。
@@ -463,39 +461,39 @@ Maker 检查器命名与代码归属
 
    test/aot.ts 通过 pnpm run test:aot 执行，核对参数错误、每个脚手架文件的内容、Lua 和 UI JSON 产物。
 
-.. source:: 手动发布 CLI 到 npm
+.. source:: 通过 CI 发布 CLI 到 npm
    :id: req-npm-publish
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   npm 发行包随附仓库 README，发布脚本自动同步。将 maker-ts 正式发布到 npm 官方仓库，远端可直接全局安装并运行 CLI，由可复用的本地脚本一次触发发布，复用授权和已上传的发行包，避免反复确认，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
+   npm 发行包随附仓库 README 公开区。将 maker-ts 正式发布到 npm 官方仓库，云端从目标 TS 游戏工作区的开发依赖运行 CLI。官方仓库 `main` 推送后由 GitHub Actions 调用同一发布脚本；本地仍可手动触发。同一版本已发布时只查询 registry。提供 Windows、Linux 和 macOS 三种编译预设。引导文档和技能应适用于无全局安装权限的环境。Git 不提交 Bun 二进制或 npm 压缩包。
 
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
    :implements: req-npm-publish
 
-   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。正式发布自动完成构建、打包、上传和查询。同一版本已公开或已获得 npm 成功回执时，仅核对状态。后台使用普通 npm 登录时可先上传待批准版本，之后沿用该记录完成批准。发布结果以官方仓库可查询并可下载安装为准。
+   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用工作区内的 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。CI 与本地正式发布自动完成构建、打包、上传和查询。同一版本已公开或已获得 npm 成功回执时，仅核对状态。后台使用普通 npm 登录时可先上传待批准版本，之后沿用该记录完成批准。发布结果以官方 registry 可查询并可下载安装为准。
 
-.. design:: 三平台入口与全局命令
+.. design:: 三平台入口与工作区命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
    npm 命令显式指定打包或发布目录，避免查询待批准版本及上传时继承工具仓库的 pnpm 限制。
 
-   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。打包复用公开仓库的 README 提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。发布前查询官方版本和待批准记录。已登录的交互终端由 npm 读取验证输入，无交互且没有发布令牌时用 npm stage publish 提交待批准版本。仅在交互终端批准已有记录。发布成功后在本地按版本保存回执。使用用户配置的 npm 发布凭据，认证失败直接退出，仓库不保存令牌。
+   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。空目录通过 npx 一次性运行初始化，生成项目后在游戏根目录安装开发依赖，已有锁文件的云端工作区用 npm ci --include=dev 还原。用 npx --yes=false maker-ts 调用项目命令。打包复用 README 公开区提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。GitHub Actions 注入 `NPM_TOKEN` 无交互发布；本地可走 npm stage。发布前查询官方版本和待批准记录。已登录的交互终端由 npm 读取验证输入，无交互且没有发布令牌时用 npm stage publish 提交待批准版本。仅在交互终端批准已有记录。发布成功后在本地按版本保存回执。认证失败直接退出，仓库不保存令牌。
 
-.. implementation:: 手动发布 npm 包
+.. implementation:: CI 与本地发布 npm 包
    :id: impl-npm-publish
    :status: active
    :implements: design-npm-publish
 
-   bin/package-npm.ts 在打包时用 .githooks/publication.ts 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。官方仓库未返回目标版本时明确报告。根目录游戏指南给出 npm install -g maker-ts。
+   `.github/workflows/npm.yml` 在官方仓库 `main` 推送或手动派发时安装依赖并运行 `pnpm run publish:npm`，注入 `NPM_TOKEN`。bin/package-npm.ts 在打包时用 `bin/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。官方 registry 未返回目标版本时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish
    :status: active
    :implements: impl-npm-publish
 
-   核对压缩包根目录 README.md 和 npm 公示的 README 与公开内容一致，核对图标地址、三平台清单、命令分派、第三方许可、交互与后台发布选择、待批准版本不重复上传、发布未公开时保留回执和公开文件清单。从 registry.npmjs.org 查询版本、全局安装，并在游戏仓库运行 CLI。
+   核对压缩包根目录 README.md 和 npm 公示的 README 与公开内容一致，核对图标地址、三平台清单、命令分派、第三方许可、交互与后台发布选择、待批准版本不重复上传、发布未公开时保留回执、npm CI 工作流与验收矩阵。核对新建项目和克隆项目的操作步骤，在没有全局 maker-ts 的游戏仓库执行本地命令。

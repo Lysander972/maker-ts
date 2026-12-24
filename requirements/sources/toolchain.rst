@@ -41,7 +41,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-cli-build-1
 
-   远端 Agent 能在同一仓库安装全局工具、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置由作者直接编辑，构建保持原文。
+   远端 Agent 能在同一仓库安装工作区开发依赖、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置由作者直接编辑，构建保持原文。
 
 .. design:: 工作区根目录与运行包边界
    :id: design-build-artifact-agents
@@ -447,7 +447,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-store-sample-1, dsn-author-flow
 
-   templates/game/.maker/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架交付样例，由全局 CLI 预览、验证及监听。单一集成测试从样例源码运行检查、构建、修改 TSX、重新构建和 Maker Runtime。
+   templates/game/.maker/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架交付样例，由工作区 CLI 预览、验证及监听。单一集成测试从样例源码运行检查、构建、修改 TSX、重新构建和 Maker Runtime。
 
 .. verification:: 商店断言和四视口截图
    :id: verification-maker-store-sample
@@ -461,7 +461,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow, dsn-cli-runtime-platform-selection
 
-   全局 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
+   工作区 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
 
 .. verification:: 运行工作流及默认测试覆盖矩阵
    :id: verification-cli-runtime-workflows
@@ -477,7 +477,7 @@ maker-ts 工具链需求基线
 
    验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。
 
-   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例。pnpm test 运行索引中的全部套件。CI 运行时任务使用具备 Maker Runtime 的 Windows maker-runtime runner，不以环境变量开关跳过真实运行。
+   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。CI 运行时任务使用具备 Maker Runtime 的 Windows maker-runtime runner，不以环境变量开关跳过真实运行。
 
 .. source:: 对比评估
    :id: req-maker-agent-comparative-evaluation-1
@@ -678,7 +678,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   使用一个全局 maker-ts CLI，移除游戏仓库的重复启动脚本。本库命令使用 maker-ts，Maker 官方能力经选择后使用 maker-ts maker 前缀，只保留当前任务不可替代的操作，清单见《逐项公开与拒绝调用的命令清单》。初始化由本库统一负责，不再公开 maker-ts maker init。按当前场景复核既有入口，接入 Maker CLI 和 MCP 提供的能力时，不额外定义冗余 CLI 命令。命令执行时能定位到 TS 源码的 Lua 堆栈应当场翻译，减少模型交互次数。禁止要求模型摘抄堆栈或另发命令完成本次运行的定位。
+   使用目标 TS 游戏工作区开发依赖中的 maker-ts CLI，移除游戏仓库的重复启动脚本。本库命令使用 maker-ts，Maker 官方能力经选择后使用 maker-ts maker 前缀，只保留当前任务不可替代的操作，清单见《逐项公开与拒绝调用的命令清单》。初始化由本库统一负责，不再公开 maker-ts maker init。按当前场景复核既有入口，接入 Maker CLI 和 MCP 提供的能力时，不额外定义冗余 CLI 命令。命令执行时能定位到 TS 源码的 Lua 堆栈应当场翻译，减少模型交互次数。禁止要求模型摘抄堆栈或另发命令完成本次运行的定位。
 
    作者和 AI 在 TS 游戏工作区根目录完成全部游戏操作。maker-ts 自动处理 Maker 所需的目录、文件和绑定，提示、文档与模板给出一致的操作方法。逐项核对本库命令和转发的 Maker 命令。标准 Maker 工程中影响命令正常使用的必要文件由 init 补齐。
 
@@ -707,9 +707,9 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-maker-workspace-commands, req-game-workspace-guide
 
-   游戏工程通过 ``npm ci`` 安装 maker-ts，在根目录执行 ``maker-ts`` 或 ``npx maker-ts``。模板声明 ``latest``，具体版本由 package-lock.json 锁定。项目内不维护 @taptap/maker、MCP 服务或其他启动脚本。只公开适用于 TS 游戏工作区的官方操作。按接入前已有的游戏工作区操作和上游提供的功能核对命令来源。已有结果中的字段和执行中可完成的处理不再拆成单独的命令。CLI 和工作台在同一次调用中返回对应的 TS 文件、行、列及原始帧。无法定位的帧原样保留。协作指引直接使用当次结果。
+   游戏工程通过 ``npm ci --include=dev`` 安装 maker-ts，在根目录执行 ``npx --yes=false maker-ts``。模板声明 ``latest``，具体版本由 package-lock.json 锁定。项目内不维护 @taptap/maker、MCP 服务或其他启动脚本。只公开适用于 TS 游戏工作区的官方操作。按接入前已有的游戏工作区操作和上游提供的功能核对命令来源。已有结果中的字段和执行中可完成的处理不再拆成单独的命令。CLI 和工作台在同一次调用中返回对应的 TS 文件、行、列及原始帧。无法定位的帧原样保留。协作指引直接使用当次结果。
 
-   直接在现有工作区更新和清理冗余文件，共享已安装的依赖和运行环境。用户使用同一项目命令入口，无需配置本机脚本绝对路径、选择传输协议或重复指定内层目录。技能给出可在项目根目录执行的步骤。普通本地构建保持离线，远端提交由独立命令触发。远端和本地均可编辑同一游戏，不另存云端副本，禁止强推覆盖远端历史。游戏工作区通过项目依赖获得 maker-ts，无需另外安装官方 Maker CLI、IDE 注册或单独运行的 MCP 服务。全局安装仅作可选备用。原生引擎是运行目标，工具负责选择和启动它。运行结果保留原始信息与对应源码位置。工作台按任务指向的 TS 游戏工作区执行，构建失败时不启动预览、提交或生成二维码。帮助查询无需绑定，不执行命令。
+   直接在现有工作区更新和清理冗余文件，共享已安装的依赖和运行环境。用户使用同一项目命令入口，无需配置本机脚本绝对路径、选择传输协议或重复指定内层目录。技能给出可在项目根目录执行的步骤。普通本地构建保持离线，远端提交由独立命令触发。远端和本地均可编辑同一游戏，不另存云端副本，禁止强推覆盖远端历史。游戏工作区通过项目依赖获得 maker-ts，无需另外安装官方 Maker CLI、IDE 注册或单独运行的 MCP 服务。原生引擎是运行目标，工具负责选择和启动它。运行结果保留原始信息与对应源码位置。工作台按任务指向的 TS 游戏工作区执行，构建失败时不启动预览、提交或生成二维码。帮助查询无需绑定，不执行命令。
 
    调用者只处理源码工作区的路径。项目身份、产物提交和引擎执行由命令自动定位。原始素材、生成结果、反馈与日志在根目录可用。初始化区分可离线准备的配置和平台分配的真实身份。重复初始化保留作者修改，普通构建直接读取配置，不读取产物决定配置。
 
@@ -738,7 +738,7 @@ maker-ts 工具链需求基线
 
    本库 check、build、typecheck、dev、verify、preview 直接从顶层调用。UI 仅从 TSX 生成，反向测试不写源码。maker-ts init 创建游戏并管理项目绑定。官方动作使用明确清单，新增声明不会自动公开。沿用 Maker 的 doctor 入口一次返回内置版本、项目绑定和工程诊断。RuntimeStack 按本次运行的工程解析栈帧。验收与交互预览在输出日志、转发工作台消息和报告异常时共用这一映射。
 
-   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。移除模板和案例的 .maker-mcp 忽略项，构建内置库时移除上游保存绑定时写入的通配忽略规则。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览和无头验收以 build-artifacts/ 作为引擎资源根目录，按该目录下 scripts/ 的相对路径启动，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
+   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随工作区 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。移除模板和案例的 .maker-mcp 忽略项，构建内置库时移除上游保存绑定时写入的通配忽略规则。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览和无头验收以 build-artifacts/ 作为引擎资源根目录，按该目录下 scripts/ 的相对路径启动，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
 
    Maker 平台保留根目录 examples 和 schemas。脚手架将示例及配置 schema 放入 .maker/ 下同名目录，远端与本地使用同一份文件。统一工作区按 《工作区根目录与运行包边界》 组织。dev 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
 
@@ -761,9 +761,9 @@ maker-ts 工具链需求基线
 
    MakerRuntime 在图形预览前选择显式路径、Linux 项目运行时或官方托管引擎。MakerCommand 和内存验收共用安装状态与补装入口。
 
-   MakerCommand 按选定的动作读取声明，初始化由全局入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
+   MakerCommand 按选定的动作读取声明，初始化由工作区入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
 
-   全局 bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。.maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理共用构建期封装的库。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand，提供上游操作声明和进程内函数。
+   bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。.maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理共用构建期封装的库。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand，提供上游操作声明和进程内函数。
 
    MakerConfiguration 由初始化、构建与绑定服务共用。复用 AssetConfig 的静态常量读取和 TypeScript 诊断。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
 
@@ -1031,7 +1031,7 @@ Maker 声明与自包含初始化
 
    依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型和版本锁，游戏内 sync-sdk 核对声明哈希，使用全局 CLI 内置的同版事实与声明序列化器。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型和版本锁，游戏内 sync-sdk 核对声明哈希，使用工作区 CLI 内置的同版事实与声明序列化器。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker
@@ -1070,7 +1070,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   脚手架应引导创作者和 AI 在目标工作区使用需求追踪工具。交付根目录 AGENTS.md 和术语表，说明需求追踪、游戏源码、配置和编译产物的归属，以及远端终端全局安装和使用 maker-ts 的流程。
+   脚手架应引导创作者和 AI 在目标工作区使用需求追踪工具。交付根目录 AGENTS.md 和术语表，说明需求追踪、游戏源码、配置和编译产物的归属，以及云端在无全局安装权限时从目标工作区的开发依赖运行 maker-ts 的流程。
 
    游戏工作区的 AGENTS.md 应指明视觉反馈的位置和查看方法，现有小游戏案例同步使用这份指南。
 
@@ -1083,7 +1083,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装依赖、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
+   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
 
@@ -1098,9 +1098,9 @@ Maker 声明与自包含初始化
 
    从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。init 接受绑定选项，sync-sdk 拒绝额外参数。
 
-   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用全局工具。商店示例使用独立资源索引，共享 Maker 声明。
+   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。暂存区钩子通过 ``node_modules/.bin/maker-ts`` 运行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -1597,7 +1597,7 @@ UI 双向转换
    :status: active
    :implements: impl-author-flow
 
-   在新生成工程运行全局 CLI。比较内存往返前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。所有模拟工作区共用独立 Lua 断言，覆盖未引用脚本、产物目录额外脚本和同名产物替换。
+   在新生成工程运行工作区 CLI。比较内存往返前后的布局及资源引用，检查错误输入被拒绝。以 Maker Runtime 的分阶段结果及 TS 业务断言核对运行行为。所有模拟工作区共用独立 Lua 断言，覆盖未引用脚本、产物目录额外脚本和同名产物替换。
 
 .. source:: 包管理工具
    :id: req-pnpm
@@ -1618,14 +1618,14 @@ UI 双向转换
    :status: active
    :implements: req-pnpm, req-pnpm-only
 
-   工具仓库继续使用 pnpm。生成的 TS 游戏工作区使用 npm 安装依赖、运行测试和检查需求图，远端只需 Node.js 自带的 npm。游戏 CLI 操作使用 ``npm ci`` 安装的 maker-ts。
+   工具仓库继续使用 pnpm。生成的 TS 游戏工作区使用 npm 安装依赖、运行测试和检查需求图，远端只需 Node.js 自带的 npm。游戏 CLI 操作使用 ``npm ci --include=dev`` 安装的 maker-ts。
 
 .. design:: 按工作区交付依赖锁
    :id: dsn-pnpm
    :status: approved
    :implements: interpretation-pnpm
 
-   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏模板使用 package-lock.json 和 npm ci，模板指南、技能和示例使用 npm test、npm run。
+   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏模板使用 package-lock.json 和 npm ci --include=dev，模板指南、技能和示例使用 npm test、npm run。
 
 .. implementation:: 交付游戏工程的 npm 锁文件
    :id: impl-pnpm
@@ -1639,4 +1639,4 @@ UI 双向转换
    :status: approved
    :implements: impl-pnpm, dsn-pnpm, req-pnpm
 
-   test/sdk.test.ts 核对两份工程清单、依赖锁和协作指南。在独立游戏工程执行 npm ci、npm test、需求图命令和 maker-ts 检查与构建。
+   test/sdk.test.ts 核对两份工程清单、依赖锁和协作指南。在独立游戏工程执行 npm ci --include=dev、npm test、需求图命令和 npx --yes=false maker-ts 检查与构建。

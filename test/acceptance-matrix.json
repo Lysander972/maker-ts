@@ -1,17 +1,29 @@
 {
   "defaultCommand": "pnpm test",
-  "ciEntrypoint": ".github/workflows/check.yml",
+  "workflows": {
+    "check": ".github/workflows/check.yml",
+    "npm": ".github/workflows/npm.yml"
+  },
   "jobs": {
     "check": {
+      "workflow": "check",
       "command": "pnpm run test:static",
       "runner": "ubuntu-latest",
       "trigger": ["push", "pull_request"]
     },
     "maker-runtime": {
+      "workflow": "check",
       "command": "pnpm run test:author-flow",
       "runner": ["self-hosted", "Windows", "maker-runtime"],
       "trigger": ["push"],
       "condition": "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+    },
+    "publish": {
+      "workflow": "npm",
+      "command": "pnpm run publish:npm",
+      "runner": "ubuntu-latest",
+      "trigger": ["push", "workflow_dispatch"],
+      "condition": "github.repository == 'Lysander972/maker-ts' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))"
     }
   },
   "suites": [
@@ -133,7 +145,7 @@
       "file": "test/publication.test.ts",
       "job": "check",
       "needs": ["verification-npm-publish", "verification-public-site"],
-      "behavior": "展示页发布内容、示例与 npm 手动发布"
+      "behavior": "展示页内容、示例与 npm CI 发布"
     },
     {
       "file": "test/store-evolution.test.ts",

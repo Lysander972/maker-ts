@@ -117,13 +117,13 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
 /**
  * @need verification: verification-tsx-duplicate-exclusion
  */
-test('games use global checks without copying implementation files', () => {
+test('games run staged checks with their installed maker-ts dependency', () => {
   assert.deepEqual(
     [...files.keys()].filter((path) => path.startsWith('.maker/tool/') || path.startsWith('bin/')),
     [],
   )
   assert.ok(
-    files.get('.githooks/pre-commit')!.includes('check-index.ts node_modules/.bin/maker-ts'),
+    files.get('.githooks/pre-commit')!.includes('check-index.ts node_modules/maker-ts/npm-cli.mjs'),
   )
 })
 
@@ -428,7 +428,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'resources.json',
     'i18n.json',
     'requirements/index.rst',
-    'npm ci',
+    'npm ci --include=dev',
+    'npx --yes=false maker-ts --help',
+    'npx --yes=false maker-ts check',
+    'npx --yes=false maker-ts build',
     'npm test',
     'npm run requirements:build',
     'npm run requirements:audit',
@@ -480,6 +483,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.devEngines, undefined)
   const lock = JSON.parse(files.get('package-lock.json')!)
   assert.deepEqual(lock.packages[''].devDependencies, manifest.devDependencies)
+  assert.equal(lock.packages['node_modules/maker-ts'].bin['maker-ts'], 'npm-cli.mjs')
+  assert.ok(!files.get('package-lock.json')!.includes('registry.npmmirror.com'))
   assert.ok(!guide.includes('pnpm'))
   const config = JSON.parse(files.get('tsconfig.json')!)
   assert.equal(config.compilerOptions.strict, true)
@@ -552,6 +557,8 @@ test('game skills resolve their references and use the TS workspace for each wor
     }
     for (const legacy of [
       'pnpm ',
+      'npm install -g',
+      'npm install maker-ts',
       'npm run maker',
       'npm run build -- --reinit',
       'npm run import -- ',
@@ -1545,11 +1552,23 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
  * @need verification: verification-maker-workspace-commands
  * @need verification: verification-lua-source-map
  */
-test('generated workspace uses the global CLI and selected Maker services', async (t) => {
+test('generated workspace uses the local CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/service-game-'))
   t.after(() => AuthorWorkspace.close(cwd))
   execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'init'], { cwd, windowsHide: true })
+  const npm = (script: string, ...args: string[]) =>
+    execFileSync(process.execPath, [resolve('node_modules/npm/bin/' + script), ...args], {
+      cwd,
+      encoding: 'utf8',
+      windowsHide: true,
+    })
+  npm('npm-cli.js', 'ci', '--include=dev', '--no-audit', '--no-fund')
+  assert.ok(npm('npx-cli.js', '--yes=false', 'maker-ts', '--help').includes('maker-ts check'))
+  npm('npx-cli.js', '--yes=false', 'maker-ts', 'check')
+  npm('npm-cli.js', 'test')
+  npm('npx-cli.js', '--yes=false', 'maker-ts', 'build')
+  AuthorWorkspace.assertCompiled(cwd)
 
   const target = join(cwd, 'build-artifacts')
   const put = (name: string, text: string) => {
@@ -1998,7 +2017,7 @@ test('zero argument init creates one repository, checks game sources and regener
     main,
     "import 'node:fs'\nprocess.env.NAME\nexport class Bad {}\nexport const bad: number = 'oops'\n",
   )
-  const stagedCheck = ['.githooks/check-index.ts', process.execPath, resolve('bin/maker-ts.ts')]
+  const stagedCheck = ['.githooks/check-index.ts', resolve('bin/maker-ts.ts')]
   run(process.execPath, ...stagedCheck)
   mkdirSync(join(cwd, 'src/nested'), { recursive: true })
   writeFileSync(join(cwd, 'src/nested/part.mjs'), 'export const part = 1\n')

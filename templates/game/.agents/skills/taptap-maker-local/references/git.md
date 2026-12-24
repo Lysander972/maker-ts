@@ -2,6 +2,6 @@
 
 在 TS 游戏工作区根目录用 git status --short 查看 TS、TSX、资源、配置及需求的改动。maker-ts 自动构建并提交完整仓库，无需进入产物目录。
 
-云端工作区有未提交改动时，按拒推路径运行 `maker-ts maker doctor --cloud-diff .project/project.json`。将需要保留的发布资料写入 `.project/project.json`。明确要处理冲突并上传时，运行 `maker-ts maker submit --commit-cloud .project/project.json`，替换为实际路径。它只提交指定路径的云端改动，随后按官方流程同步。
+云端工作区有未提交改动时，按拒推路径运行 `npx --yes=false maker-ts maker doctor --cloud-diff .project/project.json`。将需要保留的发布资料写入 `.project/project.json`。明确要处理冲突并上传时，运行 `npx --yes=false maker-ts maker submit --commit-cloud .project/project.json`，替换为实际路径。它只提交指定路径的云端改动，随后按官方流程同步。
 
-创作者要求远端构建时，运行 maker-ts maker submit。它先构建、自检并补齐缺失的 .meta，保留已有 UUID，再直接在游戏根目录同步完整仓库。远端领先时快进，分叉时按官方流程合并。遇到冲突时用 git status 查看，手动处理冲突并提交后再继续。推送被拒时保留本地提交，按返回的原因处理。手机测试用 maker-ts maker qrcode，按实际屏幕方向传入 --orientation portrait 或 --orientation landscape。查看反馈用 maker-ts maker feedback，默认只读，授权标记后传 --mark-processed。
+创作者要求远端构建时，运行 npx --yes=false maker-ts maker submit。它先构建、自检并补齐缺失的 .meta，保留已有 UUID，再直接在游戏根目录同步完整仓库。远端领先时快进，分叉时按官方流程合并。遇到冲突时用 git status 查看，手动处理冲突并提交后再继续。推送被拒时保留本地提交，按返回的原因处理。手机测试用 npx --yes=false maker-ts maker qrcode，按实际屏幕方向传入 --orientation portrait 或 --orientation landscape。查看反馈用 npx --yes=false maker-ts maker feedback，默认只读，授权标记后传 --mark-processed。
