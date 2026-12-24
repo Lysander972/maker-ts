@@ -112,7 +112,7 @@ const patches: [string, string, string][] = [
     'let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);',
     'return{ok:!0,protocol_version:1,project_realpath:project,target:"web",install_state:',
     `let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);
-    if(!previewInstallation(project).executable)
+    if(!nativeValidationResources(project))
       await installValidationResources(webRuntime.directory,controller.signal,WEB_RUNTIME_ENGINE_CDN,
         downloadToFile,engineAssetFileName,async directory=>{
           const release=await fetchRuntimeRelease(controller.signal,"windows");
@@ -534,8 +534,18 @@ for (const [sourcePath, outputPath] of workspacePaths) {
   code = code.replace(sourcePath, outputPath)
 }
 code +=
-  '\nimport {workspaceWebFiles,workspacePlayer,installValidationResources} from "./maker-web.ts";\n'
-code += 'export {webRuntimeDirectory};\n'
+  '\nimport {workspaceWebFiles,workspacePlayer,installValidationResources,validationResourcesReady} from "./maker-web.ts";\n'
+code += `
+function nativeValidationResources(project){
+  const executable=previewInstallation(project).executable;
+  if(executable&&validationResourcesReady(path54.dirname(executable)))return path54.dirname(executable)
+}
+function validationResources(project,web){
+  const directory=nativeValidationResources(project)||path54.join(web,"validation");
+  return validationResourcesReady(directory)?directory:""
+}
+function previewSession(project){return {target:readPreviewRecord(fs29.realpathSync.native(project))?.target}}
+export {webRuntimeInstallation,validationResources,previewSession};\n`
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
 code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
 code = code

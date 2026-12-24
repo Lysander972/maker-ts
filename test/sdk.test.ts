@@ -681,6 +681,7 @@ test('Maker routes every public operation from the game root without calling the
   writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'sample' }))
   MakerProject.initialize(root, false)
   const lib = { ...makerLibrary() }
+  lib.previewInstallation = () => ({ install_state: 'ready', executable: 'runtime' })
   const calls: string[] = []
   const command = new MakerCommand(
     {
@@ -1264,8 +1265,65 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
   assert.equal(stderr.pop(), 'message: 输入有误')
 })
 
+/**
+ * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-case-run
+ */
+test('启动和刷新按目标补装引擎，运行后才警告，安装失败保留原错误', async (t) => {
+  const project = resolve('test/games/merge')
+  const lib = { ...makerLibrary() }
+  const owner = new lib.PreviewOwner()
+  t.after(() => owner.close())
+  const events: string[] = []
+  const ready = new Set<string>()
+  lib.previewInstallation = () =>
+    ready.has('desktop')
+      ? { install_state: 'ready', executable: 'runtime' }
+      : { install_state: 'missing' }
+  lib.webRuntimeInstallation = () =>
+    ready.has('web')
+      ? { install_state: 'ready', directory: 'web', version: '1', client_hash: 'hash' }
+      : { install_state: 'missing' }
+  lib.previewSession = () => ({ target: 'web' })
+  lib.executePreviewOperation = async (action, options) => {
+    assert.equal(options.target_dir, project)
+    events.push(action)
+    if (action === 'install') ready.add(String(options.target))
+    return { ok: true }
+  }
+  const command = new MakerCommand(
+    {
+      async run() {
+        return 0
+      },
+    },
+    () => lib,
+  )
+  const invoke = (action: string) =>
+    command.workbench({ project, action, onOutput: (line) => events.push(line) }, owner)
+  assert.ok((await invoke('preview.start')).ok)
+  assert.ok((await invoke('preview.refresh')).ok)
+  assert.ok((await invoke('preview.start')).ok)
+  assert.deepEqual(events, [
+    'install',
+    'start',
+    '警告：本次运行前已自动执行 maker-ts maker runtime install --target desktop',
+    'install',
+    'refresh',
+    '警告：本次运行前已自动执行 maker-ts maker runtime install --target web',
+    'start',
+  ])
+  ready.clear()
+  lib.executePreviewOperation = async (action) => {
+    assert.equal(action, 'install')
+    return { ok: false, error: '安装失败' }
+  }
+  assert.deepEqual(await invoke('preview.start'), { ok: false, error: '安装失败' })
+})
+
 test('Maker workbench uses the selected TS root, gates side effects on build, and preserves task parameters', async (t) => {
   const lib = { ...makerLibrary() }
+  lib.previewInstallation = () => ({ install_state: 'ready', executable: 'runtime' })
   const owner = new lib.PreviewOwner()
   t.after(() => owner.close())
   const cwd = process.cwd()

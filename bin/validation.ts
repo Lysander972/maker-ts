@@ -17,11 +17,6 @@ import { z } from 'zod'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 
-const installation = z.object({
-  directory: z.string(),
-  version: z.string(),
-  client_hash: z.string(),
-})
 const manifest = z.object({
   files: z.array(
     z.object({ uuid: z.string(), hash: z.string(), ext: z.string(), fs_path: z.string() }),
@@ -69,9 +64,9 @@ function options(args: string[]) {
 }
 
 function engineFiles(runtime: string) {
-  const metadata = join(makerLibrary().webRuntimeDirectory(), 'installation.json')
-  if (!existsSync(metadata)) throw new Error('请运行 maker-ts maker runtime install --target web')
-  const web = installation.parse(JSON.parse(readFileSync(metadata, 'utf8')))
+  const lib = makerLibrary()
+  const web = lib.webRuntimeInstallation()
+  if (!web.directory || !web.version) throw new Error('Web 引擎安装后仍缺少运行文件')
   const engine = join(web.directory, 'engine')
   const index = manifest.parse(
     JSON.parse(
@@ -83,10 +78,10 @@ function engineFiles(runtime: string) {
     if (!file) throw new Error('Web 引擎清单缺少 ' + name)
     return join(engine, 'assets', file.uuid + '-' + file.hash + file.ext)
   }
-  const native = runtime || makerLibrary().previewInstallation(resolve('.')).executable
-  const resources = native ? dirname(native) : join(web.directory, 'validation')
-  if (!existsSync(join(resources, 'Autoload/Data.pak')))
-    throw new Error('请运行 maker-ts maker runtime install --target web 补齐验收资源')
+  const resources = runtime
+    ? dirname(runtime)
+    : lib.validationResources(resolve('.'), web.directory)
+  if (!resources) throw new Error('Web 引擎安装后仍缺少验收资源')
   return {
     script: asset('UrhoXRuntimeST.js'),
     wasm: asset('UrhoXRuntimeST.wasm'),
@@ -141,6 +136,25 @@ function readArtifacts() {
 export async function runValidation(args: string[], log: (line: string) => void) {
   const config = options(args)
   const build = config.built ? readArtifacts() : await ProjectCommand.validation(config.name)
+  const warning = await MakerRuntime.prepare(makerLibrary(), process.cwd(), {
+    web: true,
+    validation: !config.runtime,
+  })
+  try {
+    return await executeValidation(config, build, log)
+  } finally {
+    if (warning) log(warning)
+  }
+}
+async function executeValidation(
+  config: ReturnType<typeof options>,
+  build: {
+    files: ReadonlyMap<string, Uint8Array>
+    tests: readonly string[]
+    sourceMaps?: ReadonlyMap<string, string>
+  },
+  log: (line: string) => void,
+) {
   const { files, tests } = build
   const engine = engineFiles(config.runtime)
   const project = JSON.parse(new TextDecoder().decode(files.get('.project/project.json')))

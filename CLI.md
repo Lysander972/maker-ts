@@ -21,7 +21,7 @@ maker-ts build
 maker-ts maker runtime status
 ```
 
-内存验收运行 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。Linux 远端也可直接运行 `maker-ts verify`。引擎安装和内存验收无需绑定。桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。检查画面用 `maker-ts preview`，交互试玩用 `maker-ts maker runtime start`。
+直接运行 `maker-ts verify` 做内存验收，`maker-ts preview` 检查画面，`maker-ts maker runtime start` 交互试玩。缺少对应引擎时自动安装，原命令完成后通过标准错误流提示。Linux 远端也可直接验收。离线使用前可用 `maker-ts maker runtime install --target web` 备齐验收资源，或用 `maker-ts maker runtime install` 安装桌面引擎。
 
 ## 追踪游戏需求
 

@@ -12,6 +12,32 @@ import { MakerProject } from './initialize.ts'
  */
 export class MakerRuntime {
   /**
+   * @need implementation: impl-maker-workspace-commands
+   * @need implementation: impl-case-run
+   */
+  public static async prepare(
+    lib: ReturnType<typeof makerLibrary>,
+    project: string,
+    target: { web: boolean; validation?: boolean },
+    signal?: AbortSignal,
+  ): Promise<string> {
+    if (!target.web) {
+      if (lib.previewInstallation(project).executable) return ''
+    } else {
+      const web = lib.webRuntimeInstallation()
+      if (web.directory && (!target.validation || lib.validationResources(project, web.directory)))
+        return ''
+    }
+    const engine = target.web ? 'web' : 'desktop'
+    const installed = await lib.executePreviewOperation(
+      'install',
+      { target_dir: project, target: engine },
+      signal,
+    )
+    if (!installed.ok) throw new Error(installed.error || 'Maker Runtime 安装失败')
+    return '警告：本次运行前已自动执行 maker-ts maker runtime install --target ' + engine
+  }
+  /**
    * @need implementation: impl-asset-build
    */
   private static localSize(files: readonly string[]): number {
@@ -145,12 +171,17 @@ export class MakerRuntime {
     process.once('SIGINT', cancel)
     process.once('SIGTERM', cancel)
     let outcome
+    let warning = ''
     try {
-      outcome = await makerLibrary().runSkillValidation(target, options, controller.signal)
+      const lib = makerLibrary()
+      if (!runtime)
+        warning = await MakerRuntime.prepare(lib, target, { web: false }, controller.signal)
+      outcome = await lib.runSkillValidation(target, options, controller.signal)
     } catch (error) {
       console.error(stack.map(makerText(error instanceof Error ? error.message : String(error))))
       return 1
     } finally {
+      if (warning) console.warn(warning)
       process.removeListener('SIGINT', cancel)
       process.removeListener('SIGTERM', cancel)
     }

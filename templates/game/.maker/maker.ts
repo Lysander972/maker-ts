@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { RuntimeStack } from './stack.ts'
+import { MakerRuntime } from './runtime.ts'
 import type { SourceMapReceiver } from '../../../src/cli/BuildCommand.ts'
 import { makerText } from './output.ts'
 
@@ -66,14 +67,14 @@ export class MakerCommand {
     const target = choices('desktop web', '运行目标，默认 desktop')
     for (const [action, about, fields, guide] of [
       ['status', '查看引擎安装和会话状态。', {}],
-      ['install', '安装引擎。', { target }, ['首次安装需要下载引擎，确认允许下载后再运行。']],
+      ['install', '安装引擎。', { target }, ['运行时会自动补装缺少的引擎，也可提前安装。']],
       ['update', '更新引擎。', { target }],
       [
         'start',
         '构建后开始本地试玩。',
         { target, auth: choices('guest player', '游客或玩家身份') },
         [
-          '先用 maker-ts maker runtime status 核对引擎和会话。多人服务端改动需另行提交。',
+          '缺少引擎时自动安装并继续试玩。多人服务端改动需另行提交。',
           '启动后检查实际玩法和日志。用 maker-ts maker runtime logs 查看报错位置。',
         ],
       ],
@@ -319,7 +320,8 @@ export class MakerCommand {
     if (!existsSync(target))
       throw new Error('请在 TS 游戏工作区根目录执行，首次使用先运行 maker-ts init。')
     const options: Values = { ...payload, target_dir: target }
-    if (task?.previewTarget) options.target = task.previewTarget
+    if (task?.previewTarget && (action === 'start' || action === 'install' || action === 'update'))
+      options.target = task.previewTarget
     if (task?.previewAuthMode && action === 'start') options.auth = task.previewAuthMode
     if (action === 'update') options.update = true
     if (action === 'logs') options.tail = true
@@ -334,7 +336,18 @@ export class MakerCommand {
     const translate = (raw: string) => runtimeStack.map(makerText(raw))
     const output = task?.onOutput
     let response: TaskResult
+    let warning = ''
     try {
+      if (action === 'start' || action === 'refresh') {
+        const selected = action === 'start' ? options.target : lib.previewSession(target).target
+        if (action === 'start' || selected)
+          warning = await MakerRuntime.prepare(
+            lib,
+            target,
+            { web: selected === 'web' },
+            task?.signal,
+          )
+      }
       response = await lib.executePreviewOperation(
         action === 'update' ? 'install' : action,
         options,
@@ -346,6 +359,11 @@ export class MakerCommand {
       )
     } catch (error) {
       return { ok: false, error: translate(error instanceof Error ? error.message : String(error)) }
+    } finally {
+      if (warning) {
+        if (output) output(warning)
+        else console.warn(warning)
+      }
     }
     if (action === 'start' && session && !owner && response.ok && response.process_alive) {
       const stop = () => void session.close()

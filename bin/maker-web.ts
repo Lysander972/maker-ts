@@ -2,6 +2,18 @@ import { existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync } 
 import { join, relative, sep } from 'node:path'
 
 /**
+ * @need implementation: impl-case-run
+ */
+export function validationResourcesReady(root: string) {
+  return [
+    'Autoload/CoreData.pak',
+    'Autoload/Data.pak',
+    'Autoload/Res.pak',
+    'Res/Fonts/MiSans-Regular.ttf',
+  ].every((file) => existsSync(join(root, file)))
+}
+
+/**
  * @need implementation: impl-maker-workspace-commands
  * @need implementation: impl-case-run
  */
@@ -18,7 +30,7 @@ export async function installValidationResources(
   extract: (directory: string) => Promise<void>,
 ) {
   const target = join(root, 'validation')
-  if (existsSync(target)) return
+  if (validationResourcesReady(target)) return
   const staging = join(root, 'validation-install')
   const fonts = join(staging, 'Res/Fonts')
   mkdirSync(fonts, { recursive: true })
@@ -41,6 +53,7 @@ export async function installValidationResources(
       signal,
       expectedSize: font.size,
     })
+    if (existsSync(target)) rmSync(target, { recursive: true })
     renameSync(staging, target)
   } catch (error) {
     rmSync(staging, { recursive: true, force: true })
