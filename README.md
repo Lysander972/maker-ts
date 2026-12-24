@@ -33,10 +33,10 @@ Copyright (c) 2025-2026 TapTap Team · [上游源码](https://github.com/taptap/
 
 maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式，并针对 TS 游戏工作区改编了 [13 个上游 Skills](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills)。
 
-出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。请在游戏项目根目录按需安装。
+出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts 会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
 
-- 本地试玩前，用 `maker-ts maker runtime install` 安装原生引擎。
-- 运行 `maker-ts verify` 前，用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。内存验收无需桌面引擎和项目绑定。
+- 桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。
+- 内存验收用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。`maker-ts verify` 无需桌面引擎和项目绑定。
 
 ## 为什么让 AI 用 TypeScript 开发
 

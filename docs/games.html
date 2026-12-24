@@ -428,14 +428,14 @@
           <a href="./urhox-libs-license.txt">urhox-libs 许可</a>
         </p>
         <p>
-          出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX
-          运行时。请在游戏项目根目录按需安装。
+          出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts
+          会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
         </p>
         <ul>
-          <li>本地试玩前，用 <code>maker-ts maker runtime install</code> 安装原生引擎。</li>
+          <li>桌面试玩用 <code>maker-ts maker runtime install</code> 安装原生引擎。</li>
           <li>
-            运行 <code>maker-ts verify</code> 前，还需用
-            <code>maker-ts maker runtime install --target web</code> 安装 Web 引擎。
+            内存验收用 <code>maker-ts maker runtime install --target web</code> 安装 Web
+            引擎及验收资源。 <code>maker-ts verify</code> 无需桌面引擎和项目绑定。
           </li>
         </ul>
       </div>
