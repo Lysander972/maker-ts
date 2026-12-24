@@ -46,7 +46,7 @@ export const assets = [
   ),
 ]
 const documents = ['README.md', ...assets]
-const retired = ['docs/ludocue.svg', 'npm/.gitattributes']
+const retired = ['docs/ludocue.svg', 'npm/.gitattributes', '.github/workflows/npm.yml']
 const branch = 'refs/heads/public'
 
 /**
