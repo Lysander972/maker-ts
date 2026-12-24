@@ -296,6 +296,7 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
         uploads++
         return true
       },
+      async () => {},
     )
   await assert.rejects(run(), {
     message:
@@ -323,6 +324,28 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
   )
   assert.equal(uploads, 1)
 })
+
+/**
+ * @need verification: verification-npm-publish
+ */
+test('npm waits for the accepted version to become visible without uploading twice', async () => {
+  let uploads = 0
+  let waits = 0
+  const result = await publishOnce(
+    async () => waits === 2,
+    () => false,
+    async () => {
+      uploads++
+      return true
+    },
+    async () => {
+      waits++
+    },
+  )
+  assert.equal(result, 'published')
+  assert.equal(uploads, 1)
+  assert.equal(waits, 2)
+})
 /**
  * @need verification: verification-npm-publish
  */
@@ -331,7 +354,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.equal(manifest.license, 'LGPL-3.0-only')
   const license = readFileSync('LICENSE', 'utf8')
   assert.ok(license.includes('GNU LESSER GENERAL PUBLIC LICENSE'))
-  assert.ok(license.includes('GNU GENERAL PUBLIC LICENSE'))
+  assert.ok(readFileSync('docs/gpl-3.0.txt', 'utf8').includes('GNU GENERAL PUBLIC LICENSE'))
   assert.ok(manifest.dependencies['@lilysandros/requirements-trace'])
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
@@ -339,6 +362,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.deepEqual(manifest.bin, { 'maker-ts': 'npm-cli.mjs' })
   for (const file of [
     'LICENSE',
+    'gpl-3.0.txt',
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
@@ -382,6 +406,7 @@ test('the site manifest lists the four example games and their sources', () => {
     'docs/games.html',
     'docs/theme.css',
     'docs/maker-ts.svg',
+    'docs/gpl-3.0.txt',
     'docs/maker-cli-license.txt',
     'docs/maker-cli-third-party-notices.txt',
     'docs/typescript-to-lua-license.txt',

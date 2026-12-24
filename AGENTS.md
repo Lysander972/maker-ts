@@ -46,7 +46,7 @@
 
 ### maker-ts 开源仓库
 
-- GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支保存完整工具链源码。GitHub Pages 从 `/docs` 发布。本机 `maker` 远端可继续保留 TapTap 游戏项目绑定。
+- GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支保存完整工具链源码。GitHub Pages 从 `/docs` 发布。本机 `maker` 远端可继续保留 TapTap 游戏项目绑定。根目录 `LICENSE` 和 `docs/gpl-3.0.txt` 随 npm 包一起交付。
 - README 在 `<!-- public:end -->` 之前的内容进入 npm 发行包和对外文案；之后保留进一步的操作和维护说明。`bin/publication.ts` 提取 npm 文案并将源码链接指向 GitHub main。
 - `git push` 到 `main` 后，`.github/workflows/npm.yml` 在官方仓库用 `NPM_TOKEN` 运行 `pnpm run publish:npm`；同版本已发布时脚本只查询 registry。本地仍可直接执行 `pnpm run publish:npm` 或 `pnpm run build:npm`。公开页面随附上游 Maker CLI 的 MIT 许可原文，更新依赖时从发行包 LICENSE 同步到 `docs/maker-cli-license.txt` 并核对版本和署名。自有代码采用 LGPL-3.0-only，仓库和 npm 包随附根目录 LICENSE，不建立标签或 Release。
 - 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `npx --yes=false maker-ts check`、`npm test`、`npx --yes=false maker-ts build` 检查和构建。运行 `npx --yes=false maker-ts preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。

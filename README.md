@@ -44,7 +44,7 @@ npx --yes=false maker-ts build
 
 ## 合规说明
 
-[maker-ts 完整源码](https://github.com/Lysander972/maker-ts)中的自有代码采用 [LGPL-3.0-only](https://github.com/Lysander972/maker-ts/blob/main/LICENSE)。上游组件保留各自的许可。
+[maker-ts 完整源码](https://github.com/Lysander972/maker-ts)中的自有代码采用 [LGPL-3.0-only](https://github.com/Lysander972/maker-ts/blob/main/LICENSE)，随附该许可引用的 [GPL v3 全文](https://lysander972.github.io/maker-ts/gpl-3.0.txt)。上游组件保留各自的许可。
 
 maker-ts 内置了上游依赖 [Maker CLI · @taptap/maker 0.0.48](https://www.npmjs.com/package/@taptap/maker/v/0.0.48) 的修改版。上游 Maker CLI 代码采用 [MIT 许可](https://lysander972.github.io/maker-ts/maker-cli-license.txt)。
 

@@ -1,6 +1,6 @@
 /.githooks/pre-commit text eol=lf
-/.githooks/post-commit text eol=lf
-/.githooks/pre-push text eol=lf
+/LICENSE text eol=lf
+/docs/gpl-3.0.txt text eol=lf
 /docs/index.html text eol=lf
 /docs/games.html text eol=lf
 /docs/*.png binary

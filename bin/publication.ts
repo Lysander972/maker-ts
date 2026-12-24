@@ -18,6 +18,7 @@ export const assets = [
   'docs/index.html',
   'docs/theme.css',
   'docs/maker-ts.svg',
+  'docs/gpl-3.0.txt',
   'docs/maker-cli-license.txt',
   'docs/maker-cli-third-party-notices.txt',
   'docs/typescript-to-lua-license.txt',

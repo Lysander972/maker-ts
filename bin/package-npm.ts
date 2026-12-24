@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
+import { setTimeout as delay } from 'node:timers/promises'
 import { execFileSync } from 'node:child_process'
 import { publicReadme } from './publication.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
@@ -65,6 +66,7 @@ export const manifest = {
   },
   files: [
     'LICENSE',
+    'gpl-3.0.txt',
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
@@ -112,6 +114,7 @@ function pack(pkg: { name: string }) {
   writeFileSync(resolve(cwd, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
   writeFileSync(resolve(cwd, 'README.md'), npmReadme())
   copyFileSync('LICENSE', resolve(cwd, 'LICENSE'))
+  copyFileSync('docs/gpl-3.0.txt', resolve(cwd, 'gpl-3.0.txt'))
   copyFileSync('templates/game/.maker/vendor/LICENSE', resolve(cwd, notices[0]!))
   copyFileSync('docs/typescript-to-lua-license.txt', resolve(cwd, notices[1]!))
   copyFileSync('templates/game/.maker/vendor/THIRD_PARTY_NOTICES.md', resolve(cwd, notices[2]!))
@@ -212,14 +215,17 @@ export async function publishOnce(
   check: () => Promise<boolean>,
   accepted: () => boolean,
   upload: () => Promise<boolean>,
+  wait: () => Promise<void> = () => delay(10_000),
 ) {
   if (!accepted()) {
     if (await check()) return 'published'
     if (!(await upload())) return 'pending'
   }
-  if (!(await check()))
-    throw new Error('npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + versionUrl)
-  return 'published'
+  for (let attempt = 0; attempt <= 30; attempt++) {
+    if (attempt > 0) await wait()
+    if (await check()) return 'published'
+  }
+  throw new Error('npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + versionUrl)
 }
 
 interface StagedPackage {
