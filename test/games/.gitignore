@@ -22,6 +22,7 @@
 */GLOSSARY.toml
 */bin
 */docs
+*/scripts/.luarc.json
 */.maker/examples
 */package.json
 */package-lock.json

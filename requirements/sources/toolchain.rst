@@ -333,7 +333,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-ts-game-cases, req-ts-game-cases, dsn-author-flow, dsn-typescript-lua-runtime-1, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
 
-   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。游戏仓库内交付 SDK、UI 和资产声明及独立编译配置，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，逐文件硬链接到各游戏根目录，使 Git 收录文件内容。复用各自绑定的项目和 Git 历史。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
+   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。游戏仓库内交付 SDK、UI 和资产声明及独立编译配置，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，逐文件硬链接到各游戏根目录，使 Git 收录文件内容。复用各自绑定的项目和 Git 历史。保留游戏独立维护的依赖清单、锁文件和云端合并后的 .gitignore。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
 
    仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
 
@@ -426,14 +426,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-ts-game-cases, dsn-ts-game-controls, dsn-ts-game-layout, dsn-playable-maker-builds
 
-   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。棋盘区按 dsn-ts-game-layout 在视口内缩放。
+   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。bin/prepare-games.ts 保留各游戏已有的独立配置，Maker 回写的 scripts/.luarc.json 留在游戏仓库。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。棋盘区按 dsn-ts-game-layout 在视口内缩放。
 
 .. verification:: 小游戏行为和 Maker 运行
    :id: verification-ts-game-cases
    :status: active
    :implements: impl-ts-game-cases
 
-   使用 node:test 验证玩法规则、合并路径和落点。通过 Maker Runtime 核对横竖屏格子尺寸、屏幕边界和截图。验证 2048 动效，落块悬停、按下、移动、释放、取消和重开，核对 PASS_merge、PASS_snake、PASS_blocks、PASS_sudoku。以 maker-ts maker submit 上传四个 Maker 工程，核对源码、配置、脚本及远端构建结果。
+   云端合并后执行 games:prepare，核对各游戏的 .gitignore 与提交内容一致。使用 node:test 验证玩法规则、合并路径和落点。通过 Maker Runtime 核对横竖屏格子尺寸、屏幕边界和截图。验证 2048 动效，落块悬停、按下、移动、释放、取消和重开，核对 PASS_merge、PASS_snake、PASS_blocks、PASS_sudoku。以 maker-ts maker submit 上传四个 Maker 工程，核对源码、配置、脚本及远端构建结果。
 
 .. source:: 商店示例验收
    :id: req-maker-store-sample-acceptance-1
