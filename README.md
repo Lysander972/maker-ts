@@ -35,7 +35,7 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 
 出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts 会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
 
-- 桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。
+- Windows 和 macOS 桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。Linux 上的 `maker-ts preview` 直接复用游戏根目录下可执行的 `.cli/UrhoXRuntime` 截图。
 - 内存验收用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。`maker-ts verify` 无需桌面引擎和项目绑定。
 
 ## 为什么让 AI 用 TypeScript 开发
@@ -71,7 +71,7 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `maker-ts preview` 从游戏入口启动并截图。
 
-本地构建可离线完成。运行游戏时按需安装官方 Maker Runtime。桌面引擎读取编译目录，Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
+本地构建可离线完成。图形预览使用原生引擎读取编译目录，内存验收使用 Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
 
 ## 绑定 TapTap Maker 项目
 
