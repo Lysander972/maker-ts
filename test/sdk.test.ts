@@ -122,7 +122,9 @@ test('games use global checks without copying implementation files', () => {
     [...files.keys()].filter((path) => path.startsWith('.maker/tool/') || path.startsWith('bin/')),
     [],
   )
-  assert.ok(files.get('.githooks/pre-commit')!.includes('check-index.ts maker-ts'))
+  assert.ok(
+    files.get('.githooks/pre-commit')!.includes('check-index.ts node_modules/.bin/maker-ts'),
+  )
 })
 
 /**
@@ -493,6 +495,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ])
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
+  assert.equal(manifest.devDependencies['maker-ts'], 'latest')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
   assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')
   const workflow = files.get('requirements/ubproject.toml')!
