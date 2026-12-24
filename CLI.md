@@ -1,6 +1,6 @@
 # maker-ts CLI 功能与交互手册
 
-maker-ts 0.1.0 内置 TapTap Maker 0.0.47。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的 28 项官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/maker-commands.rst)。
+maker-ts 0.1.0 内置 TapTap Maker 0.0.48。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/sources/maker-commands.rst)。
 
 **在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
 
@@ -22,6 +22,14 @@ maker-ts maker runtime status
 ```
 
 用 `maker-ts maker runtime install` 安装原生引擎。内存验收还需要 `maker-ts maker runtime install --target web` 安装的 Web 引擎。检查画面用 `maker-ts preview`，交互试玩用 `maker-ts maker runtime start`。仅在需要访问远端项目时登录和绑定。
+
+## 追踪游戏需求
+
+新项目在游戏根目录执行 `pnpm install --frozen-lockfile` 后，按 `AGENTS.md` 的「从需求到验收」修改 `requirements/index.rst`。从入口示例开始，保留已有 ID，用 `:implements:` 关联上游条目。
+
+- `pnpm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `requirements/ubproject.toml` 中关闭。
+- `pnpm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
+- 已有游戏接入新版模板时，保留现有 `requirements/index.rst`、源码与测试，合并模板的开发依赖、两条脚本和 `pnpm-workspace.yaml` 构建许可，补入 `requirements/ubproject.toml`，将 `/_build/` 加入 `.gitignore`。执行 `pnpm install` 更新锁文件，再检查需求关系。
 
 ## 绑定 TapTap Maker 项目
 
@@ -83,7 +91,7 @@ maker-ts maker doctor
 | `maker-ts verify --built`                                          | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                                          |
 | `maker-ts verify`、`maker-ts preview`                              | 自动构建后运行验收。下节列出全部参数。                                                                                                    |
 | `maker-ts sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
-| `maker-ts architecture`                                            | 在工具仓库核对 architecture/model.c4 与源码依赖。                                                                                         |
+| `maker-ts architecture`                                            | 在工具仓库核对 `tools/architecture/` 与源码依赖（`@lilysandros/requirements-trace`）。                                                    |
 
 UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifacts/assets/ui/**/*.ui.json`。事件逻辑写在 TS 中。逆向转换只在测试内存中用于验证结构、事件和资源引用一致性。
 

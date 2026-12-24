@@ -26,6 +26,8 @@
 */package.json
 */pnpm-lock.yaml
 */pnpm-workspace.yaml
+*/requirements/ubproject.toml
+*/_build/
 */tsconfig.node.json
 */build-artifacts/*
 !*/build-artifacts/scripts/

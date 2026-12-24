@@ -1,7 +1,7 @@
 import { Option } from 'effect'
 import { isBuiltin } from 'node:module'
 import ts from 'typescript'
-import { ArchitectureReachability } from './ArchitectureReachability.ts'
+import { ArchitectureReachability } from '@lilysandros/requirements-trace/ArchitectureReachability'
 import type { Diagnostics } from './Diagnostic.ts'
 
 interface ImportEdge {
@@ -13,7 +13,7 @@ interface ImportEdge {
 /**
  * @need implementation: impl-governance-checker
  */
-export class ArchitectureRules {
+export class RuntimeImports {
   private readonly graph: ArchitectureReachability = new ArchitectureReachability()
   private readonly imports: ImportEdge[] = []
   private readonly results: Diagnostics
@@ -25,7 +25,7 @@ export class ArchitectureRules {
   public collect(source: ts.SourceFile, checker: ts.TypeChecker): void {
     const file: string = this.results.path(source.fileName)
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
-      const specifier: Option.Option<ts.Expression> = ArchitectureRules.runtimeModule(node)
+      const specifier: Option.Option<ts.Expression> = RuntimeImports.runtimeModule(node)
       if (Option.isSome(specifier) && ts.isStringLiteralLike(specifier.value)) {
         const site: ts.StringLiteralLike = specifier.value
         const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
@@ -43,7 +43,7 @@ export class ArchitectureRules {
   private static runtimeModule(node: ts.Node): Option.Option<ts.Expression> {
     if (ts.isImportDeclaration(node)) {
       const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(node.importClause)
-      if (Option.isSome(clause) && ArchitectureRules.typeImport(clause.value)) return Option.none()
+      if (Option.isSome(clause) && RuntimeImports.typeImport(clause.value)) return Option.none()
       return Option.some(node.moduleSpecifier)
     }
     if (ts.isExportDeclaration(node) && !node.isTypeOnly) {
@@ -90,7 +90,7 @@ export class ArchitectureRules {
   }
 
   public check(entries: readonly string[]): void {
-    const game: ReadonlyMap<string, string> = this.graph.expandEntries(entries)
+    const game: ReadonlyMap<string, string> = this.graph.predecessors(entries)
     for (const edge of this.imports) {
       if (isBuiltin(edge.target)) {
         if (game.has(edge.source)) {
@@ -106,7 +106,7 @@ export class ArchitectureRules {
   }
 
   private checkDependencyCycle({ source, site, target }: ImportEdge): void {
-    const fromTarget: ReadonlyMap<string, string> = this.graph.expand(target)
+    const fromTarget: ReadonlyMap<string, string> = this.graph.predecessors([target])
     if (fromTarget.has(source)) {
       const cycle: string[] = [source, ...ArchitectureReachability.path(fromTarget, source)]
       this.results.report(site, 'MK002', '拆分循环依赖。' + cycle.join(' → '))

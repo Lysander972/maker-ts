@@ -1,0 +1,14 @@
+model {
+  extend maker {
+    bootstrap = container '启动装配' {
+      #tool
+      description '唯一命令分发和依赖装配点。'
+      metadata {
+        sourcePath 'src/bootstrap'
+        entries ['src/bootstrap/main.ts']
+        files ['src/bootstrap/**/*.ts']
+        domainLayer 'composition'
+      }
+    }
+  }
+}

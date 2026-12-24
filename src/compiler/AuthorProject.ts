@@ -114,6 +114,7 @@ export class AuthorProject {
             '.githooks',
             '.maker-mcp',
             'build-artifacts',
+            '_build',
             'docs',
             'dist',
             'logs',

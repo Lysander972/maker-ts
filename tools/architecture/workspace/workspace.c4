@@ -1,0 +1,13 @@
+model {
+  extend maker {
+    workspace = container '工作区服务与端口' {
+      #tool
+      description '创建游戏工作区并声明 Git 工作区端口。'
+      metadata {
+        sourcePath 'src/workspace'
+        files ['src/workspace/**/*.ts']
+        domainLayer 'application'
+      }
+    }
+  }
+}

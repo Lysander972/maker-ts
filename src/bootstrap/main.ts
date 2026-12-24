@@ -5,16 +5,12 @@ import { z } from 'zod'
 import { ProjectCommand } from './ProjectCommand.ts'
 import { Option } from 'effect'
 import type { SourceMapReceiver } from '../cli/BuildCommand.ts'
-import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
 import { SyncSdkCommand } from '../cli/SyncSdkCommand.ts'
 import * as Lua from '../sdk/LuaDeclarationAnalyzer.ts'
 import { InitCommand } from '../cli/InitCommand.ts'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import * as TypeScript from '../sdk/TypeScriptDeclarationSerializer.ts'
 import { GitWorkspaceAdapter } from '../infrastructure/GitWorkspaceAdapter.ts'
-import { ArchitectureCheckCommand } from '../cli/ArchitectureCheckCommand.ts'
-import { ArchitectureCheckService } from '../inspection/ArchitectureCheck.ts'
-import { ArchitectureModelFile } from '../infrastructure/ArchitectureModelFile.ts'
 
 export class Main {
   private constructor() {}
@@ -48,9 +44,9 @@ export class Main {
         console.error('用法 maker-ts architecture')
         return 2
       }
-      return new ArchitectureCheckCommand(
-        new ArchitectureCheckService(new TypeScriptProject(), ArchitectureModelFile.source),
-      ).run(process.cwd())
+      const { RequirementsCli }: typeof import('@lilysandros/requirements-trace/RequirementsCli') =
+        await import('@lilysandros/requirements-trace/RequirementsCli')
+      return RequirementsCli.run(directory, ['architecture'])
     }
     if (args[0] === 'sync-sdk' || args[0] === 'init') {
       if (args.length !== 1) {

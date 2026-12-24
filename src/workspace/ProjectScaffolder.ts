@@ -33,6 +33,7 @@ export class ProjectScaffolder {
       'src/main.ts',
       'test/main.test.ts',
       'requirements/index.rst',
+      'requirements/ubproject.toml',
       'AGENTS.md',
       ...[
         'LICENSE',

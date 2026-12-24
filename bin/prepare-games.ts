@@ -18,7 +18,7 @@ for (const [file, content] of files) {
     file === 'tsconfig.json' ||
     file.startsWith('src/') ||
     file.startsWith('test/') ||
-    file.startsWith('requirements/')
+    file === 'requirements/index.rst'
   )
     continue
   const target = join(common, file)

@@ -147,6 +147,8 @@ pnpm test
 
 检查和入口测试通过后，用 AI 编程工具打开 `Game`，描述你想实现的第一个玩法。项目已包含 Maker API 手册、类型声明和可运行的测试示例。
 
+例如，告诉 AI「连吃三颗星星加 10 分，碰到障碍就中断连击」。AI 会在 `requirements/index.rst` 记录计分与中断条件，关联实现和测试。想看每条规则对应的代码和验收条件时，在游戏根目录运行 `pnpm run requirements:build`，打开 `_build/requirements/local/graph/output/index.html`。
+
 ## 游戏项目命令
 
 在游戏根目录用 `maker-ts --help` 查看本库命令，`maker-ts maker help` 查看选用的官方命令。`maker-ts maker help runtime` 与 `maker-ts maker runtime --help` 读取同一份声明，查询帮助无需绑定。`maker-ts maker doctor` 显示内置版本。

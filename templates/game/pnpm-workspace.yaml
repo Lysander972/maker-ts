@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  tree-sitter: true
+  tree-sitter-rst: true

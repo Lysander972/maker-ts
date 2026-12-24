@@ -26,8 +26,8 @@
     "check:architecture": "node bin/maker-ts.ts architecture",
     "sync-sdk": "node bin/maker-ts.ts sync-sdk",
     "sync-ui": "node --import=tsx bin/sync-ui.ts",
-    "requirements:build": "uv run --locked --project requirements --managed-python sphinx-build -W --keep-going -b html requirements _build/requirements/html",
-    "requirements:audit": "pnpm run requirements:build",
+    "requirements:build": "requirements-trace build local",
+    "requirements:audit": "requirements-trace check",
     "test": "node --import=tsx --test test/*.test.ts",
     "test:aot": "node --import=tsx --test test/aot.ts",
     "test:lua-lsp": "node --import=tsx --test test/lua-lsp.ts",
@@ -44,6 +44,7 @@
   "dependencies": {
     "@ast-grep/napi": "0.45.3",
     "@eslint-community/eslint-utils": "4.10.1",
+    "@lilysandros/requirements-trace": "0.4.3",
     "@taptap/maker": "0.0.48",
     "@types/esquery": "1.5.4",
     "ajv": "6.15.0",
@@ -62,7 +63,6 @@
     "zod": "4.6.4"
   },
   "devDependencies": {
-    "@likec4/language-server": "1.59.3",
     "@types/luaparse": "^0.2.13",
     "@types/node": "24.11.1",
     "@types/pngjs": "6.0.5",

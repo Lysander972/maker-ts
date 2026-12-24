@@ -1,6 +1,6 @@
 import { Option } from 'effect'
 import ts from 'typescript'
-import { ArchitectureRules } from './ArchitectureRules.ts'
+import { RuntimeImports } from './RuntimeImports.ts'
 import { Diagnostics, type Diagnostic } from './Diagnostic.ts'
 import { StyleInspection } from './StyleInspection.ts'
 import { TextOverflow } from './rules/TextOverflow.ts'
@@ -91,12 +91,12 @@ export class CheckService {
     results: Diagnostics,
     entries: readonly string[],
   ): Promise<number> {
-    const architecture: ArchitectureRules = new ArchitectureRules(results)
+    const imports: RuntimeImports = new RuntimeImports(results)
     const checker: ts.TypeChecker = program.getTypeChecker()
     const sources: ts.SourceFile[] = []
     for (const source of program.getSourceFiles()) {
       if (source.isDeclarationFile || source.fileName.endsWith('.json')) continue
-      architecture.collect(source, checker)
+      imports.collect(source, checker)
       if (!program.isSourceFileFromExternalLibrary(source)) sources.push(source)
     }
     const files: string[] = sources.map((source: ts.SourceFile): string =>
@@ -112,7 +112,7 @@ export class CheckService {
           message: '游戏入口不在当前 TS 工程中，请检查入口路径和 tsconfig.json。',
         })
       }
-    architecture.check(entries)
+    imports.check(entries)
     /**
      * @need implementation: impl-text-overflow-lint
      */

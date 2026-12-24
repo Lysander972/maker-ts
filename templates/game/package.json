@@ -14,9 +14,12 @@
   },
   "scripts": {
     "hooks:install": "git config --local core.hooksPath .githooks",
-    "test": "node --import=tsx --test test/*.test.ts"
+    "test": "node --import=tsx --test test/*.test.ts",
+    "requirements:build": "requirements-trace build local",
+    "requirements:audit": "requirements-trace check"
   },
   "devDependencies": {
+    "@lilysandros/requirements-trace": "0.4.3",
     "@types/node": "24.11.1",
     "tsx": "4.23.13",
     "typescript": "6.0.2"

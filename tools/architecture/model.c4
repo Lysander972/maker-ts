@@ -1,0 +1,116 @@
+specification {
+  element system
+  element container
+  tag tool
+  tag doc
+  tag external
+  tag onboarding
+}
+
+model {
+  node = system 'Node.js 与 TypeScriptToLua 运行环境' {
+    #external
+    description '提供进程、文件系统、TypeScript 编译器和 Lua 转译器。'
+  }
+
+  maker = system 'maker-ts' {
+    #tool
+    description '通过唯一 CLI 入口装配工具工作流；源码层级和模块依赖以本图为准。'
+    metadata {
+      checks 'selfcheck'
+      sourcePath 'src'
+      publicFiles ['package.json']
+      files [
+        'tools/architecture/**/*.c4',
+        'tsconfig.json',
+        'package.json',
+        'pnpm-lock.yaml',
+        'bin/',
+        'templates/game/',
+        'test/'
+      ]
+    }
+
+    rootMeta = container '根目录与工程清单' {
+      #doc
+      description '协作约定、包管理与 CI 配置。'
+      metadata {
+        files [
+          'AGENTS.md',
+          'README.md',
+          'CLI.md',
+          'GLOSSARY.toml',
+          'MAKER_LUA_ISSUES.md',
+          '.gitignore',
+          '.gitattributes',
+          '.github/**',
+          'pnpm-workspace.yaml',
+          'workspaces/',
+          'docs/'
+        ]
+      }
+    }
+
+    requirements = container '需求规格' {
+      #doc
+      description 'RST 需求图与可追溯关系。'
+      metadata {
+        specPath 'requirements'
+        files ['requirements/sources/', 'requirements/index.rst', 'requirements/ubproject.toml']
+      }
+    }
+  }
+
+  maker.bootstrap -> maker.cli '分发 CLI 命令'
+  maker.bootstrap -> maker.compiler '装配编译器'
+  maker.bootstrap -> maker.inspection '装配检查服务'
+  maker.bootstrap -> maker.sdk '装配 SDK 分析器和序列化器'
+  maker.bootstrap -> maker.workspace '装配工作区服务'
+  maker.bootstrap -> maker.infrastructure '注入基础设施适配器'
+
+  maker.cli -> maker.compiler 'build 工作流'
+  maker.cli -> maker.inspection 'check 工作流'
+  maker.cli -> maker.sdk 'SDK 同步工作流'
+  maker.cli -> maker.workspace 'init 工作流与端口'
+
+  maker.infrastructure -> maker.inspection '实现项目读取接口'
+  maker.infrastructure -> maker.workspace '实现 Git 工作区端口'
+  maker.workspace -> maker.sdk '使用 SDK 事实生成项目'
+
+  maker.bootstrap -> maker.requirements '遵循工具链需求'
+  maker.cli -> maker.requirements '遵循工具链需求'
+  maker.compiler -> maker.requirements '遵循工具链需求'
+  maker.inspection -> maker.requirements '遵循工具链需求'
+  maker.infrastructure -> maker.requirements '遵循工具链需求'
+  maker.sdk -> maker.requirements '遵循工具链需求'
+  maker.workspace -> maker.requirements '遵循工具链需求'
+  maker.githooks -> maker.requirements '遵循工具链需求'
+
+  maker.bootstrap -> node '读取当前进程工作目录'
+  maker.cli -> node '读写命令输入与产物'
+  maker.compiler -> node '访问 TypeScript 项目配置'
+  maker.inspection -> node '解析源码'
+  maker.infrastructure -> node '访问文件和 Git'
+  maker.workspace -> node '生成项目文件'
+}
+
+views {
+  view index {
+    #onboarding
+    title 'maker-ts 源码分层与依赖方向'
+    include
+      maker,
+      maker.bootstrap,
+      maker.cli,
+      maker.compiler,
+      maker.inspection,
+      maker.sdk,
+      maker.workspace,
+      maker.infrastructure,
+      maker.githooks,
+      maker.requirements,
+      maker.rootMeta,
+      node
+    autoLayout LeftRight
+  }
+}

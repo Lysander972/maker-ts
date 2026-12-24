@@ -1,0 +1,24 @@
+[source]
+dir = "."
+include = ["index.rst"]
+
+[needs]
+id_regex = "^[A-Za-z][A-Za-z0-9_-]*$"
+types = [
+  { directive = "requirement" },
+  { directive = "interpretation" },
+  { directive = "design" },
+  { directive = "implementation" },
+  { directive = "verification" },
+]
+
+[needs.links.implements]
+outgoing = "依据"
+incoming = "实现/验证"
+
+[workflow]
+audit = "off"
+bdd = false
+
+[workflow.lifecycle]
+states = ["draft", "active", "approved"]

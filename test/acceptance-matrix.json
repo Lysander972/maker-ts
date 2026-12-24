@@ -117,6 +117,7 @@
       "file": "test/author-flow.test.ts",
       "job": "maker-runtime",
       "needs": [
+        "verification-build-artifact-agents",
         "verification-author-types",
         "verification-author-flow",
         "verification-maker-store-sample",

@@ -1,0 +1,13 @@
+model {
+  extend maker {
+    sdk = container 'Maker SDK' {
+      #tool
+      description '保存平台 API 事实并生成 TypeScript 声明和参考文档。'
+      metadata {
+        sourcePath 'src/sdk'
+        files ['src/sdk/**/*.ts', 'src/sdk/**/*.json']
+        domainLayer 'domain'
+      }
+    }
+  }
+}

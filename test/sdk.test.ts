@@ -321,6 +321,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/main.ts',
     'test/main.test.ts',
     'requirements/index.rst',
+    'requirements/ubproject.toml',
     'AGENTS.md',
     '.agents/skills/LICENSE',
     '.agents/skills/README.md',
@@ -432,6 +433,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'resources.json',
     'i18n.json',
     'requirements/index.rst',
+    'pnpm run requirements:build',
+    'pnpm run requirements:audit',
+    '_build/requirements/local/graph/output/index.html',
     'build-artifacts/',
     'maker-ts init',
     'maker-ts verify',
@@ -483,7 +487,19 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)
   assert.deepEqual(config.compilerOptions.types, [])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'])
-  assert.deepEqual(Object.keys(manifest.scripts).sort(), ['hooks:install', 'test'])
+  assert.deepEqual(Object.keys(manifest.scripts).sort(), [
+    'hooks:install',
+    'requirements:audit',
+    'requirements:build',
+    'test',
+  ])
+  const tool = JSON.parse(SdkSource.read('package.json'))
+  const trace = '@lilysandros/requirements-trace'
+  assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
+  assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
+  assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')
+  const workflow = files.get('requirements/ubproject.toml')!
+  assert.ok(workflow.includes('[workflow]\naudit = "off"\nbdd = false'))
   assert.equal(manifest.devDependencies['typescript-to-lua'], undefined)
   assert.equal(manifest.devDependencies.typescript, '6.0.2')
   for (const [filepath, text] of files) {
@@ -581,12 +597,12 @@ test('Maker command declarations cover the embedded operations and help never di
   }
   const top = await help('help')
   assert.ok(top.includes('doctor') && top.includes('runtime refresh'))
-  const specification = SdkSource.read('requirements/maker-commands.rst')
+  const specification = SdkSource.read('requirements/sources/maker-commands.rst')
   const namesIn = (text: string) =>
     text
       .split('\n')
-      .filter((line) => line.startsWith('   * - ``'))
-      .map((line) => line.slice(9, -2))
+      .filter((line) => line.startsWith('* ``'))
+      .map((line) => line.split('``')[1]!)
   const [shown, hidden] = specification.split('\n隐藏清单\n')
   const allowed = namesIn(shown!)
   const actual = top
@@ -1845,6 +1861,9 @@ test('zero argument init creates one repository, checks game sources and regener
   )
   assert.equal(run('git', 'config', 'core.hooksPath'), '.githooks')
   assert.equal(existsSync(join(cwd, 'build-artifacts/.git')), false)
+  const graphOutput = join(cwd, '_build/requirements/local/graph/output')
+  mkdirSync(graphOutput, { recursive: true })
+  writeFileSync(join(graphOutput, 'needs.json'), '{}')
   const paths = run('git', 'ls-files', '--cached', '--others', '--exclude-standard')
     .split('\n')
     .map((p) => p.replaceAll('\r', ''))

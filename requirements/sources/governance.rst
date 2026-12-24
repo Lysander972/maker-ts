@@ -13,10 +13,11 @@
    #. 需求审计作为显式治理工具运行，不作为提交门禁。
 
 .. source:: 对需求记录方式与治理工具的纠正
-   :id: req-governance-sphinx-needs-source
+   :id: req-governance-trace-source
    :status: approved
 
-   #. 采用 Sphinx-Needs 作为唯一需求追踪基线。
+   #. 从 npm 引入 `@lilysandros/requirements-trace`，统一维护需求图和架构检查，删除重复实现。
+   #. 关闭强制审计和 BDD，保留显式构建与检查。
    #. 建立从需求记录、解读到设计、实现和验证的可追踪关系。
    #. TS 和 TSX 源码用多行 JSDoc 标注需求锚点。同一对象的全部标签写在一个注释块中，每个标签独占一行。
    #. 需求记录写持续有效的需求和原则，用中性表达保留目标、范围、条件、约束和验收语义，不逐字照录会话原话、情绪或催办。
@@ -41,16 +42,16 @@
 .. interpretation:: 建立 Maker 工程检查与需求追踪
    :id: interpretation-governance-migration
    :status: active
-   :implements: req-governance-migration-source, req-governance-sphinx-needs-source
+   :implements: req-governance-migration-source, req-governance-trace-source
 
    Maker 在本仓库维护工程检查与工作区协作约定。需求记录保留持续有效的目标、范围、条件、约束和验收语义，并追踪到解读、架构/设计、实现和行为验证。审计可以作为治理工具显式运行，但不作为提交门禁。
 
-.. interpretation:: 使用 Sphinx-Needs 作为唯一需求基线
-   :id: interpretation-sphinx-needs-baseline
+.. interpretation:: 统一需求基线与检查入口
+   :id: interpretation-trace-baseline
    :status: active
-   :implements: req-governance-sphinx-needs-source
+   :implements: req-governance-trace-source
 
-   本仓库需求以 Sphinx-Needs 原生 Need 为唯一基线。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
+   工具仓库与生成的 TS 游戏工作区各自以 requirements/ 中的 Need 为唯一需求基线，复用同一个 npm 包解析和检查。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
 
    maker-ts 工作区与 TS 游戏工作区的实现和测试采用相同的标注方式。单个标签也使用多行 JSDoc。追加锚点时复用对象已有的 JSDoc，保留说明和其他标签。
 
@@ -73,21 +74,21 @@
 架构与设计
 ------------
 
-.. design:: Sphinx-Needs 需求与证据图
+.. design:: 需求图与源码锚点
    :id: design-governance-trace
    :status: approved
-   :implements: interpretation-governance-migration, interpretation-sphinx-needs-baseline
+   :implements: interpretation-governance-migration, interpretation-trace-baseline
 
-   `requirements/` 是唯一需求存放位置，Sphinx-Needs 负责解析原生 reStructuredText Need、验证 ID 与链接并生成关系图。Need ID 使用小写字母开头的小写字母、数字和连字符，`requirements/conf.py` 配置对应校验表达式。中性需求记录链接到解读 Need，解读 Need 链接到设计 Need，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。需求记录允许在不改变有效语义的前提下归纳表达，后续纠正通过更新需求记录及关系落实，历史由 Git diff 保留。工程检查以 Maker 的入口和目录为准。
+   `requirements/` 是唯一需求存放位置，`@lilysandros/requirements-trace` 解析 reStructuredText Need、验证 ID 与链接并生成关系图。Need ID 使用小写字母开头的小写字母、数字和连字符，在 `requirements/ubproject.toml` 配置。解读 Need 通过 implements 指向需求记录，设计 Need 指向解读，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。需求记录允许在不改变有效语义的前提下归纳表达，后续纠正通过更新需求记录及关系落实，历史由 Git diff 保留。工程检查以 Maker 的入口和目录为准。
 
    在对应声明或语句前的多行 JSDoc 中，使用 ``@need implementation: ID`` 关联实现，使用 ``@need verification: ID`` 关联验证。验收矩阵读取同一块中的每条验证标签，按测试文件核对 ID 集合。
 
 .. design:: 审计运行边界
    :id: design-audit-boundary
    :status: approved
-   :implements: interpretation-governance-migration, interpretation-sphinx-needs-baseline
+   :implements: interpretation-governance-migration, interpretation-trace-baseline
 
-   需求图构建与审计由显式命令运行。提交钩子保持仓库现有暂存内容检查，不调用需求审计或需求图构建作为提交条件。
+   需求图构建与结构检查由显式命令运行，关闭审计与 BDD 后仍检查 ID 和关系目标。提交钩子保持仓库现有暂存内容检查，不调用需求审计或需求图构建作为提交条件。
 
 .. design:: 通过 ESLint 预设检查实现文件
    :id: design-java-style
@@ -113,23 +114,23 @@
    :status: approved
    :implements: design-governance-trace, design-oop-diagnostics, design-java-style
 
-   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
+   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。src/inspection/RuntimeImports.ts 按 TypeScript 语义筛选游戏运行时导入，MK002 和 MK003 通过 requirements-trace 的 ArchitectureReachability 查询循环和最短依赖路径。
 
-.. implementation:: Sphinx-Needs 显式构建入口
-   :id: impl-sphinx-needs
+.. implementation:: 需求图显式构建入口
+   :id: impl-requirements-trace
    :status: approved
    :implements: design-governance-trace, design-audit-boundary
 
    ``templates/game/AGENTS.md`` 和模板入口、测试示范源码锚点写法。``test/acceptance-matrix.test.ts`` 通过 TypeScript 读取 JSDoc 标签。
 
-   Sphinx 与 Sphinx-Needs 由 `requirements/pyproject.toml` 锁定。`requirements/conf.py` 配置扩展、Need 类型和仓库稳定 ID 格式，`requirements/index.rst` 装配需求图。需求图命令由根 `package.json` 提供显式入口，不接入 `.githooks/`。
+   需求图由 npm 依赖 `@lilysandros/requirements-trace` 构建与检查。`requirements/ubproject.toml` 配置 Need 类型与 `workflow.audit = off`、`bdd = false`；`requirements/index.rst` 装配需求图。工具仓库和游戏模板 `package.json` 的 `requirements:build` 与 `requirements:audit` 调用 `requirements-trace`，不接入 `.githooks/`。C4 模型位于 `tools/architecture/`。
 
-.. verification:: Sphinx-Needs 关系图可从实现和验证回溯到需求记录
+.. verification:: 从实现和验证回溯到需求记录
    :id: test-governance-trace
    :status: planned
-   :implements: req-governance-migration-source, req-governance-sphinx-needs-source, interpretation-governance-migration, interpretation-sphinx-needs-baseline, design-governance-trace, design-audit-boundary, impl-governance-checker, impl-sphinx-needs
+   :implements: req-governance-migration-source, req-governance-trace-source, interpretation-governance-migration, interpretation-trace-baseline, design-governance-trace, design-audit-boundary, impl-governance-checker, impl-requirements-trace
 
-   显式构建 Sphinx-Needs 关系图，确认需求记录语义完整，所有 Need ID 唯一，关系目标有效，并且实现与行为验证能够沿图关系回溯至需求记录。
+   显式构建需求图并执行结构检查，确认需求记录语义完整，所有 Need ID 唯一，关系目标有效，并且实现与行为验证能够沿图关系回溯至需求记录。
 
 .. verification:: CLI 与检查服务返回相同的结构化诊断
    :id: verification-check-diagnostics
@@ -143,7 +144,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-audit-boundary
 
-   `.githooks/check-index.ts` 只从暂存树运行 `maker-ts check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用 Sphinx-Needs 构建或审计命令。
+   `.githooks/check-index.ts` 只从暂存树运行 `maker-ts check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用需求图构建或审计命令。
 
 空值兜底检查
 ------------

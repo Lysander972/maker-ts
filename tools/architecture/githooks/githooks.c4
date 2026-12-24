@@ -1,0 +1,13 @@
+model {
+  extend maker {
+    githooks = container 'Git 钩子' {
+      #tool
+      description '提交与推送时的暂存树检查及公开同步。'
+      metadata {
+        sourcePath '.githooks'
+        files ['.githooks/**']
+        domainLayer 'infrastructure'
+      }
+    }
+  }
+}

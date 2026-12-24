@@ -292,6 +292,7 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
  */
 test('npm publishes one global CLI with three compiled targets', () => {
   assert.equal(manifest.name, 'maker-ts')
+  assert.ok(manifest.dependencies['@lilysandros/requirements-trace'])
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')

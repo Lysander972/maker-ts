@@ -1,0 +1,13 @@
+model {
+  extend maker {
+    inspection = container '工程检查' {
+      #tool
+      description '读取项目接口，执行源码检查与依赖分析。'
+      metadata {
+        sourcePath 'src/inspection'
+        files ['src/inspection/**/*.ts']
+        domainLayer 'application'
+      }
+    }
+  }
+}

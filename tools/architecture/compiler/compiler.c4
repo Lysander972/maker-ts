@@ -1,0 +1,13 @@
+model {
+  extend maker {
+    compiler = container 'TypeScript 到 Lua 编译器' {
+      #tool
+      description '按项目 tsconfig 调用 TypeScriptToLua 并收集 Lua 产物和诊断。'
+      metadata {
+        sourcePath 'src/compiler'
+        files ['src/compiler/**/*.ts']
+        domainLayer 'application'
+      }
+    }
+  }
+}

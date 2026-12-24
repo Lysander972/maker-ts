@@ -12,7 +12,6 @@ import { Option } from 'effect'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
-import { ArchitectureReachability } from '../src/inspection/ArchitectureReachability.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject(), new CloneScanner())
@@ -270,21 +269,6 @@ test('CloneScanner distinguishes disjoint field reads from shared fields and cal
       .scan(root, ['src/left.ts', 'src/right.ts'])
       .some((issue) => issue.file === 'src/left.ts' || issue.file === 'src/right.ts'),
   )
-})
-
-/**
- * @need verification: verification-maker-naming
- */
-test('cyclic imports retain the shortest path to each reachable file', () => {
-  const graph = new ArchitectureReachability()
-  graph.connect('entry', 'relay')
-  graph.connect('relay', 'cli')
-  graph.connect('cli', 'relay')
-  graph.connect('entry', 'cli')
-  graph.connect('cli', 'native')
-  const previous = graph.expand('entry')
-  assert.deepEqual([...previous.keys()].sort(), ['cli', 'entry', 'native', 'relay'])
-  assert.deepEqual(ArchitectureReachability.path(previous, 'native'), ['entry', 'cli', 'native'])
 })
 
 /**

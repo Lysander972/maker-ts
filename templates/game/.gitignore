@@ -1,5 +1,6 @@
 node_modules/
 .tmp/
+/_build/
 .maker/verification/
 .maker/asset-outputs.json
 .maker/asset-report.json

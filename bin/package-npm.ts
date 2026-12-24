@@ -32,12 +32,7 @@ const {
   'ts-java-rules': rules,
   ...runtime
 } = project.dependencies
-const {
-  typescript,
-  'typescript-to-lua': tstl,
-  luaparse,
-  '@likec4/language-server': likec4,
-} = project.devDependencies
+const { typescript, 'typescript-to-lua': tstl, luaparse } = project.devDependencies
 const rulesPackage = JSON.parse(
   readFileSync(new URL('../node_modules/ts-java-rules/package.json', import.meta.url), 'utf8'),
 )
@@ -63,7 +58,6 @@ export const manifest = {
     typescript,
     'typescript-to-lua': tstl,
     luaparse,
-    '@likec4/language-server': likec4,
   },
   files: [
     'npm-cli.mjs',
