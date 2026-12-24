@@ -12,7 +12,7 @@ AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存�
 
 ## 安装与使用
 
-`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。npm 发布后可在终端中全局安装一次，所有游戏共用同一个 CLI。
+`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。在终端中全局安装一次，所有游戏共用同一个 CLI。
 
 ```powershell
 npm install -g maker-ts
@@ -21,7 +21,7 @@ maker-ts --help
 
 也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
 
-初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。
+初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和随附的 npm。在新项目根目录运行 `npm ci` 安装锁定依赖，再运行 `npm test` 验证入口。
 
 ## 合规说明
 
@@ -36,7 +36,7 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。请在游戏项目根目录按需安装。
 
 - 本地试玩前，用 `maker-ts maker runtime install` 安装原生引擎。
-- 运行 `maker-ts verify` 前，还需用 `maker-ts maker runtime install --target web` 安装 Web 引擎。
+- 运行 `maker-ts verify` 前，用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。内存验收无需桌面引擎和项目绑定。
 
 ## 为什么让 AI 用 TypeScript 开发
 
