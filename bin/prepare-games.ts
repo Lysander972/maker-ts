@@ -40,6 +40,8 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     const info = statSync(source)
     if (existsSync(target)) {
       if (statSync(target).ino === info.ino) continue
+      // 游戏可以独立维护测试依赖，保留随游戏提交的清单和锁文件。
+      if (file === 'package.json' || file === 'package-lock.json') continue
       throw new Error('案例共享路径已被占用 ' + target)
     }
     mkdirSync(dirname(target), { recursive: true })

@@ -4,7 +4,7 @@
 
 `src/store-state.ts` 定义商品、余额和购买规则。`src/main.ts` 创建商店实例并绑定事件。`src/shop.tsx` 默认导出函数组件 `Shop`，在 `Props` 中用 `ButtonClickHandler` 声明购买事件，通过 `onClick={purchase}` 引用。`UI.LoadJSON(Shop, { purchase: … })` 自动推断按钮类型。价格和余额文件从 `maker/assets` 的静态索引取值，例如 `assets.data.price$txt`。启动时触发两次购买，第二次点击应被禁用。价格为 30。
 
-1. 运行 `maker-ts check`。下列验证和预览命令会自动构建。首次验收需要原生引擎资源包和 Web 引擎，缺少时分别用 `maker-ts maker runtime install` 和 `maker-ts maker runtime install --target web` 安装。
+1. 运行 `maker-ts check`。下列验证和预览命令会自动构建。首次内存验收运行 `maker-ts maker runtime install --target web`，桌面预览运行 `maker-ts maker runtime install`。
 2. 保留 `assets/data/balance.txt` 中的 20，运行 `maker-ts verify --expect STORE_ASSERT_INSUFFICIENT`。页面应显示余额 20、余额不足提示和禁用按钮。
 3. 运行 `maker-ts preview --width 390 --height 844 --screenshot-frame 60`，再用宽 320、高 568 重试。检查商品全名换行后完整可见。
 4. 将余额文件改为 100，运行 `maker-ts verify --expect STORE_ASSERT_PURCHASED`，再按上述两种尺寸截图。页面应显示余额 70 和购买成功提示。

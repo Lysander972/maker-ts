@@ -11,9 +11,6 @@ export const environment = Object.freeze({
   hasNpmToken() {
     return Boolean(process.env.NPM_TOKEN)
   },
-  npmCli() {
-    return z.string().min(1).parse(process.env.npm_execpath)
-  },
   windowsDirectory() {
     return z.string().min(1).parse(process.env.SystemRoot)
   },

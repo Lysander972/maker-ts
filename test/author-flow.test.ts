@@ -360,6 +360,10 @@ async function verifyMemory(cwd: string, name: string, marker: string, expected 
   return { data, stderr }
 }
 
+/**
+ * @need verification: verification-case-run
+ * @need verification: verification-maker-workspace-commands
+ */
 test('同一工作区并发验收分离入口、日志与断言', async (t) => {
   const { cwd } = AuthorFlow.create(t)
   for (const name of ['buy', 'sell']) {

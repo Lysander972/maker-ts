@@ -6,7 +6,7 @@
 
 ## 工作区与文件归属
 
-术语见 `GLOSSARY.toml`。maker-ts 工作区是开发工具链的仓库，负责提供脚手架、编译器和 SDK。TS 游戏工作区与 Maker Lua 工作区共用仓库根目录。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
+术语见 `GLOSSARY.toml`。maker-ts 工作区是开发工具链的仓库，负责提供脚手架、编译器和 SDK。TS 游戏工作区与 Maker Lua 工作区共用仓库根目录。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库，包含绑定后生成的 `.maker-mcp/config.json`。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
 `src/main.ts` 导出的 `Game.start()` 是默认启动点。
 
@@ -28,8 +28,8 @@
 
 ## 首次准备
 
-1. 在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。运行 `pnpm install --frozen-lockfile`。克隆后运行 `pnpm run hooks:install`。
-2. 本地构建和运行可直接使用。用 `maker-ts maker runtime status` 查原生引擎，缺少时运行 `maker-ts maker runtime install`。内存验收还需要 `maker-ts maker runtime install --target web` 安装的 Web 引擎。需要云端项目时按实际目标绑定。
+1. 在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。运行 `npm ci`。克隆后运行 `npm run hooks:install`。
+2. 用 `maker-ts maker runtime status` 查看引擎状态。首次内存验收运行 `maker-ts maker runtime install --target web`，安装 Web 引擎及验收资源，Linux 远端也可直接使用。桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。引擎安装和内存验收无需绑定。
 
 ```powershell
 maker-ts init --app-id "<项目 ID>"
@@ -70,10 +70,10 @@ maker-ts init --create --name "<游戏名>"
 
 1. **记录行为。** 在 `requirements/index.rst` 写清目标、触发条件和可观察结果。依次补充解读、设计、实现、验证，每项有独立的 `:id:`，用 `:implements:` 指向上一层。入口示例可从 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY_DESIGN → GAME_ENTRY_SCOPE → GAME_ENTRY` 回溯。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个，保留已有说明和标签。
 2. **实现玩法。** 从 `src/main.ts` 进入。查阅 `docs/maker-api.md`，从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `.maker/examples/store/src/shop.tsx`。用 `UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })` 绑定处理器，局部变量和回调使用类型推断。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
-3. **检查和构建。** 运行 maker-ts check 和 pnpm test。只需产物时用 maker-ts build，持续开发用 maker-ts dev。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
+3. **检查和构建。** 运行 maker-ts check 和 npm test。只需产物时用 maker-ts build，持续开发用 maker-ts dev。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
 4. **验证行为。** 从当前工程运行 `maker-ts verify --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。
 
-修改需求后用 `pnpm run requirements:audit` 检查条目 ID 和关联目标。用 `pnpm run requirements:build` 生成需求图，打开 `_build/requirements/local/graph/output/index.html` 查看条目，读取同目录的 `needs.json` 核对正反向关系。配置在 `requirements/ubproject.toml`，审计和 BDD 默认关闭，两个命令按需运行。提交钩子只运行工程检查。
+修改需求后用 `npm run requirements:audit` 检查条目 ID 和关联目标。用 `npm run requirements:build` 生成需求图，打开 `_build/requirements/local/graph/output/index.html` 查看条目，读取同目录的 `needs.json` 核对正反向关系。配置在 `requirements/ubproject.toml`，审计和 BDD 默认关闭，两个命令按需运行。提交钩子只运行工程检查。
 
 ## 视觉反馈在哪里
 

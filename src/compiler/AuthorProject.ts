@@ -157,6 +157,7 @@ export class AuthorProject {
         'test/tsconfig.json',
         'config/tsconfig.json',
         'package.json',
+        'package-lock.json',
         'maker.json',
       ].includes(file)
     )

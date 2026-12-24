@@ -466,32 +466,34 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   将 maker-ts 正式发布到 npm 官方仓库，远端可直接全局安装并运行 CLI，由固定的本地脚本一次触发发布，复用授权，避免反复确认，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
+   npm 发行包随附仓库 README，发布脚本自动同步。将 maker-ts 正式发布到 npm 官方仓库，远端可直接全局安装并运行 CLI，由可复用的本地脚本一次触发发布，复用授权和已上传的发行包，避免反复确认，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
 
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
    :implements: req-npm-publish
 
-   三个平台共用 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。正式发布自动完成构建、打包、上传和查询。同一版本已公开或已获得 npm 成功回执时，仅核对状态。发布结果以官方仓库可查询并可下载安装为准。
+   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。正式发布自动完成构建、打包、上传和查询。同一版本已公开或已获得 npm 成功回执时，仅核对状态。后台使用普通 npm 登录时可先上传待批准版本，之后沿用该记录完成批准。发布结果以官方仓库可查询并可下载安装为准。
 
 .. design:: 三平台入口与全局命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
-   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。发布前查询官方版本，发布成功后在本地按版本保存回执。使用用户配置的 npm 发布凭据，认证失败直接退出，仓库不保存令牌。
+   npm 命令显式指定打包或发布目录，避免查询待批准版本及上传时继承工具仓库的 pnpm 限制。
+
+   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。打包复用公开仓库的 README 提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。发布前查询官方版本和待批准记录。已登录的交互终端由 npm 读取验证输入，无交互且没有发布令牌时用 npm stage publish 提交待批准版本。仅在交互终端批准已有记录。发布成功后在本地按版本保存回执。使用用户配置的 npm 发布凭据，认证失败直接退出，仓库不保存令牌。
 
 .. implementation:: 手动发布 npm 包
    :id: impl-npm-publish
    :status: active
    :implements: design-npm-publish
 
-   build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 用一条命令发布，官方仓库未返回目标版本时明确报告。根目录游戏指南给出 npm install -g maker-ts。
+   bin/package-npm.ts 在打包时用 .githooks/publication.ts 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。官方仓库未返回目标版本时明确报告。根目录游戏指南给出 npm install -g maker-ts。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish
    :status: active
    :implements: impl-npm-publish
 
-   核对三平台清单、命令分派、第三方许可、重复调用跳过上传、发布未公开时保留回执和公开文件清单。从 registry.npmjs.org 查询版本、全局安装，并在游戏仓库运行 CLI。
+   核对压缩包根目录 README.md 和 npm 公示的 README 与公开内容一致，核对图标地址、三平台清单、命令分派、第三方许可、交互与后台发布选择、待批准版本不重复上传、发布未公开时保留回执和公开文件清单。从 registry.npmjs.org 查询版本、全局安装，并在游戏仓库运行 CLI。

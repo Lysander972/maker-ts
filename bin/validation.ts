@@ -6,7 +6,6 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
 import { RuntimeStack } from '../templates/game/.maker/stack.ts'
-import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
@@ -70,7 +69,7 @@ function options(args: string[]) {
 }
 
 function engineFiles(runtime: string) {
-  const metadata = join(homedir(), '.taptap-maker/web-runtime/installation.json')
+  const metadata = join(makerLibrary().webRuntimeDirectory(), 'installation.json')
   if (!existsSync(metadata)) throw new Error('请运行 maker-ts maker runtime install --target web')
   const web = installation.parse(JSON.parse(readFileSync(metadata, 'utf8')))
   const engine = join(web.directory, 'engine')
@@ -79,17 +78,19 @@ function engineFiles(runtime: string) {
       readFileSync(join(engine, web.version, 'manifest-' + web.client_hash + '.json'), 'utf8'),
     ),
   )
-  function asset(extension: string) {
-    const file = index.files.find((x) => x.fs_path === 'UrhoXRuntimeST' + extension)
-    if (!file) throw new Error('缺少单线程 Web Runtime ' + extension)
+  function asset(name: string) {
+    const file = index.files.find((x) => x.fs_path === name)
+    if (!file) throw new Error('Web 引擎清单缺少 ' + name)
     return join(engine, 'assets', file.uuid + '-' + file.hash + file.ext)
   }
   const native = runtime || makerLibrary().previewInstallation(resolve('.')).executable
-  if (!native) throw new Error('请运行 maker-ts maker runtime install 以提供引擎资源包')
+  const resources = native ? dirname(native) : join(web.directory, 'validation')
+  if (!existsSync(join(resources, 'Autoload/Data.pak')))
+    throw new Error('请运行 maker-ts maker runtime install --target web 补齐验收资源')
   return {
-    script: asset('.js'),
-    wasm: asset('.wasm'),
-    resources: dirname(native),
+    script: asset('UrhoXRuntimeST.js'),
+    wasm: asset('UrhoXRuntimeST.wasm'),
+    resources,
     version: web.version,
   }
 }

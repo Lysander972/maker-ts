@@ -1,4 +1,7 @@
+import { createHash } from 'node:crypto'
+import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
+import { publicReadme } from '../.githooks/publication.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import { build, buildSync } from 'esbuild'
 import {
@@ -60,6 +63,7 @@ export const manifest = {
     luaparse,
   },
   files: [
+    'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
     ...data,
@@ -67,19 +71,44 @@ export const manifest = {
     ...notices,
   ],
 }
-function npm(cwd: string, args: string[]) {
-  const npmCli = environment.npmCli()
-  execFileSync(process.execPath, [npmCli, '--registry=' + registry, ...args], {
-    cwd,
-    stdio: ['ignore', 'inherit', 'inherit'],
-    windowsHide: true,
-  })
+const npmCli = fileURLToPath(new URL('bin/npm-cli.js', import.meta.resolve('npm/package.json')))
+function npm(cwd: string, args: string[], capture = false) {
+  return execFileSync(
+    process.execPath,
+    [
+      npmCli,
+      '--prefix',
+      cwd,
+      '--registry=' + registry,
+      '--no-browser',
+      '--fetch-retries=0',
+      ...args,
+    ],
+    {
+      cwd,
+      encoding: 'utf8',
+      stdio: ['inherit', capture ? 'pipe' : 'inherit', 'inherit'],
+      windowsHide: true,
+    },
+  )
 }
 const destination = fileURLToPath(new URL('../_build/npm/', import.meta.url))
+/**
+ * @need implementation: impl-npm-publish
+ */
+export function npmReadme(): string {
+  const source = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  return publicReadme(source).replace(
+    'src="docs/maker-ts.svg"',
+    'src="https://lysander972.github.io/maker-ts/maker-ts.svg"',
+  )
+}
+
 function pack(pkg: { name: string }) {
   const cwd = resolve(destination, pkg.name)
   mkdirSync(cwd, { recursive: true })
   writeFileSync(resolve(cwd, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
+  writeFileSync(resolve(cwd, 'README.md'), npmReadme())
   copyFileSync('templates/game/.maker/vendor/LICENSE', resolve(cwd, notices[0]!))
   copyFileSync('docs/typescript-to-lua-license.txt', resolve(cwd, notices[1]!))
   copyFileSync('templates/game/.maker/vendor/THIRD_PARTY_NOTICES.md', resolve(cwd, notices[2]!))
@@ -179,56 +208,94 @@ async function buildArchive() {
 export async function publishOnce(
   check: () => Promise<boolean>,
   accepted: () => boolean,
-  upload: () => Promise<void>,
+  upload: () => Promise<boolean>,
 ) {
   if (!accepted()) {
-    if (await check()) return
-    await upload()
+    if (await check()) return 'published'
+    if (!(await upload())) return 'pending'
   }
   if (!(await check()))
     throw new Error('npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + versionUrl)
+  return 'published'
 }
-async function uploadArchive() {
-  await buildArchive()
+
+interface StagedPackage {
+  id: string
+  packageName: string
+  version: string
+  shasum: string
+}
+
+export function releaseAction(interactive: boolean, token: boolean, staged: boolean) {
+  if (staged) return interactive ? 'approve' : 'pending'
+  return token || interactive ? 'publish' : 'stage'
+}
+
+async function uploadArchive(reuse: boolean): Promise<boolean> {
+  mkdirSync(destination, { recursive: true })
   const auth: string[] = []
-  if (environment.hasNpmToken()) {
+  const token = environment.hasNpmToken()
+  if (token) {
     const config = resolve(destination, 'publish.npmrc')
     writeFileSync(config, '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n')
     auth.push('--userconfig=' + config)
   }
-  npm(destination, [
-    'publish',
-    './' + archive,
-    '--access',
-    'public',
-    '--no-browser',
-    '--fetch-retries=0',
-    ...auth,
-  ])
+  const result = npm(destination, ['stage', 'list', manifest.name, '--json', ...auth], true)
+  const packages: StagedPackage[] = JSON.parse(result)
+  const staged = packages.find(
+    (item) => item.packageName === manifest.name && item.version === manifest.version,
+  )
+  const action = releaseAction(
+    Boolean(process.stdin.isTTY && process.stdout.isTTY),
+    token,
+    Boolean(staged),
+  )
+  if (staged) {
+    console.log(manifest.name + '@' + manifest.version + ' 待批准，npm stage ID ' + staged.id)
+    if (action === 'pending') return false
+    const local = createHash('sha1')
+      .update(readFileSync(resolve(destination, archive)))
+      .digest('hex')
+    if (local !== staged.shasum) throw new Error('待批准版本与本地发行包不一致')
+    npm(destination, ['stage', 'approve', staged.id, ...auth])
+  } else {
+    if (!reuse) await buildArchive()
+    else if (!existsSync(resolve(destination, archive))) throw new Error('缺少发行包 ' + archive)
+    const args = ['publish', './' + archive, '--access', 'public', ...auth]
+    if (action === 'stage') {
+      npm(destination, ['stage', ...args])
+      return false
+    }
+    npm(destination, args)
+  }
   writeFileSync(
     receipt,
     JSON.stringify({ name: manifest.name, version: manifest.version, registry }) + '\n',
   )
+  return true
 }
 if (import.meta.main) {
   const action = process.argv[2]
   if (action === 'publish') {
-    await publishOnce(published, () => existsSync(receipt), uploadArchive)
-    console.log(manifest.name + '@' + manifest.version + ' 已公开 ' + versionUrl)
-  } else if (action === 'pack') await buildArchive()
-  else if (action === 'setup') {
-    mkdirSync(destination, { recursive: true })
-    writeFileSync(
-      resolve(destination, 'package.json'),
-      JSON.stringify({
-        private: true,
-        scripts: {
-          'pack:local': 'cd ../.. && node bin/package-npm.ts pack',
-          'publish:local': 'cd ../.. && node bin/package-npm.ts publish',
-        },
-      }),
+    const { values } = parseArgs({
+      args: process.argv.slice(3),
+      options: { archive: { type: 'boolean' } },
+    })
+    const result = await publishOnce(
+      published,
+      () => existsSync(receipt),
+      () => uploadArchive(values.archive === true),
     )
-  } else if (action === 'target') {
+    if (result === 'pending')
+      console.log(
+        manifest.name +
+          '@' +
+          manifest.version +
+          ' 已上传待批准。在交互终端运行 pnpm run publish:npm 完成 npm 验证。',
+      )
+    else console.log(manifest.name + '@' + manifest.version + ' 已公开 ' + versionUrl)
+  } else if (action === 'pack') await buildArchive()
+  else if (action === 'target') {
     if (process.argv[3] !== process.platform + '-' + process.arch)
       throw new Error('请在 ' + process.argv[3] + ' 主机上运行此 AOT 编译预设')
   } else throw new Error('请使用 build:npm 或 publish:npm')

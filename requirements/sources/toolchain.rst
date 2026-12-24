@@ -673,6 +673,10 @@ maker-ts 工具链需求基线
 
    公开复用的官方 CLI 和 MCP 方法必须集中注册请求与结果翻译。输入和输出按各自任务重排，压平复杂 JSON，去掉噪声并重写有干扰的提示，终端显示可读文本。各方法可以独立实现翻译。面向 AI 的操作引导必须保留。足够精简的提示沿用原文，冗长提示按终端输出惯例精简重写。
 
+   游戏工作区的 Git 忽略规则移除 .maker-mcp/，项目绑定配置应可随仓库追踪。
+
+   远端游戏工作区缺少本机绑定时仍能查询、安装运行时并完成单人场景验收。
+
    开发者能指定生成素材的保存位置。生成素材属于 TS 游戏工作区，不能误入产物区。源素材旁不留 .meta 等生成文件，最终编译阶段自动补齐、修复元数据，移除手动 meta 操作。
 
 .. interpretation:: 工作区负责选择调用方式
@@ -690,7 +694,9 @@ maker-ts 工具链需求基线
 
    已核对的发布文案、图标、宣传图与封面由项目配置保存，构建时保留平台分配的素材路径和地址。
 
-   首次绑定时已有的作者配置继续生效。init 从绑定资料补齐缺失的身份字段。明确确认的二维码发布选项保存在项目配置中，后续构建继续使用。项目诊断指向可修改的 JSON 文件。
+   首次绑定和复用绑定后，Git 均能发现 .maker-mcp/config.json。首次绑定时已有的作者配置继续生效。init 从绑定资料补齐缺失的身份字段。明确确认的二维码发布选项保存在项目配置中，后续构建继续使用。项目诊断指向可修改的 JSON 文件。
+
+   引擎管理和内存验收使用本机资源。Linux 远端也能独立准备验收所需资源。依赖平台身份的操作保留绑定检查。
 
    云端拒推说明中的请求头示例不代表鉴权失败。保留本地提交，允许查看绑定项目的云端差异，显式指定路径后才提交该路径的云端改动并继续交付本地产物。
 
@@ -701,9 +707,11 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-maker-workspace-commands, dsn-maker-cli-ci-workflow-1, dsn-lua-source-map
 
+   将引擎状态和安装操作按游戏根目录调度。Web 安装复用本机原生引擎的资源。缺少原生引擎时，从校验过的官方发行包只提取 Autoload 资源，从 Web 引擎资源清单取得字体。内存验收只读 Web 引擎和资源。
+
    本库 check、build、typecheck、dev、verify、preview 直接从顶层调用。UI 仅从 TSX 生成，反向测试不写源码。maker-ts init 创建游戏并管理项目绑定。官方动作使用明确清单，新增声明不会自动公开。沿用 Maker 的 doctor 入口一次返回内置版本、项目绑定和工程诊断。RuntimeStack 按本次运行的工程解析栈帧。验收与交互预览在输出日志、转发工作台消息和报告异常时共用这一映射。
 
-   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览和无头验收以 build-artifacts/ 作为引擎资源根目录，按该目录下 scripts/ 的相对路径启动，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
+   工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。移除模板和案例的 .maker-mcp 忽略项，构建内置库时移除上游保存绑定时写入的通配忽略规则。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览和无头验收以 build-artifacts/ 作为引擎资源根目录，按该目录下 scripts/ 的相对路径启动，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
 
    Maker 平台保留根目录 examples 和 schemas。脚手架将示例及配置 schema 放入 .maker/ 下同名目录，远端与本地使用同一份文件。统一工作区按 《工作区根目录与运行包边界》 组织。dev 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
 
@@ -722,13 +730,15 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-workspace-commands, dsn-scaffold-complete
 
+   bin/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。bin/validation.ts 解析清单，bin/validation-worker.ts 将资源装入内存文件系统。
+
    MakerCommand 按选定的动作读取声明，初始化由全局入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
 
    全局 bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。.maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理共用构建期封装的库。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand，提供上游操作声明和进程内函数。
 
    MakerConfiguration 由初始化、构建与绑定服务共用。复用 AssetConfig 的静态常量读取和 TypeScript 诊断。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
 
-   bin/maker-ts.ts 在最终构建调用 bin/maker-meta.ts 的纯 TS 实现。bin/build-maker.ts 保留官方写锁、素材登记和官方同步。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
+   bin/maker-ts.ts 在最终构建调用 bin/maker-meta.ts 的纯 TS 实现。bin/build-maker.ts 保留官方写锁、素材登记和官方同步。templates/game/.gitignore 与 test/games/.gitignore 允许 Git 追踪项目绑定。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
 
    bin/build-maker.ts 调整 Git 错误分类顺序并导出官方云端 Git 接口。MakerCommand 通过当前绑定执行诊断和显式路径提交。
 
@@ -739,9 +749,11 @@ maker-ts 工具链需求基线
 
    test/sdk.test.ts 验证包含 Authorization 示例的拒推、实际鉴权失败、云端差异查询、限定路径提交及失败阻断。
 
+   在无绑定的游戏目录执行 runtime status 和 Web 安装，验证缓存复用、单人场景断言及云服务的绑定边界。
+
    test/sdk.test.ts 按来源核对命令分组和未选中的上游操作，确认游戏内没有启动脚本和工具副本。test/sdk.test.ts 核对帮助中无额外的版本、状态和堆栈查询入口，单次诊断返回版本和绑定状态。test/compiler.test.ts 用真实编译产生的多模块映射核对一次调用中的实时消息、返回结果及异常，确认保留引擎帧且无需二次查询。
 
-   test/sdk.test.ts 在生成项目中逐项检查帮助和路由，核对素材读写、反馈、元数据、配置类型诊断、配置原文保留、提交前构建与技能示例。test/ui-transpiler.test.ts 验证初始化补齐、绑定复用与作者修改保留。test/tsx-events.test.ts 检查裁剪和转码时的元数据。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。验证工作台回调、构建失败阻断、预览日志映射和绑定范围。以固定身份、时间和随机值验证 UUID 编码，检查同名配置、路径引用和忽略规则。核对内置库移除解释器脚本和安装入口，并在本地验证模型归档解压。核对构建自动补齐、源目录无旁文件、重复构建保留 UUID、异常阻断、远端快进、冲突时停止推送和被拒后保留本地内容。核对逐命令选项、上游请求、指定素材落点、重复参考、越界拒绝、多层转义、多个内容块、帮助、错误及普通路径显示。验证短提示原文、长提示改写、确认条件、等待间隔、失败恢复及多处返回同一提示时的去重。
+   test/sdk.test.ts 验证 Git 能发现 .maker-mcp/config.json，在生成项目中逐项检查帮助和路由，核对素材读写、反馈、元数据、配置类型诊断、配置原文保留、提交前构建与技能示例。test/ui-transpiler.test.ts 验证初始化补齐、绑定复用与作者修改保留。test/tsx-events.test.ts 检查裁剪和转码时的元数据。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。验证工作台回调、构建失败阻断、预览日志映射和绑定范围。以固定身份、时间和随机值验证 UUID 编码，检查同名配置、路径引用和忽略规则。核对内置库移除解释器脚本和安装入口，并在本地验证模型归档解压。核对构建自动补齐、源目录无旁文件、重复构建保留 UUID、异常阻断、远端快进、冲突时停止推送和被拒后保留本地内容。核对逐命令选项、上游请求、指定素材落点、重复参考、越界拒绝、多层转义、多个内容块、帮助、错误及普通路径显示。验证短提示原文、长提示改写、确认条件、等待间隔、失败恢复及多处返回同一提示时的去重。
 
 .. design:: 分阶段路线图
    :id: dsn-maker-staged-roadmap-1
@@ -1557,39 +1569,39 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | 调整包管理工具 改为pnpm
+   maker-ts 工具仓库使用 pnpm。面向游戏开发者的示例和远端工作区指引使用 npm。
 
 .. source:: 移除 pnpm 旁路
    :id: req-pnpm-only
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | 移除pnpm的旁路 然后提交到main
+   工具仓库的维护命令统一由 pnpm 调用。
 
-.. interpretation:: 统一工具仓库与生成项目的包管理
+.. interpretation:: 区分工具仓库和游戏工作区的包管理
    :id: interpretation-pnpm
    :status: active
    :implements: req-pnpm, req-pnpm-only
 
-   工具仓库和新建游戏项目使用 pnpm 安装依赖和运行测试。游戏 CLI 操作直接调用全局 maker-ts。
+   工具仓库继续使用 pnpm。生成的 TS 游戏工作区使用 npm 安装依赖、运行测试和检查需求图，远端只需 Node.js 自带的 npm。游戏 CLI 操作直接调用全局 maker-ts。
 
-.. design:: 锁定 pnpm 版本和依赖
+.. design:: 按工作区交付依赖锁
    :id: dsn-pnpm
    :status: approved
    :implements: interpretation-pnpm
 
-   两份 package.json 固定同一 pnpm 版本，各自维护 pnpm-lock.yaml。通过 devEngines.packageManager 拦截 pnpm 命令。两份 pnpm-workspace.yaml 为 esbuild、tree-sitter 和 tree-sitter-rst 声明构建权限，工具仓库还需要 sharp。工具仓库 CI 使用冻结锁文件安装。
+   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏模板使用 package-lock.json 和 npm ci，模板指南、技能和示例使用 npm test、npm run。
 
-.. implementation:: 交付 pnpm 锁文件
+.. implementation:: 交付游戏工程的 npm 锁文件
    :id: impl-pnpm
    :status: approved
    :implements: dsn-pnpm
 
-   src/workspace/ProjectScaffolder.ts 将模板锁文件交付给独立项目。
+   src/workspace/ProjectScaffolder.ts 将模板 package-lock.json 交付给独立项目。AuthorProject 将它作为工程配置。
 
 .. verification:: 独立项目安装与检查
    :id: verification-pnpm
    :status: approved
    :implements: impl-pnpm, dsn-pnpm, req-pnpm
 
-   test/sdk.test.ts 核对生成清单和两份包管理器约束，在工具仓库和生成项目中使用 pnpm 冻结安装并运行检查和测试。
+   test/sdk.test.ts 核对两份工程清单、依赖锁和协作指南。在独立游戏工程执行 npm ci、npm test、需求图命令和 maker-ts 检查与构建。

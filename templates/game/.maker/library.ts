@@ -141,6 +141,7 @@ interface MakerLibrary {
     error?: string
   }
   previewInstallation(target: string): { install_state: string; executable?: string }
+  webRuntimeDirectory(): string
   runSkillValidation(
     target: string,
     options: ValidationOptions,

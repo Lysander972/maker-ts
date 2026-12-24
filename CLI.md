@@ -1,35 +1,35 @@
 # maker-ts CLI 功能与交互手册
 
-maker-ts 0.1.0 内置 TapTap Maker 0.0.48。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/sources/maker-commands.rst)。
+maker-ts 0.1.2 内置 TapTap Maker 0.0.48。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/sources/maker-commands.rst)。
 
 **在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
 
 ## 安装与使用
 
-`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。npm 发布后可用 `npm install -g maker-ts` 全局安装，运行 `maker-ts --help` 查看命令。也可直接运行 `npx maker-ts --help`，例如 `npx maker-ts init` 和 `npx maker-ts maker runtime status`。
+`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。可用 `npm install -g maker-ts` 全局安装，运行 `maker-ts --help` 查看命令。也可直接运行 `npx maker-ts --help`，例如 `npx maker-ts init` 和 `npx maker-ts maker runtime status`。
 
 ## 从空目录到试玩
 
-在新建的 Game 目录运行以下命令。项目测试使用 Node.js ≥ 24.11.1 和 pnpm 11.1.2，初始化需要 Git。
+在新建的 Game 目录运行以下命令。项目测试使用 Node.js ≥ 24.11.1 和 npm，初始化需要 Git。
 
 ```powershell
 maker-ts init
-pnpm install --frozen-lockfile
+npm ci
 maker-ts check
-pnpm test
+npm test
 maker-ts build
 maker-ts maker runtime status
 ```
 
-用 `maker-ts maker runtime install` 安装原生引擎。内存验收还需要 `maker-ts maker runtime install --target web` 安装的 Web 引擎。检查画面用 `maker-ts preview`，交互试玩用 `maker-ts maker runtime start`。仅在需要访问远端项目时登录和绑定。
+内存验收运行 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。Linux 远端也可直接运行 `maker-ts verify`。引擎安装和内存验收无需绑定。桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。检查画面用 `maker-ts preview`，交互试玩用 `maker-ts maker runtime start`。
 
 ## 追踪游戏需求
 
-新项目在游戏根目录执行 `pnpm install --frozen-lockfile` 后，按 `AGENTS.md` 的「从需求到验收」修改 `requirements/index.rst`。从入口示例开始，保留已有 ID，用 `:implements:` 关联上游条目。
+新项目在游戏根目录执行 `npm ci` 后，按 `AGENTS.md` 的「从需求到验收」修改 `requirements/index.rst`。从入口示例开始，保留已有 ID，用 `:implements:` 关联上游条目。
 
-- `pnpm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `requirements/ubproject.toml` 中关闭。
-- `pnpm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
-- 已有游戏接入新版模板时，保留现有 `requirements/index.rst`、源码与测试，合并模板的开发依赖、两条脚本和 `pnpm-workspace.yaml` 构建许可，补入 `requirements/ubproject.toml`，将 `/_build/` 加入 `.gitignore`。执行 `pnpm install` 更新锁文件，再检查需求关系。
+- `npm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `requirements/ubproject.toml` 中关闭。
+- `npm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
+- 已有游戏接入新版模板时，保留 `requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `requirements/ubproject.toml`，将 `/_build/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci` 安装。
 
 ## 绑定 TapTap Maker 项目
 
@@ -206,6 +206,6 @@ maker-ts maker dialogue --line "店主:欢迎！" --line "玩家:你好" --outpu
 
 ## 工程入口
 
-游戏工程的 `pnpm test` 运行 Node 测试，`pnpm run hooks:install` 在克隆后配置 Git 钩子。暂存树检查调用全局 `maker-ts check`。
+游戏工程的 `npm test` 运行 Node 测试，`npm run hooks:install` 在克隆后配置 Git 钩子。暂存树检查调用全局 `maker-ts check`。
 
 工具仓库的 [CLI 入口](bin/maker-ts.ts) 调用[项目命令](src/bootstrap/ProjectCommand.ts)及[官方操作](templates/game/.maker/maker.ts)。[项目绑定](templates/game/.maker/initialize.ts)、[监听](templates/game/.maker/dev.ts)、[图形预览](templates/game/.maker/runtime.ts)和[内存验收](bin/validation.ts)随全局工具运行。构建安装见 [README](README.md)。

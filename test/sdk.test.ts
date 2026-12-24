@@ -316,8 +316,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'config/assets.ts',
     'config/tsconfig.json',
     'package.json',
-    'pnpm-lock.yaml',
-    'pnpm-workspace.yaml',
+    'package-lock.json',
     'src/main.ts',
     'test/main.test.ts',
     'requirements/index.rst',
@@ -433,8 +432,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'resources.json',
     'i18n.json',
     'requirements/index.rst',
-    'pnpm run requirements:build',
-    'pnpm run requirements:audit',
+    'npm ci',
+    'npm test',
+    'npm run requirements:build',
+    'npm run requirements:audit',
     '_build/requirements/local/graph/output/index.html',
     'build-artifacts/',
     'maker-ts init',
@@ -474,13 +475,16 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     )
   }
   const manifest = JSON.parse(files.get('package.json')!)
-  for (const project of [JSON.parse(SdkSource.read('package.json')), manifest]) {
-    assert.deepEqual(project.devEngines.packageManager, {
-      name: 'pnpm',
-      version: '11.1.2',
-      onFail: 'error',
-    })
-  }
+  const tool = JSON.parse(SdkSource.read('package.json'))
+  assert.deepEqual(tool.devEngines.packageManager, {
+    name: 'pnpm',
+    version: '11.1.2',
+    onFail: 'error',
+  })
+  assert.equal(manifest.devEngines, undefined)
+  const lock = JSON.parse(files.get('package-lock.json')!)
+  assert.deepEqual(lock.packages[''].devDependencies, manifest.devDependencies)
+  assert.ok(!guide.includes('pnpm'))
   const config = JSON.parse(files.get('tsconfig.json')!)
   assert.equal(config.compilerOptions.strict, true)
   assert.equal(config.compilerOptions.rootDir, './src')
@@ -493,7 +497,6 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'requirements:build',
     'test',
   ])
-  const tool = JSON.parse(SdkSource.read('package.json'))
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
@@ -503,6 +506,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.devDependencies['typescript-to-lua'], undefined)
   assert.equal(manifest.devDependencies.typescript, '6.0.2')
   for (const [filepath, text] of files) {
+    if (filepath === 'package-lock.json') continue
     if (!['.ts', '.json'].some((ext) => filepath.endsWith(ext))) continue
     assert.equal(await prettier.check(text, { filepath, ...manifest.prettier }), true, filepath)
     if (!filepath.endsWith('.json'))
@@ -550,9 +554,10 @@ test('game skills resolve their references and use the TS workspace for each wor
         assert.ok(files.has(posix.join(posix.dirname(path), link)), path + ' -> ' + link)
     }
     for (const legacy of [
-      'pnpm run maker',
-      'pnpm run build -- --reinit',
-      'pnpm run import -- ',
+      'pnpm ',
+      'npm run maker',
+      'npm run build -- --reinit',
+      'npm run import -- ',
       'maker.json.cli',
       'maker_status_lite',
       'git -C build-artifacts',
@@ -1495,6 +1500,8 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   const version = JSON.parse(SdkSource.read('package.json')).dependencies['@taptap/maker']
   for (const item of ['Maker ' + version, '未绑定', cwd, '构建可用'])
     assert.ok(diagnosis.includes(item), diagnosis)
+  assert.ok(invoke(['runtime', 'status']).includes('Web 引擎'))
+  assert.ok(!existsSync(join(cwd, '.maker-mcp/config.json')))
   assert.ok(!existsSync(join(cwd, '.github/workflows/check.yml')))
   assert.ok(invoke(['ui', 'capabilities'], 2).includes('未知命令'))
   assert.ok(invoke(['init'], 2).includes('未知命令'))
@@ -1868,6 +1875,12 @@ test('zero argument init creates one repository, checks game sources and regener
     .split('\n')
     .map((p) => p.replaceAll('\r', ''))
   assert.deepEqual(paths.sort(), [...files.keys()].sort())
+  mkdirSync(join(cwd, '.maker-mcp'))
+  writeFileSync(join(cwd, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'example' }))
+  assert.equal(
+    run('git', 'ls-files', '--others', '--exclude-standard', '--', '.maker-mcp'),
+    '.maker-mcp/config.json',
+  )
   const gameTests = execFileSync(
     process.execPath,
     ['--import=tsx', '--test', '--test-reporter=tap', 'test/main.test.ts'],

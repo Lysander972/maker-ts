@@ -1,5 +1,66 @@
-import { existsSync, readdirSync, realpathSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+
+/**
+ * @need implementation: impl-maker-workspace-commands
+ * @need implementation: impl-case-run
+ */
+export async function installValidationResources(
+  root: string,
+  signal: AbortSignal,
+  engineCdn: string,
+  download: (
+    url: string,
+    path: string,
+    options: { signal: AbortSignal; expectedSize: number },
+  ) => Promise<unknown>,
+  assetName: (file: FontAsset) => string,
+  extract: (directory: string) => Promise<void>,
+) {
+  const target = join(root, 'validation')
+  if (existsSync(target)) return
+  const staging = join(root, 'validation-install')
+  const fonts = join(staging, 'Res/Fonts')
+  mkdirSync(fonts, { recursive: true })
+  try {
+    await extract(staging)
+    for (const name of ['CoreData.pak', 'Data.pak', 'Res.pak'])
+      if (!existsSync(join(staging, 'Autoload', name))) throw new Error('引擎发行包缺少 ' + name)
+    const cdn = new URL('../engine-res/', engineCdn + '/')
+    const stable = await resourceManifest('stable.json', cdn, signal)
+    const manifest = await resourceManifest(
+      stable.version + '/manifest-' + stable.client + '.json',
+      cdn,
+      signal,
+    )
+    const font = manifest.files.find(
+      (file: FontAsset) => file.fs_path === 'Fonts/MiSans-Regular.ttf',
+    )
+    if (!font) throw new Error('Web 引擎清单缺少 MiSans-Regular.ttf')
+    await download(cdn + 'assets/' + assetName(font), join(fonts, 'MiSans-Regular.ttf'), {
+      signal,
+      expectedSize: font.size,
+    })
+    renameSync(staging, target)
+  } catch (error) {
+    rmSync(staging, { recursive: true, force: true })
+    throw error
+  }
+}
+
+interface FontAsset {
+  fs_path: string
+  size: number
+  uuid: string
+  hash: string
+  ext: string
+}
+
+async function resourceManifest(path: string, cdn: URL, signal: AbortSignal) {
+  const response = await fetch(cdn + path, { signal })
+  if (!response.ok) throw new Error('下载 Web 引擎资源清单失败 HTTP ' + response.status)
+  return response.json()
+}
 
 /**
  * 路由只接受索引内的编码路径，文件来自当前工程的脚本、资源和引擎配置。

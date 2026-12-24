@@ -1,6 +1,6 @@
 # 新建、绑定或恢复
 
-在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。在 TS 游戏工作区根目录操作。首次缺少依赖时运行 pnpm install --frozen-lockfile。首次连接且本机缺少登录信息时，通过标准输入向 maker-ts maker login --pat-stdin 提供 PAT。用 maker-ts maker apps 查看已有项目。已有绑定运行 maker-ts init 即可复用或按记录的 appId 恢复。
+在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。在 TS 游戏工作区根目录操作。首次缺少依赖时运行 npm ci。首次连接且本机缺少登录信息时，通过标准输入向 maker-ts maker login --pat-stdin 提供 PAT。用 maker-ts maker apps 查看已有项目。已有绑定运行 maker-ts init 即可复用或按记录的 appId 恢复。
 
     maker-ts init --app-id "<项目 ID>"
     maker-ts init --create --name "<游戏名>"

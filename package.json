@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "private": true,
   "devEngines": {
     "packageManager": {
@@ -19,7 +19,7 @@
   "scripts": {
     "postinstall": "node bin/build-maker.ts && node --import=tsx bin/prepare-games.ts",
     "games:prepare": "node --import=tsx bin/prepare-games.ts",
-    "build:npm": "node bin/package-npm.ts setup && cd _build/npm && npm run pack:local",
+    "build:npm": "node bin/package-npm.ts pack",
     "build:aot": "node bin/build-maker.ts && bun compile bin/maker-ts.ts --loader .bundle:js --root . --asset bin/validation-worker.ts --asset templates/game --asset GLOSSARY.toml --asset .githooks/check-index.ts --asset src/compiler/AssetOptions.d.ts --asset src/sdk/facts --asset src/sdk/maker-facts.ts --asset src/sdk/maker-sdk.lock.json --asset src/sdk/MakerApiFacts.ts --asset src/sdk/TypeScriptDeclarationSerializer.ts --asset src/sdk/ApiReference.ts --asset node_modules/typescript/lib --asset node_modules/typescript-to-lua/dist/lualib/universal --outfile _build/maker-ts",
     "format": "prettier --write",
     "check": "node bin/maker-ts.ts check",
@@ -39,7 +39,7 @@
     "build:aot:windows": "node bin/package-npm.ts target win32-x64 && pnpm run build:aot",
     "build:aot:linux": "node bin/package-npm.ts target linux-x64 && pnpm run build:aot",
     "build:aot:macos": "node bin/package-npm.ts target darwin-arm64 && pnpm run build:aot",
-    "publish:npm": "node bin/package-npm.ts setup && cd _build/npm && npm run publish:local"
+    "publish:npm": "node bin/package-npm.ts publish"
   },
   "dependencies": {
     "@ast-grep/napi": "0.45.3",
@@ -69,6 +69,7 @@
     "bundle-require": "5.1.0",
     "esbuild": "0.28.1",
     "luaparse": "0.3.1",
+    "npm": "11.19.0",
     "pngjs": "7.0.0",
     "typescript": "6.0.2",
     "typescript-to-lua": "1.37.5",

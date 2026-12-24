@@ -19,6 +19,12 @@ if (
 const cloudBlocked =
   'case"cloud_workspace_blocked":return "云端工作区有未提交改动。用 maker-ts maker doctor --cloud-diff <路径> 查看差异。保留所需内容后，用 maker-ts maker submit --commit-cloud <路径> 提交该路径的云端改动并按官方流程同步，冲突时手动解决。";'
 const patches: [string, string, string][] = [
+  // 游戏仓库跟踪 .maker-mcp/config.json，保存绑定时保留写入配置，移除上游的通配忽略规则。
+  [
+    ',fs.writeFileSync(path.join(getProjectConfigDir(projectRoot),".gitignore")',
+    '}function getProjectMarkerDirName()',
+    '',
+  ],
   // 去掉独立应用启动、信号处理和默认 stdio 服务。
   ['installCrashLogging();async function main()', 'function installCrashLogging()', ''],
 
@@ -84,6 +90,41 @@ const patches: [string, string, string][] = [
     'case"cloud_workspace_blocked":return"本地提交已经保留',
     'case"merge_conflict":return',
     cloudBlocked,
+  ],
+  // 引擎安装与状态查询只使用本机目录和安装锁。其余预览动作沿用官方绑定检查。
+  [
+    'function previewProject(targetDir){',
+    'if(!targetDir||!path35.isAbsolute(targetDir))',
+    'function previewProject(targetDir,requireBinding=true){',
+  ],
+  [
+    'if(!fs29.statSync(project).isDirectory()||!loadProjectConfig(project))',
+    'throw new Error("Preview requires a bound Maker project',
+    'if(!fs29.statSync(project).isDirectory()||(requireBinding&&!loadProjectConfig(project)))',
+  ],
+  [
+    'let project=previewProject(typeof options3.target_dir=="string"?options3.target_dir:"");',
+    'if(action==="ui")result=await handlePreviewUiCommand',
+    'let project=previewProject(options3.target_dir,action!=="status"&&action!=="install");',
+  ],
+  // 无头运行需要 Autoload 中的 UI 库。复用官方安装器的下载、摘要校验及解压流程。
+  [
+    'let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);',
+    'return{ok:!0,protocol_version:1,project_realpath:project,target:"web",install_state:',
+    `let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);
+    if(!previewInstallation(project).executable)
+      await installValidationResources(webRuntime.directory,controller.signal,WEB_RUNTIME_ENGINE_CDN,
+        downloadToFile,engineAssetFileName,async directory=>{
+          const release=await fetchRuntimeRelease(controller.signal,"windows");
+          const archive=await downloadRuntimeArchive(release,"win32",directory,controller.signal,{onOutput,onProgress});
+          await extractRuntimeArchive(archive.archivePath,directory,controller.signal,false,true);
+          fs47.unlinkSync(archive.archivePath);
+        });`,
+  ],
+  [
+    'async function fetchRuntimeRelease(signal){let platform=',
+    'if(!platform)return;',
+    'async function fetchRuntimeRelease(signal,platform=process.platform==="darwin"?"macos":process.platform==="win32"?"windows":void 0){',
   ],
   // 已编译产物直接交给引擎，移除独立生成器、预览准备脚本及其调用入口。
   [
@@ -441,6 +482,25 @@ for (const [start, end, replacement] of patches) {
   code = code.slice(0, from) + replacement + code.slice(to)
 }
 
+// 提取上游下载段，让桌面安装和 Web 验收资源共用缓存检查、断点续传及 SHA-256 校验。
+const downloadStart = code.indexOf(
+  'fs47.mkdirSync(downloadsDir,{recursive:!0,mode:448});let archiveName=',
+)
+const downloadEnd = code.indexOf(
+  'let staging=path54.join(directory3,"runtime-"+randomUUID12());',
+  downloadStart,
+)
+if (downloadStart < 0 || downloadEnd < 0) throw new Error('Maker 安装包下载入口缺失')
+const download = code.slice(downloadStart, downloadEnd)
+code =
+  code.slice(0, downloadStart) +
+  'const {archivePath,archiveSha256}=await downloadRuntimeArchive(release,platform,downloadsDir,signal,callbacks,emit2);' +
+  code.slice(downloadEnd) +
+  `\nasync function downloadRuntimeArchive(release,platform,downloadsDir,signal,callbacks,emit2){
+    ${download.replace('emit2("download"', 'emit2?.("download"')}
+    return {archivePath,archiveSha256}
+  }\n`
+
 // 绑定、Git 和配置使用同一根目录。运行时仅从编译目录检索资源。
 code = code
   .replace('isOwnGitRoot(target)&&hasGitHead(target)', 'isOwnGitRoot(target)')
@@ -473,7 +533,9 @@ for (const [sourcePath, outputPath] of workspacePaths) {
   if (!code.includes(sourcePath)) throw new Error('Maker 路径补丁位置缺失 ' + sourcePath)
   code = code.replace(sourcePath, outputPath)
 }
-code += '\nimport {workspaceWebFiles,workspacePlayer} from "./maker-web.ts";\n'
+code +=
+  '\nimport {workspaceWebFiles,workspacePlayer,installValidationResources} from "./maker-web.ts";\n'
+code += 'export {webRuntimeDirectory};\n'
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
 code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
 code = code
@@ -567,11 +629,11 @@ const assetPatches: [string, string][] = [
   ],
   [
     'async function extractRuntimeArchive(archivePath,staging,signal){',
-    'async function extractRuntimeArchive(archivePath,staging,signal,model=false){',
+    'async function extractRuntimeArchive(archivePath,staging,signal,model=false,resources=false){',
   ],
   [
     'for await(let entry of zipFile.eachEntry()){if(signal?.aborted)',
-    'for await(let entry of zipFile.eachEntry()){if(model&&entry.fileName.endsWith(".meta"))continue;if(signal?.aborted)',
+    'for await(let entry of zipFile.eachEntry()){if(resources&&!(entry.fileName.startsWith("Autoload/")&&entry.fileName.endsWith(".pak")))continue;if(model&&entry.fileName.endsWith(".meta"))continue;if(signal?.aborted)',
   ],
 ]
 for (const [start, replacement] of assetPatches) {

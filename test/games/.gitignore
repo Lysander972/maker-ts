@@ -24,8 +24,7 @@
 */docs
 */.maker/examples
 */package.json
-*/pnpm-lock.yaml
-*/pnpm-workspace.yaml
+*/package-lock.json
 */requirements/ubproject.toml
 */_build/
 */tsconfig.node.json
@@ -34,4 +33,3 @@
 !*/build-artifacts/assets/
 */maker.json
 */.maker/schemas
-*/.maker-mcp/

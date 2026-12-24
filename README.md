@@ -12,7 +12,7 @@ AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存�
 
 ## 安装与使用
 
-`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。npm 发布后可在终端中全局安装一次，所有游戏共用同一个 CLI。
+`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。在终端中全局安装一次，所有游戏共用同一个 CLI。
 
 ```powershell
 npm install -g maker-ts
@@ -21,7 +21,7 @@ maker-ts --help
 
 也可以直接运行 `npx maker-ts --help`。例如，在空的游戏仓库 `Game/` 里运行 `npx maker-ts init` 创建项目，再用 `npx maker-ts build` 构建。下文的 `maker-ts` 命令都可以加上 `npx` 前缀。
 
-初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和 pnpm 11.1.2。
+初始化需要 Git。游戏工程使用 Node.js 24.11.1 或更高版本和随附的 npm。在新项目根目录运行 `npm ci` 安装锁定依赖，再运行 `npm test` 验证入口。
 
 ## 合规说明
 
@@ -36,7 +36,7 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。请在游戏项目根目录按需安装。
 
 - 本地试玩前，用 `maker-ts maker runtime install` 安装原生引擎。
-- 运行 `maker-ts verify` 前，还需用 `maker-ts maker runtime install --target web` 安装 Web 引擎。
+- 运行 `maker-ts verify` 前，用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。内存验收无需桌面引擎和项目绑定。
 
 ## 为什么让 AI 用 TypeScript 开发
 
@@ -132,7 +132,7 @@ Source Map 将每个已记录的脚本位置换回源码文件、行、列，方
 
 ## 快速开始
 
-需要 Node.js 24.11.1 或更高版本、pnpm 11.1.2 和 Git。
+需要 Node.js 24.11.1 或更高版本、npm 和 Git。
 
 运行 `npm install -g maker-ts` 后，在游戏仓库的上级目录创建 `Game`。
 
@@ -140,14 +140,14 @@ Source Map 将每个已记录的脚本位置换回源码文件、行、列，方
 New-Item -ItemType Directory -Path Game
 Set-Location Game
 maker-ts init
-pnpm install --frozen-lockfile
+npm ci
 maker-ts check
-pnpm test
+npm test
 ```
 
 检查和入口测试通过后，用 AI 编程工具打开 `Game`，描述你想实现的第一个玩法。项目已包含 Maker API 手册、类型声明和可运行的测试示例。
 
-例如，告诉 AI「连吃三颗星星加 10 分，碰到障碍就中断连击」。AI 会在 `requirements/index.rst` 记录计分与中断条件，关联实现和测试。想看每条规则对应的代码和验收条件时，在游戏根目录运行 `pnpm run requirements:build`，打开 `_build/requirements/local/graph/output/index.html`。
+例如，告诉 AI「连吃三颗星星加 10 分，碰到障碍就中断连击」。AI 会在 `requirements/index.rst` 记录计分与中断条件，关联实现和测试。想看每条规则对应的代码和验收条件时，在游戏根目录运行 `npm run requirements:build`，打开 `_build/requirements/local/graph/output/index.html`。
 
 ## 游戏项目命令
 
@@ -166,7 +166,7 @@ pnpm test
 | `maker-ts dev`       | 修改源码或资源后自动重建                                     |
 | `maker-ts preview`   | 在本地运行游戏并截图                                         |
 | `maker-ts verify`    | 在内存中编译并运行无头验收，默认运行 120 帧                  |
-| `pnpm test`          | 运行 `test/` 下的测试                                        |
+| `npm test`          | 运行 `test/` 下的测试                                        |
 | `maker-ts sync-sdk`  | 从与游戏版本锁一致的全局 SDK 快照重新生成类型声明和 API 手册 |
 
 ## 按运行 ID 排查调用栈
@@ -197,7 +197,7 @@ pnpm test
 | Linux x64   | `pnpm run build:aot:linux`   |
 | macOS arm64 | `pnpm run build:aot:macos`   |
 
-在完整仓库运行 `pnpm run build:npm`，一次生成 Windows x64、Linux x64、macOS arm64 三个系统的入口，打成一个 maker-ts 包。npm 版使用 Node.js 24.11.1 或更高版本，按平台安装原生依赖。手动执行 `pnpm run publish:npm` 即可自动查重、构建并发布到 npm 官方仓库。用 `npm view maker-ts version --registry=https://registry.npmjs.org/` 核对发布版本。
+在完整仓库运行 `pnpm run build:npm`，一次生成 Windows x64、Linux x64、macOS arm64 三个系统的入口，打成一个 maker-ts 包，随包附上本文件的公开部分。npm 版使用 Node.js 24.11.1 或更高版本，按平台安装原生依赖。执行 `pnpm run publish:npm` 自动查重、构建并发布。后台使用普通 npm 登录时先上传待批准包，再在交互终端运行同一命令批准。复用已检查的当前版本压缩包时使用 `pnpm run publish:npm --archive`。用 `npm view maker-ts version --registry=https://registry.npmjs.org/` 核对发布版本。
 
 ## SDK 参考
 

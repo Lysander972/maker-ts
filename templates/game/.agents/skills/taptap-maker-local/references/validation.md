@@ -1,8 +1,8 @@
 # 验证游戏行为
 
-内存验收使用原生引擎资源包和 Web 引擎。缺少时分别运行 maker-ts maker runtime install 和 maker-ts maker runtime install --target web。
+首次内存验收运行 maker-ts maker runtime install --target web，安装 Web 引擎和验收资源。引擎查询、安装和内存验收无需项目绑定。桌面试玩用 maker-ts maker runtime install 安装原生引擎。
 
-在 requirements/index.rst 选取可观察条件。在 src/ 的 TS 逻辑或验收入口中，仅当满足条件时输出对应标记。覆盖成功和失败分支，用 pnpm test 检查规则，再从根目录运行以下命令，替换具体标记。
+在 requirements/index.rst 选取可观察条件。在 src/ 的 TS 逻辑或验收入口中，仅当满足条件时输出对应标记。覆盖成功和失败分支，用 npm test 检查规则，再从根目录运行以下命令，替换具体标记。
 
     maker-ts verify --case purchase --expect <成功标记> --json
 

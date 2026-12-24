@@ -5,7 +5,14 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
-import { manifest, platforms, archive, publishOnce } from '../bin/package-npm.ts'
+import {
+  manifest,
+  platforms,
+  archive,
+  npmReadme,
+  publishOnce,
+  releaseAction,
+} from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
@@ -251,6 +258,29 @@ test('the selectable Source Map frames point to the displayed blocks source line
 /**
  * @need verification: verification-npm-publish
  */
+test('npm chooses a single operation for the current version and terminal', async () => {
+  assert.equal(releaseAction(false, true, false), 'publish')
+  assert.equal(releaseAction(true, false, false), 'publish')
+  assert.equal(releaseAction(false, false, false), 'stage')
+  assert.equal(releaseAction(false, false, true), 'pending')
+  assert.equal(releaseAction(false, true, true), 'pending')
+  assert.equal(releaseAction(true, false, true), 'approve')
+  let checks = 0
+  const result = await publishOnce(
+    async () => {
+      checks++
+      return false
+    },
+    () => false,
+    async () => false,
+  )
+  assert.equal(result, 'pending')
+  assert.equal(checks, 1)
+})
+
+/**
+ * @need verification: verification-npm-publish
+ */
 test('npm repeats only the registry lookup after an accepted upload', async () => {
   let uploads = 0
   let visible = false
@@ -260,6 +290,7 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
       () => uploads > 0,
       async () => {
         uploads++
+        return true
       },
     )
   await assert.rejects(run(), {
@@ -283,6 +314,7 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
     () => false,
     async () => {
       uploads++
+      return true
     },
   )
   assert.equal(uploads, 1)
@@ -298,6 +330,7 @@ test('npm publishes one global CLI with three compiled targets', () => {
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')
   assert.deepEqual(manifest.bin, { 'maker-ts': 'npm-cli.mjs' })
   for (const file of [
+    'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
     'templates/game',
@@ -308,17 +341,21 @@ test('npm publishes one global CLI with three compiled targets', () => {
     'THIRD_PARTY_NOTICES.md',
   ])
     assert.ok(manifest.files.includes(file))
-  for (const text of [
+  const readme = npmReadme()
+  const logo = 'https://lysander972.github.io/maker-ts/maker-ts.svg'
+  assert.ok(readme.includes('src="' + logo + '"'))
+  assert.equal(
+    readme.replace(logo, 'docs/maker-ts.svg'),
     publicReadme(readFileSync('README.md', 'utf8')),
-    readFileSync('CLI.md', 'utf8'),
-  ]) {
+  )
+  for (const text of [readme, readFileSync('CLI.md', 'utf8')]) {
     assert.ok(text.includes('npm install -g ' + manifest.name))
     assert.ok(text.includes('npx ' + manifest.name + ' --help'))
   }
   assert.ok(!assets.includes('.github/workflows/npm.yml'))
   assert.equal(
     JSON.parse(readFileSync('package.json', 'utf8')).scripts['publish:npm'],
-    'node bin/package-npm.ts setup && cd _build/npm && npm run publish:local',
+    'node bin/package-npm.ts publish',
   )
 })
 
