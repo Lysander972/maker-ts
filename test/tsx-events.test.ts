@@ -891,6 +891,10 @@ test('editor completes both sides, infers callback types and renames the same ev
 test('游戏仓库约束未引用的文件、脚本入口和打包目录，保持配置原文', async (t) => {
   const { root, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
+  mkdirSync(join(root, '.maker-ts/node_modules'), { recursive: true })
+  writeFileSync(join(root, '.maker-ts/node_modules/.package-lock.json'), '{}')
+  mkdirSync(join(root, 'tools/node_modules'), { recursive: true })
+  writeFileSync(join(root, 'tools/node_modules/.package-lock.json'), '{}')
   const project = join(root, '.project/project.json')
   const settings = join(root, '.project/settings.json')
   for (const [path, expected] of [

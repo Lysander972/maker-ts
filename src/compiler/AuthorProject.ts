@@ -105,20 +105,10 @@ export class AuthorProject {
       const file: string = dir + entry.name
       if (entry.isDirectory()) {
         if (
-          [
-            'node_modules',
-            '.git',
-            '.tmp',
-            '.maker',
-            '.agents',
-            '.githooks',
-            '.maker-mcp',
-            'build-artifacts',
-            '_build',
-            'docs',
-            'dist',
-            'logs',
-          ].includes(file)
+          entry.name === 'node_modules' ||
+          entry.name === '.git' ||
+          (entry.name.startsWith('.') && file !== '.project') ||
+          ['build-artifacts', '_build', 'docs', 'dist', 'logs'].includes(file)
         )
           continue
         this.checkDirectory(file + '/')

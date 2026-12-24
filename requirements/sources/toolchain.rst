@@ -48,21 +48,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-build-artifact-agents
 
-   .project/ 下 project、settings、i18n、resources 的 JSON 引用 .maker/schemas/ 下同名 schema。检查和构建共用校验及目录规则。入口定位 build-artifacts/scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 build-artifacts/scripts/ 与 build-artifacts/assets/。
+   .project/ 下 project、settings、i18n、resources 的 JSON 引用 .maker/schemas/ 下同名 schema。检查和构建共用校验及目录规则。目录规则跳过任意深度的 node_modules、.git，以及除 .project 以外的隐藏目录，不把依赖锁和工具缓存判为游戏资产。入口定位 build-artifacts/scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 build-artifacts/scripts/ 与 build-artifacts/assets/。
 
 .. implementation:: 根目录配置和产物检查
    :id: impl-build-artifact-agents
    :status: active
    :implements: design-build-artifact-agents
 
-   MakerConfiguration 读取 JSON，AuthorProject 约束输入，BuildCommand 写入脚本和处理后的资源。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
+   MakerConfiguration 读取 JSON，AuthorProject 约束输入，按目录名跳过 node_modules 与隐藏工具目录。BuildCommand 写入脚本和处理后的资源。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
 
 .. verification:: 验证统一工作区
    :id: verification-build-artifact-agents
    :status: active
    :implements: impl-build-artifact-agents
 
-   验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。
+   验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对隐藏工具目录和嵌套 node_modules 中的 .package-lock.json 不报告 MKASSET，根目录误放的资产仍报告。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry
