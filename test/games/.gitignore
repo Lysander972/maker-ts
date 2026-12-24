@@ -8,13 +8,11 @@
 */.maker/asset-report.json
 */.maker/asset-cache/
 */.maker/ui-references/
-*/.maker/build-artifacts.bundle
 */.agents
 */.github
 */.githooks
 */.gitattributes
 */.gitignore
-*/.gitmodules
 */AGENTS.md
 */GLOSSARY.toml
 */bin
@@ -26,9 +24,5 @@
 */tsconfig.node.json
 */build-artifacts/
 */maker.json
-*/.project/
-*/config/project.ts
-*/config/settings.ts
-*/config/resources.ts
-*/config/i18n.ts
-*/config/MakerOptions.d.ts
+*/schemas
+*/.maker-mcp/

@@ -105,7 +105,7 @@ export class StaticResources {
   /**
    * @need implementation: impl-asset-build
    */
-  private readonly submission: readonly string[]
+
   private readonly root: string
   /**
    * @throws {ResourceError} 重复注册或资源越界。
@@ -117,10 +117,6 @@ export class StaticResources {
     this.configuration = new MakerConfiguration(this.root)
     this.paths = this.scan(resolve(this.root, 'assets')).sort()
     this.build = new AssetBuild(this.root, this.paths, this.configuration.keep)
-    // 提审资料位于游戏根目录，keep 以 assets/ 为基准。原图随发布配置交付。
-    this.submission = this.scan(resolve(this.root, 'submission')).filter((file: string): boolean =>
-      this.build.kept('../submission/' + file),
-    )
     const pages: string[] = project.inputs(true).sort()
     this.checkOutputs(pages)
     this.tree = this.indexAssets(this.paths, '', '    ')
@@ -622,13 +618,8 @@ export class StaticResources {
   private obsolete(targets: ReadonlySet<string>): string[] {
     const root: string = this.project.target
     const stale: string[] = []
-    for (const folder of ['scripts', 'assets', '.project/submission'])
+    for (const folder of ['scripts', 'assets'])
       stale.push(...this.collectStale(resolve(root, folder), targets))
-    for (const name of MakerConfiguration.voices) {
-      const file: string = resolve(root, '.project', name)
-      for (const path of [file, file + '.meta'])
-        if (!targets.has(path) && existsSync(path)) stale.push(path)
-    }
     return stale
   }
 
@@ -650,17 +641,6 @@ export class StaticResources {
     const root: string = this.project.target
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
-    for (const [name, contents] of this.configuration.documents(this.build.groups))
-      files.set(resolve(root, '.project', name), (): Buffer => Buffer.from(contents))
-    for (const name of MakerConfiguration.voices) {
-      const source: string = resolve(this.root, '.project', name)
-      if (existsSync(source))
-        files.set(resolve(root, '.project', name), (): Buffer => readFileSync(source))
-    }
-    for (const file of this.submission)
-      files.set(resolve(root, '.project/submission', file), (): Buffer =>
-        readFileSync(resolve(this.root, 'submission', file)),
-      )
     for (const [source, path] of this.build.outputs)
       files.set(resolve(root, 'assets', path), (): Buffer => readFileSync(this.build.input(source)))
     const targets: Set<string> = new Set([resolve(root, 'scripts/.luarc.json')])

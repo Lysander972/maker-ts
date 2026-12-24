@@ -42,7 +42,7 @@
 
 ## 工具仓库维护
 
-处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。所有项目操作都用 `maker-ts`。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、生成配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
+处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。所有项目操作都用 `maker-ts`。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
 
 ### maker-ts 公开展示
 
@@ -54,7 +54,7 @@
 
 ### 工具与检查
 
-- Windows x64 本机打包依次运行 `pnpm run build:aot`、`pnpm run test:aot` 和 `pnpm run build:npm`。闭源程序和压缩包只留在 `_build/`，禁止同步到公开仓库。公开分支保留手动 npm 工作流，当前不提供发布包，不触发发布。
+- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。随后运行 `pnpm run test:aot` 和 `pnpm run build:npm`。将同版本的三个平台压缩包和一个主包汇集到发布机的 `_build/npm/`，经明确发布授权后运行 `pnpm run publish:npm`。先发平台包再发主包。闭源程序和压缩包只留在 `_build/`，不进公开仓库或 CI。
 
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `architecture/model.c4` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
 - 检查独立游戏工程时，使用 `maker-ts check --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。

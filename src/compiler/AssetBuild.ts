@@ -101,11 +101,6 @@ export class AssetBuild {
   public get outputs(): ReadonlyMap<string, string> {
     return this.targets
   }
-  public get groups(): readonly string[] {
-    return this.config.prune.enabled
-      ? ['scripts/**', 'assets/ui/**/*.ui.json', ...this.targets.values()]
-      : ['**']
-  }
   /** @fallback 单独编译或导回页面时尚未规划转换，使用作者路径。 */
   public target(file: string): string {
     return Option.getOrElse(Option.fromUndefinedOr(this.targets.get(file)), (): string => file)

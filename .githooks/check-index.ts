@@ -18,9 +18,18 @@ class StagedTree {
       .split('\0')
       .filter(
         (path) =>
-          ['src/', 'bin/', 'test/', 'templates/game/', '.githooks/', '.maker/', 'assets/'].some(
-            (prefix) => path.startsWith(prefix),
-          ) ||
+          [
+            'src/',
+            'bin/',
+            'test/',
+            'templates/game/',
+            '.githooks/',
+            '.maker/',
+            'assets/',
+            '.project/',
+            'schemas/',
+            'config/',
+          ].some((prefix) => path.startsWith(prefix)) ||
           ['package.json', 'tsconfig.json', 'tsconfig.node.json'].includes(path) ||
           ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx'].some((extension) =>
             path.toLowerCase().endsWith(extension),

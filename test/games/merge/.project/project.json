@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "project_id": "m_prxh",
+  "author": {
+    "id": "1885270733"
+  },
+  "entry": "build-artifacts/scripts/main.lua",
+  "version": "1.0.0",
+  "taptap_publish": {
+    "title": "数字合成 2048",
+    "description": "",
+    "category": "casual",
+    "screen_orientation": "landscape",
+    "collection_type": "sce",
+    "trial_note": "",
+    "app_platforms": "1,2",
+    "app_id": 1180262,
+    "developer_id": 582807,
+    "miniapp_id": "tapmcmpxdcpobqum4c"
+  },
+  "assets": {
+    "icon": "",
+    "screenshots": [],
+    "promotional_image": ""
+  }
+}

@@ -2,11 +2,11 @@
 
 maker-ts 0.1.0 内置 TapTap Maker 0.0.47。所有游戏共享 PATH 中的 **maker-ts**。本库命令直接跟在它后面，筛选后的 28 项官方操作使用 **maker-ts maker**。展示和隐藏依据见[逐项清单](requirements/maker-commands.rst)。
 
-**在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、转换配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
+**在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
 
 ## 安装与使用
 
-Windows x64 的 `maker-ts` npm 包尚未发布。发布后可用 `npm install -g maker-ts` 全局安装，运行 `maker-ts --help` 查看命令。也可直接运行 `npx maker-ts --help`，例如 `npx maker-ts init` 和 `npx maker-ts maker runtime status`。
+`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。npm 发布后可用 `npm install -g maker-ts` 全局安装，运行 `maker-ts --help` 查看命令。也可直接运行 `npx maker-ts --help`，例如 `npx maker-ts init` 和 `npx maker-ts maker runtime status`。
 
 ## 从空目录到试玩
 
@@ -54,30 +54,32 @@ maker-ts maker doctor
 
 ## 编辑游戏配置
 
-`maker-ts init` 在 `config/` 中准备可编辑的 TS 常量。已有游戏在根目录执行同一命令即可补齐文件。绑定时导入平台资料，保留作者修改。保留类型导入和常量的类型标注，只填写静态数据。编辑器按 `MakerOptions.d.ts` 补全字段，`maker-ts check`、`typecheck` 和 `build` 都检查类型。构建成功后，maker-ts 用这些配置重新生成对应的 Maker JSON。
+游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-| 编辑位置              | 用途                                                                       |
-| --------------------- | -------------------------------------------------------------------------- |
-| `config/project.ts`   | 版本、项目资料、发布标题、分类和屏幕方向。项目、作者和发布 ID 由平台分配。 |
-| `config/settings.ts`  | 引擎资源、构建、运行和多人设置。                                           |
-| `config/i18n.ts`      | 源语言、目标语言与文本提取规则。                                           |
-| `config/resources.ts` | 附加资源组和预加载组名。构建自动生成 default 组。                          |
-| `config/assets.ts`    | 资源保留、裁剪和图片编码。                                                 |
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
 
-例如把 `config/settings.ts` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。命令选项只影响当次请求。
+| 编辑位置                  | 用途                                                                       |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `.project/project.json`   | 版本、项目资料、发布标题、分类和屏幕方向。项目、作者和发布 ID 由平台分配。 |
+| `.project/settings.json`  | 引擎资源、构建、运行和多人设置。                                           |
+| `.project/i18n.json`      | 源语言、目标语言与文本提取规则。                                           |
+| `.project/resources.json` | 附加资源组和预加载组名。default 组按检索目录匹配。                         |
+| `config/assets.ts`        | 资源保留、裁剪和图片编码。                                                 |
+
+例如把 `.project/settings.json` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。命令选项只影响当次请求。
 
 ## 本库命令
 
 | 命令                                                               | 输入、结果与影响                                                                                                                          |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `maker-ts --help`                                                  | 列出本库入口。使用 `maker-ts preview --help` 等查看单项参数。                                                                             |
-| `maker-ts init`                                                    | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 build-artifacts 子模块。已有绑定时复用或恢复。                                         |
+| `maker-ts init`                                                    | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 build-artifacts 目录。已有绑定时复用或恢复。                                           |
 | `maker-ts init --app-id ID`                                        | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。                                                                        |
 | `maker-ts init --create --name 名称`                               | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。                                                                         |
 | `maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖、纹理用途、文本越界和界面约束。在游戏根目录默认从 src/main.ts 检查游戏依赖。                                         |
 | `maker-ts typecheck`                                               | 同步资源信息，检查类型、编译和界面诊断。                                                                                                  |
 | `maker-ts build [--reinit]`                                        | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。                                                    |
-| `maker-ts dev`                                                     | 立即构建并监听 src/、assets/、tsconfig.json 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                              |
+| `maker-ts dev`                                                     | 立即构建并监听 src/、assets/、tsconfig.json、.project/ 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                   |
 | `maker-ts verify`、`maker-ts preview`                              | 自动构建后运行验收。下节列出全部参数。                                                                                                    |
 | `maker-ts sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
 | `maker-ts architecture`                                            | 在工具仓库核对 architecture/model.c4 与源码依赖。                                                                                         |
@@ -155,7 +157,7 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 `maker-ts maker submit` 以本地构建为准。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。仅对绑定的 Maker 项目分支使用 `git push --force`，会覆盖远端独有的提交。推送被拒时保留本地提交并报告原因。
 
-若云端工作区有未提交改动，用 `maker-ts maker doctor --cloud-diff .project/project.json` 查看拒推路径的差异。将需要保留的发布资料写入 `config/project.ts` 后，运行 `maker-ts maker submit --commit-cloud .project/project.json`。命令先构建，随后只提交指定路径的云端改动，打印云端提交号，再强制推送本地产物。其他路径按拒推提示替换。
+若云端工作区有未提交改动，用 `maker-ts maker doctor --cloud-diff .project/project.json` 查看拒推路径的差异。将需要保留的发布资料写入 `.project/project.json` 后，运行 `maker-ts maker submit --commit-cloud .project/project.json`。命令先构建，随后只提交指定路径的云端改动，打印云端提交号，再强制推送完整游戏仓库。其他路径按拒推提示替换。
 
 以下命令需要项目绑定。命令示例中的选项可以直接输入。用对应命令的 `--help` 查看操作指引、选项和示例。回执会给出当前步骤需要的确认、等待时间或恢复方法。请求中断时先核对任务、结果和用量，避免重复计费。
 

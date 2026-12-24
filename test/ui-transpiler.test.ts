@@ -15,6 +15,8 @@ import { MakerInitializer, MakerProject } from '../templates/game/.maker/initial
  */
 test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
+  AuthorWorkspace.configuration(root)
+
   try {
     mkdirSync(join(root, 'src'), { recursive: true })
     writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ include: ['src/**/*.tsx'] }))
@@ -57,6 +59,8 @@ test('translates a TSX module into Maker JSON and preserves its tree on round tr
 
 test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
+  AuthorWorkspace.configuration(root)
+
   try {
     writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ include: ['*.tsx'] }))
     const compiler = new UiTsxCompiler()
@@ -85,15 +89,20 @@ test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
 
 test('build writes mapped UI and ignores the entire Maker project subtree', async () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
+  AuthorWorkspace.configuration(root)
+
   const previous = process.cwd()
   try {
     mkdirSync(join(root, 'src'), { recursive: true })
     mkdirSync(join(root, 'build-artifacts'), { recursive: true })
     writeFileSync(
       join(root, 'tsconfig.json'),
-      JSON.stringify({ compilerOptions: { target: 'ES2022' }, include: ['**/*.ts', '**/*.tsx'] }),
+      JSON.stringify({
+        compilerOptions: { target: 'ES2022', rootDir: 'src' },
+        include: ['**/*.ts', '**/*.tsx'],
+      }),
     )
-    writeFileSync(join(root, 'src', 'main.ts'), 'export const score = 1')
+    writeFileSync(join(root, 'src', 'main.ts'), 'export class Game {static start():void {}}')
     writeFileSync(join(root, 'src', 'shop.tsx'), 'export default <Panel id="shop" />')
     cpSync('templates/game/.maker/types/ui', join(root, 'ui'), { recursive: true })
     writeFileSync(join(root, 'ui.d.ts'), readFileSync('templates/game/.maker/types/maker-ui.d.ts'))
@@ -105,7 +114,7 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
     AuthorWorkspace.assertCompiled(root)
     assert.deepEqual(
       JSON.parse(
-        readFileSync(join(root, 'build-artifacts', 'assets', 'ui', 'src', 'shop.ui.json'), 'utf8'),
+        readFileSync(join(root, 'build-artifacts', 'assets', 'ui', 'shop.ui.json'), 'utf8'),
       ),
       { type: 'Panel', id: 'shop' },
     )
@@ -136,8 +145,7 @@ test('Maker binds in process, preserves existing guides and never installs agent
     AuthorWorkspace.close(root)
   })
   process.chdir(root)
-  const target = join(root, 'build-artifacts')
-  mkdirSync(target)
+  const target = root
   writeFileSync(join(target, 'AGENTS.md'), 'my instructions')
   const calls: string[][] = []
   const init = new MakerInitializer(async (request, context) => {
@@ -153,7 +161,7 @@ test('Maker binds in process, preserves existing guides and never installs agent
       join(target, '.project/project.json'),
       JSON.stringify({
         version: '1.0.0',
-        entry: 'main.lua',
+        entry: 'build-artifacts/scripts/main.lua',
         project_id: 'm_shop',
         author: { id: 'shop-owner' },
       }),
@@ -167,19 +175,19 @@ test('Maker binds in process, preserves existing guides and never installs agent
   assert.equal(existsSync('maker.json'), false)
   assert.equal(await init.run(['--create', '--name', 'Shop']), 0)
   assert.deepEqual(JSON.parse(readFileSync('maker.json', 'utf8')), { appId: 'shop' })
-  const project = readFileSync(join(root, 'config/project.ts'), 'utf8')
-  writeFileSync(join(root, 'config/project.ts'), project.replace('1.0.0', '1.2.3'))
+  const project = readFileSync(join(root, '.project/project.json'), 'utf8')
+  writeFileSync(join(root, '.project/project.json'), project.replace('1.0.0', '1.2.3'))
   await MakerProject.completeProject(root, { taptap_publish: { title: 'Shop' } })
   await MakerProject.completeProject(root, {
     taptap_publish: { title: 'Old', screen_orientation: 'portrait' },
   })
-  rmSync(join(root, 'config/settings.ts'))
+  rmSync(join(root, '.project/settings.json'))
   assert.equal(await init.run([]), 0)
   assert.equal(
     JSON.parse(readFileSync(join(target, '.project/project.json'), 'utf8')).version,
     '1.2.3',
   )
-  assert.ok(existsSync('config/settings.ts'))
+  assert.ok(existsSync('.project/settings.json'))
   assert.deepEqual(
     JSON.parse(readFileSync(join(target, '.project/project.json'), 'utf8')).taptap_publish,
     { title: 'Shop', screen_orientation: 'portrait' },
@@ -202,9 +210,9 @@ test('Maker binds in process, preserves existing guides and never installs agent
   writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'other' }))
   assert.equal(await init.run([]), 1)
   mkdirSync(join(root, 'outside'))
-  symlinkSync(join(root, 'outside'), join(target, 'nested'), 'junction')
-  assert.equal(await init.run([]), 2)
-  rmSync(join(target, 'nested'), { recursive: true })
+  rmSync(join(target, '.maker-mcp'), { recursive: true })
+  symlinkSync(join(root, 'outside'), join(target, '.maker-mcp'), 'junction')
+  await assert.rejects(init.run([]), { message: '绑定目录不能是链接' })
   rmSync(join(target, '.maker-mcp'), { recursive: true })
   assert.equal(await init.run([]), 0)
   assert.deepEqual(calls, [['init'], ['init']])
@@ -215,6 +223,8 @@ test('Maker binds in process, preserves existing guides and never installs agent
  */
 test('projects typed asset references and registers TSX components from author files', async () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-assets-'))
+  AuthorWorkspace.configuration(root)
+
   const previous = process.cwd()
   try {
     for (const path of ['src/components', 'assets/image', '.maker/types'])
@@ -234,7 +244,8 @@ test('projects typed asset references and registers TSX components from author f
       `import {assets} from 'maker/assets'
 import shop from './shop.jsx'
 export const image=assets.image.coin$png
-export const view=shop`,
+export const view=shop
+export class Game {static start():void{}}`,
     )
     const bytes = Buffer.from([0, 129, 255, 1])
     writeFileSync(join(root, 'assets/image/coin.png'), bytes)
@@ -271,8 +282,7 @@ export const view=shop`,
     assert.equal(image.value, 'image/coin.png')
     assert.deepEqual(readFileSync('build-artifacts/assets/image/coin.png'), bytes)
     assert.deepEqual(
-      JSON.parse(readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'))
-        .preload_groups,
+      JSON.parse(readFileSync(join(root, '.project/resources.json'), 'utf8')).preload_groups,
       ['default'],
     )
     const registry = () => JSON.parse(readFileSync('.maker/types/maker-registry.json', 'utf8'))

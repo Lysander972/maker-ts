@@ -1,23 +1,18 @@
 # TS 游戏工作区协作指南
 
-**所有操作都在本目录运行 maker-ts。** maker-ts 自动定位绑定、读写素材、转换配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。即使会话中有独立 Maker MCP 工具，也统一使用本项目 CLI。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。
+**所有操作都在本目录运行 maker-ts。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。即使会话中有独立 Maker MCP 工具，也统一使用本项目 CLI。查绑定用 `maker-ts maker doctor`，生成图片用 `maker-ts maker image generate`。
 
 游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
 
 ## 工作区与文件归属
 
-术语见 `GLOSSARY.toml`。maker-ts 工作区是开发工具链的仓库，负责提供脚手架、编译器和 SDK。当前游戏的源码与运行产物分属以下两个工作区。
+术语见 `GLOSSARY.toml`。maker-ts 工作区是开发工具链的仓库，负责提供脚手架、编译器和 SDK。TS 游戏工作区与 Maker Lua 工作区共用仓库根目录。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-| 工作区           | 位置                          | 职责                                                                               |
-| ---------------- | ----------------------------- | ---------------------------------------------------------------------------------- |
-| TS 游戏工作区    | 当前根目录                    | 维护 `src/`、`assets/`、`requirements/` 和 `test/`，在这里运行检查、构建和验证命令 |
-| Maker Lua 工作区 | 固定子目录 `build-artifacts/` | 由内置 Maker 库初始化的标准 Maker 工程，接收构建产物并交给 Maker Runtime 运行      |
-
-`src/main.ts` 中导出的 `Game.start()` 编译为 Maker 启动入口。编辑 `src/`、`config/` 和 `assets/` 即可。maker-ts 自动生成脚本、界面、配置及资源。
+`src/main.ts` 导出的 `Game.start()` 是默认启动点。
 
 ## 游戏配置
 
-编辑 `config/` 下的 TS 常量。项目资料与发布参数在 `project.ts`，引擎与运行参数在 `settings.ts`，语言在 `i18n.ts`，附加资源组与预加载在 `resources.ts`。保留类型导入和类型标注，只填写静态数据。平台分配的身份由 `maker-ts init` 导入。用 `maker-ts check` 定位错误，`maker-ts build` 按这些常量覆盖对应 Maker JSON。默认资源组由构建自动生成。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
 
 `config/assets.ts` 是可编辑的支持文件。直接修改 `assetConfig` 常量，`maker-ts dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
 
@@ -33,7 +28,7 @@
 
 ## 首次准备
 
-1. 确认全局 maker-ts 已加入 PATH，运行 `pnpm install --frozen-lockfile`。克隆后运行 `pnpm run hooks:install`。
+1. 在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。运行 `pnpm install --frozen-lockfile`。克隆后运行 `pnpm run hooks:install`。
 2. 本地构建和运行可直接使用。用 `maker-ts maker runtime status` 查原生引擎，缺少时运行 `maker-ts maker runtime install`。内存验收还需要 `maker-ts maker runtime install --target web` 安装的 Web 引擎。需要云端项目时按实际目标绑定。
 
 ```powershell

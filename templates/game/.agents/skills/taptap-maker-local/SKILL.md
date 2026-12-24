@@ -9,19 +9,19 @@ description: 在 TS 游戏工作区绑定或恢复 Maker 工程，通过内置�
 
 ## 命令和目录
 
-在 TS 游戏工作区根目录运行 maker-ts maker help。绑定后 maker.json 记录 appId。maker-ts 自动定位 Maker 工程，直接读写游戏素材并生成运行配置。无需进入产物目录、手动设置项目路径或调用独立 Maker MCP。游戏界面只在 TSX 中编辑。首次安装和恢复见[初始化](references/initialize.md)，资源路径与参数见[项目上下文](references/project.md)。
+在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。在 TS 游戏工作区根目录运行 maker-ts maker help。绑定后 maker.json 记录 appId。maker-ts 自动定位 Maker 工程，直接读写游戏素材并校验运行配置。无需进入产物目录、手动设置项目路径或调用独立 Maker MCP。游戏界面只在 TSX 中编辑。首次安装和恢复见[初始化](references/initialize.md)，资源路径与参数见[项目上下文](references/project.md)。
 
     maker-ts maker doctor
     maker-ts maker image generate --help
 
 ## 按任务读取
 
-| 任务           | 操作                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 改玩法、查 API | [需求与实现](../maker-game-change/SKILL.md)和[类型查询](../maker-sdk-lookup/SKILL.md)                                                 |
-| 截图和断言     | [画面预览](references/preview.md)、[行为验证](references/validation.md)、[Windows 启动排查](references/preview-windows.md)            |
-| 素材 | [素材和元数据](references/assets.md) |
-| 界面           | [UI 设计](../maker-ui-workflow/SKILL.md)、[动效](references/ui-motion.md)                            |
-| 维护           | [开发套件](references/dev-kit.md)、[源码与交付](references/git.md)                                                                      |
+| 任务           | 操作                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 改玩法、查 API | [需求与实现](../maker-game-change/SKILL.md)和[类型查询](../maker-sdk-lookup/SKILL.md)                                      |
+| 截图和断言     | [画面预览](references/preview.md)、[行为验证](references/validation.md)、[Windows 启动排查](references/preview-windows.md) |
+| 素材           | [素材和元数据](references/assets.md)                                                                                       |
+| 界面           | [UI 设计](../maker-ui-workflow/SKILL.md)、[动效](references/ui-motion.md)                                                  |
+| 维护           | [开发套件](references/dev-kit.md)、[源码与交付](references/git.md)                                                         |
 
 本地验收使用 maker-ts verify 和 maker-ts preview。只有创作者明确要求远端构建时运行 maker-ts maker submit。查看[提交说明](references/git.md)核对项目和结果。

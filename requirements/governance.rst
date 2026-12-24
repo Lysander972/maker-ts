@@ -465,32 +465,32 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   保留使用 npm 环境和 NPM_TOKEN 的手动发布流程。公开仓库和展示页保持公开，公开分支及其历史不包含闭源二进制或发布包。允许流程缺少发布输入。文档使用正确的包名说明 npm 全局安装和 npx 运行方式。
+   准备 maker-ts 的 npm 发行包，由本地脚本手动触发发布，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
 
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
    :implements: req-npm-publish
 
-   两种使用方式均运行 maker-ts，同一份包承载命令和内置资源。提交或推送代码不自动发布版本。
+   三个平台共用 maker-ts 命令，安装时按平台选择程序。构建、打包和发布可分开执行。
 
-.. design:: 分离本机打包和公开工作流
+.. design:: 平台包与全局命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
-   Windows x64 构建通过 AOT 验证后，读取根清单中的包名与版本，用独立清单在本地打包程序和第三方声明。公开分支只同步发布流程定义，推送检查按文件清单排除压缩包和二进制。流程仅由 workflow_dispatch 启动，在 npm 环境中仅向发布步骤提供令牌。
+   Bun 按平台编译程序。平台包声明 os 和 cpu，主包以同版本 optionalDependencies 选择程序，发布脚本先发布平台包再发布主包。
 
 .. implementation:: 本地制作 npm 包
    :id: impl-npm-publish
    :status: active
    :implements: design-npm-publish
 
-   pnpm run build:npm 调用 bin/package-npm.ts 和 npm pack，产物保存在 _build/npm。.githooks/publication.ts 仅将 .github/workflows/npm.yml 加入公开同步清单。
+   build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 显式执行 npm publish。根目录游戏指南给出 npm install -g maker-ts。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish
    :status: active
    :implements: impl-npm-publish
 
-   test/publication.test.ts 核对公开文件清单、文档和手动工作流。用本地压缩包验证 npx 和全局安装后的 maker-ts，核对公开分支历史不含发布包。
+   核对三平台清单、命令分派、第三方许可、手动发布顺序和公开文件清单。

@@ -1,6 +1,6 @@
 import { makerLibrary, type WorkbenchTask, type TaskResult, type PreviewOwner } from './library.ts'
 import { existsSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
@@ -158,10 +158,7 @@ export class MakerCommand {
         '  ·  测试二维码' +
         (canGenerateTestQrcode ? '可用' : '待配置'),
       '引擎  ' + lib.previewInstallation(target).install_state,
-      ...issues.map(
-        (issue) =>
-          issue.path.replace('.project/', 'config/').replace('.json', '.ts') + '  ' + issue.message,
-      ),
+      ...issues.map((issue) => issue.path + '  ' + issue.message),
     ]
     if (initialization.missingFields?.length)
       summary.push('缺少  ' + initialization.missingFields.join('、'))
@@ -284,10 +281,10 @@ export class MakerCommand {
       MakerProject.boundApp(root)
       input.target = MakerProject.target(root)
     }
-    if (command.configuration) new MakerConfiguration(root).write(input.target!)
+    if (command.configuration) new MakerConfiguration(root)
     if (command.build) {
       if (command.workbench?.startsWith('preview.'))
-        input.stack = new RuntimeStack(MakerProject.target(root))
+        input.stack = new RuntimeStack(resolve(root, 'build-artifacts'))
       const build = result(await this.project.run(['build'], root, input.stack))
       if (!build.ok) return { ...build, error: 'TS 构建失败，已停止本次操作。' }
       task?.signal?.throwIfAborted()
@@ -296,17 +293,15 @@ export class MakerCommand {
   }
 
   public async workbench(task: WorkbenchTask, owner: PreviewOwner): Promise<TaskResult> {
-    const root = dirname(task.project)
+    const root = resolve(task.project)
     try {
-      if (resolve(task.project) !== MakerProject.target(root))
+      if (!existsSync(resolve(root, '.project/project.json')))
         return {
           ok: false,
           error: '工作台项目与当前游戏不匹配，请在 TS 游戏工作区运行 maker-ts maker doctor',
         }
       if (task.action === 'lua-lsp.check')
-        return result(
-          await this.project.run(['check', '--project', root, '--game-entry', 'src/main.ts'], root),
-        )
+        return result(await this.project.run(['check', '--project', root], root))
       const command = [...this.commands.values()].find((entry) => entry.workbench === task.action)
       if (!command) return { ok: false, error: '工作区没有此操作 ' + task.action }
       return await this.dispatch(command, { payload: {}, root, task, owner })
@@ -331,7 +326,9 @@ export class MakerCommand {
     const session = action === 'start' && !owner ? new lib.PreviewOwner() : owner
     if (!stack) {
       const { ProjectCommand } = await import('../../../src/bootstrap/ProjectCommand.ts')
-      stack = new RuntimeStack(target, { load: () => ProjectCommand.sourceMaps(root) })
+      stack = new RuntimeStack(resolve(target, 'build-artifacts'), {
+        load: () => ProjectCommand.sourceMaps(root),
+      })
     }
     const runtimeStack = stack
     const translate = (raw: string) => runtimeStack.map(makerText(raw))
@@ -381,11 +378,11 @@ export class MakerCommand {
           !source.endsWith('.ts') ||
           source.split('/').includes('..') ||
           !existsSync(resolve(root, source)) ||
-          !existsSync(resolve(target, 'scripts', entry))
+          !existsSync(resolve(target, MakerConfiguration.scripts, entry))
         )
           throw new Error('提交入口应为本次构建的 src/ 下的 TS 文件 ' + source)
-        input[key] = entry
-        input.scriptsPath = 'scripts'
+        input[key] = MakerConfiguration.scripts + entry
+        input.scriptsPath = 'build-artifacts/scripts'
       }
       if (typeof input.commit_cloud === 'string') {
         const path = input.commit_cloud
@@ -408,8 +405,8 @@ export class MakerCommand {
         const publication = { ...task?.publication }
         if (orientation !== undefined)
           publication.screen_orientation = z.enum(['portrait', 'landscape']).parse(orientation)
-        await MakerProject.completeProject(root, { taptap_publish: publication })
-        new MakerConfiguration(root).write(target)
+        MakerProject.completeProject(root, { taptap_publish: publication })
+        new MakerConfiguration(root)
       }
       if (task) return lib.executeQrcodeCommand(target, task.confirmedOrientation, undefined, task)
     }

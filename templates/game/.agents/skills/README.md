@@ -1,6 +1,6 @@
 # TS 游戏工作区技能
 
-从根目录 [AGENTS.md](../../AGENTS.md) 开始。项目操作统一在 TS 游戏工作区根目录运行 maker-ts。项目状态用 maker-ts maker doctor，素材生成用 maker-ts maker image generate。maker-ts 自动处理绑定、配置转换和产物，无需进入产物目录或调用独立 Maker MCP。玩法和界面写在 src/，修改 config/ 的 TS 常量，素材在 assets/。本地编译、预览、验证和查帮助无需绑定。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
+从根目录 [AGENTS.md](../../AGENTS.md) 开始。项目操作统一在 TS 游戏工作区根目录运行 maker-ts。项目状态用 maker-ts maker doctor，素材生成用 maker-ts maker image generate。maker-ts 自动处理绑定、配置检查和产物，无需进入产物目录或调用独立 Maker MCP。玩法和界面写在 src/，在 .project/ 编辑 JSON，测试写在 test/，素材在 assets/。本地编译、预览、验证和查帮助无需绑定。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
 
 | 技能                                                                      | 使用场景                                |
 | ------------------------------------------------------------------------- | --------------------------------------- |

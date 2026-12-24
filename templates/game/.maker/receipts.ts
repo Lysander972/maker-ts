@@ -11,7 +11,7 @@ export function qrMessage(message: string) {
   if (message.includes('Maker QR orientation is not configured'))
     return '请用户选择竖屏 portrait 或横屏 landscape，再用 maker-ts maker qrcode --orientation <方向> 重试。'
   if (message.includes('Maker QR project publishing configuration is not ready'))
-    return '请在 config/project.ts 补齐 taptap_publish 发布资料后重试。'
+    return '请在 .project/project.json 补齐 taptap_publish 发布资料后重试。'
   // 将二维码图片转为终端链接，保留同一条消息中的扫码说明和有效期。
   return message
     .split('\n')
@@ -38,16 +38,7 @@ function plainMessage(message: string) {
       .filter(
         (s) => s.includes('[error]') || s.includes('[warning]') || s.startsWith('- next_action:'),
       )
-    if (issues.length)
-      return issues
-        .map((s) =>
-          s
-            .trim()
-            .replace('- next_action: ', '')
-            .replaceAll('.project/', 'config/')
-            .replaceAll('.json', '.ts'),
-        )
-        .join('\n')
+    if (issues.length) return issues.map((s) => s.trim().replace('- next_action: ', '')).join('\n')
   }
   if (message.startsWith('Maker project initialization')) {
     if (message.includes('missing_taptap_identity'))
@@ -55,7 +46,7 @@ function plainMessage(message: string) {
     const error = message.split('\n').find((s) => s.startsWith('- error: '))
     return lines(
       error?.slice(9) || '',
-      '检查 config/project.ts 后重新运行 maker-ts build，再查询广告状态。',
+      '检查 .project/project.json 后重新运行 maker-ts build，再查询广告状态。',
     )
   }
   if (message.includes('was not sent because the upstream MCP connection is unavailable.'))
@@ -313,7 +304,7 @@ export const ads: Render = (v, _input, advise) => {
       .map(([key, value]) => line(key, makerText(value))),
     ...settings,
     ad.status === 1
-      ? '接入前核对 config/settings.ts 中的 @runtime.ad，远端同步不会修改本地配置。'
+      ? '接入前核对 .project/settings.json 中的 @runtime.ad，远端同步不会修改本地配置。'
       : ad.status !== undefined
         ? '等用户完成开通后再运行 maker-ts maker ads。'
         : '',
@@ -351,7 +342,7 @@ export const submission: Render = (v, _input, advise) => {
     ['remote_build_failed', '远端构建失败。请先检查代码和资源诊断。'],
     [
       'settings_invalid_before_build',
-      '修复 config/settings.ts 的构建字段后重试，保留已有的 @runtime 配置。',
+      '修复 .project/settings.json 的构建字段后重试，保留已有的 @runtime 配置。',
     ],
     ['project_invalid_before_build', '按下方诊断修复项目路径或配置后重试。'],
   ])
@@ -365,12 +356,10 @@ export const submission: Render = (v, _input, advise) => {
     text(remote.message).includes('MCP error -32001')
       ? '请求超时。先用 maker-ts maker doctor 检查绑定并核对远端状态，避免重复提交。'
       : '',
-    ...rows(record(v.projectHealth).issues).map((issue) =>
-      line(text(issue.path).replace('.project/', 'config/').replace('.json', '.ts'), issue.message),
-    ),
-    line('config/settings.ts', record(v.settingsStatus).error),
+    ...rows(record(v.projectHealth).issues).map((issue) => line(text(issue.path), issue.message)),
+    line('.project/settings.json', record(v.settingsStatus).error),
     ...rowsOfText(record(v.settingsStatus).issues).map((issue) =>
-      line('config/settings.ts', issue),
+      line('.project/settings.json', issue),
     ),
     typeof result === 'string' && typeof decode(result) === 'string'
       ? text(result)

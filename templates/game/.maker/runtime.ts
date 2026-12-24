@@ -117,18 +117,20 @@ export class MakerRuntime {
       }
     }
     const sourceHash = MakerRuntime.sourceHash(project)
-    const artifactFiles = MakerRuntime.filesUnder(resolve(target, 'scripts')).concat(
-      MakerRuntime.filesUnder(resolve(target, 'assets')),
-    )
+    const artifactFiles = MakerRuntime.filesUnder(
+      resolve(target, 'build-artifacts/scripts'),
+    ).concat(MakerRuntime.filesUnder(resolve(target, 'build-artifacts/assets')))
     const artifactHash = MakerRuntime.fingerprint(
       artifactFiles
         .concat(MakerRuntime.filesUnder(resolve(target, '.project')))
         .filter((file) => !file.endsWith('.meta')),
       target,
     )
+    const description = JSON.parse(readFileSync(resolve(target, '.project/project.json'), 'utf8'))
+    const entry = description['entry@client'] || description.entry
     const startedAt = new Date().toISOString()
     const options: ValidationOptions = {
-      entry: 'main.lua',
+      entry,
       mode,
       validate_frames: String(mode === 'validate' ? 60 : frame + 80),
       nosound: true,
@@ -188,7 +190,7 @@ export class MakerRuntime {
           runtimeVersion,
           platform: process.platform,
           scenario,
-          entry: 'scripts/main.lua',
+          entry,
           pages: artifactFiles
             .filter((file) => file.endsWith('.ui.json'))
             .map((file) => file.slice(target.length + 1)),

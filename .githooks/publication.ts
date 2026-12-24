@@ -28,7 +28,6 @@ function git(...args: string[]): string {
 
 const destination = 'git@github.com:Lysander972/maker-ts.git'
 export const assets = [
-  '.github/workflows/npm.yml',
   'docs/index.html',
   'docs/theme.css',
   'docs/maker-ts.svg',

@@ -32,7 +32,13 @@ const { engine, entry, files, width, height, frames }: Request = JSON.parse(
 const report = '/result.json'
 const store = new Map<string, string>()
 function mount(fs: MemoryFs) {
-  for (const dir of ['/project/assets', '/Autoload', '/Data/LuaScripts', '/CoreData', '/Res/Fonts'])
+  for (const dir of [
+    '/project/build-artifacts/assets',
+    '/Autoload',
+    '/Data/LuaScripts',
+    '/CoreData',
+    '/Res/Fonts',
+  ])
     fs.mkdirTree(dir)
   for (const file of readdirSync(join(engine.resources, 'Autoload')))
     fs.writeFile('/Autoload/' + file, readFileSync(join(engine.resources, 'Autoload', file)))
@@ -109,7 +115,7 @@ const context = createContext({
 context.hostModule = {
   arguments: [
     entry,
-    '-tapcode_dir=/project',
+    '-tapcode_dir=/project/build-artifacts',
     '-skip_login',
     '-p=Res',
     '-log=info',

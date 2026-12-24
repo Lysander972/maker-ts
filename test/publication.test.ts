@@ -5,8 +5,7 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
-import { parse } from 'yaml'
-import { manifest } from '../bin/package-npm.ts'
+import { manifest, platforms, archives } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/examples/store/src/store-state.ts'
 
@@ -252,13 +251,26 @@ test('the selectable Source Map frames point to the displayed blocks source line
 /**
  * @need verification: verification-npm-publish
  */
-test('npm publishes the documented Windows CLI only on manual dispatch', () => {
+test('npm publishes three native packages before the global CLI', () => {
   assert.equal(manifest.name, 'maker-ts')
-  assert.deepEqual(manifest.os, ['win32'])
-  assert.deepEqual(manifest.cpu, ['x64'])
-  assert.deepEqual(manifest.bin, { 'maker-ts': 'maker-ts.exe' })
+  assert.deepEqual(
+    platforms.map((p) => p.target),
+    ['win32-x64', 'linux-x64', 'darwin-arm64'],
+  )
+  assert.deepEqual(
+    archives,
+    [...platforms.map((p) => p.package.name), manifest.name].map(
+      (name) => name + '-' + manifest.version + '.tgz',
+    ),
+  )
+  for (const p of platforms) {
+    assert.equal(manifest.optionalDependencies[p.package.name], manifest.version)
+    assert.deepEqual(p.package.files, [p.binary, ...manifest.files.slice(1)])
+    assert.equal(p.package.os.join() + '-' + p.package.cpu.join(), p.target)
+  }
+  assert.deepEqual(manifest.bin, { 'maker-ts': 'npm-cli.mjs' })
   assert.deepEqual(manifest.files, [
-    'maker-ts.exe',
+    'npm-cli.mjs',
     'maker-cli-license.txt',
     'typescript-to-lua-license.txt',
     'THIRD_PARTY_NOTICES.md',
@@ -270,22 +282,19 @@ test('npm publishes the documented Windows CLI only on manual dispatch', () => {
     assert.ok(text.includes('npm install -g ' + manifest.name))
     assert.ok(text.includes('npx ' + manifest.name + ' --help'))
   }
-  const workflow = parse(readFileSync('.github/workflows/npm.yml', 'utf8'))
-  assert.equal(workflow.on, 'workflow_dispatch')
-  const { environment, steps } = workflow.jobs.publish
-  assert.equal(environment, 'npm')
-  assert.equal(steps.at(-1).run, 'npm publish ./npm/maker-ts.tgz --access public')
-  assert.equal(steps.at(-1).env.NODE_AUTH_TOKEN, '${{ secrets.NPM_TOKEN }}')
-  assert.ok(!JSON.stringify(steps.slice(0, -1)).includes('NPM_TOKEN'))
+  assert.ok(!assets.includes('.github/workflows/npm.yml'))
+  assert.equal(
+    JSON.parse(readFileSync('package.json', 'utf8')).scripts['publish:npm'],
+    'cd _build/npm && npm run publish:local',
+  )
 })
 
 /**
  * @need verification: verification-public-site
  */
-test('the public branch syncs the npm workflow, the four example games and their sources', () => {
+test('the public branch syncs the four example games and their sources', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
-    '.github/workflows/npm.yml',
     'docs/index.html',
     'docs/games.html',
     'docs/theme.css',

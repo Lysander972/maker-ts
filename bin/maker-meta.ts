@@ -130,14 +130,14 @@ export class MakerMetadata {
     const configuration = join(root, '.project/project.json')
     if (!existsSync(configuration))
       throw new Error(
-        '缺少平台项目资料，请在 TS 游戏工作区运行 maker-ts init 恢复 config/project.ts',
+        '缺少平台项目资料，请在 TS 游戏工作区运行 maker-ts init 恢复 .project/project.json',
       )
     const data = JSON.parse(readFileSync(configuration, 'utf8'))
     const author = data.author?.id
     const game = data.id || data.project_id
     if (typeof author !== 'string' || !author.trim() || typeof game !== 'string' || !game.trim())
       throw new Error(
-        'config/project.ts 缺少平台分配的 author.id 和 project_id，请在游戏根目录运行 maker-ts init 同步项目资料',
+        '.project/project.json 缺少平台分配的 author.id 和 project_id，请在游戏根目录运行 maker-ts init 同步项目资料',
       )
     this.author = author
     this.game = game

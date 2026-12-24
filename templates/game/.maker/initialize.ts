@@ -3,15 +3,11 @@ import {
   lstatSync,
   readFileSync,
   mkdirSync,
-  readdirSync,
   writeFileSync,
   copyFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
-import { AssetConfig } from '../../../src/compiler/AssetConfig.ts'
-import ts from 'typescript'
-import prettier from 'prettier'
 import { resolve } from 'node:path'
 import { z } from 'zod'
 import { makerLibrary } from './library.ts'
@@ -23,10 +19,7 @@ export class MakerProject {
   private constructor() {}
 
   public static target(root = process.cwd()): string {
-    const target = resolve(root, 'build-artifacts')
-    if (existsSync(target) && lstatSync(target).isSymbolicLink())
-      throw new Error('build-artifacts 必须是项目内的实际目录')
-    return target
+    return resolve(root)
   }
 
   public static appId(root = process.cwd()): string {
@@ -69,159 +62,48 @@ export class MakerProject {
     return appId
   }
 
-  private static template(name: string): string {
-    return readFileSync(new URL('../config/' + name, import.meta.url), 'utf8').replaceAll(
-      '\r\n',
-      '\n',
-    )
-  }
-
-  public static async source(name: string, data: Record<string, unknown>): Promise<string> {
-    const type = MakerConfiguration.types.get(name)!
-    return prettier.format(
-      'import type { ' +
-        type +
-        " } from './MakerOptions.d.ts'\n\nexport const " +
-        name +
-        ': ' +
-        type +
-        ' = ' +
-        JSON.stringify(data),
-      { parser: 'typescript', singleQuote: true, semi: false, printWidth: 100 },
-    )
-  }
-
-  // 只补入平台提供的缺失字段，保留作者的版本、入口及发布资料。
-  public static async completeProject(
-    root: string,
-    provided: Record<string, unknown>,
-  ): Promise<void> {
-    const file = resolve(root, 'config/project.ts')
-    const source = AssetConfig.parse(file)
-    const value = AssetConfig.constant(source, 'config/project.ts', 'project', 'ProjectOptions')
-    const current = z.record(z.string(), z.unknown()).parse(value)
-    const publication = z.record(z.string(), z.unknown()).default({})
-    const publish = publication.parse(current.taptap_publish)
-    const incoming = publication.parse(provided.taptap_publish)
-    const extra: Record<string, unknown> = {}
+  // 绑定和二维码确认只补齐缺失的身份与发布字段。
+  public static completeProject(root: string, provided: Record<string, unknown>): void {
+    const file = resolve(root, '.project/project.json')
+    const current = JSON.parse(readFileSync(file, 'utf8'))
+    const before = JSON.stringify(current)
     for (const key of ['project_id', 'author'])
-      if (provided[key] !== undefined && current[key] === undefined) extra[key] = provided[key]
-    const fields = Object.fromEntries(
-      Object.entries(incoming).filter(([key]) => publish[key] === undefined),
-    )
-    if (!Object.keys(extra).length && !Object.keys(fields).length) return
-    const declaration = source.statements.find(ts.isVariableStatement)!.declarationList
-      .declarations[0]!
-    const initializer = declaration.initializer!
-    const object = ts.isSatisfiesExpression(initializer) ? initializer.expression : initializer
-    if (!ts.isObjectLiteralExpression(object)) throw new Error('config/project.ts 应导出静态对象')
-    const release = object.properties.find(
-      (p) =>
-        ts.isPropertyAssignment(p) &&
-        (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) &&
-        p.name.text === 'taptap_publish',
-    )
-    let next = source.text
-    const insert = (node: ts.Expression, values: Record<string, unknown>) => {
-      const entries = Object.entries(values)
-      if (!entries.length) return
-      if (!ts.isObjectLiteralExpression(node))
-        throw new Error('config/project.ts 的发布参数应为静态对象')
-      const offset = node.getStart(source) + 1
-      next = next.slice(0, offset) + JSON.stringify(values).slice(1, -1) + ',' + next.slice(offset)
-    }
-    if (release && ts.isPropertyAssignment(release)) insert(release.initializer, fields)
-    else if (Object.keys(fields).length) extra.taptap_publish = fields
-    insert(object, extra)
-    writeFileSync(
-      file,
-      await prettier.format(next, {
-        parser: 'typescript',
-        singleQuote: true,
-        semi: false,
-        printWidth: 100,
-      }),
-    )
+      if (provided[key] !== undefined && current[key] === undefined) current[key] = provided[key]
+    if (provided.taptap_publish)
+      current.taptap_publish = { ...(provided.taptap_publish as object), ...current.taptap_publish }
+    if (JSON.stringify(current) !== before)
+      writeFileSync(file, JSON.stringify(current, null, 2) + '\n')
   }
-
-  // 已有 Git 历史的工程绑定时只抓取远端。读取标准配置，无需切换工作树。
-  public static async initialize(root: string, fetched: boolean): Promise<void> {
-    const target = this.target(root)
-    const directory = resolve(root, 'config')
-    if (existsSync(directory) && lstatSync(directory).isSymbolicLink())
-      throw new Error('config 必须是游戏内的实际目录')
-    mkdirSync(directory, { recursive: true })
-    const nodeProject = resolve(root, 'tsconfig.node.json')
-    if (existsSync(nodeProject)) {
-      const text = readFileSync(nodeProject, 'utf8')
-      if (text.includes('"config/assets.ts"'))
-        writeFileSync(nodeProject, text.replace('"config/assets.ts"', '"config/*.ts"'))
+  public static initialize(root: string, fetched: boolean): void {
+    for (const folder of [
+      '.project',
+      'schemas',
+      'build-artifacts',
+      'build-artifacts/assets',
+      'build-artifacts/scripts',
+    ]) {
+      const dir = resolve(root, folder)
+      if (existsSync(dir) && lstatSync(dir).isSymbolicLink())
+        throw new Error('初始化目录不能是链接 ' + dir)
+      mkdirSync(dir, { recursive: true })
     }
-    const declaration = resolve(directory, 'MakerOptions.d.ts')
-    if (!existsSync(declaration))
-      writeFileSync(declaration, this.template('MakerOptions.d.ts'), { flag: 'wx' })
-    const git = (...args: string[]) =>
-      execFileSync('git', ['-C', target, ...args], { windowsHide: true, encoding: 'utf8' })
-    const remote = new Set(
-      (fetched || existsSync(resolve(root, 'maker.json'))) &&
-        existsSync(resolve(target, '.git')) &&
-        git('branch', '-r', '--list', 'origin/main').trim()
-        ? git('ls-tree', '--name-only', 'origin/main', '--', '.project/')
-            .trim()
-            .replaceAll('\r', '')
-            .split('\n')
-        : [],
-    )
-    for (const name of MakerConfiguration.types.keys()) {
-      const file = resolve(directory, name + '.ts')
-      const template = this.template(name + '.ts')
-      if (existsSync(file)) {
-        if (lstatSync(file).isSymbolicLink()) throw new Error('配置文件不能是链接 ' + file)
-        if (!fetched || readFileSync(file, 'utf8').replaceAll('\r\n', '\n') !== template) {
-          if (name === 'project') {
-            const localProject = resolve(target, '.project/project.json')
-            if (remote.has('.project/project.json'))
-              await this.completeProject(
-                root,
-                JSON.parse(git('show', 'origin/main:.project/project.json')),
-              )
-            else if (fetched && existsSync(localProject))
-              await this.completeProject(root, JSON.parse(readFileSync(localProject, 'utf8')))
-          }
-          continue
-        }
-      }
-      const path = '.project/' + name + '.json'
-      const local = resolve(target, path)
-      let text = template
-      if (remote.has(path) || existsSync(local)) {
-        const data = JSON.parse(
-          remote.has(path) && (fetched || !existsSync(local))
-            ? git('show', 'origin/main:' + path)
-            : readFileSync(local, 'utf8'),
-        )
-        delete data.$schema
-        if (name === 'resources') {
-          if (data.groups === undefined) data.groups = {}
-          if (data.preload_groups === undefined) data.preload_groups = ['default']
-          delete data.groups.default
-        }
-        text = await this.source(name, data)
-      }
-      writeFileSync(file, text)
-    }
-    for (const name of MakerConfiguration.voices) {
-      const file = resolve(root, '.project', name)
-      const path = '.project/' + name
-      const local = resolve(target, path)
-      if ((remote.has(path) || existsSync(local)) && !existsSync(file)) {
-        mkdirSync(resolve(root, '.project'), { recursive: true })
-        if (remote.has(path))
-          writeFileSync(file, git('show', 'origin/main:' + path), { flag: 'wx' })
-        else copyFileSync(local, file)
+    for (const name of MakerConfiguration.names) {
+      for (const path of ['.project/' + name + '.json', 'schemas/' + name + '.schema.json']) {
+        const file = resolve(root, path)
+        if (!existsSync(file)) copyFileSync(new URL('../' + path, import.meta.url), file)
+        else if (lstatSync(file).isSymbolicLink()) throw new Error('配置文件不能是链接 ' + file)
       }
     }
-    new MakerConfiguration(root).initialize(target)
+    if (fetched && existsSync(resolve(root, '.git'))) {
+      const git = (...args: string[]) =>
+        execFileSync('git', ['-C', root, ...args], { windowsHide: true, encoding: 'utf8' })
+      if (
+        git('branch', '-r', '--list', 'origin/main').trim() &&
+        git('ls-tree', '--name-only', 'origin/main', '--', '.project/project.json').trim()
+      )
+        this.completeProject(root, JSON.parse(git('show', 'origin/main:.project/project.json')))
+    }
+    new MakerConfiguration(root)
   }
 }
 
@@ -252,15 +134,9 @@ export class MakerInitializer {
       console.error('首次使用请指定 --app-id ID 或 --create --name 名称')
       return 2
     }
-    mkdirSync(target, { recursive: true })
-    if (
-      readdirSync(target, { recursive: true, withFileTypes: true }).some((file) =>
-        file.isSymbolicLink(),
-      )
-    ) {
-      console.error('初始化目录存在链接，拒绝越界写入')
-      return 2
-    }
+    const binding = resolve(target, '.maker-mcp')
+    if (existsSync(binding) && lstatSync(binding).isSymbolicLink())
+      throw new Error('绑定目录不能是链接')
     if (bound && existsSync(resolve(target, '.maker-mcp/config.json'))) {
       const id = MakerProject.bindingId()
       if (id !== value) {
@@ -269,7 +145,7 @@ export class MakerInitializer {
         )
         return 1
       }
-      await MakerProject.initialize(process.cwd(), false)
+      MakerProject.initialize(process.cwd(), false)
       console.log('复用已绑定的 Maker 项目 ' + value)
       return 0
     }
@@ -283,7 +159,7 @@ export class MakerInitializer {
     const appId = await this.bind(request, { json: true, silent: true })
     if (reuse && appId !== value) throw new Error('Maker 返回了不同项目')
     if (!bound) writeFileSync(config, JSON.stringify({ appId }, null, 2) + '\n', { flag: 'wx' })
-    await MakerProject.initialize(process.cwd(), true)
+    MakerProject.initialize(process.cwd(), true)
     console.log('Maker 已绑定 ' + appId)
     return 0
   }

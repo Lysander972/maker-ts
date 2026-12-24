@@ -63,7 +63,7 @@
         "verification-author-types",
         "verification-build-artifact-agents"
       ],
-      "behavior": "Lua 5.4 编译目标、源码映射、编译产物说明、数组展开、接收者、TSX 事件引用与页面处理器参数"
+      "behavior": "Lua 5.4 编译目标、源码映射、统一工作区、JSON Schema、启动点与资源白名单、数组展开、接收者、TSX 事件引用与页面处理器参数"
     },
     {
       "file": "test/sdk.test.ts",
@@ -91,7 +91,8 @@
         "verification-text-overflow-lint",
         "verification-maker-workspace-commands",
         "verification-asset-build",
-        "verification-build-output-sync"
+        "verification-build-output-sync",
+        "verification-build-artifact-agents"
       ],
       "behavior": "TSX 事件引用、页面类型推断与资源引用往返"
     },

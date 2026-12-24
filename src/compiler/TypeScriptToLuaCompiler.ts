@@ -122,7 +122,7 @@ export class TypeScriptToLuaCompiler {
           file: undefined,
           start: undefined,
           length: undefined,
-          messageText: 'config/project.ts ' + key + ' 未找到源码 ' + entry,
+          messageText: '.project/project.json ' + key + ' 未找到源码 ' + entry,
         })
       }
     }
@@ -270,8 +270,8 @@ export class TypeScriptToLuaCompiler {
         (entry: string): boolean => resolve(project.root, entry) === path,
       )
     const server: boolean = matches('entry@server')
-    const client: boolean = matches('entry@client')
-    if (path !== project.entry && !server && !client) return file
+    const client: boolean = matches('entry@client') || matches('entry')
+    if (project.scenario === '' ? !server && !client : path !== project.entry) return file
     // 在打印前加入注册代码，让源码映射包含入口脚本的实际行偏移。
     if (!server || client) file.trivia = resources.registrations() + file.trivia
     const game: boolean = source.statements.some(

@@ -10,7 +10,11 @@ export class ArchitectureReachability {
   }
 
   public expand(seed: string): Map<string, string> {
-    const previous: Map<string, string> = new Map([[seed, seed]])
+    return this.expandEntries([seed])
+  }
+  public expandEntries(seeds: readonly string[]): Map<string, string> {
+    const previous: Map<string, string> = new Map()
+    for (const seed of seeds) previous.set(seed, seed)
     for (const source of previous.keys()) {
       const targets: Option.Option<Set<string>> = Option.fromUndefinedOr(
         this.successors.get(source),

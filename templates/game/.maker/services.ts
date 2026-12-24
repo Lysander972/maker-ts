@@ -486,7 +486,7 @@ export const services: Service[] = [
     guide: [
       '先查广告接入指南，用 maker-ts maker doctor 核对项目配置，再查询广告状态。缺少配置时不要自动提交。',
       '缺少应用或开发者身份时先用 maker-ts maker qrcode 一次，再查广告。未开通时展示提示和链接，等用户处理后再查。',
-      '远端同步只更新云端配置。接入和测试前核对 config/settings.ts 中的 @runtime.ad。',
+      '远端同步只更新云端配置。接入和测试前核对 .project/settings.json 中的 @runtime.ad。',
     ],
     fields: {},
     render: receipt.ads,

@@ -17,11 +17,14 @@ export class ProjectScaffolder {
      * @need implementation: impl-pnpm
      */
     templates: [
-      'config/MakerOptions.d.ts',
-      'config/project.ts',
-      'config/settings.ts',
-      'config/i18n.ts',
-      'config/resources.ts',
+      '.project/project.json',
+      'schemas/project.schema.json',
+      '.project/settings.json',
+      'schemas/settings.schema.json',
+      '.project/i18n.json',
+      'schemas/i18n.schema.json',
+      '.project/resources.json',
+      'schemas/resources.schema.json',
       'config/assets.ts',
       'config/tsconfig.json',
       'package.json',
@@ -76,7 +79,6 @@ export class ProjectScaffolder {
       '.gitignore',
       '.gitattributes',
       '.githooks/pre-commit',
-      '.gitmodules',
       'tsconfig.json',
       '.maker/tsconfig.json',
       '.githooks/tsconfig.json',

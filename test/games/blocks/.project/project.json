@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "project_id": "m_xm4h",
+  "author": {
+    "id": "1885270733"
+  },
+  "entry": "build-artifacts/scripts/main.lua",
+  "version": "1.0.0",
+  "taptap_publish": {
+    "title": "方块消行",
+    "description": "轻点旋转，按住左右拖动调整位置，向下拖动加速落下。借助落点提示把一整行填满，消除方块，别让堆叠碰到顶部。",
+    "category": "casual",
+    "screen_orientation": "landscape",
+    "collection_type": "sce",
+    "trial_note": "",
+    "app_platforms": "1,2",
+    "app_id": 1180261,
+    "developer_id": 582807,
+    "miniapp_id": "tapmc638kbfukunbqg"
+  },
+  "assets": {
+    "icon": "",
+    "screenshots": [],
+    "promotional_image": ""
+  }
+}

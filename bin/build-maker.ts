@@ -57,7 +57,7 @@ const patches: [string, string, string][] = [
   [
     'let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);if(remoteSyncStatus.status==="needs_pull")',
     'let statusBefore=await readGit(["status","--porcelain"],cwd)',
-    'return submitWorkspace(cwd,options3)}async function submitWorkspace(cwd,options3){',
+    'return submitWorkspace(cwd,options3)}async function submitWorkspace(cwd,options3){if(!isOwnGitRoot(cwd))throw new Error("请在游戏仓库根目录提交");',
   ],
   // 工作树干净时仍推送本地 HEAD，远端可能已产生独立提交。
   [
@@ -211,7 +211,7 @@ const patches: [string, string, string][] = [
   [
     'async function historyRoot(project,create=!1){',
     'async function runDirectory(project,id2)',
-    'async function historyRoot(project,create=false){const root=path52.resolve(project,"../.maker/verification");if(create)await fs46.promises.mkdir(root,{recursive:true});return root}',
+    'async function historyRoot(project,create=false){const root=path52.resolve(project,".maker/verification");if(create)await fs46.promises.mkdir(root,{recursive:true});return root}',
   ],
 
   [
@@ -428,7 +428,7 @@ const patches: [string, string, string][] = [
   [
     'let cacheRoot2;if(requiresPreparation){this.assets=await startPreviewAssetServer(',
     'child=spawn5(this.executable,[...runtimeArgs',
-    'let child;try{this.launching();const runtimeArgs=[entry,"-tapcode_dir="+source2];',
+    'let child;try{this.launching();const runtimeArgs=[entry.slice("build-artifacts/scripts/".length),"-tapcode_dir="+source2+"/build-artifacts"];',
   ],
   [
     'let launch=await launchPreviewSupervisorProcess({execPath:process.execPath,execArgv:process.execArgv,entry:process.argv[1],project,sessionId:',
@@ -462,6 +462,37 @@ for (const [start, end, replacement] of patches) {
   code = code.slice(0, from) + replacement + code.slice(to)
 }
 
+// 绑定、Git 和配置使用同一根目录。运行时仅从编译目录检索资源。
+code = code
+  .replace('isOwnGitRoot(target)&&hasGitHead(target)', 'isOwnGitRoot(target)')
+  .replaceAll('"../assets"', '"../build-artifacts/assets"')
+  .replaceAll('"../scripts"', '"../build-artifacts/scripts"')
+const workspacePaths: [string, string][] = [
+  [
+    'for(let name of["scripts","assets"])',
+    'for(let name of["build-artifacts/scripts","build-artifacts/assets"])',
+  ],
+  [
+    'args=[runtimeEntry,"-tapcode_dir="+source2]',
+    'args=[runtimeEntry.slice("build-artifacts/scripts/".length),"-tapcode_dir="+source2+"/build-artifacts"]',
+  ],
+  ['path34.join(project,"scripts",name)', 'path34.join(project,"build-artifacts/scripts",name)'],
+  ['path35.join(project,"scripts")', 'path35.join(project,"build-artifacts/scripts")'],
+  ['path35.join(scripts,entry)', 'path35.join(project,entry)'],
+  ['找不到本地预览入口 scripts/', '找不到本地预览入口 '],
+  [
+    'path108.join(projectRoot,"scripts","main.lua")',
+    'path108.join(projectRoot,"build-artifacts/scripts/main.lua")',
+  ],
+  [
+    'buildArgs.entry="main.lua",buildArgs.scriptsPath="scripts"',
+    'buildArgs.entry="build-artifacts/scripts/main.lua",buildArgs.scriptsPath="build-artifacts/scripts"',
+  ],
+]
+for (const [sourcePath, outputPath] of workspacePaths) {
+  if (!code.includes(sourcePath)) throw new Error('Maker 路径补丁位置缺失 ' + sourcePath)
+  code = code.replace(sourcePath, outputPath)
+}
 code += '\nimport {workspaceWebFiles,workspacePlayer} from "./maker-web.ts";\n'
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
 code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
@@ -625,19 +656,6 @@ code = code
     'saveWorkspaceResult({toolName:options3.name,targetDir:proxy.projectRoot,destination:options3.destination,',
   )
   .replace(
-    'runtimeDir=path122.join(proxy.projectRoot,',
-    'runtimeDir=path122.join(workspaceRoot(proxy.projectRoot),',
-  )
-  .replace('project_root:proxy.projectRoot,', 'project_root:workspaceRoot(proxy.projectRoot),')
-  .replace(
-    'writeRuntimeLogRawResponse(proxy.projectRoot,result)',
-    'writeRuntimeLogRawResponse(workspaceRoot(proxy.projectRoot),result)',
-  )
-  .replace(
-    'watchRuntimeLogs({projectRoot:proxy.projectRoot,',
-    'watchRuntimeLogs({projectRoot:workspaceRoot(proxy.projectRoot),',
-  )
-  .replace(
     'options3.toolName==="generate_image"?normalizeImageReferenceAssetArgs',
     'options3.toolName==="text_to_sound_effect"?{...options3.args,reference_image:rewriteGeneratedAssetReference(options3.targetDir,options3.args.reference_image,readGeneratedAssetRegistry(options3.targetDir),{assetDirs:IMAGE_ASSET_DIRS,mediaKind:"image",maxBytes:5*1024*1024})}:options3.toolName==="generate_image"?normalizeImageReferenceAssetArgs',
   )
@@ -690,7 +708,6 @@ code = code
     'fs100.realpathSync(process.versions.bun ? process.execPath : process.argv[1])',
   )
 code += [
-  'import {dirname as workspaceRoot} from "node:path";',
   // 代理的恢复建议与脱敏结果分开传递，保留原错误，避免把包装文本和调用栈当作提示。
   `function workspaceFailure(error) {
     if (error instanceof RemoteProxyToolResultError)
@@ -706,13 +723,13 @@ code += [
       execution_state:error.executionState, recoveryHint
     })}
   }`,
-  'function prepareWorkspaceArgs(request){return prepareRemoteProxyToolArgsAsync({...request,targetDir:workspaceRoot(request.targetDir)})}',
-  'function saveWorkspaceResult(request){return materializeRemoteProxyToolAssets({...request,targetDir:workspaceRoot(request.targetDir)})}',
+  'function prepareWorkspaceArgs(request){return prepareRemoteProxyToolArgsAsync({...request,targetDir:request.targetDir})}',
+  'function saveWorkspaceResult(request){return materializeRemoteProxyToolAssets({...request,targetDir:request.targetDir})}',
   'export {prepareWorkspaceArgs,saveWorkspaceResult};',
   'export {getCloudGitStatus,getCloudGitDiff,commitCloudGit};',
   'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
   'function workspaceTool(name,input,destination){return withProxy(manager=>invokeMaker(name,input,manager,destination))}',
-  'function invokeLocal(request,write){const [command,action]=request.command;if(command==="apps")return runApps(request,{write});if(command==="logs"&&action==="watch")return runLogsWatch(request,{write});if(command==="canvas"&&action==="audio-characters")return write(queryCharacters(workspaceRoot(request.options.target_dir),request.options.q,request.options.with_lines));throw new Error("未公开的 Maker 操作")}',
+  'function invokeLocal(request,write){const [command,action]=request.command;if(command==="apps")return runApps(request,{write});if(command==="logs"&&action==="watch")return runLogsWatch(request,{write});if(command==="canvas"&&action==="audio-characters")return write(queryCharacters(request.options.target_dir,request.options.q,request.options.with_lines));throw new Error("未公开的 Maker 操作")}',
   'export {submitWorkspace,invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
 ].join('\n')
 

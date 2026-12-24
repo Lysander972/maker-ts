@@ -12,7 +12,7 @@ AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存�
 
 ## 安装与使用
 
-Windows x64 的 `maker-ts` npm 包尚未发布。发布后可在 PowerShell 中全局安装一次，所有游戏共用同一个 CLI。
+`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。npm 发布后可在终端中全局安装一次，所有游戏共用同一个 CLI。
 
 ```powershell
 npm install -g maker-ts
@@ -63,7 +63,9 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 | 调整商店按钮 | 检查事件绑定和文字越界，编译为 UI JSON | 点击后的余额、按钮状态和窄屏截图   |
 | 替换图片     | 按配置裁剪、压缩并复制资源             | 资源报告和实际画面                 |
 
-所有操作都在 TS 游戏工作区根目录完成。AI 在 `src/` 写 TS 和 TSX，在 `config/` 修改有类型提示的配置，在 `assets/` 使用原始素材。maker-ts 自动处理项目绑定、素材读写、配置转换和构建，无需进入 `build-artifacts/` 或另开 Maker 工具。
+在游戏仓库根目录运行命令。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
+
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
 
 本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
 
@@ -152,7 +154,7 @@ pnpm test
 - **本地运行**　用 `maker-ts maker runtime status` 查看引擎，缺少时运行 `maker-ts maker runtime install`。交互试玩用 `maker-ts maker runtime start`、`runtime logs`、`runtime refresh`、`runtime stop`。刷新会丢失内存中的游戏进度。
 - **绑定项目**　参见[绑定 TapTap Maker 项目](#绑定-taptap-maker-项目)，按已有项目、新建项目或恢复绑定选择命令。
 - **素材**　用 `maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。已绑定项目在构建时自动补齐产物元数据。
-- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，强制推送本地构建产物并触发远端构建。绑定分支上远端独有的提交会被覆盖。`maker-ts maker qrcode --help` 查看测试二维码参数。
+- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，强制推送完整游戏仓库并触发远端构建。绑定分支上远端独有的提交会被覆盖。`maker-ts maker qrcode --help` 查看测试二维码参数。
 
 | 命令                 | 用途                                                         |
 | -------------------- | ------------------------------------------------------------ |
@@ -184,6 +186,16 @@ pnpm test
 在完整仓库根目录使用全局安装的 [Bun 1.5](https://bun.com/docs/compiler/aot) 运行 `pnpm run build:aot`。Windows x64 的产物为 `_build/maker-ts.exe`。Bun 将工具代码提前编译为机器码，程序内置 Bun 运行时、Maker 库、游戏模板和 SDK 快照。官方游戏引擎按需安装。
 
 将可执行文件加入 PATH 后，在空目录运行 `maker-ts init` 创建项目，需要 Git。在游戏目录运行 `maker-ts build` 生成 Lua 和 UI JSON。用 `maker-ts maker help` 查询项目命令。在完整仓库根目录运行 `pnpm run test:aot` 验证二进制，或运行 `maker-ts sync-sdk` 从 `workspaces/maker-empty-sdk/` 更新 `src/sdk/`。
+
+### 手动制作 npm 发行包
+
+| 本机平台    | 编译命令                     |
+| ----------- | ---------------------------- |
+| Windows x64 | `pnpm run build:aot:windows` |
+| Linux x64   | `pnpm run build:aot:linux`   |
+| macOS arm64 | `pnpm run build:aot:macos`   |
+
+各平台编译后运行 `pnpm run test:aot` 和 `pnpm run build:npm`。每台机器生成同版本的主包和本机平台包。把另外两个平台包复制到发布机的 `_build/npm/`，在仓库根目录手动运行 `pnpm run publish:npm`。脚本检查四个压缩包齐全后，先发布平台包，再发布主包。npm 全局安装时按系统和 CPU 选择程序。
 
 ## SDK 参考
 

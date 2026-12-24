@@ -89,10 +89,8 @@ export class ArchitectureRules {
     this.graph.connect(source, target)
   }
 
-  public check(gameEntry: Option.Option<string>): void {
-    const game: ReadonlyMap<string, string> = Option.isSome(gameEntry)
-      ? this.graph.expand(gameEntry.value)
-      : new Map<string, string>()
+  public check(entries: readonly string[]): void {
+    const game: ReadonlyMap<string, string> = this.graph.expandEntries(entries)
     for (const edge of this.imports) {
       if (isBuiltin(edge.target)) {
         if (game.has(edge.source)) {

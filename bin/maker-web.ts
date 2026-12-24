@@ -7,7 +7,7 @@ import { join, relative, sep } from 'node:path'
  */
 export function workspaceWebFiles(project: string) {
   const files = new Map<string, string>()
-  for (const directory of ['scripts', 'assets', '.project']) {
+  for (const directory of ['build-artifacts/scripts', 'build-artifacts/assets', '.project']) {
     const root = join(project, directory)
     if (!existsSync(root)) continue
     for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
@@ -45,7 +45,7 @@ export function workspacePlayer(source: string) {
     'const r=await fetch(url);if(!r.ok)throw new Error("读取预览资源失败 "+url);',
     'return ["/project/"+decodeURIComponent(url.slice(6)),new Uint8Array(await r.arrayBuffer())]}));',
     'const host=window.Module ||= {};',
-    'host.arguments=["main.lua","-tapcode_dir=/project",...(host.arguments||[])];',
+    'const config=await fetchJson("/game/project.json");host.arguments=[(config["entry@client"]||config.entry).slice("build-artifacts/scripts/".length),"-tapcode_dir=/project/build-artifacts",...(host.arguments||[])];',
     'host.preRun=[].concat(host.preRun||[],function(){const fs=window.Module.FS;',
     'for(const [path,data] of assets){fs.mkdirTree(path.slice(0,path.lastIndexOf("/")));fs.writeFile(path,data)}assets.length=0});',
     boot,

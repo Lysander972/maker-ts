@@ -41,10 +41,14 @@ async function run(args: string[], directory = process.cwd(), receive?: SourceMa
    * @need implementation: impl-maker-workspace-commands
    */
   if (code === 0 && args[0] === 'build' && existsSync(resolve(directory, 'maker.json'))) {
-    MakerProject.boundApp(directory)
     const target = MakerProject.target(directory)
     const { results } = await makerLibrary().generateResourceMeta(
-      { target_dir: target, paths: ['assets', 'scripts'] },
+      {
+        target_dir: target,
+        paths: ['build-artifacts/assets', 'build-artifacts/scripts'].filter((p) =>
+          existsSync(resolve(target, p)),
+        ),
+      },
       new AbortController().signal,
     )
     const changed = results.filter(
@@ -100,7 +104,7 @@ async function main(args: string[]) {
   }
   if (name === 'init' && existsSync('.maker/types')) {
     if (args.length === 1 && !existsSync('maker.json')) {
-      await MakerProject.initialize(process.cwd(), false)
+      MakerProject.initialize(process.cwd(), false)
       console.log('TS 游戏工作区已初始化')
       return 0
     }
@@ -119,7 +123,7 @@ async function main(args: string[]) {
     return validate(args)
   }
   if (name === 'preview') {
-    const stack = new RuntimeStack(MakerProject.target())
+    const stack = new RuntimeStack(resolve('build-artifacts'))
     const code = await run(['build'], process.cwd(), stack)
     if (code !== 0) return code
     return new MakerRuntime().run(args, stack)
@@ -129,18 +133,6 @@ async function main(args: string[]) {
     if (code !== 0) return code
     return run(['build'])
   }
-  if (
-    name === 'check' &&
-    existsSync('.maker/types') &&
-    !args.some(
-      (arg) =>
-        arg === '--project' ||
-        arg.startsWith('--project=') ||
-        arg === '--game-entry' ||
-        arg.startsWith('--game-entry='),
-    )
-  )
-    return run([...args, '--game-entry', 'src/main.ts'])
   return run(args)
 }
 

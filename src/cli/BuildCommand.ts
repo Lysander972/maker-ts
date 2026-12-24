@@ -38,17 +38,6 @@ export interface SourceMapReceiver {
  * @need implementation: impl-typescript-lua-translation
  */
 export class BuildCommand {
-  /**
-   * @need implementation: impl-build-artifact-agents
-   */
-  private static readonly artifactInstructions: string = `# maker-ts 编译产物
-
-此目录属于 maker-ts 编译产物工作区，不包含上游 TypeScript 或 TSX 源码。
-
-maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产物已针对发布进行裁剪和压缩。
-
-请在 TS 游戏工作区维护源码，并通过 maker-ts 重新构建。`
-
   private readonly compiler: TypeScriptToLuaCompiler
   private readonly projectRoot: string
 
@@ -69,6 +58,7 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
         resolve(this.projectRoot, 'tsconfig.json'),
         scenario,
       )
+      project.checkLayout()
       const resources: StaticResources = new StaticResources(project)
       resources.synchronize(persist)
       return Result.succeed({
@@ -158,7 +148,7 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
         relative(project.target, output.path).replaceAll('\\', '/'),
         Buffer.from(output.contents),
       )
-    for (const [file, contents] of resources.configuration.documents(resources.build.groups))
+    for (const [file, contents] of resources.configuration.documents)
       files.set('.project/' + file, Buffer.from(contents))
     for (const voice of MakerConfiguration.voices) {
       const input: string = resolve(this.projectRoot, '.project', voice)
@@ -201,11 +191,16 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
         node: Option.none(),
         program: Option.none(),
         errors: [],
+        entries: [],
         projection: [analysis.failure],
       }
     const { result, ui }: AuthorAnalysis = this.compile(analysis.success)
     return {
       node: Option.none(),
+      entries: Array.from(
+        new Set(analysis.success.resources.configuration.entries.values()),
+        (entry: string): string => 'src/' + entry,
+      ),
       program: Option.some(result.program),
       errors: result.issues,
       projection: ui.issues.map((issue: UiIssue): Diagnostic => ({
@@ -271,7 +266,7 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
       return 1
     }
     this.scanScripts(project)
-    this.write(resources, result, layouts, ui, project.target)
+    this.write(resources, result, layouts, ui)
     if (Option.isSome(receive)) receive.value.receive(result.sourceMaps)
     return 0
   }
@@ -298,15 +293,11 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
     result: TypeScriptToLuaResult,
     layouts: UiTsxCompiler,
     ui: UiTsxResult,
-    target: string,
   ): void {
     const files: Map<string, string> = new Map()
     for (const output of [...result.files, ...ui.files])
       files.set(resolve(output.path), output.contents)
     resources.copy(files)
-    const guide: string = resolve(target, 'AGENTS.md')
-    resources.verifyTarget(guide)
-    BuildOutput.writeChanged(guide, Buffer.from(BuildCommand.artifactInstructions + '\n'))
     for (const [file, refs] of layouts.references)
       BuildOutput.writeChanged(
         resolve(this.projectRoot, '.maker/ui-references', file),

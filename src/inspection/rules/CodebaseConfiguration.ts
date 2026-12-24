@@ -181,13 +181,7 @@ export class CodebaseConfiguration {
          * @need implementation: impl-asset-build
          * @need implementation: impl-maker-workspace-commands
          */
-        files: [
-          'config/assets.ts',
-          'config/project.ts',
-          'config/settings.ts',
-          'config/i18n.ts',
-          'config/resources.ts',
-        ],
+        files: ['config/assets.ts'],
         rules: {
           'java-style/named-exports': 'off',
           'no-restricted-syntax': [

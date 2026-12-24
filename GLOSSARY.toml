@@ -14,7 +14,7 @@ description = "脚手架为用户创建的游戏工程根目录。在此维护 T
 group = "工作区"
 zh = "Maker Lua 工作区"
 en = "Maker Lua workspace"
-description = "嵌入 TS 游戏工作区固定输出目录 build-artifacts/ 的标准 Maker 工程。由 maker-ts 调用内置 Maker 库初始化，接收编译生成的 Lua、UI JSON 和资源，供 Maker 运行和预览。"
+description = "与 TS 游戏工作区共用根目录的 Maker 工程。根目录 .project/ 保存运行配置，build-artifacts/ 存放编译生成的 Lua、UI JSON 和资源，供 Maker 运行和预览。"
 
 [[terms]]
 group = "需求追踪"

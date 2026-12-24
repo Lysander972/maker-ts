@@ -58,18 +58,13 @@ export class AssetConfig {
     if (!existsSync(file)) return AssetConfig.schema.parse({})
     const source: ts.SourceFile = AssetConfig.parse(file)
     const result: z.ZodSafeParseResult<AssetOptions> = AssetConfig.schema.safeParse(
-      AssetConfig.constant(source, AssetConfig.file, 'assetConfig', ''),
+      AssetConfig.constant(source, AssetConfig.file),
     )
     if (!result.success) throw new AssetError(AssetConfig.file, z.prettifyError(result.error))
     return result.data
   }
   /** @throws {AssetError} 可编辑支持文件只接受指定的静态常量。 */
-  public static constant(
-    source: ts.SourceFile,
-    path: string,
-    name: string,
-    type: string,
-  ): z.util.JSONType {
+  private static constant(source: ts.SourceFile, path: string): z.util.JSONType {
     const data: ts.Statement[] = source.statements.filter(
       (s: ts.Statement): boolean =>
         !ts.isImportDeclaration(s) || s.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword,
@@ -85,19 +80,17 @@ export class AssetConfig {
       (item.value.declarationList.flags & ts.NodeFlags.Const) === 0 ||
       item.value.declarationList.declarations.length !== 1
     )
-      throw new AssetError(path, '请导出一个静态配置常量 export const ' + name)
+      throw new AssetError(path, '请导出一个静态配置常量 export const assetConfig')
     const declaration: ts.VariableDeclaration = Option.getOrThrow(
       Option.fromUndefinedOr(item.value.declarationList.declarations[0]),
     )
     const expression: Option.Option<ts.Expression> = Option.fromUndefinedOr(declaration.initializer)
-    if (declaration.name.getText() !== name || Option.isNone(expression))
-      throw new AssetError(path, '缺少 ' + name + ' 配置对象')
-    if (type.length > 0 && declaration.type?.getText() !== type)
-      throw new AssetError(path, '请保留配置类型 ' + type)
+    if (declaration.name.getText() !== 'assetConfig' || Option.isNone(expression))
+      throw new AssetError(path, '缺少 assetConfig 配置对象')
     return AssetConfig.literal(expression.value, path)
   }
   /** @throws {AssetError} 对象语法错误时不能采用 TypeScript 恢复出的部分配置。 */
-  public static parse(file: string): ts.SourceFile {
+  private static parse(file: string): ts.SourceFile {
     const options: ts.CompilerOptions = { noLib: true, noResolve: true, types: [] }
     const host: ts.CompilerHost = ts.createCompilerHost(options, true)
     const program: ts.Program = ts.createProgram([file], options, host)

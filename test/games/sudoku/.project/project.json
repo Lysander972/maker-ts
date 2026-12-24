@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "project_id": "m_20bi",
+  "author": {
+    "id": "1885270733"
+  },
+  "entry": "build-artifacts/scripts/main.lua",
+  "version": "1.0.0",
+  "taptap_publish": {
+    "title": "九宫数独",
+    "description": "",
+    "category": "casual",
+    "screen_orientation": "landscape",
+    "collection_type": "sce",
+    "trial_note": "",
+    "app_platforms": "1,2",
+    "app_id": 1180263,
+    "developer_id": 582807,
+    "miniapp_id": "tapmcvvhzat8asxp13"
+  },
+  "assets": {
+    "icon": "",
+    "screenshots": [],
+    "promotional_image": ""
+  }
+}

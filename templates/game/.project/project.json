@@ -1,0 +1,5 @@
+{
+  "$schema": "../schemas/project.schema.json",
+  "version": "1.0.0",
+  "entry": "build-artifacts/scripts/main.lua"
+}

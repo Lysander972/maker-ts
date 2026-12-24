@@ -12,6 +12,7 @@ export interface CheckResult {
 }
 
 export interface Project {
+  readonly entries: readonly string[]
   readonly node: Option.Option<ts.Program>
   readonly program: Option.Option<ts.Program>
   readonly errors: readonly ts.Diagnostic[]
@@ -45,12 +46,17 @@ export class CheckService {
     gameEntry: Option.Option<string> = Option.none(),
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
-    const { program, errors, projection, node }: Project = this.projects.read(root)
+    const { program, errors, projection, node, entries }: Project = this.projects.read(root)
     results.findings.push(...projection)
     let files: number = 0
     for (const error of errors) results.compiler(error)
     if (Option.isSome(program)) {
-      files = await this.inspect(root, program.value, results, gameEntry)
+      files = await this.inspect(
+        root,
+        program.value,
+        results,
+        Option.isSome(gameEntry) ? [gameEntry.value] : entries,
+      )
     }
     if (Option.isSome(node)) {
       const entries: readonly string[] = node.value
@@ -83,7 +89,7 @@ export class CheckService {
     root: string,
     program: ts.Program,
     results: Diagnostics,
-    gameEntry: Option.Option<string>,
+    entries: readonly string[],
   ): Promise<number> {
     const architecture: ArchitectureRules = new ArchitectureRules(results)
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -96,16 +102,17 @@ export class CheckService {
     const files: string[] = sources.map((source: ts.SourceFile): string =>
       results.path(source.fileName),
     )
-    if (Option.isSome(gameEntry) && !files.includes(gameEntry.value)) {
-      results.findings.push({
-        file: gameEntry.value,
-        line: 1,
-        column: 1,
-        rule: 'MK004',
-        message: '游戏入口不在当前 TS 工程中，请检查入口路径和 tsconfig.json。',
-      })
-    }
-    architecture.check(gameEntry)
+    for (const entry of entries)
+      if (!files.includes(entry)) {
+        results.findings.push({
+          file: entry,
+          line: 1,
+          column: 1,
+          rule: 'MK004',
+          message: '游戏入口不在当前 TS 工程中，请检查入口路径和 tsconfig.json。',
+        })
+      }
+    architecture.check(entries)
     /**
      * @need implementation: impl-text-overflow-lint
      */
@@ -132,7 +139,7 @@ export class CheckService {
       [...files, ...scripts.keys()],
       this.projects.packages(root, files),
       results,
-      Option.isSome(gameEntry),
+      entries.length > 0,
     )
     for (const source of sources) await style.inspect(source)
     style.checkVocabulary()

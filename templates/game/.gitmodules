@@ -1,3 +1,0 @@
-[submodule "build-artifacts"]
-	path = build-artifacts
-	url = .maker/build-artifacts.bundle

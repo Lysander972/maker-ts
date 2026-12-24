@@ -305,11 +305,14 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'src/sdk/maker-sdk.lock.json',
   ]
   const templates = [
-    'config/MakerOptions.d.ts',
-    'config/project.ts',
-    'config/settings.ts',
-    'config/i18n.ts',
-    'config/resources.ts',
+    '.project/project.json',
+    'schemas/project.schema.json',
+    '.project/settings.json',
+    'schemas/settings.schema.json',
+    '.project/i18n.json',
+    'schemas/i18n.schema.json',
+    '.project/resources.json',
+    'schemas/resources.schema.json',
     'config/assets.ts',
     'config/tsconfig.json',
     'package.json',
@@ -362,7 +365,6 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.gitignore',
     '.gitattributes',
     '.githooks/pre-commit',
-    '.gitmodules',
     'tsconfig.json',
     '.maker/tsconfig.json',
     '.githooks/tsconfig.json',
@@ -425,10 +427,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   for (const step of [
     '无需进入',
     'maker-ts maker image generate',
-    'project.ts',
-    'settings.ts',
-    'resources.ts',
-    'i18n.ts',
+    'project.json',
+    'settings.json',
+    'resources.json',
+    'i18n.json',
     'requirements/index.rst',
     'build-artifacts/',
     'maker-ts init',
@@ -537,7 +539,6 @@ test('game skills resolve their references and use the TS workspace for each wor
       'pnpm run import -- ',
       'maker.json.cli',
       'maker_status_lite',
-      'build-artifacts/',
       'git -C build-artifacts',
       '--target-dir',
       '<CLI>',
@@ -648,7 +649,7 @@ test('Maker command declarations cover the embedded operations and help never di
 test('Maker routes every public operation from the game root without calling the network', async (t) => {
   const previous = process.cwd()
   const root = mkdtempSync(resolve('.tmp/dispatch-'))
-  const target = join(root, 'build-artifacts')
+  const target = root
   t.after(() => {
     process.chdir(previous)
     AuthorWorkspace.close(root)
@@ -657,7 +658,7 @@ test('Maker routes every public operation from the game root without calling the
   mkdirSync(join(target, '.maker-mcp'), { recursive: true })
   writeFileSync(join(root, 'maker.json'), JSON.stringify({ appId: 'sample' }))
   writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'sample' }))
-  await MakerProject.initialize(root, false)
+  MakerProject.initialize(root, false)
   const lib = { ...makerLibrary() }
   const calls: string[] = []
   const command = new MakerCommand(
@@ -777,13 +778,13 @@ test('Maker routes every public operation from the game root without calling the
   assert.deepEqual(calls.splice(0), ['build', 'status'])
   assert.equal(await command.run(['qrcode', '--orientation', 'portrait']), 0)
   assert.equal(
-    JSON.parse(SdkSource.read(join(target, '.project/project.json'))).taptap_publish
+    JSON.parse(SdkSource.read(join(root, '.project/project.json'))).taptap_publish
       .screen_orientation,
     'portrait',
   )
-  await MakerProject.initialize(root, false)
+  MakerProject.initialize(root, false)
   assert.equal(
-    JSON.parse(SdkSource.read(join(target, '.project/project.json'))).taptap_publish
+    JSON.parse(SdkSource.read(join(root, '.project/project.json'))).taptap_publish
       .screen_orientation,
     'portrait',
   )
@@ -812,7 +813,7 @@ test('Maker extracts a model archive in process', async (t) => {
   }
   const saved = await makerLibrary().saveWorkspaceResult({
     toolName: 'create_3d_asset',
-    targetDir: join(cwd, 'build-artifacts'),
+    targetDir: cwd,
     destination: 'assets/props/scene',
     result: { content: [{ type: 'text', text: JSON.stringify({ model_files: [model] }) }] },
   })
@@ -1067,7 +1068,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
     {},
     submit.render,
   )
-  assert.equal(blocked.summary, 'config/settings.ts  bad entry')
+  assert.equal(blocked.summary, '.project/settings.json  bad entry')
   const rejected = serviceReceipt(
     {
       isError: true,
@@ -1112,7 +1113,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
 test('selected audio and video outputs stay in the game workspace', async (t) => {
   const root = mkdtempSync(resolve('.tmp/selected-art-'))
   t.after(() => AuthorWorkspace.close(root))
-  const targetDir = join(root, 'build-artifacts')
+  const targetDir = root
   for (const [toolName, destination, payload] of [
     [
       'text_to_sound_effect',
@@ -1151,7 +1152,7 @@ test('selected audio and video outputs stay in the game workspace', async (t) =>
     assert.ok(result.content[0]!.text.includes(destination), result.content[0]!.text)
     assert.equal(SdkSource.read(join(root, destination)), 'sample')
   }
-  assert.ok(!existsSync(targetDir))
+  assert.ok(!existsSync(join(targetDir, 'build-artifacts')))
   assert.ok(!existsSync(join(root, 'assets/audio')))
   assert.ok(!existsSync(join(root, 'assets/video')))
 })
@@ -1249,8 +1250,8 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
   const cwd = process.cwd()
   const root = mkdtempSync(resolve('.tmp/selected-game-'))
   t.after(() => AuthorWorkspace.close(root))
-  await MakerProject.initialize(root, false)
-  const project = join(root, 'build-artifacts')
+  MakerProject.initialize(root, false)
+  const project = root
   const calls: string[] = []
   let failed = true
   const command = new MakerCommand(
@@ -1356,7 +1357,10 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
     'check',
   ])
   assert.equal(preview.mock.calls.at(-1)!.arguments[1].update, true)
-  assert.equal((await invoke({ project: root, action: 'build' })).ok, false)
+  assert.equal(
+    (await invoke({ project: join(root, 'build-artifacts'), action: 'build' })).ok,
+    false,
+  )
   assert.equal(
     (await invoke({ project, action: 'preview.start', signal: AbortSignal.abort() })).ok,
     false,
@@ -1443,16 +1447,16 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.equal(manifest.devDependencies['@taptap/maker'], undefined)
   assert.equal(manifest.devDependencies['@modelcontextprotocol/sdk'], undefined)
   for (const name of ['project', 'settings', 'resources', 'i18n']) {
-    assert.ok(existsSync(join(cwd, 'config', name + '.ts')))
-    assert.ok(existsSync(join(target, '.project', name + '.json')))
+    assert.ok(existsSync(join(cwd, 'schemas', name + '.schema.json')))
+    assert.ok(existsSync(join(cwd, '.project', name + '.json')))
   }
   put(
-    'config/project.ts',
-    await MakerProject.source('project', {
+    '.project/project.json',
+    JSON.stringify({
       version: '1.0.0',
       project_id: 'sample',
       author: { id: 'author' },
-      entry: 'main.lua',
+      entry: 'build-artifacts/scripts/main.lua',
       assets: {
         cover_vertical: './_uploads/cover.jpg',
         promotional_image_url: 'https://example.org/banner.jpg',
@@ -1498,7 +1502,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.ok(usage.includes('--prompt <描述>') && usage.includes('--output'))
   assert.ok(!usage.includes('target_dir'))
   put('maker.json', JSON.stringify({ appId: 'sample' }))
-  put('build-artifacts/.maker-mcp/config.json', JSON.stringify({ project_id: 'sample' }))
+  put('.maker-mcp/config.json', JSON.stringify({ project_id: 'sample' }))
   put('assets/data/name.txt', 'coin')
   put('assets/data/name.json', '{}')
   assert.ok(invoke(['meta', 'assets/data/name.txt'], 2).includes('未知命令'))
@@ -1529,13 +1533,13 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     const field = toolName === 'edit_image' ? 'image' : 'reference_image'
     const request = await library.prepareWorkspaceArgs({
       toolName,
-      targetDir: target,
+      targetDir: cwd,
       args: { [field]: 'assets/ui/source.png' },
     })
     assert.equal(request[field], data, toolName)
   }
   const saved = await library.saveWorkspaceResult({
-    targetDir: target,
+    targetDir: cwd,
     toolName: 'generate_image',
     destination: 'assets/ui/generated/coin.png',
     result: {
@@ -1550,7 +1554,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.equal(existsSync(image.absolutePath + '.meta'), false)
   const reuse = await library.prepareWorkspaceArgs({
     toolName: 'edit_image',
-    targetDir: target,
+    targetDir: cwd,
     args: { image: image.localPath },
   })
   assert.equal(reuse.image, data)
@@ -1559,19 +1563,19 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.equal(existsSync(join(target, image.localPath)), false)
   const payload = await library.prepareWorkspaceArgs({
     toolName: 'create_3d_asset',
-    targetDir: target,
+    targetDir: cwd,
     args: { payload: { images: { front: 'assets/ui/source.png' } } },
   })
   assert.equal((payload.payload as { images: { front: string } }).images.front, data)
   const video = await library.prepareWorkspaceArgs({
     toolName: 'create_video_task',
-    targetDir: target,
+    targetDir: cwd,
     args: { images: [{ url: 'assets/ui/source.png' }] },
   })
   assert.deepEqual(video.images, [{ url: data }])
   const feedback = await library.saveWorkspaceResult({
     toolName: 'get_debug_feedbacks',
-    targetDir: target,
+    targetDir: cwd,
     result: {
       content: [
         { type: 'text', text: JSON.stringify({ success: true, save_dir: 'logs/feed_back' }) },
@@ -1585,41 +1589,42 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
       encoding: 'utf8',
       windowsHide: true,
     })
-  const settings = SdkSource.read(join(cwd, 'config/settings.ts'))
-  put('config/settings.ts', settings.replace("tag: 'stable'", "tag: 'broken'"))
+  const settings = SdkSource.read(join(cwd, '.project/settings.json'))
+  put('.project/settings.json', settings.replace('stable', 'broken'))
   for (const action of ['typecheck', 'build', 'check']) {
     const result = build(action)
     assert.equal(result.status, 1)
     assert.ok(
-      result.stderr.includes('settings.ts') && result.stderr.includes('broken'),
+      result.stderr.includes('settings.json') && result.stderr.includes('tag'),
       result.stderr,
     )
   }
-  put('config/settings.ts', settings.replace('asset_ignores: []', "asset_ignores: ['test']"))
   put(
-    'config/resources.ts',
-    await MakerProject.source('resources', {
-      groups: { extra: ['data/name.txt'] },
+    '.project/settings.json',
+    settings.replace('"asset_ignores": []', '"asset_ignores": ["test"]'),
+  )
+  put(
+    '.project/resources.json',
+    JSON.stringify({
+      groups: { default: ['**'], extra: ['data/name.txt'] },
       preload_groups: ['default', 'extra'],
     }),
   )
-  put('build-artifacts/.project/settings.json', '{}')
-  put('src/panel.tsx', 'export default function PanelPage() { return <Panel /> }')
+  put('src/panel.tsx', 'export default function PanelPage() {\n  return <Panel />\n}\n')
   const projected = build('build')
   assert.equal(projected.status, 0, projected.stderr)
-  assert.deepEqual(JSON.parse(SdkSource.read(join(target, '.project/project.json'))).assets, {
+  assert.deepEqual(JSON.parse(SdkSource.read(join(cwd, '.project/project.json'))).assets, {
     cover_vertical: './_uploads/cover.jpg',
     promotional_image_url: 'https://example.org/banner.jpg',
   })
   AuthorWorkspace.assertCompiled(cwd)
   assert.deepEqual(
-    JSON.parse(SdkSource.read(join(target, '.project/settings.json'))).build.asset_ignores,
+    JSON.parse(SdkSource.read(join(cwd, '.project/settings.json'))).build.asset_ignores,
     ['test'],
   )
-  assert.deepEqual(
-    JSON.parse(SdkSource.read(join(target, '.project/resources.json'))).groups.extra,
-    ['data/name.txt'],
-  )
+  assert.deepEqual(JSON.parse(SdkSource.read(join(cwd, '.project/resources.json'))).groups.extra, [
+    'data/name.txt',
+  ])
   const metadata = (file: string) => JSON.parse(SdkSource.read(join(target, file + '.meta')))
   const asset = metadata('assets/data/name.txt')
   assert.equal(asset.uuid.length, 24)
@@ -1641,28 +1646,18 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   put('build-artifacts/assets/data/pair.xml.meta', '{')
   put('build-artifacts/assets/ui/source.png.meta', '{"group":"ui"}')
   const git = (...args: string[]) =>
-    execFileSync('git', ['-C', target, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
+    execFileSync('git', ['-C', cwd, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
   const legacy = [
-    'scripts/main.lua.map',
-    'scripts/old/removed.lua.map',
-    'scripts/old/removed.lua.map.meta',
+    'build-artifacts/scripts/main.lua.map',
+    'build-artifacts/scripts/old/removed.lua.map',
+    'build-artifacts/scripts/old/removed.lua.map.meta',
   ]
-  for (const file of legacy) put('build-artifacts/' + file, '{}')
-  git('add', '--', ...legacy)
-  git(
-    '-c',
-    'user.name=Maker',
-    '-c',
-    'user.email=maker@example.com',
-    'commit',
-    '-m',
-    'legacy maps',
-    '--',
-    ...legacy,
-  )
+  for (const file of legacy) put(file, '{}')
+  git('add', '--all')
+  git('-c', 'user.name=Maker', '-c', 'user.email=maker@example.com', 'commit', '-m', 'legacy maps')
   const corrected = build('build')
   assert.equal(corrected.status, 0, corrected.stderr)
-  for (const file of legacy) assert.equal(existsSync(join(target, file)), false)
+  for (const file of legacy) assert.equal(existsSync(join(cwd, file)), false)
   assert.deepEqual(metadata('assets/data/name.txt'), asset)
   assert.equal(metadata('assets/data/pair.xml').uuid.length, 24)
   assert.equal(metadata('assets/data/pair.txt').config, metadata('assets/data/pair.xml').uuid)
@@ -1673,7 +1668,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   const head = () => git('rev-parse', 'HEAD')
   const base = head()
   git('init', '--quiet', '--bare', '--initial-branch=main', remote)
-  git('remote', 'set-url', 'origin', remote)
+  git('remote', 'add', 'origin', remote)
   const cloud = git(
     '-c',
     'user.name=Maker',
@@ -1692,7 +1687,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
       .split('\n')
       .filter((path) => path.includes('.lua.map'))
   assert.deepEqual(remoteMaps(), legacy)
-  const submit = () => library.submitWorkspace(target, { message: 'deliver' })
+  const submit = () => library.submitWorkspace(cwd, { message: 'deliver' })
   const delivered = await submit()
   assert.ok(delivered.pushed, delivered.failure?.message)
   assert.equal(git('show', '-s', '--format=%P', 'HEAD'), base)
@@ -1701,12 +1696,30 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   const committed = head()
   assert.ok((await submit()).pushed)
   assert.equal(head(), committed)
-  const script = JSON.parse(git('show', 'HEAD:scripts/main.lua.meta'))
+  for (const file of [
+    'src/main.ts',
+    'test/main.test.ts',
+    'assets/data/name.txt',
+    '.project/project.json',
+    'AGENTS.md',
+    'build-artifacts/scripts/main.lua',
+  ])
+    assert.ok(git('-C', remote, 'show', 'main:' + file))
+  const script = JSON.parse(git('show', 'HEAD:build-artifacts/scripts/main.lua.meta'))
   assert.equal(script.path_refs, true)
-  assert.equal(JSON.parse(git('show', 'HEAD:assets/ui/panel.ui.json.meta')).path_refs, true)
+  assert.equal(
+    JSON.parse(git('show', 'HEAD:build-artifacts/assets/ui/panel.ui.json.meta')).path_refs,
+    true,
+  )
   assert.equal(script.uuid.length, 24)
-  assert.equal(JSON.parse(git('show', 'HEAD:assets/data/name.txt.meta')).uuid, asset.uuid)
-  assert.equal(JSON.parse(git('show', 'HEAD:assets/ui/source.png.meta')).uuid.length, 24)
+  assert.equal(
+    JSON.parse(git('show', 'HEAD:build-artifacts/assets/data/name.txt.meta')).uuid,
+    asset.uuid,
+  )
+  assert.equal(
+    JSON.parse(git('show', 'HEAD:build-artifacts/assets/ui/source.png.meta')).uuid.length,
+    24,
+  )
   put('build-artifacts/assets/data/name.txt.meta', JSON.stringify({ uuid: script.uuid }))
   const invalid = build('build')
   assert.equal(invalid.status, 1)
@@ -1728,8 +1741,11 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.ok(rejected.committed && !rejected.pushed)
   assert.notEqual(head(), committed)
   assert.equal(git('-C', remote, 'rev-parse', 'main'), committed)
-  assert.equal(git('show', 'HEAD:assets/data/name.txt'), 'new')
-  assert.equal(JSON.parse(git('show', 'HEAD:scripts/main.lua.meta')).uuid, script.uuid)
+  assert.equal(git('show', 'HEAD:build-artifacts/assets/data/name.txt'), 'new')
+  assert.equal(
+    JSON.parse(git('show', 'HEAD:build-artifacts/scripts/main.lua.meta')).uuid,
+    script.uuid,
+  )
   writeFileSync(
     hook,
     '#!/bin/sh\necho "[pre-receive] 推送被拒：本次推送要修改的路径在云端工作区有未提交改动或未跟踪文件：" >&2\necho "  .project/project.json" >&2\necho "请求头 Authorization=<redacted>" >&2\nexit 1\n',
@@ -1801,7 +1817,7 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
 /**
  * @need verification: verification-maker-naming
  */
-test('zero argument init creates a gitlink, checks game sources and regenerates from the migrated SDK', (t) => {
+test('zero argument init creates one repository, checks game sources and regenerates from the migrated SDK', (t) => {
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/sdk-game-'))
   t.after(() => AuthorWorkspace.close(cwd))
@@ -1820,22 +1836,11 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
       .sort(),
   )
   assert.equal(run('git', 'config', 'core.hooksPath'), '.githooks')
-  const sha = run('git', '-C', 'build-artifacts', 'rev-parse', 'HEAD')
-  assert.equal(
-    run('git', 'ls-files', '--stage', 'build-artifacts'),
-    '160000 ' + sha + ' 0\tbuild-artifacts',
-  )
-  assert.equal(
-    run('git', 'config', '-f', '.gitmodules', 'submodule.build-artifacts.url'),
-    '.maker/build-artifacts.bundle',
-  )
+  assert.equal(existsSync(join(cwd, 'build-artifacts/.git')), false)
   const paths = run('git', 'ls-files', '--cached', '--others', '--exclude-standard')
     .split('\n')
     .map((p) => p.replaceAll('\r', ''))
-  assert.deepEqual(
-    paths.sort(),
-    [...files.keys(), '.maker/build-artifacts.bundle', 'build-artifacts'].sort(),
-  )
+  assert.deepEqual(paths.sort(), [...files.keys()].sort())
   const gameTests = execFileSync(
     process.execPath,
     ['--import=tsx', '--test', '--test-reporter=tap', 'test/main.test.ts'],
@@ -1863,10 +1868,10 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   )
   const stagedCheck = ['.githooks/check-index.ts', process.execPath, resolve('bin/maker-ts.ts')]
   run(process.execPath, ...stagedCheck)
-  mkdirSync(join(cwd, '.tools/nested'), { recursive: true })
-  writeFileSync(join(cwd, '.tools/nested/part.mjs'), 'export const part = 1\n')
+  mkdirSync(join(cwd, 'src/nested'), { recursive: true })
+  writeFileSync(join(cwd, 'src/nested/part.mjs'), 'export const part = 1\n')
   writeFileSync(join(cwd, 'test/bad.test.ts'), "export const count: number = 'wrong'\n")
-  run('git', 'add', 'src/main.ts', '.tools/nested/part.mjs', 'test/bad.test.ts')
+  run('git', 'add', 'src/main.ts', 'src/nested/part.mjs', 'test/bad.test.ts')
   writeFileSync(main, good)
   const rejected = spawnSync(process.execPath, [...stagedCheck], {
     cwd,
@@ -1875,7 +1880,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   })
   assert.notEqual(rejected.status, 0)
   assert.ok(rejected.stderr.includes('maker-process/environment'), rejected.stderr)
-  assert.ok(rejected.stderr.includes('.tools/nested/part.mjs:1:1 MK058'), rejected.stderr)
+  assert.ok(rejected.stderr.includes('src/nested/part.mjs:1:1 MK058'), rejected.stderr)
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('MK003'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)

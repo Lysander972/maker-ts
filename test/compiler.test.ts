@@ -29,7 +29,12 @@ const compiler = new TypeScriptToLuaCompiler()
 
 class CompilerProject {
   private constructor() {}
-  public static configure(root: string) {
+  public static configure(root: string, module = 'main') {
+    AuthorWorkspace.configuration(root)
+    writeFileSync(
+      join(root, '.project/project.json'),
+      JSON.stringify({ version: '1.0.0', entry: 'build-artifacts/scripts/' + module + '.lua' }),
+    )
     mkdirSync(join(root, 'build-artifacts'))
     const configPath = join(root, 'tsconfig.json')
     writeFileSync(
@@ -56,6 +61,7 @@ test('compiles classes, state, constructors, inheritance, and method receivers w
     writeFileSync(
       sourcePath,
       `
+export class Game {static start():void{}}
 export class Counter {
   value: number = 0
   constructor(initial: number) { this.value = initial }
@@ -66,7 +72,7 @@ export class BonusCounter extends Counter {
   add(amount: number): number { return super.add(amount) + 1 }
 }`,
     )
-    const configPath = CompilerProject.configure(root)
+    const configPath = CompilerProject.configure(root, 'counter')
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
@@ -92,10 +98,11 @@ export class BonusCounter extends Counter {
 test('Lua 注解保留数组和条件对象的类型，局部枚举独立初始化并支持合并', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-lua-types-'))
   t.after(() => AuthorWorkspace.close(root))
-  const config = CompilerProject.configure(root)
+  const config = CompilerProject.configure(root, 'actions')
   writeFileSync(
     join(root, 'actions.ts'),
-    `enum Stage { First = 1 }
+    `export class Game {static start():void{}}
+enum Stage { First = 1 }
 enum Stage { Next = 2 }
 export enum PublicStage { Done = 3 }
 export function read(text: string, active: boolean) {
@@ -126,9 +133,12 @@ test('项目声明的服务端入口独立启动，云事务保留接收者，�
   const config = CompilerProject.configure(root)
   cpSync('templates/game/config', join(root, 'config'), { recursive: true })
   writeFileSync(
-    join(root, 'config/project.ts'),
-    `import type { ProjectOptions } from './MakerOptions.d.ts'
-export const project: ProjectOptions = { version: '1.0.0', 'entry@server': 'host.lua', 'entry@client': 'view.lua' }`,
+    join(root, '.project/project.json'),
+    JSON.stringify({
+      version: '1.0.0',
+      'entry@server': 'build-artifacts/scripts/host.lua',
+      'entry@client': 'build-artifacts/scripts/view.lua',
+    }),
   )
   writeFileSync(join(root, 'view.ts'), 'export class Game { static start(): void {} }')
   const host = join(root, 'host.ts')
@@ -162,6 +172,8 @@ export class Game { static start(): void {
  */
 test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
+  AuthorWorkspace.configuration(root)
+
   t.after(() => AuthorWorkspace.close(root))
   mkdirSync(join(root, 'src/components'), { recursive: true })
   mkdirSync(join(root, 'src/game'))
@@ -266,7 +278,7 @@ export class Game {
     const messages: string[] = []
     const task = {
       action: 'preview.logs',
-      project: join(root, 'build-artifacts'),
+      project: root,
       onOutput: (text: string) => messages.push(text),
     }
     const message = [frame, raw, 'engine.lua:3'].join('\n')
@@ -303,10 +315,10 @@ export class Game {
   assert.equal(builds, 0)
   lib.executePreviewOperation = async () => ({ ok: false, error: mainFrame })
   assert.equal(
-    (await live({ action: 'preview.refresh', project: target })).error,
+    (await live({ action: 'preview.refresh', project: root })).error,
     stack.map(mainFrame),
   )
-  assert.equal((await live({ action: 'preview.logs', project: target })).error, mainFrame)
+  assert.equal((await live({ action: 'preview.logs', project: root })).error, mainFrame)
   assert.equal(builds, 1)
 })
 
@@ -315,6 +327,8 @@ export class Game {
  */
 test('resolves typed TSX page imports and Maker value imports in a single project', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-page-'))
+  AuthorWorkspace.configuration(root)
+
   try {
     mkdirSync(join(root, 'src/pages'), { recursive: true })
     mkdirSync(join(root, '.maker/types'), { recursive: true })
@@ -340,7 +354,8 @@ export const page: MakerUiPage = shop
 export function move(node: Node) { node.SetPosition(Vec(1,2,3)) }
 const frame = { shade: [0, 0, 0, 255] }
 export const shadeColor = [...frame.shade]
-export const audio = GetAudio()`,
+export const audio = GetAudio()
+export class Game {static start():void{}}`,
     )
     const result = compiler.compile(config)
     assert.deepEqual(result.diagnostics, [])
@@ -379,7 +394,7 @@ test('returns TypeScript diagnostics with source positions', () => {
   try {
     const sourcePath = join(root, 'example.ts')
     writeFileSync(sourcePath, 'export const result: number = "wrong"')
-    const result = compiler.compile(CompilerProject.configure(root))
+    const result = compiler.compile(CompilerProject.configure(root, 'example'))
     assert.equal(result.files.length, 0)
     assert.equal(result.sourceMaps.size, 0)
     assert.ok(result.diagnostics[0]?.includes('example.ts:1:14'))
@@ -398,6 +413,7 @@ test('maps this to Lua method receivers and checks real Maker API types', () => 
     writeFileSync(
       sourcePath,
       `import type { Node, Vector3 } from '${sdkImport}'
+export class Game {static start():void{}}
 export class Controller {
   constructor(private readonly node: Node) {}
   move(position: Vector3): Vector3 {
@@ -406,7 +422,7 @@ export class Controller {
   }
 }`,
     )
-    const configPath = CompilerProject.configure(root)
+    const configPath = CompilerProject.configure(root, 'controller')
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
     assert.equal(result.files.length, 1)
@@ -438,7 +454,7 @@ test('rejects TypeScript syntax errors without emitting Lua', () => {
   try {
     const sourcePath = join(root, 'invalid-syntax.ts')
     writeFileSync(sourcePath, 'export const value = ;')
-    const result = compiler.compile(CompilerProject.configure(root))
+    const result = compiler.compile(CompilerProject.configure(root, 'invalid-syntax'))
     assert.equal(result.files.length, 0)
     assert.ok(result.diagnostics[0]?.includes('invalid-syntax.ts:1:'))
   } finally {
@@ -450,12 +466,14 @@ test('rejects TypeScript syntax errors without emitting Lua', () => {
  * @need verification: verification-build-artifact-agents
  * @need verification: verification-typescript-lua-translation
  */
-test('build writes Lua files and the compiled-workspace guide', async (t) => {
+test('build writes Lua files without injecting a guide', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-tstl-'))
   try {
-    const sourcePath = join(root, 'main.ts')
-    writeFileSync(sourcePath, 'export class Main { value = 1 }')
+    mkdirSync(join(root, 'src'))
+    const sourcePath = join(root, 'src/main.ts')
+    writeFileSync(sourcePath, 'export class Game { static start():void {} }')
     CompilerProject.configure(root)
+    cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
     const previousRoot = process.cwd()
     let status
     try {
@@ -467,14 +485,7 @@ test('build writes Lua files and the compiled-workspace guide', async (t) => {
     }
     assert.equal(status, 0)
     AuthorWorkspace.assertCompiled(root)
-    const artifactGuide = readFileSync(join(root, 'build-artifacts', 'AGENTS.md'), 'utf8')
-    for (const term of [
-      'maker-ts 编译产物工作区',
-      '不包含上游 TypeScript 或 TSX 源码',
-      '根据 TS 侧源码为 Lua 产物附加类型注解',
-      '针对发布进行裁剪和压缩',
-    ])
-      assert.ok(artifactGuide.includes(term), term)
+    assert.equal(existsSync(join(root, 'build-artifacts/AGENTS.md')), false)
     const output = compiler.compile(join(root, 'tsconfig.json')).files[0]
     assert.ok(output)
     assert.equal(readFileSync(resolve(output.path), 'utf8'), output.contents)

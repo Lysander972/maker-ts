@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
@@ -11,6 +11,11 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
 export class AuthorWorkspace {
   private static readonly outputs = new Map<string, Map<string, string>>()
   private constructor() {}
+  public static configuration(root: string) {
+    cpSync(new URL('../templates/game/.project', import.meta.url), join(root, '.project'), {
+      recursive: true,
+    })
+  }
   public static assertWorkspace(root: string) {
     const expected = AuthorWorkspace.outputs.get(root)
     const independent = new Set<string>()

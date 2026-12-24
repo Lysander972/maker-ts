@@ -82,7 +82,7 @@ class AuthorFlow {
     cwd: string,
     command: ReturnType<typeof AuthorFlow.create>['command'],
   ) {
-    const runtime = makerLibrary().previewInstallation(join(cwd, 'build-artifacts')).executable
+    const runtime = makerLibrary().previewInstallation(cwd).executable
     assert.ok(runtime, '默认验收需要本机 Maker Runtime')
     const runtimeVersion = JSON.parse(
       readFileSync(join(dirname(runtime), 'build.json'), 'utf8'),
@@ -168,7 +168,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   function digest(root: string) {
     const hash = createHash('sha256')
     for (const dir of ['scripts', 'assets', '.project']) {
-      const base = join(root, 'build-artifacts', dir)
+      const base = dir === '.project' ? join(root, dir) : join(root, 'build-artifacts', dir)
       for (const file of readdirSync(base, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile())
         .map((f) => join(f.parentPath, f.name))
@@ -396,7 +396,14 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     calls.push('SubscribeToEvent(', 'input:GetKeyPress(')
     if (name === 'snake' || name === 'blocks') calls.push('time:GetTimeStep()')
     if (name === 'sudoku') calls.push(':OnEvent(')
-    for (const call of calls) assert.ok(main.includes(call), call)
+    const modules = [...compiled]
+      .filter(([file]) => file.endsWith('.lua'))
+      .map(([, bytes]) => new TextDecoder().decode(bytes))
+    for (const call of calls)
+      assert.ok(
+        modules.some((lua) => lua.includes(call)),
+        call,
+      )
     const { data } = await verifyMemory(game, 'verify', 'PASS_' + name)
     assert.deepEqual(data.missingMarkers, [])
     assert.equal(data.entry, 'test/verify.lua')

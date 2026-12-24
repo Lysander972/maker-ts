@@ -6,3 +6,6 @@ node_modules/
 .maker/assets/
 .maker/logs/
 logs/
+.maker-mcp/
+.maker/ui-references/
+dist/

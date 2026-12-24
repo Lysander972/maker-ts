@@ -30,13 +30,11 @@ export class ProjectCommand {
   ): Promise<number> {
     if (args[0] === 'build' || args[0] === 'typecheck')
       return new BuildCommand(new TypeScriptToLuaCompiler(), directory).run(args, receive)
-    const projects: TypeScriptProject = args.includes('--game-entry')
-      ? new TypeScriptProject(
-          Option.some((root: string): Project =>
-            new BuildCommand(new TypeScriptToLuaCompiler(), root).read(),
-          ),
-        )
-      : new TypeScriptProject()
+    const projects: TypeScriptProject = new TypeScriptProject(
+      Option.some((root: string): Project =>
+        new BuildCommand(new TypeScriptToLuaCompiler(), root).read(),
+      ),
+    )
     const service: CheckService = new CheckService(projects, new CloneScanner())
     const command: CheckCommand = new CheckCommand(service)
     return command.run(args)

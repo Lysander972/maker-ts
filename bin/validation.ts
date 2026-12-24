@@ -80,8 +80,7 @@ function engineFiles(runtime: string) {
     if (!file) throw new Error('缺少单线程 Web Runtime ' + extension)
     return join(engine, 'assets', file.uuid + '-' + file.hash + file.ext)
   }
-  const native =
-    runtime || makerLibrary().previewInstallation(resolve('build-artifacts')).executable
+  const native = runtime || makerLibrary().previewInstallation(resolve('.')).executable
   if (!native) throw new Error('请运行 maker-ts maker runtime install 以提供引擎资源包')
   return {
     script: asset('.js'),
@@ -98,7 +97,11 @@ function fingerprints(files: ReadonlyMap<string, Uint8Array>, tests: readonly st
       .filter((file) => file.startsWith(group) && !file.endsWith('.meta'))
       .sort()) {
       const bytes = files.get(key)!
-      hash.update(join('/', key)).update('\0').update(bytes).update('\0')
+      hash
+        .update(join('/', group === '.project/' ? '' : 'build-artifacts', key))
+        .update('\0')
+        .update(bytes)
+        .update('\0')
       if (group !== '.project/' && !key.endsWith('.map')) localBytes += bytes.byteLength
     }
   }
@@ -113,7 +116,10 @@ export async function runValidation(args: string[], log: (line: string) => void)
   const build = await ProjectCommand.validation(config.name)
   const { files, tests } = build
   const engine = engineFiles(config.runtime)
-  const entry = config.name ? 'test/' + config.name + '.lua' : 'main.lua'
+  const project = JSON.parse(new TextDecoder().decode(files.get('.project/project.json')))
+  const entry = config.name
+    ? 'test/' + config.name + '.lua'
+    : (project['entry@client'] || project.entry).slice('build-artifacts/scripts/'.length)
   const stack = new RuntimeStack(resolve('build-artifacts'), build)
   const fingerprint = fingerprints(files, tests)
   const pending = new Set(config.expected)
@@ -122,7 +128,10 @@ export async function runValidation(args: string[], log: (line: string) => void)
   const payload = JSON.stringify({
     engine,
     entry,
-    files: [...files].map(([key, data]) => [key, data.byteLength]),
+    files: [...files].map(([key, data]) => [
+      key.startsWith('.project/') ? key : 'build-artifacts/' + key,
+      data.byteLength,
+    ]),
     width: config.width,
     height: config.height,
     frames: config.frames,

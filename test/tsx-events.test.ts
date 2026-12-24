@@ -84,11 +84,17 @@ class EventProject {
       cpSync(join('templates/game/.maker/types', name), join(root, '.maker/types', name), {
         recursive: true,
       })
+    AuthorWorkspace.configuration(root)
     cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
     writeFileSync(join(root, 'package.json'), '{"type":"module"}')
     const view = join(root, 'src/form.tsx')
     const controller = join(root, 'src/main.ts')
     writeFileSync(view, form)
+    writeFileSync(join(root, 'src/start.ts'), 'export class Game {static start():void{}}')
+    writeFileSync(
+      join(root, '.project/project.json'),
+      JSON.stringify({ version: '1.0.0', entry: 'build-artifacts/scripts/start.lua' }),
+    )
     writeFileSync(controller, main)
     AuthorWorkspace.assertWorkspace(root)
     return { root, view, controller, build: new BuildCommand(new TypeScriptToLuaCompiler(), root) }
@@ -113,12 +119,7 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
     assert.ok(existsSync(join(target, file)))
     writeFileSync(join(target, file + '.meta'), 'metadata')
   }
-  const stable = [
-    'scripts/main.lua',
-    'assets/ui/form.ui.json',
-    'assets/message.txt',
-    '.project/resources.json',
-  ]
+  const stable = ['scripts/main.lua', 'assets/ui/form.ui.json', 'assets/message.txt']
   const times = () => stable.map((file) => statSync(join(target, file)).mtimeMs)
   for (const file of stable) utimesSync(join(target, file), 100000, 100000)
   const before = times()
@@ -243,8 +244,8 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   for (const file of ['home.png', 'icon.png', 'fx/page.png', 'skip.png', 'fixed.png'])
     write(file, image)
   write('orphan.png', 'unused')
-  write('../submission/images/home.png', image)
-  write('../submission/draft.png', image)
+  write('submission/images/home.png', image)
+  write('submission/draft.png', image)
   write('fx/load.jsonc', '{ // "orphan.png"\n "chain": ["motion.fsm", "model.skel"] }')
   write('fx/motion.fsm', '{"more":"tree.blendspace"}')
   write('fx/tree.blendspace', '{"resource":"mat.xml","back":"motion.fsm"}')
@@ -267,8 +268,8 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     writeFileSync(
       config,
       `export const assetConfig = {
-    prune:{enabled:true,keep:['dynamic/*.json','../submission/images/**']},
-    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png'],files:[{path:'icon.png',format:'png',quality:42}]},
+    prune:{enabled:true,keep:['dynamic/*.json','submission/images/**']},
+    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png','submission/**'],files:[{path:'icon.png',format:'png',quality:42}]},
   }`,
     )
   configure(83)
@@ -294,7 +295,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     'dynamic/audio.ogg',
   ])
     assert.deepEqual(read(f), readFileSync(join(input, f)))
-  const submission = join(root, 'build-artifacts/.project/submission')
+  const submission = join(root, 'build-artifacts/assets/submission')
   assert.deepEqual(readFileSync(join(submission, 'images/home.png')), image)
   assert.equal(existsSync(join(submission, 'draft.png')), false)
   assert.equal(existsSync(join(output, 'orphan.png')), false)
@@ -308,17 +309,16 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 83 }).toBuffer())
   assert.equal((await sharp(read('icon.png')).metadata()).hasAlpha, true)
   const report = JSON.parse(readFileSync(join(root, '.maker/asset-report.json'), 'utf8'))
-  assert.equal(report.prunedBytes, 6)
+  assert.equal(report.prunedBytes, image.length + 6)
   assert.equal(
     report.compressedBytes,
     image.length * 2 - read('icon.png').length - read('home.webp').length,
   )
   assert.equal(report.outputBytes, report.inputBytes - report.prunedBytes - report.compressedBytes)
   assert.deepEqual(readFileSync(join(input, 'icon.png')), image)
-  const group = JSON.parse(
-    readFileSync(join(root, 'build-artifacts/.project/resources.json'), 'utf8'),
-  ).groups.default
-  assert.ok(group.includes('dynamic/audio.ogg') && !group.includes('**'))
+  const group = JSON.parse(readFileSync(join(root, '.project/resources.json'), 'utf8')).groups
+    .default
+  assert.deepEqual(group, ['**'])
   assert.ok(EventProject.reverse(root, layout).includes('assets.icon$png'))
   const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
   configure(60)
@@ -369,6 +369,8 @@ test('static members preserve whitelisted paths in Lua, nested UI fields and TSX
   mkdirSync(join(root, 'assets/icons'), { recursive: true })
   const image = Buffer.from([0, 128, 255])
   writeFileSync(join(root, 'src/background.png'), image)
+  assert.ok(build.read().projection[0]!.message.includes('assets/'))
+  unlinkSync(join(root, 'src/background.png'))
   writeFileSync(join(root, 'assets/settings.json'), '{"volume":1}')
   writeFileSync(join(root, 'assets/icons/buy.png'), image)
   writeFileSync(join(root, 'assets/icons/2-背景.png'), image)
@@ -621,7 +623,6 @@ test('Unicode-equivalent outputs and Lua module names cannot alias another sourc
 test('relative imports, path subscripts and raw file names cannot expand or bypass the whitelist', (t) => {
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
-  writeFileSync(join(root, 'src/local.png'), 'source')
   writeFileSync(join(root, 'assets/valid.png'), 'registered')
   writeFileSync(
     join(root, '.maker/types/index.d.ts'),
@@ -881,4 +882,59 @@ test('editor completes both sides, infers callback types and renames the same ev
   })!
   assert.ok(local.some((item) => item.textSpan.start === form.lastIndexOf('press}')))
   assert.ok(!offsets(view).includes(form.indexOf('$press') + 1))
+})
+
+/**
+ * @need verification: verification-build-artifact-agents
+ * @need verification: verification-maker-workspace-commands
+ */
+test('游戏仓库约束未引用的文件、脚本入口和打包目录，保持配置原文', async (t) => {
+  const { root, build } = EventProject.create(t)
+  mkdirSync(join(root, 'assets'))
+  const project = join(root, '.project/project.json')
+  const settings = join(root, '.project/settings.json')
+  for (const [path, expected] of [
+    ['other.ts', 'src/'],
+    ['src/accidental.test.ts', 'test/'],
+    ['staging.png', 'assets/'],
+    ['assets/logic.ts', 'src/'],
+  ] as const) {
+    writeFileSync(join(root, path), '')
+    const issue = build.read().projection[0]!
+    assert.equal(issue.file, path)
+    assert.ok(issue.message.includes(expected))
+    unlinkSync(join(root, path))
+  }
+  const custom = '{"version":"1.0.0", "entry":"build-artifacts/scripts/start.lua"}\n'
+  const original = readFileSync(settings, 'utf8')
+  for (const key of ['entry', 'entry@client', 'entry@server']) {
+    for (const entry of [
+      'main.lua',
+      'build-artifacts/scripts/../outside.lua',
+      'build-artifacts/assets/main.lua',
+    ]) {
+      writeFileSync(project, JSON.stringify({ ...JSON.parse(custom), [key]: entry }))
+      assert.equal(build.read().projection[0]?.file, '.project/project.json')
+    }
+  }
+  writeFileSync(project, custom)
+  writeFileSync(settings, original.replace('../build-artifacts/assets', '../assets'))
+  assert.equal(build.read().projection[0]?.file, '.project/settings.json')
+  writeFileSync(settings, original)
+  assert.equal(await build.run(['build']), 0)
+  assert.equal(readFileSync(project, 'utf8'), custom)
+  const chunk = luaparse.parse(
+    readFileSync(join(root, 'build-artifacts/scripts/start.lua'), 'utf8'),
+    { luaVersion: '5.3' },
+  )
+  assert.ok(
+    chunk.body.some(
+      (node) =>
+        node.type === 'FunctionDeclaration' &&
+        node.identifier?.type === 'Identifier' &&
+        node.identifier.name === 'Start',
+    ),
+  )
+  assert.equal(existsSync(join(root, 'build-artifacts/.project')), false)
+  AuthorWorkspace.assertCompiled(root)
 })

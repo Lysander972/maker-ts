@@ -8,6 +8,9 @@ export const environment = Object.freeze({
   useMemoryCache() {
     process.env.TSX_DISABLE_CACHE = '1'
   },
+  npmCli() {
+    return z.string().min(1).parse(process.env.npm_execpath)
+  },
   windowsDirectory() {
     return z.string().min(1).parse(process.env.SystemRoot)
   },

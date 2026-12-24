@@ -76,7 +76,7 @@ export class TypeScriptProject implements ProjectReader {
   }
 
   public read(root: string): Project {
-    if (Option.isSome(this.author)) {
+    if (Option.isSome(this.author) && existsSync(join(root, '.maker/types'))) {
       const game: Project = this.author.value(root)
       const node: Project = this.load(root, 'tsconfig.node.json')
       return { ...game, errors: [...game.errors, ...node.errors], node: node.program }
@@ -98,13 +98,14 @@ export class TypeScriptProject implements ProjectReader {
       ),
     )
     if (Option.isNone(config))
-      return { node: Option.none(), errors, program: Option.none(), projection: [] }
+      return { node: Option.none(), errors, program: Option.none(), projection: [], entries: [] }
     const program: ts.Program = ts.createProgram(config.value.fileNames, config.value.options)
     return {
       node: Option.none(),
       program: Option.some(program),
       errors: [...config.value.errors, ...ts.getPreEmitDiagnostics(program)],
       projection: [],
+      entries: [],
     }
   }
 }

@@ -1,7 +1,8 @@
 import { Option } from 'effect'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
+import { AssetError } from './AssetConfig.ts'
 import ts from 'typescript'
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { extname, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 
 /**
  * @need implementation: impl-tsx-ui-json-transpiler
@@ -89,6 +90,86 @@ export class AuthorProject {
     const path: string = relative(directory, file)
     return path === '..' || path.startsWith('..' + sep) || isAbsolute(path)
   }
+  /**
+   * @need implementation: impl-build-artifact-agents
+   * @throws {AssetError} 作者文件必须放在规定的目录。
+   */
+  public checkLayout(): void {
+    if (this.root !== resolve(this.base, 'src'))
+      throw new AssetError('tsconfig.json', 'rootDir 必须为 src/')
+    this.checkDirectory('')
+  }
+  /** @throws {AssetError} 检查未被 tsconfig 收录的文件。 */
+  private checkDirectory(dir: string): void {
+    for (const entry of readdirSync(resolve(this.base, dir), { withFileTypes: true })) {
+      const file: string = dir + entry.name
+      if (entry.isDirectory()) {
+        if (
+          [
+            'node_modules',
+            '.git',
+            '.tmp',
+            '.maker',
+            '.agents',
+            '.githooks',
+            '.maker-mcp',
+            'build-artifacts',
+            'examples/store',
+            'docs',
+            'schemas',
+            'dist',
+            'logs',
+          ].includes(file)
+        )
+          continue
+        this.checkDirectory(file + '/')
+      } else if (entry.isFile()) this.checkPath(file)
+    }
+  }
+  /** @throws {AssetError} 作者文件归属错误。 */
+  private checkPath(file: string): void {
+    if (file.endsWith('.d.ts') || file === 'config/assets.ts') return
+    const ext: string = extname(file).toLowerCase()
+    if (['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.cjs', '.jsx'].includes(ext)) {
+      if (file.startsWith('test/')) return
+      const name: string = file.slice(0, -ext.length)
+      if (
+        name.endsWith('.test') ||
+        name.endsWith('.spec') ||
+        file.includes('/__tests__/') ||
+        file.startsWith('src/test/')
+      )
+        throw new AssetError(file, '测试必须放在 test/')
+      if (!file.startsWith('src/'))
+        throw new AssetError(file, '游戏逻辑必须放在 src/，测试必须放在 test/')
+      return
+    }
+    if (
+      file.startsWith('assets/') ||
+      file.startsWith('requirements/') ||
+      file.startsWith('test/fixtures/')
+    )
+      return
+    if (file.startsWith('.project/') && ext === '.json') return
+    if (
+      [
+        'tsconfig.json',
+        'tsconfig.node.json',
+        'test/tsconfig.json',
+        'config/tsconfig.json',
+        'package.json',
+        'maker.json',
+      ].includes(file)
+    )
+      return
+    if (AuthorProject.assetExtensions.has(ext))
+      throw new AssetError(file, '游戏资产必须放在 assets/')
+  }
+  private static readonly assetExtensions: ReadonlySet<string> = new Set(
+    'png webp jpg jpeg gif bmp dds svg tga ktx ktx2 wav ogg mp3 m4a flac mp4 webm glb gltf fbx obj mdl ani xml atlas ttf otf bin txt csv fsm blendspace json jsonc skel scene prefab material'
+      .split(' ')
+      .map((ext: string): string => '.' + ext),
+  )
   public inputs(ui: boolean): string[] {
     return this.config.fileNames.filter(
       (file: string): boolean => file.endsWith('.tsx') === ui && this.outside(this.target, file),
