@@ -12,7 +12,7 @@ AI 记录存档点，调用 Maker 的位置接口，分别测试玩家点亮存�
 
 ## 安装与使用
 
-Windows x64 的 `maker-ts` npm 包尚未发布。发布后可在 PowerShell 中全局安装一次，所有游戏共用同一个 CLI。
+`maker-ts` 提供 Windows x64、Linux x64 和 macOS arm64 编译预设。npm 发布后可在终端中全局安装一次，所有游戏共用同一个 CLI。
 
 ```powershell
 npm install -g maker-ts
@@ -63,7 +63,9 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 | 调整商店按钮 | 检查事件绑定和文字越界，编译为 UI JSON | 点击后的余额、按钮状态和窄屏截图   |
 | 替换图片     | 按配置裁剪、压缩并复制资源             | 资源报告和实际画面                 |
 
-所有操作都在 TS 游戏工作区根目录完成。AI 在 `src/` 写 TS 和 TSX，在 `config/` 修改有类型提示的配置，在 `assets/` 使用原始素材。maker-ts 自动处理项目绑定、素材读写、配置转换和构建，无需进入 `build-artifacts/` 或另开 Maker 工具。
+在游戏仓库根目录运行命令。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
+
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
 
 本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
 
