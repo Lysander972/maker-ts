@@ -77,7 +77,7 @@ function npm(cwd: string, args: string[]) {
   const npmCli = environment.npmCli()
   execFileSync(process.execPath, [npmCli, '--registry=' + registry, ...args], {
     cwd,
-    stdio: 'inherit',
+    stdio: ['ignore', 'inherit', 'inherit'],
     windowsHide: true,
   })
 }
@@ -155,30 +155,85 @@ async function compile(cwd: string) {
   }
 }
 export const archive = manifest.name + '-' + manifest.version + '.tgz'
+
+const versionUrl = registry + manifest.name + '/' + manifest.version
+const receipt = resolve(destination, archive + '.published.json')
+async function published() {
+  const response = await fetch(versionUrl, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  })
+  if (response.status === 404) return false
+  if (!response.ok) throw new Error('npm 版本查询失败 HTTP ' + String(response.status))
+  const data = await response.json()
+  if (data.name !== manifest.name || data.version !== manifest.version)
+    throw new Error('npm 返回的包名或版本不匹配')
+  return true
+}
+async function buildArchive() {
+  await import('./build-maker.ts')
+  const cwd = pack(manifest)
+  await compile(cwd)
+  const outfile = resolve(cwd, 'npm-cli.mjs')
+  buildSync({ entryPoints: ['bin/npm-cli.ts'], outfile, format: 'esm', platform: 'node' })
+  chmodSync(outfile, 0o755)
+  npm(cwd, ['pack', '--pack-destination', '..', '--silent'])
+}
+/**
+ * @need implementation: impl-npm-publish
+ */
+export async function publishOnce(
+  check: () => Promise<boolean>,
+  accepted: () => boolean,
+  upload: () => Promise<void>,
+) {
+  if (!accepted()) {
+    if (await check()) return
+    await upload()
+  }
+  if (!(await check()))
+    throw new Error('npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + versionUrl)
+}
+async function uploadArchive() {
+  await buildArchive()
+  const auth: string[] = []
+  if (environment.hasNpmToken()) {
+    const config = resolve(destination, 'publish.npmrc')
+    writeFileSync(config, '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n')
+    auth.push('--userconfig=' + config)
+  }
+  npm(destination, [
+    'publish',
+    './' + archive,
+    '--access',
+    'public',
+    '--no-browser',
+    '--fetch-retries=0',
+    ...auth,
+  ])
+  writeFileSync(
+    receipt,
+    JSON.stringify({ name: manifest.name, version: manifest.version, registry }) + '\n',
+  )
+}
 if (import.meta.main) {
   const action = process.argv[2]
   if (action === 'publish') {
-    if (!existsSync(resolve(destination, archive))) throw new Error('缺少发行包 ' + archive)
-    npm(destination, ['publish', './' + archive, '--access', 'public'])
-  } else if (action === 'pack') {
-    npm(resolve(destination, manifest.name), ['pack', '--pack-destination', '..'])
-  } else if (action === 'prepare') {
+    await publishOnce(published, () => existsSync(receipt), uploadArchive)
+    console.log(manifest.name + '@' + manifest.version + ' 已公开 ' + versionUrl)
+  } else if (action === 'pack') await buildArchive()
+  else if (action === 'setup') {
     mkdirSync(destination, { recursive: true })
     writeFileSync(
       resolve(destination, 'package.json'),
       JSON.stringify({
         private: true,
         scripts: {
-          'pack:local': 'node ../../bin/package-npm.ts pack',
-          'publish:local': 'node ../../bin/package-npm.ts publish',
+          'pack:local': 'cd ../.. && node bin/package-npm.ts pack',
+          'publish:local': 'cd ../.. && node bin/package-npm.ts publish',
         },
       }),
     )
-    const cwd = pack(manifest)
-    await compile(cwd)
-    const outfile = resolve(cwd, 'npm-cli.mjs')
-    buildSync({ entryPoints: ['bin/npm-cli.ts'], outfile, format: 'esm', platform: 'node' })
-    chmodSync(outfile, 0o755)
   } else if (action === 'target') {
     if (process.argv[3] !== process.platform + '-' + process.arch)
       throw new Error('请在 ' + process.argv[3] + ' 主机上运行此 AOT 编译预设')

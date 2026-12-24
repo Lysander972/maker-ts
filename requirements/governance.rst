@@ -465,32 +465,32 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   将 maker-ts 正式发布到 npm 官方仓库，远端可直接全局安装并运行 CLI，由本地脚本手动触发发布，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
+   将 maker-ts 正式发布到 npm 官方仓库，远端可直接全局安装并运行 CLI，由固定的本地脚本一次触发发布，复用授权，避免反复确认，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
 
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
    :implements: req-npm-publish
 
-   三个平台共用 maker-ts 命令，安装时按平台选择程序。构建、打包和发布可分开执行。发布结果以官方仓库可查询并可下载安装为准。
+   三个平台共用 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。正式发布自动完成构建、打包、上传和查询。同一版本已公开或已获得 npm 成功回执时，仅核对状态。发布结果以官方仓库可查询并可下载安装为准。
 
 .. design:: 三平台入口与全局命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
-   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。
+   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。发布前查询官方版本，发布成功后在本地按版本保存回执。使用用户配置的 npm 发布凭据，认证失败直接退出，仓库不保存令牌。
 
 .. implementation:: 手动发布 npm 包
    :id: impl-npm-publish
    :status: active
    :implements: design-npm-publish
 
-   build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 显式执行 npm publish。根目录游戏指南给出 npm install -g maker-ts。
+   build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 用一条命令发布，官方仓库未返回目标版本时明确报告。根目录游戏指南给出 npm install -g maker-ts。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish
    :status: active
    :implements: impl-npm-publish
 
-   核对三平台清单、命令分派、第三方许可、手动发布顺序和公开文件清单。从 registry.npmjs.org 查询版本、全局安装，并在游戏仓库运行 CLI。
+   核对三平台清单、命令分派、第三方许可、重复调用跳过上传、发布未公开时保留回执和公开文件清单。从 registry.npmjs.org 查询版本、全局安装，并在游戏仓库运行 CLI。

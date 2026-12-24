@@ -195,7 +195,7 @@ pnpm test
 | Linux x64   | `pnpm run build:aot:linux`   |
 | macOS arm64 | `pnpm run build:aot:macos`   |
 
-在完整仓库运行 `pnpm run build:npm`，一次生成 Windows x64、Linux x64、macOS arm64 三个系统的入口，打成一个 maker-ts 包。npm 版使用 Node.js 24.11.1 或更高版本，按平台安装原生依赖。手动执行 `pnpm run publish:npm`，发布 maker-ts到官方仓库。用 `npm view maker-ts version --registry=https://registry.npmjs.org/` 核对发布版本。
+在完整仓库运行 `pnpm run build:npm`，一次生成 Windows x64、Linux x64、macOS arm64 三个系统的入口，打成一个 maker-ts 包。npm 版使用 Node.js 24.11.1 或更高版本，按平台安装原生依赖。手动执行 `pnpm run publish:npm` 即可自动查重、构建并发布到 npm 官方仓库。用 `npm view maker-ts version --registry=https://registry.npmjs.org/` 核对发布版本。
 
 ## SDK 参考
 

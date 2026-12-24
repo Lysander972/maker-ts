@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
-import { manifest, platforms, archive } from '../bin/package-npm.ts'
+import { manifest, platforms, archive, publishOnce } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
@@ -251,6 +251,45 @@ test('the selectable Source Map frames point to the displayed blocks source line
 /**
  * @need verification: verification-npm-publish
  */
+test('npm repeats only the registry lookup after an accepted upload', async () => {
+  let uploads = 0
+  let visible = false
+  const run = () =>
+    publishOnce(
+      async () => visible,
+      () => uploads > 0,
+      async () => {
+        uploads++
+      },
+    )
+  await assert.rejects(run(), {
+    message:
+      'npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。https://registry.npmjs.org/' +
+      manifest.name +
+      '/' +
+      manifest.version,
+  })
+  await assert.rejects(run(), {
+    message:
+      'npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。https://registry.npmjs.org/' +
+      manifest.name +
+      '/' +
+      manifest.version,
+  })
+  visible = true
+  await run()
+  await publishOnce(
+    async () => true,
+    () => false,
+    async () => {
+      uploads++
+    },
+  )
+  assert.equal(uploads, 1)
+})
+/**
+ * @need verification: verification-npm-publish
+ */
 test('npm publishes one global CLI with three compiled targets', () => {
   assert.equal(manifest.name, 'maker-ts')
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
@@ -278,7 +317,7 @@ test('npm publishes one global CLI with three compiled targets', () => {
   assert.ok(!assets.includes('.github/workflows/npm.yml'))
   assert.equal(
     JSON.parse(readFileSync('package.json', 'utf8')).scripts['publish:npm'],
-    'cd _build/npm && npm run publish:local',
+    'node bin/package-npm.ts setup && cd _build/npm && npm run publish:local',
   )
 })
 

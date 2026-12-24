@@ -8,6 +8,9 @@ export const environment = Object.freeze({
   useMemoryCache() {
     process.env.TSX_DISABLE_CACHE = '1'
   },
+  hasNpmToken() {
+    return Boolean(process.env.NPM_TOKEN)
+  },
   npmCli() {
     return z.string().min(1).parse(process.env.npm_execpath)
   },
