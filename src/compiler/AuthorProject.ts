@@ -2,7 +2,7 @@ import { Option } from 'effect'
 import { existsSync, readdirSync } from 'node:fs'
 import { AssetError } from './AssetConfig.ts'
 import ts from 'typescript'
-import { extname, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+import { basename, extname, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 
 /**
  * @need implementation: impl-tsx-ui-json-transpiler
@@ -105,14 +105,15 @@ export class AuthorProject {
       const file: string = dir + entry.name
       if (entry.isDirectory()) {
         if (
-          entry.name === 'node_modules' ||
-          entry.name === '.git' ||
+          ['node_modules', 'bower_components', 'jspm_packages', '.git', 'build-artifacts'].includes(
+            entry.name,
+          ) ||
           (entry.name.startsWith('.') && file !== '.project') ||
-          ['build-artifacts', '_build', 'docs', 'dist', 'logs'].includes(file)
+          ['_build', 'docs', 'dist', 'logs', 'coverage'].includes(file)
         )
           continue
         this.checkDirectory(file + '/')
-      } else if (entry.isFile()) this.checkPath(file)
+      } else if (entry.isFile() && !entry.name.startsWith('.')) this.checkPath(file)
     }
   }
   /** @throws {AssetError} 作者文件归属错误。 */
@@ -140,16 +141,17 @@ export class AuthorProject {
     )
       return
     if (file.startsWith('.project/') && ext === '.json') return
+    const name: string = basename(file)
     if (
       [
-        'tsconfig.json',
-        'tsconfig.node.json',
-        'test/tsconfig.json',
-        'config/tsconfig.json',
         'package.json',
         'package-lock.json',
+        'npm-shrinkwrap.json',
         'maker.json',
-      ].includes(file)
+        'jsconfig.json',
+        'tsconfig.json',
+      ].includes(name) ||
+      (name.startsWith('tsconfig.') && name.endsWith('.json'))
     )
       return
     if (AuthorProject.assetExtensions.has(ext))
