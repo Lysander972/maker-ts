@@ -474,12 +474,12 @@ Maker 检查器命名与代码归属
 
    三个平台共用 maker-ts 命令，安装时按平台选择程序。构建、打包和发布可分开执行。发布结果以官方仓库可查询并可下载安装为准。
 
-.. design:: 平台包与全局命令
+.. design:: 三平台入口与全局命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
-   本机独立程序使用 Bun AOT。npm 平台包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。平台包声明 os 和 cpu，主包以同版本 optionalDependencies 选择程序，发布脚本先发布平台包再发布主包。
+   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。
 
 .. implementation:: 手动发布 npm 包
    :id: impl-npm-publish

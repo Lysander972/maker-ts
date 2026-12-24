@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
-import { manifest, platforms, archives } from '../bin/package-npm.ts'
+import { manifest, platforms, archive } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
@@ -251,38 +251,23 @@ test('the selectable Source Map frames point to the displayed blocks source line
 /**
  * @need verification: verification-npm-publish
  */
-test('npm publishes three native packages before the global CLI', () => {
+test('npm publishes one global CLI with three compiled targets', () => {
   assert.equal(manifest.name, 'maker-ts')
-  assert.deepEqual(
-    platforms.map((p) => p.target),
-    ['win32-x64', 'linux-x64', 'darwin-arm64'],
-  )
-  assert.deepEqual(
-    archives,
-    [...platforms.map((p) => p.package.name), manifest.name].map(
-      (name) => name + '-' + manifest.version + '.tgz',
-    ),
-  )
-  for (const p of platforms) {
-    assert.equal(manifest.optionalDependencies[p.package.name], manifest.version)
-    assert.equal(p.package.publishConfig.registry, 'https://registry.npmjs.org/')
-    for (const file of [
-      p.binary,
-      'templates/game',
-      'bin/validation-worker.ts',
-      'ts-java-rules-license.txt',
-      ...manifest.files.slice(1),
-    ])
-      assert.ok(p.package.files.includes(file))
-    assert.equal(p.package.os.join() + '-' + p.package.cpu.join(), p.target)
-  }
+  assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
+  assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
+  assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')
   assert.deepEqual(manifest.bin, { 'maker-ts': 'npm-cli.mjs' })
-  assert.deepEqual(manifest.files, [
+  for (const file of [
     'npm-cli.mjs',
+    ...platforms.map((target) => target + '.mjs'),
+    'templates/game',
+    'bin/validation-worker.ts',
+    'ts-java-rules-license.txt',
     'maker-cli-license.txt',
     'typescript-to-lua-license.txt',
     'THIRD_PARTY_NOTICES.md',
   ])
+    assert.ok(manifest.files.includes(file))
   for (const text of [
     publicReadme(readFileSync('README.md', 'utf8')),
     readFileSync('CLI.md', 'utf8'),

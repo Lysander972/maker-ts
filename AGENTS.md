@@ -54,7 +54,7 @@
 
 ### 工具与检查
 
-- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。npm 版在发布机执行 `pnpm run build:npm`，一次生成三个平台包和主包到 `_build/npm/`，经明确发布授权后运行 `pnpm run publish:npm`。先发平台包再发主包。闭源程序和压缩包只留在 `_build/`，不进公开仓库或 CI。
+- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。npm 版在发布机执行 `pnpm run build:npm`，一次生成含三个编译入口的 maker-ts 包到 `_build/npm/`，经明确发布授权后运行 `pnpm run publish:npm`。闭源程序和压缩包只留在 `_build/`，不进公开仓库或 CI。
 
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `architecture/model.c4` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
 - 检查独立游戏工程时，使用 `maker-ts check --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。

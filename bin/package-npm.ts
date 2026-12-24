@@ -52,35 +52,26 @@ const data = [
   'src/sdk/maker-facts.ts',
   'src/sdk/maker-sdk.lock.json',
 ]
-export const platforms = ['win32-x64', 'linux-x64', 'darwin-arm64'].map((target) => {
-  const [os, cpu] = target.split('-')
-  const binary = 'maker-ts.mjs'
-  return {
-    target,
-    binary,
-    package: {
-      ...common,
-      name: project.name + '-' + target,
-      os: [os!],
-      cpu: [cpu!],
-      dependencies: {
-        ...runtime,
-        ...rulesPackage.dependencies,
-        typescript,
-        'typescript-to-lua': tstl,
-        luaparse,
-        '@likec4/language-server': likec4,
-      },
-      files: [binary, ...data, 'ts-java-rules-license.txt', ...notices],
-    },
-  }
-})
+export const platforms = ['win32-x64', 'linux-x64', 'darwin-arm64']
 export const manifest = {
   ...common,
   name: project.name,
   bin: { 'maker-ts': 'npm-cli.mjs' },
-  files: ['npm-cli.mjs', ...notices],
-  optionalDependencies: Object.fromEntries(platforms.map((p) => [p.package.name, project.version])),
+  dependencies: {
+    ...runtime,
+    ...rulesPackage.dependencies,
+    typescript,
+    'typescript-to-lua': tstl,
+    luaparse,
+    '@likec4/language-server': likec4,
+  },
+  files: [
+    'npm-cli.mjs',
+    ...platforms.map((target) => target + '.mjs'),
+    ...data,
+    'ts-java-rules-license.txt',
+    ...notices,
+  ],
 }
 function npm(cwd: string, args: string[]) {
   const npmCli = environment.npmCli()
@@ -104,11 +95,7 @@ function pack(pkg: { name: string }) {
  * @format-exempt esbuild 的 onLoad 接口要求用 RegExp 筛选 TypeScript 文件。
  * @need implementation: impl-npm-publish
  */
-async function compile(p: {
-  package: { name: string; os: string[]; cpu: string[] }
-  binary: string
-}) {
-  const cwd = pack(p.package)
+async function compile(cwd: string) {
   copyFileSync('node_modules/ts-java-rules/LICENSE', resolve(cwd, 'ts-java-rules-license.txt'))
   for (const name of data)
     cpSync(name, resolve(cwd, name), {
@@ -122,60 +109,59 @@ async function compile(p: {
       },
     })
   copyFileSync('templates/game/.gitignore', resolve(cwd, 'templates/game/gitignore.txt'))
-  await build({
-    entryPoints: ['bin/maker-ts.ts'],
-    outfile: resolve(cwd, p.binary),
-    format: 'esm',
-    platform: 'node',
-    target: 'node24',
-    bundle: true,
-    packages: 'external',
-    alias: { 'ts-java-rules': fileURLToPath(import.meta.resolve('ts-java-rules')) },
-    minify: true,
-    define: {
-      'process.platform': JSON.stringify(p.package.os[0]),
-      'process.arch': JSON.stringify(p.package.cpu[0]),
-      'process.versions.bun': 'undefined',
-    },
-    plugins: [
-      {
-        name: 'workspace-files',
-        setup(builder) {
-          builder.onLoad({ filter: /[.]ts$/ }, ({ path }) => {
-            const file = relative('.', path).replaceAll('\\', '/')
-            const contents = readFileSync(path, 'utf8').replaceAll(
-              'import.meta.url',
-              'new URL(' + JSON.stringify(file) + ',import.meta.url).href',
-            )
-            return {
-              contents:
-                file === 'src/workspace/ProjectScaffolder.ts'
-                  ? contents.replace(
-                      "this.read('templates/game/' + path)",
-                      "this.read('templates/game/' + (path === '.gitignore' ? 'gitignore.txt' : path))",
-                    )
-                  : contents,
-              loader: 'ts',
-              resolveDir: dirname(path),
-            }
-          })
-        },
+  for (const target of platforms) {
+    const [os, cpu] = target.split('-')
+    await build({
+      entryPoints: ['bin/maker-ts.ts'],
+      outfile: resolve(cwd, target + '.mjs'),
+      format: 'esm',
+      platform: 'node',
+      target: 'node24',
+      bundle: true,
+      packages: 'external',
+      alias: { 'ts-java-rules': fileURLToPath(import.meta.resolve('ts-java-rules')) },
+      minify: true,
+      define: {
+        'process.platform': JSON.stringify(os),
+        'process.arch': JSON.stringify(cpu),
+        'process.versions.bun': 'undefined',
       },
-    ],
-  })
+      plugins: [
+        {
+          name: 'workspace-files',
+          setup(builder) {
+            builder.onLoad({ filter: /[.]ts$/ }, ({ path }) => {
+              const file = relative('.', path).replaceAll('\\', '/')
+              const contents = readFileSync(path, 'utf8').replaceAll(
+                'import.meta.url',
+                'new URL(' + JSON.stringify(file) + ',import.meta.url).href',
+              )
+              return {
+                contents:
+                  file === 'src/workspace/ProjectScaffolder.ts'
+                    ? contents.replace(
+                        "this.read('templates/game/' + path)",
+                        "this.read('templates/game/' + (path === '.gitignore' ? 'gitignore.txt' : path))",
+                      )
+                    : contents,
+                loader: 'ts',
+                resolveDir: dirname(path),
+              }
+            })
+          },
+        },
+      ],
+    })
+  }
 }
-export const archives = [...platforms.map((p) => p.package), manifest].map(
-  (p) => p.name + '-' + p.version + '.tgz',
-)
+export const archive = manifest.name + '-' + manifest.version + '.tgz'
 if (import.meta.main) {
   const action = process.argv[2]
   if (action === 'publish') {
-    for (const file of archives)
-      if (!existsSync(resolve(destination, file))) throw new Error('缺少发行包 ' + file)
-    for (const file of archives) npm(destination, ['publish', './' + file, '--access', 'public'])
+    if (!existsSync(resolve(destination, archive))) throw new Error('缺少发行包 ' + archive)
+    npm(destination, ['publish', './' + archive, '--access', 'public'])
   } else if (action === 'pack') {
-    for (const { name } of [...platforms.map((p) => p.package), manifest])
-      npm(resolve(destination, name), ['pack', '--pack-destination', '..'])
+    npm(resolve(destination, manifest.name), ['pack', '--pack-destination', '..'])
   } else if (action === 'prepare') {
     mkdirSync(destination, { recursive: true })
     writeFileSync(
@@ -188,8 +174,8 @@ if (import.meta.main) {
         },
       }),
     )
-    for (const p of platforms) await compile(p)
     const cwd = pack(manifest)
+    await compile(cwd)
     const outfile = resolve(cwd, 'npm-cli.mjs')
     buildSync({ entryPoints: ['bin/npm-cli.ts'], outfile, format: 'esm', platform: 'node' })
     chmodSync(outfile, 0o755)
