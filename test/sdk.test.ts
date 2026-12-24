@@ -13,11 +13,14 @@ import { AuthorWorkspace } from './author-workspace.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
 import {
+  chmodSync,
   existsSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
   mkdirSync,
 } from 'node:fs'
@@ -1254,6 +1257,43 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
     1,
   )
   assert.equal(stderr.pop(), 'message: 输入有误')
+})
+
+/**
+ * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-case-run
+ */
+test('Linux 仅复用当前项目可执行的 .cli/UrhoXRuntime 和完整验收资源', (t) => {
+  const lib = makerLibrary()
+  const project = mkdtempSync(join(tmpdir(), 'maker-runtime-'))
+  t.after(() => rmSync(project, { recursive: true, force: true }))
+  const directory = join(project, '.cli')
+  const executable = join(directory, 'UrhoXRuntime')
+  const web = join(project, 'web')
+  mkdirSync(directory)
+  writeFileSync(executable, '', { mode: 0o700 })
+  if (process.platform !== 'linux') {
+    assert.notEqual(lib.previewInstallation(project).executable, executable)
+    return
+  }
+  chmodSync(executable, 0o600)
+  assert.equal(lib.previewInstallation(project).install_state, 'missing')
+  chmodSync(executable, 0o700)
+  assert.equal(lib.previewInstallation(project).executable, executable)
+  assert.equal(lib.validationResources(project, web), '')
+  for (const name of [
+    'Autoload/CoreData.pak',
+    'Autoload/Data.pak',
+    'Autoload/Res.pak',
+    'Res/Fonts/MiSans-Regular.ttf',
+  ]) {
+    const file = join(directory, name)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, '')
+  }
+  assert.equal(lib.validationResources(project, web), directory)
+  rmSync(executable)
+  assert.equal(lib.previewInstallation(project).install_state, 'missing')
 })
 
 /**

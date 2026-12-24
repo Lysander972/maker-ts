@@ -21,7 +21,9 @@ maker-ts build
 maker-ts maker runtime status
 ```
 
-直接运行 `maker-ts verify` 做内存验收，`maker-ts preview` 检查画面，`maker-ts maker runtime start` 交互试玩。缺少对应引擎时自动安装，原命令完成后通过标准错误流提示。Linux 远端也可直接验收。离线使用前可用 `maker-ts maker runtime install --target web` 备齐验收资源，或用 `maker-ts maker runtime install` 安装桌面引擎。
+运行 `maker-ts verify` 做内存验收，`maker-ts preview` 检查画面，`maker-ts maker runtime start` 交互试玩。离线使用前可用 `maker-ts maker runtime install --target web` 备齐内存验收资源，Windows 和 macOS 可用 `maker-ts maker runtime install` 安装桌面引擎。缺少这些引擎时，运行命令会自动补装并在结束后提示。
+
+Linux 图形预览优先使用 `--runtime` 指定的文件，默认检查游戏根目录的 `.cli/UrhoXRuntime`。文件缺失或没有执行权限时报告路径，不下载桌面引擎。截图使用 Mesa 软件渲染。内存验收仍使用 Web 引擎，可复用项目引擎目录中完整的资源包和字体。
 
 ## 追踪游戏需求
 
@@ -112,7 +114,7 @@ UI 唯一编辑路径为 `src/**/*.tsx` → `maker-ts build` → `build-artifact
 
 用 `--case buy` 执行 `test/buy.ts` 导出的 `Game.start()`。支持子目录。每个实例独立编译、读写内存存档并收集断言。用 `--frames` 设置帧数，`--scenario` 只命名报告。可重复给出 `--expect`，要求每条 INFO 消息完全匹配。宽高各为 100 至 4096 的整数。
 
-内存验收使用 Node 24、Maker Web Runtime 的单线程 WebAssembly 引擎和本机原生 Runtime 的资源包。`--runtime` 指定资源包所在安装目录中的可执行文件。stdout 返回结果，`--json` 返回一份 JSON，stderr 输出该实例的日志与映射后的错误。编译失败、运行失败和缺少断言都返回非零退出码。持久化由调用者重定向输出。
+内存验收使用 Node 24、Maker Web Runtime 的单线程 WebAssembly 引擎和验收资源包。`--runtime` 指定资源包所在安装目录中的可执行文件。stdout 返回结果，`--json` 返回一份 JSON，stderr 输出该实例的日志与映射后的错误。编译失败、运行失败和缺少断言都返回非零退出码。持久化由调用者重定向输出。
 
 ```powershell
 maker-ts verify --scenario start --expect READY --expect MENU_VISIBLE

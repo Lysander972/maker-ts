@@ -29,7 +29,7 @@
 ## 首次准备
 
 1. 在本地或远端终端先运行 `maker-ts --help`。命令缺失时运行 `npm install -g maker-ts`。运行 `npm ci`。克隆后运行 `npm run hooks:install`。
-2. 直接运行验收或试玩命令。maker-ts 会先检查所需引擎，缺少时自动安装并继续执行，完成后给出警告。内存验收使用 Web 引擎，Linux 远端也可直接运行。离线使用前可通过 `maker-ts maker runtime install --target web` 备齐验收资源，通过 `maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
+2. 直接运行验收或试玩命令。Linux 图形预览复用游戏根目录下可执行的 `.cli/UrhoXRuntime`，缺失时报告路径。Windows 和 macOS 使用官方托管引擎。内存验收使用 Web 引擎。Web 引擎和官方托管引擎缺失时会自动补装，完成后给出警告。离线使用前可通过 `maker-ts maker runtime install --target web` 备齐验收资源，Windows 和 macOS 可通过 `maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
 
 ```powershell
 maker-ts init --app-id "<项目 ID>"

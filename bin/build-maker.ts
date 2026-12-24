@@ -7,6 +7,7 @@ import { build } from 'esbuild'
 /**
  * 0.0.48 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
  * @need implementation: impl-maker-workspace-commands
+ * @need implementation: impl-cli-runtime-workflows
  */
 const source = fileURLToPath(import.meta.resolve('@taptap/maker'))
 let code = readFileSync(source, 'utf8')
@@ -106,6 +107,20 @@ const patches: [string, string, string][] = [
     'let project=previewProject(typeof options3.target_dir=="string"?options3.target_dir:"");',
     'if(action==="ui")result=await handlePreviewUiCommand',
     'let project=previewProject(options3.target_dir,action!=="status"&&action!=="install");',
+  ],
+  // Linux 开发套件随项目提供引擎，状态查询与 Web 验收资源检查共用同一位置。
+  [
+    'function previewInstallation(project){',
+    'let filename4=path54.join(runtimeDirectory(),"installation.json")',
+    `function previewInstallation(project){
+      if(process.platform==="linux"){
+        const executable=path54.join(project,".cli","UrhoXRuntime");
+        try{
+          fs47.accessSync(executable,fs47.constants.X_OK);
+          if(fs47.statSync(executable).isFile())return {install_state:"ready",executable};
+        }catch(error){if(!["ENOENT","EACCES","ENOTDIR"].includes(error.code))throw error}
+        return {install_state:"missing"};
+      }`,
   ],
   // 无头运行需要 Autoload 中的 UI 库。复用官方安装器的下载、摘要校验及解压流程。
   [
@@ -216,6 +231,33 @@ const patches: [string, string, string][] = [
     'const sorted=sortProjectsByRecentActivity(projects);ctx.write(showAll?sorted:sorted.slice(0,MAKER_PROJECT_DEFAULT_TEXT_LIMIT))}',
   ],
   // 已编译工程直接用 Runtime 的本地目录模式，保留官方验证与截图报告。
+  // Linux 开发套件使用工具模式，只有截图需要 Mesa 离屏渲染。交互试玩保留官方平台限制。
+  [
+    'if(requireManifestPreviewPlatform(),',
+    'signal.aborted)throw new Error("CANCELLED");await requireNoActiveValidationRuntime(project,run2.run_id)',
+    'const linux=process.platform==="linux";if(!linux)requireManifestPreviewPlatform();if(',
+  ],
+  [
+    'await probeRuntime(executable,signal),external||ensurePreviewRuntimeResources(executable);',
+    'let identity3={protocol_version:1,project_realpath:project,session_id:run2.run_id',
+    'const runtime=await probeRuntime(executable,signal);if(!external)ensurePreviewRuntimeResources(executable);',
+  ],
+  [
+    'args.push("-skip_login","-p=Res","-log=info","-w","-width="+width,"-height="+height)',
+    ',server&&args.push(...previewNetworkArgs(server))',
+    `linux?args.push("-tool_mode","-log=info",...(capture2?["-graphicssurfaceless"]:[]),"-x",String(width),"-y",String(height)):
+      args.push("-skip_login","-p=Res","-log=info","-w","-width="+width,"-height="+height)`,
+  ],
+  [
+    'writePrivateJson(invocationPath,{executable,args:sanitizeDiagnosticValue(args)',
+    ',cwd:source2}),updateValidationRun',
+    'writePrivateJson(invocationPath,{executable,runtime_version:runtime.runtime_version,args:sanitizeDiagnosticValue(args)',
+  ],
+  [
+    'env:process.platform==="win32"?selectWindowsBackgroundEnvironment(process.env):process.env}),append=line=>{screenshot?.observe(line)',
+    ',lua.observe(line),appendLog(',
+    'env:linux&&capture2?environment.linuxScreenshot():process.platform==="win32"?selectWindowsBackgroundEnvironment(process.env):process.env}),append=line=>{screenshot?.observe(line)',
+  ],
   [
     'if(classification.preparation_required?(preparation=await preparePreviewProject(project,directory3,signal,options3.entry',
     'await requirePlainPreviewSource(project,signal),signal.aborted',
@@ -547,6 +589,7 @@ function validationResources(project,web){
 function previewSession(project){return {target:readPreviewRecord(fs29.realpathSync.native(project))?.target}}
 export {webRuntimeInstallation,validationResources,previewSession};\n`
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
+code += '\nimport {environment} from "../templates/game/.maker/environment.ts";\n'
 code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
 code = code
   .replaceAll(

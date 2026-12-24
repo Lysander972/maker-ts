@@ -3,7 +3,7 @@ import { makerLibrary, type ValidationOptions } from './library.ts'
 import type { RuntimeStack } from './stack.ts'
 import { makerText } from './output.ts'
 import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import { MakerProject } from './initialize.ts'
 
@@ -162,7 +162,6 @@ export class MakerRuntime {
       nosound: true,
     }
     if (network) options.network = true
-    if (runtime) options.runtime = runtime
     if (mode === 'both') options.screenshot_frame = String(frame)
     if (width !== null) options.width = String(width)
     if (height !== null) options.height = String(height)
@@ -174,8 +173,13 @@ export class MakerRuntime {
     let warning = ''
     try {
       const lib = makerLibrary()
-      if (!runtime)
-        warning = await MakerRuntime.prepare(lib, target, { web: false }, controller.signal)
+      if (!runtime && process.platform === 'linux') {
+        runtime = lib.previewInstallation(target).executable
+        if (!runtime)
+          throw new Error('Linux 图形预览需要可执行文件 ' + join(target, '.cli/UrhoXRuntime'))
+      }
+      if (runtime) options.runtime = runtime
+      else warning = await MakerRuntime.prepare(lib, target, { web: false }, controller.signal)
       outcome = await lib.runSkillValidation(target, options, controller.signal)
     } catch (error) {
       console.error(stack.map(makerText(error instanceof Error ? error.message : String(error))))
@@ -202,9 +206,6 @@ export class MakerRuntime {
       .filter((file) => file.endsWith('.png'))
       .map((file) => file.slice(destination.length + 1))
     const invocation = JSON.parse(readFileSync(join(destination, 'invocation.json'), 'utf8'))
-    const runtimeVersion = JSON.parse(
-      readFileSync(join(dirname(invocation.executable), 'build.json'), 'utf8'),
-    ).version
     const localBytes = MakerRuntime.localSize(artifactFiles)
     const messages = new Set(entries.map((entry) => entry.text))
     const missing = expected.filter((marker) => !messages.has('[lua] INFO: ' + marker))
@@ -218,7 +219,7 @@ export class MakerRuntime {
           startedAt,
           sourceHash,
           artifactHash,
-          runtimeVersion,
+          runtimeVersion: invocation.runtime_version,
           platform: process.platform,
           scenario,
           entry,

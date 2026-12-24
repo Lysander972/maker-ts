@@ -113,6 +113,27 @@ maker-ts 工具链需求基线
 
    联机或服务端工程的本地图形预览需要使用一次性测试服务运行在线客户端。该预览应保留现有的运行报告与截图流程，不修改游戏的正式运行配置。
 
+.. source:: 复用预览所需的运行时
+   :id: req-cli-preview-runtime
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   按官方 ``taptap-maker preview validate`` 的实际依赖准备图形预览，避免额外安装。Linux 云端优先检查并复用项目根目录的 ``.cli/UrhoXRuntime``，本阶段只实现检查与复用。Windows 和 macOS 参照官方实现。
+
+.. interpretation:: Linux 本地预览复用项目 Runtime
+   :id: interpretation-cli-linux-runtime
+   :status: active
+   :implements: req-cli-preview-runtime, req-cli-preview-1, req-maker-workspace-commands
+
+   官方验收启动原生引擎。图形预览保留显式指定的运行时，Linux 默认使用项目内可执行文件，缺失或不可执行时报告路径。Windows 和 macOS 复用官方登记，缺失时沿用现有补装流程。内存验收仍使用 Web 引擎，复用已有完整资源。
+
+.. design:: 按平台选择官方或项目 Runtime
+   :id: dsn-cli-runtime-platform-selection
+   :status: approved
+   :implements: interpretation-cli-linux-runtime
+
+   内置库按游戏根目录查询 Linux 运行时，供状态查询、图形预览与验收资源检查共用。仅在一次性验收中接入 Linux，按官方开发套件的工具模式启动，截图使用 Mesa 离屏渲染。保留官方进程管理、日志、报告和截图检查。Windows 和 macOS 沿用官方平台检查、运行参数及安装登记。
+
 .. source:: maker-ts dev
    :id: req-cli-dev-1
    :status: approved
@@ -438,7 +459,7 @@ maker-ts 工具链需求基线
 .. implementation:: 生成工程运行工作流 CLI
    :id: impl-cli-runtime-workflows
    :status: active
-   :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow
+   :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow, dsn-cli-runtime-platform-selection
 
    全局 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
 
@@ -677,7 +698,7 @@ maker-ts 工具链需求基线
 
    远端游戏工作区缺少本机绑定时仍能查询、安装运行时并完成单人场景验收。
 
-   所有依赖 Maker Runtime 的操作均在执行前检查所需引擎。缺失时自动转发官方安装命令，继续原操作，结束后给出警告。游戏仓库携带已有的项目绑定。
+   所有依赖 Maker Runtime 的操作均在执行前检查所需引擎。官方支持安装的目标缺失时自动转发官方安装命令，继续原操作，结束后给出警告。游戏仓库携带已有的项目绑定。
 
    开发者能指定生成素材的保存位置。生成素材属于 TS 游戏工作区，不能误入产物区。源素材旁不留 .meta 等生成文件，最终编译阶段自动补齐、修复元数据，移除手动 meta 操作。
 
@@ -709,7 +730,7 @@ maker-ts 工具链需求基线
 .. design:: 工作区命令与官方适配
    :id: dsn-maker-workspace-commands
    :status: approved
-   :implements: interpretation-maker-workspace-commands, dsn-maker-cli-ci-workflow-1, dsn-lua-source-map
+   :implements: interpretation-maker-workspace-commands, dsn-maker-cli-ci-workflow-1, dsn-lua-source-map, interpretation-cli-linux-runtime
 
    将引擎状态和安装操作按游戏根目录调度。Web 安装复用本机原生引擎的资源。缺少原生引擎时，从校验过的官方发行包只提取 Autoload 资源，从 Web 引擎资源清单取得字体。内存验收只读 Web 引擎和资源。
 
@@ -734,11 +755,11 @@ maker-ts 工具链需求基线
 .. implementation:: 生成项目的统一命令分发
    :id: impl-maker-workspace-commands
    :status: active
-   :implements: dsn-maker-workspace-commands, dsn-scaffold-complete
+   :implements: dsn-maker-workspace-commands, dsn-scaffold-complete, dsn-cli-runtime-platform-selection
 
    bin/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。bin/validation.ts 解析清单，bin/validation-worker.ts 将资源装入内存文件系统。
 
-   MakerRuntime 在调用引擎前读取官方安装状态，统一处理缺失安装及事后警告。MakerCommand 和内存验收共用该入口。
+   MakerRuntime 在图形预览前选择显式路径、Linux 项目运行时或官方托管引擎。MakerCommand 和内存验收共用安装状态与补装入口。
 
    MakerCommand 按选定的动作读取声明，初始化由全局入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
 
@@ -760,6 +781,8 @@ maker-ts 工具链需求基线
    在无绑定的游戏目录执行 runtime status 和 Web 安装，验证缓存复用、单人场景断言及云服务的绑定边界。
 
    验证首次调用自动安装后继续原命令、再次调用复用、安装失败阻断运行、运行结束后提示、工作台运行目标和 JSON 输出。
+
+   验证 Linux 项目运行时的选择、缺失、执行权限、离屏截图参数和资源复用，以及显式路径优先和桌面平台的安装行为。
 
    test/sdk.test.ts 按来源核对命令分组和未选中的上游操作，确认游戏内没有启动脚本和工具副本。test/sdk.test.ts 核对帮助中无额外的版本、状态和堆栈查询入口，单次诊断返回版本和绑定状态。test/compiler.test.ts 用真实编译产生的多模块映射核对一次调用中的实时消息、返回结果及异常，确认保留引擎帧且无需二次查询。
 

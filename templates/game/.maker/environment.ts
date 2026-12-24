@@ -14,6 +14,17 @@ export const environment = Object.freeze({
   windowsDirectory() {
     return z.string().min(1).parse(process.env.SystemRoot)
   },
+  /**
+   * @need implementation: impl-cli-runtime-workflows
+   */
+  linuxScreenshot() {
+    return {
+      ...process.env,
+      LIBGL_ALWAYS_SOFTWARE: '1',
+      GALLIUM_DRIVER: 'llvmpipe',
+      EGL_PLATFORM: 'surfaceless',
+    }
+  },
   independentTests() {
     const child = { ...process.env }
     delete child.NODE_TEST_CONTEXT
