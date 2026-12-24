@@ -306,13 +306,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ]
   const templates = [
     '.project/project.json',
-    'schemas/project.schema.json',
+    '.maker/schemas/project.schema.json',
     '.project/settings.json',
-    'schemas/settings.schema.json',
+    '.maker/schemas/settings.schema.json',
     '.project/i18n.json',
-    'schemas/i18n.schema.json',
+    '.maker/schemas/i18n.schema.json',
     '.project/resources.json',
-    'schemas/resources.schema.json',
+    '.maker/schemas/resources.schema.json',
     'config/assets.ts',
     'config/tsconfig.json',
     'package.json',
@@ -371,15 +371,15 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'test/tsconfig.json',
     '.maker/vendor/LICENSE',
     '.maker/vendor/THIRD_PARTY_NOTICES.md',
-    'examples/store/README.md',
-    'examples/store/tsconfig.json',
-    'examples/store/maker-resources.d.ts',
-    'examples/store/src/components/Caption.tsx',
-    'examples/store/src/main.ts',
-    'examples/store/src/shop.tsx',
-    'examples/store/src/store-state.ts',
-    'examples/store/assets/data/price.txt',
-    'examples/store/assets/data/balance.txt',
+    '.maker/examples/store/README.md',
+    '.maker/examples/store/tsconfig.json',
+    '.maker/examples/store/maker-resources.d.ts',
+    '.maker/examples/store/src/components/Caption.tsx',
+    '.maker/examples/store/src/main.ts',
+    '.maker/examples/store/src/shop.tsx',
+    '.maker/examples/store/src/store-state.ts',
+    '.maker/examples/store/assets/data/price.txt',
+    '.maker/examples/store/assets/data/balance.txt',
     ...SdkSource.read('templates/game/.maker/types/maker-ui.d.ts')
       .split('\n')
       .filter((line) => line.startsWith('/// <reference'))
@@ -1287,6 +1287,8 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
   t.mock.method(lib, 'workspaceTool', async (tool: string, input: Record<string, unknown>) => {
     assert.equal(input.target_dir, project)
     assert.equal(input.build_trigger, 'explicit_remote_build')
+    assert.equal(input.scriptsPath, '.')
+    assert.equal(input.entry, 'build-artifacts/scripts/main.lua')
     calls.push(tool)
     return { content: [{ text: 'receipt' }] }
   })
@@ -1447,7 +1449,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.equal(manifest.devDependencies['@taptap/maker'], undefined)
   assert.equal(manifest.devDependencies['@modelcontextprotocol/sdk'], undefined)
   for (const name of ['project', 'settings', 'resources', 'i18n']) {
-    assert.ok(existsSync(join(cwd, 'schemas', name + '.schema.json')))
+    assert.ok(existsSync(join(cwd, '.maker/schemas', name + '.schema.json')))
     assert.ok(existsSync(join(cwd, '.project', name + '.json')))
   }
   put(

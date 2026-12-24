@@ -465,23 +465,23 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   准备 maker-ts 的 npm 发行包，由本地脚本手动触发发布，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
+   将 maker-ts 正式发布到 npm 官方仓库，远端可直接全局安装并运行 CLI，由本地脚本手动触发发布，不接入 CI。提供 Windows、Linux 和 macOS 三种编译预设。提示词引导 Agent 全局安装。公开历史不包含闭源程序或压缩包。
 
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
    :implements: req-npm-publish
 
-   三个平台共用 maker-ts 命令，安装时按平台选择程序。构建、打包和发布可分开执行。
+   三个平台共用 maker-ts 命令，安装时按平台选择程序。构建、打包和发布可分开执行。发布结果以官方仓库可查询并可下载安装为准。
 
 .. design:: 平台包与全局命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
-   Bun 按平台编译程序。平台包声明 os 和 cpu，主包以同版本 optionalDependencies 选择程序，发布脚本先发布平台包再发布主包。
+   本机独立程序使用 Bun AOT。npm 平台包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。平台包声明 os 和 cpu，主包以同版本 optionalDependencies 选择程序，发布脚本先发布平台包再发布主包。
 
-.. implementation:: 本地制作 npm 包
+.. implementation:: 手动发布 npm 包
    :id: impl-npm-publish
    :status: active
    :implements: design-npm-publish
@@ -493,4 +493,4 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: impl-npm-publish
 
-   核对三平台清单、命令分派、第三方许可、手动发布顺序和公开文件清单。
+   核对三平台清单、命令分派、第三方许可、手动发布顺序和公开文件清单。从 registry.npmjs.org 查询版本、全局安装，并在游戏仓库运行 CLI。

@@ -7,7 +7,7 @@ import ts from 'typescript'
 import { PNG } from 'pngjs'
 import { manifest, platforms, archives } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../.githooks/publication.ts'
-import { Store } from '../templates/game/examples/store/src/store-state.ts'
+import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
 /**
  * @need verification: verification-public-site
@@ -265,7 +265,15 @@ test('npm publishes three native packages before the global CLI', () => {
   )
   for (const p of platforms) {
     assert.equal(manifest.optionalDependencies[p.package.name], manifest.version)
-    assert.deepEqual(p.package.files, [p.binary, ...manifest.files.slice(1)])
+    assert.equal(p.package.publishConfig.registry, 'https://registry.npmjs.org/')
+    for (const file of [
+      p.binary,
+      'templates/game',
+      'bin/validation-worker.ts',
+      'ts-java-rules-license.txt',
+      ...manifest.files.slice(1),
+    ])
+      assert.ok(p.package.files.includes(file))
     assert.equal(p.package.os.join() + '-' + p.package.cpu.join(), p.target)
   }
   assert.deepEqual(manifest.bin, { 'maker-ts': 'npm-cli.mjs' })
@@ -443,11 +451,11 @@ test('before, failed click and fixed click have distinct Runtime captures', () =
  */
 test('the language service locates the misspelled TSX reference and suggests purchase', () => {
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve('templates/game/examples/store/tsconfig.json'),
+    resolve('templates/game/.maker/examples/store/tsconfig.json'),
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (d) => assert.fail(String(d.messageText)) },
   )!
-  const view = resolve('templates/game/examples/store/src/shop.tsx')
+  const view = resolve('templates/game/.maker/examples/store/src/shop.tsx')
   const example = readFileSync('test/fixtures/author-comparison/shop.tsx', 'utf8')
   const service = ts.createLanguageService({
     ...ts.sys,
@@ -456,7 +464,7 @@ test('the language service locates the misspelled TSX reference and suggests pur
     getScriptFileNames: () => config.fileNames,
     getScriptVersion: () => '1',
     getDefaultLibFileName: ts.getDefaultLibFilePath,
-    getCurrentDirectory: () => resolve('templates/game/examples/store'),
+    getCurrentDirectory: () => resolve('templates/game/.maker/examples/store'),
     getScriptSnapshot(path) {
       const source =
         resolve(path) === view

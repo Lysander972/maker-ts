@@ -382,7 +382,13 @@ export class MakerCommand {
         )
           throw new Error('提交入口应为本次构建的 src/ 下的 TS 文件 ' + source)
         input[key] = MakerConfiguration.scripts + entry
-        input.scriptsPath = 'build-artifacts/scripts'
+        input.scriptsPath = '.'
+      }
+      if (!('scriptsPath' in input)) {
+        const config = new MakerConfiguration(root)
+        input.scriptsPath = '.'
+        for (const [key, file] of config.entries)
+          input[key.replace('@', '_')] = MakerConfiguration.scripts + file.slice(0, -3) + '.lua'
       }
       if (typeof input.commit_cloud === 'string') {
         const path = input.commit_cloud

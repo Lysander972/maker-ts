@@ -1,6 +1,7 @@
 node_modules/
 .tmp/
 .maker/verification/
+.maker/asset-outputs.json
 .maker/asset-report.json
 .maker/asset-cache/
 .maker/assets/
@@ -9,3 +10,6 @@ logs/
 .maker-mcp/
 .maker/ui-references/
 dist/
+/build-artifacts/*
+!/build-artifacts/scripts/
+!/build-artifacts/assets/

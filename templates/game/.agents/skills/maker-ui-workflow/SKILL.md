@@ -5,7 +5,7 @@ description: 在 TS 游戏工作区把设计稿、已有切图还原为可维护
 
 # 从设计稿到 TSX
 
-先查 requirements/index.rst 确定交付范围。只要切图时交付资源和位置清单。已有 TSX 时从对应页面开始，保存节点 id、事件参数和组件边界。首次接入参考 examples/store/src/shop.tsx 与同目录 main.ts。
+先查 requirements/index.rst 确定交付范围。只要切图时交付资源和位置清单。已有 TSX 时从对应页面开始，保存节点 id、事件参数和组件边界。首次接入参考 .maker/examples/store/src/shop.tsx 与同目录 main.ts。
 
 1. 按[素材流程](references/workflow.md)核对原稿、背景、透明图片、文字与父子关系。检查[识图配置](references/recognition.md)。
 2. 将选定图片放入外层 assets/，保留资源相对路径。元数据由构建管理。运行 maker-ts build 刷新资源表。按 maker/assets 的成员补全引用文件。

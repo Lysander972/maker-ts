@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/settings.schema.json",
+  "$schema": "../.maker/schemas/settings.schema.json",
   "sources": {
     "engine": {
       "tag": "stable"

@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/i18n.schema.json",
+  "$schema": "../.maker/schemas/i18n.schema.json",
   "enabled": false,
   "source_lang": "zh_CN",
   "target_langs": ["en"],

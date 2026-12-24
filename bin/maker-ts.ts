@@ -68,7 +68,7 @@ const usage = new Map([
   ['typecheck', ''],
   ['build', '[--reinit]'],
   ['dev', ''],
-  ['verify', runtimeOptions + validationOptions],
+  ['verify', runtimeOptions + ' [--built]' + validationOptions],
   [
     'preview',
     runtimeOptions +

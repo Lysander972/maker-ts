@@ -124,8 +124,8 @@ class AuthorFlow {
  */
 test('new author project keeps typed references across check, TSX edits, build and runtime', async (t) => {
   const { cwd, read, command } = AuthorFlow.create(t)
-  cpSync(join(cwd, 'examples/store/src'), join(cwd, 'src'), { recursive: true })
-  cpSync(join(cwd, 'examples/store/assets'), join(cwd, 'assets'), { recursive: true })
+  cpSync(join(cwd, '.maker/examples/store/src'), join(cwd, 'src'), { recursive: true })
+  cpSync(join(cwd, '.maker/examples/store/assets'), join(cwd, 'assets'), { recursive: true })
   const page = readFileSync(join(cwd, 'src/shop.tsx'), 'utf8')
   const game = readFileSync(join(cwd, 'src/main.ts'), 'utf8')
   const main = join(cwd, 'src/main.ts')
@@ -161,7 +161,7 @@ test('new author project keeps typed references across check, TSX edits, build a
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
   runSecond(resolve('bin/maker-ts.ts'), 'init')
   for (const folder of ['src', 'assets'])
-    cpSync(join(second, 'examples/store', folder), join(second, folder), { recursive: true })
+    cpSync(join(second, '.maker/examples/store', folder), join(second, folder), { recursive: true })
   AuthorWorkspace.assertWorkspace(second)
   runSecond(resolve('bin/maker-ts.ts'), 'build')
   AuthorWorkspace.assertCompiled(second)
@@ -253,6 +253,13 @@ test('new author project keeps typed references across check, TSX edits, build a
   writeFileSync(view, page)
   command(['build'])
   AuthorWorkspace.assertCompiled(cwd)
+  /**
+   * @need verification: verification-build-artifact-agents
+   */
+  writeFileSync(main, 'invalid TypeScript!')
+  const built = command(['verify', '--built', '--frames', '120'])
+  assert.ok(built.includes('PASS main.lua'), built)
+  writeFileSync(main, game)
   const validate = await AuthorFlow.runtimeValidation(t, cwd, command)
   const invalidNetworkPreview = command(
     ['preview', '--mode', 'both', '--network', '--screenshot-frame', '60'],

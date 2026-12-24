@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/project.schema.json",
+  "$schema": "../.maker/schemas/project.schema.json",
   "project_id": "m_20bi",
   "author": {
     "id": "1885270733"

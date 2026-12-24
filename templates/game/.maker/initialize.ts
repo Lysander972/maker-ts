@@ -77,7 +77,7 @@ export class MakerProject {
   public static initialize(root: string, fetched: boolean): void {
     for (const folder of [
       '.project',
-      'schemas',
+      '.maker/schemas',
       'build-artifacts',
       'build-artifacts/assets',
       'build-artifacts/scripts',
@@ -88,7 +88,10 @@ export class MakerProject {
       mkdirSync(dir, { recursive: true })
     }
     for (const name of MakerConfiguration.names) {
-      for (const path of ['.project/' + name + '.json', 'schemas/' + name + '.schema.json']) {
+      for (const path of [
+        '.project/' + name + '.json',
+        '.maker/schemas/' + name + '.schema.json',
+      ]) {
         const file = resolve(root, path)
         if (!existsSync(file)) copyFileSync(new URL('../' + path, import.meta.url), file)
         else if (lstatSync(file).isSymbolicLink()) throw new Error('配置文件不能是链接 ' + file)

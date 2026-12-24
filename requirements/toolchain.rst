@@ -38,35 +38,35 @@ maker-ts 工具链需求基线
    :required_types: design, implementation, verification
    :implements: feat-maker-toolchain-1
 
-   maker-ts build 将游戏编译为 Lua 和 Maker UI JSON，保留行为及引擎调用语义。远端和本地共用完整游戏仓库。配置放在根目录 .project/，以支持文件中的 JSON Schema 约束，在类型检查时验证。逻辑、测试、资产必须分别位于 src/、test/、assets/。启动点和资源白名单限定在编译产物区。构建不再注入 Markdown。
+   maker-ts build 将游戏编译为 Lua 和 Maker UI JSON，保留行为及引擎调用语义。远端和本地共用完整游戏仓库。配置放在根目录 .project/，以支持文件中的 JSON Schema 约束，在类型检查时验证。逻辑、测试、资产必须分别位于 src/、test/、assets/。启动点和资源白名单限定在编译产物区。构建不再注入 Markdown。游戏构建产物纳入版本管理，远端取得仓库后无需手动构建即可运行。
 
 .. interpretation:: 统一游戏工作区
    :id: interpretation-build-artifact-agents
    :status: active
    :implements: req-cli-build-1
 
-   远端 Agent 能在同一仓库安装全局工具、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。配置由作者直接编辑，构建保持原文。
+   远端 Agent 能在同一仓库安装全局工具、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置由作者直接编辑，构建保持原文。
 
 .. design:: 工作区根目录与运行包边界
    :id: design-build-artifact-agents
    :status: approved
    :implements: interpretation-build-artifact-agents
 
-   .project/ 下 project、settings、i18n、resources 的 JSON 引用 schemas/ 下同名 schema。检查和构建共用校验及目录规则。入口定位 build-artifacts/scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。
+   .project/ 下 project、settings、i18n、resources 的 JSON 引用 .maker/schemas/ 下同名 schema。检查和构建共用校验及目录规则。入口定位 build-artifacts/scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 build-artifacts/scripts/ 与 build-artifacts/assets/。
 
 .. implementation:: 根目录配置和产物检查
    :id: impl-build-artifact-agents
    :status: active
    :implements: design-build-artifact-agents
 
-   MakerConfiguration 读取 JSON，AuthorProject 约束输入，BuildCommand 写入脚本和处理后的资源。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。
+   MakerConfiguration 读取 JSON，AuthorProject 约束输入，BuildCommand 写入脚本和处理后的资源。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
 
 .. verification:: 验证统一工作区
    :id: verification-build-artifact-agents
    :status: active
    :implements: impl-build-artifact-agents
 
-   验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。
+   验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry
@@ -318,7 +318,7 @@ maker-ts 工具链需求基线
    :required_types: interpretation, design
    :implements: feat-maker-toolchain-1
 
-   测试目录里的每个小游戏应具备标准 TS 游戏工作区结构。共用内容通过链接复用，避免重复保存 SDK。静态资源索引按游戏独立维护。直接打开案例的 TS、TSX 文件时即可解析 Maker API、UI 组件、页面节点和事件类型。
+   测试目录里的每个小游戏应具备标准 TS 游戏工作区结构。共用内容通过链接复用，避免重复保存 SDK。静态资源索引按游戏独立维护。四个游戏均以完整游戏仓库重新推送，在远端终端也能独立运行工具链。直接打开案例的 TS、TSX 文件时即可解析 Maker API、UI 组件、页面节点和事件类型。
 
 .. interpretation:: 小游戏工程的可复现性与验收范围
    :id: interpretation-ts-game-cases
@@ -332,7 +332,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-ts-game-cases, req-ts-game-cases, dsn-author-flow, dsn-typescript-lua-runtime-1, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
 
-   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。声明入口相对引用工具仓库的 SDK 和 UI 声明，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，链接到各工作区。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
+   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。游戏仓库内交付 SDK、UI 和资产声明及独立编译配置，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，逐文件硬链接到各游戏根目录，使 Git 收录文件内容。复用各自绑定的项目和 Git 历史。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
 
    仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
 
@@ -435,7 +435,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-ts-game-cases
 
-   使用 node:test 验证玩法规则、合并路径和落点。通过 Maker Runtime 核对横竖屏格子尺寸、屏幕边界和截图。验证 2048 动效，落块悬停、按下、移动、释放、取消和重开，核对 PASS_merge、PASS_snake、PASS_blocks、PASS_sudoku。以正式入口上传四个原有 Maker 工程并核对远端构建结果。
+   使用 node:test 验证玩法规则、合并路径和落点。通过 Maker Runtime 核对横竖屏格子尺寸、屏幕边界和截图。验证 2048 动效，落块悬停、按下、移动、释放、取消和重开，核对 PASS_merge、PASS_snake、PASS_blocks、PASS_sudoku。以 maker-ts maker submit 上传四个 Maker 工程，核对源码、配置、脚本及远端构建结果。
 
 .. source:: 商店示例验收
    :id: req-maker-store-sample-acceptance-1
@@ -450,7 +450,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-store-sample-1, dsn-author-flow
 
-   templates/game/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架交付样例，由全局 CLI 预览、验证及监听。单一集成测试从样例源码运行检查、构建、修改 TSX、重新构建和 Maker Runtime。
+   templates/game/.maker/examples/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。脚手架交付样例，由全局 CLI 预览、验证及监听。单一集成测试从样例源码运行检查、构建、修改 TSX、重新构建和 Maker Runtime。
 
 .. verification:: 商店断言和四视口截图
    :id: verification-maker-store-sample
@@ -736,7 +736,7 @@ maker-ts 工具链需求基线
 
    工具仓库锁定 @taptap/maker 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随全局 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。原生交互预览和无头验收以 build-artifacts/ 作为引擎资源根目录，按该目录下 scripts/ 的相对路径启动，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
 
-   统一工作区按 :need:`design-build-artifact-agents` 组织。dev 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
+   Maker 平台保留根目录 examples 和 schemas。脚手架将示例及配置 schema 放入 .maker/ 下同名目录，远端与本地使用同一份文件。统一工作区按 :need:`design-build-artifact-agents` 组织。dev 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
 
    构建读取配置并写入脚本、UI 和资源后，已绑定项目在编译产物区生成 .meta，保留有效 UUID，重建损坏或缺少 UUID 的产物元数据并修复同名关联。重复有效 UUID 涉及引用歧义，提交前报告对应路径并停止。未绑定项目在平台分配身份前可离线构建。提交复用最终构建结果并执行官方工程检查。复用上游鉴权、暂存、提交和网络重试。仅对绑定项目的当前分支推送本地 HEAD，使用 --force，移除提交前快进、分叉合并和推送被拒后的云端修复。推送失败保留本地提交并报告原因。
 
@@ -744,7 +744,7 @@ maker-ts 工具链需求基线
 
    .project/project.json 的 assets 保留平台宣传图及封面的路径和地址。
 
-   使用命名选项、布尔开关和可重复的列表项。注册表按命令定义工作区参数、服务字段、组合约束、结果摘要与示例。提交映射 TS 入口和多人设置，素材命令分开处理参考图、模型视角、首尾帧及对白。视频查询指定成片路径，模型指定目录。反馈默认只读，显式指定 --mark-processed 才标记处理。--output 相对于游戏根目录，限制在 assets/ 下，在官方保存和登记前确定最终路径，不上传本地输出选项。
+   使用命名选项、布尔开关和可重复的列表项。注册表按命令定义工作区参数、服务字段、组合约束、结果摘要与示例。提交以仓库根目录为 scriptsPath，传递包含产物目录的 Lua 路径，使云端写回入口后仍可运行，同时映射多人设置，素材命令分开处理参考图、模型视角、首尾帧及对白。视频查询指定成片路径，模型指定目录。反馈默认只读，显式指定 --mark-processed 才标记处理。--output 相对于游戏根目录，限制在 assets/ 下，在官方保存和登记前确定最终路径，不上传本地输出选项。
 
    项目诊断展示绑定和可处理的问题，预览展示会话和源码位置，提交展示版本和构建结果，素材展示文件和任务，角色展示候选及绑定，二维码提取测试图片链接并提示缺少的配置，反馈展示内容与本地附件。保留诊断信息和授权条件。多层编码在展示时解开，工作台内部保留结构化结果。按命令注册调用前指引，在详细帮助中分行展示。回执按当前状态保留短提示，将上游长说明和内部调用名改写为工作区命令、参数与后续动作。
 

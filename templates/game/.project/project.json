@@ -1,5 +1,5 @@
 {
-  "$schema": "../schemas/project.schema.json",
+  "$schema": "../.maker/schemas/project.schema.json",
   "version": "1.0.0",
   "entry": "build-artifacts/scripts/main.lua"
 }

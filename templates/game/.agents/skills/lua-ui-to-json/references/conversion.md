@@ -10,4 +10,4 @@
 | 图片与字体         | assets/ 与 maker/assets 类型化引用           | 大小写、透明通道、依赖和 .meta |
 | 独立弹窗           | 单独的 TSX 和 TS 打开/关闭逻辑               | 取消、确认、重复打开           |
 
-样例参照 examples/store/src/shop.tsx 与 main.ts。动态结构先查 maker/ui 的真实声明，静态组件之外的行为留在 TS。检查 UI 产物时按 TSX 相对路径定位，保留已有资源引用表。
+样例参照 .maker/examples/store/src/shop.tsx 与 main.ts。动态结构先查 maker/ui 的真实声明，静态组件之外的行为留在 TS。检查 UI 产物时按 TSX 相对路径定位，保留已有资源引用表。

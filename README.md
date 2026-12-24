@@ -42,12 +42,12 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 
 maker-ts 为 Maker API 和界面控件提供类型声明。每次[构建](src/cli/BuildCommand.ts)都会检查属性名、事件绑定和参数类型。
 
-以[商店界面](templates/game/examples/store/src/shop.tsx)为例，下面两处错误都不影响页面打开，却会改变字号或让购买按钮失效。
+以[商店界面](templates/game/.maker/examples/store/src/shop.tsx)为例，下面两处错误都不影响页面打开，却会改变字号或让购买按钮失效。
 
-| 改动                                                                  | Maker 加载 UI JSON 时                                                               | 用 TSX 和 TypeScript 开发时                                                                      |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 把余额标签的 `fontSize` 拼成 `fontSzie`                               | `Label` 读不到字号，沿用主题的正文字号                                              | 类型检查指出拼错的属性，并建议改为 `fontSize`                                                    |
-| 页面把购买事件从 `purchase` 改为 `buyItem`，游戏逻辑仍传入 `purchase` | 展开模板时找不到 `$buyItem`，又没有默认值，加载器会跳过 `onClick`，按钮失去购买回调 | 类型检查在 [`UI.LoadJSON` 调用处](templates/game/examples/store/src/main.ts)标出旧名称，构建失败 |
+| 改动                                                                  | Maker 加载 UI JSON 时                                                               | 用 TSX 和 TypeScript 开发时                                                                             |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 把余额标签的 `fontSize` 拼成 `fontSzie`                               | `Label` 读不到字号，沿用主题的正文字号                                              | 类型检查指出拼错的属性，并建议改为 `fontSize`                                                           |
+| 页面把购买事件从 `purchase` 改为 `buyItem`，游戏逻辑仍传入 `purchase` | 展开模板时找不到 `$buyItem`，又没有默认值，加载器会跳过 `onClick`，按钮失去购买回调 | 类型检查在 [`UI.LoadJSON` 调用处](templates/game/.maker/examples/store/src/main.ts)标出旧名称，构建失败 |
 
 TSX 用 `onClick={purchase}` 引用购买函数，编辑器可以[跨文件查找引用和重命名](test/tsx-events.test.ts)。
 
@@ -65,7 +65,7 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 在游戏仓库根目录运行命令。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。将 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 一起提交，远端可直接运行。已安装引擎时可用 `maker-ts verify --built` 直接验收这些文件。
 
 本库命令直接使用 `maker-ts`，例如 `maker-ts build`。选用的官方能力使用 `maker-ts maker`，例如 `maker-ts maker runtime install`。所有游戏共享同一个全局 CLI。
 
@@ -195,7 +195,7 @@ pnpm test
 | Linux x64   | `pnpm run build:aot:linux`   |
 | macOS arm64 | `pnpm run build:aot:macos`   |
 
-各平台编译后运行 `pnpm run test:aot` 和 `pnpm run build:npm`。每台机器生成同版本的主包和本机平台包。把另外两个平台包复制到发布机的 `_build/npm/`，在仓库根目录手动运行 `pnpm run publish:npm`。脚本检查四个压缩包齐全后，先发布平台包，再发布主包。npm 全局安装时按系统和 CPU 选择程序。
+在完整仓库运行 `pnpm run build:npm`，一次生成 Windows x64、Linux x64、macOS arm64 三个平台包和主包。npm 版使用 Node.js 24.11.1 或更高版本，按平台安装原生依赖。手动执行 `pnpm run publish:npm`，依次发布三个平台包和主包到官方仓库。用 `npm view maker-ts version --registry=https://registry.npmjs.org/` 核对发布版本。
 
 ## SDK 参考
 

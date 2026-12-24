@@ -1,7 +1,8 @@
 /**
  * @need implementation: impl-case-run
  */
-import { readFileSync, existsSync } from 'node:fs'
+import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
 import { RuntimeStack } from '../templates/game/.maker/stack.ts'
@@ -34,6 +35,7 @@ function options(args: string[]) {
     args,
     options: {
       case: { type: 'string', default: '' },
+      built: { type: 'boolean' },
       scenario: { type: 'string', default: '' },
       frames: { type: 'string', default: '120' },
       width: { type: 'string', default: '1080' },
@@ -46,6 +48,7 @@ function options(args: string[]) {
   })
   if (values.mode !== 'validate') throw new Error('内存测试使用 --mode validate')
   const name = values.case
+  if (values.built && name) throw new Error('--built 使用已编译的项目入口，不能同时指定 --case')
   if (
     name &&
     (name.split('/').some((p) => !p || p === '.' || p === '..') ||
@@ -56,6 +59,7 @@ function options(args: string[]) {
     throw new Error('请指定 test/ 下存在的 TS 入口，省略 .ts 后缀')
   return {
     name,
+    built: values.built,
     scenario: values.scenario,
     expected: values.expect,
     runtime: values.runtime,
@@ -111,9 +115,31 @@ function fingerprints(files: ReadonlyMap<string, Uint8Array>, tests: readonly st
     artifactHash: hash.digest('hex'),
   }
 }
+/**
+ * @need implementation: impl-build-artifact-agents
+ */
+function readArtifacts() {
+  const files = new Map<string, Uint8Array>()
+  const config = new MakerConfiguration(process.cwd())
+  for (const [name, text] of config.documents) files.set('.project/' + name, Buffer.from(text))
+  for (const dir of ['scripts', 'assets']) {
+    const root = resolve('build-artifacts', dir)
+    if (dir === 'assets' && !existsSync(root)) continue
+    for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
+      if (!file.isFile() || file.name.endsWith('.meta')) continue
+      const path = join(file.parentPath, file.name)
+      files.set(dir + '/' + path.slice(root.length + 1).replaceAll('\\', '/'), readFileSync(path))
+    }
+  }
+  for (const source of config.entries.values()) {
+    const entry = 'scripts/' + source.slice(0, -3) + '.lua'
+    if (!files.has(entry)) throw new Error('缺少已编译入口 build-artifacts/' + entry)
+  }
+  return { files, tests: [] }
+}
 export async function runValidation(args: string[], log: (line: string) => void) {
   const config = options(args)
-  const build = await ProjectCommand.validation(config.name)
+  const build = config.built ? readArtifacts() : await ProjectCommand.validation(config.name)
   const { files, tests } = build
   const engine = engineFiles(config.runtime)
   const project = JSON.parse(new TextDecoder().decode(files.get('.project/project.json')))

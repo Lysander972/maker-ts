@@ -18,13 +18,13 @@ export class ProjectScaffolder {
      */
     templates: [
       '.project/project.json',
-      'schemas/project.schema.json',
+      '.maker/schemas/project.schema.json',
       '.project/settings.json',
-      'schemas/settings.schema.json',
+      '.maker/schemas/settings.schema.json',
       '.project/i18n.json',
-      'schemas/i18n.schema.json',
+      '.maker/schemas/i18n.schema.json',
       '.project/resources.json',
-      'schemas/resources.schema.json',
+      '.maker/schemas/resources.schema.json',
       'config/assets.ts',
       'config/tsconfig.json',
       'package.json',
@@ -95,7 +95,7 @@ export class ProjectScaffolder {
         'src/store-state.ts',
         'assets/data/price.txt',
         'assets/data/balance.txt',
-      ].map((file: string): string => 'examples/store/' + file),
+      ].map((file: string): string => '.maker/examples/store/' + file),
       ...readdirSync(new URL('../../templates/game/.maker/types/ui/', import.meta.url)).map(
         (file: string): string => '.maker/types/ui/' + file,
       ),

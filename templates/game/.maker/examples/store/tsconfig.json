@@ -1,0 +1,6 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "rootDir": "./src" },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "maker-resources.d.ts", "../../types/**/*.d.ts"],
+  "exclude": ["../../types/maker-resources.d.ts"]
+}

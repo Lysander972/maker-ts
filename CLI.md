@@ -56,7 +56,7 @@ maker-ts maker doctor
 
 游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`maker-ts check`、`maker-ts typecheck` 和 `maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
 
 | 编辑位置                  | 用途                                                                       |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -80,6 +80,7 @@ maker-ts maker doctor
 | `maker-ts typecheck`                                               | 同步资源信息，检查类型、编译和界面诊断。                                                                                                  |
 | `maker-ts build [--reinit]`                                        | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。                                                    |
 | `maker-ts dev`                                                     | 立即构建并监听 src/、assets/、tsconfig.json、.project/ 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                   |
+| `maker-ts verify --built`                                          | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                                          |
 | `maker-ts verify`、`maker-ts preview`                              | 自动构建后运行验收。下节列出全部参数。                                                                                                    |
 | `maker-ts sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用全局 CLI 内置数据重建类型和 API 手册。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
 | `maker-ts architecture`                                            | 在工具仓库核对 architecture/model.c4 与源码依赖。                                                                                         |

@@ -27,7 +27,6 @@ class StagedTree {
             '.maker/',
             'assets/',
             '.project/',
-            'schemas/',
             'config/',
           ].some((prefix) => path.startsWith(prefix)) ||
           ['package.json', 'tsconfig.json', 'tsconfig.node.json'].includes(path) ||

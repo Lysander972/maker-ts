@@ -468,6 +468,7 @@ code = code
   .replaceAll('"../assets"', '"../build-artifacts/assets"')
   .replaceAll('"../scripts"', '"../build-artifacts/scripts"')
 const workspacePaths: [string, string][] = [
+  ['"../schemas/settings.schema.json"', '"../.maker/schemas/settings.schema.json"'],
   [
     'for(let name of["scripts","assets"])',
     'for(let name of["build-artifacts/scripts","build-artifacts/assets"])',
@@ -486,7 +487,7 @@ const workspacePaths: [string, string][] = [
   ],
   [
     'buildArgs.entry="main.lua",buildArgs.scriptsPath="scripts"',
-    'buildArgs.entry="build-artifacts/scripts/main.lua",buildArgs.scriptsPath="build-artifacts/scripts"',
+    'buildArgs.entry="build-artifacts/scripts/main.lua",buildArgs.scriptsPath="."',
   ],
 ]
 for (const [sourcePath, outputPath] of workspacePaths) {

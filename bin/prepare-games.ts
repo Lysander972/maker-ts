@@ -1,12 +1,4 @@
-import {
-  existsSync,
-  linkSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
@@ -18,12 +10,11 @@ import { StaticResources } from '../src/compiler/StaticResources.ts'
  */
 const common = resolve('.tmp/game-template')
 const files = await new ProjectScaffolder().create(MakerFacts.data)
-const roots = new Map<string, string>()
+const shared = new Map<string, string>()
 for (const [file, content] of files) {
   if (
-    file.startsWith('config/') ||
+    (file.startsWith('config/') && file !== 'config/AssetOptions.d.ts') ||
     file.startsWith('.project/') ||
-    file.startsWith('.maker/types/') ||
     file === 'tsconfig.json' ||
     file.startsWith('src/') ||
     file.startsWith('test/') ||
@@ -34,11 +25,7 @@ for (const [file, content] of files) {
   mkdirSync(dirname(target), { recursive: true })
   if (!existsSync(target) || readFileSync(target, 'utf8') !== content)
     writeFileSync(target, content)
-  const root = file
-    .split('/')
-    .slice(0, file.startsWith('.maker/') ? 2 : 1)
-    .join('/')
-  roots.set(root, join(common, root))
+  shared.set(file, target)
 }
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   const root = resolve('test/games', name)
@@ -48,15 +35,15 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   if (!existsSync(config)) writeFileSync(config, files.get('config/assets.ts')!)
   const configProject = join(root, 'config/tsconfig.json')
   if (!existsSync(configProject)) writeFileSync(configProject, files.get('config/tsconfig.json')!)
-  for (const [file, source] of roots) {
+  for (const [file, source] of shared) {
     const target = join(root, file)
     const info = statSync(source)
     if (existsSync(target)) {
       if (statSync(target).ino === info.ino) continue
       throw new Error('案例共享路径已被占用 ' + target)
     }
-    if (info.isDirectory()) symlinkSync(source, target, 'junction')
-    else linkSync(source, target)
+    mkdirSync(dirname(target), { recursive: true })
+    linkSync(source, target)
   }
   for (const directory of ['assets', 'build-artifacts'])
     mkdirSync(join(root, directory), { recursive: true })

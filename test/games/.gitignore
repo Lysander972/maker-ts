@@ -1,3 +1,8 @@
+*/config/AssetOptions.d.ts
+*/.maker/types/api/
+*/.maker/types/ui/
+*/.maker/types/*.d.ts
+!*/.maker/types/maker-resources.d.ts
 */.maker/vendor
 */.maker/tool
 */.maker/sdk
@@ -17,12 +22,14 @@
 */GLOSSARY.toml
 */bin
 */docs
-*/examples
+*/.maker/examples
 */package.json
 */pnpm-lock.yaml
 */pnpm-workspace.yaml
 */tsconfig.node.json
-*/build-artifacts/
+*/build-artifacts/*
+!*/build-artifacts/scripts/
+!*/build-artifacts/assets/
 */maker.json
-*/schemas
+*/.maker/schemas
 */.maker-mcp/
