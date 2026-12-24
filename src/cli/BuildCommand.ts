@@ -6,7 +6,7 @@ import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptT
 import { AssetError } from '../compiler/AssetConfig.ts'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
-import { OutputConflict, StaticResources } from '../compiler/StaticResources.ts'
+import { OutputConflict, ResourceError, StaticResources } from '../compiler/StaticResources.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { readdirSync, readFileSync, existsSync, type Dirent } from 'node:fs'
 import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
@@ -83,6 +83,14 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
           line: 1,
           column: 1,
           rule: 'MKOUTPUT',
+          message: error.message,
+        })
+      } else if (error instanceof ResourceError) {
+        return Result.fail({
+          file: error.location,
+          line: 1,
+          column: 1,
+          rule: 'MKASSET',
           message: error.message,
         })
       } else if (error instanceof AssetError) {
@@ -230,6 +238,7 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
         '工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + paths.sort().join('\n'),
       )
   }
+  /** @throws {ResourceError} 构建产物路径越界。 */
   public async run(
     args: readonly string[],
     receive: Option.Option<SourceMapReceiver> = Option.none(),
@@ -280,6 +289,7 @@ maker-ts 编译时已根据 TS 侧源码为 Lua 产物附加类型注解。产�
     }
   }
   /**
+   * @throws {ResourceError} 产物写入或清理路径不安全。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-build-artifact-agents
    */

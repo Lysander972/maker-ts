@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import ts from 'typescript'
 
 interface LineMetrics {
@@ -37,7 +37,7 @@ class LayoutBox {
       const init: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
       if (Option.isNone(init)) continue
       if (ts.isStringLiteral(init.value)) this.values.set(key, init.value)
-      if (ts.isJsxExpression(init.value) && init.value.expression !== undefined)
+      if (ts.isJsxExpression(init.value) && Predicate.isNotUndefined(init.value.expression))
         this.values.set(key, init.value.expression)
     }
   }

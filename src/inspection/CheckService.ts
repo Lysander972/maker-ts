@@ -3,7 +3,6 @@ import ts from 'typescript'
 import { ArchitectureRules } from './ArchitectureRules.ts'
 import { Diagnostics, type Diagnostic } from './Diagnostic.ts'
 import { StyleInspection } from './StyleInspection.ts'
-import { FieldPresence } from './rules/FieldPresence.ts'
 import { TextOverflow } from './rules/TextOverflow.ts'
 import type { SourcePackage } from './rules/StructuralRules.ts'
 
@@ -113,22 +112,6 @@ export class CheckService {
     for (const source of sources) {
       for (const finding of TextOverflow.check(source))
         results.report(finding.site, finding.rule, finding.message)
-    }
-    /**
-     * @need implementation: impl-field-presence
-     */
-    for (const field of FieldPresence.check(program, sources)) {
-      const source: ts.SourceFile = field.getSourceFile()
-      const { line, character }: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
-        field.getStart(source),
-      )
-      results.findings.push({
-        file: results.path(source.fileName),
-        line: line + 1,
-        column: character + 1,
-        rule: 'MK057',
-        message: '所有赋值都能证明非空时，删除字段或变量上的冗余 Option 包装。',
-      })
     }
     /**
      * @need implementation: impl-fallback

@@ -14,6 +14,7 @@ export class InitCommand {
     private readonly git: GitWorkspace,
   ) {}
   private readonly hook: string = '.githooks/pre-commit'
+  /** @throws {import('../compiler/AssetConfig.ts').AssetError} 初始配置或产物目录无效。 */
   public async run(): Promise<number> {
     const files: ReadonlyMap<string, string> = await this.scaffolder.create(MakerFacts.data)
     for (const path of [...files.keys(), 'build-artifacts', '.maker/build-artifacts.bundle'])

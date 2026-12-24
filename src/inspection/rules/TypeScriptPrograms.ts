@@ -29,33 +29,6 @@ export class TypeScriptPrograms {
       source: Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(context.filename))),
     }
   }
-  private static readonly isolatedOptions: ts.CompilerOptions = {
-    noLib: true,
-    noResolve: true,
-    types: [],
-  }
-  private static readonly sourceCheckers: WeakMap<ts.SourceFile, ts.TypeChecker> = new WeakMap()
 
   private constructor() {}
-
-  public static singleSource(source: ts.SourceFile): ts.TypeChecker {
-    const cached: Option.Option<ts.TypeChecker> = Option.fromUndefinedOr(
-      TypeScriptPrograms.sourceCheckers.get(source),
-    )
-    if (Option.isSome(cached)) return cached.value
-    const options: ts.CompilerOptions = TypeScriptPrograms.isolatedOptions
-    const host: ts.CompilerHost = {
-      ...ts.createCompilerHost(options),
-      getSourceFile: (name: string): ReturnType<ts.CompilerHost['getSourceFile']> =>
-        name === source.fileName ? source : undefined,
-      fileExists: (name: string): boolean => name === source.fileName,
-      readFile: (name: string): ReturnType<ts.CompilerHost['readFile']> =>
-        name === source.fileName ? source.text : undefined,
-    }
-    const checker: ts.TypeChecker = ts
-      .createProgram([source.fileName], options, host)
-      .getTypeChecker()
-    TypeScriptPrograms.sourceCheckers.set(source, checker)
-    return checker
-  }
 }

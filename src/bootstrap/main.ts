@@ -37,6 +37,7 @@ export class Main {
     return 0
   }
 
+  /** @throws {import('../compiler/BuildOutput.ts').CompilerError} 初始化或构建工作区失败。 */
   public static async run(
     args: readonly string[],
     directory: string = process.cwd(),

@@ -11,9 +11,6 @@ importers:
       '@ast-grep/napi':
         specifier: 0.45.3
         version: 0.45.3
-      '@eslint-community/eslint-plugin-eslint-comments':
-        specifier: 4.8.1
-        version: 4.8.1(eslint@10.10.0)
       '@eslint-community/eslint-utils':
         specifier: 4.10.1
         version: 4.10.1(eslint@10.10.0)
@@ -32,9 +29,6 @@ importers:
       eslint-plugin-sonarjs:
         specifier: 4.2.2
         version: 4.2.2(eslint@10.10.0)
-      eslint-plugin-unicorn:
-        specifier: 74.0.0
-        version: 74.0.0(eslint@10.10.0)
       esquery:
         specifier: 1.7.0
         version: 1.7.0
@@ -53,6 +47,9 @@ importers:
       ts-api-utils:
         specifier: 2.5.0
         version: 2.5.0(typescript@6.0.2)
+      ts-java-rules:
+        specifier: 0.2.1
+        version: 0.2.1(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2)
       tsx:
         specifier: 4.23.13
         version: 4.23.13
@@ -163,6 +160,14 @@ packages:
   '@ast-grep/napi@0.45.3':
     resolution: {integrity: sha512-bjJsUt0g3UCwbn9bjv7MnoR15rszSm79yPCXn4DWWK0NuYUUqBU/srtNMR4WnpfR7TnfBRdYFoqSNx0pGCNWJg==}
     engines: {node: '>= 10'}
+
+  '@bloodyowl/boxed@3.5.0':
+    resolution: {integrity: sha512-0Gg5yu4vehHlgPxe7SRjPAKPd8t1lKtiIGAyUYfbnbPpywZIaUrt0iMQnHvw25fiaONchQtTwbtfqAPsRlE8RA==}
+    peerDependencies:
+      typescript: '>=5.0.0'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -1426,6 +1431,13 @@ packages:
     resolution: {integrity: sha512-CpyFqLSRiyVL6JVHNqLx7+DMyg/U2NdwLCfpu5zgbgvFn0B0dv7PnaX1O6E4xeKECxJbjaqz7QuJncrr46vLiA==}
     engines: {node: '>=20'}
 
+  ts-java-rules@0.2.1:
+    resolution: {integrity: sha512-Dp2RP6YsGvpoaVSZbrJcGOIPiuFN6AEbEqUzSSL7hRV0BI5SSY8VSyRN5WhYQqGFjMq0/V67MHlP3apdo2lcXA==}
+    peerDependencies:
+      eslint: ^10.10.0
+      typescript: ^6.0.3
+      typescript-eslint: ^8.69.0
+
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
@@ -1640,6 +1652,10 @@ snapshots:
       '@ast-grep/napi-win32-arm64-msvc': 0.45.3
       '@ast-grep/napi-win32-ia32-msvc': 0.45.3
       '@ast-grep/napi-win32-x64-msvc': 0.45.3
+
+  '@bloodyowl/boxed@3.5.0(typescript@6.0.2)':
+    optionalDependencies:
+      typescript: 6.0.2
 
   '@cacheable/memory@2.2.0':
     dependencies:
@@ -2883,6 +2899,15 @@ snapshots:
       '@ts-graphviz/ast': 3.0.11
       '@ts-graphviz/common': 3.0.7
       '@ts-graphviz/core': 3.0.12
+
+  ts-java-rules@0.2.1(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2):
+    dependencies:
+      '@bloodyowl/boxed': 3.5.0(typescript@6.0.2)
+      '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.10.0)
+      eslint: 10.10.0
+      eslint-plugin-unicorn: 74.0.0(eslint@10.10.0)
+      typescript: 6.0.2
+      typescript-eslint: 8.69.0(eslint@10.10.0)(typescript@6.0.2)
 
   tslib@2.9.1:
     optional: true

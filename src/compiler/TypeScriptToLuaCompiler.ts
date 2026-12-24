@@ -43,6 +43,7 @@ export interface TypeScriptToLuaResult {
  */
 export class TypeScriptToLuaCompiler {
   private readonly transpiler: Transpiler = new Transpiler({ emitHost: LuaAnnotations.host })
+  /** @throws {import('./BuildOutput.ts').CompilerError} 资源准备或输出检查失败。 */
   public compile(
     configFile: string,
     project: AuthorProject = new AuthorProject(configFile),
@@ -50,6 +51,10 @@ export class TypeScriptToLuaCompiler {
   ): TypeScriptToLuaResult {
     return this.emit(this.prepare(project, resources), project, resources)
   }
+  /**
+   * @throws {import('./StaticResources.ts').OutputConflict} 脚本或资源输出冲突。
+   * @throws {import('./AssetConfig.ts').AssetError} 资源引用解析失败。
+   */
   public prepare(project: AuthorProject, resources: StaticResources): Compilation {
     const parsed: ts.ParsedCommandLine = project.config
     const options: CompilerOptions = {

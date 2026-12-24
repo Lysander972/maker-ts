@@ -2,6 +2,22 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 /**
+ * @need implementation: impl-governance-checker
+ */
+export abstract class CompilerError extends Error {
+  private readonly errorName: string
+
+  protected constructor(name: string, message: string, options: ErrorOptions = {}) {
+    super(message, options)
+    this.errorName = name
+  }
+
+  public override get name(): string {
+    return this.errorName
+  }
+}
+
+/**
  * @need implementation: impl-build-output-sync
  */
 export class BuildOutput {

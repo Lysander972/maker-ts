@@ -3,15 +3,8 @@ import { join } from 'node:path'
 import { format } from 'prettier'
 import ts from 'typescript'
 import { CodebaseConfiguration } from './rules/CodebaseConfiguration.ts'
-import { CognitiveComplexity } from './rules/CognitiveComplexity.ts'
-import { CheckedExceptionRules } from './rules/CheckedExceptionRules.ts'
 import { DuplicateKnowledge } from './rules/DuplicateKnowledge.ts'
-import {
-  ModuleImportRules,
-  StructuralRules,
-  UnionTypeRules,
-  type SourcePackage,
-} from './rules/StructuralRules.ts'
+import { ModuleImportRules, StructuralRules, type SourcePackage } from './rules/StructuralRules.ts'
 import type { Diagnostics } from './Diagnostic.ts'
 
 /**
@@ -23,7 +16,6 @@ export class StyleInspection {
   private readonly root: string
   private readonly results: Diagnostics
   private readonly packages: readonly SourcePackage[]
-  private readonly complexity: CognitiveComplexity = new CognitiveComplexity()
   private readonly texts: Map<string, string> = new Map()
 
   public constructor(
@@ -80,24 +72,18 @@ export class StyleInspection {
     )
     const issues: string[] = [
       ...StructuralRules.check(syntax, implementation),
-      ...UnionTypeRules.checkUnions(syntax, ''),
       ...(!implementation && !StyleInspection.isTest(file)
         ? StructuralRules.regexViolations(syntax)
         : []),
     ]
     if (implementation) {
       this.texts.set(file, source.text)
-      this.results.findings.push(...CheckedExceptionRules.check(source))
-      issues.push(
-        ...UnionTypeRules.checkBoundaries(syntax, ''),
-        ...ModuleImportRules.checkImports(syntax, this.packages),
-      )
+      issues.push(...ModuleImportRules.checkImports(syntax, this.packages))
     }
     for (const issue of issues) {
       this.reportIssue(file, issue)
     }
-    const valid: boolean = await this.lint(file, source.text)
-    if (implementation && valid) this.results.findings.push(...this.complexity.check(syntax, ''))
+    await this.lint(file, source.text)
   }
 
   /**
@@ -105,16 +91,13 @@ export class StyleInspection {
    */
   public async inspectScript(file: string, text: string): Promise<void> {
     const syntax: ts.SourceFile = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
-    for (const issue of [
-      ...StructuralRules.fallbackViolations(syntax),
-      ...(!StyleInspection.isTest(file) ? StructuralRules.regexViolations(syntax) : []),
-    ]) {
-      this.reportIssue(file, issue)
+    if (!StyleInspection.isTest(file)) {
+      for (const issue of StructuralRules.regexViolations(syntax)) this.reportIssue(file, issue)
     }
     await this.lint(file, text)
   }
 
-  private async lint(file: string, text: string): Promise<boolean> {
+  private async lint(file: string, text: string): Promise<void> {
     const messages: Linter.LintMessage[] = this.linter.verify(text, this.config, {
       filename: join(this.root, file),
     })
@@ -128,7 +111,7 @@ export class StyleInspection {
         message: item.message,
       })
     }
-    if (messages.some((item: Linter.LintMessage): boolean => item.fatal === true)) return false
+    if (messages.some((item: Linter.LintMessage): boolean => item.fatal === true)) return
     const formatted: string = await format(text, {
       filepath: file,
       tabWidth: 2,
@@ -150,7 +133,6 @@ export class StyleInspection {
         message: '使用项目的 Prettier 配置格式化文件。',
       })
     }
-    return true
   }
 
   private reportIssue(file: string, issue: string): void {

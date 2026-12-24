@@ -1,3 +1,4 @@
+import { CompilerError } from './BuildOutput.ts'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
@@ -5,12 +6,11 @@ import ts from 'typescript'
 import { Option } from 'effect'
 import type { AssetOptions, ImageConfig, ImageFile, PruneConfig } from './AssetOptions.d.ts'
 
-export class AssetError extends Error {
+export class AssetError extends CompilerError {
   private readonly file: string
   public constructor(file: string, detail: string, options: ErrorOptions = {}) {
-    super(file + ' ' + detail, options)
+    super('AssetError', file + ' ' + detail, options)
     this.file = file
-    this.name = 'AssetError'
   }
   public get source(): string {
     return this.file
@@ -122,10 +122,11 @@ export class AssetConfig {
     if (ts.isNumericLiteral(node)) return Number(node.text)
     if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword)
       return node.kind === ts.SyntaxKind.TrueKeyword
-    if (ts.isArrayLiteralExpression(node))
-      return node.elements.map((element: ts.Expression): z.util.JSONType =>
-        AssetConfig.literal(element, path),
-      )
+    if (ts.isArrayLiteralExpression(node)) {
+      const values: z.util.JSONType[] = []
+      for (const element of node.elements) values.push(AssetConfig.literal(element, path))
+      return values
+    }
     if (ts.isObjectLiteralExpression(node)) return AssetConfig.object(node, path)
     throw new AssetError(path, '请使用字面量 ' + node.getText())
   }

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { matchesGlob, posix, resolve } from 'node:path'
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import { z } from 'zod'
 import { AssetConfig, AssetError } from './AssetConfig.ts'
 import { BuildOutput } from './BuildOutput.ts'
@@ -75,6 +75,7 @@ export class AssetBuild {
       this.overrides.set(item.path, item)
     }
   }
+  /** @throws {AssetError} 依赖文件解析失败。 */
   public plan(roots: Iterable<string>): void {
     this.dependencies.collect(roots, this.config)
     for (const file of this.dependencies.retained) {
@@ -159,7 +160,7 @@ export class AssetBuild {
       const metadata: import('sharp').Metadata = await image.metadata()
       if (
         (settings.format === 'jpeg' && metadata.hasAlpha) ||
-        (metadata.pages !== undefined && metadata.pages > 1)
+        (Predicate.isNotUndefined(metadata.pages) && metadata.pages > 1)
       ) {
         this.targets.set(file, file)
         return

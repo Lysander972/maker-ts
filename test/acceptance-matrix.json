@@ -44,6 +44,7 @@
         "verification-check-diagnostics",
         "verification-regex-scripts",
         "verification-fallback",
+        "verification-field-presence",
         "verification-environment-registry",
         "verification-asset-build",
         "verification-text-overflow-lint"

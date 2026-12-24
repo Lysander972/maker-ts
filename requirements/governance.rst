@@ -21,6 +21,12 @@
    #. TS 和 TSX 源码用多行 JSDoc 标注需求锚点。同一对象的全部标签写在一个注释块中，每个标签独占一行。
    #. 需求记录写持续有效的需求和原则，用中性表达保留目标、范围、条件、约束和验收语义，不逐字照录会话原话、情绪或催办。
 
+.. source:: 通过 ESLint 声明 Java 风格检查
+   :id: req-java-style
+   :status: approved
+
+   Java 风格检查使用现成规则包，通过 ESLint 声明式配置接入。项目不另写同类检查或并行执行入口。
+
 .. source:: 纠正面向对象风格与结构诊断
    :id: req-oop-diagnostics
    :status: approved
@@ -47,6 +53,13 @@
    本仓库需求以 Sphinx-Needs 原生 Need 为唯一基线。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
 
    maker-ts 工作区与 TS 游戏工作区的实现和测试采用相同的标注方式。单个标签也使用多行 JSDoc。追加锚点时复用对象已有的 JSDoc，保留说明和其他标签。
+
+.. interpretation:: 统一 Java 风格诊断来源
+   :id: interpretation-java-style
+   :status: active
+   :implements: req-java-style
+
+   工具和游戏工作区使用同一套规则配置。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。
 
 .. interpretation:: 区分实例身份、值判断与结构探测
    :id: interpretation-oop-diagnostics
@@ -76,14 +89,21 @@
 
    需求图构建与审计由显式命令运行。提交钩子保持仓库现有暂存内容检查，不调用需求审计或需求图构建作为提交条件。
 
+.. design:: 通过 ESLint 预设检查实现文件
+   :id: design-java-style
+   :status: approved
+   :implements: interpretation-java-style
+
+   CodebaseConfiguration 通过 ts-java-rules 的 javaStyle 预设共享工程的 TypeScript Program，声明 Effect Option 构造器和边界标签。工具工程以 CompilerError 为受检异常根类，覆盖资源、输出冲突和页面布局错误。其他工程采用包默认的 Error。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
+
 .. design:: 实例成员识别与游戏对象边界
    :id: design-oop-diagnostics
    :status: approved
    :implements: interpretation-oop-diagnostics
 
-   MK027 按 TypeScript 的参数属性和可见性识别私有实例状态。MK047 区分值比较与 in、typeof 成员能力探测、反射及计算键。用结构规则正反例和游戏行为验证这些边界。
+   java-style/nominal-class 检查私有实例字段或私有构造器。java-style/no-reflection 检查缺值比较、in、typeof 成员能力探测、反射及计算键。用结构规则正反例和游戏行为验证这些边界。
 
-   在带来源说明的外部输入方法内，允许用 Object.entries 枚举直接传入的 unknown 参数，将外部字典转换为具名集合。该范围不延伸到嵌套函数、业务对象、动态下标或其他反射操作。用正反样本检查边界。
+   带来源说明的外部输入方法可接收 unknown 参数。资源组在入口用 schema 校验后转换为具名集合。外部输入标签不放行 Object.entries、动态下标或其他反射操作。
 
 实现与验证
 ----------
@@ -91,7 +111,7 @@
 .. implementation:: Maker 治理检查器承载迁移后的通用规则
    :id: impl-governance-checker
    :status: approved
-   :implements: design-governance-trace, design-oop-diagnostics
+   :implements: design-governance-trace, design-oop-diagnostics, design-java-style
 
    治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。具体规则的修改需以对应需求 Need 链接到实现。
 
@@ -139,7 +159,7 @@
    :status: active
    :implements: req-fallback-source
 
-   实现、测试、辅助模块与工程入口均使用 TypeScript 并接受类型检查，目录和文件名不产生豁免。MK056 检查空值兜底。每个 ``??``、``??=`` 或 ``Option.getOrElse`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
+   实现、测试、辅助模块与工程入口均使用 TypeScript 并接受类型检查，目录和文件名不产生豁免。java-style/require-fallback-reason 检查空值兜底。每个 ``??``、``??=`` 或 ``Option.getOrElse`` 都需要所属函数声明、方法、构造器或访问器上的一条带理由的 ``@fallback``。空理由、错位登记和未登记的运算符均报告违规。嵌套函数不能借用外层登记。
 
    .mjs 例外须有可复现的技术依据，仅适用于已证实无法改用 TypeScript 的文件。
 
@@ -148,23 +168,23 @@
    :status: approved
    :implements: interpretation-fallback
 
-   MK056 按所属函数核对登记，拒绝多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。生成工程的构建与检查模块共享 .maker/tool/src 目录以保留相对类型导入。
+   java-style/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。ts-java-rules 0.2.1 不检查 Option.getOrElse 或多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。生成工程的构建与检查模块共享 .maker/tool/src 目录以保留相对类型导入。
 
-   出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 MK056 检查。
+   出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 java-style/require-fallback-reason 检查。
 
-.. implementation:: 检查服务统一调度 MK056
+.. implementation:: 检查服务统一调度 java-style/require-fallback-reason
    :id: impl-fallback
    :status: approved
    :implements: design-fallback
 
-   TypeScriptProject 枚举脚本并检查类型，CheckService 报告语言违规，两个提交钩子提取暂存脚本，StyleInspection 调用 StructuralRules 中的空值兜底检查。
+   TypeScriptProject 枚举脚本并检查类型，CheckService 报告语言违规，两个提交钩子提取暂存脚本，StyleInspection 通过 ESLint 运行空值兜底检查。
 
-.. verification:: 通过检查服务和 CLI 验证 MK056
+.. verification:: 通过检查服务和 CLI 验证 java-style/require-fallback-reason
    :id: verification-fallback
    :status: approved
    :implements: impl-fallback, design-fallback
 
-   验证嵌套脚本、测试类型错误和多余登记被拦截。在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。
+   验证嵌套脚本、测试类型错误和未登记的空值运算符被拦截。在混合工程中核对未登记运算符的文件和行列、登记次数及作用域，验证脚本文本中的示例不触发诊断，CLI 对违规返回退出码 1。
 
 Maker 检查器命名与代码归属
 --------------------------
@@ -188,7 +208,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: interpretation-maker-naming, design-governance-trace
 
-   通用诊断统一以 MK 开头并保留数字，ESLint 插件使用 maker 前缀。使用本地结构规则样本和含环依赖图验证检查行为。
+   Maker 自有诊断使用 MK 编号或 maker 插件前缀，外部 ESLint 规则保留包提供的标识符。使用本地结构规则样本和含环依赖图验证检查行为。
 
 .. implementation:: 统一检查服务和脚手架的规则命名
    :id: impl-maker-naming

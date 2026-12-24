@@ -1,7 +1,7 @@
 import { existsSync, lstatSync, mkdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { BuildOutput } from './BuildOutput.ts'
-import { Option } from 'effect'
+import { Option, Record } from 'effect'
 import ts from 'typescript'
 import { z } from 'zod'
 import { AssetConfig, AssetError } from './AssetConfig.ts'
@@ -98,12 +98,14 @@ export class MakerConfiguration {
    * @throws {AssetError} 保留默认组供构建生成。
    */
   private loadGroups(input: unknown): void {
-    if (typeof input !== 'object' || input === null)
-      throw new AssetError('config/resources.ts', '请填写资源组')
-    for (const [name, patterns] of Object.entries(input)) {
+    const groups: z.ZodSafeParseResult<Record<string, string[]>> = z
+      .record(z.string(), z.array(z.string()))
+      .safeParse(input)
+    if (!groups.success) throw new AssetError('config/resources.ts', '请填写资源组')
+    for (const [name, patterns] of Record.toEntries(groups.data)) {
       if (name === 'default')
         throw new AssetError('config/resources.ts', 'default 由构建自动生成，请使用其他组名')
-      this.groups.set(name, z.array(z.string()).parse(patterns))
+      this.groups.set(name, patterns)
     }
   }
 
@@ -117,6 +119,7 @@ export class MakerConfiguration {
     Object.assign(this.resourceOptions, value)
   }
 
+  /** @throws {AssetError} 初始化目录包含链接。 */
   public initialize(target: string): void {
     for (const folder of ['assets/image', 'assets/sprites', 'assets/video', 'assets/audio'])
       mkdirSync(resolve(this.root, folder), { recursive: true })
@@ -143,6 +146,7 @@ export class MakerConfiguration {
     )
   }
   /**
+   * @throws {AssetError} 配置输出路径包含链接。
    * @need implementation: impl-build-output-sync
    */
   public write(target: string): void {
@@ -170,6 +174,7 @@ export class MakerConfiguration {
     }
     return JSON.stringify({ ...this.resourceOptions, groups }, null, 2) + '\n'
   }
+  /** @throws {AssetError} 资源清单输出路径包含链接。 */
   public resources(target: string, files: readonly string[]): void {
     const output: string = MakerConfiguration.destination(target, 'resources.json')
     BuildOutput.writeChanged(output, Buffer.from(this.resourceDocument(files)))

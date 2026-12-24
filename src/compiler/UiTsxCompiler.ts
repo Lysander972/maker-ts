@@ -1,3 +1,4 @@
+import { CompilerError } from './BuildOutput.ts'
 import { Option } from 'effect'
 import { basename, resolve } from 'node:path'
 import { StaticResources } from './StaticResources.ts'
@@ -27,13 +28,12 @@ interface DocumentIds {
   readonly resources: Option.Option<StaticResources>
   readonly values: Set<string>
 }
-class LayoutError extends Error {
+class LayoutError extends CompilerError {
   private readonly sourcePosition: string
   public constructor(file: string, location: string, message: string) {
     const sourcePosition: string = file + ':' + location
-    super(sourcePosition + ' ' + message)
+    super('LayoutError', sourcePosition + ' ' + message)
     this.sourcePosition = sourcePosition
-    this.name = 'LayoutError'
   }
   public get location(): string {
     return this.sourcePosition
@@ -62,6 +62,7 @@ export class UiTsxCompiler {
     z.string(),
     z.json(),
   )
+  /** @throws {LayoutError} UI 文件的节点或引用无法导回。 */
   public importTsx(
     text: string,
     sourceRoot: string,
@@ -75,6 +76,7 @@ export class UiTsxCompiler {
       contents: this.toTsx(text, path, assets, Option.some(resources)),
     }
   }
+  /** @throws {CompilerError} 页面资源或输出路径无效。 */
   public compile(configFile: string): UiTsxResult {
     const project: AuthorProject = new AuthorProject(configFile)
     const program: ts.Program = ts.createProgram(
@@ -171,6 +173,7 @@ export class UiTsxCompiler {
     }
     return this.toJsonSource(source, resources)
   }
+  /** @throws {LayoutError} 页面入口或节点不符合静态布局约束。 */
   private toJsonSource(source: ts.SourceFile, resources: Option.Option<StaticResources>): string {
     this.bindings.length = 0
     this.events.clear()
@@ -295,6 +298,7 @@ export class UiTsxCompiler {
     if (ts.isJsxElement(node)) fields.set('children', this.children(node, ids, path))
     return Object.fromEntries(fields)
   }
+  /** @throws {LayoutError} 子节点必须是静态元素。 */
   private children(node: ts.JsxElement, ids: DocumentIds, path: string): z.util.JSONType[] {
     const children: z.util.JSONType[] = []
     for (const child of node.children) {
@@ -303,6 +307,7 @@ export class UiTsxCompiler {
     }
     return children
   }
+  /** @throws {LayoutError} 属性值必须是静态值或已声明的事件。 */
   private attribute(attr: ts.JsxAttribute, ids: DocumentIds, path: string): z.util.JSONType {
     const initial: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
     if (this.eventKey(attr.name.getText())) {
@@ -320,6 +325,7 @@ export class UiTsxCompiler {
     if (Option.isNone(expr)) throw this.invalid(attr, '需要静态属性值')
     return this.literal(expr.value, ids, path)
   }
+  /** @throws {LayoutError} 不支持动态属性表达式。 */
   private literal(value: ts.Expression, ids: DocumentIds, path: string): z.util.JSONType {
     if (ts.isPropertyAccessExpression(value)) return this.assetValue(value, ids, path)
     if (ts.isStringLiteral(value)) return value.text
@@ -333,10 +339,12 @@ export class UiTsxCompiler {
     if (value.kind === ts.SyntaxKind.TrueKeyword) return true
     if (value.kind === ts.SyntaxKind.FalseKeyword) return false
     if (value.kind === ts.SyntaxKind.NullKeyword) return null
-    if (ts.isArrayLiteralExpression(value))
-      return value.elements.map((item: ts.Expression, index: number): z.util.JSONType =>
-        this.literal(item, ids, path + '[' + String(index) + ']'),
-      )
+    if (ts.isArrayLiteralExpression(value)) {
+      const items: z.util.JSONType[] = []
+      for (const [index, item] of value.elements.entries())
+        items.push(this.literal(item, ids, path + '[' + String(index) + ']'))
+      return items
+    }
     if (ts.isObjectLiteralExpression(value)) return this.object(value, ids, path)
     throw this.invalid(value, '不接受动态表达式')
   }
@@ -360,11 +368,13 @@ export class UiTsxCompiler {
     this.bindings.push(path)
     return ids.resources.value.build.target(file.value)
   }
+  /** @throws {LayoutError} 数值须为有限数。 */
   private number(value: ts.NumericLiteral): number {
     const n: number = Number(value.text)
     if (!Number.isFinite(n)) throw this.invalid(value, '数值超出范围')
     return n
   }
+  /** @throws {LayoutError} 对象属性必须可静态解析。 */
   private object(
     value: ts.ObjectLiteralExpression,
     ids: DocumentIds,
@@ -388,6 +398,7 @@ export class UiTsxCompiler {
   private eventKey(key: string): boolean {
     return key.startsWith('on') && key.length > 2 && key.charAt(2) !== key.charAt(2).toLowerCase()
   }
+  /** @throws {LayoutError} 事件未引用页面参数。 */
   private eventValue(node: ts.Node): string {
     if (ts.isIdentifier(node)) {
       const name: Option.Option<string> = Option.fromUndefinedOr(this.events.get(node.text))
@@ -395,12 +406,12 @@ export class UiTsxCompiler {
     }
     throw this.invalid(node, '事件须引用页面参数中的处理器')
   }
+  /** @throws {LayoutError} 节点 ID 必须非空且唯一。 */
   private register(value: z.util.JSONType, ids: DocumentIds, node: ts.Node): void {
     if (typeof value !== 'string' || value.trim() === '' || ids.values.has(value))
       throw this.invalid(node, 'id 必须是文档内唯一的非空字符串')
     ids.values.add(value)
   }
-  /** @throws {LayoutError} 返回文件位置和失败原因。 */
   private invalid(node: ts.Node, message: string): LayoutError {
     const source: ts.SourceFile = node.getSourceFile()
     const p: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(node.getStart(source))
@@ -515,6 +526,7 @@ export class UiTsxCompiler {
     }
     return name
   }
+  /** @throws {LayoutError} 事件或资源引用无效。 */
   private printValue(
     value: z.util.JSONType,
     tag: string,
@@ -526,16 +538,14 @@ export class UiTsxCompiler {
     if (this.eventKey(key)) return this.printEvent(value, tag, key, file, path, references)
     if (typeof value === 'string' && references.assets.has(path))
       return this.printAsset(value, file, path, references)
-    if (Array.isArray(value))
-      return (
-        '[' +
-        value
-          .map((item: z.util.JSONType, index: number): string =>
-            this.printValue(item, tag, key, file, path + '[' + String(index) + ']', references),
-          )
-          .join(', ') +
-        ']'
-      )
+    if (Array.isArray(value)) {
+      const items: string[] = []
+      for (const [index, item] of value.entries())
+        items.push(
+          this.printValue(item, tag, key, file, path + '[' + String(index) + ']', references),
+        )
+      return '[' + items.join(', ') + ']'
+    }
     if (typeof value === 'object' && value !== null) {
       const fields: string[] = []
       for (const [name, child] of Dictionary.toEntries(value))

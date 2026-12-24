@@ -824,21 +824,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   MK057 在 TypeScript Program 层面合并字段初始化、属性及变量赋值、上下文类型的对象字面量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
+   java-style/no-redundant-option 在 TypeScript Program 层面合并字段初始化、属性赋值和上下文类型的对象字面量。ts-java-rules 0.2.1 的报告范围为类字段和接口属性，不含局部变量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
 
-.. implementation:: 类型化检查服务报告 MK057
+.. implementation:: 类型化检查服务报告 java-style/no-redundant-option
    :id: impl-field-presence
    :status: approved
    :implements: design-field-presence-maker, impl-governance-checker
 
-   检查服务在各源文件局部检查之后，将 MK057 声明位置转换为文件、行、列诊断。
+   ESLint 的 java-style/no-redundant-option 使用共享的 TypeScript Program 分析写入，在声明处报告文件、行、列。
 
 .. verification:: 检查服务验证字段和变量的全路径有值规则
    :id: verification-field-presence
    :status: approved
    :implements: impl-field-presence, design-field-presence-maker
 
-   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 maker-ts check 核对 MK057 诊断位置及失败状态码。
+   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 maker-ts check 核对 java-style/no-redundant-option 诊断位置及失败状态码。
 
 独立运行验收场景
 ----------------

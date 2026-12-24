@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import { TypeScriptSource } from './TypeScriptSource.ts'
 
 /**
@@ -134,7 +134,10 @@ export class DuplicateScope {
     const first: number = node.members.findIndex(
       (member: ts.ClassElement): boolean => !this.declaration(member),
     )
-    if (first < 0) return node.heritageClauses === undefined && ts.getDecorators(node) === undefined
+    if (first < 0)
+      return (
+        Predicate.isUndefined(node.heritageClauses) && Predicate.isUndefined(ts.getDecorators(node))
+      )
     if (first > 0) {
       const member: ts.ClassElement = Option.getOrThrow(Option.fromUndefinedOr(node.members[first]))
       const line: (item: ts.Node) => number = (item: ts.Node): number =>
@@ -156,13 +159,13 @@ export class DuplicateScope {
     if (ts.isEnumDeclaration(statement))
       return statement.members.every(
         (member: ts.EnumMember): boolean =>
-          member.initializer === undefined || ts.isLiteralExpression(member.initializer),
+          Predicate.isUndefined(member.initializer) || ts.isLiteralExpression(member.initializer),
       )
     if (ts.isPropertyDeclaration(statement))
       return (
         !ts.isComputedPropertyName(statement.name) &&
-        ts.getDecorators(statement) === undefined &&
-        (statement.initializer === undefined || this.table(statement.initializer))
+        Predicate.isUndefined(ts.getDecorators(statement)) &&
+        (Predicate.isUndefined(statement.initializer) || this.table(statement.initializer))
       )
     return (
       ts.isVariableStatement(statement) &&
@@ -170,7 +173,7 @@ export class DuplicateScope {
       statement.declarationList.declarations.every(
         (declaration: ts.VariableDeclaration): boolean =>
           ts.isIdentifier(declaration.name) &&
-          declaration.initializer !== undefined &&
+          Predicate.isNotUndefined(declaration.initializer) &&
           this.table(declaration.initializer),
       )
     )
@@ -220,7 +223,7 @@ export class DuplicateScope {
     if (
       ts.isNewExpression(value) &&
       ts.isIdentifier(value.expression) &&
-      value.arguments !== undefined &&
+      Predicate.isNotUndefined(value.arguments) &&
       value.arguments.length > 0
     )
       return value.arguments.every((argument: ts.Expression): boolean => {

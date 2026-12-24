@@ -1,10 +1,19 @@
 [
-  ["function f() { type T = { x: string } }", ["MK033"]],
-  ["function f() { return x as { y: string } }", []],
-  ["interface T { f(): {x: number} }", ["MK026"]],
-  ["const x = f<{id: string}>()", []],
-  ["function f(a: { x: string }){}", ["MK026"]],
-  ["interface T { a: Array<{id:string}> }", ["MK026"]],
+  [
+    "function f() { type T = { x: string } }",
+    ["java-style/no-type-alias", "java-style/declarations", "java-style/declarations"]
+  ],
+  [
+    "function f() { return x as { y: string } }",
+    ["java-style/declarations", "java-style/declarations", "java-style/no-type-assertion"]
+  ],
+  ["interface T { f(): {x: number} }", ["java-style/no-inline-object"]],
+  ["const x = f<{id: string}>()", ["java-style/declarations"]],
+  [
+    "function f(a: { x: string }){}",
+    ["java-style/no-inline-object", "java-style/declarations", "java-style/declarations"]
+  ],
+  ["interface T { a: Array<{id:string}> }", ["java-style/no-inline-object"]],
   [
     "class T { private x=0; /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
     ["MK030"]
@@ -13,145 +22,279 @@
     "class T { private x=0;\n /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
     []
   ],
-  ["interface I { [k: string]: {id:string} }", ["MK026"]],
-  ["const value: string | Buffer = read()", ["MK023"]],
-  ["const text = \"const value: string | Buffer = read()\"", []],
-  ["const value: Array<string | number> = read()", ["MK023"]],
-  ["const text = \"const value: Array<string | number> = read()\"", []],
-  ["const cached: Options | null = resolve()", ["MK023"]],
-  ["const text = \"const cached: Options | null = resolve()\"", []],
-  ["const mode: 'build' | null = parse()", ["MK023"]],
-  ["const text = \"const mode: 'build' | null = parse()\"", []],
-  ["const value: { id: number } = find()", ["MK026"]],
-  ["const text = \"const value: { id: number } = find()\"", []],
-  ["const value: Array<{ id: number }> = findAll()", ["MK026"]],
-  ["const text = \"const value: Array<{ id: number }> = findAll()\"", []],
-  ["const schema: z.ZodObject<{ id: z.ZodString }> = build()", ["MK026"]],
-  ["const text = \"const schema: z.ZodObject<{ id: z.ZodString }> = build()\"", []],
-  ["interface Nested { readonly head: { ref: string } }", ["MK026"]],
-  ["const text = \"interface Nested { readonly head: { ref: string } }\"", []],
-  ["export class PublicOnly { public value(): number { return 1 } }", ["MK027"]],
-  ["const text = \"export class PublicOnly { public value(): number { return 1 } }\"", []],
+  ["interface I { [k: string]: {id:string} }", ["java-style/no-inline-object"]],
+  ["const value: string | Buffer = read()", ["java-style/no-union", "java-style/declarations"]],
+  ["const text = \"const value: string | Buffer = read()\"", ["java-style/declarations"]],
   [
-    "export class OnlyStatic { private static readonly token: string = 'x' public value(): number { return 1 } }",
-    ["MK027"]
+    "const value: Array<string | number> = read()",
+    ["java-style/no-union", "java-style/declarations"]
+  ],
+  ["const text = \"const value: Array<string | number> = read()\"", ["java-style/declarations"]],
+  ["const cached: Options | null = resolve()", ["java-style/no-union", "java-style/declarations"]],
+  ["const text = \"const cached: Options | null = resolve()\"", ["java-style/declarations"]],
+  ["const mode: 'build' | null = parse()", ["java-style/no-union", "java-style/declarations"]],
+  ["const text = \"const mode: 'build' | null = parse()\"", ["java-style/declarations"]],
+  [
+    "const value: { id: number } = find()",
+    ["java-style/no-inline-object", "java-style/declarations"]
+  ],
+  ["const text = \"const value: { id: number } = find()\"", ["java-style/declarations"]],
+  [
+    "const value: Array<{ id: number }> = findAll()",
+    ["java-style/no-inline-object", "java-style/declarations"]
+  ],
+  ["const text = \"const value: Array<{ id: number }> = findAll()\"", ["java-style/declarations"]],
+  [
+    "const schema: z.ZodObject<{ id: z.ZodString }> = build()",
+    ["java-style/no-inline-object", "java-style/declarations"]
   ],
   [
-    "const text = \"export class OnlyStatic { private static readonly token: string = 'x' public value(): number { return 1 } }\"",
-    []
+    "const text = \"const schema: z.ZodObject<{ id: z.ZodString }> = build()\"",
+    ["java-style/declarations"]
   ],
-  ["export class Sample { public f(x: Input): Output { return this.g(x) } }", ["MK027", "MK030"]],
-  ["const text = \"export class Sample { public f(x: Input): Output { return this.g(x) } }\"", []],
+  ["interface Nested { readonly head: { ref: string } }", ["java-style/no-inline-object"]],
+  [
+    "const text = \"interface Nested { readonly head: { ref: string } }\"",
+    ["java-style/declarations"]
+  ],
+  ["export class PublicOnly { public value(): number { return 1 } }", ["java-style/nominal-class"]],
+  [
+    "const text = \"export class PublicOnly { public value(): number { return 1 } }\"",
+    ["java-style/declarations"]
+  ],
+  [
+    "export class OnlyStatic { private static readonly token: string = 'x'; public value(): number { return 1 } }",
+    ["java-style/nominal-class"]
+  ],
+  [
+    "const text = \"export class OnlyStatic { private static readonly token: string = 'x'; public value(): number { return 1 } }\"",
+    ["java-style/declarations"]
+  ],
+  [
+    "export class Sample { public f(x: Input): Output { return this.g(x) } }",
+    ["java-style/nominal-class", "MK030"]
+  ],
+  [
+    "const text = \"export class Sample { public f(x: Input): Output { return this.g(x) } }\"",
+    ["java-style/declarations"]
+  ],
   [
     "export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }",
-    ["MK027", "MK030"]
+    ["java-style/nominal-class", "MK030"]
   ],
   [
     "const text = \"export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }\"",
-    []
+    ["java-style/declarations"]
   ],
   [
     "export class Sample { public write(message: string): void { this.output.append(message) } }",
-    ["MK027", "MK030"]
+    ["java-style/nominal-class", "MK030"]
   ],
   [
     "const text = \"export class Sample { public write(message: string): void { this.output.append(message) } }\"",
-    []
+    ["java-style/declarations"]
   ],
-  ["const value: Record<string, unknown> = read()", ["MK032", "MK048"]],
-  ["const text = \"const value: Record<string, unknown> = read()\"", []],
-  ["const value: Map<string, object> = read()", ["MK032"]],
-  ["const text = \"const value: Map<string, object> = read()\"", []],
-  ["const value: Record<string, Record<string, string>> = read()", ["MK032"]],
-  ["const text = \"const value: Record<string, Record<string, string>> = read()\"", []],
-  ["interface Index { readonly [key: string]: unknown }", ["MK032", "MK048"]],
-  ["const text = \"interface Index { readonly [key: string]: unknown }\"", []],
-  ["type Sample = { id: number }", ["MK033"]],
-  ["const text = \"type Sample = { id: number }\"", []],
-  ["type Sample = (input: string) => number", ["MK033"]],
-  ["const text = \"type Sample = (input: string) => number\"", []],
-  ["type Sample = string | number", ["MK023", "MK033"]],
-  ["const text = \"type Sample = string | number\"", []],
-  ["type Sample = 'a' | 1", ["MK023", "MK033"]],
-  ["const text = \"type Sample = 'a' | 1\"", []],
-  ["type Sample = ReadonlyArray<string>", ["MK033"]],
-  ["const text = \"type Sample = ReadonlyArray<string>\"", []],
-  ["const mode: 'build' | 'test' = parse()", ["MK023"]],
-  ["const text = \"const mode: 'build' | 'test' = parse()\"", []],
-  ["function pick(input: 'build' | 'test'): void {}", ["MK023"]],
-  ["const text = \"function pick(input: 'build' | 'test'): void {}\"", []],
-  ["function mode(): 'build' | 'test' { return 'build' }", ["MK023"]],
-  ["const text = \"function mode(): 'build' | 'test' { return 'build' }\"", []],
-  ["function pick(input: number | null): void {}", ["MK023"]],
-  ["const text = \"function pick(input: number | null): void {}\"", []],
-  ["type State = string", ["MK033"]],
-  ["interface State<Value> { value: Value extends string ? string : number }", ["MK039"]],
-  ["interface State { value: any }", ["MK038"]],
-  ["interface State { value: `state:${string}` }", ["MK023", "MK039"]],
-  ["const value = options.timeout ?? Defaults.timeout", ["MK056"]],
-  ["const value = first ?? second ?? third", ["MK056", "MK056"]],
-  ["function read(): void { target ??= defaultValue }", ["MK056"]],
-  ["/** @fallback */\nfunction read(): string { return value ?? \"\" }", ["MK056", "MK056"]],
+  [
+    "const value: Record<string, unknown> = read()",
+    ["java-style/typed-dictionary", "java-style/no-internal-unknown", "java-style/declarations"]
+  ],
+  ["const text = \"const value: Record<string, unknown> = read()\"", ["java-style/declarations"]],
+  [
+    "const value: Map<string, object> = read()",
+    ["java-style/typed-dictionary", "java-style/declarations"]
+  ],
+  ["const text = \"const value: Map<string, object> = read()\"", ["java-style/declarations"]],
+  [
+    "const value: Record<string, Record<string, string>> = read()",
+    ["java-style/typed-dictionary", "java-style/declarations"]
+  ],
+  [
+    "const text = \"const value: Record<string, Record<string, string>> = read()\"",
+    ["java-style/declarations"]
+  ],
+  [
+    "interface Index { readonly [key: string]: unknown }",
+    ["java-style/typed-dictionary", "java-style/no-internal-unknown"]
+  ],
+  [
+    "const text = \"interface Index { readonly [key: string]: unknown }\"",
+    ["java-style/declarations"]
+  ],
+  ["type Sample = { id: number }", ["java-style/no-type-alias"]],
+  ["const text = \"type Sample = { id: number }\"", ["java-style/declarations"]],
+  ["type Sample = (input: string) => number", ["java-style/no-type-alias"]],
+  ["const text = \"type Sample = (input: string) => number\"", ["java-style/declarations"]],
+  ["type Sample = string | number", ["java-style/no-union", "java-style/no-type-alias"]],
+  ["const text = \"type Sample = string | number\"", ["java-style/declarations"]],
+  ["type Sample = 'a' | 1", ["java-style/no-union", "java-style/no-type-alias"]],
+  ["const text = \"type Sample = 'a' | 1\"", ["java-style/declarations"]],
+  ["type Sample = ReadonlyArray<string>", ["java-style/no-type-alias"]],
+  ["const text = \"type Sample = ReadonlyArray<string>\"", ["java-style/declarations"]],
+  ["const mode: 'build' | 'test' = parse()", ["java-style/no-union", "java-style/declarations"]],
+  ["const text = \"const mode: 'build' | 'test' = parse()\"", ["java-style/declarations"]],
+  [
+    "function pick(input: 'build' | 'test'): void {}",
+    ["java-style/no-union", "java-style/declarations", "java-style/declarations"]
+  ],
+  ["const text = \"function pick(input: 'build' | 'test'): void {}\"", ["java-style/declarations"]],
+  [
+    "function mode(): 'build' | 'test' { return 'build' }",
+    ["java-style/no-union", "java-style/declarations", "java-style/declarations"]
+  ],
+  [
+    "const text = \"function mode(): 'build' | 'test' { return 'build' }\"",
+    ["java-style/declarations"]
+  ],
+  [
+    "function pick(input: number | null): void {}",
+    ["java-style/no-union", "java-style/declarations", "java-style/declarations"]
+  ],
+  ["const text = \"function pick(input: number | null): void {}\"", ["java-style/declarations"]],
+  ["type State = string", ["java-style/no-type-alias"]],
+  [
+    "interface State<Value> { value: Value extends string ? string : number }",
+    ["java-style/no-computed-type"]
+  ],
+  ["interface State { value: any }", ["java-style/no-any"]],
+  [
+    "interface State { value: `state:${string}` }",
+    ["java-style/no-union", "java-style/no-computed-type"]
+  ],
+  [
+    "const value = options.timeout ?? Defaults.timeout",
+    ["java-style/require-fallback-reason", "java-style/declarations"]
+  ],
+  [
+    "const value = first ?? second ?? third",
+    [
+      "java-style/require-fallback-reason",
+      "java-style/require-fallback-reason",
+      "java-style/declarations"
+    ]
+  ],
+  [
+    "function read(): void { target ??= defaultValue }",
+    ["java-style/require-fallback-reason", "java-style/declarations", "java-style/declarations"]
+  ],
+  [
+    "/** @fallback */\nfunction read(): string { return value ?? \"\" }",
+    [
+      "java-style/require-fallback-reason",
+      "java-style/require-fallback-reason",
+      "java-style/declarations",
+      "java-style/declarations"
+    ]
+  ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nfunction read(): string { return label ?? name }",
-    []
+    ["java-style/declarations", "java-style/declarations"]
   ],
   [
     "/** @fallback 首次使用时创建快照。 */\nfunction read(): string { target ??= snapshot; return target ?? \"\" }",
-    ["MK056"]
+    ["java-style/require-fallback-reason", "java-style/declarations", "java-style/declarations"]
   ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nclass Sample { public read(): string { return label ?? name } }",
-    ["MK027", "MK056", "MK056"]
+    [
+      "java-style/nominal-class",
+      "java-style/require-fallback-reason",
+      "java-style/require-fallback-reason"
+    ]
   ],
-  ["const text = \"value ?? empty\"", []],
+  ["const text = \"value ?? empty\"", ["java-style/declarations"]],
   ["class Sample { private constructor() {} }", []],
   ["class Sample { private x = 1; public read() { return this.x } }", []],
-  ["interface X { a: T[keyof T] }", ["MK023"]],
+  ["interface X { a: T[keyof T] }", ["java-style/no-union"]],
   ["interface X { a: T[\"a\"] }", []],
-  ["const value = JSON.parse(text)", ["MK028"]],
-  ["function read(): unknown { return JSON.parse(text) }", ["MK028", "MK048"]],
-  ["const schema = z.object({ id: z.string() })", ["MK029"]],
+  ["const value = JSON.parse(text)", ["MK028", "java-style/declarations"]],
+  [
+    "function read(): unknown { return JSON.parse(text) }",
+    [
+      "MK028",
+      "java-style/no-internal-unknown",
+      "java-style/declarations",
+      "java-style/declarations",
+      "java-style/checked-exceptions"
+    ]
+  ],
+  ["const schema = z.object({ id: z.string() })", ["MK029", "java-style/declarations"]],
   [
     "function build(): unknown { return z.strictObject({ id: z.string() }).parse(input) }",
-    ["MK029", "MK048"]
+    [
+      "MK029",
+      "java-style/no-internal-unknown",
+      "java-style/declarations",
+      "java-style/declarations"
+    ]
   ],
-  ["const pattern = /ab+c/", ["MK035"]],
-  ["const matched: boolean = /ab+c/.test(input)", ["MK035"]],
-  ["const pattern = new RegExp('ab+c')", ["MK036"]],
-  ["const pattern = RegExp('ab+c')", ["MK036"]],
+  ["const pattern = /ab+c/", ["MK035", "java-style/declarations"]],
+  ["const matched: boolean = /ab+c/.test(input)", ["MK035", "java-style/declarations"]],
+  ["const pattern = new RegExp('ab+c')", ["MK036", "java-style/declarations"]],
+  ["const pattern = RegExp('ab+c')", ["MK036", "java-style/declarations"]],
   [
-    "import { Cache } from 'effect'\nfunction make(): void { const cache: Cache.Cache<string, string> = yield* Cache.make({ capacity: 1, lookup: () => Effect.succeed('x') }) }",
-    []
+    "import { Cache } from 'effect'\nfunction* make() { const cache: Cache.Cache<string, string> = yield* Cache.make({ capacity: 1, lookup: () => Effect.succeed('x') }) }",
+    ["java-style/declarations", "java-style/declarations"]
   ],
   [
-    "import { Effect } from 'effect'\nfunction read(): void { /** @cache-lifecycle workspace */ const value: Effect.Effect<number> = yield* Effect.cached(Effect.succeed(1)) }",
-    []
+    "import { Effect } from 'effect'\nfunction* read() { /** @cache-lifecycle workspace */ const value: Effect.Effect<number> = yield* Effect.cached(Effect.succeed(1)) }",
+    ["java-style/declarations", "java-style/declarations"]
   ],
-  ["const result = input[key]", ["MK047"]],
-  ["const key = \"x\"; const result = input[key]", ["MK047"]],
-  ["const result = \"x\" in input", ["MK047"]],
-  ["const result = Object.keys(input)", ["MK047"]],
-  ["const result = input[0]", []],
-  ["interface T { value: unknown }", ["MK048"]],
-  ["try {} catch (error) { throw error }", ["MK050"]],
-  ["try {} catch (error: unknown) { throw error }", []],
-  ["/** @external-input-exempt 来自 JSON */\nfunction read(value: unknown): void {}", []],
+  ["const result = input[key]", ["java-style/no-reflection", "java-style/declarations"]],
+  [
+    "const key = \"x\"; const result = input[key]",
+    ["java-style/no-reflection", "java-style/declarations", "java-style/declarations"]
+  ],
+  ["const result = \"x\" in input", ["java-style/no-reflection", "java-style/declarations"]],
+  ["const result = Object.keys(input)", ["java-style/no-reflection", "java-style/declarations"]],
+  ["const result = input[0]", ["java-style/declarations", "java-style/list-subscript"]],
+  ["interface T { value: unknown }", ["java-style/no-internal-unknown"]],
+  [
+    "try {} catch (error) { throw error }",
+    ["java-style/catch-dispatch", "java-style/declarations"]
+  ],
+  ["try {} catch (error: unknown) { throw error }", ["java-style/declarations"]],
+  [
+    "/** @external-input-exempt 来自 JSON */\nfunction read(value: unknown): void {}",
+    ["java-style/declarations", "java-style/declarations"]
+  ],
   ["/** @bad-exempt xx */\nclass X { private constructor() {} }", ["MK049"]],
   ["class X { private constructor() {} public *generate(): Iterable<number> { yield 1 } }", []],
-  ["for(const item of items){const schema: z.ZodType<A> = z.object({a:z.string()})}", ["MK044"]],
-  ["const x = schema.parse(JSON.parse(input))", []],
+  [
+    "for(const item of items){const schema: z.ZodType<A> = z.object({a:z.string()})}",
+    ["MK044", "java-style/declarations"]
+  ],
+  ["const x = schema.parse(JSON.parse(input))", ["java-style/declarations"]],
   [
     "class X { private constructor() {} public static f(): void { const r = new RegExp(\"x\") } }",
     ["MK036"]
   ],
-  ["/** @format-exempt 工具输入 */\nfunction test(): boolean { return /foo/.test(\"x\") }", []],
-  ["function read(value: unknown) { return JSON.parse(text) }", ["MK028", "MK048"]],
-  ["const x = { a: 1 }; delete x.a", ["MK047"]],
-  ["const y = import(name)", ["MK047"]],
-  ["const z = import(\"./sample.ts\")", []],
+  [
+    "/** @format-exempt 工具输入 */\nfunction test(): boolean { return /foo/.test(\"x\") }",
+    ["java-style/declarations", "java-style/declarations"]
+  ],
+  [
+    "function read(value: unknown) { return JSON.parse(text) }",
+    [
+      "MK028",
+      "java-style/no-internal-unknown",
+      "java-style/declarations",
+      "java-style/declarations",
+      "java-style/checked-exceptions"
+    ]
+  ],
+  [
+    "const x = { a: 1 }; delete x.a",
+    ["java-style/no-reflection", "java-style/declarations", "java-style/declarations"]
+  ],
+  ["const y = import(name)", ["java-style/no-reflection", "java-style/declarations"]],
+  ["const z = import(\"./sample.ts\")", ["java-style/declarations"]],
   [
     "function test(){ try {} catch(error: unknown) { if(error instanceof Error) { return } } }",
-    ["MK050"]
+    [
+      "java-style/catch-dispatch",
+      "java-style/declarations",
+      "java-style/declarations",
+      "java-style/checked-exceptions"
+    ]
   ]
 ]

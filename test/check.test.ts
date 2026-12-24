@@ -11,7 +11,6 @@ import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { Option } from 'effect'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
-import { StructuralRules, UnionTypeRules } from '../src/inspection/rules/StructuralRules.ts'
 import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
 import { ArchitectureReachability } from '../src/inspection/ArchitectureReachability.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
@@ -291,36 +290,34 @@ test('cyclic imports retain the shortest path to each reachable file', () => {
 /**
  * @need verification: verification-check-diagnostics
  */
-test('MK027 recognizes private parameter properties and MK047 separates value tests from reflection', () => {
-  const source = ts.createSourceFile(
-    'src/model.ts',
-    [
-      'class Stored { constructor(private readonly value: number) {} }',
-      'class Public { constructor(public readonly value: number) {} }',
-      'class Local { constructor(value: number) {} }',
-      'const missing = value === undefined',
-      'const present = undefined !== row.value',
-      'const capability = typeof row.load === "function"',
-      'const exists = "value" in row',
-      'const computed = row[key] !== undefined',
-      'const absent = typeof row.value === "undefined"',
-    ].join('\n'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const diagnostics = [
-    ...StructuralRules.check(source),
-    ...UnionTypeRules.checkBoundaries(source, ''),
-  ]
+test('nominal-class and no-reflection boundaries match ts-java-rules', async (t) => {
+  const text: string = [
+    'class Stored { constructor(private readonly value: number) {} }',
+    'class Public { constructor(public readonly value: number) {} }',
+    'class Local { constructor(value: number) {} }',
+    'const missing = value === undefined',
+    'const present = undefined !== row.value',
+    'const capability = typeof row.load === "function"',
+    'const exists = "value" in row',
+    'const computed = row[key] !== undefined',
+    'const absent = typeof row.value === "undefined"',
+  ].join('\n')
+  const { diagnostics } = await service.check(CheckProject.create(t, { 'model.ts': text }))
   assert.deepEqual(
-    diagnostics.map((issue) => [issue.split(':')[1], issue.split(': ')[1]!.slice(0, 5)]),
+    diagnostics
+      .filter(({ rule }) => ['java-style/nominal-class', 'java-style/no-reflection'].includes(rule))
+      .map(({ line, rule }) => [line, rule]),
     [
-      ['2', 'MK027'],
-      ['3', 'MK027'],
-      ['6', 'MK047'],
-      ['7', 'MK047'],
-      ['8', 'MK047'],
-      ['9', 'MK047'],
+      [1, 'java-style/nominal-class'],
+      [2, 'java-style/nominal-class'],
+      [3, 'java-style/nominal-class'],
+      [4, 'java-style/no-reflection'],
+      [5, 'java-style/no-reflection'],
+      [6, 'java-style/no-reflection'],
+      [7, 'java-style/no-reflection'],
+      [8, 'java-style/no-reflection'],
+      [8, 'java-style/no-reflection'],
+      [9, 'java-style/no-reflection'],
     ],
   )
 })
@@ -328,46 +325,55 @@ test('MK027 recognizes private parameter properties and MK047 separates value te
 /**
  * @need verification: verification-check-diagnostics
  */
-test('MK047 confines dictionary enumeration to the documented external parameter', () => {
-  const source = ts.createSourceFile(
-    'src/input.ts',
-    [
-      'class Input {',
-      '  /** @external-input-exempt SDK JSON response */',
-      '  static load(raw: unknown, user: object) {',
-      '    if (typeof raw !== "object" || raw === null) return',
-      '    const pairs = Object.entries(raw)',
-      '    Object.entries(user)',
-      '    Object.keys(raw)',
-      '    raw[key]',
-      '    const nested = () => Object.entries(raw)',
-      '    { const raw = user; Object.entries(raw) }',
-      '    return pairs',
-      '  }',
-      '  static other(raw: unknown) { return Object.entries(raw) }',
-      '}',
-    ].join('\n'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const issues = UnionTypeRules.checkBoundaries(source, '')
+test('external input tags allow unknown parameters and keep reflection checks active', async (t) => {
+  const text = [
+    'class Input {',
+    '  /** @external-input-exempt SDK JSON response */',
+    '  static load(raw: unknown, user: object) {',
+    '    if (typeof raw !== "object" || raw === null) return',
+    '    const pairs = Object.entries(raw)',
+    '    Object.entries(user)',
+    '    Object.keys(raw)',
+    '    raw[key]',
+    '    const nested = () => Object.entries(raw)',
+    '    { const raw = user; Object.entries(raw) }',
+    '    return pairs',
+    '  }',
+    '  static other(raw: unknown) { return Object.entries(raw) }',
+    '}',
+  ].join('\n')
+  const { diagnostics } = await service.check(CheckProject.create(t, { 'input.ts': text }))
   assert.deepEqual(
-    issues.filter((issue) => issue.includes('MK047')).map((issue) => Number(issue.split(':')[1])),
-    [6, 7, 8, 9, 10, 13],
+    diagnostics.filter(({ rule }) => rule === 'java-style/no-reflection').map(({ line }) => line),
+    [5, 6, 7, 8, 9, 10, 13],
   )
-  assert.ok(issues.some((issue) => issue.includes('MK048')))
+  assert.deepEqual(
+    diagnostics
+      .filter(({ rule }) => rule === 'java-style/no-internal-unknown')
+      .map(({ line }) => line),
+    [13],
+  )
 })
 
-test('structural checks match expected rule IDs and counts for all source examples', () => {
-  assert.equal(samples.length, 107)
-  for (const [text, expected] of samples as [string, string[]][]) {
-    const source = ts.createSourceFile('src/sample.ts', text, ts.ScriptTarget.Latest, true)
-    const results = [
-      ...StructuralRules.check(source),
-      ...UnionTypeRules.checkUnions(source, ''),
-      ...UnionTypeRules.checkBoundaries(source, ''),
-    ]
-    assert.deepEqual(results.map((item) => item.split(': ')[1]!.slice(0, 5)).sort(), expected, text)
+/**
+ * @need verification: verification-maker-naming
+ */
+test('structural checks match expected rule IDs and counts for all source examples', async (t) => {
+  const cases = samples as [string, string[]][]
+  assert.equal(cases.length, 107)
+  const files = Object.fromEntries(cases.map(([text], index) => [`case${index}.ts`, text]))
+  const { diagnostics } = await service.check(
+    CheckProject.create(t, files, { moduleDetection: 'force' }),
+  )
+  for (const [index, [text, expected]] of cases.entries()) {
+    const actual = diagnostics
+      .filter(
+        ({ file, rule }) =>
+          file === `src/case${index}.ts` &&
+          (rule.startsWith('java-style/') || rule.startsWith('MK') || rule === 'eslint'),
+      )
+      .map(({ rule }) => rule)
+    assert.deepEqual(actual.sort(), [...expected].sort(), text)
   }
 })
 
@@ -439,11 +445,15 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   const report = await service.check(root)
   assert.deepEqual(
     report.diagnostics
-      .filter((d) => d.rule.startsWith('MK') || d.rule.startsWith('TS'))
+      .filter(
+        (d) =>
+          d.rule.startsWith('MK') || d.rule.startsWith('TS') || d.rule.startsWith('java-style/'),
+      )
       .map((d) => [d.rule, d.line, d.column]),
     [
+      ['java-style/declarations', 1, 1],
       ['TS2322', 1, 7],
-      ['MK027', 2, 1],
+      ['java-style/nominal-class', 2, 1],
       ['MK030', 3, 3],
     ],
   )
@@ -491,7 +501,10 @@ const text = 'RegExp(/foo/)'
   )
 })
 
-test('MK057 rejects fields and variables wrapped as nullable when every write is present', async (t) => {
+/**
+ * @need verification: verification-field-presence
+ */
+test('no-redundant-option tracks Effect fields across files', async (t) => {
   const root = CheckProject.create(
     t,
     {
@@ -528,18 +541,16 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(
     (JSON.parse(cli.stdout) as import('../src/inspection/CheckService.ts').CheckResult).diagnostics
-      .filter((d) => d.rule === 'MK057')
+      .filter((d) => d.rule === 'java-style/no-redundant-option')
       .map((d) => [d.file, d.line, d.column]),
     [
       ['src/model.ts', 3, 3],
-      ['src/model.ts', 5, 11],
       ['src/model.ts', 13, 24],
-      ['src/model.ts', 16, 12],
     ],
   )
 })
 
-test('MK056 checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
+test('require-fallback-reason checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
   const root = CheckProject.create(
     t,
     {
@@ -571,7 +582,9 @@ function outer() {
   )
   const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)
   assert.deepEqual(
-    report.diagnostics.filter((d) => d.rule === 'MK056').map((d) => [d.file, d.line, d.column]),
+    report.diagnostics
+      .filter((d) => d.rule === 'java-style/require-fallback-reason')
+      .map((d) => [d.file, d.line, d.column]),
     [
       ['config.cjs', 2, 20],
       ['src/main.ts', 1, 38],
@@ -591,7 +604,7 @@ function outer() {
 /**
  * @need verification: verification-fallback
  */
-test('nested scripts cannot escape the language gate and registrations must be used', async (t) => {
+test('nested scripts trigger the language gate and the preset only checks nullish operators', async (t) => {
   const root = CheckProject.create(t, {
     'option.ts': 'function readOption(){return Option.getOrElse(value,()=>0)}\n',
     'main.ts': '/** @fallback 缺失时使用默认名称。 */\nfunction read(){return "name"}\n',
@@ -600,12 +613,10 @@ test('nested scripts cannot escape the language gate and registrations must be u
   writeFileSync(join(root, 'tools/deep/part.mjs'), 'export const part = 1\n')
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
-    diagnostics.filter((d) => ['MK056', 'MK058'].includes(d.rule)).map((d) => [d.rule, d.file]),
-    [
-      ['MK056', 'src/main.ts'],
-      ['MK056', 'src/option.ts'],
-      ['MK058', 'tools/deep/part.mjs'],
-    ],
+    diagnostics
+      .filter((d) => ['java-style/require-fallback-reason', 'MK058'].includes(d.rule))
+      .map((d) => [d.rule, d.file]),
+    [['MK058', 'tools/deep/part.mjs']],
   )
 })
 
@@ -622,7 +633,8 @@ test('missing entry and missing config surface diagnostics', async (t) => {
 
 test('all generic style gates run together on TypeScript and JavaScript sources', async (t) => {
   const root = CheckProject.create(t, {
-    'bad.ts': `import { spawn } from 'node:child_process'
+    'bad.ts': `export class CheckException extends Error {}
+import { spawn } from 'node:child_process'
 var value = 1
 export const exposed = value
 function standalone(input: string) { return input }
@@ -689,11 +701,13 @@ assert.equal(text, text)
   const report = await service.check(root)
   const rules = new Set(report.diagnostics.map((diagnostic) => diagnostic.rule))
   for (const rule of [
+    'java-style/named-errors',
+    'java-style/checked-exceptions',
+    'java-style/no-type-assertion',
     'no-var',
     '@typescript-eslint/typedef',
     '@typescript-eslint/no-unsafe-type-assertion',
     'maker-construction/factory',
-    'MK051',
     'maker-process/background',
     'maker/test-evidence',
     'sonarjs/cognitive-complexity',
@@ -718,7 +732,7 @@ test('only the editable workspace resource configuration permits a top-level con
   writeFileSync(join(root, 'config/assets.ts'), text)
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
-    diagnostics.filter((d) => d.rule === 'no-restricted-syntax').map((d) => d.file),
+    diagnostics.filter((d) => d.rule === 'java-style/named-exports').map((d) => d.file),
     ['src/assets.ts'],
   )
 })

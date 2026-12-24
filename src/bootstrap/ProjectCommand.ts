@@ -17,10 +17,12 @@ export class ProjectCommand {
     return new BuildCommand(new TypeScriptToLuaCompiler(), directory).sourceMaps()
   }
 
+  /** @throws {import('../compiler/AssetConfig.ts').AssetError} 验收场景编译失败。 */
   public static validation(scenario: string): Promise<ValidationBuild> {
     return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).validation(scenario)
   }
 
+  /** @throws {import('../compiler/StaticResources.ts').ResourceError} 产物写入路径无效。 */
   public static async run(
     args: readonly string[],
     directory: string,

@@ -33,6 +33,7 @@ export class AssetDependencies {
   ) {
     this.paths = new Set(paths)
   }
+  /** @throws {AssetError} 引用文件解析失败时报告资源路径。 */
   public collect(roots: Iterable<string>, options: AssetOptions): void {
     for (const file of options.prune.enabled ? roots : this.paths) this.retained.add(file)
     if (!options.prune.enabled && !options.images.enabled) return

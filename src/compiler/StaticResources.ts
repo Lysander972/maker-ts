@@ -1,19 +1,18 @@
 import { existsSync, readdirSync, lstatSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs'
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import ts from 'typescript'
 import { z } from 'zod'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 import { AssetBuild } from './AssetBuild.ts'
-import { BuildOutput } from './BuildOutput.ts'
+import { BuildOutput, CompilerError } from './BuildOutput.ts'
 import { MakerConfiguration } from './MakerConfiguration.ts'
 
-class ResourceError extends Error {
+export class ResourceError extends CompilerError {
   private readonly path: string
   public constructor(path: string, message: string) {
-    super(path + ' ' + message)
+    super('ResourceError', path + ' ' + message)
     this.path = path
-    this.name = 'ResourceError'
   }
   public get location(): string {
     return this.path
@@ -26,13 +25,11 @@ interface OutputEntry {
   readonly directory: boolean
 }
 
-export class OutputConflict extends Error {
-  public constructor(
-    private readonly path: string,
-    message: string,
-  ) {
-    super(message)
-    this.name = 'OutputConflict'
+export class OutputConflict extends CompilerError {
+  private readonly path: string
+  public constructor(path: string, message: string) {
+    super('OutputConflict', message)
+    this.path = path
   }
   public get source(): string {
     return this.path
@@ -110,7 +107,11 @@ export class StaticResources {
    */
   private readonly submission: readonly string[]
   private readonly root: string
-  /** @throws {ResourceError} 重复注册或资源越界。 */
+  /**
+   * @throws {ResourceError} 重复注册或资源越界。
+   * @throws {import('./AssetConfig.ts').AssetError} 工作区或图片配置无效。
+   * @throws {OutputConflict} 静态资源与页面输出冲突。
+   */
   public constructor(private readonly project: AuthorProject) {
     this.root = dirname(project.target)
     this.configuration = new MakerConfiguration(this.root)
@@ -311,6 +312,8 @@ export class StaticResources {
       : Option.none()
   }
   /**
+   * @throws {OutputConflict} 图片转换后输出路径冲突。
+   * @throws {import('./AssetConfig.ts').AssetError} 依赖文件解析失败。
    * @need implementation: impl-author-types
    */
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
@@ -416,9 +419,9 @@ export class StaticResources {
   ])
   private textureAttribute(node: ts.JsxAttribute, inspect: (arg: ts.Expression) => void): void {
     if (
-      node.initializer === undefined ||
+      Predicate.isUndefined(node.initializer) ||
       !ts.isJsxExpression(node.initializer) ||
-      node.initializer.expression === undefined
+      Predicate.isUndefined(node.initializer.expression)
     )
       return
     const key: string = node.name.getText()
@@ -615,11 +618,12 @@ export class StaticResources {
     return stale
   }
 
+  /** @throws {ResourceError} 待清理目录含符号链接。 */
   private obsolete(targets: ReadonlySet<string>): string[] {
     const root: string = this.project.target
-    const stale: string[] = ['scripts', 'assets', '.project/submission'].flatMap(
-      (folder: string): string[] => this.collectStale(resolve(root, folder), targets),
-    )
+    const stale: string[] = []
+    for (const folder of ['scripts', 'assets', '.project/submission'])
+      stale.push(...this.collectStale(resolve(root, folder), targets))
     for (const name of MakerConfiguration.voices) {
       const file: string = resolve(root, '.project', name)
       for (const path of [file, file + '.meta'])
@@ -638,6 +642,7 @@ export class StaticResources {
   }
 
   /**
+   * @throws {ResourceError} 清理或写入的目标路径越界。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-maker-workspace-commands
    */

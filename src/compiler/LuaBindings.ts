@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import * as lua from 'typescript-to-lua'
 import ts from 'typescript'
 import luaparse from 'luaparse'
@@ -173,14 +173,15 @@ export class LuaBindings {
     if (!unused && !shadow) return
     const stem: string = unused ? '_' + base : base
     const name: string = binding.scope.allocate(stem, this.occupied)
-    const original: string =
-      declaration.originalName === undefined ? base : declaration.originalName
+    const original: string = Predicate.isUndefined(declaration.originalName)
+      ? base
+      : declaration.originalName
     for (const node of [declaration, ...references]) {
       node.originalName = original
       node.text = name
     }
     const note: string = ' TS ' + original + ' -> ' + name
-    if (statement.leadingComments === undefined) statement.leadingComments = []
+    if (Predicate.isUndefined(statement.leadingComments)) statement.leadingComments = []
     statement.leadingComments.unshift(note)
   }
 
@@ -217,7 +218,7 @@ export class LuaBindings {
       this.expression(statement.right[0], scope, statement)
       return
     }
-    if (statement.right !== undefined) {
+    if (Predicate.isNotUndefined(statement.right)) {
       const initializer: Scope = scope.child()
       for (const id of statement.left) initializer.reserved.add(id.text)
       for (const value of statement.right) this.expression(value, initializer, statement)
@@ -260,7 +261,7 @@ export class LuaBindings {
   private branch(statement: lua.IfStatement, scope: Scope): void {
     this.expression(statement.condition, scope, statement)
     this.statements(statement.ifBlock.statements, scope.child())
-    if (statement.elseBlock === undefined) return
+    if (Predicate.isUndefined(statement.elseBlock)) return
     if (lua.isBlock(statement.elseBlock))
       this.statements(statement.elseBlock.statements, scope.child())
     else this.branch(statement.elseBlock, scope)
@@ -274,7 +275,7 @@ export class LuaBindings {
     } else if (lua.isForStatement(statement)) {
       this.expression(statement.controlVariableInitializer, scope, statement)
       this.expression(statement.limitExpression, scope, statement)
-      if (statement.stepExpression !== undefined)
+      if (Predicate.isNotUndefined(statement.stepExpression))
         this.expression(statement.stepExpression, scope, statement)
       this.declare(statement.controlVariable, statement, inner)
     } else if (lua.isWhileStatement(statement))
@@ -284,7 +285,7 @@ export class LuaBindings {
   }
 
   private receiver(param: lua.Identifier, node: lua.FunctionExpression): void {
-    if (node.line === undefined || node.column === undefined) return
+    if (Predicate.isUndefined(node.line) || Predicate.isUndefined(node.column)) return
     const start: number = this.source.getPositionOfLineAndCharacter(node.line, node.column)
     const explicit: Option.Option<ts.Identifier> = Option.fromUndefinedOr(this.receivers.get(start))
     if (Option.isSome(explicit)) lua.setNodeOriginal(param, explicit.value)
@@ -293,7 +294,7 @@ export class LuaBindings {
 
   private closure(node: lua.FunctionExpression, scope: Scope, statement: lua.Statement): void {
     const inner: Scope = scope.child()
-    if (node.params !== undefined) {
+    if (Predicate.isNotUndefined(node.params)) {
       for (const param of node.params) {
         if (param.text === 'self') this.receiver(param, node)
         this.declare(param, statement, inner)
@@ -325,7 +326,7 @@ export class LuaBindings {
     if (lua.isMethodCallExpression(node)) return [node.prefixExpression, ...node.params]
     if (lua.isTableExpression(node))
       return node.fields.flatMap((field: lua.TableFieldExpression): lua.Expression[] =>
-        field.key === undefined ? [field.value] : [field.key, field.value],
+        Predicate.isUndefined(field.key) ? [field.value] : [field.key, field.value],
       )
     if (lua.isBinaryExpression(node)) return [node.left, node.right]
     if (lua.isUnaryExpression(node)) return [node.operand]

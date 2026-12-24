@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
@@ -54,7 +54,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
   public override printStatement(
     statement: lua.Statement,
   ): ReturnType<lua.LuaPrinter['printStatement']> {
-    if (lua.isVariableDeclarationStatement(statement) && statement.right === undefined) {
+    if (lua.isVariableDeclarationStatement(statement) && Predicate.isUndefined(statement.right)) {
       // 多个局部变量共享一行时，函数返回类型后的逗号也可能被解析为多返回值。
       const types: string[] = statement.left.flatMap((id: lua.Identifier): string[] =>
         Option.toArray(this.bindingType(id)).map((type: string): string =>
@@ -87,7 +87,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     return super.printStatement(statement)
   }
   private bindingType(id: lua.Identifier): Option.Option<string> {
-    if (id.symbolId !== undefined && this.bindings.has(id.symbolId))
+    if (Predicate.isNotUndefined(id.symbolId) && this.bindings.has(id.symbolId))
       return Option.fromUndefinedOr(this.bindings.get(id.symbolId))
     return Option.fromUndefinedOr(this.signatures.get(id))
   }
@@ -134,7 +134,10 @@ export class LuaAnnotations implements lua.Plugin {
     ...ts.sys,
     readFile: (file: string): ReturnType<ts.System['readFile']> => {
       const content: ReturnType<ts.System['readFile']> = ts.sys.readFile(file)
-      if (content === undefined || !file.replaceAll('\\', '/').includes('/lualib/universal/'))
+      if (
+        Predicate.isUndefined(content) ||
+        !file.replaceAll('\\', '/').includes('/lualib/universal/')
+      )
         return content
       const source: string = LuaBindings.library(content)
       switch (basename(file)) {
@@ -229,7 +232,7 @@ export class LuaAnnotations implements lua.Plugin {
             if (
               Option.isNone(declaration) ||
               !ts.isBindingElement(declaration.value) ||
-              declaration.value.initializer !== undefined
+              Predicate.isNotUndefined(declaration.value.initializer)
             )
               continue
             const type: ts.Type = this.checker.getTypeAtLocation(declaration.value.name)
@@ -268,7 +271,7 @@ export class LuaAnnotations implements lua.Plugin {
         ts.SyntaxKind.CallExpression,
         (node: ts.CallExpression, context: lua.TransformationContext): lua.Expression => {
           if (
-            node.questionDotToken === undefined ||
+            Predicate.isUndefined(node.questionDotToken) ||
             !ts.isPropertyAccessExpression(node.expression)
           )
             return this.call(node, context)
@@ -309,7 +312,7 @@ export class LuaAnnotations implements lua.Plugin {
     if (
       Option.isSome(local) &&
       lua.isVariableDeclarationStatement(local.value) &&
-      local.value.right === undefined &&
+      Predicate.isUndefined(local.value.right) &&
       local.value.left[0]?.symbolId === lua.tempSymbolId &&
       (ts.isCallExpression(node) ||
         (lua.isIdentifier(result) && local.value.left[0].text === result.text))
@@ -340,7 +343,7 @@ export class LuaAnnotations implements lua.Plugin {
     }
     if (
       (!ts.isMethodDeclaration(method) && !ts.isFunctionDeclaration(method)) ||
-      method.type === undefined ||
+      Predicate.isUndefined(method.type) ||
       method.body?.statements.some(ts.isSwitchStatement) !== true
     )
       return expression
@@ -377,7 +380,7 @@ export class LuaAnnotations implements lua.Plugin {
   ): void {
     const comments: EventParameter[] = []
     for (const param of node.parameters) {
-      if (param.type === undefined || !ts.isIdentifier(param.name)) continue
+      if (Predicate.isUndefined(param.type) || !ts.isIdentifier(param.name)) continue
       const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
         this.checker.getTypeAtLocation(param).getSymbol(),
       )
@@ -414,7 +417,7 @@ export class LuaAnnotations implements lua.Plugin {
       for (const local of block.statements.filter(lua.isVariableDeclarationStatement)) {
         // try/catch 内部闭包写入的 break、continue 标志初始为 nil，触发退出后为 true。
         if (
-          local.right === undefined &&
+          Predicate.isUndefined(local.right) &&
           local.left.every(
             (id: lua.Identifier): boolean =>
               id.text === '____hasContinued' || id.text === '____hasBroken',
@@ -444,7 +447,7 @@ export class LuaAnnotations implements lua.Plugin {
     const params: readonly ts.Symbol[] = signature.value.getParameters()
     const argumentsList: string[] = []
     // TS 允许回调忽略末尾实参。保留调用方声明的参数，避免把合法调用判为多传参数。
-    if (signature.value.thisParameter === undefined) argumentsList.push('self: nil')
+    if (Predicate.isUndefined(signature.value.thisParameter)) argumentsList.push('self: nil')
     if (params.length === 0 && argumentsList.length === 0) return
     for (const param of params) {
       const kind: string = this.scalar(this.checker.getTypeOfSymbolAtLocation(param, node))
@@ -511,7 +514,7 @@ export class LuaAnnotations implements lua.Plugin {
 
   private localType(type: ts.Type, declaration: ts.VariableDeclaration): string {
     const value: ts.Type = type.getNonNullableType()
-    if (declaration.initializer === undefined) {
+    if (Predicate.isUndefined(declaration.initializer)) {
       if (
         value === type &&
         value.getCallSignatures().length === 0 &&

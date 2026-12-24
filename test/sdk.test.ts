@@ -1861,13 +1861,14 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
     main,
     "import 'node:fs'\nprocess.env.NAME\nexport class Bad {}\nexport const bad: number = 'oops'\n",
   )
-  run('git', 'hook', 'run', 'pre-commit')
+  const stagedCheck = ['.githooks/check-index.ts', process.execPath, resolve('bin/maker-ts.ts')]
+  run(process.execPath, ...stagedCheck)
   mkdirSync(join(cwd, '.tools/nested'), { recursive: true })
   writeFileSync(join(cwd, '.tools/nested/part.mjs'), 'export const part = 1\n')
   writeFileSync(join(cwd, 'test/bad.test.ts'), "export const count: number = 'wrong'\n")
   run('git', 'add', 'src/main.ts', '.tools/nested/part.mjs', 'test/bad.test.ts')
   writeFileSync(main, good)
-  const rejected = spawnSync('git', ['hook', 'run', 'pre-commit'], {
+  const rejected = spawnSync(process.execPath, [...stagedCheck], {
     cwd,
     encoding: 'utf8',
     windowsHide: true,
@@ -1878,7 +1879,7 @@ test('zero argument init creates a gitlink, checks game sources and regenerates 
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('MK003'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
-  assert.ok(rejected.stderr.includes('MK027'), rejected.stderr)
+  assert.ok(rejected.stderr.includes('java-style/nominal-class'), rejected.stderr)
   run('git', 'add', 'src/main.ts')
 
   writeFileSync(
