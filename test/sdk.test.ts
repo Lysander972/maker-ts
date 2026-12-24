@@ -1491,9 +1491,7 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     'maker-resource-meta-',
     'from meta_generator import',
     'project_builder.py',
-    'Fast-forwarding Maker project from',
-    'Fetching cloud workspace commit',
-    'committing cloud changes',
+    '"push","--force"',
     '__maker-proxy',
     'taptap-maker-tool-call-forwarder',
     'taptap-maker-build-forwarder',
@@ -1692,11 +1690,11 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   const submit = () => library.submitWorkspace(cwd, { message: 'deliver' })
   const delivered = await submit()
   assert.ok(delivered.pushed, delivered.failure?.message)
-  assert.equal(git('show', '-s', '--format=%P', 'HEAD'), base)
+  assert.equal(git('show', '-s', '--format=%P', 'HEAD'), cloud)
   assert.equal(git('-C', remote, 'rev-parse', 'main'), head())
   assert.deepEqual(remoteMaps(), [])
   const committed = head()
-  assert.ok((await submit()).pushed)
+  assert.equal((await submit()).pushed, false)
   assert.equal(head(), committed)
   for (const file of [
     'src/main.ts',
@@ -1730,16 +1728,12 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
   assert.equal(git('diff', '--cached', '--name-only'), '')
   put('build-artifacts/assets/data/name.txt.meta', JSON.stringify(asset, null, 2))
   const hook = join(remote, 'hooks/pre-receive')
-  writeFileSync(hook, '#!/bin/sh\necho "Working directory has unstaged changes" >&2\nexit 1\n', {
+  writeFileSync(hook, '#!/bin/sh\necho "Authentication failed" >&2\nexit 1\n', {
     mode: 0o755,
   })
   put('build-artifacts/assets/data/name.txt', 'new')
   const rejected = await submit()
-  assert.equal(
-    rejected.failure?.classification,
-    'cloud_workspace_blocked',
-    rejected.failure?.message,
-  )
+  assert.equal(rejected.failure?.classification, 'auth', rejected.failure?.message)
   assert.ok(rejected.committed && !rejected.pushed)
   assert.notEqual(head(), committed)
   assert.equal(git('-C', remote, 'rev-parse', 'main'), committed)
@@ -1748,20 +1742,32 @@ test('generated workspace uses the global CLI and selected Maker services', asyn
     JSON.parse(git('show', 'HEAD:build-artifacts/scripts/main.lua.meta')).uuid,
     script.uuid,
   )
-  writeFileSync(
-    hook,
-    '#!/bin/sh\necho "[pre-receive] 推送被拒：本次推送要修改的路径在云端工作区有未提交改动或未跟踪文件：" >&2\necho "  .project/project.json" >&2\necho "请求头 Authorization=<redacted>" >&2\nexit 1\n',
+  assert.ok(rejected.failure!.nextAction.includes('login'))
+  writeFileSync(hook, '#!/bin/sh\nexit 0\n')
+  const local = head()
+  const file = 'build-artifacts/assets/data/name.txt'
+  put(file, 'remote')
+  git('add', file)
+  const competing = git(
+    '-c',
+    'user.name=Maker',
+    '-c',
+    'user.email=maker@example.com',
+    'commit-tree',
+    git('write-tree'),
+    '-p',
+    committed,
+    '-m',
+    'cloud edit',
   )
-  const blocked = await submit()
-  assert.equal(blocked.failure?.classification, 'cloud_workspace_blocked')
-  assert.ok(blocked.failure!.message.includes('.project/project.json'))
-  assert.ok(blocked.failure!.nextAction.includes('doctor --cloud-diff'))
-  assert.ok(blocked.failure!.nextAction.includes('submit --commit-cloud'))
-  assert.ok(!blocked.failure!.nextAction.includes('login'))
-  writeFileSync(hook, '#!/bin/sh\necho "Authentication failed" >&2\nexit 1\n')
-  const auth = await submit()
-  assert.equal(auth.failure?.classification, 'auth')
-  assert.ok(auth.failure!.nextAction.includes('login'))
+  put(file, 'new')
+  git('add', file)
+  git('push', 'origin', competing + ':refs/heads/main')
+  const conflict = await submit()
+  assert.equal(conflict.failure?.classification, 'merge_conflict')
+  assert.equal(conflict.pushed, false)
+  assert.equal(head(), local)
+  assert.equal(git('-C', remote, 'rev-parse', 'main'), competing)
   put('src/main.ts', 'export const failure: number = "bad"')
   assert.ok(invoke(['submit'], 1).includes('main.ts'))
   assert.ok(invoke(['qrcode'], 1).includes('main.ts'))

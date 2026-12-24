@@ -17,7 +17,7 @@ if (
   throw new Error('Maker 发行文件已变更，需核对构建补丁与库接口')
 
 const cloudBlocked =
-  'case"cloud_workspace_blocked":return "云端工作区有未提交改动。用 maker-ts maker doctor --cloud-diff <路径> 查看差异。保留所需内容后，用 maker-ts maker submit --commit-cloud <路径> 提交该路径的云端改动并强制推送本地产物。";'
+  'case"cloud_workspace_blocked":return "云端工作区有未提交改动。用 maker-ts maker doctor --cloud-diff <路径> 查看差异。保留所需内容后，用 maker-ts maker submit --commit-cloud <路径> 提交该路径的云端改动并按官方流程同步，冲突时手动解决。";'
 const patches: [string, string, string][] = [
   // 去掉独立应用启动、信号处理和默认 stdio 服务。
   ['installCrashLogging();async function main()', 'function installCrashLogging()', ''],
@@ -53,32 +53,11 @@ const patches: [string, string, string][] = [
     'function emitProgress(ctx,step,progress)',
     'function emit(ctx,step,message,data){if(!ctx.silent)ctx.write({step,message,data})}',
   ],
-  // 提交与已确认的二维码共用官方鉴权和提交过程。本地产物是推送的唯一来源。
+  // 鉴权完成后直接复用官方的快进、合并、普通推送与冲突处理。测试从同一入口接入本地远端。
   [
-    'let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);if(remoteSyncStatus.status==="needs_pull")',
-    'let statusBefore=await readGit(["status","--porcelain"],cwd)',
-    'return submitWorkspace(cwd,options3)}async function submitWorkspace(cwd,options3){if(!isOwnGitRoot(cwd))throw new Error("请在游戏仓库根目录提交");',
-  ],
-  // 工作树干净时仍推送本地 HEAD，远端可能已产生独立提交。
-  [
-    'if(!statusBefore.trim()&&!options3.allowEmpty&&!unpushed.hasUnpushedCommits)',
-    'let committed=!1,commitHash,message,transientRetries=0,failed=',
-    '',
-  ],
-  [
-    'if(remoteSyncStatus.status==="diverged"){let mergeFailure=await mergeMakerRemote',
-    'let push=()=>(options3.onProgress',
-    '',
-  ],
-  [
-    'gitStepWithTransientRetry(["push","origin",',
-    '],{cwd,stage:"push",onProgress:options3.onProgress}',
-    'gitStepWithTransientRetry(["push","--force","origin","HEAD:"+branch',
-  ],
-  [
-    'catch(error2){let failure=toMakerGitFailure(error2,"push");if(failure.classification',
-    'return options3.onProgress?.({progress:100,total:100,phase:"done",message:"Maker project push completed"})',
-    'catch(error2){return failed(toMakerGitFailure(error2,"push"))}',
+    'let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);',
+    'if(remoteSyncStatus.status==="needs_pull")',
+    'return submitWorkspace(cwd,options3,project)}async function submitWorkspace(cwd,options3,project){if(!isOwnGitRoot(cwd))throw new Error("请在游戏仓库根目录提交");let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);',
   ],
   [
     // 云端拒推说明带有 Authorization 请求头示例，先识别明确的工作区阻塞。

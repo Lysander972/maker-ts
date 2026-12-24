@@ -54,7 +54,7 @@ maker-ts init --create --name "<游戏名>"
 服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 maker-ts build 在产物区生成并修复元数据。
 
 - **素材。** 通过 maker-ts maker image generate --help 等查询输入。根据授权生成素材，保留任务 ID 和返回的源路径。
-- **云服务。** 查广告配置用 `maker-ts maker ads --help` 核对输入和当前项目。外层 Git 提交、`maker-ts maker submit` 提交远端构建、`maker-ts maker qrcode` 生成测试二维码各自独立。提交前自动自检并补齐 .meta。完整游戏仓库强制推送到绑定的 Maker 项目分支，会覆盖远端独有的提交。本地验收无需上传。
+- **云服务。** 查广告配置用 `maker-ts maker ads --help` 核对输入和当前项目。外层 Git 提交、`maker-ts maker submit` 提交远端构建、`maker-ts maker qrcode` 生成测试二维码各自独立。提交前自动自检并补齐 .meta。直接在游戏根目录按官方流程同步远端。遇到冲突时停止推送，手动解决并提交后再继续。用 `maker-ts verify --built` 直接验收仓库内的构建产物。本地验收无需上传。
 - **交互预览。** `maker-ts maker runtime status` 查当前状态，`maker-ts maker runtime start` 启动。刷新会重置内存进度，仅按当前任务对活跃会话执行 `maker-ts maker runtime refresh`。收到停止要求优先执行 `maker-ts maker runtime stop`，保留停止状态。
 
 ## Maker 运行时约定

@@ -217,7 +217,7 @@ export const services: Service[] = [
     tool: 'maker_build_current_directory',
     workbench: 'build',
     build: true,
-    about: '构建并自检，强制推送本地产物，覆盖远端独有的提交。',
+    about: '构建并自检，与远端同步完整游戏仓库，冲突时停止并手动处理。',
     guide: [
       '仅在明确要求提交、推送产物或远端构建时使用。先用 maker-ts maker doctor 核对绑定。本地试玩用 maker-ts maker runtime start。',
       '提交前检查待推送内容和重复素材。assets/ 变更达 80 个文件时可建议每批至多 80 个，素材和 .meta 一起提交。',
@@ -228,7 +228,7 @@ export const services: Service[] = [
       message: option('说明', '提交说明'),
       'commit-cloud': option(
         '路径',
-        '先提交该路径的云端改动，再强制推送本地产物。先用 maker-ts maker doctor --cloud-diff 核对并保留所需内容',
+        '先提交该路径的云端改动，再同步完整游戏仓库。先用 maker-ts maker doctor --cloud-diff 核对并保留所需内容',
       ),
       entry: option('TS 文件', '游戏入口，如 src/main.ts'),
       'client-entry': option('TS 文件', '客户端入口', { target: 'entry_client' }),

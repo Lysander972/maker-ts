@@ -156,9 +156,9 @@ maker-ts preview --width 1280 --height 720 --screenshot-frame 90
 
 ## 服务命令
 
-`maker-ts maker submit` 以本地构建为准。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。仅对绑定的 Maker 项目分支使用 `git push --force`，会覆盖远端独有的提交。推送被拒时保留本地提交并报告原因。
+`maker-ts maker submit` 直接在游戏根目录与远端同步。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。沿用官方快进、分叉合并和普通推送。发生冲突时手动解决并提交后再继续。推送被拒时保留本地提交并报告原因。
 
-若云端工作区有未提交改动，用 `maker-ts maker doctor --cloud-diff .project/project.json` 查看拒推路径的差异。将需要保留的发布资料写入 `.project/project.json` 后，运行 `maker-ts maker submit --commit-cloud .project/project.json`。命令先构建，随后只提交指定路径的云端改动，打印云端提交号，再强制推送完整游戏仓库。其他路径按拒推提示替换。
+若云端工作区有未提交改动，用 `maker-ts maker doctor --cloud-diff .project/project.json` 查看拒推路径的差异。将需要保留的发布资料写入 `.project/project.json` 后，运行 `maker-ts maker submit --commit-cloud .project/project.json`。命令先构建，随后只提交指定路径的云端改动，打印云端提交号，再同步完整游戏仓库。其他路径按拒推提示替换。
 
 以下命令需要项目绑定。命令示例中的选项可以直接输入。用对应命令的 `--help` 查看操作指引、选项和示例。回执会给出当前步骤需要的确认、等待时间或恢复方法。请求中断时先核对任务、结果和用量，避免重复计费。
 

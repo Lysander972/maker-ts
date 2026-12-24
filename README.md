@@ -154,7 +154,7 @@ pnpm test
 - **本地运行**　用 `maker-ts maker runtime status` 查看引擎，缺少时运行 `maker-ts maker runtime install`。交互试玩用 `maker-ts maker runtime start`、`runtime logs`、`runtime refresh`、`runtime stop`。刷新会丢失内存中的游戏进度。
 - **绑定项目**　参见[绑定 TapTap Maker 项目](#绑定-taptap-maker-项目)，按已有项目、新建项目或恢复绑定选择命令。
 - **素材**　用 `maker-ts maker image generate --prompt "金色硬币" --size 256x256 --output assets/ui/coin.png` 生成图片。已绑定项目在构建时自动补齐产物元数据。
-- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，强制推送完整游戏仓库并触发远端构建。绑定分支上远端独有的提交会被覆盖。`maker-ts maker qrcode --help` 查看测试二维码参数。
+- **交付**　用 `maker-ts maker submit` 自检并补齐元数据，在游戏根目录同步完整仓库并触发远端构建。遇到冲突时先手动解决并提交。`maker-ts maker qrcode --help` 查看测试二维码参数。
 
 | 命令                 | 用途                                                         |
 | -------------------- | ------------------------------------------------------------ |

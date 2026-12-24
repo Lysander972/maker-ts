@@ -79,7 +79,7 @@
         "verification-maker-workspace-commands",
         "verification-author-types"
       ],
-      "behavior": "声明生成、初始化、本地提交钩子、Maker 双向参数与回执翻译、指定素材路径、构建元数据和强制推送"
+      "behavior": "声明生成、初始化、本地提交钩子、Maker 双向参数与回执翻译、指定素材路径、构建元数据和官方同步与冲突处理"
     },
     {
       "file": "test/tsx-events.test.ts",
