@@ -12,7 +12,7 @@ maker-ts 内置 TapTap Maker 0.0.48。用 `npx --yes=false maker-ts` 运行游�
 
 在目标 TS 游戏工作区根目录用 `npx --yes=false maker-ts <命令>`。例如，`npx --yes=false maker-ts build` 通过 `node_modules/.bin/` 运行本项目安装的 `maker-ts`，把 `build` 传给它。`--yes=false` 禁止临时安装。
 
-克隆后用 `npm ci --include=dev` 按锁文件安装开发依赖。已安装时从第 2 行开始。可用 `npm ls maker-ts --depth=0` 查看本项目安装的版本。
+克隆后用 `npm ci --include=dev` 按锁文件安装开发依赖。已安装时从第 2 行开始。用 `npm ls --include=dev maker-ts --depth=0` 查看本项目安装的版本，即使云端设置了 `NODE_ENV=production` 也会列出开发依赖。
 
 ```sh
 npm ci --include=dev
