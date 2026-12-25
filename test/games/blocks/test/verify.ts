@@ -1,26 +1,71 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
 import { log, LOG_INFO, SubscribeToEvent } from 'maker'
+
+class Pointer implements MakerPointerEvent {
+  public readonly type: string
+  public readonly pointerId: number = 1
+  public readonly button: number = 0
+  public readonly pressure: number = 1
+  public readonly isPrimary: boolean = true
+  public readonly timestamp: number = 0
+  public readonly deltaX: number = 0
+  public readonly deltaY: number = 0
+  private stopped: boolean = false
+  private prevented: boolean = false
+  public constructor(
+    public readonly x: number,
+    public readonly y: number,
+    public readonly buttons: number,
+    public readonly pointerType: 'mouse' | 'touch' | 'pen',
+  ) {
+    this.type = pointerType
+  }
+  public IsPrimaryAction(): boolean {
+    return this.button === 0
+  }
+  public IsPrimaryButton(): boolean {
+    return this.button === 0
+  }
+  public IsSecondaryButton(): boolean {
+    return this.button === 2
+  }
+  public IsMiddleButton(): boolean {
+    return this.button === 1
+  }
+  public IsTouch(): boolean {
+    return this.pointerType === 'touch'
+  }
+  public IsMouse(): boolean {
+    return this.pointerType === 'mouse'
+  }
+  public IsPen(): boolean {
+    return this.pointerType === 'pen'
+  }
+  public StopPropagation(): void {
+    this.stopped = true
+  }
+  public IsPropagationStopped(): boolean {
+    return this.stopped
+  }
+  public PreventDefault(): void {
+    this.prevented = true
+  }
+  public IsDefaultPrevented(): boolean {
+    return this.prevented
+  }
+  public Clone(): MakerPointerEvent {
+    return new Pointer(this.x, this.y, this.buttons, this.pointerType)
+  }
+}
+
 /**
  * @need verification: verification-ts-game-cases
  * @need verification: GAME_BLOCKS_TEST
  */
 export class Game {
   private static mouse(x: number, y: number, buttons: number): MakerPointerEvent {
-    return {
-      type: 'mouse',
-      pointerId: 1,
-      pointerType: 'mouse',
-      button: 0,
-      buttons,
-      x,
-      y,
-      pressure: 1,
-      isPrimary: true,
-      timestamp: 0,
-      deltaX: 0,
-      deltaY: 0,
-    }
+    return new Pointer(x, y, buttons, 'mouse')
   }
   private constructor() {}
   public static start(): void {

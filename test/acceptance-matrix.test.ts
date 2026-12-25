@@ -24,7 +24,7 @@ test('default suites, CI jobs and verification anchors agree', () => {
   assert.equal(matrix.defaultCommand, 'pnpm test')
   assert.deepEqual(expand(scripts.test), matrix.suites.map((suite) => suite.file).sort())
   for (const [job, config] of Object.entries(matrix.jobs)) {
-    const workflow = workflows[config.workflow]
+    const workflow = workflows[config.workflow as keyof typeof workflows]
     const entry = workflow.jobs[job]
     assert.equal(entry.if, 'condition' in config ? config.condition : undefined)
     const triggers = workflow.on.filter(
