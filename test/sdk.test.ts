@@ -24,6 +24,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
   mkdirSync,
 } from 'node:fs'
@@ -2101,10 +2102,39 @@ test('云端构建与提交分离，回写入口保持可用，提交不需要�
   const result = commitWorkspace(root, '云端提交')
   assert.equal(result.committed, true)
   assert.equal(result.pushed, false)
+  // eslint-disable-next-line maker-test-regex/usage -- 核对忽略清单含 .cli 整行。
+  assert.match(readFileSync(join(root, '.gitignore'), 'utf8'), /(^|\n)\/\.cli(\n|$)/)
   assert.equal(git('ls-files', '.cli'), '')
   assert.equal(git('log', '-1', '--format=%s'), '云端提交')
+  assert.equal(git('log', '-1', '--format=%an <%ae>'), 'Maker <maker@example.com>')
   assert.equal(commitWorkspace(root, '没有变化').committed, false)
   assert.equal(git('rev-list', '--count', 'HEAD'), '1')
+})
+
+/**
+ * @need verification: verification-cloud-workflow
+ */
+test('云端提交把 .cli 写入忽略清单，符号链接不入库，未配置作者时仍可提交', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-cloud-link-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-C', root, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
+  mkdirSync(join(root, 'resources/runtime/cli'), { recursive: true })
+  writeFileSync(join(root, 'resources/runtime/cli/UrhoXRuntime'), '')
+  const cli = join(root, '.cli')
+  if (process.platform === 'win32')
+    symlinkSync(join(root, 'resources/runtime/cli'), cli, 'junction')
+  else symlinkSync('../resources/runtime/cli', cli)
+  assert.equal(cloudWorkspace(root, 'linux'), true)
+  git('init', '--quiet')
+  writeFileSync(join(root, '.gitignore'), '/.cli/\n')
+  writeFileSync(join(root, 'game.ts'), 'export {}\n')
+  const result = commitWorkspace(root, '符号链接运行时')
+  assert.equal(result.committed, true)
+  assert.equal(readFileSync(join(root, '.gitignore'), 'utf8'), '/.cli\n')
+  assert.equal(git('ls-files', '.cli'), '')
+  assert.equal(git('log', '-1', '--format=%an <%ae>'), 'Maker <maker@example.com>')
+  assert.throws(() => git('config', '--local', '--get', 'user.email'))
 })
 
 test('软渲染仅有慢帧时通过，断言、资源、混合错误和超时仍失败', () => {

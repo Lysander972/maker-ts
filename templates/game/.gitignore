@@ -1,5 +1,5 @@
 node_modules/
-/.cli/
+/.cli
 .tmp/
 /_build/
 .maker/verification/

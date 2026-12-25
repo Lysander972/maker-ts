@@ -83,21 +83,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-cloud-workflow
 
-   在校验前计算编译产物路径，成功构建写回变化字段。平台打包以项目根目录定位脚本，调用官方 build，独立于本地推送流程。云端 submit 复用工作区的 Git 提交钩子，跳过远端同步。统一解析参数后按模式选择引擎，图形测试使用本次编译结果。仅将可完全归因于慢帧的失败作为性能警告。按源图、处理选项和输出摘要复用图片。以 UI 源码核对触摸与布局类型。
+   在校验前计算编译产物路径，成功构建写回变化字段。平台打包以项目根目录定位脚本，调用官方 build，独立于本地推送流程。云端 submit 复用工作区的 Git 提交钩子，跳过远端同步。Git 忽略清单收录 ``.cli`` 路径本身，不带尾部斜杠，使目录和指向平台运行时的符号链接均被忽略。本次提交命令附带作者信息，不写入仓库 Git 配置。统一解析参数后按模式选择引擎，图形测试使用本次编译结果。仅将可完全归因于慢帧的失败作为性能警告。按源图、处理选项和输出摘要复用图片。以 UI 源码核对触摸与布局类型。
 
 .. implementation:: 云端开发命令与编译产物
    :id: impl-cloud-workflow
    :status: active
    :implements: design-cloud-workflow
 
-   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。
+   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。
 
 .. verification:: 云端工作流回归
    :id: verification-cloud-workflow
    :status: active
    :implements: impl-cloud-workflow
 
-   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、指南中的环境识别与提交规则、云端提交不推送、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。
+   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、指南中的环境识别与提交规则、云端提交不推送、忽略清单含 .cli 且目录或符号链接均不入库、未配置 Git 作者时仍可提交、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry
