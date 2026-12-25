@@ -69,14 +69,14 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   Linux 游戏工作区存在 .cli/UrhoXRuntime 时采用云端流程。云端提交仅在当前仓库提交，无需推送。云端构建更新在线预览，自动让项目入口与资源目录对齐实际编译产物。使用独立 TS 验收入口截图和模拟触摸。受限网络可补装验收资源，中断后可再次执行。运行时路径错误需可定位，软渲染和无头运行中的慢帧不掩盖功能结果。帮助查询及时退出，可查版本，参数错误返回非零。仅改 TS、TSX 或升级工具时避免无关图片改动。本地离线构建和正式交付继续可用。
+   Linux 游戏工作区存在 .cli/UrhoXRuntime 时采用云端流程。游戏工作区指南应说明 maker-ts 自动适配本地和远端。在远端直接提交当前仓库，无需推送。在本地开发时提交并推送以同步远端。云端构建更新在线预览，自动让项目入口与资源目录对齐实际编译产物。使用独立 TS 验收入口截图和模拟触摸。受限网络可补装验收资源，中断后可再次执行。运行时路径错误需可定位，软渲染和无头运行中的慢帧不掩盖功能结果。帮助查询及时退出，可查版本，参数错误返回非零。仅改 TS、TSX 或升级工具时避免无关图片改动。本地离线构建和正式交付继续可用。
 
 .. interpretation:: 云端工作区的构建与验收
    :id: interpretation-cloud-workflow
    :status: active
    :implements: req-cloud-workflow, req-cli-build-1, req-case-run, req-asset-build-source, req-author-types-source
 
-   云端编译和平台打包使用一致的工程入口，开发预览不提交代码。检查与构建接受平台回写的相对入口，保留双端与子目录。图形验收独立选择测试与截图帧，保留原始报告。代理、安装锁和声明由工具维护。跨环境复用有效图片产物。
+   云端编译和平台打包使用一致的工程入口，开发预览不提交代码。游戏作者统一使用 maker-ts，由工具根据运行环境处理提交和同步。检查与构建接受平台回写的相对入口，保留双端与子目录。图形验收独立选择测试与截图帧，保留原始报告。代理、安装锁和声明由工具维护。跨环境复用有效图片产物。
 
 .. design:: 构建配置、运行模式与验收报告
    :id: design-cloud-workflow
@@ -90,14 +90,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: design-cloud-workflow
 
-   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板交付 UI 类型和命令说明。
+   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。
 
 .. verification:: 云端工作流回归
    :id: verification-cloud-workflow
    :status: active
    :implements: impl-cloud-workflow
 
-   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、云端提交不推送、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。
+   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、指南中的环境识别与提交规则、云端提交不推送、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry

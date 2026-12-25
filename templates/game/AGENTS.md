@@ -32,7 +32,10 @@
 
 ## 在云端和本地使用游戏仓库的 maker-ts
 
-Linux 项目根目录存在 `.cli/UrhoXRuntime` 时，`npx --yes=false maker-ts build` 在编译成功后调用平台 build 刷新 `dist/`。云端需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`，只在当前仓库提交，保留 Git 钩子，无需推送。
+maker-ts 自动识别并适配远端和本地开发环境。两种环境都在游戏根目录使用 `npx --yes=false maker-ts build` 构建，需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`。
+
+- **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，`build` 会调用平台构建更新 `dist/` 和在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。
+- **在本地开发**时，`build` 只生成本地编译产物。要把改动同步到远端，需要提交并推送。`maker submit` 会自动完成提交、同步、推送和远端构建，无需再手动推送。
 
 克隆后在游戏根目录执行一次。即使云端设置了 `NODE_ENV=production`，`--include=dev` 也会安装和列出开发依赖。版本由 `package-lock.json` 锁定。
 
@@ -73,12 +76,12 @@ npx --yes=false maker-ts init --create --name "<游戏名>"
 | 查看图片生成参数     | npx --yes=false maker-ts maker image generate --help                                                   |
 | 指定生成图片保存位置 | npx --yes=false maker-ts maker image generate --prompt 金币 --size 256x256 --output assets/ui/coin.png |
 | 查看反馈             | npx --yes=false maker-ts maker feedback --help                                                         |
-| 明确要求提交远端构建 | npx --yes=false maker-ts maker submit                                                                  |
+| 提交当前游戏改动     | npx --yes=false maker-ts maker submit                                                                  |
 
 服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 npx --yes=false maker-ts build 在产物区生成并修复元数据。
 
 - **素材。** 通过 npx --yes=false maker-ts maker image generate --help 等查询输入。根据授权生成素材，保留任务 ID 和返回的源路径。
-- **云服务。** 查广告配置用 `npx --yes=false maker-ts maker ads --help` 核对输入和当前项目。在本地，外层 Git 提交、`npx --yes=false maker-ts maker submit` 提交远端构建、`npx --yes=false maker-ts maker qrcode` 生成测试二维码各自独立。提交前自动自检并补齐 .meta。直接在游戏根目录按官方流程同步远端。遇到冲突时停止推送，手动解决并提交后再继续。用 `npx --yes=false maker-ts verify --built` 直接验收仓库内的构建产物。本地验收无需上传。
+- **云服务。** 查广告配置用 `npx --yes=false maker-ts maker ads --help` 核对输入和当前项目。按上面的环境说明提交。遇到合并冲突时保留现场，解决冲突并提交后再继续同步。需要测试二维码时单独运行 `npx --yes=false maker-ts maker qrcode`。用 `npx --yes=false maker-ts verify --built` 直接验收仓库内的构建产物。本地验收无需上传。
 - **交互预览。** `npx --yes=false maker-ts maker runtime status` 查当前状态，`npx --yes=false maker-ts maker runtime start` 启动。刷新会重置内存进度，仅按当前任务对活跃会话执行 `npx --yes=false maker-ts maker runtime refresh`。收到停止要求优先执行 `npx --yes=false maker-ts maker runtime stop`，保留停止状态。
 
 ## Maker 运行时约定
