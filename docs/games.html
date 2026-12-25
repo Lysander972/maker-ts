@@ -57,8 +57,7 @@
       header,
       footer,
       nav,
-      .brand,
-      .title {
+      .brand {
         display: flex;
         align-items: center;
         gap: 16px;
@@ -96,100 +95,11 @@
         letter-spacing: -1.2px;
         gap: 10px;
       }
-      .scene {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: center;
-        gap: clamp(24px, 5vw, 72px);
-        padding: 64px 0;
-      }
-      .title {
-        gap: 14px;
-      }
-      .title img {
-        width: clamp(60px, 7vw, 86px);
-        height: auto;
-      }
-      h1,
-      h2,
-      h3,
-      p,
-      figure,
-      dl,
-      dd {
+      h1 {
+        font-size: clamp(32px, 5vw, 52px);
+        line-height: 1.2;
         margin: 0;
       }
-      h1,
-      h2 {
-        line-height: 1.22;
-        letter-spacing: -0.045em;
-        text-wrap: balance;
-      }
-      h1 {
-        font-size: clamp(32px, 4.15vw, 52px);
-      }
-      h2 {
-        font-size: clamp(28px, 3.1vw, 40px);
-      }
-      .eyebrow {
-        font-size: 14px;
-        font-weight: 800;
-        color: var(--blue);
-        letter-spacing: 0.08em;
-        margin-bottom: 14px;
-      }
-      .lead {
-        font-size: clamp(20px, 2vw, 26px);
-        font-weight: 750;
-        margin: 26px 0 10px;
-        line-height: 1.5;
-      }
-      .status {
-        display: inline-block;
-        margin-top: 26px;
-        font-size: 15px;
-        background: var(--gold);
-        color: var(--navy);
-        border: 2px solid var(--edge);
-        border-radius: 24px;
-        padding: 5px 16px;
-        font-weight: 700;
-      }
-      .pair {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: clamp(10px, 2vw, 22px);
-        align-items: start;
-      }
-      figure:nth-child(2) {
-        margin-top: 32px;
-      }
-      figure img {
-        display: block;
-        width: 100%;
-        height: auto;
-        border: 3px solid var(--edge);
-        border-radius: 18px;
-        box-shadow: 0 6px 0 var(--edge);
-      }
-      figure a {
-        display: block;
-        border-radius: 18px;
-      }
-      figcaption {
-        text-align: center;
-        font-size: 14px;
-        margin-top: 12px;
-        font-weight: 650;
-      }
-      .rules {
-        border-block: 1px solid var(--line);
-      }
-      dt {
-        font-weight: 800;
-        margin-top: 20px;
-      }
-      dd,
       .source p {
         color: var(--muted);
       }
@@ -242,18 +152,6 @@
         font-size: 15px;
       }
       @media (max-width: 900px) {
-        .scene {
-          grid-template-columns: 1fr;
-          padding: 38px 0;
-          gap: 30px;
-        }
-        .pair {
-          width: min(100%, 520px);
-          margin: auto;
-        }
-        .rules .pair {
-          order: 1;
-        }
         .games {
           grid-template-columns: 1fr;
         }
@@ -276,15 +174,6 @@
         nav {
           font-size: 14px;
         }
-        .title {
-          gap: 10px;
-        }
-        .title img {
-          width: 16vw;
-        }
-        h1 {
-          font-size: 8.2vw;
-        }
         .games a {
           gap: 12px;
           padding: 16px;
@@ -292,15 +181,6 @@
         .games svg {
           width: 44px;
           height: 44px;
-        }
-        figure img {
-          border-radius: 12px;
-        }
-        figcaption {
-          font-size: 13px;
-        }
-        figure:nth-child(2) {
-          margin-top: 16px;
         }
       }
     </style>
@@ -437,10 +317,13 @@
           会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
         </p>
         <ul>
-          <li>桌面试玩用 <code>npx --yes=false maker-ts maker runtime install</code> 安装原生引擎。</li>
           <li>
-            内存验收用 <code>npx --yes=false maker-ts maker runtime install --target web</code> 安装 Web
-            引擎及验收资源。 <code>npx --yes=false maker-ts verify</code> 无需桌面引擎和项目绑定。
+            桌面试玩用 <code>npx --yes=false maker-ts maker runtime install</code> 安装原生引擎。
+          </li>
+          <li>
+            内存验收用 <code>npx --yes=false maker-ts maker runtime install --target web</code> 安装
+            Web 引擎及验收资源。
+            <code>npx --yes=false maker-ts verify</code> 无需桌面引擎和项目绑定。
           </li>
         </ul>
       </div>

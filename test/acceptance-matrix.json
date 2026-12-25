@@ -30,9 +30,7 @@
     {
       "file": "test/games.test.ts",
       "job": "check",
-      "needs": [
-        "verification-ts-game-cases"
-      ],
+      "needs": ["verification-ts-game-cases"],
       "behavior": "四款小游戏的固定局面、操作与结束判定"
     },
     {
