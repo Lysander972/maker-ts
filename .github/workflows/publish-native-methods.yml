@@ -30,7 +30,7 @@ jobs:
         working-directory: package
       - run: printf '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}\n' > .npmrc
         working-directory: package
-      - run: npm publish --access public --provenance
+      - run: npm publish --access public
         working-directory: package
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
