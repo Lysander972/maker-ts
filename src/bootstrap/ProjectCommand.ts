@@ -22,7 +22,9 @@ export class ProjectCommand {
     return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).validation(scenario)
   }
 
-  /** @throws {import('../compiler/StaticResources.ts').ResourceError} 产物写入路径无效。 */
+  /**
+   * @throws {import('../compiler/StaticResources.ts').ResourceError} 产物写入路径无效。
+   */
   public static async run(
     args: readonly string[],
     directory: string,

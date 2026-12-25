@@ -93,6 +93,10 @@ declare function NanoVG(props: MakerWidgetProps): MakerUiPage
  * @need implementation: impl-author-types
  */
 interface MakerRuntimeWidget {
+  GetAbsoluteLayout(): { x: number; y: number; w: number; h: number }
+  /** 含滚动偏移，以基础像素返回命中区域。 */
+  GetAbsoluteLayoutForHitTest(): { x: number; y: number; w: number; h: number }
+  IsVisible(): boolean
   AddChild(child: MakerRuntimeWidget): void
   ClearChildren(): void
   Destroy(): void
@@ -159,6 +163,7 @@ declare module 'maker/ui' {
     Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
     Button(this: void, props: MakerButtonProps): MakerRuntimeButton
     Init(this: void, options: { theme: string; scale?: number | ((this: void) => number) }): void
+    Layout(this: void): void
     GetScale(this: void): number
     readonly Scale: {
       readonly DEFAULT: (this: void) => number
@@ -167,6 +172,12 @@ declare module 'maker/ui' {
       readonly DESIGN_RESOLUTION: (this: void, w: number, h: number) => (this: void) => number
       readonly DESIGN_SHORT_SIDE: (this: void, shortSide: number) => (this: void) => number
     }
+    /** 命中测试使用基础像素，触摸输入使用屏幕像素。 */
+    FindWidgetAt(this: void, x: number, y: number): MakerRuntimeWidget | undefined
+    HandleTouchBegin(this: void, touchId: number, x: number, y: number, pressure?: number): void
+    HandleTouchMove(this: void, touchId: number, x: number, y: number, pressure?: number): void
+    HandleTouchEnd(this: void, touchId: number, x: number, y: number): void
+    HandleTouchCancel(this: void, touchId: number): void
     HandlePointerDown(this: void, event: MakerPointerEvent): void
     HandlePointerMove(this: void, event: MakerPointerEvent): void
     HandlePointerUp(this: void, event: MakerPointerEvent): void

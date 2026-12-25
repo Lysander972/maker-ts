@@ -20,6 +20,7 @@ export interface ValidationOptions {
   network?: boolean
   runtime?: string
   screenshot_frame?: string
+  case_root?: string
   width?: string
   height?: string
 }
@@ -149,6 +150,10 @@ interface MakerLibrary {
   }
   validationResources(project: string, web: string): string
   previewSession(project: string): { target?: string }
+  buildPreview(
+    target: string,
+    options: { scriptsPath: string; entry?: string; entryClient?: string; entryServer?: string },
+  ): Promise<unknown>
   runSkillValidation(
     target: string,
     options: ValidationOptions,

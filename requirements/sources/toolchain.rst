@@ -41,7 +41,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-cli-build-1
 
-   远端 Agent 能在同一仓库安装工作区开发依赖、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置由作者直接编辑，构建保持原文。
+   远端 Agent 能在同一仓库安装工作区开发依赖、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。工具自动对齐入口和资源目录与实际编译产物，保留其他作者配置。
 
 .. design:: 工作区根目录与运行包边界
    :id: design-build-artifact-agents
@@ -55,7 +55,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: design-build-artifact-agents
 
-   MakerConfiguration 读取 JSON，AuthorProject 约束输入，按目录名跳过依赖目录、构建产物区、隐藏工具目录与隐藏文件。BuildCommand 写入脚本和处理后的资源。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
+   MakerConfiguration 读取 JSON 参与构建分析。AuthorProject 约束输入，按目录名跳过依赖目录、构建产物区、隐藏工具目录与隐藏文件。BuildCommand 写入脚本和处理后的资源，按编译时使用的配置写回入口和资源目录。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
 
 .. verification:: 验证统一工作区
    :id: verification-build-artifact-agents
@@ -63,6 +63,41 @@ maker-ts 工具链需求基线
    :implements: impl-build-artifact-agents
 
    验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对隐藏配置、tsconfig、Maker .luarc.json、依赖目录与构建产物区中的 json、png 不报告 MKASSET，根目录误放的资产仍报告。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。
+
+.. source:: 云端开发与本地开发共用工作流
+   :id: req-cloud-workflow
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   Linux 游戏工作区存在 .cli/UrhoXRuntime 时采用云端流程。云端提交仅在当前仓库提交，无需推送。云端构建更新在线预览，自动让项目入口与资源目录对齐实际编译产物。使用独立 TS 验收入口截图和模拟触摸。受限网络可补装验收资源，中断后可再次执行。运行时路径错误需可定位，软渲染和无头运行中的慢帧不掩盖功能结果。帮助查询及时退出，可查版本，参数错误返回非零。仅改 TS、TSX 或升级工具时避免无关图片改动。本地离线构建和正式交付继续可用。
+
+.. interpretation:: 云端工作区的构建与验收
+   :id: interpretation-cloud-workflow
+   :status: active
+   :implements: req-cloud-workflow, req-cli-build-1, req-case-run, req-asset-build-source, req-author-types-source
+
+   云端编译和平台打包使用一致的工程入口，开发预览不提交代码。检查与构建接受平台回写的相对入口，保留双端与子目录。图形验收独立选择测试与截图帧，保留原始报告。代理、安装锁和声明由工具维护。跨环境复用有效图片产物。
+
+.. design:: 构建配置、运行模式与验收报告
+   :id: design-cloud-workflow
+   :status: approved
+   :implements: interpretation-cloud-workflow
+
+   在校验前计算编译产物路径，成功构建写回变化字段。平台打包以项目根目录定位脚本，调用官方 build，独立于本地推送流程。云端 submit 复用工作区的 Git 提交钩子，跳过远端同步。统一解析参数后按模式选择引擎，图形测试使用本次编译结果。仅将可完全归因于慢帧的失败作为性能警告。按源图、处理选项和输出摘要复用图片。以 UI 源码核对触摸与布局类型。
+
+.. implementation:: 云端开发命令与编译产物
+   :id: impl-cloud-workflow
+   :status: active
+   :implements: design-cloud-workflow
+
+   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板交付 UI 类型和命令说明。
+
+.. verification:: 云端工作流回归
+   :id: verification-cloud-workflow
+   :status: active
+   :implements: impl-cloud-workflow
+
+   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、云端提交不推送、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry

@@ -86,13 +86,17 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 在游戏仓库根目录运行命令。游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。将 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 一起提交，远端可直接运行。已安装引擎时可用 `npx --yes=false maker-ts verify --built` 直接验收这些文件。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。检查与构建自动对齐入口和资源目录。构建成功时将 `entry`、`entry@client`、`entry@server` 指向 `build-artifacts/scripts/` 下的实际脚本，将 `build.asset_dirs` 和已有平台覆盖项指向 `../build-artifacts/assets` 与 `../build-artifacts/scripts`，保留其余配置。将 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 一起提交，远端可直接运行。已安装引擎时可用 `npx --yes=false maker-ts verify --built` 直接验收这些文件。
 
 本库命令在工作区根目录执行，例如 `npx --yes=false maker-ts build`。选用的官方能力使用 `npx --yes=false maker-ts maker`，例如 `npx --yes=false maker-ts maker runtime install`。
 
-例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `npx --yes=false maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `npx --yes=false maker-ts preview` 从游戏入口启动并截图。
+例如，AI 在 `test/purchase.ts` 里检查扣款后的余额，通过后输出 `PASS_purchase`。用 `npx --yes=false maker-ts verify --case purchase --expect PASS_purchase` 在内存中运行这条测试，再用 `npx --yes=false maker-ts preview --mode both --case purchase --screenshot-frame 40` 截取测试触发购买后的画面。
 
 本地构建可离线完成。图形预览使用原生引擎读取编译目录，内存验收使用 Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
+
+Linux 项目根目录存在 `.cli/UrhoXRuntime` 时，`npx --yes=false maker-ts build` 在编译成功后调用平台 build 刷新 `dist/`。云端需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`，只在当前仓库提交，保留 Git 钩子，无需推送。
+
+将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
 
 ## 绑定 TapTap Maker 项目
 

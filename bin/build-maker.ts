@@ -122,6 +122,11 @@ const patches: [string, string, string][] = [
         return {install_state:"missing"};
       }`,
   ],
+  [
+    'async function withWebRuntimeFileLock(action){',
+    'async function withWebRuntimeInstallLock(action)',
+    'async function withWebRuntimeFileLock(action){return webInstall(path40.join(webRuntimeDirectory(),"installation.lock"),action,claimRecoveryMutex,processPresence)}',
+  ],
   // 无头运行需要 Autoload 中的 UI 库。复用官方安装器的下载、摘要校验及解压流程。
   [
     'let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);',
@@ -558,6 +563,14 @@ const workspacePaths: [string, string][] = [
     'args=[runtimeEntry,"-tapcode_dir="+source2]',
     'args=[runtimeEntry.slice("build-artifacts/scripts/".length),"-tapcode_dir="+source2+"/build-artifacts"]',
   ],
+  [
+    'scriptOption(project,options3,"entry")??projectEntry(project)',
+    'scriptOption(options3.case_root??project,options3,"entry")??projectEntry(project)',
+  ],
+  [
+    'let source2=project,runtimeEntry=entry;',
+    'let source2=options3.case_root??project,runtimeEntry=entry;',
+  ],
   ['path34.join(project,"scripts",name)', 'path34.join(project,"build-artifacts/scripts",name)'],
   ['path35.join(project,"scripts")', 'path35.join(project,"build-artifacts/scripts")'],
   ['path35.join(scripts,entry)', 'path35.join(project,entry)'],
@@ -576,7 +589,7 @@ for (const [sourcePath, outputPath] of workspacePaths) {
   code = code.replace(sourcePath, outputPath)
 }
 code +=
-  '\nimport {workspaceWebFiles,workspacePlayer,installValidationResources,validationResourcesReady} from "./maker-web.ts";\n'
+  '\nimport {webInstall} from "./web-install.ts";\nimport {workspaceWebFiles,workspacePlayer,installValidationResources,validationResourcesReady} from "./maker-web.ts";\n'
 code += `
 function nativeValidationResources(project){
   const executable=previewInstallation(project).executable;
@@ -823,6 +836,7 @@ code += [
   'export {prepareWorkspaceArgs,saveWorkspaceResult};',
   'export {getCloudGitStatus,getCloudGitDiff,commitCloudGit};',
   'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
+  'export function buildPreview(target,options){return withProxy(remoteProxyManager=>runRemoteBuildCurrentDirectory({...options,remoteProxyManager},target))}',
   'function workspaceTool(name,input,destination){return withProxy(manager=>invokeMaker(name,input,manager,destination))}',
   'function invokeLocal(request,write){const [command,action]=request.command;if(command==="apps")return runApps(request,{write});if(command==="logs"&&action==="watch")return runLogsWatch(request,{write});if(command==="canvas"&&action==="audio-characters")return write(queryCharacters(request.options.target_dir,request.options.q,request.options.with_lines));throw new Error("未公开的 Maker 操作")}',
   'export {submitWorkspace,invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',

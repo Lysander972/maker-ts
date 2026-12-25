@@ -7,3 +7,5 @@
     npx --yes=false maker-ts verify --case purchase --expect <成功标记> --json
 
 --case purchase 选择 test/purchase.ts 的 Game.start()，省略时使用正式入口。--scenario 只标记报告。每次运行独立编译到内存并使用独立存档。stdout 返回结果，stderr 输出日志和 TS 位置。用 --frames 指定帧数，默认 120 帧。多场景可并发。需要截图时单独使用[图形预览](preview.md)。
+
+Web 安装使用 HTTP_PROXY、HTTPS_PROXY 和 NO_PROXY。通常省略 --runtime 自动查找完整资源。显式指定的文件所在目录需同时包含 Autoload 的三个资源包和 Res/Fonts/MiSans-Regular.ttf。仅由慢帧引起的无头或 Linux 软渲染失败记录为性能警告，断言或其他错误仍会失败。

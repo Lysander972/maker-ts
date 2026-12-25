@@ -48,6 +48,10 @@ Linux 图形预览优先使用 `--runtime` 指定的文件，默认检查游戏�
 - `npm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
 - 已有游戏接入新版模板时，保留 `requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `requirements/ubproject.toml`，将 `/_build/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci --include=dev` 安装。
 
+Linux 项目根目录存在 `.cli/UrhoXRuntime` 时，`npx --yes=false maker-ts build` 在编译成功后调用平台 build 刷新 `dist/`。云端需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`，只在当前仓库提交，保留 Git 钩子，无需推送。
+
+将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
+
 ## 绑定 TapTap Maker 项目
 
 在游戏仓库根目录 `Game/` 操作。新目录先按上面的步骤创建游戏。本地检查、构建和试玩可以先做，使用云服务时再绑定。
@@ -81,7 +85,7 @@ npx --yes=false maker-ts maker doctor
 
 游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。入口写成 `build-artifacts/scripts/main.lua`，双入口的 `entry@client` 和 `entry@server` 也必须指向该目录。构建保留 JSON 原文。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。检查与构建自动对齐入口和资源目录。构建成功时将 `entry`、`entry@client`、`entry@server` 指向 `build-artifacts/scripts/` 下的实际脚本，将 `build.asset_dirs` 和已有平台覆盖项指向 `../build-artifacts/assets` 与 `../build-artifacts/scripts`，保留其余配置。
 
 | 编辑位置                  | 用途                                                                       |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -122,23 +126,25 @@ UI 唯一编辑路径为 `src/**/*.tsx` → `npx --yes=false maker-ts build` →
 
 `verify`、`preview` 和交互预览在本次调用中自动映射可定位的 Lua 帧。直接使用输出中的 TS 位置，例如 `src/board.ts:47:12 [scripts/board.lua:331:11]`。引擎帧和没有对应源码的帧保持原样。
 
-| 命令                               | 默认行为和结果                                                                                                                                 |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npx --yes=false maker-ts verify`  | 内存编译和无头验证，默认运行 120 帧。省略 `--case` 时使用正式游戏入口。                                                                        |
-| `npx --yes=false maker-ts preview` | 默认原生图形预览，截图帧加 80 帧。联网或服务端工程在预览时加 `--network`，为本次运行分配测试服务。`--mode validate` 或 `--case` 选择内存验收。 |
+| 命令                               | 默认行为和结果                                                                                                                                                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx --yes=false maker-ts verify`  | 内存编译和无头验证，默认运行 120 帧。省略 `--case` 时使用正式游戏入口。                                                                                                   |
+| `npx --yes=false maker-ts preview` | 默认原生图形预览，截图帧加 80 帧。联网或服务端工程在预览时加 `--network`，为本次运行分配测试服务。`--mode both --case buy` 截取测试画面，`--mode validate` 选择内存验收。 |
+
+仅指定 `--case` 默认内存验收，追加 `--screenshot-frame` 启用图形预览。查看工具版本用 `npx --yes=false maker-ts --version`。
 
 用 `--case buy` 执行 `test/buy.ts` 导出的 `Game.start()`。支持子目录。每个实例独立编译、读写内存存档并收集断言。用 `--frames` 设置帧数，`--scenario` 只命名报告。可重复给出 `--expect`，要求每条 INFO 消息完全匹配。宽高各为 100 至 4096 的整数。
 
-内存验收使用 Node 24、Maker Web Runtime 的单线程 WebAssembly 引擎和验收资源包。`--runtime` 指定资源包所在安装目录中的可执行文件。stdout 返回结果，`--json` 返回一份 JSON，stderr 输出该实例的日志与映射后的错误。编译失败、运行失败和缺少断言都返回非零退出码。持久化由调用者重定向输出。
+内存验收使用 Node 24、Maker Web Runtime 的单线程 WebAssembly 引擎和验收资源包。`--runtime` 指定资源包所在安装目录中的可执行文件。stdout 返回结果，`--json` 返回一份 JSON，stderr 输出该实例的日志与映射后的错误。参数错误返回 2，编译或验收失败返回 1，成功返回 0。Web 无头验收和 Linux 软渲染仅有慢帧时记录性能警告，原始引擎报告保留在结果中。持久化由调用者重定向输出。
 
 ```powershell
 npx --yes=false maker-ts verify --scenario start --expect READY --expect MENU_VISIBLE
 npx --yes=false maker-ts verify --case buy --expect PASS_buy --json
 npx --yes=false maker-ts verify --case sell --frames 120 --expect PASS_sell
-npx --yes=false maker-ts preview --width 1280 --height 720 --screenshot-frame 90
+npx --yes=false maker-ts preview --mode both --case buy --width 1280 --height 720 --screenshot-frame 90
 ```
 
-图形预览从 `src/main.ts` 启动，使用 `npx --yes=false maker-ts preview --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
+图形预览默认启动项目入口，用 `--case buy` 选择 `test/buy.ts`，使用 `npx --yes=false maker-ts preview --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
 
 | 文件                             | 用途                                                                                                                                |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

@@ -79,6 +79,7 @@
       "file": "test/sdk.test.ts",
       "job": "check",
       "needs": [
+        "verification-cloud-workflow",
         "verification-sdk-init-maker",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
@@ -128,6 +129,7 @@
       "file": "test/author-flow.test.ts",
       "job": "maker-runtime",
       "needs": [
+        "verification-cloud-workflow",
         "verification-build-artifact-agents",
         "verification-author-types",
         "verification-author-flow",

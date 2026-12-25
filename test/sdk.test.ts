@@ -5,6 +5,9 @@ import {
 } from '../templates/game/.maker/services.ts'
 import { parseOptions } from '../templates/game/.maker/options.ts'
 import { serviceReceipt } from '../templates/game/.maker/receipts.ts'
+import { cloudWorkspace, commitWorkspace, refreshPreview } from '../bin/cloud.ts'
+import { assessReport, reportSchema, runtimeOptions } from '../bin/runtime-options.ts'
+import { webInstall } from '../bin/web-install.ts'
 import { resourceUuid } from '../bin/maker-meta.ts'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { MakerProject } from '../templates/game/.maker/initialize.ts'
@@ -2053,4 +2056,150 @@ test('zero argument init creates one repository, checks game sources and regener
     assert.equal(SdkSource.read(join(cwd, path)), files.get(path)!, path)
   run('git', 'diff', '--exit-code', '--', '.maker/types', 'docs')
   assert.deepEqual(readdirSync(join(cwd, '.maker/sdk')).sort(), ['src'])
+})
+
+/**
+ * @need verification: verification-cloud-workflow
+ */
+test('云端构建与提交分离，回写入口保持可用，提交不需要远端', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-cloud-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  AuthorWorkspace.configuration(root)
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-C', root, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
+  assert.equal(cloudWorkspace(root, 'linux'), false)
+  mkdirSync(join(root, '.cli'))
+  writeFileSync(join(root, '.cli/UrhoXRuntime'), '')
+  assert.equal(cloudWorkspace(root, 'linux'), true)
+  assert.equal(cloudWorkspace(root, 'win32'), false)
+  const file = join(root, '.project/project.json')
+  const project = JSON.parse(readFileSync(file, 'utf8'))
+  const entry = 'build-artifacts/scripts/main.lua'
+  await refreshPreview(root, async (target, options) => {
+    assert.equal(target, root)
+    assert.deepEqual(options, { entry, scriptsPath: '.' })
+    writeFileSync(file, JSON.stringify({ ...project, entry: 'main.lua' }))
+    mkdirSync(join(root, 'dist'))
+    writeFileSync(join(root, 'dist/latest.json'), '{}')
+  })
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).entry, entry)
+  await assert.rejects(
+    refreshPreview(root, async () => {
+      writeFileSync(file, JSON.stringify({ ...project, entry: 'main.lua' }))
+      throw new Error('平台打包失败')
+    }),
+    { message: '平台打包失败' },
+  )
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).entry, entry)
+  git('init', '--quiet')
+  git('config', 'user.name', 'Maker')
+  git('config', 'user.email', 'maker@example.com')
+  writeFileSync(join(root, '.gitignore'), 'dist/\n')
+  const result = commitWorkspace(root, '云端提交')
+  assert.equal(result.committed, true)
+  assert.equal(result.pushed, false)
+  assert.equal(git('ls-files', '.cli'), '')
+  assert.equal(git('log', '-1', '--format=%s'), '云端提交')
+  assert.equal(commitWorkspace(root, '没有变化').committed, false)
+  assert.equal(git('rev-list', '--count', 'HEAD'), '1')
+})
+
+test('软渲染仅有慢帧时通过，断言、资源、混合错误和超时仍失败', () => {
+  const report = reportSchema.parse({
+    result: 'FAIL',
+    frames_completed: 120,
+    phases: {
+      run: {
+        result: 'FAIL',
+        errors: [
+          {
+            category: 'engine',
+            frame: 11,
+            message: 'Frame time spike: 139.971ms (threshold: 100ms)',
+          },
+        ],
+      },
+    },
+    summary: { engine_errors: 1, resource_errors: 0, lua_errors: 0, js_errors: 0, total_errors: 1 },
+    missing_resources: [],
+  })
+  const judgment = assessReport(report, 120, true)
+  assert.equal(judgment.passed, true)
+  assert.equal(judgment.warnings.length, 1)
+  assert.equal(report.result, 'FAIL')
+  assert.equal(assessReport(report, 120, false).passed, false)
+  for (const extra of [
+    { result: 'TIMEOUT' },
+    { test_result: 'FAILED' },
+    { frames_completed: 105 },
+    { missing_resources: ['a.png'] },
+    { summary: { ...report.summary, lua_errors: 1, total_errors: 2 } },
+    { summary: { ...report.summary, engine_errors: 2, total_errors: 2 } },
+  ])
+    assert.equal(assessReport({ ...report, ...extra }, 120, true).passed, false)
+})
+
+test('Web 安装锁仅回收已退出进程，失败后释放锁', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-install-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const lock = join(root, 'installation.lock')
+  let releases = 0
+  const claim = async () => async () => {
+    releases++
+  }
+  writeFileSync(lock, '{"pid":123}')
+  await assert.rejects(
+    webInstall(
+      lock,
+      async () => assert.fail(),
+      claim,
+      () => 'alive',
+    ),
+    { message: 'Web 引擎安装正在进行，锁文件 ' + lock },
+  )
+  assert.equal(readFileSync(lock, 'utf8'), '{"pid":123}')
+  await assert.rejects(
+    webInstall(
+      lock,
+      async () => {
+        assert.equal(JSON.parse(readFileSync(lock, 'utf8')).pid, process.pid)
+        throw new Error('中断')
+      },
+      claim,
+      () => 'missing',
+    ),
+    { message: '中断' },
+  )
+  assert.equal(existsSync(lock), false)
+  assert.equal(releases, 2)
+})
+
+test('CLI 帮助和版本正常退出，非法验收参数返回 2', () => {
+  const invoke = (...args: string[]) =>
+    spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+      windowsHide: true,
+      encoding: 'utf8',
+      timeout: 15000,
+    })
+  const help = invoke('maker', 'submit', '--help')
+  assert.equal(help.status, 0, help.stderr)
+  assert.ok(help.stdout.includes('--message'))
+  const version = invoke('--version')
+  assert.equal(version.status, 0)
+  assert.equal(version.stdout.trim(), JSON.parse(readFileSync('package.json', 'utf8')).version)
+  for (const args of [
+    ['preview', '--mode', 'validate', '--screenshot-frame', '40'],
+    ['verify', '--runtime', resolve('package.json')],
+    ['preview', '--bad-option'],
+  ]) {
+    const response = invoke(...args, '--json')
+    assert.equal(response.status, 2, response.stderr)
+    assert.equal(JSON.parse(response.stdout).ok, false)
+    if (args.includes('--runtime')) assert.ok(response.stderr.includes('MiSans-Regular.ttf'))
+  }
+  assert.equal(
+    runtimeOptions('preview', ['--case=sdk.test', '--screenshot-frame', '40']).mode,
+    'both',
+  )
+  assert.equal(runtimeOptions('preview', ['--case', 'sdk.test']).mode, 'validate')
 })

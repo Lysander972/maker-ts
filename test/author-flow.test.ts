@@ -391,6 +391,79 @@ test('同一工作区并发验收分离入口、日志与断言', async (t) => {
 })
 
 /**
+ * @need verification: verification-cloud-workflow
+ */
+test('独立验收入口触摸按钮并在指定帧截图', async (t) => {
+  const { cwd, command, read } = AuthorFlow.create(t)
+  cpSync(join(cwd, '.maker/examples/store/src'), join(cwd, 'src'), { recursive: true })
+  cpSync(join(cwd, '.maker/examples/store/assets'), join(cwd, 'assets'), { recursive: true })
+  const project = read('.project/project.json')
+  writeFileSync(
+    join(cwd, 'test/settings-debug.ts'),
+    `import { UI } from 'maker/ui'
+import { log, LOG_INFO } from 'maker'
+import Shop from '../src/shop'
+export class Game {
+ public static start():void {
+   UI.Init({theme:'default-dark',scale:1.25})
+   const page=UI.LoadJSON(Shop,{purchase:(sender,event)=>{
+     if(event?.IsPrimaryAction()){
+       sender.SetText('Settings open')
+       log.Write(LOG_INFO,'PASS_touch')
+     }
+   }})
+   UI.SetRoot(page.GetRoot())
+   UI.Layout()
+   const button=page.Find('buy')
+   const rect=button.GetAbsoluteLayoutForHitTest()
+   const x=rect.x+rect.w/2
+   const y=rect.y+rect.h/2
+   if(!button.IsVisible()||button.GetAbsoluteLayout().w<=0||UI.FindWidgetAt(x,y)!==button)return
+   const scale=UI.GetScale()
+   UI.HandleTouchBegin(1,x*scale,y*scale)
+   UI.HandleTouchEnd(1,x*scale,y*scale)
+ }
+}`,
+  )
+  const output = command([
+    'preview',
+    '--mode',
+    'both',
+    '--scenario',
+    'settings-debug',
+    '--case',
+    'settings-debug',
+    '--width',
+    '390',
+    '--height',
+    '844',
+    '--screenshot-frame',
+    '40',
+    '--expect',
+    'PASS_touch',
+    '--json',
+  ])
+  const evidence = JSON.parse(
+    output
+      .trim()
+      .split('\n')
+      .find((line) => line.startsWith('{"ok":'))!,
+  )
+  assert.equal(evidence.ok, true)
+  assert.equal(evidence.entry, 'build-artifacts/scripts/test/settings-debug.lua')
+  assert.equal(evidence.screenshotFrame, 40)
+  assert.equal(evidence.screenshots.length, 1)
+  const image = readFileSync(join(evidence.destination, evidence.screenshots[0]))
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [390, 844])
+  assert.equal(read('.project/project.json'), project)
+  assert.equal(existsSync(join(cwd, 'build-artifacts/scripts/test')), false)
+  assert.equal(
+    readdirSync(join(cwd, '.maker/verification')).some((name) => name.startsWith('case-')),
+    false,
+  )
+})
+
+/**
  * @need verification: verification-ts-game-cases
  */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {

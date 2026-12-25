@@ -233,8 +233,27 @@ export class StaticResources {
       !['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.cjs', '.mjs', '.lua'].includes(extension)
     )
   }
+  /**
+   * @need implementation: impl-cloud-workflow
+   */
+  private synchronizeUi(types: string, persist: boolean): void {
+    for (const name of ['maker-ui.d.ts', 'ui/Events.d.ts']) {
+      const file: string = resolve(types, name)
+      if (!existsSync(file)) continue
+      const template: URL = new URL('../../templates/game/.maker/types/' + name, import.meta.url)
+      const content: string = readFileSync(template, 'utf8').replaceAll('\r\n', '\n')
+      if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === content) continue
+      if (persist) BuildOutput.writeChanged(file, Buffer.from(content))
+      else
+        this.project.virtualSources.set(
+          file,
+          ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true),
+        )
+    }
+  }
   public synchronize(persist: boolean = true): void {
     const types: string = resolve(this.root, '.maker/types')
+    this.synchronizeUi(types, persist)
     const lines: string[] = ["declare module 'maker/assets' {", '  export const assets: {']
     lines.push(...this.declarations, '  }', '}')
     this.nodes.clear()

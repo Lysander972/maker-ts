@@ -4,7 +4,7 @@
 
     npx --yes=false maker-ts preview --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60
 
-图形预览从 src/main.ts 启动。--case 会切换到内存验收，--scenario 只标记报告。要看购买后、暂停或失败状态，先让游戏在指定帧前触发对应动作。画面变化时用 320×568 或目标横屏复查。检查输出路径下的 maker-evidence.json，逐个读取 screenshots 的相对路径。核对视口、帧、场景与预期状态，报告实际截图路径。
+使用 --mode both --case purchase --screenshot-frame 40 可从 test/purchase.ts 启动并截图。--scenario 只标记报告。UI.Layout() 后用 GetAbsoluteLayoutForHitTest() 取中心点，以基础像素调用 UI.FindWidgetAt，乘 UI.GetScale() 后传给 UI.HandleTouchBegin 和 UI.HandleTouchEnd，按下和抬起使用同一触点编号。画面变化时用 320×568 或目标横屏复查。检查输出路径下的 maker-evidence.json，逐个读取 screenshots 的相对路径。核对视口、帧、场景与预期状态，报告实际截图路径。
 
 联网或服务端工程在图形预览命令中加 --network，为本次运行分配测试服务。单机工程无需此选项。
 

@@ -30,6 +30,7 @@ export interface ValidationBuild {
   readonly files: ReadonlyMap<string, Uint8Array>
   readonly sourceMaps: ReadonlyMap<string, string>
   readonly tests: readonly string[]
+  readonly inputs: ReadonlyMap<string, string>
 }
 export interface SourceMapReceiver {
   receive(maps: ReadonlyMap<string, string>): void
@@ -154,10 +155,12 @@ export class BuildCommand {
       const input: string = resolve(this.projectRoot, '.project', voice)
       if (existsSync(input)) files.set('.project/' + voice, readFileSync(input))
     }
+    const inputs: Map<string, string> = new Map()
     for (const [source, target] of resources.build.outputs) {
       const encoded: Option.Option<Buffer> = Option.fromUndefinedOr(
         resources.build.buffers.get(source),
       )
+      if (Option.isNone(encoded)) inputs.set('assets/' + target, resources.build.input(source))
       files.set(
         'assets/' + target,
         Option.isSome(encoded) ? encoded.value : readFileSync(resources.build.input(source)),
@@ -168,7 +171,7 @@ export class BuildCommand {
       .map((source: ts.SourceFile): string => resolve(source.fileName))
       .filter((file: string): boolean => !project.outside(directory, file))
       .sort()
-    return { files, sourceMaps: result.sourceMaps, tests }
+    return { files, sourceMaps: result.sourceMaps, tests, inputs }
   }
   public sourceMaps(): ReadonlyMap<string, string> {
     const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze('', false)
@@ -233,7 +236,9 @@ export class BuildCommand {
         '工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + paths.sort().join('\n'),
       )
   }
-  /** @throws {ResourceError} 构建产物路径越界。 */
+  /**
+   * @throws {ResourceError} 构建产物路径越界。
+   */
   public async run(
     args: readonly string[],
     receive: Option.Option<SourceMapReceiver> = Option.none(),
@@ -268,6 +273,7 @@ export class BuildCommand {
     this.scanScripts(project)
     this.write(resources, result, layouts, ui)
     if (Option.isSome(receive)) receive.value.receive(result.sourceMaps)
+    resources.configuration.writeChanges()
     return 0
   }
   private async encode(resources: StaticResources): Promise<boolean> {

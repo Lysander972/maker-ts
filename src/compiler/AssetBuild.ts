@@ -8,6 +8,16 @@ import { BuildOutput } from './BuildOutput.ts'
 import type { AssetOptions, ImageFile, ImageSettings } from './AssetOptions.d.ts'
 import { AssetDependencies } from './AssetDependencies.ts'
 
+interface ImageRecord {
+  readonly source: string
+  readonly target: string
+  readonly inputHash: string
+  readonly outputHash: string
+  readonly format: string
+  readonly quality: number
+  readonly compressed: boolean
+}
+
 interface AssetEntry {
   readonly source: string
   readonly target: string
@@ -34,6 +44,7 @@ interface AssetMapping {
 
 /**
  * @need implementation: impl-asset-build
+ * @need implementation: impl-cloud-workflow
  */
 export class AssetBuild {
   private readonly config: AssetOptions
@@ -43,6 +54,10 @@ export class AssetBuild {
   private readonly encodings: Map<string, ImageSettings> = new Map()
   private readonly encoded: Map<string, string> = new Map()
   public readonly buffers: Map<string, Buffer> = new Map()
+  private readonly imageLock: string
+  private readonly builtAssets: string
+  private readonly imagesBuilt: ImageRecord[] = []
+  private readonly previous: Map<string, ImageRecord> = new Map()
   private readonly cache: string
   private readonly report: string
   private readonly directory: string
@@ -61,6 +76,8 @@ export class AssetBuild {
     const config: AssetOptions = AssetConfig.read(root)
     this.config = { ...config, prune: { ...config.prune, keep: [...config.prune.keep, ...keep] } }
     this.directory = resolve(root, 'assets')
+    this.imageLock = resolve(root, '.maker/image-lock.json')
+    this.builtAssets = resolve(root, 'build-artifacts/assets')
     this.cache = resolve(root, '.maker/asset-cache')
     this.report = resolve(root, '.maker/asset-report.json')
     this.dependencies = new AssetDependencies(this.directory, paths)
@@ -136,6 +153,29 @@ export class AssetBuild {
     else image.jpeg({ quality })
     return image.toBuffer()
   }
+  private static digest(bytes: Buffer): string {
+    return createHash('sha256').update(bytes).digest('hex')
+  }
+  private reuse(file: string, settings: ImageSettings, inputHash: string): boolean {
+    const record: Option.Option<ImageRecord> = Option.fromUndefinedOr(this.previous.get(file))
+    if (Option.isNone(record)) return false
+    const found: ImageRecord = record.value
+    const target: string = found.compressed ? this.target(file) : file
+    if (
+      found.inputHash !== inputHash ||
+      found.format !== settings.format ||
+      found.quality !== settings.quality ||
+      found.target !== target
+    )
+      return false
+    const path: string = resolve(this.builtAssets, target)
+    if (!existsSync(path) || AssetBuild.digest(readFileSync(path)) !== found.outputHash)
+      return false
+    this.targets.set(file, target)
+    if (found.compressed) this.encoded.set(file, path)
+    this.imagesBuilt.push(found)
+    return true
+  }
   private async encodeFile(
     file: string,
     settings: ImageSettings,
@@ -143,6 +183,27 @@ export class AssetBuild {
     persist: boolean,
   ): Promise<void> {
     const original: Buffer = readFileSync(resolve(this.directory, file))
+    const inputHash: string = AssetBuild.digest(original)
+    if (this.reuse(file, settings, inputHash)) return
+    await this.encodeImage(file, settings, sharp, persist, original)
+    if (persist)
+      this.imagesBuilt.push({
+        source: file,
+        target: this.target(file),
+        inputHash,
+        outputHash: AssetBuild.digest(readFileSync(this.input(file))),
+        format: settings.format,
+        quality: settings.quality,
+        compressed: this.encoded.has(file),
+      })
+  }
+  private async encodeImage(
+    file: string,
+    settings: ImageSettings,
+    sharp: typeof import('sharp').default,
+    persist: boolean,
+    original: Buffer,
+  ): Promise<void> {
     const target: string = this.target(file)
     const suffix: string = posix.extname(target).toLowerCase()
     const key: string = createHash('sha256')
@@ -174,6 +235,22 @@ export class AssetBuild {
   /** @throws {AssetError} 编码错误标明源图，避免写入不完整的构建结果。 */
   public async encode(persist: boolean = true): Promise<void> {
     if (this.encodings.size === 0) return
+    if (existsSync(this.imageLock)) {
+      const records: ImageRecord[] = z
+        .array(
+          z.object({
+            source: z.string(),
+            target: z.string(),
+            inputHash: z.string(),
+            outputHash: z.string(),
+            format: z.string(),
+            quality: z.number(),
+            compressed: z.boolean(),
+          }),
+        )
+        .parse(JSON.parse(readFileSync(this.imageLock, 'utf8')))
+      for (const item of records) this.previous.set(item.source, item)
+    }
     const { default: sharp }: typeof import('sharp') = await import('sharp')
     if (persist) mkdirSync(this.cache, { recursive: true })
     for (const [file, settings] of this.encodings) {
@@ -189,6 +266,15 @@ export class AssetBuild {
   }
   /** @fallback 已裁剪的文件没有输出路径，以空串记录。 */
   public summarize(): void {
+    if (this.imagesBuilt.length > 0 || existsSync(this.imageLock)) {
+      this.imagesBuilt.sort((a: ImageRecord, b: ImageRecord): number =>
+        a.source < b.source ? -1 : a.source > b.source ? 1 : 0,
+      )
+      BuildOutput.writeChanged(
+        this.imageLock,
+        Buffer.from(JSON.stringify(this.imagesBuilt, null, 2) + '\n'),
+      )
+    }
     const files: AssetEntry[] = []
     let inputBytes: number = 0
     let prunedBytes: number = 0

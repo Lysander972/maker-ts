@@ -5,6 +5,9 @@
  * @need implementation: impl-maker-command-selection
  * @need implementation: impl-maker-workspace-commands
  */
+import project from '../package.json' with { type: 'json' }
+import { cloudWorkspace, refreshPreview } from './cloud.ts'
+import { runtimeOptions, type RuntimeOptions } from './runtime-options.ts'
 import { existsSync } from 'node:fs'
 import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
@@ -19,18 +22,10 @@ import { resolve } from 'node:path'
 
 import { environment } from '../templates/game/.maker/environment.ts'
 
-function validationRequest(args: string[]) {
-  return (
-    args[0] === 'verify' ||
-    (args[0] === 'preview' &&
-      (args.includes('--case') ||
-        args.includes('--mode=validate') ||
-        args.some((a) => a.startsWith('--case=')) ||
-        args[args.indexOf('--mode') + 1] === 'validate'))
-  )
-}
-if (!process.versions.bun) {
-  if (validationRequest(process.argv.slice(2))) environment.useMemoryCache()
+const argv = process.argv.slice(2)
+const help = argv.includes('--help') || argv.includes('-h') || argv[0] === 'help'
+if (!process.versions.bun && !help && argv.length && argv[0] !== '--version') {
+  if (argv[0] === 'verify' || argv[0] === 'preview') environment.useMemoryCache()
   ;(await import('tsx/esm/api')).register()
 }
 async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {
@@ -59,21 +54,27 @@ async function run(args: string[], directory = process.cwd(), receive?: SourceMa
   return code
 }
 
-const runtimeOptions =
-  '[--runtime 文件] [--scenario 名称] [--expect 标记] [--width 宽] [--height 高]'
-const validationOptions = ' [--case 测试名] [--frames 帧数] [--json]'
+async function buildWorkspace() {
+  const status = await run(['build'])
+  if (status === 0 && cloudWorkspace(process.cwd())) await refreshPreview(process.cwd())
+  return status
+}
+const common =
+  '[--scenario 名称] [--expect 标记] [--width 宽] [--height 高] [--frames 帧数] [--json]'
+const memory = '[--runtime 同目录含Autoload和Res的运行时文件] [--case 测试名] ' + common
 const usage = new Map([
   ['init', '[--app-id ID | --create --name 名称]'],
   ['check', '[--project 目录] [--game-entry 相对路径] [--json]'],
   ['typecheck', ''],
   ['build', '[--reinit]'],
   ['dev', ''],
-  ['verify', runtimeOptions + ' [--built]' + validationOptions],
+  ['verify', memory.replace('[--case 测试名]', '[--built | --case 测试名]')],
   [
     'preview',
-    runtimeOptions +
-      ' [--mode both|validate] [--screenshot-frame 帧] [--network]' +
-      validationOptions,
+    '[--mode both] [--runtime 原生可执行文件] [--case 测试名] [--screenshot-frame 帧] [--network] ' +
+      common +
+      '\nmaker-ts preview --mode validate ' +
+      memory,
   ],
   ['sync-sdk', ''],
   ['architecture', ''],
@@ -82,6 +83,10 @@ const usage = new Map([
 
 async function main(args: string[]) {
   const [name] = args
+  if (name === '--version' && args.length === 1) {
+    console.log(project.version)
+    return 0
+  }
   if (name === 'maker') return new MakerCommand({ run }).run(args.slice(1))
   if (
     !name ||
@@ -94,6 +99,7 @@ async function main(args: string[]) {
     const topic = name === 'help' ? args[1] : name?.startsWith('-') ? undefined : name
     if (topic === 'maker') return new MakerCommand({ run }).run(['help', ...args.slice(2)])
     if (topic && !usage.has(topic)) return 2
+    if (!topic) console.log('maker-ts --version')
     for (const [command, options] of usage)
       if (!topic || command === topic) console.log(('maker-ts ' + command + ' ' + options).trim())
     return 0
@@ -115,33 +121,64 @@ async function main(args: string[]) {
       console.error('用法 maker-ts dev')
       return 2
     }
-    await new DevelopmentWatch(process.cwd(), { run }).run()
+    await new DevelopmentWatch(process.cwd(), { run: buildWorkspace }).run()
     return 0
   }
-  if (validationRequest(args)) {
-    const { validate } = await import('./validation.ts')
-    return validate(args)
-  }
-  if (name === 'preview') {
+  if (name === 'verify' || name === 'preview') {
+    let config: RuntimeOptions
+    try {
+      config = runtimeOptions(name, args.slice(1))
+    } catch (error) {
+      return failure(error, 2)
+    }
+    if (config.mode === 'validate') {
+      const { validate, resourceDirectory } = await import('./validation.ts')
+      if (config.runtime) {
+        try {
+          config.runtime = resourceDirectory(config.runtime)
+        } catch (error) {
+          return failure(error, 2)
+        }
+      }
+      return validate(config)
+    }
+    if (config.name) {
+      const { previewCase } = await import('./preview-case.ts')
+      return previewCase(config)
+    }
     const stack = new RuntimeStack(resolve('build-artifacts'))
-    const code = await run(['build'], process.cwd(), stack)
-    if (code !== 0) return code
-    return new MakerRuntime().run(args, stack)
+    const output = console.log
+    try {
+      if (config.json) console.log = console.error
+      const code = await run(['build'], process.cwd(), stack)
+      if (code !== 0) {
+        if (config.json)
+          output(JSON.stringify({ ok: false, errors: ['项目构建失败，详见标准错误输出'] }))
+        return code
+      }
+    } finally {
+      console.log = output
+    }
+    return new MakerRuntime().run(config, stack)
   }
+  if (name === 'build' && args.length === 1) return buildWorkspace()
   if (name === 'build' && args.length === 2 && args[1] === '--reinit') {
     const code = await new MakerInitializer().run([])
     if (code !== 0) return code
-    return run(['build'])
+    return buildWorkspace()
   }
   return run(args)
 }
 
-try {
-  process.exitCode = await main(process.argv.slice(2))
-} catch (error) {
+function failure(error: unknown, code: number) {
   const message = makerText(error instanceof Error ? error.message : String(error))
-  if (validationRequest(process.argv.slice(2)) && process.argv.includes('--json'))
+  if ((argv[0] === 'preview' || argv[0] === 'verify') && argv.includes('--json'))
     console.log(JSON.stringify({ ok: false, errors: [message] }))
   console.error(message)
-  process.exitCode = 1
+  return code
+}
+try {
+  process.exitCode = await main(argv)
+} catch (error) {
+  process.exitCode = failure(error, 1)
 }

@@ -5,6 +5,7 @@ import { makerText } from './output.ts'
 import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
+import { assessReport, reportSchema, type RuntimeOptions } from '../../../bin/runtime-options.ts'
 import { MakerProject } from './initialize.ts'
 
 /**
@@ -105,44 +106,17 @@ export class MakerRuntime {
       project,
     )
   }
-  public async run([command, ...args]: string[], stack: RuntimeStack): Promise<number> {
+  public async run(
+    config: RuntimeOptions,
+    stack: RuntimeStack,
+    target = resolve('.'),
+    tests: readonly string[] = [],
+  ): Promise<number> {
     const project = resolve('.')
-    const target = MakerProject.target()
     const appId = existsSync('maker.json') ? MakerProject.appId() : 'local'
-    let scenario = ''
-    let runtime
-    let mode = command === 'preview' ? 'both' : 'validate'
-    let network = false
-    let frame = 60
-    let width = null
-    let height = null
-    const expected = []
-    for (let index = 0; index < args.length; index++) {
-      if (args[index] === '--scenario') scenario = z.string().min(1).parse(args[++index])
-      else if (args[index] === '--runtime')
-        runtime = resolve(z.string().min(1).parse(args[++index]))
-      else if (args[index] === '--mode' && command === 'preview')
-        mode = z.enum(['both', 'validate']).parse(args[++index])
-      else if (args[index] === '--network' && command === 'preview') network = true
-      else if (args[index] === '--screenshot-frame' && command === 'preview')
-        frame = z.number().int().positive().parse(Number(args[++index]))
-      else if (args[index] === '--width')
-        width = z.number().int().min(100).max(4096).parse(Number(args[++index]))
-      else if (args[index] === '--height')
-        height = z.number().int().min(100).max(4096).parse(Number(args[++index]))
-      else if (args[index] === '--expect') expected.push(z.string().min(1).parse(args[++index]))
-      else {
-        console.error(
-          '用法 maker-ts ' +
-            command +
-            (command === 'preview'
-              ? ' [--mode both|validate] [--screenshot-frame 帧] [--width 宽] [--height 高]'
-              : ' [--expect 运行时断言标记]'),
-        )
-        return 2
-      }
-    }
-    const sourceHash = MakerRuntime.sourceHash(project)
+    const { command, scenario, mode, network, frame, expected, width, height } = config
+    let runtime = config.runtime ? resolve(config.runtime) : ''
+    const sourceHash = MakerRuntime.sourceHash(project, tests)
     const artifactFiles = MakerRuntime.filesUnder(
       resolve(target, 'build-artifacts/scripts'),
     ).concat(MakerRuntime.filesUnder(resolve(target, 'build-artifacts/assets')))
@@ -153,18 +127,21 @@ export class MakerRuntime {
       target,
     )
     const description = JSON.parse(readFileSync(resolve(target, '.project/project.json'), 'utf8'))
-    const entry = description['entry@client'] || description.entry
+    const entry = config.name
+      ? 'build-artifacts/scripts/test/' + config.name + '.lua'
+      : description['entry@client'] || description.entry
     const startedAt = new Date().toISOString()
     const options: ValidationOptions = {
       entry,
       mode,
-      validate_frames: String(mode === 'validate' ? 60 : frame + 80),
+      validate_frames: String(config.frames),
       nosound: true,
     }
+    if (config.name) options.case_root = target
     if (network) options.network = true
     if (mode === 'both') options.screenshot_frame = String(frame)
-    if (width !== null) options.width = String(width)
-    if (height !== null) options.height = String(height)
+    if (width !== undefined) options.width = String(width)
+    if (height !== undefined) options.height = String(height)
     const controller = new AbortController()
     const cancel = () => controller.abort()
     process.once('SIGINT', cancel)
@@ -174,13 +151,14 @@ export class MakerRuntime {
     try {
       const lib = makerLibrary()
       if (!runtime && process.platform === 'linux') {
-        runtime = lib.previewInstallation(target).executable
-        if (!runtime)
-          throw new Error('Linux 图形预览需要可执行文件 ' + join(target, '.cli/UrhoXRuntime'))
+        const executable = lib.previewInstallation(project).executable
+        if (!executable)
+          throw new Error('Linux 图形预览需要可执行文件 ' + join(project, '.cli/UrhoXRuntime'))
+        runtime = executable
       }
       if (runtime) options.runtime = runtime
-      else warning = await MakerRuntime.prepare(lib, target, { web: false }, controller.signal)
-      outcome = await lib.runSkillValidation(target, options, controller.signal)
+      else warning = await MakerRuntime.prepare(lib, project, { web: false }, controller.signal)
+      outcome = await lib.runSkillValidation(project, options, controller.signal)
     } catch (error) {
       console.error(stack.map(makerText(error instanceof Error ? error.message : String(error))))
       return 1
@@ -209,44 +187,47 @@ export class MakerRuntime {
     const localBytes = MakerRuntime.localSize(artifactFiles)
     const messages = new Set(entries.map((entry) => entry.text))
     const missing = expected.filter((marker) => !messages.has('[lua] INFO: ' + marker))
+    const { passed, warnings } = assessReport(
+      reportSchema.parse(outcome.report),
+      config.frames,
+      process.platform === 'linux',
+    )
+    const ok = outcome.ok && passed && missing.length === 0 && screenshots.length === 1
+    for (const warning of warnings) console.warn('性能警告 ' + warning.message)
+    const evidence = {
+      ok,
+      warnings,
+      case: config.name,
+      appId,
+      command,
+      mode,
+      startedAt,
+      sourceHash,
+      artifactHash,
+      runtimeVersion: invocation.runtime_version,
+      platform: process.platform,
+      scenario,
+      entry,
+      pages: artifactFiles
+        .filter((file) => file.endsWith('.ui.json'))
+        .map((file) => file.slice(target.length + 1)),
+      log: 'runtime.log',
+      sourceLog: 'typescript.log',
+      locations,
+      localBytes,
+      runtimeResult: outcome.report.result,
+      expectedMarkers: expected,
+      missingMarkers: missing,
+      viewport: { width, height },
+      screenshotFrame: mode === 'validate' ? null : frame,
+      screenshots,
+    }
     writeFileSync(
       join(destination, 'maker-evidence.json'),
-      JSON.stringify(
-        {
-          appId,
-          command,
-          mode,
-          startedAt,
-          sourceHash,
-          artifactHash,
-          runtimeVersion: invocation.runtime_version,
-          platform: process.platform,
-          scenario,
-          entry,
-          pages: artifactFiles
-            .filter((file) => file.endsWith('.ui.json'))
-            .map((file) => file.slice(target.length + 1)),
-          log: 'runtime.log',
-          sourceLog: 'typescript.log',
-          locations,
-          localBytes,
-          runtimeResult: outcome.report.result,
-          expectedMarkers: expected,
-          missingMarkers: missing,
-          viewport: { width, height },
-          screenshotFrame: mode === 'validate' ? null : frame,
-          screenshots,
-        },
-        null,
-        2,
-      ) + '\n',
+      JSON.stringify(evidence, null, 2) + '\n',
     )
-    if (
-      !outcome.ok ||
-      outcome.report.result !== 'PASS' ||
-      missing.length > 0 ||
-      (mode === 'both' && screenshots.length !== 1)
-    ) {
+    if (config.json) console.log(JSON.stringify({ ...evidence, destination }))
+    if (!ok) {
       console.error(
         stack.map(
           makerText({ phases: outcome.report.phases, error: outcome.error, missing, screenshots }),
@@ -255,6 +236,7 @@ export class MakerRuntime {
       console.error('Maker 运行验收失败。证据位于 ' + destination)
       return 1
     }
+    if (config.json) return 0
     MakerRuntime.reportSize(project, appId, runId, localBytes)
     console.log('Maker 运行验收通过。证据位于 ' + destination)
     return 0

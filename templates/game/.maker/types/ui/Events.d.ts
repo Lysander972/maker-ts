@@ -4,6 +4,18 @@
  */
 type MakerEventFields<Events> = Partial<Events>
 interface MakerPointerEvent {
+  IsPrimaryAction(): boolean
+  IsPrimaryButton(): boolean
+  IsSecondaryButton(): boolean
+  IsMiddleButton(): boolean
+  IsTouch(): boolean
+  IsMouse(): boolean
+  IsPen(): boolean
+  StopPropagation(): void
+  IsPropagationStopped(): boolean
+  PreventDefault(): void
+  IsDefaultPrevented(): boolean
+  Clone(): MakerPointerEvent
   readonly type: string
   readonly pointerId: number
   readonly pointerType: 'mouse' | 'touch' | 'pen'

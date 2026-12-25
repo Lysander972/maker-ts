@@ -4,13 +4,17 @@ import { join, relative, sep } from 'node:path'
 /**
  * @need implementation: impl-case-run
  */
-export function validationResourcesReady(root: string) {
+export function missingValidationResources(root: string) {
   return [
     'Autoload/CoreData.pak',
     'Autoload/Data.pak',
     'Autoload/Res.pak',
     'Res/Fonts/MiSans-Regular.ttf',
-  ].every((file) => existsSync(join(root, file)))
+  ].filter((file) => !existsSync(join(root, file)))
+}
+
+export function validationResourcesReady(root: string) {
+  return missingValidationResources(root).length === 0
 }
 
 /**
@@ -33,6 +37,7 @@ export async function installValidationResources(
   if (validationResourcesReady(target)) return
   const staging = join(root, 'validation-install')
   const fonts = join(staging, 'Res/Fonts')
+  rmSync(staging, { recursive: true, force: true })
   mkdirSync(fonts, { recursive: true })
   try {
     await extract(staging)

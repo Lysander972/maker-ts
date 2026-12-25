@@ -1,3 +1,4 @@
+import { cloudWorkspace, commitWorkspace } from '../../../bin/cloud.ts'
 import { makerLibrary, type WorkbenchTask, type TaskResult, type PreviewOwner } from './library.ts'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -200,6 +201,12 @@ export class MakerCommand {
       )
       return 0
     }
+    if (command.workbench === 'build' && cloudWorkspace(process.cwd())) {
+      console.log(
+        'maker-ts maker submit [--message 说明]\n构建后提交当前云端仓库。在线预览用 maker-ts build 刷新。',
+      )
+      return 0
+    }
     const fields = Object.entries(command.fields)
     const heading = 'maker-ts maker ' + name
     const lines = [heading + (fields.length ? ' [选项]' : ''), command.about]
@@ -275,9 +282,24 @@ export class MakerCommand {
     }
   }
 
+  /** @fallback 云端提交未指定说明时使用游戏源码和产物的统一提交说明。 */
   private async dispatch(command: Command, input: Invocation): Promise<TaskResult> {
     const { root, task } = input
     task?.signal?.throwIfAborted()
+    if (command.workbench === 'build' && cloudWorkspace(root)) {
+      if (Object.keys(input.payload).some((key) => key !== 'message'))
+        throw new Error(
+          '云端 submit 仅提交当前工作区，支持 --message。入口和多人设置由 .project/ 指定。',
+        )
+      const code = await this.project.run(['build'], root)
+      if (code !== 0) return result(code)
+      const receipt = commitWorkspace(
+        root,
+        String(input.payload.message ?? '更新游戏源码与编译产物'),
+      )
+      task?.onOutput?.(receipt.summary)
+      return receipt
+    }
     if (command.bound) {
       MakerProject.boundApp(root)
       input.target = MakerProject.target(root)

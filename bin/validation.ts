@@ -2,7 +2,7 @@
  * @need implementation: impl-case-run
  */
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
-import { readFileSync, existsSync, readdirSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
 import { RuntimeStack } from '../templates/game/.maker/stack.ts'
@@ -11,7 +11,8 @@ import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { pipeline } from 'node:stream/promises'
 import { buffer } from 'node:stream/consumers'
-import { parseArgs } from 'node:util'
+import { assessReport, reportSchema, type RuntimeOptions } from './runtime-options.ts'
+import { missingValidationResources } from './maker-web.ts'
 
 import { z } from 'zod'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
@@ -22,45 +23,24 @@ const manifest = z.object({
     z.object({ uuid: z.string(), hash: z.string(), ext: z.string(), fs_path: z.string() }),
   ),
 })
-const reportSchema = z.object({ result: z.string(), frames_completed: z.number() }).passthrough()
-const dimension = z.coerce.number().int().min(100).max(4096)
-function options(args: string[]) {
-  const { values } = parseArgs({
-    args,
-    options: {
-      case: { type: 'string', default: '' },
-      built: { type: 'boolean' },
-      scenario: { type: 'string', default: '' },
-      frames: { type: 'string', default: '120' },
-      width: { type: 'string', default: '1080' },
-      height: { type: 'string', default: '1920' },
-      expect: { type: 'string', multiple: true, default: [] },
-      json: { type: 'boolean', default: false },
-      mode: { type: 'string', default: 'validate' },
-      runtime: { type: 'string', default: '' },
-    },
-  })
-  if (values.mode !== 'validate') throw new Error('内存测试使用 --mode validate')
-  const name = values.case
-  if (values.built && name) throw new Error('--built 使用已编译的项目入口，不能同时指定 --case')
-  if (
-    name &&
-    (name.split('/').some((p) => !p || p === '.' || p === '..') ||
-      name.includes('\\') ||
-      name.includes(':') ||
-      !existsSync(resolve('test', name + '.ts')))
-  )
-    throw new Error('请指定 test/ 下存在的 TS 入口，省略 .ts 后缀')
-  return {
-    name,
-    built: values.built,
-    scenario: values.scenario,
-    expected: values.expect,
-    runtime: values.runtime,
-    frames: z.coerce.number().int().positive().parse(values.frames),
-    width: dimension.parse(values.width),
-    height: dimension.parse(values.height),
-  }
+export function resourceDirectory(runtime: string) {
+  if (!statSync(runtime, { throwIfNoEntry: false })?.isFile())
+    throw new Error(
+      '--runtime 需要安装目录中的运行时文件，收到 ' +
+        runtime +
+        '。省略 --runtime 可自动准备 Web 验收资源。',
+    )
+  const directory = dirname(resolve(runtime))
+  const missing = missingValidationResources(directory)
+  if (missing.length)
+    throw new Error(
+      '--runtime ' +
+        runtime +
+        ' 需要完整的 Web 验收资源，缺少 ' +
+        missing.join('、') +
+        '。省略 --runtime 可自动准备资源，原生引擎截图使用 preview --mode both。',
+    )
+  return directory
 }
 
 function engineFiles(runtime: string) {
@@ -78,9 +58,7 @@ function engineFiles(runtime: string) {
     if (!file) throw new Error('Web 引擎清单缺少 ' + name)
     return join(engine, 'assets', file.uuid + '-' + file.hash + file.ext)
   }
-  const resources = runtime
-    ? dirname(runtime)
-    : lib.validationResources(resolve('.'), web.directory)
+  const resources = runtime ? runtime : lib.validationResources(resolve('.'), web.directory)
   if (!resources) throw new Error('Web 引擎安装后仍缺少验收资源')
   return {
     script: asset('UrhoXRuntimeST.js'),
@@ -133,29 +111,43 @@ function readArtifacts() {
   }
   return { files, tests: [] }
 }
-export async function runValidation(args: string[], log: (line: string) => void) {
-  const config = options(args)
+export async function runValidation(config: RuntimeOptions, log: (line: string) => void) {
   const build = config.built ? readArtifacts() : await ProjectCommand.validation(config.name)
-  const warning = await MakerRuntime.prepare(makerLibrary(), process.cwd(), {
-    web: true,
-    validation: !config.runtime,
-  })
+  const controller = new AbortController()
+  const cancel = () => controller.abort()
+  process.once('SIGINT', cancel)
+  process.once('SIGTERM', cancel)
   try {
-    return await executeValidation(config, build, log)
-  } finally {
+    const warning = await MakerRuntime.prepare(
+      makerLibrary(),
+      process.cwd(),
+      { web: true, validation: !config.runtime },
+      controller.signal,
+    )
     if (warning) log(warning)
+    return await executeValidation(config, build, log, controller.signal)
+  } finally {
+    process.removeListener('SIGINT', cancel)
+    process.removeListener('SIGTERM', cancel)
   }
 }
+/**
+ * @fallback Web 验收默认视口宽度为 1080。
+ * @fallback Web 验收默认视口高度为 1920。
+ */
 async function executeValidation(
-  config: ReturnType<typeof options>,
+  config: RuntimeOptions,
   build: {
     files: ReadonlyMap<string, Uint8Array>
     tests: readonly string[]
     sourceMaps?: ReadonlyMap<string, string>
   },
   log: (line: string) => void,
+  signal: AbortSignal,
 ) {
   const { files, tests } = build
+  const width = config.width ?? 1080,
+    height = config.height ?? 1920
   const engine = engineFiles(config.runtime)
   const project = JSON.parse(new TextDecoder().decode(files.get('.project/project.json')))
   const entry = config.name
@@ -173,8 +165,8 @@ async function executeValidation(
       key.startsWith('.project/') ? key : 'build-artifacts/' + key,
       data.byteLength,
     ]),
-    width: config.width,
-    height: config.height,
+    width,
+    height,
     frames: config.frames,
   })
   const child = spawn(
@@ -184,6 +176,7 @@ async function executeValidation(
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],
       timeout: 45000,
+      signal,
     },
   )
   const logs = createInterface({ input: child.stderr })
@@ -213,23 +206,26 @@ async function executeValidation(
     pipeline([Buffer.from(payload + '\n'), ...files.values()], child.stdin),
   ])
   const result = reportSchema.parse(JSON.parse(data.toString('utf8')))
+  const { passed, warnings } = assessReport(result, config.frames, true)
+  for (const warning of warnings) log('性能警告 ' + warning.message)
   return {
+    warnings,
     ...fingerprint,
     entry,
     scenario: config.scenario,
     case: config.name,
     runtimeVersion: engine.version,
-    viewport: { width: config.width, height: config.height },
+    viewport: { width, height },
     report: result,
     missingMarkers: [...pending],
     errors,
-    ok: result.result === 'PASS' && pending.size === 0 && errors.length === 0,
+    ok: passed && pending.size === 0 && errors.length === 0,
   }
 }
 
-export async function validate(args: string[]) {
-  const result = await runValidation(args.slice(1), (line) => process.stderr.write(line + '\n'))
-  if (args.includes('--json')) console.log(JSON.stringify(result))
+export async function validate(config: RuntimeOptions) {
+  const result = await runValidation(config, (line) => process.stderr.write(line + '\n'))
+  if (config.json) console.log(JSON.stringify(result))
   else
     console.log(
       [

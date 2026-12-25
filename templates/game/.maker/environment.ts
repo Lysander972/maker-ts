@@ -8,6 +8,14 @@ export const environment = Object.freeze({
   useMemoryCache() {
     process.env.TSX_DISABLE_CACHE = '1'
   },
+  hasProxy() {
+    return Boolean(
+      process.env.HTTP_PROXY ||
+      process.env.HTTPS_PROXY ||
+      process.env.http_proxy ||
+      process.env.https_proxy,
+    )
+  },
   hasNpmToken() {
     return Boolean(process.env.NPM_TOKEN)
   },

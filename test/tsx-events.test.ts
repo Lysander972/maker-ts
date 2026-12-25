@@ -50,6 +50,7 @@ export default function Form({press,point,slide,toggle,send,accept,open}:Props) 
     <Timeline items={[{title:"Open",onClick:open}]} />
   </Panel>
 ) }`
+const gameEntry = 'export class Game { static start(): void {} }\n'
 const main = `import {UI} from 'maker/ui'
 import form from './form'
 export const page = UI.LoadJSON(form, {
@@ -90,12 +91,7 @@ class EventProject {
     const view = join(root, 'src/form.tsx')
     const controller = join(root, 'src/main.ts')
     writeFileSync(view, form)
-    writeFileSync(join(root, 'src/start.ts'), 'export class Game {static start():void{}}')
-    writeFileSync(
-      join(root, '.project/project.json'),
-      JSON.stringify({ version: '1.0.0', entry: 'build-artifacts/scripts/start.lua' }),
-    )
-    writeFileSync(controller, main)
+    writeFileSync(controller, main + '\n' + gameEntry)
     AuthorWorkspace.assertWorkspace(root)
     return { root, view, controller, build: new BuildCommand(new TypeScriptToLuaCompiler(), root) }
   }
@@ -133,7 +129,7 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   assert.equal(await build.run(['build']), 1)
   assert.deepEqual(times(), before)
   assert.ok(existsSync(join(target, expired[0]!)))
-  writeFileSync(controller, 'export const value = 2')
+  writeFileSync(controller, 'export const value = 2\n' + gameEntry)
   writeFileSync(asset, 'def')
   writeFileSync(join(target, 'assets/orphan.png'), 'orphan')
   assert.equal(await build.run(['build']), 0)
@@ -257,7 +253,9 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   const header = "import {assets} from 'maker/assets'\n"
   writeFileSync(
     controller,
-    header + 'export const list = [assets.home$png, assets.fx.load$jsonc, assets.skip$png]',
+    header +
+      'export const list = [assets.home$png, assets.fx.load$jsonc, assets.skip$png]\n' +
+      gameEntry,
   )
   writeFileSync(
     view,
@@ -320,6 +318,21 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     .default
   assert.deepEqual(group, ['**'])
   assert.ok(EventProject.reverse(root, layout).includes('assets.icon$png'))
+  const lock = join(root, '.maker/image-lock.json')
+  const records = JSON.parse(readFileSync(lock, 'utf8'))
+  assert.deepEqual(
+    records.map((r: { source: string }) => r.source),
+    ['home.png', 'icon.png'],
+  )
+  const icon = read('icon.png')
+  rmSync(cache, { recursive: true })
+  writeFileSync(controller, readFileSync(controller, 'utf8') + '\n')
+  assert.equal(await build.run(['build']), 0)
+  assert.deepEqual(readdirSync(cache), [])
+  assert.deepEqual(read('icon.png'), icon)
+  writeFileSync(join(output, 'icon.png'), 'broken')
+  assert.equal(await build.run(['build']), 0)
+  assert.deepEqual(read('icon.png'), icon)
   const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
   configure(60)
   assert.equal(await build.run(['build']), 0)
@@ -394,7 +407,8 @@ import { assets as files, type Asset } from 'maker/assets'
 export const configPath:Asset = files.settings$json
 export const page: Page = UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })
 declare const selected:boolean
-export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2d_背景$png`,
+export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2d_背景$png
+${gameEntry}`,
   )
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
@@ -432,7 +446,10 @@ export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2
   assert.ok(!values.includes('maker/assets'))
   assert.ok(values.includes('settings.json'))
   assert.ok(values.includes('ui/form.ui.json'))
-  assert.deepEqual(parameters, [['button']])
+  assert.deepEqual(
+    parameters.filter((params) => params.includes('button')),
+    [['button']],
+  )
   const original = readFileSync(view, 'utf8')
   assert.equal(await build.run(['build']), 0)
   assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
@@ -484,7 +501,10 @@ test('file and directory members remain distinct across replacement and incremen
   assert.throws(() => mkdirSync(file), { code: 'EEXIST' })
   const header = "import {assets} from 'maker/assets'\n"
   const bindings = Object.values(names).map((key) => 'assets.' + key)
-  writeFileSync(controller, header + 'export const refs = [' + bindings.join(',') + ']')
+  writeFileSync(
+    controller,
+    header + 'export const refs = [' + bindings.join(',') + ']\n' + gameEntry,
+  )
   writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
@@ -508,7 +528,7 @@ test('file and directory members remain distinct across replacement and incremen
     )
   assert.equal(index().金币图标_png$, '金币图标_png')
   assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
-  writeFileSync(controller, header + 'export const ref = assets.金币图标_png$')
+  writeFileSync(controller, header + 'export const ref = assets.金币图标_png$\n' + gameEntry)
   writeFileSync(
     view,
     header + 'export default <Panel backgroundImage={assets.金币图标$$2e_png.图标.小$png}/>',
@@ -686,7 +706,7 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
   assert.equal(issues.length, 3)
   assert.equal(await build.run(['build']), 1)
   assert.ok(!existsSync(join(root, 'build-artifacts')))
-  writeFileSync(controller, calls)
+  writeFileSync(controller, calls + gameEntry)
   writeFileSync(
     view,
     header +
@@ -825,7 +845,7 @@ test('editor completes both sides, infers callback types and renames the same ev
   writeFileSync(join(root, 'assets/icons/金币.png'), 'image')
   const withIcon =
     main + "\nimport {assets} from 'maker/assets'\nexport const icon = assets.icons.金币$png"
-  writeFileSync(controller, withIcon)
+  writeFileSync(controller, withIcon + '\n' + gameEntry)
   assert.equal(build.read().errors.length, 0)
   const config = ts.getParsedCommandLineOfConfigFile(
     join(root, 'tsconfig.json'),
@@ -888,7 +908,7 @@ test('editor completes both sides, infers callback types and renames the same ev
  * @need verification: verification-build-artifact-agents
  * @need verification: verification-maker-workspace-commands
  */
-test('游戏仓库约束未引用的文件、脚本入口和打包目录，保持配置原文', async (t) => {
+test('游戏仓库约束未引用的文件、脚本入口和打包目录，构建写回 entry', async (t) => {
   const { root, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
   mkdirSync(join(root, '.maker-ts/node_modules'), { recursive: true })
@@ -926,7 +946,7 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，保�
   const original = readFileSync(settings, 'utf8')
   for (const key of ['entry', 'entry@client', 'entry@server']) {
     for (const entry of [
-      'main.lua',
+      '../main.lua',
       'build-artifacts/scripts/../outside.lua',
       'build-artifacts/assets/main.lua',
     ]) {
@@ -936,12 +956,32 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，保�
   }
   writeFileSync(project, custom)
   writeFileSync(settings, original.replace('../build-artifacts/assets', '../assets'))
-  assert.equal(build.read().projection[0]?.file, '.project/settings.json')
-  writeFileSync(settings, original)
+  assert.equal(build.read().projection.length, 0)
   assert.equal(await build.run(['build']), 0)
-  assert.equal(readFileSync(project, 'utf8'), custom)
+  assert.equal(JSON.parse(readFileSync(project, 'utf8')).entry, 'build-artifacts/scripts/main.lua')
+  assert.deepEqual(JSON.parse(readFileSync(settings, 'utf8')).build.asset_dirs, [
+    '../build-artifacts/assets',
+    '../build-artifacts/scripts',
+  ])
+  const widgetTypes = join(root, '.maker/types/maker-ui.d.ts')
+  writeFileSync(widgetTypes, readFileSync(widgetTypes, 'utf8').replace('IsVisible(): boolean', ''))
+  writeFileSync(
+    join(root, 'src/main.ts'),
+    main + '\n' + gameEntry + '\nexport const visible = page.GetRoot().IsVisible()\n',
+  )
+  const aligned = readFileSync(project, 'utf8')
+  writeFileSync(project, JSON.stringify({ version: '1.0.0', entry: 'main.lua' }))
+  const config = JSON.parse(original)
+  config.build['asset_dirs@web'] = ['../assets']
+  writeFileSync(settings, JSON.stringify(config))
+  assert.equal(await build.run(['typecheck']), 0)
+  assert.equal(JSON.parse(readFileSync(project, 'utf8')).entry, 'main.lua')
+  assert.equal(await build.run(['build']), 0)
+  assert.equal(readFileSync(project, 'utf8'), aligned)
+  const updated = JSON.parse(readFileSync(settings, 'utf8')).build
+  assert.deepEqual(updated['asset_dirs@web'], updated.asset_dirs)
   const chunk = luaparse.parse(
-    readFileSync(join(root, 'build-artifacts/scripts/start.lua'), 'utf8'),
+    readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8'),
     { luaVersion: '5.3' },
   )
   assert.ok(
