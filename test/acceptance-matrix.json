@@ -50,6 +50,7 @@
       "job": "check",
       "needs": [
         "verification-tsx-duplicate-exclusion",
+        "verification-npm-publish",
         "verification-maker-naming",
         "verification-check-diagnostics",
         "verification-regex-scripts",

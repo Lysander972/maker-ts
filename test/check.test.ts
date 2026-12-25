@@ -2,7 +2,7 @@ import { AuthorWorkspace } from './author-workspace.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
@@ -15,6 +15,27 @@ import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject(), new CloneScanner())
+
+/**
+ * @need verification: verification-npm-publish
+ */
+test('SDK 风格检查只复用随包原件，修改与新增文件仍检查', () => {
+  const project = new TypeScriptProject()
+  const file = 'src/sdk/facts/Achievement.ts'
+  const text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
+  const path = '.maker/sdk/' + file
+  assert.equal(project.bundledSdk(path, source), true)
+  assert.equal(
+    project.bundledSdk(
+      path,
+      ts.createSourceFile(file, text + 'export const bad:any=1', ts.ScriptTarget.Latest),
+    ),
+    false,
+  )
+  assert.equal(project.bundledSdk('.maker/sdk/src/sdk/facts/Added.ts', source), false)
+  assert.equal(project.bundledSdk(file, source), false)
+})
 
 class CheckProject {
   private constructor() {}

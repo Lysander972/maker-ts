@@ -27,7 +27,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   `maker-ts init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 类型声明和原始说明、规范驱动的工作流和 Agent Skills，然后退出。游戏工作区模板不交付 CI 工作流。
+   `maker-ts init` 应创建一个游戏工作区，其中包含严格的 TypeScript 检查、Maker API 类型声明和原始说明、规范驱动的工作流和 Agent Skills，然后退出。游戏工作区模板不交付 CI 工作流。模板 Git 忽略清单收录根目录 ``/.cache/``。
 
 .. source:: maker-ts build
    :id: req-cli-build-1
@@ -69,35 +69,35 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   Linux 游戏工作区存在 .cli/UrhoXRuntime 时采用云端流程。游戏工作区指南应说明 maker-ts 自动适配本地和远端。在远端直接提交当前仓库，无需推送。在本地开发时提交并推送以同步远端。云端构建更新在线预览，自动让项目入口与资源目录对齐实际编译产物。使用独立 TS 验收入口截图和模拟触摸。受限网络可补装验收资源，中断后可再次执行。运行时路径错误需可定位，软渲染和无头运行中的慢帧不掩盖功能结果。帮助查询及时退出，可查版本，参数错误返回非零。仅改 TS、TSX 或升级工具时避免无关图片改动。本地离线构建和正式交付继续可用。
+   Linux 游戏工作区存在 .cli/UrhoXRuntime 时采用云端流程。游戏工作区指南应说明 maker-ts 自动适配本地和远端。在远端直接提交当前仓库，无需推送。在本地开发时提交并推送以同步远端。云端构建更新在线预览，自动让项目入口与资源目录对齐实际编译产物。使用独立 TS 验收入口截图和模拟触摸。受限网络可补装验收资源，中断后可再次执行。运行时路径错误需可定位，软渲染和无头运行中的慢帧不掩盖功能结果。帮助查询及时退出，可查版本，参数错误返回非零。仅改 TS、TSX 或升级工具时避免无关图片改动。本地离线构建和正式交付继续可用。云端没有本地 PAT，只有识别为云端工作区时才由 Agent 通过宿主提供的 Maker MCP 使用云服务，编译、检查和提交使用工作区 CLI。减少冷启动和全量检查开销。两份 AGENTS.md 说明按设备实测能力、串行依赖、并发和 I/O 等待分配时间。发布资料测试要能识别平台同步后的截图槽位。容器内的命令、帮助和工作区指引按宿主鉴权方式分流，本地环境保留完整 CLI 工作流。
 
 .. interpretation:: 云端工作区的构建与验收
    :id: interpretation-cloud-workflow
    :status: active
    :implements: req-cloud-workflow, req-cli-build-1, req-case-run, req-asset-build-source, req-author-types-source
 
-   云端编译和平台打包使用一致的工程入口，开发预览不提交代码。游戏作者统一使用 maker-ts，由工具根据运行环境处理提交和同步。检查与构建接受平台回写的相对入口，保留双端与子目录。图形验收独立选择测试与截图帧，保留原始报告。代理、安装锁和声明由工具维护。跨环境复用有效图片产物。
+   云端编译和平台打包使用一致的工程入口，开发预览不提交代码。游戏作者统一使用 maker-ts，由工具根据运行环境处理提交和同步。检查与构建接受平台回写的相对入口，保留双端与子目录。图形验收独立选择测试与截图帧，保留原始报告。代理、安装锁和声明由工具维护。跨环境复用有效图片产物。平台打包凭据由宿主管理，编译完成和在线预览更新分别确认。测试区分原图路径与平台同步状态，编译保留发布资料和同步基线。检查保持用户源码和改动过的支持文件的诊断。容器已接入宿主会话。以当前项目为操作对象，本地初始化和状态检查无需个人登录或本地绑定文件。容器分流与构建参数的验证使用内存输入和输出。
 
 .. design:: 构建配置、运行模式与验收报告
    :id: design-cloud-workflow
    :status: approved
    :implements: interpretation-cloud-workflow
 
-   在校验前计算编译产物路径，成功构建写回变化字段。平台打包以项目根目录定位脚本，调用官方 build，独立于本地推送流程。云端 submit 复用工作区的 Git 提交钩子，跳过远端同步。Git 忽略清单收录 ``.cli`` 路径本身，不带尾部斜杠，使目录和指向平台运行时的符号链接均被忽略。本次提交命令附带作者信息，不写入仓库 Git 配置。统一解析参数后按模式选择引擎，图形测试使用本次编译结果。仅将可完全归因于慢帧的失败作为性能警告。按源图、处理选项和输出摘要复用图片。以 UI 源码核对触摸与布局类型。
+   在校验前计算编译产物路径，成功构建写回变化字段。云端编译成功后用已对齐的入口生成宿主 MCP build 参数，脚本目录为 build-artifacts/scripts，入口相对于该目录。Agent 按回执核对 dist/latest.json。云端服务在绑定检查和网络请求前提示宿主工具，其他环境沿用内置 CLI。云端 submit 复用工作区的 Git 提交钩子，跳过远端同步。Git 忽略清单收录 ``.cli`` 路径本身，不带尾部斜杠，使目录和指向平台运行时的符号链接均被忽略。本次提交命令附带作者信息，不写入仓库 Git 配置。统一解析参数后按模式选择引擎，图形测试使用本次编译结果。仅将可完全归因于慢帧的失败作为性能警告。按源图、处理选项和输出摘要复用图片。以 UI 源码核对触摸与布局类型。平台截图逐槽匹配本地相对路径或空字符串与同索引一致的 HTTPS 地址，原图独立验证。按实测串行耗时、可并行工作量与有效并发、关键路径上的 I/O 估算等待，超出单次等待窗口时继续同一进程。容器复用 Agent 已连接的 stdio MCP 会话，CLI 不接管会话管道。帮助按环境列出操作，容器云服务按工具名指向宿主，在本地参数解析之前结束。双端构建直接使用上游 build 的 entry_client、entry_server。
 
 .. implementation:: 云端开发命令与编译产物
    :id: impl-cloud-workflow
    :status: active
    :implements: design-cloud-workflow
 
-   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。
+   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。bin/cloud.ts 从工程入口给出宿主构建参数，MakerCommand 在云端区分服务与本地操作。两份 AGENTS.md 记录云端调用顺序、发布资料校验与时间预算。新游戏的 test/project.test.ts 在 npm test 中按索引校验发布截图，项目自行指定原图清单和尺寸。MakerInitializer 在容器内只补齐工作区文件。MakerCommand 共用云服务目录生成容器帮助和执行提示，doctor 报告宿主模式。服务测试注入运行环境并在内存接收命令输出，双端参数测试直接传入配置。
 
 .. verification:: 云端工作流回归
    :id: verification-cloud-workflow
    :status: active
    :implements: impl-cloud-workflow
 
-   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、指南中的环境识别与提交规则、云端提交不推送、忽略清单含 .cli 且目录或符号链接均不入库、未配置 Git 作者时仍可提交、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。
+   验证相对入口和平台资源目录自动对齐、重复构建稳定、云端打包参数、指南中的环境识别与提交规则、云端提交不推送、忽略清单含 .cli 且目录或符号链接均不入库、未配置 Git 作者时仍可提交、无缓存图片复用和损坏修复。验证帮助、版本、参数错误、运行资源检查、安装中断恢复、慢帧与混合错误，以及独立测试入口的触摸和截图。覆盖子目录、双端参数、服务分派前阻断、平台截图占位和发布字段保留。验证混合槽位、路径越界、缺少地址、地址错位与非 HTTPS 地址。在相同 Linux 环境切换项目运行时标志，验证容器使用宿主工具、登录不读取标准输入、查询不走本地绑定、编译失败不提示打包、本地分支行为保持原样。容器分流和构建参数用例在禁写权限下执行。
 
 .. source:: TypeScript 服务端事务
    :id: req-server-entry
@@ -911,21 +911,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-case-run
 
-   verify 和 preview --mode validate 在禁写的独立 Node 进程中使用单线程 Maker WebAssembly Runtime。--case 选择 test/ 下同名 TS 文件，仅为选定入口生成 Start。TypeScript 编译器从内存读取声明，通过管道传输编译结果。运行时通过独立的 MEMFS 访问脚本、配置、资源、日志、报告和存档。stdout 输出结果，stderr 接收引擎日志。--json 输出结构化结果。显式图形预览保留原生截图流程。
+   verify 和 preview --mode validate 在禁写的独立 Node 进程中使用单线程 Maker WebAssembly Runtime。--case 选择 test/ 下同名 TS 文件，仅为选定入口生成 Start。TypeScript 编译器从内存读取声明，通过管道传输编译结果。运行时通过独立的 MEMFS 访问脚本、配置、资源、日志、报告和存档。stdout 输出结果，stderr 接收引擎日志。--json 输出结构化结果。显式图形预览保留原生截图流程。工具仓库及游戏模板的 node:test 入口在加载 tsx 前关闭磁盘缓存。文件与 Git 行为回归使用各自的测试目录。
 
 .. implementation:: 编译并运行独立场景
    :id: impl-case-run
    :status: approved
    :implements: design-case-run, dsn-lua-source-map
 
-   BuildCommand 在内存中编译场景。CLI 保留映射用于解析日志，从编译输入获取测试依赖。独立的引擎实例接收游戏文件、入口与帧数，在报告完成时返回断言和日志。
+   BuildCommand 在内存中编译场景。CLI 保留映射用于解析日志，从编译输入获取测试依赖。独立的引擎实例接收游戏文件、入口与帧数，在报告完成时返回断言和日志。测试预加载入口复用 environment.useMemoryCache，CLI 的 check 和 typecheck 同样关闭 tsx 磁盘缓存。
 
 .. verification:: 独立运行和并发运行
    :id: verification-case-run
    :status: approved
    :implements: impl-case-run, design-case-run
 
-   同一工作区并发运行不同入口，核对各自标记、入口与结果，检查成功和失败路径都没有写入宿主文件系统。
+   同一工作区并发运行不同入口，核对各自标记、入口与结果，检查成功和失败路径都没有写入宿主文件系统。通过禁写进程执行容器命令与模板测试，覆盖 tsx 首次加载。
 
 界面文本溢出检查
 ----------------
@@ -1118,7 +1118,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
 
-   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖、核对实际版本并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
+   沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。模板忽略根目录 ``/.cache/``。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖、核对实际版本并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
 
    Agent 应能从本次预览定位对应的截图，识别截图场景和视口，分别报告画面观察与行为断言结果。
 
@@ -1135,7 +1135,7 @@ Maker 声明与自包含初始化
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -1152,7 +1152,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-scaffold-complete, req-cli-init-1
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件和类型配置。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件和类型配置。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
    ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
@@ -1163,7 +1163,7 @@ Maker 声明与自包含初始化
 
    test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对声明、原始注释、白名单和脚本，确认初始化和同步均不生成重复 API 手册，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
-   脚手架测试核对模板的 npm 版本、两条需求命令、审计与 BDD 设置、需求图输出目录，以及视觉反馈指引中的预览命令、运行目录和截图索引。
+   脚手架测试核对模板的 npm 版本、两条需求命令、审计与 BDD 设置、需求图输出目录，忽略清单含 ``/.cache/`` 且该目录不入库，以及视觉反馈指引中的预览命令、运行目录和截图索引。
 
    test/sdk.test.ts 独立核对技能清单、命令示例、许可和场景指引。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、根目录配置补齐以及用户文件保留。
 
@@ -1502,9 +1502,9 @@ UI 双向转换
 .. design:: 作者资源、组件注册与受限重建
    :id: dsn-author-projection
    :status: approved
-   :implements: dsn-static-tables, dsn-tsx-ui-json-lossless, dsn-support-files
+   :implements: dsn-static-tables, dsn-tsx-ui-json-lossless, dsn-support-files, interpretation-case-run
 
-   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。
+   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。检查期间在内存中生成资源、组件和界面声明，游戏与 Node 测试使用同一份声明内容。check、typecheck 不回写工作区，build 同步声明及注册表。
 
    对静态资源、TSX 生成的 UI JSON 和 Lua 的实际目标路径做 NFC 规范化并忽略大小写，仅用于冲突比较。相同文件目标或文件占用另一产物的父目录均拒绝写入。保留 ui/ 下页面文件由 TSX 生成的约束。build、typecheck 和 check 使用 MKOUTPUT 报告首个冲突。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建调用内置初始化函数，从 maker.json 恢复 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
 
@@ -1513,14 +1513,14 @@ UI 双向转换
    :status: active
    :implements: dsn-author-projection, dsn-native-tsx
 
-   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。StaticResources 按文件和目录分别编码，生成资源白名单及静态成员映射，TypeScriptToLuaCompiler 与 UiTsxCompiler 共用该清单。StaticResources 与 TypeScriptToLuaCompiler 用 OutputPaths 核对产物路径，BuildCommand 将冲突转换为诊断。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。
+   SyncSdkCommand 和 ProjectScaffolder 交付来源分块、原文与类型索引。StaticResources 按文件和目录分别编码，生成资源白名单及静态成员映射，TypeScriptToLuaCompiler 与 UiTsxCompiler 共用该清单。StaticResources 与 TypeScriptToLuaCompiler 用 OutputPaths 核对产物路径，BuildCommand 将冲突转换为诊断。工程构建同步资源及注册表，导入页面先用工程声明检查完整 TSX 模块，初始化入口管理绑定与目录边界。BuildCommand.read 将虚拟声明传给 TypeScriptProject，由 Node 编译器宿主按文件路径读取。
 
 .. verification:: 支持文件与投影回归
    :id: verification-author-projection
    :status: active
    :implements: impl-author-projection
 
-   对照 SDK 来源和分块清单，验证生成项目同步、资源增删改名、注册调用、类型错误、初始化参数重放及目录重定向拒绝。
+   对照 SDK 来源和分块清单，验证生成项目同步、资源增删改名、注册调用、类型错误、初始化参数重放及目录重定向拒绝。核对检查前后的工作区文件，覆盖缺失及过期资源声明，并检查 Node 测试可引用当次新增资源。
 
 .. verification:: 静态资源白名单
    :id: verification-asset-whitelist

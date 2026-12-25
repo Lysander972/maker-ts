@@ -94,11 +94,13 @@ AI 在 TS 游戏工作区编写玩法和界面，编辑器可以直接补全 Mak
 
 本地构建可离线完成。图形预览使用原生引擎读取编译目录，内存验收使用 Web 引擎把相同产物装入内存。预览、刷新、提交远端构建和生成测试二维码都会先编译，出错就停在源码诊断处。使用云服务需要相应账号和权限。
 
-Linux 项目根目录存在 `.cli/UrhoXRuntime` 时，`npx --yes=false maker-ts build` 在编译成功后调用平台 build 刷新 `dist/`。云端需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`，只在当前仓库提交，保留 Git 钩子，无需推送。
+**已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。成功后按输出的 JSON 调用会话中宿主 Maker MCP 的 `build`，默认参数为 `{"scriptsPath":"build-artifacts/scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。云端用 `npx --yes=false maker-ts maker --help` 查看宿主工具名，生成图片直接调用 `generate_image`。其他环境使用内置 CLI。
 
 将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
 
 ## 绑定 TapTap Maker 项目
+
+容器沿用宿主项目和登录状态，`npx --yes=false maker-ts init` 可补齐工程文件。以下登录和绑定步骤用于本地开发。
 
 在游戏仓库根目录 `Game/` 操作。新目录先按上面的步骤创建游戏。本地检查、构建和试玩可以先做，使用云服务时再绑定。
 

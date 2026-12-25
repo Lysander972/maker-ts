@@ -12,6 +12,7 @@ export interface CheckResult {
 }
 
 export interface Project {
+  readonly virtualSources: ReadonlyMap<string, ts.SourceFile>
   readonly entries: readonly string[]
   readonly node: Option.Option<ts.Program>
   readonly program: Option.Option<ts.Program>
@@ -20,6 +21,7 @@ export interface Project {
 }
 
 export interface ProjectReader {
+  bundledSdk(file: string, source: ts.SourceFile): boolean
   read(root: string): Project
   packages(root: string, files: readonly string[]): readonly SourcePackage[]
   scripts(root: string): ReadonlyMap<string, string>
@@ -70,10 +72,12 @@ export class CheckService {
         results,
         false,
       )
-      for (const file of entries)
-        await style.inspect(
-          Option.getOrThrow(Option.fromUndefinedOr(node.value.getSourceFile(file))),
+      for (const file of entries) {
+        const source: ts.SourceFile = Option.getOrThrow(
+          Option.fromUndefinedOr(node.value.getSourceFile(file)),
         )
+        if (!this.projects.bundledSdk(results.path(file), source)) await style.inspect(source)
+      }
       files += entries.length
     }
     results.findings.sort((a: Diagnostic, b: Diagnostic): number => {

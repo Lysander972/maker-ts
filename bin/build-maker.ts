@@ -529,6 +529,12 @@ for (const [start, end, replacement] of patches) {
   code = code.slice(0, from) + replacement + code.slice(to)
 }
 
+// 云端容器由宿主注入官方代理配置，仍复用同一 TapTapMCPProxy、重试、进度和回执处理。
+const containerProxy = `if(process.env.PROXY_CONFIG){let containerConfig;try{containerConfig=JSON.parse(process.env.PROXY_CONFIG);validateConfig(containerConfig)}catch(error){throw new MakerBuildContextError('PROXY_CONFIG 无效: '+(error instanceof Error?error.message:String(error)))}let projectRoot=path108.resolve(options3.targetDir),tenant=containerConfig.tenant,server=containerConfig.server;if(!tenant?.project_id||!tenant?.user_id||!server?.url)throw new MakerBuildContextError('PROXY_CONFIG 缺少 tenant.project_id、tenant.user_id 或 server.url');let proxyConfigJson=JSON.stringify(applyDefaults({...containerConfig,options:{...containerConfig.options,verbose:!0,tool_call_timeout:36e5,reset_timeout_on_progress:!0,force_inject_progress_token:!0,disable_standalone_sse:!0,replayable_tools:['build']}}));return {projectRoot,serverUrl:server.url,env:server.env||'production',projectId:tenant.project_id,projectPath:tenant.project_path||tenant.project_id+'/workspace',userId:tenant.user_id,proxyConfigJson,envVars:{PROXY_CONFIG:proxyConfigJson}}}`
+const proxyContextStart = 'function createRemoteProxyContext(options3){'
+if (!code.includes(proxyContextStart)) throw new Error('Maker 容器代理上下文缺失')
+code = code.replace(proxyContextStart, proxyContextStart + containerProxy)
+
 // 提取上游下载段，让桌面安装和 Web 验收资源共用缓存检查、断点续传及 SHA-256 校验。
 const downloadStart = code.indexOf(
   'fs47.mkdirSync(downloadsDir,{recursive:!0,mode:448});let archiveName=',

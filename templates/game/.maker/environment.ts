@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import assert from 'node:assert/strict'
 
 /**
  * 环境变量仅在此登记。读取按需进行，覆盖只作用于相应子进程。
@@ -20,7 +20,9 @@ export const environment = Object.freeze({
     return Boolean(process.env.NPM_TOKEN)
   },
   windowsDirectory() {
-    return z.string().min(1).parse(process.env.SystemRoot)
+    const directory = process.env.SystemRoot
+    assert(directory, '缺少 SystemRoot')
+    return directory
   },
   /**
    * @need implementation: impl-cli-runtime-workflows

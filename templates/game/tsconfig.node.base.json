@@ -20,6 +20,7 @@
   "include": [
     "config/*.ts",
     ".githooks/**/*.ts",
+    ".maker/*.ts",
     ".maker/sdk/**/*.ts",
     "test/**/*.ts",
     ".maker/types/**/*.d.ts"

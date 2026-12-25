@@ -31,6 +31,7 @@ interface Command {
   guide?: readonly string[]
   fields: Fields
   example?: string
+  containerHint?: string
   bound?: boolean
   build?: boolean
   configuration?: boolean
@@ -38,17 +39,27 @@ interface Command {
   execute(input: Invocation): Promise<TaskResult>
 }
 const result = (code: number): TaskResult => ({ ok: code === 0, code })
+/**
+ * @need implementation: impl-cloud-workflow
+ */
 export class MakerCommand {
   private readonly project: {
     run(args: string[], directory?: string, receive?: SourceMapReceiver): Promise<number>
   }
   private readonly library: typeof makerLibrary
+  private readonly inContainer: typeof cloudWorkspace
   private readonly commands = new Map<string, Command>()
 
-  public constructor(project: MakerCommand['project'], library = makerLibrary) {
+  public constructor(
+    project: MakerCommand['project'],
+    library = makerLibrary,
+    inContainer = cloudWorkspace,
+  ) {
+    this.inContainer = inContainer
     this.library = library
     this.project = project
     this.commands.set('login', {
+      containerHint: '容器由宿主 Maker MCP 鉴权，无需登录。',
       about: '从标准输入读取 Maker 个人访问令牌。',
       fields: { 'pat-stdin': option('', '从标准输入读取 PAT', { required: true }) },
       execute: async () => {
@@ -123,6 +134,9 @@ export class MakerCommand {
       this.commands.set(name, {
         about,
         fields,
+        ...(name === 'apps' && {
+          containerHint: '容器使用宿主当前项目，用 maker-ts maker doctor 查看工作区。',
+        }),
         bound: name !== 'apps',
         configuration: name === 'canvas audio-characters',
         execute: async ({ payload, target }) => {
@@ -143,23 +157,28 @@ export class MakerCommand {
     const root = process.cwd()
     const target = MakerProject.target(root)
     const lib = this.library()
-    const bound = existsSync('maker.json')
+    const cloud = this.inContainer(root)
     const { status, issues, canBuild, canGenerateTestQrcode } = lib.inspectMakerProjectHealth(
       target,
       'status',
     )
     const initialization = lib.inspectMakerProjectInitialization(target)
-    const appId = bound || cloudPath ? MakerProject.boundApp(root) : undefined
+    const appId =
+      !cloud && (existsSync('maker.json') || cloudPath) ? MakerProject.boundApp(root) : undefined
     const summary = [
       'Maker ' + lib.version + '  ' + root,
-      appId ? '已绑定  ' + appId : '未绑定，可离线构建',
+      cloud
+        ? '云端容器  当前项目由宿主管理，云服务使用会话中的 Maker MCP'
+        : appId
+          ? '已绑定  ' + appId
+          : '未绑定，可离线构建',
       '项目  ' +
         status +
         '  ·  构建' +
         (canBuild ? '可用' : '受阻') +
         '  ·  测试二维码' +
         (canGenerateTestQrcode ? '可用' : '待配置'),
-      '引擎  ' + lib.previewInstallation(target).install_state,
+      cloud ? '引擎  .cli/UrhoXRuntime' : '引擎  ' + lib.previewInstallation(target).install_state,
       ...issues.map((issue) => issue.path + '  ' + issue.message),
     ]
     if (initialization.missingFields?.length)
@@ -191,6 +210,29 @@ export class MakerCommand {
     const entries = this.list(name)
     if (!entries.length) return this.unknown(name)
     const command = this.commands.get(name)
+    const cloud = this.inContainer(process.cwd())
+    if (cloud && !command) {
+      const local: string[] = []
+      for (const [key, c] of entries) {
+        if (!c.containerHint) local.push('  maker-ts maker ' + key)
+      }
+      const lines = ['云端容器  项目和鉴权由宿主管理']
+      if (local.length) lines.push('工作区 CLI', ...local)
+      console.log(lines.join('\n'))
+      return 0
+    }
+    if (cloud && command) {
+      if (command.containerHint) {
+        console.log(command.containerHint)
+        return 0
+      }
+    }
+    if (cloud && name === 'doctor') {
+      console.log(
+        'maker-ts maker doctor\n查看当前容器项目和引擎状态。云端差异在当前仓库用 git status 查看。',
+      )
+      return 0
+    }
     if (!command) {
       console.log(
         [
@@ -201,9 +243,9 @@ export class MakerCommand {
       )
       return 0
     }
-    if (command.workbench === 'build' && cloudWorkspace(process.cwd())) {
+    if (command.workbench === 'build' && cloud) {
       console.log(
-        'maker-ts maker submit [--message 说明]\n构建后提交当前云端仓库。在线预览用 maker-ts build 刷新。',
+        'maker-ts maker submit [--message 说明]\n构建后提交当前云端仓库。在线预览按 maker-ts build 输出调用宿主 Maker MCP 的 build。',
       )
       return 0
     }
@@ -256,6 +298,10 @@ export class MakerCommand {
       if (!end) return await this.help(args.join(' '))
       const name = args.slice(0, end).join(' ')
       const command = this.commands.get(name)!
+      if (command.containerHint && this.inContainer(process.cwd())) {
+        console.error(command.containerHint)
+        return 1
+      }
       let payload: Values
       try {
         payload = parseOptions(args.slice(end), command.fields)
@@ -282,11 +328,15 @@ export class MakerCommand {
     }
   }
 
-  /** @fallback 云端提交未指定说明时使用游戏源码和产物的统一提交说明。 */
+  /**
+   * @fallback 云端提交未指定说明时使用游戏源码和产物的统一提交说明。
+   * @need implementation: impl-cloud-workflow
+   */
   private async dispatch(command: Command, input: Invocation): Promise<TaskResult> {
     const { root, task } = input
     task?.signal?.throwIfAborted()
-    if (command.workbench === 'build' && cloudWorkspace(root)) {
+    const cloud = this.inContainer(root)
+    if (command.workbench === 'build' && cloud) {
       if (Object.keys(input.payload).some((key) => key !== 'message'))
         throw new Error(
           '云端 submit 仅提交当前工作区，支持 --message。入口和多人设置由 .project/ 指定。',
@@ -300,8 +350,10 @@ export class MakerCommand {
       task?.onOutput?.(receipt.summary)
       return receipt
     }
+    if (cloud && input.payload.cloud_diff !== undefined)
+      return { ok: false, error: '当前仓库就是云端工作区，用 git status 和 git diff 查看改动。' }
     if (command.bound) {
-      MakerProject.boundApp(root)
+      if (!cloud) MakerProject.boundApp(root)
       input.target = MakerProject.target(root)
     }
     if (command.configuration) new MakerConfiguration(root)

@@ -52,7 +52,7 @@ export class BuildCommand {
    */
   private analyze(
     scenario: string = '',
-    persist: boolean = true,
+    persist: boolean = false,
   ): Result.Result<PreparedBuild, Diagnostic> {
     try {
       const project: AuthorProject = new AuthorProject(
@@ -131,7 +131,7 @@ export class BuildCommand {
    * @throws {AssetError} 测试编译错误包含源码位置，不产生可运行结果。
    */
   public async validation(scenario: string): Promise<ValidationBuild> {
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze(scenario, false)
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze(scenario)
     if (Result.isFailure(analysis))
       throw new AssetError(analysis.failure.file, analysis.failure.message)
     const { project, resources, compilation }: PreparedBuild = analysis.success
@@ -174,7 +174,7 @@ export class BuildCommand {
     return { files, sourceMaps: result.sourceMaps, tests, inputs }
   }
   public sourceMaps(): ReadonlyMap<string, string> {
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze('', false)
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
     if (Result.isFailure(analysis)) return new Map()
     const { project, resources, compilation }: PreparedBuild = analysis.success
     resources.build.useBuiltPaths()
@@ -187,6 +187,9 @@ export class BuildCommand {
     }
     return maps
   }
+  /**
+   * @need implementation: impl-author-projection
+   */
   public read(): Project {
     const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
     if (Result.isFailure(analysis))
@@ -196,6 +199,7 @@ export class BuildCommand {
         errors: [],
         entries: [],
         projection: [analysis.failure],
+        virtualSources: new Map(),
       }
     const { result, ui }: AuthorAnalysis = this.compile(analysis.success)
     return {
@@ -205,6 +209,7 @@ export class BuildCommand {
         (entry: string): string => 'src/' + entry,
       ),
       program: Option.some(result.program),
+      virtualSources: analysis.success.project.virtualSources,
       errors: result.issues,
       projection: ui.issues.map((issue: UiIssue): Diagnostic => ({
         ...issue,
@@ -247,7 +252,7 @@ export class BuildCommand {
       console.error('用法 maker-ts build | typecheck')
       return 2
     }
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
+    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze('', args[0] === 'build')
     if (Result.isFailure(analysis)) {
       console.error(analysis.failure.rule + ' ' + analysis.failure.message)
       return 1

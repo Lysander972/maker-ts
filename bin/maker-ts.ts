@@ -5,30 +5,25 @@
  * @need implementation: impl-maker-command-selection
  * @need implementation: impl-maker-workspace-commands
  */
+import { cloudWorkspace, previewArguments } from './cloud.ts'
 import project from '../package.json' with { type: 'json' }
-import { cloudWorkspace, refreshPreview } from './cloud.ts'
-import { runtimeOptions, type RuntimeOptions } from './runtime-options.ts'
-import { existsSync } from 'node:fs'
-import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
-import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
-import { RuntimeStack } from '../templates/game/.maker/stack.ts'
-import { Option } from 'effect'
+import { existsSync, readFileSync } from 'node:fs'
 import type { SourceMapReceiver } from '../src/cli/BuildCommand.ts'
-import { DevelopmentWatch } from '../templates/game/.maker/dev.ts'
-import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { makerText } from '../templates/game/.maker/output.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { resolve } from 'node:path'
 
-import { environment } from '../templates/game/.maker/environment.ts'
-
 const argv = process.argv.slice(2)
 const help = argv.includes('--help') || argv.includes('-h') || argv[0] === 'help'
 if (!process.versions.bun && !help && argv.length && argv[0] !== '--version') {
-  if (argv[0] === 'verify' || argv[0] === 'preview') environment.useMemoryCache()
+  if (['verify', 'preview', 'check', 'typecheck'].includes(argv[0]!)) {
+    const { environment } = await import('../templates/game/.maker/environment.ts')
+    environment.useMemoryCache()
+  }
   ;(await import('tsx/esm/api')).register()
 }
 async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {
+  const { Option } = await import('effect')
   const { Main } = await import('../src/bootstrap/main.ts')
   const code = await Main.run(args, directory, Option.fromUndefinedOr(receive))
   /**
@@ -36,7 +31,7 @@ async function run(args: string[], directory = process.cwd(), receive?: SourceMa
    * @need implementation: impl-maker-workspace-commands
    */
   if (code === 0 && args[0] === 'build' && existsSync(resolve(directory, 'maker.json'))) {
-    const target = MakerProject.target(directory)
+    const target = resolve(directory)
     const { results } = await makerLibrary().generateResourceMeta(
       {
         target_dir: target,
@@ -54,9 +49,23 @@ async function run(args: string[], directory = process.cwd(), receive?: SourceMa
   return code
 }
 
+/**
+ * @need implementation: impl-cloud-workflow
+ */
 async function buildWorkspace() {
   const status = await run(['build'])
-  if (status === 0 && cloudWorkspace(process.cwd())) await refreshPreview(process.cwd())
+  if (status !== 0) return status
+  if (cloudWorkspace(process.cwd())) {
+    const config = JSON.parse(readFileSync('.project/project.json', 'utf8'))
+    const argumentsForBuild = await previewArguments(config)
+    await makerLibrary().buildPreview(process.cwd(), {
+      scriptsPath: argumentsForBuild.scriptsPath,
+      ...(argumentsForBuild.entry && { entry: argumentsForBuild.entry }),
+      ...(argumentsForBuild.entry_client && { entryClient: argumentsForBuild.entry_client }),
+      ...(argumentsForBuild.entry_server && { entryServer: argumentsForBuild.entry_server }),
+    })
+    console.log('云端预览已构建 ' + JSON.stringify(argumentsForBuild))
+  }
   return status
 }
 const common =
@@ -81,13 +90,18 @@ const usage = new Map([
   ['maker', '<命令> [参数]'],
 ])
 
+async function maker(args: string[]) {
+  const { MakerCommand } = await import('../templates/game/.maker/maker.ts')
+  return new MakerCommand({ run }).run(args)
+}
+
 async function main(args: string[]) {
   const [name] = args
   if (name === '--version' && args.length === 1) {
     console.log(project.version)
     return 0
   }
-  if (name === 'maker') return new MakerCommand({ run }).run(args.slice(1))
+  if (name === 'maker') return maker(args.slice(1))
   if (
     !name ||
     name === 'help' ||
@@ -97,8 +111,16 @@ async function main(args: string[]) {
     args.includes('-h')
   ) {
     const topic = name === 'help' ? args[1] : name?.startsWith('-') ? undefined : name
-    if (topic === 'maker') return new MakerCommand({ run }).run(['help', ...args.slice(2)])
+    if (topic === 'maker') return maker(['help', ...args.slice(2)])
     if (topic && !usage.has(topic)) return 2
+    if (cloudWorkspace(process.cwd())) {
+      usage.set('init', '（补齐当前容器项目的工作区文件）')
+      usage.set(
+        'build',
+        '[--reinit]  编译成功后，按输出参数调用宿主 Maker MCP 的 build 更新在线预览',
+      )
+      usage.set('maker', '<命令> [参数]  用 maker-ts maker --help 查看本地命令和宿主工具')
+    }
     if (!topic) console.log('maker-ts --version')
     for (const [command, options] of usage)
       if (!topic || command === topic) console.log(('maker-ts ' + command + ' ' + options).trim())
@@ -109,7 +131,9 @@ async function main(args: string[]) {
     return 2
   }
   if (name === 'init' && existsSync('.maker/types')) {
-    if (args.length === 1 && !existsSync('maker.json')) {
+    const { MakerInitializer, MakerProject } =
+      await import('../templates/game/.maker/initialize.ts')
+    if (args.length === 1 && !existsSync('maker.json') && !cloudWorkspace(process.cwd())) {
       MakerProject.initialize(process.cwd(), false)
       console.log('TS 游戏工作区已初始化')
       return 0
@@ -121,11 +145,13 @@ async function main(args: string[]) {
       console.error('用法 maker-ts dev')
       return 2
     }
+    const { DevelopmentWatch } = await import('../templates/game/.maker/dev.ts')
     await new DevelopmentWatch(process.cwd(), { run: buildWorkspace }).run()
     return 0
   }
   if (name === 'verify' || name === 'preview') {
-    let config: RuntimeOptions
+    const { runtimeOptions } = await import('./runtime-options.ts')
+    let config: import('./runtime-options.ts').RuntimeOptions
     try {
       config = runtimeOptions(name, args.slice(1))
     } catch (error) {
@@ -146,6 +172,8 @@ async function main(args: string[]) {
       const { previewCase } = await import('./preview-case.ts')
       return previewCase(config)
     }
+    const { MakerRuntime } = await import('../templates/game/.maker/runtime.ts')
+    const { RuntimeStack } = await import('../templates/game/.maker/stack.ts')
     const stack = new RuntimeStack(resolve('build-artifacts'))
     const output = console.log
     try {
@@ -163,6 +191,7 @@ async function main(args: string[]) {
   }
   if (name === 'build' && args.length === 1) return buildWorkspace()
   if (name === 'build' && args.length === 2 && args[1] === '--reinit') {
+    const { MakerInitializer } = await import('../templates/game/.maker/initialize.ts')
     const code = await new MakerInitializer().run([])
     if (code !== 0) return code
     return buildWorkspace()

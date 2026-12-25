@@ -9,10 +9,10 @@ description: 在 TS 游戏工作区绑定或恢复 Maker 工程，通过内置�
 
 ## 命令和目录
 
-克隆后在游戏根目录运行 `npm ci --include=dev`，用 `npx --yes=false maker-ts --help` 确认工作区 CLI。在 TS 游戏工作区根目录运行 npx --yes=false maker-ts maker help。绑定后 maker.json 记录 appId。maker-ts 自动定位 Maker 工程，直接读写游戏素材并校验运行配置。无需进入产物目录、手动设置项目路径或调用独立 Maker MCP。游戏界面只在 TSX 中编辑。首次安装和恢复见[初始化](references/initialize.md)，资源路径与参数见[项目上下文](references/project.md)。
+克隆后在游戏根目录运行 `npm ci --include=dev`，用 `npx --yes=false maker-ts --help` 确认工作区 CLI。在 TS 游戏工作区根目录运行 npx --yes=false maker-ts maker help。容器中由 Agent 直接调用会话已连接的宿主 Maker MCP。用 `npx --yes=false maker-ts maker --help` 查看工作区命令和对应的宿主工具名，按会话中的工具声明传参。本地绑定后 maker.json 记录 appId。游戏界面只在 TSX 中编辑。首次安装和恢复见[初始化](references/initialize.md)，资源路径与参数见[项目上下文](references/project.md)。
 
     npx --yes=false maker-ts maker doctor
-    npx --yes=false maker-ts maker image generate --help
+    npx --yes=false maker-ts maker --help
 
 ## 按任务读取
 

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "hooks:install": "git config --local core.hooksPath .githooks",
-    "test": "node --import=tsx --test test/*.test.ts",
+    "test": "node --import=./.maker/test.ts --test test/*.test.ts",
     "requirements:build": "requirements-trace build local",
     "requirements:audit": "requirements-trace check"
   },

@@ -1,13 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { MakerFacts } from '../sdk/maker-facts.ts'
 import { z } from 'zod'
 import { ProjectCommand } from './ProjectCommand.ts'
 import { Option } from 'effect'
 import type { SourceMapReceiver } from '../cli/BuildCommand.ts'
-import { SyncSdkCommand } from '../cli/SyncSdkCommand.ts'
-import * as Lua from '../sdk/LuaDeclarationAnalyzer.ts'
-import { InitCommand } from '../cli/InitCommand.ts'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import * as TypeScript from '../sdk/TypeScriptDeclarationSerializer.ts'
 import { GitWorkspaceAdapter } from '../infrastructure/GitWorkspaceAdapter.ts'
@@ -16,6 +12,8 @@ export class Main {
   private constructor() {}
 
   private static async syncGameSdk(snapshot: string): Promise<number> {
+    const { MakerFacts }: typeof import('../sdk/maker-facts.ts') =
+      await import('../sdk/maker-facts.ts')
     const hash: string = z
       .object({ declarationHash: z.string() })
       .parse(JSON.parse(readFileSync(snapshot, 'utf8'))).declarationHash
@@ -59,8 +57,15 @@ export class Main {
       }
       const serializer: TypeScript.TypeScriptDeclarationSerializer =
         new TypeScript.TypeScriptDeclarationSerializer()
-      if (args[0] === 'sync-sdk')
+      if (args[0] === 'sync-sdk') {
+        const { SyncSdkCommand }: typeof import('../cli/SyncSdkCommand.ts') =
+          await import('../cli/SyncSdkCommand.ts')
+        const Lua: typeof import('../sdk/LuaDeclarationAnalyzer.ts') =
+          await import('../sdk/LuaDeclarationAnalyzer.ts')
         return new SyncSdkCommand(new Lua.LuaDeclarationAnalyzer(), serializer).run()
+      }
+      const { InitCommand }: typeof import('../cli/InitCommand.ts') =
+        await import('../cli/InitCommand.ts')
       return new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run()
     }
     return ProjectCommand.run(args, directory, receive)

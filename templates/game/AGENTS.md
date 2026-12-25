@@ -1,6 +1,6 @@
 # TS 游戏工作区协作指南
 
-**所有操作都在本目录用 `npx --yes=false maker-ts` 调用开发依赖。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。即使会话中有独立 Maker MCP 工具，也统一使用本项目 CLI。查绑定用 `npx --yes=false maker-ts maker doctor`，生成图片用 `npx --yes=false maker-ts maker image generate`。
+**本地操作都在本目录用 `npx --yes=false maker-ts` 调用开发依赖。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `build-artifacts/`、指定目标目录或手工搬运文件。云端服务按下方环境规则调用。用 `npx --yes=false maker-ts maker doctor` 查看当前工作区。容器内生成图片直接调用宿主 `generate_image`，本地用 `npx --yes=false maker-ts maker image generate`。
 
 游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
 
@@ -16,7 +16,7 @@
 
 ## 游戏配置
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。检查与构建自动对齐入口和资源目录。构建成功时将 `entry`、`entry@client`、`entry@server` 指向 `build-artifacts/scripts/` 下的实际脚本，将 `build.asset_dirs` 和已有平台覆盖项指向 `../build-artifacts/assets` 与 `../build-artifacts/scripts`，保留其余配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `.maker/types/`。构建成功时将 `entry`、`entry@client`、`entry@server` 指向 `build-artifacts/scripts/` 下的实际脚本，将 `build.asset_dirs` 和已有平台覆盖项指向 `../build-artifacts/assets` 与 `../build-artifacts/scripts`，保留其余配置。
 
 `config/assets.ts` 是可编辑的支持文件。直接修改 `assetConfig` 常量，`npx --yes=false maker-ts dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
 
@@ -34,8 +34,21 @@
 
 maker-ts 自动识别并适配远端和本地开发环境。两种环境都在游戏根目录使用 `npx --yes=false maker-ts build` 构建，需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`。
 
-- **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，`build` 会调用平台构建更新 `dist/` 和在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。
+- **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。成功后按输出的 JSON 调用会话中宿主 Maker MCP 的 `build`，默认参数为 `{"scriptsPath":"build-artifacts/scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。
 - **在本地开发**时，`build` 只生成本地编译产物。要把改动同步到远端，需要提交并推送。`maker submit` 会自动完成提交、同步、推送和远端构建，无需再手动推送。
+
+云端云服务由 maker-ts CLI 调用官方 Maker 内置代理。代理从宿主注入的 PROXY_CONFIG 读取会话配置，在同一 CLI 进程内通过 TapTapMCPProxy 调用上游 MCP，复用官方参数、重试、进度和回执处理。Agent 不再额外调用工具，也不重复传输参数。缺少 PROXY_CONFIG 时立即报告配置错误。其他环境继续使用本地 CLI。
+
+发布资料测试独立核对原图的存在、大小和尺寸。`assets.screenshots` 按预期原图数量和顺序逐槽验证。非空值必须等于对应的项目相对路径，使用 `/` 分隔，拒绝绝对路径、反斜杠、空段、`.` 和 `..` 段。空字符串只在 `assets.screenshot_urls[i]` 和 `dc_publish_sync.baseFields.screenshot_urls[i]` 相同且能解析为有主机名的 HTTPS 地址时成立。描述和视频 ID 有差异时先只读核对开发者中心草稿，保留本地待发布修改，禁止用同步基线直接覆盖。
+
+## 按设备与任务分配时间
+
+- 先用 `node -p "require('node:os').availableParallelism()"` 读取进程可用并行度。Linux 再看当前 cgroup 的 `cpu.max`，有限额时用配额除以周期，和可用并行度取小值，保留小数。按可用内存和单任务峰值限制同时运行的任务数。单核或不足一核时 CPU 任务串行。
+- 复用同一设备、相近输入的正常执行记录，分开记录冷启动、CPU 秒和墙钟耗时。单线程检查、依赖前一步输出的构建按顺序累加，单线程 CPU 秒除以 `min(1, 可用核数)`。只有独立任务才并发。并行阶段用 `max(最长依赖链耗时, 总 CPU 秒 / 有效并行度)` 估算下界。有效并行度取可用核数、实际工作线程数、独立任务数和内存容许并发数的最小值，按实际吞吐修正。已有墙钟样本直接使用，避免重复除以核数或重复计算启动。
+- I/O 按实测排队和首字节等待、剩余字节数除以持续吞吐量、服务端处理时间估算。共享带宽按总量算，独立重叠阶段取最长，只累加关键路径上未重叠的等待。按同类记录的慢端耗时或实测波动留余量，遵守服务和宿主硬上限。
+- 缺少记录时直接在后台运行本次任务，按进度更新剩余时间。单次等待窗口到期继续等待同一进程。宿主有单命令硬上限时从开始就用可续等的后台执行入口。长时间无进度时核对 CPU、I/O、日志和退出状态，避免用固定秒数判定失败或重跑。
+
+## 安装和检查
 
 克隆后在游戏根目录执行一次。即使云端设置了 `NODE_ENV=production`，`--include=dev` 也会安装和列出开发依赖。版本由 `package-lock.json` 锁定。
 
@@ -58,18 +71,26 @@ npx --yes=false maker-ts build
 
 Linux 图形预览复用游戏根目录下可执行的 `.cli/UrhoXRuntime`，缺失时报告路径。Windows 和 macOS 使用官方托管引擎。内存验收使用 Web 引擎。Web 引擎和官方托管引擎缺失时会自动补装，完成后给出警告。离线使用前可通过 `npx --yes=false maker-ts maker runtime install --target web` 备齐验收资源，Windows 和 macOS 可通过 `npx --yes=false maker-ts maker runtime install` 安装桌面引擎。引擎安装和内存验收无需绑定。
 
+容器沿用宿主当前项目。`npx --yes=false maker-ts init` 补齐工程文件，`build --reinit` 补齐后编译。
+
+### 本地新建或绑定
+
 ```powershell
 npx --yes=false maker-ts init --app-id "<项目 ID>"
 npx --yes=false maker-ts init --create --name "<游戏名>"
 ```
 
-新建与绑定二选一。需要登录时通过标准输入向 `npx --yes=false maker-ts maker login --pat-stdin` 提供 PAT，禁止把凭据写进参数、文件或日志。`maker.json` 只保存 appId。已有绑定用 `npx --yes=false maker-ts init` 复用或恢复，恢复后立即构建用 `npx --yes=false maker-ts build --reinit`。
+新建与绑定二选一。本地需要登录时通过标准输入向 `npx --yes=false maker-ts maker login --pat-stdin` 提供 PAT，禁止把凭据写进参数、文件或日志。`maker.json` 只保存 appId。已有绑定用 `npx --yes=false maker-ts init` 复用或恢复，恢复后立即构建用 `npx --yes=false maker-ts build --reinit`。
 
 工作区依赖的 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker/v/0.0.48)，许可见 [.maker/vendor/LICENSE](.maker/vendor/LICENSE) 和[第三方声明](.maker/vendor/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
 
 ## 项目命令
 
 在游戏根目录运行 npx --yes=false maker-ts --help 查看本库命令，npx --yes=false maker-ts maker --help 查看选用的官方命令。用 npx --yes=false maker-ts maker doctor 查看版本和项目状态。交付前自动构建，错误直接定位到源码。
+
+容器中用 `generate_image` 生成图片，`get_debug_feedbacks` 查询反馈，`get_ad_config` 查询广告配置，`query_runtime_logs` 查询云端日志。扫码测试先完成在线预览构建，再按宿主 `generate_test_qrcode` 的要求操作。
+
+### 本地服务命令
 
 | 任务                 | 命令                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------ |

@@ -1,8 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, statSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
-import { makerLibrary } from '../templates/game/.maker/library.ts'
 
 /**
  * @need implementation: impl-cloud-workflow
@@ -15,22 +13,26 @@ export function cloudWorkspace(root: string, platform: string = process.platform
   )
 }
 
-export async function refreshPreview(root: string, build = makerLibrary().buildPreview) {
-  const project = JSON.parse(readFileSync(resolve(root, '.project/project.json'), 'utf8'))
-  const args = {
-    scriptsPath: '.',
-    ...(project.entry && { entry: project.entry }),
-    ...(project['entry@client'] && { entryClient: project['entry@client'] }),
-    ...(project['entry@server'] && { entryServer: project['entry@server'] }),
+/**
+ * @need implementation: impl-cloud-workflow
+ */
+export async function previewArguments(project: {
+  entry?: string
+  'entry@client'?: string
+  'entry@server'?: string
+}) {
+  const { MakerConfiguration } = await import('../src/compiler/MakerConfiguration.ts')
+  const directory = MakerConfiguration.scripts
+  return {
+    scriptsPath: directory.slice(0, -1),
+    ...(project.entry && { entry: project.entry.slice(directory.length) }),
+    ...(project['entry@client'] && {
+      entry_client: project['entry@client'].slice(directory.length),
+    }),
+    ...(project['entry@server'] && {
+      entry_server: project['entry@server'].slice(directory.length),
+    }),
   }
-  try {
-    await build(root, args)
-  } finally {
-    new MakerConfiguration(root).writeChanges()
-  }
-  const latest = resolve(root, 'dist/latest.json')
-  if (!existsSync(latest)) throw new Error('平台构建未生成 ' + latest)
-  console.log('云端预览已构建 ' + latest)
 }
 
 function ignoreCli(root: string) {

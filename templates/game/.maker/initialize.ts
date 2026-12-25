@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { resolve } from 'node:path'
 import { z } from 'zod'
+import { cloudWorkspace } from '../../../bin/cloud.ts'
 import { makerLibrary } from './library.ts'
 
 /**
@@ -121,8 +122,20 @@ export class MakerInitializer {
     this.bind = bind
   }
 
+  /**
+   * @need implementation: impl-cloud-workflow
+   */
   public async run(selection: string[]): Promise<number> {
     const target = MakerProject.target()
+    if (cloudWorkspace(target)) {
+      if (selection.length) {
+        console.error('容器使用宿主当前项目，运行 maker-ts init 补齐工作区文件。')
+        return 2
+      }
+      MakerProject.initialize(target, false)
+      console.log('已初始化当前容器项目，云服务由宿主 Maker MCP 鉴权。')
+      return 0
+    }
     const config = resolve('maker.json')
     const bound = existsSync(config)
     if (bound) {

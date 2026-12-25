@@ -111,6 +111,10 @@ interface MakerLibrary {
     content: { type?: string; text?: string }[]
     structuredContent?: unknown
   }>
+  buildPreview(
+    target: string,
+    options: { scriptsPath: string; entry?: string; entryClient?: string; entryServer?: string },
+  ): Promise<unknown>
   generateResourceMeta(
     input: { target_dir: string; paths: string[] },
     signal: AbortSignal,
@@ -150,10 +154,6 @@ interface MakerLibrary {
   }
   validationResources(project: string, web: string): string
   previewSession(project: string): { target?: string }
-  buildPreview(
-    target: string,
-    options: { scriptsPath: string; entry?: string; entryClient?: string; entryServer?: string },
-  ): Promise<unknown>
   runSkillValidation(
     target: string,
     options: ValidationOptions,

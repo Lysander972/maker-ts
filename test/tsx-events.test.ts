@@ -16,6 +16,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import ts from 'typescript'
+import { Option } from 'effect'
+import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import luaparse from 'luaparse'
 import sharp from 'sharp'
 import { BuildCommand } from '../src/cli/BuildCommand.ts'
@@ -62,6 +64,49 @@ export const page = UI.LoadJSON(form, {
   accept: alert => {void alert.props},
   open: (item,index) => {void item.title;void index}
 })`
+
+/**
+ * @need verification: verification-author-projection
+ */
+test('Node 测试读取本次检查的内存资源声明，保留失效成员诊断', () => {
+  const root = resolve('templates/game')
+  const declaration = join(root, '.maker/types/maker-resources.d.ts')
+  const testFile = join(root, 'test/resource-probe.ts')
+  const sources = new Map([
+    [
+      declaration,
+      ts.createSourceFile(
+        declaration,
+        "declare module 'maker/assets' { export const assets: { readonly fresh$png: string } }",
+        ts.ScriptTarget.Latest,
+      ),
+    ],
+    [
+      testFile,
+      ts.createSourceFile(
+        testFile,
+        "import { assets } from 'maker/assets'\nexport const valid = assets.fresh$png\nexport const invalid = assets.old$png",
+        ts.ScriptTarget.Latest,
+      ),
+    ],
+  ])
+  const reader = new TypeScriptProject(
+    Option.some(() => ({
+      entries: [],
+      node: Option.none(),
+      program: Option.none(),
+      errors: [],
+      projection: [],
+      virtualSources: sources,
+    })),
+  )
+  const result = reader.read(root)
+  const diagnostics = result.errors.filter(
+    (issue) => issue.file && resolve(issue.file.fileName) === testFile,
+  )
+  assert.equal(diagnostics.length, 1)
+  assert.ok(ts.flattenDiagnosticMessageText(diagnostics[0]!.messageText, ' ').includes('old$png'))
+})
 
 class EventProject {
   private constructor() {}
@@ -526,8 +571,7 @@ test('file and directory members remain distinct across replacement and incremen
         (issue) => issue.file && resolve(issue.file.fileName) === source && issue.code === 9002,
       ),
     )
-  assert.equal(index().金币图标_png$, '金币图标_png')
-  assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
+  assert.deepEqual(index(), original)
   writeFileSync(controller, header + 'export const ref = assets.金币图标_png$\n' + gameEntry)
   writeFileSync(
     view,
@@ -535,6 +579,8 @@ test('file and directory members remain distinct across replacement and incremen
   )
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
+  assert.equal(index().金币图标_png$, '金币图标_png')
+  assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
   assert.equal(readFileSync(join(target, '图标/小.png'), 'utf8'), 'small')
   const restored = EventProject.reverse(root, 'assets/ui/form.ui.json')
   assert.ok(restored.includes('assets.金币图标$$2e_png.图标.小$png'))
@@ -667,15 +713,17 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
     'export const invalid = files.assets.valid$png',
   ]
   writeFileSync(controller, source.join('\n'))
-  const issues = build.read().errors
+  const report = build.read()
+  const issues = report.errors
   const positions = issues
     .filter((issue) => issue.code === 9002)
     .map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line)
   assert.deepEqual(positions, [2, 3, 5, 6, 7, 8, 9, 13])
   assert.ok(issues.some((issue) => issue.code === 2322 && resolve(issue.file!.fileName) === view))
-  const registry = JSON.parse(readFileSync(join(root, '.maker/types/maker-registry.json'), 'utf8'))
-  assert.deepEqual(registry.assets, ['valid.png'])
-  assert.deepEqual(registry.members, { valid$png: 'valid.png' })
+  const file = join(root, '.maker/types/maker-resources.d.ts')
+  assert.ok(report.virtualSources.get(file)!.text.includes('valid$png'))
+  assert.equal(existsSync(file), false)
+  assert.equal(existsSync(join(root, '.maker/types/maker-registry.json')), false)
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 

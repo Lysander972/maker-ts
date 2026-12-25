@@ -5,11 +5,12 @@ import {
 } from '../templates/game/.maker/services.ts'
 import { parseOptions } from '../templates/game/.maker/options.ts'
 import { serviceReceipt } from '../templates/game/.maker/receipts.ts'
-import { cloudWorkspace, commitWorkspace, refreshPreview } from '../bin/cloud.ts'
+import { cloudWorkspace, commitWorkspace, previewArguments } from '../bin/cloud.ts'
 import { assessReport, reportSchema, runtimeOptions } from '../bin/runtime-options.ts'
 import { webInstall } from '../bin/web-install.ts'
 import { resourceUuid } from '../bin/maker-meta.ts'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
+import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
 import { MakerProject } from '../templates/game/.maker/initialize.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
@@ -320,6 +321,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'package-lock.json',
     'src/main.ts',
     'test/main.test.ts',
+    'test/project.test.ts',
+    '.maker/environment.ts',
+    '.maker/test.ts',
     'requirements/index.rst',
     'requirements/ubproject.toml',
     'AGENTS.md',
@@ -435,6 +439,12 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'npm ci --include=dev',
     'npm ls --include=dev maker-ts --depth=0',
     'maker-ts 自动识别并适配远端和本地开发环境',
+    'generate_image',
+    'dist/latest.json',
+    'assets.screenshot_urls[i]',
+    'availableParallelism',
+    'cpu.max',
+    '有效并行度',
     '只提交当前仓库，无需执行 `git push`',
     '要把改动同步到远端，需要提交并推送',
     'npx --yes=false maker-ts --help',
@@ -1966,6 +1976,7 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
 
 /**
  * @need verification: verification-maker-naming
+ * @need verification: verification-scaffold-complete
  */
 test('zero argument init creates one repository, checks game sources and regenerates from the migrated SDK', (t) => {
   mkdirSync('.tmp', { recursive: true })
@@ -1990,6 +2001,8 @@ test('zero argument init creates one repository, checks game sources and regener
   const graphOutput = join(cwd, '_build/requirements/local/graph/output')
   mkdirSync(graphOutput, { recursive: true })
   writeFileSync(join(graphOutput, 'needs.json'), '{}')
+  mkdirSync(join(cwd, '.cache'), { recursive: true })
+  writeFileSync(join(cwd, '.cache/tmp'), '')
   const paths = run('git', 'ls-files', '--cached', '--others', '--exclude-standard')
     .split('\n')
     .map((p) => p.replaceAll('\r', ''))
@@ -2002,7 +2015,7 @@ test('zero argument init creates one repository, checks game sources and regener
   )
   const gameTests = execFileSync(
     process.execPath,
-    ['--import=tsx', '--test', '--test-reporter=tap', 'test/main.test.ts'],
+    ['--import=./.maker/test.ts', '--test', '--test-reporter=tap', 'test/main.test.ts'],
     {
       cwd,
       encoding: 'utf8',
@@ -2012,6 +2025,8 @@ test('zero argument init creates one repository, checks game sources and regener
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
   run(process.execPath, resolve('bin/maker-ts.ts'), 'check')
+  assert.equal(existsSync(join(cwd, '.maker/types/maker-resources.d.ts')), false)
+  assert.equal(existsSync(join(cwd, '.maker/types/maker-registry.json')), false)
   AuthorWorkspace.assertWorkspace(cwd)
   run(process.execPath, resolve('bin/maker-ts.ts'), 'build')
   AuthorWorkspace.assertCompiled(cwd)
@@ -2065,7 +2080,117 @@ test('zero argument init creates one repository, checks game sources and regener
 /**
  * @need verification: verification-cloud-workflow
  */
-test('云端构建与提交分离，回写入口保持可用，提交不需要远端', async (t) => {
+test('容器帮助与调用共用宿主工具名，切回本地仍校验 CLI 参数', async (t) => {
+  let container = false
+  const output: string[] = []
+  t.mock.method(console, 'log', (message: string) => output.push(message))
+  t.mock.method(console, 'error', (message: string) => output.push(message))
+  const command = new MakerCommand(
+    {
+      async run() {
+        assert.fail('云服务不应执行本地构建')
+      },
+    },
+    () => assert.fail('容器服务不应加载本地 Maker 或访问账号'),
+    () => container,
+  )
+  assert.equal(await command.run(['image', 'generate']), 2)
+  assert.ok(output.pop()!.includes('--help'))
+  container = true
+  const calls: string[] = []
+  const remoteLibrary = {
+    ...makerLibrary(),
+    workspaceTool: async (tool: string) => {
+      calls.push(tool)
+      return { content: [], structuredContent: { success: true } }
+    },
+  }
+  const routed = new MakerCommand(
+    {
+      async run() {
+        assert.fail('云服务不应回到项目命令')
+      },
+    },
+    () => remoteLibrary,
+    () => container,
+  )
+  assert.equal(
+    await routed.run([
+      'image',
+      'generate',
+      '--prompt',
+      'coin',
+      '--size',
+      '64x64',
+      '--name',
+      'coin',
+    ]),
+    0,
+    output.join('\n'),
+  )
+  assert.deepEqual(calls, ['generate_image'])
+  assert.equal(await command.run(['help']), 0)
+  const menu = output.pop()!
+  assert.ok(menu.includes('maker-ts maker submit'))
+  assert.ok(!menu.includes('login') && !menu.includes('maker_build_current_directory'))
+  for (const [args, message, expected] of [
+    [['login'], '宿主', 1],
+    [['apps'], 'doctor', 1],
+    [['doctor', '--cloud-diff', 'src/main.ts'], 'git diff', 1],
+  ] as const) {
+    assert.equal(await command.run([...args]), expected, args.join(' '))
+    assert.ok(output.pop()!.includes(message), args.join(' '))
+  }
+  const status = new MakerCommand(
+    {
+      async run() {
+        assert.fail()
+      },
+    },
+    () => ({
+      ...makerLibrary(),
+      inspectMakerProjectHealth: () => ({
+        status: 'ready',
+        issues: [],
+        canBuild: true,
+        canGenerateTestQrcode: true,
+      }),
+      inspectMakerProjectInitialization: () => ({ status: 'ready' }),
+    }),
+    () => container,
+  )
+  assert.equal(await status.run(['doctor']), 0)
+  const report = output.pop()!
+  assert.ok(report.includes('云端容器') && report.includes('.cli/UrhoXRuntime'))
+  assert.ok(!report.includes('恢复绑定'))
+})
+
+/**
+ * @need verification: verification-cloud-workflow
+ */
+test('宿主构建参数保留单端和双端脚本相对路径', async () => {
+  const directory = MakerConfiguration.scripts
+  assert.deepEqual(await previewArguments({ entry: directory + 'main.lua' }), {
+    scriptsPath: 'build-artifacts/scripts',
+    entry: 'main.lua',
+  })
+  assert.deepEqual(
+    await previewArguments({
+      'entry@client': directory + 'ui/start.lua',
+      'entry@server': directory + 'net/main.lua',
+    }),
+    {
+      scriptsPath: 'build-artifacts/scripts',
+      entry_client: 'ui/start.lua',
+      entry_server: 'net/main.lua',
+    },
+  )
+})
+
+/**
+ * @need verification: verification-cloud-workflow
+ */
+test('云端构建与提交分离，回写入口保持可用，提交不需要远端', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-cloud-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   AuthorWorkspace.configuration(root)
@@ -2079,22 +2204,18 @@ test('云端构建与提交分离，回写入口保持可用，提交不需要�
   const file = join(root, '.project/project.json')
   const project = JSON.parse(readFileSync(file, 'utf8'))
   const entry = 'build-artifacts/scripts/main.lua'
-  await refreshPreview(root, async (target, options) => {
-    assert.equal(target, root)
-    assert.deepEqual(options, { entry, scriptsPath: '.' })
-    writeFileSync(file, JSON.stringify({ ...project, entry: 'main.lua' }))
-    mkdirSync(join(root, 'dist'))
-    writeFileSync(join(root, 'dist/latest.json'), '{}')
-  })
-  assert.equal(JSON.parse(readFileSync(file, 'utf8')).entry, entry)
-  await assert.rejects(
-    refreshPreview(root, async () => {
-      writeFileSync(file, JSON.stringify({ ...project, entry: 'main.lua' }))
-      throw new Error('平台打包失败')
-    }),
-    { message: '平台打包失败' },
-  )
-  assert.equal(JSON.parse(readFileSync(file, 'utf8')).entry, entry)
+  const urls = ['https://cdn.example.org/home.png']
+  const publication = {
+    taptap_publish: { description: '本地修改', gameplay_demo_video_id: 12 },
+    assets: { screenshots: [''], screenshot_urls: urls },
+    dc_publish_sync: {
+      baseFields: { description: '同步基线', screenshot_urls: urls },
+      baseGameplayDemoVideoId: 10,
+    },
+  }
+  writeFileSync(file, JSON.stringify({ ...project, ...publication, entry: 'main.lua' }))
+  new MakerConfiguration(root).writeChanges()
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { ...project, ...publication, entry })
   git('init', '--quiet')
   git('config', 'user.name', 'Maker')
   git('config', 'user.email', 'maker@example.com')

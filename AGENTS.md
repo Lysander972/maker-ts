@@ -42,7 +42,20 @@
 
 ## 工具仓库维护
 
-处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。游戏项目使用开发依赖，安装用 `npm ci --include=dev`，命令用 `npx --yes=false maker-ts`。查绑定用 `npx --yes=false maker-ts maker doctor`，生成图片用 `npx --yes=false maker-ts maker image generate`。即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
+处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。游戏项目使用开发依赖，安装用 `npm ci --include=dev`，命令用 `npx --yes=false maker-ts`。用 `npx --yes=false maker-ts maker doctor` 查看当前工作区。容器内生成图片直接调用宿主 `generate_image`，本地用 `npx --yes=false maker-ts maker image generate`。本地即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `build-artifacts/`、指定目标目录或改客户端配置。
+
+**已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。成功后按输出的 JSON 调用会话中宿主 Maker MCP 的 `build`，默认参数为 `{"scriptsPath":"build-artifacts/scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。
+
+云端云服务由 maker-ts CLI 调用官方 Maker 内置代理。代理从宿主注入的 PROXY_CONFIG 读取会话配置，在同一 CLI 进程内通过 TapTapMCPProxy 调用上游 MCP，复用官方参数、重试、进度和回执处理。Agent 不再额外调用工具，也不重复传输参数。缺少 PROXY_CONFIG 时立即报告配置错误。其他环境继续使用本地 CLI。
+
+发布资料测试独立核对原图的存在、大小和尺寸。`assets.screenshots` 按预期原图数量和顺序逐槽验证。非空值必须等于对应的项目相对路径，使用 `/` 分隔，拒绝绝对路径、反斜杠、空段、`.` 和 `..` 段。空字符串只在 `assets.screenshot_urls[i]` 和 `dc_publish_sync.baseFields.screenshot_urls[i]` 相同且能解析为有主机名的 HTTPS 地址时成立。描述和视频 ID 有差异时先只读核对开发者中心草稿，保留本地待发布修改，禁止用同步基线直接覆盖。
+
+### 按设备与任务分配时间
+
+- 先用 `node -p "require('node:os').availableParallelism()"` 读取进程可用并行度。Linux 再看当前 cgroup 的 `cpu.max`，有限额时用配额除以周期，和可用并行度取小值，保留小数。按可用内存和单任务峰值限制同时运行的任务数。单核或不足一核时 CPU 任务串行。
+- 复用同一设备、相近输入的正常执行记录，分开记录冷启动、CPU 秒和墙钟耗时。单线程检查、依赖前一步输出的构建按顺序累加，单线程 CPU 秒除以 `min(1, 可用核数)`。只有独立任务才并发。并行阶段用 `max(最长依赖链耗时, 总 CPU 秒 / 有效并行度)` 估算下界。有效并行度取可用核数、实际工作线程数、独立任务数和内存容许并发数的最小值，按实际吞吐修正。已有墙钟样本直接使用，避免重复除以核数或重复计算启动。
+- I/O 按实测排队和首字节等待、剩余字节数除以持续吞吐量、服务端处理时间估算。共享带宽按总量算，独立重叠阶段取最长，只累加关键路径上未重叠的等待。按同类记录的慢端耗时或实测波动留余量，遵守服务和宿主硬上限。
+- 缺少记录时直接在后台运行本次任务，按进度更新剩余时间。单次等待窗口到期继续等待同一进程。宿主有单命令硬上限时从开始就用可续等的后台执行入口。长时间无进度时核对 CPU、I/O、日志和退出状态，避免用固定秒数判定失败或重跑。
 
 ### maker-ts 开源仓库
 

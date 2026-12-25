@@ -30,4 +30,33 @@
 
    test/main.test.ts 调用入口并检查正常返回。
 
+.. requirement:: 发布截图可定位
+   :id: GAME_SCREENSHOTS
+
+   发布资料中的每个截图槽位都能定位原图或已同步的在线截图。
+
+.. interpretation:: 截图来源
+   :id: GAME_SCREENSHOTS_SCOPE
+   :implements: GAME_SCREENSHOTS
+
+   本地截图使用项目相对路径。平台同步后空路径与同索引的 HTTPS 地址对应。
+
+.. design:: 逐槽校验
+   :id: GAME_SCREENSHOTS_DESIGN
+   :implements: GAME_SCREENSHOTS_SCOPE
+
+   按 .project/project.json 的 assets.screenshots 顺序校验本地文件或两个来源中的截图地址。
+
+.. implementation:: 截图资料
+   :id: GAME_SCREENSHOTS_IMPL
+   :implements: GAME_SCREENSHOTS_DESIGN
+
+   .project/project.json 的 assets 与 dc_publish_sync.baseFields 保存截图路径和地址。
+
+.. verification:: 发布截图测试
+   :id: GAME_SCREENSHOTS_TEST
+   :implements: GAME_SCREENSHOTS_IMPL
+
+   test/project.test.ts 检查路径语法、文件存在性和已同步地址的一致性。
+
 .. needtable::

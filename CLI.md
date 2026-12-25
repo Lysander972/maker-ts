@@ -2,7 +2,7 @@
 
 maker-ts 内置 TapTap Maker 0.0.48。用 `npx --yes=false maker-ts` 运行游戏的开发依赖，用 `npx --yes=false maker-ts maker` 调用官方操作。展示和隐藏依据见[逐项清单](requirements/sources/maker-commands.rst)。
 
-**在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
+**在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `build-artifacts/`，本地无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
 
 ## 安装与使用
 
@@ -46,13 +46,15 @@ Linux 图形预览优先使用 `--runtime` 指定的文件，默认检查游戏�
 
 - `npm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `requirements/ubproject.toml` 中关闭。
 - `npm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
-- 已有游戏接入新版模板时，保留 `requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `requirements/ubproject.toml`，将 `/_build/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci --include=dev` 安装。
+- 已有游戏接入新版模板时，保留 `requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `requirements/ubproject.toml`，将 `/_build/` 与 `/.cache/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci --include=dev` 安装。
 
-Linux 项目根目录存在 `.cli/UrhoXRuntime` 时，`npx --yes=false maker-ts build` 在编译成功后调用平台 build 刷新 `dist/`。云端需要提交时使用 `npx --yes=false maker-ts maker submit --message "说明"`，只在当前仓库提交，保留 Git 钩子，无需推送。
+**已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。成功后按输出的 JSON 调用会话中宿主 Maker MCP 的 `build`，默认参数为 `{"scriptsPath":"build-artifacts/scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。云端用 `npx --yes=false maker-ts maker --help` 查看宿主工具名，生成图片直接调用 `generate_image`。其他环境使用内置 CLI。
 
 将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
 
 ## 绑定 TapTap Maker 项目
+
+容器沿用宿主项目和登录状态，`npx --yes=false maker-ts init` 可补齐工程文件。以下登录和绑定步骤用于本地开发。
 
 在游戏仓库根目录 `Game/` 操作。新目录先按上面的步骤创建游戏。本地检查、构建和试玩可以先做，使用云服务时再绑定。
 
@@ -85,7 +87,7 @@ npx --yes=false maker-ts maker doctor
 
 游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `build-artifacts/scripts/` 和 `build-artifacts/assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。检查与构建自动对齐入口和资源目录。构建成功时将 `entry`、`entry@client`、`entry@server` 指向 `build-artifacts/scripts/` 下的实际脚本，将 `build.asset_dirs` 和已有平台覆盖项指向 `../build-artifacts/assets` 与 `../build-artifacts/scripts`，保留其余配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npx --yes=false maker-ts check`、`npx --yes=false maker-ts typecheck` 和 `npx --yes=false maker-ts build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `.maker/types/`。构建成功时将 `entry`、`entry@client`、`entry@server` 指向 `build-artifacts/scripts/` 下的实际脚本，将 `build.asset_dirs` 和已有平台覆盖项指向 `../build-artifacts/assets` 与 `../build-artifacts/scripts`，保留其余配置。
 
 | 编辑位置                  | 用途                                                                       |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -106,7 +108,7 @@ npx --yes=false maker-ts maker doctor
 | `npx --yes=false maker-ts init --app-id ID`                                        | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。                                                                            |
 | `npx --yes=false maker-ts init --create --name 名称`                               | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。                                                                             |
 | `npx --yes=false maker-ts check [--project 目录] [--game-entry 相对路径] [--json]` | 检查类型、格式、依赖、纹理用途、文本越界和界面约束。在游戏根目录默认从 src/main.ts 检查游戏依赖。                                             |
-| `npx --yes=false maker-ts typecheck`                                               | 同步资源信息，检查类型、编译和界面诊断。                                                                                                      |
+| `npx --yes=false maker-ts typecheck`                                               | 在内存中生成资源声明，检查类型、编译和界面诊断。                                                                                                      |
 | `npx --yes=false maker-ts build [--reinit]`                                        | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。                                                        |
 | `npx --yes=false maker-ts dev`                                                     | 立即构建并监听 src/、assets/、tsconfig.json、.project/ 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                       |
 | `npx --yes=false maker-ts verify --built`                                          | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                                              |
@@ -186,6 +188,8 @@ npx --yes=false maker-ts preview --mode both --case buy --width 1280 --height 72
 常见顺序为 `runtime status` → 缺少引擎时 `runtime install` → `runtime start` → 修改源码 → `runtime refresh` → `runtime logs` → `runtime stop`。需要重复检查同一条件时，用 `npx --yes=false maker-ts verify --expect` 记录可判定的结果。
 
 ## 服务命令
+
+容器中由 Agent 直接调用会话已连接的宿主 Maker MCP。用 `npx --yes=false maker-ts maker --help` 查看工作区命令和对应的宿主工具名，按会话中的工具声明传参。实时日志用 `query_runtime_logs`。容器里 `maker submit` 只接受 `--message` 并提交当前仓库。下列 CLI 服务示例用于本地工作区。
 
 `npx --yes=false maker-ts maker submit` 直接在游戏根目录与远端同步。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。沿用官方快进、分叉合并和普通推送。发生冲突时手动解决并提交后再继续。推送被拒时保留本地提交并报告原因。
 

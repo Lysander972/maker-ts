@@ -29,6 +29,8 @@ Maker 命令的展示与隐藏
 
 下列官方命令从同一个根目录调用。login、apps 使用账号。doctor 返回当前游戏的绑定及配置诊断。runtime 分组管理引擎和运行会话，start、refresh、submit 和 qrcode 先构建。提交范围与脚本目录由工具确定。最终构建自动管理产物元数据。图像、模型、音乐、视频、音效、对白、试音和音色确认使用当前游戏的素材与映射。canvas audio-characters 查询同一角色配置。ads、whitelist 使用已绑定的项目身份。feedback 和 logs watch 将附件和日志交给当前游戏。
 
+容器适配见 :need:`design-cloud-workflow`。进入云端工作区时，login、apps 和远端推送差异查询由当前宿主项目取代。doctor 读取工程健康状态，submit 只在当前仓库提交。素材和项目云服务由 Agent 在会话中按工具声明直接调用，日志查询用 query_runtime_logs。工作区 CLI 在帮助中给出对应工具名，误调用时立即返回非零。
+
 展示清单
 --------
 

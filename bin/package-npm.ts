@@ -10,6 +10,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  rmSync,
   writeFileSync,
   readFileSync,
   cpSync,
@@ -70,6 +71,7 @@ export const manifest = {
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
+    'chunks',
     ...data,
     'ts-java-rules-license.txt',
     ...notices,
@@ -132,7 +134,9 @@ async function compile(cwd: string) {
       filter: (file) => {
         if (['node_modules', '.git'].includes(basename(file))) return false
         const path = relative('templates/game/.maker', file).replaceAll('\\', '/')
-        return !path.includes('/') && path.endsWith('.ts')
+        return !path.includes('/') &&
+          path.endsWith('.ts') &&
+          !['environment.ts', 'test.ts'].includes(path)
           ? false
           : !['vendor/maker.bundle.map', 'node_modules', '.git'].includes(path)
       },
@@ -141,8 +145,11 @@ async function compile(cwd: string) {
   for (const target of platforms) {
     const [os, cpu] = target.split('-')
     await build({
-      entryPoints: ['bin/maker-ts.ts'],
-      outfile: resolve(cwd, target + '.mjs'),
+      entryPoints: { [target]: 'bin/maker-ts.ts' },
+      outdir: cwd,
+      splitting: true,
+      chunkNames: 'chunks/[name]-[hash]',
+      outExtension: { '.js': '.mjs' },
       format: 'esm',
       platform: 'node',
       target: 'node24',
@@ -163,7 +170,7 @@ async function compile(cwd: string) {
               const file = relative('.', path).replaceAll('\\', '/')
               const contents = readFileSync(path, 'utf8').replaceAll(
                 'import.meta.url',
-                'new URL(' + JSON.stringify(file) + ',import.meta.url).href',
+                'new URL(' + JSON.stringify('../' + file) + ',import.meta.url).href',
               )
               return {
                 contents:
@@ -202,6 +209,7 @@ async function published() {
 async function buildArchive() {
   await import('./build-maker.ts')
   const cwd = pack(manifest)
+  rmSync(resolve(cwd, 'chunks'), { recursive: true, force: true })
   await compile(cwd)
   const outfile = resolve(cwd, 'npm-cli.mjs')
   buildSync({ entryPoints: ['bin/npm-cli.ts'], outfile, format: 'esm', platform: 'node' })
