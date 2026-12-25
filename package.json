@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
