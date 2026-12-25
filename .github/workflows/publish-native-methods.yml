@@ -1,0 +1,33 @@
+name: Publish Native Methods ESLint plugin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Lysander972/eslint-plugin-native-methods
+          ref: main
+          path: package
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.1
+          cache: npm
+          cache-dependency-path: package/package-lock.json
+      - run: npm ci
+        working-directory: package
+      - run: npm run build
+        working-directory: package
+      - run: npm test
+        working-directory: package
+      - run: npm publish --access public --provenance
+        working-directory: package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
