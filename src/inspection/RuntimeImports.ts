@@ -1,5 +1,4 @@
 import { Option } from 'effect'
-import { isBuiltin } from 'node:module'
 import ts from 'typescript'
 import { ArchitectureReachability } from '@lilysandros/requirements-trace/ArchitectureReachability'
 import type { Diagnostics } from './Diagnostic.ts'
@@ -31,8 +30,7 @@ export class RuntimeImports {
         const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
           checker.getSymbolAtLocation(site)?.declarations?.[0],
         )
-        if (isBuiltin(site.text)) this.connect(file, site.text, site)
-        else if (Option.isSome(declaration) && !declaration.value.getSourceFile().isDeclarationFile)
+        if (Option.isSome(declaration) && !declaration.value.getSourceFile().isDeclarationFile)
           this.connect(file, this.results.path(declaration.value.getSourceFile().fileName), site)
       }
       ts.forEachChild(node, visit)
@@ -89,20 +87,8 @@ export class RuntimeImports {
     this.graph.connect(source, target)
   }
 
-  public check(entries: readonly string[]): void {
-    const game: ReadonlyMap<string, string> = this.graph.predecessors(entries)
-    for (const edge of this.imports) {
-      if (isBuiltin(edge.target)) {
-        if (game.has(edge.source)) {
-          const chain: string[] = [...ArchitectureReachability.path(game, edge.source), edge.target]
-          this.results.report(
-            edge.site,
-            'MK003',
-            '游戏运行时依赖 Node 内置模块，移到工具侧。' + chain.join(' → '),
-          )
-        }
-      } else this.checkDependencyCycle(edge)
-    }
+  public check(): void {
+    for (const edge of this.imports) this.checkDependencyCycle(edge)
   }
 
   private checkDependencyCycle({ source, site, target }: ImportEdge): void {

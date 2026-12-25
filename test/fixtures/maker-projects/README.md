@@ -8,4 +8,4 @@
 
 | 目录 | 场景 | 预期结果 |
 | --- | --- | --- |
-| `node-module-reachable` | 游戏入口通过项目源码引用 Node 内置模块 | 报告 `MK003` 并保留完整依赖路径 |
+| `node-module-reachable` | 游戏入口通过项目源码引用 Node 内置模块 | 由游戏工作区的 ESLint 原生方法规则负责判定具体调用 |

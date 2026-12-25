@@ -10,6 +10,7 @@
 - 多项能力最终都会指向Maker本身的CLI,而不是已经有了还非得瞎发明.
 - 很明确地是单向转译 而TSX和.ui.json文件之间的双向当中正向是业务需求 反向是为了验证一致才做的
 - 本项目的治理工具的一部分会在TS工作区中出现 使得代码风格被约束 需求被追踪 起到辅助用户压制碎片化倾向的作用
+- 从 Maker 抽离的独立包放在 `C:\Toolkit-workspace\Packages`，各包独立仓库和发布。maker-ts 只通过 npm 消费发行版，禁止把这些包的源码、CI 或发布流程混进 maker-ts 仓库
 - 禁止反复空转测试的行为 反复空转测试等同于恶意挥霍时间
 - 需求在没有点名要什么"隔离"的时候 严禁挥霍磁盘和时间加戏!!!!! 恶意的拖延就是对抗!!!!!
 
@@ -70,7 +71,7 @@
 - GitHub Actions 的 `npm` 环境保护变量 `NPM_TOKEN` 供工作流无交互发布。本地无令牌时可复用 npm 登录；无交互且无令牌时脚本可走 npm stage publish，在交互终端再次运行以批准。用 `pnpm run publish:npm --archive` 可复用已检查的当前版本压缩包。认证失败停止。已获 npm 成功回执的版本在 `_build/npm/` 保存 `.published.json`。
 
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `tools/architecture/` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
-- 检查独立游戏工程时，使用 `pnpm run check --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。诊断 MK003 会给出从游戏入口到 Node 内置模块的依赖路径。
+- 检查独立游戏工程时，使用 `pnpm run check --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。Native Method 由 Packages 中的独立 ESLint 包判定；maker-ts 不按 Node 模块名整表禁用。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
 - 更新 SDK 输入时，在工具仓库运行 `pnpm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。TS 游戏工作区使用 npm，模板依赖变动时在 `templates/game/` 运行 `npm install --package-lock-only`。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.ts` 的独立预期清单。
 - 需要检查需求图时使用 `pnpm run requirements:build` 或 `pnpm run requirements:audit`（`requirements-trace` CLI）。需求入口为 `requirements/index.rst`，正文位于 `requirements/sources/`，配置为 `requirements/ubproject.toml`。构建后查看 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。工具仓库与模板锁定同一 npm 发行版。

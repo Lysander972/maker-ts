@@ -404,15 +404,8 @@ test('game entry checks report dependencies reachable from Maker projects', asyn
   AuthorWorkspace.assertWorkspace(root)
   const report = await service.check(root, Option.some('src/main.ts'))
   assert.deepEqual(
-    report.diagnostics
-      .filter((diagnostic) => diagnostic.rule === 'MK003')
-      .map((diagnostic) => [
-        diagnostic.file,
-        diagnostic.line,
-        diagnostic.column,
-        diagnostic.message,
-      ]),
-    [['src/main.ts', 1, 30, '游戏运行时依赖 Node 内置模块，移到工具侧。src/main.ts → node:fs']],
+    report.diagnostics.filter((diagnostic) => diagnostic.rule === 'MK003'),
+    [],
   )
 })
 
@@ -428,14 +421,8 @@ test('cycles, re-exports and Node imports retain the complete path', async (t) =
     diagnostics.map((d) => [d.file, d.rule, d.line, d.column]),
     [
       ['src/cli/run.ts', 'MK002', 1, 8],
-      ['src/cli/run.ts', 'MK003', 2, 8],
       ['src/shared.ts', 'MK002', 1, 15],
     ],
-  )
-  assert.ok(
-    diagnostics[1]!.message.endsWith(
-      'src/inspection/main.ts → src/shared.ts → src/cli/run.ts → node:fs',
-    ),
   )
 })
 

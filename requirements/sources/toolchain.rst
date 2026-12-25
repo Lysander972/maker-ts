@@ -549,6 +549,27 @@ maker-ts 工具链需求基线
 
    工具链应从游戏入口追踪可达的运行时依赖，覆盖 TypeScript 导入以及由 TypeScript 生成的 Lua 模块；区分仅供开发使用的依赖，并附带证据报告尚未解析的动态或原生依赖。
 
+.. source:: 游戏本地方法禁令
+   :id: req-game-native-method-policy-1
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   游戏工程禁止触达本地二进制实现的 Native Method。规则不能按 Node 方法名整体禁用；某个 Node 方法的递归调用闭包没有到达本地二进制实现时允许使用。规则以独立、可开源和可发布到 npm 的 ESLint 包提供，Maker 主项目不依赖该包，游戏模板直接依赖并启用该包。实现应缓存模块分析结果，并通过闭包扩展避免对同一调用图重复计算。
+
+.. interpretation:: 游戏工程按实现可达性判定 Native Method
+   :id: interpretation-game-native-method-policy-1
+   :status: active
+   :implements: req-game-native-method-policy-1
+
+   Native Method 指最终能沿 Node 核心模块实现调用到本地二进制绑定的调用点。Node 模块中仅由 JavaScript 实现且调用闭包没有触达该绑定的方法保留可用。判断放在游戏工作区的 ESLint 声明式规则中，不再由 Maker 的 TypeScript 项目依赖图把所有 Node 内置模块统一判禁。
+
+.. design:: ESLint Native Method 插件
+   :id: dsn-game-native-method-eslint-1
+   :status: approved
+   :implements: interpretation-game-native-method-policy-1
+
+   独立 npm 包读取当前 Node 版本提供的核心模块源码，建立函数调用图，以触达 `internalBinding()` 或 `process.binding()` 的函数作为闭包初始集合，循环扩展其调用者集合，并缓存每个核心模块的分析结果。ESLint 规则解析游戏源码中的静态导入、命名导入、命名空间属性访问和静态 `require`，只报告能映射到该闭包的调用点。游戏模板的 ESLint 配置启用该规则，Maker 主项目不引入该包。
+
 .. source:: Maker API 覆盖率
    :id: req-maker-api-coverage-1
    :status: approved

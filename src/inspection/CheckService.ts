@@ -116,7 +116,7 @@ export class CheckService {
           message: '游戏入口不在当前 TS 工程中，请检查入口路径和 tsconfig.json。',
         })
       }
-    imports.check(entries)
+    imports.check()
     /**
      * @need implementation: impl-text-overflow-lint
      */

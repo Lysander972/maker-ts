@@ -2056,7 +2056,6 @@ test('zero argument init creates one repository, checks game sources and regener
   assert.ok(rejected.stderr.includes('maker-process/environment'), rejected.stderr)
   assert.ok(rejected.stderr.includes('src/nested/part.mjs:1:1 MK058'), rejected.stderr)
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)
-  assert.ok(rejected.stderr.includes('MK003'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('java-style/nominal-class'), rejected.stderr)
   run('git', 'add', 'src/main.ts')
