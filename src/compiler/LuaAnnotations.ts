@@ -2,6 +2,7 @@ import { Option, Predicate } from 'effect'
 import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
+import { loadImportedLualibFeatures } from 'typescript-to-lua/dist/LuaLib.js'
 import { LuaBindings } from './LuaBindings.ts'
 
 interface ModuleBindings {
@@ -117,8 +118,16 @@ export class LuaAnnotations implements lua.Plugin {
     host: lua.EmitHost,
     file: string,
     tree: lua.File,
-  ): lua.PrintResult =>
-    new AnnotatedPrinter(
+  ): lua.PrintResult => {
+    // TSTL 在打印共享库导入时会替换文件前导文本。提前展开导入，让组件注册与词法绑定都参与打印。
+    const imports: lua.Statement[] = loadImportedLualibFeatures(
+      tree.luaLibFeatures,
+      lua.LuaTarget.Lua54,
+      host,
+    )
+    tree.statements.unshift(...imports)
+    tree.luaLibFeatures.clear()
+    return new AnnotatedPrinter(
       host,
       program,
       file,
@@ -128,8 +137,9 @@ export class LuaAnnotations implements lua.Plugin {
       this.results,
       new LuaBindings(tree, Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(file)))),
     ).print(tree)
+  }
 
-  // 内联库由打印器直接读取，没有 TS 语法节点。打印前补充签名，让行号映射包含注释。
+  // 共享运行库由 TSTL 按功能读取，在组装前为各段补充 Lua 签名。
   public static readonly host: lua.EmitHost = {
     ...ts.sys,
     readFile: (file: string): ReturnType<ts.System['readFile']> => {

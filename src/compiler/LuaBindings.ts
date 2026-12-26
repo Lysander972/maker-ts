@@ -53,7 +53,7 @@ interface LibraryReceiver {
  * @need implementation: impl-lua-lsp
  */
 export class LuaBindings {
-  // 锁定的 TSTL 内联库以 self 为首参。用 Lua 语法位置区分各层接收者，保留库内原有行号。
+  // 锁定的 TSTL 运行库以 self 为首参。用 Lua 语法位置区分各层接收者，保留库内原有行号。
   public static library(source: string): string {
     if (!source.includes('self')) return source
     const lines: number[] = []

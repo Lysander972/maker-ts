@@ -3,7 +3,7 @@ import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
-import { Option } from 'effect'
+import { Option, Predicate } from 'effect'
 import * as lua from 'typescript-to-lua'
 import {
   getEmitPath,
@@ -59,7 +59,7 @@ export class TypeScriptToLuaCompiler {
     const parsed: ts.ParsedCommandLine = project.config
     const options: CompilerOptions = {
       ...parsed.options,
-      luaLibImport: LuaLibImportKind.Inline,
+      luaLibImport: LuaLibImportKind.RequireMinimal,
       luaTarget: LuaTarget.Lua54,
       jsx: ts.JsxEmit.React,
       jsxFactory: 'MakerUI',
@@ -200,7 +200,12 @@ export class TypeScriptToLuaCompiler {
             writeFile: (
               ...[path, contents, , , sources]: Parameters<ts.WriteFileCallback>
             ): void => {
+              // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
+              const library: boolean =
+                Predicate.isUndefined(sources) &&
+                path === resolve(project.target, 'scripts/lualib_bundle.lua')
               if (
+                !library &&
                 sources?.some(
                   (source: ts.SourceFile): boolean =>
                     !source.isDeclarationFile && source.fileName.endsWith('.ts'),

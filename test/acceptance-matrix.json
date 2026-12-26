@@ -138,7 +138,8 @@
         "verification-cli-runtime-workflows",
         "verification-maker-workspace-commands",
         "verification-case-run",
-        "verification-ts-game-cases"
+        "verification-ts-game-cases",
+        "verification-typescript-lua-translation"
       ],
       "behavior": "新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新"
     },

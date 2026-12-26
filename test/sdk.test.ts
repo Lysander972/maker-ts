@@ -1585,7 +1585,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.ok(npm('npx-cli.js', '--yes=false', 'maker-ts', '--help').includes('maker-ts check'))
   npm('npx-cli.js', '--yes=false', 'maker-ts', 'check')
   npm('npm-cli.js', 'test')
-  npm('npx-cli.js', '--yes=false', 'maker-ts', 'build')
+  execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'build'], { cwd, windowsHide: true })
   AuthorWorkspace.assertCompiled(cwd)
 
   const target = join(cwd, 'build-artifacts')

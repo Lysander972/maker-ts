@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { dirname, basename } from 'node:path'
 import { spawn, execFileSync, execFile } from 'node:child_process'
 import { once } from 'node:events'
+import { pathToFileURL } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -359,6 +360,51 @@ async function verifyMemory(cwd: string, name: string, marker: string, expected 
   assert.equal(data.report.result, 'PASS')
   return { data, stderr }
 }
+
+/**
+ * @need verification: verification-typescript-lua-translation
+ * @need verification: verification-case-run
+ */
+test('跨模块集合在 Node 和 Maker Runtime 中保留内容、顺序与对象身份', async (t) => {
+  const { cwd } = AuthorFlow.create(t)
+  writeFileSync(
+    join(cwd, 'src/edges.ts'),
+    `export const edges: ReadonlySet<string> = new Set(['9_5_6', '7_6_1'])
+export const slots: ReadonlyMap<string, number> = new Map([['9_5_6', 1], ['7_6_1', 2]])
+export const iterator = Symbol.iterator`,
+  )
+  const consumer = join(cwd, 'src/collections.ts')
+  writeFileSync(
+    consumer,
+    `import { edges, slots, iterator } from './edges.js'
+export function collect(): string {
+  const copy = new Set(edges)
+  const map = new Map(slots)
+  const visits: string[] = []
+  for (const key of edges) visits.push(key)
+  const direct = new Set<string>()
+  edges.forEach(key => direct.add(key))
+  return [
+    copy.size, copy.has('9_5_6') ? 1 : 0, visits.join(','), [...edges].join(','),
+    Array.from(edges).join(','), map.size, map.get('7_6_1'), direct.size,
+    iterator === Symbol.iterator ? 1 : 0, edges instanceof Set ? 1 : 0,
+    slots instanceof Map ? 1 : 0
+  ].join('|')
+}`,
+  )
+  const { collect } = await import(pathToFileURL(consumer).href)
+  const expected = collect()
+  assert.equal(expected, '2|1|9_5_6,7_6_1|9_5_6,7_6_1|9_5_6,7_6_1|2|2|2|1|1|1')
+  writeFileSync(
+    join(cwd, 'test/collections.ts'),
+    `import { log, LOG_INFO } from 'maker'
+import { collect } from '../src/collections.js'
+export class Game {
+  static start(): void { log.Write(LOG_INFO, 'COLLECTIONS|' + collect() + '|END') }
+}`,
+  )
+  await verifyMemory(cwd, 'collections', 'COLLECTIONS|' + expected + '|END')
+})
 
 /**
  * @need verification: verification-case-run

@@ -234,6 +234,8 @@ maker-ts 工具链需求基线
 
    游戏代码应通过精确的 API 声明调用真实 Maker API，生成符合目标 Lua 语法的代码。编译器应采用从 TypeScript 到 Lua 的单向编译，并保持运行时行为、方法接收者约定、参数与返回值语义，以及 Maker 支持的模块加载方式。
 
+   保持 TypeScript 语义的模块拆分应保持游戏行为。集合跨模块传递后，复制、遍历、成员查询和类型判断应与在同一模块执行时一致。
+
 .. source:: 云端 Lua 诊断的可信度
    :id: req-lua-lsp
    :status: approved
@@ -259,7 +261,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-lua-source-map, req-cli-build-1
 
-   映射覆盖入口和其他游戏模块。组件注册和内联运行库占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。预览和无头验收复用本次编译结果。独立查询日志时按需恢复匹配游戏脚本的映射，避免按行重复计算。已有工程再次构建和提交时应移除旧映射。
+   映射覆盖入口和其他游戏模块。组件注册和运行库导入占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。预览和无头验收复用本次编译结果。独立查询日志时按需恢复匹配游戏脚本的映射，避免按行重复计算。已有工程再次构建和提交时应移除旧映射。
 
 .. design:: 在 CLI 中按脚本路径管理源码映射
    :id: dsn-lua-source-map
@@ -1207,6 +1209,8 @@ Maker 声明与自包含初始化
 
    标准库调用以 Maker 的 Lua 5.4 为准。静态语法检查覆盖生成代码使用的语法，标准库行为在 Maker Runtime 中执行验证。
 
+   保持同一运行环境中标准库对象的身份。跨模块传递 Set 和 Map 后，构造复制、for...of、展开、Array.from、forEach、Symbol.iterator 和 instanceof 的结果应与 Node 执行同一份 TypeScript 一致。
+
    按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。游戏模块必须有 TypeScript 实现。不得通过声明文件、特殊导入、预置脚本或测试注入接入手写 Lua 玩法。Maker SDK 的类型声明仅用于调用平台 API。
 
 .. interpretation:: 区分转译丢失的类型和真实的 Lua 错误
@@ -1229,18 +1233,18 @@ Maker 声明与自包含初始化
 
    为解构绑定和返回非空对象的穷举分支保留类型。Maker UI.LoadJSON 在加载失败时返回 nil 和错误消息，TS 工作区声明返回页面实例。编译器在该调用处用 Lua assert 传递加载错误，正常返回时只交付页面实例。
 
-   保留条件表达式和 switch 各次比较的布尔类型，避免把前一次判断的结果沿用到重新赋值之后。内联错误栈按目标 Lua 5.4 生成。
+   保留条件表达式和 switch 各次比较的布尔类型，避免把前一次判断的结果沿用到重新赋值之后。运行库错误栈按目标 Lua 5.4 生成。
 
-   打印前记录 Lua 作用域、声明、引用及可用的导出别名。为重名绑定分配空闲名称，未使用绑定保留位置并加下划线前缀。声明改名附映射注释，打印节点携带原名和原始坐标。内联集合迭代器区分集合与迭代器，错误工厂保留未使用的首参数位置。
+   打印前记录 Lua 作用域、声明、引用及可用的导出别名。为重名绑定分配空闲名称，未使用绑定保留位置并加下划线前缀。声明改名附映射注释，打印节点携带原名和原始坐标。运行库集合迭代器区分集合与迭代器，错误工厂保留未使用的首参数位置。
 
 .. implementation:: Lua 注解生成
    :id: impl-lua-lsp
    :status: approved
    :implements: dsn-lua-lsp
 
-   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。内联库在读取时补充函数签名，展开使用 Lua 5.4 的 table.unpack。
+   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。将运行库导入声明送入同一轮词法绑定分析，保留入口组件注册和映射，按实际引用处理未使用的导入。共享运行库在读取时补充函数签名，展开使用 Lua 5.4 的 table.unpack。
 
-   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaAnnotations 在读取内联库时区分迭代器和未使用形参。
+   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaAnnotations 在读取共享运行库时区分迭代器和未使用形参。
 
 .. verification:: 生成多种语法并运行 Lua 诊断
    :id: verification-lua-lsp
@@ -1256,14 +1260,16 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-typescript-lua-translation, interpretation-typescript-lua-mapping, dsn-typescript-lua-runtime-1, dsn-maker-staged-roadmap-1
 
-   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.4，使用 CommonJS 模块输出并内联 Lua 运行库，输出包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并使用支持 Lua 5.4 标准库语义的验证方式检查产物。使用生成项目的公开导入路径验证 ``Vector3(1, 2, 3)`` 等值调用，核对 Lua 的符号来源、实参数量和顺序，并在 Maker Runtime 验证返回值。 NodeNext 相对导入按 TypeScript 解析到实现文件。转译器只接收有 TS 实现来源的游戏脚本输出。
+   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.4，使用 CommonJS 模块输出，编译结果包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并使用支持 Lua 5.4 标准库语义的验证方式检查产物。使用生成项目的公开导入路径验证 ``Vector3(1, 2, 3)`` 等值调用，核对 Lua 的符号来源、实参数量和顺序，并在 Maker Runtime 验证返回值。NodeNext 相对导入按 TypeScript 解析到实现文件。转译器只接收有 TS 实现来源的游戏脚本输出。
+
+   使用 TypeScriptToLua 的 RequireMinimal 按需生成一份共享运行库。各模块通过 require 加载同一个 lualib_bundle，复用标准库构造器、原型和迭代符号。仅接收编译器在输出计划中生成的运行库，保留独立 Lua 来源检查与同名输出冲突诊断。
 
 .. implementation:: TypeScriptToLua 集成与 build 命令
    :id: impl-typescript-lua-translation
    :status: approved
    :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning, dsn-lua-source-map
 
-   TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，分别收集 Lua 和源码映射。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
+   TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，从输出计划收集共享运行库，按 TS 来源收集游戏脚本和源码映射。正常构建与验收均使用本次编译生成的 scripts/lualib_bundle.lua。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
 
    src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
@@ -1272,7 +1278,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: impl-typescript-lua-translation, impl-case-run, impl-maker-workspace-commands
 
-   node:test 按 Lua 语句的实际行号查回入口和子目录模块的 TS 文件及行号，覆盖组件注册、内联运行库、独立读取日志、无头验收、重复构建和编译失败。核对引擎输入没有映射，使用本地裸仓库验证旧映射随提交移除。
+   node:test 按 Lua 语句的实际行号查回入口和子目录模块的 TS 文件及行号，覆盖组件注册、共享运行库导入、独立读取日志、无头验收、重复构建和编译失败。核对引擎输入没有映射，使用本地裸仓库验证旧映射随提交移除。
 
 .. verification:: TypeScript 到 Lua 转译回归
    :id: verification-typescript-lua-translation
@@ -1280,6 +1286,8 @@ Maker 声明与自包含初始化
    :implements: impl-typescript-lua-translation
 
    node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型。对 ``[...frame.shade]`` 编译输入检查 Lua 5.4 目标生成 ``table.unpack(frame.shade)``。验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。验证重复构建及临时目录中另行绑定的 Maker 工程不产生混写提示，根目录、普通临时目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
+
+   核对构建与验收各生成一份共享运行库，运行库没有游戏源码映射，同名模块冲突与独立 Lua 依赖均被拒绝。使用同一组 TypeScript 模块在 Node 和 Maker Runtime 对照集合内容、迭代顺序、符号身份和类型判断。 语言服务行为测试复用本次编译产生的虚拟声明文件，避免缺失模块触发无界重复解析。
 
 单一 CLI 与 C4 自检
 -------------------------

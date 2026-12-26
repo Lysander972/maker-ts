@@ -15,7 +15,7 @@ import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { RuntimeStack } from '../templates/game/.maker/stack.ts'
 import { tmpdir } from 'node:os'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
 import { Main } from '../src/bootstrap/main.ts'
@@ -75,21 +75,77 @@ export class BonusCounter extends Counter {
     const configPath = CompilerProject.configure(root, 'counter')
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 1)
-    const output = result.files[0]
+    assert.equal(result.files.length, 2)
+    const output = result.files.find((file) => basename(file.path) === 'counter.lua')
     assert.ok(output)
-    assert.ok(output.path.endsWith('counter.lua'))
+    assert.ok(output.contents.includes('require("lualib_bundle")'))
     assert.ok(output.contents.includes('__TS__Class()'))
     assert.ok(output.contents.includes('self.value = self.value + amount'))
     assert.ok(output.contents.includes('__TS__ClassExtends(BonusCounter, Counter)'))
     assert.ok(output.contents.includes('BonusCounter.____super.prototype.add(self, amount)'))
     assert.ok(output.contents.includes('return ____exports'))
     const repeated = compiler.compile(configPath)
-    assert.equal(repeated.files[0]?.contents, output.contents)
+    assert.deepEqual(repeated.files, result.files)
     assert.deepEqual(repeated.sourceMaps, result.sourceMaps)
   } finally {
     AuthorWorkspace.close(root)
   }
+})
+
+/**
+ * @need verification: verification-typescript-lua-translation
+ */
+test('跨模块集合复用同一份运行库，拒绝独立 Lua 依赖和同名输出', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-collections-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  const main = join(root, 'main.ts')
+  const entry =
+    "import { edges } from './edges.js'\nexport class Game { static start() { return new Set(edges) } }"
+  writeFileSync(main, entry)
+  writeFileSync(
+    join(root, 'edges.ts'),
+    "export const edges: ReadonlySet<string> = new Set(['9_5_6'])",
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  assert.deepEqual(result.files.map((file) => basename(file.path)).sort(), [
+    'edges.lua',
+    'lualib_bundle.lua',
+    'main.lua',
+  ])
+  const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!
+  assert.ok(library.contents.includes('Set.prototype[Symbol.iterator]'))
+  assert.ok(!library.contents.includes('Map.prototype'))
+  for (const file of result.files.filter((file) => file !== library)) {
+    assert.ok(file.contents.includes('require("lualib_bundle")'))
+    assert.ok(file.contents.includes('local Set = ____lualib.Set'))
+    assert.ok(!file.contents.includes('local __TS__Symbol, Symbol'))
+  }
+
+  const foreign = join(root, 'foreign.lua')
+  writeFileSync(foreign, result.files.find((file) => basename(file.path) === 'edges.lua')!.contents)
+  try {
+    assert.throws(() => AuthorWorkspace.assertWorkspace(root), {
+      message: '独立 Lua 文件 foreign.lua',
+    })
+    writeFileSync(join(root, 'foreign.d.ts'), 'export declare const edges: ReadonlySet<string>')
+    writeFileSync(main, entry.replace('./edges.js', './foreign'))
+    const invalid = compiler.compile(config)
+    assert.ok(
+      invalid.issues.some((issue) => issue.code === 9003),
+      invalid.diagnostics.join('\n'),
+    )
+  } finally {
+    rmSync(foreign)
+  }
+  writeFileSync(main, entry)
+  writeFileSync(join(root, 'lualib_bundle.ts'), 'export const value = 1')
+  const conflict = compiler.compile(config).diagnostics.join('\n')
+  assert.ok(
+    conflict.includes('lualib_bundle.lua') && conflict.includes('lualib_bundle.ts'),
+    conflict,
+  )
 })
 
 /**
@@ -113,7 +169,7 @@ export function read(text: string, active: boolean) {
   )
   const result = compiler.compile(config)
   assert.deepEqual(result.diagnostics, [])
-  const code = result.files[0]!.contents
+  const code = result.files.find((file) => basename(file.path) === 'actions.lua')!.contents
   assert.equal(code.split('local Stage = {}').length, 2)
   assert.ok(code.includes('Stage[Stage.Next] = "Next"'))
   assert.ok(code.includes('____exports.PublicStage.Done = 3'))
@@ -170,7 +226,7 @@ export class Game { static start(): void {
  * @need verification: verification-lua-source-map
  * @need verification: verification-maker-workspace-commands
  */
-test('maps emitted Lua lines to TS across component registrations and inline libraries', async (t) => {
+test('maps emitted Lua lines to TS across component registrations and shared library imports', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
   AuthorWorkspace.configuration(root)
 
@@ -213,10 +269,18 @@ export class Game {
     [...memory.files.keys()].filter((key) => key.endsWith('.map')),
     [],
   )
+  const library = 'scripts/lualib_bundle.lua'
+  const entry = new TextDecoder().decode(memory.files.get('scripts/main.lua'))
+  assert.ok(entry.includes('____loader.RegisterComponent("Score",'), entry)
+  assert.ok(entry.includes('require("lualib_bundle")'), entry)
+  assert.ok(memory.files.has(library))
+  assert.equal(memory.sourceMaps.has(library), false)
   const validation = new RuntimeStack(target, memory)
   const stack = new RuntimeStack(target)
   assert.equal(await build.run(['build'], Option.some(stack)), 0)
   AuthorWorkspace.assertCompiled(root)
+  assert.deepEqual(readFileSync(join(target, library)), memory.files.get(library))
+  assert.equal(stack.map(library + ':1'), library + ':1')
   const restore = t.mock.method(build, 'sourceMaps')
   const logs = new RuntimeStack(target, { load: () => build.sourceMaps() })
   assert.equal(logs.map('engine.lua:3'), 'engine.lua:3')
@@ -359,8 +423,8 @@ export class Game {static start():void{}}`,
     )
     const result = compiler.compile(config)
     assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 1)
-    const output = result.files[0]!.contents
+    assert.equal(result.files.length, 2)
+    const output = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
     luaparse.parse(output, { luaVersion: '5.3' })
     assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
     assert.ok(output.includes('table.unpack(frame.shade)'), output)
@@ -368,7 +432,8 @@ export class Game {static start():void{}}`,
     assert.ok(output.includes('_G.Vector3'), output)
     assert.ok(output.includes(':SetPosition(Vec(1, 2, 3))'), output)
     assert.ok(output.includes('GetAudio()'), output)
-    assert.ok(!output.includes('require('), output)
+    assert.ok(output.includes('require("lualib_bundle")'), output)
+    assert.ok(!output.replace('require("lualib_bundle")', '').includes('require('), output)
     const [asset] = ui.compile(config).files
     assert.ok(asset)
     assert.equal(resolve(asset.path), join(root, 'build-artifacts/assets/ui/pages/shop.ui.json'))
@@ -425,8 +490,8 @@ export class Controller {
     const configPath = CompilerProject.configure(root, 'controller')
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 1)
-    const output = result.files[0]
+    assert.equal(result.files.length, 2)
+    const output = result.files.find((file) => basename(file.path) === 'controller.lua')
     assert.ok(output)
     assert.ok(output.contents.includes('self.node:SetPosition(position)'))
     assert.ok(output.contents.includes('self.node:GetPosition()'))
@@ -486,7 +551,9 @@ test('build writes Lua files without injecting a guide', async (t) => {
     assert.equal(status, 0)
     AuthorWorkspace.assertCompiled(root)
     assert.equal(existsSync(join(root, 'build-artifacts/AGENTS.md')), false)
-    const output = compiler.compile(join(root, 'tsconfig.json')).files[0]
+    const output = compiler
+      .compile(join(root, 'tsconfig.json'))
+      .files.find((file) => basename(file.path) === 'main.lua')
     assert.ok(output)
     assert.equal(readFileSync(resolve(output.path), 'utf8'), output.contents)
     assert.ok(output.path.endsWith('main.lua'))

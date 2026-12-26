@@ -355,14 +355,15 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
   assert.ok(result.files.length > 0)
   if (name === 'syntax') {
     assert.equal(
-      result.files.length,
+      result.files.filter((file) => basename(file.path) !== 'lualib_bundle.lua').length,
       result.program.getRootFileNames().filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))
         .length,
     )
     const code = result.files.find((file) => basename(file.path) === 'mapping.lua')!.contents
     assert.ok(code.includes('local Local = {}'))
     assert.ok(code.includes('Local[Local.One] = "One"'))
-    assert.ok(code.includes('---@return string[]'))
+    const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!
+    assert.ok(library.contents.includes('---@return string[]'))
     assert.ok(code.includes('---@type string[]'))
     const map = new SourceMap(JSON.parse(result.sourceMaps.get('scripts/mapping.lua')!))
     const lines = code.split('\n')
@@ -565,6 +566,8 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
 test('generated TypeScript syntax matrix', { timeout: 60000 }, async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-syntax-'))
   t.after(() => AuthorWorkspace.close(root))
+  AuthorWorkspace.configuration(root)
+  writeFileSync(join(root, 'main.ts'), 'export class Game { static start(): void {} }')
   writeFileSync(
     join(root, 'tsconfig.json'),
     JSON.stringify({

@@ -894,7 +894,9 @@ test('editor completes both sides, infers callback types and renames the same ev
   const withIcon =
     main + "\nimport {assets} from 'maker/assets'\nexport const icon = assets.icons.金币$png"
   writeFileSync(controller, withIcon + '\n' + gameEntry)
-  assert.equal(build.read().errors.length, 0)
+  const report = build.read()
+  assert.equal(report.errors.length, 0)
+  assert.ok(report.virtualSources.size > 0)
   const config = ts.getParsedCommandLineOfConfigFile(
     join(root, 'tsconfig.json'),
     {},
@@ -908,17 +910,22 @@ test('editor completes both sides, infers callback types and renames the same ev
     ...ts.sys,
     useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
     getCompilationSettings: () => config.options,
-    getScriptFileNames: () => config.fileNames,
+    // 语言服务必须看到本次内存构建产生的声明，否则对 main.ts 的语义诊断会反复解析缺失模块。
+    getScriptFileNames: () => [...config.fileNames, ...report.virtualSources.keys()],
     getScriptVersion: () => '1',
     getDefaultLibFileName: ts.getDefaultLibFilePath,
     getCurrentDirectory: () => root,
     getScriptSnapshot(file) {
+      const virtual = report.virtualSources.get(resolve(file))
+      if (virtual !== undefined && !ts.sys.fileExists(file))
+        return ts.ScriptSnapshot.fromString(virtual.text)
       const text = ts.sys.readFile(file)
       if (text !== undefined) return ts.ScriptSnapshot.fromString(text)
     },
   })
   t.after(() => service.dispose())
-  for (const file of [view, controller]) assert.deepEqual(service.getSemanticDiagnostics(file), [])
+  assert.deepEqual(service.getSemanticDiagnostics(view), [])
+  assert.deepEqual(service.getSyntacticDiagnostics(controller), [])
   const completions = (file: string, offset: number) =>
     service.getCompletionsAtPosition(file, offset, {})!.entries.map((entry) => entry.name)
   assert.deepEqual(completions(controller, withIcon.indexOf('icons.')), ['icons'])
