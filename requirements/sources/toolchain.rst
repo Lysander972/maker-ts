@@ -236,6 +236,8 @@ maker-ts 工具链需求基线
 
    保持 TypeScript 语义的模块拆分应保持游戏行为。集合跨模块传递后，复制、遍历、成员查询和类型判断应与在同一模块执行时一致。
 
+   降低 TypeScript 到 Lua 的运行时开销。参照 C++ 虚函数表，避免每次调用继承方法都沿继承链逐层查找，并优化转译产物中其他同类的重复操作。
+
 .. source:: 云端 Lua 诊断的可信度
    :id: req-lua-lsp
    :status: approved
@@ -896,7 +898,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   java-style/no-redundant-option 在 TypeScript Program 层面合并字段初始化、属性赋值和上下文类型的对象字面量。ts-java-rules 0.2.1 的报告范围为类字段和接口属性，不含局部变量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
+   java-style/no-redundant-option 在 TypeScript Program 层面合并字段初始化、属性赋值和上下文类型的对象字面量。ts-java-rules 的报告范围为类字段和接口属性，不含局部变量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
 
 .. implementation:: 类型化检查服务报告 java-style/no-redundant-option
    :id: impl-field-presence
@@ -1211,6 +1213,8 @@ Maker 声明与自包含初始化
 
    保持同一运行环境中标准库对象的身份。跨模块传递 Set 和 Map 后，构造复制、for...of、展开、Array.from、forEach、Symbol.iterator 和 instanceof 的结果应与 Node 执行同一份 TypeScript 一致。
 
+   继承方法应由实例所属类直接提供，调用开销不随继承深度增加。保留重写、父类调用、接收者和访问器，拒绝破坏静态分派的反射。类型判断和数组批量复制也应避免重复执行可合并的操作。
+
    按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。游戏模块必须有 TypeScript 实现。不得通过声明文件、特殊导入、预置脚本或测试注入接入手写 Lua 玩法。Maker SDK 的类型声明仅用于调用平台 API。
 
 .. interpretation:: 区分转译丢失的类型和真实的 Lua 错误
@@ -1264,12 +1268,16 @@ Maker 声明与自包含初始化
 
    使用 TypeScriptToLua 的 RequireMinimal 按需生成一份共享运行库。各模块通过 require 加载同一个 lualib_bundle，复用标准库构造器、原型和迭代符号。仅接收编译器在输出计划中生成的运行库，保留独立 Lua 来源检查与同名输出冲突诊断。
 
+   编译时确定各派生类继承的方法，类初始化时直接写入对应引用，不扫描原型。不复制实例状态或静态字段，保留访问器的元表语义。按类复用祖先集合。连续数组区间用 Lua 5.4 的 ``table.move`` 复制。
+
 .. implementation:: TypeScriptToLua 集成与 build 命令
    :id: impl-typescript-lua-translation
    :status: approved
    :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning, dsn-lua-source-map
 
    TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，从输出计划收集共享运行库，按 TS 来源收集游戏脚本和源码映射。正常构建与验收均使用本次编译生成的 scripts/lualib_bundle.lua。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
+
+   LuaDispatch 按 TypeScript 基类声明生成继承方法的赋值语句。编译器在本次共享运行库中按需处理 ClassExtends 和 InstanceOf。LuaAnnotations 在读取数组运行库片段时替换逐项搬移循环。
 
    src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 build-artifacts。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
@@ -1288,6 +1296,8 @@ Maker 声明与自包含初始化
    node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型。对 ``[...frame.shade]`` 编译输入检查 Lua 5.4 目标生成 ``table.unpack(frame.shade)``。验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 build-artifacts。验证重复构建及临时目录中另行绑定的 Maker 工程不产生混写提示，根目录、普通临时目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
 
    核对构建与验收各生成一份共享运行库，运行库没有游戏源码映射，同名模块冲突与独立 Lua 依赖均被拒绝。使用同一组 TypeScript 模块在 Node 和 Maker Runtime 对照集合内容、迭代顺序、符号身份和类型判断。 语言服务行为测试复用本次编译产生的虚拟声明文件，避免缺失模块触发无界重复解析。
+
+   检查编译产物中方法引用的安装时机、祖先集合的使用和数组区间复制。跨模块多层继承用例在 Node 和 Maker Runtime 对照构造、重写、父类调用、读写访问器、类型判断和数组操作结果。原型改写与自定义类型判断在生成产物前报错。
 
 单一 CLI 与 C4 自检
 -------------------------

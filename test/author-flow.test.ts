@@ -23,6 +23,8 @@ import { test } from 'node:test'
 import { MakerPublicApi } from './maker-public.ts'
 import { UiPatches } from './maker-ui-patches.ts'
 import { MakerUiInput } from './maker-ui.ts'
+import { LuaLibImportKind, LuaTarget, transpileString } from 'typescript-to-lua'
+import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import luaparse from 'luaparse'
 import { AuthorWorkspace } from './author-workspace.ts'
 
@@ -404,6 +406,140 @@ export class Game {
 }`,
   )
   await verifyMemory(cwd, 'collections', 'COLLECTIONS|' + expected + '|END')
+})
+
+/**
+ * @need verification: verification-typescript-lua-translation
+ */
+test('跨模块继承分派、类型判断和数组批量复制与 Node 一致', async (t) => {
+  const { cwd } = AuthorFlow.create(t)
+  writeFileSync(
+    join(cwd, 'src/base.ts'),
+    `export class Base {
+  value: number
+  constructor(value: number) { this.value = value }
+  get score(): number { return this.value }
+  set score(value: number) { this.value = value }
+  read(): number { return this.score }
+  twice(): number { return this.read() * 2 }
+}
+export class Mid extends Base {
+  override read(): number { return super.read() + 1 }
+}`,
+  )
+  const consumer = join(cwd, 'src/dispatch.ts')
+  writeFileSync(
+    consumer,
+    `import { Base, Mid } from './base.js'
+class Child extends Mid {}
+class Leaf extends Child {}
+class Sibling extends Base {}
+export function collect(): string {
+  const item: Base = new Leaf(3)
+  const other = new Sibling(7)
+  const values = [item.twice(), other.read()]
+  item.score = 5
+  const count = values.push(...values)
+  const length = values.unshift(0, 1)
+  return values.concat([], [count, length, item.twice()],
+    item instanceof Base ? 1 : 0, item instanceof Mid ? 1 : 0,
+    item instanceof Leaf ? 1 : 0, item instanceof Sibling ? 1 : 0).join('|')
+}`,
+  )
+  const { collect } = await import(pathToFileURL(consumer).href)
+  const expected = collect()
+  assert.equal(expected, '0|1|8|7|8|7|4|6|12|1|1|1|0')
+  writeFileSync(
+    join(cwd, 'test/dispatch.ts'),
+    `import { log, LOG_INFO } from 'maker'
+import { collect } from '../src/dispatch.js'
+export class Game {
+  static start(): void { log.Write(LOG_INFO, 'DISPATCH|' + collect() + '|END') }
+}`,
+  )
+  await verifyMemory(cwd, 'dispatch', 'DISPATCH|' + expected + '|END')
+})
+
+/**
+ * @need verification: verification-typescript-lua-translation
+ * @need verification: verification-public-site
+ */
+test('原版 TSTL 与 maker-ts 的继承方法调用对照', (t) => {
+  const { cwd, command } = AuthorFlow.create(t)
+  const source = [
+    'class C0 { value = 1; read(): number { return this.value } }',
+    ...Array.from({ length: 8 }, (_, i) => `class C${i + 1} extends C${i} {}`),
+    'export { C8 }',
+  ].join('\n')
+  for (const name of ['stock', 'optimized']) writeFileSync(join(cwd, 'src', name + '.ts'), source)
+  writeFileSync(
+    join(cwd, 'src/main.ts'),
+    `import { log, LOG_INFO, Time } from 'maker'
+import { C8 as Stock } from './stock.js'
+import { C8 as Optimized } from './optimized.js'
+function measure(item: Stock): number {
+  const start = Time.GetTimeSinceEpochMs()
+  let sum = 0
+  for (let i = 0; i < 500000; i++) sum += item.read()
+  const elapsed = Time.GetTimeSinceEpochMs() - start
+  if (sum !== 500000) throw new Error('dispatch')
+  return elapsed
+}
+export class Game {
+  static start(): void {
+    const a = new Stock()
+    const b = new Optimized()
+    measure(a)
+    measure(b)
+    for (let i = 0; i < 6; i++) {
+      let stock: number
+      let optimized: number
+      if (i % 2 === 0) { stock = measure(a); optimized = measure(b) }
+      else { optimized = measure(b); stock = measure(a) }
+      log.Write(LOG_INFO, 'DISPATCH_MS|' + stock + '|' + optimized)
+    }
+    log.Write(LOG_INFO, 'PASS_dispatch')
+  }
+}`,
+  )
+  // 原版独立生成自己的运行库，两个模块只共用计时入口和 Web 引擎。
+  const stock = transpileString(source, {
+    luaTarget: LuaTarget.Lua54,
+    luaLibImport: LuaLibImportKind.Inline,
+  })
+  assert.deepEqual(
+    stock.diagnostics.map((d) => d.messageText),
+    [],
+  )
+  const original = stock.file!.lua!
+  const result = new TypeScriptToLuaCompiler().compile(join(cwd, 'tsconfig.json'))
+  assert.deepEqual(result.diagnostics, [])
+  const assignment = 'C8.prototype.read = C7.prototype.read'
+  assert.ok(original.includes('setmetatable(target.prototype, base.prototype)'))
+  assert.ok(!original.includes(assignment))
+  assert.ok(
+    result.files.some(
+      (file) => basename(file.path) === 'optimized.lua' && file.contents.includes(assignment),
+    ),
+  )
+  const outputs = new Map(
+    result.files.map(
+      ({ path, contents }) => [path, basename(path) === 'stock.lua' ? original : contents] as const,
+    ),
+  )
+  mkdirSync(join(cwd, 'build-artifacts/scripts'), { recursive: true })
+  try {
+    for (const [path, contents] of outputs) writeFileSync(path, contents)
+    const log = command(['verify', '--built', '--expect', 'PASS_dispatch', '--frames', '120'])
+    const pairs = log.split('\n').filter((line) => line.includes('DISPATCH_MS|'))
+    assert.equal(pairs.length, 6, log)
+    for (const line of pairs) t.diagnostic(line.slice(line.indexOf('DISPATCH_MS|')))
+  } finally {
+    for (const [path, contents] of outputs) {
+      assert.equal(readFileSync(path, 'utf8'), contents)
+      rmSync(path)
+    }
+  }
 })
 
 /**

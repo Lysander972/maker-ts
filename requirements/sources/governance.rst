@@ -28,6 +28,8 @@
 
    Java 风格检查使用现成规则包，通过 ESLint 声明式配置接入。项目不另写同类检查或并行执行入口。
 
+   在独立的 ts-java-rules 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板使用相同的 npm 发行版本。
+
 .. source:: 纠正面向对象风格与结构诊断
    :id: req-oop-diagnostics
    :status: approved
@@ -61,6 +63,8 @@
    :implements: req-java-style
 
    工具和游戏工作区使用同一套规则配置。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。
+
+   基类和方法分派应能在编译时确定。禁止暴露或修改类原型、动态选择基类、运行时装饰类或成员和改写 instanceof；保留正常继承、重写、访问器、集合迭代和类型判断。
 
 .. interpretation:: 区分实例身份、值判断与结构探测
    :id: interpretation-oop-diagnostics
@@ -97,6 +101,8 @@
 
    CodebaseConfiguration 通过 ts-java-rules 的 javaStyle 预设共享工程的 TypeScript Program，声明 Effect Option 构造器和边界标签。工具工程以 CompilerError 为受检异常根类，覆盖资源、输出冲突和页面布局错误。其他工程采用包默认的 Error。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
+   java-style/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具发行包通过 npm 依赖解析同一规则包，避免另行内嵌旧规则。
+
 .. design:: 实例成员识别与游戏对象边界
    :id: design-oop-diagnostics
    :status: approved
@@ -115,6 +121,8 @@
    :implements: design-governance-trace, design-oop-diagnostics, design-java-style
 
    治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。src/inspection/RuntimeImports.ts 按 TypeScript 语义筛选游戏运行时导入，MK002 通过 requirements-trace 的 ArchitectureReachability 查询循环路径。游戏对本地方法的禁令由独立 ESLint 插件声明和执行，Maker 主项目不依赖该插件。
+
+   CodebaseConfiguration 使用规则包预设，TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
 
 .. implementation:: 需求图显式构建入口
    :id: impl-requirements-trace
@@ -169,7 +177,7 @@
    :status: approved
    :implements: interpretation-fallback
 
-   java-style/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。ts-java-rules 0.2.1 不检查 Option.getOrElse 或多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。生成工程的构建与检查模块共享 .maker/tool/src 目录以保留相对类型导入。
+   java-style/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。ts-java-rules 不检查 Option.getOrElse 或多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。生成工程的构建与检查模块共享 .maker/tool/src 目录以保留相对类型导入。
 
    出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 java-style/require-fallback-reason 检查。
 
@@ -324,6 +332,8 @@ Maker 检查器命名与代码归属
 
    公开文案保持简洁，去掉重复解释。README 和 Pages 介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
 
+   精简版 README 说明 TSTL 转译、生成注解及静态约束支持的 AOT 优化，附原版 TSTL 与本工具编译产物的运行时对照数据。说明需求追踪和架构检查、默认严格程度、可选设置及过度治理的时间成本。
+
    README 和 Pages 的合规说明标明上游 Maker CLI 依赖、来源、版本、版权和 MIT 许可。说明出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时，并给出安装命令。Pages 各页在页面最底部展示相同内容，随页面滚动。
 
    README、Pages 和 npm CLI 发行包还应随附核心依赖 TypeScriptToLua 的 MIT 许可原文。
@@ -350,6 +360,8 @@ Maker 检查器命名与代码归属
    :implements: req-public-site
 
    官方 GitHub 仓库直接公开完整工具链。页面通过具体玩法说明类型检查和转译如何用于不同游戏平台。
+
+   性能数据标注基线版本、运行环境和测试负载，区分局部开销与整款游戏性能。README 保留简短说明和详细示例链接，完整演示由 Pages 承载。
 
    网站与 npm 用的公开 README 聚焦玩法、源码、操作和实测依据；维护者协作说明留在 `<!-- public:end -->` 之后。说明工具、游戏引擎和云服务各自的职责。仓库、网站和 npm 包标明自有代码许可，并区分各上游组件的许可范围。区分内置的 Maker CLI 与另行安装的 UrhoX 运行时，分别说明本地试玩和验收所需的引擎。
 
@@ -379,6 +391,8 @@ Maker 检查器命名与代码归属
    两页共用配色和页头开关。首次按系统偏好选择明暗，手动切换后在本站保存选择，打开另一页或刷新时在正文显示前应用。深蓝底配浅色文字，保留金色选中标记和红绿诊断色。
 
    README 公开区与各页页脚按组件链接 docs 下的许可和第三方声明原文，列出原生引擎与 Web 引擎安装命令。合规说明放在页脚导航之后，沿用正常文档流。
+
+   使用同一份 TypeScript 分别生成原版 TSTL 和 maker-ts 模块，在同一 Maker Runtime 中交替计时并核对计算结果。文档给出模板的工作流开关和架构检查入口。
 
    官方仓库 `Lysander972/maker-ts` 的 `main` 保存全量源码。GitHub Pages 从 `/docs` 发布。根目录 LICENSE 收录 LGPL v3，docs/gpl-3.0.txt 收录其引用的 GPL v3 全文，仓库与 npm 包元数据声明 LGPL-3.0-only。页面与示例游戏的源码链接指向 `tree/main`。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
@@ -416,6 +430,7 @@ Maker 检查器命名与代码归属
 
    test/publication.test.ts 核对公开文档边界、发行包版本、Maker CLI 与 TypeScriptToLua 许可原文、npm 文件清单、调用栈示例与页面诊断、网站资源清单、npm CI 工作流和源码树链接。
    核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
+   检查 npm 文案保留性能对照、治理说明和源码映射链接。继承方法调用的耗时仅作实测记录，回归断言检查两份产物的分派方式和结果，不以固定耗时作为门禁。
    核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对自有代码许可标识、完整条款和第三方声明。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。

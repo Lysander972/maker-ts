@@ -40,6 +40,12 @@ export class Controller {
   get action(): Partial<{current: Action}> { return {current: new Move()} }
   ready(): boolean { return true }
 }
+export function actions(item: Action) {
+  const rows = [item.label]
+  rows.push(...rows)
+  rows.unshift('start')
+  return item instanceof Move ? rows.concat(['end']) : rows
+}
 export function identity<T>(value: T): T { return value }`,
   )
   for (const [index, expression] of [

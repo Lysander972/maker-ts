@@ -518,6 +518,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ])
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
+  const rules = 'ts-java-rules'
+  assert.equal(manifest.devDependencies[rules], tool.dependencies[rules])
+  assert.equal(lock.packages['node_modules/' + rules].version, tool.dependencies[rules])
   assert.equal(manifest.devDependencies['maker-ts'], 'latest')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
   assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')

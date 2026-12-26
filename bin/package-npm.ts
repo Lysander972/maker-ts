@@ -32,16 +32,8 @@ const common = {
   engines: project.engines,
   publishConfig: { registry, access: 'public' },
 }
-const {
-  '@taptap/maker': maker,
-  '@types/esquery': types,
-  'ts-java-rules': rules,
-  ...runtime
-} = project.dependencies
+const { '@taptap/maker': maker, '@types/esquery': types, ...runtime } = project.dependencies
 const { typescript, 'typescript-to-lua': tstl, luaparse } = project.devDependencies
-const rulesPackage = JSON.parse(
-  readFileSync(new URL('../node_modules/ts-java-rules/package.json', import.meta.url), 'utf8'),
-)
 const data = [
   'bin/validation-worker.ts',
   'templates/game',
@@ -60,7 +52,6 @@ export const manifest = {
   bin: { 'maker-ts': 'npm-cli.mjs' },
   dependencies: {
     ...runtime,
-    ...rulesPackage.dependencies,
     typescript,
     'typescript-to-lua': tstl,
     luaparse,
@@ -155,7 +146,6 @@ async function compile(cwd: string) {
       target: 'node24',
       bundle: true,
       packages: 'external',
-      alias: { 'ts-java-rules': fileURLToPath(import.meta.resolve('ts-java-rules')) },
       minify: true,
       define: {
         'process.platform': JSON.stringify(os),

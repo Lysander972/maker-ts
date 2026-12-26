@@ -15,6 +15,7 @@
     "@lilysandros/requirements-trace": "0.4.3",
     "@types/node": "24.11.1",
     "maker-ts": "latest",
+    "ts-java-rules": "0.3.0",
     "tsx": "4.23.13",
     "typescript": "6.0.2"
   },

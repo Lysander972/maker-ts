@@ -106,6 +106,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
 
 /**
  * @need implementation: impl-lua-lsp
+ * @need implementation: impl-typescript-lua-translation
  */
 export class LuaAnnotations implements lua.Plugin {
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
@@ -174,6 +175,49 @@ export class LuaAnnotations implements lua.Plugin {
         case 'SparseArraySpread.lua':
           // Lua 5.4 的展开函数在 table 库中。
           return source.replace('unpack or table.unpack', 'table.unpack')
+        case 'ArrayPushArray.lua':
+          return source.replace(
+            `for i = 1, #items do
+        len = len + 1
+        self[len] = items[i]
+    end
+    return len`,
+            `local count = #items
+    table.move(items, 1, count, len + 1, self)
+    return len + count`,
+          )
+        case 'ArrayUnshift.lua':
+          // table.move 支持同一数组内的重叠区间。
+          return source.replace(
+            `for i = #self, 1, -1 do
+        self[i + numItemsToInsert] = self[i]
+    end
+    for i = 1, numItemsToInsert do
+        self[i] = items[i]
+    end`,
+            `table.move(self, 1, #self, numItemsToInsert + 1)
+    table.move(items, 1, numItemsToInsert, 1, self)`,
+          )
+        case 'ArrayConcat.lua':
+          return source
+            .replace(
+              `local len = 0
+    for i = 1, #self do
+        len = len + 1
+        result[len] = self[i]
+    end`,
+              `local len = #self
+    table.move(self, 1, len, 1, result)`,
+            )
+            .replace(
+              `for j = 1, #item do
+                len = len + 1
+                result[len] = item[j]
+            end`,
+              `local count = #item
+            table.move(item, 1, count, len + 1, result)
+            len = len + count`,
+            )
         case 'ArraySplice.lua':
           // 三条分支都已确定删除数量，循环下标按整数处理。
           return source.replace(

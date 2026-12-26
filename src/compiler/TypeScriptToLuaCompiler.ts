@@ -3,6 +3,7 @@ import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
+import { LuaDispatch } from './LuaDispatch.ts'
 import { Option, Predicate } from 'effect'
 import * as lua from 'typescript-to-lua'
 import {
@@ -104,6 +105,7 @@ export class TypeScriptToLuaCompiler {
       ...parsed.errors,
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
+      ...LuaDispatch.diagnostics(program, scripts),
     ]
     /**
      * @need implementation: impl-server-entry
@@ -145,6 +147,7 @@ export class TypeScriptToLuaCompiler {
             sourceFiles: scripts,
             plugins: [
               new LuaAnnotations(program.getTypeChecker()),
+              new LuaDispatch(program.getTypeChecker()),
               {
                 moduleResolution: (
                   name: string,
@@ -226,7 +229,8 @@ export class TypeScriptToLuaCompiler {
                   .split(sep)
                   .join('/')
                 sourceMaps.set(script, contents)
-              } else files.push({ path, contents })
+              } else
+                files.push({ path, contents: library ? LuaDispatch.library(contents) : contents })
             },
           })
     const diagnostics: string[] = []

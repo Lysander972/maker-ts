@@ -54,8 +54,8 @@ importers:
         specifier: 2.5.0
         version: 2.5.0(typescript@6.0.2)
       ts-java-rules:
-        specifier: 0.2.1
-        version: 0.2.1(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2)
+        specifier: 0.3.0
+        version: 0.3.0(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2)
       tsx:
         specifier: 4.23.13
         version: 4.23.13
@@ -1955,11 +1955,11 @@ packages:
     resolution: {integrity: sha512-CpyFqLSRiyVL6JVHNqLx7+DMyg/U2NdwLCfpu5zgbgvFn0B0dv7PnaX1O6E4xeKECxJbjaqz7QuJncrr46vLiA==}
     engines: {node: '>=20'}
 
-  ts-java-rules@0.2.1:
-    resolution: {integrity: sha512-Dp2RP6YsGvpoaVSZbrJcGOIPiuFN6AEbEqUzSSL7hRV0BI5SSY8VSyRN5WhYQqGFjMq0/V67MHlP3apdo2lcXA==}
+  ts-java-rules@0.3.0:
+    resolution: {integrity: sha512-xVMgxUW9Ow3CoigDb4jN8aSTBQDRK9wZzI7yqYPSpulic0YgRPHJBfCP+hqHdVB98KN5GzTo97qt7CjzYgHlnw==}
     peerDependencies:
       eslint: ^10.10.0
-      typescript: ^6.0.3
+      typescript: ^6.0.2
       typescript-eslint: ^8.69.0
 
   tsconfig-paths-webpack-plugin@4.2.0:
@@ -3971,7 +3971,7 @@ snapshots:
       '@ts-graphviz/common': 3.0.7
       '@ts-graphviz/core': 3.0.12
 
-  ts-java-rules@0.2.1(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2):
+  ts-java-rules@0.3.0(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2):
     dependencies:
       '@bloodyowl/boxed': 3.5.0(typescript@6.0.2)
       '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.10.0)

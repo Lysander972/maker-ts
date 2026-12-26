@@ -128,11 +128,23 @@ test('npm README links to the public source and leaves maintainer instructions i
   assert.ok(text.startsWith('# <img src="docs/maker-ts.svg"'))
   assert.ok(text.split('\n')[0]!.endsWith(' maker-ts'))
   assert.ok(text.includes('https://lysander972.github.io/maker-ts/'))
-  assert.ok(text.includes('https://arxiv.org/'))
-  assert.ok(text.includes('商店界面'))
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
+  for (const term of [
+    'EmmyLua',
+    'AOT',
+    '原版 TSTL ' + pkg.devDependencies['typescript-to-lua'],
+    '耗时中位数',
+    'npm run requirements:build',
+    'maker-ts architecture',
+    'audit = "required"',
+    'bdd = true',
+    'verify --strict',
+    '治理成本',
+  ])
+    assert.ok(text.includes(term), term)
   for (const link of text.split('](').slice(1)) assert.ok(link.startsWith('https://'))
   assert.ok(
-    text.includes('https://github.com/Lysander972/maker-ts/blob/main/src/cli/BuildCommand.ts'),
+    text.includes('https://github.com/Lysander972/maker-ts/blob/main/test/author-flow.test.ts'),
   )
   assert.ok(!text.includes('## 构建 maker-ts 可执行文件'))
   assert.throws(() => publicReadme('# maker-ts'))
@@ -218,7 +230,7 @@ test('public documents include Maker CLI and TSTL licenses with UrhoX installati
 test('the selectable Source Map frames point to the displayed blocks source lines', () => {
   const html = readFileSync('docs/index.html', 'utf8')
   const guide = readFileSync('README.md', 'utf8').replaceAll('\r\n', '\n')
-  const readme = publicReadme(guide)
+  assert.ok(publicReadme(guide).includes('https://lysander972.github.io/maker-ts/#source-map'))
   const diagnostics = readFileSync(
     'templates/game/.agents/skills/taptap-maker-local/references/diagnostics.md',
     'utf8',
@@ -252,7 +264,6 @@ test('the selectable Source Map frames point to the displayed blocks source line
       assert.equal(ts, lua)
       continue
     }
-    assert.ok(readme.includes(ts + ' [' + lua + ']'), lua)
     const [file, row] = ts.split(':')
     const line = readFileSync('test/games/blocks/' + file, 'utf8').split('\n')[Number(row) - 1]!
     assert.ok(panel.includes('<code>' + line.trim() + '</code>'), ts)
@@ -356,6 +367,12 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.ok(license.includes('GNU LESSER GENERAL PUBLIC LICENSE'))
   assert.ok(readFileSync('docs/gpl-3.0.txt', 'utf8').includes('GNU GENERAL PUBLIC LICENSE'))
   assert.ok(manifest.dependencies['@lilysandros/requirements-trace'])
+  assert.equal(
+    manifest.dependencies['ts-java-rules'],
+    JSON.parse(readFileSync('templates/game/package.json', 'utf8')).devDependencies[
+      'ts-java-rules'
+    ],
+  )
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')

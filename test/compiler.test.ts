@@ -84,12 +84,92 @@ export class BonusCounter extends Counter {
     assert.ok(output.contents.includes('__TS__ClassExtends(BonusCounter, Counter)'))
     assert.ok(output.contents.includes('BonusCounter.____super.prototype.add(self, amount)'))
     assert.ok(output.contents.includes('return ____exports'))
+    const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!
+    assert.ok(!output.contents.includes('BonusCounter.prototype.add = Counter.prototype.add'))
+    assert.ok(!library.contents.includes('____ancestors'))
     const repeated = compiler.compile(configPath)
     assert.deepEqual(repeated.files, result.files)
     assert.deepEqual(repeated.sourceMaps, result.sourceMaps)
   } finally {
     AuthorWorkspace.close(root)
   }
+})
+
+/**
+ * @need verification: verification-typescript-lua-translation
+ */
+test('编译时确定继承方法，按需生成祖先集合和数组区间复制', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-dispatch-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'base.ts'),
+    `export class Base { read() { return 1 } twice() { return 2 * this.read() } }`,
+  )
+  writeFileSync(
+    join(root, 'main.ts'),
+    `import { Base } from './base.js'
+class Mid extends Base { override read() { return super.read() + 1 } }
+class Leaf extends Mid {}
+export class Game {
+  static start() {
+    const leaf = new Leaf()
+    const items = [leaf.read(), leaf.twice()]
+    items.push(...items)
+    items.unshift(0)
+    return leaf instanceof Base && items.concat([4]).length === 6
+  }
+}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const entry = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
+  assert.ok(entry.includes('Mid.prototype.twice = Base.prototype.twice'), entry)
+  assert.ok(entry.includes('Leaf.prototype.read = Mid.prototype.read'), entry)
+  assert.ok(entry.includes('Leaf.prototype.twice = Mid.prototype.twice'), entry)
+  assert.ok(entry.includes('Leaf.prototype.____constructor = Mid.prototype.____constructor'), entry)
+  assert.ok(entry.includes('leaf:read()'), entry)
+  const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
+  luaparse.parse(library, { luaVersion: '5.3' })
+  assert.ok(!library.includes('next, base.prototype'))
+  assert.ok(library.includes('____ancestors[target] = bases'))
+  assert.ok(!library.includes('classTbl[Symbol.hasInstance]'))
+  assert.ok(!library.includes('luaClass.____super'))
+  assert.ok(library.includes('bases[classTbl] == true'))
+  assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
+  assert.ok(library.includes('table.move(self, 1, #self, numItemsToInsert + 1)'))
+  assert.ok(library.includes('table.move(item, 1, count, len + 1, result)'))
+})
+
+/**
+ * @need verification: verification-typescript-lua-translation
+ */
+test('直接编译拒绝动态原型、类型判断和基类，不生成部分产物', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-static-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'main.ts'),
+    `class Base { read() { return 1 } }
+Base.prototype.read = function () { return 2 }
+class Custom { static [Symbol.hasInstance](value: unknown) { return true } }
+const alias = Object
+alias.setPrototypeOf(Base, Custom)
+function parent() { return Base }
+class Late extends parent() {}
+export class Game { static start() {} }`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(
+    result.issues.map((issue) => issue.source),
+    Array(4).fill('java-style/no-reflection'),
+  )
+  assert.deepEqual(
+    result.issues.map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line + 1),
+    [2, 3, 5, 7],
+  )
+  assert.ok(result.emitSkipped)
+  assert.deepEqual(result.files, [])
 })
 
 /**

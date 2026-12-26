@@ -306,6 +306,11 @@ test('nominal-class and no-reflection boundaries match ts-java-rules', async (t)
     'const exists = "value" in row',
     'const computed = row[key] !== undefined',
     'const absent = typeof row.value === "undefined"',
+    'const methods = Stored.prototype',
+    'const { prototype: alias } = Stored',
+    'const hook = Symbol.hasInstance',
+    'const valid = row instanceof Stored',
+    'const iterator = items[Symbol.iterator]()',
   ].join('\n')
   const { diagnostics } = await service.check(CheckProject.create(t, { 'model.ts': text }))
   assert.deepEqual(
@@ -323,6 +328,9 @@ test('nominal-class and no-reflection boundaries match ts-java-rules', async (t)
       [8, 'java-style/no-reflection'],
       [8, 'java-style/no-reflection'],
       [9, 'java-style/no-reflection'],
+      [10, 'java-style/no-reflection'],
+      [11, 'java-style/no-reflection'],
+      [12, 'java-style/no-reflection'],
     ],
   )
 })

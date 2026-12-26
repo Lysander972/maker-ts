@@ -1,6 +1,7 @@
 import type { Project } from '../inspection/CheckService.ts'
 import type ts from 'typescript'
 import { Option, Result } from 'effect'
+import { StaticDispatch } from 'ts-java-rules'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'
@@ -210,7 +211,10 @@ export class BuildCommand {
       ),
       program: Option.some(result.program),
       virtualSources: analysis.success.project.virtualSources,
-      errors: result.issues,
+      // check 由 ESLint 预设报告同一条规则，直接 build 则由编译器报告。
+      errors: result.issues.filter(
+        (issue: ts.Diagnostic): boolean => issue.source !== StaticDispatch.rule,
+      ),
       projection: ui.issues.map((issue: UiIssue): Diagnostic => ({
         ...issue,
         file: relative(this.projectRoot, issue.file).replaceAll('\\', '/'),
