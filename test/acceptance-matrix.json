@@ -11,13 +11,6 @@
       "runner": "ubuntu-latest",
       "trigger": ["push", "pull_request"]
     },
-    "maker-runtime": {
-      "workflow": "check",
-      "command": "pnpm run test:author-flow",
-      "runner": ["self-hosted", "Windows", "maker-runtime"],
-      "trigger": ["push"],
-      "condition": "github.event_name == 'push' && github.ref == 'refs/heads/main'"
-    },
     "publish": {
       "workflow": "npm",
       "command": "pnpm run publish:npm",
@@ -128,7 +121,7 @@
     },
     {
       "file": "test/author-flow.test.ts",
-      "job": "maker-runtime",
+      "job": "local",
       "needs": [
         "verification-cloud-workflow",
         "verification-build-artifact-agents",
@@ -141,7 +134,7 @@
         "verification-ts-game-cases",
         "verification-typescript-lua-translation"
       ],
-      "behavior": "新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新"
+      "behavior": "（本地 Maker Runtime）新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新"
     },
     {
       "file": "test/publication.test.ts",

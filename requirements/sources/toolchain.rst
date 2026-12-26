@@ -505,7 +505,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-cli-runtime-workflows
 
-   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，CI 分工覆盖默认套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
+   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，check 与 npm 两个 GitHub Actions 工作流覆盖已映射的 CI 套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
 
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
@@ -514,7 +514,7 @@ maker-ts 工具链需求基线
 
    验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。
 
-   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。CI 运行时任务使用具备 Maker Runtime 的 Windows maker-runtime runner，不以环境变量开关跳过真实运行。
+   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。GitHub Actions 仅使用托管 ubuntu-latest runner；需 Maker Runtime 的 author-flow 套件标记为 local，由 `pnpm run test:author-flow` 在已安装运行时的环境执行，不进入 CI。
 
 .. source:: 对比评估
    :id: req-maker-agent-comparative-evaluation-1
