@@ -171,12 +171,8 @@ local function __TS__ArrayUnshift(self, ...)
     if numItemsToInsert == 0 then
         return #self
     end
-    for i = #self, 1, -1 do
-        self[i + numItemsToInsert] = self[i]
-    end
-    for i = 1, numItemsToInsert do
-        self[i] = items[i]
-    end
+    table.move(self, 1, #self, numItemsToInsert + 1)
+    table.move(items, 1, numItemsToInsert, 1, self)
     return #self
 end
 

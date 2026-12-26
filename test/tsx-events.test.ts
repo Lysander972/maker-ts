@@ -248,6 +248,12 @@ test('TSX event references survive in-memory conversion and remain static in Lua
     press.value.parameters.map((p) => p.type === 'Identifier' && p.name),
     ['button', 'event'],
   )
+  const point = handlers.fields[1]!
+  assert.equal(point.value.type, 'FunctionDeclaration')
+  assert.deepEqual(
+    point.value.parameters.map((p) => p.type === 'Identifier' && p.name),
+    ['event', 'widget'],
+  )
   assert.equal(existsSync(join(scripts, 'form.lua')), false)
   const restored = EventProject.reverse(root, file)
   assert.equal(readFileSync(view, 'utf8'), form)
@@ -255,6 +261,121 @@ test('TSX event references survive in-memory conversion and remain static in Lua
   assert.equal(await build.run(['build']), 0)
   assert.equal(readFileSync(output, 'utf8'), layout)
   assert.equal(readFileSync(join(scripts, 'main.lua'), 'utf8'), lua)
+})
+
+/**
+ * @need verification: verification-runtime-pointer-handlers
+ */
+test('运行时控件回调按点号调用，普通同名成员保留 self', async (t) => {
+  const { root, controller, build } = EventProject.create(t)
+  writeFileSync(
+    controller,
+    `${main}
+import type { ButtonClickHandler, PointerHandler, PointerEvent } from 'maker/ui'
+export class Game {
+  static start(): void {
+    const widget = UI.Panel({onPointerDown: (initial, owner) => owner.SetVisible(initial.IsPrimaryAction())})
+    const props = widget.props
+    const cancel: PointerHandler = (cancelled, owner) => owner.SetVisible(cancelled.IsPrimaryAction())
+    Object.assign(props, {
+      onPointerDown: (down: PointerEvent) => down.IsPrimaryAction(),
+      onPointerMove: function (move, owner) { owner.SetVisible(move.IsPrimaryAction()) },
+      onPointerUp(up, owner) { owner.SetVisible(up.IsPrimaryAction()) },
+      onPointerCancel: cancel,
+    })
+    widget.OnEvent('pointerdown', (pressEvent, owner) => owner.SetVisible(pressEvent.IsPrimaryAction()))
+    widget.OnEvent('pointermove', function (this: void, drag, owner) { owner.SetVisible(drag.IsPrimaryAction()) })
+    widget.OnEvent('pointercancel', cancel).OffEvent('pointercancel', cancel).OffEvent('pointerdown')
+    const button = UI.Button({onClick: (sender, click) => sender.SetDisabled(!!click?.IsPrimaryAction())})
+    const handler: ButtonClickHandler = (btn, tap) => btn.SetDisabled(!!tap?.IsPrimaryAction())
+    button.OnEvent('click', handler).OffEvent('click', handler)
+    button.OnEvent('click', (target, input) => target.SetDisabled(!!input?.IsPrimaryAction()))
+    button.OnEvent('click', function (this: void, control, action) { control.SetDisabled(!!action?.IsPrimaryAction()) })
+    Object.assign(button.props, {onClick: (item, pointer) => item.SetDisabled(!!pointer?.IsPrimaryAction())})
+    const obj = {
+      onClick: (n: number) => n + 1,
+      OnEvent(_key: string, cb: (v: number) => number) { return cb(2) },
+    }
+    obj.onClick(42)
+    obj.OnEvent('click', value => value + 1)
+    Object.assign({}, {onPointerDown: (index: number) => index + 1}).onPointerDown(1)
+    ;[1].forEach(count => { void count })
+  }
+}`,
+  )
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root)
+  const lua = readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8')
+  const params: string[] = []
+  const calls: string[] = []
+  luaparse.parse(lua, {
+    luaVersion: '5.3',
+    onCreateNode(node) {
+      if (node.type === 'FunctionDeclaration')
+        params.push(node.parameters.map((p) => p.type === 'Identifier' && p.name).join(','))
+      if (
+        node.type === 'CallExpression' &&
+        node.base.type === 'MemberExpression' &&
+        node.base.base.type === 'Identifier'
+      )
+        calls.push(node.base.base.name + node.base.indexer + node.base.identifier.name)
+    },
+  })
+  for (const signature of [
+    'initial,owner',
+    'down',
+    'move,owner',
+    'up,owner',
+    'cancelled,owner',
+    'pressEvent,owner',
+    'drag,owner',
+    'sender,click',
+    'btn,tap',
+    'target,input',
+    'control,action',
+    'item,pointer',
+    '____,n',
+    '____,value',
+    '____,index',
+    '____,count',
+  ])
+    assert.ok(params.includes(signature), signature + '\n' + lua)
+  assert.ok(calls.includes('obj:onClick'))
+  assert.ok(calls.includes('down:IsPrimaryAction'))
+})
+
+/**
+ * @need verification: verification-runtime-pointer-handlers
+ */
+test('拒绝把需要 self 的独立回调、源对象和显式 this 写入控件', async (t) => {
+  const { root, controller, build } = EventProject.create(t)
+  writeFileSync(
+    controller,
+    `${main}
+import type { PointerEvent, Widget } from 'maker/ui'
+export class Game {
+  static start(): void {
+    const onPointerMove = (event: PointerEvent) => event.IsPrimaryAction()
+    const widget = UI.Panel({onPointerDown: onPointerMove})
+    const patch = {onPointerCancel: onPointerMove}
+    Object.assign(widget.props, {onPointerMove})
+    Object.assign(widget.props, {visible: true}, patch)
+    Object.assign(widget.props, {onPointerUp: function(this: Widget, event: PointerEvent) {
+      this.SetVisible(event.IsPrimaryAction())
+    }})
+    widget.OnEvent('pointerdown', onPointerMove)
+  }
+}`,
+  )
+  const errors = build.read().errors
+  assert.deepEqual(
+    errors.map((d) => [d.code, String(d.messageText).split(' ')[0]]),
+    ['onPointerDown', 'onPointerMove', 'onPointerCancel', 'onPointerUp', "'pointerdown'"].map(
+      (key) => [9007, key],
+    ),
+  )
+  assert.equal(await build.run(['build']), 1)
+  assert.equal(existsSync(join(root, 'build-artifacts/scripts/main.lua')), false)
 })
 
 /**

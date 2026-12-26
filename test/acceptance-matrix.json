@@ -92,6 +92,7 @@
       "job": "check",
       "needs": [
         "verification-tsx-event-references",
+        "verification-runtime-pointer-handlers",
         "verification-author-projection",
         "verification-asset-whitelist",
         "verification-text-overflow-lint",
@@ -100,7 +101,7 @@
         "verification-build-output-sync",
         "verification-build-artifact-agents"
       ],
-      "behavior": "TSX 事件引用、页面类型推断与资源引用往返"
+      "behavior": "TSX 事件引用、页面类型推断、运行时指针回调转译与资源引用往返"
     },
     {
       "file": "test/ui-contract.test.ts",
@@ -123,6 +124,7 @@
       "file": "test/author-flow.test.ts",
       "job": "local",
       "needs": [
+        "verification-runtime-pointer-handlers",
         "verification-cloud-workflow",
         "verification-build-artifact-agents",
         "verification-author-types",

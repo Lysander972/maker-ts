@@ -409,6 +409,49 @@ export class Game {
 })
 
 /**
+ * @need verification: verification-runtime-pointer-handlers
+ */
+test('Maker Runtime 触摸 Panel 时指针事件与控件参数不移位', async (t) => {
+  const { cwd } = AuthorFlow.create(t)
+  writeFileSync(
+    join(cwd, 'test/pointer.ts'),
+    `import { log, LOG_INFO } from 'maker'
+import { UI, type PointerHandler } from 'maker/ui'
+export class Game {
+  static start(): void {
+    UI.Init({theme: 'default-dark', scale: 1})
+    const panel = UI.Panel({width: 240, height: 240, pointerEvents: 'box-only'})
+    UI.SetRoot(panel)
+    UI.Layout()
+    const calls: string[] = []
+    const listen: PointerHandler = (event, owner) => {
+      if (event.IsPrimaryAction() && owner === panel) calls.push('listen')
+    }
+    panel.OnEvent('pointerdown', listen)
+    Object.assign(panel.props, {
+      onPointerDown: (event, owner) => {
+        if (event.IsPrimaryAction() && owner === panel) calls.push('down')
+      },
+      onPointerUp(event, owner) {
+        if (event.IsPrimaryAction() && owner === panel) calls.push('up')
+      },
+      onClick: (owner, event) => {
+        if (owner === panel && event?.IsPrimaryAction()) calls.push('click')
+      },
+    })
+    UI.HandleTouchBegin(1, 50, 50)
+    UI.HandleTouchEnd(1, 50, 50)
+    panel.OffEvent('pointerdown', listen)
+    UI.HandleTouchBegin(2, 50, 50)
+    UI.HandleTouchEnd(2, 50, 50)
+    log.Write(LOG_INFO, 'POINTER|' + calls.join(',') + '|END')
+  }
+}`,
+  )
+  await verifyMemory(cwd, 'pointer', 'POINTER|listen,down,up,click,down,up,click|END')
+})
+
+/**
  * @need verification: verification-typescript-lua-translation
  */
 test('跨模块继承分派、类型判断和数组批量复制与 Node 一致', async (t) => {

@@ -88,9 +88,44 @@ interface MakerContainer {
 declare function NanoVG(props: MakerWidgetProps): MakerUiPage
 
 /**
+ * Widget.lua 仅为实际分发的事件调用监听器。
+ * @need implementation: impl-runtime-pointer-handlers
+ */
+type MakerDispatchedEvent = Exclude<
+  keyof MakerWidgetEvents,
+  'onLongPress' | 'onPan' | 'onSwipeLeft' | 'onSwipeRight' | 'onSwipeUp' | 'onSwipeDown'
+>
+type MakerRuntimeEvents<Owner> = {
+  [
+    K in MakerDispatchedEvent as K extends `on${infer Name}` ? Lowercase<Name> : never
+  ]: K extends 'onClick'
+    ? (this: void, widget: Owner, event?: MakerPointerEvent) => void
+    : MakerWidgetEvents[K]
+}
+
+// 只标记实例的 props，构造参数和普通对象不参与此重载。
+interface MakerRuntimeProps {
+  readonly __makerWidgetProps: unique symbol
+}
+type MakerAssignedProps<Target, Source> = {
+  [K in keyof Source]: K extends keyof MakerWidgetEvents
+    ? K extends keyof Target
+      ? NonNullable<Target[K]>
+      : MakerWidgetEvents[K]
+    : Source[K]
+}
+interface ObjectConstructor {
+  assign<T extends MakerRuntimeProps, S extends object>(
+    target: T,
+    source: MakerAssignedProps<T, S>,
+  ): T & MakerAssignedProps<T, S>
+}
+
+/**
  * urhox-libs/UI/Core/UI.lua, UILoader.lua, Widget.lua and Widgets/Button.lua
  * @need implementation: impl-author-flow
  * @need implementation: impl-author-types
+ * @need implementation: impl-runtime-pointer-handlers
  */
 interface MakerRuntimeWidget {
   GetAbsoluteLayout(): { x: number; y: number; w: number; h: number }
@@ -103,14 +138,22 @@ interface MakerRuntimeWidget {
   Remove(): void
   SetVisible(visible: boolean): void
   SetStyle(style: MakerWidgetProps): void
-  readonly props: Omit<MakerWidgetProps, keyof MakerWidgetEvents>
+  readonly props: MakerRuntimeProps & Omit<MakerWidgetProps, keyof MakerWidgetEvents>
   SetBackgroundColor(color: string): this
+  OnEvent<K extends keyof MakerRuntimeEvents<this>>(
+    name: K,
+    callback: MakerRuntimeEvents<this>[K],
+  ): this
+  OffEvent<K extends keyof MakerRuntimeEvents<this>>(
+    name: K,
+    callback?: MakerRuntimeEvents<this>[K],
+  ): this
 }
 /**
  * @need implementation: impl-author-types
  */
 interface MakerRuntimeSpine extends MakerRuntimeWidget {
-  readonly props: MakerSpineProps
+  readonly props: MakerRuntimeProps & MakerSpineProps
   IsLoaded(): boolean
   SetAnimation(name: string, loop: boolean): void
   GetAnimationDuration(track: number): number
@@ -118,20 +161,19 @@ interface MakerRuntimeSpine extends MakerRuntimeWidget {
   SetSpeed(speed: number): void
 }
 interface MakerRuntimeLabel extends MakerRuntimeWidget {
-  readonly props: MakerLabelProps
+  readonly props: MakerRuntimeProps & MakerLabelProps
   GetText(): string
   SetText(text: string): this
 }
 interface MakerRuntimeButton extends MakerRuntimeWidget {
-  readonly props: MakerButtonProps
+  readonly props: MakerRuntimeProps & MakerButtonProps
   SetText(text: string): this
-  OnEvent(name: 'click', callback: MakerButtonEvents['onClick']): void
   SetDisabled(disabled: boolean): void
   IsDisabled(): boolean
   OnClick(): void
 }
 interface MakerRuntimeTextField extends MakerRuntimeWidget {
-  readonly props: MakerTextFieldProps
+  readonly props: MakerRuntimeProps & MakerTextFieldProps
   SetValue(value: string): void
   GetValue(): string
 }

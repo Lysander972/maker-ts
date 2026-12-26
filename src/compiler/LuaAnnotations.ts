@@ -3,6 +3,10 @@ import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { loadImportedLualibFeatures } from 'typescript-to-lua/dist/LuaLib.js'
+import {
+  ContextType,
+  getFunctionContextType,
+} from 'typescript-to-lua/dist/transformation/utils/function-context.js'
 import { LuaBindings } from './LuaBindings.ts'
 
 interface ModuleBindings {
@@ -107,6 +111,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
 /**
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-typescript-lua-translation
+ * @need implementation: impl-runtime-pointer-handlers
  */
 export class LuaAnnotations implements lua.Plugin {
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
@@ -376,6 +381,97 @@ export class LuaAnnotations implements lua.Plugin {
     return result
   }
 
+  // TS 允许把无 this 声明的独立函数赋给 this: void，TSTL 仍按原函数的上下文生成参数。
+  private checkHandler(
+    context: lua.TransformationContext,
+    site: ts.Expression,
+    name: string,
+    type: ts.Type,
+  ): void {
+    const handler: ts.Type = type.getNonNullableType()
+    if (
+      (handler.flags & ts.TypeFlags.Never) !== 0 ||
+      getFunctionContextType(context, handler) === ContextType.Void
+    )
+      return
+    context.diagnostics.push({
+      category: ts.DiagnosticCategory.Error,
+      code: 9007,
+      file: site.getSourceFile(),
+      start: site.getStart(),
+      length: site.getWidth(),
+      messageText: name + ' 回调按点号调用，请为处理器声明 this: void 或使用对应的事件类型',
+    })
+  }
+
+  private checkEventFields(
+    context: lua.TransformationContext,
+    source: ts.Expression,
+    events: ts.Type,
+  ): void {
+    const type: ts.Type = this.checker.getTypeAtLocation(source)
+    for (const part of type.isUnion() ? type.types : [type]) {
+      for (const field of part.getProperties()) {
+        if (Predicate.isNotUndefined(events.getProperty(field.name)))
+          this.checkHandler(
+            context,
+            source,
+            field.name,
+            this.checker.getTypeOfSymbolAtLocation(field, source),
+          )
+      }
+    }
+  }
+
+  // Object.assign 也能匹配标准库的泛型重载，按目标类型检查所有源对象。
+  private isWidgetAssign(method: ts.MethodSignature, target: ts.Expression): boolean {
+    return (
+      ts.isInterfaceDeclaration(method.parent) &&
+      method.parent.name.text === 'ObjectConstructor' &&
+      this.checker
+        .getTypeAtLocation(target)
+        .getProperty('__makerWidgetProps')
+        ?.declarations?.some(
+          (d: ts.Declaration): boolean => basename(d.getSourceFile().fileName) === 'maker-ui.d.ts',
+        ) === true
+    )
+  }
+
+  private checkWidgetEvents(
+    context: lua.TransformationContext,
+    node: ts.CallExpression,
+    method: ts.MethodSignature,
+  ): void {
+    if (!ts.isIdentifier(method.name)) return
+    const name: string = method.name.text
+    const first: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[0])
+    if (Option.isNone(first)) return
+    if (name === 'assign') {
+      if (!this.isWidgetAssign(method, first.value)) return
+    } else if (basename(method.getSourceFile().fileName) !== 'maker-ui.d.ts') return
+    if (name === 'OnEvent' || name === 'OffEvent') {
+      const callback: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[1])
+      if (Option.isSome(callback))
+        this.checkHandler(
+          context,
+          callback.value,
+          first.value.getText(),
+          this.checker.getTypeAtLocation(callback.value),
+        )
+      return
+    }
+    if (!['assign', 'Panel', 'Button', 'Label', 'SetStyle'].includes(name)) return
+    const events: ts.Type = this.checker.getDeclaredTypeOfSymbol(
+      Option.getOrThrow(
+        Option.fromUndefinedOr(
+          this.checker.resolveName('MakerWidgetEvents', method, ts.SymbolFlags.Type, false),
+        ),
+      ),
+    )
+    for (const source of name === 'assign' ? node.arguments.slice(1) : [first.value])
+      this.checkEventFields(context, source, events)
+  }
+
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
     const expression: lua.Expression = context.superTransformExpression(node)
     const declaration: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
@@ -383,6 +479,7 @@ export class LuaAnnotations implements lua.Plugin {
     )
     if (Option.isNone(declaration)) return expression
     const method: ts.SignatureDeclaration = declaration.value
+    if (ts.isMethodSignature(method)) this.checkWidgetEvents(context, node, method)
     if (
       ts.isMethodSignature(method) &&
       ts.isIdentifier(method.name) &&
@@ -392,6 +489,13 @@ export class LuaAnnotations implements lua.Plugin {
       ts.isVariableDeclaration(method.parent.parent) &&
       method.parent.parent.name.getText() === 'UI'
     ) {
+      const handlers: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[1])
+      if (Option.isSome(handlers))
+        this.checkEventFields(
+          context,
+          handlers.value,
+          Option.getOrThrow(Option.fromUndefinedOr(this.checker.getContextualType(handlers.value))),
+        )
       // 页面实例是 TS 的必需返回值。Lua 加载失败时直接将第二个返回值传给 assert。
       return lua.createCallExpression(lua.createIdentifier('assert'), [expression], node)
     }
