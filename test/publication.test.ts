@@ -5,14 +5,8 @@ import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
-import {
-  manifest,
-  platforms,
-  archive,
-  npmReadme,
-  publishOnce,
-  releaseAction,
-} from '../bin/package-npm.ts'
+import { parse } from 'yaml'
+import { manifest, platforms, archive, npmReadme, publishOnce } from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../bin/publication.ts'
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
@@ -273,24 +267,26 @@ test('the selectable Source Map frames point to the displayed blocks source line
 /**
  * @need verification: verification-npm-publish
  */
-test('npm chooses a single operation for the current version and terminal', async () => {
-  assert.equal(releaseAction(false, true, false), 'publish')
-  assert.equal(releaseAction(true, false, false), 'publish')
-  assert.equal(releaseAction(false, false, false), 'stage')
-  assert.equal(releaseAction(false, false, true), 'pending')
-  assert.equal(releaseAction(false, true, true), 'pending')
-  assert.equal(releaseAction(true, false, true), 'approve')
-  let checks = 0
-  const result = await publishOnce(
-    async () => {
-      checks++
-      return false
-    },
-    () => false,
-    async () => false,
+test('npm 只使用发布作业的 OIDC，拒绝上传时立即停止', async () => {
+  const workflow = parse(readFileSync('.github/workflows/npm.yml', 'utf8'))
+  const job = workflow.jobs.publish
+  assert.equal(job.permissions['id-token'], 'write')
+  assert.equal(job.environment, 'npm')
+  assert.ok(!JSON.stringify(job).includes('NPM_TOKEN'))
+  const failure = new Error('ENEEDAUTH')
+  let uploads = 0
+  await assert.rejects(
+    publishOnce(
+      async () => false,
+      () => false,
+      async () => {
+        uploads++
+        throw failure
+      },
+    ),
+    failure,
   )
-  assert.equal(result, 'pending')
-  assert.equal(checks, 1)
+  assert.equal(uploads, 1)
 })
 
 /**
@@ -305,7 +301,6 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
       () => uploads > 0,
       async () => {
         uploads++
-        return true
       },
       async () => {},
     )
@@ -330,7 +325,6 @@ test('npm repeats only the registry lookup after an accepted upload', async () =
     () => false,
     async () => {
       uploads++
-      return true
     },
   )
   assert.equal(uploads, 1)
@@ -347,7 +341,6 @@ test('npm waits for the accepted version to become visible without uploading twi
     () => false,
     async () => {
       uploads++
-      return true
     },
     async () => {
       waits++
@@ -371,7 +364,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   const cli = lock.packages['node_modules/maker-ts']
   assert.equal(cli.version, manifest.version)
   assert.equal(cli.resolved, manifest.publishConfig.registry + 'maker-ts/-/' + archive)
-  // 模板安装的是已发布的 CLI。本地待发布清单中的每个运行依赖都要与工具仓库锁定的版本一致。
+  assert.deepEqual(cli.dependencies, manifest.dependencies)
   const project = JSON.parse(readFileSync('package.json', 'utf8'))
   const expected = new Map<string, string>(Object.entries(project.dependencies))
   expected.delete('@taptap/maker')

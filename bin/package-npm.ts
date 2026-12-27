@@ -3,7 +3,6 @@ import { parseArgs } from 'node:util'
 import { setTimeout as delay } from 'node:timers/promises'
 import { execFileSync } from 'node:child_process'
 import { publicReadme } from './publication.ts'
-import { environment } from '../templates/game/.maker/environment.ts'
 import { build, buildSync } from 'esbuild'
 import {
   chmodSync,
@@ -70,7 +69,7 @@ export const manifest = {
   ],
 }
 const npmCli = fileURLToPath(new URL('bin/npm-cli.js', import.meta.resolve('npm/package.json')))
-function npm(cwd: string, args: string[], capture = false) {
+function npm(cwd: string, args: string[]) {
   return execFileSync(
     process.execPath,
     [
@@ -85,7 +84,7 @@ function npm(cwd: string, args: string[], capture = false) {
     {
       cwd,
       encoding: 'utf8',
-      stdio: ['inherit', capture ? 'pipe' : 'inherit', 'inherit'],
+      stdio: ['ignore', 'inherit', 'inherit'],
       windowsHide: true,
     },
   )
@@ -195,6 +194,10 @@ async function published() {
   const data = await response.json()
   if (data.name !== manifest.name || data.version !== manifest.version)
     throw new Error('npm 返回的包名或版本不匹配')
+  if (existsSync(receipt)) {
+    const { integrity } = JSON.parse(readFileSync(receipt, 'utf8'))
+    if (data.dist.integrity !== integrity) throw new Error('npm 公开的压缩包与本次上传不一致')
+  }
   return true
 }
 async function buildArchive() {
@@ -213,12 +216,12 @@ async function buildArchive() {
 export async function publishOnce(
   check: () => Promise<boolean>,
   accepted: () => boolean,
-  upload: () => Promise<boolean>,
+  upload: () => Promise<void>,
   wait: () => Promise<void> = () => delay(10_000),
 ) {
   if (!accepted()) {
     if (await check()) return 'published'
-    if (!(await upload())) return 'pending'
+    await upload()
   }
   for (let attempt = 0; attempt <= 30; attempt++) {
     if (attempt > 0) await wait()
@@ -227,61 +230,17 @@ export async function publishOnce(
   throw new Error('npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + versionUrl)
 }
 
-interface StagedPackage {
-  id: string
-  packageName: string
-  version: string
-  shasum: string
-}
-
-export function releaseAction(interactive: boolean, token: boolean, staged: boolean) {
-  if (staged) return interactive ? 'approve' : 'pending'
-  return token || interactive ? 'publish' : 'stage'
-}
-
-async function uploadArchive(reuse: boolean): Promise<boolean> {
-  mkdirSync(destination, { recursive: true })
-  const auth: string[] = []
-  const token = environment.hasNpmToken()
-  if (token) {
-    const config = resolve(destination, 'publish.npmrc')
-    writeFileSync(config, '//registry.npmjs.org/:_authToken=${NPM_TOKEN}\n')
-    auth.push('--userconfig=' + config)
-  }
-  const result = npm(destination, ['stage', 'list', manifest.name, '--json', ...auth], true)
-  const packages: StagedPackage[] = JSON.parse(result)
-  const staged = packages.find(
-    (item) => item.packageName === manifest.name && item.version === manifest.version,
-  )
-  const action = releaseAction(
-    Boolean(process.stdin.isTTY && process.stdout.isTTY),
-    token,
-    Boolean(staged),
-  )
-  if (staged) {
-    console.log(manifest.name + '@' + manifest.version + ' 待批准，npm stage ID ' + staged.id)
-    if (action === 'pending') return false
-    const local = createHash('sha1')
-      .update(readFileSync(resolve(destination, archive)))
-      .digest('hex')
-    if (local !== staged.shasum) throw new Error('待批准版本与本地发行包不一致')
-    npm(destination, ['stage', 'approve', staged.id, ...auth])
-  } else {
-    if (!reuse) await buildArchive()
-    else if (!existsSync(resolve(destination, archive))) throw new Error('缺少发行包 ' + archive)
-    const args = ['publish', './' + archive, '--access', 'public', ...auth]
-    if (action === 'stage') {
-      npm(destination, ['stage', ...args])
-      return false
-    }
-    npm(destination, args)
-  }
+async function uploadArchive(reuse: boolean): Promise<void> {
+  if (!reuse) await buildArchive()
+  const bytes = readFileSync(resolve(destination, archive))
+  const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
+  npm(destination, ['publish', './' + archive, '--access', 'public', '--provenance'])
   writeFileSync(
     receipt,
-    JSON.stringify({ name: manifest.name, version: manifest.version, registry }) + '\n',
+    JSON.stringify({ name: manifest.name, version: manifest.version, registry, integrity }) + '\n',
   )
-  return true
 }
+
 if (import.meta.main) {
   const action = process.argv[2]
   if (action === 'publish') {
@@ -289,19 +248,12 @@ if (import.meta.main) {
       args: process.argv.slice(3),
       options: { archive: { type: 'boolean' } },
     })
-    const result = await publishOnce(
+    await publishOnce(
       published,
       () => existsSync(receipt),
       () => uploadArchive(values.archive === true),
     )
-    if (result === 'pending')
-      console.log(
-        manifest.name +
-          '@' +
-          manifest.version +
-          ' 已上传待批准。在交互终端运行 pnpm run publish:npm 完成 npm 验证。',
-      )
-    else console.log(manifest.name + '@' + manifest.version + ' 已公开 ' + versionUrl)
+    console.log(manifest.name + '@' + manifest.version + ' 已公开 ' + versionUrl)
   } else if (action === 'pack') await buildArchive()
   else if (action === 'target') {
     if (process.argv[3] !== process.platform + '-' + process.arch)

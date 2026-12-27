@@ -10,8 +10,11 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { archive, manifest } from '../bin/package-npm.ts'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
@@ -21,7 +24,42 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
  */
 export class AuthorWorkspace {
   private static readonly outputs = new Map<string, Map<string, string>>()
+  private static packed = false
   private constructor() {}
+  /**
+   * 在发布前安装当前 CLI 归档。仅替换临时项目的下载地址，安装后恢复公开锁文件。
+   * @need verification: verification-npm-publish
+   */
+  public static install(root: string): void {
+    if (!AuthorWorkspace.packed) {
+      execFileSync(process.execPath, ['bin/package-npm.ts', 'pack'], { windowsHide: true })
+      AuthorWorkspace.packed = true
+    }
+    const path = join(root, 'package-lock.json')
+    const original = readFileSync(path, 'utf8')
+    const lock = JSON.parse(original)
+    const cli = lock.packages['node_modules/maker-ts']
+    assert.equal(cli.version, manifest.version)
+    assert.deepEqual(cli.dependencies, manifest.dependencies)
+    cli.resolved = pathToFileURL(resolve('_build/npm', archive)).href
+    writeFileSync(path, JSON.stringify(lock))
+    try {
+      execFileSync(
+        process.execPath,
+        [
+          resolve('node_modules/npm/bin/npm-cli.js'),
+          'ci',
+          '--include=dev',
+          '--no-fund',
+          '--no-audit',
+          '--registry=https://registry.npmjs.org',
+        ],
+        { cwd: root, windowsHide: true },
+      )
+    } finally {
+      writeFileSync(path, original)
+    }
+  }
   /**
    * 临时工程共用游戏模板的 npm 开发依赖，检查时从父目录解析游戏插件。
    * @need verification: verification-scaffold-complete
@@ -45,17 +83,7 @@ export class AuthorWorkspace {
     } else {
       for (const file of ['package.json', 'package-lock.json'])
         cpSync(resolve('templates/game', file), join(root, file))
-      execFileSync(
-        process.execPath,
-        [
-          resolve('node_modules/npm/bin/npm-cli.js'),
-          'ci',
-          '--include=dev',
-          '--no-fund',
-          '--no-audit',
-        ],
-        { cwd: root, windowsHide: true },
-      )
+      AuthorWorkspace.install(root)
     }
     return cwd
   }

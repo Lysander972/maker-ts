@@ -1618,13 +1618,15 @@ test('generated workspace uses the local CLI and selected Maker services', async
       encoding: 'utf8',
       windowsHide: true,
     })
-  npm(
-    'npm-cli.js',
-    'ci',
-    '--include=dev',
-    '--no-audit',
-    '--no-fund',
-    '--registry=https://registry.npmjs.org',
+  AuthorWorkspace.install(cwd)
+  assert.equal(npm('npm-cli.js', 'run', '--silent', 'help').includes('maker-ts check'), true)
+  assert.equal(
+    execFileSync(process.execPath, [join(cwd, 'node_modules/maker-ts/npm-cli.mjs'), '--version'], {
+      cwd,
+      windowsHide: true,
+      encoding: 'utf8',
+    }).trim(),
+    JSON.parse(SdkSource.read('package.json')).version,
   )
   const game = pathToFileURL(join(cwd, 'package.json'))
   const cli = pathToFileURL(join(cwd, 'node_modules/maker-ts/package.json'))
@@ -1658,7 +1660,6 @@ test('generated workspace uses the local CLI and selected Maker services', async
   )
   assert.ok(native[0]!.message.includes('node:fs.readFileSync'))
 
-  assert.ok(npm('npm-cli.js', 'run', 'help').includes('maker-ts check'))
   npm('npm-cli.js', 'run', 'check')
   assert.ok(npm('npm-cli.js', 'test').includes('GAME_ENTRY_TEST'))
   execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'build'], { cwd, windowsHide: true })

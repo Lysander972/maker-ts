@@ -16,9 +16,6 @@ export const environment = Object.freeze({
       process.env.https_proxy,
     )
   },
-  hasNpmToken() {
-    return Boolean(process.env.NPM_TOKEN)
-  },
   windowsDirectory() {
     const directory = process.env.SystemRoot
     assert(directory, '缺少 SystemRoot')

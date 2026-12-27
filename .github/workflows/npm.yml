@@ -8,8 +8,14 @@ jobs:
     if: github.repository == 'Lysander972/maker-ts' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     environment: npm
+    concurrency: maker-ts-npm
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 11.1.2
@@ -19,5 +25,3 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run publish:npm
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
