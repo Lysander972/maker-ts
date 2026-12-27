@@ -6,7 +6,14 @@ import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { PNG } from 'pngjs'
 import { parse } from 'yaml'
-import { manifest, platforms, archive, npmReadme, publishOnce } from '../bin/package-npm.ts'
+import {
+  manifest,
+  platforms,
+  archive,
+  npmReadme,
+  publishOnce,
+  requireOidc,
+} from '../bin/package-npm.ts'
 import { assets, publicReadme } from '../bin/publication.ts'
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
@@ -270,6 +277,14 @@ test('the selectable Source Map frames point to the displayed blocks source line
 test('npm 只使用发布作业的 OIDC，拒绝上传时立即停止', async () => {
   const workflow = parse(readFileSync('.github/workflows/npm.yml', 'utf8'))
   const job = workflow.jobs.publish
+  assert.deepEqual(workflow.on.push.branches, ['main'])
+  assert.deepEqual(workflow.on.push.paths, ['package.json', '.github/workflows/npm.yml'])
+  assert.equal(job.needs, 'prepare')
+  assert.equal(workflow.jobs.prepare.outputs.archive, '${{ steps.save.outputs.artifact-id }}')
+  const download = job.steps.find(
+    (step: { uses?: string }) => step.uses === 'actions/download-artifact@v4',
+  )
+  assert.equal(download.with['artifact-ids'], '${{ needs.prepare.outputs.archive }}')
   assert.equal(job.permissions['id-token'], 'write')
   assert.equal(job.environment, 'npm')
   assert.ok(!JSON.stringify(job).includes('NPM_TOKEN'))
@@ -287,6 +302,36 @@ test('npm 只使用发布作业的 OIDC，拒绝上传时立即停止', async ()
     failure,
   )
   assert.equal(uploads, 1)
+})
+
+/**
+ * @need verification: verification-npm-publish
+ */
+test('npm dry-run 需明确确认 OIDC，缺少身份或交换失败时不上传', async () => {
+  const success = 'npm verbose oidc Successfully retrieved and set token'
+  requireOidc(true, success)
+  const rejected =
+    'npm verbose oidc Failed token exchange request with body message: Publisher mismatch'
+  for (const [status, log, reason] of [
+    [0, 'npm warn publish This command requires you to be logged in (dry-run)', '未确认 OIDC'],
+    [0, rejected, 'Publisher mismatch'],
+    [1, success + '\nnpm error code E404', 'E404'],
+    [0, '', '未确认 OIDC'],
+  ] as const) {
+    let uploads = 0
+    await assert.rejects(
+      publishOnce(
+        async () => false,
+        () => false,
+        async () => {
+          requireOidc(status === 0, log)
+          uploads++
+        },
+      ),
+      (error: Error) => error.message.includes(reason),
+    )
+    assert.equal(uploads, 0)
+  }
 })
 
 /**

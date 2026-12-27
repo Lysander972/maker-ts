@@ -1,14 +1,44 @@
 # @need implementation: impl-npm-publish
 name: Publish maker-ts to npm
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    paths: [package.json, .github/workflows/npm.yml]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency: maker-ts-npm
 jobs:
+  prepare:
+    if: github.repository == 'Lysander972/maker-ts' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      archive: ${{ steps.save.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.1.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node bin/package-npm.ts prepare
+      - id: save
+        if: hashFiles('_build/npm/*.tgz') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: maker-ts-${{ github.run_attempt }}
+          path: _build/npm/*.tgz
+          if-no-files-found: error
   publish:
-    if: github.repository == 'Lysander972/maker-ts' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
+    needs: prepare
+    if: needs.prepare.outputs.archive != ''
     runs-on: ubuntu-latest
     environment: npm
-    concurrency: maker-ts-npm
     permissions:
       contents: read
       id-token: write
@@ -24,4 +54,9 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run publish:npm
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.archive }}
+          path: _build/npm
+          merge-multiple: true
+      - run: pnpm run publish:npm --archive

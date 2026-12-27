@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { setTimeout as delay } from 'node:timers/promises'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { publicReadme } from './publication.ts'
 import { build, buildSync } from 'esbuild'
 import {
@@ -69,25 +69,14 @@ export const manifest = {
   ],
 }
 const npmCli = fileURLToPath(new URL('bin/npm-cli.js', import.meta.resolve('npm/package.json')))
+const npmOptions = ['--registry=' + registry, '--no-browser', '--fetch-retries=0']
 function npm(cwd: string, args: string[]) {
-  return execFileSync(
-    process.execPath,
-    [
-      npmCli,
-      '--prefix',
-      cwd,
-      '--registry=' + registry,
-      '--no-browser',
-      '--fetch-retries=0',
-      ...args,
-    ],
-    {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'inherit', 'inherit'],
-      windowsHide: true,
-    },
-  )
+  return execFileSync(process.execPath, [npmCli, '--prefix', cwd, ...npmOptions, ...args], {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'inherit', 'inherit'],
+    windowsHide: true,
+  })
 }
 const destination = fileURLToPath(new URL('../_build/npm/', import.meta.url))
 /**
@@ -230,11 +219,48 @@ export async function publishOnce(
   throw new Error('npm 已接受发布，官方版本仍不可查。再次运行只会查询状态。' + versionUrl)
 }
 
+/**
+ * 锁定的 npm 在 dry-run 缺少凭据时只警告并成功退出，必须确认 OIDC 交换成功。
+ * @need implementation: impl-npm-publish
+ */
+export function requireOidc(ok: boolean, log: string): void {
+  const records = log.replaceAll('\r\n', '\n').split('\n')
+  if (ok && records.includes('npm verbose oidc Successfully retrieved and set token')) return
+  const reason = records.filter(
+    (line) =>
+      line.startsWith('npm verbose oidc Failed token exchange request') ||
+      line.startsWith('npm error code '),
+  )
+  throw new Error(
+    ['npm 未确认 OIDC 交换成功', ...reason].join('。') +
+      '。未上传。核对 maker-ts 的 Trusted Publisher 配置 Lysander972/maker-ts、npm.yml、环境 npm、允许 npm publish。',
+  )
+}
+
 async function uploadArchive(reuse: boolean): Promise<void> {
   if (!reuse) await buildArchive()
   const bytes = readFileSync(resolve(destination, archive))
   const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
-  npm(destination, ['publish', './' + archive, '--access', 'public', '--provenance'])
+  const args = ['publish', './' + archive, '--access', 'public', '--provenance']
+  const probe = spawnSync(
+    process.execPath,
+    [
+      npmCli,
+      '--prefix',
+      destination,
+      ...npmOptions,
+      ...args,
+      '--dry-run',
+      '--loglevel=verbose',
+      '--logs-max=0',
+      '--no-color',
+      '--json',
+    ],
+    { cwd: destination, encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true },
+  )
+  if (probe.error) throw probe.error
+  requireOidc(probe.status === 0, probe.stderr)
+  npm(destination, args)
   writeFileSync(
     receipt,
     JSON.stringify({ name: manifest.name, version: manifest.version, registry, integrity }) + '\n',
@@ -254,6 +280,9 @@ if (import.meta.main) {
       () => uploadArchive(values.archive === true),
     )
     console.log(manifest.name + '@' + manifest.version + ' 已公开 ' + versionUrl)
+  } else if (action === 'prepare') {
+    if (await published()) console.log(manifest.name + '@' + manifest.version + ' 已公开')
+    else await buildArchive()
   } else if (action === 'pack') await buildArchive()
   else if (action === 'target') {
     if (process.argv[3] !== process.platform + '-' + process.arch)

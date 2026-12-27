@@ -485,14 +485,14 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   npm 发行包随附仓库 README 公开区。将 maker-ts 正式发布到 npm 官方仓库，云端从目标 TS 游戏工作区的开发依赖运行 CLI。官方仓库 `main` 推送后由 GitHub Actions 调用同一发布脚本；也可从本地手动派发该工作流。同一版本已发布时只查询 registry。提供 Windows、Linux 和 macOS 三种编译预设。引导文档和技能应适用于无全局安装权限的环境。Git 不提交 Bun 二进制或 npm 压缩包。升级时同步 SDK 生成器、游戏模板的 CLI 和静态规则包，自动发布不得依赖交互验证或长期凭据。
+   npm 发行包随附仓库 README 公开区。将 maker-ts 正式发布到 npm 官方仓库，云端从目标 TS 游戏工作区的开发依赖运行 CLI。官方仓库 `main` 推送后由 GitHub Actions 调用同一发布脚本；也可从本地手动派发该工作流。同一版本已发布时只查询 registry。提供 Windows、Linux 和 macOS 三种编译预设。引导文档和技能应适用于无全局安装权限的环境。Git 不提交 Bun 二进制或 npm 压缩包。升级时同步 SDK 生成器、游戏模板的 CLI 和静态规则包，自动发布不得依赖交互验证或长期凭据。上传前确认发布身份可用，认证问题应能定位，修复后沿用原版本和归档。
 
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
    :implements: req-npm-publish, req-cloud-workflow
 
-   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用工作区内的 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。正式发布由 CI 完成构建、打包、上传和查询。同一版本已公开或已获得 npm 成功回执时，仅核对状态。模板锁定本次 CLI 和最新规则包，验证从两个入口解析到同一份规则。发布结果以官方 registry 可查询并可下载安装为准。查询帮助、版本与编译时按命令加载依赖，游戏检查避免重复格式化随包交付的原样 SDK 快照。
+   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用工作区内的 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。发布相关变更触发 CI 完成构建、打包、身份验证、上传和查询。普通源码提交不触发发布。同一版本已公开或已获得 npm 成功回执时，仅核对状态。模板锁定本次 CLI 和最新规则包，验证从两个入口解析到同一份规则。发布结果以官方 registry 可查询并可下载安装为准。查询帮助、版本与编译时按命令加载依赖，游戏检查避免重复格式化随包交付的原样 SDK 快照。
 
 .. design:: 三平台入口与工作区命令
    :id: design-npm-publish
@@ -501,18 +501,18 @@ Maker 检查器命名与代码归属
 
    npm 命令显式指定打包或发布目录，避免上传时继承工具仓库的 pnpm 限制。按动态导入拆分 ESM，检查、编译和 SDK 初始化按需加载。原样 SDK 文件保留 TypeScript 检查，按字节比对随包源文件后复用工具仓库的风格检查，新增及变更文件走完整检查。
 
-   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。空目录通过 npx 一次性运行初始化，生成项目后在游戏根目录安装开发依赖，已有锁文件的云端工作区用 npm ci --include=dev 还原。用 npm run 调用项目命令。打包复用 README 公开区提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。官方主分支以 npm 环境的 OIDC 身份直接发布。先查询官方 registry，已发布则跳过。上传成功后保存回执并核对公开压缩包的完整性。认证失败立即停止上传。
+   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。空目录通过 npx 一次性运行初始化，生成项目后在游戏根目录安装开发依赖，已有锁文件的云端工作区用 npm ci --include=dev 还原。用 npm run 调用项目命令。打包复用 README 公开区提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。官方主分支以 npm 环境的 OIDC 身份直接发布。先查询官方 registry，已发布则跳过。上传成功后保存回执并核对公开压缩包的完整性。构建作业保存归档，发布作业使用同一归档。通过锁定版本的 npm 在 dry-run 中确认 OIDC 交换成功，缺少成功记录或交换失败时停止并报告绑定信息。修复绑定后仅重跑失败作业。
 
 .. implementation:: 本地打包与 CI 发布 npm 包
    :id: impl-npm-publish
    :status: active
    :implements: design-npm-publish
 
-   `.github/workflows/npm.yml` 在官方仓库 `main` 推送或手动派发时安装依赖并运行 `pnpm run publish:npm`。发布作业授予 `id-token: write`，执行 npm publish。bin/package-npm.ts 在打包时用 `bin/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。模板保留 maker-ts 的 latest 声明，锁文件记录本次发行版的确切地址和运行依赖。包内锁文件不能递归包含自身的完整性摘要。ProjectCommand 按命令装配检查器，TypeScriptProject 对比 SDK 快照。
+   `.github/workflows/npm.yml` 在官方仓库 `main` 更新包清单、发布工作流或手动派发时准备归档，发布作业下载同一次运行的归档并运行 `pnpm run publish:npm --archive`。发布作业授予 `id-token: write`，执行 npm publish。bin/package-npm.ts 在打包时用 `bin/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。模板保留 maker-ts 的 latest 声明，锁文件记录本次发行版的确切地址和运行依赖。包内锁文件不能递归包含自身的完整性摘要。ProjectCommand 按命令装配检查器，TypeScriptProject 对比 SDK 快照。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish
    :status: active
    :implements: impl-npm-publish
 
-   核对压缩包根目录 README.md 和 npm 公示的 README 与公开内容一致，核对图标地址、三平台清单、命令分派、第三方许可、OIDC 发布、安装本次构建的 CLI、模板与 CLI 的依赖一致性、发布延迟可见时只查询不重传、超时保留回执、npm CI 工作流与验收矩阵。核对新建项目和克隆项目的操作步骤，在没有全局 maker-ts 的游戏仓库执行本地命令。验证三平台分块随包交付，帮助命令可独立启动，改动的 SDK 仍报告诊断。
+   核对压缩包根目录 README.md 和 npm 公示的 README 与公开内容一致，核对图标地址、三平台清单、命令分派、第三方许可、OIDC 交换成功与失败、缺少发布身份时禁止上传、同一归档复用、安装本次构建的 CLI、模板与 CLI 的依赖一致性、发布延迟可见时只查询不重传、超时保留回执、npm CI 工作流与验收矩阵。核对新建项目和克隆项目的操作步骤，在没有全局 maker-ts 的游戏仓库执行本地命令。验证三平台分块随包交付，帮助命令可独立启动，改动的 SDK 仍报告诊断。

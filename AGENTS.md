@@ -62,14 +62,14 @@
 
 - GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支保存完整工具链源码。GitHub Pages 从 `/docs` 发布。本机 `maker` 远端可继续保留 TapTap 游戏项目绑定。根目录 `LICENSE` 和 `docs/gpl-3.0.txt` 随 npm 包一起交付。
 - README 在 `<!-- public:end -->` 之前的内容进入 npm 发行包和对外文案；之后保留进一步的操作和维护说明。`bin/publication.ts` 提取 npm 文案并将源码链接指向 GitHub main。
-- `git push` 到 `main` 后，`.github/workflows/npm.yml` 在官方仓库通过 npm Trusted Publishing（OIDC） 运行 `pnpm run publish:npm`；同版本已发布时脚本只查询 registry。本地使用 `pnpm run build:npm` 打包，手动发布从 GitHub Actions 派发该工作流。公开页面随附上游 Maker CLI 的 MIT 许可原文，更新依赖时从发行包 LICENSE 同步到 `docs/maker-cli-license.txt` 并核对版本和署名。自有代码采用 LGPL-3.0-only，仓库和 npm 包随附根目录 LICENSE，不建立标签或 Release。
+- 官方仓库 `main` 的 package.json 或 npm.yml 更新时，`.github/workflows/npm.yml` 检查版本。已公开的版本只查询 registry。新版本由 prepare 保存归档，publish 通过 npm Trusted Publishing（OIDC）运行 `pnpm run publish:npm --archive`。本地使用 `pnpm run build:npm` 打包，手动发布从 GitHub Actions 派发该工作流。公开页面随附上游 Maker CLI 的 MIT 许可原文，更新依赖时从发行包 LICENSE 同步到 `docs/maker-cli-license.txt` 并核对版本和署名。自有代码采用 LGPL-3.0-only，仓库和 npm 包随附根目录 LICENSE，不建立标签或 Release。
 - 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `npm run check`、`npm test`、`npm run build` 检查和构建。运行 `npm run preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
 
 ### 工具与检查
 
 - TSTL 扩展遵循 `requirements/sources/toolchain.rst` 的 `dsn-tstl-aot`。在 `TypeScriptToLuaCompiler` 注册专用插件，游戏代码改写用访问器，共享运行库改写在 `LuaRuntime.beforeEmit` 按功能登记。禁止修改依赖源码或在文件读写回调中打补丁。用 `pnpm run test:tstl-aot` 对照 Node、原版 TSTL 和 Maker 产物。新增基准输入在 `test/tstl-cases.ts` 按参数生成。
 
-- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。CI 通过 `pnpm run publish:npm` 按 package.json 版本查重、esbuild 打包三平台入口并上传 maker-ts。只需本地打包时用 `pnpm run build:npm`。发行说明从根 README 提取公开部分，将图标替换为 Pages 绝对地址。Bun AOT 二进制和 npm 压缩包只留在 `_build/`，不提交到 Git。
+- Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。CI 先按 package.json 版本查重，使用 esbuild 打包三平台入口。锁定的 npm CLI 在 dry-run 中明确确认 OIDC 交换成功后才直接发布。认证失败时核对 npm 的 maker-ts 绑定为 Lysander972/maker-ts、npm.yml、环境 npm、允许 npm publish。修复后仅重跑失败的 publish 作业，复用 prepare 的同一归档。只需本地打包时用 `pnpm run build:npm`。发行说明从根 README 提取公开部分，将图标替换为 Pages 绝对地址。Bun AOT 二进制和 npm 压缩包只留在 `_build/`，不提交到 Git。
 - 自动发布只用 GitHub Actions 的 `npm` 环境和 `id-token: write` 直接执行 npm publish。官方仓库为 `Lysander972/maker-ts`，工作流为 `npm.yml`。认证失败停止上传。已获回执的版本只核对 registry 与归档完整性。升级时同步 package.json、SDK 的 generatorVersion 和游戏模板锁文件中的 CLI 地址与运行依赖。
 
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `tools/architecture/` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check -- --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。

@@ -27,9 +27,7 @@ test('default suites, CI jobs and verification anchors agree', () => {
     const workflow = workflows[config.workflow as keyof typeof workflows]
     const entry = workflow.jobs[job]
     assert.equal(entry.if, 'condition' in config ? config.condition : undefined)
-    const triggers = workflow.on.filter(
-      (event: string) => !entry.if || entry.if.includes("github.event_name == '" + event + "'"),
-    )
+    const triggers = Array.isArray(workflow.on) ? workflow.on : Object.keys(workflow.on)
     assert.deepEqual(triggers, config.trigger)
     assert.deepEqual(entry['runs-on'], config.runner)
     assert.ok(entry.steps.some((step: { run?: string }) => step.run === config.command))

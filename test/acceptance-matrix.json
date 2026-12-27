@@ -11,12 +11,19 @@
       "runner": "ubuntu-latest",
       "trigger": ["push", "pull_request"]
     },
-    "publish": {
+    "prepare": {
       "workflow": "npm",
-      "command": "pnpm run publish:npm",
+      "command": "node bin/package-npm.ts prepare",
       "runner": "ubuntu-latest",
       "trigger": ["push", "workflow_dispatch"],
-      "condition": "github.repository == 'Lysander972/maker-ts' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))"
+      "condition": "github.repository == 'Lysander972/maker-ts' && github.ref == 'refs/heads/main'"
+    },
+    "publish": {
+      "workflow": "npm",
+      "command": "pnpm run publish:npm --archive",
+      "runner": "ubuntu-latest",
+      "trigger": ["push", "workflow_dispatch"],
+      "condition": "needs.prepare.outputs.archive != ''"
     }
   },
   "suites": [
