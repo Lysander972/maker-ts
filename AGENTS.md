@@ -67,6 +67,8 @@
 
 ### 工具与检查
 
+- TSTL 扩展遵循 `requirements/sources/toolchain.rst` 的 `dsn-tstl-aot`。在 `TypeScriptToLuaCompiler` 注册专用插件，游戏代码改写用访问器，共享运行库改写在 `LuaRuntime.beforeEmit` 按功能登记。禁止修改依赖源码或在文件读写回调中打补丁。用 `pnpm run test:tstl-aot` 对照 Node、原版 TSTL 和 Maker 产物。新增基准输入在 `test/tstl-cases.ts` 按参数生成。
+
 - Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。CI 与本地共用 `pnpm run publish:npm`：按 package.json 版本查重、esbuild 打包三平台入口并上传 maker-ts。只需本地打包时用 `pnpm run build:npm`。发行说明从根 README 提取公开部分，将图标替换为 Pages 绝对地址。Bun AOT 二进制和 npm 压缩包只留在 `_build/`，不提交到 Git。
 - GitHub Actions 的 `npm` 环境保护变量 `NPM_TOKEN` 供工作流无交互发布。本地无令牌时可复用 npm 登录；无交互且无令牌时脚本可走 npm stage publish，在交互终端再次运行以批准。用 `pnpm run publish:npm --archive` 可复用已检查的当前版本压缩包。认证失败停止。已获 npm 成功回执的版本在 `_build/npm/` 保存 `.published.json`。
 

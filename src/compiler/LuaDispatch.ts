@@ -119,46 +119,4 @@ export class LuaDispatch implements lua.Plugin {
       return [context.transformExpression(name.expression)]
     return []
   }
-
-  public static library(source: string): string {
-    if (!source.includes('local function __TS__InstanceOf(')) return source
-    const signature: string = 'local function __TS__ClassExtends(target, base)'
-    const derived: boolean = source.includes(signature)
-    const library: string = source
-      .replace(
-        `    if classTbl[Symbol.hasInstance] ~= nil then
-        return not not classTbl[Symbol.hasInstance](classTbl, obj)
-    end
-`,
-        '',
-      )
-      .replace(
-        `        while luaClass ~= nil do
-            if luaClass == classTbl then
-                return true
-            end
-            luaClass = luaClass.____super
-        end`,
-        derived
-          ? `        if luaClass == classTbl then return true end
-        local bases = ____ancestors[luaClass]
-        return bases ~= nil and bases[classTbl] == true`
-          : '        return luaClass == classTbl',
-      )
-    if (!derived) return library
-    return (
-      '---@type table<table, table<table, boolean>|nil>\nlocal ____ancestors = setmetatable({}, {__mode = "k"})\n' +
-      library.replace(
-        signature,
-        signature +
-          `
-    local bases = {[base] = true}
-    local inherited = ____ancestors[base]
-    if inherited then
-        for ancestor in next, inherited do bases[ancestor] = true end
-    end
-    ____ancestors[target] = bases`,
-      )
-    )
-  }
 }

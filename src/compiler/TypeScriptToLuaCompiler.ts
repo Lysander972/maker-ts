@@ -5,7 +5,8 @@ import { AuthorProject } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { LuaDispatch } from './LuaDispatch.ts'
 import { Option, Predicate } from 'effect'
-import * as lua from 'typescript-to-lua'
+import { LuaProject } from './LuaProject.ts'
+import { LuaRuntime } from './LuaRuntime.ts'
 import {
   getEmitPath,
   LuaLibImportKind,
@@ -39,11 +40,12 @@ export interface TypeScriptToLuaResult {
 
 /**
  * @need implementation: impl-typescript-lua-translation
+ * @need implementation: impl-tstl-aot
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-author-types
  */
 export class TypeScriptToLuaCompiler {
-  private readonly transpiler: Transpiler = new Transpiler({ emitHost: LuaAnnotations.host })
+  private readonly transpiler: Transpiler = new Transpiler()
   /** @throws {import('./BuildOutput.ts').CompilerError} 资源准备或输出检查失败。 */
   public compile(
     configFile: string,
@@ -135,10 +137,11 @@ export class TypeScriptToLuaCompiler {
     project: AuthorProject,
     resources: StaticResources,
   ): TypeScriptToLuaResult {
-    const { program, options, host, errors, scripts }: Compilation = compilation
+    const { program, host, errors, scripts }: Compilation = compilation
     const files: LuaOutputFile[] = []
     const sourceMaps: Map<string, string> = new Map()
     const independent: ts.Diagnostic[] = []
+    const runtime: LuaRuntime = new LuaRuntime(project.scripts)
     const result: EmitResult =
       errors.length > 0
         ? { emitSkipped: true, diagnostics: errors }
@@ -148,65 +151,14 @@ export class TypeScriptToLuaCompiler {
             plugins: [
               new LuaAnnotations(program.getTypeChecker()),
               new LuaDispatch(program.getTypeChecker()),
-              {
-                moduleResolution: (
-                  name: string,
-                  file: string,
-                ): ReturnType<NonNullable<lua.Plugin['moduleResolution']>> => {
-                  const resolved: Option.Option<ts.ResolvedModuleFull> = Option.fromUndefinedOr(
-                    ts.resolveModuleName(name, file, options, host).resolvedModule,
-                  )
-                  return Option.getOrUndefined(
-                    Option.map(
-                      Option.filter(
-                        resolved,
-                        (item: ts.ResolvedModuleFull): boolean => item.extension === '.ts',
-                      ),
-                      (item: ts.ResolvedModuleFull): string => item.resolvedFileName,
-                    ),
-                  )
-                },
-                visitors: {
-                  ...Object.fromEntries([
-                    [
-                      ts.SyntaxKind.PropertyAccessExpression,
-                      (
-                        node: ts.PropertyAccessExpression,
-                        context: lua.TransformationContext,
-                      ): lua.Expression => {
-                        const path: Option.Option<string> = resources.reference(node)
-                        return Option.isSome(path)
-                          ? lua.createStringLiteral(path.value, node)
-                          : context.superTransformExpression(node)
-                      },
-                    ],
-                  ]),
-                  ...Object.fromEntries([
-                    [
-                      ts.SyntaxKind.SourceFile,
-                      (file: ts.SourceFile, context: lua.TransformationContext): lua.File =>
-                        this.entry(file, context, project, resources),
-                    ],
-                  ]),
-                  ...Object.fromEntries([
-                    [
-                      ts.SyntaxKind.ImportDeclaration,
-                      (
-                        statement: ts.ImportDeclaration,
-                        context: lua.TransformationContext,
-                      ): lua.Statement[] => this.importBindings(statement, context, project),
-                    ],
-                  ]),
-                },
-              },
+              new LuaProject(project, resources, host),
+              runtime,
             ],
             writeFile: (
               ...[path, contents, , , sources]: Parameters<ts.WriteFileCallback>
             ): void => {
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
-              const library: boolean =
-                Predicate.isUndefined(sources) &&
-                path === resolve(project.scripts, 'lualib_bundle.lua')
+              const library: boolean = Predicate.isUndefined(sources) && path === runtime.path
               if (
                 !library &&
                 sources?.some(
@@ -229,8 +181,7 @@ export class TypeScriptToLuaCompiler {
                   .split(sep)
                   .join('/')
                 sourceMaps.set(script, contents)
-              } else
-                files.push({ path, contents: library ? LuaDispatch.library(contents) : contents })
+              } else files.push({ path, contents })
             },
           })
     const diagnostics: string[] = []
@@ -258,190 +209,5 @@ export class TypeScriptToLuaCompiler {
       diagnostics,
       emitSkipped: result.emitSkipped,
     }
-  }
-  /**
-   * @need implementation: impl-author-flow
-   */
-  private entry(
-    source: ts.SourceFile,
-    context: lua.TransformationContext,
-    project: AuthorProject,
-    resources: StaticResources,
-  ): lua.File {
-    const file: lua.File = Option.getOrThrow(
-      Option.fromUndefinedOr(context.superTransformNode(source).find(lua.isFile)),
-    )
-    const path: string = resolve(source.fileName)
-    const matches: (key: string) => boolean = (key: string): boolean =>
-      project.scenario === '' &&
-      Option.exists(
-        Option.fromUndefinedOr(resources.configuration.entries.get(key)),
-        (entry: string): boolean => resolve(project.root, entry) === path,
-      )
-    const server: boolean = matches('entry@server')
-    const client: boolean = matches('entry@client') || matches('entry')
-    if (project.scenario === '' ? !server && !client : path !== project.entry) return file
-    // 在打印前加入注册代码，让源码映射包含入口脚本的实际行偏移。
-    if (!server || client) file.trivia = resources.registrations() + file.trivia
-    const game: boolean = source.statements.some(
-      (item: ts.Statement): boolean =>
-        ts.isClassDeclaration(item) &&
-        item.name?.text === 'Game' &&
-        (ts.getCombinedModifierFlags(item) & ts.ModifierFlags.Export) !== 0 &&
-        item.members.some(
-          (member: ts.ClassElement): boolean =>
-            ts.isMethodDeclaration(member) &&
-            member.name.getText() === 'start' &&
-            (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) !== 0,
-        ),
-    )
-    if (!game && (project.scenario !== '' || server || client))
-      context.diagnostics.push({
-        category: ts.DiagnosticCategory.Error,
-        code: 9004,
-        file: source,
-        start: 0,
-        length: 1,
-        messageText:
-          (project.scenario !== '' ? '验收' : '项目') + '入口需要导出 Game 类及静态 start 方法',
-      })
-    if (game) {
-      const call: lua.MethodCallExpression = lua.createMethodCallExpression(
-        lua.createIdentifier('Game'),
-        lua.createIdentifier('start'),
-        [],
-      )
-      const start: lua.FunctionExpression = lua.createFunctionExpression(
-        lua.createBlock([lua.createExpressionStatement(call)]),
-      )
-      start.flags = lua.NodeFlags.Declaration
-      file.statements.splice(
-        file.statements.length - 1,
-        0,
-        lua.createAssignmentStatement(lua.createIdentifier('Start'), start),
-      )
-    }
-    return file
-  }
-  private importBindings(
-    statement: ts.ImportDeclaration,
-    context: lua.TransformationContext,
-    project: AuthorProject,
-  ): lua.Statement[] {
-    const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(statement.importClause)
-    if (Option.isSome(clause) && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
-    if (
-      ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === 'maker/assets' &&
-      Option.isSome(clause)
-    )
-      return []
-    if (
-      ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === 'maker/ui' &&
-      Option.isSome(clause)
-    ) {
-      const library: lua.CallExpression = lua.createCallExpression(
-        lua.createIdentifier('require'),
-        [lua.createStringLiteral('urhox-libs/UI')],
-      )
-      return this.libraryBindings(clause.value, context, library, 'UI')
-    }
-    const module: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
-      context.checker.getSymbolAtLocation(statement.moduleSpecifier)?.valueDeclaration,
-    )
-    const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
-      statement.importClause?.namedBindings,
-    )
-    if (
-      ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === 'maker' &&
-      Option.isSome(bindings)
-    )
-      return this.moduleBindings(bindings.value, context, lua.createIdentifier('_G'))
-    if (
-      Option.isNone(module) ||
-      !ts.isSourceFile(module.value) ||
-      !module.value.fileName.endsWith('.tsx')
-    )
-      return context.superTransformStatements(statement)
-    return this.pageBindings(
-      statement,
-      context,
-      bindings,
-      project.uiResource(module.value.fileName),
-    )
-  }
-  private pageBindings(
-    statement: ts.ImportDeclaration,
-    context: lua.TransformationContext,
-    bindings: Option.Option<ts.NamedImportBindings>,
-    resource: string,
-  ): lua.Statement[] {
-    const path: lua.StringLiteral = lua.createStringLiteral(resource)
-    const name: Option.Option<ts.Identifier> = Option.fromUndefinedOr(statement.importClause?.name)
-    if (Option.isSome(name)) return this.localBinding(context, name.value, path)
-    if (Option.isNone(bindings)) return []
-    if (ts.isNamespaceImport(bindings.value))
-      return this.localBinding(
-        context,
-        bindings.value.name,
-        lua.createTableExpression([
-          lua.createTableFieldExpression(path, lua.createStringLiteral('default')),
-        ]),
-      )
-    return bindings.value.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] =>
-      entry.isTypeOnly ? [] : this.localBinding(context, entry.name, path),
-    )
-  }
-  private libraryBindings(
-    clause: ts.ImportClause,
-    context: lua.TransformationContext,
-    table: lua.Expression,
-    key: string,
-  ): lua.Statement[] {
-    const names: ts.NamedImportBindings = Option.getOrThrow(
-      Option.fromUndefinedOr(clause.namedBindings),
-    )
-    if (ts.isNamespaceImport(names))
-      return this.localBinding(
-        context,
-        names.name,
-        lua.createTableExpression([
-          lua.createTableFieldExpression(table, lua.createStringLiteral(key)),
-        ]),
-      )
-    return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] => {
-      return entry.isTypeOnly ? [] : this.localBinding(context, entry.name, table)
-    })
-  }
-  private moduleBindings(
-    names: ts.NamedImportBindings,
-    context: lua.TransformationContext,
-    globals: lua.Expression,
-  ): lua.Statement[] {
-    if (ts.isNamespaceImport(names)) return this.localBinding(context, names.name, globals)
-    return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] => {
-      if (entry.isTypeOnly || !context.resolver.isReferencedAliasDeclaration(entry)) return []
-      const key: string = Option.match(Option.fromUndefinedOr(entry.propertyName), {
-        onNone: (): string => entry.name.text,
-        onSome: (property: ts.ModuleExportName): string => property.text,
-      })
-      return this.localBinding(
-        context,
-        entry.name,
-        lua.createTableIndexExpression(globals, lua.createStringLiteral(key)),
-      )
-    })
-  }
-  private localBinding(
-    context: lua.TransformationContext,
-    name: ts.Identifier,
-    value: lua.Expression,
-  ): lua.Statement[] {
-    const local: lua.Expression = context.transformExpression(name)
-    return lua.isIdentifier(local)
-      ? [lua.createVariableDeclarationStatement(local, value, name)]
-      : []
   }
 }

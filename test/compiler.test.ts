@@ -18,6 +18,8 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
+import { Transpiler } from 'typescript-to-lua'
+import { LuaRuntime } from '../src/compiler/LuaRuntime.ts'
 import { Main } from '../src/bootstrap/main.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
@@ -169,6 +171,74 @@ export class Game { static start() {} }`,
   )
   assert.ok(result.emitSkipped)
   assert.deepEqual(result.files, [])
+})
+
+/**
+ * @need verification: verification-tstl-aot
+ */
+test('运行库改写与原版缓存隔离，片段不匹配时取消整个输出计划', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-runtime-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'main.ts'),
+    `class Item {}
+export class Game {
+  static start() {
+    const items = [new Item()]
+    items.push(...items)
+    return items[1] instanceof Item
+  }
+}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const runtime = new LuaRuntime(join(root, 'scripts'))
+  const library = result.files.find((file) => file.path === runtime.path)!.contents
+  assert.ok(library.includes('return luaClass == classTbl'))
+  assert.ok(!library.includes('____ancestors'))
+  assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
+
+  const transpiler = new Transpiler()
+  const stock = new Map<string, string>()
+  const baseline = transpiler.emit({
+    program: result.program,
+    writeFile: (path, code) => {
+      stock.set(path, code)
+    },
+  })
+  assert.deepEqual(baseline.diagnostics, [])
+  const original = stock.get(runtime.path)!
+  assert.ok(original.includes('classTbl[Symbol.hasInstance]'))
+  assert.ok(original.includes('for i = 1, #items do'))
+  assert.equal(
+    library.slice(library.lastIndexOf('return {')),
+    original.slice(original.lastIndexOf('return {')),
+  )
+
+  const writes: string[] = []
+  const changed = transpiler.emit({
+    program: result.program,
+    plugins: [
+      {
+        beforeEmit(_program, _options, _host, files) {
+          const bundle = files.find((file) => file.outputPath === runtime.path)!
+          bundle.code = bundle.code.replace('for i = 1, #items do', 'for i = 1, #items, 1 do')
+        },
+      },
+      runtime,
+    ],
+    writeFile: (path) => {
+      writes.push(path)
+    },
+  })
+  assert.deepEqual(
+    changed.diagnostics.map((d) => d.code),
+    [9008],
+  )
+  assert.ok(String(changed.diagnostics[0]!.messageText).includes('ArrayPushArray'))
+  assert.ok(changed.emitSkipped)
+  assert.deepEqual(writes, [])
 })
 
 /**

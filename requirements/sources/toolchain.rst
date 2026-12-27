@@ -238,6 +238,55 @@ maker-ts 工具链需求基线
 
    降低 TypeScript 到 Lua 的运行时开销。参照 C++ 虚函数表，避免每次调用继承方法都沿继承链逐层查找，并优化转译产物中其他同类的重复操作。
 
+.. source:: 集中管理 TSTL 扩展并规划 AOT 优化
+   :id: req-tstl-aot
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   评估 TSTL 现有补丁能否改用专用插件机制。可行时明确扩展规范并集中管理。为后续基准测试批量生成程序，列出进一步静态化所需的约束及对应的编译优化任务。
+
+.. interpretation:: 从静态约束推导可验证的编译优化
+   :id: interpretation-tstl-aot
+   :status: active
+   :implements: req-tstl-aot, req-typescript-lua-runtime-contract-1
+
+   AOT 在这里指编译游戏时提前确定类关系、调用目标和数据操作。以原版 TSTL 为对照，区分编译耗时、初始化成本与重复调用成本。每项改写说明所依赖的静态事实、适用边界和验证办法。基准输入须能重复生成、定位差异并核对运行结果。
+
+.. design:: TSTL 插件规范与 AOT 待办
+   :id: dsn-tstl-aot
+   :status: approved
+   :implements: interpretation-tstl-aot, dsn-typescript-lua-translation
+
+   TSTL 1.37.5 提供 visitors、printer、moduleResolution 和 beforeEmit。按编译任务装配插件。游戏代码改写走有类型信息的访问器，未接管的节点交还上一层访问器。注解、绑定和源码映射共用一个打印器。项目入口、资源、导入与模块解析归项目插件。直接编译与检查共用静态约束诊断，在生成任何输出前拒绝违规输入。
+
+   RequireMinimal 在打印后组装共享运行库。TSTL 按 Lua 目标和功能跨编译缓存读取结果，禁止改写读取宿主或修改依赖源码。运行库只在 beforeEmit 中处理本次编译器生成的 lualib_bundle.lua。按 LuaLibFeature 限定改写范围，保留依赖顺序和导出。锁定版本的片段结构发生变化时报告功能名并停止输出。writeFile 仅校验来源并收集产物和映射。升级 TSTL 时核对内部接口、运行库片段、原版对照和源码映射。
+
+   待办按以下顺序推进。以下约束为候选设计，每项先验证收益再决定启用范围。
+
+   #. 建立分项基线。在现有字节统计上按模块和程序编号拆分成本。以相同 TS、编译选项、运行时和输入规模分别记录编译 CPU 秒和墙钟、加载与类初始化、对象分配和热循环耗时。先核对逐项结果，再预热并交替执行多轮，报告中位数与离散程度。单独统计祖先集合和方法复制随深度、宽度增长的成本。
+   #. 优先减少继承方法赋值。沿用 static-oop/no-reflection，追踪实例方法赋值、别名写入和逃逸。按 Program 汇总每个调用点可能接收的类和实际实现。唯一实现且不经过访问器时，CallExpression 访问器可直接调用已绑定的函数并传入 self，保持接收者只求值一次。ClassDeclaration 访问器仅对仍需动态选择实现的方法复制引用。保留外部可见的方法、构造器和访问器语义。用重写、super、跨模块、多实现和带副作用的接收者对照，核对赋值数量、初始化成本和热循环耗时。
+   #. 收敛类层次。仅对当前 Program 内完整且身份稳定的类树分配类编号和子树区间。由 TSTL 在类初始化时登记，用区间比较替代逐类祖先表。覆盖兄弟类、深链、跨模块和重复构造，外部 SDK 类型保持原有语义。
+   #. 收敛数据布局。先区分字段与访问器、稠密数组与可能有空洞的序列，检查动态键、越界写入和别名。仅在长度及重叠关系可确定时将展开和复制转为定长操作。用空数组、自复制、重叠搬移和不同长度的拼接核对顺序与返回值。
+   #. 收敛调用约定。追踪 this、回调逃逸、参数个数和捕获变量，对固定签名消除多余包装和可证明无用的参数打包。对照事件回调、闭包和变参调用，核对身份、求值次数、实参顺序和映射位置。
+
+   新约束先在独立的 static-oop-for-aot 包里定义并验证，maker-ts 通过 npm 发行版复用判定。每项优化需有可静态确定的正例、改变一个前提的反例和原版运行结果。约束禁止的输入由检查和直接编译报告同一条规则。合法但无法证明的调用保留 TSTL 的语义。优先向上游提议开放按功能转换运行库片段的钩子，参数包含功能标识、已解析依赖和原始片段，执行位置在读取缓存之后、生成导出表之前。
+
+.. implementation:: 按编译任务组合项目、派发、注解和运行库插件
+   :id: impl-tstl-aot
+   :status: approved
+   :implements: dsn-tstl-aot
+
+   TypeScriptToLuaCompiler 集中注册插件。LuaProject 接管项目语义，LuaDispatch 处理继承，LuaAnnotations 负责打印，LuaRuntime 按本次输出计划改写共享运行库。
+
+.. verification:: TSTL 插件隔离和生成程序对照
+   :id: verification-tstl-aot
+   :status: approved
+   :implements: impl-tstl-aot
+
+   node:test 在同一进程交错编译原版和 Maker 输入，检查运行库选择、片段变更诊断及缓存隔离。pnpm run test:tstl-aot 按参数组合生成带稳定编号的 TS 程序。覆盖继承深度、方法数量、重写位置、构造方式、接收者类型、数组区间与自复制、集合键与删除顺序、回调参数与闭包。两组共用同一 TS Program、入口和模块解析。对照组使用 TSTL 原版派发、打印器和运行库，实验组使用完整插件。以 Node 的逐项结果作为 Maker Runtime 断言，分别统计共享运行库、模块注释、原型方法赋值和其余 Lua 的字节数。
+
+   组合字符串解析、数组删除与插入、集合展开及正反向归约。跟踪每个涉及改写的运行库功能，验证原版包含对应片段，插件按本次功能集改写，空区间和非末尾展开保持实参顺序。
+
 .. source:: 云端 Lua 诊断的可信度
    :id: req-lua-lsp
    :status: approved
@@ -1246,9 +1295,9 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-lua-lsp
 
-   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。将运行库导入声明送入同一轮词法绑定分析，保留入口组件注册和映射，按实际引用处理未使用的导入。共享运行库在读取时补充函数签名，展开使用 Lua 5.4 的 table.unpack。
+   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。将运行库导入声明送入同一轮词法绑定分析，保留入口组件注册和映射，按实际引用处理未使用的导入。共享运行库在输出前补充函数签名，展开使用 Lua 5.4 的 table.unpack。
 
-   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaAnnotations 在读取共享运行库时区分迭代器和未使用形参。
+   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaRuntime 在输出共享运行库前处理迭代器和未使用形参。
 
 .. verification:: 生成多种语法并运行 Lua 诊断
    :id: verification-lua-lsp
@@ -1275,9 +1324,9 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-typescript-lua-translation, req-cli-build-1, dsn-independent-lua-warning, dsn-lua-source-map
 
-   TypeScriptToLuaCompiler 在入口脚本的前导文本中加入组件注册，从输出计划收集共享运行库，按 TS 来源收集游戏脚本和源码映射。正常构建与验收均使用本次编译生成的 scripts/lualib_bundle.lua。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
+   LuaProject 在入口脚本的前导文本中加入组件注册。TypeScriptToLuaCompiler 从输出计划收集共享运行库，按 TS 来源收集游戏脚本和源码映射。正常构建与验收均使用本次编译生成的 scripts/lualib_bundle.lua。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
 
-   LuaDispatch 按 TypeScript 基类声明生成继承方法的赋值语句。编译器在本次共享运行库中按需处理 ClassExtends 和 InstanceOf。LuaAnnotations 在读取数组运行库片段时替换逐项搬移循环。
+   LuaDispatch 按 TypeScript 基类声明生成继承方法的赋值语句。LuaRuntime 在本次共享运行库中按需处理 ClassExtends、InstanceOf 和数组区间复制。
 
    src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 scripts/ 与 built-assets/。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
