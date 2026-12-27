@@ -36,7 +36,7 @@ export class MakerRuntime {
       signal,
     )
     if (!installed.ok) throw new Error(installed.error || 'Maker Runtime 安装失败')
-    return '警告：本次运行前已自动执行 maker-ts maker runtime install --target ' + engine
+    return '警告：本次运行前已自动执行 npm run maker -- runtime install --target ' + engine
   }
   /**
    * @need implementation: impl-asset-build
@@ -117,9 +117,9 @@ export class MakerRuntime {
     const { command, scenario, mode, network, frame, expected, width, height } = config
     let runtime = config.runtime ? resolve(config.runtime) : ''
     const sourceHash = MakerRuntime.sourceHash(project, tests)
-    const artifactFiles = MakerRuntime.filesUnder(
-      resolve(target, 'build-artifacts/scripts'),
-    ).concat(MakerRuntime.filesUnder(resolve(target, 'build-artifacts/assets')))
+    const artifactFiles = MakerRuntime.filesUnder(resolve(target, 'scripts')).concat(
+      MakerRuntime.filesUnder(resolve(target, 'built-assets')),
+    )
     const artifactHash = MakerRuntime.fingerprint(
       artifactFiles
         .concat(MakerRuntime.filesUnder(resolve(target, '.project')))
@@ -128,7 +128,7 @@ export class MakerRuntime {
     )
     const description = JSON.parse(readFileSync(resolve(target, '.project/project.json'), 'utf8'))
     const entry = config.name
-      ? 'build-artifacts/scripts/test/' + config.name + '.lua'
+      ? 'test/' + config.name + '.lua'
       : description['entry@client'] || description.entry
     const startedAt = new Date().toISOString()
     const options: ValidationOptions = {

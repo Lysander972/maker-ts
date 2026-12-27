@@ -147,7 +147,7 @@ export class BuildCommand {
     const files: Map<string, Uint8Array> = new Map()
     for (const output of [...result.files, ...ui.files])
       files.set(
-        relative(project.target, output.path).replaceAll('\\', '/'),
+        relative(project.base, output.path).replaceAll('\\', '/'),
         Buffer.from(output.contents),
       )
     for (const [file, contents] of resources.configuration.documents)
@@ -161,9 +161,10 @@ export class BuildCommand {
       const encoded: Option.Option<Buffer> = Option.fromUndefinedOr(
         resources.build.buffers.get(source),
       )
-      if (Option.isNone(encoded)) inputs.set('assets/' + target, resources.build.input(source))
+      if (Option.isNone(encoded))
+        inputs.set('built-assets/' + target, resources.build.input(source))
       files.set(
-        'assets/' + target,
+        'built-assets/' + target,
         Option.isSome(encoded) ? encoded.value : readFileSync(resources.build.input(source)),
       )
     }
@@ -182,7 +183,7 @@ export class BuildCommand {
     const result: TypeScriptToLuaResult = this.compiler.emit(compilation, project, resources)
     const maps: Map<string, string> = new Map(result.sourceMaps)
     for (const script of result.files) {
-      const path: string = relative(project.target, script.path).replaceAll('\\', '/')
+      const path: string = relative(project.base, script.path).replaceAll('\\', '/')
       if (!existsSync(script.path) || readFileSync(script.path, 'utf8') !== script.contents)
         maps.delete(path)
     }
@@ -224,7 +225,7 @@ export class BuildCommand {
   }
   private scanDirectory(project: AuthorProject, entry: Dirent, path: string): boolean {
     if (entry.name === '.git' || entry.name === 'node_modules') return false
-    if (path === project.target) return false
+    if (project.isOutput(path)) return false
     return !AuthorProject.isTemporaryProject(this.projectRoot, path)
   }
   private scanScripts(project: AuthorProject): void {
@@ -282,7 +283,6 @@ export class BuildCommand {
     this.scanScripts(project)
     this.write(resources, result, layouts, ui)
     if (Option.isSome(receive)) receive.value.receive(result.sourceMaps)
-    resources.configuration.writeChanges()
     return 0
   }
   private async encode(resources: StaticResources): Promise<boolean> {

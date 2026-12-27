@@ -18,7 +18,7 @@ if (
   throw new Error('Maker 发行文件已变更，需核对构建补丁与库接口')
 
 const cloudBlocked =
-  'case"cloud_workspace_blocked":return "云端工作区有未提交改动。用 maker-ts maker doctor --cloud-diff <路径> 查看差异。保留所需内容后，用 maker-ts maker submit --commit-cloud <路径> 提交该路径的云端改动并按官方流程同步，冲突时手动解决。";'
+  'case"cloud_workspace_blocked":return "云端工作区有未提交改动。用 npm run maker -- doctor --cloud-diff <路径> 查看差异。保留所需内容后，用 npm run maker -- submit --commit-cloud <路径> 提交该路径的云端改动并按官方流程同步，冲突时手动解决。";'
 const patches: [string, string, string][] = [
   // 游戏仓库跟踪 .maker-mcp/config.json，保存绑定时保留写入配置，移除上游的通配忽略规则。
   [
@@ -80,7 +80,7 @@ const patches: [string, string, string][] = [
   [
     'function nextActionForFailure(classification){let remoteDiagnosis=',
     'switch(classification){case"git_missing"',
-    'function nextActionForFailure(classification){const remoteDiagnosis="本地提交已保留。请根据远端错误处理后重试 maker-ts maker submit。";',
+    'function nextActionForFailure(classification){const remoteDiagnosis="本地提交已保留。请根据远端错误处理后重试 npm run maker -- submit。";',
   ],
   [
     'case"cloud_workspace_blocked":return`云端工作区阻塞推送',
@@ -495,7 +495,7 @@ const patches: [string, string, string][] = [
   [
     'let cacheRoot2;if(requiresPreparation){this.assets=await startPreviewAssetServer(',
     'child=spawn5(this.executable,[...runtimeArgs',
-    'let child;try{this.launching();const runtimeArgs=[entry.slice("build-artifacts/scripts/".length),"-tapcode_dir="+source2+"/build-artifacts"];',
+    'let child;try{this.launching();const runtimeArgs=[entry,"-tapcode_dir="+workspaceRuntimeRoot(source2)];',
   ],
   [
     'let launch=await launchPreviewSupervisorProcess({execPath:process.execPath,execArgv:process.execArgv,entry:process.argv[1],project,sessionId:',
@@ -557,18 +557,15 @@ code =
 // 绑定、Git 和配置使用同一根目录。运行时仅从编译目录检索资源。
 code = code
   .replace('isOwnGitRoot(target)&&hasGitHead(target)', 'isOwnGitRoot(target)')
-  .replaceAll('"../assets"', '"../build-artifacts/assets"')
-  .replaceAll('"../scripts"', '"../build-artifacts/scripts"')
+  .replaceAll('"../assets"', '"../built-assets"')
 const workspacePaths: [string, string][] = [
-  ['"../schemas/settings.schema.json"', '"../.maker/schemas/settings.schema.json"'],
-  [
-    'for(let name of["scripts","assets"])',
-    'for(let name of["build-artifacts/scripts","build-artifacts/assets"])',
-  ],
   [
     'args=[runtimeEntry,"-tapcode_dir="+source2]',
-    'args=[runtimeEntry.slice("build-artifacts/scripts/".length),"-tapcode_dir="+source2+"/build-artifacts"]',
+    'args=[runtimeEntry,"-tapcode_dir="+workspaceRuntimeRoot(source2)]',
   ],
+  ['"../schemas/settings.schema.json"', '"../.maker/schemas/settings.schema.json"'],
+  ['for(let name of["scripts","assets"])', 'for(let name of["scripts","built-assets"])'],
+
   [
     'scriptOption(project,options3,"entry")??projectEntry(project)',
     'scriptOption(options3.case_root??project,options3,"entry")??projectEntry(project)',
@@ -577,25 +574,13 @@ const workspacePaths: [string, string][] = [
     'let source2=project,runtimeEntry=entry;',
     'let source2=options3.case_root??project,runtimeEntry=entry;',
   ],
-  ['path34.join(project,"scripts",name)', 'path34.join(project,"build-artifacts/scripts",name)'],
-  ['path35.join(project,"scripts")', 'path35.join(project,"build-artifacts/scripts")'],
-  ['path35.join(scripts,entry)', 'path35.join(project,entry)'],
-  ['找不到本地预览入口 scripts/', '找不到本地预览入口 '],
-  [
-    'path108.join(projectRoot,"scripts","main.lua")',
-    'path108.join(projectRoot,"build-artifacts/scripts/main.lua")',
-  ],
-  [
-    'buildArgs.entry="main.lua",buildArgs.scriptsPath="scripts"',
-    'buildArgs.entry="build-artifacts/scripts/main.lua",buildArgs.scriptsPath="."',
-  ],
 ]
 for (const [sourcePath, outputPath] of workspacePaths) {
   if (!code.includes(sourcePath)) throw new Error('Maker 路径补丁位置缺失 ' + sourcePath)
   code = code.replace(sourcePath, outputPath)
 }
 code +=
-  '\nimport {webInstall} from "./web-install.ts";\nimport {workspaceWebFiles,workspacePlayer,installValidationResources,validationResourcesReady} from "./maker-web.ts";\n'
+  '\nimport {webInstall} from "./web-install.ts";\nimport {workspaceRuntimeRoot,workspaceWebFiles,workspacePlayer,installValidationResources,validationResourcesReady} from "./maker-web.ts";\n'
 code += `
 function nativeValidationResources(project){
   const executable=previewInstallation(project).executable;
@@ -807,14 +792,14 @@ code = code
   )
   .replaceAll(
     'taptap-maker preview install --web --target-dir <PROJECT_ABSOLUTE_PATH>',
-    'maker-ts maker runtime install --target web',
+    'npm run maker -- runtime install --target web',
   )
   .replaceAll(
     'taptap-maker preview install --target-dir <PROJECT_ABSOLUTE_PATH>',
-    'maker-ts maker runtime install',
+    'npm run maker -- runtime install',
   )
-  .replaceAll('taptap-maker login', 'maker-ts maker login --pat-stdin')
-  .replaceAll('taptap-maker init', 'maker-ts init')
+  .replaceAll('taptap-maker login', 'npm run maker -- login --pat-stdin')
+  .replaceAll('taptap-maker init', 'npm run init')
   .replaceAll(' --target-dir ABSOLUTE_PROJECT', '')
   // Bun 编译版的 argv[1] 指向虚拟源码，工作台需要对磁盘上的启动文件做 stat。
   .replaceAll(

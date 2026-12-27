@@ -67,11 +67,11 @@ export class OutputPaths {
             reason +
             '） ' +
             first.source +
-            ' → build-artifacts/' +
+            ' → ' +
             first.target +
             '，' +
             source +
-            ' → build-artifacts/' +
+            ' → ' +
             target +
             '。' +
             advice,
@@ -113,7 +113,7 @@ export class StaticResources {
    * @throws {OutputConflict} 静态资源与页面输出冲突。
    */
   public constructor(private readonly project: AuthorProject) {
-    this.root = dirname(project.target)
+    this.root = project.base
     this.configuration = new MakerConfiguration(this.root)
     this.paths = this.scan(resolve(this.root, 'assets')).sort()
     this.build = new AssetBuild(this.root, this.paths, this.configuration.keep)
@@ -135,21 +135,19 @@ export class StaticResources {
       if (this.project.outside(this.project.root, page)) continue
       outputs.add(
         relative(this.root, page).split(sep).join('/'),
-        'assets/' + this.project.uiResource(page),
+        'built-assets/' + this.project.uiResource(page),
       )
     }
     for (const path of this.paths) {
       const file: string = 'assets/' + path
+      const target: string = 'built-assets/' + path
       const lower: string = path.toLowerCase()
       if (lower.startsWith('ui/') && lower.endsWith('.ui.json')) {
         const advice: string = '请重命名静态资源，避免使用 .ui.json 后缀，更新引用后重新构建。'
-        outputs.add(file, file, advice)
-        throw new OutputConflict(
-          file,
-          file + ' → build-artifacts/' + file + ' 占用 TSX 页面保留路径。' + advice,
-        )
+        outputs.add(file, target, advice)
+        throw new OutputConflict(file, file + ' → ' + target + ' 占用 TSX 页面保留路径。' + advice)
       }
-      outputs.add(file, file)
+      outputs.add(file, target)
     }
   }
   /** @throws {ResourceError} 拒绝链接资源。 */
@@ -377,7 +375,7 @@ export class StaticResources {
       this.build.plan(this.references.values())
       errors.push(...this.textureDiagnostics(program, checker))
       for (const [source, target] of this.build.outputs)
-        if (source !== target) this.outputs.add('assets/' + source, 'assets/' + target)
+        if (source !== target) this.outputs.add('assets/' + source, 'built-assets/' + target)
     }
     return errors
   }
@@ -635,17 +633,16 @@ export class StaticResources {
 
   /** @throws {ResourceError} 待清理目录含符号链接。 */
   private obsolete(targets: ReadonlySet<string>): string[] {
-    const root: string = this.project.target
-    const stale: string[] = []
-    for (const folder of ['scripts', 'assets'])
-      stale.push(...this.collectStale(resolve(root, folder), targets))
-    return stale
+    return [
+      ...this.collectStale(this.project.scripts, targets),
+      ...this.collectStale(this.project.builtAssets, targets),
+    ]
   }
 
   private removeOutput(output: string): void {
     unlinkSync(output)
     let directory: string = dirname(output)
-    while (directory !== this.project.target && readdirSync(directory).length === 0) {
+    while (this.project.isOutput(directory) && readdirSync(directory).length === 0) {
       rmdirSync(directory)
       directory = dirname(directory)
     }
@@ -657,12 +654,13 @@ export class StaticResources {
    * @need implementation: impl-maker-workspace-commands
    */
   public copy(compiled: ReadonlyMap<string, string>): void {
-    const root: string = this.project.target
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
     for (const [source, path] of this.build.outputs)
-      files.set(resolve(root, 'assets', path), (): Buffer => readFileSync(this.build.input(source)))
-    const targets: Set<string> = new Set([resolve(root, 'scripts/.luarc.json')])
+      files.set(resolve(this.project.builtAssets, path), (): Buffer =>
+        readFileSync(this.build.input(source)),
+      )
+    const targets: Set<string> = new Set([resolve(this.project.scripts, '.luarc.json')])
     for (const path of files.keys()) {
       this.verifyTarget(path)
       targets.add(path)
@@ -676,9 +674,9 @@ export class StaticResources {
   }
   /** @throws {ResourceError} 禁止写入链接目标。 */
   public verifyTarget(file: string): void {
-    if (this.project.outside(this.project.target, file)) throw new ResourceError(file, '越界产物')
+    if (!this.project.isOutput(file)) throw new ResourceError(file, '越界产物')
     let path: string = file
-    while (!this.project.outside(this.project.target, path)) {
+    while (this.project.isOutput(path)) {
       if (existsSync(path) && lstatSync(path).isSymbolicLink())
         throw new ResourceError(path, '产物路径不能是链接')
       path = dirname(path)

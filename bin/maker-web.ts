@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs'
+import {
+  symlinkSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+} from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 /**
@@ -81,12 +89,37 @@ async function resourceManifest(path: string, cdn: URL, signal: AbortSignal) {
 }
 
 /**
+ * Runtime 固定读取 tapcode_dir 下的 scripts 和 assets，后者只能指向编译后的资源。
+ * @need implementation: impl-maker-workspace-commands
+ */
+export function workspaceRuntimeRoot(project: string) {
+  const root = join(project, '.maker/verification/runtime')
+  mkdirSync(root, { recursive: true })
+  for (const [name, output] of [
+    ['scripts', 'scripts'],
+    ['assets', 'built-assets'],
+  ] as const) {
+    const target = join(project, output)
+    const link = join(root, name)
+    mkdirSync(target, { recursive: true })
+    if (!existsSync(link)) symlinkSync(target, link, 'junction')
+    else if (realpathSync(link) !== realpathSync(target))
+      throw new Error('运行时目录指向错误 ' + link)
+  }
+  return root
+}
+
+export function runtimePath(name: string) {
+  return name.startsWith('built-assets/') ? 'assets/' + name.slice('built-assets/'.length) : name
+}
+
+/**
  * 路由只接受索引内的编码路径，文件来自当前工程的脚本、资源和引擎配置。
  * @need implementation: impl-maker-workspace-commands
  */
 export function workspaceWebFiles(project: string) {
   const files = new Map<string, string>()
-  for (const directory of ['build-artifacts/scripts', 'build-artifacts/assets', '.project']) {
+  for (const directory of ['scripts', 'built-assets', '.project']) {
     const root = join(project, directory)
     if (!existsSync(root)) continue
     for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
@@ -104,7 +137,7 @@ export function workspaceWebFiles(project: string) {
         ].includes(name)
       )
         continue
-      files.set('/game/' + encodeURIComponent(name), path)
+      files.set('/game/' + encodeURIComponent(runtimePath(name)), path)
     }
   }
   return files
@@ -124,7 +157,7 @@ export function workspacePlayer(source: string) {
     'const r=await fetch(url);if(!r.ok)throw new Error("读取预览资源失败 "+url);',
     'return ["/project/"+decodeURIComponent(url.slice(6)),new Uint8Array(await r.arrayBuffer())]}));',
     'const host=window.Module ||= {};',
-    'const config=await fetchJson("/game/project.json");host.arguments=[(config["entry@client"]||config.entry).slice("build-artifacts/scripts/".length),"-tapcode_dir=/project/build-artifacts",...(host.arguments||[])];',
+    'const config=await fetchJson("/game/project.json");host.arguments=[(config["entry@client"]||config.entry),"-tapcode_dir=/project",...(host.arguments||[])];',
     'host.preRun=[].concat(host.preRun||[],function(){const fs=window.Module.FS;',
     'for(const [path,data] of assets){fs.mkdirTree(path.slice(0,path.lastIndexOf("/")));fs.writeFile(path,data)}assets.length=0});',
     boot,

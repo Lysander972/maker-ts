@@ -71,7 +71,7 @@ export class MakerCommand {
     this.commands.set('doctor', {
       about: '查看当前工作区的绑定、项目诊断和引擎状态。',
       guide: [
-        '开始或恢复工作时先核对当前项目。未绑定时可用 maker-ts maker apps 查询项目，再用 maker-ts init 绑定。',
+        '开始或恢复工作时先核对当前项目。未绑定时可用 npm run maker -- apps 查询项目，再用 npm run init 绑定。',
       ],
       fields: { 'cloud-diff': option('路径', '查看云端工作区状态和该路径的差异') },
       execute: async ({ payload }) => this.status(payload.cloud_diff),
@@ -87,7 +87,7 @@ export class MakerCommand {
         { target, auth: choices('guest player', '游客或玩家身份') },
         [
           '缺少引擎时自动安装并继续试玩。多人服务端改动需另行提交。',
-          '启动后检查实际玩法和日志。用 maker-ts maker runtime logs 查看报错位置。',
+          '启动后检查实际玩法和日志。用 npm run maker -- runtime logs 查看报错位置。',
         ],
       ],
       ['refresh', '重新构建并刷新试玩。', {}, ['仅用于正在运行的试玩。重启引擎会重置试玩进度。']],
@@ -135,7 +135,7 @@ export class MakerCommand {
         about,
         fields,
         ...(name === 'apps' && {
-          containerHint: '容器使用宿主当前项目，用 maker-ts maker doctor 查看工作区。',
+          containerHint: '容器使用宿主当前项目，用 npm run maker -- doctor 查看工作区。',
         }),
         bound: name !== 'apps',
         configuration: name === 'canvas audio-characters',
@@ -214,7 +214,7 @@ export class MakerCommand {
     if (cloud && !command) {
       const local: string[] = []
       for (const [key, c] of entries) {
-        if (!c.containerHint) local.push('  maker-ts maker ' + key)
+        if (!c.containerHint) local.push('  npm run maker -- ' + key)
       }
       const lines = ['云端容器  项目和鉴权由宿主管理']
       if (local.length) lines.push('工作区 CLI', ...local)
@@ -229,15 +229,15 @@ export class MakerCommand {
     }
     if (cloud && name === 'doctor') {
       console.log(
-        'maker-ts maker doctor\n查看当前容器项目和引擎状态。云端差异在当前仓库用 git status 查看。',
+        'npm run maker -- doctor\n查看当前容器项目和引擎状态。云端差异在当前仓库用 git status 查看。',
       )
       return 0
     }
     if (!command) {
       console.log(
         [
-          'maker-ts maker <命令> [选项]',
-          '用 maker-ts maker <命令> --help 查看参数。',
+          'npm run maker -- <命令> [选项]',
+          '用 npm run maker -- <命令> --help 查看参数。',
           ...entries.map(([key, c]) => key.padEnd(26) + '  ' + c.about),
         ].join('\n'),
       )
@@ -245,12 +245,12 @@ export class MakerCommand {
     }
     if (command.workbench === 'build' && cloud) {
       console.log(
-        'maker-ts maker submit [--message 说明]\n构建后提交当前云端仓库。在线预览按 maker-ts build 输出调用宿主 Maker MCP 的 build。',
+        'npm run maker -- submit [--message 说明]\n构建后提交当前云端仓库。npm run build 会同步更新在线预览。',
       )
       return 0
     }
     const fields = Object.entries(command.fields)
-    const heading = 'maker-ts maker ' + name
+    const heading = 'npm run maker -- ' + name
     const lines = [heading + (fields.length ? ' [选项]' : ''), command.about]
     if (command.guide) lines.push('', '操作指引', ...command.guide.map((item) => '  ' + item))
     for (const required of [true, false]) {
@@ -275,7 +275,7 @@ export class MakerCommand {
   }
 
   private unknown(name: string) {
-    console.error('未知命令 ' + name + '，运行 maker-ts maker help 查看可用命令')
+    console.error('未知命令 ' + name + '，运行 npm run maker -- help 查看可用命令')
     return 2
   }
 
@@ -312,7 +312,7 @@ export class MakerCommand {
           : issue.startsWith('Option ') && issue.includes('argument')
             ? '请为 ' + issue.split("'")[1] + ' 提供参数'
             : issue
-        console.error(message + '\n用法  maker-ts maker ' + name + ' --help')
+        console.error(message + '\n用法  npm run maker -- ' + name + ' --help')
         return 2
       }
       const outcome = await this.dispatch(command, { root: process.cwd(), payload })
@@ -358,8 +358,7 @@ export class MakerCommand {
     }
     if (command.configuration) new MakerConfiguration(root)
     if (command.build) {
-      if (command.workbench?.startsWith('preview.'))
-        input.stack = new RuntimeStack(resolve(root, 'build-artifacts'))
+      if (command.workbench?.startsWith('preview.')) input.stack = new RuntimeStack(root)
       const build = result(await this.project.run(['build'], root, input.stack))
       if (!build.ok) return { ...build, error: 'TS 构建失败，已停止本次操作。' }
       task?.signal?.throwIfAborted()
@@ -373,7 +372,7 @@ export class MakerCommand {
       if (!existsSync(resolve(root, '.project/project.json')))
         return {
           ok: false,
-          error: '工作台项目与当前游戏不匹配，请在 TS 游戏工作区运行 maker-ts maker doctor',
+          error: '工作台项目与当前游戏不匹配，请在 TS 游戏工作区运行 npm run maker -- doctor',
         }
       if (task.action === 'lua-lsp.check')
         return result(await this.project.run(['check', '--project', root], root))
@@ -392,7 +391,7 @@ export class MakerCommand {
     const lib = this.library()
     const target = MakerProject.target(root)
     if (!existsSync(target))
-      throw new Error('请在 TS 游戏工作区根目录执行，首次使用先运行 maker-ts init。')
+      throw new Error('请在 TS 游戏工作区根目录执行，首次使用先运行 npm run init。')
     const options: Values = { ...payload, target_dir: target }
     if (task?.previewTarget && (action === 'start' || action === 'install' || action === 'update'))
       options.target = task.previewTarget
@@ -402,7 +401,7 @@ export class MakerCommand {
     const session = action === 'start' && !owner ? new lib.PreviewOwner() : owner
     if (!stack) {
       const { ProjectCommand } = await import('../../../src/bootstrap/ProjectCommand.ts')
-      stack = new RuntimeStack(resolve(target, 'build-artifacts'), {
+      stack = new RuntimeStack(target, {
         load: () => ProjectCommand.sourceMaps(root),
       })
     }
@@ -473,14 +472,14 @@ export class MakerCommand {
           !existsSync(resolve(target, MakerConfiguration.scripts, entry))
         )
           throw new Error('提交入口应为本次构建的 src/ 下的 TS 文件 ' + source)
-        input[key] = MakerConfiguration.scripts + entry
-        input.scriptsPath = '.'
+        input[key] = entry
+        input.scriptsPath = MakerConfiguration.scripts
       }
       if (!('scriptsPath' in input)) {
         const config = new MakerConfiguration(root)
-        input.scriptsPath = '.'
+        input.scriptsPath = MakerConfiguration.scripts
         for (const [key, file] of config.entries)
-          input[key.replace('@', '_')] = MakerConfiguration.scripts + file.slice(0, -3) + '.lua'
+          input[key.replace('@', '_')] = file.slice(0, -3) + '.lua'
       }
       if (typeof input.commit_cloud === 'string') {
         const path = input.commit_cloud

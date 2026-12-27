@@ -1,5 +1,16 @@
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
-import { cpSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  existsSync,
+  symlinkSync,
+  cpSync,
+  realpathSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
@@ -11,6 +22,44 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
 export class AuthorWorkspace {
   private static readonly outputs = new Map<string, Map<string, string>>()
   private constructor() {}
+  /**
+   * 临时工程共用游戏模板的 npm 开发依赖，检查时从父目录解析游戏插件。
+   * @need verification: verification-scaffold-complete
+   */
+  public static create(t: import('node:test').TestContext, prefix: string): string {
+    mkdirSync('.tmp', { recursive: true })
+    const root = mkdtempSync(resolve('.tmp', prefix))
+    const cwd = join(root, 'game')
+    mkdirSync(cwd)
+    t.after(() => {
+      try {
+        AuthorWorkspace.assertWorkspace(cwd)
+      } finally {
+        AuthorWorkspace.outputs.delete(cwd)
+        rmSync(root, { recursive: true, force: true })
+      }
+    })
+    const modules = resolve('templates/game/node_modules')
+    if (existsSync(join(modules, '@lilysandros/eslint-plugin-native-methods'))) {
+      symlinkSync(modules, join(root, 'node_modules'), 'junction')
+    } else {
+      for (const file of ['package.json', 'package-lock.json'])
+        cpSync(resolve('templates/game', file), join(root, file))
+      execFileSync(
+        process.execPath,
+        [
+          resolve('node_modules/npm/bin/npm-cli.js'),
+          'ci',
+          '--include=dev',
+          '--no-fund',
+          '--no-audit',
+        ],
+        { cwd: root, windowsHide: true },
+      )
+    }
+    return cwd
+  }
+
   public static configuration(root: string) {
     cpSync(new URL('../templates/game/.project', import.meta.url), join(root, '.project'), {
       recursive: true,
@@ -30,8 +79,9 @@ export class AuthorWorkspace {
       if ([...independent].some((directory) => file.startsWith(directory + sep))) continue
       const path = relative(root, file)
       if (path.split(sep)[0] === 'node_modules') continue
-      assert.ok(expected && expected.has(file), '独立 Lua 文件 ' + path)
-      assert.equal(readFileSync(file, 'utf8'), expected.get(file), 'Lua 内容与来源不符 ' + path)
+      const source = realpathSync(file)
+      assert.ok(expected && expected.has(source), '独立 Lua 文件 ' + path)
+      assert.equal(readFileSync(file, 'utf8'), expected.get(source), 'Lua 内容与来源不符 ' + path)
     }
   }
   public static assertCompiled(root: string, requireOutputs = true) {
@@ -43,8 +93,8 @@ export class AuthorWorkspace {
     const expected = new Map<string, string>()
     for (const { path, contents } of result.files) {
       const file = resolve(path)
-      expected.set(file, contents)
-      if (requireOutputs) assert.equal(readFileSync(file, 'utf8'), expected.get(file), file)
+      expected.set(existsSync(file) ? realpathSync(file) : file, contents)
+      if (requireOutputs) assert.equal(readFileSync(file, 'utf8'), contents, file)
     }
     AuthorWorkspace.outputs.set(root, expected)
     AuthorWorkspace.assertWorkspace(root)

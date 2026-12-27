@@ -109,7 +109,7 @@ export class UiTsxCompiler {
       }
       try {
         files.push({
-          path: resolve(project.target, 'assets', project.uiResource(file)),
+          path: resolve(project.builtAssets, project.uiResource(file)),
           contents: this.toJsonSource(
             Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(file))),
             Option.some(resources),

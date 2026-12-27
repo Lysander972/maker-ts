@@ -12,6 +12,3 @@ node_modules/
 logs/
 .maker/ui-references/
 dist/
-/build-artifacts/*
-!/build-artifacts/scripts/
-!/build-artifacts/assets/

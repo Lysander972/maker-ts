@@ -209,7 +209,7 @@ const imageExample = '--prompt "金色硬币" --size 256x256 --output assets/ui/
 const imageGuide =
   '用户未指定模型时用 default。每张本地图片或 data URL 最多 10 MiB。优先使用返回的本地路径。'
 const voiceGuide =
-  '先用 maker-ts maker canvas audio-characters --q <角色> 核对角色和音色路由。重名或绑定不可用时先解决，豆包路由使用画布音频功能。'
+  '先用 npm run maker -- canvas audio-characters --q <角色> 核对角色和音色路由。重名或绑定不可用时先解决，豆包路由使用画布音频功能。'
 const selectionGuide = [voiceGuide, '同一项目逐个角色完成试音和确认。']
 export const services: Service[] = [
   {
@@ -219,16 +219,16 @@ export const services: Service[] = [
     build: true,
     about: '构建并自检。云端只提交当前仓库，本地同步完整游戏仓库并发起平台构建。',
     guide: [
-      '仅在明确要求提交、推送产物或远端构建时使用。先用 maker-ts maker doctor 核对绑定。本地试玩用 maker-ts maker runtime start。',
+      '仅在明确要求提交、推送产物或远端构建时使用。先用 npm run maker -- doctor 核对绑定。本地试玩用 npm run maker -- runtime start。',
       '提交前检查待推送内容和重复素材。assets/ 变更达 80 个文件时可建议每批至多 80 个，素材和 .meta 一起提交。',
       '单个素材达 20 MiB 或合计达 200 MiB 时提醒一次即可。以上建议不阻止提交。',
-      '超时先核对远端状态和本地诊断，避免重复提交。构建成功后用 maker-ts maker logs watch 查看云端运行日志。',
+      '超时先核对远端状态和本地诊断，避免重复提交。构建成功后用 npm run maker -- logs watch 查看云端运行日志。',
     ],
     fields: {
       message: option('说明', '提交说明'),
       'commit-cloud': option(
         '路径',
-        '先提交该路径的云端改动，再同步完整游戏仓库。先用 maker-ts maker doctor --cloud-diff 核对并保留所需内容',
+        '先提交该路径的云端改动，再同步完整游戏仓库。先用 npm run maker -- doctor --cloud-diff 核对并保留所需内容',
       ),
       entry: option('TS 文件', '游戏入口，如 src/main.ts'),
       'client-entry': option('TS 文件', '客户端入口', { target: 'entry_client' }),
@@ -251,7 +251,7 @@ export const services: Service[] = [
     name: 'image generate',
     tool: 'generate_image',
     about: '按描述生成 PNG 图片。用 --output 指定文件，或用 --name 自动命名。',
-    guide: ['一次生成一张新图。修改原图用 maker-ts maker image edit。', imageGuide],
+    guide: ['一次生成一张新图。修改原图用 npm run maker -- image edit。', imageGuide],
     fields: imageFields,
     extension: '.png',
     translate: imageRequest,
@@ -312,7 +312,7 @@ export const services: Service[] = [
     tool: 'text_to_music',
     about: '生成配乐。指定风格和曲名时启用自定义模式。',
     guide: [
-      '背景音乐或歌曲用此命令，音效用 maker-ts maker sound generate。',
+      '背景音乐或歌曲用此命令，音效用 npm run maker -- sound generate。',
       '普通模式可引用公开 HTTP(S) 地址或已有远端映射的素材。自定义模式用 --style 和 --title。',
       '服务每 20 秒查一次进度，最长等待 50 分钟。超时保留任务 ID，先核对原任务。',
     ],
@@ -403,7 +403,7 @@ export const services: Service[] = [
     about: '按输入顺序合成已绑定角色的对白。',
     guide: [
       voiceGuide,
-      '缺少音色时先用 maker-ts maker voice audition 试音，再用 maker-ts maker voice confirm 绑定。',
+      '缺少音色时先用 npm run maker -- voice audition 试音，再用 npm run maker -- voice confirm 绑定。',
       '用 [sad]、[laughing] 和标点控制语气与停顿。优先使用本地对白。',
     ],
     fields: {
@@ -442,7 +442,7 @@ export const services: Service[] = [
     guide: [
       ...selectionGuide,
       '仅在用户明确选定试音编号后传 --index，明确接受推荐时才可省略。',
-      '每次确认占用一个 ElevenLabs 音色名额。绑定后用 maker-ts maker dialogue 合成对白。',
+      '每次确认占用一个 ElevenLabs 音色名额。绑定后用 npm run maker -- dialogue 合成对白。',
     ],
     fields: {
       character,
@@ -484,8 +484,8 @@ export const services: Service[] = [
     configuration: true,
     about: '查询当前游戏广告位。',
     guide: [
-      '先查广告接入指南，用 maker-ts maker doctor 核对项目配置，再查询广告状态。缺少配置时不要自动提交。',
-      '缺少应用或开发者身份时先用 maker-ts maker qrcode 一次，再查广告。未开通时展示提示和链接，等用户处理后再查。',
+      '先查广告接入指南，用 npm run maker -- doctor 核对项目配置，再查询广告状态。缺少配置时不要自动提交。',
+      '缺少应用或开发者身份时先用 npm run maker -- qrcode 一次，再查广告。未开通时展示提示和链接，等用户处理后再查。',
       '远端同步只更新云端配置。接入和测试前核对 .project/settings.json 中的 @runtime.ad。',
     ],
     fields: {},
@@ -526,7 +526,8 @@ export const services: Service[] = [
 // 官方提示中引用的服务名随同一张命令表翻译，避免引导 AI 直接调用内层工具。
 export function serviceMessage(service: Service, message: string): string {
   let result = service.renderText ? service.renderText(message) : message
-  for (const { name, tool } of services) result = result.replaceAll(tool, 'maker-ts maker ' + name)
+  for (const { name, tool } of services)
+    result = result.replaceAll(tool, 'npm run maker -- ' + name)
   return result
 }
 

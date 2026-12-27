@@ -22,15 +22,11 @@
 */GLOSSARY.toml
 */bin
 */docs
-*/scripts/.luarc.json
 */.maker/examples
 */package.json
 */package-lock.json
 */requirements/ubproject.toml
 */_build/
 */tsconfig.node.json
-*/build-artifacts/*
-!*/build-artifacts/scripts/
-!*/build-artifacts/assets/
 */maker.json
 */.maker/schemas

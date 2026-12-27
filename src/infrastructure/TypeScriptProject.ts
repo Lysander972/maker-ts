@@ -115,9 +115,10 @@ export class TypeScriptProject implements ProjectReader {
             entry.name !== 'node_modules' &&
             entry.name !== '.tmp' &&
             !(
-              entry.name === 'build-artifacts' && existsSync(join(root, directory, 'tsconfig.json'))
+              ['scripts', 'built-assets'].includes(entry.name) &&
+              existsSync(join(root, directory, 'tsconfig.json'))
             ) &&
-            !['.git', '_build', 'workspaces', 'build-artifacts'].includes(name)
+            !['.git', '_build', 'workspaces'].includes(name)
           )
             visit(name)
         } else if (['.mjs', '.js', '.cjs', '.jsx'].includes(posix.extname(name).toLowerCase()))

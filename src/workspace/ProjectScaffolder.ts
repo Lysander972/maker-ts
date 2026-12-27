@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { existsSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { ApiReference } from '../sdk/ApiReference.ts'
 import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
@@ -12,6 +13,35 @@ interface ProjectScaffolderFiles {
 }
 
 export class ProjectScaffolder {
+  /**
+   * 仅替换有闭合标记的模板段。原文缺少标记或标记不完整时在末尾追加。
+   * @need implementation: impl-scaffold-complete
+   */
+  public static updateGuide(root: string, template: string): void {
+    const path: string = resolve(root, 'AGENTS.md')
+    const previous: string = existsSync(path) ? readFileSync(path, 'utf8') : ''
+    const begin: string = '<!-- maker-ts:begin -->'
+    const end: string = '<!-- maker-ts:end -->'
+    let start: number = -1
+    let finish: number = -1
+    let offset: number = 0
+    for (const line of previous.split('\n')) {
+      const marker: string = line.endsWith('\r') ? line.slice(0, -1) : line
+      if (marker === begin) start = offset
+      if (marker === end && start >= 0) {
+        finish = offset
+        break
+      }
+      offset += line.length + 1
+    }
+    const block: string = template.trimEnd()
+    const next: string =
+      start >= 0 && finish >= 0
+        ? previous.slice(0, start) + block + previous.slice(finish + end.length)
+        : previous + (previous.length === 0 || previous.endsWith('\n') ? '' : '\n') + block + '\n'
+    if (next !== previous) writeFileSync(path, next)
+  }
+
   private readonly files: ProjectScaffolderFiles = {
     /**
      * @need implementation: impl-pnpm
@@ -35,6 +65,8 @@ export class ProjectScaffolder {
       '.maker/environment.ts',
       '.maker/test.ts',
       'requirements/index.rst',
+      'requirements/sources/game.rst',
+      'tools/architecture/model.c4',
       'requirements/ubproject.toml',
       'AGENTS.md',
       ...[

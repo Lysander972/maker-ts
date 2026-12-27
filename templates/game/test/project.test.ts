@@ -3,9 +3,9 @@ import { readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 
 /**
- * @need verification: GAME_SCREENSHOTS_TEST
+ * @need implementation: GAME_SCREENSHOTS_IMPL
  */
-test('GAME_SCREENSHOTS_TEST 发布截图使用项目相对路径或已同步的 HTTPS 地址', () => {
+function checkScreenshots(): void {
   const project = JSON.parse(readFileSync('.project/project.json', 'utf8'))
   const screenshots = project.assets?.screenshots
   if (screenshots === undefined) return
@@ -34,4 +34,9 @@ test('GAME_SCREENSHOTS_TEST 发布截图使用项目相对路径或已同步的 
       assert.ok(statSync(file, { throwIfNoEntry: false })?.isFile(), slot + ' 找不到截图 ' + file)
     }
   }
-})
+}
+
+/**
+ * @need verification: GAME_SCREENSHOTS_TEST
+ */
+test('GAME_SCREENSHOTS_TEST 发布截图使用项目相对路径或已同步的 HTTPS 地址', checkScreenshots)

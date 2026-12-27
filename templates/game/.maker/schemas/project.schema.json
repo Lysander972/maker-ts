@@ -29,20 +29,20 @@
     "entry": {
       "type": "string",
       "description": "统一脚本入口。纯前端或不区分前后端的场合使用（覆盖resource.json）",
-      "examples": ["build-artifacts/scripts/main.lua"],
-      "pattern": "^build-artifacts/scripts/(?!(?:.*/)?[.]{1,2}/)(?:[^/:\\\\]+/)*[^/:\\\\]+[.]lua$"
+      "examples": ["main.lua"],
+      "pattern": "^(?!(?:.*/)?[.]{1,2}/)(?:[^/:\\\\]+/)*[^/:\\\\]+[.]lua$"
     },
     "entry@client": {
       "type": "string",
       "description": "客户端脚本入口（可选）。构建 client manifest 时优先使用此入口，缺省时使用 entry（覆盖resource.json）",
-      "examples": ["build-artifacts/scripts/main.lua"],
-      "pattern": "^build-artifacts/scripts/(?!(?:.*/)?[.]{1,2}/)(?:[^/:\\\\]+/)*[^/:\\\\]+[.]lua$"
+      "examples": ["main.lua"],
+      "pattern": "^(?!(?:.*/)?[.]{1,2}/)(?:[^/:\\\\]+/)*[^/:\\\\]+[.]lua$"
     },
     "entry@server": {
       "type": "string",
       "description": "服务端脚本入口（可选）。构建 server manifest 时优先使用此入口，缺省时使用 entry（覆盖resource.json）",
-      "examples": ["build-artifacts/scripts/main.lua"],
-      "pattern": "^build-artifacts/scripts/(?!(?:.*/)?[.]{1,2}/)(?:[^/:\\\\]+/)*[^/:\\\\]+[.]lua$"
+      "examples": ["main.lua"],
+      "pattern": "^(?!(?:.*/)?[.]{1,2}/)(?:[^/:\\\\]+/)*[^/:\\\\]+[.]lua$"
     },
     "author": {
       "type": "object",

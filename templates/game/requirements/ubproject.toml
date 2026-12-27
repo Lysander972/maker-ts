@@ -19,6 +19,47 @@ incoming = "实现/验证"
 [workflow]
 audit = "off"
 bdd = false
+require_anchors = true
 
 [workflow.lifecycle]
 states = ["draft", "active", "approved"]
+
+[[workflow.stages]]
+id = "requirement"
+produces = "requirement"
+
+[[workflow.stages]]
+id = "interpretation"
+produces = "interpretation"
+depends_on = ["requirement"]
+[[workflow.stages.trace]]
+up = "requirement"
+link = "implements"
+direction = "both"
+
+[[workflow.stages]]
+id = "design"
+produces = "design"
+depends_on = ["interpretation"]
+[[workflow.stages.trace]]
+up = "interpretation"
+link = "implements"
+direction = "both"
+
+[[workflow.stages]]
+id = "implementation"
+produces = "implementation"
+depends_on = ["design"]
+[[workflow.stages.trace]]
+up = "design"
+link = "implements"
+direction = "both"
+
+[[workflow.stages]]
+id = "verification"
+produces = "verification"
+depends_on = ["implementation"]
+[[workflow.stages.trace]]
+up = "implementation"
+link = "implements"
+direction = "both"

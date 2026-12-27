@@ -10,16 +10,14 @@ import type { RuntimeOptions } from './runtime-options.ts'
  */
 export async function previewCase(config: RuntimeOptions) {
   const build = await ProjectCommand.validation(config.name)
-  const stack = new RuntimeStack(resolve('build-artifacts'), build)
+  const stack = new RuntimeStack(resolve('.'), build)
   const parent = resolve('.maker/verification')
   mkdirSync(parent, { recursive: true })
   const target = mkdtempSync(join(parent, 'case-'))
   try {
-    mkdirSync(join(target, 'build-artifacts/assets'), { recursive: true })
+    mkdirSync(join(target, 'built-assets'), { recursive: true })
     for (const [name, bytes] of build.files) {
-      const path = name.startsWith('.project/')
-        ? join(target, name)
-        : join(target, 'build-artifacts', name)
+      const path = join(target, name)
       mkdirSync(dirname(path), { recursive: true })
       const source = build.inputs.get(name)
       if (source) linkSync(source, path)

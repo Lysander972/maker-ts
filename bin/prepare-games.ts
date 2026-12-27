@@ -18,7 +18,9 @@ for (const [file, content] of files) {
     file === 'tsconfig.json' ||
     file.startsWith('src/') ||
     file.startsWith('test/') ||
-    file === 'requirements/index.rst'
+    file === 'requirements/index.rst' ||
+    file.startsWith('requirements/sources/') ||
+    file.startsWith('tools/architecture/')
   )
     continue
   const target = join(common, file)
@@ -47,7 +49,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     mkdirSync(dirname(target), { recursive: true })
     linkSync(source, target)
   }
-  for (const directory of ['assets', 'build-artifacts'])
+  for (const directory of ['assets', 'scripts', 'built-assets'])
     mkdirSync(join(root, directory), { recursive: true })
   new StaticResources(new AuthorProject(join(root, 'tsconfig.json'))).synchronize()
 }

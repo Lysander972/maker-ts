@@ -81,7 +81,7 @@ test('Pages follows the system until a reader chooses a theme for both pages', (
 test('guides distinguish validation output from graphical preview logs', () => {
   for (const file of ['README.md', 'CLI.md', 'templates/game/AGENTS.md']) {
     assert.ok(
-      readFileSync(file, 'utf8').includes('maker-ts maker runtime install --target web'),
+      readFileSync(file, 'utf8').includes('npm run maker -- runtime install --target web'),
       file,
     )
   }
@@ -89,9 +89,9 @@ test('guides distinguish validation output from graphical preview logs', () => {
     .split('<p>')
     .map((part) => part.split('</p>')[0]!)
   for (const terms of [
-    ['maker-ts verify --json', '标准输出', '标准错误'],
-    ['maker-ts preview', 'typescript.log', 'runtime.log'],
-    ['maker-ts verify --json', 'localBytes'],
+    ['npm run verify -- --json', '标准输出', '标准错误'],
+    ['npm run preview', 'typescript.log', 'runtime.log'],
+    ['npm run verify -- --json', 'localBytes'],
   ])
     assert.ok(paragraphs.some((paragraph) => terms.every((term) => paragraph.includes(term))))
 })
@@ -135,7 +135,7 @@ test('npm README links to the public source and leaves maintainer instructions i
     '原版 TSTL ' + pkg.devDependencies['typescript-to-lua'],
     '耗时中位数',
     'npm run requirements:build',
-    'maker-ts architecture',
+    'npm run architecture',
     'audit = "required"',
     'bdd = true',
     'verify --strict',
@@ -216,8 +216,8 @@ test('public documents include Maker CLI and TSTL licenses with UrhoX installati
       'MIT 许可',
       '并非完全自包含',
       '官方 UrhoX 运行时',
-      'maker-ts maker runtime install' + (file === 'README.md' ? '`' : '</code>'),
-      'maker-ts maker runtime install --target web',
+      'npm run maker -- runtime install' + (file === 'README.md' ? '`' : '</code>'),
+      'npm run maker -- runtime install --target web',
     ])
       assert.ok(content.includes(value), file + ' ' + value)
   }
@@ -402,7 +402,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   )
   for (const text of [readme, readFileSync('CLI.md', 'utf8')]) {
     assert.ok(text.includes('npm ci --include=dev'))
-    assert.ok(text.includes('npx --yes=false maker-ts --help'))
+    assert.ok(text.includes('npm run help'))
     assert.ok(text.includes('npx --yes maker-ts@latest init'))
     assert.ok(text.includes('npm install --save-dev --include=dev maker-ts@latest'))
     assert.ok(!text.includes('npm install maker-ts'))

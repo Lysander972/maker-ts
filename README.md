@@ -14,21 +14,21 @@ maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物�
 
 ## 需求追踪与架构检查
 
-用 `npm run requirements:build` 查看需求、实现与测试的关联。配置 LikeC4 架构模型后，用 `npx --yes=false maker-ts architecture` 核对源码依赖是否符合设计。
+用 `npm run requirements:build` 查看需求、实现与测试的关联。模板在 `tools/architecture/model.c4` 提供 LikeC4 架构图，用 `npm run architecture` 核对源码依赖是否符合设计。
 
 模板默认关闭审计和 BDD。可按需在 `requirements/ubproject.toml` 的 `[workflow]` 中设置 `audit = "required"` 或 `bdd = true`，用 `npx --yes=false requirements-trace verify --strict` 连同存量问题一起检查。审计、补证和维护行为用例都会增加治理成本，全部开启可能拖慢迭代。
 
 ## 安装与使用
 
-需要 Node.js 24.11.1 或更高版本、npm 和 Git。支持 Windows x64、Linux x64 和 macOS arm64。建议先在本地空目录创建项目，再绑定云端，避免两套项目指南冲突。
+需要 Node.js 24.11.1 或更高版本、npm 和 Git。支持 Windows x64、Linux x64 和 macOS arm64。在项目根目录运行初始化，工具只更新 AGENTS.md 中标记的模板段。
 
 ```sh
 npx --yes maker-ts@latest init
 npm install --save-dev --include=dev maker-ts@latest
-npx --yes=false maker-ts --help
-npx --yes=false maker-ts check
+npm run help
+npm run check
 npm test
-npx --yes=false maker-ts build
+npm run build
 ```
 
 已有游戏仓库克隆后，用 `npm ci --include=dev` 代替前两步。
@@ -47,7 +47,7 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 
 出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts 会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
 
-- 桌面试玩用 `maker-ts maker runtime install` 安装原生引擎。
-- 内存验收用 `maker-ts maker runtime install --target web` 安装 Web 引擎及验收资源。`maker-ts verify` 无需桌面引擎和项目绑定。
+- 桌面试玩用 `npm run maker -- runtime install` 安装原生引擎。
+- 内存验收用 `npm run maker -- runtime install --target web` 安装 Web 引擎及验收资源。`npm run verify` 无需桌面引擎和项目绑定。
 
 <!-- public:end -->

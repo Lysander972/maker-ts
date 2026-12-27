@@ -15,13 +15,10 @@ interface StackInput {
 export class RuntimeStack implements SourceMapReceiver {
   private sourceMaps?: ReadonlyMap<string, string>
   private readonly maps = new Map<string, { map: SourceMap; lines: string[] }>()
-  private readonly root: string
-
   private readonly target: string
   private readonly input: StackInput
   public constructor(target: string, input: StackInput = {}) {
     this.target = target
-    this.root = dirname(target)
     this.input = input
     if (input.sourceMaps) this.sourceMaps = input.sourceMaps
   }
@@ -71,7 +68,7 @@ export class RuntimeStack implements SourceMapReceiver {
         const location = source.map.findEntry(row, offset)
         if (!('originalSource' in location) || location.generatedLine !== row) return raw
         const ts = relative(
-          this.root,
+          this.target,
           resolve(this.target, dirname(file), location.originalSource),
         ).replaceAll('\\', '/')
         return (

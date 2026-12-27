@@ -35,9 +35,7 @@ async function run(args: string[], directory = process.cwd(), receive?: SourceMa
     const { results } = await makerLibrary().generateResourceMeta(
       {
         target_dir: target,
-        paths: ['build-artifacts/assets', 'build-artifacts/scripts'].filter((p) =>
-          existsSync(resolve(target, p)),
-        ),
+        paths: ['built-assets', 'scripts'].filter((p) => existsSync(resolve(target, p))),
       },
       new AbortController().signal,
     )
@@ -115,11 +113,8 @@ async function main(args: string[]) {
     if (topic && !usage.has(topic)) return 2
     if (cloudWorkspace(process.cwd())) {
       usage.set('init', '（补齐当前容器项目的工作区文件）')
-      usage.set(
-        'build',
-        '[--reinit]  编译成功后，按输出参数调用宿主 Maker MCP 的 build 更新在线预览',
-      )
-      usage.set('maker', '<命令> [参数]  用 maker-ts maker --help 查看本地命令和宿主工具')
+      usage.set('build', '[--reinit]  编译成功后自动更新在线预览')
+      usage.set('maker', '<命令> [参数]  用 npm run maker -- --help 查看本地命令和宿主工具')
     }
     if (!topic) console.log('maker-ts --version')
     for (const [command, options] of usage)
@@ -174,7 +169,7 @@ async function main(args: string[]) {
     }
     const { MakerRuntime } = await import('../templates/game/.maker/runtime.ts')
     const { RuntimeStack } = await import('../templates/game/.maker/stack.ts')
-    const stack = new RuntimeStack(resolve('build-artifacts'))
+    const stack = new RuntimeStack(resolve('.'))
     const output = console.log
     try {
       if (config.json) console.log = console.error

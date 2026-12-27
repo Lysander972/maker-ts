@@ -33,9 +33,8 @@ class CompilerProject {
     AuthorWorkspace.configuration(root)
     writeFileSync(
       join(root, '.project/project.json'),
-      JSON.stringify({ version: '1.0.0', entry: 'build-artifacts/scripts/' + module + '.lua' }),
+      JSON.stringify({ version: '1.0.0', entry: module + '.lua' }),
     )
-    mkdirSync(join(root, 'build-artifacts'))
     const configPath = join(root, 'tsconfig.json')
     writeFileSync(
       configPath,
@@ -272,8 +271,8 @@ test('项目声明的服务端入口独立启动，云事务保留接收者，�
     join(root, '.project/project.json'),
     JSON.stringify({
       version: '1.0.0',
-      'entry@server': 'build-artifacts/scripts/host.lua',
-      'entry@client': 'build-artifacts/scripts/view.lua',
+      'entry@server': 'host.lua',
+      'entry@client': 'view.lua',
     }),
   )
   writeFileSync(join(root, 'view.ts'), 'export class Game { static start(): void {} }')
@@ -339,7 +338,7 @@ export class Game {
   )
   const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
   const build = new BuildCommand(compiler, root)
-  const scripts = join(root, 'build-artifacts/scripts')
+  const scripts = join(root, 'scripts')
   const target = dirname(scripts)
   assert.equal(await build.run(['typecheck']), 0)
   assert.equal(existsSync(scripts), false)
@@ -516,7 +515,7 @@ export class Game {static start():void{}}`,
     assert.ok(!output.replace('require("lualib_bundle")', '').includes('require('), output)
     const [asset] = ui.compile(config).files
     assert.ok(asset)
-    assert.equal(resolve(asset.path), join(root, 'build-artifacts/assets/ui/pages/shop.ui.json'))
+    assert.equal(resolve(asset.path), join(root, 'built-assets/ui/pages/shop.ui.json'))
     assert.deepEqual(JSON.parse(asset.contents), JSON.parse(json))
     writeFileSync(
       page,
@@ -630,7 +629,7 @@ test('build writes Lua files without injecting a guide', async (t) => {
     }
     assert.equal(status, 0)
     AuthorWorkspace.assertCompiled(root)
-    assert.equal(existsSync(join(root, 'build-artifacts/AGENTS.md')), false)
+    assert.equal(existsSync(join(root, 'scripts/AGENTS.md')), false)
     const output = compiler
       .compile(join(root, 'tsconfig.json'))
       .files.find((file) => basename(file.path) === 'main.lua')

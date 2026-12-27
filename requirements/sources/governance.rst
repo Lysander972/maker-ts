@@ -501,7 +501,7 @@ Maker 检查器命名与代码归属
 
    npm 命令显式指定打包或发布目录，避免查询待批准版本及上传时继承工具仓库的 pnpm 限制。按动态导入拆分 ESM，检查、编译和 SDK 初始化按需加载。原样 SDK 文件保留 TypeScript 检查，按字节比对随包源文件后复用工具仓库的风格检查，新增及变更文件走完整检查。
 
-   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。空目录通过 npx 一次性运行初始化，生成项目后在游戏根目录安装开发依赖，已有锁文件的云端工作区用 npm ci --include=dev 还原。用 npx --yes=false maker-ts 调用项目命令。打包复用 README 公开区提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。GitHub Actions 注入 `NPM_TOKEN` 无交互发布；本地可走 npm stage。发布前查询官方版本和待批准记录。已登录的交互终端由 npm 读取验证输入，无交互且没有发布令牌时用 npm stage publish 提交待批准版本。仅在交互终端批准已有记录。npm 接受发布后按版本保存回执。处理期间每 10 秒查询一次官方 registry，最多等待 5 分钟，只有版本可查才报告成功。认证失败直接退出，仓库不保存令牌。
+   本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。空目录通过 npx 一次性运行初始化，生成项目后在游戏根目录安装开发依赖，已有锁文件的云端工作区用 npm ci --include=dev 还原。用 npm run 调用项目命令。打包复用 README 公开区提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。GitHub Actions 注入 `NPM_TOKEN` 无交互发布；本地可走 npm stage。发布前查询官方版本和待批准记录。已登录的交互终端由 npm 读取验证输入，无交互且没有发布令牌时用 npm stage publish 提交待批准版本。仅在交互终端批准已有记录。npm 接受发布后按版本保存回执。处理期间每 10 秒查询一次官方 registry，最多等待 5 分钟，只有版本可查才报告成功。认证失败直接退出，仓库不保存令牌。
 
 .. implementation:: CI 与本地发布 npm 包
    :id: impl-npm-publish

@@ -9,7 +9,7 @@ import type { Values } from './options.ts'
 export type Render = (value: Values, input: Values, advise: (result: Values) => void) => string
 export function qrMessage(message: string) {
   if (message.includes('Maker QR orientation is not configured'))
-    return '请用户选择竖屏 portrait 或横屏 landscape，再用 maker-ts maker qrcode --orientation <方向> 重试。'
+    return '请用户选择竖屏 portrait 或横屏 landscape，再用 npm run maker -- qrcode --orientation <方向> 重试。'
   if (message.includes('Maker QR project publishing configuration is not ready'))
     return '请在 .project/project.json 补齐 taptap_publish 发布资料后重试。'
   // 将二维码图片转为终端链接，保留同一条消息中的扫码说明和有效期。
@@ -42,11 +42,11 @@ function plainMessage(message: string) {
   }
   if (message.startsWith('Maker project initialization')) {
     if (message.includes('missing_taptap_identity'))
-      return '缺少 TapTap 应用身份。先运行一次 maker-ts maker qrcode，再运行 maker-ts maker ads。'
+      return '缺少 TapTap 应用身份。先运行一次 npm run maker -- qrcode，再运行 npm run maker -- ads。'
     const error = message.split('\n').find((s) => s.startsWith('- error: '))
     return lines(
       error?.slice(9) || '',
-      '检查 .project/project.json 后重新运行 maker-ts build，再查询广告状态。',
+      '检查 .project/project.json 后重新运行 npm run build，再查询广告状态。',
     )
   }
   if (message.includes('was not sent because the upstream MCP connection is unavailable.'))
@@ -115,7 +115,7 @@ function guidance(v: Values): string {
     text(v.next_action),
     text(v.next_step),
     hint.startsWith('Call text_to_dialogue with character_name and text.')
-      ? '用 maker-ts maker dialogue --line "角色:台词" 合成对白，已确认的音色会自动复用。'
+      ? '用 npm run maker -- dialogue --line "角色:台词" 合成对白，已确认的音色会自动复用。'
       : hint,
     recovery.startsWith('本轮实测单图超过约 3 MB')
       ? '先核对原任务、结果和用量。重试可用可访问的 HTTP(S) 地址，或保持尺寸、像素和透明度的无损副本，建议每张不超过 2.5 MB。留意多图编码后的总大小。'
@@ -166,7 +166,7 @@ export const video: Render = (v, input) => {
     line('尾帧', v.workspace_last_frame_path || v.last_frame_url),
     !saved && v.status === 'succeeded' ? text(v.cdn_url) : '',
     id && !saved && v.status !== 'failed' && v.status !== 'succeeded' && v.success !== false
-      ? '至少等待 120 秒再查询  maker-ts maker video query --task-id ' + id
+      ? '至少等待 120 秒再查询  npm run maker -- video query --task-id ' + id
       : '',
   )
 }
@@ -187,13 +187,13 @@ export const model: Render = (v) => {
     v.options ? makerText(v.options) : '',
     v.step_id && id && v.status !== 'succeeded' && v.status !== 'failed' && v.success !== false
       ? (views.size ? '向用户展示全部预览，明确同意后再继续。\n' : '') +
-          '继续  maker-ts maker model --action continue --asset-id ' +
+          '继续  npm run maker -- model --action continue --asset-id ' +
           text(id) +
           ' --step-id ' +
           text(v.step_id)
       : '',
     id && !v.step_id && !file.local_path && v.status !== 'failed'
-      ? '查询  maker-ts maker model --action query --asset-id ' + text(id)
+      ? '查询  npm run maker -- model --action query --asset-id ' + text(id)
       : '',
   )
 }
@@ -225,7 +225,7 @@ export const audition: Render = (v, input) =>
     ),
     line('推荐编号', v.recommended_index || v.recommendedIndex),
     rows(v.candidates).length
-      ? '请用户试听全部候选并明确选择，再运行 maker-ts maker voice confirm。仅在明确接受推荐时省略 --index。'
+      ? '请用户试听全部候选并明确选择，再运行 npm run maker -- voice confirm。仅在明确接受推荐时省略 --index。'
       : '',
     task(v),
   )
@@ -306,7 +306,7 @@ export const ads: Render = (v, _input, advise) => {
     ad.status === 1
       ? '接入前核对 .project/settings.json 中的 @runtime.ad，远端同步不会修改本地配置。'
       : ad.status !== undefined
-        ? '等用户完成开通后再运行 maker-ts maker ads。'
+        ? '等用户完成开通后再运行 npm run maker -- ads。'
         : '',
   )
 }
@@ -327,7 +327,7 @@ export const submission: Render = (v, _input, advise) => {
   advise(remote)
   advise(record(result))
   const stages = new Map([
-    ['remote_build', '远端构建完成。用 maker-ts maker logs watch 查看运行日志。'],
+    ['remote_build', '远端构建完成。用 npm run maker -- logs watch 查看运行日志。'],
     [
       'submit_failed_before_build',
       submit.status === 'failed_after_commit'
@@ -336,7 +336,7 @@ export const submission: Render = (v, _input, advise) => {
     ],
     [
       'build_context_failed_before_remote',
-      '远端构建未启动。用 maker-ts maker doctor 核对登录和项目绑定。',
+      '远端构建未启动。用 npm run maker -- doctor 核对登录和项目绑定。',
     ],
     ['build_failed_after_submit', '产物已推送，远端构建失败。请先检查代码和资源诊断。'],
     ['remote_build_failed', '远端构建失败。请先检查代码和资源诊断。'],
@@ -354,7 +354,7 @@ export const submission: Render = (v, _input, advise) => {
     text(failure.stderr || failure.message),
     text(remote.message),
     text(remote.message).includes('MCP error -32001')
-      ? '请求超时。先用 maker-ts maker doctor 检查绑定并核对远端状态，避免重复提交。'
+      ? '请求超时。先用 npm run maker -- doctor 检查绑定并核对远端状态，避免重复提交。'
       : '',
     ...rows(record(v.projectHealth).issues).map((issue) => line(text(issue.path), issue.message)),
     line('.project/settings.json', record(v.settingsStatus).error),

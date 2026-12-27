@@ -74,8 +74,8 @@
         "asset_dirs": {
           "description": "仅从编译产物加载资源和脚本。",
           "enum": [
-            ["../build-artifacts/assets", "../build-artifacts/scripts"],
-            ["../build-artifacts/scripts", "../build-artifacts/assets"]
+            ["../built-assets", "../scripts"],
+            ["../scripts", "../built-assets"]
           ]
         },
         "asset_ignores": {
@@ -120,8 +120,8 @@
         "^asset_dirs@": {
           "description": "仅从编译产物加载资源和脚本。",
           "enum": [
-            ["../build-artifacts/assets", "../build-artifacts/scripts"],
-            ["../build-artifacts/scripts", "../build-artifacts/assets"]
+            ["../built-assets", "../scripts"],
+            ["../scripts", "../built-assets"]
           ]
         }
       },

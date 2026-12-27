@@ -1,0 +1,56 @@
+specification {
+  element system
+  element container
+  tag tool
+  tag doc
+  tag onboarding
+}
+model {
+  game = system 'TS 游戏工作区' {
+    #tool
+    description '从 TypeScript 和 TSX 构建脚本与界面资源。'
+    metadata {
+      checks 'selfcheck'
+      sourcePath 'src'
+      files ['{package*.json,maker.json,.maker-mcp/**}', 'tsconfig*.json', 'tools/architecture/**/*.c4', '.project/', '.maker/', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
+    }
+    gameplay = container '游戏逻辑和界面' {
+      #tool
+      description 'Game.start 启动游戏。玩法、状态和 TSX 页面位于 src。'
+      metadata {
+        sourcePath 'src'
+        entries ['src/main.ts']
+        files ['src/**/*.ts*']
+      }
+    }
+    requirements = container '需求图' {
+      #doc
+      description '记录需求、解读、设计、实现和验证。'
+      metadata {
+        specPath 'requirements'
+        files ['requirements/index.rst', 'requirements/ubproject.toml', 'requirements/sources/']
+      }
+    }
+    tests = container '行为验证' {
+      #doc
+      description '用 node:test 验证游戏行为和发布资料。'
+      metadata { files ['test/'] }
+    }
+    resources = container '素材和构建产物' {
+      #doc
+      description 'assets 保存原始素材。scripts 和 built-assets 保存编译产物。'
+      metadata { files ['{assets,scripts,built-assets,config}/**'] }
+    }
+  }
+  game.gameplay -> game.requirements '实现需求'
+  game.tests -> game.gameplay '验证入口'
+  game.gameplay -> game.resources '使用资源'
+}
+views {
+  view index {
+    #onboarding
+    title '游戏工程结构'
+    include game, game.gameplay, game.requirements, game.tests, game.resources
+    autoLayout LeftRight
+  }
+}

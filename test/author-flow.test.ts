@@ -51,9 +51,7 @@ test('Maker UI input matches the installed Dev Kit', () => {
 class AuthorFlow {
   private constructor() {}
   public static create(t: import('node:test').TestContext) {
-    mkdirSync('.tmp', { recursive: true })
-    const cwd = mkdtempSync(resolve('.tmp/author-flow-'))
-    t.after(() => AuthorWorkspace.close(cwd))
+    const cwd = AuthorWorkspace.create(t, 'author-flow-')
     const isolated = join(cwd, '.tmp/isolated.exe')
     mkdirSync(dirname(isolated), { recursive: true })
     execFileSync(
@@ -137,12 +135,12 @@ test('new author project keeps typed references across check, TSX edits, build a
   command(['typecheck'])
   command(['check'])
   command(['build'])
-  const target = join(cwd, 'build-artifacts')
+  const target = cwd
   AuthorWorkspace.assertCompiled(cwd)
-  assert.ok(read('build-artifacts/scripts/store-state.lua').length > 0)
-  const lua = read('build-artifacts/scripts/main.lua')
+  assert.ok(read('scripts/store-state.lua').length > 0)
+  const lua = read('scripts/main.lua')
   luaparse.parse(lua, { luaVersion: '5.3' })
-  const layout = () => JSON.parse(read('build-artifacts/assets/ui/shop.ui.json'))
+  const layout = () => JSON.parse(read('built-assets/ui/shop.ui.json'))
   const first = layout()
   assert.equal(first.children[3].onClick, '$purchase')
   assert.equal(first.children[3].text, 'data/price.txt')
@@ -150,7 +148,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   command(['build'])
   assert.deepEqual(layout(), first)
   assert.deepEqual(JSON.parse(read('.maker/ui-references/shop.ui.json')), ['$.children[3].text'])
-  assert.equal(read('build-artifacts/scripts/main.lua'), lua)
+  assert.equal(read('scripts/main.lua'), lua)
   const edited = structuredClone(first)
   edited.children[1].fontSize = 25
   writeFileSync(view, page.replace('fontSize={24}', 'fontSize={25}'))
@@ -158,8 +156,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   assert.deepEqual(layout(), edited)
   writeFileSync(view, page)
   command(['build'])
-  const second = mkdtempSync(resolve('.tmp/store-rebuild-'))
-  t.after(() => AuthorWorkspace.close(second))
+  const second = AuthorWorkspace.create(t, 'store-rebuild-')
   const runSecond = (...args: string[]) =>
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
   runSecond(resolve('bin/maker-ts.ts'), 'init')
@@ -170,8 +167,8 @@ test('new author project keeps typed references across check, TSX edits, build a
   AuthorWorkspace.assertCompiled(second)
   function digest(root: string) {
     const hash = createHash('sha256')
-    for (const dir of ['scripts', 'assets', '.project']) {
-      const base = dir === '.project' ? join(root, dir) : join(root, 'build-artifacts', dir)
+    for (const dir of ['scripts', 'built-assets', '.project']) {
+      const base = join(root, dir)
       for (const file of readdirSync(base, { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile())
         .map((f) => join(f.parentPath, f.name))
@@ -247,7 +244,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   writeFileSync(view, page.replace('assets.data.price$txt', 'assets.data.cost$txt'))
   writeFileSync(main, game.replace('assets.data.price$txt', 'assets.data.cost$txt'))
   command(['build'])
-  assert.equal(existsSync(join(target, 'assets/data/price.txt')), false)
+  assert.equal(existsSync(join(target, 'built-assets/data/price.txt')), false)
   assert.equal(layout().children[3].text, 'data/cost.txt')
   assert.equal(layout().children[4].text, 'data/price.txt')
   rmSync(join(cwd, 'assets/data/cost.txt'))
@@ -311,7 +308,7 @@ test('new author project keeps typed references across check, TSX edits, build a
     }
   }
   assert.equal(hashes.size, 4)
-  assert.equal(read('build-artifacts/scripts/main.lua'), lua)
+  assert.equal(read('scripts/main.lua'), lua)
   assert.deepEqual(
     (await verifyMemory(cwd, '', 'STORE_ASSERT_INSUFFICIENT', 1)).data.missingMarkers,
     ['STORE_ASSERT_INSUFFICIENT'],
@@ -578,7 +575,7 @@ export class Game {
       ({ path, contents }) => [path, basename(path) === 'stock.lua' ? original : contents] as const,
     ),
   )
-  mkdirSync(join(cwd, 'build-artifacts/scripts'), { recursive: true })
+  mkdirSync(join(cwd, 'scripts'), { recursive: true })
   try {
     for (const [path, contents] of outputs) writeFileSync(path, contents)
     const log = command(['verify', '--built', '--expect', 'PASS_dispatch', '--frames', '120'])
@@ -683,13 +680,13 @@ export class Game {
       .find((line) => line.startsWith('{"ok":'))!,
   )
   assert.equal(evidence.ok, true)
-  assert.equal(evidence.entry, 'build-artifacts/scripts/test/settings-debug.lua')
+  assert.equal(evidence.entry, 'test/settings-debug.lua')
   assert.equal(evidence.screenshotFrame, 40)
   assert.equal(evidence.screenshots.length, 1)
   const image = readFileSync(join(evidence.destination, evidence.screenshots[0]))
   assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [390, 844])
   assert.equal(read('.project/project.json'), project)
-  assert.equal(existsSync(join(cwd, 'build-artifacts/scripts/test')), false)
+  assert.equal(existsSync(join(cwd, 'scripts/test')), false)
   assert.equal(
     readdirSync(join(cwd, '.maker/verification')).some((name) => name.startsWith('case-')),
     false,

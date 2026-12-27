@@ -449,7 +449,7 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
         'junction',
       )
     for (const file of result.files) {
-      const path = join(root, relative(resolve(project, 'build-artifacts/scripts'), file.path))
+      const path = join(root, relative(resolve(project, 'scripts'), file.path))
       mkdirSync(dirname(path), { recursive: true })
       writeFileSync(path, file.contents)
       files.set(pathToFileURL(path).href, file.contents)

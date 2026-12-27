@@ -4,7 +4,7 @@
   "author": {
     "id": "1885270733"
   },
-  "entry": "build-artifacts/scripts/main.lua",
+  "entry": "main.lua",
   "version": "1.0.0",
   "taptap_publish": {
     "title": "青果贪吃蛇",

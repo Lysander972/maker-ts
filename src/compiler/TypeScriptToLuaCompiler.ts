@@ -71,7 +71,7 @@ export class TypeScriptToLuaCompiler {
       noEmit: false,
       noEmitOnError: true,
       rootDir: project.scenario === '' ? project.root : project.base,
-      outDir: resolve(project.target, 'scripts'),
+      outDir: project.scripts,
     }
     const host: ts.CompilerHost = project.luaHost(options)
     const program: ts.Program = ts.createProgram(
@@ -96,7 +96,7 @@ export class TypeScriptToLuaCompiler {
     const outputs: OutputPaths = new OutputPaths()
     for (const script of scripts) {
       const source: string = relative(project.base, script.fileName).split(sep).join('/')
-      const target: string = relative(project.target, getEmitPath(script.fileName, program))
+      const target: string = relative(project.base, getEmitPath(script.fileName, program))
         .split(sep)
         .join('/')
       outputs.add(source, target)
@@ -206,7 +206,7 @@ export class TypeScriptToLuaCompiler {
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
               const library: boolean =
                 Predicate.isUndefined(sources) &&
-                path === resolve(project.target, 'scripts/lualib_bundle.lua')
+                path === resolve(project.scripts, 'lualib_bundle.lua')
               if (
                 !library &&
                 sources?.some(
@@ -225,7 +225,7 @@ export class TypeScriptToLuaCompiler {
                 return
               }
               if (path.endsWith('.lua.map')) {
-                const script: string = relative(project.target, path.slice(0, -4))
+                const script: string = relative(project.base, path.slice(0, -4))
                   .split(sep)
                   .join('/')
                 sourceMaps.set(script, contents)

@@ -1,6 +1,6 @@
 import { chmodSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import type { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
+import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
 import { MakerFacts } from '../sdk/maker-facts.ts'
 
@@ -16,14 +16,15 @@ export class InitCommand {
   /** @throws {import('../compiler/AssetConfig.ts').AssetError} 初始配置或产物目录无效。 */
   public async run(): Promise<number> {
     const files: ReadonlyMap<string, string> = await this.scaffolder.create(MakerFacts.data)
-    for (const path of [...files.keys(), 'build-artifacts'])
-      if (existsSync(path)) {
+    for (const path of [...files.keys(), 'scripts', 'built-assets'])
+      if (path !== 'AGENTS.md' && existsSync(path)) {
         console.error('目标已存在 ' + path)
         return 1
       }
     for (const [path, content] of files) {
       mkdirSync(dirname(resolve(path)), { recursive: true })
-      writeFileSync(path, content)
+      if (path === 'AGENTS.md') ProjectScaffolder.updateGuide(resolve('.'), content)
+      else writeFileSync(path, content)
     }
     chmodSync(this.hook, 0o755)
     this.git.initialize()
@@ -32,8 +33,8 @@ export class InitCommand {
       'assets/sprites',
       'assets/video',
       'assets/audio',
-      'build-artifacts/scripts',
-      'build-artifacts/assets',
+      'scripts',
+      'built-assets',
     ])
       mkdirSync(dir, { recursive: true })
     return 0

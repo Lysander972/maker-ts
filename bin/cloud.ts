@@ -22,15 +22,14 @@ export async function previewArguments(project: {
   'entry@server'?: string
 }) {
   const { MakerConfiguration } = await import('../src/compiler/MakerConfiguration.ts')
-  const directory = MakerConfiguration.scripts
   return {
-    scriptsPath: directory.slice(0, -1),
-    ...(project.entry && { entry: project.entry.slice(directory.length) }),
+    scriptsPath: MakerConfiguration.scripts,
+    ...(project.entry && { entry: project.entry }),
     ...(project['entry@client'] && {
-      entry_client: project['entry@client'].slice(directory.length),
+      entry_client: project['entry@client'],
     }),
     ...(project['entry@server'] && {
-      entry_server: project['entry@server'].slice(directory.length),
+      entry_server: project['entry@server'],
     }),
   }
 }

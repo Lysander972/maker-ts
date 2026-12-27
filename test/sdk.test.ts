@@ -329,6 +329,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.maker/environment.ts',
     '.maker/test.ts',
     'requirements/index.rst',
+    'requirements/sources/game.rst',
+    'tools/architecture/model.c4',
     'requirements/ubproject.toml',
     'AGENTS.md',
     '.agents/skills/LICENSE',
@@ -434,7 +436,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   }
   for (const step of [
     '无需进入',
-    'maker-ts maker image generate',
+    'npm run maker -- image generate',
     'project.json',
     'settings.json',
     'resources.json',
@@ -451,17 +453,18 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '有效并行度',
     '只提交当前仓库，无需执行 `git push`',
     '要把改动同步到远端，需要提交并推送',
-    'npx --yes=false maker-ts --help',
-    'npx --yes=false maker-ts check',
-    'npx --yes=false maker-ts build',
+    'npm run help',
+    'npm run check',
+    'npm run build',
     'npm test',
     'npm run requirements:build',
-    'npm run requirements:audit',
+    'npm run requirements:check',
     '_build/requirements/local/graph/output/index.html',
-    'build-artifacts/',
-    'maker-ts init',
-    'maker-ts verify',
-    'maker-ts preview --mode both',
+    'built-assets/',
+    'scripts/',
+    'npm run init',
+    'npm run verify',
+    'npm run preview -- --mode both',
     '.maker/verification/<运行 ID>/',
     'maker-evidence.json',
     'screenshots',
@@ -469,11 +472,11 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'runtime.log',
     'typescript.log',
     '自动映射 Lua 堆栈',
-    'maker-ts build --reinit',
+    'npm run build -- --reinit',
     'time.GetTimeStep()',
     'UI.SetRoot',
   ])
-    assert.ok(guide.includes(step))
+    assert.ok(guide.includes(step), step)
   assert.equal(
     files.get('.maker/types/maker-ui.d.ts')!,
     SdkSource.read('templates/game/.maker/types/maker-ui.d.ts'),
@@ -515,10 +518,24 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.deepEqual(config.compilerOptions.types, [])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'])
   assert.deepEqual(Object.keys(manifest.scripts).sort(), [
+    'architecture',
+    'build',
+    'check',
+    'dev',
+    'doctor',
+    'help',
     'hooks:install',
+    'init',
+    'maker',
+    'preview',
     'requirements:audit',
     'requirements:build',
+    'requirements:check',
+    'submit',
+    'sync-sdk',
     'test',
+    'typecheck',
+    'verify',
   ])
   const native = '@lilysandros/eslint-plugin-native-methods'
   assert.equal(manifest.devDependencies[native], '0.1.1')
@@ -534,7 +551,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
   assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')
   const workflow = files.get('requirements/ubproject.toml')!
-  assert.ok(workflow.includes('[workflow]\naudit = "off"\nbdd = false'))
+  assert.ok(workflow.includes('[workflow]\naudit = "off"\nbdd = false\nrequire_anchors = true'))
   assert.equal(manifest.devDependencies['typescript-to-lua'], undefined)
   assert.equal(manifest.devDependencies.typescript, '6.0.2')
   for (const [filepath, text] of files) {
@@ -562,8 +579,8 @@ test('game skills resolve their references and use the TS workspace for each wor
     'maker-sdk-lookup': '.maker/types/api/',
     'taptap-maker-local': 'maker.json',
     'taptap-maker-dev-kit-guide': '.maker/types/',
-    'taptap-maker-plugin-lifecycle': 'maker-ts maker doctor',
-    'update-taptap-mcp': 'maker-ts maker doctor',
+    'taptap-maker-plugin-lifecycle': 'npm run doctor',
+    'update-taptap-mcp': 'npm run doctor',
     'maker-project-check': '.maker/asset-report.json',
     'maker-ui-workflow': 'UI.LoadJSON',
     'maker-ui-bbox-workflow': 'TSX',
@@ -589,8 +606,7 @@ test('game skills resolve their references and use the TS workspace for each wor
       'pnpm ',
       'npm install -g',
       'npm install maker-ts',
-      'npm run maker',
-      'npm run build -- --reinit',
+      'npx --yes=false maker-ts',
       'npm run import -- ',
       'maker.json.cli',
       'maker_status_lite',
@@ -627,7 +643,7 @@ test('Maker command declarations cover the embedded operations and help never di
     if (file !== 'AGENTS.md' && !(file.startsWith('.agents/skills/') && file.endsWith('.md')))
       continue
     // eslint-disable-next-line maker-test-regex/usage -- 提取 Markdown 里的命令名，排除选项和文件路径。
-    const names = text.matchAll(/maker-ts maker ([a-z][a-z-]*(?: [a-z][a-z-]*(?![a-z./]))*)/g)
+    const names = text.matchAll(/npm run maker -- ([a-z][a-z-]*(?: [a-z][a-z-]*(?![a-z./]))*)/g)
     for (const match of names) examples.add(match[1]!)
   }
   for (const example of examples) {
@@ -651,7 +667,7 @@ test('Maker command declarations cover the embedded operations and help never di
     .filter(Boolean)
   assert.deepEqual(actual.sort(), allowed.sort())
   for (const name of allowed)
-    assert.ok((await help(...name.split(' '), '--help')).includes('maker-ts maker ' + name))
+    assert.ok((await help(...name.split(' '), '--help')).includes('npm run maker -- ' + name))
   const video = await help('video', 'create', '--help')
   for (const phrase of ['明确要求', '1000 积分', '168 积分', '--confirmed', '120 秒'])
     assert.ok(video.includes(phrase), phrase)
@@ -683,7 +699,7 @@ test('Maker command declarations cover the embedded operations and help never di
   ]
   for (const name of services) {
     const usage = await help(...name.split(' '), '--help')
-    assert.ok(usage.startsWith('maker-ts maker ' + name))
+    assert.ok(usage.startsWith('npm run maker -- ' + name))
     assert.ok(usage.includes('操作指引') && usage.includes('避免重复请求'), name)
     const service = serviceTable.find((entry) => entry.name === name)!
     assert.ok(service.guide.length && service.guide.every((line) => usage.includes(line)), name)
@@ -1083,7 +1099,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
   )
   assert.ok(
     confirmed.summary.includes('店主') &&
-      confirmed.summary.includes('maker-ts maker dialogue --line') &&
+      confirmed.summary.includes('npm run maker -- dialogue --line') &&
       !confirmed.summary.includes('text_to_dialogue'),
   )
   const model = serviceTable.find((s) => s.name === 'model')!
@@ -1111,8 +1127,8 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
   assert.equal(failed.summary, 'HTTP 404')
   for (const path of [
     '../assets/a.png',
-    'build-artifacts/assets/a.png',
-    'assets/../build-artifacts/a.png',
+    'built-assets/a.png',
+    'assets/../built-assets/a.png',
     'assets/bad.meta',
   ])
     assert.throws(() =>
@@ -1142,7 +1158,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
   )
   assert.ok(
     rejected.summary.includes('本地提交已保留') &&
-      rejected.summary.includes('稍后重试 maker-ts maker submit。'),
+      rejected.summary.includes('稍后重试 npm run maker -- submit。'),
   )
   const ads = serviceTable.find((s) => s.name === 'ads')!
   const inactive = serviceReceipt(
@@ -1162,7 +1178,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
   assert.ok(
     inactive.summary.includes('https://ads') &&
       inactive.summary.includes('请先开通。') &&
-      inactive.summary.includes('完成后重试 maker-ts maker ads。'),
+      inactive.summary.includes('完成后重试 npm run maker -- ads。'),
   )
 })
 
@@ -1268,7 +1284,7 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
   assert.equal(await query(), 0)
   assert.equal(
     stdout.pop(),
-    '任务  007\n至少等待 120 秒再查询  maker-ts maker video query --task-id 007',
+    '任务  007\n至少等待 120 秒再查询  npm run maker -- video query --task-id 007',
   )
   service.mock.mockImplementationOnce(async () => ({
     content: [
@@ -1378,10 +1394,10 @@ test('启动和刷新按目标补装引擎，运行后才警告，安装失败�
   assert.deepEqual(events, [
     'install',
     'start',
-    '警告：本次运行前已自动执行 maker-ts maker runtime install --target desktop',
+    '警告：本次运行前已自动执行 npm run maker -- runtime install --target desktop',
     'install',
     'refresh',
-    '警告：本次运行前已自动执行 maker-ts maker runtime install --target web',
+    '警告：本次运行前已自动执行 npm run maker -- runtime install --target web',
     'start',
   ])
   ready.clear()
@@ -1437,8 +1453,8 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
   t.mock.method(lib, 'workspaceTool', async (tool: string, input: Record<string, unknown>) => {
     assert.equal(input.target_dir, project)
     assert.equal(input.build_trigger, 'explicit_remote_build')
-    assert.equal(input.scriptsPath, '.')
-    assert.equal(input.entry, 'build-artifacts/scripts/main.lua')
+    assert.equal(input.scriptsPath, 'scripts')
+    assert.equal(input.entry, 'main.lua')
     calls.push(tool)
     return { content: [{ text: 'receipt' }] }
   })
@@ -1509,10 +1525,7 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
     'check',
   ])
   assert.equal(preview.mock.calls.at(-1)!.arguments[1].update, true)
-  assert.equal(
-    (await invoke({ project: join(root, 'build-artifacts'), action: 'build' })).ok,
-    false,
-  )
+  assert.equal((await invoke({ project: join(root, 'scripts'), action: 'build' })).ok, false)
   assert.equal(
     (await invoke({ project, action: 'preview.start', signal: AbortSignal.abort() })).ok,
     false,
@@ -1618,20 +1631,20 @@ test('generated workspace uses the local CLI and selected Maker services', async
   )
   assert.ok(native[0]!.message.includes('node:fs.readFileSync'))
 
-  assert.ok(npm('npx-cli.js', '--yes=false', 'maker-ts', '--help').includes('maker-ts check'))
-  npm('npx-cli.js', '--yes=false', 'maker-ts', 'check')
+  assert.ok(npm('npm-cli.js', 'run', 'help').includes('maker-ts check'))
+  npm('npm-cli.js', 'run', 'check')
   npm('npm-cli.js', 'test')
   execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'build'], { cwd, windowsHide: true })
   AuthorWorkspace.assertCompiled(cwd)
 
-  const target = join(cwd, 'build-artifacts')
+  const target = cwd
   const put = (name: string, text: string) => {
     const file = join(cwd, name)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, text)
   }
   const manifest = JSON.parse(SdkSource.read(join(cwd, 'package.json')))
-  assert.equal(manifest.scripts.maker, undefined)
+  assert.equal(manifest.scripts.maker, 'maker-ts maker')
   assert.equal(manifest.devDependencies['@taptap/maker'], undefined)
   assert.equal(manifest.devDependencies['@modelcontextprotocol/sdk'], undefined)
   for (const name of ['project', 'settings', 'resources', 'i18n']) {
@@ -1644,7 +1657,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
       version: '1.0.0',
       project_id: 'sample',
       author: { id: 'author' },
-      entry: 'build-artifacts/scripts/main.lua',
+      entry: 'main.lua',
       assets: {
         cover_vertical: './_uploads/cover.jpg',
         promotional_image_url: 'https://example.org/banner.jpg',
@@ -1700,22 +1713,13 @@ test('generated workspace uses the local CLI and selected Maker services', async
   put('assets/data/readme.md', 'documentation')
   assert.ok(
     invoke(
-      [
-        'image',
-        'generate',
-        '--prompt',
-        'x',
-        '--size',
-        '32x32',
-        '--output',
-        'build-artifacts/assets/x.png',
-      ],
+      ['image', 'generate', '--prompt', 'x', '--size', '32x32', '--output', 'built-assets/x.png'],
       1,
     ).includes('assets/'),
   )
   const library = makerLibrary()
   put('assets/ui/source.png', 'source')
-  put('build-artifacts/assets/ui/source.png', 'stale')
+  put('built-assets/ui/source.png', 'stale')
   const data = 'data:image/png;base64,' + Buffer.from('source').toString('base64')
   for (const toolName of ['generate_image', 'edit_image', 'text_to_sound_effect']) {
     const field = toolName === 'edit_image' ? 'image' : 'reference_image'
@@ -1748,7 +1752,10 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.equal(reuse.image, data)
   assert.equal(SdkSource.read(image.absolutePath), 'source')
   assert.ok(existsSync(join(cwd, '.maker/assets/generated-assets.json')))
-  assert.equal(existsSync(join(target, image.localPath)), false)
+  assert.equal(
+    existsSync(join(target, 'built-assets', image.localPath.slice('assets/'.length))),
+    false,
+  )
   const payload = await library.prepareWorkspaceArgs({
     toolName: 'create_3d_asset',
     targetDir: cwd,
@@ -1814,31 +1821,31 @@ test('generated workspace uses the local CLI and selected Maker services', async
     'data/name.txt',
   ])
   const metadata = (file: string) => JSON.parse(SdkSource.read(join(target, file + '.meta')))
-  const asset = metadata('assets/data/name.txt')
+  const asset = metadata('built-assets/data/name.txt')
   assert.equal(asset.uuid.length, 24)
-  assert.equal(asset.config, metadata('assets/data/name.json').uuid)
-  assert.equal(metadata('assets/data/pair.txt').config, metadata('assets/data/pair.xml').uuid)
-  assert.equal(metadata('assets/ui/panel.ui.json').path_refs, true)
+  assert.equal(asset.config, metadata('built-assets/data/name.json').uuid)
+  assert.equal(
+    metadata('built-assets/data/pair.txt').config,
+    metadata('built-assets/data/pair.xml').uuid,
+  )
+  assert.equal(metadata('built-assets/ui/panel.ui.json').path_refs, true)
   assert.equal(metadata('scripts/main.lua').path_refs, true)
-  assert.equal(existsSync(join(target, 'assets/data/readme.md.meta')), false)
+  assert.equal(existsSync(join(target, 'built-assets/data/readme.md.meta')), false)
   assert.equal(existsSync(join(target, 'scripts/main.lua.map.meta')), false)
   assert.ok(
     !readdirSync(join(cwd, 'assets'), { recursive: true, encoding: 'utf8' }).some((p) =>
       p.endsWith('.meta'),
     ),
   )
-  put(
-    'build-artifacts/assets/data/name.txt.meta',
-    JSON.stringify({ uuid: asset.uuid, config: 'stale' }),
-  )
-  put('build-artifacts/assets/data/pair.xml.meta', '{')
-  put('build-artifacts/assets/ui/source.png.meta', '{"group":"ui"}')
+  put('built-assets/data/name.txt.meta', JSON.stringify({ uuid: asset.uuid, config: 'stale' }))
+  put('built-assets/data/pair.xml.meta', '{')
+  put('built-assets/ui/source.png.meta', '{"group":"ui"}')
   const git = (...args: string[]) =>
     execFileSync('git', ['-C', cwd, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
   const legacy = [
-    'build-artifacts/scripts/main.lua.map',
-    'build-artifacts/scripts/old/removed.lua.map',
-    'build-artifacts/scripts/old/removed.lua.map.meta',
+    'scripts/main.lua.map',
+    'scripts/old/removed.lua.map',
+    'scripts/old/removed.lua.map.meta',
   ]
   for (const file of legacy) put(file, '{}')
   git('add', '--all')
@@ -1846,10 +1853,13 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const corrected = build('build')
   assert.equal(corrected.status, 0, corrected.stderr)
   for (const file of legacy) assert.equal(existsSync(join(cwd, file)), false)
-  assert.deepEqual(metadata('assets/data/name.txt'), asset)
-  assert.equal(metadata('assets/data/pair.xml').uuid.length, 24)
-  assert.equal(metadata('assets/data/pair.txt').config, metadata('assets/data/pair.xml').uuid)
-  assert.equal(metadata('assets/ui/source.png').group, 'ui')
+  assert.deepEqual(metadata('built-assets/data/name.txt'), asset)
+  assert.equal(metadata('built-assets/data/pair.xml').uuid.length, 24)
+  assert.equal(
+    metadata('built-assets/data/pair.txt').config,
+    metadata('built-assets/data/pair.xml').uuid,
+  )
+  assert.equal(metadata('built-assets/ui/source.png').group, 'ui')
   assert.ok(!SdkSource.read(join(cwd, '.maker/types/maker-resources.d.ts')).includes('$meta'))
   // 使用本次构建的真实产物以及本地裸仓库验证分叉和拒推。
   const remote = join(cwd, '.tmp/remote.git')
@@ -1890,50 +1900,38 @@ test('generated workspace uses the local CLI and selected Maker services', async
     'assets/data/name.txt',
     '.project/project.json',
     'AGENTS.md',
-    'build-artifacts/scripts/main.lua',
+    'scripts/main.lua',
   ])
     assert.ok(git('-C', remote, 'show', 'main:' + file))
-  const script = JSON.parse(git('show', 'HEAD:build-artifacts/scripts/main.lua.meta'))
+  const script = JSON.parse(git('show', 'HEAD:scripts/main.lua.meta'))
   assert.equal(script.path_refs, true)
-  assert.equal(
-    JSON.parse(git('show', 'HEAD:build-artifacts/assets/ui/panel.ui.json.meta')).path_refs,
-    true,
-  )
+  assert.equal(JSON.parse(git('show', 'HEAD:built-assets/ui/panel.ui.json.meta')).path_refs, true)
   assert.equal(script.uuid.length, 24)
-  assert.equal(
-    JSON.parse(git('show', 'HEAD:build-artifacts/assets/data/name.txt.meta')).uuid,
-    asset.uuid,
-  )
-  assert.equal(
-    JSON.parse(git('show', 'HEAD:build-artifacts/assets/ui/source.png.meta')).uuid.length,
-    24,
-  )
-  put('build-artifacts/assets/data/name.txt.meta', JSON.stringify({ uuid: script.uuid }))
+  assert.equal(JSON.parse(git('show', 'HEAD:built-assets/data/name.txt.meta')).uuid, asset.uuid)
+  assert.equal(JSON.parse(git('show', 'HEAD:built-assets/ui/source.png.meta')).uuid.length, 24)
+  put('built-assets/data/name.txt.meta', JSON.stringify({ uuid: script.uuid }))
   const invalid = build('build')
   assert.equal(invalid.status, 1)
   assert.ok(invalid.stderr.includes('重复的资源 UUID'), invalid.stderr)
   assert.equal(head(), committed)
   assert.equal(git('diff', '--cached', '--name-only'), '')
-  put('build-artifacts/assets/data/name.txt.meta', JSON.stringify(asset, null, 2))
+  put('built-assets/data/name.txt.meta', JSON.stringify(asset, null, 2))
   const hook = join(remote, 'hooks/pre-receive')
   writeFileSync(hook, '#!/bin/sh\necho "Authentication failed" >&2\nexit 1\n', {
     mode: 0o755,
   })
-  put('build-artifacts/assets/data/name.txt', 'new')
+  put('built-assets/data/name.txt', 'new')
   const rejected = await submit()
   assert.equal(rejected.failure?.classification, 'auth', rejected.failure?.message)
   assert.ok(rejected.committed && !rejected.pushed)
   assert.notEqual(head(), committed)
   assert.equal(git('-C', remote, 'rev-parse', 'main'), committed)
-  assert.equal(git('show', 'HEAD:build-artifacts/assets/data/name.txt'), 'new')
-  assert.equal(
-    JSON.parse(git('show', 'HEAD:build-artifacts/scripts/main.lua.meta')).uuid,
-    script.uuid,
-  )
+  assert.equal(git('show', 'HEAD:built-assets/data/name.txt'), 'new')
+  assert.equal(JSON.parse(git('show', 'HEAD:scripts/main.lua.meta')).uuid, script.uuid)
   assert.ok(rejected.failure!.nextAction.includes('login'))
   writeFileSync(hook, '#!/bin/sh\nexit 0\n')
   const local = head()
-  const file = 'build-artifacts/assets/data/name.txt'
+  const file = 'built-assets/data/name.txt'
   put(file, 'remote')
   git('add', file)
   const competing = git(
@@ -2015,9 +2013,7 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
  * @need verification: verification-scaffold-complete
  */
 test('zero argument init creates one repository, checks game sources and regenerates from the migrated SDK', (t) => {
-  mkdirSync('.tmp', { recursive: true })
-  const cwd = mkdtempSync(resolve('.tmp/sdk-game-'))
-  t.after(() => AuthorWorkspace.close(cwd))
+  const cwd = AuthorWorkspace.create(t, 'sdk-game-')
   const run = (program: string, ...args: string[]) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
   run(process.execPath, resolve('bin/maker-ts.ts'), 'init')
@@ -2033,7 +2029,7 @@ test('zero argument init creates one repository, checks game sources and regener
       .sort(),
   )
   assert.equal(run('git', 'config', 'core.hooksPath'), '.githooks')
-  assert.equal(existsSync(join(cwd, 'build-artifacts/.git')), false)
+  assert.equal(existsSync(join(cwd, 'build-artifacts')), false)
   const graphOutput = join(cwd, '_build/requirements/local/graph/output')
   mkdirSync(graphOutput, { recursive: true })
   writeFileSync(join(graphOutput, 'needs.json'), '{}')
@@ -2066,7 +2062,7 @@ test('zero argument init creates one repository, checks game sources and regener
   AuthorWorkspace.assertWorkspace(cwd)
   run(process.execPath, resolve('bin/maker-ts.ts'), 'build')
   AuthorWorkspace.assertCompiled(cwd)
-  luaparse.parse(SdkSource.read(join(cwd, 'build-artifacts/scripts/main.lua')), {
+  luaparse.parse(SdkSource.read(join(cwd, 'scripts/main.lua')), {
     luaVersion: '5.3',
   })
   run('git', 'add', '.')
@@ -2166,7 +2162,7 @@ test('容器帮助与调用共用宿主工具名，切回本地仍校验 CLI 参
   assert.deepEqual(calls, ['generate_image'])
   assert.equal(await command.run(['help']), 0)
   const menu = output.pop()!
-  assert.ok(menu.includes('maker-ts maker submit'))
+  assert.ok(menu.includes('npm run maker -- submit'))
   assert.ok(!menu.includes('login') && !menu.includes('maker_build_current_directory'))
   for (const [args, message, expected] of [
     [['login'], '宿主', 1],
@@ -2204,18 +2200,17 @@ test('容器帮助与调用共用宿主工具名，切回本地仍校验 CLI 参
  * @need verification: verification-cloud-workflow
  */
 test('宿主构建参数保留单端和双端脚本相对路径', async () => {
-  const directory = MakerConfiguration.scripts
-  assert.deepEqual(await previewArguments({ entry: directory + 'main.lua' }), {
-    scriptsPath: 'build-artifacts/scripts',
+  assert.deepEqual(await previewArguments({ entry: 'main.lua' }), {
+    scriptsPath: 'scripts',
     entry: 'main.lua',
   })
   assert.deepEqual(
     await previewArguments({
-      'entry@client': directory + 'ui/start.lua',
-      'entry@server': directory + 'net/main.lua',
+      'entry@client': 'ui/start.lua',
+      'entry@server': 'net/main.lua',
     }),
     {
-      scriptsPath: 'build-artifacts/scripts',
+      scriptsPath: 'scripts',
       entry_client: 'ui/start.lua',
       entry_server: 'net/main.lua',
     },
@@ -2238,7 +2233,7 @@ test('云端构建与提交分离，回写入口保持可用，提交不需要�
   assert.equal(cloudWorkspace(root, 'win32'), false)
   const file = join(root, '.project/project.json')
   const project = JSON.parse(readFileSync(file, 'utf8'))
-  const entry = 'build-artifacts/scripts/main.lua'
+  const entry = 'main.lua'
   const urls = ['https://cdn.example.org/home.png']
   const publication = {
     taptap_publish: { description: '本地修改', gameplay_demo_video_id: 12 },
@@ -2249,7 +2244,7 @@ test('云端构建与提交分离，回写入口保持可用，提交不需要�
     },
   }
   writeFileSync(file, JSON.stringify({ ...project, ...publication, entry: 'main.lua' }))
-  new MakerConfiguration(root).writeChanges()
+  assert.equal(new MakerConfiguration(root).entries.get('entry'), 'main.ts')
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { ...project, ...publication, entry })
   git('init', '--quiet')
   git('config', 'user.name', 'Maker')

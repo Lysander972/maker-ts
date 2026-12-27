@@ -1,3 +1,4 @@
+import { workspaceRuntimeRoot, workspaceWebFiles } from '../bin/maker-web.ts'
 import assert from 'node:assert/strict'
 import {
   cpSync,
@@ -112,10 +113,10 @@ class EventProject {
   private constructor() {}
   public static reverse(root: string, file: string) {
     const project = new AuthorProject(join(root, 'tsconfig.json'))
-    const layout = file.slice('assets/ui/'.length)
+    const layout = file.slice('built-assets/ui/'.length)
     const refs = JSON.parse(readFileSync(join(root, '.maker/ui-references', layout), 'utf8'))
     return new UiTsxCompiler().importTsx(
-      readFileSync(join(root, 'build-artifacts', file), 'utf8'),
+      readFileSync(join(root, file), 'utf8'),
       project.root,
       layout,
       new Set<string>(refs),
@@ -147,7 +148,7 @@ class EventProject {
  */
 test('构建按完整输出清除失效文件，仅改写内容变化的产物', async (t) => {
   const { root, view, controller, build } = EventProject.create(t)
-  const target = join(root, 'build-artifacts')
+  const target = root
   const server = join(root, 'src/server.ts')
   const asset = join(root, 'assets/message.txt')
   mkdirSync(join(root, 'assets'), { recursive: true })
@@ -155,17 +156,26 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   writeFileSync(server, 'export const value = 1')
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
-  const expired = ['scripts/server.lua', 'assets/ui/form.ui.json']
+  const runtime = workspaceRuntimeRoot(root)
+  const web = workspaceWebFiles(root)
+  assert.equal(web.get('/game/assets%2Fmessage.txt'), join(root, 'built-assets/message.txt'))
+  assert.equal(web.get('/game/scripts%2Fmain.lua'), join(root, 'scripts/main.lua'))
+  assert.equal(readFileSync(join(runtime, 'assets/message.txt'), 'utf8'), 'abc')
+  assert.equal(
+    readFileSync(join(runtime, 'scripts/main.lua'), 'utf8'),
+    readFileSync(join(root, 'scripts/main.lua'), 'utf8'),
+  )
+  const expired = ['scripts/server.lua', 'built-assets/ui/form.ui.json']
   for (const file of expired) {
     assert.ok(existsSync(join(target, file)))
     writeFileSync(join(target, file + '.meta'), 'metadata')
   }
-  const stable = ['scripts/main.lua', 'assets/ui/form.ui.json', 'assets/message.txt']
+  const stable = ['scripts/main.lua', 'built-assets/ui/form.ui.json', 'built-assets/message.txt']
   const times = () => stable.map((file) => statSync(join(target, file)).mtimeMs)
   for (const file of stable) utimesSync(join(target, file), 100000, 100000)
   const before = times()
   writeFileSync(join(target, 'scripts/.luarc.json'), '{}')
-  writeFileSync(join(target, 'assets/message.txt.meta'), 'identity')
+  writeFileSync(join(target, 'built-assets/message.txt.meta'), 'identity')
   assert.equal(await build.run(['build']), 0)
   assert.deepEqual(times(), before)
   unlinkSync(server)
@@ -176,28 +186,30 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   assert.ok(existsSync(join(target, expired[0]!)))
   writeFileSync(controller, 'export const value = 2\n' + gameEntry)
   writeFileSync(asset, 'def')
-  writeFileSync(join(target, 'assets/orphan.png'), 'orphan')
+  writeFileSync(join(target, 'built-assets/orphan.png'), 'orphan')
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
   for (const file of expired) {
     assert.equal(existsSync(join(target, file)), false)
     assert.equal(existsSync(join(target, file + '.meta')), false)
   }
-  assert.equal(existsSync(join(target, 'assets/orphan.png')), false)
-  assert.equal(readFileSync(join(target, 'assets/message.txt'), 'utf8'), 'def')
-  assert.equal(readFileSync(join(target, 'assets/message.txt.meta'), 'utf8'), 'identity')
+  assert.equal(existsSync(join(target, 'built-assets/orphan.png')), false)
+  assert.equal(readFileSync(join(target, 'built-assets/message.txt'), 'utf8'), 'def')
+  assert.equal(readFileSync(join(target, 'built-assets/message.txt.meta'), 'utf8'), 'identity')
   assert.equal(readFileSync(join(target, 'scripts/.luarc.json'), 'utf8'), '{}')
-  writeFileSync(join(target, 'assets/message.txt'), 'xyz')
+  writeFileSync(join(target, 'built-assets/message.txt'), 'xyz')
+  assert.equal(readFileSync(join(runtime, 'assets/message.txt'), 'utf8'), 'xyz')
+  assert.equal(readFileSync(asset, 'utf8'), 'def')
   assert.equal(await build.run(['build']), 0)
-  assert.equal(readFileSync(join(target, 'assets/message.txt'), 'utf8'), 'def')
+  assert.equal(readFileSync(join(target, 'built-assets/message.txt'), 'utf8'), 'def')
 })
 
 test('TSX event references survive in-memory conversion and remain static in Lua', async (t) => {
   const { root, view, build } = EventProject.create(t)
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
-  const file = 'assets/ui/form.ui.json'
-  const output = join(root, 'build-artifacts', file)
+  const file = 'built-assets/ui/form.ui.json'
+  const output = join(root, file)
   const layout = readFileSync(output, 'utf8')
   const json = JSON.parse(layout)
   assert.equal(json.onPointerDown, '$point')
@@ -207,7 +219,7 @@ test('TSX event references survive in-memory conversion and remain static in Lua
   ])
   assert.equal(json.children[5].action.onClick, '$accept')
   assert.equal(json.children[6].items[0].onClick, '$open')
-  const scripts = join(root, 'build-artifacts/scripts')
+  const scripts = join(root, 'scripts')
   const lua = readFileSync(join(scripts, 'main.lua'), 'utf8')
   const loads: luaparse.CallExpression[] = []
   const assertions: luaparse.CallExpression[] = []
@@ -319,7 +331,7 @@ export class Game {
   )
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
-  const lua = readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8')
+  const lua = readFileSync(join(root, 'scripts/main.lua'), 'utf8')
   const params: string[] = []
   const calls = new Map<string, luaparse.CallExpression>()
   const receivers = new Map<string, Set<string>>()
@@ -417,7 +429,7 @@ export class Game {
     ),
   )
   assert.equal(await build.run(['build']), 1)
-  assert.equal(existsSync(join(root, 'build-artifacts/scripts/main.lua')), false)
+  assert.equal(existsSync(join(root, 'scripts/main.lua')), false)
 })
 
 /**
@@ -429,7 +441,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   mkdirSync(join(root, 'config'))
   const config = join(root, 'config/assets.ts')
   const input = join(root, 'assets')
-  const output = join(root, 'build-artifacts/assets')
+  const output = join(root, 'built-assets')
   const cache = join(root, '.maker/asset-cache')
   const write = (path: string, content: Parameters<typeof writeFileSync>[1]) => {
     mkdirSync(join(input, path, '..'), { recursive: true })
@@ -484,9 +496,9 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(await build.run(['typecheck']), 0)
   assert.equal(existsSync(cache), false)
   assert.equal(await build.run(['build']), 0)
-  const lua = () => readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8')
-  const layout = 'assets/ui/form.ui.json'
-  const ui = () => JSON.parse(readFileSync(join(root, 'build-artifacts', layout), 'utf8'))
+  const lua = () => readFileSync(join(root, 'scripts/main.lua'), 'utf8')
+  const layout = 'built-assets/ui/form.ui.json'
+  const ui = () => JSON.parse(readFileSync(join(root, layout), 'utf8'))
   assert.ok(lua().includes('home.webp'))
   assert.equal(ui().backgroundImage, 'icon.png')
   assert.equal(ui().children[0].text, 'icon.png')
@@ -501,7 +513,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     'dynamic/audio.ogg',
   ])
     assert.deepEqual(read(f), readFileSync(join(input, f)))
-  const submission = join(root, 'build-artifacts/assets/submission')
+  const submission = join(root, 'built-assets/submission')
   assert.deepEqual(readFileSync(join(submission, 'images/home.png')), image)
   assert.equal(existsSync(join(submission, 'draft.png')), false)
   assert.equal(existsSync(join(output, 'orphan.png')), false)
@@ -620,11 +632,11 @@ ${gameEntry}`,
   )
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
-  const output = join(root, 'build-artifacts')
-  const layout = 'assets/ui/form.ui.json'
+  const output = root
+  const layout = 'built-assets/ui/form.ui.json'
   const json = JSON.parse(readFileSync(join(output, layout), 'utf8'))
   assert.equal(json.backgroundImage, 'icons/2-背景.png')
-  assert.equal(existsSync(join(output, 'assets/background.png')), false)
+  assert.equal(existsSync(join(output, 'built-assets/background.png')), false)
   assert.deepEqual(json.children[0], {
     type: 'Button',
     id: 'buy',
@@ -635,7 +647,7 @@ ${gameEntry}`,
     text: 'icons/buy.png',
   })
   for (const name of ['icons/2-背景.png', 'icons/buy.png'])
-    assert.deepEqual(readFileSync(join(output, 'assets', name)), image)
+    assert.deepEqual(readFileSync(join(output, 'built-assets', name)), image)
   const values: string[] = []
   const parameters: string[][] = []
   luaparse.parse(readFileSync(join(output, 'scripts/main.lua')).toString('latin1'), {
@@ -686,7 +698,7 @@ ${gameEntry}`,
 test('file and directory members remain distinct across replacement and incremental builds', async (t) => {
   const { root, controller, view, build } = EventProject.create(t)
   const input = join(root, 'assets')
-  const output = join(root, 'build-artifacts/assets')
+  const output = join(root, 'built-assets')
   const index = () =>
     JSON.parse(readFileSync(join(root, '.maker/types/maker-registry.json'), 'utf8')).members
   mkdirSync(input)
@@ -745,7 +757,7 @@ test('file and directory members remain distinct across replacement and incremen
   assert.equal(index().金币图标_png$, '金币图标_png')
   assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
   assert.equal(readFileSync(join(target, '图标/小.png'), 'utf8'), 'small')
-  const restored = EventProject.reverse(root, 'assets/ui/form.ui.json')
+  const restored = EventProject.reverse(root, 'built-assets/ui/form.ui.json')
   assert.ok(restored.includes('assets.金币图标$$2e_png.图标.小$png'))
   rmSync(file, { recursive: true })
   writeFileSync(file, 'restored')
@@ -771,8 +783,8 @@ test('output conflicts name both inputs, explain the collision and preserve earl
   const errors = t.mock.method(console, 'error', () => {})
   const ui = join(root, 'assets/ui')
   mkdirSync(ui, { recursive: true })
-  const prior = join(root, 'build-artifacts/assets/ui/form.ui.json')
-  mkdirSync(join(root, 'build-artifacts/assets/ui'), { recursive: true })
+  const prior = join(root, 'built-assets/ui/form.ui.json')
+  mkdirSync(join(root, 'built-assets/ui'), { recursive: true })
   writeFileSync(prior, 'previous')
   for (const [name, reason] of [
     ['form.ui.json', '目标路径相同'],
@@ -791,7 +803,7 @@ test('output conflicts name both inputs, explain the collision and preserve earl
       reason,
       'src/form.tsx',
       'assets/ui/' + name,
-      'build-artifacts/assets/ui/form.ui.json',
+      'built-assets/ui/form.ui.json',
       '重命名',
       '更新引用',
     ])
@@ -803,7 +815,7 @@ test('output conflicts name both inputs, explain the collision and preserve earl
       assert.deepEqual(call.arguments, ['MKOUTPUT ' + diagnostic.message])
     assert.equal(readFileSync(prior, 'utf8'), 'previous')
     assert.equal(readFileSync(file, 'utf8'), 'resource')
-    assert.equal(existsSync(join(root, 'build-artifacts/scripts/main.lua')), false)
+    assert.equal(existsSync(join(root, 'scripts/main.lua')), false)
     rmSync(join(ui, name.split('/')[0]!), { recursive: true })
   }
   writeFileSync(join(ui, 'other.ui.json'), 'reserved')
@@ -813,10 +825,7 @@ test('output conflicts name both inputs, explain the collision and preserve earl
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(JSON.parse(readFileSync(prior, 'utf8')).type, 'Panel')
-  assert.equal(
-    readFileSync(join(root, 'build-artifacts/assets/ui/form-data.json'), 'utf8'),
-    'resource',
-  )
+  assert.equal(readFileSync(join(root, 'built-assets/ui/form-data.json'), 'utf8'), 'resource')
 })
 
 test('Unicode-equivalent outputs and Lua module names cannot alias another source', async (t) => {
@@ -841,7 +850,7 @@ test('Unicode-equivalent outputs and Lua module names cannot alias another sourc
     writeFileSync(join(root, 'src', name + '.ts'), 'export const key = 1')
   assert.equal(await build.run(['build']), 1)
   const lua = String(log.mock.calls[1]!.arguments[0])
-  for (const part of ['src/a.b.ts', 'src/a_b.ts', 'build-artifacts/scripts/a_b.lua', '重命名'])
+  for (const part of ['src/a.b.ts', 'src/a_b.ts', 'scripts/a_b.lua', '重命名'])
     assert.ok(lua.includes(part), lua)
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
@@ -1126,7 +1135,7 @@ test('editor completes both sides, infers callback types and renames the same ev
  * @need verification: verification-build-artifact-agents
  * @need verification: verification-maker-workspace-commands
  */
-test('游戏仓库约束未引用的文件、脚本入口和打包目录，构建写回 entry', async (t) => {
+test('游戏仓库约束未引用的文件、脚本入口和打包目录，构建保留配置原文', async (t) => {
   const { root, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
   mkdirSync(join(root, '.maker-ts/node_modules'), { recursive: true })
@@ -1141,11 +1150,9 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   writeFileSync(join(root, 'tsconfig.node.base.json'), '{}')
   mkdirSync(join(root, 'coverage'), { recursive: true })
   writeFileSync(join(root, 'coverage/coverage-final.json'), '{}')
-  mkdirSync(join(root, 'build-artifacts/assets/ui'), { recursive: true })
-  writeFileSync(join(root, 'build-artifacts/assets/ui/form.ui.json'), '{}')
-  writeFileSync(join(root, 'build-artifacts/assets/icon.png'), '')
-  mkdirSync(join(root, 'build-artifacts/scripts'), { recursive: true })
-  writeFileSync(join(root, 'build-artifacts/scripts/.luarc.json'), '{}')
+  mkdirSync(join(root, 'built-assets/ui'), { recursive: true })
+  writeFileSync(join(root, 'built-assets/ui/form.ui.json'), '{}')
+  writeFileSync(join(root, 'built-assets/icon.png'), '')
   const project = join(root, '.project/project.json')
   const settings = join(root, '.project/settings.json')
   for (const [path, expected] of [
@@ -1160,48 +1167,41 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
     assert.ok(issue.message.includes(expected))
     unlinkSync(join(root, path))
   }
-  const custom = '{"version":"1.0.0", "entry":"build-artifacts/scripts/start.lua"}\n'
+  const custom = '{"version":"1.0.0", "entry":"main.lua"}\n'
   const original = readFileSync(settings, 'utf8')
   for (const key of ['entry', 'entry@client', 'entry@server']) {
-    for (const entry of [
-      '../main.lua',
-      'build-artifacts/scripts/../outside.lua',
-      'build-artifacts/assets/main.lua',
-    ]) {
+    for (const entry of ['../main.lua', 'scripts/../outside.lua', '/main.lua']) {
       writeFileSync(project, JSON.stringify({ ...JSON.parse(custom), [key]: entry }))
       assert.equal(build.read().projection[0]?.file, '.project/project.json')
     }
   }
   writeFileSync(project, custom)
-  writeFileSync(settings, original.replace('../build-artifacts/assets', '../assets'))
-  assert.equal(build.read().projection.length, 0)
+  const invalid = original.replace('../built-assets', '../assets')
+  writeFileSync(settings, invalid)
+  assert.equal(build.read().projection[0]?.file, '.project/settings.json')
+  assert.equal(await build.run(['build']), 1)
+  assert.equal(readFileSync(settings, 'utf8'), invalid)
+  writeFileSync(settings, original)
   assert.equal(await build.run(['build']), 0)
-  assert.equal(JSON.parse(readFileSync(project, 'utf8')).entry, 'build-artifacts/scripts/main.lua')
-  assert.deepEqual(JSON.parse(readFileSync(settings, 'utf8')).build.asset_dirs, [
-    '../build-artifacts/assets',
-    '../build-artifacts/scripts',
-  ])
+  assert.equal(readFileSync(project, 'utf8'), custom)
   const widgetTypes = join(root, '.maker/types/maker-ui.d.ts')
   writeFileSync(widgetTypes, readFileSync(widgetTypes, 'utf8').replace('IsVisible(): boolean', ''))
   writeFileSync(
     join(root, 'src/main.ts'),
     main + '\n' + gameEntry + '\nexport const visible = page.GetRoot().IsVisible()\n',
   )
-  const aligned = readFileSync(project, 'utf8')
-  writeFileSync(project, JSON.stringify({ version: '1.0.0', entry: 'main.lua' }))
   const config = JSON.parse(original)
-  config.build['asset_dirs@web'] = ['../assets']
-  writeFileSync(settings, JSON.stringify(config))
+  config.build['asset_dirs@web'] = ['../scripts', '../built-assets']
+  const settingsText = JSON.stringify(config)
+  writeFileSync(settings, settingsText)
   assert.equal(await build.run(['typecheck']), 0)
-  assert.equal(JSON.parse(readFileSync(project, 'utf8')).entry, 'main.lua')
   assert.equal(await build.run(['build']), 0)
-  assert.equal(readFileSync(project, 'utf8'), aligned)
-  const updated = JSON.parse(readFileSync(settings, 'utf8')).build
-  assert.deepEqual(updated['asset_dirs@web'], updated.asset_dirs)
-  const chunk = luaparse.parse(
-    readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8'),
-    { luaVersion: '5.3' },
-  )
+  assert.equal(readFileSync(project, 'utf8'), custom)
+  assert.equal(readFileSync(settings, 'utf8'), settingsText)
+  assert.equal(existsSync(join(root, 'build-artifacts')), false)
+  const chunk = luaparse.parse(readFileSync(join(root, 'scripts/main.lua'), 'utf8'), {
+    luaVersion: '5.3',
+  })
   assert.ok(
     chunk.body.some(
       (node) =>
@@ -1210,6 +1210,5 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
         node.identifier.name === 'Start',
     ),
   )
-  assert.equal(existsSync(join(root, 'build-artifacts/.project')), false)
   AuthorWorkspace.assertCompiled(root)
 })

@@ -94,7 +94,7 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
   const previous = process.cwd()
   try {
     mkdirSync(join(root, 'src'), { recursive: true })
-    mkdirSync(join(root, 'build-artifacts'), { recursive: true })
+    mkdirSync(join(root, 'scripts'), { recursive: true })
     writeFileSync(
       join(root, 'tsconfig.json'),
       JSON.stringify({
@@ -106,16 +106,14 @@ test('build writes mapped UI and ignores the entire Maker project subtree', asyn
     writeFileSync(join(root, 'src', 'shop.tsx'), 'export default <Panel id="shop" />')
     cpSync('templates/game/.maker/types/ui', join(root, 'ui'), { recursive: true })
     writeFileSync(join(root, 'ui.d.ts'), readFileSync('templates/game/.maker/types/maker-ui.d.ts'))
-    writeFileSync(join(root, 'build-artifacts', 'broken.ts'), 'this is invalid TypeScript !!!')
-    writeFileSync(join(root, 'build-artifacts', 'broken.tsx'), '<Invalid>')
+    writeFileSync(join(root, 'scripts', 'broken.ts'), 'this is invalid TypeScript !!!')
+    writeFileSync(join(root, 'scripts', 'broken.tsx'), '<Invalid>')
     process.chdir(root)
     AuthorWorkspace.assertWorkspace(root)
     assert.equal(await Main.run(['build']), 0)
     AuthorWorkspace.assertCompiled(root)
     assert.deepEqual(
-      JSON.parse(
-        readFileSync(join(root, 'build-artifacts', 'assets', 'ui', 'shop.ui.json'), 'utf8'),
-      ),
+      JSON.parse(readFileSync(join(root, 'built-assets', 'ui', 'shop.ui.json'), 'utf8')),
       { type: 'Panel', id: 'shop' },
     )
   } finally {
@@ -161,7 +159,7 @@ test('Maker binds in process, preserves existing guides and never installs agent
       join(target, '.project/project.json'),
       JSON.stringify({
         version: '1.0.0',
-        entry: 'build-artifacts/scripts/main.lua',
+        entry: 'main.lua',
         project_id: 'm_shop',
         author: { id: 'shop-owner' },
       }),
@@ -196,7 +194,29 @@ test('Maker binds in process, preserves existing guides and never installs agent
     JSON.parse(readFileSync(join(target, '.project/project.json'), 'utf8')).project_id,
     'm_shop',
   )
-  assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), 'my instructions')
+  const guide = join(target, 'AGENTS.md')
+  const template = readFileSync(join(previous, 'templates/game/AGENTS.md'), 'utf8').replaceAll(
+    '\r\n',
+    '\n',
+  )
+  assert.equal(readFileSync(guide, 'utf8').replaceAll('\r\n', '\n'), 'my instructions\n' + template)
+  const start = '<!-- maker-ts:begin -->'
+  const end = '<!-- maker-ts:end -->'
+  const prefix = 'author\r\n'
+  const suffix = '\r\nkeep this'
+  writeFileSync(guide, prefix + start + '\nold\n' + end + suffix)
+  await init.run([])
+  assert.equal(readFileSync(guide, 'utf8'), prefix + template.trimEnd() + suffix)
+  for (const partial of [
+    start + '\nunfinished',
+    'missing start\n' + end,
+    '文中举例 ' + start + ' 和 ' + end,
+  ]) {
+    writeFileSync(guide, partial)
+    await init.run([])
+    await init.run([])
+    assert.equal(readFileSync(guide, 'utf8').replaceAll('\r\n', '\n'), partial + '\n' + template)
+  }
   for (const name of [
     '.installer',
     '.agents',
@@ -253,10 +273,10 @@ export class Game {static start():void{}}`,
     assert.equal(await Main.run(['build']), 0)
     AuthorWorkspace.assertCompiled(root)
     assert.equal(
-      JSON.parse(readFileSync('build-artifacts/assets/ui/shop.ui.json', 'utf8')).backgroundImage,
+      JSON.parse(readFileSync('built-assets/ui/shop.ui.json', 'utf8')).backgroundImage,
       'image/coin.png',
     )
-    const lua = readFileSync('build-artifacts/scripts/main.lua', 'utf8')
+    const lua = readFileSync('scripts/main.lua', 'utf8')
     const tree = luaparse.parse(lua, { luaVersion: '5.3', encodingMode: 'x-user-defined' })
     const call = tree.body[1]
     assert.ok(call?.type === 'CallStatement' && call.expression.type === 'CallExpression')
@@ -280,7 +300,7 @@ export class Game {static start():void{}}`,
     const image = binding.init[0]
     assert.equal(image?.type, 'StringLiteral')
     assert.equal(image.value, 'image/coin.png')
-    assert.deepEqual(readFileSync('build-artifacts/assets/image/coin.png'), bytes)
+    assert.deepEqual(readFileSync('built-assets/image/coin.png'), bytes)
     assert.deepEqual(
       JSON.parse(readFileSync(join(root, '.project/resources.json'), 'utf8')).preload_groups,
       ['default'],

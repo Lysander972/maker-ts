@@ -17,7 +17,7 @@
   "build": {
     "generate_fs_path": true,
     "output_dir": "../dist",
-    "asset_dirs": ["../build-artifacts/assets", "../build-artifacts/scripts"],
+    "asset_dirs": ["../built-assets", "../scripts"],
     "asset_ignores": []
   }
 }

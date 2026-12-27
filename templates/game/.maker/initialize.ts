@@ -7,6 +7,7 @@ import {
   copyFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { ProjectScaffolder } from '../../../src/workspace/ProjectScaffolder.ts'
 import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { resolve } from 'node:path'
 import { z } from 'zod'
@@ -47,8 +48,8 @@ export class MakerProject {
     if (!existsSync(resolve(root, 'maker.json')) || !existsSync(project))
       throw new Error(
         existsSync(resolve(root, 'maker.json'))
-          ? '在 TS 游戏工作区根目录运行 maker-ts init 恢复绑定'
-          : '在 TS 游戏工作区根目录运行 maker-ts init --app-id ID 绑定项目',
+          ? '在 TS 游戏工作区根目录运行 npm run init 恢复绑定'
+          : '在 TS 游戏工作区根目录运行 npm run init -- --app-id ID 绑定项目',
       )
     const appId = this.appId(root)
     const id = this.bindingId(root)
@@ -76,13 +77,7 @@ export class MakerProject {
       writeFileSync(file, JSON.stringify(current, null, 2) + '\n')
   }
   public static initialize(root: string, fetched: boolean): void {
-    for (const folder of [
-      '.project',
-      '.maker/schemas',
-      'build-artifacts',
-      'build-artifacts/assets',
-      'build-artifacts/scripts',
-    ]) {
+    for (const folder of ['.project', '.maker/schemas', 'built-assets', 'scripts']) {
       const dir = resolve(root, folder)
       if (existsSync(dir) && lstatSync(dir).isSymbolicLink())
         throw new Error('初始化目录不能是链接 ' + dir)
@@ -98,6 +93,10 @@ export class MakerProject {
         else if (lstatSync(file).isSymbolicLink()) throw new Error('配置文件不能是链接 ' + file)
       }
     }
+    ProjectScaffolder.updateGuide(
+      root,
+      readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n'),
+    )
     if (fetched && existsSync(resolve(root, '.git'))) {
       const git = (...args: string[]) =>
         execFileSync('git', ['-C', root, ...args], { windowsHide: true, encoding: 'utf8' })
@@ -129,7 +128,7 @@ export class MakerInitializer {
     const target = MakerProject.target()
     if (cloudWorkspace(target)) {
       if (selection.length) {
-        console.error('容器使用宿主当前项目，运行 maker-ts init 补齐工作区文件。')
+        console.error('容器使用宿主当前项目，运行 npm run init 补齐工作区文件。')
         return 2
       }
       MakerProject.initialize(target, false)

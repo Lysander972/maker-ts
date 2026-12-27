@@ -23,7 +23,8 @@ export class AuthorProject {
   /**
    * @need implementation: impl-case-run
    */
-  public readonly target: string
+  public readonly scripts: string
+  public readonly builtAssets: string
   public readonly base: string
   public readonly virtualSources: Map<string, ts.SourceFile> = new Map()
   public readonly entry: string
@@ -52,7 +53,8 @@ export class AuthorProject {
   ) {
     const base: string = dirname(resolve(configFile))
     this.base = base
-    this.target = resolve(base, 'build-artifacts')
+    this.scripts = resolve(base, 'scripts')
+    this.builtAssets = resolve(base, 'built-assets')
     const source: ts.JsonSourceFile = ts.readJsonConfigFile(
       resolve(configFile),
       this.system.readFile.bind(this.system),
@@ -71,7 +73,8 @@ export class AuthorProject {
               ...(Option.isNone(Option.fromUndefinedOr(excludes))
                 ? ['node_modules', 'bower_components', 'jspm_packages']
                 : Option.getOrThrow(Option.fromUndefinedOr(excludes))),
-              this.target,
+              this.scripts,
+              this.builtAssets,
             ],
             includes,
             depth,
@@ -105,11 +108,9 @@ export class AuthorProject {
       const file: string = dir + entry.name
       if (entry.isDirectory()) {
         if (
-          ['node_modules', 'bower_components', 'jspm_packages', '.git', 'build-artifacts'].includes(
-            entry.name,
-          ) ||
+          ['node_modules', 'bower_components', 'jspm_packages', '.git'].includes(entry.name) ||
           (entry.name.startsWith('.') && file !== '.project') ||
-          ['_build', 'docs', 'dist', 'logs', 'coverage'].includes(file)
+          ['scripts', 'built-assets', '_build', 'docs', 'dist', 'logs', 'coverage'].includes(file)
         )
           continue
         this.checkDirectory(file + '/')
@@ -162,9 +163,12 @@ export class AuthorProject {
       .split(' ')
       .map((ext: string): string => '.' + ext),
   )
+  public isOutput(file: string): boolean {
+    return !this.outside(this.scripts, file) || !this.outside(this.builtAssets, file)
+  }
   public inputs(ui: boolean): string[] {
     return this.config.fileNames.filter(
-      (file: string): boolean => file.endsWith('.tsx') === ui && this.outside(this.target, file),
+      (file: string): boolean => file.endsWith('.tsx') === ui && !this.isOutput(file),
     )
   }
   public uiResource(file: string): string {
@@ -172,8 +176,7 @@ export class AuthorProject {
   }
   public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
     const host: ts.CompilerHost = ts.createCompilerHost(options, true)
-    const allowed: (file: string) => boolean = (file: string): boolean =>
-      this.outside(this.target, file)
+    const allowed: (file: string) => boolean = (file: string): boolean => !this.isOutput(file)
     return {
       ...host,
       fileExists: (file: string): boolean =>

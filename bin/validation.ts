@@ -12,7 +12,7 @@ import { createInterface } from 'node:readline'
 import { pipeline } from 'node:stream/promises'
 import { buffer } from 'node:stream/consumers'
 import { assessReport, reportSchema, type RuntimeOptions } from './runtime-options.ts'
-import { missingValidationResources } from './maker-web.ts'
+import { runtimePath, missingValidationResources } from './maker-web.ts'
 
 import { z } from 'zod'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
@@ -70,16 +70,12 @@ function engineFiles(runtime: string) {
 function fingerprints(files: ReadonlyMap<string, Uint8Array>, tests: readonly string[]) {
   const hash = createHash('sha256')
   let localBytes = 0
-  for (const group of ['scripts/', 'assets/', '.project/']) {
+  for (const group of ['scripts/', 'built-assets/', '.project/']) {
     for (const key of [...files.keys()]
       .filter((file) => file.startsWith(group) && !file.endsWith('.meta'))
       .sort()) {
       const bytes = files.get(key)!
-      hash
-        .update(join('/', group === '.project/' ? '' : 'build-artifacts', key))
-        .update('\0')
-        .update(bytes)
-        .update('\0')
+      hash.update(join('/', key)).update('\0').update(bytes).update('\0')
       if (group !== '.project/' && !key.endsWith('.map')) localBytes += bytes.byteLength
     }
   }
@@ -96,9 +92,9 @@ function readArtifacts() {
   const files = new Map<string, Uint8Array>()
   const config = new MakerConfiguration(process.cwd())
   for (const [name, text] of config.documents) files.set('.project/' + name, Buffer.from(text))
-  for (const dir of ['scripts', 'assets']) {
-    const root = resolve('build-artifacts', dir)
-    if (dir === 'assets' && !existsSync(root)) continue
+  for (const dir of ['scripts', 'built-assets']) {
+    const root = resolve(dir)
+    if (dir === 'built-assets' && !existsSync(root)) continue
     for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
       if (!file.isFile() || file.name.endsWith('.meta')) continue
       const path = join(file.parentPath, file.name)
@@ -107,7 +103,7 @@ function readArtifacts() {
   }
   for (const source of config.entries.values()) {
     const entry = 'scripts/' + source.slice(0, -3) + '.lua'
-    if (!files.has(entry)) throw new Error('缺少已编译入口 build-artifacts/' + entry)
+    if (!files.has(entry)) throw new Error('缺少已编译入口 ' + entry)
   }
   return { files, tests: [] }
 }
@@ -152,8 +148,8 @@ async function executeValidation(
   const project = JSON.parse(new TextDecoder().decode(files.get('.project/project.json')))
   const entry = config.name
     ? 'test/' + config.name + '.lua'
-    : (project['entry@client'] || project.entry).slice('build-artifacts/scripts/'.length)
-  const stack = new RuntimeStack(resolve('build-artifacts'), build)
+    : project['entry@client'] || project.entry
+  const stack = new RuntimeStack(resolve('.'), build)
   const fingerprint = fingerprints(files, tests)
   const pending = new Set(config.expected)
   const errors: string[] = []
@@ -161,10 +157,7 @@ async function executeValidation(
   const payload = JSON.stringify({
     engine,
     entry,
-    files: [...files].map(([key, data]) => [
-      key.startsWith('.project/') ? key : 'build-artifacts/' + key,
-      data.byteLength,
-    ]),
+    files: [...files].map(([key, data]) => [runtimePath(key), data.byteLength]),
     width,
     height,
     frames: config.frames,
