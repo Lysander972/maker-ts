@@ -99,7 +99,7 @@ export class BonusCounter extends Counter {
 /**
  * @need verification: verification-typescript-lua-translation
  */
-test('编译时确定继承方法，按需生成祖先集合和数组区间复制', (t) => {
+test('跨模块继承方法保留接收者，按需生成子树区间和数组区间复制', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-dispatch-'))
   t.after(() => AuthorWorkspace.close(root))
   const config = CompilerProject.configure(root)
@@ -134,13 +134,17 @@ export class Game {
   assert.ok(entry.includes('Leaf.prototype.twice = Mid.prototype.twice'), entry)
   assert.ok(entry.includes('Leaf.prototype.____constructor = Mid.prototype.____constructor'), entry)
   assert.ok(entry.includes('leaf:read()'), entry)
+  assert.ok(entry.includes('leaf:twice()'), entry)
   const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
   luaparse.parse(library, { luaVersion: '5.3' })
   assert.ok(!library.includes('next, base.prototype'))
-  assert.ok(library.includes('____ancestors[target] = bases'))
+  assert.ok(library.includes('____ranges[c] = (last << 32) | first end'))
+  assert.ok(!library.includes('____ancestors'))
   assert.ok(!library.includes('classTbl[Symbol.hasInstance]'))
-  assert.ok(!library.includes('luaClass.____super'))
-  assert.ok(library.includes('bases[classTbl] == true'))
+  assert.ok(library.includes('((target >> 32) - id)'))
+  assert.ok(entry.includes('__TS__Class(2, 3)'), entry)
+  assert.ok(entry.includes('__TS__Class(3, 3)'), entry)
+  assert.ok(entry.includes('Base, 1, 3)'), entry)
   assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
   assert.ok(library.includes('table.move(self, 1, #self, numItemsToInsert + 1)'))
   assert.ok(library.includes('table.move(item, 1, count, len + 1, result)'))

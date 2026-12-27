@@ -2,19 +2,23 @@ import { Option, Predicate } from 'effect'
 import { DispatchPlan, StaticDispatch } from 'static-oop-for-aot'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
+import { LuaClassRanges } from './LuaClassRanges.ts'
 
 /**
  * @need implementation: impl-typescript-lua-translation
  * @need implementation: impl-static-dispatch-optimization
+ * @need implementation: impl-aot-class-calls
  */
 export class LuaDispatch implements lua.Plugin {
   private readonly plan: DispatchPlan
+  private readonly ranges: LuaClassRanges
 
   public constructor(
     private readonly checker: ts.TypeChecker,
     scripts: readonly ts.SourceFile[],
   ) {
     this.plan = new DispatchPlan(checker, scripts)
+    this.ranges = new LuaClassRanges(checker, scripts)
   }
 
   public static diagnostics(
@@ -40,29 +44,39 @@ export class LuaDispatch implements lua.Plugin {
     return errors
   }
 
-  public readonly visitors: lua.Visitors = Object.fromEntries([
-    [
-      ts.SyntaxKind.ClassDeclaration,
-      (node: ts.ClassDeclaration, context: lua.TransformationContext): lua.Statement[] => {
-        const statements: lua.Statement[] = context.superTransformStatements(node)
-        // 中间类保留 TSTL 的原型链和本类实现。只有可构造或对外可见的类需要展开继承成员。
-        if (this.plan.isIntermediate(node)) return statements
-        for (const [index, statement] of statements.entries()) {
-          if (!lua.isExpressionStatement(statement)) continue
-          const call: lua.Expression = statement.expression
-          if (
-            lua.isCallExpression(call) &&
-            lua.isIdentifier(call.expression) &&
-            call.expression.text === '__TS__ClassExtends'
-          ) {
-            statements.splice(index + 1, 0, ...this.inherit(node, context, call))
-            break
+  public readonly visitors: lua.Visitors = {
+    ...Object.fromEntries([
+      [
+        ts.SyntaxKind.ClassDeclaration,
+        (node: ts.ClassDeclaration, context: lua.TransformationContext): lua.Statement[] => {
+          const statements: lua.Statement[] = context.superTransformStatements(node)
+          this.ranges.encode(node, statements)
+          // 中间类保留 TSTL 的原型链和本类实现。只有可构造或对外可见的类需要展开继承成员。
+          if (this.plan.isIntermediate(node)) return statements
+          for (const [index, statement] of statements.entries()) {
+            if (!lua.isExpressionStatement(statement)) continue
+            const call: lua.Expression = statement.expression
+            if (
+              lua.isCallExpression(call) &&
+              lua.isIdentifier(call.expression) &&
+              call.expression.text === '__TS__ClassExtends'
+            ) {
+              statements.splice(index + 1, 0, ...this.inherit(node, context, call))
+              break
+            }
           }
-        }
-        return statements
-      },
-    ],
-  ])
+          return statements
+        },
+      ],
+    ]),
+    ...Object.fromEntries([
+      [
+        ts.SyntaxKind.BinaryExpression,
+        (node: ts.BinaryExpression, context: lua.TransformationContext): lua.Expression =>
+          this.ranges.specialize(node, context.superTransformExpression(node), context.checker),
+      ],
+    ]),
+  }
 
   private inherit(
     node: ts.ClassDeclaration,

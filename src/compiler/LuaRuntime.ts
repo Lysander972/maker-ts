@@ -17,6 +17,7 @@ interface LibraryEdit {
 }
 
 /**
+ * @need implementation: impl-aot-class-calls
  * @need implementation: impl-tstl-aot
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-typescript-lua-translation
@@ -55,7 +56,7 @@ export class LuaRuntime implements Plugin {
     let offset: number = 0
     for (const feature of features) {
       const original: string = readLuaLibFeature(feature, target, host)
-      let code: string = LuaBindings.library(original)
+      let code: string = original
       let matches: boolean = bundle.value.code.startsWith(original, offset)
       for (const { pattern, replacement, count } of Option.getOrElse(
         Option.fromUndefinedOr(edits.get(feature)),
@@ -82,20 +83,21 @@ export class LuaRuntime implements Plugin {
           },
         ]
       }
-      chunks.push(code)
+      chunks.push(LuaBindings.library(code))
       offset += original.length + 1
     }
-    const ancestors: string =
-      features.has(Feature.ClassExtends) && features.has(Feature.InstanceOf)
-        ? '---@type table<table, table<table, boolean>|nil>\nlocal ____ancestors = setmetatable({}, {__mode = "k"})\n'
+    const ranges: string =
+      features.has(Feature.Class) &&
+      features.has(Feature.ClassExtends) &&
+      features.has(Feature.InstanceOf)
+        ? '---@type table<table, integer|nil>\nlocal ____ranges = setmetatable({}, {__mode = "k"})\n'
         : ''
-    bundle.value.code = ancestors + chunks.join('\n') + '\n' + bundle.value.code.slice(offset)
+    bundle.value.code = ranges + chunks.join('\n') + '\n' + bundle.value.code.slice(offset)
     return []
   }
   private static edits(
     features: ReadonlySet<Feature>,
   ): ReadonlyMap<Feature, readonly LibraryEdit[]> {
-    const signature: string = 'local function __TS__ClassExtends(target, base)'
     const edits: LibraryEdit[] = []
     const replace: (feature: Feature, pattern: string, replacement: string) => void = (
       feature: Feature,
@@ -104,19 +106,24 @@ export class LuaRuntime implements Plugin {
     ): void => {
       edits.push({ feature, pattern, replacement, count: 1 })
     }
-    if (features.has(Feature.InstanceOf))
+    if (features.has(Feature.InstanceOf) && features.has(Feature.ClassExtends)) {
       replace(
-        Feature.ClassExtends,
-        signature,
-        signature +
-          `
-    local bases = {[base] = true}
-    local inherited = ____ancestors[base]
-    if inherited then
-        for ancestor in next, inherited do bases[ancestor] = true end
-    end
-    ____ancestors[target] = bases`,
+        Feature.InstanceOf,
+        'local function __TS__InstanceOf(obj, classTbl)',
+        '---@param first? integer\n---@param last? integer\nlocal function __TS__InstanceOf(obj, classTbl, first, last)',
       )
+      replace(
+        Feature.Class,
+        'local function __TS__Class(self)',
+        '---@param first? integer\n---@param last? integer\nlocal function __TS__Class(first, last)',
+      )
+      replace(
+        Feature.Class,
+        '    return c',
+        `    if first and last then ____ranges[c] = (last << 32) | first end
+    return c`,
+      )
+    }
     replace(
       Feature.InstanceOf,
       `    if classTbl[Symbol.hasInstance] ~= nil then
@@ -133,10 +140,19 @@ export class LuaRuntime implements Plugin {
             end
             luaClass = luaClass.____super
         end`,
-      features.has(Feature.ClassExtends)
+      features.has(Feature.ClassExtends) && features.has(Feature.Class)
         ? `        if luaClass == classTbl then return true end
-        local bases = ____ancestors[luaClass]
-        return bases ~= nil and bases[classTbl] == true`
+        local value = ____ranges[luaClass]
+        local target = first or ____ranges[classTbl]
+        if value and target then
+            local id = value & 0xffffffff
+            if first and last then return ((id - first) | (last - id)) >= 0 end
+            return ((id - (target & 0xffffffff)) | ((target >> 32) - id)) >= 0
+        end
+        while luaClass ~= nil do
+            luaClass = luaClass.____super
+            if luaClass == classTbl then return true end
+        end`
         : '        return luaClass == classTbl',
     )
     // 固定目标为 Lua 5.4，保留该版本的堆栈起始层和消息格式。

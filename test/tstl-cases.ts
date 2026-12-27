@@ -120,6 +120,140 @@ export function run(): string {
   }
 }
 
+function* directCalls(): Generator<TstlCase> {
+  for (const depth of [1, 3, 9, 33]) {
+    for (const instance of [false, true]) {
+      for (const statics of [false, true]) {
+        for (const input of [-5, 0, 7]) {
+          const classes = Array.from({ length: depth }, (_, j) => {
+            const i = j + 1
+            const overrides = i === Math.ceil(depth / 2)
+            return `class C${i} extends C${j} {
+  static override factor = ${i + 2}
+  ${instance && overrides ? 'override calc(n: number) { return super.calc(n) + 11 }' : ''}
+  ${statics && overrides ? 'static override score(n: number) { return super.score(n) + 13 }' : ''}
+}`
+          })
+          yield {
+            id: `calls_${depth}_${Number(instance)}_${Number(statics)}_${input < 0 ? 'negative' : input}`,
+            source: `class C0 {
+  static factor = 2
+  value = 1
+  static get scale(): number { return this.factor + 1 }
+  static score(n: number): number { return this.scale * n }
+  calc(n: number): number { this.value += n; return this.value }
+}
+${classes.join('\n')}
+class Sibling extends C0 { override calc(n: number) { return -n } }
+function dynamic(item: C0, kind: typeof C0, n: number): string {
+  return [item.calc(n), kind.score(n)].join(',')
+}
+export function run(): string {
+  const item: C0 = new C${depth}()
+  const result: number[] = []
+  for (let i = 0; i < 3; i++) {
+    const n = i + (${input})
+    result.push(item.calc(n), C${depth}.score(n), new C${depth}().calc(n))
+  }
+  const other = new C${depth}()
+  const alias = other
+  return [result.join(','),dynamic(alias,Sibling,2),dynamic(new Sibling(),Sibling,3), other.calc(4)].join('|')
+}`,
+          }
+        }
+      }
+    }
+  }
+}
+
+function* classTrees(): Generator<TstlCase> {
+  for (const size of [4, 7, 31, 32, 33, 63, 64, 65, 80]) {
+    for (const fanout of [1, 3, size]) {
+      const names = Array.from({ length: size + 1 }, (_, i) => 'T' + i)
+      const tree = names
+        .slice(1)
+        .map((name, i) => `class ${name} extends T${Math.floor(i / fanout)} {}`)
+      yield {
+        id: `tree_${size}_${fanout}`,
+        source: `class T0 {}
+${tree.join('\n')}
+class Other {}
+function fresh() { class Local extends T0 {} return Local }
+export function run(): string {
+  const Local = fresh()
+  const targets = [${names.join(',')}, Other, Local, fresh()]
+  const values: unknown[] = [new T0(), new T${Math.floor(size / 2)}(), new T${size}(), new Other(), new Local(), {}, 0, 'x', false]
+  const flags: string[] = []
+  for (const value of values) {
+    for (const target of targets) flags.push(value instanceof target ? '1' : '0')
+  }
+  return flags.join('')
+}`,
+      }
+    }
+  }
+}
+
+function* indirectCalls(): Generator<TstlCase> {
+  for (const n of [-2, 0, 3]) {
+    for (const mode of [
+      'parameter',
+      'closure',
+      'mutable',
+      'constructor',
+      'returned',
+      'static',
+      'optional',
+    ]) {
+      const cases: Record<string, string> = {
+        parameter: `function invoke(item: Base): string { return String(item.calc(${n})) }
+export function run(): string { return invoke(new Child()) }`,
+        closure: `export function run(): string {
+  const actual = new Child()
+  const item: Base = actual
+  const callback = () => item.calc(${n})
+  return String(callback())
+}`,
+        mutable: `export function run(): string {
+  let item: Base = new Base()
+  item = new Child()
+  return String(item.calc(${n}))
+}`,
+        constructor: `const saved: { calc: (n: number) => number }[] = []
+class Exposed extends Base { constructor() { super(); saved.push(this) } }
+export function run(): string {
+  const item = new Exposed()
+  for (const entry of saved) entry.calc = (n: number) => n * 17
+  return String(item.calc(${n}))
+}`,
+        returned: `class Exposed extends Base { reveal(): {calc: (n: number) => number} { return this } }
+export function run(): string {
+  const item = new Exposed()
+  item.reveal().calc = (n: number) => n * 19
+  return String(item.calc(${n}))
+}`,
+        static: `class Exposed extends Base {}
+function replace(value: {score: (n: number) => number}): void { value.score = (n: number) => n * 23 }
+export function run(): string {
+  replace(Exposed)
+  return String(Exposed.score(${n}))
+}`,
+        optional: `export function run(): string {
+  const item: Base | undefined = ${n} > 0 ? new Child() : undefined
+  const value = item?.calc(${n})
+  return value === undefined ? 'absent' : String(value)
+}`,
+      }
+      yield {
+        id: `indirect_${mode}_${n < 0 ? 'negative' : n}`,
+        source: `class Base { calc(n: number): number { return n + 1 } static score(n: number): number {return n + 2} }
+export class Child extends Base { override calc(n: number): number { return n * 7 } }
+${cases[mode]}`,
+      }
+    }
+  }
+}
+
 function* arrays(): Generator<TstlCase> {
   for (const size of [0, 1, 2, 7, 32, 127, 512]) {
     for (const added of [0, 1, 3, 16, 64]) {
@@ -243,10 +377,14 @@ function* callbacks(): Generator<TstlCase> {
 /**
  * @need verification: verification-tstl-aot
  * @need verification: verification-static-dispatch-optimization
+ * @need verification: verification-aot-class-calls
  */
 export function* tstlCases(): Generator<TstlCase> {
   yield* dispatch()
   yield* failures()
+  yield* directCalls()
+  yield* classTrees()
+  yield* indirectCalls()
   yield* arrays()
   yield* spliceAndSpread()
   yield* collections()

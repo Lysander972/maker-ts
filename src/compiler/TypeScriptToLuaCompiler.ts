@@ -4,6 +4,7 @@ import { relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { LuaDispatch } from './LuaDispatch.ts'
+import { LuaDirectCalls } from './LuaDirectCalls.ts'
 import { Option, Predicate } from 'effect'
 import { LuaProject } from './LuaProject.ts'
 import { LuaRuntime } from './LuaRuntime.ts'
@@ -42,6 +43,7 @@ export interface TypeScriptToLuaResult {
  * @need implementation: impl-typescript-lua-translation
  * @need implementation: impl-tstl-aot
  * @need implementation: impl-static-dispatch-optimization
+ * @need implementation: impl-aot-class-calls
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-author-types
  */
@@ -152,6 +154,7 @@ export class TypeScriptToLuaCompiler {
             plugins: [
               new LuaAnnotations(program.getTypeChecker()),
               new LuaDispatch(program.getTypeChecker(), scripts),
+              new LuaDirectCalls(),
               new LuaProject(project, resources, host),
               runtime,
             ],

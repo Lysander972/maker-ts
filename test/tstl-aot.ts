@@ -28,6 +28,9 @@ function luaBytes(files: readonly LuaOutputFile[]) {
   let comments = 0
   let copies = 0
   let assignments = 0
+  let directCalls = 0
+  let methodCalls = 0
+  let constantRanges = 0
   for (const { path, contents } of files) {
     const bytes = Buffer.byteLength(contents)
     total += bytes
@@ -35,7 +38,18 @@ function luaBytes(files: readonly LuaOutputFile[]) {
       library += bytes
       continue
     }
-    const tree = luaparse.parse(contents, { luaVersion: '5.3', locations: true, comments: true })
+    const tree = luaparse.parse(contents, {
+      luaVersion: '5.3',
+      locations: true,
+      comments: true,
+      onCreateNode(node: luaparse.Node) {
+        if (node.type !== 'CallExpression') return
+        if (node.base.type === 'MemberExpression' && node.base.indexer === ':') methodCalls++
+        if (node.base.type !== 'Identifier') return
+        if (node.base.name.startsWith('____direct_')) directCalls++
+        if (node.base.name === '__TS__InstanceOf' && node.arguments.length === 4) constantRanges++
+      },
+    })
     for (const comment of tree.comments!) comments += Buffer.byteLength(comment.raw)
     const lines = contents.split('\n')
     for (const node of tree.body) {
@@ -64,6 +78,9 @@ function luaBytes(files: readonly LuaOutputFile[]) {
     comments,
     copies,
     assignments,
+    directCalls,
+    methodCalls,
+    constantRanges,
     other: total - library - comments - copies,
   }
 }
@@ -71,6 +88,7 @@ function luaBytes(files: readonly LuaOutputFile[]) {
 /**
  * @need verification: verification-tstl-aot
  * @need verification: verification-static-dispatch-optimization
+ * @need verification: verification-aot-class-calls
  */
 test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致', async (t) => {
   const cwd = AuthorWorkspace.create(t, 'tstl-aot-')
@@ -92,6 +110,9 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
     {
       dispatch: 180,
       failure: 128,
+      calls: 48,
+      tree: 27,
+      indirect: 21,
       array: 112,
       splice: 96,
       collection: 80,
@@ -118,8 +139,12 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
     writeFileSync(
       join(src, group + '.ts'),
       `${imports.join('\n')}
+import { log, LOG_INFO } from 'maker'
 function check(id: string, actual: string, expected: string): void {
-  if (actual !== expected) throw new Error(id + ': ' + actual + ' != ' + expected)
+  if (actual !== expected) {
+    log.Write(LOG_INFO, 'FAIL_' + id + ' actual=' + actual + ' expected=' + expected)
+    throw new Error(id + ': ' + actual + ' != ' + expected)
+  }
 }
 export function verify(): void {
   ${checks.join('\n  ')}
@@ -147,7 +172,7 @@ export class Game {
     [],
   )
   const { program, scripts, host } = compilation
-  // 空分析集保留每个派生类的赋值，复现优化前的 Maker 行为。
+  // 对照组保留每个派生类的赋值，不绑定调用点、不写入类树编号，共用本次运行库插件。
   const checker = program.getTypeChecker()
   function reference(plugins: import('typescript-to-lua').Plugin[]) {
     const files: LuaOutputFile[] = []
@@ -174,15 +199,27 @@ export class Game {
   ])
   const optimized = compiler.emit(compilation, project, resources)
   assert.deepEqual(optimized.diagnostics, [])
+  const calls = optimized.files.filter((file) => basename(file.path).startsWith('calls_'))
+  assert.equal(calls.length, 48)
+  for (const { path, contents } of calls) {
+    assert.ok(contents.includes('____direct_calc_'), path)
+    assert.ok(contents.includes('____direct_score_'), path)
+    assert.ok(contents.includes('(item, n)'), path)
+    assert.ok(contents.includes('kind:score(n)'), path)
+    assert.ok(contents.includes('other:calc(4)'), path)
+  }
+  const indirect = optimized.files.filter((file) => basename(file.path).startsWith('indirect_'))
+  assert.equal(indirect.length, 21)
+  for (const { path, contents } of indirect) assert.ok(!contents.includes('____direct_calc_'), path)
   assert.deepEqual(optimized.files.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
   mkdirSync(project.scripts, { recursive: true })
   const variants: readonly [string, readonly LuaOutputFile[]][] = [
     ['TSTL', stock],
-    ['Maker-before', previous],
+    ['Maker-unbound', previous],
     ['Maker', optimized.files],
   ]
   const features = [
-    Feature.ClassExtends,
+    Feature.Class,
     Feature.InstanceOf,
     Feature.Error,
     Feature.ArrayReduce,
@@ -214,7 +251,8 @@ export class Game {
         assert.ok(library.includes(original))
       } else assert.equal(library.includes(original), name === 'TSTL', name + ' ' + feature)
     }
-    assert.equal(library.includes('____ancestors[target] = bases'), name !== 'TSTL')
+    assert.equal(library.includes('____ranges[c] = (last << 32) | first'), name !== 'TSTL')
+    assert.ok(!library.includes('____ancestors'))
     assert.equal(library.includes('table.move(items, 1, count, len + 1, self)'), name !== 'TSTL')
     try {
       for (const { path, contents } of files) writeFileSync(path, contents)
@@ -236,9 +274,14 @@ export class Game {
       }
     }
   }
-  const before = measurements.get('Maker-before')!
+  const before = measurements.get('Maker-unbound')!
   const after = measurements.get('Maker')!
   assert.ok(after.assignments < before.assignments)
   assert.ok(after.total < before.total)
   assert.equal(after.library, before.library)
+  assert.equal(before.directCalls, 0)
+  assert.equal(before.constantRanges, 0)
+  assert.ok(after.directCalls >= 48 * 3)
+  assert.ok(after.methodCalls < before.methodCalls)
+  assert.ok(after.constantRanges > 0)
 })
