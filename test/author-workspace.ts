@@ -27,7 +27,7 @@ export class AuthorWorkspace {
   private static packed = false
   private constructor() {}
   /**
-   * 在发布前安装当前 CLI 归档。仅替换临时项目的下载地址，安装后恢复公开锁文件。
+   * 发布前临时指定当前 CLI 归档，安装后恢复项目清单和公开锁文件。
    * @need verification: verification-npm-publish
    */
   public static install(root: string): void {
@@ -42,6 +42,12 @@ export class AuthorWorkspace {
     assert.equal(cli.version, manifest.version)
     assert.deepEqual(cli.dependencies, manifest.dependencies)
     cli.resolved = pathToFileURL(resolve('_build/npm', archive)).href
+    const config = join(root, 'package.json')
+    const previous = readFileSync(config, 'utf8')
+    const project = JSON.parse(previous)
+    project.devDependencies['maker-ts'] = cli.resolved
+    lock.packages[''].devDependencies['maker-ts'] = cli.resolved
+    writeFileSync(config, JSON.stringify(project))
     writeFileSync(path, JSON.stringify(lock))
     try {
       execFileSync(
@@ -58,6 +64,7 @@ export class AuthorWorkspace {
       )
     } finally {
       writeFileSync(path, original)
+      writeFileSync(config, previous)
     }
   }
   /**

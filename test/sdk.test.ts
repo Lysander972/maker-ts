@@ -1833,7 +1833,10 @@ test('generated workspace uses the local CLI and selected Maker services', async
       preload_groups: ['default', 'extra'],
     }),
   )
-  put('src/panel.tsx', 'export default function PanelPage() {\n  return <Panel />\n}\n')
+  put(
+    'src/panel.tsx',
+    'export default function PanelPage(): JSX.Element {\n  return <Panel />\n}\n',
+  )
   const projected = build('build')
   assert.equal(projected.status, 0, projected.stderr)
   assert.deepEqual(JSON.parse(SdkSource.read(join(cwd, '.project/project.json'))).assets, {
