@@ -139,6 +139,8 @@ test('new author project keeps typed references across check, TSX edits, build a
   AuthorWorkspace.assertCompiled(cwd)
   assert.ok(read('scripts/store-state.lua').length > 0)
   const lua = read('scripts/main.lua')
+  assert.ok(lua.includes('= Store.prototype.purchase'), lua)
+  assert.ok(lua.includes('= Store.prototype.getBalance'), lua)
   luaparse.parse(lua, { luaVersion: '5.3' })
   const layout = () => JSON.parse(read('built-assets/ui/shop.ui.json'))
   const first = layout()
@@ -182,10 +184,10 @@ test('new author project keeps typed references across check, TSX edits, build a
   writeFileSync(other, 'export default <Panel><Button id="buy" /></Panel>\n')
   for (const [file, original, token, invalid, reason] of [
     [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
-    [main, game, '(sender) =>', '(sender: number) =>', 'MakerRuntimeButton'],
+    [main, game, '(sender: Button)', '(sender: number)', 'MakerRuntimeButton'],
     [view, page, 'onClick={purchase}', 'onChange={purchase}', 'onChange'],
     [view, page, 'onClick={purchase}', 'onClick="purchase"', '事件须使用 JSX 引用表达式'],
-    [main, game, 'purchase: (sender)', 'unknown: (sender)', 'unknown'],
+    [main, game, 'purchase: (sender: Button)', 'unknown: (sender: Button)', 'unknown'],
     [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
     [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
   ] as const) {

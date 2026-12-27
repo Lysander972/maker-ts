@@ -113,6 +113,7 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       calls: 48,
       tree: 27,
       indirect: 21,
+      forward: 108,
       array: 112,
       splice: 96,
       collection: 80,
@@ -127,7 +128,8 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
     const imports: string[] = []
     const checks: string[] = []
     const group = 'group' + groups.length
-    for (const { id, source } of cases.slice(i, i + 24)) {
+    for (const { id, source, dependency } of cases.slice(i, i + 24)) {
+      if (dependency) writeFileSync(join(src, 'types_' + id + '.ts'), dependency)
       const file = join(src, id + '.ts')
       writeFileSync(file, source)
       const { run } = await import(pathToFileURL(file).href)
@@ -205,12 +207,29 @@ export class Game {
     assert.ok(contents.includes('____direct_calc_'), path)
     assert.ok(contents.includes('____direct_score_'), path)
     assert.ok(contents.includes('(item, n)'), path)
-    assert.ok(contents.includes('kind:score(n)'), path)
-    assert.ok(contents.includes('other:calc(4)'), path)
+    assert.ok(contents.includes('(kind, n)'), path)
+    assert.ok(!contents.includes('other:calc(4)'), path)
   }
   const indirect = optimized.files.filter((file) => basename(file.path).startsWith('indirect_'))
   assert.equal(indirect.length, 21)
-  for (const { path, contents } of indirect) assert.ok(!contents.includes('____direct_calc_'), path)
+  for (const { path, contents } of indirect) {
+    const local =
+      basename(path).startsWith('indirect_parameter_') ||
+      basename(path).startsWith('indirect_closure_')
+    assert.equal(contents.includes('____direct_calc_'), local, path)
+  }
+  const forwarded = optimized.files.filter((file) => basename(file.path).startsWith('forward_'))
+  assert.equal(forwarded.length, 108)
+  for (const { path, contents } of forwarded) {
+    const mode = basename(path).split('_')[3]
+    assert.equal(contents.includes('item:read(n)'), mode !== 'shared', path + '\n' + contents)
+    if (mode === 'shared') {
+      assert.ok(contents.includes('____direct_read_'), path)
+      assert.ok(contents.includes('____direct_score_'), path + '\n' + contents)
+      assert.ok(!contents.includes('cls:score(n)'), path)
+    } else if (mode === 'write') assert.ok(contents.includes('first:read(1)'), path)
+    else assert.ok(contents.includes('cls:score(n)'), path)
+  }
   assert.deepEqual(optimized.files.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
   mkdirSync(project.scripts, { recursive: true })
   const variants: readonly [string, readonly LuaOutputFile[]][] = [

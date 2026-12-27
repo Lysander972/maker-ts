@@ -133,8 +133,10 @@ export class Game {
   assert.ok(entry.includes('Leaf.prototype.read = Mid.prototype.read'), entry)
   assert.ok(entry.includes('Leaf.prototype.twice = Mid.prototype.twice'), entry)
   assert.ok(entry.includes('Leaf.prototype.____constructor = Mid.prototype.____constructor'), entry)
-  assert.ok(entry.includes('leaf:read()'), entry)
-  assert.ok(entry.includes('leaf:twice()'), entry)
+  assert.ok(entry.includes('= Mid.prototype.read'), entry)
+  assert.ok(entry.includes('= Base.prototype.twice'), entry)
+  assert.ok(!entry.includes('leaf:read()'), entry)
+  assert.ok(!entry.includes('leaf:twice()'), entry)
   const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
   luaparse.parse(library, { luaVersion: '5.3' })
   assert.ok(!library.includes('next, base.prototype'))
@@ -148,6 +150,43 @@ export class Game {
   assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
   assert.ok(library.includes('table.move(self, 1, #self, numItemsToInsert + 1)'))
   assert.ok(library.includes('table.move(item, 1, count, len + 1, result)'))
+})
+
+/**
+ * @need verification: verification-aot-class-calls
+ */
+test('跨模块具名类的实例和静态调用消除方法查表', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-cross-call-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'base.ts'),
+    `export class Base {
+  value = 1
+  read(n: number): number { return this.value + n }
+  static score(n: number): number { return n + 2 }
+}`,
+  )
+  writeFileSync(
+    join(root, 'main.ts'),
+    `import { Base as Counter } from './base.js'
+import * as Lib from './base.js'
+const Alias = Counter
+export class Game {
+  static start(): number {
+    return new Alias().read(3) + Alias.score(4) + new Lib.Base().read(5) + Lib.Base.score(6)
+  }
+}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const entry = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
+  assert.equal(entry.split('= Counter.prototype.read').length, 2, entry)
+  assert.equal(entry.split('= Counter.score').length, 2, entry)
+  assert.ok(entry.includes('____direct_read_'), entry)
+  assert.ok(entry.includes('____direct_score_'), entry)
+  assert.ok(!entry.includes(':score('), entry)
+  assert.ok(!entry.includes(':read(3)'), entry)
 })
 
 /**
@@ -465,7 +504,7 @@ export class Game {
     dispatch: (task, session) => command.workbench(task, session),
   })
   for (const [module, statement, line] of [
-    ['main', 'counter:add(7)', 5],
+    ['main', '(counter, 7)', 5],
     ['game/counter', 'self.value = self.value + amount', 4],
   ] as const) {
     const file = join(scripts, module + '.lua')

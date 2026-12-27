@@ -1,6 +1,7 @@
 export interface TstlCase {
   readonly id: string
   readonly source: string
+  readonly dependency?: string
 }
 
 function* dispatch(): Generator<TstlCase> {
@@ -254,6 +255,68 @@ ${cases[mode]}`,
   }
 }
 
+function* forwardedCalls(): Generator<TstlCase> {
+  for (const route of ['named', 'namespace', 'alias']) {
+    for (const count of [0, 1, 4]) {
+      for (const mode of ['shared', 'override', 'callback', 'write', 'mutable', 'unknown']) {
+        for (const amount of [-3, 2]) {
+          const id = `forward_${route}_${count}_${mode}_${amount < 0 ? 'minus' : 'plus'}`
+          const dependency = `export class Root {
+  static scale = 1
+  value = 7
+  read(n: number): number { this.value += n; return this.value }
+  static score(n: number): number { return n * this.scale }
+}
+export class First extends Root { static override scale = 2 }
+export class Second extends Root {
+  static override scale = 5
+  ${mode === 'shared' || mode === 'write' ? '' : 'override read(n: number): number { return super.read(n) * 3 } static override score(n: number): number { return super.score(n) + 9 }'}
+}`
+          const name = './types_' + id + '.js'
+          const imports =
+            route === 'namespace'
+              ? `import * as Types from '${name}'`
+              : `import {First as Left, Second as Right, type Root} from '${name}'`
+          const left = route === 'namespace' ? 'Types.First' : 'Left'
+          const right = route === 'namespace' ? 'Types.Second' : 'Right'
+          const type = route === 'namespace' ? 'Types.Root' : 'Root'
+          const args = `item: ${type}, cls: typeof ${type}, n: number`
+          const wrappers = Array.from(
+            { length: count },
+            (_, i) =>
+              `function step${i + 1}(${args}): string { const next = item; return step${i}(next, cls, n) }`,
+          )
+          const invoke = 'step' + count
+          const alt = mode === 'callback' ? 'forward' : invoke
+          const second = mode === 'unknown' ? 'choose()' : `new ${right}()`
+          yield {
+            id,
+            dependency,
+            source: `${imports}
+${route === 'alias' ? 'const Alias = Left' : ''}
+${mode === 'unknown' ? `function choose(): ${type} { return new ${right}() }` : ''}
+function step0(${args}): string {
+  return [item.read(n),cls.score(n)].join(',')
+}
+${wrappers.join('\n')}
+${mode === 'write' ? 'function patch(entry: { read: (n: number) => number }) { entry.read = (n: number) => n * 13 }' : ''}
+export function run(): string {
+  const first = new ${route === 'alias' ? 'Alias' : left}()
+  const alias = first
+  ${mode === 'callback' ? `const forward = ${invoke}` : ''}
+  ${mode === 'write' ? 'patch(alias)' : ''}
+  ${mode === 'mutable' ? `let other: ${type} = first; other = ${second}` : `const other = ${second}`}
+  const a = ${invoke}(alias, ${left}, ${amount})
+  const b = ${alt}(other, ${right}, -1)
+  return [a,b,first.read(1)].join('|')
+}`,
+          }
+        }
+      }
+    }
+  }
+}
+
 function* arrays(): Generator<TstlCase> {
   for (const size of [0, 1, 2, 7, 32, 127, 512]) {
     for (const added of [0, 1, 3, 16, 64]) {
@@ -385,6 +448,7 @@ export function* tstlCases(): Generator<TstlCase> {
   yield* directCalls()
   yield* classTrees()
   yield* indirectCalls()
+  yield* forwardedCalls()
   yield* arrays()
   yield* spliceAndSpread()
   yield* collections()

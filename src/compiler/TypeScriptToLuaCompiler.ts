@@ -152,9 +152,9 @@ export class TypeScriptToLuaCompiler {
             program,
             sourceFiles: scripts,
             plugins: [
+              new LuaDirectCalls(program.getTypeChecker(), scripts),
               new LuaAnnotations(program.getTypeChecker()),
               new LuaDispatch(program.getTypeChecker(), scripts),
-              new LuaDirectCalls(),
               new LuaProject(project, resources, host),
               runtime,
             ],

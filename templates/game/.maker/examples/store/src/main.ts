@@ -1,6 +1,6 @@
 import { assets } from 'maker/assets'
-import { cache, LOG_INFO, log, Vector3 } from 'maker'
-import { UI } from 'maker/ui'
+import { cache, type File, LOG_INFO, log, Vector3 } from 'maker'
+import { type Button, type Label, type Page, UI } from 'maker/ui'
 import { Store } from './store-state'
 import Shop from './shop'
 
@@ -11,12 +11,12 @@ export class Game {
   private constructor() {}
   public static start(): void {
     UI.Init({ theme: 'default-dark' })
-    let clicks = 0
-    const page = UI.LoadJSON(Shop, {
-      purchase: (sender) => {
+    let clicks: number = 0
+    const page: Page = UI.LoadJSON(Shop, {
+      purchase: (sender: Button): void => {
         if (sender !== button) return
         clicks++
-        const purchased = store.purchase(price)
+        const purchased: boolean = store.purchase(price)
         sender.SetDisabled(true)
         if (!purchased) status.SetText('Not enough coins.')
         else {
@@ -26,17 +26,17 @@ export class Game {
       },
     })
     UI.SetRoot(page.GetRoot())
-    const button = page.Find('buy')
-    const balance = page.Find('balance')
-    const status = page.Find('status')
-    const priceFile = cache.GetFile(assets.data.price$txt)
-    const price = Number(priceFile.ReadString())
+    const button: Button = page.Find('buy')
+    const balance: Label = page.Find('balance')
+    const status: Label = page.Find('status')
+    const priceFile: File = cache.GetFile(assets.data.price$txt)
+    const price: number = Number(priceFile.ReadString())
     priceFile.Close()
-    const wallet = cache.GetFile(assets.data.balance$txt)
-    const initial = Number(wallet.ReadString())
+    const wallet: File = cache.GetFile(assets.data.balance$txt)
+    const initial: number = Number(wallet.ReadString())
     wallet.Close()
-    const store = new Store(initial)
-    const product = page.Find('product')
+    const store: Store = new Store(initial)
+    const product: Label = page.Find('product')
     product.SetText(store.product)
     button.SetText('Buy for ' + String(price) + ' coins')
     balance.SetText(String(store.getBalance()) + ' coins')

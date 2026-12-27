@@ -11,6 +11,13 @@ interface ClassRange {
  * @need implementation: impl-aot-class-calls
  */
 export class LuaClassRanges {
+  public static base(node: ts.ClassDeclaration): Option.Option<ts.ExpressionWithTypeArguments> {
+    return Option.fromUndefinedOr(
+      node.heritageClauses?.find(
+        (clause: ts.HeritageClause): boolean => clause.token === ts.SyntaxKind.ExtendsKeyword,
+      )?.types[0],
+    )
+  }
   private readonly ranges: Map<ts.Node, ClassRange> = new Map()
 
   public constructor(checker: ts.TypeChecker, scripts: readonly ts.SourceFile[]) {
@@ -20,11 +27,7 @@ export class LuaClassRanges {
     const children: Map<ts.Declaration, ts.ClassDeclaration[]> = new Map()
     const roots: ts.ClassDeclaration[] = []
     for (const node of classes) {
-      const parent: Option.Option<ts.ExpressionWithTypeArguments> = Option.fromUndefinedOr(
-        node.heritageClauses?.find(
-          (clause: ts.HeritageClause): boolean => clause.token === ts.SyntaxKind.ExtendsKeyword,
-        )?.types[0],
-      )
+      const parent: Option.Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(node)
       if (Option.isNone(parent)) {
         roots.push(node)
         continue

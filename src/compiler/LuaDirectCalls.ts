@@ -1,10 +1,11 @@
 import { Option, Predicate } from 'effect'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
+import { ReceiverFlow, type CallTarget } from './ReceiverFlow.ts'
 
 interface MethodBinding {
   readonly slot: lua.TableIndexExpression
-  readonly declaration: lua.AssignmentStatement
+  readonly declaration: lua.Statement
   readonly name: lua.Identifier
 }
 
@@ -14,8 +15,11 @@ interface MethodBinding {
 export class LuaDirectCalls implements lua.Plugin {
   private readonly methods: Map<ts.MethodDeclaration, MethodBinding> = new Map()
   private readonly used: Set<MethodBinding> = new Set()
-  private readonly escaped: Set<ts.Declaration> = new Set()
-  private readonly exposed: Set<ts.ClassDeclaration> = new Set()
+  private readonly flow: ReceiverFlow
+
+  public constructor(checker: ts.TypeChecker, scripts: readonly ts.SourceFile[]) {
+    this.flow = new ReceiverFlow(checker, scripts)
+  }
 
   public readonly visitors: lua.Visitors = {
     ...Object.fromEntries([
@@ -24,15 +28,14 @@ export class LuaDirectCalls implements lua.Plugin {
         (file: ts.SourceFile, context: lua.TransformationContext): lua.File => {
           this.methods.clear()
           this.used.clear()
-          this.escaped.clear()
-          this.exposed.clear()
-          if (file.statements.some(ts.isClassDeclaration)) this.scan(file, context.checker)
           const tree: lua.File = Option.getOrThrow(
             Option.fromUndefinedOr(context.superTransformNode(file).find(lua.isFile)),
           )
           if (this.used.size === 0) return tree
-          const pending: Map<lua.Statement, MethodBinding> = new Map()
-          for (const binding of this.used) pending.set(binding.declaration, binding)
+          const pending: Map<lua.Statement, MethodBinding[]> = Map.groupBy(
+            this.used,
+            (binding: MethodBinding): lua.Statement => binding.declaration,
+          )
           // TSTL 会提升函数声明。先声明局部引用，等原方法定义完成再绑定。
           const locals: lua.Identifier[] = Array.from(
             this.used,
@@ -41,15 +44,13 @@ export class LuaDirectCalls implements lua.Plugin {
           const statements: lua.Statement[] = [lua.createVariableDeclarationStatement(locals)]
           for (const statement of tree.statements) {
             statements.push(statement)
-            const binding: Option.Option<MethodBinding> = Option.fromUndefinedOr(
+            const batch: Option.Option<MethodBinding[]> = Option.fromUndefinedOr(
               pending.get(statement),
             )
-            if (Option.isSome(binding))
+            if (Option.isNone(batch)) continue
+            for (const binding of batch.value)
               statements.push(
-                lua.createAssignmentStatement(
-                  lua.cloneIdentifier(binding.value.name),
-                  binding.value.slot,
-                ),
+                lua.createAssignmentStatement(lua.cloneIdentifier(binding.name), binding.slot),
               )
           }
           tree.statements = statements
@@ -81,7 +82,9 @@ export class LuaDirectCalls implements lua.Plugin {
       ts.isOptionalChain(node.expression)
     )
       return call
-    const binding: Option.Option<MethodBinding> = this.resolve(node.expression, context.checker)
+    const target: Option.Option<CallTarget> = this.flow.target(node.expression)
+    if (Option.isNone(target)) return call
+    const binding: Option.Option<MethodBinding> = this.binding(target.value, context)
     if (Option.isNone(binding)) return call
     this.used.add(binding.value)
     return lua.createCallExpression(
@@ -89,57 +92,6 @@ export class LuaDirectCalls implements lua.Plugin {
       [call.prefixExpression, ...call.params],
       node,
     )
-  }
-
-  // 只接受精确构造的局部常量。作为参数、结构赋值或返回值逃逸后仍按原接收者分派。
-  private scan(source: ts.SourceFile, checker: ts.TypeChecker): void {
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
-      if (
-        node.kind === ts.SyntaxKind.ThisKeyword &&
-        !(ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node)
-      ) {
-        const owner: Option.Option<ts.ClassDeclaration> = Option.fromUndefinedOr(
-          ts.findAncestor(node, ts.isClassDeclaration),
-        )
-        if (Option.isSome(owner)) this.exposed.add(owner.value)
-      }
-      if (ts.isIdentifier(node) && !LuaDirectCalls.localUse(node)) {
-        const parent: ts.Node = node.parent
-        const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
-          ts.isShorthandPropertyAssignment(parent)
-            ? checker.getShorthandAssignmentValueSymbol(parent)
-            : ts.isExportSpecifier(parent)
-              ? checker.getExportSpecifierLocalTargetSymbol(parent)
-              : checker.getSymbolAtLocation(node),
-        )
-        if (Option.isSome(symbol) && Predicate.isNotUndefined(symbol.value.valueDeclaration))
-          this.escaped.add(symbol.value.valueDeclaration)
-      }
-      ts.forEachChild(node, visit)
-    }
-    visit(source)
-  }
-
-  private static localUse(node: ts.Identifier): boolean {
-    const parent: ts.Node = node.parent
-    if ((ts.isVariableDeclaration(parent) || ts.isClassDeclaration(parent)) && parent.name === node)
-      return true
-    if (ts.isNewExpression(parent) && parent.expression === node) return true
-    if (ts.isTypeQueryNode(parent)) return true
-    if (ts.isExpressionWithTypeArguments(parent) || ts.isPartOfTypeNode(node)) return true
-    if (
-      ts.isPropertyAccessExpression(parent) &&
-      parent.expression === node &&
-      ts.isCallExpression(parent.parent) &&
-      parent.parent.expression === parent
-    )
-      return true
-    if (
-      ts.isBinaryExpression(parent) &&
-      parent.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword
-    )
-      return true
-    return false
   }
 
   private register(
@@ -181,80 +133,66 @@ export class LuaDirectCalls implements lua.Plugin {
     }
   }
 
-  private resolve(
-    access: ts.PropertyAccessExpression,
-    checker: ts.TypeChecker,
+  private binding(
+    target: CallTarget,
+    context: lua.TransformationContext,
   ): Option.Option<MethodBinding> {
-    const receiver: ts.Expression = access.expression
-    if (ts.isNewExpression(receiver)) return this.constructed(receiver, access.name.text, checker)
-    if (!ts.isIdentifier(receiver)) return Option.none()
-    const value: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
-      checker.getSymbolAtLocation(receiver)?.valueDeclaration,
+    const known: Option.Option<MethodBinding> = Option.fromUndefinedOr(
+      this.methods.get(target.method),
     )
-    if (Option.isNone(value)) return Option.none()
-    const entry: ts.Declaration = value.value
-    if (ts.isClassDeclaration(entry) && this.stable(entry, checker, true))
-      return this.lookup(checker.getTypeAtLocation(receiver), access.name.text)
-    if (
-      !ts.isVariableDeclaration(entry) ||
-      !ts.isVariableDeclarationList(entry.parent) ||
-      (entry.parent.flags & ts.NodeFlags.Const) === 0 ||
-      (ts.getCombinedModifierFlags(entry) & ts.ModifierFlags.Export) !== 0 ||
-      this.escaped.has(entry) ||
-      Predicate.isUndefined(entry.initializer) ||
-      !ts.isNewExpression(entry.initializer)
+    if (Option.isSome(known)) return known
+    const imported: Option.Option<ts.Expression> = this.flow.imported(target, context.sourceFile)
+    if (Option.isNone(imported)) return Option.none()
+    const reference: ts.Expression = imported.value
+    const root: ts.Expression = ts.isPropertyAccessExpression(reference)
+      ? reference.expression
+      : reference
+    if (!ts.isIdentifier(root)) return Option.none()
+    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+      context.checker.getSymbolAtLocation(root),
     )
+    if (Option.isNone(symbol) || (symbol.value.flags & ts.SymbolFlags.Alias) === 0)
       return Option.none()
-    return this.constructed(entry.initializer, access.name.text, checker)
+    const id: Option.Option<lua.SymbolId> = Option.fromUndefinedOr(
+      context.symbolIdMaps.get(symbol.value),
+    )
+    if (Option.isNone(id)) return Option.none()
+    return this.bindImport(target, reference, id.value, context)
   }
 
-  private constructed(
-    node: ts.NewExpression,
-    key: string,
-    checker: ts.TypeChecker,
+  private bindImport(
+    target: CallTarget,
+    reference: ts.Expression,
+    id: lua.SymbolId,
+    context: lua.TransformationContext,
   ): Option.Option<MethodBinding> {
-    if (!ts.isIdentifier(node.expression)) return Option.none()
-    const owner: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
-      checker.getSymbolAtLocation(node.expression)?.valueDeclaration,
+    const imports: Option.Option<lua.Statement[]> = Option.fromUndefinedOr(
+      context.scopeStack[0]?.importStatements,
     )
-    if (
-      Option.isNone(owner) ||
-      !ts.isClassDeclaration(owner.value) ||
-      !this.stable(owner.value, checker, false)
-    )
-      return Option.none()
-    return this.lookup(checker.getTypeAtLocation(node), key)
-  }
-
-  // 实例可能在构造和方法调用中泄露 this。静态调用还须排除类值被当成可写对象传出的情况。
-  private stable(owner: ts.ClassDeclaration, checker: ts.TypeChecker, statics: boolean): boolean {
-    if (
-      this.exposed.has(owner) ||
-      (statics &&
-        (this.escaped.has(owner) ||
-          (ts.getCombinedModifierFlags(owner) & ts.ModifierFlags.Export) !== 0))
-    )
-      return false
-    const base: Option.Option<ts.BaseType> = Option.fromUndefinedOr(
-      checker.getTypeAtLocation(owner).getBaseTypes()?.[0],
-    )
-    if (Option.isNone(base)) return true
-    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
-      base.value.getSymbol()?.valueDeclaration,
-    )
-    return (
-      Option.isSome(declaration) &&
-      ts.isClassDeclaration(declaration.value) &&
-      declaration.value.getSourceFile() === owner.getSourceFile() &&
-      this.stable(declaration.value, checker, statics)
-    )
-  }
-
-  private lookup(type: ts.Type, key: string): Option.Option<MethodBinding> {
-    const member: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
-      type.getProperty(key)?.valueDeclaration,
-    )
-    if (Option.isNone(member) || !ts.isMethodDeclaration(member.value)) return Option.none()
-    return Option.fromUndefinedOr(this.methods.get(member.value))
+    if (Option.isNone(imports)) return Option.none()
+    for (const statement of imports.value) {
+      if (!lua.isVariableDeclarationStatement(statement)) continue
+      const local: Option.Option<lua.Identifier> = Option.fromUndefinedOr(
+        statement.left.find((name: lua.Identifier): boolean => name.symbolId === id),
+      )
+      if (Option.isNone(local)) continue
+      // 用 TSTL 已生成的模块局部名，避免重做 require 或再次求值构造器表达式。
+      const receiver: lua.Identifier = lua.cloneIdentifier(local.value)
+      const owner: lua.Expression = ts.isPropertyAccessExpression(reference)
+        ? lua.createTableIndexExpression(receiver, lua.createStringLiteral(reference.name.text))
+        : receiver
+      const table: lua.Expression = target.statics
+        ? owner
+        : lua.createTableIndexExpression(owner, lua.createStringLiteral('prototype'))
+      const key: string = target.method.name.getText()
+      const binding: MethodBinding = {
+        slot: lua.createTableIndexExpression(table, lua.createStringLiteral(key)),
+        declaration: statement,
+        name: lua.createIdentifier(context.createTempName('direct_' + key)),
+      }
+      this.methods.set(target.method, binding)
+      return Option.some(binding)
+    }
+    return Option.none()
   }
 }
