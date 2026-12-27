@@ -317,6 +317,138 @@ export function run(): string {
   }
 }
 
+function* recursiveCalls(): Generator<TstlCase> {
+  for (const cycle of [1, 2, 4]) {
+    for (const mode of [
+      'same',
+      'shared',
+      'override',
+      'callback',
+      'unknown',
+      'write',
+      'swap',
+      'shorthand',
+      'namespace',
+      'reexport',
+    ]) {
+      for (const depth of [0, 1, 6]) {
+        const id = `recursive_${cycle}_${mode}_${depth}`
+        const body = Array.from({ length: cycle }, (_, index) => {
+          const next = (index + 1) % cycle
+          const change = index === cycle - 1 && mode === 'swap'
+          return `${index === 0 ? 'export ' : ''}function step${index}(item: Root, cls: typeof Root, n: number): string {
+  const part = [item.read(n),cls.score(n)].join(',')
+  if (n <= 0) return part
+  const next = ${change ? 'new Second()' : 'item'}
+  return part + '|' + step${next}(next, ${change ? 'Second' : 'cls'}, n - 1)
+}`
+        })
+        const dependency = `export class Root {
+  static factor = 2
+  value = 0
+  read(n: number): number { this.value += n + 1; return this.value }
+  static score(n: number): number { return n + this.factor }
+}
+export class First extends Root { static override factor = 4 }
+export class Second extends Root {
+  static override factor = 7
+  ${mode === 'shared' || mode === 'same' || mode === 'write' ? '' : 'override read(n: number): number { return 10 - super.read(n) } static override score(n: number): number { return super.score(n) * 3 }'}
+}
+${body.join('\n')}`
+        const second = ['same', 'swap', 'reexport'].includes(mode) ? 'First' : 'Second'
+        const other = mode === 'unknown' ? 'choose()' : `new ${second}()`
+        const route = ['callback', 'shorthand', 'namespace'].includes(mode) ? 'callback' : 'start'
+        yield {
+          id,
+          dependency,
+          source: `import { First, ${second === 'Second' ? 'Second, ' : ''}step0 as start } from './types_${id}.js'
+${mode === 'unknown' ? 'function choose() {return new Second()}' : ''}
+${mode === 'callback' ? 'const callback = start' : ''}
+${mode === 'shorthand' ? 'const box = {start}; const callback = box.start' : ''}
+${mode === 'namespace' ? `import * as module from './types_${id}.js'; const {step0:callback} = module` : ''}
+${mode === 'reexport' ? 'export { start as again }' : ''}
+${mode === 'write' ? 'function patch(value: {read: (n:number)=>number}) { value.read = (n:number) => n * 17 }' : ''}
+export function run(): string {
+  const a = new First()
+  ${mode === 'write' ? 'patch(a)' : ''}
+  const b = ${other}
+  return start(a,First,${depth}) + ';' + ${route}(b,${second},${depth + 1})
+}`,
+        }
+      }
+    }
+  }
+}
+
+function* selfCalls(): Generator<TstlCase> {
+  for (const depth of [1, 3, 6]) {
+    for (const mode of [
+      'closed',
+      'instance',
+      'static',
+      'escape',
+      'export',
+      'borrow',
+      'alias',
+      'staticBorrow',
+    ]) {
+      for (const amount of [0, 3, -2]) {
+        const id = `self_${depth}_${mode}_${amount < 0 ? 'minus' : amount}`
+        const classes = Array.from(
+          { length: depth },
+          (_, i) => `class C${i + 1} extends C${i} {
+  static override factor = ${i + 3}
+  ${i === 0 && mode === 'instance' ? 'override read(n:number):number {return 3 * super.read(n)}' : ''}
+  ${i === 0 && mode === 'static' ? 'static override score(n:number):number {return 5 * super.score(n)}' : ''}
+}`,
+        )
+        yield {
+          id,
+          source: `${mode === 'export' ? 'export ' : ''}class C0 {
+  static factor = 1
+  value = 2
+  evaluate(n:number):number { const step = () => this.read(n); return step() }
+  static evaluate(n:number):number {return this.score(n)}
+  read(n:number):number { this.value += n; return this.value }
+  static score(n:number):number { return this.factor + n }
+  ${mode === 'escape' ? 'reveal(): {read: (n:number)=>number} { return this }' : ''}
+}
+${classes.join('\n')}
+export function run(): string {
+  const item = new C${depth}()
+  ${mode === 'escape' ? 'item.reveal().read = (n:number) => n * 11' : ''}
+  ${mode === 'alias' ? 'const alias: {read:(n:number)=>number} = item; alias.read = (n:number) => n - 17' : ''}
+  ${mode === 'borrow' ? 'const other = { evaluate: item.evaluate, read(n:number) {return n * 23} }' : ''}
+  ${mode === 'staticBorrow' ? `const other = { evaluate: C${depth}.evaluate, score(n:number) {return n * 29} }` : ''}
+  return [item.evaluate(${amount}), C${depth}.evaluate(${amount})${['borrow', 'staticBorrow'].includes(mode) ? ',other.evaluate(4)' : ''}].join(',')
+}`,
+        }
+      }
+    }
+  }
+}
+
+function* wideCalls(): Generator<TstlCase> {
+  for (const width of [160, 200, 256]) {
+    for (const statics of [false, true]) {
+      const slots = Array.from({ length: width }, (_, i) => i)
+      const receiver = statics ? 'Wide' : 'item'
+      yield {
+        id: `wide_${width}_${statics ? 'static' : 'instance'}`,
+        source: `class Wide {
+  ${slots.map((i) => `${statics ? 'static ' : ''}m${i}(n:number):number { return n + ${i} }`).join('\n  ')}
+}
+export function run():string {
+  ${statics ? '' : 'const item = new Wide()'}
+  let total = 0
+  ${[...slots, width - 1].map((i) => `total += ${receiver}.m${i}(3)`).join('\n  ')}
+  return String(total)
+}`,
+      }
+    }
+  }
+}
+
 function* arrays(): Generator<TstlCase> {
   for (const size of [0, 1, 2, 7, 32, 127, 512]) {
     for (const added of [0, 1, 3, 16, 64]) {
@@ -449,6 +581,9 @@ export function* tstlCases(): Generator<TstlCase> {
   yield* classTrees()
   yield* indirectCalls()
   yield* forwardedCalls()
+  yield* recursiveCalls()
+  yield* selfCalls()
+  yield* wideCalls()
   yield* arrays()
   yield* spliceAndSpread()
   yield* collections()

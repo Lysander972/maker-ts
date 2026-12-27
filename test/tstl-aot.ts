@@ -21,8 +21,30 @@ import {
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
 
+function verifyDispatch(file: string, direct: string[], dynamic: string[]) {
+  if (file.startsWith('types_recursive_')) {
+    const levels = Number(file.split('_')[2])
+    const mode = file.split('_')[3]!
+    const unique = mode === 'same' || mode === 'shared'
+    const score = unique || mode === 'write'
+    for (const [name, bound] of [
+      ['read', unique],
+      ['score', score],
+    ] as const) {
+      assert.equal(direct.filter((key) => key === name).length, bound ? levels : 0, file)
+      assert.equal(dynamic.filter((key) => key === name).length, bound ? 0 : levels, file)
+    }
+  }
+  if (file.startsWith('wide_')) {
+    const width = Number(file.split('_')[1])
+    assert.equal(direct.filter((key) => key === 'm' + (width - 1)).length, 2, file)
+    assert.equal(direct.length === width + 1, width < 200, file)
+    assert.equal(direct.length + dynamic.length, width + 1, file)
+  }
+}
+
 // 共享库单列。游戏模块按语法节点统计注释和原型方法赋值，其余字节含空白和换行。
-function luaBytes(files: readonly LuaOutputFile[]) {
+function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
   let total = 0
   let library = 0
   let comments = 0
@@ -31,6 +53,7 @@ function luaBytes(files: readonly LuaOutputFile[]) {
   let directCalls = 0
   let methodCalls = 0
   let constantRanges = 0
+  const callsByFamily = new Map<string, { direct: number; dynamic: number }>()
   for (const { path, contents } of files) {
     const bytes = Buffer.byteLength(contents)
     total += bytes
@@ -38,18 +61,36 @@ function luaBytes(files: readonly LuaOutputFile[]) {
       library += bytes
       continue
     }
+    const file = basename(path)
+    const direct: string[] = []
+    const dynamic: string[] = []
     const tree = luaparse.parse(contents, {
       luaVersion: '5.3',
       locations: true,
       comments: true,
       onCreateNode(node: luaparse.Node) {
         if (node.type !== 'CallExpression') return
-        if (node.base.type === 'MemberExpression' && node.base.indexer === ':') methodCalls++
+        if (node.base.type === 'MemberExpression' && node.base.indexer === ':') {
+          methodCalls++
+          dynamic.push(node.base.identifier.name)
+        }
         if (node.base.type !== 'Identifier') return
-        if (node.base.name.startsWith('____direct_')) directCalls++
+        if (node.base.name.startsWith('____direct_')) {
+          directCalls++
+          const key = node.base.name.slice('____direct_'.length)
+          direct.push(key.slice(0, key.lastIndexOf('_')))
+        }
         if (node.base.name === '__TS__InstanceOf' && node.arguments.length === 4) constantRanges++
       },
     })
+    if (optimized) verifyDispatch(file, direct, dynamic)
+    if (direct.length || dynamic.length) {
+      const family = file.includes('_') ? file.replace('types_', '').split('_')[0]! : 'harness'
+      if (!callsByFamily.has(family)) callsByFamily.set(family, { direct: 0, dynamic: 0 })
+      const calls = callsByFamily.get(family)!
+      calls.direct += direct.length
+      calls.dynamic += dynamic.length
+    }
     for (const comment of tree.comments!) comments += Buffer.byteLength(comment.raw)
     const lines = contents.split('\n')
     for (const node of tree.body) {
@@ -81,6 +122,7 @@ function luaBytes(files: readonly LuaOutputFile[]) {
     directCalls,
     methodCalls,
     constantRanges,
+    callsByFamily: Object.fromEntries(callsByFamily),
     other: total - library - comments - copies,
   }
 }
@@ -114,6 +156,9 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       tree: 27,
       indirect: 21,
       forward: 108,
+      recursive: 90,
+      self: 72,
+      wide: 6,
       array: 112,
       splice: 96,
       collection: 80,
@@ -230,6 +275,28 @@ export class Game {
     } else if (mode === 'write') assert.ok(contents.includes('first:read(1)'), path)
     else assert.ok(contents.includes('cls:score(n)'), path)
   }
+  const recursive = optimized.files.filter((file) =>
+    basename(file.path).startsWith('types_recursive_'),
+  )
+  assert.equal(recursive.length, counts.recursive!.length)
+  // 逐层结构断言与宽类预算检查共用 luaBytes 解析出的调用节点。
+  const self = optimized.files.filter((file) => basename(file.path).startsWith('self_'))
+  assert.equal(self.length, counts.self!.length)
+  for (const { path, contents } of self) {
+    const mode = basename(path).split('_')[2]!
+    assert.equal(
+      contents.includes('self:read(n)'),
+      !['closed', 'static'].includes(mode),
+      path + '\\n' + contents,
+    )
+    assert.equal(
+      contents.includes('self:score(n)'),
+      ['static', 'escape', 'export', 'borrow', 'alias', 'staticBorrow'].includes(mode),
+      path + '\\n' + contents,
+    )
+  }
+  const wide = optimized.files.filter((file) => basename(file.path).startsWith('wide_'))
+  assert.equal(wide.length, counts.wide!.length)
   assert.deepEqual(optimized.files.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
   mkdirSync(project.scripts, { recursive: true })
   const variants: readonly [string, readonly LuaOutputFile[]][] = [
@@ -280,7 +347,7 @@ export class Game {
       )
       assert.equal(report.ok, true)
       assert.deepEqual(report.missingMarkers, [])
-      const bytes = luaBytes(files)
+      const bytes = luaBytes(files, name === 'Maker')
       measurements.set(name, bytes)
       assert.equal(bytes.copies > 0, name !== 'TSTL')
       t.diagnostic(
@@ -301,6 +368,6 @@ export class Game {
   assert.equal(before.directCalls, 0)
   assert.equal(before.constantRanges, 0)
   assert.ok(after.directCalls >= 48 * 3)
-  assert.ok(after.methodCalls < before.methodCalls)
+  assert.equal(after.directCalls, before.methodCalls - after.methodCalls)
   assert.ok(after.constantRanges > 0)
 })
