@@ -1,14 +1,39 @@
+import type { Linter } from 'eslint'
+import { findPackageJSON } from 'node:module'
+import { pathToFileURL } from 'node:url'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
-import { posix } from 'node:path'
+import { posix, dirname } from 'node:path'
 import { Record as EffectRecord } from 'effect'
 import { z } from 'zod'
 import type { SourcePackage } from '../inspection/rules/StructuralRules.ts'
 import { Option } from 'effect'
 import { join, resolve } from 'node:path'
 import ts from 'typescript'
-import type { Project, ProjectReader } from '../inspection/CheckService.ts'
+import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
+
+interface GamePolicy {
+  readonly staticOop: 'all'
+  readonly eslintPlugin: string
+}
+
+interface PluginManifest {
+  readonly main: string
+}
+
+interface PluginConfigs {
+  readonly recommended: Linter.Config
+}
+
+interface GamePlugin {
+  readonly configs: PluginConfigs
+}
+
+interface PluginModule {
+  readonly default: GamePlugin
+}
 
 interface Manifest {
+  readonly maker: Option.Option<GamePolicy>
   readonly name: string
   readonly dependencies: Readonly<Record<string, string>>
 }
@@ -19,12 +44,40 @@ export class TypeScriptProject implements ProjectReader {
   ) {}
   private readonly system: ts.System = ts.sys
 
+  private static readonly policy: z.ZodType<GamePolicy> = z.object({
+    staticOop: z.literal('all'),
+    eslintPlugin: z.literal('@lilysandros/eslint-plugin-native-methods'),
+  })
+
   private static readonly manifest: z.ZodType<Manifest> = z.object({
+    maker: TypeScriptProject.policy.optional().transform(Option.fromUndefinedOr),
     name: z.string(),
     dependencies: z.record(z.string(), z.string()).default({}),
   })
 
-  public packages(root: string, files: readonly string[]): readonly SourcePackage[] {
+  /**
+   * @module-path-exempt 插件入口由游戏工作区安装的 npm 发行包声明。
+   * @need implementation: impl-governance-checker
+   */
+  private static async gameRules(file: string, policy: GamePolicy): Promise<Linter.Config> {
+    const manifest: string = Option.getOrThrow(
+      Option.fromUndefinedOr(findPackageJSON(policy.eslintPlugin, pathToFileURL(file))),
+    )
+    const entry: z.ZodType<PluginManifest> = z.object({ main: z.string() })
+    const { main }: PluginManifest = entry.parse(JSON.parse(readFileSync(manifest, 'utf8')))
+    const configs: z.ZodType<PluginConfigs> = z.object({
+      recommended: z.looseObject({ rules: z.record(z.string(), z.literal('error')) }),
+    })
+    const plugin: z.ZodType<GamePlugin> = z.object({ configs })
+    const schema: z.ZodType<PluginModule> = z.object({ default: plugin })
+    const loaded: PluginModule = schema.parse(
+      await import(pathToFileURL(resolve(dirname(manifest), main)).href),
+    )
+    return loaded.default.configs.recommended
+  }
+
+  public async packages(root: string, files: readonly string[]): Promise<ProjectPackages> {
+    const gameRules: Linter.Config[] = []
     const directories: Set<string> = new Set()
     for (const file of files) {
       let dir: string = posix.dirname(file)
@@ -41,13 +94,15 @@ export class TypeScriptProject implements ProjectReader {
       const manifest: Manifest = TypeScriptProject.manifest.parse(
         JSON.parse(readFileSync(name, 'utf8')),
       )
+      if (dir === '.' && Option.isSome(manifest.maker))
+        gameRules.push(await TypeScriptProject.gameRules(name, manifest.maker.value))
       packages.push({
         rootRelativePath: dir,
         name: manifest.name,
         dependencies: EffectRecord.keys(manifest.dependencies),
       })
     }
-    return packages
+    return { packages, gameRules }
   }
 
   public scripts(root: string): ReadonlyMap<string, string> {

@@ -5,6 +5,10 @@
   "engines": {
     "node": ">=24.11.1"
   },
+  "maker": {
+    "staticOop": "all",
+    "eslintPlugin": "@lilysandros/eslint-plugin-native-methods"
+  },
   "scripts": {
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test": "node --import=./.maker/test.ts --test test/*.test.ts",
@@ -12,6 +16,7 @@
     "requirements:audit": "requirements-trace check"
   },
   "devDependencies": {
+    "@lilysandros/eslint-plugin-native-methods": "0.1.1",
     "@lilysandros/requirements-trace": "0.4.3",
     "@types/node": "24.11.1",
     "maker-ts": "latest",

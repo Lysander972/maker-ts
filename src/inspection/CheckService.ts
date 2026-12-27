@@ -1,3 +1,4 @@
+import type { Linter } from 'eslint'
 import { Option } from 'effect'
 import ts from 'typescript'
 import { RuntimeImports } from './RuntimeImports.ts'
@@ -20,10 +21,15 @@ export interface Project {
   readonly projection: readonly Diagnostic[]
 }
 
+export interface ProjectPackages {
+  readonly packages: readonly SourcePackage[]
+  readonly gameRules: readonly Linter.Config[]
+}
+
 export interface ProjectReader {
   bundledSdk(file: string, source: ts.SourceFile): boolean
   read(root: string): Project
-  packages(root: string, files: readonly string[]): readonly SourcePackage[]
+  packages(root: string, files: readonly string[]): Promise<ProjectPackages>
   scripts(root: string): ReadonlyMap<string, string>
 }
 
@@ -70,7 +76,7 @@ export class CheckService {
         entries.map((file: string): string => results.path(file)),
         [],
         results,
-        false,
+        [],
       )
       for (const file of entries) {
         const source: ts.SourceFile = Option.getOrThrow(
@@ -137,13 +143,14 @@ export class CheckService {
         message: '实现、测试与工程脚本必须使用 TypeScript，禁止以 JavaScript 绕过类型检查。',
       })
     for (const file of files) scripts.delete(file)
+    const { packages, gameRules }: ProjectPackages = await this.projects.packages(root, files)
     const style: StyleInspection = new StyleInspection(
       root,
       program,
       [...files, ...scripts.keys()],
-      this.projects.packages(root, files),
+      packages,
       results,
-      entries.length > 0,
+      gameRules,
     )
     for (const source of sources) await style.inspect(source)
     style.checkVocabulary()

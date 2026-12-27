@@ -30,6 +30,8 @@
 
    在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板使用相同的 npm 发行版本。
 
+   static-oop-for-aot 支持逐条开关，游戏模板开启全部规则。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件。
+
 .. source:: 纠正面向对象风格与结构诊断
    :id: req-oop-diagnostics
    :status: approved
@@ -62,7 +64,7 @@
    :status: active
    :implements: req-static-oop
 
-   工具和游戏工作区使用同一套规则配置。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。
+   工具和游戏工作区共享规则实现。各工程独立配置开关，游戏源码开启完整预设，TSX 页面与资源配置保留各自的导出契约。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。
 
    基类和方法分派应能在编译时确定。禁止暴露或修改类原型、动态选择基类、运行时装饰类或成员和改写 instanceof；保留正常继承、重写、访问器、集合迭代和类型判断。
 
@@ -97,7 +99,9 @@
 .. design:: 通过 ESLint 预设检查实现文件
    :id: design-static-oop
    :status: approved
-   :implements: interpretation-static-oop
+   :implements: interpretation-static-oop, interpretation-game-native-method-policy-1
+
+   开发检查使用同一份 ESLint 配置。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，工具仓库保留编译与 CLI 所需的两个运行依赖。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
 
    CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program，声明 Effect Option 构造器和边界标签。工具工程以 CompilerError 为受检异常根类，覆盖资源、输出冲突和页面布局错误。其他工程采用包默认的 Error。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
@@ -145,7 +149,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker
 
-   `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。
+   `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。 游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
 
 .. verification:: 提交钩子不运行需求审计
    :id: test-audit-not-commit-gate

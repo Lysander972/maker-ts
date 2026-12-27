@@ -720,6 +720,27 @@ assert.equal(text, text)
 })
 
 /**
+ * @need verification: verification-author-types
+ * @need verification: verification-check-diagnostics
+ */
+test('a TSX page keeps the declaration checks on its members and other functions', async (t) => {
+  const root = CheckProject.create(
+    t,
+    {
+      'screen.tsx': [
+        'export default function Page() { return <Panel /> }',
+        'export interface Props { value?: number }',
+        'function extra(): void {}',
+      ].join('\n'),
+    },
+    { jsx: 'preserve' },
+  )
+  const { diagnostics } = await service.check(root)
+  const lines = diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.line)
+  assert.deepEqual([...new Set(lines)], [2, 3])
+})
+
+/**
  * @need verification: verification-asset-build
  */
 test('only the editable workspace resource configuration permits a top-level constant export', async (t) => {

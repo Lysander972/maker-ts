@@ -1,8 +1,9 @@
-import { staticOop } from 'static-oop-for-aot'
+import { staticOop, type StaticOopOptions } from 'static-oop-for-aot'
 import tseslint from 'typescript-eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
 import { defineConfig } from 'eslint/config'
-import type { Linter } from 'eslint'
+import { Option, Record as EffectRecord } from 'effect'
+import type { Linter, Rule, ESLint } from 'eslint'
 import { RegexConfigurationRules, TestEvidenceRules } from './StructuralRules.ts'
 import { StaticExemptionTag } from './TypeScriptSource.ts'
 import { BackgroundProcess } from './BackgroundProcess.ts'
@@ -19,13 +20,48 @@ import { ServiceConstruction } from './ServiceConstruction.ts'
 export class CodebaseConfiguration {
   private constructor() {}
 
+  /**
+   * TSX 只允许页面入口使用默认导出的函数。其余声明沿用预设的检查。
+   * @need implementation: impl-author-types
+   */
+  private static pagePlugin(entry: Linter.Config): Linter.Config {
+    const plugin: Option.Option<ESLint.Plugin> = Option.flatMap(
+      Option.fromUndefinedOr(entry.plugins),
+      (plugins: NonNullable<Linter.Config['plugins']>): Option.Option<ESLint.Plugin> =>
+        EffectRecord.get(plugins, 'static-oop'),
+    )
+    if (Option.isNone(plugin)) return entry
+    const declaration: Rule.RuleModule = Option.getOrThrow(
+      Option.fromUndefinedOr(plugin.value.rules?.declarations),
+    )
+    const page: Rule.RuleModule = {
+      ...declaration,
+      create(context: Rule.RuleContext): Rule.RuleListener {
+        const { FunctionDeclaration, ...other }: Rule.RuleListener = declaration.create(context)
+        return {
+          ...other,
+          'FunctionDeclaration:not(ExportDefaultDeclaration > FunctionDeclaration)':
+            FunctionDeclaration,
+        }
+      },
+    }
+    return {
+      ...entry,
+      plugins: {
+        ...entry.plugins,
+        'static-oop': { ...plugin.value, rules: { ...plugin.value.rules, declarations: page } },
+      },
+    }
+  }
+
   public static create(
     implementation: readonly string[],
     tests: readonly string[],
     parserOptions: Linter.ParserOptions,
-    game: boolean,
+    gameRules: readonly Linter.Config[],
   ): Linter.Config[] {
-    const preset: Linter.Config[] = staticOop({
+    const options: StaticOopOptions = {
+      ...(gameRules.length > 0 ? { rules: 'all' } : {}),
       files: implementation,
       parserOptions,
       optionContract: {
@@ -41,7 +77,36 @@ export class CodebaseConfiguration {
       ...(implementation.includes('src/compiler/BuildOutput.ts')
         ? { exceptionRoot: { file: 'src/compiler/BuildOutput.ts', name: 'CompilerError' } }
         : {}),
-    })
+    }
+    const assets: string = 'config/assets.ts'
+    const pages: string = '**/*.tsx'
+    const pageFiles: readonly string[] = implementation.filter((file: string): boolean =>
+      file.endsWith('.tsx'),
+    )
+    const preset: Linter.Config[] = staticOop(options).map(
+      (entry: Linter.Config): Linter.Config => ({
+        ...entry,
+        ignores: [assets, ...pageFiles],
+        ...(Array.isArray(entry.files) ? { files: [...implementation] } : {}),
+      }),
+    )
+    if (implementation.includes(assets))
+      preset.push(
+        ...staticOop({
+          ...options,
+          exportExceptions: ':not([declaration.kind="const"])',
+        }).map((entry: Linter.Config): Linter.Config => ({ ...entry, files: [assets] })),
+      )
+    if (pageFiles.length > 0)
+      preset.push(
+        ...staticOop({
+          ...options,
+          topLevelExceptions: ':not(ExportDefaultDeclaration)',
+        }).map((entry: Linter.Config): Linter.Config => ({
+          ...CodebaseConfiguration.pagePlugin(entry),
+          files: [...pageFiles],
+        })),
+      )
     const config: Linter.Config[] = [
       {
         linterOptions: {
@@ -89,9 +154,7 @@ export class CodebaseConfiguration {
         ...entry,
         files: [...implementation],
       })),
-      ...preset.map((entry: Linter.Config): Linter.Config =>
-        Array.isArray(entry.files) ? { ...entry, files: [...implementation] } : entry,
-      ),
+      ...preset,
       {
         files: [...implementation],
         plugins: {
@@ -134,19 +197,6 @@ export class CodebaseConfiguration {
           'sonarjs/no-duplicated-branches': 'error',
           'sonarjs/no-all-duplicated-branches': 'error',
           'sonarjs/no-identical-functions': 'error',
-
-          ...(game
-            ? {
-                '@typescript-eslint/explicit-function-return-type': [
-                  'error',
-                  { allowExpressions: true, allowTypedFunctionExpressions: true },
-                ],
-                '@typescript-eslint/typedef': [
-                  'error',
-                  { parameter: true, memberVariableDeclaration: true },
-                ],
-              }
-            : {}),
         },
       },
       {
@@ -181,9 +231,8 @@ export class CodebaseConfiguration {
          * @need implementation: impl-asset-build
          * @need implementation: impl-maker-workspace-commands
          */
-        files: ['config/assets.ts'],
+        files: [assets],
         rules: {
-          'static-oop/named-exports': 'off',
           'no-restricted-syntax': [
             'error',
             {
@@ -198,9 +247,8 @@ export class CodebaseConfiguration {
          * TSX 函数组件的返回值由 JSX 推断，静态布局由 UiTsxCompiler 校验。
          * @need implementation: impl-author-types
          */
-        files: ['**/*.tsx'],
+        files: [pages],
         rules: {
-          'static-oop/declarations': 'off',
           '@typescript-eslint/explicit-function-return-type': 'off',
           '@typescript-eslint/typedef': [
             'error',
@@ -216,6 +264,14 @@ export class CodebaseConfiguration {
           ],
         },
       },
+      ...gameRules.map((entry: Linter.Config): Linter.Config => ({
+        ...entry,
+        files: ['src/**/*.ts', 'src/**/*.tsx'],
+        rules: {
+          ...entry.rules,
+          '@typescript-eslint/no-unused-vars': 'error',
+        },
+      })),
     ]
     return defineConfig(config.filter((entry: Linter.Config): boolean => entry.files?.length !== 0))
   }

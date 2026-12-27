@@ -37,6 +37,8 @@ model {
       metadata {
         files [
           'AGENTS.md',
+          'maker.json',
+          '.maker-mcp/config.json',
           'LICENSE',
           'README.md',
           'CLI.md',

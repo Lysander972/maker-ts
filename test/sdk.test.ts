@@ -1,3 +1,7 @@
+import { ESLint, Linter } from 'eslint'
+import staticOop from 'static-oop-for-aot'
+import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
+import { CodebaseConfiguration } from '../src/inspection/rules/CodebaseConfiguration.ts'
 import {
   services as serviceTable,
   serviceInput,
@@ -516,6 +520,11 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'requirements:build',
     'test',
   ])
+  const native = '@lilysandros/eslint-plugin-native-methods'
+  assert.equal(manifest.devDependencies[native], '0.1.1')
+  assert.equal(lock.packages['node_modules/' + native].version, manifest.devDependencies[native])
+  assert.equal(tool.dependencies[native], undefined)
+  assert.deepEqual(manifest.maker, { staticOop: 'all', eslintPlugin: native })
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
   const rules = 'static-oop-for-aot'
@@ -1572,6 +1581,7 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
 /**
  * @need verification: verification-maker-workspace-commands
  * @need verification: verification-lua-source-map
+ * @need verification: verification-check-diagnostics
  */
 test('generated workspace uses the local CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
@@ -1585,6 +1595,29 @@ test('generated workspace uses the local CLI and selected Maker services', async
       windowsHide: true,
     })
   npm('npm-cli.js', 'ci', '--include=dev', '--no-audit', '--no-fund')
+  const { gameRules } = await new TypeScriptProject().packages(cwd, ['src/main.ts'])
+  const source = ['src/main.ts', 'src/page.tsx']
+  const eslint = new ESLint({
+    cwd,
+    overrideConfigFile: true,
+    overrideConfig: CodebaseConfiguration.create(source, [], { projectService: true }, gameRules),
+  })
+  for (const file of source) {
+    const config = await eslint.calculateConfigForFile(file)
+    for (const rule of Object.keys(staticOop.rules))
+      assert.equal(config.rules['static-oop/' + rule][0], 2, file + ' ' + rule)
+  }
+  const native = new Linter({ cwd }).verify(
+    "import { readFileSync } from 'node:fs'\nimport { join } from 'node:path'\nreadFileSync(join('a', 'b'))",
+    [...gameRules],
+    'check.js',
+  )
+  assert.deepEqual(
+    native.map(({ ruleId, line }) => [ruleId, line]),
+    [['native-methods/no-native-methods', 3]],
+  )
+  assert.ok(native[0]!.message.includes('node:fs.readFileSync'))
+
   assert.ok(npm('npx-cli.js', '--yes=false', 'maker-ts', '--help').includes('maker-ts check'))
   npm('npx-cli.js', '--yes=false', 'maker-ts', 'check')
   npm('npm-cli.js', 'test')
