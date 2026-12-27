@@ -58,12 +58,14 @@
     "saxes": "6.0.0",
     "sharp": "0.35.6",
     "ts-api-utils": "2.5.0",
-    "static-oop-for-aot": "0.4.0",
+    "static-oop-for-aot": "0.5.1",
     "tsx": "4.23.13",
     "typescript-eslint": "8.69.0",
     "zod": "4.6.4"
   },
   "devDependencies": {
+    "@bloodyowl/boxed": "3.5.0",
+    "@lilysandros/checked-exceptions": "0.1.0",
     "@types/luaparse": "^0.2.13",
     "@types/node": "24.11.1",
     "@types/pngjs": "6.0.5",

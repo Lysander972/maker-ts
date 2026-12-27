@@ -33,11 +33,11 @@ export class LuaDirectCalls implements lua.Plugin {
     this.flow = new ReceiverFlow(checker, scripts, ranges)
   }
 
-  public beforeTransform(
+  public readonly beforeTransform: NonNullable<lua.Plugin['beforeTransform']> = (
     _program: ts.Program,
     _options: lua.CompilerOptions,
     host: lua.EmitHost,
-  ): void {
+  ): void => {
     this.exports = Array.from(getLuaLibExportToFeatureMap(lua.LuaTarget.Lua54, host).values())
   }
 
@@ -216,6 +216,20 @@ export class LuaDirectCalls implements lua.Plugin {
         ),
       )
       if (Option.isNone(method) || method.value.name.getText() !== slot.value.index.value) continue
+      // 直接绑定后 Lua 能看到函数体。保留声明的标量返回类型，避免将返回值收窄为常量。
+      const result: Option.Option<ts.TypeNode> = Option.fromUndefinedOr(method.value.type)
+      if (
+        Option.isSome(result) &&
+        [
+          ts.SyntaxKind.BooleanKeyword,
+          ts.SyntaxKind.NumberKeyword,
+          ts.SyntaxKind.StringKeyword,
+        ].includes(result.value.kind)
+      )
+        statement.leadingComments = [
+          ...Option.toArray(Option.fromUndefinedOr(statement.leadingComments)).flat(),
+          '-@return ' + result.value.getText(),
+        ]
       this.methods.set(method.value, {
         slot: slot.value,
         declaration: statement,

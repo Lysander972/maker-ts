@@ -136,7 +136,7 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       stdio: 'pipe',
     })
   cli('init')
-  const cases = [...tstlCases()]
+  const cases = [...tstlCases()].filter((sample) => !sample.writableView)
   const ids = new Set(cases.map((sample) => sample.id))
   assert.equal(ids.size, cases.length)
   assert.equal(new Set(cases.map((sample) => sample.source)).size, cases.length)
@@ -148,11 +148,12 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       failure: 128,
       calls: 48,
       tree: 27,
-      indirect: 21,
-      forward: 108,
-      recursive: 90,
+      indirect: 12,
+      forward: 90,
+      recursive: 81,
       capture: 36,
-      self: 72,
+      self: 54,
+      field: 24,
       wide: 6,
       array: 112,
       splice: 96,
@@ -252,13 +253,13 @@ export class Game {
     assert.ok(contents.includes('other:calc(4)'), path)
   }
   const indirect = optimized.files.filter((file) => basename(file.path).startsWith('indirect_'))
-  assert.equal(indirect.length, 21)
+  assert.equal(indirect.length, counts.indirect!.length)
   for (const { path, contents } of indirect) {
     const local = basename(path).startsWith('indirect_closure_')
     assert.equal(contents.includes('____direct_calc_'), local, path)
   }
   const forwarded = optimized.files.filter((file) => basename(file.path).startsWith('forward_'))
-  assert.equal(forwarded.length, 108)
+  assert.equal(forwarded.length, counts.forward!.length)
   for (const { path, contents } of forwarded) {
     assert.ok(contents.includes('item:read(n)'), path)
     assert.ok(contents.includes('cls:score(n)'), path)
@@ -288,9 +289,16 @@ export class Game {
     )
     assert.equal(
       contents.includes('self:score(n)'),
-      ['static', 'escape', 'export', 'borrow', 'alias', 'staticBorrow'].includes(mode),
+      ['static', 'export', 'borrow', 'staticBorrow'].includes(mode),
       path + '\\n' + contents,
     )
+  }
+  const fields = optimized.files.filter((file) => basename(file.path).startsWith('field_'))
+  assert.equal(fields.length, counts.field!.length)
+  for (const { path, contents } of fields) {
+    assert.ok(contents.includes('____direct_read_'), path)
+    assert.ok(!contents.includes('item:read()'), path)
+    assert.ok(!contents.includes('____direct_callback_'), path)
   }
   const wide = optimized.files.filter((file) => basename(file.path).startsWith('wide_'))
   assert.equal(wide.length, counts.wide!.length)

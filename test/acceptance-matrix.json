@@ -43,6 +43,7 @@
       "job": "check",
       "needs": [
         "verification-static-dispatch-optimization",
+        "verification-aot-class-calls",
         "verification-author-types",
         "verification-tsx-duplicate-exclusion",
         "verification-npm-publish",

@@ -1,9 +1,10 @@
 import { AuthorWorkspace } from './author-workspace.ts'
+import { tstlCases } from './tstl-cases.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
 import { CheckService } from '../src/inspection/CheckService.ts'
@@ -128,6 +129,40 @@ test('生成方法写入反例，检查和直接编译逐行一致且不写入�
   assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/no-reflection').map((d) => d.line),
     expected,
+  )
+})
+
+/**
+ * @need verification: verification-static-dispatch-optimization
+ * @need verification: verification-aot-class-calls
+ */
+test('方法转换为可写字段的生成反例在检查和编译时均被拒绝', async (t) => {
+  const cases = [...tstlCases()].filter((sample) => sample.writableView)
+  assert.equal(cases.length, 54)
+  const files: Record<string, string> = { 'main.ts': 'export class Game { static start() {} }' }
+  for (const { id, source, dependency } of cases) {
+    files[id + '.ts'] = source
+    if (dependency) files['types_' + id + '.ts'] = dependency
+  }
+  const root = CheckProject.create(t, files, { rootDir: 'src', allowImportingTsExtensions: false })
+  AuthorWorkspace.configuration(root)
+  const result = new TypeScriptToLuaCompiler().compile(join(root, 'tsconfig.json'))
+  assert.ok(result.emitSkipped)
+  assert.deepEqual(result.files, [])
+  assert.equal(result.sourceMaps.size, 0)
+  const rejected = result.issues.map((d) => {
+    assert.equal(d.source, 'static-oop/no-reflection', String(d.messageText))
+    const file = d.file!
+    return [basename(file.fileName), file.getLineAndCharacterOfPosition(d.start!).line + 1] as const
+  })
+  assert.deepEqual(rejected.map(([file]) => file).sort(), cases.map((c) => c.id + '.ts').sort())
+  const { diagnostics } = await service.check(root)
+  assert.deepEqual(
+    diagnostics
+      .filter((d) => d.rule === 'static-oop/no-reflection')
+      .map((d) => [basename(d.file), d.line])
+      .sort(),
+    rejected.sort(),
   )
 })
 
@@ -563,31 +598,31 @@ const text = 'RegExp(/foo/)'
 /**
  * @need verification: verification-field-presence
  */
-test('no-redundant-option tracks Effect fields across files', async (t) => {
+test('no-redundant-option tracks boxed Option fields across files', async (t) => {
   const root = CheckProject.create(
     t,
     {
-      'model.ts': `import { Option as O } from 'effect'
+      'model.ts': `import { Option as O } from '@bloodyowl/boxed'
 export class Fixed {
-  public value: O.Option<number>
+  public value: O<number>
   public constructor(flag: boolean) {
-    const one = O.some(1)
-    this.value = flag ? one : O.fromNullishOr(2)
+    const one = O.Some(1)
+    this.value = flag ? one : O.fromNullable(2)
   }
 }
 export class Changing {
-  public value: O.Option<number> = O.some(1)
-  public clear(): void { this.value = O.none() }
+  public value: O<number> = O.Some(1)
+  public clear(): void { this.value = O.None() }
 }
-export interface Row { readonly key: O.Option<string> }
-export const row: Row = { key: O.some('a') }
-export const input: O.Option<string> = O.fromUndefinedOr(new Map<string, string>().get('x'))
-export let selection: O.Option<number> = O.some(1)
-selection = O.some(2)
+export interface Row { readonly key: O<string> }
+export const row: Row = { key: O.Some('a') }
+export const input: O<string> = O.fromUndefined(new Map<string, string>().get('x'))
+export let selection: O<number> = O.Some(1)
+selection = O.Some(2)
 `,
-      'writer.ts': `import { Option as O } from 'effect'
+      'writer.ts': `import { Option as O } from '@bloodyowl/boxed'
 import { Fixed } from './model.ts'
-export function update(instance: Fixed): void { instance.value = O.some(3) }
+export function update(instance: Fixed): void { instance.value = O.Some(3) }
 `,
     },
     { strictPropertyInitialization: false },
@@ -690,9 +725,14 @@ test('missing entry and missing config surface diagnostics', async (t) => {
   assert.equal((await service.check(join(root, 'missing'))).diagnostics[0]!.rule, 'TS5083')
 })
 
+/**
+ * @need verification: verification-check-diagnostics
+ */
 test('all generic style gates run together on TypeScript and JavaScript sources', async (t) => {
   const root = CheckProject.create(t, {
     'bad.ts': `export class CheckException extends Error {}
+import { CheckedException, throws } from '@lilysandros/checked-exceptions'
+class DomainError extends CheckedException {}
 import { spawn } from 'node:child_process'
 var value = 1
 export const exposed = value
@@ -737,6 +777,9 @@ class ServiceConsumer {
 }
 class ExceptionProbe {
   private constructor() {}
+  public fail(): void { throw new DomainError('failure') }
+  @throws(DomainError)
+  public declared(): void { throw new DomainError('declared') }
   public run(): void {
     throw new TypeError('failure')
   }
@@ -759,9 +802,17 @@ assert.equal(text, text)
   })
   const report = await service.check(root)
   const rules = new Set(report.diagnostics.map((diagnostic) => diagnostic.rule))
+  assert.deepEqual(
+    report.diagnostics
+      .filter(
+        (d) =>
+          d.rule === 'static-oop/checked-exceptions' || d.rule === 'static-oop/no-redundant-throws',
+      )
+      .map((d) => d.message),
+    ['缺少覆盖 DomainError 的 @throws 装饰器声明。'],
+  )
   for (const rule of [
     'static-oop/named-errors',
-    'static-oop/checked-exceptions',
     'static-oop/no-type-assertion',
     'no-var',
     '@typescript-eslint/typedef',

@@ -292,14 +292,14 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-tstl-aot
 
-   在独立的 static-oop-for-aot 包先实现更强的静态约束。转译器利用已经确定的信息消除重复计算，提高执行效率。通过行为测试和程序生成的异常、边界及反例验证优化前后可观察行为一致。
+   在独立的 static-oop-for-aot 包先实现更强的静态约束。转译器利用已经确定的信息消除重复计算，提高执行效率。通过行为测试和程序生成的异常、边界及反例验证优化前后可观察行为一致。能用静态检查确立的前提优先在检查阶段落实，保持去虚拟化规则简单。
 
 .. interpretation:: 区分违反静态约束的输入与合法的复杂行为
    :id: interpretation-static-dispatch-optimization
    :status: active
    :implements: req-static-dispatch-optimization
 
-   对改变方法身份的写入，检查和直接编译共用判定。对允许的程序，优化保留返回值、异常、状态、调用顺序、接收者和类型判断。用相同输入独立验证优化前后的运行结果，并以实际消除的操作数量衡量收益。
+   对改变方法身份的写入，检查和直接编译共用判定。对允许的程序，优化保留返回值、异常、状态、调用顺序、接收者和类型判断。用相同输入独立验证优化前后的运行结果，并以实际消除的操作数量衡量收益。先检查类型转换是否把方法变为可写字段，再让转译器使用声明已经保证的成员种类。
 
 .. design:: 以方法身份和类值的用途决定继承分派
    :id: dsn-static-dispatch-optimization
@@ -307,6 +307,8 @@ maker-ts 工具链需求基线
    :implements: interpretation-static-dispatch-optimization, dsn-tstl-aot
 
    static-oop/no-reflection 根据 TypeScript 声明拒绝对方法的直接写入、别名写入、解构、删除与批量覆盖，保留普通字段、函数值字段、访问器写入与类声明中的重写。独立包分析具名类作为值的每个引用。只有能确定类仅用于继承或类型判断且构造器没有对外暴露时，才可省略该中间类的继承方法复制。实际构造、导出、构造器传递和其他值用途保留原有分派。方法声明、重写、访问器和原型关系仍由 TSTL 生成。
+
+   在初始化、赋值、传参和返回等有上下文类型的位置，拒绝将类方法或接口方法作为同名的可写数据字段使用。联合类型仅比较可赋值的来源与目标成员。只读视图、方法签名和真正的回调字段保持可用。转译器按声明区分字段、访问器和方法，字段值是否为基本类型不决定接收者是否外传。
 
 .. implementation:: 复用独立包中的静态分派分析
    :id: impl-static-dispatch-optimization
@@ -320,21 +322,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: impl-static-dispatch-optimization
 
-   批量生成不同写入形式、接收者、重写位置和类值用途，对照检查与直接编译诊断，违规输入不产生部分脚本。对合法输入核对 Node、原版 TSTL 与 Maker Runtime 的逐项结果，覆盖异常和副作用，并统计原型方法赋值数量与字节数。
+   批量生成不同写入形式、接收者、重写位置和类值用途，对照检查与直接编译诊断，违规输入不产生部分脚本。对合法输入核对 Node、原版 TSTL 与 Maker Runtime 的逐项结果，覆盖异常和副作用，并统计原型方法赋值数量与字节数。覆盖实例、静态和继承方法向可写字段的转换，逐项比对检查与直接编译的拒绝位置。对对象字段和回调字段验证后续调用仍能绑定。
 
 .. source:: 实例与静态方法去虚拟化和封闭类树类型判断
    :id: req-aot-class-calls
    :status: approved
    :implements: req-tstl-aot
 
-   核实实例调用去虚拟化、静态方法查表和封闭世界下 instanceof 的优化程度。进一步消除可提前确定的查找，考察用按位编码比较实现类型判断。 在充分静态化的前提下以简单规则实现去虚拟化，只依据明确的静态事实，不以猜测或逐个补充调用模式特判来扩大覆盖。
+   核实实例调用去虚拟化、静态方法查表和封闭世界下 instanceof 的优化程度。进一步消除可提前确定的查找，考察用按位编码比较实现类型判断。在充分静态化的前提下以简单规则实现去虚拟化，只依据明确的静态事实，不以猜测或逐个补充调用模式特判来扩大覆盖。
 
 .. interpretation:: 以可观察行为约束提前绑定
    :id: interpretation-aot-class-calls
    :status: active
    :implements: req-aot-class-calls, req-static-dispatch-optimization
 
-   区分继承成员复制和调用点去虚拟化。实例与静态调用都要保留原始接收者、求值顺序和子类重写。类型收窄和结构相同本身不能证明构造器身份。类型测试覆盖直接类、祖先、兄弟、无关类、外部类、动态目标与非对象。 优先复用已检查的类与方法约束。静态信息不足时保留原分派。
+   区分继承成员复制和调用点去虚拟化。实例与静态调用都要保留原始接收者、求值顺序和子类重写。类型收窄和结构相同本身不能证明构造器身份。类型测试覆盖直接类、祖先、兄弟、无关类、外部类、动态目标与非对象。优先复用已检查的类与方法约束。静态信息不足时保留原分派。
 
 .. design:: 直接调用已确定的方法并以整数区间判定继承关系
    :id: dsn-aot-class-calls
@@ -1025,7 +1027,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   static-oop/no-redundant-option 在 TypeScript Program 层面合并字段初始化、属性赋值和上下文类型的对象字面量。static-oop-for-aot 的报告范围为类字段和接口属性，不含局部变量。分析 Effect Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
+   static-oop/no-redundant-option 在 TypeScript Program 层面合并字段初始化、属性赋值和上下文类型的对象字面量。static-oop-for-aot 的报告范围为类字段和接口属性，不含局部变量。分析 @bloodyowl/boxed 的 Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
 
 .. implementation:: 类型化检查服务报告 static-oop/no-redundant-option
    :id: impl-field-presence

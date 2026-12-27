@@ -2,6 +2,7 @@ export interface TstlCase {
   readonly id: string
   readonly source: string
   readonly dependency?: string
+  readonly writableView?: boolean
 }
 
 function* dispatch(): Generator<TstlCase> {
@@ -247,6 +248,7 @@ export function run(): string {
       }
       yield {
         id: `indirect_${mode}_${n < 0 ? 'negative' : n}`,
+        writableView: ['constructor', 'returned', 'static'].includes(mode),
         source: `class Base { calc(n: number): number { return n + 1 } static score(n: number): number {return n + 2} }
 export class Child extends Base { override calc(n: number): number { return n * 7 } }
 ${cases[mode]}`,
@@ -292,6 +294,7 @@ export class Second extends Root {
           yield {
             id,
             dependency,
+            writableView: mode === 'write',
             source: `${imports}
 ${route === 'alias' ? 'const Alias = Left' : ''}
 ${mode === 'unknown' ? `function choose(): ${type} { return new ${right}() }` : ''}
@@ -361,6 +364,7 @@ ${body.join('\n')}`
         yield {
           id,
           dependency,
+          writableView: mode === 'write',
           source: `import { First, ${second === 'Second' ? 'Second, ' : ''}step0 as start } from './types_${id}.js'
 ${mode === 'unknown' ? 'function choose() {return new Second()}' : ''}
 ${mode === 'callback' ? 'const callback = start' : ''}
@@ -443,6 +447,7 @@ function* selfCalls(): Generator<TstlCase> {
         )
         yield {
           id,
+          writableView: mode === 'escape' || mode === 'alias',
           source: `${mode === 'export' ? 'export ' : ''}class C0 {
   static factor = 1
   value = 2
@@ -461,6 +466,40 @@ export function run(): string {
   ${mode === 'staticBorrow' ? `const other = { evaluate: C${depth}.evaluate, score(n:number) {return n * 29} }` : ''}
   return [item.evaluate(${amount}), C${depth}.evaluate(${amount})${['borrow', 'staticBorrow'].includes(mode) ? ',other.evaluate(4)' : ''}].join(',')
 }`,
+        }
+      }
+    }
+  }
+}
+
+function* fieldCalls(): Generator<TstlCase> {
+  for (const statics of [false, true]) {
+    for (const accessor of [false, true]) {
+      for (const input of [-2, 0, 5]) {
+        for (const override of [false, true]) {
+          const modifier = statics ? 'static ' : ''
+          const member = accessor ? 'state' : 'data'
+          const id = `field_${Number(statics)}_${Number(accessor)}_${input < 0 ? 'minus' : input}_${Number(override)}`
+          yield {
+            id,
+            source: `class Base {
+  ${modifier}data = { value: 3 }
+  ${accessor ? `${modifier}get state() { return this.data }` : ''}
+  ${modifier}callback = (n:number) => n + 1
+  ${modifier}read() { return this.${member}.value }
+}
+class Leaf extends Base {
+  ${override ? `${modifier}override read() {return 2 * super.read()}` : ''}
+}
+export function run():string {
+  const item = ${statics ? 'Leaf' : 'new Leaf()'}
+  const state = item.${member}
+  state.value = ${input}
+  const prior = item.callback
+  item.callback = (n:number) => n * 3
+  return [prior(item.read()),item.callback(item.read())].join(',')
+}`,
+          }
         }
       }
     }
@@ -623,6 +662,7 @@ export function* tstlCases(): Generator<TstlCase> {
   yield* recursiveCalls()
   yield* capturedCalls()
   yield* selfCalls()
+  yield* fieldCalls()
   yield* wideCalls()
   yield* arrays()
   yield* spliceAndSpread()

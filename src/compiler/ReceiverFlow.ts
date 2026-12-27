@@ -103,15 +103,16 @@ export class ReceiverFlow {
     const access: ts.Node = node.parent
     if (!ts.isPropertyAccessExpression(access) || access.expression !== node) return false
     if (ts.isCallExpression(access.parent) && access.parent.expression === access) return true
-    const member: Option.Option<ts.Declaration> = this.declaration(access.name)
+    // 只认原接收者声明的字段和访问器。结构别名上的同名字段不能改变方法的身份。
+    const receiver: ts.Expression = this.initializer(access.expression)
+    const member: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      this.checker.getTypeAtLocation(receiver).getProperty(access.name.text)?.valueDeclaration,
+    )
     return (
       Option.isSome(member) &&
       (ts.isPropertyDeclaration(member.value) ||
         ts.isGetAccessorDeclaration(member.value) ||
-        ts.isSetAccessorDeclaration(member.value)) &&
-      (this.checker.getTypeAtLocation(access).flags &
-        (ts.TypeFlags.NumberLike | ts.TypeFlags.StringLike | ts.TypeFlags.BooleanLike)) !==
-        0
+        ts.isSetAccessorDeclaration(member.value))
     )
   }
 

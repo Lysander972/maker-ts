@@ -64,19 +64,9 @@ export class CodebaseConfiguration {
       ...(gameRules.length > 0 ? { rules: 'all' } : {}),
       files: implementation,
       parserOptions,
-      optionContract: {
-        declarationSuffix: '/effect/dist/Option.d.ts',
-        some: 'some',
-        fromNullable: 'fromNullishOr',
-        fromUndefined: 'fromUndefinedOr',
-        fromNull: 'fromNullOr',
-      },
       dictionaryTag: StaticExemptionTag.Format,
       externalInputTag: StaticExemptionTag.ExternalInput,
       modulePathTag: StaticExemptionTag.ModulePath,
-      ...(implementation.includes('src/compiler/BuildOutput.ts')
-        ? { exceptionRoot: { file: 'src/compiler/BuildOutput.ts', name: 'CompilerError' } }
-        : {}),
     }
     const assets: string = 'config/assets.ts'
     const pages: string = '**/*.tsx'

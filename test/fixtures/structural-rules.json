@@ -213,8 +213,7 @@
       "MK028",
       "static-oop/no-internal-unknown",
       "static-oop/declarations",
-      "static-oop/declarations",
-      "static-oop/checked-exceptions"
+      "static-oop/declarations"
     ]
   ],
   ["const schema = z.object({ id: z.string() })", ["MK029", "static-oop/declarations"]],
@@ -278,8 +277,7 @@
       "MK028",
       "static-oop/no-internal-unknown",
       "static-oop/declarations",
-      "static-oop/declarations",
-      "static-oop/checked-exceptions"
+      "static-oop/declarations"
     ]
   ],
   [
@@ -290,11 +288,6 @@
   ["const z = import(\"./sample.ts\")", ["static-oop/declarations"]],
   [
     "function test(){ try {} catch(error: unknown) { if(error instanceof Error) { return } } }",
-    [
-      "static-oop/catch-dispatch",
-      "static-oop/declarations",
-      "static-oop/declarations",
-      "static-oop/checked-exceptions"
-    ]
+    ["static-oop/catch-dispatch", "static-oop/declarations", "static-oop/declarations"]
   ]
 ]

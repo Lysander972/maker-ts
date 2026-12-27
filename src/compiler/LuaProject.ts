@@ -10,20 +10,20 @@ import type { StaticResources } from './StaticResources.ts'
  * @need implementation: impl-typescript-lua-translation
  */
 export class LuaProject implements lua.Plugin {
-  private readonly host: ts.CompilerHost
+  private readonly host: ts.ModuleResolutionHost
   public constructor(
     private readonly project: AuthorProject,
     private readonly resources: StaticResources,
     host: ts.CompilerHost,
   ) {
-    this.host = host
+    this.host = { ...host, useCaseSensitiveFileNames: host.useCaseSensitiveFileNames() }
   }
 
-  public moduleResolution(
+  public readonly moduleResolution: NonNullable<lua.Plugin['moduleResolution']> = (
     name: string,
     file: string,
     options: lua.CompilerOptions,
-  ): ReturnType<NonNullable<lua.Plugin['moduleResolution']>> {
+  ): ReturnType<NonNullable<lua.Plugin['moduleResolution']>> => {
     const resolved: Option.Option<ts.ResolvedModuleFull> = Option.fromUndefinedOr(
       ts.resolveModuleName(name, file, options, this.host).resolvedModule,
     )
