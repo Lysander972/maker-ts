@@ -32,7 +32,7 @@ export interface SourcePackage {
 }
 
 /**
- * @anchor java-style
+ * @anchor static-oop
  * @anchor structural-rules
  */
 export class StructuralRules {

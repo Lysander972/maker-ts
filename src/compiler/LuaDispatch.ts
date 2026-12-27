@@ -1,5 +1,5 @@
 import { Option, Predicate } from 'effect'
-import { StaticDispatch } from 'ts-java-rules'
+import { StaticDispatch } from 'static-oop-for-aot'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 

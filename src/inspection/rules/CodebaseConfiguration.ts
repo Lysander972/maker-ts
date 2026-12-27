@@ -1,4 +1,4 @@
-import { javaStyle } from 'ts-java-rules'
+import { staticOop } from 'static-oop-for-aot'
 import tseslint from 'typescript-eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
 import { defineConfig } from 'eslint/config'
@@ -10,7 +10,7 @@ import { TestFileIsolation } from './TestFileIsolation.ts'
 import { ServiceConstruction } from './ServiceConstruction.ts'
 
 /**
- * @anchor java-style-config
+ * @anchor static-oop-config
  * @need implementation: impl-maker-naming
  * @need implementation: impl-governance-checker
  * @need implementation: impl-field-presence
@@ -25,7 +25,7 @@ export class CodebaseConfiguration {
     parserOptions: Linter.ParserOptions,
     game: boolean,
   ): Linter.Config[] {
-    const preset: Linter.Config[] = javaStyle({
+    const preset: Linter.Config[] = staticOop({
       files: implementation,
       parserOptions,
       optionContract: {
@@ -60,7 +60,7 @@ export class CodebaseConfiguration {
             { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true },
           ],
           'no-var': 'error',
-          'java-style/no-union': 'error',
+          'static-oop/no-union': 'error',
         },
       },
       {
@@ -79,7 +79,7 @@ export class CodebaseConfiguration {
           },
         },
         rules: {
-          'java-style/require-fallback-reason': 'error',
+          'static-oop/require-fallback-reason': 'error',
           'maker-process/background': 'error',
           'maker-process/environment': 'error',
           'unicorn/prefer-structured-clone': 'error',
@@ -183,7 +183,7 @@ export class CodebaseConfiguration {
          */
         files: ['config/assets.ts'],
         rules: {
-          'java-style/named-exports': 'off',
+          'static-oop/named-exports': 'off',
           'no-restricted-syntax': [
             'error',
             {
@@ -200,7 +200,7 @@ export class CodebaseConfiguration {
          */
         files: ['**/*.tsx'],
         rules: {
-          'java-style/declarations': 'off',
+          'static-oop/declarations': 'off',
           '@typescript-eslint/explicit-function-return-type': 'off',
           '@typescript-eslint/typedef': [
             'error',

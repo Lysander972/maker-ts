@@ -1,7 +1,7 @@
 import type { Project } from '../inspection/CheckService.ts'
 import type ts from 'typescript'
 import { Option, Result } from 'effect'
-import { StaticDispatch } from 'ts-java-rules'
+import { StaticDispatch } from 'static-oop-for-aot'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'

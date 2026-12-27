@@ -367,12 +367,13 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.ok(license.includes('GNU LESSER GENERAL PUBLIC LICENSE'))
   assert.ok(readFileSync('docs/gpl-3.0.txt', 'utf8').includes('GNU GENERAL PUBLIC LICENSE'))
   assert.ok(manifest.dependencies['@lilysandros/requirements-trace'])
-  assert.equal(
-    manifest.dependencies['ts-java-rules'],
-    JSON.parse(readFileSync('templates/game/package.json', 'utf8')).devDependencies[
-      'ts-java-rules'
-    ],
-  )
+  const lock = JSON.parse(readFileSync('templates/game/package-lock.json', 'utf8'))
+  const cli = lock.packages['node_modules/maker-ts']
+  assert.equal(cli.version, manifest.version)
+  assert.equal(cli.resolved, manifest.publishConfig.registry + 'maker-ts/-/' + archive)
+  assert.deepEqual(cli.dependencies, manifest.dependencies)
+  const rules = 'static-oop-for-aot'
+  assert.equal(manifest.dependencies[rules], lock.packages[''].devDependencies[rules])
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')
@@ -386,7 +387,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     'chunks',
     'templates/game',
     'bin/validation-worker.ts',
-    'ts-java-rules-license.txt',
+    'static-oop-for-aot-license.txt',
     'maker-cli-license.txt',
     'typescript-to-lua-license.txt',
     'THIRD_PARTY_NOTICES.md',

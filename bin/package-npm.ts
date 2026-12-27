@@ -23,6 +23,7 @@ import project from '../package.json' with { type: 'json' }
  * @need implementation: impl-npm-publish
  */
 const notices = ['maker-cli-license.txt', 'typescript-to-lua-license.txt', 'THIRD_PARTY_NOTICES.md']
+const rulesLicense = 'static-oop-for-aot-license.txt'
 const registry = 'https://registry.npmjs.org/'
 const common = {
   version: project.version,
@@ -64,7 +65,7 @@ export const manifest = {
     ...platforms.map((target) => target + '.mjs'),
     'chunks',
     ...data,
-    'ts-java-rules-license.txt',
+    rulesLicense,
     ...notices,
   ],
 }
@@ -118,7 +119,7 @@ function pack(pkg: { name: string }) {
  * @need implementation: impl-npm-publish
  */
 async function compile(cwd: string) {
-  copyFileSync('node_modules/ts-java-rules/LICENSE', resolve(cwd, 'ts-java-rules-license.txt'))
+  copyFileSync('node_modules/static-oop-for-aot/LICENSE', resolve(cwd, rulesLicense))
   for (const name of data)
     cpSync(name, resolve(cwd, name), {
       recursive: true,

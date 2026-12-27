@@ -1,19 +1,19 @@
 [
   [
     "function f() { type T = { x: string } }",
-    ["java-style/no-type-alias", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-type-alias", "static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "function f() { return x as { y: string } }",
-    ["java-style/declarations", "java-style/declarations", "java-style/no-type-assertion"]
+    ["static-oop/declarations", "static-oop/declarations", "static-oop/no-type-assertion"]
   ],
-  ["interface T { f(): {x: number} }", ["java-style/no-inline-object"]],
-  ["const x = f<{id: string}>()", ["java-style/declarations"]],
+  ["interface T { f(): {x: number} }", ["static-oop/no-inline-object"]],
+  ["const x = f<{id: string}>()", ["static-oop/declarations"]],
   [
     "function f(a: { x: string }){}",
-    ["java-style/no-inline-object", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-inline-object", "static-oop/declarations", "static-oop/declarations"]
   ],
-  ["interface T { a: Array<{id:string}> }", ["java-style/no-inline-object"]],
+  ["interface T { a: Array<{id:string}> }", ["static-oop/no-inline-object"]],
   [
     "class T { private x=0; /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
     ["MK030"]
@@ -22,279 +22,279 @@
     "class T { private x=0;\n /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
     []
   ],
-  ["interface I { [k: string]: {id:string} }", ["java-style/no-inline-object"]],
-  ["const value: string | Buffer = read()", ["java-style/no-union", "java-style/declarations"]],
-  ["const text = \"const value: string | Buffer = read()\"", ["java-style/declarations"]],
+  ["interface I { [k: string]: {id:string} }", ["static-oop/no-inline-object"]],
+  ["const value: string | Buffer = read()", ["static-oop/no-union", "static-oop/declarations"]],
+  ["const text = \"const value: string | Buffer = read()\"", ["static-oop/declarations"]],
   [
     "const value: Array<string | number> = read()",
-    ["java-style/no-union", "java-style/declarations"]
+    ["static-oop/no-union", "static-oop/declarations"]
   ],
-  ["const text = \"const value: Array<string | number> = read()\"", ["java-style/declarations"]],
-  ["const cached: Options | null = resolve()", ["java-style/no-union", "java-style/declarations"]],
-  ["const text = \"const cached: Options | null = resolve()\"", ["java-style/declarations"]],
-  ["const mode: 'build' | null = parse()", ["java-style/no-union", "java-style/declarations"]],
-  ["const text = \"const mode: 'build' | null = parse()\"", ["java-style/declarations"]],
+  ["const text = \"const value: Array<string | number> = read()\"", ["static-oop/declarations"]],
+  ["const cached: Options | null = resolve()", ["static-oop/no-union", "static-oop/declarations"]],
+  ["const text = \"const cached: Options | null = resolve()\"", ["static-oop/declarations"]],
+  ["const mode: 'build' | null = parse()", ["static-oop/no-union", "static-oop/declarations"]],
+  ["const text = \"const mode: 'build' | null = parse()\"", ["static-oop/declarations"]],
   [
     "const value: { id: number } = find()",
-    ["java-style/no-inline-object", "java-style/declarations"]
+    ["static-oop/no-inline-object", "static-oop/declarations"]
   ],
-  ["const text = \"const value: { id: number } = find()\"", ["java-style/declarations"]],
+  ["const text = \"const value: { id: number } = find()\"", ["static-oop/declarations"]],
   [
     "const value: Array<{ id: number }> = findAll()",
-    ["java-style/no-inline-object", "java-style/declarations"]
+    ["static-oop/no-inline-object", "static-oop/declarations"]
   ],
-  ["const text = \"const value: Array<{ id: number }> = findAll()\"", ["java-style/declarations"]],
+  ["const text = \"const value: Array<{ id: number }> = findAll()\"", ["static-oop/declarations"]],
   [
     "const schema: z.ZodObject<{ id: z.ZodString }> = build()",
-    ["java-style/no-inline-object", "java-style/declarations"]
+    ["static-oop/no-inline-object", "static-oop/declarations"]
   ],
   [
     "const text = \"const schema: z.ZodObject<{ id: z.ZodString }> = build()\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
-  ["interface Nested { readonly head: { ref: string } }", ["java-style/no-inline-object"]],
+  ["interface Nested { readonly head: { ref: string } }", ["static-oop/no-inline-object"]],
   [
     "const text = \"interface Nested { readonly head: { ref: string } }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
-  ["export class PublicOnly { public value(): number { return 1 } }", ["java-style/nominal-class"]],
+  ["export class PublicOnly { public value(): number { return 1 } }", ["static-oop/nominal-class"]],
   [
     "const text = \"export class PublicOnly { public value(): number { return 1 } }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "export class OnlyStatic { private static readonly token: string = 'x'; public value(): number { return 1 } }",
-    ["java-style/nominal-class"]
+    ["static-oop/nominal-class"]
   ],
   [
     "const text = \"export class OnlyStatic { private static readonly token: string = 'x'; public value(): number { return 1 } }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "export class Sample { public f(x: Input): Output { return this.g(x) } }",
-    ["java-style/nominal-class", "MK030"]
+    ["static-oop/nominal-class", "MK030"]
   ],
   [
     "const text = \"export class Sample { public f(x: Input): Output { return this.g(x) } }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }",
-    ["java-style/nominal-class", "MK030"]
+    ["static-oop/nominal-class", "MK030"]
   ],
   [
     "const text = \"export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "export class Sample { public write(message: string): void { this.output.append(message) } }",
-    ["java-style/nominal-class", "MK030"]
+    ["static-oop/nominal-class", "MK030"]
   ],
   [
     "const text = \"export class Sample { public write(message: string): void { this.output.append(message) } }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "const value: Record<string, unknown> = read()",
-    ["java-style/typed-dictionary", "java-style/no-internal-unknown", "java-style/declarations"]
+    ["static-oop/typed-dictionary", "static-oop/no-internal-unknown", "static-oop/declarations"]
   ],
-  ["const text = \"const value: Record<string, unknown> = read()\"", ["java-style/declarations"]],
+  ["const text = \"const value: Record<string, unknown> = read()\"", ["static-oop/declarations"]],
   [
     "const value: Map<string, object> = read()",
-    ["java-style/typed-dictionary", "java-style/declarations"]
+    ["static-oop/typed-dictionary", "static-oop/declarations"]
   ],
-  ["const text = \"const value: Map<string, object> = read()\"", ["java-style/declarations"]],
+  ["const text = \"const value: Map<string, object> = read()\"", ["static-oop/declarations"]],
   [
     "const value: Record<string, Record<string, string>> = read()",
-    ["java-style/typed-dictionary", "java-style/declarations"]
+    ["static-oop/typed-dictionary", "static-oop/declarations"]
   ],
   [
     "const text = \"const value: Record<string, Record<string, string>> = read()\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "interface Index { readonly [key: string]: unknown }",
-    ["java-style/typed-dictionary", "java-style/no-internal-unknown"]
+    ["static-oop/typed-dictionary", "static-oop/no-internal-unknown"]
   ],
   [
     "const text = \"interface Index { readonly [key: string]: unknown }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
-  ["type Sample = { id: number }", ["java-style/no-type-alias"]],
-  ["const text = \"type Sample = { id: number }\"", ["java-style/declarations"]],
-  ["type Sample = (input: string) => number", ["java-style/no-type-alias"]],
-  ["const text = \"type Sample = (input: string) => number\"", ["java-style/declarations"]],
-  ["type Sample = string | number", ["java-style/no-union", "java-style/no-type-alias"]],
-  ["const text = \"type Sample = string | number\"", ["java-style/declarations"]],
-  ["type Sample = 'a' | 1", ["java-style/no-union", "java-style/no-type-alias"]],
-  ["const text = \"type Sample = 'a' | 1\"", ["java-style/declarations"]],
-  ["type Sample = ReadonlyArray<string>", ["java-style/no-type-alias"]],
-  ["const text = \"type Sample = ReadonlyArray<string>\"", ["java-style/declarations"]],
-  ["const mode: 'build' | 'test' = parse()", ["java-style/no-union", "java-style/declarations"]],
-  ["const text = \"const mode: 'build' | 'test' = parse()\"", ["java-style/declarations"]],
+  ["type Sample = { id: number }", ["static-oop/no-type-alias"]],
+  ["const text = \"type Sample = { id: number }\"", ["static-oop/declarations"]],
+  ["type Sample = (input: string) => number", ["static-oop/no-type-alias"]],
+  ["const text = \"type Sample = (input: string) => number\"", ["static-oop/declarations"]],
+  ["type Sample = string | number", ["static-oop/no-union", "static-oop/no-type-alias"]],
+  ["const text = \"type Sample = string | number\"", ["static-oop/declarations"]],
+  ["type Sample = 'a' | 1", ["static-oop/no-union", "static-oop/no-type-alias"]],
+  ["const text = \"type Sample = 'a' | 1\"", ["static-oop/declarations"]],
+  ["type Sample = ReadonlyArray<string>", ["static-oop/no-type-alias"]],
+  ["const text = \"type Sample = ReadonlyArray<string>\"", ["static-oop/declarations"]],
+  ["const mode: 'build' | 'test' = parse()", ["static-oop/no-union", "static-oop/declarations"]],
+  ["const text = \"const mode: 'build' | 'test' = parse()\"", ["static-oop/declarations"]],
   [
     "function pick(input: 'build' | 'test'): void {}",
-    ["java-style/no-union", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-union", "static-oop/declarations", "static-oop/declarations"]
   ],
-  ["const text = \"function pick(input: 'build' | 'test'): void {}\"", ["java-style/declarations"]],
+  ["const text = \"function pick(input: 'build' | 'test'): void {}\"", ["static-oop/declarations"]],
   [
     "function mode(): 'build' | 'test' { return 'build' }",
-    ["java-style/no-union", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-union", "static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "const text = \"function mode(): 'build' | 'test' { return 'build' }\"",
-    ["java-style/declarations"]
+    ["static-oop/declarations"]
   ],
   [
     "function pick(input: number | null): void {}",
-    ["java-style/no-union", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-union", "static-oop/declarations", "static-oop/declarations"]
   ],
-  ["const text = \"function pick(input: number | null): void {}\"", ["java-style/declarations"]],
-  ["type State = string", ["java-style/no-type-alias"]],
+  ["const text = \"function pick(input: number | null): void {}\"", ["static-oop/declarations"]],
+  ["type State = string", ["static-oop/no-type-alias"]],
   [
     "interface State<Value> { value: Value extends string ? string : number }",
-    ["java-style/no-computed-type"]
+    ["static-oop/no-computed-type"]
   ],
-  ["interface State { value: any }", ["java-style/no-any"]],
+  ["interface State { value: any }", ["static-oop/no-any"]],
   [
     "interface State { value: `state:${string}` }",
-    ["java-style/no-union", "java-style/no-computed-type"]
+    ["static-oop/no-union", "static-oop/no-computed-type"]
   ],
   [
     "const value = options.timeout ?? Defaults.timeout",
-    ["java-style/require-fallback-reason", "java-style/declarations"]
+    ["static-oop/require-fallback-reason", "static-oop/declarations"]
   ],
   [
     "const value = first ?? second ?? third",
     [
-      "java-style/require-fallback-reason",
-      "java-style/require-fallback-reason",
-      "java-style/declarations"
+      "static-oop/require-fallback-reason",
+      "static-oop/require-fallback-reason",
+      "static-oop/declarations"
     ]
   ],
   [
     "function read(): void { target ??= defaultValue }",
-    ["java-style/require-fallback-reason", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/require-fallback-reason", "static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "/** @fallback */\nfunction read(): string { return value ?? \"\" }",
     [
-      "java-style/require-fallback-reason",
-      "java-style/require-fallback-reason",
-      "java-style/declarations",
-      "java-style/declarations"
+      "static-oop/require-fallback-reason",
+      "static-oop/require-fallback-reason",
+      "static-oop/declarations",
+      "static-oop/declarations"
     ]
   ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nfunction read(): string { return label ?? name }",
-    ["java-style/declarations", "java-style/declarations"]
+    ["static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "/** @fallback 首次使用时创建快照。 */\nfunction read(): string { target ??= snapshot; return target ?? \"\" }",
-    ["java-style/require-fallback-reason", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/require-fallback-reason", "static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nclass Sample { public read(): string { return label ?? name } }",
     [
-      "java-style/nominal-class",
-      "java-style/require-fallback-reason",
-      "java-style/require-fallback-reason"
+      "static-oop/nominal-class",
+      "static-oop/require-fallback-reason",
+      "static-oop/require-fallback-reason"
     ]
   ],
-  ["const text = \"value ?? empty\"", ["java-style/declarations"]],
+  ["const text = \"value ?? empty\"", ["static-oop/declarations"]],
   ["class Sample { private constructor() {} }", []],
   ["class Sample { private x = 1; public read() { return this.x } }", []],
-  ["interface X { a: T[keyof T] }", ["java-style/no-union"]],
+  ["interface X { a: T[keyof T] }", ["static-oop/no-union"]],
   ["interface X { a: T[\"a\"] }", []],
-  ["const value = JSON.parse(text)", ["MK028", "java-style/declarations"]],
+  ["const value = JSON.parse(text)", ["MK028", "static-oop/declarations"]],
   [
     "function read(): unknown { return JSON.parse(text) }",
     [
       "MK028",
-      "java-style/no-internal-unknown",
-      "java-style/declarations",
-      "java-style/declarations",
-      "java-style/checked-exceptions"
+      "static-oop/no-internal-unknown",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/checked-exceptions"
     ]
   ],
-  ["const schema = z.object({ id: z.string() })", ["MK029", "java-style/declarations"]],
+  ["const schema = z.object({ id: z.string() })", ["MK029", "static-oop/declarations"]],
   [
     "function build(): unknown { return z.strictObject({ id: z.string() }).parse(input) }",
     [
       "MK029",
-      "java-style/no-internal-unknown",
-      "java-style/declarations",
-      "java-style/declarations"
+      "static-oop/no-internal-unknown",
+      "static-oop/declarations",
+      "static-oop/declarations"
     ]
   ],
-  ["const pattern = /ab+c/", ["MK035", "java-style/declarations"]],
-  ["const matched: boolean = /ab+c/.test(input)", ["MK035", "java-style/declarations"]],
-  ["const pattern = new RegExp('ab+c')", ["MK036", "java-style/declarations"]],
-  ["const pattern = RegExp('ab+c')", ["MK036", "java-style/declarations"]],
+  ["const pattern = /ab+c/", ["MK035", "static-oop/declarations"]],
+  ["const matched: boolean = /ab+c/.test(input)", ["MK035", "static-oop/declarations"]],
+  ["const pattern = new RegExp('ab+c')", ["MK036", "static-oop/declarations"]],
+  ["const pattern = RegExp('ab+c')", ["MK036", "static-oop/declarations"]],
   [
     "import { Cache } from 'effect'\nfunction* make() { const cache: Cache.Cache<string, string> = yield* Cache.make({ capacity: 1, lookup: () => Effect.succeed('x') }) }",
-    ["java-style/declarations", "java-style/declarations"]
+    ["static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "import { Effect } from 'effect'\nfunction* read() { /** @cache-lifecycle workspace */ const value: Effect.Effect<number> = yield* Effect.cached(Effect.succeed(1)) }",
-    ["java-style/declarations", "java-style/declarations"]
+    ["static-oop/declarations", "static-oop/declarations"]
   ],
-  ["const result = input[key]", ["java-style/no-reflection", "java-style/declarations"]],
+  ["const result = input[key]", ["static-oop/no-reflection", "static-oop/declarations"]],
   [
     "const key = \"x\"; const result = input[key]",
-    ["java-style/no-reflection", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-reflection", "static-oop/declarations", "static-oop/declarations"]
   ],
-  ["const result = \"x\" in input", ["java-style/no-reflection", "java-style/declarations"]],
-  ["const result = Object.keys(input)", ["java-style/no-reflection", "java-style/declarations"]],
-  ["const result = input[0]", ["java-style/declarations", "java-style/list-subscript"]],
-  ["interface T { value: unknown }", ["java-style/no-internal-unknown"]],
+  ["const result = \"x\" in input", ["static-oop/no-reflection", "static-oop/declarations"]],
+  ["const result = Object.keys(input)", ["static-oop/no-reflection", "static-oop/declarations"]],
+  ["const result = input[0]", ["static-oop/declarations", "static-oop/list-subscript"]],
+  ["interface T { value: unknown }", ["static-oop/no-internal-unknown"]],
   [
     "try {} catch (error) { throw error }",
-    ["java-style/catch-dispatch", "java-style/declarations"]
+    ["static-oop/catch-dispatch", "static-oop/declarations"]
   ],
-  ["try {} catch (error: unknown) { throw error }", ["java-style/declarations"]],
+  ["try {} catch (error: unknown) { throw error }", ["static-oop/declarations"]],
   [
     "/** @external-input-exempt 来自 JSON */\nfunction read(value: unknown): void {}",
-    ["java-style/declarations", "java-style/declarations"]
+    ["static-oop/declarations", "static-oop/declarations"]
   ],
   ["/** @bad-exempt xx */\nclass X { private constructor() {} }", ["MK049"]],
   ["class X { private constructor() {} public *generate(): Iterable<number> { yield 1 } }", []],
   [
     "for(const item of items){const schema: z.ZodType<A> = z.object({a:z.string()})}",
-    ["MK044", "java-style/declarations"]
+    ["MK044", "static-oop/declarations"]
   ],
-  ["const x = schema.parse(JSON.parse(input))", ["java-style/declarations"]],
+  ["const x = schema.parse(JSON.parse(input))", ["static-oop/declarations"]],
   [
     "class X { private constructor() {} public static f(): void { const r = new RegExp(\"x\") } }",
     ["MK036"]
   ],
   [
     "/** @format-exempt 工具输入 */\nfunction test(): boolean { return /foo/.test(\"x\") }",
-    ["java-style/declarations", "java-style/declarations"]
+    ["static-oop/declarations", "static-oop/declarations"]
   ],
   [
     "function read(value: unknown) { return JSON.parse(text) }",
     [
       "MK028",
-      "java-style/no-internal-unknown",
-      "java-style/declarations",
-      "java-style/declarations",
-      "java-style/checked-exceptions"
+      "static-oop/no-internal-unknown",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/checked-exceptions"
     ]
   ],
   [
     "const x = { a: 1 }; delete x.a",
-    ["java-style/no-reflection", "java-style/declarations", "java-style/declarations"]
+    ["static-oop/no-reflection", "static-oop/declarations", "static-oop/declarations"]
   ],
-  ["const y = import(name)", ["java-style/no-reflection", "java-style/declarations"]],
-  ["const z = import(\"./sample.ts\")", ["java-style/declarations"]],
+  ["const y = import(name)", ["static-oop/no-reflection", "static-oop/declarations"]],
+  ["const z = import(\"./sample.ts\")", ["static-oop/declarations"]],
   [
     "function test(){ try {} catch(error: unknown) { if(error instanceof Error) { return } } }",
     [
-      "java-style/catch-dispatch",
-      "java-style/declarations",
-      "java-style/declarations",
-      "java-style/checked-exceptions"
+      "static-oop/catch-dispatch",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/checked-exceptions"
     ]
   ]
 ]

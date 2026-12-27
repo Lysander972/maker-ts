@@ -518,7 +518,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ])
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
-  const rules = 'ts-java-rules'
+  const rules = 'static-oop-for-aot'
   assert.equal(manifest.devDependencies[rules], tool.dependencies[rules])
   assert.equal(lock.packages['node_modules/' + rules].version, tool.dependencies[rules])
   assert.equal(manifest.devDependencies['maker-ts'], 'latest')
@@ -2060,7 +2060,7 @@ test('zero argument init creates one repository, checks game sources and regener
   assert.ok(rejected.stderr.includes('src/nested/part.mjs:1:1 MK058'), rejected.stderr)
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
-  assert.ok(rejected.stderr.includes('java-style/nominal-class'), rejected.stderr)
+  assert.ok(rejected.stderr.includes('static-oop/nominal-class'), rejected.stderr)
   run('git', 'add', 'src/main.ts')
 
   writeFileSync(

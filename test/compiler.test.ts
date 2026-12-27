@@ -162,7 +162,7 @@ export class Game { static start() {} }`,
   const result = compiler.compile(config)
   assert.deepEqual(
     result.issues.map((issue) => issue.source),
-    Array(4).fill('java-style/no-reflection'),
+    Array(4).fill('static-oop/no-reflection'),
   )
   assert.deepEqual(
     result.issues.map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line + 1),

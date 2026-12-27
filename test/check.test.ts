@@ -295,7 +295,7 @@ test('CloneScanner distinguishes disjoint field reads from shared fields and cal
 /**
  * @need verification: verification-check-diagnostics
  */
-test('nominal-class and no-reflection boundaries match ts-java-rules', async (t) => {
+test('nominal-class and no-reflection boundaries match static-oop-for-aot', async (t) => {
   const text: string = [
     'class Stored { constructor(private readonly value: number) {} }',
     'class Public { constructor(public readonly value: number) {} }',
@@ -315,22 +315,22 @@ test('nominal-class and no-reflection boundaries match ts-java-rules', async (t)
   const { diagnostics } = await service.check(CheckProject.create(t, { 'model.ts': text }))
   assert.deepEqual(
     diagnostics
-      .filter(({ rule }) => ['java-style/nominal-class', 'java-style/no-reflection'].includes(rule))
+      .filter(({ rule }) => ['static-oop/nominal-class', 'static-oop/no-reflection'].includes(rule))
       .map(({ line, rule }) => [line, rule]),
     [
-      [1, 'java-style/nominal-class'],
-      [2, 'java-style/nominal-class'],
-      [3, 'java-style/nominal-class'],
-      [4, 'java-style/no-reflection'],
-      [5, 'java-style/no-reflection'],
-      [6, 'java-style/no-reflection'],
-      [7, 'java-style/no-reflection'],
-      [8, 'java-style/no-reflection'],
-      [8, 'java-style/no-reflection'],
-      [9, 'java-style/no-reflection'],
-      [10, 'java-style/no-reflection'],
-      [11, 'java-style/no-reflection'],
-      [12, 'java-style/no-reflection'],
+      [1, 'static-oop/nominal-class'],
+      [2, 'static-oop/nominal-class'],
+      [3, 'static-oop/nominal-class'],
+      [4, 'static-oop/no-reflection'],
+      [5, 'static-oop/no-reflection'],
+      [6, 'static-oop/no-reflection'],
+      [7, 'static-oop/no-reflection'],
+      [8, 'static-oop/no-reflection'],
+      [8, 'static-oop/no-reflection'],
+      [9, 'static-oop/no-reflection'],
+      [10, 'static-oop/no-reflection'],
+      [11, 'static-oop/no-reflection'],
+      [12, 'static-oop/no-reflection'],
     ],
   )
 })
@@ -357,12 +357,12 @@ test('external input tags allow unknown parameters and keep reflection checks ac
   ].join('\n')
   const { diagnostics } = await service.check(CheckProject.create(t, { 'input.ts': text }))
   assert.deepEqual(
-    diagnostics.filter(({ rule }) => rule === 'java-style/no-reflection').map(({ line }) => line),
+    diagnostics.filter(({ rule }) => rule === 'static-oop/no-reflection').map(({ line }) => line),
     [5, 6, 7, 8, 9, 10, 13],
   )
   assert.deepEqual(
     diagnostics
-      .filter(({ rule }) => rule === 'java-style/no-internal-unknown')
+      .filter(({ rule }) => rule === 'static-oop/no-internal-unknown')
       .map(({ line }) => line),
     [13],
   )
@@ -383,7 +383,7 @@ test('structural checks match expected rule IDs and counts for all source exampl
       .filter(
         ({ file, rule }) =>
           file === `src/case${index}.ts` &&
-          (rule.startsWith('java-style/') || rule.startsWith('MK') || rule === 'eslint'),
+          (rule.startsWith('static-oop/') || rule.startsWith('MK') || rule === 'eslint'),
       )
       .map(({ rule }) => rule)
     assert.deepEqual(actual.sort(), [...expected].sort(), text)
@@ -447,13 +447,13 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
     report.diagnostics
       .filter(
         (d) =>
-          d.rule.startsWith('MK') || d.rule.startsWith('TS') || d.rule.startsWith('java-style/'),
+          d.rule.startsWith('MK') || d.rule.startsWith('TS') || d.rule.startsWith('static-oop/'),
       )
       .map((d) => [d.rule, d.line, d.column]),
     [
-      ['java-style/declarations', 1, 1],
+      ['static-oop/declarations', 1, 1],
       ['TS2322', 1, 7],
-      ['java-style/nominal-class', 2, 1],
+      ['static-oop/nominal-class', 2, 1],
       ['MK030', 3, 3],
     ],
   )
@@ -541,7 +541,7 @@ export function update(instance: Fixed): void { instance.value = O.some(3) }
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(
     (JSON.parse(cli.stdout) as import('../src/inspection/CheckService.ts').CheckResult).diagnostics
-      .filter((d) => d.rule === 'java-style/no-redundant-option')
+      .filter((d) => d.rule === 'static-oop/no-redundant-option')
       .map((d) => [d.file, d.line, d.column]),
     [
       ['src/model.ts', 3, 3],
@@ -583,7 +583,7 @@ function outer() {
   const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)
   assert.deepEqual(
     report.diagnostics
-      .filter((d) => d.rule === 'java-style/require-fallback-reason')
+      .filter((d) => d.rule === 'static-oop/require-fallback-reason')
       .map((d) => [d.file, d.line, d.column]),
     [
       ['config.cjs', 2, 20],
@@ -614,7 +614,7 @@ test('nested scripts trigger the language gate and the preset only checks nullis
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
     diagnostics
-      .filter((d) => ['java-style/require-fallback-reason', 'MK058'].includes(d.rule))
+      .filter((d) => ['static-oop/require-fallback-reason', 'MK058'].includes(d.rule))
       .map((d) => [d.rule, d.file]),
     [['MK058', 'tools/deep/part.mjs']],
   )
@@ -701,9 +701,9 @@ assert.equal(text, text)
   const report = await service.check(root)
   const rules = new Set(report.diagnostics.map((diagnostic) => diagnostic.rule))
   for (const rule of [
-    'java-style/named-errors',
-    'java-style/checked-exceptions',
-    'java-style/no-type-assertion',
+    'static-oop/named-errors',
+    'static-oop/checked-exceptions',
+    'static-oop/no-type-assertion',
     'no-var',
     '@typescript-eslint/typedef',
     '@typescript-eslint/no-unsafe-type-assertion',
@@ -732,7 +732,7 @@ test('only the editable workspace resource configuration permits a top-level con
   writeFileSync(join(root, 'config/assets.ts'), text)
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
-    diagnostics.filter((d) => d.rule === 'java-style/named-exports').map((d) => d.file),
+    diagnostics.filter((d) => d.rule === 'static-oop/named-exports').map((d) => d.file),
     ['src/assets.ts'],
   )
 })
