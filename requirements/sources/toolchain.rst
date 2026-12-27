@@ -1492,12 +1492,16 @@ UI 双向转换
 
    在已构造的控件上绑定指针回调时，编译产物以 PointerEvent 为第一个形参。运行时按点号传入事件对象后，IsPrimaryAction 必须落在该事件对象上，不得因插入隐式 self 而把控件当成事件。方法简写和独立回调同样受此约束。保留 Button 点击回调的按钮类型，不改变普通对象同名成员的调用方式。
 
+   无需接收者时尽量避免使用 this。使用 this 时须明确它指向的对象，并用测试验证转译后的接收者身份和其余参数的位置。
+
 .. interpretation:: 运行时绑定与页面绑定共用 this: void
    :id: interpretation-runtime-pointer-handlers
    :status: active
    :implements: req-runtime-pointer-handlers-source, interpretation-tsx-event-references, interpretation-native-tsx
 
    LoadJSON、构造参数、实例 OnEvent 与 Object.assign 写入控件 props 共用 this: void 调用约定。无法按该约定调用的回调必须在构建前报告。Button 点击处理器可使用按钮实例方法，也可直接传入 ButtonClickHandler。仅凭属性名或方法名不能判定为控件事件。
+
+   this: void 表示调用方不传接收者，不限制箭头函数捕获外层实例。普通实例方法的 this 指向调用该方法的对象，转译后由 self 接收，其余参数顺序不变。
 
 .. design:: 运行时事件签名与控件属性写入检查
    :id: dsn-runtime-pointer-handlers
@@ -1518,9 +1522,9 @@ UI 双向转换
    :status: active
    :implements: impl-runtime-pointer-handlers
 
-   test/tsx-events.test.ts 核对落盘 Lua 中构造参数、Object.assign、OnEvent 的参数顺序，覆盖方法简写、函数表达式、独立回调、Button 专属方法及已有 ButtonClickHandler。显式或隐式需要 self 的控件回调写入失败。普通对象同名字段、同名方法和数组 forEach 保留原调用约定。
+   test/tsx-events.test.ts 核对落盘 Lua 中构造参数、Object.assign、OnEvent 的参数顺序，覆盖方法简写、函数表达式、独立回调、Button 专属方法及已有 ButtonClickHandler。显式或隐式需要 self 的控件回调写入失败。普通对象同名字段、同名方法和数组 forEach 保留原调用约定。显式声明接收者的多参数方法须保留 self 和后续形参顺序，调用端按原顺序传入实参。
 
-   test/author-flow.test.ts 在 Maker Runtime 中向 Panel 发送触摸输入，核对指针回调中的 IsPrimaryAction、控件身份、点击参数顺序与移除监听器后的调用次数。
+   test/author-flow.test.ts 在 Maker Runtime 中向 Panel 发送触摸输入，核对指针回调中的 IsPrimaryAction、控件身份、点击参数顺序与移除监听器后的调用次数。指针与点击箭头函数须通过捕获的 this 更新绑定时的控制器实例。
 
 .. verification:: 真实工作区的页面和 API 导入
    :id: verification-author-types

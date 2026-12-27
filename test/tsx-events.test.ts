@@ -271,7 +271,16 @@ test('运行时控件回调按点号调用，普通同名成员保留 self', asy
   writeFileSync(
     controller,
     `${main}
-import type { ButtonClickHandler, PointerHandler, PointerEvent } from 'maker/ui'
+import type { Button, ButtonClickHandler, PointerHandler, PointerEvent, Widget } from 'maker/ui'
+class Controller {
+  enabled = false
+  bind(this: Controller, panel: Widget, button: Button): void {
+    panel.OnEvent('pointerdown', (pressEvent, owner) => {
+      this.enabled = pressEvent.IsPrimaryAction() && owner === panel
+    })
+    button.OnEvent('click', (target, input) => target.SetDisabled(this.enabled && !!input?.IsPrimaryAction()))
+  }
+}
 export class Game {
   static start(): void {
     const widget = UI.Panel({onPointerDown: (initial, owner) => owner.SetVisible(initial.IsPrimaryAction())})
@@ -283,13 +292,13 @@ export class Game {
       onPointerUp(up, owner) { owner.SetVisible(up.IsPrimaryAction()) },
       onPointerCancel: cancel,
     })
-    widget.OnEvent('pointerdown', (pressEvent, owner) => owner.SetVisible(pressEvent.IsPrimaryAction()))
     widget.OnEvent('pointermove', function (this: void, drag, owner) { owner.SetVisible(drag.IsPrimaryAction()) })
     widget.OnEvent('pointercancel', cancel).OffEvent('pointercancel', cancel).OffEvent('pointerdown')
     const button = UI.Button({onClick: (sender, click) => sender.SetDisabled(!!click?.IsPrimaryAction())})
     const handler: ButtonClickHandler = (btn, tap) => btn.SetDisabled(!!tap?.IsPrimaryAction())
     button.OnEvent('click', handler).OffEvent('click', handler)
-    button.OnEvent('click', (target, input) => target.SetDisabled(!!input?.IsPrimaryAction()))
+    const controller = new Controller()
+    controller.bind(widget, button)
     button.OnEvent('click', function (this: void, control, action) { control.SetDisabled(!!action?.IsPrimaryAction()) })
     Object.assign(button.props, {onClick: (item, pointer) => item.SetDisabled(!!pointer?.IsPrimaryAction())})
     const obj = {
@@ -298,6 +307,11 @@ export class Game {
     }
     obj.onClick(42)
     obj.OnEvent('click', value => value + 1)
+    const counter = {
+      base: 3,
+      onClick(this: {base: number}, left: number, right: number) { return this.base + left - right },
+    }
+    counter.onClick(11, 7)
     Object.assign({}, {onPointerDown: (index: number) => index + 1}).onPointerDown(1)
     ;[1].forEach(count => { void count })
   }
@@ -307,26 +321,44 @@ export class Game {
   AuthorWorkspace.assertCompiled(root)
   const lua = readFileSync(join(root, 'build-artifacts/scripts/main.lua'), 'utf8')
   const params: string[] = []
-  const calls: string[] = []
+  const calls = new Map<string, luaparse.CallExpression>()
+  const receivers = new Map<string, Set<string>>()
   luaparse.parse(lua, {
     luaVersion: '5.3',
     onCreateNode(node) {
       if (node.type === 'FunctionDeclaration')
         params.push(node.parameters.map((p) => p.type === 'Identifier' && p.name).join(','))
       if (
+        node.type === 'MemberExpression' &&
+        node.base.type === 'Identifier' &&
+        node.indexer === '.'
+      ) {
+        const field = node.identifier.name
+        if (!receivers.has(field)) receivers.set(field, new Set())
+        receivers.get(field)!.add(node.base.name)
+      }
+      if (
         node.type === 'CallExpression' &&
         node.base.type === 'MemberExpression' &&
         node.base.base.type === 'Identifier'
       )
-        calls.push(node.base.base.name + node.base.indexer + node.base.identifier.name)
+        calls.set(node.base.base.name + node.base.indexer + node.base.identifier.name, node)
     },
   })
+  // Lua 可为不同作用域的 this 改名；用字段访问的接收者核对第一个形参。
+  const receiver = (field: string) => {
+    const names = receivers.get(field)
+    assert.equal(names?.size, 1, field)
+    return [...names!][0]!
+  }
   for (const signature of [
     'initial,owner',
     'down',
     'move,owner',
     'up,owner',
     'cancelled,owner',
+    receiver('enabled') + ',panel,button',
+    receiver('base') + ',left,right',
     'pressEvent,owner',
     'drag,owner',
     'sender,click',
@@ -340,8 +372,18 @@ export class Game {
     '____,count',
   ])
     assert.ok(params.includes(signature), signature + '\n' + lua)
-  assert.ok(calls.includes('obj:onClick'))
-  assert.ok(calls.includes('down:IsPrimaryAction'))
+  assert.ok(calls.has('obj:onClick'))
+  assert.ok(calls.has('down:IsPrimaryAction'))
+  assert.deepEqual(
+    calls.get('controller:bind')?.arguments.map((arg) => arg.type === 'Identifier' && arg.name),
+    ['widget', 'button'],
+  )
+  assert.deepEqual(
+    calls
+      .get('counter:onClick')
+      ?.arguments.map((arg) => arg.type === 'NumericLiteral' && arg.value),
+    [11, 7],
+  )
 })
 
 /**

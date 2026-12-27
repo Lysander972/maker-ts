@@ -411,40 +411,48 @@ export class Game {
 /**
  * @need verification: verification-runtime-pointer-handlers
  */
-test('Maker Runtime 触摸 Panel 时指针事件与控件参数不移位', async (t) => {
+test('Maker Runtime 触摸 Panel 时箭头函数捕获控制器，事件与控件参数不移位', async (t) => {
   const { cwd } = AuthorFlow.create(t)
   writeFileSync(
     join(cwd, 'test/pointer.ts'),
     `import { log, LOG_INFO } from 'maker'
-import { UI, type PointerHandler } from 'maker/ui'
+import { UI, type PointerHandler, type Widget } from 'maker/ui'
+class Controller {
+  readonly calls: string[] = []
+  bind(this: Controller, panel: Widget, label: string): PointerHandler {
+    const listen: PointerHandler = (event, owner) => {
+      if (event.IsPrimaryAction() && owner === panel) this.calls.push(label)
+    }
+    panel.OnEvent('pointerdown', listen)
+    const calls = this.calls
+    Object.assign(panel.props, {
+      onPointerDown: (event, owner) => {
+        if (event.IsPrimaryAction() && owner === panel) this.calls.push('down')
+      },
+      onPointerUp(event, owner) {
+        if (event.IsPrimaryAction() && owner === panel) calls.push('up')
+      },
+      onClick: (owner, event) => {
+        if (owner === panel && event?.IsPrimaryAction()) this.calls.push('click')
+      },
+    })
+    return listen
+  }
+}
 export class Game {
   static start(): void {
     UI.Init({theme: 'default-dark', scale: 1})
     const panel = UI.Panel({width: 240, height: 240, pointerEvents: 'box-only'})
     UI.SetRoot(panel)
     UI.Layout()
-    const calls: string[] = []
-    const listen: PointerHandler = (event, owner) => {
-      if (event.IsPrimaryAction() && owner === panel) calls.push('listen')
-    }
-    panel.OnEvent('pointerdown', listen)
-    Object.assign(panel.props, {
-      onPointerDown: (event, owner) => {
-        if (event.IsPrimaryAction() && owner === panel) calls.push('down')
-      },
-      onPointerUp(event, owner) {
-        if (event.IsPrimaryAction() && owner === panel) calls.push('up')
-      },
-      onClick: (owner, event) => {
-        if (owner === panel && event?.IsPrimaryAction()) calls.push('click')
-      },
-    })
+    const controller = new Controller()
+    const listen = controller.bind(panel, 'listen')
     UI.HandleTouchBegin(1, 50, 50)
     UI.HandleTouchEnd(1, 50, 50)
     panel.OffEvent('pointerdown', listen)
     UI.HandleTouchBegin(2, 50, 50)
     UI.HandleTouchEnd(2, 50, 50)
-    log.Write(LOG_INFO, 'POINTER|' + calls.join(',') + '|END')
+    log.Write(LOG_INFO, 'POINTER|' + controller.calls.join(',') + '|END')
   }
 }`,
   )
