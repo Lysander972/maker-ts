@@ -193,6 +193,7 @@ async function buildArchive() {
   await import('./build-maker.ts')
   const cwd = pack(manifest)
   rmSync(resolve(cwd, 'chunks'), { recursive: true, force: true })
+  rmSync(resolve(cwd, 'templates/game'), { recursive: true, force: true })
   await compile(cwd)
   const outfile = resolve(cwd, 'npm-cli.mjs')
   buildSync({ entryPoints: ['bin/npm-cli.ts'], outfile, format: 'esm', platform: 'node' })

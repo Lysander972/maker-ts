@@ -5,7 +5,7 @@ description: 在 TS 游戏工作区绑定或恢复 Maker 工程，通过内置�
 
 # 在 TS 游戏工作区使用 Maker
 
-从根目录 AGENTS.md 和 requirements/index.rst 确认目标。本地构建、验证、预览和查帮助可在绑定前使用。交互预览见 npm run maker -- runtime --help。运行命令自动映射 Lua 堆栈，直接使用返回的 TS 位置。详见[调用栈排查](references/diagnostics.md)。首次绑定、恢复和变更项目时先读[初始化](references/initialize.md)。
+从根目录 AGENTS.md 和 docs/requirements/index.rst 确认目标。本地构建、验证、预览和查帮助可在绑定前使用。交互预览见 npm run maker -- runtime --help。运行命令自动映射 Lua 堆栈，直接使用返回的 TS 位置。详见[调用栈排查](references/diagnostics.md)。首次绑定、恢复和变更项目时先读[初始化](references/initialize.md)。
 
 ## 命令和目录
 

@@ -1,6 +1,6 @@
 # maker-ts CLI 功能与交互手册
 
-maker-ts 内置 TapTap Maker 0.0.48。用 `npm run` 运行游戏的开发依赖，用 `npm run maker --` 调用官方操作。展示和隐藏依据见[逐项清单](requirements/sources/maker-commands.rst)。
+maker-ts 内置 TapTap Maker 0.0.48。用 `npm run` 运行游戏的开发依赖，用 `npm run maker --` 调用官方操作。展示和隐藏依据见[逐项清单](docs/requirements/sources/maker-commands.rst)。
 
 **在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `scripts/` 或 `built-assets/`，本地无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
 
@@ -42,11 +42,11 @@ Linux 图形预览优先使用 `--runtime` 指定的文件，默认检查游戏�
 
 ## 追踪游戏需求
 
-安装完成后，按 `AGENTS.md` 的「从需求到验收」修改 `requirements/index.rst`。从入口示例开始，保留已有 ID，用 `:implements:` 关联上游条目。
+安装完成后，按 `AGENTS.md` 的「从需求到验收」修改 `docs/requirements/index.rst`。从入口示例开始，保留已有 ID，用 `:implements:` 关联上游条目。
 
-- `npm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `requirements/ubproject.toml` 中关闭。
+- `npm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `docs/requirements/ubproject.toml` 中关闭。
 - `npm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
-- 已有游戏接入新版模板时，保留 `requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `requirements/ubproject.toml`，将 `/_build/` 与 `/.cache/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci --include=dev` 安装。
+- 已有游戏接入新版模板时，保留 `docs/requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `docs/requirements/ubproject.toml`，将 `/_build/` 与 `/.cache/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci --include=dev` 安装。
 
 **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。编译成功后 CLI 自动调用 Maker 构建在线预览，默认参数为 `{"scriptsPath":"scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。云端用 `npm run maker -- --help` 查看宿主工具名，生成图片直接调用 `generate_image`。其他环境使用内置 CLI。
 
@@ -114,7 +114,7 @@ npm run doctor
 | `npm run verify -- --built`                                          | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                                              |
 | `npm run verify`、`npm run preview`              | 自动构建后运行验收。下节列出全部参数。                                                                                                        |
 | `npm run sync-sdk`                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用当前工作区 maker-ts 内置数据重建类型声明。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
-| `pnpm run check:architecture`                                                      | 在工具仓库核对 `tools/architecture/` 与源码依赖（`@lilysandros/requirements-trace`）。                                                        |
+| `pnpm run check:architecture`                                                      | 在工具仓库核对 `docs/architecture/` 与源码依赖（`@lilysandros/requirements-trace`）。                                                        |
 
 UI 唯一编辑路径为 `src/**/*.tsx` → `npm run build` → `built-assets/ui/**/*.ui.json`。事件逻辑写在 TS 中。逆向转换只在测试内存中用于验证结构、事件和资源引用一致性。
 

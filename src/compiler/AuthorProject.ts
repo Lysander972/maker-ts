@@ -141,12 +141,7 @@ export class AuthorProject {
         throw new AssetError(file, '游戏逻辑必须放在 src/，测试必须放在 test/')
       return
     }
-    if (
-      file.startsWith('assets/') ||
-      file.startsWith('requirements/') ||
-      file.startsWith('test/fixtures/')
-    )
-      return
+    if (file.startsWith('assets/') || file.startsWith('test/fixtures/')) return
     if (file.startsWith('.project/') && ext === '.json') return
     const name: string = basename(file)
     if (

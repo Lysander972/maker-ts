@@ -21,8 +21,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0
       '@lilysandros/requirements-trace':
-        specifier: 0.4.3
-        version: 0.4.3(graphology-types@0.24.8)
+        specifier: 0.4.4
+        version: 0.4.4(graphology-types@0.24.8)
       '@taptap/maker':
         specifier: 0.0.48
         version: 0.0.48
@@ -714,8 +714,8 @@ packages:
   '@lilysandros/checked-exceptions@0.1.0':
     resolution: {integrity: sha512-IC7sBnIRITNqBhb0/hCtd7urrVG/WnF9eiiVMSKaoANQKL3WOfO3fuEy/Y3TQ4tFLe5jRoL6+0fevWPxVAI5jw==}
 
-  '@lilysandros/requirements-trace@0.4.3':
-    resolution: {integrity: sha512-cjcWC+hglzPQDyYePIWMAtoJjWfcpZaIk8CIeCHlzg9sGdTwEUgkQLaUzadfzRC1vDS/h/6jO22AE6DwkbnaKw==}
+  '@lilysandros/requirements-trace@0.4.4':
+    resolution: {integrity: sha512-RR0p8krgp0FRjMSf+oQ36igLeu91UlRYoMgN3NUW0dUw/SMvgyuDwA8/m5deNR0ejpFQIhJ6gkzTVq3a5ztMeQ==}
     engines: {node: '>=24.11.0'}
     hasBin: true
 
@@ -2786,7 +2786,7 @@ snapshots:
 
   '@lilysandros/checked-exceptions@0.1.0': {}
 
-  '@lilysandros/requirements-trace@0.4.3(graphology-types@0.24.8)':
+  '@lilysandros/requirements-trace@0.4.4(graphology-types@0.24.8)':
     dependencies:
       '@cucumber/cucumber': 13.3.0
       '@cucumber/gherkin': 42.0.1

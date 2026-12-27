@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
@@ -47,7 +47,7 @@
     "@lilysandros/checked-exceptions": "0.1.0",
     "@ast-grep/napi": "0.45.3",
     "@eslint-community/eslint-utils": "4.10.1",
-    "@lilysandros/requirements-trace": "0.4.3",
+    "@lilysandros/requirements-trace": "0.4.4",
     "@taptap/maker": "0.0.48",
     "@types/esquery": "1.5.4",
     "ajv": "6.15.0",

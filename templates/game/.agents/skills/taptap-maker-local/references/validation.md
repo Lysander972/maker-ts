@@ -2,7 +2,7 @@
 
 内存验收无需绑定。直接执行目标命令即可自动补装缺少的 Web 引擎和验收资源，离线使用前可运行 npm run maker -- runtime install --target web。图形预览在 Windows 和 macOS 上使用官方托管引擎，缺少时自动安装。Linux 复用游戏根目录的 `.cli/UrhoXRuntime`，请按报错路径检查文件和执行权限。
 
-在 requirements/index.rst 选取可观察条件。在 src/ 的 TS 逻辑或验收入口中，仅当满足条件时输出对应标记。覆盖成功和失败分支，用 npm test 检查规则，再从根目录运行以下命令，替换具体标记。
+在 docs/requirements/index.rst 选取可观察条件。在 src/ 的 TS 逻辑或验收入口中，仅当满足条件时输出对应标记。覆盖成功和失败分支，用 npm test 检查规则，再从根目录运行以下命令，替换具体标记。
 
     npm run verify -- --case purchase --expect <成功标记> --json
 

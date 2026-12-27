@@ -45,6 +45,7 @@ export class ProjectScaffolder {
   private readonly files: ProjectScaffolderFiles = {
     /**
      * @need implementation: impl-pnpm
+     * @need implementation: impl-requirements-trace
      */
     templates: [
       '.project/project.json',
@@ -64,10 +65,10 @@ export class ProjectScaffolder {
       'test/project.test.ts',
       '.maker/environment.ts',
       '.maker/test.ts',
-      'requirements/index.rst',
-      'requirements/sources/game.rst',
-      'tools/architecture/model.c4',
-      'requirements/ubproject.toml',
+      'docs/requirements/index.rst',
+      'docs/requirements/sources/game.rst',
+      'docs/architecture/model.c4',
+      'docs/requirements/ubproject.toml',
       'AGENTS.md',
       ...[
         'LICENSE',

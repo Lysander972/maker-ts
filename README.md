@@ -14,9 +14,9 @@ maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物�
 
 ## 需求追踪与架构检查
 
-用 `npm run requirements:build` 查看需求、实现与测试的关联。模板在 `tools/architecture/model.c4` 提供 LikeC4 架构图，用 `npm run architecture` 核对源码依赖是否符合设计。
+用 `npm run requirements:build` 查看需求、实现与测试的关联。模板在 `docs/architecture/model.c4` 提供 LikeC4 架构图。将新文件加入 Git 后，用 `npm run architecture` 核对源码依赖是否符合设计。需求默认放在 `docs/requirements/`。如需调整，在仓库根目录的 `requirements-trace.toml` 中设置 `requirements` 或 `architecture`，路径相对仓库根目录。
 
-模板默认关闭审计和 BDD。可按需在 `requirements/ubproject.toml` 的 `[workflow]` 中设置 `audit = "required"` 或 `bdd = true`，用 `npx --yes=false requirements-trace verify --strict` 连同存量问题一起检查。审计、补证和维护行为用例都会增加治理成本，全部开启可能拖慢迭代。
+模板默认关闭审计和 BDD。可按需在 `docs/requirements/ubproject.toml` 的 `[workflow]` 中设置 `audit = "required"` 或 `bdd = true`，用 `npx --yes=false requirements-trace verify --strict` 连同存量问题一起检查。审计、补证和维护行为用例都会增加治理成本，全部开启可能拖慢迭代。
 
 ## 安装与使用
 

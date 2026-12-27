@@ -21,7 +21,7 @@ model {
       sourcePath 'src'
       publicFiles ['package.json']
       files [
-        'tools/architecture/**/*.c4',
+        'docs/architecture/**/*.c4',
         'tsconfig.json',
         'package.json',
         'pnpm-lock.yaml',
@@ -49,7 +49,7 @@ model {
           '.github/**',
           'pnpm-workspace.yaml',
           'workspaces/',
-          'docs/'
+          'docs/*'
         ]
       }
     }
@@ -58,8 +58,8 @@ model {
       #doc
       description 'RST 需求图与可追溯关系。'
       metadata {
-        specPath 'requirements'
-        files ['requirements/sources/', 'requirements/index.rst', 'requirements/ubproject.toml']
+        specPath 'docs/requirements'
+        files ['docs/requirements/sources/', 'docs/requirements/index.rst', 'docs/requirements/ubproject.toml']
       }
     }
   }

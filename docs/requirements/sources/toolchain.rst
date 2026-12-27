@@ -1289,7 +1289,7 @@ Maker 声明与自包含初始化
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求示例、requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -1306,7 +1306,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-scaffold-complete, req-cli-init-1
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
    ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
@@ -1450,14 +1450,14 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-maker-c4-architecture, dsn-maker-modular-architecture-1, req-maker-c4-architecture-source
 
-   `tools/architecture/` 下的 LikeC4 模型是源码模块归属与允许跨层依赖的基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施等容器。`check:architecture` 与 `maker-ts architecture` 委托 `@lilysandros/requirements-trace`，核对 src/ 下每个 TypeScript 文件恰好归属一个容器，并要求模型依赖边与 dependency-cruiser 报告的真实导入边一致。独立游戏按各自工作区检查。
+   `docs/architecture/` 下的 LikeC4 模型是源码模块归属与允许跨层依赖的基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施等容器。`check:architecture` 与 `maker-ts architecture` 委托 `@lilysandros/requirements-trace`，核对 src/ 下每个 TypeScript 文件恰好归属一个容器，并要求模型依赖边与 dependency-cruiser 报告的真实导入边一致。独立游戏按各自工作区检查。
 
 .. implementation:: 单一 CLI 分发和 C4 架构检查
    :id: impl-maker-c4-architecture
    :status: approved
    :implements: dsn-maker-c4-architecture, interpretation-maker-c4-architecture
 
-   `src/bootstrap/main.ts` 将 `architecture` 命令委托给 `@lilysandros/requirements-trace` 的 `RequirementsCli`。LikeC4 模型放在 `tools/architecture/`，由该包解析并与 dependency-cruiser 核对容器归属和依赖边。
+   `src/bootstrap/main.ts` 将 `architecture` 命令委托给 `@lilysandros/requirements-trace` 的 `RequirementsCli`。LikeC4 模型放在 `docs/architecture/`，由该包解析并与 dependency-cruiser 核对容器归属和依赖边。
 
 .. verification:: C4 分层与唯一 CLI 入口验证
    :id: verification-maker-c4-architecture

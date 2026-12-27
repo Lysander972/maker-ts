@@ -12,7 +12,7 @@ model {
     metadata {
       checks 'selfcheck'
       sourcePath 'src'
-      files ['{package*.json,maker.json,.maker-mcp/**}', 'tsconfig*.json', 'tools/architecture/**/*.c4', '.project/', '.maker/', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
+      files ['{package*.json,maker.json,.maker-mcp/**}', 'tsconfig*.json', 'docs/architecture/**/*.c4', '.project/', '.maker/', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
     }
     gameplay = container '游戏逻辑和界面' {
       #tool
@@ -27,8 +27,8 @@ model {
       #doc
       description '记录需求、解读、设计、实现和验证。'
       metadata {
-        specPath 'requirements'
-        files ['requirements/index.rst', 'requirements/ubproject.toml', 'requirements/sources/']
+        specPath 'docs/requirements'
+        files ['docs/requirements/index.rst', 'docs/requirements/ubproject.toml', 'docs/requirements/sources/']
       }
     }
     tests = container '行为验证' {

@@ -115,14 +115,14 @@ npm run init -- --create --name "<游戏名>"
 
 ## 从需求到验收
 
-安装依赖后，在游戏根目录操作。`requirements/index.rst` 是需求入口。新项目用 `requirements/sources/game.rst` 中的游戏入口示例走通一次追踪流程。修改玩法时先查现有记录，保留已有 ID。新增条目用字母开头，后接字母、数字、下划线或连字符。
+安装依赖后，在游戏根目录操作。`docs/requirements/index.rst` 是需求入口。新项目用 `docs/requirements/sources/game.rst` 中的游戏入口示例走通一次追踪流程。修改玩法时先查现有记录，保留已有 ID。新增条目用字母开头，后接字母、数字、下划线或连字符。
 
-1. **记录行为。** 在 `requirements/sources/game.rst` 写清目标、触发条件和可观察结果。依次补充解读、设计、实现、验证，每项有独立的 `:id:`，用 `:implements:` 指向上一层。入口示例可从 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY_DESIGN → GAME_ENTRY_SCOPE → GAME_ENTRY` 回溯。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个，保留已有说明和标签。
+1. **记录行为。** 在 `docs/requirements/sources/game.rst` 写清目标、触发条件和可观察结果。依次补充解读、设计、实现、验证，每项有独立的 `:id:`，用 `:implements:` 指向上一层。入口示例可从 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY_DESIGN → GAME_ENTRY_SCOPE → GAME_ENTRY` 回溯。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个，保留已有说明和标签。
 2. **实现玩法。** 从 `src/main.ts` 进入。从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `.maker/examples/store/src/shop.tsx`。页面函数显式返回 `JSX.Element`。用 `UI.LoadJSON(Shop, { purchase: (button: Button): void => button.SetDisabled(true) })` 绑定处理器。实现代码显式标注局部变量、参数和返回类型。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
 3. **检查和构建。** 运行 `npm run check` 和 `npm test`。需要落盘产物时在游戏根目录运行 **`npm run build`**；持续开发用 `npm run dev`。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
 4. **验证行为。** 从当前工程运行 `npm run verify -- --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。
 
-用 `npm run architecture` 检查 `tools/architecture/model.c4` 与源码依赖。将新增文件加入 Git 后，用 `npm run requirements:check` 检查条目 ID、关联目标和必填的实现、验证锚点。用 `npm run requirements:build` 生成需求图，打开 `_build/requirements/local/graph/output/index.html` 查看条目，读取同目录的 `needs.json` 核对正反向关系。配置在 `requirements/ubproject.toml`，审计和 BDD 默认关闭，检查与构建命令按需运行。提交钩子只运行工程检查。
+需求与架构文档默认放在 `docs/requirements/` 和 `docs/architecture/`。如需调整，在仓库根目录的 `requirements-trace.toml` 指定 `requirements` 和 `architecture`。根目录的 `tools/` 由 TapTap Maker 保留。将新增文件加入 Git 后，用 `npm run architecture` 检查 `docs/architecture/model.c4` 与源码依赖，用 `npm run requirements:check` 检查条目 ID、关联目标和必填的实现、验证锚点。用 `npm run requirements:build` 生成需求图，打开 `_build/requirements/local/graph/output/index.html` 查看条目，读取同目录的 `needs.json` 核对正反向关系。审计和 BDD 默认关闭，检查与构建命令按需运行。提交钩子只运行工程检查。
 
 ## 视觉反馈在哪里
 

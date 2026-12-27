@@ -21,11 +21,12 @@
 */AGENTS.md
 */GLOSSARY.toml
 */bin
-*/docs
+*/docs/*
+!*/docs/requirements/
+*/docs/requirements/ubproject.toml
 */.maker/examples
 */package.json
 */package-lock.json
-*/requirements/ubproject.toml
 */_build/
 */tsconfig.node.json
 */maker.json

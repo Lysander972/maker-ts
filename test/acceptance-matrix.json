@@ -92,6 +92,7 @@
         "verification-scaffold-complete",
         "verification-case-run",
         "verification-pnpm",
+        "test-governance-trace",
         "verification-lua-source-map",
         "verification-maker-naming",
         "verification-maker-command-selection",

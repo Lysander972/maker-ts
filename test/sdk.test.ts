@@ -304,6 +304,7 @@ test('游戏保留 SDK 原始说明和运算符签名，省去重复 API 手册'
 
 /**
  * @need verification: verification-pnpm
+ * @need verification: test-governance-trace
  */
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   const allowed = [
@@ -330,10 +331,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'test/project.test.ts',
     '.maker/environment.ts',
     '.maker/test.ts',
-    'requirements/index.rst',
-    'requirements/sources/game.rst',
-    'tools/architecture/model.c4',
-    'requirements/ubproject.toml',
+    'docs/requirements/index.rst',
+    'docs/requirements/sources/game.rst',
+    'docs/architecture/model.c4',
+    'docs/requirements/ubproject.toml',
     'AGENTS.md',
     '.agents/skills/LICENSE',
     '.agents/skills/README.md',
@@ -443,7 +444,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'settings.json',
     'resources.json',
     'i18n.json',
-    'requirements/index.rst',
+    'docs/requirements/index.rst',
     'npm ci --include=dev',
     'npm ls --include=dev maker-ts --depth=0',
     'maker-ts 自动识别并适配远端和本地开发环境',
@@ -546,6 +547,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.deepEqual(manifest.maker, { staticOop: 'all', eslintPlugin: native })
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
+  assert.equal(lock.packages['node_modules/' + trace].version, tool.dependencies[trace])
+  assert.equal(lock.packages['node_modules/maker-ts'].dependencies[trace], tool.dependencies[trace])
   const rules = 'static-oop-for-aot'
   assert.equal(manifest.devDependencies[rules], tool.dependencies[rules])
   assert.equal(lock.packages['node_modules/' + rules].version, tool.dependencies[rules])
@@ -560,7 +563,14 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.devDependencies['maker-ts'], 'latest')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
   assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')
-  const workflow = files.get('requirements/ubproject.toml')!
+  const workflow = files.get('docs/requirements/ubproject.toml')!
+  assert.ok(!files.has('requirements-trace.toml'))
+  assert.ok(files.get('docs/architecture/model.c4')!.includes("'docs/architecture/**/*.c4'"))
+  assert.ok(
+    ![...files.keys()].some(
+      (file) => file.startsWith('tools/') || file.startsWith('requirements/'),
+    ),
+  )
   assert.ok(workflow.includes('[workflow]\naudit = "off"\nbdd = false\nrequire_anchors = true'))
   assert.equal(manifest.devDependencies['typescript-to-lua'], undefined)
   assert.equal(manifest.devDependencies.typescript, '6.0.2')
@@ -585,7 +595,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
  */
 test('game skills resolve their references and use the TS workspace for each workflow', () => {
   const tasks = {
-    'maker-game-change': 'requirements/index.rst',
+    'maker-game-change': 'docs/requirements/index.rst',
     'maker-sdk-lookup': '.maker/types/api/',
     'taptap-maker-local': 'maker.json',
     'taptap-maker-dev-kit-guide': '.maker/types/',
@@ -662,7 +672,7 @@ test('Maker command declarations cover the embedded operations and help never di
   }
   const top = await help('help')
   assert.ok(top.includes('doctor') && top.includes('runtime refresh'))
-  const specification = SdkSource.read('requirements/sources/maker-commands.rst')
+  const specification = SdkSource.read('docs/requirements/sources/maker-commands.rst')
   const namesIn = (text: string) =>
     text
       .split('\n')
@@ -1605,6 +1615,7 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
  * @need verification: verification-maker-workspace-commands
  * @need verification: verification-lua-source-map
  * @need verification: verification-check-diagnostics
+ * @need verification: test-governance-trace
  */
 test('generated workspace uses the local CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
@@ -1619,6 +1630,12 @@ test('generated workspace uses the local CLI and selected Maker services', async
       windowsHide: true,
     })
   AuthorWorkspace.install(cwd)
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-C', cwd, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
+  git('add', '--all')
+  assert.equal(git('ls-files', 'tools', 'requirements'), '')
+  npm('npm-cli.js', 'run', 'architecture')
+  npm('npm-cli.js', 'run', 'requirements:check')
   assert.equal(npm('npm-cli.js', 'run', '--silent', 'help').includes('maker-ts check'), true)
   assert.equal(
     execFileSync(process.execPath, [join(cwd, 'node_modules/maker-ts/npm-cli.mjs'), '--version'], {
@@ -1871,8 +1888,6 @@ test('generated workspace uses the local CLI and selected Maker services', async
   put('built-assets/data/name.txt.meta', JSON.stringify({ uuid: asset.uuid, config: 'stale' }))
   put('built-assets/data/pair.xml.meta', '{')
   put('built-assets/ui/source.png.meta', '{"group":"ui"}')
-  const git = (...args: string[]) =>
-    execFileSync('git', ['-C', cwd, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
   const legacy = [
     'scripts/main.lua.map',
     'scripts/old/removed.lua.map',

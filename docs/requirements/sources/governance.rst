@@ -17,6 +17,7 @@
    :status: approved
 
    #. 从 npm 引入 `@lilysandros/requirements-trace`，统一维护需求图和架构检查，删除重复实现。
+   #. 需求追踪和架构文档的根目录均可配置，默认分别放在 docs 的子目录，避免与平台保留目录冲突。maker-ts 和游戏模板统一采用这套默认布局。工具仓库和游戏模板同步使用提供该能力的发行版。
    #. 关闭强制审计和 BDD，保留显式构建与检查。
    #. 建立从需求记录、解读到设计、实现和验证的可追踪关系。
    #. TS 和 TSX 源码用多行 JSDoc 标注需求锚点。同一对象的全部标签写在一个注释块中，每个标签独占一行。
@@ -55,9 +56,11 @@
    :status: active
    :implements: req-governance-trace-source
 
-   工具仓库与生成的 TS 游戏工作区各自以 requirements/ 中的 Need 为唯一需求基线，复用同一个 npm 包解析和检查。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
+   工具仓库与生成的 TS 游戏工作区各自以 docs/requirements/ 中的 Need 为唯一需求基线，复用同一个 npm 包解析和检查。需求记录写需求和原则：用中性、分层表达保留持续有效的目标、范围、条件、约束和验收语义，合并重复要求。不逐字照录会话原话，不把情绪表达、催办或临时操作指令写入需求正文。解读、设计、实现和测试分别使用带稳定 ID 的 Need，并使用图关系和源码锚点连接。需求图检查可独立执行，不得作为提交门禁。
 
    maker-ts 工作区与 TS 游戏工作区的实现和测试采用相同的标注方式。单个标签也使用多行 JSDoc。追加锚点时复用对象已有的 JSDoc，保留说明和其他标签。
+
+   TapTap Maker 保留仓库根目录的 tools 入口。工具仓库和游戏模板都在 docs 下分开管理需求与架构，目录迁移后原有构建和检查命令继续可用。
 
 .. interpretation:: 统一静态 OOP 诊断来源
    :id: interpretation-static-oop
@@ -85,7 +88,9 @@
    :status: approved
    :implements: interpretation-governance-migration, interpretation-trace-baseline
 
-   `requirements/` 是唯一需求存放位置，`@lilysandros/requirements-trace` 解析 reStructuredText Need、验证 ID 与链接并生成关系图。Need ID 使用小写字母开头的小写字母、数字和连字符，在 `requirements/ubproject.toml` 配置。解读 Need 通过 implements 指向需求记录，设计 Need 指向解读，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。需求记录允许在不改变有效语义的前提下归纳表达，后续纠正通过更新需求记录及关系落实，历史由 Git diff 保留。工程检查以 Maker 的入口和目录为准。
+   仓库根目录可用 ``requirements-trace.toml`` 分别设置 ``requirements`` 与 ``architecture``，路径相对仓库根。默认使用 ``docs/requirements`` 和 ``docs/architecture``。工作区、暂存区和历史提交各自从同一份快照读取配置与文档。
+
+   `docs/requirements/` 是唯一需求存放位置，`@lilysandros/requirements-trace` 解析 reStructuredText Need、验证 ID 与链接并生成关系图。Need ID 使用小写字母开头的小写字母、数字和连字符，在 `docs/requirements/ubproject.toml` 配置。解读 Need 通过 implements 指向需求记录，设计 Need 指向解读，设计与实现及行为测试通过 Need ID 和源码锚点相互关联。需求记录允许在不改变有效语义的前提下归纳表达，后续纠正通过更新需求记录及关系落实，历史由 Git diff 保留。工程检查以 Maker 的入口和目录为准。
 
    在对应声明或语句前的多行 JSDoc 中，使用 ``@need implementation: ID`` 关联实现，使用 ``@need verification: ID`` 关联验证。验收矩阵读取同一块中的每条验证标签，按测试文件核对 ID 集合。
 
@@ -135,7 +140,7 @@
 
    ``templates/game/AGENTS.md`` 和模板入口、测试示范源码锚点写法。``test/acceptance-matrix.test.ts`` 通过 TypeScript 读取 JSDoc 标签。
 
-   需求图由 npm 依赖 `@lilysandros/requirements-trace` 构建与检查。`requirements/ubproject.toml` 配置 Need 类型与 `workflow.audit = off`、`bdd = false`；`requirements/index.rst` 装配需求图。工具仓库和游戏模板 `package.json` 的 `requirements:build` 与 `requirements:audit` 调用 `requirements-trace`，不接入 `.githooks/`。C4 模型位于 `tools/architecture/`。
+   需求图由 npm 依赖 `@lilysandros/requirements-trace` 构建与检查。`docs/requirements/ubproject.toml` 配置 Need 类型与 `workflow.audit = off`、`bdd = false`；`docs/requirements/index.rst` 装配需求图。工具仓库和游戏模板 `package.json` 的 `requirements:build` 与 `requirements:audit` 调用 `requirements-trace`，不接入 `.githooks/`。工具仓库和 ProjectScaffolder 生成的游戏工作区均使用 `docs/architecture/`。
 
 .. verification:: 从实现和验证回溯到需求记录
    :id: test-governance-trace
@@ -143,6 +148,8 @@
    :implements: req-governance-migration-source, req-governance-trace-source, interpretation-governance-migration, interpretation-trace-baseline, design-governance-trace, design-audit-boundary, impl-governance-checker, impl-requirements-trace
 
    显式构建需求图并执行结构检查，确认需求记录语义完整，所有 Need ID 唯一，关系目标有效，并且实现与行为验证能够沿图关系回溯至需求记录。
+
+   工具仓库和新生成的游戏应从 `docs/requirements/` 加载需求，在 `docs/architecture/` 包含模型，通过架构检查且不跟踪根目录 `tools/`。核对工具与游戏模板锁定同一发行版。
 
 .. verification:: CLI 与检查服务返回相同的结构化诊断
    :id: verification-check-diagnostics
