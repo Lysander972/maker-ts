@@ -58,7 +58,7 @@
     "saxes": "6.0.0",
     "sharp": "0.35.6",
     "ts-api-utils": "2.5.0",
-    "static-oop-for-aot": "0.3.4",
+    "static-oop-for-aot": "0.4.0",
     "tsx": "4.23.13",
     "typescript-eslint": "8.69.0",
     "zod": "4.6.4"

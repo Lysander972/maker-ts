@@ -41,6 +41,7 @@ export interface TypeScriptToLuaResult {
 /**
  * @need implementation: impl-typescript-lua-translation
  * @need implementation: impl-tstl-aot
+ * @need implementation: impl-static-dispatch-optimization
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-author-types
  */
@@ -150,7 +151,7 @@ export class TypeScriptToLuaCompiler {
             sourceFiles: scripts,
             plugins: [
               new LuaAnnotations(program.getTypeChecker()),
-              new LuaDispatch(program.getTypeChecker()),
+              new LuaDispatch(program.getTypeChecker(), scripts),
               new LuaProject(project, resources, host),
               runtime,
             ],

@@ -51,8 +51,8 @@ importers:
         specifier: 0.35.6
         version: 0.35.6(@types/node@24.11.1)
       static-oop-for-aot:
-        specifier: 0.3.4
-        version: 0.3.4(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2)
+        specifier: 0.4.0
+        version: 0.4.0(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2)
       ts-api-utils:
         specifier: 2.5.0
         version: 2.5.0(typescript@6.0.2)
@@ -1873,8 +1873,8 @@ packages:
   stackframe@1.3.4:
     resolution: {integrity: sha512-oeVtt7eWQS+Na6F//S4kJ2K2VbRlS9D43mAlMyVpVWovy9o+jfgH8O9agzANzaiLjclA0oYzUXEM4PurhSUChw==}
 
-  static-oop-for-aot@0.3.4:
-    resolution: {integrity: sha512-Zq1sKriMAxM26lCQ8a5ZtRyOwtLOOOMfkOhJQ+i6GQlxQZbUrttQ1RwruuQCZHzIun+5CFhdFyj/t0C2RaGcRA==}
+  static-oop-for-aot@0.4.0:
+    resolution: {integrity: sha512-HXjmAxiUt79c32UbngHMd151Ec2ea0W+wvjf1yfajoDu7lHrwIrYHSZ2FwKRomTDUD0LWJXm3HNg/f+n+ovQtw==}
     peerDependencies:
       eslint: ^10.10.0
       typescript: ^6.0.2
@@ -3899,7 +3899,7 @@ snapshots:
 
   stackframe@1.3.4: {}
 
-  static-oop-for-aot@0.3.4(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2):
+  static-oop-for-aot@0.4.0(eslint@10.10.0)(typescript-eslint@8.69.0(eslint@10.10.0)(typescript@6.0.2))(typescript@6.0.2):
     dependencies:
       '@bloodyowl/boxed': 3.5.0(typescript@6.0.2)
       '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.10.0)

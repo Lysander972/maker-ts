@@ -6,6 +6,9 @@ import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import luaparse from 'luaparse'
 import ts from 'typescript'
+import { LuaAnnotations } from '../src/compiler/LuaAnnotations.ts'
+import { LuaDispatch } from '../src/compiler/LuaDispatch.ts'
+import { LuaRuntime } from '../src/compiler/LuaRuntime.ts'
 import { LuaLibFeature as Feature, LuaTarget, Transpiler } from 'typescript-to-lua'
 import { readLuaLibFeature } from 'typescript-to-lua/dist/LuaLib.js'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
@@ -24,6 +27,7 @@ function luaBytes(files: readonly LuaOutputFile[]) {
   let library = 0
   let comments = 0
   let copies = 0
+  let assignments = 0
   for (const { path, contents } of files) {
     const bytes = Buffer.byteLength(contents)
     total += bytes
@@ -48,16 +52,25 @@ function luaBytes(files: readonly LuaOutputFile[]) {
         left.identifier.name === right.identifier.name
       ) {
         const { start, end } = node.loc!
+        assignments++
         assert.equal(start.line, end.line, path)
         copies += Buffer.byteLength(lines[start.line - 1]!.slice(start.column, end.column))
       }
     }
   }
-  return { total, library, comments, copies, other: total - library - comments - copies }
+  return {
+    total,
+    library,
+    comments,
+    copies,
+    assignments,
+    other: total - library - comments - copies,
+  }
 }
 
 /**
  * @need verification: verification-tstl-aot
+ * @need verification: verification-static-dispatch-optimization
  */
 test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致', async (t) => {
   const cwd = AuthorWorkspace.create(t, 'tstl-aot-')
@@ -78,6 +91,7 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
     Object.fromEntries(Object.entries(counts).map(([name, items]) => [name, items!.length])),
     {
       dispatch: 180,
+      failure: 128,
       array: 112,
       splice: 96,
       collection: 80,
@@ -133,26 +147,38 @@ export class Game {
     [],
   )
   const { program, scripts, host } = compilation
-  // 两组共用同一 Program 和 Maker 入口、模块解析。对照组保留原版派发、打印器和共享运行库。
-  const stock: LuaOutputFile[] = []
-  const baseline = new Transpiler().emit({
-    program,
-    sourceFiles: scripts,
-    plugins: [new LuaProject(project, resources, host)],
-    writeFile(path, contents) {
-      if (path.endsWith('.lua')) stock.push({ path, contents })
-    },
-  })
-  assert.deepEqual(
-    baseline.diagnostics.map((d) => d.messageText),
-    [],
-  )
+  // 空分析集保留每个派生类的赋值，复现优化前的 Maker 行为。
+  const checker = program.getTypeChecker()
+  function reference(plugins: import('typescript-to-lua').Plugin[]) {
+    const files: LuaOutputFile[] = []
+    const baseline = new Transpiler().emit({
+      program,
+      sourceFiles: scripts,
+      plugins,
+      writeFile(path, contents) {
+        if (path.endsWith('.lua')) files.push({ path, contents })
+      },
+    })
+    assert.deepEqual(
+      baseline.diagnostics.map((d) => d.messageText),
+      [],
+    )
+    return files
+  }
+  const stock = reference([new LuaProject(project, resources, host)])
+  const previous = reference([
+    new LuaAnnotations(checker),
+    new LuaDispatch(checker, []),
+    new LuaProject(project, resources, host),
+    new LuaRuntime(project.scripts),
+  ])
   const optimized = compiler.emit(compilation, project, resources)
   assert.deepEqual(optimized.diagnostics, [])
   assert.deepEqual(optimized.files.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
   mkdirSync(project.scripts, { recursive: true })
   const variants: readonly [string, readonly LuaOutputFile[]][] = [
     ['TSTL', stock],
+    ['Maker-before', previous],
     ['Maker', optimized.files],
   ]
   const features = [
@@ -173,6 +199,7 @@ export class Game {
     Feature.Map,
     Feature.Set,
   ]
+  const measurements = new Map<string, ReturnType<typeof luaBytes>>()
   for (const [name, files] of variants) {
     const library = files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
     for (const feature of features) {
@@ -181,14 +208,14 @@ export class Game {
       if (feature === Feature.ArrayReduce || feature === Feature.ArrayReduceRight) {
         assert.equal(
           library.includes('---@generic T\n---@param ... T\n---@return T\n' + original),
-          name === 'Maker',
+          name !== 'TSTL',
           name + ' ' + feature,
         )
         assert.ok(library.includes(original))
       } else assert.equal(library.includes(original), name === 'TSTL', name + ' ' + feature)
     }
-    assert.equal(library.includes('____ancestors[target] = bases'), name === 'Maker')
-    assert.equal(library.includes('table.move(items, 1, count, len + 1, self)'), name === 'Maker')
+    assert.equal(library.includes('____ancestors[target] = bases'), name !== 'TSTL')
+    assert.equal(library.includes('table.move(items, 1, count, len + 1, self)'), name !== 'TSTL')
     try {
       for (const { path, contents } of files) writeFileSync(path, contents)
       const report = JSON.parse(
@@ -197,7 +224,8 @@ export class Game {
       assert.equal(report.ok, true)
       assert.deepEqual(report.missingMarkers, [])
       const bytes = luaBytes(files)
-      assert.equal(bytes.copies > 0, name === 'Maker')
+      measurements.set(name, bytes)
+      assert.equal(bytes.copies > 0, name !== 'TSTL')
       t.diagnostic(
         `${name} 在 Maker Runtime ${report.runtimeVersion} 通过 ${cases.length} 项，Lua 字节数 ${JSON.stringify(bytes)}`,
       )
@@ -208,4 +236,9 @@ export class Game {
       }
     }
   }
+  const before = measurements.get('Maker-before')!
+  const after = measurements.get('Maker')!
+  assert.ok(after.assignments < before.assignments)
+  assert.ok(after.total < before.total)
+  assert.equal(after.library, before.library)
 })

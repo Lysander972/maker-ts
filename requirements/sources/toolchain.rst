@@ -287,6 +287,41 @@ maker-ts 工具链需求基线
 
    组合字符串解析、数组删除与插入、集合展开及正反向归约。跟踪每个涉及改写的运行库功能，验证原版包含对应片段，插件按本次功能集改写，空区间和非末尾展开保持实参顺序。
 
+.. source:: 先加强静态约束再消除重复计算
+   :id: req-static-dispatch-optimization
+   :status: approved
+   :implements: req-tstl-aot
+
+   在独立的 static-oop-for-aot 包先实现更强的静态约束。转译器利用已经确定的信息消除重复计算，提高执行效率。通过行为测试和程序生成的异常、边界及反例验证优化前后可观察行为一致。
+
+.. interpretation:: 区分违反静态约束的输入与合法的复杂行为
+   :id: interpretation-static-dispatch-optimization
+   :status: active
+   :implements: req-static-dispatch-optimization
+
+   对改变方法身份的写入，检查和直接编译共用判定。对允许的程序，优化保留返回值、异常、状态、调用顺序、接收者和类型判断。用相同输入独立验证优化前后的运行结果，并以实际消除的操作数量衡量收益。
+
+.. design:: 以方法身份和类值的用途决定继承分派
+   :id: dsn-static-dispatch-optimization
+   :status: approved
+   :implements: interpretation-static-dispatch-optimization, dsn-tstl-aot
+
+   static-oop/no-reflection 根据 TypeScript 声明拒绝对方法的直接写入、别名写入、解构、删除与批量覆盖，保留普通字段、函数值字段、访问器写入与类声明中的重写。独立包分析具名类作为值的每个引用。只有能确定类仅用于继承或类型判断且构造器没有对外暴露时，才可省略该中间类的继承方法复制。实际构造、导出、构造器传递和其他值用途保留原有分派。方法声明、重写、访问器和原型关系仍由 TSTL 生成。
+
+.. implementation:: 复用独立包中的静态分派分析
+   :id: impl-static-dispatch-optimization
+   :status: approved
+   :implements: dsn-static-dispatch-optimization
+
+   Maker 通过 npm 发行版复用静态约束与类用途分析。LuaDispatch 在编译任务内共享分析结果，按类决定需要生成的赋值。
+
+.. verification:: 静态约束反例与运行时差分
+   :id: verification-static-dispatch-optimization
+   :status: approved
+   :implements: impl-static-dispatch-optimization
+
+   批量生成不同写入形式、接收者、重写位置和类值用途，对照检查与直接编译诊断，违规输入不产生部分脚本。对合法输入核对 Node、原版 TSTL 与 Maker Runtime 的逐项结果，覆盖异常和副作用，并统计原型方法赋值数量与字节数。
+
 .. source:: 云端 Lua 诊断的可信度
    :id: req-lua-lsp
    :status: approved

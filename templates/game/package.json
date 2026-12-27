@@ -34,7 +34,7 @@
     "@lilysandros/requirements-trace": "0.4.3",
     "@types/node": "24.11.1",
     "maker-ts": "latest",
-    "static-oop-for-aot": "0.3.4",
+    "static-oop-for-aot": "0.4.0",
     "tsx": "4.23.13",
     "typescript": "6.0.2"
   },

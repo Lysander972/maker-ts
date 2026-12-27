@@ -183,13 +183,25 @@ export class TypeScriptProject implements ProjectReader {
         projection: [],
         entries: [],
       }
-    const host: ts.CompilerHost = ts.createCompilerHost(config.value.options)
-    const read: ts.CompilerHost['readFile'] = host.readFile.bind(host)
-    host.readFile = (file: string): ReturnType<ts.CompilerHost['readFile']> => {
-      const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(
-        virtualSources.get(resolve(file)),
-      )
-      return Option.isSome(source) ? source.value.text : read(file)
+    const disk: ts.CompilerHost = ts.createCompilerHost(config.value.options)
+    const host: ts.CompilerHost = {
+      ...disk,
+      fileExists: (file: string): boolean =>
+        virtualSources.has(resolve(file)) || disk.fileExists(file),
+      readFile: (file: string): ReturnType<ts.CompilerHost['readFile']> => {
+        const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(
+          virtualSources.get(resolve(file)),
+        )
+        return Option.isSome(source) ? source.value.text : disk.readFile(file)
+      },
+      getSourceFile: (
+        ...args: Parameters<ts.CompilerHost['getSourceFile']>
+      ): ReturnType<ts.CompilerHost['getSourceFile']> => {
+        const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(
+          virtualSources.get(resolve(args[0])),
+        )
+        return Option.isSome(source) ? source.value : disk.getSourceFile(...args)
+      },
     }
     const files: Set<string> = new Set(
       config.value.fileNames.map((file: string): string => resolve(file)),

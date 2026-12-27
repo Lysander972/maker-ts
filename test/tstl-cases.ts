@@ -48,6 +48,78 @@ export function run(): string {
   }
 }
 
+// 改变异常发生的位置，观察抛出前的写入、接收者求值次数和 finally 顺序。
+function* failures(): Generator<TstlCase> {
+  for (const depth of [2, 4, 8, 12]) {
+    for (const use of ['hidden', 'alias', 'factory', 'export'] as const) {
+      const mid = Math.floor(depth / 2)
+      const classes = Array.from({ length: depth }, (_, index) => {
+        const i = index + 1
+        const prefix = i === mid && use === 'export' ? 'export ' : ''
+        const method =
+          i === mid
+            ? "override read(n: number): number { step('override'); return super.read(n) + 3 }"
+            : ''
+        return `${prefix}class C${i} extends C${index} { ${method} }`
+      })
+      const construction = {
+        hidden: `new C${depth}()`,
+        alias: `new Alias()`,
+        factory: `make(C${mid})`,
+        export: `new C${depth}()`,
+      }[use]
+      for (const fault of [
+        'construct',
+        'receiver',
+        'argument',
+        'override',
+        'base',
+        'get',
+        'set',
+        'after',
+      ]) {
+        yield {
+          id: `failure_${depth}_${use}_${fault}`,
+          source: `const trace: string[] = []
+function step(label: string): void {
+  trace.push(label)
+  if (label === '${fault}') throw new Error(label)
+}
+class C0 {
+  value = 5
+  constructor() { step('construct') }
+  get score(): number { step('get'); return this.value }
+  set score(n: number) { this.value = n; step('set') }
+  read(n: number): number { step('base'); this.score = this.score + n; return this.value }
+}
+${classes.join('\n')}
+${use === 'alias' ? `const Alias = C${mid}` : ''}
+${use === 'factory' ? 'function make(target: typeof C0): C0 { return new target() }' : ''}
+function receiver(item: C0): C0 { step('receiver'); return item }
+function argument(): number { step('argument'); return 2 }
+export function run(): string {
+  trace.length = 0
+  let item: C0 | undefined
+  try {
+    item = ${construction}
+    trace.push(item instanceof C${depth} ? 'leaf' : 'middle')
+    const n = receiver(item).read(argument())
+    trace.push(String(n))
+    step('after')
+  } catch (error) {
+    if (error instanceof Error) trace.push(error.message)
+    else throw error
+  } finally {
+    trace.push('finally', item ? String(item.value) : 'none')
+  }
+  return trace.join('|')
+}`,
+        }
+      }
+    }
+  }
+}
+
 function* arrays(): Generator<TstlCase> {
   for (const size of [0, 1, 2, 7, 32, 127, 512]) {
     for (const added of [0, 1, 3, 16, 64]) {
@@ -170,9 +242,11 @@ function* callbacks(): Generator<TstlCase> {
 
 /**
  * @need verification: verification-tstl-aot
+ * @need verification: verification-static-dispatch-optimization
  */
 export function* tstlCases(): Generator<TstlCase> {
   yield* dispatch()
+  yield* failures()
   yield* arrays()
   yield* spliceAndSpread()
   yield* collections()

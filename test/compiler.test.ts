@@ -125,7 +125,11 @@ export class Game {
   const result = compiler.compile(config)
   assert.deepEqual(result.diagnostics, [])
   const entry = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
-  assert.ok(entry.includes('Mid.prototype.twice = Base.prototype.twice'), entry)
+  assert.ok(!entry.includes('Mid.prototype.twice = Base.prototype.twice'), entry)
+  assert.ok(
+    !entry.includes('Mid.prototype.____constructor = Base.prototype.____constructor'),
+    entry,
+  )
   assert.ok(entry.includes('Leaf.prototype.read = Mid.prototype.read'), entry)
   assert.ok(entry.includes('Leaf.prototype.twice = Mid.prototype.twice'), entry)
   assert.ok(entry.includes('Leaf.prototype.____constructor = Mid.prototype.____constructor'), entry)

@@ -8,6 +8,7 @@ import { test } from 'node:test'
 import ts from 'typescript'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
+import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { Option } from 'effect'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
@@ -71,6 +72,64 @@ class CheckProject {
     return root
   }
 }
+
+/**
+ * @need verification: verification-static-dispatch-optimization
+ */
+test('生成方法写入反例，检查和直接编译逐行一致且不写入产物', async (t) => {
+  const names = ['read', 'move', 'tick']
+  const methods = names.map((name) => `${name}() { return 1 } static ${name}() { return 2 }`)
+  const lines = [
+    `class Base { ${methods.join(' ')} callback = () => 3; set value(n: number) {} }`,
+    'class Child extends Base { override read() { return super.read() + 1 } }',
+    'const item = new Child(), alias: Base = item, target = Child',
+    'const patch = Object.assign, fn = () => 4',
+    'item.callback = fn; item.value = 8; patch(item, { callback: fn });',
+    'export class Game { static start() { return item.read() } }',
+  ]
+  const expected: number[] = []
+  for (const receiver of ['item', 'alias', 'Base', 'Child', 'target']) {
+    for (const name of names) {
+      const member = receiver + '.' + name
+      for (const write of [
+        `${member} = fn`,
+        `(${member}) ||= fn`,
+        `${member} ??= fn`,
+        `[${member}] = [fn]`,
+        `({run: ${member}} = {run: fn})`,
+        `for (${member} of [fn]) {}`,
+        `patch(${receiver}, {}, {${name}: fn})`,
+      ])
+        expected.push(lines.push(write + ';'))
+    }
+  }
+  const root = CheckProject.create(
+    t,
+    { 'main.ts': lines.join('\n') },
+    {
+      rootDir: 'src',
+      allowImportingTsExtensions: false,
+    },
+  )
+  AuthorWorkspace.configuration(root)
+  const result = new TypeScriptToLuaCompiler().compile(join(root, 'tsconfig.json'))
+  assert.ok(result.emitSkipped)
+  assert.deepEqual(result.files, [])
+  assert.equal(result.sourceMaps.size, 0)
+  assert.deepEqual(
+    result.issues.filter((d) => d.source !== 'static-oop/no-reflection').map((d) => d.messageText),
+    [],
+  )
+  assert.deepEqual(
+    result.issues.map((d) => d.file!.getLineAndCharacterOfPosition(d.start!).line + 1),
+    expected,
+  )
+  const { diagnostics } = await service.check(root)
+  assert.deepEqual(
+    diagnostics.filter((d) => d.rule === 'static-oop/no-reflection').map((d) => d.line),
+    expected,
+  )
+})
 
 /**
  * @need verification: verification-tsx-duplicate-exclusion
