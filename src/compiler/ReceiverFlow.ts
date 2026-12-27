@@ -1,4 +1,4 @@
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { LuaClassRanges } from './LuaClassRanges.ts'
 
@@ -37,13 +37,11 @@ export class ReceiverFlow {
       visited.add(file)
       path.add(file)
       for (const node of file.statements) {
-        if (
-          (!ts.isImportDeclaration(node) && !ts.isExportDeclaration(node)) ||
-          Predicate.isUndefined(node.moduleSpecifier)
-        )
-          continue
-        const dependency: Option.Option<ts.Declaration> = this.declaration(node.moduleSpecifier)
-        if (Option.isSome(dependency) && ts.isSourceFile(dependency.value)) visit(dependency.value)
+        if (!ts.isImportDeclaration(node) && !ts.isExportDeclaration(node)) continue
+        const dependency: Option<ts.Declaration> = Option.fromUndefined(
+          node.moduleSpecifier,
+        ).flatMap((module: ts.Expression): Option<ts.Declaration> => this.declaration(module))
+        if (dependency.isSome() && ts.isSourceFile(dependency.value)) visit(dependency.value)
       }
       path.delete(file)
       this.index(file)
@@ -56,8 +54,8 @@ export class ReceiverFlow {
     if (ts.isClassDeclaration(node)) {
       if (!ts.isSourceFile(node.parent)) {
         // 局部派生类没有顶层编号，不能把它的基类视作封闭类。
-        const base: Option.Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(node)
-        if (Option.isSome(base)) this.escape(base.value.expression)
+        const base: Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(node)
+        if (base.isSome()) this.escape(base.value.expression)
       } else if (
         !ts.isExternalModule(node.parent) ||
         (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0
@@ -65,10 +63,10 @@ export class ReceiverFlow {
         this.open.add(node)
     }
     if (node.kind === ts.SyntaxKind.ThisKeyword && !this.receiverUse(node)) {
-      const owner: Option.Option<ts.ClassDeclaration> = Option.fromUndefinedOr(
+      const owner: Option<ts.ClassDeclaration> = Option.fromUndefined(
         ts.findAncestor(node, ts.isClassDeclaration),
       )
-      if (Option.isSome(owner)) this.exposed.add(owner.value)
+      if (owner.isSome()) this.exposed.add(owner.value)
     }
     if (ts.isNewExpression(node) || ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) {
       if (!this.local(node)) this.escape(node)
@@ -105,11 +103,11 @@ export class ReceiverFlow {
     if (ts.isCallExpression(access.parent) && access.parent.expression === access) return true
     // 只认原接收者声明的字段和访问器。结构别名上的同名字段不能改变方法的身份。
     const receiver: ts.Expression = this.initializer(access.expression)
-    const member: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+    const member: Option<ts.Declaration> = Option.fromUndefined(
       this.checker.getTypeAtLocation(receiver).getProperty(access.name.text)?.valueDeclaration,
     )
     return (
-      Option.isSome(member) &&
+      member.isSome() &&
       (ts.isPropertyDeclaration(member.value) ||
         ts.isGetAccessorDeclaration(member.value) ||
         ts.isSetAccessorDeclaration(member.value))
@@ -125,20 +123,20 @@ export class ReceiverFlow {
     )
   }
 
-  private declaration(node: ts.Node): Option.Option<ts.Declaration> {
-    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+  private declaration(node: ts.Node): Option<ts.Declaration> {
+    const symbol: Option<ts.Symbol> = Option.fromUndefined(
       ts.isShorthandPropertyAssignment(node.parent)
         ? this.checker.getShorthandAssignmentValueSymbol(node.parent)
         : ts.isExportSpecifier(node.parent)
           ? this.checker.getExportSpecifierLocalTargetSymbol(node.parent)
           : this.checker.getSymbolAtLocation(node),
     )
-    if (Option.isNone(symbol)) return Option.none()
+    if (symbol.isNone()) return Option.None()
     const target: ts.Symbol =
       (symbol.value.flags & ts.SymbolFlags.Alias) !== 0
         ? this.checker.getAliasedSymbol(symbol.value)
         : symbol.value
-    return Option.fromUndefinedOr(target.valueDeclaration)
+    return Option.fromUndefined(target.valueDeclaration)
   }
 
   // 只展开本模块 const 的初始化式。形参、返回值和类型断言都不是构造来源。
@@ -147,81 +145,73 @@ export class ReceiverFlow {
     const seen: Set<ts.Expression> = new Set()
     while (ts.isIdentifier(node) && !seen.has(node)) {
       seen.add(node)
-      const entry: Option.Option<ts.Declaration> = this.declaration(node)
+      const entry: Option<ts.Declaration> = this.declaration(node)
       if (
-        Option.isNone(entry) ||
+        entry.isNone() ||
         !ts.isVariableDeclaration(entry.value) ||
         entry.value.getSourceFile() !== node.getSourceFile() ||
-        !ReceiverFlow.constant(entry.value) ||
-        Predicate.isUndefined(entry.value.initializer)
+        !ReceiverFlow.constant(entry.value)
       )
         break
-      node = entry.value.initializer
+      const init: Option<ts.Expression> = Option.fromUndefined(entry.value.initializer)
+      if (init.isNone()) break
+      node = init.value
     }
     return node
   }
 
-  private owner(node: ts.Expression): Option.Option<ts.ClassDeclaration> {
-    if (!ts.isIdentifier(node) && !ts.isPropertyAccessExpression(node)) return Option.none()
-    const declaration: Option.Option<ts.Declaration> = this.declaration(node)
-    return Option.filter(declaration, ts.isClassDeclaration)
+  private owner(node: ts.Expression): Option<ts.ClassDeclaration> {
+    if (!ts.isIdentifier(node) && !ts.isPropertyAccessExpression(node)) return Option.None()
+    const declaration: Option<ts.Declaration> = this.declaration(node)
+    return declaration.filter(ts.isClassDeclaration)
   }
 
   private escape(node: ts.Expression): void {
     const value: ts.Expression = this.initializer(node)
-    const owner: Option.Option<ts.ClassDeclaration> = this.owner(
+    const owner: Option<ts.ClassDeclaration> = this.owner(
       ts.isNewExpression(value) ? this.initializer(value.expression) : value,
     )
-    if (Option.isNone(owner)) return
+    if (owner.isNone()) return
     this.escaped.add(ts.isNewExpression(value) ? value : owner.value)
     this.open.add(owner.value)
   }
 
-  public target(access: ts.PropertyAccessExpression): Option.Option<CallTarget> {
+  public target(access: ts.PropertyAccessExpression): Option<CallTarget> {
     // TSTL 生成的临时接收者没有源声明，只处理本次 Program 的表达式。
-    if (!this.sources.has(access.expression.getSourceFile())) return Option.none()
+    if (!this.sources.has(access.expression.getSourceFile())) return Option.None()
     if (access.expression.kind === ts.SyntaxKind.ThisKeyword) return this.self(access)
     const value: ts.Expression = this.initializer(access.expression)
-    if (this.escaped.has(value)) return Option.none()
+    if (this.escaped.has(value)) return Option.None()
     const reference: ts.Expression = ts.isNewExpression(value)
       ? this.initializer(value.expression)
       : value
-    return Option.flatMap(
-      this.owner(reference),
-      (owner: ts.ClassDeclaration): Option.Option<CallTarget> =>
-        this.lookup(owner, reference, !ts.isNewExpression(value), access.name.text),
+    return this.owner(reference).flatMap((owner: ts.ClassDeclaration): Option<CallTarget> =>
+      this.lookup(owner, reference, !ts.isNewExpression(value), access.name.text),
     )
   }
 
-  private self(access: ts.PropertyAccessExpression): Option.Option<CallTarget> {
-    const method: Option.Option<ts.Node> = Option.fromUndefinedOr(
+  private self(access: ts.PropertyAccessExpression): Option<CallTarget> {
+    const method: Option<ts.Node> = Option.fromUndefined(
       ts.findAncestor(
         access,
         (node: ts.Node): boolean => ts.isFunctionLike(node) && !ts.isArrowFunction(node),
       ),
     )
     if (
-      Option.isNone(method) ||
+      method.isNone() ||
       !ts.isMethodDeclaration(method.value) ||
       !ts.isClassDeclaration(method.value.parent)
     )
-      return Option.none()
+      return Option.None()
     const statics: boolean =
       (ts.getCombinedModifierFlags(method.value) & ts.ModifierFlags.Static) !== 0
-    let result: Option.Option<CallTarget> = Option.none()
+    let result: Option<CallTarget> = Option.None()
     for (const owner of this.ranges.descendants(method.value.parent)) {
-      if (this.open.has(owner) || Predicate.isUndefined(owner.name)) return Option.none()
-      const next: Option.Option<CallTarget> = this.lookup(
-        owner,
-        owner.name,
-        statics,
-        access.name.text,
-      )
-      if (
-        Option.isNone(next) ||
-        (Option.isSome(result) && result.value.method !== next.value.method)
-      )
-        return Option.none()
+      const name: Option<ts.Identifier> = Option.fromUndefined(owner.name)
+      if (this.open.has(owner) || name.isNone()) return Option.None()
+      const next: Option<CallTarget> = this.lookup(owner, name.value, statics, access.name.text)
+      if (next.isNone() || (result.isSome() && result.value.method !== next.value.method))
+        return Option.None()
       result = next
     }
     return result
@@ -232,26 +222,26 @@ export class ReceiverFlow {
     reference: ts.Expression,
     statics: boolean,
     key: string,
-  ): Option.Option<CallTarget> {
-    if (!this.stable(owner, statics) || Predicate.isUndefined(owner.name)) return Option.none()
+  ): Option<CallTarget> {
+    if (!this.stable(owner, statics)) return Option.None()
+    const declared: ts.Type = this.checker.getTypeAtLocation(owner)
+    const symbol: Option<ts.Symbol> = Option.fromUndefined(declared.getSymbol())
+    if (symbol.isNone()) return Option.None()
     const type: ts.Type = statics
-      ? this.checker.getTypeOfSymbolAtLocation(
-          Option.getOrThrow(Option.fromUndefinedOr(this.checker.getSymbolAtLocation(owner.name))),
-          owner,
-        )
-      : this.checker.getTypeAtLocation(owner)
-    const method: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      ? this.checker.getTypeOfSymbolAtLocation(symbol.value, owner)
+      : declared
+    const method: Option<ts.Declaration> = Option.fromUndefined(
       type.getProperty(key)?.valueDeclaration,
     )
     if (
-      Option.isNone(method) ||
+      method.isNone() ||
       !ts.isMethodDeclaration(method.value) ||
-      Predicate.isUndefined(method.value.body) ||
+      Option.fromUndefined(method.value.body).isNone() ||
       !ts.isIdentifier(method.value.name) ||
       method.value.name.text !== key
     )
-      return Option.none()
-    return Option.some({ owner, reference, statics, method: method.value })
+      return Option.None()
+    return Option.Some({ owner, reference, statics, method: method.value })
   }
 
   private stable(owner: ts.ClassDeclaration, statics: boolean): boolean {
@@ -262,38 +252,37 @@ export class ReceiverFlow {
       (statics && this.escaped.has(owner))
     )
       return false
-    const base: Option.Option<ts.BaseType> = Option.fromUndefinedOr(
+    const base: Option<ts.BaseType> = Option.fromUndefined(
       this.checker.getTypeAtLocation(owner).getBaseTypes()?.[0],
     )
-    if (Option.isNone(base)) return true
-    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+    if (base.isNone()) return true
+    const declaration: Option<ts.Declaration> = Option.fromUndefined(
       base.value.getSymbol()?.valueDeclaration,
     )
     return (
-      Option.isSome(declaration) &&
+      declaration.isSome() &&
       ts.isClassDeclaration(declaration.value) &&
       this.stable(declaration.value, statics)
     )
   }
 
-  public imported(target: CallTarget, source: ts.SourceFile): Option.Option<ts.Expression> {
+  public imported(target: CallTarget, source: ts.SourceFile): Option<ts.Expression> {
     if (
       this.cyclic.has(source) ||
       target.method.getSourceFile() === source ||
       target.reference.getSourceFile() !== source
     )
-      return Option.none()
+      return Option.None()
     let owner: ts.ClassDeclaration = target.owner
     let reference: ts.Expression = target.reference
     while (owner.getSourceFile() === source) {
-      const base: Option.Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(owner)
-      if (Option.isNone(base)) return Option.none()
+      const base: Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(owner)
+      if (base.isNone()) return Option.None()
       reference = base.value.expression
-      const declaration: Option.Option<ts.Declaration> = this.declaration(reference)
-      if (Option.isNone(declaration) || !ts.isClassDeclaration(declaration.value))
-        return Option.none()
+      const declaration: Option<ts.Declaration> = this.declaration(reference)
+      if (declaration.isNone() || !ts.isClassDeclaration(declaration.value)) return Option.None()
       owner = declaration.value
     }
-    return this.cyclic.has(owner.getSourceFile()) ? Option.none() : Option.some(reference)
+    return this.cyclic.has(owner.getSourceFile()) ? Option.None() : Option.Some(reference)
   }
 }

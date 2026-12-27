@@ -44,7 +44,7 @@ export class Game {
     let lastX: number = 0
     let lastY: number = 0
     let dragged: boolean = false
-    const stop = (): void => {
+    const stop: () => void = (): void => {
       pointer = -1
     }
     const down: PointerHandler = (event: PointerEvent): void => {
@@ -90,7 +90,7 @@ export class Game {
         paint()
       }
     }
-    const page = UI.LoadJSON(Screen, {
+    const page: Page = UI.LoadJSON(Screen, {
       toggle: (): void => {
         stop()
         board.toggle()
@@ -133,7 +133,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout = (): void => {
+    const layout: () => void = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.16

@@ -1,5 +1,8 @@
+import { AssetError } from './AssetConfig.ts'
+import { throws } from '@lilysandros/checked-exceptions'
+import assert from 'node:assert/strict'
 import { existsSync, readdirSync, lstatSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs'
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { z } from 'zod'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
@@ -42,7 +45,8 @@ export class OutputConflict extends CompilerError {
 export class OutputPaths {
   private readonly entries: Map<string, OutputEntry> = new Map()
 
-  /** @throws {OutputConflict} 两份产物占用同一文件或文件占用父目录。 */
+  /** 两份产物占用同一文件或文件占用父目录。 */
+  @throws(OutputConflict)
   public add(
     source: string,
     target: string,
@@ -54,8 +58,8 @@ export class OutputPaths {
       path += '/' + part
       const key: string = path.normalize('NFC').toLowerCase()
       const directory: boolean = index < parts.length - 1
-      const previous: Option.Option<OutputEntry> = Option.fromUndefinedOr(this.entries.get(key))
-      if (Option.isNone(previous)) {
+      const previous: Option<OutputEntry> = Option.fromUndefined(this.entries.get(key))
+      if (previous.isNone()) {
         this.entries.set(key, { source, target, directory })
       } else if (!directory || !previous.value.directory) {
         const first: OutputEntry = previous.value
@@ -91,10 +95,7 @@ export class OutputPaths {
  * @need implementation: impl-author-projection
  */
 export class StaticResources {
-  public readonly build: AssetBuild
-  public readonly configuration: MakerConfiguration
   private readonly outputs: OutputPaths = new OutputPaths()
-  public readonly paths: readonly string[]
   private readonly tree: z.util.JSONType
   private readonly declarations: string[] = []
   private readonly files: Map<string, string> = new Map()
@@ -108,27 +109,38 @@ export class StaticResources {
 
   private readonly root: string
   /**
-   * @throws {ResourceError} 重复注册或资源越界。
-   * @throws {import('./AssetConfig.ts').AssetError} 工作区或图片配置无效。
-   * @throws {OutputConflict} 静态资源与页面输出冲突。
+   * 重复注册或资源越界。
+   * 工作区或图片配置无效。
+   * 静态资源与页面输出冲突。
    */
-  public constructor(private readonly project: AuthorProject) {
-    this.root = project.base
-    this.configuration = new MakerConfiguration(this.root)
-    this.paths = this.scan(resolve(this.root, 'assets')).sort()
-    this.build = new AssetBuild(this.root, this.paths, this.configuration.keep)
+  @throws(ResourceError, AssetError, OutputConflict)
+  public static create(project: AuthorProject): StaticResources {
+    const configuration: MakerConfiguration = MakerConfiguration.load(project.base)
+    const paths: string[] = StaticResources.scan(resolve(project.base, 'assets')).sort()
+    const build: AssetBuild = AssetBuild.create(project.base, paths, configuration.keep)
+    const resources: StaticResources = new StaticResources(project, configuration, paths, build)
     const pages: string[] = project.inputs(true).sort()
-    this.checkOutputs(pages)
-    this.tree = this.indexAssets(this.paths, '', '    ')
+    resources.checkOutputs(pages)
     const components: string = resolve(project.root, 'components')
     for (const file of pages) {
       if (project.outside(components, file)) continue
       const name: string = basename(file, '.tsx')
-      if (this.components.has(name)) throw new ResourceError(name, '重复的组件名')
-      this.components.set(name, project.uiResource(file))
+      if (resources.components.has(name)) throw new ResourceError(name, '重复的组件名')
+      resources.components.set(name, project.uiResource(file))
     }
+    return resources
   }
-  /** @throws {OutputConflict} 静态资源与页面共用 Maker 的 assets 目录。 */
+  private constructor(
+    private readonly project: AuthorProject,
+    public readonly configuration: MakerConfiguration,
+    public readonly paths: readonly string[],
+    public readonly build: AssetBuild,
+  ) {
+    this.root = project.base
+    this.tree = this.indexAssets(paths, '', '    ')
+  }
+  /** 静态资源与页面共用 Maker 的 assets 目录。 */
+  @throws(OutputConflict)
   private checkOutputs(pages: readonly string[]): void {
     const outputs: OutputPaths = this.outputs
     for (const page of pages) {
@@ -150,8 +162,9 @@ export class StaticResources {
       outputs.add(file, target)
     }
   }
-  /** @throws {ResourceError} 拒绝链接资源。 */
-  private scan(directory: string): string[] {
+  /** 拒绝链接资源。 */
+  @throws(ResourceError)
+  private static scan(directory: string): string[] {
     const paths: string[] = []
     if (!existsSync(directory)) return paths
     if (lstatSync(directory).isSymbolicLink())
@@ -171,7 +184,9 @@ export class StaticResources {
   // 单个 $ 分隔文件主名和扩展名。原名中的 $ 与非法字符按码点转义，目录只使用转义。
   private static identifier(this: void, part: string): string {
     return Array.from(part, (character: string, index: number): string => {
-      const code: number = Option.getOrThrow(Option.fromUndefinedOr(character.codePointAt(0)))
+      const codeOption: Option<number> = Option.fromUndefined(character.codePointAt(0))
+      assert.ok(codeOption.isSome())
+      const code: number = codeOption.value
       const valid: boolean =
         index === 0
           ? ts.isIdentifierStart(code, ts.ScriptTarget.Latest)
@@ -190,7 +205,9 @@ export class StaticResources {
   }
   public static member(path: string): string {
     const parts: string[] = path.split('/')
-    const file: string = Option.getOrThrow(Option.fromUndefinedOr(parts.pop()))
+    const fileOption: Option<string> = Option.fromUndefined(parts.pop())
+    assert.ok(fileOption.isSome())
+    const file: string = fileOption.value
     return [...parts.map(StaticResources.identifier), StaticResources.fileName(file)].join('.')
   }
   private indexAssets(files: readonly string[], prefix: string, indent: string): z.util.JSONType {
@@ -215,11 +232,11 @@ export class StaticResources {
     }
     return Object.fromEntries(entries)
   }
-  public pathFor(member: string): Option.Option<string> {
-    return Option.fromUndefinedOr(this.files.get(member))
+  public pathFor(member: string): Option<string> {
+    return Option.fromUndefined(this.files.get(member))
   }
-  public reference(node: ts.Node): Option.Option<string> {
-    return Option.map(Option.fromUndefinedOr(this.references.get(node)), (file: string): string =>
+  public reference(node: ts.Node): Option<string> {
+    return Option.fromUndefined(this.references.get(node)).map((file: string): string =>
       this.build.target(file),
     )
   }
@@ -300,8 +317,8 @@ export class StaticResources {
     const tag: string = node.tagName.getText()
     for (const prop of node.attributes.properties) {
       if (!ts.isJsxAttribute(prop) || prop.name.getText() !== 'id') continue
-      const literal: Option.Option<ts.StringLiteral> = this.attributeText(prop)
-      if (Option.isNone(literal)) continue
+      const literal: Option<ts.StringLiteral> = this.attributeText(prop)
+      if (literal.isNone()) continue
       const value: ts.StringLiteral = literal.value
       collect(value.text)
       const kinds: Set<string> = this.nodes.get(value.text) ?? new Set()
@@ -314,21 +331,20 @@ export class StaticResources {
       this.nodes.set(value.text, kinds)
     }
   }
-  private attributeText(attr: ts.JsxAttribute): Option.Option<ts.StringLiteral> {
-    const init: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
-    if (Option.isNone(init)) return Option.none()
-    const expr: Option.Option<ts.Node> = ts.isJsxExpression(init.value)
-      ? Option.fromUndefinedOr(init.value.expression)
+  private attributeText(attr: ts.JsxAttribute): Option<ts.StringLiteral> {
+    const init: Option<ts.JsxAttributeValue> = Option.fromUndefined(attr.initializer)
+    if (init.isNone()) return Option.None()
+    const expr: Option<ts.Node> = ts.isJsxExpression(init.value)
+      ? Option.fromUndefined(init.value.expression)
       : init
-    return Option.isSome(expr) && ts.isStringLiteral(expr.value)
-      ? Option.some(expr.value)
-      : Option.none()
+    return expr.isSome() && ts.isStringLiteral(expr.value) ? Option.Some(expr.value) : Option.None()
   }
   /**
-   * @throws {OutputConflict} 图片转换后输出路径冲突。
-   * @throws {import('./AssetConfig.ts').AssetError} 依赖文件解析失败。
+   * 图片转换后输出路径冲突。
+   * 依赖文件解析失败。
    * @need implementation: impl-author-types
    */
+  @throws(OutputConflict, AssetError)
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -350,12 +366,12 @@ export class StaticResources {
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.name.text === 'Find'
       ) {
-        const id: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[0])
-        const page: Option.Option<string> = this.loadedPage(node.expression.expression, checker)
+        const id: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
+        const page: Option<string> = this.loadedPage(node.expression.expression, checker)
         if (
-          Option.isSome(id) &&
+          id.isSome() &&
           ts.isStringLiteral(id.value) &&
-          Option.isSome(page) &&
+          page.isSome() &&
           this.pageIds.get(page.value)?.has(id.value.text) === false
         ) {
           errors.push({
@@ -431,14 +447,12 @@ export class StaticResources {
     'icon',
   ])
   private textureAttribute(node: ts.JsxAttribute, inspect: (arg: ts.Expression) => void): void {
-    if (
-      Predicate.isUndefined(node.initializer) ||
-      !ts.isJsxExpression(node.initializer) ||
-      Predicate.isUndefined(node.initializer.expression)
-    )
-      return
+    const init: Option<ts.JsxAttributeValue> = Option.fromUndefined(node.initializer)
+    if (init.isNone() || !ts.isJsxExpression(init.value)) return
+    const expression: Option<ts.Expression> = Option.fromUndefined(init.value.expression)
+    if (expression.isNone()) return
     const key: string = node.name.getText()
-    const value: ts.Expression = node.initializer.expression
+    const value: ts.Expression = expression.value
     if (key === 'variantBackgroundImage' && ts.isObjectLiteralExpression(value)) {
       for (const prop of value.properties)
         if (ts.isPropertyAssignment(prop)) inspect(prop.initializer)
@@ -455,35 +469,31 @@ export class StaticResources {
   ): void {
     if (!ts.isPropertyAccessExpression(node.expression)) return
     const name: string = node.expression.name.text
-    const first: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[0])
-    if (Option.isNone(first)) return
+    const first: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
+    if (first.isNone()) return
     if (name === 'SetBackgroundImage' && this.isAsset(first.value, checker)) inspect(first.value)
-    const second: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.arguments[1])
+    const second: Option<ts.Expression> = Option.fromUndefined(node.arguments[1])
     if (
-      Option.isNone(second) ||
+      second.isNone() ||
       !StaticResources.resourceMethods.has(name) ||
       !ts.isStringLiteral(first.value) ||
       first.value.text !== 'Texture2D'
     )
       return
-    const signature: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
+    const signature: Option<ts.SignatureDeclaration> = Option.fromUndefined(
       checker.getResolvedSignature(node)?.getDeclaration(),
     )
     if (
-      Option.isSome(signature) &&
+      signature.isSome() &&
       basename(signature.value.getSourceFile().fileName) === 'ResourceCache.d.ts'
     )
       inspect(second.value)
   }
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
-    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
-      checker.getSymbolAtLocation(node),
-    )
-    if (Option.isNone(symbol) || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return []
-    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
-      symbol.value.declarations?.[0],
-    )
-    if (Option.isNone(declaration) || !ts.isImportSpecifier(declaration.value)) return []
+    const symbol: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(node))
+    if (symbol.isNone() || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return []
+    const declaration: Option<ts.Declaration> = Option.fromUndefined(symbol.value.declarations?.[0])
+    if (declaration.isNone() || !ts.isImportSpecifier(declaration.value)) return []
     const item: ts.Node = declaration.value.parent.parent.parent
     if (
       !ts.isImportDeclaration(item) ||
@@ -498,8 +508,8 @@ export class StaticResources {
     while (ts.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
       keys.push(current.parent.name.text)
       current = current.parent
-      const path: Option.Option<string> = this.pathFor(keys.join('.'))
-      if (Option.isSome(path)) {
+      const path: Option<string> = this.pathFor(keys.join('.'))
+      if (path.isSome()) {
         this.references.set(current, path.value)
         return []
       }
@@ -508,20 +518,20 @@ export class StaticResources {
   }
   private isAsset(node: ts.Expression, checker: ts.TypeChecker): boolean {
     const type: ts.Type = checker.getTypeAtLocation(node)
-    const brand: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+    const brand: Option<ts.Symbol> = Option.fromUndefined(
       checker.resolveName('MakerAsset', node, ts.SymbolFlags.Type, false),
     )
     return (
-      Option.isSome(brand) &&
+      brand.isSome() &&
       (type.flags & ts.TypeFlags.Any) === 0 &&
       checker.isTypeAssignableTo(type, checker.getDeclaredTypeOfSymbol(brand.value))
     )
   }
   private callDiagnostics(node: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
-    const signature: Option.Option<ts.SignatureDeclaration> = Option.fromUndefinedOr(
+    const signature: Option<ts.SignatureDeclaration> = Option.fromUndefined(
       checker.getResolvedSignature(node)?.getDeclaration(),
     )
-    if (Option.isNone(signature)) return []
+    if (signature.isNone()) return []
     const declaration: ts.SignatureDeclaration = signature.value
     const source: string = declaration.getSourceFile().fileName
     if (source.endsWith('.tsx') && !node.getSourceFile().fileName.endsWith('.tsx'))
@@ -536,10 +546,10 @@ export class StaticResources {
     const method: string = declaration.name.getText()
     if (!StaticResources.fileMethods.has(method) && !StaticResources.resourceMethods.has(method))
       return []
-    const argument: Option.Option<ts.Expression> = Option.fromUndefinedOr(
+    const argument: Option<ts.Expression> = Option.fromUndefined(
       StaticResources.fileMethods.has(method) ? node.arguments[0] : node.arguments[1],
     )
-    if (Option.isNone(argument) || this.isAsset(argument.value, checker)) return []
+    if (argument.isNone() || this.isAsset(argument.value, checker)) return []
     return [this.diagnostic(argument.value, method + ' 的文件资源须从 maker/assets 静态索引取值')]
   }
   private static readonly fileMethods: ReadonlySet<string> = new Set([
@@ -570,42 +580,38 @@ export class StaticResources {
     const spec: ts.Expression = item.moduleSpecifier
     if (!ts.isStringLiteral(spec)) return []
     if (spec.text === 'maker/assets') {
-      const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
+      const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
         item.importClause?.namedBindings,
       )
       if (
         item.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
-        (Option.isNone(bindings) || !ts.isNamedImports(bindings.value))
+        (bindings.isNone() || !ts.isNamedImports(bindings.value))
       )
         return [this.diagnostic(spec, '请从 maker/assets 具名导入 assets')]
     }
     if (!this.isResource(spec.text)) return []
     return [this.diagnostic(spec, '文件资源请通过 maker/assets 静态索引引用 ' + spec.text)]
   }
-  private loadedPage(receiver: ts.Expression, checker: ts.TypeChecker): Option.Option<string> {
-    const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+  private loadedPage(receiver: ts.Expression, checker: ts.TypeChecker): Option<string> {
+    const declaration: Option<ts.Declaration> = Option.fromUndefined(
       checker.getSymbolAtLocation(receiver)?.valueDeclaration,
     )
-    const expr: Option.Option<ts.Expression> =
-      Option.isSome(declaration) && ts.isVariableDeclaration(declaration.value)
-        ? Option.fromUndefinedOr(declaration.value.initializer)
-        : Option.some(receiver)
+    const expr: Option<ts.Expression> =
+      declaration.isSome() && ts.isVariableDeclaration(declaration.value)
+        ? Option.fromUndefined(declaration.value.initializer)
+        : Option.Some(receiver)
     if (
-      Option.isNone(expr) ||
+      expr.isNone() ||
       !ts.isCallExpression(expr.value) ||
       !ts.isPropertyAccessExpression(expr.value.expression) ||
       expr.value.expression.name.text !== 'LoadJSON'
     )
-      return Option.none()
-    const arg: Option.Option<ts.Expression> = Option.fromUndefinedOr(expr.value.arguments[0])
-    if (Option.isNone(arg)) return Option.none()
-    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
-      checker.getSymbolAtLocation(arg.value),
-    )
-    if (Option.isNone(symbol) || (symbol.value.flags & ts.SymbolFlags.Alias) === 0)
-      return Option.none()
-    return Option.map(
-      Option.fromUndefinedOr(checker.getAliasedSymbol(symbol.value).declarations?.[0]),
+      return Option.None()
+    const arg: Option<ts.Expression> = Option.fromUndefined(expr.value.arguments[0])
+    if (arg.isNone()) return Option.None()
+    const symbol: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(arg.value))
+    if (symbol.isNone() || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return Option.None()
+    return Option.fromUndefined(checker.getAliasedSymbol(symbol.value).declarations?.[0]).map(
       (item: ts.Declaration): string => resolve(item.getSourceFile().fileName),
     )
   }
@@ -618,7 +624,8 @@ export class StaticResources {
       )
     return lines.join('\n') + '\n'
   }
-  /** @throws {ResourceError} 同步前拒绝链接，避免清理越界。 */
+  /** 同步前拒绝链接，避免清理越界。 */
+  @throws(ResourceError)
   private collectStale(directory: string, targets: ReadonlySet<string>): string[] {
     this.verifyTarget(directory)
     if (!existsSync(directory)) return []
@@ -631,7 +638,8 @@ export class StaticResources {
     return stale
   }
 
-  /** @throws {ResourceError} 待清理目录含符号链接。 */
+  /** 待清理目录含符号链接。 */
+  @throws(ResourceError)
   private obsolete(targets: ReadonlySet<string>): string[] {
     return [
       ...this.collectStale(this.project.scripts, targets),
@@ -649,10 +657,11 @@ export class StaticResources {
   }
 
   /**
-   * @throws {ResourceError} 清理或写入的目标路径越界。
+   * 清理或写入的目标路径越界。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-maker-workspace-commands
    */
+  @throws(ResourceError)
   public copy(compiled: ReadonlyMap<string, string>): void {
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
@@ -672,7 +681,8 @@ export class StaticResources {
     for (const [path, contents] of files) BuildOutput.writeChanged(path, contents())
     this.build.summarize()
   }
-  /** @throws {ResourceError} 禁止写入链接目标。 */
+  /** 禁止写入链接目标。 */
+  @throws(ResourceError)
   public verifyTarget(file: string): void {
     if (!this.project.isOutput(file)) throw new ResourceError(file, '越界产物')
     let path: string = file

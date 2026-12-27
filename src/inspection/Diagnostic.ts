@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { relative } from 'node:path'
 
@@ -23,13 +23,13 @@ export class Diagnostics {
   }
 
   public compiler(error: ts.Diagnostic): void {
-    const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(error.file)
+    const source: Option<ts.SourceFile> = Option.fromUndefined(error.file)
     const position: ts.LineAndCharacter =
-      Option.isSome(source) && typeof error.start === 'number'
+      source.isSome() && typeof error.start === 'number'
         ? source.value.getLineAndCharacterOfPosition(error.start)
         : { line: 0, character: 0 }
     this.findings.push({
-      file: Option.isSome(source) ? this.path(source.value.fileName) : 'tsconfig.json',
+      file: source.isSome() ? this.path(source.value.fileName) : 'tsconfig.json',
       line: position.line + 1,
       column: position.character + 1,
       rule: 'TS' + String(error.code),

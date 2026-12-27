@@ -37,15 +37,19 @@ function Board.prototype.____constructor(self, tiles)
     self.score = 0
     self["end"] = ""
 end
+---@return number
 function Board.prototype.value(self, i)
     return __TS__Number(self.tiles[i + 1])
 end
+---@return string
 function Board.prototype.stats(self)
     return "得分  " .. tostring(self.score)
 end
+---@return string
 function Board.prototype.message(self)
     return self["end"] == "" and "滑动或用方向键合并数字" or self["end"]
 end
+---@return boolean
 function Board.prototype.line(self, start, stride)
     ---@type number[]
     local sources = {}
@@ -102,6 +106,7 @@ function Board.prototype.line(self, start, stride)
     end
     return changed
 end
+---@return boolean
 function Board.prototype.movesLeft(self)
     do
         local i = 0
@@ -163,6 +168,7 @@ function Board.prototype.spawn(self)
     self.spawnIndex = index
     self.tiles[index + 1] = math.random() < 0.9 and 2 or 4
 end
+---@return string
 function Board.prototype.color(self, i)
     ---@type string[]
     local colors = {

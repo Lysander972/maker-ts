@@ -1,5 +1,6 @@
+import assert from 'node:assert/strict'
 import type { Linter } from 'eslint'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { RuntimeImports } from './RuntimeImports.ts'
 import { Diagnostics, type Diagnostic } from './Diagnostic.ts'
@@ -15,8 +16,8 @@ export interface CheckResult {
 export interface Project {
   readonly virtualSources: ReadonlyMap<string, ts.SourceFile>
   readonly entries: readonly string[]
-  readonly node: Option.Option<ts.Program>
-  readonly program: Option.Option<ts.Program>
+  readonly node: Option<ts.Program>
+  readonly program: Option<ts.Program>
   readonly errors: readonly ts.Diagnostic[]
   readonly projection: readonly Diagnostic[]
 }
@@ -51,22 +52,22 @@ export class CheckService {
 
   public async check(
     root: string,
-    gameEntry: Option.Option<string> = Option.none(),
+    gameEntry: Option<string> = Option.None(),
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
     const { program, errors, projection, node, entries }: Project = this.projects.read(root)
     results.findings.push(...projection)
     let files: number = 0
     for (const error of errors) results.compiler(error)
-    if (Option.isSome(program)) {
+    if (program.isSome()) {
       files = await this.inspect(
         root,
         program.value,
         results,
-        Option.isSome(gameEntry) ? [gameEntry.value] : entries,
+        gameEntry.isSome() ? [gameEntry.value] : entries,
       )
     }
-    if (Option.isSome(node)) {
+    if (node.isSome()) {
       const entries: readonly string[] = node.value
         .getRootFileNames()
         .filter((file: string): boolean => !file.endsWith('.d.ts'))
@@ -79,9 +80,11 @@ export class CheckService {
         [],
       )
       for (const file of entries) {
-        const source: ts.SourceFile = Option.getOrThrow(
-          Option.fromUndefinedOr(node.value.getSourceFile(file)),
+        const sourceOption: Option<ts.SourceFile> = Option.fromUndefined(
+          node.value.getSourceFile(file),
         )
+        assert.ok(sourceOption.isSome())
+        const source: ts.SourceFile = sourceOption.value
         if (!this.projects.bundledSdk(results.path(file), source)) await style.inspect(source)
       }
       files += entries.length

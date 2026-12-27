@@ -1,4 +1,4 @@
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import { LuaLibFeature as Feature, LuaTarget, type EmitFile, type Plugin } from 'typescript-to-lua'
@@ -34,13 +34,13 @@ export class LuaRuntime implements Plugin {
   public readonly beforeEmit: NonNullable<Plugin['beforeEmit']> = (
     ...[, , host, files]: Parameters<NonNullable<Plugin['beforeEmit']>>
   ): ts.Diagnostic[] => {
-    const bundle: Option.Option<EmitFile> = Option.fromUndefinedOr(
+    const bundle: Option<EmitFile> = Option.fromUndefined(
       files.find(
         (file: EmitFile): boolean =>
-          file.outputPath === this.path && Predicate.isUndefined(file.sourceFiles),
+          file.outputPath === this.path && Option.fromUndefined(file.sourceFiles).isNone(),
       ),
     )
-    if (Option.isNone(bundle)) return []
+    if (bundle.isNone()) return []
     // 与 RequireMinimal 使用同一组 TSTL 接口。缓存中的原始片段只读，导出表原样保留。
     const target: LuaTarget = LuaTarget.Lua54
     const used: Set<Feature> = findUsedLualibFeatures(
@@ -58,9 +58,8 @@ export class LuaRuntime implements Plugin {
       const original: string = readLuaLibFeature(feature, target, host)
       let code: string = original
       let matches: boolean = bundle.value.code.startsWith(original, offset)
-      for (const { pattern, replacement, count } of Option.getOrElse(
-        Option.fromUndefinedOr(edits.get(feature)),
-        (): readonly LibraryEdit[] => [],
+      for (const { pattern, replacement, count } of Option.fromUndefined(edits.get(feature)).getOr(
+        [],
       )) {
         const parts: string[] = code.split(pattern)
         if (parts.length !== count + 1) {

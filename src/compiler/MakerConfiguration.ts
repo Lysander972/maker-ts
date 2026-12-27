@@ -1,7 +1,8 @@
+import { throws } from '@lilysandros/checked-exceptions'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import Ajv from 'ajv'
-import { Record } from 'effect'
+import { Dict } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
 
@@ -32,8 +33,10 @@ export class MakerConfiguration {
     z.string(),
     z.json(),
   )
-  /** @throws {AssetError} 配置文件不符合随工具交付的 schema。 */
-  public constructor(root: string) {
+  /** 配置文件不符合随工具交付的 schema。 */
+  @throws(AssetError)
+  public static load(root: string): MakerConfiguration {
+    const config: MakerConfiguration = new MakerConfiguration()
     for (const name of MakerConfiguration.names) {
       const path: string = '.project/' + name + '.json'
       const file: string = resolve(root, path)
@@ -53,12 +56,15 @@ export class MakerConfiguration {
       )
       if (MakerConfiguration.schema.validate(schema, value) === false)
         throw new AssetError(path, MakerConfiguration.schema.errorsText())
-      this.documents.set(name + '.json', text)
-      if (name === 'project') this.readEntries(value)
-      if (name === 'resources') this.readGroups(path, value)
+      config.documents.set(name + '.json', text)
+      if (name === 'project') config.readEntries(value)
+      if (name === 'resources') config.readGroups(path, value)
     }
+    return config
   }
-  /** @throws {AssetError} JSON 语法错误。 */
+  private constructor() {}
+  /** JSON 语法错误。 */
+  @throws(AssetError)
   private static parse(path: string, text: string): Record<string, z.util.JSONType> {
     try {
       return MakerConfiguration.json.parse(JSON.parse(text))
@@ -67,15 +73,16 @@ export class MakerConfiguration {
     }
   }
   private readEntries(project: Record<string, z.util.JSONType>): void {
-    for (const [key, entry] of Record.toEntries(project)) {
+    for (const [key, entry] of Dict.entries(project)) {
       if (['entry', 'entry@client', 'entry@server'].includes(key) && typeof entry === 'string')
         this.entries.set(key, entry.slice(0, -4) + '.ts')
     }
   }
-  /** @throws {AssetError} 预加载项必须引用已声明的资源组。 */
+  /** 预加载项必须引用已声明的资源组。 */
+  @throws(AssetError)
   private readGroups(path: string, value: Record<string, z.util.JSONType>): void {
     const groups: Map<string, string[]> = new Map(
-      Record.toEntries(z.record(z.string(), z.array(z.string())).parse(value.groups)),
+      Dict.entries(z.record(z.string(), z.array(z.string())).parse(value.groups)),
     )
     for (const name of z.array(z.string()).parse(value.preload_groups))
       if (!groups.has(name)) throw new AssetError(path, '预加载组不存在 ' + name)

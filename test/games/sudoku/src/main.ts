@@ -20,6 +20,10 @@ import {
 /**
  * @need implementation: impl-ts-game-cases
  */
+interface CellStyle extends MakerWidgetProps {
+  readonly fontSize: number
+}
+
 interface View {
   readonly page: Page
   readonly cells: readonly Button[]
@@ -34,7 +38,7 @@ export class Game {
   public static start(): View {
     UI.Init({ theme: 'default-dark', scale: UI.Scale.DESIGN_SHORT_SIDE(480) })
     let board: Board = new Board()
-    const page = UI.LoadJSON(Screen, {
+    const page: Page = UI.LoadJSON(Screen, {
       erase: (): void => {
         board.enter(0)
         paint()
@@ -103,7 +107,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout = (): void => {
+    const layout: () => void = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.24
@@ -153,9 +157,10 @@ export class Game {
           height: keyHeight,
         })
       })
-      const offset = (i: number): number => 6 + i * pitch + Math.floor(i / 3) * 4
+      const offset: (i: number) => number = (i: number): number =>
+        6 + i * pitch + Math.floor(i / 3) * 4
       cells.forEach((cell: Button, i: number): void => {
-        const style = {
+        const style: CellStyle = {
           left: offset(i % 9),
           top: offset(Math.floor(i / 9)),
           width: pitch - 2,

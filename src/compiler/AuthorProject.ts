@@ -1,4 +1,6 @@
-import { Option } from 'effect'
+import { throws } from '@lilysandros/checked-exceptions'
+import assert from 'node:assert/strict'
+import { Option } from '@bloodyowl/boxed'
 import { existsSync, readdirSync } from 'node:fs'
 import { AssetError } from './AssetConfig.ts'
 import ts from 'typescript'
@@ -33,11 +35,13 @@ export class AuthorProject {
   private readonly pages: Map<string, ts.SourceFile> = new Map()
   public page(file: string): ts.SourceFile {
     const key: string = resolve(file)
-    const current: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(this.pages.get(key))
-    if (Option.isSome(current)) return current.value
+    const current: Option<ts.SourceFile> = Option.fromUndefined(this.pages.get(key))
+    if (current.isSome()) return current.value
+    const text: Option<string> = Option.fromUndefined(this.system.readFile(file))
+    assert.ok(text.isSome())
     const source: ts.SourceFile = ts.createSourceFile(
       file,
-      Option.getOrThrow(Option.fromUndefinedOr(this.system.readFile(file))),
+      text.value,
       ts.ScriptTarget.Latest,
       true,
       ts.ScriptKind.TSX,
@@ -70,9 +74,11 @@ export class AuthorProject {
             dir,
             extensions,
             [
-              ...(Option.isNone(Option.fromUndefinedOr(excludes))
-                ? ['node_modules', 'bower_components', 'jspm_packages']
-                : Option.getOrThrow(Option.fromUndefinedOr(excludes))),
+              ...Option.fromUndefined(excludes).getOr([
+                'node_modules',
+                'bower_components',
+                'jspm_packages',
+              ]),
               this.scripts,
               this.builtAssets,
             ],
@@ -82,10 +88,7 @@ export class AuthorProject {
       },
       base,
     )
-    this.root = resolve(
-      base,
-      Option.getOrElse(Option.fromUndefinedOr(this.config.options.rootDir), (): string => '.'),
-    )
+    this.root = resolve(base, Option.fromUndefined(this.config.options.rootDir).getOr('.'))
     this.entry =
       scenario === '' ? resolve(this.root, 'main.ts') : resolve(base, 'test', scenario + '.ts')
   }
@@ -95,14 +98,16 @@ export class AuthorProject {
   }
   /**
    * @need implementation: impl-build-artifact-agents
-   * @throws {AssetError} 作者文件必须放在规定的目录。
+   * 作者文件必须放在规定的目录。
    */
+  @throws(AssetError)
   public checkLayout(): void {
     if (this.root !== resolve(this.base, 'src'))
       throw new AssetError('tsconfig.json', 'rootDir 必须为 src/')
     this.checkDirectory('')
   }
-  /** @throws {AssetError} 检查未被 tsconfig 收录的文件。 */
+  /** 检查未被 tsconfig 收录的文件。 */
+  @throws(AssetError)
   private checkDirectory(dir: string): void {
     for (const entry of readdirSync(resolve(this.base, dir), { withFileTypes: true })) {
       const file: string = dir + entry.name
@@ -117,7 +122,8 @@ export class AuthorProject {
       } else if (entry.isFile() && !entry.name.startsWith('.')) this.checkPath(file)
     }
   }
-  /** @throws {AssetError} 作者文件归属错误。 */
+  /** 作者文件归属错误。 */
+  @throws(AssetError)
   private checkPath(file: string): void {
     if (file.endsWith('.d.ts') || file === 'config/assets.ts') return
     const ext: string = extname(file).toLowerCase()

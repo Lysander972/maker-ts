@@ -51,5 +51,5 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   }
   for (const directory of ['assets', 'scripts', 'built-assets'])
     mkdirSync(join(root, directory), { recursive: true })
-  new StaticResources(new AuthorProject(join(root, 'tsconfig.json'))).synchronize()
+  StaticResources.create(new AuthorProject(join(root, 'tsconfig.json'))).synchronize()
 }

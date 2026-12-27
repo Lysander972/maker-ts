@@ -1,4 +1,5 @@
-import { Option } from 'effect'
+import assert from 'node:assert/strict'
+import { Option } from '@bloodyowl/boxed'
 import prettier from 'prettier'
 import {
   MakerApiKind,
@@ -218,7 +219,9 @@ export class TypeScriptDeclarationSerializer {
       ]),
     )
     return names.map((param: string, index: number): string => {
-      const annotation: string = Option.getOrThrow(Option.fromUndefinedOr(byName.get(param)))
+      const annotationOption: Option<string> = Option.fromUndefined(byName.get(param))
+      assert.ok(annotationOption.isSome())
+      const annotation: string = annotationOption.value
       const parameter: string = this.parameter(annotation)
       return param === '_' ? parameter.replace('_:', '_' + String(index) + ':') : parameter
     })

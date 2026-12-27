@@ -1,4 +1,4 @@
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 
 interface LineMetrics {
@@ -34,81 +34,81 @@ class LayoutBox {
       if (!ts.isJsxAttribute(attr)) continue
       const key: string = attr.name.getText()
       this.sites.set(key, attr)
-      const init: Option.Option<ts.JsxAttributeValue> = Option.fromUndefinedOr(attr.initializer)
-      if (Option.isNone(init)) continue
+      const init: Option<ts.JsxAttributeValue> = Option.fromUndefined(attr.initializer)
+      if (init.isNone()) continue
       if (ts.isStringLiteral(init.value)) this.values.set(key, init.value)
-      if (ts.isJsxExpression(init.value) && Predicate.isNotUndefined(init.value.expression))
-        this.values.set(key, init.value.expression)
+      if (ts.isJsxExpression(init.value)) {
+        const expression: Option<ts.Expression> = Option.fromUndefined(init.value.expression)
+        if (expression.isSome()) this.values.set(key, expression.value)
+      }
     }
   }
   private dimensions(parent: ReadonlyMap<string, number>): void {
     for (const key of ['width', 'height']) {
-      const value: Option.Option<number> = this.numeric(key)
-      if (Option.isSome(value)) this.sizes.set(key, value.value)
+      const value: Option<number> = this.numeric(key)
+      if (value.isSome()) this.sizes.set(key, value.value)
       const ratio: string = this.text(key)
-      const base: Option.Option<number> = Option.fromUndefinedOr(parent.get(key))
-      if (ratio.endsWith('%') && Option.isSome(base))
+      const base: Option<number> = Option.fromUndefined(parent.get(key))
+      if (ratio.endsWith('%') && base.isSome())
         this.sizes.set(key, (base.value * Number(ratio.slice(0, -1))) / 100)
     }
   }
   public issue(key: string, message: string, rule: string = 'MK060'): TextOverflowFinding {
-    const site: Option.Option<ts.JsxAttribute> = Option.fromUndefinedOr(this.sites.get(key))
-    return { site: Option.isSome(site) ? site.value : this.tag.tagName, rule, message }
+    const site: Option<ts.JsxAttribute> = Option.fromUndefined(this.sites.get(key))
+    return { site: site.isSome() ? site.value : this.tag.tagName, rule, message }
   }
   public text(key: string): string {
-    const val: Option.Option<ts.Expression> = Option.fromUndefinedOr(this.values.get(key))
-    return Option.isSome(val) && ts.isStringLiteralLike(val.value) ? val.value.text : ''
+    const val: Option<ts.Expression> = Option.fromUndefined(this.values.get(key))
+    return val.isSome() && ts.isStringLiteralLike(val.value) ? val.value.text : ''
   }
-  public numeric(key: string, index: number = 0): Option.Option<number> {
-    const val: Option.Option<ts.Expression> = Option.fromUndefinedOr(this.values.get(key))
-    if (Option.isNone(val)) return Option.none()
+  public numeric(key: string, index: number = 0): Option<number> {
+    const val: Option<ts.Expression> = Option.fromUndefined(this.values.get(key))
+    if (val.isNone()) return Option.None()
     let item: ts.Expression = val.value
     if (ts.isArrayLiteralExpression(item)) {
-      const edge: Option.Option<ts.Expression> = Option.fromUndefinedOr(
+      const edge: Option<ts.Expression> = Option.fromUndefined(
         item.elements[index % item.elements.length],
       )
-      if (Option.isNone(edge)) return Option.none()
+      if (edge.isNone()) return Option.None()
       item = edge.value
     }
-    if (ts.isNumericLiteral(item)) return Option.some(Number(item.text))
+    if (ts.isNumericLiteral(item)) return Option.Some(Number(item.text))
     if (
       ts.isPrefixUnaryExpression(item) &&
       item.operator === ts.SyntaxKind.MinusToken &&
       ts.isNumericLiteral(item.operand)
     )
-      return Option.some(-Number(item.operand.text))
-    return Option.none()
+      return Option.Some(-Number(item.operand.text))
+    return Option.None()
   }
   public number(key: string, defaultValue: number): number {
-    const value: Option.Option<number> = this.numeric(key)
-    return Option.isSome(value) ? value.value : defaultValue
+    const value: Option<number> = this.numeric(key)
+    return value.isSome() ? value.value : defaultValue
   }
-  private inset(side: string, index: number, axis: string): Option.Option<number> {
+  private inset(side: string, index: number, axis: string): Option<number> {
     const keys: string[] = ['padding' + side, 'padding' + axis, 'padding']
-    const key: Option.Option<string> = Option.fromUndefinedOr(
+    const key: Option<string> = Option.fromUndefined(
       keys.find((k: string): boolean => this.sites.has(k)),
     )
-    const padding: Option.Option<number> = Option.isSome(key)
-      ? this.numeric(key.value, index)
-      : Option.some(0)
-    const border: Option.Option<number> = this.sites.has('borderWidth')
+    const padding: Option<number> = key.isSome() ? this.numeric(key.value, index) : Option.Some(0)
+    const border: Option<number> = this.sites.has('borderWidth')
       ? this.numeric('borderWidth', index)
-      : Option.some(0)
-    if (Option.isNone(padding) || Option.isNone(border)) return Option.none()
-    return Option.some(padding.value + border.value)
+      : Option.Some(0)
+    if (padding.isNone() || border.isNone()) return Option.None()
+    return Option.Some(padding.value + border.value)
   }
-  public inner(key: string): Option.Option<number> {
-    const size: Option.Option<number> = Option.fromUndefinedOr(this.sizes.get(key))
-    if (Option.isNone(size)) return Option.none()
+  public inner(key: string): Option<number> {
+    const size: Option<number> = Option.fromUndefined(this.sizes.get(key))
+    if (size.isNone()) return Option.None()
     const horizontal: boolean = key === 'width'
-    const first: Option.Option<number> = horizontal
+    const first: Option<number> = horizontal
       ? this.inset('Left', 3, 'Horizontal')
       : this.inset('Top', 0, 'Vertical')
-    const last: Option.Option<number> = horizontal
+    const last: Option<number> = horizontal
       ? this.inset('Right', 1, 'Horizontal')
       : this.inset('Bottom', 2, 'Vertical')
-    if (Option.isNone(first) || Option.isNone(last)) return Option.none()
-    return Option.some(size.value - first.value - last.value)
+    if (first.isNone() || last.isNone()) return Option.None()
+    return Option.Some(size.value - first.value - last.value)
   }
   private hasContent(): boolean {
     const parent: ts.Node = this.tag.parent
@@ -129,8 +129,8 @@ class LayoutBox {
     for (const [key, cap] of dimensions) {
       if (this.number('min' + cap, 0) > this.number('max' + cap, Infinity))
         report(this.issue('max' + cap, '最小' + key + ' 大于最大' + key + '，请统一尺寸约束。'))
-      const inner: Option.Option<number> = this.inner(key)
-      if (Option.isSome(inner) && inner.value < 0 && this.hasContent())
+      const inner: Option<number> = this.inner(key)
+      if (inner.isSome() && inner.value < 0 && this.hasContent())
         report(this.issue(key, '边框和内边距超过 ' + key + '，请增大控件或减小内边距。'))
     }
     for (const key of ['opacity', 'backgroundImageOpacity']) {
@@ -173,29 +173,26 @@ export class TextOverflow {
     const report: (issue: TextOverflowFinding) => void = (issue: TextOverflowFinding): void => {
       findings.push(issue)
     }
-    const visit: (node: ts.Node, parent: Option.Option<LayoutBox>) => void = (
+    const visit: (node: ts.Node, parent: Option<LayoutBox>) => void = (
       node: ts.Node,
-      parent: Option.Option<LayoutBox>,
+      parent: Option<LayoutBox>,
     ): void => {
-      let next: Option.Option<LayoutBox> = parent
+      let next: Option<LayoutBox> = parent
       if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag: ts.JsxOpeningLikeElement = ts.isJsxElement(node) ? node.openingElement : node
-        const box: LayoutBox = new LayoutBox(
-          tag,
-          Option.isSome(parent) ? parent.value.sizes : new Map(),
-        )
+        const box: LayoutBox = new LayoutBox(tag, parent.isSome() ? parent.value.sizes : new Map())
         box.layout(report)
         if (TextOverflow.boxes.has(box.kind)) {
           TextOverflow.measure(box, report)
-          if (Option.isSome(parent)) TextOverflow.clip(box, parent.value, report)
+          if (parent.isSome()) TextOverflow.clip(box, parent.value, report)
         }
-        next = Option.some(box)
+        next = Option.Some(box)
       }
       ts.forEachChild(node, (child: ts.Node): void => {
         visit(child, next)
       })
     }
-    visit(source, Option.none())
+    visit(source, Option.None())
     return findings
   }
   private static clip(
@@ -215,12 +212,12 @@ export class TextOverflow {
       ['height', 'top', 'bottom', 'translateY'],
     ]
     for (const [axis, leading, trailing, shift] of dimensions) {
-      const limit: Option.Option<number> = Option.fromUndefinedOr(parent.sizes.get(axis))
-      const size: Option.Option<number> = Option.fromUndefinedOr(box.sizes.get(axis))
-      if (Option.isNone(limit) || Option.isNone(size)) continue
+      const limit: Option<number> = Option.fromUndefined(parent.sizes.get(axis))
+      const size: Option<number> = Option.fromUndefined(box.sizes.get(axis))
+      if (limit.isNone() || size.isNone()) continue
       const key: string = box.sites.has(leading) ? leading : trailing
-      const edge: Option.Option<number> = box.numeric(key)
-      if (Option.isNone(edge)) continue
+      const edge: Option<number> = box.numeric(key)
+      if (edge.isNone()) continue
       const offset: number = edge.value + (key === leading ? 1 : -1) * box.number(shift, 0)
       if (offset < 0 || offset + size.value > limit.value)
         report(
@@ -267,11 +264,11 @@ export class TextOverflow {
     size: number,
     report: (issue: TextOverflowFinding) => void,
   ): number {
-    const width: Option.Option<number> = box.inner('width')
+    const width: Option<number> = box.inner('width')
     const spacing: number = box.number('letterSpacing', 0)
     const lines: string[] = text.split('\n')
     if (
-      Option.isNone(width) ||
+      width.isNone() ||
       width.value < 0 ||
       text === '' ||
       (box.kind === 'TextField' && box.text('value') !== '')
@@ -329,9 +326,9 @@ export class TextOverflow {
           TextOverflow.rule,
         ),
       )
-    const inner: Option.Option<number> = box.inner('height')
+    const inner: Option<number> = box.inner('height')
     const height: number = size * lineHeight * lines
-    if (Option.isSome(inner) && inner.value >= 0 && height > inner.value)
+    if (inner.isSome() && inner.value >= 0 && height > inner.value)
       report(
         box.issue(
           'height',

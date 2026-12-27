@@ -1,13 +1,14 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { CheckedException } from '@lilysandros/checked-exceptions'
 
 /**
  * @need implementation: impl-governance-checker
  */
-export abstract class CompilerError extends Error {
+export abstract class CompilerError extends CheckedException {
   private readonly errorName: string
 
-  protected constructor(name: string, message: string, options: ErrorOptions = {}) {
+  public constructor(name: string, message: string, options: ErrorOptions = {}) {
     super(message, options)
     this.errorName = name
   }

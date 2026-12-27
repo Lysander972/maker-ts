@@ -1,4 +1,5 @@
-import { Option, Predicate } from 'effect'
+import assert from 'node:assert/strict'
+import { Option } from '@bloodyowl/boxed'
 import { DispatchPlan, StaticDispatch } from 'static-oop-for-aot'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
@@ -83,8 +84,12 @@ export class LuaDispatch implements lua.Plugin {
     context: lua.TransformationContext,
     call: lua.CallExpression,
   ): lua.Statement[] {
-    const target: lua.Expression = Option.getOrThrow(Option.fromUndefinedOr(call.params[0]))
-    const base: lua.Expression = Option.getOrThrow(Option.fromUndefinedOr(call.params[1]))
+    const targetOption: Option<lua.Expression> = Option.fromUndefined(call.params[0])
+    assert.ok(targetOption.isSome())
+    const target: lua.Expression = targetOption.value
+    const baseOption: Option<lua.Expression> = Option.fromUndefined(call.params[1])
+    assert.ok(baseOption.isSome())
+    const base: lua.Expression = baseOption.value
     const slot: (owner: lua.Expression, key: lua.Expression) => lua.TableIndexExpression = (
       owner: lua.Expression,
       key: lua.Expression,
@@ -98,23 +103,23 @@ export class LuaDispatch implements lua.Plugin {
     if (
       !node.members.some(
         (member: ts.ClassElement): boolean =>
-          (ts.isConstructorDeclaration(member) && Predicate.isNotUndefined(member.body)) ||
+          (ts.isConstructorDeclaration(member) && Option.fromUndefined(member.body).isSome()) ||
           (ts.isPropertyDeclaration(member) &&
-            Predicate.isNotUndefined(member.initializer) &&
+            Option.fromUndefined(member.initializer).isSome() &&
             (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) === 0),
       )
     )
       keys.push(lua.createStringLiteral('____constructor'))
     // 实例类型已按重写关系合并同名成员。跳过字段、访问器、抽象声明和运行库元方法。
     for (const symbol of this.checker.getTypeAtLocation(node).getProperties()) {
-      const method: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      const method: Option<ts.Declaration> = Option.fromUndefined(
         symbol.declarations?.find(
           (member: ts.Declaration): boolean =>
-            ts.isMethodDeclaration(member) && Predicate.isNotUndefined(member.body),
+            ts.isMethodDeclaration(member) && Option.fromUndefined(member.body).isSome(),
         ),
       )
       if (
-        Option.isSome(method) &&
+        method.isSome() &&
         ts.isMethodDeclaration(method.value) &&
         method.value.parent !== ts.getOriginalNode(node)
       )

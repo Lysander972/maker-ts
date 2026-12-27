@@ -1,9 +1,11 @@
+import { throws } from '@lilysandros/checked-exceptions'
+import assert from 'node:assert/strict'
 import { CompilerError } from './BuildOutput.ts'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
 import ts from 'typescript'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import type { AssetOptions, ImageConfig, ImageFile, PruneConfig } from './AssetOptions.d.ts'
 
 export class AssetError extends CompilerError {
@@ -52,7 +54,8 @@ export class AssetConfig {
     prune: AssetConfig.prune.prefault({}),
     images: AssetConfig.images.prefault({}),
   })
-  /** @throws {AssetError} 游戏工作区配置文件的语法或选项无效。 */
+  /** 游戏工作区配置文件的语法或选项无效。 */
+  @throws(AssetError)
   public static read(root: string): AssetOptions {
     const file: string = resolve(root, AssetConfig.file)
     if (!existsSync(file)) return AssetConfig.schema.parse({})
@@ -63,16 +66,17 @@ export class AssetConfig {
     if (!result.success) throw new AssetError(AssetConfig.file, z.prettifyError(result.error))
     return result.data
   }
-  /** @throws {AssetError} 可编辑支持文件只接受指定的静态常量。 */
+  /** 可编辑支持文件只接受指定的静态常量。 */
+  @throws(AssetError)
   private static constant(source: ts.SourceFile, path: string): z.util.JSONType {
     const data: ts.Statement[] = source.statements.filter(
       (s: ts.Statement): boolean =>
         !ts.isImportDeclaration(s) || s.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword,
     )
-    const item: Option.Option<ts.Statement> = Option.fromUndefinedOr(data[0])
+    const item: Option<ts.Statement> = Option.fromUndefined(data[0])
     if (
       data.length !== 1 ||
-      Option.isNone(item) ||
+      item.isNone() ||
       !ts.isVariableStatement(item.value) ||
       item.value.modifiers?.some(
         (m: ts.ModifierLike): boolean => m.kind === ts.SyntaxKind.ExportKeyword,
@@ -81,27 +85,31 @@ export class AssetConfig {
       item.value.declarationList.declarations.length !== 1
     )
       throw new AssetError(path, '请导出一个静态配置常量 export const assetConfig')
-    const declaration: ts.VariableDeclaration = Option.getOrThrow(
-      Option.fromUndefinedOr(item.value.declarationList.declarations[0]),
+    const declarationOption: Option<ts.VariableDeclaration> = Option.fromUndefined(
+      item.value.declarationList.declarations[0],
     )
-    const expression: Option.Option<ts.Expression> = Option.fromUndefinedOr(declaration.initializer)
-    if (declaration.name.getText() !== 'assetConfig' || Option.isNone(expression))
+    assert.ok(declarationOption.isSome())
+    const declaration: ts.VariableDeclaration = declarationOption.value
+    const expression: Option<ts.Expression> = Option.fromUndefined(declaration.initializer)
+    if (declaration.name.getText() !== 'assetConfig' || expression.isNone())
       throw new AssetError(path, '缺少 assetConfig 配置对象')
     return AssetConfig.literal(expression.value, path)
   }
-  /** @throws {AssetError} 对象语法错误时不能采用 TypeScript 恢复出的部分配置。 */
+  /** 对象语法错误时不能采用 TypeScript 恢复出的部分配置。 */
+  @throws(AssetError)
   private static parse(file: string): ts.SourceFile {
     const options: ts.CompilerOptions = { noLib: true, noResolve: true, types: [] }
     const host: ts.CompilerHost = ts.createCompilerHost(options, true)
     const program: ts.Program = ts.createProgram([file], options, host)
-    const source: ts.SourceFile = Option.getOrThrow(
-      Option.fromUndefinedOr(program.getSourceFile(file)),
-    )
+    const sourceOption: Option<ts.SourceFile> = Option.fromUndefined(program.getSourceFile(file))
+    assert.ok(sourceOption.isSome())
+    const source: ts.SourceFile = sourceOption.value
     const errors: readonly ts.Diagnostic[] = program.getSyntacticDiagnostics(source)
     if (errors.length > 0) throw new AssetError(file, ts.formatDiagnostics(errors, host))
     return source
   }
-  /** @throws {AssetError} 支持文件中只能声明静态数据。 */
+  /** 支持文件中只能声明静态数据。 */
+  @throws(AssetError)
   private static literal(this: void, node: ts.Expression, path: string): z.util.JSONType {
     if (ts.isSatisfiesExpression(node)) return AssetConfig.literal(node.expression, path)
     if (node.kind === ts.SyntaxKind.NullKeyword) return null
@@ -124,7 +132,8 @@ export class AssetConfig {
     throw new AssetError(path, '请使用字面量 ' + node.getText())
   }
 
-  /** @throws {AssetError} 配置对象必须由不重复的静态属性组成。 */
+  /** 配置对象必须由不重复的静态属性组成。 */
+  @throws(AssetError)
   private static object(node: ts.ObjectLiteralExpression, path: string): z.util.JSONType {
     const entries: Map<string, z.util.JSONType> = new Map()
     for (const property of node.properties) {

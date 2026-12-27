@@ -14,8 +14,7 @@ import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { resolve } from 'node:path'
 
 const argv = process.argv.slice(2)
-const help = argv.includes('--help') || argv.includes('-h') || argv[0] === 'help'
-if (!process.versions.bun && !help && argv.length && argv[0] !== '--version') {
+if (!process.versions.bun && argv.length && argv[0] !== '--version') {
   if (['verify', 'preview', 'check', 'typecheck'].includes(argv[0]!)) {
     const { environment } = await import('../templates/game/.maker/environment.ts')
     environment.useMemoryCache()
@@ -23,9 +22,9 @@ if (!process.versions.bun && !help && argv.length && argv[0] !== '--version') {
   ;(await import('tsx/esm/api')).register()
 }
 async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {
-  const { Option } = await import('effect')
+  const { Option } = await import('@bloodyowl/boxed')
   const { Main } = await import('../src/bootstrap/main.ts')
-  const code = await Main.run(args, directory, Option.fromUndefinedOr(receive))
+  const code = await Main.run(args, directory, Option.fromUndefined(receive))
   /**
    * 绑定前平台尚未分配作者与项目身份，离线编译不生成虚构 UUID。
    * @need implementation: impl-maker-workspace-commands

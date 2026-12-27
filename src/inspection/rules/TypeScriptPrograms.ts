@@ -1,7 +1,8 @@
+import assert from 'node:assert/strict'
 import ts from 'typescript'
 import type { Rule } from 'eslint'
 import { z } from 'zod'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 export interface ESLintTypeSource {
   readonly program: ts.Program
   readonly source: ts.SourceFile
@@ -24,9 +25,13 @@ export class TypeScriptPrograms {
       ),
     })
     const { program }: ParserProgram = schema.parse(context.sourceCode.parserServices)
+    const sourceFile: Option<ts.SourceFile> = Option.fromUndefined(
+      program.getSourceFile(context.filename),
+    )
+    assert.ok(sourceFile.isSome())
     return {
       program,
-      source: Option.getOrThrow(Option.fromUndefinedOr(program.getSourceFile(context.filename))),
+      source: sourceFile.value,
     }
   }
 

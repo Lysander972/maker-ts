@@ -25,9 +25,11 @@ function Board.prototype.____constructor(self, body, food)
     self.active = false
     self["end"] = ""
 end
+---@return string
 function Board.prototype.stats(self)
     return "长度  " .. tostring(#self.body)
 end
+---@return string
 function Board.prototype.message(self)
     if self["end"] ~= "" then
         return self["end"]
@@ -39,6 +41,7 @@ function Board.prototype.toggle(self)
         self.active = not self.active
     end
 end
+---@return boolean
 function Board.prototype.playing(self)
     return self.active
 end
@@ -94,6 +97,7 @@ function Board.prototype.tick(self)
         table.remove(self.body)
     end
 end
+---@return string
 function Board.prototype.color(self, i)
     if i == self.body[1] then
         return "#e5fa85"

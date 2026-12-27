@@ -7,7 +7,7 @@ import {
 } from '@eslint-community/eslint-utils'
 import ts from 'typescript'
 import { Lang, parse } from '@ast-grep/napi'
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import esquery from 'esquery'
 import { StaticExemptionTag, TypeScriptSource } from './TypeScriptSource.ts'
@@ -258,9 +258,8 @@ export class StructuralRules {
     const collectContracts: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isInterfaceDeclaration(node) || ts.isTypeLiteralNode(node)) {
         for (const member of node.members) {
-          const name: Option.Option<ts.DeclarationName> = Option.fromUndefinedOr(member.name)
-          if (Option.isSome(name) && ts.isIdentifier(name.value))
-            contractMembers.add(name.value.text)
+          const name: Option<ts.DeclarationName> = Option.fromUndefined(member.name)
+          if (name.isSome() && ts.isIdentifier(name.value)) contractMembers.add(name.value.text)
         }
       }
       if (ts.isMethodDeclaration(node)) {
@@ -279,7 +278,7 @@ export class StructuralRules {
           report(tag, 'MK049', '静态检查豁免标签必须在 StaticExemptionTag 登记。')
         if (
           boundaryTags.has(name) &&
-          (Option.isNone(Option.fromUndefinedOr(tag.comment)) || !ts.isFunctionLike(node))
+          (Option.fromUndefined(tag.comment).isNone() || !ts.isFunctionLike(node))
         )
           report(tag, 'MK049', '外部输入豁免应标记到具体边界声明并说明输入来源。')
       }
@@ -292,10 +291,11 @@ export class StructuralRules {
         continue
       }
       const name: string = method.name.text
-      const declaredModifiers: Option.Option<ts.NodeArray<ts.ModifierLike>> =
-        Option.fromUndefinedOr(method.modifiers)
+      const declaredModifiers: Option<ts.NodeArray<ts.ModifierLike>> = Option.fromUndefined(
+        method.modifiers,
+      )
       const override: boolean =
-        Option.exists(declaredModifiers, (modifiers: ts.NodeArray<ts.ModifierLike>): boolean =>
+        declaredModifiers.mapOr(false, (modifiers: ts.NodeArray<ts.ModifierLike>): boolean =>
           modifiers.some(
             (modifier: ts.ModifierLike): boolean => modifier.kind === ts.SyntaxKind.OverrideKeyword,
           ),
@@ -303,30 +303,30 @@ export class StructuralRules {
       if (override) {
         continue
       }
-      const body: Option.Option<readonly ts.Statement[]> = Option.map(
-        Option.fromNullishOr(method.body),
+      const body: Option<readonly ts.Statement[]> = Option.fromNullable(method.body).map(
         (block: ts.Block): readonly ts.Statement[] => block.statements,
       )
-      const single: Option.Option<ts.Statement> = Option.flatMap(
-        body,
-        (statements: readonly ts.Statement[]): Option.Option<ts.Statement> =>
-          statements.length === 1 ? Option.fromNullishOr(statements[0]) : Option.none(),
+      const single: Option<ts.Statement> = body.flatMap(
+        (statements: readonly ts.Statement[]): Option<ts.Statement> =>
+          statements.length === 1 ? Option.fromNullable(statements[0]) : Option.None(),
       )
-      const forwarded: boolean = Option.exists(
-        Option.flatMap(single, (statement: ts.Statement): Option.Option<ts.Expression> =>
+      const forwarded: boolean = single
+        .flatMap((statement: ts.Statement): Option<ts.Expression> =>
           ts.isReturnStatement(statement)
-            ? Option.fromNullishOr(statement.expression)
+            ? Option.fromNullable(statement.expression)
             : ts.isExpressionStatement(statement)
-              ? Option.some(statement.expression)
-              : Option.none(),
-        ),
-        (expression: ts.Expression): boolean =>
-          StructuralRules.isPassthroughForward(expression, method) &&
-          !passthroughExemptRanges.some((range: ReviewRange): boolean => {
-            const start: number = method.getStart(sourceFile, true)
-            return start >= range.start && start < range.end
-          }),
-      )
+              ? Option.Some(statement.expression)
+              : Option.None(),
+        )
+        .mapOr(
+          false,
+          (expression: ts.Expression): boolean =>
+            StructuralRules.isPassthroughForward(expression, method) &&
+            !passthroughExemptRanges.some((range: ReviewRange): boolean => {
+              const start: number = method.getStart(sourceFile, true)
+              return start >= range.start && start < range.end
+            }),
+        )
       if (forwarded) {
         report(
           method,
@@ -389,7 +389,7 @@ export class StructuralRules {
         ts.isSetAccessorDeclaration(node)) &&
         !ts.isObjectLiteralExpression(node.parent)) ||
       (ts.isFunctionDeclaration(node) &&
-        Predicate.isNotUndefined(node.parent) &&
+        Option.fromUndefined(node.parent).isSome() &&
         ts.isSourceFile(node.parent))
     )
   }
@@ -404,7 +404,7 @@ export class StructuralRules {
           .getJSDocTags(node)
           .some(
             (tag: ts.JSDocTag): boolean =>
-              tag.tagName.text === tagName && Option.isSome(Option.fromUndefinedOr(tag.comment)),
+              tag.tagName.text === tagName && Option.fromUndefined(tag.comment).isSome(),
           )
       ) {
         ranges.push({ start: node.getStart(sourceFile, true), end: node.end })
@@ -421,9 +421,9 @@ export class RegexConfigurationRules {
 
   public static readonly lintTestRegex: ESLintRule.RuleModule = {
     create(context: ESLintRule.RuleContext): ESLintRule.RuleListener {
-      const { Property: _configuration, ...syntax }: ESLintRule.RuleListener =
+      const { Literal, 'Program:exit': exit }: ESLintRule.RuleListener =
         RegexConfigurationRules.lintRegex.create(context)
-      return syntax
+      return { Literal, 'Program:exit': exit }
     },
   }
 
@@ -502,10 +502,10 @@ export class ModuleImportRules {
       (left: SourcePackage, right: SourcePackage): number =>
         right.rootRelativePath.length - left.rootRelativePath.length,
     )
-    const owner: (candidate: string) => Option.Option<SourcePackage> = (
+    const owner: (candidate: string) => Option<SourcePackage> = (
       candidate: string,
-    ): Option.Option<SourcePackage> =>
-      Option.fromUndefinedOr(
+    ): Option<SourcePackage> =>
+      Option.fromUndefined(
         ordered.find(
           (entry: SourcePackage): boolean =>
             entry.rootRelativePath === '.' ||
@@ -513,20 +513,20 @@ export class ModuleImportRules {
             candidate.startsWith(entry.rootRelativePath + '/'),
         ),
       )
-    const sourceOwner: Option.Option<SourcePackage> = owner(relativePath)
+    const sourceOwner: Option<SourcePackage> = owner(relativePath)
     const violations: string[] = []
     const check: (node: ts.Node, specifier: string) => void = (
       node: ts.Node,
       specifier: string,
     ): void => {
-      if (Option.isNone(sourceOwner)) return
+      if (sourceOwner.isNone()) return
       if (specifier.startsWith('.')) {
         const targetRelativePath: string = posix.normalize(
           posix.join(posix.dirname(relativePath), specifier),
         )
-        const targetOwner: Option.Option<SourcePackage> = owner(targetRelativePath)
+        const targetOwner: Option<SourcePackage> = owner(targetRelativePath)
         if (
-          Option.isSome(targetOwner) &&
+          targetOwner.isSome() &&
           targetOwner.value.rootRelativePath !== sourceOwner.value.rootRelativePath
         )
           violations.push(
@@ -534,12 +534,12 @@ export class ModuleImportRules {
           )
         return
       }
-      const targetOwner: Option.Option<SourcePackage> = Option.fromUndefinedOr(
+      const targetOwner: Option<SourcePackage> = Option.fromUndefined(
         ordered.find((entry: SourcePackage): boolean =>
           ModuleImportRules.matchesPackage(specifier, entry.name),
         ),
       )
-      if (Option.isNone(targetOwner)) return
+      if (targetOwner.isNone()) return
       if (targetOwner.value.rootRelativePath === sourceOwner.value.rootRelativePath)
         violations.push(
           `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: MK041 包内 import 必须使用相对路径：${specifier}`,
@@ -551,8 +551,8 @@ export class ModuleImportRules {
     }
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-        const specifier: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.moduleSpecifier)
-        if (Option.isSome(specifier) && ts.isStringLiteral(specifier.value))
+        const specifier: Option<ts.Expression> = Option.fromUndefined(node.moduleSpecifier)
+        if (specifier.isSome() && ts.isStringLiteral(specifier.value))
           check(specifier.value, specifier.value.text)
       }
       if (
@@ -562,10 +562,8 @@ export class ModuleImportRules {
       )
         check(node.argument, node.argument.literal.text)
       if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-        const dynamicSpecifier: Option.Option<ts.Expression> = Option.fromUndefinedOr(
-          node.arguments[0],
-        )
-        if (Option.isSome(dynamicSpecifier) && ts.isStringLiteral(dynamicSpecifier.value))
+        const dynamicSpecifier: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
+        if (dynamicSpecifier.isSome() && ts.isStringLiteral(dynamicSpecifier.value))
           check(dynamicSpecifier.value, dynamicSpecifier.value.text)
       }
       ts.forEachChild(node, visit)
@@ -606,8 +604,8 @@ export class TestEvidenceRules {
             (reference: Scope.Reference): Scope.Reference['identifier'] => reference.identifier,
           ),
         ]) {
-          const offset: Option.Option<number> = Option.fromUndefinedOr(identifier.range?.[0])
-          if (Option.isSome(offset)) bindings.set(offset.value, variable)
+          const offset: Option<number> = Option.fromUndefined(identifier.range?.[0])
+          if (offset.isSome()) bindings.set(offset.value, variable)
         }
       }
     }
@@ -626,11 +624,11 @@ export class TestEvidenceRules {
         ['node:fs', 'node:fs/promises'].includes(statement.moduleSpecifier.text)
       ) {
         for (const binding of TypeScriptSource.namedImports(statement)) {
-          const variable: Option.Option<Scope.Variable> = Option.fromUndefinedOr(
+          const variable: Option<Scope.Variable> = Option.fromUndefined(
             bindings.get(binding.name.getStart(sourceFile)),
           )
           if (
-            Option.isSome(variable) &&
+            variable.isSome() &&
             ['readFile', 'readFileSync'].includes(TypeScriptSource.importedName(binding))
           )
             addSourceReaders(variable.value)
@@ -680,8 +678,8 @@ export class TestEvidenceRules {
       node: ts.Identifier,
       variables: ReadonlySet<Scope.Variable>,
     ): boolean =>
-      Option.exists(
-        Option.fromUndefinedOr(bindings.get(node.getStart(sourceFile))),
+      Option.fromUndefined(bindings.get(node.getStart(sourceFile))).mapOr(
+        false,
         (variable: Scope.Variable): boolean => variables.has(variable),
       )
     const hasSourcePath: (node: ts.Node) => boolean = (node: ts.Node): boolean => {
@@ -709,7 +707,7 @@ export class TestEvidenceRules {
       if (ts.isElementAccessExpression(node)) return readsSource(node.expression)
       if (ts.isCallExpression(node)) {
         if (ts.isIdentifier(node.expression) && hasBinding(node.expression, sourceReaders))
-          return Option.exists(Option.fromUndefinedOr(node.arguments[0]), hasSourcePath)
+          return Option.fromUndefined(node.arguments[0]).mapOr(false, hasSourcePath)
         if (ts.isPropertyAccessExpression(node.expression)) {
           const member: string = node.expression.name.text
           return (
@@ -757,32 +755,32 @@ export class TestEvidenceRules {
     }
     const checkOperands: (
       node: ts.CallExpression,
-      actual: Option.Option<ts.Expression>,
-      expected: Option.Option<ts.Expression>,
+      actual: Option<ts.Expression>,
+      expected: Option<ts.Expression>,
       substring: boolean,
     ) => void = (
       node: ts.CallExpression,
-      actual: Option.Option<ts.Expression>,
-      expected: Option.Option<ts.Expression>,
+      actual: Option<ts.Expression>,
+      expected: Option<ts.Expression>,
       substring: boolean,
     ): void => {
-      if (Option.isNone(actual)) return
+      if (actual.isNone()) return
       if (inspectsSource(actual.value) || (substring && readsSource(actual.value)))
         report(node, 'MKTEST001 源码子串不能充当行为证据；请验证执行结果或解析后的结构。')
       if (
-        Option.isSome(expected) &&
+        expected.isSome() &&
         actual.value.getText(sourceFile) === expected.value.getText(sourceFile)
       )
         report(node, 'MKTEST002 实际值和预期值是同一表达式；预期须独立于被测实现。')
     }
     const bindValue: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
-        const initializer: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.initializer)
-        if (Option.isNone(initializer)) return
-        const variable: Option.Option<Scope.Variable> = Option.fromUndefinedOr(
+        const initializer: Option<ts.Expression> = Option.fromUndefined(node.initializer)
+        if (initializer.isNone()) return
+        const variable: Option<Scope.Variable> = Option.fromUndefined(
           bindings.get(node.name.getStart(sourceFile)),
         )
-        if (Option.isSome(variable)) {
+        if (variable.isSome()) {
           if (hasSourcePath(initializer.value)) sourcePathVariables.add(variable.value)
           if (readsSource(initializer.value)) sourceVariables.add(variable.value)
           if (inspectsSource(initializer.value)) evidenceVariables.add(variable.value)
@@ -814,9 +812,9 @@ export class TestEvidenceRules {
         receiver.expression.text !== 'expect'
       )
         return
-      const expected: Option.Option<ts.Expression> = Option.fromNullishOr(node.arguments[0])
-      const stringMatcher: boolean = Option.exists(
-        expected,
+      const expected: Option<ts.Expression> = Option.fromNullable(node.arguments[0])
+      const stringMatcher: boolean = expected.mapOr(
+        false,
         (argument: ts.Expression): boolean =>
           ts.isCallExpression(argument) &&
           ts.isPropertyAccessExpression(argument.expression) &&
@@ -826,7 +824,7 @@ export class TestEvidenceRules {
       )
       checkOperands(
         node,
-        Option.fromNullishOr(receiver.arguments[0]),
+        Option.fromNullable(receiver.arguments[0]),
         expected,
         stringMatcher || ['toContain', 'toMatch'].includes(name),
       )
@@ -837,8 +835,8 @@ export class TestEvidenceRules {
         if (TestEvidenceRules.isAssertion(node.expression)) {
           checkOperands(
             node,
-            Option.fromNullishOr(node.arguments[0]),
-            Option.fromNullishOr(node.arguments[1]),
+            Option.fromNullable(node.arguments[0]),
+            Option.fromNullable(node.arguments[1]),
             ts.isPropertyAccessExpression(node.expression) &&
               ['match', 'doesNotMatch'].includes(node.expression.name.text),
           )

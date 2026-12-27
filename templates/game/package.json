@@ -9,6 +9,9 @@
     "staticOop": "all",
     "eslintPlugin": "@lilysandros/eslint-plugin-native-methods"
   },
+  "overrides": {
+    "static-oop-for-aot": "$static-oop-for-aot"
+  },
   "scripts": {
     "init": "maker-ts init",
     "check": "maker-ts check",
@@ -30,6 +33,8 @@
     "requirements:audit": "requirements-trace check"
   },
   "devDependencies": {
+    "@bloodyowl/boxed": "3.5.0",
+    "@lilysandros/checked-exceptions": "0.1.0",
     "@lilysandros/eslint-plugin-native-methods": "0.1.1",
     "@lilysandros/requirements-trace": "0.4.3",
     "@types/node": "24.11.1",

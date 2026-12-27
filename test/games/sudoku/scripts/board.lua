@@ -26,18 +26,22 @@ function Board.prototype.____constructor(self)
         end
     end
 end
+---@return number
 function Board.prototype.value(self, i)
     return __TS__Number(self.digits[i + 1])
 end
+---@return string
 function Board.prototype.stats(self)
     return "剩余  " .. tostring(#__TS__ArrayFilter(
         self.digits,
         function(____, n) return n == 0 end
     ))
 end
+---@return string
 function Board.prototype.message(self)
     return self.note
 end
+---@return boolean
 function Board.prototype.fixed(self, i)
     return __TS__StringCharAt(self.puzzle, i) ~= "0"
 end
@@ -48,6 +52,7 @@ function Board.prototype.select(self, i)
     self.selected = i
     self.note = self:fixed(i) and "题目数字不可修改" or "点数字或按键填入"
 end
+---@return boolean
 function Board.prototype.peer(self, i)
     local s = self.selected
     return i % 9 == s % 9 or math.floor(i / 9) == math.floor(s / 9) or math.floor(i / 27) == math.floor(s / 27) and math.floor(i % 9 / 3) == math.floor(s % 9 / 3)
@@ -77,6 +82,7 @@ function Board.prototype.step(self, dx, dy)
         self:select(y * 9 + x)
     end
 end
+---@return string
 function Board.prototype.color(self, i)
     if i == self.selected then
         return "#ffbe6b"

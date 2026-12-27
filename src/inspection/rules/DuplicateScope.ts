@@ -1,5 +1,6 @@
+import assert from 'node:assert/strict'
 import ts from 'typescript'
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { TypeScriptSource } from './TypeScriptSource.ts'
 
 /**
@@ -108,7 +109,9 @@ export class DuplicateScope {
   private static directRead(property: ts.PropertyAssignment): boolean {
     const call: ts.Expression = property.initializer
     if (!ts.isCallExpression(call) || call.arguments.length !== 1) return false
-    const key: ts.Expression = Option.getOrThrow(Option.fromUndefinedOr(call.arguments[0]))
+    const keyOption: Option<ts.Expression> = Option.fromUndefined(call.arguments[0])
+    assert.ok(keyOption.isSome())
+    const key: ts.Expression = keyOption.value
     return (
       ts.isIdentifier(property.name) &&
       ts.isStringLiteral(key) &&
@@ -130,10 +133,13 @@ export class DuplicateScope {
     )
     if (first < 0)
       return (
-        Predicate.isUndefined(node.heritageClauses) && Predicate.isUndefined(ts.getDecorators(node))
+        Option.fromUndefined(node.heritageClauses).isNone() &&
+        Option.fromUndefined(ts.getDecorators(node)).isNone()
       )
     if (first > 0) {
-      const member: ts.ClassElement = Option.getOrThrow(Option.fromUndefinedOr(node.members[first]))
+      const memberOption: Option<ts.ClassElement> = Option.fromUndefined(node.members[first])
+      assert.ok(memberOption.isSome())
+      const member: ts.ClassElement = memberOption.value
       const line: (item: ts.Node) => number = (item: ts.Node): number =>
         this.file.getLineAndCharacterOfPosition(item.getStart(this.file)).line + 1
       this.starts.set(line(node), line(member))
@@ -151,15 +157,16 @@ export class DuplicateScope {
     )
       return true
     if (ts.isEnumDeclaration(statement))
-      return statement.members.every(
-        (member: ts.EnumMember): boolean =>
-          Predicate.isUndefined(member.initializer) || ts.isLiteralExpression(member.initializer),
+      return statement.members.every((member: ts.EnumMember): boolean =>
+        Option.fromUndefined(member.initializer).mapOr(true, ts.isLiteralExpression),
       )
     if (ts.isPropertyDeclaration(statement))
       return (
         !ts.isComputedPropertyName(statement.name) &&
-        Predicate.isUndefined(ts.getDecorators(statement)) &&
-        (Predicate.isUndefined(statement.initializer) || this.table(statement.initializer))
+        Option.fromUndefined(ts.getDecorators(statement)).isNone() &&
+        Option.fromUndefined(statement.initializer).mapOr(true, (value: ts.Expression): boolean =>
+          this.table(value),
+        )
       )
     return (
       ts.isVariableStatement(statement) &&
@@ -167,8 +174,10 @@ export class DuplicateScope {
       statement.declarationList.declarations.every(
         (declaration: ts.VariableDeclaration): boolean =>
           ts.isIdentifier(declaration.name) &&
-          Predicate.isNotUndefined(declaration.initializer) &&
-          this.table(declaration.initializer),
+          Option.fromUndefined(declaration.initializer).mapOr(
+            false,
+            (value: ts.Expression): boolean => this.table(value),
+          ),
       )
     )
   }
@@ -195,11 +204,9 @@ export class DuplicateScope {
       ts.isIdentifier(value.expression) &&
       (value.expression.text === 'Map' || value.expression.text === 'Set')
     ) {
-      const entries: Option.Option<ts.Expression> = Option.fromUndefinedOr(value.arguments?.at(0))
+      const entries: Option<ts.Expression> = Option.fromUndefined(value.arguments?.at(0))
       return (
-        Option.isSome(entries) &&
-        ts.isArrayLiteralExpression(entries.value) &&
-        this.table(entries.value)
+        entries.isSome() && ts.isArrayLiteralExpression(entries.value) && this.table(entries.value)
       )
     }
     return false
@@ -214,17 +221,15 @@ export class DuplicateScope {
     )
       return true
     if (ts.isPropertyAccessExpression(value)) return this.data(value.expression)
-    if (
-      ts.isNewExpression(value) &&
-      ts.isIdentifier(value.expression) &&
-      Predicate.isNotUndefined(value.arguments) &&
-      value.arguments.length > 0
-    )
-      return value.arguments.every((argument: ts.Expression): boolean => {
-        let root: ts.Expression = argument
-        while (ts.isPropertyAccessExpression(root)) root = root.expression
-        return ts.isIdentifier(root) && this.assets.has(root.text)
-      })
+    if (ts.isNewExpression(value) && ts.isIdentifier(value.expression)) {
+      const args: Option<ts.NodeArray<ts.Expression>> = Option.fromUndefined(value.arguments)
+      if (args.isSome() && args.value.length > 0)
+        return args.value.every((argument: ts.Expression): boolean => {
+          let root: ts.Expression = argument
+          while (ts.isPropertyAccessExpression(root)) root = root.expression
+          return ts.isIdentifier(root) && this.assets.has(root.text)
+        })
+    }
     return this.table(value)
   }
 }

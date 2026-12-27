@@ -1605,7 +1605,7 @@ UI 双向转换
 
    maker-ui.d.ts 声明 MakerRuntimeSpine 和 FindAll 的 Spine 重载，并声明 MakerRuntimeWidget.Destroy 的递归销毁接口。StaticResources 将 Spine 节点登记为同一类型。
 
-   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换页面函数和事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 允许游戏源码按上下文推断类型。
+   AuthorProject 统一解析页面路径。TypeScriptToLuaCompiler 对 TS 和 TSX 联合检查，仅转译逻辑文件，按声明来源处理 Maker 值和页面默认导入。maker-ui.d.ts 和 Events.d.ts 按页面推断处理器。UiTsxCompiler 双向转换页面函数和事件引用，StaticResources 收集节点与资源。CodebaseConfiguration 在工具和游戏源码上使用完整预设。页面函数显式声明 JSX.Element，事件绑定保留上下文类型检查。
 
 .. verification:: TSX 事件引用专项回归
    :id: verification-tsx-event-references

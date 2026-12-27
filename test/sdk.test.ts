@@ -1,5 +1,7 @@
 import { ESLint, Linter } from 'eslint'
-import staticOop from 'static-oop-for-aot'
+import { staticOop } from 'static-oop-for-aot'
+import { findPackageJSON } from 'node:module'
+import { pathToFileURL } from 'node:url'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { CodebaseConfiguration } from '../src/inspection/rules/CodebaseConfiguration.ts'
 import {
@@ -547,6 +549,14 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   const rules = 'static-oop-for-aot'
   assert.equal(manifest.devDependencies[rules], tool.dependencies[rules])
   assert.equal(lock.packages['node_modules/' + rules].version, tool.dependencies[rules])
+  assert.deepEqual(
+    Object.keys(lock.packages).filter((path) => path.endsWith('/' + rules)),
+    ['node_modules/' + rules],
+  )
+  for (const name of ['@bloodyowl/boxed', '@lilysandros/checked-exceptions']) {
+    assert.equal(manifest.devDependencies[name], tool.dependencies[name])
+    assert.equal(lock.packages['node_modules/' + name].version, tool.dependencies[name])
+  }
   assert.equal(manifest.devDependencies['maker-ts'], 'latest')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
   assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')
@@ -1604,21 +1614,38 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const npm = (script: string, ...args: string[]) =>
     execFileSync(process.execPath, [resolve('node_modules/npm/bin/' + script), ...args], {
       cwd,
+      env: environment.independentTests(),
       encoding: 'utf8',
       windowsHide: true,
     })
-  npm('npm-cli.js', 'ci', '--include=dev', '--no-audit', '--no-fund')
+  npm(
+    'npm-cli.js',
+    'ci',
+    '--include=dev',
+    '--no-audit',
+    '--no-fund',
+    '--registry=https://registry.npmjs.org',
+  )
+  const game = pathToFileURL(join(cwd, 'package.json'))
+  const cli = pathToFileURL(join(cwd, 'node_modules/maker-ts/package.json'))
+  const rulesPath = findPackageJSON('static-oop-for-aot', game)
+  assert.equal(rulesPath, join(cwd, 'node_modules/static-oop-for-aot/package.json'))
+  assert.equal(findPackageJSON('static-oop-for-aot', cli), rulesPath)
   const { gameRules } = await new TypeScriptProject().packages(cwd, ['src/main.ts'])
-  const source = ['src/main.ts', 'src/page.tsx']
-  const eslint = new ESLint({
-    cwd,
-    overrideConfigFile: true,
-    overrideConfig: CodebaseConfiguration.create(source, [], { projectService: true }, gameRules),
-  })
-  for (const file of source) {
-    const config = await eslint.calculateConfigForFile(file)
-    for (const rule of Object.keys(staticOop.rules))
-      assert.equal(config.rules['static-oop/' + rule][0], 2, file + ' ' + rule)
+  const rules = new Set(
+    staticOop({ rules: 'all' }).flatMap((entry) => (entry.rules ? Object.keys(entry.rules) : [])),
+  )
+  const source = ['src/main.ts', 'src/page.tsx', 'config/assets.ts']
+  for (const plugins of [[], gameRules]) {
+    const eslint = new ESLint({
+      cwd,
+      overrideConfigFile: true,
+      overrideConfig: CodebaseConfiguration.create(source, [], { projectService: true }, plugins),
+    })
+    for (const file of source) {
+      const config = await eslint.calculateConfigForFile(file)
+      for (const rule of rules) assert.equal(config.rules[rule][0], 2, file + ' ' + rule)
+    }
   }
   const native = new Linter({ cwd }).verify(
     "import { readFileSync } from 'node:fs'\nimport { join } from 'node:path'\nreadFileSync(join('a', 'b'))",
@@ -1633,7 +1660,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
 
   assert.ok(npm('npm-cli.js', 'run', 'help').includes('maker-ts check'))
   npm('npm-cli.js', 'run', 'check')
-  npm('npm-cli.js', 'test')
+  assert.ok(npm('npm-cli.js', 'test').includes('GAME_ENTRY_TEST'))
   execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'build'], { cwd, windowsHide: true })
   AuthorWorkspace.assertCompiled(cwd)
 
@@ -2244,7 +2271,7 @@ test('云端构建与提交分离，回写入口保持可用，提交不需要�
     },
   }
   writeFileSync(file, JSON.stringify({ ...project, ...publication, entry: 'main.lua' }))
-  assert.equal(new MakerConfiguration(root).entries.get('entry'), 'main.ts')
+  assert.equal(MakerConfiguration.load(root).entries.get('entry'), 'main.ts')
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { ...project, ...publication, entry })
   git('init', '--quiet')
   git('config', 'user.name', 'Maker')

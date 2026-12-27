@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { SourceMap } from 'node:module'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { RuntimeStack } from '../templates/game/.maker/stack.ts'
@@ -473,7 +473,7 @@ export class Game {
   assert.equal(memory.sourceMaps.has(library), false)
   const validation = new RuntimeStack(target, memory)
   const stack = new RuntimeStack(target)
-  assert.equal(await build.run(['build'], Option.some(stack)), 0)
+  assert.equal(await build.run(['build'], Option.Some(stack)), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.deepEqual(readFileSync(join(target, library)), memory.files.get(library))
   assert.equal(stack.map(library + ':1'), library + ':1')

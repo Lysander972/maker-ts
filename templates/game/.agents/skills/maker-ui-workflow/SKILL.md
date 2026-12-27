@@ -18,7 +18,7 @@ description: 在 TS 游戏工作区把设计稿、已有切图还原为可维护
          buy: ButtonClickHandler
        }
 
-       export default function Shop({ buy }: Props) {
+       export default function Shop({ buy }: Props): JSX.Element {
          return (
            <Panel width="100%" height="100%" backgroundImage={assets.ui.shop$png}>
              <Button id="buy" text="购买" onClick={buy} />

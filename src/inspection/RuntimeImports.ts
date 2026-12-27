@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { ArchitectureReachability } from '@lilysandros/requirements-trace/ArchitectureReachability'
 import type { Diagnostics } from './Diagnostic.ts'
@@ -24,13 +24,13 @@ export class RuntimeImports {
   public collect(source: ts.SourceFile, checker: ts.TypeChecker): void {
     const file: string = this.results.path(source.fileName)
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
-      const specifier: Option.Option<ts.Expression> = RuntimeImports.runtimeModule(node)
-      if (Option.isSome(specifier) && ts.isStringLiteralLike(specifier.value)) {
+      const specifier: Option<ts.Expression> = RuntimeImports.runtimeModule(node)
+      if (specifier.isSome() && ts.isStringLiteralLike(specifier.value)) {
         const site: ts.StringLiteralLike = specifier.value
-        const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+        const declaration: Option<ts.Declaration> = Option.fromUndefined(
           checker.getSymbolAtLocation(site)?.declarations?.[0],
         )
-        if (Option.isSome(declaration) && !declaration.value.getSourceFile().isDeclarationFile)
+        if (declaration.isSome() && !declaration.value.getSourceFile().isDeclarationFile)
           this.connect(file, this.results.path(declaration.value.getSourceFile().fileName), site)
       }
       ts.forEachChild(node, visit)
@@ -38,44 +38,40 @@ export class RuntimeImports {
     visit(source)
   }
 
-  private static runtimeModule(node: ts.Node): Option.Option<ts.Expression> {
+  private static runtimeModule(node: ts.Node): Option<ts.Expression> {
     if (ts.isImportDeclaration(node)) {
-      const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(node.importClause)
-      if (Option.isSome(clause) && RuntimeImports.typeImport(clause.value)) return Option.none()
-      return Option.some(node.moduleSpecifier)
+      const clause: Option<ts.ImportClause> = Option.fromUndefined(node.importClause)
+      if (clause.isSome() && RuntimeImports.typeImport(clause.value)) return Option.None()
+      return Option.Some(node.moduleSpecifier)
     }
     if (ts.isExportDeclaration(node) && !node.isTypeOnly) {
-      const bindings: Option.Option<ts.NamedExportBindings> = Option.fromUndefinedOr(
-        node.exportClause,
-      )
+      const bindings: Option<ts.NamedExportBindings> = Option.fromUndefined(node.exportClause)
       if (
-        Option.isSome(bindings) &&
+        bindings.isSome() &&
         ts.isNamedExports(bindings.value) &&
         bindings.value.elements.length > 0 &&
         bindings.value.elements.every((item: ts.ExportSpecifier): boolean => item.isTypeOnly)
       )
-        return Option.none()
-      return Option.fromUndefinedOr(node.moduleSpecifier)
+        return Option.None()
+      return Option.fromUndefined(node.moduleSpecifier)
     }
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)
-      return Option.fromUndefinedOr(node.arguments[0])
+      return Option.fromUndefined(node.arguments[0])
     if (
       ts.isImportEqualsDeclaration(node) &&
       !node.isTypeOnly &&
       ts.isExternalModuleReference(node.moduleReference)
     )
-      return Option.some(node.moduleReference.expression)
-    return Option.none()
+      return Option.Some(node.moduleReference.expression)
+    return Option.None()
   }
 
   private static typeImport(clause: ts.ImportClause): boolean {
-    const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
-      clause.namedBindings,
-    )
+    const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(clause.namedBindings)
     return (
       clause.phaseModifier === ts.SyntaxKind.TypeKeyword ||
-      (Option.isNone(Option.fromUndefinedOr(clause.name)) &&
-        Option.isSome(bindings) &&
+      (Option.fromUndefined(clause.name).isNone() &&
+        bindings.isSome() &&
         ts.isNamedImports(bindings.value) &&
         bindings.value.elements.length > 0 &&
         bindings.value.elements.every((item: ts.ImportSpecifier): boolean => item.isTypeOnly))

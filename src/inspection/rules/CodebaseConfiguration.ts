@@ -2,8 +2,7 @@ import { staticOop, type StaticOopOptions } from 'static-oop-for-aot'
 import tseslint from 'typescript-eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
 import { defineConfig } from 'eslint/config'
-import { Option, Record as EffectRecord } from 'effect'
-import type { Linter, Rule, ESLint } from 'eslint'
+import type { Linter } from 'eslint'
 import { RegexConfigurationRules, TestEvidenceRules } from './StructuralRules.ts'
 import { StaticExemptionTag } from './TypeScriptSource.ts'
 import { BackgroundProcess } from './BackgroundProcess.ts'
@@ -20,40 +19,6 @@ import { ServiceConstruction } from './ServiceConstruction.ts'
 export class CodebaseConfiguration {
   private constructor() {}
 
-  /**
-   * TSX 只允许页面入口使用默认导出的函数。其余声明沿用预设的检查。
-   * @need implementation: impl-author-types
-   */
-  private static pagePlugin(entry: Linter.Config): Linter.Config {
-    const plugin: Option.Option<ESLint.Plugin> = Option.flatMap(
-      Option.fromUndefinedOr(entry.plugins),
-      (plugins: NonNullable<Linter.Config['plugins']>): Option.Option<ESLint.Plugin> =>
-        EffectRecord.get(plugins, 'static-oop'),
-    )
-    if (Option.isNone(plugin)) return entry
-    const declaration: Rule.RuleModule = Option.getOrThrow(
-      Option.fromUndefinedOr(plugin.value.rules?.declarations),
-    )
-    const page: Rule.RuleModule = {
-      ...declaration,
-      create(context: Rule.RuleContext): Rule.RuleListener {
-        const { FunctionDeclaration, ...other }: Rule.RuleListener = declaration.create(context)
-        return {
-          ...other,
-          'FunctionDeclaration:not(ExportDefaultDeclaration > FunctionDeclaration)':
-            FunctionDeclaration,
-        }
-      },
-    }
-    return {
-      ...entry,
-      plugins: {
-        ...entry.plugins,
-        'static-oop': { ...plugin.value, rules: { ...plugin.value.rules, declarations: page } },
-      },
-    }
-  }
-
   public static create(
     implementation: readonly string[],
     tests: readonly string[],
@@ -61,7 +26,7 @@ export class CodebaseConfiguration {
     gameRules: readonly Linter.Config[],
   ): Linter.Config[] {
     const options: StaticOopOptions = {
-      ...(gameRules.length > 0 ? { rules: 'all' } : {}),
+      rules: 'all',
       files: implementation,
       parserOptions,
       dictionaryTag: StaticExemptionTag.Format,
@@ -91,9 +56,10 @@ export class CodebaseConfiguration {
       preset.push(
         ...staticOop({
           ...options,
+          allowDefaultFunction: true,
           topLevelExceptions: ':not(ExportDefaultDeclaration)',
         }).map((entry: Linter.Config): Linter.Config => ({
-          ...CodebaseConfiguration.pagePlugin(entry),
+          ...entry,
           files: [...pageFiles],
         })),
       )
@@ -234,16 +200,11 @@ export class CodebaseConfiguration {
       },
       {
         /**
-         * TSX 函数组件的返回值由 JSX 推断，静态布局由 UiTsxCompiler 校验。
+         * 页面函数和静态根节点都使用完整预设，静态布局由 UiTsxCompiler 校验。
          * @need implementation: impl-author-types
          */
         files: [pages],
         rules: {
-          '@typescript-eslint/explicit-function-return-type': 'off',
-          '@typescript-eslint/typedef': [
-            'error',
-            { memberVariableDeclaration: true, variableDeclaration: true },
-          ],
           'no-restricted-syntax': [
             'error',
             {
@@ -257,10 +218,6 @@ export class CodebaseConfiguration {
       ...gameRules.map((entry: Linter.Config): Linter.Config => ({
         ...entry,
         files: ['src/**/*.ts', 'src/**/*.tsx'],
-        rules: {
-          ...entry.rules,
-          '@typescript-eslint/no-unused-vars': 'error',
-        },
       })),
     ]
     return defineConfig(config.filter((entry: Linter.Config): boolean => entry.files?.length !== 0))

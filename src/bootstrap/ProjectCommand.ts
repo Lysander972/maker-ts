@@ -1,4 +1,7 @@
-import { Option } from 'effect'
+import { ResourceError } from '../compiler/StaticResources.ts'
+import { AssetError } from '../compiler/AssetConfig.ts'
+import { throws } from '@lilysandros/checked-exceptions'
+import { Option } from '@bloodyowl/boxed'
 import type { Project } from '../inspection/CheckService.ts'
 import { CheckCommand } from '../cli/CheckCommand.ts'
 import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
@@ -15,23 +18,25 @@ export class ProjectCommand {
     return new BuildCommand(new TypeScriptToLuaCompiler(), directory).sourceMaps()
   }
 
-  /** @throws {import('../compiler/AssetConfig.ts').AssetError} 验收场景编译失败。 */
+  /** 验收场景编译失败。 */
+  @throws(AssetError)
   public static validation(scenario: string): Promise<ValidationBuild> {
     return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).validation(scenario)
   }
 
   /**
-   * @throws {import('../compiler/StaticResources.ts').ResourceError} 产物写入路径无效。
+   * 产物写入路径无效。
    */
+  @throws(ResourceError)
   public static async run(
     args: readonly string[],
     directory: string,
-    receive: Option.Option<SourceMapReceiver>,
+    receive: Option<SourceMapReceiver>,
   ): Promise<number> {
     if (args[0] === 'build' || args[0] === 'typecheck')
       return new BuildCommand(new TypeScriptToLuaCompiler(), directory).run(args, receive)
     const projects: TypeScriptProject = new TypeScriptProject(
-      Option.some((root: string): Project =>
+      Option.Some((root: string): Project =>
         new BuildCommand(new TypeScriptToLuaCompiler(), root).read(),
       ),
     )

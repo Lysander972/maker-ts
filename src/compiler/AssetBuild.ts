@@ -1,7 +1,9 @@
+import { throws } from '@lilysandros/checked-exceptions'
+import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { matchesGlob, posix, resolve } from 'node:path'
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import { AssetConfig, AssetError } from './AssetConfig.ts'
 import { BuildOutput } from './BuildOutput.ts'
@@ -67,13 +69,24 @@ export class AssetBuild {
   })
   private static readonly images: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp'])
 
-  /** @throws {AssetError} 单文件选项必须指向一个存在的图片。 */
-  public constructor(
+  /** 单文件选项必须指向一个存在的图片。 */
+  @throws(AssetError)
+  public static create(
+    root: string,
+    paths: readonly string[],
+    keep: readonly string[],
+  ): AssetBuild {
+    const config: AssetOptions = AssetConfig.read(root)
+    const build: AssetBuild = new AssetBuild(root, paths, keep, config)
+    build.checkImages()
+    return build
+  }
+  private constructor(
     root: string,
     private readonly paths: readonly string[],
-    keep: readonly string[] = [],
+    keep: readonly string[],
+    config: AssetOptions,
   ) {
-    const config: AssetOptions = AssetConfig.read(root)
     this.config = { ...config, prune: { ...config.prune, keep: [...config.prune.keep, ...keep] } }
     this.directory = resolve(root, 'assets')
     this.imageLock = resolve(root, '.maker/image-lock.json')
@@ -81,9 +94,12 @@ export class AssetBuild {
     this.cache = resolve(root, '.maker/asset-cache')
     this.report = resolve(root, '.maker/asset-report.json')
     this.dependencies = new AssetDependencies(this.directory, paths)
+  }
+  @throws(AssetError)
+  private checkImages(): void {
     for (const item of this.config.images.files) {
       if (
-        !paths.includes(item.path) ||
+        !this.paths.includes(item.path) ||
         !AssetBuild.images.has(posix.extname(item.path).toLowerCase())
       )
         throw new AssetError(AssetConfig.file, '未找到可配置的图片 ' + item.path)
@@ -92,7 +108,8 @@ export class AssetBuild {
       this.overrides.set(item.path, item)
     }
   }
-  /** @throws {AssetError} 依赖文件解析失败。 */
+  /** 依赖文件解析失败。 */
+  @throws(AssetError)
   public plan(roots: Iterable<string>): void {
     this.dependencies.collect(roots, this.config)
     for (const file of this.dependencies.retained) {
@@ -120,13 +137,14 @@ export class AssetBuild {
   }
   /** @fallback 单独编译或导回页面时尚未规划转换，使用作者路径。 */
   public target(file: string): string {
-    return Option.getOrElse(Option.fromUndefinedOr(this.targets.get(file)), (): string => file)
+    return Option.fromUndefined(this.targets.get(file)).getOr(file)
   }
   /** @fallback 没有更小的编码结果时直接复制原文件。 */
   public input(file: string): string {
-    return Option.getOrElse(Option.fromUndefinedOr(this.encoded.get(file)), (): string =>
-      resolve(this.directory, file),
-    )
+    return Option.fromUndefined(this.encoded.get(file)).match({
+      Some: (path: string): string => path,
+      None: (): string => resolve(this.directory, file),
+    })
   }
   public originalPaths(): ReadonlyMap<string, string> {
     const result: Map<string, string> = new Map()
@@ -157,8 +175,8 @@ export class AssetBuild {
     return createHash('sha256').update(bytes).digest('hex')
   }
   private reuse(file: string, settings: ImageSettings, inputHash: string): boolean {
-    const record: Option.Option<ImageRecord> = Option.fromUndefinedOr(this.previous.get(file))
-    if (Option.isNone(record)) return false
+    const record: Option<ImageRecord> = Option.fromUndefined(this.previous.get(file))
+    if (record.isNone()) return false
     const found: ImageRecord = record.value
     const target: string = found.compressed ? this.target(file) : file
     if (
@@ -216,7 +234,7 @@ export class AssetBuild {
       const metadata: import('sharp').Metadata = await image.metadata()
       if (
         (settings.format === 'jpeg' && metadata.hasAlpha) ||
-        (Predicate.isNotUndefined(metadata.pages) && metadata.pages > 1)
+        Option.fromUndefined(metadata.pages).mapOr(false, (pages: number): boolean => pages > 1)
       ) {
         this.targets.set(file, file)
         return
@@ -232,7 +250,8 @@ export class AssetBuild {
     if (statSync(output).size < original.length) this.encoded.set(file, output)
     else this.targets.set(file, file)
   }
-  /** @throws {AssetError} 编码错误标明源图，避免写入不完整的构建结果。 */
+  /** 编码错误标明源图，避免写入不完整的构建结果。 */
+  @throws(AssetError)
   public async encode(persist: boolean = true): Promise<void> {
     if (this.encodings.size === 0) return
     if (existsSync(this.imageLock)) {
@@ -281,17 +300,17 @@ export class AssetBuild {
     let outputBytes: number = 0
     for (const source of this.paths) {
       const before: number = statSync(resolve(this.directory, source)).size
-      const target: string = Option.getOrElse(
-        Option.fromUndefinedOr(this.targets.get(source)),
-        (): string => '',
-      )
+      const target: string = Option.fromUndefined(this.targets.get(source)).getOr('')
       const after: number = target.length === 0 ? 0 : statSync(this.input(source)).size
       inputBytes += before
       if (target.length === 0) prunedBytes += before
       outputBytes += after
-      const quality: number = this.encoded.has(source)
-        ? Option.getOrThrow(Option.fromUndefinedOr(this.encodings.get(source))).quality
-        : 0
+      let quality: number = 0
+      if (this.encoded.has(source)) {
+        const settings: Option<ImageSettings> = Option.fromUndefined(this.encodings.get(source))
+        assert.ok(settings.isSome())
+        quality = settings.value.quality
+      }
       files.push({ source, target, inputBytes: before, outputBytes: after, quality })
     }
     const compressedBytes: number = inputBytes - prunedBytes - outputBytes

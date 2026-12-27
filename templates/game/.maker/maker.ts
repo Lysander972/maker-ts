@@ -356,7 +356,7 @@ export class MakerCommand {
       if (!cloud) MakerProject.boundApp(root)
       input.target = MakerProject.target(root)
     }
-    if (command.configuration) new MakerConfiguration(root)
+    if (command.configuration) MakerConfiguration.load(root)
     if (command.build) {
       if (command.workbench?.startsWith('preview.')) input.stack = new RuntimeStack(root)
       const build = result(await this.project.run(['build'], root, input.stack))
@@ -476,7 +476,7 @@ export class MakerCommand {
         input.scriptsPath = MakerConfiguration.scripts
       }
       if (!('scriptsPath' in input)) {
-        const config = new MakerConfiguration(root)
+        const config = MakerConfiguration.load(root)
         input.scriptsPath = MakerConfiguration.scripts
         for (const [key, file] of config.entries)
           input[key.replace('@', '_')] = file.slice(0, -3) + '.lua'
@@ -503,7 +503,7 @@ export class MakerCommand {
         if (orientation !== undefined)
           publication.screen_orientation = z.enum(['portrait', 'landscape']).parse(orientation)
         MakerProject.completeProject(root, { taptap_publish: publication })
-        new MakerConfiguration(root)
+        MakerConfiguration.load(root)
       }
       if (task) return lib.executeQrcodeCommand(target, task.confirmedOrientation, undefined, task)
     }

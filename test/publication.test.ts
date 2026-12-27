@@ -371,9 +371,20 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   const cli = lock.packages['node_modules/maker-ts']
   assert.equal(cli.version, manifest.version)
   assert.equal(cli.resolved, manifest.publishConfig.registry + 'maker-ts/-/' + archive)
-  assert.deepEqual(cli.dependencies, manifest.dependencies)
+  // 模板安装的是已发布的 CLI。本地待发布清单中的每个运行依赖都要与工具仓库锁定的版本一致。
+  const project = JSON.parse(readFileSync('package.json', 'utf8'))
+  const expected = new Map<string, string>(Object.entries(project.dependencies))
+  expected.delete('@taptap/maker')
+  expected.delete('@types/esquery')
+  for (const name of ['typescript', 'typescript-to-lua', 'luaparse'])
+    expected.set(name, project.devDependencies[name])
+  assert.deepEqual(manifest.dependencies, Object.fromEntries(expected))
+  assert.equal(Object.hasOwn(manifest.dependencies, 'effect'), false)
+  for (const name of ['@bloodyowl/boxed', '@lilysandros/checked-exceptions'] as const)
+    assert.equal(manifest.dependencies[name], lock.packages['node_modules/' + name].version)
   const rules = 'static-oop-for-aot'
   assert.equal(manifest.dependencies[rules], lock.packages[''].devDependencies[rules])
+  assert.equal(lock.packages['node_modules/maker-ts/node_modules/' + rules], undefined)
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')

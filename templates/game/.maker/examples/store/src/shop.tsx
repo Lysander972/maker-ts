@@ -5,7 +5,7 @@ interface Props {
   purchase: ButtonClickHandler
 }
 
-export default function Shop({ purchase }: Props) {
+export default function Shop({ purchase }: Props): JSX.Element {
   return (
     <Panel
       width="100%"

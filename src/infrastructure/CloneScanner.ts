@@ -1,8 +1,9 @@
+import assert from 'node:assert/strict'
 import { runJscpd } from 'jscpd'
 import { mkdtempDisposableSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import type { SpawnSyncReturns } from 'node:child_process'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
@@ -91,8 +92,11 @@ export class CloneScanner implements CloneInspection {
     const report: Report = this.report.parse(
       JSON.parse(readFileSync(join(output.path, 'jscpd-report.json'), 'utf8')),
     )
-    const local: (site: Site) => DuplicateScope = (site: Site): DuplicateScope =>
-      Option.getOrThrow(Option.fromUndefinedOr(originals.get(basename(site.name))))
+    const local: (site: Site) => DuplicateScope = (site: Site): DuplicateScope => {
+      const scope: Option<DuplicateScope> = Option.fromUndefined(originals.get(basename(site.name)))
+      assert.ok(scope.isSome())
+      return scope.value
+    }
     return report.duplicates
       .filter(CloneScanner.independent)
       .filter(({ kind, firstFile, secondFile }: Duplicate): boolean => {

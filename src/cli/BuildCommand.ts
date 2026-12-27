@@ -1,6 +1,7 @@
+import { throws } from '@lilysandros/checked-exceptions'
 import type { Project } from '../inspection/CheckService.ts'
 import type ts from 'typescript'
-import { Option, Result } from 'effect'
+import { Option, Result } from '@bloodyowl/boxed'
 import { StaticDispatch } from 'static-oop-for-aot'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
@@ -54,23 +55,24 @@ export class BuildCommand {
   private analyze(
     scenario: string = '',
     persist: boolean = false,
-  ): Result.Result<PreparedBuild, Diagnostic> {
+  ): Result<PreparedBuild, Diagnostic> {
+    const { Error: rejected }: typeof Result = Result
     try {
       const project: AuthorProject = new AuthorProject(
         resolve(this.projectRoot, 'tsconfig.json'),
         scenario,
       )
       project.checkLayout()
-      const resources: StaticResources = new StaticResources(project)
+      const resources: StaticResources = StaticResources.create(project)
       resources.synchronize(persist)
-      return Result.succeed({
+      return Result.Ok({
         project,
         resources,
         compilation: this.compiler.prepare(project, resources),
       })
     } catch (error: unknown) {
       if (error instanceof OutputConflict) {
-        return Result.fail({
+        return rejected({
           file: error.source,
           line: 1,
           column: 1,
@@ -78,7 +80,7 @@ export class BuildCommand {
           message: error.message,
         })
       } else if (error instanceof ResourceError) {
-        return Result.fail({
+        return rejected({
           file: error.location,
           line: 1,
           column: 1,
@@ -86,7 +88,7 @@ export class BuildCommand {
           message: error.message,
         })
       } else if (error instanceof AssetError) {
-        return Result.fail({
+        return rejected({
           file: error.source,
           line: 1,
           column: 1,
@@ -129,15 +131,15 @@ export class BuildCommand {
   }
   /**
    * @need implementation: impl-case-run
-   * @throws {AssetError} 测试编译错误包含源码位置，不产生可运行结果。
+   * 测试编译错误包含源码位置，不产生可运行结果。
    */
+  @throws(AssetError)
   public async validation(scenario: string): Promise<ValidationBuild> {
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze(scenario)
-    if (Result.isFailure(analysis))
-      throw new AssetError(analysis.failure.file, analysis.failure.message)
-    const { project, resources, compilation }: PreparedBuild = analysis.success
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze(scenario)
+    if (analysis.isError()) throw new AssetError(analysis.error.file, analysis.error.message)
+    const { project, resources, compilation }: PreparedBuild = analysis.value
     if (compilation.errors.length === 0) await resources.build.encode(false)
-    const { result, ui }: AuthorAnalysis = this.compile(analysis.success)
+    const { result, ui }: AuthorAnalysis = this.compile(analysis.value)
     const diagnostics: string[] = [
       ...result.diagnostics,
       ...ui.diagnostics,
@@ -158,14 +160,11 @@ export class BuildCommand {
     }
     const inputs: Map<string, string> = new Map()
     for (const [source, target] of resources.build.outputs) {
-      const encoded: Option.Option<Buffer> = Option.fromUndefinedOr(
-        resources.build.buffers.get(source),
-      )
-      if (Option.isNone(encoded))
-        inputs.set('built-assets/' + target, resources.build.input(source))
+      const encoded: Option<Buffer> = Option.fromUndefined(resources.build.buffers.get(source))
+      if (encoded.isNone()) inputs.set('built-assets/' + target, resources.build.input(source))
       files.set(
         'built-assets/' + target,
-        Option.isSome(encoded) ? encoded.value : readFileSync(resources.build.input(source)),
+        encoded.isSome() ? encoded.value : readFileSync(resources.build.input(source)),
       )
     }
     const directory: string = resolve(project.base, 'test')
@@ -176,9 +175,9 @@ export class BuildCommand {
     return { files, sourceMaps: result.sourceMaps, tests, inputs }
   }
   public sourceMaps(): ReadonlyMap<string, string> {
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
-    if (Result.isFailure(analysis)) return new Map()
-    const { project, resources, compilation }: PreparedBuild = analysis.success
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze()
+    if (analysis.isError()) return new Map()
+    const { project, resources, compilation }: PreparedBuild = analysis.value
     resources.build.useBuiltPaths()
     const result: TypeScriptToLuaResult = this.compiler.emit(compilation, project, resources)
     const maps: Map<string, string> = new Map(result.sourceMaps)
@@ -193,25 +192,25 @@ export class BuildCommand {
    * @need implementation: impl-author-projection
    */
   public read(): Project {
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze()
-    if (Result.isFailure(analysis))
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze()
+    if (analysis.isError())
       return {
-        node: Option.none(),
-        program: Option.none(),
+        node: Option.None(),
+        program: Option.None(),
         errors: [],
         entries: [],
-        projection: [analysis.failure],
+        projection: [analysis.error],
         virtualSources: new Map(),
       }
-    const { result, ui }: AuthorAnalysis = this.compile(analysis.success)
+    const { result, ui }: AuthorAnalysis = this.compile(analysis.value)
     return {
-      node: Option.none(),
+      node: Option.None(),
       entries: Array.from(
-        new Set(analysis.success.resources.configuration.entries.values()),
+        new Set(analysis.value.resources.configuration.entries.values()),
         (entry: string): string => 'src/' + entry,
       ),
-      program: Option.some(result.program),
-      virtualSources: analysis.success.project.virtualSources,
+      program: Option.Some(result.program),
+      virtualSources: analysis.value.project.virtualSources,
       // check 由 ESLint 预设报告同一条规则，直接 build 则由编译器报告。
       errors: result.issues.filter(
         (issue: ts.Diagnostic): boolean => issue.source !== StaticDispatch.rule,
@@ -247,25 +246,26 @@ export class BuildCommand {
       )
   }
   /**
-   * @throws {ResourceError} 构建产物路径越界。
+   * 构建产物路径越界。
    */
+  @throws(ResourceError)
   public async run(
     args: readonly string[],
-    receive: Option.Option<SourceMapReceiver> = Option.none(),
+    receive: Option<SourceMapReceiver> = Option.None(),
   ): Promise<number> {
     if (args.length !== 1 || (args[0] !== 'build' && args[0] !== 'typecheck')) {
       console.error('用法 maker-ts build | typecheck')
       return 2
     }
-    const analysis: Result.Result<PreparedBuild, Diagnostic> = this.analyze('', args[0] === 'build')
-    if (Result.isFailure(analysis)) {
-      console.error(analysis.failure.rule + ' ' + analysis.failure.message)
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', args[0] === 'build')
+    if (analysis.isError()) {
+      console.error(analysis.error.rule + ' ' + analysis.error.message)
       return 1
     }
-    const { project, resources, compilation }: PreparedBuild = analysis.success
+    const { project, resources, compilation }: PreparedBuild = analysis.value
     if (args[0] === 'build' && compilation.errors.length === 0 && !(await this.encode(resources)))
       return 1
-    const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.success)
+    const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.value)
     const diagnostics: string[] = [
       ...result.diagnostics,
       ...ui.diagnostics,
@@ -282,7 +282,7 @@ export class BuildCommand {
     }
     this.scanScripts(project)
     this.write(resources, result, layouts, ui)
-    if (Option.isSome(receive)) receive.value.receive(result.sourceMaps)
+    if (receive.isSome()) receive.value.receive(result.sourceMaps)
     return 0
   }
   private async encode(resources: StaticResources): Promise<boolean> {
@@ -299,10 +299,11 @@ export class BuildCommand {
     }
   }
   /**
-   * @throws {ResourceError} 产物写入或清理路径不安全。
+   * 产物写入或清理路径不安全。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-build-artifact-agents
    */
+  @throws(ResourceError)
   private write(
     resources: StaticResources,
     result: TypeScriptToLuaResult,

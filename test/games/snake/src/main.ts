@@ -56,7 +56,7 @@ export class Game {
       else board.turn(dy < 0 ? -12 : 12)
       paint()
     }
-    const page = UI.LoadJSON(Screen, {
+    const page: Page = UI.LoadJSON(Screen, {
       toggle: (): void => {
         board.toggle()
         paint()
@@ -90,7 +90,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout = (): void => {
+    const layout: () => void = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.24

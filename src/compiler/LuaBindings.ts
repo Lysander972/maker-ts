@@ -1,4 +1,5 @@
-import { Option, Predicate } from 'effect'
+import assert from 'node:assert/strict'
+import { Option } from '@bloodyowl/boxed'
 import * as lua from 'typescript-to-lua'
 import ts from 'typescript'
 import luaparse from 'luaparse'
@@ -17,20 +18,20 @@ class Scope {
   private readonly allocated: Set<string> = new Set()
   public readonly visible: Map<string, Binding> = new Map()
   public readonly reserved: Set<string> = new Set()
-  public constructor(private readonly parent: Option.Option<Scope> = Option.none()) {}
+  public constructor(private readonly parent: Option<Scope> = Option.None()) {}
   public child(): Scope {
-    return new Scope(Option.some(this))
+    return new Scope(Option.Some(this))
   }
-  public lookup(name: string): Option.Option<Binding> {
-    const binding: Option.Option<Binding> = Option.fromUndefinedOr(this.visible.get(name))
-    if (Option.isSome(binding)) return binding
-    return Option.flatMap(this.parent, (outer: Scope): Option.Option<Binding> => outer.lookup(name))
+  public lookup(name: string): Option<Binding> {
+    const binding: Option<Binding> = Option.fromUndefined(this.visible.get(name))
+    if (binding.isSome()) return binding
+    return this.parent.flatMap((outer: Scope): Option<Binding> => outer.lookup(name))
   }
   public taken(name: string): boolean {
     return (
       this.reserved.has(name) ||
       this.allocated.has(name) ||
-      Option.exists(this.parent, (outer: Scope): boolean => outer.taken(name))
+      this.parent.mapOr(false, (outer: Scope): boolean => outer.taken(name))
     )
   }
   public allocate(stem: string, occupied: ReadonlySet<string>): string {
@@ -66,11 +67,13 @@ export class LuaBindings {
       node: luaparse.Node,
       end: boolean,
     ): number => {
-      const loc: NonNullable<luaparse.Node['loc']> = Option.getOrThrow(
-        Option.fromUndefinedOr(node.loc),
-      )
+      const locOption: Option<NonNullable<luaparse.Node['loc']>> = Option.fromUndefined(node.loc)
+      assert.ok(locOption.isSome())
+      const loc: NonNullable<luaparse.Node['loc']> = locOption.value
       const point: typeof loc.start = end ? loc.end : loc.start
-      return Option.getOrThrow(Option.fromUndefinedOr(lines.at(point.line - 1))) + point.column
+      const lineOffset: Option<number> = Option.fromUndefined(lines.at(point.line - 1))
+      assert.ok(lineOffset.isSome())
+      return lineOffset.value + point.column
     }
     const occupied: Set<string> = new Set()
     const receivers: LibraryReceiver[] = []
@@ -85,12 +88,8 @@ export class LuaBindings {
           if (node.name === 'self') identifiers.push(position(node, false))
         }
         if (node.type !== 'FunctionDeclaration') return
-        const first: Option.Option<luaparse.Node> = Option.fromUndefinedOr(node.parameters[0])
-        if (
-          Option.isSome(first) &&
-          first.value.type === 'Identifier' &&
-          first.value.name === 'self'
-        )
+        const first: Option<luaparse.Node> = Option.fromUndefined(node.parameters[0])
+        if (first.isSome() && first.value.type === 'Identifier' && first.value.name === 'self')
           receivers.push({
             start: position(first.value, false),
             end: position(node, true),
@@ -141,10 +140,8 @@ export class LuaBindings {
   ) {
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isFunctionLike(node)) {
-        const first: Option.Option<ts.BindingName> = Option.fromUndefinedOr(
-          node.parameters[0]?.name,
-        )
-        if (Option.isSome(first) && ts.isIdentifier(first.value) && first.value.text === 'this')
+        const first: Option<ts.BindingName> = Option.fromUndefined(node.parameters[0]?.name)
+        if (first.isSome() && ts.isIdentifier(first.value) && first.value.text === 'this')
           this.receivers.set(node.getStart(), first.value)
       }
       ts.forEachChild(node, visit)
@@ -159,9 +156,8 @@ export class LuaBindings {
     for (const binding of this.locals) this.rename(binding)
   }
 
-  public alias(expression: lua.Expression): Option.Option<lua.Identifier> {
-    return Option.map(
-      Option.fromUndefinedOr(this.aliases.get(expression)),
+  public alias(expression: lua.Expression): Option<lua.Identifier> {
+    return Option.fromUndefined(this.aliases.get(expression)).map(
       (binding: Binding): lua.Identifier => binding.declaration,
     )
   }
@@ -173,16 +169,13 @@ export class LuaBindings {
     if (!unused && !shadow) return
     const stem: string = unused ? '_' + base : base
     const name: string = binding.scope.allocate(stem, this.occupied)
-    const original: string = Predicate.isUndefined(declaration.originalName)
-      ? base
-      : declaration.originalName
+    const original: string = Option.fromUndefined(declaration.originalName).getOr(base)
     for (const node of [declaration, ...references]) {
       node.originalName = original
       node.text = name
     }
     const note: string = ' TS ' + original + ' -> ' + name
-    if (Predicate.isUndefined(statement.leadingComments)) statement.leadingComments = []
-    statement.leadingComments.unshift(note)
+    statement.leadingComments = [note, ...Option.fromUndefined(statement.leadingComments).getOr([])]
   }
 
   private declare(id: lua.Identifier, statement: lua.Statement, scope: Scope): Binding {
@@ -218,15 +211,16 @@ export class LuaBindings {
       this.expression(statement.right[0], scope, statement)
       return
     }
-    if (Predicate.isNotUndefined(statement.right)) {
+    const right: Option<lua.Expression[]> = Option.fromUndefined(statement.right)
+    if (right.isSome()) {
       const initializer: Scope = scope.child()
       for (const id of statement.left) initializer.reserved.add(id.text)
-      for (const value of statement.right) this.expression(value, initializer, statement)
+      for (const value of right.value) this.expression(value, initializer, statement)
     }
     for (const [i, id] of statement.left.entries()) {
       const binding: Binding = this.declare(id, statement, scope)
-      const value: Option.Option<lua.Expression> = Option.fromUndefinedOr(statement.right?.at(i))
-      if (Option.isSome(value) && LuaBindings.exportKey(value.value) === id.text)
+      const value: Option<lua.Expression> = Option.fromUndefined(statement.right?.at(i))
+      if (value.isSome() && LuaBindings.exportKey(value.value) === id.text)
         this.exports.set(id.text, binding)
     }
   }
@@ -261,10 +255,12 @@ export class LuaBindings {
   private branch(statement: lua.IfStatement, scope: Scope): void {
     this.expression(statement.condition, scope, statement)
     this.statements(statement.ifBlock.statements, scope.child())
-    if (Predicate.isUndefined(statement.elseBlock)) return
-    if (lua.isBlock(statement.elseBlock))
-      this.statements(statement.elseBlock.statements, scope.child())
-    else this.branch(statement.elseBlock, scope)
+    const other: Option<NonNullable<lua.IfStatement['elseBlock']>> = Option.fromUndefined(
+      statement.elseBlock,
+    )
+    if (other.isNone()) return
+    if (lua.isBlock(other.value)) this.statements(other.value.statements, scope.child())
+    else this.branch(other.value, scope)
   }
 
   private loop(statement: lua.IterationStatement, scope: Scope): void {
@@ -275,8 +271,8 @@ export class LuaBindings {
     } else if (lua.isForStatement(statement)) {
       this.expression(statement.controlVariableInitializer, scope, statement)
       this.expression(statement.limitExpression, scope, statement)
-      if (Predicate.isNotUndefined(statement.stepExpression))
-        this.expression(statement.stepExpression, scope, statement)
+      const step: Option<lua.Expression> = Option.fromUndefined(statement.stepExpression)
+      if (step.isSome()) this.expression(step.value, scope, statement)
       this.declare(statement.controlVariable, statement, inner)
     } else if (lua.isWhileStatement(statement))
       this.expression(statement.condition, scope, statement)
@@ -285,20 +281,20 @@ export class LuaBindings {
   }
 
   private receiver(param: lua.Identifier, node: lua.FunctionExpression): void {
-    if (Predicate.isUndefined(node.line) || Predicate.isUndefined(node.column)) return
-    const start: number = this.source.getPositionOfLineAndCharacter(node.line, node.column)
-    const explicit: Option.Option<ts.Identifier> = Option.fromUndefinedOr(this.receivers.get(start))
-    if (Option.isSome(explicit)) lua.setNodeOriginal(param, explicit.value)
+    const line: Option<number> = Option.fromUndefined(node.line)
+    const column: Option<number> = Option.fromUndefined(node.column)
+    if (line.isNone() || column.isNone()) return
+    const start: number = this.source.getPositionOfLineAndCharacter(line.value, column.value)
+    const explicit: Option<ts.Identifier> = Option.fromUndefined(this.receivers.get(start))
+    if (explicit.isSome()) lua.setNodeOriginal(param, explicit.value)
     else lua.setNodePosition(param, node)
   }
 
   private closure(node: lua.FunctionExpression, scope: Scope, statement: lua.Statement): void {
     const inner: Scope = scope.child()
-    if (Predicate.isNotUndefined(node.params)) {
-      for (const param of node.params) {
-        if (param.text === 'self') this.receiver(param, node)
-        this.declare(param, statement, inner)
-      }
+    for (const param of Option.fromUndefined(node.params).getOr([])) {
+      if (param.text === 'self') this.receiver(param, node)
+      this.declare(param, statement, inner)
     }
     this.statements(node.body.statements, inner)
   }
@@ -306,14 +302,14 @@ export class LuaBindings {
   private expression(node: lua.Expression, scope: Scope, statement: lua.Statement): void {
     if (lua.isIdentifier(node)) {
       this.occupied.add(node.text)
-      const binding: Option.Option<Binding> = scope.lookup(node.text)
-      if (Option.isSome(binding)) binding.value.references.push(node)
+      const binding: Option<Binding> = scope.lookup(node.text)
+      if (binding.isSome()) binding.value.references.push(node)
     } else if (lua.isFunctionExpression(node)) this.closure(node, scope, statement)
     else {
       if (lua.isTableIndexExpression(node)) {
         const key: string = LuaBindings.exportKey(node)
-        const alias: Option.Option<Binding> = Option.fromUndefinedOr(this.exports.get(key))
-        if (Option.isSome(alias) && Option.contains(scope.lookup(key), alias.value))
+        const alias: Option<Binding> = Option.fromUndefined(this.exports.get(key))
+        if (alias.isSome() && scope.lookup(key).toUndefined() === alias.value)
           this.aliases.set(node, alias.value)
       }
       for (const child of LuaBindings.operands(node)) this.expression(child, scope, statement)
@@ -326,7 +322,10 @@ export class LuaBindings {
     if (lua.isMethodCallExpression(node)) return [node.prefixExpression, ...node.params]
     if (lua.isTableExpression(node))
       return node.fields.flatMap((field: lua.TableFieldExpression): lua.Expression[] =>
-        Predicate.isUndefined(field.key) ? [field.value] : [field.key, field.value],
+        Option.fromUndefined(field.key).mapOr(
+          [field.value],
+          (key: lua.Expression): lua.Expression[] => [key, field.value],
+        ),
       )
     if (lua.isBinaryExpression(node)) return [node.left, node.right]
     if (lua.isUnaryExpression(node)) return [node.operand]

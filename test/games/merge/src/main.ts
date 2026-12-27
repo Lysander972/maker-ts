@@ -62,7 +62,7 @@ export class Game {
       if (Math.abs(dx) > Math.abs(dy)) shiftBoard(dx < 0 ? 1 : -1)
       else shiftBoard(dy < 0 ? 4 : -4)
     }
-    const page = UI.LoadJSON(Screen, {
+    const page: Page = UI.LoadJSON(Screen, {
       reset: (): void => {
         animating = false
         board = new Board()
@@ -73,7 +73,7 @@ export class Game {
     })
     const cells: Label[] = []
     const slots: Widget[] = []
-    const axis = (n: number): number => 14 + n * pitch
+    const axis: (n: number) => number = (n: number): number => 14 + n * pitch
     for (let i: number = 0; i < 16; i++) {
       const slot: Widget = UI.Panel({
         position: 'absolute',
@@ -102,7 +102,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout = (): void => {
+    const layout: () => void = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.24
@@ -147,7 +147,7 @@ export class Game {
         })
       })
     }
-    const paint = (): void => {
+    const paint: () => void = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
       cells.forEach((cell: Label, i: number): void => {
@@ -167,7 +167,7 @@ export class Game {
         cell.SetBackgroundColor(board.color(i))
       })
     }
-    const shiftBoard = (dir: number): void => {
+    const shiftBoard: (dir: number) => void = (dir: number): void => {
       if (animating) paint()
       board.move(dir)
       elapsed = 0
@@ -176,7 +176,7 @@ export class Game {
     }
     const slide: number = 0.14
     const settle: number = 0.13
-    const animate = (dt: number): void => {
+    const animate: (dt: number) => void = (dt: number): void => {
       const previous: number = elapsed
       elapsed += dt
       if (elapsed < slide) {

@@ -106,7 +106,7 @@ export class MakerProject {
       )
         this.completeProject(root, JSON.parse(git('show', 'origin/main:.project/project.json')))
     }
-    new MakerConfiguration(root)
+    MakerConfiguration.load(root)
   }
 }
 

@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 
@@ -11,8 +11,8 @@ interface ClassRange {
  * @need implementation: impl-aot-class-calls
  */
 export class LuaClassRanges {
-  public static base(node: ts.ClassDeclaration): Option.Option<ts.ExpressionWithTypeArguments> {
-    return Option.fromUndefinedOr(
+  public static base(node: ts.ClassDeclaration): Option<ts.ExpressionWithTypeArguments> {
+    return Option.fromUndefined(
       node.heritageClauses?.find(
         (clause: ts.HeritageClause): boolean => clause.token === ts.SyntaxKind.ExtendsKeyword,
       )?.types[0],
@@ -24,10 +24,8 @@ export class LuaClassRanges {
   public descendants(root: ts.ClassDeclaration): ReadonlySet<ts.ClassDeclaration> {
     const result: Set<ts.ClassDeclaration> = new Set([root])
     for (const owner of result) {
-      const children: Option.Option<ts.ClassDeclaration[]> = Option.fromUndefinedOr(
-        this.children.get(owner),
-      )
-      if (Option.isSome(children)) for (const child of children.value) result.add(child)
+      const children: Option<ts.ClassDeclaration[]> = Option.fromUndefined(this.children.get(owner))
+      if (children.isSome()) for (const child of children.value) result.add(child)
     }
     return result
   }
@@ -38,29 +36,27 @@ export class LuaClassRanges {
     )
     const roots: ts.ClassDeclaration[] = []
     for (const node of classes) {
-      const parent: Option.Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(node)
-      if (Option.isNone(parent)) {
+      const parent: Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(node)
+      if (parent.isNone()) {
         roots.push(node)
         continue
       }
-      const base: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+      const base: Option<ts.Declaration> = Option.fromUndefined(
         checker.getTypeAtLocation(parent.value.expression).getSymbol()?.valueDeclaration,
       )
-      if (Option.isNone(base)) continue
-      const list: Option.Option<ts.ClassDeclaration[]> = Option.fromUndefinedOr(
+      if (base.isNone()) continue
+      const list: Option<ts.ClassDeclaration[]> = Option.fromUndefined(
         this.children.get(base.value),
       )
-      if (Option.isSome(list)) list.value.push(node)
+      if (list.isSome()) list.value.push(node)
       else this.children.set(base.value, [node])
     }
     if (this.children.size === 0 || !scripts.some(LuaClassRanges.hasTypeTest)) return
     let next: number = 1
     const numberClass: (node: ts.ClassDeclaration) => void = (node: ts.ClassDeclaration): void => {
       const first: number = next++
-      const derived: Option.Option<ts.ClassDeclaration[]> = Option.fromUndefinedOr(
-        this.children.get(node),
-      )
-      if (Option.isSome(derived)) for (const child of derived.value) numberClass(child)
+      const derived: Option<ts.ClassDeclaration[]> = Option.fromUndefined(this.children.get(node))
+      if (derived.isSome()) for (const child of derived.value) numberClass(child)
       this.ranges.set(node, { first, last: next - 1 })
     }
     for (const root of roots) if (this.children.has(root)) numberClass(root)
@@ -84,21 +80,16 @@ export class LuaClassRanges {
       !ts.isIdentifier(node.right)
     )
       return expression
-    let symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
-      checker.getSymbolAtLocation(node.right),
+    let symbol: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(node.right))
+    if (symbol.isSome() && (symbol.value.flags & ts.SymbolFlags.Alias) !== 0)
+      symbol = Option.Some(checker.getAliasedSymbol(symbol.value))
+    const range: Option<ClassRange> = symbol.flatMap((entry: ts.Symbol): Option<ClassRange> =>
+      Option.fromUndefined(entry.valueDeclaration).flatMap(
+        (declaration: ts.Declaration): Option<ClassRange> =>
+          Option.fromUndefined(this.ranges.get(declaration)),
+      ),
     )
-    if (Option.isSome(symbol) && (symbol.value.flags & ts.SymbolFlags.Alias) !== 0)
-      symbol = Option.some(checker.getAliasedSymbol(symbol.value))
-    const range: Option.Option<ClassRange> = Option.flatMap(
-      symbol,
-      (entry: ts.Symbol): Option.Option<ClassRange> =>
-        Option.flatMap(
-          Option.fromUndefinedOr(entry.valueDeclaration),
-          (declaration: ts.Declaration): Option.Option<ClassRange> =>
-            Option.fromUndefinedOr(this.ranges.get(declaration)),
-        ),
-    )
-    if (Option.isSome(range))
+    if (range.isSome())
       expression.params.push(
         lua.createNumericLiteral(range.value.first),
         lua.createNumericLiteral(range.value.last),
@@ -107,17 +98,17 @@ export class LuaClassRanges {
   }
 
   public encode(node: ts.ClassDeclaration, statements: readonly lua.Statement[]): void {
-    const range: Option.Option<ClassRange> = Option.fromUndefinedOr(
+    const range: Option<ClassRange> = Option.fromUndefined(
       this.ranges.get(ts.getOriginalNode(node)),
     )
-    if (Option.isNone(range)) return
+    if (range.isNone()) return
     for (const statement of statements) {
       if (!lua.isAssignmentStatement(statement) && !lua.isVariableDeclarationStatement(statement))
         continue
-      const factory: Option.Option<lua.CallExpression> = Option.fromUndefinedOr(
+      const factory: Option<lua.CallExpression> = Option.fromUndefined(
         statement.right?.find(lua.isCallExpression),
       )
-      if (Option.isNone(factory)) continue
+      if (factory.isNone()) continue
       const callee: lua.Expression = factory.value.expression
       if (!lua.isIdentifier(callee) || callee.text !== '__TS__Class') continue
       factory.value.params.push(

@@ -1,4 +1,5 @@
-import { Option } from 'effect'
+import assert from 'node:assert/strict'
+import { Option } from '@bloodyowl/boxed'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
@@ -10,6 +11,13 @@ import type { StaticResources } from './StaticResources.ts'
  * @need implementation: impl-typescript-lua-translation
  */
 export class LuaProject implements lua.Plugin {
+  public static transformFile(source: ts.SourceFile, context: lua.TransformationContext): lua.File {
+    const file: Option<lua.File> = Option.fromUndefined(
+      context.superTransformNode(source).find(lua.isFile),
+    )
+    assert.ok(file.isSome())
+    return file.value
+  }
   private readonly host: ts.ModuleResolutionHost
   public constructor(
     private readonly project: AuthorProject,
@@ -24,15 +32,13 @@ export class LuaProject implements lua.Plugin {
     file: string,
     options: lua.CompilerOptions,
   ): ReturnType<NonNullable<lua.Plugin['moduleResolution']>> => {
-    const resolved: Option.Option<ts.ResolvedModuleFull> = Option.fromUndefinedOr(
+    const resolved: Option<ts.ResolvedModuleFull> = Option.fromUndefined(
       ts.resolveModuleName(name, file, options, this.host).resolvedModule,
     )
-    return Option.getOrUndefined(
-      Option.map(
-        Option.filter(resolved, (item: ts.ResolvedModuleFull): boolean => item.extension === '.ts'),
-        (item: ts.ResolvedModuleFull): string => item.resolvedFileName,
-      ),
-    )
+    return resolved
+      .filter((item: ts.ResolvedModuleFull): boolean => item.extension === '.ts')
+      .map((item: ts.ResolvedModuleFull): string => item.resolvedFileName)
+      .toUndefined()
   }
 
   public readonly visitors: lua.Visitors = {
@@ -40,8 +46,8 @@ export class LuaProject implements lua.Plugin {
       [
         ts.SyntaxKind.PropertyAccessExpression,
         (node: ts.PropertyAccessExpression, context: lua.TransformationContext): lua.Expression => {
-          const path: Option.Option<string> = this.resources.reference(node)
-          return Option.isSome(path)
+          const path: Option<string> = this.resources.reference(node)
+          return path.isSome()
             ? lua.createStringLiteral(path.value, node)
             : context.superTransformExpression(node)
         },
@@ -67,14 +73,12 @@ export class LuaProject implements lua.Plugin {
    * @need implementation: impl-author-flow
    */
   private entry(source: ts.SourceFile, context: lua.TransformationContext): lua.File {
-    const file: lua.File = Option.getOrThrow(
-      Option.fromUndefinedOr(context.superTransformNode(source).find(lua.isFile)),
-    )
+    const file: lua.File = LuaProject.transformFile(source, context)
     const path: string = resolve(source.fileName)
     const matches: (key: string) => boolean = (key: string): boolean =>
       this.project.scenario === '' &&
-      Option.exists(
-        Option.fromUndefinedOr(this.resources.configuration.entries.get(key)),
+      Option.fromUndefined(this.resources.configuration.entries.get(key)).mapOr(
+        false,
         (entry: string): boolean => resolve(this.project.root, entry) === path,
       )
     const server: boolean = matches('entry@server')
@@ -127,18 +131,18 @@ export class LuaProject implements lua.Plugin {
     statement: ts.ImportDeclaration,
     context: lua.TransformationContext,
   ): lua.Statement[] {
-    const clause: Option.Option<ts.ImportClause> = Option.fromUndefinedOr(statement.importClause)
-    if (Option.isSome(clause) && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
+    const clause: Option<ts.ImportClause> = Option.fromUndefined(statement.importClause)
+    if (clause.isSome() && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker/assets' &&
-      Option.isSome(clause)
+      clause.isSome()
     )
       return []
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker/ui' &&
-      Option.isSome(clause)
+      clause.isSome()
     ) {
       const library: lua.CallExpression = lua.createCallExpression(
         lua.createIdentifier('require'),
@@ -146,20 +150,20 @@ export class LuaProject implements lua.Plugin {
       )
       return this.libraryBindings(clause.value, context, library, 'UI')
     }
-    const module: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+    const module: Option<ts.Declaration> = Option.fromUndefined(
       context.checker.getSymbolAtLocation(statement.moduleSpecifier)?.valueDeclaration,
     )
-    const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
+    const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
       statement.importClause?.namedBindings,
     )
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker' &&
-      Option.isSome(bindings)
+      bindings.isSome()
     )
       return this.moduleBindings(bindings.value, context, lua.createIdentifier('_G'))
     if (
-      Option.isNone(module) ||
+      module.isNone() ||
       !ts.isSourceFile(module.value) ||
       !module.value.fileName.endsWith('.tsx')
     )
@@ -174,13 +178,13 @@ export class LuaProject implements lua.Plugin {
   private pageBindings(
     statement: ts.ImportDeclaration,
     context: lua.TransformationContext,
-    bindings: Option.Option<ts.NamedImportBindings>,
+    bindings: Option<ts.NamedImportBindings>,
     resource: string,
   ): lua.Statement[] {
     const path: lua.StringLiteral = lua.createStringLiteral(resource)
-    const name: Option.Option<ts.Identifier> = Option.fromUndefinedOr(statement.importClause?.name)
-    if (Option.isSome(name)) return this.localBinding(context, name.value, path)
-    if (Option.isNone(bindings)) return []
+    const name: Option<ts.Identifier> = Option.fromUndefined(statement.importClause?.name)
+    if (name.isSome()) return this.localBinding(context, name.value, path)
+    if (bindings.isNone()) return []
     if (ts.isNamespaceImport(bindings.value))
       return this.localBinding(
         context,
@@ -199,9 +203,9 @@ export class LuaProject implements lua.Plugin {
     table: lua.Expression,
     key: string,
   ): lua.Statement[] {
-    const names: ts.NamedImportBindings = Option.getOrThrow(
-      Option.fromUndefinedOr(clause.namedBindings),
-    )
+    const namesOption: Option<ts.NamedImportBindings> = Option.fromUndefined(clause.namedBindings)
+    assert.ok(namesOption.isSome())
+    const names: ts.NamedImportBindings = namesOption.value
     if (ts.isNamespaceImport(names))
       return this.localBinding(
         context,
@@ -222,9 +226,9 @@ export class LuaProject implements lua.Plugin {
     if (ts.isNamespaceImport(names)) return this.localBinding(context, names.name, globals)
     return names.elements.flatMap((entry: ts.ImportSpecifier): lua.Statement[] => {
       if (entry.isTypeOnly || !context.resolver.isReferencedAliasDeclaration(entry)) return []
-      const key: string = Option.match(Option.fromUndefinedOr(entry.propertyName), {
-        onNone: (): string => entry.name.text,
-        onSome: (property: ts.ModuleExportName): string => property.text,
+      const key: string = Option.fromUndefined(entry.propertyName).match({
+        None: (): string => entry.name.text,
+        Some: (property: ts.ModuleExportName): string => property.text,
       })
       return this.localBinding(
         context,

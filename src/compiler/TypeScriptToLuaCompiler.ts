@@ -1,11 +1,14 @@
-import { OutputPaths, StaticResources } from './StaticResources.ts'
+import { AssetError } from './AssetConfig.ts'
+import { CompilerError } from './BuildOutput.ts'
+import { throws } from '@lilysandros/checked-exceptions'
+import { OutputConflict, OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
 import { AuthorProject } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { LuaDispatch } from './LuaDispatch.ts'
 import { LuaDirectCalls } from './LuaDirectCalls.ts'
-import { Option, Predicate } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { LuaProject } from './LuaProject.ts'
 import { LuaRuntime } from './LuaRuntime.ts'
 import {
@@ -50,18 +53,20 @@ export interface TypeScriptToLuaResult {
  */
 export class TypeScriptToLuaCompiler {
   private readonly transpiler: Transpiler = new Transpiler()
-  /** @throws {import('./BuildOutput.ts').CompilerError} 资源准备或输出检查失败。 */
+  /** 资源准备或输出检查失败。 */
+  @throws(CompilerError)
   public compile(
     configFile: string,
     project: AuthorProject = new AuthorProject(configFile),
-    resources: StaticResources = new StaticResources(project),
+    resources: StaticResources = StaticResources.create(project),
   ): TypeScriptToLuaResult {
     return this.emit(this.prepare(project, resources), project, resources)
   }
   /**
-   * @throws {import('./StaticResources.ts').OutputConflict} 脚本或资源输出冲突。
-   * @throws {import('./AssetConfig.ts').AssetError} 资源引用解析失败。
+   * 脚本或资源输出冲突。
+   * 资源引用解析失败。
    */
+  @throws(OutputConflict, AssetError)
   public prepare(project: AuthorProject, resources: StaticResources): Compilation {
     const parsed: ts.ParsedCommandLine = project.config
     const options: CompilerOptions = {
@@ -174,7 +179,8 @@ export class TypeScriptToLuaCompiler {
               ...[path, contents, , , sources]: Parameters<ts.WriteFileCallback>
             ): void => {
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
-              const library: boolean = Predicate.isUndefined(sources) && path === runtime.path
+              const library: boolean =
+                Option.fromUndefined(sources).isNone() && path === runtime.path
               if (
                 !library &&
                 sources?.some(
@@ -206,9 +212,9 @@ export class TypeScriptToLuaCompiler {
       ...independent,
     ])
     for (const diagnostic of issues) {
-      const diagnosticFile: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(diagnostic.file)
-      const start: Option.Option<number> = Option.fromUndefinedOr(diagnostic.start)
-      if (Option.isSome(diagnosticFile) && Option.isSome(start)) {
+      const diagnosticFile: Option<ts.SourceFile> = Option.fromUndefined(diagnostic.file)
+      const start: Option<number> = Option.fromUndefined(diagnostic.start)
+      if (diagnosticFile.isSome() && start.isSome()) {
         const position: ts.LineAndCharacter = diagnosticFile.value.getLineAndCharacterOfPosition(
           start.value,
         )

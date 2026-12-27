@@ -207,7 +207,7 @@ export class Game {
 }`,
   )
   const project = new AuthorProject(join(cwd, 'tsconfig.json'))
-  const resources = new StaticResources(project)
+  const resources = StaticResources.create(project)
   const compiler = new TypeScriptToLuaCompiler()
   const compilation = compiler.prepare(project, resources)
   assert.deepEqual(

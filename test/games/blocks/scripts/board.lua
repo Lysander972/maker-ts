@@ -64,15 +64,18 @@ function Board.prototype.____constructor(self, field)
         end
     end
 end
+---@return string
 function Board.prototype.stats(self)
     return "消行  " .. tostring(self.lines)
 end
+---@return string
 function Board.prototype.message(self)
     if self.over then
         return "堆到顶了，点重开再试"
     end
     return self.active and "按住拖动 · 轻点旋转" or "横拖平移 · 下拖加速"
 end
+---@return boolean
 function Board.prototype.playing(self)
     return self.active
 end
@@ -88,6 +91,7 @@ function Board.prototype.positions(self)
         function(____, p) return p + self.x + self.y * 8 end
     )
 end
+---@return boolean
 function Board.prototype.fits(self, x, y, shape)
     return __TS__ArrayEvery(
         shape,
@@ -190,6 +194,7 @@ function Board.prototype.drop(self)
     end
     self:lock()
 end
+---@return string
 function Board.prototype.color(self, i)
     ---@type string[]
     local palette = {

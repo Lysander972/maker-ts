@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import ts from 'typescript'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import luaparse from 'luaparse'
 import sharp from 'sharp'
@@ -92,10 +92,10 @@ test('Node 测试读取本次检查的内存资源声明，保留失效成员诊
     ],
   ])
   const reader = new TypeScriptProject(
-    Option.some(() => ({
+    Option.Some(() => ({
       entries: [],
-      node: Option.none(),
-      program: Option.none(),
+      node: Option.None(),
+      program: Option.None(),
       errors: [],
       projection: [],
       virtualSources: sources,
@@ -120,7 +120,7 @@ class EventProject {
       project.root,
       layout,
       new Set<string>(refs),
-      new StaticResources(project),
+      StaticResources.create(project),
     ).contents
   }
   public static create(t: TestContext) {
@@ -355,6 +355,12 @@ export class Game {
         node.base.base.type === 'Identifier'
       )
         calls.set(node.base.base.name + node.base.indexer + node.base.identifier.name, node)
+      if (
+        node.type === 'CallExpression' &&
+        node.base.type === 'Identifier' &&
+        node.base.name.startsWith('____direct_bind_')
+      )
+        calls.set('bind', node)
     },
   })
   // Lua 可为不同作用域的 this 改名；用字段访问的接收者核对第一个形参。
@@ -387,8 +393,8 @@ export class Game {
   assert.ok(calls.has('obj:onClick'))
   assert.ok(calls.has('down:IsPrimaryAction'))
   assert.deepEqual(
-    calls.get('controller:bind')?.arguments.map((arg) => arg.type === 'Identifier' && arg.name),
-    ['widget', 'button'],
+    calls.get('bind')?.arguments.map((arg) => arg.type === 'Identifier' && arg.name),
+    ['controller', 'widget', 'button'],
   )
   assert.deepEqual(
     calls

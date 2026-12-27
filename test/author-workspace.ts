@@ -87,7 +87,7 @@ export class AuthorWorkspace {
   public static assertCompiled(root: string, requireOutputs = true) {
     const config = join(root, 'tsconfig.json')
     const project = new AuthorProject(config)
-    const resources = new StaticResources(project)
+    const resources = StaticResources.create(project)
     const result = new TypeScriptToLuaCompiler().compile(config, project, resources)
     assert.deepEqual(result.diagnostics, [])
     const expected = new Map<string, string>()

@@ -1,12 +1,12 @@
+import assert from 'node:assert/strict'
 import type { Linter } from 'eslint'
 import { findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { posix, dirname } from 'node:path'
-import { Record as EffectRecord } from 'effect'
 import { z } from 'zod'
 import type { SourcePackage } from '../inspection/rules/StructuralRules.ts'
-import { Option } from 'effect'
+import { Dict, Option } from '@bloodyowl/boxed'
 import { join, resolve } from 'node:path'
 import ts from 'typescript'
 import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
@@ -33,15 +33,13 @@ interface PluginModule {
 }
 
 interface Manifest {
-  readonly maker: Option.Option<GamePolicy>
+  readonly maker: Option<GamePolicy>
   readonly name: string
   readonly dependencies: Readonly<Record<string, string>>
 }
 
 export class TypeScriptProject implements ProjectReader {
-  public constructor(
-    private readonly author: Option.Option<(root: string) => Project> = Option.none(),
-  ) {}
+  public constructor(private readonly author: Option<(root: string) => Project> = Option.None()) {}
   private readonly system: ts.System = ts.sys
 
   private static readonly policy: z.ZodType<GamePolicy> = z.object({
@@ -50,7 +48,7 @@ export class TypeScriptProject implements ProjectReader {
   })
 
   private static readonly manifest: z.ZodType<Manifest> = z.object({
-    maker: TypeScriptProject.policy.optional().transform(Option.fromUndefinedOr),
+    maker: TypeScriptProject.policy.optional().transform(Option.fromUndefined),
     name: z.string(),
     dependencies: z.record(z.string(), z.string()).default({}),
   })
@@ -60,9 +58,11 @@ export class TypeScriptProject implements ProjectReader {
    * @need implementation: impl-governance-checker
    */
   private static async gameRules(file: string, policy: GamePolicy): Promise<Linter.Config> {
-    const manifest: string = Option.getOrThrow(
-      Option.fromUndefinedOr(findPackageJSON(policy.eslintPlugin, pathToFileURL(file))),
+    const manifestOption: Option<string> = Option.fromUndefined(
+      findPackageJSON(policy.eslintPlugin, pathToFileURL(file)),
     )
+    assert.ok(manifestOption.isSome())
+    const manifest: string = manifestOption.value
     const entry: z.ZodType<PluginManifest> = z.object({ main: z.string() })
     const { main }: PluginManifest = entry.parse(JSON.parse(readFileSync(manifest, 'utf8')))
     const configs: z.ZodType<PluginConfigs> = z.object({
@@ -94,12 +94,12 @@ export class TypeScriptProject implements ProjectReader {
       const manifest: Manifest = TypeScriptProject.manifest.parse(
         JSON.parse(readFileSync(name, 'utf8')),
       )
-      if (dir === '.' && Option.isSome(manifest.maker))
+      if (dir === '.' && manifest.maker.isSome())
         gameRules.push(await TypeScriptProject.gameRules(name, manifest.maker.value))
       packages.push({
         rootRelativePath: dir,
         name: manifest.name,
-        dependencies: EffectRecord.keys(manifest.dependencies),
+        dependencies: Dict.keys(manifest.dependencies),
       })
     }
     return { packages, gameRules }
@@ -146,7 +146,7 @@ export class TypeScriptProject implements ProjectReader {
   }
 
   public read(root: string): Project {
-    if (Option.isSome(this.author) && existsSync(join(root, '.maker/types'))) {
+    if (this.author.isSome() && existsSync(join(root, '.maker/types'))) {
       const game: Project = this.author.value(root)
       const node: Project = this.load(root, 'tsconfig.node.json', game.virtualSources)
       return { ...game, errors: [...game.errors, ...node.errors], node: node.program }
@@ -162,7 +162,7 @@ export class TypeScriptProject implements ProjectReader {
     virtualSources: ReadonlyMap<string, ts.SourceFile> = new Map(),
   ): Project {
     const errors: ts.Diagnostic[] = []
-    const config: Option.Option<ts.ParsedCommandLine> = Option.fromUndefinedOr(
+    const config: Option<ts.ParsedCommandLine> = Option.fromUndefined(
       ts.getParsedCommandLineOfConfigFile(
         join(root, name),
         {},
@@ -174,12 +174,12 @@ export class TypeScriptProject implements ProjectReader {
         },
       ),
     )
-    if (Option.isNone(config))
+    if (config.isNone())
       return {
         virtualSources,
-        node: Option.none(),
+        node: Option.None(),
         errors,
-        program: Option.none(),
+        program: Option.None(),
         projection: [],
         entries: [],
       }
@@ -189,18 +189,18 @@ export class TypeScriptProject implements ProjectReader {
       fileExists: (file: string): boolean =>
         virtualSources.has(resolve(file)) || disk.fileExists(file),
       readFile: (file: string): ReturnType<ts.CompilerHost['readFile']> => {
-        const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(
+        const source: Option<ts.SourceFile> = Option.fromUndefined(
           virtualSources.get(resolve(file)),
         )
-        return Option.isSome(source) ? source.value.text : disk.readFile(file)
+        return source.isSome() ? source.value.text : disk.readFile(file)
       },
       getSourceFile: (
         ...args: Parameters<ts.CompilerHost['getSourceFile']>
       ): ReturnType<ts.CompilerHost['getSourceFile']> => {
-        const source: Option.Option<ts.SourceFile> = Option.fromUndefinedOr(
+        const source: Option<ts.SourceFile> = Option.fromUndefined(
           virtualSources.get(resolve(args[0])),
         )
-        return Option.isSome(source) ? source.value : disk.getSourceFile(...args)
+        return source.isSome() ? source.value : disk.getSourceFile(...args)
       },
     }
     const files: Set<string> = new Set(
@@ -210,8 +210,8 @@ export class TypeScriptProject implements ProjectReader {
     const program: ts.Program = ts.createProgram(Array.from(files), config.value.options, host)
     return {
       virtualSources,
-      node: Option.none(),
-      program: Option.some(program),
+      node: Option.None(),
+      program: Option.Some(program),
       errors: [...config.value.errors, ...ts.getPreEmitDiagnostics(program)],
       projection: [],
       entries: [],

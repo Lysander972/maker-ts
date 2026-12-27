@@ -17,7 +17,7 @@ class Pointer implements MakerPointerEvent {
     public readonly x: number,
     public readonly y: number,
     public readonly buttons: number,
-    public readonly pointerType: 'mouse' | 'touch' | 'pen',
+    public readonly pointerType: MakerPointerEvent['pointerType'],
   ) {
     this.type = pointerType
   }

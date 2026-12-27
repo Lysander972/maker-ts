@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { DuplicateScope } from './DuplicateScope.ts'
 
 interface Vocabulary {
@@ -28,8 +28,8 @@ export class DuplicateKnowledge {
       if (!DuplicateScope.includes(relativePath)) continue
       const file: ts.SourceFile = ts.createSourceFile(relativePath, text, ts.ScriptTarget.Latest)
       DuplicateKnowledge.collect(file, (key: string, found: Vocabulary): void => {
-        const matches: Option.Option<Vocabulary[]> = Option.fromUndefinedOr(vocabularies.get(key))
-        if (Option.isSome(matches)) matches.value.push(found)
+        const matches: Option<Vocabulary[]> = Option.fromUndefined(vocabularies.get(key))
+        if (matches.isSome()) matches.value.push(found)
         else vocabularies.set(key, [found])
       })
     }
@@ -60,9 +60,9 @@ export class DuplicateKnowledge {
       node: ts.Node,
       owners: readonly string[],
     ): void => {
-      const declaration: Option.Option<readonly [string, readonly ts.Node[], VocabularyKind]> =
+      const declaration: Option<readonly [string, readonly ts.Node[], VocabularyKind]> =
         DuplicateKnowledge.declaration(node)
-      if (Option.isSome(declaration)) {
+      if (declaration.isSome()) {
         const [name, members, kind]: readonly [string, readonly ts.Node[], VocabularyKind] =
           declaration.value
         const values: string[] = members.flatMap((member: ts.Node): string[] => {
@@ -82,13 +82,13 @@ export class DuplicateKnowledge {
           add(key, found)
         }
       }
-      const owner: Option.Option<ts.DeclarationName> =
+      const owner: Option<ts.DeclarationName> =
         ts.isClassDeclaration(node) ||
         ts.isFunctionDeclaration(node) ||
         ts.isMethodDeclaration(node)
-          ? Option.fromUndefinedOr(node.name)
-          : Option.none()
-      const nextOwners: readonly string[] = Option.isSome(owner)
+          ? Option.fromUndefined(node.name)
+          : Option.None()
+      const nextOwners: readonly string[] = owner.isSome()
         ? [...owners, owner.value.getText(file)]
         : owners
       ts.forEachChild(node, (child: ts.Node): void => {
@@ -100,15 +100,15 @@ export class DuplicateKnowledge {
 
   /** @fallback 枚举成员没有显式初始值时，保留声明节点以表明其值来自自动编号。 */
   private static enumValue(this: void, member: ts.EnumMember): ts.Node {
-    return Option.getOrElse(Option.fromUndefinedOr(member.initializer), (): ts.Node => member)
+    return Option.fromUndefined<ts.Node>(member.initializer).getOr(member)
   }
   private static declaration(
     node: ts.Node,
-  ): Option.Option<readonly [string, readonly ts.Node[], VocabularyKind]> {
+  ): Option<readonly [string, readonly ts.Node[], VocabularyKind]> {
     if (ts.isTypeAliasDeclaration(node) && ts.isUnionTypeNode(node.type))
-      return Option.some([node.name.text, node.type.types, VocabularyKind.TypeAlias])
+      return Option.Some([node.name.text, node.type.types, VocabularyKind.TypeAlias])
     if (ts.isEnumDeclaration(node))
-      return Option.some([
+      return Option.Some([
         node.name.text,
         node.members.map(DuplicateKnowledge.enumValue),
         VocabularyKind.Enum,
@@ -117,9 +117,9 @@ export class DuplicateKnowledge {
       !(ts.isVariableDeclaration(node) || ts.isPropertyDeclaration(node)) ||
       !ts.isIdentifier(node.name)
     )
-      return Option.none()
-    let value: Option.Option<ts.Expression> = Option.fromUndefinedOr(node.initializer)
-    if (Option.isSome(value) && ts.isCallExpression(value.value)) {
+      return Option.None()
+    let value: Option<ts.Expression> = Option.fromUndefined(node.initializer)
+    if (value.isSome() && ts.isCallExpression(value.value)) {
       const call: ts.CallExpression = value.value
       if (
         ts.isPropertyAccessExpression(call.expression) &&
@@ -127,17 +127,17 @@ export class DuplicateKnowledge {
         ((call.expression.expression.text === 'z' && call.expression.name.text === 'enum') ||
           (call.expression.expression.text === 'Object' && call.expression.name.text === 'freeze'))
       )
-        value = Option.fromUndefinedOr(call.arguments[0])
+        value = Option.fromUndefined(call.arguments[0])
     }
     if (
-      Option.isSome(value) &&
+      value.isSome() &&
       ts.isNewExpression(value.value) &&
       ts.isIdentifier(value.value.expression) &&
       value.value.expression.text === 'Set'
     )
-      value = Option.fromUndefinedOr(value.value.arguments?.at(0))
-    if (Option.isSome(value) && ts.isArrayLiteralExpression(value.value))
-      return Option.some([node.name.text, value.value.elements, VocabularyKind.Collection])
-    return Option.none()
+      value = Option.fromUndefined(value.value.arguments?.at(0))
+    if (value.isSome() && ts.isArrayLiteralExpression(value.value))
+      return Option.Some([node.name.text, value.value.elements, VocabularyKind.Collection])
+    return Option.None()
   }
 }

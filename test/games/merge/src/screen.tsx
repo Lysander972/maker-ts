@@ -9,7 +9,7 @@ interface Props {
   reset: ButtonClickHandler
 }
 
-export default function Screen({ down, up, reset }: Props) {
+export default function Screen({ down, up, reset }: Props): JSX.Element {
   return (
     <Panel width="100%" height="100%" backgroundColor="#fff7e9">
       <Panel

@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import {
   CALL,
   findVariable,
@@ -9,7 +10,7 @@ import {
   type TrackedReferences,
 } from '@eslint-community/eslint-utils'
 import { posix, win32 } from 'node:path'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import type { Rule, Scope } from 'eslint'
 interface MockReference {
   readonly node: Rule.Node
@@ -126,13 +127,13 @@ export class TestFileIsolation {
       const concurrentScope: boolean = ancestors.some((ancestor: object): boolean =>
         concurrent.has(ancestor),
       )
-      const testCase: Option.Option<object> = Option.fromUndefinedOr(
+      const testCase: Option<object> = Option.fromUndefined(
         ancestors.findLast((ancestor: object): boolean => cases.has(ancestor)),
       )
       TestFileIsolation.checkPaths(
         context,
         reference.node.arguments,
-        Option.fromUndefinedOr(reference.path.at(-1)),
+        Option.fromUndefined(reference.path.at(-1)),
         reference.info,
         concurrentScope,
         testCase,
@@ -142,20 +143,16 @@ export class TestFileIsolation {
   }
 
   private static registration(node: Rule.Node): Rule.Node {
-    const parent: Option.Option<Rule.Node> = Option.fromNullishOr(node.parent)
-    if (
-      Option.isSome(parent) &&
-      parent.value.type === 'CallExpression' &&
-      parent.value.callee === node
-    )
+    const parent: Option<Rule.Node> = Option.fromNullable(node.parent)
+    if (parent.isSome() && parent.value.type === 'CallExpression' && parent.value.callee === node)
       return parent.value
     return node
   }
 
   private static concurrentOption(context: Rule.RuleContext, node: Rule.Node): boolean {
     if (node.type !== 'CallExpression') return false
-    return Option.exists(
-      Option.fromUndefinedOr(node.arguments.at(1)),
+    return Option.fromUndefined(node.arguments.at(1)).mapOr(
+      false,
       (options: StaticPath['expression']): boolean => {
         if (options.type !== 'ObjectExpression') return false
         for (const property of options.properties) {
@@ -195,16 +192,17 @@ export class TestFileIsolation {
         context.sourceCode.getAncestors(node).length !== 2
       )
         continue
-      const module: Option.Option<string> = TestFileIsolation.valuePath(
+      const module: Option<string> = TestFileIsolation.valuePath(
         context,
-        Option.fromUndefinedOr(node.arguments.at(0)),
+        Option.fromUndefined(node.arguments.at(0)),
       )
-      const factory: Option.Option<Parameters<typeof getStringIfConstant>[0]> =
-        Option.fromUndefinedOr(node.arguments.at(1))
+      const factory: Option<Parameters<typeof getStringIfConstant>[0]> = Option.fromUndefined(
+        node.arguments.at(1),
+      )
       if (
-        Option.isNone(module) ||
+        module.isNone() ||
         !TestFileIsolation.fileModules.includes(module.value) ||
-        Option.isNone(factory) ||
+        factory.isNone() ||
         factory.value.type !== 'ArrowFunctionExpression' ||
         factory.value.body.type !== 'ObjectExpression'
       )
@@ -228,10 +226,10 @@ export class TestFileIsolation {
     if (factoryResult.type !== 'ObjectExpression') return methods
     for (const property of factoryResult.properties) {
       if (property.type !== 'Property') return new Set()
-      const member: Option.Option<string> = Option.fromNullishOr(
+      const member: Option<string> = Option.fromNullable(
         getPropertyName(property, context.sourceCode.getScope(property)),
       )
-      if (Option.isNone(member)) return new Set()
+      if (member.isNone()) return new Set()
       if (emptyStubs.has(property.value)) methods.add(member.value)
       else methods.delete(member.value)
     }
@@ -258,30 +256,32 @@ export class TestFileIsolation {
   private static checkPaths(
     context: Rule.RuleContext,
     arguments_: readonly Parameters<typeof getStringIfConstant>[0][],
-    method: Option.Option<string>,
+    method: Option<string>,
     indexes: readonly number[],
     concurrentScope: boolean,
-    testCase: Option.Option<object>,
+    testCase: Option<object>,
   ): void {
-    const name: string = Option.getOrThrow(method)
+    assert.ok(method.isSome())
+    const name: string = method.value
     if (name === 'open' || name === 'openSync') {
-      const flags: Option.Option<string> = TestFileIsolation.valuePath(
+      const flags: Option<string> = TestFileIsolation.valuePath(
         context,
-        Option.fromUndefinedOr(arguments_.at(1)),
+        Option.fromUndefined(arguments_.at(1)),
       )
-      if (Option.contains(flags, 'r') || Option.contains(flags, 'rs')) return
+      if (flags.toUndefined() === 'r' || flags.toUndefined() === 'rs') return
     }
     for (const index of indexes) {
-      const argument: Option.Option<Parameters<typeof getStringIfConstant>[0]> =
-        Option.fromUndefinedOr(arguments_.at(index))
-      if (Option.isNone(argument) || argument.value.type === 'SpreadElement') continue
-      const location: Option.Option<string> = TestFileIsolation.location(context, argument.value)
-      if (Option.isSome(location) && !TestFileIsolation.sharedDirectorySetup(name, location.value))
+      const argument: Option<Parameters<typeof getStringIfConstant>[0]> = Option.fromUndefined(
+        arguments_.at(index),
+      )
+      if (argument.isNone() || argument.value.type === 'SpreadElement') continue
+      const location: Option<string> = TestFileIsolation.location(context, argument.value)
+      if (location.isSome() && !TestFileIsolation.sharedDirectorySetup(name, location.value))
         context.report({ node: argument.value, messageId: 'shared' })
       if (
-        Option.isNone(location) &&
+        location.isNone() &&
         concurrentScope &&
-        !Option.exists(testCase, (test: object): boolean =>
+        !testCase.mapOr(false, (test: object): boolean =>
           TestFileIsolation.isolatedPath(context, argument.value, test),
         )
       )
@@ -301,32 +301,26 @@ export class TestFileIsolation {
   private static location(
     context: Rule.RuleContext,
     expression: StaticPath['expression'],
-  ): Option.Option<string> {
-    const value: Option.Option<string> = TestFileIsolation.valuePath(
-      context,
-      Option.some(expression),
-    )
-    if (Option.isSome(value)) return value
+  ): Option<string> {
+    const value: Option<string> = TestFileIsolation.valuePath(context, Option.Some(expression))
+    if (value.isSome()) return value
     if (expression.type === 'Identifier') return TestFileIsolation.initializer(context, expression)
     if (
       expression.type === 'NewExpression' &&
       expression.callee.type === 'Identifier' &&
       expression.callee.name === 'URL'
     )
-      return TestFileIsolation.valuePath(
-        context,
-        Option.fromUndefinedOr(expression.arguments.at(0)),
-      )
-    if (expression.type !== 'CallExpression') return Option.none()
+      return TestFileIsolation.valuePath(context, Option.fromUndefined(expression.arguments.at(0)))
+    if (expression.type !== 'CallExpression') return Option.None()
     if (
       expression.callee.type === 'MemberExpression' &&
       expression.callee.object.type === 'Identifier' &&
       expression.callee.object.name === 'process' &&
       getPropertyName(expression.callee, context.sourceCode.getScope(expression)) === 'cwd'
     )
-      return Option.some('.')
-    const method: Option.Option<string> = TestFileIsolation.pathMethod(context, expression.callee)
-    return Option.flatMap(method, (name: string): Option.Option<string> =>
+      return Option.Some('.')
+    const method: Option<string> = TestFileIsolation.pathMethod(context, expression.callee)
+    return method.flatMap((name: string): Option<string> =>
       TestFileIsolation.pathArguments(context, expression.arguments, name),
     )
   }
@@ -334,44 +328,44 @@ export class TestFileIsolation {
   private static initializer(
     context: Rule.RuleContext,
     expression: StaticPath['expression'],
-  ): Option.Option<string> {
-    if (expression.type !== 'Identifier') return Option.none()
-    return Option.flatMap(
-      TestFileIsolation.boundInitializer(context, expression),
-      (node: StaticPath['expression']): Option.Option<string> =>
-        TestFileIsolation.location(context, node),
+  ): Option<string> {
+    if (expression.type !== 'Identifier') return Option.None()
+    return TestFileIsolation.boundInitializer(context, expression).flatMap(
+      (node: StaticPath['expression']): Option<string> => TestFileIsolation.location(context, node),
     )
   }
 
   private static boundInitializer(
     context: Rule.RuleContext,
     expression: StaticPath['expression'],
-  ): Option.Option<StaticPath['expression']> {
-    if (expression.type !== 'Identifier') return Option.none()
-    const binding: Option.Option<Scope.Variable> = Option.fromNullishOr(
+  ): Option<StaticPath['expression']> {
+    if (expression.type !== 'Identifier') return Option.None()
+    const binding: Option<Scope.Variable> = Option.fromNullable(
       findVariable(context.sourceCode.getScope(expression), expression),
     )
     if (
-      Option.isNone(binding) ||
+      binding.isNone() ||
       binding.value.defs.length !== 1 ||
       binding.value.references.some(
         (reference: Scope.Reference): boolean => reference.isWrite() && reference.init !== true,
       )
     )
-      return Option.none()
-    const definition: Scope.Definition = Option.getOrThrow(
-      Option.fromUndefinedOr(binding.value.defs.at(0)),
+      return Option.None()
+    const definitionOption: Option<Scope.Definition> = Option.fromUndefined(
+      binding.value.defs.at(0),
     )
-    if (definition.node.type !== 'VariableDeclarator') return Option.none()
-    return Option.filter(
-      Option.fromNullishOr(definition.node.init),
-      (node: StaticPath['expression']): boolean =>
-        context.sourceCode.getIndexFromLoc(
-          Option.getOrThrow(Option.fromNullishOr(node.loc)).start,
-        ) <
-        context.sourceCode.getIndexFromLoc(
-          Option.getOrThrow(Option.fromNullishOr(expression.loc)).start,
-        ),
+    assert.ok(definitionOption.isSome())
+    const definition: Scope.Definition = definitionOption.value
+    if (definition.node.type !== 'VariableDeclarator') return Option.None()
+    return Option.fromNullable(definition.node.init).filter(
+      (node: StaticPath['expression']): boolean => {
+        const current: Option<NonNullable<typeof node.range>> = Option.fromNullable(node.range)
+        const use: Option<NonNullable<typeof expression.range>> = Option.fromNullable(
+          expression.range,
+        )
+        assert.ok(current.isSome() && use.isSome())
+        return current.value[0] < use.value[0]
+      },
     )
   }
 
@@ -383,26 +377,26 @@ export class TestFileIsolation {
     if (expression.type === 'AwaitExpression')
       return TestFileIsolation.isolatedPath(context, expression.argument, suite)
     if (expression.type === 'Identifier')
-      return Option.exists(
-        TestFileIsolation.boundInitializer(context, expression),
+      return TestFileIsolation.boundInitializer(context, expression).mapOr(
+        false,
         (initializer: StaticPath['expression']): boolean =>
           TestFileIsolation.isolatedPath(context, initializer, suite),
       )
     if (expression.type !== 'CallExpression') return false
-    if (Option.isSome(TestFileIsolation.pathMethod(context, expression.callee))) {
-      const root: Option.Option<StaticPath['expression']> = Option.fromUndefinedOr(
+    if (TestFileIsolation.pathMethod(context, expression.callee).isSome()) {
+      const root: Option<StaticPath['expression']> = Option.fromUndefined(
         expression.arguments.at(0),
       )
-      return Option.exists(
-        root,
+      return root.mapOr(
+        false,
         (path: StaticPath['expression']): boolean =>
           path.type !== 'SpreadElement' &&
           TestFileIsolation.isolatedPath(context, path, suite) &&
           expression.arguments
             .slice(1)
             .every((part: StaticPath['expression']): boolean =>
-              Option.exists(
-                TestFileIsolation.valuePath(context, Option.some(part)),
+              TestFileIsolation.valuePath(context, Option.Some(part)).mapOr(
+                false,
                 (value: string): boolean =>
                   !win32.isAbsolute(value) &&
                   !value.replaceAll('\\', '/').split('/').includes('..'),
@@ -417,10 +411,10 @@ export class TestFileIsolation {
         .some((ancestor: object): boolean => ancestor === suite)
     )
       return false
-    const binding: Option.Option<Scope.Variable> = Option.fromNullishOr(
+    const binding: Option<Scope.Variable> = Option.fromNullable(
       findVariable(context.sourceCode.getScope(expression), expression.callee),
     )
-    return Option.exists(binding, (variable: Scope.Variable): boolean =>
+    return binding.mapOr(false, (variable: Scope.Variable): boolean =>
       variable.defs.some(
         (definition: Scope.Definition): boolean =>
           definition.type === 'ImportBinding' &&
@@ -435,48 +429,47 @@ export class TestFileIsolation {
   private static pathMethod(
     context: Rule.RuleContext,
     expression: StaticPath['expression'],
-  ): Option.Option<string> {
+  ): Option<string> {
     const scope: ReturnType<Rule.RuleContext['sourceCode']['getScope']> =
       context.sourceCode.getScope(expression)
     const target: StaticPath['expression'] =
       expression.type === 'MemberExpression' ? expression.object : expression
-    if (target.type !== 'Identifier') return Option.none()
-    const binding: Option.Option<Scope.Variable> = Option.fromNullishOr(findVariable(scope, target))
-    const declaration: Option.Option<Scope.Definition> = Option.flatMap(
-      binding,
-      (variable: Scope.Variable): Option.Option<Scope.Definition> =>
-        Option.fromUndefinedOr(variable.defs.at(0)),
+    if (target.type !== 'Identifier') return Option.None()
+    const binding: Option<Scope.Variable> = Option.fromNullable(findVariable(scope, target))
+    const declaration: Option<Scope.Definition> = binding.flatMap(
+      (variable: Scope.Variable): Option<Scope.Definition> =>
+        Option.fromUndefined(variable.defs.at(0)),
     )
     if (
-      Option.isNone(declaration) ||
+      declaration.isNone() ||
       declaration.value.type !== 'ImportBinding' ||
       !['path', 'node:path'].includes(String(declaration.value.parent.source.value))
     )
-      return Option.none()
+      return Option.None()
     const specifier: Scope.Definition['node'] = declaration.value.node
-    const name: Option.Option<string> =
+    const name: Option<string> =
       expression.type === 'MemberExpression'
-        ? Option.fromNullishOr(getPropertyName(expression, scope))
+        ? Option.fromNullable(getPropertyName(expression, scope))
         : specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier'
-          ? Option.some(specifier.imported.name)
-          : Option.none()
-    return Option.filter(name, (value: string): boolean => value === 'join' || value === 'resolve')
+          ? Option.Some(specifier.imported.name)
+          : Option.None()
+    return name.filter((value: string): boolean => value === 'join' || value === 'resolve')
   }
 
   private static pathArguments(
     context: Rule.RuleContext,
     arguments_: readonly StaticPath['expression'][],
     method: string,
-  ): Option.Option<string> {
-    let root: Option.Option<string> = Option.none()
+  ): Option<string> {
+    let root: Option<string> = Option.None()
     for (const argument of arguments_) {
-      if (argument.type === 'SpreadElement') return Option.none()
-      const part: Option.Option<string> = TestFileIsolation.location(context, argument)
-      if (Option.isNone(part)) return root
-      root = Option.some(
-        Option.match(root, {
-          onNone: (): string => part.value,
-          onSome: (base: string): string =>
+      if (argument.type === 'SpreadElement') return Option.None()
+      const part: Option<string> = TestFileIsolation.location(context, argument)
+      if (part.isNone()) return root
+      root = Option.Some(
+        root.match({
+          None: (): string => part.value,
+          Some: (base: string): string =>
             method === 'resolve' && win32.isAbsolute(part.value)
               ? part.value
               : posix.join(base, part.value),
@@ -488,10 +481,10 @@ export class TestFileIsolation {
 
   private static valuePath(
     context: Rule.RuleContext,
-    expression: Option.Option<StaticPath['expression']>,
-  ): Option.Option<string> {
-    return Option.flatMap(expression, (value: StaticPath['expression']): Option.Option<string> =>
-      Option.fromNullishOr(getStringIfConstant(value, context.sourceCode.getScope(value))),
+    expression: Option<StaticPath['expression']>,
+  ): Option<string> {
+    return expression.flatMap((value: StaticPath['expression']): Option<string> =>
+      Option.fromNullable(getStringIfConstant(value, context.sourceCode.getScope(value))),
     )
   }
 
@@ -505,12 +498,12 @@ export class TestFileIsolation {
     for (const { node, info } of tracker.iterateEsmReferences(mocks)) {
       if (node.type !== 'CallExpression') continue
       if (info === 'module') {
-        const module: Option.Option<string> = TestFileIsolation.valuePath(
+        const module: Option<string> = TestFileIsolation.valuePath(
           context,
-          Option.fromUndefinedOr(node.arguments.at(0)),
+          Option.fromUndefined(node.arguments.at(0)),
         )
         if (
-          Option.exists(module, (name: string): boolean =>
+          module.mapOr(false, (name: string): boolean =>
             TestFileIsolation.fileModules.includes(name),
           )
         )
@@ -518,8 +511,8 @@ export class TestFileIsolation {
         continue
       }
       if (
-        Option.exists(
-          Option.fromUndefinedOr(node.arguments.at(0)),
+        Option.fromUndefined(node.arguments.at(0)).mapOr(
+          false,
           (target: StaticPath['expression']): boolean =>
             TestFileIsolation.sharedSpy(context, target),
         )
@@ -535,10 +528,8 @@ export class TestFileIsolation {
     const scope: Scope.Scope = context.sourceCode.getScope(receiver)
     const prototype: boolean =
       target.type === 'MemberExpression' && getPropertyName(target, scope) === 'prototype'
-    const binding: Option.Option<Scope.Variable> = Option.fromNullishOr(
-      findVariable(scope, receiver),
-    )
-    return Option.exists(binding, (variable: Scope.Variable): boolean =>
+    const binding: Option<Scope.Variable> = Option.fromNullable(findVariable(scope, receiver))
+    return binding.mapOr(false, (variable: Scope.Variable): boolean =>
       variable.defs.some((definition: Scope.Definition): boolean => {
         if (definition.type !== 'ImportBinding') return false
         const module: string = String(definition.parent.source.value)

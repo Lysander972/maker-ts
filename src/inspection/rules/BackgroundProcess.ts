@@ -1,6 +1,6 @@
 import { findVariable, getPropertyName, getStringIfConstant } from '@eslint-community/eslint-utils'
 import { relative, resolve, dirname, win32 } from 'node:path'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import type { Rule, Scope } from 'eslint'
 import { z } from 'zod'
 
@@ -86,10 +86,10 @@ export class BackgroundProcess {
           node: Rule.Node,
         ): void {
           if (node.type === 'CallExpression') {
-            const arg: Option.Option<Parameters<Rule.RuleContext['sourceCode']['getScope']>[0]> =
-              Option.fromUndefinedOr(node.arguments[0])
+            const arg: Option<Parameters<Rule.RuleContext['sourceCode']['getScope']>[0]> =
+              Option.fromUndefined(node.arguments[0])
             if (
-              Option.isSome(arg) &&
+              arg.isSome() &&
               arg.value.type === 'Literal' &&
               ['node:process', 'process'].includes(String(arg.value.value))
             )
@@ -138,7 +138,7 @@ export class BackgroundProcess {
       },
       ImportDeclaration(node: Rule.Node): void {
         if (node.type !== 'ImportDeclaration') return
-        const source: ReturnType<typeof Option.getOrNull<string>> =
+        const source: ReturnType<typeof getStringIfConstant> =
           typeof node.source.value === 'string' ? node.source.value : null
         if (!BackgroundProcess.module(source)) return
         if (BackgroundProcess.typeOnly.safeParse(node).success) return
@@ -160,7 +160,7 @@ export class BackgroundProcess {
       },
       ImportExpression(node: Rule.Node): void {
         if (node.type !== 'ImportExpression') return
-        const source: ReturnType<typeof Option.getOrNull<string>> = BackgroundProcess.value(
+        const source: ReturnType<typeof getStringIfConstant> = BackgroundProcess.value(
           context,
           node.source,
           node,
@@ -208,7 +208,7 @@ export class BackgroundProcess {
     }
   }
 
-  private static module(value: ReturnType<typeof Option.getOrNull<string>>): boolean {
+  private static module(value: ReturnType<typeof getStringIfConstant>): boolean {
     return typeof value === 'string' && BackgroundProcess.modules.has(value)
   }
 
@@ -216,11 +216,11 @@ export class BackgroundProcess {
     context: Rule.RuleContext,
     expression: Parameters<typeof getStringIfConstant>[0],
     node: Parameters<Rule.RuleContext['sourceCode']['getScope']>[0],
-  ): ReturnType<typeof Option.getOrNull<string>> {
+  ): ReturnType<typeof getStringIfConstant> {
     return getStringIfConstant(expression, context.sourceCode.getScope(node))
   }
 
-  private static shell(value: ReturnType<typeof Option.getOrNull<string>>): boolean {
+  private static shell(value: ReturnType<typeof getStringIfConstant>): boolean {
     if (typeof value !== 'string') return false
     const name: string = win32.basename(value).toLowerCase()
     const extension: string = win32.extname(name)
@@ -236,27 +236,21 @@ export class BackgroundProcess {
       context.report({ node: identifier, messageId: 'access' })
       return
     }
-    const call: Option.Option<Parameters<Rule.RuleContext['sourceCode']['getScope']>[0]> =
-      Option.fromUndefinedOr(context.sourceCode.getAncestors(identifier).at(-1))
-    if (
-      Option.isNone(call) ||
-      call.value.type !== 'CallExpression' ||
-      call.value.callee !== identifier
-    ) {
+    const call: Option<Parameters<Rule.RuleContext['sourceCode']['getScope']>[0]> =
+      Option.fromUndefined(context.sourceCode.getAncestors(identifier).at(-1))
+    if (call.isNone() || call.value.type !== 'CallExpression' || call.value.callee !== identifier) {
       context.report({ node: identifier, messageId: 'access' })
       return
     }
-    const executable: ReturnType<
-      typeof Option.fromUndefinedOr<ReturnType<typeof call.value.arguments.at>>
-    > = Option.fromUndefinedOr(call.value.arguments[0])
-    const options: ReturnType<
-      typeof Option.fromUndefinedOr<ReturnType<typeof call.value.arguments.at>>
-    > = Option.fromUndefinedOr(call.value.arguments[2])
+    const executable: Option<NonNullable<ReturnType<typeof call.value.arguments.at>>> =
+      Option.fromUndefined(call.value.arguments[0])
+    const options: Option<NonNullable<ReturnType<typeof call.value.arguments.at>>> =
+      Option.fromUndefined(call.value.arguments[2])
     if (
-      Option.isNone(executable) ||
+      executable.isNone() ||
       executable.value.type === 'SpreadElement' ||
       call.value.arguments[1]?.type !== 'ArrayExpression' ||
-      Option.isNone(options) ||
+      options.isNone() ||
       options.value.type !== 'ObjectExpression' ||
       !BackgroundProcess.hidden(options.value)
     ) {
@@ -287,8 +281,8 @@ export class BackgroundProcess {
       context.sourceCode.getScope(identifier),
       identifier.name,
     )
-    const definition: Option.Option<Scope.Definition> = Option.fromUndefinedOr(variable?.defs[0])
-    if (Option.isNone(definition) || definition.value.type !== 'ImportBinding') return false
+    const definition: Option<Scope.Definition> = Option.fromUndefined(variable?.defs[0])
+    if (definition.isNone() || definition.value.type !== 'ImportBinding') return false
     const binding: Scope.Definition = definition.value
     if (
       binding.node.type !== 'ImportSpecifier' ||

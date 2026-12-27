@@ -1,4 +1,5 @@
-import { Option, Predicate } from 'effect'
+import { LuaProject } from './LuaProject.ts'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { getLuaLibExportToFeatureMap } from 'typescript-to-lua/dist/LuaLib.js'
@@ -48,9 +49,7 @@ export class LuaDirectCalls implements lua.Plugin {
         (file: ts.SourceFile, context: lua.TransformationContext): lua.File => {
           this.methods.clear()
           this.sites.clear()
-          const tree: lua.File = Option.getOrThrow(
-            Option.fromUndefinedOr(context.superTransformNode(file).find(lua.isFile)),
-          )
+          const tree: lua.File = LuaProject.transformFile(file, context)
           if (this.sites.size === 0) return tree
           const used: MethodBinding[] = this.rewrite(tree)
           if (used.length === 0) return tree
@@ -66,10 +65,8 @@ export class LuaDirectCalls implements lua.Plugin {
           const statements: lua.Statement[] = [lua.createVariableDeclarationStatement(locals)]
           for (const statement of tree.statements) {
             statements.push(statement)
-            const batch: Option.Option<MethodBinding[]> = Option.fromUndefinedOr(
-              pending.get(statement),
-            )
-            if (Option.isNone(batch)) continue
+            const batch: Option<MethodBinding[]> = Option.fromUndefined(pending.get(statement))
+            if (batch.isNone()) continue
             for (const binding of batch.value)
               statements.push(
                 lua.createAssignmentStatement(lua.cloneIdentifier(binding.name), binding.slot),
@@ -104,15 +101,12 @@ export class LuaDirectCalls implements lua.Plugin {
       ts.isOptionalChain(node.expression)
     )
       return call
-    const target: Option.Option<CallTarget> = this.flow.target(node.expression)
-    if (Option.isNone(target) || call.name.text !== node.expression.name.text) return call
+    const target: Option<CallTarget> = this.flow.target(node.expression)
+    if (target.isNone() || call.name.text !== node.expression.name.text) return call
     const method: ts.MethodDeclaration = target.value.method
     if (!this.methods.has(method) && method.getSourceFile() !== context.sourceFile)
       this.bindImport(target.value, context)
-    const sites: CallSite[] = Option.getOrElse(
-      Option.fromUndefinedOr(this.sites.get(method)),
-      (): CallSite[] => [],
-    )
+    const sites: CallSite[] = Option.fromUndefined(this.sites.get(method)).getOr([])
     sites.push({ call, node })
     this.sites.set(method, sites)
     return call
@@ -131,8 +125,8 @@ export class LuaDirectCalls implements lua.Plugin {
     const statements: Set<lua.Statement> = new Set(tree.statements)
     for (const [method, sites] of candidates) {
       if (used.length >= budget) break
-      const binding: Option.Option<MethodBinding> = Option.fromUndefinedOr(this.methods.get(method))
-      if (Option.isNone(binding) || !statements.has(binding.value.declaration)) continue
+      const binding: Option<MethodBinding> = Option.fromUndefined(this.methods.get(method))
+      if (binding.isNone() || !statements.has(binding.value.declaration)) continue
       used.push(binding.value)
       for (const { call, node } of sites) {
         const name: lua.Identifier = lua.setNodePosition(
@@ -176,12 +170,14 @@ export class LuaDirectCalls implements lua.Plugin {
 
   private static branch(statement: lua.IfStatement): number {
     const first: number = LuaDirectCalls.locals(statement.ifBlock.statements)
-    if (Predicate.isUndefined(statement.elseBlock)) return first
-    return Math.max(
-      first,
-      lua.isBlock(statement.elseBlock)
-        ? LuaDirectCalls.locals(statement.elseBlock.statements)
-        : LuaDirectCalls.branch(statement.elseBlock),
+    const other: Option<NonNullable<lua.IfStatement['elseBlock']>> = Option.fromUndefined(
+      statement.elseBlock,
+    )
+    return other.mapOr(first, (block: NonNullable<lua.IfStatement['elseBlock']>): number =>
+      Math.max(
+        first,
+        lua.isBlock(block) ? LuaDirectCalls.locals(block.statements) : LuaDirectCalls.branch(block),
+      ),
     )
   }
 
@@ -195,40 +191,29 @@ export class LuaDirectCalls implements lua.Plugin {
       if (
         ts.isMethodDeclaration(method) &&
         ts.isIdentifier(method.name) &&
-        Predicate.isNotUndefined(method.body)
+        Option.fromUndefined(method.body).isSome()
       )
         positions.set(method.getStart(), method)
     }
-    for (const statement of statements) {
-      if (
-        !lua.isAssignmentStatement(statement) ||
-        Predicate.isUndefined(statement.line) ||
-        Predicate.isUndefined(statement.column)
-      )
-        continue
-      const slot: Option.Option<lua.TableIndexExpression> = Option.fromUndefinedOr(
+    for (const statement of statements.filter(lua.isAssignmentStatement)) {
+      const line: Option<number> = Option.fromUndefined(statement.line)
+      const column: Option<number> = Option.fromUndefined(statement.column)
+      if (line.isNone() || column.isNone()) continue
+      const slot: Option<lua.TableIndexExpression> = Option.fromUndefined(
         statement.left.find(lua.isTableIndexExpression),
       )
-      if (Option.isNone(slot) || !lua.isStringLiteral(slot.value.index)) continue
-      const method: Option.Option<ts.MethodDeclaration> = Option.fromUndefinedOr(
+      if (slot.isNone() || !lua.isStringLiteral(slot.value.index)) continue
+      const method: Option<ts.MethodDeclaration> = Option.fromUndefined(
         positions.get(
-          owner.getSourceFile().getPositionOfLineAndCharacter(statement.line, statement.column),
+          owner.getSourceFile().getPositionOfLineAndCharacter(line.value, column.value),
         ),
       )
-      if (Option.isNone(method) || method.value.name.getText() !== slot.value.index.value) continue
-      // 直接绑定后 Lua 能看到函数体。保留声明的标量返回类型，避免将返回值收窄为常量。
-      const result: Option.Option<ts.TypeNode> = Option.fromUndefinedOr(method.value.type)
-      if (
-        Option.isSome(result) &&
-        [
-          ts.SyntaxKind.BooleanKeyword,
-          ts.SyntaxKind.NumberKeyword,
-          ts.SyntaxKind.StringKeyword,
-        ].includes(result.value.kind)
-      )
+      if (method.isNone() || method.value.name.getText() !== slot.value.index.value) continue
+      const result: Option<string> = LuaDirectCalls.returnAnnotation(method.value)
+      if (result.isSome())
         statement.leadingComments = [
-          ...Option.toArray(Option.fromUndefinedOr(statement.leadingComments)).flat(),
-          '-@return ' + result.value.getText(),
+          ...Option.fromUndefined(statement.leadingComments).getOr([]),
+          result.value,
         ]
       this.methods.set(method.value, {
         slot: slot.value,
@@ -238,32 +223,45 @@ export class LuaDirectCalls implements lua.Plugin {
     }
   }
 
+  private static returnAnnotation(method: ts.MethodDeclaration): Option<string> {
+    // 直接绑定后 Lua 能看到函数体。保留声明的标量返回类型，避免将返回值收窄为常量。
+    const result: Option<ts.TypeNode> = Option.fromUndefined(method.type)
+    if (
+      result.isSome() &&
+      [
+        ts.SyntaxKind.BooleanKeyword,
+        ts.SyntaxKind.NumberKeyword,
+        ts.SyntaxKind.StringKeyword,
+      ].includes(result.value.kind)
+    )
+      return Option.Some('-@return ' + result.value.getText())
+    return Option.None()
+  }
+
   private bindImport(target: CallTarget, context: lua.TransformationContext): void {
-    const imported: Option.Option<ts.Expression> = this.flow.imported(target, context.sourceFile)
-    if (Option.isNone(imported)) return
+    const imported: Option<ts.Expression> = this.flow.imported(target, context.sourceFile)
+    if (imported.isNone()) return
     const reference: ts.Expression = imported.value
     const root: ts.Expression = ts.isPropertyAccessExpression(reference)
       ? reference.expression
       : reference
     if (!ts.isIdentifier(root)) return
-    const symbol: Option.Option<ts.Symbol> = Option.fromUndefinedOr(
+    const symbol: Option<ts.Symbol> = Option.fromUndefined(
       context.checker.getSymbolAtLocation(root),
     )
-    if (Option.isNone(symbol) || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return
-    const id: Option.Option<lua.SymbolId> = Option.fromUndefinedOr(
-      context.symbolIdMaps.get(symbol.value),
-    )
-    if (Option.isNone(id)) return
-    const imports: Option.Option<lua.Statement[]> = Option.fromUndefinedOr(
+    if (symbol.isNone() || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return
+    const id: Option<lua.SymbolId> = Option.fromUndefined(context.symbolIdMaps.get(symbol.value))
+    if (id.isNone()) return
+    const imports: Option<lua.Statement[]> = Option.fromUndefined(
       context.scopeStack[0]?.importStatements,
     )
-    if (Option.isNone(imports)) return
+    if (imports.isNone()) return
     for (const statement of imports.value) {
       if (!lua.isVariableDeclarationStatement(statement)) continue
-      const local: Option.Option<lua.Identifier> = Option.fromUndefinedOr(
+      const local: Option<lua.Identifier> = Option.fromUndefined(
         statement.left.find((name: lua.Identifier): boolean => name.symbolId === id.value),
       )
-      if (Option.isNone(local)) continue
+      if (local.isNone()) continue
       // 用 TSTL 已生成的模块局部名，避免重做 require 或再次求值构造器表达式。
       const receiver: lua.Identifier = lua.cloneIdentifier(local.value)
       const owner: lua.Expression = ts.isPropertyAccessExpression(reference)

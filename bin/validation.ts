@@ -90,7 +90,7 @@ function fingerprints(files: ReadonlyMap<string, Uint8Array>, tests: readonly st
  */
 function readArtifacts() {
   const files = new Map<string, Uint8Array>()
-  const config = new MakerConfiguration(process.cwd())
+  const config = MakerConfiguration.load(process.cwd())
   for (const [name, text] of config.documents) files.set('.project/' + name, Buffer.from(text))
   for (const dir of ['scripts', 'built-assets']) {
     const root = resolve(dir)

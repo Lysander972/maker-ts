@@ -10,7 +10,7 @@ import ts from 'typescript'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
@@ -495,7 +495,7 @@ test('type-only edges do not create cycles or pull CLI native dependencies into 
     'inspection/index.ts':
       "import type { Config } from '../cli/run.ts'\nexport interface Index {\n  readonly config: Config\n}\n",
   })
-  assert.deepEqual(await service.check(root, Option.some('src/game.ts')), {
+  assert.deepEqual(await service.check(root, Option.Some('src/game.ts')), {
     files: 4,
     diagnostics: [],
   })
@@ -504,7 +504,7 @@ test('type-only edges do not create cycles or pull CLI native dependencies into 
 test('game entry checks report dependencies reachable from Maker projects', async () => {
   const root = resolve('test/fixtures/maker-projects/node-module-reachable')
   AuthorWorkspace.assertWorkspace(root)
-  const report = await service.check(root, Option.some('src/main.ts'))
+  const report = await service.check(root, Option.Some('src/main.ts'))
   assert.deepEqual(
     report.diagnostics.filter((diagnostic) => diagnostic.rule === 'MK003'),
     [],
@@ -517,7 +517,7 @@ test('cycles, re-exports and Node imports retain the complete path', async (t) =
     'shared.ts': "export * from './cli/run.ts'",
     'cli/run.ts': "import '../shared.ts'\nimport 'node:fs'",
   })
-  const report = await service.check(root, Option.some('src/inspection/main.ts'))
+  const report = await service.check(root, Option.Some('src/inspection/main.ts'))
   const diagnostics = report.diagnostics.filter((d) => d.rule.startsWith('MK'))
   assert.deepEqual(
     diagnostics.map((d) => [d.file, d.rule, d.line, d.column]),
@@ -717,7 +717,7 @@ test('nested scripts trigger the language gate and the preset only checks nullis
 test('missing entry and missing config surface diagnostics', async (t) => {
   const root = CheckProject.create(t, { 'main.ts': 'export const value = 1' })
   assert.equal(
-    (await service.check(root, Option.some('src/missing.ts'))).diagnostics.find(
+    (await service.check(root, Option.Some('src/missing.ts'))).diagnostics.find(
       (d) => d.rule === 'MK004',
     )?.rule,
     'MK004',
@@ -780,6 +780,8 @@ class ExceptionProbe {
   public fail(): void { throw new DomainError('failure') }
   @throws(DomainError)
   public declared(): void { throw new DomainError('declared') }
+  @throws(DomainError)
+  public redundant(): void {}
   public run(): void {
     throw new TypeError('failure')
   }
@@ -809,7 +811,7 @@ assert.equal(text, text)
           d.rule === 'static-oop/checked-exceptions' || d.rule === 'static-oop/no-redundant-throws',
       )
       .map((d) => d.message),
-    ['缺少覆盖 DomainError 的 @throws 装饰器声明。'],
+    ['缺少覆盖 DomainError 的 @throws 装饰器声明。', '多余的 @throws 声明 DomainError。'],
   )
   for (const rule of [
     'static-oop/named-errors',
@@ -838,7 +840,7 @@ test('a TSX page keeps the declaration checks on its members and other functions
     t,
     {
       'screen.tsx': [
-        'export default function Page() { return <Panel /> }',
+        'export default function Page() { const unused = 1; return <Panel /> }',
         'export interface Props { value?: number }',
         'function extra(): void {}',
       ].join('\n'),
@@ -848,6 +850,11 @@ test('a TSX page keeps the declaration checks on its members and other functions
   const { diagnostics } = await service.check(root)
   const lines = diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.line)
   assert.deepEqual([...new Set(lines)], [2, 3])
+  for (const rule of ['explicit-function-return-type', 'typedef', 'no-unused-vars'])
+    assert.ok(
+      diagnostics.some((d) => d.line === 1 && d.rule === '@typescript-eslint/' + rule),
+      rule,
+    )
 })
 
 /**

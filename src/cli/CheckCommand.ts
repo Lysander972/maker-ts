@@ -1,4 +1,4 @@
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import { relative, resolve } from 'node:path'
 import { z } from 'zod'
 import { CommandArguments } from './CommandArguments.ts'
@@ -45,8 +45,8 @@ export class CheckCommand {
     const report: CheckResult = await this.service.check(
       root,
       entry === ''
-        ? Option.none()
-        : Option.some(relative(root, resolve(root, entry)).replaceAll('\\', '/')),
+        ? Option.None()
+        : Option.Some(relative(root, resolve(root, entry)).replaceAll('\\', '/')),
     )
     if (values.json) console.log(JSON.stringify(report))
     else {

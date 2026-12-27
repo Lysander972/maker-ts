@@ -1,5 +1,5 @@
 import { unionConstituents } from 'ts-api-utils'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import type { Rule } from 'eslint'
 import { StaticExemptionTag } from './TypeScriptSource.ts'
@@ -46,15 +46,12 @@ export class ServiceConstruction {
       if (ts.isNewExpression(node)) {
         const types: readonly ts.Type[] = unionConstituents(checker.getTypeAtLocation(node))
         for (const type of types) {
-          const declaration: Option.Option<ts.Declaration> = Option.fromUndefinedOr(
+          const declaration: Option<ts.Declaration> = Option.fromUndefined(
             type.getSymbol()?.valueDeclaration,
           )
-          if (Option.isNone(declaration) || !ts.isClassDeclaration(declaration.value)) continue
-          const violation: Option.Option<string> = ServiceConstruction.violation(
-            declaration.value,
-            node,
-          )
-          if (Option.isSome(violation)) {
+          if (declaration.isNone() || !ts.isClassDeclaration(declaration.value)) continue
+          const violation: Option<string> = ServiceConstruction.violation(declaration.value, node)
+          if (violation.isSome()) {
             const position: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
               node.getStart(source),
             )
@@ -76,30 +73,27 @@ export class ServiceConstruction {
   private static violation(
     declaration: ts.ClassDeclaration,
     node: ts.NewExpression,
-  ): Option.Option<string> {
-    const name: string = Option.getOrElse(
-      Option.fromUndefinedOr(declaration.name?.text),
-      (): string => '<anonymous class>',
-    )
-    const factory: Option.Option<ts.JSDocTag> = Option.fromUndefinedOr(
+  ): Option<string> {
+    const name: string = Option.fromUndefined(declaration.name?.text).getOr('<anonymous class>')
+    const factory: Option<ts.JSDocTag> = Option.fromUndefined(
       ts
         .getJSDocTags(declaration)
         .find((tag: ts.JSDocTag): boolean => tag.tagName.text === ServiceConstruction.factoryTag),
     )
-    if (Option.isSome(factory)) {
-      const owner: Option.Option<string> = Option.fromUndefinedOr(
+    if (factory.isSome()) {
+      const owner: Option<string> = Option.fromUndefined(
         ts.getTextOfJSDocComment(factory.value.comment),
       )
-      if (Option.isSome(owner) && ServiceConstruction.insideFactory(node, owner.value))
-        return Option.none()
-      return Option.some(
+      if (owner.isSome() && ServiceConstruction.insideFactory(node, owner.value))
+        return Option.None()
+      return Option.Some(
         name +
           ' may only be constructed in its registered factory ' +
-          (Option.isSome(owner) ? owner.value : '<unknown>'),
+          (owner.isSome() ? owner.value : '<unknown>'),
       )
     }
     const staticOnly: boolean =
-      Option.isNone(Option.fromUndefinedOr(declaration.heritageClauses)) &&
+      Option.fromUndefined(declaration.heritageClauses).isNone() &&
       declaration.members.some(
         (member: ts.ClassElement): boolean => !ts.isConstructorDeclaration(member),
       ) &&
@@ -110,15 +104,13 @@ export class ServiceConstruction {
             (ts.getCombinedModifierFlags(member) & ts.ModifierFlags.Static) !== 0,
       )
     return staticOnly
-      ? Option.some(name + ' contains only static members and cannot be instantiated')
-      : Option.none()
+      ? Option.Some(name + ' contains only static members and cannot be instantiated')
+      : Option.None()
   }
 
   private static emptyConstructor(member: ts.ConstructorDeclaration): boolean {
-    const body: Option.Option<ts.Block> = Option.fromUndefinedOr(member.body)
-    return (
-      member.parameters.length === 0 && Option.isSome(body) && body.value.statements.length === 0
-    )
+    const body: Option<ts.Block> = Option.fromUndefined(member.body)
+    return member.parameters.length === 0 && body.isSome() && body.value.statements.length === 0
   }
 
   private static insideFactory(node: ts.NewExpression, owner: string): boolean {

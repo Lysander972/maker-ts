@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { Option } from 'effect'
+import { Option } from '@bloodyowl/boxed'
 export enum StaticExemptionTag {
   Format = 'format-exempt',
   Passthrough = 'passthrough-exempt',
@@ -16,12 +16,10 @@ export class TypeScriptSource {
   }
 
   public static namedImports(statement: ts.ImportDeclaration): readonly ts.ImportSpecifier[] {
-    const bindings: Option.Option<ts.NamedImportBindings> = Option.fromUndefinedOr(
+    const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
       statement.importClause?.namedBindings,
     )
-    return Option.isSome(bindings) && ts.isNamedImports(bindings.value)
-      ? bindings.value.elements
-      : []
+    return bindings.isSome() && ts.isNamedImports(bindings.value) ? bindings.value.elements : []
   }
 
   /**
