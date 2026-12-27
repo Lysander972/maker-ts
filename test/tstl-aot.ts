@@ -24,15 +24,9 @@ import { tstlCases } from './tstl-cases.ts'
 function verifyDispatch(file: string, direct: string[], dynamic: string[]) {
   if (file.startsWith('types_recursive_')) {
     const levels = Number(file.split('_')[2])
-    const mode = file.split('_')[3]!
-    const unique = mode === 'same' || mode === 'shared'
-    const score = unique || mode === 'write'
-    for (const [name, bound] of [
-      ['read', unique],
-      ['score', score],
-    ] as const) {
-      assert.equal(direct.filter((key) => key === name).length, bound ? levels : 0, file)
-      assert.equal(dynamic.filter((key) => key === name).length, bound ? 0 : levels, file)
+    for (const key of ['read', 'score']) {
+      assert.equal(direct.includes(key), false, file)
+      assert.equal(dynamic.filter((name) => name === key).length, levels, file)
     }
   }
   if (file.startsWith('wide_')) {
@@ -157,6 +151,7 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       indirect: 21,
       forward: 108,
       recursive: 90,
+      capture: 36,
       self: 72,
       wide: 6,
       array: 112,
@@ -252,34 +247,36 @@ export class Game {
     assert.ok(contents.includes('____direct_calc_'), path)
     assert.ok(contents.includes('____direct_score_'), path)
     assert.ok(contents.includes('(item, n)'), path)
-    assert.ok(contents.includes('(kind, n)'), path)
-    assert.ok(!contents.includes('other:calc(4)'), path)
+    assert.ok(contents.includes('item:calc(n)'), path)
+    assert.ok(contents.includes('kind:score(n)'), path)
+    assert.ok(contents.includes('other:calc(4)'), path)
   }
   const indirect = optimized.files.filter((file) => basename(file.path).startsWith('indirect_'))
   assert.equal(indirect.length, 21)
   for (const { path, contents } of indirect) {
-    const local =
-      basename(path).startsWith('indirect_parameter_') ||
-      basename(path).startsWith('indirect_closure_')
+    const local = basename(path).startsWith('indirect_closure_')
     assert.equal(contents.includes('____direct_calc_'), local, path)
   }
   const forwarded = optimized.files.filter((file) => basename(file.path).startsWith('forward_'))
   assert.equal(forwarded.length, 108)
   for (const { path, contents } of forwarded) {
-    const mode = basename(path).split('_')[3]
-    assert.equal(contents.includes('item:read(n)'), mode !== 'shared', path + '\n' + contents)
-    if (mode === 'shared') {
-      assert.ok(contents.includes('____direct_read_'), path)
-      assert.ok(contents.includes('____direct_score_'), path + '\n' + contents)
-      assert.ok(!contents.includes('cls:score(n)'), path)
-    } else if (mode === 'write') assert.ok(contents.includes('first:read(1)'), path)
-    else assert.ok(contents.includes('cls:score(n)'), path)
+    assert.ok(contents.includes('item:read(n)'), path)
+    assert.ok(contents.includes('cls:score(n)'), path)
+    assert.ok(contents.includes('first:read(1)'), path)
   }
   const recursive = optimized.files.filter((file) =>
     basename(file.path).startsWith('types_recursive_'),
   )
   assert.equal(recursive.length, counts.recursive!.length)
   // 逐层结构断言与宽类预算检查共用 luaBytes 解析出的调用节点。
+  const captures = optimized.files.filter((file) => basename(file.path).startsWith('capture_'))
+  assert.equal(captures.length, counts.capture!.length)
+  for (const { path, contents } of captures) {
+    assert.ok(contents.includes('____direct_read_'), path)
+    assert.ok(contents.includes('____direct_score_'), path)
+    assert.ok(contents.includes('item:read(n)'), path)
+    assert.ok(contents.includes('cls:score(n)'), path)
+  }
   const self = optimized.files.filter((file) => basename(file.path).startsWith('self_'))
   assert.equal(self.length, counts.self!.length)
   for (const { path, contents } of self) {

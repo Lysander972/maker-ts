@@ -3,6 +3,7 @@ import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { getLuaLibExportToFeatureMap } from 'typescript-to-lua/dist/LuaLib.js'
 import { ReceiverFlow, type CallTarget } from './ReceiverFlow.ts'
+import type { LuaClassRanges } from './LuaClassRanges.ts'
 
 interface CallSite {
   readonly call: lua.MethodCallExpression
@@ -24,8 +25,12 @@ export class LuaDirectCalls implements lua.Plugin {
   private readonly sites: Map<ts.MethodDeclaration, CallSite[]> = new Map()
   private readonly flow: ReceiverFlow
 
-  public constructor(checker: ts.TypeChecker, scripts: readonly ts.SourceFile[]) {
-    this.flow = new ReceiverFlow(checker, scripts)
+  public constructor(
+    checker: ts.TypeChecker,
+    scripts: readonly ts.SourceFile[],
+    ranges: LuaClassRanges,
+  ) {
+    this.flow = new ReceiverFlow(checker, scripts, ranges)
   }
 
   public beforeTransform(

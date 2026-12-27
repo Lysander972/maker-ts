@@ -380,6 +380,45 @@ export function run(): string {
   }
 }
 
+function* capturedCalls(): Generator<TstlCase> {
+  for (const input of [-3, 0, 6]) {
+    for (const repeat of [1, 2, 4]) {
+      for (const instance of [false, true]) {
+        for (const statics of [false, true]) {
+          const id = `capture_${input < 0 ? 'minus' : input}_${repeat}_${Number(instance)}_${Number(statics)}`
+          yield {
+            id,
+            dependency: `export class Root {
+  value = 2
+  static factor = 3
+  read(n:number):number { this.value += n; return this.value }
+  static score(n:number):number { return this.factor * n }
+}
+export class Leaf extends Root {
+  static override factor = 5
+  ${instance ? 'override read(n:number):number { return super.read(n) - 7 }' : ''}
+  ${statics ? 'static override score(n:number):number { return super.score(n) + 9 }' : ''}
+}`,
+            source: `import { Leaf, type Root } from './types_${id}.js'
+const Kind = Leaf
+class Other extends Leaf {}
+function forwarded(item: Root, cls:typeof Root, n:number):number {
+  return item.read(n) + cls.score(n)
+}
+export function run():string {
+  const captured: Root = new Kind()
+  const read = (n:number):number => captured.read(n) + Kind.score(n)
+  const values:number[] = []
+  ${Array.from({ length: repeat }, (_, i) => `values.push(read(${input + i}),forwarded(new Other(), Other, ${input + i}))`).join('\n  ')}
+  return values.join(',')
+}`,
+          }
+        }
+      }
+    }
+  }
+}
+
 function* selfCalls(): Generator<TstlCase> {
   for (const depth of [1, 3, 6]) {
     for (const mode of [
@@ -582,6 +621,7 @@ export function* tstlCases(): Generator<TstlCase> {
   yield* indirectCalls()
   yield* forwardedCalls()
   yield* recursiveCalls()
+  yield* capturedCalls()
   yield* selfCalls()
   yield* wideCalls()
   yield* arrays()

@@ -15,6 +15,7 @@ import {
   Transpiler,
   type CompilerOptions,
   type EmitResult,
+  type Plugin,
 } from 'typescript-to-lua'
 
 export interface LuaOutputFile {
@@ -135,12 +136,29 @@ export class TypeScriptToLuaCompiler {
     }
     return { program, options, host, errors, scripts }
   }
+  private static plugins(
+    compilation: Compilation,
+    project: AuthorProject,
+    resources: StaticResources,
+    runtime: LuaRuntime,
+  ): Plugin[] {
+    const checker: ts.TypeChecker = compilation.program.getTypeChecker()
+    const dispatch: LuaDispatch = new LuaDispatch(checker, compilation.scripts)
+    return [
+      new LuaDirectCalls(checker, compilation.scripts, dispatch.ranges),
+      new LuaAnnotations(checker),
+      dispatch,
+      new LuaProject(project, resources, compilation.host),
+      runtime,
+    ]
+  }
+
   public emit(
     compilation: Compilation,
     project: AuthorProject,
     resources: StaticResources,
   ): TypeScriptToLuaResult {
-    const { program, host, errors, scripts }: Compilation = compilation
+    const { program, errors, scripts }: Compilation = compilation
     const files: LuaOutputFile[] = []
     const sourceMaps: Map<string, string> = new Map()
     const independent: ts.Diagnostic[] = []
@@ -151,13 +169,7 @@ export class TypeScriptToLuaCompiler {
         : this.transpiler.emit({
             program,
             sourceFiles: scripts,
-            plugins: [
-              new LuaDirectCalls(program.getTypeChecker(), scripts),
-              new LuaAnnotations(program.getTypeChecker()),
-              new LuaDispatch(program.getTypeChecker(), scripts),
-              new LuaProject(project, resources, host),
-              runtime,
-            ],
+            plugins: TypeScriptToLuaCompiler.plugins(compilation, project, resources, runtime),
             writeFile: (
               ...[path, contents, , , sources]: Parameters<ts.WriteFileCallback>
             ): void => {

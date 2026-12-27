@@ -19,12 +19,23 @@ export class LuaClassRanges {
     )
   }
   private readonly ranges: Map<ts.Node, ClassRange> = new Map()
+  private readonly children: Map<ts.Declaration, ts.ClassDeclaration[]> = new Map()
+
+  public descendants(root: ts.ClassDeclaration): ReadonlySet<ts.ClassDeclaration> {
+    const result: Set<ts.ClassDeclaration> = new Set([root])
+    for (const owner of result) {
+      const children: Option.Option<ts.ClassDeclaration[]> = Option.fromUndefinedOr(
+        this.children.get(owner),
+      )
+      if (Option.isSome(children)) for (const child of children.value) result.add(child)
+    }
+    return result
+  }
 
   public constructor(checker: ts.TypeChecker, scripts: readonly ts.SourceFile[]) {
     const classes: ts.ClassDeclaration[] = scripts.flatMap(
       (file: ts.SourceFile): ts.ClassDeclaration[] => file.statements.filter(ts.isClassDeclaration),
     )
-    const children: Map<ts.Declaration, ts.ClassDeclaration[]> = new Map()
     const roots: ts.ClassDeclaration[] = []
     for (const node of classes) {
       const parent: Option.Option<ts.ExpressionWithTypeArguments> = LuaClassRanges.base(node)
@@ -37,22 +48,22 @@ export class LuaClassRanges {
       )
       if (Option.isNone(base)) continue
       const list: Option.Option<ts.ClassDeclaration[]> = Option.fromUndefinedOr(
-        children.get(base.value),
+        this.children.get(base.value),
       )
       if (Option.isSome(list)) list.value.push(node)
-      else children.set(base.value, [node])
+      else this.children.set(base.value, [node])
     }
-    if (children.size === 0 || !scripts.some(LuaClassRanges.hasTypeTest)) return
+    if (this.children.size === 0 || !scripts.some(LuaClassRanges.hasTypeTest)) return
     let next: number = 1
     const numberClass: (node: ts.ClassDeclaration) => void = (node: ts.ClassDeclaration): void => {
       const first: number = next++
       const derived: Option.Option<ts.ClassDeclaration[]> = Option.fromUndefinedOr(
-        children.get(node),
+        this.children.get(node),
       )
       if (Option.isSome(derived)) for (const child of derived.value) numberClass(child)
       this.ranges.set(node, { first, last: next - 1 })
     }
-    for (const root of roots) if (children.has(root)) numberClass(root)
+    for (const root of roots) if (this.children.has(root)) numberClass(root)
   }
 
   private static hasTypeTest(this: void, node: ts.Node): boolean {
