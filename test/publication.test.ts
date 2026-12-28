@@ -471,6 +471,7 @@ test('the site manifest lists the four example games and their sources', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
     'docs/index.html',
+    'docs/aot.md',
     'docs/games.html',
     'docs/theme.css',
     'docs/maker-ts.svg',
@@ -554,9 +555,9 @@ test('the research section dates the study and model and labels the relative Pas
 /**
  * @need verification: verification-public-site
  */
-test('both chapter menus end with the asset optimization chapter', () => {
+test('both chapter menus follow the stories from checkout through AOT and asset optimization', () => {
   const html = readFileSync('docs/index.html', 'utf8')
-  const chapters = ['binding', 'store', 'benefits', 'research', 'extensions']
+  const chapters = ['binding', 'store', 'benefits', 'research', 'aot', 'extensions']
   const menus = html
     .split('<nav ')
     .slice(1)
@@ -591,6 +592,56 @@ test('both chapter menus end with the asset optimization chapter', () => {
     '纹理格式',
   ])
     assert.ok(last.includes(label), label)
+})
+
+/**
+ * @need verification: verification-public-site
+ */
+test('the README and Pages match the AOT report and inheritance benchmark', () => {
+  const guide = publicReadme(readFileSync('README.md', 'utf8')).replaceAll('**', '')
+  const report = readFileSync('docs/aot.md', 'utf8')
+  assert.ok(guide.includes('https://lysander972.github.io/maker-ts/#aot'))
+  const section = readFileSync('docs/index.html', 'utf8')
+    .split('id="aot">')[1]!
+    .split('</section>')[0]!
+  for (const link of [
+    'https://github.com/Lysander972/maker-ts/blob/main/docs/aot.md',
+    'https://github.com/Lysander972/maker-ts/blob/main/test/author-flow.test.ts',
+  ]) {
+    assert.ok(guide.includes(link), link)
+    assert.ok(section.includes(link), link)
+  }
+  const stock = 44
+  const optimized = 25
+  for (const label of [
+    '1,022',
+    '4,019',
+    '1,501',
+    '1,003',
+    '848',
+    'table.move',
+    '26.7%',
+    '3.5%',
+    'Maker Web Runtime',
+    '8 层',
+    '50 万次',
+    '6 轮',
+    '耗时中位数',
+    '约 ' + Math.round(((stock - optimized) / stock) * 100) + '%',
+  ]) {
+    assert.ok(report.includes(label), label)
+    assert.ok(guide.includes(label), label)
+    assert.ok(section.includes(label), label)
+  }
+  for (const [name, ms] of [
+    ['原版 TSTL 1.37.5', stock],
+    ['maker-ts 0.1.18', optimized],
+  ] as const) {
+    assert.ok(report.includes(name) && report.includes(ms + ' ms'))
+    assert.ok(guide.includes(name) && guide.includes(ms + ' ms'))
+    const row = section.split('<dt>' + name + '</dt>')[1]!.split('</dd>')[0]!
+    assert.ok(row.includes('<dd style="--ms: ' + ms + '">' + ms + ' ms'))
+  }
 })
 
 /**

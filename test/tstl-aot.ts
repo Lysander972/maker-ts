@@ -46,6 +46,7 @@ function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
   let assignments = 0
   let directCalls = 0
   let methodCalls = 0
+  let typeTests = 0
   let constantRanges = 0
   const callsByFamily = new Map<string, { direct: number; dynamic: number }>()
   for (const { path, contents } of files) {
@@ -74,7 +75,10 @@ function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
           const key = node.base.name.slice('____direct_'.length)
           direct.push(key.slice(0, key.lastIndexOf('_')))
         }
-        if (node.base.name === '__TS__InstanceOf' && node.arguments.length === 4) constantRanges++
+        if (node.base.name === '__TS__InstanceOf') {
+          typeTests++
+          if (node.arguments.length === 4) constantRanges++
+        }
       },
     })
     if (optimized) verifyDispatch(file, direct, dynamic)
@@ -115,6 +119,7 @@ function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
     assignments,
     directCalls,
     methodCalls,
+    typeTests,
     constantRanges,
     callsByFamily: Object.fromEntries(callsByFamily),
     other: total - library - comments - copies,
@@ -374,5 +379,6 @@ export class Game {
   assert.equal(before.constantRanges, 0)
   assert.ok(after.directCalls >= 48 * 3)
   assert.equal(after.directCalls, before.methodCalls - after.methodCalls)
+  assert.equal(after.typeTests, before.typeTests)
   assert.ok(after.constantRanges > 0)
 })

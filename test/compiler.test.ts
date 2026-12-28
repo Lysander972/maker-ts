@@ -153,6 +153,34 @@ export class Game {
 })
 
 /**
+ * @need verification: verification-public-site
+ * @need verification: verification-aot-class-calls
+ */
+test('Pages 的背包定价示例保留赠品重写并直接调用普通背包的定价方法', (t) => {
+  const section = readFileSync('docs/index.html', 'utf8')
+    .split('id="aot">')[1]!
+    .split('</section>')[0]!
+  const blocks = section
+    .split('<pre><code>')
+    .slice(1)
+    .map((block) => block.split('</code>')[0]!)
+  const root = mkdtempSync(join(tmpdir(), 'maker-page-aot-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'main.ts'),
+    blocks[0] + '\nexport class Game { static start() { return [normal, gift, isBag] } }',
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const lua = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
+  for (const line of blocks[1]!.split('\n')) {
+    const code = line.trim()
+    if (code && !code.startsWith('<span')) assert.ok(lua.includes(code), code)
+  }
+})
+
+/**
  * @need verification: verification-aot-class-calls
  */
 test('跨模块具名类的实例和静态调用消除方法查表', (t) => {

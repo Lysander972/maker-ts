@@ -16,6 +16,7 @@ export function publicReadme(source: string): string {
  */
 export const assets = [
   'docs/index.html',
+  'docs/aot.md',
   'docs/theme.css',
   'docs/maker-ts.svg',
   'docs/gpl-3.0.txt',

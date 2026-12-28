@@ -110,7 +110,7 @@
         margin-left: auto;
         white-space: nowrap;
       }
-      @media (max-width: 900px) {
+      @media (max-width: 1220px) {
         header {
           flex-wrap: wrap;
         }
@@ -241,7 +241,7 @@
         padding: 2px 5px;
         border-radius: 4px;
       }
-      @media (max-width: 1119px), (max-height: 480px) {
+      @media (max-width: 1119px), (max-height: 560px) {
         html {
           scroll-padding-bottom: 90px;
         }
@@ -266,7 +266,7 @@
         .index-links {
           flex: 1;
           max-width: 720px;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(6, minmax(0, 1fr));
           gap: 2px;
           margin: 0;
           padding: 0;
@@ -491,6 +491,15 @@
         color: var(--blue);
       }
       @media (max-width: 520px) {
+        .index-links {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        html {
+          scroll-padding-bottom: calc(110px + env(safe-area-inset-bottom));
+        }
+        body {
+          padding-bottom: calc(110px + env(safe-area-inset-bottom));
+        }
         .index-links span {
           display: none;
         }
@@ -876,6 +885,34 @@
       .story .compare pre code {
         font-size: clamp(12px, 1.15vw, 14px);
       }
+      .timings {
+        display: grid;
+        grid-template-columns: max-content 1fr max-content;
+        gap: 12px 16px;
+        align-items: center;
+        margin: 22px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .timings dt {
+        font-weight: 600;
+      }
+      .timings dd {
+        display: grid;
+        grid-column: 2 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
+        text-align: right;
+        margin: 0;
+      }
+      .timings dd::before {
+        content: '';
+        width: calc(100% * var(--ms) / 44);
+        height: 16px;
+        background: var(--muted);
+      }
+      .timings dd:last-child::before {
+        background: var(--blue);
+      }
       .story figure code {
         overflow-wrap: anywhere;
       }
@@ -1024,6 +1061,7 @@
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
         <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
+        <a href="#aot"><span>静态约束</span>AOT 优化</a>
         <a href="#extensions"><span>更多的扩展</span>资源优化</a>
       </nav>
       <div class="site-links">
@@ -1058,6 +1096,7 @@
         <a href="#store"><span>复杂案例</span>混合支付</a>
         <a href="#benefits"><span>TS 的好处</span>减少遗漏</a>
         <a href="#research"><span>高资源语言</span>TS 与 Lua</a>
+        <a href="#aot"><span>静态约束</span>AOT 优化</a>
         <a href="#extensions"><span>更多的扩展</span>资源优化</a>
       </div>
       <a class="step" id="previous" aria-label="上一章" href="#top">↑<span> 上一章</span></a>
@@ -2051,6 +2090,162 @@ Shop.__index = Shop
             回到商店。少写一个括号，语法检查会报错。把 <code>purchase</code> 拼成
             <code>purchsae</code>，类型检查能找到未声明的名字。把余额判断里的 <code>&lt;</code> 改成
             <code>&lt;=</code>，得让恰好有 20 金币和 1 张券的玩家买一次，才能发现误判。
+          </p>
+        </div>
+      </section>
+      <section class="story" id="aot">
+        <div class="chapter-title"><span>静态约束</span>AOT 优化</div>
+        <div class="reading">
+          <h2>每次刷新商店，都要沿着继承链找价格吗？</h2>
+          <p>
+            普通背包沿用商品的定价，卖 30 金币。赠品背包重写了 <code>price()</code>，免费领取。
+            同一句 <code>bag.price()</code>，什么时候能在编译时确定要调用哪个方法？
+          </p>
+          <p>
+            子类可以在声明里重写方法。运行时再给 <code>Item.prototype.price</code> 赋值，
+            <code>check</code> 和 <code>build</code> 都会报
+            <code>static-oop/no-reflection</code
+            >。继承关系和方法固定下来，编译器就能提前完成一部分查找，把结果写进 Lua。这就是
+            <strong>AOT 优化</strong>。
+          </p>
+        </div>
+        <div class="compare">
+          <figure>
+            <figcaption>TypeScript · 普通背包与赠品背包</figcaption>
+            <pre><code>class Item {
+  coins = 30
+  price(): number { return this.coins }
+}
+class Bag extends Item {}
+class GiftBag extends Bag {
+  price(): number { return 0 }
+}
+
+function quote(bag: Bag): number {
+  return bag.price()
+}
+const bag = new Bag()
+const normal = bag.price()
+const gift = quote(new GiftBag())
+const isBag = bag instanceof Bag</code></pre>
+          </figure>
+          <figure>
+            <figcaption>Lua 编译产物 · 节选</figcaption>
+            <pre><code><span class="key">-- 绑定商品的定价方法</span>
+____direct_price_0 = Item.prototype.price
+
+<span class="key">-- 普通背包继承这个方法</span>
+Bag.prototype.price = Item.prototype.price
+
+<span class="key">-- quote 按传入的背包选择方法</span>
+local function quote(_self, bag)
+    return bag:price()
+end
+
+<span class="key">-- 已知是普通背包，直接调用</span>
+local normal = ____direct_price_0(bag)
+
+<span class="key">-- 用编号区间判断背包类型</span>
+local isBag = __TS__InstanceOf(bag, Bag, 2, 3)</code></pre>
+          </figure>
+        </div>
+        <div class="reading">
+          <h3>编译器能省去哪两次查找？</h3>
+          <p>
+            <strong>类初始化时，保存继承的方法引用。</strong>
+            原版 TypeScriptToLua（TSTL）生成的 Lua 在背包原型上找不到
+            <code>price</code> 时，会继续查找父类。maker-ts 在初始化
+            <code>Bag</code> 时就把方法引用存到背包原型上。以后按对象查找方法时，查到这里就够了。
+          </p>
+          <p>
+            <strong>调用目标唯一时，连方法名也不用查。</strong>
+            计算 <code>normal</code> 时，编译器知道 <code>bag</code> 来自
+            <code>new Bag()</code>。生成的 Lua 直接调用已绑定的函数，把这个背包作为
+            <code>this</code> 传入，读出 30 金币。实例方法和静态方法都可以这样优化。
+          </p>
+          <p>
+            <code>quote</code> 的参数也写着 <code>Bag</code>，但它可以接收子类。这里保留
+            <code>bag:price()</code>，所以传入 <code>GiftBag</code> 时，<code>gift</code> 的值是 0。
+          </p>
+          <h3>赠品也算背包，怎样快速判断？</h3>
+          <p>
+            对可以在编译时确定的顶层类树，maker-ts
+            给每个类编号，让一个类和它的所有子类占据连续区间。例子里商品是 1，普通背包是
+            2，赠品背包是 3。判断 <code>instanceof Bag</code> 时，只要看对象的类编号是否落在
+            <strong>2 到 3</strong> 之间，就能同时认出两种背包。
+          </p>
+          <h3>一次补货上百件，数组还要逐个复制吗？</h3>
+          <p>
+            商店用 <code>stock.push(...incoming)</code> 把整批新品追加到库存时，生成的运行库用 Lua
+            5.4 的 <code>table.move</code> 一次搬移整段元素。用
+            <code>unshift</code> 把新品放在最前面，先把原有商品整体后移，再填入新品。<code
+              >concat</code
+            >
+            拼接多个货架时也按数组分段复制。
+          </p>
+          <h3>这些优化覆盖了多少代码？</h3>
+          <p>
+            1,022 个生成程序分别在 Node 和 Maker Web Runtime 中运行。三组 Lua 与 Node
+            的结果逐项一致。 下表按编译产物中的代码位置计数，循环执行多次也只算一处。
+          </p>
+          <table class="ledger cases">
+            <caption>
+              maker-ts 0.1.18 的编译结果
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">优化项</th>
+                <th scope="col">覆盖比例</th>
+                <th scope="col">代码位置</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>省去重复的原型赋值</td>
+                <td>66.1%</td>
+                <td>8,030 / 12,153</td>
+              </tr>
+              <tr>
+                <td>按方法名查找改为直接调用</td>
+                <td>37.3%</td>
+                <td>1,501 / 4,019</td>
+              </tr>
+              <tr>
+                <td><code>instanceof</code> 写入区间常量</td>
+                <td>84.5%</td>
+                <td>848 / 1,003</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            第一行对比为所有派生类展开继承赋值的中间对照组。跳过只用于继承的中间类后，原型赋值还剩
+            4,123 处。完整 Lua 比中间对照组小 3.5%。与靠原型链查找的原版 TSTL 相比，计入方法引用、
+            类型注解等变化后，产物大了 26.7%。
+          </p>
+          <p>
+            直接调用的比例随样本变化。去掉专门测试大量方法的 6 个程序，比例从 37.3% 变为 14.1%。
+            <a href="https://github.com/Lysander972/maker-ts/blob/main/docs/aot.md"
+              >查看 AOT 优化程度报告</a
+            >，按场景核对静态约束、调用点分布、产物大小和复现步骤。
+          </p>
+          <h3>继承 8 层，调用 50 万次要多久？</h3>
+          <p>
+            <a href="https://github.com/Lysander972/maker-ts/blob/main/test/author-flow.test.ts"
+              >继承方法调用实测</a
+            >
+            用同一份 TypeScript 生成两份 Lua，在 Maker Web Runtime 中预热后交替运行 6 轮。
+            计时函数和 <code>quote</code> 一样，通过参数接收对象。每轮执行 50 万次
+            <code>item.read()</code>，核对总和为 50 万，再比较耗时中位数。
+          </p>
+          <dl class="timings" aria-label="每轮调用耗时中位数，越短越快">
+            <dt>原版 TSTL 1.37.5</dt>
+            <dd style="--ms: 44">44 ms</dd>
+            <dt>maker-ts 0.1.18</dt>
+            <dd style="--ms: 25">25 ms</dd>
+          </dl>
+          <p class="takeaway">
+            把继承的方法引用存到子类原型上，这段循环的耗时减少了<strong>约 43%</strong>。
+            整款游戏能节省多少时间，取决于这类调用占了多少运行时间。
           </p>
         </div>
       </section>

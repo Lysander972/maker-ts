@@ -345,6 +345,8 @@ Maker 检查器命名与代码归属
 
    精简版 README 说明 TSTL 转译、生成注解及静态约束支持的 AOT 优化，附原版 TSTL 与本工具编译产物的运行时对照数据。说明需求追踪和架构检查、默认严格程度、可选设置及过度治理的时间成本。
 
+   独立文档报告静态约束下各项 AOT 优化的实现程度。README 和 GitHub Pages 同步反映报告结论，提供报告入口。
+
    README 和 Pages 的合规说明标明上游 Maker CLI 依赖、来源、版本、版权和 MIT 许可。说明出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时，并给出安装命令。Pages 各页在页面最底部展示相同内容，随页面滚动。
 
    README、Pages 和 npm CLI 发行包还应随附核心依赖 TypeScriptToLua 的 MIT 许可原文。
@@ -363,7 +365,7 @@ Maker 检查器命名与代码归属
 
    案例代码应提供理解调用和运行结果所需的上下文。通过更复杂的改动，比较 AI 直接编写的 TypeScript 和原生 Lua，验证自定义类型、类型推导与面向对象设计能否减少代码量和认知复杂度。不得用编译后的 Lua 替代手写 Lua 作为开发成本对照。
 
-   正文依次讲述简单案例、复杂案例、使用 TypeScript 的好处和选用高资源语言的原因，最后以“更多的扩展”介绍编译输出 Maker Lua 工作区时的未引用资源裁剪和图片压缩，说明包体与运行时内存收益。导航区分章节层级与主题，页面一侧提供便于上下切换章节的索引。
+   正文依次讲述简单案例、复杂案例、使用 TypeScript 的好处和选用高资源语言的原因。用独立章节展示静态约束下的 AOT 优化。最后以“更多的扩展”介绍编译输出 Maker Lua 工作区时的未引用资源裁剪和图片压缩，说明包体与运行时内存收益。导航区分章节层级与主题，页面一侧提供便于上下切换章节的索引。
 
 .. interpretation:: 单仓库开源与可核对的示例
    :id: interpretation-public-site
@@ -392,18 +394,24 @@ Maker 检查器命名与代码归属
 
    用独立章节归纳前两个案例中的维护收益，并引出语言资源的影响。章节标题、导航和索引使用一致的顺序，读者可直接跳转或逐章阅读。
 
+   用同一个游戏例子说明哪些静态约束让编译器能提前确定方法，生成的 Lua 省去哪些查找，以及哪些调用仍需在运行时选择实现。将实测数据对应到具体优化。
+
+   报告分别说明静态前提、编译产物变化、适用范围和保留的运行时操作。区分生成程序的覆盖情况、产物大小和执行耗时，标明样本、版本、验证入口及待办。
+
    末章从创作者替换素材的场景说明哪些文件进入构建输出，区分客户端项目资源大小、加载时的临时内存与解码后的纹理占用。
 
 .. design:: maker-ts 开源仓库与 Pages
    :id: design-public-site
    :status: approved
-   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint
+   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint, dsn-tstl-aot, dsn-aot-class-calls
 
    两页共用配色和页头开关。首次按系统偏好选择明暗，手动切换后在本站保存选择，打开另一页或刷新时在正文显示前应用。深蓝底配浅色文字，保留金色选中标记和红绿诊断色。
 
    README 公开区与各页页脚按组件链接 docs 下的许可和第三方声明原文，列出原生引擎与 Web 引擎安装命令。合规说明放在页脚导航之后，沿用正常文档流。
 
    使用同一份 TypeScript 分别生成原版 TSTL 和 maker-ts 模块，在同一 Maker Runtime 中交替计时并核对计算结果。文档给出模板的工作流开关和架构检查入口。
+
+   AOT 报告对照原版 TSTL、保留全部继承赋值的中间对照组和 maker-ts，按程序类别统计调用点，单列继承赋值、类型判断、共享运行库、注解与产物大小，另列运行时计时和静态拒绝用例。README 摘录主要结果。Pages 沿用商店背包案例，对照 TypeScript 与生成的 Lua，展示继承方法引用、直接调用、动态分派、类型判断、数组操作和实测结果。
 
    官方仓库 `Lysander972/maker-ts` 的 `main` 保存全量源码。GitHub Pages 从 `/docs` 发布。根目录 LICENSE 收录 LGPL v3，docs/gpl-3.0.txt 收录其引用的 GPL v3 全文，仓库与 npm 包元数据声明 LGPL-3.0-only。页面与示例游戏的源码链接指向 `tree/main`。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
@@ -430,9 +438,11 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-public-site
 
-   `bin/publication.ts` 提取 README 公开区并列出网站资源清单。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含 LICENSE、gpl-3.0.txt、Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，docs/games.html 展示 四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
+   `bin/publication.ts` 提取 README 公开区并列出网站资源清单。docs/ 收录 Maker CLI 发行包的 LICENSE 和 THIRD_PARTY_NOTICES.md、TypeScriptToLua 的 LICENSE、模板上游 Skills 和 lua-ui-to-json 的 LICENSE，以及 urhox-libs 的 LICENSE。npm CLI 发行包包含 LICENSE、gpl-3.0.txt、Maker CLI 和 TypeScriptToLua 许可原文。docs/index.html 提供源码映射和双片段示例，#aot 展示静态约束、编译产物与继承调用耗时。docs/games.html 展示四个小游戏的源码入口。package.json 和 bin/maker-ts.ts 定义命令入口。
 
    docs/theme.css 提供两页共用的配色、开关与合规说明样式，随源码发布。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
+
+   docs/aot.md 汇总 test/tstl-aot.ts、test/check.test.ts 和 test/author-flow.test.ts 的验证数据。README 和 docs/index.html 的 #aot 章节链接到同一份报告。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
@@ -446,7 +456,7 @@ Maker 检查器命名与代码归属
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。
-   解析发布页面，核对五章顺序、链接目标、长章节内的高亮、相邻章节跳转与首尾边界。核对末章的资源处理阶段、构建报告和内存说明。
+   解析发布页面，核对六章顺序、链接目标、长章节内的高亮、相邻章节跳转与首尾边界。核对 AOT 示例的编译产物、报告链接与三处公开数据的一致性。核对末章的资源处理阶段、构建报告和内存说明。
    对照公开树逐文件核实四组游戏源文件，运行初始局面测试，检查案例页图像与公开入口。
    核对 roblox-ts 案例的来源及两种转译目标。
    test/publication.test.ts 核对研究章节的模型与论文日期、任务、相对基准、语言对应值和原图链接。按原文核对样本量与指标含义。
