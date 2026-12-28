@@ -5,6 +5,7 @@ node_modules/
 .tmp/
 /_build/
 .maker/verification/
+.maker/staged-check/
 .maker/asset-outputs.json
 .maker/asset-report.json
 .maker/asset-cache/

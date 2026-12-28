@@ -1254,6 +1254,13 @@ Maker 声明与自包含初始化
 
    在真实 TS 开发环境中核查游戏工作区的编辑器报错，以回归测试复现，检查全仓 TS 和 TSX 文件并修复断裂的引用。
 
+.. source:: 云端游戏项目的暂存检查
+   :id: req-staged-check-workspace
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   TS 游戏工作区的提交钩子应在平台将 ``.tmp`` 链接到仓库外时正常检查暂存内容，直接复用项目已安装的依赖。检查通过或失败后都要清理本次快照并保留原依赖。
+
 .. source:: 游戏工作区协作指南和术语
    :id: req-game-workspace-guide
    :status: approved
@@ -1270,7 +1277,9 @@ Maker 声明与自包含初始化
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
    :status: active
-   :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide
+   :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide, req-staged-check-workspace
+
+   暂存检查避开平台的 ``.tmp``，让检查进程从快照根目录直接解析工作区的 TypeScript 和 ESLint 依赖，临时文件不进入 Git。
 
    沿用本地初始化与库内静态数据要求。落实已列出的作者目录、API 类型和原始说明、通用工程检查、暂存检查、规范工作流、Agent Skills 和完整白名单验收。游戏工作区在本地检查和验证，模板移除 CI。模板忽略根目录 ``/.cache/``。游戏指南应让使用者在 TS 游戏工作区中安装开发依赖、核对实际版本并调用本地 CLI、关联需求与代码、查看需求图，并独立完成Maker 项目绑定、开发、构建与验证。
 
@@ -1284,6 +1293,8 @@ Maker 声明与自包含初始化
    :id: dsn-scaffold-complete
    :status: approved
    :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
+
+   在 Git 忽略的 ``.maker/staged-check/`` 下为每次检查创建独立目录。导出暂存文件后，将快照的 ``node_modules`` 链接到工作区同名目录，Windows 使用目录联接，其他平台使用目录符号链接。检查结束先解除链接，再删除本次快照。
 
    从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。游戏项目初始化保留用户自行编写的指南内容，检查已跟踪的实现和验证锚点。init 接受绑定选项，sync-sdk 拒绝额外参数。
 
@@ -1306,6 +1317,8 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-scaffold-complete, req-cli-init-1
 
+   工具仓库与游戏模板共用 ``.githooks/check-index.ts``，由 ``templates/game/.gitignore`` 忽略游戏项目的暂存检查目录。
+
    src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
    ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
@@ -1314,6 +1327,8 @@ Maker 声明与自包含初始化
    :id: verification-scaffold-complete
    :status: approved
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
+
+   在生成的游戏项目中让 ``.tmp`` 指向仓库外，验证暂存快照能直接访问工作区依赖，检查通过与拒绝后快照均已清理，原依赖仍可用。
 
    test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对声明、原始注释、白名单和脚本，确认初始化和同步均不生成重复 API 手册，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 

@@ -2111,7 +2111,22 @@ test('zero argument init creates one repository, checks game sources and regener
   luaparse.parse(SdkSource.read(join(cwd, 'scripts/main.lua')), {
     luaVersion: '5.3',
   })
+  const stagedDirectory = join(cwd, '.maker/staged-check')
+  assert.equal(
+    run('git', 'check-ignore', '.maker/staged-check/index-test/package.json'),
+    '.maker/staged-check/index-test/package.json',
+  )
+  // 相对引用只能从快照自身读取依赖，避免上级目录的 node_modules 掩盖缺失的链接。
+  writeFileSync(
+    join(cwd, 'test/staged.test.ts'),
+    "export type { Node } from '../node_modules/typescript/lib/typescript.js'\n",
+  )
   run('git', 'add', '.')
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir'
+  const platformTemp = join(dirname(cwd), 'platform-tmp')
+  mkdirSync(platformTemp)
+  symlinkSync(platformTemp, join(cwd, '.tmp'), linkType)
+  symlinkSync(join(dirname(cwd), 'node_modules'), join(cwd, 'node_modules'), linkType)
   const main = join(cwd, 'src/main.ts')
   const good = SdkSource.read(main)
   writeFileSync(
@@ -2120,6 +2135,7 @@ test('zero argument init creates one repository, checks game sources and regener
   )
   const stagedCheck = ['.githooks/check-index.ts', resolve('bin/maker-ts.ts')]
   run(process.execPath, ...stagedCheck)
+  assert.deepEqual(readdirSync(stagedDirectory), [])
   mkdirSync(join(cwd, 'src/nested'), { recursive: true })
   writeFileSync(join(cwd, 'src/nested/part.mjs'), 'export const part = 1\n')
   writeFileSync(join(cwd, 'test/bad.test.ts'), "export const count: number = 'wrong'\n")
@@ -2131,6 +2147,11 @@ test('zero argument init creates one repository, checks game sources and regener
     windowsHide: true,
   })
   assert.notEqual(rejected.status, 0)
+  assert.deepEqual(readdirSync(stagedDirectory), [])
+  assert.deepEqual(readdirSync(platformTemp), [])
+  assert.ok(
+    existsSync(join(cwd, 'node_modules/@lilysandros/eslint-plugin-native-methods/package.json')),
+  )
   assert.ok(rejected.stderr.includes('maker-process/environment'), rejected.stderr)
   assert.ok(rejected.stderr.includes('src/nested/part.mjs:1:1 MK058'), rejected.stderr)
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)

@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 class StagedTree {
@@ -35,24 +35,38 @@ class StagedTree {
           ),
       )
     if (files.length) {
-      mkdirSync('.tmp', { recursive: true })
-      const root = mkdtempSync(resolve('.tmp/index-'))
+      /**
+       * @need implementation: impl-scaffold-complete
+       */
+      const directory = resolve('.maker/staged-check')
+      mkdirSync(directory, { recursive: true })
+      const root = mkdtempSync(join(directory, 'index-'))
       try {
         for (const file of files) {
           const target = join(root, file)
           mkdirSync(dirname(target), { recursive: true })
           writeFileSync(target, StagedTree.git('show', tree + ':' + file))
         }
-        /**
-         * @need implementation: design-audit-boundary
-         */
-        const result = spawnSync(process.execPath, [resolve(process.argv[2]!), 'check'], {
-          cwd: root,
-          stdio: 'inherit',
-          windowsHide: true,
-        })
-        if (result.error) throw result.error
-        process.exitCode = result.status === 0 ? 0 : 1
+        const modules = join(root, 'node_modules')
+        symlinkSync(
+          resolve('node_modules'),
+          modules,
+          process.platform === 'win32' ? 'junction' : 'dir',
+        )
+        try {
+          /**
+           * @need implementation: design-audit-boundary
+           */
+          const result = spawnSync(process.execPath, [resolve(process.argv[2]!), 'check'], {
+            cwd: root,
+            stdio: 'inherit',
+            windowsHide: true,
+          })
+          if (result.error) throw result.error
+          process.exitCode = result.status === 0 ? 0 : 1
+        } finally {
+          unlinkSync(modules)
+        }
       } finally {
         rmSync(root, { recursive: true, force: true })
       }
