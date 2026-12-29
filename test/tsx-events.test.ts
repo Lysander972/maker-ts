@@ -309,6 +309,8 @@ export class Game {
     const button = UI.Button({onClick: (sender, click) => sender.SetDisabled(!!click?.IsPrimaryAction())})
     const handler: ButtonClickHandler = (btn, tap) => btn.SetDisabled(!!tap?.IsPrimaryAction())
     button.OnEvent('click', handler).OffEvent('click', handler)
+    Object.assign(button.props, {onClick: handler})
+    Object.assign(UI.Label({text:'label'}).props, {onPointerDown: cancel})
     const controller = new Controller()
     controller.bind(widget, button)
     button.OnEvent('click', function (this: void, control, action) { control.SetDisabled(!!action?.IsPrimaryAction()) })

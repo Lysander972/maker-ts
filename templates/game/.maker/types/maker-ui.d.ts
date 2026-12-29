@@ -107,6 +107,14 @@ type MakerRuntimeEvents<Owner> = {
 interface MakerRuntimeProps {
   readonly __makerWidgetProps: unique symbol
 }
+/**
+ * 实例可以重新绑定控件事件，构造参数和其他属性保留各自的只读约束。
+ * @need implementation: impl-runtime-pointer-handlers
+ */
+type MakerInstanceProps<Props> = MakerRuntimeProps &
+  Omit<Props, keyof MakerWidgetEvents> & {
+    -readonly [K in keyof Props as K extends keyof MakerWidgetEvents ? K : never]: Props[K]
+  }
 type MakerAssignedProps<Target, Source> = {
   [K in keyof Source]: K extends keyof MakerWidgetEvents
     ? K extends keyof Target
@@ -153,7 +161,7 @@ interface MakerRuntimeWidget {
  * @need implementation: impl-author-types
  */
 interface MakerRuntimeSpine extends MakerRuntimeWidget {
-  readonly props: MakerRuntimeProps & MakerSpineProps
+  readonly props: MakerInstanceProps<MakerSpineProps>
   IsLoaded(): boolean
   SetAnimation(name: string, loop: boolean): void
   GetAnimationDuration(track: number): number
@@ -161,19 +169,19 @@ interface MakerRuntimeSpine extends MakerRuntimeWidget {
   SetSpeed(speed: number): void
 }
 interface MakerRuntimeLabel extends MakerRuntimeWidget {
-  readonly props: MakerRuntimeProps & MakerLabelProps
+  readonly props: MakerInstanceProps<MakerLabelProps>
   GetText(): string
   SetText(text: string): this
 }
 interface MakerRuntimeButton extends MakerRuntimeWidget {
-  readonly props: MakerRuntimeProps & MakerButtonProps
+  readonly props: MakerInstanceProps<MakerButtonProps>
   SetText(text: string): this
   SetDisabled(disabled: boolean): void
   IsDisabled(): boolean
   OnClick(): void
 }
 interface MakerRuntimeTextField extends MakerRuntimeWidget {
-  readonly props: MakerRuntimeProps & MakerTextFieldProps
+  readonly props: MakerInstanceProps<MakerTextFieldProps>
   SetValue(value: string): void
   GetValue(): string
 }

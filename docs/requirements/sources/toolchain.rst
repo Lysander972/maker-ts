@@ -1660,6 +1660,8 @@ UI 双向转换
 
    OnEvent 与 OffEvent 按实际分发的事件名共用签名表。指针回调参数为 event、widget；click 为当前控件、可选 event。仅为运行时控件的 props 提供 Object.assign 重载，按事件字段推断回调签名。转译时检查源对象中各事件回调的实际调用约定，拒绝需要 self 的写入，不改写函数形参。
 
+   控件构造参数保留只读声明。实例 props 上可重新绑定的事件字段沿用控件自己的参数类型，允许更新回调，保留 props 引用及其他字段的原有权限。
+
 .. implementation:: 运行时控件事件绑定声明
    :id: impl-runtime-pointer-handlers
    :status: active
