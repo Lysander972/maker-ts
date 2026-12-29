@@ -52,6 +52,7 @@ interface LibraryReceiver {
 /**
  * 每个模块先解析所有词法绑定，再分配名称，避免占用后声明的局部名或全局名。
  * @need implementation: impl-lua-lsp
+ * @need implementation: impl-aot-class-calls
  */
 export class LuaBindings {
   // 锁定的 TSTL 运行库以 self 为首参。用 Lua 语法位置区分各层接收者，保留库内原有行号。
@@ -137,6 +138,7 @@ export class LuaBindings {
   public constructor(
     file: lua.File,
     private readonly source: ts.SourceFile,
+    private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>,
   ) {
     const visit: (node: ts.Node) => void = (node: ts.Node): void => {
       if (ts.isFunctionLike(node)) {
@@ -299,7 +301,12 @@ export class LuaBindings {
     this.statements(node.body.statements, inner)
   }
 
-  private expression(node: lua.Expression, scope: Scope, statement: lua.Statement): void {
+  public resolveCall(node: lua.Expression): lua.Expression {
+    return Option.fromUndefined<lua.Expression>(this.directCalls.get(node)).getOr(node)
+  }
+
+  private expression(original: lua.Expression, scope: Scope, statement: lua.Statement): void {
+    const node: lua.Expression = this.resolveCall(original)
     if (lua.isIdentifier(node)) {
       this.occupied.add(node.text)
       const binding: Option<Binding> = scope.lookup(node.text)

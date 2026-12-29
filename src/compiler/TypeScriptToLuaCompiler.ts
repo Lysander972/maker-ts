@@ -149,12 +149,20 @@ export class TypeScriptToLuaCompiler {
   ): Plugin[] {
     const checker: ts.TypeChecker = compilation.program.getTypeChecker()
     const dispatch: LuaDispatch = new LuaDispatch(checker, compilation.scripts)
+    const annotations: LuaAnnotations = new LuaAnnotations(checker)
+    const calls: LuaDirectCalls = new LuaDirectCalls(
+      checker,
+      compilation.scripts,
+      dispatch.ranges,
+      annotations.directCalls,
+    )
+    const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
-      new LuaDirectCalls(checker, compilation.scripts, dispatch.ranges),
-      new LuaAnnotations(checker),
-      dispatch,
-      new LuaProject(project, resources, compilation.host),
-      runtime,
+      { beforeTransform: calls.beforeTransform, visitors: calls.visitors },
+      { printer: annotations.printer, visitors: annotations.visitors },
+      { visitors: dispatch.visitors },
+      { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
+      { beforeEmit: runtime.beforeEmit },
     ]
   }
 

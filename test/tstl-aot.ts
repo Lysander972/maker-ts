@@ -22,6 +22,12 @@ import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
 
 function verifyDispatch(file: string, direct: string[], dynamic: string[]) {
+  if (file.startsWith('receiver_')) {
+    const mode = file.split('_')[1]
+    assert.deepEqual(direct, mode === 'direct' ? ['read'] : [], file)
+    const lookup = mode === 'factory' || mode === 'map'
+    assert.equal(dynamic.filter((key) => key === 'read').length, lookup ? 1 : 0, file)
+  }
   if (file.startsWith('types_recursive_')) {
     const levels = Number(file.split('_')[2])
     for (const key of ['read', 'score']) {
@@ -164,6 +170,7 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       splice: 96,
       collection: 80,
       callback: 48,
+      receiver: 24,
     },
   )
   const src = join(cwd, 'src')

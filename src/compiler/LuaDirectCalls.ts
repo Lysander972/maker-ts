@@ -30,6 +30,7 @@ export class LuaDirectCalls implements lua.Plugin {
     checker: ts.TypeChecker,
     scripts: readonly ts.SourceFile[],
     ranges: LuaClassRanges,
+    private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>,
   ) {
     this.flow = new ReceiverFlow(checker, scripts, ranges)
   }
@@ -133,7 +134,7 @@ export class LuaDirectCalls implements lua.Plugin {
           lua.cloneIdentifier(binding.value.name),
           call.name,
         )
-        Object.assign(
+        this.directCalls.set(
           call,
           lua.createCallExpression(name, [call.prefixExpression, ...call.params], node),
         )

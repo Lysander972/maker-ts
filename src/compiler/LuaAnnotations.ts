@@ -44,7 +44,9 @@ class AnnotatedPrinter extends lua.LuaPrinter {
       if (alias.isSome())
         return this.createSourceNode(expression, alias.value.text, alias.value.text)
     }
-    const code: ReturnType<lua.LuaPrinter['printExpression']> = super.printExpression(expression)
+    const code: ReturnType<lua.LuaPrinter['printExpression']> = super.printExpression(
+      this.locals.resolveCall(expression),
+    )
     const result: Option<string> = Option.fromUndefined(this.results.get(expression))
     if (result.isSome()) return this.concatNodes('(', code, ' --[[@as ' + result.value + ']])')
     const comments: Option<EventParameter[]> = Option.fromUndefined(this.parameters.get(expression))
@@ -110,8 +112,10 @@ class AnnotatedPrinter extends lua.LuaPrinter {
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-typescript-lua-translation
  * @need implementation: impl-runtime-pointer-handlers
+ * @need implementation: impl-aot-class-calls
  */
 export class LuaAnnotations implements lua.Plugin {
+  public readonly directCalls: WeakMap<lua.Expression, lua.CallExpression> = new WeakMap()
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly parameters: WeakMap<lua.Expression, EventParameter[]> = new WeakMap()
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
@@ -143,7 +147,7 @@ export class LuaAnnotations implements lua.Plugin {
       this.parameters,
       moduleBindings.value.types,
       this.results,
-      new LuaBindings(tree, sourceFile.value),
+      new LuaBindings(tree, sourceFile.value, this.directCalls),
     ).print(tree)
   }
 

@@ -451,8 +451,8 @@ function* selfCalls(): Generator<TstlCase> {
           source: `${mode === 'export' ? 'export ' : ''}class C0 {
   static factor = 1
   value = 2
-  evaluate(n:number):number { const step = () => this.read(n); return step() }
-  static evaluate(n:number):number {return this.score(n)}
+  evaluate(${mode === 'borrow' ? 'this: {read(n:number):number}, ' : ''}n:number):number { const step = () => this.read(n); return step() }
+  static evaluate(${mode === 'staticBorrow' ? 'this: {score(n:number):number}, ' : ''}n:number):number {return this.score(n)}
   read(n:number):number { this.value += n; return this.value }
   static score(n:number):number { return this.factor + n }
   ${mode === 'escape' ? 'reveal(): {read: (n:number)=>number} { return this }' : ''}
@@ -462,9 +462,9 @@ export function run(): string {
   const item = new C${depth}()
   ${mode === 'escape' ? 'item.reveal().read = (n:number) => n * 11' : ''}
   ${mode === 'alias' ? 'const alias: {read:(n:number)=>number} = item; alias.read = (n:number) => n - 17' : ''}
-  ${mode === 'borrow' ? 'const other = { evaluate: item.evaluate, read(n:number) {return n * 23} }' : ''}
-  ${mode === 'staticBorrow' ? `const other = { evaluate: C${depth}.evaluate, score(n:number) {return n * 29} }` : ''}
-  return [item.evaluate(${amount}), C${depth}.evaluate(${amount})${['borrow', 'staticBorrow'].includes(mode) ? ',other.evaluate(4)' : ''}].join(',')
+  ${mode === 'borrow' ? 'const borrowed = item.evaluate.bind({ read(n:number) {return n * 23} })' : ''}
+  ${mode === 'staticBorrow' ? `const borrowed = C${depth}.evaluate.bind({ score(n:number) {return n * 29} })` : ''}
+  return [item.evaluate(${amount}), C${depth}.evaluate(${amount})${['borrow', 'staticBorrow'].includes(mode) ? ',borrowed(4)' : ''}].join(',')
 }`,
         }
       }
@@ -620,6 +620,60 @@ function* collections(): Generator<TstlCase> {
   }
 }
 
+function* receiverEdits(): Generator<TstlCase> {
+  for (const derived of [false, true]) {
+    for (const mode of ['direct', 'bound', 'map', 'factory']) {
+      for (const edit of ['front', 'tail', 'reverse']) {
+        const read =
+          mode === 'bound'
+            ? 'bound(n)'
+            : mode === 'factory'
+              ? 'make().read(n)'
+              : mode === 'map'
+                ? 'selected.read(n)'
+                : 'item.read(n)'
+        const setup =
+          mode === 'bound'
+            ? 'const bound = item.read.bind(item)'
+            : mode === 'factory'
+              ? 'const make = (): Base => item'
+              : mode === 'map'
+                ? `const data: ReadonlyMap<string, Base> = new Map([['a',item]])
+  const selected = data.get('a')
+  if (!selected) throw new Error('missing receiver')`
+                : ''
+        const change =
+          edit === 'front'
+            ? 'work.unshift(step); work.pop()'
+            : edit === 'tail'
+              ? 'work.shift(); work.push(step)'
+              : 'work.reverse()'
+        yield {
+          id: `receiver_${mode}_${edit}_${derived ? 'derived' : 'base'}`,
+          source: `class Base {
+  value = 2
+  read(n: number): number { this.value = this.value * 3 + n; return this.value }
+}
+class Child extends Base {
+  override read(n: number): number { return super.read(n + 4) }
+}
+export function run(): string {
+  const item: Base = new ${derived ? 'Child' : 'Base'}()
+  ${setup}
+  const seen: number[] = []
+  const step = (n: number): number => ${read}
+  const work = [(n: number) => step(n + 1), (n: number) => step(n + 2), (n: number) => step(n + 3)]
+  ${change}
+  for (const fn of work) seen.push(fn(seen.length))
+  seen.push(item.value, item instanceof Child ? 1 : 0)
+  return seen.join(',')
+}`,
+        }
+      }
+    }
+  }
+}
+
 function* callbacks(): Generator<TstlCase> {
   for (const size of [0, 1, 8, 64]) {
     for (const arity of [1, 2, 4]) {
@@ -668,4 +722,5 @@ export function* tstlCases(): Generator<TstlCase> {
   yield* spliceAndSpread()
   yield* collections()
   yield* callbacks()
+  yield* receiverEdits()
 }
