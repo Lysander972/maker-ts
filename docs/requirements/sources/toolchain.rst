@@ -34,35 +34,35 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   maker-ts build 将游戏编译为 Lua 和 Maker UI JSON，保留行为及引擎调用语义。远端和本地共用完整游戏仓库。配置放在根目录 .project/，以支持文件中的 JSON Schema 约束，在类型检查时验证。逻辑、测试、资产必须分别位于 src/、test/、assets/。脚本和资源产物分别直接写入工作区顶层的 scripts/ 与独立于原始 assets/ 的目录。入口遵循云端默认行为，移除构建后自动修正入口与资源目录的补丁。新版工作区不创建旧产物目录，也不迁移或清理旧版产物。构建不再注入 Markdown。游戏构建产物纳入版本管理，远端取得仓库后无需手动构建即可运行。
+   maker-ts build 将游戏编译为 Lua 和 Maker UI JSON，保留行为及引擎调用语义。远端和本地共用完整游戏仓库。配置放在根目录 .project/，以支持文件中的 JSON Schema 约束，在类型检查时验证。逻辑、测试、资产必须分别位于 src/、test/、assets/。脚本和资源产物分别直接写入工作区顶层的 scripts/ 与独立于原始 assets/ 的目录。入口遵循云端默认行为，移除构建后自动修正入口与资源目录的补丁。新版工作区不创建旧产物目录，也不迁移或清理旧版产物。构建不再注入 Markdown。游戏构建产物纳入版本管理，远端取得仓库后无需手动构建即可运行。游戏工作区各命令必须遵循同一份产物布局。通过工作区的 npm 脚本演练构建和已有产物验收，覆盖命令与实际产物目录不一致的回归。
 
 .. interpretation:: 统一游戏工作区
    :id: interpretation-build-artifact-agents
    :status: active
    :implements: req-cli-build-1
 
-   远端 Agent 能在同一仓库安装工作区开发依赖、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置直接使用相对 scripts/ 的入口，构建只读取并校验作者配置。
+   远端 Agent 能在同一仓库安装工作区开发依赖、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置直接使用相对 scripts/ 的入口，构建只读取并校验作者配置。工作区安装的 maker-ts 应与锁文件一致，构建与验收使用同一个本地 CLI。已有产物验收应独立于当下源码是否可编译。
 
 .. design:: 工作区根目录与运行包边界
    :id: design-build-artifact-agents
    :status: approved
    :implements: interpretation-build-artifact-agents
 
-   .project/ 下 project、settings、i18n、resources 的 JSON 引用 .maker/schemas/ 下同名 schema。检查和构建共用校验及目录规则。目录规则跳过任意深度的 node_modules、bower_components、jspm_packages、.git，以及根目录的 scripts/ 和 built-assets/，以及除 .project 以外的隐藏目录和隐藏文件；package.json、锁文件、maker.json 与 tsconfig/jsconfig 视为工程配置，不判为游戏资产。入口定位 scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 scripts/ 与 built-assets/。
+   .project/ 下 project、settings、i18n、resources 的 JSON 引用 .maker/schemas/ 下同名 schema。检查和构建共用校验及目录规则。目录规则跳过任意深度的 node_modules、bower_components、jspm_packages、.git，以及根目录的 scripts/ 和 built-assets/，以及除 .project 以外的隐藏目录和隐藏文件；package.json、锁文件、maker.json 与 tsconfig/jsconfig 视为工程配置，不判为游戏资产。入口定位 scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 scripts/ 与 built-assets/。工作区的 npm 命令在进入平台实现前核对本地 maker-ts 与 package-lock.json 的版本。版本冲突时指出实际版本、锁定版本和重新安装命令。已有产物验收只读当前布局，缺少入口时报告 scripts/ 下的相对路径。
 
 .. implementation:: 根目录配置和产物检查
    :id: impl-build-artifact-agents
    :status: active
-   :implements: design-build-artifact-agents
+   :implements: design-build-artifact-agents, dsn-pnpm
 
-   MakerConfiguration 读取 JSON 参与构建分析。AuthorProject 约束输入，按目录名跳过依赖目录、构建产物区、隐藏工具目录与隐藏文件。BuildCommand 写入脚本和处理后的资源，仅同步 scripts/ 和 built-assets/。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
+   bin/npm-cli.ts 在本地安装入口核对版本。MakerConfiguration 读取 JSON 参与构建分析。AuthorProject 约束输入，按目录名跳过依赖目录、构建产物区、隐藏工具目录与隐藏文件。BuildCommand 写入脚本和处理后的资源，仅同步 scripts/ 和 built-assets/。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
 
 .. verification:: 验证统一工作区
    :id: verification-build-artifact-agents
    :status: active
    :implements: impl-build-artifact-agents
 
-   验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对隐藏配置、tsconfig、Maker .luarc.json、依赖目录与构建产物区中的 json、png 不报告 MKASSET，根目录误放的资产仍报告。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。
+   验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对隐藏配置、tsconfig、Maker .luarc.json、依赖目录与构建产物区中的 json、png 不报告 MKASSET，根目录误放的资产仍报告。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。独立游戏工程使用打包安装的 CLI 执行 npm run build 和 npm run verify -- --built，覆盖安装版本错位、源码失效和已编译入口缺失。逐个检查已有小游戏的本地安装与各自锁文件是否一致。
 
 .. source:: 云端开发与本地开发共用工作流
    :id: req-cloud-workflow

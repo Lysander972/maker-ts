@@ -1616,6 +1616,7 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
  * @need verification: verification-lua-source-map
  * @need verification: verification-check-diagnostics
  * @need verification: test-governance-trace
+ * @need verification: verification-build-artifact-agents
  */
 test('generated workspace uses the local CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
@@ -1679,8 +1680,52 @@ test('generated workspace uses the local CLI and selected Maker services', async
 
   npm('npm-cli.js', 'run', 'check')
   assert.ok(npm('npm-cli.js', 'test').includes('GAME_ENTRY_TEST'))
-  execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'build'], { cwd, windowsHide: true })
+  const lockPath = join(cwd, 'package-lock.json')
+  const originalLock = readFileSync(lockPath, 'utf8')
+  const lock = JSON.parse(originalLock)
+  const installed = lock.packages['node_modules/maker-ts'].version
+  lock.packages['node_modules/maker-ts'].version = '99.0.0'
+  writeFileSync(lockPath, JSON.stringify(lock))
+  try {
+    for (const args of [['build'], ['verify', '--', '--built']]) {
+      const stale = spawnSync(
+        process.execPath,
+        [resolve('node_modules/npm/bin/npm-cli.js'), 'run', ...args],
+        {
+          cwd,
+          windowsHide: true,
+          encoding: 'utf8',
+        },
+      )
+      assert.equal(stale.status, 1, stale.stdout + stale.stderr)
+      for (const message of [installed, '99.0.0', 'npm ci --include=dev'])
+        assert.ok(stale.stderr.includes(message), stale.stderr)
+    }
+  } finally {
+    writeFileSync(lockPath, originalLock)
+  }
+  npm('npm-cli.js', 'run', 'build')
   AuthorWorkspace.assertCompiled(cwd)
+  const mainSource = join(cwd, 'src/main.ts')
+  const originalSource = readFileSync(mainSource)
+  const entry = join(cwd, 'scripts/main.lua')
+  const compiled = readFileSync(entry)
+  writeFileSync(mainSource, 'invalid TypeScript!')
+  try {
+    const output = npm('npm-cli.js', 'run', 'verify', '--', '--built')
+    assert.ok(output.includes('PASS main.lua'), output)
+    assert.deepEqual(readFileSync(entry), compiled)
+    rmSync(entry)
+    assert.throws(
+      () => npm('npm-cli.js', 'run', 'verify', '--', '--built'),
+      (error: Error) => error.message.includes('缺少已编译入口 scripts/main.lua'),
+    )
+    assert.equal(existsSync(entry), false)
+    assert.equal(existsSync(join(cwd, 'build-artifacts')), false)
+  } finally {
+    writeFileSync(mainSource, originalSource)
+    writeFileSync(entry, compiled)
+  }
 
   const target = cwd
   const put = (name: string, text: string) => {

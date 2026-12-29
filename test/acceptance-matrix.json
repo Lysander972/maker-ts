@@ -30,8 +30,8 @@
     {
       "file": "test/games.test.ts",
       "job": "check",
-      "needs": ["verification-ts-game-cases"],
-      "behavior": "四款小游戏的固定局面、操作与结束判定"
+      "needs": ["verification-ts-game-cases", "verification-build-artifact-agents"],
+      "behavior": "四款小游戏的本地 CLI 与锁文件一致性、固定局面、操作与结束判定"
     },
     {
       "file": "test/acceptance-matrix.test.ts",
@@ -70,6 +70,7 @@
       "job": "check",
       "needs": [
         "verification-aot-class-calls",
+        "verification-public-site",
         "verification-tstl-aot",
         "verification-typescript-lua-translation",
         "verification-lua-lsp",
@@ -88,6 +89,7 @@
         "verification-check-diagnostics",
         "verification-cloud-workflow",
         "verification-sdk-init-maker",
+        "verification-build-artifact-agents",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
         "verification-case-run",

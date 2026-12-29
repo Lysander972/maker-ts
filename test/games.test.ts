@@ -7,11 +7,24 @@ import { Board as Sudoku } from './games/sudoku/src/board.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 
 /**
  * @need verification: verification-ts-game-cases
+ * @need verification: verification-build-artifact-agents
  */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
+  test(name + ' uses the locked workspace CLI', (t) => {
+    const root = resolve('test/games', name)
+    const installed = resolve(root, 'node_modules/maker-ts/package.json')
+    if (!existsSync(installed)) return t.skip('游戏尚未安装开发依赖')
+    const lock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8'))
+    assert.equal(
+      JSON.parse(readFileSync(installed, 'utf8')).version,
+      lock.packages['node_modules/maker-ts'].version,
+      root + ' 请运行 npm ci --include=dev',
+    )
+  })
   test(name + ' resolves Maker types in place and contains no independent Lua', () => {
     const root = resolve('test/games', name)
     AuthorWorkspace.assertCompiled(root, false)
