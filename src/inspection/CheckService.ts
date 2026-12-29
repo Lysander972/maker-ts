@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import type { Linter } from 'eslint'
 import { Option } from '@bloodyowl/boxed'
@@ -55,7 +56,8 @@ export class CheckService {
     gameEntry: Option<string> = Option.None(),
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
-    const { program, errors, projection, node, entries }: Project = this.projects.read(root)
+    const { program, errors, projection, node, entries, virtualSources }: Project =
+      this.projects.read(root)
     results.findings.push(...projection)
     let files: number = 0
     for (const error of errors) results.compiler(error)
@@ -63,6 +65,7 @@ export class CheckService {
       files = await this.inspect(
         root,
         program.value,
+        virtualSources,
         results,
         gameEntry.isSome() ? [gameEntry.value] : entries,
       )
@@ -70,7 +73,9 @@ export class CheckService {
     if (node.isSome()) {
       const entries: readonly string[] = node.value
         .getRootFileNames()
-        .filter((file: string): boolean => !file.endsWith('.d.ts'))
+        .filter(
+          (file: string): boolean => !file.endsWith('.d.ts') && !virtualSources.has(resolve(file)),
+        )
       const style: StyleInspection = new StyleInspection(
         root,
         node.value,
@@ -101,6 +106,7 @@ export class CheckService {
   private async inspect(
     root: string,
     program: ts.Program,
+    virtualSources: ReadonlyMap<string, ts.SourceFile>,
     results: Diagnostics,
     entries: readonly string[],
   ): Promise<number> {
@@ -108,7 +114,12 @@ export class CheckService {
     const checker: ts.TypeChecker = program.getTypeChecker()
     const sources: ts.SourceFile[] = []
     for (const source of program.getSourceFiles()) {
-      if (source.isDeclarationFile || source.fileName.endsWith('.json')) continue
+      if (
+        source.isDeclarationFile ||
+        source.fileName.endsWith('.json') ||
+        virtualSources.has(resolve(source.fileName))
+      )
+        continue
       imports.collect(source, checker)
       if (!program.isSourceFileFromExternalLibrary(source)) sources.push(source)
     }

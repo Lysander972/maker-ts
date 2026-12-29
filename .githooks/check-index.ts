@@ -12,6 +12,7 @@ class StagedTree {
     const tree = StagedTree.git('write-tree').toString().trim()
     /**
      * @need implementation: impl-fallback
+     * @need implementation: impl-game-install
      */
     const files = StagedTree.git('ls-tree', '-r', '-z', '--name-only', tree)
       .toString()
@@ -29,7 +30,9 @@ class StagedTree {
             '.project/',
             'config/',
           ].some((prefix) => path.startsWith(prefix)) ||
-          ['package.json', 'tsconfig.json', 'tsconfig.node.json'].includes(path) ||
+          ['package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.node.json'].includes(
+            path,
+          ) ||
           ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx'].some((extension) =>
             path.toLowerCase().endsWith(extension),
           ),

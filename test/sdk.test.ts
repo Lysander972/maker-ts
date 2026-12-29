@@ -1617,6 +1617,7 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
  * @need verification: verification-check-diagnostics
  * @need verification: test-governance-trace
  * @need verification: verification-build-artifact-agents
+ * @need verification: verification-game-install
  */
 test('generated workspace uses the local CLI and selected Maker services', async (t) => {
   mkdirSync('.tmp', { recursive: true })
@@ -1683,6 +1684,52 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const lockPath = join(cwd, 'package-lock.json')
   const originalLock = readFileSync(lockPath, 'utf8')
   const lock = JSON.parse(originalLock)
+  const startup = (directory: string, command: string, expected: string[]) => {
+    const outcome = spawnSync(
+      process.execPath,
+      [join(cwd, 'node_modules/maker-ts/npm-cli.mjs'), command],
+      {
+        cwd: directory,
+        windowsHide: true,
+        encoding: 'utf8',
+      },
+    )
+    assert.equal(outcome.status, 1, outcome.stdout + outcome.stderr)
+    for (const message of [...expected, 'npm ci --include=dev'])
+      assert.ok(outcome.stderr.includes(message), outcome.stderr)
+  }
+  const rulePath = 'node_modules/static-oop-for-aot'
+  const ruleFile = join(cwd, rulePath, 'package.json')
+  const original = readFileSync(ruleFile, 'utf8')
+  const ruleVersion = lock.packages[rulePath].version
+  try {
+    writeFileSync(ruleFile, JSON.stringify({ ...JSON.parse(original), version: '0.0.1' }))
+    startup(cwd, 'check', [rulePath, '0.0.1', ruleVersion])
+    rmSync(ruleFile)
+    startup(cwd, 'typecheck', [rulePath, 'package.json'])
+  } finally {
+    writeFileSync(ruleFile, original)
+  }
+  const nested = 'node_modules/maker-ts/' + rulePath
+  mkdirSync(join(cwd, nested), { recursive: true })
+  try {
+    writeFileSync(join(cwd, nested, 'package.json'), original)
+    startup(cwd, 'build', [nested, 'package-lock.json'])
+  } finally {
+    rmSync(join(cwd, nested), { recursive: true })
+  }
+  const snapshot = mkdtempSync(join(cwd, '.maker/index-'))
+  try {
+    symlinkSync(join(cwd, 'node_modules'), join(snapshot, 'node_modules'), 'junction')
+    writeFileSync(join(snapshot, 'package.json'), readFileSync(join(cwd, 'package.json')))
+    startup(snapshot, 'check', ['package-lock.json'])
+    const staged = JSON.parse(originalLock)
+    staged.packages[rulePath].version = '99.0.0'
+    writeFileSync(join(snapshot, 'package-lock.json'), JSON.stringify(staged))
+    startup(snapshot, 'check', [rulePath, ruleVersion, '99.0.0'])
+  } finally {
+    rmSync(snapshot, { recursive: true })
+  }
   const installed = lock.packages['node_modules/maker-ts'].version
   lock.packages['node_modules/maker-ts'].version = '99.0.0'
   writeFileSync(lockPath, JSON.stringify(lock))

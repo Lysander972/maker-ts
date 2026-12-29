@@ -1,3 +1,4 @@
+import { GameLibraries } from './GameLibraries.ts'
 import assert from 'node:assert/strict'
 import { Option } from '@bloodyowl/boxed'
 import { resolve } from 'node:path'
@@ -32,6 +33,7 @@ export class LuaProject implements lua.Plugin {
     file: string,
     options: lua.CompilerOptions,
   ): ReturnType<NonNullable<lua.Plugin['moduleResolution']>> => {
+    if (GameLibraries.names.has(name)) return GameLibraries.path(this.project, name)
     const resolved: Option<ts.ResolvedModuleFull> = Option.fromUndefined(
       ts.resolveModuleName(name, file, options, this.host).resolvedModule,
     )

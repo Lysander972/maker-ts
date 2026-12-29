@@ -9,6 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { SourceMap } from 'node:module'
 import { Option } from '@bloodyowl/boxed'
 import { MakerCommand } from '../templates/game/.maker/maker.ts'
@@ -28,6 +29,81 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
  * @need verification: verification-typescript-lua-translation
  */
 const compiler = new TypeScriptToLuaCompiler()
+
+/**
+ * @need verification: verification-game-install
+ */
+test('游戏依赖在 Maker Runtime 保留受检异常和 Option 的行为', (t) => {
+  const cwd = AuthorWorkspace.create(t, 'library-')
+  const cli = (...args: string[]) =>
+    execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+      cwd,
+      windowsHide: true,
+      encoding: 'utf8',
+    })
+  cli('init')
+  writeFileSync(
+    join(cwd, 'src/main.ts'),
+    `import { CheckedException, throws } from '@lilysandros/checked-exceptions'
+import { Option as O } from '@bloodyowl/boxed'
+import { log, LOG_INFO } from 'maker'
+export class MissingError extends CheckedException {
+  private readonly reason: string = 'missing'
+  public constructor() {
+    super('missing')
+  }
+  public override get name(): string {
+    return this.reason
+  }
+}
+export class OrdinaryError extends Error {
+  private readonly reason: string = 'ordinary'
+  public override get name(): string {
+    return this.reason
+  }
+}
+export class Game {
+  private constructor() {}
+  @throws(MissingError)
+  private static read(item: O<number>): number {
+    if (item.isSome()) return item.value
+    throw new MissingError()
+  }
+  public static start(): void {
+    try {
+      if (Game.read(O.fromUndefined(2).map((n: number): number => n + 3)) !== 5) return
+      if (O.Some(false).getOr(true)) return
+      if (O.fromNullable(null).isSome()) return
+      if (new OrdinaryError() instanceof CheckedException) return
+      Game.read(O.None<number>())
+    } catch (error: unknown) {
+      if (error instanceof MissingError) {
+        if (!(error instanceof CheckedException) || error.message !== 'missing') return
+        log.Write(LOG_INFO, 'PASS_game_packages')
+      } else {
+        throw error
+      }
+    }
+  }
+}
+`,
+  )
+  cli('check')
+  cli('typecheck')
+  cli('build')
+  AuthorWorkspace.assertCompiled(cwd)
+  const report = cli(
+    'verify',
+    '--built',
+    '--json',
+    '--frames',
+    '120',
+    '--expect',
+    'PASS_game_packages',
+  )
+  assert.equal(JSON.parse(report).ok, true, report)
+  assert.deepEqual(JSON.parse(report).missingMarkers, [])
+})
 
 class CompilerProject {
   private constructor() {}
@@ -54,6 +130,47 @@ class CompilerProject {
     return configPath
   }
 }
+
+/**
+ * @need verification: verification-game-install
+ */
+test('boxed 缺失的运行值在编译时按引用位置报错，保留类型导入与游戏同名方法', (t) => {
+  const root = AuthorWorkspace.create(t, 'boxed-values-')
+  const config = CompilerProject.configure(root)
+  const file = join(root, 'main.ts')
+  writeFileSync(
+    file,
+    `import { Result as R, Option } from '@bloodyowl/boxed'
+import * as Boxed from '@bloodyowl/boxed'
+export class Game {
+  static start(): void {
+    R.Ok(1)
+    Option.Some(0).toResult('empty')
+    Boxed.Dict.keys({})
+  }
+}`,
+  )
+  const failed = compiler.compile(config)
+  assert.deepEqual(failed.files, [])
+  assert.deepEqual(
+    failed.issues.map((issue) => issue.code),
+    [9009, 9009, 9009],
+  )
+  assert.ok(failed.diagnostics[0]!.includes('main.ts:1:10'))
+  assert.ok(failed.diagnostics[1]!.includes('Option.toResult'))
+  assert.ok(failed.diagnostics[2]!.includes('Dict'))
+  writeFileSync(
+    file,
+    `import type { Result } from '@bloodyowl/boxed'
+export class Game {
+  static toResult(): number { return 1 }
+  static start(_input?: Result<number, string>): void { Game.toResult() }
+}`,
+  )
+  const valid = compiler.compile(config)
+  assert.deepEqual(valid.diagnostics, [])
+  assert.ok(valid.files.some((output) => output.path.endsWith('main.lua')))
+})
 
 test('compiles classes, state, constructors, inheritance, and method receivers with TypeScriptToLua', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-tstl-'))

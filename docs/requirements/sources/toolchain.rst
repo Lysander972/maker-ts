@@ -64,6 +64,41 @@ maker-ts 工具链需求基线
 
    验证配置原文、入口越界、目录错误、资源白名单、产物无额外说明文件和本地 Git 远端收到的源码与产物。核对隐藏配置、tsconfig、Maker .luarc.json、依赖目录与构建产物区中的 json、png 不报告 MKASSET，根目录误放的资产仍报告。核对远端提交中入口、白名单和运行文件清单，直接使用已提交产物运行。独立游戏工程使用打包安装的 CLI 执行 npm run build 和 npm run verify -- --built，覆盖安装版本错位、源码失效和已编译入口缺失。逐个检查已有小游戏的本地安装与各自锁文件是否一致。
 
+.. source:: 游戏工作区的依赖与检查一致
+   :id: req-game-install
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   云端和本地的实际安装与锁文件不一致时应明确报错。语法检查应能在按锁安装的游戏工程运行，检查规则要求使用的受检异常和 Option 应能通过游戏编译并保持行为。在已有游戏的玩法代码中直接引用这两个包，提供实际运行证据。
+
+.. interpretation:: 安装、检查与编译采用相同依赖
+   :id: interpretation-game-install
+   :status: active
+   :implements: req-game-install
+
+   工具自身版本一致时仍须识别检查依赖缺失、版本错位和被嵌套副本替代。合法的插件依赖布局应能完成检查。游戏源码直接使用官方 CheckedException、throws 和 Option。在玩家实际操作触发的代码中验证有值、空值、抛出和捕获。
+
+.. design:: 从游戏根目录核对安装并编译规则使用的值
+   :id: dsn-game-install
+   :status: approved
+   :implements: interpretation-game-install, dsn-pnpm, design-static-oop, dsn-tstl-aot
+
+   npm 入口读取当前工程的锁和实际包清单，暂存检查使用暂存锁。按安装位置比较版本，允许未安装的可选依赖。ESLint 使用同一份 TypeScript 插件与解析器。保留 npm 类型声明，通过 TSTL 的模块解析将值导入指向共享的 TypeScript 运行实现，保留异常类身份和 Option 分支。boxed 运行模块提供 Option，未实现的运行值在编译时按源码位置报错，纯类型导入仍由 npm 声明解析。数独用 Option 表示玩家填入或擦除的数字，受检异常传递行、列或宫的填数冲突。
+
+.. implementation:: 校验游戏依赖并连接静态检查和游戏编译
+   :id: impl-game-install
+   :status: active
+   :implements: dsn-game-install
+
+   npm-cli 在加载平台实现前核对安装。CodebaseConfiguration 统一插件注册。LuaProject 解析游戏运行依赖。数独的 Board.enter 处理数字键和擦除操作。
+
+.. verification:: 核对错位安装与规则涉及的游戏代码
+   :id: verification-game-install
+   :status: active
+   :implements: impl-game-install, dsn-game-install, req-game-install
+
+   同一 CLI 下改变规则包安装版本、移除必需包和引入嵌套副本，检查错误位置和修复提示。核对 ESLint 预设合并以及游戏代码中的异常继承、方法装饰器、Option 和对应的 Lua 产物。验证不支持的 boxed 值引用不会生成无效脚本。数独通过 Maker Runtime 触发棋盘和数字键事件，核对冲突、修改、擦除、解题完成及重开。
+
 .. source:: 云端开发与本地开发共用工作流
    :id: req-cloud-workflow
    :status: approved

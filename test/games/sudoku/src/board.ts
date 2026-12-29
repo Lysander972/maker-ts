@@ -1,5 +1,23 @@
+import { Option } from '@bloodyowl/boxed'
+import { CheckedException, throws } from '@lilysandros/checked-exceptions'
+
+class DigitConflict extends CheckedException {
+  private readonly digit: number
+
+  public constructor(digit: number) {
+    super()
+    this.digit = digit
+  }
+
+  public hint(): string {
+    return '行、列或宫内已有 ' + String(this.digit)
+  }
+}
+
 /**
  * @need implementation: impl-ts-game-cases
+ * @need implementation: impl-game-install
+ * @need implementation: GAME_SUDOKU_IMPL
  */
 export class Board {
   private readonly puzzle: string =
@@ -37,15 +55,26 @@ export class Board {
         Math.floor((i % 9) / 3) === Math.floor((s % 9) / 3))
     )
   }
+  @throws(DigitConflict)
+  private validate(n: number): void {
+    for (let i: number = 0; i < 81; i++) {
+      if (i !== this.selected && this.peer(i) && this.value(i) === n) throw new DigitConflict(n)
+    }
+  }
   public enter(n: number): void {
     if (this.done || this.fixed(this.selected)) return
-    for (let i: number = 0; i < 81; i++) {
-      if (n > 0 && i !== this.selected && this.peer(i) && this.value(i) === n) {
-        this.note = '行、列或宫内已有 ' + String(n)
+    const digit: Option<number> = Option.fromPredicate(n, (value: number): boolean => value !== 0)
+    try {
+      if (digit.isSome()) this.validate(digit.value)
+    } catch (error: unknown) {
+      if (error instanceof DigitConflict) {
+        this.note = error.hint()
         return
+      } else {
+        throw error
       }
     }
-    this.digits[this.selected] = n
+    this.digits[this.selected] = digit.getOr(0)
     this.done = !this.digits.includes(0)
     this.note = this.done ? '全部正确，解题成功！' : '点格后点数字，或按键盘 1-9'
   }

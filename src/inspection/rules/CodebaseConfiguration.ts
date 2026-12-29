@@ -11,6 +11,7 @@ import { ServiceConstruction } from './ServiceConstruction.ts'
 
 /**
  * @anchor static-oop-config
+ * @need implementation: impl-game-install
  * @need implementation: impl-maker-naming
  * @need implementation: impl-governance-checker
  * @need implementation: impl-field-presence
@@ -110,7 +111,15 @@ export class CodebaseConfiguration {
         ...entry,
         files: [...implementation],
       })),
-      ...preset,
+      ...preset.map((entry: Linter.Config): Linter.Config =>
+        entry.name === 'static-oop/typescript'
+          ? {
+              ...entry,
+              plugins: { ...entry.plugins, '@typescript-eslint': tseslint.plugin },
+              languageOptions: { ...entry.languageOptions, parser: tseslint.parser },
+            }
+          : entry,
+      ),
       {
         files: [...implementation],
         plugins: {

@@ -9,6 +9,7 @@ import { LuaAnnotations } from './LuaAnnotations.ts'
 import { LuaDispatch } from './LuaDispatch.ts'
 import { LuaDirectCalls } from './LuaDirectCalls.ts'
 import { Option } from '@bloodyowl/boxed'
+import { GameLibraries } from './GameLibraries.ts'
 import { LuaProject } from './LuaProject.ts'
 import { LuaRuntime } from './LuaRuntime.ts'
 import {
@@ -84,13 +85,17 @@ export class TypeScriptToLuaCompiler {
       rootDir: project.scenario === '' ? project.root : project.base,
       outDir: project.scripts,
     }
+    const inputs: string[] = [
+      ...project.inputs(false),
+      ...(project.scenario === '' ? [] : [project.entry]),
+    ]
+    GameLibraries.register(project, inputs)
     const host: ts.CompilerHost = project.luaHost(options)
     const program: ts.Program = ts.createProgram(
       [
         ...new Set([
-          ...project.inputs(false),
+          ...inputs,
           ...project.inputs(true),
-          ...(project.scenario === '' ? [] : [project.entry]),
           ...project.virtualSources.keys(),
           ...ts.sys.readDirectory(resolve(project.base, '.maker/types'), ['.d.ts']),
         ]),
@@ -117,6 +122,7 @@ export class TypeScriptToLuaCompiler {
       ...ts.getPreEmitDiagnostics(program),
       ...resources.pageDiagnostics(program),
       ...LuaDispatch.diagnostics(program, scripts),
+      ...GameLibraries.diagnostics(program, scripts),
     ]
     /**
      * @need implementation: impl-server-entry

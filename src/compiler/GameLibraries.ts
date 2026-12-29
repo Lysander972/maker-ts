@@ -1,0 +1,230 @@
+import { readFileSync, existsSync } from 'node:fs'
+import { Option } from '@bloodyowl/boxed'
+import { throws } from '@lilysandros/checked-exceptions'
+import { OutputConflict } from './StaticResources.ts'
+import ts from 'typescript'
+import { resolve } from 'node:path'
+import type { AuthorProject } from './AuthorProject.ts'
+
+/**
+ * @need implementation: impl-game-install
+ */
+export class GameLibraries {
+  private constructor() {}
+
+  private static readonly sources: ReadonlyMap<string, string> = new Map([
+    [
+      '@lilysandros/checked-exceptions',
+      `
+export class CheckedException extends Error {}
+export function throws(..._types: unknown[]) {
+  return function (_method: Function, _context: ClassMethodDecoratorContext): void {}
+}
+`,
+    ],
+    [
+      '@bloodyowl/boxed',
+      `
+export class Option<T> {
+  private static readonly empty = new Option<never>('None')
+  public static readonly P = {
+    Some: <A>(value: A) => ({ tag: 'Some', value }),
+    None: { tag: 'None' },
+  }
+  private constructor(public readonly tag: string, public readonly value?: T) {}
+  public static Some<A>(value: A): Option<A> { return new Option('Some', value) }
+  public static None<A>(): Option<A> { return Option.empty }
+  public static fromNullable<A>(value: A): Option<A> {
+    return value == null ? Option.None<A>() : Option.Some(value)
+  }
+  public static readonly fromNull = Option.fromNullable
+  public static readonly fromUndefined = Option.fromNullable
+  public static fromPredicate<A>(value: A, predicate: (x: A) => boolean): Option<A> {
+    return predicate(value) ? Option.Some(value) : Option.None<A>()
+  }
+  public static isOption(value: unknown): boolean { return value instanceof Option }
+  public static equals<A>(a: Option<A>, b: Option<A>, equals: (x: A, y: A) => boolean): boolean {
+    return a.isSome() && b.isSome() ? equals(a.get(), b.get()) : a.tag === b.tag
+  }
+  public static all<A>(items: Option<A>[]): Option<A[]> {
+    const values: A[] = []
+    for (const item of items) {
+      if (item.isNone()) return Option.None<A[]>()
+      values.push(item.get())
+    }
+    return Option.Some(values)
+  }
+  public static allFromDict<A>(items: Record<string, Option<A>>): Option<Record<string, A>> {
+    const values: Record<string, A> = {}
+    for (const [key, item] of Object.entries(items)) {
+      if (item.isNone()) return Option.None<Record<string, A>>()
+      values[key] = item.get()
+    }
+    return Option.Some(values)
+  }
+  public static fromJSON<A>(item: {tag: string, value: A}): Option<A> {
+    return item.tag === 'None' ? Option.None<A>() : Option.Some(item.value)
+  }
+  public isSome(): boolean { return this.tag === 'Some' }
+  public isNone(): boolean { return this.tag === 'None' }
+  public get(): T { return this.value! }
+  public getOr(other: T): T { return this.isSome() ? this.get() : other }
+  public getWithDefault(other: T): T { return this.getOr(other) }
+  public orElse(other: Option<T>): Option<T> { return this.isSome() ? this : other }
+  public map<B>(fn: (value: T) => B): Option<B> {
+    return this.isSome() ? Option.Some(fn(this.get())) : Option.None<B>()
+  }
+  public mapOr<B>(other: B, fn: (value: T) => B): B {
+    return this.isSome() ? fn(this.get()) : other
+  }
+  public flatMap<B>(fn: (value: T) => Option<B>): Option<B> {
+    return this.isSome() ? fn(this.get()) : Option.None<B>()
+  }
+  public filter(fn: (value: T) => boolean): Option<T> {
+    return this.isSome() && fn(this.get()) ? this : Option.None<T>()
+  }
+  public match<B>(cases: {Some: (value: T) => B, None: () => B}): B {
+    return this.isSome() ? cases.Some(this.get()) : cases.None()
+  }
+  public tap(fn: (value: Option<T>) => void): Option<T> { fn(this); return this }
+  public tapSome(fn: (value: T) => void): Option<T> {
+    if (this.isSome()) fn(this.get())
+    return this
+  }
+  public toUndefined(): T | undefined { return this.value }
+  public toNull(): T | null { return this.isSome() ? this.get() : null }
+  public toJSON() { return { __boxed_type__: 'Option', tag: this.tag, value: this.value } }
+}
+`,
+    ],
+  ])
+
+  public static diagnostics(
+    program: ts.Program,
+    scripts: readonly ts.SourceFile[],
+  ): ts.Diagnostic[] {
+    const errors: ts.Diagnostic[] = []
+    const checker: ts.TypeChecker = program.getTypeChecker()
+    const report: (site: ts.Node, name: string) => void = (site: ts.Node, name: string): void => {
+      errors.push({
+        category: ts.DiagnosticCategory.Error,
+        code: 9009,
+        file: site.getSourceFile(),
+        start: site.getStart(),
+        length: site.getWidth(),
+        messageText: '@bloodyowl/boxed 的 ' + name + ' 缺少 Lua 运行实现',
+      })
+    }
+    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+      if (ts.isTypeNode(node)) return
+      if (ts.isImportDeclaration(node) && GameLibraries.boxed(node.moduleSpecifier))
+        GameLibraries.checkImport(node, report)
+      if (ts.isExportDeclaration(node) && !node.isTypeOnly) GameLibraries.checkExport(node, report)
+      if (ts.isPropertyAccessExpression(node)) GameLibraries.checkAccess(checker, node, report)
+      ts.forEachChild(node, visit)
+    }
+    for (const source of scripts) {
+      if (source.text.includes('@bloodyowl/boxed') || source.text.includes('toResult'))
+        visit(source)
+    }
+    return errors
+  }
+
+  private static boxed(node: ts.Expression): boolean {
+    return ts.isStringLiteral(node) && node.text === '@bloodyowl/boxed'
+  }
+
+  private static checkImport(
+    statement: ts.ImportDeclaration,
+    report: (site: ts.Node, name: string) => void,
+  ): void {
+    const clause: Option<ts.ImportClause> = Option.fromUndefined(statement.importClause)
+    if (clause.isNone() || clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return
+    const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
+      clause.value.namedBindings,
+    )
+    if (bindings.isSome() && ts.isNamedImports(bindings.value))
+      GameLibraries.checkNames(bindings.value.elements, report)
+  }
+
+  private static checkExport(
+    statement: ts.ExportDeclaration,
+    report: (site: ts.Node, name: string) => void,
+  ): void {
+    const source: Option<ts.Expression> = Option.fromUndefined(statement.moduleSpecifier)
+    if (source.isNone() || !GameLibraries.boxed(source.value)) return
+    const clause: Option<ts.NamedExportBindings> = Option.fromUndefined(statement.exportClause)
+    if (clause.isSome() && ts.isNamedExports(clause.value))
+      GameLibraries.checkNames(clause.value.elements, report)
+    else report(statement, '完整模块')
+  }
+
+  private static checkNames(
+    elements: readonly ts.Node[],
+    report: (site: ts.Node, name: string) => void,
+  ): void {
+    for (const item of elements) {
+      if (!ts.isImportSpecifier(item) && !ts.isExportSpecifier(item)) continue
+      const name: string = Option.fromUndefined(item.propertyName).mapOr(
+        item.name.text,
+        (key: ts.ModuleExportName): string => key.text,
+      )
+      if (!item.isTypeOnly && name !== 'Option') report(item, name)
+    }
+  }
+
+  private static checkAccess(
+    checker: ts.TypeChecker,
+    node: ts.PropertyAccessExpression,
+    report: (site: ts.Node, name: string) => void,
+  ): void {
+    if (node.name.text === 'Option') return
+    if (node.name.text === 'toResult') {
+      const method: Option<ts.Declaration> = Option.fromUndefined(
+        checker.getSymbolAtLocation(node.name)?.valueDeclaration,
+      )
+      if (
+        method.isSome() &&
+        method.value
+          .getSourceFile()
+          .fileName.endsWith('/@bloodyowl/boxed/dist/src/OptionResult.d.ts')
+      )
+        report(node.name, 'Option.toResult')
+    }
+    if (!ts.isIdentifier(node.expression)) return
+    const owner: Option<ts.Declaration> = Option.fromUndefined(
+      checker.getSymbolAtLocation(node.expression)?.declarations?.[0],
+    )
+    if (
+      owner.isSome() &&
+      ts.isNamespaceImport(owner.value) &&
+      GameLibraries.boxed(owner.value.parent.parent.moduleSpecifier)
+    )
+      report(node.name, node.name.text)
+  }
+
+  public static readonly names: ReadonlySet<string> = new Set(GameLibraries.sources.keys())
+  public static path(project: AuthorProject, name: string): string {
+    return resolve(project.root, '__maker_' + name.slice(name.indexOf('/') + 1) + '.ts')
+  }
+
+  @throws(OutputConflict)
+  public static register(project: AuthorProject, inputs: readonly string[]): void {
+    const imports: Set<string> = new Set()
+    for (const file of inputs) {
+      if (file.endsWith('.d.ts')) continue
+      const source: string = readFileSync(file, 'utf8')
+      if (!source.includes('@')) continue
+      for (const item of ts.preProcessFile(source).importedFiles) imports.add(item.fileName)
+    }
+    for (const [name, code] of GameLibraries.sources) {
+      if (!imports.has(name)) continue
+      const path: string = GameLibraries.path(project, name)
+      if (existsSync(path)) throw new OutputConflict(path, '游戏源码与运行库重名 ' + name)
+      project.virtualSources.set(
+        path,
+        ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true),
+      )
+    }
+  }
+}
