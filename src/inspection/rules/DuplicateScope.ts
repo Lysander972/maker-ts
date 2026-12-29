@@ -61,7 +61,7 @@ export class DuplicateScope {
     const file: ts.SourceFile = this.file
     const fragments: string[] = []
     let cursor: number = 0
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (!this.declaration(node)) {
         ts.forEachChild(node, visit)
         return
@@ -87,7 +87,7 @@ export class DuplicateScope {
     const from: number = bytes.subarray(0, start).toString().length
     const to: number = from + bytes.subarray(start, end).toString().length
     const fields: Set<string> = new Set()
-    const visit: (node: ts.Node) => boolean = (node: ts.Node): boolean => {
+    const visit = (node: ts.Node): boolean => {
       const begin: number = node.getStart(this.file)
       if (node.end <= from || begin >= to) return false
       const complete: boolean = begin >= from && node.end <= to
@@ -140,7 +140,7 @@ export class DuplicateScope {
       const memberOption: Option<ts.ClassElement> = Option.fromUndefined(node.members[first])
       assert.ok(memberOption.isSome())
       const member: ts.ClassElement = memberOption.value
-      const line: (item: ts.Node) => number = (item: ts.Node): number =>
+      const line = (item: ts.Node): number =>
         this.file.getLineAndCharacterOfPosition(item.getStart(this.file)).line + 1
       this.starts.set(line(node), line(member))
     }

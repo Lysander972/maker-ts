@@ -50,7 +50,7 @@ export class Game {
     })
     const cells: Button[] = []
     const digits: Button[] = []
-    const paint: () => void = (): void => {
+    const paint = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
       cells.forEach((cell: Button, i: number): void => {
@@ -107,7 +107,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout: () => void = (): void => {
+    const layout = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.24
@@ -157,8 +157,7 @@ export class Game {
           height: keyHeight,
         })
       })
-      const offset: (i: number) => number = (i: number): number =>
-        6 + i * pitch + Math.floor(i / 3) * 4
+      const offset = (i: number): number => 6 + i * pitch + Math.floor(i / 3) * 4
       cells.forEach((cell: Button, i: number): void => {
         const style: CellStyle = {
           left: offset(i % 9),

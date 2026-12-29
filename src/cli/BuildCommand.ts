@@ -229,7 +229,7 @@ export class BuildCommand {
   }
   private scanScripts(project: AuthorProject): void {
     const paths: string[] = []
-    const scan: (dir: string) => void = (dir: string): void => {
+    const scan = (dir: string): void => {
       const entries: Dirent[] = readdirSync(dir, { withFileTypes: true })
       for (const entry of entries) {
         const path: string = resolve(dir, entry.name)

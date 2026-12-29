@@ -493,7 +493,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   const configure = (quality: number) =>
     writeFileSync(
       config,
-      `export const assetConfig = {
+      `export default {
     prune:{enabled:true,keep:['dynamic/*.json','submission/images/**']},
     images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png','submission/**'],files:[{path:'icon.png',format:'png',quality:42}]},
   }`,
@@ -572,15 +572,17 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   unlinkSync(join(input, 'home.webp'))
   configure(101)
   assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export const assetConfig = {prune: {enabled: true}')
+  writeFileSync(config, 'export default {prune: {enabled: true}')
   assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export const assetConfig = { images: { quality: Math.random() } }')
+  writeFileSync(config, 'export default { images: { quality: Math.random() } }')
+  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
+  writeFileSync(config, 'export const assetConfig = {}')
   assert.equal(build.read().projection[0]?.rule, 'MKASSET')
   const opaque = await sharp(image).removeAlpha().png({ compressionLevel: 0 }).toBuffer()
   write('home.png', opaque)
   writeFileSync(
     config,
-    "export const assetConfig = {prune:{enabled:true},images:{enabled:true,format:'jpeg',quality:75}}",
+    "export default {prune:{enabled:true},images:{enabled:true,format:'jpeg',quality:75}}",
   )
   assert.equal(await build.run(['build']), 0)
   assert.deepEqual(read('home.jpg'), await sharp(opaque).jpeg({ quality: 75 }).toBuffer())
@@ -593,7 +595,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(existsSync(join(output, 'home.webp.meta')), false)
   assert.equal(existsSync(join(output, 'home.jpg.meta')), false)
   write('home.png', image)
-  writeFileSync(config, 'export const assetConfig = {}')
+  writeFileSync(config, 'export default {}')
   assert.equal(await build.run(['build']), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(existsSync(join(output, 'home.jpg')), false)
@@ -944,7 +946,7 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
   mkdirSync(join(root, 'config'))
   writeFileSync(
     join(root, 'config/assets.ts'),
-    "export const assetConfig={images:{enabled:true,format:'webp'}}",
+    "export default {images:{enabled:true,format:'webp'}}",
   )
   assert.ok(build.read().errors.some((x) => String(x.messageText).includes('good.webp')))
 })

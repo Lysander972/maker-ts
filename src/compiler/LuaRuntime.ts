@@ -31,7 +31,7 @@ export class LuaRuntime implements Plugin {
     this.output = resolve(scripts, 'lualib_bundle.lua')
   }
 
-  public readonly beforeEmit: NonNullable<Plugin['beforeEmit']> = (
+  public readonly beforeEmit = (
     ...[, , host, files]: Parameters<NonNullable<Plugin['beforeEmit']>>
   ): ts.Diagnostic[] => {
     const bundle: Option<EmitFile> = Option.fromUndefined(
@@ -98,11 +98,7 @@ export class LuaRuntime implements Plugin {
     features: ReadonlySet<Feature>,
   ): ReadonlyMap<Feature, readonly LibraryEdit[]> {
     const edits: LibraryEdit[] = []
-    const replace: (feature: Feature, pattern: string, replacement: string) => void = (
-      feature: Feature,
-      pattern: string,
-      replacement: string,
-    ): void => {
+    const replace = (feature: Feature, pattern: string, replacement: string): void => {
       edits.push({ feature, pattern, replacement, count: 1 })
     }
     if (features.has(Feature.InstanceOf) && features.has(Feature.ClassExtends)) {

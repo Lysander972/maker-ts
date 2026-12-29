@@ -46,12 +46,10 @@ function Game.start(_self)
     local startX = 0
     ---@type number
     local startY = 0
-    ---@overload fun(arg0: table, arg1: table)
     local function down(event)
         startX = event.x
         startY = event.y
     end
-    ---@overload fun(arg0: table, arg1: table)
     local function up(event)
         local dx = event.x - startX
         local dy = event.y - startY

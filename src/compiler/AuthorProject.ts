@@ -177,7 +177,7 @@ export class AuthorProject {
   }
   public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
     const host: ts.CompilerHost = ts.createCompilerHost(options, true)
-    const allowed: (file: string) => boolean = (file: string): boolean => !this.isOutput(file)
+    const allowed = (file: string): boolean => !this.isOutput(file)
     return {
       ...host,
       fileExists: (file: string): boolean =>

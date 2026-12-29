@@ -27,8 +27,8 @@ export class LuaDispatch implements lua.Plugin {
     scripts: readonly ts.SourceFile[],
   ): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
-    const checker: () => ts.TypeChecker = (): ts.TypeChecker => program.getTypeChecker()
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const checker = (): ts.TypeChecker => program.getTypeChecker()
+    const visit = (node: ts.Node): void => {
       if (StaticDispatch.violates(node, checker))
         errors.push({
           category: ts.DiagnosticCategory.Error,
@@ -90,10 +90,7 @@ export class LuaDispatch implements lua.Plugin {
     const baseOption: Option<lua.Expression> = Option.fromUndefined(call.params[1])
     assert.ok(baseOption.isSome())
     const base: lua.Expression = baseOption.value
-    const slot: (owner: lua.Expression, key: lua.Expression) => lua.TableIndexExpression = (
-      owner: lua.Expression,
-      key: lua.Expression,
-    ): lua.TableIndexExpression =>
+    const slot = (owner: lua.Expression, key: lua.Expression): lua.TableIndexExpression =>
       lua.createTableIndexExpression(
         lua.createTableIndexExpression(owner, lua.createStringLiteral('prototype')),
         key,

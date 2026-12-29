@@ -54,7 +54,6 @@ function Game.start(_self)
     local function stop()
         pointer = -1
     end
-    ---@overload fun(arg0: table, arg1: table)
     local function down(event)
         if not board:playing() or pointer ~= -1 or event.button ~= 0 then
             return
@@ -64,13 +63,11 @@ function Game.start(_self)
         lastY = event.y
         dragged = false
     end
-    ---@overload fun(arg0: table, arg1: table)
     local function cancel(event)
         if pointer == event.pointerId then
             stop(nil)
         end
     end
-    ---@overload fun(arg0: table, arg1: table)
     local function move(event)
         if pointer ~= event.pointerId then
             return
@@ -112,7 +109,6 @@ function Game.start(_self)
             paint(nil)
         end
     end
-    ---@overload fun(arg0: table, arg1: table)
     local function up(event)
         if pointer ~= event.pointerId then
             return

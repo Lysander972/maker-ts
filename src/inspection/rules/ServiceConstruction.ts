@@ -42,7 +42,7 @@ export class ServiceConstruction {
     checker: ts.TypeChecker,
   ): readonly ConstructionDiagnostic[] {
     const diagnostics: ConstructionDiagnostic[] = []
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (ts.isNewExpression(node)) {
         const types: readonly ts.Type[] = unionConstituents(checker.getTypeAtLocation(node))
         for (const type of types) {

@@ -597,8 +597,9 @@ const text = 'RegExp(/foo/)'
 
 /**
  * @need verification: verification-field-presence
+ * @need verification: test-governance-trace
  */
-test('no-redundant-option tracks boxed Option fields across files', async (t) => {
+test('check reports redundant Option, nullable and arrow types at their declarations', async (t) => {
   const root = CheckProject.create(
     t,
     {
@@ -606,7 +607,7 @@ test('no-redundant-option tracks boxed Option fields across files', async (t) =>
 export class Fixed {
   public value: O<number>
   public constructor(flag: boolean) {
-    const one = O.Some(1)
+    const one: O<number> = O.Some(1)
     this.value = flag ? one : O.fromNullable(2)
   }
 }
@@ -619,6 +620,12 @@ export const row: Row = { key: O.Some('a') }
 export const input: O<string> = O.fromUndefined(new Map<string, string>().get('x'))
 export let selection: O<number> = O.Some(1)
 selection = O.Some(2)
+export let count: number | undefined = 1
+count = 2
+export let cleared: number | null = 1
+cleared = null
+export const twice: (n: number) => number = (n: number): number => n * 2
+export const triple = (n: number): number => n * 3
 `,
       'writer.ts': `import { Option as O } from '@bloodyowl/boxed'
 import { Fixed } from './model.ts'
@@ -633,15 +640,19 @@ export function update(instance: Fixed): void { instance.value = O.Some(3) }
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
-  assert.deepEqual(
-    (JSON.parse(cli.stdout) as import('../src/inspection/CheckService.ts').CheckResult).diagnostics
-      .filter((d) => d.rule === 'static-oop/no-redundant-option')
-      .map((d) => [d.file, d.line, d.column]),
-    [
-      ['src/model.ts', 3, 3],
-      ['src/model.ts', 13, 24],
-    ],
-  )
+  const { diagnostics } = JSON.parse(
+    cli.stdout,
+  ) as import('../src/inspection/CheckService.ts').CheckResult
+  const locations = (rule: string) =>
+    diagnostics.filter((d) => d.rule === rule).map((d) => [d.file, d.line, d.column])
+  assert.deepEqual(locations('static-oop/no-redundant-option'), [
+    ['src/model.ts', 3, 3],
+    ['src/model.ts', 5, 11],
+    ['src/model.ts', 13, 24],
+    ['src/model.ts', 16, 12],
+  ])
+  assert.deepEqual(locations('static-oop/no-redundant-nullable'), [['src/model.ts', 18, 12]])
+  assert.deepEqual(locations('static-oop/no-redundant-arrow-type'), [['src/model.ts', 22, 21]])
 })
 
 test('require-fallback-reason checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {
@@ -860,18 +871,27 @@ test('a TSX page keeps the declaration checks on its members and other functions
 /**
  * @need verification: verification-asset-build
  */
-test('only the editable workspace resource configuration permits a top-level constant export', async (t) => {
-  const text = 'export const assetConfig: number = 1\n'
+test('only the editable resource configuration permits a default object export', async (t) => {
+  const text = 'export default {}\n'
   const root = CheckProject.create(t, {
     'assets.ts': text,
+    'variable.ts': 'export const assetConfig: number = 1\n',
     'main.ts': "import '../config/assets.ts'\n",
   })
   mkdirSync(join(root, 'config'))
   writeFileSync(join(root, 'config/assets.ts'), text)
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
+    diagnostics.filter((d) => d.file === 'config/assets.ts'),
+    [],
+  )
+  assert.deepEqual(
+    diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.file),
+    ['src/assets.ts', 'src/variable.ts'],
+  )
+  assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/named-exports').map((d) => d.file),
-    ['src/assets.ts'],
+    ['src/variable.ts'],
   )
 })
 

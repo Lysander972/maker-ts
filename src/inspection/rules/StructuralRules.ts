@@ -245,17 +245,13 @@ export class StructuralRules {
   ): string[] {
     const contractMembers: Set<string> = new Set<string>()
     const methods: ts.MethodDeclaration[] = []
-    const report: (node: ts.Node, id: string, message: string) => void = (
-      node: ts.Node,
-      id: string,
-      message: string,
-    ): void => {
+    const report = (node: ts.Node, id: string, message: string): void => {
       violations.push(
         `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: ${id} ${message}`,
       )
     }
     const violations: string[] = []
-    const collectContracts: (node: ts.Node) => void = (node: ts.Node): void => {
+    const collectContracts = (node: ts.Node): void => {
       if (ts.isInterfaceDeclaration(node) || ts.isTypeLiteralNode(node)) {
         for (const member of node.members) {
           const name: Option<ts.DeclarationName> = Option.fromUndefined(member.name)
@@ -271,7 +267,7 @@ export class StructuralRules {
       StaticExemptionTag.ModulePath,
     ])
     const registeredTags: z.ZodType<StaticExemptionTag> = z.enum(StaticExemptionTag)
-    const collect: (node: ts.Node) => void = (node: ts.Node): void => {
+    const collect = (node: ts.Node): void => {
       for (const tag of ts.getJSDocTags(node)) {
         const name: string = tag.tagName.text
         if (name.endsWith('-exempt') && !registeredTags.safeParse(name).success)
@@ -397,7 +393,7 @@ export class StructuralRules {
   /** @anchor format-exemption */
   public static exemptRanges(sourceFile: ts.SourceFile, tagName: string): readonly ReviewRange[] {
     const ranges: ReviewRange[] = []
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (
         StructuralRules.isDocHost(node) &&
         ts
@@ -502,9 +498,7 @@ export class ModuleImportRules {
       (left: SourcePackage, right: SourcePackage): number =>
         right.rootRelativePath.length - left.rootRelativePath.length,
     )
-    const owner: (candidate: string) => Option<SourcePackage> = (
-      candidate: string,
-    ): Option<SourcePackage> =>
+    const owner = (candidate: string): Option<SourcePackage> =>
       Option.fromUndefined(
         ordered.find(
           (entry: SourcePackage): boolean =>
@@ -515,10 +509,7 @@ export class ModuleImportRules {
       )
     const sourceOwner: Option<SourcePackage> = owner(relativePath)
     const violations: string[] = []
-    const check: (node: ts.Node, specifier: string) => void = (
-      node: ts.Node,
-      specifier: string,
-    ): void => {
+    const check = (node: ts.Node, specifier: string): void => {
       if (sourceOwner.isNone()) return
       if (specifier.startsWith('.')) {
         const targetRelativePath: string = posix.normalize(
@@ -549,7 +540,7 @@ export class ModuleImportRules {
           `${relativePath}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1)}:${String(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).character + 1)}: MK041 跨包 import 必须在来源包声明直接依赖：${targetOwner.value.name}`,
         )
     }
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
         const specifier: Option<ts.Expression> = Option.fromUndefined(node.moduleSpecifier)
         if (specifier.isSome() && ts.isStringLiteral(specifier.value))
@@ -648,10 +639,7 @@ export class TestEvidenceRules {
       ts.ScriptTarget.Latest,
       true,
     )
-    const report: (node: ts.Node, message: string) => void = (
-      node: ts.Node,
-      message: string,
-    ): void => {
+    const report = (node: ts.Node, message: string): void => {
       const start: ts.LineAndCharacter = sourceFile.getLineAndCharacterOfPosition(
         node.getStart(sourceFile),
       )
@@ -674,15 +662,12 @@ export class TestEvidenceRules {
       bindings,
       sourceReaders.add.bind(sourceReaders),
     )
-    const hasBinding: (node: ts.Identifier, variables: ReadonlySet<Scope.Variable>) => boolean = (
-      node: ts.Identifier,
-      variables: ReadonlySet<Scope.Variable>,
-    ): boolean =>
+    const hasBinding = (node: ts.Identifier, variables: ReadonlySet<Scope.Variable>): boolean =>
       Option.fromUndefined(bindings.get(node.getStart(sourceFile))).mapOr(
         false,
         (variable: Scope.Variable): boolean => variables.has(variable),
       )
-    const hasSourcePath: (node: ts.Node) => boolean = (node: ts.Node): boolean => {
+    const hasSourcePath = (node: ts.Node): boolean => {
       if (ts.isStringLiteralLike(node))
         return [
           '.ts',
@@ -699,7 +684,7 @@ export class TestEvidenceRules {
       if (ts.isIdentifier(node)) return hasBinding(node, sourcePathVariables)
       return node.getChildren(sourceFile).some(hasSourcePath)
     }
-    const readsSource: (node: ts.Node) => boolean = (node: ts.Node): boolean => {
+    const readsSource = (node: ts.Node): boolean => {
       if (ts.isIdentifier(node)) return hasBinding(node, sourceVariables)
       if (ts.isAwaitExpression(node) || ts.isParenthesizedExpression(node))
         return readsSource(node.expression)
@@ -719,7 +704,7 @@ export class TestEvidenceRules {
       }
       return false
     }
-    const inspectsSource: (node: ts.Node) => boolean = (node: ts.Node): boolean => {
+    const inspectsSource = (node: ts.Node): boolean => {
       if (ts.isIdentifier(node)) return hasBinding(node, evidenceVariables)
       if (
         ts.isCallExpression(node) &&
@@ -753,12 +738,7 @@ export class TestEvidenceRules {
         ts.isBinaryExpression(node) && (inspectsSource(node.left) || inspectsSource(node.right))
       )
     }
-    const checkOperands: (
-      node: ts.CallExpression,
-      actual: Option<ts.Expression>,
-      expected: Option<ts.Expression>,
-      substring: boolean,
-    ) => void = (
+    const checkOperands = (
       node: ts.CallExpression,
       actual: Option<ts.Expression>,
       expected: Option<ts.Expression>,
@@ -773,7 +753,7 @@ export class TestEvidenceRules {
       )
         report(node, 'MKTEST002 实际值和预期值是同一表达式；预期须独立于被测实现。')
     }
-    const bindValue: (node: ts.Node) => void = (node: ts.Node): void => {
+    const bindValue = (node: ts.Node): void => {
       if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
         const initializer: Option<ts.Expression> = Option.fromUndefined(node.initializer)
         if (initializer.isNone()) return
@@ -787,7 +767,7 @@ export class TestEvidenceRules {
         }
       }
     }
-    const checkExpectation: (node: ts.CallExpression) => void = (node: ts.CallExpression): void => {
+    const checkExpectation = (node: ts.CallExpression): void => {
       const expression: ts.Expression = node.expression
       if (!ts.isPropertyAccessExpression(expression)) return
       const name: string = expression.name.text
@@ -829,7 +809,7 @@ export class TestEvidenceRules {
         stringMatcher || ['toContain', 'toMatch'].includes(name),
       )
     }
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       bindValue(node)
       if (ts.isCallExpression(node)) {
         if (TestEvidenceRules.isAssertion(node.expression)) {

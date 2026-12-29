@@ -64,10 +64,7 @@ export class LuaBindings {
       lines.push(offset)
       offset += line.length + 1
     }
-    const position: (node: luaparse.Node, end: boolean) => number = (
-      node: luaparse.Node,
-      end: boolean,
-    ): number => {
+    const position = (node: luaparse.Node, end: boolean): number => {
       const locOption: Option<NonNullable<luaparse.Node['loc']>> = Option.fromUndefined(node.loc)
       assert.ok(locOption.isSome())
       const loc: NonNullable<luaparse.Node['loc']> = locOption.value
@@ -140,7 +137,7 @@ export class LuaBindings {
     private readonly source: ts.SourceFile,
     private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>,
   ) {
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (ts.isFunctionLike(node)) {
         const first: Option<ts.BindingName> = Option.fromUndefined(node.parameters[0]?.name)
         if (first.isSome() && ts.isIdentifier(first.value) && first.value.text === 'this')

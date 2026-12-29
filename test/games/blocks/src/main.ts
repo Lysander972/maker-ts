@@ -44,20 +44,20 @@ export class Game {
     let lastX: number = 0
     let lastY: number = 0
     let dragged: boolean = false
-    const stop: () => void = (): void => {
+    const stop = (): void => {
       pointer = -1
     }
-    const down: PointerHandler = (event: PointerEvent): void => {
+    const down = function (this: void, event: PointerEvent): void {
       if (!board.playing() || pointer !== -1 || event.button !== 0) return
       pointer = event.pointerId
       lastX = event.x
       lastY = event.y
       dragged = false
     }
-    const cancel: PointerHandler = (event: PointerEvent): void => {
+    const cancel = function (this: void, event: PointerEvent): void {
       if (pointer === event.pointerId) stop()
     }
-    const move: PointerHandler = (event: PointerEvent): void => {
+    const move = function (this: void, event: PointerEvent): void {
       if (pointer !== event.pointerId) return
       if (event.buttons !== 1) {
         stop()
@@ -78,7 +78,7 @@ export class Game {
       }
       if (horizontal > 0 || vertical > 0) paint()
     }
-    const up: PointerHandler = (event: PointerEvent): void => {
+    const up = function (this: void, event: PointerEvent): void {
       if (pointer !== event.pointerId) return
       stop()
       if (
@@ -108,7 +108,7 @@ export class Game {
       up,
     })
     const cells: Widget[] = []
-    const paint: () => void = (): void => {
+    const paint = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
       page.Find('play').SetText(board.playing() ? '暂停' : '开始')
@@ -133,7 +133,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout: () => void = (): void => {
+    const layout = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.16
@@ -181,7 +181,7 @@ export class Game {
     UI.SetRoot(page.GetRoot())
     layout()
     paint()
-    const taps: () => boolean = (): boolean => {
+    const taps = (): boolean => {
       if (input.GetKeyPress(KEY_LEFT) || input.GetKeyPress(KEY_A)) {
         board.slide(-1)
         return true
@@ -209,7 +209,7 @@ export class Game {
       elapsed = 0
       return true
     }
-    const fall: (dt: number) => boolean = (dt: number): boolean => {
+    const fall = (dt: number): boolean => {
       if (!board.playing()) return false
       elapsed += dt
       const interval: number = input.GetKeyDown(KEY_DOWN) || input.GetKeyDown(KEY_S) ? 0.05 : 0.55

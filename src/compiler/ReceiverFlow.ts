@@ -28,7 +28,7 @@ export class ReceiverFlow {
     this.sources = new Set(scripts)
     const visited: Set<ts.SourceFile> = new Set()
     const path: Set<ts.SourceFile> = new Set()
-    const visit: (file: ts.SourceFile) => void = (file: ts.SourceFile): void => {
+    const visit = (file: ts.SourceFile): void => {
       if (path.has(file)) {
         for (const entry of path) this.cyclic.add(entry)
         return

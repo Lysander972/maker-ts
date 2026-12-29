@@ -276,7 +276,7 @@ export class StaticResources {
       const ids: Set<string> = new Set()
       this.pageIds.set(resolve(file), ids)
       const source: ts.SourceFile = this.project.page(file)
-      const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+      const visit = (node: ts.Node): void => {
         if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
           this.collectIds(node, (id: string): void => {
             ids.add(id)
@@ -348,7 +348,7 @@ export class StaticResources {
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (ts.isImportDeclaration(node)) errors.push(...this.importDiagnostics(node))
       if (
         ts.isIdentifier(node) &&
@@ -400,7 +400,7 @@ export class StaticResources {
    */
   private textureDiagnostics(program: ts.Program, checker: ts.TypeChecker): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
-    const inspect: (value: ts.Expression) => void = (value: ts.Expression): void => {
+    const inspect = (value: ts.Expression): void => {
       const type: ts.Type = checker.getTypeAtLocation(value)
       const paths: Set<string> = new Set()
       for (const variant of type.isUnion() ? type.types : [type]) {
@@ -423,7 +423,7 @@ export class StaticResources {
           )
       }
     }
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (ts.isJsxAttribute(node)) this.textureAttribute(node, inspect)
       if (
         ts.isPropertyAssignment(node) &&

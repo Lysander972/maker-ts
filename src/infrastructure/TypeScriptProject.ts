@@ -107,7 +107,7 @@ export class TypeScriptProject implements ProjectReader {
 
   public scripts(root: string): ReadonlyMap<string, string> {
     const scripts: Map<string, string> = new Map()
-    const visit: (directory: string) => void = (directory: string): void => {
+    const visit = (directory: string): void => {
       for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
         const name: string = posix.join(directory, entry.name)
         if (entry.isDirectory()) {

@@ -53,7 +53,7 @@ export class LuaClassRanges {
     }
     if (this.children.size === 0 || !scripts.some(LuaClassRanges.hasTypeTest)) return
     let next: number = 1
-    const numberClass: (node: ts.ClassDeclaration) => void = (node: ts.ClassDeclaration): void => {
+    const numberClass = (node: ts.ClassDeclaration): void => {
       const first: number = next++
       const derived: Option<ts.ClassDeclaration[]> = Option.fromUndefined(this.children.get(node))
       if (derived.isSome()) for (const child of derived.value) numberClass(child)

@@ -92,7 +92,7 @@ export class CloneScanner implements CloneInspection {
     const report: Report = this.report.parse(
       JSON.parse(readFileSync(join(output.path, 'jscpd-report.json'), 'utf8')),
     )
-    const local: (site: Site) => DuplicateScope = (site: Site): DuplicateScope => {
+    const local = (site: Site): DuplicateScope => {
       const scope: Option<DuplicateScope> = Option.fromUndefined(originals.get(basename(site.name)))
       assert.ok(scope.isSome())
       return scope.value

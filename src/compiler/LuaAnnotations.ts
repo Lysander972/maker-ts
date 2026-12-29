@@ -121,7 +121,7 @@ export class LuaAnnotations implements lua.Plugin {
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
   private readonly results: WeakMap<lua.Expression, string> = new WeakMap()
   public constructor(private readonly checker: ts.TypeChecker) {}
-  public readonly printer: lua.Printer = (
+  public readonly printer = (
     program: ts.Program,
     host: lua.EmitHost,
     file: string,

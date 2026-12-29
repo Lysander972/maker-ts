@@ -211,7 +211,7 @@
 
    治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。src/inspection/RuntimeImports.ts 按 TypeScript 语义筛选游戏运行时导入，MK002 通过 requirements-trace 的 ArchitectureReachability 查询循环路径。游戏对本地方法的禁令由独立 ESLint 插件声明和执行，Maker 主项目不依赖该插件。
 
-   CodebaseConfiguration 使用规则包预设，TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
+   CodebaseConfiguration 使用规则包的全部检查。箭头函数已显式标注参数和返回类型时，保留函数上的类型，移除变量或字段上重复的签名。TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
 
    独立包的 StaticOop、StaticOopPlugin 和 CheckedExceptionRules 承载字段检查与受检异常推断。包内 test/rules.test.mjs 验证字段断言与正常初始化、匿名函数与跨文件调用、回调保存与执行、捕获与重抛、初始化与访问器，以及未处理和冗余声明的诊断位置。
 

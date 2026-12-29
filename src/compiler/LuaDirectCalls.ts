@@ -35,7 +35,7 @@ export class LuaDirectCalls implements lua.Plugin {
     this.flow = new ReceiverFlow(checker, scripts, ranges)
   }
 
-  public readonly beforeTransform: NonNullable<lua.Plugin['beforeTransform']> = (
+  public readonly beforeTransform = (
     _program: ts.Program,
     _options: lua.CompilerOptions,
     host: lua.EmitHost,

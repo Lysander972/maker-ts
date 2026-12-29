@@ -105,7 +105,7 @@ export class Option<T> {
   ): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
-    const report: (site: ts.Node, name: string) => void = (site: ts.Node, name: string): void => {
+    const report = (site: ts.Node, name: string): void => {
       errors.push({
         category: ts.DiagnosticCategory.Error,
         code: 9009,
@@ -115,7 +115,7 @@ export class Option<T> {
         messageText: '@bloodyowl/boxed 的 ' + name + ' 缺少 Lua 运行实现',
       })
     }
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       if (ts.isTypeNode(node)) return
       if (ts.isImportDeclaration(node) && GameLibraries.boxed(node.moduleSpecifier))
         GameLibraries.checkImport(node, report)

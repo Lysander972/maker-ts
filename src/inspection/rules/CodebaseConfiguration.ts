@@ -50,7 +50,7 @@ export class CodebaseConfiguration {
       preset.push(
         ...staticOop({
           ...options,
-          exportExceptions: ':not([declaration.kind="const"])',
+          topLevelExceptions: ':not(ExportDefaultDeclaration)',
         }).map((entry: Linter.Config): Linter.Config => ({ ...entry, files: [assets] })),
       )
     if (pageFiles.length > 0)
@@ -192,7 +192,7 @@ export class CodebaseConfiguration {
       },
       {
         /**
-         * 仅固定的可编辑支持文件允许导出配置常量。
+         * 资源配置由 AssetConfig 从默认导出读取静态字面量。
          * @need implementation: impl-asset-build
          * @need implementation: impl-maker-workspace-commands
          */
@@ -201,8 +201,9 @@ export class CodebaseConfiguration {
           'no-restricted-syntax': [
             'error',
             {
-              selector: 'ExportNamedDeclaration:not([declaration.kind="const"])',
-              message: '配置请导出 const 常量。',
+              selector:
+                'Program > :not(ImportDeclaration[importKind="type"]):not(ExportDefaultDeclaration)',
+              message: '资源配置只允许类型导入和默认导出的静态对象。',
             },
           ],
         },

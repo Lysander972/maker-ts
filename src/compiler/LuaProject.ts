@@ -28,7 +28,7 @@ export class LuaProject implements lua.Plugin {
     this.host = { ...host, useCaseSensitiveFileNames: host.useCaseSensitiveFileNames() }
   }
 
-  public readonly moduleResolution: NonNullable<lua.Plugin['moduleResolution']> = (
+  public readonly moduleResolution = (
     name: string,
     file: string,
     options: lua.CompilerOptions,
@@ -77,7 +77,7 @@ export class LuaProject implements lua.Plugin {
   private entry(source: ts.SourceFile, context: lua.TransformationContext): lua.File {
     const file: lua.File = LuaProject.transformFile(source, context)
     const path: string = resolve(source.fileName)
-    const matches: (key: string) => boolean = (key: string): boolean =>
+    const matches = (key: string): boolean =>
       this.project.scenario === '' &&
       Option.fromUndefined(this.resources.configuration.entries.get(key)).mapOr(
         false,

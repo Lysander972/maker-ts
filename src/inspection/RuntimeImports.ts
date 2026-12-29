@@ -23,7 +23,7 @@ export class RuntimeImports {
 
   public collect(source: ts.SourceFile, checker: ts.TypeChecker): void {
     const file: string = this.results.path(source.fileName)
-    const visit: (node: ts.Node) => void = (node: ts.Node): void => {
+    const visit = (node: ts.Node): void => {
       const specifier: Option<ts.Expression> = RuntimeImports.runtimeModule(node)
       if (specifier.isSome() && ts.isStringLiteralLike(specifier.value)) {
         const site: ts.StringLiteralLike = specifier.value

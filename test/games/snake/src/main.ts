@@ -44,11 +44,11 @@ export class Game {
     let elapsed: number = 0
     let startX: number = 0
     let startY: number = 0
-    const down: PointerHandler = (event: PointerEvent): void => {
+    const down = function (this: void, event: PointerEvent): void {
       startX = event.x
       startY = event.y
     }
-    const up: PointerHandler = (event: PointerEvent): void => {
+    const up = function (this: void, event: PointerEvent): void {
       const dx: number = event.x - startX
       const dy: number = event.y - startY
       if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return
@@ -70,7 +70,7 @@ export class Game {
       up,
     })
     const cells: Widget[] = []
-    const paint: () => void = (): void => {
+    const paint = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
       page.Find('play').SetText(board.playing() ? '暂停' : '开始')
@@ -90,7 +90,7 @@ export class Game {
     let viewportWidth: number = 0
     let viewportHeight: number = 0
     let pitch: number = 0
-    const layout: () => void = (): void => {
+    const layout = (): void => {
       viewportWidth = UI.GetWidth()
       viewportHeight = UI.GetHeight()
       const wide: boolean = viewportWidth >= viewportHeight * 1.24

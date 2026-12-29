@@ -56,10 +56,7 @@ export class DuplicateKnowledge {
   }
 
   private static collect(file: ts.SourceFile, add: (key: string, found: Vocabulary) => void): void {
-    const visit: (node: ts.Node, owners: readonly string[]) => void = (
-      node: ts.Node,
-      owners: readonly string[],
-    ): void => {
+    const visit = (node: ts.Node, owners: readonly string[]): void => {
       const declaration: Option<readonly [string, readonly ts.Node[], VocabularyKind]> =
         DuplicateKnowledge.declaration(node)
       if (declaration.isSome()) {

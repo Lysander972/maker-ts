@@ -77,23 +77,11 @@ export class AssetConfig {
     if (
       data.length !== 1 ||
       item.isNone() ||
-      !ts.isVariableStatement(item.value) ||
-      item.value.modifiers?.some(
-        (m: ts.ModifierLike): boolean => m.kind === ts.SyntaxKind.ExportKeyword,
-      ) !== true ||
-      (item.value.declarationList.flags & ts.NodeFlags.Const) === 0 ||
-      item.value.declarationList.declarations.length !== 1
+      !ts.isExportAssignment(item.value) ||
+      item.value.isExportEquals === true
     )
-      throw new AssetError(path, '请导出一个静态配置常量 export const assetConfig')
-    const declarationOption: Option<ts.VariableDeclaration> = Option.fromUndefined(
-      item.value.declarationList.declarations[0],
-    )
-    assert.ok(declarationOption.isSome())
-    const declaration: ts.VariableDeclaration = declarationOption.value
-    const expression: Option<ts.Expression> = Option.fromUndefined(declaration.initializer)
-    if (declaration.name.getText() !== 'assetConfig' || expression.isNone())
-      throw new AssetError(path, '缺少 assetConfig 配置对象')
-    return AssetConfig.literal(expression.value, path)
+      throw new AssetError(path, '请用 export default 导出一个静态配置对象')
+    return AssetConfig.literal(item.value.expression, path)
   }
   /** 对象语法错误时不能采用 TypeScript 恢复出的部分配置。 */
   @throws(AssetError)

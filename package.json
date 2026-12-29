@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
@@ -43,10 +43,10 @@
     "publish:npm": "node bin/package-npm.ts publish"
   },
   "dependencies": {
-    "@bloodyowl/boxed": "3.5.0",
-    "@lilysandros/checked-exceptions": "0.1.0",
     "@ast-grep/napi": "0.45.3",
+    "@bloodyowl/boxed": "3.5.0",
     "@eslint-community/eslint-utils": "4.10.1",
+    "@lilysandros/checked-exceptions": "0.1.0",
     "@lilysandros/requirements-trace": "0.4.4",
     "@taptap/maker": "0.0.48",
     "@types/esquery": "1.5.4",
@@ -58,8 +58,8 @@
     "prettier": "3.9.10",
     "saxes": "6.0.0",
     "sharp": "0.35.6",
+    "static-oop-for-aot": "0.7.0",
     "ts-api-utils": "2.5.0",
-    "static-oop-for-aot": "0.6.0",
     "tsx": "4.23.13",
     "typescript-eslint": "8.69.0",
     "zod": "4.6.4"

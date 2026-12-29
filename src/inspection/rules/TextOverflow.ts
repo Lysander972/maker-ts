@@ -170,13 +170,10 @@ export class TextOverflow {
   public static check(source: ts.SourceFile): readonly TextOverflowFinding[] {
     if (!source.fileName.endsWith('.tsx')) return []
     const findings: TextOverflowFinding[] = []
-    const report: (issue: TextOverflowFinding) => void = (issue: TextOverflowFinding): void => {
+    const report = (issue: TextOverflowFinding): void => {
       findings.push(issue)
     }
-    const visit: (node: ts.Node, parent: Option<LayoutBox>) => void = (
-      node: ts.Node,
-      parent: Option<LayoutBox>,
-    ): void => {
+    const visit = (node: ts.Node, parent: Option<LayoutBox>): void => {
       let next: Option<LayoutBox> = parent
       if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag: ts.JsxOpeningLikeElement = ts.isJsxElement(node) ? node.openingElement : node

@@ -1054,35 +1054,35 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | 还有 针对不可空的字段或者变量的强行可空也不行 一切赋值路径都得出非空 还强行可空 就是垃圾 必须铲除
+   工具仓库升级静态规则包并开启全部检查。字段或变量的所有赋值路径都有值时，移除冗余的可空声明和包装。
 
 .. interpretation:: 按符号汇总字段与变量的所有赋值
    :id: interpretation-field-presence-maker
    :status: active
    :implements: req-field-presence-source-maker
 
-   字段或变量使用 ``Option`` 表达可空时，只要声明初始化及后续赋值的每条路径都可证明为 ``Some``，就报告冗余包装。任一路径可为空或来源不明时保留可空类型。追踪依赖真实 TypeScript 符号，不按同名标识符推断。
+   汇总字段或变量的初始化和后续赋值。所有路径都产生 ``Some`` 时报告冗余的 ``Option`` 包装，所有路径都排除 ``null`` 和 ``undefined`` 时报告冗余的可空标注。任一路径可为空或来源不明时保留可空类型。按 TypeScript 符号区分同名声明。
 
 .. design:: 使用项目类型检查器分析写入
    :id: design-field-presence-maker
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   static-oop/no-redundant-option 在 TypeScript Program 层面合并字段初始化、属性赋值和上下文类型的对象字面量。static-oop-for-aot 的报告范围为类字段和接口属性，不含局部变量。分析 @bloodyowl/boxed 的 Option 构造器与常量来源，条件表达式的两支必须都为有值。任何空值或未知来源写入都会取消违规。
+   使用 static-oop-for-aot 的全部规则。static-oop/no-redundant-option 和 static-oop/no-redundant-nullable 共享工程的 TypeScript Program，合并变量与字段初始化、跨文件赋值和有上下文类型的对象字面量。前者识别 @bloodyowl/boxed 的 Option，后者检查原生可空类型。
 
-.. implementation:: 类型化检查服务报告 static-oop/no-redundant-option
+.. implementation:: 类型化检查服务报告冗余可空声明
    :id: impl-field-presence
    :status: approved
    :implements: design-field-presence-maker, impl-governance-checker
 
-   ESLint 的 static-oop/no-redundant-option 使用共享的 TypeScript Program 分析写入，在声明处报告文件、行、列。
+   CodebaseConfiguration 以 rules=all 启用两项检查。检查服务在声明处报告规则名、文件、行和列。
 
 .. verification:: 检查服务验证字段和变量的全路径有值规则
    :id: verification-field-presence
    :status: approved
    :implements: impl-field-presence, design-field-presence-maker
 
-   覆盖字段、跨文件写入、条件表达式、常量、对象字面量、变量重赋值、真正可空写入和未知来源；通过 maker-ts check 核对 static-oop/no-redundant-option 诊断位置及失败状态码。
+   通过 maker-ts check 核对两项规则的诊断位置和失败状态码，覆盖字段、跨文件写入、条件表达式、常量、对象字面量和变量重赋值。以真正可空的写入与未知来源作为对照。
 
 独立运行验收场景
 ----------------
@@ -1843,14 +1843,16 @@ UI 双向转换
    :status: active
    :implements: req-asset-build-source, req-static-tables-source, req-support-files-source
 
-   仅在指定的可编辑支持文件放开配置常量声明，保留对业务源码和生成文件的检查。Maker 配置沿用相同约束，见《工作区命令与官方适配》。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
+   仅在指定的可编辑支持文件允许导出静态配置数据，保留对业务源码和生成文件的检查。Maker 配置沿用相同约束，见《工作区命令与官方适配》。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
 
 .. design:: 根据静态引用生成资源输出清单
    :id: dsn-asset-build
    :status: approved
-   :implements: interpretation-asset-build, dsn-author-projection
+   :implements: interpretation-asset-build, dsn-author-projection, design-static-oop
 
-   在 TS 游戏工作区固定的 config/assets.ts 允许导出静态配置常量。纳入 Node 类型检查，构建从语法树读取字面量并校验配置。两项优化独立开启。提审原图保存在 assets/submission/，配置从 .project/ 相对引用。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
+   TS 游戏工作区的 config/assets.ts 默认导出一个静态对象，模板用 ``satisfies AssetOptions`` 约束配置类型。保留全部静态检查，禁止顶层变量。配置纳入 Node 类型检查，构建从语法树读取字面量并校验配置。
+
+   两项优化独立开启。提审原图保存在 assets/submission/，配置从 .project/ 相对引用。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
 
 .. implementation:: 构建配置和资源处理
    :id: impl-asset-build
