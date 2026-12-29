@@ -29,6 +29,8 @@
 
    静态 OOP 检查使用现成规则包，通过 ESLint 声明式配置接入。项目不另写同类检查或并行执行入口。
 
+   静态风格包应禁止字段声明上的确定赋值断言，防止未初始化字段以非空类型泄漏。无法直接使用 @throws 的位置应推断并传递受检异常，包括匿名函数和回调，确保上游处理或声明逸出的异常。
+
    在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板使用相同的 npm 发行版本。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。
 
    static-oop-for-aot 支持逐条开关，maker-ts 和游戏模板都开启主线发行版的全部规则。按新契约迁移实现和类型，禁止为旧源码关闭规则或保留兼容层。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件。
@@ -69,6 +71,8 @@
 
    工具和游戏工作区共享规则实现。工具与游戏源码都开启完整预设，TSX 页面与资源配置保留各自的导出契约。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
 
+   字段声明中的 ``field!: T`` 会跳过初始化检查，实例字段、静态字段和自动访问器都应拒绝这种写法。创建或保存函数时不执行函数体。调用时，未被局部捕获的受检异常沿调用链传递，直至调用者捕获、可装饰的类方法声明或到达必须处理的执行入口。
+
    基类和方法分派应能在编译时确定。禁止暴露或修改类原型、动态选择基类、运行时装饰类或成员和改写 instanceof；保留正常继承、重写、访问器、集合迭代和类型判断。
 
 .. interpretation:: 区分实例身份、值判断与结构探测
@@ -108,6 +112,8 @@
 
    开发检查使用同一份 ESLint 配置。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，工具仓库保留编译与 CLI 所需的两个运行依赖。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
 
+   static-oop/no-type-assertion 通过字段的 definite 标记识别确定赋值断言。static-oop/checked-exceptions 按实际调用、构造、属性读写和回调执行位置汇总异常。普通函数、对象字面量方法、构造器和访问器使用推断结果。类方法按 @throws 声明检查，缺失声明和冗余声明共用同一组逸出异常。
+
    CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具与游戏都显式传入 rules=all，使用同一个类型检查器。冗余可空字段检查识别 @bloodyowl/boxed 的 Option。受检异常以 @lilysandros/checked-exceptions 的 CheckedException 为根类，使用该包的 @throws 方法装饰器声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
    static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具发行包通过 npm 依赖解析规则包。模板从 npm 安装 maker-ts，并将其静态规则依赖统一到游戏直接锁定的版本。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。
@@ -132,6 +138,8 @@
    治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。src/inspection/RuntimeImports.ts 按 TypeScript 语义筛选游戏运行时导入，MK002 通过 requirements-trace 的 ArchitectureReachability 查询循环路径。游戏对本地方法的禁令由独立 ESLint 插件声明和执行，Maker 主项目不依赖该插件。
 
    CodebaseConfiguration 使用规则包预设，TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
+
+   独立包的 StaticOop、StaticOopPlugin 和 CheckedExceptionRules 承载字段检查与受检异常推断。包内 test/rules.test.mjs 验证字段断言与正常初始化、匿名函数与跨文件调用、回调保存与执行、捕获与重抛、初始化与访问器，以及未处理和冗余声明的诊断位置。
 
 .. implementation:: 需求图显式构建入口
    :id: impl-requirements-trace
