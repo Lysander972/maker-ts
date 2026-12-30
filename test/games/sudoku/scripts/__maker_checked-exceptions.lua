@@ -18,7 +18,6 @@ ____exports.CheckedException = __TS__Class()
 local CheckedException = ____exports.CheckedException
 CheckedException.name = "CheckedException"
 __TS__ClassExtends(CheckedException, Error)
-CheckedException.prototype.____constructor = Error.prototype.____constructor
 -- TS this -> _self
 function ____exports.throws(_self, ...)
     -- TS this -> _self2

@@ -639,6 +639,43 @@ test('game jscpd skips short clones and support files but reports long TypeScrip
 })
 
 /**
+ * @need verification: verification-game-jscpd
+ */
+test('initialize does not restore removed jscpd scripts or config', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-no-jscpd-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(join(root, '.maker-mcp'), { recursive: true })
+  mkdirSync(join(root, '.project'), { recursive: true })
+  writeFileSync(join(root, 'maker.json'), JSON.stringify({ appId: 'sample' }))
+  writeFileSync(join(root, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'sample' }))
+  for (const name of ['project', 'settings', 'i18n', 'resources']) {
+    writeFileSync(
+      join(root, '.project/' + name + '.json'),
+      SdkSource.read('templates/game/.project/' + name + '.json'),
+    )
+  }
+  writeFileSync(join(root, 'AGENTS.md'), '# custom\n')
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify(
+      {
+        name: 'game',
+        type: 'module',
+        scripts: { check: 'maker-ts check' },
+        devDependencies: {},
+      },
+      null,
+      2,
+    ) + '\n',
+  )
+  MakerProject.initialize(root, false)
+  const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  assert.equal(manifest.scripts.jscpd, undefined)
+  assert.equal('jscpd' in manifest.devDependencies, false)
+  assert.equal(existsSync(join(root, '.maker/jscpd.json')), false)
+})
+
+/**
  * @need verification: verification-scaffold-complete
  */
 test('game skills resolve their references and use the TS workspace for each workflow', () => {
@@ -2242,7 +2279,7 @@ test('zero argument init creates one repository, checks game sources and regener
     },
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
-  run(process.execPath, resolve('bin/maker-ts.ts'), 'check')
+  run(process.execPath, resolve('bin/maker-ts.ts'), 'check', '--stages', 'eslint')
   assert.equal(existsSync(join(cwd, '.maker/types/maker-resources.d.ts')), false)
   assert.equal(existsSync(join(cwd, '.maker/types/maker-registry.json')), false)
   AuthorWorkspace.assertWorkspace(cwd)

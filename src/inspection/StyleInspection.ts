@@ -3,9 +3,9 @@ import { join } from 'node:path'
 import { format } from 'prettier'
 import ts from 'typescript'
 import { CodebaseConfiguration } from './rules/CodebaseConfiguration.ts'
-import { DuplicateKnowledge } from './rules/DuplicateKnowledge.ts'
 import { ModuleImportRules, StructuralRules, type SourcePackage } from './rules/StructuralRules.ts'
 import type { Diagnostics } from './Diagnostic.ts'
+import type { CheckStages } from './CheckService.ts'
 
 /**
  * @need implementation: impl-governance-checker
@@ -16,7 +16,7 @@ export class StyleInspection {
   private readonly results: Diagnostics
   private readonly packages: readonly SourcePackage[]
   private readonly texts: Map<string, string> = new Map()
-  private readonly stages: Readonly<{ eslint: boolean; prettier: boolean }>
+  private readonly stages: CheckStages
 
   public constructor(
     root: string,
@@ -25,7 +25,7 @@ export class StyleInspection {
     packages: readonly SourcePackage[],
     results: Diagnostics,
     gameRules: readonly Linter.Config[],
-    stages: Readonly<{ eslint: boolean; prettier: boolean }>,
+    stages: CheckStages,
   ) {
     this.results = results
     this.packages = packages
@@ -153,18 +153,5 @@ export class StyleInspection {
       rule: body.slice(0, 5),
       message: body.slice(6),
     })
-  }
-
-  public checkVocabulary(): void {
-    for (const issue of DuplicateKnowledge.scan(this.texts.entries()).values()) {
-      const [file, line]: string[] = issue.split(':')
-      this.results.findings.push({
-        file: String(file),
-        line: Number(line),
-        column: 1,
-        rule: 'duplicate-knowledge',
-        message: issue.slice(issue.indexOf(': ') + 2),
-      })
-    }
   }
 }

@@ -63,14 +63,14 @@ export class CheckCommand {
       return 2
     }
     const root: string = resolve(values.project)
-    const { 'game-entry': entry }: Options = values
+    const { 'game-entry': entry, 'chunk-size': chunkSize }: Options = values
     const report: CheckResult = await this.service.check(
       root,
       entry === ''
         ? Option.None()
         : Option.Some(relative(root, resolve(root, entry)).replaceAll('\\', '/')),
       { eslint: selectedStages.has('eslint'), prettier: selectedStages.has('prettier') },
-      Number(values['chunk-size']),
+      chunkSize,
     )
     if (values.json) console.log(JSON.stringify(report))
     else {

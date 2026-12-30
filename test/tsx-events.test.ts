@@ -292,7 +292,7 @@ test('TSX event references survive in-memory conversion and remain static in Lua
 /**
  * @need verification: verification-runtime-pointer-handlers
  */
-test('运行时控件回调按点号调用，普通同名成员保留 self', async (t) => {
+test('标准 TSTL 事件回调保留方法接收者', async (t) => {
   const { root, controller, build } = EventProject.create(t)
   writeFileSync(
     controller,
@@ -408,9 +408,13 @@ export class Game {
     assert.ok(params.includes(signature), signature + '\n' + lua)
   assert.ok(calls.has('obj:onClick'))
   assert.ok(calls.has('down:IsPrimaryAction'))
+  const bindCall =
+    calls.get('controller:bind') === undefined
+      ? calls.get('controller.bind')
+      : calls.get('controller:bind')
   assert.deepEqual(
-    calls.get('bind')?.arguments.map((arg) => arg.type === 'Identifier' && arg.name),
-    ['controller', 'widget', 'button'],
+    bindCall?.arguments.map((arg) => arg.type === 'Identifier' && arg.name),
+    ['widget', 'button'],
   )
   assert.deepEqual(
     calls

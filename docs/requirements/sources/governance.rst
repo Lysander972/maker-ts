@@ -211,7 +211,7 @@
    :status: approved
    :implements: design-governance-trace, design-oop-diagnostics, design-static-oop
 
-   治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。src/inspection/RuntimeImports.ts 按 TypeScript 语义筛选游戏运行时导入，MK002 通过 requirements-trace 的 ArchitectureReachability 查询循环路径。游戏对本地方法的禁令由独立 ESLint 插件声明和执行，Maker 主项目不依赖该插件。
+   推荐风格检查在项目的标准 ESLint、Prettier 与 jscpd 配置中声明，见 req-check-stages。游戏模板通过 ESLint 配置引用已安装的 Native Method 插件和静态 OOP 预设。项目可按规则调整严重程度或删除配置。Maker 常规检查保留类型、入口和编译契约诊断。
 
    CodebaseConfiguration 用 files 和 ignores 划分实现、TSX 页面和资源配置，分别启用完整预设。共享规则使用的插件注册范围覆盖脚本与测试。箭头函数已显式标注参数和返回类型时，保留函数上的类型，移除变量或字段上重复的签名。TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
 
@@ -414,30 +414,23 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: interpretation-tsx-duplicate-exclusion, interpretation-oop-diagnostics
 
-   工具仓库与 TS 游戏工作区共用支持文件边界。重复代码和重复词表检查跳过支持目录中的声明、事实和索引。保留 SDK 生成器、序列化器和工程工具。
+   工具仓库与 TS 游戏工作区共用支持文件边界。独立 jscpd 命令的扫描范围跳过支持目录中的声明、事实和索引。
 
-   CloneScanner 在调用 jscpd 前排除 TSX、声明文件及支持文件。对同时包含静态表与实现的 TS 文件，按语法树去除导入声明、类型声明和静态表，保留方法、回调和其他执行逻辑。扫描使用原行号，诊断指向原始文件。普通业务词表仍由独立的词表规则检查。
-
-   同一文件中的两段匹配按扫描器给出的起止偏移判断是否重叠。只报告互不重叠的片段，跨文件的匹配不受偏移相同影响。
-
-   对标识符归一化造成的匹配，按扫描片段的语法树核对对象字段。两侧都只有连续的直接读取，且属性名与读取键一一对应、两组字段没有交集时，视为独立映射。保留包含运算、回调、控制流或共同字段的重复报告。
+   重复代码扫描由独立 jscpd 命令及项目配置决定。常规工程检查不内置重复代码或重复词表扫描。
 
 .. implementation:: 统一重复检测范围
    :id: impl-tsx-duplicate-exclusion
    :status: active
    :implements: design-tsx-duplicate-exclusion
 
-   src/inspection/rules/DuplicateScope.ts 定义文件边界与静态声明判定。CloneScanner 使用临时扫描输入，DuplicateKnowledge 复用文件边界。ProjectScaffolder 将相同实现交付到新建工程的 .maker/tool/。
+   独立重复代码检查配置由模板交付。
 
 .. verification:: 验证 maker-ts 与模板检查器
    :id: verification-tsx-duplicate-exclusion
    :status: active
    :implements: impl-tsx-duplicate-exclusion, design-tsx-duplicate-exclusion
 
-   test/check.test.ts 验证静态页面、支持文件和资源表不产生重复噪声，混合文件中的方法与回调、SDK 生成逻辑仍能报出原文件和行号。test/sdk.test.ts 核对脚手架交付的检查器与范围规则。
-
-   用连续字段形成的错位匹配和同一文件中的两份独立方法，验证自重叠过滤与实际重复报告。
-   跨文件比较不同字段、相同字段和带业务计算的读取，验证只排除独立的直接映射。
+   test/check.test.ts 用 DuplicateKnowledge.scan 验证词表范围规则排除静态页面和支持文件，并验证删除 jscpd 后 check 不产生 jscpd 诊断。test/sdk.test.ts 验证模板独立 jscpd 命令的检测范围。
 
 工具与游戏模板的独立重复检查
 --------------------------------
@@ -447,35 +440,35 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   maker-ts 和游戏模板都提供可单独运行的 jscpd，使用同等配置，比官方默认值更宽松。
+   maker-ts 和游戏模板都提供可单独运行的 jscpd，使用同等配置，比官方默认值更宽松。模板提供默认配置，生成项目可以修改或删除 jscpd 配置、命令和依赖。工程检查、构建和提交不得强制运行 jscpd，也不得恢复用户已删除的配置。
 
 .. interpretation:: 单独检查较长的重复片段
    :id: interpretation-game-jscpd
    :status: active
    :implements: req-game-jscpd-source
 
-   maker-ts 工作区和 TS 游戏工作区可分别按需检查工具源码和玩法源码。两端使用相同的扫描规则，提高判定重复所需的最少行数和 token 数，减少短片段报告。现有工程检查和提交钩子保持原有行为。
+   maker-ts 工作区和 TS 游戏工作区可分别按需检查工具源码和玩法源码。两端使用相同的扫描规则，提高判定重复所需的最少行数和 token 数，减少短片段报告。jscpd 仅通过独立命令按需运行，check 及调用 check 的流程不内置重复代码扫描。
 
 .. design:: 显式加载独立扫描配置
    :id: design-game-jscpd
    :status: approved
    :implements: interpretation-game-jscpd, interpretation-tsx-duplicate-exclusion
 
-   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/ 和 bin/，游戏通过 npm run jscpd 扫描 src/。两端显式加载模板的 .maker/jscpd.json，扫描 TypeScript，排除 TSX、声明文件和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。
+   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/ 和 bin/，游戏通过 npm run jscpd 扫描 src/。两端显式加载模板的 .maker/jscpd.json，扫描 TypeScript，排除 TSX、声明文件和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。CheckService 不装配或调用 jscpd 扫描器，配置、脚本与依赖由项目自行维护。
 
 .. implementation:: 脚手架交付独立检查命令与配置
    :id: impl-game-jscpd
    :status: active
    :implements: design-game-jscpd
 
-   根目录 package.json 直接引用 templates/game/.maker/jscpd.json。ProjectScaffolder 交付该配置、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。
+   根目录 package.json 直接引用 templates/game/.maker/jscpd.json。ProjectScaffolder 在新建工程时交付该配置、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。移除 CheckService 的 CloneInspection 依赖和 CloneScanner 实现。
 
 .. verification:: 验证独立检查的交付和检测范围
    :id: verification-game-jscpd
    :status: active
    :implements: impl-game-jscpd, design-game-jscpd
 
-   test/sdk.test.ts 核对工具与生成项目的命令、依赖和共用配置。用重复的短片段和长片段对照默认扫描与模板扫描，验证后者只报告长片段并排除静态页面和声明文件。
+   test/sdk.test.ts 核对工具与生成项目的命令、依赖和共用配置。用重复的短片段和长片段对照默认扫描与模板扫描，验证后者只报告长片段并排除静态页面和声明文件。test/check.test.ts 验证项目删除 jscpd 配置、命令和依赖后，check 不产生 jscpd 诊断，类型诊断继续生效。
 
 产品名称与公开展示
 ------------------

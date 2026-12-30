@@ -89,7 +89,7 @@ npm run init -- --create --name "<游戏名>"
 
 在游戏根目录运行 npm run help 查看本库命令，npm run maker -- --help 查看选用的官方命令。用 npm run doctor 查看版本和项目状态。交付前自动构建，错误直接定位到源码。
 
-用 `npm run jscpd` 单独检查 `src/` 下的 TypeScript 重复代码，跳过 TSX 页面、声明文件和 SDK 支持文件。默认只报告至少 10 行且达到 100 个 token 的重复片段。调整 `.maker/jscpd.json` 只影响这条命令。
+用 `npm run jscpd` 单独检查 `src/` 下的 TypeScript 重复代码，跳过 TSX 页面、声明文件和 SDK 支持文件。默认只报告至少 10 行且达到 100 个 token 的重复片段。调整 `.maker/jscpd.json` 只影响这条命令。项目可自行修改或删除配置、npm 脚本和依赖；`check`、构建和提交不强制运行 jscpd。
 
 容器中用 `generate_image` 生成图片，`get_debug_feedbacks` 查询反馈，`get_ad_config` 查询广告配置，`query_runtime_logs` 查询云端日志。扫码测试先完成在线预览构建，再按宿主 `generate_test_qrcode` 的要求操作。
 

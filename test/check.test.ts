@@ -10,12 +10,11 @@ import ts from 'typescript'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { Option } from '@bloodyowl/boxed'
-import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
-const service = new CheckService(new TypeScriptProject(), new CloneScanner())
+const service = new CheckService(new TypeScriptProject())
 
 /**
  * @need verification: verification-npm-publish
@@ -108,7 +107,7 @@ test('测试入口使用 Node 默认编译缓存并在禁写进程中继续加�
     '--import=./templates/game/.maker/test.ts',
     '--input-type=module',
     '--eval',
-    "import { getCompileCacheDir } from 'node:module'; await import('./src/inspection/Diagnostic.ts'); console.log(Boolean(getCompileCacheDir()))",
+    "import { getCompileCacheDir } from 'node:module'; await import('./src/inspection/Diagnostic.ts'); console.log(getCompileCacheDir() === undefined ? 'false' : 'true')",
   ]
   const ordinary = spawnSync(process.execPath, [...args], { windowsHide: true, encoding: 'utf8' })
   assert.equal(ordinary.status, 0, ordinary.stderr)
@@ -200,27 +199,7 @@ test('方法转换为可写字段的生成反例在检查和编译时均被拒�
 /**
  * @need verification: verification-tsx-duplicate-exclusion
  */
-test('CloneScanner excludes TSX layout clones but keeps TypeScript clone diagnostics', (t) => {
-  const duplicate = Array.from(
-    { length: 25 },
-    (_: unknown, index: number): string =>
-      'const value' + String(index) + ': number = ' + String(index) + '\n',
-  ).join('')
-  const root = CheckProject.create(t, {
-    'page-a.tsx': duplicate,
-    'page-b.tsx': duplicate,
-    'logic-a.ts': duplicate,
-    'logic-b.ts': duplicate,
-  })
-  const scanner = new CloneScanner()
-  assert.deepEqual(scanner.scan(root, ['src/page-a.tsx', 'src/page-b.tsx']), [])
-  assert.ok(scanner.scan(root, ['src/logic-a.ts', 'src/logic-b.ts']).length > 0)
-})
-
-/**
- * @need verification: verification-tsx-duplicate-exclusion
- */
-test('support files are excluded from both duplicate checks while SDK tooling remains in scope', (t) => {
+test('support files are excluded from vocabulary checks while SDK tooling remains in scope', (t) => {
   const text = [
     "export enum Action { Open = 'open', Close = 'close' }",
     'export class Generator {',
@@ -257,164 +236,40 @@ test('support files are excluded from both duplicate checks while SDK tooling re
     writeFileSync(target, text)
     sources.set(file, text)
   }
-  const scanner = new CloneScanner()
-  assert.deepEqual(scanner.scan(root, support), [])
-  const matches = scanner.scan(root, [...sources.keys()])
-  assert.ok(
-    matches.some((issue) =>
-      tools.some((file) => file !== issue.file && issue.message.includes(file)),
-    ),
-  )
-  for (const issue of matches) {
-    assert.ok(tools.includes(issue.file))
-    assert.ok(tools.some((file) => issue.message.includes(file)))
-  }
   const vocabularies = [...DuplicateKnowledge.scan(sources.entries()).values()]
   assert.equal(vocabularies.length, 1)
   for (const file of tools) assert.ok(vocabularies[0]!.includes(file))
 })
 
 /**
- * @need verification: verification-tsx-duplicate-exclusion
+ * @need verification: verification-game-jscpd
  */
-test('static registrations do not mask duplicate methods or callbacks in the same TS file', (t) => {
-  const entries = Array.from(
-    { length: 24 },
-    (_, n) => "    ['tile" + n + "', assets.ui.tile_" + n + '$png],',
-  )
-  const header = [
-    "import { assets } from 'maker/assets'",
-    'interface Schema {',
-    ...entries.map((_, n) => '  readonly value' + n + ': string'),
-    '}',
-    'export class Tiles {',
-    '  private static readonly files = new Map([',
-    ...entries,
-    '  ])',
-  ]
-  const onlyData = [...header, '}'].join('\n')
-  const body = Array.from(
-    { length: 20 },
-    (_, n) => '    if (value === ' + n + ') return value * ' + (n + 1),
-  )
-  const mixed = [
-    ...header,
-    '  public choose(value: number): number {',
-    ...body,
-    '    return value',
-    '  }',
-    '}',
-  ].join('\r\n')
-  const callback = [
-    ...header,
-    '  private readonly actions = [ (value: number): number => {',
-    ...body,
-    '    return value',
-    '  } ]',
-    '}',
-  ].join('\n')
+test('check accepts a project without jscpd configuration, script or dependency', async (t) => {
+  const duplicate =
+    'export class Calculation { public static run(value: number): number { return value * 2 + 3 } }\n'
   const root = CheckProject.create(t, {
-    'tables/a.ts': onlyData,
-    'tables/b.ts': onlyData,
-    'a/tiles.ts': mixed,
-    'b/tiles.ts': mixed,
-    'a/actions.ts': callback,
-    'b/actions.ts': callback,
+    'first.ts': duplicate,
+    'second.ts': duplicate,
+    'invalid.ts': 'export const value: number = "wrong"\n',
   })
-  const scanner = new CloneScanner()
-  assert.deepEqual(scanner.scan(root, ['src/tables/a.ts', 'src/tables/b.ts']), [])
-  for (const name of ['tiles.ts', 'actions.ts']) {
-    const paths = ['src/a/' + name, 'src/b/' + name]
-    const issues = scanner.scan(root, paths)
-    assert.ok(
-      issues.some((issue) =>
-        paths.some((file) => file !== issue.file && issue.message.includes(file)),
-      ),
-    )
-    for (const issue of issues) {
-      assert.equal(issue.rule, 'jscpd')
-      assert.ok(paths.includes(issue.file))
-      assert.ok(issue.line >= header.length && issue.line <= header.length + body.length + 1)
-    }
-  }
-})
-
-/**
- * @need verification: verification-tsx-duplicate-exclusion
- */
-test('CloneScanner rejects shifted self matches but retains independent methods in one file', (t) => {
-  const fields = Array.from(
-    { length: 10 },
-    (_, i) => '  private readonly track' + i + ' = new Tween(0)',
+  writeFileSync(
+    join(root, 'package.json'),
+    JSON.stringify({
+      name: 'check-without-jscpd',
+      type: 'module',
+      scripts: {},
+      devDependencies: {},
+    }),
   )
-  const body = [
-    '    let total = input + 2',
-    '    while (total < 80) {',
-    '      if (input > 7) total += Math.floor(input / 3)',
-    '      else total += 4',
-    '      input += 1',
-    '    }',
-    '    return Math.min(100, total * 2)',
-    '  }',
-  ]
-  const root = CheckProject.create(t, {
-    'fields.ts': ['class Panel {', ...fields, '}'].join('\n'),
-    'methods.ts': [
-      'class Logic {',
-      '  left(input: number) {',
-      ...body,
-      '  right(input: number) {',
-      ...body,
-      '}',
-    ].join('\n'),
+  const { diagnostics } = await service.check(root, Option.None(), {
+    eslint: false,
+    prettier: false,
   })
-  const scanner = new CloneScanner()
-  assert.deepEqual(scanner.scan(root, ['src/fields.ts']), [])
-  const issues = scanner.scan(root, ['src/methods.ts'])
-  assert.ok(
-    issues.some(
-      (issue) => issue.file === 'src/methods.ts' && issue.message.includes('src/methods.ts:'),
-    ),
+  assert.equal(
+    diagnostics.some((issue) => issue.rule === 'jscpd'),
+    false,
   )
-})
-
-/**
- * @need verification: verification-tsx-duplicate-exclusion
- */
-test('CloneScanner distinguishes disjoint field reads from shared fields and calculations', (t) => {
-  const source = (prefix: string, suffix = ''): string =>
-    [
-      'interface 数据 { 名称: string }',
-      'class RecordReader {',
-      '  read(input: Input) {',
-      '    return {',
-      ...Array.from({ length: 8 }, (_, i) => {
-        const key = prefix + i
-        return '      ' + key + ': input.read("' + key + '")' + suffix + ','
-      }),
-      '    }',
-      '  }',
-      '}',
-    ].join('\n')
-  const root = CheckProject.create(t, {
-    'first.ts': source('first'),
-    'second.ts': source('second'),
-    'copy.ts': source('first'),
-    'left.ts': source('left', ' + 1'),
-    'right.ts': source('right', ' + 1'),
-    'shared.ts': source('second').replaceAll('second3', 'first3'),
-  })
-  const scanner = new CloneScanner()
-  assert.deepEqual(scanner.scan(root, ['src/first.ts', 'src/second.ts']), [])
-  for (const other of ['src/copy.ts', 'src/shared.ts'])
-    assert.ok(
-      scanner.scan(root, ['src/first.ts', other]).some((issue) => issue.file !== 'tsconfig.json'),
-    )
-  assert.ok(
-    scanner
-      .scan(root, ['src/left.ts', 'src/right.ts'])
-      .some((issue) => issue.file === 'src/left.ts' || issue.file === 'src/right.ts'),
-  )
+  assert.ok(diagnostics.some((issue) => issue.file === 'src/invalid.ts'))
 })
 
 /**
@@ -877,8 +732,6 @@ assert.equal(text, text)
     'maker/test-evidence',
     'sonarjs/cognitive-complexity',
     'MK035',
-    'duplicate-knowledge',
-    'jscpd',
     'prettier',
   ])
     assert.ok(rules.has(rule), rule + ' ' + JSON.stringify(report.diagnostics))

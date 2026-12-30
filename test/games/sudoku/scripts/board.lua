@@ -22,7 +22,6 @@ function DigitConflict.prototype.____constructor(self, digit)
     CheckedException.prototype.____constructor(self)
     self.digit = digit
 end
----@return string
 function DigitConflict.prototype.hint(self)
     return "行、列或宫内已有 " .. tostring(self.digit)
 end
@@ -42,28 +41,24 @@ function Board.prototype.____constructor(self)
     do
         local i = 0
         while i < 81 do
-            local ____self_digits_1 = self.digits
-            ____self_digits_1[#____self_digits_1 + 1] = __TS__Number(__TS__StringCharAt(self.puzzle, i))
+            local ____self_digits_0 = self.digits
+            ____self_digits_0[#____self_digits_0 + 1] = __TS__Number(__TS__StringCharAt(self.puzzle, i))
             i = i + 1
         end
     end
 end
----@return number
 function Board.prototype.value(self, i)
     return __TS__Number(self.digits[i + 1])
 end
----@return string
 function Board.prototype.stats(self)
     return "剩余  " .. tostring(#__TS__ArrayFilter(
         self.digits,
         function(____, n) return n == 0 end
     ))
 end
----@return string
 function Board.prototype.message(self)
     return self.note
 end
----@return boolean
 function Board.prototype.fixed(self, i)
     return __TS__StringCharAt(self.puzzle, i) ~= "0"
 end
@@ -74,7 +69,6 @@ function Board.prototype.select(self, i)
     self.selected = i
     self.note = self:fixed(i) and "题目数字不可修改" or "点数字或按键填入"
 end
----@return boolean
 function Board.prototype.peer(self, i)
     local s = self.selected
     return i % 9 == s % 9 or math.floor(i / 9) == math.floor(s / 9) or math.floor(i / 27) == math.floor(s / 27) and math.floor(i % 9 / 3) == math.floor(s % 9 / 3)
@@ -139,7 +133,6 @@ function Board.prototype.step(self, dx, dy)
         self:select(y * 9 + x)
     end
 end
----@return string
 function Board.prototype.color(self, i)
     if i == self.selected then
         return "#ffbe6b"

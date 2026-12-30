@@ -42,12 +42,7 @@ export class ProjectCommand {
     )
     const { CheckService }: typeof import('../inspection/CheckService.ts') =
       await import('../inspection/CheckService.ts')
-    const { CloneScanner }: typeof import('../infrastructure/CloneScanner.ts') =
-      await import('../infrastructure/CloneScanner.ts')
-    const service: import('../inspection/CheckService.ts').CheckService = new CheckService(
-      projects,
-      new CloneScanner(),
-    )
+    const service: import('../inspection/CheckService.ts').CheckService = new CheckService(projects)
     const command: CheckCommand = new CheckCommand(service)
     return command.run(args)
   }

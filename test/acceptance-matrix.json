@@ -49,10 +49,10 @@
       "file": "test/check.test.ts",
       "job": "check",
       "needs": [
-        "verification-static-dispatch-optimization",
-        "verification-aot-class-calls",
+        "test-governance-trace",
         "verification-author-types",
         "verification-tsx-duplicate-exclusion",
+        "verification-game-jscpd",
         "verification-npm-publish",
         "verification-maker-naming",
         "verification-check-diagnostics",
@@ -61,7 +61,9 @@
         "verification-field-presence",
         "verification-environment-registry",
         "verification-asset-build",
-        "verification-text-overflow-lint"
+        "verification-text-overflow-lint",
+        "verification-check-stages",
+        "verification-tool-cache"
       ],
       "behavior": "工程诊断与检查规则"
     },
@@ -69,16 +71,16 @@
       "file": "test/compiler.test.ts",
       "job": "check",
       "needs": [
-        "verification-aot-class-calls",
         "verification-public-site",
-        "verification-tstl-aot",
         "verification-typescript-lua-translation",
         "verification-lua-lsp",
         "verification-server-entry",
         "verification-lua-source-map",
         "verification-maker-workspace-commands",
         "verification-author-types",
-        "verification-build-artifact-agents"
+        "verification-build-artifact-agents",
+        "verification-game-install",
+        "verification-standard-tstl"
       ],
       "behavior": "Lua 5.4 编译目标、源码映射、统一工作区、JSON Schema、启动点与资源白名单、数组展开、接收者、TSX 事件引用与页面处理器参数"
     },
@@ -88,6 +90,8 @@
       "needs": [
         "verification-check-diagnostics",
         "verification-cloud-workflow",
+        "verification-game-install",
+        "verification-game-jscpd",
         "verification-sdk-init-maker",
         "verification-build-artifact-agents",
         "verification-tsx-duplicate-exclusion",
@@ -115,7 +119,8 @@
         "verification-maker-workspace-commands",
         "verification-asset-build",
         "verification-build-output-sync",
-        "verification-build-artifact-agents"
+        "verification-build-artifact-agents",
+        "verification-tool-cache"
       ],
       "behavior": "TSX 事件引用、页面类型推断、运行时指针回调转译与资源引用往返"
     },

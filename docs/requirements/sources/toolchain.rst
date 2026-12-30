@@ -27,21 +27,21 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   检查命令应允许配置或通过参数选择检查阶段，使常规检查可避开耗时过长的全量 ESLint 与 Prettier 遍历，并能按需单独运行这些阶段。
+   检查命令应允许配置或通过参数选择检查阶段，使常规检查可避开耗时过长的全量 ESLint 与 Prettier 遍历，并能按需单独运行这些阶段。推荐检查应使用对应工具的标准配置和执行入口，可由模板提供默认配置。项目可自行修改、关闭规则，或删除配置、命令和依赖。Maker 不得在检查、编译、验收或提交中另行强制执行已关闭的推荐检查，也不得恢复项目删除的配置。
 
 .. interpretation:: 逐文件风格检查由显式阶段选择
    :id: interpretation-check-stages
    :status: active
    :implements: req-check-stages
 
-   类型诊断、结构检查和克隆检查继续由常规检查入口执行。CLI 默认跳过 ESLint 与 Prettier，参数可分别启用或同时启用。
+   常规检查保留类型、入口及编译契约诊断。ESLint、Prettier、重复代码和布局建议由项目选择。CLI 默认跳过风格阶段，参数可分别启用或同时启用项目已有的配置。
 
 .. design:: check 阶段参数
    :id: design-check-stages
    :status: approved
    :implements: interpretation-check-stages
 
-   ``maker-ts check --stages`` 接受 ``eslint``、``prettier``、``all`` 或 ``none``，也接受以逗号分隔的 ESLint 和 Prettier 阶段。未指定时跳过两项全量风格遍历。``--chunk-size`` 默认每批 16 个文件，逐批并行检查并在批次间等待完成。语法结构规则和其余检查流程保持不变。
+   ``maker-ts check --stages`` 接受 ``eslint``、``prettier``、``all`` 或 ``none``，也接受以逗号分隔的 ESLint 和 Prettier 阶段。未指定时跳过两项全量风格遍历。``--chunk-size`` 默认每批 16 个文件，逐批并行检查并在批次间等待完成。ESLint 通过标准 flat config 执行，Prettier 读取项目自身配置与忽略文件。缺少对应项目配置时跳过该阶段。模板提供独立检查命令，提交钩子复用常规检查。
 
 .. source:: 游戏转译使用标准 TSTL
    :id: req-standard-tstl
@@ -76,14 +76,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: design-check-stages, impl-governance-checker
 
-   CheckCommand 默认关闭 ESLint 和 Prettier 阶段，并将选择传递给 CheckService 和 StyleInspection。其他结构与项目检查照常执行。
+   CheckCommand 默认关闭 ESLint 和 Prettier 阶段，并将选择传递给 CheckService 和 StyleInspection。StyleInspection 只运行项目已有配置的标准工具。移除独立的风格、词表、循环依赖与全目录 JavaScript 扫描。
 
 .. verification:: 检查阶段选择与默认耗时路径
    :id: verification-check-stages
    :status: active
    :implements: impl-check-stages, design-check-stages
 
-   node:test 验证未指定阶段时不产生 ESLint 和 Prettier 诊断，单独选择 ESLint、单独选择 Prettier 及选择 all 时分别运行预期阶段。以不同 chunk size 检查相同文件集并核对诊断一致。验证结构检查与类型诊断在默认模式下仍执行。
+   node:test 验证未指定阶段时不产生 ESLint 和 Prettier 诊断，单独选择 ESLint、单独选择 Prettier 及选择 all 时分别运行预期阶段。以不同 chunk size 检查相同文件集并核对诊断一致。核对实际项目规则与关闭设置，删除配置后风格诊断消失且类型诊断保留。
 
 .. verification:: 标准 TSTL 输出与项目插件回归
    :id: verification-standard-tstl
@@ -1238,7 +1238,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1, req-cli-check-diagnostics-1
 
-   类型检查不能证明控件在画面上是否被裁切。对 TSX 中可静态确定字号与高度的文本控件，当估算文字高度超过文本框内高时，``check`` 应给出可定位的警告诊断，便于在预览前修正。
+   类型检查不能证明控件在画面上是否被裁切。对 TSX 中可静态确定字号与高度的文本控件，当估算文字高度超过文本框内高时，模板可通过标准 ESLint 规则给出可定位的警告，项目可关闭或删除该规则。
 
    在预览前拦截不可用资源，补齐文本框越界漏报，诊断可静态确定的其他界面问题。
 
@@ -1249,26 +1249,26 @@ maker-ts 工具链需求基线
 
    覆盖 Label、RichText、TextField 和带文字的 Button。检查静态宽高、可解析的百分比、内边距、边框、字号、显式换行和折行。识别受裁剪的绝对定位文本与矛盾尺寸约束。纹理加载按实际用途检查，保留 Svg 控件和普通文件读取。
 
-.. design:: MK059 计入 check 诊断
+.. design:: 文本溢出通过项目 ESLint 配置启用
    :id: design-text-overflow-lint
    :status: approved
    :implements: interpretation-text-overflow-lint
 
-   估算高度为字号 × 行高 × 行数。行数按显式换行和内宽折行估算，另核对 ``maxLines``。内宽和内高扣除边框和内边距。诊断不可点击的按钮、无效透明度、尺寸冲突和九宫格缺失项。估算高度大于内高时报告 MK059，定位到高度属性或标签，检查失败。上游 ``ui check`` 将 ``layout-and-fonts`` 列为跳过项；工作台适配检查中的“文字比控件高”依赖编辑器字体与视口，不替代本命令。
+   估算高度为字号 × 行高 × 行数。行数按显式换行和内宽折行估算，另核对 ``maxLines``。内宽和内高扣除边框和内边距。诊断不可点击的按钮、无效透明度、尺寸冲突和九宫格缺失项。估算高度大于内高时报告 MK059，定位到高度属性或标签，由项目配置决定严重程度。上游 ``ui check`` 将 ``layout-and-fonts`` 列为跳过项；工作台适配检查中的“文字比控件高”依赖编辑器字体与视口，不替代本命令。
 
-.. implementation:: 检查服务遍历 TSX 文本控件
+.. implementation:: 模板 ESLint 规则检查 TSX 文本控件
    :id: impl-text-overflow-lint
    :status: approved
    :implements: design-text-overflow-lint, impl-governance-checker
 
-   TextOverflow 根据可确定的父级尺寸、内框和行数检查文字，报告 MK059。静态布局错误报告 MK060。StaticResources 对资源索引及转换目标按使用位置诊断。check、typecheck 和 build 在运行前报告位置。
+   TextOverflow 根据可确定的父级尺寸、内框和行数检查文字，报告 MK059。静态布局错误报告 MK060。StaticResources 对资源索引及转换目标按使用位置诊断。模板的 ESLint 配置启用文本溢出警告。typecheck、build 和运行验收继续验证可编译性与资源契约。
 
 .. verification:: 正反例核对 MK059
    :id: verification-text-overflow-lint
    :status: approved
    :implements: impl-text-overflow-lint, design-text-overflow-lint
 
-   核对文字高度、宽度、折行、百分比、自动缩小、父级裁剪、非法尺寸和合法反例。核对 SVG、WebP 纹理和普通文件读取在不同使用位置的结果，核对诊断位置和失败状态码。
+   核对文字高度、宽度、折行、百分比、自动缩小、父级裁剪、非法尺寸和合法反例。核对 SVG、WebP 纹理和普通文件读取在不同使用位置的结果，核对诊断位置与关闭规则后的构建行为。
 
 正则滥用检查
 ------------

@@ -19,8 +19,6 @@ export interface CheckStages {
   readonly prettier: boolean
 }
 
-const defaultStages: CheckStages = { eslint: true, prettier: true }
-
 export interface Project {
   readonly virtualSources: ReadonlyMap<string, ts.SourceFile>
   readonly entries: readonly string[]
@@ -42,27 +40,22 @@ export interface ProjectReader {
   scripts(root: string): ReadonlyMap<string, string>
 }
 
-export interface CloneInspection {
-  scan(root: string, files: readonly string[]): readonly Diagnostic[]
-}
-
 /**
  * @need implementation: impl-governance-checker
  * @need implementation: impl-check-stages
+ * @need implementation: impl-game-jscpd
  */
 export class CheckService {
+  private static readonly defaultStages: CheckStages = { eslint: true, prettier: true }
   private readonly projects: ProjectReader
-  private readonly clones: CloneInspection
-
-  public constructor(projects: ProjectReader, clones: CloneInspection) {
+  public constructor(projects: ProjectReader) {
     this.projects = projects
-    this.clones = clones
   }
 
   public async check(
     root: string,
     gameEntry: Option<string> = Option.None(),
-    stages: CheckStages = defaultStages,
+    stages: CheckStages = CheckService.defaultStages,
     chunkSize: number = 16,
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
@@ -97,7 +90,7 @@ export class CheckService {
         [],
         stages,
       )
-      for (let start = 0; start < entries.length; start += chunkSize) {
+      for (let start: number = 0; start < entries.length; start += chunkSize) {
         const chunk: readonly string[] = entries.slice(start, start + chunkSize)
         await Promise.all(
           chunk.map((file: string): Promise<void> => {
@@ -189,13 +182,12 @@ export class CheckService {
       gameRules,
       stages,
     )
-    for (let start = 0; start < sources.length; start += chunkSize) {
+    for (let start: number = 0; start < sources.length; start += chunkSize) {
       const chunk: readonly ts.SourceFile[] = sources.slice(start, start + chunkSize)
       await Promise.all(chunk.map((source: ts.SourceFile): Promise<void> => style.inspect(source)))
     }
-    style.checkVocabulary()
     const scriptEntries: readonly [string, string][] = [...scripts]
-    for (let start = 0; start < scriptEntries.length; start += chunkSize) {
+    for (let start: number = 0; start < scriptEntries.length; start += chunkSize) {
       const chunk: readonly [string, string][] = scriptEntries.slice(start, start + chunkSize)
       await Promise.all(
         chunk.map(([file, text]: readonly [string, string]): Promise<void> =>
@@ -203,7 +195,6 @@ export class CheckService {
         ),
       )
     }
-    results.findings.push(...this.clones.scan(root, [...files, ...scripts.keys()]))
     return files.length + scripts.size
   }
 }

@@ -60,11 +60,15 @@ class StagedTree {
           /**
            * @need implementation: design-audit-boundary
            */
-          const result = spawnSync(process.execPath, [resolve(process.argv[2]!), 'check'], {
-            cwd: root,
-            stdio: 'inherit',
-            windowsHide: true,
-          })
+          const result = spawnSync(
+            process.execPath,
+            [resolve(process.argv[2]!), 'check', '--stages', 'all', '--chunk-size', '16'],
+            {
+              cwd: root,
+              stdio: 'inherit',
+              windowsHide: true,
+            },
+          )
           if (result.error) throw result.error
           process.exitCode = result.status === 0 ? 0 : 1
         } finally {

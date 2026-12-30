@@ -558,7 +558,7 @@ export class Game {
     dispatch: (task, session) => command.workbench(task, session),
   })
   for (const [module, statement, line] of [
-    ['main', '(counter, 7)', 5],
+    ['main', 'counter:add(7)', 5],
     ['game/counter', 'self.value = self.value + amount', 4],
   ] as const) {
     const file = join(scripts, module + '.lua')

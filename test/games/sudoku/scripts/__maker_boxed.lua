@@ -29,12 +29,10 @@ function Option.fromPredicate(_self, value, predicate)
     return predicate(nil, value) and Option:Some(value) or Option:None()
 end
 -- TS this -> _self
----@return boolean
 function Option.isOption(_self, value)
     return __TS__InstanceOf(value, Option)
 end
 -- TS this -> _self
----@return boolean
 function Option.equals(_self, a, b, equals)
     ---@type boolean
     local ____temp_0
@@ -77,11 +75,9 @@ end
 function Option.fromJSON(_self, item)
     return item.tag == "None" and Option:None() or Option:Some(item.value)
 end
----@return boolean
 function Option.prototype.isSome(self)
     return self.tag == "Some"
 end
----@return boolean
 function Option.prototype.isNone(self)
     return self.tag == "None"
 end
