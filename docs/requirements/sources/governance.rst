@@ -55,7 +55,7 @@
 
    对互斥条件、短路求值、跨模块引用和集合间的连续操作进行组合探测，保留已知失败的输入与合法对照。
 
-   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板使用相同的 npm 发行版本。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。
+   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板统一使用 npm 发行版 0.9.0。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。
 
    static-oop-for-aot 支持逐条开关，maker-ts 和游戏模板都开启主线发行版的全部规则。按新契约迁移实现和类型，禁止为旧源码关闭规则或保留兼容层。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件。
 
@@ -94,6 +94,8 @@
    :implements: req-static-oop
 
    工具和游戏工作区共享规则实现。工具与游戏源码都开启完整预设，TSX 页面与资源配置保留各自的导出契约。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
+
+   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.9.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。
 
    字段声明中的 ``field!: T`` 会跳过初始化检查，实例字段、静态字段和自动访问器都应拒绝这种写法。创建或保存函数时不执行函数体。调用时，未被局部捕获的受检异常沿调用链传递，直至调用者捕获、可装饰的类方法声明或到达必须处理的执行入口。
 
@@ -190,7 +192,7 @@
 
    CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具与游戏都显式传入 rules=all，使用同一个类型检查器。冗余可空字段检查识别 @bloodyowl/boxed 的 Option。受检异常以 @lilysandros/checked-exceptions 的 CheckedException 为根类，使用该包的 @throws 方法装饰器声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
-   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具发行包通过 npm 依赖解析规则包。模板从 npm 安装 maker-ts，并将其静态规则依赖统一到游戏直接锁定的版本。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。
+   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，模板通过 package-lock.json 锁定同一版本，并用 npm overrides 将 maker-ts 的规则包依赖统一到游戏直接锁定的版本。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。
 
 .. design:: 实例成员识别与游戏对象边界
    :id: design-oop-diagnostics
@@ -211,7 +213,7 @@
 
    治理检查实现位于 `src/inspection/`、`src/inspection/rules/` 和 `src/infrastructure/CloneScanner.ts`，通过 `maker-ts check` 运行。迁移与补充规则前核对现有实现，保留单一实现入口。src/inspection/RuntimeImports.ts 按 TypeScript 语义筛选游戏运行时导入，MK002 通过 requirements-trace 的 ArchitectureReachability 查询循环路径。游戏对本地方法的禁令由独立 ESLint 插件声明和执行，Maker 主项目不依赖该插件。
 
-   CodebaseConfiguration 使用规则包的全部检查。箭头函数已显式标注参数和返回类型时，保留函数上的类型，移除变量或字段上重复的签名。TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
+   CodebaseConfiguration 用 files 和 ignores 划分实现、TSX 页面和资源配置，分别启用完整预设。共享规则使用的插件注册范围覆盖脚本与测试。箭头函数已显式标注参数和返回类型时，保留函数上的类型，移除变量或字段上重复的签名。TypeScriptToLuaCompiler 在生成产物前复用 StaticDispatch。脚手架测试检查两端的依赖和锁文件，诊断用例核对规则编号、位置和正常继承对照。
 
    独立包的 StaticOop、StaticOopPlugin 和 CheckedExceptionRules 承载字段检查与受检异常推断。包内 test/rules.test.mjs 验证字段断言与正常初始化、匿名函数与跨文件调用、回调保存与执行、捕获与重抛、初始化与访问器，以及未处理和冗余声明的诊断位置。
 
@@ -266,7 +268,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker
 
-   `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。 游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
+   `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。用联合类型收窄前后的 typeof 比较验证 0.9.0 只报告收窄后多余的比较。游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
 
 .. verification:: 提交钩子不运行需求审计
    :id: test-audit-not-commit-gate
@@ -436,6 +438,44 @@ Maker 检查器命名与代码归属
 
    用连续字段形成的错位匹配和同一文件中的两份独立方法，验证自重叠过滤与实际重复报告。
    跨文件比较不同字段、相同字段和带业务计算的读取，验证只排除独立的直接映射。
+
+工具与游戏模板的独立重复检查
+--------------------------------
+
+.. source:: 工具和游戏模板提供同等的独立 jscpd 命令
+   :id: req-game-jscpd-source
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   maker-ts 和游戏模板都提供可单独运行的 jscpd，使用同等配置，比官方默认值更宽松。
+
+.. interpretation:: 单独检查较长的重复片段
+   :id: interpretation-game-jscpd
+   :status: active
+   :implements: req-game-jscpd-source
+
+   maker-ts 工作区和 TS 游戏工作区可分别按需检查工具源码和玩法源码。两端使用相同的扫描规则，提高判定重复所需的最少行数和 token 数，减少短片段报告。现有工程检查和提交钩子保持原有行为。
+
+.. design:: 显式加载独立扫描配置
+   :id: design-game-jscpd
+   :status: approved
+   :implements: interpretation-game-jscpd, interpretation-tsx-duplicate-exclusion
+
+   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/ 和 bin/，游戏通过 npm run jscpd 扫描 src/。两端显式加载模板的 .maker/jscpd.json，扫描 TypeScript，排除 TSX、声明文件和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。
+
+.. implementation:: 脚手架交付独立检查命令与配置
+   :id: impl-game-jscpd
+   :status: active
+   :implements: design-game-jscpd
+
+   根目录 package.json 直接引用 templates/game/.maker/jscpd.json。ProjectScaffolder 交付该配置、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。
+
+.. verification:: 验证独立检查的交付和检测范围
+   :id: verification-game-jscpd
+   :status: active
+   :implements: impl-game-jscpd, design-game-jscpd
+
+   test/sdk.test.ts 核对工具与生成项目的命令、依赖和共用配置。用重复的短片段和长片段对照默认扫描与模板扫描，验证后者只报告长片段并排除静态页面和声明文件。
 
 产品名称与公开展示
 ------------------

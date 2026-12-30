@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
@@ -24,6 +24,7 @@
     "build:aot": "node bin/build-maker.ts && bun compile bin/maker-ts.ts --loader .bundle:js --root . --asset bin/validation-worker.ts --asset templates/game --asset GLOSSARY.toml --asset .githooks/check-index.ts --asset src/compiler/AssetOptions.d.ts --asset src/sdk/facts --asset src/sdk/maker-facts.ts --asset src/sdk/maker-sdk.lock.json --asset src/sdk/MakerApiFacts.ts --asset src/sdk/TypeScriptDeclarationSerializer.ts --asset src/sdk/ApiReference.ts --asset node_modules/typescript/lib --asset node_modules/typescript-to-lua/dist/lualib/universal --outfile _build/maker-ts",
     "format": "prettier --write",
     "check": "node bin/maker-ts.ts check",
+    "jscpd": "jscpd --config templates/game/.maker/jscpd.json src bin",
     "check:architecture": "node bin/maker-ts.ts architecture",
     "sync-sdk": "node bin/maker-ts.ts sync-sdk",
     "sync-ui": "node --import=tsx bin/sync-ui.ts",
@@ -58,7 +59,7 @@
     "prettier": "3.9.10",
     "saxes": "6.0.0",
     "sharp": "0.35.6",
-    "static-oop-for-aot": "0.7.0",
+    "static-oop-for-aot": "0.9.0",
     "ts-api-utils": "2.5.0",
     "tsx": "4.23.13",
     "typescript-eslint": "8.69.0",

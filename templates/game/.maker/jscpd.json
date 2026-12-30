@@ -1,0 +1,15 @@
+{
+  "minLines": 10,
+  "minTokens": 100,
+  "format": ["typescript"],
+  "ignore": [
+    "**/*.tsx",
+    "**/*.d.ts",
+    "**/*.d.mts",
+    "**/*.d.cts",
+    "**/src/sdk/api/**",
+    "**/src/sdk/facts/**",
+    "**/src/sdk/maker-facts.ts",
+    "**/src/sdk/MakerApiFacts.ts"
+  ]
+}

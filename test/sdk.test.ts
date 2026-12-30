@@ -1,4 +1,5 @@
 import { ESLint, Linter } from 'eslint'
+import { runJscpd } from 'jscpd'
 import { staticOop } from 'static-oop-for-aot'
 import { findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
@@ -35,7 +36,7 @@ import {
   writeFileSync,
   mkdirSync,
 } from 'node:fs'
-import { dirname, join, posix, resolve } from 'node:path'
+import { basename, dirname, join, posix, resolve } from 'node:path'
 import { test } from 'node:test'
 import prettier from 'prettier'
 import ts from 'typescript'
@@ -305,6 +306,7 @@ test('游戏保留 SDK 原始说明和运算符签名，省去重复 API 手册'
 /**
  * @need verification: verification-pnpm
  * @need verification: test-governance-trace
+ * @need verification: verification-game-jscpd
  */
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   const allowed = [
@@ -330,6 +332,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'test/main.test.ts',
     'test/project.test.ts',
     '.maker/environment.ts',
+    '.maker/jscpd.json',
     '.maker/test.ts',
     'docs/requirements/index.rst',
     'docs/requirements/sources/game.rst',
@@ -458,6 +461,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '要把改动同步到远端，需要提交并推送',
     'npm run help',
     'npm run check',
+    'npm run jscpd',
     'npm run build',
     'npm test',
     'npm run requirements:build',
@@ -529,6 +533,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'help',
     'hooks:install',
     'init',
+    'jscpd',
     'maker',
     'preview',
     'requirements:audit',
@@ -551,16 +556,20 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(lock.packages['node_modules/maker-ts'].dependencies[trace], tool.dependencies[trace])
   const rules = 'static-oop-for-aot'
   assert.equal(manifest.devDependencies[rules], tool.dependencies[rules])
+  assert.equal(lock.packages['node_modules/maker-ts'].dependencies[rules], tool.dependencies[rules])
   assert.equal(lock.packages['node_modules/' + rules].version, tool.dependencies[rules])
   assert.deepEqual(
     Object.keys(lock.packages).filter((path) => path.endsWith('/' + rules)),
     ['node_modules/' + rules],
   )
-  for (const name of ['@bloodyowl/boxed', '@lilysandros/checked-exceptions']) {
+  for (const name of ['@bloodyowl/boxed', '@lilysandros/checked-exceptions', 'jscpd']) {
     assert.equal(manifest.devDependencies[name], tool.dependencies[name])
     assert.equal(lock.packages['node_modules/' + name].version, tool.dependencies[name])
   }
   assert.equal(manifest.devDependencies['maker-ts'], 'latest')
+  assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.maker/jscpd.json src bin')
+  assert.equal(manifest.scripts.jscpd, 'jscpd --config .maker/jscpd.json src')
+  assert.equal(manifest.scripts.check, 'maker-ts check')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
   assert.equal(manifest.scripts['requirements:audit'], 'requirements-trace check')
   const workflow = files.get('docs/requirements/ubproject.toml')!
@@ -588,6 +597,45 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
         [],
       )
   }
+})
+
+/**
+ * @need verification: verification-game-jscpd
+ */
+test('game jscpd skips short clones and support files but reports long TypeScript clones', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'maker-jscpd-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const src = join(cwd, 'src')
+  mkdirSync(join(src, 'sdk', 'facts'), { recursive: true })
+  const scan = (...args: string[]) => {
+    const result = runJscpd(['src', '--reporters=json', '--output=.', ...args], {
+      cwd,
+      encoding: 'utf8',
+      windowsHide: true,
+    })
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(readFileSync(join(cwd, 'jscpd-report.json'), 'utf8')).duplicates
+  }
+  const short = Array.from({ length: 7 }, (_, i) => `score += bonus[${i}] * factor${i}`).join('\n')
+  const long = Array.from({ length: 14 }, (_, i) => `player.move(x${i}, y${i}, speed${i})`).join(
+    '\n',
+  )
+  for (const name of ['a', 'b']) {
+    writeFileSync(join(src, name + '.ts'), short)
+    writeFileSync(join(src, name + '-move.ts'), long)
+  }
+  assert.equal(scan().length, 2)
+  for (const file of ['view.tsx', 'types.d.ts', 'sdk/facts/data.ts'])
+    writeFileSync(join(src, file), long)
+  const config = '.maker/jscpd.json'
+  mkdirSync(join(cwd, '.maker'))
+  writeFileSync(join(cwd, config), files.get(config)!)
+  const clones = scan('--config', config)
+  assert.equal(clones.length, 1)
+  assert.deepEqual(
+    [basename(clones[0].firstFile.name), basename(clones[0].secondFile.name)].sort(),
+    ['a-move.ts', 'b-move.ts'],
+  )
 })
 
 /**

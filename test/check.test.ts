@@ -598,8 +598,9 @@ const text = 'RegExp(/foo/)'
 /**
  * @need verification: verification-field-presence
  * @need verification: test-governance-trace
+ * @need verification: verification-check-diagnostics
  */
-test('check reports redundant Option, nullable and arrow types at their declarations', async (t) => {
+test('check reports redundant types and typeof comparisons after narrowing', async (t) => {
   const root = CheckProject.create(
     t,
     {
@@ -626,6 +627,10 @@ export let cleared: number | null = 1
 cleared = null
 export const twice: (n: number) => number = (n: number): number => n * 2
 export const triple = (n: number): number => n * 3
+export function isText(value: string | number): boolean {
+  if (typeof value === 'number') return false
+  return typeof value === 'string'
+}
 `,
       'writer.ts': `import { Option as O } from '@bloodyowl/boxed'
 import { Fixed } from './model.ts'
@@ -653,6 +658,7 @@ export function update(instance: Fixed): void { instance.value = O.Some(3) }
   ])
   assert.deepEqual(locations('static-oop/no-redundant-nullable'), [['src/model.ts', 18, 12]])
   assert.deepEqual(locations('static-oop/no-redundant-arrow-type'), [['src/model.ts', 22, 21]])
+  assert.deepEqual(locations('static-oop/no-redundant-null-check'), [['src/model.ts', 26, 10]])
 })
 
 test('require-fallback-reason checks scripts and TypeScript once and scopes each reason to its declaration', async (t) => {

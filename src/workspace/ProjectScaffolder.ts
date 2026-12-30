@@ -46,6 +46,7 @@ export class ProjectScaffolder {
     /**
      * @need implementation: impl-pnpm
      * @need implementation: impl-requirements-trace
+     * @need implementation: impl-game-jscpd
      */
     templates: [
       '.project/project.json',
@@ -64,6 +65,7 @@ export class ProjectScaffolder {
       'test/main.test.ts',
       'test/project.test.ts',
       '.maker/environment.ts',
+      '.maker/jscpd.json',
       '.maker/test.ts',
       'docs/requirements/index.rst',
       'docs/requirements/sources/game.rst',

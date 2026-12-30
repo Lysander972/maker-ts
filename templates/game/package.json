@@ -15,6 +15,7 @@
   "scripts": {
     "init": "maker-ts init",
     "check": "maker-ts check",
+    "jscpd": "jscpd --config .maker/jscpd.json src",
     "typecheck": "maker-ts typecheck",
     "build": "maker-ts build",
     "dev": "maker-ts dev",
@@ -38,8 +39,9 @@
     "@lilysandros/eslint-plugin-native-methods": "0.1.1",
     "@lilysandros/requirements-trace": "0.4.4",
     "@types/node": "24.11.1",
+    "jscpd": "5.4.3",
     "maker-ts": "latest",
-    "static-oop-for-aot": "0.7.0",
+    "static-oop-for-aot": "0.9.0",
     "tsx": "4.23.13",
     "typescript": "6.0.2"
   },

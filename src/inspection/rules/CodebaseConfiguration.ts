@@ -28,7 +28,6 @@ export class CodebaseConfiguration {
   ): Linter.Config[] {
     const options: StaticOopOptions = {
       rules: 'all',
-      files: implementation,
       parserOptions,
       dictionaryTag: StaticExemptionTag.Format,
       externalInputTag: StaticExemptionTag.ExternalInput,
@@ -39,30 +38,32 @@ export class CodebaseConfiguration {
     const pageFiles: readonly string[] = implementation.filter((file: string): boolean =>
       file.endsWith('.tsx'),
     )
-    const preset: Linter.Config[] = staticOop(options).map(
-      (entry: Linter.Config): Linter.Config => ({
-        ...entry,
-        ignores: [assets, ...pageFiles],
-        ...(Array.isArray(entry.files) ? { files: [...implementation] } : {}),
-      }),
+    const sources: string = '**/*.{ts,tsx,mts,cts,js,mjs,cjs,jsx}'
+    const preset: Linter.Config[] = staticOop({
+      ...options,
+      files: implementation,
+      ignores: [assets, ...pageFiles],
+    }).map(
+      // 脚本和测试也使用共享规则，完整预设仍按实现文件生效。
+      (entry: Linter.Config): Linter.Config =>
+        entry.name === 'static-oop/plugins' ? { ...entry, files: [sources] } : entry,
     )
     if (implementation.includes(assets))
       preset.push(
         ...staticOop({
           ...options,
+          files: [assets],
           topLevelExceptions: ':not(ExportDefaultDeclaration)',
-        }).map((entry: Linter.Config): Linter.Config => ({ ...entry, files: [assets] })),
+        }),
       )
     if (pageFiles.length > 0)
       preset.push(
         ...staticOop({
           ...options,
+          files: pageFiles,
           allowDefaultFunction: true,
           topLevelExceptions: ':not(ExportDefaultDeclaration)',
-        }).map((entry: Linter.Config): Linter.Config => ({
-          ...entry,
-          files: [...pageFiles],
-        })),
+        }),
       )
     const config: Linter.Config[] = [
       {
@@ -91,7 +92,7 @@ export class CodebaseConfiguration {
         linterOptions: { noInlineConfig: true },
       },
       {
-        files: ['**/*.{ts,tsx,mts,cts,js,mjs,cjs,jsx}'],
+        files: [sources],
         plugins: {
           'maker-process': {
             rules: {
