@@ -1,10 +1,16 @@
 import { throws } from '@lilysandros/checked-exceptions'
 import assert from 'node:assert/strict'
+import { hash } from 'node:crypto'
 import { Option } from '@bloodyowl/boxed'
 import { existsSync, readdirSync } from 'node:fs'
 import { AssetError } from './AssetConfig.ts'
 import ts from 'typescript'
 import { basename, extname, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
+
+export interface TypeCheck {
+  readonly program: ts.Program
+  readonly diagnostics: readonly ts.Diagnostic[]
+}
 
 /**
  * @need implementation: impl-tsx-ui-json-transpiler
@@ -39,10 +45,11 @@ export class AuthorProject {
     if (current.isSome()) return current.value
     const text: Option<string> = Option.fromUndefined(this.system.readFile(file))
     assert.ok(text.isSome())
-    const source: ts.SourceFile = ts.createSourceFile(
+    const source: ts.SourceFile = ts.createLanguageServiceSourceFile(
       file,
-      text.value,
+      ts.ScriptSnapshot.fromString(text.value),
       ts.ScriptTarget.Latest,
+      hash('sha256', text.value),
       true,
       ts.ScriptKind.TSX,
     )
@@ -87,6 +94,8 @@ export class AuthorProject {
           ),
       },
       base,
+      undefined,
+      source.fileName,
     )
     this.root = resolve(base, Option.fromUndefined(this.config.options.rootDir).getOr('.'))
     this.entry =
@@ -175,29 +184,68 @@ export class AuthorProject {
   public uiResource(file: string): string {
     return 'ui/' + relative(this.root, file).slice(0, -4).split(sep).join('/') + '.ui.json'
   }
+  /**
+   * @need implementation: impl-tool-cache
+   */
+  public static typeCheck(
+    rootNames: readonly string[],
+    options: ts.CompilerOptions,
+    host: ts.CompilerHost,
+  ): TypeCheck {
+    const builder: ts.EmitAndSemanticDiagnosticsBuilderProgram = ts.createIncrementalProgram({
+      rootNames,
+      options: { incremental: true, ...options, noEmit: true },
+      host,
+    })
+    const diagnostics: readonly ts.Diagnostic[] = ts.sortAndDeduplicateDiagnostics([
+      ...builder.getConfigFileParsingDiagnostics(),
+      ...builder.getOptionsDiagnostics(),
+      ...builder.getSyntacticDiagnostics(),
+      ...builder.getGlobalDiagnostics(),
+      ...builder.getSemanticDiagnostics(),
+      ...(options.declaration === true || options.composite === true
+        ? builder.getDeclarationDiagnostics()
+        : []),
+    ])
+    const buildInfo: Option<string> = Option.fromUndefined(
+      ts.getTsBuildInfoEmitOutputFilePath(builder.getCompilerOptions()),
+    )
+    // noEmit 下由 TypeScript 自行决定是否更新构建信息。
+    if (
+      buildInfo.isSome() &&
+      Option.fromUndefined(process.permission)
+        .map((permission: NodeJS.ProcessPermission): boolean =>
+          permission.has('fs.write', buildInfo.value),
+        )
+        .getOr(true)
+    )
+      builder.emit()
+    return { program: builder.getProgram(), diagnostics }
+  }
+  /**
+   * @need implementation: impl-tool-cache
+   */
   public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
-    const host: ts.CompilerHost = ts.createCompilerHost(options, true)
     const allowed = (file: string): boolean => !this.isOutput(file)
+    const host: ts.CompilerHost = ts.createIncrementalCompilerHost(options, {
+      ...this.system,
+      fileExists: (file: string): boolean =>
+        allowed(file) && (this.virtualSources.has(resolve(file)) || this.system.fileExists(file)),
+      readFile: (file: string): ReturnType<ts.System['readFile']> => {
+        if (!allowed(file)) return undefined
+        const key: string = resolve(file)
+        const source: Option<ts.SourceFile> = Option.fromUndefined(this.virtualSources.get(key))
+        return source.isSome() ? source.value.text : this.system.readFile(file)
+      },
+    })
     return {
       ...host,
-      fileExists: (file: string): boolean =>
-        allowed(file) && (this.virtualSources.has(resolve(file)) || host.fileExists(file)),
-      readFile: (file: string): ReturnType<ts.CompilerHost['readFile']> =>
-        this.virtualSources.has(resolve(file))
-          ? this.virtualSources.get(resolve(file))?.text
-          : allowed(file)
-            ? host.readFile(file)
-            : undefined,
       getSourceFile: (
-        ...[file, version]: Parameters<ts.CompilerHost['getSourceFile']>
+        ...args: Parameters<ts.CompilerHost['getSourceFile']>
       ): ReturnType<ts.CompilerHost['getSourceFile']> =>
-        this.virtualSources.has(resolve(file))
-          ? this.virtualSources.get(resolve(file))
-          : allowed(file)
-            ? file.endsWith('.tsx')
-              ? this.page(file)
-              : host.getSourceFile(file, version)
-            : undefined,
+        args[0].endsWith('.tsx') && allowed(args[0])
+          ? this.page(args[0])
+          : host.getSourceFile(...args),
     }
   }
 }

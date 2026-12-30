@@ -68,6 +68,7 @@ export const page = UI.LoadJSON(form, {
 
 /**
  * @need verification: verification-author-projection
+ * @need verification: verification-tool-cache
  */
 test('Node 测试读取本次检查的内存资源声明，保留失效成员诊断', () => {
   const root = resolve('templates/game')
@@ -107,6 +108,19 @@ test('Node 测试读取本次检查的内存资源声明，保留失效成员诊
   )
   assert.equal(diagnostics.length, 1)
   assert.ok(ts.flattenDiagnosticMessageText(diagnostics[0]!.messageText, ' ').includes('old$png'))
+  sources.set(
+    declaration,
+    ts.createSourceFile(
+      declaration,
+      "declare module 'maker/assets' { export const assets: { readonly old$png: string } }",
+      ts.ScriptTarget.Latest,
+    ),
+  )
+  const updated = reader
+    .read(root)
+    .errors.filter((issue) => issue.file && resolve(issue.file.fileName) === testFile)
+  assert.equal(updated.length, 1)
+  assert.ok(ts.flattenDiagnosticMessageText(updated[0]!.messageText, ' ').includes('fresh$png'))
 })
 
 class EventProject {

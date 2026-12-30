@@ -4,7 +4,7 @@ import { throws } from '@lilysandros/checked-exceptions'
 import { OutputConflict, OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
-import { AuthorProject } from './AuthorProject.ts'
+import { AuthorProject, type TypeCheck } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { LuaDispatch } from './LuaDispatch.ts'
 import { LuaDirectCalls } from './LuaDirectCalls.ts'
@@ -66,6 +66,7 @@ export class TypeScriptToLuaCompiler {
   /**
    * 脚本或资源输出冲突。
    * 资源引用解析失败。
+   * @need implementation: impl-tool-cache
    */
   @throws(OutputConflict, AssetError)
   public prepare(project: AuthorProject, resources: StaticResources): Compilation {
@@ -80,10 +81,9 @@ export class TypeScriptToLuaCompiler {
       sourceMap: true,
       inlineSourceMap: false,
       sourceRoot: '',
-      noEmit: false,
-      noEmitOnError: true,
+      // 增量检查已取得完整类型诊断，避免 TSTL 对每个脚本再次检查。
+      noEmitOnError: false,
       rootDir: project.scenario === '' ? project.root : project.base,
-      outDir: project.scripts,
     }
     const inputs: string[] = [
       ...project.inputs(false),
@@ -91,7 +91,7 @@ export class TypeScriptToLuaCompiler {
     ]
     GameLibraries.register(project, inputs)
     const host: ts.CompilerHost = project.luaHost(options)
-    const program: ts.Program = ts.createProgram(
+    const checked: TypeCheck = AuthorProject.typeCheck(
       [
         ...new Set([
           ...inputs,
@@ -103,6 +103,9 @@ export class TypeScriptToLuaCompiler {
       options,
       host,
     )
+    const program: ts.Program = checked.program
+    program.getCompilerOptions().noEmit = false
+    program.getCompilerOptions().outDir = project.scripts
     const scripts: ts.SourceFile[] = program
       .getSourceFiles()
       .filter(
@@ -119,7 +122,7 @@ export class TypeScriptToLuaCompiler {
     }
     const errors: ts.Diagnostic[] = [
       ...parsed.errors,
-      ...ts.getPreEmitDiagnostics(program),
+      ...checked.diagnostics,
       ...resources.pageDiagnostics(program),
       ...LuaDispatch.diagnostics(program, scripts),
       ...GameLibraries.diagnostics(program, scripts),
@@ -145,7 +148,7 @@ export class TypeScriptToLuaCompiler {
         })
       }
     }
-    return { program, options, host, errors, scripts }
+    return { program, options: program.getCompilerOptions(), host, errors, scripts }
   }
   private static plugins(
     compilation: Compilation,
@@ -237,13 +240,17 @@ export class TypeScriptToLuaCompiler {
         )
       } else diagnostics.push(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
     }
+    if (issues.length > 0) {
+      files.length = 0
+      sourceMaps.clear()
+    }
     return {
       program,
       issues,
       files,
       sourceMaps,
       diagnostics,
-      emitSkipped: result.emitSkipped,
+      emitSkipped: result.emitSkipped || issues.length > 0,
     }
   }
 }

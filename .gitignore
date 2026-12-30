@@ -4,6 +4,7 @@ node_modules
 !/workspaces/maker-empty-sdk/
 !/workspaces/build-artifacts.bundle
 /.maker/
+*.tsbuildinfo
 /.tmp/
 /_build/
 /templates/game/.maker/vendor/

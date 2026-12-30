@@ -9,6 +9,7 @@ import type { SourcePackage } from '../inspection/rules/StructuralRules.ts'
 import { Dict, Option } from '@bloodyowl/boxed'
 import { join, resolve } from 'node:path'
 import ts from 'typescript'
+import { AuthorProject, type TypeCheck } from '../compiler/AuthorProject.ts'
 import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
 
 interface GamePolicy {
@@ -155,6 +156,7 @@ export class TypeScriptProject implements ProjectReader {
   }
   /**
    * @need implementation: impl-author-projection
+   * @need implementation: impl-tool-cache
    */
   private load(
     root: string,
@@ -183,36 +185,31 @@ export class TypeScriptProject implements ProjectReader {
         projection: [],
         entries: [],
       }
-    const disk: ts.CompilerHost = ts.createCompilerHost(config.value.options)
-    const host: ts.CompilerHost = {
-      ...disk,
+    const host: ts.CompilerHost = ts.createIncrementalCompilerHost(config.value.options, {
+      ...this.system,
       fileExists: (file: string): boolean =>
-        virtualSources.has(resolve(file)) || disk.fileExists(file),
-      readFile: (file: string): ReturnType<ts.CompilerHost['readFile']> => {
+        virtualSources.has(resolve(file)) || this.system.fileExists(file),
+      readFile: (file: string): ReturnType<ts.System['readFile']> => {
         const source: Option<ts.SourceFile> = Option.fromUndefined(
           virtualSources.get(resolve(file)),
         )
-        return source.isSome() ? source.value.text : disk.readFile(file)
+        return source.isSome() ? source.value.text : this.system.readFile(file)
       },
-      getSourceFile: (
-        ...args: Parameters<ts.CompilerHost['getSourceFile']>
-      ): ReturnType<ts.CompilerHost['getSourceFile']> => {
-        const source: Option<ts.SourceFile> = Option.fromUndefined(
-          virtualSources.get(resolve(args[0])),
-        )
-        return source.isSome() ? source.value : disk.getSourceFile(...args)
-      },
-    }
+    })
     const files: Set<string> = new Set(
       config.value.fileNames.map((file: string): string => resolve(file)),
     )
     for (const file of virtualSources.keys()) files.add(file)
-    const program: ts.Program = ts.createProgram(Array.from(files), config.value.options, host)
+    const project: TypeCheck = AuthorProject.typeCheck(
+      Array.from(files),
+      config.value.options,
+      host,
+    )
     return {
       virtualSources,
       node: Option.None(),
-      program: Option.Some(program),
-      errors: [...config.value.errors, ...ts.getPreEmitDiagnostics(program)],
+      program: Option.Some(project.program),
+      errors: [...config.value.errors, ...project.diagnostics],
       projection: [],
       entries: [],
     }

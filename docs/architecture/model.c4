@@ -77,6 +77,7 @@ model {
   maker.cli -> maker.workspace 'init 工作流与端口'
 
   maker.infrastructure -> maker.inspection '实现项目读取接口'
+  maker.infrastructure -> maker.compiler '复用 TypeScript 增量类型诊断'
   maker.infrastructure -> maker.workspace '实现 Git 工作区端口'
   maker.workspace -> maker.sdk '使用 SDK 事实生成项目'
 

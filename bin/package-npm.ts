@@ -112,7 +112,8 @@ async function compile(cwd: string) {
     cpSync(name, resolve(cwd, name), {
       recursive: true,
       filter: (file) => {
-        if (['node_modules', '.git'].includes(basename(file))) return false
+        if (['node_modules', '.git'].includes(basename(file)) || file.endsWith('.tsbuildinfo'))
+          return false
         const path = relative('templates/game/.maker', file).replaceAll('\\', '/')
         return !path.includes('/') &&
           path.endsWith('.ts') &&

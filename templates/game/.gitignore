@@ -2,6 +2,7 @@ node_modules/
 /.cli
 /tools
 .cache/
+*.tsbuildinfo
 .tmp/
 /_build/
 .maker/verification/

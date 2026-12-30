@@ -21,6 +21,8 @@ import { test } from 'node:test'
 import luaparse from 'luaparse'
 import { Transpiler } from 'typescript-to-lua'
 import { LuaRuntime } from '../src/compiler/LuaRuntime.ts'
+import { AuthorProject } from '../src/compiler/AuthorProject.ts'
+import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { Main } from '../src/bootstrap/main.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
@@ -383,7 +385,10 @@ export class Game {
   }
 }`,
   )
-  const result = compiler.compile(config)
+  const project = new AuthorProject(config)
+  const resources = StaticResources.create(project)
+  const compilation = compiler.prepare(project, resources)
+  const result = compiler.emit(compilation, project, resources)
   assert.deepEqual(result.diagnostics, [])
   const runtime = new LuaRuntime(join(root, 'scripts'))
   const library = result.files.find((file) => file.path === runtime.path)!.contents
@@ -395,6 +400,7 @@ export class Game {
   const stock = new Map<string, string>()
   const baseline = transpiler.emit({
     program: result.program,
+    sourceFiles: compilation.scripts,
     writeFile: (path, code) => {
       stock.set(path, code)
     },
@@ -411,6 +417,7 @@ export class Game {
   const writes: string[] = []
   const changed = transpiler.emit({
     program: result.program,
+    sourceFiles: compilation.scripts,
     plugins: [
       {
         beforeEmit(_program, _options, _host, files) {

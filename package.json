@@ -1,6 +1,6 @@
 {
   "name": "maker-ts",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "license": "LGPL-3.0-only",
   "private": true,
   "devEngines": {
@@ -22,7 +22,7 @@
     "games:prepare": "node --import=tsx bin/prepare-games.ts",
     "build:npm": "node bin/package-npm.ts pack",
     "build:aot": "node bin/build-maker.ts && bun compile bin/maker-ts.ts --loader .bundle:js --root . --asset bin/validation-worker.ts --asset templates/game --asset GLOSSARY.toml --asset .githooks/check-index.ts --asset src/compiler/AssetOptions.d.ts --asset src/sdk/facts --asset src/sdk/maker-facts.ts --asset src/sdk/maker-sdk.lock.json --asset src/sdk/MakerApiFacts.ts --asset src/sdk/TypeScriptDeclarationSerializer.ts --asset src/sdk/ApiReference.ts --asset node_modules/typescript/lib --asset node_modules/typescript-to-lua/dist/lualib/universal --outfile _build/maker-ts",
-    "format": "prettier --write",
+    "format": "prettier --write --cache",
     "check": "node bin/maker-ts.ts check",
     "jscpd": "jscpd --config templates/game/.maker/jscpd.json src bin",
     "check:architecture": "node bin/maker-ts.ts architecture",

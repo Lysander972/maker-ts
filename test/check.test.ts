@@ -3,7 +3,7 @@ import { tstlCases } from './tstl-cases.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
@@ -73,6 +73,55 @@ class CheckProject {
     return root
   }
 }
+
+/**
+ * @need verification: verification-tool-cache
+ */
+test('TypeScript 复用默认构建信息并更新依赖方的诊断', (t) => {
+  const root = CheckProject.create(t, {
+    'data.ts': 'export const value: number = 1\n',
+    'main.ts': "import { value } from './data.ts'\nexport const result: number = value\n",
+  })
+  const reader = new TypeScriptProject()
+  const info = join(root, 'tsconfig.tsbuildinfo')
+  assert.deepEqual(reader.read(root).errors, [])
+  const first = statSync(info, { bigint: true }).mtimeNs
+  assert.deepEqual(reader.read(root).errors, [])
+  assert.equal(statSync(info, { bigint: true }).mtimeNs, first)
+
+  writeFileSync(join(root, 'src/data.ts'), 'export const value: string = "changed"\n')
+  const { errors } = reader.read(root)
+  assert.deepEqual(
+    errors.map((error) => [error.code, basename(error.file!.fileName)]),
+    [[2322, 'main.ts']],
+  )
+  assert.deepEqual(
+    reader.read(root).errors.map((error) => error.code),
+    [2322],
+  )
+})
+
+/**
+ * @need verification: verification-tool-cache
+ */
+test('测试入口使用 Node 默认编译缓存并在禁写进程中继续加载 TS', () => {
+  const args = [
+    '--import=./templates/game/.maker/test.ts',
+    '--input-type=module',
+    '--eval',
+    "import { getCompileCacheDir } from 'node:module'; await import('./src/inspection/Diagnostic.ts'); console.log(Boolean(getCompileCacheDir()))",
+  ]
+  const ordinary = spawnSync(process.execPath, [...args], { windowsHide: true, encoding: 'utf8' })
+  assert.equal(ordinary.status, 0, ordinary.stderr)
+  assert.equal(ordinary.stdout.trim(), 'true')
+  const restricted = spawnSync(
+    process.execPath,
+    ['--permission', '--allow-fs-read=*', '--allow-worker', '--allow-addons', ...args],
+    { windowsHide: true, encoding: 'utf8' },
+  )
+  assert.equal(restricted.status, 0, restricted.stderr)
+  assert.equal(restricted.stdout.trim(), 'false')
+})
 
 /**
  * @need verification: verification-static-dispatch-optimization

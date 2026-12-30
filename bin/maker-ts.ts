@@ -15,10 +15,11 @@ import { resolve } from 'node:path'
 
 const argv = process.argv.slice(2)
 if (!process.versions.bun && argv.length && argv[0] !== '--version') {
-  if (['verify', 'preview', 'check', 'typecheck'].includes(argv[0]!)) {
-    const { environment } = await import('../templates/game/.maker/environment.ts')
-    environment.useMemoryCache()
-  }
+  /**
+   * @need implementation: impl-tool-cache
+   */
+  const { environment } = await import('../templates/game/.maker/environment.ts')
+  environment.configureCache()
   ;(await import('tsx/esm/api')).register()
 }
 async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {

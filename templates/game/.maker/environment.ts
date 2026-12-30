@@ -1,12 +1,21 @@
 import assert from 'node:assert/strict'
+import { enableCompileCache } from 'node:module'
+import { tmpdir } from 'node:os'
 
 /**
  * 环境变量仅在此登记。读取按需进行，覆盖只作用于相应子进程。
  * @need implementation: impl-environment-registry
  */
 export const environment = Object.freeze({
-  useMemoryCache() {
-    process.env.TSX_DISABLE_CACHE = '1'
+  /**
+   * @need implementation: impl-tool-cache
+   */
+  configureCache() {
+    if (process.permission?.has('fs.write', tmpdir()) === false) {
+      process.env.TSX_DISABLE_CACHE = '1'
+      return
+    }
+    enableCompileCache()
   },
   hasProxy() {
     return Boolean(

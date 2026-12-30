@@ -1084,6 +1084,44 @@ maker-ts 工具链需求基线
 
    通过 maker-ts check 核对两项规则的诊断位置和失败状态码，覆盖字段、跨文件写入、条件表达式、常量、对象字面量和变量重赋值。以真正可空的写入与未知来源作为对照。
 
+复用工具缓存
+------------
+
+.. source:: 日常操作复用已有计算结果
+   :id: req-tool-cache
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   检查、构建和测试应直接使用工具原生缓存及其默认位置。输入未变时复用已有结果，局部修改按影响范围重算。同一工作流禁止另设缓存位置、命名规则或并行实现绕开原生机制。
+
+.. interpretation:: 区分工具缓存与交付内容
+   :id: interpretation-tool-cache
+   :status: active
+   :implements: req-tool-cache, req-case-run, req-build-output-sync
+
+   检查不改写作者文件、测试状态独立、构建产物完整，这些要求允许复用工具缓存。依赖变化时仍须更新受影响文件的诊断。只在执行环境明确禁止写入时限制缓存写入。
+
+.. design:: 模块加载和类型检查复用原生缓存
+   :id: dsn-tool-cache
+   :status: approved
+   :implements: interpretation-tool-cache
+
+   CLI 与测试入口保留 tsx 默认缓存，启用 Node 模块编译缓存。TypeScript 从 tsconfig 推导原生构建信息位置，内存声明和磁盘源码都参与版本判定。格式化使用 Prettier 的原生缓存及默认位置。暂存检查仍使用暂存树作为检查输入。
+
+.. implementation:: 共享加载配置与增量类型诊断
+   :id: impl-tool-cache
+   :status: active
+   :implements: dsn-tool-cache
+
+   environment 在加载 tsx 前按进程写权限设置缓存。工具、游戏和 Node 测试通过 AuthorProject.typeCheck 复用 TypeScript 增量构建信息。游戏检查和构建共享类型诊断，保留转译器自己的诊断。仓库 format 脚本启用 Prettier 的 --cache。
+
+.. verification:: 缓存复用和依赖变更
+   :id: verification-tool-cache
+   :status: active
+   :implements: impl-tool-cache
+
+   验证普通入口和禁写进程的缓存行为。检查未改动时复用构建信息、修改导出类型后更新使用方诊断，以及内存声明变化后旧引用失效。
+
 独立运行验收场景
 ----------------
 
@@ -1104,16 +1142,16 @@ maker-ts 工具链需求基线
 .. design:: 以 TypeScript 文件作为验收入口
    :id: design-case-run
    :status: approved
-   :implements: interpretation-case-run
+   :implements: interpretation-case-run, dsn-tool-cache
 
-   verify 和 preview --mode validate 在禁写的独立 Node 进程中使用单线程 Maker WebAssembly Runtime。--case 选择 test/ 下同名 TS 文件，仅为选定入口生成 Start。TypeScript 编译器从内存读取声明，通过管道传输编译结果。运行时通过独立的 MEMFS 访问脚本、配置、资源、日志、报告和存档。stdout 输出结果，stderr 接收引擎日志。--json 输出结构化结果。显式图形预览保留原生截图流程。工具仓库及游戏模板的 node:test 入口在加载 tsx 前关闭磁盘缓存。文件与 Git 行为回归使用各自的测试目录。
+   verify 和 preview --mode validate 在禁写的独立 Node 进程中使用单线程 Maker WebAssembly Runtime。--case 选择 test/ 下同名 TS 文件，仅为选定入口生成 Start。TypeScript 编译器从内存读取声明，通过管道传输编译结果。运行时通过独立的 MEMFS 访问脚本、配置、资源、日志、报告和存档。stdout 输出结果，stderr 接收引擎日志。--json 输出结构化结果。显式图形预览保留原生截图流程。文件与 Git 行为回归使用各自的测试目录。
 
 .. implementation:: 编译并运行独立场景
    :id: impl-case-run
    :status: approved
    :implements: design-case-run, dsn-lua-source-map
 
-   BuildCommand 在内存中编译场景。CLI 保留映射用于解析日志，从编译输入获取测试依赖。独立的引擎实例接收游戏文件、入口与帧数，在报告完成时返回断言和日志。测试预加载入口复用 environment.useMemoryCache，CLI 的 check 和 typecheck 同样关闭 tsx 磁盘缓存。
+   BuildCommand 在内存中编译场景。CLI 保留映射用于解析日志，从编译输入获取测试依赖。独立的引擎实例接收游戏文件、入口与帧数，在报告完成时返回断言和日志。
 
 .. verification:: 独立运行和并发运行
    :id: verification-case-run
@@ -1771,7 +1809,7 @@ UI 双向转换
    :status: approved
    :implements: dsn-static-tables, dsn-tsx-ui-json-lossless, dsn-support-files, interpretation-case-run
 
-   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。检查期间在内存中生成资源、组件和界面声明，游戏与 Node 测试使用同一份声明内容。check、typecheck 不回写工作区，build 同步声明及注册表。
+   只从工程根目录 assets/ 扫描打包文件。同一清单生成 maker/assets 的只读成员和 Asset 类型、Lua 资源值及复制清单。目录逐级映射为成员。文件在主名与扩展名之间使用单个 ``$``，无扩展名也保留分隔符。原名中的 ``$``、非标识符字符和非法首字符编码为 ``$$``、十六进制码点和下划线。只有文件带分隔符，成员不依赖扫描顺序。增量构建清理旧清单中的失效文件及其空目录。检查期间在内存中生成资源、组件和界面声明，游戏与 Node 测试使用同一份声明内容。check、typecheck 不回写声明、注册表或编译产物，build 同步声明及注册表。
 
    对静态资源、TSX 生成的 UI JSON 和 Lua 的实际目标路径做 NFC 规范化并忽略大小写，仅用于冲突比较。相同文件目标或文件占用另一产物的父目录均拒绝写入。保留 ui/ 下页面文件由 TSX 生成的约束。build、typecheck 和 check 使用 MKOUTPUT 报告首个冲突。TS 静态成员直接编译为清单中的路径常量，TSX 导回恢复成员访问。缓存加载和 UI 文件属性使用 Asset，TSX 静态引用在转换时核对清单。运行时可通过业务数据选择索引值。玩家存档独立读写。src/components 下的 TSX 按模块名生成组件注册与类型，入口调用官方注册接口。构建从作者清单生成 .project/resources.json，预加载启动时同步使用的文件。普通构建保持离线。显式重建调用内置初始化函数，从 maker.json 恢复 appId，固定工作目录和目标，拒绝符号链接及目录联接越界，关闭交互与窗口。
 
@@ -1796,7 +1834,7 @@ UI 双向转换
 
    验证成员补全、别名和下标拒绝。覆盖点与下划线、原始转义字符、数字开头、多点文件、无扩展名、目录同名及文件与目录双向替换。核对旧引用失效、其他成员稳定且增量构建保留无关文件。验证相同目标、大小写、Unicode 规范等价、文件与目录占用以及 Lua 输出重名。检查诊断中的来源、目标、重命名建议、失败状态和既有产物保持不变。验证源码目录的文件及相对导入不能扩充索引，拒绝手写和拼接路径。核对已登记资源的动态选择、Lua 加载参数、UI JSON、复制结果和导回引用，保留同值文本。
 
-.. source:: 构建全量覆盖产物区，按差异落盘
+.. source:: 构建产物保持完整，按差异落盘
    :id: req-build-output-sync
    :status: approved
    :implements: feat-maker-toolchain-1
