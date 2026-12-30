@@ -4,6 +4,12 @@ model {
       #tool
       description '按项目 tsconfig 调用 TypeScriptToLua 并收集 Lua 产物和诊断。'
       metadata {
+        entries [
+          'src/compiler/LuaClassRanges.ts',
+          'src/compiler/LuaDirectCalls.ts',
+          'src/compiler/LuaDispatch.ts',
+          'src/compiler/ReceiverFlow.ts'
+        ]
         sourcePath 'src/compiler'
         files ['src/compiler/**/*.ts']
         domainLayer 'application'

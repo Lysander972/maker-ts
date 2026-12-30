@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import luaparse from 'luaparse'
 import ts from 'typescript'
 import { LuaAnnotations } from '../src/compiler/LuaAnnotations.ts'
+import { LuaDirectCalls } from '../src/compiler/LuaDirectCalls.ts'
 import { LuaDispatch } from '../src/compiler/LuaDispatch.ts'
 import { LuaRuntime } from '../src/compiler/LuaRuntime.ts'
 import { LuaLibFeature as Feature, LuaTarget, Transpiler } from 'typescript-to-lua'
@@ -252,9 +253,19 @@ export class Game {
     new LuaProject(project, resources, host),
     new LuaRuntime(project.scripts),
   ])
-  const optimized = compiler.emit(compilation, project, resources)
-  assert.deepEqual(optimized.diagnostics, [])
-  const calls = optimized.files.filter((file) => basename(file.path).startsWith('calls_'))
+  const annotations = new LuaAnnotations(checker)
+  const dispatch = new LuaDispatch(checker, scripts)
+  const directCalls = new LuaDirectCalls(checker, scripts, dispatch.ranges, annotations.directCalls)
+  const modules = new LuaProject(project, resources, host)
+  const runtime = new LuaRuntime(project.scripts)
+  const optimized = reference([
+    { beforeTransform: directCalls.beforeTransform, visitors: directCalls.visitors },
+    { printer: annotations.printer, visitors: annotations.visitors },
+    { visitors: dispatch.visitors },
+    { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
+    { beforeEmit: runtime.beforeEmit },
+  ])
+  const calls = optimized.filter((file) => basename(file.path).startsWith('calls_'))
   assert.equal(calls.length, 48)
   for (const { path, contents } of calls) {
     assert.ok(contents.includes('____direct_calc_'), path)
@@ -264,25 +275,23 @@ export class Game {
     assert.ok(contents.includes('kind:score(n)'), path)
     assert.ok(contents.includes('other:calc(4)'), path)
   }
-  const indirect = optimized.files.filter((file) => basename(file.path).startsWith('indirect_'))
+  const indirect = optimized.filter((file) => basename(file.path).startsWith('indirect_'))
   assert.equal(indirect.length, counts.indirect!.length)
   for (const { path, contents } of indirect) {
     const local = basename(path).startsWith('indirect_closure_')
     assert.equal(contents.includes('____direct_calc_'), local, path)
   }
-  const forwarded = optimized.files.filter((file) => basename(file.path).startsWith('forward_'))
+  const forwarded = optimized.filter((file) => basename(file.path).startsWith('forward_'))
   assert.equal(forwarded.length, counts.forward!.length)
   for (const { path, contents } of forwarded) {
     assert.ok(contents.includes('item:read(n)'), path)
     assert.ok(contents.includes('cls:score(n)'), path)
     assert.ok(contents.includes('first:read(1)'), path)
   }
-  const recursive = optimized.files.filter((file) =>
-    basename(file.path).startsWith('types_recursive_'),
-  )
+  const recursive = optimized.filter((file) => basename(file.path).startsWith('types_recursive_'))
   assert.equal(recursive.length, counts.recursive!.length)
   // 逐层结构断言与宽类预算检查共用 luaBytes 解析出的调用节点。
-  const captures = optimized.files.filter((file) => basename(file.path).startsWith('capture_'))
+  const captures = optimized.filter((file) => basename(file.path).startsWith('capture_'))
   assert.equal(captures.length, counts.capture!.length)
   for (const { path, contents } of captures) {
     assert.ok(contents.includes('____direct_read_'), path)
@@ -290,7 +299,7 @@ export class Game {
     assert.ok(contents.includes('item:read(n)'), path)
     assert.ok(contents.includes('cls:score(n)'), path)
   }
-  const self = optimized.files.filter((file) => basename(file.path).startsWith('self_'))
+  const self = optimized.filter((file) => basename(file.path).startsWith('self_'))
   assert.equal(self.length, counts.self!.length)
   for (const { path, contents } of self) {
     const mode = basename(path).split('_')[2]!
@@ -305,21 +314,21 @@ export class Game {
       path + '\\n' + contents,
     )
   }
-  const fields = optimized.files.filter((file) => basename(file.path).startsWith('field_'))
+  const fields = optimized.filter((file) => basename(file.path).startsWith('field_'))
   assert.equal(fields.length, counts.field!.length)
   for (const { path, contents } of fields) {
     assert.ok(contents.includes('____direct_read_'), path)
     assert.ok(!contents.includes('item:read()'), path)
     assert.ok(!contents.includes('____direct_callback_'), path)
   }
-  const wide = optimized.files.filter((file) => basename(file.path).startsWith('wide_'))
+  const wide = optimized.filter((file) => basename(file.path).startsWith('wide_'))
   assert.equal(wide.length, counts.wide!.length)
-  assert.deepEqual(optimized.files.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
+  assert.deepEqual(optimized.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
   mkdirSync(project.scripts, { recursive: true })
   const variants: readonly [string, readonly LuaOutputFile[]][] = [
     ['TSTL', stock],
     ['Maker-unbound', previous],
-    ['Maker', optimized.files],
+    ['Maker', optimized],
   ]
   const features = [
     Feature.Class,

@@ -9,6 +9,8 @@ interface Options {
   readonly project: string
   readonly json: boolean
   readonly 'game-entry': string
+  readonly stages: string
+  readonly 'chunk-size': number
 }
 
 export class CheckCommand {
@@ -17,6 +19,8 @@ export class CheckCommand {
     project: z.string(),
     json: z.boolean(),
     'game-entry': z.string(),
+    stages: z.string(),
+    'chunk-size': z.coerce.number().int().positive(),
   })
 
   public constructor(service: CheckService) {
@@ -25,6 +29,7 @@ export class CheckCommand {
 
   /**
    * @need implementation: impl-governance-checker
+   * @need implementation: impl-check-stages
    */
   public async run(args: readonly string[]): Promise<number> {
     const { values, positionals }: ParsedCommand<Options> = CommandArguments.parse(
@@ -33,11 +38,28 @@ export class CheckCommand {
         json: { type: 'boolean', default: false },
         project: { type: 'string', default: '.' },
         'game-entry': { type: 'string', default: '' },
+        stages: { type: 'string', default: '' },
+        'chunk-size': { type: 'string', default: '16' },
       },
       CheckCommand.options,
     )
     if (positionals.length !== 1 || positionals[0] !== 'check') {
-      console.error('用法 maker-ts check [--project 目录] [--game-entry 相对路径] [--json]')
+      console.error(
+        '用法 maker-ts check [--project 目录] [--game-entry 相对路径] [--stages eslint,prettier] [--chunk-size 数量] [--json]',
+      )
+      return 2
+    }
+    const selectedStages: Set<string> = new Set(
+      values.stages === '' || values.stages === 'none'
+        ? []
+        : values.stages === 'all'
+          ? ['eslint', 'prettier']
+          : values.stages.split(','),
+    )
+    if (
+      [...selectedStages].some((stage: string): boolean => !['eslint', 'prettier'].includes(stage))
+    ) {
+      console.error('检查阶段只支持 eslint、prettier、all 或 none。')
       return 2
     }
     const root: string = resolve(values.project)
@@ -47,6 +69,8 @@ export class CheckCommand {
       entry === ''
         ? Option.None()
         : Option.Some(relative(root, resolve(root, entry)).replaceAll('\\', '/')),
+      { eslint: selectedStages.has('eslint'), prettier: selectedStages.has('prettier') },
+      Number(values['chunk-size']),
     )
     if (values.json) console.log(JSON.stringify(report))
     else {

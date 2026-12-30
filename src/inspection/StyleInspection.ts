@@ -9,14 +9,14 @@ import type { Diagnostics } from './Diagnostic.ts'
 
 /**
  * @need implementation: impl-governance-checker
+ * @need implementation: impl-check-stages
  */
 export class StyleInspection {
-  private readonly linter: Linter
-  private readonly config: Linter.Config[]
-  private readonly root: string
+  private readonly lintFile: (file: string, text: string) => Linter.LintMessage[]
   private readonly results: Diagnostics
   private readonly packages: readonly SourcePackage[]
   private readonly texts: Map<string, string> = new Map()
+  private readonly stages: Readonly<{ eslint: boolean; prettier: boolean }>
 
   public constructor(
     root: string,
@@ -25,18 +25,23 @@ export class StyleInspection {
     packages: readonly SourcePackage[],
     results: Diagnostics,
     gameRules: readonly Linter.Config[],
+    stages: Readonly<{ eslint: boolean; prettier: boolean }>,
   ) {
-    this.root = root
     this.results = results
     this.packages = packages
-    this.linter = new Linter({ cwd: root })
-    const typedFiles: readonly string[] = files.filter(StyleInspection.isTypeScript)
-    this.config = CodebaseConfiguration.create(
-      typedFiles.filter((file: string): boolean => StyleInspection.isImplementation(file)),
-      files.filter(StyleInspection.isTest),
-      { tsconfigRootDir: root, programs: [program] },
-      gameRules,
-    )
+    this.stages = stages
+    if (stages.eslint) {
+      const linter: Linter = new Linter({ cwd: root })
+      const typedFiles: readonly string[] = files.filter(StyleInspection.isTypeScript)
+      const config: Linter.Config[] = CodebaseConfiguration.create(
+        typedFiles.filter((file: string): boolean => StyleInspection.isImplementation(file)),
+        files.filter(StyleInspection.isTest),
+        { tsconfigRootDir: root, programs: [program] },
+        gameRules,
+      )
+      this.lintFile = (file: string, text: string): Linter.LintMessage[] =>
+        linter.verify(text, config, { filename: join(root, file) })
+    } else this.lintFile = (): Linter.LintMessage[] => []
   }
 
   private static isTypeScript(this: void, file: string): boolean {
@@ -98,20 +103,21 @@ export class StyleInspection {
   }
 
   private async lint(file: string, text: string): Promise<void> {
-    const messages: Linter.LintMessage[] = this.linter.verify(text, this.config, {
-      filename: join(this.root, file),
-    })
-    for (const item of messages) {
-      const rule: string = item.ruleId === null ? 'eslint' : item.ruleId
-      this.results.findings.push({
-        file,
-        line: item.line,
-        column: item.column,
-        rule,
-        message: item.message,
-      })
+    if (this.stages.eslint) {
+      const messages: Linter.LintMessage[] = this.lintFile(file, text)
+      for (const item of messages) {
+        const rule: string = item.ruleId === null ? 'eslint' : item.ruleId
+        this.results.findings.push({
+          file,
+          line: item.line,
+          column: item.column,
+          rule,
+          message: item.message,
+        })
+      }
+      if (messages.some((item: Linter.LintMessage): boolean => item.fatal === true)) return
     }
-    if (messages.some((item: Linter.LintMessage): boolean => item.fatal === true)) return
+    if (!this.stages.prettier) return
     const formatted: string = await format(text, {
       filepath: file,
       tabWidth: 2,

@@ -71,7 +71,10 @@ const common =
 const memory = '[--runtime 同目录含Autoload和Res的运行时文件] [--case 测试名] ' + common
 const usage = new Map([
   ['init', '[--app-id ID | --create --name 名称]'],
-  ['check', '[--project 目录] [--game-entry 相对路径] [--json]'],
+  [
+    'check',
+    '[--project 目录] [--game-entry 相对路径] [--stages eslint,prettier|all|none] [--chunk-size 数量] [--json]',
+  ],
   ['typecheck', ''],
   ['build', '[--reinit]'],
   ['dev', ''],

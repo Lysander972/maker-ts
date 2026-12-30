@@ -9,7 +9,6 @@ import { test } from 'node:test'
 import ts from 'typescript'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
-import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { Option } from '@bloodyowl/boxed'
 import { CloneScanner } from '../src/infrastructure/CloneScanner.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
@@ -124,7 +123,7 @@ test('测试入口使用 Node 默认编译缓存并在禁写进程中继续加�
 })
 
 /**
- * @need verification: verification-static-dispatch-optimization
+ * @need verification: verification-check-diagnostics
  */
 test('生成方法写入反例，检查和直接编译逐行一致且不写入产物', async (t) => {
   const names = ['read', 'move', 'tick']
@@ -162,19 +161,10 @@ test('生成方法写入反例，检查和直接编译逐行一致且不写入�
     },
   )
   AuthorWorkspace.configuration(root)
-  const result = new TypeScriptToLuaCompiler().compile(join(root, 'tsconfig.json'))
-  assert.ok(result.emitSkipped)
-  assert.deepEqual(result.files, [])
-  assert.equal(result.sourceMaps.size, 0)
-  assert.deepEqual(
-    result.issues.filter((d) => d.source !== 'static-oop/no-reflection').map((d) => d.messageText),
-    [],
-  )
-  assert.deepEqual(
-    result.issues.map((d) => d.file!.getLineAndCharacterOfPosition(d.start!).line + 1),
-    expected,
-  )
-  const { diagnostics } = await service.check(root)
+  const { diagnostics } = await service.check(root, Option.None(), {
+    eslint: true,
+    prettier: false,
+  })
   assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/no-reflection').map((d) => d.line),
     expected,
@@ -182,8 +172,7 @@ test('生成方法写入反例，检查和直接编译逐行一致且不写入�
 })
 
 /**
- * @need verification: verification-static-dispatch-optimization
- * @need verification: verification-aot-class-calls
+ * @need verification: verification-check-diagnostics
  */
 test('方法转换为可写字段的生成反例在检查和编译时均被拒绝', async (t) => {
   const cases = [...tstlCases()].filter((sample) => sample.writableView)
@@ -195,23 +184,16 @@ test('方法转换为可写字段的生成反例在检查和编译时均被拒�
   }
   const root = CheckProject.create(t, files, { rootDir: 'src', allowImportingTsExtensions: false })
   AuthorWorkspace.configuration(root)
-  const result = new TypeScriptToLuaCompiler().compile(join(root, 'tsconfig.json'))
-  assert.ok(result.emitSkipped)
-  assert.deepEqual(result.files, [])
-  assert.equal(result.sourceMaps.size, 0)
-  const rejected = result.issues.map((d) => {
-    assert.equal(d.source, 'static-oop/no-reflection', String(d.messageText))
-    const file = d.file!
-    return [basename(file.fileName), file.getLineAndCharacterOfPosition(d.start!).line + 1] as const
+  const { diagnostics } = await service.check(root, Option.None(), {
+    eslint: true,
+    prettier: false,
   })
-  assert.deepEqual(rejected.map(([file]) => file).sort(), cases.map((c) => c.id + '.ts').sort())
-  const { diagnostics } = await service.check(root)
   assert.deepEqual(
     diagnostics
       .filter((d) => d.rule === 'static-oop/no-reflection')
-      .map((d) => [basename(d.file), d.line])
+      .map((d) => basename(d.file))
       .sort(),
-    rejected.sort(),
+    cases.map((sample) => sample.id + '.ts').sort(),
   )
 })
 
@@ -520,6 +502,8 @@ test('structural checks match expected rule IDs and counts for all source exampl
   const files = Object.fromEntries(cases.map(([text], index) => [`case${index}.ts`, text]))
   const { diagnostics } = await service.check(
     CheckProject.create(t, files, { moduleDetection: 'force' }),
+    Option.None(),
+    { eslint: true, prettier: false },
   )
   for (const [index, [text, expected]] of cases.entries()) {
     const actual = diagnostics
@@ -585,7 +569,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
     'sample.ts':
       'const count: number = "bad"\nclass A {\n  public send(x: number) { return Math.abs(x) }\n}',
   })
-  const report = await service.check(root)
+  const report = await service.check(root, Option.None(), { eslint: true, prettier: false })
   assert.deepEqual(
     report.diagnostics
       .filter(
@@ -602,7 +586,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--json'],
+    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -628,7 +612,7 @@ const text = 'RegExp(/foo/)'
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--json'],
+    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -690,7 +674,7 @@ export function update(instance: Fixed): void { instance.value = O.Some(3) }
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--json'],
+    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -737,7 +721,7 @@ function outer() {
   writeFileSync(join(root, 'config.cjs'), 'const text = "a ?? b"\nmodule.exports = a ?? b\n')
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--json'],
+    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)
@@ -771,7 +755,10 @@ test('nested scripts trigger the language gate and the preset only checks nullis
   })
   mkdirSync(join(root, 'tools/deep'), { recursive: true })
   writeFileSync(join(root, 'tools/deep/part.mjs'), 'export const part = 1\n')
-  const { diagnostics } = await service.check(root)
+  const { diagnostics } = await service.check(root, Option.None(), {
+    eslint: true,
+    prettier: false,
+  })
   assert.deepEqual(
     diagnostics
       .filter((d) => ['static-oop/require-fallback-reason', 'MK058'].includes(d.rule))
@@ -868,7 +855,7 @@ const text = readFileSync('bad.ts', 'utf8')
 assert.equal(text, text)
 `,
   })
-  const report = await service.check(root)
+  const report = await service.check(root, Option.None(), { eslint: true, prettier: true })
   const rules = new Set(report.diagnostics.map((diagnostic) => diagnostic.rule))
   assert.deepEqual(
     report.diagnostics
@@ -913,7 +900,10 @@ test('a TSX page keeps the declaration checks on its members and other functions
     },
     { jsx: 'preserve' },
   )
-  const { diagnostics } = await service.check(root)
+  const { diagnostics } = await service.check(root, Option.None(), {
+    eslint: true,
+    prettier: false,
+  })
   const lines = diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.line)
   assert.deepEqual([...new Set(lines)], [2, 3])
   for (const rule of ['explicit-function-return-type', 'typedef', 'no-unused-vars'])
@@ -921,6 +911,39 @@ test('a TSX page keeps the declaration checks on its members and other functions
       diagnostics.some((d) => d.line === 1 && d.rule === '@typescript-eslint/' + rule),
       rule,
     )
+})
+
+/**
+ * @need verification: verification-check-stages
+ */
+test('ESLint and Prettier run only when their check stages are selected', async (t) => {
+  const root = CheckProject.create(t, {
+    'sample.ts': 'const unused=1\n',
+    'second.ts': 'const extra=2\n',
+  })
+  const normal = await service.check(root, Option.None(), { eslint: false, prettier: false })
+  assert.ok(!normal.diagnostics.some((diagnostic) => diagnostic.rule === 'prettier'))
+  assert.ok(!normal.diagnostics.some((diagnostic) => diagnostic.rule === 'no-unused-vars'))
+
+  const eslint = await service.check(root, Option.None(), { eslint: true, prettier: false })
+  assert.ok(eslint.diagnostics.some((diagnostic) => diagnostic.rule.endsWith('unused-vars')))
+
+  const prettier = await service.check(root, Option.None(), { eslint: false, prettier: true })
+  assert.ok(prettier.diagnostics.some((diagnostic) => diagnostic.rule === 'prettier'))
+
+  const oneFilePerChunk = await service.check(
+    root,
+    Option.None(),
+    { eslint: true, prettier: true },
+    1,
+  )
+  const twoFilesPerChunk = await service.check(
+    root,
+    Option.None(),
+    { eslint: true, prettier: true },
+    2,
+  )
+  assert.deepEqual(oneFilePerChunk.diagnostics, twoFilesPerChunk.diagnostics)
 })
 
 /**

@@ -19,10 +19,6 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
-import { Transpiler } from 'typescript-to-lua'
-import { LuaRuntime } from '../src/compiler/LuaRuntime.ts'
-import { AuthorProject } from '../src/compiler/AuthorProject.ts'
-import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { Main } from '../src/bootstrap/main.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
@@ -218,7 +214,7 @@ export class BonusCounter extends Counter {
 /**
  * @need verification: verification-typescript-lua-translation
  */
-test('跨模块继承方法保留接收者，按需生成子树区间和数组区间复制', (t) => {
+test('跨模块调用采用标准 TSTL 分派并保留其余运行库插件', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-dispatch-'))
   t.after(() => AuthorWorkspace.close(root))
   const config = CompilerProject.configure(root)
@@ -249,33 +245,26 @@ export class Game {
     !entry.includes('Mid.prototype.____constructor = Base.prototype.____constructor'),
     entry,
   )
-  assert.ok(entry.includes('Leaf.prototype.read = Mid.prototype.read'), entry)
-  assert.ok(entry.includes('Leaf.prototype.twice = Mid.prototype.twice'), entry)
-  assert.ok(entry.includes('Leaf.prototype.____constructor = Mid.prototype.____constructor'), entry)
-  assert.ok(entry.includes('= Mid.prototype.read'), entry)
-  assert.ok(entry.includes('= Base.prototype.twice'), entry)
-  assert.ok(!entry.includes('leaf:read()'), entry)
-  assert.ok(!entry.includes('leaf:twice()'), entry)
+  assert.ok(!entry.includes('Leaf.prototype.read = Mid.prototype.read'), entry)
+  assert.ok(!entry.includes('Leaf.prototype.twice = Mid.prototype.twice'), entry)
+  assert.ok(
+    !entry.includes('Leaf.prototype.____constructor = Mid.prototype.____constructor'),
+    entry,
+  )
+  assert.ok(entry.includes('leaf:read()'), entry)
+  assert.ok(entry.includes('leaf:twice()'), entry)
   const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
   luaparse.parse(library, { luaVersion: '5.3' })
   assert.ok(!library.includes('next, base.prototype'))
   assert.ok(library.includes('____ranges[c] = (last << 32) | first end'))
-  assert.ok(!library.includes('____ancestors'))
   assert.ok(!library.includes('classTbl[Symbol.hasInstance]'))
-  assert.ok(library.includes('((target >> 32) - id)'))
-  assert.ok(entry.includes('__TS__Class(2, 3)'), entry)
-  assert.ok(entry.includes('__TS__Class(3, 3)'), entry)
-  assert.ok(entry.includes('Base, 1, 3)'), entry)
   assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
-  assert.ok(library.includes('table.move(self, 1, #self, numItemsToInsert + 1)'))
-  assert.ok(library.includes('table.move(item, 1, count, len + 1, result)'))
 })
 
 /**
  * @need verification: verification-public-site
- * @need verification: verification-aot-class-calls
  */
-test('Pages 的背包定价示例保留赠品重写并直接调用普通背包的定价方法', (t) => {
+test('Pages 的背包示例不使用 AOT 直接调用', (t) => {
   const section = readFileSync('docs/index.html', 'utf8')
     .split('id="aot">')[1]!
     .split('</section>')[0]!
@@ -293,16 +282,13 @@ test('Pages 的背包定价示例保留赠品重写并直接调用普通背包�
   const result = compiler.compile(config)
   assert.deepEqual(result.diagnostics, [])
   const lua = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
-  for (const line of blocks[1]!.split('\n')) {
-    const code = line.trim()
-    if (code && !code.startsWith('<span')) assert.ok(lua.includes(code), code)
-  }
+  assert.ok(!lua.includes('____direct_'), lua)
 })
 
 /**
- * @need verification: verification-aot-class-calls
+ * @need verification: verification-typescript-lua-translation
  */
-test('跨模块具名类的实例和静态调用消除方法查表', (t) => {
+test('跨模块具名类调用保留标准 TSTL 的动态分派', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-cross-call-'))
   t.after(() => AuthorWorkspace.close(root))
   const config = CompilerProject.configure(root)
@@ -328,18 +314,16 @@ export class Game {
   const result = compiler.compile(config)
   assert.deepEqual(result.diagnostics, [])
   const entry = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
-  assert.equal(entry.split('= Counter.prototype.read').length, 2, entry)
-  assert.equal(entry.split('= Counter.score').length, 2, entry)
-  assert.ok(entry.includes('____direct_read_'), entry)
-  assert.ok(entry.includes('____direct_score_'), entry)
-  assert.ok(!entry.includes(':score('), entry)
-  assert.ok(!entry.includes(':read(3)'), entry)
+  assert.ok(!entry.includes('____direct_read_'), entry)
+  assert.ok(!entry.includes('____direct_score_'), entry)
+  assert.ok(entry.includes(':score('), entry)
+  assert.ok(entry.includes(':read(3)'), entry)
 })
 
 /**
- * @need verification: verification-typescript-lua-translation
+ * @need verification: verification-standard-tstl
  */
-test('直接编译拒绝动态原型、类型判断和基类，不生成部分产物', (t) => {
+test('编译不运行 AOT 静态分派诊断', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-static-'))
   t.after(() => AuthorWorkspace.close(root))
   const config = CompilerProject.configure(root)
@@ -348,96 +332,14 @@ test('直接编译拒绝动态原型、类型判断和基类，不生成部分�
     `class Base { read() { return 1 } }
 Base.prototype.read = function () { return 2 }
 class Custom { static [Symbol.hasInstance](value: unknown) { return true } }
-const alias = Object
-alias.setPrototypeOf(Base, Custom)
 function parent() { return Base }
 class Late extends parent() {}
 export class Game { static start() {} }`,
   )
   const result = compiler.compile(config)
-  assert.deepEqual(
-    result.issues.map((issue) => issue.source),
-    Array(4).fill('static-oop/no-reflection'),
-  )
-  assert.deepEqual(
-    result.issues.map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line + 1),
-    [2, 3, 5, 7],
-  )
-  assert.ok(result.emitSkipped)
-  assert.deepEqual(result.files, [])
-})
-
-/**
- * @need verification: verification-tstl-aot
- */
-test('运行库改写与原版缓存隔离，片段不匹配时取消整个输出计划', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-runtime-'))
-  t.after(() => AuthorWorkspace.close(root))
-  const config = CompilerProject.configure(root)
-  writeFileSync(
-    join(root, 'main.ts'),
-    `class Item {}
-export class Game {
-  static start() {
-    const items = [new Item()]
-    items.push(...items)
-    return items[1] instanceof Item
-  }
-}`,
-  )
-  const project = new AuthorProject(config)
-  const resources = StaticResources.create(project)
-  const compilation = compiler.prepare(project, resources)
-  const result = compiler.emit(compilation, project, resources)
   assert.deepEqual(result.diagnostics, [])
-  const runtime = new LuaRuntime(join(root, 'scripts'))
-  const library = result.files.find((file) => file.path === runtime.path)!.contents
-  assert.ok(library.includes('return luaClass == classTbl'))
-  assert.ok(!library.includes('____ancestors'))
-  assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
-
-  const transpiler = new Transpiler()
-  const stock = new Map<string, string>()
-  const baseline = transpiler.emit({
-    program: result.program,
-    sourceFiles: compilation.scripts,
-    writeFile: (path, code) => {
-      stock.set(path, code)
-    },
-  })
-  assert.deepEqual(baseline.diagnostics, [])
-  const original = stock.get(runtime.path)!
-  assert.ok(original.includes('classTbl[Symbol.hasInstance]'))
-  assert.ok(original.includes('for i = 1, #items do'))
-  assert.equal(
-    library.slice(library.lastIndexOf('return {')),
-    original.slice(original.lastIndexOf('return {')),
-  )
-
-  const writes: string[] = []
-  const changed = transpiler.emit({
-    program: result.program,
-    sourceFiles: compilation.scripts,
-    plugins: [
-      {
-        beforeEmit(_program, _options, _host, files) {
-          const bundle = files.find((file) => file.outputPath === runtime.path)!
-          bundle.code = bundle.code.replace('for i = 1, #items do', 'for i = 1, #items, 1 do')
-        },
-      },
-      runtime,
-    ],
-    writeFile: (path) => {
-      writes.push(path)
-    },
-  })
-  assert.deepEqual(
-    changed.diagnostics.map((d) => d.code),
-    [9008],
-  )
-  assert.ok(String(changed.diagnostics[0]!.messageText).includes('ArrayPushArray'))
-  assert.ok(changed.emitSkipped)
-  assert.deepEqual(writes, [])
+  assert.equal(result.emitSkipped, false)
+  assert.ok(result.files.some((file) => file.path.endsWith('main.lua')))
 })
 
 /**

@@ -14,6 +14,13 @@ export interface CheckResult {
   readonly diagnostics: readonly Diagnostic[]
 }
 
+export interface CheckStages {
+  readonly eslint: boolean
+  readonly prettier: boolean
+}
+
+const defaultStages: CheckStages = { eslint: true, prettier: true }
+
 export interface Project {
   readonly virtualSources: ReadonlyMap<string, ts.SourceFile>
   readonly entries: readonly string[]
@@ -41,6 +48,7 @@ export interface CloneInspection {
 
 /**
  * @need implementation: impl-governance-checker
+ * @need implementation: impl-check-stages
  */
 export class CheckService {
   private readonly projects: ProjectReader
@@ -54,6 +62,8 @@ export class CheckService {
   public async check(
     root: string,
     gameEntry: Option<string> = Option.None(),
+    stages: CheckStages = defaultStages,
+    chunkSize: number = 16,
   ): Promise<CheckResult> {
     const results: Diagnostics = new Diagnostics(root)
     const { program, errors, projection, node, entries, virtualSources }: Project =
@@ -68,6 +78,8 @@ export class CheckService {
         virtualSources,
         results,
         gameEntry.isSome() ? [gameEntry.value] : entries,
+        stages,
+        chunkSize,
       )
     }
     if (node.isSome()) {
@@ -83,14 +95,22 @@ export class CheckService {
         [],
         results,
         [],
+        stages,
       )
-      for (const file of entries) {
-        const sourceOption: Option<ts.SourceFile> = Option.fromUndefined(
-          node.value.getSourceFile(file),
+      for (let start = 0; start < entries.length; start += chunkSize) {
+        const chunk: readonly string[] = entries.slice(start, start + chunkSize)
+        await Promise.all(
+          chunk.map((file: string): Promise<void> => {
+            const sourceOption: Option<ts.SourceFile> = Option.fromUndefined(
+              node.value.getSourceFile(file),
+            )
+            assert.ok(sourceOption.isSome())
+            const source: ts.SourceFile = sourceOption.value
+            return this.projects.bundledSdk(results.path(file), source)
+              ? Promise.resolve()
+              : style.inspect(source)
+          }),
         )
-        assert.ok(sourceOption.isSome())
-        const source: ts.SourceFile = sourceOption.value
-        if (!this.projects.bundledSdk(results.path(file), source)) await style.inspect(source)
       }
       files += entries.length
     }
@@ -109,6 +129,8 @@ export class CheckService {
     virtualSources: ReadonlyMap<string, ts.SourceFile>,
     results: Diagnostics,
     entries: readonly string[],
+    stages: CheckStages,
+    chunkSize: number,
   ): Promise<number> {
     const imports: RuntimeImports = new RuntimeImports(results)
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -165,10 +187,22 @@ export class CheckService {
       packages,
       results,
       gameRules,
+      stages,
     )
-    for (const source of sources) await style.inspect(source)
+    for (let start = 0; start < sources.length; start += chunkSize) {
+      const chunk: readonly ts.SourceFile[] = sources.slice(start, start + chunkSize)
+      await Promise.all(chunk.map((source: ts.SourceFile): Promise<void> => style.inspect(source)))
+    }
     style.checkVocabulary()
-    for (const [file, text] of scripts) await style.inspectScript(file, text)
+    const scriptEntries: readonly [string, string][] = [...scripts]
+    for (let start = 0; start < scriptEntries.length; start += chunkSize) {
+      const chunk: readonly [string, string][] = scriptEntries.slice(start, start + chunkSize)
+      await Promise.all(
+        chunk.map(([file, text]: readonly [string, string]): Promise<void> =>
+          style.inspectScript(file, text),
+        ),
+      )
+    }
     results.findings.push(...this.clones.scan(root, [...files, ...scripts.keys()]))
     return files.length + scripts.size
   }

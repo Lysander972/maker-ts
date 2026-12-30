@@ -6,8 +6,6 @@ import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
 import { AuthorProject, type TypeCheck } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
-import { LuaDispatch } from './LuaDispatch.ts'
-import { LuaDirectCalls } from './LuaDirectCalls.ts'
 import { Option } from '@bloodyowl/boxed'
 import { GameLibraries } from './GameLibraries.ts'
 import { LuaProject } from './LuaProject.ts'
@@ -46,9 +44,7 @@ export interface TypeScriptToLuaResult {
 
 /**
  * @need implementation: impl-typescript-lua-translation
- * @need implementation: impl-tstl-aot
- * @need implementation: impl-static-dispatch-optimization
- * @need implementation: impl-aot-class-calls
+ * @need implementation: impl-standard-tstl
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-author-types
  */
@@ -124,7 +120,6 @@ export class TypeScriptToLuaCompiler {
       ...parsed.errors,
       ...checked.diagnostics,
       ...resources.pageDiagnostics(program),
-      ...LuaDispatch.diagnostics(program, scripts),
       ...GameLibraries.diagnostics(program, scripts),
     ]
     /**
@@ -156,20 +151,10 @@ export class TypeScriptToLuaCompiler {
     resources: StaticResources,
     runtime: LuaRuntime,
   ): Plugin[] {
-    const checker: ts.TypeChecker = compilation.program.getTypeChecker()
-    const dispatch: LuaDispatch = new LuaDispatch(checker, compilation.scripts)
-    const annotations: LuaAnnotations = new LuaAnnotations(checker)
-    const calls: LuaDirectCalls = new LuaDirectCalls(
-      checker,
-      compilation.scripts,
-      dispatch.ranges,
-      annotations.directCalls,
-    )
+    const annotations: LuaAnnotations = new LuaAnnotations(compilation.program.getTypeChecker())
     const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
-      { beforeTransform: calls.beforeTransform, visitors: calls.visitors },
       { printer: annotations.printer, visitors: annotations.visitors },
-      { visitors: dispatch.visitors },
       { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
       { beforeEmit: runtime.beforeEmit },
     ]

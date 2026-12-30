@@ -22,6 +22,76 @@ maker-ts 工具链需求基线
    Rationale:
    Agent 和开发者需要通过 CLI 与结构化输出，从同一检查服务获取可直接采取行动的诊断信息。
 
+.. source:: 常规检查阶段可选
+   :id: req-check-stages
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   检查命令应允许配置或通过参数选择检查阶段，使常规检查可避开耗时过长的全量 ESLint 与 Prettier 遍历，并能按需单独运行这些阶段。
+
+.. interpretation:: 逐文件风格检查由显式阶段选择
+   :id: interpretation-check-stages
+   :status: active
+   :implements: req-check-stages
+
+   类型诊断、结构检查和克隆检查继续由常规检查入口执行。CLI 默认跳过 ESLint 与 Prettier，参数可分别启用或同时启用。
+
+.. design:: check 阶段参数
+   :id: design-check-stages
+   :status: approved
+   :implements: interpretation-check-stages
+
+   ``maker-ts check --stages`` 接受 ``eslint``、``prettier``、``all`` 或 ``none``，也接受以逗号分隔的 ESLint 和 Prettier 阶段。未指定时跳过两项全量风格遍历。``--chunk-size`` 默认每批 16 个文件，逐批并行检查并在批次间等待完成。语法结构规则和其余检查流程保持不变。
+
+.. source:: 游戏转译使用标准 TSTL
+   :id: req-standard-tstl
+   :status: approved
+   :implements: req-typescript-lua-runtime-contract-1
+
+   游戏脚本应采用标准 TSTL 的调用和继承分派行为。AOT 专用调用绑定与类分派改写不参与常规编译，其他 TSTL 插件继续工作。
+
+.. interpretation:: 保留项目解析插件并停用 AOT 改写
+   :id: interpretation-standard-tstl
+   :status: active
+   :implements: req-standard-tstl
+
+   TypeScriptToLuaCompiler 不注册 LuaDirectCalls 和 LuaDispatch，也不执行 LuaDispatch 的静态分派诊断。LuaAnnotations、LuaProject 与 LuaRuntime 的注册保持不变。
+
+.. design:: 标准 TSTL 编译链
+   :id: design-standard-tstl
+   :status: approved
+   :implements: interpretation-standard-tstl
+
+   编译链继续注册 LuaAnnotations、LuaProject 与 LuaRuntime。移除 LuaDirectCalls 和 LuaDispatch，保留 TSTL 对继承方法和调用点的标准生成行为、产物来源校验和源码映射收集。
+
+.. implementation:: 标准 TSTL 与可选检查阶段
+   :id: impl-standard-tstl
+   :status: active
+   :implements: design-standard-tstl
+
+   TypeScriptToLuaCompiler 保留 LuaAnnotations、LuaProject 和 LuaRuntime。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
+
+.. implementation:: Check 命令选择风格检查阶段
+   :id: impl-check-stages
+   :status: active
+   :implements: design-check-stages, impl-governance-checker
+
+   CheckCommand 默认关闭 ESLint 和 Prettier 阶段，并将选择传递给 CheckService 和 StyleInspection。其他结构与项目检查照常执行。
+
+.. verification:: 检查阶段选择与默认耗时路径
+   :id: verification-check-stages
+   :status: active
+   :implements: impl-check-stages, design-check-stages
+
+   node:test 验证未指定阶段时不产生 ESLint 和 Prettier 诊断，单独选择 ESLint、单独选择 Prettier 及选择 all 时分别运行预期阶段。以不同 chunk size 检查相同文件集并核对诊断一致。验证结构检查与类型诊断在默认模式下仍执行。
+
+.. verification:: 标准 TSTL 输出与项目插件回归
+   :id: verification-standard-tstl
+   :status: active
+   :implements: impl-standard-tstl, design-standard-tstl
+
+   node:test 验证继承、实例与静态方法调用、instanceof 和集合操作采用标准 TSTL 输出，同时核对 LuaProject 的项目模块解析、Maker 运行依赖和资源行为。
+
 .. source:: maker-ts init
    :id: req-cli-init-1
    :status: approved
@@ -271,25 +341,25 @@ maker-ts 工具链需求基线
 
    保持 TypeScript 语义的模块拆分应保持游戏行为。集合跨模块传递后，复制、遍历、成员查询和类型判断应与在同一模块执行时一致。
 
-   降低 TypeScript 到 Lua 的运行时开销。参照 C++ 虚函数表，避免每次调用继承方法都沿继承链逐层查找，并优化转译产物中其他同类的重复操作。
+   转译应保持 TypeScript 的可观察行为、接收者与模块语义。当前转译采用标准 TSTL 输出，AOT 优化作为非活动方向保留在历史需求记录中。
 
 .. source:: 集中管理 TSTL 扩展并规划 AOT 优化
    :id: req-tstl-aot
-   :status: approved
+   :status: pending
    :implements: feat-maker-toolchain-1
 
-   评估 TSTL 现有补丁能否改用专用插件机制。可行时明确扩展规范并集中管理。为后续基准测试批量生成程序，列出进一步静态化所需的约束及对应的编译优化任务。
+   暂停启用 AOT 专用 TSTL 扩展。恢复该方向前应重新评估插件范围、静态约束和基准方案。
 
 .. interpretation:: 从静态约束推导可验证的编译优化
    :id: interpretation-tstl-aot
-   :status: active
+   :status: pending
    :implements: req-tstl-aot, req-typescript-lua-runtime-contract-1
 
    AOT 在这里指编译游戏时提前确定类关系、调用目标和数据操作。以原版 TSTL 为对照，区分编译耗时、初始化成本与重复调用成本。每项改写说明所依赖的静态事实、适用边界和验证办法。基准输入须能重复生成、定位差异并核对运行结果。
 
 .. design:: TSTL 插件规范与 AOT 待办
    :id: dsn-tstl-aot
-   :status: approved
+   :status: pending
    :implements: interpretation-tstl-aot, dsn-typescript-lua-translation
 
    TSTL 1.37.5 提供 visitors、printer、moduleResolution 和 beforeEmit。按编译任务装配插件。游戏代码改写走有类型信息的访问器，未接管的节点交还上一层访问器。注解、绑定和源码映射共用一个打印器。项目入口、资源、导入与模块解析归项目插件。直接编译与检查共用静态约束诊断，在生成任何输出前拒绝违规输入。
@@ -310,14 +380,14 @@ maker-ts 工具链需求基线
 
 .. implementation:: 按编译任务组合项目、派发、注解和运行库插件
    :id: impl-tstl-aot
-   :status: approved
+   :status: pending
    :implements: dsn-tstl-aot
 
    TypeScriptToLuaCompiler 集中注册插件。LuaProject 接管项目语义，LuaDispatch 处理继承，LuaAnnotations 负责打印，LuaRuntime 按本次输出计划改写共享运行库。
 
 .. verification:: TSTL 插件隔离和生成程序对照
    :id: verification-tstl-aot
-   :status: approved
+   :status: pending
    :implements: impl-tstl-aot
 
    node:test 在同一进程交错编译原版和 Maker 输入，检查运行库选择、片段变更诊断及缓存隔离。pnpm run test:tstl-aot 按参数组合生成带稳定编号的 TS 程序。覆盖继承深度、方法数量、重写位置、构造方式、接收者类型、数组区间与自复制、集合键与删除顺序、回调参数与闭包。两组共用同一 TS Program、入口和模块解析。对照组使用 TSTL 原版派发、打印器和运行库，实验组使用完整插件。以 Node 的逐项结果作为 Maker Runtime 断言，分别统计共享运行库、模块注释、原型方法赋值和其余 Lua 的字节数。
@@ -330,21 +400,21 @@ maker-ts 工具链需求基线
 
 .. source:: 先加强静态约束再消除重复计算
    :id: req-static-dispatch-optimization
-   :status: approved
+   :status: pending
    :implements: req-tstl-aot
 
    在独立的 static-oop-for-aot 包先实现更强的静态约束。转译器利用已经确定的信息消除重复计算，提高执行效率。通过行为测试和程序生成的异常、边界及反例验证优化前后可观察行为一致。能用静态检查确立的前提优先在检查阶段落实，保持去虚拟化规则简单。
 
 .. interpretation:: 区分违反静态约束的输入与合法的复杂行为
    :id: interpretation-static-dispatch-optimization
-   :status: active
+   :status: pending
    :implements: req-static-dispatch-optimization
 
    对改变方法身份的写入，检查和直接编译共用判定。对允许的程序，优化保留返回值、异常、状态、调用顺序、接收者和类型判断。用相同输入独立验证优化前后的运行结果，并以实际消除的操作数量衡量收益。先检查类型转换是否把方法变为可写字段，再让转译器使用声明已经保证的成员种类。
 
 .. design:: 以方法身份和类值的用途决定继承分派
    :id: dsn-static-dispatch-optimization
-   :status: approved
+   :status: pending
    :implements: interpretation-static-dispatch-optimization, dsn-tstl-aot
 
    static-oop/no-reflection 根据 TypeScript 声明拒绝对方法的直接写入、别名写入、解构、删除与批量覆盖，保留普通字段、函数值字段、访问器写入与类声明中的重写。独立包分析具名类作为值的每个引用。只有能确定类仅用于继承或类型判断且构造器没有对外暴露时，才可省略该中间类的继承方法复制。实际构造、导出、构造器传递和其他值用途保留原有分派。方法声明、重写、访问器和原型关系仍由 TSTL 生成。
@@ -353,35 +423,35 @@ maker-ts 工具链需求基线
 
 .. implementation:: 复用独立包中的静态分派分析
    :id: impl-static-dispatch-optimization
-   :status: approved
+   :status: pending
    :implements: dsn-static-dispatch-optimization
 
    Maker 通过 npm 发行版复用静态约束与类用途分析。LuaDispatch 在编译任务内共享分析结果，按类决定需要生成的赋值。
 
 .. verification:: 静态约束反例与运行时差分
    :id: verification-static-dispatch-optimization
-   :status: approved
+   :status: pending
    :implements: impl-static-dispatch-optimization
 
    批量生成不同写入形式、接收者、重写位置和类值用途，对照检查与直接编译诊断，违规输入不产生部分脚本。对合法输入核对 Node、原版 TSTL 与 Maker Runtime 的逐项结果，覆盖异常和副作用，并统计原型方法赋值数量与字节数。覆盖实例、静态和继承方法向可写字段的转换，逐项比对检查与直接编译的拒绝位置。对对象字段和回调字段验证后续调用仍能绑定。
 
 .. source:: 实例与静态方法去虚拟化和封闭类树类型判断
    :id: req-aot-class-calls
-   :status: approved
+   :status: pending
    :implements: req-tstl-aot
 
    核实实例调用去虚拟化、静态方法查表和封闭世界下 instanceof 的优化程度。进一步消除可提前确定的查找，考察用按位编码比较实现类型判断。在充分静态化的前提下以简单规则实现去虚拟化，只依据明确的静态事实，不以猜测或逐个补充调用模式特判来扩大覆盖。
 
 .. interpretation:: 以可观察行为约束提前绑定
    :id: interpretation-aot-class-calls
-   :status: active
+   :status: pending
    :implements: req-aot-class-calls, req-static-dispatch-optimization
 
    区分继承成员复制和调用点去虚拟化。实例与静态调用都要保留原始接收者、求值顺序和子类重写。类型收窄和结构相同本身不能证明构造器身份。类型测试覆盖直接类、祖先、兄弟、无关类、外部类、动态目标与非对象。优先复用已检查的类与方法约束。静态信息不足时保留原分派。
 
 .. design:: 直接调用已确定的方法并以整数区间判定继承关系
    :id: dsn-aot-class-calls
-   :status: approved
+   :status: pending
    :implements: interpretation-aot-class-calls, dsn-static-dispatch-optimization
 
    按 Program 分析具名导入、命名空间导入和 const 别名指向的实际类。类方法或原型方法在声明或导入完成后绑定一次，调用点用局部函数引用，沿用 TSTL 已转换的接收者与实参。静态方法继承时传入实际派生类。保留打印前的返回类型注解。循环导入、声明文件、动态构造器、可选调用和访问器保持原分派。
@@ -396,14 +466,14 @@ maker-ts 工具链需求基线
 
 .. implementation:: 通过 TSTL 插件绑定方法和编码类树
    :id: impl-aot-class-calls
-   :status: approved
+   :status: pending
    :implements: dsn-aot-class-calls
 
    编译任务共用类关系分析，类工厂接收子树边界，运行库插件处理类型判断。LuaDirectCalls 按模块复用方法绑定，接收者来源与逃逸在 TS Program 上分析，调用改写在 Lua AST 上完成。
 
 .. verification:: 直接调用与区间判断差分
    :id: verification-aot-class-calls
-   :status: approved
+   :status: pending
    :implements: impl-aot-class-calls
 
    生成实例和静态继承、重写、访问器、类型别名、构造器逃逸、深链和宽树的程序。组合跨模块导入、只读别名、多层函数转发、同实现与不同实现、结构写入及回调逃逸。用只读捕获和形参转发对照，确保增加调用方不会改变被调函数的分派决定。覆盖跨文件传参、直接递归、互递归、递归更换接收者、this 的静态和实例重写、方法借用、具名导入的别名外传与转导出。用不同宽度的类验证局部变量上限和重复调用的绑定优先级，按生成程序类别统计直接和动态调用点。分别核对直接调用与动态调用结构，对照 Node、原版 TSTL 和 Maker Runtime 的行为，验证位编码的边界和异常路径。
