@@ -3,15 +3,18 @@ declare module 'maker/internal' {
   interface ServerShop {}
   const Shop: {
     /** @noSelf */
-    getUserOrders(userId: number, callback: (result: ShopUserOrdersResult) => void): void
+    getUserOrders(
+      userId: number,
+      callback: (this: void, result: ShopUserOrdersResult) => void,
+    ): void
     /** @noSelf */
     getUserOrders(
       userId: number,
       options: ShopUserOrdersOptions | undefined,
-      callback: (result: ShopUserOrdersResult) => void,
+      callback: (this: void, result: ShopUserOrdersResult) => void,
     ): void
     /** @noSelf */
-    onDeliver(callback: (context: ShopDeliveryContext) => void): void
+    onDeliver(callback: (this: void, context: ShopDeliveryContext) => void): void
   }
   interface ShopUserOrdersCursor {
     createdAt: string

@@ -120,7 +120,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1
 
-   已绑定的本地原版工程和由宿主管理的云端工程通过同一 init 迁入。保留绑定、配置、资源、旧玩法和用户指南正文，铺设 TS 工作区并移除原版 Agent 托管内容。重复初始化清除残留，doctor 报告接管状态。
+   已绑定的本地原版工程和由宿主管理的云端工程通过同一 init 迁入。保留绑定、配置、资源、旧玩法和用户指南正文，铺设 TS 工作区并移除原版 Agent 托管内容。重复初始化清除残留，doctor 报告接管状态。新项目与已有工程共用简短指令，迁入时自动补齐缺失的开发依赖。
 
 .. interpretation:: 通过工作区和绑定识别入口
    :id: int-maker-takeover
@@ -134,7 +134,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: int-maker-takeover
 
-   init 使用模板清单写入工作区。更新指南时移除原版托管段。接管前后以同一清单识别原版技能、开发套件目录和忽略规则，保留运行时及用户 tools 内容。
+   init 使用模板清单写入工作区。更新指南时移除原版托管段。接管前后以同一清单识别原版技能、开发套件目录和忽略规则，保留运行时及用户 tools 内容。根目录 tools 不作为游戏素材或源码扫描。接管时按模板更新内置技能，保留用户配置和自写文件。复用已安装的项目依赖，缺失时通过 npm 安装。游戏命令和帮助移除工具仓库专用的 sync-sdk。
 
 .. implementation:: 工作区初始化与原版残留清理
    :id: impl-maker-takeover
@@ -148,7 +148,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-maker-takeover
 
-   使用原版绑定和托管内容的工作区验证本地与云端 init、绑定复用、用户内容保留、旧内容清除及重复执行。
+   使用原版绑定和托管内容的工作区验证本地与云端 init、绑定复用、用户内容保留、旧内容清除、依赖安装、诊断、重复执行和编译入口。
 
 .. design:: 工作区根目录与运行包边界
    :id: design-build-artifact-agents
@@ -531,7 +531,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   编译时应生成行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。部署的 Lua 脚本携带行号映射。引擎进入游戏时由运行时壳在 Lua 栈展开前捕获错误，生成逐帧换行的 TypeScript 调用栈，再用单层 Lua 调用栈重抛。
+   编译时应生成行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。部署的 Lua 脚本携带行号映射。引擎进入游戏时由运行时壳在 Lua 栈展开前捕获错误，生成逐帧换行的 TypeScript 调用栈，再用单层 Lua 调用栈重抛。运行时壳使用 TypeScript 编写，由 TSTL 随游戏编译。
 
    对编译时改名的标识符，声明和各处引用均可通过 source map 还原 TypeScript 文件、原名、行和列。
 
@@ -554,14 +554,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-lua-source-map
 
-   LuaStack 在 TSTL 发射阶段写入固定运行时模块及各游戏脚本的行号映射。
+   GameLibraries 注册运行时壳的 TS 源码。LuaStack 在入口和平台回调处接入同一个错误边界，发射时嵌入各游戏脚本的行号映射。壳自身不参与行号映射。
 
 .. verification:: Maker Runtime 显示逐帧 TypeScript 错误
    :id: ver-lua-runtime-stack
    :status: active
    :implements: impl-lua-stack
 
-   从启动和引擎事件回调触发异常，核对原始错误、换行分隔的 TypeScript 位置和外部 Lua 错误边界。
+   从启动、双端入口、事件、UI 和 SDK 异步回调触发异常，核对原始错误、换行分隔的 TypeScript 位置和外部 Lua 错误边界。
 
 .. source:: 编译时提示独立 Lua
    :id: req-independent-lua-warning
@@ -582,7 +582,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-independent-lua-warning
 
-   构建扫描游戏仓库中的脚本，排除依赖、版本库和当前编译输出。仅在工程根目录的 ``.tmp/`` 下，用 ``.maker-mcp/config.json`` 和 ``.maker/ai-dev-kit-version.json`` 识别另行绑定的 Maker 工程，扫描到该工程根时停止下探。普通临时目录继续扫描。向标准错误流报告提示与相对路径。提示本身不改变退出码。资源投影排除 Lua。
+   构建扫描游戏仓库中的脚本，排除依赖、版本库和当前编译输出。仅在工程根目录的 ``.tmp/`` 下，用 ``.maker-mcp/config.json`` 和 ``.maker/ai-dev-kit-version.json`` 识别另行绑定的 Maker 工程，扫描到该工程根时停止下探。普通临时目录继续扫描。向标准错误流报告提示与相对路径。提示本身不改变退出码。迁入时保留 scripts 中的手写 Lua 和配套元数据，若与编译目标重名，报告输出冲突并在写入前停止。资源投影排除 Lua。
 
 .. source:: 存量 Maker 项目一次性迁移到 TypeScript
    :id: req-existing-maker-to-ts
@@ -1422,7 +1422,42 @@ Maker 声明与自包含初始化
 
    依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。发行包交付该索引、API 声明分块和 Lua 运算符声明。原始声明按平台签名映射，手写 TypeScript 封装与直接可用的签名共同组成游戏可见的 SDK。游戏 tsconfig 通过 maker-ts 的类型入口加载 API 和 UI 声明。工作区仅生成项目资源和页面节点声明。SDK 事实、版本锁和生成器由工具维护。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。raw.d.ts 索引同源分块，原始声明共享 maker/internal 模块。发行包交付该索引、API 声明分块、手写封装、公开签名和 Lua 运算符声明。游戏通过 maker 模块读取手写 ESM 的公开导出。游戏 tsconfig 通过 maker-ts 的类型入口加载 API 和 UI 声明。工作区仅生成项目资源和页面节点声明。SDK 事实、版本锁和生成器由工具维护。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+
+.. source:: 识别 Lua 实际返回值与声明范围的偏差
+   :id: req-sdk-return-contract
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   上层封装必须对底层返回值调用统一检查函数才计入覆盖。函数接受任意输入，凡实际值超出声明范围，包括声明非空却返回 nil，均抛出专用非受检异常，指出 Lua 原文位置、声明范围和实际值。检查与异常不受静态 OOP 规则约束，不向上游传播受检异常声明。
+
+.. interpretation:: 按调用和返回位置核对声明范围
+   :id: int-sdk-return-contract
+   :status: active
+   :implements: req-sdk-return-contract
+
+   按实际命中的重载验证，每个声明的返回位置单独检查。可空声明允许 nil，其余值仍须满足声明类型。保持符合声明的 false、零和空字符串。漏检、检查其他值、放宽范围、错误的原文位置或同名伪实现均不能获得覆盖。
+
+.. design:: 将返回值检查绑定到原始签名
+   :id: dsn-sdk-return-contract
+   :status: approved
+   :implements: int-sdk-return-contract, dsn-sdk-option-boundary
+
+   由 SDK 事实、原文及 TypeScript 签名确定方法、重载、返回位置和范围，保留 Lua 的 integer 与 number 区别。覆盖报告列出所需原文坐标和范围。按解析后的检查函数声明和实参逐项核对。普通 Error 子类由 TS 封装随游戏转译。ESLint 仅对声明该异常和检查函数的文件排除静态 OOP 规则。
+
+.. implementation:: SDK 返回值检查和非受检异常
+   :id: impl-sdk-return-contract
+   :status: active
+   :implements: dsn-sdk-return-contract
+
+   checkSdkReturn 返回原值或抛出 SdkReturnTypeError。SdkArchitecture 对每处调用核对原始结果、声明坐标和预期范围。
+
+.. verification:: 验证 Lua 返回值与声明的一致性
+   :id: ver-sdk-return-contract
+   :status: active
+   :implements: impl-sdk-return-contract
+
+   小样例验证实际值、漏检、错位、伪实现、错误范围、重载、可空值和多返回值。用 Maker Runtime 核对错误消息及调用栈。同一检查函数用于真实 SDK。
 
 .. source:: SDK 两层声明与运行边界
    :id: req-sdk-option-boundary
@@ -1443,21 +1478,21 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: int-sdk-option-boundary, dsn-sdk-init-maker
 
-   同步时从原始声明生成公开签名。逐项检查需要运行时处理的成员与封装实现，缺项和失效项报告所属类型和成员。保留字面量枚举和配置输入的省略语义。无返回值使用 void。真实缺值在封装内部与 Option 双向转换，多返回值使用 TSTL 的 LuaMultiReturn。
+   先建立架构测试。src/sdk/api/ 与 src/sdk/raw.d.ts 保存自动生成的第一层。手写 ESM 放在 src/sdk/facade/，统一从 index.ts 导出。按原始声明文件名给出建议落点，允许同一模块集中实现同类接口。逐项检查可从公开导出到达的真实引用，按声明区分同名成员和重载。保留字面量枚举和配置输入的省略语义。无返回值使用 void。真实缺值在封装内部与 Option 双向转换，多返回值使用 TSTL 的 LuaMultiReturn。
 
 .. implementation:: SDK 声明生成和运行库
    :id: impl-sdk-option-boundary
    :status: active
    :implements: dsn-sdk-option-boundary
 
-   TypeScriptDeclarationSerializer 生成原始声明，SdkFacade 投影公开接口。GameLibraries 将手写封装作为 TypeScript 模块交给游戏编译器。
+   TypeScriptDeclarationSerializer 输出原始声明。手写封装与生成目录分开，sync-sdk 不写入 facade/。TypeScript 按 src/sdk/tsconfig.json 将手写层的声明输出到 src/sdk/public/。发行包通过 src/sdk/index.d.ts 发布该目录的签名。编译器通过 GameLibraries 接入 ESM 实现，产物位于 TS 游戏工作区的 scripts/。
 
 .. verification:: 核对 SDK 全覆盖和 Lua 行为
    :id: ver-sdk-option-boundary
    :status: active
    :implements: impl-sdk-option-boundary
 
-   比对锁定来源与原始签名，检查公开声明和手写封装的完整性，加入缺项反例。编译真实 SDK 调用，核对生成的 Lua 和边界行为。
+   先用小规模模拟 API 验证覆盖检查函数的正确性，再将同一函数用于当前 SDK。pnpm run test:sdk 核对锁定来源、公开入口、手写实现与编译器边界。手写层填充期间，真实缺口保持测试失败。缺项使测试失败，在 _build/sdk/coverage.json 标出来源、签名、缺失原因和建议实现路径。用故意遗漏重载、未导出实现、直接透传原始类型与裸可空值等反例验证检查本身。运行时行为另由编译测试验证。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker

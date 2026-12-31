@@ -43,6 +43,7 @@ model {
           'LICENSE',
           'README.md',
           'CLI.md',
+          'ONESHOT.md',
           'GLOSSARY.toml',
           'MAKER_LUA_ISSUES.md',
           '.gitignore',

@@ -71,7 +71,7 @@ const common =
   '[--scenario 名称] [--expect 标记] [--width 宽] [--height 高] [--frames 帧数] [--json]'
 const memory = '[--runtime 同目录含Autoload和Res的运行时文件] [--case 测试名] ' + common
 const usage = new Map([
-  ['init', '[--app-id ID | --create --name 名称]'],
+  ['init', '[--app-id ID | --create --name 名称]  新建或接管已有项目，复用当前绑定'],
   [
     'check',
     '[--project 目录] [--game-entry 相对路径] [--stages eslint,prettier|all|none] [--chunk-size 数量] [--json]',
@@ -87,10 +87,11 @@ const usage = new Map([
       '\nmaker-ts preview --mode validate ' +
       memory,
   ],
-  ['sync-sdk', ''],
   ['architecture', ''],
   ['maker', '<命令> [参数]'],
 ])
+
+if (existsSync('workspaces/maker-empty-sdk/.emmylua')) usage.set('sync-sdk', '')
 
 async function maker(args: string[]) {
   const { MakerCommand } = await import('./maker/maker.ts')
@@ -116,9 +117,9 @@ async function main(args: string[]) {
     if (topic === 'maker') return maker(['help', ...args.slice(2)])
     if (topic && !usage.has(topic)) return 2
     if (cloudWorkspace(process.cwd())) {
-      usage.set('init', '（补齐当前容器项目的工作区文件）')
+      usage.set('init', '（接管当前容器项目，复用宿主绑定）')
       usage.set('build', '[--reinit]  编译成功后自动更新在线预览')
-      usage.set('maker', '<命令> [参数]  用 npm run maker -- --help 查看本地命令和宿主工具')
+      usage.set('maker', '<命令> [参数]  用 npm run maker -- --help 查看可用命令')
     }
     if (!topic) console.log('maker-ts --version')
     for (const [command, options] of usage)
@@ -133,11 +134,8 @@ async function main(args: string[]) {
     const root = process.cwd()
     const { ProjectScaffolder } = await import('../src/workspace/ProjectScaffolder.ts')
     const workspace = ProjectScaffolder.isWorkspace(root) || ProjectScaffolder.isOriginal(root)
-    if (
-      cloudWorkspace(root) ||
-      (workspace &&
-        (args.length > 1 || existsSync('maker.json') || existsSync('.maker-mcp/config.json')))
-    ) {
+    const bound = existsSync('maker.json') || existsSync('.maker-mcp/config.json')
+    if (cloudWorkspace(root) || bound || (workspace && args.length > 1)) {
       const { MakerInitializer } = await import('./maker/initialize.ts')
       return new MakerInitializer().run(args.slice(1))
     }

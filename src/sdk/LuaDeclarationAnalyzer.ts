@@ -16,6 +16,14 @@ export class LuaDeclarationAnalyzer {
    * @need implementation: impl-bun-aot
    */
   private readonly root: string = resolve('workspaces/maker-empty-sdk')
+  public static parse(source: string, text: string): MakerApiEntry[] {
+    const parser: DeclarationFile = new DeclarationFile(source)
+    text.split('\n').forEach((line: string, index: number): void => {
+      parser.read(line.trim(), index + 1)
+    })
+    return parser.entries
+  }
+
   public analyze(): MakerApiFacts {
     const entries: MakerApiEntry[] = []
     const directory: string = join(this.root, '.emmylua')
@@ -28,11 +36,7 @@ export class LuaDeclarationAnalyzer {
       const source: string = relative(this.root, file).replaceAll('\\', '/')
       const text: string = readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
       digest.update(source).update('\0').update(text).update('\0')
-      const parser: DeclarationFile = new DeclarationFile(source)
-      text.split('\n').forEach((line: string, index: number): void => {
-        parser.read(line.trim(), index + 1)
-      })
-      entries.push(...parser.entries)
+      entries.push(...LuaDeclarationAnalyzer.parse(source, text))
     }
     return {
       sourceVersion: readFileSync(join(this.root, 'version.txt'), 'utf8').trim(),

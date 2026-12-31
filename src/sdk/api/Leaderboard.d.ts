@@ -10,8 +10,8 @@ declare module 'maker/internal' {
     score: number
   }
   interface LeaderboardCallbacks {
-    onSuccess?: (data?: Record<string | number, unknown>) => void
-    onFailure?: (code: number, message: string) => void
+    onSuccess?: (this: void, data?: Record<string | number, unknown>) => void
+    onFailure?: (this: void, code: number, message: string) => void
   }
   interface SDK {}
 }

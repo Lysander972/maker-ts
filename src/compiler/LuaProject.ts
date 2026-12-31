@@ -174,7 +174,7 @@ export class LuaProject implements lua.Plugin {
     )
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
-      statement.moduleSpecifier.text === 'maker' &&
+      statement.moduleSpecifier.text === 'maker/internal' &&
       bindings.isSome()
     )
       return this.moduleBindings(bindings.value, context, lua.createIdentifier('_G'))

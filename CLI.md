@@ -22,6 +22,10 @@ npm test
 npm run build
 ```
 
+**迁入已有工程**
+
+已有原版 Maker 工程，在根目录运行一次 `npx --yes maker-ts@latest init`。本地复用已有绑定，云端沿用宿主项目，自动清理旧指南并安装开发依赖。已安装的 TS 游戏工作区用 `npm run init` 补齐文件，用 `npm run doctor` 查看接管状态。原有 Lua 玩法保留在 `scripts/`，迁入时将玩法改写到 `src/`。
+
 **新建游戏**
 
 在空目录里用 npx 一次性运行脚手架，再把 `maker-ts` 安装到该游戏的 `devDependencies`。
@@ -46,9 +50,9 @@ Linux 图形预览优先使用 `--runtime` 指定的文件，默认检查游戏�
 
 - `npm run requirements:audit` 执行 `requirements-trace check`，检查 ID 与关系目标。强制审计和 BDD 在 `docs/requirements/ubproject.toml` 中关闭。
 - `npm run requirements:build` 生成 `_build/requirements/local/graph/output/index.html` 和同目录的 `needs.json`。两条命令都按需执行。
-- 已有游戏接入新版模板时，保留 `docs/requirements/index.rst`、源码与测试。合并模板的开发依赖与两条需求脚本，移除旧版的包管理器限制，补入 `docs/requirements/ubproject.toml`，将 `/_build/` 与 `/.cache/` 加入 `.gitignore`。首次运行 `npm install` 生成并提交 `package-lock.json`，后续用 `npm ci --include=dev` 安装。
+- 重复运行 `npm run init` 会保留源码、测试和项目配置。
 
-**已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。编译成功后 CLI 自动调用 Maker 构建在线预览，默认参数为 `{"scriptsPath":"scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。云端用 `npm run maker -- --help` 查看宿主工具名，生成图片直接调用 `generate_image`。其他环境使用内置 CLI。
+**已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。编译成功后 CLI 自动调用 Maker 构建在线预览，默认参数为 `{"scriptsPath":"scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。使用 `npm run maker -- --help` 查看当前环境可用的命令。
 
 将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
 
@@ -189,7 +193,7 @@ npm run preview -- --mode both --case buy --width 1280 --height 720 --screenshot
 
 ## 服务命令
 
-容器中由 Agent 直接调用会话已连接的宿主 Maker MCP。用 `npm run maker -- --help` 查看工作区命令和对应的宿主工具名，按会话中的工具声明传参。实时日志用 `query_runtime_logs`。容器里 `maker submit` 只接受 `--message` 并提交当前仓库。下列 CLI 服务示例用于本地工作区。
+用 `npm run maker -- --help` 查看当前环境可用的服务命令。实时日志用 `npm run maker -- logs watch`。容器里 `maker submit` 只接受 `--message` 并提交当前仓库。
 
 `npm run submit` 直接在游戏根目录与远端同步。提交前检查项目配置，为素材、生成的 UI 和脚本补齐缺失的 `.meta`，保留已有 UUID。沿用官方快进、分叉合并和普通推送。发生冲突时手动解决并提交后再继续。推送被拒时保留本地提交并报告原因。
 

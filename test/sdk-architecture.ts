@@ -1,0 +1,730 @@
+import assert from 'node:assert/strict'
+import { isDeepStrictEqual } from 'node:util'
+import type { SdkRange } from '../src/sdk/facade/checkSdkReturn.ts'
+import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
+import { readFileSync, readdirSync } from 'node:fs'
+import { basename, relative, resolve } from 'node:path'
+import ts from 'typescript'
+import type { MakerApiEntry } from '../src/sdk/MakerApiFacts.ts'
+import { LuaDeclarationAnalyzer } from '../src/sdk/LuaDeclarationAnalyzer.ts'
+
+interface ReturnCheck {
+  location: string
+  range: SdkRange
+}
+interface Gap {
+  source: string
+  name: string
+  signature: string
+  output: string
+  reason: string
+  requiredChecks?: ReturnCheck[]
+}
+interface Coverage {
+  total: number
+  covered: number
+  missing: Gap[]
+  issues: string[]
+}
+const root = 'src/sdk/'
+const entry = root + 'facade/index.ts'
+const rawModule = 'maker/internal'
+const fileName = (file: ts.SourceFile) => relative('.', file.fileName).replaceAll('\\', '/')
+const ownerFile = (node: ts.Node) => fileName(node.getSourceFile())
+const signature = (node: ts.Node): string => {
+  const text = node.getText().trim()
+  return text.endsWith(';') ? text.slice(0, -1) : text
+}
+const options: ts.CompilerOptions = {
+  target: ts.ScriptTarget.ES2024,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  strict: true,
+  exactOptionalPropertyTypes: true,
+  types: [],
+  noEmit: true,
+  skipLibCheck: true,
+}
+
+interface LuaSignature {
+  returns: ReturnCheck[]
+}
+
+/**
+ * 同一成员的重载按声明生成顺序排列。索引从 Lua 注解行取值，跨文件合并的接口保留原始路径。
+ * @need implementation: impl-sdk-return-contract
+ */
+class LuaSignatures {
+  private readonly serializer = new TypeScriptDeclarationSerializer()
+  private readonly aliases = new Map<string, string>()
+  private readonly children = new Map<string, string[]>()
+  private readonly fields = new Map<string, MakerApiEntry[]>()
+  private readonly native = new Set<string>()
+
+  private index(entries: readonly MakerApiEntry[]): void {
+    const parents = new Map<string, string>()
+    for (const item of entries) {
+      if (item.kind === 'class' && item.declaration.startsWith(item.name + ' : '))
+        parents.set(item.name, item.declaration.slice(item.name.length + 3).split(' ')[0]!)
+      if (item.kind === 'alias') {
+        const text = item.annotations.length
+          ? item.annotations.map((x) => this.serializer.annotationType(x)).join('|')
+          : item.declaration.slice(item.name.length).trim()
+        this.aliases.set(item.name, text)
+      }
+      if (item.kind === 'function' && item.owner) this.native.add(item.owner)
+      if (item.kind === 'field') {
+        if (!this.fields.has(item.owner)) this.fields.set(item.owner, [])
+        this.fields.get(item.owner)!.push(item)
+      }
+    }
+    for (const name of parents.keys()) {
+      let parent = parents.get(name)
+      while (parent) {
+        if (!this.children.has(parent)) this.children.set(parent, [])
+        this.children.get(parent)!.push(name)
+        parent = parents.get(parent)
+      }
+    }
+  }
+
+  range(text: string, seen: readonly string[] = []): SdkRange {
+    const type = text.trim()
+    if (type.startsWith('__union_func__')) return { kind: 'ReturnType' }
+    const alternatives = this.serializer.splitTypes(type, '|')
+    if (alternatives.length > 1)
+      return { kind: 'union', alternatives: alternatives.map((t) => this.range(t, seen)) }
+    if (type.endsWith('?'))
+      return { kind: 'union', alternatives: [this.range(type.slice(0, -1), seen), { kind: 'nil' }] }
+    if (type.endsWith('[]')) return { kind: 'array', element: this.range(type.slice(0, -2), seen) }
+    if (type.startsWith('"') || type.startsWith("'"))
+      return { kind: 'literal', literal: type.slice(1, -1) }
+    if (type === 'true' || type === 'false') return { kind: 'literal', literal: type === 'true' }
+    if (type.startsWith('fun(')) return { kind: 'function' }
+    if (type.startsWith('table<')) {
+      const [key, value] = this.serializer.splitTypes(type.slice(6, -1), ',')
+      assert.ok(key && value, type)
+      return {
+        kind: 'table',
+        dictionary: { key: this.range(key, seen), value: this.range(value, seen) },
+      }
+    }
+    if (type.startsWith('{')) {
+      const fields: Record<string, SdkRange> = {}
+      for (const part of this.serializer.splitTypes(type.slice(1, -1), ',')) {
+        const colon = part.indexOf(':')
+        fields[part.slice(0, colon).trim()] = this.range(part.slice(colon + 1), seen)
+      }
+      return { kind: 'table', fields }
+    }
+    if (
+      ['nil', 'any', 'string', 'integer', 'number', 'boolean', 'table', 'function'].includes(type)
+    )
+      return { kind: type }
+    const alias = this.aliases.get(type)
+    if (alias) return this.range(alias, seen)
+    const classes = [type, ...(this.children.get(type) || [])]
+    const members = this.fields.get(type)
+    if (!members || seen.includes(type) || this.native.has(type)) return { kind: type, classes }
+    const fields: Record<string, SdkRange> = {}
+    for (const field of members) {
+      if (field.name === '[string]') continue
+      const value = this.serializer.annotationType(field.declaration.slice(field.name.length))
+      if (value.startsWith('fun(')) continue
+      fields[field.name.replace('?', '')] = this.range(
+        field.name.endsWith('?') ? value + '?' : value,
+        [...seen, type],
+      )
+    }
+    return { kind: type, classes, fields }
+  }
+
+  private readonly signatures = new Map<string, LuaSignature[]>()
+  constructor(entries: readonly MakerApiEntry[], read: (path: string) => string) {
+    this.index(entries)
+    const classes = new Set(
+      entries.filter((item) => item.kind === 'class').map((item) => item.name),
+    )
+    const files = new Map<string, string[]>()
+    for (const item of entries) {
+      if (!['function', 'field', 'value'].includes(item.kind)) continue
+      if (!files.has(item.source))
+        files.set(
+          item.source,
+          read(item.source)
+            .split('\n')
+            .map((line) => line.trim()),
+        )
+      const instance = item.invocation === 'instance'
+      const key = item.owner
+        ? item.owner + (instance && classes.has(item.owner) ? '.' : '::') + item.name
+        : item.name
+      const method = item.owner ? item.owner + (instance ? ':' : '.') + item.name : item.name
+      const add = (name: string, lines: number[]) => {
+        if (!this.signatures.has(name)) this.signatures.set(name, [])
+        const returns: ReturnCheck[] = []
+        for (const line of lines) {
+          const annotation = files.get(item.source)![line - 1]!
+          const text =
+            item.kind === 'field'
+              ? item.declaration.slice(item.name.length).trim()
+              : annotation.slice(annotation.indexOf(' ') + 1)
+          for (const part of this.serializer.returnTypes(text)) {
+            const range = this.range(part)
+            returns.push({
+              location: method + ' ' + item.source + ':' + line + ' #' + (returns.length + 1),
+              range,
+            })
+          }
+        }
+        this.signatures.get(name)!.push({ returns })
+      }
+      if (item.kind === 'field') {
+        const type = item.declaration.slice(item.name.length).trim()
+        if (
+          !item.name.endsWith('?') &&
+          (type.startsWith('fun(') || type.startsWith('__union_func__'))
+        )
+          add(key, [item.line])
+        continue
+      }
+      const source = files.get(item.source)!
+      let at = item.line - 1
+      const returns: number[] = []
+      const overloads: number[] = []
+      for (const annotation of item.annotations.toReversed()) {
+        if (!annotation.startsWith('@return ') && !annotation.startsWith('@overload ')) continue
+        at = source.lastIndexOf('---' + annotation, at - 1)
+        assert.ok(at >= 0, item.source + ':' + item.line + ' ' + annotation)
+        if (annotation.startsWith('@return ')) returns.unshift(at + 1)
+        else overloads.unshift(at + 1)
+      }
+      for (const line of overloads) add(item.kind === 'value' ? key + '()' : key, [line])
+      if (item.kind === 'function') add(key, returns)
+    }
+  }
+
+  take(key: string): LuaSignature {
+    const origin = this.signatures.get(key)?.shift()
+    assert.ok(origin, '找不到 Lua 声明 ' + key)
+    return origin
+  }
+}
+
+/**
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export class SdkArchitecture {
+  private readonly checker: ts.TypeChecker
+  private readonly declarations = new Map<ts.Node, Gap>()
+  private readonly used = new Set<ts.Node>()
+  private readonly visited = new Set<ts.Node>()
+  private readonly issues = new Set<string>()
+  private readonly publicTypes = new Set<ts.Type>()
+  private readonly failures = new Set<ts.Node>()
+  private constructor(
+    private readonly program: ts.Program,
+    private readonly origins: LuaSignatures,
+  ) {
+    this.checker = program.getTypeChecker()
+  }
+
+  static sample(api: string, implementation: string, lua: string): Coverage {
+    const file = root + 'api/Texture.d.ts'
+    const host = ts.createCompilerHost(options)
+    const read = host.readFile
+    host.readFile = (name) =>
+      resolve(name) === resolve(file)
+        ? api
+        : resolve(name) === resolve(entry)
+          ? implementation
+          : read(name)
+    return SdkArchitecture.check(
+      [file, entry],
+      host,
+      new LuaSignatures(LuaDeclarationAnalyzer.parse('.emmylua/Texture.d.lua', lua), () => lua),
+    )
+  }
+
+  static check(files: string[], host: ts.CompilerHost, origins: LuaSignatures): Coverage {
+    return new SdkArchitecture(ts.createProgram(files, options, host), origins).report()
+  }
+
+  static inspect(entries: readonly MakerApiEntry[]): Coverage {
+    const api = readdirSync(root + 'api')
+      .filter((name) => name.endsWith('.d.ts'))
+      .sort()
+      .map((name) => root + 'api/' + name)
+    const audit = SdkArchitecture.check(
+      [...api, root + 'raw.d.ts', entry],
+      ts.createCompilerHost(options),
+      new LuaSignatures(entries, (path) => SdkSource.read('workspaces/maker-empty-sdk/' + path)),
+    )
+    const config = ts.getParsedCommandLineOfConfigFile(
+      resolve(root + 'tsconfig.json'),
+      {},
+      {
+        ...ts.sys,
+        onUnRecoverableConfigFileDiagnostic(problem) {
+          assert.fail(ts.flattenDiagnosticMessageText(problem.messageText, ' '))
+        },
+      },
+    )!
+    const declarations = ts.createProgram(config.fileNames, config.options)
+    declarations.emit(
+      undefined,
+      (file, text) => {
+        if (!ts.sys.fileExists(file) || SdkSource.read(file) !== text.replaceAll('\r\n', '\n'))
+          audit.issues.push('公开声明过期 ' + relative('.', file))
+      },
+      undefined,
+      true,
+    )
+    const index = readFileSync(root + 'raw.d.ts', 'utf8')
+    for (const file of api) {
+      if (!index.includes('./' + file.slice(root.length) + '"'))
+        audit.issues.push('src/sdk/raw.d.ts 缺少 ' + file)
+    }
+    const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+    if (
+      manifest.type !== 'module' ||
+      manifest.types !== './src/sdk/index.d.ts' ||
+      manifest.exports['.'].types !== manifest.types
+    )
+      audit.issues.push('package.json 需要通过 src/sdk/index.d.ts 导出 ESM')
+    const publicProgram = ts.createProgram([root + 'index.d.ts'], options)
+    const indexFile = publicProgram.getSourceFile(root + 'index.d.ts')!
+    const publicChecker = publicProgram.getTypeChecker()
+    const module = publicChecker.getSymbolAtLocation(indexFile)
+    const facade = publicProgram.getSourceFile(root + 'public/index.d.ts')
+    if (!facade || !module) audit.issues.push('src/sdk/index.d.ts 缺少 src/sdk/public/index.d.ts')
+    else {
+      const symbol = publicChecker.getSymbolAtLocation(facade)
+      if (symbol) {
+        const exports = new Map(
+          publicChecker.getExportsOfModule(module).map((item) => [item.name, item]),
+        )
+        for (const item of publicChecker.getExportsOfModule(symbol)) {
+          const published = exports.get(item.name)
+          if (
+            !published ||
+            publicChecker.getExportSymbolOfSymbol(item) !==
+              publicChecker.getExportSymbolOfSymbol(published)
+          )
+            audit.issues.push('src/sdk/index.d.ts 未导出 ' + item.name)
+        }
+      }
+    }
+    for (const source of publicProgram.getSourceFiles()) {
+      const path = fileName(source)
+      if (path.startsWith(root + 'api/') || path === root + 'raw.d.ts')
+        audit.issues.push('公开入口加载了原始声明 ' + path)
+    }
+    return audit
+  }
+
+  private report(): Coverage {
+    for (const source of this.program.getSourceFiles()) {
+      if (fileName(source).startsWith(root + 'api/')) this.collect(source)
+    }
+    for (const problem of ts.getPreEmitDiagnostics(this.program)) {
+      const message = ts.flattenDiagnosticMessageText(problem.messageText, ' ')
+      this.issues.add((problem.file ? fileName(problem.file) + ' ' : '') + message)
+    }
+    const file = this.program.getSourceFile(entry)
+    const symbol = file && this.checker.getSymbolAtLocation(file)
+    const bindings = symbol ? this.checker.getExportsOfModule(symbol) : []
+    if (!bindings.length) this.issues.add(entry + ' 没有公开导出')
+    for (const binding of bindings) {
+      const target = this.unalias(binding)
+      for (const declaration of target.declarations || []) {
+        if (
+          !ownerFile(declaration).startsWith(root + 'facade/') ||
+          declaration.getSourceFile().isDeclarationFile
+        ) {
+          this.issues.add(binding.name + ' 直接导出了 ' + ownerFile(declaration))
+          continue
+        }
+        if (target.flags & ts.SymbolFlags.Type)
+          this.checkType(this.checker.getDeclaredTypeOfSymbol(target), binding.name)
+        if (target.flags & ts.SymbolFlags.Value) {
+          this.checkType(this.checker.getTypeOfSymbolAtLocation(target, declaration), binding.name)
+          this.trace(declaration)
+        }
+      }
+    }
+    const missing: Gap[] = []
+    const covered = new Set<string>()
+    for (const [node, gap] of this.declarations) {
+      if (this.used.has(node)) covered.add(gap.name + ' ' + gap.signature)
+    }
+    for (const [node, gap] of this.declarations)
+      if (this.failures.has(node) || !covered.has(gap.name + ' ' + gap.signature)) missing.push(gap)
+    return {
+      total: this.declarations.size,
+      covered: this.declarations.size - missing.length,
+      missing,
+      issues: [...this.issues],
+    }
+  }
+
+  private collect(file: ts.SourceFile): void {
+    const path = fileName(file)
+    const name = basename(path, '.d.ts')
+    const add = (node: ts.Node, key: string): void => {
+      const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1
+      const requiredChecks = this.requiredChecks(node, key)
+      this.declarations.set(node, {
+        ...(requiredChecks.length ? { requiredChecks } : {}),
+        source: path + ':' + line,
+        name: key,
+        signature: ts.isInterfaceDeclaration(node)
+          ? 'interface ' + key
+          : ts.isVariableDeclaration(node)
+            ? 'const ' + key
+            : signature(node),
+        output: root + 'facade/' + name + '.ts',
+        reason: requiredChecks.length
+          ? '缺少调用及返回值范围检查 checkSdkReturn'
+          : '公开导出未引用该声明或调用该重载',
+      })
+    }
+    const members = (
+      owner: string,
+      items: ts.NodeArray<ts.TypeElement>,
+      separator: string,
+    ): void => {
+      for (const item of items) {
+        if (ts.isCallSignatureDeclaration(item)) add(item, owner + '()')
+        else if (ts.isIndexSignatureDeclaration(item)) add(item, owner + '[key]')
+        else {
+          assert.ok(item.name)
+          add(item, owner + separator + item.name.getText().replaceAll("'", ''))
+        }
+      }
+    }
+    for (const statement of file.statements) {
+      assert.ok(
+        ts.isModuleDeclaration(statement) && statement.body && ts.isModuleBlock(statement.body),
+      )
+      if (statement.name.text !== rawModule) this.issues.add(path + ' 原始声明模块名不正确')
+      for (const item of statement.body.statements) {
+        if (ts.isInterfaceDeclaration(item)) {
+          add(item, item.name.text)
+          members(item.name.text, item.members, '.')
+        } else if (ts.isTypeAliasDeclaration(item) || ts.isFunctionDeclaration(item))
+          add(item, item.name!.text)
+        else {
+          assert.ok(ts.isVariableStatement(item), signature(item))
+          for (const variable of item.declarationList.declarations) {
+            const key = variable.name.getText()
+            add(variable, key)
+            const type = variable.type!
+            for (const part of ts.isIntersectionTypeNode(type) ? type.types : [type])
+              if (ts.isTypeLiteralNode(part)) members(key, part.members, '::')
+          }
+        }
+      }
+    }
+  }
+
+  private requiredChecks(node: ts.Node, key: string): ReturnCheck[] {
+    if (
+      !ts.isFunctionDeclaration(node) &&
+      !ts.isMethodSignature(node) &&
+      !ts.isCallSignatureDeclaration(node)
+    )
+      return []
+    const { returns } = this.origins.take(key)
+    const result = node.type!
+    const multi = ts.isTypeReferenceNode(result) && result.typeName.getText() === 'LuaMultiReturn'
+    const tuple = multi ? result.typeArguments![0] : undefined
+    const count =
+      tuple && ts.isTupleTypeNode(tuple)
+        ? tuple.elements.length
+        : result.kind === ts.SyntaxKind.VoidKeyword
+          ? 0
+          : 1
+    assert.equal(returns.length, count, key + ' 返回位置与原文不一致')
+    return returns
+  }
+
+  private checkCall(call: ts.Expression, declaration: ts.Node, gap: Gap): void {
+    const binding = call.parent
+    const missing = gap.requiredChecks?.filter((check, index) => {
+      if (check.range.kind === 'ReturnType') {
+        const type = this.checker.getTypeAtLocation(call)
+        if (type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown) || type.isUnion()) return true
+        const range = this.origins.range(this.checker.typeToString(type).replace('readonly ', ''))
+        check = { location: check.location, range }
+      }
+      if (ts.isVariableDeclaration(binding) && ts.isArrayBindingPattern(binding.name)) {
+        const slot = binding.name.elements[index]
+        return (
+          !slot ||
+          !ts.isBindingElement(slot) ||
+          !ts.isIdentifier(slot.name) ||
+          !!slot.initializer ||
+          !this.checkedLocal(slot.name, check)
+        )
+      }
+      if (gap.requiredChecks!.length > 1) return true
+      if (ts.isVariableDeclaration(binding) && ts.isIdentifier(binding.name))
+        return !this.checkedLocal(binding.name, check)
+      return !this.checked(call, check)
+    })
+    if (!missing?.length) {
+      this.used.add(declaration)
+      return
+    }
+    const source = call.getSourceFile()
+    const line = source.getLineAndCharacterOfPosition(call.getStart()).line + 1
+    const reason = '缺少真实返回值检查 checkSdkReturn：' + JSON.stringify(missing)
+    gap.reason = reason
+    this.failures.add(declaration)
+    this.issues.add(ownerFile(call) + ':' + line + ' ' + gap.name + ' ' + reason)
+  }
+
+  private checkedLocal(name: ts.Identifier, check: ReturnCheck): boolean {
+    const declaration = name.parent
+    const variable = ts.isBindingElement(declaration) ? declaration.parent.parent : declaration
+    if (
+      !ts.isVariableDeclaration(variable) ||
+      !ts.isVariableDeclarationList(variable.parent) ||
+      !(variable.parent.flags & ts.NodeFlags.Const)
+    )
+      return false
+    const symbol = this.checker.getSymbolAtLocation(name)
+    let found = false
+    let valid = true
+    const visit = (node: ts.Node): void => {
+      if (
+        ts.isIdentifier(node) &&
+        node !== name &&
+        node.text === name.text &&
+        this.checker.getSymbolAtLocation(node) === symbol
+      ) {
+        found = true
+        if (!this.checked(node, check)) valid = false
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(variable.parent.parent.parent)
+    return found && valid
+  }
+
+  private checked(value: ts.Expression, check: ReturnCheck): boolean {
+    while (ts.isParenthesizedExpression(value.parent)) value = value.parent
+    const parent = value.parent
+    if (!ts.isCallExpression(parent) || parent.arguments[0] !== value || parent.questionDotToken)
+      return false
+    const origin = parent.arguments[1]
+    if (!origin || !ts.isStringLiteralLike(origin) || origin.text !== check.location) return false
+    const expected = parent.arguments[2]
+    if (!expected || !isDeepStrictEqual(this.rangeLiteral(expected), check.range)) return false
+    const declaration = this.checker.getResolvedSignature(parent)?.declaration
+    return (
+      !!declaration &&
+      ts.isFunctionDeclaration(declaration) &&
+      declaration.name?.text === 'checkSdkReturn' &&
+      ownerFile(declaration) === root + 'facade/checkSdkReturn.ts'
+    )
+  }
+
+  private rangeLiteral(value: ts.Expression): unknown {
+    if (ts.isStringLiteralLike(value)) return value.text
+    if (ts.isNumericLiteral(value)) return Number(value.text)
+    if (value.kind === ts.SyntaxKind.TrueKeyword || value.kind === ts.SyntaxKind.FalseKeyword)
+      return value.kind === ts.SyntaxKind.TrueKeyword
+    if (ts.isArrayLiteralExpression(value))
+      return value.elements.map((element) => this.rangeLiteral(element))
+    if (!ts.isObjectLiteralExpression(value)) return undefined
+    const fields: Record<string, unknown> = {}
+    for (const field of value.properties) {
+      if (
+        !ts.isPropertyAssignment(field) ||
+        !(ts.isIdentifier(field.name) || ts.isStringLiteral(field.name))
+      )
+        return undefined
+      fields[field.name.text] = this.rangeLiteral(field.initializer)
+    }
+    return fields
+  }
+
+  private unalias(symbol: ts.Symbol): ts.Symbol {
+    return symbol.flags & ts.SymbolFlags.Alias ? this.checker.getAliasedSymbol(symbol) : symbol
+  }
+
+  private trace(node: ts.Node): void {
+    if (this.visited.has(node)) return
+    this.visited.add(node)
+    if (ts.isTypeNode(node) || ts.isImportDeclaration(node)) return
+    if (ts.isClassDeclaration(node)) {
+      for (const member of node.members)
+        if (
+          !(
+            ts.getCombinedModifierFlags(member) &
+            (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)
+          )
+        )
+          this.trace(member)
+      return
+    }
+    if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+      const call = this.checker.getResolvedSignature(node)
+      const signature = call?.declaration
+      if (signature) {
+        const gap = this.declarations.get(signature)
+        if (gap) {
+          this.markSignature(signature)
+          this.checkCall(node, signature, gap)
+        }
+        if (ownerFile(signature).startsWith(root + 'facade/')) this.trace(signature)
+        this.markType(this.checker.getTypeAtLocation(node))
+      }
+    }
+    if (ts.isElementAccessExpression(node)) {
+      const base = this.checker.getTypeAtLocation(node.expression)
+      const index = this.checker.getIndexInfoOfType(base, ts.IndexKind.String)
+      if (index?.declaration) this.used.add(index.declaration)
+    }
+    if (ts.isIdentifier(node) || ts.isStringLiteral(node)) {
+      const symbol = this.checker.getSymbolAtLocation(node)
+      if (symbol)
+        for (const declaration of this.unalias(symbol).declarations || []) {
+          if (this.declarations.has(declaration)) {
+            if (ts.isPropertySignature(declaration) || ts.isVariableDeclaration(declaration)) {
+              this.used.add(declaration)
+              if (ts.isPropertySignature(declaration)) this.markSignature(declaration)
+              this.markType(this.checker.getTypeAtLocation(node))
+            }
+          } else if (
+            ownerFile(declaration).startsWith(root + 'facade/') &&
+            (ts.isVariableDeclaration(declaration) || ts.isFunctionDeclaration(declaration))
+          )
+            this.trace(declaration)
+        }
+    }
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
+      this.markType(this.checker.getTypeAtLocation(node.expression))
+    ts.forEachChild(node, (child) => this.trace(child))
+  }
+
+  private markSignature(node: ts.Node): void {
+    const visit = (part: ts.Node): void => {
+      if (ts.isTypeReferenceNode(part)) {
+        const symbol = this.checker.getSymbolAtLocation(part.typeName)
+        if (symbol)
+          for (const declaration of this.unalias(symbol).declarations || []) {
+            if (this.declarations.has(declaration)) this.used.add(declaration)
+          }
+      }
+      ts.forEachChild(part, visit)
+    }
+    visit(node)
+  }
+
+  private markType(type: ts.Type): void {
+    for (const symbol of [type.aliasSymbol, type.getSymbol()]) {
+      if (symbol)
+        for (const declaration of symbol.declarations || [])
+          if (ts.isInterfaceDeclaration(declaration) || ts.isTypeAliasDeclaration(declaration))
+            this.used.add(declaration)
+    }
+  }
+
+  private checkType(type: ts.Type, path: string): void {
+    if (this.publicTypes.has(type)) return
+    this.publicTypes.add(type)
+    const symbol = type.aliasSymbol || type.getSymbol()
+    if (symbol?.declarations?.some((d) => ownerFile(d).startsWith(root + 'api/'))) {
+      this.issues.add(path + ' 暴露原始类型 ' + symbol.name)
+      return
+    }
+    if (
+      type.flags &
+      (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Undefined | ts.TypeFlags.Null)
+    ) {
+      this.issues.add(path + ' 暴露 ' + this.checker.typeToString(type))
+      return
+    }
+    if (type.aliasTypeArguments)
+      for (const argument of type.aliasTypeArguments) this.checkType(argument, path + '<>')
+    if (
+      symbol?.name === 'Option' &&
+      symbol.declarations?.some((d) => ownerFile(d).includes('node_modules/'))
+    ) {
+      if (type.aliasTypeArguments?.some((t) => Boolean(t.flags & ts.TypeFlags.Never)))
+        this.issues.add(path + ' 暴露 Option<never>')
+      return
+    }
+    if (type.isUnion()) {
+      if (!type.types.every((t) => t.isLiteral() || Boolean(t.flags & ts.TypeFlags.BooleanLiteral)))
+        this.issues.add(path + ' 暴露联合类型 ' + this.checker.typeToString(type))
+      return
+    }
+    if (type.isIntersection()) {
+      for (const part of type.types) this.checkType(part, path)
+      return
+    }
+    if (!(type.flags & ts.TypeFlags.Object)) return
+    if ((type as ts.ObjectType).objectFlags & ts.ObjectFlags.Reference) {
+      for (const argument of this.checker.getTypeArguments(type as ts.TypeReference))
+        this.checkType(argument, path + '<>')
+    }
+    if (symbol?.declarations?.every((d) => !ownerFile(d).startsWith(root))) return
+    for (const item of this.checker.getIndexInfosOfType(type))
+      this.checkType(item.type, path + '[]')
+    for (const signature of [...type.getCallSignatures(), ...type.getConstructSignatures()]) {
+      this.checkType(signature.getReturnType(), path + '()')
+      for (const param of signature.parameters) {
+        const declaration = param.valueDeclaration!
+        const t = this.checker.getTypeOfSymbolAtLocation(param, declaration)
+        this.checkType(
+          ts.isParameter(declaration) && declaration.questionToken && declaration.type
+            ? this.checker.getTypeFromTypeNode(declaration.type)
+            : t,
+          path + '(' + param.name + ')',
+        )
+      }
+    }
+    for (const property of type.getProperties()) {
+      const declaration = property.valueDeclaration
+      if (
+        !declaration ||
+        ts.getCombinedModifierFlags(declaration) &
+          (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)
+      )
+        continue
+      if (property.flags & ts.SymbolFlags.Optional)
+        this.issues.add(path + '.' + property.name + ' 暴露可选字段')
+      this.checkType(
+        this.checker.getTypeOfSymbolAtLocation(property, declaration),
+        path + '.' + property.name,
+      )
+    }
+  }
+}
+
+/**
+ * @need verification: verification-sdk-init-maker
+ */
+export class SdkSource {
+  private constructor() {}
+  public static read(path: string) {
+    return readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
+  }
+  public static literal(node: ts.Expression): unknown {
+    if (ts.isStringLiteral(node)) return node.text
+    if (ts.isNumericLiteral(node)) return Number(node.text)
+    if (ts.isArrayLiteralExpression(node)) return node.elements.map(SdkSource.literal)
+    assert.ok(ts.isObjectLiteralExpression(node))
+    return Object.fromEntries(
+      node.properties.map((prop) => {
+        assert.ok(ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name))
+        return [prop.name.text, SdkSource.literal(prop.initializer)]
+      }),
+    )
+  }
+}

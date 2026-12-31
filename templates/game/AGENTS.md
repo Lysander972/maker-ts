@@ -2,7 +2,7 @@
 
 # TS 游戏工作区协作指南
 
-**本地操作都在本目录用 `npm run` 查看脚本，用 `npm run check` 检查工程。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `scripts/` 或 `built-assets/`、指定目标目录或手工搬运文件。云端服务按下方环境规则调用。用 `npm run doctor` 查看当前工作区。容器内生成图片直接调用宿主 `generate_image`，本地用 `npm run maker -- image generate`。
+**本地操作都在本目录用 `npm run` 查看脚本，用 `npm run check` 检查工程。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `scripts/` 或 `built-assets/`、指定目标目录或手工搬运文件。云端服务按下方环境规则调用。用 `npm run doctor` 查看当前工作区。生成图片用 `npm run maker -- image generate`。
 
 游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。
 
@@ -39,7 +39,7 @@ maker-ts 自动识别并适配远端和本地开发环境。两种环境都在�
 - **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。编译成功后 CLI 自动调用 Maker 构建在线预览，默认参数为 `{"scriptsPath":"scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。
 - **在本地开发**时，`build` 只生成本地编译产物。要把改动同步到远端，需要提交并推送。`maker submit` 会自动完成提交、同步、推送和远端构建，无需再手动推送。
 
-云端云服务由 maker-ts CLI 调用官方 Maker 内置代理。代理从宿主注入的 PROXY_CONFIG 读取会话配置，在同一 CLI 进程内通过 TapTapMCPProxy 调用上游 MCP，复用官方参数、重试、进度和回执处理。Agent 不再额外调用工具，也不重复传输参数。缺少 PROXY_CONFIG 时立即报告配置错误。其他环境继续使用本地 CLI。
+云端和本地统一使用 `npm run maker -- <命令>`。云端由 CLI 复用宿主会话。
 
 发布资料测试独立核对原图的存在、大小和尺寸。`assets.screenshots` 按预期原图数量和顺序逐槽验证。非空值必须等于对应的项目相对路径，使用 `/` 分隔，拒绝绝对路径、反斜杠、空段、`.` 和 `..` 段。空字符串只在 `assets.screenshot_urls[i]` 和 `dc_publish_sync.baseFields.screenshot_urls[i]` 相同且能解析为有主机名的 HTTPS 地址时成立。描述和视频 ID 有差异时先只读核对开发者中心草稿，保留本地待发布修改，禁止用同步基线直接覆盖。
 
@@ -96,7 +96,7 @@ npm run init -- --create --name "<游戏名>"
 
 用 `npm run jscpd` 单独检查 `src/` 下的 TypeScript 重复代码，跳过 TSX 页面、声明文件和 SDK 支持文件。默认只报告至少 10 行且达到 100 个 token 的重复片段。调整 `.maker/jscpd.json` 只影响这条命令。项目可自行修改或删除配置、npm 脚本和依赖；`check`、构建和提交不强制运行 jscpd。
 
-容器中用 `generate_image` 生成图片，`get_debug_feedbacks` 查询反馈，`get_ad_config` 查询广告配置，`query_runtime_logs` 查询云端日志。扫码测试先完成在线预览构建，再按宿主 `generate_test_qrcode` 的要求操作。
+用 `npm run maker -- feedback` 查反馈，`npm run maker -- ads` 查广告配置，`npm run maker -- logs watch` 看日志。扫码测试用 `npm run maker -- qrcode`。
 
 ### 本地服务命令
 
@@ -115,7 +115,7 @@ npm run init -- --create --name "<游戏名>"
 
 ## Maker 运行时约定
 
-- 先查 `node_modules/maker-ts/src/sdk/api/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
+- 先查 `node_modules/maker-ts/src/sdk/public/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
 - 同一全局事件后一次订阅会覆盖前一次。集中调用 `SubscribeToEvent('Update', …)`，由一个入口分发更新。按 `time.GetTimeStep()` 累计秒数，业务帧从场景开始自行计数。
 - 持有正在使用的 `Scene` 的强引用。坐标等值类型修改后将整个向量写回节点。读取存档失败时保留原数据，先定位失败原因。
 - UI 先 `UI.Init`，再 `UI.LoadJSON` 绑定页面和回调，用 `UI.SetRoot` 挂载。布局按 `UI.GetWidth()` 和 `UI.GetHeight()` 给出的逻辑尺寸计算，截图按实际像素核对。
@@ -148,5 +148,5 @@ npm run init -- --create --name "<游戏名>"
 
 ## 类型与资源
 
-`.maker/types/` 保存 API 声明、组件类型和资源表。`.maker/sdk/` 保存 SDK 快照。用 `npm run sync-sdk` 核对声明版本锁并从当前工作区 maker-ts 内置 SDK 重建 API 声明。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。
+`.maker/types/` 保存项目资源和页面节点声明。SDK 和 UI 声明由已安装的 maker-ts 提供。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。
 <!-- maker-ts:end -->

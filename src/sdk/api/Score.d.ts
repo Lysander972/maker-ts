@@ -2,9 +2,9 @@
 declare module 'maker/internal' {
   type ScoreValue = number | string | Record<string | number, unknown>
   interface ScoreEvents {
-    ok?: (...args: unknown[]) => void
-    error?: (code: number, reason: string) => void
-    timeout?: () => void
+    ok?: (this: void, ...args: unknown[]) => void
+    error?: (this: void, code: number, reason: string) => void
+    timeout?: (this: void) => void
   }
   interface ScoreData {
     [key: string]: ScoreValue | ((...args: never[]) => unknown)

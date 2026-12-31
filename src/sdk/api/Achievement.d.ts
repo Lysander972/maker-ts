@@ -14,8 +14,8 @@ declare module 'maker/internal' {
     message: string
   }
   interface AchievementCallbacks {
-    onSuccess?: (result: AchievementResult) => void
-    onFailure?: (code: number, error: AchievementError) => void
+    onSuccess?: (this: void, result: AchievementResult) => void
+    onFailure?: (this: void, code: number, error: AchievementError) => void
   }
   interface SDK {
     SetAchievementToastEnabled(enabled: boolean): void
@@ -24,15 +24,15 @@ declare module 'maker/internal' {
     IncrementAchievement(achievementId: string, steps: number): void
     RegisterAchievementListener(listener: AchievementCallbacks): void
     UnregisterAchievementListener(): void
-    ShowRewardVideoAd(callback: (result: RewardVideoAdResult) => void): boolean
+    ShowRewardVideoAd(callback: (this: void, result: RewardVideoAdResult) => void): boolean
     VibrateShort(type?: 'light' | 'medium' | 'heavy'): boolean
     VibrateLong(): boolean
     GetNativeExitMenuRect(): NativeExitMenuRect | undefined
-    LogEvent(name: string, callback: (code: number, message: string) => void): boolean
+    LogEvent(name: string, callback: (this: void, code: number, message: string) => void): boolean
     LogEvent(
       name: string,
       properties?: Record<string, string | number | boolean>,
-      callback?: (code: number, message: string) => void,
+      callback?: (this: void, code: number, message: string) => void,
     ): boolean
     LeaderboardCollection: LeaderboardCollectionEnum
     OpenLeaderboard(

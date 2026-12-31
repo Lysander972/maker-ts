@@ -12,7 +12,7 @@ import { InitCommand } from '../../src/cli/InitCommand.ts'
 import { GitWorkspaceAdapter } from '../../src/infrastructure/GitWorkspaceAdapter.ts'
 import { ProjectScaffolder } from '../../src/workspace/ProjectScaffolder.ts'
 import { MakerConfiguration } from '../../src/compiler/MakerConfiguration.ts'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { z } from 'zod'
 import { cloudWorkspace } from '../cloud.ts'
 import { makerLibrary } from './library.ts'
@@ -125,9 +125,30 @@ export class MakerProject {
 export class MakerInitializer {
   private readonly bind: ReturnType<typeof makerLibrary>['runInit']
   private readonly inContainer: typeof cloudWorkspace
-  public constructor(bind = makerLibrary().runInit, inContainer = cloudWorkspace) {
+  private readonly install: (root: string) => void
+  public constructor(
+    bind = makerLibrary().runInit,
+    inContainer = cloudWorkspace,
+    install = MakerInitializer.installDependencies,
+  ) {
+    this.install = install
     this.bind = bind
     this.inContainer = inContainer
+  }
+
+  /**
+   * @need implementation: impl-maker-takeover
+   */
+  private static installDependencies(root: string): void {
+    const args = ['install', '--include=dev', '--no-audit', '--no-fund']
+    if (process.platform === 'win32') {
+      const npm = resolve(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')
+      execFileSync(process.execPath, [npm, ...args], {
+        cwd: root,
+        windowsHide: true,
+        stdio: 'inherit',
+      })
+    } else execFileSync('npm', args, { cwd: root, windowsHide: true, stdio: 'inherit' })
   }
 
   /**
@@ -135,15 +156,28 @@ export class MakerInitializer {
    */
   public async run(selection: string[]): Promise<number> {
     const target = MakerProject.target()
-    const initialize = (): Promise<number> =>
-      new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run(true)
+    const initialize = async (fetched: boolean): Promise<void> => {
+      const manifest = resolve(target, 'package.json')
+      const before = existsSync(manifest) ? readFileSync(manifest, 'utf8') : ''
+      await new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run(true)
+      MakerProject.initialize(target, fetched)
+      const after = readFileSync(manifest, 'utf8')
+      const dependencies = Object.keys({ ...JSON.parse(after).devDependencies })
+      if (
+        before !== after ||
+        !existsSync(resolve(target, 'package-lock.json')) ||
+        dependencies.some(
+          (name) => !existsSync(resolve(target, 'node_modules', name, 'package.json')),
+        )
+      )
+        this.install(target)
+    }
     if (this.inContainer(target)) {
       if (selection.length) {
         console.error('容器使用宿主当前项目，运行 npm run init 补齐工作区文件。')
         return 2
       }
-      await initialize()
-      MakerProject.initialize(target, false)
+      await initialize(false)
       console.log('已接管当前容器项目。')
       return 0
     }
@@ -175,10 +209,9 @@ export class MakerInitializer {
         )
         return 1
       }
-      await initialize()
+      await initialize(false)
       if (!bound)
         writeFileSync(config, JSON.stringify({ appId: id }, null, 2) + '\n', { flag: 'wx' })
-      MakerProject.initialize(target, false)
       console.log('已接管 Maker 项目 ' + value)
       return 0
     }
@@ -192,8 +225,7 @@ export class MakerInitializer {
     const appId = await this.bind(request, { json: true, silent: true })
     if (reuse && appId !== value) throw new Error('Maker 返回了不同项目')
     if (!bound) writeFileSync(config, JSON.stringify({ appId }, null, 2) + '\n', { flag: 'wx' })
-    await initialize()
-    MakerProject.initialize(target, true)
+    await initialize(true)
     console.log('Maker 已绑定 ' + appId)
     return 0
   }

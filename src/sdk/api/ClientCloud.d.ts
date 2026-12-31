@@ -67,12 +67,12 @@ declare module 'maker/internal' {
     blockSize?: number
   }
   interface CloudSceneSaveEvents {
-    ok?: (info: CloudSceneInfo) => void
-    error?: (code: string, reason: string) => void
+    ok?: (this: void, info: CloudSceneInfo) => void
+    error?: (this: void, code: string, reason: string) => void
   }
   interface CloudSceneLoadEvents {
-    ok?: (scene: Scene, data: unknown, info: CloudSceneInfo) => void
-    error?: (code: string, reason: string) => void
+    ok?: (this: void, scene: Scene, data: unknown, info: CloudSceneInfo) => void
+    error?: (this: void, code: string, reason: string) => void
   }
   const clientCloud: ClientCloud
   const clientScore: ClientCloud

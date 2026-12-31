@@ -105,10 +105,13 @@ declare module 'maker/internal' {
     GetDataSize(width: number, height: number): number
     GetRowDataSize(width: number): number
     GetComponents(): number
-    GetDataAsync(level: number, callback: (success: boolean, image: Image) => undefined): undefined
+    GetDataAsync(
+      level: number,
+      callback: (this: void, success: boolean, image: Image) => undefined,
+    ): undefined
     GetDataAsyncCPU(
       level: number,
-      callback: (success: boolean, texture: CPUTexture) => undefined,
+      callback: (this: void, success: boolean, texture: CPUTexture) => undefined,
     ): undefined
   }
   const Texture: {}

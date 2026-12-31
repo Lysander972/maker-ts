@@ -29,11 +29,11 @@ declare module 'maker/internal' {
     ScreenToWorldPoint(x: number, y: number, depth: number): Vector3
     CaptureRenderTarget(
       targetName: string,
-      callback: (success: boolean, image: Image) => undefined,
+      callback: (this: void, success: boolean, image: Image) => undefined,
     ): undefined
     CaptureRenderTargetCPU(
       targetName: string,
-      callback: (success: boolean, texture: CPUTexture) => undefined,
+      callback: (this: void, success: boolean, texture: CPUTexture) => undefined,
     ): undefined
   }
   const Viewport: {

@@ -47,6 +47,26 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     this.locals = locals
     this.preserveStack = preserveStack
   }
+  public override printFunctionExpression(
+    expression: lua.FunctionExpression,
+  ): ReturnType<lua.LuaPrinter['printFunctionExpression']> {
+    // TSTL 的单行箭头函数绕过 printReturnStatement，尾调用会丢掉事件处理器所在的帧。
+    if (this.preserveStack && lua.isInlineFunctionExpression(expression)) {
+      const first: Option<lua.Expression> = Option.fromUndefined(
+        expression.body.statements[0].expressions[0],
+      )
+      if (
+        first.isSome() &&
+        (lua.isCallExpression(first.value) || lua.isMethodCallExpression(first.value))
+      )
+        return super.printFunctionExpression({
+          ...expression,
+          flags: expression.flags & ~lua.NodeFlags.Inline,
+        })
+    }
+    return super.printFunctionExpression(expression)
+  }
+
   public override printReturnStatement(
     statement: lua.ReturnStatement,
   ): ReturnType<lua.LuaPrinter['printReturnStatement']> {
@@ -55,6 +75,8 @@ class AnnotatedPrinter extends lua.LuaPrinter {
       !this.preserveStack ||
       statement.expressions.length !== 1 ||
       call.isNone() ||
+      // 合成的 Start 必须尾调用运行时壳，只有带 TS 位置的调用才保留栈帧。
+      Option.fromUndefined(call.value.line).isNone() ||
       (!lua.isCallExpression(call.value) && !lua.isMethodCallExpression(call.value))
     )
       return super.printReturnStatement(statement)
@@ -191,7 +213,7 @@ export class LuaAnnotations implements lua.Plugin {
       moduleBindings.value.types,
       this.results,
       new LuaBindings(tree, sourceFile.value, this.directCalls),
-      this.preserveStack,
+      this.preserveStack && basename(file) !== '__maker_stack.ts',
     ).print(tree)
   }
 
@@ -501,7 +523,7 @@ export class LuaAnnotations implements lua.Plugin {
               d.getSourceFile().isDeclarationFile &&
               ts.isInterfaceDeclaration(d) &&
               ts.isModuleBlock(d.parent) &&
-              d.parent.parent.name.text === 'maker',
+              d.parent.parent.name.text === 'maker/internal',
           )
       )
         continue

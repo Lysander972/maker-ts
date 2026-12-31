@@ -64,7 +64,7 @@ export class TypeScriptProject implements ProjectReader {
               ['scripts', 'built-assets'].includes(entry.name) &&
               existsSync(join(root, directory, 'tsconfig.json'))
             ) &&
-            !['.git', '_build', 'workspaces'].includes(name)
+            !['.git', '_build', 'workspaces', 'tools'].includes(name)
           )
             visit(name)
         } else if (

@@ -29,10 +29,14 @@ declare module 'maker/internal' {
     SetBody(data: string): HttpClient
     SetContentType(contentType: string): HttpClient
     SetTimeout(msecs: number): HttpClient
-    OnSuccess(callback: (client: HttpClient, response: HttpResponse) => void): HttpClient
-    OnError(callback: (client: HttpClient, statusCode: number, error: string) => void): HttpClient
+    OnSuccess(
+      callback: (this: void, client: HttpClient, response: HttpResponse) => void,
+    ): HttpClient
+    OnError(
+      callback: (this: void, client: HttpClient, statusCode: number, error: string) => void,
+    ): HttpClient
     OnProgress(
-      callback: (client: HttpClient, downloaded: number, total: number) => void,
+      callback: (this: void, client: HttpClient, downloaded: number, total: number) => void,
     ): HttpClient
     Send(): undefined
     Cancel(): undefined

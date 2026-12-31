@@ -22,7 +22,11 @@ maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物�
 
 ## 安装与使用
 
-需要 Node.js 24.11.1 或更高版本、npm 和 Git。支持 Windows x64、Linux x64 和 macOS arm64。在项目根目录运行初始化，工具只更新 AGENTS.md 中标记的模板段。
+需要 Node.js 24.11.1 或更高版本、npm 和 Git。支持 Windows x64、Linux x64 和 macOS arm64。
+
+已有原版 Maker 工程，在根目录运行一次 `npx --yes maker-ts@latest init`。本地复用已有绑定，云端沿用宿主项目，自动清理旧指南并安装开发依赖。已安装的 TS 游戏工作区用 `npm run init` 补齐文件，用 `npm run doctor` 查看接管状态。原有 Lua 玩法保留在 `scripts/`，迁入时将玩法改写到 `src/`。
+
+新建游戏时，在空目录运行以下命令。
 
 ```sh
 npx --yes maker-ts@latest init

@@ -119,7 +119,16 @@ export class AuthorProject {
         if (
           ['node_modules', 'bower_components', 'jspm_packages', '.git'].includes(entry.name) ||
           (entry.name.startsWith('.') && file !== '.project') ||
-          ['scripts', 'built-assets', '_build', 'docs', 'dist', 'logs', 'coverage'].includes(file)
+          [
+            'scripts',
+            'built-assets',
+            'tools',
+            '_build',
+            'docs',
+            'dist',
+            'logs',
+            'coverage',
+          ].includes(file)
         )
           continue
         this.checkDirectory(file + '/')
@@ -239,8 +248,18 @@ export class AuthorProject {
    */
   public luaHost(options: ts.CompilerOptions): ts.CompilerHost {
     const allowed = (file: string): boolean => !this.isOutput(file)
+    const directories: Set<string> = new Set()
+    for (const file of this.virtualSources.keys()) {
+      let folder: string = dirname(file)
+      while (!this.outside(this.root, folder) && folder !== this.root) {
+        directories.add(folder)
+        folder = dirname(folder)
+      }
+    }
     const host: ts.CompilerHost = ts.createIncrementalCompilerHost(options, {
       ...this.system,
+      directoryExists: (path: string): boolean =>
+        directories.has(resolve(path)) || this.system.directoryExists(path),
       fileExists: (file: string): boolean =>
         allowed(file) && (this.virtualSources.has(resolve(file)) || this.system.fileExists(file)),
       readFile: (file: string): ReturnType<ts.System['readFile']> => {

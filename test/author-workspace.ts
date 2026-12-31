@@ -126,11 +126,15 @@ export class AuthorWorkspace {
       assert.equal(readFileSync(file, 'utf8'), expected.get(source), 'Lua 内容与来源不符 ' + path)
     }
   }
-  public static assertCompiled(root: string, requireOutputs = true) {
+  public static assertCompiled(
+    root: string,
+    requireOutputs = true,
+    compiler = new TypeScriptToLuaCompiler(),
+  ) {
     const config = join(root, 'tsconfig.json')
     const project = new AuthorProject(config)
     const resources = StaticResources.create(project)
-    const result = new TypeScriptToLuaCompiler().compile(config, project, resources)
+    const result = compiler.compile(config, project, resources)
     assert.deepEqual(result.diagnostics, [])
     const expected = new Map<string, string>()
     for (const { path, contents } of result.files) {

@@ -135,7 +135,7 @@ test('UI round trips in memory without exposing a source-writing command', async
  * @need verification: verification-scaffold-complete
  * @need verification: verification-tsx-ui-json-roundtrip
  */
-test('Maker binds in process, preserves existing guides and never installs agent files', async (t) => {
+test('Maker binds in process, preserves existing guides and installs the workspace skills', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-init-'))
   const previous = process.cwd()
   t.after(() => {
@@ -146,26 +146,30 @@ test('Maker binds in process, preserves existing guides and never installs agent
   const target = root
   writeFileSync(join(target, 'AGENTS.md'), 'my instructions')
   const calls: string[][] = []
-  const init = new MakerInitializer(async (request, context) => {
-    assert.equal(context.silent, true)
-    assert.deepEqual(request.positionals, [])
-    assert.equal(request.options.target_dir, target)
-    assert.equal(request.options.skip_confirm, true)
-    calls.push(request.command)
-    mkdirSync(join(target, '.maker-mcp'))
-    writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'shop' }))
-    mkdirSync(join(target, '.project'), { recursive: true })
-    writeFileSync(
-      join(target, '.project/project.json'),
-      JSON.stringify({
-        version: '1.0.0',
-        entry: 'main.lua',
-        project_id: 'm_shop',
-        author: { id: 'shop-owner' },
-      }),
-    )
-    return 'shop'
-  })
+  const init = new MakerInitializer(
+    async (request, context) => {
+      assert.equal(context.silent, true)
+      assert.deepEqual(request.positionals, [])
+      assert.equal(request.options.target_dir, target)
+      assert.equal(request.options.skip_confirm, true)
+      calls.push(request.command)
+      mkdirSync(join(target, '.maker-mcp'))
+      writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'shop' }))
+      mkdirSync(join(target, '.project'), { recursive: true })
+      writeFileSync(
+        join(target, '.project/project.json'),
+        JSON.stringify({
+          version: '1.0.0',
+          entry: 'main.lua',
+          project_id: 'm_shop',
+          author: { id: 'shop-owner' },
+        }),
+      )
+      return 'shop'
+    },
+    () => false,
+    () => {},
+  )
   const failure = new MakerInitializer(async () => {
     throw new Error('bind failed')
   })
@@ -217,15 +221,8 @@ test('Maker binds in process, preserves existing guides and never installs agent
     await init.run([])
     assert.equal(readFileSync(guide, 'utf8').replaceAll('\r\n', '\n'), partial + '\n' + template)
   }
-  for (const name of [
-    '.installer',
-    '.agents',
-    '.codex',
-    '.cursor',
-    '.claude',
-    '.gemini',
-    'CLAUDE.md',
-  ])
+  assert.ok(existsSync('.agents/skills/maker-sdk-lookup/SKILL.md'))
+  for (const name of ['.installer', '.codex', '.cursor', '.claude', '.gemini', 'CLAUDE.md'])
     assert.equal(existsSync(join(target, name)), false)
   writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'other' }))
   assert.equal(await init.run([]), 1)

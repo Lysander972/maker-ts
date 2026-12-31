@@ -16,7 +16,7 @@ export class ApiReference {
       lines.push(this.signature(entry))
     }
     return prettier.format(
-      "import type * as SDK from './maker-sdk.js'\nexport interface MakerOperators {\n" +
+      "import type * as SDK from 'maker/internal'\nexport interface MakerOperators {\n" +
         lines.join('\n') +
         '\n}',
       { parser: 'typescript', semi: false, singleQuote: true, printWidth: 100 },

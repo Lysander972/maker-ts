@@ -71,6 +71,7 @@ declare module 'maker/internal' {
     }): ProceduralGeometry
     Deform(
       fn: (
+        this: void,
         x: number,
         y: number,
         z: number,

@@ -699,7 +699,7 @@ export class StaticResources {
    * @need implementation: impl-maker-workspace-commands
    * @throws {ResourceError}
    */
-  public copy(compiled: ReadonlyMap<string, string>): void {
+  public copy(compiled: ReadonlyMap<string, string>, retained: ReadonlySet<string>): void {
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
     for (const [source, path] of this.build.outputs)
@@ -709,6 +709,10 @@ export class StaticResources {
     const targets: Set<string> = new Set([resolve(this.project.scripts, '.luarc.json')])
     for (const path of files.keys()) {
       this.verifyTarget(path)
+      targets.add(path)
+      targets.add(path + '.meta')
+    }
+    for (const path of retained) {
       targets.add(path)
       targets.add(path + '.meta')
     }

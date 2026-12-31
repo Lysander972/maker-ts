@@ -7,8 +7,8 @@ import { relative, resolve, sep } from 'node:path'
 import { AuthorProject, type TypeCheck } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { GameLibraries } from './GameLibraries.ts'
+import { MakerPackage } from '../../bin/package-context.ts'
 import { LuaProject } from './LuaProject.ts'
-import { LuaSdk } from './LuaSdk.ts'
 import { LuaStack } from './LuaStack.ts'
 import { LuaRuntime } from './LuaRuntime.ts'
 import {
@@ -51,6 +51,10 @@ export interface TypeScriptToLuaResult {
  */
 export class TypeScriptToLuaCompiler {
   private readonly transpiler: Transpiler = new Transpiler()
+  private readonly sdk: URL
+  public constructor(sdk: URL = new URL('src/sdk/', MakerPackage.locate())) {
+    this.sdk = sdk
+  }
   /**
    * 资源准备或输出检查失败。
    * @throws {CompilerError}
@@ -89,7 +93,7 @@ export class TypeScriptToLuaCompiler {
       ...project.inputs(false),
       ...(project.scenario === '' ? [] : [project.entry]),
     ]
-    GameLibraries.register(project, inputs)
+    GameLibraries.register(project, inputs, this.sdk)
     const host: ts.CompilerHost = project.luaHost(options)
     const checked: TypeCheck = AuthorProject.typeCheck(
       [
@@ -129,7 +133,7 @@ export class TypeScriptToLuaCompiler {
       ...parsed.errors,
       ...checked.diagnostics,
       ...resources.pageDiagnostics(program),
-      ...GameLibraries.diagnostics(program, scripts),
+      ...GameLibraries.diagnostics(program, scripts, project),
     ]
     /**
      * @need implementation: impl-server-entry
@@ -167,11 +171,10 @@ export class TypeScriptToLuaCompiler {
     )
     const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
-      { printer: annotations.printer, visitors: annotations.visitors },
       { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
-      { visitors: new LuaSdk().visitors },
       { beforeEmit: runtime.beforeEmit },
       { visitors: stack.visitors, beforeEmit: stack.beforeEmit },
+      { printer: annotations.printer, visitors: annotations.visitors },
     ]
   }
 
@@ -204,8 +207,7 @@ export class TypeScriptToLuaCompiler {
               const contents: string = args[1]
               const sources: Option<readonly ts.SourceFile[]> = Option.fromUndefined(args[4])
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
-              const library: boolean =
-                sources.isNone() && (path === runtime.path || path === stack.path)
+              const library: boolean = sources.isNone() && path === runtime.path
               if (
                 !library &&
                 !sources.mapOr(false, (items: readonly ts.SourceFile[]): boolean =>
@@ -225,6 +227,7 @@ export class TypeScriptToLuaCompiler {
                 })
                 return
               }
+              if (path === stack.path + '.map') return
               if (path.endsWith('.lua.map')) {
                 const script: string = relative(project.base, path.slice(0, -4))
                   .split(sep)

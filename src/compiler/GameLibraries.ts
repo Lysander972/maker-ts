@@ -1,8 +1,10 @@
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { Option } from 'static-oop-for-aot'
 import { OutputConflict } from './StaticResources.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { MakerPackage } from '../../bin/package-context.ts'
 import type { AuthorProject } from './AuthorProject.ts'
 
 /**
@@ -98,6 +100,7 @@ export class Option<T> {
   public static diagnostics(
     program: ts.Program,
     scripts: readonly ts.SourceFile[],
+    project: AuthorProject,
   ): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -125,6 +128,19 @@ export class Option<T> {
       ts.forEachChild(node, visit)
     }
     for (const source of scripts) {
+      if (!project.virtualSources.has(resolve(source.fileName))) {
+        for (const item of ts.preProcessFile(source.text).importedFiles) {
+          if (item.fileName !== 'maker/internal') continue
+          errors.push({
+            category: ts.DiagnosticCategory.Error,
+            code: 9010,
+            file: source,
+            start: item.pos,
+            length: item.end - item.pos,
+            messageText: 'maker/internal 仅供 SDK 封装使用，游戏从 maker 导入',
+          })
+        }
+      }
       if (source.text.includes('static-oop-for-aot') || source.text.includes('toResult'))
         visit(source)
     }
@@ -252,27 +268,51 @@ export class Option<T> {
       report(node.name, node.name.text)
   }
 
-  public static readonly names: ReadonlySet<string> = new Set(GameLibraries.sources.keys())
+  public static readonly names: ReadonlySet<string> = new Set([
+    ...GameLibraries.sources.keys(),
+    'maker',
+    'maker-ts',
+  ])
   public static path(project: AuthorProject, name: string): string {
-    return resolve(project.root, '__maker_' + name.slice(name.indexOf('/') + 1) + '.ts')
+    if (name === 'maker' || name === 'maker-ts')
+      return resolve(project.root, '__maker_sdk/index.ts')
+    return resolve(project.root, '__maker_' + name + '.ts')
   }
 
   /** @throws {OutputConflict} */
-  public static register(project: AuthorProject, inputs: readonly string[]): void {
+  public static register(project: AuthorProject, inputs: string[], sdk: URL): void {
+    GameLibraries.source(
+      project,
+      GameLibraries.path(project, 'stack'),
+      readFileSync(new URL('src/compiler/runtime/stack.ts', MakerPackage.locate()), 'utf8'),
+    )
     const imports: Set<string> = new Set()
+    const record = (text: string): void => {
+      for (const item of ts.preProcessFile(text).importedFiles) imports.add(item.fileName)
+    }
     for (const file of inputs) {
       if (file.endsWith('.d.ts')) continue
-      const source: string = readFileSync(file, 'utf8')
-      for (const item of ts.preProcessFile(source).importedFiles) imports.add(item.fileName)
+      record(readFileSync(file, 'utf8'))
+    }
+    if (imports.has('maker') || imports.has('maker-ts')) {
+      inputs.push(fileURLToPath(new URL('raw.d.ts', sdk)))
+      const facade: URL = new URL('facade/', sdk)
+      for (const name of readdirSync(facade, { recursive: true, encoding: 'utf8' })) {
+        if (!name.endsWith('.ts')) continue
+        const code: string = readFileSync(new URL(name.replaceAll('\\', '/'), facade), 'utf8')
+        GameLibraries.source(project, resolve(project.root, '__maker_sdk', name), code)
+        record(code)
+      }
     }
     for (const [name, code] of GameLibraries.sources) {
-      if (!imports.has(name) && !imports.has('maker') && !imports.has('maker/ui')) continue
-      const path: string = GameLibraries.path(project, name)
-      if (existsSync(path)) throw new OutputConflict(path, '游戏源码与运行库重名 ' + name)
-      project.virtualSources.set(
-        path,
-        ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true),
-      )
+      if (!imports.has(name)) continue
+      GameLibraries.source(project, GameLibraries.path(project, name), code)
     }
+  }
+
+  /** @throws {OutputConflict} */
+  private static source(project: AuthorProject, path: string, code: string): void {
+    if (existsSync(path)) throw new OutputConflict(path, '游戏源码与运行库重名 ' + path)
+    project.virtualSources.set(path, ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true))
   }
 }

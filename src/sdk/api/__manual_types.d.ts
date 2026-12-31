@@ -85,7 +85,7 @@ declare module 'maker/internal' {
     setDeviceOrientation(options: DeviceOrientationRequest): undefined
     /** @noSelf */
     onDeviceOrientationChange(
-      listener: ((res: DeviceOrientationChangeResult) => void) | undefined,
+      listener: ((this: void, res: DeviceOrientationChangeResult) => void) | undefined,
     ): undefined
   }
   interface LaunchReferrerInfo {
@@ -102,8 +102,8 @@ declare module 'maker/internal' {
   }
   interface DeviceOrientationRequest {
     value: 'portrait' | 'landscape'
-    onSuccess?: () => void
-    onError?: (err: { errMsg: string }) => void
+    onSuccess?: (this: void) => void
+    onError?: (this: void, err: { errMsg: string }) => void
   }
   interface DeviceOrientationChangeResult {
     value: 'portrait' | 'landscape' | 'landscapeReverse'
@@ -115,8 +115,8 @@ declare module 'maker/internal' {
   }
   interface GetUserNicknameOptions {
     userIds: ReadonlyArray<UserNicknameId>
-    onSuccess?: (nicknames: ReadonlyArray<UserNicknameInfo>) => void
-    onError?: (errorCode: number) => void
+    onSuccess?: (this: void, nicknames: ReadonlyArray<UserNicknameInfo>) => void
+    onError?: (this: void, errorCode: number) => void
   }
   function IsNetworkMode(): boolean
   function GetUserId(): number

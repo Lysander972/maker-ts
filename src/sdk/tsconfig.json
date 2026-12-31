@@ -1,6 +1,14 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": { "skipLibCheck": false, "types": [] },
-  "include": ["index.d.ts", "maker-operators.d.ts"],
+  "compilerOptions": {
+    "skipLibCheck": false,
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "facade",
+    "outDir": "public"
+  },
+  "include": ["raw.d.ts", "facade/**/*.ts", "maker-ui.d.ts", "maker-operators.d.ts"],
   "exclude": []
 }

@@ -12,6 +12,8 @@ import {
 } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { SourceMap } from 'node:module'
+import { pathToFileURL } from 'node:url'
+import { BuildCommand } from '../src/cli/BuildCommand.ts'
 import { MakerCommand } from '../bin/maker/maker.ts'
 import { makerLibrary } from '../bin/maker/library.ts'
 import { RuntimeStack } from '../bin/maker/stack.ts'
@@ -172,63 +174,9 @@ export class Game {
 })
 
 /**
- * @need verification: ver-sdk-option-boundary
- */
-test('SDK Option values are converted at Lua call and field boundaries', (t) => {
-  const root = AuthorWorkspace.create(t, 'sdk-option-')
-  const config = CompilerProject.configure(root)
-  writeFileSync(
-    join(root, 'platform.d.ts'),
-    `/** @noSelf */
-declare module 'maker' {
-  import type { Option } from 'static-oop-for-aot'
-  type O<T> = Option<T>
-  interface Platform {
-    value: O<number>
-    read(): O<boolean>
-    save(value: O<number>): void
-    optional(value?: O<number>): void
-    pair(): [O<number>, string]
-    listen(callback: (this: void, value: O<number>) => void): void
-  }
-  const platform: Platform
-}`,
-  )
-  writeFileSync(
-    join(root, 'main.ts'),
-    `import { platform } from 'maker'
-export class Game {
-  static start(): void {
-    platform.save(platform.value)
-    platform.optional()
-    if (platform.value.isSome()) platform.optional(platform.value)
-    platform.value = platform.pair()[0]
-    platform.listen((value) => platform.save(value))
-    const value = platform.read()
-    if (value.isSome()) platform.save(platform.value)
-  }
-}`,
-  )
-  const result = compiler.compile(config)
-  assert.deepEqual(result.diagnostics, [])
-  const output = result.files.find((file) => file.path.endsWith('main.lua'))!.contents
-  assert.match(output, /fromNullable/u)
-  assert.match(output, /toUndefined/u)
-  assert.ok(output.includes('platform:optional()'), output)
-  assert.ok(
-    output
-      .split('\n')
-      .some((line) => line.includes('platform:optional(') && line.includes(':toUndefined()')),
-    output,
-  )
-  assert.match(output, /function\(____sdkValue0, ____sdkValue1\)/u)
-  assert.match(output, /function\(____sdkArg0\)/u)
-})
-
-/**
  * @need verification: ver-lua-runtime-stack
  */
-test('Maker Runtime reports game exceptions with TypeScript frames', (t) => {
+test('Maker Runtime reports game exceptions with TypeScript frames', async (t) => {
   const root = AuthorWorkspace.create(t, 'runtime-stack-')
   AuthorWorkspace.configuration(root)
   AuthorWorkspace.sdkConfiguration(root)
@@ -248,6 +196,22 @@ test('Maker Runtime reports game exceptions with TypeScript frames', (t) => {
       windowsHide: true,
       encoding: 'utf8',
     })
+  const sdk = resolve(root, '../sdk')
+  mkdirSync(join(sdk, 'facade'), { recursive: true })
+  writeFileSync(
+    join(sdk, 'raw.d.ts'),
+    "declare module 'maker/internal' { function SubscribeToEvent(this:void,name:'Update',callback:(this:void)=>void):void }",
+  )
+  writeFileSync(
+    join(sdk, 'facade/index.ts'),
+    "import {SubscribeToEvent as subscribe} from 'maker/internal';export function SubscribeToEvent(name:'Update',callback:(this:void)=>void):void{subscribe(name,callback)}",
+  )
+  writeFileSync(
+    join(root, 'src/events.d.ts'),
+    "declare module 'maker' { function SubscribeToEvent(name:'Update',callback:(this:void)=>void):void }",
+  )
+  const stackCompiler = new TypeScriptToLuaCompiler(pathToFileURL(sdk + '/'))
+  const build = new BuildCommand(stackCompiler, root)
   for (const start of ['Fault.fail()', "SubscribeToEvent('Update', () => Fault.fail())"]) {
     writeFileSync(
       join(root, 'src/main.ts'),
@@ -260,15 +224,21 @@ export class Game {
 }
 `,
     )
-    const build = cli(['build'])
-    assert.equal(build.status, 0, build.stderr)
-    AuthorWorkspace.assertCompiled(root)
+    assert.equal(await build.run(['build']), 0)
+    AuthorWorkspace.assertCompiled(root, true, stackCompiler)
     const report = cli(['verify', '--built', '--json', '--frames', '30'])
     assert.equal(report.status, 1)
     assert.ok(report.stderr.includes('MAKER_STACK_TEST'), report.stderr)
     const frames = report.stderr.split('TypeScript stack:')[1]!
     assert.ok(frames.includes('src/fault.ts:3:'), frames)
     assert.ok(frames.includes('src/main.ts:5:'), frames)
+    const trace = frames.split('stack traceback:')[1]!.split('Execute Lua function failed:')[0]!
+    assert.equal(
+      trace.split('\n').filter((line) => line.includes('[string "__maker_stack"]:')).length,
+      1,
+      trace,
+    )
+    assert.ok(!trace.includes('[string "fault"]') && !trace.includes('[string "main"]'), trace)
   }
 })
 
@@ -293,7 +263,7 @@ export class BonusCounter extends Counter {
     const configPath = CompilerProject.configure(root, 'counter')
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 2)
+    assert.equal(result.files.length, 3)
     const output = result.files.find((file) => basename(file.path) === 'counter.lua')
     assert.ok(output)
     assert.ok(output.contents.includes('require("lualib_bundle")'))
@@ -484,14 +454,17 @@ test('跨模块集合复用同一份运行库，拒绝独立 Lua 依赖和同名
   const result = compiler.compile(config)
   assert.deepEqual(result.diagnostics, [])
   assert.deepEqual(result.files.map((file) => basename(file.path)).sort(), [
+    '__maker_stack.lua',
     'edges.lua',
     'lualib_bundle.lua',
     'main.lua',
   ])
   const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!
   assert.ok(library.contents.includes('Set.prototype[Symbol.iterator]'))
-  assert.ok(!library.contents.includes('Map.prototype'))
-  for (const file of result.files.filter((file) => file !== library)) {
+  assert.ok(!library.contents.includes('function Map.prototype'))
+  for (const file of result.files.filter(
+    (file) => file !== library && !file.path.endsWith('__maker_stack.lua'),
+  )) {
     assert.ok(file.contents.includes('require("lualib_bundle")'))
     assert.ok(file.contents.includes('local Set = ____lualib.Set'))
     assert.ok(!file.contents.includes('local __TS__Symbol, Symbol'))
@@ -552,6 +525,37 @@ export function read(text: string, active: boolean) {
   assert.ok(code.includes('---@type { label: string, id: number }?\n    local selected'))
   assert.ok(!code.includes('@diagnostic'))
   luaparse.parse(code, { luaVersion: '5.3' })
+})
+
+/**
+ * @need verification: ver-lua-runtime-stack
+ * @need verification: verification-server-entry
+ */
+test('双端入口都从运行时壳调用 Game.start，壳本身没有游戏映射', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-dual-stack-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, '.project/project.json'),
+    JSON.stringify({ version: '1.0.0', 'entry@client': 'view.lua', 'entry@server': 'host.lua' }),
+  )
+  for (const name of ['view', 'host'])
+    writeFileSync(
+      join(root, name + '.ts'),
+      'export class Game {static start(){throw new Error("stack")}}',
+    )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  for (const name of ['view', 'host']) {
+    const lua = result.files.find((file) => basename(file.path) === name + '.lua')!.contents
+    const start = lua.slice(lua.indexOf('function Start('))
+    assert.ok(
+      start.includes('____makerStack.run(function()') && start.includes('Game:start()'),
+      start,
+    )
+    assert.ok(lua.includes(name + '.ts:1:'), lua)
+  }
+  assert.ok(!result.sourceMaps.has('scripts/__maker_stack.lua'))
 })
 
 /**
@@ -630,7 +634,6 @@ export class Game {
   }
 }`,
   )
-  const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
   const build = new BuildCommand(compiler, root)
   const scripts = join(root, 'scripts')
   const target = dirname(scripts)
@@ -793,7 +796,6 @@ export class Game {static start():void{}}`,
     assert.deepEqual(result.diagnostics, [])
     assert.deepEqual(result.files.map((file) => basename(file.path)).sort(), [
       '__maker_stack.lua',
-      '__maker_static-oop-for-aot.lua',
       'lualib_bundle.lua',
       'main.lua',
     ])
@@ -863,7 +865,7 @@ export class Controller {
     const configPath = CompilerProject.configure(root, 'controller')
     const result = compiler.compile(configPath)
     assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 2)
+    assert.equal(result.files.length, 3)
     const output = result.files.find((file) => basename(file.path) === 'controller.lua')
     assert.ok(output)
     assert.ok(output.contents.includes('self.node:SetPosition(position)'))
@@ -911,7 +913,7 @@ test('build writes Lua files without injecting a guide', async (t) => {
     const sourcePath = join(root, 'src/main.ts')
     writeFileSync(sourcePath, 'export class Game { static start():void {} }')
     CompilerProject.configure(root)
-    cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
+    AuthorWorkspace.sdkConfiguration(root)
     const previousRoot = process.cwd()
     let status
     try {
@@ -930,7 +932,6 @@ test('build writes Lua files without injecting a guide', async (t) => {
     assert.ok(output)
     assert.equal(readFileSync(resolve(output.path), 'utf8'), output.contents)
     assert.ok(output.path.endsWith('main.lua'))
-    const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
     const build = new BuildCommand(compiler, root)
     const warnings = t.mock.method(console, 'warn', () => {})
     assert.equal(await build.run(['build']), 0)
@@ -969,6 +970,22 @@ test('build writes Lua files without injecting a guide', async (t) => {
       )
       warnings.mock.resetCalls()
       rmSync(file)
+    }
+    const old = join(root, 'scripts/old.lua')
+    writeFileSync(old, '-- previous game')
+    writeFileSync(old + '.meta', 'old id')
+    try {
+      assert.equal(await build.run(['build']), 0)
+      assert.ok(warnings.mock.calls.at(-1)!.arguments.join('').includes(relative(root, old)))
+      assert.equal(readFileSync(old + '.meta', 'utf8'), 'old id')
+      assert.equal(readFileSync(old, 'utf8'), '-- previous game')
+      writeFileSync(output.path, '-- original entry')
+      assert.equal(await build.run(['build']), 1)
+      assert.equal(readFileSync(output.path, 'utf8'), '-- original entry')
+    } finally {
+      rmSync(old, { force: true })
+      rmSync(old + '.meta', { force: true })
+      writeFileSync(output.path, output.contents)
     }
     writeFileSync(output.path, output.contents + '\n')
     assert.throws(

@@ -112,7 +112,7 @@ declare module 'maker/internal' {
       source: string,
       width?: number,
       height?: number,
-      callback?: (result: number) => void,
+      callback?: (this: void, result: number) => void,
     ): boolean
     IsAsyncLoading(): boolean
   }

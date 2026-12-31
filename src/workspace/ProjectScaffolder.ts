@@ -3,6 +3,12 @@ import { existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'no
 import ts from 'typescript'
 import { MakerPackage } from '../../bin/package-context.ts'
 
+interface GameManifest {
+  type: string
+  scripts: Record<string, string>
+  devDependencies: Record<string, string>
+  dependencies?: Record<string, string>
+}
 interface SdkCompilerOptions {
   readonly types?: readonly string[]
 }
@@ -90,6 +96,9 @@ export class ProjectScaffolder {
     const found: string[] = ProjectScaffolder.originalPaths.filter((path: string): boolean =>
       existsSync(resolve(root, path)),
     )
+    const ignore: string = resolve(root, '.gitignore')
+    if (existsSync(ignore) && readFileSync(ignore, 'utf8').includes(ProjectScaffolder.ignoreBegin))
+      found.push('.gitignore')
     const guide: string = resolve(root, 'AGENTS.md')
     if (existsSync(guide) && readFileSync(guide, 'utf8').includes(ProjectScaffolder.policyBegin))
       found.push('AGENTS.md')
@@ -109,17 +118,43 @@ export class ProjectScaffolder {
           found.push(path)
       }
     }
+    // examples、templates 和 tools 也是常见用户目录，仅在确有开发套件来源时清理。
+    if (
+      !found.some(
+        (path: string): boolean =>
+          !['examples', 'templates', 'tools/install.sh', 'tools/install.ps1'].includes(path),
+      )
+    )
+      return []
     return found
   }
 
   public static cleanOriginal(root: string): void {
     for (const path of ProjectScaffolder.residue(root)) {
-      if (path === 'AGENTS.md') continue
+      if (path === 'AGENTS.md' || path === '.gitignore') continue
       const target: string = path.startsWith('.agents/skills/')
         ? path.slice(0, -'/SKILL.md'.length)
         : path
       rmSync(resolve(root, target), { recursive: true, force: true })
     }
+  }
+
+  public static migratePackage(file: string, template: string, workspace: boolean): void {
+    const current: GameManifest = JSON.parse(readFileSync(file, 'utf8'))
+    const before: string = JSON.stringify(current)
+    const game: GameManifest = JSON.parse(template)
+    if (!workspace) {
+      current.type = 'module'
+      current.scripts = { ...game.scripts, ...current.scripts }
+      current.devDependencies = { ...game.devDependencies, ...current.devDependencies }
+    }
+    if (current.scripts?.['sync-sdk'] === 'maker-ts sync-sdk') delete current.scripts['sync-sdk']
+    for (const dependencies of [current.dependencies, current.devDependencies]) {
+      if (dependencies === undefined) continue
+      delete dependencies['@taptap/maker-mcp']
+    }
+    if (before === JSON.stringify(current)) return
+    writeFileSync(file, JSON.stringify(current, null, 2) + '\n')
   }
 
   public static migrateSdk(root: string): void {
@@ -172,14 +207,16 @@ export class ProjectScaffolder {
   }
 
   private static stripBlock(text: string, open: string, close: string): string {
-    const begin: number = text.indexOf(open)
-    if (begin < 0) return text
-    const end: number = text.indexOf(close, begin)
-    if (end < 0) return text
-    const after: number = end + close.length
-    const tail: string = text.slice(after)
-    const skip: number = tail.startsWith('\r\n') ? 2 : tail.startsWith('\n') ? 1 : 0
-    return text.slice(0, begin) + tail.slice(skip)
+    let begin: number = text.indexOf(open)
+    while (begin >= 0) {
+      const end: number = text.indexOf(close, begin + open.length)
+      if (end < 0) break
+      const tail: string = text.slice(end + close.length)
+      const skip: number = tail.startsWith('\r\n') ? 2 : tail.startsWith('\n') ? 1 : 0
+      text = text.slice(0, begin) + tail.slice(skip)
+      begin = text.indexOf(open, begin)
+    }
+    return text
   }
 
   private readonly files: ProjectScaffolderFiles = {

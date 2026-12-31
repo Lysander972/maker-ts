@@ -34,6 +34,8 @@ export class CodebaseConfiguration {
       externalInputTag: StaticExemptionTag.ExternalInput,
       modulePathTag: StaticExemptionTag.ModulePath,
     }
+    // 运行时核实 Lua 声明本身，排除静态 OOP 对这些类型的预设。
+    const probe: string = 'src/sdk/facade/checkSdkReturn.ts'
     const assets: string = 'config/assets.ts'
     const pages: string = '**/*.tsx'
     const pageFiles: readonly string[] = implementation.filter((file: string): boolean =>
@@ -53,7 +55,7 @@ export class CodebaseConfiguration {
     const preset: Linter.Config[] = staticOop({
       ...options,
       files: implementation,
-      ignores: [...pageFiles, ...entries],
+      ignores: [...pageFiles, ...entries, probe],
     }).map(
       // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src、bin 与 templates/game/.maker。
       (entry: Linter.Config): Linter.Config =>
@@ -95,7 +97,6 @@ export class CodebaseConfiguration {
             { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true },
           ],
           'no-var': 'error',
-          'static-oop/no-union': 'error',
         },
       },
       {
@@ -114,11 +115,20 @@ export class CodebaseConfiguration {
           },
         },
         rules: {
-          'static-oop/require-fallback-reason': 'error',
           'maker-process/background': 'error',
           'maker-process/environment': 'error',
           'unicorn/prefer-structured-clone': 'error',
         },
+      },
+      {
+        files: [sources],
+        ignores: [probe],
+        rules: { 'static-oop/require-fallback-reason': 'error' },
+      },
+      {
+        files: ['**/*.{ts,tsx,mts,cts}'],
+        ignores: [probe],
+        rules: { 'static-oop/no-union': 'error' },
       },
       ...tseslint.configs.strictTypeChecked.map((entry: Linter.Config): Linter.Config => ({
         ...entry,

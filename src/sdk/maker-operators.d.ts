@@ -1,4 +1,4 @@
-import type * as SDK from './maker-sdk.js'
+import type * as SDK from 'maker/internal'
 export interface MakerOperators {
   eq(left: SDK.BoundingBox, right: SDK.BoundingBox): boolean
   eq(left: SDK.Color, right: SDK.Color): boolean

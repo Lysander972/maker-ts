@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
+import { chmodSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
@@ -16,6 +16,7 @@ export class InitCommand {
   private readonly hook: string = '.githooks/pre-commit'
   public async run(takeover: boolean = false): Promise<number> {
     const files: ReadonlyMap<string, string> = this.scaffolder.create()
+    const workspace: boolean = ProjectScaffolder.isWorkspace(resolve('.'))
     for (const path of [...files.keys(), 'scripts', 'built-assets'])
       if (!takeover && path !== 'AGENTS.md' && existsSync(path)) {
         console.error('目标已存在 ' + path)
@@ -27,7 +28,14 @@ export class InitCommand {
       if (path === 'AGENTS.md') ProjectScaffolder.updateGuide(resolve('.'), content)
       else if (takeover && path === '.gitignore')
         ProjectScaffolder.mergeIgnore(resolve('.'), content)
-      else if (!takeover || !existsSync(path)) writeFileSync(path, content)
+      else if (takeover && path === 'package.json' && existsSync(path))
+        ProjectScaffolder.migratePackage(path, content, workspace)
+      else if (
+        !takeover ||
+        !existsSync(path) ||
+        (path.startsWith('.agents/skills/') && readFileSync(path, 'utf8') !== content)
+      )
+        writeFileSync(path, content)
     }
     if (takeover) ProjectScaffolder.migrateSdk(resolve('.'))
     chmodSync(this.hook, 0o755)

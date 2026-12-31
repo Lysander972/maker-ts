@@ -1,5 +1,7 @@
 # 新建、绑定或恢复
 
+已有原版 Maker 工程，在根目录运行一次 `npx --yes maker-ts@latest init`。本地复用已有绑定，云端沿用宿主项目，自动清理旧指南并安装开发依赖。已安装的 TS 游戏工作区用 `npm run init` 补齐文件，用 `npm run doctor` 查看接管状态。原有 Lua 玩法保留在 `scripts/`，迁入时将玩法改写到 `src/`。
+
 ## 云端容器
 
 宿主管理当前项目和鉴权。用 `npm run doctor` 核对项目配置，需要补齐文件时运行 `npm run init`。在线预览见[源码与游戏交付](git.md)。

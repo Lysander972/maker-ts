@@ -2,7 +2,7 @@
 
 在 TS 游戏工作区根目录运行 npm run help。只在需要官方操作时查 npm run maker -- --help。用 npm run doctor 查看绑定和内置版本。首次绑定见[初始化](initialize.md)。
 
-maker-ts 自动处理项目路径和运行产物。在游戏根目录操作。容器中由 Agent 直接调用会话已连接的宿主 Maker MCP。用 `npm run maker -- --help` 查看工作区命令和对应的宿主工具名，按会话中的工具声明传参。本地命令的 --help 分列必填和可选参数。参考图和 --output 都相对当前游戏根目录。
+maker-ts 自动处理项目路径和运行产物。在游戏根目录操作。用 `npm run maker -- --help` 查看当前环境可用的服务命令。本地命令的 --help 分列必填和可选参数。参考图和 --output 都相对当前游戏根目录。
 
 直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run typecheck` 和 `npm run build` 都检查配置。编译产物在游戏根目录执行 **`npm run build`**。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `.maker/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
 

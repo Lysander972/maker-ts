@@ -2,7 +2,6 @@ import { Option } from 'static-oop-for-aot'
 import { workspaceRuntimeRoot, workspaceWebFiles } from '../bin/maker-web.ts'
 import assert from 'node:assert/strict'
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -264,18 +263,20 @@ test('TSX event references survive in-memory conversion and remain static in Lua
     handlers.fields.map((field) => field.type === 'TableKeyString' && field.key.name),
     ['press', 'point', 'slide', 'toggle', 'send', 'accept', 'open'],
   )
-  const press = handlers.fields[0]!
-  assert.equal(press.value.type, 'FunctionDeclaration')
-  assert.deepEqual(
-    press.value.parameters.map((p) => p.type === 'Identifier' && p.name),
+  for (const [index, names] of [
     ['button', 'event'],
-  )
-  const point = handlers.fields[1]!
-  assert.equal(point.value.type, 'FunctionDeclaration')
-  assert.deepEqual(
-    point.value.parameters.map((p) => p.type === 'Identifier' && p.name),
     ['event', 'widget'],
-  )
+  ].entries()) {
+    const guarded: luaparse.Expression = handlers.fields[index]!.value
+    assert.equal(guarded.type, 'CallExpression')
+    assert.ok(guarded.base.type === 'MemberExpression' && guarded.base.identifier.name === 'guard')
+    const callback: luaparse.Expression = guarded.arguments[0]!
+    assert.equal(callback.type, 'FunctionDeclaration')
+    assert.deepEqual(
+      callback.parameters.map((p) => p.type === 'Identifier' && p.name),
+      names,
+    )
+  }
   assert.equal(existsSync(join(scripts, 'form.lua')), false)
   const restored = EventProject.reverse(root, file)
   assert.equal(readFileSync(view, 'utf8'), form)
@@ -319,7 +320,8 @@ export class Game {
     const button = UI.Button({onClick: (sender, click) => sender.SetDisabled(!!click?.IsPrimaryAction())})
     const handler: ButtonClickHandler = (btn, tap) => btn.SetDisabled(!!tap?.IsPrimaryAction())
     button.OnEvent('click', handler).OffEvent('click', handler)
-    Object.assign(button.props, {onClick: handler})
+    const namedHandlers={onClick:handler}
+    Object.assign(button.props, namedHandlers)
     Object.assign(UI.Label({text:'label'}).props, {onPointerDown: cancel})
     const controller = new Controller()
     controller.bind(widget, button)
@@ -402,6 +404,8 @@ export class Game {
     '____,count',
   ])
     assert.ok(params.includes(signature), signature + '\n' + lua)
+  assert.ok(calls.has('____makerStack.handlers'), lua)
+  assert.ok(calls.has('____makerStack.guard'), lua)
   assert.ok(calls.has('obj:onClick'))
   assert.ok(calls.has('down:IsPrimaryAction'))
   const bindCall =

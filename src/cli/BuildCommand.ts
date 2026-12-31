@@ -230,11 +230,33 @@ export class BuildCommand {
   }
   private scanDirectory(project: AuthorProject, entry: Dirent, path: string): boolean {
     if (entry.name === '.git' || entry.name === 'node_modules') return false
-    if (project.isOutput(path)) return false
+    if (project.isOutput(path) || path === resolve(this.projectRoot, 'tools')) return false
     return !AuthorProject.isTemporaryProject(this.projectRoot, path)
   }
-  private scanScripts(project: AuthorProject): void {
-    const paths: string[] = []
+  private scanScripts(project: AuthorProject): Set<string> {
+    const retained: Set<string> = new Set()
+    if (existsSync(project.scripts)) {
+      for (const item of readdirSync(project.scripts, { recursive: true, withFileTypes: true })) {
+        if (!item.isFile() || !item.name.toLowerCase().endsWith('.lua')) continue
+        const file: string = resolve(item.parentPath, item.name)
+        // TSTL 脚本有生成标记。共享运行库及旧版运行时壳由编译器单独发射。
+        if (
+          file === resolve(project.scripts, 'lualib_bundle.lua') ||
+          file === resolve(project.scripts, '__maker_stack.lua')
+        )
+          continue
+        if (
+          readFileSync(file, 'utf8').includes(
+            '--[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]',
+          )
+        )
+          continue
+        retained.add(file)
+      }
+    }
+    const paths: string[] = [...retained].map((path: string): string =>
+      relative(this.projectRoot, path),
+    )
     const scan = (dir: string): void => {
       const entries: Dirent[] = readdirSync(dir, { withFileTypes: true })
       for (const entry of entries) {
@@ -250,6 +272,7 @@ export class BuildCommand {
       console.warn(
         '工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + paths.sort().join('\n'),
       )
+    return retained
   }
   /**
    * 构建产物路径越界。
@@ -295,8 +318,17 @@ export class BuildCommand {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
     }
-    this.scanScripts(project)
-    this.write(resources, result, layouts, ui)
+    const retained: Set<string> = this.scanScripts(project)
+    for (const output of result.files)
+      if (retained.has(resolve(output.path))) {
+        console.error(
+          '脚本输出与已有 Lua 玩法重名 ' +
+            relative(project.base, output.path) +
+            '，请先将玩法改写到 src/',
+        )
+        return 1
+      }
+    this.write(resources, result, layouts, ui, retained)
     if (receive.isSome()) receive.value.receive(result.sourceMaps)
     return 0
   }
@@ -324,11 +356,12 @@ export class BuildCommand {
     result: TypeScriptToLuaResult,
     layouts: UiTsxCompiler,
     ui: UiTsxResult,
+    retained: ReadonlySet<string>,
   ): void {
     const files: Map<string, string> = new Map()
     for (const output of [...result.files, ...ui.files])
       files.set(resolve(output.path), output.contents)
-    resources.copy(files)
+    resources.copy(files, retained)
     for (const [file, refs] of layouts.references)
       BuildOutput.writeChanged(
         resolve(this.projectRoot, '.maker/ui-references', file),

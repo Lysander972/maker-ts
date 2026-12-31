@@ -7,12 +7,12 @@ declare module 'maker/internal' {
     GetNode(): Node
     SubscribeToEvent(
       eventType: StringHash | string,
-      callback: ((eventType: StringHash, eventData: VariantMap) => void) | string,
+      callback: ((this: void, eventType: StringHash, eventData: VariantMap) => void) | string,
     ): void
     SubscribeToEvent(
       sender: Object,
       eventType: StringHash | string,
-      callback: ((eventType: StringHash, eventData: VariantMap) => void) | string,
+      callback: ((this: void, eventType: StringHash, eventData: VariantMap) => void) | string,
     ): void
     UnsubscribeFromEvent(eventType: StringHash | string): void
     UnsubscribeFromEvent(sender: Object, eventType: StringHash | string): void
@@ -23,19 +23,19 @@ declare module 'maker/internal' {
     HasSubscribedToEvent(sender: Object, eventType: StringHash | string): boolean
   }
   const LuaScriptObject: {
-    Start: (() => void) | undefined
-    Stop: (() => void) | undefined
-    DelayedStart: (() => void) | undefined
-    Update: ((timeStep: number) => void) | undefined
-    PostUpdate: ((timeStep: number) => void) | undefined
-    FixedUpdate: ((timeStep: number) => void) | undefined
-    FixedPostUpdate: ((timeStep: number) => void) | undefined
-    Load: ((deserializer: Deserializer) => void) | undefined
-    Save: ((serializer: Serializer) => void) | undefined
-    ReadNetworkUpdate: ((deserializer: Deserializer) => void) | undefined
-    WriteNetworkUpdate: ((serializer: Serializer) => void) | undefined
-    ApplyAttributes: (() => void) | undefined
-    TransformChanged: (() => void) | undefined
+    Start: ((this: void) => void) | undefined
+    Stop: ((this: void) => void) | undefined
+    DelayedStart: ((this: void) => void) | undefined
+    Update: ((this: void, timeStep: number) => void) | undefined
+    PostUpdate: ((this: void, timeStep: number) => void) | undefined
+    FixedUpdate: ((this: void, timeStep: number) => void) | undefined
+    FixedPostUpdate: ((this: void, timeStep: number) => void) | undefined
+    Load: ((this: void, deserializer: Deserializer) => void) | undefined
+    Save: ((this: void, serializer: Serializer) => void) | undefined
+    ReadNetworkUpdate: ((this: void, deserializer: Deserializer) => void) | undefined
+    WriteNetworkUpdate: ((this: void, serializer: Serializer) => void) | undefined
+    ApplyAttributes: ((this: void) => void) | undefined
+    TransformChanged: ((this: void) => void) | undefined
   }
   function ScriptObject(): LuaScriptObject
 }

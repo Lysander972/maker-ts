@@ -59,12 +59,13 @@ declare module 'maker/internal' {
     GetResUuidPath(uri: string): string
     DownloadResource(
       uri: string,
-      onComplete?: (success: boolean, errorMessage: string) => void,
+      onComplete?: (this: void, success: boolean, errorMessage: string) => void,
     ): void
     DownloadResources(
       uris: ReadonlyArray<string>,
-      onComplete?: (success: boolean, failedCount: number) => void,
+      onComplete?: (this: void, success: boolean, failedCount: number) => void,
       onProgress?: (
+        this: void,
         completed: number,
         total: number,
         downloadedBytes: number,
@@ -77,11 +78,16 @@ declare module 'maker/internal' {
     GetResourceAsync(
       typeName: string,
       uri: string,
-      callback: (resource: Resource | undefined) => void,
+      callback: (this: void, resource: Resource | undefined) => void,
     ): void
     ObserveDownloads(
-      onProgress: (completedCount: number, totalCount: number, completedBytes: number) => void,
-      onComplete?: (completedBytes: number) => void,
+      onProgress: (
+        this: void,
+        completedCount: number,
+        totalCount: number,
+        completedBytes: number,
+      ) => void,
+      onComplete?: (this: void, completedBytes: number) => void,
     ): number
     StopObservingDownloads(observerId: number): void
   }
