@@ -1,5 +1,5 @@
+import { Option } from 'static-oop-for-aot'
 import ts from 'typescript'
-import { Option } from '@bloodyowl/boxed'
 export enum StaticExemptionTag {
   Format = 'format-exempt',
   Passthrough = 'passthrough-exempt',

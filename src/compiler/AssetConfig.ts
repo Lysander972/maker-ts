@@ -1,11 +1,10 @@
-import { throws } from '@lilysandros/checked-exceptions'
+import { Dict, Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import { CompilerError } from './BuildOutput.ts'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
 import ts from 'typescript'
-import { Dict, Option } from '@bloodyowl/boxed'
 import type { AssetOptions, ImageConfig, ImageFile, PruneConfig } from './AssetOptions.d.ts'
 
 export class AssetError extends CompilerError {
@@ -54,8 +53,10 @@ export class AssetConfig {
     prune: AssetConfig.prune.prefault({}),
     images: AssetConfig.images.prefault({}),
   })
-  /** 游戏工作区配置文件的语法或选项无效。 */
-  @throws(AssetError)
+  /**
+   * 游戏工作区配置文件的语法或选项无效。
+   * @throws {AssetError}
+   */
   public static read(root: string): AssetOptions {
     const file: string = resolve(root, AssetConfig.file)
     if (!existsSync(file)) return AssetConfig.schema.parse({})
@@ -70,8 +71,10 @@ export class AssetConfig {
     if (!result.success) throw new AssetError(AssetConfig.file, z.prettifyError(result.error))
     return result.data
   }
-  /** 可编辑支持文件只接受指定的静态常量。 */
-  @throws(AssetError)
+  /**
+   * 可编辑支持文件只接受指定的静态常量。
+   * @throws {AssetError}
+   */
   private static constant(
     source: ts.SourceFile,
     path: string,
@@ -97,8 +100,10 @@ export class AssetConfig {
       throw new AssetError(path, '请用 export default 导出一个静态配置对象')
     return AssetConfig.literal(item.value.expression, path)
   }
-  /** 对象语法错误时不能采用 TypeScript 恢复出的部分配置。 */
-  @throws(AssetError)
+  /**
+   * 对象语法错误时不能采用 TypeScript 恢复出的部分配置。
+   * @throws {AssetError}
+   */
   private static parse(file: string): ts.SourceFile {
     const options: ts.CompilerOptions = { noLib: true, noResolve: true, types: [] }
     const host: ts.CompilerHost = ts.createCompilerHost(options, true)
@@ -110,8 +115,10 @@ export class AssetConfig {
     if (errors.length > 0) throw new AssetError(file, ts.formatDiagnostics(errors, host))
     return source
   }
-  /** 支持文件中只能声明静态数据。 */
-  @throws(AssetError)
+  /**
+   * 支持文件中只能声明静态数据。
+   * @throws {AssetError}
+   */
   private static literal(
     this: void,
     node: ts.Expression,
@@ -142,8 +149,10 @@ export class AssetConfig {
     throw new AssetError(path, '请使用字面量 ' + node.getText())
   }
 
-  /** 配置对象必须由不重复的静态属性组成。 */
-  @throws(AssetError)
+  /**
+   * 配置对象必须由不重复的静态属性组成。
+   * @throws {AssetError}
+   */
   private static object(
     node: ts.ObjectLiteralExpression,
     path: string,

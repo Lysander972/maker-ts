@@ -1,6 +1,6 @@
+import { CheckedException } from 'static-oop-for-aot'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { CheckedException } from '@lilysandros/checked-exceptions'
 
 /**
  * @need implementation: impl-governance-checker

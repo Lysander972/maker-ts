@@ -1,3 +1,4 @@
+import { Dict, Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import {
   CALL,
@@ -11,7 +12,6 @@ import {
   type TrackedReferences,
 } from '@eslint-community/eslint-utils'
 import { posix, win32 } from 'node:path'
-import { Dict, Option } from '@bloodyowl/boxed'
 import type { Rule, Scope } from 'eslint'
 import type { Node as EstreeNode } from 'estree'
 interface MockReference {

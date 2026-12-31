@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { SourceMap } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
-import type { SourceMapReceiver } from '../../../src/cli/BuildCommand.ts'
+import type { SourceMapReceiver } from '../../src/cli/BuildCommand.ts'
 
 interface StackInput {
   files?: ReadonlyMap<string, Uint8Array>

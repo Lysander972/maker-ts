@@ -1,13 +1,14 @@
 import { basename, extname } from 'node:path'
-import { choices, flag, number, option, type Fields, type Values } from './options.ts'
-import { assetDestination } from './destination.ts'
-import * as receipt from './receipts.ts'
+import { MakerOptions, type Fields, type Values } from './options.ts'
+import { Option } from 'static-oop-for-aot'
+import { MakerDestination } from './destination.ts'
+import { MakerReceipt, type Render } from './receipts.ts'
 
 /**
  * @need implementation: impl-maker-command-selection
  * @need implementation: impl-maker-workspace-commands
  */
-export interface Service {
+export interface ServiceDraft {
   name: string
   tool: string
   about: string
@@ -19,33 +20,49 @@ export interface Service {
   workbench?: string
   extension?: string
   translate?: (input: Values) => Values
-  render: receipt.Render
+  render: Render
   renderText?: (message: string) => string
+}
+
+export interface Service extends Omit<
+  ServiceDraft,
+  'example' | 'build' | 'configuration' | 'workbench' | 'extension' | 'translate' | 'renderText'
+> {
+  example: string
+  build: boolean
+  configuration: boolean
+  workbench: string
+  extension: string
+  translate: (input: Values) => Values
+  renderText: (message: string) => string
 }
 
 const required = { required: true }
 const many = { multiple: true }
-const output = option('文件', '保存到 assets/ 下的相对路径，省略时使用官方默认目录')
-const prompt = option('描述', '生成内容', required)
+const output = MakerOptions.option('文件', '保存到 assets/ 下的相对路径，省略时使用官方默认目录')
+const prompt = MakerOptions.option('描述', '生成内容', required)
 const imageFields: Fields = {
   prompt,
-  size: option('宽x高', '最终像素尺寸，例如 256x256', { ...required, target: 'target_size' }),
+  size: MakerOptions.option('宽x高', '最终像素尺寸，例如 256x256', {
+    ...required,
+    target: 'target_size',
+  }),
   output,
-  name: option('名称', '不含扩展名，指定 --output 时从文件名推断'),
-  reference: option(
+  name: MakerOptions.option('名称', '不含扩展名，指定 --output 时从文件名推断'),
+  reference: MakerOptions.option(
     '参考图',
     '路径或 URL，可重复，最多 14 张。image3 最多 3 张，seedream 最多 10 张',
     { ...many, target: 'reference_images' },
   ),
-  transparent: flag('生成透明背景'),
-  ratio: choices('1:1 2:3 3:2 3:4 4:3 9:16 16:9 21:9 5:4 4:5', '画面比例', {
+  transparent: MakerOptions.flag('生成透明背景'),
+  ratio: MakerOptions.choices('1:1 2:3 3:2 3:4 4:3 9:16 16:9 21:9 5:4 4:5', '画面比例', {
     target: 'aspect_ratio',
   }),
-  model: choices('default nanobanana gpt image3 seedream', '图像模型'),
-  quality: choices('low medium high xhigh max auto', '图像质量'),
-  resolution: choices('0.5K 1K 2K 4K', '生成分辨率'),
-  thinking: choices('minimal high', '推理强度', { target: 'thinking_level' }),
-  seed: number('整数', '随机种子'),
+  model: MakerOptions.choices('default nanobanana gpt image3 seedream', '图像模型'),
+  quality: MakerOptions.choices('low medium high xhigh max auto', '图像质量'),
+  resolution: MakerOptions.choices('0.5K 1K 2K 4K', '生成分辨率'),
+  thinking: MakerOptions.choices('minimal high', '推理强度', { target: 'thinking_level' }),
+  seed: MakerOptions.number('整数', '随机种子'),
 }
 function imageRequest(input: Values) {
   if (!input.name) throw new Error('请用 --output 指定图片文件，或用 --name 命名')
@@ -201,17 +218,17 @@ function auditionRequest(input: Values) {
     throw new Error('--count 需要 1–3 的整数')
   return input
 }
-const character = option('角色', '角色名称', { ...required, target: 'character_name' })
-const noPreview = flag('隐藏远端预览链接', 'suppress_preview_links')
-const taskId = option('ID', '创建任务返回的 ID')
-const audioName = option('名称', '音频文件名，不含扩展名', { target: 'output_name' })
+const character = MakerOptions.option('角色', '角色名称', { ...required, target: 'character_name' })
+const noPreview = MakerOptions.flag('隐藏远端预览链接', 'suppress_preview_links')
+const taskId = MakerOptions.option('ID', '创建任务返回的 ID')
+const audioName = MakerOptions.option('名称', '音频文件名，不含扩展名', { target: 'output_name' })
 const imageExample = '--prompt "金色硬币" --size 256x256 --output assets/ui/coin.png'
 const imageGuide =
   '用户未指定模型时用 default。每张本地图片或 data URL 最多 10 MiB。优先使用返回的本地路径。'
 const voiceGuide =
   '先用 npm run maker -- canvas audio-characters --q <角色> 核对角色和音色路由。重名或绑定不可用时先解决，豆包路由使用画布音频功能。'
 const selectionGuide = [voiceGuide, '同一项目逐个角色完成试音和确认。']
-export const services: Service[] = [
+const serviceDrafts: ServiceDraft[] = [
   {
     name: 'submit',
     tool: 'maker_build_current_directory',
@@ -225,27 +242,32 @@ export const services: Service[] = [
       '超时先核对远端状态和本地诊断，避免重复提交。构建成功后用 npm run maker -- logs watch 查看云端运行日志。',
     ],
     fields: {
-      message: option('说明', '提交说明'),
-      'commit-cloud': option(
+      message: MakerOptions.option('说明', '提交说明'),
+      'commit-cloud': MakerOptions.option(
         '路径',
         '先提交该路径的云端改动，再同步完整游戏仓库。先用 npm run maker -- doctor --cloud-diff 核对并保留所需内容',
       ),
-      entry: option('TS 文件', '游戏入口，如 src/main.ts'),
-      'client-entry': option('TS 文件', '客户端入口', { target: 'entry_client' }),
-      'server-entry': option('TS 文件', '服务端入口', { target: 'entry_server' }),
-      multiplayer: flag('开启多人游戏', 'enabled'),
-      'single-player': option('', '关闭多人游戏', { negative: true, target: 'enabled' }),
-      'max-players': number('人数', '最大人数 2–100'),
-      'background-match': flag('后台匹配'),
-      match: choices('free_match free_match_with_ai', '匹配方式', { target: 'desc_name' }),
-      'match-players': number('人数', '开始所需人数', { target: 'player_number' }),
-      'start-now': flag('立即开始', 'immediately_start'),
-      'match-timeout': number('秒', '等待 AI 补位时间'),
-      'persistent-world': flag('开启持久世界'),
-      'timeout-ms': number('毫秒', '远端构建超时'),
+      entry: MakerOptions.option('TS 文件', '游戏入口，如 src/main.ts'),
+      'client-entry': MakerOptions.option('TS 文件', '客户端入口', { target: 'entry_client' }),
+      'server-entry': MakerOptions.option('TS 文件', '服务端入口', { target: 'entry_server' }),
+      multiplayer: MakerOptions.flag('开启多人游戏', 'enabled'),
+      'single-player': MakerOptions.option('', '关闭多人游戏', {
+        negative: true,
+        target: 'enabled',
+      }),
+      'max-players': MakerOptions.number('人数', '最大人数 2–100'),
+      'background-match': MakerOptions.flag('后台匹配'),
+      match: MakerOptions.choices('free_match free_match_with_ai', '匹配方式', {
+        target: 'desc_name',
+      }),
+      'match-players': MakerOptions.number('人数', '开始所需人数', { target: 'player_number' }),
+      'start-now': MakerOptions.flag('立即开始', 'immediately_start'),
+      'match-timeout': MakerOptions.number('秒', '等待 AI 补位时间'),
+      'persistent-world': MakerOptions.flag('开启持久世界'),
+      'timeout-ms': MakerOptions.number('毫秒', '远端构建超时'),
     },
     translate: submitRequest,
-    render: receipt.submission,
+    render: MakerReceipt.submission,
   },
   {
     name: 'image generate',
@@ -255,7 +277,7 @@ export const services: Service[] = [
     fields: imageFields,
     extension: '.png',
     translate: imageRequest,
-    render: receipt.image,
+    render: MakerReceipt.image,
     example: imageExample,
   },
   {
@@ -266,10 +288,10 @@ export const services: Service[] = [
       '--image 指定原图，--reference 补充参考图。image3、seedream 的张数上限包含原图。',
       imageGuide,
     ],
-    fields: { image: option('原图', '源图片路径或 URL', required), ...imageFields },
+    fields: { image: MakerOptions.option('原图', '源图片路径或 URL', required), ...imageFields },
     extension: '.png',
     translate: imageRequest,
-    render: receipt.image,
+    render: MakerReceipt.image,
     example:
       '--image assets/ui/coin.png --prompt "改为银色" --size 256x256 --output assets/ui/silver.png',
   },
@@ -282,30 +304,36 @@ export const services: Service[] = [
       '用 query 查进度，get_options 查步骤选项，post_process 做后处理。优先使用返回的本地文件。',
     ],
     fields: {
-      action: choices('start continue query get_options post_process', '任务操作', required),
-      'asset-id': option('ID', '模型资产 ID'),
+      action: MakerOptions.choices(
+        'start continue query get_options post_process',
+        '任务操作',
+        required,
+      ),
+      'asset-id': MakerOptions.option('ID', '模型资产 ID'),
       'task-id': taskId,
-      'step-id': option('步骤', '继续任务或查看选项的步骤'),
-      prompt: option('描述', '模型外观'),
-      front: option('图片', '正面'),
-      back: option('图片', '背面'),
-      left: option('图片', '左侧'),
-      right: option('图片', '右侧'),
-      strategy: choices('direct reviewed reviewed_multiview', '生成策略', {
+      'step-id': MakerOptions.option('步骤', '继续任务或查看选项的步骤'),
+      prompt: MakerOptions.option('描述', '模型外观'),
+      front: MakerOptions.option('图片', '正面'),
+      back: MakerOptions.option('图片', '背面'),
+      left: MakerOptions.option('图片', '左侧'),
+      right: MakerOptions.option('图片', '右侧'),
+      strategy: MakerOptions.choices('direct reviewed reviewed_multiview', '生成策略', {
         target: 'generation_strategy',
       }),
-      subject: choices('biped quadruped scenery other', '审核模式下的主体类别', {
+      subject: MakerOptions.choices('biped quadruped scenery other', '审核模式下的主体类别', {
         target: 'subject_type',
       }),
-      quality: choices('fast balanced high_quality', '模型质量', { target: 'quality_tier' }),
-      operation: choices('rig texture retopology convert', '后处理操作'),
-      option: option('键=值', '服务支持的高级选项，可重复', many),
-      confirm: flag('确认当前步骤'),
-      output: option('目录', '模型和预览图保存到 assets/ 下的目录'),
+      quality: MakerOptions.choices('fast balanced high_quality', '模型质量', {
+        target: 'quality_tier',
+      }),
+      operation: MakerOptions.choices('rig texture retopology convert', '后处理操作'),
+      option: MakerOptions.option('键=值', '服务支持的高级选项，可重复', many),
+      confirm: MakerOptions.flag('确认当前步骤'),
+      output: MakerOptions.option('目录', '模型和预览图保存到 assets/ 下的目录'),
     },
     example: '--action query --asset-id 123 --output assets/props/robot',
     translate: modelRequest,
-    render: receipt.model,
+    render: MakerReceipt.model,
   },
   {
     name: 'music',
@@ -319,17 +347,20 @@ export const services: Service[] = [
     fields: {
       prompt,
       output,
-      style: option('风格', '音乐风格'),
-      title: option('曲名', '自定义曲名'),
-      instrumental: flag('纯音乐'),
-      avoid: option('风格', '要排除的风格', { target: 'negativeTags' }),
-      vocal: choices('m f', '歌声音色', { target: 'vocalGender' }),
-      image: option('图片', '参考图片，最多 5 张', { ...many, target: 'imageUrls' }),
-      video: option('视频', '参考视频，最多 1 个', { ...many, target: 'videoUrls' }),
-      audio: option('音频', '参考音频，总参考数最多 10 个', { ...many, target: 'audioUrls' }),
+      style: MakerOptions.option('风格', '音乐风格'),
+      title: MakerOptions.option('曲名', '自定义曲名'),
+      instrumental: MakerOptions.flag('纯音乐'),
+      avoid: MakerOptions.option('风格', '要排除的风格', { target: 'negativeTags' }),
+      vocal: MakerOptions.choices('m f', '歌声音色', { target: 'vocalGender' }),
+      image: MakerOptions.option('图片', '参考图片，最多 5 张', { ...many, target: 'imageUrls' }),
+      video: MakerOptions.option('视频', '参考视频，最多 1 个', { ...many, target: 'videoUrls' }),
+      audio: MakerOptions.option('音频', '参考音频，总参考数最多 10 个', {
+        ...many,
+        target: 'audioUrls',
+      }),
     },
     translate: musicRequest,
-    render: receipt.music,
+    render: MakerReceipt.music,
   },
   {
     name: 'video create',
@@ -344,26 +375,31 @@ export const services: Service[] = [
       '参考图片、视频、音频单个上限分别为 30、50、15 MiB。返回待处理任务后至少等 120 秒再查询。',
     ],
     fields: {
-      prompt: option('描述', '纯文字模式必填'),
-      first: option('图片', '首帧'),
-      last: option('图片', '尾帧'),
-      image: option('图片', '参考图，可重复', many),
-      video: option('视频', '参考视频，可重复', many),
-      audio: option('音频', '参考音频，可重复', many),
-      model: choices('default 2.0 2.5 wan', '视频模型'),
-      resolution: choices('480p 720p 1080p', '分辨率'),
-      ratio: choices('16:9 4:3 1:1 3:4 9:16 21:9 adaptive', '画面比例'),
-      duration: number('秒', '视频时长，-1 由模型决定'),
-      'generate-audio': flag('生成有声视频'),
-      'no-audio': option('', '静音', { negative: true, target: 'generate_audio' }),
-      'no-last-frame': option('', '省略尾帧链接', { negative: true, target: 'return_last_frame' }),
-      'web-search': flag('文字模式下联网搜索', 'enable_web_search'),
+      prompt: MakerOptions.option('描述', '纯文字模式必填'),
+      first: MakerOptions.option('图片', '首帧'),
+      last: MakerOptions.option('图片', '尾帧'),
+      image: MakerOptions.option('图片', '参考图，可重复', many),
+      video: MakerOptions.option('视频', '参考视频，可重复', many),
+      audio: MakerOptions.option('音频', '参考音频，可重复', many),
+      model: MakerOptions.choices('default 2.0 2.5 wan', '视频模型'),
+      resolution: MakerOptions.choices('480p 720p 1080p', '分辨率'),
+      ratio: MakerOptions.choices('16:9 4:3 1:1 3:4 9:16 21:9 adaptive', '画面比例'),
+      duration: MakerOptions.number('秒', '视频时长，-1 由模型决定'),
+      'generate-audio': MakerOptions.flag('生成有声视频'),
+      'no-audio': MakerOptions.option('', '静音', { negative: true, target: 'generate_audio' }),
+      'no-last-frame': MakerOptions.option('', '省略尾帧链接', {
+        negative: true,
+        target: 'return_last_frame',
+      }),
+      'web-search': MakerOptions.flag('文字模式下联网搜索', 'enable_web_search'),
       'no-preview': noPreview,
-      'expires-in': number('秒', '任务过期时间', { target: 'execution_expires_after' }),
-      confirmed: flag('仅在创作者确认费用后使用', 'user_confirmed'),
+      'expires-in': MakerOptions.number('秒', '任务过期时间', {
+        target: 'execution_expires_after',
+      }),
+      confirmed: MakerOptions.flag('仅在创作者确认费用后使用', 'user_confirmed'),
     },
     translate: videoRequest,
-    render: receipt.video,
+    render: MakerReceipt.video,
     example: '--first assets/ui/coin.png --prompt "金币旋转" --duration 5',
   },
   {
@@ -376,7 +412,7 @@ export const services: Service[] = [
     ],
     fields: { 'task-id': { ...taskId, ...required }, output, 'no-preview': noPreview },
     extension: '.mp4',
-    render: receipt.video,
+    render: MakerReceipt.video,
     example: '--task-id 123 --output assets/video/opening.mp4',
   },
   {
@@ -387,15 +423,15 @@ export const services: Service[] = [
       '用中文或英文描述声音。时长为近似值，超过 120 秒请分段生成并自行拼接。优先使用本地音频。',
     ],
     fields: {
-      prompt: option('描述', '声音描述', { ...required, target: 'text' }),
+      prompt: MakerOptions.option('描述', '声音描述', { ...required, target: 'text' }),
       output,
       name: audioName,
-      duration: number('秒', '大于 0，最多 120 秒', { target: 'duration_seconds' }),
-      loop: flag('无缝循环'),
-      reference: option('图片', '参考图，最多 5 MiB', { target: 'reference_image' }),
+      duration: MakerOptions.number('秒', '大于 0，最多 120 秒', { target: 'duration_seconds' }),
+      loop: MakerOptions.flag('无缝循环'),
+      reference: MakerOptions.option('图片', '参考图，最多 5 MiB', { target: 'reference_image' }),
     },
     translate: soundRequest,
-    render: receipt.sound,
+    render: MakerReceipt.sound,
   },
   {
     name: 'dialogue',
@@ -407,14 +443,14 @@ export const services: Service[] = [
       '用 [sad]、[laughing] 和标点控制语气与停顿。优先使用本地对白。',
     ],
     fields: {
-      line: option('角色:台词', '每句一个 --line', { ...required, ...many }),
+      line: MakerOptions.option('角色:台词', '每句一个 --line', { ...required, ...many }),
       output,
       name: audioName,
-      language: option('语言', '默认 cmn', { target: 'language_code' }),
-      stability: number('数值', '0–1，默认 0.5'),
+      language: MakerOptions.option('语言', '默认 cmn', { target: 'language_code' }),
+      stability: MakerOptions.number('数值', '0–1，默认 0.5'),
     },
     translate: dialogueRequest,
-    render: receipt.dialogue,
+    render: MakerReceipt.dialogue,
     example: '--line "店主:欢迎！" --line "玩家:你好" --output assets/audio/shop.mp3',
   },
   {
@@ -428,12 +464,18 @@ export const services: Service[] = [
     ],
     fields: {
       character,
-      description: option('描述', '角色音色', { ...required, target: 'character_description' }),
-      line: option('台词', '至少 100 个字符', { ...required, target: 'audition_line' }),
-      count: number('数量', '1–3 个候选，默认 3 个', { target: 'candidate_count' }),
+      description: MakerOptions.option('描述', '角色音色', {
+        ...required,
+        target: 'character_description',
+      }),
+      line: MakerOptions.option('台词', '至少 100 个字符', {
+        ...required,
+        target: 'audition_line',
+      }),
+      count: MakerOptions.number('数量', '1–3 个候选，默认 3 个', { target: 'candidate_count' }),
     },
     translate: auditionRequest,
-    render: receipt.audition,
+    render: MakerReceipt.audition,
   },
   {
     name: 'voice confirm',
@@ -446,9 +488,11 @@ export const services: Service[] = [
     ],
     fields: {
       character,
-      index: number('编号', '从 1 开始，明确接受推荐时可省略', { target: 'selected_index' }),
+      index: MakerOptions.number('编号', '从 1 开始，明确接受推荐时可省略', {
+        target: 'selected_index',
+      }),
     },
-    render: receipt.voice,
+    render: MakerReceipt.voice,
     example: '--character 店主 --index 2',
   },
   {
@@ -462,12 +506,12 @@ export const services: Service[] = [
       '首次省略 --orientation。仅在缺少方向时请用户选择横屏或竖屏，确认后重试。已有方向不可修改。',
     ],
     fields: {
-      orientation: choices('portrait landscape', '已确认的屏幕方向', {
+      orientation: MakerOptions.choices('portrait landscape', '已确认的屏幕方向', {
         target: 'confirmed_screen_orientation',
       }),
     },
-    render: receipt.qrcode,
-    renderText: receipt.qrMessage,
+    render: MakerReceipt.qrcode,
+    renderText: MakerReceipt.qrMessage,
   },
   {
     name: 'whitelist',
@@ -475,8 +519,8 @@ export const services: Service[] = [
     configuration: true,
     about: '授权指定 TapTap 用户测试当前游戏。',
     guide: ['先完成首次提交和测试二维码生成。仅填写用户明确提供的 TapTap 用户 ID。'],
-    fields: { 'user-id': number('ID', 'TapTap 用户 ID', required) },
-    render: receipt.whitelist,
+    fields: { 'user-id': MakerOptions.number('ID', 'TapTap 用户 ID', required) },
+    render: MakerReceipt.whitelist,
   },
   {
     name: 'ads',
@@ -489,7 +533,7 @@ export const services: Service[] = [
       '远端同步只更新云端配置。接入和测试前核对 .project/settings.json 中的 @runtime.ad。',
     ],
     fields: {},
-    render: receipt.ads,
+    render: MakerReceipt.ads,
   },
   {
     name: 'feedback',
@@ -500,13 +544,13 @@ export const services: Service[] = [
       '用 --session-id 查本局日志。如有更多历史，按返回进度继续。',
     ],
     fields: {
-      'developer-id': number('ID', '开发者 ID'),
-      limit: number('条数', '默认 5 条'),
-      status: choices('all unread processed', '反馈状态'),
-      'mark-processed': flag('取回未处理项并标记', 'fetch_and_mark_processed'),
-      'moment-id': option('ID', '帖子 ID'),
-      'user-id': option('ID', '玩家 ID'),
-      'session-id': option('ID', '查询本局日志', { target: 'game_session_id' }),
+      'developer-id': MakerOptions.number('ID', '开发者 ID'),
+      limit: MakerOptions.number('条数', '默认 5 条'),
+      status: MakerOptions.choices('all unread processed', '反馈状态'),
+      'mark-processed': MakerOptions.flag('取回未处理项并标记', 'fetch_and_mark_processed'),
+      'moment-id': MakerOptions.option('ID', '帖子 ID'),
+      'user-id': MakerOptions.option('ID', '玩家 ID'),
+      'session-id': MakerOptions.option('ID', '查询本局日志', { target: 'game_session_id' }),
     },
     translate: (input) => {
       if (
@@ -519,11 +563,21 @@ export const services: Service[] = [
       if (!input.fetch_and_mark_processed) input.fetch_and_mark_processed = false
       return input
     },
-    render: receipt.feedback,
+    render: MakerReceipt.feedback,
   },
 ]
 
-// 官方提示中引用的服务名随同一张命令表翻译，避免引导 AI 直接调用内层工具。
+export const services: Service[] = serviceDrafts.map((draft: ServiceDraft): Service => ({
+  example: '',
+  build: false,
+  configuration: false,
+  workbench: '',
+  extension: '',
+  translate: (input: Values): Values => input,
+  renderText: (message: string): string => message,
+  ...draft,
+}))
+
 export function serviceMessage(service: Service, message: string): string {
   let result = service.renderText ? service.renderText(message) : message
   for (const { name, tool } of services)
@@ -535,11 +589,11 @@ export function serviceInput(service: Service, root: string, input: Values) {
   const { output, ...parameters } = input
   let destination
   if (typeof output === 'string') {
-    destination = assetDestination(
+    destination = MakerDestination.asset(
       root,
       output,
       service.tool === 'create_3d_asset',
-      service.extension || '',
+      Option.fromUndefined(service.extension).getOr(''),
     )
     const stem = basename(destination, extname(destination))
     if (service.fields.name) {

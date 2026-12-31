@@ -1,11 +1,23 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path'
 
 class StagedTree {
   private constructor() {}
   private static git(...args: string[]): Buffer {
     return execFileSync('git', [...args], { windowsHide: true, maxBuffer: 16 * 1024 * 1024 })
+  }
+
+  private static isCheckInput(path: string): boolean {
+    const name: string = basename(path).toLowerCase()
+    return (
+      ['.prettierrc', '.prettierignore'].includes(name) ||
+      name.startsWith('.prettierrc.') ||
+      name.startsWith('prettier.config.') ||
+      ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts', '.json', '.jsonc'].includes(
+        extname(name),
+      )
+    )
   }
 
   public static check(): void {
@@ -29,13 +41,7 @@ class StagedTree {
             'assets/',
             '.project/',
             'config/',
-          ].some((prefix) => path.startsWith(prefix)) ||
-          ['package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.node.json'].includes(
-            path,
-          ) ||
-          ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'].some((extension) =>
-            path.toLowerCase().endsWith(extension),
-          ),
+          ].some((prefix) => path.startsWith(prefix)) || StagedTree.isCheckInput(path),
       )
     if (files.length) {
       /**

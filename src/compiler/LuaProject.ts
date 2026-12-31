@@ -1,6 +1,6 @@
+import { Dict, Option } from 'static-oop-for-aot'
 import { GameLibraries } from './GameLibraries.ts'
 import assert from 'node:assert/strict'
-import { Dict, Option } from '@bloodyowl/boxed'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'

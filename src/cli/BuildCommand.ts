@@ -1,8 +1,6 @@
-import { throws } from '@lilysandros/checked-exceptions'
+import { Option, Result, StaticDispatch } from 'static-oop-for-aot'
 import type { Project } from '../inspection/CheckService.ts'
 import type ts from 'typescript'
-import { Option, Result } from '@bloodyowl/boxed'
-import { StaticDispatch } from 'static-oop-for-aot'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'
@@ -135,8 +133,8 @@ export class BuildCommand {
   /**
    * @need implementation: impl-case-run
    * 测试编译错误包含源码位置，不产生可运行结果。
+   * @throws {AssetError}
    */
-  @throws(AssetError)
   public async validation(scenario: string): Promise<ValidationBuild> {
     const analysis: Result<PreparedBuild, Diagnostic> = this.analyze(scenario)
     if (analysis.isError()) throw new AssetError(analysis.error.file, analysis.error.message)
@@ -255,8 +253,8 @@ export class BuildCommand {
   }
   /**
    * 构建产物路径越界。
+   * @throws {ResourceError}
    */
-  @throws(ResourceError)
   public async run(
     args: readonly string[],
     receive: Option<SourceMapReceiver> = Option.None(),
@@ -319,8 +317,8 @@ export class BuildCommand {
    * 产物写入或清理路径不安全。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-build-artifact-agents
+   * @throws {ResourceError}
    */
-  @throws(ResourceError)
   private write(
     resources: StaticResources,
     result: TypeScriptToLuaResult,

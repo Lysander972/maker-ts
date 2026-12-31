@@ -1,11 +1,11 @@
+import { Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import { globSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import ts from 'typescript'
 import manifest from '../package.json' with { type: 'json' }
 import { Main } from '../src/bootstrap/main.ts'
-import { errorText } from '../templates/game/.maker/output.ts'
-import { Option } from '@bloodyowl/boxed'
+import { MakerOutput } from '../bin/maker/output.ts'
 
 /**
  * @need verification: verification-maker-c4-architecture
@@ -21,7 +21,7 @@ test('architecture is routed through requirements-trace', async () => {
 test('caught errors keep the full stack', () => {
   const inner: Error = new Error('inner-stack')
   const outer: Error = new Error('outer-stack', { cause: inner })
-  const text: string = errorText(outer)
+  const text: string = MakerOutput.errorText(outer)
   assert.equal(text.includes('outer-stack'), true)
   assert.equal(text.includes('inner-stack'), true)
   assert.ok(text.includes('architecture.test.ts:'), text)
@@ -57,6 +57,7 @@ function dropsStack(block: ts.Block, name: string): boolean {
   if (!readsMessage) return false
   return !(
     text.includes(name + '.stack') ||
+    text.includes('MakerOutput.errorText(' + name + ')') ||
     text.includes('errorText(' + name + ')') ||
     text.includes('console.error(' + name + ')') ||
     text.includes('cause: ' + name)

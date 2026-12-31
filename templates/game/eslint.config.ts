@@ -4,8 +4,6 @@ import nativeMethods from '@lilysandros/eslint-plugin-native-methods'
 const options = {
   parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
   whitelist: {
-    '@bloodyowl/boxed': true,
-    '@lilysandros/checked-exceptions': true,
     maker: true,
     'maker-ts': true,
     node: true,

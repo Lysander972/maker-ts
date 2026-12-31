@@ -1,7 +1,6 @@
-import { throws } from '@lilysandros/checked-exceptions'
+import { Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import { hash } from 'node:crypto'
-import { Option } from '@bloodyowl/boxed'
 import { existsSync, readdirSync } from 'node:fs'
 import { AssetError } from './AssetConfig.ts'
 import ts from 'typescript'
@@ -102,15 +101,17 @@ export class AuthorProject {
   /**
    * @need implementation: impl-build-artifact-agents
    * 作者文件必须放在规定的目录。
+   * @throws {AssetError}
    */
-  @throws(AssetError)
   public checkLayout(): void {
     if (this.root !== resolve(this.base, 'src'))
       throw new AssetError('tsconfig.json', 'rootDir 必须为 src/')
     this.checkDirectory('')
   }
-  /** 检查未被 tsconfig 收录的文件。 */
-  @throws(AssetError)
+  /**
+   * 检查未被 tsconfig 收录的文件。
+   * @throws {AssetError}
+   */
   private checkDirectory(dir: string): void {
     for (const entry of readdirSync(resolve(this.base, dir), { withFileTypes: true })) {
       const file: string = dir + entry.name
@@ -125,8 +126,10 @@ export class AuthorProject {
       } else if (entry.isFile() && !entry.name.startsWith('.')) this.checkPath(file)
     }
   }
-  /** 作者文件归属错误。 */
-  @throws(AssetError)
+  /**
+   * 作者文件归属错误。
+   * @throws {AssetError}
+   */
   private checkPath(file: string): void {
     // 根目录 ESLint flat config 是工程配置，由 ESLint 发现和加载。
     if (
@@ -230,6 +233,7 @@ export class AuthorProject {
       builder.emit()
     return { program: builder.getProgram(), diagnostics }
   }
+
   /**
    * @need implementation: impl-tool-cache
    */

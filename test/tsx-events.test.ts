@@ -1,3 +1,4 @@
+import { Option } from 'static-oop-for-aot'
 import { workspaceRuntimeRoot, workspaceWebFiles } from '../bin/maker-web.ts'
 import assert from 'node:assert/strict'
 import {
@@ -17,7 +18,6 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import ts from 'typescript'
-import { Option } from '@bloodyowl/boxed'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import luaparse from 'luaparse'
 import sharp from 'sharp'

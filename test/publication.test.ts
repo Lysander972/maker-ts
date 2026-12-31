@@ -418,8 +418,8 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     expected.set(name, project.devDependencies[name])
   assert.deepEqual(manifest.dependencies, Object.fromEntries(expected))
   assert.equal(Object.hasOwn(manifest.dependencies, 'effect'), false)
-  for (const name of ['@bloodyowl/boxed', '@lilysandros/checked-exceptions'] as const)
-    assert.equal(manifest.dependencies[name], lock.packages['node_modules/' + name].version)
+  assert.equal(Object.hasOwn(manifest.dependencies, '@bloodyowl/boxed'), false)
+  assert.equal(Object.hasOwn(manifest.dependencies, '@lilysandros/checked-exceptions'), false)
   const rules = 'static-oop-for-aot'
   assert.equal(manifest.dependencies[rules], lock.packages[''].devDependencies[rules])
   assert.equal(lock.packages['node_modules/maker-ts/node_modules/' + rules], undefined)

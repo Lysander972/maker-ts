@@ -1,12 +1,11 @@
+import { Option } from 'static-oop-for-aot'
 import { AssetError } from './AssetConfig.ts'
 import { CompilerError } from './BuildOutput.ts'
-import { throws } from '@lilysandros/checked-exceptions'
 import { OutputConflict, OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
 import { AuthorProject, type TypeCheck } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
-import { Option } from '@bloodyowl/boxed'
 import { GameLibraries } from './GameLibraries.ts'
 import { LuaProject } from './LuaProject.ts'
 import { LuaRuntime } from './LuaRuntime.ts'
@@ -50,8 +49,10 @@ export interface TypeScriptToLuaResult {
  */
 export class TypeScriptToLuaCompiler {
   private readonly transpiler: Transpiler = new Transpiler()
-  /** 资源准备或输出检查失败。 */
-  @throws(CompilerError)
+  /**
+   * 资源准备或输出检查失败。
+   * @throws {CompilerError}
+   */
   public compile(
     configFile: string,
     project: AuthorProject = new AuthorProject(configFile),
@@ -63,8 +64,9 @@ export class TypeScriptToLuaCompiler {
    * 脚本或资源输出冲突。
    * 资源引用解析失败。
    * @need implementation: impl-tool-cache
+   * @throws {OutputConflict}
+   * @throws {AssetError}
    */
-  @throws(OutputConflict, AssetError)
   public prepare(project: AuthorProject, resources: StaticResources): Compilation {
     const parsed: ts.ParsedCommandLine = project.config
     const options: CompilerOptions = {

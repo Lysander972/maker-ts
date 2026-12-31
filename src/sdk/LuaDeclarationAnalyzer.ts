@@ -1,5 +1,5 @@
+import { Option } from 'static-oop-for-aot'
 import { createHash, type Hash } from 'node:crypto'
-import { Option } from '@bloodyowl/boxed'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import {

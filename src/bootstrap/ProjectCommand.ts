@@ -1,7 +1,6 @@
+import { Option } from 'static-oop-for-aot'
 import { ResourceError } from '../compiler/StaticResources.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'
-import { throws } from '@lilysandros/checked-exceptions'
-import { Option } from '@bloodyowl/boxed'
 import { CheckService, type Project } from '../inspection/CheckService.ts'
 import { CheckCommand } from '../cli/CheckCommand.ts'
 import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
@@ -18,16 +17,18 @@ export class ProjectCommand {
     return new BuildCommand(new TypeScriptToLuaCompiler(), directory).sourceMaps()
   }
 
-  /** 验收场景编译失败。 */
-  @throws(AssetError)
+  /**
+   * 验收场景编译失败。
+   * @throws {AssetError}
+   */
   public static validation(scenario: string): Promise<ValidationBuild> {
     return new BuildCommand(new TypeScriptToLuaCompiler(), process.cwd()).validation(scenario)
   }
 
   /**
    * 产物写入路径无效。
+   * @throws {ResourceError}
    */
-  @throws(ResourceError)
   public static async run(
     args: readonly string[],
     directory: string,

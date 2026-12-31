@@ -1,9 +1,25 @@
 import manifest from '../package.json' with { type: 'json' }
 
 /**
- * Node ESM 提供发行包位置和版本，供源码、npm 分块和 Bun 内嵌资源共用。
  * @need implementation: impl-bun-aot
  * @need implementation: impl-npm-publish
  */
-export const packageRoot: URL = new URL('../', import.meta.url)
-export const packageVersion: string = manifest.version
+export class MakerPackage {
+  private constructor() {}
+
+  public static locate(): URL {
+    return process.versions.bun !== undefined
+      ? new URL('../', import.meta.url)
+      : new URL('.', import.meta.resolve('#maker-package'))
+  }
+
+  public static gameIgnore(): URL {
+    return process.versions.bun !== undefined
+      ? new URL('templates/game/.gitignore', MakerPackage.locate())
+      : new URL(import.meta.resolve('#maker-game-ignore'))
+  }
+
+  public static version(): string {
+    return manifest.version
+  }
+}

@@ -1,11 +1,10 @@
+import { Option } from 'static-oop-for-aot'
 import sharp from 'sharp'
 import type { Metadata, Sharp } from 'sharp'
-import { throws } from '@lilysandros/checked-exceptions'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { matchesGlob, posix, resolve } from 'node:path'
-import { Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import { AssetConfig, AssetError } from './AssetConfig.ts'
 import { BuildOutput } from './BuildOutput.ts'
@@ -72,8 +71,10 @@ export class AssetBuild {
   })
   private static readonly images: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp'])
 
-  /** 单文件选项必须指向一个存在的图片。 */
-  @throws(AssetError)
+  /**
+   * 单文件选项必须指向一个存在的图片。
+   * @throws {AssetError}
+   */
   public static create(
     root: string,
     paths: readonly string[],
@@ -99,7 +100,9 @@ export class AssetBuild {
     this.report = resolve(root, '.maker/asset-report.json')
     this.dependencies = new AssetDependencies(this.directory, paths)
   }
-  @throws(AssetError)
+  /**
+   * @throws {AssetError}
+   */
   private checkImages(): void {
     for (const item of this.config.images.files) {
       if (
@@ -112,8 +115,10 @@ export class AssetBuild {
       this.overrides.set(item.path, item)
     }
   }
-  /** 依赖文件解析失败。 */
-  @throws(AssetError)
+  /**
+   * 依赖文件解析失败。
+   * @throws {AssetError}
+   */
   public plan(roots: Iterable<string>): void {
     this.dependencies.collect(roots, this.config)
     for (const file of this.dependencies.retained) {
@@ -247,8 +252,10 @@ export class AssetBuild {
     if (statSync(output).size < original.length) this.encoded.set(file, output)
     else this.targets.set(file, file)
   }
-  /** 编码错误标明源图，避免写入不完整的构建结果。 */
-  @throws(AssetError)
+  /**
+   * 编码错误标明源图，避免写入不完整的构建结果。
+   * @throws {AssetError}
+   */
   public async encode(persist: boolean = true): Promise<void> {
     if (this.encodings.size === 0) return
     if (existsSync(this.imageLock)) {

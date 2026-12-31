@@ -1,43 +1,58 @@
 import { existsSync, readFileSync, unlinkSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { EnvHttpProxyAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici'
-import { environment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '#maker-environment'
+import { z } from 'zod'
+
+interface WebInstallLock {
+  readonly pid: number
+}
 
 /**
  * @need implementation: impl-cloud-workflow
  */
-export async function webInstall<T>(
-  file: string,
-  action: () => Promise<T>,
-  claim: (file: string, busy: () => Error) => Promise<() => Promise<void>>,
-  presence: (pid: number) => string,
-) {
-  mkdirSync(dirname(file), { recursive: true })
-  const busy = () => new Error('Web 引擎安装正在进行，锁文件 ' + file)
-  const release = await claim(file, busy)
-  try {
-    if (existsSync(file)) {
-      const previous = JSON.parse(readFileSync(file, 'utf8'))
-      if (presence(previous.pid) !== 'missing') throw busy()
-      unlinkSync(file)
-    }
-    const owner = JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() })
-    writeFileSync(file, owner, { flag: 'wx', mode: 0o600 })
+export class WebRuntimeInstall {
+  private constructor() {}
+
+  private static readonly lock: z.ZodType<WebInstallLock> = z.object({
+    pid: z.number().int().positive(),
+  })
+
+  public static async run<T>(
+    file: string,
+    action: () => Promise<T>,
+    claim: (file: string, busy: () => Error) => Promise<() => Promise<void>>,
+    presence: (pid: number) => string,
+  ): Promise<T> {
+    mkdirSync(dirname(file), { recursive: true })
+    const busy = () => new Error('Web 引擎安装正在进行，锁文件 ' + file)
+    const release = await claim(file, busy)
     try {
-      if (!environment.hasProxy()) return await action()
-      const original = getGlobalDispatcher()
-      const proxy = new EnvHttpProxyAgent()
-      setGlobalDispatcher(proxy)
+      if (existsSync(file)) {
+        const previous: WebInstallLock = WebRuntimeInstall.lock.parse(
+          JSON.parse(readFileSync(file, 'utf8')),
+        )
+        if (presence(previous.pid) !== 'missing') throw busy()
+        unlinkSync(file)
+      }
+      const owner = JSON.stringify({ pid: process.pid, created_at: new Date().toISOString() })
+      writeFileSync(file, owner, { flag: 'wx', mode: 0o600 })
       try {
-        return await action()
+        if (!MakerEnvironment.hasProxy()) return await action()
+        const original = getGlobalDispatcher()
+        const proxy = new EnvHttpProxyAgent()
+        setGlobalDispatcher(proxy)
+        try {
+          return await action()
+        } finally {
+          setGlobalDispatcher(original)
+          await proxy.close()
+        }
       } finally {
-        setGlobalDispatcher(original)
-        await proxy.close()
+        if (existsSync(file) && readFileSync(file, 'utf8') === owner) unlinkSync(file)
       }
     } finally {
-      if (existsSync(file) && readFileSync(file, 'utf8') === owner) unlinkSync(file)
+      await release()
     }
-  } finally {
-    await release()
   }
 }

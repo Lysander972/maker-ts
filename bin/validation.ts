@@ -1,11 +1,12 @@
+import { MakerPackage } from './package-context.ts'
 /**
  * @need implementation: impl-case-run
  */
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
-import { RuntimeStack } from '../templates/game/.maker/stack.ts'
+import { MakerRuntime } from './maker/runtime.ts'
+import { RuntimeStack } from './maker/stack.ts'
 import { dirname, join, resolve } from 'node:path'
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
@@ -15,8 +16,19 @@ import { assessReport, reportSchema, type RuntimeOptions } from './runtime-optio
 import { runtimePath, missingValidationResources } from './maker-web.ts'
 
 import { z } from 'zod'
+import { Option } from 'static-oop-for-aot'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
-import { makerLibrary } from '../templates/game/.maker/library.ts'
+import { makerLibrary } from './maker/library.ts'
+
+interface ValidationEntry {
+  readonly entry: Option<string>
+  readonly 'entry@client': Option<string>
+}
+
+const validationEntry: z.ZodType<ValidationEntry> = z.object({
+  entry: z.string().optional().transform(Option.fromUndefined),
+  'entry@client': z.string().optional().transform(Option.fromUndefined),
+})
 
 const manifest = z.object({
   files: z.array(
@@ -145,15 +157,22 @@ async function executeValidation(
   const width = config.width ?? 1080,
     height = config.height ?? 1920
   const engine = engineFiles(config.runtime)
-  const project = JSON.parse(new TextDecoder().decode(files.get('.project/project.json')))
-  const entry = config.name
-    ? 'test/' + config.name + '.lua'
-    : project['entry@client'] || project.entry
+  const projectFile: Option<Uint8Array> = Option.fromUndefined(files.get('.project/project.json'))
+  if (projectFile.isNone()) throw new Error('验收产物缺少 .project/project.json')
+  const project: ValidationEntry = validationEntry.parse(
+    JSON.parse(new TextDecoder().decode(projectFile.value)),
+  )
+  const client: Option<string> = project['entry@client']
+  const runtimeEntry: Option<string> = client.isSome() ? client : project.entry
+  const selectedEntry: Option<string> =
+    config.name === '' ? runtimeEntry : Option.Some('test/' + config.name + '.lua')
+  if (selectedEntry.isNone()) throw new Error('验收工程缺少客户端脚本入口')
+  const entry: string = selectedEntry.value
   const stack = new RuntimeStack(resolve('.'), build)
   const fingerprint = fingerprints(files, tests)
   const pending = new Set(config.expected)
   const errors: string[] = []
-  const source = readFileSync(new URL('./validation-worker.ts', import.meta.url), 'utf8')
+  const source = readFileSync(new URL('bin/validation-worker.ts', MakerPackage.locate()), 'utf8')
   const payload = JSON.stringify({
     engine,
     entry,

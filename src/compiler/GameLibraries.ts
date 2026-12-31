@@ -1,6 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs'
-import { Option } from '@bloodyowl/boxed'
-import { throws } from '@lilysandros/checked-exceptions'
+import { Option } from 'static-oop-for-aot'
 import { OutputConflict } from './StaticResources.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
@@ -14,17 +13,9 @@ export class GameLibraries {
 
   private static readonly sources: ReadonlyMap<string, string> = new Map([
     [
-      '@lilysandros/checked-exceptions',
+      'static-oop-for-aot',
       `
 export class CheckedException extends Error {}
-export function throws(..._types: unknown[]) {
-  return function (_method: Function, _context: ClassMethodDecoratorContext): void {}
-}
-`,
-    ],
-    [
-      '@bloodyowl/boxed',
-      `
 export class Option<T> {
   private static readonly empty = new Option<never>('None')
   public static readonly P = {
@@ -117,26 +108,26 @@ export class Option<T> {
         file: site.getSourceFile(),
         start: site.getStart(),
         length: site.getWidth(),
-        messageText: '@bloodyowl/boxed 的 ' + name + ' 缺少 Lua 运行实现',
+        messageText: 'static-oop-for-aot 的 ' + name + ' 缺少 Lua 运行实现',
       })
     }
     const visit = (node: ts.Node): void => {
       if (ts.isTypeNode(node)) return
-      if (ts.isImportDeclaration(node) && GameLibraries.boxed(node.moduleSpecifier))
+      if (ts.isImportDeclaration(node) && GameLibraries.runtime(node.moduleSpecifier))
         GameLibraries.checkImport(node, report)
       if (ts.isExportDeclaration(node) && !node.isTypeOnly) GameLibraries.checkExport(node, report)
       if (ts.isPropertyAccessExpression(node)) GameLibraries.checkAccess(checker, node, report)
       ts.forEachChild(node, visit)
     }
     for (const source of scripts) {
-      if (source.text.includes('@bloodyowl/boxed') || source.text.includes('toResult'))
+      if (source.text.includes('static-oop-for-aot') || source.text.includes('toResult'))
         visit(source)
     }
     return errors
   }
 
-  private static boxed(node: ts.Expression): boolean {
-    return ts.isStringLiteral(node) && node.text === '@bloodyowl/boxed'
+  private static runtime(node: ts.Expression): boolean {
+    return ts.isStringLiteral(node) && node.text === 'static-oop-for-aot'
   }
 
   private static checkImport(
@@ -165,7 +156,7 @@ export class Option<T> {
     report: (site: ts.Node, name: string) => void,
   ): void {
     const source: Option<ts.Expression> = Option.fromUndefined(statement.moduleSpecifier)
-    if (source.isNone() || !GameLibraries.boxed(source.value)) return
+    if (source.isNone() || !GameLibraries.runtime(source.value)) return
     const clause: Option<ts.NamedExportBindings> = Option.fromUndefined(statement.exportClause)
     if (clause.isSome() && ts.isNamedExports(clause.value))
       GameLibraries.checkNames(clause.value.elements, report)
@@ -182,7 +173,7 @@ export class Option<T> {
         item.name.text,
         (key: ts.ModuleExportName): string => key.text,
       )
-      if (!item.isTypeOnly && name !== 'Option') report(item, name)
+      if (!item.isTypeOnly && name !== 'Option' && name !== 'CheckedException') report(item, name)
     }
   }
 
@@ -191,7 +182,7 @@ export class Option<T> {
     node: ts.PropertyAccessExpression,
     report: (site: ts.Node, name: string) => void,
   ): void {
-    if (node.name.text === 'Option') return
+    if (node.name.text === 'Option' || node.name.text === 'CheckedException') return
     if (node.name.text === 'toResult') {
       const method: Option<ts.Declaration> = Option.fromUndefined(
         checker.getSymbolAtLocation(node.name),
@@ -218,7 +209,7 @@ export class Option<T> {
     if (
       owner.isSome() &&
       ts.isNamespaceImport(owner.value) &&
-      GameLibraries.boxed(owner.value.parent.parent.moduleSpecifier)
+      GameLibraries.runtime(owner.value.parent.parent.moduleSpecifier)
     )
       report(node.name, node.name.text)
   }
@@ -228,13 +219,12 @@ export class Option<T> {
     return resolve(project.root, '__maker_' + name.slice(name.indexOf('/') + 1) + '.ts')
   }
 
-  @throws(OutputConflict)
+  /** @throws {OutputConflict} */
   public static register(project: AuthorProject, inputs: readonly string[]): void {
     const imports: Set<string> = new Set()
     for (const file of inputs) {
       if (file.endsWith('.d.ts')) continue
       const source: string = readFileSync(file, 'utf8')
-      if (!source.includes('@')) continue
       for (const item of ts.preProcessFile(source).importedFiles) imports.add(item.fileName)
     }
     for (const [name, code] of GameLibraries.sources) {

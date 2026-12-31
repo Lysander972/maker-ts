@@ -148,14 +148,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-game-install
 
-   工具自身版本一致时仍须识别检查依赖缺失、版本错位和被嵌套副本替代。合法的插件依赖布局应能完成检查。游戏源码直接使用官方 CheckedException、throws 和 Option。在玩家实际操作触发的代码中验证有值、空值、抛出和捕获。
+   工具自身版本一致时仍须识别检查依赖缺失、版本错位和被嵌套副本替代。合法的插件依赖布局应能完成检查。游戏源码从 static-oop-for-aot 使用 CheckedException 和 Option，并用官方 JSDoc ``@throws {异常类}`` 声明契约。在玩家实际操作触发的代码中验证有值、空值、抛出和捕获。
 
 .. design:: 从游戏根目录核对安装并编译规则使用的值
    :id: dsn-game-install
    :status: approved
    :implements: interpretation-game-install, dsn-pnpm, design-static-oop, dsn-tstl-aot
 
-   npm 入口读取当前工程的锁和实际包清单，暂存检查使用暂存锁。按安装位置比较版本，允许未安装的可选依赖。ESLint 使用同一份 TypeScript 插件与解析器。保留 npm 类型声明，通过 TSTL 的模块解析将值导入指向共享的 TypeScript 运行实现，保留异常类身份和 Option 分支。boxed 运行模块提供 Option，未实现的运行值在编译时按源码位置报错，纯类型导入仍由 npm 声明解析。数独用 Option 表示玩家填入或擦除的数字，受检异常传递行、列或宫的填数冲突。
+   npm 入口读取当前工程的锁和实际包清单，暂存检查使用暂存锁。按安装位置比较版本，允许未安装的可选依赖。ESLint 使用同一份 TypeScript 插件与解析器。保留 npm 类型声明，通过 TSTL 的模块解析将值导入指向共享的 TypeScript 运行实现，保留异常类身份和 Option 分支。static-oop-for-aot 运行模块提供 CheckedException 和 Option，未实现的运行值在编译时按源码位置报错，纯类型导入仍由 npm 声明解析。数独用 Option 表示玩家填入或擦除的数字，受检异常传递行、列或宫的填数冲突。
 
 .. implementation:: 校验游戏依赖并连接静态检查和游戏编译
    :id: impl-game-install
@@ -169,7 +169,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-game-install, dsn-game-install, req-game-install
 
-   同一 CLI 下改变规则包安装版本、移除必需包和引入嵌套副本，检查错误位置和修复提示。核对 ESLint 预设合并以及游戏代码中的异常继承、方法装饰器、Option 和对应的 Lua 产物。验证不支持的 boxed 值引用不会生成无效脚本。数独通过 Maker Runtime 触发棋盘和数字键事件，核对冲突、修改、擦除、解题完成及重开。
+   同一 CLI 下改变规则包安装版本、移除必需包和引入嵌套副本，检查错误位置和修复提示。核对 ESLint 预设合并以及游戏代码中的异常继承、JSDoc ``@throws``、Option 和对应的 Lua 产物。验证不支持的 static-oop-for-aot 值引用不会生成无效脚本。数独通过 Maker Runtime 触发棋盘和数字键事件，核对冲突、修改、擦除、解题完成及重开。
 
 .. source:: 云端开发与本地开发共用工作流
    :id: req-cloud-workflow
@@ -1059,13 +1059,13 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-workspace-commands, dsn-scaffold-complete, dsn-cli-runtime-platform-selection
 
-   bin/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。bin/validation.ts 解析清单，bin/validation-worker.ts 将资源装入内存文件系统。
+   bin/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。bin/web-install.ts 按具名契约解析锁文件的进程 ID，仅回收确认已退出进程的锁。bin/maker-web.ts 根据实际文件选择原生或 Web 验收资源，并验证下载清单。bin/maker/library.ts 读取上游预览会话和安装记录，将其转换为工作区预览状态。bin/validation.ts 校验构建产物中的脚本入口，bin/validation-worker.ts 将资源装入内存文件系统。
 
    MakerRuntime 在图形预览前选择显式路径、Linux 项目运行时或官方托管引擎。MakerCommand 和内存验收共用安装状态与补装入口。
 
    MakerCommand 按选定的动作读取声明，初始化由工作区入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
 
-   bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。.maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理共用构建期封装的库。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand，提供上游操作声明和进程内函数。
+   bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。bin/maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理随工具交付，游戏模板只提供脚手架文件及其支持模块。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand 并提供上游进程内函数。本地命令分派由 bin/maker/library.ts 按请求类型调用上游函数。远端预览、工具请求及二维码调用通过同一代理生命周期管理逻辑，在调用完成或抛错后关闭连接。
 
    MakerConfiguration 由初始化、构建与绑定服务共用。复用 AssetConfig 的静态常量读取和 TypeScript 诊断。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
 
@@ -1088,7 +1088,7 @@ maker-ts 工具链需求基线
 
    test/sdk.test.ts 按来源核对命令分组和未选中的上游操作，确认游戏内没有启动脚本和工具副本。test/sdk.test.ts 核对帮助中无额外的版本、状态和堆栈查询入口，单次诊断返回版本和绑定状态。test/compiler.test.ts 用真实编译产生的多模块映射核对一次调用中的实时消息、返回结果及异常，确认保留引擎帧且无需二次查询。
 
-   test/sdk.test.ts 验证 Git 能发现 .maker-mcp/config.json，在生成项目中逐项检查帮助和路由，核对素材读写、反馈、元数据、配置类型诊断、配置原文保留、提交前构建与技能示例。test/ui-transpiler.test.ts 验证初始化补齐、绑定复用与作者修改保留。test/tsx-events.test.ts 检查裁剪和转码时的元数据。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。验证工作台回调、构建失败阻断、预览日志映射和绑定范围。以固定身份、时间和随机值验证 UUID 编码，检查同名配置、路径引用和忽略规则。核对内置库移除解释器脚本和安装入口，并在本地验证模型归档解压。核对构建自动补齐、源目录无旁文件、重复构建保留 UUID、异常阻断、远端快进、冲突时停止推送和被拒后保留本地内容。核对逐命令选项、上游请求、指定素材落点、重复参考、越界拒绝、多层转义、多个内容块、帮助、错误及普通路径显示。验证短提示原文、长提示改写、确认条件、等待间隔、失败恢复及多处返回同一提示时的去重。
+   test/sdk.test.ts 验证 Git 能发现 .maker-mcp/config.json，在生成项目中逐项检查帮助和路由，核对素材读写、反馈、元数据、配置类型诊断、配置原文保留、提交前构建与技能示例。test/ui-transpiler.test.ts 验证初始化补齐、绑定复用与作者修改保留。test/tsx-events.test.ts 检查裁剪和转码时的元数据。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。Maker 库从已加载的规则包接收运行时类型与实现，CommonJS 产物不打包 ESLint 规则依赖。验证工作台回调、构建失败阻断、预览日志映射和绑定范围。以固定身份、时间和随机值验证 UUID 编码，检查同名配置、路径引用和忽略规则。核对内置库移除解释器脚本和安装入口，并在本地验证模型归档解压。核对构建自动补齐、源目录无旁文件、重复构建保留 UUID、异常阻断、远端快进、冲突时停止推送和被拒后保留本地内容。核对逐命令选项、上游请求、指定素材落点、重复参考、越界拒绝、多层转义、多个内容块、帮助、错误及普通路径显示。验证短提示原文、长提示改写、确认条件、等待间隔、失败恢复及多处返回同一提示时的去重。
 
 .. design:: 分阶段路线图
    :id: dsn-maker-staged-roadmap-1
@@ -1140,7 +1140,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   使用 static-oop-for-aot 的全部规则。static-oop/no-redundant-option 和 static-oop/no-redundant-nullable 共享工程的 TypeScript Program，合并变量与字段初始化、跨文件赋值和有上下文类型的对象字面量。前者识别 @bloodyowl/boxed 的 Option，后者检查原生可空类型。
+   使用 static-oop-for-aot 的全部规则。static-oop/no-redundant-option 和 static-oop/no-redundant-nullable 共享工程的 TypeScript Program，合并变量与字段初始化、跨文件赋值和有上下文类型的对象字面量。前者识别 static-oop-for-aot 转发的 Option，后者检查原生可空类型。
 
 .. implementation:: 类型化检查服务报告冗余可空声明
    :id: impl-field-presence
@@ -1445,7 +1445,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
 
-   在 Git 忽略的 ``.maker/staged-check/`` 下为每次检查创建独立目录。导出暂存文件后，将快照的 ``node_modules`` 链接到工作区同名目录，Windows 使用目录联接，其他平台使用目录符号链接。检查结束先解除链接，再删除本次快照。
+   在 Git 忽略的 ``.maker/staged-check/`` 下为每次检查创建独立目录。快照保留暂存树中的 TypeScript 工程配置、JSON 输入、ESLint 和 Prettier 配置及忽略文件。导出暂存文件后，将快照的 ``node_modules`` 链接到工作区同名目录，Windows 使用目录联接，其他平台使用目录符号链接。检查结束先解除链接，再删除本次快照。
 
    从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。游戏项目初始化保留用户自行编写的指南内容，检查已跟踪的实现和验证锚点。init 接受绑定选项，sync-sdk 拒绝额外参数。
 
@@ -1472,7 +1472,7 @@ Maker 声明与自包含初始化
 
    src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
-   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。templates/game/.maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。bin/maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
@@ -2077,20 +2077,20 @@ CLI 错误保留完整调用栈
    :status: approved
    :implements: interpretation-cli-error-stack
 
-   npm 发行包随附 CLI 入口和分块的源码映射，启动时启用 Node 源码映射支持。
+   npm 发行包随附 CLI 入口和分块的源码映射，启动时启用 Node 源码映射支持。发行包资源位置与版本由工具模块的 URL 和内置清单确定，调用者的启动脚本与工作目录不参与定位。Node 通过 package.json 的 imports 定位包清单和模板忽略文件，Bun 独立程序使用内嵌资源路径。esbuild 直接编译源码。
 
-   ``errorText`` 输出 Error 的 stack，并沿 cause 链继续输出。``bin/maker-ts.ts`` 的失败出口、Maker 命令和工作流报告捕获错误时调用它。架构测试扫描 catch 子句：报告错误却只取 message、包装时丢掉 cause、且未重抛原错误的写法失败。
+   ``MakerOutput.errorText`` 输出 Error 的 stack，并沿 cause 链继续输出。``bin/maker-ts.ts`` 的失败出口、Maker 命令和工作流报告捕获错误时调用它。架构测试扫描 catch 子句：报告错误却只取 message、包装时丢掉 cause、且未重抛原错误的写法失败。
 
 .. implementation:: 错误文本与失败出口输出完整栈
    :id: impl-cli-error-stack
    :status: active
    :implements: dsn-cli-error-stack
 
-   ``templates/game/.maker/output.ts`` 提供 ``errorText``。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。bin/package-npm.ts 交付源码映射，bin/npm-cli.ts 启用 Node 源码映射。
+   ``bin/maker/output.ts`` 的 ``MakerOutput.errorText`` 提供错误文本。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。bin/package-npm.ts 交付源码映射，bin/npm-cli.ts 启用 Node 源码映射。
 
 .. verification:: 架构测试禁止吞掉调用栈
    :id: verification-cli-error-stack
    :status: active
    :implements: impl-cli-error-stack, dsn-cli-error-stack, req-cli-error-stack
 
-   ``test/architecture.test.ts`` 扫描 ``bin/``、``src/`` 与 ``templates/game/.maker/`` 的 catch 子句，并核对 ``errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。
+   ``test/architecture.test.ts`` 扫描 ``bin/``、``src/`` 与 ``templates/game/.maker/`` 的 catch 子句，并核对 ``MakerOutput.errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。

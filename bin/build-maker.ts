@@ -126,14 +126,14 @@ const patches: [string, string, string][] = [
   [
     'async function withWebRuntimeFileLock(action){',
     'async function withWebRuntimeInstallLock(action)',
-    'async function withWebRuntimeFileLock(action){return webInstall(path40.join(webRuntimeDirectory(),"installation.lock"),action,claimRecoveryMutex,processPresence)}',
+    'async function withWebRuntimeFileLock(action){return WebRuntimeInstall.run(path40.join(webRuntimeDirectory(),"installation.lock"),action,claimRecoveryMutex,processPresence)}',
   ],
   // 无头运行需要 Autoload 中的 UI 库。复用官方安装器的下载、摘要校验及解压流程。
   [
     'let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);',
     'return{ok:!0,protocol_version:1,project_realpath:project,target:"web",install_state:',
     `let webRuntime=await installWebRuntime(project,controller.signal,options3.update===!0,onOutput,onProgress);
-    if(!nativeValidationResources(project))
+    if(ValidationResources.native(Option.fromUndefined(previewInstallation(project).executable)).isNone())
       await installValidationResources(webRuntime.directory,controller.signal,WEB_RUNTIME_ENGINE_CDN,
         downloadToFile,engineAssetFileName,async directory=>{
           const release=await fetchRuntimeRelease(controller.signal,"windows");
@@ -262,7 +262,7 @@ const patches: [string, string, string][] = [
   [
     'env:process.platform==="win32"?selectWindowsBackgroundEnvironment(process.env):process.env}),append=line=>{screenshot?.observe(line)',
     ',lua.observe(line),appendLog(',
-    'env:linux&&capture2?environment.linuxScreenshot():process.platform==="win32"?selectWindowsBackgroundEnvironment(process.env):process.env}),append=line=>{screenshot?.observe(line)',
+    'env:linux&&capture2?MakerEnvironment.linuxScreenshot():process.platform==="win32"?selectWindowsBackgroundEnvironment(process.env):process.env}),append=line=>{screenshot?.observe(line)',
   ],
   [
     'if(classification.preparation_required?(preparation=await preparePreviewProject(project,directory3,signal,options3.entry',
@@ -514,14 +514,8 @@ const patches: [string, string, string][] = [
     '}:{}});return}if(action==="inspect"&&options3.saved',
     "next_action:'当前项目未连接画布。'",
   ],
-  // 直接导出命令使用的函数。登录只从标准输入读取 PAT。
+  // 保留上游 stdin 登录实现，只移除 CLI 分派入口。
   ['async function runMakerCli(argv)', 'function runPluginLifecycle(parsed,ctx)', ''],
-
-  [
-    'async function resolvePatSet(parsed,ctx)',
-    'async function runMcpInstall(parsed,ctx)',
-    'function resolvePatSet(){const pat=fs121.readFileSync(0,"utf8").trim();if(!pat)throw new Error("请从标准输入提供 Maker PAT");return pat}',
-  ],
 ]
 for (const [start, end, replacement] of patches) {
   const from = code.indexOf(start)
@@ -581,29 +575,20 @@ for (const [sourcePath, outputPath] of workspacePaths) {
   code = code.replace(sourcePath, outputPath)
 }
 code +=
-  '\nimport {webInstall} from "./web-install.ts";\nimport {workspaceRuntimeRoot,workspaceWebFiles,workspacePlayer,installValidationResources,validationResourcesReady} from "./maker-web.ts";\n'
-code += `
-function nativeValidationResources(project){
-  const executable=previewInstallation(project).executable;
-  if(executable&&validationResourcesReady(path54.dirname(executable)))return path54.dirname(executable)
-}
-function validationResources(project,web){
-  const directory=nativeValidationResources(project)||path54.join(web,"validation");
-  return validationResourcesReady(directory)?directory:""
-}
-function previewSession(project){return {target:readPreviewRecord(fs29.realpathSync.native(project))?.target}}
-export {webRuntimeInstallation,validationResources,previewSession};\n`
+  '\nimport {WebRuntimeInstall} from "./web-install.ts";\nimport {workspaceRuntimeRoot,workspaceWebFiles,workspacePlayer,installValidationResources,ValidationResources} from "./maker-web.ts";\n'
+code += '\nexport {webRuntimeInstallation,readPreviewRecord};\n'
 code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
-code += '\nimport {environment} from "../templates/game/.maker/environment.ts";\n'
-code += 'import {makerText} from "../templates/game/.maker/output.ts";\n'
+code +=
+  '\nimport {Option} from "static-oop-for-aot";\nimport {MakerEnvironment} from "#maker-environment";\n'
+code += 'import {MakerOutput} from "./maker/output.ts";\n'
 code = code
   .replaceAll(
     'JSON.stringify(sanitizeDiagnosticValue(progress))',
-    'makerText(sanitizeDiagnosticValue(progress))',
+    'MakerOutput.makerText(sanitizeDiagnosticValue(progress))',
   )
   .replace(
     'JSON.stringify(sanitizeDiagnosticValue({...progress,phase:"qrcode"',
-    'makerText(sanitizeDiagnosticValue({...progress,phase:"qrcode"',
+    'MakerOutput.makerText(sanitizeDiagnosticValue({...progress,phase:"qrcode"',
   )
   .replace(
     '{isError:!0,content:[{type:"text",text:formatToolException(name,error2)}]}',
@@ -611,7 +596,7 @@ code = code
   )
   .replace(
     'indent(formatUnknownForDiagnostics(sanitizeRemoteProxyToolResult(result)))',
-    'indent(makerText(sanitizeRemoteProxyToolResult(result)))',
+    'indent(MakerOutput.makerText(sanitizeRemoteProxyToolResult(result)))',
   )
 
 // 下载与登记使用同一个结果路径。固定版本的写入点缺失时终止打包。
@@ -699,7 +684,7 @@ for (const [start, replacement] of assetPatches) {
   code = code.replace(start, replacement)
 }
 code +=
-  '\nimport {selectedAssetPath} from "../templates/game/.maker/destination.ts";\nfunction saveSelectedAsset(options){return materializeAssetAtPath({...options,relativePath:selectedAssetPath(options)})}\n'
+  '\nimport {MakerDestination} from "./maker/destination.ts";\nfunction saveSelectedAsset(options){return materializeAssetAtPath({...options,relativePath:MakerDestination.selected(options.targetDir,options.destination,Option.fromUndefined(options.index),options.extension)})}\n'
 
 code = code
   .replace('...localBundle?{webRuntimeDir:localBundle.directory}:{}', 'runtimeBundle:localBundle')
@@ -748,12 +733,8 @@ code = code.replace('pid_file:pidFile,pid:process.pid,...replacedWatcher,', '')
 // 代理鉴权和远端提交保留 Maker 工程。原图、音视频、模型、反馈、映射和云日志属于 TS 游戏工作区。
 code = code
   .replace(
-    'prepareRemoteProxyToolArgsAsync({toolName:options3.name,targetDir:proxy.projectRoot,',
-    'prepareWorkspaceArgs({toolName:options3.name,targetDir:proxy.projectRoot,',
-  )
-  .replace(
     'materializeRemoteProxyToolAssets({toolName:options3.name,targetDir:proxy.projectRoot,',
-    'saveWorkspaceResult({toolName:options3.name,targetDir:proxy.projectRoot,destination:options3.destination,',
+    'materializeRemoteProxyToolAssets({toolName:options3.name,targetDir:proxy.projectRoot,destination:options3.destination,',
   )
   .replace(
     'options3.toolName==="generate_image"?normalizeImageReferenceAssetArgs',
@@ -762,7 +743,7 @@ code = code
 
 code = code.replace(
   'call:mcp.callRemoteProxyTool,prepare:',
-  'call:args=>withProxy(manager=>callRemoteProxyTool({...args,manager})),prepare:',
+  'call:args=>MakerProxy.run(createMakerRemoteProxyManager(),manager=>callRemoteProxyTool({...args,manager})),prepare:',
 )
 code = code
   .replace(
@@ -823,15 +804,10 @@ code += [
       execution_state:error.executionState, recoveryHint
     })}
   }`,
-  'function prepareWorkspaceArgs(request){return prepareRemoteProxyToolArgsAsync({...request,targetDir:request.targetDir})}',
-  'function saveWorkspaceResult(request){return materializeRemoteProxyToolAssets({...request,targetDir:request.targetDir})}',
-  'export {prepareWorkspaceArgs,saveWorkspaceResult};',
+  'export {prepareRemoteProxyToolArgsAsync as prepareWorkspaceArgs,materializeRemoteProxyToolAssets as saveWorkspaceResult};',
   'export {getCloudGitStatus,getCloudGitDiff,commitCloudGit};',
-  'async function withProxy(call){const manager=createMakerRemoteProxyManager();try{return await call(manager)}finally{await manager.closeAll()}}',
-  'export function buildPreview(target,options){return withProxy(remoteProxyManager=>runRemoteBuildCurrentDirectory({...options,remoteProxyManager},target))}',
-  'function workspaceTool(name,input,destination){return withProxy(manager=>invokeMaker(name,input,manager,destination))}',
-  'function invokeLocal(request,write){const [command,action]=request.command;if(command==="apps")return runApps(request,{write});if(command==="logs"&&action==="watch")return runLogsWatch(request,{write});if(command==="canvas"&&action==="audio-characters")return write(queryCharacters(request.options.target_dir,request.options.q,request.options.with_lines));throw new Error("未公开的 Maker 操作")}',
-  'export {submitWorkspace,invokeLocal,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,workspaceTool,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
+  'import {MakerProxy} from "./maker/proxy.ts";',
+  'export {submitWorkspace,runApps,runLogsWatch,queryCharacters,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,createMakerRemoteProxyManager,invokeMaker,runRemoteBuildCurrentDirectory,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
 ].join('\n')
 
 const output = 'templates/game/.maker/vendor'
@@ -846,6 +822,22 @@ const result = await build({
   platform: 'node',
   target: 'node24',
   format: 'cjs',
+  banner: { js: 'exports.create = function (makerLibraryRuntime) { const module = {exports: {}};' },
+  footer: { js: 'return module.exports; };' },
+  plugins: [
+    {
+      name: 'maker-library-runtime',
+      setup(builder) {
+        builder.onResolve({ filter: /^static-oop-for-aot$/ }, () => ({
+          path: 'static-oop-for-aot',
+          namespace: 'maker-library-runtime',
+        }))
+        builder.onLoad({ filter: /.*/, namespace: 'maker-library-runtime' }, () => ({
+          contents: 'module.exports = makerLibraryRuntime',
+        }))
+      },
+    },
+  ],
   bundle: true,
   minify: true,
   legalComments: 'eof',

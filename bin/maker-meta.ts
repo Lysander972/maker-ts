@@ -1,6 +1,17 @@
 import { createHash, randomInt } from 'node:crypto'
 import { existsSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, extname } from 'node:path'
+import { z } from 'zod'
+
+interface MetadataAuthor {
+  readonly id?: string | undefined
+}
+
+interface MetadataProject {
+  readonly author?: MetadataAuthor | undefined
+  readonly id?: string | undefined
+  readonly project_id?: string | undefined
+}
 
 /**
  * 为避免技术栈分叉，按 Maker MCP 1.0.1 的资源规则做受控重复实现。
@@ -23,6 +34,18 @@ export function resourceUuid(author: string, game: string, random: number, time:
 }
 
 export class MakerMetadata {
+  private static readonly authorSchema: z.ZodType<MetadataAuthor> = z.object({
+    id: z.string().optional(),
+  })
+  private static readonly projectSchema: z.ZodType<MetadataProject> = z.object({
+    author: MakerMetadata.authorSchema.optional(),
+    id: z.string().optional(),
+    project_id: z.string().optional(),
+  })
+  private static readonly documentSchema: z.ZodType<Record<string, z.util.JSONType>> = z.record(
+    z.string(),
+    z.json(),
+  )
   private static readonly ignored = new Set([
     '.meta',
     '.tmp',
@@ -123,7 +146,7 @@ export class MakerMetadata {
   private readonly author: string
   private readonly game: string
   private readonly known = new Set<string>()
-  private readonly existing = new Map<string, Record<string, unknown>>()
+  private readonly existing = new Map<string, Record<string, z.util.JSONType>>()
 
   public constructor(root: string) {
     this.root = root
@@ -132,7 +155,9 @@ export class MakerMetadata {
       throw new Error(
         '缺少平台项目资料，请在 TS 游戏工作区运行 maker-ts init 恢复 .project/project.json',
       )
-    const data = JSON.parse(readFileSync(configuration, 'utf8'))
+    const data: MetadataProject = MakerMetadata.projectSchema.parse(
+      JSON.parse(readFileSync(configuration, 'utf8')),
+    )
     const author = data.author?.id
     const game = data.id || data.project_id
     if (typeof author !== 'string' || !author.trim() || typeof game !== 'string' || !game.trim())
@@ -191,7 +216,7 @@ export class MakerMetadata {
     for (const [file, uuid] of this.ids) {
       const suffix = extname(file).toLowerCase()
       const previous = this.existing.get(file)
-      const data: Record<string, unknown> = { ...previous, uuid }
+      const data: Record<string, z.util.JSONType> = { ...previous, uuid }
       if (MakerMetadata.scanned.has(suffix)) data.path_refs = true
       // 官方关联规则优先同名 XML，其次 JSON。
       if (suffix !== '.xml' && suffix !== '.json') {
@@ -239,10 +264,10 @@ export class MakerMetadata {
     if (!lstatSync(meta).isFile()) throw new Error('无效的元数据路径 ' + meta)
     // 仅修复编译产物。损坏的旁文件可由本次构建重建，合法扩展字段继续保留。
     const content = readFileSync(meta, 'utf8')
-    let data: Record<string, unknown> = {}
+    let data: Record<string, z.util.JSONType> = {}
     try {
-      const parsed = JSON.parse(content)
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed
+      const parsed = MakerMetadata.documentSchema.safeParse(JSON.parse(content))
+      if (parsed.success) data = parsed.data
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error
     }

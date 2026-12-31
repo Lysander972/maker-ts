@@ -28,14 +28,12 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "@bloodyowl/boxed": "3.5.0",
-    "@lilysandros/checked-exceptions": "0.1.0",
     "@lilysandros/eslint-plugin-native-methods": "0.1.1",
     "@lilysandros/requirements-trace": "0.4.4",
     "@types/node": "24.11.1",
     "jscpd": "5.4.3",
     "maker-ts": "latest",
-    "static-oop-for-aot": "0.10.4",
+    "static-oop-for-aot": "0.11.0",
     "tsx": "4.23.13",
     "typescript": "6.0.2",
     "eslint": "10.10.0",

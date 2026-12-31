@@ -1,11 +1,10 @@
-import { throws } from '@lilysandros/checked-exceptions'
+import { Dict, Option } from 'static-oop-for-aot'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import Ajv from 'ajv'
-import { Dict, Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
-import { packageRoot } from '../../bin/package-context.ts'
+import { MakerPackage } from '../../bin/package-context.ts'
 
 interface ResourceGroups {
   readonly groups: ReadonlyMap<string, string[]>
@@ -36,8 +35,10 @@ export class MakerConfiguration {
     return this.patterns
   }
   private static readonly json: z.ZodType<object> = z.record(z.string(), z.json())
-  /** 配置文件不符合随工具交付的 schema。 */
-  @throws(AssetError)
+  /**
+   * 配置文件不符合随工具交付的 schema。
+   * @throws {AssetError}
+   */
   public static load(root: string): MakerConfiguration {
     const config: MakerConfiguration = new MakerConfiguration()
     for (const name of MakerConfiguration.names) {
@@ -49,7 +50,7 @@ export class MakerConfiguration {
       const schema: object = MakerConfiguration.json.parse(
         JSON.parse(
           readFileSync(
-            new URL('templates/game/.maker/schemas/' + name + '.schema.json', packageRoot),
+            new URL('templates/game/.maker/schemas/' + name + '.schema.json', MakerPackage.locate()),
             'utf8',
           ),
         ),
@@ -63,8 +64,10 @@ export class MakerConfiguration {
     return config
   }
   private constructor() {}
-  /** JSON 语法错误。 */
-  @throws(AssetError)
+  /**
+   * JSON 语法错误。
+   * @throws {AssetError}
+   */
   private static parse(path: string, text: string): object {
     try {
       return MakerConfiguration.json.parse(JSON.parse(text))
@@ -90,8 +93,10 @@ export class MakerConfiguration {
         this.entries.set(key, entry.slice(0, -4) + '.ts')
     }
   }
-  /** 预加载项必须引用已声明的资源组。 */
-  @throws(AssetError)
+  /**
+   * 预加载项必须引用已声明的资源组。
+   * @throws {AssetError}
+   */
   private readGroups(path: string, value: object): void {
     const schema: z.ZodType<ResourceGroups> = z.object({
       groups: z

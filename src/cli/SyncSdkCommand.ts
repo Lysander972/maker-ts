@@ -1,4 +1,4 @@
-import { Option } from '@bloodyowl/boxed'
+import { Option } from 'static-oop-for-aot'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import prettier from 'prettier'
 import { resolve } from 'node:path'
@@ -7,7 +7,7 @@ import type { LuaDeclarationAnalyzer } from '../sdk/LuaDeclarationAnalyzer.ts'
 import type { MakerApiEntry, MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import type { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 import { ApiReference } from '../sdk/ApiReference.ts'
-import { packageVersion } from '../../bin/package-context.ts'
+import { MakerPackage } from '../../bin/package-context.ts'
 
 /**
  * @need implementation: impl-sdk-init-maker
@@ -93,7 +93,7 @@ export class SyncSdkCommand {
         {
           sourceVersion: facts.sourceVersion,
           declarationHash: facts.declarationHash,
-          generatorVersion: packageVersion,
+          generatorVersion: MakerPackage.version(),
         },
         null,
         2,

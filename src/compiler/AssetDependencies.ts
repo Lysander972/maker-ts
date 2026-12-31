@@ -1,4 +1,3 @@
-import { throws } from '@lilysandros/checked-exceptions'
 import { readFileSync } from 'node:fs'
 import { posix, resolve, matchesGlob } from 'node:path'
 import { SaxesParser, type SaxesAttribute } from 'saxes'
@@ -33,8 +32,10 @@ export class AssetDependencies {
     this.directory = directory
     this.paths = new Set(paths)
   }
-  /** 引用文件解析失败时报告资源路径。 */
-  @throws(AssetError)
+  /**
+   * 引用文件解析失败时报告资源路径。
+   * @throws {AssetError}
+   */
   public collect(roots: Iterable<string>, options: AssetOptions): void {
     for (const file of options.prune.enabled ? roots : this.paths) this.retained.add(file)
     if (!options.prune.enabled && !options.images.enabled) return
@@ -54,8 +55,10 @@ export class AssetDependencies {
     this.pin(posix.join(posix.dirname(owner), path))
     if (path.startsWith('assets/')) this.pin(path.slice(7))
   }
-  /** 无法解析引用文件时报告来源。 */
-  @throws(AssetError)
+  /**
+   * 无法解析引用文件时报告来源。
+   * @throws {AssetError}
+   */
   private visit(file: string): void {
     const suffix: string = posix.extname(file).toLowerCase()
     const stem: string = file.slice(0, -suffix.length)

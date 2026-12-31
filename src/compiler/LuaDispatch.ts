@@ -1,6 +1,5 @@
+import { Dict, Option, DispatchPlan, StaticDispatch } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
-import { Dict, Option } from '@bloodyowl/boxed'
-import { DispatchPlan, StaticDispatch } from 'static-oop-for-aot'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { LuaClassRanges } from './LuaClassRanges.ts'

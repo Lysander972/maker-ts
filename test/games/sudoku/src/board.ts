@@ -1,5 +1,4 @@
-import { Option } from '@bloodyowl/boxed'
-import { CheckedException, throws } from '@lilysandros/checked-exceptions'
+import { CheckedException, Option } from 'static-oop-for-aot'
 
 class DigitConflict extends CheckedException {
   private readonly digit: number
@@ -55,7 +54,7 @@ export class Board {
         Math.floor((i % 9) / 3) === Math.floor((s % 9) / 3))
     )
   }
-  @throws(DigitConflict)
+  /** @throws {DigitConflict} */
   private validate(n: number): void {
     for (let i: number = 0; i < 81; i++) {
       if (i !== this.selected && this.peer(i) && this.value(i) === n) throw new DigitConflict(n)

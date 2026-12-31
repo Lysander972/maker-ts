@@ -10,8 +10,8 @@ import { cloudWorkspace, previewArguments } from './cloud.ts'
 import project from '../package.json' with { type: 'json' }
 import { existsSync, readFileSync } from 'node:fs'
 import type { SourceMapReceiver } from '../src/cli/BuildCommand.ts'
-import { errorText } from '../templates/game/.maker/output.ts'
-import { makerLibrary } from '../templates/game/.maker/library.ts'
+import { MakerOutput } from './maker/output.ts'
+import { makerLibrary } from './maker/library.ts'
 import { resolve } from 'node:path'
 
 const argv = process.argv.slice(2)
@@ -19,12 +19,12 @@ if (!process.versions.bun && argv.length && argv[0] !== '--version') {
   /**
    * @need implementation: impl-tool-cache
    */
-  const { environment } = await import('../templates/game/.maker/environment.ts')
-  environment.configureCache()
+  const { MakerEnvironment } = await import('#maker-environment')
+  MakerEnvironment.configureCache()
   ;(await import('tsx/esm/api')).register()
 }
 async function run(args: string[], directory = process.cwd(), receive?: SourceMapReceiver) {
-  const { Option } = await import('@bloodyowl/boxed')
+  const { Option } = await import('static-oop-for-aot')
   const { Main } = await import('../src/bootstrap/main.ts')
   const code = await Main.run(args, directory, Option.fromUndefined(receive))
   /**
@@ -93,7 +93,7 @@ const usage = new Map([
 ])
 
 async function maker(args: string[]) {
-  const { MakerCommand } = await import('../templates/game/.maker/maker.ts')
+  const { MakerCommand } = await import('./maker/maker.ts')
   return new MakerCommand({ run }).run(args)
 }
 
@@ -130,8 +130,7 @@ async function main(args: string[]) {
     return 2
   }
   if (name === 'init' && existsSync('.maker/types')) {
-    const { MakerInitializer, MakerProject } =
-      await import('../templates/game/.maker/initialize.ts')
+    const { MakerInitializer, MakerProject } = await import('./maker/initialize.ts')
     if (args.length === 1 && !existsSync('maker.json') && !cloudWorkspace(process.cwd())) {
       MakerProject.initialize(process.cwd(), false)
       console.log('TS 游戏工作区已初始化')
@@ -144,7 +143,7 @@ async function main(args: string[]) {
       console.error('用法 maker-ts dev')
       return 2
     }
-    const { DevelopmentWatch } = await import('../templates/game/.maker/dev.ts')
+    const { DevelopmentWatch } = await import('./maker/dev.ts')
     await new DevelopmentWatch(process.cwd(), { run: buildWorkspace }).run()
     return 0
   }
@@ -171,8 +170,8 @@ async function main(args: string[]) {
       const { previewCase } = await import('./preview-case.ts')
       return previewCase(config)
     }
-    const { MakerRuntime } = await import('../templates/game/.maker/runtime.ts')
-    const { RuntimeStack } = await import('../templates/game/.maker/stack.ts')
+    const { MakerRuntime } = await import('./maker/runtime.ts')
+    const { RuntimeStack } = await import('./maker/stack.ts')
     const stack = new RuntimeStack(resolve('.'))
     const output = console.log
     try {
@@ -190,7 +189,7 @@ async function main(args: string[]) {
   }
   if (name === 'build' && args.length === 1) return buildWorkspace()
   if (name === 'build' && args.length === 2 && args[1] === '--reinit') {
-    const { MakerInitializer } = await import('../templates/game/.maker/initialize.ts')
+    const { MakerInitializer } = await import('./maker/initialize.ts')
     const code = await new MakerInitializer().run([])
     if (code !== 0) return code
     return buildWorkspace()
@@ -199,7 +198,7 @@ async function main(args: string[]) {
 }
 
 function failure(error: unknown, code: number) {
-  const message = errorText(error)
+  const message = MakerOutput.errorText(error)
   if (
     (argv[0] === 'preview' || argv[0] === 'verify' || argv[0] === 'check') &&
     argv.includes('--json')

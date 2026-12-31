@@ -1,16 +1,15 @@
+import { Dict, Option } from 'static-oop-for-aot'
 import type { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
-import { throws } from '@lilysandros/checked-exceptions'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, lstatSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs'
-import { Dict, Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 import { AssetBuild } from './AssetBuild.ts'
 import { BuildOutput, CompilerError } from './BuildOutput.ts'
 import { MakerConfiguration } from './MakerConfiguration.ts'
-import { packageRoot } from '../../bin/package-context.ts'
+import { MakerPackage } from '../../bin/package-context.ts'
 
 export class ResourceError extends CompilerError {
   private readonly path: string
@@ -46,8 +45,10 @@ export class OutputConflict extends CompilerError {
 export class OutputPaths {
   private readonly entries: Map<string, OutputEntry> = new Map()
 
-  /** 两份产物占用同一文件或文件占用父目录。 */
-  @throws(OutputConflict)
+  /**
+   * 两份产物占用同一文件或文件占用父目录。
+   * @throws {OutputConflict}
+   */
   public add(
     source: string,
     target: string,
@@ -117,8 +118,10 @@ export class StaticResources {
    * 重复注册或资源越界。
    * 工作区或图片配置无效。
    * 静态资源与页面输出冲突。
+   * @throws {ResourceError}
+   * @throws {AssetError}
+   * @throws {OutputConflict}
    */
-  @throws(ResourceError, AssetError, OutputConflict)
   public static create(project: AuthorProject): StaticResources {
     const configuration: MakerConfiguration = MakerConfiguration.load(project.base)
     const paths: string[] = StaticResources.scan(resolve(project.base, 'assets')).sort()
@@ -148,8 +151,10 @@ export class StaticResources {
     this.root = project.base
     this.tree = this.indexAssets(paths, '', '    ')
   }
-  /** 静态资源与页面共用 Maker 的 assets 目录。 */
-  @throws(OutputConflict)
+  /**
+   * 静态资源与页面共用 Maker 的 assets 目录。
+   * @throws {OutputConflict}
+   */
   private checkOutputs(pages: readonly string[]): void {
     const outputs: OutputPaths = this.outputs
     for (const page of pages) {
@@ -171,8 +176,10 @@ export class StaticResources {
       outputs.add(file, target)
     }
   }
-  /** 拒绝链接资源。 */
-  @throws(ResourceError)
+  /**
+   * 拒绝链接资源。
+   * @throws {ResourceError}
+   */
   private static scan(directory: string): string[] {
     const paths: string[] = []
     if (!existsSync(directory)) return paths
@@ -268,7 +275,7 @@ export class StaticResources {
     for (const name of ['maker-ui.d.ts', 'ui/Events.d.ts']) {
       const file: string = resolve(types, name)
       if (!existsSync(file)) continue
-      const template: URL = new URL('templates/game/.maker/types/' + name, packageRoot)
+      const template: URL = new URL('templates/game/.maker/types/' + name, MakerPackage.locate())
       const content: string = readFileSync(template, 'utf8').replaceAll('\r\n', '\n')
       if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === content) continue
       if (persist) BuildOutput.writeChanged(file, Buffer.from(content))
@@ -356,8 +363,9 @@ export class StaticResources {
    * 图片转换后输出路径冲突。
    * 依赖文件解析失败。
    * @need implementation: impl-author-types
+   * @throws {OutputConflict}
+   * @throws {AssetError}
    */
-  @throws(OutputConflict, AssetError)
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
@@ -669,8 +677,10 @@ export class StaticResources {
       )
     return lines.join('\n') + '\n'
   }
-  /** 同步前拒绝链接，避免清理越界。 */
-  @throws(ResourceError)
+  /**
+   * 同步前拒绝链接，避免清理越界。
+   * @throws {ResourceError}
+   */
   private collectStale(directory: string, targets: ReadonlySet<string>): string[] {
     this.verifyTarget(directory)
     if (!existsSync(directory)) return []
@@ -683,8 +693,10 @@ export class StaticResources {
     return stale
   }
 
-  /** 待清理目录含符号链接。 */
-  @throws(ResourceError)
+  /**
+   * 待清理目录含符号链接。
+   * @throws {ResourceError}
+   */
   private obsolete(targets: ReadonlySet<string>): string[] {
     return [
       ...this.collectStale(this.project.scripts, targets),
@@ -705,8 +717,8 @@ export class StaticResources {
    * 清理或写入的目标路径越界。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-maker-workspace-commands
+   * @throws {ResourceError}
    */
-  @throws(ResourceError)
   public copy(compiled: ReadonlyMap<string, string>): void {
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
@@ -726,8 +738,10 @@ export class StaticResources {
     for (const [path, contents] of files) BuildOutput.writeChanged(path, contents())
     this.build.summarize()
   }
-  /** 禁止写入链接目标。 */
-  @throws(ResourceError)
+  /**
+   * 禁止写入链接目标。
+   * @throws {ResourceError}
+   */
   public verifyTarget(file: string): void {
     if (!this.project.isOutput(file)) throw new ResourceError(file, '越界产物')
     let path: string = file

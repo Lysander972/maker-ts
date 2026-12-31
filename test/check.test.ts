@@ -1,6 +1,7 @@
+import { staticOop, Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
-import { environment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -9,10 +10,8 @@ import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 import ts from 'typescript'
 import { ESLint, Linter } from 'eslint'
-import { staticOop } from 'static-oop-for-aot'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
-import { Option } from '@bloodyowl/boxed'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
@@ -100,11 +99,11 @@ class CheckProject {
 /**
  * @need verification: test-governance-trace
  */
-test('模板白名单覆盖整个 SDK 包及新增模块和装箱库成员', async (t) => {
+test('模板白名单覆盖整个 SDK 包及新增模块和 static-oop-for-aot 成员', async (t) => {
   const source = [
     "import { AddedSdk } from 'maker-ts/added-sdk'",
     "import { AddedSdk as NestedSdk } from 'maker-ts/nested/added-sdk'",
-    "import { Dict } from '@bloodyowl/boxed'",
+    "import { Dict } from 'static-oop-for-aot'",
     'export const values: number[] = Dict.values({ first: AddedSdk.value, second: NestedSdk.value })',
   ].join('\n')
   const root = CheckProject.create(t, { 'main.ts': source })
@@ -625,7 +624,7 @@ test('check reports redundant types and typeof comparisons after narrowing', asy
   const root = CheckProject.create(
     t,
     {
-      'model.ts': `import { Option as O } from '@bloodyowl/boxed'
+      'model.ts': `import { Option as O } from 'static-oop-for-aot'
 export class Fixed {
   public value: O<number>
   public constructor(flag: boolean) {
@@ -653,7 +652,7 @@ export function isText(value: string | number): boolean {
   return typeof value === 'string'
 }
 `,
-      'writer.ts': `import { Option as O } from '@bloodyowl/boxed'
+      'writer.ts': `import { Option as O } from 'static-oop-for-aot'
 import { Fixed } from './model.ts'
 export function update(instance: Fixed): void { instance.value = O.Some(3) }
 `,
@@ -771,8 +770,8 @@ test('missing entry and missing config surface diagnostics', async (t) => {
  */
 test('all generic style gates run together on TypeScript and JavaScript sources', async (t) => {
   const root = CheckProject.create(t, {
-    'bad.ts': `export class CheckException extends Error {}
-import { CheckedException, throws } from '@lilysandros/checked-exceptions'
+    'bad.ts': `import { CheckedException } from 'static-oop-for-aot'
+export class CheckException extends Error {}
 class DomainError extends CheckedException {}
 import { spawn } from 'node:child_process'
 var value = 1
@@ -819,9 +818,13 @@ class ServiceConsumer {
 class ExceptionProbe {
   private constructor() {}
   public fail(): void { throw new DomainError('failure') }
-  @throws(DomainError)
+  /**
+   * @throws {DomainError}
+   */
   public declared(): void { throw new DomainError('declared') }
-  @throws(DomainError)
+  /**
+   * @throws {DomainError}
+   */
   public redundant(): void {}
   public run(): void {
     throw new TypeError('failure')
@@ -852,7 +855,7 @@ assert.equal(text, text)
           d.rule === 'static-oop/checked-exceptions' || d.rule === 'static-oop/no-redundant-throws',
       )
       .map((d) => d.message),
-    ['缺少覆盖 DomainError 的 @throws 装饰器声明。', '多余的 @throws 声明 DomainError。'],
+    ['缺少覆盖 DomainError 的 @throws 声明。', '多余的 @throws 声明 DomainError。'],
   )
   for (const rule of [
     'static-oop/named-errors',
@@ -906,6 +909,7 @@ test('ESLint and Prettier run only when their check stages are selected', async 
   const root = CheckProject.create(t, {
     'sample.ts': 'const unused=1\n',
     'second.ts': 'const extra=2\n',
+    'script.js': 'debugger\n',
   })
   const normal = await service.check(root, Option.None(), { eslint: false, prettier: false })
   assert.ok(!normal.diagnostics.some((diagnostic) => diagnostic.rule === 'prettier'))
@@ -944,6 +948,13 @@ test('ESLint and Prettier run only when their check stages are selected', async 
   assert.ok(!disabled.diagnostics.some((diagnostic) => diagnostic.rule.endsWith('unused-vars')))
 
   unlinkSync(config)
+  const moduleConfig = join(root, 'eslint.config.mjs')
+  writeFileSync(moduleConfig, "export default [{ rules: { 'no-debugger': 'error' } }]\n")
+  writeFileSync(join(root, 'src/eslint.config.mjs'), 'export default []\n')
+  const moduleStyle = await service.check(root, Option.None(), { eslint: true, prettier: false })
+  assert.ok(moduleStyle.diagnostics.some((diagnostic) => diagnostic.rule === 'no-debugger'))
+  unlinkSync(moduleConfig)
+  unlinkSync(join(root, 'src/eslint.config.mjs'))
   writeFileSync(join(root, 'src/sample.ts'), "const value: number = 'wrong'\n")
   const removed = await service.check(root, Option.None(), { eslint: true, prettier: false })
   assert.ok(removed.diagnostics.some((diagnostic) => diagnostic.rule === 'TS2322'))
@@ -1152,8 +1163,8 @@ test('游戏 TSX 检查内框、折行、裁切和可静态确定的约束', () 
   )
 })
 test('registered child environments are isolated and immutable', () => {
-  const before = environment.independentTests()
+  const before = MakerEnvironment.independentTests()
   assert.equal(Object.hasOwn(before, 'NODE_TEST_CONTEXT'), false)
   assert.ok(Object.isFrozen(before))
-  assert.deepEqual(environment.independentTests(), before)
+  assert.deepEqual(MakerEnvironment.independentTests(), before)
 })

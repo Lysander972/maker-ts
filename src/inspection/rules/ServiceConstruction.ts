@@ -1,5 +1,5 @@
+import { Option } from 'static-oop-for-aot'
 import { unionConstituents } from 'ts-api-utils'
-import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import type { Rule } from 'eslint'
 import { StaticExemptionTag } from './TypeScriptSource.ts'

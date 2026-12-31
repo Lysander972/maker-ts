@@ -1,4 +1,4 @@
-import { environment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
 import { createHash } from 'node:crypto'
 import { dirname, basename } from 'node:path'
 import { spawn, execFileSync, execFile } from 'node:child_process'
@@ -18,7 +18,7 @@ import {
   readdirSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { makerLibrary } from '../templates/game/.maker/library.ts'
+import { makerLibrary } from '../bin/maker/library.ts'
 import { test } from 'node:test'
 import { MakerPublicApi } from './maker-public.ts'
 import { UiPatches } from './maker-ui-patches.ts'
@@ -55,7 +55,7 @@ class AuthorFlow {
     const isolated = join(cwd, '.tmp/isolated.exe')
     mkdirSync(dirname(isolated), { recursive: true })
     execFileSync(
-      join(environment.windowsDirectory(), 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
+      join(MakerEnvironment.windowsDirectory(), 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'),
       ['/nologo', '/out:' + isolated, resolve('test/fixtures/IsolatedRuntime.cs')],
       { windowsHide: true },
     )

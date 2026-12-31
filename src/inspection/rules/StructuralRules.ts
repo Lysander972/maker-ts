@@ -1,3 +1,4 @@
+import { Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import { extname, posix } from 'node:path'
 import {
@@ -9,7 +10,6 @@ import {
 } from '@eslint-community/eslint-utils'
 import ts from 'typescript'
 import { Lang, parse } from '@ast-grep/napi'
-import { Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import esquery from 'esquery'
 import type { Literal as EstreeLiteral } from 'estree'

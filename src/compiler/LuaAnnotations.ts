@@ -1,6 +1,6 @@
+import { Dict, Option } from 'static-oop-for-aot'
 import { LuaProject } from './LuaProject.ts'
 import assert from 'node:assert/strict'
-import { Dict, Option } from '@bloodyowl/boxed'
 import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'

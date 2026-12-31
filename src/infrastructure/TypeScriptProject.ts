@@ -1,13 +1,13 @@
+import { Dict, Option } from 'static-oop-for-aot'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { posix } from 'node:path'
 import { z } from 'zod'
 import type { SourcePackage } from '../inspection/rules/StructuralRules.ts'
-import { Dict, Option } from '@bloodyowl/boxed'
 import { join, resolve } from 'node:path'
 import ts from 'typescript'
 import { AuthorProject, type TypeCheck } from '../compiler/AuthorProject.ts'
 import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
-import { packageRoot } from '../../bin/package-context.ts'
+import { MakerPackage } from '../../bin/package-context.ts'
 
 interface Manifest {
   readonly name: string
@@ -89,7 +89,7 @@ export class TypeScriptProject implements ProjectReader {
     const name: string = file.slice(prefix.length)
     if (!name.startsWith('facts/') && !['MakerApiFacts.ts', 'maker-facts.ts'].includes(name))
       return false
-    const original: URL = new URL('src/sdk/' + name, packageRoot)
+    const original: URL = new URL('src/sdk/' + name, MakerPackage.locate())
     return (
       existsSync(original) &&
       readFileSync(original, 'utf8').replaceAll('\r\n', '\n') === source.text

@@ -7,7 +7,9 @@ import {
   renameSync,
   rmSync,
 } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
+import { Option } from 'static-oop-for-aot'
+import { z } from 'zod'
 
 /**
  * @need implementation: impl-case-run
@@ -21,8 +23,26 @@ export function missingValidationResources(root: string) {
   ].filter((file) => !existsSync(join(root, file)))
 }
 
-export function validationResourcesReady(root: string) {
+function validationResourcesReady(root: string): boolean {
   return missingValidationResources(root).length === 0
+}
+
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
+export class ValidationResources {
+  private constructor() {}
+
+  public static native(executable: Option<string>): Option<string> {
+    return executable.map(dirname).filter(validationResourcesReady)
+  }
+
+  public static select(executable: Option<string>, web: string): string {
+    const native: Option<string> = ValidationResources.native(executable)
+    if (native.isSome()) return native.value
+    const directory: string = join(web, 'validation')
+    return validationResourcesReady(directory) ? directory : ''
+  }
 }
 
 /**
@@ -52,11 +72,17 @@ export async function installValidationResources(
     for (const name of ['CoreData.pak', 'Data.pak', 'Res.pak'])
       if (!existsSync(join(staging, 'Autoload', name))) throw new Error('引擎发行包缺少 ' + name)
     const cdn = new URL('../engine-res/', engineCdn + '/')
-    const stable = await resourceManifest('stable.json', cdn, signal)
-    const manifest = await resourceManifest(
+    const stable: StableResourceManifest = await resourceManifest(
+      'stable.json',
+      cdn,
+      signal,
+      stableManifest,
+    )
+    const manifest: EngineResourceManifest = await resourceManifest(
       stable.version + '/manifest-' + stable.client + '.json',
       cdn,
       signal,
+      engineManifest,
     )
     const font = manifest.files.find(
       (file: FontAsset) => file.fs_path === 'Fonts/MiSans-Regular.ttf',
@@ -82,10 +108,37 @@ interface FontAsset {
   ext: string
 }
 
-async function resourceManifest(path: string, cdn: URL, signal: AbortSignal) {
+interface StableResourceManifest {
+  readonly version: string
+  readonly client: string
+}
+
+interface EngineResourceManifest {
+  readonly files: readonly FontAsset[]
+}
+
+const stableManifest: z.ZodType<StableResourceManifest> = z.object({
+  version: z.string(),
+  client: z.string(),
+})
+const fontAsset: z.ZodType<FontAsset> = z.object({
+  fs_path: z.string(),
+  size: z.number().int().nonnegative(),
+  uuid: z.string(),
+  hash: z.string(),
+  ext: z.string(),
+})
+const engineManifest: z.ZodType<EngineResourceManifest> = z.object({ files: z.array(fontAsset) })
+
+async function resourceManifest<T>(
+  path: string,
+  cdn: URL,
+  signal: AbortSignal,
+  schema: z.ZodType<T>,
+): Promise<T> {
   const response = await fetch(cdn + path, { signal })
   if (!response.ok) throw new Error('下载 Web 引擎资源清单失败 HTTP ' + response.status)
-  return response.json()
+  return schema.parse(await response.json())
 }
 
 /**

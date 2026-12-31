@@ -1,7 +1,6 @@
-import { throws } from '@lilysandros/checked-exceptions'
+import { Dict, Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import { CompilerError } from './BuildOutput.ts'
-import { Dict, Option } from '@bloodyowl/boxed'
 import { basename, resolve } from 'node:path'
 import { StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
@@ -77,8 +76,10 @@ export class UiTsxCompiler {
           ),
         ),
     )
-  /** UI 文件的节点或引用无法导回。 */
-  @throws(LayoutError)
+  /**
+   * UI 文件的节点或引用无法导回。
+   * @throws {LayoutError}
+   */
   public importTsx(
     text: string,
     sourceRoot: string,
@@ -92,8 +93,10 @@ export class UiTsxCompiler {
       contents: this.toTsx(text, path, assets, Option.Some(resources)),
     }
   }
-  /** 页面资源或输出路径无效。 */
-  @throws(CompilerError)
+  /**
+   * 页面资源或输出路径无效。
+   * @throws {CompilerError}
+   */
   public compile(configFile: string): UiTsxResult {
     const project: AuthorProject = new AuthorProject(configFile)
     const program: ts.Program = ts.createProgram(
@@ -159,8 +162,10 @@ export class UiTsxCompiler {
     }
   }
 
-  /** 静态页面语法或属性非法。 */
-  @throws(LayoutError)
+  /**
+   * 静态页面语法或属性非法。
+   * @throws {LayoutError}
+   */
   public toJson(
     text: string,
     file: string,
@@ -196,8 +201,10 @@ export class UiTsxCompiler {
     }
     return this.toJsonSource(source, resources)
   }
-  /** 页面入口或节点不符合静态布局约束。 */
-  @throws(LayoutError)
+  /**
+   * 页面入口或节点不符合静态布局约束。
+   * @throws {LayoutError}
+   */
   private toJsonSource(source: ts.SourceFile, resources: Option<StaticResources>): string {
     this.bindings.length = 0
     this.events.clear()
@@ -213,8 +220,10 @@ export class UiTsxCompiler {
     )
     return JSON.stringify(data, null, 2) + '\n'
   }
-  /** 页面只允许导入类型和静态资源。 */
-  @throws(LayoutError)
+  /**
+   * 页面只允许导入类型和静态资源。
+   * @throws {LayoutError}
+   */
   private imports(source: ts.SourceFile): Option<string> {
     let table: Option<string> = Option.None()
     for (const item of source.statements.slice(0, -1)) {
@@ -237,8 +246,10 @@ export class UiTsxCompiler {
     }
     return table
   }
-  /** 具名值导入只允许静态资源表。 */
-  @throws(LayoutError)
+  /**
+   * 具名值导入只允许静态资源表。
+   * @throws {LayoutError}
+   */
   private assetTable(
     clause: ts.ImportClause,
     moduleName: string,
@@ -260,8 +271,10 @@ export class UiTsxCompiler {
     }
     return table
   }
-  /** 页面只接受静态 JSX，函数参数声明页面所需的事件。 */
-  @throws(LayoutError)
+  /**
+   * 页面只接受静态 JSX，函数参数声明页面所需的事件。
+   * @throws {LayoutError}
+   */
   private layout(entry: ts.Statement): ts.Expression {
     if (ts.isExportAssignment(entry) && !Option.fromUndefined(entry.isExportEquals).getOr(false))
       return entry.expression
@@ -287,8 +300,10 @@ export class UiTsxCompiler {
     if (root.isNone()) throw this.invalid(statement, '缺少根节点')
     return root.value
   }
-  /** 事件须来自页面 Props。 */
-  @throws(LayoutError)
+  /**
+   * 事件须来自页面 Props。
+   * @throws {LayoutError}
+   */
   private pageProps(param: ts.ParameterDeclaration): void {
     if (
       !ts.isObjectBindingPattern(param.name) ||
@@ -310,8 +325,10 @@ export class UiTsxCompiler {
       this.events.set(item.name.text, key.text)
     }
   }
-  /** 节点无法映射。 */
-  @throws(LayoutError)
+  /**
+   * 节点无法映射。
+   * @throws {LayoutError}
+   */
   private element(node: ts.Node, ids: DocumentIds, path: string): NonNullable<z.util.JSONType> {
     if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node))
       throw this.invalid(node, '仅接受静态标签')
@@ -340,8 +357,10 @@ export class UiTsxCompiler {
     if (ts.isJsxElement(node)) fields.set('children', this.children(node, ids, path))
     return Dict.fromEntries(fields)
   }
-  /** 子节点必须是静态元素。 */
-  @throws(LayoutError)
+  /**
+   * 子节点必须是静态元素。
+   * @throws {LayoutError}
+   */
   private children(
     node: ts.JsxElement,
     ids: DocumentIds,
@@ -354,8 +373,10 @@ export class UiTsxCompiler {
     }
     return children
   }
-  /** 属性值必须是静态值或已声明的事件。 */
-  @throws(LayoutError)
+  /**
+   * 属性值必须是静态值或已声明的事件。
+   * @throws {LayoutError}
+   */
   private attribute(
     attr: ts.JsxAttribute,
     ids: DocumentIds,
@@ -377,8 +398,10 @@ export class UiTsxCompiler {
     if (expr.isNone()) throw this.invalid(attr, '需要静态属性值')
     return this.literal(expr.value, ids, path)
   }
-  /** 不支持动态属性表达式。 */
-  @throws(LayoutError)
+  /**
+   * 不支持动态属性表达式。
+   * @throws {LayoutError}
+   */
   private literal(
     value: ts.Expression,
     ids: DocumentIds,
@@ -418,8 +441,10 @@ export class UiTsxCompiler {
     if (ts.isObjectLiteralExpression(value)) return Option.Some(this.object(value, ids, path))
     throw this.invalid(value, '不接受动态表达式')
   }
-  /** 静态资源成员须命中本次扫描结果。 */
-  @throws(LayoutError)
+  /**
+   * 静态资源成员须命中本次扫描结果。
+   * @throws {LayoutError}
+   */
   private assetValue(value: ts.PropertyAccessExpression, ids: DocumentIds, path: string): string {
     let root: ts.Expression = value
     const keys: string[] = []
@@ -439,15 +464,19 @@ export class UiTsxCompiler {
     this.bindings.push(path)
     return ids.resources.value.build.target(file.value)
   }
-  /** 数值须为有限数。 */
-  @throws(LayoutError)
+  /**
+   * 数值须为有限数。
+   * @throws {LayoutError}
+   */
   private number(value: ts.NumericLiteral): number {
     const n: number = Number(value.text)
     if (!Number.isFinite(n)) throw this.invalid(value, '数值超出范围')
     return n
   }
-  /** 对象属性必须可静态解析。 */
-  @throws(LayoutError)
+  /**
+   * 对象属性必须可静态解析。
+   * @throws {LayoutError}
+   */
   private object(
     value: ts.ObjectLiteralExpression,
     ids: DocumentIds,
@@ -472,8 +501,10 @@ export class UiTsxCompiler {
   private eventKey(key: string): boolean {
     return key.startsWith('on') && key.length > 2 && key.charAt(2) !== key.charAt(2).toLowerCase()
   }
-  /** 事件未引用页面参数。 */
-  @throws(LayoutError)
+  /**
+   * 事件未引用页面参数。
+   * @throws {LayoutError}
+   */
   private eventValue(node: ts.Node): string {
     if (ts.isIdentifier(node)) {
       const name: Option<string> = Option.fromUndefined(this.events.get(node.text))
@@ -481,8 +512,10 @@ export class UiTsxCompiler {
     }
     throw this.invalid(node, '事件须引用页面参数中的处理器')
   }
-  /** 节点 ID 必须非空且唯一。 */
-  @throws(LayoutError)
+  /**
+   * 节点 ID 必须非空且唯一。
+   * @throws {LayoutError}
+   */
   private register(
     value: Option<NonNullable<z.util.JSONType>>,
     ids: DocumentIds,
@@ -506,8 +539,10 @@ export class UiTsxCompiler {
       message,
     )
   }
-  /** JSON 结构不符合静态 UI 契约。 */
-  @throws(LayoutError)
+  /**
+   * JSON 结构不符合静态 UI 契约。
+   * @throws {LayoutError}
+   */
   public toTsx(
     text: string,
     file: string,
@@ -563,8 +598,8 @@ export class UiTsxCompiler {
   /**
    * 导回前核对原始路径，防止映射到同名成员。
    * @fallback 未转换的资源直接使用页面中的文件名。
+   * @throws {LayoutError}
    */
-  @throws(LayoutError)
   private printAsset(
     value: string,
     file: string,
@@ -581,8 +616,10 @@ export class UiTsxCompiler {
     references.used.add(member)
     return 'assets.' + member
   }
-  /** 事件值必须对应页面处理器。 */
-  @throws(LayoutError)
+  /**
+   * 事件值必须对应页面处理器。
+   * @throws {LayoutError}
+   */
   private printEvent(
     value: NonNullable<z.util.JSONType>,
     tag: string,
@@ -609,8 +646,10 @@ export class UiTsxCompiler {
     }
     return name
   }
-  /** 事件或资源引用无效。 */
-  @throws(LayoutError)
+  /**
+   * 事件或资源引用无效。
+   * @throws {LayoutError}
+   */
   private printValue(
     input: Option<NonNullable<z.util.JSONType>>,
     tag: string,
@@ -661,8 +700,10 @@ export class UiTsxCompiler {
     }
     return JSON.stringify(value)
   }
-  /** 非法组件、属性或子树。 */
-  @throws(LayoutError)
+  /**
+   * 非法组件、属性或子树。
+   * @throws {LayoutError}
+   */
   private print(
     node: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>>,
     depth: number,

@@ -1,6 +1,6 @@
+import { Option } from 'static-oop-for-aot'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
-import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { RuntimeImports } from './RuntimeImports.ts'
 import { Diagnostics, type Diagnostic } from './Diagnostic.ts'

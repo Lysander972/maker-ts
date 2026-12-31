@@ -15,7 +15,7 @@ import {
   cpSync,
 } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { resolve, relative, dirname, basename } from 'node:path'
+import { resolve, basename } from 'node:path'
 import project from '../package.json' with { type: 'json' }
 
 /**
@@ -50,6 +50,7 @@ export const manifest = {
   ...common,
   name: project.name,
   bin: { 'maker-ts': 'npm-cli.mjs' },
+  imports: { ...project.imports, '#maker-game-ignore': './templates/game/gitignore.txt' },
   dependencies: {
     ...runtime,
     typescript,
@@ -104,7 +105,6 @@ function pack(pkg: { name: string }) {
   return cwd
 }
 /**
- * @format-exempt esbuild 的 onLoad 接口要求用 RegExp 筛选 TypeScript 文件。
  * @need implementation: impl-npm-publish
  */
 async function compile(cwd: string) {
@@ -112,16 +112,9 @@ async function compile(cwd: string) {
   for (const name of data)
     cpSync(name, resolve(cwd, name), {
       recursive: true,
-      filter: (file) => {
-        if (['node_modules', '.git'].includes(basename(file)) || file.endsWith('.tsbuildinfo'))
-          return false
-        const path = relative('templates/game/.maker', file).replaceAll('\\', '/')
-        return !path.includes('/') &&
-          path.endsWith('.ts') &&
-          !['environment.ts', 'test.ts'].includes(path)
-          ? false
-          : !['vendor/maker.bundle.map', 'node_modules', '.git'].includes(path)
-      },
+      filter: (file) =>
+        !['node_modules', '.git', 'maker.bundle.map'].includes(basename(file)) &&
+        !file.endsWith('.tsbuildinfo'),
     })
   copyFileSync('templates/game/.gitignore', resolve(cwd, 'templates/game/gitignore.txt'))
   for (const target of platforms) {
@@ -145,31 +138,6 @@ async function compile(cwd: string) {
         'process.arch': JSON.stringify(cpu),
         'process.versions.bun': 'undefined',
       },
-      plugins: [
-        {
-          name: 'workspace-files',
-          setup(builder) {
-            builder.onLoad({ filter: /[.]ts$/ }, ({ path }) => {
-              const file = relative('.', path).replaceAll('\\', '/')
-              const contents = readFileSync(path, 'utf8').replaceAll(
-                'import.meta.url',
-                'new URL(' + JSON.stringify('../' + file) + ',import.meta.url).href',
-              )
-              return {
-                contents:
-                  file === 'src/workspace/ProjectScaffolder.ts'
-                    ? contents.replace(
-                        "this.read('templates/game/' + path)",
-                        "this.read('templates/game/' + (path === '.gitignore' ? 'gitignore.txt' : path))",
-                      )
-                    : contents,
-                loader: 'ts',
-                resolveDir: dirname(path),
-              }
-            })
-          },
-        },
-      ],
     })
   }
 }

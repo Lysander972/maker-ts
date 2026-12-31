@@ -1,7 +1,7 @@
 import { staticOop, type StaticOopOptions, type UserWhitelist } from 'static-oop-for-aot'
 import tseslint from 'typescript-eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
-import { Option } from '@bloodyowl/boxed'
+import { Option } from 'static-oop-for-aot'
 import type { Linter } from 'eslint'
 import { RegexConfigurationRules, TestEvidenceRules } from './StructuralRules.ts'
 import { StaticExemptionTag } from './TypeScriptSource.ts'
@@ -40,15 +40,26 @@ export class CodebaseConfiguration {
       file.endsWith('.tsx'),
     )
     const sources: string = '**/*.{ts,tsx,mts,cts,js,mjs,cjs,jsx}'
+    const upstreamMaker: string = 'bin/maker/**/*.ts'
+const entries: readonly string[] = [
+      'bin/maker-ts.ts',
+      'bin/npm-cli.ts',
+      'bin/package-npm.ts',
+      'bin/build-maker.ts',
+      'bin/prepare-games.ts',
+      'bin/sync-ui.ts',
+      'bin/validation-worker.ts',
+      'templates/game/.maker/test.ts',
+    ]
     const preset: Linter.Config[] = staticOop({
       ...options,
       files: implementation,
-      ignores: pageFiles,
+      ignores: [...pageFiles, ...entries, upstreamMaker],
     }).map(
-      // 脚本和测试也使用共享规则，完整预设仍按实现文件生效。
+      // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src、bin 与 templates/game/.maker。
       (entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
-          ? { ...entry, files: [sources] }
+          ? { ...entry, files: [sources], ignores: [...entries, upstreamMaker] }
           : entry,
     )
     if (pageFiles.length > 0)
@@ -59,6 +70,14 @@ export class CodebaseConfiguration {
           allowDefaultFunction: true,
         }),
       )
+    preset.push(
+      ...staticOop({
+        ...options,
+        files: entries,
+        topLevelExceptions:
+          ':not(ExpressionStatement[expression.type="CallExpression"]):not(ExpressionStatement[expression.type="AwaitExpression"])',
+      }),
+    )
     const config: Linter.Config[] = [
       {
         linterOptions: {

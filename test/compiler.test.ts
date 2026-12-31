@@ -1,3 +1,4 @@
+import { Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
 import {
@@ -11,10 +12,9 @@ import {
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { SourceMap } from 'node:module'
-import { Option } from '@bloodyowl/boxed'
-import { MakerCommand } from '../templates/game/.maker/maker.ts'
-import { makerLibrary } from '../templates/game/.maker/library.ts'
-import { RuntimeStack } from '../templates/game/.maker/stack.ts'
+import { MakerCommand } from '../bin/maker/maker.ts'
+import { makerLibrary } from '../bin/maker/library.ts'
+import { RuntimeStack } from '../bin/maker/stack.ts'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -42,8 +42,7 @@ test('游戏依赖在 Maker Runtime 保留受检异常和 Option 的行为', (t)
   cli('init')
   writeFileSync(
     join(cwd, 'src/main.ts'),
-    `import { CheckedException, throws } from '@lilysandros/checked-exceptions'
-import { Option as O } from '@bloodyowl/boxed'
+    `import { CheckedException, Option as O } from 'static-oop-for-aot'
 import { log, LOG_INFO } from 'maker'
 export class MissingError extends CheckedException {
   private readonly reason: string = 'missing'
@@ -62,7 +61,9 @@ export class OrdinaryError extends Error {
 }
 export class Game {
   private constructor() {}
-  @throws(MissingError)
+  /**
+   * @throws {MissingError}
+   */
   private static read(item: O<number>): number {
     if (item.isSome()) return item.value
     throw new MissingError()
@@ -132,19 +133,19 @@ class CompilerProject {
 /**
  * @need verification: verification-game-install
  */
-test('boxed 缺失的运行值在编译时按引用位置报错，保留类型导入与游戏同名方法', (t) => {
-  const root = AuthorWorkspace.create(t, 'boxed-values-')
+test('static-oop-for-aot 缺失的运行值在编译时按引用位置报错，保留类型导入与游戏同名方法', (t) => {
+  const root = AuthorWorkspace.create(t, 'runtime-values-')
   const config = CompilerProject.configure(root)
   const file = join(root, 'main.ts')
   writeFileSync(
     file,
-    `import { Result as R, Option } from '@bloodyowl/boxed'
-import * as Boxed from '@bloodyowl/boxed'
+    `import { Result as R, Option } from 'static-oop-for-aot'
+import * as Runtime from 'static-oop-for-aot'
 export class Game {
   static start(): void {
     R.Ok(1)
     Option.Some(0).toResult('empty')
-    Boxed.Dict.keys({})
+    Runtime.Dict.keys({})
   }
 }`,
   )
@@ -159,7 +160,7 @@ export class Game {
   assert.ok(failed.diagnostics[2]!.includes('Dict'))
   writeFileSync(
     file,
-    `import type { Result } from '@bloodyowl/boxed'
+    `import type { Result } from 'static-oop-for-aot'
 export class Game {
   static toResult(): number { return 1 }
   static start(_input?: Result<number, string>): void { Game.toResult() }

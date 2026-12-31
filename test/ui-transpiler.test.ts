@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { Main } from '../src/bootstrap/main.ts'
-import { MakerInitializer, MakerProject } from '../templates/game/.maker/initialize.ts'
+import { MakerInitializer, MakerProject } from '../bin/maker/initialize.ts'
 
 /**
  * @need verification: verification-tsx-ui-json-roundtrip

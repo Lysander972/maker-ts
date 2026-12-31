@@ -1,25 +1,21 @@
+import { staticOop } from 'static-oop-for-aot'
 import { ESLint, Linter } from 'eslint'
 import { runJscpd } from 'jscpd'
-import { staticOop } from 'static-oop-for-aot'
 import { findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import {
-  services as serviceTable,
-  serviceInput,
-  serviceMessage,
-} from '../templates/game/.maker/services.ts'
-import { parseOptions } from '../templates/game/.maker/options.ts'
-import { serviceReceipt } from '../templates/game/.maker/receipts.ts'
+import { services as serviceTable, serviceInput, serviceMessage } from '../bin/maker/services.ts'
+import { MakerOptions } from '../bin/maker/options.ts'
+import { MakerReceipt } from '../bin/maker/receipts.ts'
 import { cloudWorkspace, commitWorkspace, previewArguments } from '../bin/cloud.ts'
 import { assessReport, reportSchema, runtimeOptions } from '../bin/runtime-options.ts'
-import { webInstall } from '../bin/web-install.ts'
+import { WebRuntimeInstall } from '../bin/web-install.ts'
 import { resourceUuid } from '../bin/maker-meta.ts'
-import { MakerCommand } from '../templates/game/.maker/maker.ts'
+import { MakerCommand } from '../bin/maker/maker.ts'
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
-import { MakerProject } from '../templates/game/.maker/initialize.ts'
-import { makerLibrary } from '../templates/game/.maker/library.ts'
+import { MakerProject } from '../bin/maker/initialize.ts'
+import { makerLibrary } from '../bin/maker/library.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
-import { environment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -564,10 +560,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     Object.keys(lock.packages).filter((path) => path.endsWith('/' + rules)),
     ['node_modules/' + rules],
   )
-  for (const name of ['@bloodyowl/boxed', '@lilysandros/checked-exceptions', 'jscpd']) {
-    assert.equal(manifest.devDependencies[name], tool.dependencies[name])
-    assert.equal(lock.packages['node_modules/' + name].version, tool.dependencies[name])
-  }
+  assert.equal(manifest.devDependencies['@bloodyowl/boxed'], undefined)
+  assert.equal(manifest.devDependencies['@lilysandros/checked-exceptions'], undefined)
+  assert.equal(manifest.devDependencies['jscpd'], tool.dependencies['jscpd'])
+  assert.equal(lock.packages['node_modules/jscpd'].version, tool.dependencies['jscpd'])
   assert.equal(manifest.devDependencies['maker-ts'], 'latest')
   assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.maker/jscpd.json src bin')
   assert.equal(manifest.scripts.jscpd, 'jscpd --config .maker/jscpd.json src')
@@ -1075,7 +1071,7 @@ test('every service maps flat options to declared Maker fields and shows a task-
     const request = serviceInput(
       service,
       process.cwd(),
-      parseOptions(args ? args.split(' ') : [], service.fields),
+      MakerOptions.parse(args ? args.split(' ') : [], service.fields),
     )
     const schema = declared.find((item) => item.name === service.tool)!.inputSchema
     for (const key of Object.keys(request.payload))
@@ -1083,7 +1079,7 @@ test('every service maps flat options to declared Maker fields and shows a task-
     for (const key of schema.required || [])
       if (key !== 'target_dir') assert.ok(key in request.payload, service.name + ' ' + key)
     requests.set(service.name, request.payload)
-    const response = serviceReceipt(
+    const response = MakerReceipt.serviceReceipt(
       { structuredContent: { ...value, request_id: 'noise', debug: 'noise' } },
       request.payload,
       service.render,
@@ -1138,8 +1134,12 @@ test('every service maps flat options to declared Maker fields and shows a task-
 test('Maker receipts keep actionable errors, QR links and useful local state', () => {
   const qr = serviceTable.find((s) => s.name === 'qrcode')!
   const render = (value: string) =>
-    serviceReceipt({ content: [{ type: 'text', text: value }] }, {}, qr.render, qr.renderText)
-      .summary
+    MakerReceipt.serviceReceipt(
+      { content: [{ type: 'text', text: value }] },
+      {},
+      qr.render,
+      qr.renderText,
+    ).summary
   assert.equal(
     render('![测试](https://example.invalid/qr.png)'),
     '测试二维码  https://example.invalid/qr.png',
@@ -1160,7 +1160,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
     message: '请核对尺寸。',
     next_action: hint,
   }
-  const result = serviceReceipt(
+  const result = MakerReceipt.serviceReceipt(
     {
       content: [{ text: JSON.stringify(saved) }, { text: hint }],
       structuredContent: {
@@ -1178,7 +1178,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
     result.summary,
     'assets/generate_image.png\n请核对尺寸。\n请检查透明边缘。\n请预览成品。\n背景应透明。',
   )
-  const interrupted = serviceReceipt(
+  const interrupted = MakerReceipt.serviceReceipt(
     {
       isError: true,
       recoveryHint: '请检查原任务。',
@@ -1193,7 +1193,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
       interrupted.summary.includes('用量'),
   )
   const voice = serviceTable.find((s) => s.name === 'voice confirm')!
-  const confirmed = serviceReceipt(
+  const confirmed = MakerReceipt.serviceReceipt(
     {
       structuredContent: {
         mapping: { characterName: '店主', voiceId: '1' },
@@ -1210,7 +1210,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
       !confirmed.summary.includes('text_to_dialogue'),
   )
   const model = serviceTable.find((s) => s.name === 'model')!
-  const review = serviceReceipt(
+  const review = MakerReceipt.serviceReceipt(
     {
       structuredContent: {
         asset_id: 'a',
@@ -1225,7 +1225,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
   for (const part of ['assets/front.png', 'https://left', '明确同意', '--step-id review'])
     assert.ok(review.summary.includes(part))
   assert.ok(!review.summary.includes('https://front'))
-  const failed = serviceReceipt(
+  const failed = MakerReceipt.serviceReceipt(
     { structuredContent: { success: true, download: { success: false, error: 'HTTP 404' } } },
     {},
     image.render,
@@ -1242,13 +1242,13 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
       serviceInput(image, process.cwd(), { prompt: 'x', target_size: '32x32', output: path }),
     )
   const submit = serviceTable.find((s) => s.name === 'submit')!
-  const blocked = serviceReceipt(
+  const blocked = MakerReceipt.serviceReceipt(
     { isError: true, structuredContent: { settingsStatus: { issues: ['bad entry'] } } },
     {},
     submit.render,
   )
   assert.equal(blocked.summary, '.project/settings.json  bad entry')
-  const rejected = serviceReceipt(
+  const rejected = MakerReceipt.serviceReceipt(
     {
       isError: true,
       structuredContent: {
@@ -1268,7 +1268,7 @@ test('Maker receipts keep actionable errors, QR links and useful local state', (
       rejected.summary.includes('稍后重试 npm run maker -- submit。'),
   )
   const ads = serviceTable.find((s) => s.name === 'ads')!
-  const inactive = serviceReceipt(
+  const inactive = MakerReceipt.serviceReceipt(
     {
       structuredContent: {
         data: {
@@ -1419,7 +1419,7 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
     ]),
     1,
   )
-  assert.equal(stderr.pop(), 'message: 输入有误')
+  assert.match(stderr.pop()!, /^Error: message: 输入有误\n\s+at /)
 })
 
 /**
@@ -1512,7 +1512,10 @@ test('启动和刷新按目标补装引擎，运行后才警告，安装失败�
     assert.equal(action, 'install')
     return { ok: false, error: '安装失败' }
   }
-  assert.deepEqual(await invoke('preview.start'), { ok: false, error: '安装失败' })
+  const failure = await invoke('preview.start')
+  assert.equal(failure.ok, false)
+  assert.ok(failure.error)
+  assert.match(failure.error, /^Error: 安装失败\n\s+at MakerRuntime\.prepare/)
 })
 
 test('Maker workbench uses the selected TS root, gates side effects on build, and preserves task parameters', async (t) => {
@@ -1721,7 +1724,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const npm = (script: string, ...args: string[]) =>
     execFileSync(process.execPath, [resolve('node_modules/npm/bin/' + script), ...args], {
       cwd,
-      env: environment.independentTests(),
+      env: MakerEnvironment.independentTests(),
       encoding: 'utf8',
       windowsHide: true,
     })
@@ -2273,7 +2276,7 @@ test('zero argument init creates one repository, checks game sources and regener
       cwd,
       encoding: 'utf8',
       windowsHide: true,
-      env: environment.independentTests(),
+      env: MakerEnvironment.independentTests(),
     },
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
@@ -2574,7 +2577,7 @@ test('Web 安装锁仅回收已退出进程，失败后释放锁', async (t) => 
   }
   writeFileSync(lock, '{"pid":123}')
   await assert.rejects(
-    webInstall(
+    WebRuntimeInstall.run(
       lock,
       async () => assert.fail(),
       claim,
@@ -2584,7 +2587,7 @@ test('Web 安装锁仅回收已退出进程，失败后释放锁', async (t) => 
   )
   assert.equal(readFileSync(lock, 'utf8'), '{"pid":123}')
   await assert.rejects(
-    webInstall(
+    WebRuntimeInstall.run(
       lock,
       async () => {
         assert.equal(JSON.parse(readFileSync(lock, 'utf8')).pid, process.pid)

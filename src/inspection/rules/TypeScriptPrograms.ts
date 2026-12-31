@@ -1,8 +1,8 @@
+import { Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import ts from 'typescript'
 import type { Rule } from 'eslint'
 import { z } from 'zod'
-import { Option } from '@bloodyowl/boxed'
 export interface ESLintTypeSource {
   readonly program: ts.Program
   readonly source: ts.SourceFile

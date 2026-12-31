@@ -1,4 +1,4 @@
-import { Option } from '@bloodyowl/boxed'
+import { Option } from 'static-oop-for-aot'
 import { relative, resolve } from 'node:path'
 import { z } from 'zod'
 import { CommandArguments } from './CommandArguments.ts'

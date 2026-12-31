@@ -1,8 +1,8 @@
 import { linkSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
-import { MakerRuntime } from '../templates/game/.maker/runtime.ts'
-import { RuntimeStack } from '../templates/game/.maker/stack.ts'
+import { MakerRuntime } from './maker/runtime.ts'
+import { RuntimeStack } from './maker/stack.ts'
 import type { RuntimeOptions } from './runtime-options.ts'
 
 /**

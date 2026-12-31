@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
 import { makerLibrary, type ValidationOptions } from './library.ts'
 import type { RuntimeStack } from './stack.ts'
-import { errorText, makerText } from './output.ts'
+import { MakerOutput } from './output.ts'
 import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
-import { assessReport, reportSchema, type RuntimeOptions } from '../../../bin/runtime-options.ts'
+import { assessReport, reportSchema, type RuntimeOptions } from '../runtime-options.ts'
 import { MakerProject } from './initialize.ts'
 
 /**
@@ -161,7 +161,7 @@ export class MakerRuntime {
       else warning = await MakerRuntime.prepare(lib, project, { web: false }, controller.signal)
       outcome = await lib.runSkillValidation(project, options, controller.signal)
     } catch (error) {
-      console.error(stack.map(errorText(error)))
+      console.error(stack.map(MakerOutput.errorText(error)))
       return 1
     } finally {
       if (warning) console.warn(warning)
@@ -177,7 +177,7 @@ export class MakerRuntime {
     writeFileSync(join(destination, 'typescript.log'), mapped.join('\n') + '\n')
     if (locations.length) console.error(locations.join('\n'))
     if (!outcome.report) {
-      console.error(stack.map(makerText(outcome.error)))
+      console.error(stack.map(MakerOutput.makerText(outcome.error)))
       console.error('Maker 运行验收失败。证据位于 ' + destination)
       return 1
     }
@@ -231,7 +231,12 @@ export class MakerRuntime {
     if (!ok) {
       console.error(
         stack.map(
-          makerText({ phases: outcome.report.phases, error: outcome.error, missing, screenshots }),
+          MakerOutput.makerText({
+            phases: outcome.report.phases,
+            error: outcome.error,
+            missing,
+            screenshots,
+          }),
         ),
       )
       console.error('Maker 运行验收失败。证据位于 ' + destination)

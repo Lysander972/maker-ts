@@ -253,7 +253,7 @@ Maker 命令的展示与隐藏
    :status: active
    :implements: dsn-maker-command-selection
 
-   bin/maker-ts.ts 负责顶层分派。templates/game/.maker/maker.ts 显式选取命令，集中登记各命令的选项、帮助、执行和结果翻译。services.ts 对接上游服务字段并登记逐项操作引导，receipts.ts 按结果状态翻译回执与下一步提示。内部构建和检查不另设官方入口。
+   bin/maker-ts.ts 负责顶层分派。bin/maker/maker.ts 显式选取命令，集中登记各命令的选项、帮助、执行和结果翻译。services.ts 对接上游服务字段并登记逐项操作引导，receipts.ts 按结果状态翻译回执与下一步提示。内部构建和检查不另设官方入口。
 
 .. verification:: 展示清单与实际操作一一相符
    :id: verification-maker-command-selection

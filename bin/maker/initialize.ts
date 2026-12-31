@@ -1,3 +1,4 @@
+import { MakerPackage } from '../package-context.ts'
 import {
   existsSync,
   lstatSync,
@@ -7,11 +8,11 @@ import {
   copyFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { ProjectScaffolder } from '../../../src/workspace/ProjectScaffolder.ts'
-import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
+import { ProjectScaffolder } from '../../src/workspace/ProjectScaffolder.ts'
+import { MakerConfiguration } from '../../src/compiler/MakerConfiguration.ts'
 import { resolve } from 'node:path'
 import { z } from 'zod'
-import { cloudWorkspace } from '../../../bin/cloud.ts'
+import { cloudWorkspace } from '../cloud.ts'
 import { makerLibrary } from './library.ts'
 
 /**
@@ -89,13 +90,17 @@ export class MakerProject {
         '.maker/schemas/' + name + '.schema.json',
       ]) {
         const file = resolve(root, path)
-        if (!existsSync(file)) copyFileSync(new URL('../' + path, import.meta.url), file)
+        if (!existsSync(file))
+          copyFileSync(new URL('templates/game/' + path, MakerPackage.locate()), file)
         else if (lstatSync(file).isSymbolicLink()) throw new Error('配置文件不能是链接 ' + file)
       }
     }
     ProjectScaffolder.updateGuide(
       root,
-      readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n'),
+      readFileSync(new URL('templates/game/AGENTS.md', MakerPackage.locate()), 'utf8').replaceAll(
+        '\r\n',
+        '\n',
+      ),
     )
     if (fetched && existsSync(resolve(root, '.git'))) {
       const git = (...args: string[]) =>

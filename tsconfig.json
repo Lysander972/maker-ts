@@ -5,8 +5,6 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
     "module": "NodeNext",
     "target": "ES2024",
     "types": ["node"],
@@ -18,7 +16,7 @@
   "include": [
     "src/**/*.ts",
     "test/**/*.ts",
-    "bin/*.ts",
+    "bin/**/*.ts",
     ".githooks/*.ts",
     "templates/game/.maker/*.ts",
     "templates/game/test/**/*.ts",

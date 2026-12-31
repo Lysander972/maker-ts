@@ -1,10 +1,9 @@
+import { Option } from 'static-oop-for-aot'
 import { CompilerError } from '../compiler/BuildOutput.ts'
-import { throws } from '@lilysandros/checked-exceptions'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { z } from 'zod'
 import { ProjectCommand } from './ProjectCommand.ts'
-import { Option } from '@bloodyowl/boxed'
 import type { SourceMapReceiver } from '../cli/BuildCommand.ts'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import * as TypeScript from '../sdk/TypeScriptDeclarationSerializer.ts'
@@ -36,8 +35,10 @@ export class Main {
     return 0
   }
 
-  /** 初始化或构建工作区失败。 */
-  @throws(CompilerError)
+  /**
+   * 初始化或构建工作区失败。
+   * @throws {CompilerError}
+   */
   public static async run(
     args: readonly string[],
     directory: string = process.cwd(),

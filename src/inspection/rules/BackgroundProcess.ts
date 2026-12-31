@@ -1,6 +1,6 @@
+import { Option } from 'static-oop-for-aot'
 import { findVariable, getPropertyName, getStringIfConstant } from '@eslint-community/eslint-utils'
 import { relative, resolve, dirname, win32 } from 'node:path'
-import { Option } from '@bloodyowl/boxed'
 import type { Rule, Scope } from 'eslint'
 import type { Literal, Node, Property } from 'estree'
 import { z } from 'zod'

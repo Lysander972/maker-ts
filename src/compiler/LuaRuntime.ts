@@ -1,4 +1,4 @@
-import { Option } from '@bloodyowl/boxed'
+import { Option } from 'static-oop-for-aot'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import { LuaLibFeature as Feature, LuaTarget, type EmitFile, type Plugin } from 'typescript-to-lua'
