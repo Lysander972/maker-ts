@@ -28,7 +28,12 @@ export class RuntimeImports {
       if (specifier.isSome() && ts.isStringLiteralLike(specifier.value)) {
         const site: ts.StringLiteralLike = specifier.value
         const declaration: Option<ts.Declaration> = Option.fromUndefined(
-          checker.getSymbolAtLocation(site)?.declarations?.[0],
+          checker.getSymbolAtLocation(site),
+        ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+          Option.fromUndefined(symbol.declarations).flatMap(
+            (declarations: readonly ts.Declaration[]): Option<ts.Declaration> =>
+              Option.fromUndefined(declarations[0]),
+          ),
         )
         if (declaration.isSome() && !declaration.value.getSourceFile().isDeclarationFile)
           this.connect(file, this.results.path(declaration.value.getSourceFile().fileName), site)
@@ -69,7 +74,11 @@ export class RuntimeImports {
   private static typeImport(clause: ts.ImportClause): boolean {
     const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(clause.namedBindings)
     return (
-      clause.phaseModifier === ts.SyntaxKind.TypeKeyword ||
+      Option.fromUndefined(clause.phaseModifier).mapOr(
+        false,
+        (modifier: ts.ImportPhaseModifierSyntaxKind): boolean =>
+          modifier === ts.SyntaxKind.TypeKeyword,
+      ) ||
       (Option.fromUndefined(clause.name).isNone() &&
         bindings.isSome() &&
         ts.isNamedImports(bindings.value) &&

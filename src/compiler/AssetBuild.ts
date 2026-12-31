@@ -1,3 +1,5 @@
+import sharp from 'sharp'
+import type { Metadata, Sharp } from 'sharp'
 import { throws } from '@lilysandros/checked-exceptions'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -117,7 +119,10 @@ export class AssetBuild {
       if (!this.config.images.enabled || this.dependencies.fixed.has(file)) continue
       const ext: string = posix.extname(file)
       if (!AssetBuild.images.has(ext.toLowerCase())) continue
-      const settings: ImageSettings = { ...this.config.images, ...this.overrides.get(file) }
+      const override: Option<ImageFile> = Option.fromUndefined(this.overrides.get(file))
+      const settings: ImageSettings = override.isSome()
+        ? { ...this.config.images, ...override.value }
+        : { ...this.config.images }
       if (
         !settings.enabled ||
         this.config.images.exclude.some((pattern: string): boolean => matchesGlob(file, pattern))
@@ -161,11 +166,7 @@ export class AssetBuild {
   public useBuiltPaths(): void {
     for (const [target, source] of this.originalPaths()) this.targets.set(source, target)
   }
-  private static async compress(
-    image: import('sharp').Sharp,
-    suffix: string,
-    quality: number,
-  ): Promise<Buffer> {
+  private static async compress(image: Sharp, suffix: string, quality: number): Promise<Buffer> {
     if (suffix === '.png') image.png({ palette: true, quality })
     else if (suffix === '.webp') image.webp({ quality })
     else image.jpeg({ quality })
@@ -194,16 +195,11 @@ export class AssetBuild {
     this.imagesBuilt.push(found)
     return true
   }
-  private async encodeFile(
-    file: string,
-    settings: ImageSettings,
-    sharp: typeof import('sharp').default,
-    persist: boolean,
-  ): Promise<void> {
+  private async encodeFile(file: string, settings: ImageSettings, persist: boolean): Promise<void> {
     const original: Buffer = readFileSync(resolve(this.directory, file))
     const inputHash: string = AssetBuild.digest(original)
     if (this.reuse(file, settings, inputHash)) return
-    await this.encodeImage(file, settings, sharp, persist, original)
+    await this.encodeImage(file, settings, persist, original)
     if (persist)
       this.imagesBuilt.push({
         source: file,
@@ -218,7 +214,6 @@ export class AssetBuild {
   private async encodeImage(
     file: string,
     settings: ImageSettings,
-    sharp: typeof import('sharp').default,
     persist: boolean,
     original: Buffer,
   ): Promise<void> {
@@ -230,8 +225,8 @@ export class AssetBuild {
       .digest('hex')
     const output: string = resolve(this.cache, key + suffix)
     if (!existsSync(output)) {
-      const image: import('sharp').Sharp = sharp(original).autoOrient()
-      const metadata: import('sharp').Metadata = await image.metadata()
+      const image: Sharp = sharp(original).autoOrient()
+      const metadata: Metadata = await image.metadata()
       if (
         (settings.format === 'jpeg' && metadata.hasAlpha) ||
         Option.fromUndefined(metadata.pages).mapOr(false, (pages: number): boolean => pages > 1)
@@ -270,11 +265,10 @@ export class AssetBuild {
         .parse(JSON.parse(readFileSync(this.imageLock, 'utf8')))
       for (const item of records) this.previous.set(item.source, item)
     }
-    const { default: sharp }: typeof import('sharp') = await import('sharp')
     if (persist) mkdirSync(this.cache, { recursive: true })
     for (const [file, settings] of this.encodings) {
       try {
-        await this.encodeFile(file, settings, sharp, persist)
+        await this.encodeFile(file, settings, persist)
       } catch (error: unknown) {
         if (error instanceof Error) throw new AssetError(file, error.message, { cause: error })
         else {

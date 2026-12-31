@@ -24,9 +24,10 @@ export class Diagnostics {
 
   public compiler(error: ts.Diagnostic): void {
     const source: Option<ts.SourceFile> = Option.fromUndefined(error.file)
+    const start: Option<number> = Option.fromUndefined(error.start)
     const position: ts.LineAndCharacter =
-      source.isSome() && typeof error.start === 'number'
-        ? source.value.getLineAndCharacterOfPosition(error.start)
+      source.isSome() && start.isSome()
+        ? source.value.getLineAndCharacterOfPosition(start.value)
         : { line: 0, character: 0 }
     this.findings.push({
       file: source.isSome() ? this.path(source.value.fileName) : 'tsconfig.json',

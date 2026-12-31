@@ -12,10 +12,15 @@ interface ClassRange {
  */
 export class LuaClassRanges {
   public static base(node: ts.ClassDeclaration): Option<ts.ExpressionWithTypeArguments> {
+    const clauses: readonly ts.HeritageClause[] = Option.fromUndefined<
+      readonly ts.HeritageClause[]
+    >(node.heritageClauses).getOr([])
     return Option.fromUndefined(
-      node.heritageClauses?.find(
+      clauses.find(
         (clause: ts.HeritageClause): boolean => clause.token === ts.SyntaxKind.ExtendsKeyword,
-      )?.types[0],
+      ),
+    ).flatMap((clause: ts.HeritageClause): Option<ts.ExpressionWithTypeArguments> =>
+      Option.fromUndefined(clause.types[0]),
     )
   }
   private readonly ranges: Map<ts.Node, ClassRange> = new Map()
@@ -42,7 +47,9 @@ export class LuaClassRanges {
         continue
       }
       const base: Option<ts.Declaration> = Option.fromUndefined(
-        checker.getTypeAtLocation(parent.value.expression).getSymbol()?.valueDeclaration,
+        checker.getTypeAtLocation(parent.value.expression).getSymbol(),
+      ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+        Option.fromUndefined(symbol.valueDeclaration),
       )
       if (base.isNone()) continue
       const list: Option<ts.ClassDeclaration[]> = Option.fromUndefined(
@@ -54,7 +61,8 @@ export class LuaClassRanges {
     if (this.children.size === 0 || !scripts.some(LuaClassRanges.hasTypeTest)) return
     let next: number = 1
     const numberClass = (node: ts.ClassDeclaration): void => {
-      const first: number = next++
+      const first: number = next
+      next += 1
       const derived: Option<ts.ClassDeclaration[]> = Option.fromUndefined(this.children.get(node))
       if (derived.isSome()) for (const child of derived.value) numberClass(child)
       this.ranges.set(node, { first, last: next - 1 })
@@ -65,7 +73,7 @@ export class LuaClassRanges {
   private static hasTypeTest(this: void, node: ts.Node): boolean {
     return (
       node.kind === ts.SyntaxKind.InstanceOfKeyword ||
-      ts.forEachChild(node, (child: ts.Node): boolean => LuaClassRanges.hasTypeTest(child)) === true
+      Option.fromUndefined(ts.forEachChild(node, LuaClassRanges.hasTypeTest)).getOr(false)
     )
   }
 
@@ -105,8 +113,9 @@ export class LuaClassRanges {
     for (const statement of statements) {
       if (!lua.isAssignmentStatement(statement) && !lua.isVariableDeclarationStatement(statement))
         continue
-      const factory: Option<lua.CallExpression> = Option.fromUndefined(
-        statement.right?.find(lua.isCallExpression),
+      const factory: Option<lua.CallExpression> = Option.fromUndefined(statement.right).flatMap(
+        (values: readonly lua.Expression[]): Option<lua.CallExpression> =>
+          Option.fromUndefined(values.find(lua.isCallExpression)),
       )
       if (factory.isNone()) continue
       const callee: lua.Expression = factory.value.expression

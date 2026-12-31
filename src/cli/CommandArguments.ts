@@ -1,6 +1,11 @@
 import { parseArgs, type ParseArgsOptionsConfig } from 'node:util'
 import { z } from 'zod'
 
+interface NodeCommand {
+  readonly values: object
+  readonly positionals: readonly string[]
+}
+
 export interface ParsedCommand<Values> {
   readonly positionals: readonly string[]
   readonly values: Values
@@ -14,7 +19,7 @@ export class CommandArguments {
     options: ParseArgsOptionsConfig,
     schema: z.ZodType<Values>,
   ): ParsedCommand<Values> {
-    const parsed: ReturnType<typeof parseArgs> = parseArgs({
+    const parsed: NodeCommand = parseArgs({
       args: [...args],
       allowPositionals: true,
       options,

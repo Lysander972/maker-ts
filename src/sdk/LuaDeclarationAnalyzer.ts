@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { createHash, type Hash } from 'node:crypto'
+import { Option } from '@bloodyowl/boxed'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import {
@@ -18,7 +19,7 @@ export class LuaDeclarationAnalyzer {
   public analyze(): MakerApiFacts {
     const entries: MakerApiEntry[] = []
     const directory: string = join(this.root, '.emmylua')
-    const digest: ReturnType<typeof createHash> = createHash('sha256')
+    const digest: Hash = createHash('sha256')
     const files: string[] = readdirSync(directory, { recursive: true, encoding: 'utf8' })
       .filter((path: string): boolean => path.endsWith('.d.lua'))
       .sort()
@@ -58,7 +59,8 @@ class DeclarationFile {
       return
     }
     if (text.startsWith('---| ')) {
-      this.entries.at(-1)?.annotations.push(text.slice(5))
+      const entry: Option<MakerApiEntry> = Option.fromUndefined(this.entries.at(-1))
+      if (entry.isSome()) entry.value.annotations.push(text.slice(5))
       return
     }
     const split: number = text.indexOf(' ')
@@ -114,7 +116,7 @@ class DeclarationFile {
     const invocation: string =
       separator < 0
         ? MakerInvocation.Global
-        : path.at(separator) === ':'
+        : path.charAt(separator) === ':'
           ? MakerInvocation.Instance
           : MakerInvocation.Static
     this.add(

@@ -3,6 +3,7 @@ import { existsSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
 import { ApiReference } from '../sdk/ApiReference.ts'
 import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
+import { packageRoot } from '../../bin/package-context.ts'
 
 /**
  * @need implementation: impl-scaffold-complete
@@ -134,7 +135,7 @@ export class ProjectScaffolder {
         'assets/data/price.txt',
         'assets/data/balance.txt',
       ].map((file: string): string => '.maker/examples/store/' + file),
-      ...readdirSync(new URL('../../templates/game/.maker/types/ui/', import.meta.url)).map(
+      ...readdirSync(new URL('templates/game/.maker/types/ui/', packageRoot)).map(
         (file: string): string => '.maker/types/ui/' + file,
       ),
     ],
@@ -150,7 +151,7 @@ export class ProjectScaffolder {
       ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
     ])
     for (const [path, content] of declarations) files.set(path, content)
-    for (const name of readdirSync(new URL('../sdk/facts/', import.meta.url))) {
+    for (const name of readdirSync(new URL('src/sdk/facts/', packageRoot))) {
       const path: string = 'src/sdk/facts/' + name
       files.set('.maker/sdk/' + path, this.read(path))
     }
@@ -168,6 +169,6 @@ export class ProjectScaffolder {
     return files
   }
   private read(path: string): string {
-    return readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+    return readFileSync(new URL(path, packageRoot), 'utf8').replaceAll('\r\n', '\n')
   }
 }

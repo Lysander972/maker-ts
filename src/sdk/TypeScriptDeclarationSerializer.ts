@@ -159,7 +159,7 @@ export class TypeScriptDeclarationSerializer {
   }
   /** @fallback EmmyLua permits classes and constants without members. */
   private members(groups: ReadonlyMap<string, MakerApiEntry[]>, name: string): MakerApiEntry[] {
-    return groups.get(name) ?? []
+    return Option.fromUndefined(groups.get(name)).getOr([])
   }
   private member(e: MakerApiEntry): string {
     if (e.kind === MakerApiKind.Function) {
@@ -382,12 +382,8 @@ export class TypeScriptDeclarationSerializer {
   }
 
   private endsType(text: string, index: number): boolean {
-    return (
-      text.at(index - 1) !== ',' &&
-      text.at(index - 1) !== ':' &&
-      text.at(index - 1) !== '|' &&
-      text.at(index + 1) !== '|'
-    )
+    const before: string = text.charAt(index === 0 ? text.length - 1 : index - 1)
+    return before !== ',' && before !== ':' && before !== '|' && text.charAt(index + 1) !== '|'
   }
   private annotationType(value: string): string {
     const annotation: string = value.trim()

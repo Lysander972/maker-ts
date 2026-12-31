@@ -7,6 +7,11 @@
   },
   "maker": {
     "staticOop": "all",
+    "staticOopWhitelist": {
+      "maker": true,
+      "maker/ui": true,
+      "maker/assets": true
+    },
     "eslintPlugin": "@lilysandros/eslint-plugin-native-methods"
   },
   "overrides": {
@@ -41,7 +46,7 @@
     "@types/node": "24.11.1",
     "jscpd": "5.4.3",
     "maker-ts": "latest",
-    "static-oop-for-aot": "0.9.0",
+    "static-oop-for-aot": "0.10.3",
     "tsx": "4.23.13",
     "typescript": "6.0.2"
   },

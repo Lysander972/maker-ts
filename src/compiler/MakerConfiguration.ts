@@ -2,9 +2,15 @@ import { throws } from '@lilysandros/checked-exceptions'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import Ajv from 'ajv'
-import { Dict } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
+import { packageRoot } from '../../bin/package-context.ts'
+
+interface ResourceGroups {
+  readonly groups: ReadonlyMap<string, string[]>
+  readonly preload_groups: readonly string[]
+}
 
 /**
  * @need implementation: impl-maker-workspace-commands
@@ -29,10 +35,7 @@ export class MakerConfiguration {
   public get keep(): readonly string[] {
     return this.patterns
   }
-  private static readonly json: z.ZodType<Record<string, z.util.JSONType>> = z.record(
-    z.string(),
-    z.json(),
-  )
+  private static readonly json: z.ZodType<object> = z.record(z.string(), z.json())
   /** 配置文件不符合随工具交付的 schema。 */
   @throws(AssetError)
   public static load(root: string): MakerConfiguration {
@@ -42,14 +45,11 @@ export class MakerConfiguration {
       const file: string = resolve(root, path)
       if (!existsSync(file)) throw new AssetError(path, '缺少配置，请运行 maker-ts init')
       const text: string = readFileSync(file, 'utf8')
-      const value: Record<string, z.util.JSONType> = MakerConfiguration.parse(path, text)
+      const value: object = MakerConfiguration.parse(path, text)
       const schema: object = MakerConfiguration.json.parse(
         JSON.parse(
           readFileSync(
-            new URL(
-              '../../templates/game/.maker/schemas/' + name + '.schema.json',
-              import.meta.url,
-            ),
+            new URL('templates/game/.maker/schemas/' + name + '.schema.json', packageRoot),
             'utf8',
           ),
         ),
@@ -65,26 +65,46 @@ export class MakerConfiguration {
   private constructor() {}
   /** JSON 语法错误。 */
   @throws(AssetError)
-  private static parse(path: string, text: string): Record<string, z.util.JSONType> {
+  private static parse(path: string, text: string): object {
     try {
       return MakerConfiguration.json.parse(JSON.parse(text))
     } catch (error: unknown) {
       throw new AssetError(path, String(error))
     }
   }
-  private readEntries(project: Record<string, z.util.JSONType>): void {
-    for (const [key, entry] of Dict.entries(project)) {
-      if (['entry', 'entry@client', 'entry@server'].includes(key) && typeof entry === 'string')
+  private readEntries(project: object): void {
+    const schema: z.ZodType<readonly [string, string][]> = z
+      .record(z.string(), z.json())
+      .transform(Dict.entries)
+      .transform((entries: readonly [string, z.util.JSONType][]): [string, string][] =>
+        entries.flatMap((entry: readonly [string, z.util.JSONType]): [string, string][] =>
+          Option.fromNullable(entry[1]).mapOr(
+            [],
+            (value: NonNullable<z.util.JSONType>): [string, string][] =>
+              typeof value === 'string' ? [[entry[0], value]] : [],
+          ),
+        ),
+      )
+    for (const [key, entry] of schema.parse(project)) {
+      if (['entry', 'entry@client', 'entry@server'].includes(key))
         this.entries.set(key, entry.slice(0, -4) + '.ts')
     }
   }
   /** 预加载项必须引用已声明的资源组。 */
   @throws(AssetError)
-  private readGroups(path: string, value: Record<string, z.util.JSONType>): void {
-    const groups: Map<string, string[]> = new Map(
-      Dict.entries(z.record(z.string(), z.array(z.string())).parse(value.groups)),
-    )
-    for (const name of z.array(z.string()).parse(value.preload_groups))
+  private readGroups(path: string, value: object): void {
+    const schema: z.ZodType<ResourceGroups> = z.object({
+      groups: z
+        .record(z.string(), z.array(z.string()))
+        .transform(Dict.entries)
+        .transform(
+          (entry: readonly [string, string[]][]): ReadonlyMap<string, string[]> => new Map(entry),
+        ),
+      preload_groups: z.array(z.string()),
+    })
+    const config: ResourceGroups = schema.parse(value)
+    const groups: ReadonlyMap<string, string[]> = config.groups
+    for (const name of config.preload_groups)
       if (!groups.has(name)) throw new AssetError(path, '预加载组不存在 ' + name)
     for (const [name, patterns] of groups) if (name !== 'default') this.patterns.push(...patterns)
   }

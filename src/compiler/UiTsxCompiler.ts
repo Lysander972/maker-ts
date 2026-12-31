@@ -59,10 +59,24 @@ export class UiTsxCompiler {
   ])
   private readonly events: Map<string, string> = new Map()
   private readonly bindings: string[] = []
-  private readonly schema: z.ZodType<Record<string, z.util.JSONType>> = z.record(
-    z.string(),
-    z.json(),
-  )
+  private readonly schema: z.ZodType<ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>>> = z
+    .record(z.string(), z.json())
+    .transform(Dict.entries)
+    .transform(
+      (
+        entries: readonly [string, z.util.JSONType][],
+      ): ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>> =>
+        new Map(
+          entries.map(
+            (
+              entry: readonly [string, z.util.JSONType],
+            ): [string, Option<NonNullable<z.util.JSONType>>] => [
+              entry[0],
+              Option.fromNullable(entry[1]),
+            ],
+          ),
+        ),
+    )
   /** UI 文件的节点或引用无法导回。 */
   @throws(LayoutError)
   public importTsx(
@@ -123,8 +137,8 @@ export class UiTsxCompiler {
           const parts: string[] = error.location.slice(file.length + 1).split(':')
           issues.push({
             file,
-            line: Number(parts[0]),
-            column: Number(parts[1]),
+            line: Option.fromUndefined(parts[0]).mapOr(NaN, Number),
+            column: Option.fromUndefined(parts[1]).mapOr(NaN, Number),
             message: error.message.slice(error.location.length + 1),
           })
         } else {
@@ -162,11 +176,14 @@ export class UiTsxCompiler {
       reportDiagnostics: true,
       compilerOptions: { jsx: ts.JsxEmit.Preserve },
     })
-    const first: Option<ts.Diagnostic> = Option.fromUndefined(result.diagnostics?.[0])
+    const first: Option<ts.Diagnostic> = Option.fromUndefined(result.diagnostics).flatMap(
+      (diagnostics: readonly ts.Diagnostic[]): Option<ts.Diagnostic> =>
+        Option.fromUndefined(diagnostics[0]),
+    )
     if (first.isSome()) {
       const error: ts.Diagnostic = first.value
       const point: ts.LineAndCharacter = source.getLineAndCharacterOfPosition(
-        z.number().parse(error.start),
+        Option.fromUndefined(error.start).getOr(NaN),
       )
       throw new LayoutError(
         file,
@@ -186,7 +203,11 @@ export class UiTsxCompiler {
     if (entry.isNone()) throw this.invalid(source, '缺少根节点')
     let root: ts.Expression = this.layout(entry.value)
     while (ts.isParenthesizedExpression(root)) root = root.expression
-    const data: z.util.JSONType = this.element(root, { values: new Set(), assets, resources }, '$')
+    const data: NonNullable<z.util.JSONType> = this.element(
+      root,
+      { values: new Set(), assets, resources },
+      '$',
+    )
     return JSON.stringify(data, null, 2) + '\n'
   }
   /** 页面只允许导入类型和静态资源。 */
@@ -199,7 +220,14 @@ export class UiTsxCompiler {
         throw this.invalid(item, '页面只允许导入、类型声明和静态根节点')
       const clause: Option<ts.ImportClause> = Option.fromUndefined(item.importClause)
       if (clause.isNone()) throw this.invalid(item, '需要类型或资源导入')
-      if (clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) continue
+      if (
+        Option.fromUndefined(clause.value.phaseModifier).mapOr(
+          false,
+          (modifier: ts.ImportPhaseModifierSyntaxKind): boolean =>
+            modifier === ts.SyntaxKind.TypeKeyword,
+        )
+      )
+        continue
       if (Option.fromUndefined(clause.value.name).isSome())
         throw this.invalid(item, '文件资源请通过 maker/assets 静态索引引用')
       table = this.assetTable(clause.value, item.moduleSpecifier.text, table)
@@ -232,19 +260,22 @@ export class UiTsxCompiler {
   /** 页面只接受静态 JSX，函数参数声明页面所需的事件。 */
   @throws(LayoutError)
   private layout(entry: ts.Statement): ts.Expression {
-    if (ts.isExportAssignment(entry) && entry.isExportEquals !== true) return entry.expression
+    if (ts.isExportAssignment(entry) && !Option.fromUndefined(entry.isExportEquals).getOr(false))
+      return entry.expression
     if (
       !ts.isFunctionDeclaration(entry) ||
       (ts.getCombinedModifierFlags(entry) & ts.ModifierFlags.Default) === 0 ||
       (ts.getCombinedModifierFlags(entry) & ts.ModifierFlags.Async) !== 0 ||
       Option.fromUndefined(entry.asteriskToken).isSome() ||
-      entry.parameters.length > 1 ||
-      entry.body?.statements.length !== 1
+      entry.parameters.length > 1
     )
+      throw this.invalid(entry, '页面须默认导出静态根节点或只返回 JSX 的函数组件')
+    const body: Option<ts.Block> = Option.fromUndefined(entry.body)
+    if (body.isNone() || body.value.statements.length !== 1)
       throw this.invalid(entry, '页面须默认导出静态根节点或只返回 JSX 的函数组件')
     const param: Option<ts.ParameterDeclaration> = Option.fromUndefined(entry.parameters[0])
     if (param.isSome()) this.pageProps(param.value)
-    const statementOption: Option<ts.Statement> = Option.fromUndefined(entry.body.statements[0])
+    const statementOption: Option<ts.Statement> = Option.fromUndefined(body.value.statements[0])
     assert.ok(statementOption.isSome())
     const statement: ts.Statement = statementOption.value
     if (!ts.isReturnStatement(statement))
@@ -278,7 +309,7 @@ export class UiTsxCompiler {
   }
   /** 节点无法映射。 */
   @throws(LayoutError)
-  private element(node: ts.Node, ids: DocumentIds, path: string): z.util.JSONType {
+  private element(node: ts.Node, ids: DocumentIds, path: string): NonNullable<z.util.JSONType> {
     if (!ts.isJsxElement(node) && !ts.isJsxSelfClosingElement(node))
       throw this.invalid(node, '仅接受静态标签')
     const tag: ts.JsxOpeningLikeElement = ts.isJsxElement(node) ? node.openingElement : node
@@ -294,17 +325,26 @@ export class UiTsxCompiler {
         fields.has(attr.name.text)
       )
         throw this.invalid(attr, '非法或重复属性')
-      const value: z.util.JSONType = this.attribute(attr, ids, path + '.' + attr.name.text)
+      const value: Option<NonNullable<z.util.JSONType>> = this.attribute(
+        attr,
+        ids,
+        path + '.' + attr.name.text,
+      )
       if (attr.name.text === 'id') this.register(value, ids, attr)
-      fields.set(attr.name.text, value)
+      if (value.isSome()) fields.set(attr.name.text, value.value)
+      else fields.set(attr.name.text, null)
     }
     if (ts.isJsxElement(node)) fields.set('children', this.children(node, ids, path))
-    return Object.fromEntries(fields)
+    return Dict.fromEntries(fields)
   }
   /** 子节点必须是静态元素。 */
   @throws(LayoutError)
-  private children(node: ts.JsxElement, ids: DocumentIds, path: string): z.util.JSONType[] {
-    const children: z.util.JSONType[] = []
+  private children(
+    node: ts.JsxElement,
+    ids: DocumentIds,
+    path: string,
+  ): NonNullable<z.util.JSONType>[] {
+    const children: NonNullable<z.util.JSONType>[] = []
     for (const child of node.children) {
       if (ts.isJsxText(child) && child.text.trim() === '') continue
       children.push(this.element(child, ids, path + '.children[' + String(children.length) + ']'))
@@ -313,18 +353,22 @@ export class UiTsxCompiler {
   }
   /** 属性值必须是静态值或已声明的事件。 */
   @throws(LayoutError)
-  private attribute(attr: ts.JsxAttribute, ids: DocumentIds, path: string): z.util.JSONType {
+  private attribute(
+    attr: ts.JsxAttribute,
+    ids: DocumentIds,
+    path: string,
+  ): Option<NonNullable<z.util.JSONType>> {
     const initial: Option<ts.JsxAttributeValue> = Option.fromUndefined(attr.initializer)
     if (this.eventKey(attr.name.getText())) {
       if (initial.isNone() || !ts.isJsxExpression(initial.value))
         throw this.invalid(attr, '事件须使用 JSX 引用表达式')
       const expr: Option<ts.Expression> = Option.fromUndefined(initial.value.expression)
       if (expr.isNone()) throw this.invalid(attr, '事件须使用 JSX 引用表达式')
-      return this.eventValue(expr.value)
+      return Option.Some(this.eventValue(expr.value))
     }
-    if (initial.isNone()) return true
+    if (initial.isNone()) return Option.Some(true)
     const init: ts.JsxAttributeValue = initial.value
-    if (ts.isStringLiteral(init)) return init.text
+    if (ts.isStringLiteral(init)) return Option.Some(init.text)
     if (!ts.isJsxExpression(init)) throw this.invalid(attr, '需要静态属性值')
     const expr: Option<ts.Expression> = Option.fromUndefined(init.expression)
     if (expr.isNone()) throw this.invalid(attr, '需要静态属性值')
@@ -332,26 +376,43 @@ export class UiTsxCompiler {
   }
   /** 不支持动态属性表达式。 */
   @throws(LayoutError)
-  private literal(value: ts.Expression, ids: DocumentIds, path: string): z.util.JSONType {
-    if (ts.isPropertyAccessExpression(value)) return this.assetValue(value, ids, path)
-    if (ts.isStringLiteral(value)) return value.text
-    if (ts.isNumericLiteral(value)) return this.number(value)
+  private literal(
+    value: ts.Expression,
+    ids: DocumentIds,
+    path: string,
+  ): Option<NonNullable<z.util.JSONType>> {
+    if (ts.isPropertyAccessExpression(value)) return Option.Some(this.assetValue(value, ids, path))
+    if (ts.isStringLiteral(value)) return Option.Some(value.text)
+    if (ts.isNumericLiteral(value)) return Option.Some(this.number(value))
     if (
       ts.isPrefixUnaryExpression(value) &&
       value.operator === ts.SyntaxKind.MinusToken &&
       ts.isNumericLiteral(value.operand)
     )
-      return -this.number(value.operand)
-    if (value.kind === ts.SyntaxKind.TrueKeyword) return true
-    if (value.kind === ts.SyntaxKind.FalseKeyword) return false
-    if (value.kind === ts.SyntaxKind.NullKeyword) return null
+      return Option.Some(-this.number(value.operand))
+    if (value.kind === ts.SyntaxKind.TrueKeyword) return Option.Some(true)
+    if (value.kind === ts.SyntaxKind.FalseKeyword) return Option.Some(false)
+    if (value.kind === ts.SyntaxKind.NullKeyword) return Option.None()
     if (ts.isArrayLiteralExpression(value)) {
       const items: z.util.JSONType[] = []
-      for (const [index, item] of value.elements.entries())
-        items.push(this.literal(item, ids, path + '[' + String(index) + ']'))
-      return items
+      for (const [index, item] of value.elements.entries()) {
+        const entry: Option<NonNullable<z.util.JSONType>> = this.literal(
+          item,
+          ids,
+          path + '[' + String(index) + ']',
+        )
+        entry.match({
+          Some: (value: NonNullable<z.util.JSONType>): void => {
+            items.push(value)
+          },
+          None: (): void => {
+            items.push(null)
+          },
+        })
+      }
+      return Option.Some(items)
     }
-    if (ts.isObjectLiteralExpression(value)) return this.object(value, ids, path)
+    if (ts.isObjectLiteralExpression(value)) return Option.Some(this.object(value, ids, path))
     throw this.invalid(value, '不接受动态表达式')
   }
   /** 静态资源成员须命中本次扫描结果。 */
@@ -365,7 +426,7 @@ export class UiTsxCompiler {
     }
     if (
       !ts.isIdentifier(root) ||
-      !(ids.assets.toUndefined() === root.text) ||
+      !ids.assets.mapOr(false, (name: string): boolean => name === root.text) ||
       this.events.has(root.text) ||
       ids.resources.isNone()
     )
@@ -388,7 +449,7 @@ export class UiTsxCompiler {
     value: ts.ObjectLiteralExpression,
     ids: DocumentIds,
     path: string,
-  ): z.util.JSONType {
+  ): NonNullable<z.util.JSONType> {
     const fields: Map<string, z.util.JSONType> = new Map()
     for (const property of value.properties) {
       if (
@@ -397,12 +458,13 @@ export class UiTsxCompiler {
         fields.has(property.name.text)
       )
         throw this.invalid(property, '需要唯一静态属性')
-      const item: z.util.JSONType = this.eventKey(property.name.text)
-        ? this.eventValue(property.initializer)
+      const item: Option<NonNullable<z.util.JSONType>> = this.eventKey(property.name.text)
+        ? Option.Some(this.eventValue(property.initializer))
         : this.literal(property.initializer, ids, path + '.' + property.name.text)
-      fields.set(property.name.text, item)
+      if (item.isSome()) fields.set(property.name.text, item.value)
+      else fields.set(property.name.text, null)
     }
-    return Object.fromEntries(fields)
+    return Dict.fromEntries(fields)
   }
   private eventKey(key: string): boolean {
     return key.startsWith('on') && key.length > 2 && key.charAt(2) !== key.charAt(2).toLowerCase()
@@ -418,10 +480,19 @@ export class UiTsxCompiler {
   }
   /** 节点 ID 必须非空且唯一。 */
   @throws(LayoutError)
-  private register(value: z.util.JSONType, ids: DocumentIds, node: ts.Node): void {
-    if (typeof value !== 'string' || value.trim() === '' || ids.values.has(value))
+  private register(
+    value: Option<NonNullable<z.util.JSONType>>,
+    ids: DocumentIds,
+    node: ts.Node,
+  ): void {
+    if (
+      value.isNone() ||
+      typeof value.value !== 'string' ||
+      value.value.trim() === '' ||
+      ids.values.has(value.value)
+    )
       throw this.invalid(node, 'id 必须是文档内唯一的非空字符串')
-    ids.values.add(value)
+    ids.values.add(value.value)
   }
   private invalid(node: ts.Node, message: string): LayoutError {
     const source: ts.SourceFile = node.getSourceFile()
@@ -440,7 +511,9 @@ export class UiTsxCompiler {
     assets: ReadonlySet<string> = new Set(),
     resources: Option<StaticResources> = Option.None(),
   ): string {
-    const data: z.util.JSONType = z.json().parse(JSON.parse(text))
+    const data: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>> = this.schema.parse(
+      JSON.parse(text),
+    )
     const references: ResourceReferences = {
       assets,
       resources,
@@ -500,7 +573,7 @@ export class UiTsxCompiler {
     const registered: Option<string> = references.resources.flatMap(
       (index: StaticResources): Option<string> => index.pathFor(member),
     )
-    if (!(registered.toUndefined() === source))
+    if (!registered.mapOr(false, (path: string): boolean => path === source))
       throw new LayoutError(file, path, '静态资源索引中不存在 ' + value)
     references.used.add(member)
     return 'assets.' + member
@@ -508,7 +581,7 @@ export class UiTsxCompiler {
   /** 事件值必须对应页面处理器。 */
   @throws(LayoutError)
   private printEvent(
-    value: z.util.JSONType,
+    value: NonNullable<z.util.JSONType>,
     tag: string,
     key: string,
     file: string,
@@ -536,31 +609,50 @@ export class UiTsxCompiler {
   /** 事件或资源引用无效。 */
   @throws(LayoutError)
   private printValue(
-    value: z.util.JSONType,
+    input: Option<NonNullable<z.util.JSONType>>,
     tag: string,
     key: string,
     file: string,
     path: string,
     references: ResourceReferences,
   ): string {
+    if (input.isNone()) {
+      if (this.eventKey(key)) throw new LayoutError(file, path, '事件引用须为 $处理器名')
+      return 'null'
+    }
+    const value: NonNullable<z.util.JSONType> = input.value
     if (this.eventKey(key)) return this.printEvent(value, tag, key, file, path, references)
     if (typeof value === 'string' && references.assets.has(path))
       return this.printAsset(value, file, path, references)
     if (Array.isArray(value)) {
       const items: string[] = []
-      for (const [index, item] of value.entries())
+      for (let index: number = 0; index < value.length; index += 1)
         items.push(
-          this.printValue(item, tag, key, file, path + '[' + String(index) + ']', references),
+          this.printValue(
+            Option.fromNullable(value[index]),
+            tag,
+            key,
+            file,
+            path + '[' + String(index) + ']',
+            references,
+          ),
         )
       return '[' + items.join(', ') + ']'
     }
-    if (typeof value === 'object' && value !== null) {
+    if (typeof value === 'object') {
       const fields: string[] = []
-      for (const [name, child] of Dict.entries(value))
+      for (const entry of Dict.entries(value))
         fields.push(
-          JSON.stringify(name) +
+          JSON.stringify(entry[0]) +
             ': ' +
-            this.printValue(child, tag + '.' + key, name, file, path + '.' + name, references),
+            this.printValue(
+              Option.fromNullable(entry[1]),
+              tag + '.' + key,
+              entry[0],
+              file,
+              path + '.' + entry[0],
+              references,
+            ),
         )
       return '{' + fields.join(', ') + '}'
     }
@@ -569,32 +661,45 @@ export class UiTsxCompiler {
   /** 非法组件、属性或子树。 */
   @throws(LayoutError)
   private print(
-    data: z.util.JSONType,
+    node: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>>,
     depth: number,
     file: string,
     path: string,
     references: ResourceReferences,
   ): string {
-    const node: Record<string, z.util.JSONType> = this.schema.parse(data)
-    if (typeof node.type !== 'string' || !this.validName(node.type))
+    const type: Option<NonNullable<z.util.JSONType>> = Option.fromUndefined(node.get('type')).getOr(
+      Option.None(),
+    )
+    if (type.isNone() || typeof type.value !== 'string' || !this.validName(type.value))
       throw new LayoutError(file, path + '.type', '非法组件名')
+    const tag: string = type.value
     const indent: string = '  '.repeat(depth)
-    let start: string = indent + '<' + node.type
-    for (const [key, value] of Dict.entries(node)) {
+    let start: string = indent + '<' + tag
+    for (const [key, value] of node) {
       if (key === 'children' || key === 'type') continue
       if (!this.validName(key)) throw new LayoutError(file, path, '非法属性名 ' + key)
       const property: string = path + '.' + key
-      const code: string = this.printValue(value, node.type, key, file, property, references)
+      const code: string = this.printValue(value, tag, key, file, property, references)
       start += ' ' + key + '={' + code + '}'
     }
-    if (Option.fromUndefined(node.children).isNone()) return start + ' />'
-    if (!Array.isArray(node.children)) throw new LayoutError(file, path + '.children', '需要数组')
+    const childField: Option<Option<NonNullable<z.util.JSONType>>> = Option.fromUndefined(
+      node.get('children'),
+    )
+    if (childField.isNone()) return start + ' />'
+    const children: Option<NonNullable<z.util.JSONType>> = childField.value
+    if (children.isNone() || !Array.isArray(children.value))
+      throw new LayoutError(file, path + '.children', '需要数组')
     const lines: string[] = [start + '>']
-    for (const [index, child] of node.children.entries())
+    for (let index: number = 0; index < children.value.length; index += 1) {
+      const child: Option<NonNullable<z.util.JSONType>> = Option.fromNullable(children.value[index])
+      const data: ReadonlyMap<string, Option<NonNullable<z.util.JSONType>>> = child.isSome()
+        ? this.schema.parse(child.value)
+        : this.schema.parse(null)
       lines.push(
-        this.print(child, depth + 1, file, path + '.children[' + String(index) + ']', references),
+        this.print(data, depth + 1, file, path + '.children[' + String(index) + ']', references),
       )
-    lines.push(indent + '</' + node.type + '>')
+    }
+    lines.push(indent + '</' + tag + '>')
     return lines.join('\n')
   }
   private validName(key: string): boolean {

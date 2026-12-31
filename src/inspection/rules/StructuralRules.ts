@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict'
 import { extname, posix } from 'node:path'
 import {
   getPropertyName,
   getStaticValue,
+  type StaticValue,
   READ,
   ReferenceTracker,
 } from '@eslint-community/eslint-utils'
@@ -10,6 +12,7 @@ import { Lang, parse } from '@ast-grep/napi'
 import { Option } from '@bloodyowl/boxed'
 import { z } from 'zod'
 import esquery from 'esquery'
+import type { Literal as EstreeLiteral } from 'estree'
 import { StaticExemptionTag, TypeScriptSource } from './TypeScriptSource.ts'
 import type { Rule, SgNode } from '@ast-grep/napi'
 import type { Rule as ESLintRule, Scope } from 'eslint'
@@ -419,7 +422,12 @@ export class RegexConfigurationRules {
     create(context: ESLintRule.RuleContext): ESLintRule.RuleListener {
       const { Literal, 'Program:exit': exit }: ESLintRule.RuleListener =
         RegexConfigurationRules.lintRegex.create(context)
-      return { Literal, 'Program:exit': exit }
+      const checkLiteral: Option<NonNullable<ESLintRule.RuleListener['Literal']>> =
+        Option.fromUndefined(Literal)
+      const checkProgram: Option<NonNullable<ESLintRule.RuleListener['Program:exit']>> =
+        Option.fromUndefined(exit)
+      assert.ok(checkLiteral.isSome() && checkProgram.isSome())
+      return { Literal: checkLiteral.value, 'Program:exit': checkProgram.value }
     },
   }
 
@@ -438,17 +446,25 @@ export class RegexConfigurationRules {
           }
         },
         Literal(node: ESLintRule.Node): void {
-          if (node.type === 'Literal' && node.value instanceof RegExp) {
+          if (
+            node.type === 'Literal' &&
+            Option.fromNullable(node.value).mapOr(
+              false,
+              (value: NonNullable<EstreeLiteral['value']>): boolean => value instanceof RegExp,
+            )
+          ) {
             context.report({ node, message: '正则必须逐处说明豁免理由。' })
           }
         },
         Property(node: ESLintRule.Node): void {
           if (node.type !== 'Property' || node.parent.type !== 'ObjectExpression') return
           const scope: Scope.Scope = context.sourceCode.getScope(node)
-          const key: ReturnType<typeof getPropertyName> = getPropertyName(node, scope)
-          const value: z.ZodSafeParseResult<string> = z
-            .string()
-            .safeParse(getStaticValue(node.value, scope)?.value)
+          const key: string = Option.fromNullable(getPropertyName(node, scope)).getOr('')
+          const constant: Option<StaticValue> = Option.fromNullable(
+            getStaticValue(node.value, scope),
+          )
+          if (constant.isNone()) return
+          const value: z.ZodSafeParseResult<string> = z.string().safeParse(constant.value.value)
           if (
             value.success &&
             (key === 'regex' ||
@@ -481,7 +497,13 @@ export class RegexConfigurationRules {
         RegexConfigurationRules.selectorUsesRegex(selector.right)
       )
     }
-    return selector.type === 'attribute' && selector.value?.type === 'regexp'
+    return (
+      selector.type === 'attribute' &&
+      Option.fromUndefined(selector.value).mapOr(
+        false,
+        (value: NonNullable<esquery.Attribute['value']>): boolean => value.type === 'regexp',
+      )
+    )
   }
 }
 
@@ -595,7 +617,9 @@ export class TestEvidenceRules {
             (reference: Scope.Reference): Scope.Reference['identifier'] => reference.identifier,
           ),
         ]) {
-          const offset: Option<number> = Option.fromUndefined(identifier.range?.[0])
+          const offset: Option<number> = Option.fromUndefined(identifier.range).map(
+            (range: readonly [number, number]): number => range[0],
+          )
           if (offset.isSome()) bindings.set(offset.value, variable)
         }
       }

@@ -2,7 +2,7 @@ import { ResourceError } from '../compiler/StaticResources.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'
 import { throws } from '@lilysandros/checked-exceptions'
 import { Option } from '@bloodyowl/boxed'
-import type { Project } from '../inspection/CheckService.ts'
+import { CheckService, type Project } from '../inspection/CheckService.ts'
 import { CheckCommand } from '../cli/CheckCommand.ts'
 import { TypeScriptProject } from '../infrastructure/TypeScriptProject.ts'
 import { BuildCommand, type ValidationBuild, type SourceMapReceiver } from '../cli/BuildCommand.ts'
@@ -33,16 +33,18 @@ export class ProjectCommand {
     directory: string,
     receive: Option<SourceMapReceiver>,
   ): Promise<number> {
-    if (args[0] === 'build' || args[0] === 'typecheck')
+    const commandName: Option<string> = Option.fromUndefined(args[0])
+    if (
+      commandName.isSome() &&
+      (commandName.value === 'build' || commandName.value === 'typecheck')
+    )
       return new BuildCommand(new TypeScriptToLuaCompiler(), directory).run(args, receive)
     const projects: TypeScriptProject = new TypeScriptProject(
       Option.Some((root: string): Project =>
         new BuildCommand(new TypeScriptToLuaCompiler(), root).read(),
       ),
     )
-    const { CheckService }: typeof import('../inspection/CheckService.ts') =
-      await import('../inspection/CheckService.ts')
-    const service: import('../inspection/CheckService.ts').CheckService = new CheckService(projects)
+    const service: CheckService = new CheckService(projects)
     const command: CheckCommand = new CheckCommand(service)
     return command.run(args)
   }

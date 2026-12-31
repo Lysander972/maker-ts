@@ -79,14 +79,22 @@ export class ReceiverFlow {
   private local(node: ts.Expression): boolean {
     const parent: ts.Node = node.parent
     if (ts.isVariableDeclaration(parent))
-      return parent.name === node || ReceiverFlow.constant(parent)
+      return (
+        Option.fromUndefined(parent.name).mapOr(
+          false,
+          (name: ts.DeclarationName): boolean => name === node,
+        ) || ReceiverFlow.constant(parent)
+      )
     if (
       ts.isClassDeclaration(parent) ||
       ts.isParameter(parent) ||
       ts.isMethodDeclaration(parent) ||
       ts.isFunctionDeclaration(parent)
     )
-      return parent.name === node
+      return Option.fromUndefined(parent.name).mapOr(
+        false,
+        (name: ts.DeclarationName): boolean => name === node,
+      )
     if (ts.isPropertyAccessExpression(parent) && parent.name === node) return true
     if (ts.isNewExpression(parent) || ts.isCallExpression(parent)) return parent.expression === node
     if (
@@ -104,7 +112,9 @@ export class ReceiverFlow {
     // 只认原接收者声明的字段和访问器。结构别名上的同名字段不能改变方法的身份。
     const receiver: ts.Expression = this.initializer(access.expression)
     const member: Option<ts.Declaration> = Option.fromUndefined(
-      this.checker.getTypeAtLocation(receiver).getProperty(access.name.text)?.valueDeclaration,
+      this.checker.getTypeAtLocation(receiver).getProperty(access.name.text),
+    ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+      Option.fromUndefined(symbol.valueDeclaration),
     )
     return (
       member.isSome() &&
@@ -124,13 +134,11 @@ export class ReceiverFlow {
   }
 
   private declaration(node: ts.Node): Option<ts.Declaration> {
-    const symbol: Option<ts.Symbol> = Option.fromUndefined(
-      ts.isShorthandPropertyAssignment(node.parent)
-        ? this.checker.getShorthandAssignmentValueSymbol(node.parent)
-        : ts.isExportSpecifier(node.parent)
-          ? this.checker.getExportSpecifierLocalTargetSymbol(node.parent)
-          : this.checker.getSymbolAtLocation(node),
-    )
+    const symbol: Option<ts.Symbol> = ts.isShorthandPropertyAssignment(node.parent)
+      ? Option.fromUndefined(this.checker.getShorthandAssignmentValueSymbol(node.parent))
+      : ts.isExportSpecifier(node.parent)
+        ? Option.fromUndefined(this.checker.getExportSpecifierLocalTargetSymbol(node.parent))
+        : Option.fromUndefined(this.checker.getSymbolAtLocation(node))
     if (symbol.isNone()) return Option.None()
     const target: ts.Symbol =
       (symbol.value.flags & ts.SymbolFlags.Alias) !== 0
@@ -230,8 +238,8 @@ export class ReceiverFlow {
     const type: ts.Type = statics
       ? this.checker.getTypeOfSymbolAtLocation(symbol.value, owner)
       : declared
-    const method: Option<ts.Declaration> = Option.fromUndefined(
-      type.getProperty(key)?.valueDeclaration,
+    const method: Option<ts.Declaration> = Option.fromUndefined(type.getProperty(key)).flatMap(
+      (symbol: ts.Symbol): Option<ts.Declaration> => Option.fromUndefined(symbol.valueDeclaration),
     )
     if (
       method.isNone() ||
@@ -253,11 +261,15 @@ export class ReceiverFlow {
     )
       return false
     const base: Option<ts.BaseType> = Option.fromUndefined(
-      this.checker.getTypeAtLocation(owner).getBaseTypes()?.[0],
+      this.checker.getTypeAtLocation(owner).getBaseTypes(),
+    ).flatMap((types: readonly ts.BaseType[]): Option<ts.BaseType> =>
+      Option.fromUndefined(types[0]),
     )
     if (base.isNone()) return true
     const declaration: Option<ts.Declaration> = Option.fromUndefined(
-      base.value.getSymbol()?.valueDeclaration,
+      base.value.getSymbol(),
+    ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+      Option.fromUndefined(symbol.valueDeclaration),
     )
     return (
       declaration.isSome() &&

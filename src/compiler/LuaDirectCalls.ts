@@ -1,5 +1,5 @@
 import { LuaProject } from './LuaProject.ts'
-import { Option } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { getLuaLibExportToFeatureMap } from 'typescript-to-lua/dist/LuaLib.js'
@@ -44,7 +44,7 @@ export class LuaDirectCalls implements lua.Plugin {
   }
 
   public readonly visitors: lua.Visitors = {
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.SourceFile,
         (file: ts.SourceFile, context: lua.TransformationContext): lua.File => {
@@ -78,7 +78,7 @@ export class LuaDirectCalls implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.ClassDeclaration,
         (node: ts.ClassDeclaration, context: lua.TransformationContext): lua.Statement[] => {
@@ -90,7 +90,7 @@ export class LuaDirectCalls implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([[ts.SyntaxKind.CallExpression, this.call.bind(this)]]),
+    ...Dict.fromEntries([[ts.SyntaxKind.CallExpression, this.call.bind(this)]]),
   }
 
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
@@ -145,7 +145,7 @@ export class LuaDirectCalls implements lua.Plugin {
 
   private availableLocals(tree: lua.File): number {
     let imports: number = 0
-    for (const feature of this.exports) if (tree.luaLibFeatures.has(feature)) imports++
+    for (const feature of this.exports) if (tree.luaLibFeatures.has(feature)) imports += 1
     // Lua 5.4 每个函数最多同时有 200 个局部变量。运行库有导入时还会声明 ____lualib。
     return 200 - (imports > 0 ? imports + 1 : 0) - LuaDirectCalls.locals(tree.statements)
   }
@@ -253,14 +253,20 @@ export class LuaDirectCalls implements lua.Plugin {
     if (symbol.isNone() || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return
     const id: Option<lua.SymbolId> = Option.fromUndefined(context.symbolIdMaps.get(symbol.value))
     if (id.isNone()) return
-    const imports: Option<lua.Statement[]> = Option.fromUndefined(
-      context.scopeStack[0]?.importStatements,
+    const imports: Option<lua.Statement[]> = Option.fromUndefined(context.scopeStack[0]).flatMap(
+      (scope: lua.TransformationContext['scopeStack'][0]): Option<lua.Statement[]> =>
+        Option.fromUndefined(scope.importStatements),
     )
     if (imports.isNone()) return
     for (const statement of imports.value) {
       if (!lua.isVariableDeclarationStatement(statement)) continue
       const local: Option<lua.Identifier> = Option.fromUndefined(
-        statement.left.find((name: lua.Identifier): boolean => name.symbolId === id.value),
+        statement.left.find((name: lua.Identifier): boolean =>
+          Option.fromUndefined(name.symbolId).mapOr(
+            false,
+            (symbol: lua.SymbolId): boolean => symbol === id.value,
+          ),
+        ),
       )
       if (local.isNone()) continue
       // 用 TSTL 已生成的模块局部名，避免重做 require 或再次求值构造器表达式。

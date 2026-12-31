@@ -1,6 +1,6 @@
 import { GameLibraries } from './GameLibraries.ts'
 import assert from 'node:assert/strict'
-import { Option } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import { resolve } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
@@ -37,14 +37,13 @@ export class LuaProject implements lua.Plugin {
     const resolved: Option<ts.ResolvedModuleFull> = Option.fromUndefined(
       ts.resolveModuleName(name, file, options, this.host).resolvedModule,
     )
-    return resolved
-      .filter((item: ts.ResolvedModuleFull): boolean => item.extension === '.ts')
-      .map((item: ts.ResolvedModuleFull): string => item.resolvedFileName)
-      .toUndefined()
+    if (resolved.isSome() && resolved.value.extension === '.ts')
+      return resolved.value.resolvedFileName
+    return undefined
   }
 
   public readonly visitors: lua.Visitors = {
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.PropertyAccessExpression,
         (node: ts.PropertyAccessExpression, context: lua.TransformationContext): lua.Expression => {
@@ -55,14 +54,14 @@ export class LuaProject implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.SourceFile,
         (file: ts.SourceFile, context: lua.TransformationContext): lua.File =>
           this.entry(file, context),
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.ImportDeclaration,
         (statement: ts.ImportDeclaration, context: lua.TransformationContext): lua.Statement[] =>
@@ -91,7 +90,10 @@ export class LuaProject implements lua.Plugin {
     const game: boolean = source.statements.some(
       (item: ts.Statement): boolean =>
         ts.isClassDeclaration(item) &&
-        item.name?.text === 'Game' &&
+        Option.fromUndefined(item.name).mapOr(
+          false,
+          (name: ts.Identifier): boolean => name.text === 'Game',
+        ) &&
         (ts.getCombinedModifierFlags(item) & ts.ModifierFlags.Export) !== 0 &&
         item.members.some(
           (member: ts.ClassElement): boolean =>
@@ -134,7 +136,15 @@ export class LuaProject implements lua.Plugin {
     context: lua.TransformationContext,
   ): lua.Statement[] {
     const clause: Option<ts.ImportClause> = Option.fromUndefined(statement.importClause)
-    if (clause.isSome() && clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
+    if (
+      clause.isSome() &&
+      Option.fromUndefined(clause.value.phaseModifier).mapOr(
+        false,
+        (modifier: ts.ImportPhaseModifierSyntaxKind): boolean =>
+          modifier === ts.SyntaxKind.TypeKeyword,
+      )
+    )
+      return []
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
       statement.moduleSpecifier.text === 'maker/assets' &&
@@ -153,10 +163,14 @@ export class LuaProject implements lua.Plugin {
       return this.libraryBindings(clause.value, context, library, 'UI')
     }
     const module: Option<ts.Declaration> = Option.fromUndefined(
-      context.checker.getSymbolAtLocation(statement.moduleSpecifier)?.valueDeclaration,
+      context.checker.getSymbolAtLocation(statement.moduleSpecifier),
+    ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+      Option.fromUndefined(symbol.valueDeclaration),
     )
     const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
-      statement.importClause?.namedBindings,
+      statement.importClause,
+    ).flatMap((clause: ts.ImportClause): Option<ts.NamedImportBindings> =>
+      Option.fromUndefined(clause.namedBindings),
     )
     if (
       ts.isStringLiteral(statement.moduleSpecifier) &&
@@ -184,7 +198,9 @@ export class LuaProject implements lua.Plugin {
     resource: string,
   ): lua.Statement[] {
     const path: lua.StringLiteral = lua.createStringLiteral(resource)
-    const name: Option<ts.Identifier> = Option.fromUndefined(statement.importClause?.name)
+    const name: Option<ts.Identifier> = Option.fromUndefined(statement.importClause).flatMap(
+      (clause: ts.ImportClause): Option<ts.Identifier> => Option.fromUndefined(clause.name),
+    )
     if (name.isSome()) return this.localBinding(context, name.value, path)
     if (bindings.isNone()) return []
     if (ts.isNamespaceImport(bindings.value))

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { Option } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import { DispatchPlan, StaticDispatch } from 'static-oop-for-aot'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
@@ -46,7 +46,7 @@ export class LuaDispatch implements lua.Plugin {
   }
 
   public readonly visitors: lua.Visitors = {
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.ClassDeclaration,
         (node: ts.ClassDeclaration, context: lua.TransformationContext): lua.Statement[] => {
@@ -70,7 +70,7 @@ export class LuaDispatch implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.BinaryExpression,
         (node: ts.BinaryExpression, context: lua.TransformationContext): lua.Expression =>
@@ -109,8 +109,11 @@ export class LuaDispatch implements lua.Plugin {
       keys.push(lua.createStringLiteral('____constructor'))
     // 实例类型已按重写关系合并同名成员。跳过字段、访问器、抽象声明和运行库元方法。
     for (const symbol of this.checker.getTypeAtLocation(node).getProperties()) {
+      const declarations: readonly ts.Declaration[] = Option.fromUndefined(
+        symbol.declarations,
+      ).getOr([])
       const method: Option<ts.Declaration> = Option.fromUndefined(
-        symbol.declarations?.find(
+        declarations.find(
           (member: ts.Declaration): boolean =>
             ts.isMethodDeclaration(member) && Option.fromUndefined(member.body).isSome(),
         ),

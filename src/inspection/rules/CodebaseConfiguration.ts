@@ -1,7 +1,7 @@
-import { staticOop, type StaticOopOptions } from 'static-oop-for-aot'
+import { staticOop, type StaticOopOptions, type UserWhitelist } from 'static-oop-for-aot'
 import tseslint from 'typescript-eslint'
 import sonarjs from 'eslint-plugin-sonarjs'
-import { defineConfig } from 'eslint/config'
+import { Option } from '@bloodyowl/boxed'
 import type { Linter } from 'eslint'
 import { RegexConfigurationRules, TestEvidenceRules } from './StructuralRules.ts'
 import { StaticExemptionTag } from './TypeScriptSource.ts'
@@ -25,9 +25,11 @@ export class CodebaseConfiguration {
     tests: readonly string[],
     parserOptions: Linter.ParserOptions,
     gameRules: readonly Linter.Config[],
+    whitelist: UserWhitelist,
   ): Linter.Config[] {
     const options: StaticOopOptions = {
       rules: 'all',
+      whitelist,
       parserOptions,
       dictionaryTag: StaticExemptionTag.Format,
       externalInputTag: StaticExemptionTag.ExternalInput,
@@ -42,27 +44,20 @@ export class CodebaseConfiguration {
     const preset: Linter.Config[] = staticOop({
       ...options,
       files: implementation,
-      ignores: [assets, ...pageFiles],
+      ignores: pageFiles,
     }).map(
       // 脚本和测试也使用共享规则，完整预设仍按实现文件生效。
       (entry: Linter.Config): Linter.Config =>
-        entry.name === 'static-oop/plugins' ? { ...entry, files: [sources] } : entry,
+        Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
+          ? { ...entry, files: [sources] }
+          : entry,
     )
-    if (implementation.includes(assets))
-      preset.push(
-        ...staticOop({
-          ...options,
-          files: [assets],
-          topLevelExceptions: ':not(ExportDefaultDeclaration)',
-        }),
-      )
     if (pageFiles.length > 0)
       preset.push(
         ...staticOop({
           ...options,
           files: pageFiles,
           allowDefaultFunction: true,
-          topLevelExceptions: ':not(ExportDefaultDeclaration)',
         }),
       )
     const config: Linter.Config[] = [
@@ -113,11 +108,17 @@ export class CodebaseConfiguration {
         files: [...implementation],
       })),
       ...preset.map((entry: Linter.Config): Linter.Config =>
-        entry.name === 'static-oop/typescript'
+        Option.fromUndefined(entry.name).getOr('') === 'static-oop/typescript'
           ? {
               ...entry,
-              plugins: { ...entry.plugins, '@typescript-eslint': tseslint.plugin },
-              languageOptions: { ...entry.languageOptions, parser: tseslint.parser },
+              plugins: {
+                ...Option.fromUndefined(entry.plugins).getOr({}),
+                '@typescript-eslint': tseslint.plugin,
+              },
+              languageOptions: {
+                ...Option.fromUndefined(entry.languageOptions).getOr({}),
+                parser: tseslint.parser,
+              },
             }
           : entry,
       ),
@@ -231,6 +232,11 @@ export class CodebaseConfiguration {
         files: ['src/**/*.ts', 'src/**/*.tsx'],
       })),
     ]
-    return defineConfig(config.filter((entry: Linter.Config): boolean => entry.files?.length !== 0))
+    return config.filter((entry: Linter.Config): boolean =>
+      Option.fromUndefined(entry.files).mapOr(
+        true,
+        (files: NonNullable<Linter.Config['files']>): boolean => files.length !== 0,
+      ),
+    )
   }
 }

@@ -17,7 +17,9 @@ export class TypeScriptSource {
 
   public static namedImports(statement: ts.ImportDeclaration): readonly ts.ImportSpecifier[] {
     const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
-      statement.importClause?.namedBindings,
+      statement.importClause,
+    ).flatMap((clause: ts.ImportClause): Option<ts.NamedImportBindings> =>
+      Option.fromUndefined(clause.namedBindings),
     )
     return bindings.isSome() && ts.isNamedImports(bindings.value) ? bindings.value.elements : []
   }
@@ -26,7 +28,7 @@ export class TypeScriptSource {
    * @fallback import 或 export 未声明别名时，原始名字与声明名字相同。
    */
   public static importedName(binding: ts.ImportOrExportSpecifier): string {
-    return (binding.propertyName ?? binding.name).text
+    return Option.fromUndefined(binding.propertyName).getOr(binding.name).text
   }
 
   public static localImportNames(

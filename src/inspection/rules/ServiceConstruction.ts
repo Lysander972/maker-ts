@@ -47,7 +47,9 @@ export class ServiceConstruction {
         const types: readonly ts.Type[] = unionConstituents(checker.getTypeAtLocation(node))
         for (const type of types) {
           const declaration: Option<ts.Declaration> = Option.fromUndefined(
-            type.getSymbol()?.valueDeclaration,
+            type.getSymbol(),
+          ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+            Option.fromUndefined(symbol.valueDeclaration),
           )
           if (declaration.isNone() || !ts.isClassDeclaration(declaration.value)) continue
           const violation: Option<string> = ServiceConstruction.violation(declaration.value, node)
@@ -74,15 +76,19 @@ export class ServiceConstruction {
     declaration: ts.ClassDeclaration,
     node: ts.NewExpression,
   ): Option<string> {
-    const name: string = Option.fromUndefined(declaration.name?.text).getOr('<anonymous class>')
+    const name: string = Option.fromUndefined(declaration.name).mapOr(
+      '<anonymous class>',
+      (name: ts.Identifier): string => name.text,
+    )
     const factory: Option<ts.JSDocTag> = Option.fromUndefined(
       ts
         .getJSDocTags(declaration)
         .find((tag: ts.JSDocTag): boolean => tag.tagName.text === ServiceConstruction.factoryTag),
     )
     if (factory.isSome()) {
-      const owner: Option<string> = Option.fromUndefined(
-        ts.getTextOfJSDocComment(factory.value.comment),
+      const owner: Option<string> = Option.fromUndefined(factory.value.comment).flatMap(
+        (comment: NonNullable<ts.JSDocTag['comment']>): Option<string> =>
+          Option.fromUndefined(ts.getTextOfJSDocComment(comment)),
       )
       if (owner.isSome() && ServiceConstruction.insideFactory(node, owner.value))
         return Option.None()
@@ -122,7 +128,9 @@ export class ServiceConstruction {
         ts.isIdentifier(current.name) &&
         (ts.getCombinedModifierFlags(current) & ts.ModifierFlags.Static) !== 0 &&
         owner.split('.').length === 2 &&
-        owner.split('.')[0] === container.name?.text &&
+        Option.fromUndefined(container.name).mapOr(false, (name: ts.Identifier): boolean =>
+          owner.startsWith(name.text + '.'),
+        ) &&
         owner.endsWith('.' + current.name.text)
       )
     }

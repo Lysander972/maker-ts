@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import type { Linter } from 'eslint'
-import { findPackageJSON } from 'node:module'
+import type { UserWhitelist } from 'static-oop-for-aot'
+import { createRequire, findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
 import { posix, dirname } from 'node:path'
@@ -11,10 +12,12 @@ import { join, resolve } from 'node:path'
 import ts from 'typescript'
 import { AuthorProject, type TypeCheck } from '../compiler/AuthorProject.ts'
 import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
+import { packageRoot } from '../../bin/package-context.ts'
 
-interface GamePolicy {
+interface StaticOopPolicy {
   readonly staticOop: 'all'
-  readonly eslintPlugin: string
+  readonly staticOopWhitelist: UserWhitelist
+  readonly eslintPlugin: Option<string>
 }
 
 interface PluginManifest {
@@ -34,33 +37,39 @@ interface PluginModule {
 }
 
 interface Manifest {
-  readonly maker: Option<GamePolicy>
+  readonly maker: Option<StaticOopPolicy>
   readonly name: string
-  readonly dependencies: Readonly<Record<string, string>>
+  readonly dependencies: readonly string[]
 }
 
 export class TypeScriptProject implements ProjectReader {
   public constructor(private readonly author: Option<(root: string) => Project> = Option.None()) {}
   private readonly system: ts.System = ts.sys
 
-  private static readonly policy: z.ZodType<GamePolicy> = z.object({
+  private static readonly policy: z.ZodType<StaticOopPolicy> = z.object({
     staticOop: z.literal('all'),
-    eslintPlugin: z.literal('@lilysandros/eslint-plugin-native-methods'),
+    staticOopWhitelist: z
+      .record(z.string(), z.union([z.literal(true), z.array(z.string())]))
+      .default({}),
+    eslintPlugin: z
+      .literal('@lilysandros/eslint-plugin-native-methods')
+      .optional()
+      .transform(Option.fromUndefined),
   })
 
   private static readonly manifest: z.ZodType<Manifest> = z.object({
     maker: TypeScriptProject.policy.optional().transform(Option.fromUndefined),
     name: z.string(),
-    dependencies: z.record(z.string(), z.string()).default({}),
+    dependencies: z.record(z.string(), z.string()).default({}).transform(Dict.keys),
   })
 
   /**
-   * @module-path-exempt 插件入口由游戏工作区安装的 npm 发行包声明。
+   * 插件入口由游戏工作区安装的 npm 发行包声明。
    * @need implementation: impl-governance-checker
    */
-  private static async gameRules(file: string, policy: GamePolicy): Promise<Linter.Config> {
+  private static gameRules(file: string, pluginName: string): Linter.Config {
     const manifestOption: Option<string> = Option.fromUndefined(
-      findPackageJSON(policy.eslintPlugin, pathToFileURL(file)),
+      findPackageJSON(pluginName, pathToFileURL(file)),
     )
     assert.ok(manifestOption.isSome())
     const manifest: string = manifestOption.value
@@ -72,13 +81,14 @@ export class TypeScriptProject implements ProjectReader {
     const plugin: z.ZodType<GamePlugin> = z.object({ configs })
     const schema: z.ZodType<PluginModule> = z.object({ default: plugin })
     const loaded: PluginModule = schema.parse(
-      await import(pathToFileURL(resolve(dirname(manifest), main)).href),
+      createRequire(pathToFileURL(file))(resolve(dirname(manifest), main)),
     )
     return loaded.default.configs.recommended
   }
 
-  public async packages(root: string, files: readonly string[]): Promise<ProjectPackages> {
+  public packages(root: string, files: readonly string[]): Promise<ProjectPackages> {
     const gameRules: Linter.Config[] = []
+    let whitelist: UserWhitelist = {}
     const directories: Set<string> = new Set()
     for (const file of files) {
       let dir: string = posix.dirname(file)
@@ -95,15 +105,18 @@ export class TypeScriptProject implements ProjectReader {
       const manifest: Manifest = TypeScriptProject.manifest.parse(
         JSON.parse(readFileSync(name, 'utf8')),
       )
-      if (dir === '.' && manifest.maker.isSome())
-        gameRules.push(await TypeScriptProject.gameRules(name, manifest.maker.value))
+      if (dir === '.' && manifest.maker.isSome()) {
+        whitelist = manifest.maker.value.staticOopWhitelist
+        const pluginName: Option<string> = manifest.maker.value.eslintPlugin
+        if (pluginName.isSome()) gameRules.push(TypeScriptProject.gameRules(name, pluginName.value))
+      }
       packages.push({
         rootRelativePath: dir,
         name: manifest.name,
-        dependencies: Dict.keys(manifest.dependencies),
+        dependencies: manifest.dependencies,
       })
     }
-    return { packages, gameRules }
+    return Promise.resolve({ packages, gameRules, whitelist })
   }
 
   public scripts(root: string): ReadonlyMap<string, string> {
@@ -139,7 +152,7 @@ export class TypeScriptProject implements ProjectReader {
     const name: string = file.slice(prefix.length)
     if (!name.startsWith('facts/') && !['MakerApiFacts.ts', 'maker-facts.ts'].includes(name))
       return false
-    const original: URL = new URL('../sdk/' + name, import.meta.url)
+    const original: URL = new URL('src/sdk/' + name, packageRoot)
     return (
       existsSync(original) &&
       readFileSync(original, 'utf8').replaceAll('\r\n', '\n') === source.text
@@ -193,7 +206,10 @@ export class TypeScriptProject implements ProjectReader {
         const source: Option<ts.SourceFile> = Option.fromUndefined(
           virtualSources.get(resolve(file)),
         )
-        return source.isSome() ? source.value.text : this.system.readFile(file)
+        if (source.isSome()) return source.value.text
+        const disk: Option<string> = Option.fromUndefined(this.system.readFile(file))
+        if (disk.isSome()) return disk.value
+        return undefined
       },
     })
     const files: Set<string> = new Set(

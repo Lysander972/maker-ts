@@ -37,7 +37,10 @@ class Scope {
   public allocate(stem: string, occupied: ReadonlySet<string>): string {
     let name: string = stem
     let suffix: number = 2
-    while (occupied.has(name) || this.taken(name)) name = stem + String(suffix++)
+    while (occupied.has(name) || this.taken(name)) {
+      name = stem + String(suffix)
+      suffix += 1
+    }
     this.allocated.add(name)
     return name
   }
@@ -68,7 +71,7 @@ export class LuaBindings {
       const locOption: Option<NonNullable<luaparse.Node['loc']>> = Option.fromUndefined(node.loc)
       assert.ok(locOption.isSome())
       const loc: NonNullable<luaparse.Node['loc']> = locOption.value
-      const point: typeof loc.start = end ? loc.end : loc.start
+      const point: NonNullable<luaparse.Node['loc']>['start'] = end ? loc.end : loc.start
       const lineOffset: Option<number> = Option.fromUndefined(lines.at(point.line - 1))
       assert.ok(lineOffset.isSome())
       return lineOffset.value + point.column
@@ -96,10 +99,12 @@ export class LuaBindings {
       },
     })
     // onCreateNode 按内层到外层完成函数，第一个包含该位置的函数即绑定来源。
-    for (const index of identifiers)
-      receivers
-        .find((item: LibraryReceiver): boolean => item.start <= index && index < item.end)
-        ?.uses.push(index)
+    for (const index of identifiers) {
+      const receiver: Option<LibraryReceiver> = Option.fromUndefined(
+        receivers.find((item: LibraryReceiver): boolean => item.start <= index && index < item.end),
+      )
+      if (receiver.isSome()) receiver.value.uses.push(index)
+    }
     const edits: Map<number, string> = new Map()
     const scope: Scope = new Scope()
     for (const receiver of receivers) {
@@ -139,7 +144,9 @@ export class LuaBindings {
   ) {
     const visit = (node: ts.Node): void => {
       if (ts.isFunctionLike(node)) {
-        const first: Option<ts.BindingName> = Option.fromUndefined(node.parameters[0]?.name)
+        const first: Option<ts.BindingName> = Option.fromUndefined(node.parameters[0]).map(
+          (parameter: ts.ParameterDeclaration): ts.BindingName => parameter.name,
+        )
         if (first.isSome() && ts.isIdentifier(first.value) && first.value.text === 'this')
           this.receivers.set(node.getStart(), first.value)
       }
@@ -218,7 +225,10 @@ export class LuaBindings {
     }
     for (const [i, id] of statement.left.entries()) {
       const binding: Binding = this.declare(id, statement, scope)
-      const value: Option<lua.Expression> = Option.fromUndefined(statement.right?.at(i))
+      const value: Option<lua.Expression> = right.flatMap(
+        (values: readonly lua.Expression[]): Option<lua.Expression> =>
+          Option.fromUndefined(values.at(i)),
+      )
       if (value.isSome() && LuaBindings.exportKey(value.value) === id.text)
         this.exports.set(id.text, binding)
     }
@@ -313,7 +323,10 @@ export class LuaBindings {
       if (lua.isTableIndexExpression(node)) {
         const key: string = LuaBindings.exportKey(node)
         const alias: Option<Binding> = Option.fromUndefined(this.exports.get(key))
-        if (alias.isSome() && scope.lookup(key).toUndefined() === alias.value)
+        if (
+          alias.isSome() &&
+          scope.lookup(key).mapOr(false, (binding: Binding): boolean => binding === alias.value)
+        )
           this.aliases.set(node, alias.value)
       }
       for (const child of LuaBindings.operands(node)) this.expression(child, scope, statement)

@@ -1,15 +1,16 @@
+import type { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
 import { throws } from '@lilysandros/checked-exceptions'
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, lstatSync, readFileSync, unlinkSync, rmdirSync } from 'node:fs'
-import { Option } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
-import { z } from 'zod'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 import { AssetBuild } from './AssetBuild.ts'
 import { BuildOutput, CompilerError } from './BuildOutput.ts'
 import { MakerConfiguration } from './MakerConfiguration.ts'
+import { packageRoot } from '../../bin/package-context.ts'
 
 export class ResourceError extends CompilerError {
   private readonly path: string
@@ -96,7 +97,7 @@ export class OutputPaths {
  */
 export class StaticResources {
   private readonly outputs: OutputPaths = new OutputPaths()
-  private readonly tree: z.util.JSONType
+  private readonly tree: NonNullable<z.util.JSONType>
   private readonly declarations: string[] = []
   private readonly files: Map<string, string> = new Map()
   private readonly references: Map<ts.Node, string> = new Map()
@@ -210,11 +211,15 @@ export class StaticResources {
     const file: string = fileOption.value
     return [...parts.map(StaticResources.identifier), StaticResources.fileName(file)].join('.')
   }
-  private indexAssets(files: readonly string[], prefix: string, indent: string): z.util.JSONType {
+  private indexAssets(
+    files: readonly string[],
+    prefix: string,
+    indent: string,
+  ): NonNullable<z.util.JSONType> {
     const groups: Map<string, string[]> = Map.groupBy(files, (file: string): string =>
       file.slice(prefix.length).split('/', 1).join(''),
     )
-    const entries: Map<string, z.util.JSONType> = new Map()
+    const entries: Map<string, NonNullable<z.util.JSONType>> = new Map()
     for (const [part, paths] of groups) {
       const source: string = prefix + part
       const file: boolean = paths.includes(source)
@@ -230,7 +235,7 @@ export class StaticResources {
         this.declarations.push(indent + '}')
       }
     }
-    return Object.fromEntries(entries)
+    return Dict.fromEntries(entries)
   }
   public pathFor(member: string): Option<string> {
     return Option.fromUndefined(this.files.get(member))
@@ -255,7 +260,7 @@ export class StaticResources {
     for (const name of ['maker-ui.d.ts', 'ui/Events.d.ts']) {
       const file: string = resolve(types, name)
       if (!existsSync(file)) continue
-      const template: URL = new URL('../../templates/game/.maker/types/' + name, import.meta.url)
+      const template: URL = new URL('templates/game/.maker/types/' + name, packageRoot)
       const content: string = readFileSync(template, 'utf8').replaceAll('\r\n', '\n')
       if (readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === content) continue
       if (persist) BuildOutput.writeChanged(file, Buffer.from(content))
@@ -306,7 +311,7 @@ export class StaticResources {
     BuildOutput.writeChanged(file, Buffer.from(declarations))
     const registry: string =
       JSON.stringify(
-        { assets: this.paths, members: this.tree, components: Object.fromEntries(this.components) },
+        { assets: this.paths, members: this.tree, components: Dict.fromEntries(this.components) },
         null,
         2,
       ) + '\n'
@@ -321,7 +326,7 @@ export class StaticResources {
       if (literal.isNone()) continue
       const value: ts.StringLiteral = literal.value
       collect(value.text)
-      const kinds: Set<string> = this.nodes.get(value.text) ?? new Set()
+      const kinds: Set<string> = Option.fromUndefined(this.nodes.get(value.text)).getOr(new Set())
       kinds.add(
         'MakerRuntime' +
           (tag === 'Button' || tag === 'Label' || tag === 'TextField' || tag === 'Spine'
@@ -366,13 +371,18 @@ export class StaticResources {
         ts.isPropertyAccessExpression(node.expression) &&
         node.expression.name.text === 'Find'
       ) {
-        const id: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
+        const id: Option<ts.StringLiteral> = Option.fromUndefined(node.arguments[0]).flatMap(
+          (argument: ts.Expression): Option<ts.StringLiteral> =>
+            ts.isStringLiteral(argument) ? Option.Some(argument) : Option.None(),
+        )
         const page: Option<string> = this.loadedPage(node.expression.expression, checker)
         if (
           id.isSome() &&
-          ts.isStringLiteral(id.value) &&
           page.isSome() &&
-          this.pageIds.get(page.value)?.has(id.value.text) === false
+          Option.fromUndefined(this.pageIds.get(page.value)).mapOr(
+            false,
+            (ids: ReadonlySet<string>): boolean => !ids.has(id.value.text),
+          )
         ) {
           errors.push({
             category: ts.DiagnosticCategory.Error,
@@ -481,8 +491,8 @@ export class StaticResources {
     )
       return
     const signature: Option<ts.SignatureDeclaration> = Option.fromUndefined(
-      checker.getResolvedSignature(node)?.getDeclaration(),
-    )
+      checker.getResolvedSignature(node),
+    ).map((signature: ts.Signature): ts.SignatureDeclaration => signature.getDeclaration())
     if (
       signature.isSome() &&
       basename(signature.value.getSourceFile().fileName) === 'ResourceCache.d.ts'
@@ -492,7 +502,11 @@ export class StaticResources {
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
     const symbol: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(node))
     if (symbol.isNone() || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return []
-    const declaration: Option<ts.Declaration> = Option.fromUndefined(symbol.value.declarations?.[0])
+    const declaration: Option<ts.Declaration> = Option.fromUndefined(
+      symbol.value.declarations,
+    ).flatMap((items: readonly ts.Declaration[]): Option<ts.Declaration> =>
+      Option.fromUndefined(items[0]),
+    )
     if (declaration.isNone() || !ts.isImportSpecifier(declaration.value)) return []
     const item: ts.Node = declaration.value.parent.parent.parent
     if (
@@ -500,7 +514,11 @@ export class StaticResources {
       !ts.isStringLiteral(item.moduleSpecifier) ||
       item.moduleSpecifier.text !== 'maker/assets' ||
       declaration.value.isTypeOnly ||
-      declaration.value.parent.parent.phaseModifier === ts.SyntaxKind.TypeKeyword
+      Option.fromUndefined(declaration.value.parent.parent.phaseModifier).mapOr(
+        false,
+        (modifier: ts.ImportPhaseModifierSyntaxKind): boolean =>
+          modifier === ts.SyntaxKind.TypeKeyword,
+      )
     )
       return []
     const keys: string[] = []
@@ -529,8 +547,8 @@ export class StaticResources {
   }
   private callDiagnostics(node: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
     const signature: Option<ts.SignatureDeclaration> = Option.fromUndefined(
-      checker.getResolvedSignature(node)?.getDeclaration(),
-    )
+      checker.getResolvedSignature(node),
+    ).map((signature: ts.Signature): ts.SignatureDeclaration => signature.getDeclaration())
     if (signature.isNone()) return []
     const declaration: ts.SignatureDeclaration = signature.value
     const source: string = declaration.getSourceFile().fileName
@@ -547,7 +565,7 @@ export class StaticResources {
     if (!StaticResources.fileMethods.has(method) && !StaticResources.resourceMethods.has(method))
       return []
     const argument: Option<ts.Expression> = Option.fromUndefined(
-      StaticResources.fileMethods.has(method) ? node.arguments[0] : node.arguments[1],
+      node.arguments[StaticResources.fileMethods.has(method) ? 0 : 1],
     )
     if (argument.isNone() || this.isAsset(argument.value, checker)) return []
     return [this.diagnostic(argument.value, method + ' 的文件资源须从 maker/assets 静态索引取值')]
@@ -581,10 +599,18 @@ export class StaticResources {
     if (!ts.isStringLiteral(spec)) return []
     if (spec.text === 'maker/assets') {
       const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
-        item.importClause?.namedBindings,
+        item.importClause,
+      ).flatMap((clause: ts.ImportClause): Option<ts.NamedImportBindings> =>
+        Option.fromUndefined(clause.namedBindings),
       )
       if (
-        item.importClause?.phaseModifier !== ts.SyntaxKind.TypeKeyword &&
+        !Option.fromUndefined(item.importClause).mapOr(false, (clause: ts.ImportClause): boolean =>
+          Option.fromUndefined(clause.phaseModifier).mapOr(
+            false,
+            (modifier: ts.ImportPhaseModifierSyntaxKind): boolean =>
+              modifier === ts.SyntaxKind.TypeKeyword,
+          ),
+        ) &&
         (bindings.isNone() || !ts.isNamedImports(bindings.value))
       )
         return [this.diagnostic(spec, '请从 maker/assets 具名导入 assets')]
@@ -594,7 +620,9 @@ export class StaticResources {
   }
   private loadedPage(receiver: ts.Expression, checker: ts.TypeChecker): Option<string> {
     const declaration: Option<ts.Declaration> = Option.fromUndefined(
-      checker.getSymbolAtLocation(receiver)?.valueDeclaration,
+      checker.getSymbolAtLocation(receiver),
+    ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+      Option.fromUndefined(symbol.valueDeclaration),
     )
     const expr: Option<ts.Expression> =
       declaration.isSome() && ts.isVariableDeclaration(declaration.value)
@@ -611,9 +639,11 @@ export class StaticResources {
     if (arg.isNone()) return Option.None()
     const symbol: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(arg.value))
     if (symbol.isNone() || (symbol.value.flags & ts.SymbolFlags.Alias) === 0) return Option.None()
-    return Option.fromUndefined(checker.getAliasedSymbol(symbol.value).declarations?.[0]).map(
-      (item: ts.Declaration): string => resolve(item.getSourceFile().fileName),
-    )
+    return Option.fromUndefined(checker.getAliasedSymbol(symbol.value).declarations)
+      .flatMap((items: readonly ts.Declaration[]): Option<ts.Declaration> =>
+        Option.fromUndefined(items[0]),
+      )
+      .map((item: ts.Declaration): string => resolve(item.getSourceFile().fileName))
   }
   public registrations(): string {
     if (this.components.size === 0) return ''

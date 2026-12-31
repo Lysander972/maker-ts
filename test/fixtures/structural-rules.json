@@ -1,52 +1,110 @@
 [
   [
     "function f() { type T = { x: string } }",
-    ["static-oop/no-type-alias", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-type-alias",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "function f() { return x as { y: string } }",
-    ["static-oop/declarations", "static-oop/declarations", "static-oop/no-type-assertion"]
+    [
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/no-type-assertion",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   ["interface T { f(): {x: number} }", ["static-oop/no-inline-object"]],
-  ["const x = f<{id: string}>()", ["static-oop/declarations"]],
+  ["const x = f<{id: string}>()", ["static-oop/declarations", "static-oop/closed-world"]],
   [
     "function f(a: { x: string }){}",
-    ["static-oop/no-inline-object", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-inline-object",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world"
+    ]
   ],
   ["interface T { a: Array<{id:string}> }", ["static-oop/no-inline-object"]],
   [
     "class T { private x=0; /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
-    ["MK030"]
+    ["MK030", "static-oop/closed-world"]
   ],
   [
     "class T { private x=0;\n /** @passthrough-exempt reason */\n f(a: number) {return this.g(a)} }",
-    []
+    ["static-oop/closed-world"]
   ],
-  ["interface I { [k: string]: {id:string} }", ["static-oop/no-inline-object"]],
-  ["const value: string | Buffer = read()", ["static-oop/no-union", "static-oop/declarations"]],
+  [
+    "interface I { [k: string]: {id:string} }",
+    ["static-oop/no-inline-object", "static-oop/closed-world", "static-oop/typed-dictionary"]
+  ],
+  [
+    "const value: string | Buffer = read()",
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   ["const text = \"const value: string | Buffer = read()\"", ["static-oop/declarations"]],
   [
     "const value: Array<string | number> = read()",
-    ["static-oop/no-union", "static-oop/declarations"]
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   ["const text = \"const value: Array<string | number> = read()\"", ["static-oop/declarations"]],
-  ["const cached: Options | null = resolve()", ["static-oop/no-union", "static-oop/declarations"]],
+  [
+    "const cached: Options | null = resolve()",
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   ["const text = \"const cached: Options | null = resolve()\"", ["static-oop/declarations"]],
-  ["const mode: 'build' | null = parse()", ["static-oop/no-union", "static-oop/declarations"]],
+  [
+    "const mode: 'build' | null = parse()",
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   ["const text = \"const mode: 'build' | null = parse()\"", ["static-oop/declarations"]],
   [
     "const value: { id: number } = find()",
-    ["static-oop/no-inline-object", "static-oop/declarations"]
+    ["static-oop/no-inline-object", "static-oop/declarations", "static-oop/closed-world"]
   ],
   ["const text = \"const value: { id: number } = find()\"", ["static-oop/declarations"]],
   [
     "const value: Array<{ id: number }> = findAll()",
-    ["static-oop/no-inline-object", "static-oop/declarations"]
+    ["static-oop/no-inline-object", "static-oop/declarations", "static-oop/closed-world"]
   ],
   ["const text = \"const value: Array<{ id: number }> = findAll()\"", ["static-oop/declarations"]],
   [
     "const schema: z.ZodObject<{ id: z.ZodString }> = build()",
-    ["static-oop/no-inline-object", "static-oop/declarations"]
+    [
+      "static-oop/no-inline-object",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "const text = \"const schema: z.ZodObject<{ id: z.ZodString }> = build()\"",
@@ -72,7 +130,13 @@
   ],
   [
     "export class Sample { public f(x: Input): Output { return this.g(x) } }",
-    ["static-oop/nominal-class", "MK030"]
+    [
+      "static-oop/nominal-class",
+      "MK030",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "const text = \"export class Sample { public f(x: Input): Output { return this.g(x) } }\"",
@@ -80,7 +144,13 @@
   ],
   [
     "export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }",
-    ["static-oop/nominal-class", "MK030"]
+    [
+      "static-oop/nominal-class",
+      "MK030",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "const text = \"export class Sample { public f(x: Input): Promise<Output> { return await this.g(x) } }\"",
@@ -88,7 +158,7 @@
   ],
   [
     "export class Sample { public write(message: string): void { this.output.append(message) } }",
-    ["static-oop/nominal-class", "MK030"]
+    ["static-oop/nominal-class", "MK030", "static-oop/closed-world"]
   ],
   [
     "const text = \"export class Sample { public write(message: string): void { this.output.append(message) } }\"",
@@ -96,17 +166,30 @@
   ],
   [
     "const value: Record<string, unknown> = read()",
-    ["static-oop/typed-dictionary", "static-oop/no-internal-unknown", "static-oop/declarations"]
+    [
+      "static-oop/typed-dictionary",
+      "static-oop/no-internal-unknown",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   ["const text = \"const value: Record<string, unknown> = read()\"", ["static-oop/declarations"]],
   [
     "const value: Map<string, object> = read()",
-    ["static-oop/typed-dictionary", "static-oop/declarations"]
+    ["static-oop/typed-dictionary", "static-oop/declarations", "static-oop/closed-world"]
   ],
   ["const text = \"const value: Map<string, object> = read()\"", ["static-oop/declarations"]],
   [
     "const value: Record<string, Record<string, string>> = read()",
-    ["static-oop/typed-dictionary", "static-oop/declarations"]
+    [
+      "static-oop/typed-dictionary",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/typed-dictionary"
+    ]
   ],
   [
     "const text = \"const value: Record<string, Record<string, string>> = read()\"",
@@ -114,32 +197,71 @@
   ],
   [
     "interface Index { readonly [key: string]: unknown }",
-    ["static-oop/typed-dictionary", "static-oop/no-internal-unknown"]
+    ["static-oop/typed-dictionary", "static-oop/no-internal-unknown", "static-oop/closed-world"]
   ],
   [
     "const text = \"interface Index { readonly [key: string]: unknown }\"",
     ["static-oop/declarations"]
   ],
-  ["type Sample = { id: number }", ["static-oop/no-type-alias"]],
+  ["type Sample = { id: number }", ["static-oop/no-type-alias", "static-oop/closed-world"]],
   ["const text = \"type Sample = { id: number }\"", ["static-oop/declarations"]],
-  ["type Sample = (input: string) => number", ["static-oop/no-type-alias"]],
+  [
+    "type Sample = (input: string) => number",
+    ["static-oop/no-type-alias", "static-oop/closed-world"]
+  ],
   ["const text = \"type Sample = (input: string) => number\"", ["static-oop/declarations"]],
-  ["type Sample = string | number", ["static-oop/no-union", "static-oop/no-type-alias"]],
+  [
+    "type Sample = string | number",
+    [
+      "static-oop/no-union",
+      "static-oop/no-type-alias",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   ["const text = \"type Sample = string | number\"", ["static-oop/declarations"]],
-  ["type Sample = 'a' | 1", ["static-oop/no-union", "static-oop/no-type-alias"]],
+  [
+    "type Sample = 'a' | 1",
+    [
+      "static-oop/no-union",
+      "static-oop/no-type-alias",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   ["const text = \"type Sample = 'a' | 1\"", ["static-oop/declarations"]],
-  ["type Sample = ReadonlyArray<string>", ["static-oop/no-type-alias"]],
+  ["type Sample = ReadonlyArray<string>", ["static-oop/no-type-alias", "static-oop/closed-world"]],
   ["const text = \"type Sample = ReadonlyArray<string>\"", ["static-oop/declarations"]],
-  ["const mode: 'build' | 'test' = parse()", ["static-oop/no-union", "static-oop/declarations"]],
+  [
+    "const mode: 'build' | 'test' = parse()",
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   ["const text = \"const mode: 'build' | 'test' = parse()\"", ["static-oop/declarations"]],
   [
     "function pick(input: 'build' | 'test'): void {}",
-    ["static-oop/no-union", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   ["const text = \"function pick(input: 'build' | 'test'): void {}\"", ["static-oop/declarations"]],
   [
     "function mode(): 'build' | 'test' { return 'build' }",
-    ["static-oop/no-union", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "const text = \"function mode(): 'build' | 'test' { return 'build' }\"",
@@ -147,34 +269,60 @@
   ],
   [
     "function pick(input: number | null): void {}",
-    ["static-oop/no-union", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-union",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   ["const text = \"function pick(input: number | null): void {}\"", ["static-oop/declarations"]],
-  ["type State = string", ["static-oop/no-type-alias"]],
+  ["type State = string", ["static-oop/no-type-alias", "static-oop/closed-world"]],
   [
     "interface State<Value> { value: Value extends string ? string : number }",
-    ["static-oop/no-computed-type"]
+    ["static-oop/no-computed-type", "static-oop/closed-world"]
   ],
-  ["interface State { value: any }", ["static-oop/no-any"]],
+  ["interface State { value: any }", ["static-oop/no-any", "static-oop/closed-world"]],
   [
     "interface State { value: `state:${string}` }",
-    ["static-oop/no-union", "static-oop/no-computed-type"]
+    [
+      "static-oop/no-union",
+      "static-oop/no-computed-type",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "const value = options.timeout ?? Defaults.timeout",
-    ["static-oop/require-fallback-reason", "static-oop/declarations"]
+    [
+      "static-oop/require-fallback-reason",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "const value = first ?? second ?? third",
     [
       "static-oop/require-fallback-reason",
       "static-oop/require-fallback-reason",
-      "static-oop/declarations"
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
     ]
   ],
   [
     "function read(): void { target ??= defaultValue }",
-    ["static-oop/require-fallback-reason", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/require-fallback-reason",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "/** @fallback */\nfunction read(): string { return value ?? \"\" }",
@@ -182,70 +330,170 @@
       "static-oop/require-fallback-reason",
       "static-oop/require-fallback-reason",
       "static-oop/declarations",
-      "static-oop/declarations"
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
     ]
   ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nfunction read(): string { return label ?? name }",
-    ["static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "/** @fallback 首次使用时创建快照。 */\nfunction read(): string { target ??= snapshot; return target ?? \"\" }",
-    ["static-oop/require-fallback-reason", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/require-fallback-reason",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "/** @fallback 名称未提供时由协议使用公开工具名。 */\nclass Sample { public read(): string { return label ?? name } }",
     [
       "static-oop/nominal-class",
       "static-oop/require-fallback-reason",
-      "static-oop/require-fallback-reason"
+      "static-oop/require-fallback-reason",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
     ]
   ],
   ["const text = \"value ?? empty\"", ["static-oop/declarations"]],
   ["class Sample { private constructor() {} }", []],
   ["class Sample { private x = 1; public read() { return this.x } }", []],
-  ["interface X { a: T[keyof T] }", ["static-oop/no-union"]],
-  ["interface X { a: T[\"a\"] }", []],
-  ["const value = JSON.parse(text)", ["MK028", "static-oop/declarations"]],
+  [
+    "interface X { a: T[keyof T] }",
+    [
+      "static-oop/no-union",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
+  ["interface X { a: T[\"a\"] }", ["static-oop/closed-world"]],
+  [
+    "const value = JSON.parse(text)",
+    ["MK028", "static-oop/declarations", "static-oop/closed-world", "static-oop/closed-world"]
+  ],
   [
     "function read(): unknown { return JSON.parse(text) }",
     [
       "MK028",
       "static-oop/no-internal-unknown",
       "static-oop/declarations",
-      "static-oop/declarations"
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
     ]
   ],
-  ["const schema = z.object({ id: z.string() })", ["MK029", "static-oop/declarations"]],
+  [
+    "const schema = z.object({ id: z.string() })",
+    ["MK029", "static-oop/declarations", "static-oop/closed-world", "static-oop/closed-world"]
+  ],
   [
     "function build(): unknown { return z.strictObject({ id: z.string() }).parse(input) }",
     [
       "MK029",
       "static-oop/no-internal-unknown",
       "static-oop/declarations",
-      "static-oop/declarations"
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
     ]
   ],
-  ["const pattern = /ab+c/", ["MK035", "static-oop/declarations"]],
-  ["const matched: boolean = /ab+c/.test(input)", ["MK035", "static-oop/declarations"]],
-  ["const pattern = new RegExp('ab+c')", ["MK036", "static-oop/declarations"]],
-  ["const pattern = RegExp('ab+c')", ["MK036", "static-oop/declarations"]],
+  ["const pattern = /ab+c/", ["MK035", "static-oop/declarations", "static-oop/closed-world"]],
+  [
+    "const matched: boolean = /ab+c/.test(input)",
+    ["MK035", "static-oop/declarations", "static-oop/closed-world", "static-oop/closed-world"]
+  ],
+  [
+    "const pattern = new RegExp('ab+c')",
+    ["MK036", "static-oop/declarations", "static-oop/closed-world", "static-oop/closed-world"]
+  ],
+  [
+    "const pattern = RegExp('ab+c')",
+    ["MK036", "static-oop/declarations", "static-oop/closed-world"]
+  ],
   [
     "import { Cache } from 'effect'\nfunction* make() { const cache: Cache.Cache<string, string> = yield* Cache.make({ capacity: 1, lookup: () => Effect.succeed('x') }) }",
-    ["static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "import { Effect } from 'effect'\nfunction* read() { /** @cache-lifecycle workspace */ const value: Effect.Effect<number> = yield* Effect.cached(Effect.succeed(1)) }",
-    ["static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
-  ["const result = input[key]", ["static-oop/no-reflection", "static-oop/declarations"]],
+  [
+    "const result = input[key]",
+    [
+      "static-oop/no-reflection",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   [
     "const key = \"x\"; const result = input[key]",
-    ["static-oop/no-reflection", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-reflection",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world"
+    ]
   ],
-  ["const result = \"x\" in input", ["static-oop/no-reflection", "static-oop/declarations"]],
-  ["const result = Object.keys(input)", ["static-oop/no-reflection", "static-oop/declarations"]],
-  ["const result = input[0]", ["static-oop/declarations", "static-oop/list-subscript"]],
+  [
+    "const result = \"x\" in input",
+    [
+      "static-oop/no-reflection",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
+  [
+    "const result = Object.keys(input)",
+    [
+      "static-oop/no-reflection",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
+  [
+    "const result = input[0]",
+    ["static-oop/declarations", "static-oop/list-subscript", "static-oop/closed-world"]
+  ],
   ["interface T { value: unknown }", ["static-oop/no-internal-unknown"]],
   [
     "try {} catch (error) { throw error }",
@@ -254,22 +502,47 @@
   ["try {} catch (error: unknown) { throw error }", ["static-oop/declarations"]],
   [
     "/** @external-input-exempt 来自 JSON */\nfunction read(value: unknown): void {}",
-    ["static-oop/declarations", "static-oop/declarations"]
+    ["static-oop/declarations", "static-oop/declarations", "static-oop/closed-world"]
   ],
   ["/** @bad-exempt xx */\nclass X { private constructor() {} }", ["MK049"]],
-  ["class X { private constructor() {} public *generate(): Iterable<number> { yield 1 } }", []],
+  [
+    "class X { private constructor() {} public *generate(): Iterable<number> { yield 1 } }",
+    ["static-oop/closed-world"]
+  ],
   [
     "for(const item of items){const schema: z.ZodType<A> = z.object({a:z.string()})}",
-    ["MK044", "static-oop/declarations"]
+    [
+      "MK044",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
-  ["const x = schema.parse(JSON.parse(input))", ["static-oop/declarations"]],
+  [
+    "const x = schema.parse(JSON.parse(input))",
+    [
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
   [
     "class X { private constructor() {} public static f(): void { const r = new RegExp(\"x\") } }",
-    ["MK036"]
+    ["MK036", "static-oop/closed-world", "static-oop/closed-world"]
   ],
   [
     "/** @format-exempt 工具输入 */\nfunction test(): boolean { return /foo/.test(\"x\") }",
-    ["static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ],
   [
     "function read(value: unknown) { return JSON.parse(text) }",
@@ -277,17 +550,39 @@
       "MK028",
       "static-oop/no-internal-unknown",
       "static-oop/declarations",
-      "static-oop/declarations"
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
     ]
   ],
   [
     "const x = { a: 1 }; delete x.a",
-    ["static-oop/no-reflection", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/no-reflection",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world"
+    ]
   ],
-  ["const y = import(name)", ["static-oop/no-reflection", "static-oop/declarations"]],
-  ["const z = import(\"./sample.ts\")", ["static-oop/declarations"]],
+  [
+    "const y = import(name)",
+    [
+      "static-oop/no-reflection",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
+  ],
+  ["const z = import(\"./sample.ts\")", ["static-oop/declarations", "static-oop/closed-world"]],
   [
     "function test(){ try {} catch(error: unknown) { if(error instanceof Error) { return } } }",
-    ["static-oop/catch-dispatch", "static-oop/declarations", "static-oop/declarations"]
+    [
+      "static-oop/catch-dispatch",
+      "static-oop/declarations",
+      "static-oop/declarations",
+      "static-oop/closed-world",
+      "static-oop/closed-world"
+    ]
   ]
 ]

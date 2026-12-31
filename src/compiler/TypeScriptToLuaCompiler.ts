@@ -177,18 +177,20 @@ export class TypeScriptToLuaCompiler {
             program,
             sourceFiles: scripts,
             plugins: TypeScriptToLuaCompiler.plugins(compilation, project, resources, runtime),
-            writeFile: (
-              ...[path, contents, , , sources]: Parameters<ts.WriteFileCallback>
-            ): void => {
+            writeFile: (...args: Parameters<ts.WriteFileCallback>): void => {
+              const path: string = args[0]
+              const contents: string = args[1]
+              const sources: Option<readonly ts.SourceFile[]> = Option.fromUndefined(args[4])
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
-              const library: boolean =
-                Option.fromUndefined(sources).isNone() && path === runtime.path
+              const library: boolean = sources.isNone() && path === runtime.path
               if (
                 !library &&
-                sources?.some(
-                  (source: ts.SourceFile): boolean =>
-                    !source.isDeclarationFile && source.fileName.endsWith('.ts'),
-                ) !== true
+                !sources.mapOr(false, (items: readonly ts.SourceFile[]): boolean =>
+                  items.some(
+                    (source: ts.SourceFile): boolean =>
+                      !source.isDeclarationFile && source.fileName.endsWith('.ts'),
+                  ),
+                )
               ) {
                 independent.push({
                   category: ts.DiagnosticCategory.Error,

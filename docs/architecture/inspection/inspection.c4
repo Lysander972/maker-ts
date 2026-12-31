@@ -5,6 +5,7 @@ model {
       description '读取项目接口，执行源码检查与依赖分析。'
       metadata {
         sourcePath 'src/inspection'
+        entries ['src/inspection/rules/DuplicateKnowledge.ts']
         files ['src/inspection/**/*.ts']
         domainLayer 'application'
       }

@@ -74,24 +74,19 @@ export class AuthorProject {
       source,
       {
         ...this.system,
-        readDirectory: (
-          ...[dir, extensions, excludes, includes, depth]: Parameters<ts.System['readDirectory']>
-        ): string[] =>
-          this.system.readDirectory(
-            dir,
-            extensions,
-            [
-              ...Option.fromUndefined(excludes).getOr([
-                'node_modules',
-                'bower_components',
-                'jspm_packages',
-              ]),
-              this.scripts,
-              this.builtAssets,
-            ],
-            includes,
-            depth,
-          ),
+        readDirectory: (...args: Parameters<ts.System['readDirectory']>): string[] => {
+          const directoryArgs: Parameters<ts.System['readDirectory']> = [...args]
+          directoryArgs[2] = [
+            ...Option.fromUndefined(args[2]).getOr([
+              'node_modules',
+              'bower_components',
+              'jspm_packages',
+            ]),
+            this.scripts,
+            this.builtAssets,
+          ]
+          return this.system.readDirectory(...directoryArgs)
+        },
       },
       base,
       undefined,
@@ -203,7 +198,8 @@ export class AuthorProject {
       ...builder.getSyntacticDiagnostics(),
       ...builder.getGlobalDiagnostics(),
       ...builder.getSemanticDiagnostics(),
-      ...(options.declaration === true || options.composite === true
+      ...(Option.fromUndefined(options.declaration).getOr(false) ||
+      Option.fromUndefined(options.composite).getOr(false)
         ? builder.getDeclarationDiagnostics()
         : []),
     ])
@@ -235,17 +231,22 @@ export class AuthorProject {
         if (!allowed(file)) return undefined
         const key: string = resolve(file)
         const source: Option<ts.SourceFile> = Option.fromUndefined(this.virtualSources.get(key))
-        return source.isSome() ? source.value.text : this.system.readFile(file)
+        if (source.isSome()) return source.value.text
+        const disk: Option<string> = Option.fromUndefined(this.system.readFile(file))
+        if (disk.isSome()) return disk.value
+        return undefined
       },
     })
     return {
       ...host,
       getSourceFile: (
         ...args: Parameters<ts.CompilerHost['getSourceFile']>
-      ): ReturnType<ts.CompilerHost['getSourceFile']> =>
-        args[0].endsWith('.tsx') && allowed(args[0])
-          ? this.page(args[0])
-          : host.getSourceFile(...args),
+      ): ReturnType<ts.CompilerHost['getSourceFile']> => {
+        if (args[0].endsWith('.tsx') && allowed(args[0])) return this.page(args[0])
+        const source: Option<ts.SourceFile> = Option.fromUndefined(host.getSourceFile(...args))
+        if (source.isSome()) return source.value
+        return undefined
+      },
     }
   }
 }

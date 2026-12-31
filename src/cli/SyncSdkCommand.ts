@@ -1,3 +1,4 @@
+import { Option } from '@bloodyowl/boxed'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import prettier from 'prettier'
 import { resolve } from 'node:path'
@@ -6,7 +7,7 @@ import type { LuaDeclarationAnalyzer } from '../sdk/LuaDeclarationAnalyzer.ts'
 import type { MakerApiEntry, MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import type { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 import { ApiReference } from '../sdk/ApiReference.ts'
-import manifest from '../../package.json' with { type: 'json' }
+import { packageVersion } from '../../bin/package-context.ts'
 
 /**
  * @need implementation: impl-sdk-init-maker
@@ -35,7 +36,9 @@ export class SyncSdkCommand {
       new URL('../../workspaces/maker-empty-sdk/.emmylua/', this.output),
     ).sort()) {
       const source: string = '.emmylua/' + file
-      const items: readonly MakerApiEntry[] = Array.from(groups.get(source) ?? [])
+      const items: readonly MakerApiEntry[] = Array.from(
+        Option.fromUndefined(groups.get(source)).getOr([]),
+      )
       const name: string = source.slice(9, -6)
       const symbol: string = 'part' + String(imports.length)
       const path: string = 'facts/' + name + '.ts'
@@ -85,7 +88,7 @@ export class SyncSdkCommand {
         {
           sourceVersion: facts.sourceVersion,
           declarationHash: facts.declarationHash,
-          generatorVersion: manifest.version,
+          generatorVersion: packageVersion,
         },
         null,
         2,

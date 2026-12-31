@@ -132,7 +132,9 @@ export class DuplicateKnowledge {
       ts.isIdentifier(value.value.expression) &&
       value.value.expression.text === 'Set'
     )
-      value = Option.fromUndefined(value.value.arguments?.at(0))
+      value = Option.fromUndefined(value.value.arguments).flatMap(
+        (args: readonly ts.Expression[]): Option<ts.Expression> => Option.fromUndefined(args.at(0)),
+      )
     if (value.isSome() && ts.isArrayLiteralExpression(value.value))
       return Option.Some([node.name.text, value.value.elements, VocabularyKind.Collection])
     return Option.None()

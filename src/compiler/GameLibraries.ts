@@ -139,7 +139,15 @@ export class Option<T> {
     report: (site: ts.Node, name: string) => void,
   ): void {
     const clause: Option<ts.ImportClause> = Option.fromUndefined(statement.importClause)
-    if (clause.isNone() || clause.value.phaseModifier === ts.SyntaxKind.TypeKeyword) return
+    if (
+      clause.isNone() ||
+      Option.fromUndefined(clause.value.phaseModifier).mapOr(
+        false,
+        (modifier: ts.ImportPhaseModifierSyntaxKind): boolean =>
+          modifier === ts.SyntaxKind.TypeKeyword,
+      )
+    )
+      return
     const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
       clause.value.namedBindings,
     )
@@ -181,7 +189,9 @@ export class Option<T> {
     if (node.name.text === 'Option') return
     if (node.name.text === 'toResult') {
       const method: Option<ts.Declaration> = Option.fromUndefined(
-        checker.getSymbolAtLocation(node.name)?.valueDeclaration,
+        checker.getSymbolAtLocation(node.name),
+      ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+        Option.fromUndefined(symbol.valueDeclaration),
       )
       if (
         method.isSome() &&
@@ -193,7 +203,12 @@ export class Option<T> {
     }
     if (!ts.isIdentifier(node.expression)) return
     const owner: Option<ts.Declaration> = Option.fromUndefined(
-      checker.getSymbolAtLocation(node.expression)?.declarations?.[0],
+      checker.getSymbolAtLocation(node.expression),
+    ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
+      Option.fromUndefined(symbol.declarations).flatMap(
+        (declarations: readonly ts.Declaration[]): Option<ts.Declaration> =>
+          Option.fromUndefined(declarations[0]),
+      ),
     )
     if (
       owner.isSome() &&

@@ -802,7 +802,7 @@ test('ESLint and Prettier run only when their check stages are selected', async 
 /**
  * @need verification: verification-asset-build
  */
-test('only the editable resource configuration permits a default object export', async (t) => {
+test('defaults are accepted and the editable resource configuration still rejects named exports', async (t) => {
   const text = 'export default {}\n'
   const root = CheckProject.create(t, {
     'assets.ts': text,
@@ -810,15 +810,22 @@ test('only the editable resource configuration permits a default object export',
     'main.ts': "import '../config/assets.ts'\n",
   })
   mkdirSync(join(root, 'config'))
-  writeFileSync(join(root, 'config/assets.ts'), text)
+  const config = join(root, 'config/assets.ts')
+  writeFileSync(config, text)
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
-    diagnostics.filter((d) => d.file === 'config/assets.ts'),
+    diagnostics.filter((d) => d.file === 'config/assets.ts' || d.file === 'src/assets.ts'),
     [],
   )
   assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.file),
-    ['src/assets.ts', 'src/variable.ts'],
+    ['src/variable.ts'],
+  )
+  writeFileSync(config, 'export interface AssetConfig {\n  readonly name: string\n}\n')
+  const invalid = await service.check(root)
+  assert.deepEqual(
+    invalid.diagnostics.filter((d) => d.file === 'config/assets.ts').map((d) => d.rule),
+    ['no-restricted-syntax'],
   )
   assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/named-exports').map((d) => d.file),

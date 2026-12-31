@@ -1,6 +1,6 @@
 import { LuaProject } from './LuaProject.ts'
 import assert from 'node:assert/strict'
-import { Option } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
@@ -80,7 +80,10 @@ class AnnotatedPrinter extends lua.LuaPrinter {
         })
     }
     if (lua.isVariableDeclarationStatement(statement) || lua.isAssignmentStatement(statement)) {
-      const overload: Option<string> = AnnotatedPrinter.signature(this.signatures, statement.right)
+      const overload: Option<string> = AnnotatedPrinter.signature(
+        this.signatures,
+        Option.fromUndefined(statement.right),
+      )
       if (overload.isSome())
         return super.printStatement({
           ...statement,
@@ -100,11 +103,15 @@ class AnnotatedPrinter extends lua.LuaPrinter {
   }
   public static signature(
     signatures: WeakMap<lua.Expression, string>,
-    values: lua.VariableDeclarationStatement['right'],
+    values: Option<readonly lua.Expression[]>,
   ): Option<string> {
-    return Option.fromUndefined(values?.[0]).flatMap((value: lua.Expression): Option<string> =>
-      Option.fromUndefined(signatures.get(value)),
-    )
+    return values
+      .flatMap((items: readonly lua.Expression[]): Option<lua.Expression> =>
+        Option.fromUndefined(items[0]),
+      )
+      .flatMap((value: lua.Expression): Option<string> =>
+        Option.fromUndefined(signatures.get(value)),
+      )
   }
 }
 
@@ -152,7 +159,7 @@ export class LuaAnnotations implements lua.Plugin {
   }
 
   public readonly visitors: lua.Visitors = {
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.Identifier,
         (node: ts.Identifier, context: lua.TransformationContext): lua.Expression => {
@@ -163,7 +170,7 @@ export class LuaAnnotations implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.SourceFile,
         (source: ts.SourceFile, context: lua.TransformationContext): lua.File => {
@@ -189,7 +196,7 @@ export class LuaAnnotations implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.ArrowFunction,
         (node: ts.ArrowFunction, context: lua.TransformationContext): lua.Expression => {
@@ -201,7 +208,7 @@ export class LuaAnnotations implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.ConditionalExpression,
         (node: ts.ConditionalExpression, context: lua.TransformationContext): lua.Expression => {
@@ -211,7 +218,7 @@ export class LuaAnnotations implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries([
+    ...Dict.fromEntries([
       [
         ts.SyntaxKind.CallExpression,
         (node: ts.CallExpression, context: lua.TransformationContext): lua.Expression => {
@@ -225,7 +232,7 @@ export class LuaAnnotations implements lua.Plugin {
         },
       ],
     ]),
-    ...Object.fromEntries(
+    ...Dict.fromEntries(
       [
         ts.SyntaxKind.EnumDeclaration,
         ts.SyntaxKind.VariableStatement,
@@ -258,9 +265,17 @@ export class LuaAnnotations implements lua.Plugin {
       local.isSome() &&
       lua.isVariableDeclarationStatement(local.value) &&
       Option.fromUndefined(local.value.right).isNone() &&
-      local.value.left[0]?.symbolId === lua.tempSymbolId &&
+      Option.fromUndefined(local.value.left[0]).mapOr(false, (id: lua.Identifier): boolean =>
+        Option.fromUndefined(id.symbolId).mapOr(
+          false,
+          (symbol: lua.SymbolId): boolean => symbol === lua.tempSymbolId,
+        ),
+      ) &&
       (ts.isCallExpression(node) ||
-        (lua.isIdentifier(result) && local.value.left[0].text === result.text))
+        Option.fromUndefined(local.value.left[0]).mapOr(
+          false,
+          (id: lua.Identifier): boolean => lua.isIdentifier(result) && id.text === result.text,
+        ))
     )
       local.value.leadingComments = ['-@type ' + type]
     context.addPrecedingStatements(preceding)
@@ -314,12 +329,16 @@ export class LuaAnnotations implements lua.Plugin {
     return (
       ts.isInterfaceDeclaration(method.parent) &&
       method.parent.name.text === 'ObjectConstructor' &&
-      this.checker
-        .getTypeAtLocation(target)
-        .getProperty('__makerWidgetProps')
-        ?.declarations?.some(
-          (d: ts.Declaration): boolean => basename(d.getSourceFile().fileName) === 'maker-ui.d.ts',
-        ) === true
+      Option.fromUndefined(this.checker.getTypeAtLocation(target).getProperty('__makerWidgetProps'))
+        .flatMap((symbol: ts.Symbol): Option<readonly ts.Declaration[]> =>
+          Option.fromUndefined(symbol.declarations),
+        )
+        .mapOr(false, (decls: readonly ts.Declaration[]): boolean =>
+          decls.some(
+            (d: ts.Declaration): boolean =>
+              basename(d.getSourceFile().fileName) === 'maker-ui.d.ts',
+          ),
+        )
     )
   }
 
@@ -359,8 +378,8 @@ export class LuaAnnotations implements lua.Plugin {
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
     const expression: lua.Expression = context.superTransformExpression(node)
     const declaration: Option<ts.SignatureDeclaration> = Option.fromUndefined(
-      this.checker.getResolvedSignature(node)?.getDeclaration(),
-    )
+      this.checker.getResolvedSignature(node),
+    ).map((signature: ts.Signature): ts.SignatureDeclaration => signature.getDeclaration())
     if (declaration.isNone()) return expression
     const method: ts.SignatureDeclaration = declaration.value
     if (ts.isMethodSignature(method)) this.checkWidgetEvents(context, node, method)
@@ -387,7 +406,9 @@ export class LuaAnnotations implements lua.Plugin {
     if (
       (!ts.isMethodDeclaration(method) && !ts.isFunctionDeclaration(method)) ||
       Option.fromUndefined(method.type).isNone() ||
-      method.body?.statements.some(ts.isSwitchStatement) !== true
+      !Option.fromUndefined(method.body).mapOr(false, (body: ts.Block): boolean =>
+        body.statements.some(ts.isSwitchStatement),
+      )
     )
       return expression
     const type: ts.Type = this.checker.getTypeAtLocation(node)
@@ -409,7 +430,11 @@ export class LuaAnnotations implements lua.Plugin {
           lua.isBinaryExpression(value.value) &&
           value.value.operator === lua.SyntaxKind.OrOperator &&
           lua.isIdentifier(value.value.left) &&
-          value.value.left === statement.left[0]
+          Option.fromUndefined(statement.left[0]).mapOr(
+            false,
+            (left: lua.AssignmentLeftHandSideExpression): boolean =>
+              value.isSome() && lua.isBinaryExpression(value.value) && value.value.left === left,
+          )
         )
           statement.trailingComments = ['-@cast ' + value.value.left.text + ' boolean']
       }
@@ -429,14 +454,16 @@ export class LuaAnnotations implements lua.Plugin {
       )
       if (
         symbol.isNone() ||
-        symbol.value.declarations?.some(
-          (d: ts.Declaration): boolean =>
-            basename(d.getSourceFile().fileName) === 'Events.d.ts' &&
-            d.getSourceFile().isDeclarationFile &&
-            ts.isInterfaceDeclaration(d) &&
-            ts.isModuleBlock(d.parent) &&
-            d.parent.parent.name.text === 'maker',
-        ) !== true
+        !Option.fromUndefined(symbol.value.declarations)
+          .getOr([])
+          .some(
+            (d: ts.Declaration): boolean =>
+              basename(d.getSourceFile().fileName) === 'Events.d.ts' &&
+              d.getSourceFile().isDeclarationFile &&
+              ts.isInterfaceDeclaration(d) &&
+              ts.isModuleBlock(d.parent) &&
+              d.parent.parent.name.text === 'maker',
+          )
       )
         continue
       const binding: Option<ts.Symbol> = Option.fromUndefined(
@@ -445,8 +472,16 @@ export class LuaAnnotations implements lua.Plugin {
       if (binding.isNone()) continue
       const id: Option<lua.SymbolId> = Option.fromUndefined(context.symbolIdMaps.get(binding.value))
       if (id.isNone()) continue
-      const name: Option<lua.Identifier> = Option.fromUndefined(
-        arrow.params?.find((p: lua.Identifier): boolean => p.symbolId === id.value),
+      const name: Option<lua.Identifier> = Option.fromUndefined(arrow.params).flatMap(
+        (params: readonly lua.Identifier[]): Option<lua.Identifier> =>
+          Option.fromUndefined(
+            params.find((p: lua.Identifier): boolean =>
+              Option.fromUndefined(p.symbolId).mapOr(
+                false,
+                (symbol: lua.SymbolId): boolean => symbol === id.value,
+              ),
+            ),
+          ),
       )
       if (name.isSome()) comments.push({ id: name.value, type: symbol.value.name })
     }
@@ -466,7 +501,10 @@ export class LuaAnnotations implements lua.Plugin {
         )
           local.leadingComments = ['-@type ' + local.left.map((): string => 'boolean?').join(', ')]
         if (local.left.length !== 3) continue
-        const call: Option<lua.Expression> = Option.fromUndefined(local.right?.[0])
+        const call: Option<lua.Expression> = Option.fromUndefined(local.right).flatMap(
+          (items: readonly lua.Expression[]): Option<lua.Expression> =>
+            Option.fromUndefined(items[0]),
+        )
         // pcall 第二个值在失败时为错误信息，成功时为 TSTL 的返回标志或空值。
         if (
           call.isSome() &&
@@ -504,7 +542,10 @@ export class LuaAnnotations implements lua.Plugin {
   private initializeEnum(node: ts.EnumDeclaration, statements: readonly lua.Statement[]): void {
     const first: Option<lua.Statement> = Option.fromUndefined(statements[0])
     if (first.isSome() && lua.isVariableDeclarationStatement(first.value)) {
-      const init: Option<lua.Expression> = Option.fromUndefined(first.value.right?.[0])
+      const init: Option<lua.Expression> = Option.fromUndefined(first.value.right).flatMap(
+        (items: readonly lua.Expression[]): Option<lua.Expression> =>
+          Option.fromUndefined(items[0]),
+      )
       if (init.isNone()) return
       const value: lua.Expression = init.value
       // 首次声明的 local 在等号右侧尚不可见。导出和后续合并由 TSTL 生成赋值。
@@ -512,7 +553,16 @@ export class LuaAnnotations implements lua.Plugin {
         lua.isBinaryExpression(value) &&
         value.operator === lua.SyntaxKind.OrOperator &&
         lua.isIdentifier(value.left) &&
-        value.left.symbolId === first.value.left[0]?.symbolId &&
+        Option.fromUndefined(first.value.left[0]).mapOr(
+          false,
+          (id: lua.Identifier): boolean =>
+            lua.isIdentifier(value.left) &&
+            Option.equals(
+              Option.fromUndefined(value.left.symbolId),
+              Option.fromUndefined(id.symbolId),
+              (a: lua.SymbolId, b: lua.SymbolId): boolean => a === b,
+            ),
+        ) &&
         lua.isTableExpression(value.right)
       ) {
         first.value.right = [value.right]
@@ -533,13 +583,20 @@ export class LuaAnnotations implements lua.Plugin {
     assert.ok(targetOption.isSome())
     const target: lua.AssignmentLeftHandSideExpression = targetOption.value
     if (!lua.isIdentifier(target)) return
-    const signature: Option<string> = AnnotatedPrinter.signature(this.signatures, statement.right)
+    const signature: Option<string> = AnnotatedPrinter.signature(
+      this.signatures,
+      Option.fromUndefined(statement.right),
+    )
     if (signature.isSome()) this.signatures.set(target, signature.value)
     if (!lua.isVariableDeclarationStatement(statement) || signature.isSome()) return
     const id: Option<lua.SymbolId> = Option.fromUndefined(target.symbolId)
     if (id.isNone()) return
     const declaration: Option<ts.Declaration> = Option.fromUndefined(
-      context.symbolInfoMap.get(id.value)?.symbol.valueDeclaration,
+      context.symbolInfoMap.get(id.value),
+    ).flatMap(
+      (
+        info: NonNullable<ReturnType<lua.TransformationContext['symbolInfoMap']['get']>>,
+      ): Option<ts.Declaration> => Option.fromUndefined(info.symbol.valueDeclaration),
     )
     if (declaration.isNone() || !ts.isVariableDeclaration(declaration.value)) return
     const type: ts.Type = this.checker.getTypeAtLocation(declaration.value.name)
@@ -558,7 +615,13 @@ export class LuaAnnotations implements lua.Plugin {
       if (
         value === type &&
         value.getCallSignatures().length === 0 &&
-        value.getSymbol()?.declarations?.some(ts.isInterfaceDeclaration) === true
+        Option.fromUndefined(value.getSymbol())
+          .flatMap((symbol: ts.Symbol): Option<readonly ts.Declaration[]> =>
+            Option.fromUndefined(symbol.declarations),
+          )
+          .mapOr(false, (decls: readonly ts.Declaration[]): boolean =>
+            decls.some(ts.isInterfaceDeclaration),
+          )
       )
         return this.objectType(value, declaration)
       return ''
@@ -575,8 +638,15 @@ export class LuaAnnotations implements lua.Plugin {
     if (
       ((ts.getCombinedNodeFlags(declaration) & ts.NodeFlags.Const) === 0 ||
         (ts.isCallExpression(initial.value) &&
-          this.checker.getResolvedSignature(initial.value)?.declaration?.getSourceFile()
-            .isDeclarationFile === true)) &&
+          Option.fromUndefined(this.checker.getResolvedSignature(initial.value))
+            .flatMap((signature: ts.Signature): Option<NonNullable<ts.Signature['declaration']>> =>
+              Option.fromUndefined(signature.declaration),
+            )
+            .mapOr(
+              false,
+              (decl: NonNullable<ts.Signature['declaration']>): boolean =>
+                decl.getSourceFile().isDeclarationFile,
+            ))) &&
       (type.flags & ts.TypeFlags.Number) !== 0
     )
       return 'number'
@@ -596,8 +666,9 @@ export class LuaAnnotations implements lua.Plugin {
     const fields: string[] = []
     for (const member of value.getProperties()) {
       const name: string = member.getName()
-      const key: Option<ts.DeclarationName> = Option.fromUndefined(
-        ts.getNameOfDeclaration(member.valueDeclaration),
+      const key: Option<ts.DeclarationName> = Option.fromUndefined(member.valueDeclaration).flatMap(
+        (decl: ts.Declaration): Option<ts.DeclarationName> =>
+          Option.fromUndefined(ts.getNameOfDeclaration(decl)),
       )
       if (key.isNone() || !ts.isIdentifier(key.value) || name.includes('$')) return ''
       const field: ts.Type = this.checker.getTypeOfSymbolAtLocation(member, declaration)

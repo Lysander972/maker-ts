@@ -1,11 +1,17 @@
+import { Option } from '@bloodyowl/boxed'
 import { Linter } from 'eslint'
 import { join } from 'node:path'
 import { format } from 'prettier'
 import ts from 'typescript'
+import type { UserWhitelist } from 'static-oop-for-aot'
 import { CodebaseConfiguration } from './rules/CodebaseConfiguration.ts'
 import { ModuleImportRules, StructuralRules, type SourcePackage } from './rules/StructuralRules.ts'
 import type { Diagnostics } from './Diagnostic.ts'
-import type { CheckStages } from './CheckService.ts'
+
+export interface CheckStages {
+  readonly eslint: boolean
+  readonly prettier: boolean
+}
 
 /**
  * @need implementation: impl-governance-checker
@@ -25,6 +31,7 @@ export class StyleInspection {
     packages: readonly SourcePackage[],
     results: Diagnostics,
     gameRules: readonly Linter.Config[],
+    whitelist: UserWhitelist,
     stages: CheckStages,
   ) {
     this.results = results
@@ -38,6 +45,7 @@ export class StyleInspection {
         files.filter(StyleInspection.isTest),
         { tsconfigRootDir: root, programs: [program] },
         gameRules,
+        whitelist,
       )
       this.lintFile = (file: string, text: string): Linter.LintMessage[] =>
         linter.verify(text, config, { filename: join(root, file) })
@@ -106,7 +114,7 @@ export class StyleInspection {
     if (this.stages.eslint) {
       const messages: Linter.LintMessage[] = this.lintFile(file, text)
       for (const item of messages) {
-        const rule: string = item.ruleId === null ? 'eslint' : item.ruleId
+        const rule: string = Option.fromNullable(item.ruleId).getOr('eslint')
         this.results.findings.push({
           file,
           line: item.line,
@@ -115,7 +123,12 @@ export class StyleInspection {
           message: item.message,
         })
       }
-      if (messages.some((item: Linter.LintMessage): boolean => item.fatal === true)) return
+      if (
+        messages.some((item: Linter.LintMessage): boolean =>
+          Option.fromUndefined(item.fatal).isSome(),
+        )
+      )
+        return
     }
     if (!this.stages.prettier) return
     const formatted: string = await format(text, {
@@ -130,7 +143,13 @@ export class StyleInspection {
       const expected: string[] = formatted.split('\n')
       const line: number = text
         .split('\n')
-        .findIndex((value: string, index: number): boolean => value !== expected[index])
+        .findIndex(
+          (value: string, index: number): boolean =>
+            !Option.fromUndefined(expected[index]).mapOr(
+              false,
+              (line: string): boolean => line === value,
+            ),
+        )
       this.results.findings.push({
         file,
         line: line + 1,
@@ -148,8 +167,8 @@ export class StyleInspection {
     const body: string = suffix.slice(split + 2)
     this.results.findings.push({
       file,
-      line: Number(coordinates[0]),
-      column: Number(coordinates[1]),
+      line: Option.fromUndefined(coordinates[0]).getOr(NaN),
+      column: Option.fromUndefined(coordinates[1]).getOr(NaN),
       rule: body.slice(0, 5),
       message: body.slice(6),
     })

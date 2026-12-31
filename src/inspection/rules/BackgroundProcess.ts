@@ -2,6 +2,7 @@ import { findVariable, getPropertyName, getStringIfConstant } from '@eslint-comm
 import { relative, resolve, dirname, win32 } from 'node:path'
 import { Option } from '@bloodyowl/boxed'
 import type { Rule, Scope } from 'eslint'
+import type { Literal, Node, Property } from 'estree'
 import { z } from 'zod'
 
 /** @anchor background-process-boundary */
@@ -54,30 +55,30 @@ export class BackgroundProcess {
           node: Rule.Node,
         ): void {
           if (node.type !== 'MemberExpression') return
-          const key: ReturnType<typeof getPropertyName> = getPropertyName(
-            node,
-            context.sourceCode.getScope(node),
+          const key: Option<string> = Option.fromNullable(
+            getPropertyName(node, context.sourceCode.getScope(node)),
           )
-          if (node.object.type === 'MetaProperty' ? key === 'env' : key === 'process')
+          if (
+            key.isSome() &&
+            key.value === (node.object.type === 'MetaProperty' ? 'env' : 'process')
+          )
             context.report({ node, messageId: 'access' })
         },
         'Identifier[name="process"]'(node: Rule.Node): void {
           if (node.type !== 'Identifier') return
-          const local: ReturnType<typeof findVariable> = findVariable(
-            context.sourceCode.getScope(node),
-            'process',
+          const local: Option<Scope.Variable> = Option.fromNullable(
+            findVariable(context.sourceCode.getScope(node), 'process'),
           )
-          if (local !== null && local.defs.length > 0) return
+          if (local.isSome() && local.value.defs.length > 0) return
           const owner: Rule.Node = node.parent
           if (owner.type === 'MemberExpression') {
             if (owner.property === node && !owner.computed) {
               return
             }
-            const key: ReturnType<typeof getPropertyName> = getPropertyName(
-              owner,
-              context.sourceCode.getScope(node),
+            const key: Option<string> = Option.fromNullable(
+              getPropertyName(owner, context.sourceCode.getScope(node)),
             )
-            if (typeof key === 'string' && key !== 'env') return
+            if (key.isSome() && key.value !== 'env') return
           }
           if (owner.type === 'Property' && owner.key === node && !owner.shorthand) return
           context.report({ node, messageId: 'access' })
@@ -91,17 +92,28 @@ export class BackgroundProcess {
             if (
               arg.isSome() &&
               arg.value.type === 'Literal' &&
-              ['node:process', 'process'].includes(String(arg.value.value))
+              Option.fromNullable(arg.value.value).mapOr(
+                false,
+                (value: NonNullable<Literal['value']>): boolean =>
+                  value === 'node:process' || value === 'process',
+              )
             )
               context.report({ node, messageId: 'access' })
-          } else if (
-            (node.type === 'ImportDeclaration' ||
-              node.type === 'ExportNamedDeclaration' ||
-              node.type === 'ExportAllDeclaration' ||
-              node.type === 'ImportExpression') &&
-            node.source?.type === 'Literal' &&
-            ['node:process', 'process'].includes(String(node.source.value))
+            return
+          }
+          if (
+            node.type !== 'ImportDeclaration' &&
+            node.type !== 'ExportNamedDeclaration' &&
+            node.type !== 'ExportAllDeclaration' &&
+            node.type !== 'ImportExpression'
           )
+            return
+          const source: Option<Node> = Option.fromNullable(node.source)
+          if (source.isNone() || source.value.type !== 'Literal') return
+          const value: Option<NonNullable<Literal['value']>> = Option.fromNullable(
+            source.value.value,
+          )
+          if (value.isSome() && (value.value === 'node:process' || value.value === 'process'))
             context.report({ node, messageId: 'access' })
         },
       }
@@ -138,9 +150,11 @@ export class BackgroundProcess {
       },
       ImportDeclaration(node: Rule.Node): void {
         if (node.type !== 'ImportDeclaration') return
-        const source: ReturnType<typeof getStringIfConstant> =
-          typeof node.source.value === 'string' ? node.source.value : null
-        if (!BackgroundProcess.module(source)) return
+        const source: Option<string> = Option.fromNullable(node.source.value).flatMap(
+          (value: NonNullable<Literal['value']>): Option<string> =>
+            typeof value === 'string' ? Option.Some(value) : Option.None(),
+        )
+        if (source.isNone() || !BackgroundProcess.modules.has(source.value)) return
         if (BackgroundProcess.typeOnly.safeParse(node).success) return
         for (const specifier of node.specifiers) {
           if (BackgroundProcess.typeOnly.safeParse(specifier).success) continue
@@ -160,20 +174,19 @@ export class BackgroundProcess {
       },
       ImportExpression(node: Rule.Node): void {
         if (node.type !== 'ImportExpression') return
-        const source: ReturnType<typeof getStringIfConstant> = BackgroundProcess.value(
-          context,
-          node.source,
-          node,
-        )
-        if (BackgroundProcess.module(source)) context.report({ node, messageId: 'access' })
+        const source: Option<string> = BackgroundProcess.value(context, node.source, node)
+        if (source.isSome() && BackgroundProcess.modules.has(source.value))
+          context.report({ node, messageId: 'access' })
       },
       CallExpression(node: Rule.Node): void {
         if (node.type !== 'CallExpression') return
         for (const arg of node.arguments) {
+          if (arg.type !== 'Literal') continue
+          const value: Option<NonNullable<Literal['value']>> = Option.fromNullable(arg.value)
           if (
-            arg.type === 'Literal' &&
-            typeof arg.value === 'string' &&
-            BackgroundProcess.module(arg.value)
+            value.isSome() &&
+            typeof value.value === 'string' &&
+            BackgroundProcess.modules.has(value.value)
           ) {
             context.report({ node, messageId: 'access' })
             return
@@ -186,10 +199,16 @@ export class BackgroundProcess {
         context.report({ node, messageId: 'access' })
       },
       'ExportNamedDeclaration, ExportAllDeclaration'(node: Rule.Node): void {
+        if (node.type !== 'ExportNamedDeclaration' && node.type !== 'ExportAllDeclaration') return
+        const source: Option<Literal> = Option.fromNullable(node.source)
+        if (source.isNone()) return
+        const value: Option<string> = Option.fromNullable(source.value.value).flatMap(
+          (item: NonNullable<Literal['value']>): Option<string> =>
+            typeof item === 'string' ? Option.Some(item) : Option.None(),
+        )
         if (
-          (node.type === 'ExportNamedDeclaration' || node.type === 'ExportAllDeclaration') &&
-          typeof node.source?.value === 'string' &&
-          BackgroundProcess.module(node.source.value) &&
+          value.isSome() &&
+          BackgroundProcess.modules.has(value.value) &&
           !BackgroundProcess.typeOnly.safeParse(node).success
         )
           context.report({ node, messageId: 'access' })
@@ -208,21 +227,17 @@ export class BackgroundProcess {
     }
   }
 
-  private static module(value: ReturnType<typeof getStringIfConstant>): boolean {
-    return typeof value === 'string' && BackgroundProcess.modules.has(value)
-  }
-
   private static value(
     context: Rule.RuleContext,
-    expression: Parameters<typeof getStringIfConstant>[0],
+    expression: Node,
     node: Parameters<Rule.RuleContext['sourceCode']['getScope']>[0],
-  ): ReturnType<typeof getStringIfConstant> {
-    return getStringIfConstant(expression, context.sourceCode.getScope(node))
+  ): Option<string> {
+    return Option.fromNullable(getStringIfConstant(expression, context.sourceCode.getScope(node)))
   }
 
-  private static shell(value: ReturnType<typeof getStringIfConstant>): boolean {
-    if (typeof value !== 'string') return false
-    const name: string = win32.basename(value).toLowerCase()
+  private static shell(value: Option<string>): boolean {
+    if (value.isNone()) return false
+    const name: string = win32.basename(value.value).toLowerCase()
     const extension: string = win32.extname(name)
     return (
       BackgroundProcess.scriptExtensions.has(extension) ||
@@ -242,14 +257,14 @@ export class BackgroundProcess {
       context.report({ node: identifier, messageId: 'access' })
       return
     }
-    const executable: Option<NonNullable<ReturnType<typeof call.value.arguments.at>>> =
-      Option.fromUndefined(call.value.arguments[0])
-    const options: Option<NonNullable<ReturnType<typeof call.value.arguments.at>>> =
-      Option.fromUndefined(call.value.arguments[2])
+    const executable: Option<Node> = Option.fromUndefined(call.value.arguments[0])
+    const args: Option<Node> = Option.fromUndefined(call.value.arguments[1])
+    const options: Option<Node> = Option.fromUndefined(call.value.arguments[2])
     if (
       executable.isNone() ||
       executable.value.type === 'SpreadElement' ||
-      call.value.arguments[1]?.type !== 'ArrayExpression' ||
+      args.isNone() ||
+      args.value.type !== 'ArrayExpression' ||
       options.isNone() ||
       options.value.type !== 'ObjectExpression' ||
       !BackgroundProcess.hidden(options.value)
@@ -258,8 +273,10 @@ export class BackgroundProcess {
       return
     }
     for (const property of options.value.properties) {
-      if (property.type !== 'Property' || getPropertyName(property) !== 'env') continue
-      const value: typeof property.value = property.value
+      if (property.type !== 'Property') continue
+      const name: Option<string> = Option.fromNullable(getPropertyName(property))
+      if (name.isNone() || name.value !== 'env') continue
+      const value: Property['value'] = property.value
       if (
         value.type !== 'CallExpression' ||
         value.callee.type !== 'MemberExpression' ||
@@ -277,11 +294,12 @@ export class BackgroundProcess {
     identifier: Parameters<Rule.RuleContext['sourceCode']['getScope']>[0],
   ): boolean {
     if (identifier.type !== 'Identifier') return false
-    const variable: ReturnType<typeof findVariable> = findVariable(
-      context.sourceCode.getScope(identifier),
-      identifier.name,
+    const variable: Option<Scope.Variable> = Option.fromNullable(
+      findVariable(context.sourceCode.getScope(identifier), identifier.name),
     )
-    const definition: Option<Scope.Definition> = Option.fromUndefined(variable?.defs[0])
+    const definition: Option<Scope.Definition> = variable.flatMap(
+      (binding: Scope.Variable): Option<Scope.Definition> => Option.fromUndefined(binding.defs[0]),
+    )
     if (definition.isNone() || definition.value.type !== 'ImportBinding') return false
     const binding: Scope.Definition = definition.value
     if (
@@ -290,7 +308,11 @@ export class BackgroundProcess {
       binding.node.imported.name !== 'environment'
     )
       return false
-    const target: string = resolve(dirname(context.filename), String(binding.parent.source.value))
+    const source: Option<NonNullable<Literal['value']>> = Option.fromNullable(
+      binding.parent.source.value,
+    )
+    if (source.isNone()) return false
+    const target: string = resolve(dirname(context.filename), String(source.value))
     return ['.maker/environment.ts', 'templates/game/.maker/environment.ts'].includes(
       relative(context.cwd, target).replaceAll('\\', '/'),
     )
@@ -304,12 +326,20 @@ export class BackgroundProcess {
     for (const property of options.properties) {
       if (property.type !== 'Property' || property.computed || property.kind !== 'init')
         return false
-      const key: ReturnType<typeof getPropertyName> = getPropertyName(property)
-      if (typeof key !== 'string' || key === '__proto__' || key === 'shell' || key === 'detached')
+      const key: Option<string> = Option.fromNullable(getPropertyName(property))
+      if (
+        key.isNone() ||
+        key.value === '__proto__' ||
+        key.value === 'shell' ||
+        key.value === 'detached'
+      )
         return false
-      if (key === 'windowsHide') {
-        if (hidden || property.value.type !== 'Literal' || property.value.value !== true)
-          return false
+      if (key.value === 'windowsHide') {
+        if (hidden || property.value.type !== 'Literal') return false
+        const value: Option<NonNullable<Literal['value']>> = Option.fromNullable(
+          property.value.value,
+        )
+        if (value.isNone() || value.value !== true) return false
         hidden = true
       }
     }

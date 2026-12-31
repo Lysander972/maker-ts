@@ -19,7 +19,7 @@ model {
     metadata {
       checks 'selfcheck'
       sourcePath 'src'
-      publicFiles ['package.json']
+      publicFiles ['package.json', 'bin/package-context.ts']
       files [
         'docs/architecture/**/*.c4',
         'tsconfig.json',

@@ -1,22 +1,18 @@
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import type { Linter } from 'eslint'
+import type { UserWhitelist } from 'static-oop-for-aot'
 import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { RuntimeImports } from './RuntimeImports.ts'
 import { Diagnostics, type Diagnostic } from './Diagnostic.ts'
-import { StyleInspection } from './StyleInspection.ts'
+import { StyleInspection, type CheckStages } from './StyleInspection.ts'
 import { TextOverflow } from './rules/TextOverflow.ts'
 import type { SourcePackage } from './rules/StructuralRules.ts'
 
 export interface CheckResult {
   readonly files: number
   readonly diagnostics: readonly Diagnostic[]
-}
-
-export interface CheckStages {
-  readonly eslint: boolean
-  readonly prettier: boolean
 }
 
 export interface Project {
@@ -31,6 +27,7 @@ export interface Project {
 export interface ProjectPackages {
   readonly packages: readonly SourcePackage[]
   readonly gameRules: readonly Linter.Config[]
+  readonly whitelist: UserWhitelist
 }
 
 export interface ProjectReader {
@@ -88,6 +85,7 @@ export class CheckService {
         [],
         results,
         [],
+        {},
         stages,
       )
       for (let start: number = 0; start < entries.length; start += chunkSize) {
@@ -172,7 +170,10 @@ export class CheckService {
         message: '实现、测试与工程脚本必须使用 TypeScript，禁止以 JavaScript 绕过类型检查。',
       })
     for (const file of files) scripts.delete(file)
-    const { packages, gameRules }: ProjectPackages = await this.projects.packages(root, files)
+    const { packages, gameRules, whitelist }: ProjectPackages = await this.projects.packages(
+      root,
+      files,
+    )
     const style: StyleInspection = new StyleInspection(
       root,
       program,
@@ -180,6 +181,7 @@ export class CheckService {
       packages,
       results,
       gameRules,
+      whitelist,
       stages,
     )
     for (let start: number = 0; start < sources.length; start += chunkSize) {

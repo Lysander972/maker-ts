@@ -6,12 +6,14 @@ import {
   getStaticValue,
   getStringIfConstant,
   ReferenceTracker,
+  type StaticValue,
   type TraceMap,
   type TrackedReferences,
 } from '@eslint-community/eslint-utils'
 import { posix, win32 } from 'node:path'
-import { Option } from '@bloodyowl/boxed'
+import { Dict, Option } from '@bloodyowl/boxed'
 import type { Rule, Scope } from 'eslint'
+import type { Node as EstreeNode } from 'estree'
 interface MockReference {
   readonly node: Rule.Node
   readonly info: string
@@ -22,7 +24,7 @@ interface ConcurrentReference {
   readonly info: string
 }
 interface StaticPath {
-  readonly expression: Parameters<typeof getStringIfConstant>[0]
+  readonly expression: EstreeNode
 }
 
 /** @anchor test-file-isolation */
@@ -104,7 +106,10 @@ export class TestFileIsolation {
     const testReferences: readonly ConcurrentReference[] = [...tracker.iterateEsmReferences(suites)]
     const cases: ReadonlySet<object> = new Set(
       testReferences
-        .filter(({ path }: ConcurrentReference): boolean => path.at(1) !== 'describe')
+        .filter(
+          ({ path }: ConcurrentReference): boolean =>
+            Option.fromUndefined(path.at(1)).getOr('') !== 'describe',
+        )
         .map(({ node }: ConcurrentReference): object => TestFileIsolation.registration(node)),
     )
     const concurrent: ReadonlySet<object> = new Set(
@@ -158,8 +163,12 @@ export class TestFileIsolation {
         for (const property of options.properties) {
           if (
             property.type === 'Property' &&
-            getPropertyName(property, context.sourceCode.getScope(property)) === 'concurrent' &&
-            getStaticValue(property.value, context.sourceCode.getScope(property))?.value === true
+            Option.fromNullable(
+              getPropertyName(property, context.sourceCode.getScope(property)),
+            ).getOr('') === 'concurrent' &&
+            Option.fromNullable(
+              getStaticValue(property.value, context.sourceCode.getScope(property)),
+            ).mapOr(false, (result: StaticValue): boolean => result.value === true)
           )
             return true
         }
@@ -196,9 +205,7 @@ export class TestFileIsolation {
         context,
         Option.fromUndefined(node.arguments.at(0)),
       )
-      const factory: Option<Parameters<typeof getStringIfConstant>[0]> = Option.fromUndefined(
-        node.arguments.at(1),
-      )
+      const factory: Option<EstreeNode> = Option.fromUndefined(node.arguments.at(1))
       if (
         module.isNone() ||
         !TestFileIsolation.fileModules.includes(module.value) ||
@@ -250,12 +257,12 @@ export class TestFileIsolation {
         trace.set(member + 'Sync', mutation)
       }
     }
-    return Object.fromEntries(trace)
+    return Dict.fromEntries(trace)
   }
 
   private static checkPaths(
     context: Rule.RuleContext,
-    arguments_: readonly Parameters<typeof getStringIfConstant>[0][],
+    arguments_: readonly EstreeNode[],
     method: Option<string>,
     indexes: readonly number[],
     concurrentScope: boolean,
@@ -268,12 +275,10 @@ export class TestFileIsolation {
         context,
         Option.fromUndefined(arguments_.at(1)),
       )
-      if (flags.toUndefined() === 'r' || flags.toUndefined() === 'rs') return
+      if (flags.isSome() && ['r', 'rs'].includes(flags.value)) return
     }
     for (const index of indexes) {
-      const argument: Option<Parameters<typeof getStringIfConstant>[0]> = Option.fromUndefined(
-        arguments_.at(index),
-      )
+      const argument: Option<EstreeNode> = Option.fromUndefined(arguments_.at(index))
       if (argument.isNone() || argument.value.type === 'SpreadElement') continue
       const location: Option<string> = TestFileIsolation.location(context, argument.value)
       if (location.isSome() && !TestFileIsolation.sharedDirectorySetup(name, location.value))
@@ -316,7 +321,9 @@ export class TestFileIsolation {
       expression.callee.type === 'MemberExpression' &&
       expression.callee.object.type === 'Identifier' &&
       expression.callee.object.name === 'process' &&
-      getPropertyName(expression.callee, context.sourceCode.getScope(expression)) === 'cwd'
+      Option.fromNullable(
+        getPropertyName(expression.callee, context.sourceCode.getScope(expression)),
+      ).getOr('') === 'cwd'
     )
       return Option.Some('.')
     const method: Option<string> = TestFileIsolation.pathMethod(context, expression.callee)
@@ -347,7 +354,8 @@ export class TestFileIsolation {
       binding.isNone() ||
       binding.value.defs.length !== 1 ||
       binding.value.references.some(
-        (reference: Scope.Reference): boolean => reference.isWrite() && reference.init !== true,
+        (reference: Scope.Reference): boolean =>
+          reference.isWrite() && !Option.fromUndefined(reference.init).getOr(false),
       )
     )
       return Option.None()
@@ -359,10 +367,8 @@ export class TestFileIsolation {
     if (definition.node.type !== 'VariableDeclarator') return Option.None()
     return Option.fromNullable(definition.node.init).filter(
       (node: StaticPath['expression']): boolean => {
-        const current: Option<NonNullable<typeof node.range>> = Option.fromNullable(node.range)
-        const use: Option<NonNullable<typeof expression.range>> = Option.fromNullable(
-          expression.range,
-        )
+        const current: Option<NonNullable<Rule.Node['range']>> = Option.fromNullable(node.range)
+        const use: Option<NonNullable<Rule.Node['range']>> = Option.fromNullable(expression.range)
         assert.ok(current.isSome() && use.isSome())
         return current.value[0] < use.value[0]
       },
@@ -421,7 +427,9 @@ export class TestFileIsolation {
           definition.node.type === 'ImportSpecifier' &&
           definition.node.imported.type === 'Identifier' &&
           ['mkdtemp', 'mkdtempSync'].includes(definition.node.imported.name) &&
-          TestFileIsolation.fileModules.includes(String(definition.parent.source.value)),
+          TestFileIsolation.fileModules.includes(
+            Option.fromNullable(definition.parent.source.value).mapOr('', String),
+          ),
       ),
     )
   }
@@ -443,7 +451,9 @@ export class TestFileIsolation {
     if (
       declaration.isNone() ||
       declaration.value.type !== 'ImportBinding' ||
-      !['path', 'node:path'].includes(String(declaration.value.parent.source.value))
+      !['path', 'node:path'].includes(
+        Option.fromNullable(declaration.value.parent.source.value).mapOr('', String),
+      )
     )
       return Option.None()
     const specifier: Scope.Definition['node'] = declaration.value.node
@@ -527,12 +537,13 @@ export class TestFileIsolation {
     if (receiver.type !== 'Identifier') return false
     const scope: Scope.Scope = context.sourceCode.getScope(receiver)
     const prototype: boolean =
-      target.type === 'MemberExpression' && getPropertyName(target, scope) === 'prototype'
+      target.type === 'MemberExpression' &&
+      Option.fromNullable(getPropertyName(target, scope)).getOr('') === 'prototype'
     const binding: Option<Scope.Variable> = Option.fromNullable(findVariable(scope, receiver))
     return binding.mapOr(false, (variable: Scope.Variable): boolean =>
       variable.defs.some((definition: Scope.Definition): boolean => {
         if (definition.type !== 'ImportBinding') return false
-        const module: string = String(definition.parent.source.value)
+        const module: string = Option.fromNullable(definition.parent.source.value).mapOr('', String)
         return prototype && TestFileIsolation.fileModules.includes(module)
       }),
     )

@@ -248,7 +248,7 @@ export class TextOverflow {
       widest = Math.max(widest, glyph)
       width += glyph + (width > 0 ? spacing : 0)
       if (row > 0 && row + spacing + glyph > available) {
-        rows++
+        rows += 1
         row = 0
       }
       row += glyph + (row > 0 ? spacing : 0)

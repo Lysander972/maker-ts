@@ -549,7 +549,11 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.devDependencies[native], '0.1.1')
   assert.equal(lock.packages['node_modules/' + native].version, manifest.devDependencies[native])
   assert.equal(tool.dependencies[native], undefined)
-  assert.deepEqual(manifest.maker, { staticOop: 'all', eslintPlugin: native })
+  assert.deepEqual(manifest.maker, {
+    staticOop: 'all',
+    staticOopWhitelist: { maker: true, 'maker/ui': true, 'maker/assets': true },
+    eslintPlugin: native,
+  })
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
   assert.equal(lock.packages['node_modules/' + trace].version, tool.dependencies[trace])
@@ -1737,20 +1741,32 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const rulesPath = findPackageJSON('static-oop-for-aot', game)
   assert.equal(rulesPath, join(cwd, 'node_modules/static-oop-for-aot/package.json'))
   assert.equal(findPackageJSON('static-oop-for-aot', cli), rulesPath)
-  const { gameRules } = await new TypeScriptProject().packages(cwd, ['src/main.ts'])
+  const { gameRules, whitelist } = await new TypeScriptProject().packages(cwd, ['src/main.ts'])
   const rules = new Set(
     staticOop({ rules: 'all' }).flatMap((entry) => (entry.rules ? Object.keys(entry.rules) : [])),
   )
+  assert.deepEqual(whitelist, { maker: true, 'maker/ui': true, 'maker/assets': true })
   const source = ['src/main.ts', 'src/page.tsx', 'config/assets.ts']
   for (const plugins of [[], gameRules]) {
-    const eslint = new ESLint({
+    const eslint: ESLint = new ESLint({
       cwd,
       overrideConfigFile: true,
-      overrideConfig: CodebaseConfiguration.create(source, [], { projectService: true }, plugins),
+      overrideConfig: CodebaseConfiguration.create(
+        source,
+        [],
+        { projectService: true },
+        plugins,
+        whitelist,
+      ),
     })
     for (const file of source) {
-      const config = await eslint.calculateConfigForFile(file)
-      for (const rule of rules) assert.equal(config.rules[rule][0], 2, file + ' ' + rule)
+      const config: Linter.Config = await eslint.calculateConfigForFile(file)
+      assert.ok(config.rules)
+      for (const rule of rules) {
+        const setting: unknown = config.rules[rule]
+        assert.ok(Array.isArray(setting), file + ' ' + rule)
+        assert.equal(setting[0], 2, file + ' ' + rule)
+      }
     }
   }
   const native = new Linter({ cwd }).verify(

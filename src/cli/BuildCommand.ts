@@ -56,7 +56,7 @@ export class BuildCommand {
     scenario: string = '',
     persist: boolean = false,
   ): Result<PreparedBuild, Diagnostic> {
-    const { Error: rejected }: typeof Result = Result
+    const rejected: (diagnostic: Diagnostic) => Result<PreparedBuild, Diagnostic> = Result.Error
     try {
       const project: AuthorProject = new AuthorProject(
         resolve(this.projectRoot, 'tsconfig.json'),
@@ -213,7 +213,11 @@ export class BuildCommand {
       virtualSources: analysis.value.project.virtualSources,
       // check 由 ESLint 预设报告同一条规则，直接 build 则由编译器报告。
       errors: result.issues.filter(
-        (issue: ts.Diagnostic): boolean => issue.source !== StaticDispatch.rule,
+        (issue: ts.Diagnostic): boolean =>
+          !Option.fromUndefined(issue.source).mapOr(
+            false,
+            (source: string): boolean => source === StaticDispatch.rule,
+          ),
       ),
       projection: ui.issues.map((issue: UiIssue): Diagnostic => ({
         ...issue,
@@ -253,17 +257,26 @@ export class BuildCommand {
     args: readonly string[],
     receive: Option<SourceMapReceiver> = Option.None(),
   ): Promise<number> {
-    if (args.length !== 1 || (args[0] !== 'build' && args[0] !== 'typecheck')) {
+    const command: Option<string> = Option.fromUndefined(args[0])
+    if (
+      args.length !== 1 ||
+      command.isNone() ||
+      (command.value !== 'build' && command.value !== 'typecheck')
+    ) {
       console.error('用法 maker-ts build | typecheck')
       return 2
     }
-    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', args[0] === 'build')
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', command.value === 'build')
     if (analysis.isError()) {
       console.error(analysis.error.rule + ' ' + analysis.error.message)
       return 1
     }
     const { project, resources, compilation }: PreparedBuild = analysis.value
-    if (args[0] === 'build' && compilation.errors.length === 0 && !(await this.encode(resources)))
+    if (
+      command.value === 'build' &&
+      compilation.errors.length === 0 &&
+      !(await this.encode(resources))
+    )
       return 1
     const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.value)
     const diagnostics: string[] = [
@@ -275,7 +288,7 @@ export class BuildCommand {
       for (const diagnostic of diagnostics) console.error(diagnostic)
       return 1
     }
-    if (args[0] === 'typecheck') return 0
+    if (command.value === 'typecheck') return 0
     if ((result.emitSkipped || result.files.length === 0) && ui.files.length === 0) {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1
