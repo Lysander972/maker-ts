@@ -7,6 +7,8 @@ import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'n
 import { basename, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
+import { Linter } from 'eslint'
+import { staticOop, type UserWhitelist } from 'static-oop-for-aot'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { Option } from '@bloodyowl/boxed'
@@ -71,6 +73,62 @@ class CheckProject {
     return root
   }
 }
+
+/**
+ * @need verification: test-governance-trace
+ */
+test('模板白名单覆盖整个 SDK 包及新增模块和装箱库成员', (t) => {
+  const source = [
+    "import { AddedSdk } from 'maker-ts/added-sdk'",
+    "import { AddedSdk as NestedSdk } from 'maker-ts/nested/added-sdk'",
+    "import { Dict } from '@bloodyowl/boxed'",
+    'export const values: number[] = Dict.values({ first: AddedSdk.value, second: NestedSdk.value })',
+  ].join('\n')
+  const root = CheckProject.create(t, { 'main.ts': source })
+  const sdk = join(root, 'node_modules/maker-ts')
+  mkdirSync(join(sdk, 'nested'), { recursive: true })
+  writeFileSync(join(root, 'package.json'), readFileSync('templates/game/package.json', 'utf8'))
+  writeFileSync(
+    join(sdk, 'package.json'),
+    JSON.stringify({
+      name: 'maker-ts',
+      type: 'module',
+      exports: {
+        './added-sdk': './added-sdk.d.ts',
+        './nested/added-sdk': './nested/added-sdk.d.ts',
+      },
+    }),
+  )
+  for (const file of ['added-sdk.d.ts', 'nested/added-sdk.d.ts'])
+    writeFileSync(
+      join(sdk, file),
+      'export declare class AddedSdk { static readonly value: number }',
+    )
+  const project = new TypeScriptProject().read(root)
+  assert.deepEqual(project.errors, [])
+  assert.ok(project.program.isSome())
+  const program = project.program.value
+  const template = JSON.parse(readFileSync('templates/game/package.json', 'utf8'))
+  const whitelist: UserWhitelist = template.maker.staticOopWhitelist
+  const lint = (allowed: UserWhitelist) =>
+    new Linter({ cwd: root })
+      .verify(
+        source,
+        staticOop({
+          rules: 'all',
+          files: ['src/main.ts'],
+          parserOptions: { programs: [program], tsconfigRootDir: root },
+          whitelist: allowed,
+        }),
+        { filename: join(root, 'src/main.ts') },
+      )
+      .filter(({ ruleId, fatal }) => fatal || ruleId === 'static-oop/closed-world')
+  assert.deepEqual(lint(whitelist), [])
+  const restricted = { ...whitelist }
+  delete restricted['maker-ts']
+  delete restricted['@bloodyowl/boxed']
+  assert.ok(lint(restricted).length > 0)
+})
 
 /**
  * @need verification: verification-tool-cache

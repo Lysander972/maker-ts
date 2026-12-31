@@ -551,7 +551,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(tool.dependencies[native], undefined)
   assert.deepEqual(manifest.maker, {
     staticOop: 'all',
-    staticOopWhitelist: { maker: true, 'maker/ui': true, 'maker/assets': true },
+    staticOopWhitelist: {
+      '@bloodyowl/boxed': true,
+      '@lilysandros/checked-exceptions': true,
+      maker: true,
+      'maker-ts': true,
+      node: true,
+    },
     eslintPlugin: native,
   })
   const trace = '@lilysandros/requirements-trace'
@@ -1745,7 +1751,13 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const rules = new Set(
     staticOop({ rules: 'all' }).flatMap((entry) => (entry.rules ? Object.keys(entry.rules) : [])),
   )
-  assert.deepEqual(whitelist, { maker: true, 'maker/ui': true, 'maker/assets': true })
+  assert.deepEqual(whitelist, {
+    '@bloodyowl/boxed': true,
+    '@lilysandros/checked-exceptions': true,
+    maker: true,
+    'maker-ts': true,
+    node: true,
+  })
   const source = ['src/main.ts', 'src/page.tsx', 'config/assets.ts']
   for (const plugins of [[], gameRules]) {
     const eslint: ESLint = new ESLint({

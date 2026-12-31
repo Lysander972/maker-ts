@@ -57,7 +57,7 @@
 
    在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板统一使用 npm 发行版 0.10.3。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。
 
-   static-oop-for-aot 支持逐条开关，maker-ts 和游戏模板都开启主线发行版的全部规则。按新契约迁移实现和类型，禁止为旧源码关闭规则或保留兼容层。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件，并声明 Maker SDK 的库白名单。工具仓库声明实际使用的外部库白名单。
+   static-oop-for-aot 支持逐条开关，maker-ts 和游戏模板都开启主线发行版的全部规则。按新契约迁移实现和类型，禁止为旧源码关闭规则或保留兼容层。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件，并将整个 Maker SDK 纳入库白名单，不逐项枚举 SDK 模块或成员；模板同时声明其他必要库的白名单。工具仓库声明实际使用的外部库白名单。
 
 .. source:: 纠正面向对象风格与结构诊断
    :id: req-oop-diagnostics
@@ -95,7 +95,7 @@
 
    工具和游戏工作区共享规则实现。工具与游戏源码都开启完整预设，TSX 页面与资源配置保留各自的导出契约。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
 
-   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.9.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。
+   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.10.3。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；装箱、受检异常和 Node.js 类型所需的库也整体登记。
 
    字段声明中的 ``field!: T`` 会跳过初始化检查，实例字段、静态字段和自动访问器都应拒绝这种写法。创建或保存函数时不执行函数体。调用时，未被局部捕获的受检异常沿调用链传递，直至调用者捕获、可装饰的类方法声明或到达必须处理的执行入口。
 
@@ -192,7 +192,7 @@
 
    CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具与游戏都显式传入 rules=all，使用同一个类型检查器。冗余可空字段检查识别 @bloodyowl/boxed 的 Option。受检异常以 @lilysandros/checked-exceptions 的 CheckedException 为根类，使用该包的 @throws 方法装饰器声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
-   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，模板通过 package-lock.json 锁定同一版本，并用 npm overrides 将 maker-ts 的规则包依赖统一到游戏直接锁定的版本。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 package.json 的 maker.staticOopWhitelist 中登记 maker、maker/ui 和 maker/assets，源码检查将该配置交给上游完整预设。工具仓库在同一字段登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。
+   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，模板通过 package-lock.json 锁定同一版本，并用 npm overrides 将 maker-ts 的规则包依赖统一到游戏直接锁定的版本。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 package.json 的 maker.staticOopWhitelist 中按整包登记 maker 和 maker-ts，覆盖整个 SDK 及新增模块，不逐项枚举模块或成员。同时按整包登记装箱库、受检异常库及 Node.js 声明。源码检查将该配置交给上游完整预设。工具仓库在同一字段登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。
 
 .. design:: 实例成员识别与游戏对象边界
    :id: design-oop-diagnostics

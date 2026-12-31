@@ -8,9 +8,11 @@
   "maker": {
     "staticOop": "all",
     "staticOopWhitelist": {
+      "@bloodyowl/boxed": true,
+      "@lilysandros/checked-exceptions": true,
       "maker": true,
-      "maker/ui": true,
-      "maker/assets": true
+      "maker-ts": true,
+      "node": true
     },
     "eslintPlugin": "@lilysandros/eslint-plugin-native-methods"
   },
