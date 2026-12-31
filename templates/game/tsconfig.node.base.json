@@ -23,6 +23,7 @@
     ".maker/*.ts",
     ".maker/sdk/**/*.ts",
     "test/**/*.ts",
-    ".maker/types/**/*.d.ts"
+    ".maker/types/**/*.d.ts",
+    "eslint.config.ts"
   ]
 }

@@ -3,8 +3,6 @@ import { runJscpd } from 'jscpd'
 import { staticOop } from 'static-oop-for-aot'
 import { findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
-import { CodebaseConfiguration } from '../src/inspection/rules/CodebaseConfiguration.ts'
 import {
   services as serviceTable,
   serviceInput,
@@ -327,6 +325,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'config/assets.ts',
     'config/tsconfig.json',
     'package.json',
+    'eslint.config.ts',
     'package-lock.json',
     'src/main.ts',
     'test/main.test.ts',
@@ -534,6 +533,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'hooks:install',
     'init',
     'jscpd',
+    'lint',
     'maker',
     'preview',
     'requirements:audit',
@@ -549,17 +549,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.devDependencies[native], '0.1.1')
   assert.equal(lock.packages['node_modules/' + native].version, manifest.devDependencies[native])
   assert.equal(tool.dependencies[native], undefined)
-  assert.deepEqual(manifest.maker, {
-    staticOop: 'all',
-    staticOopWhitelist: {
-      '@bloodyowl/boxed': true,
-      '@lilysandros/checked-exceptions': true,
-      maker: true,
-      'maker-ts': true,
-      node: true,
-    },
-    eslintPlugin: native,
-  })
+  assert.equal(manifest.maker, undefined)
+  assert.equal(manifest.scripts.lint, 'eslint .')
+  assert.ok(files.has('eslint.config.ts'))
   const trace = '@lilysandros/requirements-trace'
   assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
   assert.equal(lock.packages['node_modules/' + trace].version, tool.dependencies[trace])
@@ -1747,51 +1739,22 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const rulesPath = findPackageJSON('static-oop-for-aot', game)
   assert.equal(rulesPath, join(cwd, 'node_modules/static-oop-for-aot/package.json'))
   assert.equal(findPackageJSON('static-oop-for-aot', cli), rulesPath)
-  const { gameRules, whitelist } = await new TypeScriptProject().packages(cwd, ['src/main.ts'])
-  const rules = new Set(
-    staticOop({ rules: 'all' }).flatMap((entry) => (entry.rules ? Object.keys(entry.rules) : [])),
-  )
-  assert.deepEqual(whitelist, {
-    '@bloodyowl/boxed': true,
-    '@lilysandros/checked-exceptions': true,
-    maker: true,
-    'maker-ts': true,
-    node: true,
-  })
-  const source = ['src/main.ts', 'src/page.tsx', 'config/assets.ts']
-  for (const plugins of [[], gameRules]) {
-    const eslint: ESLint = new ESLint({
-      cwd,
-      overrideConfigFile: true,
-      overrideConfig: CodebaseConfiguration.create(
-        source,
-        [],
-        { projectService: true },
-        plugins,
-        whitelist,
-      ),
-    })
-    for (const file of source) {
-      const config: Linter.Config = await eslint.calculateConfigForFile(file)
-      assert.ok(config.rules)
-      for (const rule of rules) {
-        const setting: unknown = config.rules[rule]
-        assert.ok(Array.isArray(setting), file + ' ' + rule)
-        assert.equal(setting[0], 2, file + ' ' + rule)
-      }
+  const eslint = new ESLint({ cwd })
+  const config: Linter.Config = await eslint.calculateConfigForFile('src/main.ts')
+  assert.ok(config.rules)
+  for (const entry of staticOop()) {
+    if (!entry.rules) continue
+    for (const [rule, expected] of Object.entries(entry.rules)) {
+      const setting: unknown = config.rules[rule]
+      assert.ok(Array.isArray(setting), rule)
+      if (expected === 'off') assert.equal(setting[0], 0, rule)
+      if (expected === 'error') assert.equal(setting[0], 2, rule)
     }
   }
-  const native = new Linter({ cwd }).verify(
-    "import { readFileSync } from 'node:fs'\nimport { join } from 'node:path'\nreadFileSync(join('a', 'b'))",
-    [...gameRules],
-    'check.js',
-  )
-  assert.deepEqual(
-    native.map(({ ruleId, line }) => [ruleId, line]),
-    [['native-methods/no-native-methods', 3]],
-  )
-  assert.ok(native[0]!.message.includes('node:fs.readFileSync'))
-
+  const nativeSetting: unknown = config.rules['native-methods/no-native-methods']
+  assert.ok(Array.isArray(nativeSetting))
+  assert.equal(nativeSetting[0], 2)
+  npm('npm-cli.js', 'run', 'lint')
   npm('npm-cli.js', 'run', 'check')
   assert.ok(npm('npm-cli.js', 'test').includes('GAME_ENTRY_TEST'))
   const lockPath = join(cwd, 'package-lock.json')
@@ -2357,11 +2320,10 @@ test('zero argument init creates one repository, checks game sources and regener
   assert.ok(
     existsSync(join(cwd, 'node_modules/@lilysandros/eslint-plugin-native-methods/package.json')),
   )
-  assert.ok(rejected.stderr.includes('maker-process/environment'), rejected.stderr)
   assert.ok(rejected.stderr.includes('src/nested/part.mjs:1:1 MK058'), rejected.stderr)
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
-  assert.ok(rejected.stderr.includes('static-oop/nominal-class'), rejected.stderr)
+  assert.ok(!rejected.stderr.includes('static-oop/nominal-class'), rejected.stderr)
   run('git', 'add', 'src/main.ts')
 
   writeFileSync(

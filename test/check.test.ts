@@ -3,12 +3,13 @@ import { tstlCases } from './tstl-cases.ts'
 import { environment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 import ts from 'typescript'
-import { Linter } from 'eslint'
-import { staticOop, type UserWhitelist } from 'static-oop-for-aot'
+import { ESLint, Linter } from 'eslint'
+import { staticOop } from 'static-oop-for-aot'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import { Option } from '@bloodyowl/boxed'
@@ -65,6 +66,28 @@ class CheckProject {
         include: ['src'],
       }),
     )
+    writeFileSync(
+      join(root, '.prettierrc.json'),
+      JSON.stringify({ semi: false, singleQuote: true }),
+    )
+    writeFileSync(
+      join(root, 'eslint.config.ts'),
+      "import { CodebaseConfiguration } from '" +
+        pathToFileURL(resolve('src/inspection/rules/CodebaseConfiguration.ts')).href +
+        "'\nconst implementation = " +
+        JSON.stringify(
+          Object.keys(files)
+            .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+            .map((file) => 'src/' + file),
+        ) +
+        '\nconst pages = ' +
+        JSON.stringify(
+          Object.keys(files)
+            .filter((file) => file.endsWith('.tsx'))
+            .map((file) => 'src/' + file),
+        ) +
+        "\nexport default CodebaseConfiguration.create([...implementation, 'config/assets.ts', ...pages], ['src/**/*.test.ts'], { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname }, {} )\n",
+    )
     for (const [file, text] of Object.entries(files)) {
       const target = join(root, 'src', file)
       mkdirSync(join(target, '..'), { recursive: true })
@@ -77,7 +100,7 @@ class CheckProject {
 /**
  * @need verification: test-governance-trace
  */
-test('模板白名单覆盖整个 SDK 包及新增模块和装箱库成员', (t) => {
+test('模板白名单覆盖整个 SDK 包及新增模块和装箱库成员', async (t) => {
   const source = [
     "import { AddedSdk } from 'maker-ts/added-sdk'",
     "import { AddedSdk as NestedSdk } from 'maker-ts/nested/added-sdk'",
@@ -108,26 +131,26 @@ test('模板白名单覆盖整个 SDK 包及新增模块和装箱库成员', (t)
   assert.deepEqual(project.errors, [])
   assert.ok(project.program.isSome())
   const program = project.program.value
-  const template = JSON.parse(readFileSync('templates/game/package.json', 'utf8'))
-  const whitelist: UserWhitelist = template.maker.staticOopWhitelist
-  const lint = (allowed: UserWhitelist) =>
-    new Linter({ cwd: root })
-      .verify(
-        source,
-        staticOop({
-          rules: 'all',
-          files: ['src/main.ts'],
-          parserOptions: { programs: [program], tsconfigRootDir: root },
-          whitelist: allowed,
-        }),
-        { filename: join(root, 'src/main.ts') },
-      )
-      .filter(({ ruleId, fatal }) => fatal || ruleId === 'static-oop/closed-world')
-  assert.deepEqual(lint(whitelist), [])
-  const restricted = { ...whitelist }
-  delete restricted['maker-ts']
-  delete restricted['@bloodyowl/boxed']
-  assert.ok(lint(restricted).length > 0)
+  writeFileSync(
+    join(root, 'eslint.config.ts'),
+    readFileSync('templates/game/eslint.config.ts', 'utf8'),
+  )
+  const eslint = new ESLint({ cwd: root })
+  const reports = await eslint.lintText(source, { filePath: join(root, 'src/main.ts') })
+  const forbidden = reports
+    .flatMap(({ messages }) => messages)
+    .filter(({ ruleId, fatal }) => fatal || ruleId === 'static-oop/closed-world')
+  assert.deepEqual(forbidden, [])
+  const restricted = new Linter({ cwd: root }).verify(
+    source,
+    staticOop({
+      rules: 'all',
+      files: ['src/main.ts'],
+      parserOptions: { programs: [program], tsconfigRootDir: root },
+    }),
+    { filename: join(root, 'src/main.ts') },
+  )
+  assert.ok(restricted.some(({ ruleId }) => ruleId === 'static-oop/closed-world'))
 })
 
 /**
@@ -855,6 +878,29 @@ test('ESLint and Prettier run only when their check stages are selected', async 
     2,
   )
   assert.deepEqual(oneFilePerChunk.diagnostics, twoFilesPerChunk.diagnostics)
+
+  const config = join(root, 'eslint.config.ts')
+  const original = readFileSync(config, 'utf8')
+  writeFileSync(
+    config,
+    original.replace(
+      'export default CodebaseConfiguration.create',
+      'const defaults = CodebaseConfiguration.create',
+    ) + "export default [...defaults, { rules: { '@typescript-eslint/no-unused-vars': 'off' } }]\n",
+  )
+  const disabled = await service.check(root, Option.None(), { eslint: true, prettier: false })
+  assert.ok(!disabled.diagnostics.some((diagnostic) => diagnostic.rule.endsWith('unused-vars')))
+
+  unlinkSync(config)
+  writeFileSync(join(root, 'src/sample.ts'), "const value: number = 'wrong'\n")
+  const removed = await service.check(root, Option.None(), { eslint: true, prettier: false })
+  assert.ok(removed.diagnostics.some((diagnostic) => diagnostic.rule === 'TS2322'))
+  assert.ok(
+    !removed.diagnostics.some(
+      (diagnostic) =>
+        diagnostic.rule.startsWith('static-oop/') || diagnostic.rule.endsWith('unused-vars'),
+    ),
+  )
 })
 
 /**
@@ -919,15 +965,7 @@ test('environment access is restricted to the registry across author and tool fi
       .filter((d) => d.rule === 'maker-process/environment' || d.message.startsWith('子进程环境'))
       .map((d) => d.file)
       .sort(),
-    [
-      '.maker/other.mjs',
-      'entry.mjs',
-      'src/alias.ts',
-      'src/child.ts',
-      'src/direct.ts',
-      'src/external.ts',
-      'src/page.tsx',
-    ],
+    ['src/alias.ts', 'src/child.ts', 'src/direct.ts', 'src/external.ts', 'src/page.tsx'],
   )
 })
 

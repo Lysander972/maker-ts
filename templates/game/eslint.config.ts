@@ -1,0 +1,27 @@
+import { staticOop } from 'static-oop-for-aot'
+import nativeMethods from '@lilysandros/eslint-plugin-native-methods'
+
+const options = {
+  parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+  whitelist: {
+    '@bloodyowl/boxed': true,
+    '@lilysandros/checked-exceptions': true,
+    maker: true,
+    'maker-ts': true,
+    node: true,
+  },
+} as const
+
+export default [
+  { ignores: ['.maker/**', '.githooks/**', 'scripts/**', 'built-assets/**'] },
+  ...staticOop({ ...options, files: ['src/**/*.ts'] }),
+  ...staticOop({
+    ...options,
+    files: ['src/**/*.tsx'],
+    allowDefaultFunction: true,
+  }),
+  {
+    ...nativeMethods.configs.recommended,
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+  },
+]

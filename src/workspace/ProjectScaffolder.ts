@@ -61,6 +61,7 @@ export class ProjectScaffolder {
       'config/assets.ts',
       'config/tsconfig.json',
       'package.json',
+      'eslint.config.ts',
       'package-lock.json',
       'src/main.ts',
       'test/main.test.ts',

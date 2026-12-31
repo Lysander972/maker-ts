@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { CommandArguments } from './CommandArguments.ts'
 import type { ParsedCommand } from './CommandArguments.ts'
 import type { CheckService, CheckResult } from '../inspection/CheckService.ts'
+import type { Diagnostic } from '../inspection/Diagnostic.ts'
 
 interface Options {
   readonly project: string
@@ -83,6 +84,6 @@ export class CheckCommand {
         `检查了 ${String(report.files)} 个文件，发现 ${String(report.diagnostics.length)} 个问题。`,
       )
     }
-    return report.diagnostics.length > 0 ? 1 : 0
+    return report.diagnostics.some((item: Diagnostic): boolean => item.severity === 2) ? 1 : 0
   }
 }

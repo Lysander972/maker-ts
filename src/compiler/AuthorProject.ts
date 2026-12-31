@@ -129,7 +129,20 @@ export class AuthorProject {
   /** 作者文件归属错误。 */
   @throws(AssetError)
   private checkPath(file: string): void {
-    if (file.endsWith('.d.ts') || file === 'config/assets.ts') return
+    // 根目录 ESLint flat config 是工程配置，由 ESLint 发现和加载。
+    if (
+      file.endsWith('.d.ts') ||
+      [
+        'config/assets.ts',
+        'eslint.config.ts',
+        'eslint.config.mts',
+        'eslint.config.cts',
+        'eslint.config.js',
+        'eslint.config.mjs',
+        'eslint.config.cjs',
+      ].includes(file)
+    )
+      return
     const ext: string = extname(file).toLowerCase()
     if (['.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.cjs', '.jsx'].includes(ext)) {
       if (file.startsWith('test/')) return

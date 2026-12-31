@@ -1,10 +1,5 @@
-import assert from 'node:assert/strict'
-import type { Linter } from 'eslint'
-import type { UserWhitelist } from 'static-oop-for-aot'
-import { createRequire, findPackageJSON } from 'node:module'
-import { pathToFileURL } from 'node:url'
 import { readdirSync, readFileSync, existsSync } from 'node:fs'
-import { posix, dirname } from 'node:path'
+import { posix } from 'node:path'
 import { z } from 'zod'
 import type { SourcePackage } from '../inspection/rules/StructuralRules.ts'
 import { Dict, Option } from '@bloodyowl/boxed'
@@ -14,30 +9,7 @@ import { AuthorProject, type TypeCheck } from '../compiler/AuthorProject.ts'
 import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
 import { packageRoot } from '../../bin/package-context.ts'
 
-interface StaticOopPolicy {
-  readonly staticOop: 'all'
-  readonly staticOopWhitelist: UserWhitelist
-  readonly eslintPlugin: Option<string>
-}
-
-interface PluginManifest {
-  readonly main: string
-}
-
-interface PluginConfigs {
-  readonly recommended: Linter.Config
-}
-
-interface GamePlugin {
-  readonly configs: PluginConfigs
-}
-
-interface PluginModule {
-  readonly default: GamePlugin
-}
-
 interface Manifest {
-  readonly maker: Option<StaticOopPolicy>
   readonly name: string
   readonly dependencies: readonly string[]
 }
@@ -46,49 +18,12 @@ export class TypeScriptProject implements ProjectReader {
   public constructor(private readonly author: Option<(root: string) => Project> = Option.None()) {}
   private readonly system: ts.System = ts.sys
 
-  private static readonly policy: z.ZodType<StaticOopPolicy> = z.object({
-    staticOop: z.literal('all'),
-    staticOopWhitelist: z
-      .record(z.string(), z.union([z.literal(true), z.array(z.string())]))
-      .default({}),
-    eslintPlugin: z
-      .literal('@lilysandros/eslint-plugin-native-methods')
-      .optional()
-      .transform(Option.fromUndefined),
-  })
-
   private static readonly manifest: z.ZodType<Manifest> = z.object({
-    maker: TypeScriptProject.policy.optional().transform(Option.fromUndefined),
     name: z.string(),
     dependencies: z.record(z.string(), z.string()).default({}).transform(Dict.keys),
   })
 
-  /**
-   * 插件入口由游戏工作区安装的 npm 发行包声明。
-   * @need implementation: impl-governance-checker
-   */
-  private static gameRules(file: string, pluginName: string): Linter.Config {
-    const manifestOption: Option<string> = Option.fromUndefined(
-      findPackageJSON(pluginName, pathToFileURL(file)),
-    )
-    assert.ok(manifestOption.isSome())
-    const manifest: string = manifestOption.value
-    const entry: z.ZodType<PluginManifest> = z.object({ main: z.string() })
-    const { main }: PluginManifest = entry.parse(JSON.parse(readFileSync(manifest, 'utf8')))
-    const configs: z.ZodType<PluginConfigs> = z.object({
-      recommended: z.looseObject({ rules: z.record(z.string(), z.literal('error')) }),
-    })
-    const plugin: z.ZodType<GamePlugin> = z.object({ configs })
-    const schema: z.ZodType<PluginModule> = z.object({ default: plugin })
-    const loaded: PluginModule = schema.parse(
-      createRequire(pathToFileURL(file))(resolve(dirname(manifest), main)),
-    )
-    return loaded.default.configs.recommended
-  }
-
   public packages(root: string, files: readonly string[]): Promise<ProjectPackages> {
-    const gameRules: Linter.Config[] = []
-    let whitelist: UserWhitelist = {}
     const directories: Set<string> = new Set()
     for (const file of files) {
       let dir: string = posix.dirname(file)
@@ -105,18 +40,13 @@ export class TypeScriptProject implements ProjectReader {
       const manifest: Manifest = TypeScriptProject.manifest.parse(
         JSON.parse(readFileSync(name, 'utf8')),
       )
-      if (dir === '.' && manifest.maker.isSome()) {
-        whitelist = manifest.maker.value.staticOopWhitelist
-        const pluginName: Option<string> = manifest.maker.value.eslintPlugin
-        if (pluginName.isSome()) gameRules.push(TypeScriptProject.gameRules(name, pluginName.value))
-      }
       packages.push({
         rootRelativePath: dir,
         name: manifest.name,
         dependencies: manifest.dependencies,
       })
     }
-    return Promise.resolve({ packages, gameRules, whitelist })
+    return Promise.resolve({ packages })
   }
 
   public scripts(root: string): ReadonlyMap<string, string> {
@@ -135,7 +65,11 @@ export class TypeScriptProject implements ProjectReader {
             !['.git', '_build', 'workspaces'].includes(name)
           )
             visit(name)
-        } else if (['.mjs', '.js', '.cjs', '.jsx'].includes(posix.extname(name).toLowerCase()))
+        } else if (
+          ['.mjs', '.js', '.cjs', '.jsx'].includes(posix.extname(name).toLowerCase()) &&
+          // ESLint 的标准 JavaScript 配置也是有效的工程配置。
+          !['eslint.config.js', 'eslint.config.mjs', 'eslint.config.cjs'].includes(entry.name)
+        )
           scripts.set(name, readFileSync(join(root, name), 'utf8'))
       }
     }

@@ -8,6 +8,7 @@ export interface Diagnostic {
   readonly column: number
   readonly rule: string
   readonly message: string
+  readonly severity: number
 }
 
 export class Diagnostics {
@@ -30,6 +31,7 @@ export class Diagnostics {
         ? source.value.getLineAndCharacterOfPosition(start.value)
         : { line: 0, character: 0 }
     this.findings.push({
+      severity: 2,
       file: source.isSome() ? this.path(source.value.fileName) : 'tsconfig.json',
       line: position.line + 1,
       column: position.character + 1,
@@ -44,6 +46,7 @@ export class Diagnostics {
       node.getStart(source),
     )
     this.findings.push({
+      severity: 2,
       file: this.path(source.fileName),
       line: line + 1,
       column: character + 1,

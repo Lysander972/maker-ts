@@ -23,6 +23,7 @@ model {
       files [
         'docs/architecture/**/*.c4',
         'tsconfig.json',
+        'eslint.config.ts',
         'package.json',
         'pnpm-lock.yaml',
         'bin/',

@@ -1,10 +1,8 @@
 import { Option } from '@bloodyowl/boxed'
-import { Linter } from 'eslint'
-import { join } from 'node:path'
-import { format } from 'prettier'
+import { ESLint, type Linter } from 'eslint'
+import { isAbsolute, join, relative, sep } from 'node:path'
+import { format, resolveConfig, getFileInfo, type Options, type FileInfoResult } from 'prettier'
 import ts from 'typescript'
-import type { UserWhitelist } from 'static-oop-for-aot'
-import { CodebaseConfiguration } from './rules/CodebaseConfiguration.ts'
 import { ModuleImportRules, StructuralRules, type SourcePackage } from './rules/StructuralRules.ts'
 import type { Diagnostics } from './Diagnostic.ts'
 
@@ -16,51 +14,33 @@ export interface CheckStages {
 /**
  * @need implementation: impl-governance-checker
  * @need implementation: impl-check-stages
+ * @need implementation: impl-official-configuration
  */
 export class StyleInspection {
-  private readonly lintFile: (file: string, text: string) => Linter.LintMessage[]
+  private readonly eslint: ESLint
+  private readonly root: string
   private readonly results: Diagnostics
   private readonly packages: readonly SourcePackage[]
-  private readonly texts: Map<string, string> = new Map()
   private readonly stages: CheckStages
 
   public constructor(
     root: string,
-    program: ts.Program,
-    files: readonly string[],
     packages: readonly SourcePackage[],
     results: Diagnostics,
-    gameRules: readonly Linter.Config[],
-    whitelist: UserWhitelist,
     stages: CheckStages,
   ) {
     this.results = results
     this.packages = packages
     this.stages = stages
-    if (stages.eslint) {
-      const linter: Linter = new Linter({ cwd: root })
-      const typedFiles: readonly string[] = files.filter(StyleInspection.isTypeScript)
-      const config: Linter.Config[] = CodebaseConfiguration.create(
-        typedFiles.filter((file: string): boolean => StyleInspection.isImplementation(file)),
-        files.filter(StyleInspection.isTest),
-        { tsconfigRootDir: root, programs: [program] },
-        gameRules,
-        whitelist,
-      )
-      this.lintFile = (file: string, text: string): Linter.LintMessage[] =>
-        linter.verify(text, config, { filename: join(root, file) })
-    } else this.lintFile = (): Linter.LintMessage[] => []
-  }
-
-  private static isTypeScript(this: void, file: string): boolean {
-    return ['.ts', '.tsx', '.mts', '.cts'].some((suffix: string): boolean => file.endsWith(suffix))
+    this.root = root
+    this.eslint = new ESLint({ cwd: root })
   }
 
   private static isImplementation(file: string): boolean {
     return (
       !StyleInspection.isTest(file) &&
-      !['bin/', '.githooks/', '.maker/', 'templates/game/'].some((prefix: string): boolean =>
-        file.startsWith(prefix),
+      !['bin/', '.githooks/', '.maker/', 'templates/game/', 'eslint.config.'].some(
+        (prefix: string): boolean => file.startsWith(prefix),
       )
     )
   }
@@ -90,7 +70,6 @@ export class StyleInspection {
         : []),
     ]
     if (implementation) {
-      this.texts.set(file, source.text)
       issues.push(...ModuleImportRules.checkImports(syntax, this.packages))
     }
     for (const issue of issues) {
@@ -112,7 +91,18 @@ export class StyleInspection {
 
   private async lint(file: string, text: string): Promise<void> {
     if (this.stages.eslint) {
-      const messages: Linter.LintMessage[] = this.lintFile(file, text)
+      const path: string = join(this.root, file)
+      const config: Option<string> = Option.fromUndefined(await this.eslint.findConfigFile(path))
+      const configPath: string = config.mapOr('', (name: string): string =>
+        relative(this.root, name),
+      )
+      const reports: ESLint.LintResult[] =
+        configPath !== '' && !configPath.startsWith('..' + sep) && !isAbsolute(configPath)
+          ? await this.eslint.lintText(text, { filePath: path, warnIgnored: false })
+          : []
+      const messages: Linter.LintMessage[] = reports.flatMap(
+        (report: ESLint.LintResult): Linter.LintMessage[] => report.messages,
+      )
       for (const item of messages) {
         const rule: string = Option.fromNullable(item.ruleId).getOr('eslint')
         this.results.findings.push({
@@ -121,6 +111,7 @@ export class StyleInspection {
           column: item.column,
           rule,
           message: item.message,
+          severity: item.severity,
         })
       }
       if (
@@ -131,14 +122,14 @@ export class StyleInspection {
         return
     }
     if (!this.stages.prettier) return
-    const formatted: string = await format(text, {
-      filepath: file,
-      tabWidth: 2,
-      singleQuote: true,
-      semi: false,
-      endOfLine: 'lf',
-      printWidth: 100,
+    const path: string = join(this.root, file)
+    const options: Option<Options> = Option.fromNullable(await resolveConfig(path))
+    if (options.isNone()) return
+    const info: FileInfoResult = await getFileInfo(path, {
+      ignorePath: join(this.root, '.prettierignore'),
     })
+    if (info.ignored) return
+    const formatted: string = await format(text, { ...options.value, filepath: path })
     if (formatted !== text) {
       const expected: string[] = formatted.split('\n')
       const line: number = text
@@ -151,6 +142,7 @@ export class StyleInspection {
             ),
         )
       this.results.findings.push({
+        severity: 2,
         file,
         line: line + 1,
         column: 1,
@@ -166,6 +158,7 @@ export class StyleInspection {
     const coordinates: number[] = suffix.slice(0, split).split(':').map(Number)
     const body: string = suffix.slice(split + 2)
     this.results.findings.push({
+      severity: 2,
       file,
       line: Option.fromUndefined(coordinates[0]).getOr(NaN),
       column: Option.fromUndefined(coordinates[1]).getOr(NaN),

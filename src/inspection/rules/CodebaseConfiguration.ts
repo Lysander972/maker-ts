@@ -24,7 +24,6 @@ export class CodebaseConfiguration {
     implementation: readonly string[],
     tests: readonly string[],
     parserOptions: Linter.ParserOptions,
-    gameRules: readonly Linter.Config[],
     whitelist: UserWhitelist,
   ): Linter.Config[] {
     const options: StaticOopOptions = {
@@ -227,10 +226,6 @@ export class CodebaseConfiguration {
           ],
         },
       },
-      ...gameRules.map((entry: Linter.Config): Linter.Config => ({
-        ...entry,
-        files: ['src/**/*.ts', 'src/**/*.tsx'],
-      })),
     ]
     return config.filter((entry: Linter.Config): boolean =>
       Option.fromUndefined(entry.files).mapOr(

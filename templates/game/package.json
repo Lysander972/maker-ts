@@ -5,20 +5,6 @@
   "engines": {
     "node": ">=24.11.1"
   },
-  "maker": {
-    "staticOop": "all",
-    "staticOopWhitelist": {
-      "@bloodyowl/boxed": true,
-      "@lilysandros/checked-exceptions": true,
-      "maker": true,
-      "maker-ts": true,
-      "node": true
-    },
-    "eslintPlugin": "@lilysandros/eslint-plugin-native-methods"
-  },
-  "overrides": {
-    "static-oop-for-aot": "$static-oop-for-aot"
-  },
   "scripts": {
     "init": "maker-ts init",
     "check": "maker-ts check",
@@ -38,7 +24,8 @@
     "hooks:install": "git config --local core.hooksPath .githooks",
     "test": "node --import=./.maker/test.ts --test test/*.test.ts",
     "requirements:build": "requirements-trace build local",
-    "requirements:audit": "requirements-trace check"
+    "requirements:audit": "requirements-trace check",
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@bloodyowl/boxed": "3.5.0",
@@ -50,7 +37,10 @@
     "maker-ts": "latest",
     "static-oop-for-aot": "0.10.3",
     "tsx": "4.23.13",
-    "typescript": "6.0.2"
+    "typescript": "6.0.2",
+    "eslint": "10.10.0",
+    "typescript-eslint": "8.69.0",
+    "jiti": "2.6.1"
   },
   "prettier": {
     "tabWidth": 2,

@@ -1,7 +1,5 @@
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
-import type { Linter } from 'eslint'
-import type { UserWhitelist } from 'static-oop-for-aot'
 import { Option } from '@bloodyowl/boxed'
 import ts from 'typescript'
 import { RuntimeImports } from './RuntimeImports.ts'
@@ -26,8 +24,6 @@ export interface Project {
 
 export interface ProjectPackages {
   readonly packages: readonly SourcePackage[]
-  readonly gameRules: readonly Linter.Config[]
-  readonly whitelist: UserWhitelist
 }
 
 export interface ProjectReader {
@@ -78,16 +74,7 @@ export class CheckService {
         .filter(
           (file: string): boolean => !file.endsWith('.d.ts') && !virtualSources.has(resolve(file)),
         )
-      const style: StyleInspection = new StyleInspection(
-        root,
-        node.value,
-        entries.map((file: string): string => results.path(file)),
-        [],
-        results,
-        [],
-        {},
-        stages,
-      )
+      const style: StyleInspection = new StyleInspection(root, [], results, stages)
       for (let start: number = 0; start < entries.length; start += chunkSize) {
         const chunk: readonly string[] = entries.slice(start, start + chunkSize)
         await Promise.all(
@@ -142,6 +129,7 @@ export class CheckService {
     for (const entry of entries)
       if (!files.includes(entry)) {
         results.findings.push({
+          severity: 2,
           file: entry,
           line: 1,
           column: 1,
@@ -163,6 +151,7 @@ export class CheckService {
     const scripts: Map<string, string> = new Map(this.projects.scripts(root))
     for (const file of scripts.keys())
       results.findings.push({
+        severity: 2,
         file,
         line: 1,
         column: 1,
@@ -170,20 +159,8 @@ export class CheckService {
         message: '实现、测试与工程脚本必须使用 TypeScript，禁止以 JavaScript 绕过类型检查。',
       })
     for (const file of files) scripts.delete(file)
-    const { packages, gameRules, whitelist }: ProjectPackages = await this.projects.packages(
-      root,
-      files,
-    )
-    const style: StyleInspection = new StyleInspection(
-      root,
-      program,
-      [...files, ...scripts.keys()],
-      packages,
-      results,
-      gameRules,
-      whitelist,
-      stages,
-    )
+    const { packages }: ProjectPackages = await this.projects.packages(root, files)
+    const style: StyleInspection = new StyleInspection(root, packages, results, stages)
     for (let start: number = 0; start < sources.length; start += chunkSize) {
       const chunk: readonly ts.SourceFile[] = sources.slice(start, start + chunkSize)
       await Promise.all(chunk.map((source: ts.SourceFile): Promise<void> => style.inspect(source)))

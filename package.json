@@ -17,74 +17,6 @@
   "engines": {
     "node": ">=24.11.1"
   },
-  "maker": {
-    "staticOop": "all",
-    "staticOopWhitelist": {
-      "@ast-grep/napi": true,
-      "@bloodyowl/boxed": [
-        "Dict",
-        "Error",
-        "Ok",
-        "Result",
-        "toUndefined",
-        "value",
-        "error",
-        "isError",
-        "isOk",
-        "fromEntries",
-        "entries",
-        "keys",
-        "values",
-        "allFromDict"
-      ],
-      "@eslint-community/eslint-utils": true,
-      "@eslint/core": true,
-      "@lilysandros/requirements-trace": true,
-      "@types/esquery": true,
-      "@types/estree": true,
-      "@types/node": true,
-      "ajv": true,
-      "Error": [
-        "Error",
-        "message",
-        "name",
-        "stack",
-        "cause"
-      ],
-      "ErrorOptions": true,
-      "eslint": true,
-      "eslint-plugin-sonarjs": true,
-      "esquery": true,
-      "estree": true,
-      "JSON": [
-        "parse"
-      ],
-      "luaparse": true,
-      "Map": [
-        "groupBy"
-      ],
-      "node": true,
-      "prettier": true,
-      "RegExp": [
-        "RegExp",
-        "exec",
-        "test",
-        "source",
-        "flags"
-      ],
-      "saxes": true,
-      "Set": [
-        "clear"
-      ],
-      "sharp": true,
-      "static-oop-for-aot": true,
-      "ts-api-utils": true,
-      "typescript": true,
-      "typescript-eslint": true,
-      "typescript-to-lua": true,
-      "zod": true
-    }
-  },
   "scripts": {
     "postinstall": "node bin/build-maker.ts && node --import=tsx bin/prepare-games.ts",
     "games:prepare": "node --import=tsx bin/prepare-games.ts",
@@ -134,12 +66,14 @@
     "zod": "4.6.4"
   },
   "devDependencies": {
+    "@lilysandros/eslint-plugin-native-methods": "0.1.1",
     "@types/estree": "1.0.11",
     "@types/luaparse": "^0.2.13",
     "@types/node": "24.11.1",
     "@types/pngjs": "6.0.5",
     "bundle-require": "5.1.0",
     "esbuild": "0.28.1",
+    "jiti": "2.6.1",
     "luaparse": "0.3.1",
     "npm": "11.19.0",
     "pngjs": "7.0.0",

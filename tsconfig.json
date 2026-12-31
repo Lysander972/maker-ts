@@ -21,7 +21,8 @@
     "bin/*.ts",
     ".githooks/*.ts",
     "templates/game/.maker/*.ts",
-    "templates/game/test/**/*.ts"
+    "templates/game/test/**/*.ts",
+    "eslint.config.ts"
   ],
   "exclude": ["test/fixtures", "test/games"]
 }

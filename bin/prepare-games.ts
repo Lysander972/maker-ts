@@ -16,6 +16,8 @@ for (const [file, content] of files) {
     (file.startsWith('config/') && file !== 'config/AssetOptions.d.ts') ||
     file.startsWith('.project/') ||
     file === 'tsconfig.json' ||
+    // ESLint 配置由各游戏维护，不能共享硬链接。
+    file === 'eslint.config.ts' ||
     file.startsWith('src/') ||
     file.startsWith('test/') ||
     file === 'docs/requirements/index.rst' ||

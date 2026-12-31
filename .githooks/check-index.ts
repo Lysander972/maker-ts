@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 
 class StagedTree {
   private constructor() {}
@@ -33,7 +33,7 @@ class StagedTree {
           ['package.json', 'package-lock.json', 'tsconfig.json', 'tsconfig.node.json'].includes(
             path,
           ) ||
-          ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx'].some((extension) =>
+          ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'].some((extension) =>
             path.toLowerCase().endsWith(extension),
           ),
       )
@@ -60,9 +60,10 @@ class StagedTree {
           /**
            * @need implementation: design-audit-boundary
            */
+          const entry = process.argv[2]!
           const result = spawnSync(
             process.execPath,
-            [join(root, process.argv[2]!), 'check', '--stages', 'all', '--chunk-size', '16'],
+            [isAbsolute(entry) ? entry : join(root, entry), 'check', ...process.argv.slice(3)],
             {
               cwd: root,
               stdio: 'inherit',

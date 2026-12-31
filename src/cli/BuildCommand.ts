@@ -73,6 +73,7 @@ export class BuildCommand {
     } catch (error: unknown) {
       if (error instanceof OutputConflict) {
         return rejected({
+          severity: 2,
           file: error.source,
           line: 1,
           column: 1,
@@ -81,6 +82,7 @@ export class BuildCommand {
         })
       } else if (error instanceof ResourceError) {
         return rejected({
+          severity: 2,
           file: error.location,
           line: 1,
           column: 1,
@@ -89,6 +91,7 @@ export class BuildCommand {
         })
       } else if (error instanceof AssetError) {
         return rejected({
+          severity: 2,
           file: error.source,
           line: 1,
           column: 1,
@@ -220,6 +223,7 @@ export class BuildCommand {
           ),
       ),
       projection: ui.issues.map((issue: UiIssue): Diagnostic => ({
+        severity: 2,
         ...issue,
         file: relative(this.projectRoot, issue.file).replaceAll('\\', '/'),
         rule: 'MKUI',
