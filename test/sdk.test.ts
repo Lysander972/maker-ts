@@ -429,13 +429,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
   assert.notEqual(guide, SdkSource.read('AGENTS.md'))
-  const upstream = 'node_modules/@taptap/maker/'
+  const upstream = 'node_modules/@taptap/maker-mcp/'
   for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
     assert.equal(files.get('.maker/vendor/' + name), SdkSource.read(upstream + name))
   assert.equal(files.get('.agents/skills/LICENSE'), SdkSource.read(upstream + 'LICENSE'))
   const { version } = JSON.parse(SdkSource.read(upstream + 'package.json'))
   for (const doc of [guide, files.get('.agents/skills/README.md')!])
-    assert.ok(doc.includes('https://www.npmjs.com/package/@taptap/maker/v/' + version))
+    assert.ok(doc.includes('https://www.npmjs.com/package/@taptap/maker-mcp/v/' + version))
   for (const term of ['maker-ts 工作区', 'TS 游戏工作区', 'Maker Lua 工作区']) {
     assert.ok(guide.includes(term))
     assert.ok(files.get('GLOSSARY.toml')!.includes('zh = "' + term + '"'))
@@ -980,7 +980,7 @@ test('Maker routes every public operation from the game root without calling the
 /**
  * @need verification: verification-maker-workspace-commands
  */
-test('Maker 0.0.48 UUID v1 matches fixed identity, random and timestamp vectors', () => {
+test('Maker MCP 1.0.1 UUID v1 matches fixed identity, random and timestamp vectors', () => {
   assert.equal(resourceUuid('作者', 'sample', 0x2345678, 1800000000123), 'EaKzwYbBWv80SC3-TV4lneXR')
   assert.equal(resourceUuid('author', 'game', 0, 1700000000000), 'AAAAAWO3sBsahaAeqJ4X0DRG')
 })
@@ -1895,7 +1895,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   }
   const manifest = JSON.parse(SdkSource.read(join(cwd, 'package.json')))
   assert.equal(manifest.scripts.maker, 'maker-ts maker')
-  assert.equal(manifest.devDependencies['@taptap/maker'], undefined)
+  assert.equal(manifest.devDependencies['@taptap/maker-mcp'], undefined)
   assert.equal(manifest.devDependencies['@modelcontextprotocol/sdk'], undefined)
   for (const name of ['project', 'settings', 'resources', 'i18n']) {
     assert.ok(existsSync(join(cwd, '.maker/schemas', name + '.schema.json')))
@@ -1925,7 +1925,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   }
   assert.ok(invoke(['help']).includes('image generate'))
   const diagnosis = invoke(['doctor'])
-  const version = JSON.parse(SdkSource.read('package.json')).dependencies['@taptap/maker']
+  const version = JSON.parse(SdkSource.read('package.json')).dependencies['@taptap/maker-mcp']
   for (const item of ['Maker ' + version, '未绑定', cwd, '构建可用'])
     assert.ok(diagnosis.includes(item), diagnosis)
   assert.ok(invoke(['runtime', 'status']).includes('Web 引擎'))

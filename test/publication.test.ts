@@ -155,7 +155,7 @@ test('npm README links to the public source and leaves maintainer instructions i
  * @need verification: verification-public-site
  */
 test('public documents include Maker CLI and TSTL licenses with UrhoX installation requirements', () => {
-  const upstream = 'node_modules/@taptap/maker/'
+  const upstream = 'node_modules/@taptap/maker-mcp/'
   const { name, version, license } = JSON.parse(readFileSync(upstream + 'package.json', 'utf8'))
   assert.equal(license, 'MIT')
   const notice = readFileSync(upstream + 'LICENSE', 'utf8').replaceAll('\r\n', '\n')
@@ -412,7 +412,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.deepEqual(cli.dependencies, manifest.dependencies)
   const project = JSON.parse(readFileSync('package.json', 'utf8'))
   const expected = new Map<string, string>(Object.entries(project.dependencies))
-  expected.delete('@taptap/maker')
+  expected.delete('@taptap/maker-mcp')
   expected.delete('@types/esquery')
   for (const name of ['typescript', 'typescript-to-lua', 'luaparse'])
     expected.set(name, project.devDependencies[name])

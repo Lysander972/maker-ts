@@ -83,7 +83,7 @@ npm run init -- --create --name "<游戏名>"
 
 新建与绑定二选一。本地需要登录时通过标准输入向 `npm run maker -- login --pat-stdin` 提供 PAT，禁止把凭据写进参数、文件或日志。`maker.json` 只保存 appId。已有绑定用 `npm run init` 复用或恢复，恢复后立即构建用 `npm run build -- --reinit`。
 
-工作区依赖的 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker/v/0.0.48)，许可见 [.maker/vendor/LICENSE](.maker/vendor/LICENSE) 和[第三方声明](.maker/vendor/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
+工作区依赖的 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker-mcp/v/1.0.1)，许可见 [.maker/vendor/LICENSE](.maker/vendor/LICENSE) 和[第三方声明](.maker/vendor/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
 
 ## 项目命令
 

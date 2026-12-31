@@ -1,6 +1,6 @@
 # maker-ts CLI 功能与交互手册
 
-maker-ts 内置 TapTap Maker 0.0.48。用 `npm run` 运行游戏的开发依赖，用 `npm run maker --` 调用官方操作。展示和隐藏依据见[逐项清单](docs/requirements/sources/maker-commands.rst)。
+maker-ts 内置 TapTap Maker MCP 1.0.1。用 `npm run` 运行游戏的开发依赖，用 `npm run maker --` 调用官方操作。展示和隐藏依据见[逐项清单](docs/requirements/sources/maker-commands.rst)。
 
 **在 TS 游戏工作区根目录完成所有游戏操作。** maker-ts 自动读取绑定、检查配置和资源路径、管理运行产物。无需进入 `scripts/` 或 `built-assets/`，本地无需单独调用 Maker MCP、安装另一套 CLI 或配置项目路径。
 

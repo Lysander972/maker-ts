@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 /**
- * 0.0.48 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
+ * 1.0.1 只发布一个压缩后的可执行入口。固定原件后在构建期裁剪，不改安装目录。
  * @need implementation: impl-maker-workspace-commands
  * @need implementation: impl-cli-runtime-workflows
  */
-const source = fileURLToPath(import.meta.resolve('@taptap/maker'))
+const source = fileURLToPath(import.meta.resolve('@taptap/maker-mcp'))
 let code = readFileSync(source, 'utf8')
 if (
   createHash('sha256').update(code).digest('hex') !==
-  'b0c8a9839bb620277cb556f1906c0a09ca942407ec3f0a8844a163479367cde3'
+  'a0f6609ee127583e21e07425cdbf7da488e677f1b579d8cac173432e71053f87'
 )
   throw new Error('Maker 发行文件已变更，需核对构建补丁与库接口')
 
@@ -56,15 +56,16 @@ const patches: [string, string, string][] = [
     '});saveProjectConfig(targetDir,{project_id:selected.id,user_id:selected.user_id||existingProjectConfig?.user_id,sce_endpoint:selected.sce_endpoint||existingProjectConfig?.sce_endpoint});return selected.id}',
   ],
   [
-    'function emit(ctx,step,message,data){',
+    'function emit(ctx,step,message,data,status="ok"){',
     'function emitProgress(ctx,step,progress)',
     'function emit(ctx,step,message,data){if(!ctx.silent)ctx.write({step,message,data})}',
   ],
   // 鉴权完成后直接复用官方的快进、合并、普通推送与冲突处理。测试从同一入口接入本地远端。
+  // 双参数调用用于本地远端，官方鉴权入口另行传入平台项目身份。
   [
-    'let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);',
+    'let pulledFromRemote=!1,remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);',
     'if(remoteSyncStatus.status==="needs_pull")',
-    'return submitWorkspace(cwd,options3,project)}async function submitWorkspace(cwd,options3,project){if(!isOwnGitRoot(cwd))throw new Error("请在游戏仓库根目录提交");let remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);',
+    'return submitWorkspace(cwd,options3,project)}async function submitWorkspace(cwd,options3,project={}){if(!isOwnGitRoot(cwd))throw new Error("请在游戏仓库根目录提交");let pulledFromRemote=!1,remoteSyncStatus=await inspectMakerRemoteSyncStatus(cwd);',
   ],
   [
     // 云端拒推说明带有 Authorization 请求头示例，先识别明确的工作区阻塞。
@@ -116,8 +117,8 @@ const patches: [string, string, string][] = [
       if(process.platform==="linux"){
         const executable=path54.join(project,".cli","UrhoXRuntime");
         try{
-          fs47.accessSync(executable,fs47.constants.X_OK);
-          if(fs47.statSync(executable).isFile())return {install_state:"ready",executable};
+          fs48.accessSync(executable,fs48.constants.X_OK);
+          if(fs48.statSync(executable).isFile())return {install_state:"ready",executable};
         }catch(error){if(!["ENOENT","EACCES","ENOTDIR"].includes(error.code))throw error}
         return {install_state:"missing"};
       }`,
@@ -138,7 +139,7 @@ const patches: [string, string, string][] = [
           const release=await fetchRuntimeRelease(controller.signal,"windows");
           const archive=await downloadRuntimeArchive(release,"win32",directory,controller.signal,{onOutput,onProgress});
           await extractRuntimeArchive(archive.archivePath,directory,controller.signal,false,true);
-          fs47.unlinkSync(archive.archivePath);
+          fs48.unlinkSync(archive.archivePath);
         });`,
   ],
   [
@@ -162,7 +163,7 @@ const patches: [string, string, string][] = [
     'init_liveDevBridge();init_assets();init_diagnosticRedaction();',
     '',
   ],
-  ['var RESOURCE_META_RUNNER,init_resourceMetaSource=', 'import fs50 from"node:fs";', ''],
+  ['var RESOURCE_META_RUNNER,init_resourceMetaSource=', 'import fs51 from"node:fs";', ''],
   [
     'init_prepare();init_builderSource();init_python();init_recoveryMutex();init_resourceMetaSource();',
     'RESOURCE_META_TOOL={name:"generate_resource_meta"',
@@ -212,7 +213,7 @@ const patches: [string, string, string][] = [
     'if(deliveries.set(groupId,{key:deliveryKey(found.members),value:status})',
     '',
   ],
-  ['setupPython:()=>request2("/canvases/python/setup"', 'uiEditorUrl:file3=>', ''],
+  ['setupPython:()=>request2("/canvases/python/setup"', 'uiEditorUrl:file2=>', ''],
   [
     'python=checkMakerPythonEnvironment(),luaLsp=checkMakerLuaLspEnvironment({pythonEnvironment:python}),',
     'packageUpdateStatus=await getMakerPackageUpdateStatus',
@@ -278,7 +279,7 @@ const patches: [string, string, string][] = [
   [
     'async function historyRoot(project,create=!1){',
     'async function runDirectory(project,id2)',
-    'async function historyRoot(project,create=false){const root=path52.resolve(project,".maker/verification");if(create)await fs46.promises.mkdir(root,{recursive:true});return root}',
+    'async function historyRoot(project,create=false){const root=path52.resolve(project,".maker/verification");if(create)await fs47.promises.mkdir(root,{recursive:true});return root}',
   ],
 
   [
@@ -433,7 +434,7 @@ const patches: [string, string, string][] = [
   ],
 
   [
-    ',pidFile=path123.join(runtimeDir,"watcher.pid"),replacedWatcher=',
+    ',pidFile=path126.join(runtimeDir,"watcher.pid"),replacedWatcher=',
     'runtimeLogClient=createRemoteRuntimeLogClient(proxy,timeoutMs)',
     ',',
   ],
@@ -451,8 +452,8 @@ const patches: [string, string, string][] = [
   ],
   [
     'fetchRuntimeRelease:signal=>fetchRuntimeRelease(signal),fetchWebRuntimeRelease:signal=>fetchWebRuntimeRelease(signal),html:getConsoleHtml2()',
-    'historyFile:path107.join(home(),"tasks.json")',
-    'html:getConsoleHtml2(),version:VERSION3,packageRoot:path107.resolve(process.cwd()),distribution:"maker-ts",',
+    'historyFile:path110.join(home(),"tasks.json")',
+    'html:getConsoleHtml2(),version:VERSION3,packageRoot:path110.resolve(process.cwd()),distribution:"maker-ts",',
   ],
   // 所有工作台动作交回工作区。上游只持有预览会话和原生操作。
   [
@@ -477,9 +478,9 @@ const patches: [string, string, string][] = [
     'const localBundle=loadLocalWebRuntimeBundle(this.webRuntimeDir),rawHtml=localBundle.playerHtml,preparation={source_directory:project};await requirePlainPreviewSource(project,this.abort.signal);',
   ],
   [
-    'let root2=fs36.realpathSync(path42.join(source2,"dist")),assetMap=',
-    'let prefix=web?"/game/":',
-    'const files=workspaceWebFiles(source2),webRuntimeBundle=web.runtimeBundle,liveDevHub=createLiveDevHub(source2,files.values());webRuntimeBundle.indexJsContent=workspacePlayer(webRuntimeBundle.indexJsContent);',
+    'let prepared=loadPreparedAssets(source2,web,projectRoot),',
+    'prefix=web?"/game/":',
+    'let files=workspaceWebFiles(source2),engineManifestKey;const mappedProjectRoot=source2,webRuntimeBundle=web.runtimeBundle,liveDevHub=createLiveDevHub(source2,files.values());webRuntimeBundle.indexJsContent=workspacePlayer(webRuntimeBundle.indexJsContent);let rebuilding,buildNumber=0,',
   ],
   [
     'let routeRel=pathname.startsWith(prefix)?pathname.slice(prefix.length):void 0,filename4=',
@@ -519,7 +520,7 @@ const patches: [string, string, string][] = [
   [
     'async function resolvePatSet(parsed,ctx)',
     'async function runMcpInstall(parsed,ctx)',
-    'function resolvePatSet(){const pat=fs117.readFileSync(0,"utf8").trim();if(!pat)throw new Error("请从标准输入提供 Maker PAT");return pat}',
+    'function resolvePatSet(){const pat=fs121.readFileSync(0,"utf8").trim();if(!pat)throw new Error("请从标准输入提供 Maker PAT");return pat}',
   ],
 ]
 for (const [start, end, replacement] of patches) {
@@ -530,14 +531,14 @@ for (const [start, end, replacement] of patches) {
 }
 
 // 云端容器由宿主注入官方代理配置，仍复用同一 TapTapMCPProxy、重试、进度和回执处理。
-const containerProxy = `if(process.env.PROXY_CONFIG){let containerConfig;try{containerConfig=JSON.parse(process.env.PROXY_CONFIG);validateConfig(containerConfig)}catch(error){throw new MakerBuildContextError('PROXY_CONFIG 无效: '+(error instanceof Error?error.message:String(error)))}let projectRoot=path108.resolve(options3.targetDir),tenant=containerConfig.tenant,server=containerConfig.server;if(!tenant?.project_id||!tenant?.user_id||!server?.url)throw new MakerBuildContextError('PROXY_CONFIG 缺少 tenant.project_id、tenant.user_id 或 server.url');let proxyConfigJson=JSON.stringify(applyDefaults({...containerConfig,options:{...containerConfig.options,verbose:!0,tool_call_timeout:36e5,reset_timeout_on_progress:!0,force_inject_progress_token:!0,disable_standalone_sse:!0,replayable_tools:['build']}}));return {projectRoot,serverUrl:server.url,env:server.env||'production',projectId:tenant.project_id,projectPath:tenant.project_path||tenant.project_id+'/workspace',userId:tenant.user_id,proxyConfigJson,envVars:{PROXY_CONFIG:proxyConfigJson}}}`
+const containerProxy = `if(process.env.PROXY_CONFIG){let containerConfig;try{containerConfig=JSON.parse(process.env.PROXY_CONFIG);validateConfig(containerConfig)}catch(error){throw new MakerBuildContextError('PROXY_CONFIG 无效: '+(error instanceof Error?error.message:String(error)))}let projectRoot=path111.resolve(options3.targetDir),tenant=containerConfig.tenant,server=containerConfig.server;if(!tenant?.project_id||!tenant?.user_id||!server?.url)throw new MakerBuildContextError('PROXY_CONFIG 缺少 tenant.project_id、tenant.user_id 或 server.url');let proxyConfigJson=JSON.stringify(applyDefaults({...containerConfig,options:{...containerConfig.options,verbose:!0,tool_call_timeout:36e5,reset_timeout_on_progress:!0,force_inject_progress_token:!0,disable_standalone_sse:!0,replayable_tools:['build']}}));return {projectRoot,serverUrl:server.url,env:server.env||'production',projectId:tenant.project_id,projectPath:tenant.project_path||tenant.project_id+'/workspace',userId:tenant.user_id,proxyConfigJson,envVars:{PROXY_CONFIG:proxyConfigJson}}}`
 const proxyContextStart = 'function createRemoteProxyContext(options3){'
 if (!code.includes(proxyContextStart)) throw new Error('Maker 容器代理上下文缺失')
 code = code.replace(proxyContextStart, proxyContextStart + containerProxy)
 
 // 提取上游下载段，让桌面安装和 Web 验收资源共用缓存检查、断点续传及 SHA-256 校验。
 const downloadStart = code.indexOf(
-  'fs47.mkdirSync(downloadsDir,{recursive:!0,mode:448});let archiveName=',
+  'fs48.mkdirSync(downloadsDir,{recursive:!0,mode:448});let archiveName=',
 )
 const downloadEnd = code.indexOf(
   'let staging=path54.join(directory3,"runtime-"+randomUUID12());',
@@ -620,8 +621,8 @@ const assetPatches: [string, string][] = [
     'fs26.writeFileSync(absolutePath,Buffer.from(await response.arrayBuffer()),{flag:"wx"})',
   ],
   [
-    'fs47.createWriteStream(target,{mode})',
-    'fs47.createWriteStream(target,{mode,flags:model?"wx":"w"})',
+    'fs48.createWriteStream(target,{mode})',
+    'fs48.createWriteStream(target,{mode,flags:model?"wx":"w"})',
   ],
   [
     'payload:parsed,now:options3.now??new Date,fetchImpl:',
@@ -715,7 +716,7 @@ code = code
 // Runtime 在没有任何 Lua 日志时只宣布文件名，首次写入才创建文件。
 code = code.replace(
   'if(clearInterval(this.timer),!this.filename)return!0;',
-  'if(clearInterval(this.timer),!this.filename||(!this.offset&&!fs38.existsSync(this.filename)))return!0;',
+  'if(clearInterval(this.timer),!this.filename||(!this.offset&&!fs39.existsSync(this.filename)))return!0;',
 )
 
 code = code
@@ -803,8 +804,8 @@ code = code
   .replaceAll(' --target-dir ABSOLUTE_PROJECT', '')
   // Bun 编译版的 argv[1] 指向虚拟源码，工作台需要对磁盘上的启动文件做 stat。
   .replaceAll(
-    'fs100.realpathSync(process.argv[1])',
-    'fs100.realpathSync(process.versions.bun ? process.execPath : process.argv[1])',
+    'fs104.realpathSync(process.argv[1])',
+    'fs104.realpathSync(process.versions.bun ? process.execPath : process.argv[1])',
   )
 code += [
   // 代理的恢复建议与脱敏结果分开传递，保留原错误，避免把包装文本和调用栈当作提示。
@@ -838,7 +839,7 @@ mkdirSync(output, { recursive: true })
 const result = await build({
   stdin: {
     contents: code,
-    sourcefile: '@taptap/maker/dist/maker.js',
+    sourcefile: '@taptap/maker-mcp/dist/maker.js',
     resolveDir: dirname(fileURLToPath(import.meta.url)),
   },
   write: false,

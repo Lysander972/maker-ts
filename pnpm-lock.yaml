@@ -23,9 +23,9 @@ importers:
       '@lilysandros/requirements-trace':
         specifier: 0.4.4
         version: 0.4.4(graphology-types@0.24.8)
-      '@taptap/maker':
-        specifier: 0.0.48
-        version: 0.0.48
+      '@taptap/maker-mcp':
+        specifier: 1.0.1
+        version: 1.0.1
       '@types/esquery':
         specifier: 1.5.4
         version: 1.5.4
@@ -731,8 +731,8 @@ packages:
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284':
     resolution: {integrity: sha512-ruk3blMs9BE9RNSp9LPpWZAIjxJmq4Cp00E3cELIHz7Kym3WxdWGRlKOMYLRQ5tJg/de7jN5AtEElY3bGIfTcw==}
 
-  '@taptap/maker@0.0.48':
-    resolution: {integrity: sha512-G5RiqaThyQNb2zfGKftIU2uQMjIVJU8OO34hEMr7vgx/K29Mu7CvKoryUVP4nk2GE1r3g3o7xH2bJIC8TLdv1A==}
+  '@taptap/maker-mcp@1.0.1':
+    resolution: {integrity: sha512-iqA5Irpf8RPa0APaR8JrXa92Y1DTSAbiEHdnIeWTBVlmIh5T3/HFienDQeBqCU8AKXiQ/0S7fD8pU5HTsH2dDw==}
     engines: {node: '>=18.14.1'}
     hasBin: true
 
@@ -2841,7 +2841,7 @@ snapshots:
 
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284': {}
 
-  '@taptap/maker@0.0.48': {}
+  '@taptap/maker-mcp@1.0.1': {}
 
   '@teppeis/multimaps@3.0.0': {}
 

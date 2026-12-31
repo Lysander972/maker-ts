@@ -62,7 +62,7 @@ class StagedTree {
            */
           const result = spawnSync(
             process.execPath,
-            [resolve(process.argv[2]!), 'check', '--stages', 'all', '--chunk-size', '16'],
+            [join(root, process.argv[2]!), 'check', '--stages', 'all', '--chunk-size', '16'],
             {
               cwd: root,
               stdio: 'inherit',

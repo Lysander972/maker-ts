@@ -32,7 +32,7 @@ const common = {
   engines: project.engines,
   publishConfig: { registry, access: 'public' },
 }
-const { '@taptap/maker': maker, '@types/esquery': types, ...runtime } = project.dependencies
+const { '@taptap/maker-mcp': maker, '@types/esquery': types, ...runtime } = project.dependencies
 const { typescript, 'typescript-to-lua': tstl, luaparse } = project.devDependencies
 const data = [
   'bin/validation-worker.ts',

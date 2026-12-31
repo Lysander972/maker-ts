@@ -117,7 +117,7 @@
     "@eslint-community/eslint-utils": "4.10.1",
     "@lilysandros/checked-exceptions": "0.1.0",
     "@lilysandros/requirements-trace": "0.4.4",
-    "@taptap/maker": "0.0.48",
+    "@taptap/maker-mcp": "1.0.1",
     "@types/esquery": "1.5.4",
     "ajv": "6.15.0",
     "eslint": "10.10.0",
