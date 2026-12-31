@@ -23,18 +23,26 @@ interface EventParameter {
 // 变量提升可能把 local 函数改写成赋值，在打印时给两种形式保留相同的调用签名。
 class AnnotatedPrinter extends lua.LuaPrinter {
   private readonly signatures: WeakMap<lua.Expression, string>
+  private readonly parameters: WeakMap<lua.Expression, EventParameter[]>
+  private readonly bindings: ReadonlyMap<lua.SymbolId, string>
+  private readonly results: WeakMap<lua.Expression, string>
+  private readonly locals: LuaBindings
   public constructor(
     host: lua.EmitHost,
     program: ts.Program,
     file: string,
     signatures: WeakMap<lua.Expression, string>,
-    private readonly parameters: WeakMap<lua.Expression, EventParameter[]>,
-    private readonly bindings: ReadonlyMap<lua.SymbolId, string>,
-    private readonly results: WeakMap<lua.Expression, string>,
-    private readonly locals: LuaBindings,
+    parameters: WeakMap<lua.Expression, EventParameter[]>,
+    bindings: ReadonlyMap<lua.SymbolId, string>,
+    results: WeakMap<lua.Expression, string>,
+    locals: LuaBindings,
   ) {
     super(host, program, file)
     this.signatures = signatures
+    this.parameters = parameters
+    this.bindings = bindings
+    this.results = results
+    this.locals = locals
   }
   public override printExpression(
     expression: lua.Expression,
@@ -127,7 +135,10 @@ export class LuaAnnotations implements lua.Plugin {
   private readonly parameters: WeakMap<lua.Expression, EventParameter[]> = new WeakMap()
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
   private readonly results: WeakMap<lua.Expression, string> = new WeakMap()
-  public constructor(private readonly checker: ts.TypeChecker) {}
+  private readonly checker: ts.TypeChecker
+  public constructor(checker: ts.TypeChecker) {
+    this.checker = checker
+  }
   public readonly printer = (
     program: ts.Program,
     host: lua.EmitHost,
@@ -377,11 +388,13 @@ export class LuaAnnotations implements lua.Plugin {
 
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
     const expression: lua.Expression = context.superTransformExpression(node)
-    const declaration: Option<ts.SignatureDeclaration> = Option.fromUndefined(
+    const declaration: Option<NonNullable<ts.Signature['declaration']>> = Option.fromUndefined(
       this.checker.getResolvedSignature(node),
-    ).map((signature: ts.Signature): ts.SignatureDeclaration => signature.getDeclaration())
+    ).flatMap((signature: ts.Signature): Option<NonNullable<ts.Signature['declaration']>> =>
+      Option.fromUndefined(signature.declaration),
+    )
     if (declaration.isNone()) return expression
-    const method: ts.SignatureDeclaration = declaration.value
+    const method: NonNullable<ts.Signature['declaration']> = declaration.value
     if (ts.isMethodSignature(method)) this.checkWidgetEvents(context, node, method)
     if (
       ts.isMethodSignature(method) &&

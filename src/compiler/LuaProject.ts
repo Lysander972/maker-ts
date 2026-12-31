@@ -20,11 +20,11 @@ export class LuaProject implements lua.Plugin {
     return file.value
   }
   private readonly host: ts.ModuleResolutionHost
-  public constructor(
-    private readonly project: AuthorProject,
-    private readonly resources: StaticResources,
-    host: ts.CompilerHost,
-  ) {
+  private readonly project: AuthorProject
+  private readonly resources: StaticResources
+  public constructor(project: AuthorProject, resources: StaticResources, host: ts.CompilerHost) {
+    this.project = project
+    this.resources = resources
     this.host = { ...host, useCaseSensitiveFileNames: host.useCaseSensitiveFileNames() }
   }
 

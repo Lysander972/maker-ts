@@ -69,7 +69,7 @@ export class MakerConfiguration {
     try {
       return MakerConfiguration.json.parse(JSON.parse(text))
     } catch (error: unknown) {
-      throw new AssetError(path, String(error))
+      throw new AssetError(path, String(error), { cause: error })
     }
   }
   private readEntries(project: object): void {

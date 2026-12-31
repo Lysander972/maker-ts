@@ -433,6 +433,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
+    ...platforms.map((target) => target + '.mjs.map'),
     'chunks',
     'templates/game',
     'bin/validation-worker.ts',

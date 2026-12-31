@@ -78,7 +78,7 @@ export class BuildCommand {
           line: 1,
           column: 1,
           rule: 'MKOUTPUT',
-          message: error.message,
+          message: Option.fromUndefined(error.stack).getOr(error.message),
         })
       } else if (error instanceof ResourceError) {
         return rejected({
@@ -87,7 +87,7 @@ export class BuildCommand {
           line: 1,
           column: 1,
           rule: 'MKASSET',
-          message: error.message,
+          message: Option.fromUndefined(error.stack).getOr(error.message),
         })
       } else if (error instanceof AssetError) {
         return rejected({
@@ -96,7 +96,7 @@ export class BuildCommand {
           line: 1,
           column: 1,
           rule: 'MKASSET',
-          message: error.message,
+          message: Option.fromUndefined(error.stack).getOr(error.message),
         })
       } else {
         throw error
@@ -308,7 +308,7 @@ export class BuildCommand {
       return true
     } catch (error: unknown) {
       if (error instanceof AssetError) {
-        console.error('MKASSET ' + error.message)
+        console.error('MKASSET ' + Option.fromUndefined(error.stack).getOr(error.message))
         return false
       } else {
         throw error

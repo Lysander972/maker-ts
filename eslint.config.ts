@@ -52,7 +52,7 @@ export default [
       prettier: true,
       RegExp: ['RegExp', 'exec', 'test', 'source', 'flags'],
       saxes: true,
-      Set: ['clear'],
+      Set: ['clear', 'has', 'add'],
       sharp: true,
       'static-oop-for-aot': true,
       'ts-api-utils': true,

@@ -21,10 +21,9 @@ class LayoutBox {
   public readonly sites: Map<string, ts.JsxAttribute> = new Map()
   public readonly kind: string
   public readonly sizes: Map<string, number> = new Map()
-  public constructor(
-    private readonly tag: ts.JsxOpeningLikeElement,
-    parent: ReadonlyMap<string, number>,
-  ) {
+  private readonly tag: ts.JsxOpeningLikeElement
+  public constructor(tag: ts.JsxOpeningLikeElement, parent: ReadonlyMap<string, number>) {
+    this.tag = tag
     this.kind = tag.tagName.getText()
     this.readAttributes(tag)
     this.dimensions(parent)

@@ -31,7 +31,12 @@ export class Option<T> {
     Some: <A>(value: A) => ({ tag: 'Some', value }),
     None: { tag: 'None' },
   }
-  private constructor(public readonly tag: string, public readonly value?: T) {}
+  public readonly tag: string
+  public readonly value: T | undefined
+  private constructor(tag: string, value?: T) {
+    this.tag = tag
+    this.value = value
+  }
   public static Some<A>(value: A): Option<A> { return new Option('Some', value) }
   public static None<A>(): Option<A> { return Option.empty }
   public static fromNullable<A>(value: A): Option<A> {

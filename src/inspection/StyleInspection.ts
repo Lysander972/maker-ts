@@ -15,6 +15,7 @@ export interface CheckStages {
  * @need implementation: impl-governance-checker
  * @need implementation: impl-check-stages
  * @need implementation: impl-official-configuration
+ * @need implementation: impl-cli-error-stack
  */
 export class StyleInspection {
   private readonly eslint: ESLint
@@ -96,10 +97,12 @@ export class StyleInspection {
       const configPath: string = config.mapOr('', (name: string): string =>
         relative(this.root, name),
       )
-      const reports: ESLint.LintResult[] =
-        configPath !== '' && !configPath.startsWith('..' + sep) && !isAbsolute(configPath)
-          ? await this.eslint.lintText(text, { filePath: path, warnIgnored: false })
-          : []
+      let reports: ESLint.LintResult[] = []
+      if (configPath !== '' && !configPath.startsWith('..' + sep) && !isAbsolute(configPath)) {
+        const linted: Option<ESLint.LintResult[]> = await this.lintSource(path, text, file)
+        if (linted.isNone()) return
+        reports = linted.value
+      }
       const messages: Linter.LintMessage[] = reports.flatMap(
         (report: ESLint.LintResult): Linter.LintMessage[] => report.messages,
       )
@@ -150,6 +153,43 @@ export class StyleInspection {
         message: '使用项目的 Prettier 配置格式化文件。',
       })
     }
+  }
+
+  private async lintSource(
+    path: string,
+    text: string,
+    file: string,
+  ): Promise<Option<ESLint.LintResult[]>> {
+    try {
+      return Option.Some(await this.eslint.lintText(text, { filePath: path, warnIgnored: false }))
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        this.results.findings.push({
+          file,
+          line: 1,
+          column: 1,
+          rule: 'eslint',
+          message: StyleInspection.errorText(error),
+          severity: 2,
+        })
+        return Option.None()
+      } else {
+        throw error
+      }
+    }
+  }
+
+  private static errorText(value: Error): string {
+    const chunks: string[] = []
+    const seen: Set<Error> = new Set()
+    let current: Error = value
+    while (!seen.has(current)) {
+      seen.add(current)
+      chunks.push(Option.fromUndefined(current.stack).getOr(current.name + ': ' + current.message))
+      if (!(current.cause instanceof Error)) break
+      current = current.cause
+    }
+    return chunks.join('\n')
   }
 
   private reportIssue(file: string, issue: string): void {

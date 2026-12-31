@@ -8,10 +8,12 @@ import { MakerFacts } from '../sdk/maker-facts.ts'
  * @need implementation: impl-sdk-init-maker
  */
 export class InitCommand {
-  public constructor(
-    private readonly scaffolder: ProjectScaffolder,
-    private readonly git: GitWorkspace,
-  ) {}
+  private readonly scaffolder: ProjectScaffolder
+  private readonly git: GitWorkspace
+  public constructor(scaffolder: ProjectScaffolder, git: GitWorkspace) {
+    this.scaffolder = scaffolder
+    this.git = git
+  }
   private readonly hook: string = '.githooks/pre-commit'
   public async run(): Promise<number> {
     const files: ReadonlyMap<string, string> = await this.scaffolder.create(MakerFacts.data)

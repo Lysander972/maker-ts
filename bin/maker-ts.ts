@@ -4,12 +4,13 @@
  * @need implementation: impl-bun-aot
  * @need implementation: impl-maker-command-selection
  * @need implementation: impl-maker-workspace-commands
+ * @need implementation: impl-cli-error-stack
  */
 import { cloudWorkspace, previewArguments } from './cloud.ts'
 import project from '../package.json' with { type: 'json' }
 import { existsSync, readFileSync } from 'node:fs'
 import type { SourceMapReceiver } from '../src/cli/BuildCommand.ts'
-import { makerText } from '../templates/game/.maker/output.ts'
+import { errorText } from '../templates/game/.maker/output.ts'
 import { makerLibrary } from '../templates/game/.maker/library.ts'
 import { resolve } from 'node:path'
 
@@ -198,8 +199,11 @@ async function main(args: string[]) {
 }
 
 function failure(error: unknown, code: number) {
-  const message = makerText(error instanceof Error ? error.message : String(error))
-  if ((argv[0] === 'preview' || argv[0] === 'verify') && argv.includes('--json'))
+  const message = errorText(error)
+  if (
+    (argv[0] === 'preview' || argv[0] === 'verify' || argv[0] === 'check') &&
+    argv.includes('--json')
+  )
     console.log(JSON.stringify({ ok: false, errors: [message] }))
   console.error(message)
   return code

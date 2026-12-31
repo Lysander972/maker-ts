@@ -62,6 +62,7 @@ export const manifest = {
     'README.md',
     'npm-cli.mjs',
     ...platforms.map((target) => target + '.mjs'),
+    ...platforms.map((target) => target + '.mjs.map'),
     'chunks',
     ...data,
     rulesLicense,
@@ -137,6 +138,8 @@ async function compile(cwd: string) {
       bundle: true,
       packages: 'external',
       minify: true,
+      sourcemap: 'linked',
+      sourcesContent: false,
       define: {
         'process.platform': JSON.stringify(os),
         'process.arch': JSON.stringify(cpu),

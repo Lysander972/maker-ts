@@ -19,6 +19,8 @@ maker-ts 工具链需求基线
 
    `check` 命令发现违规时，应返回相对于项目的文件路径、行号和列号、规则标识符、诊断消息，并以失败状态码退出。
 
+   检查过程异常退出时，应在标准错误中保留原始堆栈与异常原因链。npm 发行版本应能将工具自身的堆栈映射至 TypeScript 源码。使用 ``--json`` 时，标准输出仍提供可解析的失败对象。
+
    Rationale:
    Agent 和开发者需要通过 CLI 与结构化输出，从同一检查服务获取可直接采取行动的诊断信息。
 
@@ -1586,7 +1588,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: impl-typescript-lua-translation
 
-   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型。对 ``[...frame.shade]`` 编译输入检查 Lua 5.4 目标生成 ``table.unpack(frame.shade)``。验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 scripts/ 与 built-assets/。验证重复构建及临时目录中另行绑定的 Maker 工程不产生混写提示，根目录、普通临时目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
+   node:test 编译真实 TypeScript 工作区，检查类、构造器、实例状态、继承、方法重写和接收者调用对应的 Lua 输出，验证重复编译结果一致，并核对类型错误的源码位置。派生类 ``super()`` 调用没有声明节点的隐式基类构造器时，检查和编译继续完成。使用 `src/sdk/maker-sdk.d.ts` 验证 `Node.SetPosition(Vector3)` 的接收者和参数类型。对 ``[...frame.shade]`` 编译输入检查 Lua 5.4 目标生成 ``table.unpack(frame.shade)``。验证类型错误和 TypeScript 语法错误均不会生成 Lua。通过生成项目 CLI 验证 build 输出写入 scripts/ 与 built-assets/。验证重复构建及临时目录中另行绑定的 Maker 工程不产生混写提示，根目录、普通临时目录、资源目录及内层脚本目录中的独立 Lua 均触发指定提示并列出相对路径。
 
    核对构建与验收各生成一份共享运行库，运行库没有游戏源码映射，同名模块冲突与独立 Lua 依赖均被拒绝。使用同一组 TypeScript 模块在 Node 和 Maker Runtime 对照集合内容、迭代顺序、符号身份和类型判断。 语言服务行为测试复用本次编译产生的虚拟声明文件，避免缺失模块触发无界重复解析。
 
@@ -2052,3 +2054,43 @@ UI 双向转换
    :implements: impl-pnpm, dsn-pnpm, req-pnpm
 
    test/sdk.test.ts 核对两份工程清单、npm 脚本别名、依赖锁和协作指南。在独立游戏工程执行 npm ci --include=dev、npm test、需求图命令和 npm run 检查与构建。
+
+CLI 错误保留完整调用栈
+----------------------
+
+.. source:: 错误报告必须带全调用栈
+   :id: req-cli-error-stack
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   CLI 与工作区命令捕获并报告错误时，必须输出完整调用栈。禁止只打印 ``error.message`` 而丢弃栈。包装后再抛出的错误必须保留 ``cause``。
+
+.. interpretation:: 捕获错误的对外报告保留栈与 cause
+   :id: interpretation-cli-error-stack
+   :status: active
+   :implements: req-cli-error-stack
+
+   命令入口、Maker 命令和工作流在向标准错误或任务结果报告捕获错误时，输出该错误及其 cause 链上的完整调用栈。内部包装异常时把原错误写入 cause。
+
+.. design:: 统一错误文本带栈
+   :id: dsn-cli-error-stack
+   :status: approved
+   :implements: interpretation-cli-error-stack
+
+   npm 发行包随附 CLI 入口和分块的源码映射，启动时启用 Node 源码映射支持。
+
+   ``errorText`` 输出 Error 的 stack，并沿 cause 链继续输出。``bin/maker-ts.ts`` 的失败出口、Maker 命令和工作流报告捕获错误时调用它。架构测试扫描 catch 子句：报告错误却只取 message、包装时丢掉 cause、且未重抛原错误的写法失败。
+
+.. implementation:: 错误文本与失败出口输出完整栈
+   :id: impl-cli-error-stack
+   :status: active
+   :implements: dsn-cli-error-stack
+
+   ``templates/game/.maker/output.ts`` 提供 ``errorText``。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。bin/package-npm.ts 交付源码映射，bin/npm-cli.ts 启用 Node 源码映射。
+
+.. verification:: 架构测试禁止吞掉调用栈
+   :id: verification-cli-error-stack
+   :status: active
+   :implements: impl-cli-error-stack, dsn-cli-error-stack, req-cli-error-stack
+
+   ``test/architecture.test.ts`` 扫描 ``bin/``、``src/`` 与 ``templates/game/.maker/`` 的 catch 子句，并核对 ``errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。

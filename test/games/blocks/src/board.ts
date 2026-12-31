@@ -16,7 +16,9 @@ export class Board {
   private lines: number = 0
   private active: boolean = false
   private over: boolean = false
-  public constructor(private readonly field: number[] = []) {
+  private readonly field: number[]
+  public constructor(field: number[] = []) {
+    this.field = field
     if (this.field.length === 0) for (let i: number = 0; i < 96; i++) this.field.push(0)
   }
   public stats(): string {

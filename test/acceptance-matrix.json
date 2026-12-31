@@ -42,8 +42,8 @@
     {
       "file": "test/architecture.test.ts",
       "job": "check",
-      "needs": ["verification-maker-c4-architecture"],
-      "behavior": "C4 模块依赖"
+      "needs": ["verification-cli-error-stack", "verification-maker-c4-architecture"],
+      "behavior": "C4 模块依赖与错误调用栈"
     },
     {
       "file": "test/check.test.ts",
@@ -56,6 +56,7 @@
         "verification-npm-publish",
         "verification-maker-naming",
         "verification-check-diagnostics",
+        "verification-check-exception-details",
         "verification-regex-scripts",
         "verification-fallback",
         "verification-field-presence",

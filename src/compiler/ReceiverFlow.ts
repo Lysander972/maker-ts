@@ -19,12 +19,16 @@ export class ReceiverFlow {
   private readonly escaped: Set<ts.Node> = new Set()
   private readonly open: Set<ts.ClassDeclaration> = new Set()
   private readonly exposed: Set<ts.ClassDeclaration> = new Set()
+  private readonly checker: ts.TypeChecker
+  private readonly ranges: LuaClassRanges
 
   public constructor(
-    private readonly checker: ts.TypeChecker,
+    checker: ts.TypeChecker,
     scripts: readonly ts.SourceFile[],
-    private readonly ranges: LuaClassRanges,
+    ranges: LuaClassRanges,
   ) {
+    this.checker = checker
+    this.ranges = ranges
     this.sources = new Set(scripts)
     const visited: Set<ts.SourceFile> = new Set()
     const path: Set<ts.SourceFile> = new Set()

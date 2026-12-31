@@ -139,7 +139,10 @@ export class UiTsxCompiler {
             file,
             line: Option.fromUndefined(parts[0]).mapOr(NaN, Number),
             column: Option.fromUndefined(parts[1]).mapOr(NaN, Number),
-            message: error.message.slice(error.location.length + 1),
+            message:
+              error.message.slice(error.location.length + 1) +
+              '\n' +
+              Option.fromUndefined(error.stack).getOr(error.message),
           })
         } else {
           throw error

@@ -3,6 +3,7 @@
  * @need implementation: impl-npm-publish
  */
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
+import { setSourceMapsSupport } from 'node:module'
 
 function manifest(file: string) {
   return JSON.parse(readFileSync(file, 'utf8'))
@@ -71,4 +72,8 @@ if (
   checkInstall()
 
 const platform = process.platform + '-' + process.arch
+/**
+ * @need implementation: impl-cli-error-stack
+ */
+setSourceMapsSupport(true, { nodeModules: true })
 await import('./' + platform + '.mjs')

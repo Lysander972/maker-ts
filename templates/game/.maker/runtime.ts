@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { makerLibrary, type ValidationOptions } from './library.ts'
 import type { RuntimeStack } from './stack.ts'
-import { makerText } from './output.ts'
+import { errorText, makerText } from './output.ts'
 import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
@@ -10,6 +10,7 @@ import { MakerProject } from './initialize.ts'
 
 /**
  * @need implementation: impl-cli-runtime-workflows
+ * @need implementation: impl-cli-error-stack
  */
 export class MakerRuntime {
   /**
@@ -160,7 +161,7 @@ export class MakerRuntime {
       else warning = await MakerRuntime.prepare(lib, project, { web: false }, controller.signal)
       outcome = await lib.runSkillValidation(project, options, controller.signal)
     } catch (error) {
-      console.error(stack.map(makerText(error instanceof Error ? error.message : String(error))))
+      console.error(stack.map(errorText(error)))
       return 1
     } finally {
       if (warning) console.warn(warning)

@@ -12,8 +12,8 @@
 ## 方块消行的自动映射结果
 
 ```text
-src/board.ts:40:5 [scripts/board.lua:323]
-src/board.ts:47:12 [scripts/board.lua:331:11]
+src/board.ts:42:5 [scripts/board.lua:323]
+src/board.ts:49:12 [scripts/board.lua:331:11]
 src/main.ts:115:13 [scripts/main.lua:190]
 engine.lua:3
 ```

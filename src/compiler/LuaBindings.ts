@@ -18,7 +18,10 @@ class Scope {
   private readonly allocated: Set<string> = new Set()
   public readonly visible: Map<string, Binding> = new Map()
   public readonly reserved: Set<string> = new Set()
-  public constructor(private readonly parent: Option<Scope> = Option.None()) {}
+  private readonly parent: Option<Scope>
+  public constructor(parent: Option<Scope> = Option.None()) {
+    this.parent = parent
+  }
   public child(): Scope {
     return new Scope(Option.Some(this))
   }
@@ -137,11 +140,15 @@ export class LuaBindings {
   private readonly reassigned: Set<string> = new Set()
   private readonly receivers: Map<number, ts.Identifier> = new Map()
 
+  private readonly source: ts.SourceFile
+  private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>
   public constructor(
     file: lua.File,
-    private readonly source: ts.SourceFile,
-    private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>,
+    source: ts.SourceFile,
+    directCalls: WeakMap<lua.Expression, lua.CallExpression>,
   ) {
+    this.source = source
+    this.directCalls = directCalls
     const visit = (node: ts.Node): void => {
       if (ts.isFunctionLike(node)) {
         const first: Option<ts.BindingName> = Option.fromUndefined(node.parameters[0]).map(

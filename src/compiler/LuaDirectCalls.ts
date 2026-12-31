@@ -25,13 +25,15 @@ export class LuaDirectCalls implements lua.Plugin {
   private readonly methods: Map<ts.MethodDeclaration, MethodBinding> = new Map()
   private readonly sites: Map<ts.MethodDeclaration, CallSite[]> = new Map()
   private readonly flow: ReceiverFlow
+  private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>
 
   public constructor(
     checker: ts.TypeChecker,
     scripts: readonly ts.SourceFile[],
     ranges: LuaClassRanges,
-    private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>,
+    directCalls: WeakMap<lua.Expression, lua.CallExpression>,
   ) {
+    this.directCalls = directCalls
     this.flow = new ReceiverFlow(checker, scripts, ranges)
   }
 

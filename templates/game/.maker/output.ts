@@ -36,6 +36,24 @@ function indent(text: string): string {
   return text.replaceAll('\n', '\n  ')
 }
 
+/**
+ * @need implementation: impl-cli-error-stack
+ */
+export function errorText(value: unknown): string {
+  if (!(value instanceof Error)) return makerText(String(value))
+  const chunks: string[] = []
+  const seen: Set<Error> = new Set()
+  let current: unknown = value
+  while (current instanceof Error && !seen.has(current)) {
+    seen.add(current)
+    chunks.push(current.stack ?? current.name + ': ' + current.message)
+    current = current.cause
+  }
+  if (current !== undefined && !(current instanceof Error))
+    chunks.push('Caused by: ' + String(current))
+  return chunks.join('\n')
+}
+
 export function makerText(value: unknown): string {
   if (typeof value === 'string') return message(value)
   if (value === null) return '无'

@@ -38,6 +38,7 @@ export class AuthorProject {
   public readonly entry: string
   public readonly config: ts.ParsedCommandLine
   public readonly root: string
+  public readonly scenario: string
   private readonly pages: Map<string, ts.SourceFile> = new Map()
   public page(file: string): ts.SourceFile {
     const key: string = resolve(file)
@@ -58,10 +59,8 @@ export class AuthorProject {
   }
   private readonly system: ts.System = ts.sys
   /** @fallback 未指定 rootDir 时，以配置文件所在目录为源码根目录。 */
-  public constructor(
-    configFile: string,
-    public readonly scenario: string = '',
-  ) {
+  public constructor(configFile: string, scenario: string = '') {
+    this.scenario = scenario
     const base: string = dirname(resolve(configFile))
     this.base = base
     this.scripts = resolve(base, 'scripts')

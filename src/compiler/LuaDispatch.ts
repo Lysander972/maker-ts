@@ -13,11 +13,10 @@ import { LuaClassRanges } from './LuaClassRanges.ts'
 export class LuaDispatch implements lua.Plugin {
   private readonly plan: DispatchPlan
   public readonly ranges: LuaClassRanges
+  private readonly checker: ts.TypeChecker
 
-  public constructor(
-    private readonly checker: ts.TypeChecker,
-    scripts: readonly ts.SourceFile[],
-  ) {
+  public constructor(checker: ts.TypeChecker, scripts: readonly ts.SourceFile[]) {
+    this.checker = checker
     this.plan = new DispatchPlan(checker, scripts)
     this.ranges = new LuaClassRanges(checker, scripts)
   }

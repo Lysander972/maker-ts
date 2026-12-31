@@ -65,6 +65,7 @@ export class AssetBuild {
   private readonly cache: string
   private readonly report: string
   private readonly directory: string
+  private readonly paths: readonly string[]
   private static readonly mapping: z.ZodType<AssetMapping> = z.object({
     source: z.string(),
     target: z.string(),
@@ -85,10 +86,11 @@ export class AssetBuild {
   }
   private constructor(
     root: string,
-    private readonly paths: readonly string[],
+    paths: readonly string[],
     keep: readonly string[],
     config: AssetOptions,
   ) {
+    this.paths = paths
     this.config = { ...config, prune: { ...config.prune, keep: [...config.prune.keep, ...keep] } }
     this.directory = resolve(root, 'assets')
     this.imageLock = resolve(root, '.maker/image-lock.json')

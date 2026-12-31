@@ -15,7 +15,10 @@ interface Manifest {
 }
 
 export class TypeScriptProject implements ProjectReader {
-  public constructor(private readonly author: Option<(root: string) => Project> = Option.None()) {}
+  private readonly author: Option<(root: string) => Project>
+  public constructor(author: Option<(root: string) => Project> = Option.None()) {
+    this.author = author
+  }
   private readonly system: ts.System = ts.sys
 
   private static readonly manifest: z.ZodType<Manifest> = z.object({

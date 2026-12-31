@@ -8,7 +8,7 @@ import { MakerConfiguration } from '../../../src/compiler/MakerConfiguration.ts'
 import { RuntimeStack } from './stack.ts'
 import { MakerRuntime } from './runtime.ts'
 import type { SourceMapReceiver } from '../../../src/cli/BuildCommand.ts'
-import { makerText } from './output.ts'
+import { errorText, makerText } from './output.ts'
 
 import { parseOptions, option, number, flag, choices, type Fields, type Values } from './options.ts'
 import { services, serviceInput, serviceMessage, type Service } from './services.ts'
@@ -17,6 +17,7 @@ import { apps, characters, cloudLog, runtime, serviceReceipt } from './receipts.
 /**
  * @need implementation: impl-maker-command-selection
  * @need implementation: impl-maker-workspace-commands
+ * @need implementation: impl-cli-error-stack
  */
 interface Invocation {
   root: string
@@ -312,7 +313,7 @@ export class MakerCommand {
           : issue.startsWith('Option ') && issue.includes('argument')
             ? '请为 ' + issue.split("'")[1] + ' 提供参数'
             : issue
-        console.error(message + '\n用法  npm run maker -- ' + name + ' --help')
+        console.error(message + '\n用法  npm run maker -- ' + name + ' --help\n' + errorText(error))
         return 2
       }
       const outcome = await this.dispatch(command, { root: process.cwd(), payload })
@@ -323,7 +324,7 @@ export class MakerCommand {
       }
       return typeof outcome.code === 'number' ? outcome.code : outcome.ok ? 0 : 1
     } catch (error) {
-      console.error(makerText(error instanceof Error ? error.message : String(error)))
+      console.error(errorText(error))
       return 1
     }
   }
@@ -380,7 +381,7 @@ export class MakerCommand {
       if (!command) return { ok: false, error: '工作区没有此操作 ' + task.action }
       return await this.dispatch(command, { payload: {}, root, task, owner })
     } catch (error) {
-      return { ok: false, error: makerText(error instanceof Error ? error.message : String(error)) }
+      return { ok: false, error: errorText(error) }
     }
   }
 
@@ -431,7 +432,7 @@ export class MakerCommand {
         task?.onProgress,
       )
     } catch (error) {
-      return { ok: false, error: translate(error instanceof Error ? error.message : String(error)) }
+      return { ok: false, error: translate(errorText(error)) }
     } finally {
       if (warning) {
         if (output) output(warning)

@@ -262,6 +262,28 @@ export class Game {
 })
 
 /**
+ * @need verification: verification-typescript-lua-translation
+ */
+test('super() 调用隐式基类构造器时检查和编译继续完成', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-super-'))
+  t.after(() => AuthorWorkspace.close(root))
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'main.ts'),
+    `export class Game { static start(): void {} }
+class Base { read(): number { return 1 } }
+class Child extends Base { constructor() { super() } }
+new Child()
+`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const output = result.files.find((file) => basename(file.path) === 'main.lua')
+  assert.ok(output)
+  assert.ok(output.contents.includes('__TS__ClassExtends(Child, Base)'))
+})
+
+/**
  * @need verification: verification-public-site
  */
 test('Pages 的背包示例不使用 AOT 直接调用', (t) => {
@@ -475,6 +497,7 @@ export class Game { static start(): void {
 /**
  * @need verification: verification-lua-source-map
  * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-cli-error-stack
  */
 test('maps emitted Lua lines to TS across component registrations and shared library imports', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-source-map-'))
@@ -616,7 +639,9 @@ export class Game {
     }
     const failure = await live(task)
     assert.equal(failure.ok, false)
-    assert.equal(failure.error, translated)
+    if (failure.error === undefined) assert.fail('缺少错误文本')
+    assert.ok(failure.error.startsWith('Error: ' + translated), failure.error)
+    assert.ok(failure.error.includes('compiler.test.ts:'), failure.error)
     assert.equal(stack.map(module + '.lua:1'), module + '.lua:1')
     assert.equal(stack.map('engine.lua:3'), 'engine.lua:3')
   }

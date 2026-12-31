@@ -374,25 +374,55 @@ test('nominal-class and no-reflection boundaries match static-oop-for-aot', asyn
     'const iterator = items[Symbol.iterator]()',
   ].join('\n')
   const { diagnostics } = await service.check(CheckProject.create(t, { 'model.ts': text }))
+  const sugar = '构造器参数属性不受支持；实例状态必须写成成员。'
+  const barrier = '类必须以私有构造器或私有实例成员维持名义屏障；同构类禁止结构兼容。'
   assert.deepEqual(
     diagnostics
       .filter(({ rule }) => ['static-oop/nominal-class', 'static-oop/no-reflection'].includes(rule))
-      .map(({ line, rule }) => [line, rule]),
+      .map(({ line, rule, message }) => [
+        line,
+        rule,
+        rule === 'static-oop/nominal-class' ? message : '',
+      ]),
     [
-      [1, 'static-oop/nominal-class'],
-      [2, 'static-oop/nominal-class'],
-      [3, 'static-oop/nominal-class'],
-      [4, 'static-oop/no-reflection'],
-      [5, 'static-oop/no-reflection'],
-      [6, 'static-oop/no-reflection'],
-      [7, 'static-oop/no-reflection'],
-      [8, 'static-oop/no-reflection'],
-      [8, 'static-oop/no-reflection'],
-      [9, 'static-oop/no-reflection'],
-      [10, 'static-oop/no-reflection'],
-      [11, 'static-oop/no-reflection'],
-      [12, 'static-oop/no-reflection'],
+      [1, 'static-oop/nominal-class', sugar],
+      [1, 'static-oop/nominal-class', barrier],
+      [2, 'static-oop/nominal-class', sugar],
+      [2, 'static-oop/nominal-class', barrier],
+      [3, 'static-oop/nominal-class', barrier],
+      [4, 'static-oop/no-reflection', ''],
+      [5, 'static-oop/no-reflection', ''],
+      [6, 'static-oop/no-reflection', ''],
+      [7, 'static-oop/no-reflection', ''],
+      [8, 'static-oop/no-reflection', ''],
+      [8, 'static-oop/no-reflection', ''],
+      [9, 'static-oop/no-reflection', ''],
+      [10, 'static-oop/no-reflection', ''],
+      [11, 'static-oop/no-reflection', ''],
+      [12, 'static-oop/no-reflection', ''],
     ],
+  )
+})
+
+/**
+ * @need verification: verification-check-diagnostics
+ */
+test('implicit constructors and super calls to implicit bases keep checking', async (t) => {
+  const text: string = [
+    'class Base { public read(): number { return 1 } }',
+    'class Child extends Base { public constructor() { super() } }',
+    'class Held { private readonly id: number = 0 }',
+    'new Child()',
+    'new Held()',
+  ].join('\n')
+  const { diagnostics } = await service.check(CheckProject.create(t, { 'inherit.ts': text }))
+  assert.equal(
+    diagnostics.some(({ message }) => message.includes('Cannot read properties of undefined')),
+    false,
+  )
+  assert.deepEqual(
+    diagnostics.filter(({ rule }) => rule === 'static-oop/nominal-class').map(({ line }) => line),
+    [1, 2],
   )
 })
 
@@ -527,6 +557,28 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   )
   assert.equal(cli.status, 1, cli.stderr)
   assert.deepEqual(JSON.parse(cli.stdout), report)
+})
+
+/**
+ * @need verification: verification-cli-error-stack
+ */
+test('check preserves unexpected exception stacks and causes with JSON output', (t) => {
+  const root = CheckProject.create(t, { 'main.ts': 'export class Game {}\n' })
+  writeFileSync(
+    join(root, 'eslint.config.ts'),
+    "throw new Error('配置加载失败', { cause: new TypeError('原始异常') })\n",
+  )
+  const cli = spawnSync(
+    process.execPath,
+    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(cli.status, 1, cli.stderr)
+  const report: { diagnostics: { message: string }[] } = JSON.parse(cli.stdout)
+  const detail: string = report.diagnostics.map((item) => item.message).join('\n')
+  assert.equal(detail.includes('配置加载失败'), true)
+  assert.ok(detail.includes('eslint.config.ts:1:'), detail)
+  assert.equal(detail.includes('TypeError: 原始异常'), true)
 })
 
 /**

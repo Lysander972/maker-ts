@@ -109,6 +109,10 @@ export class StaticResources {
    */
 
   private readonly root: string
+  private readonly project: AuthorProject
+  public readonly configuration: MakerConfiguration
+  public readonly paths: readonly string[]
+  public readonly build: AssetBuild
   /**
    * 重复注册或资源越界。
    * 工作区或图片配置无效。
@@ -132,11 +136,15 @@ export class StaticResources {
     return resources
   }
   private constructor(
-    private readonly project: AuthorProject,
-    public readonly configuration: MakerConfiguration,
-    public readonly paths: readonly string[],
-    public readonly build: AssetBuild,
+    project: AuthorProject,
+    configuration: MakerConfiguration,
+    paths: readonly string[],
+    build: AssetBuild,
   ) {
+    this.project = project
+    this.configuration = configuration
+    this.paths = paths
+    this.build = build
     this.root = project.base
     this.tree = this.indexAssets(paths, '', '    ')
   }
@@ -490,9 +498,8 @@ export class StaticResources {
       first.value.text !== 'Texture2D'
     )
       return
-    const signature: Option<ts.SignatureDeclaration> = Option.fromUndefined(
-      checker.getResolvedSignature(node),
-    ).map((signature: ts.Signature): ts.SignatureDeclaration => signature.getDeclaration())
+    const signature: Option<NonNullable<ts.Signature['declaration']>> =
+      StaticResources.signatureDeclaration(node, checker)
     if (
       signature.isSome() &&
       basename(signature.value.getSourceFile().fileName) === 'ResourceCache.d.ts'
@@ -545,12 +552,20 @@ export class StaticResources {
       checker.isTypeAssignableTo(type, checker.getDeclaredTypeOfSymbol(brand.value))
     )
   }
+  private static signatureDeclaration(
+    node: ts.CallExpression,
+    checker: ts.TypeChecker,
+  ): Option<NonNullable<ts.Signature['declaration']>> {
+    return Option.fromUndefined(checker.getResolvedSignature(node)).flatMap(
+      (signature: ts.Signature): Option<NonNullable<ts.Signature['declaration']>> =>
+        Option.fromUndefined(signature.declaration),
+    )
+  }
   private callDiagnostics(node: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
-    const signature: Option<ts.SignatureDeclaration> = Option.fromUndefined(
-      checker.getResolvedSignature(node),
-    ).map((signature: ts.Signature): ts.SignatureDeclaration => signature.getDeclaration())
+    const signature: Option<NonNullable<ts.Signature['declaration']>> =
+      StaticResources.signatureDeclaration(node, checker)
     if (signature.isNone()) return []
-    const declaration: ts.SignatureDeclaration = signature.value
+    const declaration: NonNullable<ts.Signature['declaration']> = signature.value
     const source: string = declaration.getSourceFile().fileName
     if (source.endsWith('.tsx') && !node.getSourceFile().fileName.endsWith('.tsx'))
       return [this.diagnostic(node.expression, '静态页面请通过 UI.LoadJSON 加载')]

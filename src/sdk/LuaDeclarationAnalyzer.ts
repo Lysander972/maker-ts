@@ -28,10 +28,11 @@ export class LuaDeclarationAnalyzer {
       const source: string = relative(this.root, file).replaceAll('\\', '/')
       const text: string = readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
       digest.update(source).update('\0').update(text).update('\0')
-      const parser: DeclarationFile = new DeclarationFile(source, entries)
+      const parser: DeclarationFile = new DeclarationFile(source)
       text.split('\n').forEach((line: string, index: number): void => {
         parser.read(line.trim(), index + 1)
       })
+      entries.push(...parser.entries)
     }
     return {
       sourceVersion: readFileSync(join(this.root, 'version.txt'), 'utf8').trim(),
@@ -45,10 +46,11 @@ class DeclarationFile {
   private owner: string = ''
   private pending: string[] = []
   private readonly comments: string[] = []
-  public constructor(
-    private readonly source: string,
-    private readonly entries: MakerApiEntry[],
-  ) {}
+  private readonly source: string
+  public readonly entries: MakerApiEntry[] = []
+  public constructor(source: string) {
+    this.source = source
+  }
   public read(text: string, line: number): void {
     if (text.startsWith('--- ')) {
       this.comments.push(text.slice(4))

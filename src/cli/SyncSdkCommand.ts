@@ -17,10 +17,15 @@ export class SyncSdkCommand {
    * @need implementation: impl-bun-aot
    */
   private readonly output: URL = pathToFileURL(resolve('src/sdk') + '/')
+  private readonly analyzer: LuaDeclarationAnalyzer
+  private readonly serializer: TypeScriptDeclarationSerializer
   public constructor(
-    private readonly analyzer: LuaDeclarationAnalyzer,
-    private readonly serializer: TypeScriptDeclarationSerializer,
-  ) {}
+    analyzer: LuaDeclarationAnalyzer,
+    serializer: TypeScriptDeclarationSerializer,
+  ) {
+    this.analyzer = analyzer
+    this.serializer = serializer
+  }
   /** @fallback Lua 文件可仅含说明而无声明。 */
   public async run(): Promise<number> {
     const facts: MakerApiFacts = this.analyzer.analyze()

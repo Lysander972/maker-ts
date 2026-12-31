@@ -13,6 +13,7 @@ export class AssetDependencies {
   public readonly retained: Set<string> = new Set()
   public readonly fixed: Set<string> = new Set()
   private readonly paths: ReadonlySet<string>
+  private readonly directory: string
   private static readonly documents: ReadonlySet<string> = new Set([
     '.json',
     '.jsonc',
@@ -28,10 +29,8 @@ export class AssetDependencies {
     '.tsx',
     '.svg',
   ])
-  public constructor(
-    private readonly directory: string,
-    paths: readonly string[],
-  ) {
+  public constructor(directory: string, paths: readonly string[]) {
+    this.directory = directory
     this.paths = new Set(paths)
   }
   /** 引用文件解析失败时报告资源路径。 */
