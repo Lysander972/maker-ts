@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type Orientation2D = number
   const O_ORTHOGONAL: Orientation2D
   const O_ISOMETRIC: Orientation2D

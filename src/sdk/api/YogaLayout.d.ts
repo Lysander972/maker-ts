@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   function YGConfigGetDefault(): YGConfigRef
   function YGConfigSetPointScaleFactor(config: YGConfigRef, pixelsInPoint: number): undefined
   function YGConfigGetPointScaleFactor(config: YGConfigRef): number

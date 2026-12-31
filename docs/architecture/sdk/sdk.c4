@@ -4,6 +4,7 @@ model {
       #tool
       description '保存平台 API 事实并生成 TypeScript 声明和参考文档。'
       metadata {
+        entries ['src/sdk/maker-facts.ts']
         sourcePath 'src/sdk'
         files ['src/sdk/**/*.ts', 'src/sdk/**/*.json']
         domainLayer 'domain'

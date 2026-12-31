@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type EmitterType = number
   const EMITTER_SPHERE: EmitterType
   const EMITTER_BOX: EmitterType

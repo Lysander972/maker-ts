@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface TextureCube extends Omit<
     Texture,
     'SetSize' | 'SetData' | 'GetImage' | 'GetRenderSurface'

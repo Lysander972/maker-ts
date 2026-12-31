@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type FrustumPlane = number
   const PLANE_NEAR: FrustumPlane
   const PLANE_LEFT: FrustumPlane

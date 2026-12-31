@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Renderer2D extends Omit<Drawable, 'AddDrawable' | 'RemoveDrawable' | 'GetMaterial'> {
     AddDrawable(drawable: Drawable2D): undefined
     RemoveDrawable(drawable: Drawable2D): undefined

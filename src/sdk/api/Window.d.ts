@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type WindowDragMode = number
   const DRAG_NONE: WindowDragMode
   const DRAG_MOVE: WindowDragMode

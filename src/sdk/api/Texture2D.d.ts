@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Texture2D extends Omit<
     Texture,
     'renderSurface' | 'SetSize' | 'SetData' | 'GetImage' | 'GetImageAsync' | 'GetRenderSurface'

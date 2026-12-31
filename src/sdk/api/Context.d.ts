@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Context {
     GetEventSender(): Object
     GetEventHandler(): EventHandler

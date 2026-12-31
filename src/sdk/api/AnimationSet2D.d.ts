@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface AnimationSet2D extends Omit<
     Resource,
     'numAnimations' | 'GetNumAnimations' | 'GetAnimation'

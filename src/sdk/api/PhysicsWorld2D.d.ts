@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface PhysicsRaycastResult2D {
     position: Vector2
     normal: Vector2

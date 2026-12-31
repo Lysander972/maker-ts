@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type HorizontalAlignment = number
   const HA_LEFT: HorizontalAlignment
   const HA_CENTER: HorizontalAlignment

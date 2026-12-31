@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type JSONValueType = number
   const JSON_NULL: JSONValueType
   const JSON_BOOL: JSONValueType

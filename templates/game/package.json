@@ -17,7 +17,6 @@
     "maker": "maker-ts maker",
     "doctor": "maker-ts maker doctor",
     "submit": "maker-ts maker submit",
-    "sync-sdk": "maker-ts sync-sdk",
     "architecture": "maker-ts architecture",
     "help": "maker-ts --help",
     "requirements:check": "requirements-trace check",

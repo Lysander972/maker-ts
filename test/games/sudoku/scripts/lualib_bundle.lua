@@ -101,25 +101,6 @@ local function __TS__New(target, ...)
     return instance
 end
 
-local function __TS__Decorate(self, originalValue, decorators, context)
-    local result = originalValue
-    do
-        local i = #decorators
-        while i >= 0 do
-            local decorator = decorators[i + 1]
-            if decorator ~= nil then
-                local ____decorator_result_0 = decorator(self, result, context)
-                if ____decorator_result_0 == nil then
-                    ____decorator_result_0 = result
-                end
-                result = ____decorator_result_0
-            end
-            i = i - 1
-        end
-    end
-    return result
-end
-
 local __TS__Symbol, Symbol
 do
     local symbolMetatable = {__tostring = function(self)
@@ -292,7 +273,6 @@ return {
   __TS__Number = __TS__Number,
   __TS__ArrayFilter = __TS__ArrayFilter,
   __TS__New = __TS__New,
-  __TS__Decorate = __TS__Decorate,
   __TS__InstanceOf = __TS__InstanceOf,
   __TS__ArrayIncludes = __TS__ArrayIncludes,
   __TS__ArrayForEach = __TS__ArrayForEach,

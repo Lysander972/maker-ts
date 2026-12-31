@@ -7,7 +7,6 @@ import { join, resolve } from 'node:path'
 import ts from 'typescript'
 import { AuthorProject, type TypeCheck } from '../compiler/AuthorProject.ts'
 import type { Project, ProjectReader, ProjectPackages } from '../inspection/CheckService.ts'
-import { MakerPackage } from '../../bin/package-context.ts'
 
 interface Manifest {
   readonly name: string
@@ -80,24 +79,8 @@ export class TypeScriptProject implements ProjectReader {
     return scripts
   }
 
-  /**
-   * @need implementation: impl-npm-publish
-   */
-  public bundledSdk(file: string, source: ts.SourceFile): boolean {
-    const prefix: string = '.maker/sdk/src/sdk/'
-    if (!file.startsWith(prefix)) return false
-    const name: string = file.slice(prefix.length)
-    if (!name.startsWith('facts/') && !['MakerApiFacts.ts', 'maker-facts.ts'].includes(name))
-      return false
-    const original: URL = new URL('src/sdk/' + name, MakerPackage.locate())
-    return (
-      existsSync(original) &&
-      readFileSync(original, 'utf8').replaceAll('\r\n', '\n') === source.text
-    )
-  }
-
   public read(root: string): Project {
-    if (this.author.isSome() && existsSync(join(root, '.maker/types'))) {
+    if (this.author.isSome() && existsSync(join(root, '.maker/environment.ts'))) {
       const game: Project = this.author.value(root)
       const node: Project = this.load(root, 'tsconfig.node.json', game.virtualSources)
       return { ...game, errors: [...game.errors, ...node.errors], node: node.program }

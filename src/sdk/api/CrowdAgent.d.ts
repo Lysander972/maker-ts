@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CrowdAgentRequestedTarget = number
   const CA_REQUESTEDTARGET_NONE: CrowdAgentRequestedTarget
   const CA_REQUESTEDTARGET_POSITION: CrowdAgentRequestedTarget

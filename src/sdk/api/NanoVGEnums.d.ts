@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type NVGwinding = number
   const NVG_CCW: NVGwinding
   const NVG_CW: NVGwinding

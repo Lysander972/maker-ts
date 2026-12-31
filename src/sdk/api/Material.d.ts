@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface SurfaceShader extends Omit<Resource, never> {}
   const SurfaceShader: {}
   interface Material extends Omit<

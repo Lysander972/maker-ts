@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface CustomGeometryVertex {
     position: Vector3
     normal: Vector3

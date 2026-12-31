@@ -27,6 +27,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
   private readonly bindings: ReadonlyMap<lua.SymbolId, string>
   private readonly results: WeakMap<lua.Expression, string>
   private readonly locals: LuaBindings
+  private readonly preserveStack: boolean
   public constructor(
     host: lua.EmitHost,
     program: ts.Program,
@@ -36,6 +37,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     bindings: ReadonlyMap<lua.SymbolId, string>,
     results: WeakMap<lua.Expression, string>,
     locals: LuaBindings,
+    preserveStack: boolean,
   ) {
     super(host, program, file)
     this.signatures = signatures
@@ -43,6 +45,27 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     this.bindings = bindings
     this.results = results
     this.locals = locals
+    this.preserveStack = preserveStack
+  }
+  public override printReturnStatement(
+    statement: lua.ReturnStatement,
+  ): ReturnType<lua.LuaPrinter['printReturnStatement']> {
+    const call: Option<lua.Expression> = Option.fromUndefined(statement.expressions[0])
+    if (
+      !this.preserveStack ||
+      statement.expressions.length !== 1 ||
+      call.isNone() ||
+      (!lua.isCallExpression(call.value) && !lua.isMethodCallExpression(call.value))
+    )
+      return super.printReturnStatement(statement)
+    const values: lua.TableIndexExpression = lua.createTableIndexExpression(
+      lua.createIdentifier('____makerStack'),
+      lua.createStringLiteral('values'),
+    )
+    return super.printReturnStatement({
+      ...statement,
+      expressions: [lua.createCallExpression(values, [call.value])],
+    })
   }
   public override printExpression(
     expression: lua.Expression,
@@ -136,8 +159,10 @@ export class LuaAnnotations implements lua.Plugin {
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
   private readonly results: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly checker: ts.TypeChecker
-  public constructor(checker: ts.TypeChecker) {
+  private readonly preserveStack: boolean
+  public constructor(checker: ts.TypeChecker, preserveStack: boolean = false) {
     this.checker = checker
+    this.preserveStack = preserveStack
   }
   public readonly printer = (
     program: ts.Program,
@@ -166,6 +191,7 @@ export class LuaAnnotations implements lua.Plugin {
       moduleBindings.value.types,
       this.results,
       new LuaBindings(tree, sourceFile.value, this.directCalls),
+      this.preserveStack,
     ).print(tree)
   }
 

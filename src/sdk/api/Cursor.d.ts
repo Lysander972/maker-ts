@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CursorShape = number
   const CS_NORMAL: CursorShape
   const CS_IBEAM: CursorShape

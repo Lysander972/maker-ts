@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ClientCloudRankItem {
     userId: number
     player: number
@@ -26,12 +26,12 @@ declare module 'maker' {
       scene: Scene,
       options?: CloudSceneSaveOptions,
       events?: CloudSceneSaveEvents,
-    ): [string | undefined, string | undefined]
+    ): LuaMultiReturn<[string | undefined, string | undefined]>
     LoadScene(
       slot: string,
       options?: Record<string | number, unknown>,
       events?: CloudSceneLoadEvents,
-    ): [string | undefined, string | undefined]
+    ): LuaMultiReturn<[string | undefined, string | undefined]>
     Get(key: string, events: ScoreEvents): void
     Set(key: string, value: unknown, events?: ScoreEvents): void
     SetInt(key: string, value: number, events?: ScoreEvents): void

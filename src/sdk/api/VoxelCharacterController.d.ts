@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VoxelCharacterGroundState = number
   const VOXEL_CHARACTER_ON_GROUND: VoxelCharacterGroundState
   const VOXEL_CHARACTER_ON_STEEP_GROUND: VoxelCharacterGroundState

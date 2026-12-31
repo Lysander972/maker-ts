@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type ScoreValue = number | string | Record<string | number, unknown>
   interface ScoreEvents {
     ok?: (...args: unknown[]) => void
@@ -129,14 +129,14 @@ declare module 'maker' {
     /** @noSelf */
     score_init(
       map_name: string | undefined,
-      player_id: ReadonlyArray<number | number> | undefined,
+      player_id: number | ReadonlyArray<number> | undefined,
       events?: ScoreEvents,
       ...args: string[]
     ): undefined
     /** @noSelf */
     money_init(
       map_name: string | undefined,
-      player_id: ReadonlyArray<number | number> | undefined,
+      player_id: number | ReadonlyArray<number> | undefined,
       events?: ScoreEvents,
       ...args: (string | Record<string | number, unknown>)[]
     ): undefined
@@ -210,7 +210,7 @@ declare module 'maker' {
     get_user_status(player_id: number): unknown
     /** @noSelf */
     async_get_user_status(
-      player_or_players: ReadonlyArray<number | number>,
+      player_or_players: number | ReadonlyArray<number>,
       events: ScoreEvents,
     ): undefined
     /** @noSelf */

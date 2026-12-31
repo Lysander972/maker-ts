@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type LoopMode2D = number
   const LM_DEFAULT: LoopMode2D
   const LM_FORCE_LOOPED: LoopMode2D

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type NVGsizeMethod = number
   const NVG_SIZE_PIXEL: NVGsizeMethod
   const NVG_SIZE_CHAR: NVGsizeMethod
@@ -83,7 +83,7 @@ declare module 'maker' {
   function nvgDegToRad(deg: number): number
   function nvgRadToDeg(rad: number): number
   function nvgCreateImage(ctx: NVGContextWrapper, path: string, imageFlags?: number): number
-  function nvgImageSize(ctx: NVGContextWrapper, image: number): [number, number]
+  function nvgImageSize(ctx: NVGContextWrapper, image: number): LuaMultiReturn<[number, number]>
   function nvgDeleteImage(ctx: NVGContextWrapper, image: number): undefined
   function nvgCreateVideo(ctx: NVGContextWrapper, texture: Texture2D): number
   function nvgDeleteVideo(ctx: NVGContextWrapper, image: number): undefined
@@ -283,14 +283,14 @@ declare module 'maker' {
     string: string,
     endStr?: undefined,
     bounds?: ReadonlyArray<number>,
-  ): [number, ReadonlyArray<number> | undefined]
+  ): LuaMultiReturn<[number, ReadonlyArray<number> | undefined]>
   function nvgTextBounds(
     ctx: NVGContextWrapper,
     x: number,
     y: number,
     string: string,
     bounds?: ReadonlyArray<number>,
-  ): [number, ReadonlyArray<number> | undefined]
+  ): LuaMultiReturn<[number, ReadonlyArray<number> | undefined]>
   function nvgTextBoxBounds(
     ctx: NVGContextWrapper,
     x: number,
@@ -308,5 +308,5 @@ declare module 'maker' {
     string: string,
     bounds?: ReadonlyArray<number>,
   ): ReadonlyArray<number>
-  function nvgTextMetrics(ctx: NVGContextWrapper): [number, number, number]
+  function nvgTextMetrics(ctx: NVGContextWrapper): LuaMultiReturn<[number, number, number]>
 }

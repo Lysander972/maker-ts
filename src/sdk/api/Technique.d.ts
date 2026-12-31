@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type PassLightingMode = number
   const LIGHTING_UNLIT: PassLightingMode
   const LIGHTING_PERVERTEX: PassLightingMode

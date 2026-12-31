@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type BiquadType = number
   const BIQUAD_LOWPASS: BiquadType
   const BIQUAD_HIGHPASS: BiquadType

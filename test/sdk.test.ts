@@ -1,7 +1,9 @@
+import { MakerInitializer } from '../bin/maker/initialize.ts'
+import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { staticOop } from 'static-oop-for-aot'
 import { ESLint, Linter } from 'eslint'
 import { runJscpd } from 'jscpd'
-import { findPackageJSON } from 'node:module'
+import { createRequire, findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { services as serviceTable, serviceInput, serviceMessage } from '../bin/maker/services.ts'
 import { MakerOptions } from '../bin/maker/options.ts'
@@ -74,10 +76,10 @@ const moduleSource = ts.createSourceFile(
   true,
 )
 const chunks = sources.map((source) => 'src/sdk/facts/' + source.slice(9, -6) + '.ts')
-const facts = (await import('../src/sdk/maker-facts.ts')).MakerFacts.data
+const facts = MakerFacts.data
 const declaration = await new TypeScriptDeclarationSerializer().serialize(facts)
-const dts = '.maker/types/maker-sdk.d.ts'
-const files = await new ProjectScaffolder().create(facts)
+const dts = 'src/sdk/maker-sdk.d.ts'
+const files = new ProjectScaffolder().create()
 
 test('facts are a typed static literal matching the complete SDK and lock', () => {
   assert.deepEqual(
@@ -202,7 +204,7 @@ test('source locations and every declaration, receiver and overload agree with t
     if (!path.startsWith('api/')) continue
     const mod = ts.createSourceFile(
       path,
-      files.get('.maker/types/' + path)!,
+      SdkSource.read('src/sdk/' + path),
       ts.ScriptTarget.Latest,
       true,
     )
@@ -218,7 +220,19 @@ test('source locations and every declaration, receiver and overload agree with t
         ts.isModuleBlock(namespace.body),
     )
     assert.equal(namespace.name.text, 'maker')
-    blocks.push(...namespace.body.statements.map((x) => x.getFullText()))
+    const imports = namespace.body.statements.filter(ts.isImportDeclaration)
+    const content = namespace.body.statements.filter(
+      (statement) => !ts.isImportDeclaration(statement),
+    )
+    assert.equal(
+      imports.length,
+      content.some((statement) => statement.getText().includes('Option<')) ? 1 : 0,
+    )
+    if (imports.length === 1) {
+      assert.equal(namespace.body.statements[0], imports[0])
+      assert.equal(imports[0]!.getText(), "import type { Option } from 'static-oop-for-aot'")
+    }
+    blocks.push(...content.map((x) => x.getFullText()))
   }
   const ast = ts.createSourceFile(dts, blocks.join('\n'), ts.ScriptTarget.Latest, true)
   assert.deepEqual(
@@ -268,10 +282,8 @@ test('source locations and every declaration, receiver and overload agree with t
  */
 test('游戏保留 SDK 原始说明和运算符签名，省去重复 API 手册', () => {
   assert.ok(!files.has('docs/maker-api.md'))
-  assert.ok(
-    files.get('.maker/sdk/src/sdk/facts/Achievement.ts')!.includes('控制宿主原生成就解锁提示。'),
-  )
-  const types = files.get('.maker/types/maker-operators.d.ts')!
+  assert.ok(SdkSource.read('src/sdk/facts/Achievement.ts').includes('控制宿主原生成就解锁提示。'))
+  const types = SdkSource.read('src/sdk/maker-operators.d.ts')
   assert.equal(types, SdkSource.read('src/sdk/maker-operators.d.ts'))
   const ast = ts.createSourceFile('maker-operators.d.ts', types, ts.ScriptTarget.Latest, true)
   const operators = ast.statements[1]
@@ -303,12 +315,6 @@ test('游戏保留 SDK 原始说明和运算符签名，省去重复 API 手册'
  * @need verification: verification-game-jscpd
  */
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
-  const allowed = [
-    'src/sdk/MakerApiFacts.ts',
-    'src/sdk/maker-facts.ts',
-    ...chunks,
-    'src/sdk/maker-sdk.lock.json',
-  ]
   const templates = [
     '.project/project.json',
     '.maker/schemas/project.schema.json',
@@ -392,25 +398,13 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.maker/examples/store/src/store-state.ts',
     '.maker/examples/store/assets/data/price.txt',
     '.maker/examples/store/assets/data/balance.txt',
-    ...SdkSource.read('templates/game/.maker/types/maker-ui.d.ts')
-      .split('\n')
-      .filter((line) => line.startsWith('/// <reference'))
-      .map((line) => '.maker/types/' + line.split('"')[1]!.slice(2)),
   ]
   const expected = [
     'config/AssetOptions.d.ts',
     'tsconfig.node.json',
     '.githooks/check-index.ts',
     'GLOSSARY.toml',
-    dts,
-    ...[
-      ...new Set(facts.entries.map((e) => '.maker/types/api/' + e.source.slice(9, -6) + '.d.ts')),
-    ],
-    '.maker/types/api/globals.d.ts',
-    '.maker/types/maker-operators.d.ts',
-    '.maker/types/maker-ui.d.ts',
     ...templates,
-    ...allowed.map((p) => '.maker/sdk/' + p),
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
   assert.equal(
@@ -479,14 +473,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'UI.SetRoot',
   ])
     assert.ok(guide.includes(step), step)
-  assert.equal(
-    files.get('.maker/types/maker-ui.d.ts')!,
-    SdkSource.read('templates/game/.maker/types/maker-ui.d.ts'),
-  )
   for (const path of templates)
     assert.equal(files.get(path)!, SdkSource.read('templates/game/' + path), path)
-  for (const path of allowed)
-    assert.equal(files.get('.maker/sdk/' + path)!, SdkSource.read(path), path)
   for (const path of templates.filter((p) => p.endsWith('/SKILL.md'))) {
     const [start, front, body] = files.get(path)!.split('---')
     assert.equal(start, '')
@@ -517,7 +505,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(config.compilerOptions.strict, true)
   assert.equal(config.compilerOptions.rootDir, './src')
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)
-  assert.deepEqual(config.compilerOptions.types, [])
+  assert.deepEqual(config.compilerOptions.types, ['maker-ts'])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'])
   assert.deepEqual(Object.keys(manifest.scripts).sort(), [
     'architecture',
@@ -536,7 +524,6 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'requirements:build',
     'requirements:check',
     'submit',
-    'sync-sdk',
     'test',
     'typecheck',
     'verify',
@@ -679,7 +666,7 @@ test('initialize does not restore removed jscpd scripts or config', (t) => {
 test('game skills resolve their references and use the TS workspace for each workflow', () => {
   const tasks = {
     'maker-game-change': 'docs/requirements/index.rst',
-    'maker-sdk-lookup': '.maker/types/api/',
+    'maker-sdk-lookup': 'node_modules/maker-ts/src/sdk/api/',
     'taptap-maker-local': 'maker.json',
     'taptap-maker-dev-kit-guide': '.maker/types/',
     'taptap-maker-plugin-lifecycle': 'npm run doctor',
@@ -723,6 +710,17 @@ test('game skills resolve their references and use the TS workspace for each wor
     ])
       assert.ok(!text.includes(legacy), path + ' -> ' + legacy)
   }
+})
+
+/**
+ * @need verification: verification-maker-workspace-commands
+ */
+test('Maker MCP 产物直接导出操作，无需整包工厂与运行时注入', () => {
+  const upstream: Pick<ReturnType<typeof makerLibrary>, 'parseArgs' | 'version'> = createRequire(
+    import.meta.url,
+  )('../templates/game/.maker/vendor/maker.bundle')
+  assert.equal(upstream.version, '1.0.1')
+  assert.deepEqual(upstream.parseArgs(['apps']).command, ['apps'])
 })
 
 /**
@@ -2209,11 +2207,60 @@ test('Maker UI declarations type-check nested static TSX authoring and recursive
       ? jsx
       : getSourceFile(file, languageVersion, onError, shouldCreateNewSourceFile)
   const program = ts.createProgram(
-    [jsxPath, resolve('templates/game/.maker/types/maker-ui.d.ts')],
+    [jsxPath, resolve('src/sdk/maker-ui.d.ts')],
     { jsx: ts.JsxEmit.Preserve, strict: true, noEmit: true },
     host,
   )
   assert.deepEqual(ts.getPreEmitDiagnostics(program), [])
+})
+
+/**
+ * @need verification: ver-maker-takeover
+ */
+test('init reuses original bindings and cleans local and hosted workspaces', async (t) => {
+  const original = process.cwd()
+  for (const cloud of [false, true]) {
+    const root = AuthorWorkspace.create(t, 'original-maker-')
+    const binding = '{"project_id":"existing"}'
+    mkdirSync(join(root, '.maker-mcp'))
+    writeFileSync(join(root, '.maker-mcp/config.json'), binding)
+    mkdirSync(join(root, 'engine-docs'))
+    mkdirSync(join(root, 'tools'))
+    writeFileSync(join(root, 'tools/user.txt'), 'preserved')
+    mkdirSync(join(root, '.agents/skills/old-maker'), { recursive: true })
+    writeFileSync(
+      join(root, '.agents/skills/old-maker/SKILL.md'),
+      'Use maker_build_current_directory',
+    )
+    writeFileSync(join(root, '.gitignore'), '.maker-mcp/\n/user-cache/\n')
+    writeFileSync(
+      join(root, 'AGENTS.md'),
+      'User guide\n<!-- >>> TapTap Maker managed AGENTS policy version=1 >>> -->\nOld guide\n<!-- <<< TapTap Maker managed AGENTS policy <<< -->\n',
+    )
+    const init = new MakerInitializer(
+      async () => assert.fail('已有绑定不发起远端请求'),
+      () => cloud,
+    )
+    process.chdir(root)
+    try {
+      assert.equal(await init.run([]), 0)
+      const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8')
+      assert.ok(guide.includes('User guide') && guide.includes('maker-ts:begin'))
+      assert.ok(!guide.includes('Old guide'))
+      assert.equal(await init.run([]), 0)
+      assert.equal(readFileSync(join(root, 'AGENTS.md'), 'utf8'), guide)
+      assert.equal(readFileSync(join(root, '.maker-mcp/config.json'), 'utf8'), binding)
+      assert.equal(existsSync(join(root, 'engine-docs')), false)
+      assert.equal(existsSync(join(root, '.agents/skills/old-maker')), false)
+      assert.equal(existsSync(join(root, 'tools/user.txt')), true)
+      assert.ok(readFileSync(join(root, '.gitignore'), 'utf8').includes('!/.maker-mcp/config.json'))
+      assert.equal(existsSync(join(root, 'src/main.ts')), true)
+      if (!cloud)
+        assert.equal(JSON.parse(readFileSync(join(root, 'maker.json'), 'utf8')).appId, 'existing')
+    } finally {
+      process.chdir(original)
+    }
+  }
 })
 
 test('init and sync-sdk reject extra input before writing a project', (t) => {
@@ -2236,22 +2283,13 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
  * @need verification: verification-maker-naming
  * @need verification: verification-scaffold-complete
  */
-test('zero argument init creates one repository, checks game sources and regenerates from the migrated SDK', (t) => {
+test('zero argument init creates one repository, checks game sources and uses the installed SDK', (t) => {
   const cwd = AuthorWorkspace.create(t, 'sdk-game-')
   const run = (program: string, ...args: string[]) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
   run(process.execPath, resolve('bin/maker-ts.ts'), 'init')
   for (const [path, content] of files) assert.equal(SdkSource.read(join(cwd, path)), content, path)
-  assert.deepEqual(
-    readdirSync(join(cwd, '.maker/sdk'), { recursive: true, withFileTypes: true })
-      .filter((e) => e.isFile())
-      .map((e) => join(e.parentPath, e.name))
-      .sort(),
-    [...files.keys()]
-      .filter((path) => path.startsWith('.maker/sdk/'))
-      .map((p) => join(cwd, p))
-      .sort(),
-  )
+  assert.equal(existsSync(join(cwd, '.maker/sdk')), false)
   assert.equal(run('git', 'config', 'core.hooksPath'), '.githooks')
   assert.equal(existsSync(join(cwd, 'build-artifacts')), false)
   const graphOutput = join(cwd, '_build/requirements/local/graph/output')
@@ -2341,15 +2379,8 @@ test('zero argument init creates one repository, checks game sources and regener
     "import {Vector3, type Node} from 'maker'\nexport function move(n:Node){n.SetPosition(Vector3(1,2,3))}\nexport function camera(n:Node):import('maker').Camera{return n.GetComponent('Camera')}\n// @ts-expect-error Vector3 arguments are numbers\nVector3('x',2,3)\n",
   )
   run(process.execPath, resolve('node_modules/typescript/bin/tsc'))
-  const generated = [dts, '.maker/types/maker-operators.d.ts']
-  for (const path of generated) writeFileSync(join(cwd, path), '')
-  assert.ok(run('git', 'diff', '--name-only', '--', '.maker/types', 'docs').includes(dts))
-  run(process.execPath, resolve('bin/maker-ts.ts'), 'sync-sdk')
-  assert.ok(!existsSync(join(cwd, 'docs/maker-api.md')))
-  for (const path of generated)
-    assert.equal(SdkSource.read(join(cwd, path)), files.get(path)!, path)
-  run('git', 'diff', '--exit-code', '--', '.maker/types', 'docs')
-  assert.deepEqual(readdirSync(join(cwd, '.maker/sdk')).sort(), ['src'])
+  assert.equal(existsSync(join(cwd, '.maker/types/maker-sdk.d.ts')), false)
+  assert.equal(existsSync(join(cwd, '.maker/sdk')), false)
 })
 
 /**

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ToolTip extends Omit<UIElement, 'delay' | 'SetDelay' | 'GetDelay'> {
     delay: number
     SetDelay(delay: number): undefined

@@ -29,11 +29,6 @@ const patches: [string, string, string][] = [
   // 去掉独立应用启动、信号处理和默认 stdio 服务。
   ['installCrashLogging();async function main()', 'function installCrashLogging()', ''],
 
-  [
-    "import { createRequire } from 'node:module';",
-    'var __create=',
-    'const __MAKER_BUNDLE_URL__ = require("node:url").pathToFileURL(__filename).href;',
-  ],
   // 保留官方身份交换、创建/选择和拉取。避免安装开发环境或写入 IDE。
   [
     ',skipMcpInstall=booleanOption(parsed,"skip_mcp_install");emit(ctx,"init_start"',
@@ -821,23 +816,11 @@ const result = await build({
   write: false,
   platform: 'node',
   target: 'node24',
-  format: 'cjs',
-  banner: { js: 'exports.create = function (makerLibraryRuntime) { const module = {exports: {}};' },
-  footer: { js: 'return module.exports; };' },
-  plugins: [
-    {
-      name: 'maker-library-runtime',
-      setup(builder) {
-        builder.onResolve({ filter: /^static-oop-for-aot$/ }, () => ({
-          path: 'static-oop-for-aot',
-          namespace: 'maker-library-runtime',
-        }))
-        builder.onLoad({ filter: /.*/, namespace: 'maker-library-runtime' }, () => ({
-          contents: 'module.exports = makerLibraryRuntime',
-        }))
-      },
-    },
-  ],
+  format: 'esm',
+  external: ['static-oop-for-aot'],
+  banner: {
+    js: 'import { createRequire as createMakerRequire } from "node:module"; const require = createMakerRequire(import.meta.url);',
+  },
   bundle: true,
   minify: true,
   legalComments: 'eof',

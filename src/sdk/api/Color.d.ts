@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Color {
     // @operator eq(Color): boolean
     // @operator mul(number): Color

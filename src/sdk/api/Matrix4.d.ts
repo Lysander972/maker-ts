@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Matrix4 {
     // @operator eq(Matrix4): boolean
     // @operator mul(Vector3): Vector3

@@ -101,6 +101,10 @@ export class Option<T> {
   ): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
     const checker: ts.TypeChecker = program.getTypeChecker()
+    const optionToResult: ReadonlySet<ts.Declaration> = GameLibraries.optionToResult(
+      checker,
+      scripts,
+    )
     const report = (site: ts.Node, name: string): void => {
       errors.push({
         category: ts.DiagnosticCategory.Error,
@@ -116,7 +120,8 @@ export class Option<T> {
       if (ts.isImportDeclaration(node) && GameLibraries.runtime(node.moduleSpecifier))
         GameLibraries.checkImport(node, report)
       if (ts.isExportDeclaration(node) && !node.isTypeOnly) GameLibraries.checkExport(node, report)
-      if (ts.isPropertyAccessExpression(node)) GameLibraries.checkAccess(checker, node, report)
+      if (ts.isPropertyAccessExpression(node))
+        GameLibraries.checkAccess(checker, node, optionToResult, report)
       ts.forEachChild(node, visit)
     }
     for (const source of scripts) {
@@ -177,23 +182,56 @@ export class Option<T> {
     }
   }
 
+  private static optionToResult(
+    checker: ts.TypeChecker,
+    scripts: readonly ts.SourceFile[],
+  ): ReadonlySet<ts.Declaration> {
+    for (const script of scripts) {
+      for (const statement of script.statements) {
+        if (!ts.isImportDeclaration(statement) || !GameLibraries.runtime(statement.moduleSpecifier))
+          continue
+        const moduleSymbol: Option<ts.Symbol> = Option.fromUndefined(
+          checker.getSymbolAtLocation(statement.moduleSpecifier),
+        )
+        if (moduleSymbol.isNone()) continue
+        const exported: Option<ts.Symbol> = Option.fromUndefined(
+          checker
+            .getExportsOfModule(moduleSymbol.value)
+            .find((symbol: ts.Symbol): boolean => symbol.name === 'Option'),
+        )
+        if (exported.isNone()) continue
+        const option: ts.Symbol = checker.getAliasedSymbol(exported.value)
+        const member: Option<ts.Symbol> = Option.fromUndefined(
+          checker.getPropertyOfType(checker.getDeclaredTypeOfSymbol(option), 'toResult'),
+        )
+        if (member.isNone()) continue
+        const declarations: Option<readonly ts.Declaration[]> = Option.fromUndefined(
+          member.value.getDeclarations(),
+        )
+        if (declarations.isSome()) return new Set(declarations.value)
+      }
+    }
+    return new Set()
+  }
+
   private static checkAccess(
     checker: ts.TypeChecker,
     node: ts.PropertyAccessExpression,
+    optionToResult: ReadonlySet<ts.Declaration>,
     report: (site: ts.Node, name: string) => void,
   ): void {
     if (node.name.text === 'Option' || node.name.text === 'CheckedException') return
     if (node.name.text === 'toResult') {
-      const method: Option<ts.Declaration> = Option.fromUndefined(
-        checker.getSymbolAtLocation(node.name),
-      ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
-        Option.fromUndefined(symbol.valueDeclaration),
-      )
+      const method: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(node.name))
       if (
         method.isSome() &&
-        method.value
-          .getSourceFile()
-          .fileName.endsWith('/@bloodyowl/boxed/dist/src/OptionResult.d.ts')
+        Option.fromUndefined(method.value.getDeclarations()).mapOr(
+          false,
+          (declarations: readonly ts.Declaration[]): boolean =>
+            declarations.some((declaration: ts.Declaration): boolean =>
+              optionToResult.has(declaration),
+            ),
+        )
       )
         report(node.name, 'Option.toResult')
     }
@@ -228,7 +266,7 @@ export class Option<T> {
       for (const item of ts.preProcessFile(source).importedFiles) imports.add(item.fileName)
     }
     for (const [name, code] of GameLibraries.sources) {
-      if (!imports.has(name)) continue
+      if (!imports.has(name) && !imports.has('maker') && !imports.has('maker/ui')) continue
       const path: string = GameLibraries.path(project, name)
       if (existsSync(path)) throw new OutputConflict(path, '游戏源码与运行库重名 ' + name)
       project.virtualSources.set(

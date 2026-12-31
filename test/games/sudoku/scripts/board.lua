@@ -1,3 +1,4 @@
+local ____makerStack = require("__maker_stack"); ____makerStack.register("board.lua", {[13]="src/board.ts:1:1",[14]="src/board.ts:1:10",[15]="src/board.ts:1:28",[16]="src/board.ts:3:1",[17]="src/board.ts:3:1",[18]="src/board.ts:3:21",[19]="src/board.ts:6:3",[20]="src/board.ts:7:5",[21]="src/board.ts:8:5",[22]="src/board.ts:6:3",[23]="src/board.ts:11:3",[24]="src/board.ts:12:5",[25]="src/board.ts:11:3",[30]="src/board.ts:21:1",[31]="src/board.ts:21:14",[32]="src/board.ts:21:1",[33]="src/board.ts:28:3",[34]="src/board.ts:22:3",[35]="src/board.ts:24:3",[36]="src/board.ts:25:3",[37]="src/board.ts:26:3",[38]="src/board.ts:27:3",[40]="src/board.ts:29:14",[41]="src/board.ts:29:29",[42]="src/board.ts:29:42",[43]="src/board.ts:29:42",[44]="src/board.ts:29:37",[47]="src/board.ts:28:3",[48]="src/board.ts:31:3",[49]="src/board.ts:32:5",[50]="src/board.ts:31:3",[51]="src/board.ts:34:3",[52]="src/board.ts:35:5",[53]="src/board.ts:35:28",[54]="src/board.ts:35:47",[56]="src/board.ts:34:3",[57]="src/board.ts:37:3",[58]="src/board.ts:38:5",[59]="src/board.ts:37:3",[60]="src/board.ts:40:3",[61]="src/board.ts:41:5",[62]="src/board.ts:40:3",[63]="src/board.ts:43:3",[64]="src/board.ts:44:9",[65]="src/board.ts:44:20",[67]="src/board.ts:45:5",[68]="src/board.ts:46:5",[69]="src/board.ts:43:3",[70]="src/board.ts:48:3",[71]="src/board.ts:49:11",[72]="src/board.ts:50:5",[73]="src/board.ts:48:3",[74]="src/board.ts:58:3",[76]="src/board.ts:59:14",[77]="src/board.ts:59:29",[78]="src/board.ts:60:11",[79]="src/board.ts:60:71",[80]="src/board.ts:60:77",[84]="src/board.ts:59:37",[87]="src/board.ts:58:3",[88]="src/board.ts:63:3",[89]="src/board.ts:64:9",[90]="src/board.ts:64:49",[92]="src/board.ts:65:11",[93]="src/board.ts:65:56",[94]="src/board.ts:65:59",[98]="src/board.ts:69:11",[99]="src/board.ts:70:9",[100]="src/board.ts:71:9",[102]="src/board.ts:73:9",[107]="src/board.ts:67:11",[108]="src/board.ts:67:27",[115]="src/board.ts:66:5",[118]="src/board.ts:76:5",[119]="src/board.ts:77:5",[120]="src/board.ts:78:5",[121]="src/board.ts:63:3",[122]="src/board.ts:80:3",[123]="src/board.ts:81:11",[124]="src/board.ts:82:11",[125]="src/board.ts:83:9",[126]="src/board.ts:83:45",[128]="src/board.ts:80:3",[129]="src/board.ts:85:3",[130]="src/board.ts:86:9",[131]="src/board.ts:86:30",[133]="src/board.ts:87:9",[134]="src/board.ts:87:46",[136]="src/board.ts:88:9",[137]="src/board.ts:88:23",[139]="src/board.ts:89:5",[140]="src/board.ts:85:3"}); return ____makerStack.run(function()
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -6,15 +7,12 @@ local __TS__StringCharAt = ____lualib.__TS__StringCharAt
 local __TS__Number = ____lualib.__TS__Number
 local __TS__ArrayFilter = ____lualib.__TS__ArrayFilter
 local __TS__New = ____lualib.__TS__New
-local __TS__Decorate = ____lualib.__TS__Decorate
 local __TS__InstanceOf = ____lualib.__TS__InstanceOf
 local __TS__ArrayIncludes = ____lualib.__TS__ArrayIncludes
 local ____exports = {}
-local ____boxed = require("__maker_boxed")
-local Option = ____boxed.Option
-local ____checked_2Dexceptions = require("__maker_checked-exceptions")
-local CheckedException = ____checked_2Dexceptions.CheckedException
-local throws = ____checked_2Dexceptions.throws
+local ____static_2Doop_2Dfor_2Daot = require("__maker_static-oop-for-aot")
+local CheckedException = ____static_2Doop_2Dfor_2Daot.CheckedException
+local Option = ____static_2Doop_2Dfor_2Daot.Option
 local DigitConflict = __TS__Class()
 DigitConflict.name = "DigitConflict"
 __TS__ClassExtends(DigitConflict, CheckedException)
@@ -48,7 +46,7 @@ function Board.prototype.____constructor(self)
     end
 end
 function Board.prototype.value(self, i)
-    return __TS__Number(self.digits[i + 1])
+    return ____makerStack.values(__TS__Number(self.digits[i + 1]))
 end
 function Board.prototype.stats(self)
     return "剩余  " .. tostring(#__TS__ArrayFilter(
@@ -73,25 +71,20 @@ function Board.prototype.peer(self, i)
     local s = self.selected
     return i % 9 == s % 9 or math.floor(i / 9) == math.floor(s / 9) or math.floor(i / 27) == math.floor(s / 27) and math.floor(i % 9 / 3) == math.floor(s % 9 / 3)
 end
-Board.prototype.validate = __TS__Decorate(
-    Board,
-    function(self, n)
-        do
-            local i = 0
-            while i < 81 do
-                if i ~= self.selected and self:peer(i) and self:value(i) == n then
-                    error(
-                        __TS__New(DigitConflict, n),
-                        0
-                    )
-                end
-                i = i + 1
+function Board.prototype.validate(self, n)
+    do
+        local i = 0
+        while i < 81 do
+            if i ~= self.selected and self:peer(i) and self:value(i) == n then
+                error(
+                    __TS__New(DigitConflict, n),
+                    0
+                )
             end
+            i = i + 1
         end
-    end,
-    {throws(nil, DigitConflict)},
-    {kind = "method", name = "validate", private = true, static = false}
-)
+    end
+end
 function Board.prototype.enter(self, n)
     if self.done or self:fixed(self.selected) then
         return
@@ -146,3 +139,5 @@ function Board.prototype.color(self, i)
     return self:fixed(i) and "#e4edf8" or "#ffffff"
 end
 return ____exports
+
+end)

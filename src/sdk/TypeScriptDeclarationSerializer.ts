@@ -38,7 +38,7 @@ export class TypeScriptDeclarationSerializer {
       files.set(
         path,
         await prettier.format(
-          "/** @noSelf */\ndeclare module 'maker' {\n" +
+          "/** @noSelf */\ndeclare module 'maker/internal' {\n" +
             lines
               .join('\n')
               .replaceAll('declare function ', 'function ')
@@ -48,7 +48,7 @@ export class TypeScriptDeclarationSerializer {
         ),
       )
     }
-    files.set('maker-sdk.d.ts', index.join('\n') + "\nexport * from 'maker'\n")
+    files.set('raw.d.ts', index.join('\n') + "\ndeclare module 'maker/internal' { type LuaMultiReturn<T extends unknown[]> = T & { readonly __tstlMultiReturn: true } }\n")
     return files
   }
   private renderSource(
@@ -60,9 +60,9 @@ export class TypeScriptDeclarationSerializer {
       if (e.kind === MakerApiKind.Alias) {
         const alias: string =
           e.annotations.length > 0
-            ? e.annotations
-                .map((line: string): string => this.typeScriptType(this.annotationType(line)))
-                .join(' | ')
+            ? this.typeScriptType(
+                e.annotations.map((line: string): string => this.annotationType(line)).join(' | '),
+              )
             : this.typeScriptType(e.declaration.slice(e.name.length).trim())
         lines.push(`type ${e.name} = ${alias};`)
       }
@@ -187,7 +187,7 @@ export class TypeScriptDeclarationSerializer {
     if (annotation.startsWith('fun(') && !e.name.endsWith('?') && !annotation.endsWith('?'))
       return e.name + this.functionType(annotation, ': ') + ';'
     const name: string = e.name === '[string]' ? '[key:string]' : e.name
-    return `${name}:${this.typeScriptType(annotation)}${name.startsWith('[') ? ' | ((...args: never[]) => unknown)' : ''};`
+    return name + ':' + this.typeScriptType(annotation) + (name.startsWith('[') ? ' | ((...args: never[]) => unknown)' : '') + ';'
   }
   private valueType(e: MakerApiEntry): string {
     const type: string = e.annotations
@@ -236,7 +236,7 @@ export class TypeScriptDeclarationSerializer {
     }
     const result: string =
       returns.length > 1
-        ? '[' + returns.join(',') + ']'
+        ? 'LuaMultiReturn<[' + returns.join(',') + ']>'
         : returns.length === 0
           ? 'void'
           : returns.join('')
@@ -274,14 +274,15 @@ export class TypeScriptDeclarationSerializer {
   private typeScriptType(value: string): string {
     const normalized: string = value.trim()
     if (normalized.startsWith('? '))
-      return `${this.typeScriptType(normalized.slice(2))} | undefined`
+      return '(' + this.typeScriptType(normalized.slice(2)) + ') | undefined'
     if (normalized.startsWith('fun(')) return this.functionType(normalized)
+    const members: readonly string[] = this.splitTypes(normalized, '|')
+    if (members.length > 1)
+      return members.map((part:string):string => this.typeScriptType(part)).join(' | ')
     if (normalized.endsWith('?'))
-      return this.typeScriptType(normalized.slice(0, -1)) + ' | undefined'
-    if (normalized.endsWith('|nil'))
-      return '(' + this.typeScriptType(normalized.slice(0, -4)) + ') | undefined'
+      return '(' + this.typeScriptType(normalized.slice(0, -1)) + ') | undefined'
     if (normalized === 'function' || normalized === 'lua_Function')
-      return '(...args: unknown[]) => unknown'
+      return '((...args: unknown[]) => unknown)'
     if (normalized === 'false' || normalized === 'true') return normalized
     if (normalized === 'nil') return 'undefined'
     if (normalized === 'integer' || normalized === 'number') return 'number'
@@ -292,7 +293,6 @@ export class TypeScriptDeclarationSerializer {
       return this.tableType(normalized)
     if (this.types.has(normalized)) return normalized
 
-    if (normalized.includes('|')) return this.unionType(normalized)
     if (normalized.startsWith('"') || normalized.startsWith("'")) return normalized
     if (normalized === 'T') return normalized
     return 'unknown'
@@ -307,7 +307,9 @@ export class TypeScriptDeclarationSerializer {
       this.splitParameters(value.slice(1, -1))
         .map((field: string): string => {
           const colon: number = field.indexOf(':')
-          return field.slice(0, colon) + ': ' + this.typeScriptType(field.slice(colon + 1))
+          const name: string = field.slice(0, colon).trim()
+          const type: string = field.slice(colon + 1)
+          return name + ': ' + this.typeScriptType(type)
         })
         .join(';') +
       '}'
@@ -318,7 +320,7 @@ export class TypeScriptDeclarationSerializer {
     const returns: string[] = this.splitParameters(this.annotationType(value.slice(1))).map(
       (part: string): string => this.typeScriptType(part),
     )
-    return returns.length > 1 ? '[' + returns.join(',') + ']' : returns.join('')
+    return returns.length > 1 ? 'LuaMultiReturn<[' + returns.join(',') + ']>' : returns.join('')
   }
   private functionType(value: string, separator: string = ' => '): string {
     const open: number = value.indexOf('(')
@@ -326,9 +328,9 @@ export class TypeScriptDeclarationSerializer {
     const parameters: string = this.parameterTypes(value.slice(open + 1, close))
     const returnAnnotation: string = value.slice(close + 1).trim()
     const result: string = this.callbackResult(returnAnnotation)
-    const suffix: string =
-      returnAnnotation === '?' || returnAnnotation === '|nil' ? ' | undefined' : ''
-    if (suffix !== '') return '(( ' + parameters + ' ) => ' + result + ')' + suffix
+    if (returnAnnotation.startsWith('|')) return '((' + parameters + ') => void) | ' + this.typeScriptType(returnAnnotation.slice(1))
+    if (returnAnnotation === '?')
+      return `((${parameters}) => ${result}) | undefined`
     return `(${parameters})${separator}${result}`
   }
 
@@ -350,25 +352,31 @@ export class TypeScriptDeclarationSerializer {
   }
 
   private splitParameters(value: string): readonly string[] {
+    return this.splitTypes(value, ',')
+  }
+
+  private splitTypes(value: string, separator: string): readonly string[] {
     const parameters: string[] = []
+    let quote: string = ''
     let start: number = 0
     let depth: number = 0
     for (const [index, character] of value.split('').entries()) {
-      if (character === '(' || character === '{' || character === '<') depth += 1
-      if (character === ')' || character === '}' || character === '>') depth -= 1
-      if (character === ',' && depth === 0) {
+      if (quote !== '') {
+        if (character === quote) quote = ''
+        continue
+      }
+      if (character === '"' || character === "'") quote = character
+      if (character === '(' || character === '{' || character === '<' || character === '[')
+        depth += 1
+      if (character === ')' || character === '}' || character === '>' || character === ']')
+        depth -= 1
+      if (character === separator && depth === 0) {
         parameters.push(value.slice(start, index).trim())
         start = index + 1
       }
     }
     parameters.push(value.slice(start).trim())
     return parameters
-  }
-
-  private unionType(value: string): string {
-    const types: string[] = []
-    for (const member of value.split('|')) types.push(this.typeScriptType(member.trim()))
-    return types.join(' | ')
   }
 
   private closingParenthesis(value: string, open: number): number {

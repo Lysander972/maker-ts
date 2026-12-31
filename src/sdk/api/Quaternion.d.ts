@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Quaternion {
     // @operator eq(Quaternion): boolean
     // @operator add(Quaternion): Quaternion

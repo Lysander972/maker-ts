@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type PrimitiveType = number
   const TRIANGLE_LIST: PrimitiveType
   const LINE_LIST: PrimitiveType

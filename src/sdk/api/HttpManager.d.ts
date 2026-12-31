@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface HttpManager extends Omit<
     Object,
     'activeRequestCount' | 'Create' | 'CancelAllRequests' | 'GetActiveRequestCount'

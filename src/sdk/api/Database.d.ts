@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type DBAPI = number
   const DBAPI_SQLITE: DBAPI
   const DBAPI_ODBC: DBAPI

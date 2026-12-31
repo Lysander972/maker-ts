@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type KawaiiPhysicsBoneForwardAxis = number
   const KAWAII_PHYSICS_BONE_FORWARD_X_POSITIVE: KawaiiPhysicsBoneForwardAxis
   const KAWAII_PHYSICS_BONE_FORWARD_X_NEGATIVE: KawaiiPhysicsBoneForwardAxis

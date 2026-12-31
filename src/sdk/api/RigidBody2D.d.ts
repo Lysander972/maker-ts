@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type BodyType2D = number
   const BT_STATIC: BodyType2D
   const BT_KINEMATIC: BodyType2D

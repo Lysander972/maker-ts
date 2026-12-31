@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface EnvironmentBakeCache {
     gpuBakeEnabled: boolean
     SetGPUBakeEnabled(enabled: boolean): undefined

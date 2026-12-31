@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Serializer {
     Write(buffer: VectorBuffer): number
     WriteInt(value: number): boolean

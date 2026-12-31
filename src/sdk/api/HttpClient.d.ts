@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type HttpMethod = number
   const HTTP_GET: HttpMethod
   const HTTP_POST: HttpMethod

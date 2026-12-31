@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface CollisionBox2D extends Omit<
     CollisionShape2D,
     | 'size'

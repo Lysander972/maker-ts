@@ -4,7 +4,6 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { AuthorWorkspace } from './author-workspace.ts'
-import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 
 /**
@@ -41,7 +40,7 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
     assert.equal(hidden.status, 2, hidden.stderr)
   }
   execFileSync(binary, ['sync-sdk'], { cwd, windowsHide: true })
-  const files = await new ProjectScaffolder().create(MakerFacts.data)
+  const files = new ProjectScaffolder().create()
   for (const [name, content] of files)
     assert.equal(readFileSync(join(cwd, name), 'utf8'), content, name)
   writeFileSync(

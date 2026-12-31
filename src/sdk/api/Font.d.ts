@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type FontType = number
   const FONT_NONE: FontType
   const FONT_FREETYPE: FontType

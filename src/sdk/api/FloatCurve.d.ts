@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type FloatCurveInterpolation = number
   const FLOAT_CURVE_CONSTANT: FloatCurveInterpolation
   const FLOAT_CURVE_LINEAR: FloatCurveInterpolation

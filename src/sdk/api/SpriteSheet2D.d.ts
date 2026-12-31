@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface SpriteSheet2D extends Omit<
     Resource,
     'texture' | 'SetTexture' | 'GetTexture' | 'GetSprite' | 'DefineSprite'

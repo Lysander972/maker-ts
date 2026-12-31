@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ModelMorph {
     name: string
     nameHash: StringHash | string

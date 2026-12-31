@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   const CollisionLayerNone: number
   const CollisionLayerStatic: number
   const CollisionLayerUnused: number

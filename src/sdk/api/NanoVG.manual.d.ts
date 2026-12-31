@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface NVGContextWrapper extends Omit<Object, never> {}
   const NVGContextWrapper: {}
   type NVGcontext = NVGContextWrapper

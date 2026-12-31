@@ -1,2 +1,2 @@
 /** @noSelf */
-declare module 'maker' {}
+declare module 'maker/internal' {}

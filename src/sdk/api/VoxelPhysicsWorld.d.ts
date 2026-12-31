@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VoxelShadowVolumeQuery = number
   const VOXEL_SHADOW_QUERY_ACCURATE: VoxelShadowVolumeQuery
   const VOXEL_SHADOW_QUERY_SPARSE: VoxelShadowVolumeQuery

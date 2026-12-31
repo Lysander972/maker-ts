@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type NavmeshPartitionType = number
   const NAVMESH_PARTITION_WATERSHED: NavmeshPartitionType
   const NAVMESH_PARTITION_MONOTONE: NavmeshPartitionType

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Texture2DArray extends Omit<
     Texture,
     | 'layers'

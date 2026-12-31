@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type ConstraintType = number
   const CONSTRAINT_POINT: ConstraintType
   const CONSTRAINT_HINGE: ConstraintType

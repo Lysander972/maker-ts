@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type DOFQuality = number
   const DOF_QUALITY_LOW: DOFQuality
   const DOF_QUALITY_MEDIUM: DOFQuality

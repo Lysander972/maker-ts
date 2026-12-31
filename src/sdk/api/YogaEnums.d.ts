@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type YGAlign = number
   const YGAlignAuto: YGAlign
   const YGAlignFlexStart: YGAlign

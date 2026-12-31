@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type WaterQueryStatus = number
   const WATER_NO_DOMAIN: WaterQueryStatus
   const WATER_QUERY_UNKNOWN: WaterQueryStatus

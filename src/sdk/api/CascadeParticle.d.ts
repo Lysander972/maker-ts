@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CascadePoolMethod = number
   const CASCADE_POOL_NONE: CascadePoolMethod
   const CASCADE_POOL_AUTO_RELEASE: CascadePoolMethod

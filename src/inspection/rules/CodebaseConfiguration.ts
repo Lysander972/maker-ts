@@ -40,8 +40,7 @@ export class CodebaseConfiguration {
       file.endsWith('.tsx'),
     )
     const sources: string = '**/*.{ts,tsx,mts,cts,js,mjs,cjs,jsx}'
-    const upstreamMaker: string = 'bin/maker/**/*.ts'
-const entries: readonly string[] = [
+    const entries: readonly string[] = [
       'bin/maker-ts.ts',
       'bin/npm-cli.ts',
       'bin/package-npm.ts',
@@ -54,12 +53,12 @@ const entries: readonly string[] = [
     const preset: Linter.Config[] = staticOop({
       ...options,
       files: implementation,
-      ignores: [...pageFiles, ...entries, upstreamMaker],
+      ignores: [...pageFiles, ...entries],
     }).map(
       // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src、bin 与 templates/game/.maker。
       (entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
-          ? { ...entry, files: [sources], ignores: [...entries, upstreamMaker] }
+          ? { ...entry, files: [sources], ignores: [...entries] }
           : entry,
     )
     if (pageFiles.length > 0)

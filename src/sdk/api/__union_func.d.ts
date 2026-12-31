@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type __union_func__type_str__recursive_bool_opt__ret_ComponentT_AimOffset = (
     type: 'AimOffset',
     recursive?: boolean,

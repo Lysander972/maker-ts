@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type SceneSyncMode = number
   const SCENE_SYNC_DEFAULT: SceneSyncMode
   const SCENE_SYNC_SERVER_REPLICATED: SceneSyncMode

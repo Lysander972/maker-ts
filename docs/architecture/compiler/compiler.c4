@@ -8,7 +8,9 @@ model {
           'src/compiler/LuaClassRanges.ts',
           'src/compiler/LuaDirectCalls.ts',
           'src/compiler/LuaDispatch.ts',
-          'src/compiler/ReceiverFlow.ts'
+          'src/compiler/ReceiverFlow.ts',
+          'src/compiler/LuaSdk.ts',
+          'src/compiler/LuaStack.ts'
         ]
         sourcePath 'src/compiler'
         files ['src/compiler/**/*.ts']

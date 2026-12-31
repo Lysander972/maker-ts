@@ -8,6 +8,8 @@ import { AuthorProject, type TypeCheck } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { GameLibraries } from './GameLibraries.ts'
 import { LuaProject } from './LuaProject.ts'
+import { LuaSdk } from './LuaSdk.ts'
+import { LuaStack } from './LuaStack.ts'
 import { LuaRuntime } from './LuaRuntime.ts'
 import {
   getEmitPath,
@@ -75,7 +77,7 @@ export class TypeScriptToLuaCompiler {
       luaTarget: LuaTarget.Lua54,
       jsx: ts.JsxEmit.React,
       jsxFactory: 'MakerUI',
-      noResolvePaths: ['urhox-libs/UI', 'urhox-libs/UI/Core/UILoader'],
+      noResolvePaths: ['urhox-libs/UI', 'urhox-libs/UI/Core/UILoader', LuaStack.module],
       sourceMap: true,
       inlineSourceMap: false,
       sourceRoot: '',
@@ -95,7 +97,12 @@ export class TypeScriptToLuaCompiler {
           ...inputs,
           ...project.inputs(true),
           ...project.virtualSources.keys(),
-          ...ts.sys.readDirectory(resolve(project.base, '.maker/types'), ['.d.ts']),
+          ...ts.sys
+            .readDirectory(resolve(project.base, '.maker/types'), ['.d.ts'])
+            .filter(
+              (path: string): boolean =>
+                path.endsWith('maker-resources.d.ts') || path.endsWith('maker-page-nodes.d.ts'),
+            ),
         ]),
       ],
       options,
@@ -152,13 +159,19 @@ export class TypeScriptToLuaCompiler {
     project: AuthorProject,
     resources: StaticResources,
     runtime: LuaRuntime,
+    stack: LuaStack,
   ): Plugin[] {
-    const annotations: LuaAnnotations = new LuaAnnotations(compilation.program.getTypeChecker())
+    const annotations: LuaAnnotations = new LuaAnnotations(
+      compilation.program.getTypeChecker(),
+      true,
+    )
     const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
       { printer: annotations.printer, visitors: annotations.visitors },
       { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
+      { visitors: new LuaSdk().visitors },
       { beforeEmit: runtime.beforeEmit },
+      { visitors: stack.visitors, beforeEmit: stack.beforeEmit },
     ]
   }
 
@@ -172,19 +185,27 @@ export class TypeScriptToLuaCompiler {
     const sourceMaps: Map<string, string> = new Map()
     const independent: ts.Diagnostic[] = []
     const runtime: LuaRuntime = new LuaRuntime(project.scripts)
+    const stack: LuaStack = new LuaStack(project.base, project.scripts)
     const result: EmitResult =
       errors.length > 0
         ? { emitSkipped: true, diagnostics: errors }
         : this.transpiler.emit({
             program,
             sourceFiles: scripts,
-            plugins: TypeScriptToLuaCompiler.plugins(compilation, project, resources, runtime),
+            plugins: TypeScriptToLuaCompiler.plugins(
+              compilation,
+              project,
+              resources,
+              runtime,
+              stack,
+            ),
             writeFile: (...args: Parameters<ts.WriteFileCallback>): void => {
               const path: string = args[0]
               const contents: string = args[1]
               const sources: Option<readonly ts.SourceFile[]> = Option.fromUndefined(args[4])
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
-              const library: boolean = sources.isNone() && path === runtime.path
+              const library: boolean =
+                sources.isNone() && (path === runtime.path || path === stack.path)
               if (
                 !library &&
                 !sources.mapOr(false, (items: readonly ts.SourceFile[]): boolean =>

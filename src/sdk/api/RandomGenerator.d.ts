@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface RandomGenerator {
     SetSeed(seed: number): undefined
     GetState(): number

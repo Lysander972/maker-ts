@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type AutoRemoveMode = number
   const REMOVE_DISABLED: AutoRemoveMode
   const REMOVE_COMPONENT: AutoRemoveMode

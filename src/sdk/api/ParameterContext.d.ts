@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type AnimParamType = number
   const ANIM_PARAM_FLOAT: AnimParamType
   const ANIM_PARAM_INT: AnimParamType

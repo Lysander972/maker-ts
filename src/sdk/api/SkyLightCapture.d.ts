@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type SkyCaptureUpdateMode = number
   const SKY_CAPTURE_MANUAL: SkyCaptureUpdateMode
   const SKY_CAPTURE_ON_CHANGE: SkyCaptureUpdateMode

@@ -1,3 +1,4 @@
+import { ProjectScaffolder } from '../../src/workspace/ProjectScaffolder.ts'
 import { cloudWorkspace, commitWorkspace } from '../cloud.ts'
 import { makerLibrary, type WorkbenchTask, type TaskResult, type PreviewOwner } from './library.ts'
 import { existsSync } from 'node:fs'
@@ -182,7 +183,15 @@ export class MakerCommand {
     const initialization = lib.inspectMakerProjectInitialization(target)
     const appId =
       !cloud && (existsSync('maker.json') || cloudPath) ? MakerProject.boundApp(root) : undefined
+    const residue = ProjectScaffolder.residue(root)
+    const workspace = ProjectScaffolder.isWorkspace(root)
+      ? residue.length > 0
+        ? '仍有残留'
+        : '已接管'
+      : '未接管'
     const summary = [
+      '工作区  ' + workspace,
+      ...residue.map((path) => '原版残留  ' + path),
       'Maker ' + lib.version + '  ' + root,
       cloud
         ? '云端容器  当前项目由宿主管理，云服务使用会话中的 Maker MCP'

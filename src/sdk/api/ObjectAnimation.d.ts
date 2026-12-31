@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type WrapMode = number
   const WM_LOOP: WrapMode
   const WM_ONCE: WrapMode

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type LoadMode = number
   const LOAD_RESOURCES_ONLY: LoadMode
   const LOAD_SCENE: LoadMode

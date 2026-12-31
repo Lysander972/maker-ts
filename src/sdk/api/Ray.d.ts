@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Ray {
     // @operator eq(Ray): boolean
     origin: Vector3

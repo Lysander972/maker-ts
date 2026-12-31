@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface VoxelRollingContact extends Omit<
     Component,
     | 'volume'

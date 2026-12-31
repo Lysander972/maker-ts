@@ -11,12 +11,8 @@ class ReceiptFields {
     this.values = values
   }
 
-  private value(name: string): Option<NonNullable<z.util.JSONType>> {
-    return Option.fromNullable(this.values.get(name))
-  }
-
   public json(name: string): Option<NonNullable<z.util.JSONType>> {
-    return this.value(name)
+    return Option.fromNullable(this.values.get(name))
   }
 
   public rawText(name: string): string {
@@ -61,16 +57,8 @@ class ReceiptFields {
     )
   }
 
-  public keys(): IterableIterator<string> {
-    return this.values.keys()
-  }
-
-  public entries(): IterableIterator<[string, z.util.JSONType]> {
-    return this.values.entries()
-  }
-
-  public valuesList(): IterableIterator<z.util.JSONType> {
-    return this.values.values()
+  public fields(): ReadonlyMap<string, z.util.JSONType> {
+    return this.values
   }
 }
 
@@ -314,7 +302,10 @@ export class MakerReceipt {
     const id: string = MakerReceipt.firstText(v.text('asset_id'), delivery.text('asset_id'))
     const step: string = v.text('step_id')
     const previews: ReceiptFields = v.object('preview_assets')
-    const views: Set<string> = new Set([...previews.keys(), ...v.object('preview').keys()])
+    const views: Set<string> = new Set([
+      ...previews.fields().keys(),
+      ...v.object('preview').fields().keys(),
+    ])
     return MakerReceipt.lines(
       MakerReceipt.line('模型', id),
       MakerReceipt.task(v),
@@ -530,7 +521,7 @@ export class MakerReceipt {
     const ad: ReceiptFields = config.object('ad')
     advise(config)
     advise(ad)
-    const settings: string[] = [...config.entries()]
+    const settings: string[] = [...config.fields()]
       .filter(
         ([key]) =>
           ![
@@ -558,7 +549,7 @@ export class MakerReceipt {
     return MakerReceipt.lines(
       MakerReceipt.line('广告状态', ad.text('status')),
       MakerReceipt.line('开通地址', ad.text('url')),
-      ...[...ad.entries()]
+      ...[...ad.fields()]
         .filter(([key]) => !['status', 'url', 'warning', 'next_action'].includes(key))
         .map(([key, value]) => MakerReceipt.line(key, MakerOutput.makerText(value))),
       ...settings,
@@ -749,7 +740,7 @@ export class MakerReceipt {
         delivery.object('model'),
         v.object('referenceAudio'),
         ...v.objects('audio_files'),
-        ...[...v.object('preview_assets').valuesList()].map(MakerReceipt.record),
+        ...[...v.object('preview_assets').fields().values()].map(MakerReceipt.record),
       ]
       const error =
         v.matches('success', false) ||

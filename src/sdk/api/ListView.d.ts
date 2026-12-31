@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type HighlightMode = number
   const HM_NEVER: HighlightMode
   const HM_FOCUS: HighlightMode

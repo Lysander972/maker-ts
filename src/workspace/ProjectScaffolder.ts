@@ -1,16 +1,21 @@
 import { resolve } from 'node:path'
-import { existsSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
-import { ApiReference } from '../sdk/ApiReference.ts'
-import type { MakerApiFacts } from '../sdk/MakerApiFacts.ts'
-import { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
+import { existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import ts from 'typescript'
 import { MakerPackage } from '../../bin/package-context.ts'
+
+interface SdkCompilerOptions {
+  readonly types?: readonly string[]
+}
+interface SdkProject {
+  compilerOptions: SdkCompilerOptions
+  include?: readonly string[]
+}
 
 /**
  * @need implementation: impl-scaffold-complete
  */
 interface ProjectScaffolderFiles {
   readonly templates: readonly string[]
-  readonly sdk: readonly string[]
 }
 
 export class ProjectScaffolder {
@@ -20,7 +25,12 @@ export class ProjectScaffolder {
    */
   public static updateGuide(root: string, template: string): void {
     const path: string = resolve(root, 'AGENTS.md')
-    const previous: string = existsSync(path) ? readFileSync(path, 'utf8') : ''
+    const original: string = existsSync(path) ? readFileSync(path, 'utf8') : ''
+    const previous: string = ProjectScaffolder.stripBlock(
+      original,
+      ProjectScaffolder.policyBegin,
+      ProjectScaffolder.policyEnd,
+    )
     const begin: string = '<!-- maker-ts:begin -->'
     const end: string = '<!-- maker-ts:end -->'
     let start: number = -1
@@ -40,7 +50,136 @@ export class ProjectScaffolder {
       start >= 0 && finish >= 0
         ? previous.slice(0, start) + block + previous.slice(finish + end.length)
         : previous + (previous.length === 0 || previous.endsWith('\n') ? '' : '\n') + block + '\n'
-    if (next !== previous) writeFileSync(path, next)
+    if (next !== original) writeFileSync(path, next)
+  }
+
+  private static readonly policyBegin = '<!-- >>> TapTap Maker managed AGENTS policy'
+  private static readonly policyEnd = '<!-- <<< TapTap Maker managed AGENTS policy <<< -->'
+  private static readonly ignoreBegin = '# >>> TapTap Maker AI dev kit (local only) >>>'
+  private static readonly ignoreEnd = '# <<< TapTap Maker AI dev kit (local only) <<<'
+  private static readonly originalPaths: readonly string[] = [
+    'engine-docs',
+    'examples',
+    'templates',
+    'urhox-libs',
+    '.emmylua',
+    '.maker/ai-dev-kit-version.json',
+    'tools/install.sh',
+    'tools/install.ps1',
+  ]
+
+  /**
+   * @need implementation: impl-maker-takeover
+   */
+  public static isWorkspace(root: string): boolean {
+    return (
+      existsSync(resolve(root, '.maker/types')) ||
+      (existsSync(resolve(root, 'tsconfig.json')) &&
+        existsSync(resolve(root, '.maker/environment.ts')))
+    )
+  }
+
+  public static isOriginal(root: string): boolean {
+    return (
+      existsSync(resolve(root, '.maker-mcp/config.json')) ||
+      ProjectScaffolder.residue(root).length > 0
+    )
+  }
+
+  public static residue(root: string): string[] {
+    const found: string[] = ProjectScaffolder.originalPaths.filter((path: string): boolean =>
+      existsSync(resolve(root, path)),
+    )
+    const guide: string = resolve(root, 'AGENTS.md')
+    if (existsSync(guide) && readFileSync(guide, 'utf8').includes(ProjectScaffolder.policyBegin))
+      found.push('AGENTS.md')
+    const skills: string = resolve(root, '.agents/skills')
+    if (existsSync(skills)) {
+      for (const name of readdirSync(skills)) {
+        const path: string = '.agents/skills/' + name + '/SKILL.md'
+        const file: string = resolve(root, path)
+        if (!existsSync(file)) continue
+        const text: string = readFileSync(file, 'utf8')
+        if (
+          text.includes('maker_build_current_directory') ||
+          text.includes('mcp__taptap') ||
+          text.includes('mcp__maker') ||
+          text.includes('TapTap Maker MCP')
+        )
+          found.push(path)
+      }
+    }
+    return found
+  }
+
+  public static cleanOriginal(root: string): void {
+    for (const path of ProjectScaffolder.residue(root)) {
+      if (path === 'AGENTS.md') continue
+      const target: string = path.startsWith('.agents/skills/')
+        ? path.slice(0, -'/SKILL.md'.length)
+        : path
+      rmSync(resolve(root, target), { recursive: true, force: true })
+    }
+  }
+
+  public static migrateSdk(root: string): void {
+    for (const name of ['tsconfig.json', 'tsconfig.node.json']) {
+      const file: string = resolve(root, name)
+      if (!existsSync(file)) continue
+      const read = ts.readConfigFile(file, (path: string): string => readFileSync(path, 'utf8'))
+      const config: SdkProject = read.config
+      const options: SdkCompilerOptions = config.compilerOptions ?? {}
+      const types: readonly string[] = options.types ?? []
+      const includes: readonly string[] = config.include ?? []
+      if (types.includes('maker-ts') && !includes.includes('.maker/sdk/**/*.ts')) continue
+      config.compilerOptions = { ...options, types: [...new Set([...types, 'maker-ts'])] }
+      if (includes.includes('.maker/sdk/**/*.ts'))
+        config.include = includes.filter((path: string): boolean => path !== '.maker/sdk/**/*.ts')
+      writeFileSync(file, JSON.stringify(config, null, 2) + '\n')
+    }
+    for (const path of [
+      '.maker/sdk',
+      '.maker/types/api',
+      '.maker/types/ui',
+      '.maker/types/index.d.ts',
+      '.maker/types/maker-sdk.d.ts',
+      '.maker/types/maker-operators.d.ts',
+      '.maker/types/maker-ui.d.ts',
+    ])
+      rmSync(resolve(root, path), { recursive: true, force: true })
+  }
+
+  public static mergeIgnore(root: string, template: string): void {
+    const file: string = resolve(root, '.gitignore')
+    const current: string = existsSync(file) ? readFileSync(file, 'utf8') : ''
+    const lines: Set<string> = new Set(
+      ProjectScaffolder.stripBlock(
+        current,
+        ProjectScaffolder.ignoreBegin,
+        ProjectScaffolder.ignoreEnd,
+      )
+        .replaceAll('\r\n', '\n')
+        .trimEnd()
+        .split('\n'),
+    )
+    for (const line of ['.maker-mcp', '.maker-mcp/', '/.maker-mcp', '/.maker-mcp/'])
+      lines.delete(line)
+    for (const line of template.trimEnd().split('\n')) lines.add(line)
+    lines.add('!/.maker-mcp/')
+    lines.add('!/.maker-mcp/config.json')
+    const next: string = [...lines].join('\n').trimStart() + '\n'
+    if (current !== next) writeFileSync(file, next)
+  }
+
+  private static stripBlock(text: string, open: string, close: string): string {
+    const begin: number = text.indexOf(open)
+    if (begin < 0) return text
+    const end: number = text.indexOf(close, begin)
+    if (end < 0) return text
+    const after: number = end + close.length
+    const tail: string = text.slice(after)
+    const skip: number = tail.startsWith('\r\n') ? 2 : tail.startsWith('\n') ? 1 : 0
+    return text.slice(0, begin) + tail.slice(skip)
   }
 
   private readonly files: ProjectScaffolderFiles = {
@@ -135,38 +274,17 @@ export class ProjectScaffolder {
         'assets/data/price.txt',
         'assets/data/balance.txt',
       ].map((file: string): string => '.maker/examples/store/' + file),
-      ...readdirSync(new URL('templates/game/.maker/types/ui/', MakerPackage.locate())).map(
-        (file: string): string => '.maker/types/ui/' + file,
-      ),
     ],
-    sdk: ['src/sdk/MakerApiFacts.ts', 'src/sdk/maker-facts.ts', 'src/sdk/maker-sdk.lock.json'],
   }
-  public async create(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
-    const declarations: ReadonlyMap<string, string> = await this.declarations(facts)
+  public create(): ReadonlyMap<string, string> {
     const files: Map<string, string> = new Map([
       ['.gitignore', readFileSync(MakerPackage.gameIgnore(), 'utf8').replaceAll('\r\n', '\n')],
       ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
       ['tsconfig.node.json', this.read('templates/game/tsconfig.node.base.json')],
       ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
-      ['.maker/types/maker-ui.d.ts', this.read('templates/game/.maker/types/maker-ui.d.ts')],
     ])
-    for (const [path, content] of declarations) files.set(path, content)
-    for (const name of readdirSync(new URL('src/sdk/facts/', MakerPackage.locate()))) {
-      const path: string = 'src/sdk/facts/' + name
-      files.set('.maker/sdk/' + path, this.read(path))
-    }
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
-    for (const path of this.files.sdk) files.set('.maker/sdk/' + path, this.read(path))
-    return files
-  }
-  public async declarations(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
-    const reference: ApiReference = new ApiReference(facts)
-    const files: Map<string, string> = new Map([
-      ['.maker/types/maker-operators.d.ts', await reference.operators()],
-    ])
-    for (const [path, content] of await new TypeScriptDeclarationSerializer().serialize(facts))
-      files.set('.maker/types/' + path, content)
     return files
   }
   private read(path: string): string {

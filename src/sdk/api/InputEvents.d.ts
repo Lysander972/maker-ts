@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type MouseButton = number
   const MOUSEB_LEFT: MouseButton
   const MOUSEB_MIDDLE: MouseButton

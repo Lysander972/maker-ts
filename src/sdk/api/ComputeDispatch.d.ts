@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ComputeReadback extends Omit<Object, 'IsReady' | 'HasError' | 'GetError' | 'GetData'> {
     IsReady(): boolean
     HasError(): boolean

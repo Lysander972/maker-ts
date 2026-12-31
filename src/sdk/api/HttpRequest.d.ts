@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type HttpRequestState = number
   const HTTP_INITIALIZING: HttpRequestState
   const HTTP_ERROR: HttpRequestState

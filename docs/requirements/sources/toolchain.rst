@@ -115,6 +115,41 @@ maker-ts 工具链需求基线
 
    远端 Agent 能在同一仓库安装工作区开发依赖、修改源码、检查和构建。上传包含开发文件和产物，运行包只使用产物。提交应完整保留启动所需的 Lua、UI JSON、资源和元数据。配置直接使用相对 scripts/ 的入口，构建只读取并校验作者配置。工作区安装的 maker-ts 应与锁文件一致，构建与验收使用同一个本地 CLI。已有产物验收应独立于当下源码是否可编译。
 
+.. source:: 接管已有 Maker 工程
+   :id: req-maker-takeover
+   :status: approved
+   :implements: req-cli-init-1
+
+   已绑定的本地原版工程和由宿主管理的云端工程通过同一 init 迁入。保留绑定、配置、资源、旧玩法和用户指南正文，铺设 TS 工作区并移除原版 Agent 托管内容。重复初始化清除残留，doctor 报告接管状态。
+
+.. interpretation:: 通过工作区和绑定识别入口
+   :id: int-maker-takeover
+   :status: active
+   :implements: req-maker-takeover
+
+   空目录交付完整模板。已有工程保留作者文件，补齐缺失的模板文件。云端复用宿主绑定并沿用无参数约定，本地已有原版绑定复用其项目 ID。
+
+.. design:: 本地与云端共用接管步骤
+   :id: dsn-maker-takeover
+   :status: approved
+   :implements: int-maker-takeover
+
+   init 使用模板清单写入工作区。更新指南时移除原版托管段。接管前后以同一清单识别原版技能、开发套件目录和忽略规则，保留运行时及用户 tools 内容。
+
+.. implementation:: 工作区初始化与原版残留清理
+   :id: impl-maker-takeover
+   :status: active
+   :implements: dsn-maker-takeover
+
+   ProjectScaffolder 负责模板及原版内容识别，InitCommand 写入工作区，MakerInitializer 复用现有绑定。
+
+.. verification:: 验证本地和云端工作区接管
+   :id: ver-maker-takeover
+   :status: active
+   :implements: impl-maker-takeover
+
+   使用原版绑定和托管内容的工作区验证本地与云端 init、绑定复用、用户内容保留、旧内容清除及重复执行。
+
 .. design:: 工作区根目录与运行包边界
    :id: design-build-artifact-agents
    :status: approved
@@ -148,14 +183,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-game-install
 
-   工具自身版本一致时仍须识别检查依赖缺失、版本错位和被嵌套副本替代。合法的插件依赖布局应能完成检查。游戏源码从 static-oop-for-aot 使用 CheckedException 和 Option，并用官方 JSDoc ``@throws {异常类}`` 声明契约。在玩家实际操作触发的代码中验证有值、空值、抛出和捕获。
+   工具自身版本一致时仍须识别检查依赖缺失、版本错位和被嵌套副本替代。合法的插件依赖布局应能完成检查。游戏源码从 static-oop-for-aot 使用 CheckedException 和 Option。该包是游戏源码访问这些类型和值的统一入口。异常契约使用官方 JSDoc ``@throws {异常类}`` 声明契约。在玩家实际操作触发的代码中验证有值、空值、抛出和捕获。
 
 .. design:: 从游戏根目录核对安装并编译规则使用的值
    :id: dsn-game-install
    :status: approved
    :implements: interpretation-game-install, dsn-pnpm, design-static-oop, dsn-tstl-aot
 
-   npm 入口读取当前工程的锁和实际包清单，暂存检查使用暂存锁。按安装位置比较版本，允许未安装的可选依赖。ESLint 使用同一份 TypeScript 插件与解析器。保留 npm 类型声明，通过 TSTL 的模块解析将值导入指向共享的 TypeScript 运行实现，保留异常类身份和 Option 分支。static-oop-for-aot 运行模块提供 CheckedException 和 Option，未实现的运行值在编译时按源码位置报错，纯类型导入仍由 npm 声明解析。数独用 Option 表示玩家填入或擦除的数字，受检异常传递行、列或宫的填数冲突。
+   npm 入口读取当前工程的锁和实际包清单，暂存检查使用暂存锁。按安装位置比较版本，允许未安装的可选依赖。ESLint 使用同一份 TypeScript 插件与解析器。保留 npm 类型声明，通过 TSTL 的模块解析将值导入指向共享的 TypeScript 运行实现，保留异常类身份和 Option 分支。static-oop-for-aot 运行模块提供 CheckedException 和 Option，未实现的运行值在编译时按源码位置报错，纯类型导入仍由 npm 声明解析。检查 Option 成员时比对编译器类型检查器解析的成员符号，使用 static-oop-for-aot 的公开导出定位 Option。数独用 Option 表示玩家填入或擦除的数字，受检异常传递行、列或宫的填数冲突。
 
 .. implementation:: 校验游戏依赖并连接静态检查和游戏编译
    :id: impl-game-install
@@ -496,7 +531,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   编译时应生成行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。映射只供工具诊断使用，避免侵入游戏工程、远端游戏仓库和发布包。在能控制重复计算的前提下优先采用纯内存方案。
+   编译时应生成行号映射，支持从 Lua 文件和行号追溯到 TypeScript 源文件和行号。部署的 Lua 脚本携带行号映射。引擎进入游戏时由运行时壳在 Lua 栈展开前捕获错误，生成逐帧换行的 TypeScript 调用栈，再用单层 Lua 调用栈重抛。
 
    对编译时改名的标识符，声明和各处引用均可通过 source map 还原 TypeScript 文件、原名、行和列。
 
@@ -505,14 +540,28 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-lua-source-map, req-cli-build-1
 
-   映射覆盖入口和其他游戏模块。组件注册和运行库导入占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。预览和无头验收复用本次编译结果。独立查询日志时按需恢复匹配游戏脚本的映射，避免按行重复计算。已有工程再次构建和提交时应移除旧映射。
+   映射覆盖入口和其他游戏模块。组件注册和运行库导入占用的行数应计入最终位置，自动生成的前导代码不指向游戏源码。启动、客户端、服务端和引擎回调共用运行时壳。预览和无头验收读取已映射的错误；CLI 可以继续定位未覆盖的旧日志帧。已有工程再次构建和提交时应移除旧映射文件。
 
-.. design:: 在 CLI 中按脚本路径管理源码映射
+.. design:: 在 Lua 中捕获和映射运行时堆栈
    :id: dsn-lua-source-map
    :status: approved
    :implements: interpretation-lua-source-map
 
-   在 TypeScriptToLua 打印入口脚本前加入组件注册代码。按游戏工程内的 Lua 相对路径在内存中索引 Source Map，源路径相对脚本目录解析。独立日志命令首次遇到本地游戏脚本时，读取已有资源清单，在内存中只转译一次。仅使用与磁盘脚本内容相符的映射，无法匹配时保留原始栈。构建清理 scripts 下旧版生成的 ``.lua.map`` 及其元数据，沿用产物写入边界。引擎输入及产物指纹只使用游戏文件。
+   TSTL 打印后将行映射内联到对应 Lua 模块。运行时共用 xpcall 错误处理器，使用 debug.getinfo 收集栈帧并映射源码位置。游戏返回表达式保留调用帧和原有返回值位置。内部错误被边界截获，处理完成后调用 error(message, 0)。工具仍使用完整 Source Map 来定位带列号的 Lua 诊断。构建清理 scripts 下旧版生成的 ``.lua.map`` 及其元数据。
+
+.. implementation:: 内联映射和运行时错误壳
+   :id: impl-lua-stack
+   :status: active
+   :implements: dsn-lua-source-map
+
+   LuaStack 在 TSTL 发射阶段写入固定运行时模块及各游戏脚本的行号映射。
+
+.. verification:: Maker Runtime 显示逐帧 TypeScript 错误
+   :id: ver-lua-runtime-stack
+   :status: active
+   :implements: impl-lua-stack
+
+   从启动和引擎事件回调触发异常，核对原始错误、换行分隔的 TypeScript 位置和外部 Lua 错误边界。
 
 .. source:: 编译时提示独立 Lua
    :id: req-independent-lua-warning
@@ -1057,7 +1106,7 @@ maker-ts 工具链需求基线
 .. implementation:: 生成项目的统一命令分发
    :id: impl-maker-workspace-commands
    :status: active
-   :implements: dsn-maker-workspace-commands, dsn-scaffold-complete, dsn-cli-runtime-platform-selection
+   :implements: dsn-maker-workspace-commands, dsn-scaffold-complete, dsn-cli-runtime-platform-selection, design-maker-upstream-check-boundary
 
    bin/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。bin/web-install.ts 按具名契约解析锁文件的进程 ID，仅回收确认已退出进程的锁。bin/maker-web.ts 根据实际文件选择原生或 Web 验收资源，并验证下载清单。bin/maker/library.ts 读取上游预览会话和安装记录，将其转换为工作区预览状态。bin/validation.ts 校验构建产物中的脚本入口，bin/validation-worker.ts 将资源装入内存文件系统。
 
@@ -1080,6 +1129,8 @@ maker-ts 工具链需求基线
 
    test/sdk.test.ts 验证包含 Authorization 示例的拒推、实际鉴权失败、云端差异查询、限定路径提交及失败阻断。
 
+   直接加载 Maker MCP 的 ESM 构建产物并调用其参数解析操作，验证普通模块导出可用，无需整包工厂与治理运行时注入。
+
    在无绑定的游戏目录执行 runtime status 和 Web 安装，验证缓存复用、单人场景断言及云服务的绑定边界。
 
    验证首次调用自动安装后继续原命令、再次调用复用、安装失败阻断运行、运行结束后提示、工作台运行目标和 JSON 输出。
@@ -1088,7 +1139,7 @@ maker-ts 工具链需求基线
 
    test/sdk.test.ts 按来源核对命令分组和未选中的上游操作，确认游戏内没有启动脚本和工具副本。test/sdk.test.ts 核对帮助中无额外的版本、状态和堆栈查询入口，单次诊断返回版本和绑定状态。test/compiler.test.ts 用真实编译产生的多模块映射核对一次调用中的实时消息、返回结果及异常，确认保留引擎帧且无需二次查询。
 
-   test/sdk.test.ts 验证 Git 能发现 .maker-mcp/config.json，在生成项目中逐项检查帮助和路由，核对素材读写、反馈、元数据、配置类型诊断、配置原文保留、提交前构建与技能示例。test/ui-transpiler.test.ts 验证初始化补齐、绑定复用与作者修改保留。test/tsx-events.test.ts 检查裁剪和转码时的元数据。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。Maker 库从已加载的规则包接收运行时类型与实现，CommonJS 产物不打包 ESLint 规则依赖。验证工作台回调、构建失败阻断、预览日志映射和绑定范围。以固定身份、时间和随机值验证 UUID 编码，检查同名配置、路径引用和忽略规则。核对内置库移除解释器脚本和安装入口，并在本地验证模型归档解压。核对构建自动补齐、源目录无旁文件、重复构建保留 UUID、异常阻断、远端快进、冲突时停止推送和被拒后保留本地内容。核对逐命令选项、上游请求、指定素材落点、重复参考、越界拒绝、多层转义、多个内容块、帮助、错误及普通路径显示。验证短提示原文、长提示改写、确认条件、等待间隔、失败恢复及多处返回同一提示时的去重。
+   test/sdk.test.ts 验证 Git 能发现 .maker-mcp/config.json，在生成项目中逐项检查帮助和路由，核对素材读写、反馈、元数据、配置类型诊断、配置原文保留、提交前构建与技能示例。test/ui-transpiler.test.ts 验证初始化补齐、绑定复用与作者修改保留。test/tsx-events.test.ts 检查裁剪和转码时的元数据。test/compiler.test.ts 验证堆栈中多个脚本的行号、未映射帧和源码位置。检查交付后的库加载无需另起 Maker 进程。Maker 库使用 ESM 导出，产物不打包 ESLint 规则依赖。验证工作台回调、构建失败阻断、预览日志映射和绑定范围。以固定身份、时间和随机值验证 UUID 编码，检查同名配置、路径引用和忽略规则。核对内置库移除解释器脚本和安装入口，并在本地验证模型归档解压。核对构建自动补齐、源目录无旁文件、重复构建保留 UUID、异常阻断、远端快进、冲突时停止推送和被拒后保留本地内容。核对逐命令选项、上游请求、指定素材落点、重复参考、越界拒绝、多层转义、多个内容块、帮助、错误及普通路径显示。验证短提示原文、长提示改写、确认条件、等待间隔、失败恢复及多处返回同一提示时的去重。
 
 .. design:: 分阶段路线图
    :id: dsn-maker-staged-roadmap-1
@@ -1362,7 +1413,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-sdk-init-source-maker
 
-   init 可零参数创建工程或按参数绑定，sync-sdk 为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化直接使用库内数据，按白名单交付 SDK 数据与声明并建立产物目录。
+   init 可零参数创建工程或按参数绑定，sync-sdk 为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化引用 maker-ts 发行包的 SDK 声明并建立产物目录。
 
 .. design:: SDK 快照、声明序列化与项目文件清单
    :id: dsn-sdk-init-maker
@@ -1371,7 +1422,42 @@ Maker 声明与自包含初始化
 
    依据 Timer.d.lua 和 Runtime 的调用验证，Time 全局对象公开 GetTimeSinceEpochMs，沿用原方法签名和接收者。time 实例继续用于逐帧时间。
 
-   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。init 迁移白名单内的事实分块、类型模型和版本锁，游戏内 sync-sdk 核对声明哈希，使用工作区 CLI 内置的同版事实与声明序列化器。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+   保存 maker-empty 的 .emmylua 声明和 dev-kit 版本。sync-sdk 按来源生成只含对象、数组及基本字面量的静态 TS 分块，由 maker-facts.ts 汇总。maker-sdk.d.ts 索引同源分块，声明共享 maker 模块。发行包交付该索引、API 声明分块和 Lua 运算符声明。原始声明按平台签名映射，手写 TypeScript 封装与直接可用的签名共同组成游戏可见的 SDK。游戏 tsconfig 通过 maker-ts 的类型入口加载 API 和 UI 声明。工作区仅生成项目资源和页面节点声明。SDK 事实、版本锁和生成器由工具维护。分析器保留在工具仓库。游戏根目录由本地 Git 初始化。测试对照原始行和声明语法树，核对完整路径和文件内容。
+
+.. source:: SDK 两层声明与运行边界
+   :id: req-sdk-option-boundary
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   第一层按旧版方式正确映射 Lua 声明。上层统一使用 ESM，逐项封装原始声明中的宽泛联合类型和可空值，程序核对全覆盖。游戏只使用上层导出。手写 TypeScript 封装与游戏一起转译为 Lua，取消针对第一层的 TSTL 转换插件。
+
+.. interpretation:: 区分原始声明和游戏接口
+   :id: int-sdk-option-boundary
+   :status: active
+   :implements: req-sdk-option-boundary
+
+   无返回值、可省略的输入和确实可能缺失的结果分别建模。参数按重载区分，按类型名选择的调用保留与返回类型的对应关系。读写、回调和多个返回位置的转换保留接收者、布尔值和顺序。
+
+.. design:: 原始声明、公开签名和手写封装
+   :id: dsn-sdk-option-boundary
+   :status: approved
+   :implements: int-sdk-option-boundary, dsn-sdk-init-maker
+
+   同步时从原始声明生成公开签名。逐项检查需要运行时处理的成员与封装实现，缺项和失效项报告所属类型和成员。保留字面量枚举和配置输入的省略语义。无返回值使用 void。真实缺值在封装内部与 Option 双向转换，多返回值使用 TSTL 的 LuaMultiReturn。
+
+.. implementation:: SDK 声明生成和运行库
+   :id: impl-sdk-option-boundary
+   :status: active
+   :implements: dsn-sdk-option-boundary
+
+   TypeScriptDeclarationSerializer 生成原始声明，SdkFacade 投影公开接口。GameLibraries 将手写封装作为 TypeScript 模块交给游戏编译器。
+
+.. verification:: 核对 SDK 全覆盖和 Lua 行为
+   :id: ver-sdk-option-boundary
+   :status: active
+   :implements: impl-sdk-option-boundary
+
+   比对锁定来源与原始签名，检查公开声明和手写封装的完整性，加入缺项反例。编译真实 SDK 调用，核对生成的 Lua 和边界行为。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker
@@ -1451,7 +1537,7 @@ Maker 声明与自包含初始化
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。初始化和 SDK 同步只交付类型声明及 SDK 快照，签名从 .maker/types/ 查阅，原始说明从 .maker/sdk/src/sdk/facts/ 查阅。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。签名从已安装的 maker-ts/src/sdk/api 查阅，原始说明与声明分块同属已安装的 maker-ts 包。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -1559,7 +1645,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-typescript-lua-translation, interpretation-typescript-lua-mapping, dsn-typescript-lua-runtime-1, dsn-maker-staged-roadmap-1
 
-   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.4，使用 CommonJS 模块输出，编译结果包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并使用支持 Lua 5.4 标准库语义的验证方式检查产物。使用生成项目的公开导入路径验证 ``Vector3(1, 2, 3)`` 等值调用，核对 Lua 的符号来源、实参数量和顺序，并在 Maker Runtime 验证返回值。NodeNext 相对导入按 TypeScript 解析到实现文件。转译器只接收有 TS 实现来源的游戏脚本输出。
+   使用锁定的 TypeScriptToLua 编译器完成 TypeScript 源码到 Lua 的转换，避免维护自制语法转换器。编译目标为 Lua 5.4，使用 ESM 源模块，编译结果包含 TypeScriptToLua 解析和类型诊断。阶段 A 以类、构造器、实例状态、继承、方法重写和方法接收者调用验证生成结果。使用 Maker SDK 声明编译真实 API 调用，检查 TypeScript 的 `this` 接收者转换为 Lua 的冒号方法调用、参数和返回类型符合 SDK 契约，并使用支持 Lua 5.4 标准库语义的验证方式检查产物。使用生成项目的公开导入路径验证 ``Vector3(1, 2, 3)`` 等值调用，核对 Lua 的符号来源、实参数量和顺序，并在 Maker Runtime 验证返回值。NodeNext 相对导入按 TypeScript 解析到实现文件。转译器只接收有 TS 实现来源的游戏脚本输出。
 
    使用 TypeScriptToLua 的 RequireMinimal 按需生成一份共享运行库。各模块通过 require 加载同一个 lualib_bundle，复用标准库构造器、原型和迭代符号。仅接收编译器在输出计划中生成的运行库，保留独立 Lua 来源检查与同名输出冲突诊断。
 

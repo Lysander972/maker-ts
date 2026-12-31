@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type KnownEventName =
     | 'AnimationAllStoppingEvent'
     | 'AnimationControllerPostUpdate'

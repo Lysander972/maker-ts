@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ConstraintDistance2D extends Omit<
     Constraint2D,
     | 'ownerBodyAnchor'

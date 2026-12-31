@@ -95,6 +95,13 @@ export class AuthorWorkspace {
     return cwd
   }
 
+  public static sdkConfiguration(root: string): void {
+    const config = JSON.parse(readFileSync('templates/game/tsconfig.json', 'utf8'))
+    config.compilerOptions.types = []
+    config.include.push(resolve('src/sdk/index.d.ts').split(sep).join('/'))
+    writeFileSync(join(root, 'tsconfig.json'), JSON.stringify(config))
+  }
+
   public static configuration(root: string) {
     cpSync(new URL('../templates/game/.project', import.meta.url), join(root, '.project'), {
       recursive: true,

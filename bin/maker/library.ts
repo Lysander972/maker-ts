@@ -2,7 +2,7 @@ import { createRequire } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { ValidationResources } from '../maker-web.ts'
 import { MakerPackage } from '../package-context.ts'
-import { CheckedException, Dict, Option } from 'static-oop-for-aot'
+import { Option } from 'static-oop-for-aot'
 import { z } from 'zod'
 import { MakerProxy, type MakerProxyManager } from './proxy.ts'
 
@@ -173,12 +173,6 @@ interface MakerLibrary {
   }>
 }
 
-interface MakerLibraryRuntime {
-  readonly CheckedException: typeof CheckedException
-  readonly Dict: typeof Dict
-  readonly Option: typeof Option
-}
-
 interface LocalOutput {
   write(value: unknown): void
 }
@@ -210,10 +204,6 @@ interface MakerLibraryExports extends Omit<
   runApps(request: Request, output: LocalOutput): Promise<void>
   runLogsWatch(request: Request, output: LocalOutput): Promise<void>
   queryCharacters(target?: string, query?: string, withLines?: boolean): unknown
-}
-
-interface MakerLibraryBundle {
-  create(runtime: MakerLibraryRuntime): MakerLibraryExports
 }
 
 /**
@@ -249,12 +239,11 @@ let loaded: Option<MakerLibrary> = Option.None()
 
 export function makerLibrary(): MakerLibrary {
   if (loaded.isSome()) return loaded.value
-  const bundle: MakerLibraryBundle = process.versions.bun
+  const upstream: MakerLibraryExports = process.versions.bun
     ? require('../../templates/game/.maker/vendor/maker.bundle')
     : createRequire(new URL('package.json', MakerPackage.locate()))(
         './templates/game/.maker/vendor/maker.bundle',
       )
-  const upstream: MakerLibraryExports = bundle.create({ CheckedException, Dict, Option })
   const library: MakerLibrary = {
     ...upstream,
     validationResources(project: string, web: string): string {

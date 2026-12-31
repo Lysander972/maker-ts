@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type Intersection = number
   const OUTSIDE: Intersection
   const INTERSECTS: Intersection

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type InterpolationMode = number
   const BEZIER_CURVE: InterpolationMode
   const CATMULL_ROM_CURVE: InterpolationMode

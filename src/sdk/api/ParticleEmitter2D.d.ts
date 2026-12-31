@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ParticleEmitter2D extends Omit<
     Drawable2D,
     | 'effect'

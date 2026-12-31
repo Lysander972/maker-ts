@@ -18,27 +18,6 @@ import samples from './fixtures/structural-rules.json' with { type: 'json' }
 
 const service = new CheckService(new TypeScriptProject())
 
-/**
- * @need verification: verification-npm-publish
- */
-test('SDK 风格检查只复用随包原件，修改与新增文件仍检查', () => {
-  const project = new TypeScriptProject()
-  const file = 'src/sdk/facts/Achievement.ts'
-  const text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
-  const path = '.maker/sdk/' + file
-  assert.equal(project.bundledSdk(path, source), true)
-  assert.equal(
-    project.bundledSdk(
-      path,
-      ts.createSourceFile(file, text + 'export const bad:any=1', ts.ScriptTarget.Latest),
-    ),
-    false,
-  )
-  assert.equal(project.bundledSdk('.maker/sdk/src/sdk/facts/Added.ts', source), false)
-  assert.equal(project.bundledSdk(file, source), false)
-})
-
 class CheckProject {
   private constructor() {}
   public static create(
@@ -95,6 +74,21 @@ class CheckProject {
     return root
   }
 }
+
+/**
+ * @need verification: verification-check-diagnostics
+ */
+test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', async () => {
+  const eslint = new ESLint({ cwd: resolve('.') })
+  const adapter = await eslint.calculateConfigForFile(resolve('bin/maker/library.ts'))
+  const implementation = await eslint.calculateConfigForFile(
+    resolve('src/inspection/StyleInspection.ts'),
+  )
+  assert.ok(adapter)
+  assert.ok(implementation)
+  assert.deepEqual(adapter.rules, implementation.rules)
+  assert.equal(adapter.rules['static-oop/declarations'][0], 2)
+})
 
 /**
  * @need verification: test-governance-trace

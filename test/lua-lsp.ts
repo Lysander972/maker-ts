@@ -361,7 +361,7 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
   assert.ok(result.files.length > 0)
   if (name === 'syntax') {
     assert.equal(
-      result.files.filter((file) => basename(file.path) !== 'lualib_bundle.lua').length,
+      result.files.filter((file) => !['lualib_bundle.lua', '__maker_stack.lua'].includes(basename(file.path))).length,
       result.program.getRootFileNames().filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'))
         .length,
     )

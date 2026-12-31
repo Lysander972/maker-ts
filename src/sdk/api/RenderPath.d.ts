@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type RenderCommandType = number
   const CMD_NONE: RenderCommandType
   const CMD_CLEAR: RenderCommandType

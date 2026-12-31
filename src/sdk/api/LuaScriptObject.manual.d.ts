@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface LuaScriptObject {
     node: Node
     instance: LuaScriptInstance
@@ -7,12 +7,12 @@ declare module 'maker' {
     GetNode(): Node
     SubscribeToEvent(
       eventType: StringHash | string,
-      callback: (eventType: StringHash, eventData: VariantMap) => void,
+      callback: ((eventType: StringHash, eventData: VariantMap) => void) | string,
     ): void
     SubscribeToEvent(
       sender: Object,
       eventType: StringHash | string,
-      callback: (eventType: StringHash, eventData: VariantMap) => void,
+      callback: ((eventType: StringHash, eventData: VariantMap) => void) | string,
     ): void
     UnsubscribeFromEvent(eventType: StringHash | string): void
     UnsubscribeFromEvent(sender: Object, eventType: StringHash | string): void

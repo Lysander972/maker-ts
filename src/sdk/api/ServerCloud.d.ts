@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ServerCloudBatchGet {
     Player(userId: number): ServerCloudBatchGet
     Key(key: string): ServerCloudBatchGet
@@ -36,7 +36,11 @@ declare module 'maker' {
     ScoreDeleteStr(userId: number, key: string): ServerCloudCommit
     MoneyAdd(userId: number, key: string, amount: number): ServerCloudCommit
     MoneyCost(userId: number, key: string, amount: number): ServerCloudCommit
-    ListAdd(userId: number, key: string, value: unknown): [ServerCloudCommit, number]
+    ListAdd(
+      userId: number,
+      key: string,
+      value: unknown,
+    ): LuaMultiReturn<[ServerCloudCommit, number]>
     ListModify(listId: number, value: unknown): ServerCloudCommit
     ListModifyKey(listId: number, key: string): ServerCloudCommit
     ListDelete(listId: number): ServerCloudCommit
@@ -123,13 +127,13 @@ declare module 'maker' {
       scene: Scene,
       options?: CloudSceneSaveOptions,
       events?: CloudSceneSaveEvents,
-    ): [string | undefined, string | undefined]
+    ): LuaMultiReturn<[string | undefined, string | undefined]>
     LoadScene(
       target: CloudSceneTarget,
       slot: string,
       options?: Record<string | number, unknown>,
       events?: CloudSceneLoadEvents,
-    ): [string | undefined, string | undefined]
+    ): LuaMultiReturn<[string | undefined, string | undefined]>
     Get(userId: number, key: string, events: ScoreEvents): void
     Set(userId: number, key: string, value: unknown, events?: ScoreEvents): void
     SetInt(userId: number, key: string, value: number, events?: ScoreEvents): void

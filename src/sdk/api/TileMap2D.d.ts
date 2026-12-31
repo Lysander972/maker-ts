@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface TileMap2D extends Omit<
     Component,
     | 'tmxFile'
@@ -24,7 +24,7 @@ declare module 'maker' {
     GetLayer(index: number): TileMapLayer2D
     TileIndexToPosition(x: number, y: number): Vector2
     PositionToTileIndex(position: Vector2, x?: number, y?: number): boolean
-    PositionToTileIndex(position: Vector2): [boolean, number, number]
+    PositionToTileIndex(position: Vector2): LuaMultiReturn<[boolean, number, number]>
   }
   const TileMap2D: {}
 }

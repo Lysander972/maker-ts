@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type InterpMethod = number
   const IM_NONE: InterpMethod
   const IM_LINEAR: InterpMethod

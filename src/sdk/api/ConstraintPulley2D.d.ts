@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ConstraintPulley2D extends Omit<
     Constraint2D,
     | 'ownerBodyGroundAnchor'

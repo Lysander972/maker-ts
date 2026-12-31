@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type ViewOverride = number
   interface CrowdObstacleAvoidanceParams {
     velBias: number
@@ -43,7 +43,7 @@ declare module 'maker' {
     type(object: unknown): string
   }
   interface coroutine {
-    start(func: (...args: unknown[]) => unknown): [boolean, unknown]
+    start(func: (...args: unknown[]) => unknown): LuaMultiReturn<[boolean, unknown]>
     sleep(time: number): unknown
     update(steptime: number): void
     waitevent(event: string): unknown
@@ -78,7 +78,7 @@ declare module 'maker' {
     /** @noSelf */
     get_launch_options(): LaunchOptions
     /** @noSelf */
-    launch_project(options: ProjectLaunchOptions): [boolean, string | undefined]
+    launch_project(options: ProjectLaunchOptions): LuaMultiReturn<[boolean, string | undefined]>
     /** @noSelf */
     get_server_time(): number
     /** @noSelf */
@@ -121,7 +121,7 @@ declare module 'maker' {
   function IsNetworkMode(): boolean
   function GetUserId(): number
   function GetUserNickname(options: GetUserNicknameOptions): undefined
-  function CheckText(text: string): [boolean, string]
+  function CheckText(text: string): LuaMultiReturn<[boolean, string]>
   interface cjson {
     _NAME: string
     _VERSION: string

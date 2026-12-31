@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Plane {
     normal: Vector3
     absNormal: Vector3

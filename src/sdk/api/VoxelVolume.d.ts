@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VoxelCollisionShapeType = number
   const VOXEL_COLLISION_SHAPE_AUTO: VoxelCollisionShapeType
   const VOXEL_COLLISION_SHAPE_BOX: VoxelCollisionShapeType

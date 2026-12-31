@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Sphere {
     // @operator eq(Sphere): boolean
     center: Vector3

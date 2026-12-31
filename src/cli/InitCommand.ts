@@ -2,7 +2,6 @@ import { chmodSync, mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
-import { MakerFacts } from '../sdk/maker-facts.ts'
 
 /**
  * @need implementation: impl-sdk-init-maker
@@ -15,18 +14,22 @@ export class InitCommand {
     this.git = git
   }
   private readonly hook: string = '.githooks/pre-commit'
-  public async run(): Promise<number> {
-    const files: ReadonlyMap<string, string> = await this.scaffolder.create(MakerFacts.data)
+  public async run(takeover: boolean = false): Promise<number> {
+    const files: ReadonlyMap<string, string> = this.scaffolder.create()
     for (const path of [...files.keys(), 'scripts', 'built-assets'])
-      if (path !== 'AGENTS.md' && existsSync(path)) {
+      if (!takeover && path !== 'AGENTS.md' && existsSync(path)) {
         console.error('目标已存在 ' + path)
         return 1
       }
+    if (takeover) ProjectScaffolder.cleanOriginal(resolve('.'))
     for (const [path, content] of files) {
       mkdirSync(dirname(resolve(path)), { recursive: true })
       if (path === 'AGENTS.md') ProjectScaffolder.updateGuide(resolve('.'), content)
-      else writeFileSync(path, content)
+      else if (takeover && path === '.gitignore')
+        ProjectScaffolder.mergeIgnore(resolve('.'), content)
+      else if (!takeover || !existsSync(path)) writeFileSync(path, content)
     }
+    if (takeover) ProjectScaffolder.migrateSdk(resolve('.'))
     chmodSync(this.hook, 0o755)
     this.git.initialize()
     for (const dir of [
@@ -36,6 +39,7 @@ export class InitCommand {
       'assets/audio',
       'scripts',
       'built-assets',
+      '.maker/types',
     ])
       mkdirSync(dir, { recursive: true })
     return 0

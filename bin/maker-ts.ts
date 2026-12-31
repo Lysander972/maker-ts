@@ -129,14 +129,18 @@ async function main(args: string[]) {
     console.error('未知命令 ' + name + '，运行 maker-ts --help 查看可用命令')
     return 2
   }
-  if (name === 'init' && existsSync('.maker/types')) {
-    const { MakerInitializer, MakerProject } = await import('./maker/initialize.ts')
-    if (args.length === 1 && !existsSync('maker.json') && !cloudWorkspace(process.cwd())) {
-      MakerProject.initialize(process.cwd(), false)
-      console.log('TS 游戏工作区已初始化')
-      return 0
+  if (name === 'init') {
+    const root = process.cwd()
+    const { ProjectScaffolder } = await import('../src/workspace/ProjectScaffolder.ts')
+    const workspace = ProjectScaffolder.isWorkspace(root) || ProjectScaffolder.isOriginal(root)
+    if (
+      cloudWorkspace(root) ||
+      (workspace &&
+        (args.length > 1 || existsSync('maker.json') || existsSync('.maker-mcp/config.json')))
+    ) {
+      const { MakerInitializer } = await import('./maker/initialize.ts')
+      return new MakerInitializer().run(args.slice(1))
     }
-    return new MakerInitializer().run(args.slice(1))
   }
   if (name === 'dev') {
     if (args.length !== 1) {

@@ -84,7 +84,7 @@
 
    对互斥条件、短路求值、跨模块引用和集合间的连续操作进行组合探测，保留已知失败的输入与合法对照。
 
-   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具和游戏模板统一使用 npm 发行版 0.11.0。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
+   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.11.0，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
 
    static-oop-for-aot 支持逐条开关。工具仓库自检开启全部规则。游戏模板提供标准 ESLint flat config 推荐起点，使用者通过 ESLint 官方配置调整规则、选项、白名单及插件。检查读取工程自己的配置。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件，并将整个 Maker SDK 纳入库白名单，不逐项枚举 SDK 模块或成员；模板同时声明其他必要库的白名单。工具仓库声明实际使用的外部库白名单。
 
@@ -96,8 +96,21 @@
 
    逐项消除诊断。其他项目也会普遍遇到的误报应修正检查规则。其余问题清理冗余，对已核实且相互独立的实现说明不重复的依据。
 
+.. source:: 自有适配代码收敛与 Maker MCP 上游边界
+   :id: req-maker-upstream-check-boundary
+   :status: approved
+
+   自有 Maker MCP 适配代码属于工具仓库，启用完整自检规则并修正实现。Maker MCP 作为上游依赖使用，不为通过自检而旁路重写整个上游包。
+
 需求解读
 --------
+
+.. interpretation:: 在自有适配层完成规则收敛
+   :id: interpretation-maker-upstream-check-boundary
+   :status: active
+   :implements: req-maker-upstream-check-boundary
+
+   bin/maker/ 使用本仓库的完整检查配置。规则适配在本库声明、调用和构建入口内完成，上游 Maker MCP 保持普通依赖的加载方式。
 
 .. interpretation:: 建立 Maker 工程检查与需求追踪
    :id: interpretation-governance-migration
@@ -161,6 +174,13 @@
 
 架构与设计
 ------------
+
+.. design:: 直接加载 Maker MCP 原生模块产物
+   :id: design-maker-upstream-check-boundary
+   :status: approved
+   :implements: interpretation-maker-upstream-check-boundary
+
+   CodebaseConfiguration 删除针对 bin/maker/ 的局部预设排除。构建脚本沿用上游 ESM 格式输出 maker.bundle，static-oop-for-aot 使用正常外部依赖。makerLibrary 通过 Node 原生加载器直接读取模块导出，移除整个上游包的工厂包装和治理运行时注入。
 
 .. design:: 需求图与源码锚点
    :id: design-governance-trace
@@ -238,7 +258,7 @@
 .. implementation:: Maker 治理检查器承载迁移后的通用规则
    :id: impl-governance-checker
    :status: approved
-   :implements: design-governance-trace, design-oop-diagnostics, design-static-oop
+   :implements: design-governance-trace, design-oop-diagnostics, design-static-oop, design-maker-upstream-check-boundary
 
    推荐风格检查在项目的标准 ESLint、Prettier 与 jscpd 配置中声明，见 req-check-stages。游戏模板通过 ESLint 配置引用已安装的 Native Method 插件和静态 OOP 预设。项目可按规则调整严重程度或删除配置。Maker 常规检查保留类型、入口和编译契约诊断。
 
@@ -298,6 +318,8 @@
    :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker
 
    `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。用联合类型收窄前后的 typeof 比较验证 0.9.0 只报告收窄后多余的比较。名义类用例核对构造器参数属性的提醒，以及仅含该语法糖的类仍缺少名义屏障。隐式构造器与指向隐式基类的 ``super()`` 不使检查中断。游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
+
+   比较 Maker MCP 自有适配代码和工具实现的实际 ESLint 配置，确认两者启用相同的完整规则。
 
 .. verification:: 提交钩子不运行需求审计
    :id: test-audit-not-commit-gate
@@ -681,14 +703,14 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: req-npm-publish, req-cloud-workflow
 
-   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用工作区内的 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。发布相关变更触发 CI 完成构建、打包、身份验证、上传和查询。普通源码提交不触发发布。同一版本已公开或已获得 npm 成功回执时，仅核对状态。模板锁定本次 CLI 和最新规则包，验证从两个入口解析到同一份规则。发布结果以官方 registry 可查询并可下载安装为准。查询帮助、版本与编译时按命令加载依赖，游戏检查避免重复格式化随包交付的原样 SDK 快照。
+   npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用工作区内的 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。发布相关变更触发 CI 完成构建、打包、身份验证、上传和查询。普通源码提交不触发发布。同一版本已公开或已获得 npm 成功回执时，仅核对状态。模板锁定本次 CLI 和同一版本的静态 OOP 规则包，验证从两个入口解析到同一份规则。发布结果以官方 registry 可查询并可下载安装为准。查询帮助、版本与编译时按命令加载依赖，游戏检查避免重复格式化随包交付的原样 SDK 快照。
 
 .. design:: 三平台入口与工作区命令
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
 
-   npm 命令显式指定打包或发布目录，避免上传时继承工具仓库的 pnpm 限制。CLI 脚本按命令动态加载工具入口，受静态子集治理的工具源码使用静态模块导入。发行包位置与版本由 bin/package-context.ts 的 Node ESM 入口提供，模板和 SDK 以包根目录解析。游戏规则插件在工程 eslint.config.ts 中通过标准 ESM 导入已安装的发行包。原样 SDK 文件保留 TypeScript 检查，按字节比对随包源文件后复用工具仓库的风格检查，新增及变更文件走完整检查。
+   npm 命令显式指定打包或发布目录，避免上传时继承工具仓库的 pnpm 限制。CLI 脚本按命令动态加载工具入口，受静态子集治理的工具源码使用静态模块导入。生成的 SDK 环境模块在声明块顶部集中导入所用类型。发行包位置与版本由 bin/package-context.ts 的 Node ESM 入口提供，模板和 SDK 以包根目录解析。游戏规则插件在工程 eslint.config.ts 中通过标准 ESM 导入已安装的发行包。原样 SDK 文件保留 TypeScript 检查，按字节比对随包源文件后复用工具仓库的风格检查，新增及变更文件走完整检查。
 
    本机独立程序使用 Bun AOT。npm 发行包使用 esbuild 编译压缩工具代码，复用 Node 运行时和对应平台的原生依赖，避免整包超过官方上传限制。一个 maker-ts 包包含三个编译入口，按系统和 CPU 分派，模板和 SDK 共用一份。空目录通过 npx 一次性运行初始化，生成项目后在游戏根目录安装开发依赖，已有锁文件的云端工作区用 npm ci --include=dev 还原。用 npm run 调用项目命令。打包复用 README 公开区提取逻辑，将相对图标地址转换为 GitHub Pages 地址，写入包根目录。官方主分支以 npm 环境的 OIDC 身份直接发布。先查询官方 registry，已发布则跳过。上传成功后保存回执并核对公开压缩包的完整性。构建作业保存归档，发布作业使用同一归档。通过锁定版本的 npm 在 dry-run 中确认 OIDC 交换成功，缺少成功记录或交换失败时停止并报告绑定信息。修复绑定后仅重跑失败作业。
 
@@ -697,7 +719,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-npm-publish
 
-   `.github/workflows/npm.yml` 在官方仓库 `main` 更新包清单、发布工作流或手动派发时准备归档，发布作业下载同一次运行的归档并运行 `pnpm run publish:npm --archive`。发布作业授予 `id-token: write`，执行 npm publish。bin/package-npm.ts 在打包时用 `bin/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。模板保留 maker-ts 的 latest 声明，锁文件记录本次发行版的确切地址和运行依赖。包内锁文件不能递归包含自身的完整性摘要。ProjectCommand 按命令装配检查器，TypeScriptProject 对比 SDK 快照。
+   `.github/workflows/npm.yml` 在官方仓库 `main` 更新包清单、发布工作流或手动派发时准备归档，发布作业下载同一次运行的归档并运行 `pnpm run publish:npm --archive`。发布作业授予 `id-token: write`，执行 npm publish。bin/package-npm.ts 在打包时用 `bin/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。模板保留 maker-ts 的 latest 声明，锁文件记录本次发行版的确切地址和运行依赖。包内锁文件不能递归包含自身的完整性摘要。npm 归档和三平台独立程序携带库内 Maker SDK 平台声明、UI 声明和生成所用的事实数据。ProjectCommand 按命令装配检查器，TypeScriptProject 对比 SDK 快照。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish

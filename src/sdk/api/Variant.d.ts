@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VariantType = number
   const VAR_NONE: VariantType
   const VAR_INT: VariantType

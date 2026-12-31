@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface SvgResource extends Omit<Resource, never> {}
   const SvgResource: {}
   interface SvgElement extends Omit<

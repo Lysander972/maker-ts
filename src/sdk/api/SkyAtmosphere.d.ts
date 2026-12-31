@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type SkyAtmosphereTransformMode = number
   const ATMOSPHERE_TOP_AT_WORLD_ORIGIN: SkyAtmosphereTransformMode
   const ATMOSPHERE_TOP_AT_COMPONENT: SkyAtmosphereTransformMode

@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { SourceMap } from 'node:module'
 import { MakerCommand } from '../bin/maker/maker.ts'
 import { makerLibrary } from '../bin/maker/library.ts'
@@ -169,6 +169,107 @@ export class Game {
   const valid = compiler.compile(config)
   assert.deepEqual(valid.diagnostics, [])
   assert.ok(valid.files.some((output) => output.path.endsWith('main.lua')))
+})
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ */
+test('SDK Option values are converted at Lua call and field boundaries', (t) => {
+  const root = AuthorWorkspace.create(t, 'sdk-option-')
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'platform.d.ts'),
+    `/** @noSelf */
+declare module 'maker' {
+  import type { Option } from 'static-oop-for-aot'
+  type O<T> = Option<T>
+  interface Platform {
+    value: O<number>
+    read(): O<boolean>
+    save(value: O<number>): void
+    optional(value?: O<number>): void
+    pair(): [O<number>, string]
+    listen(callback: (this: void, value: O<number>) => void): void
+  }
+  const platform: Platform
+}`,
+  )
+  writeFileSync(
+    join(root, 'main.ts'),
+    `import { platform } from 'maker'
+export class Game {
+  static start(): void {
+    platform.save(platform.value)
+    platform.optional()
+    if (platform.value.isSome()) platform.optional(platform.value)
+    platform.value = platform.pair()[0]
+    platform.listen((value) => platform.save(value))
+    const value = platform.read()
+    if (value.isSome()) platform.save(platform.value)
+  }
+}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const output = result.files.find((file) => file.path.endsWith('main.lua'))!.contents
+  assert.match(output, /fromNullable/u)
+  assert.match(output, /toUndefined/u)
+  assert.ok(output.includes('platform:optional()'), output)
+  assert.ok(
+    output
+      .split('\n')
+      .some((line) => line.includes('platform:optional(') && line.includes(':toUndefined()')),
+    output,
+  )
+  assert.match(output, /function\(____sdkValue0, ____sdkValue1\)/u)
+  assert.match(output, /function\(____sdkArg0\)/u)
+})
+
+/**
+ * @need verification: ver-lua-runtime-stack
+ */
+test('Maker Runtime reports game exceptions with TypeScript frames', (t) => {
+  const root = AuthorWorkspace.create(t, 'runtime-stack-')
+  AuthorWorkspace.configuration(root)
+  AuthorWorkspace.sdkConfiguration(root)
+  mkdirSync(join(root, 'src'))
+  writeFileSync(
+    join(root, 'src/fault.ts'),
+    `export class Fault {
+  static fail(): never {
+    throw new Error('MAKER_STACK_TEST')
+  }
+}
+`,
+  )
+  const cli = (args: string[]) =>
+    spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+      cwd: root,
+      windowsHide: true,
+      encoding: 'utf8',
+    })
+  for (const start of ['Fault.fail()', "SubscribeToEvent('Update', () => Fault.fail())"]) {
+    writeFileSync(
+      join(root, 'src/main.ts'),
+      `import { Fault } from './fault.js'
+${start.startsWith('SubscribeToEvent') ? "import { SubscribeToEvent } from 'maker'" : ''}
+export class Game {
+  static start(): void {
+    ${start}
+  }
+}
+`,
+    )
+    const build = cli(['build'])
+    assert.equal(build.status, 0, build.stderr)
+    AuthorWorkspace.assertCompiled(root)
+    const report = cli(['verify', '--built', '--json', '--frames', '30'])
+    assert.equal(report.status, 1)
+    assert.ok(report.stderr.includes('MAKER_STACK_TEST'), report.stderr)
+    const frames = report.stderr.split('TypeScript stack:')[1]!
+    assert.ok(frames.includes('src/fault.ts:3:'), frames)
+    assert.ok(frames.includes('src/main.ts:5:'), frames)
+  }
 })
 
 test('compiles classes, state, constructors, inheritance, and method receivers with TypeScriptToLua', () => {
@@ -507,9 +608,7 @@ test('maps emitted Lua lines to TS across component registrations and shared lib
   t.after(() => AuthorWorkspace.close(root))
   mkdirSync(join(root, 'src/components'), { recursive: true })
   mkdirSync(join(root, 'src/game'))
-  cpSync('templates/game/.maker/types/ui', join(root, '.maker/types/ui'), { recursive: true })
-  for (const file of ['tsconfig.json', '.maker/types/maker-ui.d.ts'])
-    cpSync(join('templates/game', file), join(root, file))
+  AuthorWorkspace.sdkConfiguration(root)
   writeFileSync(join(root, 'package.json'), '{"type":"module"}')
   writeFileSync(join(root, 'src/components/Score.tsx'), 'export default <Label text="分数" />')
   writeFileSync(
@@ -671,16 +770,9 @@ test('resolves typed TSX page imports and Maker value imports in a single projec
 
   try {
     mkdirSync(join(root, 'src/pages'), { recursive: true })
-    mkdirSync(join(root, '.maker/types'), { recursive: true })
-    cpSync('templates/game/.maker/types/ui', join(root, '.maker/types/ui'), { recursive: true })
-    cpSync('src/sdk/api', join(root, '.maker/types/api'), { recursive: true })
-    for (const name of ['maker-sdk.d.ts', 'maker-operators.d.ts', 'maker-ui.d.ts']) {
-      const source = name === 'maker-ui.d.ts' ? 'templates/game/.maker/types/' : 'src/sdk/'
-      writeFileSync(join(root, '.maker/types', name), readFileSync(source + name))
-    }
+    AuthorWorkspace.sdkConfiguration(root)
     writeFileSync(join(root, 'package.json'), '{"type":"module"}')
     const config = relative('.', join(root, 'tsconfig.json'))
-    writeFileSync(config, readFileSync('templates/game/tsconfig.json'))
     const page = join(root, 'src/pages/shop.tsx')
     const ui = new UiTsxCompiler()
     const original = 'export default <Panel width={320}><Label text="金币" /></Panel>'
@@ -699,7 +791,12 @@ export class Game {static start():void{}}`,
     )
     const result = compiler.compile(config)
     assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 2)
+    assert.deepEqual(result.files.map((file) => basename(file.path)).sort(), [
+      '__maker_stack.lua',
+      '__maker_static-oop-for-aot.lua',
+      'lualib_bundle.lua',
+      'main.lua',
+    ])
     const output = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
     luaparse.parse(output, { luaVersion: '5.3' })
     assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
@@ -709,7 +806,7 @@ export class Game {static start():void{}}`,
     assert.ok(output.includes(':SetPosition(Vec(1, 2, 3))'), output)
     assert.ok(output.includes('GetAudio()'), output)
     assert.ok(output.includes('require("lualib_bundle")'), output)
-    assert.ok(!output.replace('require("lualib_bundle")', '').includes('require('), output)
+    assert.ok(output.includes('require("__maker_stack")'), output)
     const [asset] = ui.compile(config).files
     assert.ok(asset)
     assert.equal(resolve(asset.path), join(root, 'built-assets/ui/pages/shop.ui.json'))

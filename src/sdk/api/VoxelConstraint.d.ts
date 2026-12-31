@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VoxelConstraintType = number
   const VOXEL_CONSTRAINT_HINGE: VoxelConstraintType
   const VOXEL_CONSTRAINT_FIXED: VoxelConstraintType

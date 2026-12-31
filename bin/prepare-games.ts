@@ -1,6 +1,5 @@
 import { existsSync, linkSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
@@ -9,7 +8,7 @@ import { StaticResources } from '../src/compiler/StaticResources.ts'
  * @need implementation: impl-ts-game-cases
  */
 const common = resolve('.tmp/game-template')
-const files = await new ProjectScaffolder().create(MakerFacts.data)
+const files = new ProjectScaffolder().create()
 const shared = new Map<string, string>()
 for (const [file, content] of files) {
   if (
@@ -33,6 +32,7 @@ for (const [file, content] of files) {
 }
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   const root = resolve('test/games', name)
+  ProjectScaffolder.migrateSdk(root)
   // 可编辑配置逐游戏保存，不能使用共享硬链接。
   mkdirSync(join(root, 'config'), { recursive: true })
   const config = join(root, 'config/assets.ts')

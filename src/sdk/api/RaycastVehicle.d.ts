@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface RaycastVehicle extends Omit<
     LogicComponent,
     | 'RIGHT_UP_FORWARD'

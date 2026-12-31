@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface ProceduralGeometry extends Omit<
     RefCounted,
     | 'SetConvertHandedness'
@@ -74,7 +74,7 @@ declare module 'maker' {
         x: number,
         y: number,
         z: number,
-      ) => [number | Vector3, number | undefined, number | undefined],
+      ) => LuaMultiReturn<[number | Vector3, number | undefined, number | undefined]>,
     ): ProceduralGeometry
     ToModel(skeleton?: Skeleton): Model
     FillCustomGeometry(geometry: CustomGeometry): boolean

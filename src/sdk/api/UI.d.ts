@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type FontHintLevel = number
   const FONT_HINT_LEVEL_NONE: FontHintLevel
   const FONT_HINT_LEVEL_LIGHT: FontHintLevel

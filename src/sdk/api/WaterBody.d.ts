@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type WaterSurfaceStatus = number
   const WATER_SURFACE_NO_DOMAIN: WaterSurfaceStatus
   const WATER_SURFACE_UNSUPPORTED: WaterSurfaceStatus

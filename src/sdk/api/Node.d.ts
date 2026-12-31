@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CreateMode = number
   const REPLICATED: CreateMode
   const LOCAL: CreateMode

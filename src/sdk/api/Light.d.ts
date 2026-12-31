@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type LightType = number
   const LIGHT_DIRECTIONAL: LightType
   const LIGHT_SPOT: LightType

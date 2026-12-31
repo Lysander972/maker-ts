@@ -1,4 +1,5 @@
 <!-- maker-ts:begin -->
+
 # TS 游戏工作区协作指南
 
 **本地操作都在本目录用 `npm run` 查看脚本，用 `npm run check` 检查工程。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `scripts/` 或 `built-assets/`、指定目标目录或手工搬运文件。云端服务按下方环境规则调用。用 `npm run doctor` 查看当前工作区。容器内生成图片直接调用宿主 `generate_image`，本地用 `npm run maker -- image generate`。
@@ -99,12 +100,12 @@ npm run init -- --create --name "<游戏名>"
 
 ### 本地服务命令
 
-| 任务                 | 命令                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| 任务                 | 命令                                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------------- |
 | 查看图片生成参数     | npm run maker -- image generate --help                                                   |
 | 指定生成图片保存位置 | npm run maker -- image generate --prompt 金币 --size 256x256 --output assets/ui/coin.png |
 | 查看反馈             | npm run maker -- feedback --help                                                         |
-| 提交当前游戏改动     | npm run submit                                                                  |
+| 提交当前游戏改动     | npm run submit                                                                           |
 
 服务用命名选项，参考图和 --output 路径相对游戏根目录。新素材直接保存到 assets/，可立即用于下一次编辑。已绑定项目由 npm run build 在产物区生成并修复元数据。
 
@@ -114,7 +115,7 @@ npm run init -- --create --name "<游戏名>"
 
 ## Maker 运行时约定
 
-- 先查 `.maker/types/api/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
+- 先查 `node_modules/maker-ts/src/sdk/api/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
 - 同一全局事件后一次订阅会覆盖前一次。集中调用 `SubscribeToEvent('Update', …)`，由一个入口分发更新。按 `time.GetTimeStep()` 累计秒数，业务帧从场景开始自行计数。
 - 持有正在使用的 `Scene` 的强引用。坐标等值类型修改后将整个向量写回节点。读取存档失败时保留原数据，先定位失败原因。
 - UI 先 `UI.Init`，再 `UI.LoadJSON` 绑定页面和回调，用 `UI.SetRoot` 挂载。布局按 `UI.GetWidth()` 和 `UI.GetHeight()` 给出的逻辑尺寸计算，截图按实际像素核对。

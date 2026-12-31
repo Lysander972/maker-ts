@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface CollisionPolygon2D extends Omit<
     CollisionShape2D,
     'vertexCount' | 'SetVertexCount' | 'SetVertex' | 'SetVertices' | 'GetVertexCount' | 'GetVertex'

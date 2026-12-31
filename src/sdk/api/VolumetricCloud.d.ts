@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VolumetricCloudSkyLightingMode = number
   const CLOUD_SKY_ZONE_CAPTURED: VolumetricCloudSkyLightingMode
   const CLOUD_SKY_DIRECTIONAL_ONLY: VolumetricCloudSkyLightingMode

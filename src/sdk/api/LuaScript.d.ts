@@ -1,8 +1,9 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   function SubscribeToEvent(
     eventName: string,
-    functionOrFunctionName: (eventType: StringHash | string, eventData: VariantMap) => void,
+    functionOrFunctionName:
+      ((eventType: StringHash | string, eventData: VariantMap) => void) | string,
   ): void
   function SubscribeToEvent(
     eventName: 'AnimationAllStoppingEvent',
@@ -1131,7 +1132,8 @@ declare module 'maker' {
   function SubscribeToEvent(
     sender: Object,
     eventName: string,
-    functionOrFunctionName: (eventType: StringHash | string, eventData: VariantMap) => void,
+    functionOrFunctionName:
+      ((eventType: StringHash | string, eventData: VariantMap) => void) | string,
   ): void
   function SubscribeToEvent(
     sender: Object,

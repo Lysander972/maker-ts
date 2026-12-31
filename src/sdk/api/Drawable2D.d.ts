@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Drawable2D extends Omit<
     Drawable,
     'layer' | 'orderInLayer' | 'SetLayer' | 'SetOrderInLayer' | 'GetLayer' | 'GetOrderInLayer'

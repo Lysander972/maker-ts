@@ -70,18 +70,14 @@ class UiDeclarationCheck {
     host.getSourceFile = (file, version, onError, create) => {
       if (file.endsWith(probe))
         return ts.createSourceFile(file, lines.join('\n'), ts.ScriptTarget.Latest, true)
-      if (file.endsWith('.d.ts') && file.includes('.maker'))
+      if (file.endsWith('.d.ts') && file.includes('src/sdk/'))
         return ts.createSourceFile(file, edit(file, load(file)!), ts.ScriptTarget.Latest, true)
       return get(file, version, onError, create)
     }
-    const program = ts.createProgram(
-      [probe, 'templates/game/.maker/types/maker-ui.d.ts'],
-      config,
-      host,
-    )
+    const program = ts.createProgram([probe, 'src/sdk/maker-ui.d.ts'], config, host)
     const names = program
       .getSourceFiles()
-      .filter((f) => f.fileName.includes('.maker'))
+      .filter((f) => f.fileName.includes('src/sdk/'))
       .flatMap((f) => f.statements.filter(ts.isFunctionDeclaration).map((d) => d.name!.text))
     assert.deepEqual(names.sort(), [...expected.keys(), 'Slot', 'NanoVG', 'MakerUI'].sort())
     return ts.getPreEmitDiagnostics(program).map((d) => {

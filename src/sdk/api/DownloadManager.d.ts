@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type DownloadTaskState = number
   const DOWNLOAD_PENDING: DownloadTaskState
   const DOWNLOAD_DOWNLOADING: DownloadTaskState

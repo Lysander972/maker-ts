@@ -27,7 +27,6 @@ export interface ProjectPackages {
 }
 
 export interface ProjectReader {
-  bundledSdk(file: string, source: ts.SourceFile): boolean
   read(root: string): Project
   packages(root: string, files: readonly string[]): Promise<ProjectPackages>
   scripts(root: string): ReadonlyMap<string, string>
@@ -84,9 +83,7 @@ export class CheckService {
             )
             assert.ok(sourceOption.isSome())
             const source: ts.SourceFile = sourceOption.value
-            return this.projects.bundledSdk(results.path(file), source)
-              ? Promise.resolve()
-              : style.inspect(source)
+            return style.inspect(source)
           }),
         )
       }

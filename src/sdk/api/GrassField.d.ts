@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type GrassPlantType = number
   const GRASS_PLANT_BLADE: GrassPlantType
   const GRASS_PLANT_FLOWER: GrassPlantType

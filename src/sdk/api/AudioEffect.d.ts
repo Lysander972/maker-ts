@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface AudioEffect extends Omit<
     RefCounted,
     'enabled' | 'attached' | 'SetEnabled' | 'IsEnabled' | 'IsAttached'

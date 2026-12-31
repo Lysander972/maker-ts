@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type SoundDistanceModel = number
   const DISTANCE_LINEAR: SoundDistanceModel
   const DISTANCE_INVERSE: SoundDistanceModel

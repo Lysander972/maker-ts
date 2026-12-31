@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type FileMode = number
   const FILE_READ: FileMode
   const FILE_WRITE: FileMode

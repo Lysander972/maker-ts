@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type ColorLUTFormat = number
   const COLORLUT_TEXTURE3D: ColorLUTFormat
   const COLORLUT_TEXTURE2DSTRIP: ColorLUTFormat

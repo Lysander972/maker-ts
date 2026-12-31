@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type RootMotionChannel = number
   const ROOT_MOTION_POSITION_X: RootMotionChannel
   const ROOT_MOTION_POSITION_Y: RootMotionChannel

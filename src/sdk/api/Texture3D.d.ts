@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Texture3D extends Omit<Texture, 'SetSize' | 'SetData'> {
     SetSize(
       width: number,

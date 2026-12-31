@@ -3,7 +3,7 @@
     "target": "ES2022",
     "rootDir": "./src",
     "lib": ["ES2022"],
-    "types": [],
+    "types": ["maker-ts"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "resolveJsonModule": false,

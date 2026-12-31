@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   function ErrorDialog(title: string, message: string): undefined
   function ErrorExit(message?: string, exitCode?: number): undefined
   function OpenConsoleWindow(): undefined

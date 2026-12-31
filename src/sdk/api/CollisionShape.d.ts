@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type ShapeType = number
   const SHAPE_BOX: ShapeType
   const SHAPE_SPHERE: ShapeType

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface StringHash {
     // @operator add(StringHash|string): StringHash|string
     // @operator eq(StringHash|string): boolean

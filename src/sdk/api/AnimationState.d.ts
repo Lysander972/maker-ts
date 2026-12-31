@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type AnimationBlendMode = number
   const ABM_LERP: AnimationBlendMode
   const ABM_ADDITIVE: AnimationBlendMode

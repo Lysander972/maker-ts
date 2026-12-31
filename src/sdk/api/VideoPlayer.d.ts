@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type VideoState = number
   const VIDEO_STOPPED: VideoState
   const VIDEO_PLAYING: VideoState

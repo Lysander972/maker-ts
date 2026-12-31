@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface JSONFile extends Omit<Resource, 'FromString' | 'ToString' | 'GetRoot' | 'Save'> {
     FromString(source: string): boolean
     ToString(indendation?: string): string

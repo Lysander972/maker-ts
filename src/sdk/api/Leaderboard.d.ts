@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type LeaderboardCollectionName = 'public' | 'friends'
   interface LeaderboardCollectionEnum {
     PUBLIC: LeaderboardCollectionName

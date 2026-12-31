@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface StaticSprite2D extends Omit<
     Drawable2D,
     | 'sprite'

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   const math: {
     /** @noSelf */
     pow(x: number, y: number): number
@@ -12,7 +12,7 @@ declare module 'maker' {
     /** @noSelf */
     tanh(x: number): number
     /** @noSelf */
-    frexp(x: number): [number, number]
+    frexp(x: number): LuaMultiReturn<[number, number]>
     /** @noSelf */
     ldexp(x: number, e: number): number
     /** @noSelf */

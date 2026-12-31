@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface Rect {
     // @operator eq(Rect): boolean
     min: Vector2

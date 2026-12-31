@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type AmbientSource = number
   const AMBIENT_PREBAKED: AmbientSource
   const AMBIENT_SKYBOX: AmbientSource

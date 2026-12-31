@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CollisionEventMode = number
   const COLLISION_NEVER: CollisionEventMode
   const COLLISION_ACTIVE: CollisionEventMode

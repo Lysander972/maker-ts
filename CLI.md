@@ -101,20 +101,20 @@ npm run doctor
 
 ## 本库命令
 
-| 命令                                                                              | 输入、结果与影响                                                                                                                              |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run help`                                                                    | 列出本库入口。使用 `npm run preview -- --help` 等查看单项参数。                                                                               |
-| `npm run init`                                                                    | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 游戏根目录 目录。已有绑定时复用或恢复。                                                    |
-| `npm run init -- --app-id ID`                                                     | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。                                                                            |
-| `npm run init -- --create --name 名称`                                            | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。                                                                             |
-| `npm run check [--project 目录] [--game-entry 相对路径] [--stages eslint,prettier | all                                                                                                                                           | none] [--chunk-size 数量] [--json]` | 检查类型、依赖、纹理用途、文本越界和界面约束。默认跳过全量 ESLint 与 Prettier。按需用 `--stages` 启用风格阶段，`--chunk-size` 默认每批 16 个文件。 |
-| `npm run typecheck`                                                               | 在内存中生成资源声明，检查类型、编译和界面诊断。                                                                                              |
-| `npm run build [--reinit]`                                                        | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。                                                        |
-| `npm run dev`                                                                     | 立即构建并监听 src/、assets/、tsconfig.json、.project/ 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。                       |
-| `npm run verify -- --built`                                                       | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                                              |
-| `npm run verify`、`npm run preview`                                               | 自动构建后运行验收。下节列出全部参数。                                                                                                        |
-| `npm run sync-sdk`                                                                | 游戏中核对 .maker/sdk/ 的声明版本锁，使用当前工作区 maker-ts 内置数据重建类型声明。工具仓库中根据 workspaces/maker-empty-sdk/ 更新 src/sdk/。 |
-| `pnpm run check:architecture`                                                     | 在工具仓库核对 `docs/architecture/` 与源码依赖（`@lilysandros/requirements-trace`）。                                                         |
+| 命令                                                                              | 输入、结果与影响                                                                                                        |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `npm run help`                                                                    | 列出本库入口。使用 `npm run preview -- --help` 等查看单项参数。                                                         |
+| `npm run init`                                                                    | 在空目录创建 TS 游戏工作区，初始化 Git、提交钩子和 游戏根目录 目录。已有绑定时复用或恢复。                              |
+| `npm run init -- --app-id ID`                                                     | 在已有 TS 游戏工作区绑定指定项目。成功后在 maker.json 保存 appId。                                                      |
+| `npm run init -- --create --name 名称`                                            | 在已有 TS 游戏工作区创建远端项目并绑定。已有绑定时使用无参 init。                                                       |
+| `npm run check [--project 目录] [--game-entry 相对路径] [--stages eslint,prettier | all                                                                                                                     | none] [--chunk-size 数量] [--json]` | 检查类型、依赖、纹理用途、文本越界和界面约束。默认跳过全量 ESLint 与 Prettier。按需用 `--stages` 启用风格阶段，`--chunk-size` 默认每批 16 个文件。 |
+| `npm run typecheck`                                                               | 在内存中生成资源声明，检查类型、编译和界面诊断。                                                                        |
+| `npm run build [--reinit]`                                                        | 编译 TS、TSX 和资源，输出 Lua、源码映射和 UI JSON。--reinit 先按已有绑定恢复内层项目。                                  |
+| `npm run dev`                                                                     | 立即构建并监听 src/、assets/、tsconfig.json、.project/ 和 config/。120 ms 内合并变化。构建失败后继续监听。Ctrl+C 停止。 |
+| `npm run verify -- --built`                                                       | 直接运行 Git 中的游戏入口、UI 和资源，跳过编译。                                                                        |
+| `npm run verify`、`npm run preview`                                               | 自动构建后运行验收。下节列出全部参数。                                                                                  |
+| `pnpm run sync-sdk`                                                               | 工具仓库根据 workspaces/maker-empty-sdk/ 重新生成库内 SDK 声明。                                                        |
+| `pnpm run check:architecture`                                                     | 在工具仓库核对 `docs/architecture/` 与源码依赖（`@lilysandros/requirements-trace`）。                                   |
 
 UI 唯一编辑路径为 `src/**/*.tsx` → `npm run build` → `built-assets/ui/**/*.ui.json`。事件逻辑写在 TS 中。逆向转换只在测试内存中用于验证结构、事件和资源引用一致性。
 

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface VoxelMemberStress {
     force: Vector3
     torque: Vector3

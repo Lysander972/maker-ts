@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type PackageIOMode = number
   const PACKAGE_AUTO_CLOSE: PackageIOMode
   const PACKAGE_HOLDING: PackageIOMode

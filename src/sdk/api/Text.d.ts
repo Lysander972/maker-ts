@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type TextEffect = number
   const TE_NONE: TextEffect
   const TE_SHADOW: TextEffect

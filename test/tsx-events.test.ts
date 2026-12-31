@@ -141,12 +141,8 @@ class EventProject {
     const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
     t.after(() => AuthorWorkspace.close(root))
     mkdirSync(join(root, 'src'))
-    for (const name of ['ui', 'maker-ui.d.ts'])
-      cpSync(join('templates/game/.maker/types', name), join(root, '.maker/types', name), {
-        recursive: true,
-      })
     AuthorWorkspace.configuration(root)
-    cpSync('templates/game/tsconfig.json', join(root, 'tsconfig.json'))
+    AuthorWorkspace.sdkConfiguration(root)
     writeFileSync(join(root, 'package.json'), '{"type":"module"}')
     const view = join(root, 'src/form.tsx')
     const controller = join(root, 'src/main.ts')

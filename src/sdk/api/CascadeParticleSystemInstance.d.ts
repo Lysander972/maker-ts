@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CascadeTrailWidthMode = number
   const CASCADE_TRAIL_WIDTH_FROM_CENTRE: CascadeTrailWidthMode
   const CASCADE_TRAIL_WIDTH_FROM_FIRST: CascadeTrailWidthMode
@@ -45,13 +45,31 @@ declare module 'maker' {
     | 'EndTrails'
     | 'SetTrailSourceData'
   > {
-    GetBeamEndPoint(emitterIndex: number): [boolean, Vector3 | undefined]
-    GetBeamSourcePoint(emitterIndex: number, sourceIndex: number): [boolean, Vector3 | undefined]
-    GetBeamSourceTangent(emitterIndex: number, sourceIndex: number): [boolean, Vector3 | undefined]
-    GetBeamSourceStrength(emitterIndex: number, sourceIndex: number): [boolean, number | undefined]
-    GetBeamTargetPoint(emitterIndex: number, targetIndex: number): [boolean, Vector3 | undefined]
-    GetBeamTargetTangent(emitterIndex: number, targetIndex: number): [boolean, Vector3 | undefined]
-    GetBeamTargetStrength(emitterIndex: number, targetIndex: number): [boolean, number | undefined]
+    GetBeamEndPoint(emitterIndex: number): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    GetBeamSourcePoint(
+      emitterIndex: number,
+      sourceIndex: number,
+    ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    GetBeamSourceTangent(
+      emitterIndex: number,
+      sourceIndex: number,
+    ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    GetBeamSourceStrength(
+      emitterIndex: number,
+      sourceIndex: number,
+    ): LuaMultiReturn<[boolean, number | undefined]>
+    GetBeamTargetPoint(
+      emitterIndex: number,
+      targetIndex: number,
+    ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    GetBeamTargetTangent(
+      emitterIndex: number,
+      targetIndex: number,
+    ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    GetBeamTargetStrength(
+      emitterIndex: number,
+      targetIndex: number,
+    ): LuaMultiReturn<[boolean, number | undefined]>
     Activate(reset?: boolean): undefined
     Deactivate(): undefined
     SetActive(active: boolean, reset?: boolean): undefined

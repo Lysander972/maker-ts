@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface UIComponent extends Omit<
     Component,
     'root' | 'material' | 'texture' | 'GetRoot' | 'GetMaterial' | 'GetTexture'

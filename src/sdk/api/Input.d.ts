@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type MouseMode = number
   const MM_ABSOLUTE: MouseMode
   const MM_RELATIVE: MouseMode

@@ -8,6 +8,8 @@ import {
   copyFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { InitCommand } from '../../src/cli/InitCommand.ts'
+import { GitWorkspaceAdapter } from '../../src/infrastructure/GitWorkspaceAdapter.ts'
 import { ProjectScaffolder } from '../../src/workspace/ProjectScaffolder.ts'
 import { MakerConfiguration } from '../../src/compiler/MakerConfiguration.ts'
 import { resolve } from 'node:path'
@@ -122,8 +124,10 @@ export class MakerProject {
  */
 export class MakerInitializer {
   private readonly bind: ReturnType<typeof makerLibrary>['runInit']
-  public constructor(bind = makerLibrary().runInit) {
+  private readonly inContainer: typeof cloudWorkspace
+  public constructor(bind = makerLibrary().runInit, inContainer = cloudWorkspace) {
     this.bind = bind
+    this.inContainer = inContainer
   }
 
   /**
@@ -131,17 +135,23 @@ export class MakerInitializer {
    */
   public async run(selection: string[]): Promise<number> {
     const target = MakerProject.target()
-    if (cloudWorkspace(target)) {
+    const initialize = (): Promise<number> =>
+      new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run(true)
+    if (this.inContainer(target)) {
       if (selection.length) {
         console.error('容器使用宿主当前项目，运行 npm run init 补齐工作区文件。')
         return 2
       }
+      await initialize()
       MakerProject.initialize(target, false)
-      console.log('已初始化当前容器项目，云服务由宿主 Maker MCP 鉴权。')
+      console.log('已接管当前容器项目。')
       return 0
     }
     const config = resolve('maker.json')
     const bound = existsSync(config)
+    const legacyBinding = existsSync(resolve(target, '.maker-mcp/config.json'))
+    if (!bound && legacyBinding && selection.length === 0)
+      selection = ['--app-id', MakerProject.bindingId(target)]
     if (bound) {
       if (lstatSync(config).isSymbolicLink() || selection.length) return 2
       selection = ['--app-id', MakerProject.appId()]
@@ -157,7 +167,7 @@ export class MakerInitializer {
     const binding = resolve(target, '.maker-mcp')
     if (existsSync(binding) && lstatSync(binding).isSymbolicLink())
       throw new Error('绑定目录不能是链接')
-    if (bound && existsSync(resolve(target, '.maker-mcp/config.json'))) {
+    if (legacyBinding) {
       const id = MakerProject.bindingId()
       if (id !== value) {
         console.error(
@@ -165,8 +175,11 @@ export class MakerInitializer {
         )
         return 1
       }
-      MakerProject.initialize(process.cwd(), false)
-      console.log('复用已绑定的 Maker 项目 ' + value)
+      await initialize()
+      if (!bound)
+        writeFileSync(config, JSON.stringify({ appId: id }, null, 2) + '\n', { flag: 'wx' })
+      MakerProject.initialize(target, false)
+      console.log('已接管 Maker 项目 ' + value)
       return 0
     }
     const request = makerLibrary().parseArgs([
@@ -179,7 +192,8 @@ export class MakerInitializer {
     const appId = await this.bind(request, { json: true, silent: true })
     if (reuse && appId !== value) throw new Error('Maker 返回了不同项目')
     if (!bound) writeFileSync(config, JSON.stringify({ appId }, null, 2) + '\n', { flag: 'wx' })
-    MakerProject.initialize(process.cwd(), true)
+    await initialize()
+    MakerProject.initialize(target, true)
     console.log('Maker 已绑定 ' + appId)
     return 0
   }

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface CollisionEdge2D extends Omit<
     CollisionShape2D,
     | 'vertex1'

@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface CollisionCircle2D extends Omit<
     CollisionShape2D,
     'radius' | 'center' | 'SetRadius' | 'SetCenter' | 'SetCenter' | 'GetRadius' | 'GetCenter'

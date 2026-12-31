@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type TrailType = number
   const TT_FACE_CAMERA: TrailType
   const TT_BONE: TrailType

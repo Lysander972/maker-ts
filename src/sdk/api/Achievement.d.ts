@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type AchievementOperation = 'unlock' | 'increment'
   type AchievementType = 'normal' | 'platinum'
   interface AchievementResult {

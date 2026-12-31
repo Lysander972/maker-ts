@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type PaintBlendMode = number
   const PAINT_BLEND_REPLACE: PaintBlendMode
   const PAINT_BLEND_ADD: PaintBlendMode

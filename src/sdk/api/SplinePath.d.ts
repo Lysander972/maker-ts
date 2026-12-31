@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface SplinePath extends Omit<
     Component,
     | 'interpolationMode'

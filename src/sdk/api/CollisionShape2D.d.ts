@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   interface CollisionShape2D extends Omit<
     Component,
     | 'trigger'

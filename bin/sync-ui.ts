@@ -39,7 +39,7 @@ for (const patch of patches) {
   keys.get(owner)!.add(key)
 }
 for (const [name, members] of keys) {
-  const path = join('templates/game/.maker/types/ui', name + '.d.ts')
+  const path = join('src/sdk/ui', name + '.d.ts')
   const text = readFileSync(path, 'utf8')
   const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
   const spec = contract.get(name)!

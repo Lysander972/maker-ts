@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type CompressedFormat = number
   const CF_NONE: CompressedFormat
   const CF_RGBA: CompressedFormat

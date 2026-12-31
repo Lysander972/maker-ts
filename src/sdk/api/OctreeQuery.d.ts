@@ -1,5 +1,5 @@
 /** @noSelf */
-declare module 'maker' {
+declare module 'maker/internal' {
   type RayQueryLevel = number
   const RAY_AABB: RayQueryLevel
   const RAY_OBB: RayQueryLevel
