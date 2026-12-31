@@ -971,7 +971,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1
 
-   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。运行时证据应关联源码、生成结果、声明版本和需求 ID。
+   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。并行验收用例共享同一套 Web 引擎和验收资源，CI 在运行用例前通过 `maker runtime install --target web` 完成安装。运行时证据应关联源码、生成结果、声明版本和需求 ID。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands

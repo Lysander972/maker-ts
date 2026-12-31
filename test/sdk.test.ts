@@ -1673,27 +1673,34 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
   })
   const errors: string[] = []
   for (const [path, inputs] of projects) {
-    const config = ts.getParsedCommandLineOfConfigFile(
-      path,
-      {},
-      {
-        ...ts.sys,
-        onUnRecoverableConfigFileDiagnostic: (issue) =>
-          assert.fail(ts.flattenDiagnosticMessageText(issue.messageText, ' ')),
-      },
-    )
-    assert.ok(config)
-    const program = ts.createProgram(config.fileNames, config.options)
-    for (const file of inputs)
-      if (!program.getSourceFile(file)) errors.push(file + ' outside ' + path)
-    for (const issue of [...config.errors, ...ts.getPreEmitDiagnostics(program)])
-      errors.push(
-        ts.formatDiagnostic(issue, {
-          getCanonicalFileName: (name) => name,
-          getCurrentDirectory: ts.sys.getCurrentDirectory,
-          getNewLine: () => '\n',
-        }),
+    const configs = [path]
+    const nodeProject = join(dirname(path), 'tsconfig.node.json')
+    if (existsSync(nodeProject)) configs.push(nodeProject)
+    const programs = configs.map((configPath) => {
+      const config = ts.getParsedCommandLineOfConfigFile(
+        configPath,
+        {},
+        {
+          ...ts.sys,
+          onUnRecoverableConfigFileDiagnostic: (issue) =>
+            assert.fail(ts.flattenDiagnosticMessageText(issue.messageText, ' ')),
+        },
       )
+      assert.ok(config)
+      const program = ts.createProgram(config.fileNames, config.options)
+      for (const issue of [...config.errors, ...ts.getPreEmitDiagnostics(program)])
+        errors.push(
+          ts.formatDiagnostic(issue, {
+            getCanonicalFileName: (name) => name,
+            getCurrentDirectory: ts.sys.getCurrentDirectory,
+            getNewLine: () => '\n',
+          }),
+        )
+      return program
+    })
+    for (const file of inputs)
+      if (!programs.some((program) => program.getSourceFile(file)))
+        errors.push(file + ' outside ' + configs.join(', '))
   }
   assert.deepEqual(errors, [])
 })

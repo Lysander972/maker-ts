@@ -925,8 +925,13 @@ test('defaults are accepted and the editable resource configuration still reject
     diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.file),
     ['src/variable.ts'],
   )
-  writeFileSync(config, 'export interface AssetConfig {\n  readonly name: string\n}\n')
-  const invalid = await service.check(root)
+  const invalidRoot = CheckProject.create(t, { 'main.ts': "import '../config/assets.ts'\n" })
+  mkdirSync(join(invalidRoot, 'config'))
+  writeFileSync(
+    join(invalidRoot, 'config/assets.ts'),
+    'export interface AssetConfig {\n  readonly name: string\n}\n',
+  )
+  const invalid = await service.check(invalidRoot)
   assert.deepEqual(
     invalid.diagnostics.filter((d) => d.file === 'config/assets.ts').map((d) => d.rule),
     ['no-restricted-syntax'],

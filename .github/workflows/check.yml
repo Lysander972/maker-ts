@@ -17,4 +17,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
       - run: pnpm run check:architecture
+      - run: node bin/maker-ts.ts maker runtime install --target web
       - run: pnpm run test:static
