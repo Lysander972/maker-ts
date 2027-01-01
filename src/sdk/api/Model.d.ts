@@ -45,11 +45,21 @@ declare module 'maker/internal' {
     GetGeometry(index: number, lodLevel: number): Geometry
     GetGeometryCenter(index: number): Vector3
     GetNumMorphs(): number
+    /** Return model-owned morph metadata by name, or nil if not found. */
     GetMorph(name: string): ModelMorph
+    /** Return model-owned morph metadata by name hash, or nil if not found. */
     GetMorph(nameHash: StringHash | string): ModelMorph
+    /** Return model-owned morph metadata by zero-based index, or nil if out of range. */
     GetMorph(index: number): ModelMorph
     GetMorphRangeStart(bufferIndex: number): number
     GetMorphRangeCount(bufferIndex: number): number
+    /**
+     * Set vertex buffers with morph range data
+     * @param buffers - Array of vertex buffers
+     * @param morphRangeStarts - Starting indices for morph ranges
+     * @param morphRangeCounts - Counts for morph ranges
+     * @returns True if successful
+     */
     SetVertexBuffers(
       buffers: ReadonlyArray<VertexBuffer>,
       morphRangeStarts: ReadonlyArray<number>,

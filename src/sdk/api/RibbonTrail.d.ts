@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** TrailType enum values */
   type TrailType = number
   const TT_FACE_CAMERA: TrailType
   const TT_BONE: TrailType

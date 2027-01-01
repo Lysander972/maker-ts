@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** DOFQuality enum values */
   type DOFQuality = number
   const DOF_QUALITY_LOW: DOFQuality
   const DOF_QUALITY_MEDIUM: DOFQuality

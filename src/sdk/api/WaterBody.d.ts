@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** WaterSurfaceStatus enum values */
   type WaterSurfaceStatus = number
   const WATER_SURFACE_NO_DOMAIN: WaterSurfaceStatus
   const WATER_SURFACE_UNSUPPORTED: WaterSurfaceStatus

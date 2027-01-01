@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** CollisionEventMode enum values */
   type CollisionEventMode = number
   const COLLISION_NEVER: CollisionEventMode
   const COLLISION_ACTIVE: CollisionEventMode

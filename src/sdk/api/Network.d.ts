@@ -11,7 +11,9 @@ declare module 'maker/internal' {
     serverConnection: Connection
     serverRunning: boolean
     packageCacheDir: string
+    /** @param port - unsigned short */
     Connect(address: string, port: number, scene?: Scene, identity?: VariantMap): boolean
+    /** @param port - unsigned short */
     ConnectWithTransport(
       address: string,
       port: number,
@@ -20,8 +22,11 @@ declare module 'maker/internal' {
       identity?: VariantMap,
     ): boolean
     Disconnect(waitMSec?: number): LuaMultiReturn<[undefined]>
+    /** @param port - unsigned short */
     StartServer(port: number): boolean
+    /** @param port - unsigned short */
     StartServerWithTransport(port: number, protocol: TransportProtocol): boolean
+    /** @param port - unsigned short */
     AddServerTransport(port: number, protocol: TransportProtocol): boolean
     StopServerTransport(protocol: TransportProtocol): boolean
     StopServer(): LuaMultiReturn<[undefined]>
@@ -79,7 +84,12 @@ declare module 'maker/internal' {
     GetServerConnectionTimeout(): number
     SetPausedTimeout(timeoutMs: number): LuaMultiReturn<[undefined]>
     GetPausedTimeout(): number
+    /**
+     * Replicate node/component removal as soon as the object leaves the scene, even if Lua still references it.
+     * Default false (legacy: removal is sent only after the object is destroyed). Enable on both server and client.
+     */
     SetReplicateRemovalOnDetach(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Return whether node/component removal is replicated as soon as the object leaves the scene. */
     GetReplicateRemovalOnDetach(): boolean
     RegisterRemoteEvent(eventType: StringHash | string): LuaMultiReturn<[undefined]>
     RegisterRemoteEvent(eventType: string): LuaMultiReturn<[undefined]>
@@ -104,6 +114,7 @@ declare module 'maker/internal' {
     GetGUID(): string
     DiscoverHosts(port: number): LuaMultiReturn<[undefined]>
     SetDiscoveryBeacon(data: VariantMap): LuaMultiReturn<[undefined]>
+    /** @param port - unsigned short */
     SetNATServerInfo(address: string, port: number): LuaMultiReturn<[undefined]>
     AttemptNATPunchtrough(
       guid: string,

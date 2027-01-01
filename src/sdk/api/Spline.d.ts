@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** InterpolationMode enum values */
   type InterpolationMode = number
   const BEZIER_CURVE: InterpolationMode
   const CATMULL_ROM_CURVE: InterpolationMode

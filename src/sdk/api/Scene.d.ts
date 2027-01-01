@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** LoadMode enum values */
   type LoadMode = number
   const LOAD_RESOURCES_ONLY: LoadMode
   const LOAD_SCENE: LoadMode
@@ -160,6 +161,7 @@ declare module 'maker/internal' {
     SetSmoothingConstant(constant: number): LuaMultiReturn<[undefined]>
     SetSnapThreshold(threshold: number): LuaMultiReturn<[undefined]>
     SetAsyncLoadingMs(ms: number): LuaMultiReturn<[undefined]>
+    /** Return the scene-owned water query service; works without a Renderer. */
     GetWaterWorld(): WaterWorld
     GetNode(id: number): Node
     IsReplicatedID(id: number): boolean

@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** InterpMethod enum values */
   type InterpMethod = number
   const IM_NONE: InterpMethod
   const IM_LINEAR: InterpMethod

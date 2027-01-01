@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** ConstraintType enum values */
   type ConstraintType = number
   const CONSTRAINT_POINT: ConstraintType
   const CONSTRAINT_HINGE: ConstraintType

@@ -11,12 +11,21 @@ import * as Raw from 'maker/internal'
 import { checkSdkReturn } from './checkSdkReturn.js'
 
 /**
+ * 将 CloudValue 编码为 JSON 文本，或从文本解析值。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
 
 export class JsonCodec {
   private constructor() {}
+  /**
+   * Encode a Lua value to a JSON string.
+   * Tables with consecutive integer keys (1..n) are encoded as JSON arrays;
+   * tables with string keys are encoded as JSON objects.
+   * Maximum nesting depth: 64.
+   * @param value - The Lua value to encode (table, string, number, boolean, or None)
+   * @returns The JSON string
+   */
   public static encode(value: ApiServices.CloudValue): string {
     return checkSdkReturn(
       Raw.cjson.encode(value.native),
@@ -24,6 +33,12 @@ export class JsonCodec {
       { kind: 'string' },
     )
   }
+  /**
+   * Decode a JSON string into a Lua value.
+   * JSON objects become Lua tables with string keys;
+   * JSON arrays become Lua tables with integer keys starting from 1.
+   * @returns The decoded Lua value
+   */
   public static decode(text: string): ApiServices.CloudValue {
     return ApiServices.CloudValue.wrap(
       checkSdkReturn(Raw.cjson.decode(text), 'cjson.decode .emmylua/__manual_types.d.lua:286 #1', {
@@ -31,6 +46,7 @@ export class JsonCodec {
       }),
     )
   }
+  /** 取得表示 JSON 空值的 CloudValue。 */
   public static nullValue(): ApiServices.CloudValue {
     const [result] = Raw.cjson.null()
     return ApiServices.CloudValue.wrap(
@@ -39,15 +55,19 @@ export class JsonCodec {
       }),
     )
   }
+  /** 运行时使用的 JSON 模块名。 */
   public static get moduleName(): string {
     return Raw.cjson._NAME
   }
+  /** 运行时 JSON 编解码库的版本号。 */
   public static get version(): string {
     return Raw.cjson._VERSION
   }
 }
+/** 查询运行时类型名或将值转换为指定的引擎类型。 */
 export class NativeType {
   private constructor() {}
+  /** Get the type name of an object */
   public static typeName(value: ApiServices.CloudValue): string {
     return checkSdkReturn(
       Raw.tolua.type(value.native),
@@ -55,6 +75,7 @@ export class NativeType {
       { kind: 'string' },
     )
   }
+  /** Cast an object to a specific type */
   public static cast(value: ApiServices.CloudValue, typeName: string): ApiServices.CloudValue {
     return ApiServices.CloudValue.wrap(
       checkSdkReturn(
@@ -65,8 +86,13 @@ export class NativeType {
     )
   }
 }
+/** 启动协程，按时间或事件挂起并恢复执行。 */
 export class Coroutine {
   private constructor() {}
+  /**
+   * Start a new coroutine immediately
+   * @returns success, any ... # Returns the result of coroutine.resume()
+   */
   public static start(callback: (this: void) => void): [boolean, ApiServices.CloudValue] {
     const [ok, result] = Raw.coroutine.start(() => {
       callback()
@@ -82,6 +108,11 @@ export class Coroutine {
       ),
     ]
   }
+  /**
+   * Suspend the current coroutine for a specified time
+   * @param time - Time to sleep in seconds
+   * @returns ... # Returns when the coroutine is resumed after the specified time
+   */
   public static sleep(time: number): ApiServices.CloudValue {
     return ApiServices.CloudValue.wrap(
       checkSdkReturn(
@@ -91,9 +122,15 @@ export class Coroutine {
       ),
     )
   }
+  /** Update all sleeping coroutines (internal use, called by the engine) */
   public static update(step: number): void {
     Raw.coroutine.update(step)
   }
+  /**
+   * Wait for a specific event in the current coroutine
+   * @param event - The event name to wait for
+   * @returns ... # Returns when the event is sent via coroutine.sendevent()
+   */
   public static waitEvent(event: string): ApiServices.CloudValue {
     return ApiServices.CloudValue.wrap(
       checkSdkReturn(
@@ -103,11 +140,16 @@ export class Coroutine {
       ),
     )
   }
+  /**
+   * Send an event to wake up all coroutines waiting for it
+   * @param event - The event name to send
+   */
   public static sendEvent(event: string): void {
     Raw.coroutine.sendevent(event)
   }
 }
 
+/** 读取文件当前使用的原生句柄，并以 CloudValue 返回。 */
 export function FileGetHandle(receiver: ApiResources.FileInstance): ApiServices.CloudValue {
   return ApiServices.CloudValue.wrap(
     checkSdkReturn(receiver.native.GetHandle(), 'File:GetHandle .emmylua/File.d.lua:67 #1', {
@@ -116,12 +158,14 @@ export function FileGetHandle(receiver: ApiResources.FileInstance): ApiServices.
   )
 }
 
+/** 读取 Texture2D 的渲染表面。 */
 export function readTexture2DRenderSurface(
   receiver: ApiResources.Texture2DInstance,
 ): ApiRendering.RenderSurfaceInstance {
   return ApiRendering.RenderSurfaceInstance.wrap(receiver.native.renderSurface)
 }
 
+/** 读取 Texture2D 的渲染表面。 */
 export function Texture2DGetRenderSurface(
   receiver: ApiResources.Texture2DInstance,
 ): ApiRendering.RenderSurfaceInstance {
@@ -134,12 +178,17 @@ export function Texture2DGetRenderSurface(
   )
 }
 
+/** 读取用于三维声音衰减的监听器。普通 SoundSource 不使用该监听器。 */
 export function readAudioListener(
   receiver: ApiResources.AudioInstance,
 ): ApiScene.SoundListenerInstance {
   return ApiScene.SoundListenerInstance.wrap(receiver.native.listener)
 }
 
+/**
+ * Set the listener used by SoundSource3D. SoundSource is non-positional and does not use the listener.
+ * The listener must be sceneless or belong to the same scene as a SoundSource3D to avoid full attenuation.
+ */
 export function AudioSetListener(
   receiver: ApiResources.AudioInstance,
   listener: ApiScene.SoundListenerInstance,
@@ -148,6 +197,7 @@ export function AudioSetListener(
   checkSdkReturn(result, 'Audio:SetListener .emmylua/Audio.d.lua:55 #1', { kind: 'nil' })
 }
 
+/** 读取为三维声音计算衰减的监听器，使用前需先指定监听器。 */
 export function AudioGetListener(
   receiver: ApiResources.AudioInstance,
 ): ApiScene.SoundListenerInstance {
@@ -159,6 +209,7 @@ export function AudioGetListener(
   )
 }
 
+/** Return all sound sources registered with this audio subsystem. */
 export function AudioGetSoundSources(
   receiver: ApiResources.AudioInstance,
 ): ReadonlyArray<ApiScene.SoundSourceInstance> {
@@ -169,10 +220,12 @@ export function AudioGetSoundSources(
   ).map((value) => ApiScene.SoundSourceInstance.wrap(value))
 }
 
+/** 读取 Material 的关联场景。 */
 export function readMaterialScene(receiver: ApiResources.MaterialInstance): ApiScene.SceneInstance {
   return ApiScene.SceneInstance.wrap(receiver.native.scene)
 }
 
+/** 设置 Material 的关联场景。 */
 export function MaterialSetScene(
   receiver: ApiResources.MaterialInstance,
   scene: ApiScene.SceneInstance,
@@ -181,6 +234,7 @@ export function MaterialSetScene(
   checkSdkReturn(result, 'Material:SetScene .emmylua/Material.d.lua:166 #1', { kind: 'nil' })
 }
 
+/** 读取 Material 的关联场景。 */
 export function MaterialGetScene(receiver: ApiResources.MaterialInstance): ApiScene.SceneInstance {
   return ApiScene.SceneInstance.wrap(
     checkSdkReturn(receiver.native.GetScene(), 'Material:GetScene .emmylua/Material.d.lua:273 #1', {
@@ -190,6 +244,7 @@ export function MaterialGetScene(receiver: ApiResources.MaterialInstance): ApiSc
   )
 }
 
+/** 按名称读取模型的形态变形数据。 */
 export function ModelGetMorph(
   receiver: ApiResources.ModelInstance,
   name: string,
@@ -209,6 +264,7 @@ export function ModelGetMorph(
   )
 }
 
+/** 按名称哈希读取模型的形态变形数据。 */
 export function ModelGetMorphByHash(
   receiver: ApiResources.ModelInstance,
   nameHash: ApiMath.StringHashInstance,
@@ -232,6 +288,7 @@ export function ModelGetMorphByHash(
   )
 }
 
+/** 按从 0 开始的索引读取模型的形态变形数据。 */
 export function ModelGetMorphAt(
   receiver: ApiResources.ModelInstance,
   index: number,
@@ -251,6 +308,7 @@ export function ModelGetMorphAt(
   )
 }
 
+/** 读取 TextureCube 的渲染表面。 */
 export function TextureCubeGetRenderSurface(
   receiver: ApiResources.TextureCubeInstance,
   face: number,
@@ -264,18 +322,21 @@ export function TextureCubeGetRenderSurface(
   )
 }
 
+/** 读取 JSONValue 的空数组值。 */
 export function readJSONValueEmptyArray(
   receiver: ApiResources.JSONValueInstance,
 ): ApiValues.JSONArrayValue {
   return ApiValues.JSONArrayValue.wrap(receiver.native.emptyArray)
 }
 
+/** 读取 JSONValue 的空对象值。 */
 export function readJSONValueEmptyObject(
   receiver: ApiResources.JSONValueInstance,
 ): ApiValues.JSONObjectValue {
   return ApiValues.JSONObjectValue.wrap(receiver.native.emptyObject)
 }
 
+/** 设置 JSONValue 的数组内容。 */
 export function JSONValueSetArray(
   receiver: ApiResources.JSONValueInstance,
   value: ApiValues.JSONArrayValue,
@@ -284,6 +345,7 @@ export function JSONValueSetArray(
   checkSdkReturn(result, 'JSONValue:SetArray .emmylua/JSONValue.d.lua:99 #1', { kind: 'nil' })
 }
 
+/** 设置 JSONValue 的对象内容。 */
 export function JSONValueSetObject(
   receiver: ApiResources.JSONValueInstance,
   value: ApiValues.JSONObjectValue,
@@ -292,6 +354,7 @@ export function JSONValueSetObject(
   checkSdkReturn(result, 'JSONValue:SetObject .emmylua/JSONValue.d.lua:103 #1', { kind: 'nil' })
 }
 
+/** 读取 JSONValue 的数组内容。 */
 export function JSONValueGetArray(
   receiver: ApiResources.JSONValueInstance,
 ): ApiValues.JSONArrayValue {
@@ -304,6 +367,7 @@ export function JSONValueGetArray(
   )
 }
 
+/** 读取 JSONValue 的对象内容。 */
 export function JSONValueGetObject(
   receiver: ApiResources.JSONValueInstance,
 ): ApiValues.JSONObjectValue {
@@ -316,6 +380,7 @@ export function JSONValueGetObject(
   )
 }
 
+/** 读取 VectorBuffer 的缓冲数据。 */
 export function VectorBufferGetData(
   receiver: ApiResources.VectorBufferInstance,
 ): ApiServices.CloudValue {
@@ -328,6 +393,7 @@ export function VectorBufferGetData(
   )
 }
 
+/** 读取 VectorBuffer 的可写缓冲数据。 */
 export function VectorBufferGetModifiableData(
   receiver: ApiResources.VectorBufferInstance,
 ): ApiServices.CloudValue {
@@ -340,12 +406,14 @@ export function VectorBufferGetModifiableData(
   )
 }
 
+/** 读取 Texture2DArray 的渲染表面。 */
 export function readTexture2DArrayRenderSurface(
   receiver: ApiResources.Texture2DArrayInstance,
 ): ApiRendering.RenderSurfaceInstance {
   return ApiRendering.RenderSurfaceInstance.wrap(receiver.native.renderSurface)
 }
 
+/** Return a layer render surface, or null for an invalid layer or non-renderable texture. Defaults to layer zero. */
 export function Texture2DArrayGetRenderSurface(
   receiver: ApiResources.Texture2DArrayInstance,
   ...options: [layer?: number]
@@ -359,12 +427,14 @@ export function Texture2DArrayGetRenderSurface(
   )
 }
 
+/** 读取 AnimationTrack 的全部关键帧。 */
 export function readAnimationTrackKeyFrames(
   receiver: ApiResources.AnimationTrackInstance,
 ): ReadonlyArray<ApiValues.AnimationKeyFrameValue> {
   return receiver.native.keyFrames.map((value) => ApiValues.AnimationKeyFrameValue.wrap(value))
 }
 
+/** 设置 AnimationTrack 的关键帧。 */
 export function AnimationTrackSetKeyFrame(
   receiver: ApiResources.AnimationTrackInstance,
   index: number,
@@ -376,6 +446,7 @@ export function AnimationTrackSetKeyFrame(
   })
 }
 
+/** 添加 AnimationTrack 的关键帧。 */
 export function AnimationTrackAddKeyFrame(
   receiver: ApiResources.AnimationTrackInstance,
   keyFrame: ApiValues.AnimationKeyFrameValue,
@@ -386,6 +457,7 @@ export function AnimationTrackAddKeyFrame(
   })
 }
 
+/** 插入 AnimationTrack 的关键帧。 */
 export function AnimationTrackInsertKeyFrame(
   receiver: ApiResources.AnimationTrackInstance,
   index: number,
@@ -397,6 +469,7 @@ export function AnimationTrackInsertKeyFrame(
   })
 }
 
+/** 读取 AnimationTrack 的关键帧。 */
 export function AnimationTrackGetKeyFrame(
   receiver: ApiResources.AnimationTrackInstance,
   index: number,
@@ -419,6 +492,7 @@ export function AnimationTrackGetKeyFrame(
   )
 }
 
+/** 按可选类型名读取 Variant 的内容，并封装为 CloudValue。 */
 export function VariantGet(
   receiver: ApiResources.VariantInstance,
   ...options: [typeValue?: string]
@@ -430,6 +504,7 @@ export function VariantGet(
   )
 }
 
+/** 读取 Variant 的无类型指针。 */
 export function VariantGetVoidPtr(
   receiver: ApiResources.VariantInstance,
   typeValue: string,
@@ -443,6 +518,7 @@ export function VariantGetVoidPtr(
   )
 }
 
+/** 读取 Variant 的对象指针。 */
 export function VariantGetPtr(
   receiver: ApiResources.VariantInstance,
 ): ApiPointers.RefCountedInstance {
@@ -673,6 +749,7 @@ export function VariantGetPtr(
   )
 }
 
+/** 读取 WaterViewState 的关联水体。 */
 export function WaterViewStateGetBody(
   receiver: ApiResources.WaterViewStateInstance,
 ): ApiScene.WaterBodyInstance {
@@ -685,6 +762,7 @@ export function WaterViewStateGetBody(
   )
 }
 
+/** 读取 PackageFile 的文件索引项。 */
 export function PackageFileGetEntry(
   receiver: ApiResources.PackageFileInstance,
   fileName: string,
@@ -706,14 +784,17 @@ export function PackageFileGetEntry(
   )
 }
 
+/** 读取 Bone 的关联节点。 */
 export function readBoneNode(receiver: ApiResources.BoneInstance): ApiScene.NodeInstance {
   return ApiScene.NodeInstance.wrap(receiver.native.node)
 }
 
+/** 读取 Node 的所属连接。 */
 export function readNodeOwner(receiver: ApiScene.NodeInstance): ApiServices.ConnectionInstance {
   return ApiServices.ConnectionInstance.wrap(receiver.native.owner)
 }
 
+/** 设置 Node 的所属连接。 */
 export function NodeSetOwner(
   receiver: ApiScene.NodeInstance,
   owner: ApiServices.ConnectionInstance,
@@ -722,6 +803,7 @@ export function NodeSetOwner(
   checkSdkReturn(result, 'Node:SetOwner .emmylua/Node.d.lua:336 #1', { kind: 'nil' })
 }
 
+/** 读取 Node 的所属连接。 */
 export function NodeGetOwner(receiver: ApiScene.NodeInstance): ApiServices.ConnectionInstance {
   return ApiServices.ConnectionInstance.wrap(
     checkSdkReturn(receiver.native.GetOwner(), 'Node:GetOwner .emmylua/Node.d.lua:495 #1', {
@@ -731,6 +813,7 @@ export function NodeGetOwner(receiver: ApiScene.NodeInstance): ApiServices.Conne
   )
 }
 
+/** 从输入流加载节点，用场景解析器恢复对象引用。 */
 export function NodeLoad(
   receiver: ApiScene.NodeInstance,
   source: ApiResources.DeserializerInstance,
@@ -744,6 +827,7 @@ export function NodeLoad(
   )
 }
 
+/** 从 XML 加载节点并解析场景引用。 */
 export function NodeLoadXMLWithResolver(
   receiver: ApiScene.NodeInstance,
   source: ApiResources.XMLElementInstance,
@@ -757,6 +841,7 @@ export function NodeLoadXMLWithResolver(
   )
 }
 
+/** 从 JSON 加载节点并解析场景引用。 */
 export function NodeLoadJSONWithResolver(
   receiver: ApiScene.NodeInstance,
   source: ApiResources.JSONValueInstance,
@@ -770,6 +855,7 @@ export function NodeLoadJSONWithResolver(
   )
 }
 
+/** 清理场景中与指定网络连接关联的数据。 */
 export function SceneCleanupConnection(
   receiver: ApiScene.SceneInstance,
   connection: ApiServices.ConnectionInstance,
@@ -778,12 +864,14 @@ export function SceneCleanupConnection(
   checkSdkReturn(result, 'Scene:CleanupConnection .emmylua/Scene.d.lua:294 #1', { kind: 'nil' })
 }
 
+/** 读取 AnimationStateMachine 的参数上下文。 */
 export function readAnimationStateMachineParameterContext(
   receiver: ApiScene.AnimationStateMachineInstance,
 ): ApiPointers.ParameterContextInstance {
   return ApiPointers.ParameterContextInstance.wrap(receiver.native.parameterContext)
 }
 
+/** 读取 AnimationStateMachine 的参数上下文。 */
 export function AnimationStateMachineGetParameterContext(
   receiver: ApiScene.AnimationStateMachineInstance,
 ): ApiPointers.ParameterContextInstance {
@@ -796,6 +884,7 @@ export function AnimationStateMachineGetParameterContext(
   )
 }
 
+/** 设置 AnimationStateMachine 的参数上下文。 */
 export function AnimationStateMachineSetParameterContext(
   receiver: ApiScene.AnimationStateMachineInstance,
   context: ApiPointers.ParameterContextInstance,
@@ -808,6 +897,7 @@ export function AnimationStateMachineSetParameterContext(
   )
 }
 
+/** 读取 BillboardSet 的公告板数据。 */
 export function BillboardSetGetBillboard(
   receiver: ApiScene.BillboardSetInstance,
   index: number,
@@ -833,12 +923,14 @@ export function BillboardSetGetBillboard(
   )
 }
 
+/** 读取 CharacterComponent 的角色控制状态。 */
 export function readCharacterComponentControls(
   receiver: ApiScene.CharacterComponentInstance,
 ): ApiServices.ControlsInstance {
   return ApiServices.ControlsInstance.wrap(receiver.native.controls)
 }
 
+/** 设置 CrowdManager 的避障参数。 */
 export function CrowdManagerSetObstacleAvoidanceParams(
   receiver: ApiScene.CrowdManagerInstance,
   obstacleAvoidanceType: number,
@@ -852,6 +944,7 @@ export function CrowdManagerSetObstacleAvoidanceParams(
   )
 }
 
+/** 读取 CrowdManager 的避障参数。 */
 export function CrowdManagerGetObstacleAvoidanceParams(
   receiver: ApiScene.CrowdManagerInstance,
   obstacleAvoidanceType: number,
@@ -880,6 +973,10 @@ export function CrowdManagerGetObstacleAvoidanceParams(
   )
 }
 
+/**
+ * 注意：经本函数写入的字段引擎无法记账（分不清"写过"和"未初始化"）。切线要生效，请走 DefineTangent / GenerateTangents，
+ * 或用 DefineGeometry(..., hasTangents=true) 声明"我自己填"——后者下 Commit() 不会碰这块 geometry 的顶点。
+ */
 export function CustomGeometryGetVertex(
   receiver: ApiScene.CustomGeometryInstance,
   geometryIndex: number,
@@ -904,12 +1001,14 @@ export function CustomGeometryGetVertex(
   )
 }
 
+/** 读取 LuaScriptInstance 的脚本文件。 */
 export function readLuaScriptInstanceScriptFile(
   receiver: ApiScene.LuaScriptInstanceInstance,
 ): ApiValues.LuaFileValue {
   return ApiValues.LuaFileValue.wrap(receiver.native.scriptFile)
 }
 
+/** 设置 LuaScriptInstance 的脚本文件。 */
 export function LuaScriptInstanceSetScriptFile(
   receiver: ApiScene.LuaScriptInstanceInstance,
   scriptFile: ApiValues.LuaFileValue,
@@ -920,6 +1019,7 @@ export function LuaScriptInstanceSetScriptFile(
   })
 }
 
+/** 取消脚本实例对指定发送者的具名事件订阅。 */
 export function LuaScriptInstanceUnsubscribeFromEventFrom(
   receiver: ApiScene.LuaScriptInstanceInstance,
   sender: ApiPointers.EngineObjectInstance,
@@ -933,6 +1033,7 @@ export function LuaScriptInstanceUnsubscribeFromEventFrom(
   )
 }
 
+/** 取消脚本实例对指定发送者的全部事件订阅。 */
 export function LuaScriptInstanceUnsubscribeFromEvents(
   receiver: ApiScene.LuaScriptInstanceInstance,
   sender: ApiPointers.EngineObjectInstance,
@@ -945,6 +1046,7 @@ export function LuaScriptInstanceUnsubscribeFromEvents(
   )
 }
 
+/** 查询脚本实例是否订阅了指定发送者的事件。 */
 export function LuaScriptInstanceHasSubscribedToEventFrom(
   receiver: ApiScene.LuaScriptInstanceInstance,
   sender: ApiPointers.EngineObjectInstance,
@@ -957,6 +1059,7 @@ export function LuaScriptInstanceHasSubscribedToEventFrom(
   )
 }
 
+/** 读取 LuaScriptInstance 的脚本文件。 */
 export function LuaScriptInstanceGetScriptFile(
   receiver: ApiScene.LuaScriptInstanceInstance,
 ): ApiValues.LuaFileValue {
@@ -969,6 +1072,7 @@ export function LuaScriptInstanceGetScriptFile(
   )
 }
 
+/** 从脚本文件创建指定类型的对象，返回是否成功。 */
 export function LuaScriptInstanceCreateObjectFromFile(
   receiver: ApiScene.LuaScriptInstanceInstance,
   file: ApiValues.LuaFileValue,
@@ -981,6 +1085,7 @@ export function LuaScriptInstanceCreateObjectFromFile(
   )
 }
 
+/** 在指定引擎上下文中注册射线车辆类型。 */
 export function RaycastVehicleRegisterObject(
   receiver: ApiScene.RaycastVehicleInstance,
   context: ApiScripts.Context,
@@ -991,6 +1096,7 @@ export function RaycastVehicleRegisterObject(
   })
 }
 
+/** 读取 HttpClient 的引擎上下文。 */
 export function HttpClientGetContext(receiver: ApiServices.HttpClientInstance): ApiScripts.Context {
   return ApiScripts.Context.wrap(
     checkSdkReturn(
@@ -1001,6 +1107,7 @@ export function HttpClientGetContext(receiver: ApiServices.HttpClientInstance): 
   )
 }
 
+/** 读取 Serializable 的属性信息。 */
 export function SerializableGetAttributeInfo(
   receiver: ApiEvents.SerializableInstance,
   index: number,
@@ -1018,6 +1125,7 @@ export function SerializableGetAttributeInfo(
   )
 }
 
+/** 注册轨道动画完成一次播放时的回调，接收轨道索引和动画名。 */
 export function SpineInstanceSetCompleteListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
@@ -1030,6 +1138,7 @@ export function SpineInstanceSetCompleteListener(
   })
 }
 
+/** 注册轨道动画开始时的回调，接收轨道索引和动画名。 */
 export function SpineInstanceSetStartListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
@@ -1042,6 +1151,7 @@ export function SpineInstanceSetStartListener(
   })
 }
 
+/** 注册轨道动画结束时的回调，接收轨道索引和动画名。 */
 export function SpineInstanceSetEndListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
@@ -1054,6 +1164,7 @@ export function SpineInstanceSetEndListener(
   })
 }
 
+/** 注册轨道条目释放时的回调，接收轨道索引和动画名。 */
 export function SpineInstanceSetDisposeListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
@@ -1066,6 +1177,7 @@ export function SpineInstanceSetDisposeListener(
   })
 }
 
+/** 接收动画时间线事件，包括轨道、事件名和整数、浮点、字符串参数。 */
 export function SpineInstanceSetEventListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
@@ -1078,6 +1190,7 @@ export function SpineInstanceSetEventListener(
   })
 }
 
+/** 使用指定的引擎上下文创建骨骼物理组件。 */
 export function NewKawaiiPhysics(context: ApiScripts.Context): ApiScene.KawaiiPhysicsInstance {
   return ApiScene.KawaiiPhysicsInstance.wrap(
     checkSdkReturn(
@@ -1088,6 +1201,7 @@ export function NewKawaiiPhysics(context: ApiScripts.Context): ApiScene.KawaiiPh
   )
 }
 
+/** 使用指定的引擎上下文创建骨骼物理组件。 */
 export function CreateKawaiiPhysics(context: ApiScripts.Context): ApiScene.KawaiiPhysicsInstance {
   return ApiScene.KawaiiPhysicsInstance.wrap(
     checkSdkReturn(
@@ -1099,6 +1213,7 @@ export function CreateKawaiiPhysics(context: ApiScripts.Context): ApiScene.Kawai
 }
 
 /**
+ * 按字段名从 VariantMap 中读取指定类型的值。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1108,6 +1223,7 @@ export class VariantFields {
   }
 
   private constructor() {}
+  /** 按键从 VariantMap 读取 Vector2 值。 */
   public static GetVector2(values: ApiResources.VariantMap, key: string): ApiMath.Vector2Instance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithVector2
     return ApiMath.Vector2Instance.wrap(
@@ -1118,6 +1234,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Vector4 值。 */
   public static GetVector4(values: ApiResources.VariantMap, key: string): ApiMath.Vector4Instance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithVector4
     return ApiMath.Vector4Instance.wrap(
@@ -1128,6 +1245,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Quaternion 值。 */
   public static GetQuaternion(
     values: ApiResources.VariantMap,
     key: string,
@@ -1141,6 +1259,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Color 值。 */
   public static GetColor(values: ApiResources.VariantMap, key: string): ApiMath.ColorInstance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithColor
     return ApiMath.ColorInstance.wrap(
@@ -1151,6 +1270,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Rect 值。 */
   public static GetRect(values: ApiResources.VariantMap, key: string): ApiMath.RectInstance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithRect
     return ApiMath.RectInstance.wrap(
@@ -1161,6 +1281,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 IntRect 值。 */
   public static GetIntRect(values: ApiResources.VariantMap, key: string): ApiMath.IntRectInstance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithIntRect
     return ApiMath.IntRectInstance.wrap(
@@ -1171,6 +1292,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 IntVector3 值。 */
   public static GetIntVector3(
     values: ApiResources.VariantMap,
     key: string,
@@ -1184,6 +1306,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Matrix3 值。 */
   public static GetMatrix3(values: ApiResources.VariantMap, key: string): ApiMath.Matrix3Instance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithMatrix3
     return ApiMath.Matrix3Instance.wrap(
@@ -1194,6 +1317,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Matrix3x4 值。 */
   public static GetMatrix3x4(
     values: ApiResources.VariantMap,
     key: string,
@@ -1207,6 +1331,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Matrix4 值。 */
   public static GetMatrix4(values: ApiResources.VariantMap, key: string): ApiMath.Matrix4Instance {
     const entry = VariantFields.entry(values, key) as Raw.VariantWithMatrix4
     return ApiMath.Matrix4Instance.wrap(
@@ -1217,6 +1342,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 ResourceRef 值。 */
   public static GetResourceRef(
     values: ApiResources.VariantMap,
     key: string,
@@ -1230,6 +1356,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 ResourceRefList 值。 */
   public static GetResourceRefList(
     values: ApiResources.VariantMap,
     key: string,
@@ -1243,6 +1370,7 @@ export class VariantFields {
       ),
     )
   }
+  /** 按键从 VariantMap 读取 Ptr 值。 */
   public static GetPtr(
     values: ApiResources.VariantMap,
     key: string,
@@ -1474,6 +1602,7 @@ export class VariantFields {
       }),
     )
   }
+  /** 按键从 VariantMap 读取 VoidPtr 值。 */
   public static GetVoidPtr(
     values: ApiResources.VariantMap,
     key: string,
@@ -1485,6 +1614,7 @@ export class VariantFields {
 }
 
 /**
+ * 从 JSONArrayValue 构造 JSONValue。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1498,6 +1628,7 @@ export function JSONValueFromArray(value: ApiValues.JSONArrayValue): ApiResource
 }
 
 /**
+ * 从 JSONArrayValue 构造 JSONValue。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1512,6 +1643,7 @@ export function NewJSONValueFromArray(value: ApiValues.JSONArrayValue): ApiResou
 }
 
 /**
+ * 从 JSONObjectValue 构造 JSONValue。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1525,6 +1657,7 @@ export function JSONValueFromObject(value: ApiValues.JSONObjectValue): ApiResour
 }
 
 /**
+ * 从 JSONObjectValue 构造 JSONValue。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1539,6 +1672,7 @@ export function NewJSONValueFromObject(value: ApiValues.JSONObjectValue): ApiRes
 }
 
 /**
+ * 从 CloudValue 构造 Variant。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1552,6 +1686,7 @@ export function VariantFromCloudValue(value: ApiServices.CloudValue): ApiResourc
 }
 
 /**
+ * 从 CloudValue 构造 Variant。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1565,6 +1700,7 @@ export function NewVariantFromCloudValue(value: ApiServices.CloudValue): ApiReso
 }
 
 /**
+ * 从 Matrix4 构造 Variant。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
@@ -1578,6 +1714,7 @@ export function VariantFromMatrix(value: ApiMath.Matrix4): ApiResources.Variant 
 }
 
 /**
+ * 从 Matrix4 构造 Variant。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */

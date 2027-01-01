@@ -1,33 +1,40 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** HorizontalAlignment enum values */
   type HorizontalAlignment = number
   const HA_LEFT: HorizontalAlignment
   const HA_CENTER: HorizontalAlignment
   const HA_RIGHT: HorizontalAlignment
   const HA_CUSTOM: HorizontalAlignment
+  /** VerticalAlignment enum values */
   type VerticalAlignment = number
   const VA_TOP: VerticalAlignment
   const VA_CENTER: VerticalAlignment
   const VA_BOTTOM: VerticalAlignment
   const VA_CUSTOM: VerticalAlignment
+  /** Corner enum values */
   type Corner = number
   const C_TOPLEFT: Corner
   const C_TOPRIGHT: Corner
   const C_BOTTOMLEFT: Corner
   const C_BOTTOMRIGHT: Corner
   const MAX_UIELEMENT_CORNERS: Corner
+  /** Orientation enum values */
   type Orientation = number
   const O_HORIZONTAL: Orientation
   const O_VERTICAL: Orientation
+  /** FocusMode enum values */
   type FocusMode = number
   const FM_NOTFOCUSABLE: FocusMode
   const FM_RESETFOCUS: FocusMode
   const FM_FOCUSABLE: FocusMode
   const FM_FOCUSABLE_DEFOCUSABLE: FocusMode
+  /** LayoutMode enum values */
   type LayoutMode = number
   const LM_FREE: LayoutMode
   const LM_HORIZONTAL: LayoutMode
   const LM_VERTICAL: LayoutMode
+  /** TraversalMode enum values */
   type TraversalMode = number
   const TM_BREADTH_FIRST: TraversalMode
   const TM_DEPTH_FIRST: TraversalMode

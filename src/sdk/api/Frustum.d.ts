@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** FrustumPlane enum values */
   type FrustumPlane = number
   const PLANE_NEAR: FrustumPlane
   const PLANE_LEFT: FrustumPlane

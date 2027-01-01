@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** CompressedFormat enum values */
   type CompressedFormat = number
   const CF_NONE: CompressedFormat
   const CF_RGBA: CompressedFormat

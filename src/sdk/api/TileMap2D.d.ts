@@ -22,6 +22,12 @@ declare module 'maker/internal' {
     GetNumLayers(): number
     GetLayer(index: number): TileMapLayer2D
     TileIndexToPosition(x: number, y: number): Vector2
+    /**
+     * Convert world position to tile index (returns 3 values: success, x, y)
+     * Note: In Lua, output parameters (int*) become additional return values
+     * @param position - World position
+     * @returns True if position is within map bounds、Tile x index (0 if out of bounds)、Tile y index (0 if out of bounds)
+     */
     PositionToTileIndex(position: Vector2): LuaMultiReturn<[boolean, number, number]>
   }
   const TileMap2D: {}

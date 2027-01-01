@@ -45,7 +45,9 @@ declare module 'maker/internal' {
     SetMaxAgents(agentCt: number): LuaMultiReturn<[undefined]>
     SetMaxAgentRadius(maxAgentRadius: number): LuaMultiReturn<[undefined]>
     SetNavigationMesh(navMesh: NavigationMesh): LuaMultiReturn<[undefined]>
+    /** @param flags - unsigned short */
     SetIncludeFlags(queryFilterType: number, flags: number): LuaMultiReturn<[undefined]>
+    /** @param flags - unsigned short */
     SetExcludeFlags(queryFilterType: number, flags: number): LuaMultiReturn<[undefined]>
     SetAreaCost(queryFilterType: number, areaID: number, cost: number): LuaMultiReturn<[undefined]>
     SetObstacleAvoidanceParams(

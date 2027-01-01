@@ -1,8 +1,12 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** CascadeTrailWidthMode enum values */
   type CascadeTrailWidthMode = number
+  /** 两挂点的中点不动，向两侧缩放。 */
   const CASCADE_TRAIL_WIDTH_FROM_CENTRE: CascadeTrailWidthMode
+  /** 第一挂点一侧不动。 */
   const CASCADE_TRAIL_WIDTH_FROM_FIRST: CascadeTrailWidthMode
+  /** 第二挂点一侧不动。 */
   const CASCADE_TRAIL_WIDTH_FROM_SECOND: CascadeTrailWidthMode
   interface CascadeParticleSystemInstance extends Omit<
     Component,
@@ -45,27 +49,55 @@ declare module 'maker/internal' {
     | 'EndTrails'
     | 'SetTrailSourceData'
   > {
+    /**
+     * 读取终点（第 0 个目标点）；未设置时返回 false, nil。
+     * @returns ok、point
+     */
     GetBeamEndPoint(emitterIndex: number): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    /**
+     * 读取第 sourceIndex 个源点；未设置时返回 false, nil。
+     * @returns ok、point
+     */
     GetBeamSourcePoint(
       emitterIndex: number,
       sourceIndex: number,
     ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    /**
+     * 读取第 sourceIndex 个源点切线；未设置时返回 false, nil。
+     * @returns ok、tangent
+     */
     GetBeamSourceTangent(
       emitterIndex: number,
       sourceIndex: number,
     ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    /**
+     * 读取第 sourceIndex 个源点强度；未设置时返回 false, nil。
+     * @returns ok、strength
+     */
     GetBeamSourceStrength(
       emitterIndex: number,
       sourceIndex: number,
     ): LuaMultiReturn<[boolean, number | undefined]>
+    /**
+     * 读取第 targetIndex 个目标点；未设置时返回 false, nil。
+     * @returns ok、point
+     */
     GetBeamTargetPoint(
       emitterIndex: number,
       targetIndex: number,
     ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    /**
+     * 读取第 targetIndex 个目标点切线；未设置时返回 false, nil。
+     * @returns ok、tangent
+     */
     GetBeamTargetTangent(
       emitterIndex: number,
       targetIndex: number,
     ): LuaMultiReturn<[boolean, Vector3 | undefined]>
+    /**
+     * 读取第 targetIndex 个目标点强度；未设置时返回 false, nil。
+     * @returns ok、strength
+     */
     GetBeamTargetStrength(
       emitterIndex: number,
       targetIndex: number,

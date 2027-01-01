@@ -138,7 +138,9 @@ declare module 'maker/internal' {
     WriteShort(value: number): boolean
     WriteByte(value: number): boolean
     WriteUInt(value: number): boolean
+    /** @param value - unsigned short */
     WriteUShort(value: number): boolean
+    /** @param value - unsigned char */
     WriteUByte(value: number): boolean
     WriteBool(value: boolean): boolean
     WriteFloat(value: number): boolean

@@ -67,8 +67,11 @@ declare module 'maker/internal' {
     lateralForce: number
     combinedGripUsage: number
     supportNormalDot: number
+    /** Return the sibling volume whose contacts are decorated. */
     GetVolume(): VoxelVolume
+    /** Return true while an enabled component has a live cylindrical volume body. */
     IsActive(): boolean
+    /** Set longitudinal grip: static/peak capacity through peak slip, then high-slip plateau. */
     SetLongitudinalGrip(
       peakSlipRatio: number,
       peakFriction: number,
@@ -79,6 +82,7 @@ declare module 'maker/internal' {
     GetLongitudinalPeakFriction(): number
     GetLongitudinalSlideSlipRatio(): number
     GetLongitudinalSlideFriction(): number
+    /** Set lateral grip in degrees: static/peak capacity through peak angle, then slide plateau. */
     SetLateralGrip(
       peakSlipAngleDegrees: number,
       peakFriction: number,
@@ -89,17 +93,22 @@ declare module 'maker/internal' {
     GetLateralPeakFriction(): number
     GetLateralSlideSlipAngle(): number
     GetLateralSlideFriction(): number
+    /** Override sidewall friction, or reset it to inherit ordinary volume friction. */
     SetSidewallFriction(friction: number): LuaMultiReturn<[undefined]>
     ResetSidewallFriction(): LuaMultiReturn<[undefined]>
     GetSidewallFriction(): number
+    /** Override non-support friction, or reset it to inherit ordinary volume friction. */
     SetNonSupportFriction(friction: number): LuaMultiReturn<[undefined]>
     ResetNonSupportFriction(): LuaMultiReturn<[undefined]>
     GetNonSupportFriction(): number
+    /** Set support-normal blend range as dot products against gravity-up. */
     SetSupportRange(noGripDot: number, fullGripDot: number): LuaMultiReturn<[undefined]>
     GetNoGripDot(): number
     GetFullGripDot(): number
+    /** Set dimensionless rolling-resistance coefficient. */
     SetRollingResistance(coefficient: number): LuaMultiReturn<[undefined]>
     GetRollingResistance(): number
+    /** Previous completed physics-step telemetry. */
     HasSupport(): boolean
     GetSupportContactCount(): number
     GetNonSupportContactCount(): number

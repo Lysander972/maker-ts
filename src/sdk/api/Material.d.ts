@@ -88,6 +88,7 @@ declare module 'maker/internal' {
     depthBias: BiasParameters
     alphaToCoverage: boolean
     lineAntiAlias: boolean
+    /** unsigned char */
     renderOrder: number
     occlusion: boolean
     specular: boolean
@@ -134,6 +135,7 @@ declare module 'maker/internal' {
     SetDepthBias(parameters: BiasParameters): LuaMultiReturn<[undefined]>
     SetAlphaToCoverage(enable: boolean): LuaMultiReturn<[undefined]>
     SetLineAntiAlias(enable: boolean): LuaMultiReturn<[undefined]>
+    /** @param renderOrder - unsigned char */
     SetRenderOrder(renderOrder: number): LuaMultiReturn<[undefined]>
     SetOcclusion(enable: boolean): LuaMultiReturn<[undefined]>
     SetScene(scene: Scene): LuaMultiReturn<[undefined]>

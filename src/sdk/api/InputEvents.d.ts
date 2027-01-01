@@ -1,14 +1,17 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** MouseButton enum values */
   type MouseButton = number
   const MOUSEB_LEFT: MouseButton
   const MOUSEB_MIDDLE: MouseButton
   const MOUSEB_RIGHT: MouseButton
+  /** Qualifier enum values */
   type Qualifier = number
   const QUAL_SHIFT: Qualifier
   const QUAL_CTRL: Qualifier
   const QUAL_ALT: Qualifier
   const QUAL_ANY: Qualifier
+  /** Key enum values */
   type Key = number
   const KEY_UNKNOWN: Key
   const KEY_A: Key
@@ -249,6 +252,7 @@ declare module 'maker/internal' {
   const KEY_VOLUMEDOWN: Key
   const KEY_VOLUMEUP: Key
   const KEY_WWW: Key
+  /** Scancode enum values */
   type Scancode = number
   const SCANCODE_UNKNOWN: Scancode
   const SCANCODE_CTRL: Scancode
@@ -495,12 +499,14 @@ declare module 'maker/internal' {
   const SCANCODE_SLEEP: Scancode
   const SCANCODE_APP1: Scancode
   const SCANCODE_APP2: Scancode
+  /** HatPosition enum values */
   type HatPosition = number
   const HAT_CENTER: HatPosition
   const HAT_UP: HatPosition
   const HAT_RIGHT: HatPosition
   const HAT_DOWN: HatPosition
   const HAT_LEFT: HatPosition
+  /** ControllerButton enum values */
   type ControllerButton = number
   const CONTROLLER_BUTTON_A: ControllerButton
   const CONTROLLER_BUTTON_B: ControllerButton
@@ -517,6 +523,7 @@ declare module 'maker/internal' {
   const CONTROLLER_BUTTON_DPAD_DOWN: ControllerButton
   const CONTROLLER_BUTTON_DPAD_LEFT: ControllerButton
   const CONTROLLER_BUTTON_DPAD_RIGHT: ControllerButton
+  /** ControllerAxis enum values */
   type ControllerAxis = number
   const CONTROLLER_AXIS_LEFTX: ControllerAxis
   const CONTROLLER_AXIS_LEFTY: ControllerAxis

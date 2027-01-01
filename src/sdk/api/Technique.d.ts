@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** PassLightingMode enum values */
   type PassLightingMode = number
   const LIGHTING_UNLIT: PassLightingMode
   const LIGHTING_PERVERTEX: PassLightingMode
@@ -130,7 +131,9 @@ declare module 'maker/internal' {
     IsSupported(): boolean
     IsDesktop(): boolean
     GetNumPasses(): number
+    /** Return a snapshot of the current pass names. */
     GetPassTypes(): ReadonlyArray<string>
+    /** Return a snapshot of current passes; Lua retains each Pass until its handle is collected. */
     GetPasses(): ReadonlyArray<Pass>
   }
   const Technique: {}

@@ -13,6 +13,11 @@ declare module 'maker/internal' {
     layers: number
     renderSurface: RenderSurface
     SetLayers(layers: number): LuaMultiReturn<[undefined]>
+    /**
+     * Set layers, size in pixels, format and usage. Zero layers preserves the existing count.
+     * Replaces old resources and surfaces. Depth-stencil arrays have one mip and a surface per layer.
+     * Return false for invalid dimensions or unsupported device configurations.
+     */
     SetSize(
       layers: number,
       width: number,
@@ -22,6 +27,7 @@ declare module 'maker/internal' {
     ): boolean
     SetData(layer: number, image: Image, useAlpha?: boolean): boolean
     GetLayers(): number
+    /** Return a layer render surface, or null for an invalid layer or non-renderable texture. Defaults to layer zero. */
     GetRenderSurface(layer?: number): RenderSurface
   }
   const Texture2DArray: {

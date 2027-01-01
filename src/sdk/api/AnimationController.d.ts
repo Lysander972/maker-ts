@@ -55,13 +55,17 @@ declare module 'maker/internal' {
     | 'GetAnimation'
     | 'GetNumAnimations'
   > {
+    /** @param layer - unsigned char */
     Play(name: string, layer: number, looped: boolean, fadeInTime?: number): boolean
+    /** @param layer - unsigned char */
     PlayExclusive(name: string, layer: number, looped: boolean, fadeTime?: number): boolean
     Stop(name: string, fadeOutTime?: number): boolean
+    /** @param layer - unsigned char */
     StopLayer(layer: number, fadeOutTime?: number): LuaMultiReturn<[undefined]>
     StopAll(fadeTime?: number): LuaMultiReturn<[undefined]>
     Fade(name: string, targetWeight: number, fadeTime: number): boolean
     FadeOthers(name: string, targetWeight: number, fadeTime: number): boolean
+    /** @param layer - unsigned char */
     SetLayer(name: string, layer: number): boolean
     SetStartBone(name: string, startBoneName: string): boolean
     SetTime(name: string, time: number): boolean
@@ -72,6 +76,7 @@ declare module 'maker/internal' {
     SetAutoFade(name: string, fadeOutTime: number): boolean
     SetRemoveOnCompletion(name: string, removeOnCompletion: boolean): boolean
     IsPlaying(name: string): boolean
+    /** @param layer - unsigned char */
     IsPlaying(layer: number): boolean
     IsFadingIn(name: string): boolean
     IsFadingOut(name: string): boolean

@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** PaintBlendMode enum values */
   type PaintBlendMode = number
   const PAINT_BLEND_REPLACE: PaintBlendMode
   const PAINT_BLEND_ADD: PaintBlendMode

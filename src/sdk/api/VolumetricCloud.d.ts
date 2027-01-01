@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** VolumetricCloudSkyLightingMode enum values */
   type VolumetricCloudSkyLightingMode = number
   const CLOUD_SKY_ZONE_CAPTURED: VolumetricCloudSkyLightingMode
   const CLOUD_SKY_DIRECTIONAL_ONLY: VolumetricCloudSkyLightingMode
@@ -166,6 +167,7 @@ declare module 'maker/internal' {
     perSampleAtmosphereTransmittance: boolean
     aerialPerspectiveEnabled: boolean
     cloudShadowEnabled: boolean
+    /** UE CloudShadowExtent in meters for the primary sun (default 150000). */
     cloudShadowExtent: number
     skyAOEnabled: boolean
     renderInMainPass: boolean
@@ -174,6 +176,7 @@ declare module 'maker/internal' {
     heightProfile: Texture2D
     weatherMap: Texture2D
     shapeNoise: Texture3D
+    /** Custom shader_type cloud material; nil uses the built-in cloud. */
     material: Material
     SetLayerBottomAltitude(altitude: number): LuaMultiReturn<[undefined]>
     GetLayerBottomAltitude(): number
@@ -241,7 +244,9 @@ declare module 'maker/internal' {
     GetAerialPerspectiveEnabled(): boolean
     SetCloudShadowEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetCloudShadowEnabled(): boolean
+    /** Set the primary sun shadow extent in meters, clamped to at least 1000 meters. */
     SetCloudShadowExtent(extent: number): LuaMultiReturn<[undefined]>
+    /** Return the primary sun shadow extent in meters; smaller values improve local detail. */
     GetCloudShadowExtent(): number
     SetSkyAOEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetSkyAOEnabled(): boolean
@@ -257,7 +262,9 @@ declare module 'maker/internal' {
     GetWeatherMap(): Texture2D
     SetShapeNoise(texture: Texture3D): LuaMultiReturn<[undefined]>
     GetShapeNoise(): Texture3D
+    /** Replace the built-in cloud with a Material bound to a shader_type cloud SurfaceShader; nil restores it. */
     SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    /** Return the assigned cloud material, or nil for the built-in cloud. */
     GetMaterial(): Material
   }
   const VolumetricCloud: {}

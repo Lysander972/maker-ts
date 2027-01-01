@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** WindowDragMode enum values */
   type WindowDragMode = number
   const DRAG_NONE: WindowDragMode
   const DRAG_MOVE: WindowDragMode

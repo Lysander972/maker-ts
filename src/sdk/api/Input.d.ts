@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** MouseMode enum values */
   type MouseMode = number
   const MM_ABSOLUTE: MouseMode
   const MM_RELATIVE: MouseMode

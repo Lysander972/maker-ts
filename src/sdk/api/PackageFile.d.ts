@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** PackageIOMode enum values */
   type PackageIOMode = number
   const PACKAGE_AUTO_CLOSE: PackageIOMode
   const PACKAGE_HOLDING: PackageIOMode

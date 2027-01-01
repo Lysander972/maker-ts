@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** HttpRequestState enum values */
   type HttpRequestState = number
   const HTTP_INITIALIZING: HttpRequestState
   const HTTP_ERROR: HttpRequestState

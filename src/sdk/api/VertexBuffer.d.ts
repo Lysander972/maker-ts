@@ -40,9 +40,13 @@ declare module 'maker/internal' {
     GetVertexCount(): number
     GetVertexSize(): number
     GetElements(): ReadonlyArray<VertexElement>
+    /** @param index - unsigned char */
     HasElement(semantic: VertexElementSemantic, index?: number): boolean
+    /** @param index - unsigned char */
     HasElement(type: VertexElementType, semantic: VertexElementSemantic, index?: number): boolean
+    /** @param index - unsigned char */
     GetElementOffset(semantic: VertexElementSemantic, index?: number): number
+    /** @param index - unsigned char */
     GetElementOffset(
       type: VertexElementType,
       semantic: VertexElementSemantic,

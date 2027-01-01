@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** AnimParamType enum values */
   type AnimParamType = number
   const ANIM_PARAM_FLOAT: AnimParamType
   const ANIM_PARAM_INT: AnimParamType

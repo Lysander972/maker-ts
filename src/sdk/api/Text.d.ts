@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** TextEffect enum values */
   type TextEffect = number
   const TE_NONE: TextEffect
   const TE_SHADOW: TextEffect

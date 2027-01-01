@@ -6,7 +6,9 @@ declare module 'maker/internal' {
     IsSolid(x: number, y: number, z: number): boolean
     SetSolid(x: number, y: number, z: number, solid: boolean): LuaMultiReturn<[undefined]>
     GetVoxelMaterial(x: number, y: number, z: number): number
+    /** @param material - unsigned char */
     SetVoxelMaterial(x: number, y: number, z: number, material: number): LuaMultiReturn<[undefined]>
+    /** @param material - unsigned char */
     PaintBox(
       x0: number,
       y0: number,

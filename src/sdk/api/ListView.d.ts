@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** HighlightMode enum values */
   type HighlightMode = number
   const HM_NEVER: HighlightMode
   const HM_FOCUS: HighlightMode

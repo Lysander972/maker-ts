@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** VariantType enum values */
   type VariantType = number
   const VAR_NONE: VariantType
   const VAR_INT: VariantType

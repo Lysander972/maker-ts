@@ -16,9 +16,11 @@ declare module 'maker/internal' {
     SetDrawDebug(enable: boolean): LuaMultiReturn<[undefined]>
     SetViewClusterEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsViewClusterEnabled(): boolean
+    /** Discard the view and all temporal histories after an explicit camera cut. */
     ResetView(): LuaMultiReturn<[undefined]>
     GetScene(): Scene
     GetCamera(): Camera
+    /** Return frozen per-view water state, or nil before a registered domain is encountered. */
     GetWaterState(): WaterViewState
     GetCullCamera(): Camera
     GetRect(): IntRect
@@ -27,10 +29,15 @@ declare module 'maker/internal' {
     GetScreenRay(x: number, y: number): Ray
     WorldToScreenPoint(worldPos: Vector3): IntVector2
     ScreenToWorldPoint(x: number, y: number, depth: number): Vector3
+    /** @param callback - Data-ready callback; image is valid only during callback and raises an error if used afterwards, nil on failure */
     CaptureRenderTarget(
       targetName: string,
       callback: (this: void, success: boolean, image: Image) => undefined,
     ): LuaMultiReturn<[undefined]>
+    /**
+     * @param targetName - Named render target, captured after this view renders
+     * @param callback - Original-format pixels, valid only during callback and raises an error if used afterwards; nil on failure or format fallback
+     */
     CaptureRenderTargetCPU(
       targetName: string,
       callback: (this: void, success: boolean, texture: CPUTexture) => undefined,

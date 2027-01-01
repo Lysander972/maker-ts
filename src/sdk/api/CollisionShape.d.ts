@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** ShapeType enum values */
   type ShapeType = number
   const SHAPE_BOX: ShapeType
   const SHAPE_SPHERE: ShapeType

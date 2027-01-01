@@ -45,7 +45,9 @@ declare module 'maker/internal' {
     SetAppliedValid(valid: boolean): LuaMultiReturn<[undefined]>
     IsActive(): boolean
     GetParent(): SpineBone
+    /** local lx, ly = bone:WorldToLocal(worldX, worldY) */
     WorldToLocal(worldX: number, worldY: number): LuaMultiReturn<[undefined]>
+    /** local wx, wy = bone:LocalToWorld(localX, localY) */
     LocalToWorld(localX: number, localY: number): LuaMultiReturn<[undefined]>
   }
   const SpineBone: {}
@@ -65,9 +67,13 @@ declare module 'maker/internal' {
     GetName(): string
     GetBone(): SpineBone
     HasDarkColor(): boolean
+    /** local r, g, b, a = slot:GetColor() */
     GetColor(): LuaMultiReturn<[undefined]>
+    /** slot:SetColor(r, g, b, a) — values 0.0-1.0 */
     SetColor(r: number, g: number, b: number, a: number): LuaMultiReturn<[undefined]>
+    /** local r, g, b = slot:GetDarkColor() */
     GetDarkColor(): LuaMultiReturn<[undefined]>
+    /** slot:SetDarkColor(r, g, b) — values 0.0-1.0 */
     SetDarkColor(r: number, g: number, b: number): LuaMultiReturn<[undefined]>
     SetToSetupPose(): LuaMultiReturn<[undefined]>
   }
@@ -154,7 +160,12 @@ declare module 'maker/internal' {
     SetScale(scaleX: number, scaleY: number): LuaMultiReturn<[undefined]>
     FindBone(name: string): SpineBone
     FindSlot(name: string): SpineSlot
+    /**
+     * instance:SetColor(r, g, b, a) — values 0.0-1.0
+     * @param a - Alpha; defaults to 1 (fully opaque)
+     */
     SetColor(r: number, g: number, b: number, a?: number): LuaMultiReturn<[undefined]>
+    /** local r, g, b, a = instance:GetColor() */
     GetColor(): LuaMultiReturn<[undefined]>
     GetDataWidth(): number
     GetDataHeight(): number
@@ -174,17 +185,37 @@ declare module 'maker/internal' {
     GetSlotNames(): ReadonlyArray<string>
     SetAttachment(slotName: string, attachmentName: string): LuaMultiReturn<[undefined]>
     SetMix(fromAnim: string, toAnim: string, duration: number): LuaMultiReturn<[undefined]>
+    /** instance:SetCompleteListener(function(trackIndex, animName) end) */
     SetCompleteListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    /** instance:SetStartListener(function(trackIndex, animName) end) */
     SetStartListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    /** instance:SetEndListener(function(trackIndex, animName) end) */
     SetEndListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    /** instance:SetDisposeListener(function(trackIndex, animName) end) */
     SetDisposeListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
+    /** instance:SetEventListener(function(trackIndex, eventName, intVal, floatVal, strVal) end) */
     SetEventListener(fn: (...args: unknown[]) => unknown): LuaMultiReturn<[undefined]>
   }
   const SpineInstance: {}
+  /**
+   * Create a new SpineInstance.
+   * @param ctx - NanoVG context (used only for context acquisition, not stored)
+   * @returns SpineInstance object
+   */
   function nvgSpineCreate(ctx: NVGContextWrapper): SpineInstance
+  /**
+   * Render a SpineInstance into the NanoVG command queue.
+   * Must be called between nvgBeginFrame/nvgEndFrame.
+   * @param ctx - NanoVG context
+   * @param instance - SpineInstance to render
+   */
   function nvgSpineRender(
     ctx: NVGContextWrapper,
     instance: SpineInstance,
   ): LuaMultiReturn<[undefined]>
+  /**
+   * Get NanoVG render stats from last frame.
+   * @returns drawCalls, vertexCount
+   */
   function nvgGetRenderStats(ctx: NVGContextWrapper): number
 }

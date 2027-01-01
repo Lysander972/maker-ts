@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** ColorLUTFormat enum values */
   type ColorLUTFormat = number
   const COLORLUT_TEXTURE3D: ColorLUTFormat
   const COLORLUT_TEXTURE2DSTRIP: ColorLUTFormat

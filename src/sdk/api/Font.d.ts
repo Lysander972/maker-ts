@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** FontType enum values */
   type FontType = number
   const FONT_NONE: FontType
   const FONT_FREETYPE: FontType

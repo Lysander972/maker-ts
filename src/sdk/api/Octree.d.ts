@@ -21,27 +21,33 @@ declare module 'maker/internal' {
     SetSize(box: BoundingBox, numLevels: number): LuaMultiReturn<[undefined]>
     AddManualDrawable(drawable: Drawable): LuaMultiReturn<[undefined]>
     RemoveManualDrawable(drawable: Drawable): LuaMultiReturn<[undefined]>
+    /** @param drawableFlags - unsigned char */
     GetDrawables(
       point: Vector3,
       drawableFlags?: number,
       viewMask?: number,
     ): ReadonlyArray<OctreeQueryResult>
+    /** @param drawableFlags - unsigned char */
     GetDrawables(
       box: BoundingBox,
       drawableFlags?: number,
       viewMask?: number,
     ): ReadonlyArray<OctreeQueryResult>
+    /** @param drawableFlags - unsigned char */
     GetDrawables(
       frustum: Frustum,
       drawableFlags?: number,
       viewMask?: number,
     ): ReadonlyArray<OctreeQueryResult>
+    /** @param drawableFlags - unsigned char */
     GetDrawables(
       sphere: Sphere,
       drawableFlags?: number,
       viewMask?: number,
     ): ReadonlyArray<OctreeQueryResult>
+    /** @param drawableFlags - unsigned char */
     GetAllDrawables(drawableFlags?: number, viewMask?: number): ReadonlyArray<OctreeQueryResult>
+    /** @param drawableFlags - unsigned char */
     Raycast(
       ray: Ray,
       level: RayQueryLevel,
@@ -49,6 +55,7 @@ declare module 'maker/internal' {
       drawableFlags: number,
       viewMask?: number,
     ): ReadonlyArray<RayQueryResult>
+    /** @param drawableFlags - unsigned char */
     RaycastSingle(
       ray: Ray,
       level: RayQueryLevel,

@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** JSONValueType enum values */
   type JSONValueType = number
   const JSON_NULL: JSONValueType
   const JSON_BOOL: JSONValueType
@@ -7,6 +8,7 @@ declare module 'maker/internal' {
   const JSON_STRING: JSONValueType
   const JSON_ARRAY: JSONValueType
   const JSON_OBJECT: JSONValueType
+  /** JSONNumberType enum values */
   type JSONNumberType = number
   const JSONNT_NAN: JSONNumberType
   const JSONNT_INT: JSONNumberType

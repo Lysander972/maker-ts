@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** HttpMethod enum values */
   type HttpMethod = number
   const HTTP_GET: HttpMethod
   const HTTP_POST: HttpMethod

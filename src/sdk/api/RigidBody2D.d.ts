@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** BodyType2D enum values */
   type BodyType2D = number
   const BT_STATIC: BodyType2D
   const BT_KINEMATIC: BodyType2D

@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** EmitterType enum values */
   type EmitterType = number
   const EMITTER_SPHERE: EmitterType
   const EMITTER_BOX: EmitterType

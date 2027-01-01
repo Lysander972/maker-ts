@@ -10,6 +10,7 @@ declare module 'maker/internal' {
   interface AnimationTrack {
     name: string
     nameHash: StringHash | string
+    /** unsigned char */
     channelMask: number
     keyFrames: ReadonlyArray<AnimationKeyFrame>
     numKeyFrames: number
@@ -90,7 +91,10 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(): Animation
   }
+  /** unsigned char */
   const CHANNEL_POSITION: number
+  /** unsigned char */
   const CHANNEL_ROTATION: number
+  /** unsigned char */
   const CHANNEL_SCALE: number
 }

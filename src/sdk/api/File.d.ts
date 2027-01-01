@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** FileMode enum values */
   type FileMode = number
   const FILE_READ: FileMode
   const FILE_WRITE: FileMode
@@ -124,6 +125,10 @@ declare module 'maker/internal' {
     Open(fileName: string, mode?: FileMode): boolean
     Open(package: PackageFile, fileName: string): boolean
     Close(): LuaMultiReturn<[undefined]>
+    /**
+     * 关闭文件句柄并释放 Lua 端引用 (相当于 Close() + 清空 userdata 一步到位)。
+     * Dispose 后此 File 对象在 Lua 端不可再访问。
+     */
     Dispose(): LuaMultiReturn<[undefined]>
     Flush(): LuaMultiReturn<[undefined]>
     SetName(name: string): LuaMultiReturn<[undefined]>
@@ -186,7 +191,9 @@ declare module 'maker/internal' {
     WriteByte(value: number): boolean
     WriteUInt(value: number): boolean
     WriteUInt64(value: number): boolean
+    /** @param value - unsigned short */
     WriteUShort(value: number): boolean
+    /** @param value - unsigned char */
     WriteUByte(value: number): boolean
     WriteBool(value: boolean): boolean
     WriteFloat(value: number): boolean

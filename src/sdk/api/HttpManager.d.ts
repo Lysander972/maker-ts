@@ -6,7 +6,9 @@ declare module 'maker/internal' {
   > {
     activeRequestCount: number
     Create(): HttpClient
+    /** 取消所有进行中的请求 */
     CancelAllRequests(): LuaMultiReturn<[undefined]>
+    /** 获取当前活动的请求数量 */
     GetActiveRequestCount(): number
   }
   const HttpManager: {}

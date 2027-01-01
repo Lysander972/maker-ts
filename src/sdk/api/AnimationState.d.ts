@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** AnimationBlendMode enum values */
   type AnimationBlendMode = number
   const ABM_LERP: AnimationBlendMode
   const ABM_ADDITIVE: AnimationBlendMode
@@ -11,6 +12,7 @@ declare module 'maker/internal' {
     weight: number
     time: number
     length: number
+    /** unsigned char */
     layer: number
     blendMode: AnimationBlendMode
     SetStartBone(bone: Bone): LuaMultiReturn<[undefined]>
@@ -26,6 +28,7 @@ declare module 'maker/internal' {
     SetBoneWeight(index: number, weight: number, recursive?: boolean): LuaMultiReturn<[undefined]>
     AddWeight(delta: number): LuaMultiReturn<[undefined]>
     AddTime(delta: number): LuaMultiReturn<[undefined]>
+    /** @param layer - unsigned char */
     SetLayer(layer: number): LuaMultiReturn<[undefined]>
     SetBlendMode(mode: AnimationBlendMode): LuaMultiReturn<[undefined]>
     GetAnimation(): Animation

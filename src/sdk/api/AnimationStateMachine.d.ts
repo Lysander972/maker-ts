@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** RootMotionChannel enum values */
   type RootMotionChannel = number
   const ROOT_MOTION_POSITION_X: RootMotionChannel
   const ROOT_MOTION_POSITION_Y: RootMotionChannel

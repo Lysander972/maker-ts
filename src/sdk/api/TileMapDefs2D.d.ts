@@ -1,15 +1,18 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** Orientation2D enum values */
   type Orientation2D = number
   const O_ORTHOGONAL: Orientation2D
   const O_ISOMETRIC: Orientation2D
   const O_STAGGERED: Orientation2D
   const O_HEXAGONAL: Orientation2D
+  /** TileMapLayerType2D enum values */
   type TileMapLayerType2D = number
   const LT_TILE_LAYER: TileMapLayerType2D
   const LT_OBJECT_GROUP: TileMapLayerType2D
   const LT_IMAGE_LAYER: TileMapLayerType2D
   const LT_INVALID: TileMapLayerType2D
+  /** TileMapObjectType2D enum values */
   type TileMapObjectType2D = number
   const OT_RECTANGLE: TileMapObjectType2D
   const OT_ELLIPSE: TileMapObjectType2D

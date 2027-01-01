@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** RayQueryLevel enum values */
   type RayQueryLevel = number
   const RAY_AABB: RayQueryLevel
   const RAY_OBB: RayQueryLevel

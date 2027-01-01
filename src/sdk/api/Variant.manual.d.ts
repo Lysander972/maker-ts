@@ -148,6 +148,7 @@ declare module 'maker/internal' {
   type VariantGeneric = Variant
   interface VariantMap {
     _Setup(type: string): LuaMultiReturn<[undefined]>
+    /** Plain Lua numbers, strings and booleans can be assigned directly; they are converted to Variant. */
     [key: string]:
       | Variant
       | number
@@ -195,24 +196,43 @@ declare module 'maker/internal' {
       | VariantWithPtr
       | VariantWithBuffer
       | ((...args: never[]) => unknown)
+    /** Get an integer value from the VariantMap by key */
     GetInt(key: string): number
+    /** Get a string value from the VariantMap by key */
     GetString(key: string): string
+    /** Get a boolean value from the VariantMap by key */
     GetBool(key: string): boolean
+    /** Get a float value from the VariantMap by key */
     GetFloat(key: string): number
+    /** Get a Vector2 value from the VariantMap by key */
     GetVector2(key: string): Vector2
+    /** Get a Vector3 value from the VariantMap by key */
     GetVector3(key: string): Vector3
+    /** Get a Quaternion value from the VariantMap by key */
     GetQuaternion(key: string): Quaternion
+    /** Get a Color value from the VariantMap by key */
     GetColor(key: string): Color
+    /** Get a StringHash value from the VariantMap by key */
     GetStringHash(key: string): StringHash
+    /** Get a buffer value from the VariantMap by key (returns a VectorBuffer copy) */
     GetBuffer(key: string): VectorBuffer
+    /** Get a variant vector value from the VariantMap by key (returns a Lua table) */
     GetVariantVector(key: string): ReadonlyArray<Variant>
+    /** Get a string vector value from the VariantMap by key (returns a Lua table) */
     GetStringVector(key: string): ReadonlyArray<string>
+    /** Get a nested variant map by key; nil when the value is not a VariantMap */
     GetVariantMap(key: string): VariantMap | undefined
+    /** Get an IntRect value from the VariantMap by key */
     GetIntRect(key: string): IntRect
+    /** Get an IntVector2 value from the VariantMap by key */
     GetIntVector2(key: string): IntVector2
+    /** Get an IntVector3 value from the VariantMap by key */
     GetIntVector3(key: string): IntVector3
+    /** Get a Matrix3 value from the VariantMap by key */
     GetMatrix3(key: string): Matrix3
+    /** Get a Matrix3x4 value from the VariantMap by key */
     GetMatrix3x4(key: string): Matrix3x4
+    /** Get a Matrix4 value from the VariantMap by key */
     GetMatrix4(key: string): Matrix4
   }
   type VariantInput =

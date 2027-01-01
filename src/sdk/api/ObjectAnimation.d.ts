@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** WrapMode enum values */
   type WrapMode = number
   const WM_LOOP: WrapMode
   const WM_ONCE: WrapMode

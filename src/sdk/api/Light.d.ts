@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** LightType enum values */
   type LightType = number
   const LIGHT_DIRECTIONAL: LightType
   const LIGHT_SPOT: LightType
@@ -252,6 +253,7 @@ declare module 'maker/internal' {
     specularIntensity: number
     brightness: number
     range: number
+    /** Legacy full spotlight cone angle in degrees, derived from outerConeAngle. */
     fov: number
     aspectRatio: number
     fadeDistance: number
@@ -291,11 +293,14 @@ declare module 'maker/internal' {
     SetColor(color: Color): LuaMultiReturn<[undefined]>
     SetTemperature(temperature: number): LuaMultiReturn<[undefined]>
     SetUseTemperature(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Enable per-pixel atmosphere sunlight for opaque deferred receivers; otherwise use ground transmittance. */
     SetPerPixelAtmosphereTransmittance(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Set the linear atmosphere disk radiance multiplier, independent of surface lighting. */
     SetAtmosphereSunDiskColorScale(color: Color): LuaMultiReturn<[undefined]>
     SetRadius(redius: number): LuaMultiReturn<[undefined]>
     SetSoftRadius(radius: number): LuaMultiReturn<[undefined]>
     SetLength(length: number): LuaMultiReturn<[undefined]>
+    /** Set the directional source angular diameter in degrees [0, 20]. */
     SetSourceAngle(angle: number): LuaMultiReturn<[undefined]>
     SetSourceWidth(width: number): LuaMultiReturn<[undefined]>
     SetSourceHeight(height: number): LuaMultiReturn<[undefined]>
@@ -305,30 +310,50 @@ declare module 'maker/internal' {
     SetSpecularIntensity(intensity: number): LuaMultiReturn<[undefined]>
     SetBrightness(brightness: number): LuaMultiReturn<[undefined]>
     SetRange(range: number): LuaMultiReturn<[undefined]>
+    /** Set legacy full spotlight field of view in degrees; the value is backed by the clustered-light outer cone. */
     SetFov(fov: number): LuaMultiReturn<[undefined]>
     SetAspectRatio(aspectRatio: number): LuaMultiReturn<[undefined]>
     SetFadeDistance(distance: number): LuaMultiReturn<[undefined]>
     SetShadowFadeDistance(distance: number): LuaMultiReturn<[undefined]>
     SetShadowBias(parameters: BiasParameters): LuaMultiReturn<[undefined]>
     SetShadowCascade(parameters: CascadeParameters): LuaMultiReturn<[undefined]>
+    /** Enable directional temporal shadows; unsupported views keep ordinary PCF shadows. */
     SetTemporalShadows(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Return the current temporal shadows setting. */
     GetTemporalShadows(): boolean
+    /** Set integer frame intervals in 1..64; the first cascade always updates each frame. */
     SetTemporalShadowIntervals(intervals: Vector4): LuaMultiReturn<[undefined]>
+    /** Return the current temporal shadow intervals setting. */
     GetTemporalShadowIntervals(): Vector4
+    /** Set far-cascade radius padding in 0..0.5; the default is 0.05. */
     SetTemporalShadowPadding(padding: number): LuaMultiReturn<[undefined]>
+    /** Return the current temporal shadow padding setting. */
     GetTemporalShadowPadding(): number
+    /** Set total relative cascade blend width in 0..0.2; zero disables blending. */
     SetTemporalShadowBlend(blend: number): LuaMultiReturn<[undefined]>
+    /** Return the current temporal shadow blend setting. */
     GetTemporalShadowBlend(): number
+    /** Enable budget-limited caster-change priority; disabled by default. */
     SetTemporalShadowDynamicDirty(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Return the current temporal shadow dynamic dirty setting. */
     GetTemporalShadowDynamicDirty(): boolean
+    /** Set the extra receiver radius a static far-cascade source keeps for later FOV growth, as a fraction in 0..1; the default is 0, where every caster a cascade can draw is also inside its source window. */
     SetTemporalShadowStaticMargin(margin: number): LuaMultiReturn<[undefined]>
+    /** Return the current static source receiver margin. */
     GetTemporalShadowStaticMargin(): number
+    /** Force cached shadow invalidation at the next prepared view. */
     InvalidateTemporalShadows(): LuaMultiReturn<[undefined]>
+    /** Set whether this light injects into volumetric fog (directional, point, spot and rect lights). Default true; has no effect unless the zone enables volumetric fog. */
     SetAffectVolumetricFog(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Return whether this light injects into volumetric fog. */
     GetAffectVolumetricFog(): boolean
+    /** Set the volumetric fog in-scattering multiplier; the default is 1. */
     SetVolumetricFogIntensity(intensity: number): LuaMultiReturn<[undefined]>
+    /** Return the volumetric fog in-scattering multiplier. */
     GetVolumetricFogIntensity(): number
+    /** Set whether the light's shadow map occludes its volumetric fog contribution (light shafts); the default is true. */
     SetVolumetricFogShadows(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Return whether the light's shadow map occludes its volumetric fog contribution. */
     GetVolumetricFogShadows(): boolean
     SetShadowFocus(parameters: FocusParameters): LuaMultiReturn<[undefined]>
     SetShadowIntensity(intensity: number): LuaMultiReturn<[undefined]>
@@ -337,21 +362,29 @@ declare module 'maker/internal' {
     SetShadowMaxExtrusion(extrusion: number): LuaMultiReturn<[undefined]>
     SetRampTexture(texture: Texture): LuaMultiReturn<[undefined]>
     SetShapeTexture(texture: Texture): LuaMultiReturn<[undefined]>
+    /** Set the light function material (shader_type light_function); directional lights only, nil disables it. Modulates deferred lighting and volumetric fog; forward-lit surfaces are unaffected. */
     SetLightFunctionMaterial(material: Material): LuaMultiReturn<[undefined]>
+    /** Set the side length in meters of the square area the light function map covers, centered on the camera. */
     SetLightFunctionExtent(extent: number): LuaMultiReturn<[undefined]>
+    /** Set the light function map resolution in texels per side (64..4096). */
     SetLightFunctionResolution(resolution: number): LuaMultiReturn<[undefined]>
+    /** Set whether the light function map keeps color (values above 1 allowed) instead of greyscale. */
     SetLightFunctionColored(colored: boolean): LuaMultiReturn<[undefined]>
+    /** Set the multiplier applied outside the light function map (default 1: unchanged light). */
     SetLightFunctionDisabledBrightness(brightness: number): LuaMultiReturn<[undefined]>
     GetLightType(): LightType
     GetPerVertex(): boolean
     GetColor(): Color
     GetTemperature(): number
     GetUseTemperature(): boolean
+    /** Return the per-pixel atmospheric sunlight option. */
     GetPerPixelAtmosphereTransmittance(): boolean
+    /** Return the atmosphere disk radiance multiplier. */
     GetAtmosphereSunDiskColorScale(): Color
     GetRadius(): number
     GetSoftRadius(): number
     GetLength(): number
+    /** Return the directional source angular diameter in degrees. */
     GetSourceAngle(): number
     GetSourceWidth(): number
     GetSourceHeight(): number

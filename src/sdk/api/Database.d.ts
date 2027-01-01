@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** DBAPI enum values */
   type DBAPI = number
   const DBAPI_SQLITE: DBAPI
   const DBAPI_ODBC: DBAPI

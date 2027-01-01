@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** AutoRemoveMode enum values */
   type AutoRemoveMode = number
   const REMOVE_DISABLED: AutoRemoveMode
   const REMOVE_COMPONENT: AutoRemoveMode

@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** SceneSyncMode enum values */
   type SceneSyncMode = number
   const SCENE_SYNC_DEFAULT: SceneSyncMode
   const SCENE_SYNC_SERVER_REPLICATED: SceneSyncMode
@@ -80,6 +81,7 @@ declare module 'maker/internal' {
     identity: VariantMap
     scene: Scene
     controls: Controls
+    /** unsigned char */
     timeStamp: number
     position: Vector3
     rotation: Quaternion
@@ -89,6 +91,7 @@ declare module 'maker/internal' {
     sceneLoaded: boolean
     logStatistics: boolean
     address: string
+    /** unsigned short */
     port: number
     roundTripTime: number
     lastHeardTime: number

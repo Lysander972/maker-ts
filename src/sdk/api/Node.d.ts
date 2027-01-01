@@ -1,8 +1,10 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** CreateMode enum values */
   type CreateMode = number
   const REPLICATED: CreateMode
   const LOCAL: CreateMode
+  /** TransformSpace enum values */
   type TransformSpace = number
   const TS_LOCAL: TransformSpace
   const TS_PARENT: TransformSpace

@@ -36,8 +36,11 @@ declare module 'maker/internal' {
     USE_ORIGINAL_POSE: boolean
     CONSTRAINTS: boolean
     AUTO_SOLVE: boolean
+    /** Algorithm enum value (static) */
     ONE_BONE: number
+    /** Algorithm enum value (static) */
     TWO_BONE: number
+    /** Algorithm enum value (static) */
     FABRIK: number
     RebuildChainTrees(): LuaMultiReturn<[undefined]>
     RecalculateSegmentLengths(): LuaMultiReturn<[undefined]>

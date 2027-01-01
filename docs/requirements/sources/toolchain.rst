@@ -1430,6 +1430,41 @@ Maker 声明与自包含初始化
 
    小样例验证实际值、漏检、错位、伪实现、错误范围、重载、可空值和多返回值。在 Node 和 Maker Runtime 中验证该异常属于 UncheckedException 且不属于 CheckedException，并核对错误消息及调用栈。同一检查函数用于真实 SDK。
 
+.. source:: SDK 对外声明提供 JSDoc
+   :id: req-sdk-jsdoc
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   游戏使用的 SDK 公开声明和手写封装都要提供 JSDoc。核对原版 API 的说明覆盖情况，补齐缺失的说明。用程序逐项检查全量声明，保证上游有说明的 API 在下游也有说明，任何一项缺失都要报错。
+
+.. interpretation:: 从游戏调用处查看接口说明
+   :id: int-sdk-jsdoc
+   :status: active
+   :implements: req-sdk-jsdoc
+
+   说明跟随类型、成员、常量和各个调用签名。区分原版已有的说明和只有类型标注的条目。封装的参数、可缺失结果及回调以游戏实际使用的接口为准。上游已提供说明时，生成声明、封装和公开声明中的说明均不得丢失。
+
+.. design:: 在声明来源维护说明
+   :id: dsn-sdk-jsdoc
+   :status: approved
+   :implements: int-sdk-jsdoc, dsn-sdk-option-boundary, dsn-support-files
+
+   第一层复用生效声明、原有说明和 EmmyLua 类型解析结果，从标注中分离说明并输出 JSDoc。手写层在声明处维护游戏侧说明，复用 TypeScript 声明输出保留注释。UI 属性和事件在类型声明处保留原文并提供可悬停查看的说明。沿用 SDK 架构检查的原始声明与发布文件一致性检查。按生效顺序逐个核对重载、字段、参数和返回说明。以 tsc 实际输出和 UI 文件清单为范围，用 TypeScript 逐条检查声明，覆盖改名和一对多封装。
+
+.. implementation:: SDK 声明与封装的 JSDoc
+   :id: impl-sdk-jsdoc
+   :status: active
+   :implements: dsn-sdk-jsdoc
+
+   TypeScriptDeclarationSerializer 输出原版说明、参数和返回值文档。src/sdk/facade/ 的说明由 tsc 写入 src/sdk/public/，与公开入口一起交付。
+
+.. verification:: 检查公开声明的文档
+   :id: ver-sdk-jsdoc
+   :status: active
+   :implements: impl-sdk-jsdoc
+
+   通过 TypeScript 核对公开声明及重载的说明正文，检查原版的行尾说明、参数约束、返回值和封装特有的语义。分别统计应有和已覆盖的声明数，缺少说明时报告声明位置。用缺失重载说明和仅含标签的反例验证静态检查。需求标签和类型标注不计为说明。
+
 .. source:: SDK 两层声明与运行边界
    :id: req-sdk-option-boundary
    :status: approved

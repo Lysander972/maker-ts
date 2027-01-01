@@ -29,6 +29,7 @@ declare module 'maker/internal' {
     | 'HasPersistentFS'
   > {
     SetCurrentDir(pathName: string): boolean
+    /** Create a directory and any missing parents. If existOk is false, an existing target is an error. */
     CreateDir(pathName: string, existOk?: boolean): boolean
     SetExecuteConsoleCommands(enable: boolean): LuaMultiReturn<[undefined]>
     SystemCommand(commandLine: string, redirectStdOutToLog?: boolean): number
@@ -37,6 +38,7 @@ declare module 'maker/internal' {
     SystemRunAsync(fileName: string, arguments: ReadonlyArray<string>): number
     SystemOpen(fileName: string, mode?: string): boolean
     Copy(srcFileName: string, destFileName: string): boolean
+    /** Rename a file or directory. Windows Shell fallback may merge directories and is not atomic. */
     Rename(srcFileName: string, destFileName: string, allowFallback?: boolean): boolean
     Delete(fileName: string): boolean
     SetLastModifiedTime(fileName: string, newTime: number): boolean

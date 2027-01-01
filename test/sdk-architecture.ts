@@ -20,6 +20,11 @@ interface Gap {
   reason: string
   requiredChecks?: ReturnCheck[]
 }
+interface DocumentationCoverage {
+  total: number
+  covered: number
+  issues: string[]
+}
 interface Coverage {
   total: number
   covered: number
@@ -267,7 +272,72 @@ export class SdkArchitecture {
     return new SdkArchitecture(ts.createProgram(files, options, host), origins).report()
   }
 
-  static inspect(entries: readonly MakerApiEntry[]): Coverage {
+  /**
+   * 按声明逐一读取，避免同名符号的其他重载或合并声明提供说明。
+   * @need implementation: impl-sdk-jsdoc
+   */
+  static documentation(files: readonly ts.SourceFile[]): DocumentationCoverage {
+    let total = 0
+    const issues: string[] = []
+    const visit = (node: ts.Node): void => {
+      if (
+        ts.canHaveModifiers(node) &&
+        ts
+          .getModifiers(node)
+          ?.some(
+            (m) =>
+              m.kind === ts.SyntaxKind.PrivateKeyword || m.kind === ts.SyntaxKind.ProtectedKeyword,
+          )
+      )
+        return
+      if (
+        ts.isModuleDeclaration(node) ||
+        ts.isEnumDeclaration(node) ||
+        ts.isEnumMember(node) ||
+        ts.isCallSignatureDeclaration(node) ||
+        ts.isConstructSignatureDeclaration(node) ||
+        ts.isIndexSignatureDeclaration(node) ||
+        ts.isVariableStatement(node) ||
+        ts.isFunctionDeclaration(node) ||
+        ts.isClassDeclaration(node) ||
+        ts.isInterfaceDeclaration(node) ||
+        ts.isTypeAliasDeclaration(node) ||
+        ts.isMethodDeclaration(node) ||
+        ts.isMethodSignature(node) ||
+        ts.isPropertyDeclaration(node) ||
+        ts.isPropertySignature(node) ||
+        ts.isAccessor(node) ||
+        ts.isConstructorDeclaration(node)
+      ) {
+        total += 1
+        const documented = ts
+          .getJSDocCommentsAndTags(node)
+          .some(
+            (doc) =>
+              ts.isJSDoc(doc) &&
+              doc.parent === node &&
+              ts.getTextOfJSDocComment(doc.comment)?.trim(),
+          )
+        if (!documented) {
+          const file = node.getSourceFile()
+          const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1
+          const label = ts.isVariableStatement(node)
+            ? node.declarationList.declarations[0]!.name.getText()
+            : ts.isConstructorDeclaration(node)
+              ? 'constructor'
+              : node.name
+                ? node.name.getText()
+                : ts.SyntaxKind[node.kind]
+          issues.push(fileName(file) + ':' + line + ' ' + label + ' 缺少 JSDoc 说明')
+        }
+      }
+      ts.forEachChild(node, visit)
+    }
+    for (const file of files) visit(file)
+    return { total, covered: total - issues.length, issues }
+  }
+
+  static inspect(entries: readonly MakerApiEntry[]) {
     const api = readdirSync(root + 'api')
       .filter((name) => name.endsWith('.d.ts'))
       .sort()
@@ -288,9 +358,13 @@ export class SdkArchitecture {
       },
     )!
     const declarations = ts.createProgram(config.fileNames, config.options)
+    const emitted = new Set<string>()
+    const generated: ts.SourceFile[] = []
     declarations.emit(
       undefined,
       (file, text) => {
+        emitted.add(resolve(file))
+        generated.push(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true))
         if (!ts.sys.fileExists(file) || SdkSource.read(file) !== text.replaceAll('\r\n', '\n'))
           audit.issues.push('公开声明过期 ' + relative('.', file))
       },
@@ -348,7 +422,33 @@ export class SdkArchitecture {
       if (path.startsWith(root + 'api/') || path === root + 'raw.d.ts')
         audit.issues.push('公开入口加载了原始声明 ' + path)
     }
-    return audit
+    const uiFiles: ts.SourceFile[] = []
+    for (const directory of ['public', 'ui']) {
+      const folder = root + directory
+      for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+        if (!file.endsWith('.d.ts')) continue
+        const path = folder + '/' + file.replaceAll('\\', '/')
+        if (directory === 'public') {
+          if (!emitted.has(resolve(path))) audit.issues.push('公开声明没有对应的 tsc 输出 ' + path)
+        } else {
+          const source = publicProgram.getSourceFile(path)
+          if (source) uiFiles.push(source)
+          else audit.issues.push('UI 入口没有引用 ' + path)
+        }
+      }
+    }
+    const ui = publicProgram.getSourceFile(root + 'maker-ui.d.ts')
+    if (ui) uiFiles.push(ui)
+    else audit.issues.push('SDK 入口没有引用 maker-ui.d.ts')
+    const documentation = {
+      facade: SdkArchitecture.documentation(generated),
+      ui: SdkArchitecture.documentation(uiFiles),
+    }
+    for (const [name, result] of Object.entries(documentation)) {
+      if (result.total === 0) audit.issues.push(name + ' 没有检查到声明')
+      audit.issues.push(...result.issues)
+    }
+    return { ...audit, documentation }
   }
 
   private report(): Coverage {

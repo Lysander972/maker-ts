@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** CursorShape enum values */
   type CursorShape = number
   const CS_NORMAL: CursorShape
   const CS_IBEAM: CursorShape

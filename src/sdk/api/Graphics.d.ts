@@ -149,6 +149,7 @@ declare module 'maker/internal' {
     sRGB: boolean
     dither: boolean
     flushGPU: boolean
+    /** Read-only. Use common.setDeviceOrientation({ value = "portrait"|"landscape" }). */
     orientations: string
     deviceLost: boolean
     numPrimitives: number
@@ -168,6 +169,7 @@ declare module 'maker/internal' {
     clickThrough: boolean
     topmost: boolean
     compositionBacked: boolean
+    /** Return whether the current graphics backend supports compute shaders. */
     GetComputeShaderSupport(): boolean
     SetWindowTitle(windowTitle: string): LuaMultiReturn<[undefined]>
     SetWindowIcon(windowIcon: Image): LuaMultiReturn<[undefined]>
@@ -193,6 +195,7 @@ declare module 'maker/internal' {
     SetSRGB(enable: boolean): LuaMultiReturn<[undefined]>
     SetDither(enable: boolean): LuaMultiReturn<[undefined]>
     SetFlushGPU(enable: boolean): LuaMultiReturn<[undefined]>
+    /** Disabled. Use common.setDeviceOrientation({ value = "portrait"|"landscape" }). */
     SetOrientations(orientations: string): LuaMultiReturn<[undefined]>
     ToggleFullscreen(): boolean
     Maximize(): LuaMultiReturn<[undefined]>
@@ -244,8 +247,18 @@ declare module 'maker/internal' {
     GetReadableDepthSupport(): boolean
     GetSRGBSupport(): boolean
     GetSRGBWriteSupport(): boolean
+    /**
+     * Enable optional per-view GPU timestamps and names in profiling builds. Defaults to false.
+     * This adds GPU query overhead; samples returned by GetGpuTimingStatsString are asynchronous.
+     */
     SetProfilerEnabled(profilerEnabled: boolean): LuaMultiReturn<[undefined]>
+    /** Return the latest GPU frame and optional per-view timestamp report, including sample identity and availability. */
     GetGpuTimingStatsString(): string
+    /**
+     * Return how long the main thread worked on the last rendered frame in milliseconds, waits for the GPU, the render
+     * thread, vsync and the frame limiter left out; a frame interval clearly longer than it means the frame waits on
+     * the GPU. -1 before the first rendered frame.
+     */
     GetMainThreadFrameTime(): number
     GetDesktopResolution(monitor: number): IntVector2
     GetMonitorCount(): number

@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** NavmeshPartitionType enum values */
   type NavmeshPartitionType = number
   const NAVMESH_PARTITION_WATERSHED: NavmeshPartitionType
   const NAVMESH_PARTITION_MONOTONE: NavmeshPartitionType

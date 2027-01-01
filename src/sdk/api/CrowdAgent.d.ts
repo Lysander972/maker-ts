@@ -1,9 +1,11 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** CrowdAgentRequestedTarget enum values */
   type CrowdAgentRequestedTarget = number
   const CA_REQUESTEDTARGET_NONE: CrowdAgentRequestedTarget
   const CA_REQUESTEDTARGET_POSITION: CrowdAgentRequestedTarget
   const CA_REQUESTEDTARGET_VELOCITY: CrowdAgentRequestedTarget
+  /** CrowdAgentTargetState enum values */
   type CrowdAgentTargetState = number
   const CA_TARGET_NONE: CrowdAgentTargetState
   const CA_TARGET_FAILED: CrowdAgentTargetState
@@ -12,14 +14,17 @@ declare module 'maker/internal' {
   const CA_TARGET_WAITINGFORQUEUE: CrowdAgentTargetState
   const CA_TARGET_WAITINGFORPATH: CrowdAgentTargetState
   const CA_TARGET_VELOCITY: CrowdAgentTargetState
+  /** CrowdAgentState enum values */
   type CrowdAgentState = number
   const CA_STATE_INVALID: CrowdAgentState
   const CA_STATE_WALKING: CrowdAgentState
   const CA_STATE_OFFMESH: CrowdAgentState
+  /** NavigationQuality enum values */
   type NavigationQuality = number
   const NAVIGATIONQUALITY_LOW: NavigationQuality
   const NAVIGATIONQUALITY_MEDIUM: NavigationQuality
   const NAVIGATIONQUALITY_HIGH: NavigationQuality
+  /** NavigationPushiness enum values */
   type NavigationPushiness = number
   const NAVIGATIONPUSHINESS_LOW: NavigationPushiness
   const NAVIGATIONPUSHINESS_MEDIUM: NavigationPushiness

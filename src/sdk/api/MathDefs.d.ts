@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** Intersection enum values */
   type Intersection = number
   const OUTSIDE: Intersection
   const INTERSECTS: Intersection
@@ -40,6 +41,7 @@ declare module 'maker/internal' {
   function NextPowerOfTwo(value: number): number
   function CountSetBits(value: number): number
   function LogBaseTwo(value: number): number
+  /** @param c - unsigned char */
   function SDBMHash(hash: number, c: number): number
   function Random(): number
   function Random(range: number): number

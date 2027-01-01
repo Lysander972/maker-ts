@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { BuildCommand } from '../src/application/BuildCommand.ts'
 import { ESLint } from 'eslint'
 import { CheckedException, UncheckedException } from 'static-oop-for-aot'
+import type { MakerApiEntry } from '../src/sdk/MakerApiFacts.ts'
 import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { LuaDeclarationAnalyzer } from '../src/sdk/LuaDeclarationAnalyzer.ts'
 import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
@@ -85,9 +86,17 @@ test('the epoch millisecond clock on the global Time receiver uses the SDK signa
   assert.ok(timer.includes('const time: Time'))
 })
 
-test('source locations and every declaration, receiver and overload agree with the SDK', () => {
+/**
+ * @need verification: ver-sdk-jsdoc
+ */
+test('source locations and every declaration, receiver and overload agree with the SDK', (t) => {
   const locations = []
   const expected = []
+  const origins = new Map<string, MakerApiEntry[]>()
+  function expectSignature(key: string, item: MakerApiEntry) {
+    if (!origins.has(key)) origins.set(key, [])
+    origins.get(key)!.push(item)
+  }
   for (const source of sources) {
     const text = SdkSource.read(join(root, source))
     for (const [i, raw] of text.split('\n').entries()) {
@@ -121,7 +130,9 @@ test('source locations and every declaration, receiver and overload agree with t
   for (const item of effective) {
     const { owner, kind, name } = item
     if (kind === 'class' || kind === 'alias') {
-      expected.push(kind + ' ' + name.split('<')[0])
+      const key = kind + ' ' + name.split('<')[0]
+      expected.push(key)
+      expectSignature(key, item)
       continue
     }
     if (kind === 'operator') {
@@ -135,7 +146,12 @@ test('source locations and every declaration, receiver and overload agree with t
         name.replace('?', '')
       : name
     for (const line of item.annotations)
-      if (line.startsWith('@overload ')) expected.push(kind === 'value' ? key + '()' : key)
+      if (line.startsWith('@overload ')) {
+        const overload = kind === 'value' ? key + '()' : key
+        expected.push(overload)
+        expectSignature(overload, item)
+      }
+    if (kind !== 'function' || serializer.hasPrimary(item)) expectSignature(key, item)
     if (kind === 'function' ? serializer.hasPrimary(item) : kind !== 'value' || owner)
       expected.push(key)
   }
@@ -174,37 +190,89 @@ test('source locations and every declaration, receiver and overload agree with t
     assert.ok(name && (ts.isIdentifier(name) || ts.isStringLiteral(name)))
     return name.text
   }
-  const actual = []
+  const actual: string[] = []
+  let documented = 0
+  function record(key: string, node: ts.Node) {
+    actual.push(key)
+    const item = origins.get(key)?.shift()
+    if (!item) return
+    const body = item.declaration.slice(item.name.length).trim()
+    const descriptions = item.documentation.split('\n')
+    if (item.kind === 'class')
+      descriptions.push(body.startsWith(': ') ? serializer.description(body.slice(2)) : body)
+    if (item.kind === 'field') descriptions.push(serializer.description(body))
+    const callable = ts.isFunctionDeclaration(node) || ts.isMethodSignature(node)
+    const location = item.source + ':' + item.line + ' ' + key
+    let index = 0
+    for (const annotation of item.annotations) {
+      if (annotation.startsWith('@type '))
+        descriptions.push(serializer.description(annotation.slice(6)))
+      if (annotation.startsWith('@return ')) {
+        const result = serializer.description(annotation.slice(8))
+        if (result) descriptions.push('@returns', result)
+      }
+      if (callable && annotation.startsWith('@param ')) {
+        const parts = annotation.slice(7).split(' ')
+        const raw = parts.shift()!.replace('?', '').replace('...', 'args')
+        const name = raw === '_' ? '_' + index : raw
+        index++
+        const text = serializer.description(parts.join(' '))
+        if (text && node.parameters.some((p) => p.name.getText() === name))
+          descriptions.push('@param ' + name + ' - ' + text)
+      }
+    }
+    const required = descriptions.map((text) => text.trim()).filter(Boolean)
+    if (required.length === 0) return
+    const jsdoc = ts.getJSDocCommentsAndTags(node).find(ts.isJSDoc)
+    assert.ok(jsdoc, location + ' 缺少原版 JSDoc')
+    const parts = [ts.getTextOfJSDocComment(jsdoc.comment)]
+    for (const tag of ts.getJSDocTags(node)) {
+      const prefix = ts.isJSDocParameterTag(tag)
+        ? '@param ' + tag.name.getText()
+        : '@' + tag.tagName.text
+      parts.push(prefix, ts.getTextOfJSDocComment(tag.comment))
+    }
+    const content = parts.join(' ').replaceAll('&#64;', '@').replaceAll('*&#47;', '*/')
+    for (const line of required) assert.ok(content.includes(line), location + ' 丢失说明 ' + line)
+    documented++
+  }
+
   for (const statement of ast.statements) {
     if (ts.isInterfaceDeclaration(statement)) {
       const owner = statement.name!.text
-      actual.push('class ' + owner)
+      record('class ' + owner, statement)
       for (const line of statement.getText().split('\n'))
         if (line.trim().startsWith('// @operator '))
           actual.push(owner + ' operator ' + line.trim().slice(13))
       for (const member of statement.members)
-        actual.push(
+        record(
           owner + ':' + (ts.isIndexSignatureDeclaration(member) ? '[string]' : memberName(member)),
+          member,
         )
-    } else if (ts.isTypeAliasDeclaration(statement)) actual.push('alias ' + statement.name!.text)
-    else if (ts.isFunctionDeclaration(statement)) actual.push(statement.name!.text)
+    } else if (ts.isTypeAliasDeclaration(statement))
+      record('alias ' + statement.name!.text, statement)
+    else if (ts.isFunctionDeclaration(statement)) record(statement.name!.text, statement)
     else {
       assert.ok(ts.isVariableStatement(statement))
       for (const variable of statement.declarationList.declarations) {
         const name = variable.name.getText()
-        actual.push(name)
+        record(name, statement)
         const type = ts.isIntersectionTypeNode(variable.type!)
           ? variable.type!.types.at(-1)!
           : variable.type!
         if (ts.isTypeLiteralNode(type))
           for (const member of type.members)
-            actual.push(
+            record(
               ts.isCallSignatureDeclaration(member) ? name + '()' : name + '.' + memberName(member),
+              member,
             )
       }
     }
   }
   assert.deepEqual(actual.sort(), expected.sort())
+  for (const [key, remaining] of origins) assert.equal(remaining.length, 0, key)
+  assert.ok(documented > 0)
+  t.diagnostic('带原版说明的签名逐项核对通过 ' + documented)
 })
 
 /**
@@ -1009,8 +1077,79 @@ function Texture:reset(path) end`,
   )
 })
 
+/**
+ * @need verification: ver-sdk-jsdoc
+ */
+test('SDK 文档保留原始说明、字段、参数范围和各个重载的返回语义', async () => {
+  const source = `---@class Texture 纹理
+---@field width number # 像素宽度
+--- 读取纹理
+---@param id integer 资源编号
+---@param scale? number 缩放比例
+---@return boolean # 是否成功
+---@overload fun(self: Texture, id: integer): boolean
+function Texture:load(id, scale) end`
+  const files = await new TypeScriptDeclarationSerializer().serialize({
+    ...facts,
+    entries: LuaDeclarationAnalyzer.parse('.emmylua/Texture.d.lua', source),
+  })
+  const text = files.get('api/Texture.d.ts')!
+  assert.ok(text.includes('/** 纹理 */\n  interface Texture'))
+  assert.ok(text.includes('/** 像素宽度 */\n    width: number'))
+  assert.equal(text.split('读取纹理').length, 3)
+  assert.equal(text.split('@param id - 资源编号').length, 3)
+  assert.equal(text.split('@param scale - 缩放比例').length, 2)
+  assert.equal(text.split('@returns 是否成功').length, 3)
+  const platform = SdkSource.read('src/sdk/public/platform.d.ts')
+  assert.ok(platform.includes('@param steps - 本次增加步数'))
+  assert.ok(platform.includes('result.success'))
+})
+
+/**
+ * @need verification: ver-sdk-jsdoc
+ */
+test('SDK 静态检查独立检查每个重载、访问器和事件字段的说明正文', () => {
+  const file = ts.createSourceFile(
+    'public.d.ts',
+    `/** 纹理对象。 */
+export declare class Texture {
+  /** 按资源编号加载。 */
+  load(id: number): boolean
+  /** @need verification: ver-sdk-jsdoc */
+  load(path: string): boolean
+  /** 像素宽度。 */
+  get width(): number
+  set width(value: number)
+  private constructor()
+}
+/** 更新事件。 */
+export interface Events {
+  /** 每帧触发。 */
+  Update: {
+    // 帧间隔
+    readonly TimeStep: number
+  }
+}
+export declare const cache: Texture`,
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  const coverage = SdkArchitecture.documentation([file])
+  assert.equal(coverage.total, 9)
+  assert.equal(coverage.covered, 5)
+  assert.deepEqual(coverage.issues, [
+    'public.d.ts:6 load 缺少 JSDoc 说明',
+    'public.d.ts:9 width 缺少 JSDoc 说明',
+    'public.d.ts:17 TimeStep 缺少 JSDoc 说明',
+    'public.d.ts:20 cache 缺少 JSDoc 说明',
+  ])
+})
+
 test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', (t) => {
   const report = SdkArchitecture.inspect(facts.entries)
+  for (const [name, docs] of Object.entries(report.documentation)) {
+    t.diagnostic(name + ' JSDoc ' + docs.covered + ' / ' + docs.total)
+  }
   const file = '_build/sdk/coverage.json'
   t.diagnostic('SDK coverage ' + JSON.stringify(report, null, 2))
   const summary = [

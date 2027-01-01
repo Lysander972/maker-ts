@@ -1,5 +1,6 @@
 /** @noSelf */
 declare module 'maker/internal' {
+  /** RenderCommandType enum values */
   type RenderCommandType = number
   const CMD_NONE: RenderCommandType
   const CMD_CLEAR: RenderCommandType
@@ -18,9 +19,11 @@ declare module 'maker/internal' {
   const CMD_SKY_ATMOSPHERE_VIEW: RenderCommandType
   const CMD_LIGHT_FUNCTION: RenderCommandType
   const CMD_VOLUMETRIC_CLOUD_COMPOSE: RenderCommandType
+  /** RenderCommandSortMode enum values */
   type RenderCommandSortMode = number
   const SORT_FRONTTOBACK: RenderCommandSortMode
   const SORT_BACKTOFRONT: RenderCommandSortMode
+  /** RenderCommandRole enum values */
   type RenderCommandRole = number
   const RP_ROLE_NONE: RenderCommandRole
   const RP_ROLE_TAA_RESOLVE: RenderCommandRole
@@ -32,15 +35,18 @@ declare module 'maker/internal' {
   const RP_ROLE_SCENE_DEPTH_HISTORY: RenderCommandRole
   const RP_ROLE_WATERLINE: RenderCommandRole
   const RP_ROLE_REFLECTION_HISTORY: RenderCommandRole
+  /** TemporalShadowContract enum values */
   type TemporalShadowContract = number
   const TEMPORAL_SHADOW_CONTRACT_NONE: TemporalShadowContract
   const TEMPORAL_SHADOW_CONTRACT_DEFERRED_V1: TemporalShadowContract
+  /** RenderPathInputType enum values */
   type RenderPathInputType = number
   const RP_INPUT_TEXTURE: RenderPathInputType
   const RP_INPUT_TEXTURE2D: RenderPathInputType
   const RP_INPUT_TEXTURE3D: RenderPathInputType
   const RP_INPUT_TEXTURECUBE: RenderPathInputType
   const RP_INPUT_TEXTURE2DARRAY: RenderPathInputType
+  /** RenderTargetSizeMode enum values */
   type RenderTargetSizeMode = number
   const SIZE_ABSOLUTE: RenderTargetSizeMode
   const SIZE_VIEWPORTDIVISOR: RenderTargetSizeMode
