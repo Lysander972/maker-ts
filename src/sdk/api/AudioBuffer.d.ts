@@ -141,8 +141,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(sampleRate: number, seconds: number): AudioBuffer
     /** @noSelf */
-    'new'(sampleRate: number, seconds: number): AudioBuffer
-    /** @noSelf */
     'new'(): AudioBuffer
   }
 }

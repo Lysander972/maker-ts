@@ -135,6 +135,37 @@ class CompilerProject {
 /**
  * @need verification: verification-game-install
  */
+/**
+ * @need verification: ver-sdk-return-contract
+ */
+test('UncheckedException 支持别名重导出和命名空间引用', (t) => {
+  const root = AuthorWorkspace.create(t, 'unchecked-imports-')
+  const config = CompilerProject.configure(root)
+  writeFileSync(
+    join(root, 'exceptions.ts'),
+    "export {UncheckedException as RuntimeFailure} from 'static-oop-for-aot'",
+  )
+  writeFileSync(
+    join(root, 'main.ts'),
+    `import {RuntimeFailure} from './exceptions.js'
+import * as Runtime from 'static-oop-for-aot'
+export class Fault extends RuntimeFailure{}
+export class Game{
+  static start():void{
+    if(!(new Fault('failure') instanceof Runtime.UncheckedException))throw new Error('identity')
+  }
+}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const library = result.files.find(
+    (file) => basename(file.path) === '__maker_static-oop-for-aot.lua',
+  )!.contents
+  assert.ok(library.includes('UncheckedException'))
+  const module = result.files.find((file) => basename(file.path) === 'exceptions.lua')!.contents
+  assert.ok(module.includes('RuntimeFailure') && module.includes('UncheckedException'))
+})
+
 test('static-oop-for-aot 缺失的运行值在编译时按引用位置报错，保留类型导入与游戏同名方法', (t) => {
   const root = AuthorWorkspace.create(t, 'runtime-values-')
   const config = CompilerProject.configure(root)
@@ -562,8 +593,7 @@ test('双端入口都从运行时壳调用 Game.start，壳本身没有游戏映
  * @need verification: verification-server-entry
  */
 test('项目声明的服务端入口独立启动，云事务保留接收者，服务端不注册 UI', (t) => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-server-'))
-  t.after(() => AuthorWorkspace.close(root))
+  const root = AuthorWorkspace.create(t, 'maker-server-')
   const config = CompilerProject.configure(root)
   cpSync('templates/game/config', join(root, 'config'), { recursive: true })
   writeFileSync(
@@ -583,7 +613,7 @@ test('项目声明的服务端入口独立启动，云事务保留接收者，�
   assert.ok(compiler.compile(config).diagnostics.join(' ').includes('入口需要导出 Game'))
   writeFileSync(
     host,
-    `/// <reference path="${resolve('src/sdk/maker-sdk.d.ts').replaceAll('\\', '/')}" />
+    `/// <reference path="${resolve('src/sdk/index.d.ts').replaceAll('\\', '/')}" />
 import { serverCloud } from 'maker'
 export class Game { static start(): void {
   serverCloud.BatchCommit('test').QuotaAdd(1, 'daily', 1, 1).Commit()
@@ -767,23 +797,21 @@ export class Game {
 /**
  * @need verification: verification-author-types
  */
-test('resolves typed TSX page imports and Maker value imports in a single project', () => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-page-'))
+test('resolves typed TSX page imports and Maker value imports in a single project', (t) => {
+  const root = AuthorWorkspace.create(t, 'maker-page-')
   AuthorWorkspace.configuration(root)
-
-  try {
-    mkdirSync(join(root, 'src/pages'), { recursive: true })
-    AuthorWorkspace.sdkConfiguration(root)
-    writeFileSync(join(root, 'package.json'), '{"type":"module"}')
-    const config = relative('.', join(root, 'tsconfig.json'))
-    const page = join(root, 'src/pages/shop.tsx')
-    const ui = new UiTsxCompiler()
-    const original = 'export default <Panel width={320}><Label text="金币" /></Panel>'
-    const json = ui.toJson(original, page)
-    writeFileSync(page, ui.toTsx(json, 'shop.ui.json'))
-    writeFileSync(
-      join(root, 'src/main.ts'),
-      `import shop from './pages/shop.jsx'
+  mkdirSync(join(root, 'src/pages'), { recursive: true })
+  AuthorWorkspace.sdkConfiguration(root)
+  writeFileSync(join(root, 'package.json'), '{"type":"module"}')
+  const config = relative('.', join(root, 'tsconfig.json'))
+  const page = join(root, 'src/pages/shop.tsx')
+  const ui = new UiTsxCompiler()
+  const original = 'export default <Panel width={320}><Label text="金币" /></Panel>'
+  const json = ui.toJson(original, page)
+  writeFileSync(page, ui.toTsx(json, 'shop.ui.json'))
+  writeFileSync(
+    join(root, 'src/main.ts'),
+    `import shop from './pages/shop.jsx'
 import { Vector3 as Vec, type Node, GetAudio } from 'maker'
 export const page: MakerUiPage = shop
 export function move(node: Node) { node.SetPosition(Vec(1,2,3)) }
@@ -791,42 +819,47 @@ const frame = { shade: [0, 0, 0, 255] }
 export const shadeColor = [...frame.shade]
 export const audio = GetAudio()
 export class Game {static start():void{}}`,
+  )
+  const result = compiler.compile(config)
+  assert.deepEqual(result.diagnostics, [])
+  const sdk = result.files.filter((file) => basename(dirname(file.path)) === '__maker_sdk')
+  assert.ok(sdk.some((file) => basename(file.path) === 'index.lua'))
+  assert.ok(
+    sdk.some(
+      (file) => basename(file.path) === 'math.lua' && file.contents.includes('Raw.Vector3('),
+    ),
+  )
+  assert.ok(
+    sdk.some(
+      (file) =>
+        basename(file.path) === 'scene.lua' && file.contents.includes('self.native:SetPosition('),
+    ),
+  )
+  const output = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
+  luaparse.parse(output, { luaVersion: '5.3' })
+  assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
+  assert.ok(output.includes('table.unpack(frame.shade)'), output)
+  assert.ok(!output.includes('{unpack(frame.shade)'), output)
+  assert.ok(output.includes('require("__maker_sdk.index")'), output)
+  assert.ok(output.includes(':SetPosition(Vec(nil, 1, 2, 3))'), output)
+  assert.ok(output.includes('GetAudio(nil)'), output)
+  assert.ok(output.includes('require("lualib_bundle")'), output)
+  assert.ok(output.includes('require("__maker_stack")'), output)
+  const [asset] = ui.compile(config).files
+  assert.ok(asset)
+  assert.equal(resolve(asset.path), join(root, 'built-assets/ui/pages/shop.ui.json'))
+  assert.deepEqual(JSON.parse(asset.contents), JSON.parse(json))
+  writeFileSync(
+    page,
+    'export default <Panel misspelled={123}><Label text={42}/><Button variant="invalid"/></Panel>',
+  )
+  const bad = compiler.compile(config)
+  assert.deepEqual(bad.files, [])
+  for (const expected of ['misspelled', 'number', 'invalid'])
+    assert.ok(
+      bad.diagnostics.some((d) => d.includes('shop.tsx:1:') && d.includes(expected)),
+      bad.diagnostics.join('\n'),
     )
-    const result = compiler.compile(config)
-    assert.deepEqual(result.diagnostics, [])
-    assert.deepEqual(result.files.map((file) => basename(file.path)).sort(), [
-      '__maker_stack.lua',
-      'lualib_bundle.lua',
-      'main.lua',
-    ])
-    const output = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
-    luaparse.parse(output, { luaVersion: '5.3' })
-    assert.ok(output.includes('"ui/pages/shop.ui.json"'), output)
-    assert.ok(output.includes('table.unpack(frame.shade)'), output)
-    assert.ok(!output.includes('{unpack(frame.shade)'), output)
-    assert.ok(output.includes('_G.Vector3'), output)
-    assert.ok(output.includes(':SetPosition(Vec(1, 2, 3))'), output)
-    assert.ok(output.includes('GetAudio()'), output)
-    assert.ok(output.includes('require("lualib_bundle")'), output)
-    assert.ok(output.includes('require("__maker_stack")'), output)
-    const [asset] = ui.compile(config).files
-    assert.ok(asset)
-    assert.equal(resolve(asset.path), join(root, 'built-assets/ui/pages/shop.ui.json'))
-    assert.deepEqual(JSON.parse(asset.contents), JSON.parse(json))
-    writeFileSync(
-      page,
-      'export default <Panel misspelled={123}><Label text={42}/><Button variant="invalid"/></Panel>',
-    )
-    const bad = compiler.compile(config)
-    assert.deepEqual(bad.files, [])
-    for (const expected of ['misspelled', 'number', 'invalid'])
-      assert.ok(
-        bad.diagnostics.some((d) => d.includes('shop.tsx:1:') && d.includes(expected)),
-        bad.diagnostics.join('\n'),
-      )
-  } finally {
-    AuthorWorkspace.close(root)
-  }
 })
 
 test('returns TypeScript diagnostics with source positions', () => {
@@ -847,7 +880,7 @@ test('returns TypeScript diagnostics with source positions', () => {
 test('maps this to Lua method receivers and checks real Maker API types', () => {
   const root = mkdtempSync(join(tmpdir(), 'maker-tstl-'))
   try {
-    const sdkPath = resolve('src/sdk/maker-sdk.d.ts')
+    const sdkPath = resolve('src/sdk/index.d.ts')
     const sdkImport = relative(root, sdkPath).replaceAll('\\', '/').replace('.d.ts', '')
     const sourcePath = join(root, 'controller.ts')
     writeFileSync(

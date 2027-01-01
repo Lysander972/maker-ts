@@ -305,7 +305,7 @@ export class BackgroundProcess {
     if (
       binding.node.type !== 'ImportSpecifier' ||
       binding.node.imported.type !== 'Identifier' ||
-      binding.node.imported.name !== 'environment'
+      binding.node.imported.name !== 'MakerEnvironment'
     )
       return false
     const source: Option<NonNullable<Literal['value']>> = Option.fromNullable(

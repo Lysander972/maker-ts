@@ -1,7 +1,7 @@
 /** @noSelf */
 declare module 'maker/internal' {
   interface CascadeParticle {}
-  const CascadeParticle: {
+  const CascadeParticle: CascadeParticle & {
     /** @noSelf */
     SpawnEmitterAtLocation(
       scene: Scene,

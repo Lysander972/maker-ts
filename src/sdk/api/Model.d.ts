@@ -1,10 +1,5 @@
 /** @noSelf */
 declare module 'maker/internal' {
-  interface ModelMorph {
-    name: string
-    nameHash: StringHash | string
-  }
-  const ModelMorph: {}
   interface Model extends Omit<
     ResourceWithMetadata,
     | 'boundingBox'
@@ -13,7 +8,6 @@ declare module 'maker/internal' {
     | 'numMorphs'
     | 'Clone'
     | 'SetBoundingBox'
-    | 'SetVertexBuffers'
     | 'SetIndexBuffers'
     | 'SetNumGeometries'
     | 'SetNumGeometryLodLevels'
@@ -32,7 +26,6 @@ declare module 'maker/internal' {
     | 'GetMorphRangeStart'
     | 'GetMorphRangeCount'
     | 'SetVertexBuffers'
-    | 'SetVertexBuffers'
   > {
     boundingBox: BoundingBox
     skeleton: Skeleton
@@ -40,11 +33,6 @@ declare module 'maker/internal' {
     numMorphs: number
     Clone(cloneName?: string): Model
     SetBoundingBox(box: BoundingBox): undefined
-    SetVertexBuffers(
-      buffers: ReadonlyArray<VertexBuffer>,
-      morphRangeStarts: ReadonlyArray<number>,
-      morphRangeCounts: ReadonlyArray<number>,
-    ): boolean
     SetIndexBuffers(buffers: ReadonlyArray<IndexBuffer>): boolean
     SetNumGeometries(num: number): undefined
     SetNumGeometryLodLevels(index: number, num: number): boolean
@@ -62,11 +50,6 @@ declare module 'maker/internal' {
     GetMorph(index: number): ModelMorph
     GetMorphRangeStart(bufferIndex: number): number
     GetMorphRangeCount(bufferIndex: number): number
-    SetVertexBuffers(
-      buffers: ReadonlyArray<VertexBuffer>,
-      morphRangeStarts: ReadonlyArray<number>,
-      morphRangeCounts: ReadonlyArray<number>,
-    ): boolean
     SetVertexBuffers(
       buffers: ReadonlyArray<VertexBuffer>,
       morphRangeStarts: ReadonlyArray<number>,

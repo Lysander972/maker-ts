@@ -1,12 +1,7 @@
 import { CheckedException, Option } from 'static-oop-for-aot'
 import { enableCompileCache } from 'node:module'
 import { tmpdir } from 'node:os'
-
-interface LinuxScreenshotEnvironment {
-  readonly LIBGL_ALWAYS_SOFTWARE: string
-  readonly GALLIUM_DRIVER: string
-  readonly EGL_PLATFORM: string
-}
+import type {} from './environment/tsx.d.ts'
 
 export class MakerEnvironmentError extends CheckedException {
   private readonly detail: string
@@ -36,8 +31,14 @@ export class MakerEnvironment {
    * @need implementation: impl-tool-cache
    */
   public static configureCache(): void {
-    const permission: Option<NodeJS.ProcessPermission> = Option.fromUndefined(process.permission)
-    if (permission.isSome() && permission.get().has('fs.write', tmpdir()) === false) {
+    // Node 只在启用权限模型时提供 process.permission。
+    if (
+      !Option.fromUndefined(process.permission)
+        .map((permission: NodeJS.ProcessPermission): boolean =>
+          permission.has('fs.write', tmpdir()),
+        )
+        .getOr(true)
+    ) {
       process.env.TSX_DISABLE_CACHE = '1'
       return
     }
@@ -45,11 +46,12 @@ export class MakerEnvironment {
   }
 
   public static hasProxy(): boolean {
+    const { HTTP_PROXY, HTTPS_PROXY, http_proxy, https_proxy }: NodeJS.ProcessEnv = process.env
     return (
-      MakerEnvironment.filled(Option.fromUndefined(process.env.HTTP_PROXY)) ||
-      MakerEnvironment.filled(Option.fromUndefined(process.env.HTTPS_PROXY)) ||
-      MakerEnvironment.filled(Option.fromUndefined(process.env.http_proxy)) ||
-      MakerEnvironment.filled(Option.fromUndefined(process.env.https_proxy))
+      Option.fromUndefined(HTTP_PROXY).getOr('').length > 0 ||
+      Option.fromUndefined(HTTPS_PROXY).getOr('').length > 0 ||
+      Option.fromUndefined(http_proxy).getOr('').length > 0 ||
+      Option.fromUndefined(https_proxy).getOr('').length > 0
     )
   }
 
@@ -57,38 +59,26 @@ export class MakerEnvironment {
    * @throws {MakerEnvironmentError}
    */
   public static windowsDirectory(): string {
-    const directory: Option<string> = Option.fromUndefined(process.env.SystemRoot)
-    if (directory.isNone()) throw new MakerEnvironmentError('缺少 SystemRoot')
-    return directory.get()
+    const { SystemRoot }: NodeJS.ProcessEnv = process.env
+    const directory: string = Option.fromUndefined(SystemRoot).getOr('')
+    if (directory.length === 0) throw new MakerEnvironmentError('缺少 SystemRoot')
+    return directory
   }
 
   /**
    * @need implementation: impl-cli-runtime-workflows
    */
-  public static linuxScreenshot(): NodeJS.ProcessEnv {
-    const extra: LinuxScreenshotEnvironment = {
+  public static linuxScreenshot(): Readonly<NodeJS.ProcessEnv> {
+    return {
+      ...process.env,
       LIBGL_ALWAYS_SOFTWARE: '1',
       GALLIUM_DRIVER: 'llvmpipe',
       EGL_PLATFORM: 'surfaceless',
     }
-    return {
-      ...process.env,
-      LIBGL_ALWAYS_SOFTWARE: extra.LIBGL_ALWAYS_SOFTWARE,
-      GALLIUM_DRIVER: extra.GALLIUM_DRIVER,
-      EGL_PLATFORM: extra.EGL_PLATFORM,
-    }
   }
 
-  public static independentTests(): NodeJS.ProcessEnv {
-    const next: NodeJS.ProcessEnv = {}
-    for (const entry of Object.entries(process.env)) {
-      const value: Option<string> = Option.fromUndefined(entry[1])
-      if (entry[0] !== 'NODE_TEST_CONTEXT' && value.isSome()) next[entry[0]] = value.get()
-    }
-    return next
-  }
-
-  private static filled(value: Option<string>): boolean {
-    return value.isSome() && value.get().length > 0
+  public static independentTests(): Readonly<NodeJS.ProcessEnv> {
+    // Node 启动子进程时省略值为 undefined 的环境变量。
+    return { ...process.env, NODE_TEST_CONTEXT: undefined }
   }
 }

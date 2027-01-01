@@ -42,10 +42,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(vector: Vector2): Vector2
     /** @noSelf */
-    'new'(vector: Vector2): Vector2
-    /** @noSelf */
-    'new'(x: number, y: number): Vector2
-    /** @noSelf */
     'new'(x: number, y: number): Vector2
     /** @noSelf */
     'new'(): Vector2
@@ -77,10 +73,6 @@ declare module 'maker/internal' {
     (): IntVector2
     /** @noSelf */
     'new'(x: number, y: number): IntVector2
-    /** @noSelf */
-    'new'(x: number, y: number): IntVector2
-    /** @noSelf */
-    'new'(rhs: IntVector2): IntVector2
     /** @noSelf */
     'new'(rhs: IntVector2): IntVector2
     /** @noSelf */

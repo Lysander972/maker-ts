@@ -46,10 +46,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(model: AnimatedModel, animation: Animation): AnimationState
     /** @noSelf */
-    'new'(model: AnimatedModel, animation: Animation): AnimationState
-    /** @noSelf */
-    'new'(node: Node, animation: Animation): AnimationState
-    /** @noSelf */
     'new'(node: Node, animation: Animation): AnimationState
     /** @noSelf */
     'new'(): AnimationState

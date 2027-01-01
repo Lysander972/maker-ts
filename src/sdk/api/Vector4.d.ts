@@ -9,7 +9,6 @@ declare module 'maker/internal' {
     // @operator mul(Vector4): Vector4
     // @operator div(number): Vector4
     // @operator div(Vector4): Vector4
-    // @operator div(Vector4): Vector4
     x: number
     y: number
     z: number
@@ -34,13 +33,7 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(vector: Vector4): Vector4
     /** @noSelf */
-    'new'(vector: Vector4): Vector4
-    /** @noSelf */
     'new'(vector: Vector3, w: number): Vector4
-    /** @noSelf */
-    'new'(vector: Vector3, w: number): Vector4
-    /** @noSelf */
-    'new'(x: number, y: number, z: number, w: number): Vector4
     /** @noSelf */
     'new'(x: number, y: number, z: number, w: number): Vector4
     /** @noSelf */

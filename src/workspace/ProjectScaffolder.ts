@@ -243,6 +243,7 @@ export class ProjectScaffolder {
       'test/main.test.ts',
       'test/project.test.ts',
       '.maker/environment.ts',
+      '.maker/environment/tsx.d.ts',
       '.maker/jscpd.json',
       '.maker/test.ts',
       'docs/requirements/index.rst',

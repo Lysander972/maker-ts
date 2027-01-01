@@ -379,8 +379,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(context: Context): KawaiiPhysics
     /** @noSelf */
-    'new'(context: Context): KawaiiPhysics
-    /** @noSelf */
     'new'(): KawaiiPhysics
   }
 }

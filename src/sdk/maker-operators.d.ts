@@ -96,5 +96,4 @@ export interface MakerOperators {
   mul(left: SDK.Vector4, right: SDK.Vector4): SDK.Vector4
   div(left: SDK.Vector4, right: number): SDK.Vector4
   div(left: SDK.Vector4, right: SDK.Vector4): SDK.Vector4
-  div(left: SDK.Vector4, right: SDK.Vector4): SDK.Vector4
 }

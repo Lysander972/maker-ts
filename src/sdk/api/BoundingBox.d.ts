@@ -51,29 +51,15 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(box: BoundingBox): BoundingBox
     /** @noSelf */
-    'new'(box: BoundingBox): BoundingBox
-    /** @noSelf */
     'new'(rect: Rect): BoundingBox
-    /** @noSelf */
-    'new'(rect: Rect): BoundingBox
-    /** @noSelf */
-    'new'(min: Vector3, max: Vector3): BoundingBox
     /** @noSelf */
     'new'(min: Vector3, max: Vector3): BoundingBox
     /** @noSelf */
     'new'(min: number, max: number): BoundingBox
     /** @noSelf */
-    'new'(min: number, max: number): BoundingBox
-    /** @noSelf */
-    'new'(frustum: Frustum): BoundingBox
-    /** @noSelf */
     'new'(frustum: Frustum): BoundingBox
     /** @noSelf */
     'new'(poly: Polyhedron): BoundingBox
-    /** @noSelf */
-    'new'(poly: Polyhedron): BoundingBox
-    /** @noSelf */
-    'new'(sphere: Sphere): BoundingBox
     /** @noSelf */
     'new'(sphere: Sphere): BoundingBox
     /** @noSelf */

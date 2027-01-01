@@ -12,7 +12,6 @@ declare module 'maker/internal' {
     | 'GetLayer'
     | 'TileIndexToPosition'
     | 'PositionToTileIndex'
-    | 'PositionToTileIndex'
   > {
     tmxFile: TmxFile2D
     info: TileMapInfo2D
@@ -23,7 +22,6 @@ declare module 'maker/internal' {
     GetNumLayers(): number
     GetLayer(index: number): TileMapLayer2D
     TileIndexToPosition(x: number, y: number): Vector2
-    PositionToTileIndex(position: Vector2, x?: number, y?: number): boolean
     PositionToTileIndex(position: Vector2): LuaMultiReturn<[boolean, number, number]>
   }
   const TileMap2D: {}

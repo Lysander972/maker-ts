@@ -47,8 +47,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(frustum: Frustum): Frustum
     /** @noSelf */
-    'new'(frustum: Frustum): Frustum
-    /** @noSelf */
     'new'(): Frustum
   }
   const NUM_FRUSTUM_PLANES: number

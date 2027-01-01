@@ -57,7 +57,6 @@ declare module 'maker/internal' {
     | 'Maximize'
     | 'Minimize'
     | 'Raise'
-    | 'Raise'
     | 'Close'
     | 'TakeScreenShot'
     | 'BeginDumpShaders'
@@ -198,7 +197,6 @@ declare module 'maker/internal' {
     ToggleFullscreen(): boolean
     Maximize(): undefined
     Minimize(): undefined
-    Raise(): undefined
     Raise(): undefined
     Close(): undefined
     TakeScreenShot(destImage: Image): boolean

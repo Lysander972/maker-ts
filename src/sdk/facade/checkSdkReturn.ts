@@ -1,6 +1,8 @@
 /** @noSelfInFile */
+import { UncheckedException } from 'static-oop-for-aot'
+
 declare const _G: {
-  tolua: { type(value: unknown): string }
+  tolua: { type(this: void, value: unknown): string }
 }
 
 export interface SdkRange {
@@ -17,7 +19,7 @@ export interface SdkRange {
  * 平台返回值违反原文声明是运行时错误，不传播受检异常契约。
  * @need implementation: impl-sdk-return-contract
  */
-export class SdkReturnTypeError extends Error {
+export class SdkReturnTypeError extends UncheckedException {
   public constructor(problem: string) {
     super('Lua 返回值超出声明范围：' + problem)
     this.name = 'SdkReturnTypeError'
@@ -52,7 +54,11 @@ function actualType(value: unknown): string {
     typeof value === 'function'
   )
     return typeof value
-  return _G.tolua.type(value)
+  const native = _G.tolua.type(value)
+  // Maker 的原生向量标签使用小写，Lua 声明使用类名。
+  if (native === 'vector2') return 'Vector2'
+  if (native === 'vector3') return 'Vector3'
+  return native
 }
 
 function mismatch(value: unknown, range: SdkRange, path: string): string {
@@ -96,10 +102,10 @@ function arrayMismatch(value: unknown, range: SdkRange, element: SdkRange, path:
 
 function inspect(value: unknown, range: SdkRange, path: string): string {
   if (range.kind === 'any') return ''
-  if (range.alternatives) {
-    for (const item of range.alternatives) if (inspect(value, item, path) === '') return ''
-    return mismatch(value, range, path)
-  }
+  if (range.alternatives)
+    return range.alternatives.some((item) => inspect(value, item, path) === '')
+      ? ''
+      : mismatch(value, range, path)
   if (range.element) return arrayMismatch(value, range, range.element, path)
   const type = actualType(value)
   if (type === 'table' && (range.dictionary || range.fields))
@@ -107,7 +113,12 @@ function inspect(value: unknown, range: SdkRange, path: string): string {
   if (range.kind === 'literal') return value === range.literal ? '' : mismatch(value, range, path)
   if (range.kind === 'integer')
     return typeof value === 'number' && value % 1 === 0 ? '' : mismatch(value, range, path)
-  if (type === range.kind || range.classes?.includes(type)) return ''
+  // tolua 对 GetVar 这样的只读引用返回 const 类名，限定符不改变所属类。
+  if (
+    type === range.kind ||
+    range.classes?.includes(type.startsWith('const ') ? type.slice(6) : type)
+  )
+    return ''
   return mismatch(value, range, path)
 }
 

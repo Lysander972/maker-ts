@@ -15,17 +15,141 @@ export class TypeScriptDeclarationSerializer {
   private readonly emitted: Set<string> = new Set()
   private readonly instances: Set<string> = new Set()
   private readonly types: Set<string> = new Set()
-  public async serialize(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
-    this.indexTypes(facts)
+  /**
+   * @need implementation: impl-sdk-option-boundary
+   */
+  public effective(entries: readonly MakerApiEntry[]): MakerApiEntry[] {
+    this.indexTypes(entries)
     const groups: Map<string, MakerApiEntry[]> = Map.groupBy(
-      facts.entries,
+      entries,
+      (item: MakerApiEntry): string => {
+        const kind: string =
+          item.kind === MakerApiKind.Function || item.kind === MakerApiKind.Field
+            ? 'member'
+            : item.kind
+        return [kind, item.owner, item.invocation, item.name.replace('?', '')].join('/')
+      },
+    )
+    const selected: Set<MakerApiEntry> = new Set()
+    const statics: Set<string> = new Set(
+      entries
+        .filter((item: MakerApiEntry): boolean => item.invocation === MakerInvocation.Static)
+        .map((item: MakerApiEntry): string => item.owner + '.' + item.name),
+    )
+    for (const [key, group] of groups) {
+      if (key.startsWith(MakerApiKind.Class + '/') || key.startsWith(MakerApiKind.Value + '/')) {
+        selected.add(
+          group.reduce((a: MakerApiEntry, b: MakerApiEntry): MakerApiEntry =>
+            this.definition(a, b),
+          ),
+        )
+      } else {
+        for (const item of this.membersAfterOverrides(group, statics)) selected.add(item)
+      }
+    }
+    return entries
+      .filter((item: MakerApiEntry): boolean => selected.has(item))
+      .map((item: MakerApiEntry): MakerApiEntry => this.overloadsAfterSelf(item))
+  }
+
+  // 重开类和空表只补成员，不清除原类的父类或构造签名。
+  private definition(a: MakerApiEntry, b: MakerApiEntry): MakerApiEntry {
+    const left: boolean = a.declaration.startsWith(a.name + ' : ') || a.annotations.length > 0
+    const right: boolean = b.declaration.startsWith(b.name + ' : ') || b.annotations.length > 0
+    if (left !== right) return left ? a : b
+    return this.manual(b) && !this.manual(a) ? b : a
+  }
+
+  private membersAfterOverrides(
+    group: readonly MakerApiEntry[],
+    statics: ReadonlySet<string>,
+  ): MakerApiEntry[] {
+    const overrides: MakerApiEntry[] = group.filter((item: MakerApiEntry): boolean =>
+      this.manual(item),
+    )
+    const signatures: Set<string> = new Set()
+    return group.filter((item: MakerApiEntry): boolean => {
+      if (overrides.length > 0 && !this.manual(item) && this.replaced(item, overrides)) return false
+      if (item.kind === MakerApiKind.Field && this.functionField(item, group, statics)) return false
+      const signature: string = JSON.stringify([item.declaration, item.annotations])
+      if (signatures.has(signature)) return false
+      signatures.add(signature)
+      return true
+    })
+  }
+
+  private replaced(item: MakerApiEntry, overrides: readonly MakerApiEntry[]): boolean {
+    const args: string = this.inputTypes(item)
+    return overrides.some((patch: MakerApiEntry): boolean => {
+      const next: string = this.inputTypes(patch)
+      return args === next || args.startsWith(next + ',?') || args === '' || next === ''
+    })
+  }
+  private inputTypes(item: MakerApiEntry): string {
+    const type: string = item.declaration.slice(item.name.length).trim()
+    if (type.startsWith('__union_func__')) return type
+    if (item.kind !== MakerApiKind.Function && !type.startsWith('fun(')) return ''
+    const params: string =
+      item.kind === MakerApiKind.Function
+        ? this.argumentsList(this.signatureParameters(item))
+        : this.parameterTypes(type.slice(4, this.closingParenthesis(type, 3)))
+    if (params === '') return '()'
+    return this.splitParameters(params)
+      .map((param: string): string =>
+        param.slice(param.indexOf(':') - (param.includes('?:') ? 1 : 0)),
+      )
+      .join(',')
+  }
+  private functionField(
+    item: MakerApiEntry,
+    group: readonly MakerApiEntry[],
+    statics: ReadonlySet<string>,
+  ): boolean {
+    const type: string = item.declaration.slice(item.name.length).trim()
+    if (!type.startsWith('fun(')) return false
+    if (!type.startsWith('fun(self:') && statics.has(item.owner + '.' + item.name)) return true
+    return group.some(
+      (other: MakerApiEntry): boolean =>
+        other.kind === MakerApiKind.Function &&
+        this.manual(other) === this.manual(item) &&
+        this.inputTypes(other) === this.inputTypes(item),
+    )
+  }
+
+  private overloadsAfterSelf(item: MakerApiEntry): MakerApiEntry {
+    const seen: Set<string> = new Set()
+    const annotations: string[] = item.annotations.filter((line: string): boolean => {
+      if (!line.startsWith('@overload ')) return true
+      const key: string = this.functionType(line.slice(10), ': ')
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    return annotations.length === item.annotations.length ? item : { ...item, annotations }
+  }
+
+  private manual(item: MakerApiEntry): boolean {
+    return item.source.endsWith('.manual.d.lua') || item.source === '.emmylua/__manual_types.d.lua'
+  }
+  public hasPrimary(item: MakerApiEntry): boolean {
+    return (
+      !item.annotations.some((line: string): boolean => line.startsWith('@overload ')) ||
+      item.annotations.some(
+        (line: string): boolean => line.startsWith('@param ') || line.startsWith('@return '),
+      )
+    )
+  }
+  public async serialize(facts: MakerApiFacts): Promise<ReadonlyMap<string, string>> {
+    const effective: MakerApiEntry[] = this.effective(facts.entries)
+    const groups: Map<string, MakerApiEntry[]> = Map.groupBy(
+      effective,
       (e: MakerApiEntry): string => e.owner,
     )
     const modules: Map<string, string[]> = new Map()
     this.emitted.clear()
     this.instances.clear()
     for (const [source, entries] of Map.groupBy(
-      facts.entries,
+      effective,
       (item: MakerApiEntry): string => item.source,
     )) {
       modules.set('api/' + source.slice(9, -6) + '.d.ts', this.renderSource(entries, groups))
@@ -83,9 +207,9 @@ export class TypeScriptDeclarationSerializer {
     }
     return lines
   }
-  private indexTypes(facts: MakerApiFacts): void {
+  private indexTypes(entries: readonly MakerApiEntry[]): void {
     this.types.clear()
-    for (const entry of facts.entries)
+    for (const entry of entries)
       if (entry.kind === MakerApiKind.Class || entry.kind === MakerApiKind.Alias)
         this.types.add(entry.name)
   }
@@ -129,9 +253,7 @@ export class TypeScriptDeclarationSerializer {
       : ''
     const body: string[] = own.map((m: MakerApiEntry): string => this.member(m))
     const operators: string[] = members
-      .filter(
-        (m: MakerApiEntry): boolean => m.kind === MakerApiKind.Operator && m.source === e.source,
-      )
+      .filter((m: MakerApiEntry): boolean => m.kind === MakerApiKind.Operator)
       .map((m: MakerApiEntry): string => '// @operator ' + m.declaration)
     return `interface ${e.name}${base} {\n${[...operators, ...body].join('\n')}\n}`
   }
@@ -144,7 +266,16 @@ export class TypeScriptDeclarationSerializer {
       )
       .map((m: MakerApiEntry): string => this.member(m))
     const calls: string[] = this.overloads(e, '')
-    const type: string = this.valueType(e)
+    const moduleTable: boolean =
+      this.types.has(e.name) &&
+      statics.length > 0 &&
+      calls.length === 0 &&
+      members.every(
+        (item: MakerApiEntry): boolean =>
+          item.name !== 'new' &&
+          (item.kind !== MakerApiKind.Function || item.invocation === MakerInvocation.Static),
+      )
+    const type: string = moduleTable ? e.name : this.valueType(e)
     const value: string =
       [...calls, ...statics].length > 0
         ? `${type === '{}' ? '' : type + ' & '}{${[...calls, ...statics].join('\n')}}`
@@ -229,14 +360,16 @@ export class TypeScriptDeclarationSerializer {
       ]),
     )
     return names.map((param: string, index: number): string => {
-      const annotationOption: Option<string> = Option.fromUndefined(byName.get(param))
-      assert.ok(annotationOption.isSome())
-      const annotation: string = annotationOption.value
+      const annotation: string = Option.fromUndefined(byName.get(param)).match({
+        Some: (value: string): string => value,
+        None: (): string => assert.fail(e.source + ':' + String(e.line) + ' 缺少参数声明 ' + param),
+      })
       const parameter: string = this.parameter(annotation)
       return param === '_' ? parameter.replace('_:', '_' + String(index) + ':') : parameter
     })
   }
   private method(e: MakerApiEntry, name: string): string {
+    if (!this.hasPrimary(e)) return this.overloads(e, name).join('\n')
     const params: string[] = this.signatureParameters(e)
     const returns: string[] = []
     for (const a of e.annotations) {
@@ -331,7 +464,14 @@ export class TypeScriptDeclarationSerializer {
       if (!suffix.startsWith(':')) return []
       return this.returnTypes(suffix.slice(1))
     }
-    return this.splitParameters(this.annotationType(annotation))
+    const named: string = annotation.slice(0, (annotation + ' #').indexOf(' #')).trim()
+    const type: string = this.annotationType(named)
+    // 名称紧跟返回类型，逗号后的下一个返回槽与说明文字中的逗号分开解析。
+    const tail: string = named.slice(type.length).trim()
+    const comma: number = tail.indexOf(',')
+    if (comma > 0 && !tail.slice(0, comma).includes(' '))
+      return [type, ...this.returnTypes(tail.slice(comma + 1).trim())]
+    return this.splitParameters(type)
   }
   private callbackResult(value: string): string {
     if (!value.startsWith(':')) return 'void'

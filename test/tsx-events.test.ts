@@ -4,7 +4,6 @@ import assert from 'node:assert/strict'
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   statSync,
@@ -13,7 +12,6 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test, type TestContext } from 'node:test'
 import ts from 'typescript'
@@ -137,8 +135,7 @@ class EventProject {
     ).contents
   }
   public static create(t: TestContext) {
-    const root = mkdtempSync(join(tmpdir(), 'maker-events-'))
-    t.after(() => AuthorWorkspace.close(root))
+    const root = AuthorWorkspace.create(t, 'maker-events-')
     mkdirSync(join(root, 'src'))
     AuthorWorkspace.configuration(root)
     AuthorWorkspace.sdkConfiguration(root)
@@ -890,10 +887,6 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
   const { root, view, controller, build } = EventProject.create(t)
   mkdirSync(join(root, 'assets'))
   writeFileSync(join(root, 'assets/valid.png'), 'registered')
-  writeFileSync(
-    join(root, '.maker/types/index.d.ts'),
-    '/// <reference path="' + resolve('src/sdk/maker-sdk.d.ts').replaceAll('\\', '/') + '" />',
-  )
   writeFileSync(view, 'export default <Panel backgroundImage="valid.png" />')
   const source = [
     "import {assets, type Asset} from 'maker/assets'",
@@ -935,10 +928,6 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
   mkdirSync(join(root, 'assets'))
   for (const file of ['icon.svg', 'bad.webp', 'good.png'])
     writeFileSync(join(root, 'assets', file), file)
-  writeFileSync(
-    join(root, '.maker/types/index.d.ts'),
-    '/// <reference path="' + resolve('src/sdk/maker-sdk.d.ts').replaceAll('\\', '/') + '" />',
-  )
   const header = "import {assets} from 'maker/assets'\n"
   const calls =
     header + "import {cache} from 'maker'\nconst file=assets.icon$svg\ncache.GetFile(file)\n"

@@ -61,33 +61,17 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(quat: Quaternion): Quaternion
     /** @noSelf */
-    'new'(quat: Quaternion): Quaternion
-    /** @noSelf */
     'new'(w: number, x: number, y: number, z: number): Quaternion
-    /** @noSelf */
-    'new'(w: number, x: number, y: number, z: number): Quaternion
-    /** @noSelf */
-    'new'(angle: number, axis: Vector3): Quaternion
     /** @noSelf */
     'new'(angle: number, axis: Vector3): Quaternion
     /** @noSelf */
     'new'(angle: number): Quaternion
     /** @noSelf */
-    'new'(angle: number): Quaternion
-    /** @noSelf */
-    'new'(x: number, y: number, z: number): Quaternion
-    /** @noSelf */
     'new'(x: number, y: number, z: number): Quaternion
     /** @noSelf */
     'new'(start: Vector3, end: Vector3): Quaternion
     /** @noSelf */
-    'new'(start: Vector3, end: Vector3): Quaternion
-    /** @noSelf */
     'new'(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
-    /** @noSelf */
-    'new'(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
-    /** @noSelf */
-    'new'(matrix: Matrix3): Quaternion
     /** @noSelf */
     'new'(matrix: Matrix3): Quaternion
     /** @noSelf */

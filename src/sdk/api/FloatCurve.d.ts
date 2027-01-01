@@ -36,8 +36,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
     /** @noSelf */
-    'new'(time: number, value: number, interpMode?: FloatCurveInterpolation): FloatCurveKey
-    /** @noSelf */
     'new'(): FloatCurveKey
   }
   interface FloatCurve {
@@ -62,8 +60,6 @@ declare module 'maker/internal' {
   const FloatCurve: {
     (other: FloatCurve): FloatCurve
     (): FloatCurve
-    /** @noSelf */
-    'new'(other: FloatCurve): FloatCurve
     /** @noSelf */
     'new'(other: FloatCurve): FloatCurve
     /** @noSelf */

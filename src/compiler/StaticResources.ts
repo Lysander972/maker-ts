@@ -392,7 +392,9 @@ export class StaticResources {
       }
       ts.forEachChild(node, visit)
     }
-    for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
+    for (const file of program.getSourceFiles())
+      if (!file.isDeclarationFile && !this.project.virtualSources.has(resolve(file.fileName)))
+        visit(file)
     if (errors.length === 0) {
       this.build.plan(this.references.values())
       errors.push(...this.textureDiagnostics(program, checker))
@@ -440,7 +442,9 @@ export class StaticResources {
       if (ts.isCallExpression(node)) this.textureCall(node, checker, inspect)
       ts.forEachChild(node, visit)
     }
-    for (const file of program.getSourceFiles()) if (!file.isDeclarationFile) visit(file)
+    for (const file of program.getSourceFiles())
+      if (!file.isDeclarationFile && !this.project.virtualSources.has(resolve(file.fileName)))
+        visit(file)
     return errors
   }
   private static readonly images: ReadonlySet<string> = new Set([
@@ -488,10 +492,7 @@ export class StaticResources {
       return
     const signature: Option<NonNullable<ts.Signature['declaration']>> =
       StaticResources.signatureDeclaration(node, checker)
-    if (
-      signature.isSome() &&
-      basename(signature.value.getSourceFile().fileName) === 'ResourceCache.d.ts'
-    )
+    if (signature.isSome() && StaticResources.isResourceMethod(signature.value))
       inspect(second.value)
   }
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
@@ -549,6 +550,19 @@ export class StaticResources {
         Option.fromUndefined(signature.declaration),
     )
   }
+  private static isResourceMethod(
+    declaration: NonNullable<ts.Signature['declaration']>,
+  ): declaration is ts.MethodDeclaration {
+    return (
+      ts.isMethodDeclaration(declaration) &&
+      ts.isClassDeclaration(declaration.parent) &&
+      declaration.parent.name?.text === 'ResourceCacheInstance' &&
+      declaration
+        .getSourceFile()
+        .fileName.replaceAll('\\', '/')
+        .endsWith('/sdk/public/resources.d.ts')
+    )
+  }
   private callDiagnostics(node: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
     const signature: Option<NonNullable<ts.Signature['declaration']>> =
       StaticResources.signatureDeclaration(node, checker)
@@ -557,13 +571,7 @@ export class StaticResources {
     const source: string = declaration.getSourceFile().fileName
     if (source.endsWith('.tsx') && !node.getSourceFile().fileName.endsWith('.tsx'))
       return [this.diagnostic(node.expression, '静态页面请通过 UI.LoadJSON 加载')]
-    if (
-      !ts.isMethodSignature(declaration) ||
-      !ts.isInterfaceDeclaration(declaration.parent) ||
-      declaration.parent.name.text !== 'ResourceCache' ||
-      basename(source) !== 'ResourceCache.d.ts'
-    )
-      return []
+    if (!StaticResources.isResourceMethod(declaration)) return []
     const method: string = declaration.name.getText()
     if (!StaticResources.fileMethods.has(method) && !StaticResources.resourceMethods.has(method))
       return []

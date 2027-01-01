@@ -32,7 +32,7 @@
     "@types/node": "24.11.1",
     "jscpd": "5.4.3",
     "maker-ts": "latest",
-    "static-oop-for-aot": "0.11.0",
+    "static-oop-for-aot": "0.13.0",
     "tsx": "4.23.13",
     "typescript": "6.0.2",
     "eslint": "10.10.0",

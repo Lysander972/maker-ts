@@ -1,4 +1,5 @@
 import prettier from 'prettier'
+import { TypeScriptDeclarationSerializer } from './TypeScriptDeclarationSerializer.ts'
 import { MakerApiKind, type MakerApiEntry, type MakerApiFacts } from './MakerApiFacts.ts'
 
 /**
@@ -11,7 +12,7 @@ export class ApiReference {
   }
   public async operators(): Promise<string> {
     const lines: string[] = []
-    for (const entry of this.facts.entries) {
+    for (const entry of new TypeScriptDeclarationSerializer().effective(this.facts.entries)) {
       if (entry.kind !== MakerApiKind.Operator) continue
       lines.push(this.signature(entry))
     }

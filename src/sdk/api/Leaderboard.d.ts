@@ -13,5 +13,4 @@ declare module 'maker/internal' {
     onSuccess?: (this: void, data?: Record<string | number, unknown>) => void
     onFailure?: (this: void, code: number, message: string) => void
   }
-  interface SDK {}
 }

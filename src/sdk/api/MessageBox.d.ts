@@ -36,13 +36,6 @@ declare module 'maker/internal' {
       styleFile?: XMLFile,
     ): MessageBox
     /** @noSelf */
-    'new'(
-      messageString?: string,
-      titleString?: string,
-      layoutFile?: XMLFile,
-      styleFile?: XMLFile,
-    ): MessageBox
-    /** @noSelf */
     'new'(): MessageBox
   }
 }

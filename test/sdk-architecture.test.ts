@@ -2,7 +2,7 @@ import { checkSdkReturn, SdkReturnTypeError } from '../src/sdk/facade/checkSdkRe
 import { spawnSync } from 'node:child_process'
 import { BuildCommand } from '../src/cli/BuildCommand.ts'
 import { ESLint } from 'eslint'
-import { CheckedException } from 'static-oop-for-aot'
+import { CheckedException, UncheckedException } from 'static-oop-for-aot'
 import { MakerFacts } from '../src/sdk/maker-facts.ts'
 import { LuaDeclarationAnalyzer } from '../src/sdk/LuaDeclarationAnalyzer.ts'
 import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
@@ -88,16 +88,10 @@ test('the epoch millisecond clock on the global Time receiver uses the SDK signa
 test('source locations and every declaration, receiver and overload agree with the SDK', () => {
   const locations = []
   const expected = []
-  const globals = new Set()
-  const classes = new Set()
-  const methods = []
   for (const source of sources) {
     const text = SdkSource.read(join(root, source))
-    let owner = ''
-    let overloads = 0
     for (const [i, raw] of text.split('\n').entries()) {
       const line = raw.trim()
-      if (line.startsWith('---@overload ')) overloads++
       const parts = line.split(' ').filter(Boolean)
       const tag = parts[0]
       const name = parts[1]
@@ -108,23 +102,6 @@ test('source locations and every declaration, receiver and overload agree with t
       )
         continue
       locations.push(source + ':' + (i + 1))
-      if (tag === '---@class') {
-        owner = name
-        classes.add(owner)
-        expected.push('class ' + name)
-      } else if (tag === '---@alias') expected.push('alias ' + name.split('<')[0])
-      else if (tag === '---@field') expected.push(owner + ':' + name.replace('?', ''))
-      else if (tag === '---@operator') expected.push(owner + ' operator ' + line.slice(13))
-      else if (tag === 'function') {
-        const path = name.split('(')[0]!
-        for (let count = 0; count <= overloads; count++) methods.push(path)
-        overloads = 0
-      } else {
-        if (tag.includes('.')) expected.push(tag)
-        else globals.add(tag)
-        for (let count = 0; count < overloads; count++) expected.push(tag + '()')
-        overloads = 0
-      }
     }
   }
   assert.equal(sources.length, 292)
@@ -133,10 +110,34 @@ test('source locations and every declaration, receiver and overload agree with t
     facts.entries.map((e) => e.source + ':' + e.line),
     locations,
   )
-  for (const path of methods) {
-    const [receiver, member] = path.split(':')
-    if (path.includes('.')) globals.add(path.split('.')[0])
-    expected.push(member && !classes.has(receiver) ? receiver + '.' + member : path)
+  const serializer = new TypeScriptDeclarationSerializer()
+  const effective = serializer.effective(facts.entries)
+  const classes = new Set(
+    effective.filter((item) => item.kind === 'class').map((item) => item.name),
+  )
+  const globals = new Set(
+    effective.filter((item) => item.kind === 'value' && !item.owner).map((item) => item.name),
+  )
+  for (const item of effective) {
+    const { owner, kind, name } = item
+    if (kind === 'class' || kind === 'alias') {
+      expected.push(kind + ' ' + name.split('<')[0])
+      continue
+    }
+    if (kind === 'operator') {
+      expected.push(owner + ' operator ' + item.declaration)
+      continue
+    }
+    if (owner && !classes.has(owner)) globals.add(owner)
+    const key = owner
+      ? owner +
+        (classes.has(owner) && item.invocation === 'instance' ? ':' : '.') +
+        name.replace('?', '')
+      : name
+    for (const line of item.annotations)
+      if (line.startsWith('@overload ')) expected.push(kind === 'value' ? key + '()' : key)
+    if (kind === 'function' ? serializer.hasPrimary(item) : kind !== 'value' || owner)
+      expected.push(key)
   }
   expected.push(...globals)
   const blocks = []
@@ -222,7 +223,8 @@ test('游戏保留 SDK 原始说明和运算符签名，省去重复 API 手册'
       .map((t) => t.replaceAll('SDK.', '').replaceAll(' ', ''))
       .join(':')
   })
-  const expected = facts.entries
+  const expected = new TypeScriptDeclarationSerializer()
+    .effective(facts.entries)
     .filter((e) => e.kind === 'operator')
     .map((e) =>
       [
@@ -283,6 +285,54 @@ test('覆盖检查区分重载、同名成员和未导出实现', () => {
 })
 
 /**
+ * @need verification: ver-sdk-option-boundary
+ * @need verification: ver-sdk-return-contract
+ */
+test('按名称选择的联合函数只覆盖经过返回检查的对应分支', () => {
+  const api = `declare module 'maker/internal' {
+    type Width = (this:void, type:'width')=>number
+    type Height = (this:void, type:'height')=>number
+    type __union_func__Size = Width | Height
+    interface Texture {
+      size<K extends Parameters<__union_func__Size>[0],F extends Extract<__union_func__Size,(type:K)=>unknown> = Extract<__union_func__Size,(type:K)=>unknown>>(type:K):ReturnType<F>
+    }
+    const texture:Texture
+  }`
+  const lua = `---@class Texture
+---@field size __union_func__Size
+---@type Texture
+texture = nil`
+  const code = `import { texture } from 'maker/internal'
+  import { checkSdkReturn } from './checkSdkReturn.js'
+  export function width():number{return checkSdkReturn(texture.size('width'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}`
+  const inspect = (src: string) => SdkArchitecture.sample(api, src, lua)
+  const one = inspect(code)
+  assert.deepEqual(one.issues, [])
+  assert.deepEqual(
+    one.missing.map((x) => x.name),
+    ['Height'],
+  )
+  const bad = inspect(code.replace("kind:'number'", "kind:'string'"))
+  assert.ok(bad.missing.some((x) => x.name === 'Width'))
+  assert.ok(bad.issues.some((x) => x.includes('checkSdkReturn')))
+  const both = inspect(
+    code +
+      "\nexport function height():number{return checkSdkReturn(texture.size('height'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}",
+  )
+  assert.deepEqual(both.issues, [])
+  assert.deepEqual(both.missing, [])
+  const repeated = inspect(
+    code +
+      "\nexport function again():number{return checkSdkReturn(texture.size('width'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}",
+  )
+  assert.equal(repeated.redundant.length, 1)
+  assert.deepEqual(
+    repeated.missing.map((item) => item.name),
+    ['Height'],
+  )
+})
+
+/**
  * @need verification: ver-sdk-return-contract
  */
 test('返回值检查拒绝声明范围外的值，保留合法假值，异常不属于受检异常', () => {
@@ -330,6 +380,7 @@ test('返回值检查拒绝声明范围外的值，保留合法假值，异常�
       () => checkSdkReturn(value, source, range),
       (error: unknown) => {
         assert.ok(error instanceof SdkReturnTypeError)
+        assert.ok(error instanceof UncheckedException)
         assert.ok(!(error instanceof CheckedException))
         assert.equal(error.name, 'SdkReturnTypeError')
         assert.ok(error.message.includes(source))
@@ -427,19 +478,71 @@ function clear() end`
   assert.ok(missing.issues[0]!.includes('read .emmylua/Texture.d.lua:4 #3'))
 })
 
-test('只对返回值检查文件豁免静态 OOP 规则', async () => {
+/**
+ * @need verification: ver-sdk-return-contract
+ */
+test('UncheckedException 子类的抛出与跨层调用不产生受检异常诊断', async () => {
   const eslint = new ESLint({ cwd: resolve('.') })
-  const probe = await eslint.calculateConfigForFile(resolve('src/sdk/facade/checkSdkReturn.ts'))
-  const facade = await eslint.calculateConfigForFile(resolve('src/sdk/facade/index.ts'))
-  assert.ok(probe && facade)
+  const [result] = await eslint.lintText(
+    `import {UncheckedException} from 'static-oop-for-aot'
+export class InvalidResult extends UncheckedException {}
+export class Boundary{
+  public static read():number {throw new InvalidResult('invalid')}
+  public static run():number{return Boundary.read()}
+}`,
+    { filePath: resolve('src/sdk/TypeScriptDeclarationSerializer.ts') },
+  )
   assert.deepEqual(
-    Object.keys(probe.rules).filter(
-      (name) => name.startsWith('static-oop/') && probe.rules[name][0] !== 0,
-    ),
+    result!.messages.filter((message) => message.ruleId === 'static-oop/checked-exceptions'),
     [],
   )
-  assert.equal(probe.rules['@typescript-eslint/no-unused-vars'][0], 2)
-  assert.equal(facade.rules['static-oop/checked-exceptions'][0], 2)
+})
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ * @need verification: ver-sdk-return-contract
+ */
+test('SDK 第一层生成物和手写第二层排除静态 OOP，生成器继续受检', async () => {
+  const eslint = new ESLint({ cwd: resolve('.') })
+  const outputs = ['facts', 'api', 'ui'].flatMap((dir) =>
+    readdirSync('src/sdk/' + dir).map((name) => dir + '/' + name),
+  )
+  const facade = readdirSync('src/sdk/facade').map((name) => 'facade/' + name)
+  for (const file of [
+    ...outputs,
+    'maker-facts.ts',
+    'raw.d.ts',
+    'maker-operators.d.ts',
+    ...facade,
+  ]) {
+    const config = await eslint.calculateConfigForFile(resolve('src/sdk', file))
+    assert.ok(config, file)
+    assert.deepEqual(
+      Object.keys(config.rules).filter(
+        (name) => name.startsWith('static-oop/') && config.rules[name][0] !== 0,
+      ),
+      [],
+      file,
+    )
+    assert.equal(config.rules['@typescript-eslint/no-unused-vars'][0], 2, file)
+    for (const rule of ['unified-signatures', 'no-invalid-void-type']) {
+      const level = config.rules['@typescript-eslint/' + rule]?.[0]
+      assert.equal(Boolean(level), file.startsWith('facade/'), file + ' ' + rule)
+    }
+  }
+  for (const file of [
+    'TypeScriptDeclarationSerializer.ts',
+    'LuaDeclarationAnalyzer.ts',
+    'MakerApiFacts.ts',
+    'ApiReference.ts',
+    'maker-ui.d.ts',
+  ]) {
+    const config = await eslint.calculateConfigForFile(resolve('src/sdk', file))
+    assert.ok(config, file)
+    assert.equal(config.rules['@typescript-eslint/unified-signatures'][0], 2, file)
+    for (const rule of ['checked-exceptions', 'no-union', 'require-fallback-reason'])
+      assert.equal(config.rules['static-oop/' + rule][0], 2, file + ' ' + rule)
+  }
 })
 
 test('空导出、纯类型引用和直接转发不算手写封装', () => {
@@ -464,12 +567,22 @@ test('公开签名检查返回值、嵌套字段、回调及推断出来的原�
     'export interface Result { value: number | undefined }',
     'export function read(fn: (v: number | string) => void): void {}',
     'export interface Result { value?: number }',
+    'export type Pair = [boolean, string | undefined]',
+    'export function invalid(...args:[name?:string | null]):void {}',
+    "import type { Texture } from 'maker/internal'; export class Visible { public constructor(t: Texture) {} }",
     'export type Ref = { nested: { value: null | number } }',
     'export function unsafe(value: any): unknown {return value}',
   ]) {
     assert.ok(sample(raw, source).issues.length > 0, source)
   }
   assert.deepEqual(sample(raw, complete).issues, [])
+  assert.deepEqual(
+    sample(
+      raw,
+      "import type {Texture} from 'maker/internal';export class Handle {private constructor(t:Texture) {}} export type Pair = [boolean,string]",
+    ).issues,
+    [],
+  )
 })
 
 test('覆盖检查跟踪具名转发和实际调用的内部函数', () => {
@@ -511,7 +624,10 @@ test('模拟 SDK 的 ESM 导出、相对导入和异步回调随游戏进入 Lua
   mkdirSync(join(game, 'src'))
   writeFileSync(
     join(sdk, 'raw.d.ts'),
-    raw.replace('width: number', 'width:number; ready(fn:(this:void,n:number)=>void):void'),
+    raw.replace(
+      'width: number',
+      'width:number; ready(fn:(this:void,n:number)=>void):void; copy(source:Omit<Texture,"width">):void',
+    ),
   )
   writeFileSync(
     join(sdk, 'facade/checkSdkReturn.ts'),
@@ -520,7 +636,8 @@ test('模拟 SDK 的 ESM 导出、相对导入和异步回调随游戏进入 Lua
   writeFileSync(join(sdk, 'facade/index.ts'), "export {loadId,listen} from './Texture.js'")
   writeFileSync(
     join(sdk, 'facade/Texture.ts'),
-    complete + 'export function listen(fn:(this:void,n:number)=>void):void{texture.ready(fn)}',
+    complete +
+      'export function listen(fn:(this:void,n:number)=>void):void{const source:Omit<typeof texture,"width">=texture;texture.copy(source);texture.ready(fn)}',
   )
   writeFileSync(
     join(game, 'src/test.d.ts'),
@@ -541,6 +658,7 @@ test('模拟 SDK 的 ESM 导出、相对导入和异步回调随游戏进入 Lua
   assert.ok(texture.includes('_G.texture'), texture)
   assert.ok(texture.includes(':load(id)'), texture)
   assert.ok(texture.includes(':ready(____makerStack.guard(fn))'), texture)
+  assert.ok(texture.includes(':copy(source)'), texture)
   assert.ok(output.get('index.lua')!.includes('__maker_sdk.Texture'))
   assert.ok(!output.get('__maker_stack.lua')!.includes('____makerStack.register'))
   assert.ok(!result.sourceMaps.has('scripts/__maker_stack.lua'))
@@ -571,12 +689,13 @@ test('Maker Runtime 将 nil 和错误类型定位到 Lua 声明并保留 TS 调�
   // Lua 的 string.match 无匹配时返回 nil。模拟原文故意把它标成必有字符串。
   const source = `import {string as text} from 'maker/internal'
 import {checkSdkReturn} from './checkSdkReturn.js'
+import * as Runtime from 'static-oop-for-aot'
 export function find():string{
   try{
     checkSdkReturn(text.len('xyz'),'string.len .emmylua/Texture.d.lua:3 #1',{kind:'boolean'})
     throw new Error('漏掉 number 与 boolean 不匹配')
   }catch(error){
-    if(!(error instanceof Error)||!error.message.includes('预期 boolean，实际 number 3'))throw error
+    if(!(error instanceof Runtime.UncheckedException)||error instanceof Runtime.CheckedException||!error.message.includes('预期 boolean，实际 number 3'))throw error
   }
   return checkSdkReturn(text.match('x','y'),'${place}',{kind:'string'})
 }`
@@ -617,6 +736,248 @@ export function find():string{
     assert.ok(result.stderr.includes(fragment), result.stderr)
 })
 
+/**
+ * @need verification: ver-sdk-option-boundary
+ * @need verification: ver-sdk-return-contract
+ */
+test('真实 SDK 保留省略参数、场景对象接收者和 Update 事件数据', async (t) => {
+  const game = AuthorWorkspace.create(t, 'sdk-scene-')
+  AuthorWorkspace.configuration(game)
+  AuthorWorkspace.sdkConfiguration(game)
+  mkdirSync(join(game, 'src'))
+  writeFileSync(
+    join(game, 'src/main.ts'),
+    `import {Ray, JSONValue,Spline,ScoreValue,Vector3Instance,Vector2, VectorFloor, Color, Quaternion, BoundingBox, SubscribeToEventFields,CloudValue,Variant, CreateUIChild, UIElement, YGNodeNew,YGNodeFree,YGNodeStyleSetWidth,YGNodeStyleGetWidth,YGNodeCalculateLayout,YGNodeLayoutGetWidth,nvgRGBA,Viewport, renderer, Scene, Vector3, Vector4, SubscribeToEvent, HasSubscribedToEvent, UnsubscribeFromEvent, log, LOG_INFO, time, input, KEY_SPACE} from 'maker'
+export class Game {
+ static start():void {
+ const cloud=CloudValue.record({active:CloudValue.flag(false),count:CloudValue.number(0)})
+ if(cloud.field('active').flatMap(v=>v.asFlag()).getOr(true)) throw new Error('cloud false')
+ if(cloud.field('count').flatMap(v=>v.asNumber()).getOr(1)!==0) throw new Error('cloud zero')
+ const base=Vector2(3,4)
+ const lifted=Vector3(base,5)
+ const copied=Vector3(lifted)
+ if(Vector3Instance.new(1,2,3).z!==3)throw new Error('vector new')
+ if(copied.z!==5||Vector3().Length()!==0)throw new Error('vector constructors')
+ if(VectorFloor(Vector2(1.5,2.75)).x!==1)throw new Error('vector floor')
+ const ray=Ray(Vector3(0,0,0),Vector3(0,0,1))
+ if(ray.direction.z!==1)throw new Error('ray direction')
+ const bounds=BoundingBox(Vector3(-1,-2,-3),lifted)
+ if(bounds.max.z!==5||Color(1,0,0).a!==1||Quaternion().w!==1)throw new Error('math')
+
+ const spline=Spline()
+ if(Spline(spline)===spline)throw new Error('spline copy')
+ if(JSONValue('typed').GetString()!=='typed')throw new Error('JSON string')
+ if(ScoreValue.number(0).read().asNumber().getOr(1)!==0)throw new Error('score zero')
+ if(ScoreValue.record({active:CloudValue.flag(false)}).read().field('active').flatMap(v=>v.asFlag()).getOr(true))throw new Error('score record')
+ const panel=UIElement()
+ const button=CreateUIChild(panel,'Button','button')
+ button.SetRepeatRate(4)
+ if(button.GetRepeatRate()!==4)throw new Error('button')
+ if(Variant(false).GetBool()||Variant('hello').GetString()!=='hello')throw new Error('variant')
+ const layout=YGNodeNew()
+ YGNodeStyleSetWidth(layout,48)
+ YGNodeCalculateLayout(layout,100,100)
+ if(YGNodeStyleGetWidth(layout).value!==48||YGNodeLayoutGetWidth(layout)!==48)throw new Error('layout')
+ YGNodeFree(layout)
+ if(nvgRGBA(255,0,0,255).r!==1)throw new Error('color')
+ const scene=Scene()
+ let added=-1
+ SubscribeToEvent('NodeAdded',(_event,data)=>{added=data.Node.GetID()},scene)
+ if(!HasSubscribedToEvent('NodeAdded',scene))throw new Error('subscribe')
+ const node=scene.CreateChild('eye')
+ UnsubscribeFromEvent('NodeAdded',scene)
+ if(HasSubscribedToEvent('NodeAdded',scene)||added!==node.GetID())throw new Error('NodeAdded '+added+' expected '+node.GetID())
+ let secondId=-1
+ SubscribeToEventFields('NodeAdded',(_event,fields)=>{secondId=fields.Node.GetPtr().GetID()},scene)
+ const second=scene.CreateChild('second')
+ UnsubscribeFromEvent('NodeAdded',scene)
+ if(secondId!==second.GetID())throw new Error('NodeAdded field '+secondId)
+ node.SetVar('title',Variant('north'))
+ if(node.GetVar('title').GetString()!=='north')throw new Error('node var')
+ node.SetPosition(Vector3(3,4,0))
+ if(node.GetPosition().Length()!==5)throw new Error('position')
+ node.CreateComponent('Camera').SetFov(45)
+ if(node.GetComponent('Camera').GetFov()!==45)throw new Error('camera')
+ const zone=node.CreateComponent('Zone')
+ zone.SetFogStart(8)
+ if(node.GetComponent('Zone').GetFogStart()!==8)throw new Error('zone')
+ const viewport=Viewport(scene,node.GetComponent('Camera'))
+ renderer.SetViewport(0,viewport)
+ if(renderer.GetViewport(0).GetCamera().GetFov()!==45)throw new Error('viewport')
+ if(Vector4(1,2,3,4).w!==4)throw new Error('vector')
+ if(input.GetKeyPress(KEY_SPACE)||time.GetTimeStep()<0) throw new Error('input')
+ let frameTime=-1
+ SubscribeToEventFields('BeginFrame',(_event,fields)=>{frameTime=fields.TimeStep.GetFloat()})
+ SubscribeToEvent('Update',(event,data)=>{
+ if(frameTime<0||data.TimeStep<0)throw new Error('time')
+ UnsubscribeFromEvent(event)
+ log.Write(LOG_INFO,'PASS_sdk_facade')
+ })
+ }
+}`,
+  )
+  const compiler = new TypeScriptToLuaCompiler()
+  const build = new BuildCommand(compiler, game)
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(game, true, compiler)
+  const result = spawnSync(
+    process.execPath,
+    [
+      resolve('bin/maker-ts.ts'),
+      'verify',
+      '--built',
+      '--json',
+      '--frames',
+      '30',
+      '--expect',
+      'PASS_sdk_facade',
+    ],
+    { cwd: game, encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(JSON.parse(result.stdout).ok, true)
+})
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ */
+test('公开向量重载保留维度并拒绝混用', () => {
+  const filename = resolve('test/sdk-vector-usage.ts')
+  const options: ts.CompilerOptions = {
+    strict: true,
+    noEmit: true,
+    types: [],
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.NodeNext,
+    skipLibCheck: true,
+  }
+  const host = ts.createCompilerHost(options)
+  const read = host.readFile
+  host.readFile = (path) =>
+    resolve(path) === filename
+      ? [
+          "import {Vector2,Vector3,VectorMin, VectorLerp, score, ScoreValue} from 'maker'",
+          'const a=Vector2(1,2), b=Vector3(a,3)',
+          'const v:Vector3=VectorMin(b,b)',
+          "score.get_commit().score_set(1,'points',ScoreValue.number(0))",
+          'VectorMin(a,b)',
+          'VectorLerp(b,b,a)',
+          'const wrong:Vector2=v',
+        ].join('\n')
+      : read(path)
+  const program = ts.createProgram([resolve('src/sdk/index.d.ts'), filename], options, host)
+  const diagnostics = ts.getPreEmitDiagnostics(program)
+  assert.deepEqual(
+    diagnostics.map((d) => [
+      d.file?.fileName === program.getSourceFile(filename)?.fileName,
+      d.file?.getLineAndCharacterOfPosition(d.start!).line,
+      d.code,
+    ]),
+    [
+      [true, 4, 2769],
+      [true, 5, 2769],
+      [true, 6, 2322],
+    ],
+    diagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' ')).join('\n'),
+  )
+})
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ * @need verification: ver-sdk-return-contract
+ */
+test('覆盖检查拒绝重复实现、重复导出、失效成员和重复字段读取', () => {
+  const extra = complete.split('\n')[2]!.replace('loadId(', 'loadAgain(')
+  for (const code of [
+    extra,
+    'export function again(){return texture.width}',
+    'export {loadId as oldLoad}',
+    'export const getters={again:()=>texture.width}',
+  ]) {
+    const report = sample(raw, complete + code)
+    assert.equal(report.redundant.length, 1, report.issues.join('\n'))
+  }
+  const repeats = sample(
+    raw,
+    complete + 'export const copy={one:()=>texture.width,two:()=>texture.width}',
+  )
+  assert.equal(repeats.redundant.length, 2)
+  const indexApi = raw.replace('width: number', 'width: number; [key:string]:unknown')
+  const indexed = sample(
+    indexApi,
+    complete +
+      'export function one(key:string){return typeof texture[key]}export function two(key:string){return typeof texture[key]}',
+  )
+  assert.equal(indexed.redundant.length, 1)
+  const stale = sample(raw, complete + 'export function obsolete(){return texture.removed()}')
+  assert.ok(stale.issues.some((issue) => issue.includes('removed')))
+  const broken = sample(raw, complete + extra.replace('lua:2', 'lua:3'))
+  assert.ok(broken.missing.some((gap) => gap.name === 'Texture.load'))
+  assert.ok(broken.issues.some((issue) => issue.includes('冗余')))
+  const reused = sample(raw, complete + 'export function twice(){return loadId(1)&&loadId(2)}')
+  assert.deepEqual(reused.issues, [])
+})
+
+/**
+ * @need verification: ver-sdk-option-boundary
+ * @need verification: ver-sdk-return-contract
+ */
+test('手工修正覆盖原方法，保留同名静态方法和新增重载，只检查生效的返回位置', async () => {
+  const original = `---@class Texture
+---@field width number
+Texture = {}
+---@param id integer
+---@return boolean
+function Texture:load(id) end
+function Texture.load() end
+---@type Texture
+texture = nil`
+  const manual = `---@class Texture
+---@field load fun(self: Texture,id: integer): integer
+---@field load fun(self: Texture,path: string): boolean
+---@field height number`
+  const sources = new Map([
+    ['.emmylua/Texture.d.lua', original],
+    ['.emmylua/Texture.manual.d.lua', manual],
+  ])
+  const entries = [...sources].flatMap(([file, text]) => LuaDeclarationAnalyzer.parse(file, text))
+  const serializer = new TypeScriptDeclarationSerializer()
+  const generated = await serializer.serialize({
+    sourceVersion: 'sample',
+    declarationHash: 'sample',
+    entries,
+  })
+  const api = [...generated]
+    .filter(([k]) => k.startsWith('api/'))
+    .map(([, v]) => v)
+    .join('\n')
+  assert.equal(api.split('interface Texture {').length - 1, 1)
+  assert.ok(!api.includes('load(id: number): boolean'))
+  const code =
+    complete
+      .replace('Texture.d.lua:2', 'Texture.manual.d.lua:2')
+      .replace('Texture.d.lua:3', 'Texture.manual.d.lua:3')
+      .replace('id: number): boolean', 'id: number): number')
+      .replace("kind:'boolean'", "kind:'integer'") +
+    "import {Texture} from 'maker/internal';export function reset(){Texture.load()}export function height(){return texture.height}"
+  const report = SdkArchitecture.sampleSources(api, code, sources)
+  assert.deepEqual(report.issues, [])
+  assert.deepEqual(report.missing, [])
+  const stale = SdkArchitecture.sampleSources(
+    api,
+    code.replace('Texture.manual.d.lua:2', 'Texture.d.lua:5'),
+    sources,
+  )
+  assert.deepEqual(
+    stale.missing.map((g) => g.name),
+    ['Texture.load'],
+  )
+  assert.deepEqual(
+    serializer.effective(entries.toReversed()),
+    serializer.effective(entries).toReversed(),
+  )
+})
+
 test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', () => {
   const report = SdkArchitecture.inspect(facts.entries)
   mkdirSync('_build/sdk', { recursive: true })
@@ -629,6 +990,8 @@ test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', () 
       report.total +
       '，缺失 ' +
       report.missing.length +
+      '，冗余 ' +
+      report.redundant.length +
       '，详见 ' +
       file,
     ...report.issues.slice(0, 10),
@@ -636,5 +999,11 @@ test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', () 
       .slice(0, 5)
       .map((item) => item.source + ' ' + item.name + ' ' + item.signature + ' → ' + item.output),
   ].join('\n')
-  assert.ok(report.total > 0 && report.missing.length === 0 && report.issues.length === 0, summary)
+  assert.ok(
+    report.total > 0 &&
+      report.missing.length === 0 &&
+      report.redundant.length === 0 &&
+      report.issues.length === 0,
+    summary,
+  )
 })

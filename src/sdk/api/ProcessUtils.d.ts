@@ -4,7 +4,6 @@ declare module 'maker/internal' {
   function ErrorExit(message?: string, exitCode?: number): undefined
   function OpenConsoleWindow(): undefined
   function PrintLine(str: string, error?: boolean): undefined
-  function PrintLine(str: string, error?: boolean): undefined
   function GetArguments(): ReadonlyArray<string>
   function GetConsoleInput(): string
   function GetPlatform(): string

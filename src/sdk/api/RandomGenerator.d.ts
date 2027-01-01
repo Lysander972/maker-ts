@@ -17,8 +17,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(seed?: number): RandomGenerator
     /** @noSelf */
-    'new'(seed?: number): RandomGenerator
-    /** @noSelf */
     'new'(): RandomGenerator
   }
 }

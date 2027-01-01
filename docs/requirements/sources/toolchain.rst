@@ -554,7 +554,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-lua-source-map
 
-   GameLibraries 注册运行时壳的 TS 源码。LuaStack 在入口和平台回调处接入同一个错误边界，发射时嵌入各游戏脚本的行号映射。壳自身不参与行号映射。
+   GameLibraries 注册运行时壳的 TS 源码。LuaStack 按原始声明区分引擎实例方法与回调字段，保留引擎对象接收者。在入口和平台回调处接入同一个错误边界，发射时嵌入各游戏脚本的行号映射。壳自身不参与行号映射。
 
 .. verification:: Maker Runtime 显示逐帧 TypeScript 错误
    :id: ver-lua-runtime-stack
@@ -1429,21 +1429,21 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   上层封装必须对底层返回值调用统一检查函数才计入覆盖。函数接受任意输入，凡实际值超出声明范围，包括声明非空却返回 nil，均抛出专用非受检异常，指出 Lua 原文位置、声明范围和实际值。检查与异常不受静态 OOP 规则约束，不向上游传播受检异常声明。
+   上层封装必须对底层返回值调用统一检查函数才计入覆盖。函数接受任意输入，凡实际值超出声明范围，包括声明非空却返回 nil，均抛出继承 static-oop-for-aot 专用非受检异常基类的异常，指出 Lua 原文位置、声明范围和实际值。检查与异常不受静态 OOP 规则约束，不向上游传播受检异常声明。
 
 .. interpretation:: 按调用和返回位置核对声明范围
    :id: int-sdk-return-contract
    :status: active
    :implements: req-sdk-return-contract
 
-   按实际命中的重载验证，每个声明的返回位置单独检查。可空声明允许 nil，其余值仍须满足声明类型。保持符合声明的 false、零和空字符串。漏检、检查其他值、放宽范围、错误的原文位置或同名伪实现均不能获得覆盖。
+   Node 与 Maker Runtime 使用同一非受检异常类型层次。按实际命中的重载验证，每个声明的返回位置单独检查。可空声明允许 nil，其余值仍须满足声明类型。保持符合声明的 false、零和空字符串。漏检、检查其他值、放宽范围、错误的原文位置或同名伪实现均不能获得覆盖。
 
 .. design:: 将返回值检查绑定到原始签名
    :id: dsn-sdk-return-contract
    :status: approved
    :implements: int-sdk-return-contract, dsn-sdk-option-boundary
 
-   由 SDK 事实、原文及 TypeScript 签名确定方法、重载、返回位置和范围，保留 Lua 的 integer 与 number 区别。覆盖报告列出所需原文坐标和范围。按解析后的检查函数声明和实参逐项核对。普通 Error 子类由 TS 封装随游戏转译。ESLint 仅对声明该异常和检查函数的文件排除静态 OOP 规则。
+   由叠加手工修正后生效的 SDK 事实、原文及 TypeScript 签名确定方法、重载、返回位置和范围，保留 Lua 的 integer 与 number 区别。原生对象类型按类名及派生类型检查，tolua 的 const 限定符表示只读，诊断保留原始类型名。覆盖报告列出所需原文坐标和范围。按解析后的检查函数声明和实参逐项核对。SdkReturnTypeError 继承 static-oop-for-aot 的 UncheckedException。GameLibraries 在游戏运行库中提供对应基类，TS 封装随游戏转译。声明该异常和检查函数的文件随手写第二层一并排除静态 OOP 规则。
 
 .. implementation:: SDK 返回值检查和非受检异常
    :id: impl-sdk-return-contract
@@ -1457,42 +1457,42 @@ Maker 声明与自包含初始化
    :status: active
    :implements: impl-sdk-return-contract
 
-   小样例验证实际值、漏检、错位、伪实现、错误范围、重载、可空值和多返回值。用 Maker Runtime 核对错误消息及调用栈。同一检查函数用于真实 SDK。
+   小样例验证实际值、漏检、错位、伪实现、错误范围、重载、可空值和多返回值。在 Node 和 Maker Runtime 中验证该异常属于 UncheckedException 且不属于 CheckedException，并核对错误消息及调用栈。同一检查函数用于真实 SDK。
 
 .. source:: SDK 两层声明与运行边界
    :id: req-sdk-option-boundary
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   第一层按旧版方式正确映射 Lua 声明。上层统一使用 ESM，逐项封装原始声明中的宽泛联合类型和可空值，程序核对全覆盖。游戏只使用上层导出。手写 TypeScript 封装与游戏一起转译为 Lua，取消针对第一层的 TSTL 转换插件。
+   第一层按旧版方式正确映射 Lua 声明，程序生成的第一层不纳入静态 OOP 检查。手写第二层封装 Lua 边界，同样不纳入静态 OOP 检查。生成器继续受静态 OOP 规则约束。上层统一使用 ESM，逐项封装原始声明中的宽泛联合类型和可空值，原始声明叠加手工修正后只产生一份生效声明。程序逐项核对第二层覆盖，禁止遗漏、重复和多余封装。游戏只使用上层导出。手写 TypeScript 封装与游戏一起转译为 Lua，取消针对第一层的 TSTL 转换插件。
 
 .. interpretation:: 区分原始声明和游戏接口
    :id: int-sdk-option-boundary
    :status: active
    :implements: req-sdk-option-boundary
 
-   无返回值、可省略的输入和确实可能缺失的结果分别建模。参数按重载区分，按类型名选择的调用保留与返回类型的对应关系。读写、回调和多个返回位置的转换保留接收者、布尔值和顺序。
+   原文保留完整来源，手工修正覆盖对应成员，新增成员及独立重载一并生效。每个生效签名只对应一处底层封装，已被覆盖的旧签名不得另设入口。第一层生成物和手写第二层保留 TypeScript 检查，排除静态 OOP 规则。生成器继续受静态 OOP 规则约束。公开导出的类型约束由架构测试核对。第二层提供实际可调用的 TS 实现，由游戏使用公开导出。无返回值、可省略的输入和确实可能缺失的结果分别建模。参数按重载区分，按类型名选择的调用保留与返回类型的对应关系。读写、回调和多个返回位置的转换保留接收者、布尔值和顺序。
 
 .. design:: 原始声明、公开签名和手写封装
    :id: dsn-sdk-option-boundary
    :status: approved
    :implements: int-sdk-option-boundary, dsn-sdk-init-maker
 
-   先建立架构测试。src/sdk/api/ 与 src/sdk/raw.d.ts 保存自动生成的第一层。手写 ESM 放在 src/sdk/facade/，统一从 index.ts 导出。按原始声明文件名给出建议落点，允许同一模块集中实现同类接口。逐项检查可从公开导出到达的真实引用，按声明区分同名成员和重载。保留字面量枚举和配置输入的省略语义。无返回值使用 void。真实缺值在封装内部与 Option 双向转换，多返回值使用 TSTL 的 LuaMultiReturn。
+   先建立架构测试。src/sdk/api/ 与 src/sdk/raw.d.ts 保存自动生成的第一层。仓库 ESLint 配置将生成的原始声明、运算符、UI 声明、事实分片及其索引从静态 OOP 预设、单独启用的 OOP 规则及 typescript-eslint 的 strictTypeChecked 预设中排除，保留基础 ESLint 规则与 TypeScript 编译检查。手写 ESM 放在 src/sdk/facade/，整目录从静态 OOP 预设和单独启用的 OOP 规则中排除，保留基础 ESLint 规则、strictTypeChecked 与 TypeScript 编译检查。生成器继续启用完整预设。统一从 index.ts 导出。按原始声明文件名给出建议落点，允许同一模块集中实现同类接口。云存档区分玩家、世界目标，客户端与服务端都按原文分别检查任务标识与同步错误，并转换异步回调的场景和归档信息。平台服务转换回调数据，场景和资源对象封装底层实例，构造参数和实例方法保持游戏侧的类型关系。组件与资源按第一层接受的名称提供具体重载，场景、相机和视口通过封装对象串联。事件按名称映射负载，读取对象、向量与标量时校验对应的 Lua 返回声明。事件订阅提供值快照和按字段读取两种入口。字段接口保留原文对整数、浮点数和指针的取值方法。计分接口区分事务、查询和回调，保留计分值类型与可省略参数。数学、资源和场景构造器按参数数量和类型选择重载。以实际调用和字段读写覆盖底层接口，空类表提供绑定可用性查询，类型别名按签名及对外值域映射验证。生成器和覆盖检查共用按接收者、成员和签名合并的生效声明。结构相容的重载按实参的声明身份核对。按生效签名定位返回检查，按实现位置检出重复封装，同一实现的分支共享一个位置。数值别名沿实际读取的常量追踪，空接口按实际绑定核对。脚本事件保留发送者和原生方法接收者，场景归档分别核对场景、附加数据和错误槽位。SVG 样式保留字面量枚举，文件选择器返回具体控件。带可省略对象的重载按实参数量拆分。商店查询在回调内转换订单、游标及可缺失字段。平台启动和设备接口保留异步结果与取消监听语义。公开声明不暴露底层句柄。逐项检查可从公开导出到达的真实引用，按声明区分同名成员和重载。对名称分派的联合函数，仅将实参字面量与返回类型均匹配且已完成返回值检查的分支计入覆盖。保留字面量枚举和配置输入的省略语义。无返回值使用 void。真实缺值在封装内部与 Option 双向转换，多返回值使用 TSTL 的 LuaMultiReturn。
 
 .. implementation:: SDK 声明生成和运行库
    :id: impl-sdk-option-boundary
    :status: active
    :implements: dsn-sdk-option-boundary
 
-   TypeScriptDeclarationSerializer 输出原始声明。手写封装与生成目录分开，sync-sdk 不写入 facade/。TypeScript 按 src/sdk/tsconfig.json 将手写层的声明输出到 src/sdk/public/。发行包通过 src/sdk/index.d.ts 发布该目录的签名。编译器通过 GameLibraries 接入 ESM 实现，产物位于 TS 游戏工作区的 scripts/。
+   TypeScriptDeclarationSerializer 从完整事实计算并输出生效声明，LuaSignatures 使用相同的声明和原文位置。工具仓库在 tsconfig.json 的 paths 中将 maker/internal 指向 src/sdk/raw.d.ts，依赖检查按同一入口解析第一层。手写封装与生成目录分开，sync-sdk 不写入 facade/。TypeScript 按 src/sdk/tsconfig.json 将手写层的声明输出到 src/sdk/public/。发行包通过 src/sdk/index.d.ts 发布该目录的签名。编译器通过 GameLibraries 接入 ESM 实现，产物位于 TS 游戏工作区的 scripts/。
 
 .. verification:: 核对 SDK 全覆盖和 Lua 行为
    :id: ver-sdk-option-boundary
    :status: active
    :implements: impl-sdk-option-boundary
 
-   先用小规模模拟 API 验证覆盖检查函数的正确性，再将同一函数用于当前 SDK。pnpm run test:sdk 核对锁定来源、公开入口、手写实现与编译器边界。手写层填充期间，真实缺口保持测试失败。缺项使测试失败，在 _build/sdk/coverage.json 标出来源、签名、缺失原因和建议实现路径。用故意遗漏重载、未导出实现、直接透传原始类型与裸可空值等反例验证检查本身。运行时行为另由编译测试验证。
+   核对生成物、生成器和手写封装的生效规则。先用小规模模拟 API 验证覆盖检查函数的正确性，再将同一函数用于当前 SDK。pnpm run test:sdk 核对锁定来源、公开入口、手写实现与编译器边界。通过公开入口编译和运行真实游戏调用，验证方法接收者、组件和资源的具名重载、视口及相机、事件负载和字段、向量构造、计分值、资源路径与异常。用模拟原文和手工修正验证覆盖顺序、独立重载、重复实现和过期入口。漏项、冗余和过期封装均使测试失败，在 _build/sdk/coverage.json 标出来源、签名、缺失原因和建议实现路径。用故意遗漏重载、未导出实现、直接透传原始类型与裸可空值等反例验证检查本身。运行时行为另由编译测试验证。
 
 .. implementation:: 内部 SDK 命令与工作区创建
    :id: impl-sdk-init-maker

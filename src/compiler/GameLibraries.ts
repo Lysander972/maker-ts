@@ -9,15 +9,22 @@ import type { AuthorProject } from './AuthorProject.ts'
 
 /**
  * @need implementation: impl-game-install
+ * @need implementation: impl-sdk-return-contract
  */
 export class GameLibraries {
   private constructor() {}
 
+  private static readonly runtimeExports: ReadonlySet<string> = new Set([
+    'CheckedException',
+    'UncheckedException',
+    'Option',
+  ])
   private static readonly sources: ReadonlyMap<string, string> = new Map([
     [
       'static-oop-for-aot',
       `
 export class CheckedException extends Error {}
+export abstract class UncheckedException extends Error {}
 export class Option<T> {
   private static readonly empty = new Option<never>('None')
   public static readonly P = {
@@ -194,7 +201,7 @@ export class Option<T> {
         item.name.text,
         (key: ts.ModuleExportName): string => key.text,
       )
-      if (!item.isTypeOnly && name !== 'Option' && name !== 'CheckedException') report(item, name)
+      if (!item.isTypeOnly && !GameLibraries.runtimeExports.has(name)) report(item, name)
     }
   }
 
@@ -236,7 +243,7 @@ export class Option<T> {
     optionToResult: ReadonlySet<ts.Declaration>,
     report: (site: ts.Node, name: string) => void,
   ): void {
-    if (node.name.text === 'Option' || node.name.text === 'CheckedException') return
+    if (GameLibraries.runtimeExports.has(node.name.text)) return
     if (node.name.text === 'toResult') {
       const method: Option<ts.Symbol> = Option.fromUndefined(checker.getSymbolAtLocation(node.name))
       if (

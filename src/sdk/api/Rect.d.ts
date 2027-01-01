@@ -36,17 +36,9 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(rect: Rect): Rect
     /** @noSelf */
-    'new'(rect: Rect): Rect
-    /** @noSelf */
-    'new'(min: Vector2, max: Vector2): Rect
-    /** @noSelf */
     'new'(min: Vector2, max: Vector2): Rect
     /** @noSelf */
     'new'(left: number, top: number, right: number, bottom: number): Rect
-    /** @noSelf */
-    'new'(left: number, top: number, right: number, bottom: number): Rect
-    /** @noSelf */
-    'new'(vector: Vector4): Rect
     /** @noSelf */
     'new'(vector: Vector4): Rect
     /** @noSelf */
@@ -75,10 +67,6 @@ declare module 'maker/internal' {
     (): IntRect
     /** @noSelf */
     'new'(left: number, top: number, right: number, bottom: number): IntRect
-    /** @noSelf */
-    'new'(left: number, top: number, right: number, bottom: number): IntRect
-    /** @noSelf */
-    'new'(min: IntVector2, max: IntVector2): IntRect
     /** @noSelf */
     'new'(min: IntVector2, max: IntVector2): IntRect
     /** @noSelf */

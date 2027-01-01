@@ -34,8 +34,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(parentTexture: Texture): RenderSurface
     /** @noSelf */
-    'new'(parentTexture: Texture): RenderSurface
-    /** @noSelf */
     'new'(): RenderSurface
   }
 }

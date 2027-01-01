@@ -15,10 +15,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(color: Color): ColorFrame
     /** @noSelf */
-    'new'(color: Color): ColorFrame
-    /** @noSelf */
-    'new'(color: Color, time: number): ColorFrame
-    /** @noSelf */
     'new'(color: Color, time: number): ColorFrame
     /** @noSelf */
     'new'(): ColorFrame

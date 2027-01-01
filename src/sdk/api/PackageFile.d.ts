@@ -54,8 +54,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
     /** @noSelf */
-    'new'(fileName: string, mode?: PackageIOMode, startOffset?: number): PackageFile
-    /** @noSelf */
     'new'(): PackageFile
   }
 }

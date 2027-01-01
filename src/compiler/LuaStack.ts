@@ -101,6 +101,8 @@ export class LuaStack {
     if (!(type.flags & ts.TypeFlags.Object)) return value
     const names: string[] = []
     for (const field of type.getProperties()) {
+      // Omit 会把继承的方法标为属性。按声明排除引擎方法，避免将原生实例复制成回调表。
+      if (field.declarations?.some(ts.isMethodSignature)) continue
       if (
         !(field.flags & ts.SymbolFlags.Property) &&
         !field.declarations?.some(

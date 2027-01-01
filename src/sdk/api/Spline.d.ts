@@ -24,10 +24,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(mode: InterpolationMode): Spline
     /** @noSelf */
-    'new'(mode: InterpolationMode): Spline
-    /** @noSelf */
-    'new'(rhs: Spline): Spline
-    /** @noSelf */
     'new'(rhs: Spline): Spline
     /** @noSelf */
     'new'(): Spline

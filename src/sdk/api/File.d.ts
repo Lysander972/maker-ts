@@ -227,10 +227,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(fileName: string, mode?: FileMode): File
     /** @noSelf */
-    'new'(fileName: string, mode?: FileMode): File
-    /** @noSelf */
-    'new'(package: PackageFile, fileName: string): File
-    /** @noSelf */
     'new'(package: PackageFile, fileName: string): File
     /** @noSelf */
     'new'(): File

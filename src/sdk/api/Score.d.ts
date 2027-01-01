@@ -95,7 +95,7 @@ declare module 'maker/internal' {
     world_list_delete(list_id: number): undefined
   }
   interface score {}
-  const score: {
+  const score: score & {
     readonly_map: string
     readwrite_map: string
     /** @noSelf */

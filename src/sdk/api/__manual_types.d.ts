@@ -25,7 +25,9 @@ declare module 'maker/internal' {
   const LogicComponent: {}
   type Algorithm = number
   interface JSONArray {}
+  const JSONArray: {}
   interface JSONObject {}
+  const JSONObject: {}
   interface LuaFile extends Omit<Resource, never> {}
   const LuaFile: {}
   interface SceneResolver {}
@@ -33,25 +35,23 @@ declare module 'maker/internal' {
   type StringVector = ReadonlyArray<string>
   type VariantVector = ReadonlyArray<Variant>
   type SharedPtr<T> = T
-  interface ModelMorph {}
+  interface ModelMorph {
+    name: string
+    nameHash: StringHash | string
+  }
+  const ModelMorph: {}
   type DragAndDropMode = number
   interface tolua {}
-  const tolua: {
+  const tolua: tolua & {
     /** @noSelf */
     cast(object: unknown, typeName: string): unknown
     /** @noSelf */
     type(object: unknown): string
   }
-  interface coroutine {
+  interface coroutine {}
+  const coroutine: coroutine & {
+    /** @noSelf */
     start(func: (...args: unknown[]) => unknown): LuaMultiReturn<[boolean, unknown]>
-    sleep(time: number): unknown
-    update(steptime: number): void
-    waitevent(event: string): unknown
-    sendevent(event: string): void
-  }
-  const coroutine: {
-    /** @noSelf */
-    start(func: (...args: unknown[]) => unknown): boolean
     /** @noSelf */
     sleep(time: number): unknown
     /** @noSelf */
@@ -61,14 +61,12 @@ declare module 'maker/internal' {
     /** @noSelf */
     sendevent(event: string): void
   }
-  interface Model {}
-  interface TileMap2D {}
   interface View {}
   const View: {}
   interface SDL_Event {}
   const SDL_Event: {}
   interface common {}
-  const common: {
+  const common: common & {
     /** @noSelf */
     get_map_name(): string
     /** @noSelf */
@@ -126,7 +124,7 @@ declare module 'maker/internal' {
     _NAME: string
     _VERSION: string
   }
-  const cjson: {
+  const cjson: cjson & {
     /** @noSelf */
     encode(value: unknown): string
     /** @noSelf */

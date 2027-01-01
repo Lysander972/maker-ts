@@ -11,8 +11,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(path: string, w: number, s?: number): AnimationBlendWeight
     /** @noSelf */
-    'new'(path: string, w: number, s?: number): AnimationBlendWeight
-    /** @noSelf */
     'new'(): AnimationBlendWeight
   }
   interface BlendSpaceBase extends Omit<

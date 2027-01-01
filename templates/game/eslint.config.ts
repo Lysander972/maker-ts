@@ -22,4 +22,5 @@ export default [
     ...nativeMethods.configs.recommended,
     files: ['src/**/*.ts', 'src/**/*.tsx'],
   },
+  { rules: { '@typescript-eslint/no-extraneous-class': 'off' } },
 ]

@@ -22,10 +22,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(origin: Vector3, direction: Vector3): Ray
     /** @noSelf */
-    'new'(origin: Vector3, direction: Vector3): Ray
-    /** @noSelf */
-    'new'(ray: Ray): Ray
-    /** @noSelf */
     'new'(ray: Ray): Ray
     /** @noSelf */
     'new'(): Ray

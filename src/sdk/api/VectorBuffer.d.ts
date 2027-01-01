@@ -106,8 +106,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(source: Deserializer, size: number): VectorBuffer
     /** @noSelf */
-    'new'(source: Deserializer, size: number): VectorBuffer
-    /** @noSelf */
     'new'(): VectorBuffer
   }
 }

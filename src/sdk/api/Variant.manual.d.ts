@@ -86,12 +86,135 @@ declare module 'maker/internal' {
     GetPtr(): RefCounted
     GetVoidPtr(type: string): unknown
   }
-  interface Variant {}
+  interface Variant {
+    // @operator eq(Variant): boolean
+    type: VariantType
+    typeName: string
+    zero: boolean
+    empty: boolean
+    GetPtr<
+      K extends Parameters<__union_func__type_str__ret_RefCountedT>[0],
+      F extends Extract<
+        __union_func__type_str__ret_RefCountedT,
+        (type: K, ...args: never[]) => unknown
+      > = Extract<__union_func__type_str__ret_RefCountedT, (type: K, ...args: never[]) => unknown>,
+    >(
+      type: K,
+      ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
+    ): ReturnType<F>
+    _Setup(type: string): undefined
+    Clear(): undefined
+    Set(rhs: VariantInput): undefined
+    Get(type?: string): unknown
+    GetInt(): number
+    GetUInt(): number
+    GetInt64(): number
+    GetUInt64(): number
+    GetStringHash(): StringHash | string
+    GetBool(): boolean
+    GetFloat(): number
+    GetDouble(): number
+    GetVector2(): Vector2
+    GetVector3(): Vector3
+    GetVector4(): Vector4
+    GetQuaternion(): Quaternion
+    GetColor(): Color
+    GetString(): string
+    GetRawBuffer(): ReadonlyArray<number>
+    GetBuffer(): VectorBuffer
+    GetVoidPtr(type: string): unknown
+    GetResourceRef(): ResourceRef
+    GetResourceRefList(): ResourceRefList
+    GetVariantVector(): ReadonlyArray<Variant>
+    GetStringVector(): ReadonlyArray<string>
+    GetRect(): Rect
+    GetIntRect(): IntRect
+    GetIntVector2(): IntVector2
+    GetIntVector3(): IntVector3
+    GetMatrix3(): Matrix3
+    GetMatrix3x4(): Matrix3x4
+    GetMatrix4(): Matrix4
+    GetType(): VariantType
+    GetTypeName(): string
+    ToString(): string
+    IsZero(): boolean
+    IsEmpty(): boolean
+    GetPtr(): RefCounted
+    GetVariantMap(): VariantMap | undefined
+  }
   interface VariantWithBuffer {
     GetBuffer(): VectorBuffer
   }
   type VariantGeneric = Variant
-  interface VariantMap {}
+  interface VariantMap {
+    _Setup(type: string): undefined
+    [key: string]:
+      | Variant
+      | number
+      | string
+      | boolean
+      | Vector3
+      | Quaternion
+      | Color
+      | StringHash
+      | IntRect
+      | IntVector2
+      | IntVector3
+      | Matrix3
+      | Matrix3x4
+      | Matrix4
+      | VariantVector
+      | VariantMap
+      | StringVector
+      | ResourceRef
+      | ResourceRefList
+      | RefCounted
+      | VariantWithInt
+      | VariantWithInt64
+      | VariantWithBool
+      | VariantWithFloat
+      | VariantWithString
+      | VariantWithStringHash
+      | VariantWithVector2
+      | VariantWithVector3
+      | VariantWithVector4
+      | VariantWithQuaternion
+      | VariantWithColor
+      | VariantWithRect
+      | VariantWithIntRect
+      | VariantWithIntVector2
+      | VariantWithIntVector3
+      | VariantWithMatrix3
+      | VariantWithMatrix3x4
+      | VariantWithMatrix4
+      | VariantWithResourceRef
+      | VariantWithResourceRefList
+      | VariantWithVariantVector
+      | VariantWithStringVector
+      | VariantWithVariantMap
+      | VariantWithPtr
+      | VariantWithBuffer
+      | ((...args: never[]) => unknown)
+    GetInt(key: string): number
+    GetString(key: string): string
+    GetBool(key: string): boolean
+    GetFloat(key: string): number
+    GetVector2(key: string): Vector2
+    GetVector3(key: string): Vector3
+    GetQuaternion(key: string): Quaternion
+    GetColor(key: string): Color
+    GetStringHash(key: string): StringHash
+    GetBuffer(key: string): VectorBuffer
+    GetVariantVector(key: string): ReadonlyArray<Variant>
+    GetStringVector(key: string): ReadonlyArray<string>
+    GetVariantMap(key: string): VariantMap | undefined
+    GetIntRect(key: string): IntRect
+    GetIntVector2(key: string): IntVector2
+    GetIntVector3(key: string): IntVector3
+    GetMatrix3(key: string): Matrix3
+    GetMatrix3x4(key: string): Matrix3x4
+    GetMatrix4(key: string): Matrix4
+  }
   type VariantInput =
     | boolean
     | number

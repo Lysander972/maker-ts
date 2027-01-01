@@ -56,7 +56,7 @@
    :id: req-static-oop
    :status: approved
 
-   静态 OOP 检查使用现成规则包，通过 ESLint 声明式配置接入。项目不另写同类检查或并行执行入口。
+   静态 OOP 检查使用现成规则包，通过 ESLint 声明式配置接入。项目不另写同类检查或并行执行入口。移除 @typescript-eslint/no-extraneous-class，包括上游规则包预设、工具自检和游戏模板。
 
    静态风格包应禁止字段声明上的确定赋值断言，防止未初始化字段以非空类型泄漏。无法直接使用 @throws 的位置应推断并传递受检异常，包括匿名函数和回调，确保上游处理或声明逸出的异常。
 
@@ -84,7 +84,7 @@
 
    对互斥条件、短路求值、跨模块引用和集合间的连续操作进行组合探测，保留已知失败的输入与合法对照。
 
-   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.11.0，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
+   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.13.0，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
 
    static-oop-for-aot 支持逐条开关。工具仓库自检开启全部规则。游戏模板提供标准 ESLint flat config 推荐起点，使用者通过 ESLint 官方配置调整规则、选项、白名单及插件。检查读取工程自己的配置。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件，并将整个 Maker SDK 纳入库白名单，不逐项枚举 SDK 模块或成员；模板同时声明其他必要库的白名单。工具仓库声明实际使用的外部库白名单。
 
@@ -135,9 +135,9 @@
    :status: active
    :implements: req-static-oop
 
-   工具和游戏工作区共享规则实现。工具仓库对 `src/`、`bin/` 与 `templates/game/.maker/` 自检开启完整预设，游戏工程的规则由自身 ESLint 配置决定，TSX 页面与资源配置保留各自的导出契约。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。工具仓库的 check 脚本与提交检查均运行 ESLint 和 Prettier。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
+   工具和游戏工作区共享规则实现。移除规则时同步清理上游预设及公开规则名，并核对其他预设是否重新启用该规则。工具仓库对 `src/`、`bin/` 与 `templates/game/.maker/` 自检开启完整预设，游戏工程的规则由自身 ESLint 配置决定，TSX 页面与资源配置保留各自的导出契约。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。工具仓库的 check 脚本与提交检查均运行 ESLint 和 Prettier。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
 
-   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.11.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；static-oop-for-aot 与 Node.js 类型所需的库也整体登记。游戏模板不再依赖 @bloodyowl/boxed 和 @lilysandros/checked-exceptions。
+   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.13.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；static-oop-for-aot 与 Node.js 类型所需的库也整体登记。游戏模板不再依赖 @bloodyowl/boxed 和 @lilysandros/checked-exceptions。
 
    字段声明中的 ``field!: T`` 会跳过初始化检查，实例字段、静态字段和自动访问器都应拒绝这种写法。创建或保存函数时不执行函数体。调用时，未被局部捕获的受检异常沿调用链传递，直至调用者捕获、所属声明上的 JSDoc ``@throws``，或到达必须处理的执行入口。
 
@@ -205,7 +205,7 @@
    :status: approved
    :implements: interpretation-static-oop, interpretation-game-native-method-policy-1
 
-   开发检查使用同一份 ESLint 配置。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，工具仓库保留编译与 CLI 所需的两个运行依赖。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
+   开发检查使用同一份 ESLint 配置。static-oop-for-aot 不再注册 @typescript-eslint/no-extraneous-class。仓库与模板在 ESLint flat config 中关闭该规则，防止依赖预设重复启用。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，工具仓库保留编译与 CLI 所需的两个运行依赖。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
 
    static-oop/no-type-assertion 通过字段的 definite 标记识别确定赋值断言。static-oop/checked-exceptions 按实际调用、构造、属性读写和回调执行位置汇总异常。普通函数和对象字面量方法使用推断结果。类方法、接口方法、抽象方法、构造器、访问器和重载签名读取同一份官方 JSDoc ``@throws {异常类}``。缺失声明和冗余声明共用同一组逸出异常。未声明时接口方法和抽象方法为空契约。预设启用 eslint-plugin-jsdoc 的 ``jsdoc/require-throws-type`` 与 ``jsdoc/no-undefined-types``。后者把 JSDoc 类型引用标为已使用。仓库通过 ESLint 的未使用声明规则检查导入、局部声明及参数，JSDoc 类型引用由同一检查识别。TypeScript 按工程的原有编译选项返回诊断。
 
@@ -239,7 +239,7 @@
 
    局部解构与参数解构按路径绑定对应位置和剩余元素。返回值分析复用调用时的条件与实参，分开处理默认表达式求值和调用已保存函数。
 
-   CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具仓库自检显式传入 rules=all，实现文件包括 `src/`、`bin/` 与 `templates/game/.maker/`。StyleInspection 用 ESLint 原生配置发现选择检查工程根目录的 flat config，嵌套的模板配置只在该模板作为检查工程时生效。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。Node 加载 TypeScript 源码入口时使用官方 `--import tsx`，入口静态导入具名类。`templates/game/.maker/test.ts` 在 tsx 已注册后配置编译缓存。入口文件通过 staticOop 官方 `topLevelExceptions` 允许顶层调用具名类静态方法。游戏模板在 eslint.config.ts 中提供推荐预设，使用者直接编辑 ESLint 配置。冗余可空字段检查识别 static-oop-for-aot 转发的 Option。受检异常以 static-oop-for-aot 的 CheckedException 为根类，使用官方 JSDoc ``@throws {异常类}`` 声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。SDK 返回值检查和专用异常所在的 src/sdk/facade/checkSdkReturn.ts 按 req-sdk-return-contract 排除静态 OOP 规则，保留 TypeScript 检查。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
+   CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具仓库自检显式传入 rules=all，实现文件包括 `src/`、`bin/` 与 `templates/game/.maker/`。StyleInspection 用 ESLint 原生配置发现选择检查工程根目录的 flat config，嵌套的模板配置只在该模板作为检查工程时生效。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。Node 加载 TypeScript 源码入口时使用官方 `--import tsx`，入口静态导入具名类。`templates/game/.maker/test.ts` 在 tsx 已注册后配置编译缓存。入口文件通过 staticOop 官方 `topLevelExceptions` 允许顶层调用具名类静态方法。游戏模板在 eslint.config.ts 中提供推荐预设，使用者直接编辑 ESLint 配置。冗余可空字段检查识别 static-oop-for-aot 转发的 Option。SDK 返回契约异常继承 static-oop-for-aot 的 UncheckedException。受检异常以同一包的 CheckedException 为根类，使用官方 JSDoc ``@throws {异常类}`` 声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。按 req-sdk-option-boundary 排除 SDK 第一层生成物的静态 OOP 和 strictTypeChecked 预设检查，保留基础 ESLint 规则和 TypeScript 编译检查。手写第二层 src/sdk/facade/ 整目录排除静态 OOP 规则，保留基础 ESLint 规则、strictTypeChecked 与 TypeScript 编译检查。生成器继续启用完整预设。公开导出的类型约束由 SDK 架构测试核对。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
    static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，模板通过 package-lock.json 锁定同一版本。游戏可独立更新或移除规则包开发依赖。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 eslint.config.ts 的 staticOop 配置中按整包登记 maker 和 maker-ts，覆盖整个 SDK 及新增模块，不逐项枚举模块或成员。同时按整包登记 static-oop-for-aot 及 Node.js 声明。源码检查将该配置交给上游完整预设。工具仓库在自身 ESLint 配置中登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。
 
@@ -319,7 +319,7 @@
 
    `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。用联合类型收窄前后的 typeof 比较验证 0.9.0 只报告收窄后多余的比较。名义类用例核对构造器参数属性的提醒，以及仅含该语法糖的类仍缺少名义屏障。隐式构造器与指向隐式基类的 ``super()`` 不使检查中断。游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
 
-   比较 Maker MCP 自有适配代码和工具实现的实际 ESLint 配置，确认两者启用相同的完整规则。
+   比较 Maker MCP 自有适配代码和工具实现的实际 ESLint 配置，确认两者启用相同的完整规则。核对工具、模板 TS 和 TSX 文件均不启用 @typescript-eslint/no-extraneous-class。
 
 .. verification:: 提交钩子不运行需求审计
    :id: test-audit-not-commit-gate
@@ -425,7 +425,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: interpretation-environment-registry
 
-   模板中的环境模块作为单一来源，随脚手架交付。工具通过 Node 的 package.json imports 引用同一模块，生成项目按相对路径加载本地副本。以具名方法读取 Windows 系统目录，构造静默初始化与独立测试的子进程环境。工程检查和提交钩子拒绝绕过注册入口。
+   模板中的环境模块作为单一来源，随脚手架交付。工具通过 Node 的 package.json imports 引用同一模块，生成项目按相对路径加载本地副本。以具名方法读取 Windows 系统目录，构造静默初始化与独立测试的子进程环境。每次生成子进程环境都创建独立的只读快照，独立测试子进程不继承 Node 测试运行器上下文。tsx 的缓存开关在 Node 环境类型中显式声明。工程检查和提交钩子识别注册模块提供的具名方法，拒绝绕过注册入口。
 
 .. implementation:: 共享注册模块与检查规则
    :id: impl-environment-registry

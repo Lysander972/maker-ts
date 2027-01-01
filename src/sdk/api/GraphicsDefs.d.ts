@@ -212,13 +212,6 @@ declare module 'maker/internal' {
       perInstance?: boolean,
     ): VertexElement
     /** @noSelf */
-    'new'(
-      type: VertexElementType,
-      semantic: VertexElementSemantic,
-      index?: number,
-      perInstance?: boolean,
-    ): VertexElement
-    /** @noSelf */
     'new'(): VertexElement
   }
   const MAX_MATERIAL_TEXTURE_UNITS: number

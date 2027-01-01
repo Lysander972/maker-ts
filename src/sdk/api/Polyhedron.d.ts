@@ -24,13 +24,7 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(polyhedron: Polyhedron): Polyhedron
     /** @noSelf */
-    'new'(polyhedron: Polyhedron): Polyhedron
-    /** @noSelf */
     'new'(box: BoundingBox): Polyhedron
-    /** @noSelf */
-    'new'(box: BoundingBox): Polyhedron
-    /** @noSelf */
-    'new'(frustum: Frustum): Polyhedron
     /** @noSelf */
     'new'(frustum: Frustum): Polyhedron
     /** @noSelf */

@@ -12,6 +12,7 @@ import ts from 'typescript'
 import { ESLint, Linter } from 'eslint'
 import { CheckService } from '../src/inspection/CheckService.ts'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
+import { BackgroundProcess } from '../src/inspection/rules/BackgroundProcess.ts'
 import { DuplicateKnowledge } from '../src/inspection/rules/DuplicateKnowledge.ts'
 import { TextOverflow } from '../src/inspection/rules/TextOverflow.ts'
 import samples from './fixtures/structural-rules.json' with { type: 'json' }
@@ -88,6 +89,14 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
   assert.ok(implementation)
   assert.deepEqual(adapter.rules, implementation.rules)
   assert.equal(adapter.rules['static-oop/declarations'][0], 2)
+  assert.equal(adapter.rules['@typescript-eslint/no-extraneous-class'][0], 0)
+  const template = new ESLint({ cwd: resolve('templates/game') })
+  for (const file of ['src/main.ts', 'src/page.tsx']) {
+    const config = await template.calculateConfigForFile(resolve('templates/game', file))
+    assert.ok(config, file)
+    assert.equal(config.rules['@typescript-eslint/no-extraneous-class'][0], 0, file)
+    assert.equal(config.rules['static-oop/checked-exceptions'][0], 2, file)
+  }
 })
 
 /**
@@ -1014,11 +1023,16 @@ test('environment access is restricted to the registry across author and tool fi
       'regular.ts': "export const text = 'process.env.VALUE'\n",
       'child.ts':
         "import { spawnSync } from 'node:child_process'\nspawnSync('node', [], { windowsHide: true, env: { VALUE: 'yes' } })\n",
+      'registered-child.ts':
+        "import { spawnSync } from 'node:child_process'\nimport { MakerEnvironment } from '../.maker/environment.ts'\nspawnSync('node', [], { windowsHide: true, env: MakerEnvironment.independentTests() })\n",
     },
     { jsx: 'preserve' },
   )
   mkdirSync(join(root, '.maker'))
-  writeFileSync(join(root, '.maker/environment.ts'), 'export const value = process.env.VALUE\n')
+  writeFileSync(
+    join(root, '.maker/environment.ts'),
+    'export class MakerEnvironment { static independentTests() { return process.env } }\n',
+  )
   writeFileSync(join(root, '.maker/other.mjs'), 'const { env } = process\n')
   writeFileSync(join(root, 'entry.mjs'), "import { env as values } from 'node:process'\n")
   const { diagnostics } = await service.check(root)
@@ -1027,7 +1041,29 @@ test('environment access is restricted to the registry across author and tool fi
       .filter((d) => d.rule === 'maker-process/environment' || d.message.startsWith('子进程环境'))
       .map((d) => d.file)
       .sort(),
-    ['src/alias.ts', 'src/child.ts', 'src/direct.ts', 'src/external.ts', 'src/page.tsx'],
+    [
+      '.maker/other.mjs',
+      'entry.mjs',
+      'src/alias.ts',
+      'src/child.ts',
+      'src/direct.ts',
+      'src/external.ts',
+    ],
+  )
+  const filename = join(root, 'src/page.tsx')
+  const page = new Linter({ cwd: root }).verify(
+    readFileSync(filename, 'utf8'),
+    {
+      files: ['src/**/*.tsx'],
+      languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+      plugins: { 'maker-process': { rules: { environment: BackgroundProcess.environment } } },
+      rules: { 'maker-process/environment': 'error' },
+    },
+    { filename },
+  )
+  assert.deepEqual(
+    page.map((item) => item.ruleId),
+    ['maker-process/environment'],
   )
 })
 
@@ -1156,9 +1192,20 @@ test('游戏 TSX 检查内框、折行、裁切和可静态确定的约束', () 
     ],
   )
 })
-test('registered child environments are isolated and immutable', () => {
-  const before = MakerEnvironment.independentTests()
-  assert.equal(Object.hasOwn(before, 'NODE_TEST_CONTEXT'), false)
-  assert.ok(Object.isFrozen(before))
-  assert.deepEqual(MakerEnvironment.independentTests(), before)
+/**
+ * @need verification: verification-environment-registry
+ */
+test('registered child environments are independent snapshots', () => {
+  const independent = MakerEnvironment.independentTests()
+  const child = spawnSync(
+    process.execPath,
+    ['-p', 'Object.hasOwn(process.env, "NODE_TEST_CONTEXT")'],
+    { windowsHide: true, encoding: 'utf8', env: MakerEnvironment.independentTests() },
+  )
+  assert.equal(child.status, 0, child.stderr)
+  assert.equal(child.stdout.trim(), 'false')
+  assert.equal(Object.hasOwn(MakerEnvironment.linuxScreenshot(), 'NODE_TEST_CONTEXT'), true)
+  const next = MakerEnvironment.independentTests()
+  assert.notStrictEqual(next, independent)
+  assert.deepEqual(next, independent)
 })

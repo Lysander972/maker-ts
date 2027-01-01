@@ -1849,7 +1849,6 @@ declare module 'maker/internal' {
       eventData: WorldPartitionReadyEventData,
     ) => void,
   ): void
-  function SubscribeToEvent(eventName: unknown, functionOrFunctionName: unknown): void
   function SubscribeToEvent(
     sender: Object,
     eventName: string,
@@ -3961,11 +3960,6 @@ declare module 'maker/internal' {
       eventType: StringHash | string,
       eventData: WorldPartitionReadyEventData,
     ) => void,
-  ): void
-  function SubscribeToEvent(
-    sender: unknown,
-    eventName: unknown,
-    functionOrFunctionName: unknown,
   ): void
   function UnsubscribeFromEvent(eventName: string): undefined
   function UnsubscribeFromEvent(sender: Object, eventName: string): undefined

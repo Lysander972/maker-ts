@@ -43,10 +43,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
     /** @noSelf */
-    'new'(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport
-    /** @noSelf */
-    'new'(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
-    /** @noSelf */
     'new'(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport
     /** @noSelf */
     'new'(): Viewport

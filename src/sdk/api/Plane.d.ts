@@ -30,17 +30,9 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(plane: Plane): Plane
     /** @noSelf */
-    'new'(plane: Plane): Plane
-    /** @noSelf */
-    'new'(v0: Vector3, v1: Vector3, v2: Vector3): Plane
-    /** @noSelf */
     'new'(v0: Vector3, v1: Vector3, v2: Vector3): Plane
     /** @noSelf */
     'new'(normal: Vector3, point: Vector3): Plane
-    /** @noSelf */
-    'new'(normal: Vector3, point: Vector3): Plane
-    /** @noSelf */
-    'new'(plane: Vector4): Plane
     /** @noSelf */
     'new'(plane: Vector4): Plane
     /** @noSelf */

@@ -69,17 +69,9 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(color: Color): Color
     /** @noSelf */
-    'new'(color: Color): Color
-    /** @noSelf */
-    'new'(color: Color, a: number): Color
-    /** @noSelf */
     'new'(color: Color, a: number): Color
     /** @noSelf */
     'new'(r: number, g: number, b: number): Color
-    /** @noSelf */
-    'new'(r: number, g: number, b: number): Color
-    /** @noSelf */
-    'new'(r: number, g: number, b: number, a: number): Color
     /** @noSelf */
     'new'(r: number, g: number, b: number, a: number): Color
     /** @noSelf */

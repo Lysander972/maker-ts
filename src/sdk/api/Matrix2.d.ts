@@ -39,20 +39,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(matrix: Matrix2): Matrix2
     /** @noSelf */
-    'new'(matrix: Matrix2): Matrix2
-    /** @noSelf */
-    'new'(
-      v00: number,
-      v01: number,
-      v02: number,
-      v10: number,
-      v11: number,
-      v12: number,
-      v20: number,
-      v21: number,
-      v22: number,
-    ): Matrix2
-    /** @noSelf */
     'new'(
       v00: number,
       v01: number,

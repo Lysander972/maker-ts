@@ -12,10 +12,6 @@ declare module 'maker/internal' {
   const JSONNT_INT: JSONNumberType
   const JSONNT_UINT: JSONNumberType
   const JSONNT_FLOAT_DOUBLE: JSONNumberType
-  interface JSONObject {}
-  const JSONObject: {}
-  interface JSONArray {}
-  const JSONArray: {}
   interface JSONValue {
     EMPTY: JSONValue
     emptyArray: JSONArray
@@ -78,25 +74,13 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(value: boolean): JSONValue
     /** @noSelf */
-    'new'(value: boolean): JSONValue
-    /** @noSelf */
     'new'(value: string): JSONValue
-    /** @noSelf */
-    'new'(value: string): JSONValue
-    /** @noSelf */
-    'new'(value: number): JSONValue
     /** @noSelf */
     'new'(value: number): JSONValue
     /** @noSelf */
     'new'(value: JSONArray): JSONValue
     /** @noSelf */
-    'new'(value: JSONArray): JSONValue
-    /** @noSelf */
     'new'(value: JSONObject): JSONValue
-    /** @noSelf */
-    'new'(value: JSONObject): JSONValue
-    /** @noSelf */
-    'new'(value: JSONValue): JSONValue
     /** @noSelf */
     'new'(value: JSONValue): JSONValue
     /** @noSelf */

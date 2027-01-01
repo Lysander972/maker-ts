@@ -16,8 +16,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(constantBias: number, slopeScaledBias: number, normalOffset?: number): BiasParameters
     /** @noSelf */
-    'new'(constantBias: number, slopeScaledBias: number, normalOffset?: number): BiasParameters
-    /** @noSelf */
     'new'(): BiasParameters
   }
   interface CascadeParameters {
@@ -34,15 +32,6 @@ declare module 'maker/internal' {
       biasAutoAdjust?: number,
     ): CascadeParameters
     (): CascadeParameters
-    /** @noSelf */
-    'new'(
-      split1: number,
-      split2: number,
-      split3: number,
-      split4: number,
-      fadeStart: number,
-      biasAutoAdjust?: number,
-    ): CascadeParameters
     /** @noSelf */
     'new'(
       split1: number,
@@ -71,14 +60,6 @@ declare module 'maker/internal' {
       minView: number,
     ): FocusParameters
     (): FocusParameters
-    /** @noSelf */
-    'new'(
-      focus: boolean,
-      nonUniform: boolean,
-      autoSize: boolean,
-      quantize: number,
-      minView: number,
-    ): FocusParameters
     /** @noSelf */
     'new'(
       focus: boolean,

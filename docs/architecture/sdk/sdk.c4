@@ -4,7 +4,7 @@ model {
       #tool
       description 'api/ 映射原始声明，facade/ 实现手写 ESM 封装，public/ 保存 tsc 输出的公开声明。'
       metadata {
-        entries ['src/sdk/maker-facts.ts', 'src/sdk/facade/index.ts']
+        entries ['src/sdk/maker-facts.ts', 'src/sdk/facade/index.ts', 'src/sdk/facade/checkSdkReturn.ts']
         sourcePath 'src/sdk'
         files ['src/sdk/**/*.ts', 'src/sdk/**/*.json']
         domainLayer 'domain'

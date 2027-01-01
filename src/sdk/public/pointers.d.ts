@@ -1,0 +1,313 @@
+import * as ApiMath from './math.js';
+import * as ApiResources from './resources.js';
+import * as Resources from './resources.js';
+import * as SceneObjects from './scene.js';
+import * as Rendering from './rendering.js';
+import * as Services from './services.js';
+import * as Widgets from './widgets.js';
+import * as Events from './events.js';
+import { type ObjectAnimation, type ValueAnimation, type Variant } from './resources.js';
+/**
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export declare class RefCountedInstance {
+    private constructor();
+    delete(): void;
+}
+export type RefCounted = RefCountedInstance;
+/**
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export declare class EngineObjectInstance {
+    private constructor();
+    get typeName(): string;
+    get category(): string;
+    GetTypeName(): string;
+    GetCategory(): string;
+    SetBlockEvents(block: boolean): void;
+    GetBlockEvents(): boolean;
+    Dispose(): void;
+    HasSubscribedToEvent(eventName: string): boolean;
+    get type(): ApiMath.StringHashInstance;
+    GetType(): ApiMath.StringHashInstance;
+    HasSubscribedToEventFrom(sender: EngineObjectInstance, eventName: string): boolean;
+    SendEvent(name: string, data?: Resources.VariantMap): void;
+}
+export type EngineObject = EngineObjectInstance;
+/**
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export declare class AnimatableInstance {
+    private constructor();
+    get animationEnabled(): boolean;
+    set animationEnabled(value: boolean);
+    get objectAnimation(): ObjectAnimation;
+    set objectAnimation(value: ObjectAnimation);
+    SetAnimationEnabled(enable: boolean): void;
+    SetAnimationTime(time: number): void;
+    SetObjectAnimation(objectAnimation: ObjectAnimation): void;
+    SetAttributeAnimation(name: string, attributeAnimation: ValueAnimation, ...options: [wrapMode?: number, speed?: number]): void;
+    SetAttributeAnimationWrapMode(name: string, wrapMode: number): void;
+    SetAttributeAnimationSpeed(name: string, speed: number): void;
+    SetAttributeAnimationTime(name: string, time: number): void;
+    RemoveObjectAnimation(): void;
+    RemoveAttributeAnimation(name: string): void;
+    GetAnimationEnabled(): boolean;
+    GetObjectAnimation(): ObjectAnimation;
+    GetAttributeAnimation(name: string): ValueAnimation;
+    GetAttributeAnimationWrapMode(name: string): number;
+    GetAttributeAnimationSpeed(name: string): number;
+    GetAttributeAnimationTime(name: string): number;
+}
+export type Animatable = AnimatableInstance;
+/**
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export declare class ParameterContextInstance {
+    private constructor();
+    HasParameter(name: string): boolean;
+    SetFloat(name: string, value: number): void;
+    SetInt(name: string, value: number): void;
+    SetBool(name: string, value: boolean): void;
+    SetTrigger(name: string): void;
+    GetFloat(name: string): number;
+    GetInt(name: string): number;
+    GetBool(name: string): boolean;
+    IsTriggerActivated(name: string): boolean;
+    GetValue(name: string): Variant;
+    Clear(): void;
+    ResetToDefaults(): void;
+    ResetTriggers(): void;
+    DebugPrint(): void;
+    SetValue(name: string, value: ApiResources.VariantInstance): void;
+    DefineParameter(name: string, kind: number, value?: Resources.Variant, min?: number, max?: number): void;
+}
+export type ParameterContext = ParameterContextInstance;
+interface PointerTypes {
+    readonly AimOffset: SceneObjects.AimOffset;
+    readonly Animatable: Animatable;
+    readonly AnimatedModel: SceneObjects.AnimatedModel;
+    readonly AnimatedSprite2D: SceneObjects.AnimatedSprite2D;
+    readonly Animation: Resources.Animation;
+    readonly AnimationController: SceneObjects.AnimationController;
+    readonly AnimationSet2D: Resources.AnimationSet2D;
+    readonly AnimationStateMachine: SceneObjects.AnimationStateMachine;
+    readonly Audio: Resources.Audio;
+    readonly AudioBiquadEffect: Resources.AudioBiquadEffect;
+    readonly AudioBuffer: Resources.AudioBuffer;
+    readonly AudioCompressorEffect: Resources.AudioCompressorEffect;
+    readonly AudioEffect: Resources.AudioEffect;
+    readonly AudioGainEffect: Resources.AudioGainEffect;
+    readonly AudioReverbEffect: Resources.AudioReverbEffect;
+    readonly AudioSoftClipEffect: Resources.AudioSoftClipEffect;
+    readonly BillboardSet: SceneObjects.BillboardSet;
+    readonly BlendSpace1D: Resources.BlendSpace1D;
+    readonly BlendSpace2D: Resources.BlendSpace2D;
+    readonly BlendSpaceBase: Resources.BlendSpaceBase;
+    readonly BlendSpaceResource: Resources.BlendSpaceResource;
+    readonly BorderImage: Widgets.BorderImage;
+    readonly Button: Widgets.Button;
+    readonly CPUTexture: Resources.CPUTexture;
+    readonly Camera: SceneObjects.Camera;
+    readonly CascadeParticleSystem: Resources.CascadeParticleSystem;
+    readonly CascadeParticleSystemInstance: SceneObjects.CascadeParticleSystemInstance;
+    readonly CharacterComponent: SceneObjects.CharacterComponent;
+    readonly CheckBox: Widgets.CheckBox;
+    readonly CollisionBox2D: SceneObjects.CollisionBox2D;
+    readonly CollisionChain2D: SceneObjects.CollisionChain2D;
+    readonly CollisionCircle2D: SceneObjects.CollisionCircle2D;
+    readonly CollisionEdge2D: SceneObjects.CollisionEdge2D;
+    readonly CollisionPolygon2D: SceneObjects.CollisionPolygon2D;
+    readonly CollisionShape: SceneObjects.CollisionShape;
+    readonly CollisionShape2D: SceneObjects.CollisionShape2D;
+    readonly ColorLUT: Resources.ColorLUT;
+    readonly Component: SceneObjects.Component;
+    readonly ComputeBuffer: Rendering.ComputeBuffer;
+    readonly ComputeDispatch: Rendering.ComputeDispatch;
+    readonly ComputeReadback: Rendering.ComputeReadback;
+    readonly Connection: Services.Connection;
+    readonly Console: Services.Console;
+    readonly Constraint: SceneObjects.Constraint;
+    readonly Constraint2D: SceneObjects.Constraint2D;
+    readonly ConstraintDistance2D: SceneObjects.ConstraintDistance2D;
+    readonly ConstraintFriction2D: SceneObjects.ConstraintFriction2D;
+    readonly ConstraintGear2D: SceneObjects.ConstraintGear2D;
+    readonly ConstraintMotor2D: SceneObjects.ConstraintMotor2D;
+    readonly ConstraintMouse2D: SceneObjects.ConstraintMouse2D;
+    readonly ConstraintPrismatic2D: SceneObjects.ConstraintPrismatic2D;
+    readonly ConstraintPulley2D: SceneObjects.ConstraintPulley2D;
+    readonly ConstraintRevolute2D: SceneObjects.ConstraintRevolute2D;
+    readonly ConstraintRope2D: SceneObjects.ConstraintRope2D;
+    readonly ConstraintWeld2D: SceneObjects.ConstraintWeld2D;
+    readonly ConstraintWheel2D: SceneObjects.ConstraintWheel2D;
+    readonly CrowdAgent: SceneObjects.CrowdAgent;
+    readonly CrowdManager: SceneObjects.CrowdManager;
+    readonly Cursor: Widgets.Cursor;
+    readonly CustomGeometry: SceneObjects.CustomGeometry;
+    readonly Database: Services.Database;
+    readonly DbConnection: Services.DbConnection;
+    readonly DebugHud: Services.DebugHud;
+    readonly DebugRenderer: SceneObjects.DebugRenderer;
+    readonly DecalSet: SceneObjects.DecalSet;
+    readonly DepthOfField: SceneObjects.DepthOfField;
+    readonly DownloadManager: Services.DownloadManager;
+    readonly DownloadTask: Services.DownloadTask;
+    readonly Drawable: SceneObjects.Drawable;
+    readonly Drawable2D: SceneObjects.Drawable2D;
+    readonly DropDownList: Widgets.DropDownList;
+    readonly DynamicNavigationMesh: SceneObjects.DynamicNavigationMesh;
+    readonly Engine: Services.Engine;
+    readonly FFTWaterSurface: SceneObjects.FFTWaterSurface;
+    readonly File: Resources.File;
+    readonly FileSelector: Services.FileSelector;
+    readonly FileSystem: Resources.FileSystem;
+    readonly Font: Resources.Font;
+    readonly FontManager: Services.FontManager;
+    readonly Geometry: Resources.Geometry;
+    readonly GerstnerWaterSurface: SceneObjects.GerstnerWaterSurface;
+    readonly Graphics: Services.Graphics;
+    readonly GrassField: SceneObjects.GrassField;
+    readonly HierarchyContainer: Widgets.HierarchyContainer;
+    readonly HttpClient: Services.HttpClient;
+    readonly HttpManager: Services.HttpManager;
+    readonly HttpRequest: Services.HttpRequest;
+    readonly IKConstraint: SceneObjects.IKConstraint;
+    readonly IKEffector: SceneObjects.IKEffector;
+    readonly IKSolver: SceneObjects.IKSolver;
+    readonly Image: Resources.Image;
+    readonly IndexBuffer: Resources.IndexBuffer;
+    readonly Input: Services.Input;
+    readonly JSONFile: Resources.JSONFile;
+    readonly KawaiiPhysics: SceneObjects.KawaiiPhysics;
+    readonly KinematicCharacterController: SceneObjects.KinematicCharacterController;
+    readonly Light: SceneObjects.Light;
+    readonly LineEdit: Widgets.LineEdit;
+    readonly ListView: Widgets.ListView;
+    readonly LocalFogVolume: SceneObjects.LocalFogVolume;
+    readonly Localization: Services.Localization;
+    readonly Log: Services.Log;
+    readonly LogicComponent: SceneObjects.LogicComponent;
+    readonly LuaScriptInstance: SceneObjects.LuaScriptInstance;
+    readonly Material: Resources.Material;
+    readonly Menu: Widgets.Menu;
+    readonly MergedStaticModel: SceneObjects.MergedStaticModel;
+    readonly MessageBox: Widgets.MessageBox;
+    readonly Model: Resources.Model;
+    readonly NamedPipe: Services.NamedPipe;
+    readonly NavArea: SceneObjects.NavArea;
+    readonly Navigable: SceneObjects.Navigable;
+    readonly NavigationMesh: SceneObjects.NavigationMesh;
+    readonly NetworkPriority: SceneObjects.NetworkPriority;
+    readonly Node: SceneObjects.Node;
+    readonly Object: EngineObject;
+    readonly ObjectAnimation: Resources.ObjectAnimation;
+    readonly Obstacle: SceneObjects.Obstacle;
+    readonly Octree: SceneObjects.Octree;
+    readonly OffMeshConnection: SceneObjects.OffMeshConnection;
+    readonly PackageFile: Resources.PackageFile;
+    readonly Paintable: SceneObjects.Paintable;
+    readonly ParameterContext: ParameterContext;
+    readonly ParticleEffect: Resources.ParticleEffect;
+    readonly ParticleEffect2D: Resources.ParticleEffect2D;
+    readonly ParticleEmitter: SceneObjects.ParticleEmitter;
+    readonly ParticleEmitter2D: SceneObjects.ParticleEmitter2D;
+    readonly Pass: Resources.Pass;
+    readonly PhysicsWorld: SceneObjects.PhysicsWorld;
+    readonly PhysicsWorld2D: SceneObjects.PhysicsWorld2D;
+    readonly PlaneWaterSurface: SceneObjects.PlaneWaterSurface;
+    readonly PrefabReference: SceneObjects.PrefabReference;
+    readonly PrefabResource: Resources.PrefabResource;
+    readonly ProceduralGeometry: Rendering.ProceduralGeometry;
+    readonly ProceduralSky: SceneObjects.ProceduralSky;
+    readonly ProgressBar: Widgets.ProgressBar;
+    readonly RaycastVehicle: SceneObjects.RaycastVehicle;
+    readonly RefCounted: RefCounted;
+    readonly Renderer2D: SceneObjects.Renderer2D;
+    readonly Resource: Resources.Resource;
+    readonly ResourceWithMetadata: Resources.ResourceWithMetadata;
+    readonly RibbonTrail: SceneObjects.RibbonTrail;
+    readonly RigidBody: SceneObjects.RigidBody;
+    readonly RigidBody2D: SceneObjects.RigidBody2D;
+    readonly RuntimeDebugger: Services.RuntimeDebugger;
+    readonly Scene: SceneObjects.Scene;
+    readonly ScrollBar: Widgets.ScrollBar;
+    readonly ScrollView: Widgets.ScrollView;
+    readonly Serializable: Events.Serializable;
+    readonly SkinTextureBuffer: SceneObjects.SkinTextureBuffer;
+    readonly SkyAtmosphere: SceneObjects.SkyAtmosphere;
+    readonly SkyLightCapture: SceneObjects.SkyLightCapture;
+    readonly Skybox: SceneObjects.Skybox;
+    readonly Slider: Widgets.Slider;
+    readonly Sound: Resources.Sound;
+    readonly SoundListener: SceneObjects.SoundListener;
+    readonly SoundSource: SceneObjects.SoundSource;
+    readonly SoundSource3D: SceneObjects.SoundSource3D;
+    readonly SpineBone: Rendering.SpineBone;
+    readonly SpineInstance: Rendering.SpineInstance;
+    readonly SpineSlot: Rendering.SpineSlot;
+    readonly SplinePath: SceneObjects.SplinePath;
+    readonly Sprite: SceneObjects.Sprite;
+    readonly Sprite2D: Resources.Sprite2D;
+    readonly SpriteSheet2D: Resources.SpriteSheet2D;
+    readonly StaticModel: SceneObjects.StaticModel;
+    readonly StaticModelGroup: SceneObjects.StaticModelGroup;
+    readonly StaticModelMerger: SceneObjects.StaticModelMerger;
+    readonly StaticSprite2D: SceneObjects.StaticSprite2D;
+    readonly StretchableSprite2D: SceneObjects.StretchableSprite2D;
+    readonly SurfaceShader: Resources.SurfaceShader;
+    readonly SvgElement: Resources.SvgElement;
+    readonly SvgInstance: Resources.SvgInstance;
+    readonly SvgResource: Resources.SvgResource;
+    readonly Technique: Resources.Technique;
+    readonly Terrain: SceneObjects.Terrain;
+    readonly TerrainPatch: SceneObjects.TerrainPatch;
+    readonly Text: SceneObjects.Text;
+    readonly Text3D: SceneObjects.Text3D;
+    readonly Texture: Resources.Texture;
+    readonly Texture2D: Resources.Texture2D;
+    readonly Texture2DArray: Resources.Texture2DArray;
+    readonly Texture3D: Resources.Texture3D;
+    readonly TextureCube: Resources.TextureCube;
+    readonly TileMap2D: SceneObjects.TileMap2D;
+    readonly TileMapLayer2D: SceneObjects.TileMapLayer2D;
+    readonly Time: Services.Time;
+    readonly TmxFile2D: Resources.TmxFile2D;
+    readonly ToolTip: Widgets.ToolTip;
+    readonly UI: Widgets.UI;
+    readonly UIComponent: SceneObjects.UIComponent;
+    readonly UIElement: SceneObjects.UIElement;
+    readonly UISelectable: Widgets.UISelectable;
+    readonly ValueAnimation: Resources.ValueAnimation;
+    readonly VertexBuffer: Resources.VertexBuffer;
+    readonly VideoPlayer: Rendering.VideoPlayer;
+    readonly VideoTexture: Resources.VideoTexture;
+    readonly View3D: Widgets.View3D;
+    readonly VolumetricCloud: SceneObjects.VolumetricCloud;
+    readonly VoxelAssembly: SceneObjects.VoxelAssembly;
+    readonly VoxelCharacterController: SceneObjects.VoxelCharacterController;
+    readonly VoxelConstraint: SceneObjects.VoxelConstraint;
+    readonly VoxelModel: Resources.VoxelModel;
+    readonly VoxelPhysicsWorld: SceneObjects.VoxelPhysicsWorld;
+    readonly VoxelRollingContact: SceneObjects.VoxelRollingContact;
+    readonly VoxelVehicle: SceneObjects.VoxelVehicle;
+    readonly VoxelVolume: SceneObjects.VoxelVolume;
+    readonly WaterBody: SceneObjects.WaterBody;
+    readonly WaterSurface: SceneObjects.WaterSurface;
+    readonly WaterViewState: Resources.WaterViewState;
+    readonly WaterWorld: SceneObjects.WaterWorld;
+    readonly Window: Widgets.Window;
+    readonly WorldPartitionCell: SceneObjects.WorldPartitionCell;
+    readonly WorldPartitionComponent: SceneObjects.WorldPartitionComponent;
+    readonly XMLFile: Resources.XMLFile;
+    readonly Zone: SceneObjects.Zone;
+}
+/**
+ * @need implementation: impl-sdk-option-boundary
+ * @need implementation: impl-sdk-return-contract
+ */
+export declare function GetVariantPointer<K extends keyof PointerTypes>(value: Resources.Variant, type: K): PointerTypes[K];
+export {};

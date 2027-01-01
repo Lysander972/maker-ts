@@ -178,8 +178,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(pipeName: string, isServer: boolean): NamedPipe
     /** @noSelf */
-    'new'(pipeName: string, isServer: boolean): NamedPipe
-    /** @noSelf */
     'new'(): NamedPipe
   }
 }

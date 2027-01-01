@@ -11,6 +11,7 @@ import { ServiceConstruction } from './ServiceConstruction.ts'
 
 /**
  * @anchor static-oop-config
+ * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-game-install
  * @need implementation: impl-maker-naming
  * @need implementation: impl-governance-checker
@@ -34,8 +35,17 @@ export class CodebaseConfiguration {
       externalInputTag: StaticExemptionTag.ExternalInput,
       modulePathTag: StaticExemptionTag.ModulePath,
     }
-    // 运行时核实 Lua 声明本身，排除静态 OOP 对这些类型的预设。
-    const probe: string = 'src/sdk/facade/checkSdkReturn.ts'
+    // 第一层忠实映射 Lua，保留编译检查，排除针对手写实现的规则预设。
+    const generatedSdk: string[] = [
+      'src/sdk/facts/**/*.ts',
+      'src/sdk/maker-facts.ts',
+      'src/sdk/api/**/*.d.ts',
+      'src/sdk/raw.d.ts',
+      'src/sdk/maker-operators.d.ts',
+      'src/sdk/ui/**/*.d.ts',
+    ]
+    // 手写第二层封装 Lua 边界，整目录排除静态 OOP 检查。
+    const oopIgnores: string[] = [...generatedSdk, 'src/sdk/facade/**/*.ts']
     const assets: string = 'config/assets.ts'
     const pages: string = '**/*.tsx'
     const pageFiles: readonly string[] = implementation.filter((file: string): boolean =>
@@ -55,7 +65,7 @@ export class CodebaseConfiguration {
     const preset: Linter.Config[] = staticOop({
       ...options,
       files: implementation,
-      ignores: [...pageFiles, ...entries, probe],
+      ignores: [...pageFiles, ...entries, ...oopIgnores],
     }).map(
       // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src、bin 与 templates/game/.maker。
       (entry: Linter.Config): Linter.Config =>
@@ -122,17 +132,18 @@ export class CodebaseConfiguration {
       },
       {
         files: [sources],
-        ignores: [probe],
+        ignores: oopIgnores,
         rules: { 'static-oop/require-fallback-reason': 'error' },
       },
       {
         files: ['**/*.{ts,tsx,mts,cts}'],
-        ignores: [probe],
+        ignores: oopIgnores,
         rules: { 'static-oop/no-union': 'error' },
       },
       ...tseslint.configs.strictTypeChecked.map((entry: Linter.Config): Linter.Config => ({
         ...entry,
         files: [...implementation],
+        ignores: generatedSdk,
       })),
       ...preset.map((entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/typescript'
@@ -156,6 +167,7 @@ export class CodebaseConfiguration {
           'maker-construction': { rules: { factory: ServiceConstruction.rule } },
         },
         rules: {
+          '@typescript-eslint/no-extraneous-class': 'off',
           'maker-construction/factory': 'error',
           'no-restricted-globals': [
             'error',

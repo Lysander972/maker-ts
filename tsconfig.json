@@ -6,6 +6,7 @@
     "exactOptionalPropertyTypes": true,
     "noImplicitOverride": true,
     "module": "NodeNext",
+    "paths": { "maker/internal": ["./src/sdk/raw.d.ts"] },
     "target": "ES2024",
     "types": ["node"],
     "allowImportingTsExtensions": true,

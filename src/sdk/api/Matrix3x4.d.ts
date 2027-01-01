@@ -68,13 +68,7 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(matrix: Matrix3x4): Matrix3x4
     /** @noSelf */
-    'new'(matrix: Matrix3x4): Matrix3x4
-    /** @noSelf */
     'new'(matrix: Matrix3): Matrix3x4
-    /** @noSelf */
-    'new'(matrix: Matrix3): Matrix3x4
-    /** @noSelf */
-    'new'(matrix: Matrix4): Matrix3x4
     /** @noSelf */
     'new'(matrix: Matrix4): Matrix3x4
     /** @noSelf */
@@ -93,26 +87,7 @@ declare module 'maker/internal' {
       v23: number,
     ): Matrix3x4
     /** @noSelf */
-    'new'(
-      v00: number,
-      v01: number,
-      v02: number,
-      v03: number,
-      v10: number,
-      v11: number,
-      v12: number,
-      v13: number,
-      v20: number,
-      v21: number,
-      v22: number,
-      v23: number,
-    ): Matrix3x4
-    /** @noSelf */
     'new'(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
-    /** @noSelf */
-    'new'(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
-    /** @noSelf */
-    'new'(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
     /** @noSelf */
     'new'(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
     /** @noSelf */

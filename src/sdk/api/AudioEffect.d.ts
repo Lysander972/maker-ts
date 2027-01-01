@@ -22,8 +22,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(gain?: number): AudioGainEffect
     /** @noSelf */
-    'new'(gain?: number): AudioGainEffect
-    /** @noSelf */
     'new'(): AudioGainEffect
   }
   interface AudioBiquadEffect extends Omit<
@@ -103,8 +101,6 @@ declare module 'maker/internal' {
   const AudioSoftClipEffect: {
     (threshold?: number): AudioSoftClipEffect
     (): AudioSoftClipEffect
-    /** @noSelf */
-    'new'(threshold?: number): AudioSoftClipEffect
     /** @noSelf */
     'new'(threshold?: number): AudioSoftClipEffect
     /** @noSelf */

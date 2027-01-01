@@ -18,10 +18,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     'new'(rhs: StringHash | string): StringHash
     /** @noSelf */
-    'new'(rhs: StringHash | string): StringHash
-    /** @noSelf */
-    'new'(str: string): StringHash
-    /** @noSelf */
     'new'(str: string): StringHash
     /** @noSelf */
     'new'(): StringHash
