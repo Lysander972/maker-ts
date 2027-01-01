@@ -113,9 +113,7 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
 /**
  * @need verification: verification-check-diagnostics
  */
-test('工具白名单按声明来源识别重导出成员并拒绝未登记成员', async () => {
-  const eslint = new ESLint({ cwd: resolve('.') })
-  const filePath = resolve('src/compiler/ReceiverFlow.ts')
+test('工具白名单按声明来源识别重导出成员并拒绝未登记成员', async (t) => {
   const source = [
     "import { Option, Dict, Result } from 'static-oop-for-aot'",
     "const entry=Option.Some('value')",
@@ -125,7 +123,15 @@ test('工具白名单按声明来源识别重导出成员并拒绝未登记成�
     'Object.keys(values)',
     'Dict.fromOptional({one: entry})',
   ].join('\n')
-  const reports = await eslint.lintText(source, { filePath })
+  const root = CheckProject.create(t, { 'probe.ts': source })
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ type: 'module' }))
+  const config = readFileSync('eslint.config.ts', 'utf8').replace(
+    './src/inspection/rules/CodebaseConfiguration.ts',
+    pathToFileURL(resolve('src/inspection/rules/CodebaseConfiguration.ts')).href,
+  )
+  writeFileSync(join(root, 'eslint.config.ts'), config)
+  const eslint = new ESLint({ cwd: root })
+  const reports = await eslint.lintFiles(['src/probe.ts'])
   assert.deepEqual(
     reports
       .flatMap((report) => report.messages)
