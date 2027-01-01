@@ -492,7 +492,7 @@ export class StaticResources {
       return
     const signature: Option<NonNullable<ts.Signature['declaration']>> =
       StaticResources.signatureDeclaration(node, checker)
-    if (signature.isSome() && StaticResources.isResourceMethod(signature.value))
+    if (signature.isSome() && StaticResources.resourceMethod(signature.value).isSome())
       inspect(second.value)
   }
   private assetDiagnostics(node: ts.Identifier, checker: ts.TypeChecker): ts.Diagnostic[] {
@@ -550,18 +550,17 @@ export class StaticResources {
         Option.fromUndefined(signature.declaration),
     )
   }
-  private static isResourceMethod(
+  private static resourceMethod(
     declaration: NonNullable<ts.Signature['declaration']>,
-  ): declaration is ts.MethodDeclaration {
-    return (
-      ts.isMethodDeclaration(declaration) &&
-      ts.isClassDeclaration(declaration.parent) &&
-      declaration.parent.name?.text === 'ResourceCacheInstance' &&
-      declaration
-        .getSourceFile()
-        .fileName.replaceAll('\\', '/')
-        .endsWith('/sdk/public/resources.d.ts')
-    )
+  ): Option<string> {
+    if (!ts.isMethodDeclaration(declaration) || !ts.isClassDeclaration(declaration.parent))
+      return Option.None()
+    const owner: Option<ts.Identifier> = Option.fromUndefined(declaration.parent.name)
+    if (owner.isNone() || owner.value.text !== 'ResourceCacheInstance') return Option.None()
+    const file: string = declaration.getSourceFile().fileName.replaceAll('\\', '/')
+    return file.endsWith('/sdk/public/resources.d.ts')
+      ? Option.Some(declaration.name.getText())
+      : Option.None()
   }
   private callDiagnostics(node: ts.CallExpression, checker: ts.TypeChecker): ts.Diagnostic[] {
     const signature: Option<NonNullable<ts.Signature['declaration']>> =
@@ -571,8 +570,9 @@ export class StaticResources {
     const source: string = declaration.getSourceFile().fileName
     if (source.endsWith('.tsx') && !node.getSourceFile().fileName.endsWith('.tsx'))
       return [this.diagnostic(node.expression, '静态页面请通过 UI.LoadJSON 加载')]
-    if (!StaticResources.isResourceMethod(declaration)) return []
-    const method: string = declaration.name.getText()
+    const resource: Option<string> = StaticResources.resourceMethod(declaration)
+    if (resource.isNone()) return []
+    const method: string = resource.value
     if (!StaticResources.fileMethods.has(method) && !StaticResources.resourceMethods.has(method))
       return []
     const argument: Option<ts.Expression> = Option.fromUndefined(

@@ -100,13 +100,40 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
 })
 
 /**
+ * @need verification: verification-check-diagnostics
+ */
+test('工具白名单按声明来源识别重导出成员并拒绝未登记成员', async () => {
+  const eslint = new ESLint({ cwd: resolve('.') })
+  const filePath = resolve('src/compiler/ReceiverFlow.ts')
+  const source = [
+    "import { Option, Dict, Result } from 'static-oop-for-aot'",
+    "const entry=Option.Some('value')",
+    "const result=Result.Error('error')",
+    'const values=Dict.fromEntries(Dict.entries({one: entry.isSome()?entry.value:""}))',
+    'if(result.isError()) Dict.keys({reason: result.error})',
+    'Object.keys(values)',
+    'Object.freeze(values)',
+  ].join('\n')
+  const reports = await eslint.lintText(source, { filePath })
+  assert.deepEqual(
+    reports
+      .flatMap((report) => report.messages)
+      .filter((m) => m.fatal || m.ruleId === 'static-oop/closed-world')
+      .map((m) => [m.line, m.column, m.ruleId]),
+    [[7, 1, 'static-oop/closed-world']],
+  )
+})
+
+/**
  * @need verification: test-governance-trace
  */
 test('模板白名单覆盖整个 SDK 包及新增模块和 static-oop-for-aot 成员', async (t) => {
   const source = [
     "import { AddedSdk } from 'maker-ts/added-sdk'",
     "import { AddedSdk as NestedSdk } from 'maker-ts/nested/added-sdk'",
-    "import { Dict } from 'static-oop-for-aot'",
+    "import { Dict, Option } from 'static-oop-for-aot'",
+    'const optional = Option.fromUndefined(AddedSdk.value)',
+    'if (optional.isSome()) Option.Some(optional.value)',
     'export const values: number[] = Dict.values({ first: AddedSdk.value, second: NestedSdk.value })',
   ].join('\n')
   const root = CheckProject.create(t, { 'main.ts': source })
@@ -525,6 +552,36 @@ test('cycles, re-exports and Node imports retain the complete path', async (t) =
     [
       ['src/cli/run.ts', 'MK002', 1, 8],
       ['src/shared.ts', 'MK002', 1, 15],
+    ],
+  )
+})
+
+/**
+ * @need verification: verification-check-diagnostics
+ * @need verification: ver-sdk-option-boundary
+ */
+test('MK030 识别 SDK 原生无返回调用并保留普通转发诊断', async (t) => {
+  const root = CheckProject.create(t, {
+    'raw.d.ts':
+      "declare module 'maker/internal' { interface SDK { ShowAchievements():void; Count():number } const sdk: SDK }",
+    'platform.ts': [
+      "import {sdk as service} from 'maker/internal'",
+      'const local={ShowAchievements():void{}}',
+      'export class Platform {',
+      '  public static show():void{service.ShowAchievements()}',
+      '  public static duplicate():void{local.ShowAchievements()}',
+      '  public static count():number{return service.Count()}',
+      '}',
+    ].join('\n'),
+  })
+  const result = await service.check(root)
+  assert.deepEqual(
+    result.diagnostics
+      .filter((d) => d.rule === 'MK030' || d.rule.startsWith('TS'))
+      .map((d) => [d.rule, d.line]),
+    [
+      ['MK030', 5],
+      ['MK030', 6],
     ],
   )
 })

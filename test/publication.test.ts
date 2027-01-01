@@ -438,6 +438,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     'templates/game',
     'bin/validation-worker.ts',
     'src/compiler/runtime/stack.ts',
+    'src/compiler/runtime/lua.d.ts',
     'src/sdk/api',
     'src/sdk/raw.d.ts',
     'src/sdk/facade',

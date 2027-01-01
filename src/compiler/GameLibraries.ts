@@ -217,19 +217,9 @@ export class Option<T> {
           checker.getSymbolAtLocation(statement.moduleSpecifier),
         )
         if (moduleSymbol.isNone()) continue
-        const exported: Option<ts.Symbol> = Option.fromUndefined(
-          checker
-            .getExportsOfModule(moduleSymbol.value)
-            .find((symbol: ts.Symbol): boolean => symbol.name === 'Option'),
-        )
-        if (exported.isNone()) continue
-        const option: ts.Symbol = checker.getAliasedSymbol(exported.value)
-        const member: Option<ts.Symbol> = Option.fromUndefined(
-          checker.getPropertyOfType(checker.getDeclaredTypeOfSymbol(option), 'toResult'),
-        )
-        if (member.isNone()) continue
-        const declarations: Option<readonly ts.Declaration[]> = Option.fromUndefined(
-          member.value.getDeclarations(),
+        const declarations: Option<readonly ts.Declaration[]> = GameLibraries.toResultDeclarations(
+          checker,
+          moduleSymbol.value,
         )
         if (declarations.isSome()) return new Set(declarations.value)
       }
@@ -237,6 +227,23 @@ export class Option<T> {
     return new Set()
   }
 
+  private static toResultDeclarations(
+    checker: ts.TypeChecker,
+    moduleSymbol: ts.Symbol,
+  ): Option<readonly ts.Declaration[]> {
+    const exported: Option<ts.Symbol> = Option.fromUndefined(
+      checker
+        .getExportsOfModule(moduleSymbol)
+        .find((symbol: ts.Symbol): boolean => symbol.name === 'Option'),
+    )
+    if (exported.isNone()) return Option.None()
+    const option: ts.Symbol = checker.getAliasedSymbol(exported.value)
+    return Option.fromUndefined(
+      checker.getPropertyOfType(checker.getDeclaredTypeOfSymbol(option), 'toResult'),
+    ).flatMap((member: ts.Symbol): Option<readonly ts.Declaration[]> =>
+      Option.fromUndefined(member.getDeclarations()),
+    )
+  }
   private static checkAccess(
     checker: ts.TypeChecker,
     node: ts.PropertyAccessExpression,
@@ -287,7 +294,14 @@ export class Option<T> {
   }
 
   /** @throws {OutputConflict} */
-  public static register(project: AuthorProject, inputs: string[], sdk: URL): void {
+  public static register(
+    project: AuthorProject,
+    inputs: readonly string[],
+    sdk: URL,
+  ): readonly string[] {
+    const declarations: string[] = [
+      fileURLToPath(new URL('src/compiler/runtime/lua.d.ts', MakerPackage.locate())),
+    ]
     GameLibraries.source(
       project,
       GameLibraries.path(project, 'stack'),
@@ -302,7 +316,7 @@ export class Option<T> {
       record(readFileSync(file, 'utf8'))
     }
     if (imports.has('maker') || imports.has('maker-ts')) {
-      inputs.push(fileURLToPath(new URL('raw.d.ts', sdk)))
+      declarations.push(fileURLToPath(new URL('raw.d.ts', sdk)))
       const facade: URL = new URL('facade/', sdk)
       for (const name of readdirSync(facade, { recursive: true, encoding: 'utf8' })) {
         if (!name.endsWith('.ts')) continue
@@ -315,6 +329,7 @@ export class Option<T> {
       if (!imports.has(name)) continue
       GameLibraries.source(project, GameLibraries.path(project, name), code)
     }
+    return declarations
   }
 
   /** @throws {OutputConflict} */

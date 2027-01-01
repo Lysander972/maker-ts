@@ -83,7 +83,7 @@ export class CheckService {
             )
             assert.ok(sourceOption.isSome())
             const source: ts.SourceFile = sourceOption.value
-            return style.inspect(source)
+            return style.inspect(source, node.value.getTypeChecker())
           }),
         )
       }
@@ -160,7 +160,9 @@ export class CheckService {
     const style: StyleInspection = new StyleInspection(root, packages, results, stages)
     for (let start: number = 0; start < sources.length; start += chunkSize) {
       const chunk: readonly ts.SourceFile[] = sources.slice(start, start + chunkSize)
-      await Promise.all(chunk.map((source: ts.SourceFile): Promise<void> => style.inspect(source)))
+      await Promise.all(
+        chunk.map((source: ts.SourceFile): Promise<void> => style.inspect(source, checker)),
+      )
     }
     const scriptEntries: readonly [string, string][] = [...scripts]
     for (let start: number = 0; start < scriptEntries.length; start += chunkSize) {

@@ -2,19 +2,20 @@ import { resolve } from 'node:path'
 import { existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import ts from 'typescript'
 import { MakerPackage } from '../../bin/package-context.ts'
+import { Dict, Option } from 'static-oop-for-aot'
+import { z } from 'zod'
 
-interface GameManifest {
-  type: string
-  scripts: Record<string, string>
-  devDependencies: Record<string, string>
-  dependencies?: Record<string, string>
+interface PackageFields {
+  scripts: Option<Map<string, string>>
+  dependencies: Option<Map<string, string>>
+  devDependencies: Option<Map<string, string>>
 }
 interface SdkCompilerOptions {
-  readonly types?: readonly string[]
+  readonly types: readonly string[]
 }
 interface SdkProject {
-  compilerOptions: SdkCompilerOptions
-  include?: readonly string[]
+  readonly compilerOptions: SdkCompilerOptions
+  readonly include: Option<readonly string[]>
 }
 
 /**
@@ -59,10 +60,10 @@ export class ProjectScaffolder {
     if (next !== original) writeFileSync(path, next)
   }
 
-  private static readonly policyBegin = '<!-- >>> TapTap Maker managed AGENTS policy'
-  private static readonly policyEnd = '<!-- <<< TapTap Maker managed AGENTS policy <<< -->'
-  private static readonly ignoreBegin = '# >>> TapTap Maker AI dev kit (local only) >>>'
-  private static readonly ignoreEnd = '# <<< TapTap Maker AI dev kit (local only) <<<'
+  private static readonly policyBegin: string = '<!-- >>> TapTap Maker managed AGENTS policy'
+  private static readonly policyEnd: string = '<!-- <<< TapTap Maker managed AGENTS policy <<< -->'
+  private static readonly ignoreBegin: string = '# >>> TapTap Maker AI dev kit (local only) >>>'
+  private static readonly ignoreEnd: string = '# <<< TapTap Maker AI dev kit (local only) <<<'
   private static readonly originalPaths: readonly string[] = [
     'engine-docs',
     'examples',
@@ -139,38 +140,102 @@ export class ProjectScaffolder {
     }
   }
 
+  private static readonly manifest: z.ZodType<object> = z.record(z.string(), z.json())
+  private static readonly fields: z.ZodType<Map<string, string>> = z
+    .record(z.string(), z.string())
+    .transform(Dict.entries)
+    .transform((items: readonly [string, string][]): Map<string, string> => new Map(items))
+  private static readonly packageFields: z.ZodType<PackageFields> = z.object({
+    scripts: ProjectScaffolder.fields.optional().transform(Option.fromUndefined),
+    dependencies: ProjectScaffolder.fields.optional().transform(Option.fromUndefined),
+    devDependencies: ProjectScaffolder.fields.optional().transform(Option.fromUndefined),
+  })
+  private static readonly sdkFields: z.ZodType<SdkProject> = z.looseObject({
+    compilerOptions: z.looseObject({ types: z.array(z.string()).default([]) }).prefault({}),
+    include: z.array(z.string()).optional().transform(Option.fromUndefined),
+  })
+
+  /**
+   * @need implementation: impl-maker-takeover
+   */
   public static migratePackage(file: string, template: string, workspace: boolean): void {
-    const current: GameManifest = JSON.parse(readFileSync(file, 'utf8'))
-    const before: string = JSON.stringify(current)
-    const game: GameManifest = JSON.parse(template)
+    const current: object = ProjectScaffolder.manifest.parse(JSON.parse(readFileSync(file, 'utf8')))
+    let next: object = current
+    const fields: PackageFields = ProjectScaffolder.packageFields.parse(current)
     if (!workspace) {
-      current.type = 'module'
-      current.scripts = { ...game.scripts, ...current.scripts }
-      current.devDependencies = { ...game.devDependencies, ...current.devDependencies }
+      const game: PackageFields = ProjectScaffolder.packageFields.parse(JSON.parse(template))
+      fields.scripts = ProjectScaffolder.mergeFields(game.scripts, fields.scripts)
+      fields.devDependencies = ProjectScaffolder.mergeFields(
+        game.devDependencies,
+        fields.devDependencies,
+      )
+      next = { ...current, type: 'module' }
     }
-    if (current.scripts?.['sync-sdk'] === 'maker-ts sync-sdk') delete current.scripts['sync-sdk']
-    for (const dependencies of [current.dependencies, current.devDependencies]) {
-      if (dependencies === undefined) continue
-      delete dependencies['@taptap/maker-mcp']
+    if (fields.scripts.isSome()) {
+      const scripts: Map<string, string> = fields.scripts.value
+      if (
+        Option.fromUndefined(scripts.get('sync-sdk')).mapOr(
+          false,
+          (value: string): boolean => value === 'maker-ts sync-sdk',
+        )
+      ) {
+        scripts.delete('sync-sdk')
+      }
+      next = { ...next, scripts: Dict.fromEntries(scripts) }
     }
-    if (before === JSON.stringify(current)) return
-    writeFileSync(file, JSON.stringify(current, null, 2) + '\n')
+    for (const [name, items] of new Map<string, Option<Map<string, string>>>([
+      ['dependencies', fields.dependencies],
+      ['devDependencies', fields.devDependencies],
+    ])) {
+      if (items.isNone()) continue
+      items.value.delete('@taptap/maker-mcp')
+      next = { ...next, ...Dict.fromEntries([[name, Dict.fromEntries(items.value)]]) }
+    }
+    if (JSON.stringify(next) !== JSON.stringify(current))
+      writeFileSync(file, JSON.stringify(next, null, 2) + '\n')
   }
 
+  private static mergeFields(
+    defaults: Option<Map<string, string>>,
+    current: Option<Map<string, string>>,
+  ): Option<Map<string, string>> {
+    if (defaults.isNone()) return current
+    const merged: Map<string, string> = new Map(defaults.value)
+    if (current.isSome()) for (const [key, value] of current.value) merged.set(key, value)
+    return Option.Some(merged)
+  }
+
+  /**
+   * @need implementation: impl-maker-takeover
+   */
   public static migrateSdk(root: string): void {
     for (const name of ['tsconfig.json', 'tsconfig.node.json']) {
       const file: string = resolve(root, name)
       if (!existsSync(file)) continue
-      const read = ts.readConfigFile(file, (path: string): string => readFileSync(path, 'utf8'))
-      const config: SdkProject = read.config
-      const options: SdkCompilerOptions = config.compilerOptions ?? {}
-      const types: readonly string[] = options.types ?? []
-      const includes: readonly string[] = config.include ?? []
-      if (types.includes('maker-ts') && !includes.includes('.maker/sdk/**/*.ts')) continue
-      config.compilerOptions = { ...options, types: [...new Set([...types, 'maker-ts'])] }
-      if (includes.includes('.maker/sdk/**/*.ts'))
-        config.include = includes.filter((path: string): boolean => path !== '.maker/sdk/**/*.ts')
-      writeFileSync(file, JSON.stringify(config, null, 2) + '\n')
+      const config: SdkProject = ProjectScaffolder.sdkFields.parse(
+        ts.readConfigFile(file, (path: string): string => readFileSync(path, 'utf8')).config,
+      )
+      const types: readonly string[] = config.compilerOptions.types
+      const legacy: string = '.maker/sdk/**/*.ts'
+      const includes: Option<readonly string[]> = config.include
+      if (
+        types.includes('maker-ts') &&
+        !includes.mapOr(false, (paths: readonly string[]): boolean => paths.includes(legacy))
+      )
+        continue
+      const options: SdkCompilerOptions = {
+        ...config.compilerOptions,
+        types: [...new Set([...types, 'maker-ts'])],
+      }
+      const { include, ...project }: SdkProject = config
+      const next: object = {
+        ...project,
+        compilerOptions: options,
+        ...(include.isSome()
+          ? { include: include.value.filter((path: string): boolean => path !== legacy) }
+          : {}),
+      }
+      writeFileSync(file, JSON.stringify(next, null, 2) + '\n')
     }
     for (const path of [
       '.maker/sdk',
@@ -206,7 +271,8 @@ export class ProjectScaffolder {
     if (current !== next) writeFileSync(file, next)
   }
 
-  private static stripBlock(text: string, open: string, close: string): string {
+  private static stripBlock(input: string, open: string, close: string): string {
+    let text: string = input
     let begin: number = text.indexOf(open)
     while (begin >= 0) {
       const end: number = text.indexOf(close, begin + open.length)

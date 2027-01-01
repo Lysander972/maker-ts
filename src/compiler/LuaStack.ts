@@ -1,7 +1,8 @@
 import { Dict, Option } from 'static-oop-for-aot'
-import { SourceMap, type SourceMapPayload } from 'node:module'
+import { SourceMap, type SourceMapPayload, type SourceMapping } from 'node:module'
 import { basename, dirname, relative, resolve } from 'node:path'
 import ts from 'typescript'
+import { z } from 'zod'
 import * as lua from 'typescript-to-lua'
 import { LuaProject } from './LuaProject.ts'
 
@@ -9,7 +10,16 @@ import { LuaProject } from './LuaProject.ts'
  * @need implementation: impl-lua-stack
  */
 export class LuaStack {
-  public static readonly module = '__maker_stack'
+  public static readonly module: string = '__maker_stack'
+  private static readonly sourceMap: z.ZodType<Omit<SourceMapPayload, 'sourcesContent'>> =
+    z.looseObject({
+      version: z.number(),
+      file: z.string(),
+      sourceRoot: z.string(),
+      sources: z.array(z.string()),
+      names: z.array(z.string()),
+      mappings: z.string(),
+    })
   private readonly root: string
   public readonly path: string
 
@@ -64,7 +74,9 @@ export class LuaStack {
     const value: lua.Expression = context.superTransformExpression(node)
     if (!lua.isCallExpression(value) && !lua.isMethodCallExpression(value)) return value
     const declaration: Option<NonNullable<ts.Signature['declaration']>> = Option.fromUndefined(
-      context.checker.getResolvedSignature(node)?.declaration,
+      context.checker.getResolvedSignature(node),
+    ).flatMap((signature: ts.Signature): Option<NonNullable<ts.Signature['declaration']>> =>
+      Option.fromUndefined(signature.declaration),
     )
     if (declaration.isNone() || !this.boundary(declaration.value, node, context.checker))
       return value
@@ -98,19 +110,10 @@ export class LuaStack {
     checker: ts.TypeChecker,
   ): lua.Expression {
     if (type.getCallSignatures().length > 0) return this.guard(value)
-    if (!(type.flags & ts.TypeFlags.Object)) return value
+    if ((type.flags & ts.TypeFlags.Object) === 0) return value
     const names: string[] = []
     for (const field of type.getProperties()) {
-      // Omit 会把继承的方法标为属性。按声明排除引擎方法，避免将原生实例复制成回调表。
-      if (field.declarations?.some(ts.isMethodSignature)) continue
-      if (
-        !(field.flags & ts.SymbolFlags.Property) &&
-        !field.declarations?.some(
-          (declaration: ts.Declaration): boolean =>
-            ts.isMethodDeclaration(declaration) && ts.isObjectLiteralExpression(declaration.parent),
-        )
-      )
-        continue
+      if (!LuaStack.callbackField(field)) continue
       if (
         checker.getTypeOfSymbolAtLocation(field, argument).getNonNullableType().getCallSignatures()
           .length > 0
@@ -134,6 +137,22 @@ export class LuaStack {
       value,
       ...names.map((name: string): lua.StringLiteral => lua.createStringLiteral(name)),
     ])
+  }
+
+  private static callbackField(field: ts.Symbol): boolean {
+    const declarations: Option<readonly ts.Declaration[]> = Option.fromUndefined(
+      field.getDeclarations(),
+    )
+    // Omit 会把继承的方法标为属性。按声明排除引擎方法，避免将原生实例复制成回调表。
+    if (declarations.isSome() && declarations.value.some(ts.isMethodSignature)) return false
+    if ((field.flags & ts.SymbolFlags.Property) !== 0) return true
+    return (
+      declarations.isSome() &&
+      declarations.value.some(
+        (item: ts.Declaration): boolean =>
+          ts.isMethodDeclaration(item) && ts.isObjectLiteralExpression(item.parent),
+      )
+    )
   }
 
   private boundary(
@@ -174,55 +193,68 @@ export class LuaStack {
   public readonly beforeEmit = (
     ...[, , , files]: Parameters<NonNullable<lua.Plugin['beforeEmit']>>
   ): void => {
-    for (const file of files) if (resolve(file.outputPath) !== this.path) this.addMap(file)
+    for (const file of files) {
+      if (resolve(file.outputPath) === this.path) continue
+      const raw: Option<string> = Option.fromUndefined(file.sourceMap)
+      if (raw.isNone()) continue
+      const payload: Omit<SourceMapPayload, 'sourcesContent'> = LuaStack.sourceMap.parse(
+        JSON.parse(raw.value),
+      )
+      // TSTL 输出源码路径，Node 的 SourceMapPayload 还要求提供内嵌源码列表。
+      file.code = this.mappedCode(file, new SourceMap({ sourcesContent: [], ...payload }))
+      payload.mappings = ';' + payload.mappings
+      file.sourceMap = JSON.stringify(payload)
+    }
   }
 
-  private addMap(file: lua.EmitFile): void {
-    const raw: Option<string> = Option.fromUndefined(file.sourceMap)
-    if (raw.isNone()) return
-    const payload: SourceMapPayload = JSON.parse(raw.value)
-    const map: SourceMap = new SourceMap(payload)
+  private mappedCode(file: lua.EmitFile, map: SourceMap): string {
+    const directory: string = dirname(file.outputPath)
     const key: string = relative(dirname(this.path), file.outputPath).replaceAll('\\', '/')
     const entries: string[] = []
     for (const [index, line] of file.code.split('\n').entries()) {
-      let column: number = line.length - line.trimStart().length
-      let entry: ReturnType<SourceMap['findEntry']> = map.findEntry(index, column)
-      while (
-        (!('originalSource' in entry) || entry.generatedLine !== index) &&
-        column < line.length
-      ) {
-        column += 1
-        entry = map.findEntry(index, column)
-      }
-      if (!('originalSource' in entry) || entry.generatedLine !== index) continue
-      const source: string = relative(
-        this.root,
-        resolve(dirname(file.outputPath), entry.originalSource),
-      ).replaceAll('\\', '/')
-      entries.push(
-        '[' +
-          String(index + 2) +
-          ']=' +
-          LuaStack.quote(
-            source + ':' + String(entry.originalLine + 1) + ':' + String(entry.originalColumn + 1),
-          ),
-      )
+      const location: Option<string> = this.lineLocation(map, index, line, directory)
+      if (location.isSome())
+        entries.push('[' + String(index + 2) + ']=' + JSON.stringify(location.value))
     }
-    file.code =
+    return (
       'local ____makerStack = require("' +
       LuaStack.module +
-      '"); ____makerStack.register(' +
-      LuaStack.quote(key) +
+      '").RuntimeStack; ____makerStack.register(' +
+      JSON.stringify(key) +
       ', {' +
       entries.join(',') +
       '}); return ____makerStack.run(function()\n' +
       file.code +
       '\nend)\n'
-    payload.mappings = ';' + payload.mappings
-    file.sourceMap = JSON.stringify(payload)
+    )
   }
 
-  private static quote(text: string): string {
-    return JSON.stringify(text)
+  // findEntry 在没有映射时返回空对象。只接受当前 Lua 行上第一个有原文坐标的条目。
+  private lineLocation(
+    map: SourceMap,
+    index: number,
+    line: string,
+    directory: string,
+  ): Option<string> {
+    for (
+      let column: number = line.length - line.trimStart().length;
+      column <= line.length;
+      column += 1
+    ) {
+      const entry: Partial<SourceMapping> = map.findEntry(index, column)
+      const generated: Option<number> = Option.fromUndefined(entry.generatedLine)
+      if (generated.isNone() || generated.value !== index) continue
+      const source: Option<string> = Option.fromUndefined(entry.originalSource)
+      const row: Option<number> = Option.fromUndefined(entry.originalLine)
+      const offset: Option<number> = Option.fromUndefined(entry.originalColumn)
+      if (source.isSome() && row.isSome() && offset.isSome()) {
+        const path: string = relative(this.root, resolve(directory, source.value)).replaceAll(
+          '\\',
+          '/',
+        )
+        return Option.Some(path + ':' + String(row.value + 1) + ':' + String(offset.value + 1))
+      }
+    }
+    return Option.None()
   }
 }

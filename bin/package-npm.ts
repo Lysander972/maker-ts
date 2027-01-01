@@ -41,6 +41,7 @@ const data = [
   'GLOSSARY.toml',
   'src/compiler/AssetOptions.d.ts',
   'src/compiler/runtime/stack.ts',
+  'src/compiler/runtime/lua.d.ts',
   'src/sdk/api',
   'src/sdk/raw.d.ts',
   'src/sdk/facade',

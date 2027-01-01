@@ -93,12 +93,13 @@ export class TypeScriptToLuaCompiler {
       ...project.inputs(false),
       ...(project.scenario === '' ? [] : [project.entry]),
     ]
-    GameLibraries.register(project, inputs, this.sdk)
+    const declarations: readonly string[] = GameLibraries.register(project, inputs, this.sdk)
     const host: ts.CompilerHost = project.luaHost(options)
     const checked: TypeCheck = AuthorProject.typeCheck(
       [
         ...new Set([
           ...inputs,
+          ...declarations,
           ...project.inputs(true),
           ...project.virtualSources.keys(),
           ...ts.sys

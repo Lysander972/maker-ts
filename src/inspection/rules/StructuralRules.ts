@@ -128,8 +128,12 @@ export class StructuralRules {
    * @anchor runtime-validation
    * @need implementation: impl-governance-checker
    */
-  public static check(sourceFile: ts.SourceFile, implementation: boolean = true): string[] {
-    const relativePath: string = sourceFile.fileName
+  public static check(
+    sourceFile: ts.SourceFile,
+    checker: ts.TypeChecker,
+    relativePath: string,
+    implementation: boolean,
+  ): string[] {
     const root: SgNode = parse(
       relativePath.endsWith('.tsx') ? Lang.Tsx : Lang.TypeScript,
       sourceFile.text,
@@ -192,9 +196,14 @@ export class StructuralRules {
       sourceFile,
       StaticExemptionTag.Passthrough,
     )
-    violations.push(...StructuralRules.regexViolationsFromRoot(sourceFile, root))
+    violations.push(...StructuralRules.regexViolationsFromRoot(sourceFile, root, relativePath))
     violations.push(
-      ...StructuralRules.semanticViolations(sourceFile, relativePath, passthroughExemptRanges),
+      ...StructuralRules.semanticViolations(
+        sourceFile,
+        relativePath,
+        passthroughExemptRanges,
+        checker,
+      ),
     )
     return violations
   }
@@ -207,10 +216,14 @@ export class StructuralRules {
       sourceFile.fileName.endsWith('.tsx') ? Lang.Tsx : Lang.TypeScript,
       sourceFile.text,
     ).root()
-    return StructuralRules.regexViolationsFromRoot(sourceFile, root)
+    return StructuralRules.regexViolationsFromRoot(sourceFile, root, sourceFile.fileName)
   }
 
-  private static regexViolationsFromRoot(sourceFile: ts.SourceFile, root: SgNode): string[] {
+  private static regexViolationsFromRoot(
+    sourceFile: ts.SourceFile,
+    root: SgNode,
+    relativePath: string,
+  ): string[] {
     const formatExemptRanges: readonly ReviewRange[] = StructuralRules.exemptRanges(
       sourceFile,
       StaticExemptionTag.Format,
@@ -227,7 +240,7 @@ export class StructuralRules {
           continue
         }
         violations.push(
-          sourceFile.fileName +
+          relativePath +
             ':' +
             String(node.range().start.line + 1) +
             ':' +
@@ -245,6 +258,7 @@ export class StructuralRules {
     sourceFile: ts.SourceFile,
     relativePath: string,
     passthroughExemptRanges: readonly ReviewRange[],
+    checker: ts.TypeChecker,
   ): string[] {
     const contractMembers: Set<string> = new Set<string>()
     const methods: ts.MethodDeclaration[] = []
@@ -320,7 +334,7 @@ export class StructuralRules {
         .mapOr(
           false,
           (expression: ts.Expression): boolean =>
-            StructuralRules.isPassthroughForward(expression, method) &&
+            StructuralRules.isPassthroughForward(expression, method, checker) &&
             !passthroughExemptRanges.some((range: ReviewRange): boolean => {
               const start: number = method.getStart(sourceFile, true)
               return start >= range.start && start < range.end
@@ -340,6 +354,7 @@ export class StructuralRules {
   private static isPassthroughForward(
     expression: ts.Expression,
     method: ts.MethodDeclaration,
+    checker: ts.TypeChecker,
   ): boolean {
     let call: ts.Expression = expression
     while (ts.isAwaitExpression(call) || ts.isParenthesizedExpression(call)) {
@@ -364,7 +379,29 @@ export class StructuralRules {
       call.arguments.every(
         (argument: ts.Expression): boolean =>
           ts.isIdentifier(argument) && parameterNames.has(argument.text),
-      )
+      ) &&
+      !StructuralRules.nativeVoidCall(call, checker)
+    )
+  }
+
+  /**
+   * Lua 的无返回方法由第二层绑定接收者，游戏代码只能调用公开封装。
+   * @need implementation: impl-sdk-option-boundary
+   */
+  private static nativeVoidCall(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
+    const signature: Option<ts.Signature> = Option.fromUndefined(checker.getResolvedSignature(call))
+    if (signature.isNone() || (signature.value.getReturnType().flags & ts.TypeFlags.Void) === 0)
+      return false
+    const declaration: Option<ts.Declaration> = Option.fromUndefined(signature.value.declaration)
+    if (declaration.isNone() || !declaration.value.getSourceFile().isDeclarationFile) return false
+    const module: Option<ts.Node> = Option.fromUndefined(
+      ts.findAncestor(declaration.value, ts.isModuleDeclaration),
+    )
+    return (
+      module.isSome() &&
+      ts.isModuleDeclaration(module.value) &&
+      ts.isStringLiteral(module.value.name) &&
+      module.value.name.text === 'maker/internal'
     )
   }
 

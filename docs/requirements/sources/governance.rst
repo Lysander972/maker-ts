@@ -239,9 +239,9 @@
 
    局部解构与参数解构按路径绑定对应位置和剩余元素。返回值分析复用调用时的条件与实参，分开处理默认表达式求值和调用已保存函数。
 
-   CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具仓库自检显式传入 rules=all，实现文件包括 `src/`、`bin/` 与 `templates/game/.maker/`。StyleInspection 用 ESLint 原生配置发现选择检查工程根目录的 flat config，嵌套的模板配置只在该模板作为检查工程时生效。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。Node 加载 TypeScript 源码入口时使用官方 `--import tsx`，入口静态导入具名类。`templates/game/.maker/test.ts` 在 tsx 已注册后配置编译缓存。入口文件通过 staticOop 官方 `topLevelExceptions` 允许顶层调用具名类静态方法。游戏模板在 eslint.config.ts 中提供推荐预设，使用者直接编辑 ESLint 配置。冗余可空字段检查识别 static-oop-for-aot 转发的 Option。SDK 返回契约异常继承 static-oop-for-aot 的 UncheckedException。受检异常以同一包的 CheckedException 为根类，使用官方 JSDoc ``@throws {异常类}`` 声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。按 req-sdk-option-boundary 排除 SDK 第一层生成物的静态 OOP 和 strictTypeChecked 预设检查，保留基础 ESLint 规则和 TypeScript 编译检查。手写第二层 src/sdk/facade/ 整目录排除静态 OOP 规则，保留基础 ESLint 规则、strictTypeChecked 与 TypeScript 编译检查。生成器继续启用完整预设。公开导出的类型约束由 SDK 架构测试核对。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
+   CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具仓库自检显式传入 rules=all，实现文件包括 `src/`、`bin/` 与 `templates/game/.maker/`。StyleInspection 用 ESLint 原生配置发现选择检查工程根目录的 flat config，嵌套的模板配置只在该模板作为检查工程时生效。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。Node 加载 TypeScript 源码入口时使用官方 `--import tsx`，入口静态导入具名类。`templates/game/.maker/test.ts` 在 tsx 已注册后配置编译缓存。入口文件通过 staticOop 官方 `topLevelExceptions` 允许顶层调用具名类静态方法。游戏模板在 eslint.config.ts 中提供推荐预设，使用者直接编辑 ESLint 配置。冗余可空字段检查识别 static-oop-for-aot 转发的 Option。SDK 返回契约异常继承 static-oop-for-aot 的 UncheckedException。受检异常以同一包的 CheckedException 为根类，使用官方 JSDoc ``@throws {异常类}`` 声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。按 req-sdk-option-boundary 排除 SDK 第一层生成物和 tsc 输出的公开声明的静态 OOP 和 strictTypeChecked 预设检查，保留基础 ESLint 规则和 TypeScript 编译检查。手写第二层 src/sdk/facade/ 整目录排除静态 OOP 规则，保留基础 ESLint 规则、strictTypeChecked 与 TypeScript 编译检查。生成器继续启用完整预设。公开导出的类型约束由 SDK 架构测试核对。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
-   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，模板通过 package-lock.json 锁定同一版本。游戏可独立更新或移除规则包开发依赖。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 eslint.config.ts 的 staticOop 配置中按整包登记 maker 和 maker-ts，覆盖整个 SDK 及新增模块，不逐项枚举模块或成员。同时按整包登记 static-oop-for-aot 及 Node.js 声明。源码检查将该配置交给上游完整预设。工具仓库在自身 ESLint 配置中登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。
+   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，模板通过 package-lock.json 锁定同一版本。游戏可独立更新或移除规则包开发依赖。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 eslint.config.ts 的 staticOop 配置中按整包登记 maker 和 maker-ts，覆盖整个 SDK 及新增模块，不逐项枚举模块或成员。同时按整包登记 static-oop-for-aot 及 Node.js 声明，按成员登记重导出的 Option.value 和 Dict.values 的实际声明来源。源码检查将该配置交给上游完整预设。工具仓库在自身 ESLint 配置中登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。按 TypeScript 解析出的声明来源登记 Option、Dict、Result 的重导出成员，工具仍从 static-oop-for-aot 导入。
 
 .. design:: 实例成员识别与游戏对象边界
    :id: design-oop-diagnostics
@@ -319,7 +319,7 @@
 
    `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。用联合类型收窄前后的 typeof 比较验证 0.9.0 只报告收窄后多余的比较。名义类用例核对构造器参数属性的提醒，以及仅含该语法糖的类仍缺少名义屏障。隐式构造器与指向隐式基类的 ``super()`` 不使检查中断。游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
 
-   比较 Maker MCP 自有适配代码和工具实现的实际 ESLint 配置，确认两者启用相同的完整规则。核对工具、模板 TS 和 TSX 文件均不启用 @typescript-eslint/no-extraneous-class。
+   用无返回值的 SDK 原生方法、同名本地方法和有返回值的方法核对 MK030。用工具仓库的 ESLint 配置检查重导出成员和未登记的库成员，确认白名单按成员生效。比较 Maker MCP 自有适配代码和工具实现的实际 ESLint 配置，确认两者启用相同的完整规则。核对工具、模板 TS 和 TSX 文件均不启用 @typescript-eslint/no-extraneous-class。
 
 .. verification:: 提交钩子不运行需求审计
    :id: test-audit-not-commit-gate

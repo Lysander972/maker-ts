@@ -207,6 +207,73 @@ export class Game {
 /**
  * @need verification: ver-lua-runtime-stack
  */
+test('运行时壳保留回调身份、重入、多返回空位和原始处理器表', async (t) => {
+  const root = AuthorWorkspace.create(t, 'stack-callback-')
+  AuthorWorkspace.configuration(root)
+  AuthorWorkspace.sdkConfiguration(root)
+  mkdirSync(join(root, 'src'))
+  writeFileSync(
+    join(root, 'src/main.ts'),
+    `
+type Results=[number,undefined,boolean,undefined]&{readonly __tstlMultiReturn:true}
+type Callback=(this:void,n:number)=>Results
+interface Handlers { callback:Callback; label:string }
+interface Stack {
+ guard(this:void,callback:Callback):Callback
+ handlers(this:void,input:Handlers,...names:string[]):Handlers
+ values(this:void,...args:[number,undefined,boolean,undefined]):Results
+ run(this:void,callback:Callback,n:number):Results
+}
+declare const _G:{
+ require(this:void,name:string):{RuntimeStack:Stack}
+ coroutine:{wrap(this:void,fn:Callback):Callback}
+ table:{pack(this:void,...items:unknown[]):{n:number;1:number;2:undefined;3:boolean;4:undefined}}
+ log:{Write(level:number,message:string):void}
+ LOG_INFO:number
+ SubscribeToEvent(this:void,name:string,callback:(this:void)=>void):void
+}
+export class Game {
+ static start():void{
+   const stack=_G.require('__maker_stack').RuntimeStack
+   const original:Callback=(n)=>stack.values(n,undefined,false,undefined)
+   const guarded=stack.guard(original)
+   if(guarded===original||stack.guard(original)!==guarded||stack.guard(guarded)!==guarded)throw new Error('callback identity')
+   const input={callback:original,label:'keep'}
+   const handlers=stack.handlers(input,'callback','missing')
+   if(handlers===input||handlers.callback!==guarded||input.callback!==original||handlers.label!=='keep')throw new Error('handler copy')
+   const nested:Callback=(n)=>stack.run(handlers.callback,n)
+   const run=_G.coroutine.wrap(stack.guard(nested))
+   const output=_G.table.pack(...run(42))
+   if(output.n!==4||output[1]!==42||output[2]!==undefined||output[3]!==false||output[4]!==undefined)throw new Error('return slots')
+   _G.SubscribeToEvent('Update',()=>{_G.log.Write(_G.LOG_INFO,'PASS_stack_callback')})
+ }
+}
+`,
+  )
+  const build = new BuildCommand(compiler, root)
+  assert.equal(await build.run(['build']), 0)
+  AuthorWorkspace.assertCompiled(root, true, compiler)
+  const result = spawnSync(
+    process.execPath,
+    [
+      resolve('bin/maker-ts.ts'),
+      'verify',
+      '--built',
+      '--json',
+      '--frames',
+      '30',
+      '--expect',
+      'PASS_stack_callback',
+    ],
+    { cwd: root, encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.equal(JSON.parse(result.stdout).ok, true, result.stdout)
+})
+
+/**
+ * @need verification: ver-lua-runtime-stack
+ */
 test('Maker Runtime reports game exceptions with TypeScript frames', async (t) => {
   const root = AuthorWorkspace.create(t, 'runtime-stack-')
   AuthorWorkspace.configuration(root)

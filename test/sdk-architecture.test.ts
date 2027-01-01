@@ -503,9 +503,9 @@ export class Boundary{
  * @need verification: ver-sdk-option-boundary
  * @need verification: ver-sdk-return-contract
  */
-test('SDK 第一层生成物和手写第二层排除静态 OOP，生成器继续受检', async () => {
+test('SDK 生成声明和手写第二层排除静态 OOP，生成器继续受检', async () => {
   const eslint = new ESLint({ cwd: resolve('.') })
-  const outputs = ['facts', 'api', 'ui'].flatMap((dir) =>
+  const outputs = ['facts', 'api', 'ui', 'public'].flatMap((dir) =>
     readdirSync('src/sdk/' + dir).map((name) => dir + '/' + name),
   )
   const facade = readdirSync('src/sdk/facade').map((name) => 'facade/' + name)

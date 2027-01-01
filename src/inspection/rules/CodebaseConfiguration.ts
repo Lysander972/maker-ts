@@ -35,11 +35,12 @@ export class CodebaseConfiguration {
       externalInputTag: StaticExemptionTag.ExternalInput,
       modulePathTag: StaticExemptionTag.ModulePath,
     }
-    // 第一层忠实映射 Lua，保留编译检查，排除针对手写实现的规则预设。
+    // Lua 声明生成器和 tsc 的输出保留编译检查，排除针对手写实现的规则预设。
     const generatedSdk: string[] = [
       'src/sdk/facts/**/*.ts',
       'src/sdk/maker-facts.ts',
       'src/sdk/api/**/*.d.ts',
+      'src/sdk/public/**/*.d.ts',
       'src/sdk/raw.d.ts',
       'src/sdk/maker-operators.d.ts',
       'src/sdk/ui/**/*.d.ts',

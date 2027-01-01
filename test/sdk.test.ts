@@ -1967,6 +1967,64 @@ test('Maker UI declarations type-check nested static TSX authoring and recursive
 /**
  * @need verification: ver-maker-takeover
  */
+test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复执行不改写', (t) => {
+  const root = AuthorWorkspace.create(t, 'sdk-migrate-')
+  const file = join(root, 'package.json')
+  const template = files.get('package.json')!
+  const old = '@taptap/maker-mcp'
+  const custom = { nested: [false, null, 0] }
+  writeFileSync(
+    file,
+    JSON.stringify({
+      scripts: { build: 'custom', 'sync-sdk': 'mine' },
+      dependencies: { [old]: '1', keep: '2' },
+      devDependencies: { [old]: '1', typescript: 'local' },
+      custom,
+    }),
+  )
+  ProjectScaffolder.migratePackage(file, template, false)
+  const updated = JSON.parse(readFileSync(file, 'utf8'))
+  assert.equal(updated.type, 'module')
+  assert.equal(updated.scripts.build, 'custom')
+  assert.equal(updated.scripts['sync-sdk'], 'mine')
+  assert.equal(updated.scripts.check, 'maker-ts check')
+  assert.deepEqual(updated.dependencies, { keep: '2' })
+  assert.equal(updated.devDependencies.typescript, 'local')
+  assert.ok(!(old in updated.devDependencies))
+  assert.deepEqual(updated.custom, custom)
+  const existing = JSON.stringify({ name: 'game', custom })
+  writeFileSync(file, existing)
+  ProjectScaffolder.migratePackage(file, template, true)
+  assert.equal(readFileSync(file, 'utf8'), existing)
+  writeFileSync(file, JSON.stringify({ scripts: { 'sync-sdk': 'maker-ts sync-sdk' }, custom }))
+  ProjectScaffolder.migratePackage(file, template, true)
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { scripts: {}, custom })
+  const game = join(root, 'tsconfig.json')
+  const node = join(root, 'tsconfig.node.json')
+  writeFileSync(
+    game,
+    '{ // user config\n "compilerOptions":{"types":["node"],"strict":true},"include":["src",".maker/sdk/**/*.ts"],"extends":"./base.json"}',
+  )
+  writeFileSync(node, '{"exclude":["out"]}')
+  ProjectScaffolder.migrateSdk(root)
+  assert.deepEqual(JSON.parse(readFileSync(game, 'utf8')), {
+    compilerOptions: { types: ['node', 'maker-ts'], strict: true },
+    include: ['src'],
+    extends: './base.json',
+  })
+  assert.deepEqual(JSON.parse(readFileSync(node, 'utf8')), {
+    compilerOptions: { types: ['maker-ts'] },
+    exclude: ['out'],
+  })
+  const unchanged = '// keep formatting\n' + readFileSync(game, 'utf8')
+  writeFileSync(game, unchanged)
+  ProjectScaffolder.migrateSdk(root)
+  assert.equal(readFileSync(game, 'utf8'), unchanged)
+})
+
+/**
+ * @need verification: ver-maker-takeover
+ */
 test('init reuses original bindings and cleans local and hosted workspaces', async (t) => {
   const original = process.cwd()
   for (const cloud of [false, true]) {

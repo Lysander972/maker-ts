@@ -64,7 +64,7 @@ export class StyleInspection {
     )
   }
 
-  public async inspect(source: ts.SourceFile): Promise<void> {
+  public async inspect(source: ts.SourceFile, checker: ts.TypeChecker): Promise<void> {
     const file: string = this.results.path(source.fileName)
     const implementation: boolean = StyleInspection.isImplementation(file)
     const syntax: ts.SourceFile = ts.createSourceFile(
@@ -74,7 +74,7 @@ export class StyleInspection {
       true,
     )
     const issues: string[] = [
-      ...StructuralRules.check(syntax, implementation),
+      ...StructuralRules.check(source, checker, file, implementation),
       ...(!implementation && !StyleInspection.isTest(file)
         ? StructuralRules.regexViolations(syntax)
         : []),
