@@ -1083,7 +1083,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-maker-workspace-commands, dsn-maker-cli-ci-workflow-1, dsn-lua-source-map, interpretation-cli-linux-runtime
 
-   将引擎状态和安装操作按游戏根目录调度。Web 安装复用本机原生引擎的资源。缺少原生引擎时，从校验过的官方发行包只提取 Autoload 资源，从 Web 引擎资源清单取得字体。内存验收只读 Web 引擎和资源。
+   将引擎状态和安装操作按游戏根目录调度。Web 安装复用本机原生引擎的资源。缺少原生引擎时，从校验过的官方发行包只提取 Autoload 资源，从 Web 引擎资源清单按路径选择 MiSans-Regular.ttf，只校验该字体的下载元数据与大小。发行版本查询允许 30 秒，并保留调用方取消信号。内存验收只读 Web 引擎和资源。
 
    内存验收选择 Web，图形预览选择桌面，交互启动与刷新使用指定目标或当前会话目标。显式运行时路径保留优先级。安装走同一官方 install 操作，失败时返回安装错误。补装警告走标准错误流或工作台输出，保留 JSON 结果。
 

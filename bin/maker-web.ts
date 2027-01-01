@@ -24,8 +24,10 @@ interface DownloadOptions {
   signal: AbortSignal
   expectedSize: number
 }
-interface FontAsset {
+interface ResourceEntry {
   fs_path: string
+}
+interface FontAsset extends ResourceEntry {
   size: number
   uuid: string
   hash: string
@@ -38,7 +40,7 @@ interface StableResourceManifest {
 }
 
 interface EngineResourceManifest {
-  readonly files: readonly FontAsset[]
+  readonly files: readonly ResourceEntry[]
 }
 
 export class ValidationResources {
@@ -110,16 +112,17 @@ export class ValidationResources {
         signal,
         ValidationResources.engineManifest,
       )
-      const font: Option<FontAsset> = Option.fromUndefined(
+      const entry: Option<ResourceEntry> = Option.fromUndefined(
         manifest.files.find(
-          (file: FontAsset): boolean => file.fs_path === 'Fonts/MiSans-Regular.ttf',
+          (file: ResourceEntry): boolean => file.fs_path === 'Fonts/MiSans-Regular.ttf',
         ),
       )
-      if (font.isNone()) throw new WebResourceError('Web 引擎清单缺少 MiSans-Regular.ttf')
-      const url: URL = new URL('assets/' + assetName(font.get()), cdn)
+      if (entry.isNone()) throw new WebResourceError('Web 引擎清单缺少 MiSans-Regular.ttf')
+      const font: FontAsset = ValidationResources.fontAsset.parse(entry.value)
+      const url: URL = new URL('assets/' + assetName(font), cdn)
       await download(url.href, join(fonts, 'MiSans-Regular.ttf'), {
         signal,
-        expectedSize: font.get().size,
+        expectedSize: font.size,
       })
       if (existsSync(target)) rmSync(target, { recursive: true })
       renameSync(staging, target)
@@ -140,7 +143,7 @@ export class ValidationResources {
     ext: z.string(),
   })
   private static readonly engineManifest: z.ZodType<EngineResourceManifest> = z.object({
-    files: z.array(ValidationResources.fontAsset),
+    files: z.array(z.looseObject({ fs_path: z.string() })),
   })
 
   private static async resourceManifest<T>(

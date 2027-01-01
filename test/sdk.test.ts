@@ -1,3 +1,4 @@
+import { ValidationResources } from '../bin/maker-web.ts'
 import { MakerInitializer } from '../bin/maker/initialize.ts'
 import { staticOop } from 'static-oop-for-aot'
 import { ESLint, Linter } from 'eslint'
@@ -1175,6 +1176,43 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
   )
   // eslint-disable-next-line maker-test-regex/usage -- 校验错误消息后紧跟带缩进的首个堆栈帧。
   assert.match(stderr.pop()!, /^Error: message: 输入有误\n\s+at /)
+})
+
+/**
+ * @need verification: verification-maker-workspace-commands
+ * @need verification: verification-case-run
+ */
+test('Web 安装只校验目标字体的下载字段，拒绝缺少大小的目标', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'maker-font-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const font = { fs_path: 'Fonts/MiSans-Regular.ttf', uuid: 'a', hash: 'b', ext: '.ttf' }
+  const files = [{ fs_path: 'Shaders/BLGL/varying_cs.def.sc' }, font]
+  t.mock.method(globalThis, 'fetch', async (url: URL) =>
+    Response.json(
+      url.pathname.endsWith('/stable.json') ? { version: '1', client: 'c' } : { files },
+    ),
+  )
+  const install = () =>
+    ValidationResources.installValidationResources(
+      root,
+      new AbortController().signal,
+      'https://example.org/engine',
+      async (url, path, options) => {
+        assert.equal(url, 'https://example.org/engine-res/assets/a-b.ttf')
+        assert.equal(options.expectedSize, 3)
+        writeFileSync(path, 'abc')
+      },
+      (file) => file.uuid + '-' + file.hash + file.ext,
+      async (dir) => {
+        mkdirSync(join(dir, 'Autoload'))
+        for (const name of ['CoreData.pak', 'Data.pak', 'Res.pak'])
+          writeFileSync(join(dir, 'Autoload', name), '')
+      },
+    )
+  await assert.rejects(install(), (error: Error) => error.message.includes('size'))
+  Object.assign(font, { size: 3 })
+  await install()
+  assert.deepEqual(ValidationResources.missingValidationResources(join(root, 'validation')), [])
 })
 
 /**

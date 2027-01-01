@@ -157,6 +157,12 @@ class MakerBuild {
         'if(!platform)return;',
         'async function fetchRuntimeRelease(signal,platform=process.platform==="darwin"?"macos":process.platform==="win32"?"windows":void 0){',
       ],
+      // 跨区查询发行清单时 CI 超过上游的 5 秒限制，保留原有取消和摘要检查。
+      [
+        'let timeout=setTimeout(abort,5e3);try{let response=await fetch(CDN+',
+        '"/"+platform+"/latest.json"',
+        'let timeout=setTimeout(abort,3e4);try{let response=await fetch(CDN+',
+      ],
       // 已编译产物直接交给引擎，移除独立生成器、预览准备脚本及其调用入口。
       [
         ',PREVIEW_BUILDER_DIGEST="',
