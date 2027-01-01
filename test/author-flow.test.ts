@@ -1,4 +1,4 @@
-import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '../src/infrastructure/environment.ts'
 import { createHash } from 'node:crypto'
 import { dirname, basename } from 'node:path'
 import { spawn, execFileSync, execFile } from 'node:child_process'

@@ -28,8 +28,9 @@ import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
 import { MakerProject } from '../src/application/maker/project.ts'
 import { MakerAdapter, type MakerLibraryExports } from '../src/infrastructure/maker/library.ts'
 const makerLibrary = MakerAdapter.load
+import initialization from '../docs/requirements/sources/initialization.json' with { type: 'json' }
 import { AuthorWorkspace } from './author-workspace.ts'
-import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '../src/infrastructure/environment.ts'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
@@ -57,13 +58,13 @@ const files = new ProjectScaffolder().create()
 /**
  * @need verification: verification-scaffold-complete
  */
-test('脚手架和内置 Maker 服务禁止向游戏根目录写入 .maker 或 examples', () => {
+test('脚手架和内置 Maker 服务禁止向游戏根目录写入 .maker、config 或 examples', () => {
   const embedded = SdkSource.read('src/infrastructure/maker/maker.bundle')
   for (const path of ['".maker"', '".maker/', '"examples/', '".maker\\\\']) {
     assert.equal(embedded.includes(path), false, path)
   }
   for (const path of files.keys()) {
-    assert.ok(!['.maker', 'examples'].includes(path.split('/')[0]!.toLowerCase()), path)
+    assert.ok(!['.maker', 'config', 'examples'].includes(path.split('/')[0]!.toLowerCase()), path)
   }
 })
 
@@ -92,92 +93,23 @@ test('提交钩子直接使用当前工作区的检查入口', () => {
  */
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   assert.ok(!files.has('docs/maker-api.md'))
-  assert.equal(existsSync('templates/game/.maker/examples'), false)
+  assert.equal(existsSync('templates/game/.maker'), false)
   assert.equal(existsSync('test/fixtures/store'), false)
   assert.equal(
     [...files.keys()].some((file) => file.startsWith('examples/')),
     false,
   )
-  const templates = [
-    '.project/project.json',
-    '.project/settings.json',
-    '.project/i18n.json',
-    '.project/resources.json',
-    'config/assets.ts',
-    'src/main.ts',
-    'test/main.test.ts',
-    'test/project.test.ts',
-    'docs/requirements/index.rst',
-    'docs/requirements/sources/game.rst',
-    'docs/architecture/model.c4',
-    'docs/requirements/ubproject.toml',
-    'AGENTS.md',
-    '.agents/skills/LICENSE',
-    '.agents/skills/README.md',
-    '.agents/skills/lua-ui-to-json/LICENSE',
-    '.agents/skills/lua-ui-to-json/SKILL.md',
-    '.agents/skills/lua-ui-to-json/references/conversion.md',
-    '.agents/skills/lua-ui-to-json/references/diagnostics.md',
-    '.agents/skills/lua-ui-to-json/references/nanovg.md',
-    '.agents/skills/maker-game-change/SKILL.md',
-    '.agents/skills/maker-hd2d-scene-workflow/SKILL.md',
-    '.agents/skills/maker-project-check/SKILL.md',
-    '.agents/skills/maker-scene-furniture-workflow/SKILL.md',
-    '.agents/skills/maker-scene-furniture-workflow/assets/royal-room-recipe.json',
-    '.agents/skills/maker-scene-furniture-workflow/references/game-integration.md',
-    '.agents/skills/maker-scene-furniture-workflow/references/recipe.md',
-    '.agents/skills/maker-sdk-lookup/SKILL.md',
-    '.agents/skills/maker-sprite-stack-workflow/SKILL.md',
-    '.agents/skills/maker-ui-bbox-workflow/SKILL.md',
-    '.agents/skills/maker-ui-workflow/SKILL.md',
-    '.agents/skills/maker-ui-workflow/references/recognition.md',
-    '.agents/skills/maker-ui-workflow/references/layout.md',
-    '.agents/skills/maker-ui-workflow/references/responsive.md',
-    '.agents/skills/maker-ui-workflow/references/workflow.md',
-    '.agents/skills/seedream-ui-workflow/SKILL.md',
-    '.agents/skills/taptap-maker-dev-kit-guide/SKILL.md',
-    '.agents/skills/taptap-maker-local/SKILL.md',
-    '.agents/skills/taptap-maker-local/references/assets.md',
-    '.agents/skills/taptap-maker-local/references/dev-kit.md',
-    '.agents/skills/taptap-maker-local/references/diagnostics.md',
-    '.agents/skills/taptap-maker-local/references/git.md',
-    '.agents/skills/taptap-maker-local/references/initialize.md',
-    '.agents/skills/taptap-maker-local/references/preview-windows.md',
-    '.agents/skills/taptap-maker-local/references/preview.md',
-    '.agents/skills/taptap-maker-local/references/project.md',
-    '.agents/skills/taptap-maker-local/references/ui-motion.md',
-    '.agents/skills/taptap-maker-local/references/validation.md',
-    '.agents/skills/taptap-maker-plugin-lifecycle/SKILL.md',
-    '.agents/skills/taptap-maker-plugin-lifecycle/agents/openai.yaml',
-    '.agents/skills/ui-split/SKILL.md',
-    '.agents/skills/ui-split/scripts/prompts.json',
-    '.agents/skills/update-taptap-mcp/SKILL.md',
-    '.gitignore',
-    '.gitattributes',
-    '.githooks/pre-commit',
-  ]
-  const expected = [
-    '.jscpd.json',
-    'eslint.config.ts',
-    'config/AssetOptions.d.ts',
-    'package.json',
-    'tsconfig.json',
-    'config/tsconfig.json',
-    'test/tsconfig.json',
-    'tsconfig.node.json',
-    'GLOSSARY.toml',
-    ...templates,
-  ]
-  assert.deepEqual([...files.keys()].sort(), expected.sort())
+  const templates = AuthorWorkspace.templates
+  AuthorWorkspace.assertDelivery(files)
   const nodeConfig = JSON.parse(files.get('tsconfig.node.json')!)
   assert.deepEqual(nodeConfig.compilerOptions.types, ['node', 'maker-ts'])
   assert.equal(nodeConfig.compilerOptions.rootDirs, undefined)
-  assert.ok(!nodeConfig.include.includes('.githooks/**/*.ts'))
+  assert.deepEqual(nodeConfig.include, [
+    'test/**/*.ts',
+    '_build/types/**/*.d.ts',
+    'eslint.config.ts',
+  ])
   assert.ok(!files.has('package-lock.json'))
-  assert.equal(
-    files.get('config/AssetOptions.d.ts'),
-    SdkSource.read('src/compiler/AssetOptions.d.ts'),
-  )
   assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
   assert.notEqual(guide, SdkSource.read('AGENTS.md'))
@@ -188,11 +120,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   for (const rule of ['硬性禁止 NIH', '成熟外部依赖', '必须直接复用其公开接口'])
     assert.ok(managed.includes(rule), rule)
   const upstream = 'node_modules/@taptap/maker-mcp/'
-  for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
-    assert.equal(
-      SdkSource.read('templates/game/.maker/vendor/' + name),
-      SdkSource.read(upstream + name),
-    )
+  assert.equal(SdkSource.read('docs/maker-cli-license.txt'), SdkSource.read(upstream + 'LICENSE'))
   assert.equal(files.get('.agents/skills/LICENSE'), SdkSource.read(upstream + 'LICENSE'))
   const { version } = JSON.parse(SdkSource.read(upstream + 'package.json'))
   for (const doc of [guide, files.get('.agents/skills/README.md')!])
@@ -1622,6 +1550,11 @@ test('generated workspace uses the local CLI and selected Maker services', async
       encoding: 'utf8',
       windowsHide: true,
     })
+  AuthorWorkspace.assertInitialization(cwd)
+  const diagnostics = JSON.parse(
+    npm('npm-cli.js', 'run', '--silent', 'check', '--', '--stages', 'all', '--json'),
+  )
+  assert.deepEqual(diagnostics, { files: 4, diagnostics: [] })
   const resolved = JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8')).packages
   const project = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))
   assert.deepEqual(resolved[''].devDependencies, project.devDependencies)
@@ -1677,7 +1610,6 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.ok(Array.isArray(nativeSetting))
   assert.equal(nativeSetting[0], 2)
   npm('npm-cli.js', 'run', 'check:eslint')
-  npm('npm-cli.js', 'run', 'check')
   assert.ok(npm('npm-cli.js', 'test').includes('GAME_ENTRY_TEST'))
   const lockPath = join(cwd, 'package-lock.json')
   const originalLock = readFileSync(lockPath, 'utf8')
@@ -1782,9 +1714,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.equal(manifest.devDependencies['@modelcontextprotocol/sdk'], undefined)
   for (const name of ['project', 'settings', 'resources', 'i18n']) {
     assert.ok(
-      existsSync(
-        join(cwd, 'node_modules/maker-ts/templates/game/.maker/schemas', name + '.schema.json'),
-      ),
+      existsSync(join(cwd, 'node_modules/maker-ts/src/compiler/schemas', name + '.schema.json')),
     )
     assert.ok(existsSync(join(cwd, '.project', name + '.json')))
   }
@@ -2255,6 +2185,7 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
     )
     mkdirSync(join(root, 'assets'))
     writeFileSync(join(root, 'assets/keep.txt'), 'original')
+    const previous = new Set(AuthorWorkspace.inventory(root, ['.git', 'node_modules']))
     const installed: string[] = []
     const init = ProjectCommand.initializer(
       () => ({
@@ -2305,14 +2236,25 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       assert.equal(pkg.devDependencies['@taptap/maker-mcp'], undefined)
       assert.equal(readFileSync(join(root, 'assets/keep.txt'), 'utf8'), 'original')
       assert.deepEqual(ProjectScaffolder.residue(root), cloud ? ['engine-docs'] : [])
+      const allowed = [...AuthorWorkspace.initialized, ...(!cloud ? ['maker.json'] : [])]
+      const added = () =>
+        AuthorWorkspace.inventory(root, ['.git', 'node_modules']).filter(
+          (path) => !previous.has(path),
+        )
+      const initial = added()
+      AuthorWorkspace.assertTree(initial, allowed, initialization.directories, previous)
       rmSync(join(root, 'eslint.config.ts'))
+      rmSync(join(root, '.jscpd.json'))
       writeFileSync(join(root, '.agents/skills/maker-sdk-lookup/SKILL.md'), 'stale')
       const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8')
       assert.ok(guide.includes('User guide') && guide.includes('maker-ts:begin'))
       assert.ok(!guide.includes('Old guide'))
       assert.equal(existsSync(join(root, '.maker')), false)
       assert.equal(await init.run([], true), 0)
-      assert.equal(existsSync(join(root, '.maker')), false)
+      assert.deepEqual(
+        added(),
+        initial.filter((path) => path !== 'eslint.config.ts' && path !== '.jscpd.json'),
+      )
       assert.deepEqual(installed, [root, root])
       assert.equal(existsSync(join(root, 'eslint.config.ts')), false)
       assert.equal(
@@ -2398,7 +2340,7 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
  * @need verification: verification-maker-naming
  * @need verification: verification-scaffold-complete
  */
-test('zero argument init creates one repository, checks game sources and uses the installed SDK', (t) => {
+test('零参数初始化原样通过全阶段诊断，构建和检查复用已安装的 SDK', (t) => {
   const cwd = AuthorWorkspace.create(t, 'sdk-game-')
   const run = (program: string, ...args: string[]) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
@@ -2407,6 +2349,15 @@ test('zero argument init creates one repository, checks game sources and uses th
   assert.equal(existsSync(join(cwd, '.maker')), false)
   assert.equal(run('git', 'config', 'core.hooksPath'), '.githooks')
   assert.equal(existsSync(join(cwd, 'build-artifacts')), false)
+  AuthorWorkspace.assertInitialization(cwd)
+  const report = JSON.parse(
+    run(process.execPath, resolve('src/bootstrap/main.ts'), 'check', '--stages', 'all', '--json'),
+  )
+  assert.deepEqual(report.diagnostics, [])
+  assert.equal(
+    report.files,
+    [...files.keys()].filter((path) => path.endsWith('.ts') && !path.endsWith('.d.ts')).length,
+  )
   const graphOutput = join(cwd, '_build/requirements/local/graph/output')
   mkdirSync(graphOutput, { recursive: true })
   writeFileSync(join(graphOutput, 'needs.json'), '{}')
@@ -2433,12 +2384,12 @@ test('zero argument init creates one repository, checks game sources and uses th
     },
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
-  run(process.execPath, resolve('src/bootstrap/main.ts'), 'check', '--stages', 'eslint')
   assert.equal(existsSync(join(cwd, '_build/types/maker-resources.d.ts')), false)
   assert.equal(existsSync(join(cwd, '_build/types/maker-registry.json')), false)
   AuthorWorkspace.assertWorkspace(cwd)
   run(process.execPath, resolve('src/bootstrap/main.ts'), 'build')
   AuthorWorkspace.assertCompiled(cwd)
+  assert.equal(existsSync(join(cwd, 'config')), false)
   luaparse.parse(SdkSource.read(join(cwd, 'scripts/main.lua')), {
     luaVersion: '5.3',
   })

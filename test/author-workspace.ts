@@ -12,8 +12,9 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import initialization from '../docs/requirements/sources/initialization.json' with { type: 'json' }
 import { MakerPackage } from '../src/workspace/MakerPackage.ts'
 import { GameConfiguration } from '../src/workspace/GameConfiguration.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
@@ -28,6 +29,71 @@ import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler
  * @need verification: verification-author-flow
  */
 export class AuthorWorkspace {
+  /**
+   * @need verification: verification-scaffold-complete
+   */
+  public static readonly templates = [
+    ...Object.values(initialization.templates).flat(),
+    ...Object.entries(initialization.skills).flatMap(([name, files]) =>
+      files.map((file) => posix.join('.agents/skills', name, file)),
+    ),
+  ].sort()
+  public static readonly initialized = [
+    ...AuthorWorkspace.templates,
+    ...Object.values(initialization.generated).flat(),
+  ].sort()
+  public static assertDelivery(files: ReadonlyMap<string, string>): void {
+    assert.deepEqual([...files.keys()].sort(), AuthorWorkspace.initialized)
+    assert.deepEqual(JSON.parse(files.get('package.json')!).scripts, initialization.scripts)
+    assert.equal(files.get('.githooks/pre-commit'), initialization.hook)
+  }
+
+  public static inventory(root: string, excluded: readonly string[]): string[] {
+    const entries: string[] = []
+    const directories = ['']
+    for (const directory of directories) {
+      for (const entry of readdirSync(join(root, directory), { withFileTypes: true })) {
+        const file = posix.join(directory, entry.name)
+        if (excluded.includes(file)) continue
+        if (entry.isDirectory()) {
+          directories.push(file)
+          entries.push(file + '/')
+        } else {
+          assert.ok(entry.isFile(), file)
+          entries.push(file)
+        }
+      }
+    }
+    return entries.sort()
+  }
+
+  public static assertTree(
+    actual: readonly string[],
+    files: readonly string[],
+    directories: readonly string[] = [],
+    previous: ReadonlySet<string> = new Set(),
+  ): void {
+    const expected = new Set(files)
+    for (const path of [...files, ...directories.map((dir) => dir + '/')]) {
+      for (let i = path.indexOf('/'); i >= 0; i = path.indexOf('/', i + 1))
+        expected.add(path.slice(0, i + 1))
+    }
+    assert.deepEqual(actual, [...expected].filter((path) => !previous.has(path)).sort())
+  }
+
+  public static assertInitialization(root: string): void {
+    AuthorWorkspace.assertTree(
+      AuthorWorkspace.inventory(root, ['.git', 'node_modules', 'package-lock.json']),
+      AuthorWorkspace.initialized,
+      initialization.directories,
+    )
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts,
+      initialization.scripts,
+    )
+    assert.equal(readFileSync(join(root, '.githooks/pre-commit'), 'utf8'), initialization.hook)
+  }
+
   private static readonly outputs = new Map<string, Map<string, string>>()
   private static packed = false
   private constructor() {}

@@ -1,3 +1,5 @@
+import { BuildCommand } from '../src/application/BuildCommand.ts'
+import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { EventProject, gameEntry } from './event-project.ts'
 
 import assert from 'node:assert/strict'
@@ -24,9 +26,10 @@ import { AuthorWorkspace } from './author-workspace.ts'
  * @need verification: verification-maker-workspace-commands
  */
 test('asset build follows dependencies, converts bound paths and reconciles incremental outputs', async (t) => {
-  const { root, view, controller, build } = EventProject.create(t)
-  mkdirSync(join(root, 'config'))
-  const config = join(root, 'config/assets.ts')
+  const { root, view, controller, build: defaults } = EventProject.create(t)
+  const compiler = new TypeScriptToLuaCompiler()
+  const configured = (options: string) =>
+    new BuildCommand(compiler, root, BuildCommand.log, options)
   const input = join(root, 'assets')
   const output = join(root, 'built-assets')
   const cache = join(root, '_build/asset-cache')
@@ -70,14 +73,19 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
       'export default <Panel backgroundImage={assets.icon$png}><Label text="icon.png"/></Panel>',
   )
   const configure = (quality: number) =>
-    writeFileSync(
-      config,
-      `export default {
-    prune:{enabled:true,keep:['dynamic/*.json','submission/images/**']},
-    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png','submission/**'],files:[{path:'icon.png',format:'png',quality:42}]},
-  }`,
+    configured(
+      JSON.stringify({
+        prune: { enabled: true, keep: ['dynamic/*.json', 'submission/images/**'] },
+        images: {
+          enabled: true,
+          quality,
+          format: 'webp',
+          exclude: ['skip.png', 'submission/**'],
+          files: [{ path: 'icon.png', format: 'png', quality: 42 }],
+        },
+      }),
     )
-  configure(83)
+  let build = configure(83)
   // 源目录中的旧旁文件不应被复制到转码结果。
   write('home.png.meta', '{"uuid":"same"}')
   assert.equal(await build.typecheck(), 0)
@@ -125,8 +133,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     .default
   assert.deepEqual(group, ['**'])
   assert.ok(EventProject.reverse(root, layout).includes('assets.icon$png'))
-  const lock = join(root, 'config/image-lock.json')
-  const records = JSON.parse(readFileSync(lock, 'utf8'))
+  const records = report.images
   assert.deepEqual(
     records.map((r: { source: string }) => r.source),
     ['home.png', 'icon.png'],
@@ -141,7 +148,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(await build.build(), 0)
   assert.deepEqual(read('icon.png'), icon)
   const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
-  configure(60)
+  build = configure(60)
   assert.equal(await build.build(), 0)
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 60 }).toBuffer())
   assert.ok(readdirSync(cache).some((f) => times.includes(statSync(join(cache, f)).mtimeMs)))
@@ -149,19 +156,19 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   write('home.webp', 'collision')
   assert.equal(build.read().projection[0]?.rule, 'MKOUTPUT')
   unlinkSync(join(input, 'home.webp'))
-  configure(101)
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export default {prune: {enabled: true}')
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export default { images: { quality: Math.random() } }')
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export const assetConfig = {}')
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
+  assert.equal(configure(101).read().projection[0]?.rule, 'MKASSET')
+  for (const invalid of ['{"prune":', '{"images":{"quality":"invalid"}}', '{"unknown":true}']) {
+    const issue = configured(invalid).read().projection[0]
+    assert.equal(issue?.rule, 'MKASSET')
+    assert.equal(issue.file, '--assets')
+  }
   const opaque = await sharp(image).removeAlpha().png({ compressionLevel: 0 }).toBuffer()
   write('home.png', opaque)
-  writeFileSync(
-    config,
-    "export default {prune:{enabled:true},images:{enabled:true,format:'jpeg',quality:75}}",
+  build = configured(
+    JSON.stringify({
+      prune: { enabled: true },
+      images: { enabled: true, format: 'jpeg', quality: 75 },
+    }),
   )
   assert.equal(await build.build(), 0)
   assert.deepEqual(read('home.jpg'), await sharp(opaque).jpeg({ quality: 75 }).toBuffer())
@@ -174,7 +181,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(existsSync(join(output, 'home.webp.meta')), false)
   assert.equal(existsSync(join(output, 'home.jpg.meta')), false)
   write('home.png', image)
-  writeFileSync(config, 'export default {}')
+  build = defaults
   assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(existsSync(join(output, 'home.jpg')), false)
@@ -521,10 +528,11 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
       'export default <Panel backgroundImage={assets.good$png}><Svg src={assets.icon$svg}/></Panel>',
   )
   assert.equal(await build.typecheck(), 0)
-  mkdirSync(join(root, 'config'))
-  writeFileSync(
-    join(root, 'config/assets.ts'),
-    "export default {images:{enabled:true,format:'webp'}}",
+  const webp = new BuildCommand(
+    new TypeScriptToLuaCompiler(),
+    root,
+    BuildCommand.log,
+    JSON.stringify({ images: { enabled: true, format: 'webp' } }),
   )
-  assert.ok(build.read().errors.some((x) => String(x.messageText).includes('good.webp')))
+  assert.ok(webp.read().errors.some((x) => String(x.messageText).includes('good.webp')))
 })

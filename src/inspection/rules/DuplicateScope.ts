@@ -21,15 +21,14 @@ export class DuplicateScope {
       file.endsWith('.d.cts')
     )
       return false
-    const project: string = file.startsWith('templates/game/')
+    const path: string = file.startsWith('templates/game/')
       ? file.slice('templates/game/'.length)
       : file
     return (
-      !['config/assets.ts'].includes(project) &&
-      project !== 'src/sdk/maker-facts.ts' &&
-      project !== 'src/sdk/MakerApiFacts.ts' &&
+      path !== 'src/sdk/maker-facts.ts' &&
+      path !== 'src/sdk/MakerApiFacts.ts' &&
       !DuplicateScope.supportDirectories.some((directory: string): boolean =>
-        project.startsWith(directory),
+        path.startsWith(directory),
       )
     )
   }

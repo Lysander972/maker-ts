@@ -14,6 +14,7 @@ import {
   publishOnce,
   requireOidc,
 } from '../src/maintenance/package-npm.ts'
+import { AuthorWorkspace } from './author-workspace.ts'
 import { Publication } from '../src/maintenance/publication.ts'
 const { assets, publicReadme } = Publication
 
@@ -396,7 +397,9 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     ...platforms.map((target) => target + '.mjs'),
     ...platforms.map((target) => target + '.mjs.map'),
     'chunks',
-    'templates/game',
+    ...AuthorWorkspace.templates.map(
+      (path) => 'templates/game/' + (path === '.gitignore' ? 'gitignore.txt' : path),
+    ),
     'src/infrastructure/maker/maker.bundle',
     'src/infrastructure/validation-worker.ts',
     'src/compiler/runtime/stack.ts',
@@ -413,7 +416,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     'typescript-to-lua-license.txt',
     'THIRD_PARTY_NOTICES.md',
   ])
-    assert.ok(manifest.files.includes(file))
+    assert.ok(manifest.files.includes(file), file)
   const readme = npmReadme()
   const logo = 'https://lysander972.github.io/maker-ts/maker-ts.svg'
   assert.ok(readme.includes('src="' + logo + '"'))

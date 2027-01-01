@@ -143,15 +143,11 @@ export class MakerRuntime {
     const sources: string[] = MakerRuntime.filesUnder(resolve(project, 'src')).filter(
       (file: string): boolean => file.endsWith('.ts') || file.endsWith('.tsx'),
     )
-    const config: string[] = MakerRuntime.filesUnder(resolve(project, 'config')).filter(
-      (file: string): boolean => file.endsWith('.ts') && !file.endsWith('.d.ts'),
-    )
     return MakerRuntime.fingerprint(
       [
         ...sources,
         ...tests,
         ...MakerRuntime.filesUnder(resolve(project, 'assets')),
-        ...config,
         ...MakerRuntime.filesUnder(resolve(project, '.project')),
       ],
       project,

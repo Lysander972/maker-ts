@@ -72,7 +72,7 @@ Maker 命令的展示与隐藏
 * ``init`` 本库 init 同时管理 TS 工程、绑定和恢复，统一由游戏仓库根目录执行。
 * ``image batch`` 多张图逐项调用 image generate 即可，批量仅改变并发方式。
 * ``sound batch`` 音效可逐项用 sound generate 生成。
-* ``image compress`` 构建按 config/assets.ts 统一完成压缩。
+* ``image compress`` 构建按资源优化选项统一完成压缩。
 * ``meta`` 构建统一生成产物元数据，创作者无需维护源素材的旁文件。
 * ``git status`` 作者在 TS 游戏工作区查看源码变更，产物提交状态由 submit 报告。
 * ``git sync`` 提交采用本地仓库的完整内容，云端差异通过显式命令处理。

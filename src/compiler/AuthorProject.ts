@@ -149,8 +149,6 @@ export class AuthorProject {
     if (
       file.endsWith('.d.ts') ||
       [
-        'config/assets.ts',
-        'config/image-lock.json',
         'eslint.config.ts',
         'eslint.config.mts',
         'eslint.config.cts',
@@ -184,7 +182,6 @@ export class AuthorProject {
         'package-lock.json',
         'npm-shrinkwrap.json',
         'maker.json',
-        'config/image-lock.json',
         'jsconfig.json',
         'tsconfig.json',
       ].includes(name) ||

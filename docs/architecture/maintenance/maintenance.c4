@@ -6,7 +6,7 @@ model {
       metadata {
         sourcePath 'src/maintenance'
         files ['src/maintenance/**/*.ts']
-        entries ['src/maintenance/build-maker.ts', 'src/maintenance/package-npm.ts', 'src/maintenance/prepare-games.ts', 'src/maintenance/sdk-reporter.ts', 'src/maintenance/sync-ui.ts']
+        entries ['src/maintenance/build-maker.ts', 'src/maintenance/package-npm.ts', 'src/maintenance/prepare-games.ts', 'src/maintenance/sdk-reporter.ts', 'src/maintenance/sync-ui.ts', 'src/maintenance/test.ts']
         domainLayer 'composition'
       }
     }

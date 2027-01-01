@@ -42,6 +42,7 @@ export interface ValidationBuild {
 export class BuildCommand {
   private readonly compiler: TypeScriptToLuaCompiler
   private readonly projectRoot: string
+  private readonly assets: string
 
   public static log(this: void, text: string): void {
     console.log(text)
@@ -51,7 +52,9 @@ export class BuildCommand {
     compiler: TypeScriptToLuaCompiler,
     projectRoot: string,
     log: (text: string) => void = BuildCommand.log,
+    assets: string = '{}',
   ) {
+    this.assets = assets
     this.log = log
     this.compiler = compiler
     this.projectRoot = projectRoot
@@ -70,7 +73,7 @@ export class BuildCommand {
         resolve(this.projectRoot, 'tsconfig.json'),
         scenario,
       )
-      const resources: StaticResources = StaticResources.create(project)
+      const resources: StaticResources = StaticResources.create(project, this.assets)
       project.checkLayout(resources.catalog.directory)
       resources.synchronize(persist)
       return Result.Ok({
@@ -163,6 +166,8 @@ export class BuildCommand {
         relative(project.base, output.path).replaceAll('\\', '/'),
         Buffer.from(output.contents),
       )
+    for (const [target, contents] of resources.catalog.runtime)
+      files.set(target, Buffer.from(contents))
     for (const [file, contents] of resources.configuration.documents)
       files.set('.project/' + file, Buffer.from(contents))
     for (const voice of MakerConfiguration.voices) {

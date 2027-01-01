@@ -17,6 +17,10 @@ interface Translation {
  * @need implementation: impl-typed-i18n
  */
 export class TranslationTable {
+  private merged: string = '{}'
+  public get contents(): string {
+    return this.merged
+  }
   private readonly entries: Map<string, Translation> = new Map()
   private readonly path: string
   private readonly manifest: string
@@ -48,13 +52,12 @@ export class TranslationTable {
   /** @throws {AssetError} */
   public plan(): Map<string, Buffer> {
     const files: Map<string, Buffer> = new Map()
-    if (this.entries.size === 0 && !existsSync(this.manifest)) return files
     const current: Map<string, string> = this.read(this.path)
     const owned: Map<string, string> = this.read(this.manifest)
     const before: string = TranslationTable.json(current)
     this.merge({ current, owned })
-    const after: string = TranslationTable.json(current)
-    if (before !== after) files.set(this.path, Buffer.from(after))
+    this.merged = TranslationTable.json(current)
+    if (before !== this.contents) files.set(this.path, Buffer.from(this.contents))
     if (owned.size > 0 || existsSync(this.manifest))
       files.set(this.manifest, Buffer.from(TranslationTable.json(owned)))
     return files

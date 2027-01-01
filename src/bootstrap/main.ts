@@ -10,7 +10,13 @@ import type { CompilerError } from '../compiler/BuildOutput.ts'
 import type { Option } from 'static-oop-for-aot'
 import project from '../../package.json' with { type: 'json' }
 import { existsSync } from 'node:fs'
+import { parseArgs } from 'node:util'
 import assert from 'node:assert/strict'
+
+interface BuildOptions {
+  readonly reinit: boolean
+  readonly assets: string
+}
 
 interface Command {
   usage: string
@@ -61,7 +67,10 @@ export class Main {
       ],
       [
         GameCommands.build.name,
-        { usage: cloud ? '[--reinit]  编译成功后自动更新在线预览' : '[--reinit]', run: Main.build },
+        {
+          usage: '[--reinit] [--assets JSON]' + (cloud ? '  编译成功后自动更新在线预览' : ''),
+          run: Main.build,
+        },
       ],
       [GameCommands.watch.name, { usage: '', run: Main.watch }],
       [
@@ -196,15 +205,28 @@ export class Main {
   private static async build(this: void, args: readonly string[]): Promise<number> {
     const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
       await import('./ProjectCommand.ts')
-    if (args.length > 0) {
-      if (args.length !== 1 || !args.includes('--reinit')) {
-        console.error('用法 maker-ts build [--reinit]')
+    let options: BuildOptions
+    try {
+      options = parseArgs({
+        args: [...args],
+        options: {
+          reinit: { type: 'boolean', default: false },
+          assets: { type: 'string', default: '{}' },
+        },
+      }).values
+    } catch (error: unknown) {
+      if (error instanceof TypeError) {
+        console.error('用法 maker-ts build [--reinit] [--assets JSON]')
         return 2
+      } else {
+        throw error
       }
+    }
+    if (options.reinit) {
       const code: number = await ProjectCommand.initializer().run([], true)
       if (code !== 0) return code
     }
-    return ProjectCommand.buildWorkspace()
+    return ProjectCommand.buildWorkspace(options.assets)
   }
 
   /** @throws {CompilerError} */

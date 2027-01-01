@@ -28,7 +28,6 @@ class GameTemplates {
     const shared: Map<string, string> = new Map<string, string>()
     for (const [file, content] of files) {
       if (
-        (file.startsWith('config/') && file !== 'config/AssetOptions.d.ts') ||
         file.startsWith('.project/') ||
         file === 'tsconfig.json' ||
         file === 'package.json' ||
@@ -69,13 +68,7 @@ class GameTemplates {
       !existsSync(join(root, 'package-lock.json'))
     )
       NpmInstall.run(root)
-    mkdirSync(join(root, 'config'), { recursive: true })
-    for (const file of [
-      'eslint.config.ts',
-      '.jscpd.json',
-      'config/assets.ts',
-      'config/tsconfig.json',
-    ]) {
+    for (const file of ['eslint.config.ts', '.jscpd.json']) {
       const target: string = join(root, file)
       if (existsSync(target)) continue
       const content: Option<string> = Option.fromUndefined(files.get(file))

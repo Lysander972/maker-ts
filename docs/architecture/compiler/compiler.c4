@@ -13,7 +13,7 @@ model {
           'src/compiler/runtime/stack.ts'
         ]
         sourcePath 'src/compiler'
-        files ['src/compiler/**/*.ts']
+        files ['src/compiler/**/*.ts', 'src/compiler/schemas/*.schema.json']
         domainLayer 'application'
       }
     }

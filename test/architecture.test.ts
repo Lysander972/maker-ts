@@ -9,7 +9,7 @@ import { extname, relative } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
 import manifest from '../package.json' with { type: 'json' }
-import initialization from '../docs/requirements/sources/initialization.json' with { type: 'json' }
+import { AuthorWorkspace } from './author-workspace.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 import { GameCommands } from '../src/workspace/GameCommands.ts'
 import { NpmInstall } from '../src/infrastructure/NpmInstall.ts'
@@ -31,6 +31,43 @@ import {
 } from './module-architecture.ts'
 
 /**
+ * @need verification: verification-scaffold-complete
+ * @need verification: verification-maker-c4-architecture
+ */
+test('模板源目录与所有初始化交付项严格遵守需求白名单', () => {
+  const source = AuthorWorkspace.inventory('templates/game', [
+    'node_modules',
+    'tsconfig.tsbuildinfo',
+    'tsconfig.node.tsbuildinfo',
+  ])
+  AuthorWorkspace.assertTree(source, AuthorWorkspace.templates)
+  const files = new ProjectScaffolder().create()
+  AuthorWorkspace.assertDelivery(files)
+  for (const path of [
+    'examples/store/main.ts',
+    'config/run-coverage.ts',
+    '.project/assets.ts',
+    'test/extra.ts',
+    '.githooks/check-index.ts',
+    '.hidden/tool',
+    'src/extra.json',
+  ]) {
+    const unexpected = new Map(files).set(path, '')
+    assert.throws(() => AuthorWorkspace.assertDelivery(unexpected), assert.AssertionError)
+  }
+  const missing = new Map(files)
+  missing.delete('.jscpd.json')
+  assert.throws(() => AuthorWorkspace.assertDelivery(missing), assert.AssertionError)
+  const manifest = JSON.parse(files.get('package.json')!)
+  manifest.scripts.build += ' && node test/extra.ts'
+  assert.throws(
+    () =>
+      AuthorWorkspace.assertDelivery(new Map(files).set('package.json', JSON.stringify(manifest))),
+    assert.AssertionError,
+  )
+})
+
+/**
  * @need verification: verification-maker-c4-architecture
  */
 test('游戏脚本、CLI 帮助和工具分发共用分层命令，旧入口不再执行', async (t) => {
@@ -39,7 +76,6 @@ test('游戏脚本、CLI 帮助和工具分发共用分层命令，旧入口不�
   const { violations } = ArchitectureFiles.inspect(model, 'templates/game', [...files.keys()])
   assert.deepEqual(violations, [])
   const { scripts } = JSON.parse(files.get('package.json')!)
-  assert.deepEqual(scripts, initialization.scripts)
   assert.equal(scripts['check:duplicates'], 'jscpd --config .jscpd.json src')
   assert.equal(
     files.get('.jscpd.json'),
@@ -208,6 +244,9 @@ test('Main 使用同一份登记处理构建、帮助和未知命令', async (t)
   assert.equal(check.mock.callCount(), 0)
   assert.equal(await Main.run(['build']), 0)
   assert.equal(build.mock.callCount(), 1)
+  const assets = JSON.stringify({ prune: { enabled: true } })
+  assert.equal(await Main.run(['build', '--assets', assets]), 0)
+  assert.deepEqual(build.mock.calls[1]!.arguments, [assets])
   assert.equal(await Main.run(['check', '--json']), 0)
   assert.deepEqual(check.mock.calls[0]!.arguments, [['--json']])
 })
@@ -470,7 +509,7 @@ test('caught errors keep the full stack', () => {
   assert.equal(text.includes('outer-stack'), true)
   assert.equal(text.includes('inner-stack'), true)
   assert.ok(text.includes('architecture.test.ts:'), text)
-  const files: string[] = globSync(['src/**/*.ts', 'templates/game/.maker/**/*.ts'])
+  const files: string[] = globSync('src/**/*.ts')
   const findings: string[] = []
   for (const file of files) {
     const source: ts.SourceFile = ts.createSourceFile(

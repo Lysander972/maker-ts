@@ -5,7 +5,7 @@ export default [
     ignores: ['.tmp/**', '_build/**', 'workspaces/**', 'test/games/**'],
   },
   ...CodebaseConfiguration.create(
-    ['src/**/*.ts', 'templates/game/.maker/*.ts'],
+    ['src/**/*.ts'],
     ['test/**/*.ts', 'templates/game/test/**/*.ts'],
     { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
     {

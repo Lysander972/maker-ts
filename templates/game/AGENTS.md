@@ -27,13 +27,13 @@
 
 ## 游戏配置
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `node_modules/maker-ts/templates/game/.maker/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run check:types` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `node_modules/maker-ts/src/compiler/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run check:types` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
 
-直接编辑 `config/assets.ts` 中的 `export default { … } satisfies AssetOptions` 配置对象，`npm run build:watch` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
+资源优化由 `maker-ts build` 处理，默认关闭。用 `npm run build -- --assets '{"prune":{"enabled":true}}'` 传入本次构建选项，路径相对 `assets/`。
 
 - `prune.enabled` 开启裁剪。TS、TSX 的静态引用及 `keep` 里的路径或 glob 作为根，递归保留 JSON、JSONC、FSM、BlendSpace、glTF、XML 和 Spine 图集依赖。动态加载或外部工具引用的文件用 `keep: ['effects/**', 'data/shop.json']` 登记。
 - `images.enabled` 开启图片压缩，`format` 可用 `'original'`、`'png'`、`'jpeg'` 或 `'webp'`，`quality` 为 1 到 100 的整数。默认原格式、质量 80。用 `exclude` 排除路径或 glob。单文件可设 `files: [{ path: 'ui/home.png', format: 'jpeg', quality: 65 }, { path: 'ui/icon.png', enabled: false }]`。保留名单和间接依赖保留原路径。编码后体积未减小或目标 JPEG 会丢失透明通道时沿用原图。Maker Runtime 1.43.0 实测无法用 Texture2D 加载 WebP，使用该运行时请选原格式或 JPEG。
-- `npm run build` 输出静态资源总量、裁剪和压缩节省的字节数。`_build/asset-report.json` 列出源文件、输出路径与各自大小。将 `config/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。`test:runtime` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
+- `npm run build` 输出静态资源总量、裁剪和压缩节省的字节数。`_build/asset-report.json` 列出源文件、输出路径与各自大小。构建按原图、压缩选项和输出摘要复用已有图片。`test:runtime` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
 
 修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。
 

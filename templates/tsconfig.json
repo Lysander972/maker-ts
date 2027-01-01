@@ -3,16 +3,8 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "rootDirs": ["./game/config", "../src/compiler"],
     "jsx": "preserve"
   },
   "exclude": [],
-  "include": [
-    "game/src/**/*.ts",
-    "game/config/*.ts",
-    "game/.maker/**/*.ts",
-    "game/.maker/**/*.tsx",
-    "game/test/**/*.ts",
-    "../src/sdk/index.d.ts"
-  ]
+  "include": ["game/src/**/*.ts", "game/test/**/*.ts", "../src/sdk/index.d.ts"]
 }

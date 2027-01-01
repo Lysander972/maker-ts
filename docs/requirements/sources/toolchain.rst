@@ -163,7 +163,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-build-artifact-agents
 
-   .project/ 下 project、settings、i18n、resources 的 JSON 引用 node_modules/maker-ts/templates/game/.maker/schemas/ 下同名 schema。检查和构建共用校验及目录规则。目录规则跳过任意深度的 node_modules、bower_components、jspm_packages、.git，以及根目录的 scripts/ 和 built-assets/，以及除 .project 以外的隐藏目录和隐藏文件；package.json、锁文件、maker.json 与 tsconfig/jsconfig 视为工程配置，不判为游戏资产。入口定位 scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 scripts/ 与 built-assets/。工作区的 npm 命令在进入平台实现前核对本地 maker-ts 与 package-lock.json 的版本。版本冲突时指出实际版本、锁定版本和重新安装命令。已有产物验收只读当前布局，缺少入口时报告 scripts/ 下的相对路径。
+   .project/ 下 project、settings、i18n、resources 的 JSON 引用 node_modules/maker-ts/src/compiler/schemas/ 下同名 schema。检查和构建共用校验及目录规则。目录规则跳过任意深度的 node_modules、bower_components、jspm_packages、.git，以及根目录的 scripts/ 和 built-assets/，以及除 .project 以外的隐藏目录和隐藏文件；package.json、锁文件、maker.json 与 tsconfig/jsconfig 视为工程配置，不判为游戏资产。入口定位 scripts/ 中的 Lua 并回查 src/，asset_dirs 只列产物脚本与资源。初始化单一 Git 仓库，绑定、预览和提交从根目录运行。游戏仓库和工具主仓库均跟踪 scripts/ 与 built-assets/。工作区的 npm 命令在进入平台实现前核对本地 maker-ts 与 package-lock.json 的版本。版本冲突时指出实际版本、锁定版本和重新安装命令。已有产物验收只读当前布局，缺少入口时报告 scripts/ 下的相对路径。
 
 .. implementation:: 根目录配置和产物检查
    :id: impl-build-artifact-agents
@@ -1062,7 +1062,7 @@ maker-ts 工具链需求基线
 
    工具仓库锁定 @taptap/maker-mcp 1.0.1 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随工作区 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。移除模板和案例的 .maker-mcp 忽略项，构建内置库时移除上游保存绑定时写入的通配忽略规则。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。引擎按 scripts/ 的相对路径启动。Web 和无头验收将 built-assets/ 挂载到内存文件系统的 assets/。原生预览在 _build/verification/ 下通过目录链接提供引擎固定的 scripts/ 和 assets/，只引用编译产物，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
 
-   上游 1.0.1 使用固定的项目目录名，未提供统一路径选项。构建内置库时在已有路径适配步骤将服务工作文件、索引、锁和日志定位到 _build/，同步路径引用与校验规则。配置 schema 由已安装的 maker-ts 提供，远端与本地使用同一份文件。统一工作区按 《工作区根目录与运行包边界》 组织。build:watch 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
+   上游 1.0.1 使用固定的项目目录名，未提供统一路径选项。构建内置库时在已有路径适配步骤将服务工作文件、索引、锁和日志定位到 _build/，同步路径引用与校验规则。配置 schema 由已安装的 maker-ts 提供，远端与本地使用同一份文件。统一工作区按 《工作区根目录与运行包边界》 组织。build:watch 监听 .project/。绑定时只补齐平台资料。
 
    构建读取配置并写入脚本、UI 和资源后，已绑定项目在编译产物区生成 .meta，保留有效 UUID，重建损坏或缺少 UUID 的产物元数据并修复同名关联。重复有效 UUID 涉及引用歧义，提交前报告对应路径并停止。未绑定项目在平台分配身份前可离线构建。提交复用最终构建结果并执行官方工程检查。复用上游鉴权、暂存、提交和网络重试。在游戏仓库直接使用官方快进、分叉合并、普通推送及云端工作区阻塞处理。合并冲突保留现场，由用户手动解决后继续。
 
@@ -1087,7 +1087,7 @@ maker-ts 工具链需求基线
 
    Main 登记顶层命令，MakerCommand 处理 maker 子命令，ProjectCommand 提供构建和检查操作。应用层的项目绑定、验收与基础设施层的 Maker 适配器随工具交付，游戏模板只提供脚手架文件及其支持模块。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。src/maintenance/build-maker.ts 将工作台执行器接到 MakerCommand 并提供上游进程内函数。本地命令分派由 src/infrastructure/maker/library.ts 按请求类型调用上游函数。远端预览、工具请求及二维码调用通过同一代理生命周期管理逻辑，在调用完成或抛错后关闭连接。
 
-   MakerConfiguration 由初始化、构建与绑定服务共用。复用 AssetConfig 的静态常量读取和 TypeScript 诊断。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
+   MakerConfiguration 由初始化、构建与绑定服务共用。按官方 schema 校验 JSON。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
 
    构建工作流通过 Maker 调用 src/infrastructure/maker-meta.ts 的纯 TS 实现。src/maintenance/build-maker.ts 保留官方写锁、素材登记和官方同步。templates/game/.gitignore 与 test/games/.gitignore 允许 Git 追踪项目绑定。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
 
@@ -1572,7 +1572,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   maker-ts 统一通过工作区命令提供能力，游戏工作区根目录禁止存在 .maker/。初始化、更新、编译、验证及内置 Maker 服务均不得创建或恢复该目录。已有项目保留用户文件。删除随工作区复制的商店示例及其源目录。游戏工作区不接收工具自测文件。
+   maker-ts 统一通过工作区命令提供能力，游戏工作区根目录禁止存在 .maker/ 和 config/。初始化、更新、编译、验证及内置 Maker 服务均不得创建或恢复这些目录。整个游戏工作区禁止下发独立工具脚本，包括改名或改放到其他目录的实现。通用工具由 maker-ts 提供，模板只声明调用命令。初始化只允许 Maker 标准项目必需的绑定与标识、标准 TypeScript 工程、ESLint 和 jscpd 配置、协作提示和技能。保留用于创作的源码、测试、素材、需求和编译产物预留位。禁止交付商店示例及其实现和依赖，禁止附加工具脚本。初始化交付范围必须由需求白名单决定。范围外的文件、目录和命令一律拒绝，禁止从已有产物反推允许项。仅初始化得到的工程必须通过完整诊断，架构测试防止工具实现散落到游戏工作区。已有项目保留用户文件。删除随工作区复制的商店示例及其源目录。游戏工作区不接收工具自测文件。
 
 .. source:: 当前工作区的提交检查
    :id: req-staged-check-workspace
@@ -1599,7 +1599,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide, req-staged-check-workspace, req-maker-project-files
 
-   初始化、接管和重新初始化共用交付清单。工具验收直接构造所需的控件和资源，不复制示例工程。项目直接使用已安装的工具和标准配置，检查、构建、预览和提交钩子不依赖 .maker/ 识别项目。内置服务与脚手架遵守同一目录约束。
+   初始化、接管和重新初始化共用交付清单。工具验收直接构造所需的控件和资源，不复制示例工程。项目直接使用已安装的工具和标准配置，检查、构建、预览和提交钩子不依赖 .maker/ 识别项目。内置服务、示例准备与脚手架遵守同一目录约束。没有自定义资源策略的项目直接使用工具默认值。完整诊断直接检查空白游戏入口、测试、标准项目配置、TS 配置、ESLint 和 Prettier。空白入口可直接启动，不含商店业务。新增交付内容必须先有对应需求，改名、隐藏目录、非脚本扩展名和额外命令都不能扩大范围。
 
    提交时检查工作区现有文件，直接读取项目配置、锁文件和依赖。检查不依赖平台的临时目录。
 
@@ -1616,7 +1616,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1, interpretation-maker-no-nih
 
-   通过 tsconfig.json 和 tsconfig.node.json 识别游戏工作区。Schema 随 npm 包提供，验收数据保留在测试目录，测试直接加载 tsx，项目自有 .jscpd.json 和 config/image-lock.json 保留在版本库，派生文件统一使用 _build/。
+   通过 tsconfig.json 和 tsconfig.node.json 识别游戏工作区。Schema 随 npm 包提供，验收数据保留在测试目录，测试直接加载 tsx，项目自有 .jscpd.json 保留在版本库。派生文件统一使用 _build/，图片复用信息并入已有的资源报告。
 
    pre-commit 在工程根目录直接执行 check，工具仓库指定 --stages all，游戏项目沿用自己的配置。Git 使用检查进程的退出码。
 
@@ -1624,7 +1624,7 @@ Maker 声明与自包含初始化
 
    在游戏指南的托管段开头明确禁止 NIH，要求优先复用现有项目、Maker SDK、CLI 和成熟依赖的公开接口。
 
-   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。ProjectScaffolder 在返回交付清单前拒绝指向游戏 .maker/ 和 examples/ 的路径。
+   测试目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。ProjectScaffolder 在返回交付清单前拒绝指向游戏 .maker/、config/ 和 examples/ 的路径。架构测试同时检查模板源目录与初始化交付的全部路径，核对源码、测试、标准配置和命令清单。工具环境与测试加载器由工具仓库维护，禁止存放在模板中，在构建前对原样产物执行完整检查。
 
    从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 使用当前 maker-ts 版本，由 npm 记录实际解析结果。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。提交钩子通过 ``node --run check`` 运行工作区的检查命令。签名从已安装的 maker-ts/src/sdk/api 查阅，原始说明与声明分块同属已安装的 maker-ts 包。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
@@ -1638,6 +1638,8 @@ Maker 声明与自包含初始化
 
    Maker 在启动前拒绝预览时，保留本次运行目录，显示 result.json 中的原始错误和证据位置，避免读取未生成的运行时信息。
 
+   初始化白名单见同目录 initialization.json。templates 和 generated 按需求 ID 分别列出模板原文和生成文件。skills 限定技能和随附参考资料，scripts 对应 req-maker-c4-architecture-source 的命令分组。directories 仅保留素材和编译产物目录。根目录 .jscpd.json 由 req-game-jscpd-source 规定，独立命令读取该文件，重复初始化保留项目的修改和删除。源码和测试区保留空白入口及行为验证，需求和架构只描述实际交付内容。提交钩子限于调用 maker-ts check。Git 和 npm 自行管理 .git、node_modules 和 package-lock.json。绑定时由 Maker 写入 maker.json 和 .maker-mcp/config.json。接管保留已有用户内容，只核对新增项。
+
 .. implementation:: 作者项目模板及生成流水线
    :id: impl-scaffold-complete
    :status: approved
@@ -1645,7 +1647,7 @@ Maker 声明与自包含初始化
 
    工具仓库的 .githooks/pre-commit 调用 src/bootstrap/main.ts，游戏模板的同名文件通过 ``node --run check`` 执行工程的检查命令。
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。src/maintenance/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
+   ProjectScaffolder 与示例准备共用清单，默认资源选项由构建命令提供。src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。src/maintenance/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
    ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。src/application/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
@@ -1655,6 +1657,8 @@ Maker 声明与自包含初始化
    :implements: impl-scaffold-complete, dsn-scaffold-complete, req-cli-init-1
 
    逐字核对工具仓库与生成项目的提交钩子。验证正常项目通过检查，工作区中的 JavaScript 文件和测试类型错误被检出。
+
+   独立读取需求白名单，对照模板源目录、初始化文件清单与落盘增量。对隐藏目录、改名工具、伪装成数据文件的额外文件及命令旁路设置反例。初始化完成后，在写入任何验收数据和构建之前运行 check --stages all --json，核对检查文件数和空诊断列表。核对交付文件、命令与初始化后的目录，阻止额外的工具入口和目录。
 
    test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对声明、原始注释、白名单和脚本，确认初始化和同步均不生成重复 API 手册，执行工程检查正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
@@ -1887,7 +1891,7 @@ UI 双向转换
    :status: active
    :implements: dsn-tsx-ui-json-lossless, dsn-maker-workspace-mapping-1
 
-   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``templates/game/.maker/types/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``built-assets/ui/``，Lua 写入 ``scripts/``。往返测试在内存里验证逆向结果，不提供写回入口。
+   ``src/compiler/UiTsxCompiler.ts`` 双向转换静态节点。``src/sdk/maker-ui.d.ts`` 提供外层 TSX 的 JSX 类型声明。``BuildCommand`` 将源码根下的 TSX 映射到 ``built-assets/ui/``，Lua 写入 ``scripts/``。往返测试在内存里验证逆向结果，不提供写回入口。
 
 .. verification:: UI 转译往返保持契约信息
    :id: verification-tsx-ui-json-roundtrip
@@ -2165,21 +2169,21 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   在固定位置允许作者编辑承载配置数据的支持文件，以受类型约束的 TS 常量配置资源构建。按 Maker 官方引用策略和文件格式裁剪未引用资源，允许手动登记额外保留项。开启有损压缩后可替换图片格式（包括 PNG 转 WebP），支持默认质量与逐文件调整。构建报告说明包体体积变化。
+   资源构建由 maker-ts 统一提供，禁止向游戏工作区下发或要求新增资源配置脚本。按 Maker 官方引用策略和文件格式裁剪未引用资源，允许手动登记额外保留项。开启有损压缩后可替换图片格式（包括 PNG 转 WebP），支持默认质量与逐文件调整。构建报告说明包体体积变化。
 
 .. interpretation:: 区分作者资源和实际交付文件
    :id: interpretation-asset-build
    :status: active
    :implements: req-asset-build-source, req-static-tables-source, req-support-files-source
 
-   仅在指定的可编辑支持文件允许导出静态配置数据，保留对业务源码和生成文件的检查。Maker 配置沿用相同约束，见《工作区命令与官方适配》。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
+   优化由构建入口选择，默认保留原图和全部资源。保留完整的作者资源和类型索引。游戏根目录的提审文件随发布配置保留原图，与运行时资源分开。引用与额外保留项均覆盖间接依赖，转换后的文件名与加载路径一致。报告区分裁剪和图片转换各自的字节变化，说明统计范围。
 
 .. design:: 根据静态引用生成资源输出清单
    :id: dsn-asset-build
    :status: approved
    :implements: interpretation-asset-build, dsn-author-projection, design-static-oop
 
-   TS 游戏工作区的 config/assets.ts 默认导出一个静态对象，模板用 ``satisfies AssetOptions`` 约束配置类型。保留全部静态检查，禁止顶层变量。配置纳入 Node 类型检查，构建从语法树读取字面量并校验配置。
+   资源组沿用 Maker 的 .project/resources.json。其 schema 不提供压缩质量和逐文件选项。复用构建命令的 --assets JSON 参数和 Zod 对资源优化参数的校验，取消 TS 配置文件、专用解析器和目录例外。
 
    两项优化独立开启。提审原图保存在 assets/submission/，配置从 .project/ 相对引用。以 TS、TSX 的静态资源引用和手动保留模式为根，遍历结构化文件、图集和配套文件，交给 Maker 资源组构建。保留依赖文件内部使用的路径。仅对保留的图片编码，按源内容和编码参数复用结果。转换路径参与冲突检查、Lua 和 UI JSON 生成、页面导回与旧产物清理。按实际写入大小报告本次优化前后差额。
 
@@ -2188,14 +2192,14 @@ UI 双向转换
    :status: active
    :implements: dsn-asset-build
 
-   ProjectScaffolder 交付配置和类型。CodebaseConfiguration 限定常量导出位置。StaticResources 按白名单复制提审文件。StaticResources 与 BuildCommand 协调引用收集、资源处理、产物清单和报告。无头验收从内存统计脚本和资源字节数，排除源码映射和元数据。原生图形预览与上一次通过预览的同一项目比较。发布包体以发布清单为准。
+   资源选项在 maker-ts 内部校验并传给 AssetBuild。StaticResources 按白名单复制提审文件。StaticResources 与 BuildCommand 协调引用收集、资源处理、产物清单和报告。无头验收从内存统计脚本和资源字节数，排除源码映射和元数据。原生图形预览与上一次通过预览的同一项目比较。发布包体以发布清单为准。
 
 .. verification:: 资源构建配置与产物一致性
    :id: verification-asset-build
    :status: active
    :implements: impl-asset-build
 
-   node:test 核对提审原图和配置引用的一致性，核对可编辑支持文件白名单与配置诊断、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
+   node:test 核对提审原图和配置引用的一致性，核对构建选项诊断、越界脚本拒绝、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
 
 .. source:: 类型化语言继承体系与实现类门禁
    :id: req-typed-i18n
@@ -2282,6 +2286,7 @@ UI 双向转换
    依据标准工程 ``engine-docs/recipes/i18n-translation.md``、``skills/i18n-edit/SKILL.md`` 和 ``urhox-libs/Engine/i18n.lua``。Maker 以原文查重，负责提取、生成翻译键、合并待翻译项和运行时查表。maker-ts 只补足 TS 键、参数检查与标准输入的生成。业务键仅供 TS 引用，构建将示例的 ``level`` 输出为 ``"第 {0} 关": "Level {0}"``。脚本调用交给官方 ``_tr`` 处理，静态界面写入原文供 Maker 提取。无需手写 ``t_xxx`` 或维护另一套运行时字典。
 
    * ``{0}``、``{1}`` 等从零起按编号绑定位置参数，重复编号复用实参，译文可调整顺序。按原文推导所需参数个数，每项接受字符串或数字。检查编号及出现次数，缺参、多参、错号或漏译占位符均定位到对应表达式。原文中的 ``{name}``、``%d``、``%s`` 等保留原有格式化语义，分别核对命名标记与顺序格式符，避免把它们当成 ``_tr`` 的位置参数。
+   * 本地 Maker Runtime 在资源目录寻找 ``i18n.json`` 与 ``i18n/{lang}.json``。启用类型化翻译时，内存验收和磁盘构建共享同一组运行资源，按原文查表。配置包含源语言和支持语言，源语言表保留原文，目标语言表采用本次合并的完整内容。关闭时不生成这些运行资源。运行时验收须断言实际显示文本及替换后的参数值。
    * 按官方 ``translations_dir`` 相对 ``.project/`` 解析目录，默认写入工程根目录 ``i18n/{lang}.json``。同一语言下相同原文的相同译文合并，不同译文报告双方位置。保留原文空白和转义语义。未指定译文交给 Maker 的自动翻译和项目配置处理。
    * 与现有表逐项合并。保留语言实现类未接管的条目。已有非空译文与首次生成值不同，或上次由语言实现类写入的值又被外部改动且与本次不一致时，报告语言、原文、表路径和语言实现类位置，写入前停止。沿用增量构建清单记录实际新增或更新的条目及上次写入值。撤销映射时仅移除仍与上次写入值一致的自有条目。已有同值条目不因首次匹配而转移归属。``{lang}.pending.json``、``registry.json`` 及提取缓存由 Maker 管理。
 
@@ -2308,19 +2313,42 @@ UI 双向转换
    * 核对图片、配音和字体在裁剪及图片转换后的路径、默认文件保留、原生变体复用、错误类型、目标冲突、源文件删除与失效产物清理。
    * 在 Maker Runtime 以源语言和目标语言核对同一界面的文本、参数值与实际加载的资源。示例应分别显示“第 3 关”和“Level 3”，英文加载对应标题图和配音。再核对无变体资源、语言切换后重新加载及关闭多语言的结果。
 
+.. source:: 独立的 i18n 和 TSX 编译职责
+   :id: req-i18n-tsx-plugins
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   使用独立 TSTL 插件承载 i18n 继承类型的翻译。TSX 编译单独抽象，经过 TSTL 的部分也使用专门插件。
+
+.. interpretation:: 分离语言类型、页面和通用 Lua 转译
+   :id: interpretation-i18n-tsx-plugins
+   :status: active
+   :implements: req-i18n-tsx-plugins
+
+   语言继承关系和实现类门禁在同一 TypeScript Program 上分析。语言与页面各自处理所属的声明、引用和调用，其余节点交给后续访问器。页面内容沿用 TSX 到 .ui.json 的单向编译，页面引用和脚本 UI 调用通过 TSTL 翻译。
+
+.. design:: 在现有编译管线注册两个独立 TSTL 插件
+   :id: dsn-i18n-tsx-plugins
+   :status: approved
+   :implements: interpretation-i18n-tsx-plugins, dsn-i18n-implementation-gate, design-standard-tstl, dsn-tsx-ui-json-lossless
+
+   TypeScriptToLuaCompiler 使用 TSTL 的 Plugin 和 visitors 注册 I18nPlugin 与 UiTsxPlugin。检查和翻译共用一次工程分析。I18nPlugin 解析语言继承关系，检查实现类唯一性，去除仅用于翻译的数据和导入，把文本与资源调用转换为 Lua 表达式。LanguageCatalog 提供原文、语言表和资源映射。UiTsxCompiler 从 TypeScript AST 直接生成 UI JSON。UiTsxPlugin 处理脚本引用页面、UI 库绑定、客户端组件注册、事件类型和 LoadJSON。普通模块、资源和游戏入口继续由 LuaProject 处理。
+
+   同一用例验证页面导入、语言调用、原文与资源引用、混合业务模块、无重复 Lua 页面以及非目标调用的传递。在 Maker Runtime 中通过原生 i18n.SetLanguage 切换语言并重新加载页面，保留支持语言清单并核对实际文本。
+
 .. implementation:: 类型化语言声明、翻译表与资源变体构建
    :id: impl-typed-i18n
    :status: active
-   :implements: dsn-typed-i18n, dsn-i18n-implementation-gate, dsn-i18n-text, dsn-i18n-resources
+   :implements: dsn-typed-i18n, dsn-i18n-implementation-gate, dsn-i18n-text, dsn-i18n-resources, dsn-i18n-tsx-plugins
 
-   MakerConfiguration 使用现有配置与 schema。StaticResources 生成对应工程的声明。LanguageCatalog 复用 TypeScript 类型检查器解析继承和静态声明，按语言码检查唯一性，向 LuaProject 和 UiTsxCompiler 提供原文与静态资源。TranslationTable 合并标准译文并记录写入归属，AssetBuild 处理语言变体。普通检查在内存中完成，构建统一写入。
+   MakerConfiguration 使用现有配置与 schema。StaticResources 生成对应工程的声明。I18nPlugin 复用 TypeScript 类型检查器解析继承并检查唯一性。LanguageCatalog 提供静态数据，UiTsxPlugin 与 UiTsxCompiler 分别处理脚本对页面的引用和页面内容。TranslationTable 合并标准译文并记录写入归属，AssetBuild 处理语言变体。普通检查在内存中完成，构建统一写入。
 
 .. verification:: 类型化语言与唯一实现回归
    :id: verification-typed-i18n
    :status: active
    :implements: impl-typed-i18n, dsn-i18n-acceptance
 
-   test/i18n.test.ts 复用现有游戏工程与编译器的内存源码，检查语言绑定、未引用类与重复实现、分文件汇总、参数与键、TS 和 TSX 输出、译文合并和资源变体。WebEngine 使用 Maker Runtime 执行编译结果并断言源语言位置参数。目标语言按 Maker 提取构建后的结果验收。
+   test/i18n.test.ts 复用现有游戏工程与编译器的内存源码，检查语言绑定、未引用类与重复实现、分文件汇总、参数与键、TS 和 TSX 输出、译文合并和资源变体。WebEngine 使用 Maker Runtime 执行编译结果，分别断言关闭多语言、启用源语言和启用目标语言时的实际文本和参数值。核对运行资源与合并后的翻译表内容一致。
 
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source
@@ -2444,4 +2472,4 @@ CLI 错误保留完整调用栈
    :status: active
    :implements: impl-cli-error-stack, dsn-cli-error-stack, req-cli-error-stack
 
-   ``test/architecture.test.ts`` 扫描 ``src/`` 与 ``templates/game/.maker/`` 的 catch 子句，并核对 ``MakerOutput.errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。
+   ``test/architecture.test.ts`` 扫描 ``src/`` 的 catch 子句，并核对 ``MakerOutput.errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。

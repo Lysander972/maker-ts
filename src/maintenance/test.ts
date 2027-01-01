@@ -1,5 +1,5 @@
 import { register } from 'tsx/esm/api'
-import { MakerEnvironment } from './environment.ts'
+import { MakerEnvironment } from '../infrastructure/environment.ts'
 
 /**
  * @need implementation: impl-case-run

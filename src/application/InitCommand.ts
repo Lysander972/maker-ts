@@ -19,7 +19,6 @@ export class InitCommand {
     this.scaffolder = scaffolder
     this.git = git
   }
-  private readonly hook: string = '.githooks/pre-commit'
   /**
    * @need implementation: impl-maker-takeover
    */
@@ -28,7 +27,7 @@ export class InitCommand {
     const workspace: boolean = ProjectScaffolder.isWorkspace(resolve('.'))
     this.writeFiles(files, workspace)
     ProjectScaffolder.migrateSdk(resolve('.'))
-    chmodSync(this.hook, 0o755)
+    chmodSync('.githooks/pre-commit', 0o755)
     this.git.initialize()
     for (const dir of [
       'assets/image',

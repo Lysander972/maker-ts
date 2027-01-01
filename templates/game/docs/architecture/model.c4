@@ -39,7 +39,7 @@ model {
     resources = container '素材和构建产物' {
       #doc
       description '.project 保存项目配置。assets 保存原始素材。scripts 和 built-assets 保存编译产物。'
-      metadata { files ['{.project,assets,scripts,built-assets,config}/**'] }
+      metadata { files ['{.project,assets,scripts,built-assets}/**'] }
     }
   }
   game.gameplay -> game.requirements '实现需求'

@@ -1,7 +1,6 @@
 import { Option } from 'static-oop-for-aot'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, copyFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build, type BuildResult, type OutputFile } from 'esbuild'
 
@@ -588,7 +587,7 @@ class MakerBuild {
       ],
       [
         '"../schemas/settings.schema.json"',
-        '"../node_modules/maker-ts/templates/game/.maker/schemas/settings.schema.json"',
+        '"../node_modules/maker-ts/src/compiler/schemas/settings.schema.json"',
       ],
       ['for(let name of["scripts","assets"])', 'for(let name of["scripts","built-assets"])'],
 
@@ -845,11 +844,9 @@ class MakerBuild {
       'export {submitWorkspace,runApps,runLogsWatch,queryCharacters,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,createMakerRemoteProxyManager,invokeMaker,runRemoteBuildCurrentDirectory,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
     ].join('\n')
 
-    await MakerBuild.bundle(source, directory, code)
+    await MakerBuild.bundle(directory, code)
   }
-  private static async bundle(source: string, directory: string, code: string): Promise<void> {
-    const output: string = 'templates/game/.maker/vendor'
-    mkdirSync(output, { recursive: true })
+  private static async bundle(directory: string, code: string): Promise<void> {
     const result: BuildResult<BundleOptions> = await build({
       stdin: {
         contents: code,
@@ -871,8 +868,6 @@ class MakerBuild {
     const bundle: Option<OutputFile> = Option.fromUndefined(result.outputFiles[0])
     if (bundle.isNone()) throw new MakerBuildError('esbuild 未生成 Maker 入口')
     writeFileSync('src/infrastructure/maker/maker.bundle', bundle.value.contents)
-    for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
-      copyFileSync(join(dirname(source), '..', file), join(output, file))
   }
 }
 await MakerBuild.run(fileURLToPath(import.meta.resolve('@taptap/maker-mcp')), import.meta.dirname)

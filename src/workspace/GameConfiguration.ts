@@ -49,7 +49,7 @@ export class GameConfiguration {
           allowImportingTsExtensions: true,
           skipLibCheck: true,
         },
-        include: ['config/*.ts', 'test/**/*.ts', '_build/types/**/*.d.ts', 'eslint.config.ts'],
+        include: ['test/**/*.ts', '_build/types/**/*.d.ts', 'eslint.config.ts'],
       },
       null,
       2,

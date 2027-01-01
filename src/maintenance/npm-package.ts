@@ -16,6 +16,7 @@ import {
 } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, basename } from 'node:path'
+import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import { NpmEnvironment } from './npm-environment.ts'
 
 import { Dict, Option } from 'static-oop-for-aot'
@@ -82,9 +83,9 @@ export class NpmPackage {
   private static readonly registry: string = 'https://registry.npmjs.org/'
   private static readonly rulesLicense: string = 'static-oop-for-aot-license.txt'
   private static readonly licenses: ReadonlyMap<string, string> = new Map([
-    ['maker-cli-license.txt', 'templates/game/.maker/vendor/LICENSE'],
+    ['maker-cli-license.txt', 'node_modules/@taptap/maker-mcp/LICENSE'],
     ['typescript-to-lua-license.txt', 'docs/typescript-to-lua-license.txt'],
-    ['THIRD_PARTY_NOTICES.md', 'templates/game/.maker/vendor/THIRD_PARTY_NOTICES.md'],
+    ['THIRD_PARTY_NOTICES.md', 'node_modules/@taptap/maker-mcp/THIRD_PARTY_NOTICES.md'],
   ])
   private static readonly targets: readonly Target[] = [
     { platform: 'win32', arch: 'x64' },
@@ -97,9 +98,9 @@ export class NpmPackage {
   private static readonly data: readonly string[] = [
     'src/infrastructure/maker/maker.bundle',
     'src/infrastructure/validation-worker.ts',
-    'templates/game',
+    ...ProjectScaffolder.templates.map((path: string): string => 'templates/game/' + path),
     'GLOSSARY.toml',
-    'src/compiler/AssetOptions.d.ts',
+    'src/compiler/schemas',
     'src/compiler/runtime/stack.ts',
     'src/compiler/runtime/lua.d.ts',
     'src/sdk/api',
@@ -169,7 +170,7 @@ export class NpmPackage {
       types: NpmEnvironment.manifest.types,
       exports: NpmEnvironment.manifest.exports,
       imports: {
-        ...NpmEnvironment.manifest.imports,
+        '#maker-package': './package.json',
         '#maker-game-ignore': './templates/game/gitignore.txt',
       },
       dependencies: Dict.fromEntries(runtime),
@@ -178,6 +179,7 @@ export class NpmPackage {
         'gpl-3.0.txt',
         'README.md',
         'npm-cli.mjs',
+        'templates/game/gitignore.txt',
         ...NpmPackage.platforms.map((target: string): string => target + '.mjs'),
         ...NpmPackage.platforms.map((target: string): string => target + '.mjs.map'),
         'chunks',

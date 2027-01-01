@@ -28,8 +28,9 @@ export class ProjectCommand {
   private static compiler(
     directory: string,
     log: (text: string) => void = BuildCommand.log,
+    assets: string = '{}',
   ): BuildCommand {
-    return new BuildCommand(new TypeScriptToLuaCompiler(), directory, log)
+    return new BuildCommand(new TypeScriptToLuaCompiler(), directory, log, assets)
   }
 
   public static sourceMaps(directory: string): ReadonlyMap<string, string> {
@@ -57,8 +58,10 @@ export class ProjectCommand {
   }
 
   /** @throws {ResourceError} */
-  public static buildWorkspace(this: void): Promise<number> {
-    return ProjectCommand.compiler(process.cwd()).buildWorkspace(MakerAdapter.load)
+  public static buildWorkspace(this: void, assets: string = '{}'): Promise<number> {
+    return ProjectCommand.compiler(process.cwd(), BuildCommand.log, assets).buildWorkspace(
+      MakerAdapter.load,
+    )
   }
 
   public static initializer(

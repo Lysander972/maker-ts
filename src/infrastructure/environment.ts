@@ -1,7 +1,7 @@
 import { CheckedException, Option } from 'static-oop-for-aot'
 import { enableCompileCache } from 'node:module'
 import { tmpdir } from 'node:os'
-import type {} from './environment/tsx.d.ts'
+import type {} from './tsx.d.ts'
 
 export class MakerEnvironmentError extends CheckedException {
   private readonly detail: string

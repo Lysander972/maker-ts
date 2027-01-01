@@ -51,7 +51,6 @@ export class CodebaseConfiguration {
     ]
     // 手写第二层封装 Lua 边界，整目录排除静态 OOP 检查。
     const oopIgnores: string[] = [...generatedSdk, 'src/sdk/facade/**/*.ts']
-    const assets: string = 'config/assets.ts'
     const pages: string = '**/*.tsx'
     const pageFiles: readonly string[] = implementation.filter((file: string): boolean =>
       file.endsWith('.tsx'),
@@ -65,14 +64,14 @@ export class CodebaseConfiguration {
       'src/maintenance/prepare-games.ts',
       'src/maintenance/sync-ui.ts',
       'src/infrastructure/validation-worker.ts',
-      'templates/game/.maker/test.ts',
+      'src/maintenance/test.ts',
     ]
     const preset: Linter.Config[] = staticOop({
       ...options,
       files: implementation,
       ignores: [...pageFiles, ...entries, ...oopIgnores],
     }).map(
-      // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src 与 templates/game/.maker。
+      // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src。
       (entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
           ? { ...entry, files: [sources], ignores: [...entries, ...pageFiles] }
@@ -224,7 +223,7 @@ export class CodebaseConfiguration {
         },
       },
       {
-        files: ['.maker/environment.ts', 'templates/game/.maker/environment.ts'],
+        files: ['src/infrastructure/environment.ts'],
         rules: { 'maker-process/environment': 'off' },
       },
       {
@@ -247,24 +246,6 @@ export class CodebaseConfiguration {
           'maker/test-evidence': 'error',
           'maker-test-regex/usage': 'error',
           'maker-test-files/isolation': 'error',
-        },
-      },
-      {
-        /**
-         * 资源配置由 AssetConfig 从默认导出读取静态字面量。
-         * @need implementation: impl-asset-build
-         * @need implementation: impl-maker-workspace-commands
-         */
-        files: [assets],
-        rules: {
-          'no-restricted-syntax': [
-            'error',
-            {
-              selector:
-                'Program > :not(ImportDeclaration[importKind="type"]):not(ExportDefaultDeclaration)',
-              message: '资源配置只允许类型导入和默认导出的静态对象。',
-            },
-          ],
         },
       },
       {

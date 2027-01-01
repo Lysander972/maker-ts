@@ -1,4 +1,4 @@
-import { Option } from 'static-oop-for-aot'
+import { Dict, Option } from 'static-oop-for-aot'
 import { existsSync, lstatSync } from 'node:fs'
 import { resolve, dirname, posix } from 'node:path'
 import ts from 'typescript'
@@ -23,6 +23,7 @@ interface Entry {
  * @need implementation: impl-typed-i18n
  */
 export class LanguageCatalog {
+  public readonly runtime: Map<string, string> = new Map()
   public readonly directory: string
   public readonly erased: Set<ts.Node> = new Set()
   public isData(file: ts.SourceFile): boolean {
@@ -38,7 +39,7 @@ export class LanguageCatalog {
       )
     )
   }
-  private mark(node: ts.Declaration): void {
+  public mark(node: ts.Declaration): void {
     this.data.add(node.getSourceFile())
     if (ts.isClassExpression(node) && ts.isVariableDeclaration(node.parent)) {
       this.mark(node.parent)
@@ -65,12 +66,10 @@ export class LanguageCatalog {
   private readonly original: Map<string, Entry> = new Map()
   private readonly defaults: Map<string, Entry> = new Map()
   private readonly source: string
-  private readonly declaration: string
-  private readonly classes: Map<string, ts.ClassLikeDeclaration> = new Map()
+  public readonly declaration: string
   private readonly resolving: Set<ts.Node> = new Set()
   private readonly tables: Map<string, TranslationTable> = new Map()
   private readonly ignored: Set<ts.Node> = new Set()
-  private readonly calls: ts.CallExpression[] = []
   /** @throws {AssetError} */
   public constructor(
     project: AuthorProject,
@@ -82,7 +81,8 @@ export class LanguageCatalog {
     this.source = resolve(project.root, 'i18n.ts')
     this.declaration = resolve(project.base, '_build/types/maker-resources.d.ts')
     this.directory = resolve(project.base, '.project', settings.translations_dir)
-    for (const code of settings.target_langs) {
+    const codes: Set<string> = new Set()
+    for (const code of [settings.source_lang, ...settings.target_langs]) {
       if (
         code.length === 0 ||
         Array.from(code).some(
@@ -91,15 +91,19 @@ export class LanguageCatalog {
               ts.isIdentifierPart(n, ts.ScriptTarget.Latest),
             ) && c !== '-',
         ) ||
-        code === settings.source_lang ||
-        this.tables.has(code)
+        codes.has(code)
       )
-        throw new AssetError('.project/i18n.json', '无效或重复的目标语言 ' + code)
+        throw new AssetError('.project/i18n.json', '无效或重复的语言码 ' + code)
+      codes.add(code)
+      if (code === settings.source_lang) continue
       this.names.set('Language_' + identifier(code), code)
       this.tables.set(code, new TranslationTable(this.directory, code, project.base))
     }
   }
 
+  public languageCode(name: string): Option<string> {
+    return Option.fromUndefined(this.names.get(name))
+  }
   public declarations(): string {
     const found: boolean = existsSync(this.source) || this.project.virtualSources.has(this.source)
     const current: string = found
@@ -137,17 +141,14 @@ export class LanguageCatalog {
   public write(): void {
     for (const [file, bytes] of this.files) BuildOutput.writeChanged(file, bytes)
   }
-  private position(node: ts.Node): string {
+  public position(node: ts.Node): string {
     const file: ts.SourceFile = node.getSourceFile()
     const point: ts.LineAndCharacter = file.getLineAndCharacterOfPosition(node.getStart())
     return file.fileName + ':' + String(point.line + 1) + ':' + String(point.character + 1)
   }
   /** @throws {AssetError} */
-  private fail(node: ts.Node, message: string): never {
+  public fail(node: ts.Node, message: string): never {
     throw new AssetError(this.position(node), message)
-  }
-  private static className(node: ts.ClassLikeDeclaration): string {
-    return Option.fromUndefined(node.name).mapOr('default', (id: ts.Identifier): string => id.text)
   }
   /** @throws {AssetError} */
   private initializer(node: ts.HasExpressionInitializer): ts.Expression {
@@ -155,7 +156,7 @@ export class LanguageCatalog {
     if (init.isNone()) this.fail(node, '缺少静态翻译定义 ' + node.getText())
     return init.value
   }
-  private definition(node: ts.Node, checker: ts.TypeChecker): Option<ts.Declaration> {
+  public definition(node: ts.Node, checker: ts.TypeChecker): Option<ts.Declaration> {
     return Option.fromUndefined(checker.getSymbolAtLocation(node)).flatMap(
       (symbol: ts.Symbol): Option<ts.Declaration> =>
         Option.fromUndefined(
@@ -163,74 +164,6 @@ export class LanguageCatalog {
             .valueDeclaration,
         ),
     )
-  }
-  /** @throws {AssetError} */
-  private language(node: ts.ClassLikeDeclaration, checker: ts.TypeChecker): Option<string> {
-    let current: ts.ClassLikeDeclaration = node
-    const seen: Set<ts.Node> = new Set()
-    while (!seen.has(current)) {
-      seen.add(current)
-      const parent: Option<ts.ExpressionWithTypeArguments> = Option.fromUndefined(
-        current.heritageClauses,
-      )
-        .flatMap((clauses: readonly ts.HeritageClause[]): Option<ts.HeritageClause> =>
-          Option.fromUndefined(
-            clauses.find(
-              (c: ts.HeritageClause): boolean => c.token === ts.SyntaxKind.ExtendsKeyword,
-            ),
-          ),
-        )
-        .flatMap((c: ts.HeritageClause): Option<ts.ExpressionWithTypeArguments> =>
-          Option.fromUndefined(c.types[0]),
-        )
-      if (parent.isNone()) break
-      const base: Option<ts.Declaration> = Option.fromUndefined(
-        checker.getTypeAtLocation(parent.value.expression).getSymbol(),
-      ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
-        Option.fromUndefined(symbol.valueDeclaration),
-      )
-      if (base.isNone() || !ts.isClassLike(base.value)) break
-      current = base.value
-      if (resolve(current.getSourceFile().fileName) !== this.declaration) continue
-      const name: string = LanguageCatalog.className(current)
-      if (name === 'Language') this.fail(node, '请继承对应的具体语言抽象类')
-      const code: Option<string> = Option.fromUndefined(this.names.get(name))
-      if (code.isSome()) return code
-      break
-    }
-    return Option.None()
-  }
-  /** @throws {AssetError} */
-  private collect(node: ts.Node, checker: ts.TypeChecker): void {
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-      const member: Option<ts.Declaration> = this.definition(node.expression.name, checker)
-      if (
-        member.isSome() &&
-        resolve(member.value.getSourceFile().fileName) === this.declaration &&
-        ts.isMethodDeclaration(member.value)
-      )
-        this.calls.push(node)
-    }
-    if (!ts.isClassLike(node)) return
-    const language: Option<string> = this.language(node, checker)
-    if (language.isNone()) return
-    this.mark(node)
-    if ((ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Abstract) !== 0) return
-    const code: string = language.value
-    const previous: Option<ts.ClassLikeDeclaration> = Option.fromUndefined(this.classes.get(code))
-    if (previous.isSome())
-      this.fail(
-        node,
-        '语言 ' +
-          code +
-          ' 只能有一个具体实现类 ' +
-          LanguageCatalog.className(node) +
-          ' 与 ' +
-          LanguageCatalog.className(previous.value) +
-          ' ' +
-          this.position(previous.value),
-      )
-    this.classes.set(code, node)
   }
   /** @throws {AssetError} */
   private literal(node: ts.Expression, checker: ts.TypeChecker): ts.Expression {
@@ -451,33 +384,47 @@ export class LanguageCatalog {
     else this.messages.set(call, entry.value.value)
   }
   /** @throws {AssetError} */
-  public analyze(program: ts.Program, assets: ReadonlyMap<ts.Node, string>): void {
+  public analyze(
+    program: ts.Program,
+    assets: ReadonlyMap<ts.Node, string>,
+    classes: ReadonlyMap<string, ts.ClassLikeDeclaration>,
+    calls: readonly ts.CallExpression[],
+  ): void {
     const checker: ts.TypeChecker = program.getTypeChecker()
-    const visit = (node: ts.Node): void => {
-      this.collect(node, checker)
-      ts.forEachChild(node, visit)
-    }
-    for (const file of program.getSourceFiles())
-      if (
-        !file.isDeclarationFile &&
-        !this.project.libraries.has(resolve(file.fileName)) &&
-        !this.project.outside(this.project.root, file.fileName)
-      )
-        visit(file)
     const file: Option<ts.SourceFile> = Option.fromUndefined(program.getSourceFile(this.source))
     if (file.isSome()) {
       const source: ts.Type = this.readSource(file.value, checker, assets)
-      for (const [code, node] of this.classes) this.translate(code, node, checker, assets, source)
-      for (const call of this.calls) this.bind(call)
-    } else if (this.classes.size > 0 || this.calls.length > 0)
+      for (const [code, node] of classes) this.translate(code, node, checker, assets, source)
+      for (const call of calls) this.bind(call)
+    } else if (classes.size > 0 || calls.length > 0)
       throw new AssetError(this.source, '缺少翻译原文 source')
-    if (this.settings.enabled) this.planTables()
+    if (this.settings.enabled) this.planTables(file.isSome())
   }
   /** @throws {AssetError} */
-  private planTables(): void {
+  private planTables(typed: boolean): void {
     this.checkDirectory()
-    for (const table of this.tables.values())
+    for (const [code, table] of this.tables) {
       for (const [path, bytes] of table.plan()) this.files.set(path, bytes)
+      if (typed) this.runtime.set('built-assets/i18n/' + code + '.json', table.contents)
+    }
+    if (!typed) return
+    const { source_lang, target_langs }: LanguageSettings = this.settings
+    const languages: string[] = [source_lang, ...target_langs]
+    this.runtime.set(
+      'built-assets/i18n.json',
+      JSON.stringify({
+        source_lang,
+        target_langs,
+        support_langs: languages,
+        support_langs_str: languages.join(','),
+      }) + '\n',
+    )
+    const originals: Map<string, string> = new Map()
+    for (const entry of this.original.values()) originals.set(entry.value, entry.value)
+    this.runtime.set(
+      'built-assets/i18n/' + source_lang + '.json',
+      JSON.stringify(Dict.fromEntries(originals), null, 2) + '\n',
+    )
   }
   /** @throws {AssetError} */
   private checkDirectory(): void {

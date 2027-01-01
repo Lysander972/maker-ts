@@ -1,5 +1,5 @@
 {
-  "$schema": "../node_modules/maker-ts/templates/game/.maker/schemas/resources.schema.json",
+  "$schema": "../node_modules/maker-ts/src/compiler/schemas/resources.schema.json",
   "groups": {
     "default": ["**"]
   },

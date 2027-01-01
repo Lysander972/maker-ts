@@ -17,7 +17,6 @@
   "include": [
     "src/**/*.ts",
     "test/**/*.ts",
-    "templates/game/.maker/*.ts",
     "templates/game/test/**/*.ts",
     "eslint.config.ts"
   ],

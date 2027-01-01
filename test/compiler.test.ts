@@ -2,7 +2,7 @@ import { CompilerProject } from './compiler-project.ts'
 
 import { AuthorWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 
 import { pathToFileURL } from 'node:url'
@@ -603,7 +603,6 @@ test('双端入口都从运行时壳调用 Game.start，壳本身没有游戏映
 test('项目声明的服务端入口独立启动，云事务保留接收者，服务端不注册 UI', (t) => {
   const root = AuthorWorkspace.create(t, 'maker-server-')
   const config = CompilerProject.configure(root)
-  cpSync('templates/game/config', join(root, 'config'), { recursive: true })
   writeFileSync(
     join(root, '.project/project.json'),
     JSON.stringify({

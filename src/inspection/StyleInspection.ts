@@ -61,7 +61,7 @@ export class StyleInspection {
     return (
       !StyleInspection.isTest(file) &&
       !file.startsWith('eslint.config.') &&
-      (!file.startsWith('templates/game/') || file.startsWith('templates/game/.maker/'))
+      !file.startsWith('templates/game/')
     )
   }
   private static isTest(this: void, file: string): boolean {

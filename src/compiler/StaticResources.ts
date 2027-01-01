@@ -128,10 +128,11 @@ export class StaticResources {
    */
   public static create(
     project: AuthorProject,
+    options: string = '{}',
     configuration: MakerConfiguration = MakerConfiguration.load(project.base),
     paths: readonly string[] = StaticResources.scan(resolve(project.base, 'assets')).sort(),
   ): StaticResources {
-    const build: AssetBuild = AssetBuild.create(project.base, paths, configuration.keep)
+    const build: AssetBuild = AssetBuild.create(project.base, paths, configuration.keep, options)
     const resources: StaticResources = new StaticResources(project, configuration, paths, build)
     const pages: string[] = project.inputs(true).sort()
     resources.checkOutputs(pages)
@@ -350,11 +351,7 @@ export class StaticResources {
     return expr.isSome() && ts.isStringLiteral(expr.value) ? Option.Some(expr.value) : Option.None()
   }
   /**
-   * 图片转换后输出路径冲突。
-   * 依赖文件解析失败。
    * @need implementation: impl-author-types
-   * @throws {OutputConflict}
-   * @throws {AssetError}
    */
   public pageDiagnostics(program: ts.Program): ts.Diagnostic[] {
     const errors: ts.Diagnostic[] = []
@@ -405,19 +402,18 @@ export class StaticResources {
     for (const file of program.getSourceFiles())
       if (!file.isDeclarationFile && !this.project.libraries.has(resolve(file.fileName)))
         visit(file)
-    if (errors.length === 0) {
-      this.planAssets(program)
-      errors.push(...this.textureDiagnostics(program, checker))
-      for (const [source, target] of this.build.outputs)
-        if (source !== target) this.outputs.add('assets/' + source, 'built-assets/' + target)
-    }
     return errors
   }
-  /** @throws {AssetError}
+  public get assetReferences(): ReadonlyMap<ts.Node, string> {
+    return this.references
+  }
+  /**
+   * 依赖文件解析失败或图片转换后输出路径冲突。
+   * @throws {AssetError}
    * @throws {OutputConflict}
    */
-  private planAssets(program: ts.Program): void {
-    this.catalog.analyze(program, this.references)
+  public planAssets(program: ts.Program): ts.Diagnostic[] {
+    for (const target of this.catalog.runtime.keys()) this.outputs.add('src/i18n.ts', target)
     for (const [call, file] of this.catalog.resources) this.references.set(call, file)
     this.build.plan(
       this.catalog.roots(this.references),
@@ -427,6 +423,9 @@ export class StaticResources {
     for (const [target, source] of this.build.variants)
       if (target !== this.build.target(source))
         this.outputs.add('assets/' + source, 'built-assets/' + target)
+    for (const [source, target] of this.build.outputs)
+      if (source !== target) this.outputs.add('assets/' + source, 'built-assets/' + target)
+    return this.textureDiagnostics(program, program.getTypeChecker())
   }
   /**
    * @need implementation: impl-text-overflow-lint
@@ -681,14 +680,8 @@ export class StaticResources {
       )
       .map((item: ts.Declaration): string => resolve(item.getSourceFile().fileName))
   }
-  public registrations(): string {
-    if (this.components.size === 0) return ''
-    const lines: string[] = ['local ____loader = require("urhox-libs/UI/Core/UILoader")']
-    for (const [name, path] of this.components)
-      lines.push(
-        '____loader.RegisterComponent(' + JSON.stringify(name) + ', ' + JSON.stringify(path) + ')',
-      )
-    return lines.join('\n') + '\n'
+  public get registeredComponents(): ReadonlyMap<string, string> {
+    return this.components
   }
   /**
    * 同步前拒绝链接，避免清理越界。
@@ -735,6 +728,8 @@ export class StaticResources {
   public copy(compiled: ReadonlyMap<string, string>, retained: ReadonlySet<string>): AssetReport {
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
+    for (const [target, contents] of this.catalog.runtime)
+      files.set(resolve(this.root, target), (): Buffer => Buffer.from(contents))
     for (const [source, path] of this.build.files())
       files.set(resolve(this.project.builtAssets, path), (): Buffer =>
         readFileSync(this.build.input(source)),

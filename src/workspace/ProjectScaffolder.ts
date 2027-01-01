@@ -24,11 +24,8 @@ interface SdkProject {
 /**
  * @need implementation: impl-scaffold-complete
  */
-interface ProjectScaffolderFiles {
-  readonly templates: readonly string[]
-}
-
 export class ProjectScaffolder {
+  private readonly base: URL = MakerPackage.locate()
   /**
    * 仅替换有闭合标记的模板段。原文缺少标记或标记不完整时在末尾追加。
    * @need implementation: impl-scaffold-complete
@@ -318,73 +315,70 @@ export class ProjectScaffolder {
     return text
   }
 
-  private readonly files: ProjectScaffolderFiles = {
-    /**
-     * @need implementation: impl-pnpm
-     * @need implementation: impl-requirements-trace
-     * @need implementation: impl-game-jscpd
-     */
-    templates: [
-      '.project/project.json',
-      '.project/settings.json',
-      '.project/i18n.json',
-      '.project/resources.json',
-      'config/assets.ts',
-      '.jscpd.json',
-      'src/main.ts',
-      'test/main.test.ts',
-      'test/project.test.ts',
-      'docs/requirements/index.rst',
-      'docs/requirements/sources/game.rst',
-      'docs/architecture/model.c4',
-      'docs/requirements/ubproject.toml',
-      'AGENTS.md',
-      ...[
-        'LICENSE',
-        'README.md',
-        'lua-ui-to-json/LICENSE',
-        'lua-ui-to-json/SKILL.md',
-        'lua-ui-to-json/references/conversion.md',
-        'lua-ui-to-json/references/diagnostics.md',
-        'lua-ui-to-json/references/nanovg.md',
-        'maker-game-change/SKILL.md',
-        'maker-hd2d-scene-workflow/SKILL.md',
-        'maker-project-check/SKILL.md',
-        'maker-scene-furniture-workflow/SKILL.md',
-        'maker-scene-furniture-workflow/assets/royal-room-recipe.json',
-        'maker-scene-furniture-workflow/references/game-integration.md',
-        'maker-scene-furniture-workflow/references/recipe.md',
-        'maker-sdk-lookup/SKILL.md',
-        'maker-sprite-stack-workflow/SKILL.md',
-        'maker-ui-bbox-workflow/SKILL.md',
-        'maker-ui-workflow/SKILL.md',
-        'maker-ui-workflow/references/recognition.md',
-        'maker-ui-workflow/references/layout.md',
-        'maker-ui-workflow/references/responsive.md',
-        'maker-ui-workflow/references/workflow.md',
-        'seedream-ui-workflow/SKILL.md',
-        'taptap-maker-dev-kit-guide/SKILL.md',
-        'taptap-maker-local/SKILL.md',
-        'taptap-maker-local/references/assets.md',
-        'taptap-maker-local/references/dev-kit.md',
-        'taptap-maker-local/references/diagnostics.md',
-        'taptap-maker-local/references/git.md',
-        'taptap-maker-local/references/initialize.md',
-        'taptap-maker-local/references/preview-windows.md',
-        'taptap-maker-local/references/preview.md',
-        'taptap-maker-local/references/project.md',
-        'taptap-maker-local/references/ui-motion.md',
-        'taptap-maker-local/references/validation.md',
-        'taptap-maker-plugin-lifecycle/SKILL.md',
-        'taptap-maker-plugin-lifecycle/agents/openai.yaml',
-        'ui-split/SKILL.md',
-        'ui-split/scripts/prompts.json',
-        'update-taptap-mcp/SKILL.md',
-      ].map((file: string): string => '.agents/skills/' + file),
-      '.gitattributes',
-      '.githooks/pre-commit',
-    ],
-  }
+  /**
+   * @need implementation: impl-pnpm
+   * @need implementation: impl-requirements-trace
+   * @need implementation: impl-game-jscpd
+   */
+  public static readonly templates: readonly string[] = [
+    '.jscpd.json',
+    '.project/project.json',
+    '.project/settings.json',
+    '.project/i18n.json',
+    '.project/resources.json',
+    'src/main.ts',
+    'test/main.test.ts',
+    'test/project.test.ts',
+    'docs/requirements/index.rst',
+    'docs/requirements/sources/game.rst',
+    'docs/architecture/model.c4',
+    'docs/requirements/ubproject.toml',
+    '.gitattributes',
+    '.githooks/pre-commit',
+    'AGENTS.md',
+    ...[
+      'LICENSE',
+      'README.md',
+      'lua-ui-to-json/LICENSE',
+      'lua-ui-to-json/SKILL.md',
+      'lua-ui-to-json/references/conversion.md',
+      'lua-ui-to-json/references/diagnostics.md',
+      'lua-ui-to-json/references/nanovg.md',
+      'maker-game-change/SKILL.md',
+      'maker-hd2d-scene-workflow/SKILL.md',
+      'maker-project-check/SKILL.md',
+      'maker-scene-furniture-workflow/SKILL.md',
+      'maker-scene-furniture-workflow/assets/royal-room-recipe.json',
+      'maker-scene-furniture-workflow/references/game-integration.md',
+      'maker-scene-furniture-workflow/references/recipe.md',
+      'maker-sdk-lookup/SKILL.md',
+      'maker-sprite-stack-workflow/SKILL.md',
+      'maker-ui-bbox-workflow/SKILL.md',
+      'maker-ui-workflow/SKILL.md',
+      'maker-ui-workflow/references/recognition.md',
+      'maker-ui-workflow/references/layout.md',
+      'maker-ui-workflow/references/responsive.md',
+      'maker-ui-workflow/references/workflow.md',
+      'seedream-ui-workflow/SKILL.md',
+      'taptap-maker-dev-kit-guide/SKILL.md',
+      'taptap-maker-local/SKILL.md',
+      'taptap-maker-local/references/assets.md',
+      'taptap-maker-local/references/dev-kit.md',
+      'taptap-maker-local/references/diagnostics.md',
+      'taptap-maker-local/references/git.md',
+      'taptap-maker-local/references/initialize.md',
+      'taptap-maker-local/references/preview-windows.md',
+      'taptap-maker-local/references/preview.md',
+      'taptap-maker-local/references/project.md',
+      'taptap-maker-local/references/ui-motion.md',
+      'taptap-maker-local/references/validation.md',
+      'taptap-maker-plugin-lifecycle/SKILL.md',
+      'taptap-maker-plugin-lifecycle/agents/openai.yaml',
+      'ui-split/SKILL.md',
+      'ui-split/scripts/prompts.json',
+      'update-taptap-mcp/SKILL.md',
+    ].map((file: string): string => '.agents/skills/' + file),
+  ]
   /**
    * @need implementation: impl-scaffold-complete
    * @need implementation: impl-official-configuration
@@ -395,23 +389,22 @@ export class ProjectScaffolder {
       ['.gitignore', readFileSync(MakerPackage.gameIgnore(), 'utf8').replaceAll('\r\n', '\n')],
       ['tsconfig.json', GameConfiguration.game],
       ['tsconfig.node.json', GameConfiguration.node],
-      ['eslint.config.ts', GameConfiguration.eslint()],
-      ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
+      ['test/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n'],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
+      ['eslint.config.ts', GameConfiguration.eslint()],
     ])
-    for (const directory of ['config', 'test'])
-      files.set(directory + '/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n')
-    for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
+    for (const path of ProjectScaffolder.templates)
+      files.set(path, this.read('templates/game/' + path))
     // 工具内部文件和示例禁止下发到游戏工作区。
     for (const path of files.keys()) {
       assert(
-        !path.startsWith('.maker/') && !path.startsWith('examples/'),
+        !path.startsWith('.maker/') && !path.startsWith('config/') && !path.startsWith('examples/'),
         '工作区交付清单包含工具专用路径 ' + path,
       )
     }
     return files
   }
   private read(path: string): string {
-    return readFileSync(new URL(path, MakerPackage.locate()), 'utf8').replaceAll('\r\n', '\n')
+    return readFileSync(new URL(path, this.base), 'utf8').replaceAll('\r\n', '\n')
   }
 }

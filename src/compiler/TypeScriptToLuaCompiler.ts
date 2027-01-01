@@ -8,6 +8,8 @@ import { AuthorProject, type TypeCheck } from './AuthorProject.ts'
 import { LuaAnnotations } from './LuaAnnotations.ts'
 import { GameLibraries } from './GameLibraries.ts'
 import { MakerPackage } from '../workspace/MakerPackage.ts'
+import { I18nPlugin } from './I18nPlugin.ts'
+import { UiTsxPlugin } from './UiTsxPlugin.ts'
 import { LuaProject } from './LuaProject.ts'
 import { LuaStack } from './LuaStack.ts'
 import {
@@ -30,6 +32,7 @@ export interface Compilation {
   readonly options: CompilerOptions
   readonly host: ts.CompilerHost
   readonly errors: readonly ts.Diagnostic[]
+  readonly i18n: I18nPlugin
   readonly scripts: ts.SourceFile[]
 }
 
@@ -121,12 +124,16 @@ export class TypeScriptToLuaCompiler {
     const program: ts.Program = checked.program
     program.getCompilerOptions().noEmit = false
     program.getCompilerOptions().outDir = project.scripts
-    const scripts: ts.SourceFile[] = program
-      .getSourceFiles()
-      .filter(
-        (source: ts.SourceFile): boolean =>
-          !source.isDeclarationFile && !source.fileName.endsWith('.tsx'),
-      )
+    const i18n: I18nPlugin = new I18nPlugin(resources)
+    const issues: ts.Diagnostic[] = i18n.prepare(project, program)
+    const scripts: ts.SourceFile[] = i18n.scripts(
+      program
+        .getSourceFiles()
+        .filter(
+          (source: ts.SourceFile): boolean =>
+            !source.isDeclarationFile && !source.fileName.endsWith('.tsx'),
+        ),
+    )
     const outputs: OutputPaths = new OutputPaths()
     for (const script of scripts) {
       const source: string = relative(project.base, script.fileName).split(sep).join('/')
@@ -138,7 +145,7 @@ export class TypeScriptToLuaCompiler {
     const errors: ts.Diagnostic[] = [
       ...parsed.errors,
       ...checked.diagnostics,
-      ...resources.pageDiagnostics(program),
+      ...issues,
       ...GameLibraries.diagnostics(program, scripts, project),
     ]
     /**
@@ -167,7 +174,8 @@ export class TypeScriptToLuaCompiler {
       options: program.getCompilerOptions(),
       host,
       errors,
-      scripts: scripts.filter((file: ts.SourceFile): boolean => !resources.catalog.isData(file)),
+      scripts,
+      i18n,
     }
   }
   private static plugins(
@@ -183,6 +191,8 @@ export class TypeScriptToLuaCompiler {
     const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
       { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
+      { visitors: compilation.i18n.visitors },
+      { visitors: new UiTsxPlugin(project, modules, resources.registeredComponents).visitors },
       { visitors: stack.visitors, beforeEmit: stack.beforeEmit },
       {
         printer: annotations.printer,

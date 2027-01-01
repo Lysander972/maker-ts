@@ -600,6 +600,7 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   const settings = join(root, '.project/settings.json')
   for (const [path, expected] of [
     ['other.ts', 'src/'],
+    ['.project/assets.ts', 'src/'],
     ['src/accidental.test.ts', 'test/'],
     ['staging.png', 'assets/'],
     ['assets/logic.ts', 'src/'],

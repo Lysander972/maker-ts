@@ -37,9 +37,10 @@
         "verification-cli-error-stack",
         "verification-maker-c4-architecture",
         "verification-game-install",
+        "verification-scaffold-complete",
         "verification-maker-workspace-commands"
       ],
-      "behavior": "C4 模块依赖与错误调用栈"
+      "behavior": "初始化文件与命令白名单、C4 模块依赖与错误调用栈"
     },
     {
       "file": "test/check.test.ts",

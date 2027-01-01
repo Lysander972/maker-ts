@@ -36,6 +36,7 @@ export interface AssetReport {
   readonly compressedBytes: number
   readonly outputBytes: number
   readonly files: readonly AssetEntry[]
+  readonly images: readonly ImageRecord[]
 }
 
 interface MappingReport {
@@ -78,7 +79,6 @@ export class AssetBuild {
   private readonly encodings: Map<string, ImageSettings> = new Map()
   private readonly encoded: Map<string, string> = new Map()
   public readonly buffers: Map<string, Buffer> = new Map()
-  private readonly imageLock: string
   private readonly builtAssets: string
   private readonly imagesBuilt: ImageRecord[] = []
   private readonly previous: Map<string, ImageRecord> = new Map()
@@ -100,8 +100,9 @@ export class AssetBuild {
     root: string,
     paths: readonly string[],
     keep: readonly string[],
-    config: AssetOptions = AssetConfig.read(root),
+    options: string,
   ): AssetBuild {
+    const config: AssetOptions = AssetConfig.parse(options)
     const build: AssetBuild = new AssetBuild(root, paths, keep, config)
     build.checkImages()
     return build
@@ -115,7 +116,6 @@ export class AssetBuild {
     this.paths = paths
     this.config = { ...config, prune: { ...config.prune, keep: [...config.prune.keep, ...keep] } }
     this.directory = resolve(root, 'assets')
-    this.imageLock = resolve(root, 'config/image-lock.json')
     this.builtAssets = resolve(root, 'built-assets')
     this.cache = resolve(root, '_build/asset-cache')
     this.report = resolve(root, '_build/asset-report.json')
@@ -130,9 +130,9 @@ export class AssetBuild {
         !this.paths.includes(item.path) ||
         !AssetBuild.images.has(posix.extname(item.path).toLowerCase())
       )
-        throw new AssetError(AssetConfig.file, '未找到可配置的图片 ' + item.path)
+        throw new AssetError('--assets', '未找到可配置的图片 ' + item.path)
       if (this.overrides.has(item.path))
-        throw new AssetError(AssetConfig.file, '重复的图片配置 ' + item.path)
+        throw new AssetError('--assets', '重复的图片配置 ' + item.path)
       this.overrides.set(item.path, item)
     }
   }
@@ -367,20 +367,24 @@ export class AssetBuild {
    */
   public async encode(persist: boolean = true): Promise<void> {
     if (this.encodings.size === 0) return
-    if (existsSync(this.imageLock)) {
+    if (existsSync(this.report)) {
       const records: ImageRecord[] = z
-        .array(
-          z.object({
-            source: z.string(),
-            target: z.string(),
-            inputHash: z.string(),
-            outputHash: z.string(),
-            format: z.string(),
-            quality: z.number(),
-            compressed: z.boolean(),
-          }),
-        )
-        .parse(JSON.parse(readFileSync(this.imageLock, 'utf8')))
+        .object({
+          images: z
+            .array(
+              z.object({
+                source: z.string(),
+                target: z.string(),
+                inputHash: z.string(),
+                outputHash: z.string(),
+                format: z.string(),
+                quality: z.number(),
+                compressed: z.boolean(),
+              }),
+            )
+            .default([]),
+        })
+        .parse(JSON.parse(readFileSync(this.report, 'utf8'))).images
       for (const item of records) this.previous.set(item.source, item)
     }
     if (persist) mkdirSync(this.cache, { recursive: true })
@@ -398,15 +402,9 @@ export class AssetBuild {
   }
   /** @fallback 已裁剪的文件没有输出路径，以空串记录。 */
   public summarize(): AssetReport {
-    if (this.imagesBuilt.length > 0 || existsSync(this.imageLock)) {
-      this.imagesBuilt.sort((a: ImageRecord, b: ImageRecord): number =>
-        a.source < b.source ? -1 : a.source > b.source ? 1 : 0,
-      )
-      BuildOutput.writeChanged(
-        this.imageLock,
-        Buffer.from(JSON.stringify(this.imagesBuilt, null, 2) + '\n'),
-      )
-    }
+    this.imagesBuilt.sort((a: ImageRecord, b: ImageRecord): number =>
+      a.source < b.source ? -1 : a.source > b.source ? 1 : 0,
+    )
     const files: AssetEntry[] = []
     let inputBytes: number = 0
     let prunedBytes: number = 0
@@ -440,7 +438,14 @@ export class AssetBuild {
       files.push({ source, target, inputBytes: before, outputBytes: after, quality: 0 })
     }
     const compressedBytes: number = inputBytes - prunedBytes - outputBytes
-    const report: AssetReport = { inputBytes, prunedBytes, compressedBytes, outputBytes, files }
+    const report: AssetReport = {
+      inputBytes,
+      prunedBytes,
+      compressedBytes,
+      outputBytes,
+      files,
+      images: this.imagesBuilt,
+    }
     if (
       files.some((item: AssetEntry): boolean => item.quality > 0 && item.target.endsWith('.webp'))
     )

@@ -56,7 +56,6 @@ export class DevelopmentWatch {
         const file: string = name.get().replaceAll('\\', '/')
         if (
           file === 'tsconfig.json' ||
-          file.startsWith('config/') ||
           file.startsWith('.project/') ||
           file.startsWith('src/') ||
           file.startsWith('assets/')

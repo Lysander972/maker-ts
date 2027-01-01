@@ -1,4 +1,83 @@
 {
+  "templates": {
+    "req-cli-build-1": [
+      ".project/project.json",
+      ".project/settings.json",
+      ".project/resources.json",
+      ".project/i18n.json"
+    ],
+    "req-game-workspace-guide": [
+      "AGENTS.md",
+      "docs/requirements/index.rst",
+      "docs/requirements/sources/game.rst",
+      "docs/requirements/ubproject.toml",
+      "docs/architecture/model.c4"
+    ],
+    "req-cli-init-1": [".gitignore", ".gitattributes", "src/main.ts", "test/main.test.ts"],
+    "req-cloud-workflow": ["test/project.test.ts"],
+    "req-staged-check-workspace": [".githooks/pre-commit"],
+    "req-game-jscpd-source": [".jscpd.json"]
+  },
+  "generated": {
+    "req-cli-init-1": ["package.json", "tsconfig.json", "tsconfig.node.json", "test/tsconfig.json"],
+    "req-official-configuration": ["eslint.config.ts"],
+    "req-game-workspace-guide": ["GLOSSARY.toml"]
+  },
+  "directories": [
+    "assets/image",
+    "assets/sprites",
+    "assets/video",
+    "assets/audio",
+    "scripts",
+    "built-assets"
+  ],
+  "skills": {
+    "": ["LICENSE", "README.md"],
+    "lua-ui-to-json": [
+      "LICENSE",
+      "SKILL.md",
+      "references/conversion.md",
+      "references/diagnostics.md",
+      "references/nanovg.md"
+    ],
+    "maker-game-change": ["SKILL.md"],
+    "maker-sdk-lookup": ["SKILL.md"],
+    "maker-hd2d-scene-workflow": ["SKILL.md"],
+    "maker-project-check": ["SKILL.md"],
+    "maker-scene-furniture-workflow": [
+      "SKILL.md",
+      "assets/royal-room-recipe.json",
+      "references/game-integration.md",
+      "references/recipe.md"
+    ],
+    "maker-sprite-stack-workflow": ["SKILL.md"],
+    "maker-ui-bbox-workflow": ["SKILL.md"],
+    "maker-ui-workflow": [
+      "SKILL.md",
+      "references/recognition.md",
+      "references/layout.md",
+      "references/responsive.md",
+      "references/workflow.md"
+    ],
+    "seedream-ui-workflow": ["SKILL.md"],
+    "taptap-maker-dev-kit-guide": ["SKILL.md"],
+    "taptap-maker-local": [
+      "SKILL.md",
+      "references/assets.md",
+      "references/dev-kit.md",
+      "references/diagnostics.md",
+      "references/git.md",
+      "references/initialize.md",
+      "references/preview-windows.md",
+      "references/preview.md",
+      "references/project.md",
+      "references/ui-motion.md",
+      "references/validation.md"
+    ],
+    "taptap-maker-plugin-lifecycle": ["SKILL.md", "agents/openai.yaml"],
+    "ui-split": ["SKILL.md", "scripts/prompts.json"],
+    "update-taptap-mcp": ["SKILL.md"]
+  },
   "scripts": {
     "init": "maker-ts init",
     "check": "maker-ts check",
@@ -15,5 +94,6 @@
     "requirements:build": "requirements-trace build local",
     "requirements:audit": "requirements-trace check",
     "maker": "maker-ts maker"
-  }
+  },
+  "hook": "#!/bin/sh\nset -eu\nexec node --run check\n"
 }

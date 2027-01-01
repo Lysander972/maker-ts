@@ -3,7 +3,7 @@ import { GameConfiguration } from '../src/workspace/GameConfiguration.ts'
 import { staticOop, Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
-import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
+import { MakerEnvironment } from '../src/infrastructure/environment.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -67,7 +67,7 @@ class CheckProject {
             .filter((file) => file.endsWith('.tsx'))
             .map((file) => 'src/' + file),
         ) +
-        "\nexport default CodebaseConfiguration.create([...implementation, 'config/assets.ts', ...pages], ['src/**/*.test.ts'], { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname }, {} )\n",
+        "\nexport default CodebaseConfiguration.create([...implementation, ...pages], ['src/**/*.test.ts'], { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname }, {} )\n",
     )
     for (const [file, text] of Object.entries(files)) {
       const target = join(root, 'src', file)
@@ -222,7 +222,7 @@ test('TypeScript 复用默认构建信息并更新依赖方的诊断', (t) => {
  */
 test('测试入口使用 Node 默认编译缓存并在禁写进程中继续加载 TS', () => {
   const args = [
-    '--import=./templates/game/.maker/test.ts',
+    '--import=./src/maintenance/test.ts',
     '--input-type=module',
     '--eval',
     "import { getCompileCacheDir } from 'node:module'; await import('./src/inspection/Diagnostic.ts'); console.log(getCompileCacheDir() === undefined ? 'false' : 'true')",
@@ -1035,39 +1035,19 @@ test('ESLint and Prettier run only when their check stages are selected', async 
 /**
  * @need verification: verification-asset-build
  */
-test('defaults are accepted and the editable resource configuration still rejects named exports', async (t) => {
-  const text = 'export default {}\n'
+test('资源同名源码沿用普通源码的声明和导出规则', async (t) => {
   const root = CheckProject.create(t, {
-    'assets.ts': text,
-    'variable.ts': 'export const assetConfig: number = 1\n',
-    'main.ts': "import '../config/assets.ts'\n",
+    'assets.ts': 'export const assetConfig: number = 1\n',
+    'variable.ts': 'export const value: number = 2\n',
   })
-  mkdirSync(join(root, 'config'))
-  const config = join(root, 'config/assets.ts')
-  writeFileSync(config, text)
   const { diagnostics } = await service.check(root)
   assert.deepEqual(
-    diagnostics.filter((d) => d.file === 'config/assets.ts' || d.file === 'src/assets.ts'),
-    [],
-  )
-  assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/declarations').map((d) => d.file),
-    ['src/variable.ts'],
-  )
-  const invalidRoot = CheckProject.create(t, { 'main.ts': "import '../config/assets.ts'\n" })
-  mkdirSync(join(invalidRoot, 'config'))
-  writeFileSync(
-    join(invalidRoot, 'config/assets.ts'),
-    'export interface AssetConfig {\n  readonly name: string\n}\n',
-  )
-  const invalid = await service.check(invalidRoot)
-  assert.deepEqual(
-    invalid.diagnostics.filter((d) => d.file === 'config/assets.ts').map((d) => d.rule),
-    ['no-restricted-syntax'],
+    ['src/assets.ts', 'src/variable.ts'],
   )
   assert.deepEqual(
     diagnostics.filter((d) => d.rule === 'static-oop/named-exports').map((d) => d.file),
-    ['src/variable.ts'],
+    ['src/assets.ts', 'src/variable.ts'],
   )
 })
 
@@ -1087,13 +1067,14 @@ test('environment access is restricted to the registry across author and tool fi
       'child.ts':
         "import { spawnSync } from 'node:child_process'\nspawnSync('node', [], { windowsHide: true, env: { VALUE: 'yes' } })\n",
       'registered-child.ts':
-        "import { spawnSync } from 'node:child_process'\nimport { MakerEnvironment } from '../.maker/environment.ts'\nspawnSync('node', [], { windowsHide: true, env: MakerEnvironment.independentTests() })\n",
+        "import { spawnSync } from 'node:child_process'\nimport { MakerEnvironment } from './infrastructure/environment.ts'\nspawnSync('node', [], { windowsHide: true, env: MakerEnvironment.independentTests() })\n",
     },
     { jsx: 'preserve' },
   )
   mkdirSync(join(root, '.maker'))
+  mkdirSync(join(root, 'src/infrastructure'))
   writeFileSync(
-    join(root, '.maker/environment.ts'),
+    join(root, 'src/infrastructure/environment.ts'),
     'export class MakerEnvironment { static independentTests() { return process.env } }\n',
   )
   writeFileSync(join(root, '.maker/other.mjs'), 'const { env } = process\n')

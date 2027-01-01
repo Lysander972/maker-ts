@@ -2,6 +2,7 @@ import { Dict, Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
 import { CompilerError } from './BuildOutput.ts'
 import { basename, resolve } from 'node:path'
+import { I18nPlugin } from './I18nPlugin.ts'
 import { StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { z } from 'zod'
@@ -99,12 +100,15 @@ export class UiTsxCompiler {
    */
   public compile(configFile: string): UiTsxResult {
     const project: AuthorProject = new AuthorProject(configFile)
+    const resources: StaticResources = StaticResources.create(project)
+    resources.synchronize(false)
     const program: ts.Program = ts.createProgram(
-      project.config.fileNames,
+      [...new Set([...project.config.fileNames, ...project.virtualSources.keys()])],
       project.config.options,
       project.luaHost(project.config.options),
     )
-    const errors: readonly ts.Diagnostic[] = program.getSyntacticDiagnostics()
+    const errors: ts.Diagnostic[] = [...program.getSyntacticDiagnostics()]
+    if (errors.length === 0) errors.push(...new I18nPlugin(resources).prepare(project, program))
     if (errors.length > 0)
       return {
         files: [],
@@ -113,7 +117,7 @@ export class UiTsxCompiler {
           ts.flattenDiagnosticMessageText(error.messageText, '\n'),
         ),
       }
-    return this.compileProgram(project, program, StaticResources.create(project))
+    return this.compileProgram(project, program, resources)
   }
   public compileProgram(
     project: AuthorProject,
