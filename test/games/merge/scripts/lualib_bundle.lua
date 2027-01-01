@@ -231,26 +231,64 @@ local function __TS__ArraySome(self, callbackfn, thisArg)
     return false
 end
 
-local function __TS__StringPosition(position, length)
-    if position ~= position then
-        return 0
+local __TS__Symbol, Symbol
+do
+    local symbolMetatable = {__tostring = function(self)
+        return ("Symbol(" .. (self.description or "")) .. ")"
+    end}
+    function __TS__Symbol(description)
+        return setmetatable({description = description}, symbolMetatable)
     end
-    if position >= length then
-        return length
-    end
-    if position <= -length then
-        return -length
-    end
-    return position >= 0 and math.floor(position) or math.ceil(position)
+    Symbol = {
+        asyncDispose = __TS__Symbol("Symbol.asyncDispose"),
+        dispose = __TS__Symbol("Symbol.dispose"),
+        iterator = __TS__Symbol("Symbol.iterator"),
+        hasInstance = __TS__Symbol("Symbol.hasInstance"),
+        species = __TS__Symbol("Symbol.species"),
+        toStringTag = __TS__Symbol("Symbol.toStringTag")
+    }
 end
 
-local function __TS__StringIncludes(self, searchString, position)
-    position = position == nil and 0 or __TS__StringPosition(position, #self)
-    if position < 0 then
-        position = 0
+local WeakSet
+do
+    WeakSet = __TS__Class()
+    WeakSet.name = "WeakSet"
+    function WeakSet.prototype.____constructor(self, values)
+        self[Symbol.toStringTag] = "WeakSet"
+        self.items = {}
+        setmetatable(self.items, {__mode = "k"})
+        if values == nil then
+            return
+        end
+        local iterable = values
+        if iterable[Symbol.iterator] then
+            local iterator = iterable[Symbol.iterator](iterable)
+            while true do
+                local result = iterator:next()
+                if result.done then
+                    break
+                end
+                self.items[result.value] = true
+            end
+        else
+            for ____, value in ipairs(values) do
+                self.items[value] = true
+            end
+        end
     end
-    local index = string.find(self, searchString, position + 1, true)
-    return index ~= nil
+    function WeakSet.prototype.add(self, value)
+        self.items[value] = true
+        return self
+    end
+    function WeakSet.prototype.delete(self, value)
+        local contains = self:has(value)
+        self.items[value] = nil
+        return contains
+    end
+    function WeakSet.prototype.has(self, value)
+        return self.items[value] == true
+    end
+    WeakSet[Symbol.species] = WeakSet
 end
 
 local function __TS__ClassExtends(target, base)
@@ -276,6 +314,212 @@ local function __TS__ClassExtends(target, base)
     if type(base.prototype.__tostring) == "function" then
         target.prototype.__tostring = base.prototype.__tostring
     end
+end
+
+local function __TS__ArrayMap(self, callbackfn, thisArg)
+    local result = {}
+    for i = 1, #self do
+        result[i] = callbackfn(thisArg, self[i], i - 1, self)
+    end
+    return result
+end
+
+local function __TS__ObjectEntries(obj)
+    local result = {}
+    local len = 0
+    for key in pairs(obj) do
+        len = len + 1
+        result[len] = {key, obj[key]}
+    end
+    return result
+end
+
+local function __TS__TypeOf(value)
+    local luaType = type(value)
+    if luaType == "table" then
+        return "object"
+    elseif luaType == "nil" then
+        return "undefined"
+    else
+        return luaType
+    end
+end
+
+local function __TS__ArrayIsArray(value)
+    return type(value) == "table" and (value[1] ~= nil or next(value) == nil)
+end
+
+local function __TS__ObjectKeys(obj)
+    local result = {}
+    local len = 0
+    for key in pairs(obj) do
+        len = len + 1
+        result[len] = key
+    end
+    return result
+end
+
+local function __TS__StringPosition(position, length)
+    if position ~= position then
+        return 0
+    end
+    if position >= length then
+        return length
+    end
+    if position <= -length then
+        return -length
+    end
+    return position >= 0 and math.floor(position) or math.ceil(position)
+end
+
+local function __TS__StringStartsWith(self, searchString, position)
+    position = position == nil and 0 or __TS__StringPosition(position, #self)
+    if position < 0 then
+        position = 0
+    end
+    return string.sub(self, position + 1, #searchString + position) == searchString
+end
+
+---@param first? integer
+---@param last? integer
+local function __TS__InstanceOf(obj, classTbl, first, last)
+    if type(classTbl) ~= "table" then
+        error("Right-hand side of 'instanceof' is not an object", 0)
+    end
+    if type(obj) == "table" then
+        local luaClass = obj.constructor
+        if luaClass == classTbl then return true end
+        local value = ____ranges[luaClass]
+        local target = first or ____ranges[classTbl]
+        if value and target then
+            local id = value & 0xffffffff
+            if first and last then return ((id - first) | (last - id)) >= 0 end
+            return ((id - (target & 0xffffffff)) | ((target >> 32) - id)) >= 0
+        end
+        while luaClass ~= nil do
+            luaClass = luaClass.____super
+            if luaClass == classTbl then return true end
+        end
+    end
+    return false
+end
+
+local function __TS__ArraySlice(self, first, last)
+    local len = #self
+    first = first or 0
+    if first < 0 then
+        first = len + first
+        if first < 0 then
+            first = 0
+        end
+    else
+        if first > len then
+            first = len
+        end
+    end
+    last = last or len
+    if last < 0 then
+        last = len + last
+        if last < 0 then
+            last = 0
+        end
+    else
+        if last > len then
+            last = len
+        end
+    end
+    local out = {}
+    first = first + 1
+    last = last + 1
+    local n = 1
+    while first < last do
+        out[n] = self[first]
+        first = first + 1
+        n = n + 1
+    end
+    return out
+end
+
+local function __TS__CountVarargs(...)
+    return select("#", ...)
+end
+
+local function __TS__SparseArrayNew(...)
+    local sparseArray = {...}
+    sparseArray.sparseLength = __TS__CountVarargs(...)
+    return sparseArray
+end
+
+local function __TS__SparseArrayPush(sparseArray, ...)
+    local args = {...}
+    local argsLen = __TS__CountVarargs(...)
+    local listLen = sparseArray.sparseLength
+    for i = 1, argsLen do
+        sparseArray[listLen + i] = args[i]
+    end
+    sparseArray.sparseLength = listLen + argsLen
+end
+
+local function __TS__SparseArraySpread(sparseArray)
+    local _unpack = table.unpack
+    return _unpack(sparseArray, 1, sparseArray.sparseLength)
+end
+
+local function __TS__ObjectDefineProperty(target, key, desc)
+    local luaKey = type(key) == "number" and key + 1 or key
+    local value = rawget(target, luaKey)
+    local hasGetterOrSetter = desc.get ~= nil or desc.set ~= nil
+    local descriptor
+    if hasGetterOrSetter then
+        if value ~= nil then
+            error(
+                "Cannot redefine property: " .. tostring(key),
+                0
+            )
+        end
+        descriptor = desc
+    else
+        local valueExists = value ~= nil
+        local ____desc_set_4 = desc.set
+        local ____desc_get_5 = desc.get
+        local ____desc_configurable_0 = desc.configurable
+        if ____desc_configurable_0 == nil then
+            ____desc_configurable_0 = valueExists
+        end
+        local ____desc_enumerable_1 = desc.enumerable
+        if ____desc_enumerable_1 == nil then
+            ____desc_enumerable_1 = valueExists
+        end
+        local ____desc_writable_2 = desc.writable
+        if ____desc_writable_2 == nil then
+            ____desc_writable_2 = valueExists
+        end
+        local ____temp_3
+        if desc.value ~= nil then
+            ____temp_3 = desc.value
+        else
+            ____temp_3 = value
+        end
+        descriptor = {
+            set = ____desc_set_4,
+            get = ____desc_get_5,
+            configurable = ____desc_configurable_0,
+            enumerable = ____desc_enumerable_1,
+            writable = ____desc_writable_2,
+            value = ____temp_3
+        }
+    end
+    __TS__SetDescriptor(target, luaKey, descriptor)
+    return target
+end
+
+local function __TS__StringIncludes(self, searchString, position)
+    position = position == nil and 0 or __TS__StringPosition(position, #self)
+    if position < 0 then
+        position = 0
+    end
+    local index = string.find(self, searchString, position + 1, true)
+    return index ~= nil
 end
 
 local Error, RangeError, ReferenceError, SyntaxError, TypeError, URIError
@@ -354,58 +598,6 @@ do
     URIError = createErrorClass(nil, "URIError")
 end
 
-local __TS__Symbol, Symbol
-do
-    local symbolMetatable = {__tostring = function(self)
-        return ("Symbol(" .. (self.description or "")) .. ")"
-    end}
-    function __TS__Symbol(description)
-        return setmetatable({description = description}, symbolMetatable)
-    end
-    Symbol = {
-        asyncDispose = __TS__Symbol("Symbol.asyncDispose"),
-        dispose = __TS__Symbol("Symbol.dispose"),
-        iterator = __TS__Symbol("Symbol.iterator"),
-        hasInstance = __TS__Symbol("Symbol.hasInstance"),
-        species = __TS__Symbol("Symbol.species"),
-        toStringTag = __TS__Symbol("Symbol.toStringTag")
-    }
-end
-
----@param first? integer
----@param last? integer
-local function __TS__InstanceOf(obj, classTbl, first, last)
-    if type(classTbl) ~= "table" then
-        error("Right-hand side of 'instanceof' is not an object", 0)
-    end
-    if type(obj) == "table" then
-        local luaClass = obj.constructor
-        if luaClass == classTbl then return true end
-        local value = ____ranges[luaClass]
-        local target = first or ____ranges[classTbl]
-        if value and target then
-            local id = value & 0xffffffff
-            if first and last then return ((id - first) | (last - id)) >= 0 end
-            return ((id - (target & 0xffffffff)) | ((target >> 32) - id)) >= 0
-        end
-        while luaClass ~= nil do
-            luaClass = luaClass.____super
-            if luaClass == classTbl then return true end
-        end
-    end
-    return false
-end
-
-local function __TS__ObjectEntries(obj)
-    local result = {}
-    local len = 0
-    for key in pairs(obj) do
-        len = len + 1
-        result[len] = {key, obj[key]}
-    end
-    return result
-end
-
 return {
   __TS__Class = __TS__Class,
   __TS__Number = __TS__Number,
@@ -415,13 +607,24 @@ return {
   __TS__New = __TS__New,
   __TS__ArrayForEach = __TS__ArrayForEach,
   __TS__ArraySome = __TS__ArraySome,
+  WeakSet = WeakSet,
+  __TS__ClassExtends = __TS__ClassExtends,
+  __TS__ArrayMap = __TS__ArrayMap,
+  __TS__ObjectEntries = __TS__ObjectEntries,
+  __TS__TypeOf = __TS__TypeOf,
+  __TS__ArrayIsArray = __TS__ArrayIsArray,
+  __TS__ObjectKeys = __TS__ObjectKeys,
+  __TS__StringStartsWith = __TS__StringStartsWith,
+  __TS__InstanceOf = __TS__InstanceOf,
+  __TS__ArraySlice = __TS__ArraySlice,
+  __TS__SparseArrayNew = __TS__SparseArrayNew,
+  __TS__SparseArrayPush = __TS__SparseArrayPush,
+  __TS__SparseArraySpread = __TS__SparseArraySpread,
+  __TS__ObjectDefineProperty = __TS__ObjectDefineProperty,
   Error = Error,
   RangeError = RangeError,
   ReferenceError = ReferenceError,
   SyntaxError = SyntaxError,
   TypeError = TypeError,
-  URIError = URIError,
-  __TS__ClassExtends = __TS__ClassExtends,
-  __TS__InstanceOf = __TS__InstanceOf,
-  __TS__ObjectEntries = __TS__ObjectEntries
+  URIError = URIError
 }

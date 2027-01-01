@@ -273,7 +273,13 @@ export class Game {static start():void{}}`,
     )
     const lua = readFileSync('scripts/main.lua', 'utf8')
     const tree = luaparse.parse(lua, { luaVersion: '5.3', encodingMode: 'x-user-defined' })
-    const call = tree.body[1]
+    const outer = tree.body.at(-1)
+    assert.equal(outer?.type, 'ReturnStatement')
+    const run = outer.arguments[0]
+    assert.equal(run?.type, 'CallExpression')
+    const module = run.arguments[0]
+    assert.equal(module?.type, 'FunctionDeclaration')
+    const call = module.body[1]
     assert.ok(call?.type === 'CallStatement' && call.expression.type === 'CallExpression')
     const registration = call.expression
     assert.equal(registration.base.type, 'MemberExpression')
@@ -285,7 +291,7 @@ export class Game {static start():void{}}`,
       }),
       ['ItemRow', 'ui/components/ItemRow.ui.json'],
     )
-    const binding = tree.body.find(
+    const binding = module.body.find(
       (stmt) =>
         stmt.type === 'AssignmentStatement' &&
         stmt.variables[0]?.type === 'MemberExpression' &&

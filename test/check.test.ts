@@ -123,7 +123,7 @@ test('工具白名单按声明来源识别重导出成员并拒绝未登记成�
     'const values=Dict.fromEntries(Dict.entries({one: entry.isSome()?entry.value:""}))',
     'if(result.isError()) Dict.keys({reason: result.error})',
     'Object.keys(values)',
-    'Object.freeze(values)',
+    'Object.getOwnPropertyNames(values)',
   ].join('\n')
   const reports = await eslint.lintText(source, { filePath })
   assert.deepEqual(
@@ -811,8 +811,8 @@ test('nested scripts trigger the language gate and the preset only checks nullis
     'option.ts': 'function readOption(){return Option.getOrElse(value,()=>0)}\n',
     'main.ts': '/** @fallback 缺失时使用默认名称。 */\nfunction read(){return "name"}\n',
   })
-  mkdirSync(join(root, 'tools/deep'), { recursive: true })
-  writeFileSync(join(root, 'tools/deep/part.mjs'), 'export const part = 1\n')
+  mkdirSync(join(root, 'src/deep'), { recursive: true })
+  writeFileSync(join(root, 'src/deep/part.mjs'), 'export const part = 1\n')
   const { diagnostics } = await service.check(root, Option.None(), {
     eslint: true,
     prettier: false,
@@ -821,7 +821,7 @@ test('nested scripts trigger the language gate and the preset only checks nullis
     diagnostics
       .filter((d) => ['static-oop/require-fallback-reason', 'MK058'].includes(d.rule))
       .map((d) => [d.rule, d.file]),
-    [['MK058', 'tools/deep/part.mjs']],
+    [['MK058', 'src/deep/part.mjs']],
   )
 })
 
@@ -1116,6 +1116,7 @@ test('environment access is restricted to the registry across author and tool fi
       'src/child.ts',
       'src/direct.ts',
       'src/external.ts',
+      'src/page.tsx',
     ],
   )
   const filename = join(root, 'src/page.tsx')

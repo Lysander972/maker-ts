@@ -72,21 +72,16 @@
       "file": "test/compiler.test.ts",
       "job": "check",
       "needs": [
-        "verification-public-site",
         "verification-typescript-lua-translation",
-        "verification-lua-lsp",
-        "verification-server-entry",
-        "verification-lua-source-map",
-        "verification-maker-workspace-commands",
-        "verification-author-types",
-        "verification-build-artifact-agents",
         "verification-game-install",
-        "verification-standard-tstl",
         "ver-sdk-return-contract",
         "ver-lua-runtime-stack",
-        "verification-cli-error-stack"
+        "verification-public-site",
+        "verification-standard-tstl",
+        "verification-lua-lsp",
+        "verification-server-entry"
       ],
-      "behavior": "Lua 5.4 编译目标、源码映射、统一工作区、JSON Schema、启动点与资源白名单、数组展开、接收者、TSX 事件引用与页面处理器参数"
+      "behavior": "Lua 转译、接收者、双端入口与运行时栈"
     },
     {
       "file": "test/sdk-architecture.test.ts",
@@ -127,18 +122,15 @@
       "file": "test/tsx-events.test.ts",
       "job": "check",
       "needs": [
+        "verification-author-projection",
+        "verification-tool-cache",
+        "verification-build-output-sync",
         "verification-tsx-event-references",
         "verification-runtime-pointer-handlers",
-        "verification-author-projection",
-        "verification-asset-whitelist",
-        "verification-text-overflow-lint",
-        "verification-maker-workspace-commands",
-        "verification-asset-build",
-        "verification-build-output-sync",
         "verification-build-artifact-agents",
-        "verification-tool-cache"
+        "verification-maker-workspace-commands"
       ],
-      "behavior": "TSX 事件引用、页面类型推断、运行时指针回调转译与资源引用往返"
+      "behavior": "TSX 事件、页面类型、编辑器与虚拟资源声明"
     },
     {
       "file": "test/ui-contract.test.ts",
@@ -187,6 +179,31 @@
       "job": "check",
       "needs": ["verification-public-site"],
       "behavior": "商店支付、库存与限额"
+    },
+    {
+      "file": "test/assets.test.ts",
+      "job": "check",
+      "needs": [
+        "verification-asset-build",
+        "verification-maker-workspace-commands",
+        "verification-author-projection",
+        "verification-asset-whitelist",
+        "verification-text-overflow-lint"
+      ],
+      "behavior": "图片转码、资产白名单、冲突检查与增量构建"
+    },
+    {
+      "file": "test/compiler-entry.test.ts",
+      "job": "check",
+      "needs": [
+        "verification-lua-source-map",
+        "verification-maker-workspace-commands",
+        "verification-cli-error-stack",
+        "verification-author-types",
+        "verification-build-artifact-agents",
+        "verification-typescript-lua-translation"
+      ],
+      "behavior": "入口映射、SDK 调用、构建和产物清理"
     }
   ]
 }

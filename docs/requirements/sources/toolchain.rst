@@ -807,7 +807,7 @@ maker-ts 工具链需求基线
 
    验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。
 
-   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。GitHub Actions 仅使用托管 ubuntu-latest runner；需 Maker Runtime 的 author-flow 套件标记为 local，由 `pnpm run test:author-flow` 在已安装运行时的环境执行，不进入 CI。
+   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。编译入口与转译用例、资源构建与 TSX 事件用例分别在独立 Node 测试进程运行，避免同一进程累积多组 SDK 编译上下文。GitHub Actions 仅使用托管 ubuntu-latest runner；需 Maker Runtime 的 author-flow 套件标记为 local，由 `pnpm run test:author-flow` 在已安装运行时的环境执行，不进入 CI。
 
 .. source:: 对比评估
    :id: req-maker-agent-comparative-evaluation-1

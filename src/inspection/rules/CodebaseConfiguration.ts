@@ -9,6 +9,10 @@ import { BackgroundProcess } from './BackgroundProcess.ts'
 import { TestFileIsolation } from './TestFileIsolation.ts'
 import { ServiceConstruction } from './ServiceConstruction.ts'
 
+interface ProjectParserOptions extends Linter.ParserOptions {
+  readonly tsconfigRootDir: string
+}
+
 /**
  * @anchor static-oop-config
  * @need implementation: impl-sdk-option-boundary
@@ -24,7 +28,7 @@ export class CodebaseConfiguration {
   public static create(
     implementation: readonly string[],
     tests: readonly string[],
-    parserOptions: Linter.ParserOptions,
+    parserOptions: ProjectParserOptions,
     whitelist: UserWhitelist,
   ): Linter.Config[] {
     const options: StaticOopOptions = {
@@ -71,7 +75,7 @@ export class CodebaseConfiguration {
       // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src、bin 与 templates/game/.maker。
       (entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
-          ? { ...entry, files: [sources], ignores: [...entries] }
+          ? { ...entry, files: [sources], ignores: [...entries, ...pageFiles] }
           : entry,
     )
     if (pageFiles.length > 0)
@@ -112,7 +116,13 @@ export class CodebaseConfiguration {
       },
       {
         files: ['**/*.{js,mjs,cjs,jsx}'],
-        languageOptions: { parser: tseslint.parser, parserOptions: { jsDocParsingMode: 'all' } },
+        languageOptions: {
+          parser: tseslint.parser,
+          parserOptions: {
+            jsDocParsingMode: 'all',
+            tsconfigRootDir: parserOptions.tsconfigRootDir,
+          },
+        },
         linterOptions: { noInlineConfig: true },
       },
       {

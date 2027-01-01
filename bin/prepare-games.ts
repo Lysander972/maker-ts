@@ -20,8 +20,8 @@ class GameTemplateError extends Error {
   public override get name(): string {
     return this.label
   }
-  public constructor(message: string) {
-    super(message)
+  public constructor(message: string, options: ErrorOptions = {}) {
+    super(message, options)
   }
 }
 /**
@@ -88,7 +88,7 @@ class GameTemplates {
       StaticResources.create(new AuthorProject(join(root, 'tsconfig.json'))).synchronize()
     } catch (error: unknown) {
       if (error instanceof CheckedException) {
-        throw new GameTemplateError(error.message)
+        throw new GameTemplateError(error.message, { cause: error })
       } else {
         throw error
       }

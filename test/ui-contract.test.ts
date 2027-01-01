@@ -1,3 +1,5 @@
+import { MakerFacts } from '../src/sdk/maker-facts.ts'
+import { TypeScriptDeclarationSerializer } from '../src/sdk/TypeScriptDeclarationSerializer.ts'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
@@ -188,9 +190,14 @@ test('all engine parameter annotations agree with the registered exceptions and 
     visit(file)
   }
   const wrong: string[] = []
+  const active = new Set(
+    new TypeScriptDeclarationSerializer()
+      .effective(MakerFacts.data.entries)
+      .map((entry) => entry.source + ':' + entry.line),
+  )
   for (const [path, source] of files) {
     for (const [line, text] of source.split('\n').entries()) {
-      if (!text.startsWith('function ')) continue
+      if (!text.startsWith('function ') || !active.has(path + ':' + (line + 1))) continue
       const signature = text.slice(9).split('(')
       const name = signature[0]!.replace(':', '.')
       const key = name.includes('.') ? name : '.' + name

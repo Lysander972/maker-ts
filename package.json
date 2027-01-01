@@ -40,7 +40,7 @@
     "test:aot": "node --import=./templates/game/.maker/test.ts --test test/aot.ts",
     "test:tstl-aot": "node --import=./templates/game/.maker/test.ts --test test/tstl-aot.ts",
     "test:lua-lsp": "node --import=./templates/game/.maker/test.ts --test test/lua-lsp.ts",
-    "test:static": "node --import=./templates/game/.maker/test.ts --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/compiler.test.ts test/games.test.ts test/publication.test.ts test/store-evolution.test.ts test/sdk-architecture.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
+    "test:static": "node --import=./templates/game/.maker/test.ts --test test/acceptance-matrix.test.ts test/architecture.test.ts test/check.test.ts test/assets.test.ts test/compiler-entry.test.ts test/compiler.test.ts test/games.test.ts test/publication.test.ts test/store-evolution.test.ts test/sdk-architecture.test.ts test/sdk.test.ts test/tsx-events.test.ts test/ui-contract.test.ts test/ui-transpiler.test.ts",
     "test:author-flow": "node --import=./templates/game/.maker/test.ts --test test/author-flow.test.ts",
     "hooks:install": "git config --local core.hooksPath .githooks",
     "build:maker": "node bin/build-maker.ts",

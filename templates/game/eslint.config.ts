@@ -9,6 +9,8 @@ const options = {
     maker: true,
     'maker-ts': true,
     'static-oop-for-aot': true,
+    // Option 和 Dict 由 static-oop-for-aot 重导出，规则按原始声明识别成员。
+    '@bloodyowl/boxed': ['value', 'values'],
     node: true,
   },
 } as const

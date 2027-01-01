@@ -1,3 +1,4 @@
+import { EventProject, gameEntry, form, main } from './event-project.ts'
 import { Option } from 'static-oop-for-aot'
 import { ValidationResources } from '../bin/maker-web.ts'
 const { workspaceRuntimeRoot, workspaceWebFiles } = ValidationResources
@@ -6,70 +7,27 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   statSync,
   utimesSync,
-  rmSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { test, type TestContext } from 'node:test'
+import { test } from 'node:test'
 import ts from 'typescript'
 import { TypeScriptProject } from '../src/infrastructure/TypeScriptProject.ts'
 import luaparse from 'luaparse'
-import sharp from 'sharp'
-import { BuildCommand } from '../src/cli/BuildCommand.ts'
-import { AuthorProject } from '../src/compiler/AuthorProject.ts'
-import { StaticResources } from '../src/compiler/StaticResources.ts'
-import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
+
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
-
-/**
- * @need verification: verification-tsx-event-references
- */
-const form = `import type { ButtonClickHandler, PointerHandler, SliderChangeHandler, CheckboxChangeHandler, TextSubmitHandler, EventHandler } from 'maker/ui'
-interface Props {
-  press: ButtonClickHandler
-  point: PointerHandler
-  slide: SliderChangeHandler
-  toggle: CheckboxChangeHandler
-  send: TextSubmitHandler
-  accept: EventHandler<'Alert.action','onClick'>
-  open: EventHandler<'Timeline.items','onClick'>
-}
-export default function Form({press,point,slide,toggle,send,accept,open}:Props) {
-  return (
-  <Panel onPointerDown={point}>
-    <Button onClick={press} text="$press" />
-    <Button onClick={press} />
-    <Slider onChange={slide} />
-    <Checkbox onChange={toggle} />
-    <TextField onSubmit={send} />
-    <Alert action={{text:"OK",onClick:accept}} />
-    <Timeline items={[{title:"Open",onClick:open}]} />
-  </Panel>
-) }`
-const gameEntry = 'export class Game { static start(): void {} }\n'
-const main = `import {UI} from 'maker/ui'
-import form from './form'
-export const page = UI.LoadJSON(form, {
-  press: (button,event) => {button.SetDisabled(true);void event?.pointerId},
-  point: (event,widget) => {void event.pointerId;void widget.props},
-  slide: (_slider,value) => {void (value + 2)},
-  toggle: (_checkbox,checked) => {void !checked},
-  send: (_input,text) => {void text.length},
-  accept: alert => {void alert.props},
-  open: (item,index) => {void item.title;void index}
-})`
 
 /**
  * @need verification: verification-author-projection
  * @need verification: verification-tool-cache
  */
-test('Node 测试读取本次检查的内存资源声明，保留失效成员诊断', () => {
-  const root = resolve('templates/game')
+test('Node 测试读取本次检查的内存资源声明，保留失效成员诊断', (t) => {
+  const root = AuthorWorkspace.create(t, 'node-types-')
+  AuthorWorkspace.scaffold(root)
   const declaration = join(root, '.maker/types/maker-resources.d.ts')
   const testFile = join(root, 'test/resource-probe.ts')
   const sources = new Map([
@@ -100,6 +58,7 @@ test('Node 测试读取本次检查的内存资源声明，保留失效成员诊
       virtualSources: sources,
     })),
   )
+  writeFileSync(testFile, sources.get(testFile)!.text)
   const result = reader.read(root)
   const diagnostics = result.errors.filter(
     (issue) => issue.file && resolve(issue.file.fileName) === testFile,
@@ -120,35 +79,6 @@ test('Node 测试读取本次检查的内存资源声明，保留失效成员诊
   assert.equal(updated.length, 1)
   assert.ok(ts.flattenDiagnosticMessageText(updated[0]!.messageText, ' ').includes('fresh$png'))
 })
-
-class EventProject {
-  private constructor() {}
-  public static reverse(root: string, file: string) {
-    const project = new AuthorProject(join(root, 'tsconfig.json'))
-    const layout = file.slice('built-assets/ui/'.length)
-    const refs = JSON.parse(readFileSync(join(root, '.maker/ui-references', layout), 'utf8'))
-    return new UiTsxCompiler().importTsx(
-      readFileSync(join(root, file), 'utf8'),
-      project.root,
-      layout,
-      new Set<string>(refs),
-      StaticResources.create(project),
-    ).contents
-  }
-  public static create(t: TestContext) {
-    const root = AuthorWorkspace.create(t, 'maker-events-')
-    mkdirSync(join(root, 'src'))
-    AuthorWorkspace.configuration(root)
-    AuthorWorkspace.sdkConfiguration(root)
-    writeFileSync(join(root, 'package.json'), '{"type":"module"}')
-    const view = join(root, 'src/form.tsx')
-    const controller = join(root, 'src/main.ts')
-    writeFileSync(view, form)
-    writeFileSync(controller, main + '\n' + gameEntry)
-    AuthorWorkspace.assertWorkspace(root)
-    return { root, view, controller, build: new BuildCommand(new TypeScriptToLuaCompiler(), root) }
-  }
-}
 
 /**
  * @need verification: verification-build-output-sync
@@ -211,6 +141,9 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   assert.equal(readFileSync(join(target, 'built-assets/message.txt'), 'utf8'), 'def')
 })
 
+/**
+ * @need verification: verification-tsx-event-references
+ */
 test('TSX event references survive in-memory conversion and remain static in Lua', async (t) => {
   const { root, view, build } = EventProject.create(t)
   assert.equal(await build.run(['build']), 0)
@@ -456,508 +389,6 @@ export class Game {
   assert.equal(existsSync(join(root, 'scripts/main.lua')), false)
 })
 
-/**
- * @need verification: verification-asset-build
- * @need verification: verification-maker-workspace-commands
- */
-test('asset build follows dependencies, converts bound paths and reconciles incremental outputs', async (t) => {
-  const { root, view, controller, build } = EventProject.create(t)
-  mkdirSync(join(root, 'config'))
-  const config = join(root, 'config/assets.ts')
-  const input = join(root, 'assets')
-  const output = join(root, 'built-assets')
-  const cache = join(root, '.maker/asset-cache')
-  const write = (path: string, content: Parameters<typeof writeFileSync>[1]) => {
-    mkdirSync(join(input, path, '..'), { recursive: true })
-    writeFileSync(join(input, path), content)
-  }
-  const raw = Buffer.alloc(128 * 128 * 4)
-  for (let i = 0; i < raw.length; i += 4) {
-    raw[i] = i / 4
-    raw[i + 1] = i / 512
-    raw[i + 2] = (i / 4) ** 2
-    raw[i + 3] = i % 256
-  }
-  const image = await sharp(raw, { raw: { width: 128, height: 128, channels: 4 } })
-    .png({ compressionLevel: 0 })
-    .toBuffer()
-  for (const file of ['home.png', 'icon.png', 'fx/page.png', 'skip.png', 'fixed.png'])
-    write(file, image)
-  write('orphan.png', 'unused')
-  write('submission/images/home.png', image)
-  write('submission/draft.png', image)
-  write('fx/load.jsonc', '{ // "orphan.png"\n "chain": ["motion.fsm", "model.skel"] }')
-  write('fx/motion.fsm', '{"more":"tree.blendspace"}')
-  write('fx/tree.blendspace', '{"resource":"mat.xml","back":"motion.fsm"}')
-  write('fx/mat.xml', '<texture src="../fixed.png"/>')
-  write('fx/model.skel', 'skeleton')
-  write('fx/model.atlas', '\npage.png\nsize: 128,128\n')
-  write('dynamic/one.json', '{"sound":"audio.ogg"}')
-  write('dynamic/audio.ogg', 'audio')
-  const header = "import {assets} from 'maker/assets'\n"
-  writeFileSync(
-    controller,
-    header +
-      'export const list = [assets.home$png, assets.fx.load$jsonc, assets.skip$png]\n' +
-      gameEntry,
-  )
-  writeFileSync(
-    view,
-    header +
-      'export default <Panel backgroundImage={assets.icon$png}><Label text="icon.png"/></Panel>',
-  )
-  const configure = (quality: number) =>
-    writeFileSync(
-      config,
-      `export default {
-    prune:{enabled:true,keep:['dynamic/*.json','submission/images/**']},
-    images:{enabled:true,quality:${quality},format:'webp',exclude:['skip.png','submission/**'],files:[{path:'icon.png',format:'png',quality:42}]},
-  }`,
-    )
-  configure(83)
-  // 源目录中的旧旁文件不应被复制到转码结果。
-  write('home.png.meta', '{"uuid":"same"}')
-  assert.equal(await build.run(['typecheck']), 0)
-  assert.equal(existsSync(cache), false)
-  assert.equal(await build.run(['build']), 0)
-  const lua = () => readFileSync(join(root, 'scripts/main.lua'), 'utf8')
-  const layout = 'built-assets/ui/form.ui.json'
-  const ui = () => JSON.parse(readFileSync(join(root, layout), 'utf8'))
-  assert.ok(lua().includes('home.webp'))
-  assert.equal(ui().backgroundImage, 'icon.png')
-  assert.equal(ui().children[0].text, 'icon.png')
-  const read = (file: string) => readFileSync(join(output, file))
-  for (const f of [
-    'fx/page.png',
-    'fx/model.atlas',
-    'fx/model.skel',
-    'fx/mat.xml',
-    'fixed.png',
-    'skip.png',
-    'dynamic/audio.ogg',
-  ])
-    assert.deepEqual(read(f), readFileSync(join(input, f)))
-  const submission = join(root, 'built-assets/submission')
-  assert.deepEqual(readFileSync(join(submission, 'images/home.png')), image)
-  assert.equal(existsSync(join(submission, 'draft.png')), false)
-  assert.equal(existsSync(join(output, 'orphan.png')), false)
-  assert.equal(existsSync(join(output, 'home.png')), false)
-  assert.equal(existsSync(join(output, 'home.webp.meta')), false)
-  writeFileSync(join(output, 'home.webp.meta'), '{}')
-  assert.deepEqual(
-    read('icon.png'),
-    await sharp(image).png({ palette: true, quality: 42 }).toBuffer(),
-  )
-  assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 83 }).toBuffer())
-  assert.equal((await sharp(read('icon.png')).metadata()).hasAlpha, true)
-  const report = JSON.parse(readFileSync(join(root, '.maker/asset-report.json'), 'utf8'))
-  assert.equal(report.prunedBytes, image.length + 6)
-  assert.equal(
-    report.compressedBytes,
-    image.length * 2 - read('icon.png').length - read('home.webp').length,
-  )
-  assert.equal(report.outputBytes, report.inputBytes - report.prunedBytes - report.compressedBytes)
-  assert.deepEqual(readFileSync(join(input, 'icon.png')), image)
-  const group = JSON.parse(readFileSync(join(root, '.project/resources.json'), 'utf8')).groups
-    .default
-  assert.deepEqual(group, ['**'])
-  assert.ok(EventProject.reverse(root, layout).includes('assets.icon$png'))
-  const lock = join(root, '.maker/image-lock.json')
-  const records = JSON.parse(readFileSync(lock, 'utf8'))
-  assert.deepEqual(
-    records.map((r: { source: string }) => r.source),
-    ['home.png', 'icon.png'],
-  )
-  const icon = read('icon.png')
-  rmSync(cache, { recursive: true })
-  writeFileSync(controller, readFileSync(controller, 'utf8') + '\n')
-  assert.equal(await build.run(['build']), 0)
-  assert.deepEqual(readdirSync(cache), [])
-  assert.deepEqual(read('icon.png'), icon)
-  writeFileSync(join(output, 'icon.png'), 'broken')
-  assert.equal(await build.run(['build']), 0)
-  assert.deepEqual(read('icon.png'), icon)
-  const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
-  configure(60)
-  assert.equal(await build.run(['build']), 0)
-  assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 60 }).toBuffer())
-  assert.ok(readdirSync(cache).some((f) => times.includes(statSync(join(cache, f)).mtimeMs)))
-  assert.equal(ui().backgroundImage, 'icon.png')
-  write('home.webp', 'collision')
-  assert.equal(build.read().projection[0]?.rule, 'MKOUTPUT')
-  unlinkSync(join(input, 'home.webp'))
-  configure(101)
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export default {prune: {enabled: true}')
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export default { images: { quality: Math.random() } }')
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  writeFileSync(config, 'export const assetConfig = {}')
-  assert.equal(build.read().projection[0]?.rule, 'MKASSET')
-  const opaque = await sharp(image).removeAlpha().png({ compressionLevel: 0 }).toBuffer()
-  write('home.png', opaque)
-  writeFileSync(
-    config,
-    "export default {prune:{enabled:true},images:{enabled:true,format:'jpeg',quality:75}}",
-  )
-  assert.equal(await build.run(['build']), 0)
-  assert.deepEqual(read('home.jpg'), await sharp(opaque).jpeg({ quality: 75 }).toBuffer())
-  assert.ok(lua().includes('home.jpg'))
-  assert.deepEqual(read('icon.png'), image)
-  assert.equal(ui().backgroundImage, 'icon.png')
-  assert.equal(existsSync(join(output, 'dynamic/audio.ogg')), false)
-  assert.equal(existsSync(join(submission, 'images/home.png')), false)
-  assert.equal(existsSync(join(output, 'home.webp')), false)
-  assert.equal(existsSync(join(output, 'home.webp.meta')), false)
-  assert.equal(existsSync(join(output, 'home.jpg.meta')), false)
-  write('home.png', image)
-  writeFileSync(config, 'export default {}')
-  assert.equal(await build.run(['build']), 0)
-  AuthorWorkspace.assertCompiled(root)
-  assert.equal(existsSync(join(output, 'home.jpg')), false)
-  assert.deepEqual(read('home.png'), image)
-  assert.equal(read('orphan.png').toString(), 'unused')
-})
-
-/**
- * @need verification: verification-author-projection
- * @need verification: verification-asset-whitelist
- */
-test('static members preserve whitelisted paths in Lua, nested UI fields and TSX import', async (t) => {
-  const { root, view, controller, build } = EventProject.create(t)
-  mkdirSync(join(root, 'assets/icons'), { recursive: true })
-  const image = Buffer.from([0, 128, 255])
-  writeFileSync(join(root, 'src/background.png'), image)
-  assert.ok(build.read().projection[0]!.message.includes('assets/'))
-  unlinkSync(join(root, 'src/background.png'))
-  writeFileSync(join(root, 'assets/settings.json'), '{"volume":1}')
-  writeFileSync(join(root, 'assets/icons/buy.png'), image)
-  writeFileSync(join(root, 'assets/icons/2-背景.png'), image)
-  writeFileSync(join(root, 'assets/icons/unused.png'), image)
-  writeFileSync(
-    view,
-    `import type { Button } from 'maker/ui'
-import { assets as art } from 'maker/assets'
-interface Props { purchase: (button: Button) => void }
-export default function Shop({purchase}: Props) {
-  return <Panel backgroundImage={art.icons.$$32_$$2d_背景$png}>
-    <Button id="buy" icon={art.icons.buy$png} hoverBackgroundImage={art.icons.$$32_$$2d_背景$png} variantBackgroundImage={{primary:art.icons.buy$png}} onClick={purchase} text="icons/buy.png"/>
-  </Panel>
-}`,
-  )
-  writeFileSync(
-    controller,
-    `import { UI, type Page } from 'maker/ui'
-import Shop from './form'
-import { assets as files, type Asset } from 'maker/assets'
-export const configPath:Asset = files.settings$json
-export const page: Page = UI.LoadJSON(Shop, { purchase: button => button.SetDisabled(true) })
-declare const selected:boolean
-export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2d_背景$png
-${gameEntry}`,
-  )
-  assert.equal(await build.run(['build']), 0)
-  AuthorWorkspace.assertCompiled(root)
-  const output = root
-  const layout = 'built-assets/ui/form.ui.json'
-  const json = JSON.parse(readFileSync(join(output, layout), 'utf8'))
-  assert.equal(json.backgroundImage, 'icons/2-背景.png')
-  assert.equal(existsSync(join(output, 'built-assets/background.png')), false)
-  assert.deepEqual(json.children[0], {
-    type: 'Button',
-    id: 'buy',
-    icon: 'icons/buy.png',
-    hoverBackgroundImage: 'icons/2-背景.png',
-    variantBackgroundImage: { primary: 'icons/buy.png' },
-    onClick: '$purchase',
-    text: 'icons/buy.png',
-  })
-  for (const name of ['icons/2-背景.png', 'icons/buy.png'])
-    assert.deepEqual(readFileSync(join(output, 'built-assets', name)), image)
-  const values: string[] = []
-  const parameters: string[][] = []
-  luaparse.parse(readFileSync(join(output, 'scripts/main.lua')).toString('latin1'), {
-    luaVersion: '5.3',
-    encodingMode: 'pseudo-latin1',
-    onCreateNode(node) {
-      if (node.type === 'StringLiteral' && node.value !== null)
-        values.push(Buffer.from(node.value, 'latin1').toString('utf8'))
-      if (node.type === 'FunctionDeclaration')
-        parameters.push(node.parameters.map((p) => (p.type === 'Identifier' ? p.name : '...')))
-    },
-  })
-  assert.ok(values.includes('icons/2-背景.png'))
-  assert.ok(values.includes('icons/buy.png'))
-  assert.ok(!values.includes('icons/unused.png'))
-  assert.ok(!values.includes('maker/assets'))
-  assert.ok(values.includes('settings.json'))
-  assert.ok(values.includes('ui/form.ui.json'))
-  assert.deepEqual(
-    parameters.filter((params) => params.includes('button')),
-    [['button']],
-  )
-  const original = readFileSync(view, 'utf8')
-  assert.equal(await build.run(['build']), 0)
-  assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
-  assert.deepEqual(
-    JSON.parse(readFileSync(join(root, '.maker/ui-references/form.ui.json'), 'utf8')),
-    [
-      '$.backgroundImage',
-      '$.children[0].icon',
-      '$.children[0].hoverBackgroundImage',
-      '$.children[0].variantBackgroundImage.primary',
-    ],
-  )
-  const restored = EventProject.reverse(root, layout)
-  assert.ok(restored.includes('assets.icons.$$32_$$2d_背景$png'))
-  assert.ok(restored.includes('assets.icons.buy$png'))
-  assert.ok(restored.includes('text={' + JSON.stringify(json.children[0].text) + '}'))
-  json.backgroundImage = 'icons/2_背景.png'
-  writeFileSync(join(output, layout), JSON.stringify(json))
-  assert.throws(() => EventProject.reverse(root, layout), { name: 'LayoutError' })
-  assert.equal(readFileSync(view, 'utf8'), original)
-})
-
-/**
- * @need verification: verification-asset-whitelist
- */
-test('file and directory members remain distinct across replacement and incremental builds', async (t) => {
-  const { root, controller, view, build } = EventProject.create(t)
-  const input = join(root, 'assets')
-  const output = join(root, 'built-assets')
-  const index = () =>
-    JSON.parse(readFileSync(join(root, '.maker/types/maker-registry.json'), 'utf8')).members
-  mkdirSync(input)
-  const names = {
-    '金币图标.png': '金币图标$png',
-    金币图标_png: '金币图标_png$',
-    金币图标$png: '金币图标$$24_png$',
-    'a.b.png': 'a$$2e_b$png',
-    'a_b.png': 'a_b$png',
-    'a-b.png': 'a$$2d_b$png',
-    'a$$2d_b.png': 'a$$24_$$24_2d_b$png',
-    '1.png': '$$31_$png',
-    '_1.png': '_1$png',
-    '.hidden': '$$2e_hidden$',
-    'a b.png': 'a$$20_b$png',
-    'a.💰': 'a$$$1f4b0_',
-  }
-  for (const name of Object.keys(names)) writeFileSync(join(input, name), name)
-  const file = join(input, '金币图标.png')
-  assert.throws(() => mkdirSync(file), { code: 'EEXIST' })
-  const header = "import {assets} from 'maker/assets'\n"
-  const bindings = Object.values(names).map((key) => 'assets.' + key)
-  writeFileSync(
-    controller,
-    header + 'export const refs = [' + bindings.join(',') + ']\n' + gameEntry,
-  )
-  writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
-  assert.equal(await build.run(['build']), 0)
-  AuthorWorkspace.assertCompiled(root)
-  const original = index()
-  assert.deepEqual(
-    original,
-    Object.fromEntries(Object.entries(names).map(([name, key]) => [key, name])),
-  )
-  for (const name of Object.keys(names))
-    assert.equal(readFileSync(join(output, name), 'utf8'), name)
-  const target = join(output, '金币图标.png')
-  unlinkSync(file)
-  mkdirSync(join(file, '图标'), { recursive: true })
-  writeFileSync(join(file, '图标/小.png'), 'small')
-  const report = build.read()
-  for (const source of [controller, view])
-    assert.ok(
-      report.errors.some(
-        (issue) => issue.file && resolve(issue.file.fileName) === source && issue.code === 9002,
-      ),
-    )
-  assert.deepEqual(index(), original)
-  writeFileSync(controller, header + 'export const ref = assets.金币图标_png$\n' + gameEntry)
-  writeFileSync(
-    view,
-    header + 'export default <Panel backgroundImage={assets.金币图标$$2e_png.图标.小$png}/>',
-  )
-  assert.equal(await build.run(['build']), 0)
-  AuthorWorkspace.assertCompiled(root)
-  assert.equal(index().金币图标_png$, '金币图标_png')
-  assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
-  assert.equal(readFileSync(join(target, '图标/小.png'), 'utf8'), 'small')
-  const restored = EventProject.reverse(root, 'built-assets/ui/form.ui.json')
-  assert.ok(restored.includes('assets.金币图标$$2e_png.图标.小$png'))
-  rmSync(file, { recursive: true })
-  writeFileSync(file, 'restored')
-  assert.ok(
-    build
-      .read()
-      .errors.some(
-        (issue) => issue.file && resolve(issue.file.fileName) === view && issue.code === 9002,
-      ),
-  )
-  writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
-  assert.equal(await build.run(['build']), 0)
-  AuthorWorkspace.assertCompiled(root)
-  assert.equal(readFileSync(target, 'utf8'), 'restored')
-  assert.deepEqual(index(), original)
-})
-
-/**
- * @need verification: verification-asset-whitelist
- */
-test('output conflicts name both inputs, explain the collision and preserve earlier outputs', async (t) => {
-  const { root, build } = EventProject.create(t)
-  const errors = t.mock.method(console, 'error', () => {})
-  const ui = join(root, 'assets/ui')
-  mkdirSync(ui, { recursive: true })
-  const prior = join(root, 'built-assets/ui/form.ui.json')
-  mkdirSync(join(root, 'built-assets/ui'), { recursive: true })
-  writeFileSync(prior, 'previous')
-  for (const [name, reason] of [
-    ['form.ui.json', '目标路径相同'],
-    ['FORM.ui.json', '仅大小写不同'],
-    ['form.ui.json/icon.png', '文件与目录同名'],
-  ] as const) {
-    const file = join(ui, name)
-    if (name.includes('/')) mkdirSync(join(ui, 'form.ui.json'))
-    writeFileSync(file, 'resource')
-    const projection = build.read().projection
-    assert.equal(projection.length, 1)
-    const diagnostic = projection[0]!
-    assert.equal(diagnostic.file, 'assets/ui/' + name)
-    assert.equal(diagnostic.rule, 'MKOUTPUT')
-    for (const part of [
-      reason,
-      'src/form.tsx',
-      'assets/ui/' + name,
-      'built-assets/ui/form.ui.json',
-      '重命名',
-      '更新引用',
-    ])
-      assert.ok(diagnostic.message.includes(part), diagnostic.message)
-    if (name.endsWith('.ui.json')) assert.ok(diagnostic.message.includes('避免使用 .ui.json 后缀'))
-    assert.equal(await build.run(['build']), 1)
-    assert.equal(await build.run(['typecheck']), 1)
-    for (const call of errors.mock.calls.slice(-2))
-      assert.deepEqual(call.arguments, ['MKOUTPUT ' + diagnostic.message])
-    assert.equal(readFileSync(prior, 'utf8'), 'previous')
-    assert.equal(readFileSync(file, 'utf8'), 'resource')
-    assert.equal(existsSync(join(root, 'scripts/main.lua')), false)
-    rmSync(join(ui, name.split('/')[0]!), { recursive: true })
-  }
-  writeFileSync(join(ui, 'other.ui.json'), 'reserved')
-  assert.ok(build.read().projection[0]!.message.includes('TSX 页面保留路径'))
-  unlinkSync(join(ui, 'other.ui.json'))
-  writeFileSync(join(ui, 'form-data.json'), 'resource')
-  assert.equal(await build.run(['build']), 0)
-  AuthorWorkspace.assertCompiled(root)
-  assert.equal(JSON.parse(readFileSync(prior, 'utf8')).type, 'Panel')
-  assert.equal(readFileSync(join(root, 'built-assets/ui/form-data.json'), 'utf8'), 'resource')
-})
-
-test('Unicode-equivalent outputs and Lua module names cannot alias another source', async (t) => {
-  const { root, build } = EventProject.create(t)
-  const log = t.mock.method(console, 'error', () => {})
-  mkdirSync(join(root, 'assets/ui'), { recursive: true })
-  const page = join(root, 'src/café.tsx')
-  writeFileSync(page, 'export default <Panel />')
-  const asset = join(root, 'assets/ui/cafe\u0301.ui.json')
-  writeFileSync(asset, 'resource')
-  assert.equal(await build.run(['build']), 1)
-  const unicode = String(log.mock.calls[0]!.arguments[0])
-  for (const part of [
-    'Unicode 规范化后相同',
-    'src/café.tsx',
-    'assets/ui/cafe\u0301.ui.json',
-    '重命名',
-  ])
-    assert.ok(unicode.includes(part), unicode)
-  unlinkSync(asset)
-  for (const name of ['a.b', 'a_b'])
-    writeFileSync(join(root, 'src', name + '.ts'), 'export const key = 1')
-  assert.equal(await build.run(['build']), 1)
-  const lua = String(log.mock.calls[1]!.arguments[0])
-  for (const part of ['src/a.b.ts', 'src/a_b.ts', 'scripts/a_b.lua', '重命名'])
-    assert.ok(lua.includes(part), lua)
-  assert.equal(existsSync(join(root, 'build-artifacts')), false)
-})
-
-/**
- * @need verification: verification-asset-whitelist
- */
-test('relative imports, path subscripts and raw file names cannot expand or bypass the whitelist', (t) => {
-  const { root, view, controller, build } = EventProject.create(t)
-  mkdirSync(join(root, 'assets'))
-  writeFileSync(join(root, 'assets/valid.png'), 'registered')
-  writeFileSync(view, 'export default <Panel backgroundImage="valid.png" />')
-  const source = [
-    "import {assets, type Asset} from 'maker/assets'",
-    "import {cache} from 'maker'",
-    "import local from './local.png'",
-    "import valid from '../assets/valid.png'",
-    'export const paths = [local,valid]',
-    "export const raw = assets['valid.png']",
-    "export const subscript = assets['valid$png']",
-    "cache.GetFile('valid.png')",
-    "cache.GetResource('Texture2D', 'valid' + '.png')",
-    "export const fake = 'valid.png' as Asset",
-    'cache.GetFile(assets.valid$png)',
-    'const other = {GetFile(name:string) {return name}}',
-    "other.GetFile('business text')",
-    "import * as files from 'maker/assets'",
-    'export const invalid = files.assets.valid$png',
-  ]
-  writeFileSync(controller, source.join('\n'))
-  const report = build.read()
-  const issues = report.errors
-  const positions = issues
-    .filter((issue) => issue.code === 9002)
-    .map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line)
-  assert.deepEqual(positions, [2, 3, 5, 6, 7, 8, 9, 13])
-  assert.ok(issues.some((issue) => issue.code === 2322 && resolve(issue.file!.fileName) === view))
-  const file = join(root, '.maker/types/maker-resources.d.ts')
-  assert.ok(report.virtualSources.get(file)!.text.includes('valid$png'))
-  assert.equal(existsSync(file), false)
-  assert.equal(existsSync(join(root, '.maker/types/maker-registry.json')), false)
-  assert.equal(existsSync(join(root, 'build-artifacts')), false)
-})
-
-/**
- * @need verification: verification-text-overflow-lint
- */
-test('texture uses reject SVG and WebP while Svg and raw file access remain available', async (t) => {
-  const { root, view, controller, build } = EventProject.create(t)
-  mkdirSync(join(root, 'assets'))
-  for (const file of ['icon.svg', 'bad.webp', 'good.png'])
-    writeFileSync(join(root, 'assets', file), file)
-  const header = "import {assets} from 'maker/assets'\n"
-  const calls =
-    header + "import {cache} from 'maker'\nconst file=assets.icon$svg\ncache.GetFile(file)\n"
-  writeFileSync(controller, calls + "cache.GetResource('Texture2D',file)")
-  writeFileSync(
-    view,
-    header +
-      'export default <Panel backgroundImage={assets.icon$svg}><Button hoverBackgroundImage={assets.bad$webp}/><Svg src={assets.icon$svg}/></Panel>',
-  )
-  const issues = build
-    .read()
-    .errors.filter((x) => String(x.messageText).includes('Texture2D 无法加载'))
-  assert.equal(issues.length, 3)
-  assert.equal(await build.run(['build']), 1)
-  assert.ok(!existsSync(join(root, 'build-artifacts')))
-  writeFileSync(controller, calls + gameEntry)
-  writeFileSync(
-    view,
-    header +
-      'export default <Panel backgroundImage={assets.good$png}><Svg src={assets.icon$svg}/></Panel>',
-  )
-  assert.equal(await build.run(['typecheck']), 0)
-  mkdirSync(join(root, 'config'))
-  writeFileSync(
-    join(root, 'config/assets.ts'),
-    "export default {images:{enabled:true,format:'webp'}}",
-  )
-  assert.ok(build.read().errors.some((x) => String(x.messageText).includes('good.webp')))
-})
 test('TSX only accepts statically bound event names, including nested callbacks', () => {
   const ui = new UiTsxCompiler()
   const file = 'form.tsx'
@@ -1203,7 +634,7 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   assert.equal(await build.run(['build']), 0)
   assert.equal(readFileSync(project, 'utf8'), custom)
   const widgetTypes = join(root, '.maker/types/maker-ui.d.ts')
-  writeFileSync(widgetTypes, readFileSync(widgetTypes, 'utf8').replace('IsVisible(): boolean', ''))
+  assert.equal(existsSync(widgetTypes), false)
   writeFileSync(
     join(root, 'src/main.ts'),
     main + '\n' + gameEntry + '\nexport const visible = page.GetRoot().IsVisible()\n',
@@ -1220,8 +651,14 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   const chunk = luaparse.parse(readFileSync(join(root, 'scripts/main.lua'), 'utf8'), {
     luaVersion: '5.3',
   })
+  const outer = chunk.body.at(-1)
+  assert.equal(outer?.type, 'ReturnStatement')
+  const run = outer.arguments[0]
+  assert.equal(run?.type, 'CallExpression')
+  const module = run.arguments[0]
+  assert.equal(module?.type, 'FunctionDeclaration')
   assert.ok(
-    chunk.body.some(
+    module.body.some(
       (node) =>
         node.type === 'FunctionDeclaration' &&
         node.identifier?.type === 'Identifier' &&
