@@ -142,4 +142,4 @@ interface MakerTabsProps extends MakerWidgetProps, MakerEventFields<MakerTabsEve
   readonly minFontSize?: number
 }
 /** 在 TSX 布局中声明 Tabs 控件。 */
-declare function Tabs(props: MakerTabsProps): MakerUiPage
+declare class Tabs extends MakerWidgetComponent<MakerTabsProps> {}

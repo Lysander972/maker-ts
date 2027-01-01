@@ -1,4 +1,4 @@
-import { CloudValue, type Connection } from './services.js';
+import { CloudValue, Connection } from './services.js';
 import { Option } from 'static-oop-for-aot';
 /** 标识成就解锁或进度累加操作。 */
 export type AchievementOperation = 'unlock' | 'increment';
@@ -184,6 +184,10 @@ export declare class PlatformSdk {
      * @returns true 表示请求已提交。最终结果由监听器通知。
      */
     static loadPlayerCenteredLeaderboardScores(id: string, collection: LeaderboardCollection, listener: LeaderboardListener, maxCount?: number): boolean;
+    /** 按用户编号列表批量查询昵称，成功时通过 listener 返回用户编号与昵称。 */
+    static GetUserNickname(...args: [userIds: ReadonlyArray<number>, listener: NicknameListener]): void;
+    /** 按用户编号列表批量查询昵称，成功时通过 listener 返回用户编号与昵称。 */
+    static GetUserNickname(...args: [userIds: ReadonlyArray<string>, listener: NicknameListener]): void;
 }
 /**
  * 上一页返回的订单游标，翻页时原样传回。
@@ -296,10 +300,6 @@ export interface NicknameListener {
     /** Called when the query fails */
     onError(code: number): void;
 }
-/** 按用户编号列表批量查询昵称，成功时通过 listener 返回用户编号与昵称。 */
-export declare function GetUserNickname(...args: [userIds: ReadonlyArray<number>, listener: NicknameListener]): void;
-/** 按用户编号列表批量查询昵称，成功时通过 listener 返回用户编号与昵称。 */
-export declare function GetUserNickname(...args: [userIds: ReadonlyArray<string>, listener: NicknameListener]): void;
 /** 跳转到当前游戏的来源应用及附加数据。 */
 export interface LaunchReferrer {
     /** Mini game id of the game that opened this one */
@@ -347,5 +347,3 @@ export declare class Common {
     /** 监听设备方向变化。新监听器替换旧监听器，省略参数即可取消监听。 */
     static onDeviceOrientationChange(listener?: (this: void, value: Orientation) => void): void;
 }
-/** 查询宿主环境、启动参数与设备方向。 */
-export declare const common: typeof Common;

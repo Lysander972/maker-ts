@@ -20,4 +20,4 @@ interface MakerSpineProps extends MakerWidgetProps {
   readonly pma?: boolean
 }
 /** 在 TSX 布局中声明 Spine 控件。 */
-declare function Spine(props: MakerSpineProps): MakerUiPage
+declare class Spine extends MakerWidgetComponent<MakerSpineProps> {}

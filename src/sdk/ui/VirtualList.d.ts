@@ -40,4 +40,4 @@ interface MakerVirtualListProps extends MakerWidgetProps, MakerEventFields<Maker
   readonly bounces?: boolean
 }
 /** 在 TSX 布局中声明 VirtualList 控件。 */
-declare function VirtualList(props: MakerVirtualListProps): MakerUiPage
+declare class VirtualList extends MakerWidgetComponent<MakerVirtualListProps> {}

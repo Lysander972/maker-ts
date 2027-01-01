@@ -8,20 +8,7 @@ import {
   type PointerHandler,
   type Widget,
 } from 'maker/ui'
-import {
-  SubscribeToEvent,
-  time,
-  input,
-  KEY_A,
-  KEY_D,
-  KEY_DOWN,
-  KEY_LEFT,
-  KEY_R,
-  KEY_RIGHT,
-  KEY_S,
-  KEY_UP,
-  KEY_W,
-} from 'maker'
+import { Events, Time, Input, Key } from 'maker'
 
 interface Shift {
   readonly key: number
@@ -204,21 +191,21 @@ export class Game {
     layout()
     paint()
     const shifts: readonly Shift[] = [
-      { key: KEY_LEFT, alt: KEY_A, dir: 1 },
-      { key: KEY_RIGHT, alt: KEY_D, dir: -1 },
-      { key: KEY_UP, alt: KEY_W, dir: 4 },
-      { key: KEY_DOWN, alt: KEY_S, dir: -4 },
+      { key: Key.KEY_LEFT, alt: Key.KEY_A, dir: 1 },
+      { key: Key.KEY_RIGHT, alt: Key.KEY_D, dir: -1 },
+      { key: Key.KEY_UP, alt: Key.KEY_W, dir: 4 },
+      { key: Key.KEY_DOWN, alt: Key.KEY_S, dir: -4 },
     ]
-    SubscribeToEvent('Update', (): void => {
+    Events.SubscribeToEvent('Update', (): void => {
       if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) {
         animating = false
         layout()
         paint()
       }
-      if (animating) animate(time.GetTimeStep())
+      if (animating) animate(Time.instance.GetTimeStep())
       if (
         shifts.some((shift: Shift): boolean => {
-          if (input.GetKeyPress(shift.key) || input.GetKeyPress(shift.alt)) {
+          if (Input.instance.GetKeyPress(shift.key) || Input.instance.GetKeyPress(shift.alt)) {
             shiftBoard(shift.dir)
             return true
           }
@@ -226,7 +213,7 @@ export class Game {
         })
       )
         return
-      if (input.GetKeyPress(KEY_R)) {
+      if (Input.instance.GetKeyPress(Key.KEY_R)) {
         animating = false
         board = new Board()
         paint()

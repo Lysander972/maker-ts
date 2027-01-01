@@ -460,16 +460,16 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
   writeFileSync(view, 'export default <Panel backgroundImage="valid.png" />')
   const source = [
     "import {assets, type Asset} from 'maker/assets'",
-    "import {cache} from 'maker'",
+    "import {ResourceCache} from 'maker'",
     "import local from './local.png'",
     "import valid from '../assets/valid.png'",
     'export const paths = [local,valid]',
     "export const raw = assets['valid.png']",
     "export const subscript = assets['valid$png']",
-    "cache.GetFile('valid.png')",
-    "cache.GetResource('Texture2D', 'valid' + '.png')",
+    "ResourceCache.instance.GetFile('valid.png')",
+    "ResourceCache.instance.GetResource('Texture2D', 'valid' + '.png')",
     "export const fake = 'valid.png' as Asset",
-    'cache.GetFile(assets.valid$png)',
+    'ResourceCache.instance.GetFile(assets.valid$png)',
     'const other = {GetFile(name:string) {return name}}',
     "other.GetFile('business text')",
     "import * as files from 'maker/assets'",
@@ -500,8 +500,9 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
     writeFileSync(join(root, 'assets', file), file)
   const header = "import {assets} from 'maker/assets'\n"
   const calls =
-    header + "import {cache} from 'maker'\nconst file=assets.icon$svg\ncache.GetFile(file)\n"
-  writeFileSync(controller, calls + "cache.GetResource('Texture2D',file)")
+    header +
+    "import {ResourceCache} from 'maker'\nconst file=assets.icon$svg\nResourceCache.instance.GetFile(file)\n"
+  writeFileSync(controller, calls + "ResourceCache.instance.GetResource('Texture2D',file)")
   writeFileSync(
     view,
     header +

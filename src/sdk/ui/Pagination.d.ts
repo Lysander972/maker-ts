@@ -108,4 +108,4 @@ interface MakerPaginationProps
   readonly activeFontWeight?: string
 }
 /** 在 TSX 布局中声明 Pagination 控件。 */
-declare function Pagination(props: MakerPaginationProps): MakerUiPage
+declare class Pagination extends MakerWidgetComponent<MakerPaginationProps> {}

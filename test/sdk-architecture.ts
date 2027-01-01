@@ -337,6 +337,38 @@ export class SdkArchitecture {
     return { total, covered: total - issues.length, issues }
   }
 
+  /**
+   * @need implementation: impl-sdk-typed-facade
+   */
+  static topLevelIssues(file: ts.SourceFile): string[] {
+    const issues: string[] = []
+    const visit = (node: ts.Node): void => {
+      if (ts.isModuleDeclaration(node)) {
+        if (node.body) visit(node.body)
+        return
+      }
+      if (ts.isModuleBlock(node) || ts.isSourceFile(node)) {
+        ts.forEachChild(node, visit)
+        return
+      }
+      if (ts.isFunctionDeclaration(node) || ts.isVariableStatement(node)) {
+        // 源文件中仅声明的外部运行时绑定不产生实现，发布声明的所有值仍逐项检查。
+        if (
+          !file.isDeclarationFile &&
+          node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DeclareKeyword)
+        )
+          return
+        const line = file.getLineAndCharacterOfPosition(node.getStart()).line + 1
+        const label = ts.isVariableStatement(node)
+          ? node.declarationList.declarations[0]!.name.getText()
+          : node.name!.getText()
+        issues.push(fileName(file) + ':' + line + ' 顶层入口必须归入类型 ' + label)
+      }
+    }
+    visit(file)
+    return issues
+  }
+
   static inspect(entries: readonly MakerApiEntry[]) {
     const api = readdirSync(root + 'api')
       .filter((name) => name.endsWith('.d.ts'))
@@ -358,6 +390,9 @@ export class SdkArchitecture {
       },
     )!
     const declarations = ts.createProgram(config.fileNames, config.options)
+    for (const file of declarations.getSourceFiles())
+      if (fileName(file).startsWith(root + 'facade/'))
+        audit.issues.push(...SdkArchitecture.topLevelIssues(file))
     const emitted = new Set<string>()
     const generated: ts.SourceFile[] = []
     declarations.emit(
@@ -395,6 +430,13 @@ export class SdkArchitecture {
     else {
       for (const item of publicChecker.getExportsOfModule(module)) {
         const target = surface.unalias(item)
+        if (target.flags & ts.SymbolFlags.Value && !(target.flags & ts.SymbolFlags.Class))
+          audit.issues.push(item.name + ' 公开值必须由类提供')
+        if (
+          target.flags & ts.SymbolFlags.TypeAlias &&
+          publicChecker.getDeclaredTypeOfSymbol(target).isClass()
+        )
+          audit.issues.push(item.name + ' 不得为实现类另设别名')
         if (target.flags & ts.SymbolFlags.Type)
           surface.checkType(publicChecker.getDeclaredTypeOfSymbol(target), item.name)
         if (target.flags & ts.SymbolFlags.Value)
@@ -440,6 +482,8 @@ export class SdkArchitecture {
     const ui = publicProgram.getSourceFile(root + 'maker-ui.d.ts')
     if (ui) uiFiles.push(ui)
     else audit.issues.push('SDK 入口没有引用 maker-ui.d.ts')
+    for (const file of [...generated, ...uiFiles])
+      audit.issues.push(...SdkArchitecture.topLevelIssues(file))
     const documentation = {
       facade: SdkArchitecture.documentation(generated),
       ui: SdkArchitecture.documentation(uiFiles),
@@ -744,8 +788,10 @@ export class SdkArchitecture {
     const declaration = this.checker.getResolvedSignature(parent)?.declaration
     return (
       !!declaration &&
-      ts.isFunctionDeclaration(declaration) &&
-      declaration.name?.text === 'checkSdkReturn' &&
+      ts.isMethodDeclaration(declaration) &&
+      ts.isClassDeclaration(declaration.parent) &&
+      declaration.parent.name?.text === 'SdkReturn' &&
+      declaration.name.getText() === 'check' &&
       ownerFile(declaration) === root + 'facade/checkSdkReturn.ts'
     )
   }
@@ -779,7 +825,7 @@ export class SdkArchitecture {
     this.visited.add(node)
     if (ts.isTypeNode(node) || ts.isImportDeclaration(node)) return
     if (
-      ts.isVariableDeclaration(node) &&
+      (ts.isVariableDeclaration(node) || ts.isPropertyDeclaration(node)) &&
       node.type &&
       ts.isMappedTypeNode(node.type) &&
       node.type.typeParameter.constraint
@@ -885,6 +931,8 @@ export class SdkArchitecture {
             ownerFile(declaration).startsWith(root + 'facade/') &&
             (ts.isVariableDeclaration(declaration) ||
               ts.isFunctionDeclaration(declaration) ||
+              ts.isMethodDeclaration(declaration) ||
+              ts.isPropertyDeclaration(declaration) ||
               ts.isGetAccessorDeclaration(declaration))
           )
             this.trace(declaration)

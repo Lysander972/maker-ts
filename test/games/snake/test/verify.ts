@@ -1,6 +1,6 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
-import { log, LOG_INFO, SubscribeToEvent } from 'maker'
+import { Log, LogLevel, Events } from 'maker'
 
 class Pointer implements MakerPointerEvent {
   public readonly type: string
@@ -121,10 +121,10 @@ export class Game {
     view.page.Find('reset').OnClick()
     if (view.page.Find('hint').GetText() !== original) return
     view.page.Find('play').OnClick()
-    SubscribeToEvent('PostUpdate', (): void => {
+    Events.SubscribeToEvent('PostUpdate', (): void => {
       if (view.state().playing() && view.state().color(76) !== '#e5fa85') {
         view.page.Find('play').OnClick()
-        log.Write(LOG_INFO, 'PASS_snake')
+        Log.instance.Write(LogLevel.LOG_INFO, 'PASS_snake')
       }
     })
   }

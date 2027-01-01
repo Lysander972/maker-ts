@@ -4,6 +4,7 @@
     "rootDir": "./src",
     "lib": ["ES2022"],
     "types": ["maker-ts"],
+    "typeRoots": ["../node_modules", "../../../node_modules/@types"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "resolveJsonModule": false,

@@ -1,12 +1,12 @@
 import * as ApiMath from './math.js';
 import { Option } from 'static-oop-for-aot';
-import { type BoundingBox, type Color, type IntRect, type IntVector2, type IntVector3, type Matrix3, type Matrix3x4, type Matrix4, type Quaternion, type RandomGenerator, type Rect, StringHash, type Vector2, type Vector3, type Vector4 } from './math.js';
+import { BoundingBox, Color, IntRect, IntVector2, IntVector3, Matrix3, Matrix3x4, Matrix4, Quaternion, Rect, StringHash, Vector2, Vector3, Vector4, type RandomGenerator } from './math.js';
 /**
  * 读写文件并管理当前字节位置。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FileInstance {
+export declare class File {
     private constructor();
     /** The File mode. */
     get mode(): number;
@@ -212,9 +212,9 @@ export declare class FileInstance {
     /** Write variant map to File. */
     WriteVariantMap(value: VariantMap): boolean;
     /** 用 packageValue、fileName 创建 File。 */
-    static new(packageValue: PackageFile, fileName: string): File;
+    static construct(packageValue: PackageFile, fileName: string): File;
     /** 创建使用默认参数的 File。 */
-    static new(): File;
+    static construct(): File;
     /** Read variant from File. */
     ReadVariant(): Variant;
     /** Open File by package file. */
@@ -230,16 +230,26 @@ export declare class FileInstance {
     /** Write variant data to File. */
     WriteVariantData(value: Variant): boolean;
     /** Read variant vector from File. */
-    ReadVariantVector(): ReadonlyArray<VariantInstance>;
+    ReadVariantVector(): ReadonlyArray<Variant>;
     /** Write variant vector to File. */
-    WriteVariantVector(value: ReadonlyArray<VariantInstance>): boolean;
+    WriteVariantVector(value: ReadonlyArray<Variant>): boolean;
     /** 按指定模式打开文件或数据源。 */
     static open(fileName: string, ...options: [mode?: number]): File;
+    /** 用 fileName、mode 创建 File。 */
+    static create(fileName: string, ...options: [mode?: number]): File;
+    /**
+     * Open package file.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static openPackage(container: PackageFile, fileName: string): File;
+    /**
+     * Empty file.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static empty(): File;
 }
-/** 读写文件并管理当前字节位置。 */
-export type File = FileInstance;
-/** 用 fileName、mode 创建 File。 */
-export declare function File(fileName: string, ...options: [mode?: number]): File;
 /**
  * Resource metadata returned by GetResInfo
  * @need implementation: impl-sdk-option-boundary
@@ -264,7 +274,7 @@ export interface ResInfo {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ResourceCacheInstance {
+export declare class ResourceCache {
     private constructor();
     /** The ResourceCache total memory use. */
     get totalMemoryUse(): number;
@@ -436,17 +446,17 @@ export declare class ResourceCacheInstance {
     GetMemoryUse(typeValue: string): number;
     /** Set ResourceCache memory budget by hash. */
     SetMemoryBudgetByHash(typeValue: ApiMath.StringHash, budget: number): void;
+    /** Return cache. */
+    static getInstance(): ResourceCache;
+    /** 全局资源缓存，按资源类型和名称加载或取回资源。 */
+    static readonly instance: ResourceCache;
 }
-/** 按资源类型和名称加载、缓存和释放资源。 */
-export type ResourceCache = ResourceCacheInstance;
-/** 全局资源缓存，按资源类型和名称加载或取回资源。 */
-export declare const cache: ResourceCache;
 /**
  * 可由资源缓存按名称查找的引擎资源。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ResourceInstance {
+export declare class Resource {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -469,14 +479,12 @@ export declare class ResourceInstance {
     /** Return Resource name hash. */
     GetNameHash(): StringHash;
 }
-/** 可由资源缓存按名称查找的引擎资源。 */
-export type Resource = ResourceInstance;
 /**
  * Texture，继承自 ResourceWithMetadata。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TextureInstance {
+export declare class Texture {
     private constructor();
     /** The Texture format. */
     get format(): number;
@@ -594,7 +602,7 @@ export declare class TextureInstance {
      * @param level - Mip level, starting at zero
      * @param callback - RGBA8 pixels, valid only during callback and raises an error if used afterwards; None on failure
      */
-    GetDataAsync(level: number, callback: (this: void, success: boolean, image: ImageInstance) => void): void;
+    GetDataAsync(level: number, callback: (this: void, success: boolean, image: Image) => void): void;
     /**
      * Read a mip asynchronously in the GPU storage format, without conversion. The storage format is BGRA8 when the GPU
      * does not support this texture's format; compare texture.format with self.format when the original format is required.
@@ -602,16 +610,14 @@ export declare class TextureInstance {
      * @param level - Mip level, starting at zero
      * @param callback - Storage-format pixels, valid only during callback and raises an error if used afterwards; None on failure
      */
-    GetDataAsyncCPU(level: number, callback: (this: void, success: boolean, image: CPUTextureInstance) => void): void;
+    GetDataAsyncCPU(level: number, callback: (this: void, success: boolean, image: CPUTexture) => void): void;
 }
-/** 以 TextureInstance 访问 Texture 的属性和实例方法。 */
-export type Texture = TextureInstance;
 /**
  * 可从图像加载或用作渲染目标的二维纹理。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Texture2DInstance {
+export declare class Texture2D {
     private constructor();
     /** Set Texture2D size. */
     SetSize(width: number, height: number, format: number, ...options: [usage?: number, multiSample?: number, autoResolve?: boolean]): boolean;
@@ -632,18 +638,16 @@ export declare class Texture2DInstance {
      */
     GetImage(): Option<Image>;
     /** 创建使用默认参数的 Texture2D。 */
-    static new(): Texture2D;
+    static construct(): Texture2D;
+    /** 创建使用默认参数的 Texture2D。 */
+    static create(): Texture2D;
 }
-/** 可从图像加载或用作渲染目标的二维纹理。 */
-export type Texture2D = Texture2DInstance;
-/** 创建使用默认参数的 Texture2D。 */
-export declare function Texture2D(): Texture2D;
 /**
  * Image，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ImageInstance {
+export declare class Image {
     private constructor();
     /** 宽度。 */
     get width(): number;
@@ -730,7 +734,7 @@ export declare class ImageInstance {
     /** Check for alpha channel on Image. */
     HasAlphaChannel(): boolean;
     /** 创建使用默认参数的 Image。 */
-    static new(): Image;
+    static construct(): Image;
     /** Set Image size by dimensions. */
     SetSizeByDimensions(width: number, height: number, depth: number, components: number): boolean;
     /** Set Image pixel by color. */
@@ -743,17 +747,15 @@ export declare class ImageInstance {
     GetPixel3D(x: number, y: number, z: number): Color;
     /** Return Image pixel int3D. */
     GetPixelInt3D(x: number, y: number, z: number): number;
+    /** 创建使用默认参数的 Image。 */
+    static create(): Image;
 }
-/** 以 ImageInstance 访问 Image 的属性和实例方法。 */
-export type Image = ImageInstance;
-/** 创建使用默认参数的 Image。 */
-export declare function Image(): Image;
 /**
  * 控制音频输出、混音总线和监听器。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioInstance {
+export declare class Audio {
     private constructor();
     /** Bytes per mixed output frame. */
     get sampleSize(): number;
@@ -844,17 +846,17 @@ export declare class AudioInstance {
     GetMasterGain(typeValue: string): number;
     /** Return whether the sound type is currently paused. */
     IsSoundTypePaused(typeValue: string): boolean;
+    /** Return audio. */
+    static getInstance(): Audio;
+    /** 控制音频输出、混音总线和监听器。 */
+    static readonly instance: Audio;
 }
-/** 控制音频输出、混音总线和监听器。 */
-export type Audio = AudioInstance;
-/** 控制音频输出、混音总线和监听器。 */
-export declare const audio: Audio;
 /**
  * Audio effect，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioEffectInstance {
+export declare class AudioEffect {
     private constructor();
     /** Whether the effect processes its bus. */
     get enabled(): boolean;
@@ -872,14 +874,12 @@ export declare class AudioEffectInstance {
     /** Return whether the effect is on a bus. */
     IsAttached(): boolean;
 }
-/** 以 AudioEffectInstance 访问 AudioEffect 的属性和实例方法。 */
-export type AudioEffect = AudioEffectInstance;
 /**
  * Sound，继承自 ResourceWithMetadata。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SoundInstance {
+export declare class Sound {
     private constructor();
     /** Length in seconds. */
     get length(): number;
@@ -952,7 +952,7 @@ export declare class SoundInstance {
     /** Return whether the resource is compressed and decoded through a streaming decoder. */
     IsCompressed(): boolean;
     /** 创建使用默认参数的 Sound。 */
-    static new(): Sound;
+    static construct(): Sound;
     /** Load raw bytes. Raw data keeps the Sound object's current format; call SetFormat explicitly because raw bytes do not carry format metadata. */
     LoadRawByDeserializer(source: Deserializer): boolean;
     /** Load an uncompressed WAV resource and read its format from the file header. */
@@ -961,17 +961,15 @@ export declare class SoundInstance {
     LoadOggVorbisByDeserializer(source: Deserializer): boolean;
     /** Load MP3 data. Decoding is performed while the sound is played. */
     LoadMp3ByDeserializer(source: Deserializer): boolean;
+    /** 创建使用默认参数的 Sound。 */
+    static create(): Sound;
 }
-/** 以 SoundInstance 访问 Sound 的属性和实例方法。 */
-export type Sound = SoundInstance;
-/** 创建使用默认参数的 Sound。 */
-export declare function Sound(): Sound;
 /**
  * 查询目录、文件及路径，执行文件系统操作。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FileSystemInstance {
+export declare class FileSystem {
     private constructor();
     /** Set FileSystem current dir. */
     SetCurrentDir(pathName: string): boolean;
@@ -1023,17 +1021,17 @@ export declare class FileSystemInstance {
     GetTemporaryDir(): string;
     /** Check for persistent FS on FileSystem. */
     HasPersistentFS(): boolean;
+    /** Return file system. */
+    static getInstance(): FileSystem;
+    /** 查询目录、文件及路径，执行文件系统操作。 */
+    static readonly instance: FileSystem;
 }
-/** 查询目录、文件及路径，执行文件系统操作。 */
-export type FileSystem = FileSystemInstance;
-/** 查询目录、文件及路径，执行文件系统操作。 */
-export declare const fileSystem: FileSystem;
 /**
  * 定义网格使用的渲染技术、纹理和着色器参数。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class MaterialInstance {
+export declare class Material {
     private constructor();
     /** The Material vertex shader defines. */
     get vertexShaderDefines(): string;
@@ -1193,7 +1191,7 @@ export declare class MaterialInstance {
     /** Return Material depth bias. */
     GetDepthBias(): BiasParameters;
     /** 创建使用默认参数的 Material。 */
-    static new(): Material;
+    static construct(): Material;
     /** Save Material JSON by file name. */
     SaveJSONByFileName(fileName: string): boolean;
     /** Set Material surface shader by surface shader. */
@@ -1202,17 +1200,15 @@ export declare class MaterialInstance {
     SetShaderParameter(name: string, value: Variant): void;
     /** Set Material UV transform by repeat. */
     SetUVTransformByRepeat_(offset: Vector2, rotation: number, repeat_: number): void;
+    /** 创建使用默认参数的 Material。 */
+    static create(): Material;
 }
-/** 定义网格使用的渲染技术、纹理和着色器参数。 */
-export type Material = MaterialInstance;
-/** 创建使用默认参数的 Material。 */
-export declare function Material(): Material;
 /**
  * Model，继承自 ResourceWithMetadata。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ModelInstance {
+export declare class Model {
     private constructor();
     /** The Model bounding box. */
     get boundingBox(): BoundingBox;
@@ -1259,7 +1255,7 @@ export declare class ModelInstance {
     /** Return Model geometry. */
     GetGeometry(index: number, lodLevel: number): Geometry;
     /** 创建使用默认参数的 Model。 */
-    static new(): Model;
+    static construct(): Model;
     /**
      * Set vertex buffers with morph range data
      * @param buffers - Array of vertex buffers
@@ -1268,17 +1264,15 @@ export declare class ModelInstance {
      * @returns True if successful
      */
     SetVertexBuffers(buffers: ReadonlyArray<VertexBuffer>, morphRangeStarts: ReadonlyArray<number>, morphRangeCounts: ReadonlyArray<number>): boolean;
+    /** 创建使用默认参数的 Model。 */
+    static create(): Model;
 }
-/** 以 ModelInstance 访问 Model 的属性和实例方法。 */
-export type Model = ModelInstance;
-/** 创建使用默认参数的 Model。 */
-export declare function Model(): Model;
 /**
  * Animation，继承自 ResourceWithMetadata。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationInstance {
+export declare class Animation {
     private constructor();
     /** The Animation animation name. */
     get animationName(): string;
@@ -1321,7 +1315,7 @@ export declare class AnimationInstance {
     /** Return Animation trigger. */
     GetTrigger(index: number): AnimationTriggerPoint;
     /** 创建使用默认参数的 Animation。 */
-    static new(): Animation;
+    static construct(): Animation;
     /** Add Animation trigger. */
     AddTrigger(trigger: AnimationTriggerPoint): void;
     /** Return Animation track. */
@@ -1332,17 +1326,15 @@ export declare class AnimationInstance {
     GetTrackByHash(nameHash: StringHash): AnimationTrack;
     /** Return Animation track by index. */
     GetTrackByIndex(index: number): AnimationTrack;
+    /** 创建使用默认参数的 Animation。 */
+    static create(): Animation;
 }
-/** 以 AnimationInstance 访问 Animation 的属性和实例方法。 */
-export type Animation = AnimationInstance;
-/** 创建使用默认参数的 Animation。 */
-export declare function Animation(): Animation;
 /**
  * Texture cube，继承自 Texture。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TextureCubeInstance {
+export declare class TextureCube {
     private constructor();
     /** Set TextureCube size. */
     SetSize(size: number, format: number, ...options: [usage?: number, multiSample?: number]): boolean;
@@ -1351,18 +1343,16 @@ export declare class TextureCubeInstance {
     /** Return TextureCube image. */
     GetImage(face: number): Image;
     /** 创建使用默认参数的 TextureCube。 */
-    static new(): TextureCube;
+    static construct(): TextureCube;
+    /** 创建使用默认参数的 TextureCube。 */
+    static create(): TextureCube;
 }
-/** 以 TextureCubeInstance 访问 TextureCube 的属性和实例方法。 */
-export type TextureCube = TextureCubeInstance;
-/** 创建使用默认参数的 TextureCube。 */
-export declare function TextureCube(): TextureCube;
 /**
  * XML file，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class XMLFileInstance {
+export declare class XMLFile {
     private constructor();
     /** Initialize from string. */
     FromString(source: string): boolean;
@@ -1379,20 +1369,18 @@ export declare class XMLFileInstance {
     /** 获取层级的根对象。 */
     GetRoot(...options: [name?: string]): XMLElement;
     /** 创建使用默认参数的 XMLFile。 */
-    static new(): XMLFile;
+    static construct(): XMLFile;
     /** Patch by XML element on XMLFile using patchElement. */
     PatchByXMLElement(patchElement: XMLElement): void;
+    /** 创建使用默认参数的 XMLFile。 */
+    static create(): XMLFile;
 }
-/** 以 XMLFileInstance 访问 XMLFile 的属性和实例方法。 */
-export type XMLFile = XMLFileInstance;
-/** 创建使用默认参数的 XMLFile。 */
-export declare function XMLFile(): XMLFile;
 /**
  * JSON file，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class JSONFileInstance {
+export declare class JSONFile {
     private constructor();
     /** Initialize from string. */
     FromString(source: string): boolean;
@@ -1403,18 +1391,16 @@ export declare class JSONFileInstance {
     /** 保存JSONFile 的数据。 */
     Save(fileName: string, ...options: [indentation?: string]): boolean;
     /** 创建使用默认参数的 JSONFile。 */
-    static new(): JSONFile;
+    static construct(): JSONFile;
+    /** 创建使用默认参数的 JSONFile。 */
+    static create(): JSONFile;
 }
-/** 以 JSONFileInstance 访问 JSONFile 的属性和实例方法。 */
-export type JSONFile = JSONFileInstance;
-/** 创建使用默认参数的 JSONFile。 */
-export declare function JSONFile(): JSONFile;
 /**
  * 存储单个 JSON 值，按实际类型读取标量、对象或数组。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class JSONValueInstance {
+export declare class JSONValue {
     private constructor();
     /** The JSONValue EMPTY. */
     get EMPTY(): JSONValue;
@@ -1499,38 +1485,36 @@ export declare class JSONValueInstance {
     /** Return JSONValue variant map. */
     GetVariantMap(): VariantMap;
     /** 用 value 创建 JSONValue。 */
-    static new(...args: [value: boolean]): JSONValue;
+    static construct(...args: [value: boolean]): JSONValue;
     /** 用 value 创建 JSONValue。 */
-    static new(...args: [value: string]): JSONValue;
+    static construct(...args: [value: string]): JSONValue;
     /** 用 value 创建 JSONValue。 */
-    static new(...args: [value: number]): JSONValue;
+    static construct(...args: [value: number]): JSONValue;
     /** 从已有的 JSONValue 创建副本。 */
-    static new(...args: [value: JSONValue]): JSONValue;
+    static construct(...args: [value: JSONValue]): JSONValue;
     /** 创建使用默认参数的 JSONValue。 */
-    static new(...args: []): JSONValue;
+    static construct(...args: []): JSONValue;
     /** Set JSONValue variant. */
     SetVariant(value: Variant): void;
     /** Erase by key on JSONValue using key. */
     EraseByKey(key: string): boolean;
+    /** 用 value 创建 JSONValue。 */
+    static create(...args: [value: boolean]): JSONValue;
+    /** 用 value 创建 JSONValue。 */
+    static create(...args: [value: string]): JSONValue;
+    /** 用 value 创建 JSONValue。 */
+    static create(...args: [value: number]): JSONValue;
+    /** 从已有的 JSONValue 创建副本。 */
+    static create(...args: [value: JSONValue]): JSONValue;
+    /** 创建使用默认参数的 JSONValue。 */
+    static create(...args: []): JSONValue;
 }
-/** 存储单个 JSON 值，按实际类型读取标量、对象或数组。 */
-export type JSONValue = JSONValueInstance;
-/** 用 value 创建 JSONValue。 */
-export declare function JSONValue(...args: [value: boolean]): JSONValue;
-/** 用 value 创建 JSONValue。 */
-export declare function JSONValue(...args: [value: string]): JSONValue;
-/** 用 value 创建 JSONValue。 */
-export declare function JSONValue(...args: [value: number]): JSONValue;
-/** 从已有的 JSONValue 创建副本。 */
-export declare function JSONValue(...args: [value: JSONValue]): JSONValue;
-/** 创建使用默认参数的 JSONValue。 */
-export declare function JSONValue(...args: []): JSONValue;
 /**
  * 可按字节位置读写的内存缓冲区。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VectorBufferInstance {
+export declare class VectorBuffer {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -1715,9 +1699,9 @@ export declare class VectorBufferInstance {
     /** Write variant map to VectorBuffer. */
     WriteVariantMap(value: VariantMap): boolean;
     /** 用 source、size 创建 VectorBuffer。 */
-    static new(source: Deserializer, size: number): VectorBuffer;
+    static construct(source: Deserializer, size: number): VectorBuffer;
     /** 创建使用默认参数的 VectorBuffer。 */
-    static new(): VectorBuffer;
+    static construct(): VectorBuffer;
     /** Read variant from VectorBuffer. */
     ReadVariant(): Variant;
     /** Read string hash from VectorBuffer. */
@@ -1731,26 +1715,18 @@ export declare class VectorBufferInstance {
     /** Write variant data to VectorBuffer. */
     WriteVariantData(value: Variant): boolean;
     /** Read variant vector from VectorBuffer. */
-    ReadVariantVector(): ReadonlyArray<VariantInstance>;
+    ReadVariantVector(): ReadonlyArray<Variant>;
     /** Write variant vector to VectorBuffer. */
-    WriteVariantVector(value: ReadonlyArray<VariantInstance>): boolean;
+    WriteVariantVector(value: ReadonlyArray<Variant>): boolean;
+    /** 用 source、size 创建 VectorBuffer。 */
+    static create(source: Deserializer, size: number): VectorBuffer;
+    /** 创建使用默认参数的 VectorBuffer。 */
+    static create(): VectorBuffer;
+    /** Compress vector buffer using src. */
+    static compress(src: VectorBuffer): VectorBuffer;
+    /** Decompress vector buffer using src. */
+    static decompress(src: VectorBuffer): VectorBuffer;
 }
-/** 可按字节位置读写的内存缓冲区。 */
-export type VectorBuffer = VectorBufferInstance;
-/** 用 source、size 创建 VectorBuffer。 */
-export declare function VectorBuffer(source: Deserializer, size: number): VectorBuffer;
-/** 创建使用默认参数的 VectorBuffer。 */
-export declare function VectorBuffer(): VectorBuffer;
-/** Return audio. */
-export declare function GetAudio(): Audio;
-/** Compress vector buffer using src. */
-export declare function CompressVectorBuffer(src: VectorBuffer): VectorBuffer;
-/** Decompress vector buffer using src. */
-export declare function DecompressVectorBuffer(src: VectorBuffer): VectorBuffer;
-/** Return file system. */
-export declare function GetFileSystem(): FileSystem;
-/** Return cache. */
-export declare function GetCache(): ResourceCache;
 /** 资源类型名与缓存返回类型的对应表。 */
 interface ResourceTypes {
     /** 以类型名 Animation 查询时返回的资源类型。 */
@@ -1825,7 +1801,7 @@ interface ResourceTypes {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationSet2DInstance {
+export declare class AnimationSet2D {
     private constructor();
     /** The AnimationSet2D number of animations. */
     get numAnimations(): number;
@@ -1834,26 +1810,22 @@ export declare class AnimationSet2DInstance {
     /** Return AnimationSet2D animation. */
     GetAnimation(index: number): string;
 }
-/** 以 AnimationSet2DInstance 访问 AnimationSet2D 的属性和实例方法。 */
-export type AnimationSet2D = AnimationSet2DInstance;
 /**
  * Blend space resource，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BlendSpaceResourceInstance {
+export declare class BlendSpaceResource {
     private constructor();
     /** Return BlendSpaceResource blend space. */
     GetBlendSpace(): BlendSpaceBase;
 }
-/** 以 BlendSpaceResourceInstance 访问 BlendSpaceResource 的属性和实例方法。 */
-export type BlendSpaceResource = BlendSpaceResourceInstance;
 /**
  * CPU texture，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CPUTextureInstance {
+export declare class CPUTexture {
     private constructor();
     /** The CPUTexture format. */
     get format(): number;
@@ -1880,26 +1852,22 @@ export declare class CPUTextureInstance {
      */
     SaveNPY(filePath: string, ...options: [level?: number]): boolean;
 }
-/** 以 CPUTextureInstance 访问 CPUTexture 的属性和实例方法。 */
-export type CPUTexture = CPUTextureInstance;
 /**
  * Cascade particle system resource，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CascadeParticleSystemResource {
+export declare class CascadeParticleSystem {
     private constructor();
     /** Return CascadeParticleSystemResource number of emitters. */
     GetNumEmitters(): number;
 }
-/** 以 CascadeParticleSystemResource 访问 CascadeParticleSystem 的属性和实例方法。 */
-export type CascadeParticleSystem = CascadeParticleSystemResource;
 /**
  * Color LUT，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ColorLUTInstance {
+export declare class ColorLUT {
     private constructor();
     /** The ColorLUT texture3D. */
     get texture3D(): Texture3D;
@@ -1924,14 +1892,12 @@ export declare class ColorLUTInstance {
     /** Sample ColorLUT CPU. */
     SampleCPU(input: Color): Color;
 }
-/** 以 ColorLUTInstance 访问 ColorLUT 的属性和实例方法。 */
-export type ColorLUT = ColorLUTInstance;
 /**
  * Font，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FontInstance {
+export declare class Font {
     private constructor();
     /** The Font absolute glyph offset. */
     get absoluteGlyphOffset(): IntVector2;
@@ -1958,14 +1924,12 @@ export declare class FontInstance {
     /** Check whether Font is SDF font. */
     IsSDFFont(): boolean;
 }
-/** 以 FontInstance 访问 Font 的属性和实例方法。 */
-export type Font = FontInstance;
 /**
  * Object animation，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ObjectAnimationInstance {
+export declare class ObjectAnimation {
     private constructor();
     /** Add ObjectAnimation attribute animation. */
     AddAttributeAnimation(name: string, attributeAnimation: ValueAnimation, ...options: [wrapMode?: number, speed?: number]): void;
@@ -1978,20 +1942,18 @@ export declare class ObjectAnimationInstance {
     /** Return ObjectAnimation attribute animation speed. */
     GetAttributeAnimationSpeed(name: string): number;
     /** 创建使用默认参数的 ObjectAnimation。 */
-    static new(): ObjectAnimation;
+    static construct(): ObjectAnimation;
     /** Remove ObjectAnimation attribute animation by value animation. */
     RemoveAttributeAnimationByValueAnimation(attributeAnimation: ValueAnimation): void;
+    /** 创建使用默认参数的 ObjectAnimation。 */
+    static create(): ObjectAnimation;
 }
-/** 以 ObjectAnimationInstance 访问 ObjectAnimation 的属性和实例方法。 */
-export type ObjectAnimation = ObjectAnimationInstance;
-/** 创建使用默认参数的 ObjectAnimation。 */
-export declare function ObjectAnimation(): ObjectAnimation;
 /**
  * Particle effect，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ParticleEffectInstance {
+export declare class ParticleEffect {
     private constructor();
     /** The ParticleEffect material. */
     get material(): Material;
@@ -2276,44 +2238,38 @@ export declare class ParticleEffectInstance {
     /** Return ParticleEffect texture frame. */
     GetTextureFrame(index: number): TextureFrame;
     /** 创建使用默认参数的 ParticleEffect。 */
-    static new(): ParticleEffect;
+    static construct(): ParticleEffect;
+    /** 创建使用默认参数的 ParticleEffect。 */
+    static create(): ParticleEffect;
 }
-/** 以 ParticleEffectInstance 访问 ParticleEffect 的属性和实例方法。 */
-export type ParticleEffect = ParticleEffectInstance;
-/** 创建使用默认参数的 ParticleEffect。 */
-export declare function ParticleEffect(): ParticleEffect;
 /**
  * Particle effect2D，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ParticleEffect2DInstance {
+export declare class ParticleEffect2D {
     private constructor();
     /** 创建当前对象的副本。 */
     Clone(...options: [cloneName?: string]): ParticleEffect2D;
 }
-/** 以 ParticleEffect2DInstance 访问 ParticleEffect2D 的属性和实例方法。 */
-export type ParticleEffect2D = ParticleEffect2DInstance;
 /**
  * Prefab resource，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PrefabResourceInstance {
+export declare class PrefabResource {
     private constructor();
     /** Return the prefab's root node element. */
     GetRootElement(): XMLElement;
     /** Return the XML resource that owns the prefab definition. */
     GetXMLFile(): XMLFile;
 }
-/** 以 PrefabResourceInstance 访问 PrefabResource 的属性和实例方法。 */
-export type PrefabResource = PrefabResourceInstance;
 /**
  * Resource with metadata，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ResourceWithMetadataInstance {
+export declare class ResourceWithMetadata {
     private constructor();
     /** Remove ResourceWithMetadata metadata. */
     RemoveMetadata(name: string): void;
@@ -2326,14 +2282,12 @@ export declare class ResourceWithMetadataInstance {
     /** Add ResourceWithMetadata metadata. */
     AddMetadata(name: string, value: Variant): void;
 }
-/** 以 ResourceWithMetadataInstance 访问 ResourceWithMetadata 的属性和实例方法。 */
-export type ResourceWithMetadata = ResourceWithMetadataInstance;
 /**
  * Sprite2D，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Sprite2DInstance {
+export declare class Sprite2D {
     private constructor();
     /** The Sprite2D texture. */
     get texture(): Texture2D;
@@ -2384,14 +2338,12 @@ export declare class Sprite2DInstance {
     /** Return Sprite2D sprite sheet. */
     GetSpriteSheet(): SpriteSheet2D;
 }
-/** 以 Sprite2DInstance 访问 Sprite2D 的属性和实例方法。 */
-export type Sprite2D = Sprite2DInstance;
 /**
  * Sprite sheet2D，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SpriteSheet2DInstance {
+export declare class SpriteSheet2D {
     private constructor();
     /** The SpriteSheet2D texture. */
     get texture(): Texture2D;
@@ -2408,34 +2360,28 @@ export declare class SpriteSheet2DInstance {
     /** Define SpriteSheet2D sprite. */
     DefineSprite(...args: [name: string, rectangle: IntRect, hotSpot: Vector2]): void;
 }
-/** 以 SpriteSheet2DInstance 访问 SpriteSheet2D 的属性和实例方法。 */
-export type SpriteSheet2D = SpriteSheet2DInstance;
 /**
  * Surface shader，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SurfaceShaderInstance {
+export declare class SurfaceShader {
     private constructor();
 }
-/** 以 SurfaceShaderInstance 访问 SurfaceShader 的属性和实例方法。 */
-export type SurfaceShader = SurfaceShaderInstance;
 /**
  * Svg resource，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SvgResourceInstance {
+export declare class SvgResource {
     private constructor();
 }
-/** 以 SvgResourceInstance 访问 SvgResource 的属性和实例方法。 */
-export type SvgResource = SvgResourceInstance;
 /**
  * Technique，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TechniqueInstance {
+export declare class Technique {
     private constructor();
     /** 是否受当前运行时支持。 */
     get supported(): boolean;
@@ -2470,14 +2416,12 @@ export declare class TechniqueInstance {
     /** Return a snapshot of current passes; Lua retains each Pass until its handle is collected. */
     GetPasses(): ReadonlyArray<Pass>;
 }
-/** 以 TechniqueInstance 访问 Technique 的属性和实例方法。 */
-export type Technique = TechniqueInstance;
 /**
  * Texture2D array，继承自 Texture。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Texture2DArrayInstance {
+export declare class Texture2DArray {
     private constructor();
     /** The Texture2DArray layers. */
     get layers(): number;
@@ -2496,36 +2440,32 @@ export declare class Texture2DArrayInstance {
     /** Return Texture2DArray layers. */
     GetLayers(): number;
     /** 创建使用默认参数的 Texture2DArray。 */
-    static new(): Texture2DArray;
+    static construct(): Texture2DArray;
+    /** 创建使用默认参数的 Texture2DArray。 */
+    static create(): Texture2DArray;
 }
-/** 以 Texture2DArrayInstance 访问 Texture2DArray 的属性和实例方法。 */
-export type Texture2DArray = Texture2DArrayInstance;
-/** 创建使用默认参数的 Texture2DArray。 */
-export declare function Texture2DArray(): Texture2DArray;
 /**
  * Texture3D，继承自 Texture。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Texture3DInstance {
+export declare class Texture3D {
     private constructor();
     /** Set Texture3D size. */
     SetSize(width: number, height: number, depth: number, format: number, ...options: [usage?: number]): boolean;
     /** Set Texture3D data. */
     SetData(image: Image, ...options: [useAlpha?: boolean]): boolean;
     /** 创建使用默认参数的 Texture3D。 */
-    static new(): Texture3D;
+    static construct(): Texture3D;
+    /** 创建使用默认参数的 Texture3D。 */
+    static create(): Texture3D;
 }
-/** 以 Texture3DInstance 访问 Texture3D 的属性和实例方法。 */
-export type Texture3D = Texture3DInstance;
-/** 创建使用默认参数的 Texture3D。 */
-export declare function Texture3D(): Texture3D;
 /**
  * Tmx file2D，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TmxFile2DInstance {
+export declare class TmxFile2D {
     private constructor();
     /** The TmxFile2D edge offset. */
     get edgeOffset(): number;
@@ -2534,14 +2474,12 @@ export declare class TmxFile2DInstance {
     /** Return TmxFile2D sprite texture edge offset. */
     GetSpriteTextureEdgeOffset(): number;
 }
-/** 以 TmxFile2DInstance 访问 TmxFile2D 的属性和实例方法。 */
-export type TmxFile2D = TmxFile2DInstance;
 /**
  * Value animation，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ValueAnimationInstance {
+export declare class ValueAnimation {
     private constructor();
     /** The ValueAnimation interpolation method. */
     get interpolationMethod(): number;
@@ -2568,24 +2506,22 @@ export declare class ValueAnimationInstance {
     /** Return ValueAnimation value type. */
     GetValueType(): number;
     /** 创建使用默认参数的 ValueAnimation。 */
-    static new(): ValueAnimation;
+    static construct(): ValueAnimation;
     /** Set ValueAnimation key frame. */
     SetKeyFrame(time: number, value: Variant): boolean;
     /** Set ValueAnimation event frame. */
     SetEventFrame(...args: [time: number, eventType: string]): void;
     /** Set ValueAnimation event frame. */
     SetEventFrame(...args: [time: number, eventType: string, eventData: VariantMap]): void;
+    /** 创建使用默认参数的 ValueAnimation。 */
+    static create(): ValueAnimation;
 }
-/** 以 ValueAnimationInstance 访问 ValueAnimation 的属性和实例方法。 */
-export type ValueAnimation = ValueAnimationInstance;
-/** 创建使用默认参数的 ValueAnimation。 */
-export declare function ValueAnimation(): ValueAnimation;
 /**
  * Video texture，继承自 Texture2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VideoTextureInstance {
+export declare class VideoTexture {
     private constructor();
     /** The VideoTexture video width. */
     get videoWidth(): number;
@@ -2600,18 +2536,16 @@ export declare class VideoTextureInstance {
     /** Return VideoTexture video height. */
     GetVideoHeight(): number;
     /** 创建使用默认参数的 VideoTexture。 */
-    static new(): VideoTexture;
+    static construct(): VideoTexture;
+    /** 创建使用默认参数的 VideoTexture。 */
+    static create(): VideoTexture;
 }
-/** 以 VideoTextureInstance 访问 VideoTexture 的属性和实例方法。 */
-export type VideoTexture = VideoTextureInstance;
-/** 创建使用默认参数的 VideoTexture。 */
-export declare function VideoTexture(): VideoTexture;
 /**
  * Voxel model，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelModelInstance {
+export declare class VoxelModel {
     private constructor();
     /** The VoxelModel dimensions. */
     get dimensions(): IntVector3;
@@ -2628,14 +2562,12 @@ export declare class VoxelModelInstance {
     /** Return VoxelModel voxel count. */
     GetVoxelCount(): number;
 }
-/** 以 VoxelModelInstance 访问 VoxelModel 的属性和实例方法。 */
-export type VoxelModel = VoxelModelInstance;
 /**
  * 按时间排列的位置、旋转和缩放关键帧。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationTrackInstance {
+export declare class AnimationTrack {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -2652,32 +2584,28 @@ export declare class AnimationTrackInstance {
     /** 名称的哈希值。 */
     get nameHash(): StringHash;
 }
-/** 按时间排列的位置、旋转和缩放关键帧。 */
-export type AnimationTrack = AnimationTrackInstance;
 /**
  * 在指定动画时间发出事件的触发点。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationTriggerPointInstance {
+export declare class AnimationTriggerPoint {
     private constructor();
     /** 时间值。 */
     get time(): number;
     /** 随场景保存的附加数据。 */
     get data(): Variant;
     /** 创建使用默认参数的 AnimationTriggerPoint。 */
-    static new(): AnimationTriggerPoint;
+    static construct(): AnimationTriggerPoint;
+    /** 创建使用默认参数的 AnimationTriggerPoint。 */
+    static create(): AnimationTriggerPoint;
 }
-/** 在指定动画时间发出事件的触发点。 */
-export type AnimationTriggerPoint = AnimationTriggerPointInstance;
-/** 创建使用默认参数的 AnimationTriggerPoint。 */
-export declare function AnimationTriggerPoint(): AnimationTriggerPoint;
 /**
  * Animation control，用于配置动画和骨骼数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationControlInstance {
+export declare class AnimationControl {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -2692,20 +2620,18 @@ export declare class AnimationControlInstance {
     /** 是否在完成后自动移除。 */
     get removeOnCompletion(): boolean;
     /** 创建使用默认参数的 AnimationControl。 */
-    static new(): AnimationControl;
+    static construct(): AnimationControl;
     /** The AnimationControl hash. */
     get hash(): StringHash;
+    /** 创建使用默认参数的 AnimationControl。 */
+    static create(): AnimationControl;
 }
-/** 以 AnimationControlInstance 访问 AnimationControl 的属性和实例方法。 */
-export type AnimationControl = AnimationControlInstance;
-/** 创建使用默认参数的 AnimationControl。 */
-export declare function AnimationControl(): AnimationControl;
 /**
  * Root motion delta，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RootMotionDeltaInstance {
+export declare class RootMotionDelta {
     private constructor();
     /** The RootMotionDelta translation. */
     get translation(): Vector3;
@@ -2724,14 +2650,12 @@ export declare class RootMotionDeltaInstance {
     /** Check whether RootMotionDelta is identity. */
     IsIdentity(): boolean;
 }
-/** 以 RootMotionDeltaInstance 访问 RootMotionDelta 的属性和实例方法。 */
-export type RootMotionDelta = RootMotionDeltaInstance;
 /**
  * Animation blend weight，用于配置动画和骨骼数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationBlendWeightInstance {
+export declare class AnimationBlendWeight {
     private constructor();
     /** The AnimationBlendWeight animation path. */
     get animationPath(): string;
@@ -2740,22 +2664,20 @@ export declare class AnimationBlendWeightInstance {
     /** The AnimationBlendWeight speed. */
     get speed(): number;
     /** 创建使用默认参数的 AnimationBlendWeight。 */
-    static new(): AnimationBlendWeight;
+    static construct(): AnimationBlendWeight;
     /** 用 path、w、s 创建 AnimationBlendWeight。 */
-    static new(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight;
+    static construct(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight;
+    /** 创建使用默认参数的 AnimationBlendWeight。 */
+    static create(): AnimationBlendWeight;
+    /** 用 path、w、s 创建 AnimationBlendWeight。 */
+    static create(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight;
 }
-/** 以 AnimationBlendWeightInstance 访问 AnimationBlendWeight 的属性和实例方法。 */
-export type AnimationBlendWeight = AnimationBlendWeightInstance;
-/** 创建使用默认参数的 AnimationBlendWeight。 */
-export declare function AnimationBlendWeight(): AnimationBlendWeight;
-/** 用 path、w、s 创建 AnimationBlendWeight。 */
-export declare function AnimationBlendWeight(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight;
 /**
  * Blend space base，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BlendSpaceBaseInstance {
+export declare class BlendSpaceBase {
     private constructor();
     /** The BlendSpaceBase blend space name. */
     get blendSpaceName(): string;
@@ -2764,14 +2686,12 @@ export declare class BlendSpaceBaseInstance {
     /** Return BlendSpaceBase blend space type. */
     GetBlendSpaceType(): string;
 }
-/** 以 BlendSpaceBaseInstance 访问 BlendSpaceBase 的属性和实例方法。 */
-export type BlendSpaceBase = BlendSpaceBaseInstance;
 /**
  * Blend space1 D，继承自 BlendSpaceBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BlendSpace1DInstance {
+export declare class BlendSpace1D {
     private constructor();
     /** The BlendSpace1D parameter name. */
     get parameterName(): string;
@@ -2782,14 +2702,12 @@ export declare class BlendSpace1DInstance {
     /** Clear BlendSpace1D points. */
     ClearPoints(): void;
 }
-/** 以 BlendSpace1DInstance 访问 BlendSpace1D 的属性和实例方法。 */
-export type BlendSpace1D = BlendSpace1DInstance;
 /**
  * Blend space2D，继承自 BlendSpaceBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BlendSpace2DInstance {
+export declare class BlendSpace2D {
     private constructor();
     /** The BlendSpace2D parameter name X. */
     get parameterNameX(): string;
@@ -2806,14 +2724,12 @@ export declare class BlendSpace2DInstance {
     /** Build BlendSpace2D triangulation. */
     BuildTriangulation(): void;
 }
-/** 以 BlendSpace2DInstance 访问 BlendSpace2D 的属性和实例方法。 */
-export type BlendSpace2D = BlendSpace2DInstance;
 /**
  * Audio buffer，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioBufferInstance {
+export declare class AudioBuffer {
     private constructor();
     /** Sample rate in Hz. */
     get sampleRate(): number;
@@ -2889,9 +2805,9 @@ export declare class AudioBufferInstance {
      */
     LoopCrossfade(seconds: number, ...options: [equalPower?: boolean]): AudioBuffer;
     /** 用 sampleRate、seconds 创建 AudioBuffer。 */
-    static new(sampleRate: number, seconds: number): AudioBuffer;
+    static construct(sampleRate: number, seconds: number): AudioBuffer;
     /** 创建使用默认参数的 AudioBuffer。 */
-    static new(): AudioBuffer;
+    static construct(): AudioBuffer;
     /**
      * Create a 16-bit Sound, stereo with right (same frames and sample rate); samples beyond [-1, 1] are clamped and
      * non-finite samples raise an error.
@@ -2921,7 +2837,7 @@ export declare class AudioBufferInstance {
      */
     AddSin(phase: AudioBuffer, multiplier?: number, offset?: number, gain?: AudioLevel): AudioBuffer;
     /** Add white noise in [-gain, gain). */
-    AddNoise(random: ApiMath.RandomGeneratorInstance, gain?: AudioLevel): AudioBuffer;
+    AddNoise(random: ApiMath.RandomGenerator, gain?: AudioLevel): AudioBuffer;
     /**
      * Add an oscillator (WAVE_SINE, WAVE_SAW, WAVE_SQUARE or WAVE_TRIANGLE, not band-limited). The phase is in
      * cycles and advances by frequency / sampleRate before each sample.
@@ -2932,7 +2848,7 @@ export declare class AudioBufferInstance {
      * random phase (zero without a generator); modes above 0.46 times the sample rate are skipped. The sum fades in
      * over attack seconds. For struck metal, glass and bells.
      */
-    AddModes(modes: ReadonlyArray<ReadonlyArray<number>>, random?: ApiMath.RandomGeneratorInstance, attack?: number): AudioBuffer;
+    AddModes(modes: ReadonlyArray<ReadonlyArray<number>>, random?: ApiMath.RandomGenerator, attack?: number): AudioBuffer;
     /**
      * Add count grains of noise, each decaying as e^(-decay t / length). Options (default): from (0) and to (the
      * buffer's duration) bound the start times; fall (1) is the exponent of the start distribution, above 1 crowding
@@ -2941,7 +2857,7 @@ export declare class AudioBufferInstance {
      * gainDecay (0, off) is a time constant over which amplitudes fall with the start time; decay (4); wrap (false)
      * continues grains past the end from the beginning, for loops. For debris, sparks, droplets and rain.
      */
-    AddGrains(random: ApiMath.RandomGeneratorInstance, count: number, options?: GrainOptions): AudioBuffer;
+    AddGrains(random: ApiMath.RandomGenerator, count: number, options?: GrainOptions): AudioBuffer;
     /**
      * Filter with a biquad: BIQUAD_LOWPASS, BIQUAD_HIGHPASS or BIQUAD_BANDPASS (0 dB peak). The frequency is clamped
      * to [10, 0.47 * sampleRate]; q defaults to 0.7071. With a per-sample frequency or q, the coefficients are
@@ -2955,19 +2871,17 @@ export declare class AudioBufferInstance {
      * frames (default 32).
      */
     OnePole(frequency: AudioLevel, options?: PoleOptions): AudioBuffer;
+    /** 用 sampleRate、seconds 创建 AudioBuffer。 */
+    static create(sampleRate: number, seconds: number): AudioBuffer;
+    /** 创建使用默认参数的 AudioBuffer。 */
+    static create(): AudioBuffer;
 }
-/** 以 AudioBufferInstance 访问 AudioBuffer 的属性和实例方法。 */
-export type AudioBuffer = AudioBufferInstance;
-/** 用 sampleRate、seconds 创建 AudioBuffer。 */
-export declare function AudioBuffer(sampleRate: number, seconds: number): AudioBuffer;
-/** 创建使用默认参数的 AudioBuffer。 */
-export declare function AudioBuffer(): AudioBuffer;
 /**
  * Audio gain effect，继承自 AudioEffect。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioGainEffectInstance {
+export declare class AudioGainEffect {
     private constructor();
     /** Gain, 0 or more. */
     get gain(): number;
@@ -2978,18 +2892,16 @@ export declare class AudioGainEffectInstance {
     /** Return the gain. */
     GetGain(): number;
     /** 用 gain 创建 AudioGainEffect。 */
-    static new(...options: [gain?: number]): AudioGainEffect;
+    static construct(...options: [gain?: number]): AudioGainEffect;
+    /** 用 gain 创建 AudioGainEffect。 */
+    static create(...options: [gain?: number]): AudioGainEffect;
 }
-/** 以 AudioGainEffectInstance 访问 AudioGainEffect 的属性和实例方法。 */
-export type AudioGainEffect = AudioGainEffectInstance;
-/** 用 gain 创建 AudioGainEffect。 */
-export declare function AudioGainEffect(...options: [gain?: number]): AudioGainEffect;
 /**
  * Audio biquad effect，继承自 AudioEffect。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioBiquadEffectInstance {
+export declare class AudioBiquadEffect {
     private constructor();
     /** Response: BIQUAD_LOWPASS, BIQUAD_HIGHPASS or BIQUAD_BANDPASS. */
     get type(): number;
@@ -3016,18 +2928,16 @@ export declare class AudioBiquadEffectInstance {
     /** Return the linear q. */
     GetQ(): number;
     /** 创建使用默认参数的 AudioBiquadEffect。 */
-    static new(): AudioBiquadEffect;
+    static construct(): AudioBiquadEffect;
+    /** 创建使用默认参数的 AudioBiquadEffect。 */
+    static create(): AudioBiquadEffect;
 }
-/** 以 AudioBiquadEffectInstance 访问 AudioBiquadEffect 的属性和实例方法。 */
-export type AudioBiquadEffect = AudioBiquadEffectInstance;
-/** 创建使用默认参数的 AudioBiquadEffect。 */
-export declare function AudioBiquadEffect(): AudioBiquadEffect;
 /**
  * Audio compressor effect，继承自 AudioEffect。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioCompressorEffectInstance {
+export declare class AudioCompressorEffect {
     private constructor();
     /** Threshold in dB, -100 to 0. */
     get threshold(): number;
@@ -3070,18 +2980,16 @@ export declare class AudioCompressorEffectInstance {
     /** Return the release time in seconds. */
     GetRelease(): number;
     /** 创建使用默认参数的 AudioCompressorEffect。 */
-    static new(): AudioCompressorEffect;
+    static construct(): AudioCompressorEffect;
+    /** 创建使用默认参数的 AudioCompressorEffect。 */
+    static create(): AudioCompressorEffect;
 }
-/** 以 AudioCompressorEffectInstance 访问 AudioCompressorEffect 的属性和实例方法。 */
-export type AudioCompressorEffect = AudioCompressorEffectInstance;
-/** 创建使用默认参数的 AudioCompressorEffect。 */
-export declare function AudioCompressorEffect(): AudioCompressorEffect;
 /**
  * Audio soft clip effect，继承自 AudioEffect。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioSoftClipEffectInstance {
+export declare class AudioSoftClipEffect {
     private constructor();
     /** Threshold in [0, 1). */
     get threshold(): number;
@@ -3092,18 +3000,16 @@ export declare class AudioSoftClipEffectInstance {
     /** Return the threshold. */
     GetThreshold(): number;
     /** 用 threshold 创建 AudioSoftClipEffect。 */
-    static new(...options: [threshold?: number]): AudioSoftClipEffect;
+    static construct(...options: [threshold?: number]): AudioSoftClipEffect;
+    /** 用 threshold 创建 AudioSoftClipEffect。 */
+    static create(...options: [threshold?: number]): AudioSoftClipEffect;
 }
-/** 以 AudioSoftClipEffectInstance 访问 AudioSoftClipEffect 的属性和实例方法。 */
-export type AudioSoftClipEffect = AudioSoftClipEffectInstance;
-/** 用 threshold 创建 AudioSoftClipEffect。 */
-export declare function AudioSoftClipEffect(...options: [threshold?: number]): AudioSoftClipEffect;
 /**
  * Audio reverb effect，继承自 AudioEffect。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AudioReverbEffectInstance {
+export declare class AudioReverbEffect {
     private constructor();
     /** Delay before the late reverb in seconds. */
     get preDelay(): number;
@@ -3156,7 +3062,7 @@ export declare class AudioReverbEffectInstance {
     /** Remove the early reflections. */
     ClearReflections(): void;
     /** 创建使用默认参数的 AudioReverbEffect。 */
-    static new(): AudioReverbEffect;
+    static construct(): AudioReverbEffect;
     /**
      * Replace the early reflections with a list of { time (s, 0 to 1), gain, pan (-1 left to 1 right) }, at most 32.
      * Each is a copy of the input after its time, panned with equal power. An empty list removes them.
@@ -3164,17 +3070,15 @@ export declare class AudioReverbEffectInstance {
     SetReflections(reflections: ReadonlyArray<ReadonlyArray<number>>): void;
     /** Return the early reflections as { time, gain, pan } lists. */
     GetReflections(): ReadonlyArray<ReadonlyArray<number>>;
+    /** 创建使用默认参数的 AudioReverbEffect。 */
+    static create(): AudioReverbEffect;
 }
-/** 以 AudioReverbEffectInstance 访问 AudioReverbEffect 的属性和实例方法。 */
-export type AudioReverbEffect = AudioReverbEffectInstance;
-/** 创建使用默认参数的 AudioReverbEffect。 */
-export declare function AudioReverbEffect(): AudioReverbEffect;
 /**
  * Bias parameters，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BiasParametersInstance {
+export declare class BiasParameters {
     private constructor();
     /** The BiasParameters constant bias. */
     get constantBias(): number;
@@ -3183,44 +3087,40 @@ export declare class BiasParametersInstance {
     /** The BiasParameters normal offset. */
     get normalOffset(): number;
     /** 创建使用默认参数的 BiasParameters。 */
-    static new(): BiasParameters;
+    static construct(): BiasParameters;
     /** 用 constantBias、slopeScaledBias、normalOffset 创建 BiasParameters。 */
-    static new(constantBias: number, slopeScaledBias: number, ...options: [normalOffset?: number]): BiasParameters;
+    static construct(constantBias: number, slopeScaledBias: number, ...options: [normalOffset?: number]): BiasParameters;
+    /** 创建使用默认参数的 BiasParameters。 */
+    static create(): BiasParameters;
+    /** 用 constantBias、slopeScaledBias、normalOffset 创建 BiasParameters。 */
+    static create(constantBias: number, slopeScaledBias: number, ...options: [normalOffset?: number]): BiasParameters;
 }
-/** 以 BiasParametersInstance 访问 BiasParameters 的属性和实例方法。 */
-export type BiasParameters = BiasParametersInstance;
-/** 创建使用默认参数的 BiasParameters。 */
-export declare function BiasParameters(): BiasParameters;
-/** 用 constantBias、slopeScaledBias、normalOffset 创建 BiasParameters。 */
-export declare function BiasParameters(constantBias: number, slopeScaledBias: number, ...options: [normalOffset?: number]): BiasParameters;
 /**
  * Cascade parameters，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CascadeParametersInstance {
+export declare class CascadeParameters {
     private constructor();
     /** The CascadeParameters fade start. */
     get fadeStart(): number;
     /** The CascadeParameters bias auto adjust. */
     get biasAutoAdjust(): number;
     /** 创建使用默认参数的 CascadeParameters。 */
-    static new(): CascadeParameters;
+    static construct(): CascadeParameters;
     /** 用 split1、split2、split3、split4、fadeStart、biasAutoAdjust 创建 CascadeParameters。 */
-    static new(split1: number, split2: number, split3: number, split4: number, fadeStart: number, ...options: [biasAutoAdjust?: number]): CascadeParameters;
+    static construct(split1: number, split2: number, split3: number, split4: number, fadeStart: number, ...options: [biasAutoAdjust?: number]): CascadeParameters;
+    /** 创建使用默认参数的 CascadeParameters。 */
+    static create(): CascadeParameters;
+    /** 用 split1、split2、split3、split4、fadeStart、biasAutoAdjust 创建 CascadeParameters。 */
+    static create(split1: number, split2: number, split3: number, split4: number, fadeStart: number, ...options: [biasAutoAdjust?: number]): CascadeParameters;
 }
-/** 以 CascadeParametersInstance 访问 CascadeParameters 的属性和实例方法。 */
-export type CascadeParameters = CascadeParametersInstance;
-/** 创建使用默认参数的 CascadeParameters。 */
-export declare function CascadeParameters(): CascadeParameters;
-/** 用 split1、split2、split3、split4、fadeStart、biasAutoAdjust 创建 CascadeParameters。 */
-export declare function CascadeParameters(split1: number, split2: number, split3: number, split4: number, fadeStart: number, ...options: [biasAutoAdjust?: number]): CascadeParameters;
 /**
  * Focus parameters，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FocusParametersInstance {
+export declare class FocusParameters {
     private constructor();
     /** 是否拥有焦点。 */
     get focus(): boolean;
@@ -3233,22 +3133,20 @@ export declare class FocusParametersInstance {
     /** The FocusParameters minimum view. */
     get minView(): number;
     /** 用 focus、nonUniform、autoSize、quantize、minView 创建 FocusParameters。 */
-    static new(focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number): FocusParameters;
+    static construct(focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number): FocusParameters;
     /** 创建使用默认参数的 FocusParameters。 */
-    static new(): FocusParameters;
+    static construct(): FocusParameters;
+    /** 用 focus、nonUniform、autoSize、quantize、minView 创建 FocusParameters。 */
+    static create(focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number): FocusParameters;
+    /** 创建使用默认参数的 FocusParameters。 */
+    static create(): FocusParameters;
 }
-/** 以 FocusParametersInstance 访问 FocusParameters 的属性和实例方法。 */
-export type FocusParameters = FocusParametersInstance;
-/** 用 focus、nonUniform、autoSize、quantize、minView 创建 FocusParameters。 */
-export declare function FocusParameters(focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number): FocusParameters;
-/** 创建使用默认参数的 FocusParameters。 */
-export declare function FocusParameters(): FocusParameters;
 /**
  * Float curve key，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FloatCurveKeyInstance {
+export declare class FloatCurveKey {
     private constructor();
     /** Serialized as "Time". */
     get time(): number;
@@ -3269,22 +3167,20 @@ export declare class FloatCurveKeyInstance {
     /** Serialized as "Leave Tangent Weight". */
     get leaveTangentWeight(): number;
     /** 创建使用默认参数的 FloatCurveKey。 */
-    static new(): FloatCurveKey;
+    static construct(): FloatCurveKey;
     /** 用 time、value、interpMode 创建 FloatCurveKey。 */
-    static new(time: number, value: number, ...options: [interpMode?: number]): FloatCurveKey;
+    static construct(time: number, value: number, ...options: [interpMode?: number]): FloatCurveKey;
+    /** 创建使用默认参数的 FloatCurveKey。 */
+    static create(): FloatCurveKey;
+    /** 用 time、value、interpMode 创建 FloatCurveKey。 */
+    static create(time: number, value: number, ...options: [interpMode?: number]): FloatCurveKey;
 }
-/** 以 FloatCurveKeyInstance 访问 FloatCurveKey 的属性和实例方法。 */
-export type FloatCurveKey = FloatCurveKeyInstance;
-/** 创建使用默认参数的 FloatCurveKey。 */
-export declare function FloatCurveKey(): FloatCurveKey;
-/** 用 time、value、interpMode 创建 FloatCurveKey。 */
-export declare function FloatCurveKey(time: number, value: number, ...options: [interpMode?: number]): FloatCurveKey;
 /**
  * Float curve，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FloatCurveInstance {
+export declare class FloatCurve {
     private constructor();
     /** The FloatCurve number of keys. */
     get numKeys(): number;
@@ -3327,22 +3223,20 @@ export declare class FloatCurveInstance {
     /** Return FloatCurve tension. */
     GetTension(): number;
     /** 从已有的 FloatCurve 创建副本。 */
-    static new(...args: [other: FloatCurve]): FloatCurve;
+    static construct(...args: [other: FloatCurve]): FloatCurve;
     /** 创建使用默认参数的 FloatCurve。 */
-    static new(...args: []): FloatCurve;
+    static construct(...args: []): FloatCurve;
+    /** 从已有的 FloatCurve 创建副本。 */
+    static create(...args: [other: FloatCurve]): FloatCurve;
+    /** 创建使用默认参数的 FloatCurve。 */
+    static create(...args: []): FloatCurve;
 }
-/** 以 FloatCurveInstance 访问 FloatCurve 的属性和实例方法。 */
-export type FloatCurve = FloatCurveInstance;
-/** 从已有的 FloatCurve 创建副本。 */
-export declare function FloatCurve(...args: [other: FloatCurve]): FloatCurve;
-/** 创建使用默认参数的 FloatCurve。 */
-export declare function FloatCurve(...args: []): FloatCurve;
 /**
  * Geometry，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class GeometryInstance {
+export declare class Geometry {
     private constructor();
     /** The Geometry number of vertex buffers. */
     get numVertexBuffers(): number;
@@ -3399,20 +3293,18 @@ export declare class GeometryInstance {
     /** 判断当前是否为空。 */
     IsEmpty(): boolean;
     /** 创建使用默认参数的 Geometry。 */
-    static new(): Geometry;
+    static construct(): Geometry;
     /** Set Geometry draw range by vertex start. */
     SetDrawRangeByVertexStart(typeValue: number, indexStart: number, indexCount: number, vertexStart: number, vertexCount: number, ...options: [checkIllegal?: boolean]): boolean;
+    /** 创建使用默认参数的 Geometry。 */
+    static create(): Geometry;
 }
-/** 以 GeometryInstance 访问 Geometry 的属性和实例方法。 */
-export type Geometry = GeometryInstance;
-/** 创建使用默认参数的 Geometry。 */
-export declare function Geometry(): Geometry;
 /**
  * Vertex element，用于描述顶点缓冲区的数据布局。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VertexElementInstance {
+export declare class VertexElement {
     private constructor();
     /** The VertexElement type. */
     get type(): number;
@@ -3425,22 +3317,20 @@ export declare class VertexElementInstance {
     /** The VertexElement offset. */
     get offset(): number;
     /** 创建使用默认参数的 VertexElement。 */
-    static new(): VertexElement;
+    static construct(): VertexElement;
     /** 用 typeValue、semantic、index、perInstance 创建 VertexElement。 */
-    static new(typeValue: number, semantic: number, ...options: [index?: number, perInstance?: boolean]): VertexElement;
+    static construct(typeValue: number, semantic: number, ...options: [index?: number, perInstance?: boolean]): VertexElement;
+    /** 创建使用默认参数的 VertexElement。 */
+    static create(): VertexElement;
+    /** 用 typeValue、semantic、index、perInstance 创建 VertexElement。 */
+    static create(typeValue: number, semantic: number, ...options: [index?: number, perInstance?: boolean]): VertexElement;
 }
-/** 以 VertexElementInstance 访问 VertexElement 的属性和实例方法。 */
-export type VertexElement = VertexElementInstance;
-/** 创建使用默认参数的 VertexElement。 */
-export declare function VertexElement(): VertexElement;
-/** 用 typeValue、semantic、index、perInstance 创建 VertexElement。 */
-export declare function VertexElement(typeValue: number, semantic: number, ...options: [index?: number, perInstance?: boolean]): VertexElement;
 /**
  * Index buffer，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IndexBufferInstance {
+export declare class IndexBuffer {
     private constructor();
     /** Whether shadowed is enabled for IndexBuffer. */
     get shadowed(): boolean;
@@ -3471,18 +3361,16 @@ export declare class IndexBufferInstance {
     /** Return IndexBuffer index size. */
     GetIndexSize(): number;
     /** 创建使用默认参数的 IndexBuffer。 */
-    static new(): IndexBuffer;
+    static construct(): IndexBuffer;
+    /** 创建使用默认参数的 IndexBuffer。 */
+    static create(): IndexBuffer;
 }
-/** 以 IndexBufferInstance 访问 IndexBuffer 的属性和实例方法。 */
-export type IndexBuffer = IndexBufferInstance;
-/** 创建使用默认参数的 IndexBuffer。 */
-export declare function IndexBuffer(): IndexBuffer;
 /**
  * Vertex buffer，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VertexBufferInstance {
+export declare class VertexBuffer {
     private constructor();
     /** Whether shadowed is enabled for VertexBuffer. */
     get shadowed(): boolean;
@@ -3529,7 +3417,7 @@ export declare class VertexBufferInstance {
     /** Return VertexBuffer element mask. */
     GetElementMask(): number;
     /** 创建使用默认参数的 VertexBuffer。 */
-    static new(): VertexBuffer;
+    static construct(): VertexBuffer;
     /** Set VertexBuffer size by dimensions. */
     SetSizeByDimensions(vertexCount: number, elementMask: number, ...options: [dynamic?: boolean]): boolean;
     /**
@@ -3542,17 +3430,15 @@ export declare class VertexBufferInstance {
      * @param options - index — unsigned char
      */
     GetElementOffsetByType(typeValue: number, semantic: number, ...options: [index?: number]): number;
+    /** 创建使用默认参数的 VertexBuffer。 */
+    static create(): VertexBuffer;
 }
-/** 以 VertexBufferInstance 访问 VertexBuffer 的属性和实例方法。 */
-export type VertexBuffer = VertexBufferInstance;
-/** 创建使用默认参数的 VertexBuffer。 */
-export declare function VertexBuffer(): VertexBuffer;
 /**
  * Kawaii physics settings，用于配置骨骼物理模拟。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsSettingsInstance {
+export declare class KawaiiPhysicsSettings {
     private constructor();
     /** Serialized as "Damping". */
     get damping(): number;
@@ -3567,18 +3453,16 @@ export declare class KawaiiPhysicsSettingsInstance {
     /** Serialized as "Limit Angle". */
     get limitAngle(): number;
     /** 创建使用默认参数的 KawaiiPhysicsSettings。 */
-    static new(): KawaiiPhysicsSettings;
+    static construct(): KawaiiPhysicsSettings;
+    /** 创建使用默认参数的 KawaiiPhysicsSettings。 */
+    static create(): KawaiiPhysicsSettings;
 }
-/** 以 KawaiiPhysicsSettingsInstance 访问 KawaiiPhysicsSettings 的属性和实例方法。 */
-export type KawaiiPhysicsSettings = KawaiiPhysicsSettingsInstance;
-/** 创建使用默认参数的 KawaiiPhysicsSettings。 */
-export declare function KawaiiPhysicsSettings(): KawaiiPhysicsSettings;
 /**
  * Kawaii physics root bone setting，用于配置动画和骨骼数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsRootBoneSettingInstance {
+export declare class KawaiiPhysicsRootBoneSetting {
     private constructor();
     /** Serialized as "Root Bone". */
     get rootBone(): string;
@@ -3587,84 +3471,74 @@ export declare class KawaiiPhysicsRootBoneSettingInstance {
     /** Serialized as "Use Override Exclude Bones". */
     get useOverrideExcludeBones(): boolean;
     /** 创建使用默认参数的 KawaiiPhysicsRootBoneSetting。 */
-    static new(): KawaiiPhysicsRootBoneSetting;
+    static construct(): KawaiiPhysicsRootBoneSetting;
+    /** 创建使用默认参数的 KawaiiPhysicsRootBoneSetting。 */
+    static create(): KawaiiPhysicsRootBoneSetting;
 }
-/** 以 KawaiiPhysicsRootBoneSettingInstance 访问 KawaiiPhysicsRootBoneSetting 的属性和实例方法。 */
-export type KawaiiPhysicsRootBoneSetting = KawaiiPhysicsRootBoneSettingInstance;
-/** 创建使用默认参数的 KawaiiPhysicsRootBoneSetting。 */
-export declare function KawaiiPhysicsRootBoneSetting(): KawaiiPhysicsRootBoneSetting;
 /**
  * Kawaii physics spherical limit，继承自 KawaiiPhysicsCollisionLimitBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsSphericalLimitInstance {
+export declare class KawaiiPhysicsSphericalLimit {
     private constructor();
     /** Serialized as "Radius". */
     get radius(): number;
     /** Serialized as "Limit Type". */
     get limitType(): number;
     /** 创建使用默认参数的 KawaiiPhysicsSphericalLimit。 */
-    static new(): KawaiiPhysicsSphericalLimit;
+    static construct(): KawaiiPhysicsSphericalLimit;
+    /** 创建使用默认参数的 KawaiiPhysicsSphericalLimit。 */
+    static create(): KawaiiPhysicsSphericalLimit;
 }
-/** 以 KawaiiPhysicsSphericalLimitInstance 访问 KawaiiPhysicsSphericalLimit 的属性和实例方法。 */
-export type KawaiiPhysicsSphericalLimit = KawaiiPhysicsSphericalLimitInstance;
-/** 创建使用默认参数的 KawaiiPhysicsSphericalLimit。 */
-export declare function KawaiiPhysicsSphericalLimit(): KawaiiPhysicsSphericalLimit;
 /**
  * Kawaii physics capsule limit，继承自 KawaiiPhysicsCollisionLimitBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsCapsuleLimitInstance {
+export declare class KawaiiPhysicsCapsuleLimit {
     private constructor();
     /** Serialized as "Radius". */
     get radius(): number;
     /** Serialized as "Length". */
     get length(): number;
     /** 创建使用默认参数的 KawaiiPhysicsCapsuleLimit。 */
-    static new(): KawaiiPhysicsCapsuleLimit;
+    static construct(): KawaiiPhysicsCapsuleLimit;
+    /** 创建使用默认参数的 KawaiiPhysicsCapsuleLimit。 */
+    static create(): KawaiiPhysicsCapsuleLimit;
 }
-/** 以 KawaiiPhysicsCapsuleLimitInstance 访问 KawaiiPhysicsCapsuleLimit 的属性和实例方法。 */
-export type KawaiiPhysicsCapsuleLimit = KawaiiPhysicsCapsuleLimitInstance;
-/** 创建使用默认参数的 KawaiiPhysicsCapsuleLimit。 */
-export declare function KawaiiPhysicsCapsuleLimit(): KawaiiPhysicsCapsuleLimit;
 /**
  * Kawaii physics box limit，继承自 KawaiiPhysicsCollisionLimitBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsBoxLimitInstance {
+export declare class KawaiiPhysicsBoxLimit {
     private constructor();
     /** Half size of the box along its local axes. Serialized as "Extent". */
     get extent(): Vector3;
     /** 创建使用默认参数的 KawaiiPhysicsBoxLimit。 */
-    static new(): KawaiiPhysicsBoxLimit;
+    static construct(): KawaiiPhysicsBoxLimit;
+    /** 创建使用默认参数的 KawaiiPhysicsBoxLimit。 */
+    static create(): KawaiiPhysicsBoxLimit;
 }
-/** 以 KawaiiPhysicsBoxLimitInstance 访问 KawaiiPhysicsBoxLimit 的属性和实例方法。 */
-export type KawaiiPhysicsBoxLimit = KawaiiPhysicsBoxLimitInstance;
-/** 创建使用默认参数的 KawaiiPhysicsBoxLimit。 */
-export declare function KawaiiPhysicsBoxLimit(): KawaiiPhysicsBoxLimit;
 /**
  * Kawaii physics planar limit，继承自 KawaiiPhysicsCollisionLimitBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsPlanarLimitInstance {
+export declare class KawaiiPhysicsPlanarLimit {
     private constructor();
     /** 创建使用默认参数的 KawaiiPhysicsPlanarLimit。 */
-    static new(): KawaiiPhysicsPlanarLimit;
+    static construct(): KawaiiPhysicsPlanarLimit;
+    /** 创建使用默认参数的 KawaiiPhysicsPlanarLimit。 */
+    static create(): KawaiiPhysicsPlanarLimit;
 }
-/** 以 KawaiiPhysicsPlanarLimitInstance 访问 KawaiiPhysicsPlanarLimit 的属性和实例方法。 */
-export type KawaiiPhysicsPlanarLimit = KawaiiPhysicsPlanarLimitInstance;
-/** 创建使用默认参数的 KawaiiPhysicsPlanarLimit。 */
-export declare function KawaiiPhysicsPlanarLimit(): KawaiiPhysicsPlanarLimit;
 /**
  * Kawaii physics modify bone constraint，用于配置动画和骨骼数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsModifyBoneConstraintInstance {
+export declare class KawaiiPhysicsModifyBoneConstraint {
     private constructor();
     /** Serialized as "Bone 1". */
     get bone1(): string;
@@ -3677,18 +3551,16 @@ export declare class KawaiiPhysicsModifyBoneConstraintInstance {
     /** Serialized as "Exclude From Subdivision". */
     get excludeFromSubdivision(): boolean;
     /** 创建使用默认参数的 KawaiiPhysicsModifyBoneConstraint。 */
-    static new(): KawaiiPhysicsModifyBoneConstraint;
+    static construct(): KawaiiPhysicsModifyBoneConstraint;
+    /** 创建使用默认参数的 KawaiiPhysicsModifyBoneConstraint。 */
+    static create(): KawaiiPhysicsModifyBoneConstraint;
 }
-/** 以 KawaiiPhysicsModifyBoneConstraintInstance 访问 KawaiiPhysicsModifyBoneConstraint 的属性和实例方法。 */
-export type KawaiiPhysicsModifyBoneConstraint = KawaiiPhysicsModifyBoneConstraintInstance;
-/** 创建使用默认参数的 KawaiiPhysicsModifyBoneConstraint。 */
-export declare function KawaiiPhysicsModifyBoneConstraint(): KawaiiPhysicsModifyBoneConstraint;
 /**
  * Kawaii physics sync target root，用于配置骨骼物理模拟。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsSyncTargetRootInstance {
+export declare class KawaiiPhysicsSyncTargetRoot {
     private constructor();
     /** Serialized as "Bone". */
     get bone(): string;
@@ -3697,18 +3569,16 @@ export declare class KawaiiPhysicsSyncTargetRootInstance {
     /** Scale by length rate from this root (X: length rate, Y: scale); empty applies the full movement. Serialized as "Scale Curve By Bone Length Rate". */
     get scaleCurveByBoneLengthRate(): FloatCurve;
     /** 创建使用默认参数的 KawaiiPhysicsSyncTargetRoot。 */
-    static new(): KawaiiPhysicsSyncTargetRoot;
+    static construct(): KawaiiPhysicsSyncTargetRoot;
+    /** 创建使用默认参数的 KawaiiPhysicsSyncTargetRoot。 */
+    static create(): KawaiiPhysicsSyncTargetRoot;
 }
-/** 以 KawaiiPhysicsSyncTargetRootInstance 访问 KawaiiPhysicsSyncTargetRoot 的属性和实例方法。 */
-export type KawaiiPhysicsSyncTargetRoot = KawaiiPhysicsSyncTargetRootInstance;
-/** 创建使用默认参数的 KawaiiPhysicsSyncTargetRoot。 */
-export declare function KawaiiPhysicsSyncTargetRoot(): KawaiiPhysicsSyncTargetRoot;
 /**
  * Kawaii physics sync bone，用于配置动画和骨骼数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsSyncBoneInstance {
+export declare class KawaiiPhysicsSyncBone {
     private constructor();
     /** Serialized as "Bone". */
     get bone(): string;
@@ -3741,18 +3611,16 @@ export declare class KawaiiPhysicsSyncBoneInstance {
     /** Set KawaiiPhysicsSyncBone target root. */
     SetTargetRoot(index: number, value: KawaiiPhysicsSyncTargetRoot): boolean;
     /** 创建使用默认参数的 KawaiiPhysicsSyncBone。 */
-    static new(): KawaiiPhysicsSyncBone;
+    static construct(): KawaiiPhysicsSyncBone;
+    /** 创建使用默认参数的 KawaiiPhysicsSyncBone。 */
+    static create(): KawaiiPhysicsSyncBone;
 }
-/** 以 KawaiiPhysicsSyncBoneInstance 访问 KawaiiPhysicsSyncBone 的属性和实例方法。 */
-export type KawaiiPhysicsSyncBone = KawaiiPhysicsSyncBoneInstance;
-/** 创建使用默认参数的 KawaiiPhysicsSyncBone。 */
-export declare function KawaiiPhysicsSyncBone(): KawaiiPhysicsSyncBone;
 /**
  * Color frame，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ColorFrameInstance {
+export declare class ColorFrame {
     private constructor();
     /** 绘制颜色。 */
     get color(): Color;
@@ -3761,44 +3629,40 @@ export declare class ColorFrameInstance {
     /** 在相邻采样点之间计算给定位置的插值。 */
     Interpolate(next: ColorFrame, time: number): Color;
     /** 用 color 创建 ColorFrame。 */
-    static new(...args: [color: Color]): ColorFrame;
+    static construct(...args: [color: Color]): ColorFrame;
     /** 用 color、time 创建 ColorFrame。 */
-    static new(...args: [color: Color, time: number]): ColorFrame;
+    static construct(...args: [color: Color, time: number]): ColorFrame;
     /** 创建使用默认参数的 ColorFrame。 */
-    static new(...args: []): ColorFrame;
+    static construct(...args: []): ColorFrame;
+    /** 用 color 创建 ColorFrame。 */
+    static create(...args: [color: Color]): ColorFrame;
+    /** 用 color、time 创建 ColorFrame。 */
+    static create(...args: [color: Color, time: number]): ColorFrame;
+    /** 创建使用默认参数的 ColorFrame。 */
+    static create(...args: []): ColorFrame;
 }
-/** 以 ColorFrameInstance 访问 ColorFrame 的属性和实例方法。 */
-export type ColorFrame = ColorFrameInstance;
-/** 用 color 创建 ColorFrame。 */
-export declare function ColorFrame(...args: [color: Color]): ColorFrame;
-/** 用 color、time 创建 ColorFrame。 */
-export declare function ColorFrame(...args: [color: Color, time: number]): ColorFrame;
-/** 创建使用默认参数的 ColorFrame。 */
-export declare function ColorFrame(...args: []): ColorFrame;
 /**
  * Texture frame，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TextureFrameInstance {
+export declare class TextureFrame {
     private constructor();
     /** The TextureFrame uv. */
     get uv(): Rect;
     /** 时间值。 */
     get time(): number;
     /** 创建使用默认参数的 TextureFrame。 */
-    static new(): TextureFrame;
+    static construct(): TextureFrame;
+    /** 创建使用默认参数的 TextureFrame。 */
+    static create(): TextureFrame;
 }
-/** 以 TextureFrameInstance 访问 TextureFrame 的属性和实例方法。 */
-export type TextureFrame = TextureFrameInstance;
-/** 创建使用默认参数的 TextureFrame。 */
-export declare function TextureFrame(): TextureFrame;
 /**
  * Pass，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PassInstance {
+export declare class Pass {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -3913,14 +3777,12 @@ export declare class PassInstance {
     /** Return Pass pixel shader define excludes. */
     GetPixelShaderDefineExcludes(): string;
 }
-/** 以 PassInstance 访问 Pass 的属性和实例方法。 */
-export type Pass = PassInstance;
 /**
  * Tile map info2D，用于读取二维瓦片地图数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TileMapInfo2DInstance {
+export declare class TileMapInfo2D {
     private constructor();
     /** The TileMapInfo2D orientation. */
     get orientation(): number;
@@ -3941,28 +3803,24 @@ export declare class TileMapInfo2DInstance {
     /** Return TileMapInfo2D map height. */
     GetMapHeight(): number;
 }
-/** 以 TileMapInfo2DInstance 访问 TileMapInfo2D 的属性和实例方法。 */
-export type TileMapInfo2D = TileMapInfo2DInstance;
 /**
  * Property set2D，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PropertySet2DInstance {
+export declare class PropertySet2D {
     private constructor();
     /** Check for property on PropertySet2D. */
     HasProperty(name: string): boolean;
     /** Return PropertySet2D property. */
     GetProperty(name: string): string;
 }
-/** 以 PropertySet2DInstance 访问 PropertySet2D 的属性和实例方法。 */
-export type PropertySet2D = PropertySet2DInstance;
 /**
  * Tile2D，用于读取二维瓦片地图数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Tile2DInstance {
+export declare class Tile2D {
     private constructor();
     /** The Tile2D gid. */
     get gid(): number;
@@ -3983,14 +3841,12 @@ export declare class Tile2DInstance {
     /** Return Tile2D property. */
     GetProperty(name: string): string;
 }
-/** 以 Tile2DInstance 访问 Tile2D 的属性和实例方法。 */
-export type Tile2D = Tile2DInstance;
 /**
  * Tile map object2D，用于读取二维瓦片地图数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TileMapObject2DInstance {
+export declare class TileMapObject2D {
     private constructor();
     /** The TileMapObject2D object type. */
     get objectType(): number;
@@ -4037,58 +3893,78 @@ export declare class TileMapObject2DInstance {
     /** Return TileMapObject2D property. */
     GetProperty(name: string): string;
 }
-/** 以 TileMapObject2DInstance 访问 TileMapObject2D 的属性和实例方法。 */
-export type TileMapObject2D = TileMapObject2DInstance;
 /**
  * 以类型和资源名标识一项资源。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ResourceRefInstance {
+export declare class ResourceRef {
     private constructor();
     /** 对象名称。 */
     get name(): string;
     /** 用 typeValue、name 创建 ResourceRef。 */
-    static new(...args: [typeValue: string, name: string]): ResourceRef;
+    static construct(...args: [typeValue: string, name: string]): ResourceRef;
     /** 从已有的 ResourceRef 创建副本。 */
-    static new(...args: [rhs: ResourceRef]): ResourceRef;
+    static construct(...args: [rhs: ResourceRef]): ResourceRef;
     /** 创建使用默认参数的 ResourceRef。 */
-    static new(...args: []): ResourceRef;
+    static construct(...args: []): ResourceRef;
     /** Named by hash on ResourceRef using type, name. */
     static namedByHash(type: StringHash, name: string): ResourceRef;
     /** The ResourceRef type. */
     get type(): StringHash;
     /** For type on ResourceRef using type. */
     static forType(type: string): ResourceRef;
+    /** 创建使用默认参数的 ResourceRef。 */
+    static create(): ResourceRef;
+    /**
+     * Resource ref for type using type.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static fromType(type: string): ResourceRef;
+    /**
+     * Named resource ref using type, name.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static fromName(type: string, name: string): ResourceRef;
+    /** Named resource ref by hash using type, name. */
+    static fromNameHash(type: StringHash, name: string): ResourceRef;
+    /**
+     * Copy resource ref.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static copy(other: ResourceRef): ResourceRef;
 }
-/** 以类型和资源名标识一项资源。 */
-export type ResourceRef = ResourceRefInstance;
-/** 创建使用默认参数的 ResourceRef。 */
-export declare function ResourceRef(): ResourceRef;
 /**
  * 由资源类型和一组资源名称组成的引用列表。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ResourceRefListInstance {
+export declare class ResourceRefList {
     private constructor();
     /** 创建使用默认参数的 ResourceRefList。 */
-    static new(): ResourceRefList;
+    static construct(): ResourceRefList;
     /** The ResourceRefList type. */
     get type(): StringHash;
     /** For type on ResourceRefList using type. */
     static forType(type: string): ResourceRefList;
+    /** 创建使用默认参数的 ResourceRefList。 */
+    static create(): ResourceRefList;
+    /**
+     * Resource ref list for type using type.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static fromType(type: string): ResourceRefList;
 }
-/** 由资源类型和一组资源名称组成的引用列表。 */
-export type ResourceRefList = ResourceRefListInstance;
-/** 创建使用默认参数的 ResourceRefList。 */
-export declare function ResourceRefList(): ResourceRefList;
 /**
  * 封装一个带引擎类型标识的值，按实际类型选用读取方法。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VariantInstance {
+export declare class Variant {
     private constructor();
     /** The Variant type. */
     get type(): number;
@@ -4167,75 +4043,73 @@ export declare class VariantInstance {
     /** 判断当前是否为空。 */
     IsEmpty(): boolean;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: boolean]): Variant;
+    static construct(...args: [value: boolean]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: number]): Variant;
+    static construct(...args: [value: number]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: string]): Variant;
+    static construct(...args: [value: string]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: Vector2]): Variant;
+    static construct(...args: [value: Vector2]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: Vector3]): Variant;
+    static construct(...args: [value: Vector3]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: Vector4]): Variant;
+    static construct(...args: [value: Vector4]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: Quaternion]): Variant;
+    static construct(...args: [value: Quaternion]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: Color]): Variant;
+    static construct(...args: [value: Color]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: IntRect]): Variant;
+    static construct(...args: [value: IntRect]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: IntVector2]): Variant;
+    static construct(...args: [value: IntVector2]): Variant;
     /** 用 value 创建 Variant。 */
-    static new(...args: [value: IntVector3]): Variant;
+    static construct(...args: [value: IntVector3]): Variant;
     /** 用 typeValue、value 创建 Variant。 */
-    static new(...args: [typeValue: string, value: string]): Variant;
+    static construct(...args: [typeValue: string, value: string]): Variant;
     /** 用 typeValue、value 创建 Variant。 */
-    static new(...args: [typeValue: number, value: string]): Variant;
+    static construct(...args: [typeValue: number, value: string]): Variant;
     /** 创建尚未存入值的 Variant。 */
-    static new(...args: []): Variant;
+    static construct(...args: []): Variant;
     private static fromValue;
     /** 设置Variant 的数据。 */
     Set(rhs: Variant): void;
     /** Return Variant string hash. */
     GetStringHash(): StringHash;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: boolean]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: number]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: string]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: Vector2]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: Vector3]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: Vector4]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: Quaternion]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: Color]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: IntRect]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: IntVector2]): Variant;
+    /** 用 value 创建 Variant。 */
+    static create(...args: [value: IntVector3]): Variant;
+    /** 创建尚未存入值的 Variant。 */
+    static create(...args: []): Variant;
+    /** 用 type、value 创建 Variant。 */
+    static create(...args: [type: string, value: string]): Variant;
+    /** 用 type、value 创建 Variant。 */
+    static create(...args: [type: number, value: string]): Variant;
 }
-/** 封装一个带引擎类型标识的值，按实际类型选用读取方法。 */
-export type Variant = VariantInstance;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: boolean]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: number]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: string]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: Vector2]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: Vector3]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: Vector4]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: Quaternion]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: Color]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: IntRect]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: IntVector2]): Variant;
-/** 用 value 创建 Variant。 */
-export declare function Variant(...args: [value: IntVector3]): Variant;
-/** 创建尚未存入值的 Variant。 */
-export declare function Variant(...args: []): Variant;
-/** 用 type、value 创建 Variant。 */
-export declare function Variant(...args: [type: string, value: string]): Variant;
-/** 用 type、value 创建 Variant。 */
-export declare function Variant(...args: [type: number, value: string]): Variant;
 /**
  * 以名称为键保存 Variant 值，常用于传递事件参数。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VariantMapInstance {
+export declare class VariantMap {
     private constructor();
     /** Setup on VariantMap using typeValue. */
     _Setup(typeValue: string): void;
@@ -4278,18 +4152,16 @@ export declare class VariantMapInstance {
     /** Get a Matrix4 value from the VariantMap by key */
     GetMatrix4(key: string): Matrix4;
     /** 创建使用默认参数的 VariantMap。 */
-    static new(): VariantMap;
+    static construct(): VariantMap;
+    /** 创建使用默认参数的 VariantMap。 */
+    static create(): VariantMap;
 }
-/** 以名称为键保存 Variant 值，常用于传递事件参数。 */
-export type VariantMap = VariantMapInstance;
-/** 创建使用默认参数的 VariantMap。 */
-export declare function VariantMap(): VariantMap;
 /**
  * Voxel grid，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelGridInstance {
+export declare class VoxelGrid {
     private constructor();
     /** The VoxelGrid dimensions. */
     get dimensions(): IntVector3;
@@ -4322,14 +4194,12 @@ export declare class VoxelGridInstance {
     /** Return VoxelGrid solid count. */
     GetSolidCount(): number;
 }
-/** 以 VoxelGridInstance 访问 VoxelGrid 的属性和实例方法。 */
-export type VoxelGrid = VoxelGridInstance;
 /**
  * Voxel palette slot stats，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelPaletteSlotStatsInstance {
+export declare class VoxelPaletteSlotStats {
     private constructor();
     /** Slots in the palette atlas (256 with the Legacy layout). */
     get capacity(): number;
@@ -4344,18 +4214,16 @@ export declare class VoxelPaletteSlotStatsInstance {
     /** Cached banks evicted to make room for another bank. */
     get evictions(): number;
     /** 创建使用默认参数的 VoxelPaletteSlotStats。 */
-    static new(): VoxelPaletteSlotStats;
+    static construct(): VoxelPaletteSlotStats;
+    /** 创建使用默认参数的 VoxelPaletteSlotStats。 */
+    static create(): VoxelPaletteSlotStats;
 }
-/** 以 VoxelPaletteSlotStatsInstance 访问 VoxelPaletteSlotStats 的属性和实例方法。 */
-export type VoxelPaletteSlotStats = VoxelPaletteSlotStatsInstance;
-/** 创建使用默认参数的 VoxelPaletteSlotStats。 */
-export declare function VoxelPaletteSlotStats(): VoxelPaletteSlotStats;
 /**
  * Water surface sample，用于读取水面采样结果。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WaterSurfaceSampleInstance {
+export declare class WaterSurfaceSample {
     private constructor();
     /** The WaterSurfaceSample status. */
     get status(): number;
@@ -4380,18 +4248,16 @@ export declare class WaterSurfaceSampleInstance {
     /** Check whether WaterSurfaceSample is valid. */
     IsValid(): boolean;
     /** 创建使用默认参数的 WaterSurfaceSample。 */
-    static new(): WaterSurfaceSample;
+    static construct(): WaterSurfaceSample;
+    /** 创建使用默认参数的 WaterSurfaceSample。 */
+    static create(): WaterSurfaceSample;
 }
-/** 以 WaterSurfaceSampleInstance 访问 WaterSurfaceSample 的属性和实例方法。 */
-export type WaterSurfaceSample = WaterSurfaceSampleInstance;
-/** 创建使用默认参数的 WaterSurfaceSample。 */
-export declare function WaterSurfaceSample(): WaterSurfaceSample;
 /**
  * Water view state，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WaterViewStateInstance {
+export declare class WaterViewState {
     private constructor();
     /**
      * Return whether this view's actual attachments and backend support the Water pipeline. Water materials are
@@ -4421,14 +4287,12 @@ export declare class WaterViewStateInstance {
     /** Return WaterViewState last error. */
     GetLastError(): string;
 }
-/** 以 WaterViewStateInstance 访问 WaterViewState 的属性和实例方法。 */
-export type WaterViewState = WaterViewStateInstance;
 /**
  * XML element，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class XMLElementInstance {
+export declare class XMLElement {
     private constructor();
     /** The XMLElement EMPTY. */
     get EMPTY(): XMLElement;
@@ -4603,14 +4467,12 @@ export declare class XMLElementInstance {
     /** Set XMLElement attribute by name. */
     SetAttributeByName(value: string): boolean;
 }
-/** 以 XMLElementInstance 访问 XMLElement 的属性和实例方法。 */
-export type XMLElement = XMLElementInstance;
 /**
  * Toon shading params，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ToonShadingParamsInstance {
+export declare class ToonShadingParams {
     private constructor();
     /** The ToonShadingParams shadow HSV. */
     get shadowHSV(): Vector3;
@@ -4639,18 +4501,16 @@ export declare class ToonShadingParamsInstance {
     /** The ToonShadingParams depth shadow fade range. */
     get depthShadowFadeRange(): number;
     /** 创建使用默认参数的 ToonShadingParams。 */
-    static new(): ToonShadingParams;
+    static construct(): ToonShadingParams;
+    /** 创建使用默认参数的 ToonShadingParams。 */
+    static create(): ToonShadingParams;
 }
-/** 以 ToonShadingParamsInstance 访问 ToonShadingParams 的属性和实例方法。 */
-export type ToonShadingParams = ToonShadingParamsInstance;
-/** 创建使用默认参数的 ToonShadingParams。 */
-export declare function ToonShadingParams(): ToonShadingParams;
 /**
  * Package file，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PackageFileInstance {
+export declare class PackageFile {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -4681,26 +4541,24 @@ export declare class PackageFileInstance {
     /** 判断是否使用了压缩格式。 */
     IsCompressed(): boolean;
     /** 创建使用默认参数的 PackageFile。 */
-    static new(...args: []): PackageFile;
+    static construct(...args: []): PackageFile;
     /** 用 fileName、mode、startOffset 创建 PackageFile。 */
-    static new(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile;
+    static construct(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile;
     /** 名称的哈希值。 */
     get nameHash(): StringHash;
     /** Return PackageFile name hash. */
     GetNameHash(): StringHash;
+    /** 创建使用默认参数的 PackageFile。 */
+    static create(...args: []): PackageFile;
+    /** 用 fileName、mode、startOffset 创建 PackageFile。 */
+    static create(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile;
 }
-/** 以 PackageFileInstance 访问 PackageFile 的属性和实例方法。 */
-export type PackageFile = PackageFileInstance;
-/** 创建使用默认参数的 PackageFile。 */
-export declare function PackageFile(...args: []): PackageFile;
-/** 用 fileName、mode、startOffset 创建 PackageFile。 */
-export declare function PackageFile(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile;
 /**
  * Render target info，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RenderTargetInfoInstance {
+export declare class RenderTargetInfo {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -4731,18 +4589,16 @@ export declare class RenderTargetInfoInstance {
     /** 从指定数据源加载对象内容。 */
     Load(element: XMLElement): void;
     /** 创建使用默认参数的 RenderTargetInfo。 */
-    static new(): RenderTargetInfo;
+    static construct(): RenderTargetInfo;
+    /** 创建使用默认参数的 RenderTargetInfo。 */
+    static create(): RenderTargetInfo;
 }
-/** 以 RenderTargetInfoInstance 访问 RenderTargetInfo 的属性和实例方法。 */
-export type RenderTargetInfo = RenderTargetInfoInstance;
-/** 创建使用默认参数的 RenderTargetInfo。 */
-export declare function RenderTargetInfo(): RenderTargetInfo;
 /**
  * Render path command，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RenderPathCommandInstance {
+export declare class RenderPathCommand {
     private constructor();
     /** The RenderPathCommand tag. */
     get tag(): string;
@@ -4829,20 +4685,18 @@ export declare class RenderPathCommandInstance {
     /** Return RenderPathCommand depth stencil name. */
     GetDepthStencilName(): string;
     /** 创建使用默认参数的 RenderPathCommand。 */
-    static new(): RenderPathCommand;
+    static construct(): RenderPathCommand;
     /** Set RenderPathCommand shader parameter. */
     SetShaderParameter(name: string, value: Variant): void;
+    /** 创建使用默认参数的 RenderPathCommand。 */
+    static create(): RenderPathCommand;
 }
-/** 以 RenderPathCommandInstance 访问 RenderPathCommand 的属性和实例方法。 */
-export type RenderPathCommand = RenderPathCommandInstance;
-/** 创建使用默认参数的 RenderPathCommand。 */
-export declare function RenderPathCommand(): RenderPathCommand;
 /**
  * 控制视口的渲染目标和绘制命令顺序。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RenderPathInstance {
+export declare class RenderPath {
     private constructor();
     /** 创建当前对象的副本。 */
     Clone(): RenderPath;
@@ -4889,14 +4743,12 @@ export declare class RenderPathInstance {
     /** Set RenderPath shader parameter. */
     SetShaderParameter(name: string, value: Variant): void;
 }
-/** 控制视口的渲染目标和绘制命令顺序。 */
-export type RenderPath = RenderPathInstance;
 /**
  * 按指定的数据类型写入输出流。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SerializerInstance {
+export declare class Serializer {
     private constructor();
     /** 将给定缓冲区的内容写入输出流。 */
     Write(buffer: VectorBuffer): number;
@@ -4983,16 +4835,14 @@ export declare class SerializerInstance {
     /** Write variant data to Serializer. */
     WriteVariantData(value: Variant): boolean;
     /** Write variant vector to Serializer. */
-    WriteVariantVector(value: ReadonlyArray<VariantInstance>): boolean;
+    WriteVariantVector(value: ReadonlyArray<Variant>): boolean;
 }
-/** 按指定的数据类型写入输出流。 */
-export type Serializer = SerializerInstance;
 /**
  * 按写入时的数据类型和次序读取输入流。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DeserializerInstance {
+export declare class Deserializer {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -5099,16 +4949,14 @@ export declare class DeserializerInstance {
     /** Read variant by type from Deserializer. */
     ReadVariantByType(typeValue: number): Variant;
     /** Read variant vector from Deserializer. */
-    ReadVariantVector(): ReadonlyArray<VariantInstance>;
+    ReadVariantVector(): ReadonlyArray<Variant>;
 }
-/** 按写入时的数据类型和次序读取输入流。 */
-export type Deserializer = DeserializerInstance;
 /**
  * Svg element，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SvgElementInstance {
+export declare class SvgElement {
     private constructor();
     /** Whether the instance still owns this element generation. */
     get valid(): boolean;
@@ -5424,14 +5272,12 @@ export declare class SvgElementInstance {
     /** Override dash offset with finite SVG user units, including negative values; return false on failure. */
     SetStrokeDashoffsetNumber(value: number): boolean;
 }
-/** 以 SvgElementInstance 访问 SvgElement 的属性和实例方法。 */
-export type SvgElement = SvgElementInstance;
 /**
  * Svg instance，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SvgInstanceInstance {
+export declare class SvgInstance {
     private constructor();
     /** Non-wrapped time in seconds; writes use SetCurrentTime without changing playback state. */
     get currentTime(): number;
@@ -5500,14 +5346,12 @@ export declare class SvgInstanceInstance {
      */
     ElementsFromPoint(x: number, y: number, ...options: [tolerance?: number]): ReadonlyArray<SvgElement>;
 }
-/** 以 SvgInstanceInstance 访问 SvgInstance 的属性和实例方法。 */
-export type SvgInstance = SvgInstanceInstance;
 /**
  * 描述骨骼层级、绑定姿势和关联节点。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BoneInstance {
+export declare class Bone {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -5532,20 +5376,18 @@ export declare class BoneInstance {
     /** Return Bone final world transform. */
     GetFinalWorldTransform(): Matrix3x4;
     /** 创建使用默认参数的 Bone。 */
-    static new(): Bone;
+    static construct(): Bone;
     /** 名称的哈希值。 */
     get nameHash(): StringHash;
+    /** 创建使用默认参数的 Bone。 */
+    static create(): Bone;
 }
-/** 描述骨骼层级、绑定姿势和关联节点。 */
-export type Bone = BoneInstance;
-/** 创建使用默认参数的 Bone。 */
-export declare function Bone(): Bone;
 /**
  * 管理模型的骨骼层级并按名称或索引查找骨骼。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SkeletonInstance {
+export declare class Skeleton {
     private constructor();
     /** The Skeleton number of bones. */
     get numBones(): number;
@@ -5562,7 +5404,7 @@ export declare class SkeletonInstance {
     /** Return Skeleton bone parent. */
     GetBoneParent(bone: Bone): Bone;
     /** 创建使用默认参数的 Skeleton。 */
-    static new(): Skeleton;
+    static construct(): Skeleton;
     /** Return Skeleton bone by index. */
     GetBoneByIndex(index: number): Bone;
     /** Return Skeleton bone index by bone. */
@@ -5575,17 +5417,15 @@ export declare class SkeletonInstance {
      * an error naming the entry. Lua cannot add bones to a skeleton afterwards.
      */
     FromBones(bones: ReadonlyArray<BoneDefinition>): Skeleton;
+    /** 创建使用默认参数的 Skeleton。 */
+    static create(): Skeleton;
 }
-/** 管理模型的骨骼层级并按名称或索引查找骨骼。 */
-export type Skeleton = SkeletonInstance;
-/** 创建使用默认参数的 Skeleton。 */
-export declare function Skeleton(): Skeleton;
 /**
  * 通过一组控制点进行插值的曲线。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SplineInstance {
+export declare class Spline {
     private constructor();
     /** The Spline interpolation mode. */
     get interpolationMode(): number;
@@ -5598,11 +5438,11 @@ export declare class SplineInstance {
     /** 清空当前内容。 */
     Clear(): void;
     /** 用 mode 创建 Spline。 */
-    static new(...args: [mode: number]): Spline;
+    static construct(...args: [mode: number]): Spline;
     /** 从已有的 Spline 创建副本。 */
-    static new(...args: [rhs: Spline]): Spline;
+    static construct(...args: [rhs: Spline]): Spline;
     /** 创建使用默认参数的 Spline。 */
-    static new(...args: []): Spline;
+    static construct(...args: []): Spline;
     /** Set Spline knot. */
     SetKnot(knot: Variant, param1: number): void;
     /** Add Spline knot. */
@@ -5611,21 +5451,13 @@ export declare class SplineInstance {
     AddKnotByIndex(knot: Variant, index: number): void;
     /** Remove Spline knot by index. */
     RemoveKnotByIndex(index: number): void;
+    /** 用 mode 创建 Spline。 */
+    static create(...args: [mode: number]): Spline;
+    /** 从已有的 Spline 创建副本。 */
+    static create(...args: [rhs: Spline]): Spline;
+    /** 创建使用默认参数的 Spline。 */
+    static create(...args: []): Spline;
 }
-/** 通过一组控制点进行插值的曲线。 */
-export type Spline = SplineInstance;
-/** 用 mode 创建 Spline。 */
-export declare function Spline(...args: [mode: number]): Spline;
-/** 从已有的 Spline 创建副本。 */
-export declare function Spline(...args: [rhs: Spline]): Spline;
-/** 创建使用默认参数的 Spline。 */
-export declare function Spline(...args: []): Spline;
-/** Set global var. */
-export declare function SetGlobalVar(key: string, value: Variant): void;
-/** Return global var. */
-export declare function GetGlobalVar(key: string): Variant;
-/** Return global vars. */
-export declare function GetGlobalVars(): VariantMap;
 /**
  * Audio level，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
@@ -5690,44 +5522,6 @@ export declare class PoleOptions {
     setInitial(value: number): this;
 }
 /**
- * Open package file.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function OpenPackageFile(container: PackageFile, fileName: string): File;
-/**
- * Empty file.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function EmptyFile(): File;
-/**
- * Resource ref for type using type.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function ResourceRefForType(type: string): ResourceRef;
-/**
- * Resource ref list for type using type.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function ResourceRefListForType(type: string): ResourceRefList;
-/**
- * Named resource ref using type, name.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function NamedResourceRef(type: string, name: string): ResourceRef;
-/** Named resource ref by hash using type, name. */
-export declare function NamedResourceRefByHash(type: StringHash, name: string): ResourceRef;
-/**
- * Copy resource ref.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function CopyResourceRef(other: ResourceRef): ResourceRef;
-/**
  * 构建骨架时使用的单根骨骼定义，支持链式指定父级和局部变换。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -5743,5 +5537,18 @@ export declare class BoneDefinition {
     rotation(value: Quaternion): this;
     /** 设置相对父骨骼的局部缩放。 */
     scale(value: Vector3): this;
+}
+/**
+ * 按名称存取全局 Variant 变量。
+ * @need implementation: impl-sdk-typed-facade
+ */
+export declare class GlobalVariables {
+    private constructor();
+    /** Set global var. */
+    static SetGlobalVar(key: string, value: Variant): void;
+    /** Return global var. */
+    static GetGlobalVar(key: string): Variant;
+    /** Return global vars. */
+    static GetGlobalVars(): VariantMap;
 }
 export {};

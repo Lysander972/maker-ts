@@ -1,9 +1,9 @@
 import { Option } from 'static-oop-for-aot';
-import { type Node, type Scene, type LuaScriptInstance } from './scene.js';
-import { type VariantMap, type File, type VectorBuffer, type Deserializer, type Serializer } from './resources.js';
+import { Node, LuaScriptInstance, Scene } from './scene.js';
+import { VariantMap, type File, type VectorBuffer, Deserializer, Serializer } from './resources.js';
 import { CloudValue } from './services.js';
-import { type EngineObject } from './pointers.js';
-import { type StringHash } from './math.js';
+import { EngineObject } from './pointers.js';
+import { StringHash } from './math.js';
 /**
  * Internal event handler class (not directly used in Lua scripting)
  * @need implementation: impl-sdk-option-boundary
@@ -24,13 +24,11 @@ export declare class Context {
     GetEventSender(): EngineObject;
     /** 读取当前事件的处理器。 */
     GetEventHandler(): EventHandler;
+    /** 返回当前的引擎上下文。 */
+    static getInstance(): Context;
+    /** 查询当前引擎上下文和事件发送者。 */
+    static readonly instance: Context;
 }
-/** 返回当前的引擎上下文。 */
-export declare function GetContext(): Context;
-/** 返回当前事件的发送对象。 */
-export declare function GetEventSender(): EngineObject;
-/** 查询当前引擎上下文和事件发送者。 */
-export declare const context: Context;
 /** 读取正在处理的脚本事件的发送者和处理器。 */
 export declare class ScriptEvents {
     private constructor();
@@ -38,6 +36,8 @@ export declare class ScriptEvents {
     static sender(): Option<EngineObject>;
     /** 读取当前脚本事件的处理器。 */
     static handler(): Option<EventHandler>;
+    /** 返回当前事件的发送对象。 */
+    static GetEventSender(): EngineObject;
 }
 /** 接收脚本事件的名称哈希和参数表。 */
 type ScriptCallback = (this: void, event: StringHash, data: VariantMap) => void;
@@ -72,22 +72,22 @@ export declare class ScriptInstance {
     UnsubscribeFromAllEventsExcept(names: ReadonlyArray<string>): void;
     /** 检查是否已订阅指定事件，可按发送者限定范围。 */
     HasSubscribedToEvent(name: string, sender?: Node): boolean;
+    /**
+     * Create a new script object class that inherits from LuaScriptObject
+     * Usage:
+     *   MyClass = ScriptObject()
+     *   function MyClass:Start() ... end
+     *   function MyClass:Update(timeStep) ... end
+     * @returns A new script object class
+     */
+    static create(): ScriptInstance;
+    /** 在节点上创建脚本对象。创建失败时返回空 Option。 */
+    static createOnNode(...args: [node: Node, type: string]): Option<ScriptInstance>;
+    /** 在节点上创建脚本对象。创建失败时返回空 Option。 */
+    static createOnNode(...args: [node: Node, file: string, type: string]): Option<ScriptInstance>;
+    /** 查找挂载在节点上的脚本对象，未找到时返回空 Option。 */
+    static find(node: Node, type?: string): Option<ScriptInstance>;
 }
-/**
- * Create a new script object class that inherits from LuaScriptObject
- * Usage:
- *   MyClass = ScriptObject()
- *   function MyClass:Start() ... end
- *   function MyClass:Update(timeStep) ... end
- * @returns A new script object class
- */
-export declare function ScriptObject(): ScriptInstance;
-/** 在节点上创建脚本对象。创建失败时返回空 Option。 */
-export declare function CreateScriptObject(...args: [node: Node, type: string]): Option<ScriptInstance>;
-/** 在节点上创建脚本对象。创建失败时返回空 Option。 */
-export declare function CreateScriptObject(...args: [node: Node, file: string, type: string]): Option<ScriptInstance>;
-/** 查找挂载在节点上的脚本对象，未找到时返回空 Option。 */
-export declare function GetScriptObject(node: Node, type?: string): Option<ScriptInstance>;
 /**
  * 向脚本对象注册创建、更新、序列化和销毁阶段的回调。
  * @need implementation: impl-sdk-option-boundary
@@ -164,6 +164,4 @@ export declare class SceneArchive {
      */
     static Load(...args: [source: VectorBuffer]): ArchiveLoadResult;
 }
-/** 在文件或内存缓冲区中读写场景归档。 */
-export declare const sceneArchive: typeof SceneArchive;
 export {};

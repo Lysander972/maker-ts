@@ -1,4 +1,4 @@
-import { checkSdkReturn, SdkReturnTypeError } from '../src/sdk/facade/checkSdkReturn.ts'
+import { SdkReturn, SdkReturnTypeError } from '../src/sdk/facade/checkSdkReturn.ts'
 import { spawnSync } from 'node:child_process'
 import { BuildCommand } from '../src/application/BuildCommand.ts'
 import { ESLint } from 'eslint'
@@ -324,9 +324,9 @@ texture = nil`
 const sample = (api: string, implementation: string) =>
   SdkArchitecture.sample(api, implementation, luaTexture)
 const complete = `import { texture } from 'maker/internal'
-import {checkSdkReturn as check} from './checkSdkReturn.js'
-export function loadId(id: number): boolean { return check(texture.load(id),'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'}) }
-export function loadPath(path: string): boolean { return check(texture.load(path),'Texture:load .emmylua/Texture.d.lua:3 #1',{kind:'boolean'}) }
+import {SdkReturn} from './checkSdkReturn.js'
+export function loadId(id: number): boolean { return SdkReturn.check(texture.load(id),'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'}) }
+export function loadPath(path: string): boolean { return SdkReturn.check(texture.load(path),'Texture:load .emmylua/Texture.d.lua:3 #1',{kind:'boolean'}) }
 export function width(): number { return texture.width }
 `
 
@@ -371,8 +371,8 @@ test('按名称选择的联合函数只覆盖经过返回检查的对应分支',
 ---@type Texture
 texture = nil`
   const code = `import { texture } from 'maker/internal'
-  import { checkSdkReturn } from './checkSdkReturn.js'
-  export function width():number{return checkSdkReturn(texture.size('width'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}`
+  import { SdkReturn } from './checkSdkReturn.js'
+  export function width():number{return SdkReturn.check(texture.size('width'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}`
   const inspect = (src: string) => SdkArchitecture.sample(api, src, lua)
   const one = inspect(code)
   assert.deepEqual(one.issues, [])
@@ -385,13 +385,13 @@ texture = nil`
   assert.ok(bad.issues.some((x) => x.includes('checkSdkReturn')))
   const both = inspect(
     code +
-      "\nexport function height():number{return checkSdkReturn(texture.size('height'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}",
+      "\nexport function height():number{return SdkReturn.check(texture.size('height'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}",
   )
   assert.deepEqual(both.issues, [])
   assert.deepEqual(both.missing, [])
   const repeated = inspect(
     code +
-      "\nexport function again():number{return checkSdkReturn(texture.size('width'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}",
+      "\nexport function again():number{return SdkReturn.check(texture.size('width'),'Texture:size .emmylua/Texture.d.lua:2 #1',{kind:'number'})}",
   )
   assert.equal(repeated.redundant.length, 1)
   assert.deepEqual(
@@ -431,7 +431,7 @@ test('返回值检查拒绝声明范围外的值，保留合法假值，异常�
     [[0, 1], array],
     [{ a: 2 }, dictionary],
   ] as const)
-    assert.equal(checkSdkReturn(value, source, range), value)
+    assert.equal(SdkReturn.check(value, source, range), value)
   for (const [value, range] of [
     [null, bool],
     [undefined, bool],
@@ -445,7 +445,7 @@ test('返回值检查拒绝声明范围外的值，保留合法假值，异常�
     [{ a: '2' }, dictionary],
   ] as const)
     assert.throws(
-      () => checkSdkReturn(value, source, range),
+      () => SdkReturn.check(value, source, range),
       (error: unknown) => {
         assert.ok(error instanceof SdkReturnTypeError)
         assert.ok(error instanceof UncheckedException)
@@ -460,7 +460,7 @@ test('返回值检查拒绝声明范围外的值，保留合法假值，异常�
 
 test('返回值检查按每次调用核对真实函数、重载位置与返回值', () => {
   const checked =
-    "check(texture.load(id),'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})"
+    "SdkReturn.check(texture.load(id),'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})"
   const missing = complete.replace(checked, 'texture.load(id)')
   for (const invalid of [
     missing,
@@ -468,16 +468,16 @@ test('返回值检查按每次调用核对真实函数、重载位置与返回�
     complete.replace('d.lua:2', 'd.lua:3'),
     complete.replace(
       checked,
-      "check(!texture.load(id),'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})",
+      "SdkReturn.check(!texture.load(id),'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})",
     ),
     complete.replace(
-      "import {checkSdkReturn as check} from './checkSdkReturn.js'",
-      'function check(value:boolean,place:string,range:object){return value}',
+      "import {SdkReturn} from './checkSdkReturn.js'",
+      'class SdkReturn { static check(value:boolean,place:string,range:object){return value} }',
     ),
     complete + 'export function another(){return texture.load(1)}',
     complete.replace(
       'return ' + checked,
-      "const x=texture.load(id);check(x,'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'});return x",
+      "const x=texture.load(id);SdkReturn.check(x,'Texture:load .emmylua/Texture.d.lua:2 #1',{kind:'boolean'});return x",
     ),
   ]) {
     const result = sample(raw, invalid)
@@ -517,16 +517,16 @@ function stop() end
 ---@return nil
 function clear() end`
   const code = `import {read,find,stop,clear} from 'maker/internal'
-    import {checkSdkReturn} from './checkSdkReturn.js'
+    import {SdkReturn} from './checkSdkReturn.js'
     export function run():number{
       stop()
       const [cleared]=clear()
-      checkSdkReturn(cleared,'clear .emmylua/Texture.d.lua:9 #1',{kind:'nil'})
+      SdkReturn.check(cleared,'clear .emmylua/Texture.d.lua:9 #1',{kind:'nil'})
       const [ready,label,count]=read()
-      checkSdkReturn(label,'read .emmylua/Texture.d.lua:3 #2',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
-      const ok=checkSdkReturn(ready,'read .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})
-      const n=checkSdkReturn(count,'read .emmylua/Texture.d.lua:4 #3',{kind:'number'})
-      const name=checkSdkReturn(find(),'find .emmylua/Texture.d.lua:6 #1',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
+      SdkReturn.check(label,'read .emmylua/Texture.d.lua:3 #2',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
+      const ok=SdkReturn.check(ready,'read .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})
+      const n=SdkReturn.check(count,'read .emmylua/Texture.d.lua:4 #3',{kind:'number'})
+      const name=SdkReturn.check(find(),'find .emmylua/Texture.d.lua:6 #1',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
       return ok&&name!==undefined?n:0
     }`
   const result = SdkArchitecture.sample(api, code, lua)
@@ -538,7 +538,7 @@ function clear() end`
   const missing = SdkArchitecture.sample(
     api,
     code.replace(
-      "checkSdkReturn(count,'read .emmylua/Texture.d.lua:4 #3',{kind:'number'})",
+      "SdkReturn.check(count,'read .emmylua/Texture.d.lua:4 #3',{kind:'number'})",
       'count',
     ),
     lua,
@@ -758,72 +758,72 @@ test('真实 SDK 保留省略参数、场景对象接收者和 Update 事件数�
   mkdirSync(join(game, 'src'))
   writeFileSync(
     join(game, 'src/main.ts'),
-    `import {Ray, JSONValue,Spline,ScoreValue,Vector3Instance,Vector2, VectorFloor, Color, Quaternion, BoundingBox, SubscribeToEventFields,CloudValue,Variant, CreateUIChild, UIElement, YGNodeNew,YGNodeFree,YGNodeStyleSetWidth,YGNodeStyleGetWidth,YGNodeCalculateLayout,YGNodeLayoutGetWidth,nvgRGBA,Viewport, renderer, Scene, Vector3, Vector4, SubscribeToEvent, HasSubscribedToEvent, UnsubscribeFromEvent, log, LOG_INFO, time, input, KEY_SPACE} from 'maker'
+    `import {Ray,JSONValue,Spline,ScoreValue,Vector3,Vector2,VectorMath,Color,Quaternion,BoundingBox,Events,CloudValue,Variant,UI,UIElement,Yoga,NanoVG,Viewport,Renderer,Scene,Vector4,Log,LogLevel,Time,Input,Key} from 'maker'
 export class Game {
  static start():void {
  const cloud=CloudValue.record({active:CloudValue.flag(false),count:CloudValue.number(0)})
  if(cloud.field('active').flatMap(v=>v.asFlag()).getOr(true)) throw new Error('cloud false')
  if(cloud.field('count').flatMap(v=>v.asNumber()).getOr(1)!==0) throw new Error('cloud zero')
- const base=Vector2(3,4)
- const lifted=Vector3(base,5)
- const copied=Vector3(lifted)
- if(Vector3Instance.new(1,2,3).z!==3)throw new Error('vector new')
- if(copied.z!==5||Vector3().Length()!==0)throw new Error('vector constructors')
- if(VectorFloor(Vector2(1.5,2.75)).x!==1)throw new Error('vector floor')
- const ray=Ray(Vector3(0,0,0),Vector3(0,0,1))
+ const base=Vector2.create(3,4)
+ const lifted=Vector3.create(base,5)
+ const copied=Vector3.create(lifted)
+ if(Vector3.construct(1,2,3).z!==3)throw new Error('vector new')
+ if(copied.z!==5||Vector3.create().Length()!==0)throw new Error('vector constructors')
+ if(VectorMath.Floor(Vector2.create(1.5,2.75)).x!==1)throw new Error('vector floor')
+ const ray=Ray.create(Vector3.create(0,0,0),Vector3.create(0,0,1))
  if(ray.direction.z!==1)throw new Error('ray direction')
- const bounds=BoundingBox(Vector3(-1,-2,-3),lifted)
- if(bounds.max.z!==5||Color(1,0,0).a!==1||Quaternion().w!==1)throw new Error('math')
+ const bounds=BoundingBox.create(Vector3.create(-1,-2,-3),lifted)
+ if(bounds.max.z!==5||Color.create(1,0,0).a!==1||Quaternion.create().w!==1)throw new Error('math')
 
- const spline=Spline()
- if(Spline(spline)===spline)throw new Error('spline copy')
- if(JSONValue('typed').GetString()!=='typed')throw new Error('JSON string')
+ const spline=Spline.create()
+ if(Spline.create(spline)===spline)throw new Error('spline copy')
+ if(JSONValue.create('typed').GetString()!=='typed')throw new Error('JSON string')
  if(ScoreValue.number(0).read().asNumber().getOr(1)!==0)throw new Error('score zero')
  if(ScoreValue.record({active:CloudValue.flag(false)}).read().field('active').flatMap(v=>v.asFlag()).getOr(true))throw new Error('score record')
- const panel=UIElement()
- const button=CreateUIChild(panel,'Button','button')
+ const panel=UIElement.create()
+ const button=UI.CreateChild(panel,'Button','button')
  button.SetRepeatRate(4)
  if(button.GetRepeatRate()!==4)throw new Error('button')
- if(Variant('no map').GetVariantMap().isSome())throw new Error('Variant.manual GetVariantMap')
- if(Variant(false).GetBool()||Variant('hello').GetString()!=='hello')throw new Error('variant')
- const layout=YGNodeNew()
- YGNodeStyleSetWidth(layout,48)
- YGNodeCalculateLayout(layout,100,100)
- if(YGNodeStyleGetWidth(layout).value!==48||YGNodeLayoutGetWidth(layout)!==48)throw new Error('layout')
- YGNodeFree(layout)
- if(nvgRGBA(255,0,0,255).r!==1)throw new Error('color')
- const scene=Scene()
+ if(Variant.create('no map').GetVariantMap().isSome())throw new Error('Variant.manual GetVariantMap')
+ if(Variant.create(false).GetBool()||Variant.create('hello').GetString()!=='hello')throw new Error('variant')
+ const layout=Yoga.NodeNew()
+ Yoga.NodeStyleSetWidth(layout,48)
+ Yoga.NodeCalculateLayout(layout,100,100)
+ if(Yoga.NodeStyleGetWidth(layout).value!==48||Yoga.NodeLayoutGetWidth(layout)!==48)throw new Error('layout')
+ Yoga.NodeFree(layout)
+ if(NanoVG.RGBA(255,0,0,255).r!==1)throw new Error('color')
+ const scene=Scene.create()
  let added=-1
- SubscribeToEvent('NodeAdded',(_event,data)=>{added=data.Node.GetID()},scene)
- if(!HasSubscribedToEvent('NodeAdded',scene))throw new Error('subscribe')
+ Events.SubscribeToEvent('NodeAdded',(_event,data)=>{added=data.Node.GetID()},scene)
+ if(!Events.HasSubscribedToEvent('NodeAdded',scene))throw new Error('subscribe')
  const node=scene.CreateChild('eye')
- UnsubscribeFromEvent('NodeAdded',scene)
- if(HasSubscribedToEvent('NodeAdded',scene)||added!==node.GetID())throw new Error('NodeAdded '+added+' expected '+node.GetID())
+ Events.UnsubscribeFromEvent('NodeAdded',scene)
+ if(Events.HasSubscribedToEvent('NodeAdded',scene)||added!==node.GetID())throw new Error('NodeAdded '+added+' expected '+node.GetID())
  let secondId=-1
- SubscribeToEventFields('NodeAdded',(_event,fields)=>{secondId=fields.Node.GetPtr().GetID()},scene)
+ Events.SubscribeToEventFields('NodeAdded',(_event,fields)=>{secondId=fields.Node.GetPtr().GetID()},scene)
  const second=scene.CreateChild('second')
- UnsubscribeFromEvent('NodeAdded',scene)
+ Events.UnsubscribeFromEvent('NodeAdded',scene)
  if(secondId!==second.GetID())throw new Error('NodeAdded field '+secondId)
- node.SetVar('title',Variant('north'))
+ node.SetVar('title',Variant.create('north'))
  if(node.GetVar('title').GetString()!=='north')throw new Error('node var')
- node.SetPosition(Vector3(3,4,0))
+ node.SetPosition(Vector3.create(3,4,0))
  if(node.GetPosition().Length()!==5)throw new Error('position')
  node.CreateComponent('Camera').SetFov(45)
  if(node.GetComponent('Camera').GetFov()!==45)throw new Error('camera')
  const zone=node.CreateComponent('Zone')
  zone.SetFogStart(8)
  if(node.GetComponent('Zone').GetFogStart()!==8)throw new Error('zone')
- const viewport=Viewport(scene,node.GetComponent('Camera'))
- renderer.SetViewport(0,viewport)
- if(renderer.GetViewport(0).GetCamera().GetFov()!==45)throw new Error('viewport')
- if(Vector4(1,2,3,4).w!==4)throw new Error('vector')
- if(input.GetKeyPress(KEY_SPACE)||time.GetTimeStep()<0) throw new Error('input')
+ const viewport=Viewport.create(scene,node.GetComponent('Camera'))
+ Renderer.instance.SetViewport(0,viewport)
+ if(Renderer.instance.GetViewport(0).GetCamera().GetFov()!==45)throw new Error('viewport')
+ if(Vector4.create(1,2,3,4).w!==4)throw new Error('vector')
+ if(Input.instance.GetKeyPress(Key.KEY_SPACE)||Time.instance.GetTimeStep()<0) throw new Error('Input.instance')
  let frameTime=-1
- SubscribeToEventFields('BeginFrame',(_event,fields)=>{frameTime=fields.TimeStep.GetFloat()})
- SubscribeToEvent('Update',(event,data)=>{
- if(frameTime<0||data.TimeStep<0)throw new Error('time')
- UnsubscribeFromEvent(event)
- log.Write(LOG_INFO,'PASS_sdk_facade')
+ Events.SubscribeToEventFields('BeginFrame',(_event,fields)=>{frameTime=fields.TimeStep.GetFloat()})
+ Events.SubscribeToEvent('Update',(event,data)=>{
+ if(frameTime<0||data.TimeStep<0)throw new Error('Time.instance')
+ Events.UnsubscribeFromEvent(event)
+ Log.instance.Write(LogLevel.LOG_INFO,'PASS_sdk_facade')
  })
  }
 }`,
@@ -868,23 +868,26 @@ test('公开声明保留精确重载、事件参数和手工修正后的返回�
   host.readFile = (path) =>
     resolve(path) === filename
       ? [
-          "import {Vector2,Vector3,VectorMin,VectorLerp,score,ScoreValue,Variant,VariantMap,TileMap2D,Coroutine,CloudValue,SubscribeToEvent,Model} from 'maker'",
-          'const a=Vector2(1,2), b=Vector3(a,3)',
-          'const v:Vector3=VectorMin(b,b)',
-          "score.get_commit().score_set(1,'points',ScoreValue.number(0))",
-          'VectorMin(a,b)',
-          'VectorLerp(b,b,a)',
+          "import {Material,Vector2,Vector3,VectorMath,Score,ScoreValue,Variant,VariantMap,TileMap2D,Coroutine,CloudValue,Events,Model} from 'maker'",
+          'const a=Vector2.create(1,2), b=Vector3.create(a,3)',
+          'const v:Vector3=VectorMath.Min(b,b)',
+          "Score.get_commit().score_set(1,'points',ScoreValue.number(0))",
+          'VectorMath.Min(a,b)',
+          'VectorMath.Lerp(b,b,a)',
           'const wrong:Vector2=v',
           'declare const map:TileMap2D,model:Model',
           'const tile:[boolean,number,number]=map.PositionToTileIndex(a)',
           'const buffers:boolean=model.SetVertexBuffers([],[],[])',
           'const task:[boolean,CloudValue]=Coroutine.start(()=>{})',
-          "const none:boolean=Variant('a').GetVariantMap().isNone()",
-          "SubscribeToEvent('AppDidEnterBackground',event=>{const key:'AppDidEnterBackground'=event})",
-          "SubscribeToEvent('Update',(_event,data)=>{const step:number=data.TimeStep})",
+          "const none:boolean=Variant.create('a').GetVariantMap().isNone()",
+          "Events.SubscribeToEvent('AppDidEnterBackground',event=>{const key:'AppDidEnterBackground'=event})",
+          "Events.SubscribeToEvent('Update',(_event,data)=>{const step:number=data.TimeStep})",
           'map.PositionToTileIndex(a,0,0)',
-          "const old:VariantMap=Variant('a').GetVariantMap()",
-          "SubscribeToEvent('AppDidEnterBackground',(_event:string,data:number)=>{})",
+          "const old:VariantMap=Variant.create('a').GetVariantMap()",
+          "Events.SubscribeToEvent('AppDidEnterBackground',(_event:string,data:number)=>{})",
+          'const material:Material=Material.create()',
+          'const secondMaterial:Material=Material.construct()',
+          'Material()',
         ].join('\n')
       : read(path)
   const program = ts.createProgram([resolve('src/sdk/index.d.ts'), filename], options, host)
@@ -902,6 +905,7 @@ test('公开声明保留精确重载、事件参数和手工修正后的返回�
       [true, 14, 2554],
       [true, 15, 2322],
       [true, 16, 2345],
+      [true, 19, 2348],
     ],
     diagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' ')).join('\n'),
   )
@@ -1043,16 +1047,16 @@ function Texture:reset(path) end`,
   assert.ok(api.includes('reset(id: number): LuaMultiReturn<[undefined]>'))
   assert.ok(api.includes('reset(path: string): LuaMultiReturn<[undefined]>'))
   const code = `import {texture} from 'maker/internal'
- import {checkSdkReturn} from './checkSdkReturn.js'
+ import {SdkReturn} from './checkSdkReturn.js'
  export function apply():void{
  texture.stop()
  const [cleared]=texture.clear()
- checkSdkReturn(cleared,'Texture:clear .emmylua/Texture.manual.d.lua:2 #1',{kind:'nil'})
+ SdkReturn.check(cleared,'Texture:clear .emmylua/Texture.manual.d.lua:2 #1',{kind:'nil'})
  const [byId]=texture.reset(3)
- checkSdkReturn(byId,'Texture:reset .emmylua/Texture.manual.d.lua:4 #1',{kind:'nil'})
+ SdkReturn.check(byId,'Texture:reset .emmylua/Texture.manual.d.lua:4 #1',{kind:'nil'})
  const [byPath]=texture.reset('file')
- checkSdkReturn(byPath,'Texture:reset .emmylua/Texture.manual.d.lua:6 #1',{kind:'nil'})
- checkSdkReturn(texture.find(),'Texture:find .emmylua/Texture.manual.d.lua:3 #1',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
+ SdkReturn.check(byPath,'Texture:reset .emmylua/Texture.manual.d.lua:6 #1',{kind:'nil'})
+ SdkReturn.check(texture.find(),'Texture:find .emmylua/Texture.manual.d.lua:3 #1',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
  }`
   const audit = SdkArchitecture.sampleSources(api, code, sources)
   assert.deepEqual(audit.issues, [])
@@ -1142,6 +1146,40 @@ export declare const cache: Texture`,
     'public.d.ts:9 width 缺少 JSDoc 说明',
     'public.d.ts:17 TimeStep 缺少 JSDoc 说明',
     'public.d.ts:20 cache 缺少 JSDoc 说明',
+  ])
+})
+
+/**
+ * @need verification: ver-sdk-typed-facade
+ */
+test('SDK 类型化检查拒绝独立函数、常量和模块内的顶层值', () => {
+  const file = ts.createSourceFile(
+    'typed.d.ts',
+    `export declare class Material {
+    static create(): Material
+  }
+  export declare function Material(): Material
+  export declare const cache: Material
+  declare module 'maker/ui' {
+    export function load(): void
+  }`,
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  assert.deepEqual(SdkArchitecture.topLevelIssues(file), [
+    'typed.d.ts:4 顶层入口必须归入类型 Material',
+    'typed.d.ts:5 顶层入口必须归入类型 cache',
+    'typed.d.ts:7 顶层入口必须归入类型 load',
+  ])
+  const implementation = ts.createSourceFile(
+    'facade.ts',
+    'function localOperation() {}\nconst value = 42\nclass Service { static run() {} }',
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  assert.deepEqual(SdkArchitecture.topLevelIssues(implementation), [
+    'facade.ts:1 顶层入口必须归入类型 localOperation',
+    'facade.ts:2 顶层入口必须归入类型 value',
   ])
 })
 

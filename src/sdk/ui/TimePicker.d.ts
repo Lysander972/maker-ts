@@ -177,4 +177,4 @@ interface MakerTimePickerProps extends MakerWidgetProps, MakerEventFields<MakerT
   readonly popupBorderColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 TimePicker 控件。 */
-declare function TimePicker(props: MakerTimePickerProps): MakerUiPage
+declare class TimePicker extends MakerWidgetComponent<MakerTimePickerProps> {}

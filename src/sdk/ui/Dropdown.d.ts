@@ -104,4 +104,4 @@ interface MakerDropdownProps extends MakerWidgetProps, MakerEventFields<MakerDro
   readonly itemVerticalInset?: number
 }
 /** 在 TSX 布局中声明 Dropdown 控件。 */
-declare function Dropdown(props: MakerDropdownProps): MakerUiPage
+declare class Dropdown extends MakerWidgetComponent<MakerDropdownProps> {}

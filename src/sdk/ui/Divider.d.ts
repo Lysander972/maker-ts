@@ -27,4 +27,4 @@ interface MakerDividerProps extends MakerWidgetProps {
   readonly spacing?: number
 }
 /** 在 TSX 布局中声明 Divider 控件。 */
-declare function Divider(props: MakerDividerProps): MakerUiPage
+declare class Divider extends MakerWidgetComponent<MakerDividerProps> {}

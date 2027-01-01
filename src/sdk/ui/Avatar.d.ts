@@ -42,4 +42,4 @@ interface MakerAvatarProps extends Omit<MakerWidgetProps, 'shape'> {
   readonly sizeBorderColor?: MakerUiTable
 }
 /** 在 TSX 布局中声明 Avatar 控件。 */
-declare function Avatar(props: MakerAvatarProps): MakerUiPage
+declare class Avatar extends MakerWidgetComponent<MakerAvatarProps> {}

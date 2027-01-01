@@ -44,4 +44,4 @@ interface MakerToastProps extends Omit<MakerWidgetProps, 'position'> {
   readonly closeIconColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Toast 控件。 */
-declare function Toast(props: MakerToastProps): MakerUiPage
+declare class Toast extends MakerWidgetComponent<MakerToastProps> {}

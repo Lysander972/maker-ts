@@ -1402,7 +1402,7 @@
             21 行，比标准 JSON 少 16 行。
           </p>
           <pre><code id="ts-entry"><span class="key">import</span> { UI } <span class="key">from</span> 'maker/ui'
-<span class="key">import</span> { log, LOG_INFO } <span class="key">from</span> 'maker'
+<span class="key">import</span> { Log, LogLevel } <span class="key">from</span> 'maker'
 <span class="key">import</span> Shop <span class="key">from</span> './shop'
 
 <span class="key">export</span> <span class="key">class</span> Game {
@@ -1413,7 +1413,7 @@
     <span class="key">const</span> page = UI.LoadJSON(Shop, {
       purchase: () =&gt; {
         calls++
-        log.Write(LOG_INFO, 'buy called')
+        Log.instance.Write(LogLevel.LOG_INFO, 'buy called')
       },
     })
     UI.SetRoot(page.GetRoot())
@@ -1952,9 +1952,9 @@ Shop.__index = Shop
             每次多试一行，在第一次放不下时停住。保留原日志的第 11 列，才能定位到这次调用。
           </div>
           <input type="radio" name="frame" id="frame-2" aria-describedby="source-2" />
-          <label for="frame-2">scripts/main.lua:190</label>
+          <label for="frame-2">scripts/main.lua:140</label>
           <div id="source-2">
-            <b>src/main.ts:115:13</b><code>const landing: number[] = board.landing()</code>paint
+            <b>src/main.ts:99:13</b><code>const landing: number[] = board.landing()</code>paint
             用返回的格子画落点。如果计算正确，接着查绘制时哪些格子允许显示阴影。
           </div>
           <input type="radio" name="frame" id="frame-3" aria-describedby="source-3" />

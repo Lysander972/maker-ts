@@ -121,4 +121,4 @@ interface MakerCarouselProps
   readonly arrowIconColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Carousel 控件。 */
-declare function Carousel(props: MakerCarouselProps): MakerUiPage
+declare class Carousel extends MakerWidgetComponent<MakerCarouselProps> {}

@@ -115,4 +115,4 @@ interface MakerCalendarProps extends MakerWidgetProps, MakerEventFields<MakerCal
   readonly cellBorderRadius?: number
 }
 /** 在 TSX 布局中声明 Calendar 控件。 */
-declare function Calendar(props: MakerCalendarProps): MakerUiPage
+declare class Calendar extends MakerWidgetComponent<MakerCalendarProps> {}

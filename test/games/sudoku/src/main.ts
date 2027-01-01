@@ -1,21 +1,7 @@
 import Screen from './screen'
 import { Board } from './board'
 import { UI, type Button, type Page } from 'maker/ui'
-import {
-  SubscribeToEvent,
-  input,
-  KEY_0,
-  KEY_1,
-  KEY_BACKSPACE,
-  KEY_DELETE,
-  KEY_DOWN,
-  KEY_KP_0,
-  KEY_KP_1,
-  KEY_LEFT,
-  KEY_R,
-  KEY_RIGHT,
-  KEY_UP,
-} from 'maker'
+import { Events, Input, Key } from 'maker'
 
 /**
  * @need implementation: impl-ts-game-cases
@@ -172,30 +158,33 @@ export class Game {
     UI.SetRoot(page.GetRoot())
     layout()
     paint()
-    SubscribeToEvent('Update', (): void => {
+    Events.SubscribeToEvent('Update', (): void => {
       if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) layout()
       for (let n: number = 1; n <= 9; n++) {
-        if (input.GetKeyPress(KEY_1 + (n - 1)) || input.GetKeyPress(KEY_KP_1 + (n - 1))) {
+        if (
+          Input.instance.GetKeyPress(Key.KEY_1 + (n - 1)) ||
+          Input.instance.GetKeyPress(Key.KEY_KP_1 + (n - 1))
+        ) {
           board.enter(n)
           paint()
           return
         }
       }
       if (
-        input.GetKeyPress(KEY_0) ||
-        input.GetKeyPress(KEY_KP_0) ||
-        input.GetKeyPress(KEY_BACKSPACE) ||
-        input.GetKeyPress(KEY_DELETE)
+        Input.instance.GetKeyPress(Key.KEY_0) ||
+        Input.instance.GetKeyPress(Key.KEY_KP_0) ||
+        Input.instance.GetKeyPress(Key.KEY_BACKSPACE) ||
+        Input.instance.GetKeyPress(Key.KEY_DELETE)
       ) {
         board.enter(0)
         paint()
         return
       }
-      if (input.GetKeyPress(KEY_LEFT)) board.step(-1, 0)
-      else if (input.GetKeyPress(KEY_RIGHT)) board.step(1, 0)
-      else if (input.GetKeyPress(KEY_UP)) board.step(0, -1)
-      else if (input.GetKeyPress(KEY_DOWN)) board.step(0, 1)
-      else if (input.GetKeyPress(KEY_R)) board = new Board()
+      if (Input.instance.GetKeyPress(Key.KEY_LEFT)) board.step(-1, 0)
+      else if (Input.instance.GetKeyPress(Key.KEY_RIGHT)) board.step(1, 0)
+      else if (Input.instance.GetKeyPress(Key.KEY_UP)) board.step(0, -1)
+      else if (Input.instance.GetKeyPress(Key.KEY_DOWN)) board.step(0, 1)
+      else if (Input.instance.GetKeyPress(Key.KEY_R)) board = new Board()
       else return
       paint()
     })

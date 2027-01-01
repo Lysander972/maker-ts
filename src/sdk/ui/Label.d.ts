@@ -47,4 +47,4 @@ interface MakerLabelProps extends MakerWidgetProps {
   readonly minFontSize?: number
 }
 /** 在 TSX 布局中声明 Label 控件。 */
-declare function Label(props: MakerLabelProps): MakerUiPage
+declare class Label extends MakerWidgetComponent<MakerLabelProps> {}

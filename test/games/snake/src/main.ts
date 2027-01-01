@@ -1,22 +1,7 @@
 import Screen from './screen'
 import { Board } from './board'
 import { UI, type Page, type PointerEvent, type PointerHandler, type Widget } from 'maker/ui'
-import {
-  SubscribeToEvent,
-  time,
-  input,
-  KEY_A,
-  KEY_D,
-  KEY_DOWN,
-  KEY_LEFT,
-  KEY_P,
-  KEY_R,
-  KEY_RIGHT,
-  KEY_S,
-  KEY_SPACE,
-  KEY_UP,
-  KEY_W,
-} from 'maker'
+import { Events, Time, Input, Key } from 'maker'
 
 interface Turn {
   readonly key: number
@@ -139,31 +124,31 @@ export class Game {
     layout()
     paint()
     const turns: readonly Turn[] = [
-      { key: KEY_LEFT, alt: KEY_A, heading: -1 },
-      { key: KEY_RIGHT, alt: KEY_D, heading: 1 },
-      { key: KEY_UP, alt: KEY_W, heading: -12 },
-      { key: KEY_DOWN, alt: KEY_S, heading: 12 },
+      { key: Key.KEY_LEFT, alt: Key.KEY_A, heading: -1 },
+      { key: Key.KEY_RIGHT, alt: Key.KEY_D, heading: 1 },
+      { key: Key.KEY_UP, alt: Key.KEY_W, heading: -12 },
+      { key: Key.KEY_DOWN, alt: Key.KEY_S, heading: 12 },
     ]
-    SubscribeToEvent('Update', (): void => {
+    Events.SubscribeToEvent('Update', (): void => {
       if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) layout()
       let dirty: boolean = turns.some((turn: Turn): boolean => {
-        if (input.GetKeyPress(turn.key) || input.GetKeyPress(turn.alt)) {
+        if (Input.instance.GetKeyPress(turn.key) || Input.instance.GetKeyPress(turn.alt)) {
           board.turn(turn.heading)
           return true
         }
         return false
       })
-      if (input.GetKeyPress(KEY_SPACE) || input.GetKeyPress(KEY_P)) {
+      if (Input.instance.GetKeyPress(Key.KEY_SPACE) || Input.instance.GetKeyPress(Key.KEY_P)) {
         board.toggle()
         dirty = true
       }
-      if (input.GetKeyPress(KEY_R)) {
+      if (Input.instance.GetKeyPress(Key.KEY_R)) {
         board = new Board()
         elapsed = 0
         dirty = true
       }
       if (board.playing()) {
-        elapsed += time.GetTimeStep()
+        elapsed += Time.instance.GetTimeStep()
         if (elapsed >= 0.27) {
           elapsed = 0
           board.tick()

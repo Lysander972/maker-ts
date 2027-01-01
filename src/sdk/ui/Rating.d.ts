@@ -73,4 +73,4 @@ interface MakerRatingProps extends MakerWidgetProps, MakerEventFields<MakerRatin
   readonly iconSize?: number
 }
 /** 在 TSX 布局中声明 Rating 控件。 */
-declare function Rating(props: MakerRatingProps): MakerUiPage
+declare class Rating extends MakerWidgetComponent<MakerRatingProps> {}

@@ -138,4 +138,4 @@ interface MakerButtonProps
   readonly pressedPadding?: number | MakerUiTable
 }
 /** 在 TSX 布局中声明 Button 控件。 */
-declare function Button(props: MakerButtonProps): MakerUiPage
+declare class Button extends MakerWidgetComponent<MakerButtonProps> {}

@@ -77,4 +77,4 @@ interface MakerPopoverProps
   readonly closeOnEsc?: boolean
 }
 /** 在 TSX 布局中声明 Popover 控件。 */
-declare function Popover(props: MakerPopoverProps): MakerUiPage
+declare class Popover extends MakerWidgetComponent<MakerPopoverProps> {}

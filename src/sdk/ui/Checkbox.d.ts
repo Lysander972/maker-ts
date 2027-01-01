@@ -95,4 +95,4 @@ interface MakerCheckboxProps extends MakerWidgetProps, MakerEventFields<MakerChe
   readonly disabledBorderColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Checkbox 控件。 */
-declare function Checkbox(props: MakerCheckboxProps): MakerUiPage
+declare class Checkbox extends MakerWidgetComponent<MakerCheckboxProps> {}

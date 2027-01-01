@@ -292,7 +292,9 @@ export class StaticResources {
     lines.push('}')
     for (const name of this.components.keys())
       lines.push(
-        'declare function ' + name + '(props: MakerWidgetProps & MakerContainer): MakerUiPage',
+        'declare class ' +
+          name +
+          ' extends MakerWidgetComponent<MakerWidgetProps & MakerContainer> {}',
       )
     const file: string = resolve(types, 'maker-resources.d.ts')
     const declarations: string = lines.join('\n') + '\n'
@@ -556,7 +558,7 @@ export class StaticResources {
     if (!ts.isMethodDeclaration(declaration) || !ts.isClassDeclaration(declaration.parent))
       return Option.None()
     const owner: Option<ts.Identifier> = Option.fromUndefined(declaration.parent.name)
-    if (owner.isNone() || owner.value.text !== 'ResourceCacheInstance') return Option.None()
+    if (owner.isNone() || owner.value.text !== 'ResourceCache') return Option.None()
     const file: string = declaration.getSourceFile().fileName.replaceAll('\\', '/')
     return file.endsWith('/sdk/public/resources.d.ts')
       ? Option.Some(declaration.name.getText())

@@ -30,4 +30,4 @@ interface MakerProgressBarProps extends MakerWidgetProps {
   readonly fillGradient?: MakerUiTable
 }
 /** 在 TSX 布局中声明 ProgressBar 控件。 */
-declare function ProgressBar(props: MakerProgressBarProps): MakerUiPage
+declare class ProgressBar extends MakerWidgetComponent<MakerProgressBarProps> {}

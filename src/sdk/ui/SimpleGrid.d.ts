@@ -11,4 +11,4 @@ interface MakerSimpleGridProps extends MakerWidgetProps, MakerContainer {
   readonly minColumnWidth?: number
 }
 /** 在 TSX 布局中声明 SimpleGrid 控件。 */
-declare function SimpleGrid(props: MakerSimpleGridProps): MakerUiPage
+declare class SimpleGrid extends MakerWidgetComponent<MakerSimpleGridProps> {}

@@ -1,6 +1,6 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
-import { log, LOG_INFO } from 'maker'
+import { Log, LogLevel } from 'maker'
 /**
  * @need verification: verification-ts-game-cases
  * @need verification: GAME_SUDOKU_TEST
@@ -85,7 +85,10 @@ export class Game {
         throw new Error(reason + '冲突改变了棋盘')
       if (hint.GetText() !== '行、列或宫内已有 ' + String(digit))
         throw new Error(reason + '冲突提示错误')
-      log.Write(LOG_INFO, reason + '冲突 ' + hint.GetText() + ' ' + stats.GetText())
+      Log.instance.Write(
+        LogLevel.LOG_INFO,
+        reason + '冲突 ' + hint.GetText() + ' ' + stats.GetText(),
+      )
     }
     conflict(2, 7, '行')
     conflict(3, 4, '列')
@@ -97,7 +100,7 @@ export class Game {
       throw new Error('冲突覆盖了原值')
     view.page.Find('erase').OnClick()
     if (view.state().value(2) !== 0 || stats.GetText() !== '剩余  51') throw new Error('擦除失败')
-    log.Write(LOG_INFO, '填入 4，冲突保留原值，擦除后' + stats.GetText())
+    Log.instance.Write(LogLevel.LOG_INFO, '填入 4，冲突保留原值，擦除后' + stats.GetText())
     const answer =
       '534678912672195348198342567859761423426853791713924856961537284287419635345286179'
     for (let i = 0; i < 81; i++) {
@@ -109,10 +112,10 @@ export class Game {
     }
     if (stats.GetText() !== '剩余  0' || hint.GetText() !== '全部正确，解题成功！')
       throw new Error('完成状态错误')
-    log.Write(LOG_INFO, stats.GetText() + ' ' + hint.GetText())
+    Log.instance.Write(LogLevel.LOG_INFO, stats.GetText() + ' ' + hint.GetText())
     view.page.Find('reset').OnClick()
     if (hint.GetText() !== original || stats.GetText() !== '剩余  51') throw new Error('重开失败')
-    log.Write(LOG_INFO, '重开后' + stats.GetText())
-    log.Write(LOG_INFO, 'PASS_sudoku')
+    Log.instance.Write(LogLevel.LOG_INFO, '重开后' + stats.GetText())
+    Log.instance.Write(LogLevel.LOG_INFO, 'PASS_sudoku')
   }
 }

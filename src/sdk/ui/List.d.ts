@@ -80,4 +80,4 @@ interface MakerListProps extends MakerWidgetProps, MakerEventFields<MakerListEve
   readonly secondaryFontSize?: number
 }
 /** 在 TSX 布局中声明 List 控件。 */
-declare function List(props: MakerListProps): MakerUiPage
+declare class List extends MakerWidgetComponent<MakerListProps> {}

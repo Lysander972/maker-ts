@@ -35,7 +35,7 @@ test('游戏依赖在 Maker Runtime 保留受检异常和 Option 的行为', (t)
   writeFileSync(
     join(cwd, 'src/main.ts'),
     `import { CheckedException, Option as O } from 'static-oop-for-aot'
-import { log, LOG_INFO } from 'maker'
+import { Log, LogLevel } from 'maker'
 export class MissingError extends CheckedException {
   private readonly reason: string = 'missing'
   public constructor() {
@@ -70,7 +70,7 @@ export class Game {
     } catch (error: unknown) {
       if (error instanceof MissingError) {
         if (!(error instanceof CheckedException) || error.message !== 'missing') return
-        log.Write(LOG_INFO, 'PASS_game_packages')
+        Log.instance.Write(LogLevel.LOG_INFO, 'PASS_game_packages')
       } else {
         throw error
       }
@@ -622,9 +622,9 @@ test('项目声明的服务端入口独立启动，云事务保留接收者，�
   writeFileSync(
     host,
     `/// <reference path="${resolve('src/sdk/index.d.ts').replaceAll('\\', '/')}" />
-import { serverCloud } from 'maker'
+import { ServerCloud } from 'maker'
 export class Game { static start(): void {
-  serverCloud.BatchCommit('test').QuotaAdd(1, 'daily', 1, 1).Commit()
+  ServerCloud.instance.BatchCommit('test').QuotaAdd(1, 'daily', 1, 1).Commit()
 } }`,
   )
   const result = compiler.compile(config)

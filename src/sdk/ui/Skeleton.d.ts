@@ -27,4 +27,4 @@ interface MakerSkeletonProps extends MakerWidgetProps {
   readonly highlightColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Skeleton 控件。 */
-declare function Skeleton(props: MakerSkeletonProps): MakerUiPage
+declare class Skeleton extends MakerWidgetComponent<MakerSkeletonProps> {}

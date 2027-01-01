@@ -87,4 +87,4 @@ interface MakerChipProps extends MakerWidgetProps, MakerEventFields<MakerChipEve
   readonly selected?: boolean
 }
 /** 在 TSX 布局中声明 Chip 控件。 */
-declare function Chip(props: MakerChipProps): MakerUiPage
+declare class Chip extends MakerWidgetComponent<MakerChipProps> {}

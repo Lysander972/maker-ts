@@ -86,4 +86,4 @@ interface MakerAlertProps extends MakerWidgetProps, MakerEventFields<MakerAlertE
   readonly action?: MakerAlertAction
 }
 /** 在 TSX 布局中声明 Alert 控件。 */
-declare function Alert(props: MakerAlertProps): MakerUiPage
+declare class Alert extends MakerWidgetComponent<MakerAlertProps> {}

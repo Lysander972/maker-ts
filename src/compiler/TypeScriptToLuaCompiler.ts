@@ -80,7 +80,7 @@ export class TypeScriptToLuaCompiler {
       luaLibImport: LuaLibImportKind.RequireMinimal,
       luaTarget: LuaTarget.Lua54,
       jsx: ts.JsxEmit.React,
-      jsxFactory: 'MakerUI',
+      jsxFactory: 'MakerUI.create',
       noResolvePaths: ['urhox-libs/UI', 'urhox-libs/UI/Core/UILoader', LuaStack.module],
       sourceMap: true,
       inlineSourceMap: false,

@@ -137,4 +137,4 @@ interface MakerTableProps extends MakerWidgetProps, MakerEventFields<MakerTableE
   readonly columnBorderColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Table 控件。 */
-declare function Table(props: MakerTableProps): MakerUiPage
+declare class Table extends MakerWidgetComponent<MakerTableProps> {}

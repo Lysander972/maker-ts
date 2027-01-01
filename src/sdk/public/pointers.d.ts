@@ -6,13 +6,13 @@ import * as Rendering from './rendering.js';
 import * as Services from './services.js';
 import * as Widgets from './widgets.js';
 import * as Events from './events.js';
-import { type ObjectAnimation, type ValueAnimation, type Variant } from './resources.js';
+import { ObjectAnimation, ValueAnimation, Variant } from './resources.js';
 /**
  * 由引擎按引用计数管理生命周期的对象。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RefCountedInstance {
+export declare class RefCounted {
     private constructor();
     /**
      * Manually delete the C++ object (tolua++ method)
@@ -20,14 +20,12 @@ export declare class RefCountedInstance {
      */
     delete(): void;
 }
-/** 由引擎按引用计数管理生命周期的对象。 */
-export type RefCounted = RefCountedInstance;
 /**
  * 支持事件收发和类型查询的引擎对象。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class EngineObjectInstance {
+export declare class EngineObject {
     private constructor();
     /** The EngineObject type name. */
     get typeName(): string;
@@ -46,22 +44,20 @@ export declare class EngineObjectInstance {
     /** Check for subscribed to event on EngineObject. */
     HasSubscribedToEvent(eventName: string): boolean;
     /** The EngineObject type. */
-    get type(): ApiMath.StringHashInstance;
+    get type(): ApiMath.StringHash;
     /** 返回当前值的类型标识。 */
-    GetType(): ApiMath.StringHashInstance;
+    GetType(): ApiMath.StringHash;
     /** Check for subscribed to event from on EngineObject. */
-    HasSubscribedToEventFrom(sender: EngineObjectInstance, eventName: string): boolean;
+    HasSubscribedToEventFrom(sender: EngineObject, eventName: string): boolean;
     /** Send EngineObject event. */
     SendEvent(name: string, data?: Resources.VariantMap): void;
 }
-/** 支持事件收发和类型查询的引擎对象。 */
-export type EngineObject = EngineObjectInstance;
 /**
  * Animatable，继承自 Serializable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimatableInstance {
+export declare class Animatable {
     private constructor();
     /** 是否启用了动画。 */
     get animationEnabled(): boolean;
@@ -102,14 +98,12 @@ export declare class AnimatableInstance {
     /** Return Animatable attribute animation time. */
     GetAttributeAnimationTime(name: string): number;
 }
-/** 以 AnimatableInstance 访问 Animatable 的属性和实例方法。 */
-export type Animatable = AnimatableInstance;
 /**
  * Parameter context，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ParameterContextInstance {
+export declare class ParameterContext {
     private constructor();
     /** Check for parameter on ParameterContext. */
     HasParameter(name: string): boolean;
@@ -140,12 +134,10 @@ export declare class ParameterContextInstance {
     /** Debug print on ParameterContext. */
     DebugPrint(): void;
     /** 写入当前值。 */
-    SetValue(name: string, value: ApiResources.VariantInstance): void;
+    SetValue(name: string, value: ApiResources.Variant): void;
     /** Define ParameterContext parameter. */
     DefineParameter(name: string, kind: number, value?: Resources.Variant, min?: number, max?: number): void;
 }
-/** 以 ParameterContextInstance 访问 ParameterContext 的属性和实例方法。 */
-export type ParameterContext = ParameterContextInstance;
 /** 按引擎类型名解析 Variant 中的对象指针。 */
 interface PointerTypes {
     /** 以类型名 AimOffset 查询时返回的引擎对象类型。 */
@@ -582,9 +574,16 @@ interface PointerTypes {
     readonly Zone: SceneObjects.Zone;
 }
 /**
- * 按指定的引擎类型名读取 Variant 中保存的对象指针。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
+ * 按引擎对象的具体类型读取 Variant 中的指针。
+ * @need implementation: impl-sdk-typed-facade
  */
-export declare function GetVariantPointer<K extends keyof PointerTypes>(value: Resources.Variant, type: K): PointerTypes[K];
+export declare class Pointers {
+    private constructor();
+    /**
+     * 按指定的引擎类型名读取 Variant 中保存的对象指针。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static GetVariantPointer<K extends keyof PointerTypes>(value: Resources.Variant, type: K): PointerTypes[K];
+}
 export {};

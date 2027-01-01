@@ -12,4 +12,4 @@ interface MakerSafeAreaViewProps extends MakerWidgetProps, MakerContainer {
   readonly nativeMenuInset?: boolean
 }
 /** 在 TSX 布局中声明 SafeAreaView 控件。 */
-declare function SafeAreaView(props: MakerSafeAreaViewProps): MakerUiPage
+declare class SafeAreaView extends MakerWidgetComponent<MakerSafeAreaViewProps> {}

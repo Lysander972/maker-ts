@@ -1,4 +1,4 @@
-local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("__maker_sdk/checkSdkReturn.lua", {[16]="src/__maker_sdk/checkSdkReturn.ts:29:10",[17]="src/__maker_sdk/checkSdkReturn.ts:2:1",[18]="src/__maker_sdk/checkSdkReturn.ts:2:10",[19]="src/__maker_sdk/checkSdkReturn.ts:29:1",[20]="src/__maker_sdk/checkSdkReturn.ts:30:7",[21]="src/__maker_sdk/checkSdkReturn.ts:30:27",[22]="src/__maker_sdk/checkSdkReturn.ts:30:34",[23]="src/__maker_sdk/checkSdkReturn.ts:30:34",[24]="src/__maker_sdk/checkSdkReturn.ts:30:57",[26]="src/__maker_sdk/checkSdkReturn.ts:30:88",[29]="src/__maker_sdk/checkSdkReturn.ts:31:7",[30]="src/__maker_sdk/checkSdkReturn.ts:32:5",[32]="src/__maker_sdk/checkSdkReturn.ts:33:7",[33]="src/__maker_sdk/checkSdkReturn.ts:33:22",[35]="src/__maker_sdk/checkSdkReturn.ts:34:7",[36]="src/__maker_sdk/checkSdkReturn.ts:35:5",[37]="src/__maker_sdk/checkSdkReturn.ts:38:7",[38]="src/__maker_sdk/checkSdkReturn.ts:38:7",[39]="src/__maker_sdk/checkSdkReturn.ts:39:14",[40]="src/__maker_sdk/checkSdkReturn.ts:39:22",[42]="src/__maker_sdk/checkSdkReturn.ts:39:16",[43]="src/__maker_sdk/checkSdkReturn.ts:39:16",[44]="src/__maker_sdk/checkSdkReturn.ts:39:22",[45]="src/__maker_sdk/checkSdkReturn.ts:39:33",[46]="src/__maker_sdk/checkSdkReturn.ts:39:14",[48]="src/__maker_sdk/checkSdkReturn.ts:40:15",[49]="src/__maker_sdk/checkSdkReturn.ts:41:7",[51]="src/__maker_sdk/checkSdkReturn.ts:43:7",[52]="src/__maker_sdk/checkSdkReturn.ts:43:33",[54]="src/__maker_sdk/checkSdkReturn.ts:44:3",[56]="src/__maker_sdk/checkSdkReturn.ts:47:1",[57]="src/__maker_sdk/checkSdkReturn.ts:48:7",[58]="src/__maker_sdk/checkSdkReturn.ts:48:46",[60]="src/__maker_sdk/checkSdkReturn.ts:49:7",[61]="src/__maker_sdk/checkSdkReturn.ts:49:34",[63]="src/__maker_sdk/checkSdkReturn.ts:51:5",[64]="src/__maker_sdk/checkSdkReturn.ts:56:5",[66]="src/__maker_sdk/checkSdkReturn.ts:57:9",[67]="src/__maker_sdk/checkSdkReturn.ts:59:7",[68]="src/__maker_sdk/checkSdkReturn.ts:59:29",[70]="src/__maker_sdk/checkSdkReturn.ts:60:7",[71]="src/__maker_sdk/checkSdkReturn.ts:60:29",[73]="src/__maker_sdk/checkSdkReturn.ts:61:3",[75]="src/__maker_sdk/checkSdkReturn.ts:64:1",[76]="src/__maker_sdk/checkSdkReturn.ts:65:9",[77]="src/__maker_sdk/checkSdkReturn.ts:66:9",[78]="src/__maker_sdk/checkSdkReturn.ts:72:3",[80]="src/__maker_sdk/checkSdkReturn.ts:75:1",[81]="src/__maker_sdk/checkSdkReturn.ts:76:7",[82]="src/__maker_sdk/checkSdkReturn.ts:77:5",[83]="src/__maker_sdk/checkSdkReturn.ts:77:17",[84]="src/__maker_sdk/checkSdkReturn.ts:77:22",[85]="src/__maker_sdk/checkSdkReturn.ts:78:13",[86]="src/__maker_sdk/checkSdkReturn.ts:79:11",[87]="src/__maker_sdk/checkSdkReturn.ts:79:28",[89]="src/__maker_sdk/checkSdkReturn.ts:80:13",[90]="src/__maker_sdk/checkSdkReturn.ts:81:11",[91]="src/__maker_sdk/checkSdkReturn.ts:81:27",[95]="src/__maker_sdk/checkSdkReturn.ts:84:7",[96]="src/__maker_sdk/checkSdkReturn.ts:85:5",[97]="src/__maker_sdk/checkSdkReturn.ts:85:17",[98]="src/__maker_sdk/checkSdkReturn.ts:85:23",[99]="src/__maker_sdk/checkSdkReturn.ts:86:13",[100]="src/__maker_sdk/checkSdkReturn.ts:87:11",[101]="src/__maker_sdk/checkSdkReturn.ts:87:27",[105]="src/__maker_sdk/checkSdkReturn.ts:90:3",[107]="src/__maker_sdk/checkSdkReturn.ts:93:1",[108]="src/__maker_sdk/checkSdkReturn.ts:94:7",[109]="src/__maker_sdk/checkSdkReturn.ts:95:5",[112]="src/__maker_sdk/checkSdkReturn.ts:96:12",[113]="src/__maker_sdk/checkSdkReturn.ts:96:19",[114]="src/__maker_sdk/checkSdkReturn.ts:97:11",[115]="src/__maker_sdk/checkSdkReturn.ts:97:29",[116]="src/__maker_sdk/checkSdkReturn.ts:97:39",[117]="src/__maker_sdk/checkSdkReturn.ts:97:48",[119]="src/__maker_sdk/checkSdkReturn.ts:98:9",[120]="src/__maker_sdk/checkSdkReturn.ts:98:25",[122]="src/__maker_sdk/checkSdkReturn.ts:96:37",[125]="src/__maker_sdk/checkSdkReturn.ts:100:3",[127]="src/__maker_sdk/checkSdkReturn.ts:103:1",[128]="src/__maker_sdk/checkSdkReturn.ts:104:7",[129]="src/__maker_sdk/checkSdkReturn.ts:104:29",[131]="src/__maker_sdk/checkSdkReturn.ts:105:7",[132]="src/__maker_sdk/checkSdkReturn.ts:105:7",[133]="src/__maker_sdk/checkSdkReturn.ts:105:7",[134]="src/__maker_sdk/checkSdkReturn.ts:105:32",[136]="src/__maker_sdk/checkSdkReturn.ts:105:78",[138]="src/__maker_sdk/checkSdkReturn.ts:106:7",[139]="src/__maker_sdk/checkSdkReturn.ts:106:27",[141]="src/__maker_sdk/checkSdkReturn.ts:107:7",[142]="src/__maker_sdk/checkSdkReturn.ts:107:22",[144]="src/__maker_sdk/checkSdkReturn.ts:108:9",[145]="src/__maker_sdk/checkSdkReturn.ts:109:7",[146]="src/__maker_sdk/checkSdkReturn.ts:110:5",[148]="src/__maker_sdk/checkSdkReturn.ts:111:7",[149]="src/__maker_sdk/checkSdkReturn.ts:111:33",[151]="src/__maker_sdk/checkSdkReturn.ts:112:7",[152]="src/__maker_sdk/checkSdkReturn.ts:113:5",[154]="src/__maker_sdk/checkSdkReturn.ts:116:5",[155]="src/__maker_sdk/checkSdkReturn.ts:116:5",[156]="src/__maker_sdk/checkSdkReturn.ts:117:5",[157]="src/__maker_sdk/checkSdkReturn.ts:116:5",[158]="src/__maker_sdk/checkSdkReturn.ts:117:5",[159]="src/__maker_sdk/checkSdkReturn.ts:117:29",[162]="src/__maker_sdk/checkSdkReturn.ts:116:5",[163]="src/__maker_sdk/checkSdkReturn.ts:119:5",[165]="src/__maker_sdk/checkSdkReturn.ts:120:3",[170]="src/__maker_sdk/checkSdkReturn.ts:22:1",[171]="src/__maker_sdk/checkSdkReturn.ts:22:14",[172]="src/__maker_sdk/checkSdkReturn.ts:22:1",[173]="src/__maker_sdk/checkSdkReturn.ts:22:33",[174]="src/__maker_sdk/checkSdkReturn.ts:23:3",[175]="src/__maker_sdk/checkSdkReturn.ts:24:5",[176]="src/__maker_sdk/checkSdkReturn.ts:25:5",[177]="src/__maker_sdk/checkSdkReturn.ts:23:3",[180]="src/__maker_sdk/checkSdkReturn.ts:126:1",[181]="src/__maker_sdk/checkSdkReturn.ts:127:9",[182]="src/__maker_sdk/checkSdkReturn.ts:128:7",[183]="src/__maker_sdk/checkSdkReturn.ts:128:23",[184]="src/__maker_sdk/checkSdkReturn.ts:128:29",[188]="src/__maker_sdk/checkSdkReturn.ts:129:3",[189]="src/__maker_sdk/checkSdkReturn.ts:126:1"}); return ____makerStack.run(function()
+local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("__maker_sdk/checkSdkReturn.lua", {[16]="src/__maker_sdk/checkSdkReturn.ts:2:1",[17]="src/__maker_sdk/checkSdkReturn.ts:2:10",[21]="src/__maker_sdk/checkSdkReturn.ts:35:1",[22]="src/__maker_sdk/checkSdkReturn.ts:35:14",[23]="src/__maker_sdk/checkSdkReturn.ts:35:1",[24]="src/__maker_sdk/checkSdkReturn.ts:35:33",[25]="src/__maker_sdk/checkSdkReturn.ts:37:3",[26]="src/__maker_sdk/checkSdkReturn.ts:38:5",[27]="src/__maker_sdk/checkSdkReturn.ts:39:5",[28]="src/__maker_sdk/checkSdkReturn.ts:37:3",[30]="src/__maker_sdk/checkSdkReturn.ts:44:1",[31]="src/__maker_sdk/checkSdkReturn.ts:44:14",[32]="src/__maker_sdk/checkSdkReturn.ts:44:1",[34]="src/__maker_sdk/checkSdkReturn.ts:45:3",[35]="src/__maker_sdk/checkSdkReturn.ts:45:3",[37]="src/__maker_sdk/checkSdkReturn.ts:46:3",[38]="src/__maker_sdk/checkSdkReturn.ts:47:9",[39]="src/__maker_sdk/checkSdkReturn.ts:48:7",[40]="src/__maker_sdk/checkSdkReturn.ts:48:14",[41]="src/__maker_sdk/checkSdkReturn.ts:48:14",[42]="src/__maker_sdk/checkSdkReturn.ts:48:37",[44]="src/__maker_sdk/checkSdkReturn.ts:48:78",[47]="src/__maker_sdk/checkSdkReturn.ts:49:9",[48]="src/__maker_sdk/checkSdkReturn.ts:50:7",[50]="src/__maker_sdk/checkSdkReturn.ts:57:9",[51]="src/__maker_sdk/checkSdkReturn.ts:57:24",[53]="src/__maker_sdk/checkSdkReturn.ts:58:9",[54]="src/__maker_sdk/checkSdkReturn.ts:59:7",[55]="src/__maker_sdk/checkSdkReturn.ts:62:9",[56]="src/__maker_sdk/checkSdkReturn.ts:62:9",[57]="src/__maker_sdk/checkSdkReturn.ts:63:16",[58]="src/__maker_sdk/checkSdkReturn.ts:63:24",[60]="src/__maker_sdk/checkSdkReturn.ts:63:18",[61]="src/__maker_sdk/checkSdkReturn.ts:63:18",[62]="src/__maker_sdk/checkSdkReturn.ts:63:24",[63]="src/__maker_sdk/checkSdkReturn.ts:63:35",[64]="src/__maker_sdk/checkSdkReturn.ts:63:16",[66]="src/__maker_sdk/checkSdkReturn.ts:64:17",[67]="src/__maker_sdk/checkSdkReturn.ts:65:9",[69]="src/__maker_sdk/checkSdkReturn.ts:67:9",[70]="src/__maker_sdk/checkSdkReturn.ts:67:35",[72]="src/__maker_sdk/checkSdkReturn.ts:68:5",[73]="src/__maker_sdk/checkSdkReturn.ts:46:3",[75]="src/__maker_sdk/checkSdkReturn.ts:70:3",[76]="src/__maker_sdk/checkSdkReturn.ts:71:9",[77]="src/__maker_sdk/checkSdkReturn.ts:71:48",[79]="src/__maker_sdk/checkSdkReturn.ts:72:9",[80]="src/__maker_sdk/checkSdkReturn.ts:72:36",[82]="src/__maker_sdk/checkSdkReturn.ts:74:7",[83]="src/__maker_sdk/checkSdkReturn.ts:79:7",[85]="src/__maker_sdk/checkSdkReturn.ts:80:11",[86]="src/__maker_sdk/checkSdkReturn.ts:82:9",[87]="src/__maker_sdk/checkSdkReturn.ts:82:31",[89]="src/__maker_sdk/checkSdkReturn.ts:83:9",[90]="src/__maker_sdk/checkSdkReturn.ts:83:31",[92]="src/__maker_sdk/checkSdkReturn.ts:84:5",[93]="src/__maker_sdk/checkSdkReturn.ts:70:3",[95]="src/__maker_sdk/checkSdkReturn.ts:86:3",[96]="src/__maker_sdk/checkSdkReturn.ts:87:11",[97]="src/__maker_sdk/checkSdkReturn.ts:88:11",[98]="src/__maker_sdk/checkSdkReturn.ts:94:5",[99]="src/__maker_sdk/checkSdkReturn.ts:86:3",[101]="src/__maker_sdk/checkSdkReturn.ts:96:3",[102]="src/__maker_sdk/checkSdkReturn.ts:101:9",[103]="src/__maker_sdk/checkSdkReturn.ts:102:7",[104]="src/__maker_sdk/checkSdkReturn.ts:102:19",[105]="src/__maker_sdk/checkSdkReturn.ts:102:24",[106]="src/__maker_sdk/checkSdkReturn.ts:103:15",[107]="src/__maker_sdk/checkSdkReturn.ts:104:13",[108]="src/__maker_sdk/checkSdkReturn.ts:104:30",[110]="src/__maker_sdk/checkSdkReturn.ts:105:15",[111]="src/__maker_sdk/checkSdkReturn.ts:106:13",[112]="src/__maker_sdk/checkSdkReturn.ts:106:29",[116]="src/__maker_sdk/checkSdkReturn.ts:109:9",[117]="src/__maker_sdk/checkSdkReturn.ts:110:7",[118]="src/__maker_sdk/checkSdkReturn.ts:110:19",[119]="src/__maker_sdk/checkSdkReturn.ts:110:25",[120]="src/__maker_sdk/checkSdkReturn.ts:111:15",[121]="src/__maker_sdk/checkSdkReturn.ts:112:13",[122]="src/__maker_sdk/checkSdkReturn.ts:112:29",[126]="src/__maker_sdk/checkSdkReturn.ts:115:5",[127]="src/__maker_sdk/checkSdkReturn.ts:96:3",[129]="src/__maker_sdk/checkSdkReturn.ts:117:3",[130]="src/__maker_sdk/checkSdkReturn.ts:123:9",[131]="src/__maker_sdk/checkSdkReturn.ts:124:7",[134]="src/__maker_sdk/checkSdkReturn.ts:125:14",[135]="src/__maker_sdk/checkSdkReturn.ts:125:21",[136]="src/__maker_sdk/checkSdkReturn.ts:126:13",[137]="src/__maker_sdk/checkSdkReturn.ts:126:41",[138]="src/__maker_sdk/checkSdkReturn.ts:126:51",[139]="src/__maker_sdk/checkSdkReturn.ts:126:60",[141]="src/__maker_sdk/checkSdkReturn.ts:127:11",[142]="src/__maker_sdk/checkSdkReturn.ts:127:27",[144]="src/__maker_sdk/checkSdkReturn.ts:125:39",[147]="src/__maker_sdk/checkSdkReturn.ts:129:5",[148]="src/__maker_sdk/checkSdkReturn.ts:117:3",[150]="src/__maker_sdk/checkSdkReturn.ts:131:3",[151]="src/__maker_sdk/checkSdkReturn.ts:132:9",[152]="src/__maker_sdk/checkSdkReturn.ts:132:31",[154]="src/__maker_sdk/checkSdkReturn.ts:133:9",[155]="src/__maker_sdk/checkSdkReturn.ts:133:9",[156]="src/__maker_sdk/checkSdkReturn.ts:133:9",[157]="src/__maker_sdk/checkSdkReturn.ts:133:34",[159]="src/__maker_sdk/checkSdkReturn.ts:133:90",[161]="src/__maker_sdk/checkSdkReturn.ts:134:9",[162]="src/__maker_sdk/checkSdkReturn.ts:134:29",[164]="src/__maker_sdk/checkSdkReturn.ts:135:9",[165]="src/__maker_sdk/checkSdkReturn.ts:135:24",[167]="src/__maker_sdk/checkSdkReturn.ts:136:11",[168]="src/__maker_sdk/checkSdkReturn.ts:137:9",[169]="src/__maker_sdk/checkSdkReturn.ts:138:7",[171]="src/__maker_sdk/checkSdkReturn.ts:139:9",[172]="src/__maker_sdk/checkSdkReturn.ts:140:7",[174]="src/__maker_sdk/checkSdkReturn.ts:141:9",[175]="src/__maker_sdk/checkSdkReturn.ts:142:7",[177]="src/__maker_sdk/checkSdkReturn.ts:147:7",[178]="src/__maker_sdk/checkSdkReturn.ts:147:7",[179]="src/__maker_sdk/checkSdkReturn.ts:148:7",[180]="src/__maker_sdk/checkSdkReturn.ts:147:7",[181]="src/__maker_sdk/checkSdkReturn.ts:148:7",[182]="src/__maker_sdk/checkSdkReturn.ts:148:31",[185]="src/__maker_sdk/checkSdkReturn.ts:147:7",[186]="src/__maker_sdk/checkSdkReturn.ts:150:7",[188]="src/__maker_sdk/checkSdkReturn.ts:151:5",[189]="src/__maker_sdk/checkSdkReturn.ts:131:3",[191]="src/__maker_sdk/checkSdkReturn.ts:157:3",[192]="src/__maker_sdk/checkSdkReturn.ts:158:11",[193]="src/__maker_sdk/checkSdkReturn.ts:159:9",[194]="src/__maker_sdk/checkSdkReturn.ts:159:25",[195]="src/__maker_sdk/checkSdkReturn.ts:159:31",[199]="src/__maker_sdk/checkSdkReturn.ts:160:5",[200]="src/__maker_sdk/checkSdkReturn.ts:157:3"}); return ____makerStack.run(function()
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -13,24 +13,42 @@ local __TS__StringStartsWith = ____lualib.__TS__StringStartsWith
 local __TS__ArrayIncludes = ____lualib.__TS__ArrayIncludes
 local __TS__New = ____lualib.__TS__New
 local ____exports = {}
-local describe, actualType, mismatch, tableMismatch, arrayMismatch, inspect
 local ____static_2Doop_2Dfor_2Daot = require("__maker_static-oop-for-aot")
 local UncheckedException = ____static_2Doop_2Dfor_2Daot.UncheckedException
-function describe(range)
+--- 平台返回值违反原文声明是运行时错误，不传播受检异常契约。
+-- 
+-- @need implementation: impl-sdk-return-contract
+____exports.SdkReturnTypeError = __TS__Class()
+local SdkReturnTypeError = ____exports.SdkReturnTypeError
+SdkReturnTypeError.name = "SdkReturnTypeError"
+__TS__ClassExtends(SdkReturnTypeError, UncheckedException)
+function SdkReturnTypeError.prototype.____constructor(self, problem)
+    UncheckedException.prototype.____constructor(self, "Lua 返回值超出声明范围：" .. problem)
+    self.name = "SdkReturnTypeError"
+end
+--- 校验原生返回值的类型、结构及各个返回槽。
+____exports.SdkReturn = __TS__Class()
+local SdkReturn = ____exports.SdkReturn
+SdkReturn.name = "SdkReturn"
+-- TS this -> _self
+function SdkReturn.prototype.____constructor(_self)
+end
+-- TS this -> _self
+function SdkReturn.describe(_self, range)
     if range.alternatives then
         return ____makerStack.values(table.concat(
             __TS__ArrayMap(
                 range.alternatives,
-                function(____, item) return ____makerStack.values(describe(item)) end
+                function(____, item) return ____makerStack.values(SdkReturn:describe(item)) end
             ),
             " | "
         ))
     end
     if range.dictionary then
-        return ((("table<" .. describe(range.dictionary.key)) .. ", ") .. describe(range.dictionary.value)) .. ">"
+        return ((("table<" .. SdkReturn:describe(range.dictionary.key)) .. ", ") .. SdkReturn:describe(range.dictionary.value)) .. ">"
     end
     if range.element then
-        return describe(range.element) .. "[]"
+        return SdkReturn:describe(range.element) .. "[]"
     end
     if range.fields then
         return ((range.kind .. "{") .. table.concat(
@@ -42,7 +60,7 @@ function describe(range)
                     local name
                     name = ____bindingPattern0[1]
                     field = ____bindingPattern0[2]
-                    return (name .. ": ") .. describe(field)
+                    return (name .. ": ") .. SdkReturn:describe(field)
                 end
             ),
             ", "
@@ -53,7 +71,8 @@ function describe(range)
     end
     return range.kind
 end
-function actualType(value)
+-- TS this -> _self
+function SdkReturn.actualType(_self, value)
     if value == nil or value == nil then
         return "nil"
     end
@@ -72,21 +91,23 @@ function actualType(value)
     end
     return native
 end
-function mismatch(value, range, path)
-    local ____type = actualType(value)
+-- TS this -> _self
+function SdkReturn.mismatch(_self, value, range, path)
+    local ____type = SdkReturn:actualType(value)
     local actual = ____type == "string" and ("string \"" .. tostring(value)) .. "\"" or ((____type == "boolean" or ____type == "number") and (____type .. " ") .. tostring(value) or ____type)
-    return (((path .. "，预期 ") .. describe(range)) .. "，实际 ") .. actual
+    return (((path .. "，预期 ") .. SdkReturn:describe(range)) .. "，实际 ") .. actual
 end
-function tableMismatch(value, range, path)
+-- TS this -> _self
+function SdkReturn.tableMismatch(_self, value, range, path)
     if range.dictionary then
         for ____, ____value in ipairs(__TS__ObjectEntries(value)) do
             local key = ____value[1]
             local item = ____value[2]
-            local keyError = inspect(key, range.dictionary.key, path .. " 键")
+            local keyError = SdkReturn:inspect(key, range.dictionary.key, path .. " 键")
             if keyError ~= "" then
                 return keyError
             end
-            local problem = inspect(item, range.dictionary.value, ((path .. "[") .. key) .. "]")
+            local problem = SdkReturn:inspect(item, range.dictionary.value, ((path .. "[") .. key) .. "]")
             if problem ~= "" then
                 return problem
             end
@@ -96,7 +117,7 @@ function tableMismatch(value, range, path)
         for ____, ____value in ipairs(__TS__ObjectEntries(range.fields)) do
             local name = ____value[1]
             local field = ____value[2]
-            local problem = inspect(value[name], field, (path .. ".") .. name)
+            local problem = SdkReturn:inspect(value[name], field, (path .. ".") .. name)
             if problem ~= "" then
                 return problem
             end
@@ -104,14 +125,15 @@ function tableMismatch(value, range, path)
     end
     return ""
 end
-function arrayMismatch(value, range, element, path)
+-- TS this -> _self
+function SdkReturn.arrayMismatch(_self, value, range, element, path)
     if not __TS__ArrayIsArray(value) or #__TS__ObjectKeys(value) ~= #value then
-        return ____makerStack.values(mismatch(value, range, path))
+        return ____makerStack.values(SdkReturn:mismatch(value, range, path))
     end
     do
         local i = 0
         while i < #value do
-            local problem = inspect(
+            local problem = SdkReturn:inspect(
                 value[i + 1],
                 element,
                 ((path .. "[") .. tostring(i + 1)) .. "]"
@@ -124,32 +146,33 @@ function arrayMismatch(value, range, element, path)
     end
     return ""
 end
-function inspect(value, range, path)
+-- TS this -> _self
+function SdkReturn.inspect(_self, value, range, path)
     if range.kind == "any" then
         return ""
     end
     local ____opt_0 = range.alternatives
     if ____opt_0 and __TS__ArraySome(
         range.alternatives,
-        function(____, item) return inspect(value, item, path) == "" end
+        function(____, item) return SdkReturn:inspect(value, item, path) == "" end
     ) then
         return ""
     end
     if range.alternatives then
-        return ____makerStack.values(mismatch(value, range, path))
+        return ____makerStack.values(SdkReturn:mismatch(value, range, path))
     end
     if range.element then
-        return ____makerStack.values(arrayMismatch(value, range, range.element, path))
+        return ____makerStack.values(SdkReturn:arrayMismatch(value, range, range.element, path))
     end
-    local ____type = actualType(value)
+    local ____type = SdkReturn:actualType(value)
     if ____type == "table" and (range.dictionary or range.fields) then
-        return ____makerStack.values(tableMismatch(value, range, path))
+        return ____makerStack.values(SdkReturn:tableMismatch(value, range, path))
     end
     if range.kind == "literal" then
-        return value == range.literal and "" or mismatch(value, range, path)
+        return value == range.literal and "" or SdkReturn:mismatch(value, range, path)
     end
     if range.kind == "integer" then
-        return type(value) == "number" and value % 1 == 0 and "" or mismatch(value, range, path)
+        return type(value) == "number" and value % 1 == 0 and "" or SdkReturn:mismatch(value, range, path)
     end
     local ____temp_4 = ____type == range.kind
     if not ____temp_4 then
@@ -162,23 +185,11 @@ function inspect(value, range, path)
     if ____temp_4 then
         return ""
     end
-    return ____makerStack.values(mismatch(value, range, path))
+    return ____makerStack.values(SdkReturn:mismatch(value, range, path))
 end
---- 平台返回值违反原文声明是运行时错误，不传播受检异常契约。
--- 
--- @need implementation: impl-sdk-return-contract
-____exports.SdkReturnTypeError = __TS__Class()
-local SdkReturnTypeError = ____exports.SdkReturnTypeError
-SdkReturnTypeError.name = "SdkReturnTypeError"
-__TS__ClassExtends(SdkReturnTypeError, UncheckedException)
-function SdkReturnTypeError.prototype.____constructor(self, problem)
-    UncheckedException.prototype.____constructor(self, "Lua 返回值超出声明范围：" .. problem)
-    self.name = "SdkReturnTypeError"
-end
----
--- @need implementation: impl-sdk-return-contract
-function ____exports.checkSdkReturn(value, source, range)
-    local problem = inspect(value, range, source)
+-- TS this -> _self
+function SdkReturn.check(_self, value, source, range)
+    local problem = SdkReturn:inspect(value, range, source)
     if problem ~= "" then
         error(
             __TS__New(SdkReturnTypeError, problem),

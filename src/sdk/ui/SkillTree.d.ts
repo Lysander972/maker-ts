@@ -38,4 +38,4 @@ interface MakerSkillTreeProps extends MakerWidgetProps, MakerEventFields<MakerSk
   readonly maxZoom?: number
 }
 /** 在 TSX 布局中声明 SkillTree 控件。 */
-declare function SkillTree(props: MakerSkillTreeProps): MakerUiPage
+declare class SkillTree extends MakerWidgetComponent<MakerSkillTreeProps> {}

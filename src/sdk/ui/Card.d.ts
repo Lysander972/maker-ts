@@ -36,4 +36,4 @@ interface MakerCardProps extends MakerWidgetProps, MakerContainer {
   readonly showDividers?: boolean
 }
 /** 在 TSX 布局中声明 Card 控件。 */
-declare function Card(props: MakerCardProps): MakerUiPage
+declare class Card extends MakerWidgetComponent<MakerCardProps> {}

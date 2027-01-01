@@ -118,4 +118,4 @@ interface MakerTextFieldProps
   readonly selectionBgColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 TextField 控件。 */
-declare function TextField(props: MakerTextFieldProps): MakerUiPage
+declare class TextField extends MakerWidgetComponent<MakerTextFieldProps> {}

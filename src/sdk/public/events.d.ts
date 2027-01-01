@@ -1,48 +1,38 @@
 import * as ApiResources from './resources.js';
 import { Option } from 'static-oop-for-aot';
-import { type Animation, type ObjectAnimation, type ParticleEffect, type ParticleEffect2D, type Resource, type Sound, type Texture, type Texture2D, type Variant, type VariantMap, type VectorBuffer } from './resources.js';
-import { type AnimationState, type Camera, type CollisionShape2D, type Component, type CrowdAgent, type Drawable, type NavigationMesh, type Node, type Obstacle, type PhysicsWorld, type PhysicsWorld2D, type RigidBody, type RigidBody2D, type Scene, type SoundSource, type UIElement, type VoxelAssembly, type VoxelPhysicsWorld, type VoxelVolume, type WorldPartitionComponent } from './scene.js';
-import { type IntVector2, StringHash, type Vector3 } from './math.js';
-import { type RenderSurface } from './rendering.js';
-import { type Connection, type DbConnection } from './services.js';
+import { Animation, ObjectAnimation, ParticleEffect2D, ParticleEffect, Resource, Sound, Texture2D, Texture, Variant, VariantMap, VectorBuffer } from './resources.js';
+import { AnimationState, Camera, CollisionShape2D, Component, CrowdAgent, Drawable, NavigationMesh, Node, Obstacle, PhysicsWorld2D, PhysicsWorld, RigidBody2D, RigidBody, Scene, SoundSource, UIElement, VoxelAssembly, VoxelPhysicsWorld, VoxelVolume, WorldPartitionComponent } from './scene.js';
+import { IntVector2, StringHash, Vector3 } from './math.js';
+import { RenderSurface } from './rendering.js';
+import { Connection, DbConnection } from './services.js';
 /**
  * Internal rendering view class (not directly usable in Lua)
  * Referenced in graphics events: BeginViewUpdate, EndViewUpdate, etc.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ViewInstance {
+export declare class View {
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: View): boolean;
 }
 /**
- * Internal rendering view class (not directly usable in Lua)
- * Referenced in graphics events: BeginViewUpdate, EndViewUpdate, etc.
- */
-export type View = ViewInstance;
-/**
  * SDL event structure (from SDL library, opaque in Lua)
  * Referenced in SDLRawInputEvent
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SDL_EventInstance {
+export declare class SDL_Event {
     private constructor();
     /** 判断两者是否引用同一引擎对象。 */
     equals(other: SDL_Event): boolean;
 }
 /**
- * SDL event structure (from SDL library, opaque in Lua)
- * Referenced in SDLRawInputEvent
- */
-export type SDL_Event = SDL_EventInstance;
-/**
  * Serializable，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SerializableInstance {
+export declare class Serializable {
     private constructor();
     /** 是否为临时对象。 */
     get temporary(): boolean;
@@ -65,16 +55,14 @@ export declare class SerializableInstance {
     /** Return Serializable number of attributes. */
     GetNumAttributes(): number;
     /** 写入指定属性的值。 */
-    SetAttribute(index: number, value: ApiResources.VariantInstance): boolean;
+    SetAttribute(index: number, value: ApiResources.Variant): boolean;
     /** Set Serializable attribute by name. */
-    SetAttributeByName(name: string, value: ApiResources.VariantInstance): boolean;
+    SetAttributeByName(name: string, value: ApiResources.Variant): boolean;
     /** Return Serializable attribute by name. */
-    GetAttributeByName(name: string): ApiResources.VariantInstance;
+    GetAttributeByName(name: string): ApiResources.Variant;
     /** Return Serializable attribute default by name. */
-    GetAttributeDefaultByName(name: string): ApiResources.VariantInstance;
+    GetAttributeDefaultByName(name: string): ApiResources.Variant;
 }
-/** 以 SerializableInstance 访问 Serializable 的属性和实例方法。 */
-export type Serializable = SerializableInstance;
 /**
  * 按事件名索引的值快照。值为 never 的事件只向回调传递事件名。
  * @need implementation: impl-sdk-option-boundary
@@ -2221,44 +2209,6 @@ export interface EventData {
 }
 /** 接收事件名和对应的值快照。无负载事件省略第二个参数。 */
 type EventCallback<K extends keyof EventData> = (this: void, event: K, ...payload: EventData[K] extends never ? [] : [data: EventData[K]]) => void;
-/**
- * 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender?: Node]): void;
-/** 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。 */
-export declare function SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender: Scene]): void;
-/** 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。 */
-export declare function SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender: Component]): void;
-/** 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。 */
-export declare function SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender: UIElement]): void;
-/** 取消指定事件的订阅，可按发送者限定范围。 */
-export declare function UnsubscribeFromEvent(...args: [eventName: string, sender?: Node]): void;
-/** 取消指定事件的订阅，可按发送者限定范围。 */
-export declare function UnsubscribeFromEvent(...args: [eventName: string, sender: Scene]): void;
-/** 取消指定事件的订阅，可按发送者限定范围。 */
-export declare function UnsubscribeFromEvent(...args: [eventName: string, sender: Component]): void;
-/** 取消指定事件的订阅，可按发送者限定范围。 */
-export declare function UnsubscribeFromEvent(...args: [eventName: string, sender: UIElement]): void;
-/** 检查是否已订阅指定事件，可按发送者限定范围。 */
-export declare function HasSubscribedToEvent(...args: [eventName: string, sender?: Node]): boolean;
-/** 检查是否已订阅指定事件，可按发送者限定范围。 */
-export declare function HasSubscribedToEvent(...args: [eventName: string, sender: Scene]): boolean;
-/** 检查是否已订阅指定事件，可按发送者限定范围。 */
-export declare function HasSubscribedToEvent(...args: [eventName: string, sender: Component]): boolean;
-/** 检查是否已订阅指定事件，可按发送者限定范围。 */
-export declare function HasSubscribedToEvent(...args: [eventName: string, sender: UIElement]): boolean;
-/** 取消来自指定发送者的所有事件订阅。 */
-export declare function UnsubscribeFromEvents(...args: [sender: Node]): void;
-/** 取消来自指定发送者的所有事件订阅。 */
-export declare function UnsubscribeFromEvents(...args: [sender: Scene]): void;
-/** 取消来自指定发送者的所有事件订阅。 */
-export declare function UnsubscribeFromEvents(...args: [sender: Component]): void;
-/** 取消来自指定发送者的所有事件订阅。 */
-export declare function UnsubscribeFromEvents(...args: [sender: UIElement]): void;
-/** 发送具名事件，可附带 VariantMap 参数。 */
-export declare function SendEvent(eventName: string, data?: VariantMap): void;
 /**
  * 支持按 Float 类型读取的事件字段。
  * @need implementation: impl-sdk-option-boundary
@@ -4455,21 +4405,67 @@ export interface EventFields {
 /** 接收事件名和按需读取的字段集合。 */
 type FieldCallback<K extends keyof EventFields> = (this: void, event: K, fields: EventFields[K]) => void;
 /**
- * 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
+ * 按事件名和发送者订阅、取消订阅或发送引擎事件。
+ * @need implementation: impl-sdk-typed-facade
  */
-export declare function SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender?: Node]): void;
-/** 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。 */
-export declare function SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender: Scene]): void;
-/** 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。 */
-export declare function SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender: Component]): void;
-/** 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。 */
-export declare function SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender: UIElement]): void;
-/**
- * 按字符串订阅事件，回调接收事件名和 VariantMap 参数表。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function SubscribeToNamedEvent(name: string, callback: (this: void, name: string, values: VariantMap) => void, sender?: Node): void;
+export declare class Events {
+    private constructor();
+    /**
+     * 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender?: Node]): void;
+    /** 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。 */
+    static SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender: Scene]): void;
+    /** 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。 */
+    static SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender: Component]): void;
+    /** 按事件名订阅，回调接收该事件的值快照。无负载事件只传事件名。 */
+    static SubscribeToEvent<K extends keyof EventData>(...args: [eventName: K, callback: EventCallback<K>, sender: UIElement]): void;
+    /** 取消指定事件的订阅，可按发送者限定范围。 */
+    static UnsubscribeFromEvent(...args: [eventName: string, sender?: Node]): void;
+    /** 取消指定事件的订阅，可按发送者限定范围。 */
+    static UnsubscribeFromEvent(...args: [eventName: string, sender: Scene]): void;
+    /** 取消指定事件的订阅，可按发送者限定范围。 */
+    static UnsubscribeFromEvent(...args: [eventName: string, sender: Component]): void;
+    /** 取消指定事件的订阅，可按发送者限定范围。 */
+    static UnsubscribeFromEvent(...args: [eventName: string, sender: UIElement]): void;
+    /** 检查是否已订阅指定事件，可按发送者限定范围。 */
+    static HasSubscribedToEvent(...args: [eventName: string, sender?: Node]): boolean;
+    /** 检查是否已订阅指定事件，可按发送者限定范围。 */
+    static HasSubscribedToEvent(...args: [eventName: string, sender: Scene]): boolean;
+    /** 检查是否已订阅指定事件，可按发送者限定范围。 */
+    static HasSubscribedToEvent(...args: [eventName: string, sender: Component]): boolean;
+    /** 检查是否已订阅指定事件，可按发送者限定范围。 */
+    static HasSubscribedToEvent(...args: [eventName: string, sender: UIElement]): boolean;
+    /** 取消来自指定发送者的所有事件订阅。 */
+    static UnsubscribeFromEvents(...args: [sender: Node]): void;
+    /** 取消来自指定发送者的所有事件订阅。 */
+    static UnsubscribeFromEvents(...args: [sender: Scene]): void;
+    /** 取消来自指定发送者的所有事件订阅。 */
+    static UnsubscribeFromEvents(...args: [sender: Component]): void;
+    /** 取消来自指定发送者的所有事件订阅。 */
+    static UnsubscribeFromEvents(...args: [sender: UIElement]): void;
+    /** 发送具名事件，可附带 VariantMap 参数。 */
+    static SendEvent(eventName: string, data?: VariantMap): void;
+    /**
+     * 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender?: Node]): void;
+    /** 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。 */
+    static SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender: Scene]): void;
+    /** 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。 */
+    static SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender: Component]): void;
+    /** 订阅事件并按需读取字段。用字段的 GetFloat、GetInt 或 GetPtr 等方法取得实际值。 */
+    static SubscribeToEventFields<K extends keyof EventFields>(...args: [eventName: K, callback: FieldCallback<K>, sender: UIElement]): void;
+    /**
+     * 按字符串订阅事件，回调接收事件名和 VariantMap 参数表。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static SubscribeToNamedEvent(name: string, callback: (this: void, name: string, values: VariantMap) => void, sender?: Node): void;
+    private static readonly subscriptions;
+}
 export {};

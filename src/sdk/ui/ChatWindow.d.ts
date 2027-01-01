@@ -35,4 +35,4 @@ interface MakerChatWindowProps extends MakerWidgetProps, MakerEventFields<MakerC
   readonly messageGap?: number
 }
 /** 在 TSX 布局中声明 ChatWindow 控件。 */
-declare function ChatWindow(props: MakerChatWindowProps): MakerUiPage
+declare class ChatWindow extends MakerWidgetComponent<MakerChatWindowProps> {}

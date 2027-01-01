@@ -1,16 +1,16 @@
 import * as ApiMath from './math.js';
 import * as ApiResources from './resources.js';
 import { Option } from 'static-oop-for-aot';
-import { type BoundingBox, type Color, type IntRect, type IntVector2, type IntVector3, type Matrix3, type Matrix3x4, type Matrix4, type Quaternion, type Rect, type Vector2, type Vector3, type Vector4, StringHash } from './math.js';
-import { type File, type Image, type JSONValue, type PackageFile, type ResourceRef, type ResourceRefList, type Variant, type VariantMap, type VectorBuffer, type XMLFile, type Deserializer } from './resources.js';
-import { type Component, type Node, type Scene, type Text, type UIElement } from './scene.js';
-import { type BorderImage, type LineEdit, type Button, type Window, type ListView, type DropDownList } from './widgets.js';
+import { BoundingBox, Color, IntRect, IntVector2, IntVector3, Matrix3, Matrix3x4, Matrix4, Quaternion, Rect, Vector2, Vector3, Vector4, StringHash } from './math.js';
+import { ResourceRef, ResourceRefList, Variant, VariantMap, VectorBuffer, XMLFile, type File, type Image, type JSONValue, type PackageFile, type Deserializer } from './resources.js';
+import { Component, Node, Scene, Text, UIElement } from './scene.js';
+import { BorderImage, LineEdit, Button, Window, ListView, DropDownList } from './widgets.js';
 /**
  * 查询帧号、帧间隔和引擎运行时间。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TimeInstance {
+export declare class Time {
     private constructor();
     /** 引擎当前帧的序号。 */
     get frameNumber(): number;
@@ -40,17 +40,17 @@ export declare class TimeInstance {
     Sleep(mSec: number): void;
     /** 返回自 Unix 纪元以来的毫秒数。 */
     static GetTimeSinceEpochMs(): number;
+    /** Return time. */
+    static getInstance(): Time;
+    /** 全局计时服务，用于读取帧号和帧间隔。 */
+    static readonly instance: Time;
 }
-/** 查询帧号、帧间隔和引擎运行时间。 */
-export type Time = TimeInstance;
-/** 全局计时服务，用于读取帧号和帧间隔。 */
-export declare const time: Time;
 /**
  * 按日志级别输出消息并管理日志文件。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LogInstance {
+export declare class Log {
     private constructor();
     /** The Log level. */
     get level(): number;
@@ -86,17 +86,17 @@ export declare class LogInstance {
     Write(level: number, message: string): void;
     /** Write raw to Log. */
     WriteRaw(message: string, ...options: [error?: boolean]): void;
+    /** Return log. */
+    static getInstance(): Log;
+    /** 按日志级别输出消息并管理日志文件。 */
+    static readonly instance: Log;
 }
-/** 按日志级别输出消息并管理日志文件。 */
-export type Log = LogInstance;
-/** 按日志级别输出消息并管理日志文件。 */
-export declare const log: Log;
 /**
  * 查询键盘、鼠标、触摸和手柄的当前状态及本帧变化。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class InputInstance {
+export declare class Input {
     private constructor();
     /** The Input qualifiers. */
     get qualifiers(): number;
@@ -294,17 +294,17 @@ export declare class InputInstance {
     AddScreenJoystick(...args: [layoutFile: XMLFile]): number;
     /** Add Input screen joystick. */
     AddScreenJoystick(...args: [layoutFile: XMLFile, styleFile: XMLFile]): number;
+    /** Return input. */
+    static getInstance(): Input;
+    /** 全局输入服务，用于查询按键、鼠标、触摸和手柄。 */
+    static readonly instance: Input;
 }
-/** 查询键盘、鼠标、触摸和手柄的当前状态及本帧变化。 */
-export type Input = InputInstance;
-/** 全局输入服务，用于查询按键、鼠标、触摸和手柄。 */
-export declare const input: Input;
 /**
  * Touch state service interface.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TouchStateInstance {
+export declare class TouchState {
     private constructor();
     /** The TouchState touch ID. */
     get touchID(): number;
@@ -321,14 +321,12 @@ export declare class TouchStateInstance {
     /** Return TouchState touched element. */
     GetTouchedElement(): UIElement;
 }
-/** 以 TouchStateInstance 访问 TouchState 的属性和实例方法。 */
-export type TouchState = TouchStateInstance;
 /**
  * Joystick state service interface.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class JoystickStateInstance {
+export declare class JoystickState {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -359,14 +357,12 @@ export declare class JoystickStateInstance {
     /** Return JoystickState hat position. */
     GetHatPosition(index: number): number;
 }
-/** 以 JoystickStateInstance 访问 JoystickState 的属性和实例方法。 */
-export type JoystickState = JoystickStateInstance;
 /**
  * 读取显示尺寸和图形设备状态，配置显示模式。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class GraphicsInstance {
+export declare class Graphics {
     private constructor();
     /** 是否已完成初始化。 */
     get initialized(): boolean;
@@ -653,17 +649,17 @@ export declare class GraphicsInstance {
     PrecacheShadersByDeserializer(source: Deserializer): void;
     /** Return Graphics external window. */
     GetExternalWindow(): CloudValue;
+    /** Return graphics. */
+    static getInstance(): Graphics;
+    /** 读取显示尺寸和图形设备状态，配置显示模式。 */
+    static readonly instance: Graphics;
 }
-/** 读取显示尺寸和图形设备状态，配置显示模式。 */
-export type Graphics = GraphicsInstance;
-/** 读取显示尺寸和图形设备状态，配置显示模式。 */
-export declare const graphics: Graphics;
 /**
  * 控制引擎主循环、帧率和退出流程。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class EngineInstance {
+export declare class Engine {
     private constructor();
     /** The Engine minimum fps. */
     get minFps(): number;
@@ -743,17 +739,17 @@ export declare class EngineInstance {
     IsHeadless(): boolean;
     /** Create Engine debug hud. */
     CreateDebugHud(): DebugHud;
+    /** Return engine. */
+    static getInstance(): Engine;
+    /** 控制引擎主循环、帧率和退出流程。 */
+    static readonly instance: Engine;
 }
-/** 控制引擎主循环、帧率和退出流程。 */
-export type Engine = EngineInstance;
-/** 控制引擎主循环、帧率和退出流程。 */
-export declare const engine: Engine;
 /**
  * 选择当前语言并按键查找本地化文本。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LocalizationInstance {
+export declare class Localization {
     private constructor();
     /** The Localization number of languages. */
     get numLanguages(): number;
@@ -797,17 +793,17 @@ export declare class LocalizationInstance {
     SetLanguageByIndex(index: number): void;
     /** Match language by available langs on Localization using lang, availableLangs. */
     MatchLanguageByAvailableLangs(lang: string, availableLangs: string): string;
+    /** Return localization. */
+    static getInstance(): Localization;
+    /** 选择当前语言并按键查找本地化文本。 */
+    static readonly instance: Localization;
 }
-/** 选择当前语言并按键查找本地化文本。 */
-export type Localization = LocalizationInstance;
-/** 选择当前语言并按键查找本地化文本。 */
-export declare const localization: Localization;
 /**
  * 管理网络连接、消息发送和远程事件。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NetworkInstance {
+export declare class Network {
     private constructor();
     /** The Network update fps. */
     get updateFps(): number;
@@ -996,22 +992,22 @@ export declare class NetworkInstance {
     /** Attempt NAT punchtrough on Network using guid, scene, identity. */
     AttemptNATPunchtrough(...args: [guid: string, scene: Scene, identity: VariantMap]): void;
     /** Broadcast Network remote event by hash. */
-    BroadcastRemoteEventByHash(eventType: ApiMath.StringHash, inOrder: boolean, eventData?: ApiResources.VariantMapInstance): void;
+    BroadcastRemoteEventByHash(eventType: ApiMath.StringHash, inOrder: boolean, eventData?: ApiResources.VariantMap): void;
     /** Register Network remote event by hash. */
     RegisterRemoteEventByHash(eventType: ApiMath.StringHash): void;
     /** Unregister Network remote event by hash. */
     UnregisterRemoteEventByHash(eventType: ApiMath.StringHash): void;
+    /** Return network. */
+    static getInstance(): Network;
+    /** 管理网络连接、消息发送和远程事件。 */
+    static readonly instance: Network;
 }
-/** 管理网络连接、消息发送和远程事件。 */
-export type Network = NetworkInstance;
-/** 管理网络连接、消息发送和远程事件。 */
-export declare const network: Network;
 /**
  * 在引擎控制台查看日志并执行命令。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConsoleInstance {
+export declare class Console {
     private constructor();
     /** The Console default style. */
     get defaultStyle(): XMLFile;
@@ -1105,17 +1101,17 @@ export declare class ConsoleInstance {
     GetLineEdit(): LineEdit;
     /** Return Console close button. */
     GetCloseButton(): Button;
+    /** Return console. */
+    static getInstance(): Console;
+    /** 在引擎控制台查看日志并执行命令。 */
+    static readonly instance: Console;
 }
-/** 在引擎控制台查看日志并执行命令。 */
-export type Console = ConsoleInstance;
-/** 在引擎控制台查看日志并执行命令。 */
-export declare const console: Console;
 /**
  * 服务端云变量全局对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudInstance {
+export declare class ServerCloud {
     private constructor();
     /** 当前地图名称 */
     get mapName(): string;
@@ -1246,17 +1242,15 @@ export declare class ServerCloudInstance {
      * @param events - 回调表
      */
     NameExist(key: string, name: string, events?: CloudListener): void;
+    /** 服务端云变量服务，按玩家或世界目标读写数据。 */
+    static readonly instance: ServerCloud;
 }
-/** 服务端云变量全局对象 */
-export type ServerCloud = ServerCloudInstance;
-/** 服务端云变量服务，按玩家或世界目标读写数据。 */
-export declare const serverCloud: ServerCloud;
 /**
  * 事务提交对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudCommitInstance {
+export declare class ServerCloudCommit {
     private constructor();
     /**
      * 设置整数云变量
@@ -1377,14 +1371,12 @@ export declare class ServerCloudCommitInstance {
      */
     NameNew(key: string, name: string, value: CloudValue): ServerCloudCommit;
 }
-/** 事务提交对象 */
-export type ServerCloudCommit = ServerCloudCommitInstance;
 /**
  * 批量读取构建器
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudBatchGetInstance {
+export declare class ServerCloudBatchGet {
     private constructor();
     /**
      * 添加查询玩家（多玩家模式）
@@ -1407,14 +1399,12 @@ export declare class ServerCloudBatchGetInstance {
      */
     Fetch(events: QueryListener<ServerCloudBatchGetResult>): void;
 }
-/** 批量读取构建器 */
-export type ServerCloudBatchGet = ServerCloudBatchGetInstance;
 /**
  * 批量写入构建器
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudBatchSetInstance {
+export declare class ServerCloudBatchSet {
     private constructor();
     /**
      * 设置整数值
@@ -1446,14 +1436,12 @@ export declare class ServerCloudBatchSetInstance {
      */
     Save(description: string, events?: CloudListener): void;
 }
-/** 批量写入构建器 */
-export type ServerCloudBatchSet = ServerCloudBatchSetInstance;
 /**
  * 客户端云变量全局对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ClientCloudInstance {
+export declare class ClientCloud {
     private constructor();
     /** 当前用户 ID */
     get userId(): number;
@@ -1530,22 +1518,20 @@ export declare class ClientCloudInstance {
      * @param key - 排序 key (必须是 iscores 中的 key)
      */
     GetRankTotal(key: string, events: CloudListener): void;
+    /** 客户端云变量服务，读写当前玩家的数据和场景存档。 */
+    static readonly instance: ClientCloud;
+    /**
+     * 客户端云变量服务的旧入口。
+     * @deprecated 请改用 clientCloud。
+     */
+    static readonly clientScore: ClientCloud;
 }
-/** 客户端云变量全局对象 */
-export type ClientCloud = ClientCloudInstance;
-/** 客户端云变量服务，读写当前玩家的数据和场景存档。 */
-export declare const clientCloud: ClientCloud;
-/**
- * 客户端云变量服务的旧入口。
- * @deprecated 请改用 clientCloud。
- */
-export declare const clientScore: ClientCloud;
 /**
  * 批量读取构建器
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ClientCloudBatchGetInstance {
+export declare class ClientCloudBatchGet {
     private constructor();
     /**
      * 选择ClientCloudBatchGet 的指定键值。
@@ -1555,14 +1541,12 @@ export declare class ClientCloudBatchGetInstance {
     /** 执行批量读取 */
     Fetch(events: CloudListener): void;
 }
-/** 批量读取构建器 */
-export type ClientCloudBatchGet = ClientCloudBatchGetInstance;
 /**
  * 批量写入构建器
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ClientCloudBatchSetInstance {
+export declare class ClientCloudBatchSet {
     private constructor();
     /**
      * 设置整数值 (写入到 iscores 表，可参与排行榜排序)
@@ -1594,14 +1578,12 @@ export declare class ClientCloudBatchSetInstance {
      */
     Save(description: string, events?: CloudListener): void;
 }
-/** 批量写入构建器 */
-export type ClientCloudBatchSet = ClientCloudBatchSetInstance;
 /**
  * 货币子对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudMoneyInstance {
+export declare class ServerCloudMoney {
     private constructor();
     /**
      * 增加货币
@@ -1626,14 +1608,12 @@ export declare class ServerCloudMoneyInstance {
      */
     Get(userId: number, listener: QueryListener<MoneyDetail>): void;
 }
-/** 货币子对象 */
-export type ServerCloudMoney = ServerCloudMoneyInstance;
 /**
  * 列表子对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudListInstance {
+export declare class ServerCloudList {
     private constructor();
     /**
      * 查询列表
@@ -1679,14 +1659,12 @@ export declare class ServerCloudListInstance {
      */
     Delete(listId: number, events?: CloudListener): void;
 }
-/** 列表子对象 */
-export type ServerCloudList = ServerCloudListInstance;
 /**
  * 道具子对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudItemInstance {
+export declare class ServerCloudItem {
     private constructor();
     /**
      * 查询道具
@@ -1717,14 +1695,12 @@ export declare class ServerCloudItemInstance {
      */
     Use(userId: number, itemId: number, count?: number, events?: CloudListener): void;
 }
-/** 道具子对象 */
-export type ServerCloudItem = ServerCloudItemInstance;
 /**
  * 配额计数器子对象（有限次云变量）
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudQuotaInstance {
+export declare class ServerCloudQuota {
     private constructor();
     /**
      * 查询配额计数器
@@ -1751,14 +1727,12 @@ export declare class ServerCloudQuotaInstance {
      */
     Reset(userId: number, key: string, events?: CloudListener): void;
 }
-/** 配额计数器子对象（有限次云变量） */
-export type ServerCloudQuota = ServerCloudQuotaInstance;
 /**
  * 消息子对象
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ServerCloudMessageInstance {
+export declare class ServerCloudMessage {
     private constructor();
     /**
      * 发送消息
@@ -1788,32 +1762,12 @@ export declare class ServerCloudMessageInstance {
      */
     Delete(messageId: number, events?: CloudListener): void;
 }
-/** 消息子对象 */
-export type ServerCloudMessage = ServerCloudMessageInstance;
-/** Return console. */
-export declare function GetConsole(): Console;
-/** Return engine. */
-export declare function GetEngine(): Engine;
-/** Return graphics. */
-export declare function GetGraphics(): Graphics;
-/** Return input. */
-export declare function GetInput(): Input;
-/** Return localization. */
-export declare function GetLocalization(): Localization;
-/** Return log. */
-export declare function GetLog(): Log;
-/** Return network. */
-export declare function GetNetwork(): Network;
-/** Return time. */
-export declare function GetTime(): Time;
-/** 查询帧号、帧间隔和引擎运行时间。 */
-export declare const Time: typeof TimeInstance;
 /**
  * Connection，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConnectionInstance {
+export declare class Connection {
     private constructor();
     /** The Connection identity. */
     get identity(): VariantMap;
@@ -1962,16 +1916,14 @@ export declare class ConnectionInstance {
     /** Set Connection scene by mode. */
     SetSceneByMode(newScene: Scene, mode: number): void;
     /** Send Connection remote event by hash. */
-    SendRemoteEventByHash(eventType: ApiMath.StringHash, inOrder: boolean, eventData?: ApiResources.VariantMapInstance): void;
+    SendRemoteEventByHash(eventType: ApiMath.StringHash, inOrder: boolean, eventData?: ApiResources.VariantMap): void;
 }
-/** 以 ConnectionInstance 访问 Connection 的属性和实例方法。 */
-export type Connection = ConnectionInstance;
 /**
  * Controls service interface.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ControlsInstance {
+export declare class Controls {
     private constructor();
     /** The Controls buttons. */
     get buttons(): number;
@@ -1990,18 +1942,16 @@ export declare class ControlsInstance {
     /** 判断是否处于按下状态。 */
     IsPressed(button: number, previousControls: Controls): boolean;
     /** 创建使用默认参数的 Controls。 */
-    static new(): Controls;
+    static construct(): Controls;
+    /** 创建使用默认参数的 Controls。 */
+    static create(): Controls;
 }
-/** 以 ControlsInstance 访问 Controls 的属性和实例方法。 */
-export type Controls = ControlsInstance;
-/** 创建使用默认参数的 Controls。 */
-export declare function Controls(): Controls;
 /**
  * 创建和释放数据库连接。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DatabaseInstance {
+export declare class Database {
     private constructor();
     /** Whether pooling is enabled for Database. */
     get pooling(): boolean;
@@ -2019,17 +1969,17 @@ export declare class DatabaseInstance {
     GetPoolSize(): number;
     /** Set Database pool size. */
     SetPoolSize(poolSize: number): void;
+    /** Return database. */
+    static getInstance(): Database;
+    /** 创建和释放数据库连接。 */
+    static readonly instance: Database;
 }
-/** 创建和释放数据库连接。 */
-export type Database = DatabaseInstance;
-/** 创建和释放数据库连接。 */
-export declare const database: Database;
 /**
  * Db connection，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DbConnectionInstance {
+export declare class DbConnection {
     private constructor();
     /** The DbConnection connection string. */
     get connectionString(): string;
@@ -2044,14 +1994,12 @@ export declare class DbConnectionInstance {
     /** 判断是否已连接。 */
     IsConnected(): boolean;
 }
-/** 以 DbConnectionInstance 访问 DbConnection 的属性和实例方法。 */
-export type DbConnection = DbConnectionInstance;
 /**
  * Db result service interface.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DbResultInstance {
+export declare class DbResult {
     private constructor();
     /** The DbResult number of columns. */
     get numColumns(): number;
@@ -2066,14 +2014,12 @@ export declare class DbResultInstance {
     /** Return DbResult number of affected rows. */
     GetNumAffectedRows(): number;
 }
-/** 以 DbResultInstance 访问 DbResult 的属性和实例方法。 */
-export type DbResult = DbResultInstance;
 /**
  * 控制帧率、内存和性能分析信息的屏幕显示。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DebugHudInstance {
+export declare class DebugHud {
     private constructor();
     /** The DebugHud default style. */
     get defaultStyle(): XMLFile;
@@ -2141,17 +2087,17 @@ export declare class DebugHudInstance {
     ResetAppStats(label: string): boolean;
     /** Clear DebugHud app stats. */
     ClearAppStats(): void;
+    /** Return debug hud. */
+    static getInstance(): DebugHud;
+    /** 控制帧率、内存和性能分析信息的屏幕显示。 */
+    static readonly instance: DebugHud;
 }
-/** 控制帧率、内存和性能分析信息的屏幕显示。 */
-export type DebugHud = DebugHudInstance;
-/** 控制帧率、内存和性能分析信息的屏幕显示。 */
-export declare const debugHud: DebugHud;
 /**
  * Download manager，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DownloadManagerInstance {
+export declare class DownloadManager {
     private constructor();
     /** The DownloadManager concurrency. */
     get concurrency(): number;
@@ -2248,15 +2194,15 @@ export declare class DownloadManagerInstance {
      * @returns groupId
      */
     DownloadResources(resourcePaths: ReadonlyArray<string>): number;
+    /** Get the DownloadManager subsystem */
+    static getInstance(): DownloadManager;
 }
-/** 以 DownloadManagerInstance 访问 DownloadManager 的属性和实例方法。 */
-export type DownloadManager = DownloadManagerInstance;
 /**
  * Download task，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DownloadTaskInstance {
+export declare class DownloadTask {
     private constructor();
     /** Current download state */
     get state(): number;
@@ -2271,14 +2217,12 @@ export declare class DownloadTaskInstance {
     /** Check if download failed */
     IsFailed(): boolean;
 }
-/** 以 DownloadTaskInstance 访问 DownloadTask 的属性和实例方法。 */
-export type DownloadTask = DownloadTaskInstance;
 /**
  * File selector，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FileSelectorInstance {
+export declare class FileSelector {
     private constructor();
     /** The FileSelector default style. */
     get defaultStyle(): XMLFile;
@@ -2339,7 +2283,7 @@ export declare class FileSelectorInstance {
     /** Return FileSelector directory mode. */
     GetDirectoryMode(): boolean;
     /** 创建使用默认参数的 FileSelector。 */
-    static new(): FileSelector;
+    static construct(): FileSelector;
     /** The FileSelector window. */
     get window(): Window;
     /** The FileSelector file list. */
@@ -2372,17 +2316,15 @@ export declare class FileSelectorInstance {
     GetCancelButton(): Button;
     /** Return FileSelector close button. */
     GetCloseButton(): Button;
+    /** 创建使用默认参数的 FileSelector。 */
+    static create(): FileSelector;
 }
-/** 以 FileSelectorInstance 访问 FileSelector 的属性和实例方法。 */
-export type FileSelector = FileSelectorInstance;
-/** 创建使用默认参数的 FileSelector。 */
-export declare function FileSelector(): FileSelector;
 /**
  * 与指定服务端交换 HTTP 请求和响应。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class HttpClientInstance {
+export declare class HttpClient {
     private constructor();
     /** Set HttpClient url. */
     SetUrl(url: string): HttpClient;
@@ -2403,20 +2345,18 @@ export declare class HttpClientInstance {
     /** Cancel on HttpClient. */
     Cancel(): void;
     /** On success on HttpClient using callback. */
-    OnSuccess(callback: (this: void, client: HttpClientInstance, response: HttpResponseInstance) => void): HttpClientInstance;
+    OnSuccess(callback: (this: void, client: HttpClient, response: HttpResponse) => void): HttpClient;
     /** On error on HttpClient using callback. */
-    OnError(callback: (this: void, client: HttpClientInstance, statusCode: number, message: string) => void): HttpClientInstance;
+    OnError(callback: (this: void, client: HttpClient, statusCode: number, message: string) => void): HttpClient;
     /** On progress on HttpClient using callback. */
-    OnProgress(callback: (this: void, client: HttpClientInstance, downloaded: number, total: number) => void): HttpClientInstance;
+    OnProgress(callback: (this: void, client: HttpClient, downloaded: number, total: number) => void): HttpClient;
 }
-/** 与指定服务端交换 HTTP 请求和响应。 */
-export type HttpClient = HttpClientInstance;
 /**
  * 发起 HTTP 请求并管理下载任务。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class HttpManagerInstance {
+export declare class HttpManager {
     private constructor();
     /** The HttpManager active request count. */
     get activeRequestCount(): number;
@@ -2426,17 +2366,17 @@ export declare class HttpManagerInstance {
     CancelAllRequests(): void;
     /** 获取当前活动的请求数量 */
     GetActiveRequestCount(): number;
+    /** Return http. */
+    static getInstance(): HttpManager;
+    /** 发起 HTTP 请求并管理下载任务。 */
+    static readonly instance: HttpManager;
 }
-/** 发起 HTTP 请求并管理下载任务。 */
-export type HttpManager = HttpManagerInstance;
-/** 发起 HTTP 请求并管理下载任务。 */
-export declare const http: HttpManager;
 /**
  * Http request，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class HttpRequestInstance {
+export declare class HttpRequest {
     private constructor();
     /** The HttpRequest URL. */
     get URL(): string;
@@ -2539,16 +2479,14 @@ export declare class HttpRequestInstance {
     /** Read variant by type from HttpRequest. */
     ReadVariantByType(typeValue: number): Variant;
     /** Read variant vector from HttpRequest. */
-    ReadVariantVector(): ReadonlyArray<ApiResources.VariantInstance>;
+    ReadVariantVector(): ReadonlyArray<ApiResources.Variant>;
 }
-/** 以 HttpRequestInstance 访问 HttpRequest 的属性和实例方法。 */
-export type HttpRequest = HttpRequestInstance;
 /**
  * HTTP 请求的状态、响应头和正文。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class HttpResponseInstance {
+export declare class HttpResponse {
     private constructor();
     /** 状态码 (等同于 GetStatusCode()) */
     get statusCode(): number;
@@ -2581,14 +2519,12 @@ export declare class HttpResponseInstance {
     /** 获取进度（0.0 - 1.0） */
     GetProgress(): number;
 }
-/** HTTP 请求的状态、响应头和正文。 */
-export type HttpResponse = HttpResponseInstance;
 /**
  * Named pipe，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NamedPipeInstance {
+export declare class NamedPipe {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -2751,9 +2687,9 @@ export declare class NamedPipeInstance {
     /** Write line to NamedPipe. */
     WriteLine(value: string): boolean;
     /** 用 pipeName、isServer 创建 NamedPipe。 */
-    static new(pipeName: string, isServer: boolean): NamedPipe;
+    static construct(pipeName: string, isServer: boolean): NamedPipe;
     /** 创建使用默认参数的 NamedPipe。 */
-    static new(): NamedPipe;
+    static construct(): NamedPipe;
     /** Read string hash from NamedPipe. */
     ReadStringHash(): StringHash;
     /** Read variant by type from NamedPipe. */
@@ -2765,22 +2701,20 @@ export declare class NamedPipeInstance {
     /** Write variant data to NamedPipe. */
     WriteVariantData(value: Variant): boolean;
     /** Read variant vector from NamedPipe. */
-    ReadVariantVector(): ReadonlyArray<ApiResources.VariantInstance>;
+    ReadVariantVector(): ReadonlyArray<ApiResources.Variant>;
     /** Write variant vector to NamedPipe. */
-    WriteVariantVector(value: ReadonlyArray<ApiResources.VariantInstance>): boolean;
+    WriteVariantVector(value: ReadonlyArray<ApiResources.Variant>): boolean;
+    /** 用 pipeName、isServer 创建 NamedPipe。 */
+    static create(pipeName: string, isServer: boolean): NamedPipe;
+    /** 创建使用默认参数的 NamedPipe。 */
+    static create(): NamedPipe;
 }
-/** 以 NamedPipeInstance 访问 NamedPipe 的属性和实例方法。 */
-export type NamedPipe = NamedPipeInstance;
-/** 用 pipeName、isServer 创建 NamedPipe。 */
-export declare function NamedPipe(pipeName: string, isServer: boolean): NamedPipe;
-/** 创建使用默认参数的 NamedPipe。 */
-export declare function NamedPipe(): NamedPipe;
 /**
  * Runtime debugger，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RuntimeDebuggerInstance {
+export declare class RuntimeDebugger {
     private constructor();
     /** 可见状态。 */
     get visible(): boolean;
@@ -2812,33 +2746,21 @@ export declare class RuntimeDebuggerInstance {
     SetSelectedNode(node: Node): void;
     /** Set RuntimeDebugger selected component. */
     SetSelectedComponent(component: Component): void;
+    /** Return runtime debugger. */
+    static getInstance(): RuntimeDebugger;
+    /** 访问运行时调试功能。 */
+    static readonly instance: RuntimeDebugger;
 }
-/** 以 RuntimeDebuggerInstance 访问 RuntimeDebugger 的属性和实例方法。 */
-export type RuntimeDebugger = RuntimeDebuggerInstance;
-/** 访问运行时调试功能。 */
-export declare const runtimeDebugger: RuntimeDebugger;
-/** Return database. */
-export declare function GetDatabase(): Database;
-/** Return debug hud. */
-export declare function GetDebugHud(): DebugHud;
-/** Get the DownloadManager subsystem */
-export declare function GetDownloadManager(): DownloadManager;
-/** Return http. */
-export declare function GetHttp(): HttpManager;
-/** Return runtime debugger. */
-export declare function GetRuntimeDebugger(): RuntimeDebugger;
 /**
  * Font manager，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FontManagerInstance {
+export declare class FontManager {
     private constructor();
     /** 返回引擎注册的类型名称。 */
     GetTypeName(): string;
 }
-/** 以 FontManagerInstance 访问 FontManager 的属性和实例方法。 */
-export type FontManager = FontManagerInstance;
 /**
  * 选择玩家存档或由所有者和世界编号确定的世界存档。
  * @need implementation: impl-sdk-option-boundary
@@ -3429,8 +3351,6 @@ export declare class Score {
      */
     static test_cloud_value(value: CloudValue, events: CloudListener): void;
 }
-/** 计分服务入口，用于查询和提交事务。 */
-export declare const score: typeof Score;
 /**
  * 按键读取排行榜条目中的计分数据。
  * @need implementation: impl-sdk-option-boundary

@@ -1,6 +1,6 @@
 import { UI } from 'maker/ui'
 import { Game as Demo } from '../src/main.js'
-import { log, LOG_INFO, SubscribeToEvent, time } from 'maker'
+import { Log, LogLevel, Events, Time } from 'maker'
 
 class Pointer implements MakerPointerEvent {
   public readonly type: string
@@ -128,7 +128,7 @@ export class Game {
     let moved: boolean = false
     let seconds: number = 0
     let finished: boolean = false
-    SubscribeToEvent('PostUpdate', (): void => {
+    Events.SubscribeToEvent('PostUpdate', (): void => {
       if (finished) return
       frame++
       if (frame === 12) {
@@ -136,7 +136,7 @@ export class Game {
         view.up(Game.touch(40, 80), pad)
       }
       if (frame <= 12) return
-      seconds += time.GetTimeStep()
+      seconds += Time.instance.GetTimeStep()
       const left = Number(tile.props.left)
       if (left > finish && left < start) moved = true
       if (seconds < 0.27) return
@@ -154,7 +154,7 @@ export class Game {
         Number(tile.props.left) !== start
       )
         throw new Error('重开未恢复')
-      log.Write(LOG_INFO, 'PASS_merge')
+      Log.instance.Write(LogLevel.LOG_INFO, 'PASS_merge')
     })
   }
 }

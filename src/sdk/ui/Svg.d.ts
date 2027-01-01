@@ -28,4 +28,4 @@ interface MakerSvgProps
   readonly objectFit?: 'contain' | 'cover' | 'fill' | 'none'
 }
 /** 在 TSX 布局中声明 Svg 控件。 */
-declare function Svg(props: MakerSvgProps): MakerUiPage
+declare class Svg extends MakerWidgetComponent<MakerSvgProps> {}

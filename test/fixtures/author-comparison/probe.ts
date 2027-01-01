@@ -2,7 +2,7 @@
  * @need verification: verification-public-site
  */
 import { UI } from 'maker/ui'
-import { log, LOG_INFO } from 'maker'
+import { Log, LogLevel } from 'maker'
 import Shop from './shop'
 
 export class Game {
@@ -13,7 +13,7 @@ export class Game {
     const page = UI.LoadJSON(Shop, {
       purchase: () => {
         calls++
-        log.Write(LOG_INFO, 'buy called')
+        Log.instance.Write(LogLevel.LOG_INFO, 'buy called')
       },
     })
     UI.SetRoot(page.GetRoot())

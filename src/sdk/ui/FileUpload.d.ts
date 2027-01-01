@@ -155,4 +155,4 @@ interface MakerFileUploadProps extends MakerWidgetProps, MakerEventFields<MakerF
   readonly hintTextColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 FileUpload 控件。 */
-declare function FileUpload(props: MakerFileUploadProps): MakerUiPage
+declare class FileUpload extends MakerWidgetComponent<MakerFileUploadProps> {}

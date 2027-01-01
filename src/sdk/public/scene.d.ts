@@ -6,7 +6,7 @@ import { Option } from 'static-oop-for-aot';
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NodeInstance {
+export declare class Node {
     /** 按字符串键保存节点变量。 */
     SetVar(key: string, value: ApiResources.Variant): void;
     /** 按字符串键读取节点上保存的 Variant。 */
@@ -383,7 +383,7 @@ export declare class NodeInstance {
     /** Return Node vars. */
     GetVars(): ApiResources.VariantMap;
     /** 创建独立节点，可通过 AddChild 添加到场景树。 */
-    static new(): Node;
+    static construct(): Node;
     /** 从 XML 数据恢复当前状态。 */
     LoadXML(source: ApiResources.XMLElement): boolean;
     /** 名称的哈希值。 */
@@ -406,17 +406,15 @@ export declare class NodeInstance {
     HasComponentByHash(typeValue: ApiMath.StringHash): boolean;
     /** Return Node var by hash. */
     GetVarByHash(key: ApiMath.StringHash): ApiResources.Variant;
+    /** 创建独立节点，可通过 AddChild 添加到场景树。 */
+    static create(): Node;
 }
-/** 场景节点，保存相对父节点的变换，可挂载组件并管理子节点。 */
-export type Node = NodeInstance;
-/** 创建独立节点，可通过 AddChild 添加到场景树。 */
-export declare function Node(): Node;
 /**
  * 场景树的根节点。创建后需在游戏中持有引用，以便渲染和更新。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SceneInstance {
+export declare class Scene {
     private constructor();
     /** 设置当前对象的位置。 */
     SetPosition(position: ApiMath.Vector3): void;
@@ -579,7 +577,7 @@ export declare class SceneInstance {
     /** Return the scene-owned water query service; works without a Renderer. */
     GetWaterWorld(): WaterWorld;
     /** 创建场景根节点。需持有场景引用以保持其生命周期。 */
-    static new(): Scene;
+    static construct(): Scene;
     /** Load Scene by file name. */
     LoadByFileName(fileName: string): boolean;
     /** Save Scene by file name. */
@@ -610,17 +608,15 @@ export declare class SceneInstance {
     GetVarName(hash: string): string;
     /** Mark Scene network update by component. */
     MarkNetworkUpdateByComponent(component: Component): void;
+    /** 创建场景根节点。需持有场景引用以保持其生命周期。 */
+    static create(): Scene;
 }
-/** 场景树的根节点。创建后需在游戏中持有引用，以便渲染和更新。 */
-export type Scene = SceneInstance;
-/** 创建场景根节点。需持有场景引用以保持其生命周期。 */
-export declare function Scene(): Scene;
 /**
  * 从所属节点的位置和朝向观察场景，定义透视或正交投影。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CameraInstance {
+export declare class Camera {
     private constructor();
     /** 远裁剪面距离。 */
     get farClip(): number;
@@ -827,14 +823,12 @@ export declare class CameraInstance {
     /** Return Camera effective world transform. */
     GetEffectiveWorldTransform(): ApiMath.Matrix3x4;
 }
-/** 从所属节点的位置和朝向观察场景，定义透视或正交投影。 */
-export type Camera = CameraInstance;
 /**
  * 以所在节点的位置和朝向照亮场景。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LightInstance {
+export declare class Light {
     private constructor();
     /** The Light light type. */
     get lightType(): number;
@@ -1245,14 +1239,12 @@ export declare class LightInstance {
     /** Return Light shadow focus. */
     GetShadowFocus(): ApiResources.FocusParameters;
 }
-/** 以所在节点的位置和朝向照亮场景。 */
-export type Light = LightInstance;
 /**
  * 挂载在节点上的组件，可通过 node 访问所属节点。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ComponentInstance {
+export declare class Component {
     private constructor();
     /** 引擎分配的对象编号。 */
     get ID(): number;
@@ -1291,14 +1283,12 @@ export declare class ComponentInstance {
     /** 从当前组件所属节点按类型名查找组件。 */
     GetComponent<T extends keyof ComponentTypes>(type: T): ComponentTypes[T];
 }
-/** 挂载在节点上的组件，可通过 node 访问所属节点。 */
-export type Component = ComponentInstance;
 /**
  * 用模型和材质在节点上绘制静态网格。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class StaticModelInstance {
+export declare class StaticModel {
     private constructor();
     /** The StaticModel model. */
     get model(): ApiResources.Model;
@@ -1361,14 +1351,12 @@ export declare class StaticModelInstance {
     /** Return StaticModel material by index. */
     GetMaterialByIndex(index: number): ApiResources.Material;
 }
-/** 用模型和材质在节点上绘制静态网格。 */
-export type StaticModel = StaticModelInstance;
 /**
  * Animated model，继承自 StaticModel。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimatedModelInstance {
+export declare class AnimatedModel {
     private constructor();
     /** The AnimatedModel model. */
     get model(): ApiResources.Model;
@@ -1447,14 +1435,12 @@ export declare class AnimatedModelInstance {
     /** Return AnimatedModel morph weight by index. */
     GetMorphWeightByIndex(index: number): number;
 }
-/** 以 AnimatedModelInstance 访问 AnimatedModel 的属性和实例方法。 */
-export type AnimatedModel = AnimatedModelInstance;
 /**
  * 参与三维物理模拟的刚体，控制质量、速度和受力。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RigidBodyInstance {
+export declare class RigidBody {
     private constructor();
     /** The RigidBody physics world. */
     get physicsWorld(): PhysicsWorld;
@@ -1693,22 +1679,20 @@ export declare class RigidBodyInstance {
     /** Return RigidBody collision event mode. */
     GetCollisionEventMode(): number;
     /** 创建使用默认参数的 RigidBody。 */
-    static new(): RigidBody;
+    static construct(): RigidBody;
     /** Apply RigidBody force by vector3. */
     ApplyForceByVector3(force: ApiMath.Vector3, position: ApiMath.Vector3): void;
     /** Apply RigidBody impulse by vector3. */
     ApplyImpulseByVector3(impulse: ApiMath.Vector3, position: ApiMath.Vector3): void;
+    /** 创建使用默认参数的 RigidBody。 */
+    static create(): RigidBody;
 }
-/** 参与三维物理模拟的刚体，控制质量、速度和受力。 */
-export type RigidBody = RigidBodyInstance;
-/** 创建使用默认参数的 RigidBody。 */
-export declare function RigidBody(): RigidBody;
 /**
  * Collision shape，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionShapeInstance {
+export declare class CollisionShape {
     private constructor();
     /** The CollisionShape physics world. */
     get physicsWorld(): PhysicsWorld;
@@ -1781,7 +1765,7 @@ export declare class CollisionShapeInstance {
     /** The CollisionShape model attr. */
     get modelAttr(): ApiResources.ResourceRef;
     /** 创建使用默认参数的 CollisionShape。 */
-    static new(): CollisionShape;
+    static construct(): CollisionShape;
     /** Set CollisionShape box. */
     SetBox(...args: [size: ApiMath.Vector3]): void;
     /** Set CollisionShape box. */
@@ -1901,17 +1885,15 @@ export declare class CollisionShapeInstance {
         position: ApiMath.Vector3,
         rotation: ApiMath.Quaternion
     ]): void;
+    /** 创建使用默认参数的 CollisionShape。 */
+    static create(): CollisionShape;
 }
-/** 以 CollisionShapeInstance 访问 CollisionShape 的属性和实例方法。 */
-export type CollisionShape = CollisionShapeInstance;
-/** 创建使用默认参数的 CollisionShape。 */
-export declare function CollisionShape(): CollisionShape;
 /**
  * 管理场景中的三维物理模拟、碰撞和射线查询。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PhysicsWorldInstance {
+export declare class PhysicsWorld {
     private constructor();
     /** 重力加速度。 */
     get gravity(): ApiMath.Vector3;
@@ -2008,22 +1990,20 @@ export declare class PhysicsWorldInstance {
     /** 在起始姿态与目标姿态之间扫掠凸形状并查询碰撞。 */
     ConvexCast(shape: CollisionShape, startPos: ApiMath.Vector3, startRot: ApiMath.Quaternion, endPos: ApiMath.Vector3, endRot: ApiMath.Quaternion, ...options: [collisionMask?: number]): PhysicsRaycastResult;
     /** 创建使用默认参数的 PhysicsWorld。 */
-    static new(): PhysicsWorld;
+    static construct(): PhysicsWorld;
     /** Return PhysicsWorld rigid bodies by bounding box. */
     GetRigidBodiesByBoundingBox(box: ApiMath.BoundingBox, ...options: [collisionMask?: number]): ReadonlyArray<RigidBody>;
     /** Return PhysicsWorld rigid bodies by rigid body. */
     GetRigidBodiesByRigidBody(body: RigidBody): ReadonlyArray<RigidBody>;
+    /** 创建使用默认参数的 PhysicsWorld。 */
+    static create(): PhysicsWorld;
 }
-/** 管理场景中的三维物理模拟、碰撞和射线查询。 */
-export type PhysicsWorld = PhysicsWorldInstance;
-/** 创建使用默认参数的 PhysicsWorld。 */
-export declare function PhysicsWorld(): PhysicsWorld;
 /**
  * 在节点上播放、混合和停止动画。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationControllerInstance {
+export declare class AnimationController {
     private constructor();
     /**
      * Play on AnimationController using name, layer, looped, fadeInTime.
@@ -2117,14 +2097,12 @@ export declare class AnimationControllerInstance {
     /** Return AnimationController animation state by hash. */
     GetAnimationStateByHash(nameHash: ApiMath.StringHash): AnimationState;
 }
-/** 在节点上播放、混合和停止动画。 */
-export type AnimationController = AnimationControllerInstance;
 /**
  * 挂载到节点上，控制声音播放、循环与音量。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SoundSourceInstance {
+export declare class SoundSource {
     private constructor();
     /** Resource currently assigned to the source. */
     get sound(): ApiResources.Sound;
@@ -2262,14 +2240,12 @@ export declare class SoundSourceInstance {
      */
     PlayByFrequency(sound: ApiResources.Sound, frequency: number, gain: number, panning: number): void;
 }
-/** 挂载到节点上，控制声音播放、循环与音量。 */
-export type SoundSource = SoundSourceInstance;
 /**
  * Sprite，继承自 UIElement。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SpriteInstance {
+export declare class Sprite {
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector2;
@@ -2334,7 +2310,7 @@ export declare class SpriteInstance {
     /** Return Sprite transform. */
     GetTransform(): ApiMath.Matrix3x4;
     /** 创建使用默认参数的 Sprite。 */
-    static new(): Sprite;
+    static construct(): Sprite;
     /** Set Sprite position by X and Y. */
     SetPositionByXAndY(x: number, y: number): void;
     /** Set Sprite scale by X and Y. */
@@ -2343,17 +2319,15 @@ export declare class SpriteInstance {
     SetScaleByScale(scale: number): void;
     /** Set Sprite hot spot XY. */
     SetHotSpotXY(x: number, y: number): void;
+    /** 创建使用默认参数的 Sprite。 */
+    static create(): Sprite;
 }
-/** 以 SpriteInstance 访问 Sprite 的属性和实例方法。 */
-export type Sprite = SpriteInstance;
-/** 创建使用默认参数的 Sprite。 */
-export declare function Sprite(): Sprite;
 /**
  * Text，继承自 UISelectable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TextInstance {
+export declare class Text {
     private constructor();
     /** The Text font size. */
     get fontSize(): number;
@@ -2484,20 +2458,18 @@ export declare class TextInstance {
     /** Return Text font. */
     GetFont(): ApiResources.Font;
     /** 创建使用默认参数的 Text。 */
-    static new(): Text;
+    static construct(): Text;
     /** Set Text font by font. */
     SetFontByFont(font: ApiResources.Font, ...options: [size?: number]): boolean;
+    /** 创建使用默认参数的 Text。 */
+    static create(): Text;
 }
-/** 以 TextInstance 访问 Text 的属性和实例方法。 */
-export type Text = TextInstance;
-/** 创建使用默认参数的 Text。 */
-export declare function Text(): Text;
 /**
  * 可加入控件树的界面元素，管理布局、样式和输入事件。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class UIElementInstance {
+export declare class UIElement {
     /** Set UIElement var. */
     SetVar(key: string, value: ApiResources.Variant): void;
     /** 按键读取自定义变量。 */
@@ -3036,7 +3008,7 @@ export declare class UIElementInstance {
     /** Return UIElement vars. */
     GetVars(): ApiResources.VariantMap;
     /** 创建使用默认参数的 UIElement。 */
-    static new(): UIElement;
+    static construct(): UIElement;
     /** Set UIElement position by X and Y. */
     SetPositionByXAndY(x: number, y: number): void;
     /** Set UIElement size by width and height. */
@@ -3080,20 +3052,18 @@ export declare class UIElementInstance {
     /** Set UIElement pivot XY. */
     SetPivotXY(x: number, y: number): void;
     /** Return UIElement default color. */
-    GetDefaultColor(): ApiMath.ColorInstance;
+    GetDefaultColor(): ApiMath.Color;
     /** 返回当前对象的标签列表。 */
     GetTags(): ReadonlyArray<string>;
+    /** 创建使用默认参数的 UIElement。 */
+    static create(): UIElement;
 }
-/** 可加入控件树的界面元素，管理布局、样式和输入事件。 */
-export type UIElement = UIElementInstance;
-/** 创建使用默认参数的 UIElement。 */
-export declare function UIElement(): UIElement;
 /**
  * Octree，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class OctreeInstance {
+export declare class Octree {
     private constructor();
     /** The Octree number of levels. */
     get numLevels(): number;
@@ -3145,8 +3115,6 @@ export declare class OctreeInstance {
      */
     GetDrawablesBySphere(sphere: ApiMath.Sphere, ...options: [drawableFlags?: number, viewMask?: number]): ReadonlyArray<OctreeQueryResult>;
 }
-/** 以 OctreeInstance 访问 Octree 的属性和实例方法。 */
-export type Octree = OctreeInstance;
 /** 节点组件类型名与返回对象类型的对应表。 */
 interface ComponentTypes {
     /** 以类型名 AimOffset 查询时返回的组件类型。 */
@@ -3365,7 +3333,7 @@ interface ComponentTypes {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AimOffsetInstance {
+export declare class AimOffset {
     private constructor();
     /** The AimOffset number of bones. */
     get numBones(): number;
@@ -3456,14 +3424,12 @@ export declare class AimOffsetInstance {
     /** Add AimOffset bone by bone name. */
     AddBoneByBoneName(boneName: string, weight: number): void;
 }
-/** 以 AimOffsetInstance 访问 AimOffset 的属性和实例方法。 */
-export type AimOffset = AimOffsetInstance;
 /**
  * Animated sprite2D，继承自 StaticSprite2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimatedSprite2DInstance {
+export declare class AnimatedSprite2D {
     private constructor();
     /** The AnimatedSprite2D speed. */
     get speed(): number;
@@ -3504,14 +3470,12 @@ export declare class AnimatedSprite2DInstance {
     /** Return AnimatedSprite2D speed. */
     GetSpeed(): number;
 }
-/** 以 AnimatedSprite2DInstance 访问 AnimatedSprite2D 的属性和实例方法。 */
-export type AnimatedSprite2D = AnimatedSprite2DInstance;
 /**
  * Animation state machine，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationStateMachineInstance {
+export declare class AnimationStateMachine {
     private constructor();
     /** 对象名称。 */
     get name(): string;
@@ -3610,14 +3574,12 @@ export declare class AnimationStateMachineInstance {
     /** Debug print blend space tracks on AnimationStateMachine. */
     DebugPrintBlendSpaceTracks(): void;
 }
-/** 以 AnimationStateMachineInstance 访问 AnimationStateMachine 的属性和实例方法。 */
-export type AnimationStateMachine = AnimationStateMachineInstance;
 /**
  * Billboard set，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BillboardSetInstance {
+export declare class BillboardSet {
     private constructor();
     /** The BillboardSet material. */
     get material(): ApiResources.Material;
@@ -3694,14 +3656,12 @@ export declare class BillboardSetInstance {
     /** Return BillboardSet animation lod bias. */
     GetAnimationLodBias(): number;
 }
-/** 以 BillboardSetInstance 访问 BillboardSet 的属性和实例方法。 */
-export type BillboardSet = BillboardSetInstance;
 /**
  * Cascade particle system instance，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CascadeParticleSystemInstanceInstance {
+export declare class CascadeParticleSystemInstance {
     private constructor();
     /** Activate on CascadeParticleSystemInstance using reset. */
     Activate(...options: [reset?: boolean]): void;
@@ -3800,15 +3760,24 @@ export declare class CascadeParticleSystemInstanceInstance {
      * @returns ok、strength
      */
     GetBeamTargetStrength(emitterIndex: number, targetIndex: number): [boolean, Option<number>];
+    /**
+     * 在场景中按世界坐标创建粒子实例（UE UGameplayStatics::SpawnEmitterAtLocation）。
+     * @param template - 由 cache:GetResource("CascadeParticleSystem", ref) 加载
+     * @param options - autoDestroy — 播放完成后移除实例节点，默认 true；池化生成时忽略；poolMethod — 对象池方式，默认 CASCADE_POOL_NONE；CASCADE_POOL_AUTO_RELEASE 播放完成后自动归还，CASCADE_POOL_MANUAL_RELEASE 由 ReleaseToPool 归还；autoActivate — 创建后立即播放，默认 true
+     */
+    static SpawnEmitterAtLocation(scene: Scene, template: ApiResources.CascadeParticleSystem, location: ApiMath.Vector3, rotation: ApiMath.Quaternion, scale: ApiMath.Vector3, ...options: [autoDestroy?: boolean, poolMethod?: number, autoActivate?: boolean]): Option<CascadeParticleSystemInstance>;
+    /**
+     * 在父节点下按局部坐标创建粒子实例，跟随父节点移动（UE UGameplayStatics::SpawnEmitterAttached）。
+     * @param options - autoDestroy — 播放完成后移除实例节点，默认 true；池化生成时忽略；poolMethod — 对象池方式，默认 CASCADE_POOL_NONE；池化生成要求父节点属于场景；autoActivate — 创建后立即播放，默认 true
+     */
+    static SpawnEmitterAttached(template: ApiResources.CascadeParticleSystem, parent: Node, location: ApiMath.Vector3, rotation: ApiMath.Quaternion, scale: ApiMath.Vector3, ...options: [autoDestroy?: boolean, poolMethod?: number, autoActivate?: boolean]): Option<CascadeParticleSystemInstance>;
 }
-/** 以 CascadeParticleSystemInstanceInstance 访问 CascadeParticleSystemInstance 的属性和实例方法。 */
-export type CascadeParticleSystemInstance = CascadeParticleSystemInstanceInstance;
 /**
  * Character component，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CharacterComponentInstance {
+export declare class CharacterComponent {
     private constructor();
     /** The CharacterComponent rotation speed. */
     get rotationSpeed(): number;
@@ -3927,18 +3896,16 @@ export declare class CharacterComponentInstance {
     /** Return CharacterComponent move direction. */
     GetMoveDirection(): number;
     /** 创建使用默认参数的 CharacterComponent。 */
-    static new(): CharacterComponent;
+    static construct(): CharacterComponent;
+    /** 创建使用默认参数的 CharacterComponent。 */
+    static create(): CharacterComponent;
 }
-/** 以 CharacterComponentInstance 访问 CharacterComponent 的属性和实例方法。 */
-export type CharacterComponent = CharacterComponentInstance;
-/** 创建使用默认参数的 CharacterComponent。 */
-export declare function CharacterComponent(): CharacterComponent;
 /**
  * Collision box2D，继承自 CollisionShape2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionBox2DInstance {
+export declare class CollisionBox2D {
     private constructor();
     /** 尺寸或大小。 */
     get size(): ApiMath.Vector2;
@@ -3969,14 +3936,12 @@ export declare class CollisionBox2DInstance {
     /** Set CollisionBox2D center XY. */
     SetCenterXY(x: number, y: number): void;
 }
-/** 以 CollisionBox2DInstance 访问 CollisionBox2D 的属性和实例方法。 */
-export type CollisionBox2D = CollisionBox2DInstance;
 /**
  * Collision chain2D，继承自 CollisionShape2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionChain2DInstance {
+export declare class CollisionChain2D {
     private constructor();
     /** 是否循环执行。 */
     get loop(): boolean;
@@ -4001,14 +3966,12 @@ export declare class CollisionChain2DInstance {
     /** Return CollisionChain2D vertex. */
     GetVertex(index: number): ApiMath.Vector2;
 }
-/** 以 CollisionChain2DInstance 访问 CollisionChain2D 的属性和实例方法。 */
-export type CollisionChain2D = CollisionChain2DInstance;
 /**
  * Collision circle2D，继承自 CollisionShape2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionCircle2DInstance {
+export declare class CollisionCircle2D {
     private constructor();
     /** 半径。 */
     get radius(): number;
@@ -4029,14 +3992,12 @@ export declare class CollisionCircle2DInstance {
     /** Set CollisionCircle2D center XY. */
     SetCenterXY(x: number, y: number): void;
 }
-/** 以 CollisionCircle2DInstance 访问 CollisionCircle2D 的属性和实例方法。 */
-export type CollisionCircle2D = CollisionCircle2DInstance;
 /**
  * Collision edge2D，继承自 CollisionShape2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionEdge2DInstance {
+export declare class CollisionEdge2D {
     private constructor();
     /** The CollisionEdge2D vertex1. */
     get vertex1(): ApiMath.Vector2;
@@ -4057,14 +4018,12 @@ export declare class CollisionEdge2DInstance {
     /** Return CollisionEdge2D vertex2. */
     GetVertex2(): ApiMath.Vector2;
 }
-/** 以 CollisionEdge2DInstance 访问 CollisionEdge2D 的属性和实例方法。 */
-export type CollisionEdge2D = CollisionEdge2DInstance;
 /**
  * Collision polygon2D，继承自 CollisionShape2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionPolygon2DInstance {
+export declare class CollisionPolygon2D {
     private constructor();
     /** The CollisionPolygon2D vertex count. */
     get vertexCount(): number;
@@ -4081,14 +4040,12 @@ export declare class CollisionPolygon2DInstance {
     /** Return CollisionPolygon2D vertex. */
     GetVertex(index: number): ApiMath.Vector2;
 }
-/** 以 CollisionPolygon2DInstance 访问 CollisionPolygon2D 的属性和实例方法。 */
-export type CollisionPolygon2D = CollisionPolygon2DInstance;
 /**
  * Collision shape2D，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CollisionShape2DInstance {
+export declare class CollisionShape2D {
     private constructor();
     /** 是否仅作为触发器。 */
     get trigger(): boolean;
@@ -4159,14 +4116,12 @@ export declare class CollisionShape2DInstance {
     /** Return CollisionShape2D mass center. */
     GetMassCenter(): ApiMath.Vector2;
 }
-/** 以 CollisionShape2DInstance 访问 CollisionShape2D 的属性和实例方法。 */
-export type CollisionShape2D = CollisionShape2DInstance;
 /**
  * Constraint，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintInstance {
+export declare class Constraint {
     private constructor();
     /** The Constraint physics world. */
     get physicsWorld(): PhysicsWorld;
@@ -4285,18 +4240,16 @@ export declare class ConstraintInstance {
     /** Return Constraint disable collision. */
     GetDisableCollision(): boolean;
     /** 创建使用默认参数的 Constraint。 */
-    static new(): Constraint;
+    static construct(): Constraint;
+    /** 创建使用默认参数的 Constraint。 */
+    static create(): Constraint;
 }
-/** 以 ConstraintInstance 访问 Constraint 的属性和实例方法。 */
-export type Constraint = ConstraintInstance;
-/** 创建使用默认参数的 Constraint。 */
-export declare function Constraint(): Constraint;
 /**
  * Constraint2D，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Constraint2DInstance {
+export declare class Constraint2D {
     private constructor();
     /** The Constraint2D owner body. */
     get ownerBody(): RigidBody2D;
@@ -4319,14 +4272,12 @@ export declare class Constraint2DInstance {
     /** Return Constraint2D collide connected. */
     GetCollideConnected(): boolean;
 }
-/** 以 Constraint2DInstance 访问 Constraint2D 的属性和实例方法。 */
-export type Constraint2D = Constraint2DInstance;
 /**
  * Constraint distance2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintDistance2DInstance {
+export declare class ConstraintDistance2D {
     private constructor();
     /** The ConstraintDistance2D owner body anchor. */
     get ownerBodyAnchor(): ApiMath.Vector2;
@@ -4369,14 +4320,12 @@ export declare class ConstraintDistance2DInstance {
     /** Return ConstraintDistance2D length. */
     GetLength(): number;
 }
-/** 以 ConstraintDistance2DInstance 访问 ConstraintDistance2D 的属性和实例方法。 */
-export type ConstraintDistance2D = ConstraintDistance2DInstance;
 /**
  * Constraint friction2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintFriction2DInstance {
+export declare class ConstraintFriction2D {
     private constructor();
     /** The ConstraintFriction2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4403,14 +4352,12 @@ export declare class ConstraintFriction2DInstance {
     /** Return ConstraintFriction2D maximum torque. */
     GetMaxTorque(): number;
 }
-/** 以 ConstraintFriction2DInstance 访问 ConstraintFriction2D 的属性和实例方法。 */
-export type ConstraintFriction2D = ConstraintFriction2DInstance;
 /**
  * Constraint gear2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintGear2DInstance {
+export declare class ConstraintGear2D {
     private constructor();
     /** The ConstraintGear2D owner constraint. */
     get ownerConstraint(): Constraint2D;
@@ -4437,14 +4384,12 @@ export declare class ConstraintGear2DInstance {
     /** Return ConstraintGear2D ratio. */
     GetRatio(): number;
 }
-/** 以 ConstraintGear2DInstance 访问 ConstraintGear2D 的属性和实例方法。 */
-export type ConstraintGear2D = ConstraintGear2DInstance;
 /**
  * Constraint motor2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintMotor2DInstance {
+export declare class ConstraintMotor2D {
     private constructor();
     /** The ConstraintMotor2D linear offset. */
     get linearOffset(): ApiMath.Vector2;
@@ -4487,14 +4432,12 @@ export declare class ConstraintMotor2DInstance {
     /** Return ConstraintMotor2D correction factor. */
     GetCorrectionFactor(): number;
 }
-/** 以 ConstraintMotor2DInstance 访问 ConstraintMotor2D 的属性和实例方法。 */
-export type ConstraintMotor2D = ConstraintMotor2DInstance;
 /**
  * Constraint mouse2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintMouse2DInstance {
+export declare class ConstraintMouse2D {
     private constructor();
     /** The ConstraintMouse2D target. */
     get target(): ApiMath.Vector2;
@@ -4529,14 +4472,12 @@ export declare class ConstraintMouse2DInstance {
     /** Return ConstraintMouse2D damping ratio. */
     GetDampingRatio(): number;
 }
-/** 以 ConstraintMouse2DInstance 访问 ConstraintMouse2D 的属性和实例方法。 */
-export type ConstraintMouse2D = ConstraintMouse2DInstance;
 /**
  * Constraint prismatic2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintPrismatic2DInstance {
+export declare class ConstraintPrismatic2D {
     private constructor();
     /** The ConstraintPrismatic2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4603,14 +4544,12 @@ export declare class ConstraintPrismatic2DInstance {
     /** Return ConstraintPrismatic2D motor speed. */
     GetMotorSpeed(): number;
 }
-/** 以 ConstraintPrismatic2DInstance 访问 ConstraintPrismatic2D 的属性和实例方法。 */
-export type ConstraintPrismatic2D = ConstraintPrismatic2DInstance;
 /**
  * Constraint pulley2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintPulley2DInstance {
+export declare class ConstraintPulley2D {
     private constructor();
     /** The ConstraintPulley2D owner body ground anchor. */
     get ownerBodyGroundAnchor(): ApiMath.Vector2;
@@ -4653,14 +4592,12 @@ export declare class ConstraintPulley2DInstance {
     /** Return ConstraintPulley2D ratio. */
     GetRatio(): number;
 }
-/** 以 ConstraintPulley2DInstance 访问 ConstraintPulley2D 的属性和实例方法。 */
-export type ConstraintPulley2D = ConstraintPulley2DInstance;
 /**
  * Constraint revolute2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintRevolute2DInstance {
+export declare class ConstraintRevolute2D {
     private constructor();
     /** The ConstraintRevolute2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4719,14 +4656,12 @@ export declare class ConstraintRevolute2DInstance {
     /** Return ConstraintRevolute2D maximum motor torque. */
     GetMaxMotorTorque(): number;
 }
-/** 以 ConstraintRevolute2DInstance 访问 ConstraintRevolute2D 的属性和实例方法。 */
-export type ConstraintRevolute2D = ConstraintRevolute2DInstance;
 /**
  * Constraint rope2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintRope2DInstance {
+export declare class ConstraintRope2D {
     private constructor();
     /** The ConstraintRope2D owner body anchor. */
     get ownerBodyAnchor(): ApiMath.Vector2;
@@ -4753,14 +4688,12 @@ export declare class ConstraintRope2DInstance {
     /** Return ConstraintRope2D maximum length. */
     GetMaxLength(): number;
 }
-/** 以 ConstraintRope2DInstance 访问 ConstraintRope2D 的属性和实例方法。 */
-export type ConstraintRope2D = ConstraintRope2DInstance;
 /**
  * Constraint weld2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintWeld2DInstance {
+export declare class ConstraintWeld2D {
     private constructor();
     /** The ConstraintWeld2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4787,14 +4720,12 @@ export declare class ConstraintWeld2DInstance {
     /** Return ConstraintWeld2D damping ratio. */
     GetDampingRatio(): number;
 }
-/** 以 ConstraintWeld2DInstance 访问 ConstraintWeld2D 的属性和实例方法。 */
-export type ConstraintWeld2D = ConstraintWeld2DInstance;
 /**
  * Constraint wheel2D，继承自 Constraint2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ConstraintWheel2DInstance {
+export declare class ConstraintWheel2D {
     private constructor();
     /** The ConstraintWheel2D anchor. */
     get anchor(): ApiMath.Vector2;
@@ -4853,14 +4784,12 @@ export declare class ConstraintWheel2DInstance {
     /** Return ConstraintWheel2D damping ratio. */
     GetDampingRatio(): number;
 }
-/** 以 ConstraintWheel2DInstance 访问 ConstraintWheel2D 的属性和实例方法。 */
-export type ConstraintWheel2D = ConstraintWheel2DInstance;
 /**
  * Crowd agent，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CrowdAgentInstance {
+export declare class CrowdAgent {
     private constructor();
     /** The CrowdAgent target position. */
     get targetPosition(): ApiMath.Vector3;
@@ -4991,14 +4920,12 @@ export declare class CrowdAgentInstance {
     /** 判断是否已加入人群模拟。 */
     IsInCrowd(): boolean;
 }
-/** 以 CrowdAgentInstance 访问 CrowdAgent 的属性和实例方法。 */
-export type CrowdAgent = CrowdAgentInstance;
 /**
  * Crowd manager，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CrowdManagerInstance {
+export declare class CrowdManager {
     private constructor();
     /** The CrowdManager maximum agents. */
     get maxAgents(): number;
@@ -5105,14 +5032,12 @@ export declare class CrowdManagerInstance {
         hitNormal: ApiMath.Vector3
     ]): ApiMath.Vector3;
 }
-/** 以 CrowdManagerInstance 访问 CrowdManager 的属性和实例方法。 */
-export type CrowdManager = CrowdManagerInstance;
 /**
  * Custom geometry，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CustomGeometryInstance {
+export declare class CustomGeometry {
     private constructor();
     /** The CustomGeometry material. */
     get material(): ApiResources.Material;
@@ -5188,14 +5113,12 @@ export declare class CustomGeometryInstance {
     /** Set CustomGeometry material by index and material. */
     SetMaterialByIndexAndMaterial(index: number, material: ApiResources.Material): boolean;
 }
-/** 以 CustomGeometryInstance 访问 CustomGeometry 的属性和实例方法。 */
-export type CustomGeometry = CustomGeometryInstance;
 /**
  * Debug renderer，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DebugRendererInstance {
+export declare class DebugRenderer {
     private constructor();
     /** Whether line anti alias is enabled for DebugRenderer. */
     get lineAntiAlias(): boolean;
@@ -5258,14 +5181,12 @@ export declare class DebugRendererInstance {
     /** Add DebugRenderer bounding box by matrix3x4. */
     AddBoundingBoxByMatrix3x4(box: ApiMath.BoundingBox, transform: ApiMath.Matrix3x4, color: ApiMath.Color, ...options: [depthTest?: boolean, solid?: boolean]): void;
 }
-/** 以 DebugRendererInstance 访问 DebugRenderer 的属性和实例方法。 */
-export type DebugRenderer = DebugRendererInstance;
 /**
  * Decal set，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DecalSetInstance {
+export declare class DecalSet {
     private constructor();
     /** The DecalSet material. */
     get material(): ApiResources.Material;
@@ -5318,14 +5239,12 @@ export declare class DecalSetInstance {
     /** Return DecalSet optimize buffer size. */
     GetOptimizeBufferSize(): boolean;
 }
-/** 以 DecalSetInstance 访问 DecalSet 的属性和实例方法。 */
-export type DecalSet = DecalSetInstance;
 /**
  * Depth of field，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DepthOfFieldInstance {
+export declare class DepthOfField {
     private constructor();
     /** 启用状态。 */
     get enabled(): boolean;
@@ -5400,14 +5319,12 @@ export declare class DepthOfFieldInstance {
     /** 恢复对象的默认属性值。 */
     ResetToDefaults(): void;
 }
-/** 以 DepthOfFieldInstance 访问 DepthOfField 的属性和实例方法。 */
-export type DepthOfField = DepthOfFieldInstance;
 /**
  * Drawable，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DrawableInstance {
+export declare class Drawable {
     private constructor();
     /** The Drawable world bounding box. */
     get worldBoundingBox(): ApiMath.BoundingBox;
@@ -5567,14 +5484,12 @@ export declare class DrawableInstance {
     /** Set multiple instance shader parameters; omitted parameters keep their values and invalid entries are skipped. */
     SetInstanceShaderParameters(values: Readonly<Record<string, InstanceShaderValue>>): void;
 }
-/** 以 DrawableInstance 访问 Drawable 的属性和实例方法。 */
-export type Drawable = DrawableInstance;
 /**
  * Drawable2D，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Drawable2DInstance {
+export declare class Drawable2D {
     private constructor();
     /** The Drawable2D layer. */
     get layer(): number;
@@ -5593,14 +5508,12 @@ export declare class Drawable2DInstance {
     /** Return Drawable2D order in layer. */
     GetOrderInLayer(): number;
 }
-/** 以 Drawable2DInstance 访问 Drawable2D 的属性和实例方法。 */
-export type Drawable2D = Drawable2DInstance;
 /**
  * Dynamic navigation mesh，继承自 NavigationMesh。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DynamicNavigationMeshInstance {
+export declare class DynamicNavigationMesh {
     private constructor();
     /** Whether draw obstacles is enabled for DynamicNavigationMesh. */
     get drawObstacles(): boolean;
@@ -5627,14 +5540,12 @@ export declare class DynamicNavigationMeshInstance {
     /** Return DynamicNavigationMesh maximum obstacles. */
     GetMaxObstacles(): number;
 }
-/** 以 DynamicNavigationMeshInstance 访问 DynamicNavigationMesh 的属性和实例方法。 */
-export type DynamicNavigationMesh = DynamicNavigationMeshInstance;
 /**
  * FFT water surface，继承自 WaterSurface。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FFTWaterSurfaceInstance {
+export declare class FFTWaterSurface {
     private constructor();
     /** Set FFTWaterSurface height. */
     SetHeight(height: number): void;
@@ -5687,14 +5598,12 @@ export declare class FFTWaterSurfaceInstance {
     /** Return FFTWaterSurface displacement. */
     GetDisplacement(worldXZ: ApiMath.Vector2, time: number): ApiMath.Vector3;
 }
-/** 以 FFTWaterSurfaceInstance 访问 FFTWaterSurface 的属性和实例方法。 */
-export type FFTWaterSurface = FFTWaterSurfaceInstance;
 /**
  * Gerstner water surface，继承自 WaterSurface。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class GerstnerWaterSurfaceInstance {
+export declare class GerstnerWaterSurface {
     private constructor();
     /** Set GerstnerWaterSurface height. */
     SetHeight(height: number): void;
@@ -5763,14 +5672,12 @@ export declare class GerstnerWaterSurfaceInstance {
     /** Return GerstnerWaterSurface maximum wave height. */
     GetMaxWaveHeight(): number;
 }
-/** 以 GerstnerWaterSurfaceInstance 访问 GerstnerWaterSurface 的属性和实例方法。 */
-export type GerstnerWaterSurface = GerstnerWaterSurfaceInstance;
 /**
  * Grass field，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class GrassFieldInstance {
+export declare class GrassField {
     private constructor();
     /** The GrassField material. */
     get material(): ApiResources.Material;
@@ -6122,14 +6029,12 @@ export declare class GrassFieldInstance {
     /** Whether this device can render grass (compute shaders and draw-indirect). */
     IsSupported(): boolean;
 }
-/** 以 GrassFieldInstance 访问 GrassField 的属性和实例方法。 */
-export type GrassField = GrassFieldInstance;
 /**
  * IK constraint，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IKConstraintInstance {
+export declare class IKConstraint {
     private constructor();
     /** Return IKConstraint stiffness. */
     GetStiffness(): number;
@@ -6144,14 +6049,12 @@ export declare class IKConstraintInstance {
     /** Set IKConstraint length constraints. */
     SetLengthConstraints(lengthConstraints: ApiMath.Vector2): void;
 }
-/** 以 IKConstraintInstance 访问 IKConstraint 的属性和实例方法。 */
-export type IKConstraint = IKConstraintInstance;
 /**
  * IK effector，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IKEffectorInstance {
+export declare class IKEffector {
     private constructor();
     /** The IKEffector target node. */
     get targetNode(): Node;
@@ -6222,14 +6125,12 @@ export declare class IKEffectorInstance {
     /** Set IKEffector rotation decay. */
     SetRotationDecay(decay: number): void;
 }
-/** 以 IKEffectorInstance 访问 IKEffector 的属性和实例方法。 */
-export type IKEffector = IKEffectorInstance;
 /**
  * IK solver，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IKSolverInstance {
+export declare class IKSolver {
     private constructor();
     /** The IKSolver algorithm. */
     get algorithm(): number;
@@ -6278,14 +6179,12 @@ export declare class IKSolverInstance {
     /** 将当前对象的调试几何图形提交给调试渲染器。 */
     DrawDebugGeometry(depthTest: boolean): void;
 }
-/** 以 IKSolverInstance 访问 IKSolver 的属性和实例方法。 */
-export type IKSolver = IKSolverInstance;
 /**
  * Kawaii physics，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KawaiiPhysicsInstance {
+export declare class KawaiiPhysics {
     private constructor();
     /** The KawaiiPhysics alpha. */
     get alpha(): number;
@@ -6516,18 +6415,16 @@ export declare class KawaiiPhysicsInstance {
     /** Return KawaiiPhysics diagnostic. */
     GetDiagnostic(): string;
     /** 创建使用默认参数的 KawaiiPhysics。 */
-    static new(): KawaiiPhysics;
+    static construct(): KawaiiPhysics;
+    /** 创建使用默认参数的 KawaiiPhysics。 */
+    static create(): KawaiiPhysics;
 }
-/** 以 KawaiiPhysicsInstance 访问 KawaiiPhysics 的属性和实例方法。 */
-export type KawaiiPhysics = KawaiiPhysicsInstance;
-/** 创建使用默认参数的 KawaiiPhysics。 */
-export declare function KawaiiPhysics(): KawaiiPhysics;
 /**
  * Kinematic character controller，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class KinematicCharacterControllerInstance {
+export declare class KinematicCharacterController {
     private constructor();
     /** The KinematicCharacterController collision layer. */
     get collisionLayer(): number;
@@ -6634,22 +6531,20 @@ export declare class KinematicCharacterControllerInstance {
     /** Warp on KinematicCharacterController using position. */
     Warp(position: ApiMath.Vector3): void;
     /** 创建使用默认参数的 KinematicCharacterController。 */
-    static new(): KinematicCharacterController;
+    static construct(): KinematicCharacterController;
     /** Jump on KinematicCharacterController. */
     Jump(...args: []): void;
     /** 使角色沿指定方向或按指定速度起跳。 */
     Jump(...args: [jump: ApiMath.Vector3]): void;
+    /** 创建使用默认参数的 KinematicCharacterController。 */
+    static create(): KinematicCharacterController;
 }
-/** 以 KinematicCharacterControllerInstance 访问 KinematicCharacterController 的属性和实例方法。 */
-export type KinematicCharacterController = KinematicCharacterControllerInstance;
-/** 创建使用默认参数的 KinematicCharacterController。 */
-export declare function KinematicCharacterController(): KinematicCharacterController;
 /**
  * Local fog volume，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LocalFogVolumeInstance {
+export declare class LocalFogVolume {
     private constructor();
     /** The LocalFogVolume albedo. */
     get albedo(): ApiMath.Color;
@@ -6716,24 +6611,20 @@ export declare class LocalFogVolumeInstance {
     /** Return LocalFogVolume maximum draw distance. */
     GetMaxDrawDistance(): number;
 }
-/** 以 LocalFogVolumeInstance 访问 LocalFogVolume 的属性和实例方法。 */
-export type LocalFogVolume = LocalFogVolumeInstance;
 /**
  * Logic component，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LogicComponentInstance {
+export declare class LogicComponent {
     private constructor();
 }
-/** 以 LogicComponentInstance 访问 LogicComponent 的属性和实例方法。 */
-export type LogicComponent = LogicComponentInstance;
 /**
  * Lua script instance，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LuaScriptInstanceInstance {
+export declare class LuaScriptInstance {
     private constructor();
     /** The LuaScriptInstance script object type. */
     get scriptObjectType(): string;
@@ -6754,14 +6645,12 @@ export declare class LuaScriptInstanceInstance {
     /** Return LuaScriptInstance script object type. */
     GetScriptObjectType(): string;
 }
-/** 以 LuaScriptInstanceInstance 访问 LuaScriptInstance 的属性和实例方法。 */
-export type LuaScriptInstance = LuaScriptInstanceInstance;
 /**
  * Merged static model，继承自 StaticModel。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class MergedStaticModelInstance {
+export declare class MergedStaticModel {
     private constructor();
     /** The MergedStaticModel number of sources. */
     get numSources(): number;
@@ -6770,14 +6659,12 @@ export declare class MergedStaticModelInstance {
     /** Return MergedStaticModel source. */
     GetSource(index: number): StaticModel;
 }
-/** 以 MergedStaticModelInstance 访问 MergedStaticModel 的属性和实例方法。 */
-export type MergedStaticModel = MergedStaticModelInstance;
 /**
  * Nav area，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NavAreaInstance {
+export declare class NavArea {
     private constructor();
     /** The NavArea area ID. */
     get areaID(): number;
@@ -6800,14 +6687,12 @@ export declare class NavAreaInstance {
     /** Return NavArea world bounding box. */
     GetWorldBoundingBox(): ApiMath.BoundingBox;
 }
-/** 以 NavAreaInstance 访问 NavArea 的属性和实例方法。 */
-export type NavArea = NavAreaInstance;
 /**
  * Navigable，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NavigableInstance {
+export declare class Navigable {
     private constructor();
     /** 是否递归处理子级。 */
     get recursive(): boolean;
@@ -6818,14 +6703,12 @@ export declare class NavigableInstance {
     /** 判断是否递归处理子级。 */
     IsRecursive(): boolean;
 }
-/** 以 NavigableInstance 访问 Navigable 的属性和实例方法。 */
-export type Navigable = NavigableInstance;
 /**
  * Navigation mesh，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NavigationMeshInstance {
+export declare class NavigationMesh {
     private constructor();
     /** The NavigationMesh tile size. */
     get tileSize(): number;
@@ -7041,14 +6924,12 @@ export declare class NavigationMeshInstance {
     /** 沿射线查询命中的对象。 */
     Raycast(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]): ApiMath.Vector3;
 }
-/** 以 NavigationMeshInstance 访问 NavigationMesh 的属性和实例方法。 */
-export type NavigationMesh = NavigationMeshInstance;
 /**
  * Network priority，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class NetworkPriorityInstance {
+export declare class NetworkPriority {
     private constructor();
     /** The NetworkPriority base priority. */
     get basePriority(): number;
@@ -7085,14 +6966,12 @@ export declare class NetworkPriorityInstance {
     /** Check NetworkPriority update. */
     CheckUpdate(distance: number, accumulator: number): boolean;
 }
-/** 以 NetworkPriorityInstance 访问 NetworkPriority 的属性和实例方法。 */
-export type NetworkPriority = NetworkPriorityInstance;
 /**
  * Obstacle，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ObstacleInstance {
+export declare class Obstacle {
     private constructor();
     /** 半径。 */
     get radius(): number;
@@ -7113,14 +6992,12 @@ export declare class ObstacleInstance {
     /** 返回垂直方向的尺寸。 */
     GetHeight(): number;
 }
-/** 以 ObstacleInstance 访问 Obstacle 的属性和实例方法。 */
-export type Obstacle = ObstacleInstance;
 /**
  * Off mesh connection，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class OffMeshConnectionInstance {
+export declare class OffMeshConnection {
     private constructor();
     /** The OffMeshConnection end point. */
     get endPoint(): Node;
@@ -7163,14 +7040,12 @@ export declare class OffMeshConnectionInstance {
     /** Return OffMeshConnection area ID. */
     GetAreaID(): number;
 }
-/** 以 OffMeshConnectionInstance 访问 OffMeshConnection 的属性和实例方法。 */
-export type OffMeshConnection = OffMeshConnectionInstance;
 /**
  * Paintable，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PaintableInstance {
+export declare class Paintable {
     private constructor();
     /** The Paintable paint resolution. */
     get paintResolution(): number;
@@ -7197,14 +7072,12 @@ export declare class PaintableInstance {
     /** Commit Paintable dirty paint maps. */
     CommitDirtyPaintMaps(): boolean;
 }
-/** 以 PaintableInstance 访问 Paintable 的属性和实例方法。 */
-export type Paintable = PaintableInstance;
 /**
  * Particle emitter，继承自 BillboardSet。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ParticleEmitterInstance {
+export declare class ParticleEmitter {
     private constructor();
     /** The ParticleEmitter effect. */
     get effect(): ApiResources.ParticleEffect;
@@ -7255,14 +7128,12 @@ export declare class ParticleEmitterInstance {
     /** Return ParticleEmitter auto remove mode. */
     GetAutoRemoveMode(): number;
 }
-/** 以 ParticleEmitterInstance 访问 ParticleEmitter 的属性和实例方法。 */
-export type ParticleEmitter = ParticleEmitterInstance;
 /**
  * Particle emitter2D，继承自 Drawable2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ParticleEmitter2DInstance {
+export declare class ParticleEmitter2D {
     private constructor();
     /** The ParticleEmitter2D effect. */
     get effect(): ApiResources.ParticleEffect2D;
@@ -7297,14 +7168,12 @@ export declare class ParticleEmitter2DInstance {
     /** 判断是否正在发射粒子。 */
     IsEmitting(): boolean;
 }
-/** 以 ParticleEmitter2DInstance 访问 ParticleEmitter2D 的属性和实例方法。 */
-export type ParticleEmitter2D = ParticleEmitter2DInstance;
 /**
  * Physics world2D，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PhysicsWorld2DInstance {
+export declare class PhysicsWorld2D {
     private constructor();
     /** 是否参与更新。 */
     get updateEnabled(): boolean;
@@ -7431,28 +7300,24 @@ export declare class PhysicsWorld2DInstance {
     /** Return PhysicsWorld2D rigid body by screen X. */
     GetRigidBodyByScreenX(screenX: number, screenY: number, ...options: [collisionMask?: number]): RigidBody2D;
 }
-/** 以 PhysicsWorld2DInstance 访问 PhysicsWorld2D 的属性和实例方法。 */
-export type PhysicsWorld2D = PhysicsWorld2DInstance;
 /**
  * Plane water surface，继承自 WaterSurface。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PlaneWaterSurfaceInstance {
+export declare class PlaneWaterSurface {
     private constructor();
     /** Set PlaneWaterSurface height. */
     SetHeight(height: number): void;
     /** 返回垂直方向的尺寸。 */
     GetHeight(): number;
 }
-/** 以 PlaneWaterSurfaceInstance 访问 PlaneWaterSurface 的属性和实例方法。 */
-export type PlaneWaterSurface = PlaneWaterSurfaceInstance;
 /**
  * Prefab reference，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PrefabReferenceInstance {
+export declare class PrefabReference {
     private constructor();
     /** Loaded prefab resource; change the reference with SetPrefab. */
     get prefab(): ApiResources.PrefabResource;
@@ -7475,14 +7340,12 @@ export declare class PrefabReferenceInstance {
     /** Make the instance persistent and remove this component. Nested prefab references remain linked. */
     Inline(): void;
 }
-/** 以 PrefabReferenceInstance 访问 PrefabReference 的属性和实例方法。 */
-export type PrefabReference = PrefabReferenceInstance;
 /**
  * Procedural sky，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ProceduralSkyInstance {
+export declare class ProceduralSky {
     private constructor();
     /** The ProceduralSky sky top color. */
     get skyTopColor(): ApiMath.Color;
@@ -7645,14 +7508,12 @@ export declare class ProceduralSkyInstance {
     /** Built-in sky material; tweak other uniforms here only if you know the shader. */
     GetMaterial(): ApiResources.Material;
 }
-/** 以 ProceduralSkyInstance 访问 ProceduralSky 的属性和实例方法。 */
-export type ProceduralSky = ProceduralSkyInstance;
 /**
  * Raycast vehicle，继承自 LogicComponent。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RaycastVehicleInstance {
+export declare class RaycastVehicle {
     private constructor();
     /** The RaycastVehicle RIGHT UP FORWARD. */
     get RIGHT_UP_FORWARD(): ApiMath.IntVector3;
@@ -7767,22 +7628,20 @@ export declare class RaycastVehicleInstance {
     /** Return RaycastVehicle coordinate system. */
     GetCoordinateSystem(): ApiMath.IntVector3;
     /** 创建使用默认参数的 RaycastVehicle。 */
-    static new(): RaycastVehicle;
+    static construct(): RaycastVehicle;
     /** Set RaycastVehicle coordinate system. */
     SetCoordinateSystem(...args: []): void;
     /** Set RaycastVehicle coordinate system. */
     SetCoordinateSystem(...args: [coordinateSystem: ApiMath.IntVector3]): void;
+    /** 创建使用默认参数的 RaycastVehicle。 */
+    static create(): RaycastVehicle;
 }
-/** 以 RaycastVehicleInstance 访问 RaycastVehicle 的属性和实例方法。 */
-export type RaycastVehicle = RaycastVehicleInstance;
-/** 创建使用默认参数的 RaycastVehicle。 */
-export declare function RaycastVehicle(): RaycastVehicle;
 /**
  * Renderer2D，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Renderer2DInstance {
+export declare class Renderer2D {
     private constructor();
     /** Add Renderer2D drawable. */
     AddDrawable(drawable: Drawable2D): void;
@@ -7791,14 +7650,12 @@ export declare class Renderer2DInstance {
     /** 返回指定的渲染材质。 */
     GetMaterial(texture: ApiResources.Texture2D, blendMode: number): ApiResources.Material;
 }
-/** 以 Renderer2DInstance 访问 Renderer2D 的属性和实例方法。 */
-export type Renderer2D = Renderer2DInstance;
 /**
  * Ribbon trail，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RibbonTrailInstance {
+export declare class RibbonTrail {
     private constructor();
     /** The RibbonTrail material. */
     get material(): ApiResources.Material;
@@ -7923,14 +7780,12 @@ export declare class RibbonTrailInstance {
     /** Return RibbonTrail animation lod bias. */
     GetAnimationLodBias(): number;
 }
-/** 以 RibbonTrailInstance 访问 RibbonTrail 的属性和实例方法。 */
-export type RibbonTrail = RibbonTrailInstance;
 /**
  * Rigid body2D，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RigidBody2DInstance {
+export declare class RigidBody2D {
     private constructor();
     /** The RigidBody2D body type. */
     get bodyType(): number;
@@ -8057,28 +7912,24 @@ export declare class RigidBody2DInstance {
     /** 读取当前的角速度。 */
     GetAngularVelocity(): number;
 }
-/** 以 RigidBody2DInstance 访问 RigidBody2D 的属性和实例方法。 */
-export type RigidBody2D = RigidBody2DInstance;
 /**
  * Skin texture buffer，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SkinTextureBufferInstance {
+export declare class SkinTextureBuffer {
     private constructor();
     /** The SkinTextureBuffer skin texture. */
     get skinTexture(): ApiResources.Texture2D;
     /** Return SkinTextureBuffer skin texture. */
     GetSkinTexture(): ApiResources.Texture2D;
 }
-/** 以 SkinTextureBufferInstance 访问 SkinTextureBuffer 的属性和实例方法。 */
-export type SkinTextureBuffer = SkinTextureBufferInstance;
 /**
  * Sky atmosphere，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SkyAtmosphereInstance {
+export declare class SkyAtmosphere {
     private constructor();
     /** Whether render sky is enabled for SkyAtmosphere. */
     get renderSky(): boolean;
@@ -8305,14 +8156,12 @@ export declare class SkyAtmosphereInstance {
     /** Return the nonzero parameter revision. */
     GetParameterRevision(): number;
 }
-/** 以 SkyAtmosphereInstance 访问 SkyAtmosphere 的属性和实例方法。 */
-export type SkyAtmosphere = SkyAtmosphereInstance;
 /**
  * Sky light capture，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SkyLightCaptureInstance {
+export declare class SkyLightCapture {
     private constructor();
     /** Whether include clouds is enabled for SkyLightCapture. */
     get includeClouds(): boolean;
@@ -8442,34 +8291,28 @@ export declare class SkyLightCaptureInstance {
     /** 判断是否受当前运行时支持。 */
     IsSupported(): boolean;
 }
-/** 以 SkyLightCaptureInstance 访问 SkyLightCapture 的属性和实例方法。 */
-export type SkyLightCapture = SkyLightCaptureInstance;
 /**
  * Skybox，继承自 StaticModel。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SkyboxInstance {
+export declare class Skybox {
     private constructor();
 }
-/** 以 SkyboxInstance 访问 Skybox 的属性和实例方法。 */
-export type Skybox = SkyboxInstance;
 /**
  * Sound listener，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SoundListenerInstance {
+export declare class SoundListener {
     private constructor();
 }
-/** 以 SoundListenerInstance 访问 SoundListener 的属性和实例方法。 */
-export type SoundListener = SoundListenerInstance;
 /**
  * Sound source3D，继承自 SoundSource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SoundSource3DInstance {
+export declare class SoundSource3D {
     private constructor();
     /** Near distance in world units. */
     get nearDistance(): number;
@@ -8547,14 +8390,12 @@ export declare class SoundSource3DInstance {
     /** Return the panning model. */
     GetPanningModel(): number;
 }
-/** 以 SoundSource3DInstance 访问 SoundSource3D 的属性和实例方法。 */
-export type SoundSource3D = SoundSource3DInstance;
 /**
  * Spline path，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SplinePathInstance {
+export declare class SplinePath {
     private constructor();
     /** The SplinePath interpolation mode. */
     get interpolationMode(): number;
@@ -8599,14 +8440,12 @@ export declare class SplinePathInstance {
     /** Check whether SplinePath is finished. */
     IsFinished(): boolean;
 }
-/** 以 SplinePathInstance 访问 SplinePath 的属性和实例方法。 */
-export type SplinePath = SplinePathInstance;
 /**
  * Static model group，继承自 StaticModel。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class StaticModelGroupInstance {
+export declare class StaticModelGroup {
     private constructor();
     /** The StaticModelGroup number of instance nodes. */
     get numInstanceNodes(): number;
@@ -8621,14 +8460,12 @@ export declare class StaticModelGroupInstance {
     /** Return StaticModelGroup instance node. */
     GetInstanceNode(index: number): Node;
 }
-/** 以 StaticModelGroupInstance 访问 StaticModelGroup 的属性和实例方法。 */
-export type StaticModelGroup = StaticModelGroupInstance;
 /**
  * Static model merger，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class StaticModelMergerInstance {
+export declare class StaticModelMerger {
     private constructor();
     /** The StaticModelMerger cell size. */
     get cellSize(): number;
@@ -8677,14 +8514,12 @@ export declare class StaticModelMergerInstance {
     /** Return StaticModelMerger merged drawable. */
     GetMergedDrawable(index: number): MergedStaticModel;
 }
-/** 以 StaticModelMergerInstance 访问 StaticModelMerger 的属性和实例方法。 */
-export type StaticModelMerger = StaticModelMergerInstance;
 /**
  * Static sprite2D，继承自 Drawable2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class StaticSprite2DInstance {
+export declare class StaticSprite2D {
     private constructor();
     /** The StaticSprite2D sprite. */
     get sprite(): ApiResources.Sprite2D;
@@ -8801,14 +8636,12 @@ export declare class StaticSprite2DInstance {
     /** Return StaticSprite2D custom material. */
     GetCustomMaterial(): ApiResources.Material;
 }
-/** 以 StaticSprite2DInstance 访问 StaticSprite2D 的属性和实例方法。 */
-export type StaticSprite2D = StaticSprite2DInstance;
 /**
  * Stretchable sprite2D，继承自 StaticSprite2D。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class StretchableSprite2DInstance {
+export declare class StretchableSprite2D {
     private constructor();
     /** The StretchableSprite2D border. */
     get border(): ApiMath.IntRect;
@@ -8819,14 +8652,12 @@ export declare class StretchableSprite2DInstance {
     /** Return StretchableSprite2D border. */
     GetBorder(): ApiMath.IntRect;
 }
-/** 以 StretchableSprite2DInstance 访问 StretchableSprite2D 的属性和实例方法。 */
-export type StretchableSprite2D = StretchableSprite2DInstance;
 /**
  * Terrain，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TerrainInstance {
+export declare class Terrain {
     private constructor();
     /** The Terrain patch size. */
     get patchSize(): number;
@@ -9035,16 +8866,14 @@ export declare class TerrainInstance {
     /** 判断是否接受遮挡剔除。 */
     IsOccludee(): boolean;
     /** Return Terrain patch XY. */
-    GetPatchXY(x: number, z: number): TerrainPatchInstance;
+    GetPatchXY(x: number, z: number): TerrainPatch;
 }
-/** 以 TerrainInstance 访问 Terrain 的属性和实例方法。 */
-export type Terrain = TerrainInstance;
 /**
  * Terrain patch，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TerrainPatchInstance {
+export declare class TerrainPatch {
     private constructor();
     /** The TerrainPatch geometry. */
     get geometry(): ApiResources.Geometry;
@@ -9111,14 +8940,12 @@ export declare class TerrainPatchInstance {
     /** Return TerrainPatch lod level. */
     GetLodLevel(): number;
 }
-/** 以 TerrainPatchInstance 访问 TerrainPatch 的属性和实例方法。 */
-export type TerrainPatch = TerrainPatchInstance;
 /**
  * Text3D，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Text3DInstance {
+export declare class Text3D {
     private constructor();
     /** The Text3D font. */
     get font(): ApiResources.Font;
@@ -9303,22 +9130,20 @@ export declare class Text3DInstance {
     /** Return Text3D face camera mode. */
     GetFaceCameraMode(): number;
     /** 创建使用默认参数的 Text3D。 */
-    static new(): Text3D;
+    static construct(): Text3D;
     /** Set Text3D color by corner and color. */
     SetColorByCornerAndColor(corner: number, color: ApiMath.Color): void;
     /** Set Text3D font by font. */
     SetFontByFont(font: ApiResources.Font, ...options: [size?: number]): boolean;
+    /** 创建使用默认参数的 Text3D。 */
+    static create(): Text3D;
 }
-/** 以 Text3DInstance 访问 Text3D 的属性和实例方法。 */
-export type Text3D = Text3DInstance;
-/** 创建使用默认参数的 Text3D。 */
-export declare function Text3D(): Text3D;
 /**
  * Tile map2D，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TileMap2DInstance {
+export declare class TileMap2D {
     private constructor();
     /** The TileMap2D tmx file. */
     get tmxFile(): ApiResources.TmxFile2D;
@@ -9348,14 +9173,12 @@ export declare class TileMap2DInstance {
      */
     PositionToTileIndex(position: ApiMath.Vector2): [boolean, number, number];
 }
-/** 以 TileMap2DInstance 访问 TileMap2D 的属性和实例方法。 */
-export type TileMap2D = TileMap2DInstance;
 /**
  * Tile map layer2D，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class TileMapLayer2DInstance {
+export declare class TileMapLayer2D {
     private constructor();
     /** The TileMapLayer2D draw order. */
     get drawOrder(): number;
@@ -9406,14 +9229,12 @@ export declare class TileMapLayer2DInstance {
     /** Return TileMapLayer2D image node. */
     GetImageNode(): Node;
 }
-/** 以 TileMapLayer2DInstance 访问 TileMapLayer2D 的属性和实例方法。 */
-export type TileMapLayer2D = TileMapLayer2DInstance;
 /**
  * UI component，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class UIComponentInstance {
+export declare class UIComponent {
     private constructor();
     /** The UIComponent root. */
     get root(): UIElement;
@@ -9428,18 +9249,16 @@ export declare class UIComponentInstance {
     /** 读取绑定的纹理资源。 */
     GetTexture(): ApiResources.Texture2D;
     /** 创建使用默认参数的 UIComponent。 */
-    static new(): UIComponent;
+    static construct(): UIComponent;
+    /** 创建使用默认参数的 UIComponent。 */
+    static create(): UIComponent;
 }
-/** 以 UIComponentInstance 访问 UIComponent 的属性和实例方法。 */
-export type UIComponent = UIComponentInstance;
-/** 创建使用默认参数的 UIComponent。 */
-export declare function UIComponent(): UIComponent;
 /**
  * Volumetric cloud，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VolumetricCloudInstance {
+export declare class VolumetricCloud {
     private constructor();
     /** The VolumetricCloud layer bottom altitude. */
     get layerBottomAltitude(): number;
@@ -9781,14 +9600,12 @@ export declare class VolumetricCloudInstance {
      */
     GetMaterial(): ApiResources.Material;
 }
-/** 以 VolumetricCloudInstance 访问 VolumetricCloud 的属性和实例方法。 */
-export type VolumetricCloud = VolumetricCloudInstance;
 /**
  * Voxel assembly，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelAssemblyInstance {
+export declare class VoxelAssembly {
     private constructor();
     /** The VoxelAssembly volume count. */
     get volumeCount(): number;
@@ -9916,14 +9733,12 @@ export declare class VoxelAssemblyInstance {
     /** Apply impulse in newton-seconds. */
     ApplyImpulseByVector3(impulse: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void;
 }
-/** 以 VoxelAssemblyInstance 访问 VoxelAssembly 的属性和实例方法。 */
-export type VoxelAssembly = VoxelAssemblyInstance;
 /**
  * Voxel character controller，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelCharacterControllerInstance {
+export declare class VoxelCharacterController {
     private constructor();
     /** Character collision category bits; default 1. With mask 0xffffffff, defaults bypass volume layer/mask checks. */
     get collisionLayer(): number;
@@ -10109,14 +9924,12 @@ export declare class VoxelCharacterControllerInstance {
     /** Queue a jump for the next world update. Repeated requests keep the strongest one. */
     JumpBySpeed(speed: number): void;
 }
-/** 以 VoxelCharacterControllerInstance 访问 VoxelCharacterController 的属性和实例方法。 */
-export type VoxelCharacterController = VoxelCharacterControllerInstance;
 /**
  * Voxel constraint，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelConstraintInstance {
+export declare class VoxelConstraint {
     private constructor();
     /** The VoxelConstraint constraint type. */
     get constraintType(): number;
@@ -10329,14 +10142,12 @@ export declare class VoxelConstraintInstance {
      */
     GetReactionTorque(): ApiMath.Vector3;
 }
-/** 以 VoxelConstraintInstance 访问 VoxelConstraint 的属性和实例方法。 */
-export type VoxelConstraint = VoxelConstraintInstance;
 /**
  * Voxel physics world，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelPhysicsWorldInstance {
+export declare class VoxelPhysicsWorld {
     private constructor();
     /** Whether dda rendering is enabled for VoxelPhysicsWorld. */
     get ddaRenderingEnabled(): boolean;
@@ -11031,14 +10842,12 @@ export declare class VoxelPhysicsWorldInstance {
     /** Raycast grid single on VoxelPhysicsWorld using ray, maxDistance, layerMask, ignoreVolume. */
     RaycastGridSingle(...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume]): VoxelRaycastResult;
 }
-/** 以 VoxelPhysicsWorldInstance 访问 VoxelPhysicsWorld 的属性和实例方法。 */
-export type VoxelPhysicsWorld = VoxelPhysicsWorldInstance;
 /**
  * Voxel rolling contact，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelRollingContactInstance {
+export declare class VoxelRollingContact {
     private constructor();
     /** The VoxelRollingContact volume. */
     get volume(): VoxelVolume;
@@ -11145,14 +10954,12 @@ export declare class VoxelRollingContactInstance {
     /** Return VoxelRollingContact support normal dot. */
     GetSupportNormalDot(): number;
 }
-/** 以 VoxelRollingContactInstance 访问 VoxelRollingContact 的属性和实例方法。 */
-export type VoxelRollingContact = VoxelRollingContactInstance;
 /**
  * Voxel vehicle，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelVehicleInstance {
+export declare class VoxelVehicle {
     private constructor();
     /** The VoxelVehicle maximum drive force. */
     get maxDriveForce(): number;
@@ -11271,14 +11078,12 @@ export declare class VoxelVehicleInstance {
     /** Last solver-step steer angle in degrees for this wheel (0 if skid-steering). */
     GetWheelSteerAngle(index: number): number;
 }
-/** 以 VoxelVehicleInstance 访问 VoxelVehicle 的属性和实例方法。 */
-export type VoxelVehicle = VoxelVehicleInstance;
 /**
  * Voxel volume，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelVolumeInstance {
+export declare class VoxelVolume {
     private constructor();
     /** The VoxelVolume client body mode. */
     get clientBodyMode(): number;
@@ -11783,14 +11588,12 @@ export declare class VoxelVolumeInstance {
         localRotation: ApiMath.Quaternion
     ]): void;
 }
-/** 以 VoxelVolumeInstance 访问 VoxelVolume 的属性和实例方法。 */
-export type VoxelVolume = VoxelVolumeInstance;
 /**
  * Water body，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WaterBodyInstance {
+export declare class WaterBody {
     private constructor();
     /** Set WaterBody bounds. */
     SetBounds(minimum: ApiMath.Vector3, maximum: ApiMath.Vector3): void;
@@ -11859,26 +11662,22 @@ export declare class WaterBodyInstance {
     /** Return WaterBody ground height. */
     GetGroundHeight(worldPosition: ApiMath.Vector3, height: number): boolean;
 }
-/** 以 WaterBodyInstance 访问 WaterBody 的属性和实例方法。 */
-export type WaterBody = WaterBodyInstance;
 /**
  * Water surface，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WaterSurfaceInstance {
+export declare class WaterSurface {
     private constructor();
     /** Sample WaterSurface surface. */
     SampleSurface(worldPosition: ApiMath.Vector3, time: number): ApiResources.WaterSurfaceSample;
 }
-/** 以 WaterSurfaceInstance 访问 WaterSurface 的属性和实例方法。 */
-export type WaterSurface = WaterSurfaceInstance;
 /**
  * Water world，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WaterWorldInstance {
+export declare class WaterWorld {
     private constructor();
     /** Return WaterWorld time. */
     GetTime(): number;
@@ -11887,14 +11686,12 @@ export declare class WaterWorldInstance {
     /** Sample WaterWorld surfaces. */
     SampleSurfaces(positions: ReadonlyArray<ApiMath.Vector3>, time: number): ReadonlyArray<ApiResources.WaterSurfaceSample>;
 }
-/** 以 WaterWorldInstance 访问 WaterWorld 的属性和实例方法。 */
-export type WaterWorld = WaterWorldInstance;
 /**
  * World partition cell，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WorldPartitionCellInstance {
+export declare class WorldPartitionCell {
     private constructor();
     /** The WorldPartitionCell pending count. */
     get pendingCount(): number;
@@ -11911,14 +11708,12 @@ export declare class WorldPartitionCellInstance {
     /** Find WorldPartitionCell in parents. */
     FindInParents(node: Node): WorldPartitionCell;
 }
-/** 以 WorldPartitionCellInstance 访问 WorldPartitionCell 的属性和实例方法。 */
-export type WorldPartitionCell = WorldPartitionCellInstance;
 /**
  * World partition component，继承自 Component。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WorldPartitionComponentInstance {
+export declare class WorldPartitionComponent {
     private constructor();
     /** The WorldPartitionComponent number of grid levels. */
     get numGridLevels(): number;
@@ -11969,14 +11764,12 @@ export declare class WorldPartitionComponentInstance {
     /** Return WorldPartitionComponent activated cells in range. */
     GetActivatedCellsInRange(): number;
 }
-/** 以 WorldPartitionComponentInstance 访问 WorldPartitionComponent 的属性和实例方法。 */
-export type WorldPartitionComponent = WorldPartitionComponentInstance;
 /**
  * Zone，继承自 Drawable。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ZoneInstance {
+export declare class Zone {
     private constructor();
     /** The Zone bounding box. */
     get boundingBox(): ApiMath.BoundingBox;
@@ -13012,14 +12805,12 @@ export declare class ZoneInstance {
     /** 判断几何对象相对于 Zone 的空间关系，返回相交分类。 */
     IsInside(point: ApiMath.Vector3): boolean;
 }
-/** 以 ZoneInstance 访问 Zone 的属性和实例方法。 */
-export type Zone = ZoneInstance;
 /**
  * Animation state scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class AnimationStateInstance {
+export declare class AnimationState {
     private constructor();
     /** The AnimationState animation. */
     get animation(): ApiResources.Animation;
@@ -13095,11 +12886,11 @@ export declare class AnimationStateInstance {
     /** Return AnimationState blend mode. */
     GetBlendMode(): number;
     /** 用 model、animation 创建 AnimationState。 */
-    static new(...args: [model: AnimatedModel, animation: ApiResources.Animation]): AnimationState;
+    static construct(...args: [model: AnimatedModel, animation: ApiResources.Animation]): AnimationState;
     /** 用 node、animation 创建 AnimationState。 */
-    static new(...args: [node: Node, animation: ApiResources.Animation]): AnimationState;
+    static construct(...args: [node: Node, animation: ApiResources.Animation]): AnimationState;
     /** 创建使用默认参数的 AnimationState。 */
-    static new(...args: []): AnimationState;
+    static construct(...args: []): AnimationState;
     /** Set AnimationState bone weight by hash. */
     SetBoneWeightByHash(nameHash: ApiMath.StringHash, weight: number, ...options: [recursive?: boolean]): void;
     /** Set AnimationState bone weight by index. */
@@ -13110,21 +12901,19 @@ export declare class AnimationStateInstance {
     GetBoneWeightByIndex(index: number): number;
     /** Return AnimationState track index by hash. */
     GetTrackIndexByHash(nameHash: ApiMath.StringHash): number;
+    /** 用 model、animation 创建 AnimationState。 */
+    static create(...args: [model: AnimatedModel, animation: ApiResources.Animation]): AnimationState;
+    /** 用 node、animation 创建 AnimationState。 */
+    static create(...args: [node: Node, animation: ApiResources.Animation]): AnimationState;
+    /** 创建使用默认参数的 AnimationState。 */
+    static create(...args: []): AnimationState;
 }
-/** 以 AnimationStateInstance 访问 AnimationState 的属性和实例方法。 */
-export type AnimationState = AnimationStateInstance;
-/** 用 model、animation 创建 AnimationState。 */
-export declare function AnimationState(...args: [model: AnimatedModel, animation: ApiResources.Animation]): AnimationState;
-/** 用 node、animation 创建 AnimationState。 */
-export declare function AnimationState(...args: [node: Node, animation: ApiResources.Animation]): AnimationState;
-/** 创建使用默认参数的 AnimationState。 */
-export declare function AnimationState(...args: []): AnimationState;
 /**
  * Physics raycast result scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PhysicsRaycastResultInstance {
+export declare class PhysicsRaycastResult {
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector3;
@@ -13137,18 +12926,16 @@ export declare class PhysicsRaycastResultInstance {
     /** The PhysicsRaycastResult body. */
     get body(): RigidBody;
     /** 创建使用默认参数的 PhysicsRaycastResult。 */
-    static new(): PhysicsRaycastResult;
+    static construct(): PhysicsRaycastResult;
+    /** 创建使用默认参数的 PhysicsRaycastResult。 */
+    static create(): PhysicsRaycastResult;
 }
-/** 以 PhysicsRaycastResultInstance 访问 PhysicsRaycastResult 的属性和实例方法。 */
-export type PhysicsRaycastResult = PhysicsRaycastResultInstance;
-/** 创建使用默认参数的 PhysicsRaycastResult。 */
-export declare function PhysicsRaycastResult(): PhysicsRaycastResult;
 /**
  * Physics raycast result2D scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PhysicsRaycastResult2DInstance {
+export declare class PhysicsRaycastResult2D {
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector2;
@@ -13159,18 +12946,16 @@ export declare class PhysicsRaycastResult2DInstance {
     /** The PhysicsRaycastResult2D body. */
     get body(): RigidBody2D;
     /** 创建使用默认参数的 PhysicsRaycastResult2D。 */
-    static new(): PhysicsRaycastResult2D;
+    static construct(): PhysicsRaycastResult2D;
+    /** 创建使用默认参数的 PhysicsRaycastResult2D。 */
+    static create(): PhysicsRaycastResult2D;
 }
-/** 以 PhysicsRaycastResult2DInstance 访问 PhysicsRaycastResult2D 的属性和实例方法。 */
-export type PhysicsRaycastResult2D = PhysicsRaycastResult2DInstance;
-/** 创建使用默认参数的 PhysicsRaycastResult2D。 */
-export declare function PhysicsRaycastResult2D(): PhysicsRaycastResult2D;
 /**
  * Ray query result scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RayQueryResultInstance {
+export declare class RayQueryResult {
     private constructor();
     /** 当前位置。 */
     get position(): ApiMath.Vector3;
@@ -13187,36 +12972,32 @@ export declare class RayQueryResultInstance {
     /** The RayQueryResult sub object. */
     get subObject(): number;
     /** 创建使用默认参数的 RayQueryResult。 */
-    static new(): RayQueryResult;
+    static construct(): RayQueryResult;
+    /** 创建使用默认参数的 RayQueryResult。 */
+    static create(): RayQueryResult;
 }
-/** 以 RayQueryResultInstance 访问 RayQueryResult 的属性和实例方法。 */
-export type RayQueryResult = RayQueryResultInstance;
-/** 创建使用默认参数的 RayQueryResult。 */
-export declare function RayQueryResult(): RayQueryResult;
 /**
  * Octree query result scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class OctreeQueryResultInstance {
+export declare class OctreeQueryResult {
     private constructor();
     /** The OctreeQueryResult drawable. */
     get drawable(): Drawable;
     /** 所属的场景节点。 */
     get node(): Node;
     /** 创建使用默认参数的 OctreeQueryResult。 */
-    static new(): OctreeQueryResult;
+    static construct(): OctreeQueryResult;
+    /** 创建使用默认参数的 OctreeQueryResult。 */
+    static create(): OctreeQueryResult;
 }
-/** 以 OctreeQueryResultInstance 访问 OctreeQueryResult 的属性和实例方法。 */
-export type OctreeQueryResult = OctreeQueryResultInstance;
-/** 创建使用默认参数的 OctreeQueryResult。 */
-export declare function OctreeQueryResult(): OctreeQueryResult;
 /**
  * Paint brush scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PaintBrushInstance {
+export declare class PaintBrush {
     private constructor();
     /** The PaintBrush radius UV. */
     get radiusUV(): number;
@@ -13239,18 +13020,16 @@ export declare class PaintBrushInstance {
     /** The PaintBrush blend mode. */
     get blendMode(): number;
     /** 创建使用默认参数的 PaintBrush。 */
-    static new(): PaintBrush;
+    static construct(): PaintBrush;
+    /** 创建使用默认参数的 PaintBrush。 */
+    static create(): PaintBrush;
 }
-/** 以 PaintBrushInstance 访问 PaintBrush 的属性和实例方法。 */
-export type PaintBrush = PaintBrushInstance;
-/** 创建使用默认参数的 PaintBrush。 */
-export declare function PaintBrush(): PaintBrush;
 /**
  * Paint raycast hit scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PaintRaycastHitInstance {
+export declare class PaintRaycastHit {
     private constructor();
     /** 是否命中目标。 */
     get hit(): boolean;
@@ -13271,18 +13050,16 @@ export declare class PaintRaycastHitInstance {
     /** The PaintRaycastHit paint surface index. */
     get paintSurfaceIndex(): number;
     /** 创建使用默认参数的 PaintRaycastHit。 */
-    static new(): PaintRaycastHit;
+    static construct(): PaintRaycastHit;
+    /** 创建使用默认参数的 PaintRaycastHit。 */
+    static create(): PaintRaycastHit;
 }
-/** 以 PaintRaycastHitInstance 访问 PaintRaycastHit 的属性和实例方法。 */
-export type PaintRaycastHit = PaintRaycastHitInstance;
-/** 创建使用默认参数的 PaintRaycastHit。 */
-export declare function PaintRaycastHit(): PaintRaycastHit;
 /**
  * Voxel raycast result scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelRaycastResultInstance {
+export declare class VoxelRaycastResult {
     private constructor();
     /** 是否命中目标。 */
     get hit(): boolean;
@@ -13305,18 +13082,16 @@ export declare class VoxelRaycastResultInstance {
     /** The VoxelRaycastResult volume id. */
     get volumeId(): number;
     /** 创建使用默认参数的 VoxelRaycastResult。 */
-    static new(): VoxelRaycastResult;
+    static construct(): VoxelRaycastResult;
+    /** 创建使用默认参数的 VoxelRaycastResult。 */
+    static create(): VoxelRaycastResult;
 }
-/** 以 VoxelRaycastResultInstance 访问 VoxelRaycastResult 的属性和实例方法。 */
-export type VoxelRaycastResult = VoxelRaycastResultInstance;
-/** 创建使用默认参数的 VoxelRaycastResult。 */
-export declare function VoxelRaycastResult(): VoxelRaycastResult;
 /**
  * Voxel member stress scene object.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VoxelMemberStressInstance {
+export declare class VoxelMemberStress {
     private constructor();
     /** The VoxelMemberStress force. */
     get force(): ApiMath.Vector3;
@@ -13329,23 +13104,10 @@ export declare class VoxelMemberStressInstance {
     /** The VoxelMemberStress break factor. */
     get breakFactor(): number;
     /** 创建使用默认参数的 VoxelMemberStress。 */
-    static new(): VoxelMemberStress;
+    static construct(): VoxelMemberStress;
+    /** 创建使用默认参数的 VoxelMemberStress。 */
+    static create(): VoxelMemberStress;
 }
-/** 以 VoxelMemberStressInstance 访问 VoxelMemberStress 的属性和实例方法。 */
-export type VoxelMemberStress = VoxelMemberStressInstance;
-/** 创建使用默认参数的 VoxelMemberStress。 */
-export declare function VoxelMemberStress(): VoxelMemberStress;
-/**
- * 在场景中按世界坐标创建粒子实例（UE UGameplayStatics::SpawnEmitterAtLocation）。
- * @param template - 由 cache:GetResource("CascadeParticleSystem", ref) 加载
- * @param options - autoDestroy — 播放完成后移除实例节点，默认 true；池化生成时忽略；poolMethod — 对象池方式，默认 CASCADE_POOL_NONE；CASCADE_POOL_AUTO_RELEASE 播放完成后自动归还，CASCADE_POOL_MANUAL_RELEASE 由 ReleaseToPool 归还；autoActivate — 创建后立即播放，默认 true
- */
-export declare function SpawnEmitterAtLocation(scene: SceneInstance, template: ApiResources.CascadeParticleSystemResource, location: ApiMath.Vector3Instance, rotation: ApiMath.QuaternionInstance, scale: ApiMath.Vector3Instance, ...options: [autoDestroy?: boolean, poolMethod?: number, autoActivate?: boolean]): Option<CascadeParticleSystemInstance>;
-/**
- * 在父节点下按局部坐标创建粒子实例，跟随父节点移动（UE UGameplayStatics::SpawnEmitterAttached）。
- * @param options - autoDestroy — 播放完成后移除实例节点，默认 true；池化生成时忽略；poolMethod — 对象池方式，默认 CASCADE_POOL_NONE；池化生成要求父节点属于场景；autoActivate — 创建后立即播放，默认 true
- */
-export declare function SpawnEmitterAttached(template: ApiResources.CascadeParticleSystemResource, parent: NodeInstance, location: ApiMath.Vector3Instance, rotation: ApiMath.QuaternionInstance, scale: ApiMath.Vector3Instance, ...options: [autoDestroy?: boolean, poolMethod?: number, autoActivate?: boolean]): Option<CascadeParticleSystemInstance>;
 /**
  * Instance shader value scene object.
  * @need implementation: impl-sdk-option-boundary
@@ -13358,16 +13120,16 @@ export declare class InstanceShaderValue {
     /** 用 boolean 值构造着色器参数。 */
     static boolean(value: boolean): InstanceShaderValue;
     /** 用 Vector2 值构造着色器参数。 */
-    static Vector2(value: ApiMath.Vector2Instance): InstanceShaderValue;
+    static Vector2(value: ApiMath.Vector2): InstanceShaderValue;
     /** 用 Vector3 值构造着色器参数。 */
-    static Vector3(value: ApiMath.Vector3Instance): InstanceShaderValue;
+    static Vector3(value: ApiMath.Vector3): InstanceShaderValue;
     /** 用 Vector4 值构造着色器参数。 */
-    static Vector4(value: ApiMath.Vector4Instance): InstanceShaderValue;
+    static Vector4(value: ApiMath.Vector4): InstanceShaderValue;
     /** 用 Color 值构造着色器参数。 */
-    static Color(value: ApiMath.ColorInstance): InstanceShaderValue;
+    static Color(value: ApiMath.Color): InstanceShaderValue;
     /** 用 IntVector2 值构造着色器参数。 */
-    static IntVector2(value: ApiMath.IntVector2Instance): InstanceShaderValue;
+    static IntVector2(value: ApiMath.IntVector2): InstanceShaderValue;
     /** 用 IntVector3 值构造着色器参数。 */
-    static IntVector3(value: ApiMath.IntVector3Instance): InstanceShaderValue;
+    static IntVector3(value: ApiMath.IntVector3): InstanceShaderValue;
 }
 export {};

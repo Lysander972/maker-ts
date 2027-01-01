@@ -40,4 +40,4 @@ interface MakerScrollViewProps
   readonly scrollSnapType?: 'y mandatory' | 'y proximity' | 'x mandatory' | 'x proximity'
 }
 /** 在 TSX 布局中声明 ScrollView 控件。 */
-declare function ScrollView(props: MakerScrollViewProps): MakerUiPage
+declare class ScrollView extends MakerWidgetComponent<MakerScrollViewProps> {}

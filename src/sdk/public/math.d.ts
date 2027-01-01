@@ -3,7 +3,7 @@
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Vector2Instance {
+export declare class Vector2 {
     private readonly handle;
     private constructor();
     /** X 轴分量。 */
@@ -59,26 +59,26 @@ export declare class Vector2Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Vector2 创建副本。 */
-    static new(...args: [vector: Vector2]): Vector2;
+    static construct(...args: [vector: Vector2]): Vector2;
     /** 用 x、y 创建 Vector2。 */
-    static new(...args: [x: number, y: number]): Vector2;
+    static construct(...args: [x: number, y: number]): Vector2;
     /** 创建二维零向量。 */
-    static new(...args: []): Vector2;
+    static construct(...args: []): Vector2;
+    /** 从已有的 Vector2 创建副本。 */
+    static create(...args: [vector: Vector2]): Vector2;
+    /** 用 x、y 创建 Vector2。 */
+    static create(...args: [x: number, y: number]): Vector2;
+    /** 创建二维零向量。 */
+    static create(...args: []): Vector2;
+    /** Convert to vector2. */
+    static parse(source: string): Vector2;
 }
-/** 二维向量。读取节点属性得到副本，修改分量后需整体写回。 */
-export type Vector2 = Vector2Instance;
-/** 从已有的 Vector2 创建副本。 */
-export declare function Vector2(...args: [vector: Vector2]): Vector2;
-/** 用 x、y 创建 Vector2。 */
-export declare function Vector2(...args: [x: number, y: number]): Vector2;
-/** 创建二维零向量。 */
-export declare function Vector2(...args: []): Vector2;
 /**
  * 三维向量。世界坐标中 Y 轴向上，正 Z 轴向前。读取节点位置后需整体写回。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Vector3Instance {
+export declare class Vector3 {
     private readonly handle;
     private constructor();
     /** X 轴分量。 */
@@ -154,38 +154,38 @@ export declare class Vector3Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Vector3 创建副本。 */
-    static new(...args: [vector: Vector3]): Vector3;
+    static construct(...args: [vector: Vector3]): Vector3;
     /** 以二维向量提供 X 和 Y 分量，另行指定 Z 分量。 */
-    static new(...args: [vector: Vector2, z: number]): Vector3;
+    static construct(...args: [vector: Vector2, z: number]): Vector3;
     /** 从二维坐标创建三维向量，Z 分量为 0。 */
-    static new(...args: [vector: Vector2]): Vector3;
+    static construct(...args: [vector: Vector2]): Vector3;
     /** 用 x、y、z 创建 Vector3。 */
-    static new(...args: [x: number, y: number, z: number]): Vector3;
+    static construct(...args: [x: number, y: number, z: number]): Vector3;
     /** 从二维坐标创建三维向量，Z 分量为 0。 */
-    static new(...args: [x: number, y: number]): Vector3;
+    static construct(...args: [x: number, y: number]): Vector3;
     /** 创建三维零向量。 */
-    static new(...args: []): Vector3;
+    static construct(...args: []): Vector3;
+    /** 从已有的 Vector3 创建副本。 */
+    static create(...args: [vector: Vector3]): Vector3;
+    /** 以二维向量提供 X 和 Y 分量，另行指定 Z 分量。 */
+    static create(...args: [vector: Vector2, z: number]): Vector3;
+    /** 从二维坐标创建三维向量，Z 分量为 0。 */
+    static create(...args: [vector: Vector2]): Vector3;
+    /** 用 x、y、z 创建 Vector3。 */
+    static create(...args: [x: number, y: number, z: number]): Vector3;
+    /** 从二维坐标创建三维向量，Z 分量为 0。 */
+    static create(...args: [x: number, y: number]): Vector3;
+    /** 创建三维零向量。 */
+    static create(...args: []): Vector3;
+    /** Convert to vector3. */
+    static parse(source: string): Vector3;
 }
-/** 三维向量。世界坐标中 Y 轴向上，正 Z 轴向前。读取节点位置后需整体写回。 */
-export type Vector3 = Vector3Instance;
-/** 从已有的 Vector3 创建副本。 */
-export declare function Vector3(...args: [vector: Vector3]): Vector3;
-/** 以二维向量提供 X 和 Y 分量，另行指定 Z 分量。 */
-export declare function Vector3(...args: [vector: Vector2, z: number]): Vector3;
-/** 从二维坐标创建三维向量，Z 分量为 0。 */
-export declare function Vector3(...args: [vector: Vector2]): Vector3;
-/** 用 x、y、z 创建 Vector3。 */
-export declare function Vector3(...args: [x: number, y: number, z: number]): Vector3;
-/** 从二维坐标创建三维向量，Z 分量为 0。 */
-export declare function Vector3(...args: [x: number, y: number]): Vector3;
-/** 创建三维零向量。 */
-export declare function Vector3(...args: []): Vector3;
 /**
  * 四分量向量，可表示齐次坐标。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Vector4Instance {
+export declare class Vector4 {
     private readonly handle;
     private constructor();
     /** X 轴分量。 */
@@ -227,30 +227,30 @@ export declare class Vector4Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Vector4 创建副本。 */
-    static new(...args: [vector: Vector4]): Vector4;
+    static construct(...args: [vector: Vector4]): Vector4;
     /** 用 vector、w 创建 Vector4。 */
-    static new(...args: [vector: Vector3, w: number]): Vector4;
+    static construct(...args: [vector: Vector3, w: number]): Vector4;
     /** 用 x、y、z、w 创建 Vector4。 */
-    static new(...args: [x: number, y: number, z: number, w: number]): Vector4;
+    static construct(...args: [x: number, y: number, z: number, w: number]): Vector4;
     /** 创建使用默认参数的 Vector4。 */
-    static new(...args: []): Vector4;
+    static construct(...args: []): Vector4;
+    /** 从已有的 Vector4 创建副本。 */
+    static create(...args: [vector: Vector4]): Vector4;
+    /** 用 vector、w 创建 Vector4。 */
+    static create(...args: [vector: Vector3, w: number]): Vector4;
+    /** 用 x、y、z、w 创建 Vector4。 */
+    static create(...args: [x: number, y: number, z: number, w: number]): Vector4;
+    /** 创建使用默认参数的 Vector4。 */
+    static create(...args: []): Vector4;
+    /** Convert to vector4. */
+    static parse(source: string, ...options: [allowMissingCoords?: boolean]): Vector4;
 }
-/** 四分量向量，可表示齐次坐标。 */
-export type Vector4 = Vector4Instance;
-/** 从已有的 Vector4 创建副本。 */
-export declare function Vector4(...args: [vector: Vector4]): Vector4;
-/** 用 vector、w 创建 Vector4。 */
-export declare function Vector4(...args: [vector: Vector3, w: number]): Vector4;
-/** 用 x、y、z、w 创建 Vector4。 */
-export declare function Vector4(...args: [x: number, y: number, z: number, w: number]): Vector4;
-/** 创建使用默认参数的 Vector4。 */
-export declare function Vector4(...args: []): Vector4;
 /**
  * 二维整数向量，常用于像素坐标或尺寸。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IntVector2Instance {
+export declare class IntVector2 {
     private readonly handle;
     private constructor();
     /** X 轴分量。 */
@@ -280,26 +280,26 @@ export declare class IntVector2Instance {
     /** 返回向量长度。 */
     Length(): number;
     /** 用 x、y 创建 IntVector2。 */
-    static new(...args: [x: number, y: number]): IntVector2;
+    static construct(...args: [x: number, y: number]): IntVector2;
     /** 从已有的 IntVector2 创建副本。 */
-    static new(...args: [rhs: IntVector2]): IntVector2;
+    static construct(...args: [rhs: IntVector2]): IntVector2;
     /** 创建使用默认参数的 IntVector2。 */
-    static new(...args: []): IntVector2;
+    static construct(...args: []): IntVector2;
+    /** 用 x、y 创建 IntVector2。 */
+    static create(...args: [x: number, y: number]): IntVector2;
+    /** 从已有的 IntVector2 创建副本。 */
+    static create(...args: [rhs: IntVector2]): IntVector2;
+    /** 创建使用默认参数的 IntVector2。 */
+    static create(...args: []): IntVector2;
+    /** Convert to integer vector2. */
+    static parse(source: string): IntVector2;
 }
-/** 二维整数向量，常用于像素坐标或尺寸。 */
-export type IntVector2 = IntVector2Instance;
-/** 用 x、y 创建 IntVector2。 */
-export declare function IntVector2(...args: [x: number, y: number]): IntVector2;
-/** 从已有的 IntVector2 创建副本。 */
-export declare function IntVector2(...args: [rhs: IntVector2]): IntVector2;
-/** 创建使用默认参数的 IntVector2。 */
-export declare function IntVector2(...args: []): IntVector2;
 /**
  * 三维整数向量，常用于网格坐标。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IntVector3Instance {
+export declare class IntVector3 {
     private readonly handle;
     private constructor();
     /** X 轴分量。 */
@@ -337,26 +337,26 @@ export declare class IntVector3Instance {
     /** 返回向量长度。 */
     Length(): number;
     /** 用 x、y、z 创建 IntVector3。 */
-    static new(...args: [x: number, y: number, z: number]): IntVector3;
+    static construct(...args: [x: number, y: number, z: number]): IntVector3;
     /** 从已有的 IntVector3 创建副本。 */
-    static new(...args: [rhs: IntVector3]): IntVector3;
+    static construct(...args: [rhs: IntVector3]): IntVector3;
     /** 创建使用默认参数的 IntVector3。 */
-    static new(...args: []): IntVector3;
+    static construct(...args: []): IntVector3;
+    /** 用 x、y、z 创建 IntVector3。 */
+    static create(...args: [x: number, y: number, z: number]): IntVector3;
+    /** 从已有的 IntVector3 创建副本。 */
+    static create(...args: [rhs: IntVector3]): IntVector3;
+    /** 创建使用默认参数的 IntVector3。 */
+    static create(...args: []): IntVector3;
+    /** Convert to integer vector3. */
+    static parse(source: string): IntVector3;
 }
-/** 三维整数向量，常用于网格坐标。 */
-export type IntVector3 = IntVector3Instance;
-/** 用 x、y、z 创建 IntVector3。 */
-export declare function IntVector3(...args: [x: number, y: number, z: number]): IntVector3;
-/** 从已有的 IntVector3 创建副本。 */
-export declare function IntVector3(...args: [rhs: IntVector3]): IntVector3;
-/** 创建使用默认参数的 IntVector3。 */
-export declare function IntVector3(...args: []): IntVector3;
 /**
  * 包含红、绿、蓝和透明度分量的颜色。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ColorInstance {
+export declare class Color {
     private readonly handle;
     private constructor();
     /** 红色分量。 */
@@ -474,34 +474,34 @@ export declare class ColorInstance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Color 创建副本。 */
-    static new(...args: [color: Color]): Color;
+    static construct(...args: [color: Color]): Color;
     /** 用 color、a 创建 Color。 */
-    static new(...args: [color: Color, a: number]): Color;
+    static construct(...args: [color: Color, a: number]): Color;
     /** 用 r、g、b 创建 Color。 */
-    static new(...args: [r: number, g: number, b: number]): Color;
+    static construct(...args: [r: number, g: number, b: number]): Color;
     /** 用 r、g、b、a 创建 Color。 */
-    static new(...args: [r: number, g: number, b: number, a: number]): Color;
+    static construct(...args: [r: number, g: number, b: number, a: number]): Color;
     /** 创建使用默认参数的 Color。 */
-    static new(...args: []): Color;
+    static construct(...args: []): Color;
+    /** 从已有的 Color 创建副本。 */
+    static create(...args: [color: Color]): Color;
+    /** 用 color、a 创建 Color。 */
+    static create(...args: [color: Color, a: number]): Color;
+    /** 用 r、g、b 创建 Color。 */
+    static create(...args: [r: number, g: number, b: number]): Color;
+    /** 用 r、g、b、a 创建 Color。 */
+    static create(...args: [r: number, g: number, b: number, a: number]): Color;
+    /** 创建使用默认参数的 Color。 */
+    static create(...args: []): Color;
+    /** Convert to color. */
+    static parse(source: string): Color;
 }
-/** 包含红、绿、蓝和透明度分量的颜色。 */
-export type Color = ColorInstance;
-/** 从已有的 Color 创建副本。 */
-export declare function Color(...args: [color: Color]): Color;
-/** 用 color、a 创建 Color。 */
-export declare function Color(...args: [color: Color, a: number]): Color;
-/** 用 r、g、b 创建 Color。 */
-export declare function Color(...args: [r: number, g: number, b: number]): Color;
-/** 用 r、g、b、a 创建 Color。 */
-export declare function Color(...args: [r: number, g: number, b: number, a: number]): Color;
-/** 创建使用默认参数的 Color。 */
-export declare function Color(...args: []): Color;
 /**
  * 表示三维旋转的四元数。欧拉角以度为单位。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class QuaternionInstance {
+export declare class Quaternion {
     private readonly handle;
     private constructor();
     /** 四元数的实部。 */
@@ -589,54 +589,54 @@ export declare class QuaternionInstance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Quaternion 创建副本。 */
-    static new(...args: [quat: Quaternion]): Quaternion;
+    static construct(...args: [quat: Quaternion]): Quaternion;
     /** 用 w、x、y、z 创建 Quaternion。 */
-    static new(...args: [w: number, x: number, y: number, z: number]): Quaternion;
+    static construct(...args: [w: number, x: number, y: number, z: number]): Quaternion;
     /** 绕指定轴旋转给定角度，角度以度为单位。 */
-    static new(...args: [angle: number, axis: Vector3]): Quaternion;
+    static construct(...args: [angle: number, axis: Vector3]): Quaternion;
     /** 用 angle 创建 Quaternion。 */
-    static new(...args: [angle: number]): Quaternion;
+    static construct(...args: [angle: number]): Quaternion;
     /** 按 X、Y、Z 欧拉角创建旋转，单位为度，旋转顺序为 Z、X、Y。 */
-    static new(...args: [x: number, y: number, z: number]): Quaternion;
+    static construct(...args: [x: number, y: number, z: number]): Quaternion;
     /** 用 start、endValue 创建 Quaternion。 */
-    static new(...args: [start: Vector3, endValue: Vector3]): Quaternion;
+    static construct(...args: [start: Vector3, endValue: Vector3]): Quaternion;
     /** 用 xAxis、yAxis、zAxis 创建 Quaternion。 */
-    static new(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion;
+    static construct(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion;
     /** 用 matrix 创建 Quaternion。 */
-    static new(...args: [matrix: Matrix3]): Quaternion;
+    static construct(...args: [matrix: Matrix3]): Quaternion;
     /** 创建表示无旋转的单位四元数。 */
-    static new(...args: []): Quaternion;
+    static construct(...args: []): Quaternion;
     /** Initialize from look rotation. */
     FromLookRotation(...args: [direction: Vector3]): boolean;
     /** Initialize from look rotation. */
     FromLookRotation(...args: [direction: Vector3, up: Vector3]): boolean;
+    /** 从已有的 Quaternion 创建副本。 */
+    static create(...args: [quat: Quaternion]): Quaternion;
+    /** 用 w、x、y、z 创建 Quaternion。 */
+    static create(...args: [w: number, x: number, y: number, z: number]): Quaternion;
+    /** 绕指定轴旋转给定角度，角度以度为单位。 */
+    static create(...args: [angle: number, axis: Vector3]): Quaternion;
+    /** 用 angle 创建 Quaternion。 */
+    static create(...args: [angle: number]): Quaternion;
+    /** 按 X、Y、Z 欧拉角创建旋转，单位为度，旋转顺序为 Z、X、Y。 */
+    static create(...args: [x: number, y: number, z: number]): Quaternion;
+    /** 用 start、endValue 创建 Quaternion。 */
+    static create(...args: [start: Vector3, endValue: Vector3]): Quaternion;
+    /** 用 xAxis、yAxis、zAxis 创建 Quaternion。 */
+    static create(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion;
+    /** 用 matrix 创建 Quaternion。 */
+    static create(...args: [matrix: Matrix3]): Quaternion;
+    /** 创建表示无旋转的单位四元数。 */
+    static create(...args: []): Quaternion;
+    /** Convert to quaternion. */
+    static parse(source: string): Quaternion;
 }
-/** 表示三维旋转的四元数。欧拉角以度为单位。 */
-export type Quaternion = QuaternionInstance;
-/** 从已有的 Quaternion 创建副本。 */
-export declare function Quaternion(...args: [quat: Quaternion]): Quaternion;
-/** 用 w、x、y、z 创建 Quaternion。 */
-export declare function Quaternion(...args: [w: number, x: number, y: number, z: number]): Quaternion;
-/** 绕指定轴旋转给定角度，角度以度为单位。 */
-export declare function Quaternion(...args: [angle: number, axis: Vector3]): Quaternion;
-/** 用 angle 创建 Quaternion。 */
-export declare function Quaternion(...args: [angle: number]): Quaternion;
-/** 按 X、Y、Z 欧拉角创建旋转，单位为度，旋转顺序为 Z、X、Y。 */
-export declare function Quaternion(...args: [x: number, y: number, z: number]): Quaternion;
-/** 用 start、endValue 创建 Quaternion。 */
-export declare function Quaternion(...args: [start: Vector3, endValue: Vector3]): Quaternion;
-/** 用 xAxis、yAxis、zAxis 创建 Quaternion。 */
-export declare function Quaternion(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion;
-/** 用 matrix 创建 Quaternion。 */
-export declare function Quaternion(...args: [matrix: Matrix3]): Quaternion;
-/** 创建表示无旋转的单位四元数。 */
-export declare function Quaternion(...args: []): Quaternion;
 /**
  * Matrix2 math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Matrix2Instance {
+export declare class Matrix2 {
     private readonly handle;
     private constructor();
     /** The Matrix2 m00. */
@@ -666,9 +666,9 @@ export declare class Matrix2Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Matrix2 创建副本。 */
-    static new(...args: [matrix: Matrix2]): Matrix2;
+    static construct(...args: [matrix: Matrix2]): Matrix2;
     /** 用 v00、v01、v02、v10、v11、v12、v20、v21、v22 创建 Matrix2。 */
-    static new(...args: [
+    static construct(...args: [
         v00: number,
         v01: number,
         v02: number,
@@ -680,34 +680,32 @@ export declare class Matrix2Instance {
         v22: number
     ]): Matrix2;
     /** 创建使用默认参数的 Matrix2。 */
-    static new(...args: []): Matrix2;
+    static construct(...args: []): Matrix2;
     /** Set Matrix2 scale by scale. */
     SetScaleByScale(scale: number): void;
+    /** 从已有的 Matrix2 创建副本。 */
+    static create(...args: [matrix: Matrix2]): Matrix2;
+    /** 用 v00、v01、v02、v10、v11、v12、v20、v21、v22 创建 Matrix2。 */
+    static create(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v20: number,
+        v21: number,
+        v22: number
+    ]): Matrix2;
+    /** 创建使用默认参数的 Matrix2。 */
+    static create(...args: []): Matrix2;
 }
-/** 以 Matrix2Instance 访问 Matrix2 的属性和实例方法。 */
-export type Matrix2 = Matrix2Instance;
-/** 从已有的 Matrix2 创建副本。 */
-export declare function Matrix2(...args: [matrix: Matrix2]): Matrix2;
-/** 用 v00、v01、v02、v10、v11、v12、v20、v21、v22 创建 Matrix2。 */
-export declare function Matrix2(...args: [
-    v00: number,
-    v01: number,
-    v02: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v20: number,
-    v21: number,
-    v22: number
-]): Matrix2;
-/** 创建使用默认参数的 Matrix2。 */
-export declare function Matrix2(...args: []): Matrix2;
 /**
  * Matrix3 math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Matrix3Instance {
+export declare class Matrix3 {
     private readonly handle;
     private constructor();
     /** The Matrix3 m00. */
@@ -755,9 +753,9 @@ export declare class Matrix3Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Matrix3 创建副本。 */
-    static new(...args: [matrix: Matrix3]): Matrix3;
+    static construct(...args: [matrix: Matrix3]): Matrix3;
     /** 用 v00、v01、v02、v10、v11、v12、v20、v21、v22 创建 Matrix3。 */
-    static new(...args: [
+    static construct(...args: [
         v00: number,
         v01: number,
         v02: number,
@@ -769,34 +767,34 @@ export declare class Matrix3Instance {
         v22: number
     ]): Matrix3;
     /** 创建使用默认参数的 Matrix3。 */
-    static new(...args: []): Matrix3;
+    static construct(...args: []): Matrix3;
     /** Set Matrix3 scale by scale. */
     SetScaleByScale(scale: number): void;
+    /** 从已有的 Matrix3 创建副本。 */
+    static create(...args: [matrix: Matrix3]): Matrix3;
+    /** 用 v00、v01、v02、v10、v11、v12、v20、v21、v22 创建 Matrix3。 */
+    static create(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v20: number,
+        v21: number,
+        v22: number
+    ]): Matrix3;
+    /** 创建使用默认参数的 Matrix3。 */
+    static create(...args: []): Matrix3;
+    /** Convert to matrix3. */
+    static parse(source: string): Matrix3;
 }
-/** 以 Matrix3Instance 访问 Matrix3 的属性和实例方法。 */
-export type Matrix3 = Matrix3Instance;
-/** 从已有的 Matrix3 创建副本。 */
-export declare function Matrix3(...args: [matrix: Matrix3]): Matrix3;
-/** 用 v00、v01、v02、v10、v11、v12、v20、v21、v22 创建 Matrix3。 */
-export declare function Matrix3(...args: [
-    v00: number,
-    v01: number,
-    v02: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v20: number,
-    v21: number,
-    v22: number
-]): Matrix3;
-/** 创建使用默认参数的 Matrix3。 */
-export declare function Matrix3(...args: []): Matrix3;
 /**
  * Matrix3x4 math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Matrix3x4Instance {
+export declare class Matrix3x4 {
     private readonly handle;
     private constructor();
     /** The Matrix3x4 m00. */
@@ -866,13 +864,13 @@ export declare class Matrix3x4Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Matrix3x4 创建副本。 */
-    static new(...args: [matrix: Matrix3x4]): Matrix3x4;
+    static construct(...args: [matrix: Matrix3x4]): Matrix3x4;
     /** 用 matrix 创建 Matrix3x4。 */
-    static new(...args: [matrix: Matrix3]): Matrix3x4;
+    static construct(...args: [matrix: Matrix3]): Matrix3x4;
     /** 用 matrix 创建 Matrix3x4。 */
-    static new(...args: [matrix: Matrix4]): Matrix3x4;
+    static construct(...args: [matrix: Matrix4]): Matrix3x4;
     /** 用 v00、v01、v02、v03、v10、v11、v12、v13、v20、v21、v22、v23 创建 Matrix3x4。 */
-    static new(...args: [
+    static construct(...args: [
         v00: number,
         v01: number,
         v02: number,
@@ -887,49 +885,49 @@ export declare class Matrix3x4Instance {
         v23: number
     ]): Matrix3x4;
     /** 用 translation、rotation、scale 创建 Matrix3x4。 */
-    static new(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4;
+    static construct(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4;
     /** 用 translation、rotation、scale 创建 Matrix3x4。 */
-    static new(...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]): Matrix3x4;
+    static construct(...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]): Matrix3x4;
     /** 创建使用默认参数的 Matrix3x4。 */
-    static new(...args: []): Matrix3x4;
+    static construct(...args: []): Matrix3x4;
     /** Set Matrix3x4 scale by scale. */
     SetScaleByScale(scale: number): void;
+    /** 从已有的 Matrix3x4 创建副本。 */
+    static create(...args: [matrix: Matrix3x4]): Matrix3x4;
+    /** 用 matrix 创建 Matrix3x4。 */
+    static create(...args: [matrix: Matrix3]): Matrix3x4;
+    /** 用 matrix 创建 Matrix3x4。 */
+    static create(...args: [matrix: Matrix4]): Matrix3x4;
+    /** 用 v00、v01、v02、v03、v10、v11、v12、v13、v20、v21、v22、v23 创建 Matrix3x4。 */
+    static create(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v03: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v13: number,
+        v20: number,
+        v21: number,
+        v22: number,
+        v23: number
+    ]): Matrix3x4;
+    /** 用 translation、rotation、scale 创建 Matrix3x4。 */
+    static create(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4;
+    /** 用 translation、rotation、scale 创建 Matrix3x4。 */
+    static create(...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]): Matrix3x4;
+    /** 创建使用默认参数的 Matrix3x4。 */
+    static create(...args: []): Matrix3x4;
+    /** Convert to matrix3x4. */
+    static parse(source: string): Matrix3x4;
 }
-/** 以 Matrix3x4Instance 访问 Matrix3x4 的属性和实例方法。 */
-export type Matrix3x4 = Matrix3x4Instance;
-/** 从已有的 Matrix3x4 创建副本。 */
-export declare function Matrix3x4(...args: [matrix: Matrix3x4]): Matrix3x4;
-/** 用 matrix 创建 Matrix3x4。 */
-export declare function Matrix3x4(...args: [matrix: Matrix3]): Matrix3x4;
-/** 用 matrix 创建 Matrix3x4。 */
-export declare function Matrix3x4(...args: [matrix: Matrix4]): Matrix3x4;
-/** 用 v00、v01、v02、v03、v10、v11、v12、v13、v20、v21、v22、v23 创建 Matrix3x4。 */
-export declare function Matrix3x4(...args: [
-    v00: number,
-    v01: number,
-    v02: number,
-    v03: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v13: number,
-    v20: number,
-    v21: number,
-    v22: number,
-    v23: number
-]): Matrix3x4;
-/** 用 translation、rotation、scale 创建 Matrix3x4。 */
-export declare function Matrix3x4(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4;
-/** 用 translation、rotation、scale 创建 Matrix3x4。 */
-export declare function Matrix3x4(...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]): Matrix3x4;
-/** 创建使用默认参数的 Matrix3x4。 */
-export declare function Matrix3x4(...args: []): Matrix3x4;
 /**
  * Matrix4 math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class Matrix4Instance {
+export declare class Matrix4 {
     private readonly handle;
     private constructor();
     /** The Matrix4 m00. */
@@ -1011,11 +1009,11 @@ export declare class Matrix4Instance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Matrix4 创建副本。 */
-    static new(...args: [matrix: Matrix4]): Matrix4;
+    static construct(...args: [matrix: Matrix4]): Matrix4;
     /** 用 matrix 创建 Matrix4。 */
-    static new(...args: [matrix: Matrix3]): Matrix4;
+    static construct(...args: [matrix: Matrix3]): Matrix4;
     /** 用 v00、v01、v02、v03、v10、v11、v12、v13、v20、v21、v22、v23、v30、v31、v32、v33 创建 Matrix4。 */
-    static new(...args: [
+    static construct(...args: [
         v00: number,
         v01: number,
         v02: number,
@@ -1034,43 +1032,43 @@ export declare class Matrix4Instance {
         v33: number
     ]): Matrix4;
     /** 创建使用默认参数的 Matrix4。 */
-    static new(...args: []): Matrix4;
+    static construct(...args: []): Matrix4;
     /** Set Matrix4 scale by scale. */
     SetScaleByScale(scale: number): void;
+    /** 从已有的 Matrix4 创建副本。 */
+    static create(...args: [matrix: Matrix4]): Matrix4;
+    /** 用 matrix 创建 Matrix4。 */
+    static create(...args: [matrix: Matrix3]): Matrix4;
+    /** 用 v00、v01、v02、v03、v10、v11、v12、v13、v20、v21、v22、v23、v30、v31、v32、v33 创建 Matrix4。 */
+    static create(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v03: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v13: number,
+        v20: number,
+        v21: number,
+        v22: number,
+        v23: number,
+        v30: number,
+        v31: number,
+        v32: number,
+        v33: number
+    ]): Matrix4;
+    /** 创建使用默认参数的 Matrix4。 */
+    static create(...args: []): Matrix4;
+    /** Convert to matrix4. */
+    static parse(source: string): Matrix4;
 }
-/** 以 Matrix4Instance 访问 Matrix4 的属性和实例方法。 */
-export type Matrix4 = Matrix4Instance;
-/** 从已有的 Matrix4 创建副本。 */
-export declare function Matrix4(...args: [matrix: Matrix4]): Matrix4;
-/** 用 matrix 创建 Matrix4。 */
-export declare function Matrix4(...args: [matrix: Matrix3]): Matrix4;
-/** 用 v00、v01、v02、v03、v10、v11、v12、v13、v20、v21、v22、v23、v30、v31、v32、v33 创建 Matrix4。 */
-export declare function Matrix4(...args: [
-    v00: number,
-    v01: number,
-    v02: number,
-    v03: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v13: number,
-    v20: number,
-    v21: number,
-    v22: number,
-    v23: number,
-    v30: number,
-    v31: number,
-    v32: number,
-    v33: number
-]): Matrix4;
-/** 创建使用默认参数的 Matrix4。 */
-export declare function Matrix4(...args: []): Matrix4;
 /**
  * 以最小和最大坐标表示的二维矩形。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RectInstance {
+export declare class Rect {
     private readonly handle;
     private constructor();
     /** The Rect min. */
@@ -1114,15 +1112,15 @@ export declare class RectInstance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 Rect 创建副本。 */
-    static new(...args: [rect: Rect]): Rect;
+    static construct(...args: [rect: Rect]): Rect;
     /** 用 min、max 创建 Rect。 */
-    static new(...args: [min: Vector2, max: Vector2]): Rect;
+    static construct(...args: [min: Vector2, max: Vector2]): Rect;
     /** 用 left、top、right、bottom 创建 Rect。 */
-    static new(...args: [left: number, top: number, right: number, bottom: number]): Rect;
+    static construct(...args: [left: number, top: number, right: number, bottom: number]): Rect;
     /** 用 vector 创建 Rect。 */
-    static new(...args: [vector: Vector4]): Rect;
+    static construct(...args: [vector: Vector4]): Rect;
     /** 创建使用默认参数的 Rect。 */
-    static new(...args: []): Rect;
+    static construct(...args: []): Rect;
     /** Define Rect by vector2 and vector2. */
     DefineByVector2AndVector2(min: Vector2, max: Vector2): void;
     /** Define Rect by vector2. */
@@ -1131,25 +1129,27 @@ export declare class RectInstance {
     MergeByRect(rect: Rect): void;
     /** 判断几何对象相对于 Rect 的空间关系，返回相交分类。 */
     IsInsideByRect(rect: Rect): number;
+    /** 从已有的 Rect 创建副本。 */
+    static create(...args: [rect: Rect]): Rect;
+    /** 用 min、max 创建 Rect。 */
+    static create(...args: [min: Vector2, max: Vector2]): Rect;
+    /** 用 left、top、right、bottom 创建 Rect。 */
+    static create(...args: [left: number, top: number, right: number, bottom: number]): Rect;
+    /** 用 vector 创建 Rect。 */
+    static create(...args: [vector: Vector4]): Rect;
+    /** 创建使用默认参数的 Rect。 */
+    static create(...args: []): Rect;
+    /** 读取屏幕安全区域各边的内缩距离。 */
+    static GetSafeAreaInsets(...options: [calcScale?: boolean]): Rect;
+    /** Convert to rect. */
+    static parse(source: string): Rect;
 }
-/** 以最小和最大坐标表示的二维矩形。 */
-export type Rect = RectInstance;
-/** 从已有的 Rect 创建副本。 */
-export declare function Rect(...args: [rect: Rect]): Rect;
-/** 用 min、max 创建 Rect。 */
-export declare function Rect(...args: [min: Vector2, max: Vector2]): Rect;
-/** 用 left、top、right、bottom 创建 Rect。 */
-export declare function Rect(...args: [left: number, top: number, right: number, bottom: number]): Rect;
-/** 用 vector 创建 Rect。 */
-export declare function Rect(...args: [vector: Vector4]): Rect;
-/** 创建使用默认参数的 Rect。 */
-export declare function Rect(...args: []): Rect;
 /**
  * 以左、上、右、下四个整数边界表示的矩形。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class IntRectInstance {
+export declare class IntRect {
     private readonly handle;
     private constructor();
     /** 左边界。 */
@@ -1189,26 +1189,26 @@ export declare class IntRectInstance {
     /** 扩展当前边界，使其包含给定对象。 */
     Merge(rect: IntRect): void;
     /** 用 left、top、right、bottom 创建 IntRect。 */
-    static new(left: number, top: number, right: number, bottom: number): IntRect;
+    static construct(left: number, top: number, right: number, bottom: number): IntRect;
     /** 用 min、max 创建 IntRect。 */
-    static new(min: IntVector2, max: IntVector2): IntRect;
+    static construct(min: IntVector2, max: IntVector2): IntRect;
     /** 创建使用默认参数的 IntRect。 */
-    static new(): IntRect;
+    static construct(): IntRect;
+    /** 用 left、top、right、bottom 创建 IntRect。 */
+    static create(left: number, top: number, right: number, bottom: number): IntRect;
+    /** 用 min、max 创建 IntRect。 */
+    static create(min: IntVector2, max: IntVector2): IntRect;
+    /** 创建使用默认参数的 IntRect。 */
+    static create(): IntRect;
+    /** Convert to integer rect. */
+    static parse(source: string): IntRect;
 }
-/** 以左、上、右、下四个整数边界表示的矩形。 */
-export type IntRect = IntRectInstance;
-/** 用 left、top、right、bottom 创建 IntRect。 */
-export declare function IntRect(left: number, top: number, right: number, bottom: number): IntRect;
-/** 用 min、max 创建 IntRect。 */
-export declare function IntRect(min: IntVector2, max: IntVector2): IntRect;
-/** 创建使用默认参数的 IntRect。 */
-export declare function IntRect(): IntRect;
 /**
  * 与坐标轴对齐的三维包围盒。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BoundingBoxInstance {
+export declare class BoundingBox {
     private readonly handle;
     private constructor();
     /** The BoundingBox min. */
@@ -1252,21 +1252,21 @@ export declare class BoundingBoxInstance {
     /** 返回当前值的字符串表示。 */
     ToString(): string;
     /** 从已有的 BoundingBox 创建副本。 */
-    static new(...args: [box: BoundingBox]): BoundingBox;
+    static construct(...args: [box: BoundingBox]): BoundingBox;
     /** 用 rect 创建 BoundingBox。 */
-    static new(...args: [rect: Rect]): BoundingBox;
+    static construct(...args: [rect: Rect]): BoundingBox;
     /** 用 min、max 创建 BoundingBox。 */
-    static new(...args: [min: Vector3, max: Vector3]): BoundingBox;
+    static construct(...args: [min: Vector3, max: Vector3]): BoundingBox;
     /** 用 min、max 创建 BoundingBox。 */
-    static new(...args: [min: number, max: number]): BoundingBox;
+    static construct(...args: [min: number, max: number]): BoundingBox;
     /** 用 frustum 创建 BoundingBox。 */
-    static new(...args: [frustum: Frustum]): BoundingBox;
+    static construct(...args: [frustum: Frustum]): BoundingBox;
     /** 用 poly 创建 BoundingBox。 */
-    static new(...args: [poly: Polyhedron]): BoundingBox;
+    static construct(...args: [poly: Polyhedron]): BoundingBox;
     /** 用 sphere 创建 BoundingBox。 */
-    static new(...args: [sphere: Sphere]): BoundingBox;
+    static construct(...args: [sphere: Sphere]): BoundingBox;
     /** 创建使用默认参数的 BoundingBox。 */
-    static new(...args: []): BoundingBox;
+    static construct(...args: []): BoundingBox;
     /** Define BoundingBox by rect. */
     DefineByRect(rect: Rect): void;
     /** Define BoundingBox by vector3 and vector3. */
@@ -1299,31 +1299,29 @@ export declare class BoundingBoxInstance {
     TransformedByMatrix3x4(transform: Matrix3x4): BoundingBox;
     /** 判断几何对象相对于 BoundingBox 的空间关系，返回相交分类。 */
     IsInsideFastBySphere(sphere: Sphere): number;
+    /** 从已有的 BoundingBox 创建副本。 */
+    static create(...args: [box: BoundingBox]): BoundingBox;
+    /** 用 rect 创建 BoundingBox。 */
+    static create(...args: [rect: Rect]): BoundingBox;
+    /** 用 min、max 创建 BoundingBox。 */
+    static create(...args: [min: Vector3, max: Vector3]): BoundingBox;
+    /** 用 min、max 创建 BoundingBox。 */
+    static create(...args: [min: number, max: number]): BoundingBox;
+    /** 用 frustum 创建 BoundingBox。 */
+    static create(...args: [frustum: Frustum]): BoundingBox;
+    /** 用 poly 创建 BoundingBox。 */
+    static create(...args: [poly: Polyhedron]): BoundingBox;
+    /** 用 sphere 创建 BoundingBox。 */
+    static create(...args: [sphere: Sphere]): BoundingBox;
+    /** 创建使用默认参数的 BoundingBox。 */
+    static create(...args: []): BoundingBox;
 }
-/** 与坐标轴对齐的三维包围盒。 */
-export type BoundingBox = BoundingBoxInstance;
-/** 从已有的 BoundingBox 创建副本。 */
-export declare function BoundingBox(...args: [box: BoundingBox]): BoundingBox;
-/** 用 rect 创建 BoundingBox。 */
-export declare function BoundingBox(...args: [rect: Rect]): BoundingBox;
-/** 用 min、max 创建 BoundingBox。 */
-export declare function BoundingBox(...args: [min: Vector3, max: Vector3]): BoundingBox;
-/** 用 min、max 创建 BoundingBox。 */
-export declare function BoundingBox(...args: [min: number, max: number]): BoundingBox;
-/** 用 frustum 创建 BoundingBox。 */
-export declare function BoundingBox(...args: [frustum: Frustum]): BoundingBox;
-/** 用 poly 创建 BoundingBox。 */
-export declare function BoundingBox(...args: [poly: Polyhedron]): BoundingBox;
-/** 用 sphere 创建 BoundingBox。 */
-export declare function BoundingBox(...args: [sphere: Sphere]): BoundingBox;
-/** 创建使用默认参数的 BoundingBox。 */
-export declare function BoundingBox(...args: []): BoundingBox;
 /**
  * 由起点和方向确定的三维射线。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RayInstance {
+export declare class Ray {
     private readonly handle;
     private constructor();
     /** The Ray origin. */
@@ -1343,11 +1341,11 @@ export declare class RayInstance {
     /** 返回应用指定变换后的副本。 */
     Transformed(transform: Matrix3x4): Ray;
     /** 用 origin、direction 创建 Ray。 */
-    static new(...args: [origin: Vector3, direction: Vector3]): Ray;
+    static construct(...args: [origin: Vector3, direction: Vector3]): Ray;
     /** 从已有的 Ray 创建副本。 */
-    static new(...args: [ray: Ray]): Ray;
+    static construct(...args: [ray: Ray]): Ray;
     /** 创建使用默认参数的 Ray。 */
-    static new(...args: []): Ray;
+    static construct(...args: []): Ray;
     /** 返回射线与指定几何对象首次相交的距离。 */
     HitDistanceByBoundingBox(box: BoundingBox): number;
     /** 返回射线与指定几何对象首次相交的距离。 */
@@ -1356,21 +1354,19 @@ export declare class RayInstance {
     HitDistanceBySphere(sphere: Sphere): number;
     /** 返回射线与指定几何对象首次相交的距离。 */
     HitDistanceByVector3(v0: Vector3, v1: Vector3, v2: Vector3): number;
+    /** 用 origin、direction 创建 Ray。 */
+    static create(...args: [origin: Vector3, direction: Vector3]): Ray;
+    /** 从已有的 Ray 创建副本。 */
+    static create(...args: [ray: Ray]): Ray;
+    /** 创建使用默认参数的 Ray。 */
+    static create(...args: []): Ray;
 }
-/** 由起点和方向确定的三维射线。 */
-export type Ray = RayInstance;
-/** 用 origin、direction 创建 Ray。 */
-export declare function Ray(...args: [origin: Vector3, direction: Vector3]): Ray;
-/** 从已有的 Ray 创建副本。 */
-export declare function Ray(...args: [ray: Ray]): Ray;
-/** 创建使用默认参数的 Ray。 */
-export declare function Ray(...args: []): Ray;
 /**
  * Plane math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PlaneInstance {
+export declare class Plane {
     private readonly handle;
     private constructor();
     /** The Plane normal. */
@@ -1400,15 +1396,15 @@ export declare class PlaneInstance {
     /** Convert to vector4. */
     ToVector4(): Vector4;
     /** 从已有的 Plane 创建副本。 */
-    static new(...args: [plane: Plane]): Plane;
+    static construct(...args: [plane: Plane]): Plane;
     /** 用 v0、v1、v2 创建 Plane。 */
-    static new(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane;
+    static construct(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane;
     /** 用 normal、point 创建 Plane。 */
-    static new(...args: [normal: Vector3, point: Vector3]): Plane;
+    static construct(...args: [normal: Vector3, point: Vector3]): Plane;
     /** 用 plane 创建 Plane。 */
-    static new(...args: [plane: Vector4]): Plane;
+    static construct(...args: [plane: Vector4]): Plane;
     /** 创建使用默认参数的 Plane。 */
-    static new(...args: []): Plane;
+    static construct(...args: []): Plane;
     /** Define Plane by vector3 and vector3. */
     DefineByVector3AndVector3(normal: Vector3, point: Vector3): void;
     /** Define Plane by vector4. */
@@ -1421,25 +1417,23 @@ export declare class PlaneInstance {
     TransformedByMatrix3x4(transform: Matrix3x4): Plane;
     /** Transformed by matrix4 on Plane using transform. */
     TransformedByMatrix4(transform: Matrix4): Plane;
+    /** 从已有的 Plane 创建副本。 */
+    static create(...args: [plane: Plane]): Plane;
+    /** 用 v0、v1、v2 创建 Plane。 */
+    static create(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane;
+    /** 用 normal、point 创建 Plane。 */
+    static create(...args: [normal: Vector3, point: Vector3]): Plane;
+    /** 用 plane 创建 Plane。 */
+    static create(...args: [plane: Vector4]): Plane;
+    /** 创建使用默认参数的 Plane。 */
+    static create(...args: []): Plane;
 }
-/** 以 PlaneInstance 访问 Plane 的属性和实例方法。 */
-export type Plane = PlaneInstance;
-/** 从已有的 Plane 创建副本。 */
-export declare function Plane(...args: [plane: Plane]): Plane;
-/** 用 v0、v1、v2 创建 Plane。 */
-export declare function Plane(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane;
-/** 用 normal、point 创建 Plane。 */
-export declare function Plane(...args: [normal: Vector3, point: Vector3]): Plane;
-/** 用 plane 创建 Plane。 */
-export declare function Plane(...args: [plane: Vector4]): Plane;
-/** 创建使用默认参数的 Plane。 */
-export declare function Plane(...args: []): Plane;
 /**
  * Frustum math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class FrustumInstance {
+export declare class Frustum {
     private readonly handle;
     private constructor();
     /** Define on Frustum using projection. */
@@ -1461,9 +1455,9 @@ export declare class FrustumInstance {
     /** Update Frustum planes. */
     UpdatePlanes(): void;
     /** 从已有的 Frustum 创建副本。 */
-    static new(...args: [frustum: Frustum]): Frustum;
+    static construct(...args: [frustum: Frustum]): Frustum;
     /** 创建使用默认参数的 Frustum。 */
-    static new(...args: []): Frustum;
+    static construct(...args: []): Frustum;
     /** Transform Frustum by matrix3x4. */
     TransformByMatrix3x4(transform: Matrix3x4): void;
     /** 判断几何对象相对于 Frustum 的空间关系，返回相交分类。 */
@@ -1504,19 +1498,17 @@ export declare class FrustumInstance {
     IsInsideFastByBoundingBox(box: BoundingBox): number;
     /** Transformed by matrix3x4 on Frustum using transform. */
     TransformedByMatrix3x4(transform: Matrix3x4): Frustum;
+    /** 从已有的 Frustum 创建副本。 */
+    static create(...args: [frustum: Frustum]): Frustum;
+    /** 创建使用默认参数的 Frustum。 */
+    static create(...args: []): Frustum;
 }
-/** 以 FrustumInstance 访问 Frustum 的属性和实例方法。 */
-export type Frustum = FrustumInstance;
-/** 从已有的 Frustum 创建副本。 */
-export declare function Frustum(...args: [frustum: Frustum]): Frustum;
-/** 创建使用默认参数的 Frustum。 */
-export declare function Frustum(...args: []): Frustum;
 /**
  * Sphere math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SphereInstance {
+export declare class Sphere {
     private readonly handle;
     private constructor();
     /** The Sphere center. */
@@ -1542,17 +1534,17 @@ export declare class SphereInstance {
     /** Return Sphere point. */
     GetPoint(theta: number, phi: number): Vector3;
     /** 从已有的 Sphere 创建副本。 */
-    static new(...args: [sphere: Sphere]): Sphere;
+    static construct(...args: [sphere: Sphere]): Sphere;
     /** 用 center、radius 创建 Sphere。 */
-    static new(...args: [center: Vector3, radius: number]): Sphere;
+    static construct(...args: [center: Vector3, radius: number]): Sphere;
     /** 用 box 创建 Sphere。 */
-    static new(...args: [box: BoundingBox]): Sphere;
+    static construct(...args: [box: BoundingBox]): Sphere;
     /** 用 frustum 创建 Sphere。 */
-    static new(...args: [frustum: Frustum]): Sphere;
+    static construct(...args: [frustum: Frustum]): Sphere;
     /** 用 poly 创建 Sphere。 */
-    static new(...args: [poly: Polyhedron]): Sphere;
+    static construct(...args: [poly: Polyhedron]): Sphere;
     /** 创建使用默认参数的 Sphere。 */
-    static new(...args: []): Sphere;
+    static construct(...args: []): Sphere;
     /** Define Sphere by vector3 and radius. */
     DefineByVector3AndRadius(center: Vector3, radius: number): void;
     /** Define Sphere by bounding box. */
@@ -1575,27 +1567,25 @@ export declare class SphereInstance {
     IsInsideByBoundingBox(box: BoundingBox): number;
     /** 判断几何对象相对于 Sphere 的空间关系，返回相交分类。 */
     IsInsideFastByBoundingBox(box: BoundingBox): number;
+    /** 从已有的 Sphere 创建副本。 */
+    static create(...args: [sphere: Sphere]): Sphere;
+    /** 用 center、radius 创建 Sphere。 */
+    static create(...args: [center: Vector3, radius: number]): Sphere;
+    /** 用 box 创建 Sphere。 */
+    static create(...args: [box: BoundingBox]): Sphere;
+    /** 用 frustum 创建 Sphere。 */
+    static create(...args: [frustum: Frustum]): Sphere;
+    /** 用 poly 创建 Sphere。 */
+    static create(...args: [poly: Polyhedron]): Sphere;
+    /** 创建使用默认参数的 Sphere。 */
+    static create(...args: []): Sphere;
 }
-/** 以 SphereInstance 访问 Sphere 的属性和实例方法。 */
-export type Sphere = SphereInstance;
-/** 从已有的 Sphere 创建副本。 */
-export declare function Sphere(...args: [sphere: Sphere]): Sphere;
-/** 用 center、radius 创建 Sphere。 */
-export declare function Sphere(...args: [center: Vector3, radius: number]): Sphere;
-/** 用 box 创建 Sphere。 */
-export declare function Sphere(...args: [box: BoundingBox]): Sphere;
-/** 用 frustum 创建 Sphere。 */
-export declare function Sphere(...args: [frustum: Frustum]): Sphere;
-/** 用 poly 创建 Sphere。 */
-export declare function Sphere(...args: [poly: Polyhedron]): Sphere;
-/** 创建使用默认参数的 Sphere。 */
-export declare function Sphere(...args: []): Sphere;
 /**
  * Polyhedron math type.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class PolyhedronInstance {
+export declare class Polyhedron {
     private readonly handle;
     private constructor();
     /** 是否内容为空。 */
@@ -1615,13 +1605,13 @@ export declare class PolyhedronInstance {
     /** Empty on Polyhedron. */
     Empty(): boolean;
     /** 从已有的 Polyhedron 创建副本。 */
-    static new(...args: [polyhedron: Polyhedron]): Polyhedron;
+    static construct(...args: [polyhedron: Polyhedron]): Polyhedron;
     /** 用 box 创建 Polyhedron。 */
-    static new(...args: [box: BoundingBox]): Polyhedron;
+    static construct(...args: [box: BoundingBox]): Polyhedron;
     /** 用 frustum 创建 Polyhedron。 */
-    static new(...args: [frustum: Frustum]): Polyhedron;
+    static construct(...args: [frustum: Frustum]): Polyhedron;
     /** 创建使用默认参数的 Polyhedron。 */
-    static new(...args: []): Polyhedron;
+    static construct(...args: []): Polyhedron;
     /** Define Polyhedron by frustum. */
     DefineByFrustum(frustum: Frustum): void;
     /** Transform Polyhedron by matrix3x4. */
@@ -1634,23 +1624,21 @@ export declare class PolyhedronInstance {
     ClipByFrustum(box: Frustum): void;
     /** Transformed by matrix3x4 on Polyhedron using transform. */
     TransformedByMatrix3x4(transform: Matrix3x4): Polyhedron;
+    /** 从已有的 Polyhedron 创建副本。 */
+    static create(...args: [polyhedron: Polyhedron]): Polyhedron;
+    /** 用 box 创建 Polyhedron。 */
+    static create(...args: [box: BoundingBox]): Polyhedron;
+    /** 用 frustum 创建 Polyhedron。 */
+    static create(...args: [frustum: Frustum]): Polyhedron;
+    /** 创建使用默认参数的 Polyhedron。 */
+    static create(...args: []): Polyhedron;
 }
-/** 以 PolyhedronInstance 访问 Polyhedron 的属性和实例方法。 */
-export type Polyhedron = PolyhedronInstance;
-/** 从已有的 Polyhedron 创建副本。 */
-export declare function Polyhedron(...args: [polyhedron: Polyhedron]): Polyhedron;
-/** 用 box 创建 Polyhedron。 */
-export declare function Polyhedron(...args: [box: BoundingBox]): Polyhedron;
-/** 用 frustum 创建 Polyhedron。 */
-export declare function Polyhedron(...args: [frustum: Frustum]): Polyhedron;
-/** 创建使用默认参数的 Polyhedron。 */
-export declare function Polyhedron(...args: []): Polyhedron;
 /**
  * 用于事件、属性及变量查找的字符串哈希值。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class StringHashInstance {
+export declare class StringHash {
     private readonly handle;
     private constructor();
     /** 当前值。 */
@@ -1664,26 +1652,30 @@ export declare class StringHashInstance {
     /** Calculate on StringHash using str, hash. */
     Calculate(str: string, ...options: [hash?: number]): number;
     /** 用 str 创建 StringHash。 */
-    static new(...args: [str: string]): StringHash;
+    static construct(...args: [str: string]): StringHash;
     /** 创建使用默认参数的 StringHash。 */
-    static new(...args: []): StringHash;
+    static construct(...args: []): StringHash;
     /** 从已有值复制数据。 */
     static copy(hash: StringHash): StringHash;
     /** 各分量均为零的向量。 */
     get ZERO(): StringHash;
+    /** 用 text 创建 StringHash。 */
+    static create(text: string): StringHash;
+    /** Copy string hash. */
+    static fromHash(hash: StringHash): StringHash;
+    /**
+     * Empty string hash.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static empty(): StringHash;
 }
-/** 用于事件、属性及变量查找的字符串哈希值。 */
-export type StringHash = StringHashInstance;
-/** 用 text 创建 StringHash。 */
-export declare function StringHash(text: string): StringHash;
-/** Copy string hash. */
-export declare function CopyStringHash(hash: StringHash): StringHash;
 /**
  * 可指定种子并保存状态的随机数生成器。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RandomGeneratorInstance {
+export declare class RandomGenerator {
     private readonly handle;
     private constructor();
     /** Restart the sequence from an integer seed. */
@@ -1708,143 +1700,116 @@ export declare class RandomGeneratorInstance {
     /** Return the 32-bit FNV-1a hash of a string's bytes as an integer, for turning names into seeds. */
     Hash(text: string): number;
     /** 用 seed 创建 RandomGenerator。 */
-    static new(...options: [seed?: number]): RandomGenerator;
+    static construct(...options: [seed?: number]): RandomGenerator;
+    /** 用 seed 创建 RandomGenerator。 */
+    static create(...options: [seed?: number]): RandomGenerator;
 }
-/** 可指定种子并保存状态的随机数生成器。 */
-export type RandomGenerator = RandomGeneratorInstance;
-/** 用 seed 创建 RandomGenerator。 */
-export declare function RandomGenerator(...options: [seed?: number]): RandomGenerator;
-/** 读取屏幕安全区域各边的内缩距离。 */
-export declare function GetSafeAreaInsets(...options: [calcScale?: boolean]): Rect;
-/** Convert to color. */
-export declare function ToColor(source: string): Color;
-/** Convert to integer rect. */
-export declare function ToIntRect(source: string): IntRect;
-/** Convert to integer vector2. */
-export declare function ToIntVector2(source: string): IntVector2;
-/** Convert to integer vector3. */
-export declare function ToIntVector3(source: string): IntVector3;
-/** Convert to quaternion. */
-export declare function ToQuaternion(source: string): Quaternion;
-/** Convert to rect. */
-export declare function ToRect(source: string): Rect;
-/** Convert to vector2. */
-export declare function ToVector2(source: string): Vector2;
-/** Convert to vector3. */
-export declare function ToVector3(source: string): Vector3;
-/** Convert to vector4. */
-export declare function ToVector4(source: string, ...options: [allowMissingCoords?: boolean]): Vector4;
-/** Convert to matrix3. */
-export declare function ToMatrix3(source: string): Matrix3;
-/** Convert to matrix3x4. */
-export declare function ToMatrix3x4(source: string): Matrix3x4;
-/** Convert to matrix4. */
-export declare function ToMatrix4(source: string): Matrix4;
 /**
- * 按分量在线性插值的两个端点之间取值。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
+ * 按相同维度的向量类型进行逐分量运算和插值。
+ * @need implementation: impl-sdk-typed-facade
  */
-export declare function VectorLerp(lhs: Vector2, rhs: Vector2, t: Vector2): Vector2;
-/** 按分量在线性插值的两个端点之间取值。 */
-export declare function VectorLerp(lhs: Vector3, rhs: Vector3, t: Vector3): Vector3;
-/** 按分量在线性插值的两个端点之间取值。 */
-export declare function VectorLerp(lhs: Vector4, rhs: Vector4, t: Vector4): Vector4;
-/**
- * 取两个向量各分量中的较小值组成新向量。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorMin(lhs: Vector2, rhs: Vector2): Vector2;
-/** 取两个向量各分量中的较小值组成新向量。 */
-export declare function VectorMin(lhs: IntVector2, rhs: IntVector2): IntVector2;
-/** 取两个向量各分量中的较小值组成新向量。 */
-export declare function VectorMin(lhs: Vector3, rhs: Vector3): Vector3;
-/** 取两个向量各分量中的较小值组成新向量。 */
-export declare function VectorMin(lhs: IntVector3, rhs: IntVector3): IntVector3;
-/** 取两个向量各分量中的较小值组成新向量。 */
-export declare function VectorMin(lhs: Vector4, rhs: Vector4): Vector4;
-/**
- * 取两个向量各分量中的较大值组成新向量。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorMax(lhs: Vector2, rhs: Vector2): Vector2;
-/** 取两个向量各分量中的较大值组成新向量。 */
-export declare function VectorMax(lhs: IntVector2, rhs: IntVector2): IntVector2;
-/** 取两个向量各分量中的较大值组成新向量。 */
-export declare function VectorMax(lhs: Vector3, rhs: Vector3): Vector3;
-/** 取两个向量各分量中的较大值组成新向量。 */
-export declare function VectorMax(lhs: IntVector3, rhs: IntVector3): IntVector3;
-/** 取两个向量各分量中的较大值组成新向量。 */
-export declare function VectorMax(lhs: Vector4, rhs: Vector4): Vector4;
-/**
- * 对每个向量分量分别向下取整。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorFloor(vec: Vector2): Vector2;
-/** 对每个向量分量分别向下取整。 */
-export declare function VectorFloor(vec: Vector3): Vector3;
-/** 对每个向量分量分别向下取整。 */
-export declare function VectorFloor(vec: Vector4): Vector4;
-/**
- * 对每个向量分量分别四舍五入。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorRound(vec: Vector2): Vector2;
-/** 对每个向量分量分别四舍五入。 */
-export declare function VectorRound(vec: Vector3): Vector3;
-/** 对每个向量分量分别四舍五入。 */
-export declare function VectorRound(vec: Vector4): Vector4;
-/**
- * 对每个向量分量分别向上取整。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorCeil(vec: Vector2): Vector2;
-/** 对每个向量分量分别向上取整。 */
-export declare function VectorCeil(vec: Vector3): Vector3;
-/** 对每个向量分量分别向上取整。 */
-export declare function VectorCeil(vec: Vector4): Vector4;
-/**
- * Vector floor to int using vec.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorFloorToInt(vec: Vector2): IntVector2;
-/** Vector floor to int using vec. */
-export declare function VectorFloorToInt(vec: Vector3): IntVector3;
-/**
- * Vector round to int using vec.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorRoundToInt(vec: Vector2): IntVector2;
-/** Vector round to int using vec. */
-export declare function VectorRoundToInt(vec: Vector3): IntVector3;
-/**
- * Vector ceil to int using vec.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function VectorCeilToInt(vec: Vector2): IntVector2;
-/** Vector ceil to int using vec. */
-export declare function VectorCeilToInt(vec: Vector3): IntVector3;
-/**
- * 根据输入生成可重复的伪随机值。
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function StableRandom(...args: [seed: Vector2]): number;
-/** 根据输入生成可重复的伪随机值。 */
-export declare function StableRandom(...args: [seed: number]): number;
-/** 根据输入生成可重复的伪随机值。 */
-export declare function StableRandom(...args: [seed: Vector3]): number;
-/**
- * Empty string hash.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function EmptyStringHash(): StringHash;
+export declare class VectorMath {
+    private constructor();
+    /**
+     * 按分量在线性插值的两个端点之间取值。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static Lerp(lhs: Vector2, rhs: Vector2, t: Vector2): Vector2;
+    /** 按分量在线性插值的两个端点之间取值。 */
+    static Lerp(lhs: Vector3, rhs: Vector3, t: Vector3): Vector3;
+    /** 按分量在线性插值的两个端点之间取值。 */
+    static Lerp(lhs: Vector4, rhs: Vector4, t: Vector4): Vector4;
+    /**
+     * 取两个向量各分量中的较小值组成新向量。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static Min(lhs: Vector2, rhs: Vector2): Vector2;
+    /** 取两个向量各分量中的较小值组成新向量。 */
+    static Min(lhs: IntVector2, rhs: IntVector2): IntVector2;
+    /** 取两个向量各分量中的较小值组成新向量。 */
+    static Min(lhs: Vector3, rhs: Vector3): Vector3;
+    /** 取两个向量各分量中的较小值组成新向量。 */
+    static Min(lhs: IntVector3, rhs: IntVector3): IntVector3;
+    /** 取两个向量各分量中的较小值组成新向量。 */
+    static Min(lhs: Vector4, rhs: Vector4): Vector4;
+    /**
+     * 取两个向量各分量中的较大值组成新向量。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static Max(lhs: Vector2, rhs: Vector2): Vector2;
+    /** 取两个向量各分量中的较大值组成新向量。 */
+    static Max(lhs: IntVector2, rhs: IntVector2): IntVector2;
+    /** 取两个向量各分量中的较大值组成新向量。 */
+    static Max(lhs: Vector3, rhs: Vector3): Vector3;
+    /** 取两个向量各分量中的较大值组成新向量。 */
+    static Max(lhs: IntVector3, rhs: IntVector3): IntVector3;
+    /** 取两个向量各分量中的较大值组成新向量。 */
+    static Max(lhs: Vector4, rhs: Vector4): Vector4;
+    /**
+     * 对每个向量分量分别向下取整。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static Floor(vec: Vector2): Vector2;
+    /** 对每个向量分量分别向下取整。 */
+    static Floor(vec: Vector3): Vector3;
+    /** 对每个向量分量分别向下取整。 */
+    static Floor(vec: Vector4): Vector4;
+    /**
+     * 对每个向量分量分别四舍五入。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static Round(vec: Vector2): Vector2;
+    /** 对每个向量分量分别四舍五入。 */
+    static Round(vec: Vector3): Vector3;
+    /** 对每个向量分量分别四舍五入。 */
+    static Round(vec: Vector4): Vector4;
+    /**
+     * 对每个向量分量分别向上取整。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static Ceil(vec: Vector2): Vector2;
+    /** 对每个向量分量分别向上取整。 */
+    static Ceil(vec: Vector3): Vector3;
+    /** 对每个向量分量分别向上取整。 */
+    static Ceil(vec: Vector4): Vector4;
+    /**
+     * Vector floor to int using vec.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static FloorToInt(vec: Vector2): IntVector2;
+    /** Vector floor to int using vec. */
+    static FloorToInt(vec: Vector3): IntVector3;
+    /**
+     * Vector round to int using vec.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static RoundToInt(vec: Vector2): IntVector2;
+    /** Vector round to int using vec. */
+    static RoundToInt(vec: Vector3): IntVector3;
+    /**
+     * Vector ceil to int using vec.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static CeilToInt(vec: Vector2): IntVector2;
+    /** Vector ceil to int using vec. */
+    static CeilToInt(vec: Vector3): IntVector3;
+    /**
+     * 根据输入生成可重复的伪随机值。
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static StableRandom(...args: [seed: Vector2]): number;
+    /** 根据输入生成可重复的伪随机值。 */
+    static StableRandom(...args: [seed: number]): number;
+    /** 根据输入生成可重复的伪随机值。 */
+    static StableRandom(...args: [seed: Vector3]): number;
+}

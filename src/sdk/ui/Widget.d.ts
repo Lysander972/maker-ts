@@ -335,4 +335,4 @@ interface MakerWidgetProps extends MakerEventFields<MakerWidgetEvents> {
   readonly clipPath?: string | MakerUiTable
 }
 /** 在 TSX 布局中声明 Widget 控件。 */
-declare function Widget(props: MakerWidgetProps): MakerUiPage
+declare class Widget extends MakerWidgetComponent<MakerWidgetProps> {}

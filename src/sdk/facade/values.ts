@@ -24,23 +24,23 @@ export class AnimationKeyFrameValue {
     return this.native.time
   }
   /** 当前位置。 */
-  public get position(): ApiMath.Vector3Instance {
-    return ApiMath.Vector3Instance.wrap(this.native.position)
+  public get position(): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(this.native.position)
   }
   /** 相对父级的旋转。 */
-  public get rotation(): ApiMath.QuaternionInstance {
-    return ApiMath.QuaternionInstance.wrap(this.native.rotation)
+  public get rotation(): ApiMath.Quaternion {
+    return ApiMath.Quaternion.wrap(this.native.rotation)
   }
   /** 缩放系数。 */
-  public get scale(): ApiMath.Vector3Instance {
-    return ApiMath.Vector3Instance.wrap(this.native.scale)
+  public get scale(): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(this.native.scale)
   }
   /** 根据各字段构造 AnimationKeyFrame 值。 */
   public static create(
     time: number,
-    position: ApiMath.Vector3Instance,
-    rotation: ApiMath.QuaternionInstance,
-    scale: ApiMath.Vector3Instance,
+    position: ApiMath.Vector3,
+    rotation: ApiMath.Quaternion,
+    scale: ApiMath.Vector3,
   ): AnimationKeyFrameValue {
     const value: Raw.AnimationKeyFrame = {
       time: time,
@@ -99,28 +99,28 @@ export class BillboardValue {
     return new BillboardValue(value)
   }
   /** 当前位置。 */
-  public get position(): ApiMath.Vector3Instance {
-    return ApiMath.Vector3Instance.wrap(this.native.position)
+  public get position(): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(this.native.position)
   }
   /** 尺寸或大小。 */
-  public get size(): ApiMath.Vector2Instance {
-    return ApiMath.Vector2Instance.wrap(this.native.size)
+  public get size(): ApiMath.Vector2 {
+    return ApiMath.Vector2.wrap(this.native.size)
   }
   /** The Billboard uv. */
-  public get uv(): ApiMath.RectInstance {
-    return ApiMath.RectInstance.wrap(this.native.uv)
+  public get uv(): ApiMath.Rect {
+    return ApiMath.Rect.wrap(this.native.uv)
   }
   /** 绘制颜色。 */
-  public get color(): ApiMath.ColorInstance {
-    return ApiMath.ColorInstance.wrap(this.native.color)
+  public get color(): ApiMath.Color {
+    return ApiMath.Color.wrap(this.native.color)
   }
   /** 相对父级的旋转。 */
   public get rotation(): number {
     return this.native.rotation
   }
   /** The Billboard anchor. */
-  public get anchor(): ApiMath.Vector2Instance {
-    return ApiMath.Vector2Instance.wrap(this.native.anchor)
+  public get anchor(): ApiMath.Vector2 {
+    return ApiMath.Vector2.wrap(this.native.anchor)
   }
   /** 启用状态。 */
   public get enabled(): boolean {
@@ -149,12 +149,12 @@ export class RemoteEventValue {
     return this.native.senderID
   }
   /** The RemoteEvent event type. */
-  public get eventType(): ApiMath.StringHashInstance {
-    return readHash(this.native.eventType)
+  public get eventType(): ApiMath.StringHash {
+    return ApiMath.StringHash.read(this.native.eventType)
   }
   /** The RemoteEvent event data. */
-  public get eventData(): ApiResources.VariantMapInstance {
-    return ApiResources.VariantMapInstance.wrap(this.native.eventData)
+  public get eventData(): ApiResources.VariantMap {
+    return ApiResources.VariantMap.wrap(this.native.eventData)
   }
   /** Whether in order is enabled for RemoteEvent. */
   public get inOrder(): boolean {
@@ -163,8 +163,8 @@ export class RemoteEventValue {
   /** 根据各字段构造 RemoteEvent 值。 */
   public static create(
     senderID: number,
-    eventType: ApiMath.StringHashInstance,
-    eventData: ApiResources.VariantMapInstance,
+    eventType: ApiMath.StringHash,
+    eventData: ApiResources.VariantMap,
     inOrder: boolean,
   ): RemoteEventValue {
     const value: Raw.RemoteEvent = {
@@ -194,24 +194,24 @@ export class CustomGeometryVertexValue {
     return new CustomGeometryVertexValue(value)
   }
   /** 当前位置。 */
-  public get position(): ApiMath.Vector3Instance {
-    return ApiMath.Vector3Instance.wrap(this.native.position)
+  public get position(): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(this.native.position)
   }
   /** The CustomGeometryVertex normal. */
-  public get normal(): ApiMath.Vector3Instance {
-    return ApiMath.Vector3Instance.wrap(this.native.normal)
+  public get normal(): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(this.native.normal)
   }
   /** 绘制颜色。 */
   public get color(): number {
     return this.native.color
   }
   /** The CustomGeometryVertex tex coord. */
-  public get texCoord(): ApiMath.Vector2Instance {
-    return ApiMath.Vector2Instance.wrap(this.native.texCoord)
+  public get texCoord(): ApiMath.Vector2 {
+    return ApiMath.Vector2.wrap(this.native.texCoord)
   }
   /** The CustomGeometryVertex tangent. */
-  public get tangent(): ApiMath.Vector4Instance {
-    return ApiMath.Vector4Instance.wrap(this.native.tangent)
+  public get tangent(): ApiMath.Vector4 {
+    return ApiMath.Vector4.wrap(this.native.tangent)
   }
 }
 
@@ -269,18 +269,18 @@ export class KawaiiPhysicsCollisionLimitBaseValue {
     return this.native.drivingBone
   }
   /** 相对驱动骨骼的位置偏移，序列化字段为 Offset Location。 */
-  public get offsetLocation(): ApiMath.Vector3Instance {
-    return ApiMath.Vector3Instance.wrap(this.native.offsetLocation)
+  public get offsetLocation(): ApiMath.Vector3 {
+    return ApiMath.Vector3.wrap(this.native.offsetLocation)
   }
   /** 相对驱动骨骼的旋转偏移，序列化字段为 Offset Rotation。 */
-  public get offsetRotation(): ApiMath.QuaternionInstance {
-    return ApiMath.QuaternionInstance.wrap(this.native.offsetRotation)
+  public get offsetRotation(): ApiMath.Quaternion {
+    return ApiMath.Quaternion.wrap(this.native.offsetRotation)
   }
   /** 根据各字段构造 KawaiiPhysicsCollisionLimitBaseValue 值。 */
   public static create(
     drivingBone: string,
-    offsetLocation: ApiMath.Vector3Instance,
-    offsetRotation: ApiMath.QuaternionInstance,
+    offsetLocation: ApiMath.Vector3,
+    offsetRotation: ApiMath.Quaternion,
   ): KawaiiPhysicsCollisionLimitBaseValue {
     const value: Raw.KawaiiPhysicsCollisionLimitBase = {
       drivingBone: drivingBone,
@@ -312,8 +312,8 @@ export class ModelMorphValue {
     return this.native.name
   }
   /** Hash of the morph channel name. */
-  public get nameHash(): ApiMath.StringHashInstance {
-    return readHash(this.native.nameHash)
+  public get nameHash(): ApiMath.StringHash {
+    return ApiMath.StringHash.read(this.native.nameHash)
   }
 }
 
@@ -434,27 +434,27 @@ export class NavigationGeometryInfoValue {
     return new NavigationGeometryInfoValue(value)
   }
   /** The NavigationGeometryInfo component. */
-  public get component(): ApiScene.ComponentInstance {
-    return ApiScene.ComponentInstance.wrap(this.native.component)
+  public get component(): ApiScene.Component {
+    return ApiScene.Component.wrap(this.native.component)
   }
   /** The NavigationGeometryInfo lod level. */
   public get lodLevel(): number {
     return this.native.lodLevel
   }
   /** 局部变换矩阵。 */
-  public get transform(): ApiMath.Matrix3x4Instance {
-    return ApiMath.Matrix3x4Instance.wrap(this.native.transform)
+  public get transform(): ApiMath.Matrix3x4 {
+    return ApiMath.Matrix3x4.wrap(this.native.transform)
   }
   /** The NavigationGeometryInfo bounding box. */
-  public get boundingBox(): ApiMath.BoundingBoxInstance {
-    return ApiMath.BoundingBoxInstance.wrap(this.native.boundingBox)
+  public get boundingBox(): ApiMath.BoundingBox {
+    return ApiMath.BoundingBox.wrap(this.native.boundingBox)
   }
   /** 根据各字段构造 NavigationGeometryInfo 值。 */
   public static create(
-    component: ApiScene.ComponentInstance,
+    component: ApiScene.Component,
     lodLevel: number,
-    transform: ApiMath.Matrix3x4Instance,
-    boundingBox: ApiMath.BoundingBoxInstance,
+    transform: ApiMath.Matrix3x4,
+    boundingBox: ApiMath.BoundingBox,
   ): NavigationGeometryInfoValue {
     const value: Raw.NavigationGeometryInfo = {
       component: component.native,
@@ -646,7 +646,7 @@ export class LuaFileValue {
 
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return ApiResources.ResourceInstance.wrap(this.native).GetName()
+    return ApiResources.Resource.wrap(this.native).GetName()
   }
   /** 判断两者是否引用同一引擎对象。 */
   public equals(other: LuaFileValue): boolean {
@@ -1075,10 +1075,4 @@ export class EngineBindings {
   public static get SceneResolver(): boolean {
     return EngineBindings.isBound(Raw.SceneResolver)
   }
-}
-
-function readHash(value: Raw.StringHash | string): ApiMath.StringHash {
-  return typeof value === 'string'
-    ? ApiMath.StringHash(value)
-    : ApiMath.StringHashInstance.wrap(value)
 }

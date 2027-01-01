@@ -1,27 +1,11 @@
 import * as Raw from 'maker/internal'
-import { checkSdkReturn } from './checkSdkReturn.js'
+import { SdkReturn } from './checkSdkReturn.js'
 import { Option } from 'static-oop-for-aot'
-import {
-  NodeInstance,
-  LuaScriptInstanceInstance,
-  SceneInstance,
-  type Node,
-  type Scene,
-  type LuaScriptInstance,
-} from './scene.js'
-import {
-  VariantMapInstance,
-  type VariantMap,
-  type File,
-  type VectorBuffer,
-  DeserializerInstance,
-  SerializerInstance,
-  type Deserializer,
-  type Serializer,
-} from './resources.js'
+import { Node, LuaScriptInstance, Scene } from './scene.js'
+import { VariantMap, type File, type VectorBuffer, Deserializer, Serializer } from './resources.js'
 import { CloudValue } from './services.js'
-import { EngineObjectInstance, type EngineObject } from './pointers.js'
-import { StringHashInstance, type StringHash } from './math.js'
+import { EngineObject } from './pointers.js'
+import { StringHash } from './math.js'
 /**
  * Internal event handler class (not directly used in Lua scripting)
  * @need implementation: impl-sdk-option-boundary
@@ -55,7 +39,7 @@ export class Context {
   }
   /** 返回引擎注册的类型名称。 */
   public GetTypeName(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTypeName(name),
       'Context:GetTypeName .emmylua/Context.d.lua:15 #1',
       { kind: 'string' },
@@ -63,8 +47,8 @@ export class Context {
   }
   /** 读取当前事件的发送者。 */
   public GetEventSender(): EngineObject {
-    return EngineObjectInstance.wrap(
-      checkSdkReturn(
+    return EngineObject.wrap(
+      SdkReturn.check(
         this.native.GetEventSender(),
         'Context:GetEventSender .emmylua/Context.d.lua:8 #1',
         {
@@ -280,249 +264,253 @@ export class Context {
   /** 读取当前事件的处理器。 */
   public GetEventHandler(): EventHandler {
     return EventHandler.wrap(
-      checkSdkReturn(
+      SdkReturn.check(
         this.native.GetEventHandler(),
         'Context:GetEventHandler .emmylua/Context.d.lua:11 #1',
         { kind: 'EventHandler', classes: ['EventHandler'] },
       ),
     )
   }
+
+  /** 返回当前的引擎上下文。 */
+  public static getInstance(): Context {
+    return Context.wrap(
+      SdkReturn.check(Raw.GetContext(), 'GetContext .emmylua/Context.d.lua:20 #1', {
+        kind: 'Context',
+        classes: ['Context'],
+      }),
+    )
+  }
+
+  /** 查询当前引擎上下文和事件发送者。 */
+  public static readonly instance = Context.wrap(Raw.context)
 }
-/** 返回当前的引擎上下文。 */
-export function GetContext(): Context {
-  return Context.wrap(
-    checkSdkReturn(Raw.GetContext(), 'GetContext .emmylua/Context.d.lua:20 #1', {
-      kind: 'Context',
-      classes: ['Context'],
-    }),
-  )
-}
-/** 返回当前事件的发送对象。 */
-export function GetEventSender(): EngineObject {
-  return EngineObjectInstance.wrap(
-    checkSdkReturn(Raw.GetEventSender(), 'GetEventSender .emmylua/Context.d.lua:23 #1', {
-      kind: 'Object',
-      classes: [
-        'Object',
-        'AimOffset',
-        'Animatable',
-        'AnimatedModel',
-        'AnimatedSprite2D',
-        'Animation',
-        'AnimationController',
-        'AnimationSet2D',
-        'AnimationStateMachine',
-        'Audio',
-        'BillboardSet',
-        'BlendSpaceBase',
-        'BlendSpaceResource',
-        'BlendSpace1D',
-        'BlendSpace2D',
-        'BorderImage',
-        'Button',
-        'CPUTexture',
-        'Camera',
-        'CascadeParticleSystem',
-        'CascadeParticleSystemInstance',
-        'CharacterComponent',
-        'CheckBox',
-        'CollisionBox2D',
-        'CollisionChain2D',
-        'CollisionCircle2D',
-        'CollisionEdge2D',
-        'CollisionPolygon2D',
-        'CollisionShape',
-        'CollisionShape2D',
-        'ColorLUT',
-        'Component',
-        'ComputeReadback',
-        'ComputeBuffer',
-        'ComputeDispatch',
-        'Connection',
-        'Console',
-        'Constraint',
-        'Constraint2D',
-        'ConstraintDistance2D',
-        'ConstraintFriction2D',
-        'ConstraintGear2D',
-        'ConstraintMotor2D',
-        'ConstraintMouse2D',
-        'ConstraintPrismatic2D',
-        'ConstraintPulley2D',
-        'ConstraintRevolute2D',
-        'ConstraintRope2D',
-        'ConstraintWeld2D',
-        'ConstraintWheel2D',
-        'CrowdAgent',
-        'CrowdManager',
-        'Cursor',
-        'CustomGeometry',
-        'Database',
-        'DbConnection',
-        'DebugHud',
-        'DebugRenderer',
-        'DecalSet',
-        'DepthOfField',
-        'DownloadManager',
-        'Drawable',
-        'Drawable2D',
-        'DropDownList',
-        'DynamicNavigationMesh',
-        'Engine',
-        'File',
-        'FileSelector',
-        'FileSystem',
-        'Font',
-        'FontManager',
-        'Geometry',
-        'Graphics',
-        'GrassField',
-        'HttpManager',
-        'IKConstraint',
-        'IKEffector',
-        'IKSolver',
-        'Image',
-        'IndexBuffer',
-        'Input',
-        'JSONFile',
-        'KawaiiPhysics',
-        'KinematicCharacterController',
-        'Light',
-        'LineEdit',
-        'HierarchyContainer',
-        'ListView',
-        'LocalFogVolume',
-        'Localization',
-        'Log',
-        'LuaScriptInstance',
-        'SurfaceShader',
-        'Material',
-        'Menu',
-        'MessageBox',
-        'Model',
-        'NamedPipe',
-        'NVGContextWrapper',
-        'NavArea',
-        'Navigable',
-        'NavigationMesh',
-        'NetworkPriority',
-        'Node',
-        'ObjectAnimation',
-        'Obstacle',
-        'Octree',
-        'OffMeshConnection',
-        'PackageFile',
-        'Paintable',
-        'ParameterContext',
-        'ParticleEffect',
-        'ParticleEffect2D',
-        'ParticleEmitter',
-        'ParticleEmitter2D',
-        'PhysicsWorld',
-        'PhysicsWorld2D',
-        'PrefabReference',
-        'PrefabResource',
-        'ProceduralSky',
-        'ProgressBar',
-        'RaycastVehicle',
-        'Renderer2D',
-        'Resource',
-        'ResourceWithMetadata',
-        'RibbonTrail',
-        'RigidBody',
-        'RigidBody2D',
-        'RuntimeDebugger',
-        'Scene',
-        'ScrollBar',
-        'ScrollView',
-        'Serializable',
-        'SkinTextureBuffer',
-        'SkyAtmosphere',
-        'SkyLightCapture',
-        'Skybox',
-        'Slider',
-        'Sound',
-        'SoundListener',
-        'SoundSource',
-        'SoundSource3D',
-        'SpineInstance',
-        'SplinePath',
-        'Sprite',
-        'Sprite2D',
-        'SpriteSheet2D',
-        'StaticModel',
-        'StaticModelGroup',
-        'MergedStaticModel',
-        'StaticModelMerger',
-        'StaticSprite2D',
-        'StretchableSprite2D',
-        'SvgResource',
-        'SvgInstance',
-        'Technique',
-        'Terrain',
-        'TerrainPatch',
-        'Text',
-        'Text3D',
-        'Texture',
-        'Texture2D',
-        'Texture2DArray',
-        'Texture3D',
-        'TextureCube',
-        'TileMap2D',
-        'TileMapLayer2D',
-        'Time',
-        'TmxFile2D',
-        'ToolTip',
-        'UI',
-        'UIComponent',
-        'UIElement',
-        'UISelectable',
-        'ValueAnimation',
-        'VertexBuffer',
-        'VideoTexture',
-        'VideoPlayer',
-        'View3D',
-        'VolumetricCloud',
-        'VoxelAssembly',
-        'VoxelCharacterController',
-        'VoxelConstraint',
-        'VoxelModel',
-        'VoxelPhysicsWorld',
-        'VoxelRollingContact',
-        'VoxelVehicle',
-        'VoxelVolume',
-        'WaterSurface',
-        'PlaneWaterSurface',
-        'GerstnerWaterSurface',
-        'FFTWaterSurface',
-        'WaterBody',
-        'WaterWorld',
-        'WaterViewState',
-        'Window',
-        'WorldPartitionComponent',
-        'WorldPartitionCell',
-        'XMLFile',
-        'Zone',
-        'LogicComponent',
-        'LuaFile',
-      ],
-    }),
-  )
-}
-/** 查询当前引擎上下文和事件发送者。 */
-export const context = Context.wrap(Raw.context)
+
 /** 读取正在处理的脚本事件的发送者和处理器。 */
 export class ScriptEvents {
   private constructor() {}
   /** 读取当前脚本事件的发送者。 */
   public static sender(): Option<EngineObject> {
     return Option.fromUndefined(Raw.eventSender satisfies Raw.EventSender).map((sender) =>
-      EngineObjectInstance.wrap(sender),
+      EngineObject.wrap(sender),
     )
   }
   /** 读取当前脚本事件的处理器。 */
   public static handler(): Option<EventHandler> {
     return Option.fromUndefined(Raw.eventHandler).map((handler) => EventHandler.wrap(handler))
+  }
+
+  /** 返回当前事件的发送对象。 */
+  public static GetEventSender(): EngineObject {
+    return EngineObject.wrap(
+      SdkReturn.check(Raw.GetEventSender(), 'GetEventSender .emmylua/Context.d.lua:23 #1', {
+        kind: 'Object',
+        classes: [
+          'Object',
+          'AimOffset',
+          'Animatable',
+          'AnimatedModel',
+          'AnimatedSprite2D',
+          'Animation',
+          'AnimationController',
+          'AnimationSet2D',
+          'AnimationStateMachine',
+          'Audio',
+          'BillboardSet',
+          'BlendSpaceBase',
+          'BlendSpaceResource',
+          'BlendSpace1D',
+          'BlendSpace2D',
+          'BorderImage',
+          'Button',
+          'CPUTexture',
+          'Camera',
+          'CascadeParticleSystem',
+          'CascadeParticleSystemInstance',
+          'CharacterComponent',
+          'CheckBox',
+          'CollisionBox2D',
+          'CollisionChain2D',
+          'CollisionCircle2D',
+          'CollisionEdge2D',
+          'CollisionPolygon2D',
+          'CollisionShape',
+          'CollisionShape2D',
+          'ColorLUT',
+          'Component',
+          'ComputeReadback',
+          'ComputeBuffer',
+          'ComputeDispatch',
+          'Connection',
+          'Console',
+          'Constraint',
+          'Constraint2D',
+          'ConstraintDistance2D',
+          'ConstraintFriction2D',
+          'ConstraintGear2D',
+          'ConstraintMotor2D',
+          'ConstraintMouse2D',
+          'ConstraintPrismatic2D',
+          'ConstraintPulley2D',
+          'ConstraintRevolute2D',
+          'ConstraintRope2D',
+          'ConstraintWeld2D',
+          'ConstraintWheel2D',
+          'CrowdAgent',
+          'CrowdManager',
+          'Cursor',
+          'CustomGeometry',
+          'Database',
+          'DbConnection',
+          'DebugHud',
+          'DebugRenderer',
+          'DecalSet',
+          'DepthOfField',
+          'DownloadManager',
+          'Drawable',
+          'Drawable2D',
+          'DropDownList',
+          'DynamicNavigationMesh',
+          'Engine',
+          'File',
+          'FileSelector',
+          'FileSystem',
+          'Font',
+          'FontManager',
+          'Geometry',
+          'Graphics',
+          'GrassField',
+          'HttpManager',
+          'IKConstraint',
+          'IKEffector',
+          'IKSolver',
+          'Image',
+          'IndexBuffer',
+          'Input',
+          'JSONFile',
+          'KawaiiPhysics',
+          'KinematicCharacterController',
+          'Light',
+          'LineEdit',
+          'HierarchyContainer',
+          'ListView',
+          'LocalFogVolume',
+          'Localization',
+          'Log',
+          'LuaScriptInstance',
+          'SurfaceShader',
+          'Material',
+          'Menu',
+          'MessageBox',
+          'Model',
+          'NamedPipe',
+          'NVGContextWrapper',
+          'NavArea',
+          'Navigable',
+          'NavigationMesh',
+          'NetworkPriority',
+          'Node',
+          'ObjectAnimation',
+          'Obstacle',
+          'Octree',
+          'OffMeshConnection',
+          'PackageFile',
+          'Paintable',
+          'ParameterContext',
+          'ParticleEffect',
+          'ParticleEffect2D',
+          'ParticleEmitter',
+          'ParticleEmitter2D',
+          'PhysicsWorld',
+          'PhysicsWorld2D',
+          'PrefabReference',
+          'PrefabResource',
+          'ProceduralSky',
+          'ProgressBar',
+          'RaycastVehicle',
+          'Renderer2D',
+          'Resource',
+          'ResourceWithMetadata',
+          'RibbonTrail',
+          'RigidBody',
+          'RigidBody2D',
+          'RuntimeDebugger',
+          'Scene',
+          'ScrollBar',
+          'ScrollView',
+          'Serializable',
+          'SkinTextureBuffer',
+          'SkyAtmosphere',
+          'SkyLightCapture',
+          'Skybox',
+          'Slider',
+          'Sound',
+          'SoundListener',
+          'SoundSource',
+          'SoundSource3D',
+          'SpineInstance',
+          'SplinePath',
+          'Sprite',
+          'Sprite2D',
+          'SpriteSheet2D',
+          'StaticModel',
+          'StaticModelGroup',
+          'MergedStaticModel',
+          'StaticModelMerger',
+          'StaticSprite2D',
+          'StretchableSprite2D',
+          'SvgResource',
+          'SvgInstance',
+          'Technique',
+          'Terrain',
+          'TerrainPatch',
+          'Text',
+          'Text3D',
+          'Texture',
+          'Texture2D',
+          'Texture2DArray',
+          'Texture3D',
+          'TextureCube',
+          'TileMap2D',
+          'TileMapLayer2D',
+          'Time',
+          'TmxFile2D',
+          'ToolTip',
+          'UI',
+          'UIComponent',
+          'UIElement',
+          'UISelectable',
+          'ValueAnimation',
+          'VertexBuffer',
+          'VideoTexture',
+          'VideoPlayer',
+          'View3D',
+          'VolumetricCloud',
+          'VoxelAssembly',
+          'VoxelCharacterController',
+          'VoxelConstraint',
+          'VoxelModel',
+          'VoxelPhysicsWorld',
+          'VoxelRollingContact',
+          'VoxelVehicle',
+          'VoxelVolume',
+          'WaterSurface',
+          'PlaneWaterSurface',
+          'GerstnerWaterSurface',
+          'FFTWaterSurface',
+          'WaterBody',
+          'WaterWorld',
+          'WaterViewState',
+          'Window',
+          'WorldPartitionComponent',
+          'WorldPartitionCell',
+          'XMLFile',
+          'Zone',
+          'LogicComponent',
+          'LuaFile',
+        ],
+      }),
+    )
   }
 }
 /** 接收脚本事件的名称哈希和参数表。 */
@@ -544,16 +532,16 @@ export class ScriptInstance {
   }
   /** The scene node this script is attached to */
   public get node(): Node {
-    return NodeInstance.wrap(this.native.node)
+    return Node.wrap(this.native.node)
   }
   /** The LuaScriptInstance component */
   public get instance(): LuaScriptInstance {
-    return LuaScriptInstanceInstance.wrap(this.native.instance)
+    return LuaScriptInstance.wrap(this.native.instance)
   }
   /** Get the scene node this script is attached to */
   public GetNode(): Node {
-    return NodeInstance.wrap(
-      checkSdkReturn(
+    return Node.wrap(
+      SdkReturn.check(
         this.native.GetNode(),
         'LuaScriptObject:GetNode .emmylua/LuaScriptObject.manual.d.lua:76 #1',
         { kind: 'Node', classes: ['Node', 'Scene'] },
@@ -567,7 +555,7 @@ export class ScriptInstance {
   /** 按事件名注册脚本回调，回调接收名称哈希和参数表。可用 sender 限定来源。 */
   public SubscribeToEvent(name: string, callback: ScriptCallback, sender?: Node): void {
     const receive = function (this: void, event: Raw.StringHash, data: Raw.VariantMap): void {
-      callback(StringHashInstance.wrap(event), VariantMapInstance.wrap(data))
+      callback(StringHash.wrap(event), VariantMap.wrap(data))
     }
     if (sender === undefined) this.native.SubscribeToEvent(name, receive)
     else this.native.SubscribeToEvent(sender.native, name, receive)
@@ -595,50 +583,63 @@ export class ScriptInstance {
   /** 检查是否已订阅指定事件，可按发送者限定范围。 */
   public HasSubscribedToEvent(name: string, sender?: Node): boolean {
     if (sender === undefined)
-      return checkSdkReturn(
+      return SdkReturn.check(
         this.native.HasSubscribedToEvent(name),
         'LuaScriptObject:HasSubscribedToEvent .emmylua/LuaScriptObject.manual.d.lua:119 #1',
         { kind: 'boolean' },
       )
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasSubscribedToEvent(sender.native, name),
       'LuaScriptObject:HasSubscribedToEvent .emmylua/LuaScriptObject.manual.d.lua:125 #1',
       { kind: 'boolean' },
     )
   }
-}
-/**
- * Create a new script object class that inherits from LuaScriptObject
- * Usage:
- *   MyClass = ScriptObject()
- *   function MyClass:Start() ... end
- *   function MyClass:Update(timeStep) ... end
- * @returns A new script object class
- */
-export function ScriptObject(): ScriptInstance {
-  return ScriptInstance.wrap(
-    checkSdkReturn(
-      Raw.ScriptObject(),
-      'ScriptObject .emmylua/LuaScriptObject.manual.d.lua:137 #1',
-      { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
-    ),
-  )
-}
-/** 在节点上创建脚本对象。创建失败时返回空 Option。 */
-export function CreateScriptObject(...args: [node: Node, type: string]): Option<ScriptInstance>
-/** 在节点上创建脚本对象。创建失败时返回空 Option。 */
-export function CreateScriptObject(
-  ...args: [node: Node, file: string, type: string]
-): Option<ScriptInstance>
-export function CreateScriptObject(
-  node: Node,
-  ...args: [string] | [string, string]
-): Option<ScriptInstance> {
-  if (args.length === 1)
+
+  /**
+   * Create a new script object class that inherits from LuaScriptObject
+   * Usage:
+   *   MyClass = ScriptObject()
+   *   function MyClass:Start() ... end
+   *   function MyClass:Update(timeStep) ... end
+   * @returns A new script object class
+   */
+  public static create(): ScriptInstance {
+    return ScriptInstance.wrap(
+      SdkReturn.check(
+        Raw.ScriptObject(),
+        'ScriptObject .emmylua/LuaScriptObject.manual.d.lua:137 #1',
+        { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+      ),
+    )
+  }
+  /** 在节点上创建脚本对象。创建失败时返回空 Option。 */
+  public static createOnNode(...args: [node: Node, type: string]): Option<ScriptInstance>
+  /** 在节点上创建脚本对象。创建失败时返回空 Option。 */
+  public static createOnNode(
+    ...args: [node: Node, file: string, type: string]
+  ): Option<ScriptInstance>
+  public static createOnNode(
+    node: Node,
+    ...args: [string] | [string, string]
+  ): Option<ScriptInstance> {
+    if (args.length === 1)
+      return Option.fromUndefined(
+        SdkReturn.check(
+          node.native.CreateScriptObject(args[0]),
+          'Node:CreateScriptObject .emmylua/Node.d.lua:452 #1',
+          {
+            kind: 'union',
+            alternatives: [
+              { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+              { kind: 'nil' },
+            ],
+          },
+        ),
+      ).map((value) => ScriptInstance.wrap(value))
     return Option.fromUndefined(
-      checkSdkReturn(
-        node.native.CreateScriptObject(args[0]),
-        'Node:CreateScriptObject .emmylua/Node.d.lua:452 #1',
+      SdkReturn.check(
+        node.native.CreateScriptObject(args[0], args[1]),
+        'Node:CreateScriptObject .emmylua/Node.d.lua:457 #1',
         {
           kind: 'union',
           alternatives: [
@@ -648,24 +649,27 @@ export function CreateScriptObject(
         },
       ),
     ).map((value) => ScriptInstance.wrap(value))
-  return Option.fromUndefined(
-    checkSdkReturn(
-      node.native.CreateScriptObject(args[0], args[1]),
-      'Node:CreateScriptObject .emmylua/Node.d.lua:457 #1',
-      {
-        kind: 'union',
-        alternatives: [{ kind: 'LuaScriptObject', classes: ['LuaScriptObject'] }, { kind: 'nil' }],
-      },
-    ),
-  ).map((value) => ScriptInstance.wrap(value))
-}
-/** 查找挂载在节点上的脚本对象，未找到时返回空 Option。 */
-export function GetScriptObject(node: Node, type?: string): Option<ScriptInstance> {
-  if (type === undefined)
+  }
+  /** 查找挂载在节点上的脚本对象，未找到时返回空 Option。 */
+  public static find(node: Node, type?: string): Option<ScriptInstance> {
+    if (type === undefined)
+      return Option.fromUndefined(
+        SdkReturn.check(
+          node.native.GetScriptObject(),
+          'Node:GetScriptObject .emmylua/Node.d.lua:460 #1',
+          {
+            kind: 'union',
+            alternatives: [
+              { kind: 'LuaScriptObject', classes: ['LuaScriptObject'] },
+              { kind: 'nil' },
+            ],
+          },
+        ),
+      ).map((value) => ScriptInstance.wrap(value))
     return Option.fromUndefined(
-      checkSdkReturn(
-        node.native.GetScriptObject(),
-        'Node:GetScriptObject .emmylua/Node.d.lua:460 #1',
+      SdkReturn.check(
+        node.native.GetScriptObject(type),
+        'Node:GetScriptObject .emmylua/Node.d.lua:464 #1',
         {
           kind: 'union',
           alternatives: [
@@ -675,17 +679,9 @@ export function GetScriptObject(node: Node, type?: string): Option<ScriptInstanc
         },
       ),
     ).map((value) => ScriptInstance.wrap(value))
-  return Option.fromUndefined(
-    checkSdkReturn(
-      node.native.GetScriptObject(type),
-      'Node:GetScriptObject .emmylua/Node.d.lua:464 #1',
-      {
-        kind: 'union',
-        alternatives: [{ kind: 'LuaScriptObject', classes: ['LuaScriptObject'] }, { kind: 'nil' }],
-      },
-    ),
-  ).map((value) => ScriptInstance.wrap(value))
+  }
 }
+
 /**
  * 向脚本对象注册创建、更新、序列化和销毁阶段的回调。
  * @need implementation: impl-sdk-option-boundary
@@ -725,25 +721,25 @@ export class ScriptLifecycle {
   /** Called when loading from file/network */
   public static Load(callback: (this: void, source: Deserializer) => void): void {
     Raw.LuaScriptObject.Load = (source) => {
-      callback(DeserializerInstance.wrap(source))
+      callback(Deserializer.wrap(source))
     }
   }
   /** Called when saving to file/network */
   public static Save(callback: (this: void, target: Serializer) => void): void {
     Raw.LuaScriptObject.Save = (target) => {
-      callback(SerializerInstance.wrap(target))
+      callback(Serializer.wrap(target))
     }
   }
   /** Called when receiving network update */
   public static ReadNetworkUpdate(callback: (this: void, source: Deserializer) => void): void {
     Raw.LuaScriptObject.ReadNetworkUpdate = (source) => {
-      callback(DeserializerInstance.wrap(source))
+      callback(Deserializer.wrap(source))
     }
   }
   /** Called when sending network update */
   public static WriteNetworkUpdate(callback: (this: void, target: Serializer) => void): void {
     Raw.LuaScriptObject.WriteNetworkUpdate = (target) => {
-      callback(SerializerInstance.wrap(target))
+      callback(Serializer.wrap(target))
     }
   }
   /** Called after attributes are applied */
@@ -790,11 +786,11 @@ export class SceneArchive {
   public static Save(scene: Scene, destination: File | VectorBuffer): ArchiveSaveResult {
     const [saved, error] = Raw.sceneArchive.Save(scene.native, destination.native)
     return {
-      saved: checkSdkReturn(saved, 'SceneArchive:Save .emmylua/SceneArchive.d.lua:13 #1', {
+      saved: SdkReturn.check(saved, 'SceneArchive:Save .emmylua/SceneArchive.d.lua:13 #1', {
         kind: 'boolean',
       }),
       error: Option.fromUndefined(
-        checkSdkReturn(error, 'SceneArchive:Save .emmylua/SceneArchive.d.lua:14 #2', {
+        SdkReturn.check(error, 'SceneArchive:Save .emmylua/SceneArchive.d.lua:14 #2', {
           kind: 'union',
           alternatives: [{ kind: 'string' }, { kind: 'nil' }],
         }),
@@ -815,18 +811,16 @@ export class SceneArchive {
     const [scene, data] = Raw.sceneArchive.Load(source.native)
     return {
       scene: Option.fromUndefined(
-        checkSdkReturn(scene, 'SceneArchive:Load .emmylua/SceneArchive.d.lua:20 #1', {
+        SdkReturn.check(scene, 'SceneArchive:Load .emmylua/SceneArchive.d.lua:20 #1', {
           kind: 'union',
           alternatives: [{ kind: 'Scene', classes: ['Scene'] }, { kind: 'nil' }],
         }),
-      ).map((value) => SceneInstance.wrap(value)),
+      ).map((value) => Scene.wrap(value)),
       data: CloudValue.wrap(
-        checkSdkReturn(data, 'SceneArchive:Load .emmylua/SceneArchive.d.lua:21 #2', {
+        SdkReturn.check(data, 'SceneArchive:Load .emmylua/SceneArchive.d.lua:21 #2', {
           kind: 'any',
         }),
       ),
     }
   }
 }
-/** 在文件或内存缓冲区中读写场景归档。 */
-export const sceneArchive = SceneArchive

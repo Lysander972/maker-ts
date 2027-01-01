@@ -42,4 +42,4 @@ interface MakerItemSlotProps extends MakerWidgetProps, MakerEventFields<MakerIte
   readonly showTypeIcon?: boolean
 }
 /** 在 TSX 布局中声明 ItemSlot 控件。 */
-declare function ItemSlot(props: MakerItemSlotProps): MakerUiPage
+declare class ItemSlot extends MakerWidgetComponent<MakerItemSlotProps> {}

@@ -1,15 +1,15 @@
 import * as ApiResources from './resources.js';
 import * as ApiMath from './math.js';
 import { Option } from 'static-oop-for-aot';
-import { type Material, type RenderPath, type Technique, type Texture, type Texture2D, type VectorBuffer, type VideoTexture, type WaterViewState, type XMLFile, type Model, type Skeleton, type SurfaceShader } from './resources.js';
-import { type Camera, type CustomGeometry, type Scene, type Zone } from './scene.js';
-import { type BoundingBox, type Color, type IntRect, type IntVector2, type IntVector3, type Matrix3x4, type Quaternion, type Ray, type Vector2, type Vector3, type Vector4 } from './math.js';
+import { Material, RenderPath, Technique, Texture2D, Texture, VectorBuffer, VideoTexture, WaterViewState, type XMLFile, Model, type Skeleton, type SurfaceShader } from './resources.js';
+import { Camera, Scene, Zone, type CustomGeometry } from './scene.js';
+import { BoundingBox, IntRect, IntVector2, IntVector3, Ray, Vector2, Vector3, Vector4, type Color, type Matrix3x4, type Quaternion } from './math.js';
 /**
  * 管理渲染视口、阴影和渲染质量。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RendererInstance {
+export declare class Renderer {
     private constructor();
     /** The Renderer number of viewports. */
     get numViewports(): number;
@@ -467,17 +467,17 @@ export declare class RendererInstance {
     DrawDebugGeometry(depthTest: boolean): void;
     /** Set Renderer default render path by XML file. */
     SetDefaultRenderPathByXMLFile(file: XMLFile): void;
+    /** Return renderer. */
+    static getInstance(): Renderer;
+    /** 全局渲染器，在此设置要绘制的视口。 */
+    static readonly instance: Renderer;
 }
-/** 管理渲染视口、阴影和渲染质量。 */
-export type Renderer = RendererInstance;
-/** 全局渲染器，在此设置要绘制的视口。 */
-export declare const renderer: Renderer;
 /**
  * 把场景、相机和绘制区域关联到一个渲染视口。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ViewportInstance {
+export declare class Viewport {
     private constructor();
     /** 所属场景。 */
     get scene(): Scene;
@@ -542,39 +542,37 @@ export declare class ViewportInstance {
     /** 根据屏幕位置和深度计算世界坐标。 */
     ScreenToWorldPoint(x: number, y: number, depth: number): Vector3;
     /** 创建使用默认参数的 Viewport。 */
-    static new(): Viewport;
+    static construct(): Viewport;
     /** Set Viewport render path by XML file. */
     SetRenderPathByXMLFile(file: XMLFile): void;
     /**
      * Capture Viewport render target.
      * @param callback - Data-ready callback; image is valid only during callback and raises an error if used afterwards, None on failure
      */
-    CaptureRenderTarget(targetName: string, callback: (this: void, success: boolean, image: ApiResources.ImageInstance) => void): void;
+    CaptureRenderTarget(targetName: string, callback: (this: void, success: boolean, image: ApiResources.Image) => void): void;
     /**
      * Capture Viewport render target CPU.
      * @param targetName - Named render target, captured after this view renders
      * @param callback - Original-format pixels, valid only during callback and raises an error if used afterwards; None on failure or format fallback
      */
-    CaptureRenderTargetCPU(targetName: string, callback: (this: void, success: boolean, image: ApiResources.CPUTextureInstance) => void): void;
+    CaptureRenderTargetCPU(targetName: string, callback: (this: void, success: boolean, image: ApiResources.CPUTexture) => void): void;
     /** Initialize from camera. */
     static fromCamera(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport;
     /** Initialize from rect. */
     static fromRect(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport;
+    /** 创建使用默认参数的 Viewport。 */
+    static create(...args: []): Viewport;
+    /** 为给定场景和相机创建渲染视口。 */
+    static create(...args: [scene: Scene, camera: Camera]): Viewport;
+    /** 为给定场景和相机创建渲染视口。 */
+    static create(...args: [scene: Scene, camera: Camera, rect: IntRect]): Viewport;
 }
-/** 把场景、相机和绘制区域关联到一个渲染视口。 */
-export type Viewport = ViewportInstance;
-/** 创建使用默认参数的 Viewport。 */
-export declare function Viewport(...args: []): Viewport;
-/** 为给定场景和相机创建渲染视口。 */
-export declare function Viewport(...args: [scene: Scene, camera: Camera]): Viewport;
-/** 为给定场景和相机创建渲染视口。 */
-export declare function Viewport(...args: [scene: Scene, camera: Camera, rect: IntRect]): Viewport;
 /**
  * 可作为渲染目标的纹理表面。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class RenderSurfaceInstance {
+export declare class RenderSurface {
     private constructor();
     /** The RenderSurface parent texture. */
     get parentTexture(): Texture;
@@ -637,22 +635,20 @@ export declare class RenderSurfaceInstance {
     /** 判断是否需要重新解析渲染结果。 */
     IsResolveDirty(): boolean;
     /** 用 parentTexture 创建 RenderSurface。 */
-    static new(...args: [parentTexture: Texture]): RenderSurface;
+    static construct(...args: [parentTexture: Texture]): RenderSurface;
     /** 创建使用默认参数的 RenderSurface。 */
-    static new(...args: []): RenderSurface;
+    static construct(...args: []): RenderSurface;
+    /** 用 parentTexture 创建 RenderSurface。 */
+    static create(...args: [parentTexture: Texture]): RenderSurface;
+    /** 创建使用默认参数的 RenderSurface。 */
+    static create(...args: []): RenderSurface;
 }
-/** 可作为渲染目标的纹理表面。 */
-export type RenderSurface = RenderSurfaceInstance;
-/** 用 parentTexture 创建 RenderSurface。 */
-export declare function RenderSurface(...args: [parentTexture: Texture]): RenderSurface;
-/** 创建使用默认参数的 RenderSurface。 */
-export declare function RenderSurface(...args: []): RenderSurface;
 /**
  * Procedural geometry，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ProceduralGeometryInstance {
+export declare class ProceduralGeometry {
     private constructor();
     /** Set ProceduralGeometry convert handedness. */
     SetConvertHandedness(enable: boolean): void;
@@ -770,15 +766,180 @@ export declare class ProceduralGeometryInstance {
      * afterwards; normals are not, so call ComputeVertexNormals() when the shape changes noticeably.
      */
     Deform(transform: (this: void, x: number, y: number, z: number) => Vector3): ProceduralGeometry;
+    /** Plane geometry using width, height, widthSegments, heightSegments. */
+    static PlaneGeometry(...options: [width?: number, height?: number, widthSegments?: number, heightSegments?: number]): ProceduralGeometry;
+    /** Box geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
+    static BoxGeometry(...options: [
+        width?: number,
+        height?: number,
+        depth?: number,
+        widthSegments?: number,
+        heightSegments?: number,
+        depthSegments?: number
+    ]): ProceduralGeometry;
+    /** Sphere geometry using radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength. */
+    static SphereGeometry(...options: [
+        radius?: number,
+        widthSegments?: number,
+        heightSegments?: number,
+        phiStart?: number,
+        phiLength?: number,
+        thetaStart?: number,
+        thetaLength?: number
+    ]): ProceduralGeometry;
+    /** Cylinder geometry using radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
+    static CylinderGeometry(...options: [
+        radiusTop?: number,
+        radiusBottom?: number,
+        height?: number,
+        radialSegments?: number,
+        heightSegments?: number,
+        openEnded?: boolean,
+        thetaStart?: number,
+        thetaLength?: number
+    ]): ProceduralGeometry;
+    /** Cone geometry using radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
+    static ConeGeometry(...options: [
+        radius?: number,
+        height?: number,
+        radialSegments?: number,
+        heightSegments?: number,
+        openEnded?: boolean,
+        thetaStart?: number,
+        thetaLength?: number
+    ]): ProceduralGeometry;
+    /** Circle geometry using radius, segments, thetaStart, thetaLength. */
+    static CircleGeometry(...options: [radius?: number, segments?: number, thetaStart?: number, thetaLength?: number]): ProceduralGeometry;
+    /** Ring geometry using innerRadius, outerRadius, thetaSegments, phiSegments, thetaStart, thetaLength. */
+    static RingGeometry(...options: [
+        innerRadius?: number,
+        outerRadius?: number,
+        thetaSegments?: number,
+        phiSegments?: number,
+        thetaStart?: number,
+        thetaLength?: number
+    ]): ProceduralGeometry;
+    /** Torus geometry using radius, tube, radialSegments, tubularSegments, arc. */
+    static TorusGeometry(...options: [
+        radius?: number,
+        tube?: number,
+        radialSegments?: number,
+        tubularSegments?: number,
+        arc?: number
+    ]): ProceduralGeometry;
+    /** Tetrahedron geometry using radius, detail. */
+    static TetrahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
+    /** Octahedron geometry using radius, detail. */
+    static OctahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
+    /** Icosahedron geometry using radius, detail. */
+    static IcosahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
+    /** Dodecahedron geometry using radius, detail. */
+    static DodecahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
+    /** Polyhedron geometry using vertices, indices, radius, detail. */
+    static PolyhedronGeometry(vertices: ReadonlyArray<number>, indices: ReadonlyArray<number>, ...options: [radius?: number, detail?: number]): ProceduralGeometry;
+    /** Wireframe geometry using geometry. */
+    static WireframeGeometry(geometry: ProceduralGeometry): ProceduralGeometry;
+    /** Edges geometry using geometry, thresholdAngle. */
+    static EdgesGeometry(geometry: ProceduralGeometry, ...options: [thresholdAngle?: number]): ProceduralGeometry;
+    /** Box line geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
+    static BoxLineGeometry(...options: [
+        width?: number,
+        height?: number,
+        depth?: number,
+        widthSegments?: number,
+        heightSegments?: number,
+        depthSegments?: number
+    ]): ProceduralGeometry;
+    /** Torus knot geometry using radius, tube, tubularSegments, radialSegments, p, q. */
+    static TorusKnotGeometry(...options: [
+        radius?: number,
+        tube?: number,
+        tubularSegments?: number,
+        radialSegments?: number,
+        p?: number,
+        q?: number
+    ]): ProceduralGeometry;
+    /** Lathe geometry using points, segments, phiStart, phiLength. */
+    static LatheGeometry(points: ReadonlyArray<Vector2>, ...options: [segments?: number, phiStart?: number, phiLength?: number]): ProceduralGeometry;
+    /** Tube geometry using points, tubularSegments, radius, radialSegments, closed. */
+    static TubeGeometry(points: ReadonlyArray<Vector3>, ...options: [
+        tubularSegments?: number,
+        radius?: number,
+        radialSegments?: number,
+        closed?: boolean
+    ]): ProceduralGeometry;
+    /** Capsule geometry using radius, height, capSegments, radialSegments, heightSegments. */
+    static CapsuleGeometry(...options: [
+        radius?: number,
+        height?: number,
+        capSegments?: number,
+        radialSegments?: number,
+        heightSegments?: number
+    ]): ProceduralGeometry;
+    /** Rounded box geometry using width, height, depth, segments, radius. */
+    static RoundedBoxGeometry(...options: [
+        width?: number,
+        height?: number,
+        depth?: number,
+        segments?: number,
+        radius?: number
+    ]): ProceduralGeometry;
+    /** Convex geometry using points. */
+    static ConvexGeometry(points: ReadonlyArray<Vector3>): ProceduralGeometry;
+    /** Shape geometry using contour. */
+    static ShapeGeometry(contour: ReadonlyArray<Vector2>): ProceduralGeometry;
+    /** Extrude geometry using contour, depth. */
+    static ExtrudeGeometry(contour: ReadonlyArray<Vector2>, ...options: [depth?: number]): ProceduralGeometry;
+    /** Decal geometry using mesh, position, orientation, size. */
+    static DecalGeometry(mesh: ProceduralGeometry, position: Vector3, orientation: Quaternion, size: Vector3): ProceduralGeometry;
+    /** Teapot geometry using size, segments, bottom, lid, body, fitLid, blinn. */
+    static TeapotGeometry(...options: [
+        size?: number,
+        segments?: number,
+        bottom?: boolean,
+        lid?: boolean,
+        body?: boolean,
+        fitLid?: boolean,
+        blinn?: boolean
+    ]): ProceduralGeometry;
+    /**
+     * Box with narrow flat chamfers on every edge and corner (chamfer defaults to 0.008 and is clamped to 90% of the
+     * smallest half extent), which gives soft highlights along the edges. UVs are in length units (one UV unit per
+     * meter), so a tiling texture keeps one density on every face; textures meant to cover a whole face once do not
+     * fit. 96 vertices, 44 triangles.
+     */
+    static ChamferBoxGeometry(...options: [width?: number, height?: number, depth?: number, chamfer?: number]): ProceduralGeometry;
+    /**
+     * Return a copy in which vertices whose position, normal, UV and color all match within tolerance (default 1e-4)
+     * are merged (three.js mergeVertices). Vertices on hard edges differ in normal and stay separate.
+     */
+    static MergeVertices(geometry: ProceduralGeometry, ...options: [tolerance?: number]): ProceduralGeometry;
+    /**
+     * Return a copy whose normals are smoothed across faces meeting at less than creaseAngle radians (default pi / 3)
+     * and stay hard above it (three.js toCreasedNormals). The result is non-indexed: three vertices per triangle.
+     */
+    static ToCreasedNormals(geometry: ProceduralGeometry, ...options: [creaseAngle?: number]): ProceduralGeometry;
+    /** Parametric geometry using functionName, slices, stacks. */
+    static ParametricGeometry(functionName: string, ...options: [slices?: number, stacks?: number]): ProceduralGeometry;
+    /**
+     * Loft geometry using sections, closedSections.
+     * @param sections - Array of cross-sections, each a Lua array of Vector3 (uniform length)
+     */
+    static LoftGeometry(sections: ReadonlyArray<ReadonlyArray<Vector3>>, ...options: [closedSections?: boolean]): ProceduralGeometry;
+    /**
+     * Concatenate geometries into a new one (three.js mergeGeometries); the inputs are not modified. With useGroups,
+     * entry i becomes material group i - 1, which is sub-geometry i - 1 of ToModel(). Unlike three.js, the inputs may
+     * have different attributes: when any input has vertex colors the others get white ones, and missing UVs become
+     * zero. Returns Option.None() (and logs an error) when triangle and line geometries are mixed.
+     */
+    static MergeGeometries(geometries: ReadonlyArray<ProceduralGeometry>, ...options: [useGroups?: boolean]): Option<ProceduralGeometry>;
 }
-/** 以 ProceduralGeometryInstance 访问 ProceduralGeometry 的属性和实例方法。 */
-export type ProceduralGeometry = ProceduralGeometryInstance;
 /**
  * Compute buffer，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ComputeBufferInstance {
+export declare class ComputeBuffer {
     private constructor();
     /** Allocate zero-initialized storage with 1..2^24 elements; failure preserves previous storage. */
     SetSize(elementType: string, count: number): boolean;
@@ -798,20 +959,18 @@ export declare class ComputeBufferInstance {
     /** Return the most recent allocation error; readback requests carry their own diagnostics. */
     GetLastError(): string;
     /** 创建使用默认参数的 ComputeBuffer。 */
-    static new(): ComputeBuffer;
+    static construct(): ComputeBuffer;
     /** Allocate storage initialized with exactly count * stride bytes. */
     SetSizeByVectorBuffer(elementType: string, count: number, data: VectorBuffer): boolean;
+    /** 创建使用默认参数的 ComputeBuffer。 */
+    static create(): ComputeBuffer;
 }
-/** 以 ComputeBufferInstance 访问 ComputeBuffer 的属性和实例方法。 */
-export type ComputeBuffer = ComputeBufferInstance;
-/** 创建使用默认参数的 ComputeBuffer。 */
-export declare function ComputeBuffer(): ComputeBuffer;
 /**
  * Compute dispatch，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ComputeDispatchInstance {
+export declare class ComputeDispatch {
     private constructor();
     /** Load and prepare a compute .shader for the active device; failure preserves previous state. */
     SetShader(resourceName: string): boolean;
@@ -842,7 +1001,7 @@ export declare class ComputeDispatchInstance {
     /** Return the most recent preparation, binding or submission error. */
     GetLastError(): string;
     /** 创建使用默认参数的 ComputeDispatch。 */
-    static new(): ComputeDispatch;
+    static construct(): ComputeDispatch;
     /** Bind a compute resource, resetting parameters and bindings after successful preparation. */
     SetShaderBySurfaceShader(shader: SurfaceShader): boolean;
     /**
@@ -853,17 +1012,15 @@ export declare class ComputeDispatchInstance {
     CreateBufferByVectorBuffer(name: string, count: number, data: VectorBuffer): ComputeBuffer;
     /** Set a uniform by source name; dense Lua tables represent vectors, matrices or uniform arrays. */
     SetShaderParameter(name: string, value: ComputeShaderValue): boolean;
+    /** 创建使用默认参数的 ComputeDispatch。 */
+    static create(): ComputeDispatch;
 }
-/** 以 ComputeDispatchInstance 访问 ComputeDispatch 的属性和实例方法。 */
-export type ComputeDispatch = ComputeDispatchInstance;
-/** 创建使用默认参数的 ComputeDispatch。 */
-export declare function ComputeDispatch(): ComputeDispatch;
 /**
  * Compute readback，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ComputeReadbackInstance {
+export declare class ComputeReadback {
     private constructor();
     /** Return whether data or an error is available without waiting for the GPU. */
     IsReady(): boolean;
@@ -874,14 +1031,12 @@ export declare class ComputeReadbackInstance {
     /** Return a copy of the completed snapshot, or an empty buffer before success. */
     GetData(): VectorBuffer;
 }
-/** 以 ComputeReadbackInstance 访问 ComputeReadback 的属性和实例方法。 */
-export type ComputeReadback = ComputeReadbackInstance;
 /**
  * Environment bake cache rendering interface.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class EnvironmentBakeCacheInstance {
+export declare class EnvironmentBakeCache {
     private constructor();
     /** Whether gpu bake is enabled for EnvironmentBakeCache. */
     get gpuBakeEnabled(): boolean;
@@ -898,17 +1053,17 @@ export declare class EnvironmentBakeCacheInstance {
      * Returns whether the result is ready (cache hit).
      */
     RequestBake(sourceTexture: Texture): boolean;
+    /** Return environment bake cache. */
+    static getInstance(): EnvironmentBakeCache;
+    /** 管理烘焙生成的环境光照资源缓存。 */
+    static readonly instance: EnvironmentBakeCache;
 }
-/** 以 EnvironmentBakeCacheInstance 访问 EnvironmentBakeCache 的属性和实例方法。 */
-export type EnvironmentBakeCache = EnvironmentBakeCacheInstance;
-/** 管理烘焙生成的环境光照资源缓存。 */
-export declare const environmentBakeCache: EnvironmentBakeCache;
 /**
  * Spine instance，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SpineInstanceInstance {
+export declare class SpineInstance {
     private constructor();
     /** 从指定数据源加载对象内容。 */
     Load(skeletonPath: string): boolean;
@@ -1004,14 +1159,12 @@ export declare class SpineInstanceInstance {
     /** Set SpineInstance mix. */
     SetMix(fromAnim: string, toAnim: string, duration: number): void;
 }
-/** 以 SpineInstanceInstance 访问 SpineInstance 的属性和实例方法。 */
-export type SpineInstance = SpineInstanceInstance;
 /**
  * Spine bone，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SpineBoneInstance {
+export declare class SpineBone {
     private constructor();
     /** Check whether SpineBone is valid. */
     IsValid(): boolean;
@@ -1058,14 +1211,12 @@ export declare class SpineBoneInstance {
     /** local wx, wy = bone:LocalToWorld(localX, localY) */
     LocalToWorld(localX: number, localY: number): void;
 }
-/** 以 SpineBoneInstance 访问 SpineBone 的属性和实例方法。 */
-export type SpineBone = SpineBoneInstance;
 /**
  * Spine slot，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SpineSlotInstance {
+export declare class SpineSlot {
     private constructor();
     /** Check whether SpineSlot is valid. */
     IsValid(): boolean;
@@ -1086,14 +1237,12 @@ export declare class SpineSlotInstance {
     /** Set SpineSlot to setup pose. */
     SetToSetupPose(): void;
 }
-/** 以 SpineSlotInstance 访问 SpineSlot 的属性和实例方法。 */
-export type SpineSlot = SpineSlotInstance;
 /**
  * Video player，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class VideoPlayerInstance {
+export declare class VideoPlayer {
     private constructor();
     /** 是否正在异步加载。 */
     get asyncLoading(): boolean;
@@ -1180,7 +1329,7 @@ export declare class VideoPlayerInstance {
     /** 判断是否正在异步加载。 */
     IsAsyncLoading(): boolean;
     /** 创建使用默认参数的 VideoPlayer。 */
-    static new(): VideoPlayer;
+    static construct(): VideoPlayer;
     /**
      * Asynchronously load video from URL/path (non-blocking).
      * Loading happens on background thread (native) or natively async (WASM).
@@ -1189,171 +1338,9 @@ export declare class VideoPlayerInstance {
      * @returns true if async load was successfully started
      */
     AsyncLoad(source: string, ...options: [width?: number, height?: number, callback?: (this: void, result: number) => void]): boolean;
+    /** 创建使用默认参数的 VideoPlayer。 */
+    static create(): VideoPlayer;
 }
-/** 以 VideoPlayerInstance 访问 VideoPlayer 的属性和实例方法。 */
-export type VideoPlayer = VideoPlayerInstance;
-/** 创建使用默认参数的 VideoPlayer。 */
-export declare function VideoPlayer(): VideoPlayer;
-/** Return environment bake cache. */
-export declare function GetEnvironmentBakeCache(): EnvironmentBakeCache;
-/** Plane geometry using width, height, widthSegments, heightSegments. */
-export declare function PlaneGeometry(...options: [width?: number, height?: number, widthSegments?: number, heightSegments?: number]): ProceduralGeometry;
-/** Box geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
-export declare function BoxGeometry(...options: [
-    width?: number,
-    height?: number,
-    depth?: number,
-    widthSegments?: number,
-    heightSegments?: number,
-    depthSegments?: number
-]): ProceduralGeometry;
-/** Sphere geometry using radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength. */
-export declare function SphereGeometry(...options: [
-    radius?: number,
-    widthSegments?: number,
-    heightSegments?: number,
-    phiStart?: number,
-    phiLength?: number,
-    thetaStart?: number,
-    thetaLength?: number
-]): ProceduralGeometry;
-/** Cylinder geometry using radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
-export declare function CylinderGeometry(...options: [
-    radiusTop?: number,
-    radiusBottom?: number,
-    height?: number,
-    radialSegments?: number,
-    heightSegments?: number,
-    openEnded?: boolean,
-    thetaStart?: number,
-    thetaLength?: number
-]): ProceduralGeometry;
-/** Cone geometry using radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
-export declare function ConeGeometry(...options: [
-    radius?: number,
-    height?: number,
-    radialSegments?: number,
-    heightSegments?: number,
-    openEnded?: boolean,
-    thetaStart?: number,
-    thetaLength?: number
-]): ProceduralGeometry;
-/** Circle geometry using radius, segments, thetaStart, thetaLength. */
-export declare function CircleGeometry(...options: [radius?: number, segments?: number, thetaStart?: number, thetaLength?: number]): ProceduralGeometry;
-/** Ring geometry using innerRadius, outerRadius, thetaSegments, phiSegments, thetaStart, thetaLength. */
-export declare function RingGeometry(...options: [
-    innerRadius?: number,
-    outerRadius?: number,
-    thetaSegments?: number,
-    phiSegments?: number,
-    thetaStart?: number,
-    thetaLength?: number
-]): ProceduralGeometry;
-/** Torus geometry using radius, tube, radialSegments, tubularSegments, arc. */
-export declare function TorusGeometry(...options: [
-    radius?: number,
-    tube?: number,
-    radialSegments?: number,
-    tubularSegments?: number,
-    arc?: number
-]): ProceduralGeometry;
-/** Tetrahedron geometry using radius, detail. */
-export declare function TetrahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
-/** Octahedron geometry using radius, detail. */
-export declare function OctahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
-/** Icosahedron geometry using radius, detail. */
-export declare function IcosahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
-/** Dodecahedron geometry using radius, detail. */
-export declare function DodecahedronGeometry(...options: [radius?: number, detail?: number]): ProceduralGeometry;
-/** Polyhedron geometry using vertices, indices, radius, detail. */
-export declare function PolyhedronGeometry(vertices: ReadonlyArray<number>, indices: ReadonlyArray<number>, ...options: [radius?: number, detail?: number]): ProceduralGeometry;
-/** Wireframe geometry using geometry. */
-export declare function WireframeGeometry(geometry: ProceduralGeometry): ProceduralGeometry;
-/** Edges geometry using geometry, thresholdAngle. */
-export declare function EdgesGeometry(geometry: ProceduralGeometry, ...options: [thresholdAngle?: number]): ProceduralGeometry;
-/** Box line geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
-export declare function BoxLineGeometry(...options: [
-    width?: number,
-    height?: number,
-    depth?: number,
-    widthSegments?: number,
-    heightSegments?: number,
-    depthSegments?: number
-]): ProceduralGeometry;
-/** Torus knot geometry using radius, tube, tubularSegments, radialSegments, p, q. */
-export declare function TorusKnotGeometry(...options: [
-    radius?: number,
-    tube?: number,
-    tubularSegments?: number,
-    radialSegments?: number,
-    p?: number,
-    q?: number
-]): ProceduralGeometry;
-/** Lathe geometry using points, segments, phiStart, phiLength. */
-export declare function LatheGeometry(points: ReadonlyArray<Vector2>, ...options: [segments?: number, phiStart?: number, phiLength?: number]): ProceduralGeometry;
-/** Tube geometry using points, tubularSegments, radius, radialSegments, closed. */
-export declare function TubeGeometry(points: ReadonlyArray<Vector3>, ...options: [tubularSegments?: number, radius?: number, radialSegments?: number, closed?: boolean]): ProceduralGeometry;
-/** Capsule geometry using radius, height, capSegments, radialSegments, heightSegments. */
-export declare function CapsuleGeometry(...options: [
-    radius?: number,
-    height?: number,
-    capSegments?: number,
-    radialSegments?: number,
-    heightSegments?: number
-]): ProceduralGeometry;
-/** Rounded box geometry using width, height, depth, segments, radius. */
-export declare function RoundedBoxGeometry(...options: [width?: number, height?: number, depth?: number, segments?: number, radius?: number]): ProceduralGeometry;
-/** Convex geometry using points. */
-export declare function ConvexGeometry(points: ReadonlyArray<Vector3>): ProceduralGeometry;
-/** Shape geometry using contour. */
-export declare function ShapeGeometry(contour: ReadonlyArray<Vector2>): ProceduralGeometry;
-/** Extrude geometry using contour, depth. */
-export declare function ExtrudeGeometry(contour: ReadonlyArray<Vector2>, ...options: [depth?: number]): ProceduralGeometry;
-/** Decal geometry using mesh, position, orientation, size. */
-export declare function DecalGeometry(mesh: ProceduralGeometry, position: Vector3, orientation: Quaternion, size: Vector3): ProceduralGeometry;
-/** Teapot geometry using size, segments, bottom, lid, body, fitLid, blinn. */
-export declare function TeapotGeometry(...options: [
-    size?: number,
-    segments?: number,
-    bottom?: boolean,
-    lid?: boolean,
-    body?: boolean,
-    fitLid?: boolean,
-    blinn?: boolean
-]): ProceduralGeometry;
-/**
- * Box with narrow flat chamfers on every edge and corner (chamfer defaults to 0.008 and is clamped to 90% of the
- * smallest half extent), which gives soft highlights along the edges. UVs are in length units (one UV unit per
- * meter), so a tiling texture keeps one density on every face; textures meant to cover a whole face once do not
- * fit. 96 vertices, 44 triangles.
- */
-export declare function ChamferBoxGeometry(...options: [width?: number, height?: number, depth?: number, chamfer?: number]): ProceduralGeometry;
-/**
- * Return a copy in which vertices whose position, normal, UV and color all match within tolerance (default 1e-4)
- * are merged (three.js mergeVertices). Vertices on hard edges differ in normal and stay separate.
- */
-export declare function MergeVertices(geometry: ProceduralGeometry, ...options: [tolerance?: number]): ProceduralGeometry;
-/**
- * Return a copy whose normals are smoothed across faces meeting at less than creaseAngle radians (default pi / 3)
- * and stay hard above it (three.js toCreasedNormals). The result is non-indexed: three vertices per triangle.
- */
-export declare function ToCreasedNormals(geometry: ProceduralGeometry, ...options: [creaseAngle?: number]): ProceduralGeometry;
-/** Return renderer. */
-export declare function GetRenderer(): Renderer;
-/** Parametric geometry using functionName, slices, stacks. */
-export declare function ParametricGeometry(functionName: string, ...options: [slices?: number, stacks?: number]): ProceduralGeometry;
-/**
- * Loft geometry using sections, closedSections.
- * @param sections - Array of cross-sections, each a Lua array of Vector3 (uniform length)
- */
-export declare function LoftGeometry(sections: ReadonlyArray<ReadonlyArray<Vector3>>, ...options: [closedSections?: boolean]): ProceduralGeometry;
-/**
- * Concatenate geometries into a new one (three.js mergeGeometries); the inputs are not modified. With useGroups,
- * entry i becomes material group i - 1, which is sub-geometry i - 1 of ToModel(). Unlike three.js, the inputs may
- * have different attributes: when any input has vertex colors the others get white ones, and missing UVs become
- * zero. Returns Option.None() (and logs an error) when triangle and line geometries are mixed.
- */
-export declare function MergeGeometries(geometries: ReadonlyArray<ProceduralGeometry>, ...options: [useGroups?: boolean]): Option<ProceduralGeometry>;
 /**
  * Noise color options rendering interface.
  * @need implementation: impl-sdk-option-boundary
@@ -1363,7 +1350,7 @@ export declare class NoiseColorOptions {
     /** Set NoiseColorOptions scale. */
     setScale(value: number): this;
     /** Set NoiseColorOptions scale vector. */
-    setScaleVector(value: ApiMath.Vector3Instance): this;
+    setScaleVector(value: ApiMath.Vector3): this;
     /** Set NoiseColorOptions base. */
     setBase(value: number): this;
     /** Set NoiseColorOptions range. */
@@ -1378,15 +1365,15 @@ export declare class NoiseColorOptions {
  */
 export declare class GradientColorOptions {
     /** Set GradientColorOptions axis. */
-    setAxis(value: ApiMath.Vector3Instance): this;
+    setAxis(value: ApiMath.Vector3): this;
     /** Set GradientColorOptions from. */
     setFrom(value: number): this;
     /** Set GradientColorOptions to. */
     setTo(value: number): this;
     /** Set GradientColorOptions color from. */
-    setColorFrom(value: ApiMath.ColorInstance): this;
+    setColorFrom(value: ApiMath.Color): this;
     /** Set GradientColorOptions color to. */
-    setColorTo(value: ApiMath.ColorInstance): this;
+    setColorTo(value: ApiMath.Color): this;
 }
 /**
  * Grime options rendering interface.
@@ -1413,7 +1400,7 @@ export declare class GrimeOptions {
     /** Set GrimeOptions ground darken. */
     setGroundDarken(value: number): this;
     /** Set GrimeOptions ground tint. */
-    setGroundTint(value: ApiMath.ColorInstance): this;
+    setGroundTint(value: ApiMath.Color): this;
 }
 /**
  * Compute shader value rendering interface.
@@ -1427,23 +1414,23 @@ export declare class ComputeShaderValue {
     /** 用 boolean 值构造着色器参数。 */
     static boolean(value: boolean): ComputeShaderValue;
     /** 用 Vector2 值构造着色器参数。 */
-    static Vector2(value: ApiMath.Vector2Instance): ComputeShaderValue;
+    static Vector2(value: ApiMath.Vector2): ComputeShaderValue;
     /** 用 Vector3 值构造着色器参数。 */
-    static Vector3(value: ApiMath.Vector3Instance): ComputeShaderValue;
+    static Vector3(value: ApiMath.Vector3): ComputeShaderValue;
     /** 用 Vector4 值构造着色器参数。 */
-    static Vector4(value: ApiMath.Vector4Instance): ComputeShaderValue;
+    static Vector4(value: ApiMath.Vector4): ComputeShaderValue;
     /** 用 Color 值构造着色器参数。 */
-    static Color(value: ApiMath.ColorInstance): ComputeShaderValue;
+    static Color(value: ApiMath.Color): ComputeShaderValue;
     /** 用 IntVector2 值构造着色器参数。 */
-    static IntVector2(value: ApiMath.IntVector2Instance): ComputeShaderValue;
+    static IntVector2(value: ApiMath.IntVector2): ComputeShaderValue;
     /** 用 IntVector3 值构造着色器参数。 */
-    static IntVector3(value: ApiMath.IntVector3Instance): ComputeShaderValue;
+    static IntVector3(value: ApiMath.IntVector3): ComputeShaderValue;
     /** 用 Matrix3 值构造着色器参数。 */
-    static Matrix3(value: ApiMath.Matrix3Instance): ComputeShaderValue;
+    static Matrix3(value: ApiMath.Matrix3): ComputeShaderValue;
     /** 用 Matrix4 值构造着色器参数。 */
-    static Matrix4(value: ApiMath.Matrix4Instance): ComputeShaderValue;
+    static Matrix4(value: ApiMath.Matrix4): ComputeShaderValue;
     /** 用 VectorBuffer 值构造着色器参数。 */
-    static VectorBuffer(value: ApiResources.VectorBufferInstance): ComputeShaderValue;
+    static VectorBuffer(value: ApiResources.VectorBuffer): ComputeShaderValue;
     /** 用 Variant 值构造着色器参数。 */
-    static Variant(value: ApiResources.VariantInstance): ComputeShaderValue;
+    static Variant(value: ApiResources.Variant): ComputeShaderValue;
 }

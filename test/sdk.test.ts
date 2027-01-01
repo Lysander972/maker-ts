@@ -237,7 +237,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'typescript.log',
     '自动映射 Lua 堆栈',
     'npm run build -- --reinit',
-    'time.GetTimeStep()',
+    'Time.instance.GetTimeStep()',
     'UI.SetRoot',
   ])
     assert.ok(guide.includes(step), step)
@@ -2454,7 +2454,7 @@ test('zero argument init creates one repository, checks game sources and uses th
 
   writeFileSync(
     join(cwd, 'src/main.ts'),
-    "import {Vector3, type Node} from 'maker'\nexport function move(n:Node){n.SetPosition(Vector3(1,2,3))}\nexport function camera(n:Node):import('maker').Camera{return n.GetComponent('Camera')}\n// @ts-expect-error Vector3 arguments are numbers\nVector3('x',2,3)\n",
+    "import {Vector3, type Node} from 'maker'\nexport function move(n:Node){n.SetPosition(Vector3.create(1,2,3))}\nexport function camera(n:Node):import('maker').Camera{return n.GetComponent('Camera')}\n// @ts-expect-error Vector3 arguments are numbers\nVector3.create('x',2,3)\n",
   )
   run(process.execPath, resolve('node_modules/typescript/bin/tsc'))
   assert.equal(existsSync(join(cwd, '_build/types/maker-sdk.d.ts')), false)

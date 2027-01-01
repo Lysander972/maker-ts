@@ -116,4 +116,4 @@ interface MakerModalProps
   readonly contentFontSize?: number
 }
 /** 在 TSX 布局中声明 Modal 控件。 */
-declare function Modal(props: MakerModalProps): MakerUiPage
+declare class Modal extends MakerWidgetComponent<MakerModalProps> {}

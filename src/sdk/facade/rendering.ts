@@ -3,59 +3,34 @@ import * as ApiMath from './math.js'
 
 import { Option } from 'static-oop-for-aot'
 import * as Raw from 'maker/internal'
-import { checkSdkReturn } from './checkSdkReturn.js'
+import { SdkReturn } from './checkSdkReturn.js'
 import {
-  MaterialInstance,
-  RenderPathInstance,
-  TechniqueInstance,
-  Texture2DInstance,
-  TextureInstance,
-  VectorBufferInstance,
-  VideoTextureInstance,
-  WaterViewStateInstance,
-  type Material,
-  type RenderPath,
-  type Technique,
-  type Texture,
-  type Texture2D,
-  type VectorBuffer,
-  type VideoTexture,
-  type WaterViewState,
+  Material,
+  RenderPath,
+  Technique,
+  Texture2D,
+  Texture,
+  VectorBuffer,
+  VideoTexture,
+  WaterViewState,
   type XMLFile,
-  type Model,
+  Model,
   type Skeleton,
-  ModelInstance,
   type SurfaceShader,
 } from './resources.js'
+import { Camera, Scene, Zone, type CustomGeometry } from './scene.js'
 import {
-  CameraInstance,
-  SceneInstance,
-  ZoneInstance,
-  type Camera,
-  type CustomGeometry,
-  type Scene,
-  type Zone,
-} from './scene.js'
-import {
-  BoundingBoxInstance,
-  IntRectInstance,
-  IntVector2Instance,
-  IntVector3Instance,
-  RayInstance,
-  Vector2Instance,
-  Vector3Instance,
-  Vector4Instance,
-  type BoundingBox,
+  BoundingBox,
+  IntRect,
+  IntVector2,
+  IntVector3,
+  Ray,
+  Vector2,
+  Vector3,
+  Vector4,
   type Color,
-  type IntRect,
-  type IntVector2,
-  type IntVector3,
   type Matrix3x4,
   type Quaternion,
-  type Ray,
-  type Vector2,
-  type Vector3,
-  type Vector4,
 } from './math.js'
 
 /**
@@ -63,15 +38,15 @@ import {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class RendererInstance {
+export class Renderer {
   /** @internal */
   public readonly native: Raw.Renderer
   private constructor(value: Raw.Renderer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Renderer): RendererInstance {
-    return new RendererInstance(value)
+  public static wrap(value: Raw.Renderer): Renderer {
+    return new Renderer(value)
   }
   /** The Renderer number of viewports. */
   public get numViewports(): number {
@@ -83,7 +58,7 @@ export class RendererInstance {
   }
   /** The Renderer default render path. */
   public get defaultRenderPath(): RenderPath {
-    return RenderPathInstance.wrap(this.native.defaultRenderPath)
+    return RenderPath.wrap(this.native.defaultRenderPath)
   }
   /** Set the Renderer default render path. */
   public set defaultRenderPath(value: RenderPath) {
@@ -91,7 +66,7 @@ export class RendererInstance {
   }
   /** The Renderer default technique. */
   public get defaultTechnique(): Technique {
-    return TechniqueInstance.wrap(this.native.defaultTechnique)
+    return Technique.wrap(this.native.defaultTechnique)
   }
   /** Set the Renderer default technique. */
   public set defaultTechnique(value: Technique) {
@@ -335,26 +310,26 @@ export class RendererInstance {
   }
   /** The Renderer default zone. */
   public get defaultZone(): Zone {
-    return ZoneInstance.wrap(this.native.defaultZone)
+    return Zone.wrap(this.native.defaultZone)
   }
   /** The Renderer default material. */
   public get defaultMaterial(): Material {
-    return MaterialInstance.wrap(this.native.defaultMaterial)
+    return Material.wrap(this.native.defaultMaterial)
   }
   /** The Renderer default light ramp. */
   public get defaultLightRamp(): Texture2D {
-    return Texture2DInstance.wrap(this.native.defaultLightRamp)
+    return Texture2D.wrap(this.native.defaultLightRamp)
   }
   /** The Renderer default light spot. */
   public get defaultLightSpot(): Texture2D {
-    return Texture2DInstance.wrap(this.native.defaultLightSpot)
+    return Texture2D.wrap(this.native.defaultLightSpot)
   }
   /**
    * Dump ready atmosphere LUTs as raw float DDS files asynchronously; the output directory must exist.
    * Returns false while the scene has no matching ready atmosphere version.
    */
   public DumpSkyAtmosphereLuts(scene: Scene, pathPrefix: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.DumpSkyAtmosphereLuts(scene.native, pathPrefix),
       'Renderer:DumpSkyAtmosphereLuts .emmylua/Renderer.d.lua:51 #1',
       { kind: 'boolean' },
@@ -363,33 +338,33 @@ export class RendererInstance {
   /** Set Renderer number of viewports. */
   public SetNumViewports(num: number): void {
     const [result] = this.native.SetNumViewports(num)
-    checkSdkReturn(result, 'Renderer:SetNumViewports .emmylua/Renderer.d.lua:55 #1', {
+    SdkReturn.check(result, 'Renderer:SetNumViewports .emmylua/Renderer.d.lua:55 #1', {
       kind: 'nil',
     })
   }
   /** 把视口绑定到指定的渲染槽，首个槽的索引为 0。 */
   public SetViewport(index: number, viewport: Viewport): void {
     const [result] = this.native.SetViewport(index, viewport.native)
-    checkSdkReturn(result, 'Renderer:SetViewport .emmylua/Renderer.d.lua:60 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Renderer:SetViewport .emmylua/Renderer.d.lua:60 #1', { kind: 'nil' })
   }
   /** Set Renderer default render path. */
   public SetDefaultRenderPath(renderPath: RenderPath): void {
     const [result] = this.native.SetDefaultRenderPath(renderPath.native)
-    checkSdkReturn(result, 'Renderer:SetDefaultRenderPath .emmylua/Renderer.d.lua:64 #1', {
+    SdkReturn.check(result, 'Renderer:SetDefaultRenderPath .emmylua/Renderer.d.lua:64 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer default technique. */
   public SetDefaultTechnique(technique: Technique): void {
     const [result] = this.native.SetDefaultTechnique(technique.native)
-    checkSdkReturn(result, 'Renderer:SetDefaultTechnique .emmylua/Renderer.d.lua:72 #1', {
+    SdkReturn.check(result, 'Renderer:SetDefaultTechnique .emmylua/Renderer.d.lua:72 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer HDR rendering. */
   public SetHDRRendering(enable: boolean): void {
     const [result] = this.native.SetHDRRendering(enable)
-    checkSdkReturn(result, 'Renderer:SetHDRRendering .emmylua/Renderer.d.lua:76 #1', {
+    SdkReturn.check(result, 'Renderer:SetHDRRendering .emmylua/Renderer.d.lua:76 #1', {
       kind: 'nil',
     })
   }
@@ -400,13 +375,13 @@ export class RendererInstance {
    */
   public SetMaxRenderShortSide(pixels: number): void {
     const [result] = this.native.SetMaxRenderShortSide(pixels)
-    checkSdkReturn(result, 'Renderer:SetMaxRenderShortSide .emmylua/Renderer.d.lua:83 #1', {
+    SdkReturn.check(result, 'Renderer:SetMaxRenderShortSide .emmylua/Renderer.d.lua:83 #1', {
       kind: 'nil',
     })
   }
   /** Return the scene resolution limit; zero means native output resolution. */
   public GetMaxRenderShortSide(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxRenderShortSide(),
       'Renderer:GetMaxRenderShortSide .emmylua/Renderer.d.lua:87 #1',
       { kind: 'integer' },
@@ -415,42 +390,42 @@ export class RendererInstance {
   /** Set Renderer specular lighting. */
   public SetSpecularLighting(enable: boolean): void {
     const [result] = this.native.SetSpecularLighting(enable)
-    checkSdkReturn(result, 'Renderer:SetSpecularLighting .emmylua/Renderer.d.lua:91 #1', {
+    SdkReturn.check(result, 'Renderer:SetSpecularLighting .emmylua/Renderer.d.lua:91 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer texture anisotropy. */
   public SetTextureAnisotropy(level: number): void {
     const [result] = this.native.SetTextureAnisotropy(level)
-    checkSdkReturn(result, 'Renderer:SetTextureAnisotropy .emmylua/Renderer.d.lua:95 #1', {
+    SdkReturn.check(result, 'Renderer:SetTextureAnisotropy .emmylua/Renderer.d.lua:95 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer texture filter mode. */
   public SetTextureFilterMode(mode: number): void {
     const [result] = this.native.SetTextureFilterMode(mode)
-    checkSdkReturn(result, 'Renderer:SetTextureFilterMode .emmylua/Renderer.d.lua:99 #1', {
+    SdkReturn.check(result, 'Renderer:SetTextureFilterMode .emmylua/Renderer.d.lua:99 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer texture quality. */
   public SetTextureQuality(quality: number): void {
     const [result] = this.native.SetTextureQuality(quality)
-    checkSdkReturn(result, 'Renderer:SetTextureQuality .emmylua/Renderer.d.lua:103 #1', {
+    SdkReturn.check(result, 'Renderer:SetTextureQuality .emmylua/Renderer.d.lua:103 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer material quality. */
   public SetMaterialQuality(quality: number): void {
     const [result] = this.native.SetMaterialQuality(quality)
-    checkSdkReturn(result, 'Renderer:SetMaterialQuality .emmylua/Renderer.d.lua:107 #1', {
+    SdkReturn.check(result, 'Renderer:SetMaterialQuality .emmylua/Renderer.d.lua:107 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer draw shadows. */
   public SetDrawShadows(enable: boolean): void {
     const [result] = this.native.SetDrawShadows(enable)
-    checkSdkReturn(result, 'Renderer:SetDrawShadows .emmylua/Renderer.d.lua:111 #1', {
+    SdkReturn.check(result, 'Renderer:SetDrawShadows .emmylua/Renderer.d.lua:111 #1', {
       kind: 'nil',
     })
   }
@@ -461,7 +436,7 @@ export class RendererInstance {
    */
   public SetClusterLocalShadowsEnabled(enable: boolean): void {
     const [result] = this.native.SetClusterLocalShadowsEnabled(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetClusterLocalShadowsEnabled .emmylua/Renderer.d.lua:118 #1',
       { kind: 'nil' },
@@ -473,7 +448,7 @@ export class RendererInstance {
    */
   public SetClusterLocalShadowCacheEnabled(enable: boolean): void {
     const [result] = this.native.SetClusterLocalShadowCacheEnabled(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetClusterLocalShadowCacheEnabled .emmylua/Renderer.d.lua:124 #1',
       { kind: 'nil' },
@@ -486,7 +461,7 @@ export class RendererInstance {
    */
   public SetClusterLocalShadowMaxLights(maxLights: number): void {
     const [result] = this.native.SetClusterLocalShadowMaxLights(maxLights)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetClusterLocalShadowMaxLights .emmylua/Renderer.d.lua:131 #1',
       { kind: 'nil' },
@@ -499,7 +474,7 @@ export class RendererInstance {
    */
   public SetClusterLocalShadowMaxFaces(maxFaces: number): void {
     const [result] = this.native.SetClusterLocalShadowMaxFaces(maxFaces)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetClusterLocalShadowMaxFaces .emmylua/Renderer.d.lua:138 #1',
       { kind: 'nil' },
@@ -508,21 +483,21 @@ export class RendererInstance {
   /** Set Renderer shadow map size. */
   public SetShadowMapSize(size: number): void {
     const [result] = this.native.SetShadowMapSize(size)
-    checkSdkReturn(result, 'Renderer:SetShadowMapSize .emmylua/Renderer.d.lua:142 #1', {
+    SdkReturn.check(result, 'Renderer:SetShadowMapSize .emmylua/Renderer.d.lua:142 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer shadow quality. */
   public SetShadowQuality(quality: number): void {
     const [result] = this.native.SetShadowQuality(quality)
-    checkSdkReturn(result, 'Renderer:SetShadowQuality .emmylua/Renderer.d.lua:146 #1', {
+    SdkReturn.check(result, 'Renderer:SetShadowQuality .emmylua/Renderer.d.lua:146 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer shadow PCF samples. */
   public SetShadowPCFSamples(samples: number): void {
     const [result] = this.native.SetShadowPCFSamples(samples)
-    checkSdkReturn(result, 'Renderer:SetShadowPCFSamples .emmylua/Renderer.d.lua:150 #1', {
+    SdkReturn.check(result, 'Renderer:SetShadowPCFSamples .emmylua/Renderer.d.lua:150 #1', {
       kind: 'nil',
     })
   }
@@ -534,13 +509,13 @@ export class RendererInstance {
    */
   public SetShadowCascadeLayout(layout: number): void {
     const [result] = this.native.SetShadowCascadeLayout(layout)
-    checkSdkReturn(result, 'Renderer:SetShadowCascadeLayout .emmylua/Renderer.d.lua:158 #1', {
+    SdkReturn.check(result, 'Renderer:SetShadowCascadeLayout .emmylua/Renderer.d.lua:158 #1', {
       kind: 'nil',
     })
   }
   /** Return the directional shadow cascade layout. */
   public GetShadowCascadeLayout(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowCascadeLayout(),
       'Renderer:GetShadowCascadeLayout .emmylua/Renderer.d.lua:162 #1',
       { kind: 'integer' },
@@ -548,7 +523,7 @@ export class RendererInstance {
   }
   /** Return the directional shadow cascade count limit of the current layout (4 desktop, 2 mobile). */
   public GetMaxShadowCascades(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxShadowCascades(),
       'Renderer:GetMaxShadowCascades .emmylua/Renderer.d.lua:166 #1',
       { kind: 'integer' },
@@ -557,41 +532,41 @@ export class RendererInstance {
   /** Set Renderer shadow softness. */
   public SetShadowSoftness(shadowSoftness: number): void {
     const [result] = this.native.SetShadowSoftness(shadowSoftness)
-    checkSdkReturn(result, 'Renderer:SetShadowSoftness .emmylua/Renderer.d.lua:170 #1', {
+    SdkReturn.check(result, 'Renderer:SetShadowSoftness .emmylua/Renderer.d.lua:170 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer VSM shadow parameters. */
   public SetVSMShadowParameters(minVariance: number, lightBleedingReduction: number): void {
     const [result] = this.native.SetVSMShadowParameters(minVariance, lightBleedingReduction)
-    checkSdkReturn(result, 'Renderer:SetVSMShadowParameters .emmylua/Renderer.d.lua:175 #1', {
+    SdkReturn.check(result, 'Renderer:SetVSMShadowParameters .emmylua/Renderer.d.lua:175 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer VSM multi sample. */
   public SetVSMMultiSample(multiSample: number): void {
     const [result] = this.native.SetVSMMultiSample(multiSample)
-    checkSdkReturn(result, 'Renderer:SetVSMMultiSample .emmylua/Renderer.d.lua:179 #1', {
+    SdkReturn.check(result, 'Renderer:SetVSMMultiSample .emmylua/Renderer.d.lua:179 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer reuse shadow maps. */
   public SetReuseShadowMaps(enable: boolean): void {
     const [result] = this.native.SetReuseShadowMaps(enable)
-    checkSdkReturn(result, 'Renderer:SetReuseShadowMaps .emmylua/Renderer.d.lua:183 #1', {
+    SdkReturn.check(result, 'Renderer:SetReuseShadowMaps .emmylua/Renderer.d.lua:183 #1', {
       kind: 'nil',
     })
   }
   /** Set the global temporal-shadow kill switch; lights remain opt-in. */
   public SetTemporalShadows(enable: boolean): void {
     const [result] = this.native.SetTemporalShadows(enable)
-    checkSdkReturn(result, 'Renderer:SetTemporalShadows .emmylua/Renderer.d.lua:188 #1', {
+    SdkReturn.check(result, 'Renderer:SetTemporalShadows .emmylua/Renderer.d.lua:188 #1', {
       kind: 'nil',
     })
   }
   /** Return the current temporal shadows setting. */
   public GetTemporalShadows(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadows(),
       'Renderer:GetTemporalShadows .emmylua/Renderer.d.lua:192 #1',
       { kind: 'boolean' },
@@ -600,13 +575,13 @@ export class RendererInstance {
   /** Set the persistent atlas limit in 0..2, effective at the next frame boundary. */
   public SetTemporalShadowMaxAtlases(count: number): void {
     const [result] = this.native.SetTemporalShadowMaxAtlases(count)
-    checkSdkReturn(result, 'Renderer:SetTemporalShadowMaxAtlases .emmylua/Renderer.d.lua:197 #1', {
+    SdkReturn.check(result, 'Renderer:SetTemporalShadowMaxAtlases .emmylua/Renderer.d.lua:197 #1', {
       kind: 'nil',
     })
   }
   /** Return the current temporal shadow max atlases setting. */
   public GetTemporalShadowMaxAtlases(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowMaxAtlases(),
       'Renderer:GetTemporalShadowMaxAtlases .emmylua/Renderer.d.lua:201 #1',
       { kind: 'integer' },
@@ -615,13 +590,13 @@ export class RendererInstance {
   /** Set the persistent atlas budget in 0..268435456 bytes. Defaults to 134217728 bytes, excluding screen history and ordinary shadow maps. */
   public SetTemporalShadowMaxBytes(bytes: number): void {
     const [result] = this.native.SetTemporalShadowMaxBytes(bytes)
-    checkSdkReturn(result, 'Renderer:SetTemporalShadowMaxBytes .emmylua/Renderer.d.lua:206 #1', {
+    SdkReturn.check(result, 'Renderer:SetTemporalShadowMaxBytes .emmylua/Renderer.d.lua:206 #1', {
       kind: 'nil',
     })
   }
   /** Return the current temporal shadow max bytes setting. */
   public GetTemporalShadowMaxBytes(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowMaxBytes(),
       'Renderer:GetTemporalShadowMaxBytes .emmylua/Renderer.d.lua:210 #1',
       { kind: 'integer' },
@@ -629,7 +604,7 @@ export class RendererInstance {
   }
   /** Return the resident persistent directional atlas count. */
   public GetNumTemporalShadowAtlases(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumTemporalShadowAtlases(),
       'Renderer:GetNumTemporalShadowAtlases .emmylua/Renderer.d.lua:214 #1',
       { kind: 'integer' },
@@ -637,7 +612,7 @@ export class RendererInstance {
   }
   /** Return accounted persistent atlas bytes, excluding ordinary maps and screen history. */
   public GetTemporalShadowMemoryUse(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowMemoryUse(),
       'Renderer:GetTemporalShadowMemoryUse .emmylua/Renderer.d.lua:218 #1',
       { kind: 'integer' },
@@ -645,8 +620,8 @@ export class RendererInstance {
   }
   /** Return scheduled, reused, hard-required tile counts and executed caster queries for this renderer frame. */
   public GetTemporalShadowStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowStatistics(),
         'Renderer:GetTemporalShadowStatistics .emmylua/Renderer.d.lua:222 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -655,8 +630,8 @@ export class RendererInstance {
   }
   /** Return examined dirty regions per atlas, marked cascades, dirty-priority selections, and overflowed atlas snapshots. */
   public GetTemporalShadowDirtyStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowDirtyStatistics(),
         'Renderer:GetTemporalShadowDirtyStatistics .emmylua/Renderer.d.lua:226 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -666,13 +641,13 @@ export class RendererInstance {
   /** Set the shared normal far-cascade update budget per prepared view in 0..8. */
   public SetTemporalShadowFarUpdates(count: number): void {
     const [result] = this.native.SetTemporalShadowFarUpdates(count)
-    checkSdkReturn(result, 'Renderer:SetTemporalShadowFarUpdates .emmylua/Renderer.d.lua:231 #1', {
+    SdkReturn.check(result, 'Renderer:SetTemporalShadowFarUpdates .emmylua/Renderer.d.lua:231 #1', {
       kind: 'nil',
     })
   }
   /** Return the current temporal shadow far updates setting. */
   public GetTemporalShadowFarUpdates(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowFarUpdates(),
       'Renderer:GetTemporalShadowFarUpdates .emmylua/Renderer.d.lua:235 #1',
       { kind: 'integer' },
@@ -685,7 +660,7 @@ export class RendererInstance {
    */
   public SetTemporalShadowForcedUpdateMask(mask: number): void {
     const [result] = this.native.SetTemporalShadowForcedUpdateMask(mask)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetTemporalShadowForcedUpdateMask .emmylua/Renderer.d.lua:242 #1',
       { kind: 'nil' },
@@ -693,7 +668,7 @@ export class RendererInstance {
   }
   /** Return the measurement update-mask override; zero means normal scheduling. */
   public GetTemporalShadowForcedUpdateMask(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowForcedUpdateMask(),
       'Renderer:GetTemporalShadowForcedUpdateMask .emmylua/Renderer.d.lua:246 #1',
       { kind: 'integer' },
@@ -707,13 +682,17 @@ export class RendererInstance {
    */
   public SetTemporalShadowStaticCache(enable: boolean): void {
     const [result] = this.native.SetTemporalShadowStaticCache(enable)
-    checkSdkReturn(result, 'Renderer:SetTemporalShadowStaticCache .emmylua/Renderer.d.lua:254 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'Renderer:SetTemporalShadowStaticCache .emmylua/Renderer.d.lua:254 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Return whether static sources are requested; individual entries may fall back. */
   public GetTemporalShadowStaticCache(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowStaticCache(),
       'Renderer:GetTemporalShadowStaticCache .emmylua/Renderer.d.lua:258 #1',
       { kind: 'boolean' },
@@ -724,8 +703,8 @@ export class RendererInstance {
    * into sources and batches drawn into F after skipping source members.
    */
   public GetTemporalShadowStaticCacheStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowStaticCacheStatistics(),
         'Renderer:GetTemporalShadowStaticCacheStatistics .emmylua/Renderer.d.lua:263 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -737,8 +716,8 @@ export class RendererInstance {
    * the window.
    */
   public GetTemporalShadowStaticScrollStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowStaticScrollStatistics(),
         'Renderer:GetTemporalShadowStaticScrollStatistics .emmylua/Renderer.d.lua:268 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -750,8 +729,8 @@ export class RendererInstance {
    * in thousands, and repairs too large to do locally that rebuilt the source instead.
    */
   public GetTemporalShadowStaticRepairStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowStaticRepairStatistics(),
         'Renderer:GetTemporalShadowStaticRepairStatistics .emmylua/Renderer.d.lua:273 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -763,8 +742,8 @@ export class RendererInstance {
    * camera translation that may cross caster distance limits, and light direction changes.
    */
   public GetTemporalShadowHardReasonStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowHardReasonStatistics(),
         'Renderer:GetTemporalShadowHardReasonStatistics .emmylua/Renderer.d.lua:278 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -777,13 +756,13 @@ export class RendererInstance {
    */
   public SetTemporalShadowFilter(enable: boolean): void {
     const [result] = this.native.SetTemporalShadowFilter(enable)
-    checkSdkReturn(result, 'Renderer:SetTemporalShadowFilter .emmylua/Renderer.d.lua:284 #1', {
+    SdkReturn.check(result, 'Renderer:SetTemporalShadowFilter .emmylua/Renderer.d.lua:284 #1', {
       kind: 'nil',
     })
   }
   /** Return whether the independent deferred visibility filter is requested. */
   public GetTemporalShadowFilter(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowFilter(),
       'Renderer:GetTemporalShadowFilter .emmylua/Renderer.d.lua:288 #1',
       { kind: 'boolean' },
@@ -795,7 +774,7 @@ export class RendererInstance {
    */
   public SetTemporalShadowHistoryBytes(bytes: number): void {
     const [result] = this.native.SetTemporalShadowHistoryBytes(bytes)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetTemporalShadowHistoryBytes .emmylua/Renderer.d.lua:294 #1',
       { kind: 'nil' },
@@ -803,7 +782,7 @@ export class RendererInstance {
   }
   /** Return the total full-resolution screen-history byte budget shared by all Views. */
   public GetTemporalShadowHistoryBytes(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporalShadowHistoryBytes(),
       'Renderer:GetTemporalShadowHistoryBytes .emmylua/Renderer.d.lua:298 #1',
       { kind: 'integer' },
@@ -811,8 +790,8 @@ export class RendererInstance {
   }
   /** Return total allocated bytes, successful resolves, resets and fallbacks across all Views this renderer frame. */
   public GetTemporalShadowFilterStatistics(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetTemporalShadowFilterStatistics(),
         'Renderer:GetTemporalShadowFilterStatistics .emmylua/Renderer.d.lua:302 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -822,21 +801,21 @@ export class RendererInstance {
   /** Set Renderer maximum shadow maps. */
   public SetMaxShadowMaps(shadowMaps: number): void {
     const [result] = this.native.SetMaxShadowMaps(shadowMaps)
-    checkSdkReturn(result, 'Renderer:SetMaxShadowMaps .emmylua/Renderer.d.lua:306 #1', {
+    SdkReturn.check(result, 'Renderer:SetMaxShadowMaps .emmylua/Renderer.d.lua:306 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer dynamic instancing. */
   public SetDynamicInstancing(enable: boolean): void {
     const [result] = this.native.SetDynamicInstancing(enable)
-    checkSdkReturn(result, 'Renderer:SetDynamicInstancing .emmylua/Renderer.d.lua:310 #1', {
+    SdkReturn.check(result, 'Renderer:SetDynamicInstancing .emmylua/Renderer.d.lua:310 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer number of extra instancing buffer elements. */
   public SetNumExtraInstancingBufferElements(elements: number): void {
     const [result] = this.native.SetNumExtraInstancingBufferElements(elements)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetNumExtraInstancingBufferElements .emmylua/Renderer.d.lua:314 #1',
       { kind: 'nil' },
@@ -845,70 +824,70 @@ export class RendererInstance {
   /** Set Renderer minimum instances. */
   public SetMinInstances(instances: number): void {
     const [result] = this.native.SetMinInstances(instances)
-    checkSdkReturn(result, 'Renderer:SetMinInstances .emmylua/Renderer.d.lua:318 #1', {
+    SdkReturn.check(result, 'Renderer:SetMinInstances .emmylua/Renderer.d.lua:318 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer maximum sorted instances. */
   public SetMaxSortedInstances(instances: number): void {
     const [result] = this.native.SetMaxSortedInstances(instances)
-    checkSdkReturn(result, 'Renderer:SetMaxSortedInstances .emmylua/Renderer.d.lua:322 #1', {
+    SdkReturn.check(result, 'Renderer:SetMaxSortedInstances .emmylua/Renderer.d.lua:322 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer maximum occluder triangles. */
   public SetMaxOccluderTriangles(triangles: number): void {
     const [result] = this.native.SetMaxOccluderTriangles(triangles)
-    checkSdkReturn(result, 'Renderer:SetMaxOccluderTriangles .emmylua/Renderer.d.lua:326 #1', {
+    SdkReturn.check(result, 'Renderer:SetMaxOccluderTriangles .emmylua/Renderer.d.lua:326 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer occlusion buffer size. */
   public SetOcclusionBufferSize(size: number): void {
     const [result] = this.native.SetOcclusionBufferSize(size)
-    checkSdkReturn(result, 'Renderer:SetOcclusionBufferSize .emmylua/Renderer.d.lua:330 #1', {
+    SdkReturn.check(result, 'Renderer:SetOcclusionBufferSize .emmylua/Renderer.d.lua:330 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer occluder size threshold. */
   public SetOccluderSizeThreshold(screenSize: number): void {
     const [result] = this.native.SetOccluderSizeThreshold(screenSize)
-    checkSdkReturn(result, 'Renderer:SetOccluderSizeThreshold .emmylua/Renderer.d.lua:334 #1', {
+    SdkReturn.check(result, 'Renderer:SetOccluderSizeThreshold .emmylua/Renderer.d.lua:334 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer threaded occlusion. */
   public SetThreadedOcclusion(enable: boolean): void {
     const [result] = this.native.SetThreadedOcclusion(enable)
-    checkSdkReturn(result, 'Renderer:SetThreadedOcclusion .emmylua/Renderer.d.lua:338 #1', {
+    SdkReturn.check(result, 'Renderer:SetThreadedOcclusion .emmylua/Renderer.d.lua:338 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer mobile shadow bias mul. */
   public SetMobileShadowBiasMul(mul: number): void {
     const [result] = this.native.SetMobileShadowBiasMul(mul)
-    checkSdkReturn(result, 'Renderer:SetMobileShadowBiasMul .emmylua/Renderer.d.lua:342 #1', {
+    SdkReturn.check(result, 'Renderer:SetMobileShadowBiasMul .emmylua/Renderer.d.lua:342 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer mobile shadow bias add. */
   public SetMobileShadowBiasAdd(add: number): void {
     const [result] = this.native.SetMobileShadowBiasAdd(add)
-    checkSdkReturn(result, 'Renderer:SetMobileShadowBiasAdd .emmylua/Renderer.d.lua:346 #1', {
+    SdkReturn.check(result, 'Renderer:SetMobileShadowBiasAdd .emmylua/Renderer.d.lua:346 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer mobile normal offset mul. */
   public SetMobileNormalOffsetMul(mul: number): void {
     const [result] = this.native.SetMobileNormalOffsetMul(mul)
-    checkSdkReturn(result, 'Renderer:SetMobileNormalOffsetMul .emmylua/Renderer.d.lua:350 #1', {
+    SdkReturn.check(result, 'Renderer:SetMobileNormalOffsetMul .emmylua/Renderer.d.lua:350 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer volumetric fog froxel enabled. */
   public SetVolumetricFogFroxelEnabled(enable: boolean): void {
     const [result] = this.native.SetVolumetricFogFroxelEnabled(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetVolumetricFogFroxelEnabled .emmylua/Renderer.d.lua:354 #1',
       { kind: 'nil' },
@@ -917,14 +896,18 @@ export class RendererInstance {
   /** Set Renderer water medium half resolution. */
   public SetWaterMediumHalfResolution(enable: boolean): void {
     const [result] = this.native.SetWaterMediumHalfResolution(enable)
-    checkSdkReturn(result, 'Renderer:SetWaterMediumHalfResolution .emmylua/Renderer.d.lua:358 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'Renderer:SetWaterMediumHalfResolution .emmylua/Renderer.d.lua:358 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Set Renderer volumetric fog conservative depth enabled. */
   public SetVolumetricFogConservativeDepthEnabled(enable: boolean): void {
     const [result] = this.native.SetVolumetricFogConservativeDepthEnabled(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetVolumetricFogConservativeDepthEnabled .emmylua/Renderer.d.lua:362 #1',
       { kind: 'nil' },
@@ -933,14 +916,14 @@ export class RendererInstance {
   /** Set Renderer volumetric fog debug mode. */
   public SetVolumetricFogDebugMode(mode: number): void {
     const [result] = this.native.SetVolumetricFogDebugMode(mode)
-    checkSdkReturn(result, 'Renderer:SetVolumetricFogDebugMode .emmylua/Renderer.d.lua:366 #1', {
+    SdkReturn.check(result, 'Renderer:SetVolumetricFogDebugMode .emmylua/Renderer.d.lua:366 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer volumetric fog grid pixel size. */
   public SetVolumetricFogGridPixelSize(pixels: number): void {
     const [result] = this.native.SetVolumetricFogGridPixelSize(pixels)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetVolumetricFogGridPixelSize .emmylua/Renderer.d.lua:370 #1',
       { kind: 'nil' },
@@ -949,21 +932,21 @@ export class RendererInstance {
   /** Set Renderer volumetric fog grid size Z. */
   public SetVolumetricFogGridSizeZ(slices: number): void {
     const [result] = this.native.SetVolumetricFogGridSizeZ(slices)
-    checkSdkReturn(result, 'Renderer:SetVolumetricFogGridSizeZ .emmylua/Renderer.d.lua:374 #1', {
+    SdkReturn.check(result, 'Renderer:SetVolumetricFogGridSizeZ .emmylua/Renderer.d.lua:374 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer volumetric fog quality. */
   public SetVolumetricFogQuality(quality: number): void {
     const [result] = this.native.SetVolumetricFogQuality(quality)
-    checkSdkReturn(result, 'Renderer:SetVolumetricFogQuality .emmylua/Renderer.d.lua:378 #1', {
+    SdkReturn.check(result, 'Renderer:SetVolumetricFogQuality .emmylua/Renderer.d.lua:378 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer volumetric fog history weight. */
   public SetVolumetricFogHistoryWeight(weight: number): void {
     const [result] = this.native.SetVolumetricFogHistoryWeight(weight)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetVolumetricFogHistoryWeight .emmylua/Renderer.d.lua:382 #1',
       { kind: 'nil' },
@@ -972,7 +955,7 @@ export class RendererInstance {
   /** Set Renderer volumetric fog light soft fading. */
   public SetVolumetricFogLightSoftFading(value: number): void {
     const [result] = this.native.SetVolumetricFogLightSoftFading(value)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Renderer:SetVolumetricFogLightSoftFading .emmylua/Renderer.d.lua:386 #1',
       { kind: 'nil' },
@@ -981,11 +964,13 @@ export class RendererInstance {
   /** Reload Renderer shaders. */
   public ReloadShaders(): void {
     const [result] = this.native.ReloadShaders()
-    checkSdkReturn(result, 'Renderer:ReloadShaders .emmylua/Renderer.d.lua:389 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Renderer:ReloadShaders .emmylua/Renderer.d.lua:389 #1', {
+      kind: 'nil',
+    })
   }
   /** Return Renderer number of viewports. */
   public GetNumViewports(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumViewports(),
       'Renderer:GetNumViewports .emmylua/Renderer.d.lua:392 #1',
       { kind: 'integer' },
@@ -993,8 +978,8 @@ export class RendererInstance {
   }
   /** 按索引读取渲染视口，首个视口的索引为 0。 */
   public GetViewport(index: number): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(
+    return Viewport.wrap(
+      SdkReturn.check(
         this.native.GetViewport(index),
         'Renderer:GetViewport .emmylua/Renderer.d.lua:396 #1',
         { kind: 'Viewport', classes: ['Viewport'] },
@@ -1003,8 +988,8 @@ export class RendererInstance {
   }
   /** Return Renderer viewport for scene. */
   public GetViewportForScene(scene: Scene, index: number): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(
+    return Viewport.wrap(
+      SdkReturn.check(
         this.native.GetViewportForScene(scene.native, index),
         'Renderer:GetViewportForScene .emmylua/Renderer.d.lua:401 #1',
         { kind: 'Viewport', classes: ['Viewport'] },
@@ -1013,8 +998,8 @@ export class RendererInstance {
   }
   /** Return Renderer default render path. */
   public GetDefaultRenderPath(): RenderPath {
-    return RenderPathInstance.wrap(
-      checkSdkReturn(
+    return RenderPath.wrap(
+      SdkReturn.check(
         this.native.GetDefaultRenderPath(),
         'Renderer:GetDefaultRenderPath .emmylua/Renderer.d.lua:404 #1',
         { kind: 'RenderPath', classes: ['RenderPath'] },
@@ -1023,8 +1008,8 @@ export class RendererInstance {
   }
   /** Return Renderer default technique. */
   public GetDefaultTechnique(): Technique {
-    return TechniqueInstance.wrap(
-      checkSdkReturn(
+    return Technique.wrap(
+      SdkReturn.check(
         this.native.GetDefaultTechnique(),
         'Renderer:GetDefaultTechnique .emmylua/Renderer.d.lua:407 #1',
         { kind: 'Technique', classes: ['Technique'] },
@@ -1033,7 +1018,7 @@ export class RendererInstance {
   }
   /** Return Renderer HDR rendering. */
   public GetHDRRendering(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHDRRendering(),
       'Renderer:GetHDRRendering .emmylua/Renderer.d.lua:410 #1',
       { kind: 'boolean' },
@@ -1041,7 +1026,7 @@ export class RendererInstance {
   }
   /** Return Renderer specular lighting. */
   public GetSpecularLighting(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSpecularLighting(),
       'Renderer:GetSpecularLighting .emmylua/Renderer.d.lua:413 #1',
       { kind: 'boolean' },
@@ -1049,7 +1034,7 @@ export class RendererInstance {
   }
   /** Return Renderer draw shadows. */
   public GetDrawShadows(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDrawShadows(),
       'Renderer:GetDrawShadows .emmylua/Renderer.d.lua:416 #1',
       { kind: 'boolean' },
@@ -1057,7 +1042,7 @@ export class RendererInstance {
   }
   /** Return the requested clustered local shadow setting, before global and backend capability checks. */
   public GetClusterLocalShadowsEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClusterLocalShadowsEnabled(),
       'Renderer:GetClusterLocalShadowsEnabled .emmylua/Renderer.d.lua:420 #1',
       { kind: 'boolean' },
@@ -1065,7 +1050,7 @@ export class RendererInstance {
   }
   /** Return whether reuse of unchanged clustered local shadow maps is enabled. */
   public GetClusterLocalShadowCacheEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClusterLocalShadowCacheEnabled(),
       'Renderer:GetClusterLocalShadowCacheEnabled .emmylua/Renderer.d.lua:424 #1',
       { kind: 'boolean' },
@@ -1073,7 +1058,7 @@ export class RendererInstance {
   }
   /** Return the requested per-View clustered local shadow light limit, before atlas capacity checks. */
   public GetClusterLocalShadowMaxLights(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClusterLocalShadowMaxLights(),
       'Renderer:GetClusterLocalShadowMaxLights .emmylua/Renderer.d.lua:428 #1',
       { kind: 'integer' },
@@ -1081,7 +1066,7 @@ export class RendererInstance {
   }
   /** Return the requested per-View clustered local shadow face limit, including cached faces. */
   public GetClusterLocalShadowMaxFaces(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClusterLocalShadowMaxFaces(),
       'Renderer:GetClusterLocalShadowMaxFaces .emmylua/Renderer.d.lua:432 #1',
       { kind: 'integer' },
@@ -1089,7 +1074,7 @@ export class RendererInstance {
   }
   /** Return Renderer texture anisotropy. */
   public GetTextureAnisotropy(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTextureAnisotropy(),
       'Renderer:GetTextureAnisotropy .emmylua/Renderer.d.lua:435 #1',
       { kind: 'integer' },
@@ -1097,7 +1082,7 @@ export class RendererInstance {
   }
   /** Return Renderer texture filter mode. */
   public GetTextureFilterMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTextureFilterMode(),
       'Renderer:GetTextureFilterMode .emmylua/Renderer.d.lua:438 #1',
       { kind: 'integer' },
@@ -1105,7 +1090,7 @@ export class RendererInstance {
   }
   /** Return Renderer texture quality. */
   public GetTextureQuality(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTextureQuality(),
       'Renderer:GetTextureQuality .emmylua/Renderer.d.lua:441 #1',
       { kind: 'integer' },
@@ -1113,7 +1098,7 @@ export class RendererInstance {
   }
   /** Return Renderer material quality. */
   public GetMaterialQuality(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaterialQuality(),
       'Renderer:GetMaterialQuality .emmylua/Renderer.d.lua:444 #1',
       { kind: 'integer' },
@@ -1121,7 +1106,7 @@ export class RendererInstance {
   }
   /** Return Renderer shadow map size. */
   public GetShadowMapSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowMapSize(),
       'Renderer:GetShadowMapSize .emmylua/Renderer.d.lua:447 #1',
       { kind: 'integer' },
@@ -1129,7 +1114,7 @@ export class RendererInstance {
   }
   /** Return Renderer shadow quality. */
   public GetShadowQuality(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowQuality(),
       'Renderer:GetShadowQuality .emmylua/Renderer.d.lua:450 #1',
       { kind: 'integer' },
@@ -1137,7 +1122,7 @@ export class RendererInstance {
   }
   /** Return Renderer shadow PCF samples. */
   public GetShadowPCFSamples(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowPCFSamples(),
       'Renderer:GetShadowPCFSamples .emmylua/Renderer.d.lua:453 #1',
       { kind: 'integer' },
@@ -1145,7 +1130,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog froxel enabled. */
   public GetVolumetricFogFroxelEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogFroxelEnabled(),
       'Renderer:GetVolumetricFogFroxelEnabled .emmylua/Renderer.d.lua:456 #1',
       { kind: 'boolean' },
@@ -1153,7 +1138,7 @@ export class RendererInstance {
   }
   /** Return Renderer water medium half resolution. */
   public GetWaterMediumHalfResolution(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWaterMediumHalfResolution(),
       'Renderer:GetWaterMediumHalfResolution .emmylua/Renderer.d.lua:459 #1',
       { kind: 'boolean' },
@@ -1161,7 +1146,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog conservative depth enabled. */
   public GetVolumetricFogConservativeDepthEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogConservativeDepthEnabled(),
       'Renderer:GetVolumetricFogConservativeDepthEnabled .emmylua/Renderer.d.lua:462 #1',
       { kind: 'boolean' },
@@ -1169,7 +1154,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog debug mode. */
   public GetVolumetricFogDebugMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogDebugMode(),
       'Renderer:GetVolumetricFogDebugMode .emmylua/Renderer.d.lua:465 #1',
       { kind: 'integer' },
@@ -1177,7 +1162,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog grid pixel size. */
   public GetVolumetricFogGridPixelSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogGridPixelSize(),
       'Renderer:GetVolumetricFogGridPixelSize .emmylua/Renderer.d.lua:468 #1',
       { kind: 'integer' },
@@ -1185,7 +1170,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog grid size Z. */
   public GetVolumetricFogGridSizeZ(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogGridSizeZ(),
       'Renderer:GetVolumetricFogGridSizeZ .emmylua/Renderer.d.lua:471 #1',
       { kind: 'integer' },
@@ -1193,7 +1178,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog quality. */
   public GetVolumetricFogQuality(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogQuality(),
       'Renderer:GetVolumetricFogQuality .emmylua/Renderer.d.lua:474 #1',
       { kind: 'integer' },
@@ -1201,7 +1186,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog history weight. */
   public GetVolumetricFogHistoryWeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogHistoryWeight(),
       'Renderer:GetVolumetricFogHistoryWeight .emmylua/Renderer.d.lua:477 #1',
       { kind: 'number' },
@@ -1209,7 +1194,7 @@ export class RendererInstance {
   }
   /** Return Renderer volumetric fog light soft fading. */
   public GetVolumetricFogLightSoftFading(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolumetricFogLightSoftFading(),
       'Renderer:GetVolumetricFogLightSoftFading .emmylua/Renderer.d.lua:480 #1',
       { kind: 'number' },
@@ -1217,7 +1202,7 @@ export class RendererInstance {
   }
   /** Return Renderer shadow softness. */
   public GetShadowSoftness(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowSoftness(),
       'Renderer:GetShadowSoftness .emmylua/Renderer.d.lua:483 #1',
       { kind: 'number' },
@@ -1225,8 +1210,8 @@ export class RendererInstance {
   }
   /** Return Renderer VSM shadow parameters. */
   public GetVSMShadowParameters(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetVSMShadowParameters(),
         'Renderer:GetVSMShadowParameters .emmylua/Renderer.d.lua:486 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -1235,7 +1220,7 @@ export class RendererInstance {
   }
   /** Return Renderer VSM multi sample. */
   public GetVSMMultiSample(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVSMMultiSample(),
       'Renderer:GetVSMMultiSample .emmylua/Renderer.d.lua:489 #1',
       { kind: 'integer' },
@@ -1243,7 +1228,7 @@ export class RendererInstance {
   }
   /** Return Renderer reuse shadow maps. */
   public GetReuseShadowMaps(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetReuseShadowMaps(),
       'Renderer:GetReuseShadowMaps .emmylua/Renderer.d.lua:492 #1',
       { kind: 'boolean' },
@@ -1251,7 +1236,7 @@ export class RendererInstance {
   }
   /** Return Renderer maximum shadow maps. */
   public GetMaxShadowMaps(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxShadowMaps(),
       'Renderer:GetMaxShadowMaps .emmylua/Renderer.d.lua:495 #1',
       { kind: 'integer' },
@@ -1259,7 +1244,7 @@ export class RendererInstance {
   }
   /** Return Renderer dynamic instancing. */
   public GetDynamicInstancing(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDynamicInstancing(),
       'Renderer:GetDynamicInstancing .emmylua/Renderer.d.lua:498 #1',
       { kind: 'boolean' },
@@ -1267,7 +1252,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of extra instancing buffer elements. */
   public GetNumExtraInstancingBufferElements(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumExtraInstancingBufferElements(),
       'Renderer:GetNumExtraInstancingBufferElements .emmylua/Renderer.d.lua:501 #1',
       { kind: 'integer' },
@@ -1275,7 +1260,7 @@ export class RendererInstance {
   }
   /** Return Renderer minimum instances. */
   public GetMinInstances(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMinInstances(),
       'Renderer:GetMinInstances .emmylua/Renderer.d.lua:504 #1',
       { kind: 'integer' },
@@ -1283,7 +1268,7 @@ export class RendererInstance {
   }
   /** Return Renderer maximum sorted instances. */
   public GetMaxSortedInstances(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxSortedInstances(),
       'Renderer:GetMaxSortedInstances .emmylua/Renderer.d.lua:507 #1',
       { kind: 'integer' },
@@ -1291,7 +1276,7 @@ export class RendererInstance {
   }
   /** Return Renderer maximum occluder triangles. */
   public GetMaxOccluderTriangles(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxOccluderTriangles(),
       'Renderer:GetMaxOccluderTriangles .emmylua/Renderer.d.lua:510 #1',
       { kind: 'integer' },
@@ -1299,7 +1284,7 @@ export class RendererInstance {
   }
   /** Return Renderer occlusion buffer size. */
   public GetOcclusionBufferSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOcclusionBufferSize(),
       'Renderer:GetOcclusionBufferSize .emmylua/Renderer.d.lua:513 #1',
       { kind: 'integer' },
@@ -1307,7 +1292,7 @@ export class RendererInstance {
   }
   /** Return Renderer occluder size threshold. */
   public GetOccluderSizeThreshold(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOccluderSizeThreshold(),
       'Renderer:GetOccluderSizeThreshold .emmylua/Renderer.d.lua:516 #1',
       { kind: 'number' },
@@ -1315,7 +1300,7 @@ export class RendererInstance {
   }
   /** Return Renderer threaded occlusion. */
   public GetThreadedOcclusion(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetThreadedOcclusion(),
       'Renderer:GetThreadedOcclusion .emmylua/Renderer.d.lua:519 #1',
       { kind: 'boolean' },
@@ -1323,7 +1308,7 @@ export class RendererInstance {
   }
   /** Return Renderer mobile shadow bias mul. */
   public GetMobileShadowBiasMul(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMobileShadowBiasMul(),
       'Renderer:GetMobileShadowBiasMul .emmylua/Renderer.d.lua:522 #1',
       { kind: 'number' },
@@ -1331,7 +1316,7 @@ export class RendererInstance {
   }
   /** Return Renderer mobile shadow bias add. */
   public GetMobileShadowBiasAdd(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMobileShadowBiasAdd(),
       'Renderer:GetMobileShadowBiasAdd .emmylua/Renderer.d.lua:525 #1',
       { kind: 'number' },
@@ -1339,7 +1324,7 @@ export class RendererInstance {
   }
   /** Return Renderer mobile normal offset mul. */
   public GetMobileNormalOffsetMul(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMobileNormalOffsetMul(),
       'Renderer:GetMobileNormalOffsetMul .emmylua/Renderer.d.lua:528 #1',
       { kind: 'number' },
@@ -1347,7 +1332,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of views. */
   public GetNumViews(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumViews(),
       'Renderer:GetNumViews .emmylua/Renderer.d.lua:531 #1',
       { kind: 'integer' },
@@ -1355,7 +1340,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of primitives. */
   public GetNumPrimitives(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumPrimitives(),
       'Renderer:GetNumPrimitives .emmylua/Renderer.d.lua:534 #1',
       { kind: 'integer' },
@@ -1363,7 +1348,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of batches. */
   public GetNumBatches(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumBatches(),
       'Renderer:GetNumBatches .emmylua/Renderer.d.lua:537 #1',
       { kind: 'integer' },
@@ -1371,7 +1356,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of geometries. */
   public GetNumGeometries(...options: [allViews?: boolean]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumGeometries(...options),
       'Renderer:GetNumGeometries .emmylua/Renderer.d.lua:541 #1',
       { kind: 'integer' },
@@ -1379,7 +1364,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of lights. */
   public GetNumLights(...options: [allViews?: boolean]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumLights(...options),
       'Renderer:GetNumLights .emmylua/Renderer.d.lua:545 #1',
       { kind: 'integer' },
@@ -1387,7 +1372,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of shadow maps. */
   public GetNumShadowMaps(...options: [allViews?: boolean]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumShadowMaps(...options),
       'Renderer:GetNumShadowMaps .emmylua/Renderer.d.lua:549 #1',
       { kind: 'integer' },
@@ -1395,7 +1380,7 @@ export class RendererInstance {
   }
   /** Return Renderer number of occluders. */
   public GetNumOccluders(...options: [allViews?: boolean]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumOccluders(...options),
       'Renderer:GetNumOccluders .emmylua/Renderer.d.lua:553 #1',
       { kind: 'integer' },
@@ -1403,8 +1388,8 @@ export class RendererInstance {
   }
   /** Return Renderer default zone. */
   public GetDefaultZone(): Zone {
-    return ZoneInstance.wrap(
-      checkSdkReturn(
+    return Zone.wrap(
+      SdkReturn.check(
         this.native.GetDefaultZone(),
         'Renderer:GetDefaultZone .emmylua/Renderer.d.lua:556 #1',
         { kind: 'Zone', classes: ['Zone'] },
@@ -1413,8 +1398,8 @@ export class RendererInstance {
   }
   /** Return Renderer default material. */
   public GetDefaultMaterial(): Material {
-    return MaterialInstance.wrap(
-      checkSdkReturn(
+    return Material.wrap(
+      SdkReturn.check(
         this.native.GetDefaultMaterial(),
         'Renderer:GetDefaultMaterial .emmylua/Renderer.d.lua:559 #1',
         { kind: 'Material', classes: ['Material'] },
@@ -1423,8 +1408,8 @@ export class RendererInstance {
   }
   /** Return Renderer default light ramp. */
   public GetDefaultLightRamp(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetDefaultLightRamp(),
         'Renderer:GetDefaultLightRamp .emmylua/Renderer.d.lua:562 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -1433,8 +1418,8 @@ export class RendererInstance {
   }
   /** Return Renderer default light spot. */
   public GetDefaultLightSpot(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetDefaultLightSpot(),
         'Renderer:GetDefaultLightSpot .emmylua/Renderer.d.lua:565 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -1444,41 +1429,50 @@ export class RendererInstance {
   /** 将当前对象的调试几何图形提交给调试渲染器。 */
   public DrawDebugGeometry(depthTest: boolean): void {
     const [result] = this.native.DrawDebugGeometry(depthTest)
-    checkSdkReturn(result, 'Renderer:DrawDebugGeometry .emmylua/Renderer.d.lua:569 #1', {
+    SdkReturn.check(result, 'Renderer:DrawDebugGeometry .emmylua/Renderer.d.lua:569 #1', {
       kind: 'nil',
     })
   }
   /** Set Renderer default render path by XML file. */
   public SetDefaultRenderPathByXMLFile(file: XMLFile): void {
     const [result] = this.native.SetDefaultRenderPath(file.native)
-    checkSdkReturn(result, 'Renderer:SetDefaultRenderPath .emmylua/Renderer.d.lua:68 #1', {
+    SdkReturn.check(result, 'Renderer:SetDefaultRenderPath .emmylua/Renderer.d.lua:68 #1', {
       kind: 'nil',
     })
   }
+
+  /** Return renderer. */
+  public static getInstance(): Renderer {
+    return Renderer.wrap(
+      SdkReturn.check(Raw.GetRenderer(), 'GetRenderer .emmylua/Renderer.d.lua:574 #1', {
+        kind: 'Renderer',
+        classes: ['Renderer'],
+      }),
+    )
+  }
+
+  /** 全局渲染器，在此设置要绘制的视口。 */
+  public static readonly instance: Renderer = Renderer.wrap(Raw.renderer)
 }
-/** 管理渲染视口、阴影和渲染质量。 */
-export type Renderer = RendererInstance
-/** 全局渲染器，在此设置要绘制的视口。 */
-export const renderer: Renderer = RendererInstance.wrap(Raw.renderer)
 
 /**
  * 把场景、相机和绘制区域关联到一个渲染视口。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ViewportInstance {
+export class Viewport {
   /** @internal */
   public readonly native: Raw.Viewport
   private constructor(value: Raw.Viewport) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Viewport): ViewportInstance {
-    return new ViewportInstance(value)
+  public static wrap(value: Raw.Viewport): Viewport {
+    return new Viewport(value)
   }
   /** 所属场景。 */
   public get scene(): Scene {
-    return SceneInstance.wrap(this.native.scene)
+    return Scene.wrap(this.native.scene)
   }
   /** 设置所属场景。 */
   public set scene(value: Scene) {
@@ -1486,7 +1480,7 @@ export class ViewportInstance {
   }
   /** The Viewport camera. */
   public get camera(): Camera {
-    return CameraInstance.wrap(this.native.camera)
+    return Camera.wrap(this.native.camera)
   }
   /** Set the Viewport camera. */
   public set camera(value: Camera) {
@@ -1494,7 +1488,7 @@ export class ViewportInstance {
   }
   /** The Viewport cull camera. */
   public get cullCamera(): Camera {
-    return CameraInstance.wrap(this.native.cullCamera)
+    return Camera.wrap(this.native.cullCamera)
   }
   /** Set the Viewport cull camera. */
   public set cullCamera(value: Camera) {
@@ -1502,7 +1496,7 @@ export class ViewportInstance {
   }
   /** The Viewport rect. */
   public get rect(): IntRect {
-    return IntRectInstance.wrap(this.native.rect)
+    return IntRect.wrap(this.native.rect)
   }
   /** Set the Viewport rect. */
   public set rect(value: IntRect) {
@@ -1510,7 +1504,7 @@ export class ViewportInstance {
   }
   /** The Viewport render path. */
   public get renderPath(): RenderPath {
-    return RenderPathInstance.wrap(this.native.renderPath)
+    return RenderPath.wrap(this.native.renderPath)
   }
   /** Set the Viewport render path. */
   public set renderPath(value: RenderPath) {
@@ -1527,43 +1521,43 @@ export class ViewportInstance {
   /** Set Viewport scene. */
   public SetScene(scene: Scene): void {
     const [result] = this.native.SetScene(scene.native)
-    checkSdkReturn(result, 'Viewport:SetScene .emmylua/Viewport.d.lua:25 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetScene .emmylua/Viewport.d.lua:25 #1', { kind: 'nil' })
   }
   /** Set Viewport camera. */
   public SetCamera(camera: Camera): void {
     const [result] = this.native.SetCamera(camera.native)
-    checkSdkReturn(result, 'Viewport:SetCamera .emmylua/Viewport.d.lua:29 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetCamera .emmylua/Viewport.d.lua:29 #1', { kind: 'nil' })
   }
   /** Set Viewport cull camera. */
   public SetCullCamera(camera: Camera): void {
     const [result] = this.native.SetCullCamera(camera.native)
-    checkSdkReturn(result, 'Viewport:SetCullCamera .emmylua/Viewport.d.lua:33 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetCullCamera .emmylua/Viewport.d.lua:33 #1', { kind: 'nil' })
   }
   /** Set Viewport rect. */
   public SetRect(rect: IntRect): void {
     const [result] = this.native.SetRect(rect.native)
-    checkSdkReturn(result, 'Viewport:SetRect .emmylua/Viewport.d.lua:37 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetRect .emmylua/Viewport.d.lua:37 #1', { kind: 'nil' })
   }
   /** Set Viewport render path. */
   public SetRenderPath(path: RenderPath): void {
     const [result] = this.native.SetRenderPath(path.native)
-    checkSdkReturn(result, 'Viewport:SetRenderPath .emmylua/Viewport.d.lua:41 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetRenderPath .emmylua/Viewport.d.lua:41 #1', { kind: 'nil' })
   }
   /** Set Viewport draw debug. */
   public SetDrawDebug(enable: boolean): void {
     const [result] = this.native.SetDrawDebug(enable)
-    checkSdkReturn(result, 'Viewport:SetDrawDebug .emmylua/Viewport.d.lua:49 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetDrawDebug .emmylua/Viewport.d.lua:49 #1', { kind: 'nil' })
   }
   /** Set Viewport view cluster enabled. */
   public SetViewClusterEnabled(enable: boolean): void {
     const [result] = this.native.SetViewClusterEnabled(enable)
-    checkSdkReturn(result, 'Viewport:SetViewClusterEnabled .emmylua/Viewport.d.lua:53 #1', {
+    SdkReturn.check(result, 'Viewport:SetViewClusterEnabled .emmylua/Viewport.d.lua:53 #1', {
       kind: 'nil',
     })
   }
   /** Check whether Viewport is view cluster enabled. */
   public IsViewClusterEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsViewClusterEnabled(),
       'Viewport:IsViewClusterEnabled .emmylua/Viewport.d.lua:56 #1',
       { kind: 'boolean' },
@@ -1572,14 +1566,14 @@ export class ViewportInstance {
   /** Discard the view and all temporal histories after an explicit camera cut. */
   public ResetView(): void {
     const [result] = this.native.ResetView()
-    checkSdkReturn(result, 'Viewport:ResetView .emmylua/Viewport.d.lua:60 #1', {
+    SdkReturn.check(result, 'Viewport:ResetView .emmylua/Viewport.d.lua:60 #1', {
       kind: 'nil',
     })
   }
   /** 返回当前对象所属的场景。 */
   public GetScene(): Scene {
-    return SceneInstance.wrap(
-      checkSdkReturn(this.native.GetScene(), 'Viewport:GetScene .emmylua/Viewport.d.lua:63 #1', {
+    return Scene.wrap(
+      SdkReturn.check(this.native.GetScene(), 'Viewport:GetScene .emmylua/Viewport.d.lua:63 #1', {
         kind: 'Scene',
         classes: ['Scene'],
       }),
@@ -1587,8 +1581,8 @@ export class ViewportInstance {
   }
   /** Return Viewport camera. */
   public GetCamera(): Camera {
-    return CameraInstance.wrap(
-      checkSdkReturn(this.native.GetCamera(), 'Viewport:GetCamera .emmylua/Viewport.d.lua:66 #1', {
+    return Camera.wrap(
+      SdkReturn.check(this.native.GetCamera(), 'Viewport:GetCamera .emmylua/Viewport.d.lua:66 #1', {
         kind: 'Camera',
         classes: ['Camera'],
       }),
@@ -1596,8 +1590,8 @@ export class ViewportInstance {
   }
   /** 读取当前视口的水体状态快照，需在视口遇到已注册的水域后调用。 */
   public GetWaterState(): WaterViewState {
-    return WaterViewStateInstance.wrap(
-      checkSdkReturn(
+    return WaterViewState.wrap(
+      SdkReturn.check(
         this.native.GetWaterState(),
         'Viewport:GetWaterState .emmylua/Viewport.d.lua:70 #1',
         { kind: 'WaterViewState', classes: ['WaterViewState'] },
@@ -1606,8 +1600,8 @@ export class ViewportInstance {
   }
   /** Return Viewport cull camera. */
   public GetCullCamera(): Camera {
-    return CameraInstance.wrap(
-      checkSdkReturn(
+    return Camera.wrap(
+      SdkReturn.check(
         this.native.GetCullCamera(),
         'Viewport:GetCullCamera .emmylua/Viewport.d.lua:73 #1',
         { kind: 'Camera', classes: ['Camera'] },
@@ -1616,8 +1610,8 @@ export class ViewportInstance {
   }
   /** Return Viewport rect. */
   public GetRect(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(this.native.GetRect(), 'Viewport:GetRect .emmylua/Viewport.d.lua:76 #1', {
+    return IntRect.wrap(
+      SdkReturn.check(this.native.GetRect(), 'Viewport:GetRect .emmylua/Viewport.d.lua:76 #1', {
         kind: 'IntRect',
         classes: ['IntRect'],
       }),
@@ -1625,8 +1619,8 @@ export class ViewportInstance {
   }
   /** Return Viewport render path. */
   public GetRenderPath(): RenderPath {
-    return RenderPathInstance.wrap(
-      checkSdkReturn(
+    return RenderPath.wrap(
+      SdkReturn.check(
         this.native.GetRenderPath(),
         'Viewport:GetRenderPath .emmylua/Viewport.d.lua:79 #1',
         { kind: 'RenderPath', classes: ['RenderPath'] },
@@ -1635,7 +1629,7 @@ export class ViewportInstance {
   }
   /** Return Viewport draw debug. */
   public GetDrawDebug(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDrawDebug(),
       'Viewport:GetDrawDebug .emmylua/Viewport.d.lua:82 #1',
       { kind: 'boolean' },
@@ -1643,8 +1637,8 @@ export class ViewportInstance {
   }
   /** 从归一化的屏幕坐标生成指向场景的世界空间射线。 */
   public GetScreenRay(x: number, y: number): Ray {
-    return RayInstance.wrap(
-      checkSdkReturn(
+    return Ray.wrap(
+      SdkReturn.check(
         this.native.GetScreenRay(x, y),
         'Viewport:GetScreenRay .emmylua/Viewport.d.lua:87 #1',
         { kind: 'Ray', classes: ['Ray'] },
@@ -1653,8 +1647,8 @@ export class ViewportInstance {
   }
   /** 将世界坐标中的点投影到屏幕。 */
   public WorldToScreenPoint(worldPos: Vector3): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.WorldToScreenPoint(worldPos.native),
         'Viewport:WorldToScreenPoint .emmylua/Viewport.d.lua:91 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -1663,8 +1657,8 @@ export class ViewportInstance {
   }
   /** 根据屏幕位置和深度计算世界坐标。 */
   public ScreenToWorldPoint(x: number, y: number, depth: number): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.ScreenToWorldPoint(x, y, depth),
         'Viewport:ScreenToWorldPoint .emmylua/Viewport.d.lua:97 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -1672,9 +1666,9 @@ export class ViewportInstance {
     )
   }
   /** 创建使用默认参数的 Viewport。 */
-  public static new(): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(Raw.Viewport.new(), 'Viewport.new .emmylua/Viewport.d.lua:21 #1', {
+  public static construct(): Viewport {
+    return Viewport.wrap(
+      SdkReturn.check(Raw.Viewport.new(), 'Viewport.new .emmylua/Viewport.d.lua:21 #1', {
         kind: 'Viewport',
         classes: ['Viewport'],
       }),
@@ -1683,7 +1677,7 @@ export class ViewportInstance {
   /** Set Viewport render path by XML file. */
   public SetRenderPathByXMLFile(file: XMLFile): void {
     const [result] = this.native.SetRenderPath(file.native)
-    checkSdkReturn(result, 'Viewport:SetRenderPath .emmylua/Viewport.d.lua:45 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Viewport:SetRenderPath .emmylua/Viewport.d.lua:45 #1', { kind: 'nil' })
   }
   /**
    * Capture Viewport render target.
@@ -1691,13 +1685,13 @@ export class ViewportInstance {
    */
   public CaptureRenderTarget(
     targetName: string,
-    callback: (this: void, success: boolean, image: ApiResources.ImageInstance) => void,
+    callback: (this: void, success: boolean, image: ApiResources.Image) => void,
   ): void {
     const [result] = this.native.CaptureRenderTarget(targetName, (ok, image) => {
-      callback(ok, ApiResources.ImageInstance.wrap(image))
+      callback(ok, ApiResources.Image.wrap(image))
       return undefined
     })
-    checkSdkReturn(result, 'Viewport:CaptureRenderTarget .emmylua/Viewport.d.lua:102 #1', {
+    SdkReturn.check(result, 'Viewport:CaptureRenderTarget .emmylua/Viewport.d.lua:102 #1', {
       kind: 'nil',
     })
   }
@@ -1709,20 +1703,20 @@ export class ViewportInstance {
    */
   public CaptureRenderTargetCPU(
     targetName: string,
-    callback: (this: void, success: boolean, image: ApiResources.CPUTextureInstance) => void,
+    callback: (this: void, success: boolean, image: ApiResources.CPUTexture) => void,
   ): void {
     const [result] = this.native.CaptureRenderTargetCPU(targetName, (ok, image) => {
-      callback(ok, ApiResources.CPUTextureInstance.wrap(image))
+      callback(ok, ApiResources.CPUTexture.wrap(image))
       return undefined
     })
-    checkSdkReturn(result, 'Viewport:CaptureRenderTargetCPU .emmylua/Viewport.d.lua:107 #1', {
+    SdkReturn.check(result, 'Viewport:CaptureRenderTargetCPU .emmylua/Viewport.d.lua:107 #1', {
       kind: 'nil',
     })
   }
   /** Initialize from camera. */
   public static fromCamera(scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(
+    return Viewport.wrap(
+      SdkReturn.check(
         Raw.Viewport.new(scene.native, camera.native, renderPath?.native),
         'Viewport.new .emmylua/Viewport.d.lua:17 #1',
         { kind: 'Viewport', classes: ['Viewport'] },
@@ -1736,50 +1730,49 @@ export class ViewportInstance {
     rect: IntRect,
     renderPath?: RenderPath,
   ): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(
+    return Viewport.wrap(
+      SdkReturn.check(
         Raw.Viewport.new(scene.native, camera.native, rect.native, renderPath?.native),
         'Viewport.new .emmylua/Viewport.d.lua:19 #1',
         { kind: 'Viewport', classes: ['Viewport'] },
       ),
     )
   }
-}
-/** 把场景、相机和绘制区域关联到一个渲染视口。 */
-export type Viewport = ViewportInstance
-/** 创建使用默认参数的 Viewport。 */
-export function Viewport(...args: []): Viewport
-/** 为给定场景和相机创建渲染视口。 */
-export function Viewport(...args: [scene: Scene, camera: Camera]): Viewport
-/** 为给定场景和相机创建渲染视口。 */
-export function Viewport(...args: [scene: Scene, camera: Camera, rect: IntRect]): Viewport
-export function Viewport(
-  ...args: [] | [scene: Scene, camera: Camera] | [scene: Scene, camera: Camera, rect: IntRect]
-): Viewport {
-  switch (args.length) {
-    case 0:
-      return ViewportInstance.wrap(
-        checkSdkReturn(Raw.Viewport(), 'Viewport .emmylua/Viewport.d.lua:8 #1', {
-          kind: 'Viewport',
-          classes: ['Viewport'],
-        }),
-      )
-    case 2:
-      return ViewportInstance.wrap(
-        checkSdkReturn(
-          Raw.Viewport(args[0].native, args[1].native),
-          'Viewport .emmylua/Viewport.d.lua:6 #1',
-          { kind: 'Viewport', classes: ['Viewport'] },
-        ),
-      )
-    case 3:
-      return ViewportInstance.wrap(
-        checkSdkReturn(
-          Raw.Viewport(args[0].native, args[1].native, args[2].native),
-          'Viewport .emmylua/Viewport.d.lua:7 #1',
-          { kind: 'Viewport', classes: ['Viewport'] },
-        ),
-      )
+
+  /** 创建使用默认参数的 Viewport。 */
+  public static create(...args: []): Viewport
+  /** 为给定场景和相机创建渲染视口。 */
+  public static create(...args: [scene: Scene, camera: Camera]): Viewport
+  /** 为给定场景和相机创建渲染视口。 */
+  public static create(...args: [scene: Scene, camera: Camera, rect: IntRect]): Viewport
+  public static create(
+    ...args: [] | [scene: Scene, camera: Camera] | [scene: Scene, camera: Camera, rect: IntRect]
+  ): Viewport {
+    switch (args.length) {
+      case 0:
+        return Viewport.wrap(
+          SdkReturn.check(Raw.Viewport(), 'Viewport .emmylua/Viewport.d.lua:8 #1', {
+            kind: 'Viewport',
+            classes: ['Viewport'],
+          }),
+        )
+      case 2:
+        return Viewport.wrap(
+          SdkReturn.check(
+            Raw.Viewport(args[0].native, args[1].native),
+            'Viewport .emmylua/Viewport.d.lua:6 #1',
+            { kind: 'Viewport', classes: ['Viewport'] },
+          ),
+        )
+      case 3:
+        return Viewport.wrap(
+          SdkReturn.check(
+            Raw.Viewport(args[0].native, args[1].native, args[2].native),
+            'Viewport .emmylua/Viewport.d.lua:7 #1',
+            { kind: 'Viewport', classes: ['Viewport'] },
+          ),
+        )
+    }
   }
 }
 
@@ -1788,19 +1781,19 @@ export function Viewport(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class RenderSurfaceInstance {
+export class RenderSurface {
   /** @internal */
   public readonly native: Raw.RenderSurface
   private constructor(value: Raw.RenderSurface) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.RenderSurface): RenderSurfaceInstance {
-    return new RenderSurfaceInstance(value)
+  public static wrap(value: Raw.RenderSurface): RenderSurface {
+    return new RenderSurface(value)
   }
   /** The RenderSurface parent texture. */
   public get parentTexture(): Texture {
-    return TextureInstance.wrap(this.native.parentTexture)
+    return Texture.wrap(this.native.parentTexture)
   }
   /** 宽度。 */
   public get width(): number {
@@ -1832,7 +1825,7 @@ export class RenderSurfaceInstance {
   }
   /** The RenderSurface linked render target. */
   public get linkedRenderTarget(): RenderSurface {
-    return RenderSurfaceInstance.wrap(this.native.linkedRenderTarget)
+    return RenderSurface.wrap(this.native.linkedRenderTarget)
   }
   /** Set the RenderSurface linked render target. */
   public set linkedRenderTarget(value: RenderSurface) {
@@ -1840,7 +1833,7 @@ export class RenderSurfaceInstance {
   }
   /** The RenderSurface linked depth stencil. */
   public get linkedDepthStencil(): RenderSurface {
-    return RenderSurfaceInstance.wrap(this.native.linkedDepthStencil)
+    return RenderSurface.wrap(this.native.linkedDepthStencil)
   }
   /** Set the RenderSurface linked depth stencil. */
   public set linkedDepthStencil(value: RenderSurface) {
@@ -1853,28 +1846,28 @@ export class RenderSurfaceInstance {
   /** Set RenderSurface number of viewports. */
   public SetNumViewports(num: number): void {
     const [result] = this.native.SetNumViewports(num)
-    checkSdkReturn(result, 'RenderSurface:SetNumViewports .emmylua/RenderSurface.d.lua:25 #1', {
+    SdkReturn.check(result, 'RenderSurface:SetNumViewports .emmylua/RenderSurface.d.lua:25 #1', {
       kind: 'nil',
     })
   }
   /** 将视口绑定到指定的渲染槽。 */
   public SetViewport(index: number, viewport: Viewport): void {
     const [result] = this.native.SetViewport(index, viewport.native)
-    checkSdkReturn(result, 'RenderSurface:SetViewport .emmylua/RenderSurface.d.lua:30 #1', {
+    SdkReturn.check(result, 'RenderSurface:SetViewport .emmylua/RenderSurface.d.lua:30 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderSurface update mode. */
   public SetUpdateMode(mode: number): void {
     const [result] = this.native.SetUpdateMode(mode)
-    checkSdkReturn(result, 'RenderSurface:SetUpdateMode .emmylua/RenderSurface.d.lua:34 #1', {
+    SdkReturn.check(result, 'RenderSurface:SetUpdateMode .emmylua/RenderSurface.d.lua:34 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderSurface linked render target. */
   public SetLinkedRenderTarget(renderTarget: RenderSurface): void {
     const [result] = this.native.SetLinkedRenderTarget(renderTarget.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'RenderSurface:SetLinkedRenderTarget .emmylua/RenderSurface.d.lua:38 #1',
       { kind: 'nil' },
@@ -1883,7 +1876,7 @@ export class RenderSurfaceInstance {
   /** Set RenderSurface linked depth stencil. */
   public SetLinkedDepthStencil(depthStencil: RenderSurface): void {
     const [result] = this.native.SetLinkedDepthStencil(depthStencil.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'RenderSurface:SetLinkedDepthStencil .emmylua/RenderSurface.d.lua:42 #1',
       { kind: 'nil' },
@@ -1892,21 +1885,21 @@ export class RenderSurfaceInstance {
   /** Queue RenderSurface update. */
   public QueueUpdate(): void {
     const [result] = this.native.QueueUpdate()
-    checkSdkReturn(result, 'RenderSurface:QueueUpdate .emmylua/RenderSurface.d.lua:45 #1', {
+    SdkReturn.check(result, 'RenderSurface:QueueUpdate .emmylua/RenderSurface.d.lua:45 #1', {
       kind: 'nil',
     })
   }
   /** Release on RenderSurface. */
   public Release(): void {
     const [result] = this.native.Release()
-    checkSdkReturn(result, 'RenderSurface:Release .emmylua/RenderSurface.d.lua:48 #1', {
+    SdkReturn.check(result, 'RenderSurface:Release .emmylua/RenderSurface.d.lua:48 #1', {
       kind: 'nil',
     })
   }
   /** Return RenderSurface parent texture. */
   public GetParentTexture(): Texture {
-    return TextureInstance.wrap(
-      checkSdkReturn(
+    return Texture.wrap(
+      SdkReturn.check(
         this.native.GetParentTexture(),
         'RenderSurface:GetParentTexture .emmylua/RenderSurface.d.lua:51 #1',
         {
@@ -1925,7 +1918,7 @@ export class RenderSurfaceInstance {
   }
   /** 返回水平方向的尺寸。 */
   public GetWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWidth(),
       'RenderSurface:GetWidth .emmylua/RenderSurface.d.lua:54 #1',
       { kind: 'integer' },
@@ -1933,7 +1926,7 @@ export class RenderSurfaceInstance {
   }
   /** 返回垂直方向的尺寸。 */
   public GetHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHeight(),
       'RenderSurface:GetHeight .emmylua/RenderSurface.d.lua:57 #1',
       { kind: 'integer' },
@@ -1941,7 +1934,7 @@ export class RenderSurfaceInstance {
   }
   /** Return RenderSurface usage. */
   public GetUsage(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUsage(),
       'RenderSurface:GetUsage .emmylua/RenderSurface.d.lua:60 #1',
       { kind: 'integer' },
@@ -1949,7 +1942,7 @@ export class RenderSurfaceInstance {
   }
   /** Return RenderSurface number of viewports. */
   public GetNumViewports(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumViewports(),
       'RenderSurface:GetNumViewports .emmylua/RenderSurface.d.lua:63 #1',
       { kind: 'integer' },
@@ -1957,8 +1950,8 @@ export class RenderSurfaceInstance {
   }
   /** 按索引读取渲染视口，首个视口的索引为 0。 */
   public GetViewport(index: number): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(
+    return Viewport.wrap(
+      SdkReturn.check(
         this.native.GetViewport(index),
         'RenderSurface:GetViewport .emmylua/RenderSurface.d.lua:67 #1',
         { kind: 'Viewport', classes: ['Viewport'] },
@@ -1967,7 +1960,7 @@ export class RenderSurfaceInstance {
   }
   /** Return RenderSurface update mode. */
   public GetUpdateMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUpdateMode(),
       'RenderSurface:GetUpdateMode .emmylua/RenderSurface.d.lua:70 #1',
       { kind: 'integer' },
@@ -1975,8 +1968,8 @@ export class RenderSurfaceInstance {
   }
   /** Return RenderSurface linked render target. */
   public GetLinkedRenderTarget(): RenderSurface {
-    return RenderSurfaceInstance.wrap(
-      checkSdkReturn(
+    return RenderSurface.wrap(
+      SdkReturn.check(
         this.native.GetLinkedRenderTarget(),
         'RenderSurface:GetLinkedRenderTarget .emmylua/RenderSurface.d.lua:73 #1',
         { kind: 'RenderSurface', classes: ['RenderSurface'] },
@@ -1985,8 +1978,8 @@ export class RenderSurfaceInstance {
   }
   /** Return RenderSurface linked depth stencil. */
   public GetLinkedDepthStencil(): RenderSurface {
-    return RenderSurfaceInstance.wrap(
-      checkSdkReturn(
+    return RenderSurface.wrap(
+      SdkReturn.check(
         this.native.GetLinkedDepthStencil(),
         'RenderSurface:GetLinkedDepthStencil .emmylua/RenderSurface.d.lua:76 #1',
         { kind: 'RenderSurface', classes: ['RenderSurface'] },
@@ -1995,21 +1988,21 @@ export class RenderSurfaceInstance {
   }
   /** 判断是否需要重新解析渲染结果。 */
   public IsResolveDirty(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsResolveDirty(),
       'RenderSurface:IsResolveDirty .emmylua/RenderSurface.d.lua:79 #1',
       { kind: 'boolean' },
     )
   }
   /** 用 parentTexture 创建 RenderSurface。 */
-  public static new(...args: [parentTexture: Texture]): RenderSurface
+  public static construct(...args: [parentTexture: Texture]): RenderSurface
   /** 创建使用默认参数的 RenderSurface。 */
-  public static new(...args: []): RenderSurface
-  public static new(...args: [parentTexture: Texture] | []): RenderSurface {
+  public static construct(...args: []): RenderSurface
+  public static construct(...args: [parentTexture: Texture] | []): RenderSurface {
     switch (args.length) {
       case 0: {
-        return RenderSurfaceInstance.wrap(
-          checkSdkReturn(
+        return RenderSurface.wrap(
+          SdkReturn.check(
             Raw.RenderSurface.new(),
             'RenderSurface.new .emmylua/RenderSurface.d.lua:21 #1',
             { kind: 'RenderSurface', classes: ['RenderSurface'] },
@@ -2018,8 +2011,8 @@ export class RenderSurfaceInstance {
       }
       case 1: {
         const [v0] = args
-        return RenderSurfaceInstance.wrap(
-          checkSdkReturn(
+        return RenderSurface.wrap(
+          SdkReturn.check(
             Raw.RenderSurface.new(v0.native),
             'RenderSurface.new .emmylua/RenderSurface.d.lua:19 #1',
             { kind: 'RenderSurface', classes: ['RenderSurface'] },
@@ -2028,33 +2021,31 @@ export class RenderSurfaceInstance {
       }
     }
   }
-}
-/** 可作为渲染目标的纹理表面。 */
-export type RenderSurface = RenderSurfaceInstance
 
-/** 用 parentTexture 创建 RenderSurface。 */
-export function RenderSurface(...args: [parentTexture: Texture]): RenderSurface
-/** 创建使用默认参数的 RenderSurface。 */
-export function RenderSurface(...args: []): RenderSurface
-export function RenderSurface(...values: [parentTexture: Texture] | []): RenderSurface {
-  switch (values.length) {
-    case 0: {
-      return RenderSurfaceInstance.wrap(
-        checkSdkReturn(Raw.RenderSurface(), 'RenderSurface .emmylua/RenderSurface.d.lua:7 #1', {
-          kind: 'RenderSurface',
-          classes: ['RenderSurface'],
-        }),
-      )
-    }
-    case 1: {
-      const [arg0] = values
-      return RenderSurfaceInstance.wrap(
-        checkSdkReturn(
-          Raw.RenderSurface(arg0.native),
-          'RenderSurface .emmylua/RenderSurface.d.lua:6 #1',
-          { kind: 'RenderSurface', classes: ['RenderSurface'] },
-        ),
-      )
+  /** 用 parentTexture 创建 RenderSurface。 */
+  public static create(...args: [parentTexture: Texture]): RenderSurface
+  /** 创建使用默认参数的 RenderSurface。 */
+  public static create(...args: []): RenderSurface
+  public static create(...values: [parentTexture: Texture] | []): RenderSurface {
+    switch (values.length) {
+      case 0: {
+        return RenderSurface.wrap(
+          SdkReturn.check(Raw.RenderSurface(), 'RenderSurface .emmylua/RenderSurface.d.lua:7 #1', {
+            kind: 'RenderSurface',
+            classes: ['RenderSurface'],
+          }),
+        )
+      }
+      case 1: {
+        const [arg0] = values
+        return RenderSurface.wrap(
+          SdkReturn.check(
+            Raw.RenderSurface(arg0.native),
+            'RenderSurface .emmylua/RenderSurface.d.lua:6 #1',
+            { kind: 'RenderSurface', classes: ['RenderSurface'] },
+          ),
+        )
+      }
     }
   }
 }
@@ -2064,20 +2055,20 @@ export function RenderSurface(...values: [parentTexture: Texture] | []): RenderS
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ProceduralGeometryInstance {
+export class ProceduralGeometry {
   /** @internal */
   public readonly native: Raw.ProceduralGeometry
   private constructor(value: Raw.ProceduralGeometry) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ProceduralGeometry): ProceduralGeometryInstance {
-    return new ProceduralGeometryInstance(value)
+  public static wrap(value: Raw.ProceduralGeometry): ProceduralGeometry {
+    return new ProceduralGeometry(value)
   }
   /** Set ProceduralGeometry convert handedness. */
   public SetConvertHandedness(enable: boolean): void {
     const [result] = this.native.SetConvertHandedness(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ProceduralGeometry:SetConvertHandedness .emmylua/ProceduralGeometry.d.lua:9 #1',
       { kind: 'nil' },
@@ -2086,7 +2077,7 @@ export class ProceduralGeometryInstance {
   /** Set ProceduralGeometry dynamic. */
   public SetDynamic(enable: boolean): void {
     const [result] = this.native.SetDynamic(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ProceduralGeometry:SetDynamic .emmylua/ProceduralGeometry.d.lua:13 #1',
       { kind: 'nil' },
@@ -2095,7 +2086,7 @@ export class ProceduralGeometryInstance {
   /** Set ProceduralGeometry shadowed. */
   public SetShadowed(enable: boolean): void {
     const [result] = this.native.SetShadowed(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ProceduralGeometry:SetShadowed .emmylua/ProceduralGeometry.d.lua:17 #1',
       { kind: 'nil' },
@@ -2104,7 +2095,7 @@ export class ProceduralGeometryInstance {
   /** Set ProceduralGeometry generate tangents. */
   public SetGenerateTangents(enable: boolean): void {
     const [result] = this.native.SetGenerateTangents(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ProceduralGeometry:SetGenerateTangents .emmylua/ProceduralGeometry.d.lua:21 #1',
       { kind: 'nil' },
@@ -2115,8 +2106,8 @@ export class ProceduralGeometryInstance {
    * the surface, and a mirroring matrix (negative determinant) also reverses winding so faces keep facing outward.
    */
   public ApplyMatrix4(matrix: Matrix3x4): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ApplyMatrix4(matrix.native),
         'ProceduralGeometry:ApplyMatrix4 .emmylua/ProceduralGeometry.d.lua:27 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2125,8 +2116,8 @@ export class ProceduralGeometryInstance {
   }
   /** Rotate in the geometry's own coordinates (engine axes). */
   public ApplyQuaternion(rotation: Quaternion): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ApplyQuaternion(rotation.native),
         'ProceduralGeometry:ApplyQuaternion .emmylua/ProceduralGeometry.d.lua:32 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2135,8 +2126,8 @@ export class ProceduralGeometryInstance {
   }
   /** Translate in the geometry's own coordinates (engine axes). */
   public Translate(x: number, y: number, z: number): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.Translate(x, y, z),
         'ProceduralGeometry:Translate .emmylua/ProceduralGeometry.d.lua:39 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2145,8 +2136,8 @@ export class ProceduralGeometryInstance {
   }
   /** Scale per axis in the geometry's own coordinates (engine axes). */
   public Scale(x: number, y: number, z: number): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.Scale(x, y, z),
         'ProceduralGeometry:Scale .emmylua/ProceduralGeometry.d.lua:46 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2159,8 +2150,8 @@ export class ProceduralGeometryInstance {
    * normal: seams close, but hard edges such as box corners get rounded too (ToCreasedNormals() keeps them).
    */
   public ComputeVertexNormals(...options: [weldPositions?: boolean]): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ComputeVertexNormals(...options),
         'ProceduralGeometry:ComputeVertexNormals .emmylua/ProceduralGeometry.d.lua:53 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2175,8 +2166,8 @@ export class ProceduralGeometryInstance {
    * Tangents are refreshed. `meters` must be greater than 0.
    */
   public ScaleUVToMeters(...options: [meters?: number]): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ScaleUVToMeters(...options),
         'ProceduralGeometry:ScaleUVToMeters .emmylua/ProceduralGeometry.d.lua:62 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2185,8 +2176,8 @@ export class ProceduralGeometryInstance {
   }
   /** Return a deep copy. */
   public Clone(): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.Clone(),
         'ProceduralGeometry:Clone .emmylua/ProceduralGeometry.d.lua:74 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2195,8 +2186,8 @@ export class ProceduralGeometryInstance {
   }
   /** Replace every vertex color. */
   public SetVertexColor(color: Color): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.SetVertexColor(color.native),
         'ProceduralGeometry:SetVertexColor .emmylua/ProceduralGeometry.d.lua:79 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2205,8 +2196,8 @@ export class ProceduralGeometryInstance {
   }
   /** Multiply every vertex color by color (missing colors start as white), on top of earlier color operations. */
   public MultiplyVertexColor(color: Color): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.MultiplyVertexColor(color.native),
         'ProceduralGeometry:MultiplyVertexColor .emmylua/ProceduralGeometry.d.lua:84 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2219,8 +2210,8 @@ export class ProceduralGeometryInstance {
    * have none to bone 0.
    */
   public SetBone(boneIndex: number): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.SetBone(boneIndex),
         'ProceduralGeometry:SetBone .emmylua/ProceduralGeometry.d.lua:91 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2229,7 +2220,7 @@ export class ProceduralGeometryInstance {
   }
   /** Fill custom geometry on ProceduralGeometry using geometry. */
   public FillCustomGeometry(geometry: CustomGeometry): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FillCustomGeometry(geometry.native),
       'ProceduralGeometry:FillCustomGeometry .emmylua/ProceduralGeometry.d.lua:138 #1',
       { kind: 'boolean' },
@@ -2237,7 +2228,7 @@ export class ProceduralGeometryInstance {
   }
   /** Return ProceduralGeometry vertex count. */
   public GetVertexCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexCount(),
       'ProceduralGeometry:GetVertexCount .emmylua/ProceduralGeometry.d.lua:141 #1',
       { kind: 'integer' },
@@ -2245,7 +2236,7 @@ export class ProceduralGeometryInstance {
   }
   /** Return ProceduralGeometry index count. */
   public GetIndexCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIndexCount(),
       'ProceduralGeometry:GetIndexCount .emmylua/ProceduralGeometry.d.lua:144 #1',
       { kind: 'integer' },
@@ -2253,7 +2244,7 @@ export class ProceduralGeometryInstance {
   }
   /** Return ProceduralGeometry group count. */
   public GetGroupCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetGroupCount(),
       'ProceduralGeometry:GetGroupCount .emmylua/ProceduralGeometry.d.lua:147 #1',
       { kind: 'integer' },
@@ -2261,8 +2252,8 @@ export class ProceduralGeometryInstance {
   }
   /** Bounding box in engine space (matches the Model produced by ToModel()). */
   public GetBoundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(
-      checkSdkReturn(
+    return BoundingBox.wrap(
+      SdkReturn.check(
         this.native.GetBoundingBox(),
         'ProceduralGeometry:GetBoundingBox .emmylua/ProceduralGeometry.d.lua:151 #1',
         { kind: 'BoundingBox', classes: ['BoundingBox'] },
@@ -2271,7 +2262,7 @@ export class ProceduralGeometryInstance {
   }
   /** Whether the data has been baked into engine space by an edit or merge. */
   public IsBaked(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsBaked(),
       'ProceduralGeometry:IsBaked .emmylua/ProceduralGeometry.d.lua:155 #1',
       { kind: 'boolean' },
@@ -2292,8 +2283,8 @@ export class ProceduralGeometryInstance {
   public TransformUV(scale: Vector2, ...options: [] | [offset: Vector2]): ProceduralGeometry {
     switch (options.length) {
       case 0: {
-        return ProceduralGeometryInstance.wrap(
-          checkSdkReturn(
+        return ProceduralGeometry.wrap(
+          SdkReturn.check(
             this.native.TransformUV(scale.native),
             'ProceduralGeometry:TransformUV .emmylua/ProceduralGeometry.d.lua:70 #1',
             { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2302,8 +2293,8 @@ export class ProceduralGeometryInstance {
       }
       case 1: {
         const [offset] = options
-        return ProceduralGeometryInstance.wrap(
-          checkSdkReturn(
+        return ProceduralGeometry.wrap(
+          SdkReturn.check(
             this.native.TransformUV(scale.native, offset.native),
             'ProceduralGeometry:TransformUV .emmylua/ProceduralGeometry.d.lua:70 #1',
             { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2332,8 +2323,8 @@ export class ProceduralGeometryInstance {
   public ToModel(...options: [] | [skeleton: Skeleton]): Model {
     switch (options.length) {
       case 0: {
-        return ModelInstance.wrap(
-          checkSdkReturn(
+        return Model.wrap(
+          SdkReturn.check(
             this.native.ToModel(),
             'ProceduralGeometry:ToModel .emmylua/ProceduralGeometry.d.lua:134 #1',
             { kind: 'Model', classes: ['Model'] },
@@ -2342,8 +2333,8 @@ export class ProceduralGeometryInstance {
       }
       case 1: {
         const [skeleton] = options
-        return ModelInstance.wrap(
-          checkSdkReturn(
+        return Model.wrap(
+          SdkReturn.check(
             this.native.ToModel(skeleton.native),
             'ProceduralGeometry:ToModel .emmylua/ProceduralGeometry.d.lua:134 #1',
             { kind: 'Model', classes: ['Model'] },
@@ -2359,8 +2350,8 @@ export class ProceduralGeometryInstance {
    * where the noise is 1; seed (0) integer in [0, 4294967295], the same seed always gives the same pattern.
    */
   public ApplyNoiseColor(options?: NoiseColorOptions): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ApplyNoiseColor(options?.native),
         'ProceduralGeometry:ApplyNoiseColor .emmylua/ProceduralGeometry.d.lua:99 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2375,8 +2366,8 @@ export class ProceduralGeometryInstance {
    * colorTo (both Color.WHITE, so pass at least one of them or nothing changes).
    */
   public ApplyGradientColor(options?: GradientColorOptions): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ApplyGradientColor(options?.native),
         'ProceduralGeometry:ApplyGradientColor .emmylua/ProceduralGeometry.d.lua:107 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2394,8 +2385,8 @@ export class ProceduralGeometryInstance {
    * multiplier reached at y = 0, which warms the band.
    */
   public ApplyGrime(options?: GrimeOptions): ProceduralGeometry {
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.ApplyGrime(options?.native),
         'ProceduralGeometry:ApplyGrime .emmylua/ProceduralGeometry.d.lua:118 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
@@ -2419,36 +2410,551 @@ export class ProceduralGeometryInstance {
     ): Raw.LuaMultiReturn<[Raw.Vector3, undefined, undefined]> {
       return $multi(transform(x, y, z).native, undefined, undefined)
     }
-    return ProceduralGeometryInstance.wrap(
-      checkSdkReturn(
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
         this.native.Deform(deform),
         'ProceduralGeometry:Deform .emmylua/ProceduralGeometry.d.lua:126 #1',
         { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
       ),
     )
   }
+
+  /** Plane geometry using width, height, widthSegments, heightSegments. */
+  public static PlaneGeometry(
+    ...options: [width?: number, height?: number, widthSegments?: number, heightSegments?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.PlaneGeometry(...options),
+        'PlaneGeometry .emmylua/ProceduralGeometry.d.lua:164 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Box geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
+  public static BoxGeometry(
+    ...options: [
+      width?: number,
+      height?: number,
+      depth?: number,
+      widthSegments?: number,
+      heightSegments?: number,
+      depthSegments?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.BoxGeometry(...options),
+        'BoxGeometry .emmylua/ProceduralGeometry.d.lua:173 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Sphere geometry using radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength. */
+  public static SphereGeometry(
+    ...options: [
+      radius?: number,
+      widthSegments?: number,
+      heightSegments?: number,
+      phiStart?: number,
+      phiLength?: number,
+      thetaStart?: number,
+      thetaLength?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.SphereGeometry(...options),
+        'SphereGeometry .emmylua/ProceduralGeometry.d.lua:183 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Cylinder geometry using radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
+  public static CylinderGeometry(
+    ...options: [
+      radiusTop?: number,
+      radiusBottom?: number,
+      height?: number,
+      radialSegments?: number,
+      heightSegments?: number,
+      openEnded?: boolean,
+      thetaStart?: number,
+      thetaLength?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.CylinderGeometry(...options),
+        'CylinderGeometry .emmylua/ProceduralGeometry.d.lua:194 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Cone geometry using radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
+  public static ConeGeometry(
+    ...options: [
+      radius?: number,
+      height?: number,
+      radialSegments?: number,
+      heightSegments?: number,
+      openEnded?: boolean,
+      thetaStart?: number,
+      thetaLength?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ConeGeometry(...options),
+        'ConeGeometry .emmylua/ProceduralGeometry.d.lua:204 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Circle geometry using radius, segments, thetaStart, thetaLength. */
+  public static CircleGeometry(
+    ...options: [radius?: number, segments?: number, thetaStart?: number, thetaLength?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.CircleGeometry(...options),
+        'CircleGeometry .emmylua/ProceduralGeometry.d.lua:211 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Ring geometry using innerRadius, outerRadius, thetaSegments, phiSegments, thetaStart, thetaLength. */
+  public static RingGeometry(
+    ...options: [
+      innerRadius?: number,
+      outerRadius?: number,
+      thetaSegments?: number,
+      phiSegments?: number,
+      thetaStart?: number,
+      thetaLength?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.RingGeometry(...options),
+        'RingGeometry .emmylua/ProceduralGeometry.d.lua:220 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Torus geometry using radius, tube, radialSegments, tubularSegments, arc. */
+  public static TorusGeometry(
+    ...options: [
+      radius?: number,
+      tube?: number,
+      radialSegments?: number,
+      tubularSegments?: number,
+      arc?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.TorusGeometry(...options),
+        'TorusGeometry .emmylua/ProceduralGeometry.d.lua:228 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Tetrahedron geometry using radius, detail. */
+  public static TetrahedronGeometry(
+    ...options: [radius?: number, detail?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.TetrahedronGeometry(...options),
+        'TetrahedronGeometry .emmylua/ProceduralGeometry.d.lua:233 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Octahedron geometry using radius, detail. */
+  public static OctahedronGeometry(
+    ...options: [radius?: number, detail?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.OctahedronGeometry(...options),
+        'OctahedronGeometry .emmylua/ProceduralGeometry.d.lua:238 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Icosahedron geometry using radius, detail. */
+  public static IcosahedronGeometry(
+    ...options: [radius?: number, detail?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.IcosahedronGeometry(...options),
+        'IcosahedronGeometry .emmylua/ProceduralGeometry.d.lua:243 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Dodecahedron geometry using radius, detail. */
+  public static DodecahedronGeometry(
+    ...options: [radius?: number, detail?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.DodecahedronGeometry(...options),
+        'DodecahedronGeometry .emmylua/ProceduralGeometry.d.lua:248 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Polyhedron geometry using vertices, indices, radius, detail. */
+  public static PolyhedronGeometry(
+    vertices: ReadonlyArray<number>,
+    indices: ReadonlyArray<number>,
+    ...options: [radius?: number, detail?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.PolyhedronGeometry(vertices, indices, ...options),
+        'PolyhedronGeometry .emmylua/ProceduralGeometry.d.lua:255 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Wireframe geometry using geometry. */
+  public static WireframeGeometry(geometry: ProceduralGeometry): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.WireframeGeometry(geometry.native),
+        'WireframeGeometry .emmylua/ProceduralGeometry.d.lua:265 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Edges geometry using geometry, thresholdAngle. */
+  public static EdgesGeometry(
+    geometry: ProceduralGeometry,
+    ...options: [thresholdAngle?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.EdgesGeometry(geometry.native, ...options),
+        'EdgesGeometry .emmylua/ProceduralGeometry.d.lua:270 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Box line geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
+  public static BoxLineGeometry(
+    ...options: [
+      width?: number,
+      height?: number,
+      depth?: number,
+      widthSegments?: number,
+      heightSegments?: number,
+      depthSegments?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.BoxLineGeometry(...options),
+        'BoxLineGeometry .emmylua/ProceduralGeometry.d.lua:279 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Torus knot geometry using radius, tube, tubularSegments, radialSegments, p, q. */
+  public static TorusKnotGeometry(
+    ...options: [
+      radius?: number,
+      tube?: number,
+      tubularSegments?: number,
+      radialSegments?: number,
+      p?: number,
+      q?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.TorusKnotGeometry(...options),
+        'TorusKnotGeometry .emmylua/ProceduralGeometry.d.lua:288 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Lathe geometry using points, segments, phiStart, phiLength. */
+  public static LatheGeometry(
+    points: ReadonlyArray<Vector2>,
+    ...options: [segments?: number, phiStart?: number, phiLength?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.LatheGeometry(
+          points.map((v) => v.native),
+          ...options,
+        ),
+        'LatheGeometry .emmylua/ProceduralGeometry.d.lua:295 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Tube geometry using points, tubularSegments, radius, radialSegments, closed. */
+  public static TubeGeometry(
+    points: ReadonlyArray<Vector3>,
+    ...options: [
+      tubularSegments?: number,
+      radius?: number,
+      radialSegments?: number,
+      closed?: boolean,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.TubeGeometry(
+          points.map((v) => v.native),
+          ...options,
+        ),
+        'TubeGeometry .emmylua/ProceduralGeometry.d.lua:303 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Capsule geometry using radius, height, capSegments, radialSegments, heightSegments. */
+  public static CapsuleGeometry(
+    ...options: [
+      radius?: number,
+      height?: number,
+      capSegments?: number,
+      radialSegments?: number,
+      heightSegments?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.CapsuleGeometry(...options),
+        'CapsuleGeometry .emmylua/ProceduralGeometry.d.lua:311 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Rounded box geometry using width, height, depth, segments, radius. */
+  public static RoundedBoxGeometry(
+    ...options: [
+      width?: number,
+      height?: number,
+      depth?: number,
+      segments?: number,
+      radius?: number,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.RoundedBoxGeometry(...options),
+        'RoundedBoxGeometry .emmylua/ProceduralGeometry.d.lua:319 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Convex geometry using points. */
+  public static ConvexGeometry(points: ReadonlyArray<Vector3>): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ConvexGeometry(points.map((v) => v.native)),
+        'ConvexGeometry .emmylua/ProceduralGeometry.d.lua:323 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Shape geometry using contour. */
+  public static ShapeGeometry(contour: ReadonlyArray<Vector2>): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ShapeGeometry(contour.map((v) => v.native)),
+        'ShapeGeometry .emmylua/ProceduralGeometry.d.lua:332 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Extrude geometry using contour, depth. */
+  public static ExtrudeGeometry(
+    contour: ReadonlyArray<Vector2>,
+    ...options: [depth?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ExtrudeGeometry(
+          contour.map((v) => v.native),
+          ...options,
+        ),
+        'ExtrudeGeometry .emmylua/ProceduralGeometry.d.lua:337 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Decal geometry using mesh, position, orientation, size. */
+  public static DecalGeometry(
+    mesh: ProceduralGeometry,
+    position: Vector3,
+    orientation: Quaternion,
+    size: Vector3,
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.DecalGeometry(mesh.native, position.native, orientation.native, size.native),
+        'DecalGeometry .emmylua/ProceduralGeometry.d.lua:344 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Teapot geometry using size, segments, bottom, lid, body, fitLid, blinn. */
+  public static TeapotGeometry(
+    ...options: [
+      size?: number,
+      segments?: number,
+      bottom?: boolean,
+      lid?: boolean,
+      body?: boolean,
+      fitLid?: boolean,
+      blinn?: boolean,
+    ]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.TeapotGeometry(...options),
+        'TeapotGeometry .emmylua/ProceduralGeometry.d.lua:354 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /**
+   * Box with narrow flat chamfers on every edge and corner (chamfer defaults to 0.008 and is clamped to 90% of the
+   * smallest half extent), which gives soft highlights along the edges. UVs are in length units (one UV unit per
+   * meter), so a tiling texture keeps one density on every face; textures meant to cover a whole face once do not
+   * fit. 96 vertices, 44 triangles.
+   */
+  public static ChamferBoxGeometry(
+    ...options: [width?: number, height?: number, depth?: number, chamfer?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ChamferBoxGeometry(...options),
+        'ChamferBoxGeometry .emmylua/ProceduralGeometry.d.lua:365 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /**
+   * Return a copy in which vertices whose position, normal, UV and color all match within tolerance (default 1e-4)
+   * are merged (three.js mergeVertices). Vertices on hard edges differ in normal and stay separate.
+   */
+  public static MergeVertices(
+    geometry: ProceduralGeometry,
+    ...options: [tolerance?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.MergeVertices(geometry.native, ...options),
+        'MergeVertices .emmylua/ProceduralGeometry.d.lua:381 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /**
+   * Return a copy whose normals are smoothed across faces meeting at less than creaseAngle radians (default pi / 3)
+   * and stay hard above it (three.js toCreasedNormals). The result is non-indexed: three vertices per triangle.
+   */
+  public static ToCreasedNormals(
+    geometry: ProceduralGeometry,
+    ...options: [creaseAngle?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ToCreasedNormals(geometry.native, ...options),
+        'ToCreasedNormals .emmylua/ProceduralGeometry.d.lua:388 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /** Parametric geometry using functionName, slices, stacks. */
+  public static ParametricGeometry(
+    functionName: string,
+    ...options: [slices?: number, stacks?: number]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.ParametricGeometry(functionName, ...options),
+        'ParametricGeometry .emmylua/ProceduralGeometry.d.lua:261 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /**
+   * Loft geometry using sections, closedSections.
+   * @param sections - Array of cross-sections, each a Lua array of Vector3 (uniform length)
+   */
+  public static LoftGeometry(
+    sections: ReadonlyArray<ReadonlyArray<Vector3>>,
+    ...options: [closedSections?: boolean]
+  ): ProceduralGeometry {
+    return ProceduralGeometry.wrap(
+      SdkReturn.check(
+        Raw.LoftGeometry(
+          sections.map((section) => section.map((point) => point.native)),
+          ...options,
+        ),
+        'LoftGeometry .emmylua/ProceduralGeometry.d.lua:328 #1',
+        { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+      ),
+    )
+  }
+  /**
+   * Concatenate geometries into a new one (three.js mergeGeometries); the inputs are not modified. With useGroups,
+   * entry i becomes material group i - 1, which is sub-geometry i - 1 of ToModel(). Unlike three.js, the inputs may
+   * have different attributes: when any input has vertex colors the others get white ones, and missing UVs become
+   * zero. Returns Option.None() (and logs an error) when triangle and line geometries are mixed.
+   */
+  public static MergeGeometries(
+    geometries: ReadonlyArray<ProceduralGeometry>,
+    ...options: [useGroups?: boolean]
+  ): Option<ProceduralGeometry> {
+    return Option.fromUndefined(
+      SdkReturn.check(
+        Raw.MergeGeometries(
+          geometries.map((item) => item.native),
+          ...options,
+        ),
+        'MergeGeometries .emmylua/ProceduralGeometry.d.lua:374 #1',
+        {
+          kind: 'union',
+          alternatives: [
+            { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
+            { kind: 'nil' },
+          ],
+        },
+      ),
+    ).map((item) => ProceduralGeometry.wrap(item))
+  }
 }
-/** 以 ProceduralGeometryInstance 访问 ProceduralGeometry 的属性和实例方法。 */
-export type ProceduralGeometry = ProceduralGeometryInstance
 
 /**
  * Compute buffer，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ComputeBufferInstance {
+export class ComputeBuffer {
   /** @internal */
   public readonly native: Raw.ComputeBuffer
   private constructor(value: Raw.ComputeBuffer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ComputeBuffer): ComputeBufferInstance {
-    return new ComputeBufferInstance(value)
+  public static wrap(value: Raw.ComputeBuffer): ComputeBuffer {
+    return new ComputeBuffer(value)
   }
   /** Allocate zero-initialized storage with 1..2^24 elements; failure preserves previous storage. */
   public SetSize(elementType: string, count: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(elementType, count),
       'ComputeBuffer:SetSize .emmylua/ComputeDispatch.d.lua:35 #1',
       { kind: 'boolean' },
@@ -2457,13 +2963,13 @@ export class ComputeBufferInstance {
   /** Release storage and invalidate queued bindings. */
   public Release(): void {
     const [result] = this.native.Release()
-    checkSdkReturn(result, 'ComputeBuffer:Release .emmylua/ComputeDispatch.d.lua:46 #1', {
+    SdkReturn.check(result, 'ComputeBuffer:Release .emmylua/ComputeDispatch.d.lua:46 #1', {
       kind: 'nil',
     })
   }
   /** Return the element spelling used by shader buffer declarations. */
   public GetElementType(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetElementType(),
       'ComputeBuffer:GetElementType .emmylua/ComputeDispatch.d.lua:50 #1',
       { kind: 'string' },
@@ -2471,7 +2977,7 @@ export class ComputeBufferInstance {
   }
   /** Return the allocated element count. */
   public GetCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCount(),
       'ComputeBuffer:GetCount .emmylua/ComputeDispatch.d.lua:54 #1',
       { kind: 'integer' },
@@ -2479,7 +2985,7 @@ export class ComputeBufferInstance {
   }
   /** Return the element size in bytes. */
   public GetStride(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStride(),
       'ComputeBuffer:GetStride .emmylua/ComputeDispatch.d.lua:58 #1',
       { kind: 'integer' },
@@ -2490,8 +2996,8 @@ export class ComputeBufferInstance {
    * Lua retains the returned request after completion, rejection or cancellation.
    */
   public RequestReadback(): ComputeReadback {
-    return ComputeReadbackInstance.wrap(
-      checkSdkReturn(
+    return ComputeReadback.wrap(
+      SdkReturn.check(
         this.native.RequestReadback(),
         'ComputeBuffer:RequestReadback .emmylua/ComputeDispatch.d.lua:63 #1',
         { kind: 'ComputeReadback', classes: ['ComputeReadback'] },
@@ -2500,16 +3006,16 @@ export class ComputeBufferInstance {
   }
   /** Return the most recent allocation error; readback requests carry their own diagnostics. */
   public GetLastError(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLastError(),
       'ComputeBuffer:GetLastError .emmylua/ComputeDispatch.d.lua:67 #1',
       { kind: 'string' },
     )
   }
   /** 创建使用默认参数的 ComputeBuffer。 */
-  public static new(): ComputeBuffer {
-    return ComputeBufferInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ComputeBuffer {
+    return ComputeBuffer.wrap(
+      SdkReturn.check(
         Raw.ComputeBuffer.new(),
         'ComputeBuffer.new .emmylua/ComputeDispatch.d.lua:29 #1',
         { kind: 'ComputeBuffer', classes: ['ComputeBuffer'] },
@@ -2518,23 +3024,22 @@ export class ComputeBufferInstance {
   }
   /** Allocate storage initialized with exactly count * stride bytes. */
   public SetSizeByVectorBuffer(elementType: string, count: number, data: VectorBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(elementType, count, data.native),
       'ComputeBuffer:SetSize .emmylua/ComputeDispatch.d.lua:42 #1',
       { kind: 'boolean' },
     )
   }
-}
-/** 以 ComputeBufferInstance 访问 ComputeBuffer 的属性和实例方法。 */
-export type ComputeBuffer = ComputeBufferInstance
-/** 创建使用默认参数的 ComputeBuffer。 */
-export function ComputeBuffer(): ComputeBuffer {
-  return ComputeBufferInstance.wrap(
-    checkSdkReturn(Raw.ComputeBuffer(), 'ComputeBuffer .emmylua/ComputeDispatch.d.lua:26 #1', {
-      kind: 'ComputeBuffer',
-      classes: ['ComputeBuffer'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ComputeBuffer。 */
+  public static create(): ComputeBuffer {
+    return ComputeBuffer.wrap(
+      SdkReturn.check(Raw.ComputeBuffer(), 'ComputeBuffer .emmylua/ComputeDispatch.d.lua:26 #1', {
+        kind: 'ComputeBuffer',
+        classes: ['ComputeBuffer'],
+      }),
+    )
+  }
 }
 
 /**
@@ -2542,19 +3047,19 @@ export function ComputeBuffer(): ComputeBuffer {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ComputeDispatchInstance {
+export class ComputeDispatch {
   /** @internal */
   public readonly native: Raw.ComputeDispatch
   private constructor(value: Raw.ComputeDispatch) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ComputeDispatch): ComputeDispatchInstance {
-    return new ComputeDispatchInstance(value)
+  public static wrap(value: Raw.ComputeDispatch): ComputeDispatch {
+    return new ComputeDispatch(value)
   }
   /** Load and prepare a compute .shader for the active device; failure preserves previous state. */
   public SetShader(resourceName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetShader(resourceName),
       'ComputeDispatch:SetShader .emmylua/ComputeDispatch.d.lua:80 #1',
       { kind: 'boolean' },
@@ -2562,7 +3067,7 @@ export class ComputeDispatchInstance {
   }
   /** Bind a single-sample Texture2D sampler input. */
   public SetTexture(name: string, texture: Texture): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTexture(name, texture.native),
       'ComputeDispatch:SetTexture .emmylua/ComputeDispatch.d.lua:97 #1',
       { kind: 'boolean' },
@@ -2570,7 +3075,7 @@ export class ComputeDispatchInstance {
   }
   /** Bind a linear storage image with matching format, mip and compute-write capability. */
   public SetImage(name: string, texture: Texture, ...options: [mip?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetImage(name, texture.native, ...options),
       'ComputeDispatch:SetImage .emmylua/ComputeDispatch.d.lua:104 #1',
       { kind: 'boolean' },
@@ -2578,7 +3083,7 @@ export class ComputeDispatchInstance {
   }
   /** Bind independently created storage with matching element type. */
   public SetBuffer(name: string, buffer: ComputeBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetBuffer(name, buffer.native),
       'ComputeDispatch:SetBuffer .emmylua/ComputeDispatch.d.lua:110 #1',
       { kind: 'boolean' },
@@ -2590,8 +3095,8 @@ export class ComputeDispatchInstance {
    * 封装要求返回有效对象，原生返回空值时会触发 SDK 返回值检查。
    */
   public CreateImage2D(name: string, width: number, height: number): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.CreateImage2D(name, width, height),
         'ComputeDispatch:CreateImage2D .emmylua/ComputeDispatch.d.lua:118 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -2604,8 +3109,8 @@ export class ComputeDispatchInstance {
    * 封装要求返回有效对象，原生返回空值时会触发 SDK 返回值检查。
    */
   public CreateBuffer(name: string, count: number): ComputeBuffer {
-    return ComputeBufferInstance.wrap(
-      checkSdkReturn(
+    return ComputeBuffer.wrap(
+      SdkReturn.check(
         this.native.CreateBuffer(name, count),
         'ComputeDispatch:CreateBuffer .emmylua/ComputeDispatch.d.lua:125 #1',
         { kind: 'ComputeBuffer', classes: ['ComputeBuffer'] },
@@ -2614,8 +3119,8 @@ export class ComputeDispatchInstance {
   }
   /** Return the declared local workgroup dimensions, or zero before successful preparation. */
   public GetWorkgroupSize(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.GetWorkgroupSize(),
         'ComputeDispatch:GetWorkgroupSize .emmylua/ComputeDispatch.d.lua:137 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -2624,7 +3129,7 @@ export class ComputeDispatchInstance {
   }
   /** Queue logical threads; padded invocations are masked. Axes must be nonnegative integers. */
   public DispatchThreads(x: number, ...options: [y?: number, z?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.DispatchThreads(x, ...options),
       'ComputeDispatch:DispatchThreads .emmylua/ComputeDispatch.d.lua:144 #1',
       { kind: 'boolean' },
@@ -2632,7 +3137,7 @@ export class ComputeDispatchInstance {
   }
   /** Queue complete workgroups; the shader must guard its own data bounds. */
   public DispatchGroups(x: number, ...options: [y?: number, z?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.DispatchGroups(x, ...options),
       'ComputeDispatch:DispatchGroups .emmylua/ComputeDispatch.d.lua:151 #1',
       { kind: 'boolean' },
@@ -2640,16 +3145,16 @@ export class ComputeDispatchInstance {
   }
   /** Return the most recent preparation, binding or submission error. */
   public GetLastError(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLastError(),
       'ComputeDispatch:GetLastError .emmylua/ComputeDispatch.d.lua:155 #1',
       { kind: 'string' },
     )
   }
   /** 创建使用默认参数的 ComputeDispatch。 */
-  public static new(): ComputeDispatch {
-    return ComputeDispatchInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ComputeDispatch {
+    return ComputeDispatch.wrap(
+      SdkReturn.check(
         Raw.ComputeDispatch.new(),
         'ComputeDispatch.new .emmylua/ComputeDispatch.d.lua:75 #1',
         { kind: 'ComputeDispatch', classes: ['ComputeDispatch'] },
@@ -2658,7 +3163,7 @@ export class ComputeDispatchInstance {
   }
   /** Bind a compute resource, resetting parameters and bindings after successful preparation. */
   public SetShaderBySurfaceShader(shader: SurfaceShader): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetShader(shader.native),
       'ComputeDispatch:SetShader .emmylua/ComputeDispatch.d.lua:85 #1',
       { kind: 'boolean' },
@@ -2675,8 +3180,8 @@ export class ComputeDispatchInstance {
     count: number,
     data: VectorBuffer,
   ): ComputeBuffer {
-    return ComputeBufferInstance.wrap(
-      checkSdkReturn(
+    return ComputeBuffer.wrap(
+      SdkReturn.check(
         this.native.CreateBuffer(name, count, data.native),
         'ComputeDispatch:CreateBuffer .emmylua/ComputeDispatch.d.lua:133 #1',
         { kind: 'ComputeBuffer', classes: ['ComputeBuffer'] },
@@ -2685,23 +3190,26 @@ export class ComputeDispatchInstance {
   }
   /** Set a uniform by source name; dense Lua tables represent vectors, matrices or uniform arrays. */
   public SetShaderParameter(name: string, value: ComputeShaderValue): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetShaderParameter(name, value.native),
       'ComputeDispatch:SetShaderParameter .emmylua/ComputeDispatch.d.lua:91 #1',
       { kind: 'boolean' },
     )
   }
-}
-/** 以 ComputeDispatchInstance 访问 ComputeDispatch 的属性和实例方法。 */
-export type ComputeDispatch = ComputeDispatchInstance
-/** 创建使用默认参数的 ComputeDispatch。 */
-export function ComputeDispatch(): ComputeDispatch {
-  return ComputeDispatchInstance.wrap(
-    checkSdkReturn(Raw.ComputeDispatch(), 'ComputeDispatch .emmylua/ComputeDispatch.d.lua:72 #1', {
-      kind: 'ComputeDispatch',
-      classes: ['ComputeDispatch'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ComputeDispatch。 */
+  public static create(): ComputeDispatch {
+    return ComputeDispatch.wrap(
+      SdkReturn.check(
+        Raw.ComputeDispatch(),
+        'ComputeDispatch .emmylua/ComputeDispatch.d.lua:72 #1',
+        {
+          kind: 'ComputeDispatch',
+          classes: ['ComputeDispatch'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -2709,19 +3217,19 @@ export function ComputeDispatch(): ComputeDispatch {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ComputeReadbackInstance {
+export class ComputeReadback {
   /** @internal */
   public readonly native: Raw.ComputeReadback
   private constructor(value: Raw.ComputeReadback) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ComputeReadback): ComputeReadbackInstance {
-    return new ComputeReadbackInstance(value)
+  public static wrap(value: Raw.ComputeReadback): ComputeReadback {
+    return new ComputeReadback(value)
   }
   /** Return whether data or an error is available without waiting for the GPU. */
   public IsReady(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsReady(),
       'ComputeReadback:IsReady .emmylua/ComputeDispatch.d.lua:9 #1',
       { kind: 'boolean' },
@@ -2729,7 +3237,7 @@ export class ComputeReadbackInstance {
   }
   /** Return whether the request failed or was cancelled. */
   public HasError(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasError(),
       'ComputeReadback:HasError .emmylua/ComputeDispatch.d.lua:13 #1',
       { kind: 'boolean' },
@@ -2737,7 +3245,7 @@ export class ComputeReadbackInstance {
   }
   /** Return the failure diagnostic, or an empty string. */
   public GetError(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetError(),
       'ComputeReadback:GetError .emmylua/ComputeDispatch.d.lua:17 #1',
       { kind: 'string' },
@@ -2745,8 +3253,8 @@ export class ComputeReadbackInstance {
   }
   /** Return a copy of the completed snapshot, or an empty buffer before success. */
   public GetData(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.GetData(),
         'ComputeReadback:GetData .emmylua/ComputeDispatch.d.lua:21 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -2754,23 +3262,21 @@ export class ComputeReadbackInstance {
     )
   }
 }
-/** 以 ComputeReadbackInstance 访问 ComputeReadback 的属性和实例方法。 */
-export type ComputeReadback = ComputeReadbackInstance
 
 /**
  * Environment bake cache rendering interface.
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class EnvironmentBakeCacheInstance {
+export class EnvironmentBakeCache {
   /** @internal */
   public readonly native: Raw.EnvironmentBakeCache
   private constructor(value: Raw.EnvironmentBakeCache) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.EnvironmentBakeCache): EnvironmentBakeCacheInstance {
-    return new EnvironmentBakeCacheInstance(value)
+  public static wrap(value: Raw.EnvironmentBakeCache): EnvironmentBakeCache {
+    return new EnvironmentBakeCache(value)
   }
   /** Whether gpu bake is enabled for EnvironmentBakeCache. */
   public get gpuBakeEnabled(): boolean {
@@ -2779,7 +3285,7 @@ export class EnvironmentBakeCacheInstance {
   /** Enable or disable GPU baking (on by default). When off, baking always runs on the CPU; when on but unsupported by the hardware, it falls back to the CPU. */
   public SetGPUBakeEnabled(enabled: boolean): void {
     const [result] = this.native.SetGPUBakeEnabled(enabled)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'EnvironmentBakeCache:SetGPUBakeEnabled .emmylua/EnvironmentBakeCache.d.lua:11 #1',
       { kind: 'nil' },
@@ -2787,7 +3293,7 @@ export class EnvironmentBakeCacheInstance {
   }
   /** Return EnvironmentBakeCache GPU bake enabled. */
   public GetGPUBakeEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetGPUBakeEnabled(),
       'EnvironmentBakeCache:GetGPUBakeEnabled .emmylua/EnvironmentBakeCache.d.lua:14 #1',
       { kind: 'boolean' },
@@ -2796,7 +3302,7 @@ export class EnvironmentBakeCacheInstance {
   /** Clear the cache; the next SetSourceTexture bakes again. */
   public ClearCache(): void {
     const [result] = this.native.ClearCache()
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'EnvironmentBakeCache:ClearCache .emmylua/EnvironmentBakeCache.d.lua:18 #1',
       { kind: 'nil' },
@@ -2805,7 +3311,7 @@ export class EnvironmentBakeCacheInstance {
   /** 源纹理内容改变后使其缓存失效，以便下次重新处理。 */
   public InvalidateSource(sourceTexture: Texture): void {
     const [result] = this.native.InvalidateSource(sourceTexture.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'EnvironmentBakeCache:InvalidateSource .emmylua/EnvironmentBakeCache.d.lua:24 #1',
       { kind: 'nil' },
@@ -2816,38 +3322,48 @@ export class EnvironmentBakeCacheInstance {
    * Returns whether the result is ready (cache hit).
    */
   public RequestBake(sourceTexture: Texture): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RequestBake(sourceTexture.native),
       'EnvironmentBakeCache:RequestBake .emmylua/EnvironmentBakeCache.d.lua:30 #1',
       { kind: 'boolean' },
     )
   }
+
+  /** Return environment bake cache. */
+  public static getInstance(): EnvironmentBakeCache {
+    return EnvironmentBakeCache.wrap(
+      SdkReturn.check(
+        Raw.GetEnvironmentBakeCache(),
+        'GetEnvironmentBakeCache .emmylua/EnvironmentBakeCache.d.lua:35 #1',
+        { kind: 'EnvironmentBakeCache', classes: ['EnvironmentBakeCache'] },
+      ),
+    )
+  }
+
+  /** 管理烘焙生成的环境光照资源缓存。 */
+  public static readonly instance: EnvironmentBakeCache = EnvironmentBakeCache.wrap(
+    Raw.environmentBakeCache,
+  )
 }
-/** 以 EnvironmentBakeCacheInstance 访问 EnvironmentBakeCache 的属性和实例方法。 */
-export type EnvironmentBakeCache = EnvironmentBakeCacheInstance
-/** 管理烘焙生成的环境光照资源缓存。 */
-export const environmentBakeCache: EnvironmentBakeCache = EnvironmentBakeCacheInstance.wrap(
-  Raw.environmentBakeCache,
-)
 
 /**
  * Spine instance，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SpineInstanceInstance {
+export class SpineInstance {
   /** @internal */
   public readonly native: Raw.SpineInstance
   private constructor(value: Raw.SpineInstance) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SpineInstance): SpineInstanceInstance {
-    return new SpineInstanceInstance(value)
+  public static wrap(value: Raw.SpineInstance): SpineInstance {
+    return new SpineInstance(value)
   }
   /** 从指定数据源加载对象内容。 */
   public Load(skeletonPath: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Load(skeletonPath),
       'SpineInstance:Load .emmylua/Spine.d.lua:133 #1',
       { kind: 'boolean' },
@@ -2856,27 +3372,27 @@ export class SpineInstanceInstance {
   /** Unload on SpineInstance. */
   public Unload(): void {
     const [result] = this.native.Unload()
-    checkSdkReturn(result, 'SpineInstance:Unload .emmylua/Spine.d.lua:136 #1', {
+    SdkReturn.check(result, 'SpineInstance:Unload .emmylua/Spine.d.lua:136 #1', {
       kind: 'nil',
     })
   }
   /** 按给定的时间间隔推进一次更新。 */
   public Update(dt: number): void {
     const [result] = this.native.Update(dt)
-    checkSdkReturn(result, 'SpineInstance:Update .emmylua/Spine.d.lua:140 #1', {
+    SdkReturn.check(result, 'SpineInstance:Update .emmylua/Spine.d.lua:140 #1', {
       kind: 'nil',
     })
   }
   /** Update SpineInstance world transform. */
   public UpdateWorldTransform(): void {
     const [result] = this.native.UpdateWorldTransform()
-    checkSdkReturn(result, 'SpineInstance:UpdateWorldTransform .emmylua/Spine.d.lua:143 #1', {
+    SdkReturn.check(result, 'SpineInstance:UpdateWorldTransform .emmylua/Spine.d.lua:143 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineInstance animation. */
   public SetAnimation(trackIndex: number, name: string, loop: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetAnimation(trackIndex, name, loop),
       'SpineInstance:SetAnimation .emmylua/Spine.d.lua:149 #1',
       { kind: 'boolean' },
@@ -2884,7 +3400,7 @@ export class SpineInstanceInstance {
   }
   /** Add SpineInstance animation. */
   public AddAnimation(trackIndex: number, name: string, loop: boolean, delay: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AddAnimation(trackIndex, name, loop, delay),
       'SpineInstance:AddAnimation .emmylua/Spine.d.lua:156 #1',
       { kind: 'boolean' },
@@ -2893,42 +3409,44 @@ export class SpineInstanceInstance {
   /** Set SpineInstance empty animation. */
   public SetEmptyAnimation(trackIndex: number, mixDuration: number): void {
     const [result] = this.native.SetEmptyAnimation(trackIndex, mixDuration)
-    checkSdkReturn(result, 'SpineInstance:SetEmptyAnimation .emmylua/Spine.d.lua:161 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetEmptyAnimation .emmylua/Spine.d.lua:161 #1', {
       kind: 'nil',
     })
   }
   /** Add SpineInstance empty animation. */
   public AddEmptyAnimation(trackIndex: number, mixDuration: number, delay: number): void {
     const [result] = this.native.AddEmptyAnimation(trackIndex, mixDuration, delay)
-    checkSdkReturn(result, 'SpineInstance:AddEmptyAnimation .emmylua/Spine.d.lua:167 #1', {
+    SdkReturn.check(result, 'SpineInstance:AddEmptyAnimation .emmylua/Spine.d.lua:167 #1', {
       kind: 'nil',
     })
   }
   /** Clear SpineInstance track. */
   public ClearTrack(trackIndex: number): void {
     const [result] = this.native.ClearTrack(trackIndex)
-    checkSdkReturn(result, 'SpineInstance:ClearTrack .emmylua/Spine.d.lua:171 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:ClearTrack .emmylua/Spine.d.lua:171 #1', { kind: 'nil' })
   }
   /** Clear SpineInstance tracks. */
   public ClearTracks(): void {
     const [result] = this.native.ClearTracks()
-    checkSdkReturn(result, 'SpineInstance:ClearTracks .emmylua/Spine.d.lua:174 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:ClearTracks .emmylua/Spine.d.lua:174 #1', {
+      kind: 'nil',
+    })
   }
   /** Set SpineInstance default mix. */
   public SetDefaultMix(duration: number): void {
     const [result] = this.native.SetDefaultMix(duration)
-    checkSdkReturn(result, 'SpineInstance:SetDefaultMix .emmylua/Spine.d.lua:178 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetDefaultMix .emmylua/Spine.d.lua:178 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineInstance speed. */
   public SetSpeed(speed: number): void {
     const [result] = this.native.SetSpeed(speed)
-    checkSdkReturn(result, 'SpineInstance:SetSpeed .emmylua/Spine.d.lua:182 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetSpeed .emmylua/Spine.d.lua:182 #1', { kind: 'nil' })
   }
   /** Return SpineInstance speed. */
   public GetSpeed(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSpeed(),
       'SpineInstance:GetSpeed .emmylua/Spine.d.lua:185 #1',
       { kind: 'number' },
@@ -2937,13 +3455,13 @@ export class SpineInstanceInstance {
   /** Set SpineInstance time scale. */
   public SetTimeScale(timeScale: number): void {
     const [result] = this.native.SetTimeScale(timeScale)
-    checkSdkReturn(result, 'SpineInstance:SetTimeScale .emmylua/Spine.d.lua:189 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetTimeScale .emmylua/Spine.d.lua:189 #1', {
       kind: 'nil',
     })
   }
   /** Return SpineInstance time scale. */
   public GetTimeScale(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTimeScale(),
       'SpineInstance:GetTimeScale .emmylua/Spine.d.lua:192 #1',
       { kind: 'number' },
@@ -2952,53 +3470,55 @@ export class SpineInstanceInstance {
   /** Set SpineInstance flip X. */
   public SetFlipX(flip: boolean): void {
     const [result] = this.native.SetFlipX(flip)
-    checkSdkReturn(result, 'SpineInstance:SetFlipX .emmylua/Spine.d.lua:196 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetFlipX .emmylua/Spine.d.lua:196 #1', { kind: 'nil' })
   }
   /** Set SpineInstance flip Y. */
   public SetFlipY(flip: boolean): void {
     const [result] = this.native.SetFlipY(flip)
-    checkSdkReturn(result, 'SpineInstance:SetFlipY .emmylua/Spine.d.lua:200 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetFlipY .emmylua/Spine.d.lua:200 #1', { kind: 'nil' })
   }
   /** Set SpineInstance skin. */
   public SetSkin(skinName: string): void {
     const [result] = this.native.SetSkin(skinName)
-    checkSdkReturn(result, 'SpineInstance:SetSkin .emmylua/Spine.d.lua:204 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetSkin .emmylua/Spine.d.lua:204 #1', { kind: 'nil' })
   }
   /** Set SpineInstance to setup pose. */
   public SetToSetupPose(): void {
     const [result] = this.native.SetToSetupPose()
-    checkSdkReturn(result, 'SpineInstance:SetToSetupPose .emmylua/Spine.d.lua:207 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetToSetupPose .emmylua/Spine.d.lua:207 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineInstance bones to setup pose. */
   public SetBonesToSetupPose(): void {
     const [result] = this.native.SetBonesToSetupPose()
-    checkSdkReturn(result, 'SpineInstance:SetBonesToSetupPose .emmylua/Spine.d.lua:210 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetBonesToSetupPose .emmylua/Spine.d.lua:210 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineInstance slots to setup pose. */
   public SetSlotsToSetupPose(): void {
     const [result] = this.native.SetSlotsToSetupPose()
-    checkSdkReturn(result, 'SpineInstance:SetSlotsToSetupPose .emmylua/Spine.d.lua:213 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetSlotsToSetupPose .emmylua/Spine.d.lua:213 #1', {
       kind: 'nil',
     })
   }
   /** 设置当前对象的位置。 */
   public SetPosition(x: number, y: number): void {
     const [result] = this.native.SetPosition(x, y)
-    checkSdkReturn(result, 'SpineInstance:SetPosition .emmylua/Spine.d.lua:218 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetPosition .emmylua/Spine.d.lua:218 #1', {
+      kind: 'nil',
+    })
   }
   /** 设置当前对象的缩放系数。 */
   public SetScale(scaleX: number, scaleY: number): void {
     const [result] = this.native.SetScale(scaleX, scaleY)
-    checkSdkReturn(result, 'SpineInstance:SetScale .emmylua/Spine.d.lua:223 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetScale .emmylua/Spine.d.lua:223 #1', { kind: 'nil' })
   }
   /** Find SpineInstance bone. */
   public FindBone(name: string): SpineBone {
-    return SpineBoneInstance.wrap(
-      checkSdkReturn(
+    return SpineBone.wrap(
+      SdkReturn.check(
         this.native.FindBone(name),
         'SpineInstance:FindBone .emmylua/Spine.d.lua:227 #1',
         { kind: 'SpineBone', classes: ['SpineBone'] },
@@ -3007,8 +3527,8 @@ export class SpineInstanceInstance {
   }
   /** Find SpineInstance slot. */
   public FindSlot(name: string): SpineSlot {
-    return SpineSlotInstance.wrap(
-      checkSdkReturn(
+    return SpineSlot.wrap(
+      SdkReturn.check(
         this.native.FindSlot(name),
         'SpineInstance:FindSlot .emmylua/Spine.d.lua:231 #1',
         { kind: 'SpineSlot', classes: ['SpineSlot'] },
@@ -3021,18 +3541,18 @@ export class SpineInstanceInstance {
    */
   public SetColor(r: number, g: number, b: number, ...options: [a?: number]): void {
     const [result] = this.native.SetColor(r, g, b, ...options)
-    checkSdkReturn(result, 'SpineInstance:SetColor .emmylua/Spine.d.lua:239 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetColor .emmylua/Spine.d.lua:239 #1', { kind: 'nil' })
   }
   /** local r, g, b, a = instance:GetColor() */
   public GetColor(): void {
     const [result] = this.native.GetColor()
-    checkSdkReturn(result, 'SpineInstance:GetColor .emmylua/Spine.d.lua:243 #1', {
+    SdkReturn.check(result, 'SpineInstance:GetColor .emmylua/Spine.d.lua:243 #1', {
       kind: 'nil',
     })
   }
   /** Return SpineInstance data width. */
   public GetDataWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDataWidth(),
       'SpineInstance:GetDataWidth .emmylua/Spine.d.lua:246 #1',
       { kind: 'number' },
@@ -3040,7 +3560,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance data height. */
   public GetDataHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDataHeight(),
       'SpineInstance:GetDataHeight .emmylua/Spine.d.lua:249 #1',
       { kind: 'number' },
@@ -3048,7 +3568,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance data X. */
   public GetDataX(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDataX(),
       'SpineInstance:GetDataX .emmylua/Spine.d.lua:252 #1',
       { kind: 'number' },
@@ -3056,7 +3576,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance data Y. */
   public GetDataY(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDataY(),
       'SpineInstance:GetDataY .emmylua/Spine.d.lua:255 #1',
       { kind: 'number' },
@@ -3064,7 +3584,7 @@ export class SpineInstanceInstance {
   }
   /** Check whether SpineInstance is loaded. */
   public IsLoaded(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsLoaded(),
       'SpineInstance:IsLoaded .emmylua/Spine.d.lua:258 #1',
       { kind: 'boolean' },
@@ -3072,7 +3592,7 @@ export class SpineInstanceInstance {
   }
   /** Check whether SpineInstance is animation complete. */
   public IsAnimationComplete(trackIndex: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsAnimationComplete(trackIndex),
       'SpineInstance:IsAnimationComplete .emmylua/Spine.d.lua:262 #1',
       { kind: 'boolean' },
@@ -3080,7 +3600,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance track time. */
   public GetTrackTime(trackIndex: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTrackTime(trackIndex),
       'SpineInstance:GetTrackTime .emmylua/Spine.d.lua:266 #1',
       { kind: 'number' },
@@ -3088,7 +3608,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance animation duration. */
   public GetAnimationDuration(trackIndex: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAnimationDuration(trackIndex),
       'SpineInstance:GetAnimationDuration .emmylua/Spine.d.lua:270 #1',
       { kind: 'number' },
@@ -3096,7 +3616,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance track alpha. */
   public GetTrackAlpha(trackIndex: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTrackAlpha(trackIndex),
       'SpineInstance:GetTrackAlpha .emmylua/Spine.d.lua:274 #1',
       { kind: 'number' },
@@ -3105,20 +3625,20 @@ export class SpineInstanceInstance {
   /** Set SpineInstance track alpha. */
   public SetTrackAlpha(trackIndex: number, alpha: number): void {
     const [result] = this.native.SetTrackAlpha(trackIndex, alpha)
-    checkSdkReturn(result, 'SpineInstance:SetTrackAlpha .emmylua/Spine.d.lua:279 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetTrackAlpha .emmylua/Spine.d.lua:279 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineInstance premultiplied alpha. */
   public SetPremultipliedAlpha(pma: boolean): void {
     const [result] = this.native.SetPremultipliedAlpha(pma)
-    checkSdkReturn(result, 'SpineInstance:SetPremultipliedAlpha .emmylua/Spine.d.lua:283 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetPremultipliedAlpha .emmylua/Spine.d.lua:283 #1', {
       kind: 'nil',
     })
   }
   /** Check whether SpineInstance is premultiplied alpha. */
   public IsPremultipliedAlpha(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsPremultipliedAlpha(),
       'SpineInstance:IsPremultipliedAlpha .emmylua/Spine.d.lua:286 #1',
       { kind: 'boolean' },
@@ -3126,7 +3646,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance animation names. */
   public GetAnimationNames(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAnimationNames(),
       'SpineInstance:GetAnimationNames .emmylua/Spine.d.lua:289 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -3134,7 +3654,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance skin names. */
   public GetSkinNames(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSkinNames(),
       'SpineInstance:GetSkinNames .emmylua/Spine.d.lua:292 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -3142,7 +3662,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance bone names. */
   public GetBoneNames(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBoneNames(),
       'SpineInstance:GetBoneNames .emmylua/Spine.d.lua:295 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -3150,7 +3670,7 @@ export class SpineInstanceInstance {
   }
   /** Return SpineInstance slot names. */
   public GetSlotNames(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSlotNames(),
       'SpineInstance:GetSlotNames .emmylua/Spine.d.lua:298 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -3159,75 +3679,73 @@ export class SpineInstanceInstance {
   /** Set SpineInstance attachment. */
   public SetAttachment(slotName: string, attachmentName: string): void {
     const [result] = this.native.SetAttachment(slotName, attachmentName)
-    checkSdkReturn(result, 'SpineInstance:SetAttachment .emmylua/Spine.d.lua:303 #1', {
+    SdkReturn.check(result, 'SpineInstance:SetAttachment .emmylua/Spine.d.lua:303 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineInstance mix. */
   public SetMix(fromAnim: string, toAnim: string, duration: number): void {
     const [result] = this.native.SetMix(fromAnim, toAnim, duration)
-    checkSdkReturn(result, 'SpineInstance:SetMix .emmylua/Spine.d.lua:309 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineInstance:SetMix .emmylua/Spine.d.lua:309 #1', { kind: 'nil' })
   }
 }
-/** 以 SpineInstanceInstance 访问 SpineInstance 的属性和实例方法。 */
-export type SpineInstance = SpineInstanceInstance
 
 /**
  * Spine bone，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SpineBoneInstance {
+export class SpineBone {
   /** @internal */
   public readonly native: Raw.SpineBone
   private constructor(value: Raw.SpineBone) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SpineBone): SpineBoneInstance {
-    return new SpineBoneInstance(value)
+  public static wrap(value: Raw.SpineBone): SpineBone {
+    return new SpineBone(value)
   }
   /** Check whether SpineBone is valid. */
   public IsValid(): boolean {
-    return checkSdkReturn(this.native.IsValid(), 'SpineBone:IsValid .emmylua/Spine.d.lua:8 #1', {
+    return SdkReturn.check(this.native.IsValid(), 'SpineBone:IsValid .emmylua/Spine.d.lua:8 #1', {
       kind: 'boolean',
     })
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(this.native.GetName(), 'SpineBone:GetName .emmylua/Spine.d.lua:11 #1', {
+    return SdkReturn.check(this.native.GetName(), 'SpineBone:GetName .emmylua/Spine.d.lua:11 #1', {
       kind: 'string',
     })
   }
   /** Return SpineBone X. */
   public GetX(): number {
-    return checkSdkReturn(this.native.GetX(), 'SpineBone:GetX .emmylua/Spine.d.lua:14 #1', {
+    return SdkReturn.check(this.native.GetX(), 'SpineBone:GetX .emmylua/Spine.d.lua:14 #1', {
       kind: 'number',
     })
   }
   /** Return SpineBone Y. */
   public GetY(): number {
-    return checkSdkReturn(this.native.GetY(), 'SpineBone:GetY .emmylua/Spine.d.lua:17 #1', {
+    return SdkReturn.check(this.native.GetY(), 'SpineBone:GetY .emmylua/Spine.d.lua:17 #1', {
       kind: 'number',
     })
   }
   /** Set SpineBone X. */
   public SetX(x: number): void {
     const [result] = this.native.SetX(x)
-    checkSdkReturn(result, 'SpineBone:SetX .emmylua/Spine.d.lua:21 #1', {
+    SdkReturn.check(result, 'SpineBone:SetX .emmylua/Spine.d.lua:21 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineBone Y. */
   public SetY(y: number): void {
     const [result] = this.native.SetY(y)
-    checkSdkReturn(result, 'SpineBone:SetY .emmylua/Spine.d.lua:25 #1', {
+    SdkReturn.check(result, 'SpineBone:SetY .emmylua/Spine.d.lua:25 #1', {
       kind: 'nil',
     })
   }
   /** 返回当前对象的旋转。 */
   public GetRotation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRotation(),
       'SpineBone:GetRotation .emmylua/Spine.d.lua:28 #1',
       { kind: 'number' },
@@ -3236,11 +3754,11 @@ export class SpineBoneInstance {
   /** 设置当前对象的旋转。 */
   public SetRotation(degrees: number): void {
     const [result] = this.native.SetRotation(degrees)
-    checkSdkReturn(result, 'SpineBone:SetRotation .emmylua/Spine.d.lua:32 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineBone:SetRotation .emmylua/Spine.d.lua:32 #1', { kind: 'nil' })
   }
   /** Return SpineBone scale X. */
   public GetScaleX(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScaleX(),
       'SpineBone:GetScaleX .emmylua/Spine.d.lua:35 #1',
       { kind: 'number' },
@@ -3248,7 +3766,7 @@ export class SpineBoneInstance {
   }
   /** Return SpineBone scale Y. */
   public GetScaleY(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScaleY(),
       'SpineBone:GetScaleY .emmylua/Spine.d.lua:38 #1',
       { kind: 'number' },
@@ -3257,20 +3775,20 @@ export class SpineBoneInstance {
   /** Set SpineBone scale X. */
   public SetScaleX(sx: number): void {
     const [result] = this.native.SetScaleX(sx)
-    checkSdkReturn(result, 'SpineBone:SetScaleX .emmylua/Spine.d.lua:42 #1', {
+    SdkReturn.check(result, 'SpineBone:SetScaleX .emmylua/Spine.d.lua:42 #1', {
       kind: 'nil',
     })
   }
   /** Set SpineBone scale Y. */
   public SetScaleY(sy: number): void {
     const [result] = this.native.SetScaleY(sy)
-    checkSdkReturn(result, 'SpineBone:SetScaleY .emmylua/Spine.d.lua:46 #1', {
+    SdkReturn.check(result, 'SpineBone:SetScaleY .emmylua/Spine.d.lua:46 #1', {
       kind: 'nil',
     })
   }
   /** Return SpineBone world X. */
   public GetWorldX(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWorldX(),
       'SpineBone:GetWorldX .emmylua/Spine.d.lua:49 #1',
       { kind: 'number' },
@@ -3278,7 +3796,7 @@ export class SpineBoneInstance {
   }
   /** Return SpineBone world Y. */
   public GetWorldY(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWorldY(),
       'SpineBone:GetWorldY .emmylua/Spine.d.lua:52 #1',
       { kind: 'number' },
@@ -3286,7 +3804,7 @@ export class SpineBoneInstance {
   }
   /** Return SpineBone world rotation. */
   public GetWorldRotation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWorldRotation(),
       'SpineBone:GetWorldRotation .emmylua/Spine.d.lua:55 #1',
       { kind: 'number' },
@@ -3294,7 +3812,7 @@ export class SpineBoneInstance {
   }
   /** Return SpineBone world scale X. */
   public GetWorldScaleX(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWorldScaleX(),
       'SpineBone:GetWorldScaleX .emmylua/Spine.d.lua:58 #1',
       { kind: 'number' },
@@ -3302,7 +3820,7 @@ export class SpineBoneInstance {
   }
   /** Return SpineBone world scale Y. */
   public GetWorldScaleY(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWorldScaleY(),
       'SpineBone:GetWorldScaleY .emmylua/Spine.d.lua:61 #1',
       { kind: 'number' },
@@ -3311,18 +3829,22 @@ export class SpineBoneInstance {
   /** Set SpineBone applied valid. */
   public SetAppliedValid(valid: boolean): void {
     const [result] = this.native.SetAppliedValid(valid)
-    checkSdkReturn(result, 'SpineBone:SetAppliedValid .emmylua/Spine.d.lua:65 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineBone:SetAppliedValid .emmylua/Spine.d.lua:65 #1', { kind: 'nil' })
   }
   /** 判断是否处于活动状态。 */
   public IsActive(): boolean {
-    return checkSdkReturn(this.native.IsActive(), 'SpineBone:IsActive .emmylua/Spine.d.lua:68 #1', {
-      kind: 'boolean',
-    })
+    return SdkReturn.check(
+      this.native.IsActive(),
+      'SpineBone:IsActive .emmylua/Spine.d.lua:68 #1',
+      {
+        kind: 'boolean',
+      },
+    )
   }
   /** 返回当前对象的直接父级。 */
   public GetParent(): SpineBone {
-    return SpineBoneInstance.wrap(
-      checkSdkReturn(this.native.GetParent(), 'SpineBone:GetParent .emmylua/Spine.d.lua:71 #1', {
+    return SpineBone.wrap(
+      SdkReturn.check(this.native.GetParent(), 'SpineBone:GetParent .emmylua/Spine.d.lua:71 #1', {
         kind: 'SpineBone',
         classes: ['SpineBone'],
       }),
@@ -3331,48 +3853,46 @@ export class SpineBoneInstance {
   /** local lx, ly = bone:WorldToLocal(worldX, worldY) */
   public WorldToLocal(worldX: number, worldY: number): void {
     const [result] = this.native.WorldToLocal(worldX, worldY)
-    checkSdkReturn(result, 'SpineBone:WorldToLocal .emmylua/Spine.d.lua:77 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineBone:WorldToLocal .emmylua/Spine.d.lua:77 #1', { kind: 'nil' })
   }
   /** local wx, wy = bone:LocalToWorld(localX, localY) */
   public LocalToWorld(localX: number, localY: number): void {
     const [result] = this.native.LocalToWorld(localX, localY)
-    checkSdkReturn(result, 'SpineBone:LocalToWorld .emmylua/Spine.d.lua:83 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineBone:LocalToWorld .emmylua/Spine.d.lua:83 #1', { kind: 'nil' })
   }
 }
-/** 以 SpineBoneInstance 访问 SpineBone 的属性和实例方法。 */
-export type SpineBone = SpineBoneInstance
 
 /**
  * Spine slot，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SpineSlotInstance {
+export class SpineSlot {
   /** @internal */
   public readonly native: Raw.SpineSlot
   private constructor(value: Raw.SpineSlot) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SpineSlot): SpineSlotInstance {
-    return new SpineSlotInstance(value)
+  public static wrap(value: Raw.SpineSlot): SpineSlot {
+    return new SpineSlot(value)
   }
   /** Check whether SpineSlot is valid. */
   public IsValid(): boolean {
-    return checkSdkReturn(this.native.IsValid(), 'SpineSlot:IsValid .emmylua/Spine.d.lua:90 #1', {
+    return SdkReturn.check(this.native.IsValid(), 'SpineSlot:IsValid .emmylua/Spine.d.lua:90 #1', {
       kind: 'boolean',
     })
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(this.native.GetName(), 'SpineSlot:GetName .emmylua/Spine.d.lua:93 #1', {
+    return SdkReturn.check(this.native.GetName(), 'SpineSlot:GetName .emmylua/Spine.d.lua:93 #1', {
       kind: 'string',
     })
   }
   /** Return SpineSlot bone. */
   public GetBone(): SpineBone {
-    return SpineBoneInstance.wrap(
-      checkSdkReturn(this.native.GetBone(), 'SpineSlot:GetBone .emmylua/Spine.d.lua:96 #1', {
+    return SpineBone.wrap(
+      SdkReturn.check(this.native.GetBone(), 'SpineSlot:GetBone .emmylua/Spine.d.lua:96 #1', {
         kind: 'SpineBone',
         classes: ['SpineBone'],
       }),
@@ -3380,7 +3900,7 @@ export class SpineSlotInstance {
   }
   /** Check for dark color on SpineSlot. */
   public HasDarkColor(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasDarkColor(),
       'SpineSlot:HasDarkColor .emmylua/Spine.d.lua:99 #1',
       { kind: 'boolean' },
@@ -3389,48 +3909,46 @@ export class SpineSlotInstance {
   /** local r, g, b, a = slot:GetColor() */
   public GetColor(): void {
     const [result] = this.native.GetColor()
-    checkSdkReturn(result, 'SpineSlot:GetColor .emmylua/Spine.d.lua:103 #1', {
+    SdkReturn.check(result, 'SpineSlot:GetColor .emmylua/Spine.d.lua:103 #1', {
       kind: 'nil',
     })
   }
   /** slot:SetColor(r, g, b, a) — values 0.0-1.0 */
   public SetColor(r: number, g: number, b: number, a: number): void {
     const [result] = this.native.SetColor(r, g, b, a)
-    checkSdkReturn(result, 'SpineSlot:SetColor .emmylua/Spine.d.lua:111 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineSlot:SetColor .emmylua/Spine.d.lua:111 #1', { kind: 'nil' })
   }
   /** local r, g, b = slot:GetDarkColor() */
   public GetDarkColor(): void {
     const [result] = this.native.GetDarkColor()
-    checkSdkReturn(result, 'SpineSlot:GetDarkColor .emmylua/Spine.d.lua:115 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineSlot:GetDarkColor .emmylua/Spine.d.lua:115 #1', { kind: 'nil' })
   }
   /** slot:SetDarkColor(r, g, b) — values 0.0-1.0 */
   public SetDarkColor(r: number, g: number, b: number): void {
     const [result] = this.native.SetDarkColor(r, g, b)
-    checkSdkReturn(result, 'SpineSlot:SetDarkColor .emmylua/Spine.d.lua:122 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineSlot:SetDarkColor .emmylua/Spine.d.lua:122 #1', { kind: 'nil' })
   }
   /** Set SpineSlot to setup pose. */
   public SetToSetupPose(): void {
     const [result] = this.native.SetToSetupPose()
-    checkSdkReturn(result, 'SpineSlot:SetToSetupPose .emmylua/Spine.d.lua:125 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SpineSlot:SetToSetupPose .emmylua/Spine.d.lua:125 #1', { kind: 'nil' })
   }
 }
-/** 以 SpineSlotInstance 访问 SpineSlot 的属性和实例方法。 */
-export type SpineSlot = SpineSlotInstance
 
 /**
  * Video player，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VideoPlayerInstance {
+export class VideoPlayer {
   /** @internal */
   public readonly native: Raw.VideoPlayer
   private constructor(value: Raw.VideoPlayer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VideoPlayer): VideoPlayerInstance {
-    return new VideoPlayerInstance(value)
+  public static wrap(value: Raw.VideoPlayer): VideoPlayer {
+    return new VideoPlayer(value)
   }
   /** 是否正在异步加载。 */
   public get asyncLoading(): boolean {
@@ -3486,7 +4004,7 @@ export class VideoPlayerInstance {
   }
   /** The VideoPlayer texture. */
   public get texture(): VideoTexture {
-    return VideoTextureInstance.wrap(this.native.texture)
+    return VideoTexture.wrap(this.native.texture)
   }
   /** The VideoPlayer video width. */
   public get videoWidth(): number {
@@ -3501,7 +4019,7 @@ export class VideoPlayerInstance {
    * @param source - Video source: virtual path (e.g. "videos/intro.mp4"), uuid reference (e.g. "uuid://..."), or https URL
    */
   public Load(source: string, ...options: [width?: number, height?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Load(source, ...options),
       'VideoPlayer:Load .emmylua/VideoPlayer.d.lua:86 #1',
       { kind: 'boolean' },
@@ -3510,49 +4028,51 @@ export class VideoPlayerInstance {
   /** Play on VideoPlayer. */
   public Play(): void {
     const [result] = this.native.Play()
-    checkSdkReturn(result, 'VideoPlayer:Play .emmylua/VideoPlayer.d.lua:89 #1', {
+    SdkReturn.check(result, 'VideoPlayer:Play .emmylua/VideoPlayer.d.lua:89 #1', {
       kind: 'nil',
     })
   }
   /** Pause on VideoPlayer. */
   public Pause(): void {
     const [result] = this.native.Pause()
-    checkSdkReturn(result, 'VideoPlayer:Pause .emmylua/VideoPlayer.d.lua:92 #1', {
+    SdkReturn.check(result, 'VideoPlayer:Pause .emmylua/VideoPlayer.d.lua:92 #1', {
       kind: 'nil',
     })
   }
   /** Stop on VideoPlayer. */
   public Stop(): void {
     const [result] = this.native.Stop()
-    checkSdkReturn(result, 'VideoPlayer:Stop .emmylua/VideoPlayer.d.lua:95 #1', {
+    SdkReturn.check(result, 'VideoPlayer:Stop .emmylua/VideoPlayer.d.lua:95 #1', {
       kind: 'nil',
     })
   }
   /** 把读写或播放位置移动到指定位置。 */
   public Seek(time: number): void {
     const [result] = this.native.Seek(time)
-    checkSdkReturn(result, 'VideoPlayer:Seek .emmylua/VideoPlayer.d.lua:99 #1', {
+    SdkReturn.check(result, 'VideoPlayer:Seek .emmylua/VideoPlayer.d.lua:99 #1', {
       kind: 'nil',
     })
   }
   /** Set VideoPlayer volume. */
   public SetVolume(volume: number): void {
     const [result] = this.native.SetVolume(volume)
-    checkSdkReturn(result, 'VideoPlayer:SetVolume .emmylua/VideoPlayer.d.lua:103 #1', {
+    SdkReturn.check(result, 'VideoPlayer:SetVolume .emmylua/VideoPlayer.d.lua:103 #1', {
       kind: 'nil',
     })
   }
   /** Set VideoPlayer muted. */
   public SetMuted(muted: boolean): void {
     const [result] = this.native.SetMuted(muted)
-    checkSdkReturn(result, 'VideoPlayer:SetMuted .emmylua/VideoPlayer.d.lua:107 #1', {
+    SdkReturn.check(result, 'VideoPlayer:SetMuted .emmylua/VideoPlayer.d.lua:107 #1', {
       kind: 'nil',
     })
   }
   /** Set VideoPlayer loop. */
   public SetLoop(loop: boolean): void {
     const [result] = this.native.SetLoop(loop)
-    checkSdkReturn(result, 'VideoPlayer:SetLoop .emmylua/VideoPlayer.d.lua:111 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'VideoPlayer:SetLoop .emmylua/VideoPlayer.d.lua:111 #1', {
+      kind: 'nil',
+    })
   }
   /**
    * Set VideoPlayer playback rate.
@@ -3560,13 +4080,13 @@ export class VideoPlayerInstance {
    */
   public SetPlaybackRate(rate: number): void {
     const [result] = this.native.SetPlaybackRate(rate)
-    checkSdkReturn(result, 'VideoPlayer:SetPlaybackRate .emmylua/VideoPlayer.d.lua:115 #1', {
+    SdkReturn.check(result, 'VideoPlayer:SetPlaybackRate .emmylua/VideoPlayer.d.lua:115 #1', {
       kind: 'nil',
     })
   }
   /** Return VideoPlayer volume. */
   public GetVolume(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVolume(),
       'VideoPlayer:GetVolume .emmylua/VideoPlayer.d.lua:118 #1',
       { kind: 'number' },
@@ -3574,7 +4094,7 @@ export class VideoPlayerInstance {
   }
   /** 判断是否已静音。 */
   public IsMuted(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsMuted(),
       'VideoPlayer:IsMuted .emmylua/VideoPlayer.d.lua:121 #1',
       { kind: 'boolean' },
@@ -3582,7 +4102,7 @@ export class VideoPlayerInstance {
   }
   /** 判断是否循环播放。 */
   public IsLooping(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsLooping(),
       'VideoPlayer:IsLooping .emmylua/VideoPlayer.d.lua:124 #1',
       { kind: 'boolean' },
@@ -3590,7 +4110,7 @@ export class VideoPlayerInstance {
   }
   /** Return VideoPlayer playback rate. */
   public GetPlaybackRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPlaybackRate(),
       'VideoPlayer:GetPlaybackRate .emmylua/VideoPlayer.d.lua:127 #1',
       { kind: 'number' },
@@ -3598,7 +4118,7 @@ export class VideoPlayerInstance {
   }
   /** Return VideoPlayer current time. */
   public GetCurrentTime(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCurrentTime(),
       'VideoPlayer:GetCurrentTime .emmylua/VideoPlayer.d.lua:130 #1',
       { kind: 'number' },
@@ -3606,7 +4126,7 @@ export class VideoPlayerInstance {
   }
   /** Return VideoPlayer duration. */
   public GetDuration(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDuration(),
       'VideoPlayer:GetDuration .emmylua/VideoPlayer.d.lua:133 #1',
       { kind: 'number' },
@@ -3614,7 +4134,7 @@ export class VideoPlayerInstance {
   }
   /** Return VideoPlayer state. */
   public GetState(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetState(),
       'VideoPlayer:GetState .emmylua/VideoPlayer.d.lua:136 #1',
       { kind: 'integer' },
@@ -3622,7 +4142,7 @@ export class VideoPlayerInstance {
   }
   /** 判断是否正在播放。 */
   public IsPlaying(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsPlaying(),
       'VideoPlayer:IsPlaying .emmylua/VideoPlayer.d.lua:139 #1',
       { kind: 'boolean' },
@@ -3630,7 +4150,7 @@ export class VideoPlayerInstance {
   }
   /** 判断是否已就绪。 */
   public IsReady(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsReady(),
       'VideoPlayer:IsReady .emmylua/VideoPlayer.d.lua:142 #1',
       { kind: 'boolean' },
@@ -3638,8 +4158,8 @@ export class VideoPlayerInstance {
   }
   /** 读取绑定的纹理资源。 */
   public GetTexture(): VideoTexture {
-    return VideoTextureInstance.wrap(
-      checkSdkReturn(
+    return VideoTexture.wrap(
+      SdkReturn.check(
         this.native.GetTexture(),
         'VideoPlayer:GetTexture .emmylua/VideoPlayer.d.lua:145 #1',
         { kind: 'VideoTexture', classes: ['VideoTexture'] },
@@ -3648,7 +4168,7 @@ export class VideoPlayerInstance {
   }
   /** Return VideoPlayer video width. */
   public GetVideoWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVideoWidth(),
       'VideoPlayer:GetVideoWidth .emmylua/VideoPlayer.d.lua:148 #1',
       { kind: 'integer' },
@@ -3656,7 +4176,7 @@ export class VideoPlayerInstance {
   }
   /** Return VideoPlayer video height. */
   public GetVideoHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVideoHeight(),
       'VideoPlayer:GetVideoHeight .emmylua/VideoPlayer.d.lua:151 #1',
       { kind: 'integer' },
@@ -3665,22 +4185,22 @@ export class VideoPlayerInstance {
   /** Update on VideoPlayer. */
   public Update(): void {
     const [result] = this.native.Update()
-    checkSdkReturn(result, 'VideoPlayer:Update .emmylua/VideoPlayer.d.lua:154 #1', {
+    SdkReturn.check(result, 'VideoPlayer:Update .emmylua/VideoPlayer.d.lua:154 #1', {
       kind: 'nil',
     })
   }
   /** 判断是否正在异步加载。 */
   public IsAsyncLoading(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsAsyncLoading(),
       'VideoPlayer:IsAsyncLoading .emmylua/VideoPlayer.d.lua:166 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 VideoPlayer。 */
-  public static new(): VideoPlayer {
-    return VideoPlayerInstance.wrap(
-      checkSdkReturn(Raw.VideoPlayer.new(), 'VideoPlayer.new .emmylua/VideoPlayer.d.lua:80 #1', {
+  public static construct(): VideoPlayer {
+    return VideoPlayer.wrap(
+      SdkReturn.check(Raw.VideoPlayer.new(), 'VideoPlayer.new .emmylua/VideoPlayer.d.lua:80 #1', {
         kind: 'VideoPlayer',
         classes: ['VideoPlayer'],
       }),
@@ -3697,550 +4217,22 @@ export class VideoPlayerInstance {
     source: string,
     ...options: [width?: number, height?: number, callback?: (this: void, result: number) => void]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AsyncLoad(source, ...options),
       'VideoPlayer:AsyncLoad .emmylua/VideoPlayer.d.lua:163 #1',
       { kind: 'boolean' },
     )
   }
-}
-/** 以 VideoPlayerInstance 访问 VideoPlayer 的属性和实例方法。 */
-export type VideoPlayer = VideoPlayerInstance
-/** 创建使用默认参数的 VideoPlayer。 */
-export function VideoPlayer(): VideoPlayer {
-  return VideoPlayerInstance.wrap(
-    checkSdkReturn(Raw.VideoPlayer(), 'VideoPlayer .emmylua/VideoPlayer.d.lua:64 #1', {
-      kind: 'VideoPlayer',
-      classes: ['VideoPlayer'],
-    }),
-  )
-}
-/** Return environment bake cache. */
-export function GetEnvironmentBakeCache(): EnvironmentBakeCache {
-  return EnvironmentBakeCacheInstance.wrap(
-    checkSdkReturn(
-      Raw.GetEnvironmentBakeCache(),
-      'GetEnvironmentBakeCache .emmylua/EnvironmentBakeCache.d.lua:35 #1',
-      { kind: 'EnvironmentBakeCache', classes: ['EnvironmentBakeCache'] },
-    ),
-  )
-}
-/** Plane geometry using width, height, widthSegments, heightSegments. */
-export function PlaneGeometry(
-  ...options: [width?: number, height?: number, widthSegments?: number, heightSegments?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.PlaneGeometry(...options),
-      'PlaneGeometry .emmylua/ProceduralGeometry.d.lua:164 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Box geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
-export function BoxGeometry(
-  ...options: [
-    width?: number,
-    height?: number,
-    depth?: number,
-    widthSegments?: number,
-    heightSegments?: number,
-    depthSegments?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.BoxGeometry(...options),
-      'BoxGeometry .emmylua/ProceduralGeometry.d.lua:173 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Sphere geometry using radius, widthSegments, heightSegments, phiStart, phiLength, thetaStart, thetaLength. */
-export function SphereGeometry(
-  ...options: [
-    radius?: number,
-    widthSegments?: number,
-    heightSegments?: number,
-    phiStart?: number,
-    phiLength?: number,
-    thetaStart?: number,
-    thetaLength?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.SphereGeometry(...options),
-      'SphereGeometry .emmylua/ProceduralGeometry.d.lua:183 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Cylinder geometry using radiusTop, radiusBottom, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
-export function CylinderGeometry(
-  ...options: [
-    radiusTop?: number,
-    radiusBottom?: number,
-    height?: number,
-    radialSegments?: number,
-    heightSegments?: number,
-    openEnded?: boolean,
-    thetaStart?: number,
-    thetaLength?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.CylinderGeometry(...options),
-      'CylinderGeometry .emmylua/ProceduralGeometry.d.lua:194 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Cone geometry using radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength. */
-export function ConeGeometry(
-  ...options: [
-    radius?: number,
-    height?: number,
-    radialSegments?: number,
-    heightSegments?: number,
-    openEnded?: boolean,
-    thetaStart?: number,
-    thetaLength?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ConeGeometry(...options),
-      'ConeGeometry .emmylua/ProceduralGeometry.d.lua:204 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Circle geometry using radius, segments, thetaStart, thetaLength. */
-export function CircleGeometry(
-  ...options: [radius?: number, segments?: number, thetaStart?: number, thetaLength?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.CircleGeometry(...options),
-      'CircleGeometry .emmylua/ProceduralGeometry.d.lua:211 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Ring geometry using innerRadius, outerRadius, thetaSegments, phiSegments, thetaStart, thetaLength. */
-export function RingGeometry(
-  ...options: [
-    innerRadius?: number,
-    outerRadius?: number,
-    thetaSegments?: number,
-    phiSegments?: number,
-    thetaStart?: number,
-    thetaLength?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.RingGeometry(...options),
-      'RingGeometry .emmylua/ProceduralGeometry.d.lua:220 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Torus geometry using radius, tube, radialSegments, tubularSegments, arc. */
-export function TorusGeometry(
-  ...options: [
-    radius?: number,
-    tube?: number,
-    radialSegments?: number,
-    tubularSegments?: number,
-    arc?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.TorusGeometry(...options),
-      'TorusGeometry .emmylua/ProceduralGeometry.d.lua:228 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Tetrahedron geometry using radius, detail. */
-export function TetrahedronGeometry(
-  ...options: [radius?: number, detail?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.TetrahedronGeometry(...options),
-      'TetrahedronGeometry .emmylua/ProceduralGeometry.d.lua:233 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Octahedron geometry using radius, detail. */
-export function OctahedronGeometry(
-  ...options: [radius?: number, detail?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.OctahedronGeometry(...options),
-      'OctahedronGeometry .emmylua/ProceduralGeometry.d.lua:238 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Icosahedron geometry using radius, detail. */
-export function IcosahedronGeometry(
-  ...options: [radius?: number, detail?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.IcosahedronGeometry(...options),
-      'IcosahedronGeometry .emmylua/ProceduralGeometry.d.lua:243 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Dodecahedron geometry using radius, detail. */
-export function DodecahedronGeometry(
-  ...options: [radius?: number, detail?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.DodecahedronGeometry(...options),
-      'DodecahedronGeometry .emmylua/ProceduralGeometry.d.lua:248 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Polyhedron geometry using vertices, indices, radius, detail. */
-export function PolyhedronGeometry(
-  vertices: ReadonlyArray<number>,
-  indices: ReadonlyArray<number>,
-  ...options: [radius?: number, detail?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.PolyhedronGeometry(vertices, indices, ...options),
-      'PolyhedronGeometry .emmylua/ProceduralGeometry.d.lua:255 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Wireframe geometry using geometry. */
-export function WireframeGeometry(geometry: ProceduralGeometry): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.WireframeGeometry(geometry.native),
-      'WireframeGeometry .emmylua/ProceduralGeometry.d.lua:265 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Edges geometry using geometry, thresholdAngle. */
-export function EdgesGeometry(
-  geometry: ProceduralGeometry,
-  ...options: [thresholdAngle?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.EdgesGeometry(geometry.native, ...options),
-      'EdgesGeometry .emmylua/ProceduralGeometry.d.lua:270 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Box line geometry using width, height, depth, widthSegments, heightSegments, depthSegments. */
-export function BoxLineGeometry(
-  ...options: [
-    width?: number,
-    height?: number,
-    depth?: number,
-    widthSegments?: number,
-    heightSegments?: number,
-    depthSegments?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.BoxLineGeometry(...options),
-      'BoxLineGeometry .emmylua/ProceduralGeometry.d.lua:279 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Torus knot geometry using radius, tube, tubularSegments, radialSegments, p, q. */
-export function TorusKnotGeometry(
-  ...options: [
-    radius?: number,
-    tube?: number,
-    tubularSegments?: number,
-    radialSegments?: number,
-    p?: number,
-    q?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.TorusKnotGeometry(...options),
-      'TorusKnotGeometry .emmylua/ProceduralGeometry.d.lua:288 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Lathe geometry using points, segments, phiStart, phiLength. */
-export function LatheGeometry(
-  points: ReadonlyArray<Vector2>,
-  ...options: [segments?: number, phiStart?: number, phiLength?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.LatheGeometry(
-        points.map((v) => v.native),
-        ...options,
-      ),
-      'LatheGeometry .emmylua/ProceduralGeometry.d.lua:295 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Tube geometry using points, tubularSegments, radius, radialSegments, closed. */
-export function TubeGeometry(
-  points: ReadonlyArray<Vector3>,
-  ...options: [tubularSegments?: number, radius?: number, radialSegments?: number, closed?: boolean]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.TubeGeometry(
-        points.map((v) => v.native),
-        ...options,
-      ),
-      'TubeGeometry .emmylua/ProceduralGeometry.d.lua:303 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Capsule geometry using radius, height, capSegments, radialSegments, heightSegments. */
-export function CapsuleGeometry(
-  ...options: [
-    radius?: number,
-    height?: number,
-    capSegments?: number,
-    radialSegments?: number,
-    heightSegments?: number,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.CapsuleGeometry(...options),
-      'CapsuleGeometry .emmylua/ProceduralGeometry.d.lua:311 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Rounded box geometry using width, height, depth, segments, radius. */
-export function RoundedBoxGeometry(
-  ...options: [width?: number, height?: number, depth?: number, segments?: number, radius?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.RoundedBoxGeometry(...options),
-      'RoundedBoxGeometry .emmylua/ProceduralGeometry.d.lua:319 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Convex geometry using points. */
-export function ConvexGeometry(points: ReadonlyArray<Vector3>): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ConvexGeometry(points.map((v) => v.native)),
-      'ConvexGeometry .emmylua/ProceduralGeometry.d.lua:323 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Shape geometry using contour. */
-export function ShapeGeometry(contour: ReadonlyArray<Vector2>): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ShapeGeometry(contour.map((v) => v.native)),
-      'ShapeGeometry .emmylua/ProceduralGeometry.d.lua:332 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Extrude geometry using contour, depth. */
-export function ExtrudeGeometry(
-  contour: ReadonlyArray<Vector2>,
-  ...options: [depth?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ExtrudeGeometry(
-        contour.map((v) => v.native),
-        ...options,
-      ),
-      'ExtrudeGeometry .emmylua/ProceduralGeometry.d.lua:337 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Decal geometry using mesh, position, orientation, size. */
-export function DecalGeometry(
-  mesh: ProceduralGeometry,
-  position: Vector3,
-  orientation: Quaternion,
-  size: Vector3,
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.DecalGeometry(mesh.native, position.native, orientation.native, size.native),
-      'DecalGeometry .emmylua/ProceduralGeometry.d.lua:344 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Teapot geometry using size, segments, bottom, lid, body, fitLid, blinn. */
-export function TeapotGeometry(
-  ...options: [
-    size?: number,
-    segments?: number,
-    bottom?: boolean,
-    lid?: boolean,
-    body?: boolean,
-    fitLid?: boolean,
-    blinn?: boolean,
-  ]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.TeapotGeometry(...options),
-      'TeapotGeometry .emmylua/ProceduralGeometry.d.lua:354 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/**
- * Box with narrow flat chamfers on every edge and corner (chamfer defaults to 0.008 and is clamped to 90% of the
- * smallest half extent), which gives soft highlights along the edges. UVs are in length units (one UV unit per
- * meter), so a tiling texture keeps one density on every face; textures meant to cover a whole face once do not
- * fit. 96 vertices, 44 triangles.
- */
-export function ChamferBoxGeometry(
-  ...options: [width?: number, height?: number, depth?: number, chamfer?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ChamferBoxGeometry(...options),
-      'ChamferBoxGeometry .emmylua/ProceduralGeometry.d.lua:365 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/**
- * Return a copy in which vertices whose position, normal, UV and color all match within tolerance (default 1e-4)
- * are merged (three.js mergeVertices). Vertices on hard edges differ in normal and stay separate.
- */
-export function MergeVertices(
-  geometry: ProceduralGeometry,
-  ...options: [tolerance?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.MergeVertices(geometry.native, ...options),
-      'MergeVertices .emmylua/ProceduralGeometry.d.lua:381 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/**
- * Return a copy whose normals are smoothed across faces meeting at less than creaseAngle radians (default pi / 3)
- * and stay hard above it (three.js toCreasedNormals). The result is non-indexed: three vertices per triangle.
- */
-export function ToCreasedNormals(
-  geometry: ProceduralGeometry,
-  ...options: [creaseAngle?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ToCreasedNormals(geometry.native, ...options),
-      'ToCreasedNormals .emmylua/ProceduralGeometry.d.lua:388 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-/** Return renderer. */
-export function GetRenderer(): Renderer {
-  return RendererInstance.wrap(
-    checkSdkReturn(Raw.GetRenderer(), 'GetRenderer .emmylua/Renderer.d.lua:574 #1', {
-      kind: 'Renderer',
-      classes: ['Renderer'],
-    }),
-  )
-}
 
-/** Parametric geometry using functionName, slices, stacks. */
-export function ParametricGeometry(
-  functionName: string,
-  ...options: [slices?: number, stacks?: number]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.ParametricGeometry(functionName, ...options),
-      'ParametricGeometry .emmylua/ProceduralGeometry.d.lua:261 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-
-/**
- * Loft geometry using sections, closedSections.
- * @param sections - Array of cross-sections, each a Lua array of Vector3 (uniform length)
- */
-export function LoftGeometry(
-  sections: ReadonlyArray<ReadonlyArray<Vector3>>,
-  ...options: [closedSections?: boolean]
-): ProceduralGeometry {
-  return ProceduralGeometryInstance.wrap(
-    checkSdkReturn(
-      Raw.LoftGeometry(
-        sections.map((section) => section.map((point) => point.native)),
-        ...options,
-      ),
-      'LoftGeometry .emmylua/ProceduralGeometry.d.lua:328 #1',
-      { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-    ),
-  )
-}
-
-/**
- * Concatenate geometries into a new one (three.js mergeGeometries); the inputs are not modified. With useGroups,
- * entry i becomes material group i - 1, which is sub-geometry i - 1 of ToModel(). Unlike three.js, the inputs may
- * have different attributes: when any input has vertex colors the others get white ones, and missing UVs become
- * zero. Returns Option.None() (and logs an error) when triangle and line geometries are mixed.
- */
-export function MergeGeometries(
-  geometries: ReadonlyArray<ProceduralGeometry>,
-  ...options: [useGroups?: boolean]
-): Option<ProceduralGeometry> {
-  return Option.fromUndefined(
-    checkSdkReturn(
-      Raw.MergeGeometries(
-        geometries.map((item) => item.native),
-        ...options,
-      ),
-      'MergeGeometries .emmylua/ProceduralGeometry.d.lua:374 #1',
-      {
-        kind: 'union',
-        alternatives: [
-          { kind: 'ProceduralGeometry', classes: ['ProceduralGeometry'] },
-          { kind: 'nil' },
-        ],
-      },
-    ),
-  ).map((item) => ProceduralGeometryInstance.wrap(item))
+  /** 创建使用默认参数的 VideoPlayer。 */
+  public static create(): VideoPlayer {
+    return VideoPlayer.wrap(
+      SdkReturn.check(Raw.VideoPlayer(), 'VideoPlayer .emmylua/VideoPlayer.d.lua:64 #1', {
+        kind: 'VideoPlayer',
+        classes: ['VideoPlayer'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4257,7 +4249,7 @@ export class NoiseColorOptions {
     return this
   }
   /** Set NoiseColorOptions scale vector. */
-  public setScaleVector(value: ApiMath.Vector3Instance): this {
+  public setScaleVector(value: ApiMath.Vector3): this {
     this.native.scale = value.native
     return this
   }
@@ -4288,7 +4280,7 @@ export class GradientColorOptions {
   public readonly native: NonNullable<Parameters<Raw.ProceduralGeometry['ApplyGradientColor']>[0]> =
     {}
   /** Set GradientColorOptions axis. */
-  public setAxis(value: ApiMath.Vector3Instance): this {
+  public setAxis(value: ApiMath.Vector3): this {
     this.native.axis = value.native
     return this
   }
@@ -4303,12 +4295,12 @@ export class GradientColorOptions {
     return this
   }
   /** Set GradientColorOptions color from. */
-  public setColorFrom(value: ApiMath.ColorInstance): this {
+  public setColorFrom(value: ApiMath.Color): this {
     this.native.colorFrom = value.native
     return this
   }
   /** Set GradientColorOptions color to. */
-  public setColorTo(value: ApiMath.ColorInstance): this {
+  public setColorTo(value: ApiMath.Color): this {
     this.native.colorTo = value.native
     return this
   }
@@ -4368,7 +4360,7 @@ export class GrimeOptions {
     return this
   }
   /** Set GrimeOptions ground tint. */
-  public setGroundTint(value: ApiMath.ColorInstance): this {
+  public setGroundTint(value: ApiMath.Color): this {
     this.native.groundTint = value.native
     return this
   }
@@ -4420,43 +4412,43 @@ export class ComputeShaderValue {
     return new ComputeShaderValue(value)
   }
   /** 用 Vector2 值构造着色器参数。 */
-  public static Vector2(value: ApiMath.Vector2Instance): ComputeShaderValue {
+  public static Vector2(value: ApiMath.Vector2): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Vector3 值构造着色器参数。 */
-  public static Vector3(value: ApiMath.Vector3Instance): ComputeShaderValue {
+  public static Vector3(value: ApiMath.Vector3): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Vector4 值构造着色器参数。 */
-  public static Vector4(value: ApiMath.Vector4Instance): ComputeShaderValue {
+  public static Vector4(value: ApiMath.Vector4): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Color 值构造着色器参数。 */
-  public static Color(value: ApiMath.ColorInstance): ComputeShaderValue {
+  public static Color(value: ApiMath.Color): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 IntVector2 值构造着色器参数。 */
-  public static IntVector2(value: ApiMath.IntVector2Instance): ComputeShaderValue {
+  public static IntVector2(value: ApiMath.IntVector2): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 IntVector3 值构造着色器参数。 */
-  public static IntVector3(value: ApiMath.IntVector3Instance): ComputeShaderValue {
+  public static IntVector3(value: ApiMath.IntVector3): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Matrix3 值构造着色器参数。 */
-  public static Matrix3(value: ApiMath.Matrix3Instance): ComputeShaderValue {
+  public static Matrix3(value: ApiMath.Matrix3): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Matrix4 值构造着色器参数。 */
-  public static Matrix4(value: ApiMath.Matrix4Instance): ComputeShaderValue {
+  public static Matrix4(value: ApiMath.Matrix4): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 VectorBuffer 值构造着色器参数。 */
-  public static VectorBuffer(value: ApiResources.VectorBufferInstance): ComputeShaderValue {
+  public static VectorBuffer(value: ApiResources.VectorBuffer): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
   /** 用 Variant 值构造着色器参数。 */
-  public static Variant(value: ApiResources.VariantInstance): ComputeShaderValue {
+  public static Variant(value: ApiResources.Variant): ComputeShaderValue {
     return new ComputeShaderValue(value.native)
   }
 }

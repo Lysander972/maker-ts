@@ -11,13 +11,13 @@ export declare class AnimationKeyFrameValue {
     /** 时间值。 */
     get time(): number;
     /** 当前位置。 */
-    get position(): ApiMath.Vector3Instance;
+    get position(): ApiMath.Vector3;
     /** 相对父级的旋转。 */
-    get rotation(): ApiMath.QuaternionInstance;
+    get rotation(): ApiMath.Quaternion;
     /** 缩放系数。 */
-    get scale(): ApiMath.Vector3Instance;
+    get scale(): ApiMath.Vector3;
     /** 根据各字段构造 AnimationKeyFrame 值。 */
-    static create(time: number, position: ApiMath.Vector3Instance, rotation: ApiMath.QuaternionInstance, scale: ApiMath.Vector3Instance): AnimationKeyFrameValue;
+    static create(time: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion, scale: ApiMath.Vector3): AnimationKeyFrameValue;
 }
 /**
  * Attribute info data record.
@@ -41,17 +41,17 @@ export declare class AttributeInfoValue {
 export declare class BillboardValue {
     private constructor();
     /** 当前位置。 */
-    get position(): ApiMath.Vector3Instance;
+    get position(): ApiMath.Vector3;
     /** 尺寸或大小。 */
-    get size(): ApiMath.Vector2Instance;
+    get size(): ApiMath.Vector2;
     /** The Billboard uv. */
-    get uv(): ApiMath.RectInstance;
+    get uv(): ApiMath.Rect;
     /** 绘制颜色。 */
-    get color(): ApiMath.ColorInstance;
+    get color(): ApiMath.Color;
     /** 相对父级的旋转。 */
     get rotation(): number;
     /** The Billboard anchor. */
-    get anchor(): ApiMath.Vector2Instance;
+    get anchor(): ApiMath.Vector2;
     /** 启用状态。 */
     get enabled(): boolean;
 }
@@ -65,13 +65,13 @@ export declare class RemoteEventValue {
     /** The RemoteEvent sender ID. */
     get senderID(): number;
     /** The RemoteEvent event type. */
-    get eventType(): ApiMath.StringHashInstance;
+    get eventType(): ApiMath.StringHash;
     /** The RemoteEvent event data. */
-    get eventData(): ApiResources.VariantMapInstance;
+    get eventData(): ApiResources.VariantMap;
     /** Whether in order is enabled for RemoteEvent. */
     get inOrder(): boolean;
     /** 根据各字段构造 RemoteEvent 值。 */
-    static create(senderID: number, eventType: ApiMath.StringHashInstance, eventData: ApiResources.VariantMapInstance, inOrder: boolean): RemoteEventValue;
+    static create(senderID: number, eventType: ApiMath.StringHash, eventData: ApiResources.VariantMap, inOrder: boolean): RemoteEventValue;
 }
 /**
  * Custom geometry vertex data record.
@@ -81,15 +81,15 @@ export declare class RemoteEventValue {
 export declare class CustomGeometryVertexValue {
     private constructor();
     /** 当前位置。 */
-    get position(): ApiMath.Vector3Instance;
+    get position(): ApiMath.Vector3;
     /** The CustomGeometryVertex normal. */
-    get normal(): ApiMath.Vector3Instance;
+    get normal(): ApiMath.Vector3;
     /** 绘制颜色。 */
     get color(): number;
     /** The CustomGeometryVertex tex coord. */
-    get texCoord(): ApiMath.Vector2Instance;
+    get texCoord(): ApiMath.Vector2;
     /** The CustomGeometryVertex tangent. */
-    get tangent(): ApiMath.Vector4Instance;
+    get tangent(): ApiMath.Vector4;
 }
 /**
  * File selector entry data record.
@@ -115,11 +115,11 @@ export declare class KawaiiPhysicsCollisionLimitBaseValue {
     /** 驱动碰撞限制的骨骼，序列化字段为 Driving Bone。 */
     get drivingBone(): string;
     /** 相对驱动骨骼的位置偏移，序列化字段为 Offset Location。 */
-    get offsetLocation(): ApiMath.Vector3Instance;
+    get offsetLocation(): ApiMath.Vector3;
     /** 相对驱动骨骼的旋转偏移，序列化字段为 Offset Rotation。 */
-    get offsetRotation(): ApiMath.QuaternionInstance;
+    get offsetRotation(): ApiMath.Quaternion;
     /** 根据各字段构造 KawaiiPhysicsCollisionLimitBaseValue 值。 */
-    static create(drivingBone: string, offsetLocation: ApiMath.Vector3Instance, offsetRotation: ApiMath.QuaternionInstance): KawaiiPhysicsCollisionLimitBaseValue;
+    static create(drivingBone: string, offsetLocation: ApiMath.Vector3, offsetRotation: ApiMath.Quaternion): KawaiiPhysicsCollisionLimitBaseValue;
 }
 /**
  * Model morph data record.
@@ -131,7 +131,7 @@ export declare class ModelMorphValue {
     /** Morph channel name. Instance weights are controlled through AnimatedModel. */
     get name(): string;
     /** Hash of the morph channel name. */
-    get nameHash(): ApiMath.StringHashInstance;
+    get nameHash(): ApiMath.StringHash;
 }
 /**
  * NV gglyph position data record.
@@ -181,15 +181,15 @@ export declare class NVGtextRowValue {
 export declare class NavigationGeometryInfoValue {
     private constructor();
     /** The NavigationGeometryInfo component. */
-    get component(): ApiScene.ComponentInstance;
+    get component(): ApiScene.Component;
     /** The NavigationGeometryInfo lod level. */
     get lodLevel(): number;
     /** 局部变换矩阵。 */
-    get transform(): ApiMath.Matrix3x4Instance;
+    get transform(): ApiMath.Matrix3x4;
     /** The NavigationGeometryInfo bounding box. */
-    get boundingBox(): ApiMath.BoundingBoxInstance;
+    get boundingBox(): ApiMath.BoundingBox;
     /** 根据各字段构造 NavigationGeometryInfo 值。 */
-    static create(component: ApiScene.ComponentInstance, lodLevel: number, transform: ApiMath.Matrix3x4Instance, boundingBox: ApiMath.BoundingBoxInstance): NavigationGeometryInfoValue;
+    static create(component: ApiScene.Component, lodLevel: number, transform: ApiMath.Matrix3x4, boundingBox: ApiMath.BoundingBox): NavigationGeometryInfoValue;
 }
 /**
  * Package entry data record.

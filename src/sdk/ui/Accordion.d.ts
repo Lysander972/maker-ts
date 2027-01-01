@@ -105,4 +105,4 @@ interface MakerAccordionProps extends MakerWidgetProps, MakerEventFields<MakerAc
   readonly dividerWidth?: number
 }
 /** 在 TSX 布局中声明 Accordion 控件。 */
-declare function Accordion(props: MakerAccordionProps): MakerUiPage
+declare class Accordion extends MakerWidgetComponent<MakerAccordionProps> {}

@@ -180,4 +180,4 @@ interface MakerColorPickerProps extends MakerWidgetProps, MakerEventFields<Maker
   readonly presetHoverBorderWidth?: number
 }
 /** 在 TSX 布局中声明 ColorPicker 控件。 */
-declare function ColorPicker(props: MakerColorPickerProps): MakerUiPage
+declare class ColorPicker extends MakerWidgetComponent<MakerColorPickerProps> {}

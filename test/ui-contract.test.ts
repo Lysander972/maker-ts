@@ -35,7 +35,7 @@ class UiDeclarationCheck {
     check('Panel lookup', 'Equal<typeof panels, readonly MakerRuntimeWidget[]>')
     const base = expected.get('Widget')!
     for (const [name, { props, events, required }] of expected) {
-      const type = 'Parameters<typeof ' + name + '>[0]'
+      const type = 'ConstructorParameters<typeof ' + name + '>[0]'
       const keys = new Set([...base.props.keys(), ...props.keys()])
       check(
         name + ' keys',
@@ -80,8 +80,11 @@ class UiDeclarationCheck {
     const names = program
       .getSourceFiles()
       .filter((f) => f.fileName.includes('src/sdk/'))
-      .flatMap((f) => f.statements.filter(ts.isFunctionDeclaration).map((d) => d.name!.text))
-    assert.deepEqual(names.sort(), [...expected.keys(), 'Slot', 'NanoVG', 'MakerUI'].sort())
+      .flatMap((f) => f.statements.filter(ts.isClassDeclaration).map((d) => d.name!.text))
+    assert.deepEqual(
+      names.sort(),
+      [...expected.keys(), 'Slot', 'NanoVG', 'MakerUI', 'MakerWidgetComponent'].sort(),
+    )
     return ts.getPreEmitDiagnostics(program).map((d) => {
       const file = d.file!,
         line = file.getLineAndCharacterOfPosition(d.start!).line

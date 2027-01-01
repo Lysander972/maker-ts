@@ -72,4 +72,4 @@ interface MakerSliderProps extends MakerWidgetProps, MakerEventFields<MakerSlide
   readonly thumbBoxShadow?: MakerUiTable | false
 }
 /** 在 TSX 布局中声明 Slider 控件。 */
-declare function Slider(props: MakerSliderProps): MakerUiPage
+declare class Slider extends MakerWidgetComponent<MakerSliderProps> {}

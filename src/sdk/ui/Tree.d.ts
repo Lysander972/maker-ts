@@ -172,4 +172,4 @@ interface MakerTreeProps extends MakerWidgetProps, MakerEventFields<MakerTreeEve
   readonly nodeGap?: number
 }
 /** 在 TSX 布局中声明 Tree 控件。 */
-declare function Tree(props: MakerTreeProps): MakerUiPage
+declare class Tree extends MakerWidgetComponent<MakerTreeProps> {}

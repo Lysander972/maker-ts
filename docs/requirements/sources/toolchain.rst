@@ -1465,6 +1465,41 @@ Maker 声明与自包含初始化
 
    通过 TypeScript 核对公开声明及重载的说明正文，检查原版的行尾说明、参数约束、返回值和封装特有的语义。分别统计应有和已覆盖的声明数，缺少说明时报告声明位置。用缺失重载说明和仅含标签的反例验证静态检查。需求标签和类型标注不计为说明。
 
+.. source:: SDK 二次封装类型化
+   :id: req-sdk-typed-facade
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   二次封装要类型化。以 Material 为例，创建入口应归属于对应的类型，公开声明不再把它拆成同名类型别名和独立函数。其他顶层入口同样必须类型化。
+
+.. interpretation:: 以类型组织游戏调用
+   :id: int-sdk-typed-facade
+   :status: active
+   :implements: req-sdk-typed-facade
+
+   游戏通过类名引用实例类型并访问构造方法。将原本独立导出的操作归入对象类型或相应服务，保留原始签名的覆盖、参数组合、返回类型和使用说明。
+
+.. design:: 用类的静态方法承载构造和服务操作
+   :id: dsn-sdk-typed-facade
+   :status: approved
+   :implements: int-sdk-typed-facade, dsn-sdk-option-boundary, dsn-sdk-jsdoc
+
+   复用手写封装类，使用公开类型名，去除指向实现类的别名。原版可调用对象使用 create，原版 new 使用 construct，保留原有重载和返回检查。全局操作按用途归入服务类型。跨模块的操作沿现有单向依赖在上层按领域归类，避免 Lua 模块循环加载。常量按原版枚举或所属模块组织为静态只读成员，单例由所属类型提供，保留回调类型。二次封装的内部共享操作也使用类成员。UI 运行时通过 UI 类型提供静态方法，TSX 标签以具名组件类型声明调用签名。
+
+.. implementation:: 游戏侧 SDK 类型和调用
+   :id: impl-sdk-typed-facade
+   :status: active
+   :implements: dsn-sdk-typed-facade
+
+   在 src/sdk/facade/ 定义类和静态方法，由 TypeScript 生成公开声明。同步游戏、模板及资源路径检查使用的类型和入口。仓库内四个游戏按 TypeScript 的 typeRoots 使用 games:prepare 已提供的共享 SDK。
+
+.. verification:: 检查二次封装的导出形式
+   :id: ver-sdk-typed-facade
+   :status: active
+   :implements: impl-sdk-typed-facade
+
+   通过包入口解析真实类型和值，拒绝二次封装中的顶层函数和变量、指向实现类的重复别名。核对 Material 的两种构造入口、向量重载、事件回调、原版签名覆盖及 JSDoc，并验证游戏转译。
+
 .. source:: SDK 两层声明与运行边界
    :id: req-sdk-option-boundary
    :status: approved

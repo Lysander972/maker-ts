@@ -1,23 +1,7 @@
 import Screen from './screen'
 import { Board } from './board'
 import { UI, type Page, type PointerEvent, type PointerHandler, type Widget } from 'maker/ui'
-import {
-  SubscribeToEvent,
-  time,
-  input,
-  KEY_A,
-  KEY_D,
-  KEY_DOWN,
-  KEY_LEFT,
-  KEY_P,
-  KEY_R,
-  KEY_RIGHT,
-  KEY_S,
-  KEY_SPACE,
-  KEY_UP,
-  KEY_W,
-  KEY_X,
-} from 'maker'
+import { Events, Time, Input, Key } from 'maker'
 
 /**
  * @need implementation: impl-ts-game-cases
@@ -182,28 +166,32 @@ export class Game {
     layout()
     paint()
     const taps = (): boolean => {
-      if (input.GetKeyPress(KEY_LEFT) || input.GetKeyPress(KEY_A)) {
+      if (Input.instance.GetKeyPress(Key.KEY_LEFT) || Input.instance.GetKeyPress(Key.KEY_A)) {
         board.slide(-1)
         return true
       }
-      if (input.GetKeyPress(KEY_RIGHT) || input.GetKeyPress(KEY_D)) {
+      if (Input.instance.GetKeyPress(Key.KEY_RIGHT) || Input.instance.GetKeyPress(Key.KEY_D)) {
         board.slide(1)
         return true
       }
-      if (input.GetKeyPress(KEY_UP) || input.GetKeyPress(KEY_W) || input.GetKeyPress(KEY_X)) {
+      if (
+        Input.instance.GetKeyPress(Key.KEY_UP) ||
+        Input.instance.GetKeyPress(Key.KEY_W) ||
+        Input.instance.GetKeyPress(Key.KEY_X)
+      ) {
         board.rotate()
         return true
       }
-      if (input.GetKeyPress(KEY_SPACE)) {
+      if (Input.instance.GetKeyPress(Key.KEY_SPACE)) {
         board.drop()
         return true
       }
-      if (input.GetKeyPress(KEY_P)) {
+      if (Input.instance.GetKeyPress(Key.KEY_P)) {
         stop()
         board.toggle()
         return true
       }
-      if (!input.GetKeyPress(KEY_R)) return false
+      if (!Input.instance.GetKeyPress(Key.KEY_R)) return false
       stop()
       board = new Board()
       elapsed = 0
@@ -212,16 +200,19 @@ export class Game {
     const fall = (dt: number): boolean => {
       if (!board.playing()) return false
       elapsed += dt
-      const interval: number = input.GetKeyDown(KEY_DOWN) || input.GetKeyDown(KEY_S) ? 0.05 : 0.55
+      const interval: number =
+        Input.instance.GetKeyDown(Key.KEY_DOWN) || Input.instance.GetKeyDown(Key.KEY_S)
+          ? 0.05
+          : 0.55
       if (elapsed < interval) return false
       elapsed = 0
       board.tick()
       return true
     }
-    SubscribeToEvent('Update', (): void => {
+    Events.SubscribeToEvent('Update', (): void => {
       if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) layout()
       const tapped: boolean = taps()
-      const dropped: boolean = fall(time.GetTimeStep())
+      const dropped: boolean = fall(Time.instance.GetTimeStep())
       if (tapped || dropped) paint()
     })
     return { page, down, move, cancel, up, cells, state: (): Board => board }

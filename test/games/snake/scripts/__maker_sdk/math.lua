@@ -1,4 +1,4 @@
-local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("__maker_sdk/math.lua", {[9]="src/__maker_sdk/math.ts:2:1",[10]="src/__maker_sdk/math.ts:2:10",[12]="src/__maker_sdk/math.ts:5211:1",[13]="src/__maker_sdk/math.ts:5212:3",[14]="src/__maker_sdk/math.ts:5213:20",[15]="src/__maker_sdk/math.ts:5213:42",[16]="src/__maker_sdk/math.ts:5213:87",[18]="src/__maker_sdk/math.ts:5211:1",[19]="src/__maker_sdk/math.ts:1:13",[23]="src/__maker_sdk/math.ts:8:1",[24]="src/__maker_sdk/math.ts:8:14",[25]="src/__maker_sdk/math.ts:8:1",[26]="src/__maker_sdk/math.ts:10:3",[27]="src/__maker_sdk/math.ts:11:5",[28]="src/__maker_sdk/math.ts:10:3",[30]="src/__maker_sdk/math.ts:18:3",[31]="src/__maker_sdk/math.ts:19:5",[32]="src/__maker_sdk/math.ts:18:3",[33]="src/__maker_sdk/math.ts:63:3",[34]="src/__maker_sdk/math.ts:64:5",[35]="src/__maker_sdk/math.ts:64:27",[36]="src/__maker_sdk/math.ts:64:49",[37]="src/__maker_sdk/math.ts:64:96",[39]="src/__maker_sdk/math.ts:63:3",[40]="src/__maker_sdk/math.ts:68:3",[41]="src/__maker_sdk/math.ts:69:5",[42]="src/__maker_sdk/math.ts:70:7",[43]="src/__maker_sdk/math.ts:71:7",[44]="src/__maker_sdk/math.ts:72:7",[46]="src/__maker_sdk/math.ts:68:3",[47]="src/__maker_sdk/math.ts:75:3",[48]="src/__maker_sdk/math.ts:76:5",[49]="src/__maker_sdk/math.ts:77:7",[50]="src/__maker_sdk/math.ts:78:7",[51]="src/__maker_sdk/math.ts:79:7",[53]="src/__maker_sdk/math.ts:75:3",[54]="src/__maker_sdk/math.ts:82:3",[55]="src/__maker_sdk/math.ts:83:5",[56]="src/__maker_sdk/math.ts:84:7",[57]="src/__maker_sdk/math.ts:85:7",[58]="src/__maker_sdk/math.ts:86:7",[60]="src/__maker_sdk/math.ts:82:3",[61]="src/__maker_sdk/math.ts:89:3",[62]="src/__maker_sdk/math.ts:90:5",[63]="src/__maker_sdk/math.ts:91:7",[64]="src/__maker_sdk/math.ts:92:7",[65]="src/__maker_sdk/math.ts:93:7",[67]="src/__maker_sdk/math.ts:89:3",[68]="src/__maker_sdk/math.ts:96:3",[69]="src/__maker_sdk/math.ts:97:5",[70]="src/__maker_sdk/math.ts:98:7",[71]="src/__maker_sdk/math.ts:99:7",[72]="src/__maker_sdk/math.ts:100:7",[74]="src/__maker_sdk/math.ts:96:3",[75]="src/__maker_sdk/math.ts:103:3",[76]="src/__maker_sdk/math.ts:104:5",[77]="src/__maker_sdk/math.ts:105:22",[78]="src/__maker_sdk/math.ts:105:41",[79]="src/__maker_sdk/math.ts:105:85",[81]="src/__maker_sdk/math.ts:103:3",[82]="src/__maker_sdk/math.ts:111:3",[83]="src/__maker_sdk/math.ts:112:5",[84]="src/__maker_sdk/math.ts:113:22",[85]="src/__maker_sdk/math.ts:113:55",[86]="src/__maker_sdk/math.ts:113:100",[88]="src/__maker_sdk/math.ts:111:3",[89]="src/__maker_sdk/math.ts:119:3",[90]="src/__maker_sdk/math.ts:120:5",[91]="src/__maker_sdk/math.ts:121:7",[92]="src/__maker_sdk/math.ts:122:7",[93]="src/__maker_sdk/math.ts:123:7",[95]="src/__maker_sdk/math.ts:119:3",[96]="src/__maker_sdk/math.ts:126:3",[97]="src/__maker_sdk/math.ts:127:5",[98]="src/__maker_sdk/math.ts:127:27",[99]="src/__maker_sdk/math.ts:127:48",[100]="src/__maker_sdk/math.ts:127:94",[102]="src/__maker_sdk/math.ts:126:3",[103]="src/__maker_sdk/math.ts:131:3",[104]="src/__maker_sdk/math.ts:132:5",[105]="src/__maker_sdk/math.ts:133:22",[106]="src/__maker_sdk/math.ts:133:48",[107]="src/__maker_sdk/math.ts:133:99",[109]="src/__maker_sdk/math.ts:131:3",[110]="src/__maker_sdk/math.ts:139:3",[111]="src/__maker_sdk/math.ts:140:5",[112]="src/__maker_sdk/math.ts:140:27",[113]="src/__maker_sdk/math.ts:140:51",[114]="src/__maker_sdk/math.ts:140:100",[116]="src/__maker_sdk/math.ts:139:3",[118]="src/__maker_sdk/math.ts:147:3",[119]="src/__maker_sdk/math.ts:147:24",[121]="src/__maker_sdk/math.ts:148:13",[122]="src/__maker_sdk/math.ts:149:12",[125]="src/__maker_sdk/math.ts:150:9",[126]="src/__maker_sdk/math.ts:151:26",[127]="src/__maker_sdk/math.ts:151:45",[128]="src/__maker_sdk/math.ts:151:89",[132]="src/__maker_sdk/math.ts:157:12",[136]="src/__maker_sdk/math.ts:158:22",[137]="src/__maker_sdk/math.ts:159:9",[138]="src/__maker_sdk/math.ts:160:26",[139]="src/__maker_sdk/math.ts:160:54",[140]="src/__maker_sdk/math.ts:160:98",[144]="src/__maker_sdk/math.ts:166:12",[148]="src/__maker_sdk/math.ts:167:26",[149]="src/__maker_sdk/math.ts:168:9",[150]="src/__maker_sdk/math.ts:169:26",[151]="src/__maker_sdk/math.ts:169:51",[152]="src/__maker_sdk/math.ts:169:95",[157]="src/__maker_sdk/math.ts:147:3",[162]="src/__maker_sdk/math.ts:15:5",[171]="src/__maker_sdk/math.ts:22:5",[173]="src/__maker_sdk/math.ts:24:16",[174]="src/__maker_sdk/math.ts:25:5",[184]="src/__maker_sdk/math.ts:28:5",[186]="src/__maker_sdk/math.ts:30:16",[187]="src/__maker_sdk/math.ts:31:5",[196]="src/__maker_sdk/math.ts:34:5",[204]="src/__maker_sdk/math.ts:37:5",[212]="src/__maker_sdk/math.ts:40:5",[220]="src/__maker_sdk/math.ts:43:5",[228]="src/__maker_sdk/math.ts:46:5",[236]="src/__maker_sdk/math.ts:49:5",[244]="src/__maker_sdk/math.ts:52:5",[252]="src/__maker_sdk/math.ts:55:5",[260]="src/__maker_sdk/math.ts:58:5",[268]="src/__maker_sdk/math.ts:61:5",[273]="src/__maker_sdk/math.ts:182:1",[274]="src/__maker_sdk/math.ts:182:28",[276]="src/__maker_sdk/math.ts:183:11",[277]="src/__maker_sdk/math.ts:184:10",[280]="src/__maker_sdk/math.ts:185:7",[281]="src/__maker_sdk/math.ts:186:24",[282]="src/__maker_sdk/math.ts:186:39",[283]="src/__maker_sdk/math.ts:186:78",[287]="src/__maker_sdk/math.ts:192:10",[291]="src/__maker_sdk/math.ts:193:20",[292]="src/__maker_sdk/math.ts:194:7",[293]="src/__maker_sdk/math.ts:195:24",[294]="src/__maker_sdk/math.ts:195:48",[295]="src/__maker_sdk/math.ts:195:87",[299]="src/__maker_sdk/math.ts:201:10",[303]="src/__maker_sdk/math.ts:202:24",[304]="src/__maker_sdk/math.ts:203:7",[305]="src/__maker_sdk/math.ts:204:24",[306]="src/__maker_sdk/math.ts:204:45",[307]="src/__maker_sdk/math.ts:204:84",[312]="src/__maker_sdk/math.ts:182:1",[316]="src/__maker_sdk/math.ts:217:1",[317]="src/__maker_sdk/math.ts:217:14",[318]="src/__maker_sdk/math.ts:217:1",[319]="src/__maker_sdk/math.ts:219:3",[320]="src/__maker_sdk/math.ts:220:5",[321]="src/__maker_sdk/math.ts:219:3",[323]="src/__maker_sdk/math.ts:227:3",[324]="src/__maker_sdk/math.ts:228:5",[325]="src/__maker_sdk/math.ts:227:3",[326]="src/__maker_sdk/math.ts:284:3",[327]="src/__maker_sdk/math.ts:285:5",[328]="src/__maker_sdk/math.ts:285:27",[329]="src/__maker_sdk/math.ts:285:49",[330]="src/__maker_sdk/math.ts:285:96",[332]="src/__maker_sdk/math.ts:284:3",[333]="src/__maker_sdk/math.ts:289:3",[334]="src/__maker_sdk/math.ts:290:5",[335]="src/__maker_sdk/math.ts:291:7",[336]="src/__maker_sdk/math.ts:292:7",[337]="src/__maker_sdk/math.ts:293:7",[339]="src/__maker_sdk/math.ts:289:3",[340]="src/__maker_sdk/math.ts:296:3",[341]="src/__maker_sdk/math.ts:297:5",[342]="src/__maker_sdk/math.ts:298:7",[343]="src/__maker_sdk/math.ts:299:7",[344]="src/__maker_sdk/math.ts:300:7",[346]="src/__maker_sdk/math.ts:296:3",[347]="src/__maker_sdk/math.ts:303:3",[348]="src/__maker_sdk/math.ts:304:5",[349]="src/__maker_sdk/math.ts:305:7",[350]="src/__maker_sdk/math.ts:306:7",[351]="src/__maker_sdk/math.ts:307:7",[353]="src/__maker_sdk/math.ts:303:3",[354]="src/__maker_sdk/math.ts:310:3",[355]="src/__maker_sdk/math.ts:311:5",[356]="src/__maker_sdk/math.ts:312:7",[357]="src/__maker_sdk/math.ts:313:7",[358]="src/__maker_sdk/math.ts:314:7",[360]="src/__maker_sdk/math.ts:310:3",[361]="src/__maker_sdk/math.ts:317:3",[362]="src/__maker_sdk/math.ts:318:5",[363]="src/__maker_sdk/math.ts:320:9",[364]="src/__maker_sdk/math.ts:321:9",[365]="src/__maker_sdk/math.ts:322:9",[367]="src/__maker_sdk/math.ts:317:3",[368]="src/__maker_sdk/math.ts:326:3",[369]="src/__maker_sdk/math.ts:327:5",[370]="src/__maker_sdk/math.ts:329:9",[371]="src/__maker_sdk/math.ts:330:9",[372]="src/__maker_sdk/math.ts:331:9",[374]="src/__maker_sdk/math.ts:326:3",[375]="src/__maker_sdk/math.ts:335:3",[376]="src/__maker_sdk/math.ts:336:5",[377]="src/__maker_sdk/math.ts:337:7",[378]="src/__maker_sdk/math.ts:338:7",[379]="src/__maker_sdk/math.ts:339:7",[381]="src/__maker_sdk/math.ts:335:3",[382]="src/__maker_sdk/math.ts:342:3",[383]="src/__maker_sdk/math.ts:343:5",[384]="src/__maker_sdk/math.ts:344:7",[385]="src/__maker_sdk/math.ts:345:7",[386]="src/__maker_sdk/math.ts:346:7",[388]="src/__maker_sdk/math.ts:342:3",[389]="src/__maker_sdk/math.ts:349:3",[390]="src/__maker_sdk/math.ts:350:5",[391]="src/__maker_sdk/math.ts:352:9",[392]="src/__maker_sdk/math.ts:353:9",[393]="src/__maker_sdk/math.ts:354:9",[395]="src/__maker_sdk/math.ts:349:3",[396]="src/__maker_sdk/math.ts:358:3",[397]="src/__maker_sdk/math.ts:359:5",[398]="src/__maker_sdk/math.ts:361:9",[399]="src/__maker_sdk/math.ts:362:9",[400]="src/__maker_sdk/math.ts:363:9",[402]="src/__maker_sdk/math.ts:358:3",[403]="src/__maker_sdk/math.ts:367:3",[404]="src/__maker_sdk/math.ts:368:5",[405]="src/__maker_sdk/math.ts:369:22",[406]="src/__maker_sdk/math.ts:369:41",[407]="src/__maker_sdk/math.ts:369:85",[409]="src/__maker_sdk/math.ts:367:3",[410]="src/__maker_sdk/math.ts:375:3",[411]="src/__maker_sdk/math.ts:376:5",[412]="src/__maker_sdk/math.ts:378:9",[413]="src/__maker_sdk/math.ts:379:9",[414]="src/__maker_sdk/math.ts:380:9",[416]="src/__maker_sdk/math.ts:375:3",[417]="src/__maker_sdk/math.ts:384:3",[418]="src/__maker_sdk/math.ts:385:5",[419]="src/__maker_sdk/math.ts:386:7",[420]="src/__maker_sdk/math.ts:387:7",[421]="src/__maker_sdk/math.ts:388:7",[423]="src/__maker_sdk/math.ts:384:3",[424]="src/__maker_sdk/math.ts:391:3",[425]="src/__maker_sdk/math.ts:392:5",[426]="src/__maker_sdk/math.ts:392:27",[427]="src/__maker_sdk/math.ts:392:48",[428]="src/__maker_sdk/math.ts:392:95",[430]="src/__maker_sdk/math.ts:391:3",[431]="src/__maker_sdk/math.ts:396:3",[432]="src/__maker_sdk/math.ts:397:5",[433]="src/__maker_sdk/math.ts:398:7",[434]="src/__maker_sdk/math.ts:399:7",[435]="src/__maker_sdk/math.ts:400:7",[437]="src/__maker_sdk/math.ts:396:3",[438]="src/__maker_sdk/math.ts:403:3",[439]="src/__maker_sdk/math.ts:404:5",[440]="src/__maker_sdk/math.ts:405:22",[441]="src/__maker_sdk/math.ts:405:48",[442]="src/__maker_sdk/math.ts:405:100",[444]="src/__maker_sdk/math.ts:403:3",[445]="src/__maker_sdk/math.ts:411:3",[446]="src/__maker_sdk/math.ts:412:5",[447]="src/__maker_sdk/math.ts:413:7",[448]="src/__maker_sdk/math.ts:414:7",[449]="src/__maker_sdk/math.ts:415:7",[451]="src/__maker_sdk/math.ts:411:3",[453]="src/__maker_sdk/math.ts:424:3",[454]="src/__maker_sdk/math.ts:425:8",[456]="src/__maker_sdk/math.ts:433:13",[457]="src/__maker_sdk/math.ts:434:12",[460]="src/__maker_sdk/math.ts:435:9",[461]="src/__maker_sdk/math.ts:436:26",[462]="src/__maker_sdk/math.ts:436:45",[463]="src/__maker_sdk/math.ts:436:89",[467]="src/__maker_sdk/math.ts:442:12",[471]="src/__maker_sdk/math.ts:443:22",[472]="src/__maker_sdk/math.ts:444:13",[473]="src/__maker_sdk/math.ts:445:11",[474]="src/__maker_sdk/math.ts:446:28",[475]="src/__maker_sdk/math.ts:446:56",[476]="src/__maker_sdk/math.ts:446:100",[479]="src/__maker_sdk/math.ts:451:9",[480]="src/__maker_sdk/math.ts:452:26",[481]="src/__maker_sdk/math.ts:452:54",[482]="src/__maker_sdk/math.ts:452:98",[486]="src/__maker_sdk/math.ts:458:12",[490]="src/__maker_sdk/math.ts:459:26",[491]="src/__maker_sdk/math.ts:460:13",[492]="src/__maker_sdk/math.ts:461:11",[493]="src/__maker_sdk/math.ts:463:15",[494]="src/__maker_sdk/math.ts:464:15",[495]="src/__maker_sdk/math.ts:465:15",[498]="src/__maker_sdk/math.ts:468:9",[499]="src/__maker_sdk/math.ts:469:26",[500]="src/__maker_sdk/math.ts:469:51",[501]="src/__maker_sdk/math.ts:469:95",[505]="src/__maker_sdk/math.ts:475:12",[509]="src/__maker_sdk/math.ts:476:30",[510]="src/__maker_sdk/math.ts:477:9",[511]="src/__maker_sdk/math.ts:478:26",[512]="src/__maker_sdk/math.ts:478:55",[513]="src/__maker_sdk/math.ts:478:99",[518]="src/__maker_sdk/math.ts:424:3",[523]="src/__maker_sdk/math.ts:224:5",[532]="src/__maker_sdk/math.ts:231:5",[534]="src/__maker_sdk/math.ts:233:16",[535]="src/__maker_sdk/math.ts:234:5",[545]="src/__maker_sdk/math.ts:237:5",[547]="src/__maker_sdk/math.ts:239:16",[548]="src/__maker_sdk/math.ts:240:5",[558]="src/__maker_sdk/math.ts:243:5",[560]="src/__maker_sdk/math.ts:245:16",[561]="src/__maker_sdk/math.ts:246:5",[570]="src/__maker_sdk/math.ts:249:5",[578]="src/__maker_sdk/math.ts:252:5",[586]="src/__maker_sdk/math.ts:255:5",[594]="src/__maker_sdk/math.ts:258:5",[602]="src/__maker_sdk/math.ts:261:5",[610]="src/__maker_sdk/math.ts:264:5",[618]="src/__maker_sdk/math.ts:267:5",[626]="src/__maker_sdk/math.ts:270:5",[634]="src/__maker_sdk/math.ts:273:5",[642]="src/__maker_sdk/math.ts:276:5",[650]="src/__maker_sdk/math.ts:279:5",[658]="src/__maker_sdk/math.ts:282:5",[663]="src/__maker_sdk/math.ts:494:1",[664]="src/__maker_sdk/math.ts:495:6",[666]="src/__maker_sdk/math.ts:503:11",[667]="src/__maker_sdk/math.ts:504:10",[670]="src/__maker_sdk/math.ts:505:7",[671]="src/__maker_sdk/math.ts:506:24",[672]="src/__maker_sdk/math.ts:506:39",[673]="src/__maker_sdk/math.ts:506:79",[677]="src/__maker_sdk/math.ts:512:10",[681]="src/__maker_sdk/math.ts:513:20",[682]="src/__maker_sdk/math.ts:514:11",[683]="src/__maker_sdk/math.ts:515:9",[684]="src/__maker_sdk/math.ts:516:26",[685]="src/__maker_sdk/math.ts:516:50",[686]="src/__maker_sdk/math.ts:516:89",[689]="src/__maker_sdk/math.ts:521:7",[690]="src/__maker_sdk/math.ts:522:24",[691]="src/__maker_sdk/math.ts:522:48",[692]="src/__maker_sdk/math.ts:522:87",[696]="src/__maker_sdk/math.ts:528:10",[700]="src/__maker_sdk/math.ts:529:24",[701]="src/__maker_sdk/math.ts:530:11",[702]="src/__maker_sdk/math.ts:531:9",[703]="src/__maker_sdk/math.ts:532:26",[704]="src/__maker_sdk/math.ts:532:54",[705]="src/__maker_sdk/math.ts:532:93",[708]="src/__maker_sdk/math.ts:537:7",[709]="src/__maker_sdk/math.ts:538:24",[710]="src/__maker_sdk/math.ts:538:45",[711]="src/__maker_sdk/math.ts:538:85",[715]="src/__maker_sdk/math.ts:544:10",[719]="src/__maker_sdk/math.ts:545:28",[720]="src/__maker_sdk/math.ts:546:7",[721]="src/__maker_sdk/math.ts:547:24",[722]="src/__maker_sdk/math.ts:547:49",[723]="src/__maker_sdk/math.ts:547:88",[728]="src/__maker_sdk/math.ts:494:1",[732]="src/__maker_sdk/math.ts:560:1",[733]="src/__maker_sdk/math.ts:560:14",[734]="src/__maker_sdk/math.ts:560:1",[735]="src/__maker_sdk/math.ts:562:3",[736]="src/__maker_sdk/math.ts:563:5",[737]="src/__maker_sdk/math.ts:562:3",[739]="src/__maker_sdk/math.ts:570:3",[740]="src/__maker_sdk/math.ts:571:5",[741]="src/__maker_sdk/math.ts:570:3",[742]="src/__maker_sdk/math.ts:606:3",[743]="src/__maker_sdk/math.ts:607:5",[744]="src/__maker_sdk/math.ts:608:7",[745]="src/__maker_sdk/math.ts:609:7",[746]="src/__maker_sdk/math.ts:610:7",[748]="src/__maker_sdk/math.ts:606:3",[749]="src/__maker_sdk/math.ts:613:3",[750]="src/__maker_sdk/math.ts:614:5",[751]="src/__maker_sdk/math.ts:615:7",[752]="src/__maker_sdk/math.ts:616:7",[753]="src/__maker_sdk/math.ts:617:7",[755]="src/__maker_sdk/math.ts:613:3",[756]="src/__maker_sdk/math.ts:620:3",[757]="src/__maker_sdk/math.ts:621:5",[758]="src/__maker_sdk/math.ts:622:7",[759]="src/__maker_sdk/math.ts:623:7",[760]="src/__maker_sdk/math.ts:624:7",[762]="src/__maker_sdk/math.ts:620:3",[763]="src/__maker_sdk/math.ts:627:3",[764]="src/__maker_sdk/math.ts:628:5",[765]="src/__maker_sdk/math.ts:629:22",[766]="src/__maker_sdk/math.ts:629:41",[767]="src/__maker_sdk/math.ts:629:85",[769]="src/__maker_sdk/math.ts:627:3",[770]="src/__maker_sdk/math.ts:635:3",[771]="src/__maker_sdk/math.ts:636:5",[772]="src/__maker_sdk/math.ts:637:22",[773]="src/__maker_sdk/math.ts:637:55",[774]="src/__maker_sdk/math.ts:637:100",[776]="src/__maker_sdk/math.ts:635:3",[777]="src/__maker_sdk/math.ts:643:3",[778]="src/__maker_sdk/math.ts:644:5",[779]="src/__maker_sdk/math.ts:645:7",[780]="src/__maker_sdk/math.ts:646:7",[781]="src/__maker_sdk/math.ts:647:7",[783]="src/__maker_sdk/math.ts:643:3",[784]="src/__maker_sdk/math.ts:650:3",[785]="src/__maker_sdk/math.ts:651:5",[786]="src/__maker_sdk/math.ts:651:27",[787]="src/__maker_sdk/math.ts:651:48",[788]="src/__maker_sdk/math.ts:651:94",[790]="src/__maker_sdk/math.ts:650:3",[791]="src/__maker_sdk/math.ts:655:3",[792]="src/__maker_sdk/math.ts:656:5",[793]="src/__maker_sdk/math.ts:656:27",[794]="src/__maker_sdk/math.ts:656:51",[795]="src/__maker_sdk/math.ts:656:100",[797]="src/__maker_sdk/math.ts:655:3",[799]="src/__maker_sdk/math.ts:664:3",[800]="src/__maker_sdk/math.ts:665:8",[802]="src/__maker_sdk/math.ts:671:13",[803]="src/__maker_sdk/math.ts:672:12",[806]="src/__maker_sdk/math.ts:673:9",[807]="src/__maker_sdk/math.ts:674:26",[808]="src/__maker_sdk/math.ts:674:45",[809]="src/__maker_sdk/math.ts:674:89",[813]="src/__maker_sdk/math.ts:680:12",[817]="src/__maker_sdk/math.ts:681:22",[818]="src/__maker_sdk/math.ts:682:9",[819]="src/__maker_sdk/math.ts:683:26",[820]="src/__maker_sdk/math.ts:683:54",[821]="src/__maker_sdk/math.ts:683:98",[825]="src/__maker_sdk/math.ts:689:12",[829]="src/__maker_sdk/math.ts:690:26",[830]="src/__maker_sdk/math.ts:691:9",[831]="src/__maker_sdk/math.ts:693:13",[832]="src/__maker_sdk/math.ts:694:13",[833]="src/__maker_sdk/math.ts:695:13",[837]="src/__maker_sdk/math.ts:699:12",[841]="src/__maker_sdk/math.ts:700:34",[842]="src/__maker_sdk/math.ts:701:9",[843]="src/__maker_sdk/math.ts:703:13",[844]="src/__maker_sdk/math.ts:704:13",[845]="src/__maker_sdk/math.ts:705:13",[850]="src/__maker_sdk/math.ts:664:3",[855]="src/__maker_sdk/math.ts:567:5",[864]="src/__maker_sdk/math.ts:574:5",[866]="src/__maker_sdk/math.ts:576:16",[867]="src/__maker_sdk/math.ts:577:5",[877]="src/__maker_sdk/math.ts:580:5",[879]="src/__maker_sdk/math.ts:582:16",[880]="src/__maker_sdk/math.ts:583:5",[890]="src/__maker_sdk/math.ts:586:5",[892]="src/__maker_sdk/math.ts:588:16",[893]="src/__maker_sdk/math.ts:589:5",[903]="src/__maker_sdk/math.ts:592:5",[905]="src/__maker_sdk/math.ts:594:16",[906]="src/__maker_sdk/math.ts:595:5",[915]="src/__maker_sdk/math.ts:598:5",[923]="src/__maker_sdk/math.ts:601:5",[931]="src/__maker_sdk/math.ts:604:5",[936]="src/__maker_sdk/math.ts:717:1",[937]="src/__maker_sdk/math.ts:718:6",[939]="src/__maker_sdk/math.ts:724:11",[940]="src/__maker_sdk/math.ts:725:10",[943]="src/__maker_sdk/math.ts:726:7",[944]="src/__maker_sdk/math.ts:727:24",[945]="src/__maker_sdk/math.ts:727:39",[946]="src/__maker_sdk/math.ts:727:78",[950]="src/__maker_sdk/math.ts:733:10",[954]="src/__maker_sdk/math.ts:734:20",[955]="src/__maker_sdk/math.ts:735:7",[956]="src/__maker_sdk/math.ts:736:24",[957]="src/__maker_sdk/math.ts:736:48",[958]="src/__maker_sdk/math.ts:736:87",[962]="src/__maker_sdk/math.ts:742:10",[966]="src/__maker_sdk/math.ts:743:24",[967]="src/__maker_sdk/math.ts:744:7",[968]="src/__maker_sdk/math.ts:745:24",[969]="src/__maker_sdk/math.ts:745:52",[970]="src/__maker_sdk/math.ts:745:91",[974]="src/__maker_sdk/math.ts:751:10",[978]="src/__maker_sdk/math.ts:752:32",[979]="src/__maker_sdk/math.ts:753:7",[980]="src/__maker_sdk/math.ts:754:24",[981]="src/__maker_sdk/math.ts:754:53",[982]="src/__maker_sdk/math.ts:754:92",[987]="src/__maker_sdk/math.ts:717:1",[991]="src/__maker_sdk/math.ts:767:1",[992]="src/__maker_sdk/math.ts:767:14",[993]="src/__maker_sdk/math.ts:767:1",[994]="src/__maker_sdk/math.ts:769:3",[995]="src/__maker_sdk/math.ts:770:5",[996]="src/__maker_sdk/math.ts:769:3",[998]="src/__maker_sdk/math.ts:777:3",[999]="src/__maker_sdk/math.ts:778:5",[1000]="src/__maker_sdk/math.ts:777:3",[1001]="src/__maker_sdk/math.ts:810:3",[1002]="src/__maker_sdk/math.ts:811:5",[1003]="src/__maker_sdk/math.ts:812:7",[1004]="src/__maker_sdk/math.ts:813:7",[1005]="src/__maker_sdk/math.ts:814:7",[1007]="src/__maker_sdk/math.ts:810:3",[1008]="src/__maker_sdk/math.ts:817:3",[1009]="src/__maker_sdk/math.ts:818:5",[1010]="src/__maker_sdk/math.ts:818:27",[1011]="src/__maker_sdk/math.ts:818:49",[1012]="src/__maker_sdk/math.ts:818:100",[1014]="src/__maker_sdk/math.ts:817:3",[1015]="src/__maker_sdk/math.ts:822:3",[1016]="src/__maker_sdk/math.ts:823:5",[1017]="src/__maker_sdk/math.ts:823:27",[1018]="src/__maker_sdk/math.ts:823:49",[1019]="src/__maker_sdk/math.ts:823:100",[1021]="src/__maker_sdk/math.ts:822:3",[1023]="src/__maker_sdk/math.ts:830:3",[1024]="src/__maker_sdk/math.ts:830:24",[1026]="src/__maker_sdk/math.ts:831:13",[1027]="src/__maker_sdk/math.ts:832:12",[1030]="src/__maker_sdk/math.ts:833:9",[1031]="src/__maker_sdk/math.ts:834:26",[1032]="src/__maker_sdk/math.ts:834:48",[1033]="src/__maker_sdk/math.ts:834:96",[1037]="src/__maker_sdk/math.ts:840:12",[1041]="src/__maker_sdk/math.ts:841:22",[1042]="src/__maker_sdk/math.ts:842:9",[1043]="src/__maker_sdk/math.ts:844:13",[1044]="src/__maker_sdk/math.ts:845:13",[1045]="src/__maker_sdk/math.ts:846:13",[1049]="src/__maker_sdk/math.ts:850:12",[1053]="src/__maker_sdk/math.ts:851:26",[1054]="src/__maker_sdk/math.ts:852:9",[1055]="src/__maker_sdk/math.ts:854:13",[1056]="src/__maker_sdk/math.ts:855:13",[1057]="src/__maker_sdk/math.ts:856:13",[1062]="src/__maker_sdk/math.ts:830:3",[1067]="src/__maker_sdk/math.ts:774:5",[1076]="src/__maker_sdk/math.ts:781:5",[1078]="src/__maker_sdk/math.ts:783:16",[1079]="src/__maker_sdk/math.ts:784:5",[1089]="src/__maker_sdk/math.ts:787:5",[1091]="src/__maker_sdk/math.ts:789:16",[1092]="src/__maker_sdk/math.ts:790:5",[1101]="src/__maker_sdk/math.ts:793:5",[1109]="src/__maker_sdk/math.ts:796:5",[1117]="src/__maker_sdk/math.ts:799:5",[1125]="src/__maker_sdk/math.ts:802:5",[1133]="src/__maker_sdk/math.ts:805:5",[1141]="src/__maker_sdk/math.ts:808:5",[1146]="src/__maker_sdk/math.ts:867:1",[1147]="src/__maker_sdk/math.ts:867:31",[1149]="src/__maker_sdk/math.ts:868:11",[1150]="src/__maker_sdk/math.ts:869:10",[1153]="src/__maker_sdk/math.ts:870:7",[1154]="src/__maker_sdk/math.ts:871:24",[1155]="src/__maker_sdk/math.ts:871:42",[1156]="src/__maker_sdk/math.ts:871:85",[1160]="src/__maker_sdk/math.ts:877:10",[1164]="src/__maker_sdk/math.ts:878:20",[1165]="src/__maker_sdk/math.ts:879:7",[1166]="src/__maker_sdk/math.ts:880:24",[1167]="src/__maker_sdk/math.ts:880:51",[1168]="src/__maker_sdk/math.ts:880:94",[1172]="src/__maker_sdk/math.ts:886:10",[1176]="src/__maker_sdk/math.ts:887:24",[1177]="src/__maker_sdk/math.ts:888:7",[1178]="src/__maker_sdk/math.ts:889:24",[1179]="src/__maker_sdk/math.ts:889:48",[1180]="src/__maker_sdk/math.ts:889:91",[1185]="src/__maker_sdk/math.ts:867:1",[1189]="src/__maker_sdk/math.ts:902:1",[1190]="src/__maker_sdk/math.ts:902:14",[1191]="src/__maker_sdk/math.ts:902:1",[1192]="src/__maker_sdk/math.ts:904:3",[1193]="src/__maker_sdk/math.ts:905:5",[1194]="src/__maker_sdk/math.ts:904:3",[1196]="src/__maker_sdk/math.ts:912:3",[1197]="src/__maker_sdk/math.ts:913:5",[1198]="src/__maker_sdk/math.ts:912:3",[1199]="src/__maker_sdk/math.ts:957:3",[1200]="src/__maker_sdk/math.ts:958:5",[1201]="src/__maker_sdk/math.ts:959:7",[1202]="src/__maker_sdk/math.ts:960:7",[1203]="src/__maker_sdk/math.ts:961:7",[1205]="src/__maker_sdk/math.ts:957:3",[1206]="src/__maker_sdk/math.ts:964:3",[1207]="src/__maker_sdk/math.ts:965:5",[1208]="src/__maker_sdk/math.ts:965:27",[1209]="src/__maker_sdk/math.ts:965:49",[1210]="src/__maker_sdk/math.ts:965:100",[1212]="src/__maker_sdk/math.ts:964:3",[1213]="src/__maker_sdk/math.ts:969:3",[1214]="src/__maker_sdk/math.ts:970:5",[1215]="src/__maker_sdk/math.ts:970:27",[1216]="src/__maker_sdk/math.ts:970:49",[1217]="src/__maker_sdk/math.ts:970:100",[1219]="src/__maker_sdk/math.ts:969:3",[1221]="src/__maker_sdk/math.ts:977:3",[1222]="src/__maker_sdk/math.ts:978:8",[1224]="src/__maker_sdk/math.ts:980:13",[1225]="src/__maker_sdk/math.ts:981:12",[1228]="src/__maker_sdk/math.ts:982:9",[1229]="src/__maker_sdk/math.ts:983:26",[1230]="src/__maker_sdk/math.ts:983:48",[1231]="src/__maker_sdk/math.ts:983:96",[1235]="src/__maker_sdk/math.ts:989:12",[1239]="src/__maker_sdk/math.ts:990:22",[1240]="src/__maker_sdk/math.ts:991:9",[1241]="src/__maker_sdk/math.ts:993:13",[1242]="src/__maker_sdk/math.ts:994:13",[1243]="src/__maker_sdk/math.ts:995:13",[1247]="src/__maker_sdk/math.ts:999:12",[1251]="src/__maker_sdk/math.ts:1000:30",[1252]="src/__maker_sdk/math.ts:1001:9",[1253]="src/__maker_sdk/math.ts:1003:13",[1254]="src/__maker_sdk/math.ts:1004:13",[1255]="src/__maker_sdk/math.ts:1005:13",[1260]="src/__maker_sdk/math.ts:977:3",[1265]="src/__maker_sdk/math.ts:909:5",[1274]="src/__maker_sdk/math.ts:916:5",[1276]="src/__maker_sdk/math.ts:918:16",[1277]="src/__maker_sdk/math.ts:919:5",[1287]="src/__maker_sdk/math.ts:922:5",[1289]="src/__maker_sdk/math.ts:924:16",[1290]="src/__maker_sdk/math.ts:925:5",[1300]="src/__maker_sdk/math.ts:928:5",[1302]="src/__maker_sdk/math.ts:930:16",[1303]="src/__maker_sdk/math.ts:931:5",[1312]="src/__maker_sdk/math.ts:934:5",[1320]="src/__maker_sdk/math.ts:937:5",[1328]="src/__maker_sdk/math.ts:940:5",[1336]="src/__maker_sdk/math.ts:943:5",[1344]="src/__maker_sdk/math.ts:946:5",[1352]="src/__maker_sdk/math.ts:949:5",[1360]="src/__maker_sdk/math.ts:952:5",[1368]="src/__maker_sdk/math.ts:955:5",[1373]="src/__maker_sdk/math.ts:1016:1",[1374]="src/__maker_sdk/math.ts:1017:6",[1376]="src/__maker_sdk/math.ts:1019:11",[1377]="src/__maker_sdk/math.ts:1020:10",[1380]="src/__maker_sdk/math.ts:1021:7",[1381]="src/__maker_sdk/math.ts:1022:24",[1382]="src/__maker_sdk/math.ts:1022:42",[1383]="src/__maker_sdk/math.ts:1022:86",[1387]="src/__maker_sdk/math.ts:1028:10",[1391]="src/__maker_sdk/math.ts:1029:20",[1392]="src/__maker_sdk/math.ts:1030:7",[1393]="src/__maker_sdk/math.ts:1031:24",[1394]="src/__maker_sdk/math.ts:1031:51",[1395]="src/__maker_sdk/math.ts:1031:95",[1399]="src/__maker_sdk/math.ts:1037:10",[1403]="src/__maker_sdk/math.ts:1038:28",[1404]="src/__maker_sdk/math.ts:1039:7",[1405]="src/__maker_sdk/math.ts:1040:24",[1406]="src/__maker_sdk/math.ts:1040:52",[1407]="src/__maker_sdk/math.ts:1040:96",[1412]="src/__maker_sdk/math.ts:1016:1",[1416]="src/__maker_sdk/math.ts:1053:1",[1417]="src/__maker_sdk/math.ts:1053:14",[1418]="src/__maker_sdk/math.ts:1053:1",[1419]="src/__maker_sdk/math.ts:1055:3",[1420]="src/__maker_sdk/math.ts:1056:5",[1421]="src/__maker_sdk/math.ts:1055:3",[1423]="src/__maker_sdk/math.ts:1063:3",[1424]="src/__maker_sdk/math.ts:1064:5",[1425]="src/__maker_sdk/math.ts:1063:3",[1426]="src/__maker_sdk/math.ts:1159:3",[1427]="src/__maker_sdk/math.ts:1160:5",[1428]="src/__maker_sdk/math.ts:1160:27",[1429]="src/__maker_sdk/math.ts:1160:49",[1430]="src/__maker_sdk/math.ts:1160:92",[1432]="src/__maker_sdk/math.ts:1159:3",[1433]="src/__maker_sdk/math.ts:1164:3",[1434]="src/__maker_sdk/math.ts:1165:5",[1435]="src/__maker_sdk/math.ts:1166:22",[1436]="src/__maker_sdk/math.ts:1166:43",[1437]="src/__maker_sdk/math.ts:1166:85",[1439]="src/__maker_sdk/math.ts:1164:3",[1440]="src/__maker_sdk/math.ts:1172:3",[1441]="src/__maker_sdk/math.ts:1173:5",[1442]="src/__maker_sdk/math.ts:1174:22",[1443]="src/__maker_sdk/math.ts:1174:43",[1444]="src/__maker_sdk/math.ts:1174:85",[1446]="src/__maker_sdk/math.ts:1172:3",[1447]="src/__maker_sdk/math.ts:1180:3",[1448]="src/__maker_sdk/math.ts:1181:22",[1449]="src/__maker_sdk/math.ts:1182:5",[1450]="src/__maker_sdk/math.ts:1180:3",[1451]="src/__maker_sdk/math.ts:1186:3",[1452]="src/__maker_sdk/math.ts:1187:22",[1453]="src/__maker_sdk/math.ts:1188:5",[1454]="src/__maker_sdk/math.ts:1186:3",[1455]="src/__maker_sdk/math.ts:1192:3",[1456]="src/__maker_sdk/math.ts:1193:22",[1457]="src/__maker_sdk/math.ts:1194:5",[1458]="src/__maker_sdk/math.ts:1192:3",[1459]="src/__maker_sdk/math.ts:1198:3",[1460]="src/__maker_sdk/math.ts:1199:5",[1461]="src/__maker_sdk/math.ts:1200:22",[1462]="src/__maker_sdk/math.ts:1200:47",[1463]="src/__maker_sdk/math.ts:1200:93",[1465]="src/__maker_sdk/math.ts:1198:3",[1466]="src/__maker_sdk/math.ts:1206:3",[1467]="src/__maker_sdk/math.ts:1207:5",[1468]="src/__maker_sdk/math.ts:1208:22",[1469]="src/__maker_sdk/math.ts:1208:47",[1470]="src/__maker_sdk/math.ts:1208:93",[1472]="src/__maker_sdk/math.ts:1206:3",[1473]="src/__maker_sdk/math.ts:1214:3",[1474]="src/__maker_sdk/math.ts:1215:5",[1475]="src/__maker_sdk/math.ts:1215:27",[1476]="src/__maker_sdk/math.ts:1215:49",[1477]="src/__maker_sdk/math.ts:1215:92",[1479]="src/__maker_sdk/math.ts:1214:3",[1480]="src/__maker_sdk/math.ts:1219:3",[1481]="src/__maker_sdk/math.ts:1220:5",[1482]="src/__maker_sdk/math.ts:1220:27",[1483]="src/__maker_sdk/math.ts:1220:50",[1484]="src/__maker_sdk/math.ts:1220:94",[1486]="src/__maker_sdk/math.ts:1219:3",[1487]="src/__maker_sdk/math.ts:1224:3",[1488]="src/__maker_sdk/math.ts:1225:5",[1489]="src/__maker_sdk/math.ts:1225:27",[1490]="src/__maker_sdk/math.ts:1225:47",[1491]="src/__maker_sdk/math.ts:1225:88",[1493]="src/__maker_sdk/math.ts:1224:3",[1494]="src/__maker_sdk/math.ts:1229:3",[1495]="src/__maker_sdk/math.ts:1230:5",[1496]="src/__maker_sdk/math.ts:1230:27",[1497]="src/__maker_sdk/math.ts:1230:49",[1498]="src/__maker_sdk/math.ts:1230:92",[1500]="src/__maker_sdk/math.ts:1229:3",[1501]="src/__maker_sdk/math.ts:1234:3",[1502]="src/__maker_sdk/math.ts:1235:5",[1503]="src/__maker_sdk/math.ts:1235:27",[1504]="src/__maker_sdk/math.ts:1235:46",[1505]="src/__maker_sdk/math.ts:1235:87",[1507]="src/__maker_sdk/math.ts:1234:3",[1508]="src/__maker_sdk/math.ts:1239:3",[1509]="src/__maker_sdk/math.ts:1240:5",[1510]="src/__maker_sdk/math.ts:1241:7",[1511]="src/__maker_sdk/math.ts:1242:7",[1512]="src/__maker_sdk/math.ts:1243:7",[1514]="src/__maker_sdk/math.ts:1239:3",[1515]="src/__maker_sdk/math.ts:1246:3",[1516]="src/__maker_sdk/math.ts:1247:5",[1517]="src/__maker_sdk/math.ts:1248:7",[1518]="src/__maker_sdk/math.ts:1249:7",[1519]="src/__maker_sdk/math.ts:1250:7",[1521]="src/__maker_sdk/math.ts:1246:3",[1522]="src/__maker_sdk/math.ts:1253:3",[1523]="src/__maker_sdk/math.ts:1254:5",[1524]="src/__maker_sdk/math.ts:1254:27",[1525]="src/__maker_sdk/math.ts:1254:48",[1526]="src/__maker_sdk/math.ts:1254:91",[1528]="src/__maker_sdk/math.ts:1253:3",[1529]="src/__maker_sdk/math.ts:1258:3",[1530]="src/__maker_sdk/math.ts:1259:5",[1531]="src/__maker_sdk/math.ts:1259:27",[1532]="src/__maker_sdk/math.ts:1259:52",[1533]="src/__maker_sdk/math.ts:1259:99",[1535]="src/__maker_sdk/math.ts:1258:3",[1536]="src/__maker_sdk/math.ts:1263:3",[1537]="src/__maker_sdk/math.ts:1264:5",[1538]="src/__maker_sdk/math.ts:1264:27",[1539]="src/__maker_sdk/math.ts:1264:49",[1540]="src/__maker_sdk/math.ts:1264:93",[1542]="src/__maker_sdk/math.ts:1263:3",[1543]="src/__maker_sdk/math.ts:1268:3",[1544]="src/__maker_sdk/math.ts:1269:5",[1545]="src/__maker_sdk/math.ts:1269:27",[1546]="src/__maker_sdk/math.ts:1269:49",[1547]="src/__maker_sdk/math.ts:1269:93",[1549]="src/__maker_sdk/math.ts:1268:3",[1550]="src/__maker_sdk/math.ts:1273:3",[1551]="src/__maker_sdk/math.ts:1274:5",[1552]="src/__maker_sdk/math.ts:1274:27",[1553]="src/__maker_sdk/math.ts:1274:48",[1554]="src/__maker_sdk/math.ts:1274:91",[1556]="src/__maker_sdk/math.ts:1273:3",[1557]="src/__maker_sdk/math.ts:1278:3",[1558]="src/__maker_sdk/math.ts:1279:22",[1559]="src/__maker_sdk/math.ts:1280:5",[1560]="src/__maker_sdk/math.ts:1278:3",[1561]="src/__maker_sdk/math.ts:1284:3",[1562]="src/__maker_sdk/math.ts:1285:22",[1563]="src/__maker_sdk/math.ts:1286:5",[1564]="src/__maker_sdk/math.ts:1284:3",[1565]="src/__maker_sdk/math.ts:1290:3",[1566]="src/__maker_sdk/math.ts:1291:5",[1567]="src/__maker_sdk/math.ts:1292:22",[1568]="src/__maker_sdk/math.ts:1292:55",[1569]="src/__maker_sdk/math.ts:1292:97",[1571]="src/__maker_sdk/math.ts:1290:3",[1572]="src/__maker_sdk/math.ts:1298:3",[1573]="src/__maker_sdk/math.ts:1299:5",[1574]="src/__maker_sdk/math.ts:1300:22",[1575]="src/__maker_sdk/math.ts:1300:41",[1576]="src/__maker_sdk/math.ts:1300:82",[1578]="src/__maker_sdk/math.ts:1298:3",[1579]="src/__maker_sdk/math.ts:1306:3",[1580]="src/__maker_sdk/math.ts:1307:5",[1581]="src/__maker_sdk/math.ts:1308:7",[1582]="src/__maker_sdk/math.ts:1309:7",[1583]="src/__maker_sdk/math.ts:1310:7",[1585]="src/__maker_sdk/math.ts:1306:3",[1586]="src/__maker_sdk/math.ts:1313:3",[1587]="src/__maker_sdk/math.ts:1314:5",[1588]="src/__maker_sdk/math.ts:1314:27",[1589]="src/__maker_sdk/math.ts:1314:51",[1590]="src/__maker_sdk/math.ts:1314:97",[1592]="src/__maker_sdk/math.ts:1313:3",[1594]="src/__maker_sdk/math.ts:1323:3",[1595]="src/__maker_sdk/math.ts:1324:8",[1597]="src/__maker_sdk/math.ts:1331:13",[1598]="src/__maker_sdk/math.ts:1332:12",[1601]="src/__maker_sdk/math.ts:1333:9",[1602]="src/__maker_sdk/math.ts:1334:26",[1603]="src/__maker_sdk/math.ts:1334:43",[1604]="src/__maker_sdk/math.ts:1334:83",[1608]="src/__maker_sdk/math.ts:1340:12",[1612]="src/__maker_sdk/math.ts:1341:22",[1613]="src/__maker_sdk/math.ts:1342:9",[1614]="src/__maker_sdk/math.ts:1343:26",[1615]="src/__maker_sdk/math.ts:1343:52",[1616]="src/__maker_sdk/math.ts:1343:92",[1620]="src/__maker_sdk/math.ts:1349:12",[1624]="src/__maker_sdk/math.ts:1350:26",[1625]="src/__maker_sdk/math.ts:1351:9",[1626]="src/__maker_sdk/math.ts:1352:26",[1627]="src/__maker_sdk/math.ts:1352:56",[1628]="src/__maker_sdk/math.ts:1352:96",[1632]="src/__maker_sdk/math.ts:1358:12",[1636]="src/__maker_sdk/math.ts:1359:30",[1637]="src/__maker_sdk/math.ts:1360:9",[1638]="src/__maker_sdk/math.ts:1361:26",[1639]="src/__maker_sdk/math.ts:1361:53",[1640]="src/__maker_sdk/math.ts:1361:93",[1644]="src/__maker_sdk/math.ts:1367:12",[1648]="src/__maker_sdk/math.ts:1368:34",[1649]="src/__maker_sdk/math.ts:1369:9",[1650]="src/__maker_sdk/math.ts:1370:26",[1651]="src/__maker_sdk/math.ts:1370:57",[1652]="src/__maker_sdk/math.ts:1370:97",[1657]="src/__maker_sdk/math.ts:1323:3",[1662]="src/__maker_sdk/math.ts:1060:5",[1671]="src/__maker_sdk/math.ts:1067:5",[1673]="src/__maker_sdk/math.ts:1069:16",[1674]="src/__maker_sdk/math.ts:1070:5",[1684]="src/__maker_sdk/math.ts:1073:5",[1686]="src/__maker_sdk/math.ts:1075:16",[1687]="src/__maker_sdk/math.ts:1076:5",[1697]="src/__maker_sdk/math.ts:1079:5",[1699]="src/__maker_sdk/math.ts:1081:16",[1700]="src/__maker_sdk/math.ts:1082:5",[1710]="src/__maker_sdk/math.ts:1085:5",[1712]="src/__maker_sdk/math.ts:1087:16",[1713]="src/__maker_sdk/math.ts:1088:5",[1722]="src/__maker_sdk/math.ts:1091:5",[1730]="src/__maker_sdk/math.ts:1094:5",[1738]="src/__maker_sdk/math.ts:1097:5",[1746]="src/__maker_sdk/math.ts:1100:5",[1754]="src/__maker_sdk/math.ts:1103:5",[1762]="src/__maker_sdk/math.ts:1106:5",[1770]="src/__maker_sdk/math.ts:1109:5",[1778]="src/__maker_sdk/math.ts:1112:5",[1786]="src/__maker_sdk/math.ts:1115:5",[1794]="src/__maker_sdk/math.ts:1118:5",[1802]="src/__maker_sdk/math.ts:1121:5",[1810]="src/__maker_sdk/math.ts:1124:5",[1818]="src/__maker_sdk/math.ts:1127:5",[1826]="src/__maker_sdk/math.ts:1130:5",[1834]="src/__maker_sdk/math.ts:1133:5",[1842]="src/__maker_sdk/math.ts:1136:5",[1850]="src/__maker_sdk/math.ts:1139:5",[1858]="src/__maker_sdk/math.ts:1142:5",[1866]="src/__maker_sdk/math.ts:1145:5",[1874]="src/__maker_sdk/math.ts:1148:5",[1882]="src/__maker_sdk/math.ts:1151:5",[1890]="src/__maker_sdk/math.ts:1154:5",[1898]="src/__maker_sdk/math.ts:1157:5",[1903]="src/__maker_sdk/math.ts:1385:1",[1904]="src/__maker_sdk/math.ts:1386:6",[1906]="src/__maker_sdk/math.ts:1393:11",[1907]="src/__maker_sdk/math.ts:1394:10",[1910]="src/__maker_sdk/math.ts:1395:7",[1911]="src/__maker_sdk/math.ts:1396:24",[1912]="src/__maker_sdk/math.ts:1396:37",[1913]="src/__maker_sdk/math.ts:1396:73",[1917]="src/__maker_sdk/math.ts:1402:10",[1921]="src/__maker_sdk/math.ts:1403:20",[1922]="src/__maker_sdk/math.ts:1404:7",[1923]="src/__maker_sdk/math.ts:1405:24",[1924]="src/__maker_sdk/math.ts:1405:46",[1925]="src/__maker_sdk/math.ts:1405:81",[1929]="src/__maker_sdk/math.ts:1411:10",[1933]="src/__maker_sdk/math.ts:1412:24",[1934]="src/__maker_sdk/math.ts:1413:7",[1935]="src/__maker_sdk/math.ts:1414:24",[1936]="src/__maker_sdk/math.ts:1414:50",[1937]="src/__maker_sdk/math.ts:1414:85",[1941]="src/__maker_sdk/math.ts:1420:10",[1945]="src/__maker_sdk/math.ts:1421:28",[1946]="src/__maker_sdk/math.ts:1422:7",[1947]="src/__maker_sdk/math.ts:1423:24",[1948]="src/__maker_sdk/math.ts:1423:47",[1949]="src/__maker_sdk/math.ts:1423:82",[1953]="src/__maker_sdk/math.ts:1429:10",[1957]="src/__maker_sdk/math.ts:1430:32",[1958]="src/__maker_sdk/math.ts:1431:7",[1959]="src/__maker_sdk/math.ts:1432:24",[1960]="src/__maker_sdk/math.ts:1432:51",[1961]="src/__maker_sdk/math.ts:1432:86",[1966]="src/__maker_sdk/math.ts:1385:1",[1970]="src/__maker_sdk/math.ts:1445:1",[1971]="src/__maker_sdk/math.ts:1445:14",[1972]="src/__maker_sdk/math.ts:1445:1",[1973]="src/__maker_sdk/math.ts:1447:3",[1974]="src/__maker_sdk/math.ts:1448:5",[1975]="src/__maker_sdk/math.ts:1447:3",[1977]="src/__maker_sdk/math.ts:1455:3",[1978]="src/__maker_sdk/math.ts:1456:5",[1979]="src/__maker_sdk/math.ts:1455:3",[1980]="src/__maker_sdk/math.ts:1515:3",[1981]="src/__maker_sdk/math.ts:1516:22",[1982]="src/__maker_sdk/math.ts:1517:5",[1983]="src/__maker_sdk/math.ts:1515:3",[1984]="src/__maker_sdk/math.ts:1521:3",[1985]="src/__maker_sdk/math.ts:1522:22",[1986]="src/__maker_sdk/math.ts:1523:5",[1987]="src/__maker_sdk/math.ts:1521:3",[1988]="src/__maker_sdk/math.ts:1527:3",[1989]="src/__maker_sdk/math.ts:1528:22",[1990]="src/__maker_sdk/math.ts:1529:5",[1991]="src/__maker_sdk/math.ts:1527:3",[1992]="src/__maker_sdk/math.ts:1533:3",[1993]="src/__maker_sdk/math.ts:1534:22",[1994]="src/__maker_sdk/math.ts:1535:5",[1995]="src/__maker_sdk/math.ts:1533:3",[1996]="src/__maker_sdk/math.ts:1537:3",[1997]="src/__maker_sdk/math.ts:1538:22",[1998]="src/__maker_sdk/math.ts:1539:5",[1999]="src/__maker_sdk/math.ts:1537:3",[2000]="src/__maker_sdk/math.ts:1543:3",[2001]="src/__maker_sdk/math.ts:1544:22",[2002]="src/__maker_sdk/math.ts:1545:5",[2003]="src/__maker_sdk/math.ts:1543:3",[2004]="src/__maker_sdk/math.ts:1547:3",[2005]="src/__maker_sdk/math.ts:1548:5",[2006]="src/__maker_sdk/math.ts:1550:9",[2007]="src/__maker_sdk/math.ts:1551:9",[2008]="src/__maker_sdk/math.ts:1552:9",[2010]="src/__maker_sdk/math.ts:1547:3",[2011]="src/__maker_sdk/math.ts:1556:3",[2012]="src/__maker_sdk/math.ts:1557:5",[2013]="src/__maker_sdk/math.ts:1558:22",[2014]="src/__maker_sdk/math.ts:1558:45",[2015]="src/__maker_sdk/math.ts:1558:99",[2017]="src/__maker_sdk/math.ts:1556:3",[2018]="src/__maker_sdk/math.ts:1564:3",[2019]="src/__maker_sdk/math.ts:1565:5",[2020]="src/__maker_sdk/math.ts:1566:7",[2021]="src/__maker_sdk/math.ts:1567:7",[2022]="src/__maker_sdk/math.ts:1568:7",[2024]="src/__maker_sdk/math.ts:1564:3",[2025]="src/__maker_sdk/math.ts:1571:3",[2026]="src/__maker_sdk/math.ts:1572:5",[2027]="src/__maker_sdk/math.ts:1573:7",[2028]="src/__maker_sdk/math.ts:1574:7",[2029]="src/__maker_sdk/math.ts:1575:7",[2031]="src/__maker_sdk/math.ts:1571:3",[2032]="src/__maker_sdk/math.ts:1578:3",[2033]="src/__maker_sdk/math.ts:1579:5",[2034]="src/__maker_sdk/math.ts:1580:7",[2035]="src/__maker_sdk/math.ts:1581:7",[2036]="src/__maker_sdk/math.ts:1582:7",[2038]="src/__maker_sdk/math.ts:1578:3",[2039]="src/__maker_sdk/math.ts:1585:3",[2040]="src/__maker_sdk/math.ts:1586:5",[2041]="src/__maker_sdk/math.ts:1587:7",[2042]="src/__maker_sdk/math.ts:1588:7",[2043]="src/__maker_sdk/math.ts:1589:7",[2045]="src/__maker_sdk/math.ts:1585:3",[2046]="src/__maker_sdk/math.ts:1592:3",[2047]="src/__maker_sdk/math.ts:1593:5",[2048]="src/__maker_sdk/math.ts:1595:9",[2049]="src/__maker_sdk/math.ts:1596:9",[2050]="src/__maker_sdk/math.ts:1597:9",[2052]="src/__maker_sdk/math.ts:1592:3",[2053]="src/__maker_sdk/math.ts:1601:3",[2054]="src/__maker_sdk/math.ts:1602:5",[2055]="src/__maker_sdk/math.ts:1604:9",[2056]="src/__maker_sdk/math.ts:1605:9",[2057]="src/__maker_sdk/math.ts:1606:9",[2059]="src/__maker_sdk/math.ts:1601:3",[2060]="src/__maker_sdk/math.ts:1610:3",[2061]="src/__maker_sdk/math.ts:1611:5",[2062]="src/__maker_sdk/math.ts:1612:7",[2063]="src/__maker_sdk/math.ts:1613:7",[2064]="src/__maker_sdk/math.ts:1614:7",[2066]="src/__maker_sdk/math.ts:1610:3",[2067]="src/__maker_sdk/math.ts:1617:3",[2068]="src/__maker_sdk/math.ts:1618:5",[2069]="src/__maker_sdk/math.ts:1619:7",[2070]="src/__maker_sdk/math.ts:1620:7",[2071]="src/__maker_sdk/math.ts:1621:7",[2073]="src/__maker_sdk/math.ts:1617:3",[2074]="src/__maker_sdk/math.ts:1624:3",[2075]="src/__maker_sdk/math.ts:1625:5",[2076]="src/__maker_sdk/math.ts:1626:7",[2077]="src/__maker_sdk/math.ts:1627:7",[2078]="src/__maker_sdk/math.ts:1628:7",[2080]="src/__maker_sdk/math.ts:1624:3",[2081]="src/__maker_sdk/math.ts:1631:3",[2082]="src/__maker_sdk/math.ts:1632:5",[2083]="src/__maker_sdk/math.ts:1633:22",[2084]="src/__maker_sdk/math.ts:1633:42",[2085]="src/__maker_sdk/math.ts:1633:94",[2087]="src/__maker_sdk/math.ts:1631:3",[2088]="src/__maker_sdk/math.ts:1639:3",[2089]="src/__maker_sdk/math.ts:1640:5",[2090]="src/__maker_sdk/math.ts:1641:7",[2091]="src/__maker_sdk/math.ts:1642:7",[2092]="src/__maker_sdk/math.ts:1643:7",[2094]="src/__maker_sdk/math.ts:1639:3",[2095]="src/__maker_sdk/math.ts:1646:3",[2096]="src/__maker_sdk/math.ts:1647:5",[2097]="src/__maker_sdk/math.ts:1649:9",[2098]="src/__maker_sdk/math.ts:1650:9",[2099]="src/__maker_sdk/math.ts:1651:9",[2101]="src/__maker_sdk/math.ts:1646:3",[2102]="src/__maker_sdk/math.ts:1655:3",[2103]="src/__maker_sdk/math.ts:1656:5",[2104]="src/__maker_sdk/math.ts:1658:9",[2105]="src/__maker_sdk/math.ts:1659:9",[2106]="src/__maker_sdk/math.ts:1660:9",[2108]="src/__maker_sdk/math.ts:1655:3",[2109]="src/__maker_sdk/math.ts:1664:3",[2110]="src/__maker_sdk/math.ts:1665:5",[2111]="src/__maker_sdk/math.ts:1667:9",[2112]="src/__maker_sdk/math.ts:1668:9",[2113]="src/__maker_sdk/math.ts:1669:9",[2115]="src/__maker_sdk/math.ts:1664:3",[2116]="src/__maker_sdk/math.ts:1673:3",[2117]="src/__maker_sdk/math.ts:1674:5",[2118]="src/__maker_sdk/math.ts:1675:7",[2119]="src/__maker_sdk/math.ts:1676:7",[2120]="src/__maker_sdk/math.ts:1677:7",[2122]="src/__maker_sdk/math.ts:1673:3",[2124]="src/__maker_sdk/math.ts:1689:3",[2125]="src/__maker_sdk/math.ts:1690:8",[2127]="src/__maker_sdk/math.ts:1701:13",[2128]="src/__maker_sdk/math.ts:1702:12",[2131]="src/__maker_sdk/math.ts:1703:9",[2132]="src/__maker_sdk/math.ts:1704:26",[2133]="src/__maker_sdk/math.ts:1704:48",[2134]="src/__maker_sdk/math.ts:1704:98",[2138]="src/__maker_sdk/math.ts:1710:12",[2142]="src/__maker_sdk/math.ts:1711:22",[2143]="src/__maker_sdk/math.ts:1712:13",[2144]="src/__maker_sdk/math.ts:1713:11",[2145]="src/__maker_sdk/math.ts:1715:15",[2146]="src/__maker_sdk/math.ts:1716:15",[2147]="src/__maker_sdk/math.ts:1717:15",[2150]="src/__maker_sdk/math.ts:1720:13",[2151]="src/__maker_sdk/math.ts:1721:11",[2152]="src/__maker_sdk/math.ts:1723:15",[2153]="src/__maker_sdk/math.ts:1724:15",[2154]="src/__maker_sdk/math.ts:1725:15",[2157]="src/__maker_sdk/math.ts:1728:9",[2158]="src/__maker_sdk/math.ts:1730:13",[2159]="src/__maker_sdk/math.ts:1731:13",[2160]="src/__maker_sdk/math.ts:1732:13",[2164]="src/__maker_sdk/math.ts:1736:12",[2168]="src/__maker_sdk/math.ts:1737:26",[2169]="src/__maker_sdk/math.ts:1738:13",[2170]="src/__maker_sdk/math.ts:1739:11",[2171]="src/__maker_sdk/math.ts:1741:15",[2172]="src/__maker_sdk/math.ts:1742:15",[2173]="src/__maker_sdk/math.ts:1743:15",[2176]="src/__maker_sdk/math.ts:1746:9",[2177]="src/__maker_sdk/math.ts:1748:13",[2178]="src/__maker_sdk/math.ts:1749:13",[2179]="src/__maker_sdk/math.ts:1750:13",[2183]="src/__maker_sdk/math.ts:1754:12",[2188]="src/__maker_sdk/math.ts:1755:9",[2189]="src/__maker_sdk/math.ts:1759:11",[2190]="src/__maker_sdk/math.ts:1755:9",[2191]="src/__maker_sdk/math.ts:1761:13",[2192]="src/__maker_sdk/math.ts:1762:32",[2193]="src/__maker_sdk/math.ts:1763:11",[2194]="src/__maker_sdk/math.ts:1765:15",[2195]="src/__maker_sdk/math.ts:1766:15",[2196]="src/__maker_sdk/math.ts:1767:15",[2199]="src/__maker_sdk/math.ts:1771:30",[2200]="src/__maker_sdk/math.ts:1772:9",[2201]="src/__maker_sdk/math.ts:1774:13",[2202]="src/__maker_sdk/math.ts:1775:13",[2203]="src/__maker_sdk/math.ts:1776:13",[2207]="src/__maker_sdk/math.ts:1780:12",[2211]="src/__maker_sdk/math.ts:1781:34",[2212]="src/__maker_sdk/math.ts:1782:9",[2213]="src/__maker_sdk/math.ts:1784:13",[2214]="src/__maker_sdk/math.ts:1785:13",[2215]="src/__maker_sdk/math.ts:1786:13",[2220]="src/__maker_sdk/math.ts:1689:3",[2221]="src/__maker_sdk/math.ts:1794:3",[2222]="src/__maker_sdk/math.ts:1794:50",[2224]="src/__maker_sdk/math.ts:1795:13",[2225]="src/__maker_sdk/math.ts:1796:12",[2228]="src/__maker_sdk/math.ts:1797:9",[2229]="src/__maker_sdk/math.ts:1798:11",[2230]="src/__maker_sdk/math.ts:1799:11",[2231]="src/__maker_sdk/math.ts:1800:11",[2235]="src/__maker_sdk/math.ts:1803:12",[2239]="src/__maker_sdk/math.ts:1804:22",[2240]="src/__maker_sdk/math.ts:1805:9",[2241]="src/__maker_sdk/math.ts:1806:11",[2242]="src/__maker_sdk/math.ts:1807:11",[2243]="src/__maker_sdk/math.ts:1808:11",[2248]="src/__maker_sdk/math.ts:1794:3",[2253]="src/__maker_sdk/math.ts:1452:5",[2262]="src/__maker_sdk/math.ts:1459:5",[2264]="src/__maker_sdk/math.ts:1461:16",[2265]="src/__maker_sdk/math.ts:1462:5",[2275]="src/__maker_sdk/math.ts:1465:5",[2277]="src/__maker_sdk/math.ts:1467:16",[2278]="src/__maker_sdk/math.ts:1468:5",[2288]="src/__maker_sdk/math.ts:1471:5",[2290]="src/__maker_sdk/math.ts:1473:16",[2291]="src/__maker_sdk/math.ts:1474:5",[2301]="src/__maker_sdk/math.ts:1477:5",[2303]="src/__maker_sdk/math.ts:1479:16",[2304]="src/__maker_sdk/math.ts:1480:5",[2313]="src/__maker_sdk/math.ts:1483:5",[2321]="src/__maker_sdk/math.ts:1486:5",[2329]="src/__maker_sdk/math.ts:1489:5",[2337]="src/__maker_sdk/math.ts:1492:5",[2345]="src/__maker_sdk/math.ts:1495:5",[2353]="src/__maker_sdk/math.ts:1498:5",[2361]="src/__maker_sdk/math.ts:1501:5",[2369]="src/__maker_sdk/math.ts:1504:5",[2377]="src/__maker_sdk/math.ts:1507:5",[2385]="src/__maker_sdk/math.ts:1510:5",[2393]="src/__maker_sdk/math.ts:1513:5",[2398]="src/__maker_sdk/math.ts:1824:1",[2399]="src/__maker_sdk/math.ts:1825:6",[2401]="src/__maker_sdk/math.ts:1836:11",[2402]="src/__maker_sdk/math.ts:1837:10",[2405]="src/__maker_sdk/math.ts:1838:7",[2406]="src/__maker_sdk/math.ts:1839:24",[2407]="src/__maker_sdk/math.ts:1839:42",[2408]="src/__maker_sdk/math.ts:1839:88",[2412]="src/__maker_sdk/math.ts:1845:10",[2416]="src/__maker_sdk/math.ts:1846:20",[2417]="src/__maker_sdk/math.ts:1847:11",[2418]="src/__maker_sdk/math.ts:1848:9",[2419]="src/__maker_sdk/math.ts:1849:26",[2420]="src/__maker_sdk/math.ts:1849:53",[2421]="src/__maker_sdk/math.ts:1849:98",[2424]="src/__maker_sdk/math.ts:1854:11",[2425]="src/__maker_sdk/math.ts:1855:9",[2426]="src/__maker_sdk/math.ts:1856:26",[2427]="src/__maker_sdk/math.ts:1856:46",[2428]="src/__maker_sdk/math.ts:1856:91",[2431]="src/__maker_sdk/math.ts:1861:7",[2432]="src/__maker_sdk/math.ts:1862:24",[2433]="src/__maker_sdk/math.ts:1862:51",[2434]="src/__maker_sdk/math.ts:1862:97",[2438]="src/__maker_sdk/math.ts:1868:10",[2442]="src/__maker_sdk/math.ts:1869:24",[2443]="src/__maker_sdk/math.ts:1870:11",[2444]="src/__maker_sdk/math.ts:1871:9",[2445]="src/__maker_sdk/math.ts:1873:13",[2446]="src/__maker_sdk/math.ts:1874:13",[2447]="src/__maker_sdk/math.ts:1875:13",[2450]="src/__maker_sdk/math.ts:1878:7",[2451]="src/__maker_sdk/math.ts:1880:11",[2452]="src/__maker_sdk/math.ts:1881:11",[2453]="src/__maker_sdk/math.ts:1882:11",[2457]="src/__maker_sdk/math.ts:1886:10",[2462]="src/__maker_sdk/math.ts:1887:7",[2463]="src/__maker_sdk/math.ts:1891:9",[2464]="src/__maker_sdk/math.ts:1887:7",[2465]="src/__maker_sdk/math.ts:1893:11",[2466]="src/__maker_sdk/math.ts:1894:30",[2467]="src/__maker_sdk/math.ts:1895:9",[2468]="src/__maker_sdk/math.ts:1896:26",[2469]="src/__maker_sdk/math.ts:1896:54",[2470]="src/__maker_sdk/math.ts:1896:100",[2473]="src/__maker_sdk/math.ts:1902:28",[2474]="src/__maker_sdk/math.ts:1903:7",[2475]="src/__maker_sdk/math.ts:1905:11",[2476]="src/__maker_sdk/math.ts:1906:11",[2477]="src/__maker_sdk/math.ts:1907:11",[2481]="src/__maker_sdk/math.ts:1911:10",[2485]="src/__maker_sdk/math.ts:1912:32",[2486]="src/__maker_sdk/math.ts:1913:7",[2487]="src/__maker_sdk/math.ts:1915:11",[2488]="src/__maker_sdk/math.ts:1916:11",[2489]="src/__maker_sdk/math.ts:1917:11",[2494]="src/__maker_sdk/math.ts:1824:1",[2498]="src/__maker_sdk/math.ts:1928:1",[2499]="src/__maker_sdk/math.ts:1928:14",[2500]="src/__maker_sdk/math.ts:1928:1",[2501]="src/__maker_sdk/math.ts:1930:3",[2502]="src/__maker_sdk/math.ts:1931:5",[2503]="src/__maker_sdk/math.ts:1930:3",[2505]="src/__maker_sdk/math.ts:1938:3",[2506]="src/__maker_sdk/math.ts:1939:5",[2507]="src/__maker_sdk/math.ts:1938:3",[2508]="src/__maker_sdk/math.ts:1959:3",[2509]="src/__maker_sdk/math.ts:1960:22",[2510]="src/__maker_sdk/math.ts:1961:5",[2511]="src/__maker_sdk/math.ts:1959:3",[2512]="src/__maker_sdk/math.ts:1963:3",[2513]="src/__maker_sdk/math.ts:1964:5",[2514]="src/__maker_sdk/math.ts:1965:22",[2515]="src/__maker_sdk/math.ts:1965:43",[2516]="src/__maker_sdk/math.ts:1965:89",[2518]="src/__maker_sdk/math.ts:1963:3",[2519]="src/__maker_sdk/math.ts:1971:3",[2520]="src/__maker_sdk/math.ts:1972:5",[2521]="src/__maker_sdk/math.ts:1973:22",[2522]="src/__maker_sdk/math.ts:1973:47",[2523]="src/__maker_sdk/math.ts:1973:97",[2525]="src/__maker_sdk/math.ts:1971:3",[2526]="src/__maker_sdk/math.ts:1979:3",[2527]="src/__maker_sdk/math.ts:1980:5",[2528]="src/__maker_sdk/math.ts:1982:9",[2529]="src/__maker_sdk/math.ts:1983:9",[2530]="src/__maker_sdk/math.ts:1984:9",[2532]="src/__maker_sdk/math.ts:1979:3",[2533]="src/__maker_sdk/math.ts:1988:3",[2534]="src/__maker_sdk/math.ts:1989:5",[2535]="src/__maker_sdk/math.ts:1990:7",[2536]="src/__maker_sdk/math.ts:1991:7",[2537]="src/__maker_sdk/math.ts:1992:7",[2539]="src/__maker_sdk/math.ts:1988:3",[2540]="src/__maker_sdk/math.ts:1995:3",[2541]="src/__maker_sdk/math.ts:1996:5",[2542]="src/__maker_sdk/math.ts:1997:22",[2543]="src/__maker_sdk/math.ts:1997:45",[2544]="src/__maker_sdk/math.ts:1997:93",[2546]="src/__maker_sdk/math.ts:1995:3",[2547]="src/__maker_sdk/math.ts:2003:3",[2548]="src/__maker_sdk/math.ts:2004:5",[2549]="src/__maker_sdk/math.ts:2004:27",[2550]="src/__maker_sdk/math.ts:2004:51",[2551]="src/__maker_sdk/math.ts:2004:100",[2553]="src/__maker_sdk/math.ts:2003:3",[2555]="src/__maker_sdk/math.ts:2023:3",[2556]="src/__maker_sdk/math.ts:2024:8",[2558]="src/__maker_sdk/math.ts:2039:13",[2559]="src/__maker_sdk/math.ts:2040:12",[2562]="src/__maker_sdk/math.ts:2041:9",[2563]="src/__maker_sdk/math.ts:2042:26",[2564]="src/__maker_sdk/math.ts:2042:45",[2565]="src/__maker_sdk/math.ts:2042:89",[2569]="src/__maker_sdk/math.ts:2048:12",[2573]="src/__maker_sdk/math.ts:2049:22",[2574]="src/__maker_sdk/math.ts:2050:9",[2575]="src/__maker_sdk/math.ts:2051:26",[2576]="src/__maker_sdk/math.ts:2051:54",[2577]="src/__maker_sdk/math.ts:2051:98",[2581]="src/__maker_sdk/math.ts:2057:12",[2585]="src/__maker_sdk/math.ts:2058:54",[2586]="src/__maker_sdk/math.ts:2059:9",[2587]="src/__maker_sdk/math.ts:2061:13",[2588]="src/__maker_sdk/math.ts:2061:29",[2589]="src/__maker_sdk/math.ts:2061:33",[2590]="src/__maker_sdk/math.ts:2061:37",[2591]="src/__maker_sdk/math.ts:2061:41",[2592]="src/__maker_sdk/math.ts:2061:45",[2593]="src/__maker_sdk/math.ts:2061:49",[2594]="src/__maker_sdk/math.ts:2061:53",[2595]="src/__maker_sdk/math.ts:2061:57",[2596]="src/__maker_sdk/math.ts:2061:61",[2598]="src/__maker_sdk/math.ts:2062:13",[2599]="src/__maker_sdk/math.ts:2063:13",[2604]="src/__maker_sdk/math.ts:2023:3",[2605]="src/__maker_sdk/math.ts:2069:3",[2606]="src/__maker_sdk/math.ts:2070:22",[2607]="src/__maker_sdk/math.ts:2071:5",[2608]="src/__maker_sdk/math.ts:2069:3",[2613]="src/__maker_sdk/math.ts:1935:5",[2621]="src/__maker_sdk/math.ts:1942:5",[2629]="src/__maker_sdk/math.ts:1945:5",[2637]="src/__maker_sdk/math.ts:1948:5",[2645]="src/__maker_sdk/math.ts:1951:5",[2653]="src/__maker_sdk/math.ts:1954:5",[2661]="src/__maker_sdk/math.ts:1957:5",[2666]="src/__maker_sdk/math.ts:2092:1",[2667]="src/__maker_sdk/math.ts:2093:6",[2669]="src/__maker_sdk/math.ts:2108:11",[2670]="src/__maker_sdk/math.ts:2109:10",[2673]="src/__maker_sdk/math.ts:2110:7",[2674]="src/__maker_sdk/math.ts:2111:24",[2675]="src/__maker_sdk/math.ts:2111:39",[2676]="src/__maker_sdk/math.ts:2111:78",[2680]="src/__maker_sdk/math.ts:2117:10",[2684]="src/__maker_sdk/math.ts:2118:20",[2685]="src/__maker_sdk/math.ts:2119:7",[2686]="src/__maker_sdk/math.ts:2120:24",[2687]="src/__maker_sdk/math.ts:2120:48",[2688]="src/__maker_sdk/math.ts:2120:87",[2692]="src/__maker_sdk/math.ts:2126:10",[2696]="src/__maker_sdk/math.ts:2127:52",[2697]="src/__maker_sdk/math.ts:2128:7",[2698]="src/__maker_sdk/math.ts:2130:11",[2699]="src/__maker_sdk/math.ts:2130:23",[2700]="src/__maker_sdk/math.ts:2130:27",[2701]="src/__maker_sdk/math.ts:2130:31",[2702]="src/__maker_sdk/math.ts:2130:35",[2703]="src/__maker_sdk/math.ts:2130:39",[2704]="src/__maker_sdk/math.ts:2130:43",[2705]="src/__maker_sdk/math.ts:2130:47",[2706]="src/__maker_sdk/math.ts:2130:51",[2707]="src/__maker_sdk/math.ts:2130:55",[2709]="src/__maker_sdk/math.ts:2131:11",[2710]="src/__maker_sdk/math.ts:2132:11",[2715]="src/__maker_sdk/math.ts:2092:1",[2719]="src/__maker_sdk/math.ts:2143:1",[2720]="src/__maker_sdk/math.ts:2143:14",[2721]="src/__maker_sdk/math.ts:2143:1",[2722]="src/__maker_sdk/math.ts:2145:3",[2723]="src/__maker_sdk/math.ts:2146:5",[2724]="src/__maker_sdk/math.ts:2145:3",[2726]="src/__maker_sdk/math.ts:2153:3",[2727]="src/__maker_sdk/math.ts:2154:5",[2728]="src/__maker_sdk/math.ts:2153:3",[2729]="src/__maker_sdk/math.ts:2201:3",[2730]="src/__maker_sdk/math.ts:2202:22",[2731]="src/__maker_sdk/math.ts:2203:5",[2732]="src/__maker_sdk/math.ts:2201:3",[2733]="src/__maker_sdk/math.ts:2205:3",[2734]="src/__maker_sdk/math.ts:2206:5",[2735]="src/__maker_sdk/math.ts:2207:22",[2736]="src/__maker_sdk/math.ts:2207:43",[2737]="src/__maker_sdk/math.ts:2207:89",[2739]="src/__maker_sdk/math.ts:2205:3",[2740]="src/__maker_sdk/math.ts:2213:3",[2741]="src/__maker_sdk/math.ts:2214:5",[2742]="src/__maker_sdk/math.ts:2215:22",[2743]="src/__maker_sdk/math.ts:2215:47",[2744]="src/__maker_sdk/math.ts:2215:97",[2746]="src/__maker_sdk/math.ts:2213:3",[2747]="src/__maker_sdk/math.ts:2221:3",[2748]="src/__maker_sdk/math.ts:2222:5",[2749]="src/__maker_sdk/math.ts:2224:9",[2750]="src/__maker_sdk/math.ts:2225:9",[2751]="src/__maker_sdk/math.ts:2226:9",[2753]="src/__maker_sdk/math.ts:2221:3",[2754]="src/__maker_sdk/math.ts:2230:3",[2755]="src/__maker_sdk/math.ts:2231:5",[2756]="src/__maker_sdk/math.ts:2232:7",[2757]="src/__maker_sdk/math.ts:2233:7",[2758]="src/__maker_sdk/math.ts:2234:7",[2760]="src/__maker_sdk/math.ts:2230:3",[2761]="src/__maker_sdk/math.ts:2237:3",[2762]="src/__maker_sdk/math.ts:2238:5",[2763]="src/__maker_sdk/math.ts:2239:22",[2764]="src/__maker_sdk/math.ts:2239:45",[2765]="src/__maker_sdk/math.ts:2239:93",[2767]="src/__maker_sdk/math.ts:2237:3",[2768]="src/__maker_sdk/math.ts:2245:3",[2769]="src/__maker_sdk/math.ts:2246:5",[2770]="src/__maker_sdk/math.ts:2246:27",[2771]="src/__maker_sdk/math.ts:2246:51",[2772]="src/__maker_sdk/math.ts:2246:100",[2774]="src/__maker_sdk/math.ts:2245:3",[2776]="src/__maker_sdk/math.ts:2265:3",[2777]="src/__maker_sdk/math.ts:2266:8",[2779]="src/__maker_sdk/math.ts:2281:13",[2780]="src/__maker_sdk/math.ts:2282:12",[2783]="src/__maker_sdk/math.ts:2283:9",[2784]="src/__maker_sdk/math.ts:2284:26",[2785]="src/__maker_sdk/math.ts:2284:45",[2786]="src/__maker_sdk/math.ts:2284:89",[2790]="src/__maker_sdk/math.ts:2290:12",[2794]="src/__maker_sdk/math.ts:2291:22",[2795]="src/__maker_sdk/math.ts:2292:9",[2796]="src/__maker_sdk/math.ts:2293:26",[2797]="src/__maker_sdk/math.ts:2293:54",[2798]="src/__maker_sdk/math.ts:2293:98",[2802]="src/__maker_sdk/math.ts:2299:12",[2806]="src/__maker_sdk/math.ts:2300:54",[2807]="src/__maker_sdk/math.ts:2301:9",[2808]="src/__maker_sdk/math.ts:2303:13",[2809]="src/__maker_sdk/math.ts:2303:29",[2810]="src/__maker_sdk/math.ts:2303:33",[2811]="src/__maker_sdk/math.ts:2303:37",[2812]="src/__maker_sdk/math.ts:2303:41",[2813]="src/__maker_sdk/math.ts:2303:45",[2814]="src/__maker_sdk/math.ts:2303:49",[2815]="src/__maker_sdk/math.ts:2303:53",[2816]="src/__maker_sdk/math.ts:2303:57",[2817]="src/__maker_sdk/math.ts:2303:61",[2819]="src/__maker_sdk/math.ts:2304:13",[2820]="src/__maker_sdk/math.ts:2305:13",[2825]="src/__maker_sdk/math.ts:2265:3",[2826]="src/__maker_sdk/math.ts:2311:3",[2827]="src/__maker_sdk/math.ts:2312:22",[2828]="src/__maker_sdk/math.ts:2313:5",[2829]="src/__maker_sdk/math.ts:2311:3",[2834]="src/__maker_sdk/math.ts:2150:5",[2842]="src/__maker_sdk/math.ts:2157:5",[2850]="src/__maker_sdk/math.ts:2160:5",[2858]="src/__maker_sdk/math.ts:2163:5",[2866]="src/__maker_sdk/math.ts:2166:5",[2874]="src/__maker_sdk/math.ts:2169:5",[2882]="src/__maker_sdk/math.ts:2172:5",[2890]="src/__maker_sdk/math.ts:2175:5",[2898]="src/__maker_sdk/math.ts:2178:5",[2906]="src/__maker_sdk/math.ts:2181:5",[2915]="src/__maker_sdk/math.ts:2184:5",[2917]="src/__maker_sdk/math.ts:2186:20",[2918]="src/__maker_sdk/math.ts:2187:5",[2927]="src/__maker_sdk/math.ts:2190:5",[2935]="src/__maker_sdk/math.ts:2193:5",[2943]="src/__maker_sdk/math.ts:2196:5",[2951]="src/__maker_sdk/math.ts:2199:5",[2956]="src/__maker_sdk/math.ts:2334:1",[2957]="src/__maker_sdk/math.ts:2335:6",[2959]="src/__maker_sdk/math.ts:2350:11",[2960]="src/__maker_sdk/math.ts:2351:10",[2963]="src/__maker_sdk/math.ts:2352:7",[2964]="src/__maker_sdk/math.ts:2353:24",[2965]="src/__maker_sdk/math.ts:2353:39",[2966]="src/__maker_sdk/math.ts:2353:78",[2970]="src/__maker_sdk/math.ts:2359:10",[2974]="src/__maker_sdk/math.ts:2360:20",[2975]="src/__maker_sdk/math.ts:2361:7",[2976]="src/__maker_sdk/math.ts:2362:24",[2977]="src/__maker_sdk/math.ts:2362:48",[2978]="src/__maker_sdk/math.ts:2362:87",[2982]="src/__maker_sdk/math.ts:2368:10",[2986]="src/__maker_sdk/math.ts:2369:52",[2987]="src/__maker_sdk/math.ts:2370:7",[2988]="src/__maker_sdk/math.ts:2372:11",[2989]="src/__maker_sdk/math.ts:2372:23",[2990]="src/__maker_sdk/math.ts:2372:27",[2991]="src/__maker_sdk/math.ts:2372:31",[2992]="src/__maker_sdk/math.ts:2372:35",[2993]="src/__maker_sdk/math.ts:2372:39",[2994]="src/__maker_sdk/math.ts:2372:43",[2995]="src/__maker_sdk/math.ts:2372:47",[2996]="src/__maker_sdk/math.ts:2372:51",[2997]="src/__maker_sdk/math.ts:2372:55",[2999]="src/__maker_sdk/math.ts:2373:11",[3000]="src/__maker_sdk/math.ts:2374:11",[3005]="src/__maker_sdk/math.ts:2334:1",[3009]="src/__maker_sdk/math.ts:2385:1",[3010]="src/__maker_sdk/math.ts:2385:14",[3011]="src/__maker_sdk/math.ts:2385:1",[3012]="src/__maker_sdk/math.ts:2387:3",[3013]="src/__maker_sdk/math.ts:2388:5",[3014]="src/__maker_sdk/math.ts:2387:3",[3016]="src/__maker_sdk/math.ts:2395:3",[3017]="src/__maker_sdk/math.ts:2396:5",[3018]="src/__maker_sdk/math.ts:2395:3",[3019]="src/__maker_sdk/math.ts:2458:3",[3020]="src/__maker_sdk/math.ts:2459:22",[3021]="src/__maker_sdk/math.ts:2460:5",[3022]="src/__maker_sdk/math.ts:2458:3",[3023]="src/__maker_sdk/math.ts:2464:3",[3024]="src/__maker_sdk/math.ts:2465:22",[3025]="src/__maker_sdk/math.ts:2466:5",[3026]="src/__maker_sdk/math.ts:2464:3",[3027]="src/__maker_sdk/math.ts:2468:3",[3028]="src/__maker_sdk/math.ts:2469:22",[3029]="src/__maker_sdk/math.ts:2470:5",[3030]="src/__maker_sdk/math.ts:2468:3",[3031]="src/__maker_sdk/math.ts:2472:3",[3032]="src/__maker_sdk/math.ts:2473:5",[3033]="src/__maker_sdk/math.ts:2475:9",[3034]="src/__maker_sdk/math.ts:2476:9",[3035]="src/__maker_sdk/math.ts:2477:9",[3037]="src/__maker_sdk/math.ts:2472:3",[3038]="src/__maker_sdk/math.ts:2481:3",[3039]="src/__maker_sdk/math.ts:2482:5",[3040]="src/__maker_sdk/math.ts:2484:9",[3041]="src/__maker_sdk/math.ts:2485:9",[3042]="src/__maker_sdk/math.ts:2486:9",[3044]="src/__maker_sdk/math.ts:2481:3",[3045]="src/__maker_sdk/math.ts:2490:3",[3046]="src/__maker_sdk/math.ts:2491:5",[3047]="src/__maker_sdk/math.ts:2493:9",[3048]="src/__maker_sdk/math.ts:2494:9",[3049]="src/__maker_sdk/math.ts:2495:9",[3051]="src/__maker_sdk/math.ts:2490:3",[3052]="src/__maker_sdk/math.ts:2499:3",[3053]="src/__maker_sdk/math.ts:2500:5",[3054]="src/__maker_sdk/math.ts:2502:9",[3055]="src/__maker_sdk/math.ts:2503:9",[3056]="src/__maker_sdk/math.ts:2504:9",[3058]="src/__maker_sdk/math.ts:2499:3",[3059]="src/__maker_sdk/math.ts:2508:3",[3060]="src/__maker_sdk/math.ts:2509:5",[3061]="src/__maker_sdk/math.ts:2510:22",[3062]="src/__maker_sdk/math.ts:2510:46",[3063]="src/__maker_sdk/math.ts:2510:99",[3065]="src/__maker_sdk/math.ts:2508:3",[3066]="src/__maker_sdk/math.ts:2516:3",[3067]="src/__maker_sdk/math.ts:2517:5",[3068]="src/__maker_sdk/math.ts:2518:22",[3069]="src/__maker_sdk/math.ts:2518:43",[3070]="src/__maker_sdk/math.ts:2518:93",[3072]="src/__maker_sdk/math.ts:2516:3",[3073]="src/__maker_sdk/math.ts:2524:3",[3074]="src/__maker_sdk/math.ts:2525:5",[3075]="src/__maker_sdk/math.ts:2526:7",[3076]="src/__maker_sdk/math.ts:2527:7",[3077]="src/__maker_sdk/math.ts:2528:7",[3079]="src/__maker_sdk/math.ts:2524:3",[3080]="src/__maker_sdk/math.ts:2531:3",[3081]="src/__maker_sdk/math.ts:2532:22",[3082]="src/__maker_sdk/math.ts:2533:5",[3083]="src/__maker_sdk/math.ts:2531:3",[3084]="src/__maker_sdk/math.ts:2535:3",[3085]="src/__maker_sdk/math.ts:2536:5",[3086]="src/__maker_sdk/math.ts:2537:22",[3087]="src/__maker_sdk/math.ts:2537:45",[3088]="src/__maker_sdk/math.ts:2537:98",[3090]="src/__maker_sdk/math.ts:2535:3",[3091]="src/__maker_sdk/math.ts:2543:3",[3092]="src/__maker_sdk/math.ts:2544:5",[3093]="src/__maker_sdk/math.ts:2545:7",[3094]="src/__maker_sdk/math.ts:2546:7",[3095]="src/__maker_sdk/math.ts:2547:7",[3097]="src/__maker_sdk/math.ts:2543:3",[3099]="src/__maker_sdk/math.ts:2574:3",[3100]="src/__maker_sdk/math.ts:2575:8",[3102]="src/__maker_sdk/math.ts:2597:13",[3103]="src/__maker_sdk/math.ts:2598:12",[3106]="src/__maker_sdk/math.ts:2599:9",[3107]="src/__maker_sdk/math.ts:2600:26",[3108]="src/__maker_sdk/math.ts:2600:47",[3109]="src/__maker_sdk/math.ts:2600:95",[3113]="src/__maker_sdk/math.ts:2606:12",[3117]="src/__maker_sdk/math.ts:2607:22",[3118]="src/__maker_sdk/math.ts:2608:13",[3119]="src/__maker_sdk/math.ts:2609:11",[3120]="src/__maker_sdk/math.ts:2611:15",[3121]="src/__maker_sdk/math.ts:2612:15",[3122]="src/__maker_sdk/math.ts:2613:15",[3125]="src/__maker_sdk/math.ts:2616:13",[3126]="src/__maker_sdk/math.ts:2617:11",[3127]="src/__maker_sdk/math.ts:2619:15",[3128]="src/__maker_sdk/math.ts:2620:15",[3129]="src/__maker_sdk/math.ts:2621:15",[3132]="src/__maker_sdk/math.ts:2624:9",[3133]="src/__maker_sdk/math.ts:2626:13",[3134]="src/__maker_sdk/math.ts:2627:13",[3135]="src/__maker_sdk/math.ts:2628:13",[3139]="src/__maker_sdk/math.ts:2632:12",[3143]="src/__maker_sdk/math.ts:2633:30",[3144]="src/__maker_sdk/math.ts:2634:13",[3145]="src/__maker_sdk/math.ts:2635:11",[3146]="src/__maker_sdk/math.ts:2637:15",[3147]="src/__maker_sdk/math.ts:2638:15",[3148]="src/__maker_sdk/math.ts:2639:15",[3151]="src/__maker_sdk/math.ts:2642:9",[3152]="src/__maker_sdk/math.ts:2644:13",[3153]="src/__maker_sdk/math.ts:2645:13",[3154]="src/__maker_sdk/math.ts:2646:13",[3158]="src/__maker_sdk/math.ts:2650:12",[3162]="src/__maker_sdk/math.ts:2651:68",[3163]="src/__maker_sdk/math.ts:2652:9",[3164]="src/__maker_sdk/math.ts:2654:13",[3165]="src/__maker_sdk/math.ts:2654:31",[3166]="src/__maker_sdk/math.ts:2654:35",[3167]="src/__maker_sdk/math.ts:2654:39",[3168]="src/__maker_sdk/math.ts:2654:43",[3169]="src/__maker_sdk/math.ts:2654:47",[3170]="src/__maker_sdk/math.ts:2654:51",[3171]="src/__maker_sdk/math.ts:2654:55",[3172]="src/__maker_sdk/math.ts:2654:59",[3173]="src/__maker_sdk/math.ts:2654:63",[3174]="src/__maker_sdk/math.ts:2654:67",[3175]="src/__maker_sdk/math.ts:2654:71",[3176]="src/__maker_sdk/math.ts:2654:76",[3178]="src/__maker_sdk/math.ts:2655:13",[3179]="src/__maker_sdk/math.ts:2656:13",[3184]="src/__maker_sdk/math.ts:2574:3",[3185]="src/__maker_sdk/math.ts:2662:3",[3186]="src/__maker_sdk/math.ts:2663:22",[3187]="src/__maker_sdk/math.ts:2664:5",[3188]="src/__maker_sdk/math.ts:2662:3",[3193]="src/__maker_sdk/math.ts:2392:5",[3201]="src/__maker_sdk/math.ts:2399:5",[3209]="src/__maker_sdk/math.ts:2402:5",[3217]="src/__maker_sdk/math.ts:2405:5",[3225]="src/__maker_sdk/math.ts:2408:5",[3233]="src/__maker_sdk/math.ts:2411:5",[3241]="src/__maker_sdk/math.ts:2414:5",[3249]="src/__maker_sdk/math.ts:2417:5",[3257]="src/__maker_sdk/math.ts:2420:5",[3265]="src/__maker_sdk/math.ts:2423:5",[3273]="src/__maker_sdk/math.ts:2426:5",[3281]="src/__maker_sdk/math.ts:2429:5",[3289]="src/__maker_sdk/math.ts:2432:5",[3297]="src/__maker_sdk/math.ts:2435:5",[3306]="src/__maker_sdk/math.ts:2438:5",[3308]="src/__maker_sdk/math.ts:2440:26",[3309]="src/__maker_sdk/math.ts:2441:5",[3318]="src/__maker_sdk/math.ts:2444:5",[3327]="src/__maker_sdk/math.ts:2447:5",[3329]="src/__maker_sdk/math.ts:2449:20",[3330]="src/__maker_sdk/math.ts:2450:5",[3339]="src/__maker_sdk/math.ts:2453:5",[3347]="src/__maker_sdk/math.ts:2456:5",[3352]="src/__maker_sdk/math.ts:2694:1",[3353]="src/__maker_sdk/math.ts:2695:6",[3355]="src/__maker_sdk/math.ts:2717:11",[3356]="src/__maker_sdk/math.ts:2718:10",[3359]="src/__maker_sdk/math.ts:2719:7",[3360]="src/__maker_sdk/math.ts:2720:24",[3361]="src/__maker_sdk/math.ts:2720:41",[3362]="src/__maker_sdk/math.ts:2720:85",[3366]="src/__maker_sdk/math.ts:2726:10",[3370]="src/__maker_sdk/math.ts:2727:20",[3371]="src/__maker_sdk/math.ts:2728:11",[3372]="src/__maker_sdk/math.ts:2729:9",[3373]="src/__maker_sdk/math.ts:2730:26",[3374]="src/__maker_sdk/math.ts:2730:52",[3375]="src/__maker_sdk/math.ts:2730:95",[3378]="src/__maker_sdk/math.ts:2735:11",[3379]="src/__maker_sdk/math.ts:2736:9",[3380]="src/__maker_sdk/math.ts:2737:26",[3381]="src/__maker_sdk/math.ts:2737:52",[3382]="src/__maker_sdk/math.ts:2737:95",[3385]="src/__maker_sdk/math.ts:2742:7",[3386]="src/__maker_sdk/math.ts:2743:24",[3387]="src/__maker_sdk/math.ts:2743:50",[3388]="src/__maker_sdk/math.ts:2743:93",[3392]="src/__maker_sdk/math.ts:2749:10",[3396]="src/__maker_sdk/math.ts:2750:28",[3397]="src/__maker_sdk/math.ts:2751:11",[3398]="src/__maker_sdk/math.ts:2752:9",[3399]="src/__maker_sdk/math.ts:2754:13",[3400]="src/__maker_sdk/math.ts:2755:13",[3401]="src/__maker_sdk/math.ts:2756:13",[3404]="src/__maker_sdk/math.ts:2759:7",[3405]="src/__maker_sdk/math.ts:2761:11",[3406]="src/__maker_sdk/math.ts:2762:11",[3407]="src/__maker_sdk/math.ts:2763:11",[3411]="src/__maker_sdk/math.ts:2767:10",[3415]="src/__maker_sdk/math.ts:2768:66",[3416]="src/__maker_sdk/math.ts:2769:7",[3417]="src/__maker_sdk/math.ts:2771:11",[3418]="src/__maker_sdk/math.ts:2771:25",[3419]="src/__maker_sdk/math.ts:2771:29",[3420]="src/__maker_sdk/math.ts:2771:33",[3421]="src/__maker_sdk/math.ts:2771:37",[3422]="src/__maker_sdk/math.ts:2771:41",[3423]="src/__maker_sdk/math.ts:2771:45",[3424]="src/__maker_sdk/math.ts:2771:49",[3425]="src/__maker_sdk/math.ts:2771:53",[3426]="src/__maker_sdk/math.ts:2771:57",[3427]="src/__maker_sdk/math.ts:2771:61",[3428]="src/__maker_sdk/math.ts:2771:65",[3429]="src/__maker_sdk/math.ts:2771:70",[3431]="src/__maker_sdk/math.ts:2772:11",[3432]="src/__maker_sdk/math.ts:2773:11",[3437]="src/__maker_sdk/math.ts:2694:1",[3441]="src/__maker_sdk/math.ts:2784:1",[3442]="src/__maker_sdk/math.ts:2784:14",[3443]="src/__maker_sdk/math.ts:2784:1",[3444]="src/__maker_sdk/math.ts:2786:3",[3445]="src/__maker_sdk/math.ts:2787:5",[3446]="src/__maker_sdk/math.ts:2786:3",[3448]="src/__maker_sdk/math.ts:2794:3",[3449]="src/__maker_sdk/math.ts:2795:5",[3450]="src/__maker_sdk/math.ts:2794:3",[3451]="src/__maker_sdk/math.ts:2875:3",[3452]="src/__maker_sdk/math.ts:2876:22",[3453]="src/__maker_sdk/math.ts:2877:5",[3454]="src/__maker_sdk/math.ts:2875:3",[3455]="src/__maker_sdk/math.ts:2879:3",[3456]="src/__maker_sdk/math.ts:2880:22",[3457]="src/__maker_sdk/math.ts:2881:5",[3458]="src/__maker_sdk/math.ts:2879:3",[3459]="src/__maker_sdk/math.ts:2883:3",[3460]="src/__maker_sdk/math.ts:2884:22",[3461]="src/__maker_sdk/math.ts:2885:5",[3462]="src/__maker_sdk/math.ts:2883:3",[3463]="src/__maker_sdk/math.ts:2887:3",[3464]="src/__maker_sdk/math.ts:2888:5",[3465]="src/__maker_sdk/math.ts:2889:22",[3466]="src/__maker_sdk/math.ts:2889:47",[3467]="src/__maker_sdk/math.ts:2889:97",[3469]="src/__maker_sdk/math.ts:2887:3",[3470]="src/__maker_sdk/math.ts:2895:3",[3471]="src/__maker_sdk/math.ts:2896:5",[3472]="src/__maker_sdk/math.ts:2898:9",[3473]="src/__maker_sdk/math.ts:2899:9",[3474]="src/__maker_sdk/math.ts:2900:9",[3476]="src/__maker_sdk/math.ts:2895:3",[3477]="src/__maker_sdk/math.ts:2904:3",[3478]="src/__maker_sdk/math.ts:2905:5",[3479]="src/__maker_sdk/math.ts:2907:9",[3480]="src/__maker_sdk/math.ts:2908:9",[3481]="src/__maker_sdk/math.ts:2909:9",[3483]="src/__maker_sdk/math.ts:2904:3",[3484]="src/__maker_sdk/math.ts:2913:3",[3485]="src/__maker_sdk/math.ts:2914:5",[3486]="src/__maker_sdk/math.ts:2915:22",[3487]="src/__maker_sdk/math.ts:2915:46",[3488]="src/__maker_sdk/math.ts:2915:95",[3490]="src/__maker_sdk/math.ts:2913:3",[3491]="src/__maker_sdk/math.ts:2921:3",[3492]="src/__maker_sdk/math.ts:2922:5",[3493]="src/__maker_sdk/math.ts:2923:22",[3494]="src/__maker_sdk/math.ts:2923:43",[3495]="src/__maker_sdk/math.ts:2923:89",[3497]="src/__maker_sdk/math.ts:2921:3",[3498]="src/__maker_sdk/math.ts:2929:3",[3499]="src/__maker_sdk/math.ts:2930:5",[3500]="src/__maker_sdk/math.ts:2931:22",[3501]="src/__maker_sdk/math.ts:2931:47",[3502]="src/__maker_sdk/math.ts:2931:97",[3504]="src/__maker_sdk/math.ts:2929:3",[3505]="src/__maker_sdk/math.ts:2937:3",[3506]="src/__maker_sdk/math.ts:2938:5",[3507]="src/__maker_sdk/math.ts:2939:7",[3508]="src/__maker_sdk/math.ts:2940:7",[3509]="src/__maker_sdk/math.ts:2941:7",[3511]="src/__maker_sdk/math.ts:2937:3",[3512]="src/__maker_sdk/math.ts:2944:3",[3513]="src/__maker_sdk/math.ts:2945:22",[3514]="src/__maker_sdk/math.ts:2946:5",[3515]="src/__maker_sdk/math.ts:2944:3",[3516]="src/__maker_sdk/math.ts:2948:3",[3517]="src/__maker_sdk/math.ts:2949:5",[3518]="src/__maker_sdk/math.ts:2950:22",[3519]="src/__maker_sdk/math.ts:2950:45",[3520]="src/__maker_sdk/math.ts:2950:93",[3522]="src/__maker_sdk/math.ts:2948:3",[3523]="src/__maker_sdk/math.ts:2956:3",[3524]="src/__maker_sdk/math.ts:2957:5",[3525]="src/__maker_sdk/math.ts:2958:7",[3526]="src/__maker_sdk/math.ts:2959:7",[3527]="src/__maker_sdk/math.ts:2960:7",[3529]="src/__maker_sdk/math.ts:2956:3",[3531]="src/__maker_sdk/math.ts:2986:3",[3532]="src/__maker_sdk/math.ts:2987:8",[3534]="src/__maker_sdk/math.ts:3010:13",[3535]="src/__maker_sdk/math.ts:3011:12",[3538]="src/__maker_sdk/math.ts:3012:9",[3539]="src/__maker_sdk/math.ts:3013:26",[3540]="src/__maker_sdk/math.ts:3013:45",[3541]="src/__maker_sdk/math.ts:3013:89",[3545]="src/__maker_sdk/math.ts:3019:12",[3549]="src/__maker_sdk/math.ts:3020:22",[3550]="src/__maker_sdk/math.ts:3021:13",[3551]="src/__maker_sdk/math.ts:3022:11",[3552]="src/__maker_sdk/math.ts:3023:28",[3553]="src/__maker_sdk/math.ts:3023:56",[3554]="src/__maker_sdk/math.ts:3023:100",[3557]="src/__maker_sdk/math.ts:3028:9",[3558]="src/__maker_sdk/math.ts:3029:26",[3559]="src/__maker_sdk/math.ts:3029:54",[3560]="src/__maker_sdk/math.ts:3029:98",[3564]="src/__maker_sdk/math.ts:3035:12",[3568]="src/__maker_sdk/math.ts:3036:88",[3569]="src/__maker_sdk/math.ts:3037:9",[3570]="src/__maker_sdk/math.ts:3039:13",[3571]="src/__maker_sdk/math.ts:3039:29",[3572]="src/__maker_sdk/math.ts:3039:33",[3573]="src/__maker_sdk/math.ts:3039:37",[3574]="src/__maker_sdk/math.ts:3039:41",[3575]="src/__maker_sdk/math.ts:3039:45",[3576]="src/__maker_sdk/math.ts:3039:49",[3577]="src/__maker_sdk/math.ts:3039:53",[3578]="src/__maker_sdk/math.ts:3039:57",[3579]="src/__maker_sdk/math.ts:3039:61",[3580]="src/__maker_sdk/math.ts:3039:65",[3581]="src/__maker_sdk/math.ts:3039:69",[3582]="src/__maker_sdk/math.ts:3039:74",[3583]="src/__maker_sdk/math.ts:3039:79",[3584]="src/__maker_sdk/math.ts:3039:84",[3585]="src/__maker_sdk/math.ts:3039:89",[3586]="src/__maker_sdk/math.ts:3039:94",[3588]="src/__maker_sdk/math.ts:3040:13",[3589]="src/__maker_sdk/math.ts:3041:13",[3594]="src/__maker_sdk/math.ts:2986:3",[3595]="src/__maker_sdk/math.ts:3047:3",[3596]="src/__maker_sdk/math.ts:3048:22",[3597]="src/__maker_sdk/math.ts:3049:5",[3598]="src/__maker_sdk/math.ts:3047:3",[3603]="src/__maker_sdk/math.ts:2791:5",[3611]="src/__maker_sdk/math.ts:2798:5",[3619]="src/__maker_sdk/math.ts:2801:5",[3627]="src/__maker_sdk/math.ts:2804:5",[3635]="src/__maker_sdk/math.ts:2807:5",[3643]="src/__maker_sdk/math.ts:2810:5",[3651]="src/__maker_sdk/math.ts:2813:5",[3659]="src/__maker_sdk/math.ts:2816:5",[3667]="src/__maker_sdk/math.ts:2819:5",[3675]="src/__maker_sdk/math.ts:2822:5",[3683]="src/__maker_sdk/math.ts:2825:5",[3691]="src/__maker_sdk/math.ts:2828:5",[3699]="src/__maker_sdk/math.ts:2831:5",[3707]="src/__maker_sdk/math.ts:2834:5",[3715]="src/__maker_sdk/math.ts:2837:5",[3723]="src/__maker_sdk/math.ts:2840:5",[3731]="src/__maker_sdk/math.ts:2843:5",[3739]="src/__maker_sdk/math.ts:2846:5",[3748]="src/__maker_sdk/math.ts:2849:5",[3750]="src/__maker_sdk/math.ts:2851:26",[3751]="src/__maker_sdk/math.ts:2852:5",[3760]="src/__maker_sdk/math.ts:2855:5",[3769]="src/__maker_sdk/math.ts:2858:5",[3771]="src/__maker_sdk/math.ts:2860:20",[3772]="src/__maker_sdk/math.ts:2861:5",[3781]="src/__maker_sdk/math.ts:2864:5",[3789]="src/__maker_sdk/math.ts:2867:5",[3797]="src/__maker_sdk/math.ts:2870:5",[3805]="src/__maker_sdk/math.ts:2873:5",[3810]="src/__maker_sdk/math.ts:3078:1",[3811]="src/__maker_sdk/math.ts:3079:6",[3813]="src/__maker_sdk/math.ts:3102:11",[3814]="src/__maker_sdk/math.ts:3103:10",[3817]="src/__maker_sdk/math.ts:3104:7",[3818]="src/__maker_sdk/math.ts:3105:24",[3819]="src/__maker_sdk/math.ts:3105:39",[3820]="src/__maker_sdk/math.ts:3105:78",[3824]="src/__maker_sdk/math.ts:3111:10",[3828]="src/__maker_sdk/math.ts:3112:20",[3829]="src/__maker_sdk/math.ts:3113:11",[3830]="src/__maker_sdk/math.ts:3114:9",[3831]="src/__maker_sdk/math.ts:3115:26",[3832]="src/__maker_sdk/math.ts:3115:50",[3833]="src/__maker_sdk/math.ts:3115:89",[3836]="src/__maker_sdk/math.ts:3120:7",[3837]="src/__maker_sdk/math.ts:3121:24",[3838]="src/__maker_sdk/math.ts:3121:48",[3839]="src/__maker_sdk/math.ts:3121:87",[3843]="src/__maker_sdk/math.ts:3127:10",[3847]="src/__maker_sdk/math.ts:3128:86",[3848]="src/__maker_sdk/math.ts:3129:7",[3849]="src/__maker_sdk/math.ts:3131:11",[3850]="src/__maker_sdk/math.ts:3131:23",[3851]="src/__maker_sdk/math.ts:3131:27",[3852]="src/__maker_sdk/math.ts:3131:31",[3853]="src/__maker_sdk/math.ts:3131:35",[3854]="src/__maker_sdk/math.ts:3131:39",[3855]="src/__maker_sdk/math.ts:3131:43",[3856]="src/__maker_sdk/math.ts:3131:47",[3857]="src/__maker_sdk/math.ts:3131:51",[3858]="src/__maker_sdk/math.ts:3131:55",[3859]="src/__maker_sdk/math.ts:3131:59",[3860]="src/__maker_sdk/math.ts:3131:63",[3861]="src/__maker_sdk/math.ts:3131:68",[3862]="src/__maker_sdk/math.ts:3131:73",[3863]="src/__maker_sdk/math.ts:3131:78",[3864]="src/__maker_sdk/math.ts:3131:83",[3865]="src/__maker_sdk/math.ts:3131:88",[3867]="src/__maker_sdk/math.ts:3132:11",[3868]="src/__maker_sdk/math.ts:3133:11",[3873]="src/__maker_sdk/math.ts:3078:1",[3877]="src/__maker_sdk/math.ts:3144:1",[3878]="src/__maker_sdk/math.ts:3144:14",[3879]="src/__maker_sdk/math.ts:3144:1",[3880]="src/__maker_sdk/math.ts:3146:3",[3881]="src/__maker_sdk/math.ts:3147:5",[3882]="src/__maker_sdk/math.ts:3146:3",[3884]="src/__maker_sdk/math.ts:3154:3",[3885]="src/__maker_sdk/math.ts:3155:5",[3886]="src/__maker_sdk/math.ts:3154:3",[3887]="src/__maker_sdk/math.ts:3181:3",[3888]="src/__maker_sdk/math.ts:3182:22",[3889]="src/__maker_sdk/math.ts:3183:5",[3890]="src/__maker_sdk/math.ts:3181:3",[3891]="src/__maker_sdk/math.ts:3187:3",[3892]="src/__maker_sdk/math.ts:3188:22",[3893]="src/__maker_sdk/math.ts:3189:5",[3894]="src/__maker_sdk/math.ts:3187:3",[3895]="src/__maker_sdk/math.ts:3193:3",[3896]="src/__maker_sdk/math.ts:3194:22",[3897]="src/__maker_sdk/math.ts:3195:5",[3898]="src/__maker_sdk/math.ts:3193:3",[3899]="src/__maker_sdk/math.ts:3197:3",[3900]="src/__maker_sdk/math.ts:3198:22",[3901]="src/__maker_sdk/math.ts:3199:5",[3902]="src/__maker_sdk/math.ts:3197:3",[3903]="src/__maker_sdk/math.ts:3203:3",[3904]="src/__maker_sdk/math.ts:3204:5",[3905]="src/__maker_sdk/math.ts:3204:27",[3906]="src/__maker_sdk/math.ts:3204:50",[3907]="src/__maker_sdk/math.ts:3204:92",[3909]="src/__maker_sdk/math.ts:3203:3",[3910]="src/__maker_sdk/math.ts:3208:3",[3911]="src/__maker_sdk/math.ts:3209:5",[3912]="src/__maker_sdk/math.ts:3210:22",[3913]="src/__maker_sdk/math.ts:3210:44",[3914]="src/__maker_sdk/math.ts:3210:85",[3916]="src/__maker_sdk/math.ts:3208:3",[3917]="src/__maker_sdk/math.ts:3216:3",[3918]="src/__maker_sdk/math.ts:3217:5",[3919]="src/__maker_sdk/math.ts:3218:22",[3920]="src/__maker_sdk/math.ts:3218:42",[3921]="src/__maker_sdk/math.ts:3218:81",[3923]="src/__maker_sdk/math.ts:3216:3",[3924]="src/__maker_sdk/math.ts:3224:3",[3925]="src/__maker_sdk/math.ts:3225:5",[3926]="src/__maker_sdk/math.ts:3226:22",[3927]="src/__maker_sdk/math.ts:3226:46",[3928]="src/__maker_sdk/math.ts:3226:89",[3930]="src/__maker_sdk/math.ts:3224:3",[3931]="src/__maker_sdk/math.ts:3232:3",[3932]="src/__maker_sdk/math.ts:3233:5",[3933]="src/__maker_sdk/math.ts:3233:27",[3934]="src/__maker_sdk/math.ts:3233:59",[3935]="src/__maker_sdk/math.ts:3233:100",[3937]="src/__maker_sdk/math.ts:3232:3",[3938]="src/__maker_sdk/math.ts:3237:3",[3939]="src/__maker_sdk/math.ts:3238:5",[3940]="src/__maker_sdk/math.ts:3239:7",[3941]="src/__maker_sdk/math.ts:3240:7",[3942]="src/__maker_sdk/math.ts:3241:7",[3944]="src/__maker_sdk/math.ts:3237:3",[3945]="src/__maker_sdk/math.ts:3244:3",[3946]="src/__maker_sdk/math.ts:3245:5",[3947]="src/__maker_sdk/math.ts:3246:22",[3948]="src/__maker_sdk/math.ts:3246:47",[3949]="src/__maker_sdk/math.ts:3246:91",[3951]="src/__maker_sdk/math.ts:3244:3",[3952]="src/__maker_sdk/math.ts:3252:3",[3953]="src/__maker_sdk/math.ts:3253:5",[3954]="src/__maker_sdk/math.ts:3253:27",[3955]="src/__maker_sdk/math.ts:3253:51",[3956]="src/__maker_sdk/math.ts:3253:94",[3958]="src/__maker_sdk/math.ts:3252:3",[3960]="src/__maker_sdk/math.ts:3262:3",[3961]="src/__maker_sdk/math.ts:3263:8",[3963]="src/__maker_sdk/math.ts:3270:13",[3964]="src/__maker_sdk/math.ts:3271:12",[3967]="src/__maker_sdk/math.ts:3272:9",[3968]="src/__maker_sdk/math.ts:3273:26",[3969]="src/__maker_sdk/math.ts:3273:42",[3970]="src/__maker_sdk/math.ts:3273:80",[3974]="src/__maker_sdk/math.ts:3279:12",[3978]="src/__maker_sdk/math.ts:3280:22",[3979]="src/__maker_sdk/math.ts:3281:13",[3980]="src/__maker_sdk/math.ts:3282:11",[3981]="src/__maker_sdk/math.ts:3283:28",[3982]="src/__maker_sdk/math.ts:3283:53",[3983]="src/__maker_sdk/math.ts:3283:91",[3986]="src/__maker_sdk/math.ts:3288:9",[3987]="src/__maker_sdk/math.ts:3289:26",[3988]="src/__maker_sdk/math.ts:3289:51",[3989]="src/__maker_sdk/math.ts:3289:89",[3993]="src/__maker_sdk/math.ts:3295:12",[3997]="src/__maker_sdk/math.ts:3296:26",[3998]="src/__maker_sdk/math.ts:3297:9",[3999]="src/__maker_sdk/math.ts:3298:26",[4000]="src/__maker_sdk/math.ts:3298:62",[4001]="src/__maker_sdk/math.ts:3298:100",[4005]="src/__maker_sdk/math.ts:3304:12",[4009]="src/__maker_sdk/math.ts:3305:34",[4010]="src/__maker_sdk/math.ts:3306:9",[4011]="src/__maker_sdk/math.ts:3307:26",[4012]="src/__maker_sdk/math.ts:3307:56",[4013]="src/__maker_sdk/math.ts:3307:94",[4018]="src/__maker_sdk/math.ts:3262:3",[4019]="src/__maker_sdk/math.ts:3315:3",[4020]="src/__maker_sdk/math.ts:3316:22",[4021]="src/__maker_sdk/math.ts:3317:5",[4022]="src/__maker_sdk/math.ts:3315:3",[4023]="src/__maker_sdk/math.ts:3319:3",[4024]="src/__maker_sdk/math.ts:3320:22",[4025]="src/__maker_sdk/math.ts:3321:5",[4026]="src/__maker_sdk/math.ts:3319:3",[4027]="src/__maker_sdk/math.ts:3325:3",[4028]="src/__maker_sdk/math.ts:3326:22",[4029]="src/__maker_sdk/math.ts:3327:5",[4030]="src/__maker_sdk/math.ts:3325:3",[4031]="src/__maker_sdk/math.ts:3331:3",[4032]="src/__maker_sdk/math.ts:3332:5",[4033]="src/__maker_sdk/math.ts:3333:7",[4034]="src/__maker_sdk/math.ts:3334:7",[4035]="src/__maker_sdk/math.ts:3335:7",[4037]="src/__maker_sdk/math.ts:3331:3",[4042]="src/__maker_sdk/math.ts:3151:5",[4050]="src/__maker_sdk/math.ts:3158:5",[4058]="src/__maker_sdk/math.ts:3161:5",[4066]="src/__maker_sdk/math.ts:3164:5",[4074]="src/__maker_sdk/math.ts:3167:5",[4082]="src/__maker_sdk/math.ts:3170:5",[4090]="src/__maker_sdk/math.ts:3173:5",[4098]="src/__maker_sdk/math.ts:3176:5",[4106]="src/__maker_sdk/math.ts:3179:5",[4111]="src/__maker_sdk/math.ts:3345:1",[4112]="src/__maker_sdk/math.ts:3346:6",[4114]="src/__maker_sdk/math.ts:3353:11",[4115]="src/__maker_sdk/math.ts:3354:10",[4118]="src/__maker_sdk/math.ts:3355:7",[4119]="src/__maker_sdk/math.ts:3356:24",[4120]="src/__maker_sdk/math.ts:3356:36",[4121]="src/__maker_sdk/math.ts:3356:70",[4125]="src/__maker_sdk/math.ts:3362:10",[4129]="src/__maker_sdk/math.ts:3363:20",[4130]="src/__maker_sdk/math.ts:3364:11",[4131]="src/__maker_sdk/math.ts:3365:9",[4132]="src/__maker_sdk/math.ts:3366:26",[4133]="src/__maker_sdk/math.ts:3366:47",[4134]="src/__maker_sdk/math.ts:3366:80",[4137]="src/__maker_sdk/math.ts:3371:7",[4138]="src/__maker_sdk/math.ts:3372:24",[4139]="src/__maker_sdk/math.ts:3372:45",[4140]="src/__maker_sdk/math.ts:3372:78",[4144]="src/__maker_sdk/math.ts:3378:10",[4148]="src/__maker_sdk/math.ts:3379:24",[4149]="src/__maker_sdk/math.ts:3380:7",[4150]="src/__maker_sdk/math.ts:3381:24",[4151]="src/__maker_sdk/math.ts:3381:56",[4152]="src/__maker_sdk/math.ts:3381:89",[4156]="src/__maker_sdk/math.ts:3387:10",[4160]="src/__maker_sdk/math.ts:3388:32",[4161]="src/__maker_sdk/math.ts:3389:7",[4162]="src/__maker_sdk/math.ts:3390:24",[4163]="src/__maker_sdk/math.ts:3390:50",[4164]="src/__maker_sdk/math.ts:3390:83",[4169]="src/__maker_sdk/math.ts:3345:1",[4173]="src/__maker_sdk/math.ts:3403:1",[4174]="src/__maker_sdk/math.ts:3403:14",[4175]="src/__maker_sdk/math.ts:3403:1",[4176]="src/__maker_sdk/math.ts:3405:3",[4177]="src/__maker_sdk/math.ts:3406:5",[4178]="src/__maker_sdk/math.ts:3405:3",[4180]="src/__maker_sdk/math.ts:3413:3",[4181]="src/__maker_sdk/math.ts:3414:5",[4182]="src/__maker_sdk/math.ts:3413:3",[4183]="src/__maker_sdk/math.ts:3452:3",[4184]="src/__maker_sdk/math.ts:3453:5",[4185]="src/__maker_sdk/math.ts:3454:22",[4186]="src/__maker_sdk/math.ts:3454:42",[4187]="src/__maker_sdk/math.ts:3454:85",[4189]="src/__maker_sdk/math.ts:3452:3",[4190]="src/__maker_sdk/math.ts:3460:3",[4191]="src/__maker_sdk/math.ts:3461:5",[4192]="src/__maker_sdk/math.ts:3461:27",[4193]="src/__maker_sdk/math.ts:3461:48",[4194]="src/__maker_sdk/math.ts:3461:92",[4196]="src/__maker_sdk/math.ts:3460:3",[4197]="src/__maker_sdk/math.ts:3465:3",[4198]="src/__maker_sdk/math.ts:3466:5",[4199]="src/__maker_sdk/math.ts:3466:27",[4200]="src/__maker_sdk/math.ts:3466:49",[4201]="src/__maker_sdk/math.ts:3466:94",[4203]="src/__maker_sdk/math.ts:3465:3",[4204]="src/__maker_sdk/math.ts:3470:3",[4205]="src/__maker_sdk/math.ts:3471:5",[4206]="src/__maker_sdk/math.ts:3472:7",[4207]="src/__maker_sdk/math.ts:3473:7",[4208]="src/__maker_sdk/math.ts:3474:7",[4210]="src/__maker_sdk/math.ts:3470:3",[4211]="src/__maker_sdk/math.ts:3477:3",[4212]="src/__maker_sdk/math.ts:3478:22",[4213]="src/__maker_sdk/math.ts:3479:5",[4214]="src/__maker_sdk/math.ts:3477:3",[4215]="src/__maker_sdk/math.ts:3483:3",[4216]="src/__maker_sdk/math.ts:3484:22",[4217]="src/__maker_sdk/math.ts:3485:5",[4218]="src/__maker_sdk/math.ts:3483:3",[4220]="src/__maker_sdk/math.ts:3492:3",[4221]="src/__maker_sdk/math.ts:3493:8",[4223]="src/__maker_sdk/math.ts:3498:13",[4224]="src/__maker_sdk/math.ts:3499:12",[4227]="src/__maker_sdk/math.ts:3500:9",[4228]="src/__maker_sdk/math.ts:3501:26",[4229]="src/__maker_sdk/math.ts:3501:45",[4230]="src/__maker_sdk/math.ts:3501:87",[4234]="src/__maker_sdk/math.ts:3507:12",[4238]="src/__maker_sdk/math.ts:3508:26",[4239]="src/__maker_sdk/math.ts:3509:9",[4240]="src/__maker_sdk/math.ts:3511:13",[4241]="src/__maker_sdk/math.ts:3512:13",[4242]="src/__maker_sdk/math.ts:3513:13",[4246]="src/__maker_sdk/math.ts:3517:12",[4250]="src/__maker_sdk/math.ts:3518:34",[4251]="src/__maker_sdk/math.ts:3519:9",[4252]="src/__maker_sdk/math.ts:3521:13",[4253]="src/__maker_sdk/math.ts:3522:13",[4254]="src/__maker_sdk/math.ts:3523:13",[4259]="src/__maker_sdk/math.ts:3492:3",[4264]="src/__maker_sdk/math.ts:3410:5",[4273]="src/__maker_sdk/math.ts:3417:5",[4275]="src/__maker_sdk/math.ts:3419:19",[4276]="src/__maker_sdk/math.ts:3420:5",[4286]="src/__maker_sdk/math.ts:3423:5",[4288]="src/__maker_sdk/math.ts:3425:18",[4289]="src/__maker_sdk/math.ts:3426:5",[4299]="src/__maker_sdk/math.ts:3429:5",[4301]="src/__maker_sdk/math.ts:3431:20",[4302]="src/__maker_sdk/math.ts:3432:5",[4312]="src/__maker_sdk/math.ts:3435:5",[4314]="src/__maker_sdk/math.ts:3437:21",[4315]="src/__maker_sdk/math.ts:3438:5",[4324]="src/__maker_sdk/math.ts:3441:5",[4332]="src/__maker_sdk/math.ts:3444:5",[4340]="src/__maker_sdk/math.ts:3447:5",[4348]="src/__maker_sdk/math.ts:3450:5",[4353]="src/__maker_sdk/math.ts:3534:1",[4354]="src/__maker_sdk/math.ts:3535:6",[4356]="src/__maker_sdk/math.ts:3540:11",[4357]="src/__maker_sdk/math.ts:3541:10",[4360]="src/__maker_sdk/math.ts:3542:7",[4361]="src/__maker_sdk/math.ts:3543:24",[4362]="src/__maker_sdk/math.ts:3543:39",[4363]="src/__maker_sdk/math.ts:3543:76",[4367]="src/__maker_sdk/math.ts:3549:10",[4371]="src/__maker_sdk/math.ts:3550:24",[4372]="src/__maker_sdk/math.ts:3551:7",[4373]="src/__maker_sdk/math.ts:3552:24",[4374]="src/__maker_sdk/math.ts:3552:59",[4375]="src/__maker_sdk/math.ts:3552:96",[4379]="src/__maker_sdk/math.ts:3558:10",[4383]="src/__maker_sdk/math.ts:3559:32",[4384]="src/__maker_sdk/math.ts:3560:7",[4385]="src/__maker_sdk/math.ts:3561:24",[4386]="src/__maker_sdk/math.ts:3561:53",[4387]="src/__maker_sdk/math.ts:3561:90",[4392]="src/__maker_sdk/math.ts:3534:1",[4396]="src/__maker_sdk/math.ts:3574:1",[4397]="src/__maker_sdk/math.ts:3574:14",[4398]="src/__maker_sdk/math.ts:3574:1",[4399]="src/__maker_sdk/math.ts:3576:3",[4400]="src/__maker_sdk/math.ts:3577:5",[4401]="src/__maker_sdk/math.ts:3576:3",[4403]="src/__maker_sdk/math.ts:3584:3",[4404]="src/__maker_sdk/math.ts:3585:5",[4405]="src/__maker_sdk/math.ts:3584:3",[4406]="src/__maker_sdk/math.ts:3602:3",[4407]="src/__maker_sdk/math.ts:3603:22",[4408]="src/__maker_sdk/math.ts:3604:5",[4409]="src/__maker_sdk/math.ts:3602:3",[4410]="src/__maker_sdk/math.ts:3606:3",[4411]="src/__maker_sdk/math.ts:3607:22",[4412]="src/__maker_sdk/math.ts:3608:5",[4413]="src/__maker_sdk/math.ts:3606:3",[4414]="src/__maker_sdk/math.ts:3610:3",[4415]="src/__maker_sdk/math.ts:3611:22",[4416]="src/__maker_sdk/math.ts:3612:5",[4417]="src/__maker_sdk/math.ts:3610:3",[4418]="src/__maker_sdk/math.ts:3614:3",[4419]="src/__maker_sdk/math.ts:3615:22",[4420]="src/__maker_sdk/math.ts:3616:5",[4421]="src/__maker_sdk/math.ts:3614:3",[4422]="src/__maker_sdk/math.ts:3620:3",[4423]="src/__maker_sdk/math.ts:3621:22",[4424]="src/__maker_sdk/math.ts:3622:5",[4425]="src/__maker_sdk/math.ts:3620:3",[4426]="src/__maker_sdk/math.ts:3626:3",[4427]="src/__maker_sdk/math.ts:3627:5",[4428]="src/__maker_sdk/math.ts:3628:7",[4429]="src/__maker_sdk/math.ts:3629:7",[4430]="src/__maker_sdk/math.ts:3630:7",[4432]="src/__maker_sdk/math.ts:3626:3",[4433]="src/__maker_sdk/math.ts:3633:3",[4434]="src/__maker_sdk/math.ts:3634:5",[4435]="src/__maker_sdk/math.ts:3635:22",[4436]="src/__maker_sdk/math.ts:3635:44",[4437]="src/__maker_sdk/math.ts:3635:100",[4439]="src/__maker_sdk/math.ts:3633:3",[4440]="src/__maker_sdk/math.ts:3641:3",[4441]="src/__maker_sdk/math.ts:3642:5",[4442]="src/__maker_sdk/math.ts:3643:22",[4443]="src/__maker_sdk/math.ts:3643:42",[4444]="src/__maker_sdk/math.ts:3643:96",[4446]="src/__maker_sdk/math.ts:3641:3",[4447]="src/__maker_sdk/math.ts:3649:3",[4448]="src/__maker_sdk/math.ts:3650:5",[4449]="src/__maker_sdk/math.ts:3652:9",[4450]="src/__maker_sdk/math.ts:3653:9",[4451]="src/__maker_sdk/math.ts:3654:9",[4453]="src/__maker_sdk/math.ts:3649:3",[4454]="src/__maker_sdk/math.ts:3658:3",[4455]="src/__maker_sdk/math.ts:3659:5",[4456]="src/__maker_sdk/math.ts:3661:9",[4457]="src/__maker_sdk/math.ts:3662:9",[4458]="src/__maker_sdk/math.ts:3663:9",[4460]="src/__maker_sdk/math.ts:3658:3",[4461]="src/__maker_sdk/math.ts:3667:3",[4462]="src/__maker_sdk/math.ts:3668:5",[4463]="src/__maker_sdk/math.ts:3670:9",[4464]="src/__maker_sdk/math.ts:3671:9",[4465]="src/__maker_sdk/math.ts:3672:9",[4467]="src/__maker_sdk/math.ts:3667:3",[4468]="src/__maker_sdk/math.ts:3676:3",[4469]="src/__maker_sdk/math.ts:3677:5",[4470]="src/__maker_sdk/math.ts:3678:7",[4471]="src/__maker_sdk/math.ts:3679:7",[4472]="src/__maker_sdk/math.ts:3680:7",[4474]="src/__maker_sdk/math.ts:3676:3",[4475]="src/__maker_sdk/math.ts:3683:3",[4476]="src/__maker_sdk/math.ts:3684:5",[4477]="src/__maker_sdk/math.ts:3685:7",[4478]="src/__maker_sdk/math.ts:3686:7",[4479]="src/__maker_sdk/math.ts:3687:7",[4481]="src/__maker_sdk/math.ts:3683:3",[4482]="src/__maker_sdk/math.ts:3690:3",[4483]="src/__maker_sdk/math.ts:3691:5",[4484]="src/__maker_sdk/math.ts:3692:7",[4485]="src/__maker_sdk/math.ts:3693:7",[4486]="src/__maker_sdk/math.ts:3694:7",[4488]="src/__maker_sdk/math.ts:3690:3",[4489]="src/__maker_sdk/math.ts:3697:3",[4490]="src/__maker_sdk/math.ts:3698:5",[4491]="src/__maker_sdk/math.ts:3699:7",[4492]="src/__maker_sdk/math.ts:3700:7",[4493]="src/__maker_sdk/math.ts:3701:7",[4495]="src/__maker_sdk/math.ts:3697:3",[4497]="src/__maker_sdk/math.ts:3712:3",[4498]="src/__maker_sdk/math.ts:3713:8",[4500]="src/__maker_sdk/math.ts:3723:13",[4501]="src/__maker_sdk/math.ts:3724:12",[4504]="src/__maker_sdk/math.ts:3725:9",[4505]="src/__maker_sdk/math.ts:3727:13",[4506]="src/__maker_sdk/math.ts:3728:13",[4507]="src/__maker_sdk/math.ts:3729:13",[4511]="src/__maker_sdk/math.ts:3733:12",[4515]="src/__maker_sdk/math.ts:3734:22",[4516]="src/__maker_sdk/math.ts:3735:13",[4517]="src/__maker_sdk/math.ts:3736:11",[4518]="src/__maker_sdk/math.ts:3738:15",[4519]="src/__maker_sdk/math.ts:3739:15",[4520]="src/__maker_sdk/math.ts:3740:15",[4523]="src/__maker_sdk/math.ts:3743:13",[4524]="src/__maker_sdk/math.ts:3744:11",[4525]="src/__maker_sdk/math.ts:3746:15",[4526]="src/__maker_sdk/math.ts:3747:15",[4527]="src/__maker_sdk/math.ts:3748:15",[4530]="src/__maker_sdk/math.ts:3751:13",[4531]="src/__maker_sdk/math.ts:3752:11",[4532]="src/__maker_sdk/math.ts:3754:15",[4533]="src/__maker_sdk/math.ts:3755:15",[4534]="src/__maker_sdk/math.ts:3756:15",[4537]="src/__maker_sdk/math.ts:3759:13",[4538]="src/__maker_sdk/math.ts:3760:11",[4539]="src/__maker_sdk/math.ts:3762:15",[4540]="src/__maker_sdk/math.ts:3763:15",[4541]="src/__maker_sdk/math.ts:3764:15",[4544]="src/__maker_sdk/math.ts:3767:9",[4545]="src/__maker_sdk/math.ts:3769:13",[4546]="src/__maker_sdk/math.ts:3770:13",[4547]="src/__maker_sdk/math.ts:3771:13",[4551]="src/__maker_sdk/math.ts:3775:12",[4556]="src/__maker_sdk/math.ts:3776:9",[4557]="src/__maker_sdk/math.ts:3779:11",[4558]="src/__maker_sdk/math.ts:3776:9",[4559]="src/__maker_sdk/math.ts:3781:13",[4560]="src/__maker_sdk/math.ts:3782:28",[4561]="src/__maker_sdk/math.ts:3783:11",[4562]="src/__maker_sdk/math.ts:3785:15",[4563]="src/__maker_sdk/math.ts:3786:15",[4564]="src/__maker_sdk/math.ts:3787:15",[4567]="src/__maker_sdk/math.ts:3791:26",[4568]="src/__maker_sdk/math.ts:3792:9",[4569]="src/__maker_sdk/math.ts:3794:13",[4570]="src/__maker_sdk/math.ts:3795:13",[4571]="src/__maker_sdk/math.ts:3796:13",[4576]="src/__maker_sdk/math.ts:3712:3",[4577]="src/__maker_sdk/math.ts:3802:3",[4578]="src/__maker_sdk/math.ts:3803:22",[4579]="src/__maker_sdk/math.ts:3804:5",[4580]="src/__maker_sdk/math.ts:3802:3",[4581]="src/__maker_sdk/math.ts:3806:3",[4582]="src/__maker_sdk/math.ts:3807:22",[4583]="src/__maker_sdk/math.ts:3808:5",[4584]="src/__maker_sdk/math.ts:3806:3",[4585]="src/__maker_sdk/math.ts:3810:3",[4586]="src/__maker_sdk/math.ts:3811:22",[4587]="src/__maker_sdk/math.ts:3812:5",[4588]="src/__maker_sdk/math.ts:3810:3",[4589]="src/__maker_sdk/math.ts:3814:3",[4590]="src/__maker_sdk/math.ts:3815:22",[4591]="src/__maker_sdk/math.ts:3816:5",[4592]="src/__maker_sdk/math.ts:3814:3",[4593]="src/__maker_sdk/math.ts:3818:3",[4594]="src/__maker_sdk/math.ts:3819:22",[4595]="src/__maker_sdk/math.ts:3820:5",[4596]="src/__maker_sdk/math.ts:3818:3",[4597]="src/__maker_sdk/math.ts:3822:3",[4598]="src/__maker_sdk/math.ts:3823:22",[4599]="src/__maker_sdk/math.ts:3824:5",[4600]="src/__maker_sdk/math.ts:3822:3",[4601]="src/__maker_sdk/math.ts:3826:3",[4602]="src/__maker_sdk/math.ts:3827:22",[4603]="src/__maker_sdk/math.ts:3828:5",[4604]="src/__maker_sdk/math.ts:3826:3",[4605]="src/__maker_sdk/math.ts:3830:3",[4606]="src/__maker_sdk/math.ts:3831:22",[4607]="src/__maker_sdk/math.ts:3832:5",[4608]="src/__maker_sdk/math.ts:3830:3",[4609]="src/__maker_sdk/math.ts:3834:3",[4610]="src/__maker_sdk/math.ts:3835:22",[4611]="src/__maker_sdk/math.ts:3836:5",[4612]="src/__maker_sdk/math.ts:3834:3",[4613]="src/__maker_sdk/math.ts:3838:3",[4614]="src/__maker_sdk/math.ts:3839:22",[4615]="src/__maker_sdk/math.ts:3840:5",[4616]="src/__maker_sdk/math.ts:3838:3",[4617]="src/__maker_sdk/math.ts:3842:3",[4618]="src/__maker_sdk/math.ts:3843:22",[4619]="src/__maker_sdk/math.ts:3844:5",[4620]="src/__maker_sdk/math.ts:3842:3",[4621]="src/__maker_sdk/math.ts:3846:3",[4622]="src/__maker_sdk/math.ts:3847:22",[4623]="src/__maker_sdk/math.ts:3848:5",[4624]="src/__maker_sdk/math.ts:3846:3",[4625]="src/__maker_sdk/math.ts:3852:3",[4626]="src/__maker_sdk/math.ts:3853:5",[4627]="src/__maker_sdk/math.ts:3854:7",[4628]="src/__maker_sdk/math.ts:3855:7",[4629]="src/__maker_sdk/math.ts:3856:7",[4631]="src/__maker_sdk/math.ts:3852:3",[4632]="src/__maker_sdk/math.ts:3859:3",[4633]="src/__maker_sdk/math.ts:3860:5",[4634]="src/__maker_sdk/math.ts:3861:7",[4635]="src/__maker_sdk/math.ts:3862:7",[4636]="src/__maker_sdk/math.ts:3863:7",[4638]="src/__maker_sdk/math.ts:3859:3",[4639]="src/__maker_sdk/math.ts:3866:3",[4640]="src/__maker_sdk/math.ts:3867:5",[4641]="src/__maker_sdk/math.ts:3869:9",[4642]="src/__maker_sdk/math.ts:3870:9",[4643]="src/__maker_sdk/math.ts:3871:9",[4645]="src/__maker_sdk/math.ts:3866:3",[4646]="src/__maker_sdk/math.ts:3876:3",[4647]="src/__maker_sdk/math.ts:3877:5",[4648]="src/__maker_sdk/math.ts:3878:7",[4649]="src/__maker_sdk/math.ts:3879:7",[4650]="src/__maker_sdk/math.ts:3880:7",[4652]="src/__maker_sdk/math.ts:3876:3",[4657]="src/__maker_sdk/math.ts:3581:5",[4665]="src/__maker_sdk/math.ts:3588:5",[4673]="src/__maker_sdk/math.ts:3591:5",[4681]="src/__maker_sdk/math.ts:3594:5",[4689]="src/__maker_sdk/math.ts:3597:5",[4697]="src/__maker_sdk/math.ts:3600:5",[4702]="src/__maker_sdk/math.ts:3893:1",[4703]="src/__maker_sdk/math.ts:3894:6",[4705]="src/__maker_sdk/math.ts:3904:11",[4706]="src/__maker_sdk/math.ts:3905:10",[4709]="src/__maker_sdk/math.ts:3906:7",[4710]="src/__maker_sdk/math.ts:3907:24",[4711]="src/__maker_sdk/math.ts:3907:43",[4712]="src/__maker_sdk/math.ts:3907:91",[4716]="src/__maker_sdk/math.ts:3913:10",[4720]="src/__maker_sdk/math.ts:3914:20",[4721]="src/__maker_sdk/math.ts:3915:11",[4722]="src/__maker_sdk/math.ts:3916:9",[4723]="src/__maker_sdk/math.ts:3918:13",[4724]="src/__maker_sdk/math.ts:3919:13",[4725]="src/__maker_sdk/math.ts:3920:13",[4728]="src/__maker_sdk/math.ts:3923:11",[4729]="src/__maker_sdk/math.ts:3924:9",[4730]="src/__maker_sdk/math.ts:3926:13",[4731]="src/__maker_sdk/math.ts:3927:13",[4732]="src/__maker_sdk/math.ts:3928:13",[4735]="src/__maker_sdk/math.ts:3931:11",[4736]="src/__maker_sdk/math.ts:3932:9",[4737]="src/__maker_sdk/math.ts:3934:13",[4738]="src/__maker_sdk/math.ts:3935:13",[4739]="src/__maker_sdk/math.ts:3936:13",[4742]="src/__maker_sdk/math.ts:3939:11",[4743]="src/__maker_sdk/math.ts:3940:9",[4744]="src/__maker_sdk/math.ts:3942:13",[4745]="src/__maker_sdk/math.ts:3943:13",[4746]="src/__maker_sdk/math.ts:3944:13",[4749]="src/__maker_sdk/math.ts:3947:7",[4750]="src/__maker_sdk/math.ts:3948:24",[4751]="src/__maker_sdk/math.ts:3948:52",[4752]="src/__maker_sdk/math.ts:3948:100",[4756]="src/__maker_sdk/math.ts:3954:10",[4761]="src/__maker_sdk/math.ts:3955:7",[4762]="src/__maker_sdk/math.ts:3958:9",[4763]="src/__maker_sdk/math.ts:3955:7",[4764]="src/__maker_sdk/math.ts:3960:11",[4765]="src/__maker_sdk/math.ts:3961:26",[4766]="src/__maker_sdk/math.ts:3962:9",[4767]="src/__maker_sdk/math.ts:3964:13",[4768]="src/__maker_sdk/math.ts:3965:13",[4769]="src/__maker_sdk/math.ts:3966:13",[4772]="src/__maker_sdk/math.ts:3970:24",[4773]="src/__maker_sdk/math.ts:3971:7",[4774]="src/__maker_sdk/math.ts:3972:24",[4775]="src/__maker_sdk/math.ts:3972:49",[4776]="src/__maker_sdk/math.ts:3972:96",[4781]="src/__maker_sdk/math.ts:3893:1",[4785]="src/__maker_sdk/math.ts:3985:1",[4786]="src/__maker_sdk/math.ts:3985:14",[4787]="src/__maker_sdk/math.ts:3985:1",[4788]="src/__maker_sdk/math.ts:3987:3",[4789]="src/__maker_sdk/math.ts:3988:5",[4790]="src/__maker_sdk/math.ts:3987:3",[4792]="src/__maker_sdk/math.ts:3995:3",[4793]="src/__maker_sdk/math.ts:3996:5",[4794]="src/__maker_sdk/math.ts:3995:3",[4795]="src/__maker_sdk/math.ts:4004:3",[4796]="src/__maker_sdk/math.ts:4005:22",[4797]="src/__maker_sdk/math.ts:4006:5",[4798]="src/__maker_sdk/math.ts:4004:3",[4799]="src/__maker_sdk/math.ts:4008:3",[4800]="src/__maker_sdk/math.ts:4009:5",[4801]="src/__maker_sdk/math.ts:4010:22",[4802]="src/__maker_sdk/math.ts:4010:57",[4803]="src/__maker_sdk/math.ts:4010:97",[4805]="src/__maker_sdk/math.ts:4008:3",[4806]="src/__maker_sdk/math.ts:4016:3",[4807]="src/__maker_sdk/math.ts:4017:5",[4808]="src/__maker_sdk/math.ts:4018:7",[4809]="src/__maker_sdk/math.ts:4019:7",[4810]="src/__maker_sdk/math.ts:4020:7",[4812]="src/__maker_sdk/math.ts:4016:3",[4813]="src/__maker_sdk/math.ts:4023:3",[4814]="src/__maker_sdk/math.ts:4024:5",[4815]="src/__maker_sdk/math.ts:4026:9",[4816]="src/__maker_sdk/math.ts:4027:9",[4817]="src/__maker_sdk/math.ts:4028:9",[4819]="src/__maker_sdk/math.ts:4023:3",[4820]="src/__maker_sdk/math.ts:4032:3",[4821]="src/__maker_sdk/math.ts:4033:5",[4822]="src/__maker_sdk/math.ts:4034:7",[4823]="src/__maker_sdk/math.ts:4035:7",[4824]="src/__maker_sdk/math.ts:4036:7",[4826]="src/__maker_sdk/math.ts:4032:3",[4827]="src/__maker_sdk/math.ts:4039:3",[4828]="src/__maker_sdk/math.ts:4040:5",[4829]="src/__maker_sdk/math.ts:4042:9",[4830]="src/__maker_sdk/math.ts:4043:9",[4831]="src/__maker_sdk/math.ts:4044:9",[4833]="src/__maker_sdk/math.ts:4039:3",[4835]="src/__maker_sdk/math.ts:4051:3",[4836]="src/__maker_sdk/math.ts:4051:24",[4838]="src/__maker_sdk/math.ts:4052:13",[4839]="src/__maker_sdk/math.ts:4053:12",[4842]="src/__maker_sdk/math.ts:4054:9",[4843]="src/__maker_sdk/math.ts:4055:26",[4844]="src/__maker_sdk/math.ts:4055:41",[4845]="src/__maker_sdk/math.ts:4055:77",[4849]="src/__maker_sdk/math.ts:4061:12",[4853]="src/__maker_sdk/math.ts:4062:22",[4854]="src/__maker_sdk/math.ts:4063:9",[4855]="src/__maker_sdk/math.ts:4064:26",[4856]="src/__maker_sdk/math.ts:4064:50",[4857]="src/__maker_sdk/math.ts:4064:86",[4861]="src/__maker_sdk/math.ts:4070:12",[4865]="src/__maker_sdk/math.ts:4071:26",[4866]="src/__maker_sdk/math.ts:4072:9",[4867]="src/__maker_sdk/math.ts:4073:26",[4868]="src/__maker_sdk/math.ts:4073:61",[4869]="src/__maker_sdk/math.ts:4073:97",[4874]="src/__maker_sdk/math.ts:4051:3",[4875]="src/__maker_sdk/math.ts:4081:3",[4876]="src/__maker_sdk/math.ts:4082:5",[4877]="src/__maker_sdk/math.ts:4083:7",[4878]="src/__maker_sdk/math.ts:4084:7",[4879]="src/__maker_sdk/math.ts:4085:7",[4881]="src/__maker_sdk/math.ts:4081:3",[4882]="src/__maker_sdk/math.ts:4089:3",[4883]="src/__maker_sdk/math.ts:4090:5",[4884]="src/__maker_sdk/math.ts:4091:7",[4885]="src/__maker_sdk/math.ts:4092:7",[4886]="src/__maker_sdk/math.ts:4093:7",[4888]="src/__maker_sdk/math.ts:4089:3",[4889]="src/__maker_sdk/math.ts:4097:3",[4890]="src/__maker_sdk/math.ts:4098:5",[4891]="src/__maker_sdk/math.ts:4099:7",[4892]="src/__maker_sdk/math.ts:4100:7",[4893]="src/__maker_sdk/math.ts:4101:7",[4895]="src/__maker_sdk/math.ts:4097:3",[4896]="src/__maker_sdk/math.ts:4105:3",[4897]="src/__maker_sdk/math.ts:4106:5",[4898]="src/__maker_sdk/math.ts:4107:7",[4899]="src/__maker_sdk/math.ts:4108:7",[4900]="src/__maker_sdk/math.ts:4109:7",[4902]="src/__maker_sdk/math.ts:4105:3",[4907]="src/__maker_sdk/math.ts:3992:5",[4915]="src/__maker_sdk/math.ts:3999:5",[4923]="src/__maker_sdk/math.ts:4002:5",[4928]="src/__maker_sdk/math.ts:4117:1",[4929]="src/__maker_sdk/math.ts:4117:24",[4931]="src/__maker_sdk/math.ts:4118:11",[4932]="src/__maker_sdk/math.ts:4119:10",[4935]="src/__maker_sdk/math.ts:4120:7",[4936]="src/__maker_sdk/math.ts:4121:24",[4937]="src/__maker_sdk/math.ts:4121:35",[4938]="src/__maker_sdk/math.ts:4121:66",[4942]="src/__maker_sdk/math.ts:4124:10",[4946]="src/__maker_sdk/math.ts:4125:20",[4947]="src/__maker_sdk/math.ts:4126:7",[4948]="src/__maker_sdk/math.ts:4127:24",[4949]="src/__maker_sdk/math.ts:4127:44",[4950]="src/__maker_sdk/math.ts:4127:75",[4954]="src/__maker_sdk/math.ts:4133:10",[4958]="src/__maker_sdk/math.ts:4134:24",[4959]="src/__maker_sdk/math.ts:4135:7",[4960]="src/__maker_sdk/math.ts:4136:24",[4961]="src/__maker_sdk/math.ts:4136:55",[4962]="src/__maker_sdk/math.ts:4136:86",[4967]="src/__maker_sdk/math.ts:4117:1",[4971]="src/__maker_sdk/math.ts:4149:1",[4972]="src/__maker_sdk/math.ts:4149:14",[4973]="src/__maker_sdk/math.ts:4149:1",[4974]="src/__maker_sdk/math.ts:4151:3",[4975]="src/__maker_sdk/math.ts:4152:5",[4976]="src/__maker_sdk/math.ts:4151:3",[4978]="src/__maker_sdk/math.ts:4159:3",[4979]="src/__maker_sdk/math.ts:4160:5",[4980]="src/__maker_sdk/math.ts:4159:3",[4981]="src/__maker_sdk/math.ts:4177:3",[4982]="src/__maker_sdk/math.ts:4178:22",[4983]="src/__maker_sdk/math.ts:4179:5",[4984]="src/__maker_sdk/math.ts:4177:3",[4985]="src/__maker_sdk/math.ts:4181:3",[4986]="src/__maker_sdk/math.ts:4182:22",[4987]="src/__maker_sdk/math.ts:4183:5",[4988]="src/__maker_sdk/math.ts:4181:3",[4989]="src/__maker_sdk/math.ts:4185:3",[4990]="src/__maker_sdk/math.ts:4186:5",[4991]="src/__maker_sdk/math.ts:4188:9",[4992]="src/__maker_sdk/math.ts:4189:9",[4993]="src/__maker_sdk/math.ts:4190:9",[4995]="src/__maker_sdk/math.ts:4185:3",[4996]="src/__maker_sdk/math.ts:4194:3",[4997]="src/__maker_sdk/math.ts:4195:5",[4998]="src/__maker_sdk/math.ts:4196:7",[4999]="src/__maker_sdk/math.ts:4197:7",[5000]="src/__maker_sdk/math.ts:4198:7",[5002]="src/__maker_sdk/math.ts:4194:3",[5003]="src/__maker_sdk/math.ts:4201:3",[5004]="src/__maker_sdk/math.ts:4202:5",[5005]="src/__maker_sdk/math.ts:4204:9",[5006]="src/__maker_sdk/math.ts:4205:9",[5007]="src/__maker_sdk/math.ts:4206:9",[5009]="src/__maker_sdk/math.ts:4201:3",[5010]="src/__maker_sdk/math.ts:4210:3",[5011]="src/__maker_sdk/math.ts:4211:5",[5012]="src/__maker_sdk/math.ts:4213:9",[5013]="src/__maker_sdk/math.ts:4214:9",[5014]="src/__maker_sdk/math.ts:4215:9",[5016]="src/__maker_sdk/math.ts:4210:3",[5017]="src/__maker_sdk/math.ts:4219:3",[5018]="src/__maker_sdk/math.ts:4220:5",[5019]="src/__maker_sdk/math.ts:4222:9",[5020]="src/__maker_sdk/math.ts:4223:9",[5021]="src/__maker_sdk/math.ts:4224:9",[5023]="src/__maker_sdk/math.ts:4219:3",[5024]="src/__maker_sdk/math.ts:4228:3",[5025]="src/__maker_sdk/math.ts:4229:5",[5026]="src/__maker_sdk/math.ts:4230:22",[5027]="src/__maker_sdk/math.ts:4230:47",[5028]="src/__maker_sdk/math.ts:4230:93",[5030]="src/__maker_sdk/math.ts:4228:3",[5032]="src/__maker_sdk/math.ts:4241:3",[5033]="src/__maker_sdk/math.ts:4242:8",[5035]="src/__maker_sdk/math.ts:4249:13",[5036]="src/__maker_sdk/math.ts:4250:12",[5039]="src/__maker_sdk/math.ts:4251:9",[5040]="src/__maker_sdk/math.ts:4252:26",[5041]="src/__maker_sdk/math.ts:4252:43",[5042]="src/__maker_sdk/math.ts:4252:83",[5046]="src/__maker_sdk/math.ts:4258:12",[5050]="src/__maker_sdk/math.ts:4259:22",[5051]="src/__maker_sdk/math.ts:4260:13",[5052]="src/__maker_sdk/math.ts:4261:11",[5053]="src/__maker_sdk/math.ts:4262:28",[5054]="src/__maker_sdk/math.ts:4262:54",[5055]="src/__maker_sdk/math.ts:4262:94",[5058]="src/__maker_sdk/math.ts:4267:9",[5059]="src/__maker_sdk/math.ts:4268:26",[5060]="src/__maker_sdk/math.ts:4268:52",[5061]="src/__maker_sdk/math.ts:4268:92",[5065]="src/__maker_sdk/math.ts:4274:12",[5069]="src/__maker_sdk/math.ts:4275:26",[5070]="src/__maker_sdk/math.ts:4276:9",[5071]="src/__maker_sdk/math.ts:4278:13",[5072]="src/__maker_sdk/math.ts:4279:13",[5073]="src/__maker_sdk/math.ts:4280:13",[5077]="src/__maker_sdk/math.ts:4284:12",[5081]="src/__maker_sdk/math.ts:4285:30",[5082]="src/__maker_sdk/math.ts:4286:9",[5083]="src/__maker_sdk/math.ts:4288:13",[5084]="src/__maker_sdk/math.ts:4289:13",[5085]="src/__maker_sdk/math.ts:4290:13",[5090]="src/__maker_sdk/math.ts:4241:3",[5091]="src/__maker_sdk/math.ts:4296:3",[5092]="src/__maker_sdk/math.ts:4297:22",[5093]="src/__maker_sdk/math.ts:4298:5",[5094]="src/__maker_sdk/math.ts:4296:3",[5095]="src/__maker_sdk/math.ts:4300:3",[5096]="src/__maker_sdk/math.ts:4301:22",[5097]="src/__maker_sdk/math.ts:4302:5",[5098]="src/__maker_sdk/math.ts:4300:3",[5099]="src/__maker_sdk/math.ts:4306:3",[5100]="src/__maker_sdk/math.ts:4307:22",[5101]="src/__maker_sdk/math.ts:4308:5",[5102]="src/__maker_sdk/math.ts:4306:3",[5103]="src/__maker_sdk/math.ts:4310:3",[5104]="src/__maker_sdk/math.ts:4311:22",[5105]="src/__maker_sdk/math.ts:4312:5",[5106]="src/__maker_sdk/math.ts:4310:3",[5107]="src/__maker_sdk/math.ts:4314:3",[5108]="src/__maker_sdk/math.ts:4315:5",[5109]="src/__maker_sdk/math.ts:4317:9",[5110]="src/__maker_sdk/math.ts:4318:9",[5111]="src/__maker_sdk/math.ts:4319:9",[5113]="src/__maker_sdk/math.ts:4314:3",[5114]="src/__maker_sdk/math.ts:4324:3",[5115]="src/__maker_sdk/math.ts:4325:5",[5116]="src/__maker_sdk/math.ts:4327:9",[5117]="src/__maker_sdk/math.ts:4328:9",[5118]="src/__maker_sdk/math.ts:4329:9",[5120]="src/__maker_sdk/math.ts:4324:3",[5125]="src/__maker_sdk/math.ts:4156:5",[5133]="src/__maker_sdk/math.ts:4163:5",[5141]="src/__maker_sdk/math.ts:4166:5",[5149]="src/__maker_sdk/math.ts:4169:5",[5157]="src/__maker_sdk/math.ts:4172:5",[5165]="src/__maker_sdk/math.ts:4175:5",[5170]="src/__maker_sdk/math.ts:4340:1",[5171]="src/__maker_sdk/math.ts:4341:6",[5173]="src/__maker_sdk/math.ts:4348:11",[5174]="src/__maker_sdk/math.ts:4349:10",[5177]="src/__maker_sdk/math.ts:4350:7",[5178]="src/__maker_sdk/math.ts:4351:24",[5179]="src/__maker_sdk/math.ts:4351:37",[5180]="src/__maker_sdk/math.ts:4351:73",[5184]="src/__maker_sdk/math.ts:4357:10",[5188]="src/__maker_sdk/math.ts:4358:20",[5189]="src/__maker_sdk/math.ts:4359:11",[5190]="src/__maker_sdk/math.ts:4360:9",[5191]="src/__maker_sdk/math.ts:4361:26",[5192]="src/__maker_sdk/math.ts:4361:48",[5193]="src/__maker_sdk/math.ts:4361:83",[5196]="src/__maker_sdk/math.ts:4366:7",[5197]="src/__maker_sdk/math.ts:4367:24",[5198]="src/__maker_sdk/math.ts:4367:46",[5199]="src/__maker_sdk/math.ts:4367:81",[5203]="src/__maker_sdk/math.ts:4373:10",[5207]="src/__maker_sdk/math.ts:4374:24",[5208]="src/__maker_sdk/math.ts:4375:7",[5209]="src/__maker_sdk/math.ts:4376:24",[5210]="src/__maker_sdk/math.ts:4376:57",[5211]="src/__maker_sdk/math.ts:4376:92",[5215]="src/__maker_sdk/math.ts:4382:10",[5219]="src/__maker_sdk/math.ts:4383:28",[5220]="src/__maker_sdk/math.ts:4384:7",[5221]="src/__maker_sdk/math.ts:4386:11",[5222]="src/__maker_sdk/math.ts:4387:11",[5223]="src/__maker_sdk/math.ts:4388:11",[5228]="src/__maker_sdk/math.ts:4340:1",[5232]="src/__maker_sdk/math.ts:4399:1",[5233]="src/__maker_sdk/math.ts:4399:14",[5234]="src/__maker_sdk/math.ts:4399:1",[5235]="src/__maker_sdk/math.ts:4401:3",[5236]="src/__maker_sdk/math.ts:4402:5",[5237]="src/__maker_sdk/math.ts:4401:3",[5239]="src/__maker_sdk/math.ts:4409:3",[5240]="src/__maker_sdk/math.ts:4410:5",[5241]="src/__maker_sdk/math.ts:4409:3",[5242]="src/__maker_sdk/math.ts:4412:3",[5243]="src/__maker_sdk/math.ts:4413:22",[5244]="src/__maker_sdk/math.ts:4414:5",[5245]="src/__maker_sdk/math.ts:4412:3",[5246]="src/__maker_sdk/math.ts:4416:3",[5247]="src/__maker_sdk/math.ts:4417:22",[5248]="src/__maker_sdk/math.ts:4418:5",[5249]="src/__maker_sdk/math.ts:4416:3",[5250]="src/__maker_sdk/math.ts:4420:3",[5251]="src/__maker_sdk/math.ts:4421:22",[5252]="src/__maker_sdk/math.ts:4422:5",[5253]="src/__maker_sdk/math.ts:4420:3",[5254]="src/__maker_sdk/math.ts:4424:3",[5255]="src/__maker_sdk/math.ts:4425:5",[5256]="src/__maker_sdk/math.ts:4426:7",[5257]="src/__maker_sdk/math.ts:4427:7",[5258]="src/__maker_sdk/math.ts:4428:7",[5260]="src/__maker_sdk/math.ts:4424:3",[5261]="src/__maker_sdk/math.ts:4431:3",[5262]="src/__maker_sdk/math.ts:4432:5",[5263]="src/__maker_sdk/math.ts:4433:7",[5264]="src/__maker_sdk/math.ts:4434:7",[5265]="src/__maker_sdk/math.ts:4435:7",[5267]="src/__maker_sdk/math.ts:4431:3",[5268]="src/__maker_sdk/math.ts:4438:3",[5269]="src/__maker_sdk/math.ts:4439:5",[5270]="src/__maker_sdk/math.ts:4440:7",[5271]="src/__maker_sdk/math.ts:4441:7",[5272]="src/__maker_sdk/math.ts:4442:7",[5274]="src/__maker_sdk/math.ts:4438:3",[5275]="src/__maker_sdk/math.ts:4445:3",[5276]="src/__maker_sdk/math.ts:4446:5",[5277]="src/__maker_sdk/math.ts:4448:9",[5278]="src/__maker_sdk/math.ts:4449:9",[5279]="src/__maker_sdk/math.ts:4450:9",[5281]="src/__maker_sdk/math.ts:4445:3",[5282]="src/__maker_sdk/math.ts:4454:3",[5283]="src/__maker_sdk/math.ts:4455:5",[5284]="src/__maker_sdk/math.ts:4457:9",[5285]="src/__maker_sdk/math.ts:4458:9",[5286]="src/__maker_sdk/math.ts:4459:9",[5288]="src/__maker_sdk/math.ts:4454:3",[5289]="src/__maker_sdk/math.ts:4463:3",[5290]="src/__maker_sdk/math.ts:4464:22",[5291]="src/__maker_sdk/math.ts:4465:5",[5292]="src/__maker_sdk/math.ts:4463:3",[5294]="src/__maker_sdk/math.ts:4469:3",[5295]="src/__maker_sdk/math.ts:4469:24",[5297]="src/__maker_sdk/math.ts:4470:13",[5298]="src/__maker_sdk/math.ts:4471:12",[5301]="src/__maker_sdk/math.ts:4472:9",[5302]="src/__maker_sdk/math.ts:4473:26",[5303]="src/__maker_sdk/math.ts:4473:45",[5304]="src/__maker_sdk/math.ts:4473:89",[5308]="src/__maker_sdk/math.ts:4479:12",[5312]="src/__maker_sdk/math.ts:4480:22",[5313]="src/__maker_sdk/math.ts:4481:9",[5314]="src/__maker_sdk/math.ts:4482:26",[5315]="src/__maker_sdk/math.ts:4482:54",[5316]="src/__maker_sdk/math.ts:4482:98",[5321]="src/__maker_sdk/math.ts:4469:3",[5322]="src/__maker_sdk/math.ts:4490:3",[5323]="src/__maker_sdk/math.ts:4491:22",[5324]="src/__maker_sdk/math.ts:4492:5",[5325]="src/__maker_sdk/math.ts:4490:3",[5326]="src/__maker_sdk/math.ts:4494:3",[5327]="src/__maker_sdk/math.ts:4495:5",[5328]="src/__maker_sdk/math.ts:4496:7",[5329]="src/__maker_sdk/math.ts:4497:7",[5330]="src/__maker_sdk/math.ts:4498:7",[5332]="src/__maker_sdk/math.ts:4494:3",[5333]="src/__maker_sdk/math.ts:4501:3",[5334]="src/__maker_sdk/math.ts:4502:5",[5335]="src/__maker_sdk/math.ts:4503:7",[5336]="src/__maker_sdk/math.ts:4504:7",[5337]="src/__maker_sdk/math.ts:4505:7",[5339]="src/__maker_sdk/math.ts:4501:3",[5340]="src/__maker_sdk/math.ts:4521:3",[5341]="src/__maker_sdk/math.ts:4527:8",[5343]="src/__maker_sdk/math.ts:4529:13",[5344]="src/__maker_sdk/math.ts:4530:12",[5347]="src/__maker_sdk/math.ts:4531:26",[5348]="src/__maker_sdk/math.ts:4531:45",[5349]="src/__maker_sdk/math.ts:4531:50",[5350]="src/__maker_sdk/math.ts:4531:63",[5351]="src/__maker_sdk/math.ts:4531:69",[5352]="src/__maker_sdk/math.ts:4531:76",[5354]="src/__maker_sdk/math.ts:4532:9",[5355]="src/__maker_sdk/math.ts:4533:9",[5358]="src/__maker_sdk/math.ts:4535:12",[5362]="src/__maker_sdk/math.ts:4536:29",[5363]="src/__maker_sdk/math.ts:4537:26",[5364]="src/__maker_sdk/math.ts:4537:45",[5365]="src/__maker_sdk/math.ts:4537:50",[5366]="src/__maker_sdk/math.ts:4537:63",[5367]="src/__maker_sdk/math.ts:4537:69",[5368]="src/__maker_sdk/math.ts:4537:76",[5369]="src/__maker_sdk/math.ts:4537:82",[5371]="src/__maker_sdk/math.ts:4538:9",[5372]="src/__maker_sdk/math.ts:4539:9",[5376]="src/__maker_sdk/math.ts:4521:3",[5377]="src/__maker_sdk/math.ts:4546:3",[5378]="src/__maker_sdk/math.ts:4549:8",[5380]="src/__maker_sdk/math.ts:4551:13",[5381]="src/__maker_sdk/math.ts:4552:12",[5384]="src/__maker_sdk/math.ts:4553:26",[5385]="src/__maker_sdk/math.ts:4554:9",[5386]="src/__maker_sdk/math.ts:4555:9",[5389]="src/__maker_sdk/math.ts:4557:12",[5393]="src/__maker_sdk/math.ts:4558:29",[5394]="src/__maker_sdk/math.ts:4559:26",[5395]="src/__maker_sdk/math.ts:4560:9",[5396]="src/__maker_sdk/math.ts:4561:9",[5400]="src/__maker_sdk/math.ts:4546:3",[5401]="src/__maker_sdk/math.ts:4568:3",[5402]="src/__maker_sdk/math.ts:4568:51",[5404]="src/__maker_sdk/math.ts:4569:13",[5405]="src/__maker_sdk/math.ts:4570:12",[5408]="src/__maker_sdk/math.ts:4571:26",[5409]="src/__maker_sdk/math.ts:4572:9",[5410]="src/__maker_sdk/math.ts:4573:9",[5413]="src/__maker_sdk/math.ts:4575:12",[5417]="src/__maker_sdk/math.ts:4576:29",[5418]="src/__maker_sdk/math.ts:4577:26",[5419]="src/__maker_sdk/math.ts:4578:9",[5420]="src/__maker_sdk/math.ts:4579:9",[5424]="src/__maker_sdk/math.ts:4568:3",[5425]="src/__maker_sdk/math.ts:4597:3",[5426]="src/__maker_sdk/math.ts:4603:8",[5428]="src/__maker_sdk/math.ts:4605:13",[5429]="src/__maker_sdk/math.ts:4606:12",[5432]="src/__maker_sdk/math.ts:4607:26",[5433]="src/__maker_sdk/math.ts:4607:50",[5434]="src/__maker_sdk/math.ts:4607:61",[5435]="src/__maker_sdk/math.ts:4607:74",[5436]="src/__maker_sdk/math.ts:4607:80",[5437]="src/__maker_sdk/math.ts:4607:87",[5439]="src/__maker_sdk/math.ts:4608:9",[5440]="src/__maker_sdk/math.ts:4609:9",[5443]="src/__maker_sdk/math.ts:4611:12",[5447]="src/__maker_sdk/math.ts:4612:29",[5448]="src/__maker_sdk/math.ts:4613:26",[5449]="src/__maker_sdk/math.ts:4614:11",[5450]="src/__maker_sdk/math.ts:4615:11",[5451]="src/__maker_sdk/math.ts:4616:11",[5452]="src/__maker_sdk/math.ts:4617:11",[5453]="src/__maker_sdk/math.ts:4618:11",[5454]="src/__maker_sdk/math.ts:4619:11",[5456]="src/__maker_sdk/math.ts:4621:9",[5457]="src/__maker_sdk/math.ts:4622:9",[5461]="src/__maker_sdk/math.ts:4597:3",[5462]="src/__maker_sdk/math.ts:4627:3",[5463]="src/__maker_sdk/math.ts:4628:5",[5464]="src/__maker_sdk/math.ts:4629:7",[5465]="src/__maker_sdk/math.ts:4630:7",[5466]="src/__maker_sdk/math.ts:4631:7",[5468]="src/__maker_sdk/math.ts:4627:3",[5469]="src/__maker_sdk/math.ts:4635:3",[5470]="src/__maker_sdk/math.ts:4636:5",[5471]="src/__maker_sdk/math.ts:4638:9",[5472]="src/__maker_sdk/math.ts:4639:9",[5473]="src/__maker_sdk/math.ts:4640:9",[5475]="src/__maker_sdk/math.ts:4635:3",[5480]="src/__maker_sdk/math.ts:4406:5",[5485]="src/__maker_sdk/math.ts:4648:1",[5486]="src/__maker_sdk/math.ts:4648:28",[5488]="src/__maker_sdk/math.ts:4649:11",[5489]="src/__maker_sdk/math.ts:4650:10",[5492]="src/__maker_sdk/math.ts:4651:7",[5493]="src/__maker_sdk/math.ts:4652:24",[5494]="src/__maker_sdk/math.ts:4652:39",[5495]="src/__maker_sdk/math.ts:4652:79",[5499]="src/__maker_sdk/math.ts:4658:10",[5503]="src/__maker_sdk/math.ts:4659:20",[5504]="src/__maker_sdk/math.ts:4660:7",[5505]="src/__maker_sdk/math.ts:4661:24",[5506]="src/__maker_sdk/math.ts:4661:48",[5507]="src/__maker_sdk/math.ts:4661:88",[5512]="src/__maker_sdk/math.ts:4648:1",[5516]="src/__maker_sdk/math.ts:4674:1",[5517]="src/__maker_sdk/math.ts:4674:14",[5518]="src/__maker_sdk/math.ts:4674:1",[5519]="src/__maker_sdk/math.ts:4676:3",[5520]="src/__maker_sdk/math.ts:4677:5",[5521]="src/__maker_sdk/math.ts:4676:3",[5523]="src/__maker_sdk/math.ts:4684:3",[5524]="src/__maker_sdk/math.ts:4685:5",[5525]="src/__maker_sdk/math.ts:4684:3",[5526]="src/__maker_sdk/math.ts:4693:3",[5527]="src/__maker_sdk/math.ts:4694:22",[5528]="src/__maker_sdk/math.ts:4695:5",[5529]="src/__maker_sdk/math.ts:4693:3",[5530]="src/__maker_sdk/math.ts:4699:3",[5531]="src/__maker_sdk/math.ts:4700:22",[5532]="src/__maker_sdk/math.ts:4701:5",[5533]="src/__maker_sdk/math.ts:4699:3",[5534]="src/__maker_sdk/math.ts:4705:3",[5535]="src/__maker_sdk/math.ts:4706:22",[5536]="src/__maker_sdk/math.ts:4707:5",[5537]="src/__maker_sdk/math.ts:4705:3",[5538]="src/__maker_sdk/math.ts:4709:3",[5539]="src/__maker_sdk/math.ts:4710:5",[5540]="src/__maker_sdk/math.ts:4710:27",[5541]="src/__maker_sdk/math.ts:4710:50",[5542]="src/__maker_sdk/math.ts:4710:96",[5544]="src/__maker_sdk/math.ts:4709:3",[5545]="src/__maker_sdk/math.ts:4714:3",[5546]="src/__maker_sdk/math.ts:4715:5",[5547]="src/__maker_sdk/math.ts:4716:7",[5548]="src/__maker_sdk/math.ts:4717:7",[5549]="src/__maker_sdk/math.ts:4718:7",[5551]="src/__maker_sdk/math.ts:4714:3",[5552]="src/__maker_sdk/math.ts:4721:3",[5553]="src/__maker_sdk/math.ts:4722:5",[5554]="src/__maker_sdk/math.ts:4723:7",[5555]="src/__maker_sdk/math.ts:4724:7",[5556]="src/__maker_sdk/math.ts:4725:7",[5558]="src/__maker_sdk/math.ts:4721:3",[5559]="src/__maker_sdk/math.ts:4728:3",[5560]="src/__maker_sdk/math.ts:4729:5",[5561]="src/__maker_sdk/math.ts:4730:7",[5562]="src/__maker_sdk/math.ts:4731:7",[5563]="src/__maker_sdk/math.ts:4732:7",[5565]="src/__maker_sdk/math.ts:4728:3",[5566]="src/__maker_sdk/math.ts:4735:3",[5567]="src/__maker_sdk/math.ts:4736:5",[5568]="src/__maker_sdk/math.ts:4738:9",[5569]="src/__maker_sdk/math.ts:4739:9",[5570]="src/__maker_sdk/math.ts:4740:9",[5572]="src/__maker_sdk/math.ts:4735:3",[5573]="src/__maker_sdk/math.ts:4744:3",[5574]="src/__maker_sdk/math.ts:4745:5",[5575]="src/__maker_sdk/math.ts:4747:9",[5576]="src/__maker_sdk/math.ts:4748:9",[5577]="src/__maker_sdk/math.ts:4749:9",[5579]="src/__maker_sdk/math.ts:4744:3",[5581]="src/__maker_sdk/math.ts:4759:3",[5582]="src/__maker_sdk/math.ts:4760:8",[5584]="src/__maker_sdk/math.ts:4768:13",[5585]="src/__maker_sdk/math.ts:4769:12",[5588]="src/__maker_sdk/math.ts:4770:9",[5589]="src/__maker_sdk/math.ts:4771:26",[5590]="src/__maker_sdk/math.ts:4771:44",[5591]="src/__maker_sdk/math.ts:4771:86",[5595]="src/__maker_sdk/math.ts:4777:12",[5599]="src/__maker_sdk/math.ts:4778:22",[5600]="src/__maker_sdk/math.ts:4779:13",[5601]="src/__maker_sdk/math.ts:4780:11",[5602]="src/__maker_sdk/math.ts:4781:28",[5603]="src/__maker_sdk/math.ts:4781:55",[5604]="src/__maker_sdk/math.ts:4781:97",[5607]="src/__maker_sdk/math.ts:4786:13",[5608]="src/__maker_sdk/math.ts:4787:11",[5609]="src/__maker_sdk/math.ts:4788:28",[5610]="src/__maker_sdk/math.ts:4788:55",[5611]="src/__maker_sdk/math.ts:4788:97",[5614]="src/__maker_sdk/math.ts:4793:13",[5615]="src/__maker_sdk/math.ts:4794:11",[5616]="src/__maker_sdk/math.ts:4795:28",[5617]="src/__maker_sdk/math.ts:4795:55",[5618]="src/__maker_sdk/math.ts:4795:97",[5621]="src/__maker_sdk/math.ts:4800:9",[5622]="src/__maker_sdk/math.ts:4801:26",[5623]="src/__maker_sdk/math.ts:4801:53",[5624]="src/__maker_sdk/math.ts:4801:95",[5628]="src/__maker_sdk/math.ts:4807:12",[5632]="src/__maker_sdk/math.ts:4808:26",[5633]="src/__maker_sdk/math.ts:4809:9",[5634]="src/__maker_sdk/math.ts:4810:26",[5635]="src/__maker_sdk/math.ts:4810:57",[5636]="src/__maker_sdk/math.ts:4810:99",[5641]="src/__maker_sdk/math.ts:4759:3",[5642]="src/__maker_sdk/math.ts:4818:3",[5643]="src/__maker_sdk/math.ts:4819:22",[5644]="src/__maker_sdk/math.ts:4820:5",[5645]="src/__maker_sdk/math.ts:4818:3",[5646]="src/__maker_sdk/math.ts:4822:3",[5647]="src/__maker_sdk/math.ts:4823:22",[5648]="src/__maker_sdk/math.ts:4824:5",[5649]="src/__maker_sdk/math.ts:4822:3",[5650]="src/__maker_sdk/math.ts:4828:3",[5651]="src/__maker_sdk/math.ts:4829:22",[5652]="src/__maker_sdk/math.ts:4830:5",[5653]="src/__maker_sdk/math.ts:4828:3",[5654]="src/__maker_sdk/math.ts:4832:3",[5655]="src/__maker_sdk/math.ts:4833:22",[5656]="src/__maker_sdk/math.ts:4834:5",[5657]="src/__maker_sdk/math.ts:4832:3",[5658]="src/__maker_sdk/math.ts:4838:3",[5659]="src/__maker_sdk/math.ts:4839:22",[5660]="src/__maker_sdk/math.ts:4840:5",[5661]="src/__maker_sdk/math.ts:4838:3",[5662]="src/__maker_sdk/math.ts:4844:3",[5663]="src/__maker_sdk/math.ts:4845:22",[5664]="src/__maker_sdk/math.ts:4846:5",[5665]="src/__maker_sdk/math.ts:4844:3",[5666]="src/__maker_sdk/math.ts:4850:3",[5667]="src/__maker_sdk/math.ts:4851:22",[5668]="src/__maker_sdk/math.ts:4852:5",[5669]="src/__maker_sdk/math.ts:4850:3",[5670]="src/__maker_sdk/math.ts:4856:3",[5671]="src/__maker_sdk/math.ts:4857:22",[5672]="src/__maker_sdk/math.ts:4858:5",[5673]="src/__maker_sdk/math.ts:4856:3",[5674]="src/__maker_sdk/math.ts:4862:3",[5675]="src/__maker_sdk/math.ts:4863:5",[5676]="src/__maker_sdk/math.ts:4864:7",[5677]="src/__maker_sdk/math.ts:4865:7",[5678]="src/__maker_sdk/math.ts:4866:7",[5680]="src/__maker_sdk/math.ts:4862:3",[5681]="src/__maker_sdk/math.ts:4869:3",[5682]="src/__maker_sdk/math.ts:4870:5",[5683]="src/__maker_sdk/math.ts:4871:7",[5684]="src/__maker_sdk/math.ts:4872:7",[5685]="src/__maker_sdk/math.ts:4873:7",[5687]="src/__maker_sdk/math.ts:4869:3",[5688]="src/__maker_sdk/math.ts:4876:3",[5689]="src/__maker_sdk/math.ts:4877:5",[5690]="src/__maker_sdk/math.ts:4878:7",[5691]="src/__maker_sdk/math.ts:4879:7",[5692]="src/__maker_sdk/math.ts:4880:7",[5694]="src/__maker_sdk/math.ts:4876:3",[5699]="src/__maker_sdk/math.ts:4681:5",[5707]="src/__maker_sdk/math.ts:4688:5",[5715]="src/__maker_sdk/math.ts:4691:5",[5720]="src/__maker_sdk/math.ts:4891:1",[5721]="src/__maker_sdk/math.ts:4892:6",[5723]="src/__maker_sdk/math.ts:4900:11",[5724]="src/__maker_sdk/math.ts:4901:10",[5727]="src/__maker_sdk/math.ts:4902:7",[5728]="src/__maker_sdk/math.ts:4903:24",[5729]="src/__maker_sdk/math.ts:4903:38",[5730]="src/__maker_sdk/math.ts:4903:76",[5734]="src/__maker_sdk/math.ts:4909:10",[5738]="src/__maker_sdk/math.ts:4910:20",[5739]="src/__maker_sdk/math.ts:4911:11",[5740]="src/__maker_sdk/math.ts:4912:9",[5741]="src/__maker_sdk/math.ts:4913:26",[5742]="src/__maker_sdk/math.ts:4913:49",[5743]="src/__maker_sdk/math.ts:4913:86",[5746]="src/__maker_sdk/math.ts:4918:11",[5747]="src/__maker_sdk/math.ts:4919:9",[5748]="src/__maker_sdk/math.ts:4920:26",[5749]="src/__maker_sdk/math.ts:4920:49",[5750]="src/__maker_sdk/math.ts:4920:86",[5753]="src/__maker_sdk/math.ts:4925:11",[5754]="src/__maker_sdk/math.ts:4926:9",[5755]="src/__maker_sdk/math.ts:4927:26",[5756]="src/__maker_sdk/math.ts:4927:49",[5757]="src/__maker_sdk/math.ts:4927:86",[5760]="src/__maker_sdk/math.ts:4932:7",[5761]="src/__maker_sdk/math.ts:4933:24",[5762]="src/__maker_sdk/math.ts:4933:47",[5763]="src/__maker_sdk/math.ts:4933:85",[5767]="src/__maker_sdk/math.ts:4939:10",[5771]="src/__maker_sdk/math.ts:4940:24",[5772]="src/__maker_sdk/math.ts:4941:7",[5773]="src/__maker_sdk/math.ts:4942:24",[5774]="src/__maker_sdk/math.ts:4942:51",[5775]="src/__maker_sdk/math.ts:4942:88",[5780]="src/__maker_sdk/math.ts:4891:1",[5784]="src/__maker_sdk/math.ts:4955:1",[5785]="src/__maker_sdk/math.ts:4955:14",[5786]="src/__maker_sdk/math.ts:4955:1",[5787]="src/__maker_sdk/math.ts:4957:3",[5788]="src/__maker_sdk/math.ts:4958:5",[5789]="src/__maker_sdk/math.ts:4957:3",[5791]="src/__maker_sdk/math.ts:4965:3",[5792]="src/__maker_sdk/math.ts:4966:5",[5793]="src/__maker_sdk/math.ts:4965:3",[5794]="src/__maker_sdk/math.ts:4971:3",[5795]="src/__maker_sdk/math.ts:4972:22",[5796]="src/__maker_sdk/math.ts:4973:5",[5797]="src/__maker_sdk/math.ts:4971:3",[5798]="src/__maker_sdk/math.ts:4975:3",[5799]="src/__maker_sdk/math.ts:4976:22",[5800]="src/__maker_sdk/math.ts:4977:5",[5801]="src/__maker_sdk/math.ts:4975:3",[5802]="src/__maker_sdk/math.ts:4979:3",[5803]="src/__maker_sdk/math.ts:4980:22",[5804]="src/__maker_sdk/math.ts:4981:5",[5805]="src/__maker_sdk/math.ts:4979:3",[5806]="src/__maker_sdk/math.ts:4983:3",[5807]="src/__maker_sdk/math.ts:4984:22",[5808]="src/__maker_sdk/math.ts:4985:5",[5809]="src/__maker_sdk/math.ts:4983:3",[5810]="src/__maker_sdk/math.ts:4989:3",[5811]="src/__maker_sdk/math.ts:4990:22",[5812]="src/__maker_sdk/math.ts:4991:5",[5813]="src/__maker_sdk/math.ts:4989:3",[5814]="src/__maker_sdk/math.ts:4993:3",[5815]="src/__maker_sdk/math.ts:4994:5",[5816]="src/__maker_sdk/math.ts:4996:9",[5817]="src/__maker_sdk/math.ts:4997:9",[5818]="src/__maker_sdk/math.ts:4998:9",[5820]="src/__maker_sdk/math.ts:4993:3",[5821]="src/__maker_sdk/math.ts:5002:3",[5822]="src/__maker_sdk/math.ts:5003:5",[5823]="src/__maker_sdk/math.ts:5003:27",[5824]="src/__maker_sdk/math.ts:5003:48",[5825]="src/__maker_sdk/math.ts:5003:100",[5827]="src/__maker_sdk/math.ts:5002:3",[5829]="src/__maker_sdk/math.ts:5011:3",[5830]="src/__maker_sdk/math.ts:5012:8",[5832]="src/__maker_sdk/math.ts:5014:13",[5833]="src/__maker_sdk/math.ts:5015:12",[5836]="src/__maker_sdk/math.ts:5016:9",[5837]="src/__maker_sdk/math.ts:5017:26",[5838]="src/__maker_sdk/math.ts:5017:48",[5839]="src/__maker_sdk/math.ts:5017:98",[5843]="src/__maker_sdk/math.ts:5023:12",[5847]="src/__maker_sdk/math.ts:5024:22",[5848]="src/__maker_sdk/math.ts:5025:13",[5849]="src/__maker_sdk/math.ts:5026:11",[5850]="src/__maker_sdk/math.ts:5028:15",[5851]="src/__maker_sdk/math.ts:5029:15",[5852]="src/__maker_sdk/math.ts:5030:15",[5855]="src/__maker_sdk/math.ts:5033:13",[5856]="src/__maker_sdk/math.ts:5034:11",[5857]="src/__maker_sdk/math.ts:5036:15",[5858]="src/__maker_sdk/math.ts:5037:15",[5859]="src/__maker_sdk/math.ts:5038:15",[5862]="src/__maker_sdk/math.ts:5041:9",[5863]="src/__maker_sdk/math.ts:5043:13",[5864]="src/__maker_sdk/math.ts:5044:13",[5865]="src/__maker_sdk/math.ts:5045:13",[5870]="src/__maker_sdk/math.ts:5011:3",[5871]="src/__maker_sdk/math.ts:5051:3",[5872]="src/__maker_sdk/math.ts:5052:22",[5873]="src/__maker_sdk/math.ts:5053:5",[5874]="src/__maker_sdk/math.ts:5051:3",[5875]="src/__maker_sdk/math.ts:5055:3",[5876]="src/__maker_sdk/math.ts:5056:22",[5877]="src/__maker_sdk/math.ts:5057:5",[5878]="src/__maker_sdk/math.ts:5055:3",[5879]="src/__maker_sdk/math.ts:5059:3",[5880]="src/__maker_sdk/math.ts:5060:22",[5881]="src/__maker_sdk/math.ts:5061:5",[5882]="src/__maker_sdk/math.ts:5059:3",[5883]="src/__maker_sdk/math.ts:5064:3",[5884]="src/__maker_sdk/math.ts:5065:22",[5885]="src/__maker_sdk/math.ts:5066:5",[5886]="src/__maker_sdk/math.ts:5064:3",[5887]="src/__maker_sdk/math.ts:5069:3",[5888]="src/__maker_sdk/math.ts:5070:22",[5889]="src/__maker_sdk/math.ts:5071:5",[5890]="src/__maker_sdk/math.ts:5069:3",[5891]="src/__maker_sdk/math.ts:5074:3",[5892]="src/__maker_sdk/math.ts:5075:5",[5893]="src/__maker_sdk/math.ts:5077:9",[5894]="src/__maker_sdk/math.ts:5078:9",[5895]="src/__maker_sdk/math.ts:5079:9",[5897]="src/__maker_sdk/math.ts:5074:3",[5902]="src/__maker_sdk/math.ts:4962:5",[5910]="src/__maker_sdk/math.ts:4969:5",[5915]="src/__maker_sdk/math.ts:5089:1",[5916]="src/__maker_sdk/math.ts:5090:6",[5918]="src/__maker_sdk/math.ts:5092:11",[5919]="src/__maker_sdk/math.ts:5093:10",[5922]="src/__maker_sdk/math.ts:5094:7",[5923]="src/__maker_sdk/math.ts:5095:24",[5924]="src/__maker_sdk/math.ts:5095:42",[5925]="src/__maker_sdk/math.ts:5095:87",[5929]="src/__maker_sdk/math.ts:5101:10",[5933]="src/__maker_sdk/math.ts:5102:20",[5934]="src/__maker_sdk/math.ts:5103:11",[5935]="src/__maker_sdk/math.ts:5104:9",[5936]="src/__maker_sdk/math.ts:5105:26",[5937]="src/__maker_sdk/math.ts:5105:53",[5938]="src/__maker_sdk/math.ts:5105:98",[5941]="src/__maker_sdk/math.ts:5110:11",[5942]="src/__maker_sdk/math.ts:5111:9",[5943]="src/__maker_sdk/math.ts:5112:26",[5944]="src/__maker_sdk/math.ts:5112:53",[5945]="src/__maker_sdk/math.ts:5112:98",[5948]="src/__maker_sdk/math.ts:5117:7",[5949]="src/__maker_sdk/math.ts:5118:24",[5950]="src/__maker_sdk/math.ts:5118:51",[5951]="src/__maker_sdk/math.ts:5118:96",[5956]="src/__maker_sdk/math.ts:5089:1",[5960]="src/__maker_sdk/math.ts:5131:1",[5961]="src/__maker_sdk/math.ts:5131:14",[5962]="src/__maker_sdk/math.ts:5131:1",[5963]="src/__maker_sdk/math.ts:5133:3",[5964]="src/__maker_sdk/math.ts:5134:5",[5965]="src/__maker_sdk/math.ts:5133:3",[5967]="src/__maker_sdk/math.ts:5141:3",[5968]="src/__maker_sdk/math.ts:5142:5",[5969]="src/__maker_sdk/math.ts:5141:3",[5970]="src/__maker_sdk/math.ts:5147:3",[5971]="src/__maker_sdk/math.ts:5148:5",[5972]="src/__maker_sdk/math.ts:5148:27",[5973]="src/__maker_sdk/math.ts:5148:48",[5974]="src/__maker_sdk/math.ts:5148:100",[5976]="src/__maker_sdk/math.ts:5147:3",[5977]="src/__maker_sdk/math.ts:5152:3",[5978]="src/__maker_sdk/math.ts:5153:5",[5979]="src/__maker_sdk/math.ts:5154:7",[5980]="src/__maker_sdk/math.ts:5155:7",[5981]="src/__maker_sdk/math.ts:5156:7",[5983]="src/__maker_sdk/math.ts:5152:3",[5984]="src/__maker_sdk/math.ts:5159:3",[5985]="src/__maker_sdk/math.ts:5160:5",[5986]="src/__maker_sdk/math.ts:5161:7",[5987]="src/__maker_sdk/math.ts:5162:7",[5988]="src/__maker_sdk/math.ts:5163:7",[5990]="src/__maker_sdk/math.ts:5159:3",[5991]="src/__maker_sdk/math.ts:5166:3",[5992]="src/__maker_sdk/math.ts:5167:5",[5993]="src/__maker_sdk/math.ts:5168:7",[5994]="src/__maker_sdk/math.ts:5169:7",[5995]="src/__maker_sdk/math.ts:5170:7",[5997]="src/__maker_sdk/math.ts:5166:3",[5999]="src/__maker_sdk/math.ts:5175:3",[6000]="src/__maker_sdk/math.ts:5175:24",[6002]="src/__maker_sdk/math.ts:5176:13",[6003]="src/__maker_sdk/math.ts:5177:12",[6006]="src/__maker_sdk/math.ts:5178:9",[6007]="src/__maker_sdk/math.ts:5179:26",[6008]="src/__maker_sdk/math.ts:5179:48",[6009]="src/__maker_sdk/math.ts:5179:98",[6013]="src/__maker_sdk/math.ts:5185:12",[6017]="src/__maker_sdk/math.ts:5186:22",[6018]="src/__maker_sdk/math.ts:5187:9",[6019]="src/__maker_sdk/math.ts:5188:26",[6020]="src/__maker_sdk/math.ts:5188:50",[6021]="src/__maker_sdk/math.ts:5188:100",[6026]="src/__maker_sdk/math.ts:5175:3",[6028]="src/__maker_sdk/math.ts:5196:3",[6029]="src/__maker_sdk/math.ts:5197:5",[6030]="src/__maker_sdk/math.ts:5199:9",[6031]="src/__maker_sdk/math.ts:5200:9",[6032]="src/__maker_sdk/math.ts:5201:9",[6034]="src/__maker_sdk/math.ts:5196:3",[6039]="src/__maker_sdk/math.ts:5138:5",[6047]="src/__maker_sdk/math.ts:5145:5",[6055]="src/__maker_sdk/math.ts:5206:11",[6056]="src/__maker_sdk/math.ts:5207:5",[6061]="src/__maker_sdk/math.ts:5219:1",[6062]="src/__maker_sdk/math.ts:5220:3",[6063]="src/__maker_sdk/math.ts:5221:20",[6064]="src/__maker_sdk/math.ts:5221:49",[6065]="src/__maker_sdk/math.ts:5221:94",[6067]="src/__maker_sdk/math.ts:5219:1",[6071]="src/__maker_sdk/math.ts:5232:1",[6072]="src/__maker_sdk/math.ts:5232:14",[6073]="src/__maker_sdk/math.ts:5232:1",[6074]="src/__maker_sdk/math.ts:5234:3",[6075]="src/__maker_sdk/math.ts:5235:5",[6076]="src/__maker_sdk/math.ts:5234:3",[6078]="src/__maker_sdk/math.ts:5242:3",[6079]="src/__maker_sdk/math.ts:5243:5",[6080]="src/__maker_sdk/math.ts:5242:3",[6081]="src/__maker_sdk/math.ts:5245:3",[6082]="src/__maker_sdk/math.ts:5246:22",[6083]="src/__maker_sdk/math.ts:5247:5",[6084]="src/__maker_sdk/math.ts:5245:3",[6085]="src/__maker_sdk/math.ts:5251:3",[6086]="src/__maker_sdk/math.ts:5252:5",[6087]="src/__maker_sdk/math.ts:5253:7",[6088]="src/__maker_sdk/math.ts:5254:7",[6089]="src/__maker_sdk/math.ts:5255:7",[6091]="src/__maker_sdk/math.ts:5251:3",[6092]="src/__maker_sdk/math.ts:5258:3",[6093]="src/__maker_sdk/math.ts:5259:22",[6094]="src/__maker_sdk/math.ts:5260:5",[6095]="src/__maker_sdk/math.ts:5258:3",[6096]="src/__maker_sdk/math.ts:5264:3",[6097]="src/__maker_sdk/math.ts:5265:5",[6098]="src/__maker_sdk/math.ts:5266:7",[6099]="src/__maker_sdk/math.ts:5267:7",[6100]="src/__maker_sdk/math.ts:5268:7",[6102]="src/__maker_sdk/math.ts:5264:3",[6103]="src/__maker_sdk/math.ts:5271:3",[6104]="src/__maker_sdk/math.ts:5272:5",[6105]="src/__maker_sdk/math.ts:5273:7",[6106]="src/__maker_sdk/math.ts:5274:7",[6107]="src/__maker_sdk/math.ts:5275:7",[6109]="src/__maker_sdk/math.ts:5271:3",[6110]="src/__maker_sdk/math.ts:5278:3",[6111]="src/__maker_sdk/math.ts:5279:5",[6112]="src/__maker_sdk/math.ts:5280:7",[6113]="src/__maker_sdk/math.ts:5281:7",[6114]="src/__maker_sdk/math.ts:5282:7",[6116]="src/__maker_sdk/math.ts:5278:3",[6117]="src/__maker_sdk/math.ts:5285:3",[6118]="src/__maker_sdk/math.ts:5286:5",[6119]="src/__maker_sdk/math.ts:5287:7",[6120]="src/__maker_sdk/math.ts:5288:7",[6121]="src/__maker_sdk/math.ts:5289:7",[6123]="src/__maker_sdk/math.ts:5285:3",[6124]="src/__maker_sdk/math.ts:5292:3",[6125]="src/__maker_sdk/math.ts:5293:5",[6126]="src/__maker_sdk/math.ts:5294:7",[6127]="src/__maker_sdk/math.ts:5295:7",[6128]="src/__maker_sdk/math.ts:5296:7",[6130]="src/__maker_sdk/math.ts:5292:3",[6131]="src/__maker_sdk/math.ts:5299:3",[6132]="src/__maker_sdk/math.ts:5300:5",[6133]="src/__maker_sdk/math.ts:5301:7",[6134]="src/__maker_sdk/math.ts:5302:7",[6135]="src/__maker_sdk/math.ts:5303:7",[6137]="src/__maker_sdk/math.ts:5299:3",[6139]="src/__maker_sdk/math.ts:5306:3",[6140]="src/__maker_sdk/math.ts:5306:24",[6141]="src/__maker_sdk/math.ts:5307:9",[6142]="src/__maker_sdk/math.ts:5308:7",[6143]="src/__maker_sdk/math.ts:5310:11",[6144]="src/__maker_sdk/math.ts:5311:11",[6145]="src/__maker_sdk/math.ts:5312:11",[6148]="src/__maker_sdk/math.ts:5315:5",[6149]="src/__maker_sdk/math.ts:5317:9",[6150]="src/__maker_sdk/math.ts:5318:9",[6151]="src/__maker_sdk/math.ts:5319:9",[6153]="src/__maker_sdk/math.ts:5306:3",[6158]="src/__maker_sdk/math.ts:5239:5",[6163]="src/__maker_sdk/math.ts:5325:1",[6164]="src/__maker_sdk/math.ts:5325:36",[6165]="src/__maker_sdk/math.ts:5326:7",[6166]="src/__maker_sdk/math.ts:5327:5",[6167]="src/__maker_sdk/math.ts:5328:22",[6168]="src/__maker_sdk/math.ts:5328:45",[6169]="src/__maker_sdk/math.ts:5328:100",[6172]="src/__maker_sdk/math.ts:5333:3",[6173]="src/__maker_sdk/math.ts:5335:7",[6174]="src/__maker_sdk/math.ts:5336:7",[6175]="src/__maker_sdk/math.ts:5337:7",[6177]="src/__maker_sdk/math.ts:5325:1",[6179]="src/__maker_sdk/math.ts:5341:1",[6180]="src/__maker_sdk/math.ts:5342:3",[6181]="src/__maker_sdk/math.ts:5344:7",[6182]="src/__maker_sdk/math.ts:5345:7",[6183]="src/__maker_sdk/math.ts:5346:7",[6185]="src/__maker_sdk/math.ts:5341:1",[6187]="src/__maker_sdk/math.ts:5350:1",[6188]="src/__maker_sdk/math.ts:5351:3",[6189]="src/__maker_sdk/math.ts:5352:20",[6190]="src/__maker_sdk/math.ts:5352:41",[6191]="src/__maker_sdk/math.ts:5352:85",[6193]="src/__maker_sdk/math.ts:5350:1",[6195]="src/__maker_sdk/math.ts:5358:1",[6196]="src/__maker_sdk/math.ts:5359:3",[6197]="src/__maker_sdk/math.ts:5360:20",[6198]="src/__maker_sdk/math.ts:5360:43",[6199]="src/__maker_sdk/math.ts:5360:89",[6201]="src/__maker_sdk/math.ts:5358:1",[6203]="src/__maker_sdk/math.ts:5366:1",[6204]="src/__maker_sdk/math.ts:5367:3",[6205]="src/__maker_sdk/math.ts:5368:20",[6206]="src/__maker_sdk/math.ts:5368:46",[6207]="src/__maker_sdk/math.ts:5368:95",[6209]="src/__maker_sdk/math.ts:5366:1",[6211]="src/__maker_sdk/math.ts:5374:1",[6212]="src/__maker_sdk/math.ts:5375:3",[6213]="src/__maker_sdk/math.ts:5376:20",[6214]="src/__maker_sdk/math.ts:5376:46",[6215]="src/__maker_sdk/math.ts:5376:95",[6217]="src/__maker_sdk/math.ts:5374:1",[6219]="src/__maker_sdk/math.ts:5382:1",[6220]="src/__maker_sdk/math.ts:5383:3",[6221]="src/__maker_sdk/math.ts:5384:20",[6222]="src/__maker_sdk/math.ts:5384:46",[6223]="src/__maker_sdk/math.ts:5384:95",[6225]="src/__maker_sdk/math.ts:5382:1",[6227]="src/__maker_sdk/math.ts:5390:1",[6228]="src/__maker_sdk/math.ts:5391:3",[6229]="src/__maker_sdk/math.ts:5392:20",[6230]="src/__maker_sdk/math.ts:5392:40",[6231]="src/__maker_sdk/math.ts:5392:83",[6233]="src/__maker_sdk/math.ts:5390:1",[6235]="src/__maker_sdk/math.ts:5398:1",[6236]="src/__maker_sdk/math.ts:5399:3",[6237]="src/__maker_sdk/math.ts:5400:20",[6238]="src/__maker_sdk/math.ts:5400:43",[6239]="src/__maker_sdk/math.ts:5400:89",[6241]="src/__maker_sdk/math.ts:5398:1",[6243]="src/__maker_sdk/math.ts:5406:1",[6244]="src/__maker_sdk/math.ts:5407:3",[6245]="src/__maker_sdk/math.ts:5408:20",[6246]="src/__maker_sdk/math.ts:5408:43",[6247]="src/__maker_sdk/math.ts:5408:89",[6249]="src/__maker_sdk/math.ts:5406:1",[6251]="src/__maker_sdk/math.ts:5414:1",[6252]="src/__maker_sdk/math.ts:5415:3",[6253]="src/__maker_sdk/math.ts:5417:7",[6254]="src/__maker_sdk/math.ts:5418:7",[6255]="src/__maker_sdk/math.ts:5419:7",[6257]="src/__maker_sdk/math.ts:5414:1",[6259]="src/__maker_sdk/math.ts:5423:1",[6260]="src/__maker_sdk/math.ts:5424:3",[6261]="src/__maker_sdk/math.ts:5425:20",[6262]="src/__maker_sdk/math.ts:5425:43",[6263]="src/__maker_sdk/math.ts:5425:89",[6265]="src/__maker_sdk/math.ts:5423:1",[6267]="src/__maker_sdk/math.ts:5431:1",[6268]="src/__maker_sdk/math.ts:5432:3",[6269]="src/__maker_sdk/math.ts:5433:20",[6270]="src/__maker_sdk/math.ts:5433:45",[6271]="src/__maker_sdk/math.ts:5433:93",[6273]="src/__maker_sdk/math.ts:5431:1",[6275]="src/__maker_sdk/math.ts:5439:1",[6276]="src/__maker_sdk/math.ts:5440:3",[6277]="src/__maker_sdk/math.ts:5441:20",[6278]="src/__maker_sdk/math.ts:5441:43",[6279]="src/__maker_sdk/math.ts:5441:89",[6281]="src/__maker_sdk/math.ts:5439:1",[6286]="src/__maker_sdk/math.ts:5455:1",[6287]="src/__maker_sdk/math.ts:5456:6",[6289]="src/__maker_sdk/math.ts:5461:3",[6290]="src/__maker_sdk/math.ts:5467:5",[6291]="src/__maker_sdk/math.ts:5461:3",[6292]="src/__maker_sdk/math.ts:5469:7",[6293]="src/__maker_sdk/math.ts:5470:26",[6294]="src/__maker_sdk/math.ts:5471:5",[6295]="src/__maker_sdk/math.ts:5473:9",[6296]="src/__maker_sdk/math.ts:5474:9",[6297]="src/__maker_sdk/math.ts:5475:9",[6301]="src/__maker_sdk/math.ts:5479:3",[6302]="src/__maker_sdk/math.ts:5482:5",[6303]="src/__maker_sdk/math.ts:5479:3",[6304]="src/__maker_sdk/math.ts:5484:7",[6305]="src/__maker_sdk/math.ts:5485:26",[6306]="src/__maker_sdk/math.ts:5486:5",[6307]="src/__maker_sdk/math.ts:5488:9",[6308]="src/__maker_sdk/math.ts:5489:9",[6309]="src/__maker_sdk/math.ts:5490:9",[6312]="src/__maker_sdk/math.ts:5494:24",[6313]="src/__maker_sdk/math.ts:5495:3",[6314]="src/__maker_sdk/math.ts:5497:7",[6315]="src/__maker_sdk/math.ts:5498:7",[6316]="src/__maker_sdk/math.ts:5499:7",[6318]="src/__maker_sdk/math.ts:5455:1",[6323]="src/__maker_sdk/math.ts:5513:1",[6324]="src/__maker_sdk/math.ts:5514:6",[6326]="src/__maker_sdk/math.ts:5521:3",[6327]="src/__maker_sdk/math.ts:5529:5",[6328]="src/__maker_sdk/math.ts:5521:3",[6329]="src/__maker_sdk/math.ts:5531:7",[6330]="src/__maker_sdk/math.ts:5532:22",[6331]="src/__maker_sdk/math.ts:5533:5",[6332]="src/__maker_sdk/math.ts:5535:9",[6333]="src/__maker_sdk/math.ts:5536:9",[6334]="src/__maker_sdk/math.ts:5537:9",[6338]="src/__maker_sdk/math.ts:5541:3",[6339]="src/__maker_sdk/math.ts:5548:5",[6340]="src/__maker_sdk/math.ts:5541:3",[6341]="src/__maker_sdk/math.ts:5550:7",[6342]="src/__maker_sdk/math.ts:5551:22",[6343]="src/__maker_sdk/math.ts:5552:5",[6344]="src/__maker_sdk/math.ts:5554:9",[6345]="src/__maker_sdk/math.ts:5555:9",[6346]="src/__maker_sdk/math.ts:5556:9",[6350]="src/__maker_sdk/math.ts:5560:3",[6351]="src/__maker_sdk/math.ts:5566:5",[6352]="src/__maker_sdk/math.ts:5560:3",[6353]="src/__maker_sdk/math.ts:5568:7",[6354]="src/__maker_sdk/math.ts:5569:22",[6355]="src/__maker_sdk/math.ts:5570:5",[6356]="src/__maker_sdk/math.ts:5572:9",[6357]="src/__maker_sdk/math.ts:5573:9",[6358]="src/__maker_sdk/math.ts:5574:9",[6362]="src/__maker_sdk/math.ts:5578:3",[6363]="src/__maker_sdk/math.ts:5581:5",[6364]="src/__maker_sdk/math.ts:5578:3",[6365]="src/__maker_sdk/math.ts:5583:7",[6366]="src/__maker_sdk/math.ts:5584:22",[6367]="src/__maker_sdk/math.ts:5585:5",[6368]="src/__maker_sdk/math.ts:5587:9",[6369]="src/__maker_sdk/math.ts:5588:9",[6370]="src/__maker_sdk/math.ts:5589:9",[6373]="src/__maker_sdk/math.ts:5593:20",[6374]="src/__maker_sdk/math.ts:5594:3",[6375]="src/__maker_sdk/math.ts:5595:20",[6376]="src/__maker_sdk/math.ts:5595:57",[6377]="src/__maker_sdk/math.ts:5595:99",[6379]="src/__maker_sdk/math.ts:5513:1",[6384]="src/__maker_sdk/math.ts:5611:1",[6385]="src/__maker_sdk/math.ts:5612:6",[6387]="src/__maker_sdk/math.ts:5619:3",[6388]="src/__maker_sdk/math.ts:5627:5",[6389]="src/__maker_sdk/math.ts:5619:3",[6390]="src/__maker_sdk/math.ts:5629:7",[6391]="src/__maker_sdk/math.ts:5630:22",[6392]="src/__maker_sdk/math.ts:5631:5",[6393]="src/__maker_sdk/math.ts:5633:9",[6394]="src/__maker_sdk/math.ts:5634:9",[6395]="src/__maker_sdk/math.ts:5635:9",[6399]="src/__maker_sdk/math.ts:5639:3",[6400]="src/__maker_sdk/math.ts:5646:5",[6401]="src/__maker_sdk/math.ts:5639:3",[6402]="src/__maker_sdk/math.ts:5648:7",[6403]="src/__maker_sdk/math.ts:5649:22",[6404]="src/__maker_sdk/math.ts:5650:5",[6405]="src/__maker_sdk/math.ts:5652:9",[6406]="src/__maker_sdk/math.ts:5653:9",[6407]="src/__maker_sdk/math.ts:5654:9",[6411]="src/__maker_sdk/math.ts:5658:3",[6412]="src/__maker_sdk/math.ts:5664:5",[6413]="src/__maker_sdk/math.ts:5658:3",[6414]="src/__maker_sdk/math.ts:5666:7",[6415]="src/__maker_sdk/math.ts:5667:22",[6416]="src/__maker_sdk/math.ts:5668:5",[6417]="src/__maker_sdk/math.ts:5670:9",[6418]="src/__maker_sdk/math.ts:5671:9",[6419]="src/__maker_sdk/math.ts:5672:9",[6423]="src/__maker_sdk/math.ts:5676:3",[6424]="src/__maker_sdk/math.ts:5679:5",[6425]="src/__maker_sdk/math.ts:5676:3",[6426]="src/__maker_sdk/math.ts:5681:7",[6427]="src/__maker_sdk/math.ts:5682:22",[6428]="src/__maker_sdk/math.ts:5683:5",[6429]="src/__maker_sdk/math.ts:5685:9",[6430]="src/__maker_sdk/math.ts:5686:9",[6431]="src/__maker_sdk/math.ts:5687:9",[6434]="src/__maker_sdk/math.ts:5691:20",[6435]="src/__maker_sdk/math.ts:5692:3",[6436]="src/__maker_sdk/math.ts:5693:20",[6437]="src/__maker_sdk/math.ts:5693:57",[6438]="src/__maker_sdk/math.ts:5693:99",[6440]="src/__maker_sdk/math.ts:5611:1",[6445]="src/__maker_sdk/math.ts:5707:1",[6446]="src/__maker_sdk/math.ts:5707:32",[6447]="src/__maker_sdk/math.ts:5708:16",[6448]="src/__maker_sdk/math.ts:5709:7",[6449]="src/__maker_sdk/math.ts:5710:5",[6450]="src/__maker_sdk/math.ts:5711:22",[6451]="src/__maker_sdk/math.ts:5711:50",[6452]="src/__maker_sdk/math.ts:5711:95",[6455]="src/__maker_sdk/math.ts:5716:7",[6456]="src/__maker_sdk/math.ts:5717:5",[6457]="src/__maker_sdk/math.ts:5718:22",[6458]="src/__maker_sdk/math.ts:5718:50",[6459]="src/__maker_sdk/math.ts:5718:95",[6462]="src/__maker_sdk/math.ts:5723:3",[6463]="src/__maker_sdk/math.ts:5724:20",[6464]="src/__maker_sdk/math.ts:5724:48",[6465]="src/__maker_sdk/math.ts:5724:92",[6467]="src/__maker_sdk/math.ts:5707:1",[6472]="src/__maker_sdk/math.ts:5738:1",[6473]="src/__maker_sdk/math.ts:5738:32",[6474]="src/__maker_sdk/math.ts:5739:16",[6475]="src/__maker_sdk/math.ts:5740:7",[6476]="src/__maker_sdk/math.ts:5741:5",[6477]="src/__maker_sdk/math.ts:5742:22",[6478]="src/__maker_sdk/math.ts:5742:50",[6479]="src/__maker_sdk/math.ts:5742:95",[6482]="src/__maker_sdk/math.ts:5747:7",[6483]="src/__maker_sdk/math.ts:5748:5",[6484]="src/__maker_sdk/math.ts:5749:22",[6485]="src/__maker_sdk/math.ts:5749:50",[6486]="src/__maker_sdk/math.ts:5749:95",[6489]="src/__maker_sdk/math.ts:5754:3",[6490]="src/__maker_sdk/math.ts:5755:20",[6491]="src/__maker_sdk/math.ts:5755:48",[6492]="src/__maker_sdk/math.ts:5755:92",[6494]="src/__maker_sdk/math.ts:5738:1",[6499]="src/__maker_sdk/math.ts:5769:1",[6500]="src/__maker_sdk/math.ts:5769:31",[6501]="src/__maker_sdk/math.ts:5770:16",[6502]="src/__maker_sdk/math.ts:5771:7",[6503]="src/__maker_sdk/math.ts:5772:5",[6504]="src/__maker_sdk/math.ts:5773:22",[6505]="src/__maker_sdk/math.ts:5773:49",[6506]="src/__maker_sdk/math.ts:5773:93",[6509]="src/__maker_sdk/math.ts:5778:7",[6510]="src/__maker_sdk/math.ts:5779:5",[6511]="src/__maker_sdk/math.ts:5780:22",[6512]="src/__maker_sdk/math.ts:5780:49",[6513]="src/__maker_sdk/math.ts:5780:93",[6516]="src/__maker_sdk/math.ts:5785:3",[6517]="src/__maker_sdk/math.ts:5786:20",[6518]="src/__maker_sdk/math.ts:5786:47",[6519]="src/__maker_sdk/math.ts:5786:90",[6521]="src/__maker_sdk/math.ts:5769:1",[6526]="src/__maker_sdk/math.ts:5799:1",[6527]="src/__maker_sdk/math.ts:5799:37",[6528]="src/__maker_sdk/math.ts:5800:16",[6529]="src/__maker_sdk/math.ts:5801:7",[6530]="src/__maker_sdk/math.ts:5802:5",[6531]="src/__maker_sdk/math.ts:5804:9",[6532]="src/__maker_sdk/math.ts:5805:9",[6533]="src/__maker_sdk/math.ts:5806:9",[6536]="src/__maker_sdk/math.ts:5809:3",[6537]="src/__maker_sdk/math.ts:5811:7",[6538]="src/__maker_sdk/math.ts:5812:7",[6539]="src/__maker_sdk/math.ts:5813:7",[6541]="src/__maker_sdk/math.ts:5799:1",[6546]="src/__maker_sdk/math.ts:5824:1",[6547]="src/__maker_sdk/math.ts:5824:37",[6548]="src/__maker_sdk/math.ts:5825:16",[6549]="src/__maker_sdk/math.ts:5826:7",[6550]="src/__maker_sdk/math.ts:5827:5",[6551]="src/__maker_sdk/math.ts:5829:9",[6552]="src/__maker_sdk/math.ts:5830:9",[6553]="src/__maker_sdk/math.ts:5831:9",[6556]="src/__maker_sdk/math.ts:5834:3",[6557]="src/__maker_sdk/math.ts:5836:7",[6558]="src/__maker_sdk/math.ts:5837:7",[6559]="src/__maker_sdk/math.ts:5838:7",[6561]="src/__maker_sdk/math.ts:5824:1",[6566]="src/__maker_sdk/math.ts:5849:1",[6567]="src/__maker_sdk/math.ts:5849:36",[6568]="src/__maker_sdk/math.ts:5850:16",[6569]="src/__maker_sdk/math.ts:5851:7",[6570]="src/__maker_sdk/math.ts:5852:5",[6571]="src/__maker_sdk/math.ts:5854:9",[6572]="src/__maker_sdk/math.ts:5855:9",[6573]="src/__maker_sdk/math.ts:5856:9",[6576]="src/__maker_sdk/math.ts:5859:3",[6577]="src/__maker_sdk/math.ts:5861:7",[6578]="src/__maker_sdk/math.ts:5862:7",[6579]="src/__maker_sdk/math.ts:5863:7",[6581]="src/__maker_sdk/math.ts:5849:1",[6586]="src/__maker_sdk/math.ts:5875:1",[6587]="src/__maker_sdk/math.ts:5875:33",[6588]="src/__maker_sdk/math.ts:5876:16",[6589]="src/__maker_sdk/math.ts:5877:7",[6590]="src/__maker_sdk/math.ts:5878:5",[6591]="src/__maker_sdk/math.ts:5879:7",[6592]="src/__maker_sdk/math.ts:5880:7",[6593]="src/__maker_sdk/math.ts:5881:7",[6596]="src/__maker_sdk/math.ts:5883:7",[6597]="src/__maker_sdk/math.ts:5884:5",[6598]="src/__maker_sdk/math.ts:5884:27",[6599]="src/__maker_sdk/math.ts:5884:49",[6600]="src/__maker_sdk/math.ts:5884:95",[6603]="src/__maker_sdk/math.ts:5887:3",[6604]="src/__maker_sdk/math.ts:5887:25",[6605]="src/__maker_sdk/math.ts:5887:54",[6606]="src/__maker_sdk/math.ts:5887:100",[6608]="src/__maker_sdk/math.ts:5875:1",[6613]="src/__maker_sdk/math.ts:5896:1",[6614]="src/__maker_sdk/math.ts:5897:3",[6615]="src/__maker_sdk/math.ts:5898:20",[6616]="src/__maker_sdk/math.ts:5898:38",[6617]="src/__maker_sdk/math.ts:5898:83",[6619]="src/__maker_sdk/math.ts:5896:1"}); return ____makerStack.run(function()
+local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("__maker_sdk/math.lua", {[9]="src/__maker_sdk/math.ts:2:1",[10]="src/__maker_sdk/math.ts:2:10",[11]="src/__maker_sdk/math.ts:1:13",[16]="src/__maker_sdk/math.ts:9:1",[17]="src/__maker_sdk/math.ts:9:14",[18]="src/__maker_sdk/math.ts:9:1",[19]="src/__maker_sdk/math.ts:11:3",[20]="src/__maker_sdk/math.ts:12:5",[21]="src/__maker_sdk/math.ts:11:3",[23]="src/__maker_sdk/math.ts:19:3",[24]="src/__maker_sdk/math.ts:20:5",[25]="src/__maker_sdk/math.ts:19:3",[26]="src/__maker_sdk/math.ts:79:3",[27]="src/__maker_sdk/math.ts:80:5",[28]="src/__maker_sdk/math.ts:80:28",[29]="src/__maker_sdk/math.ts:80:50",[30]="src/__maker_sdk/math.ts:80:97",[32]="src/__maker_sdk/math.ts:79:3",[33]="src/__maker_sdk/math.ts:85:3",[34]="src/__maker_sdk/math.ts:86:5",[35]="src/__maker_sdk/math.ts:87:7",[36]="src/__maker_sdk/math.ts:88:7",[37]="src/__maker_sdk/math.ts:89:7",[39]="src/__maker_sdk/math.ts:85:3",[40]="src/__maker_sdk/math.ts:93:3",[41]="src/__maker_sdk/math.ts:94:5",[42]="src/__maker_sdk/math.ts:95:7",[43]="src/__maker_sdk/math.ts:96:7",[44]="src/__maker_sdk/math.ts:97:7",[46]="src/__maker_sdk/math.ts:93:3",[47]="src/__maker_sdk/math.ts:101:3",[48]="src/__maker_sdk/math.ts:102:5",[49]="src/__maker_sdk/math.ts:103:7",[50]="src/__maker_sdk/math.ts:104:7",[51]="src/__maker_sdk/math.ts:105:7",[53]="src/__maker_sdk/math.ts:101:3",[54]="src/__maker_sdk/math.ts:109:3",[55]="src/__maker_sdk/math.ts:110:5",[56]="src/__maker_sdk/math.ts:111:7",[57]="src/__maker_sdk/math.ts:112:7",[58]="src/__maker_sdk/math.ts:113:7",[60]="src/__maker_sdk/math.ts:109:3",[61]="src/__maker_sdk/math.ts:117:3",[62]="src/__maker_sdk/math.ts:118:5",[63]="src/__maker_sdk/math.ts:119:7",[64]="src/__maker_sdk/math.ts:120:7",[65]="src/__maker_sdk/math.ts:121:7",[67]="src/__maker_sdk/math.ts:117:3",[68]="src/__maker_sdk/math.ts:125:3",[69]="src/__maker_sdk/math.ts:126:5",[70]="src/__maker_sdk/math.ts:127:23",[71]="src/__maker_sdk/math.ts:127:42",[72]="src/__maker_sdk/math.ts:127:86",[74]="src/__maker_sdk/math.ts:125:3",[75]="src/__maker_sdk/math.ts:134:3",[76]="src/__maker_sdk/math.ts:135:5",[77]="src/__maker_sdk/math.ts:137:9",[78]="src/__maker_sdk/math.ts:138:9",[79]="src/__maker_sdk/math.ts:139:9",[81]="src/__maker_sdk/math.ts:134:3",[82]="src/__maker_sdk/math.ts:147:3",[83]="src/__maker_sdk/math.ts:148:5",[84]="src/__maker_sdk/math.ts:149:7",[85]="src/__maker_sdk/math.ts:150:7",[86]="src/__maker_sdk/math.ts:151:7",[88]="src/__maker_sdk/math.ts:147:3",[89]="src/__maker_sdk/math.ts:155:3",[90]="src/__maker_sdk/math.ts:156:5",[91]="src/__maker_sdk/math.ts:156:28",[92]="src/__maker_sdk/math.ts:156:49",[93]="src/__maker_sdk/math.ts:156:95",[95]="src/__maker_sdk/math.ts:155:3",[96]="src/__maker_sdk/math.ts:161:3",[97]="src/__maker_sdk/math.ts:162:5",[98]="src/__maker_sdk/math.ts:163:23",[99]="src/__maker_sdk/math.ts:163:49",[100]="src/__maker_sdk/math.ts:163:100",[102]="src/__maker_sdk/math.ts:161:3",[103]="src/__maker_sdk/math.ts:170:3",[104]="src/__maker_sdk/math.ts:171:5",[105]="src/__maker_sdk/math.ts:172:7",[106]="src/__maker_sdk/math.ts:173:7",[107]="src/__maker_sdk/math.ts:174:7",[109]="src/__maker_sdk/math.ts:170:3",[111]="src/__maker_sdk/math.ts:185:3",[112]="src/__maker_sdk/math.ts:185:30",[114]="src/__maker_sdk/math.ts:186:13",[115]="src/__maker_sdk/math.ts:187:12",[118]="src/__maker_sdk/math.ts:188:9",[119]="src/__maker_sdk/math.ts:189:27",[120]="src/__maker_sdk/math.ts:189:46",[121]="src/__maker_sdk/math.ts:189:90",[125]="src/__maker_sdk/math.ts:195:12",[129]="src/__maker_sdk/math.ts:196:22",[130]="src/__maker_sdk/math.ts:197:9",[131]="src/__maker_sdk/math.ts:198:27",[132]="src/__maker_sdk/math.ts:198:55",[133]="src/__maker_sdk/math.ts:198:99",[137]="src/__maker_sdk/math.ts:204:12",[141]="src/__maker_sdk/math.ts:205:26",[142]="src/__maker_sdk/math.ts:206:9",[143]="src/__maker_sdk/math.ts:207:27",[144]="src/__maker_sdk/math.ts:207:52",[145]="src/__maker_sdk/math.ts:207:96",[150]="src/__maker_sdk/math.ts:185:3",[152]="src/__maker_sdk/math.ts:222:3",[153]="src/__maker_sdk/math.ts:222:27",[155]="src/__maker_sdk/math.ts:223:13",[156]="src/__maker_sdk/math.ts:224:12",[159]="src/__maker_sdk/math.ts:225:9",[160]="src/__maker_sdk/math.ts:226:27",[161]="src/__maker_sdk/math.ts:226:42",[162]="src/__maker_sdk/math.ts:226:81",[166]="src/__maker_sdk/math.ts:232:12",[170]="src/__maker_sdk/math.ts:233:22",[171]="src/__maker_sdk/math.ts:234:9",[172]="src/__maker_sdk/math.ts:235:27",[173]="src/__maker_sdk/math.ts:235:51",[174]="src/__maker_sdk/math.ts:235:90",[178]="src/__maker_sdk/math.ts:241:12",[182]="src/__maker_sdk/math.ts:242:26",[183]="src/__maker_sdk/math.ts:243:9",[184]="src/__maker_sdk/math.ts:244:27",[185]="src/__maker_sdk/math.ts:244:48",[186]="src/__maker_sdk/math.ts:244:87",[191]="src/__maker_sdk/math.ts:222:3",[193]="src/__maker_sdk/math.ts:253:3",[194]="src/__maker_sdk/math.ts:254:5",[195]="src/__maker_sdk/math.ts:255:23",[196]="src/__maker_sdk/math.ts:255:46",[197]="src/__maker_sdk/math.ts:255:92",[199]="src/__maker_sdk/math.ts:253:3",[204]="src/__maker_sdk/math.ts:16:5",[213]="src/__maker_sdk/math.ts:24:5",[215]="src/__maker_sdk/math.ts:27:16",[216]="src/__maker_sdk/math.ts:28:5",[226]="src/__maker_sdk/math.ts:32:5",[228]="src/__maker_sdk/math.ts:35:16",[229]="src/__maker_sdk/math.ts:36:5",[238]="src/__maker_sdk/math.ts:40:5",[246]="src/__maker_sdk/math.ts:44:5",[254]="src/__maker_sdk/math.ts:48:5",[262]="src/__maker_sdk/math.ts:52:5",[270]="src/__maker_sdk/math.ts:56:5",[278]="src/__maker_sdk/math.ts:60:5",[286]="src/__maker_sdk/math.ts:64:5",[294]="src/__maker_sdk/math.ts:68:5",[302]="src/__maker_sdk/math.ts:72:5",[310]="src/__maker_sdk/math.ts:76:5",[318]="src/__maker_sdk/math.ts:268:1",[319]="src/__maker_sdk/math.ts:268:14",[320]="src/__maker_sdk/math.ts:268:1",[321]="src/__maker_sdk/math.ts:270:3",[322]="src/__maker_sdk/math.ts:271:5",[323]="src/__maker_sdk/math.ts:270:3",[325]="src/__maker_sdk/math.ts:278:3",[326]="src/__maker_sdk/math.ts:279:5",[327]="src/__maker_sdk/math.ts:278:3",[328]="src/__maker_sdk/math.ts:354:3",[329]="src/__maker_sdk/math.ts:355:5",[330]="src/__maker_sdk/math.ts:355:28",[331]="src/__maker_sdk/math.ts:355:50",[332]="src/__maker_sdk/math.ts:355:97",[334]="src/__maker_sdk/math.ts:354:3",[335]="src/__maker_sdk/math.ts:360:3",[336]="src/__maker_sdk/math.ts:361:5",[337]="src/__maker_sdk/math.ts:362:7",[338]="src/__maker_sdk/math.ts:363:7",[339]="src/__maker_sdk/math.ts:364:7",[341]="src/__maker_sdk/math.ts:360:3",[342]="src/__maker_sdk/math.ts:368:3",[343]="src/__maker_sdk/math.ts:369:5",[344]="src/__maker_sdk/math.ts:370:7",[345]="src/__maker_sdk/math.ts:371:7",[346]="src/__maker_sdk/math.ts:372:7",[348]="src/__maker_sdk/math.ts:368:3",[349]="src/__maker_sdk/math.ts:376:3",[350]="src/__maker_sdk/math.ts:377:5",[351]="src/__maker_sdk/math.ts:378:7",[352]="src/__maker_sdk/math.ts:379:7",[353]="src/__maker_sdk/math.ts:380:7",[355]="src/__maker_sdk/math.ts:376:3",[356]="src/__maker_sdk/math.ts:384:3",[357]="src/__maker_sdk/math.ts:385:5",[358]="src/__maker_sdk/math.ts:386:7",[359]="src/__maker_sdk/math.ts:387:7",[360]="src/__maker_sdk/math.ts:388:7",[362]="src/__maker_sdk/math.ts:384:3",[363]="src/__maker_sdk/math.ts:392:3",[364]="src/__maker_sdk/math.ts:393:5",[365]="src/__maker_sdk/math.ts:395:9",[366]="src/__maker_sdk/math.ts:396:9",[367]="src/__maker_sdk/math.ts:397:9",[369]="src/__maker_sdk/math.ts:392:3",[370]="src/__maker_sdk/math.ts:402:3",[371]="src/__maker_sdk/math.ts:403:5",[372]="src/__maker_sdk/math.ts:405:9",[373]="src/__maker_sdk/math.ts:406:9",[374]="src/__maker_sdk/math.ts:407:9",[376]="src/__maker_sdk/math.ts:402:3",[377]="src/__maker_sdk/math.ts:412:3",[378]="src/__maker_sdk/math.ts:413:5",[379]="src/__maker_sdk/math.ts:414:7",[380]="src/__maker_sdk/math.ts:415:7",[381]="src/__maker_sdk/math.ts:416:7",[383]="src/__maker_sdk/math.ts:412:3",[384]="src/__maker_sdk/math.ts:420:3",[385]="src/__maker_sdk/math.ts:421:5",[386]="src/__maker_sdk/math.ts:422:7",[387]="src/__maker_sdk/math.ts:423:7",[388]="src/__maker_sdk/math.ts:424:7",[390]="src/__maker_sdk/math.ts:420:3",[391]="src/__maker_sdk/math.ts:428:3",[392]="src/__maker_sdk/math.ts:429:5",[393]="src/__maker_sdk/math.ts:431:9",[394]="src/__maker_sdk/math.ts:432:9",[395]="src/__maker_sdk/math.ts:433:9",[397]="src/__maker_sdk/math.ts:428:3",[398]="src/__maker_sdk/math.ts:438:3",[399]="src/__maker_sdk/math.ts:439:5",[400]="src/__maker_sdk/math.ts:441:9",[401]="src/__maker_sdk/math.ts:442:9",[402]="src/__maker_sdk/math.ts:443:9",[404]="src/__maker_sdk/math.ts:438:3",[405]="src/__maker_sdk/math.ts:448:3",[406]="src/__maker_sdk/math.ts:449:5",[407]="src/__maker_sdk/math.ts:450:23",[408]="src/__maker_sdk/math.ts:450:42",[409]="src/__maker_sdk/math.ts:450:86",[411]="src/__maker_sdk/math.ts:448:3",[412]="src/__maker_sdk/math.ts:457:3",[413]="src/__maker_sdk/math.ts:458:5",[414]="src/__maker_sdk/math.ts:460:9",[415]="src/__maker_sdk/math.ts:461:9",[416]="src/__maker_sdk/math.ts:462:9",[418]="src/__maker_sdk/math.ts:457:3",[419]="src/__maker_sdk/math.ts:467:3",[420]="src/__maker_sdk/math.ts:468:5",[421]="src/__maker_sdk/math.ts:469:7",[422]="src/__maker_sdk/math.ts:470:7",[423]="src/__maker_sdk/math.ts:471:7",[425]="src/__maker_sdk/math.ts:467:3",[426]="src/__maker_sdk/math.ts:475:3",[427]="src/__maker_sdk/math.ts:476:5",[428]="src/__maker_sdk/math.ts:476:28",[429]="src/__maker_sdk/math.ts:476:49",[430]="src/__maker_sdk/math.ts:476:96",[432]="src/__maker_sdk/math.ts:475:3",[433]="src/__maker_sdk/math.ts:481:3",[434]="src/__maker_sdk/math.ts:482:5",[435]="src/__maker_sdk/math.ts:483:7",[436]="src/__maker_sdk/math.ts:484:7",[437]="src/__maker_sdk/math.ts:485:7",[439]="src/__maker_sdk/math.ts:481:3",[440]="src/__maker_sdk/math.ts:489:3",[441]="src/__maker_sdk/math.ts:490:5",[442]="src/__maker_sdk/math.ts:492:9",[443]="src/__maker_sdk/math.ts:493:9",[444]="src/__maker_sdk/math.ts:494:9",[446]="src/__maker_sdk/math.ts:489:3",[447]="src/__maker_sdk/math.ts:502:3",[448]="src/__maker_sdk/math.ts:503:5",[449]="src/__maker_sdk/math.ts:504:7",[450]="src/__maker_sdk/math.ts:505:7",[451]="src/__maker_sdk/math.ts:506:7",[453]="src/__maker_sdk/math.ts:502:3",[455]="src/__maker_sdk/math.ts:521:3",[456]="src/__maker_sdk/math.ts:522:8",[458]="src/__maker_sdk/math.ts:530:13",[459]="src/__maker_sdk/math.ts:531:12",[462]="src/__maker_sdk/math.ts:532:9",[463]="src/__maker_sdk/math.ts:533:27",[464]="src/__maker_sdk/math.ts:533:46",[465]="src/__maker_sdk/math.ts:533:90",[469]="src/__maker_sdk/math.ts:539:12",[473]="src/__maker_sdk/math.ts:540:22",[474]="src/__maker_sdk/math.ts:541:13",[475]="src/__maker_sdk/math.ts:542:11",[476]="src/__maker_sdk/math.ts:544:15",[477]="src/__maker_sdk/math.ts:545:15",[478]="src/__maker_sdk/math.ts:546:15",[481]="src/__maker_sdk/math.ts:552:9",[482]="src/__maker_sdk/math.ts:553:27",[483]="src/__maker_sdk/math.ts:553:55",[484]="src/__maker_sdk/math.ts:553:99",[488]="src/__maker_sdk/math.ts:559:12",[492]="src/__maker_sdk/math.ts:560:26",[493]="src/__maker_sdk/math.ts:561:13",[494]="src/__maker_sdk/math.ts:562:11",[495]="src/__maker_sdk/math.ts:564:15",[496]="src/__maker_sdk/math.ts:565:15",[497]="src/__maker_sdk/math.ts:566:15",[500]="src/__maker_sdk/math.ts:569:9",[501]="src/__maker_sdk/math.ts:570:27",[502]="src/__maker_sdk/math.ts:570:52",[503]="src/__maker_sdk/math.ts:570:96",[507]="src/__maker_sdk/math.ts:576:12",[511]="src/__maker_sdk/math.ts:577:30",[512]="src/__maker_sdk/math.ts:578:9",[513]="src/__maker_sdk/math.ts:579:27",[514]="src/__maker_sdk/math.ts:579:56",[515]="src/__maker_sdk/math.ts:579:100",[520]="src/__maker_sdk/math.ts:521:3",[522]="src/__maker_sdk/math.ts:600:3",[523]="src/__maker_sdk/math.ts:601:8",[525]="src/__maker_sdk/math.ts:609:13",[526]="src/__maker_sdk/math.ts:610:12",[529]="src/__maker_sdk/math.ts:611:9",[530]="src/__maker_sdk/math.ts:612:27",[531]="src/__maker_sdk/math.ts:612:42",[532]="src/__maker_sdk/math.ts:612:82",[536]="src/__maker_sdk/math.ts:618:12",[540]="src/__maker_sdk/math.ts:619:22",[541]="src/__maker_sdk/math.ts:620:13",[542]="src/__maker_sdk/math.ts:621:11",[543]="src/__maker_sdk/math.ts:622:29",[544]="src/__maker_sdk/math.ts:622:53",[545]="src/__maker_sdk/math.ts:622:92",[548]="src/__maker_sdk/math.ts:627:9",[549]="src/__maker_sdk/math.ts:628:27",[550]="src/__maker_sdk/math.ts:628:51",[551]="src/__maker_sdk/math.ts:628:90",[555]="src/__maker_sdk/math.ts:634:12",[559]="src/__maker_sdk/math.ts:635:26",[560]="src/__maker_sdk/math.ts:636:13",[561]="src/__maker_sdk/math.ts:637:11",[562]="src/__maker_sdk/math.ts:638:29",[563]="src/__maker_sdk/math.ts:638:57",[564]="src/__maker_sdk/math.ts:638:96",[567]="src/__maker_sdk/math.ts:643:9",[568]="src/__maker_sdk/math.ts:644:27",[569]="src/__maker_sdk/math.ts:644:48",[570]="src/__maker_sdk/math.ts:644:88",[574]="src/__maker_sdk/math.ts:650:12",[578]="src/__maker_sdk/math.ts:651:30",[579]="src/__maker_sdk/math.ts:652:9",[580]="src/__maker_sdk/math.ts:653:27",[581]="src/__maker_sdk/math.ts:653:52",[582]="src/__maker_sdk/math.ts:653:91",[587]="src/__maker_sdk/math.ts:600:3",[589]="src/__maker_sdk/math.ts:662:3",[590]="src/__maker_sdk/math.ts:663:5",[591]="src/__maker_sdk/math.ts:664:23",[592]="src/__maker_sdk/math.ts:664:46",[593]="src/__maker_sdk/math.ts:664:92",[595]="src/__maker_sdk/math.ts:662:3",[600]="src/__maker_sdk/math.ts:275:5",[609]="src/__maker_sdk/math.ts:283:5",[611]="src/__maker_sdk/math.ts:286:16",[612]="src/__maker_sdk/math.ts:287:5",[622]="src/__maker_sdk/math.ts:291:5",[624]="src/__maker_sdk/math.ts:294:16",[625]="src/__maker_sdk/math.ts:295:5",[635]="src/__maker_sdk/math.ts:299:5",[637]="src/__maker_sdk/math.ts:302:16",[638]="src/__maker_sdk/math.ts:303:5",[647]="src/__maker_sdk/math.ts:307:5",[655]="src/__maker_sdk/math.ts:311:5",[663]="src/__maker_sdk/math.ts:315:5",[671]="src/__maker_sdk/math.ts:319:5",[679]="src/__maker_sdk/math.ts:323:5",[687]="src/__maker_sdk/math.ts:327:5",[695]="src/__maker_sdk/math.ts:331:5",[703]="src/__maker_sdk/math.ts:335:5",[711]="src/__maker_sdk/math.ts:339:5",[719]="src/__maker_sdk/math.ts:343:5",[727]="src/__maker_sdk/math.ts:347:5",[735]="src/__maker_sdk/math.ts:351:5",[743]="src/__maker_sdk/math.ts:677:1",[744]="src/__maker_sdk/math.ts:677:14",[745]="src/__maker_sdk/math.ts:677:1",[746]="src/__maker_sdk/math.ts:679:3",[747]="src/__maker_sdk/math.ts:680:5",[748]="src/__maker_sdk/math.ts:679:3",[750]="src/__maker_sdk/math.ts:687:3",[751]="src/__maker_sdk/math.ts:688:5",[752]="src/__maker_sdk/math.ts:687:3",[753]="src/__maker_sdk/math.ts:735:3",[754]="src/__maker_sdk/math.ts:736:5",[755]="src/__maker_sdk/math.ts:737:7",[756]="src/__maker_sdk/math.ts:738:7",[757]="src/__maker_sdk/math.ts:739:7",[759]="src/__maker_sdk/math.ts:735:3",[760]="src/__maker_sdk/math.ts:743:3",[761]="src/__maker_sdk/math.ts:744:5",[762]="src/__maker_sdk/math.ts:745:7",[763]="src/__maker_sdk/math.ts:746:7",[764]="src/__maker_sdk/math.ts:747:7",[766]="src/__maker_sdk/math.ts:743:3",[767]="src/__maker_sdk/math.ts:751:3",[768]="src/__maker_sdk/math.ts:752:5",[769]="src/__maker_sdk/math.ts:753:7",[770]="src/__maker_sdk/math.ts:754:7",[771]="src/__maker_sdk/math.ts:755:7",[773]="src/__maker_sdk/math.ts:751:3",[774]="src/__maker_sdk/math.ts:759:3",[775]="src/__maker_sdk/math.ts:760:5",[776]="src/__maker_sdk/math.ts:761:23",[777]="src/__maker_sdk/math.ts:761:42",[778]="src/__maker_sdk/math.ts:761:86",[780]="src/__maker_sdk/math.ts:759:3",[781]="src/__maker_sdk/math.ts:768:3",[782]="src/__maker_sdk/math.ts:769:5",[783]="src/__maker_sdk/math.ts:771:9",[784]="src/__maker_sdk/math.ts:772:9",[785]="src/__maker_sdk/math.ts:773:9",[787]="src/__maker_sdk/math.ts:768:3",[788]="src/__maker_sdk/math.ts:781:3",[789]="src/__maker_sdk/math.ts:782:5",[790]="src/__maker_sdk/math.ts:783:7",[791]="src/__maker_sdk/math.ts:784:7",[792]="src/__maker_sdk/math.ts:785:7",[794]="src/__maker_sdk/math.ts:781:3",[795]="src/__maker_sdk/math.ts:789:3",[796]="src/__maker_sdk/math.ts:790:5",[797]="src/__maker_sdk/math.ts:790:28",[798]="src/__maker_sdk/math.ts:790:49",[799]="src/__maker_sdk/math.ts:790:95",[801]="src/__maker_sdk/math.ts:789:3",[802]="src/__maker_sdk/math.ts:795:3",[803]="src/__maker_sdk/math.ts:796:5",[804]="src/__maker_sdk/math.ts:797:7",[805]="src/__maker_sdk/math.ts:798:7",[806]="src/__maker_sdk/math.ts:799:7",[808]="src/__maker_sdk/math.ts:795:3",[810]="src/__maker_sdk/math.ts:812:3",[811]="src/__maker_sdk/math.ts:813:8",[813]="src/__maker_sdk/math.ts:819:13",[814]="src/__maker_sdk/math.ts:820:12",[817]="src/__maker_sdk/math.ts:821:9",[818]="src/__maker_sdk/math.ts:822:27",[819]="src/__maker_sdk/math.ts:822:46",[820]="src/__maker_sdk/math.ts:822:90",[824]="src/__maker_sdk/math.ts:828:12",[828]="src/__maker_sdk/math.ts:829:22",[829]="src/__maker_sdk/math.ts:830:9",[830]="src/__maker_sdk/math.ts:831:27",[831]="src/__maker_sdk/math.ts:831:55",[832]="src/__maker_sdk/math.ts:831:99",[836]="src/__maker_sdk/math.ts:837:12",[840]="src/__maker_sdk/math.ts:838:26",[841]="src/__maker_sdk/math.ts:839:9",[842]="src/__maker_sdk/math.ts:841:13",[843]="src/__maker_sdk/math.ts:842:13",[844]="src/__maker_sdk/math.ts:843:13",[848]="src/__maker_sdk/math.ts:847:12",[852]="src/__maker_sdk/math.ts:848:34",[853]="src/__maker_sdk/math.ts:849:9",[854]="src/__maker_sdk/math.ts:851:13",[855]="src/__maker_sdk/math.ts:852:13",[856]="src/__maker_sdk/math.ts:853:13",[861]="src/__maker_sdk/math.ts:812:3",[863]="src/__maker_sdk/math.ts:868:3",[864]="src/__maker_sdk/math.ts:869:8",[866]="src/__maker_sdk/math.ts:875:13",[867]="src/__maker_sdk/math.ts:876:12",[870]="src/__maker_sdk/math.ts:877:9",[871]="src/__maker_sdk/math.ts:878:27",[872]="src/__maker_sdk/math.ts:878:42",[873]="src/__maker_sdk/math.ts:878:81",[877]="src/__maker_sdk/math.ts:884:12",[881]="src/__maker_sdk/math.ts:885:22",[882]="src/__maker_sdk/math.ts:886:9",[883]="src/__maker_sdk/math.ts:887:27",[884]="src/__maker_sdk/math.ts:887:51",[885]="src/__maker_sdk/math.ts:887:90",[889]="src/__maker_sdk/math.ts:893:12",[893]="src/__maker_sdk/math.ts:894:26",[894]="src/__maker_sdk/math.ts:895:9",[895]="src/__maker_sdk/math.ts:896:27",[896]="src/__maker_sdk/math.ts:896:55",[897]="src/__maker_sdk/math.ts:896:94",[901]="src/__maker_sdk/math.ts:902:12",[905]="src/__maker_sdk/math.ts:903:34",[906]="src/__maker_sdk/math.ts:904:9",[907]="src/__maker_sdk/math.ts:905:27",[908]="src/__maker_sdk/math.ts:905:56",[909]="src/__maker_sdk/math.ts:905:95",[914]="src/__maker_sdk/math.ts:868:3",[916]="src/__maker_sdk/math.ts:914:3",[917]="src/__maker_sdk/math.ts:915:5",[918]="src/__maker_sdk/math.ts:917:9",[919]="src/__maker_sdk/math.ts:918:9",[920]="src/__maker_sdk/math.ts:919:9",[922]="src/__maker_sdk/math.ts:914:3",[927]="src/__maker_sdk/math.ts:684:5",[936]="src/__maker_sdk/math.ts:692:5",[938]="src/__maker_sdk/math.ts:695:16",[939]="src/__maker_sdk/math.ts:696:5",[949]="src/__maker_sdk/math.ts:700:5",[951]="src/__maker_sdk/math.ts:703:16",[952]="src/__maker_sdk/math.ts:704:5",[962]="src/__maker_sdk/math.ts:708:5",[964]="src/__maker_sdk/math.ts:711:16",[965]="src/__maker_sdk/math.ts:712:5",[975]="src/__maker_sdk/math.ts:716:5",[977]="src/__maker_sdk/math.ts:719:16",[978]="src/__maker_sdk/math.ts:720:5",[987]="src/__maker_sdk/math.ts:724:5",[995]="src/__maker_sdk/math.ts:728:5",[1003]="src/__maker_sdk/math.ts:732:5",[1011]="src/__maker_sdk/math.ts:930:1",[1012]="src/__maker_sdk/math.ts:930:14",[1013]="src/__maker_sdk/math.ts:930:1",[1014]="src/__maker_sdk/math.ts:932:3",[1015]="src/__maker_sdk/math.ts:933:5",[1016]="src/__maker_sdk/math.ts:932:3",[1018]="src/__maker_sdk/math.ts:940:3",[1019]="src/__maker_sdk/math.ts:941:5",[1020]="src/__maker_sdk/math.ts:940:3",[1021]="src/__maker_sdk/math.ts:984:3",[1022]="src/__maker_sdk/math.ts:985:5",[1023]="src/__maker_sdk/math.ts:986:7",[1024]="src/__maker_sdk/math.ts:987:7",[1025]="src/__maker_sdk/math.ts:988:7",[1027]="src/__maker_sdk/math.ts:984:3",[1028]="src/__maker_sdk/math.ts:992:3",[1029]="src/__maker_sdk/math.ts:993:5",[1030]="src/__maker_sdk/math.ts:994:7",[1031]="src/__maker_sdk/math.ts:995:7",[1032]="src/__maker_sdk/math.ts:996:7",[1034]="src/__maker_sdk/math.ts:992:3",[1035]="src/__maker_sdk/math.ts:1002:3",[1036]="src/__maker_sdk/math.ts:1003:5",[1037]="src/__maker_sdk/math.ts:1004:7",[1038]="src/__maker_sdk/math.ts:1005:7",[1039]="src/__maker_sdk/math.ts:1006:7",[1041]="src/__maker_sdk/math.ts:1002:3",[1043]="src/__maker_sdk/math.ts:1017:3",[1044]="src/__maker_sdk/math.ts:1017:30",[1046]="src/__maker_sdk/math.ts:1018:13",[1047]="src/__maker_sdk/math.ts:1019:12",[1050]="src/__maker_sdk/math.ts:1020:9",[1051]="src/__maker_sdk/math.ts:1021:27",[1052]="src/__maker_sdk/math.ts:1021:49",[1053]="src/__maker_sdk/math.ts:1021:97",[1057]="src/__maker_sdk/math.ts:1027:12",[1061]="src/__maker_sdk/math.ts:1028:22",[1062]="src/__maker_sdk/math.ts:1029:9",[1063]="src/__maker_sdk/math.ts:1031:13",[1064]="src/__maker_sdk/math.ts:1032:13",[1065]="src/__maker_sdk/math.ts:1033:13",[1069]="src/__maker_sdk/math.ts:1037:12",[1073]="src/__maker_sdk/math.ts:1038:26",[1074]="src/__maker_sdk/math.ts:1039:9",[1075]="src/__maker_sdk/math.ts:1041:13",[1076]="src/__maker_sdk/math.ts:1042:13",[1077]="src/__maker_sdk/math.ts:1043:13",[1082]="src/__maker_sdk/math.ts:1017:3",[1084]="src/__maker_sdk/math.ts:1056:3",[1085]="src/__maker_sdk/math.ts:1056:27",[1087]="src/__maker_sdk/math.ts:1057:13",[1088]="src/__maker_sdk/math.ts:1058:12",[1091]="src/__maker_sdk/math.ts:1059:9",[1092]="src/__maker_sdk/math.ts:1060:27",[1093]="src/__maker_sdk/math.ts:1060:45",[1094]="src/__maker_sdk/math.ts:1060:88",[1098]="src/__maker_sdk/math.ts:1066:12",[1102]="src/__maker_sdk/math.ts:1067:22",[1103]="src/__maker_sdk/math.ts:1068:9",[1104]="src/__maker_sdk/math.ts:1069:27",[1105]="src/__maker_sdk/math.ts:1069:54",[1106]="src/__maker_sdk/math.ts:1069:97",[1110]="src/__maker_sdk/math.ts:1075:12",[1114]="src/__maker_sdk/math.ts:1076:26",[1115]="src/__maker_sdk/math.ts:1077:9",[1116]="src/__maker_sdk/math.ts:1078:27",[1117]="src/__maker_sdk/math.ts:1078:51",[1118]="src/__maker_sdk/math.ts:1078:94",[1123]="src/__maker_sdk/math.ts:1056:3",[1125]="src/__maker_sdk/math.ts:1087:3",[1126]="src/__maker_sdk/math.ts:1088:5",[1127]="src/__maker_sdk/math.ts:1089:23",[1128]="src/__maker_sdk/math.ts:1089:49",[1129]="src/__maker_sdk/math.ts:1089:98",[1131]="src/__maker_sdk/math.ts:1087:3",[1136]="src/__maker_sdk/math.ts:937:5",[1145]="src/__maker_sdk/math.ts:945:5",[1147]="src/__maker_sdk/math.ts:948:16",[1148]="src/__maker_sdk/math.ts:949:5",[1158]="src/__maker_sdk/math.ts:953:5",[1160]="src/__maker_sdk/math.ts:956:16",[1161]="src/__maker_sdk/math.ts:957:5",[1170]="src/__maker_sdk/math.ts:961:5",[1178]="src/__maker_sdk/math.ts:965:5",[1186]="src/__maker_sdk/math.ts:969:5",[1194]="src/__maker_sdk/math.ts:973:5",[1202]="src/__maker_sdk/math.ts:977:5",[1210]="src/__maker_sdk/math.ts:981:5",[1218]="src/__maker_sdk/math.ts:1102:1",[1219]="src/__maker_sdk/math.ts:1102:14",[1220]="src/__maker_sdk/math.ts:1102:1",[1221]="src/__maker_sdk/math.ts:1104:3",[1222]="src/__maker_sdk/math.ts:1105:5",[1223]="src/__maker_sdk/math.ts:1104:3",[1225]="src/__maker_sdk/math.ts:1112:3",[1226]="src/__maker_sdk/math.ts:1113:5",[1227]="src/__maker_sdk/math.ts:1112:3",[1228]="src/__maker_sdk/math.ts:1172:3",[1229]="src/__maker_sdk/math.ts:1173:5",[1230]="src/__maker_sdk/math.ts:1174:7",[1231]="src/__maker_sdk/math.ts:1175:7",[1232]="src/__maker_sdk/math.ts:1176:7",[1234]="src/__maker_sdk/math.ts:1172:3",[1235]="src/__maker_sdk/math.ts:1180:3",[1236]="src/__maker_sdk/math.ts:1181:5",[1237]="src/__maker_sdk/math.ts:1182:7",[1238]="src/__maker_sdk/math.ts:1183:7",[1239]="src/__maker_sdk/math.ts:1184:7",[1241]="src/__maker_sdk/math.ts:1180:3",[1242]="src/__maker_sdk/math.ts:1190:3",[1243]="src/__maker_sdk/math.ts:1191:5",[1244]="src/__maker_sdk/math.ts:1192:7",[1245]="src/__maker_sdk/math.ts:1193:7",[1246]="src/__maker_sdk/math.ts:1194:7",[1248]="src/__maker_sdk/math.ts:1190:3",[1250]="src/__maker_sdk/math.ts:1205:3",[1251]="src/__maker_sdk/math.ts:1206:8",[1253]="src/__maker_sdk/math.ts:1208:13",[1254]="src/__maker_sdk/math.ts:1209:12",[1257]="src/__maker_sdk/math.ts:1210:9",[1258]="src/__maker_sdk/math.ts:1211:27",[1259]="src/__maker_sdk/math.ts:1211:49",[1260]="src/__maker_sdk/math.ts:1211:97",[1264]="src/__maker_sdk/math.ts:1217:12",[1268]="src/__maker_sdk/math.ts:1218:22",[1269]="src/__maker_sdk/math.ts:1219:9",[1270]="src/__maker_sdk/math.ts:1221:13",[1271]="src/__maker_sdk/math.ts:1222:13",[1272]="src/__maker_sdk/math.ts:1223:13",[1276]="src/__maker_sdk/math.ts:1227:12",[1280]="src/__maker_sdk/math.ts:1228:30",[1281]="src/__maker_sdk/math.ts:1229:9",[1282]="src/__maker_sdk/math.ts:1231:13",[1283]="src/__maker_sdk/math.ts:1232:13",[1284]="src/__maker_sdk/math.ts:1233:13",[1289]="src/__maker_sdk/math.ts:1205:3",[1291]="src/__maker_sdk/math.ts:1246:3",[1292]="src/__maker_sdk/math.ts:1247:8",[1294]="src/__maker_sdk/math.ts:1249:13",[1295]="src/__maker_sdk/math.ts:1250:12",[1298]="src/__maker_sdk/math.ts:1251:9",[1299]="src/__maker_sdk/math.ts:1252:27",[1300]="src/__maker_sdk/math.ts:1252:45",[1301]="src/__maker_sdk/math.ts:1252:89",[1305]="src/__maker_sdk/math.ts:1258:12",[1309]="src/__maker_sdk/math.ts:1259:22",[1310]="src/__maker_sdk/math.ts:1260:9",[1311]="src/__maker_sdk/math.ts:1261:27",[1312]="src/__maker_sdk/math.ts:1261:54",[1313]="src/__maker_sdk/math.ts:1261:98",[1317]="src/__maker_sdk/math.ts:1267:12",[1321]="src/__maker_sdk/math.ts:1268:30",[1322]="src/__maker_sdk/math.ts:1269:9",[1323]="src/__maker_sdk/math.ts:1270:27",[1324]="src/__maker_sdk/math.ts:1270:55",[1325]="src/__maker_sdk/math.ts:1270:99",[1330]="src/__maker_sdk/math.ts:1246:3",[1332]="src/__maker_sdk/math.ts:1279:3",[1333]="src/__maker_sdk/math.ts:1280:5",[1334]="src/__maker_sdk/math.ts:1281:23",[1335]="src/__maker_sdk/math.ts:1281:49",[1336]="src/__maker_sdk/math.ts:1281:98",[1338]="src/__maker_sdk/math.ts:1279:3",[1343]="src/__maker_sdk/math.ts:1109:5",[1352]="src/__maker_sdk/math.ts:1117:5",[1354]="src/__maker_sdk/math.ts:1120:16",[1355]="src/__maker_sdk/math.ts:1121:5",[1365]="src/__maker_sdk/math.ts:1125:5",[1367]="src/__maker_sdk/math.ts:1128:16",[1368]="src/__maker_sdk/math.ts:1129:5",[1378]="src/__maker_sdk/math.ts:1133:5",[1380]="src/__maker_sdk/math.ts:1136:16",[1381]="src/__maker_sdk/math.ts:1137:5",[1390]="src/__maker_sdk/math.ts:1141:5",[1398]="src/__maker_sdk/math.ts:1145:5",[1406]="src/__maker_sdk/math.ts:1149:5",[1414]="src/__maker_sdk/math.ts:1153:5",[1422]="src/__maker_sdk/math.ts:1157:5",[1430]="src/__maker_sdk/math.ts:1161:5",[1438]="src/__maker_sdk/math.ts:1165:5",[1446]="src/__maker_sdk/math.ts:1169:5",[1454]="src/__maker_sdk/math.ts:1294:1",[1455]="src/__maker_sdk/math.ts:1294:14",[1456]="src/__maker_sdk/math.ts:1294:1",[1457]="src/__maker_sdk/math.ts:1296:3",[1458]="src/__maker_sdk/math.ts:1297:5",[1459]="src/__maker_sdk/math.ts:1296:3",[1461]="src/__maker_sdk/math.ts:1304:3",[1462]="src/__maker_sdk/math.ts:1305:5",[1463]="src/__maker_sdk/math.ts:1304:3",[1464]="src/__maker_sdk/math.ts:1432:3",[1465]="src/__maker_sdk/math.ts:1433:5",[1466]="src/__maker_sdk/math.ts:1433:28",[1467]="src/__maker_sdk/math.ts:1433:50",[1468]="src/__maker_sdk/math.ts:1433:93",[1470]="src/__maker_sdk/math.ts:1432:3",[1471]="src/__maker_sdk/math.ts:1438:3",[1472]="src/__maker_sdk/math.ts:1439:5",[1473]="src/__maker_sdk/math.ts:1440:23",[1474]="src/__maker_sdk/math.ts:1440:44",[1475]="src/__maker_sdk/math.ts:1440:86",[1477]="src/__maker_sdk/math.ts:1438:3",[1478]="src/__maker_sdk/math.ts:1447:3",[1479]="src/__maker_sdk/math.ts:1448:5",[1480]="src/__maker_sdk/math.ts:1449:23",[1481]="src/__maker_sdk/math.ts:1449:44",[1482]="src/__maker_sdk/math.ts:1449:86",[1484]="src/__maker_sdk/math.ts:1447:3",[1485]="src/__maker_sdk/math.ts:1456:3",[1486]="src/__maker_sdk/math.ts:1457:22",[1487]="src/__maker_sdk/math.ts:1458:5",[1488]="src/__maker_sdk/math.ts:1456:3",[1489]="src/__maker_sdk/math.ts:1463:3",[1490]="src/__maker_sdk/math.ts:1464:22",[1491]="src/__maker_sdk/math.ts:1465:5",[1492]="src/__maker_sdk/math.ts:1463:3",[1493]="src/__maker_sdk/math.ts:1470:3",[1494]="src/__maker_sdk/math.ts:1471:22",[1495]="src/__maker_sdk/math.ts:1472:5",[1496]="src/__maker_sdk/math.ts:1470:3",[1497]="src/__maker_sdk/math.ts:1477:3",[1498]="src/__maker_sdk/math.ts:1478:5",[1499]="src/__maker_sdk/math.ts:1479:23",[1500]="src/__maker_sdk/math.ts:1479:48",[1501]="src/__maker_sdk/math.ts:1479:94",[1503]="src/__maker_sdk/math.ts:1477:3",[1504]="src/__maker_sdk/math.ts:1486:3",[1505]="src/__maker_sdk/math.ts:1487:5",[1506]="src/__maker_sdk/math.ts:1488:23",[1507]="src/__maker_sdk/math.ts:1488:48",[1508]="src/__maker_sdk/math.ts:1488:94",[1510]="src/__maker_sdk/math.ts:1486:3",[1511]="src/__maker_sdk/math.ts:1495:3",[1512]="src/__maker_sdk/math.ts:1496:5",[1513]="src/__maker_sdk/math.ts:1496:28",[1514]="src/__maker_sdk/math.ts:1496:50",[1515]="src/__maker_sdk/math.ts:1496:93",[1517]="src/__maker_sdk/math.ts:1495:3",[1518]="src/__maker_sdk/math.ts:1501:3",[1519]="src/__maker_sdk/math.ts:1502:5",[1520]="src/__maker_sdk/math.ts:1502:28",[1521]="src/__maker_sdk/math.ts:1502:51",[1522]="src/__maker_sdk/math.ts:1502:95",[1524]="src/__maker_sdk/math.ts:1501:3",[1525]="src/__maker_sdk/math.ts:1507:3",[1526]="src/__maker_sdk/math.ts:1508:5",[1527]="src/__maker_sdk/math.ts:1508:28",[1528]="src/__maker_sdk/math.ts:1508:48",[1529]="src/__maker_sdk/math.ts:1508:89",[1531]="src/__maker_sdk/math.ts:1507:3",[1532]="src/__maker_sdk/math.ts:1513:3",[1533]="src/__maker_sdk/math.ts:1514:5",[1534]="src/__maker_sdk/math.ts:1514:28",[1535]="src/__maker_sdk/math.ts:1514:50",[1536]="src/__maker_sdk/math.ts:1514:93",[1538]="src/__maker_sdk/math.ts:1513:3",[1539]="src/__maker_sdk/math.ts:1519:3",[1540]="src/__maker_sdk/math.ts:1520:5",[1541]="src/__maker_sdk/math.ts:1520:28",[1542]="src/__maker_sdk/math.ts:1520:47",[1543]="src/__maker_sdk/math.ts:1520:88",[1545]="src/__maker_sdk/math.ts:1519:3",[1546]="src/__maker_sdk/math.ts:1525:3",[1547]="src/__maker_sdk/math.ts:1526:5",[1548]="src/__maker_sdk/math.ts:1527:7",[1549]="src/__maker_sdk/math.ts:1528:7",[1550]="src/__maker_sdk/math.ts:1529:7",[1552]="src/__maker_sdk/math.ts:1525:3",[1553]="src/__maker_sdk/math.ts:1533:3",[1554]="src/__maker_sdk/math.ts:1534:5",[1555]="src/__maker_sdk/math.ts:1535:7",[1556]="src/__maker_sdk/math.ts:1536:7",[1557]="src/__maker_sdk/math.ts:1537:7",[1559]="src/__maker_sdk/math.ts:1533:3",[1560]="src/__maker_sdk/math.ts:1541:3",[1561]="src/__maker_sdk/math.ts:1542:5",[1562]="src/__maker_sdk/math.ts:1542:28",[1563]="src/__maker_sdk/math.ts:1542:49",[1564]="src/__maker_sdk/math.ts:1542:92",[1566]="src/__maker_sdk/math.ts:1541:3",[1567]="src/__maker_sdk/math.ts:1547:3",[1568]="src/__maker_sdk/math.ts:1548:5",[1569]="src/__maker_sdk/math.ts:1548:28",[1570]="src/__maker_sdk/math.ts:1548:53",[1571]="src/__maker_sdk/math.ts:1548:100",[1573]="src/__maker_sdk/math.ts:1547:3",[1574]="src/__maker_sdk/math.ts:1553:3",[1575]="src/__maker_sdk/math.ts:1554:5",[1576]="src/__maker_sdk/math.ts:1554:28",[1577]="src/__maker_sdk/math.ts:1554:50",[1578]="src/__maker_sdk/math.ts:1554:94",[1580]="src/__maker_sdk/math.ts:1553:3",[1581]="src/__maker_sdk/math.ts:1559:3",[1582]="src/__maker_sdk/math.ts:1560:5",[1583]="src/__maker_sdk/math.ts:1560:28",[1584]="src/__maker_sdk/math.ts:1560:50",[1585]="src/__maker_sdk/math.ts:1560:94",[1587]="src/__maker_sdk/math.ts:1559:3",[1588]="src/__maker_sdk/math.ts:1565:3",[1589]="src/__maker_sdk/math.ts:1566:5",[1590]="src/__maker_sdk/math.ts:1566:28",[1591]="src/__maker_sdk/math.ts:1566:49",[1592]="src/__maker_sdk/math.ts:1566:92",[1594]="src/__maker_sdk/math.ts:1565:3",[1595]="src/__maker_sdk/math.ts:1571:3",[1596]="src/__maker_sdk/math.ts:1572:22",[1597]="src/__maker_sdk/math.ts:1573:5",[1598]="src/__maker_sdk/math.ts:1571:3",[1599]="src/__maker_sdk/math.ts:1578:3",[1600]="src/__maker_sdk/math.ts:1579:22",[1601]="src/__maker_sdk/math.ts:1580:5",[1602]="src/__maker_sdk/math.ts:1578:3",[1603]="src/__maker_sdk/math.ts:1585:3",[1604]="src/__maker_sdk/math.ts:1586:5",[1605]="src/__maker_sdk/math.ts:1587:23",[1606]="src/__maker_sdk/math.ts:1587:56",[1607]="src/__maker_sdk/math.ts:1587:98",[1609]="src/__maker_sdk/math.ts:1585:3",[1610]="src/__maker_sdk/math.ts:1594:3",[1611]="src/__maker_sdk/math.ts:1595:5",[1612]="src/__maker_sdk/math.ts:1596:23",[1613]="src/__maker_sdk/math.ts:1596:42",[1614]="src/__maker_sdk/math.ts:1596:83",[1616]="src/__maker_sdk/math.ts:1594:3",[1617]="src/__maker_sdk/math.ts:1603:3",[1618]="src/__maker_sdk/math.ts:1604:5",[1619]="src/__maker_sdk/math.ts:1605:7",[1620]="src/__maker_sdk/math.ts:1606:7",[1621]="src/__maker_sdk/math.ts:1607:7",[1623]="src/__maker_sdk/math.ts:1603:3",[1624]="src/__maker_sdk/math.ts:1611:3",[1625]="src/__maker_sdk/math.ts:1612:5",[1626]="src/__maker_sdk/math.ts:1612:28",[1627]="src/__maker_sdk/math.ts:1612:52",[1628]="src/__maker_sdk/math.ts:1612:98",[1630]="src/__maker_sdk/math.ts:1611:3",[1632]="src/__maker_sdk/math.ts:1626:3",[1633]="src/__maker_sdk/math.ts:1627:8",[1635]="src/__maker_sdk/math.ts:1634:13",[1636]="src/__maker_sdk/math.ts:1635:12",[1639]="src/__maker_sdk/math.ts:1636:9",[1640]="src/__maker_sdk/math.ts:1637:27",[1641]="src/__maker_sdk/math.ts:1637:44",[1642]="src/__maker_sdk/math.ts:1637:84",[1646]="src/__maker_sdk/math.ts:1643:12",[1650]="src/__maker_sdk/math.ts:1644:22",[1651]="src/__maker_sdk/math.ts:1645:9",[1652]="src/__maker_sdk/math.ts:1646:27",[1653]="src/__maker_sdk/math.ts:1646:53",[1654]="src/__maker_sdk/math.ts:1646:93",[1658]="src/__maker_sdk/math.ts:1652:12",[1662]="src/__maker_sdk/math.ts:1653:26",[1663]="src/__maker_sdk/math.ts:1654:9",[1664]="src/__maker_sdk/math.ts:1655:27",[1665]="src/__maker_sdk/math.ts:1655:57",[1666]="src/__maker_sdk/math.ts:1655:97",[1670]="src/__maker_sdk/math.ts:1661:12",[1674]="src/__maker_sdk/math.ts:1662:30",[1675]="src/__maker_sdk/math.ts:1663:9",[1676]="src/__maker_sdk/math.ts:1664:27",[1677]="src/__maker_sdk/math.ts:1664:54",[1678]="src/__maker_sdk/math.ts:1664:94",[1682]="src/__maker_sdk/math.ts:1670:12",[1686]="src/__maker_sdk/math.ts:1671:34",[1687]="src/__maker_sdk/math.ts:1672:9",[1688]="src/__maker_sdk/math.ts:1673:27",[1689]="src/__maker_sdk/math.ts:1673:58",[1690]="src/__maker_sdk/math.ts:1673:98",[1695]="src/__maker_sdk/math.ts:1626:3",[1697]="src/__maker_sdk/math.ts:1692:3",[1698]="src/__maker_sdk/math.ts:1693:8",[1700]="src/__maker_sdk/math.ts:1700:13",[1701]="src/__maker_sdk/math.ts:1701:12",[1704]="src/__maker_sdk/math.ts:1702:9",[1705]="src/__maker_sdk/math.ts:1703:27",[1706]="src/__maker_sdk/math.ts:1703:40",[1707]="src/__maker_sdk/math.ts:1703:76",[1711]="src/__maker_sdk/math.ts:1709:12",[1715]="src/__maker_sdk/math.ts:1710:22",[1716]="src/__maker_sdk/math.ts:1711:9",[1717]="src/__maker_sdk/math.ts:1712:27",[1718]="src/__maker_sdk/math.ts:1712:49",[1719]="src/__maker_sdk/math.ts:1712:84",[1723]="src/__maker_sdk/math.ts:1718:12",[1727]="src/__maker_sdk/math.ts:1719:26",[1728]="src/__maker_sdk/math.ts:1720:9",[1729]="src/__maker_sdk/math.ts:1721:27",[1730]="src/__maker_sdk/math.ts:1721:53",[1731]="src/__maker_sdk/math.ts:1721:88",[1735]="src/__maker_sdk/math.ts:1727:12",[1739]="src/__maker_sdk/math.ts:1728:30",[1740]="src/__maker_sdk/math.ts:1729:9",[1741]="src/__maker_sdk/math.ts:1730:27",[1742]="src/__maker_sdk/math.ts:1730:50",[1743]="src/__maker_sdk/math.ts:1730:85",[1747]="src/__maker_sdk/math.ts:1736:12",[1751]="src/__maker_sdk/math.ts:1737:34",[1752]="src/__maker_sdk/math.ts:1738:9",[1753]="src/__maker_sdk/math.ts:1739:27",[1754]="src/__maker_sdk/math.ts:1739:54",[1755]="src/__maker_sdk/math.ts:1739:89",[1760]="src/__maker_sdk/math.ts:1692:3",[1762]="src/__maker_sdk/math.ts:1748:3",[1763]="src/__maker_sdk/math.ts:1749:5",[1764]="src/__maker_sdk/math.ts:1750:23",[1765]="src/__maker_sdk/math.ts:1750:44",[1766]="src/__maker_sdk/math.ts:1750:88",[1768]="src/__maker_sdk/math.ts:1748:3",[1773]="src/__maker_sdk/math.ts:1301:5",[1782]="src/__maker_sdk/math.ts:1309:5",[1784]="src/__maker_sdk/math.ts:1312:16",[1785]="src/__maker_sdk/math.ts:1313:5",[1795]="src/__maker_sdk/math.ts:1317:5",[1797]="src/__maker_sdk/math.ts:1320:16",[1798]="src/__maker_sdk/math.ts:1321:5",[1808]="src/__maker_sdk/math.ts:1325:5",[1810]="src/__maker_sdk/math.ts:1328:16",[1811]="src/__maker_sdk/math.ts:1329:5",[1821]="src/__maker_sdk/math.ts:1333:5",[1823]="src/__maker_sdk/math.ts:1336:16",[1824]="src/__maker_sdk/math.ts:1337:5",[1833]="src/__maker_sdk/math.ts:1341:5",[1841]="src/__maker_sdk/math.ts:1345:5",[1849]="src/__maker_sdk/math.ts:1349:5",[1857]="src/__maker_sdk/math.ts:1353:5",[1865]="src/__maker_sdk/math.ts:1357:5",[1873]="src/__maker_sdk/math.ts:1361:5",[1881]="src/__maker_sdk/math.ts:1365:5",[1889]="src/__maker_sdk/math.ts:1369:5",[1897]="src/__maker_sdk/math.ts:1373:5",[1905]="src/__maker_sdk/math.ts:1377:5",[1913]="src/__maker_sdk/math.ts:1381:5",[1921]="src/__maker_sdk/math.ts:1385:5",[1929]="src/__maker_sdk/math.ts:1389:5",[1937]="src/__maker_sdk/math.ts:1393:5",[1945]="src/__maker_sdk/math.ts:1397:5",[1953]="src/__maker_sdk/math.ts:1401:5",[1961]="src/__maker_sdk/math.ts:1405:5",[1969]="src/__maker_sdk/math.ts:1409:5",[1977]="src/__maker_sdk/math.ts:1413:5",[1985]="src/__maker_sdk/math.ts:1417:5",[1993]="src/__maker_sdk/math.ts:1421:5",[2001]="src/__maker_sdk/math.ts:1425:5",[2009]="src/__maker_sdk/math.ts:1429:5",[2017]="src/__maker_sdk/math.ts:1763:1",[2018]="src/__maker_sdk/math.ts:1763:14",[2019]="src/__maker_sdk/math.ts:1763:1",[2020]="src/__maker_sdk/math.ts:1765:3",[2021]="src/__maker_sdk/math.ts:1766:5",[2022]="src/__maker_sdk/math.ts:1765:3",[2024]="src/__maker_sdk/math.ts:1773:3",[2025]="src/__maker_sdk/math.ts:1774:5",[2026]="src/__maker_sdk/math.ts:1773:3",[2027]="src/__maker_sdk/math.ts:1853:3",[2028]="src/__maker_sdk/math.ts:1854:22",[2029]="src/__maker_sdk/math.ts:1855:5",[2030]="src/__maker_sdk/math.ts:1853:3",[2031]="src/__maker_sdk/math.ts:1860:3",[2032]="src/__maker_sdk/math.ts:1861:22",[2033]="src/__maker_sdk/math.ts:1862:5",[2034]="src/__maker_sdk/math.ts:1860:3",[2035]="src/__maker_sdk/math.ts:1867:3",[2036]="src/__maker_sdk/math.ts:1868:22",[2037]="src/__maker_sdk/math.ts:1869:5",[2038]="src/__maker_sdk/math.ts:1867:3",[2039]="src/__maker_sdk/math.ts:1874:3",[2040]="src/__maker_sdk/math.ts:1875:22",[2041]="src/__maker_sdk/math.ts:1876:5",[2042]="src/__maker_sdk/math.ts:1874:3",[2043]="src/__maker_sdk/math.ts:1879:3",[2044]="src/__maker_sdk/math.ts:1880:22",[2045]="src/__maker_sdk/math.ts:1881:5",[2046]="src/__maker_sdk/math.ts:1879:3",[2047]="src/__maker_sdk/math.ts:1886:3",[2048]="src/__maker_sdk/math.ts:1887:22",[2049]="src/__maker_sdk/math.ts:1888:5",[2050]="src/__maker_sdk/math.ts:1886:3",[2051]="src/__maker_sdk/math.ts:1891:3",[2052]="src/__maker_sdk/math.ts:1892:5",[2053]="src/__maker_sdk/math.ts:1894:9",[2054]="src/__maker_sdk/math.ts:1895:9",[2055]="src/__maker_sdk/math.ts:1896:9",[2057]="src/__maker_sdk/math.ts:1891:3",[2058]="src/__maker_sdk/math.ts:1901:3",[2059]="src/__maker_sdk/math.ts:1902:5",[2060]="src/__maker_sdk/math.ts:1903:23",[2061]="src/__maker_sdk/math.ts:1903:46",[2062]="src/__maker_sdk/math.ts:1903:100",[2064]="src/__maker_sdk/math.ts:1901:3",[2065]="src/__maker_sdk/math.ts:1910:3",[2066]="src/__maker_sdk/math.ts:1911:5",[2067]="src/__maker_sdk/math.ts:1912:7",[2068]="src/__maker_sdk/math.ts:1913:7",[2069]="src/__maker_sdk/math.ts:1914:7",[2071]="src/__maker_sdk/math.ts:1910:3",[2072]="src/__maker_sdk/math.ts:1918:3",[2073]="src/__maker_sdk/math.ts:1919:5",[2074]="src/__maker_sdk/math.ts:1920:7",[2075]="src/__maker_sdk/math.ts:1921:7",[2076]="src/__maker_sdk/math.ts:1922:7",[2078]="src/__maker_sdk/math.ts:1918:3",[2079]="src/__maker_sdk/math.ts:1926:3",[2080]="src/__maker_sdk/math.ts:1927:5",[2081]="src/__maker_sdk/math.ts:1928:7",[2082]="src/__maker_sdk/math.ts:1929:7",[2083]="src/__maker_sdk/math.ts:1930:7",[2085]="src/__maker_sdk/math.ts:1926:3",[2086]="src/__maker_sdk/math.ts:1934:3",[2087]="src/__maker_sdk/math.ts:1935:5",[2088]="src/__maker_sdk/math.ts:1936:7",[2089]="src/__maker_sdk/math.ts:1937:7",[2090]="src/__maker_sdk/math.ts:1938:7",[2092]="src/__maker_sdk/math.ts:1934:3",[2093]="src/__maker_sdk/math.ts:1942:3",[2094]="src/__maker_sdk/math.ts:1943:5",[2095]="src/__maker_sdk/math.ts:1945:9",[2096]="src/__maker_sdk/math.ts:1946:9",[2097]="src/__maker_sdk/math.ts:1947:9",[2099]="src/__maker_sdk/math.ts:1942:3",[2100]="src/__maker_sdk/math.ts:1952:3",[2101]="src/__maker_sdk/math.ts:1953:5",[2102]="src/__maker_sdk/math.ts:1955:9",[2103]="src/__maker_sdk/math.ts:1956:9",[2104]="src/__maker_sdk/math.ts:1957:9",[2106]="src/__maker_sdk/math.ts:1952:3",[2107]="src/__maker_sdk/math.ts:1962:3",[2108]="src/__maker_sdk/math.ts:1963:5",[2109]="src/__maker_sdk/math.ts:1964:7",[2110]="src/__maker_sdk/math.ts:1965:7",[2111]="src/__maker_sdk/math.ts:1966:7",[2113]="src/__maker_sdk/math.ts:1962:3",[2114]="src/__maker_sdk/math.ts:1970:3",[2115]="src/__maker_sdk/math.ts:1971:5",[2116]="src/__maker_sdk/math.ts:1972:7",[2117]="src/__maker_sdk/math.ts:1973:7",[2118]="src/__maker_sdk/math.ts:1974:7",[2120]="src/__maker_sdk/math.ts:1970:3",[2121]="src/__maker_sdk/math.ts:1978:3",[2122]="src/__maker_sdk/math.ts:1979:5",[2123]="src/__maker_sdk/math.ts:1980:7",[2124]="src/__maker_sdk/math.ts:1981:7",[2125]="src/__maker_sdk/math.ts:1982:7",[2127]="src/__maker_sdk/math.ts:1978:3",[2128]="src/__maker_sdk/math.ts:1986:3",[2129]="src/__maker_sdk/math.ts:1987:5",[2130]="src/__maker_sdk/math.ts:1988:23",[2131]="src/__maker_sdk/math.ts:1988:43",[2132]="src/__maker_sdk/math.ts:1988:95",[2134]="src/__maker_sdk/math.ts:1986:3",[2135]="src/__maker_sdk/math.ts:1995:3",[2136]="src/__maker_sdk/math.ts:1996:5",[2137]="src/__maker_sdk/math.ts:1997:7",[2138]="src/__maker_sdk/math.ts:1998:7",[2139]="src/__maker_sdk/math.ts:1999:7",[2141]="src/__maker_sdk/math.ts:1995:3",[2142]="src/__maker_sdk/math.ts:2003:3",[2143]="src/__maker_sdk/math.ts:2004:5",[2144]="src/__maker_sdk/math.ts:2006:9",[2145]="src/__maker_sdk/math.ts:2007:9",[2146]="src/__maker_sdk/math.ts:2008:9",[2148]="src/__maker_sdk/math.ts:2003:3",[2149]="src/__maker_sdk/math.ts:2013:3",[2150]="src/__maker_sdk/math.ts:2014:5",[2151]="src/__maker_sdk/math.ts:2016:9",[2152]="src/__maker_sdk/math.ts:2017:9",[2153]="src/__maker_sdk/math.ts:2018:9",[2155]="src/__maker_sdk/math.ts:2013:3",[2156]="src/__maker_sdk/math.ts:2023:3",[2157]="src/__maker_sdk/math.ts:2024:5",[2158]="src/__maker_sdk/math.ts:2026:9",[2159]="src/__maker_sdk/math.ts:2027:9",[2160]="src/__maker_sdk/math.ts:2028:9",[2162]="src/__maker_sdk/math.ts:2023:3",[2163]="src/__maker_sdk/math.ts:2033:3",[2164]="src/__maker_sdk/math.ts:2034:5",[2165]="src/__maker_sdk/math.ts:2035:7",[2166]="src/__maker_sdk/math.ts:2036:7",[2167]="src/__maker_sdk/math.ts:2037:7",[2169]="src/__maker_sdk/math.ts:2033:3",[2171]="src/__maker_sdk/math.ts:2058:3",[2172]="src/__maker_sdk/math.ts:2059:8",[2174]="src/__maker_sdk/math.ts:2070:13",[2175]="src/__maker_sdk/math.ts:2071:12",[2178]="src/__maker_sdk/math.ts:2072:9",[2179]="src/__maker_sdk/math.ts:2073:27",[2180]="src/__maker_sdk/math.ts:2073:49",[2181]="src/__maker_sdk/math.ts:2073:99",[2185]="src/__maker_sdk/math.ts:2079:12",[2189]="src/__maker_sdk/math.ts:2080:22",[2190]="src/__maker_sdk/math.ts:2081:13",[2191]="src/__maker_sdk/math.ts:2082:11",[2192]="src/__maker_sdk/math.ts:2084:15",[2193]="src/__maker_sdk/math.ts:2085:15",[2194]="src/__maker_sdk/math.ts:2086:15",[2197]="src/__maker_sdk/math.ts:2089:13",[2198]="src/__maker_sdk/math.ts:2090:11",[2199]="src/__maker_sdk/math.ts:2092:15",[2200]="src/__maker_sdk/math.ts:2093:15",[2201]="src/__maker_sdk/math.ts:2094:15",[2204]="src/__maker_sdk/math.ts:2097:9",[2205]="src/__maker_sdk/math.ts:2099:13",[2206]="src/__maker_sdk/math.ts:2100:13",[2207]="src/__maker_sdk/math.ts:2101:13",[2211]="src/__maker_sdk/math.ts:2105:12",[2215]="src/__maker_sdk/math.ts:2106:26",[2216]="src/__maker_sdk/math.ts:2107:13",[2217]="src/__maker_sdk/math.ts:2108:11",[2218]="src/__maker_sdk/math.ts:2110:15",[2219]="src/__maker_sdk/math.ts:2111:15",[2220]="src/__maker_sdk/math.ts:2112:15",[2223]="src/__maker_sdk/math.ts:2115:9",[2224]="src/__maker_sdk/math.ts:2117:13",[2225]="src/__maker_sdk/math.ts:2118:13",[2226]="src/__maker_sdk/math.ts:2119:13",[2230]="src/__maker_sdk/math.ts:2123:12",[2235]="src/__maker_sdk/math.ts:2124:9",[2236]="src/__maker_sdk/math.ts:2128:11",[2237]="src/__maker_sdk/math.ts:2124:9",[2238]="src/__maker_sdk/math.ts:2130:13",[2239]="src/__maker_sdk/math.ts:2131:32",[2240]="src/__maker_sdk/math.ts:2132:11",[2241]="src/__maker_sdk/math.ts:2134:15",[2242]="src/__maker_sdk/math.ts:2135:15",[2243]="src/__maker_sdk/math.ts:2136:15",[2246]="src/__maker_sdk/math.ts:2140:30",[2247]="src/__maker_sdk/math.ts:2141:9",[2248]="src/__maker_sdk/math.ts:2143:13",[2249]="src/__maker_sdk/math.ts:2144:13",[2250]="src/__maker_sdk/math.ts:2145:13",[2254]="src/__maker_sdk/math.ts:2149:12",[2258]="src/__maker_sdk/math.ts:2150:34",[2259]="src/__maker_sdk/math.ts:2151:9",[2260]="src/__maker_sdk/math.ts:2153:13",[2261]="src/__maker_sdk/math.ts:2154:13",[2262]="src/__maker_sdk/math.ts:2155:13",[2267]="src/__maker_sdk/math.ts:2058:3",[2268]="src/__maker_sdk/math.ts:2165:3",[2269]="src/__maker_sdk/math.ts:2165:50",[2271]="src/__maker_sdk/math.ts:2166:13",[2272]="src/__maker_sdk/math.ts:2167:12",[2275]="src/__maker_sdk/math.ts:2168:9",[2276]="src/__maker_sdk/math.ts:2169:11",[2277]="src/__maker_sdk/math.ts:2170:11",[2278]="src/__maker_sdk/math.ts:2171:11",[2282]="src/__maker_sdk/math.ts:2174:12",[2286]="src/__maker_sdk/math.ts:2175:22",[2287]="src/__maker_sdk/math.ts:2176:9",[2288]="src/__maker_sdk/math.ts:2177:11",[2289]="src/__maker_sdk/math.ts:2178:11",[2290]="src/__maker_sdk/math.ts:2179:11",[2295]="src/__maker_sdk/math.ts:2165:3",[2297]="src/__maker_sdk/math.ts:2203:3",[2298]="src/__maker_sdk/math.ts:2204:8",[2300]="src/__maker_sdk/math.ts:2215:13",[2301]="src/__maker_sdk/math.ts:2216:12",[2304]="src/__maker_sdk/math.ts:2217:9",[2305]="src/__maker_sdk/math.ts:2218:27",[2306]="src/__maker_sdk/math.ts:2218:45",[2307]="src/__maker_sdk/math.ts:2218:91",[2311]="src/__maker_sdk/math.ts:2224:12",[2315]="src/__maker_sdk/math.ts:2225:22",[2316]="src/__maker_sdk/math.ts:2226:13",[2317]="src/__maker_sdk/math.ts:2227:11",[2318]="src/__maker_sdk/math.ts:2229:15",[2319]="src/__maker_sdk/math.ts:2230:15",[2320]="src/__maker_sdk/math.ts:2231:15",[2323]="src/__maker_sdk/math.ts:2237:13",[2324]="src/__maker_sdk/math.ts:2238:11",[2325]="src/__maker_sdk/math.ts:2239:29",[2326]="src/__maker_sdk/math.ts:2239:49",[2327]="src/__maker_sdk/math.ts:2239:94",[2330]="src/__maker_sdk/math.ts:2244:9",[2331]="src/__maker_sdk/math.ts:2245:27",[2332]="src/__maker_sdk/math.ts:2245:54",[2333]="src/__maker_sdk/math.ts:2245:100",[2337]="src/__maker_sdk/math.ts:2251:12",[2341]="src/__maker_sdk/math.ts:2252:26",[2342]="src/__maker_sdk/math.ts:2253:13",[2343]="src/__maker_sdk/math.ts:2254:11",[2344]="src/__maker_sdk/math.ts:2256:15",[2345]="src/__maker_sdk/math.ts:2257:15",[2346]="src/__maker_sdk/math.ts:2258:15",[2349]="src/__maker_sdk/math.ts:2261:9",[2350]="src/__maker_sdk/math.ts:2263:13",[2351]="src/__maker_sdk/math.ts:2264:13",[2352]="src/__maker_sdk/math.ts:2265:13",[2356]="src/__maker_sdk/math.ts:2269:12",[2361]="src/__maker_sdk/math.ts:2270:9",[2362]="src/__maker_sdk/math.ts:2274:11",[2363]="src/__maker_sdk/math.ts:2270:9",[2364]="src/__maker_sdk/math.ts:2276:13",[2365]="src/__maker_sdk/math.ts:2277:32",[2366]="src/__maker_sdk/math.ts:2278:11",[2367]="src/__maker_sdk/math.ts:2280:15",[2368]="src/__maker_sdk/math.ts:2281:15",[2369]="src/__maker_sdk/math.ts:2282:15",[2372]="src/__maker_sdk/math.ts:2289:30",[2373]="src/__maker_sdk/math.ts:2290:9",[2374]="src/__maker_sdk/math.ts:2292:13",[2375]="src/__maker_sdk/math.ts:2293:13",[2376]="src/__maker_sdk/math.ts:2294:13",[2380]="src/__maker_sdk/math.ts:2298:12",[2384]="src/__maker_sdk/math.ts:2299:34",[2385]="src/__maker_sdk/math.ts:2300:9",[2386]="src/__maker_sdk/math.ts:2302:13",[2387]="src/__maker_sdk/math.ts:2303:13",[2388]="src/__maker_sdk/math.ts:2304:13",[2393]="src/__maker_sdk/math.ts:2203:3",[2395]="src/__maker_sdk/math.ts:2311:3",[2396]="src/__maker_sdk/math.ts:2312:5",[2397]="src/__maker_sdk/math.ts:2313:23",[2398]="src/__maker_sdk/math.ts:2313:49",[2399]="src/__maker_sdk/math.ts:2313:98",[2401]="src/__maker_sdk/math.ts:2311:3",[2406]="src/__maker_sdk/math.ts:1770:5",[2415]="src/__maker_sdk/math.ts:1778:5",[2417]="src/__maker_sdk/math.ts:1781:16",[2418]="src/__maker_sdk/math.ts:1782:5",[2428]="src/__maker_sdk/math.ts:1786:5",[2430]="src/__maker_sdk/math.ts:1789:16",[2431]="src/__maker_sdk/math.ts:1790:5",[2441]="src/__maker_sdk/math.ts:1794:5",[2443]="src/__maker_sdk/math.ts:1797:16",[2444]="src/__maker_sdk/math.ts:1798:5",[2454]="src/__maker_sdk/math.ts:1802:5",[2456]="src/__maker_sdk/math.ts:1805:16",[2457]="src/__maker_sdk/math.ts:1806:5",[2466]="src/__maker_sdk/math.ts:1810:5",[2474]="src/__maker_sdk/math.ts:1814:5",[2482]="src/__maker_sdk/math.ts:1818:5",[2490]="src/__maker_sdk/math.ts:1822:5",[2498]="src/__maker_sdk/math.ts:1826:5",[2506]="src/__maker_sdk/math.ts:1830:5",[2514]="src/__maker_sdk/math.ts:1834:5",[2522]="src/__maker_sdk/math.ts:1838:5",[2530]="src/__maker_sdk/math.ts:1842:5",[2538]="src/__maker_sdk/math.ts:1846:5",[2546]="src/__maker_sdk/math.ts:1850:5",[2554]="src/__maker_sdk/math.ts:2326:1",[2555]="src/__maker_sdk/math.ts:2326:14",[2556]="src/__maker_sdk/math.ts:2326:1",[2557]="src/__maker_sdk/math.ts:2328:3",[2558]="src/__maker_sdk/math.ts:2329:5",[2559]="src/__maker_sdk/math.ts:2328:3",[2561]="src/__maker_sdk/math.ts:2336:3",[2562]="src/__maker_sdk/math.ts:2337:5",[2563]="src/__maker_sdk/math.ts:2336:3",[2564]="src/__maker_sdk/math.ts:2364:3",[2565]="src/__maker_sdk/math.ts:2365:22",[2566]="src/__maker_sdk/math.ts:2366:5",[2567]="src/__maker_sdk/math.ts:2364:3",[2568]="src/__maker_sdk/math.ts:2369:3",[2569]="src/__maker_sdk/math.ts:2370:5",[2570]="src/__maker_sdk/math.ts:2371:23",[2571]="src/__maker_sdk/math.ts:2371:44",[2572]="src/__maker_sdk/math.ts:2371:90",[2574]="src/__maker_sdk/math.ts:2369:3",[2575]="src/__maker_sdk/math.ts:2378:3",[2576]="src/__maker_sdk/math.ts:2379:5",[2577]="src/__maker_sdk/math.ts:2380:23",[2578]="src/__maker_sdk/math.ts:2380:48",[2579]="src/__maker_sdk/math.ts:2380:98",[2581]="src/__maker_sdk/math.ts:2378:3",[2582]="src/__maker_sdk/math.ts:2387:3",[2583]="src/__maker_sdk/math.ts:2388:5",[2584]="src/__maker_sdk/math.ts:2390:9",[2585]="src/__maker_sdk/math.ts:2391:9",[2586]="src/__maker_sdk/math.ts:2392:9",[2588]="src/__maker_sdk/math.ts:2387:3",[2589]="src/__maker_sdk/math.ts:2397:3",[2590]="src/__maker_sdk/math.ts:2398:5",[2591]="src/__maker_sdk/math.ts:2399:7",[2592]="src/__maker_sdk/math.ts:2400:7",[2593]="src/__maker_sdk/math.ts:2401:7",[2595]="src/__maker_sdk/math.ts:2397:3",[2596]="src/__maker_sdk/math.ts:2405:3",[2597]="src/__maker_sdk/math.ts:2406:5",[2598]="src/__maker_sdk/math.ts:2407:23",[2599]="src/__maker_sdk/math.ts:2407:46",[2600]="src/__maker_sdk/math.ts:2407:94",[2602]="src/__maker_sdk/math.ts:2405:3",[2603]="src/__maker_sdk/math.ts:2414:3",[2604]="src/__maker_sdk/math.ts:2415:5",[2605]="src/__maker_sdk/math.ts:2416:7",[2606]="src/__maker_sdk/math.ts:2417:7",[2607]="src/__maker_sdk/math.ts:2418:7",[2609]="src/__maker_sdk/math.ts:2414:3",[2611]="src/__maker_sdk/math.ts:2441:3",[2612]="src/__maker_sdk/math.ts:2442:8",[2614]="src/__maker_sdk/math.ts:2457:13",[2615]="src/__maker_sdk/math.ts:2458:12",[2618]="src/__maker_sdk/math.ts:2459:9",[2619]="src/__maker_sdk/math.ts:2460:27",[2620]="src/__maker_sdk/math.ts:2460:46",[2621]="src/__maker_sdk/math.ts:2460:90",[2625]="src/__maker_sdk/math.ts:2466:12",[2629]="src/__maker_sdk/math.ts:2467:22",[2630]="src/__maker_sdk/math.ts:2468:9",[2631]="src/__maker_sdk/math.ts:2469:27",[2632]="src/__maker_sdk/math.ts:2469:55",[2633]="src/__maker_sdk/math.ts:2469:99",[2637]="src/__maker_sdk/math.ts:2475:12",[2641]="src/__maker_sdk/math.ts:2476:54",[2642]="src/__maker_sdk/math.ts:2477:9",[2643]="src/__maker_sdk/math.ts:2479:13",[2644]="src/__maker_sdk/math.ts:2479:29",[2645]="src/__maker_sdk/math.ts:2479:33",[2646]="src/__maker_sdk/math.ts:2479:37",[2647]="src/__maker_sdk/math.ts:2479:41",[2648]="src/__maker_sdk/math.ts:2479:45",[2649]="src/__maker_sdk/math.ts:2479:49",[2650]="src/__maker_sdk/math.ts:2479:53",[2651]="src/__maker_sdk/math.ts:2479:57",[2652]="src/__maker_sdk/math.ts:2479:61",[2654]="src/__maker_sdk/math.ts:2480:13",[2655]="src/__maker_sdk/math.ts:2481:13",[2660]="src/__maker_sdk/math.ts:2441:3",[2661]="src/__maker_sdk/math.ts:2488:3",[2662]="src/__maker_sdk/math.ts:2489:22",[2663]="src/__maker_sdk/math.ts:2490:5",[2664]="src/__maker_sdk/math.ts:2488:3",[2666]="src/__maker_sdk/math.ts:2513:3",[2667]="src/__maker_sdk/math.ts:2514:8",[2669]="src/__maker_sdk/math.ts:2529:13",[2670]="src/__maker_sdk/math.ts:2530:12",[2673]="src/__maker_sdk/math.ts:2531:9",[2674]="src/__maker_sdk/math.ts:2532:27",[2675]="src/__maker_sdk/math.ts:2532:42",[2676]="src/__maker_sdk/math.ts:2532:81",[2680]="src/__maker_sdk/math.ts:2538:12",[2684]="src/__maker_sdk/math.ts:2539:22",[2685]="src/__maker_sdk/math.ts:2540:9",[2686]="src/__maker_sdk/math.ts:2541:27",[2687]="src/__maker_sdk/math.ts:2541:51",[2688]="src/__maker_sdk/math.ts:2541:90",[2692]="src/__maker_sdk/math.ts:2547:12",[2696]="src/__maker_sdk/math.ts:2548:54",[2697]="src/__maker_sdk/math.ts:2549:9",[2698]="src/__maker_sdk/math.ts:2551:13",[2699]="src/__maker_sdk/math.ts:2551:25",[2700]="src/__maker_sdk/math.ts:2551:29",[2701]="src/__maker_sdk/math.ts:2551:33",[2702]="src/__maker_sdk/math.ts:2551:37",[2703]="src/__maker_sdk/math.ts:2551:41",[2704]="src/__maker_sdk/math.ts:2551:45",[2705]="src/__maker_sdk/math.ts:2551:49",[2706]="src/__maker_sdk/math.ts:2551:53",[2707]="src/__maker_sdk/math.ts:2551:57",[2709]="src/__maker_sdk/math.ts:2552:13",[2710]="src/__maker_sdk/math.ts:2553:13",[2715]="src/__maker_sdk/math.ts:2513:3",[2720]="src/__maker_sdk/math.ts:2333:5",[2728]="src/__maker_sdk/math.ts:2341:5",[2736]="src/__maker_sdk/math.ts:2345:5",[2744]="src/__maker_sdk/math.ts:2349:5",[2752]="src/__maker_sdk/math.ts:2353:5",[2760]="src/__maker_sdk/math.ts:2357:5",[2768]="src/__maker_sdk/math.ts:2361:5",[2776]="src/__maker_sdk/math.ts:2566:1",[2777]="src/__maker_sdk/math.ts:2566:14",[2778]="src/__maker_sdk/math.ts:2566:1",[2779]="src/__maker_sdk/math.ts:2568:3",[2780]="src/__maker_sdk/math.ts:2569:5",[2781]="src/__maker_sdk/math.ts:2568:3",[2783]="src/__maker_sdk/math.ts:2576:3",[2784]="src/__maker_sdk/math.ts:2577:5",[2785]="src/__maker_sdk/math.ts:2576:3",[2786]="src/__maker_sdk/math.ts:2640:3",[2787]="src/__maker_sdk/math.ts:2641:22",[2788]="src/__maker_sdk/math.ts:2642:5",[2789]="src/__maker_sdk/math.ts:2640:3",[2790]="src/__maker_sdk/math.ts:2645:3",[2791]="src/__maker_sdk/math.ts:2646:5",[2792]="src/__maker_sdk/math.ts:2647:23",[2793]="src/__maker_sdk/math.ts:2647:44",[2794]="src/__maker_sdk/math.ts:2647:90",[2796]="src/__maker_sdk/math.ts:2645:3",[2797]="src/__maker_sdk/math.ts:2654:3",[2798]="src/__maker_sdk/math.ts:2655:5",[2799]="src/__maker_sdk/math.ts:2656:23",[2800]="src/__maker_sdk/math.ts:2656:48",[2801]="src/__maker_sdk/math.ts:2656:98",[2803]="src/__maker_sdk/math.ts:2654:3",[2804]="src/__maker_sdk/math.ts:2663:3",[2805]="src/__maker_sdk/math.ts:2664:5",[2806]="src/__maker_sdk/math.ts:2666:9",[2807]="src/__maker_sdk/math.ts:2667:9",[2808]="src/__maker_sdk/math.ts:2668:9",[2810]="src/__maker_sdk/math.ts:2663:3",[2811]="src/__maker_sdk/math.ts:2673:3",[2812]="src/__maker_sdk/math.ts:2674:5",[2813]="src/__maker_sdk/math.ts:2675:7",[2814]="src/__maker_sdk/math.ts:2676:7",[2815]="src/__maker_sdk/math.ts:2677:7",[2817]="src/__maker_sdk/math.ts:2673:3",[2818]="src/__maker_sdk/math.ts:2681:3",[2819]="src/__maker_sdk/math.ts:2682:5",[2820]="src/__maker_sdk/math.ts:2683:23",[2821]="src/__maker_sdk/math.ts:2683:46",[2822]="src/__maker_sdk/math.ts:2683:94",[2824]="src/__maker_sdk/math.ts:2681:3",[2825]="src/__maker_sdk/math.ts:2690:3",[2826]="src/__maker_sdk/math.ts:2691:5",[2827]="src/__maker_sdk/math.ts:2692:7",[2828]="src/__maker_sdk/math.ts:2693:7",[2829]="src/__maker_sdk/math.ts:2694:7",[2831]="src/__maker_sdk/math.ts:2690:3",[2833]="src/__maker_sdk/math.ts:2717:3",[2834]="src/__maker_sdk/math.ts:2718:8",[2836]="src/__maker_sdk/math.ts:2733:13",[2837]="src/__maker_sdk/math.ts:2734:12",[2840]="src/__maker_sdk/math.ts:2735:9",[2841]="src/__maker_sdk/math.ts:2736:27",[2842]="src/__maker_sdk/math.ts:2736:46",[2843]="src/__maker_sdk/math.ts:2736:90",[2847]="src/__maker_sdk/math.ts:2742:12",[2851]="src/__maker_sdk/math.ts:2743:22",[2852]="src/__maker_sdk/math.ts:2744:9",[2853]="src/__maker_sdk/math.ts:2745:27",[2854]="src/__maker_sdk/math.ts:2745:55",[2855]="src/__maker_sdk/math.ts:2745:99",[2859]="src/__maker_sdk/math.ts:2751:12",[2863]="src/__maker_sdk/math.ts:2752:54",[2864]="src/__maker_sdk/math.ts:2753:9",[2865]="src/__maker_sdk/math.ts:2755:13",[2866]="src/__maker_sdk/math.ts:2755:29",[2867]="src/__maker_sdk/math.ts:2755:33",[2868]="src/__maker_sdk/math.ts:2755:37",[2869]="src/__maker_sdk/math.ts:2755:41",[2870]="src/__maker_sdk/math.ts:2755:45",[2871]="src/__maker_sdk/math.ts:2755:49",[2872]="src/__maker_sdk/math.ts:2755:53",[2873]="src/__maker_sdk/math.ts:2755:57",[2874]="src/__maker_sdk/math.ts:2755:61",[2876]="src/__maker_sdk/math.ts:2756:13",[2877]="src/__maker_sdk/math.ts:2757:13",[2882]="src/__maker_sdk/math.ts:2717:3",[2883]="src/__maker_sdk/math.ts:2764:3",[2884]="src/__maker_sdk/math.ts:2765:22",[2885]="src/__maker_sdk/math.ts:2766:5",[2886]="src/__maker_sdk/math.ts:2764:3",[2888]="src/__maker_sdk/math.ts:2789:3",[2889]="src/__maker_sdk/math.ts:2790:8",[2891]="src/__maker_sdk/math.ts:2805:13",[2892]="src/__maker_sdk/math.ts:2806:12",[2895]="src/__maker_sdk/math.ts:2807:9",[2896]="src/__maker_sdk/math.ts:2808:27",[2897]="src/__maker_sdk/math.ts:2808:42",[2898]="src/__maker_sdk/math.ts:2808:81",[2902]="src/__maker_sdk/math.ts:2814:12",[2906]="src/__maker_sdk/math.ts:2815:22",[2907]="src/__maker_sdk/math.ts:2816:9",[2908]="src/__maker_sdk/math.ts:2817:27",[2909]="src/__maker_sdk/math.ts:2817:51",[2910]="src/__maker_sdk/math.ts:2817:90",[2914]="src/__maker_sdk/math.ts:2823:12",[2918]="src/__maker_sdk/math.ts:2824:54",[2919]="src/__maker_sdk/math.ts:2825:9",[2920]="src/__maker_sdk/math.ts:2827:13",[2921]="src/__maker_sdk/math.ts:2827:25",[2922]="src/__maker_sdk/math.ts:2827:29",[2923]="src/__maker_sdk/math.ts:2827:33",[2924]="src/__maker_sdk/math.ts:2827:37",[2925]="src/__maker_sdk/math.ts:2827:41",[2926]="src/__maker_sdk/math.ts:2827:45",[2927]="src/__maker_sdk/math.ts:2827:49",[2928]="src/__maker_sdk/math.ts:2827:53",[2929]="src/__maker_sdk/math.ts:2827:57",[2931]="src/__maker_sdk/math.ts:2828:13",[2932]="src/__maker_sdk/math.ts:2829:13",[2937]="src/__maker_sdk/math.ts:2789:3",[2939]="src/__maker_sdk/math.ts:2836:3",[2940]="src/__maker_sdk/math.ts:2837:5",[2941]="src/__maker_sdk/math.ts:2838:23",[2942]="src/__maker_sdk/math.ts:2838:46",[2943]="src/__maker_sdk/math.ts:2838:92",[2945]="src/__maker_sdk/math.ts:2836:3",[2950]="src/__maker_sdk/math.ts:2573:5",[2958]="src/__maker_sdk/math.ts:2581:5",[2966]="src/__maker_sdk/math.ts:2585:5",[2974]="src/__maker_sdk/math.ts:2589:5",[2982]="src/__maker_sdk/math.ts:2593:5",[2990]="src/__maker_sdk/math.ts:2597:5",[2998]="src/__maker_sdk/math.ts:2601:5",[3006]="src/__maker_sdk/math.ts:2605:5",[3014]="src/__maker_sdk/math.ts:2609:5",[3022]="src/__maker_sdk/math.ts:2613:5",[3031]="src/__maker_sdk/math.ts:2617:5",[3033]="src/__maker_sdk/math.ts:2620:20",[3034]="src/__maker_sdk/math.ts:2621:5",[3043]="src/__maker_sdk/math.ts:2625:5",[3051]="src/__maker_sdk/math.ts:2629:5",[3059]="src/__maker_sdk/math.ts:2633:5",[3067]="src/__maker_sdk/math.ts:2637:5",[3075]="src/__maker_sdk/math.ts:2851:1",[3076]="src/__maker_sdk/math.ts:2851:14",[3077]="src/__maker_sdk/math.ts:2851:1",[3078]="src/__maker_sdk/math.ts:2853:3",[3079]="src/__maker_sdk/math.ts:2854:5",[3080]="src/__maker_sdk/math.ts:2853:3",[3082]="src/__maker_sdk/math.ts:2861:3",[3083]="src/__maker_sdk/math.ts:2862:5",[3084]="src/__maker_sdk/math.ts:2861:3",[3085]="src/__maker_sdk/math.ts:2945:3",[3086]="src/__maker_sdk/math.ts:2946:22",[3087]="src/__maker_sdk/math.ts:2947:5",[3088]="src/__maker_sdk/math.ts:2945:3",[3089]="src/__maker_sdk/math.ts:2952:3",[3090]="src/__maker_sdk/math.ts:2953:22",[3091]="src/__maker_sdk/math.ts:2954:5",[3092]="src/__maker_sdk/math.ts:2952:3",[3093]="src/__maker_sdk/math.ts:2957:3",[3094]="src/__maker_sdk/math.ts:2958:22",[3095]="src/__maker_sdk/math.ts:2959:5",[3096]="src/__maker_sdk/math.ts:2957:3",[3097]="src/__maker_sdk/math.ts:2962:3",[3098]="src/__maker_sdk/math.ts:2963:5",[3099]="src/__maker_sdk/math.ts:2965:9",[3100]="src/__maker_sdk/math.ts:2966:9",[3101]="src/__maker_sdk/math.ts:2967:9",[3103]="src/__maker_sdk/math.ts:2962:3",[3104]="src/__maker_sdk/math.ts:2972:3",[3105]="src/__maker_sdk/math.ts:2973:5",[3106]="src/__maker_sdk/math.ts:2975:9",[3107]="src/__maker_sdk/math.ts:2976:9",[3108]="src/__maker_sdk/math.ts:2977:9",[3110]="src/__maker_sdk/math.ts:2972:3",[3111]="src/__maker_sdk/math.ts:2982:3",[3112]="src/__maker_sdk/math.ts:2983:5",[3113]="src/__maker_sdk/math.ts:2985:9",[3114]="src/__maker_sdk/math.ts:2986:9",[3115]="src/__maker_sdk/math.ts:2987:9",[3117]="src/__maker_sdk/math.ts:2982:3",[3118]="src/__maker_sdk/math.ts:2992:3",[3119]="src/__maker_sdk/math.ts:2993:5",[3120]="src/__maker_sdk/math.ts:2995:9",[3121]="src/__maker_sdk/math.ts:2996:9",[3122]="src/__maker_sdk/math.ts:2997:9",[3124]="src/__maker_sdk/math.ts:2992:3",[3125]="src/__maker_sdk/math.ts:3002:3",[3126]="src/__maker_sdk/math.ts:3003:5",[3127]="src/__maker_sdk/math.ts:3004:23",[3128]="src/__maker_sdk/math.ts:3004:47",[3129]="src/__maker_sdk/math.ts:3004:100",[3131]="src/__maker_sdk/math.ts:3002:3",[3132]="src/__maker_sdk/math.ts:3011:3",[3133]="src/__maker_sdk/math.ts:3012:5",[3134]="src/__maker_sdk/math.ts:3013:23",[3135]="src/__maker_sdk/math.ts:3013:44",[3136]="src/__maker_sdk/math.ts:3013:94",[3138]="src/__maker_sdk/math.ts:3011:3",[3139]="src/__maker_sdk/math.ts:3020:3",[3140]="src/__maker_sdk/math.ts:3021:5",[3141]="src/__maker_sdk/math.ts:3022:7",[3142]="src/__maker_sdk/math.ts:3023:7",[3143]="src/__maker_sdk/math.ts:3024:7",[3145]="src/__maker_sdk/math.ts:3020:3",[3146]="src/__maker_sdk/math.ts:3028:3",[3147]="src/__maker_sdk/math.ts:3029:22",[3148]="src/__maker_sdk/math.ts:3030:5",[3149]="src/__maker_sdk/math.ts:3028:3",[3150]="src/__maker_sdk/math.ts:3033:3",[3151]="src/__maker_sdk/math.ts:3034:5",[3152]="src/__maker_sdk/math.ts:3035:23",[3153]="src/__maker_sdk/math.ts:3035:46",[3154]="src/__maker_sdk/math.ts:3035:99",[3156]="src/__maker_sdk/math.ts:3033:3",[3157]="src/__maker_sdk/math.ts:3042:3",[3158]="src/__maker_sdk/math.ts:3043:5",[3159]="src/__maker_sdk/math.ts:3044:7",[3160]="src/__maker_sdk/math.ts:3045:7",[3161]="src/__maker_sdk/math.ts:3046:7",[3163]="src/__maker_sdk/math.ts:3042:3",[3165]="src/__maker_sdk/math.ts:3082:3",[3166]="src/__maker_sdk/math.ts:3083:8",[3168]="src/__maker_sdk/math.ts:3105:13",[3169]="src/__maker_sdk/math.ts:3106:12",[3172]="src/__maker_sdk/math.ts:3107:9",[3173]="src/__maker_sdk/math.ts:3108:27",[3174]="src/__maker_sdk/math.ts:3108:48",[3175]="src/__maker_sdk/math.ts:3108:96",[3179]="src/__maker_sdk/math.ts:3114:12",[3183]="src/__maker_sdk/math.ts:3115:22",[3184]="src/__maker_sdk/math.ts:3116:13",[3185]="src/__maker_sdk/math.ts:3117:11",[3186]="src/__maker_sdk/math.ts:3119:15",[3187]="src/__maker_sdk/math.ts:3120:15",[3188]="src/__maker_sdk/math.ts:3121:15",[3191]="src/__maker_sdk/math.ts:3124:13",[3192]="src/__maker_sdk/math.ts:3125:11",[3193]="src/__maker_sdk/math.ts:3127:15",[3194]="src/__maker_sdk/math.ts:3128:15",[3195]="src/__maker_sdk/math.ts:3129:15",[3198]="src/__maker_sdk/math.ts:3132:9",[3199]="src/__maker_sdk/math.ts:3134:13",[3200]="src/__maker_sdk/math.ts:3135:13",[3201]="src/__maker_sdk/math.ts:3136:13",[3205]="src/__maker_sdk/math.ts:3140:12",[3209]="src/__maker_sdk/math.ts:3141:30",[3210]="src/__maker_sdk/math.ts:3142:13",[3211]="src/__maker_sdk/math.ts:3143:11",[3212]="src/__maker_sdk/math.ts:3145:15",[3213]="src/__maker_sdk/math.ts:3146:15",[3214]="src/__maker_sdk/math.ts:3147:15",[3217]="src/__maker_sdk/math.ts:3150:9",[3218]="src/__maker_sdk/math.ts:3152:13",[3219]="src/__maker_sdk/math.ts:3153:13",[3220]="src/__maker_sdk/math.ts:3154:13",[3224]="src/__maker_sdk/math.ts:3158:12",[3228]="src/__maker_sdk/math.ts:3159:68",[3229]="src/__maker_sdk/math.ts:3160:9",[3230]="src/__maker_sdk/math.ts:3162:13",[3231]="src/__maker_sdk/math.ts:3162:31",[3232]="src/__maker_sdk/math.ts:3162:35",[3233]="src/__maker_sdk/math.ts:3162:39",[3234]="src/__maker_sdk/math.ts:3162:43",[3235]="src/__maker_sdk/math.ts:3162:47",[3236]="src/__maker_sdk/math.ts:3162:51",[3237]="src/__maker_sdk/math.ts:3162:55",[3238]="src/__maker_sdk/math.ts:3162:59",[3239]="src/__maker_sdk/math.ts:3162:63",[3240]="src/__maker_sdk/math.ts:3162:67",[3241]="src/__maker_sdk/math.ts:3162:71",[3242]="src/__maker_sdk/math.ts:3162:76",[3244]="src/__maker_sdk/math.ts:3163:13",[3245]="src/__maker_sdk/math.ts:3164:13",[3250]="src/__maker_sdk/math.ts:3082:3",[3251]="src/__maker_sdk/math.ts:3171:3",[3252]="src/__maker_sdk/math.ts:3172:22",[3253]="src/__maker_sdk/math.ts:3173:5",[3254]="src/__maker_sdk/math.ts:3171:3",[3256]="src/__maker_sdk/math.ts:3209:3",[3257]="src/__maker_sdk/math.ts:3210:8",[3259]="src/__maker_sdk/math.ts:3232:13",[3260]="src/__maker_sdk/math.ts:3233:12",[3263]="src/__maker_sdk/math.ts:3234:9",[3264]="src/__maker_sdk/math.ts:3235:27",[3265]="src/__maker_sdk/math.ts:3235:44",[3266]="src/__maker_sdk/math.ts:3235:88",[3270]="src/__maker_sdk/math.ts:3241:12",[3274]="src/__maker_sdk/math.ts:3242:22",[3275]="src/__maker_sdk/math.ts:3243:13",[3276]="src/__maker_sdk/math.ts:3244:11",[3277]="src/__maker_sdk/math.ts:3245:29",[3278]="src/__maker_sdk/math.ts:3245:55",[3279]="src/__maker_sdk/math.ts:3245:98",[3282]="src/__maker_sdk/math.ts:3250:13",[3283]="src/__maker_sdk/math.ts:3251:11",[3284]="src/__maker_sdk/math.ts:3252:29",[3285]="src/__maker_sdk/math.ts:3252:55",[3286]="src/__maker_sdk/math.ts:3252:98",[3289]="src/__maker_sdk/math.ts:3257:9",[3290]="src/__maker_sdk/math.ts:3258:27",[3291]="src/__maker_sdk/math.ts:3258:53",[3292]="src/__maker_sdk/math.ts:3258:96",[3296]="src/__maker_sdk/math.ts:3264:12",[3300]="src/__maker_sdk/math.ts:3265:30",[3301]="src/__maker_sdk/math.ts:3266:13",[3302]="src/__maker_sdk/math.ts:3267:11",[3303]="src/__maker_sdk/math.ts:3269:15",[3304]="src/__maker_sdk/math.ts:3270:15",[3305]="src/__maker_sdk/math.ts:3271:15",[3308]="src/__maker_sdk/math.ts:3274:9",[3309]="src/__maker_sdk/math.ts:3276:13",[3310]="src/__maker_sdk/math.ts:3277:13",[3311]="src/__maker_sdk/math.ts:3278:13",[3315]="src/__maker_sdk/math.ts:3282:12",[3319]="src/__maker_sdk/math.ts:3283:68",[3320]="src/__maker_sdk/math.ts:3284:9",[3321]="src/__maker_sdk/math.ts:3286:13",[3322]="src/__maker_sdk/math.ts:3286:27",[3323]="src/__maker_sdk/math.ts:3286:31",[3324]="src/__maker_sdk/math.ts:3286:35",[3325]="src/__maker_sdk/math.ts:3286:39",[3326]="src/__maker_sdk/math.ts:3286:43",[3327]="src/__maker_sdk/math.ts:3286:47",[3328]="src/__maker_sdk/math.ts:3286:51",[3329]="src/__maker_sdk/math.ts:3286:55",[3330]="src/__maker_sdk/math.ts:3286:59",[3331]="src/__maker_sdk/math.ts:3286:63",[3332]="src/__maker_sdk/math.ts:3286:67",[3333]="src/__maker_sdk/math.ts:3286:72",[3335]="src/__maker_sdk/math.ts:3287:13",[3336]="src/__maker_sdk/math.ts:3288:13",[3341]="src/__maker_sdk/math.ts:3209:3",[3343]="src/__maker_sdk/math.ts:3295:3",[3344]="src/__maker_sdk/math.ts:3296:5",[3345]="src/__maker_sdk/math.ts:3297:23",[3346]="src/__maker_sdk/math.ts:3297:48",[3347]="src/__maker_sdk/math.ts:3297:96",[3349]="src/__maker_sdk/math.ts:3295:3",[3354]="src/__maker_sdk/math.ts:2858:5",[3362]="src/__maker_sdk/math.ts:2866:5",[3370]="src/__maker_sdk/math.ts:2870:5",[3378]="src/__maker_sdk/math.ts:2874:5",[3386]="src/__maker_sdk/math.ts:2878:5",[3394]="src/__maker_sdk/math.ts:2882:5",[3402]="src/__maker_sdk/math.ts:2886:5",[3410]="src/__maker_sdk/math.ts:2890:5",[3418]="src/__maker_sdk/math.ts:2894:5",[3426]="src/__maker_sdk/math.ts:2898:5",[3434]="src/__maker_sdk/math.ts:2902:5",[3442]="src/__maker_sdk/math.ts:2906:5",[3450]="src/__maker_sdk/math.ts:2910:5",[3458]="src/__maker_sdk/math.ts:2914:5",[3467]="src/__maker_sdk/math.ts:2918:5",[3469]="src/__maker_sdk/math.ts:2921:26",[3470]="src/__maker_sdk/math.ts:2922:5",[3479]="src/__maker_sdk/math.ts:2926:5",[3488]="src/__maker_sdk/math.ts:2930:5",[3490]="src/__maker_sdk/math.ts:2933:20",[3491]="src/__maker_sdk/math.ts:2934:5",[3500]="src/__maker_sdk/math.ts:2938:5",[3508]="src/__maker_sdk/math.ts:2942:5",[3516]="src/__maker_sdk/math.ts:3310:1",[3517]="src/__maker_sdk/math.ts:3310:14",[3518]="src/__maker_sdk/math.ts:3310:1",[3519]="src/__maker_sdk/math.ts:3312:3",[3520]="src/__maker_sdk/math.ts:3313:5",[3521]="src/__maker_sdk/math.ts:3312:3",[3523]="src/__maker_sdk/math.ts:3320:3",[3524]="src/__maker_sdk/math.ts:3321:5",[3525]="src/__maker_sdk/math.ts:3320:3",[3526]="src/__maker_sdk/math.ts:3428:3",[3527]="src/__maker_sdk/math.ts:3429:22",[3528]="src/__maker_sdk/math.ts:3430:5",[3529]="src/__maker_sdk/math.ts:3428:3",[3530]="src/__maker_sdk/math.ts:3433:3",[3531]="src/__maker_sdk/math.ts:3434:22",[3532]="src/__maker_sdk/math.ts:3435:5",[3533]="src/__maker_sdk/math.ts:3433:3",[3534]="src/__maker_sdk/math.ts:3438:3",[3535]="src/__maker_sdk/math.ts:3439:22",[3536]="src/__maker_sdk/math.ts:3440:5",[3537]="src/__maker_sdk/math.ts:3438:3",[3538]="src/__maker_sdk/math.ts:3443:3",[3539]="src/__maker_sdk/math.ts:3444:5",[3540]="src/__maker_sdk/math.ts:3445:23",[3541]="src/__maker_sdk/math.ts:3445:48",[3542]="src/__maker_sdk/math.ts:3445:98",[3544]="src/__maker_sdk/math.ts:3443:3",[3545]="src/__maker_sdk/math.ts:3452:3",[3546]="src/__maker_sdk/math.ts:3453:5",[3547]="src/__maker_sdk/math.ts:3455:9",[3548]="src/__maker_sdk/math.ts:3456:9",[3549]="src/__maker_sdk/math.ts:3457:9",[3551]="src/__maker_sdk/math.ts:3452:3",[3552]="src/__maker_sdk/math.ts:3462:3",[3553]="src/__maker_sdk/math.ts:3463:5",[3554]="src/__maker_sdk/math.ts:3465:9",[3555]="src/__maker_sdk/math.ts:3466:9",[3556]="src/__maker_sdk/math.ts:3467:9",[3558]="src/__maker_sdk/math.ts:3462:3",[3559]="src/__maker_sdk/math.ts:3472:3",[3560]="src/__maker_sdk/math.ts:3473:5",[3561]="src/__maker_sdk/math.ts:3474:23",[3562]="src/__maker_sdk/math.ts:3474:47",[3563]="src/__maker_sdk/math.ts:3474:96",[3565]="src/__maker_sdk/math.ts:3472:3",[3566]="src/__maker_sdk/math.ts:3481:3",[3567]="src/__maker_sdk/math.ts:3482:5",[3568]="src/__maker_sdk/math.ts:3483:23",[3569]="src/__maker_sdk/math.ts:3483:44",[3570]="src/__maker_sdk/math.ts:3483:90",[3572]="src/__maker_sdk/math.ts:3481:3",[3573]="src/__maker_sdk/math.ts:3490:3",[3574]="src/__maker_sdk/math.ts:3491:5",[3575]="src/__maker_sdk/math.ts:3492:23",[3576]="src/__maker_sdk/math.ts:3492:48",[3577]="src/__maker_sdk/math.ts:3492:98",[3579]="src/__maker_sdk/math.ts:3490:3",[3580]="src/__maker_sdk/math.ts:3499:3",[3581]="src/__maker_sdk/math.ts:3500:5",[3582]="src/__maker_sdk/math.ts:3501:7",[3583]="src/__maker_sdk/math.ts:3502:7",[3584]="src/__maker_sdk/math.ts:3503:7",[3586]="src/__maker_sdk/math.ts:3499:3",[3587]="src/__maker_sdk/math.ts:3507:3",[3588]="src/__maker_sdk/math.ts:3508:22",[3589]="src/__maker_sdk/math.ts:3509:5",[3590]="src/__maker_sdk/math.ts:3507:3",[3591]="src/__maker_sdk/math.ts:3512:3",[3592]="src/__maker_sdk/math.ts:3513:5",[3593]="src/__maker_sdk/math.ts:3514:23",[3594]="src/__maker_sdk/math.ts:3514:46",[3595]="src/__maker_sdk/math.ts:3514:94",[3597]="src/__maker_sdk/math.ts:3512:3",[3598]="src/__maker_sdk/math.ts:3521:3",[3599]="src/__maker_sdk/math.ts:3522:5",[3600]="src/__maker_sdk/math.ts:3523:7",[3601]="src/__maker_sdk/math.ts:3524:7",[3602]="src/__maker_sdk/math.ts:3525:7",[3604]="src/__maker_sdk/math.ts:3521:3",[3606]="src/__maker_sdk/math.ts:3555:3",[3607]="src/__maker_sdk/math.ts:3556:8",[3609]="src/__maker_sdk/math.ts:3579:13",[3610]="src/__maker_sdk/math.ts:3580:12",[3613]="src/__maker_sdk/math.ts:3581:9",[3614]="src/__maker_sdk/math.ts:3582:27",[3615]="src/__maker_sdk/math.ts:3582:46",[3616]="src/__maker_sdk/math.ts:3582:90",[3620]="src/__maker_sdk/math.ts:3588:12",[3624]="src/__maker_sdk/math.ts:3589:22",[3625]="src/__maker_sdk/math.ts:3590:13",[3626]="src/__maker_sdk/math.ts:3591:11",[3627]="src/__maker_sdk/math.ts:3593:15",[3628]="src/__maker_sdk/math.ts:3594:15",[3629]="src/__maker_sdk/math.ts:3595:15",[3632]="src/__maker_sdk/math.ts:3601:9",[3633]="src/__maker_sdk/math.ts:3602:27",[3634]="src/__maker_sdk/math.ts:3602:55",[3635]="src/__maker_sdk/math.ts:3602:99",[3639]="src/__maker_sdk/math.ts:3608:12",[3643]="src/__maker_sdk/math.ts:3609:88",[3644]="src/__maker_sdk/math.ts:3610:9",[3645]="src/__maker_sdk/math.ts:3612:13",[3646]="src/__maker_sdk/math.ts:3612:29",[3647]="src/__maker_sdk/math.ts:3612:33",[3648]="src/__maker_sdk/math.ts:3612:37",[3649]="src/__maker_sdk/math.ts:3612:41",[3650]="src/__maker_sdk/math.ts:3612:45",[3651]="src/__maker_sdk/math.ts:3612:49",[3652]="src/__maker_sdk/math.ts:3612:53",[3653]="src/__maker_sdk/math.ts:3612:57",[3654]="src/__maker_sdk/math.ts:3612:61",[3655]="src/__maker_sdk/math.ts:3612:65",[3656]="src/__maker_sdk/math.ts:3612:69",[3657]="src/__maker_sdk/math.ts:3612:74",[3658]="src/__maker_sdk/math.ts:3612:79",[3659]="src/__maker_sdk/math.ts:3612:84",[3660]="src/__maker_sdk/math.ts:3612:89",[3661]="src/__maker_sdk/math.ts:3612:94",[3663]="src/__maker_sdk/math.ts:3613:13",[3664]="src/__maker_sdk/math.ts:3614:13",[3669]="src/__maker_sdk/math.ts:3555:3",[3670]="src/__maker_sdk/math.ts:3621:3",[3671]="src/__maker_sdk/math.ts:3622:22",[3672]="src/__maker_sdk/math.ts:3623:5",[3673]="src/__maker_sdk/math.ts:3621:3",[3675]="src/__maker_sdk/math.ts:3655:3",[3676]="src/__maker_sdk/math.ts:3656:8",[3678]="src/__maker_sdk/math.ts:3679:13",[3679]="src/__maker_sdk/math.ts:3680:12",[3682]="src/__maker_sdk/math.ts:3681:9",[3683]="src/__maker_sdk/math.ts:3682:27",[3684]="src/__maker_sdk/math.ts:3682:42",[3685]="src/__maker_sdk/math.ts:3682:81",[3689]="src/__maker_sdk/math.ts:3688:12",[3693]="src/__maker_sdk/math.ts:3689:22",[3694]="src/__maker_sdk/math.ts:3690:13",[3695]="src/__maker_sdk/math.ts:3691:11",[3696]="src/__maker_sdk/math.ts:3692:29",[3697]="src/__maker_sdk/math.ts:3692:53",[3698]="src/__maker_sdk/math.ts:3692:92",[3701]="src/__maker_sdk/math.ts:3697:9",[3702]="src/__maker_sdk/math.ts:3698:27",[3703]="src/__maker_sdk/math.ts:3698:51",[3704]="src/__maker_sdk/math.ts:3698:90",[3708]="src/__maker_sdk/math.ts:3704:12",[3712]="src/__maker_sdk/math.ts:3705:88",[3713]="src/__maker_sdk/math.ts:3706:9",[3714]="src/__maker_sdk/math.ts:3708:13",[3715]="src/__maker_sdk/math.ts:3708:25",[3716]="src/__maker_sdk/math.ts:3708:29",[3717]="src/__maker_sdk/math.ts:3708:33",[3718]="src/__maker_sdk/math.ts:3708:37",[3719]="src/__maker_sdk/math.ts:3708:41",[3720]="src/__maker_sdk/math.ts:3708:45",[3721]="src/__maker_sdk/math.ts:3708:49",[3722]="src/__maker_sdk/math.ts:3708:53",[3723]="src/__maker_sdk/math.ts:3708:57",[3724]="src/__maker_sdk/math.ts:3708:61",[3725]="src/__maker_sdk/math.ts:3708:65",[3726]="src/__maker_sdk/math.ts:3708:70",[3727]="src/__maker_sdk/math.ts:3708:75",[3728]="src/__maker_sdk/math.ts:3708:80",[3729]="src/__maker_sdk/math.ts:3708:85",[3730]="src/__maker_sdk/math.ts:3708:90",[3732]="src/__maker_sdk/math.ts:3709:13",[3733]="src/__maker_sdk/math.ts:3710:13",[3738]="src/__maker_sdk/math.ts:3655:3",[3740]="src/__maker_sdk/math.ts:3717:3",[3741]="src/__maker_sdk/math.ts:3718:5",[3742]="src/__maker_sdk/math.ts:3719:23",[3743]="src/__maker_sdk/math.ts:3719:46",[3744]="src/__maker_sdk/math.ts:3719:92",[3746]="src/__maker_sdk/math.ts:3717:3",[3751]="src/__maker_sdk/math.ts:3317:5",[3759]="src/__maker_sdk/math.ts:3325:5",[3767]="src/__maker_sdk/math.ts:3329:5",[3775]="src/__maker_sdk/math.ts:3333:5",[3783]="src/__maker_sdk/math.ts:3337:5",[3791]="src/__maker_sdk/math.ts:3341:5",[3799]="src/__maker_sdk/math.ts:3345:5",[3807]="src/__maker_sdk/math.ts:3349:5",[3815]="src/__maker_sdk/math.ts:3353:5",[3823]="src/__maker_sdk/math.ts:3357:5",[3831]="src/__maker_sdk/math.ts:3361:5",[3839]="src/__maker_sdk/math.ts:3365:5",[3847]="src/__maker_sdk/math.ts:3369:5",[3855]="src/__maker_sdk/math.ts:3373:5",[3863]="src/__maker_sdk/math.ts:3377:5",[3871]="src/__maker_sdk/math.ts:3381:5",[3879]="src/__maker_sdk/math.ts:3385:5",[3887]="src/__maker_sdk/math.ts:3389:5",[3896]="src/__maker_sdk/math.ts:3393:5",[3898]="src/__maker_sdk/math.ts:3396:26",[3899]="src/__maker_sdk/math.ts:3397:5",[3908]="src/__maker_sdk/math.ts:3401:5",[3917]="src/__maker_sdk/math.ts:3405:5",[3919]="src/__maker_sdk/math.ts:3408:20",[3920]="src/__maker_sdk/math.ts:3409:5",[3929]="src/__maker_sdk/math.ts:3413:5",[3937]="src/__maker_sdk/math.ts:3417:5",[3945]="src/__maker_sdk/math.ts:3421:5",[3953]="src/__maker_sdk/math.ts:3425:5",[3961]="src/__maker_sdk/math.ts:3732:1",[3962]="src/__maker_sdk/math.ts:3732:14",[3963]="src/__maker_sdk/math.ts:3732:1",[3964]="src/__maker_sdk/math.ts:3734:3",[3965]="src/__maker_sdk/math.ts:3735:5",[3966]="src/__maker_sdk/math.ts:3734:3",[3968]="src/__maker_sdk/math.ts:3742:3",[3969]="src/__maker_sdk/math.ts:3743:5",[3970]="src/__maker_sdk/math.ts:3742:3",[3971]="src/__maker_sdk/math.ts:3778:3",[3972]="src/__maker_sdk/math.ts:3779:22",[3973]="src/__maker_sdk/math.ts:3780:5",[3974]="src/__maker_sdk/math.ts:3778:3",[3975]="src/__maker_sdk/math.ts:3785:3",[3976]="src/__maker_sdk/math.ts:3786:22",[3977]="src/__maker_sdk/math.ts:3787:5",[3978]="src/__maker_sdk/math.ts:3785:3",[3979]="src/__maker_sdk/math.ts:3792:3",[3980]="src/__maker_sdk/math.ts:3793:22",[3981]="src/__maker_sdk/math.ts:3794:5",[3982]="src/__maker_sdk/math.ts:3792:3",[3983]="src/__maker_sdk/math.ts:3797:3",[3984]="src/__maker_sdk/math.ts:3798:22",[3985]="src/__maker_sdk/math.ts:3799:5",[3986]="src/__maker_sdk/math.ts:3797:3",[3987]="src/__maker_sdk/math.ts:3804:3",[3988]="src/__maker_sdk/math.ts:3805:5",[3989]="src/__maker_sdk/math.ts:3805:28",[3990]="src/__maker_sdk/math.ts:3805:51",[3991]="src/__maker_sdk/math.ts:3805:93",[3993]="src/__maker_sdk/math.ts:3804:3",[3994]="src/__maker_sdk/math.ts:3810:3",[3995]="src/__maker_sdk/math.ts:3811:5",[3996]="src/__maker_sdk/math.ts:3812:23",[3997]="src/__maker_sdk/math.ts:3812:45",[3998]="src/__maker_sdk/math.ts:3812:86",[4000]="src/__maker_sdk/math.ts:3810:3",[4001]="src/__maker_sdk/math.ts:3819:3",[4002]="src/__maker_sdk/math.ts:3820:5",[4003]="src/__maker_sdk/math.ts:3821:23",[4004]="src/__maker_sdk/math.ts:3821:43",[4005]="src/__maker_sdk/math.ts:3821:82",[4007]="src/__maker_sdk/math.ts:3819:3",[4008]="src/__maker_sdk/math.ts:3828:3",[4009]="src/__maker_sdk/math.ts:3829:5",[4010]="src/__maker_sdk/math.ts:3830:23",[4011]="src/__maker_sdk/math.ts:3830:47",[4012]="src/__maker_sdk/math.ts:3830:90",[4014]="src/__maker_sdk/math.ts:3828:3",[4015]="src/__maker_sdk/math.ts:3837:3",[4016]="src/__maker_sdk/math.ts:3838:5",[4017]="src/__maker_sdk/math.ts:3839:7",[4018]="src/__maker_sdk/math.ts:3840:7",[4019]="src/__maker_sdk/math.ts:3841:7",[4021]="src/__maker_sdk/math.ts:3837:3",[4022]="src/__maker_sdk/math.ts:3847:3",[4023]="src/__maker_sdk/math.ts:3848:5",[4024]="src/__maker_sdk/math.ts:3849:7",[4025]="src/__maker_sdk/math.ts:3850:7",[4026]="src/__maker_sdk/math.ts:3851:7",[4028]="src/__maker_sdk/math.ts:3847:3",[4029]="src/__maker_sdk/math.ts:3855:3",[4030]="src/__maker_sdk/math.ts:3856:5",[4031]="src/__maker_sdk/math.ts:3857:23",[4032]="src/__maker_sdk/math.ts:3857:48",[4033]="src/__maker_sdk/math.ts:3857:92",[4035]="src/__maker_sdk/math.ts:3855:3",[4036]="src/__maker_sdk/math.ts:3864:3",[4037]="src/__maker_sdk/math.ts:3865:5",[4038]="src/__maker_sdk/math.ts:3865:28",[4039]="src/__maker_sdk/math.ts:3865:52",[4040]="src/__maker_sdk/math.ts:3865:95",[4042]="src/__maker_sdk/math.ts:3864:3",[4044]="src/__maker_sdk/math.ts:3879:3",[4045]="src/__maker_sdk/math.ts:3880:8",[4047]="src/__maker_sdk/math.ts:3887:13",[4048]="src/__maker_sdk/math.ts:3888:12",[4051]="src/__maker_sdk/math.ts:3889:9",[4052]="src/__maker_sdk/math.ts:3890:27",[4053]="src/__maker_sdk/math.ts:3890:43",[4054]="src/__maker_sdk/math.ts:3890:81",[4058]="src/__maker_sdk/math.ts:3896:12",[4062]="src/__maker_sdk/math.ts:3897:22",[4063]="src/__maker_sdk/math.ts:3898:13",[4064]="src/__maker_sdk/math.ts:3899:11",[4065]="src/__maker_sdk/math.ts:3900:29",[4066]="src/__maker_sdk/math.ts:3900:54",[4067]="src/__maker_sdk/math.ts:3900:92",[4070]="src/__maker_sdk/math.ts:3905:9",[4071]="src/__maker_sdk/math.ts:3906:27",[4072]="src/__maker_sdk/math.ts:3906:52",[4073]="src/__maker_sdk/math.ts:3906:90",[4077]="src/__maker_sdk/math.ts:3912:12",[4081]="src/__maker_sdk/math.ts:3913:26",[4082]="src/__maker_sdk/math.ts:3914:9",[4083]="src/__maker_sdk/math.ts:3916:13",[4084]="src/__maker_sdk/math.ts:3917:13",[4085]="src/__maker_sdk/math.ts:3918:13",[4089]="src/__maker_sdk/math.ts:3925:12",[4093]="src/__maker_sdk/math.ts:3926:34",[4094]="src/__maker_sdk/math.ts:3927:9",[4095]="src/__maker_sdk/math.ts:3928:27",[4096]="src/__maker_sdk/math.ts:3928:57",[4097]="src/__maker_sdk/math.ts:3928:95",[4102]="src/__maker_sdk/math.ts:3879:3",[4103]="src/__maker_sdk/math.ts:3937:3",[4104]="src/__maker_sdk/math.ts:3938:22",[4105]="src/__maker_sdk/math.ts:3939:5",[4106]="src/__maker_sdk/math.ts:3937:3",[4107]="src/__maker_sdk/math.ts:3942:3",[4108]="src/__maker_sdk/math.ts:3943:22",[4109]="src/__maker_sdk/math.ts:3944:5",[4110]="src/__maker_sdk/math.ts:3942:3",[4111]="src/__maker_sdk/math.ts:3949:3",[4112]="src/__maker_sdk/math.ts:3950:22",[4113]="src/__maker_sdk/math.ts:3951:5",[4114]="src/__maker_sdk/math.ts:3949:3",[4115]="src/__maker_sdk/math.ts:3956:3",[4116]="src/__maker_sdk/math.ts:3957:5",[4117]="src/__maker_sdk/math.ts:3958:7",[4118]="src/__maker_sdk/math.ts:3959:7",[4119]="src/__maker_sdk/math.ts:3960:7",[4121]="src/__maker_sdk/math.ts:3956:3",[4123]="src/__maker_sdk/math.ts:3974:3",[4124]="src/__maker_sdk/math.ts:3975:8",[4126]="src/__maker_sdk/math.ts:3982:13",[4127]="src/__maker_sdk/math.ts:3983:12",[4130]="src/__maker_sdk/math.ts:3984:9",[4131]="src/__maker_sdk/math.ts:3985:27",[4132]="src/__maker_sdk/math.ts:3985:39",[4133]="src/__maker_sdk/math.ts:3985:73",[4137]="src/__maker_sdk/math.ts:3991:12",[4141]="src/__maker_sdk/math.ts:3992:22",[4142]="src/__maker_sdk/math.ts:3993:13",[4143]="src/__maker_sdk/math.ts:3994:11",[4144]="src/__maker_sdk/math.ts:3995:29",[4145]="src/__maker_sdk/math.ts:3995:50",[4146]="src/__maker_sdk/math.ts:3995:83",[4149]="src/__maker_sdk/math.ts:4000:9",[4150]="src/__maker_sdk/math.ts:4001:27",[4151]="src/__maker_sdk/math.ts:4001:48",[4152]="src/__maker_sdk/math.ts:4001:81",[4156]="src/__maker_sdk/math.ts:4007:12",[4160]="src/__maker_sdk/math.ts:4008:26",[4161]="src/__maker_sdk/math.ts:4009:9",[4162]="src/__maker_sdk/math.ts:4010:27",[4163]="src/__maker_sdk/math.ts:4010:59",[4164]="src/__maker_sdk/math.ts:4010:92",[4168]="src/__maker_sdk/math.ts:4016:12",[4172]="src/__maker_sdk/math.ts:4017:34",[4173]="src/__maker_sdk/math.ts:4018:9",[4174]="src/__maker_sdk/math.ts:4019:27",[4175]="src/__maker_sdk/math.ts:4019:53",[4176]="src/__maker_sdk/math.ts:4019:86",[4181]="src/__maker_sdk/math.ts:3974:3",[4183]="src/__maker_sdk/math.ts:4028:3",[4184]="src/__maker_sdk/math.ts:4029:5",[4185]="src/__maker_sdk/math.ts:4031:9",[4186]="src/__maker_sdk/math.ts:4032:9",[4187]="src/__maker_sdk/math.ts:4033:9",[4189]="src/__maker_sdk/math.ts:4028:3",[4191]="src/__maker_sdk/math.ts:4038:3",[4192]="src/__maker_sdk/math.ts:4039:5",[4193]="src/__maker_sdk/math.ts:4040:23",[4194]="src/__maker_sdk/math.ts:4040:43",[4195]="src/__maker_sdk/math.ts:4040:86",[4197]="src/__maker_sdk/math.ts:4038:3",[4202]="src/__maker_sdk/math.ts:3739:5",[4210]="src/__maker_sdk/math.ts:3747:5",[4218]="src/__maker_sdk/math.ts:3751:5",[4226]="src/__maker_sdk/math.ts:3755:5",[4234]="src/__maker_sdk/math.ts:3759:5",[4242]="src/__maker_sdk/math.ts:3763:5",[4250]="src/__maker_sdk/math.ts:3767:5",[4258]="src/__maker_sdk/math.ts:3771:5",[4266]="src/__maker_sdk/math.ts:3775:5",[4274]="src/__maker_sdk/math.ts:4053:1",[4275]="src/__maker_sdk/math.ts:4053:14",[4276]="src/__maker_sdk/math.ts:4053:1",[4277]="src/__maker_sdk/math.ts:4055:3",[4278]="src/__maker_sdk/math.ts:4056:5",[4279]="src/__maker_sdk/math.ts:4055:3",[4281]="src/__maker_sdk/math.ts:4063:3",[4282]="src/__maker_sdk/math.ts:4064:5",[4283]="src/__maker_sdk/math.ts:4063:3",[4284]="src/__maker_sdk/math.ts:4115:3",[4285]="src/__maker_sdk/math.ts:4116:5",[4286]="src/__maker_sdk/math.ts:4117:23",[4287]="src/__maker_sdk/math.ts:4117:43",[4288]="src/__maker_sdk/math.ts:4117:86",[4290]="src/__maker_sdk/math.ts:4115:3",[4291]="src/__maker_sdk/math.ts:4124:3",[4292]="src/__maker_sdk/math.ts:4125:5",[4293]="src/__maker_sdk/math.ts:4125:28",[4294]="src/__maker_sdk/math.ts:4125:49",[4295]="src/__maker_sdk/math.ts:4125:93",[4297]="src/__maker_sdk/math.ts:4124:3",[4298]="src/__maker_sdk/math.ts:4130:3",[4299]="src/__maker_sdk/math.ts:4131:5",[4300]="src/__maker_sdk/math.ts:4131:28",[4301]="src/__maker_sdk/math.ts:4131:50",[4302]="src/__maker_sdk/math.ts:4131:95",[4304]="src/__maker_sdk/math.ts:4130:3",[4305]="src/__maker_sdk/math.ts:4136:3",[4306]="src/__maker_sdk/math.ts:4137:5",[4307]="src/__maker_sdk/math.ts:4138:7",[4308]="src/__maker_sdk/math.ts:4139:7",[4309]="src/__maker_sdk/math.ts:4140:7",[4311]="src/__maker_sdk/math.ts:4136:3",[4312]="src/__maker_sdk/math.ts:4144:3",[4313]="src/__maker_sdk/math.ts:4145:22",[4314]="src/__maker_sdk/math.ts:4146:5",[4315]="src/__maker_sdk/math.ts:4144:3",[4316]="src/__maker_sdk/math.ts:4151:3",[4317]="src/__maker_sdk/math.ts:4152:22",[4318]="src/__maker_sdk/math.ts:4153:5",[4319]="src/__maker_sdk/math.ts:4151:3",[4321]="src/__maker_sdk/math.ts:4163:3",[4322]="src/__maker_sdk/math.ts:4164:8",[4324]="src/__maker_sdk/math.ts:4169:13",[4325]="src/__maker_sdk/math.ts:4170:12",[4328]="src/__maker_sdk/math.ts:4171:9",[4329]="src/__maker_sdk/math.ts:4172:27",[4330]="src/__maker_sdk/math.ts:4172:46",[4331]="src/__maker_sdk/math.ts:4172:88",[4335]="src/__maker_sdk/math.ts:4178:12",[4339]="src/__maker_sdk/math.ts:4179:26",[4340]="src/__maker_sdk/math.ts:4180:9",[4341]="src/__maker_sdk/math.ts:4182:13",[4342]="src/__maker_sdk/math.ts:4183:13",[4343]="src/__maker_sdk/math.ts:4184:13",[4347]="src/__maker_sdk/math.ts:4188:12",[4351]="src/__maker_sdk/math.ts:4189:34",[4352]="src/__maker_sdk/math.ts:4190:9",[4353]="src/__maker_sdk/math.ts:4192:13",[4354]="src/__maker_sdk/math.ts:4193:13",[4355]="src/__maker_sdk/math.ts:4194:13",[4360]="src/__maker_sdk/math.ts:4163:3",[4362]="src/__maker_sdk/math.ts:4207:3",[4363]="src/__maker_sdk/math.ts:4208:8",[4365]="src/__maker_sdk/math.ts:4213:13",[4366]="src/__maker_sdk/math.ts:4214:12",[4369]="src/__maker_sdk/math.ts:4215:9",[4370]="src/__maker_sdk/math.ts:4216:27",[4371]="src/__maker_sdk/math.ts:4216:42",[4372]="src/__maker_sdk/math.ts:4216:79",[4376]="src/__maker_sdk/math.ts:4222:12",[4380]="src/__maker_sdk/math.ts:4223:26",[4381]="src/__maker_sdk/math.ts:4224:9",[4382]="src/__maker_sdk/math.ts:4225:27",[4383]="src/__maker_sdk/math.ts:4225:62",[4384]="src/__maker_sdk/math.ts:4225:99",[4388]="src/__maker_sdk/math.ts:4231:12",[4392]="src/__maker_sdk/math.ts:4232:34",[4393]="src/__maker_sdk/math.ts:4233:9",[4394]="src/__maker_sdk/math.ts:4234:27",[4395]="src/__maker_sdk/math.ts:4234:56",[4396]="src/__maker_sdk/math.ts:4234:93",[4401]="src/__maker_sdk/math.ts:4207:3",[4403]="src/__maker_sdk/math.ts:4243:3",[4404]="src/__maker_sdk/math.ts:4244:5",[4405]="src/__maker_sdk/math.ts:4245:23",[4406]="src/__maker_sdk/math.ts:4245:46",[4407]="src/__maker_sdk/math.ts:4245:92",[4409]="src/__maker_sdk/math.ts:4243:3",[4414]="src/__maker_sdk/math.ts:4060:5",[4423]="src/__maker_sdk/math.ts:4068:5",[4425]="src/__maker_sdk/math.ts:4071:19",[4426]="src/__maker_sdk/math.ts:4072:5",[4436]="src/__maker_sdk/math.ts:4076:5",[4438]="src/__maker_sdk/math.ts:4079:18",[4439]="src/__maker_sdk/math.ts:4080:5",[4449]="src/__maker_sdk/math.ts:4084:5",[4451]="src/__maker_sdk/math.ts:4087:20",[4452]="src/__maker_sdk/math.ts:4088:5",[4462]="src/__maker_sdk/math.ts:4092:5",[4464]="src/__maker_sdk/math.ts:4095:21",[4465]="src/__maker_sdk/math.ts:4096:5",[4474]="src/__maker_sdk/math.ts:4100:5",[4482]="src/__maker_sdk/math.ts:4104:5",[4490]="src/__maker_sdk/math.ts:4108:5",[4498]="src/__maker_sdk/math.ts:4112:5",[4506]="src/__maker_sdk/math.ts:4258:1",[4507]="src/__maker_sdk/math.ts:4258:14",[4508]="src/__maker_sdk/math.ts:4258:1",[4509]="src/__maker_sdk/math.ts:4260:3",[4510]="src/__maker_sdk/math.ts:4261:5",[4511]="src/__maker_sdk/math.ts:4260:3",[4513]="src/__maker_sdk/math.ts:4268:3",[4514]="src/__maker_sdk/math.ts:4269:5",[4515]="src/__maker_sdk/math.ts:4268:3",[4516]="src/__maker_sdk/math.ts:4292:3",[4517]="src/__maker_sdk/math.ts:4293:22",[4518]="src/__maker_sdk/math.ts:4294:5",[4519]="src/__maker_sdk/math.ts:4292:3",[4520]="src/__maker_sdk/math.ts:4297:3",[4521]="src/__maker_sdk/math.ts:4298:22",[4522]="src/__maker_sdk/math.ts:4299:5",[4523]="src/__maker_sdk/math.ts:4297:3",[4524]="src/__maker_sdk/math.ts:4302:3",[4525]="src/__maker_sdk/math.ts:4303:22",[4526]="src/__maker_sdk/math.ts:4304:5",[4527]="src/__maker_sdk/math.ts:4302:3",[4528]="src/__maker_sdk/math.ts:4307:3",[4529]="src/__maker_sdk/math.ts:4308:22",[4530]="src/__maker_sdk/math.ts:4309:5",[4531]="src/__maker_sdk/math.ts:4307:3",[4532]="src/__maker_sdk/math.ts:4314:3",[4533]="src/__maker_sdk/math.ts:4315:22",[4534]="src/__maker_sdk/math.ts:4316:5",[4535]="src/__maker_sdk/math.ts:4314:3",[4536]="src/__maker_sdk/math.ts:4321:3",[4537]="src/__maker_sdk/math.ts:4322:5",[4538]="src/__maker_sdk/math.ts:4323:7",[4539]="src/__maker_sdk/math.ts:4324:7",[4540]="src/__maker_sdk/math.ts:4325:7",[4542]="src/__maker_sdk/math.ts:4321:3",[4543]="src/__maker_sdk/math.ts:4329:3",[4544]="src/__maker_sdk/math.ts:4330:5",[4545]="src/__maker_sdk/math.ts:4332:9",[4546]="src/__maker_sdk/math.ts:4333:9",[4547]="src/__maker_sdk/math.ts:4334:9",[4549]="src/__maker_sdk/math.ts:4329:3",[4550]="src/__maker_sdk/math.ts:4342:3",[4551]="src/__maker_sdk/math.ts:4343:5",[4552]="src/__maker_sdk/math.ts:4344:23",[4553]="src/__maker_sdk/math.ts:4344:43",[4554]="src/__maker_sdk/math.ts:4344:97",[4556]="src/__maker_sdk/math.ts:4342:3",[4557]="src/__maker_sdk/math.ts:4351:3",[4558]="src/__maker_sdk/math.ts:4352:5",[4559]="src/__maker_sdk/math.ts:4354:9",[4560]="src/__maker_sdk/math.ts:4355:9",[4561]="src/__maker_sdk/math.ts:4356:9",[4563]="src/__maker_sdk/math.ts:4351:3",[4564]="src/__maker_sdk/math.ts:4361:3",[4565]="src/__maker_sdk/math.ts:4362:5",[4566]="src/__maker_sdk/math.ts:4364:9",[4567]="src/__maker_sdk/math.ts:4365:9",[4568]="src/__maker_sdk/math.ts:4366:9",[4570]="src/__maker_sdk/math.ts:4361:3",[4571]="src/__maker_sdk/math.ts:4371:3",[4572]="src/__maker_sdk/math.ts:4372:5",[4573]="src/__maker_sdk/math.ts:4374:9",[4574]="src/__maker_sdk/math.ts:4375:9",[4575]="src/__maker_sdk/math.ts:4376:9",[4577]="src/__maker_sdk/math.ts:4371:3",[4578]="src/__maker_sdk/math.ts:4381:3",[4579]="src/__maker_sdk/math.ts:4382:5",[4580]="src/__maker_sdk/math.ts:4383:7",[4581]="src/__maker_sdk/math.ts:4384:7",[4582]="src/__maker_sdk/math.ts:4385:7",[4584]="src/__maker_sdk/math.ts:4381:3",[4585]="src/__maker_sdk/math.ts:4389:3",[4586]="src/__maker_sdk/math.ts:4390:5",[4587]="src/__maker_sdk/math.ts:4391:7",[4588]="src/__maker_sdk/math.ts:4392:7",[4589]="src/__maker_sdk/math.ts:4393:7",[4591]="src/__maker_sdk/math.ts:4389:3",[4592]="src/__maker_sdk/math.ts:4397:3",[4593]="src/__maker_sdk/math.ts:4398:5",[4594]="src/__maker_sdk/math.ts:4399:7",[4595]="src/__maker_sdk/math.ts:4400:7",[4596]="src/__maker_sdk/math.ts:4401:7",[4598]="src/__maker_sdk/math.ts:4397:3",[4599]="src/__maker_sdk/math.ts:4405:3",[4600]="src/__maker_sdk/math.ts:4406:5",[4601]="src/__maker_sdk/math.ts:4407:7",[4602]="src/__maker_sdk/math.ts:4408:7",[4603]="src/__maker_sdk/math.ts:4409:7",[4605]="src/__maker_sdk/math.ts:4405:3",[4607]="src/__maker_sdk/math.ts:4428:3",[4608]="src/__maker_sdk/math.ts:4429:8",[4610]="src/__maker_sdk/math.ts:4439:13",[4611]="src/__maker_sdk/math.ts:4440:12",[4614]="src/__maker_sdk/math.ts:4441:9",[4615]="src/__maker_sdk/math.ts:4443:13",[4616]="src/__maker_sdk/math.ts:4444:13",[4617]="src/__maker_sdk/math.ts:4445:13",[4621]="src/__maker_sdk/math.ts:4449:12",[4625]="src/__maker_sdk/math.ts:4450:22",[4626]="src/__maker_sdk/math.ts:4451:13",[4627]="src/__maker_sdk/math.ts:4452:11",[4628]="src/__maker_sdk/math.ts:4454:15",[4629]="src/__maker_sdk/math.ts:4455:15",[4630]="src/__maker_sdk/math.ts:4456:15",[4633]="src/__maker_sdk/math.ts:4459:13",[4634]="src/__maker_sdk/math.ts:4460:11",[4635]="src/__maker_sdk/math.ts:4462:15",[4636]="src/__maker_sdk/math.ts:4463:15",[4637]="src/__maker_sdk/math.ts:4464:15",[4640]="src/__maker_sdk/math.ts:4467:13",[4641]="src/__maker_sdk/math.ts:4468:11",[4642]="src/__maker_sdk/math.ts:4470:15",[4643]="src/__maker_sdk/math.ts:4471:15",[4644]="src/__maker_sdk/math.ts:4472:15",[4647]="src/__maker_sdk/math.ts:4475:13",[4648]="src/__maker_sdk/math.ts:4476:11",[4649]="src/__maker_sdk/math.ts:4478:15",[4650]="src/__maker_sdk/math.ts:4479:15",[4651]="src/__maker_sdk/math.ts:4480:15",[4654]="src/__maker_sdk/math.ts:4483:9",[4655]="src/__maker_sdk/math.ts:4485:13",[4656]="src/__maker_sdk/math.ts:4486:13",[4657]="src/__maker_sdk/math.ts:4487:13",[4661]="src/__maker_sdk/math.ts:4491:12",[4666]="src/__maker_sdk/math.ts:4492:9",[4667]="src/__maker_sdk/math.ts:4495:11",[4668]="src/__maker_sdk/math.ts:4492:9",[4669]="src/__maker_sdk/math.ts:4497:13",[4670]="src/__maker_sdk/math.ts:4498:28",[4671]="src/__maker_sdk/math.ts:4499:11",[4672]="src/__maker_sdk/math.ts:4501:15",[4673]="src/__maker_sdk/math.ts:4502:15",[4674]="src/__maker_sdk/math.ts:4503:15",[4677]="src/__maker_sdk/math.ts:4507:26",[4678]="src/__maker_sdk/math.ts:4508:9",[4679]="src/__maker_sdk/math.ts:4510:13",[4680]="src/__maker_sdk/math.ts:4511:13",[4681]="src/__maker_sdk/math.ts:4512:13",[4686]="src/__maker_sdk/math.ts:4428:3",[4687]="src/__maker_sdk/math.ts:4519:3",[4688]="src/__maker_sdk/math.ts:4520:22",[4689]="src/__maker_sdk/math.ts:4521:5",[4690]="src/__maker_sdk/math.ts:4519:3",[4691]="src/__maker_sdk/math.ts:4524:3",[4692]="src/__maker_sdk/math.ts:4525:22",[4693]="src/__maker_sdk/math.ts:4526:5",[4694]="src/__maker_sdk/math.ts:4524:3",[4695]="src/__maker_sdk/math.ts:4529:3",[4696]="src/__maker_sdk/math.ts:4530:22",[4697]="src/__maker_sdk/math.ts:4531:5",[4698]="src/__maker_sdk/math.ts:4529:3",[4699]="src/__maker_sdk/math.ts:4534:3",[4700]="src/__maker_sdk/math.ts:4535:22",[4701]="src/__maker_sdk/math.ts:4536:5",[4702]="src/__maker_sdk/math.ts:4534:3",[4703]="src/__maker_sdk/math.ts:4539:3",[4704]="src/__maker_sdk/math.ts:4540:22",[4705]="src/__maker_sdk/math.ts:4541:5",[4706]="src/__maker_sdk/math.ts:4539:3",[4707]="src/__maker_sdk/math.ts:4544:3",[4708]="src/__maker_sdk/math.ts:4545:22",[4709]="src/__maker_sdk/math.ts:4546:5",[4710]="src/__maker_sdk/math.ts:4544:3",[4711]="src/__maker_sdk/math.ts:4549:3",[4712]="src/__maker_sdk/math.ts:4550:22",[4713]="src/__maker_sdk/math.ts:4551:5",[4714]="src/__maker_sdk/math.ts:4549:3",[4715]="src/__maker_sdk/math.ts:4554:3",[4716]="src/__maker_sdk/math.ts:4555:22",[4717]="src/__maker_sdk/math.ts:4556:5",[4718]="src/__maker_sdk/math.ts:4554:3",[4719]="src/__maker_sdk/math.ts:4559:3",[4720]="src/__maker_sdk/math.ts:4560:22",[4721]="src/__maker_sdk/math.ts:4561:5",[4722]="src/__maker_sdk/math.ts:4559:3",[4723]="src/__maker_sdk/math.ts:4564:3",[4724]="src/__maker_sdk/math.ts:4565:22",[4725]="src/__maker_sdk/math.ts:4566:5",[4726]="src/__maker_sdk/math.ts:4564:3",[4727]="src/__maker_sdk/math.ts:4569:3",[4728]="src/__maker_sdk/math.ts:4570:22",[4729]="src/__maker_sdk/math.ts:4571:5",[4730]="src/__maker_sdk/math.ts:4569:3",[4731]="src/__maker_sdk/math.ts:4574:3",[4732]="src/__maker_sdk/math.ts:4575:22",[4733]="src/__maker_sdk/math.ts:4576:5",[4734]="src/__maker_sdk/math.ts:4574:3",[4735]="src/__maker_sdk/math.ts:4581:3",[4736]="src/__maker_sdk/math.ts:4582:5",[4737]="src/__maker_sdk/math.ts:4583:7",[4738]="src/__maker_sdk/math.ts:4584:7",[4739]="src/__maker_sdk/math.ts:4585:7",[4741]="src/__maker_sdk/math.ts:4581:3",[4742]="src/__maker_sdk/math.ts:4589:3",[4743]="src/__maker_sdk/math.ts:4590:5",[4744]="src/__maker_sdk/math.ts:4591:7",[4745]="src/__maker_sdk/math.ts:4592:7",[4746]="src/__maker_sdk/math.ts:4593:7",[4748]="src/__maker_sdk/math.ts:4589:3",[4749]="src/__maker_sdk/math.ts:4597:3",[4750]="src/__maker_sdk/math.ts:4598:5",[4751]="src/__maker_sdk/math.ts:4600:9",[4752]="src/__maker_sdk/math.ts:4601:9",[4753]="src/__maker_sdk/math.ts:4602:9",[4755]="src/__maker_sdk/math.ts:4597:3",[4756]="src/__maker_sdk/math.ts:4608:3",[4757]="src/__maker_sdk/math.ts:4609:5",[4758]="src/__maker_sdk/math.ts:4610:7",[4759]="src/__maker_sdk/math.ts:4611:7",[4760]="src/__maker_sdk/math.ts:4612:7",[4762]="src/__maker_sdk/math.ts:4608:3",[4764]="src/__maker_sdk/math.ts:4632:3",[4765]="src/__maker_sdk/math.ts:4633:8",[4767]="src/__maker_sdk/math.ts:4643:13",[4768]="src/__maker_sdk/math.ts:4644:12",[4771]="src/__maker_sdk/math.ts:4645:9",[4772]="src/__maker_sdk/math.ts:4646:27",[4773]="src/__maker_sdk/math.ts:4646:46",[4774]="src/__maker_sdk/math.ts:4646:94",[4778]="src/__maker_sdk/math.ts:4652:12",[4782]="src/__maker_sdk/math.ts:4653:22",[4783]="src/__maker_sdk/math.ts:4654:13",[4784]="src/__maker_sdk/math.ts:4655:11",[4785]="src/__maker_sdk/math.ts:4657:15",[4786]="src/__maker_sdk/math.ts:4658:15",[4787]="src/__maker_sdk/math.ts:4659:15",[4790]="src/__maker_sdk/math.ts:4662:13",[4791]="src/__maker_sdk/math.ts:4663:11",[4792]="src/__maker_sdk/math.ts:4665:15",[4793]="src/__maker_sdk/math.ts:4666:15",[4794]="src/__maker_sdk/math.ts:4667:15",[4797]="src/__maker_sdk/math.ts:4670:13",[4798]="src/__maker_sdk/math.ts:4671:11",[4799]="src/__maker_sdk/math.ts:4673:15",[4800]="src/__maker_sdk/math.ts:4674:15",[4801]="src/__maker_sdk/math.ts:4675:15",[4804]="src/__maker_sdk/math.ts:4678:13",[4805]="src/__maker_sdk/math.ts:4679:11",[4806]="src/__maker_sdk/math.ts:4681:15",[4807]="src/__maker_sdk/math.ts:4682:15",[4808]="src/__maker_sdk/math.ts:4683:15",[4811]="src/__maker_sdk/math.ts:4686:9",[4812]="src/__maker_sdk/math.ts:4688:13",[4813]="src/__maker_sdk/math.ts:4689:13",[4814]="src/__maker_sdk/math.ts:4690:13",[4818]="src/__maker_sdk/math.ts:4697:12",[4823]="src/__maker_sdk/math.ts:4698:9",[4824]="src/__maker_sdk/math.ts:4701:11",[4825]="src/__maker_sdk/math.ts:4698:9",[4826]="src/__maker_sdk/math.ts:4703:13",[4827]="src/__maker_sdk/math.ts:4704:28",[4828]="src/__maker_sdk/math.ts:4705:11",[4829]="src/__maker_sdk/math.ts:4707:15",[4830]="src/__maker_sdk/math.ts:4708:15",[4831]="src/__maker_sdk/math.ts:4709:15",[4834]="src/__maker_sdk/math.ts:4713:26",[4835]="src/__maker_sdk/math.ts:4714:9",[4836]="src/__maker_sdk/math.ts:4715:27",[4837]="src/__maker_sdk/math.ts:4715:52",[4838]="src/__maker_sdk/math.ts:4715:99",[4843]="src/__maker_sdk/math.ts:4632:3",[4848]="src/__maker_sdk/math.ts:4265:5",[4856]="src/__maker_sdk/math.ts:4273:5",[4864]="src/__maker_sdk/math.ts:4277:5",[4872]="src/__maker_sdk/math.ts:4281:5",[4880]="src/__maker_sdk/math.ts:4285:5",[4888]="src/__maker_sdk/math.ts:4289:5",[4896]="src/__maker_sdk/math.ts:4730:1",[4897]="src/__maker_sdk/math.ts:4730:14",[4898]="src/__maker_sdk/math.ts:4730:1",[4899]="src/__maker_sdk/math.ts:4732:3",[4900]="src/__maker_sdk/math.ts:4733:5",[4901]="src/__maker_sdk/math.ts:4732:3",[4903]="src/__maker_sdk/math.ts:4740:3",[4904]="src/__maker_sdk/math.ts:4741:5",[4905]="src/__maker_sdk/math.ts:4740:3",[4906]="src/__maker_sdk/math.ts:4752:3",[4907]="src/__maker_sdk/math.ts:4753:22",[4908]="src/__maker_sdk/math.ts:4754:5",[4909]="src/__maker_sdk/math.ts:4752:3",[4910]="src/__maker_sdk/math.ts:4757:3",[4911]="src/__maker_sdk/math.ts:4758:5",[4912]="src/__maker_sdk/math.ts:4759:23",[4913]="src/__maker_sdk/math.ts:4759:58",[4914]="src/__maker_sdk/math.ts:4759:98",[4916]="src/__maker_sdk/math.ts:4757:3",[4917]="src/__maker_sdk/math.ts:4766:3",[4918]="src/__maker_sdk/math.ts:4767:5",[4919]="src/__maker_sdk/math.ts:4768:7",[4920]="src/__maker_sdk/math.ts:4769:7",[4921]="src/__maker_sdk/math.ts:4770:7",[4923]="src/__maker_sdk/math.ts:4766:3",[4924]="src/__maker_sdk/math.ts:4774:3",[4925]="src/__maker_sdk/math.ts:4775:5",[4926]="src/__maker_sdk/math.ts:4777:9",[4927]="src/__maker_sdk/math.ts:4778:9",[4928]="src/__maker_sdk/math.ts:4779:9",[4930]="src/__maker_sdk/math.ts:4774:3",[4931]="src/__maker_sdk/math.ts:4784:3",[4932]="src/__maker_sdk/math.ts:4785:5",[4933]="src/__maker_sdk/math.ts:4786:7",[4934]="src/__maker_sdk/math.ts:4787:7",[4935]="src/__maker_sdk/math.ts:4788:7",[4937]="src/__maker_sdk/math.ts:4784:3",[4938]="src/__maker_sdk/math.ts:4792:3",[4939]="src/__maker_sdk/math.ts:4793:5",[4940]="src/__maker_sdk/math.ts:4795:9",[4941]="src/__maker_sdk/math.ts:4796:9",[4942]="src/__maker_sdk/math.ts:4797:9",[4944]="src/__maker_sdk/math.ts:4792:3",[4946]="src/__maker_sdk/math.ts:4807:3",[4947]="src/__maker_sdk/math.ts:4807:30",[4949]="src/__maker_sdk/math.ts:4808:13",[4950]="src/__maker_sdk/math.ts:4809:12",[4953]="src/__maker_sdk/math.ts:4810:9",[4954]="src/__maker_sdk/math.ts:4811:27",[4955]="src/__maker_sdk/math.ts:4811:42",[4956]="src/__maker_sdk/math.ts:4811:78",[4960]="src/__maker_sdk/math.ts:4817:12",[4964]="src/__maker_sdk/math.ts:4818:22",[4965]="src/__maker_sdk/math.ts:4819:9",[4966]="src/__maker_sdk/math.ts:4820:27",[4967]="src/__maker_sdk/math.ts:4820:51",[4968]="src/__maker_sdk/math.ts:4820:87",[4972]="src/__maker_sdk/math.ts:4826:12",[4976]="src/__maker_sdk/math.ts:4827:26",[4977]="src/__maker_sdk/math.ts:4828:9",[4978]="src/__maker_sdk/math.ts:4829:27",[4979]="src/__maker_sdk/math.ts:4829:62",[4980]="src/__maker_sdk/math.ts:4829:98",[4985]="src/__maker_sdk/math.ts:4807:3",[4986]="src/__maker_sdk/math.ts:4838:3",[4987]="src/__maker_sdk/math.ts:4839:5",[4988]="src/__maker_sdk/math.ts:4840:7",[4989]="src/__maker_sdk/math.ts:4841:7",[4990]="src/__maker_sdk/math.ts:4842:7",[4992]="src/__maker_sdk/math.ts:4838:3",[4993]="src/__maker_sdk/math.ts:4847:3",[4994]="src/__maker_sdk/math.ts:4848:5",[4995]="src/__maker_sdk/math.ts:4849:7",[4996]="src/__maker_sdk/math.ts:4850:7",[4997]="src/__maker_sdk/math.ts:4851:7",[4999]="src/__maker_sdk/math.ts:4847:3",[5000]="src/__maker_sdk/math.ts:4856:3",[5001]="src/__maker_sdk/math.ts:4857:5",[5002]="src/__maker_sdk/math.ts:4858:7",[5003]="src/__maker_sdk/math.ts:4859:7",[5004]="src/__maker_sdk/math.ts:4860:7",[5006]="src/__maker_sdk/math.ts:4856:3",[5007]="src/__maker_sdk/math.ts:4865:3",[5008]="src/__maker_sdk/math.ts:4866:5",[5009]="src/__maker_sdk/math.ts:4867:7",[5010]="src/__maker_sdk/math.ts:4868:7",[5011]="src/__maker_sdk/math.ts:4869:7",[5013]="src/__maker_sdk/math.ts:4865:3",[5015]="src/__maker_sdk/math.ts:4879:3",[5016]="src/__maker_sdk/math.ts:4879:27",[5018]="src/__maker_sdk/math.ts:4880:13",[5019]="src/__maker_sdk/math.ts:4881:12",[5022]="src/__maker_sdk/math.ts:4882:9",[5023]="src/__maker_sdk/math.ts:4883:27",[5024]="src/__maker_sdk/math.ts:4883:38",[5025]="src/__maker_sdk/math.ts:4883:69",[5029]="src/__maker_sdk/math.ts:4889:12",[5033]="src/__maker_sdk/math.ts:4890:22",[5034]="src/__maker_sdk/math.ts:4891:9",[5035]="src/__maker_sdk/math.ts:4892:27",[5036]="src/__maker_sdk/math.ts:4892:47",[5037]="src/__maker_sdk/math.ts:4892:78",[5041]="src/__maker_sdk/math.ts:4898:12",[5045]="src/__maker_sdk/math.ts:4899:26",[5046]="src/__maker_sdk/math.ts:4900:9",[5047]="src/__maker_sdk/math.ts:4901:27",[5048]="src/__maker_sdk/math.ts:4901:58",[5049]="src/__maker_sdk/math.ts:4901:89",[5054]="src/__maker_sdk/math.ts:4879:3",[5059]="src/__maker_sdk/math.ts:4737:5",[5067]="src/__maker_sdk/math.ts:4745:5",[5075]="src/__maker_sdk/math.ts:4749:5",[5083]="src/__maker_sdk/math.ts:4916:1",[5084]="src/__maker_sdk/math.ts:4916:14",[5085]="src/__maker_sdk/math.ts:4916:1",[5086]="src/__maker_sdk/math.ts:4918:3",[5087]="src/__maker_sdk/math.ts:4919:5",[5088]="src/__maker_sdk/math.ts:4918:3",[5090]="src/__maker_sdk/math.ts:4926:3",[5091]="src/__maker_sdk/math.ts:4927:5",[5092]="src/__maker_sdk/math.ts:4926:3",[5093]="src/__maker_sdk/math.ts:4950:3",[5094]="src/__maker_sdk/math.ts:4951:22",[5095]="src/__maker_sdk/math.ts:4952:5",[5096]="src/__maker_sdk/math.ts:4950:3",[5097]="src/__maker_sdk/math.ts:4955:3",[5098]="src/__maker_sdk/math.ts:4956:22",[5099]="src/__maker_sdk/math.ts:4957:5",[5100]="src/__maker_sdk/math.ts:4955:3",[5101]="src/__maker_sdk/math.ts:4960:3",[5102]="src/__maker_sdk/math.ts:4961:5",[5103]="src/__maker_sdk/math.ts:4963:9",[5104]="src/__maker_sdk/math.ts:4964:9",[5105]="src/__maker_sdk/math.ts:4965:9",[5107]="src/__maker_sdk/math.ts:4960:3",[5108]="src/__maker_sdk/math.ts:4970:3",[5109]="src/__maker_sdk/math.ts:4971:5",[5110]="src/__maker_sdk/math.ts:4972:7",[5111]="src/__maker_sdk/math.ts:4973:7",[5112]="src/__maker_sdk/math.ts:4974:7",[5114]="src/__maker_sdk/math.ts:4970:3",[5115]="src/__maker_sdk/math.ts:4978:3",[5116]="src/__maker_sdk/math.ts:4979:5",[5117]="src/__maker_sdk/math.ts:4981:9",[5118]="src/__maker_sdk/math.ts:4982:9",[5119]="src/__maker_sdk/math.ts:4983:9",[5121]="src/__maker_sdk/math.ts:4978:3",[5122]="src/__maker_sdk/math.ts:4988:3",[5123]="src/__maker_sdk/math.ts:4989:5",[5124]="src/__maker_sdk/math.ts:4991:9",[5125]="src/__maker_sdk/math.ts:4992:9",[5126]="src/__maker_sdk/math.ts:4993:9",[5128]="src/__maker_sdk/math.ts:4988:3",[5129]="src/__maker_sdk/math.ts:4998:3",[5130]="src/__maker_sdk/math.ts:4999:5",[5131]="src/__maker_sdk/math.ts:5001:9",[5132]="src/__maker_sdk/math.ts:5002:9",[5133]="src/__maker_sdk/math.ts:5003:9",[5135]="src/__maker_sdk/math.ts:4998:3",[5136]="src/__maker_sdk/math.ts:5008:3",[5137]="src/__maker_sdk/math.ts:5009:5",[5138]="src/__maker_sdk/math.ts:5010:23",[5139]="src/__maker_sdk/math.ts:5010:48",[5140]="src/__maker_sdk/math.ts:5010:94",[5142]="src/__maker_sdk/math.ts:5008:3",[5144]="src/__maker_sdk/math.ts:5026:3",[5145]="src/__maker_sdk/math.ts:5027:8",[5147]="src/__maker_sdk/math.ts:5034:13",[5148]="src/__maker_sdk/math.ts:5035:12",[5151]="src/__maker_sdk/math.ts:5036:9",[5152]="src/__maker_sdk/math.ts:5037:27",[5153]="src/__maker_sdk/math.ts:5037:44",[5154]="src/__maker_sdk/math.ts:5037:84",[5158]="src/__maker_sdk/math.ts:5043:12",[5162]="src/__maker_sdk/math.ts:5044:22",[5163]="src/__maker_sdk/math.ts:5045:13",[5164]="src/__maker_sdk/math.ts:5046:11",[5165]="src/__maker_sdk/math.ts:5047:29",[5166]="src/__maker_sdk/math.ts:5047:55",[5167]="src/__maker_sdk/math.ts:5047:95",[5170]="src/__maker_sdk/math.ts:5052:9",[5171]="src/__maker_sdk/math.ts:5053:27",[5172]="src/__maker_sdk/math.ts:5053:53",[5173]="src/__maker_sdk/math.ts:5053:93",[5177]="src/__maker_sdk/math.ts:5059:12",[5181]="src/__maker_sdk/math.ts:5060:26",[5182]="src/__maker_sdk/math.ts:5061:9",[5183]="src/__maker_sdk/math.ts:5063:13",[5184]="src/__maker_sdk/math.ts:5064:13",[5185]="src/__maker_sdk/math.ts:5065:13",[5189]="src/__maker_sdk/math.ts:5069:12",[5193]="src/__maker_sdk/math.ts:5070:30",[5194]="src/__maker_sdk/math.ts:5071:9",[5195]="src/__maker_sdk/math.ts:5073:13",[5196]="src/__maker_sdk/math.ts:5074:13",[5197]="src/__maker_sdk/math.ts:5075:13",[5202]="src/__maker_sdk/math.ts:5026:3",[5203]="src/__maker_sdk/math.ts:5082:3",[5204]="src/__maker_sdk/math.ts:5083:22",[5205]="src/__maker_sdk/math.ts:5084:5",[5206]="src/__maker_sdk/math.ts:5082:3",[5207]="src/__maker_sdk/math.ts:5087:3",[5208]="src/__maker_sdk/math.ts:5088:22",[5209]="src/__maker_sdk/math.ts:5089:5",[5210]="src/__maker_sdk/math.ts:5087:3",[5211]="src/__maker_sdk/math.ts:5094:3",[5212]="src/__maker_sdk/math.ts:5095:22",[5213]="src/__maker_sdk/math.ts:5096:5",[5214]="src/__maker_sdk/math.ts:5094:3",[5215]="src/__maker_sdk/math.ts:5099:3",[5216]="src/__maker_sdk/math.ts:5100:22",[5217]="src/__maker_sdk/math.ts:5101:5",[5218]="src/__maker_sdk/math.ts:5099:3",[5219]="src/__maker_sdk/math.ts:5104:3",[5220]="src/__maker_sdk/math.ts:5105:5",[5221]="src/__maker_sdk/math.ts:5107:9",[5222]="src/__maker_sdk/math.ts:5108:9",[5223]="src/__maker_sdk/math.ts:5109:9",[5225]="src/__maker_sdk/math.ts:5104:3",[5226]="src/__maker_sdk/math.ts:5115:3",[5227]="src/__maker_sdk/math.ts:5116:5",[5228]="src/__maker_sdk/math.ts:5118:9",[5229]="src/__maker_sdk/math.ts:5119:9",[5230]="src/__maker_sdk/math.ts:5120:9",[5232]="src/__maker_sdk/math.ts:5115:3",[5234]="src/__maker_sdk/math.ts:5135:3",[5235]="src/__maker_sdk/math.ts:5136:8",[5237]="src/__maker_sdk/math.ts:5143:13",[5238]="src/__maker_sdk/math.ts:5144:12",[5241]="src/__maker_sdk/math.ts:5145:9",[5242]="src/__maker_sdk/math.ts:5146:27",[5243]="src/__maker_sdk/math.ts:5146:40",[5244]="src/__maker_sdk/math.ts:5146:76",[5248]="src/__maker_sdk/math.ts:5152:12",[5252]="src/__maker_sdk/math.ts:5153:22",[5253]="src/__maker_sdk/math.ts:5154:13",[5254]="src/__maker_sdk/math.ts:5155:11",[5255]="src/__maker_sdk/math.ts:5156:29",[5256]="src/__maker_sdk/math.ts:5156:51",[5257]="src/__maker_sdk/math.ts:5156:86",[5260]="src/__maker_sdk/math.ts:5161:9",[5261]="src/__maker_sdk/math.ts:5162:27",[5262]="src/__maker_sdk/math.ts:5162:49",[5263]="src/__maker_sdk/math.ts:5162:84",[5267]="src/__maker_sdk/math.ts:5168:12",[5271]="src/__maker_sdk/math.ts:5169:26",[5272]="src/__maker_sdk/math.ts:5170:9",[5273]="src/__maker_sdk/math.ts:5171:27",[5274]="src/__maker_sdk/math.ts:5171:60",[5275]="src/__maker_sdk/math.ts:5171:95",[5279]="src/__maker_sdk/math.ts:5177:12",[5283]="src/__maker_sdk/math.ts:5178:30",[5284]="src/__maker_sdk/math.ts:5179:9",[5285]="src/__maker_sdk/math.ts:5181:13",[5286]="src/__maker_sdk/math.ts:5182:13",[5287]="src/__maker_sdk/math.ts:5183:13",[5292]="src/__maker_sdk/math.ts:5135:3",[5297]="src/__maker_sdk/math.ts:4923:5",[5305]="src/__maker_sdk/math.ts:4931:5",[5313]="src/__maker_sdk/math.ts:4935:5",[5321]="src/__maker_sdk/math.ts:4939:5",[5329]="src/__maker_sdk/math.ts:4943:5",[5337]="src/__maker_sdk/math.ts:4947:5",[5345]="src/__maker_sdk/math.ts:5196:1",[5346]="src/__maker_sdk/math.ts:5196:14",[5347]="src/__maker_sdk/math.ts:5196:1",[5348]="src/__maker_sdk/math.ts:5198:3",[5349]="src/__maker_sdk/math.ts:5199:5",[5350]="src/__maker_sdk/math.ts:5198:3",[5352]="src/__maker_sdk/math.ts:5206:3",[5353]="src/__maker_sdk/math.ts:5207:5",[5354]="src/__maker_sdk/math.ts:5206:3",[5355]="src/__maker_sdk/math.ts:5210:3",[5356]="src/__maker_sdk/math.ts:5211:22",[5357]="src/__maker_sdk/math.ts:5212:5",[5358]="src/__maker_sdk/math.ts:5210:3",[5359]="src/__maker_sdk/math.ts:5215:3",[5360]="src/__maker_sdk/math.ts:5216:22",[5361]="src/__maker_sdk/math.ts:5217:5",[5362]="src/__maker_sdk/math.ts:5215:3",[5363]="src/__maker_sdk/math.ts:5220:3",[5364]="src/__maker_sdk/math.ts:5221:22",[5365]="src/__maker_sdk/math.ts:5222:5",[5366]="src/__maker_sdk/math.ts:5220:3",[5367]="src/__maker_sdk/math.ts:5225:3",[5368]="src/__maker_sdk/math.ts:5226:5",[5369]="src/__maker_sdk/math.ts:5227:7",[5370]="src/__maker_sdk/math.ts:5228:7",[5371]="src/__maker_sdk/math.ts:5229:7",[5373]="src/__maker_sdk/math.ts:5225:3",[5374]="src/__maker_sdk/math.ts:5233:3",[5375]="src/__maker_sdk/math.ts:5234:5",[5376]="src/__maker_sdk/math.ts:5235:7",[5377]="src/__maker_sdk/math.ts:5236:7",[5378]="src/__maker_sdk/math.ts:5237:7",[5380]="src/__maker_sdk/math.ts:5233:3",[5381]="src/__maker_sdk/math.ts:5241:3",[5382]="src/__maker_sdk/math.ts:5242:5",[5383]="src/__maker_sdk/math.ts:5243:7",[5384]="src/__maker_sdk/math.ts:5244:7",[5385]="src/__maker_sdk/math.ts:5245:7",[5387]="src/__maker_sdk/math.ts:5241:3",[5388]="src/__maker_sdk/math.ts:5249:3",[5389]="src/__maker_sdk/math.ts:5250:5",[5390]="src/__maker_sdk/math.ts:5252:9",[5391]="src/__maker_sdk/math.ts:5253:9",[5392]="src/__maker_sdk/math.ts:5254:9",[5394]="src/__maker_sdk/math.ts:5249:3",[5395]="src/__maker_sdk/math.ts:5259:3",[5396]="src/__maker_sdk/math.ts:5260:5",[5397]="src/__maker_sdk/math.ts:5262:9",[5398]="src/__maker_sdk/math.ts:5263:9",[5399]="src/__maker_sdk/math.ts:5264:9",[5401]="src/__maker_sdk/math.ts:5259:3",[5402]="src/__maker_sdk/math.ts:5269:3",[5403]="src/__maker_sdk/math.ts:5270:22",[5404]="src/__maker_sdk/math.ts:5271:5",[5405]="src/__maker_sdk/math.ts:5269:3",[5407]="src/__maker_sdk/math.ts:5277:3",[5408]="src/__maker_sdk/math.ts:5277:30",[5410]="src/__maker_sdk/math.ts:5278:13",[5411]="src/__maker_sdk/math.ts:5279:12",[5414]="src/__maker_sdk/math.ts:5280:9",[5415]="src/__maker_sdk/math.ts:5281:27",[5416]="src/__maker_sdk/math.ts:5281:46",[5417]="src/__maker_sdk/math.ts:5281:90",[5421]="src/__maker_sdk/math.ts:5287:12",[5425]="src/__maker_sdk/math.ts:5288:22",[5426]="src/__maker_sdk/math.ts:5289:9",[5427]="src/__maker_sdk/math.ts:5290:27",[5428]="src/__maker_sdk/math.ts:5290:55",[5429]="src/__maker_sdk/math.ts:5290:99",[5434]="src/__maker_sdk/math.ts:5277:3",[5435]="src/__maker_sdk/math.ts:5299:3",[5436]="src/__maker_sdk/math.ts:5300:22",[5437]="src/__maker_sdk/math.ts:5301:5",[5438]="src/__maker_sdk/math.ts:5299:3",[5439]="src/__maker_sdk/math.ts:5304:3",[5440]="src/__maker_sdk/math.ts:5305:5",[5441]="src/__maker_sdk/math.ts:5306:7",[5442]="src/__maker_sdk/math.ts:5307:7",[5443]="src/__maker_sdk/math.ts:5308:7",[5445]="src/__maker_sdk/math.ts:5304:3",[5446]="src/__maker_sdk/math.ts:5312:3",[5447]="src/__maker_sdk/math.ts:5313:5",[5448]="src/__maker_sdk/math.ts:5314:7",[5449]="src/__maker_sdk/math.ts:5315:7",[5450]="src/__maker_sdk/math.ts:5316:7",[5452]="src/__maker_sdk/math.ts:5312:3",[5453]="src/__maker_sdk/math.ts:5334:3",[5454]="src/__maker_sdk/math.ts:5340:8",[5456]="src/__maker_sdk/math.ts:5342:13",[5457]="src/__maker_sdk/math.ts:5343:12",[5460]="src/__maker_sdk/math.ts:5344:26",[5461]="src/__maker_sdk/math.ts:5344:45",[5462]="src/__maker_sdk/math.ts:5344:50",[5463]="src/__maker_sdk/math.ts:5344:63",[5464]="src/__maker_sdk/math.ts:5344:69",[5465]="src/__maker_sdk/math.ts:5344:76",[5467]="src/__maker_sdk/math.ts:5345:9",[5468]="src/__maker_sdk/math.ts:5346:9",[5471]="src/__maker_sdk/math.ts:5348:12",[5475]="src/__maker_sdk/math.ts:5349:29",[5476]="src/__maker_sdk/math.ts:5350:26",[5477]="src/__maker_sdk/math.ts:5350:45",[5478]="src/__maker_sdk/math.ts:5350:50",[5479]="src/__maker_sdk/math.ts:5350:63",[5480]="src/__maker_sdk/math.ts:5350:69",[5481]="src/__maker_sdk/math.ts:5350:76",[5482]="src/__maker_sdk/math.ts:5350:82",[5484]="src/__maker_sdk/math.ts:5351:9",[5485]="src/__maker_sdk/math.ts:5352:9",[5489]="src/__maker_sdk/math.ts:5334:3",[5490]="src/__maker_sdk/math.ts:5361:3",[5491]="src/__maker_sdk/math.ts:5364:8",[5493]="src/__maker_sdk/math.ts:5366:13",[5494]="src/__maker_sdk/math.ts:5367:12",[5497]="src/__maker_sdk/math.ts:5368:26",[5498]="src/__maker_sdk/math.ts:5369:9",[5499]="src/__maker_sdk/math.ts:5370:9",[5502]="src/__maker_sdk/math.ts:5372:12",[5506]="src/__maker_sdk/math.ts:5373:29",[5507]="src/__maker_sdk/math.ts:5374:26",[5508]="src/__maker_sdk/math.ts:5375:9",[5509]="src/__maker_sdk/math.ts:5376:9",[5513]="src/__maker_sdk/math.ts:5361:3",[5514]="src/__maker_sdk/math.ts:5385:3",[5515]="src/__maker_sdk/math.ts:5385:51",[5517]="src/__maker_sdk/math.ts:5386:13",[5518]="src/__maker_sdk/math.ts:5387:12",[5521]="src/__maker_sdk/math.ts:5388:26",[5522]="src/__maker_sdk/math.ts:5389:9",[5523]="src/__maker_sdk/math.ts:5390:9",[5526]="src/__maker_sdk/math.ts:5392:12",[5530]="src/__maker_sdk/math.ts:5393:29",[5531]="src/__maker_sdk/math.ts:5394:26",[5532]="src/__maker_sdk/math.ts:5395:9",[5533]="src/__maker_sdk/math.ts:5396:9",[5537]="src/__maker_sdk/math.ts:5385:3",[5538]="src/__maker_sdk/math.ts:5416:3",[5539]="src/__maker_sdk/math.ts:5422:8",[5541]="src/__maker_sdk/math.ts:5424:13",[5542]="src/__maker_sdk/math.ts:5425:12",[5545]="src/__maker_sdk/math.ts:5426:26",[5546]="src/__maker_sdk/math.ts:5426:50",[5547]="src/__maker_sdk/math.ts:5426:61",[5548]="src/__maker_sdk/math.ts:5426:74",[5549]="src/__maker_sdk/math.ts:5426:80",[5550]="src/__maker_sdk/math.ts:5426:87",[5552]="src/__maker_sdk/math.ts:5427:9",[5553]="src/__maker_sdk/math.ts:5428:9",[5556]="src/__maker_sdk/math.ts:5430:12",[5560]="src/__maker_sdk/math.ts:5431:29",[5561]="src/__maker_sdk/math.ts:5432:26",[5562]="src/__maker_sdk/math.ts:5433:11",[5563]="src/__maker_sdk/math.ts:5434:11",[5564]="src/__maker_sdk/math.ts:5435:11",[5565]="src/__maker_sdk/math.ts:5436:11",[5566]="src/__maker_sdk/math.ts:5437:11",[5567]="src/__maker_sdk/math.ts:5438:11",[5569]="src/__maker_sdk/math.ts:5440:9",[5570]="src/__maker_sdk/math.ts:5441:9",[5574]="src/__maker_sdk/math.ts:5416:3",[5575]="src/__maker_sdk/math.ts:5447:3",[5576]="src/__maker_sdk/math.ts:5448:5",[5577]="src/__maker_sdk/math.ts:5449:7",[5578]="src/__maker_sdk/math.ts:5450:7",[5579]="src/__maker_sdk/math.ts:5451:7",[5581]="src/__maker_sdk/math.ts:5447:3",[5582]="src/__maker_sdk/math.ts:5456:3",[5583]="src/__maker_sdk/math.ts:5457:5",[5584]="src/__maker_sdk/math.ts:5459:9",[5585]="src/__maker_sdk/math.ts:5460:9",[5586]="src/__maker_sdk/math.ts:5461:9",[5588]="src/__maker_sdk/math.ts:5456:3",[5590]="src/__maker_sdk/math.ts:5470:3",[5591]="src/__maker_sdk/math.ts:5470:27",[5593]="src/__maker_sdk/math.ts:5471:13",[5594]="src/__maker_sdk/math.ts:5472:12",[5597]="src/__maker_sdk/math.ts:5473:9",[5598]="src/__maker_sdk/math.ts:5474:27",[5599]="src/__maker_sdk/math.ts:5474:42",[5600]="src/__maker_sdk/math.ts:5474:82",[5604]="src/__maker_sdk/math.ts:5480:12",[5608]="src/__maker_sdk/math.ts:5481:22",[5609]="src/__maker_sdk/math.ts:5482:9",[5610]="src/__maker_sdk/math.ts:5483:27",[5611]="src/__maker_sdk/math.ts:5483:51",[5612]="src/__maker_sdk/math.ts:5483:91",[5617]="src/__maker_sdk/math.ts:5470:3",[5622]="src/__maker_sdk/math.ts:5203:5",[5630]="src/__maker_sdk/math.ts:5498:1",[5631]="src/__maker_sdk/math.ts:5498:14",[5632]="src/__maker_sdk/math.ts:5498:1",[5633]="src/__maker_sdk/math.ts:5500:3",[5634]="src/__maker_sdk/math.ts:5501:5",[5635]="src/__maker_sdk/math.ts:5500:3",[5637]="src/__maker_sdk/math.ts:5508:3",[5638]="src/__maker_sdk/math.ts:5509:5",[5639]="src/__maker_sdk/math.ts:5508:3",[5640]="src/__maker_sdk/math.ts:5520:3",[5641]="src/__maker_sdk/math.ts:5521:22",[5642]="src/__maker_sdk/math.ts:5522:5",[5643]="src/__maker_sdk/math.ts:5520:3",[5644]="src/__maker_sdk/math.ts:5527:3",[5645]="src/__maker_sdk/math.ts:5528:22",[5646]="src/__maker_sdk/math.ts:5529:5",[5647]="src/__maker_sdk/math.ts:5527:3",[5648]="src/__maker_sdk/math.ts:5534:3",[5649]="src/__maker_sdk/math.ts:5535:22",[5650]="src/__maker_sdk/math.ts:5536:5",[5651]="src/__maker_sdk/math.ts:5534:3",[5652]="src/__maker_sdk/math.ts:5539:3",[5653]="src/__maker_sdk/math.ts:5540:5",[5654]="src/__maker_sdk/math.ts:5540:28",[5655]="src/__maker_sdk/math.ts:5540:51",[5656]="src/__maker_sdk/math.ts:5540:97",[5658]="src/__maker_sdk/math.ts:5539:3",[5659]="src/__maker_sdk/math.ts:5545:3",[5660]="src/__maker_sdk/math.ts:5546:5",[5661]="src/__maker_sdk/math.ts:5547:7",[5662]="src/__maker_sdk/math.ts:5548:7",[5663]="src/__maker_sdk/math.ts:5549:7",[5665]="src/__maker_sdk/math.ts:5545:3",[5666]="src/__maker_sdk/math.ts:5553:3",[5667]="src/__maker_sdk/math.ts:5554:5",[5668]="src/__maker_sdk/math.ts:5555:7",[5669]="src/__maker_sdk/math.ts:5556:7",[5670]="src/__maker_sdk/math.ts:5557:7",[5672]="src/__maker_sdk/math.ts:5553:3",[5673]="src/__maker_sdk/math.ts:5561:3",[5674]="src/__maker_sdk/math.ts:5562:5",[5675]="src/__maker_sdk/math.ts:5563:7",[5676]="src/__maker_sdk/math.ts:5564:7",[5677]="src/__maker_sdk/math.ts:5565:7",[5679]="src/__maker_sdk/math.ts:5561:3",[5680]="src/__maker_sdk/math.ts:5569:3",[5681]="src/__maker_sdk/math.ts:5570:5",[5682]="src/__maker_sdk/math.ts:5572:9",[5683]="src/__maker_sdk/math.ts:5573:9",[5684]="src/__maker_sdk/math.ts:5574:9",[5686]="src/__maker_sdk/math.ts:5569:3",[5687]="src/__maker_sdk/math.ts:5579:3",[5688]="src/__maker_sdk/math.ts:5580:5",[5689]="src/__maker_sdk/math.ts:5582:9",[5690]="src/__maker_sdk/math.ts:5583:9",[5691]="src/__maker_sdk/math.ts:5584:9",[5693]="src/__maker_sdk/math.ts:5579:3",[5695]="src/__maker_sdk/math.ts:5600:3",[5696]="src/__maker_sdk/math.ts:5601:8",[5698]="src/__maker_sdk/math.ts:5609:13",[5699]="src/__maker_sdk/math.ts:5610:12",[5702]="src/__maker_sdk/math.ts:5611:9",[5703]="src/__maker_sdk/math.ts:5612:27",[5704]="src/__maker_sdk/math.ts:5612:45",[5705]="src/__maker_sdk/math.ts:5612:87",[5709]="src/__maker_sdk/math.ts:5618:12",[5713]="src/__maker_sdk/math.ts:5619:22",[5714]="src/__maker_sdk/math.ts:5620:13",[5715]="src/__maker_sdk/math.ts:5621:11",[5716]="src/__maker_sdk/math.ts:5622:29",[5717]="src/__maker_sdk/math.ts:5622:56",[5718]="src/__maker_sdk/math.ts:5622:98",[5721]="src/__maker_sdk/math.ts:5627:13",[5722]="src/__maker_sdk/math.ts:5628:11",[5723]="src/__maker_sdk/math.ts:5629:29",[5724]="src/__maker_sdk/math.ts:5629:56",[5725]="src/__maker_sdk/math.ts:5629:98",[5728]="src/__maker_sdk/math.ts:5634:13",[5729]="src/__maker_sdk/math.ts:5635:11",[5730]="src/__maker_sdk/math.ts:5636:29",[5731]="src/__maker_sdk/math.ts:5636:56",[5732]="src/__maker_sdk/math.ts:5636:98",[5735]="src/__maker_sdk/math.ts:5641:9",[5736]="src/__maker_sdk/math.ts:5642:27",[5737]="src/__maker_sdk/math.ts:5642:54",[5738]="src/__maker_sdk/math.ts:5642:96",[5742]="src/__maker_sdk/math.ts:5648:12",[5746]="src/__maker_sdk/math.ts:5649:26",[5747]="src/__maker_sdk/math.ts:5650:9",[5748]="src/__maker_sdk/math.ts:5651:27",[5749]="src/__maker_sdk/math.ts:5651:58",[5750]="src/__maker_sdk/math.ts:5651:100",[5755]="src/__maker_sdk/math.ts:5600:3",[5756]="src/__maker_sdk/math.ts:5660:3",[5757]="src/__maker_sdk/math.ts:5661:22",[5758]="src/__maker_sdk/math.ts:5662:5",[5759]="src/__maker_sdk/math.ts:5660:3",[5760]="src/__maker_sdk/math.ts:5665:3",[5761]="src/__maker_sdk/math.ts:5666:22",[5762]="src/__maker_sdk/math.ts:5667:5",[5763]="src/__maker_sdk/math.ts:5665:3",[5764]="src/__maker_sdk/math.ts:5672:3",[5765]="src/__maker_sdk/math.ts:5673:22",[5766]="src/__maker_sdk/math.ts:5674:5",[5767]="src/__maker_sdk/math.ts:5672:3",[5768]="src/__maker_sdk/math.ts:5677:3",[5769]="src/__maker_sdk/math.ts:5678:22",[5770]="src/__maker_sdk/math.ts:5679:5",[5771]="src/__maker_sdk/math.ts:5677:3",[5772]="src/__maker_sdk/math.ts:5684:3",[5773]="src/__maker_sdk/math.ts:5685:22",[5774]="src/__maker_sdk/math.ts:5686:5",[5775]="src/__maker_sdk/math.ts:5684:3",[5776]="src/__maker_sdk/math.ts:5691:3",[5777]="src/__maker_sdk/math.ts:5692:22",[5778]="src/__maker_sdk/math.ts:5693:5",[5779]="src/__maker_sdk/math.ts:5691:3",[5780]="src/__maker_sdk/math.ts:5698:3",[5781]="src/__maker_sdk/math.ts:5699:22",[5782]="src/__maker_sdk/math.ts:5700:5",[5783]="src/__maker_sdk/math.ts:5698:3",[5784]="src/__maker_sdk/math.ts:5705:3",[5785]="src/__maker_sdk/math.ts:5706:22",[5786]="src/__maker_sdk/math.ts:5707:5",[5787]="src/__maker_sdk/math.ts:5705:3",[5788]="src/__maker_sdk/math.ts:5712:3",[5789]="src/__maker_sdk/math.ts:5713:5",[5790]="src/__maker_sdk/math.ts:5714:7",[5791]="src/__maker_sdk/math.ts:5715:7",[5792]="src/__maker_sdk/math.ts:5716:7",[5794]="src/__maker_sdk/math.ts:5712:3",[5795]="src/__maker_sdk/math.ts:5720:3",[5796]="src/__maker_sdk/math.ts:5721:5",[5797]="src/__maker_sdk/math.ts:5722:7",[5798]="src/__maker_sdk/math.ts:5723:7",[5799]="src/__maker_sdk/math.ts:5724:7",[5801]="src/__maker_sdk/math.ts:5720:3",[5802]="src/__maker_sdk/math.ts:5728:3",[5803]="src/__maker_sdk/math.ts:5729:5",[5804]="src/__maker_sdk/math.ts:5730:7",[5805]="src/__maker_sdk/math.ts:5731:7",[5806]="src/__maker_sdk/math.ts:5732:7",[5808]="src/__maker_sdk/math.ts:5728:3",[5810]="src/__maker_sdk/math.ts:5748:3",[5811]="src/__maker_sdk/math.ts:5749:8",[5813]="src/__maker_sdk/math.ts:5757:13",[5814]="src/__maker_sdk/math.ts:5758:12",[5817]="src/__maker_sdk/math.ts:5759:9",[5818]="src/__maker_sdk/math.ts:5760:27",[5819]="src/__maker_sdk/math.ts:5760:41",[5820]="src/__maker_sdk/math.ts:5760:79",[5824]="src/__maker_sdk/math.ts:5766:12",[5828]="src/__maker_sdk/math.ts:5767:22",[5829]="src/__maker_sdk/math.ts:5768:13",[5830]="src/__maker_sdk/math.ts:5769:11",[5831]="src/__maker_sdk/math.ts:5770:29",[5832]="src/__maker_sdk/math.ts:5770:52",[5833]="src/__maker_sdk/math.ts:5770:89",[5836]="src/__maker_sdk/math.ts:5775:13",[5837]="src/__maker_sdk/math.ts:5776:11",[5838]="src/__maker_sdk/math.ts:5777:29",[5839]="src/__maker_sdk/math.ts:5777:52",[5840]="src/__maker_sdk/math.ts:5777:89",[5843]="src/__maker_sdk/math.ts:5782:13",[5844]="src/__maker_sdk/math.ts:5783:11",[5845]="src/__maker_sdk/math.ts:5784:29",[5846]="src/__maker_sdk/math.ts:5784:52",[5847]="src/__maker_sdk/math.ts:5784:89",[5850]="src/__maker_sdk/math.ts:5789:9",[5851]="src/__maker_sdk/math.ts:5790:27",[5852]="src/__maker_sdk/math.ts:5790:50",[5853]="src/__maker_sdk/math.ts:5790:88",[5857]="src/__maker_sdk/math.ts:5796:12",[5861]="src/__maker_sdk/math.ts:5797:26",[5862]="src/__maker_sdk/math.ts:5798:9",[5863]="src/__maker_sdk/math.ts:5799:27",[5864]="src/__maker_sdk/math.ts:5799:54",[5865]="src/__maker_sdk/math.ts:5799:91",[5870]="src/__maker_sdk/math.ts:5748:3",[5875]="src/__maker_sdk/math.ts:5505:5",[5883]="src/__maker_sdk/math.ts:5513:5",[5891]="src/__maker_sdk/math.ts:5517:5",[5899]="src/__maker_sdk/math.ts:5814:1",[5900]="src/__maker_sdk/math.ts:5814:14",[5901]="src/__maker_sdk/math.ts:5814:1",[5902]="src/__maker_sdk/math.ts:5816:3",[5903]="src/__maker_sdk/math.ts:5817:5",[5904]="src/__maker_sdk/math.ts:5816:3",[5906]="src/__maker_sdk/math.ts:5824:3",[5907]="src/__maker_sdk/math.ts:5825:5",[5908]="src/__maker_sdk/math.ts:5824:3",[5909]="src/__maker_sdk/math.ts:5832:3",[5910]="src/__maker_sdk/math.ts:5833:22",[5911]="src/__maker_sdk/math.ts:5834:5",[5912]="src/__maker_sdk/math.ts:5832:3",[5913]="src/__maker_sdk/math.ts:5837:3",[5914]="src/__maker_sdk/math.ts:5838:22",[5915]="src/__maker_sdk/math.ts:5839:5",[5916]="src/__maker_sdk/math.ts:5837:3",[5917]="src/__maker_sdk/math.ts:5842:3",[5918]="src/__maker_sdk/math.ts:5843:22",[5919]="src/__maker_sdk/math.ts:5844:5",[5920]="src/__maker_sdk/math.ts:5842:3",[5921]="src/__maker_sdk/math.ts:5847:3",[5922]="src/__maker_sdk/math.ts:5848:22",[5923]="src/__maker_sdk/math.ts:5849:5",[5924]="src/__maker_sdk/math.ts:5847:3",[5925]="src/__maker_sdk/math.ts:5854:3",[5926]="src/__maker_sdk/math.ts:5855:22",[5927]="src/__maker_sdk/math.ts:5856:5",[5928]="src/__maker_sdk/math.ts:5854:3",[5929]="src/__maker_sdk/math.ts:5859:3",[5930]="src/__maker_sdk/math.ts:5860:5",[5931]="src/__maker_sdk/math.ts:5862:9",[5932]="src/__maker_sdk/math.ts:5863:9",[5933]="src/__maker_sdk/math.ts:5864:9",[5935]="src/__maker_sdk/math.ts:5859:3",[5936]="src/__maker_sdk/math.ts:5869:3",[5937]="src/__maker_sdk/math.ts:5870:5",[5938]="src/__maker_sdk/math.ts:5871:7",[5939]="src/__maker_sdk/math.ts:5872:7",[5940]="src/__maker_sdk/math.ts:5873:7",[5942]="src/__maker_sdk/math.ts:5869:3",[5944]="src/__maker_sdk/math.ts:5886:3",[5945]="src/__maker_sdk/math.ts:5887:8",[5947]="src/__maker_sdk/math.ts:5889:13",[5948]="src/__maker_sdk/math.ts:5890:12",[5951]="src/__maker_sdk/math.ts:5891:9",[5952]="src/__maker_sdk/math.ts:5892:27",[5953]="src/__maker_sdk/math.ts:5892:49",[5954]="src/__maker_sdk/math.ts:5892:99",[5958]="src/__maker_sdk/math.ts:5898:12",[5962]="src/__maker_sdk/math.ts:5899:22",[5963]="src/__maker_sdk/math.ts:5900:13",[5964]="src/__maker_sdk/math.ts:5901:11",[5965]="src/__maker_sdk/math.ts:5903:15",[5966]="src/__maker_sdk/math.ts:5904:15",[5967]="src/__maker_sdk/math.ts:5905:15",[5970]="src/__maker_sdk/math.ts:5908:13",[5971]="src/__maker_sdk/math.ts:5909:11",[5972]="src/__maker_sdk/math.ts:5911:15",[5973]="src/__maker_sdk/math.ts:5912:15",[5974]="src/__maker_sdk/math.ts:5913:15",[5977]="src/__maker_sdk/math.ts:5916:9",[5978]="src/__maker_sdk/math.ts:5918:13",[5979]="src/__maker_sdk/math.ts:5919:13",[5980]="src/__maker_sdk/math.ts:5920:13",[5985]="src/__maker_sdk/math.ts:5886:3",[5986]="src/__maker_sdk/math.ts:5927:3",[5987]="src/__maker_sdk/math.ts:5928:22",[5988]="src/__maker_sdk/math.ts:5929:5",[5989]="src/__maker_sdk/math.ts:5927:3",[5990]="src/__maker_sdk/math.ts:5932:3",[5991]="src/__maker_sdk/math.ts:5933:22",[5992]="src/__maker_sdk/math.ts:5934:5",[5993]="src/__maker_sdk/math.ts:5932:3",[5994]="src/__maker_sdk/math.ts:5937:3",[5995]="src/__maker_sdk/math.ts:5938:22",[5996]="src/__maker_sdk/math.ts:5939:5",[5997]="src/__maker_sdk/math.ts:5937:3",[5998]="src/__maker_sdk/math.ts:5943:3",[5999]="src/__maker_sdk/math.ts:5944:22",[6000]="src/__maker_sdk/math.ts:5945:5",[6001]="src/__maker_sdk/math.ts:5943:3",[6002]="src/__maker_sdk/math.ts:5949:3",[6003]="src/__maker_sdk/math.ts:5950:22",[6004]="src/__maker_sdk/math.ts:5951:5",[6005]="src/__maker_sdk/math.ts:5949:3",[6006]="src/__maker_sdk/math.ts:5955:3",[6007]="src/__maker_sdk/math.ts:5956:5",[6008]="src/__maker_sdk/math.ts:5958:9",[6009]="src/__maker_sdk/math.ts:5959:9",[6010]="src/__maker_sdk/math.ts:5960:9",[6012]="src/__maker_sdk/math.ts:5955:3",[6014]="src/__maker_sdk/math.ts:5973:3",[6015]="src/__maker_sdk/math.ts:5974:8",[6017]="src/__maker_sdk/math.ts:5976:13",[6018]="src/__maker_sdk/math.ts:5977:12",[6021]="src/__maker_sdk/math.ts:5978:9",[6022]="src/__maker_sdk/math.ts:5979:27",[6023]="src/__maker_sdk/math.ts:5979:45",[6024]="src/__maker_sdk/math.ts:5979:90",[6028]="src/__maker_sdk/math.ts:5985:12",[6032]="src/__maker_sdk/math.ts:5986:22",[6033]="src/__maker_sdk/math.ts:5987:13",[6034]="src/__maker_sdk/math.ts:5988:11",[6035]="src/__maker_sdk/math.ts:5990:15",[6036]="src/__maker_sdk/math.ts:5991:15",[6037]="src/__maker_sdk/math.ts:5992:15",[6040]="src/__maker_sdk/math.ts:5998:13",[6041]="src/__maker_sdk/math.ts:5999:11",[6042]="src/__maker_sdk/math.ts:6001:15",[6043]="src/__maker_sdk/math.ts:6002:15",[6044]="src/__maker_sdk/math.ts:6003:15",[6047]="src/__maker_sdk/math.ts:6009:9",[6048]="src/__maker_sdk/math.ts:6010:27",[6049]="src/__maker_sdk/math.ts:6010:54",[6050]="src/__maker_sdk/math.ts:6010:99",[6055]="src/__maker_sdk/math.ts:5973:3",[6060]="src/__maker_sdk/math.ts:5821:5",[6068]="src/__maker_sdk/math.ts:5829:5",[6076]="src/__maker_sdk/math.ts:6025:1",[6077]="src/__maker_sdk/math.ts:6025:14",[6078]="src/__maker_sdk/math.ts:6025:1",[6079]="src/__maker_sdk/math.ts:6027:3",[6080]="src/__maker_sdk/math.ts:6028:5",[6081]="src/__maker_sdk/math.ts:6027:3",[6083]="src/__maker_sdk/math.ts:6035:3",[6084]="src/__maker_sdk/math.ts:6036:5",[6085]="src/__maker_sdk/math.ts:6035:3",[6086]="src/__maker_sdk/math.ts:6043:3",[6087]="src/__maker_sdk/math.ts:6044:5",[6088]="src/__maker_sdk/math.ts:6045:7",[6089]="src/__maker_sdk/math.ts:6046:7",[6090]="src/__maker_sdk/math.ts:6047:7",[6092]="src/__maker_sdk/math.ts:6043:3",[6093]="src/__maker_sdk/math.ts:6053:3",[6094]="src/__maker_sdk/math.ts:6054:5",[6095]="src/__maker_sdk/math.ts:6055:7",[6096]="src/__maker_sdk/math.ts:6056:7",[6097]="src/__maker_sdk/math.ts:6057:7",[6099]="src/__maker_sdk/math.ts:6053:3",[6100]="src/__maker_sdk/math.ts:6061:3",[6101]="src/__maker_sdk/math.ts:6062:5",[6102]="src/__maker_sdk/math.ts:6063:7",[6103]="src/__maker_sdk/math.ts:6064:7",[6104]="src/__maker_sdk/math.ts:6065:7",[6106]="src/__maker_sdk/math.ts:6061:3",[6107]="src/__maker_sdk/math.ts:6069:3",[6108]="src/__maker_sdk/math.ts:6070:5",[6109]="src/__maker_sdk/math.ts:6071:7",[6110]="src/__maker_sdk/math.ts:6072:7",[6111]="src/__maker_sdk/math.ts:6073:7",[6113]="src/__maker_sdk/math.ts:6069:3",[6115]="src/__maker_sdk/math.ts:6080:3",[6116]="src/__maker_sdk/math.ts:6080:30",[6118]="src/__maker_sdk/math.ts:6081:13",[6119]="src/__maker_sdk/math.ts:6082:12",[6122]="src/__maker_sdk/math.ts:6083:9",[6123]="src/__maker_sdk/math.ts:6084:27",[6124]="src/__maker_sdk/math.ts:6084:49",[6125]="src/__maker_sdk/math.ts:6084:99",[6129]="src/__maker_sdk/math.ts:6090:12",[6133]="src/__maker_sdk/math.ts:6091:22",[6134]="src/__maker_sdk/math.ts:6092:9",[6135]="src/__maker_sdk/math.ts:6094:13",[6136]="src/__maker_sdk/math.ts:6095:13",[6137]="src/__maker_sdk/math.ts:6096:13",[6142]="src/__maker_sdk/math.ts:6080:3",[6144]="src/__maker_sdk/math.ts:6106:3",[6145]="src/__maker_sdk/math.ts:6107:5",[6146]="src/__maker_sdk/math.ts:6109:9",[6147]="src/__maker_sdk/math.ts:6110:9",[6148]="src/__maker_sdk/math.ts:6111:9",[6150]="src/__maker_sdk/math.ts:6106:3",[6152]="src/__maker_sdk/math.ts:6122:3",[6153]="src/__maker_sdk/math.ts:6123:5",[6154]="src/__maker_sdk/math.ts:6124:23",[6155]="src/__maker_sdk/math.ts:6124:45",[6156]="src/__maker_sdk/math.ts:6124:90",[6158]="src/__maker_sdk/math.ts:6122:3",[6160]="src/__maker_sdk/math.ts:6131:3",[6161]="src/__maker_sdk/math.ts:6132:5",[6162]="src/__maker_sdk/math.ts:6133:23",[6163]="src/__maker_sdk/math.ts:6133:52",[6164]="src/__maker_sdk/math.ts:6133:97",[6166]="src/__maker_sdk/math.ts:6131:3",[6168]="src/__maker_sdk/math.ts:6144:3",[6169]="src/__maker_sdk/math.ts:6145:5",[6170]="src/__maker_sdk/math.ts:6146:23",[6171]="src/__maker_sdk/math.ts:6146:41",[6172]="src/__maker_sdk/math.ts:6146:86",[6174]="src/__maker_sdk/math.ts:6144:3",[6176]="src/__maker_sdk/math.ts:6154:3",[6177]="src/__maker_sdk/math.ts:6155:5",[6178]="src/__maker_sdk/math.ts:6154:3",[6183]="src/__maker_sdk/math.ts:6032:5",[6191]="src/__maker_sdk/math.ts:6040:5",[6199]="src/__maker_sdk/math.ts:6117:11",[6200]="src/__maker_sdk/math.ts:6118:5",[6208]="src/__maker_sdk/math.ts:6164:1",[6209]="src/__maker_sdk/math.ts:6164:14",[6210]="src/__maker_sdk/math.ts:6164:1",[6211]="src/__maker_sdk/math.ts:6166:3",[6212]="src/__maker_sdk/math.ts:6167:5",[6213]="src/__maker_sdk/math.ts:6166:3",[6215]="src/__maker_sdk/math.ts:6174:3",[6216]="src/__maker_sdk/math.ts:6175:5",[6217]="src/__maker_sdk/math.ts:6174:3",[6218]="src/__maker_sdk/math.ts:6178:3",[6219]="src/__maker_sdk/math.ts:6179:22",[6220]="src/__maker_sdk/math.ts:6180:5",[6221]="src/__maker_sdk/math.ts:6178:3",[6222]="src/__maker_sdk/math.ts:6188:3",[6223]="src/__maker_sdk/math.ts:6189:5",[6224]="src/__maker_sdk/math.ts:6190:7",[6225]="src/__maker_sdk/math.ts:6191:7",[6226]="src/__maker_sdk/math.ts:6192:7",[6228]="src/__maker_sdk/math.ts:6188:3",[6229]="src/__maker_sdk/math.ts:6196:3",[6230]="src/__maker_sdk/math.ts:6197:22",[6231]="src/__maker_sdk/math.ts:6198:5",[6232]="src/__maker_sdk/math.ts:6196:3",[6233]="src/__maker_sdk/math.ts:6203:3",[6234]="src/__maker_sdk/math.ts:6204:5",[6235]="src/__maker_sdk/math.ts:6205:7",[6236]="src/__maker_sdk/math.ts:6206:7",[6237]="src/__maker_sdk/math.ts:6207:7",[6239]="src/__maker_sdk/math.ts:6203:3",[6240]="src/__maker_sdk/math.ts:6211:3",[6241]="src/__maker_sdk/math.ts:6212:5",[6242]="src/__maker_sdk/math.ts:6213:7",[6243]="src/__maker_sdk/math.ts:6214:7",[6244]="src/__maker_sdk/math.ts:6215:7",[6246]="src/__maker_sdk/math.ts:6211:3",[6247]="src/__maker_sdk/math.ts:6219:3",[6248]="src/__maker_sdk/math.ts:6220:5",[6249]="src/__maker_sdk/math.ts:6221:7",[6250]="src/__maker_sdk/math.ts:6222:7",[6251]="src/__maker_sdk/math.ts:6223:7",[6253]="src/__maker_sdk/math.ts:6219:3",[6254]="src/__maker_sdk/math.ts:6227:3",[6255]="src/__maker_sdk/math.ts:6228:5",[6256]="src/__maker_sdk/math.ts:6229:7",[6257]="src/__maker_sdk/math.ts:6230:7",[6258]="src/__maker_sdk/math.ts:6231:7",[6260]="src/__maker_sdk/math.ts:6227:3",[6261]="src/__maker_sdk/math.ts:6235:3",[6262]="src/__maker_sdk/math.ts:6236:5",[6263]="src/__maker_sdk/math.ts:6237:7",[6264]="src/__maker_sdk/math.ts:6238:7",[6265]="src/__maker_sdk/math.ts:6239:7",[6267]="src/__maker_sdk/math.ts:6235:3",[6268]="src/__maker_sdk/math.ts:6243:3",[6269]="src/__maker_sdk/math.ts:6244:5",[6270]="src/__maker_sdk/math.ts:6245:7",[6271]="src/__maker_sdk/math.ts:6246:7",[6272]="src/__maker_sdk/math.ts:6247:7",[6274]="src/__maker_sdk/math.ts:6243:3",[6276]="src/__maker_sdk/math.ts:6251:3",[6277]="src/__maker_sdk/math.ts:6251:30",[6278]="src/__maker_sdk/math.ts:6252:9",[6279]="src/__maker_sdk/math.ts:6253:7",[6280]="src/__maker_sdk/math.ts:6255:11",[6281]="src/__maker_sdk/math.ts:6256:11",[6282]="src/__maker_sdk/math.ts:6257:11",[6285]="src/__maker_sdk/math.ts:6260:5",[6286]="src/__maker_sdk/math.ts:6262:9",[6287]="src/__maker_sdk/math.ts:6263:9",[6288]="src/__maker_sdk/math.ts:6264:9",[6290]="src/__maker_sdk/math.ts:6251:3",[6292]="src/__maker_sdk/math.ts:6270:3",[6293]="src/__maker_sdk/math.ts:6270:27",[6294]="src/__maker_sdk/math.ts:6271:9",[6295]="src/__maker_sdk/math.ts:6272:7",[6296]="src/__maker_sdk/math.ts:6274:11",[6297]="src/__maker_sdk/math.ts:6275:11",[6298]="src/__maker_sdk/math.ts:6276:11",[6301]="src/__maker_sdk/math.ts:6282:5",[6302]="src/__maker_sdk/math.ts:6284:9",[6303]="src/__maker_sdk/math.ts:6285:9",[6304]="src/__maker_sdk/math.ts:6286:9",[6306]="src/__maker_sdk/math.ts:6270:3",[6311]="src/__maker_sdk/math.ts:6171:5",[6318]="src/__maker_sdk/math.ts:6296:1",[6319]="src/__maker_sdk/math.ts:6296:14",[6320]="src/__maker_sdk/math.ts:6296:1",[6322]="src/__maker_sdk/math.ts:6297:3",[6323]="src/__maker_sdk/math.ts:6297:3",[6325]="src/__maker_sdk/math.ts:6308:3",[6326]="src/__maker_sdk/math.ts:6309:8",[6328]="src/__maker_sdk/math.ts:6314:5",[6329]="src/__maker_sdk/math.ts:6320:7",[6330]="src/__maker_sdk/math.ts:6314:5",[6331]="src/__maker_sdk/math.ts:6322:9",[6332]="src/__maker_sdk/math.ts:6323:28",[6333]="src/__maker_sdk/math.ts:6324:7",[6334]="src/__maker_sdk/math.ts:6326:11",[6335]="src/__maker_sdk/math.ts:6327:11",[6336]="src/__maker_sdk/math.ts:6328:11",[6340]="src/__maker_sdk/math.ts:6332:5",[6341]="src/__maker_sdk/math.ts:6335:7",[6342]="src/__maker_sdk/math.ts:6332:5",[6343]="src/__maker_sdk/math.ts:6337:9",[6344]="src/__maker_sdk/math.ts:6338:28",[6345]="src/__maker_sdk/math.ts:6339:7",[6346]="src/__maker_sdk/math.ts:6341:11",[6347]="src/__maker_sdk/math.ts:6342:11",[6348]="src/__maker_sdk/math.ts:6343:11",[6351]="src/__maker_sdk/math.ts:6347:26",[6352]="src/__maker_sdk/math.ts:6348:5",[6353]="src/__maker_sdk/math.ts:6350:9",[6354]="src/__maker_sdk/math.ts:6351:9",[6355]="src/__maker_sdk/math.ts:6352:9",[6357]="src/__maker_sdk/math.ts:6308:3",[6359]="src/__maker_sdk/math.ts:6370:3",[6360]="src/__maker_sdk/math.ts:6371:8",[6362]="src/__maker_sdk/math.ts:6378:5",[6363]="src/__maker_sdk/math.ts:6386:7",[6364]="src/__maker_sdk/math.ts:6378:5",[6365]="src/__maker_sdk/math.ts:6388:9",[6366]="src/__maker_sdk/math.ts:6389:24",[6367]="src/__maker_sdk/math.ts:6390:7",[6368]="src/__maker_sdk/math.ts:6392:11",[6369]="src/__maker_sdk/math.ts:6393:11",[6370]="src/__maker_sdk/math.ts:6394:11",[6374]="src/__maker_sdk/math.ts:6398:5",[6375]="src/__maker_sdk/math.ts:6405:7",[6376]="src/__maker_sdk/math.ts:6398:5",[6377]="src/__maker_sdk/math.ts:6407:9",[6378]="src/__maker_sdk/math.ts:6408:24",[6379]="src/__maker_sdk/math.ts:6409:7",[6380]="src/__maker_sdk/math.ts:6411:11",[6381]="src/__maker_sdk/math.ts:6412:11",[6382]="src/__maker_sdk/math.ts:6413:11",[6386]="src/__maker_sdk/math.ts:6417:5",[6387]="src/__maker_sdk/math.ts:6423:7",[6388]="src/__maker_sdk/math.ts:6417:5",[6389]="src/__maker_sdk/math.ts:6425:9",[6390]="src/__maker_sdk/math.ts:6426:24",[6391]="src/__maker_sdk/math.ts:6427:7",[6392]="src/__maker_sdk/math.ts:6429:11",[6393]="src/__maker_sdk/math.ts:6430:11",[6394]="src/__maker_sdk/math.ts:6431:11",[6398]="src/__maker_sdk/math.ts:6435:5",[6399]="src/__maker_sdk/math.ts:6438:7",[6400]="src/__maker_sdk/math.ts:6435:5",[6401]="src/__maker_sdk/math.ts:6440:9",[6402]="src/__maker_sdk/math.ts:6441:24",[6403]="src/__maker_sdk/math.ts:6442:7",[6404]="src/__maker_sdk/math.ts:6444:11",[6405]="src/__maker_sdk/math.ts:6445:11",[6406]="src/__maker_sdk/math.ts:6446:11",[6409]="src/__maker_sdk/math.ts:6450:22",[6410]="src/__maker_sdk/math.ts:6451:5",[6411]="src/__maker_sdk/math.ts:6453:9",[6412]="src/__maker_sdk/math.ts:6454:9",[6413]="src/__maker_sdk/math.ts:6455:9",[6415]="src/__maker_sdk/math.ts:6370:3",[6417]="src/__maker_sdk/math.ts:6476:3",[6418]="src/__maker_sdk/math.ts:6477:8",[6420]="src/__maker_sdk/math.ts:6484:5",[6421]="src/__maker_sdk/math.ts:6492:7",[6422]="src/__maker_sdk/math.ts:6484:5",[6423]="src/__maker_sdk/math.ts:6494:9",[6424]="src/__maker_sdk/math.ts:6495:24",[6425]="src/__maker_sdk/math.ts:6496:7",[6426]="src/__maker_sdk/math.ts:6498:11",[6427]="src/__maker_sdk/math.ts:6499:11",[6428]="src/__maker_sdk/math.ts:6500:11",[6432]="src/__maker_sdk/math.ts:6504:5",[6433]="src/__maker_sdk/math.ts:6511:7",[6434]="src/__maker_sdk/math.ts:6504:5",[6435]="src/__maker_sdk/math.ts:6513:9",[6436]="src/__maker_sdk/math.ts:6514:24",[6437]="src/__maker_sdk/math.ts:6515:7",[6438]="src/__maker_sdk/math.ts:6517:11",[6439]="src/__maker_sdk/math.ts:6518:11",[6440]="src/__maker_sdk/math.ts:6519:11",[6444]="src/__maker_sdk/math.ts:6523:5",[6445]="src/__maker_sdk/math.ts:6529:7",[6446]="src/__maker_sdk/math.ts:6523:5",[6447]="src/__maker_sdk/math.ts:6531:9",[6448]="src/__maker_sdk/math.ts:6532:24",[6449]="src/__maker_sdk/math.ts:6533:7",[6450]="src/__maker_sdk/math.ts:6535:11",[6451]="src/__maker_sdk/math.ts:6536:11",[6452]="src/__maker_sdk/math.ts:6537:11",[6456]="src/__maker_sdk/math.ts:6541:5",[6457]="src/__maker_sdk/math.ts:6544:7",[6458]="src/__maker_sdk/math.ts:6541:5",[6459]="src/__maker_sdk/math.ts:6546:9",[6460]="src/__maker_sdk/math.ts:6547:24",[6461]="src/__maker_sdk/math.ts:6548:7",[6462]="src/__maker_sdk/math.ts:6550:11",[6463]="src/__maker_sdk/math.ts:6551:11",[6464]="src/__maker_sdk/math.ts:6552:11",[6467]="src/__maker_sdk/math.ts:6556:22",[6468]="src/__maker_sdk/math.ts:6557:5",[6469]="src/__maker_sdk/math.ts:6559:9",[6470]="src/__maker_sdk/math.ts:6560:9",[6471]="src/__maker_sdk/math.ts:6561:9",[6473]="src/__maker_sdk/math.ts:6476:3",[6475]="src/__maker_sdk/math.ts:6578:3",[6476]="src/__maker_sdk/math.ts:6578:26",[6477]="src/__maker_sdk/math.ts:6579:18",[6478]="src/__maker_sdk/math.ts:6580:9",[6479]="src/__maker_sdk/math.ts:6581:7",[6480]="src/__maker_sdk/math.ts:6582:25",[6481]="src/__maker_sdk/math.ts:6582:53",[6482]="src/__maker_sdk/math.ts:6582:98",[6485]="src/__maker_sdk/math.ts:6587:9",[6486]="src/__maker_sdk/math.ts:6588:7",[6487]="src/__maker_sdk/math.ts:6589:25",[6488]="src/__maker_sdk/math.ts:6589:53",[6489]="src/__maker_sdk/math.ts:6589:98",[6492]="src/__maker_sdk/math.ts:6594:5",[6493]="src/__maker_sdk/math.ts:6595:23",[6494]="src/__maker_sdk/math.ts:6595:51",[6495]="src/__maker_sdk/math.ts:6595:95",[6497]="src/__maker_sdk/math.ts:6578:3",[6499]="src/__maker_sdk/math.ts:6611:3",[6500]="src/__maker_sdk/math.ts:6611:26",[6501]="src/__maker_sdk/math.ts:6612:18",[6502]="src/__maker_sdk/math.ts:6613:9",[6503]="src/__maker_sdk/math.ts:6614:7",[6504]="src/__maker_sdk/math.ts:6615:25",[6505]="src/__maker_sdk/math.ts:6615:53",[6506]="src/__maker_sdk/math.ts:6615:98",[6509]="src/__maker_sdk/math.ts:6620:9",[6510]="src/__maker_sdk/math.ts:6621:7",[6511]="src/__maker_sdk/math.ts:6622:25",[6512]="src/__maker_sdk/math.ts:6622:53",[6513]="src/__maker_sdk/math.ts:6622:98",[6516]="src/__maker_sdk/math.ts:6627:5",[6517]="src/__maker_sdk/math.ts:6628:23",[6518]="src/__maker_sdk/math.ts:6628:51",[6519]="src/__maker_sdk/math.ts:6628:95",[6521]="src/__maker_sdk/math.ts:6611:3",[6523]="src/__maker_sdk/math.ts:6644:3",[6524]="src/__maker_sdk/math.ts:6644:25",[6525]="src/__maker_sdk/math.ts:6645:18",[6526]="src/__maker_sdk/math.ts:6646:9",[6527]="src/__maker_sdk/math.ts:6647:7",[6528]="src/__maker_sdk/math.ts:6648:25",[6529]="src/__maker_sdk/math.ts:6648:52",[6530]="src/__maker_sdk/math.ts:6648:96",[6533]="src/__maker_sdk/math.ts:6653:9",[6534]="src/__maker_sdk/math.ts:6654:7",[6535]="src/__maker_sdk/math.ts:6655:25",[6536]="src/__maker_sdk/math.ts:6655:52",[6537]="src/__maker_sdk/math.ts:6655:96",[6540]="src/__maker_sdk/math.ts:6660:5",[6541]="src/__maker_sdk/math.ts:6661:23",[6542]="src/__maker_sdk/math.ts:6661:50",[6543]="src/__maker_sdk/math.ts:6661:93",[6545]="src/__maker_sdk/math.ts:6644:3",[6547]="src/__maker_sdk/math.ts:6675:3",[6548]="src/__maker_sdk/math.ts:6675:31",[6549]="src/__maker_sdk/math.ts:6676:18",[6550]="src/__maker_sdk/math.ts:6677:9",[6551]="src/__maker_sdk/math.ts:6678:7",[6552]="src/__maker_sdk/math.ts:6680:11",[6553]="src/__maker_sdk/math.ts:6681:11",[6554]="src/__maker_sdk/math.ts:6682:11",[6557]="src/__maker_sdk/math.ts:6685:5",[6558]="src/__maker_sdk/math.ts:6687:9",[6559]="src/__maker_sdk/math.ts:6688:9",[6560]="src/__maker_sdk/math.ts:6689:9",[6562]="src/__maker_sdk/math.ts:6675:3",[6564]="src/__maker_sdk/math.ts:6701:3",[6565]="src/__maker_sdk/math.ts:6701:31",[6566]="src/__maker_sdk/math.ts:6702:18",[6567]="src/__maker_sdk/math.ts:6703:9",[6568]="src/__maker_sdk/math.ts:6704:7",[6569]="src/__maker_sdk/math.ts:6706:11",[6570]="src/__maker_sdk/math.ts:6707:11",[6571]="src/__maker_sdk/math.ts:6708:11",[6574]="src/__maker_sdk/math.ts:6711:5",[6575]="src/__maker_sdk/math.ts:6713:9",[6576]="src/__maker_sdk/math.ts:6714:9",[6577]="src/__maker_sdk/math.ts:6715:9",[6579]="src/__maker_sdk/math.ts:6701:3",[6581]="src/__maker_sdk/math.ts:6727:3",[6582]="src/__maker_sdk/math.ts:6727:30",[6583]="src/__maker_sdk/math.ts:6728:18",[6584]="src/__maker_sdk/math.ts:6729:9",[6585]="src/__maker_sdk/math.ts:6730:7",[6586]="src/__maker_sdk/math.ts:6732:11",[6587]="src/__maker_sdk/math.ts:6733:11",[6588]="src/__maker_sdk/math.ts:6734:11",[6591]="src/__maker_sdk/math.ts:6737:5",[6592]="src/__maker_sdk/math.ts:6739:9",[6593]="src/__maker_sdk/math.ts:6740:9",[6594]="src/__maker_sdk/math.ts:6741:9",[6596]="src/__maker_sdk/math.ts:6727:3",[6598]="src/__maker_sdk/math.ts:6755:3",[6599]="src/__maker_sdk/math.ts:6755:33",[6600]="src/__maker_sdk/math.ts:6756:18",[6601]="src/__maker_sdk/math.ts:6757:9",[6602]="src/__maker_sdk/math.ts:6758:7",[6603]="src/__maker_sdk/math.ts:6759:9",[6604]="src/__maker_sdk/math.ts:6760:9",[6605]="src/__maker_sdk/math.ts:6761:9",[6608]="src/__maker_sdk/math.ts:6763:9",[6609]="src/__maker_sdk/math.ts:6764:7",[6610]="src/__maker_sdk/math.ts:6764:30",[6611]="src/__maker_sdk/math.ts:6764:52",[6612]="src/__maker_sdk/math.ts:6764:98",[6615]="src/__maker_sdk/math.ts:6767:5",[6616]="src/__maker_sdk/math.ts:6768:7",[6617]="src/__maker_sdk/math.ts:6769:7",[6618]="src/__maker_sdk/math.ts:6770:7",[6620]="src/__maker_sdk/math.ts:6755:3"}); return ____makerStack.run(function()
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -7,122 +7,115 @@ local __TS__SetDescriptor = ____lualib.__TS__SetDescriptor
 local __TS__InstanceOf = ____lualib.__TS__InstanceOf
 local ____exports = {}
 local ____checkSdkReturn_2Ejs = require("__maker_sdk.checkSdkReturn")
-local checkSdkReturn = ____checkSdkReturn_2Ejs.checkSdkReturn
--- TS this -> _self
-function ____exports.StringHash(_self, text)
-    return ____makerStack.values(____exports.StringHashInstance:wrap(checkSdkReturn(
-        Raw.StringHash(text),
-        "StringHash .emmylua/StringHash.d.lua:7 #1",
-        {kind = "StringHash", classes = {"StringHash"}}
-    )))
-end
+local SdkReturn = ____checkSdkReturn_2Ejs.SdkReturn
 local Raw = _G
----
+--- 二维向量。读取节点属性得到副本，修改分量后需整体写回。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.Vector2Instance = __TS__Class()
-local Vector2Instance = ____exports.Vector2Instance
-Vector2Instance.name = "Vector2Instance"
-function Vector2Instance.prototype.____constructor(self, value)
+____exports.Vector2 = __TS__Class()
+local Vector2 = ____exports.Vector2
+Vector2.name = "Vector2"
+function Vector2.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function Vector2Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Vector2Instance, value))
+function Vector2.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Vector2, value))
 end
-function Vector2Instance.prototype.Length(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.Length(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Length(),
         "Vector2:Length .emmylua/Vector2.d.lua:39 #1",
         {kind = "number"}
     ))
 end
-function Vector2Instance.prototype.LengthSquared(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.LengthSquared(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:LengthSquared(),
         "Vector2:LengthSquared .emmylua/Vector2.d.lua:42 #1",
         {kind = "number"}
     ))
 end
-function Vector2Instance.prototype.DotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.DotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:DotProduct(rhs.native),
         "Vector2:DotProduct .emmylua/Vector2.d.lua:46 #1",
         {kind = "number"}
     ))
 end
-function Vector2Instance.prototype.AbsDotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.AbsDotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:AbsDotProduct(rhs.native),
         "Vector2:AbsDotProduct .emmylua/Vector2.d.lua:50 #1",
         {kind = "number"}
     ))
 end
-function Vector2Instance.prototype.ProjectOntoAxis(self, axis)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.ProjectOntoAxis(self, axis)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ProjectOntoAxis(axis.native),
         "Vector2:ProjectOntoAxis .emmylua/Vector2.d.lua:54 #1",
         {kind = "number"}
     ))
 end
-function Vector2Instance.prototype.Angle(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.Angle(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Angle(rhs.native),
         "Vector2:Angle .emmylua/Vector2.d.lua:58 #1",
         {kind = "number"}
     ))
 end
-function Vector2Instance.prototype.Abs(self)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Vector2.prototype.Abs(self)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:Abs(),
         "Vector2:Abs .emmylua/Vector2.d.lua:61 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function Vector2Instance.prototype.Lerp(self, rhs, t)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Vector2.prototype.Lerp(self, rhs, t)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:Lerp(rhs.native, t),
         "Vector2:Lerp .emmylua/Vector2.d.lua:66 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function Vector2Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Vector2:Equals .emmylua/Vector2.d.lua:70 #1",
         {kind = "boolean"}
     ))
 end
-function Vector2Instance.prototype.IsNaN(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.IsNaN(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsNaN(),
         "Vector2:IsNaN .emmylua/Vector2.d.lua:73 #1",
         {kind = "boolean"}
     ))
 end
-function Vector2Instance.prototype.Normalized(self)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Vector2.prototype.Normalized(self)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:Normalized(),
         "Vector2:Normalized .emmylua/Vector2.d.lua:76 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function Vector2Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector2.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Vector2:ToString .emmylua/Vector2.d.lua:79 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function Vector2Instance.new(_self, ...)
+function Vector2.construct(_self, ...)
     local args = {...}
     repeat
         local ____switch17 = #args
         local ____cond17 = ____switch17 == 0
         if ____cond17 then
             do
-                return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector2:wrap(SdkReturn:check(
                     Raw.Vector2.new(),
                     "Vector2.new .emmylua/Vector2.d.lua:36 #1",
                     {kind = "Vector2", classes = {"Vector2"}}
@@ -134,7 +127,7 @@ function Vector2Instance.new(_self, ...)
         if ____cond17 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector2:wrap(SdkReturn:check(
                     Raw.Vector2.new(v0.native),
                     "Vector2.new .emmylua/Vector2.d.lua:32 #1",
                     {kind = "Vector2", classes = {"Vector2"}}
@@ -146,7 +139,7 @@ function Vector2Instance.new(_self, ...)
         if ____cond17 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector2:wrap(SdkReturn:check(
                     Raw.Vector2.new(v0, v1),
                     "Vector2.new .emmylua/Vector2.d.lua:34 #1",
                     {kind = "Vector2", classes = {"Vector2"}}
@@ -155,153 +148,39 @@ function Vector2Instance.new(_self, ...)
         end
     until true
 end
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "x",
-    {
-        get = function(self)
-            return self.native.x
-        end,
-        set = function(self, value)
-            self.native.x = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "y",
-    {
-        get = function(self)
-            return self.native.y
-        end,
-        set = function(self, value)
-            self.native.y = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "length",
-    {get = function(self)
-        return self.native.length
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "lengthSquared",
-    {get = function(self)
-        return self.native.lengthSquared
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "normalized",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.normalized))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "abs",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.abs))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "LEFT",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.LEFT))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "RIGHT",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.RIGHT))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "UP",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.UP))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "DOWN",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.DOWN))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector2Instance.prototype,
-    "ONE",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.ONE))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Vector2(_self, ...)
+function Vector2.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch37 = #args
-        local ____cond37 = ____switch37 == 0
-        if ____cond37 then
+        local ____switch22 = #args
+        local ____cond22 = ____switch22 == 0
+        if ____cond22 then
             do
-                return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector2:wrap(SdkReturn:check(
                     Raw.Vector2(),
                     "Vector2 .emmylua/Vector2.d.lua:8 #1",
                     {kind = "Vector2", classes = {"Vector2"}}
                 )))
             end
         end
-        ____cond37 = ____cond37 or ____switch37 == 1
-        ---@cast ____cond37 boolean
-        if ____cond37 then
+        ____cond22 = ____cond22 or ____switch22 == 1
+        ---@cast ____cond22 boolean
+        if ____cond22 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector2:wrap(SdkReturn:check(
                     Raw.Vector2(v0.native),
                     "Vector2 .emmylua/Vector2.d.lua:6 #1",
                     {kind = "Vector2", classes = {"Vector2"}}
                 )))
             end
         end
-        ____cond37 = ____cond37 or ____switch37 == 2
-        ---@cast ____cond37 boolean
-        if ____cond37 then
+        ____cond22 = ____cond22 or ____switch22 == 2
+        ---@cast ____cond22 boolean
+        if ____cond22 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector2:wrap(SdkReturn:check(
                     Raw.Vector2(v0, v1),
                     "Vector2 .emmylua/Vector2.d.lua:7 #1",
                     {kind = "Vector2", classes = {"Vector2"}}
@@ -310,204 +189,327 @@ function ____exports.Vector2(_self, ...)
         end
     until true
 end
----
+-- TS this -> _self
+function Vector2.parse(_self, source)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
+        Raw.ToVector2(source),
+        "ToVector2 .emmylua/StringUtils.d.lua:59 #1",
+        {kind = "Vector2", classes = {"Vector2"}}
+    )))
+end
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "x",
+    {
+        get = function(self)
+            return self.native.x
+        end,
+        set = function(self, value)
+            self.native.x = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "y",
+    {
+        get = function(self)
+            return self.native.y
+        end,
+        set = function(self, value)
+            self.native.y = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "length",
+    {get = function(self)
+        return self.native.length
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "lengthSquared",
+    {get = function(self)
+        return self.native.lengthSquared
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "normalized",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.normalized))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "abs",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.abs))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "LEFT",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.LEFT))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "RIGHT",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.RIGHT))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "UP",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.UP))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "DOWN",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.DOWN))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector2.prototype,
+    "ONE",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.ONE))
+    end},
+    true
+)
+--- 三维向量。世界坐标中 Y 轴向上，正 Z 轴向前。读取节点位置后需整体写回。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.Vector3Instance = __TS__Class()
-local Vector3Instance = ____exports.Vector3Instance
-Vector3Instance.name = "Vector3Instance"
-function Vector3Instance.prototype.____constructor(self, value)
+____exports.Vector3 = __TS__Class()
+local Vector3 = ____exports.Vector3
+Vector3.name = "Vector3"
+function Vector3.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function Vector3Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Vector3Instance, value))
+function Vector3.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Vector3, value))
 end
-function Vector3Instance.prototype.Length(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.Length(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Length(),
         "Vector3:Length .emmylua/Vector3.d.lua:51 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.LengthSquared(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.LengthSquared(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:LengthSquared(),
         "Vector3:LengthSquared .emmylua/Vector3.d.lua:54 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.DotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.DotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:DotProduct(rhs.native),
         "Vector3:DotProduct .emmylua/Vector3.d.lua:58 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.AbsDotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.AbsDotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:AbsDotProduct(rhs.native),
         "Vector3:AbsDotProduct .emmylua/Vector3.d.lua:62 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.ProjectOntoAxis(self, axis)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.ProjectOntoAxis(self, axis)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ProjectOntoAxis(axis.native),
         "Vector3:ProjectOntoAxis .emmylua/Vector3.d.lua:66 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.ProjectOntoPlane(self, origin, normal)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.ProjectOntoPlane(self, origin, normal)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:ProjectOntoPlane(origin.native, normal.native),
         "Vector3:ProjectOntoPlane .emmylua/Vector3.d.lua:71 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.ProjectOntoLine(self, from, to, ...)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.ProjectOntoLine(self, from, to, ...)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:ProjectOntoLine(from.native, to.native, ...),
         "Vector3:ProjectOntoLine .emmylua/Vector3.d.lua:77 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.DistanceToPoint(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.DistanceToPoint(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:DistanceToPoint(point.native),
         "Vector3:DistanceToPoint .emmylua/Vector3.d.lua:81 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.DistanceToPlane(self, origin, normal)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.DistanceToPlane(self, origin, normal)
+    return ____makerStack.values(SdkReturn:check(
         self.native:DistanceToPlane(origin.native, normal.native),
         "Vector3:DistanceToPlane .emmylua/Vector3.d.lua:86 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.Orthogonalize(self, axis)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.Orthogonalize(self, axis)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Orthogonalize(axis.native),
         "Vector3:Orthogonalize .emmylua/Vector3.d.lua:90 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.CrossProduct(self, rhs)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.CrossProduct(self, rhs)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:CrossProduct(rhs.native),
         "Vector3:CrossProduct .emmylua/Vector3.d.lua:94 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.Abs(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.Abs(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Abs(),
         "Vector3:Abs .emmylua/Vector3.d.lua:97 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.Lerp(self, rhs, t)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.Lerp(self, rhs, t)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Lerp(rhs.native, t),
         "Vector3:Lerp .emmylua/Vector3.d.lua:102 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Vector3:Equals .emmylua/Vector3.d.lua:106 #1",
         {kind = "boolean"}
     ))
 end
-function Vector3Instance.prototype.IsNaN(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.IsNaN(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsNaN(),
         "Vector3:IsNaN .emmylua/Vector3.d.lua:109 #1",
         {kind = "boolean"}
     ))
 end
-function Vector3Instance.prototype.Angle(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.Angle(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Angle(rhs.native),
         "Vector3:Angle .emmylua/Vector3.d.lua:113 #1",
         {kind = "number"}
     ))
 end
-function Vector3Instance.prototype.Normalized(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Vector3.prototype.Normalized(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Normalized(),
         "Vector3:Normalized .emmylua/Vector3.d.lua:116 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Vector3Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Vector3.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Vector3:ToString .emmylua/Vector3.d.lua:119 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function Vector3Instance.new(_self, ...)
+function Vector3.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch62 = #args
-        local ____cond62 = ____switch62 == 0
-        if ____cond62 then
+        local ____switch63 = #args
+        local ____cond63 = ____switch63 == 0
+        if ____cond63 then
             do
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3.new(),
                     "Vector3.new .emmylua/Vector3.d.lua:48 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
                 )))
             end
         end
-        ____cond62 = ____cond62 or ____switch62 == 1
-        ---@cast ____cond62 boolean
-        if ____cond62 then
+        ____cond63 = ____cond63 or ____switch63 == 1
+        ---@cast ____cond63 boolean
+        if ____cond63 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, Vector3Instance) then
-                    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Vector3) then
+                    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                         Raw.Vector3.new(v0.native),
                         "Vector3.new .emmylua/Vector3.d.lua:38 #1",
                         {kind = "Vector3", classes = {"Vector3"}}
                     )))
                 end
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3.new(v0.native),
                     "Vector3.new .emmylua/Vector3.d.lua:42 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
                 )))
             end
         end
-        ____cond62 = ____cond62 or ____switch62 == 2
-        ---@cast ____cond62 boolean
-        if ____cond62 then
+        ____cond63 = ____cond63 or ____switch63 == 2
+        ---@cast ____cond63 boolean
+        if ____cond63 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                if __TS__InstanceOf(v0, Vector2Instance) then
-                    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Vector2) then
+                    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                         Raw.Vector3.new(v0.native, v1),
                         "Vector3.new .emmylua/Vector3.d.lua:40 #1",
                         {kind = "Vector3", classes = {"Vector3"}}
                     )))
                 end
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3.new(v0, v1),
                     "Vector3.new .emmylua/Vector3.d.lua:46 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
                 )))
             end
         end
-        ____cond62 = ____cond62 or ____switch62 == 3
-        ---@cast ____cond62 boolean
-        if ____cond62 then
+        ____cond63 = ____cond63 or ____switch63 == 3
+        ---@cast ____cond63 boolean
+        if ____cond63 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3.new(v0, v1, v2),
                     "Vector3.new .emmylua/Vector3.d.lua:44 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
@@ -516,208 +518,65 @@ function Vector3Instance.new(_self, ...)
         end
     until true
 end
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "x",
-    {
-        get = function(self)
-            return self.native.x
-        end,
-        set = function(self, value)
-            self.native.x = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "y",
-    {
-        get = function(self)
-            return self.native.y
-        end,
-        set = function(self, value)
-            self.native.y = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "z",
-    {
-        get = function(self)
-            return self.native.z
-        end,
-        set = function(self, value)
-            self.native.z = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "length",
-    {get = function(self)
-        return self.native.length
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "lengthSquared",
-    {get = function(self)
-        return self.native.lengthSquared
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "normalized",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.normalized))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "abs",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.abs))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "LEFT",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.LEFT))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "RIGHT",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.RIGHT))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "UP",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.UP))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "DOWN",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.DOWN))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "FORWARD",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.FORWARD))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "BACK",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.BACK))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Vector3Instance.prototype,
-    "ONE",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.ONE))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Vector3(_self, ...)
+function Vector3.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch89 = #args
-        local ____cond89 = ____switch89 == 0
-        if ____cond89 then
+        local ____switch71 = #args
+        local ____cond71 = ____switch71 == 0
+        if ____cond71 then
             do
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3(),
                     "Vector3 .emmylua/Vector3.d.lua:11 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
                 )))
             end
         end
-        ____cond89 = ____cond89 or ____switch89 == 1
-        ---@cast ____cond89 boolean
-        if ____cond89 then
+        ____cond71 = ____cond71 or ____switch71 == 1
+        ---@cast ____cond71 boolean
+        if ____cond71 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, Vector3Instance) then
-                    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Vector3) then
+                    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                         Raw.Vector3(v0.native),
                         "Vector3 .emmylua/Vector3.d.lua:6 #1",
                         {kind = "Vector3", classes = {"Vector3"}}
                     )))
                 end
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3(v0.native),
                     "Vector3 .emmylua/Vector3.d.lua:8 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
                 )))
             end
         end
-        ____cond89 = ____cond89 or ____switch89 == 2
-        ---@cast ____cond89 boolean
-        if ____cond89 then
+        ____cond71 = ____cond71 or ____switch71 == 2
+        ---@cast ____cond71 boolean
+        if ____cond71 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                if __TS__InstanceOf(v0, Vector2Instance) then
-                    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Vector2) then
+                    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                         Raw.Vector3(v0.native, v1),
                         "Vector3 .emmylua/Vector3.d.lua:7 #1",
                         {kind = "Vector3", classes = {"Vector3"}}
                     )))
                 end
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3(v0, v1),
                     "Vector3 .emmylua/Vector3.d.lua:10 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
                 )))
             end
         end
-        ____cond89 = ____cond89 or ____switch89 == 3
-        ---@cast ____cond89 boolean
-        if ____cond89 then
+        ____cond71 = ____cond71 or ____switch71 == 3
+        ---@cast ____cond71 boolean
+        if ____cond71 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Vector3:wrap(SdkReturn:check(
                     Raw.Vector3(v0, v1, v2),
                     "Vector3 .emmylua/Vector3.d.lua:9 #1",
                     {kind = "Vector3", classes = {"Vector3"}}
@@ -726,130 +585,16 @@ function ____exports.Vector3(_self, ...)
         end
     until true
 end
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-____exports.Vector4Instance = __TS__Class()
-local Vector4Instance = ____exports.Vector4Instance
-Vector4Instance.name = "Vector4Instance"
-function Vector4Instance.prototype.____constructor(self, value)
-    self.handle = value
-end
 -- TS this -> _self
-function Vector4Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Vector4Instance, value))
-end
-function Vector4Instance.prototype.DotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:DotProduct(rhs.native),
-        "Vector4:DotProduct .emmylua/Vector4.d.lua:38 #1",
-        {kind = "number"}
-    ))
-end
-function Vector4Instance.prototype.AbsDotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:AbsDotProduct(rhs.native),
-        "Vector4:AbsDotProduct .emmylua/Vector4.d.lua:42 #1",
-        {kind = "number"}
-    ))
-end
-function Vector4Instance.prototype.ProjectOntoAxis(self, axis)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:ProjectOntoAxis(axis.native),
-        "Vector4:ProjectOntoAxis .emmylua/Vector4.d.lua:46 #1",
-        {kind = "number"}
-    ))
-end
-function Vector4Instance.prototype.Abs(self)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-        self.native:Abs(),
-        "Vector4:Abs .emmylua/Vector4.d.lua:49 #1",
-        {kind = "Vector4", classes = {"Vector4"}}
+function Vector3.parse(_self, source)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
+        Raw.ToVector3(source),
+        "ToVector3 .emmylua/StringUtils.d.lua:63 #1",
+        {kind = "Vector3", classes = {"Vector3"}}
     )))
-end
-function Vector4Instance.prototype.Lerp(self, rhs, t)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-        self.native:Lerp(rhs.native, t),
-        "Vector4:Lerp .emmylua/Vector4.d.lua:54 #1",
-        {kind = "Vector4", classes = {"Vector4"}}
-    )))
-end
-function Vector4Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:Equals(rhs.native),
-        "Vector4:Equals .emmylua/Vector4.d.lua:58 #1",
-        {kind = "boolean"}
-    ))
-end
-function Vector4Instance.prototype.IsNaN(self)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:IsNaN(),
-        "Vector4:IsNaN .emmylua/Vector4.d.lua:61 #1",
-        {kind = "boolean"}
-    ))
-end
-function Vector4Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:ToString(),
-        "Vector4:ToString .emmylua/Vector4.d.lua:64 #1",
-        {kind = "string"}
-    ))
-end
--- TS this -> _self
-function Vector4Instance.new(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch107 = #args
-        local ____cond107 = ____switch107 == 0
-        if ____cond107 then
-            do
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4.new(),
-                    "Vector4.new .emmylua/Vector4.d.lua:34 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-        ____cond107 = ____cond107 or ____switch107 == 1
-        ---@cast ____cond107 boolean
-        if ____cond107 then
-            do
-                local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4.new(v0.native),
-                    "Vector4.new .emmylua/Vector4.d.lua:28 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-        ____cond107 = ____cond107 or ____switch107 == 2
-        ---@cast ____cond107 boolean
-        if ____cond107 then
-            do
-                local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4.new(v0.native, v1),
-                    "Vector4.new .emmylua/Vector4.d.lua:30 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-        ____cond107 = ____cond107 or ____switch107 == 4
-        ---@cast ____cond107 boolean
-        if ____cond107 then
-            do
-                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4.new(v0, v1, v2, v3),
-                    "Vector4.new .emmylua/Vector4.d.lua:32 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-    until true
 end
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector3.prototype,
     "native",
     {get = function(self)
         return self.handle
@@ -857,7 +602,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector3.prototype,
     "x",
     {
         get = function(self)
@@ -870,7 +615,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector3.prototype,
     "y",
     {
         get = function(self)
@@ -883,7 +628,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector3.prototype,
     "z",
     {
         get = function(self)
@@ -896,7 +641,334 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector3.prototype,
+    "length",
+    {get = function(self)
+        return self.native.length
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "lengthSquared",
+    {get = function(self)
+        return self.native.lengthSquared
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "normalized",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.normalized))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "abs",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.abs))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "LEFT",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.LEFT))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "RIGHT",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.RIGHT))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "UP",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.UP))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "DOWN",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.DOWN))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "FORWARD",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.FORWARD))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "BACK",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.BACK))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector3.prototype,
+    "ONE",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.ONE))
+    end},
+    true
+)
+--- 四分量向量，可表示齐次坐标。
+-- 
+-- @need implementation: impl-sdk-option-boundary
+-- @need implementation: impl-sdk-return-contract
+____exports.Vector4 = __TS__Class()
+local Vector4 = ____exports.Vector4
+Vector4.name = "Vector4"
+function Vector4.prototype.____constructor(self, value)
+    self.handle = value
+end
+-- TS this -> _self
+function Vector4.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Vector4, value))
+end
+function Vector4.prototype.DotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:DotProduct(rhs.native),
+        "Vector4:DotProduct .emmylua/Vector4.d.lua:38 #1",
+        {kind = "number"}
+    ))
+end
+function Vector4.prototype.AbsDotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:AbsDotProduct(rhs.native),
+        "Vector4:AbsDotProduct .emmylua/Vector4.d.lua:42 #1",
+        {kind = "number"}
+    ))
+end
+function Vector4.prototype.ProjectOntoAxis(self, axis)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:ProjectOntoAxis(axis.native),
+        "Vector4:ProjectOntoAxis .emmylua/Vector4.d.lua:46 #1",
+        {kind = "number"}
+    ))
+end
+function Vector4.prototype.Abs(self)
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+        self.native:Abs(),
+        "Vector4:Abs .emmylua/Vector4.d.lua:49 #1",
+        {kind = "Vector4", classes = {"Vector4"}}
+    )))
+end
+function Vector4.prototype.Lerp(self, rhs, t)
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+        self.native:Lerp(rhs.native, t),
+        "Vector4:Lerp .emmylua/Vector4.d.lua:54 #1",
+        {kind = "Vector4", classes = {"Vector4"}}
+    )))
+end
+function Vector4.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:Equals(rhs.native),
+        "Vector4:Equals .emmylua/Vector4.d.lua:58 #1",
+        {kind = "boolean"}
+    ))
+end
+function Vector4.prototype.IsNaN(self)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:IsNaN(),
+        "Vector4:IsNaN .emmylua/Vector4.d.lua:61 #1",
+        {kind = "boolean"}
+    ))
+end
+function Vector4.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:ToString(),
+        "Vector4:ToString .emmylua/Vector4.d.lua:64 #1",
+        {kind = "string"}
+    ))
+end
+-- TS this -> _self
+function Vector4.construct(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch109 = #args
+        local ____cond109 = ____switch109 == 0
+        if ____cond109 then
+            do
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4.new(),
+                    "Vector4.new .emmylua/Vector4.d.lua:34 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+        ____cond109 = ____cond109 or ____switch109 == 1
+        ---@cast ____cond109 boolean
+        if ____cond109 then
+            do
+                local v0 = table.unpack(args, 1, 1)
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4.new(v0.native),
+                    "Vector4.new .emmylua/Vector4.d.lua:28 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+        ____cond109 = ____cond109 or ____switch109 == 2
+        ---@cast ____cond109 boolean
+        if ____cond109 then
+            do
+                local v0, v1 = table.unpack(args, 1, 2)
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4.new(v0.native, v1),
+                    "Vector4.new .emmylua/Vector4.d.lua:30 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+        ____cond109 = ____cond109 or ____switch109 == 4
+        ---@cast ____cond109 boolean
+        if ____cond109 then
+            do
+                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4.new(v0, v1, v2, v3),
+                    "Vector4.new .emmylua/Vector4.d.lua:32 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function Vector4.create(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch115 = #args
+        local ____cond115 = ____switch115 == 0
+        if ____cond115 then
+            do
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4(),
+                    "Vector4 .emmylua/Vector4.d.lua:9 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+        ____cond115 = ____cond115 or ____switch115 == 1
+        ---@cast ____cond115 boolean
+        if ____cond115 then
+            do
+                local v0 = table.unpack(args, 1, 1)
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4(v0.native),
+                    "Vector4 .emmylua/Vector4.d.lua:6 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+        ____cond115 = ____cond115 or ____switch115 == 2
+        ---@cast ____cond115 boolean
+        if ____cond115 then
+            do
+                local v0, v1 = table.unpack(args, 1, 2)
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4(v0.native, v1),
+                    "Vector4 .emmylua/Vector4.d.lua:7 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+        ____cond115 = ____cond115 or ____switch115 == 4
+        ---@cast ____cond115 boolean
+        if ____cond115 then
+            do
+                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
+                return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+                    Raw.Vector4(v0, v1, v2, v3),
+                    "Vector4 .emmylua/Vector4.d.lua:8 #1",
+                    {kind = "Vector4", classes = {"Vector4"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function Vector4.parse(_self, source, ...)
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
+        Raw.ToVector4(source, ...),
+        "ToVector4 .emmylua/StringUtils.d.lua:68 #1",
+        {kind = "Vector4", classes = {"Vector4"}}
+    )))
+end
+__TS__SetDescriptor(
+    Vector4.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Vector4.prototype,
+    "x",
+    {
+        get = function(self)
+            return self.native.x
+        end,
+        set = function(self, value)
+            self.native.x = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Vector4.prototype,
+    "y",
+    {
+        get = function(self)
+            return self.native.y
+        end,
+        set = function(self, value)
+            self.native.y = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Vector4.prototype,
+    "z",
+    {
+        get = function(self)
+            return self.native.z
+        end,
+        set = function(self, value)
+            self.native.z = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Vector4.prototype,
     "w",
     {
         get = function(self)
@@ -909,149 +981,97 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector4.prototype,
     "abs",
     {get = function(self)
-        return ____makerStack.values(Vector4Instance:wrap(self.native.abs))
+        return ____makerStack.values(Vector4:wrap(self.native.abs))
     end},
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector4.prototype,
     "ZERO",
     {get = function(self)
-        return ____makerStack.values(Vector4Instance:wrap(self.native.ZERO))
+        return ____makerStack.values(Vector4:wrap(self.native.ZERO))
     end},
     true
 )
 __TS__SetDescriptor(
-    Vector4Instance.prototype,
+    Vector4.prototype,
     "ONE",
     {get = function(self)
-        return ____makerStack.values(Vector4Instance:wrap(self.native.ONE))
+        return ____makerStack.values(Vector4:wrap(self.native.ONE))
     end},
     true
 )
--- TS this -> _self
-function ____exports.Vector4(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch125 = #args
-        local ____cond125 = ____switch125 == 0
-        if ____cond125 then
-            do
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4(),
-                    "Vector4 .emmylua/Vector4.d.lua:9 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-        ____cond125 = ____cond125 or ____switch125 == 1
-        ---@cast ____cond125 boolean
-        if ____cond125 then
-            do
-                local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4(v0.native),
-                    "Vector4 .emmylua/Vector4.d.lua:6 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-        ____cond125 = ____cond125 or ____switch125 == 2
-        ---@cast ____cond125 boolean
-        if ____cond125 then
-            do
-                local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4(v0.native, v1),
-                    "Vector4 .emmylua/Vector4.d.lua:7 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-        ____cond125 = ____cond125 or ____switch125 == 4
-        ---@cast ____cond125 boolean
-        if ____cond125 then
-            do
-                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-                    Raw.Vector4(v0, v1, v2, v3),
-                    "Vector4 .emmylua/Vector4.d.lua:8 #1",
-                    {kind = "Vector4", classes = {"Vector4"}}
-                )))
-            end
-        end
-    until true
-end
----
+--- 二维整数向量，常用于像素坐标或尺寸。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.IntVector2Instance = __TS__Class()
-local IntVector2Instance = ____exports.IntVector2Instance
-IntVector2Instance.name = "IntVector2Instance"
-function IntVector2Instance.prototype.____constructor(self, value)
+____exports.IntVector2 = __TS__Class()
+local IntVector2 = ____exports.IntVector2
+IntVector2.name = "IntVector2"
+function IntVector2.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function IntVector2Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(IntVector2Instance, value))
+function IntVector2.wrap(_self, value)
+    return ____makerStack.values(__TS__New(IntVector2, value))
 end
-function IntVector2Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function IntVector2.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "IntVector2:ToString .emmylua/Vector2.d.lua:112 #1",
         {kind = "string"}
     ))
 end
-function IntVector2Instance.prototype.ToHash(self)
-    return ____makerStack.values(checkSdkReturn(
+function IntVector2.prototype.ToHash(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToHash(),
         "IntVector2:ToHash .emmylua/Vector2.d.lua:115 #1",
         {kind = "integer"}
     ))
 end
-function IntVector2Instance.prototype.Length(self)
-    return ____makerStack.values(checkSdkReturn(
+function IntVector2.prototype.Length(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Length(),
         "IntVector2:Length .emmylua/Vector2.d.lua:118 #1",
         {kind = "number"}
     ))
 end
 -- TS this -> _self
-function IntVector2Instance.new(_self, ...)
+function IntVector2.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch136 = #args
-        local ____cond136 = ____switch136 == 0
-        if ____cond136 then
+        local ____switch139 = #args
+        local ____cond139 = ____switch139 == 0
+        if ____cond139 then
             do
-                return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
                     Raw.IntVector2.new(),
                     "IntVector2.new .emmylua/Vector2.d.lua:109 #1",
                     {kind = "IntVector2", classes = {"IntVector2"}}
                 )))
             end
         end
-        ____cond136 = ____cond136 or ____switch136 == 1
-        ---@cast ____cond136 boolean
-        if ____cond136 then
+        ____cond139 = ____cond139 or ____switch139 == 1
+        ---@cast ____cond139 boolean
+        if ____cond139 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
                     Raw.IntVector2.new(v0.native),
                     "IntVector2.new .emmylua/Vector2.d.lua:107 #1",
                     {kind = "IntVector2", classes = {"IntVector2"}}
                 )))
             end
         end
-        ____cond136 = ____cond136 or ____switch136 == 2
-        ---@cast ____cond136 boolean
-        if ____cond136 then
+        ____cond139 = ____cond139 or ____switch139 == 2
+        ---@cast ____cond139 boolean
+        if ____cond139 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
                     Raw.IntVector2.new(v0, v1),
                     "IntVector2.new .emmylua/Vector2.d.lua:105 #1",
                     {kind = "IntVector2", classes = {"IntVector2"}}
@@ -1060,121 +1080,39 @@ function IntVector2Instance.new(_self, ...)
         end
     until true
 end
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "x",
-    {
-        get = function(self)
-            return self.native.x
-        end,
-        set = function(self, value)
-            self.native.x = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "y",
-    {
-        get = function(self)
-            return self.native.y
-        end,
-        set = function(self, value)
-            self.native.y = value
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "LEFT",
-    {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.LEFT))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "RIGHT",
-    {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.RIGHT))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "UP",
-    {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.UP))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "DOWN",
-    {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.DOWN))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    IntVector2Instance.prototype,
-    "ONE",
-    {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.ONE))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.IntVector2(_self, ...)
+function IntVector2.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch152 = #args
-        local ____cond152 = ____switch152 == 0
-        if ____cond152 then
+        local ____switch144 = #args
+        local ____cond144 = ____switch144 == 0
+        if ____cond144 then
             do
-                return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
                     Raw.IntVector2(),
                     "IntVector2 .emmylua/Vector2.d.lua:86 #1",
                     {kind = "IntVector2", classes = {"IntVector2"}}
                 )))
             end
         end
-        ____cond152 = ____cond152 or ____switch152 == 1
-        ---@cast ____cond152 boolean
-        if ____cond152 then
+        ____cond144 = ____cond144 or ____switch144 == 1
+        ---@cast ____cond144 boolean
+        if ____cond144 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
                     Raw.IntVector2(v0.native),
                     "IntVector2 .emmylua/Vector2.d.lua:85 #1",
                     {kind = "IntVector2", classes = {"IntVector2"}}
                 )))
             end
         end
-        ____cond152 = ____cond152 or ____switch152 == 2
-        ---@cast ____cond152 boolean
-        if ____cond152 then
+        ____cond144 = ____cond144 or ____switch144 == 2
+        ---@cast ____cond144 boolean
+        if ____cond144 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
                     Raw.IntVector2(v0, v1),
                     "IntVector2 .emmylua/Vector2.d.lua:84 #1",
                     {kind = "IntVector2", classes = {"IntVector2"}}
@@ -1183,83 +1121,16 @@ function ____exports.IntVector2(_self, ...)
         end
     until true
 end
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-____exports.IntVector3Instance = __TS__Class()
-local IntVector3Instance = ____exports.IntVector3Instance
-IntVector3Instance.name = "IntVector3Instance"
-function IntVector3Instance.prototype.____constructor(self, value)
-    self.handle = value
-end
 -- TS this -> _self
-function IntVector3Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(IntVector3Instance, value))
-end
-function IntVector3Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:ToString(),
-        "IntVector3:ToString .emmylua/Vector3.d.lua:155 #1",
-        {kind = "string"}
-    ))
-end
-function IntVector3Instance.prototype.ToHash(self)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:ToHash(),
-        "IntVector3:ToHash .emmylua/Vector3.d.lua:158 #1",
-        {kind = "integer"}
-    ))
-end
-function IntVector3Instance.prototype.Length(self)
-    return ____makerStack.values(checkSdkReturn(
-        self.native:Length(),
-        "IntVector3:Length .emmylua/Vector3.d.lua:161 #1",
-        {kind = "number"}
-    ))
-end
--- TS this -> _self
-function IntVector3Instance.new(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch162 = #args
-        local ____cond162 = ____switch162 == 0
-        if ____cond162 then
-            do
-                return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-                    Raw.IntVector3.new(),
-                    "IntVector3.new .emmylua/Vector3.d.lua:152 #1",
-                    {kind = "IntVector3", classes = {"IntVector3"}}
-                )))
-            end
-        end
-        ____cond162 = ____cond162 or ____switch162 == 1
-        ---@cast ____cond162 boolean
-        if ____cond162 then
-            do
-                local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-                    Raw.IntVector3.new(v0.native),
-                    "IntVector3.new .emmylua/Vector3.d.lua:150 #1",
-                    {kind = "IntVector3", classes = {"IntVector3"}}
-                )))
-            end
-        end
-        ____cond162 = ____cond162 or ____switch162 == 3
-        ---@cast ____cond162 boolean
-        if ____cond162 then
-            do
-                local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-                    Raw.IntVector3.new(v0, v1, v2),
-                    "IntVector3.new .emmylua/Vector3.d.lua:148 #1",
-                    {kind = "IntVector3", classes = {"IntVector3"}}
-                )))
-            end
-        end
-    until true
+function IntVector2.parse(_self, source)
+    return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
+        Raw.ToIntVector2(source),
+        "ToIntVector2 .emmylua/StringUtils.d.lua:43 #1",
+        {kind = "IntVector2", classes = {"IntVector2"}}
+    )))
 end
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector2.prototype,
     "native",
     {get = function(self)
         return self.handle
@@ -1267,7 +1138,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector2.prototype,
     "x",
     {
         get = function(self)
@@ -1280,7 +1151,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector2.prototype,
     "y",
     {
         get = function(self)
@@ -1293,7 +1164,214 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector2.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(IntVector2:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    IntVector2.prototype,
+    "LEFT",
+    {get = function(self)
+        return ____makerStack.values(IntVector2:wrap(self.native.LEFT))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    IntVector2.prototype,
+    "RIGHT",
+    {get = function(self)
+        return ____makerStack.values(IntVector2:wrap(self.native.RIGHT))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    IntVector2.prototype,
+    "UP",
+    {get = function(self)
+        return ____makerStack.values(IntVector2:wrap(self.native.UP))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    IntVector2.prototype,
+    "DOWN",
+    {get = function(self)
+        return ____makerStack.values(IntVector2:wrap(self.native.DOWN))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    IntVector2.prototype,
+    "ONE",
+    {get = function(self)
+        return ____makerStack.values(IntVector2:wrap(self.native.ONE))
+    end},
+    true
+)
+--- 三维整数向量，常用于网格坐标。
+-- 
+-- @need implementation: impl-sdk-option-boundary
+-- @need implementation: impl-sdk-return-contract
+____exports.IntVector3 = __TS__Class()
+local IntVector3 = ____exports.IntVector3
+IntVector3.name = "IntVector3"
+function IntVector3.prototype.____constructor(self, value)
+    self.handle = value
+end
+-- TS this -> _self
+function IntVector3.wrap(_self, value)
+    return ____makerStack.values(__TS__New(IntVector3, value))
+end
+function IntVector3.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:ToString(),
+        "IntVector3:ToString .emmylua/Vector3.d.lua:155 #1",
+        {kind = "string"}
+    ))
+end
+function IntVector3.prototype.ToHash(self)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:ToHash(),
+        "IntVector3:ToHash .emmylua/Vector3.d.lua:158 #1",
+        {kind = "integer"}
+    ))
+end
+function IntVector3.prototype.Length(self)
+    return ____makerStack.values(SdkReturn:check(
+        self.native:Length(),
+        "IntVector3:Length .emmylua/Vector3.d.lua:161 #1",
+        {kind = "number"}
+    ))
+end
+-- TS this -> _self
+function IntVector3.construct(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch166 = #args
+        local ____cond166 = ____switch166 == 0
+        if ____cond166 then
+            do
+                return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+                    Raw.IntVector3.new(),
+                    "IntVector3.new .emmylua/Vector3.d.lua:152 #1",
+                    {kind = "IntVector3", classes = {"IntVector3"}}
+                )))
+            end
+        end
+        ____cond166 = ____cond166 or ____switch166 == 1
+        ---@cast ____cond166 boolean
+        if ____cond166 then
+            do
+                local v0 = table.unpack(args, 1, 1)
+                return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+                    Raw.IntVector3.new(v0.native),
+                    "IntVector3.new .emmylua/Vector3.d.lua:150 #1",
+                    {kind = "IntVector3", classes = {"IntVector3"}}
+                )))
+            end
+        end
+        ____cond166 = ____cond166 or ____switch166 == 3
+        ---@cast ____cond166 boolean
+        if ____cond166 then
+            do
+                local v0, v1, v2 = table.unpack(args, 1, 3)
+                return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+                    Raw.IntVector3.new(v0, v1, v2),
+                    "IntVector3.new .emmylua/Vector3.d.lua:148 #1",
+                    {kind = "IntVector3", classes = {"IntVector3"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function IntVector3.create(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch171 = #args
+        local ____cond171 = ____switch171 == 0
+        if ____cond171 then
+            do
+                return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+                    Raw.IntVector3(),
+                    "IntVector3 .emmylua/Vector3.d.lua:126 #1",
+                    {kind = "IntVector3", classes = {"IntVector3"}}
+                )))
+            end
+        end
+        ____cond171 = ____cond171 or ____switch171 == 1
+        ---@cast ____cond171 boolean
+        if ____cond171 then
+            do
+                local v0 = table.unpack(args, 1, 1)
+                return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+                    Raw.IntVector3(v0.native),
+                    "IntVector3 .emmylua/Vector3.d.lua:125 #1",
+                    {kind = "IntVector3", classes = {"IntVector3"}}
+                )))
+            end
+        end
+        ____cond171 = ____cond171 or ____switch171 == 3
+        ---@cast ____cond171 boolean
+        if ____cond171 then
+            do
+                local v0, v1, v2 = table.unpack(args, 1, 3)
+                return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+                    Raw.IntVector3(v0, v1, v2),
+                    "IntVector3 .emmylua/Vector3.d.lua:124 #1",
+                    {kind = "IntVector3", classes = {"IntVector3"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function IntVector3.parse(_self, source)
+    return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
+        Raw.ToIntVector3(source),
+        "ToIntVector3 .emmylua/StringUtils.d.lua:47 #1",
+        {kind = "IntVector3", classes = {"IntVector3"}}
+    )))
+end
+__TS__SetDescriptor(
+    IntVector3.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    IntVector3.prototype,
+    "x",
+    {
+        get = function(self)
+            return self.native.x
+        end,
+        set = function(self, value)
+            self.native.x = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    IntVector3.prototype,
+    "y",
+    {
+        get = function(self)
+            return self.native.y
+        end,
+        set = function(self, value)
+            self.native.y = value
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    IntVector3.prototype,
     "z",
     {
         get = function(self)
@@ -1306,347 +1384,307 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "ZERO",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.ZERO))
+        return ____makerStack.values(IntVector3:wrap(self.native.ZERO))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "LEFT",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.LEFT))
+        return ____makerStack.values(IntVector3:wrap(self.native.LEFT))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "RIGHT",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.RIGHT))
+        return ____makerStack.values(IntVector3:wrap(self.native.RIGHT))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "UP",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.UP))
+        return ____makerStack.values(IntVector3:wrap(self.native.UP))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "DOWN",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.DOWN))
+        return ____makerStack.values(IntVector3:wrap(self.native.DOWN))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "FORWARD",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.FORWARD))
+        return ____makerStack.values(IntVector3:wrap(self.native.FORWARD))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "BACK",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.BACK))
+        return ____makerStack.values(IntVector3:wrap(self.native.BACK))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntVector3Instance.prototype,
+    IntVector3.prototype,
     "ONE",
     {get = function(self)
-        return ____makerStack.values(IntVector3Instance:wrap(self.native.ONE))
+        return ____makerStack.values(IntVector3:wrap(self.native.ONE))
     end},
     true
 )
--- TS this -> _self
-function ____exports.IntVector3(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch182 = #args
-        local ____cond182 = ____switch182 == 0
-        if ____cond182 then
-            do
-                return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-                    Raw.IntVector3(),
-                    "IntVector3 .emmylua/Vector3.d.lua:126 #1",
-                    {kind = "IntVector3", classes = {"IntVector3"}}
-                )))
-            end
-        end
-        ____cond182 = ____cond182 or ____switch182 == 1
-        ---@cast ____cond182 boolean
-        if ____cond182 then
-            do
-                local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-                    Raw.IntVector3(v0.native),
-                    "IntVector3 .emmylua/Vector3.d.lua:125 #1",
-                    {kind = "IntVector3", classes = {"IntVector3"}}
-                )))
-            end
-        end
-        ____cond182 = ____cond182 or ____switch182 == 3
-        ---@cast ____cond182 boolean
-        if ____cond182 then
-            do
-                local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-                    Raw.IntVector3(v0, v1, v2),
-                    "IntVector3 .emmylua/Vector3.d.lua:124 #1",
-                    {kind = "IntVector3", classes = {"IntVector3"}}
-                )))
-            end
-        end
-    until true
-end
----
+--- 包含红、绿、蓝和透明度分量的颜色。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.ColorInstance = __TS__Class()
-local ColorInstance = ____exports.ColorInstance
-ColorInstance.name = "ColorInstance"
-function ColorInstance.prototype.____constructor(self, value)
+____exports.Color = __TS__Class()
+local Color = ____exports.Color
+Color.name = "Color"
+function Color.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function ColorInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(ColorInstance, value))
+function Color.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Color, value))
 end
-function ColorInstance.prototype.ToUInt(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.ToUInt(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToUInt(),
         "Color:ToUInt .emmylua/Color.d.lua:56 #1",
         {kind = "integer"}
     ))
 end
-function ColorInstance.prototype.ToHSL(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Color.prototype.ToHSL(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:ToHSL(),
         "Color:ToHSL .emmylua/Color.d.lua:59 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function ColorInstance.prototype.ToHSV(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Color.prototype.ToHSV(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:ToHSV(),
         "Color:ToHSV .emmylua/Color.d.lua:62 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function ColorInstance.prototype.FromUInt(self, color)
+function Color.prototype.FromUInt(self, color)
     local result = self.native:FromUInt(color)
-    checkSdkReturn(result, "Color:FromUInt .emmylua/Color.d.lua:66 #1", {kind = "nil"})
+    SdkReturn:check(result, "Color:FromUInt .emmylua/Color.d.lua:66 #1", {kind = "nil"})
 end
-function ColorInstance.prototype.FromHSL(self, h, s, l, a)
+function Color.prototype.FromHSL(self, h, s, l, a)
     local result = self.native:FromHSL(h, s, l, a)
-    checkSdkReturn(result, "Color:FromHSL .emmylua/Color.d.lua:73 #1", {kind = "nil"})
+    SdkReturn:check(result, "Color:FromHSL .emmylua/Color.d.lua:73 #1", {kind = "nil"})
 end
-function ColorInstance.prototype.FromHSV(self, h, s, v, a)
+function Color.prototype.FromHSV(self, h, s, v, a)
     local result = self.native:FromHSV(h, s, v, a)
-    checkSdkReturn(result, "Color:FromHSV .emmylua/Color.d.lua:80 #1", {kind = "nil"})
+    SdkReturn:check(result, "Color:FromHSV .emmylua/Color.d.lua:80 #1", {kind = "nil"})
 end
-function ColorInstance.prototype.ToVector3(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Color.prototype.ToVector3(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:ToVector3(),
         "Color:ToVector3 .emmylua/Color.d.lua:83 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function ColorInstance.prototype.ToVector4(self)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+function Color.prototype.ToVector4(self)
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         self.native:ToVector4(),
         "Color:ToVector4 .emmylua/Color.d.lua:86 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
-function ColorInstance.prototype.SumRGB(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.SumRGB(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:SumRGB(),
         "Color:SumRGB .emmylua/Color.d.lua:89 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Average(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Average(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Average(),
         "Color:Average .emmylua/Color.d.lua:92 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Luma(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Luma(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Luma(),
         "Color:Luma .emmylua/Color.d.lua:95 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Chroma(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Chroma(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Chroma(),
         "Color:Chroma .emmylua/Color.d.lua:98 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Hue(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Hue(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Hue(),
         "Color:Hue .emmylua/Color.d.lua:101 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.SaturationHSL(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.SaturationHSL(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:SaturationHSL(),
         "Color:SaturationHSL .emmylua/Color.d.lua:104 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.SaturationHSV(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.SaturationHSV(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:SaturationHSV(),
         "Color:SaturationHSV .emmylua/Color.d.lua:107 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Value(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Value(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Value(),
         "Color:Value .emmylua/Color.d.lua:110 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Lightness(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Lightness(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Lightness(),
         "Color:Lightness .emmylua/Color.d.lua:113 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.MaxRGB(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.MaxRGB(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:MaxRGB(),
         "Color:MaxRGB .emmylua/Color.d.lua:116 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.MinRGB(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.MinRGB(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:MinRGB(),
         "Color:MinRGB .emmylua/Color.d.lua:119 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Range(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Range(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Range(),
         "Color:Range .emmylua/Color.d.lua:122 #1",
         {kind = "number"}
     ))
 end
-function ColorInstance.prototype.Clip(self, ...)
+function Color.prototype.Clip(self, ...)
     local result = self.native:Clip(...)
-    checkSdkReturn(result, "Color:Clip .emmylua/Color.d.lua:126 #1", {kind = "nil"})
+    SdkReturn:check(result, "Color:Clip .emmylua/Color.d.lua:126 #1", {kind = "nil"})
 end
-function ColorInstance.prototype.Invert(self, ...)
+function Color.prototype.Invert(self, ...)
     local result = self.native:Invert(...)
-    checkSdkReturn(result, "Color:Invert .emmylua/Color.d.lua:130 #1", {kind = "nil"})
+    SdkReturn:check(result, "Color:Invert .emmylua/Color.d.lua:130 #1", {kind = "nil"})
 end
-function ColorInstance.prototype.Lerp(self, rhs, t)
-    return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+function Color.prototype.Lerp(self, rhs, t)
+    return ____makerStack.values(Color:wrap(SdkReturn:check(
         self.native:Lerp(rhs.native, t),
         "Color:Lerp .emmylua/Color.d.lua:135 #1",
         {kind = "Color", classes = {"Color"}}
     )))
 end
-function ColorInstance.prototype.Abs(self)
-    return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+function Color.prototype.Abs(self)
+    return ____makerStack.values(Color:wrap(SdkReturn:check(
         self.native:Abs(),
         "Color:Abs .emmylua/Color.d.lua:138 #1",
         {kind = "Color", classes = {"Color"}}
     )))
 end
-function ColorInstance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Color:Equals .emmylua/Color.d.lua:142 #1",
         {kind = "boolean"}
     ))
 end
-function ColorInstance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Color.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Color:ToString .emmylua/Color.d.lua:145 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function ColorInstance.new(_self, ...)
+function Color.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch215 = #args
-        local ____cond215 = ____switch215 == 0
-        if ____cond215 then
+        local ____switch220 = #args
+        local ____cond220 = ____switch220 == 0
+        if ____cond220 then
             do
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
                     Raw.Color.new(),
                     "Color.new .emmylua/Color.d.lua:53 #1",
                     {kind = "Color", classes = {"Color"}}
                 )))
             end
         end
-        ____cond215 = ____cond215 or ____switch215 == 1
-        ---@cast ____cond215 boolean
-        if ____cond215 then
+        ____cond220 = ____cond220 or ____switch220 == 1
+        ---@cast ____cond220 boolean
+        if ____cond220 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
                     Raw.Color.new(v0.native),
                     "Color.new .emmylua/Color.d.lua:45 #1",
                     {kind = "Color", classes = {"Color"}}
                 )))
             end
         end
-        ____cond215 = ____cond215 or ____switch215 == 2
-        ---@cast ____cond215 boolean
-        if ____cond215 then
+        ____cond220 = ____cond220 or ____switch220 == 2
+        ---@cast ____cond220 boolean
+        if ____cond220 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
                     Raw.Color.new(v0.native, v1),
                     "Color.new .emmylua/Color.d.lua:47 #1",
                     {kind = "Color", classes = {"Color"}}
                 )))
             end
         end
-        ____cond215 = ____cond215 or ____switch215 == 3
-        ---@cast ____cond215 boolean
-        if ____cond215 then
+        ____cond220 = ____cond220 or ____switch220 == 3
+        ---@cast ____cond220 boolean
+        if ____cond220 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
                     Raw.Color.new(v0, v1, v2),
                     "Color.new .emmylua/Color.d.lua:49 #1",
                     {kind = "Color", classes = {"Color"}}
                 )))
             end
         end
-        ____cond215 = ____cond215 or ____switch215 == 4
-        ---@cast ____cond215 boolean
-        if ____cond215 then
+        ____cond220 = ____cond220 or ____switch220 == 4
+        ---@cast ____cond220 boolean
+        if ____cond220 then
             do
                 local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
                     Raw.Color.new(v0, v1, v2, v3),
                     "Color.new .emmylua/Color.d.lua:51 #1",
                     {kind = "Color", classes = {"Color"}}
@@ -1655,8 +1693,81 @@ function ColorInstance.new(_self, ...)
         end
     until true
 end
+-- TS this -> _self
+function Color.create(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch227 = #args
+        local ____cond227 = ____switch227 == 0
+        if ____cond227 then
+            do
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
+                    Raw.Color(),
+                    "Color .emmylua/Color.d.lua:10 #1",
+                    {kind = "Color", classes = {"Color"}}
+                )))
+            end
+        end
+        ____cond227 = ____cond227 or ____switch227 == 1
+        ---@cast ____cond227 boolean
+        if ____cond227 then
+            do
+                local v0 = table.unpack(args, 1, 1)
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
+                    Raw.Color(v0.native),
+                    "Color .emmylua/Color.d.lua:6 #1",
+                    {kind = "Color", classes = {"Color"}}
+                )))
+            end
+        end
+        ____cond227 = ____cond227 or ____switch227 == 2
+        ---@cast ____cond227 boolean
+        if ____cond227 then
+            do
+                local v0, v1 = table.unpack(args, 1, 2)
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
+                    Raw.Color(v0.native, v1),
+                    "Color .emmylua/Color.d.lua:7 #1",
+                    {kind = "Color", classes = {"Color"}}
+                )))
+            end
+        end
+        ____cond227 = ____cond227 or ____switch227 == 3
+        ---@cast ____cond227 boolean
+        if ____cond227 then
+            do
+                local v0, v1, v2 = table.unpack(args, 1, 3)
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
+                    Raw.Color(v0, v1, v2),
+                    "Color .emmylua/Color.d.lua:8 #1",
+                    {kind = "Color", classes = {"Color"}}
+                )))
+            end
+        end
+        ____cond227 = ____cond227 or ____switch227 == 4
+        ---@cast ____cond227 boolean
+        if ____cond227 then
+            do
+                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
+                return ____makerStack.values(Color:wrap(SdkReturn:check(
+                    Raw.Color(v0, v1, v2, v3),
+                    "Color .emmylua/Color.d.lua:9 #1",
+                    {kind = "Color", classes = {"Color"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function Color.parse(_self, source)
+    return ____makerStack.values(Color:wrap(SdkReturn:check(
+        Raw.ToColor(source),
+        "ToColor .emmylua/StringUtils.d.lua:35 #1",
+        {kind = "Color", classes = {"Color"}}
+    )))
+end
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "native",
     {get = function(self)
         return self.handle
@@ -1664,7 +1775,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "r",
     {
         get = function(self)
@@ -1677,7 +1788,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "g",
     {
         get = function(self)
@@ -1690,7 +1801,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "b",
     {
         get = function(self)
@@ -1703,7 +1814,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "a",
     {
         get = function(self)
@@ -1716,7 +1827,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "sumRGB",
     {get = function(self)
         return self.native.sumRGB
@@ -1724,7 +1835,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "average",
     {get = function(self)
         return self.native.average
@@ -1732,7 +1843,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "luma",
     {get = function(self)
         return self.native.luma
@@ -1740,7 +1851,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "chroma",
     {get = function(self)
         return self.native.chroma
@@ -1748,7 +1859,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "hue",
     {get = function(self)
         return self.native.hue
@@ -1756,7 +1867,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "saturationHSL",
     {get = function(self)
         return self.native.saturationHSL
@@ -1764,7 +1875,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "saturationHSV",
     {get = function(self)
         return self.native.saturationHSV
@@ -1772,7 +1883,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "value",
     {get = function(self)
         return self.native.value
@@ -1780,7 +1891,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "lightness",
     {get = function(self)
         return self.native.lightness
@@ -1788,7 +1899,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "maxRGB",
     {get = function(self)
         return self.native.maxRGB
@@ -1796,7 +1907,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "minRGB",
     {get = function(self)
         return self.native.minRGB
@@ -1804,7 +1915,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "range",
     {get = function(self)
         return self.native.range
@@ -1812,377 +1923,313 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "abs",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.abs))
+        return ____makerStack.values(Color:wrap(self.native.abs))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "WHITE",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.WHITE))
+        return ____makerStack.values(Color:wrap(self.native.WHITE))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "GRAY",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.GRAY))
+        return ____makerStack.values(Color:wrap(self.native.GRAY))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "BLACK",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.BLACK))
+        return ____makerStack.values(Color:wrap(self.native.BLACK))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "RED",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.RED))
+        return ____makerStack.values(Color:wrap(self.native.RED))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "GREEN",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.GREEN))
+        return ____makerStack.values(Color:wrap(self.native.GREEN))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "BLUE",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.BLUE))
+        return ____makerStack.values(Color:wrap(self.native.BLUE))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "CYAN",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.CYAN))
+        return ____makerStack.values(Color:wrap(self.native.CYAN))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "MAGENTA",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.MAGENTA))
+        return ____makerStack.values(Color:wrap(self.native.MAGENTA))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "YELLOW",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.YELLOW))
+        return ____makerStack.values(Color:wrap(self.native.YELLOW))
     end},
     true
 )
 __TS__SetDescriptor(
-    ColorInstance.prototype,
+    Color.prototype,
     "TRANSPARENT_BLACK",
     {get = function(self)
-        return ____makerStack.values(ColorInstance:wrap(self.native.TRANSPARENT_BLACK))
+        return ____makerStack.values(Color:wrap(self.native.TRANSPARENT_BLACK))
     end},
     true
 )
--- TS this -> _self
-function ____exports.Color(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch254 = #args
-        local ____cond254 = ____switch254 == 0
-        if ____cond254 then
-            do
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
-                    Raw.Color(),
-                    "Color .emmylua/Color.d.lua:10 #1",
-                    {kind = "Color", classes = {"Color"}}
-                )))
-            end
-        end
-        ____cond254 = ____cond254 or ____switch254 == 1
-        ---@cast ____cond254 boolean
-        if ____cond254 then
-            do
-                local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
-                    Raw.Color(v0.native),
-                    "Color .emmylua/Color.d.lua:6 #1",
-                    {kind = "Color", classes = {"Color"}}
-                )))
-            end
-        end
-        ____cond254 = ____cond254 or ____switch254 == 2
-        ---@cast ____cond254 boolean
-        if ____cond254 then
-            do
-                local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
-                    Raw.Color(v0.native, v1),
-                    "Color .emmylua/Color.d.lua:7 #1",
-                    {kind = "Color", classes = {"Color"}}
-                )))
-            end
-        end
-        ____cond254 = ____cond254 or ____switch254 == 3
-        ---@cast ____cond254 boolean
-        if ____cond254 then
-            do
-                local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
-                    Raw.Color(v0, v1, v2),
-                    "Color .emmylua/Color.d.lua:8 #1",
-                    {kind = "Color", classes = {"Color"}}
-                )))
-            end
-        end
-        ____cond254 = ____cond254 or ____switch254 == 4
-        ---@cast ____cond254 boolean
-        if ____cond254 then
-            do
-                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
-                    Raw.Color(v0, v1, v2, v3),
-                    "Color .emmylua/Color.d.lua:9 #1",
-                    {kind = "Color", classes = {"Color"}}
-                )))
-            end
-        end
-    until true
-end
----
+--- 表示三维旋转的四元数。欧拉角以度为单位。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.QuaternionInstance = __TS__Class()
-local QuaternionInstance = ____exports.QuaternionInstance
-QuaternionInstance.name = "QuaternionInstance"
-function QuaternionInstance.prototype.____constructor(self, value)
+____exports.Quaternion = __TS__Class()
+local Quaternion = ____exports.Quaternion
+Quaternion.name = "Quaternion"
+function Quaternion.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function QuaternionInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(QuaternionInstance, value))
+function Quaternion.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Quaternion, value))
 end
-function QuaternionInstance.prototype.FromAngleAxis(self, angle, axis)
+function Quaternion.prototype.FromAngleAxis(self, angle, axis)
     local result = self.native:FromAngleAxis(angle, axis.native)
-    checkSdkReturn(result, "Quaternion:FromAngleAxis .emmylua/Quaternion.d.lua:60 #1", {kind = "nil"})
+    SdkReturn:check(result, "Quaternion:FromAngleAxis .emmylua/Quaternion.d.lua:60 #1", {kind = "nil"})
 end
-function QuaternionInstance.prototype.FromEulerAngles(self, x, y, z)
+function Quaternion.prototype.FromEulerAngles(self, x, y, z)
     local result = self.native:FromEulerAngles(x, y, z)
-    checkSdkReturn(result, "Quaternion:FromEulerAngles .emmylua/Quaternion.d.lua:66 #1", {kind = "nil"})
+    SdkReturn:check(result, "Quaternion:FromEulerAngles .emmylua/Quaternion.d.lua:66 #1", {kind = "nil"})
 end
-function QuaternionInstance.prototype.FromRotationTo(self, start, end_)
+function Quaternion.prototype.FromRotationTo(self, start, end_)
     local result = self.native:FromRotationTo(start.native, end_.native)
-    checkSdkReturn(result, "Quaternion:FromRotationTo .emmylua/Quaternion.d.lua:71 #1", {kind = "nil"})
+    SdkReturn:check(result, "Quaternion:FromRotationTo .emmylua/Quaternion.d.lua:71 #1", {kind = "nil"})
 end
-function QuaternionInstance.prototype.FromAxes(self, xAxis, yAxis, zAxis)
+function Quaternion.prototype.FromAxes(self, xAxis, yAxis, zAxis)
     local result = self.native:FromAxes(xAxis.native, yAxis.native, zAxis.native)
-    checkSdkReturn(result, "Quaternion:FromAxes .emmylua/Quaternion.d.lua:77 #1", {kind = "nil"})
+    SdkReturn:check(result, "Quaternion:FromAxes .emmylua/Quaternion.d.lua:77 #1", {kind = "nil"})
 end
-function QuaternionInstance.prototype.FromRotationMatrix(self, matrix)
+function Quaternion.prototype.FromRotationMatrix(self, matrix)
     local result = self.native:FromRotationMatrix(matrix.native)
-    checkSdkReturn(result, "Quaternion:FromRotationMatrix .emmylua/Quaternion.d.lua:81 #1", {kind = "nil"})
+    SdkReturn:check(result, "Quaternion:FromRotationMatrix .emmylua/Quaternion.d.lua:81 #1", {kind = "nil"})
 end
-function QuaternionInstance.prototype.Normalize(self)
+function Quaternion.prototype.Normalize(self)
     local result = self.native:Normalize()
-    checkSdkReturn(result, "Quaternion:Normalize .emmylua/Quaternion.d.lua:89 #1", {kind = "nil"})
+    SdkReturn:check(result, "Quaternion:Normalize .emmylua/Quaternion.d.lua:89 #1", {kind = "nil"})
 end
-function QuaternionInstance.prototype.Normalized(self)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Quaternion.prototype.Normalized(self)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Normalized(),
         "Quaternion:Normalized .emmylua/Quaternion.d.lua:92 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function QuaternionInstance.prototype.Inverse(self)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Quaternion.prototype.Inverse(self)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Inverse(),
         "Quaternion:Inverse .emmylua/Quaternion.d.lua:95 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function QuaternionInstance.prototype.LengthSquared(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.LengthSquared(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:LengthSquared(),
         "Quaternion:LengthSquared .emmylua/Quaternion.d.lua:98 #1",
         {kind = "number"}
     ))
 end
-function QuaternionInstance.prototype.DotProduct(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.DotProduct(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:DotProduct(rhs.native),
         "Quaternion:DotProduct .emmylua/Quaternion.d.lua:102 #1",
         {kind = "number"}
     ))
 end
-function QuaternionInstance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Quaternion:Equals .emmylua/Quaternion.d.lua:106 #1",
         {kind = "boolean"}
     ))
 end
-function QuaternionInstance.prototype.IsNaN(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.IsNaN(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsNaN(),
         "Quaternion:IsNaN .emmylua/Quaternion.d.lua:109 #1",
         {kind = "boolean"}
     ))
 end
-function QuaternionInstance.prototype.Conjugate(self)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Quaternion.prototype.Conjugate(self)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Conjugate(),
         "Quaternion:Conjugate .emmylua/Quaternion.d.lua:112 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function QuaternionInstance.prototype.EulerAngles(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Quaternion.prototype.EulerAngles(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:EulerAngles(),
         "Quaternion:EulerAngles .emmylua/Quaternion.d.lua:115 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function QuaternionInstance.prototype.YawAngle(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.YawAngle(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:YawAngle(),
         "Quaternion:YawAngle .emmylua/Quaternion.d.lua:118 #1",
         {kind = "number"}
     ))
 end
-function QuaternionInstance.prototype.PitchAngle(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.PitchAngle(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:PitchAngle(),
         "Quaternion:PitchAngle .emmylua/Quaternion.d.lua:121 #1",
         {kind = "number"}
     ))
 end
-function QuaternionInstance.prototype.RollAngle(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.RollAngle(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:RollAngle(),
         "Quaternion:RollAngle .emmylua/Quaternion.d.lua:124 #1",
         {kind = "number"}
     ))
 end
-function QuaternionInstance.prototype.Axis(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Quaternion.prototype.Axis(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Axis(),
         "Quaternion:Axis .emmylua/Quaternion.d.lua:127 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function QuaternionInstance.prototype.Angle(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.Angle(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Angle(),
         "Quaternion:Angle .emmylua/Quaternion.d.lua:130 #1",
         {kind = "number"}
     ))
 end
-function QuaternionInstance.prototype.RotationMatrix(self)
-    return ____makerStack.values(____exports.Matrix3Instance:wrap(checkSdkReturn(
+function Quaternion.prototype.RotationMatrix(self)
+    return ____makerStack.values(____exports.Matrix3:wrap(SdkReturn:check(
         self.native:RotationMatrix(),
         "Quaternion:RotationMatrix .emmylua/Quaternion.d.lua:133 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function QuaternionInstance.prototype.Slerp(self, rhs, t)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Quaternion.prototype.Slerp(self, rhs, t)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Slerp(rhs.native, t),
         "Quaternion:Slerp .emmylua/Quaternion.d.lua:138 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function QuaternionInstance.prototype.Nlerp(self, rhs, t, shortestPath)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Quaternion.prototype.Nlerp(self, rhs, t, shortestPath)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Nlerp(rhs.native, t, shortestPath),
         "Quaternion:Nlerp .emmylua/Quaternion.d.lua:144 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function QuaternionInstance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Quaternion.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Quaternion:ToString .emmylua/Quaternion.d.lua:147 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function QuaternionInstance.new(_self, ...)
+function Quaternion.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch286 = #args
-        local ____cond286 = ____switch286 == 0
-        if ____cond286 then
+        local ____switch292 = #args
+        local ____cond292 = ____switch292 == 0
+        if ____cond292 then
             do
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                     Raw.Quaternion.new(),
                     "Quaternion.new .emmylua/Quaternion.d.lua:55 #1",
                     {kind = "Quaternion", classes = {"Quaternion"}}
                 )))
             end
         end
-        ____cond286 = ____cond286 or ____switch286 == 1
-        ---@cast ____cond286 boolean
-        if ____cond286 then
+        ____cond292 = ____cond292 or ____switch292 == 1
+        ---@cast ____cond292 boolean
+        if ____cond292 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, QuaternionInstance) then
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Quaternion) then
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                         Raw.Quaternion.new(v0.native),
                         "Quaternion.new .emmylua/Quaternion.d.lua:39 #1",
                         {kind = "Quaternion", classes = {"Quaternion"}}
                     )))
                 end
                 if type(v0) == "number" then
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                         Raw.Quaternion.new(v0),
                         "Quaternion.new .emmylua/Quaternion.d.lua:45 #1",
                         {kind = "Quaternion", classes = {"Quaternion"}}
                     )))
                 end
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                     Raw.Quaternion.new(v0.native),
                     "Quaternion.new .emmylua/Quaternion.d.lua:53 #1",
                     {kind = "Quaternion", classes = {"Quaternion"}}
                 )))
             end
         end
-        ____cond286 = ____cond286 or ____switch286 == 2
-        ---@cast ____cond286 boolean
-        if ____cond286 then
+        ____cond292 = ____cond292 or ____switch292 == 2
+        ---@cast ____cond292 boolean
+        if ____cond292 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
                 if type(v0) == "number" then
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                         Raw.Quaternion.new(v0, v1.native),
                         "Quaternion.new .emmylua/Quaternion.d.lua:43 #1",
                         {kind = "Quaternion", classes = {"Quaternion"}}
                     )))
                 end
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                     Raw.Quaternion.new(v0.native, v1.native),
                     "Quaternion.new .emmylua/Quaternion.d.lua:49 #1",
                     {kind = "Quaternion", classes = {"Quaternion"}}
                 )))
             end
         end
-        ____cond286 = ____cond286 or ____switch286 == 3
-        ---@cast ____cond286 boolean
-        if ____cond286 then
+        ____cond292 = ____cond292 or ____switch292 == 3
+        ---@cast ____cond292 boolean
+        if ____cond292 then
             do
                 -- TS this -> _self2
                 local function isNumberInput(_self2, values)
@@ -2190,26 +2237,26 @@ function QuaternionInstance.new(_self, ...)
                 end
                 if isNumberInput(nil, args) then
                     local v0, v1, v2 = table.unpack(args, 1, 3)
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                         Raw.Quaternion.new(v0, v1, v2),
                         "Quaternion.new .emmylua/Quaternion.d.lua:47 #1",
                         {kind = "Quaternion", classes = {"Quaternion"}}
                     )))
                 end
                 local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                     Raw.Quaternion.new(v0.native, v1.native, v2.native),
                     "Quaternion.new .emmylua/Quaternion.d.lua:51 #1",
                     {kind = "Quaternion", classes = {"Quaternion"}}
                 )))
             end
         end
-        ____cond286 = ____cond286 or ____switch286 == 4
-        ---@cast ____cond286 boolean
-        if ____cond286 then
+        ____cond292 = ____cond292 or ____switch292 == 4
+        ---@cast ____cond292 boolean
+        if ____cond292 then
             do
                 local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
                     Raw.Quaternion.new(v0, v1, v2, v3),
                     "Quaternion.new .emmylua/Quaternion.d.lua:41 #1",
                     {kind = "Quaternion", classes = {"Quaternion"}}
@@ -2218,26 +2265,26 @@ function QuaternionInstance.new(_self, ...)
         end
     until true
 end
-function QuaternionInstance.prototype.FromLookRotation(self, direction, ...)
+function Quaternion.prototype.FromLookRotation(self, direction, ...)
     local options = {...}
     repeat
-        local ____switch298 = #options
-        local ____cond298 = ____switch298 == 0
-        if ____cond298 then
+        local ____switch304 = #options
+        local ____cond304 = ____switch304 == 0
+        if ____cond304 then
             do
-                return ____makerStack.values(checkSdkReturn(
+                return ____makerStack.values(SdkReturn:check(
                     self.native:FromLookRotation(direction.native),
                     "Quaternion:FromLookRotation .emmylua/Quaternion.d.lua:86 #1",
                     {kind = "boolean"}
                 ))
             end
         end
-        ____cond298 = ____cond298 or ____switch298 == 1
-        ---@cast ____cond298 boolean
-        if ____cond298 then
+        ____cond304 = ____cond304 or ____switch304 == 1
+        ---@cast ____cond304 boolean
+        if ____cond304 then
             do
                 local up = table.unpack(options, 1, 1)
-                return ____makerStack.values(checkSdkReturn(
+                return ____makerStack.values(SdkReturn:check(
                     self.native:FromLookRotation(direction.native, up.native),
                     "Quaternion:FromLookRotation .emmylua/Quaternion.d.lua:86 #1",
                     {kind = "boolean"}
@@ -2246,8 +2293,114 @@ function QuaternionInstance.prototype.FromLookRotation(self, direction, ...)
         end
     until true
 end
+-- TS this -> _self
+function Quaternion.create(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch308 = #args
+        local ____cond308 = ____switch308 == 0
+        if ____cond308 then
+            do
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                    Raw.Quaternion(),
+                    "Quaternion .emmylua/Quaternion.d.lua:14 #1",
+                    {kind = "Quaternion", classes = {"Quaternion"}}
+                )))
+            end
+        end
+        ____cond308 = ____cond308 or ____switch308 == 1
+        ---@cast ____cond308 boolean
+        if ____cond308 then
+            do
+                local v0 = table.unpack(args, 1, 1)
+                if __TS__InstanceOf(v0, Quaternion) then
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                        Raw.Quaternion(v0.native),
+                        "Quaternion .emmylua/Quaternion.d.lua:6 #1",
+                        {kind = "Quaternion", classes = {"Quaternion"}}
+                    )))
+                end
+                if type(v0) == "number" then
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                        Raw.Quaternion(v0),
+                        "Quaternion .emmylua/Quaternion.d.lua:9 #1",
+                        {kind = "Quaternion", classes = {"Quaternion"}}
+                    )))
+                end
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                    Raw.Quaternion(v0.native),
+                    "Quaternion .emmylua/Quaternion.d.lua:13 #1",
+                    {kind = "Quaternion", classes = {"Quaternion"}}
+                )))
+            end
+        end
+        ____cond308 = ____cond308 or ____switch308 == 2
+        ---@cast ____cond308 boolean
+        if ____cond308 then
+            do
+                local v0, v1 = table.unpack(args, 1, 2)
+                if type(v0) == "number" then
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                        Raw.Quaternion(v0, v1.native),
+                        "Quaternion .emmylua/Quaternion.d.lua:8 #1",
+                        {kind = "Quaternion", classes = {"Quaternion"}}
+                    )))
+                end
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                    Raw.Quaternion(v0.native, v1.native),
+                    "Quaternion .emmylua/Quaternion.d.lua:11 #1",
+                    {kind = "Quaternion", classes = {"Quaternion"}}
+                )))
+            end
+        end
+        ____cond308 = ____cond308 or ____switch308 == 3
+        ---@cast ____cond308 boolean
+        if ____cond308 then
+            do
+                -- TS this -> _self2
+                local function isNumberInput(_self2, values)
+                    return type(values[1]) == "number"
+                end
+                if isNumberInput(nil, args) then
+                    local v0, v1, v2 = table.unpack(args, 1, 3)
+                    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                        Raw.Quaternion(v0, v1, v2),
+                        "Quaternion .emmylua/Quaternion.d.lua:10 #1",
+                        {kind = "Quaternion", classes = {"Quaternion"}}
+                    )))
+                end
+                local v0, v1, v2 = table.unpack(args, 1, 3)
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                    Raw.Quaternion(v0.native, v1.native, v2.native),
+                    "Quaternion .emmylua/Quaternion.d.lua:12 #1",
+                    {kind = "Quaternion", classes = {"Quaternion"}}
+                )))
+            end
+        end
+        ____cond308 = ____cond308 or ____switch308 == 4
+        ---@cast ____cond308 boolean
+        if ____cond308 then
+            do
+                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
+                return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+                    Raw.Quaternion(v0, v1, v2, v3),
+                    "Quaternion .emmylua/Quaternion.d.lua:7 #1",
+                    {kind = "Quaternion", classes = {"Quaternion"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function Quaternion.parse(_self, source)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
+        Raw.ToQuaternion(source),
+        "ToQuaternion .emmylua/StringUtils.d.lua:51 #1",
+        {kind = "Quaternion", classes = {"Quaternion"}}
+    )))
+end
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "native",
     {get = function(self)
         return self.handle
@@ -2255,7 +2408,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "w",
     {
         get = function(self)
@@ -2268,7 +2421,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "x",
     {
         get = function(self)
@@ -2281,7 +2434,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "y",
     {
         get = function(self)
@@ -2294,7 +2447,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "z",
     {
         get = function(self)
@@ -2307,7 +2460,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "lengthSquared",
     {get = function(self)
         return self.native.lengthSquared
@@ -2315,31 +2468,31 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "normalized",
     {get = function(self)
-        return ____makerStack.values(QuaternionInstance:wrap(self.native.normalized))
+        return ____makerStack.values(Quaternion:wrap(self.native.normalized))
     end},
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "conjugate",
     {get = function(self)
-        return ____makerStack.values(QuaternionInstance:wrap(self.native.conjugate))
+        return ____makerStack.values(Quaternion:wrap(self.native.conjugate))
     end},
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "eulerAngles",
     {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.eulerAngles))
+        return ____makerStack.values(Vector3:wrap(self.native.eulerAngles))
     end},
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "yawAngle",
     {get = function(self)
         return self.native.yawAngle
@@ -2347,7 +2500,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "pitchAngle",
     {get = function(self)
         return self.native.pitchAngle
@@ -2355,7 +2508,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "rollAngle",
     {get = function(self)
         return self.native.rollAngle
@@ -2363,15 +2516,15 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "axis",
     {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.axis))
+        return ____makerStack.values(Vector3:wrap(self.native.axis))
     end},
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "angle",
     {get = function(self)
         return self.native.angle
@@ -2379,211 +2532,114 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "rotationMatrix",
     {get = function(self)
-        return ____makerStack.values(____exports.Matrix3Instance:wrap(self.native.rotationMatrix))
+        return ____makerStack.values(____exports.Matrix3:wrap(self.native.rotationMatrix))
     end},
     true
 )
 __TS__SetDescriptor(
-    QuaternionInstance.prototype,
+    Quaternion.prototype,
     "IDENTITY",
     {get = function(self)
-        return ____makerStack.values(QuaternionInstance:wrap(self.native.IDENTITY))
+        return ____makerStack.values(Quaternion:wrap(self.native.IDENTITY))
     end},
     true
 )
--- TS this -> _self
-function ____exports.Quaternion(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch322 = #args
-        local ____cond322 = ____switch322 == 0
-        if ____cond322 then
-            do
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                    Raw.Quaternion(),
-                    "Quaternion .emmylua/Quaternion.d.lua:14 #1",
-                    {kind = "Quaternion", classes = {"Quaternion"}}
-                )))
-            end
-        end
-        ____cond322 = ____cond322 or ____switch322 == 1
-        ---@cast ____cond322 boolean
-        if ____cond322 then
-            do
-                local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, QuaternionInstance) then
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                        Raw.Quaternion(v0.native),
-                        "Quaternion .emmylua/Quaternion.d.lua:6 #1",
-                        {kind = "Quaternion", classes = {"Quaternion"}}
-                    )))
-                end
-                if type(v0) == "number" then
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                        Raw.Quaternion(v0),
-                        "Quaternion .emmylua/Quaternion.d.lua:9 #1",
-                        {kind = "Quaternion", classes = {"Quaternion"}}
-                    )))
-                end
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                    Raw.Quaternion(v0.native),
-                    "Quaternion .emmylua/Quaternion.d.lua:13 #1",
-                    {kind = "Quaternion", classes = {"Quaternion"}}
-                )))
-            end
-        end
-        ____cond322 = ____cond322 or ____switch322 == 2
-        ---@cast ____cond322 boolean
-        if ____cond322 then
-            do
-                local v0, v1 = table.unpack(args, 1, 2)
-                if type(v0) == "number" then
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                        Raw.Quaternion(v0, v1.native),
-                        "Quaternion .emmylua/Quaternion.d.lua:8 #1",
-                        {kind = "Quaternion", classes = {"Quaternion"}}
-                    )))
-                end
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                    Raw.Quaternion(v0.native, v1.native),
-                    "Quaternion .emmylua/Quaternion.d.lua:11 #1",
-                    {kind = "Quaternion", classes = {"Quaternion"}}
-                )))
-            end
-        end
-        ____cond322 = ____cond322 or ____switch322 == 3
-        ---@cast ____cond322 boolean
-        if ____cond322 then
-            do
-                -- TS this -> _self2
-                local function isNumberInput(_self2, values)
-                    return type(values[1]) == "number"
-                end
-                if isNumberInput(nil, args) then
-                    local v0, v1, v2 = table.unpack(args, 1, 3)
-                    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                        Raw.Quaternion(v0, v1, v2),
-                        "Quaternion .emmylua/Quaternion.d.lua:10 #1",
-                        {kind = "Quaternion", classes = {"Quaternion"}}
-                    )))
-                end
-                local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                    Raw.Quaternion(v0.native, v1.native, v2.native),
-                    "Quaternion .emmylua/Quaternion.d.lua:12 #1",
-                    {kind = "Quaternion", classes = {"Quaternion"}}
-                )))
-            end
-        end
-        ____cond322 = ____cond322 or ____switch322 == 4
-        ---@cast ____cond322 boolean
-        if ____cond322 then
-            do
-                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-                    Raw.Quaternion(v0, v1, v2, v3),
-                    "Quaternion .emmylua/Quaternion.d.lua:7 #1",
-                    {kind = "Quaternion", classes = {"Quaternion"}}
-                )))
-            end
-        end
-    until true
-end
----
+--- Matrix2 math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.Matrix2Instance = __TS__Class()
-local Matrix2Instance = ____exports.Matrix2Instance
-Matrix2Instance.name = "Matrix2Instance"
-function Matrix2Instance.prototype.____constructor(self, value)
+____exports.Matrix2 = __TS__Class()
+local Matrix2 = ____exports.Matrix2
+Matrix2.name = "Matrix2"
+function Matrix2.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function Matrix2Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Matrix2Instance, value))
+function Matrix2.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Matrix2, value))
 end
-function Matrix2Instance.prototype.SetScale(self, scale)
+function Matrix2.prototype.SetScale(self, scale)
     local result = self.native:SetScale(scale.native)
-    checkSdkReturn(result, "Matrix2:SetScale .emmylua/Matrix2.d.lua:31 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix2:SetScale .emmylua/Matrix2.d.lua:31 #1", {kind = "nil"})
 end
-function Matrix2Instance.prototype.Scale(self)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Matrix2.prototype.Scale(self)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:Scale(),
         "Matrix2:Scale .emmylua/Matrix2.d.lua:38 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function Matrix2Instance.prototype.Transpose(self)
-    return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+function Matrix2.prototype.Transpose(self)
+    return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
         self.native:Transpose(),
         "Matrix2:Transpose .emmylua/Matrix2.d.lua:41 #1",
         {kind = "Matrix2", classes = {"Matrix2"}}
     )))
 end
-function Matrix2Instance.prototype.Scaled(self, scale)
-    return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+function Matrix2.prototype.Scaled(self, scale)
+    return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
         self.native:Scaled(scale.native),
         "Matrix2:Scaled .emmylua/Matrix2.d.lua:45 #1",
         {kind = "Matrix2", classes = {"Matrix2"}}
     )))
 end
-function Matrix2Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix2.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Matrix2:Equals .emmylua/Matrix2.d.lua:49 #1",
         {kind = "boolean"}
     ))
 end
-function Matrix2Instance.prototype.Inverse(self)
-    return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+function Matrix2.prototype.Inverse(self)
+    return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
         self.native:Inverse(),
         "Matrix2:Inverse .emmylua/Matrix2.d.lua:52 #1",
         {kind = "Matrix2", classes = {"Matrix2"}}
     )))
 end
-function Matrix2Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix2.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Matrix2:ToString .emmylua/Matrix2.d.lua:55 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function Matrix2Instance.new(_self, ...)
+function Matrix2.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch343 = #args
-        local ____cond343 = ____switch343 == 0
-        if ____cond343 then
+        local ____switch350 = #args
+        local ____cond350 = ____switch350 == 0
+        if ____cond350 then
             do
-                return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
                     Raw.Matrix2.new(),
                     "Matrix2.new .emmylua/Matrix2.d.lua:27 #1",
                     {kind = "Matrix2", classes = {"Matrix2"}}
                 )))
             end
         end
-        ____cond343 = ____cond343 or ____switch343 == 1
-        ---@cast ____cond343 boolean
-        if ____cond343 then
+        ____cond350 = ____cond350 or ____switch350 == 1
+        ---@cast ____cond350 boolean
+        if ____cond350 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
                     Raw.Matrix2.new(v0.native),
                     "Matrix2.new .emmylua/Matrix2.d.lua:23 #1",
                     {kind = "Matrix2", classes = {"Matrix2"}}
                 )))
             end
         end
-        ____cond343 = ____cond343 or ____switch343 == 9
-        ---@cast ____cond343 boolean
-        if ____cond343 then
+        ____cond350 = ____cond350 or ____switch350 == 9
+        ---@cast ____cond350 boolean
+        if ____cond350 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8 = table.unpack(args, 1, 9)
-                return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
                     Raw.Matrix2.new(
                         v0,
                         v1,
@@ -2602,75 +2658,19 @@ function Matrix2Instance.new(_self, ...)
         end
     until true
 end
-function Matrix2Instance.prototype.SetScaleByScale(self, scale)
+function Matrix2.prototype.SetScaleByScale(self, scale)
     local result = self.native:SetScale(scale)
-    checkSdkReturn(result, "Matrix2:SetScale .emmylua/Matrix2.d.lua:35 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix2:SetScale .emmylua/Matrix2.d.lua:35 #1", {kind = "nil"})
 end
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "m00",
-    {get = function(self)
-        return self.native.m00
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "m01",
-    {get = function(self)
-        return self.native.m01
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "m10",
-    {get = function(self)
-        return self.native.m10
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "m11",
-    {get = function(self)
-        return self.native.m11
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(Matrix2Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix2Instance.prototype,
-    "IDENTITY",
-    {get = function(self)
-        return ____makerStack.values(Matrix2Instance:wrap(self.native.IDENTITY))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Matrix2(_self, ...)
+function Matrix2.create(_self, ...)
     local args = {...}
     repeat
         local ____switch356 = #args
         local ____cond356 = ____switch356 == 0
         if ____cond356 then
             do
-                return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
                     Raw.Matrix2(),
                     "Matrix2 .emmylua/Matrix2.d.lua:8 #1",
                     {kind = "Matrix2", classes = {"Matrix2"}}
@@ -2682,7 +2682,7 @@ function ____exports.Matrix2(_self, ...)
         if ____cond356 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
                     Raw.Matrix2(v0.native),
                     "Matrix2 .emmylua/Matrix2.d.lua:6 #1",
                     {kind = "Matrix2", classes = {"Matrix2"}}
@@ -2694,7 +2694,7 @@ function ____exports.Matrix2(_self, ...)
         if ____cond356 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8 = table.unpack(args, 1, 9)
-                return ____makerStack.values(Matrix2Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix2:wrap(SdkReturn:check(
                     Raw.Matrix2(
                         v0,
                         v1,
@@ -2713,98 +2713,155 @@ function ____exports.Matrix2(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "m00",
+    {get = function(self)
+        return self.native.m00
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "m01",
+    {get = function(self)
+        return self.native.m01
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "m10",
+    {get = function(self)
+        return self.native.m10
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "m11",
+    {get = function(self)
+        return self.native.m11
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Matrix2:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix2.prototype,
+    "IDENTITY",
+    {get = function(self)
+        return ____makerStack.values(Matrix2:wrap(self.native.IDENTITY))
+    end},
+    true
+)
+--- Matrix3 math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.Matrix3Instance = __TS__Class()
-local Matrix3Instance = ____exports.Matrix3Instance
-Matrix3Instance.name = "Matrix3Instance"
-function Matrix3Instance.prototype.____constructor(self, value)
+____exports.Matrix3 = __TS__Class()
+local Matrix3 = ____exports.Matrix3
+Matrix3.name = "Matrix3"
+function Matrix3.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function Matrix3Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Matrix3Instance, value))
+function Matrix3.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Matrix3, value))
 end
-function Matrix3Instance.prototype.SetScale(self, scale)
+function Matrix3.prototype.SetScale(self, scale)
     local result = self.native:SetScale(scale.native)
-    checkSdkReturn(result, "Matrix3:SetScale .emmylua/Matrix3.d.lua:39 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3:SetScale .emmylua/Matrix3.d.lua:39 #1", {kind = "nil"})
 end
-function Matrix3Instance.prototype.Scale(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Matrix3.prototype.Scale(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Scale(),
         "Matrix3:Scale .emmylua/Matrix3.d.lua:46 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Matrix3Instance.prototype.Transpose(self)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix3.prototype.Transpose(self)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:Transpose(),
         "Matrix3:Transpose .emmylua/Matrix3.d.lua:49 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix3Instance.prototype.Scaled(self, scale)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix3.prototype.Scaled(self, scale)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:Scaled(scale.native),
         "Matrix3:Scaled .emmylua/Matrix3.d.lua:53 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix3Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix3.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Matrix3:Equals .emmylua/Matrix3.d.lua:57 #1",
         {kind = "boolean"}
     ))
 end
-function Matrix3Instance.prototype.Inverse(self)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix3.prototype.Inverse(self)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:Inverse(),
         "Matrix3:Inverse .emmylua/Matrix3.d.lua:60 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix3Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix3.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Matrix3:ToString .emmylua/Matrix3.d.lua:63 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function Matrix3Instance.new(_self, ...)
+function Matrix3.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch370 = #args
-        local ____cond370 = ____switch370 == 0
-        if ____cond370 then
+        local ____switch377 = #args
+        local ____cond377 = ____switch377 == 0
+        if ____cond377 then
             do
-                return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
                     Raw.Matrix3.new(),
                     "Matrix3.new .emmylua/Matrix3.d.lua:35 #1",
                     {kind = "Matrix3", classes = {"Matrix3"}}
                 )))
             end
         end
-        ____cond370 = ____cond370 or ____switch370 == 1
-        ---@cast ____cond370 boolean
-        if ____cond370 then
+        ____cond377 = ____cond377 or ____switch377 == 1
+        ---@cast ____cond377 boolean
+        if ____cond377 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
                     Raw.Matrix3.new(v0.native),
                     "Matrix3.new .emmylua/Matrix3.d.lua:31 #1",
                     {kind = "Matrix3", classes = {"Matrix3"}}
                 )))
             end
         end
-        ____cond370 = ____cond370 or ____switch370 == 9
-        ---@cast ____cond370 boolean
-        if ____cond370 then
+        ____cond377 = ____cond377 or ____switch377 == 9
+        ---@cast ____cond377 boolean
+        if ____cond377 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8 = table.unpack(args, 1, 9)
-                return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
                     Raw.Matrix3.new(
                         v0,
                         v1,
@@ -2823,168 +2880,43 @@ function Matrix3Instance.new(_self, ...)
         end
     until true
 end
-function Matrix3Instance.prototype.SetScaleByScale(self, scale)
+function Matrix3.prototype.SetScaleByScale(self, scale)
     local result = self.native:SetScale(scale)
-    checkSdkReturn(result, "Matrix3:SetScale .emmylua/Matrix3.d.lua:43 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3:SetScale .emmylua/Matrix3.d.lua:43 #1", {kind = "nil"})
 end
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m00",
-    {get = function(self)
-        return self.native.m00
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m01",
-    {get = function(self)
-        return self.native.m01
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m02",
-    {get = function(self)
-        return self.native.m02
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m10",
-    {get = function(self)
-        return self.native.m10
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m11",
-    {get = function(self)
-        return self.native.m11
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m12",
-    {get = function(self)
-        return self.native.m12
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m20",
-    {get = function(self)
-        return self.native.m20
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m21",
-    {get = function(self)
-        return self.native.m21
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "m22",
-    {get = function(self)
-        return self.native.m22
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "scale",
-    {
-        get = function(self)
-            return ____makerStack.values(Vector3Instance:wrap(self.native.scale))
-        end,
-        set = function(self, value)
-            self.native.scale = value.native
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "transpose",
-    {get = function(self)
-        return ____makerStack.values(Matrix3Instance:wrap(self.native.transpose))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "inverse",
-    {get = function(self)
-        return ____makerStack.values(Matrix3Instance:wrap(self.native.inverse))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(Matrix3Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3Instance.prototype,
-    "IDENTITY",
-    {get = function(self)
-        return ____makerStack.values(Matrix3Instance:wrap(self.native.IDENTITY))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Matrix3(_self, ...)
+function Matrix3.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch392 = #args
-        local ____cond392 = ____switch392 == 0
-        if ____cond392 then
+        local ____switch383 = #args
+        local ____cond383 = ____switch383 == 0
+        if ____cond383 then
             do
-                return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
                     Raw.Matrix3(),
                     "Matrix3 .emmylua/Matrix3.d.lua:8 #1",
                     {kind = "Matrix3", classes = {"Matrix3"}}
                 )))
             end
         end
-        ____cond392 = ____cond392 or ____switch392 == 1
-        ---@cast ____cond392 boolean
-        if ____cond392 then
+        ____cond383 = ____cond383 or ____switch383 == 1
+        ---@cast ____cond383 boolean
+        if ____cond383 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
                     Raw.Matrix3(v0.native),
                     "Matrix3 .emmylua/Matrix3.d.lua:6 #1",
                     {kind = "Matrix3", classes = {"Matrix3"}}
                 )))
             end
         end
-        ____cond392 = ____cond392 or ____switch392 == 9
-        ---@cast ____cond392 boolean
-        if ____cond392 then
+        ____cond383 = ____cond383 or ____switch383 == 9
+        ---@cast ____cond383 boolean
+        if ____cond383 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8 = table.unpack(args, 1, 9)
-                return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
                     Raw.Matrix3(
                         v0,
                         v1,
@@ -3003,164 +2935,298 @@ function ____exports.Matrix3(_self, ...)
         end
     until true
 end
----
+-- TS this -> _self
+function Matrix3.parse(_self, source)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
+        Raw.ToMatrix3(source),
+        "ToMatrix3 .emmylua/StringUtils.d.lua:72 #1",
+        {kind = "Matrix3", classes = {"Matrix3"}}
+    )))
+end
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m00",
+    {get = function(self)
+        return self.native.m00
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m01",
+    {get = function(self)
+        return self.native.m01
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m02",
+    {get = function(self)
+        return self.native.m02
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m10",
+    {get = function(self)
+        return self.native.m10
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m11",
+    {get = function(self)
+        return self.native.m11
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m12",
+    {get = function(self)
+        return self.native.m12
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m20",
+    {get = function(self)
+        return self.native.m20
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m21",
+    {get = function(self)
+        return self.native.m21
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "m22",
+    {get = function(self)
+        return self.native.m22
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "scale",
+    {
+        get = function(self)
+            return ____makerStack.values(Vector3:wrap(self.native.scale))
+        end,
+        set = function(self, value)
+            self.native.scale = value.native
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "transpose",
+    {get = function(self)
+        return ____makerStack.values(Matrix3:wrap(self.native.transpose))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "inverse",
+    {get = function(self)
+        return ____makerStack.values(Matrix3:wrap(self.native.inverse))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Matrix3:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3.prototype,
+    "IDENTITY",
+    {get = function(self)
+        return ____makerStack.values(Matrix3:wrap(self.native.IDENTITY))
+    end},
+    true
+)
+--- Matrix3x4 math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.Matrix3x4Instance = __TS__Class()
-local Matrix3x4Instance = ____exports.Matrix3x4Instance
-Matrix3x4Instance.name = "Matrix3x4Instance"
-function Matrix3x4Instance.prototype.____constructor(self, value)
+____exports.Matrix3x4 = __TS__Class()
+local Matrix3x4 = ____exports.Matrix3x4
+Matrix3x4.name = "Matrix3x4"
+function Matrix3x4.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function Matrix3x4Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Matrix3x4Instance, value))
+function Matrix3x4.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Matrix3x4, value))
 end
-function Matrix3x4Instance.prototype.SetTranslation(self, translation)
+function Matrix3x4.prototype.SetTranslation(self, translation)
     local result = self.native:SetTranslation(translation.native)
-    checkSdkReturn(result, "Matrix3x4:SetTranslation .emmylua/Matrix3x4.d.lua:59 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3x4:SetTranslation .emmylua/Matrix3x4.d.lua:59 #1", {kind = "nil"})
 end
-function Matrix3x4Instance.prototype.SetRotation(self, rotation)
+function Matrix3x4.prototype.SetRotation(self, rotation)
     local result = self.native:SetRotation(rotation.native)
-    checkSdkReturn(result, "Matrix3x4:SetRotation .emmylua/Matrix3x4.d.lua:63 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3x4:SetRotation .emmylua/Matrix3x4.d.lua:63 #1", {kind = "nil"})
 end
-function Matrix3x4Instance.prototype.SetScale(self, scale)
+function Matrix3x4.prototype.SetScale(self, scale)
     local result = self.native:SetScale(scale.native)
-    checkSdkReturn(result, "Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:67 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:67 #1", {kind = "nil"})
 end
-function Matrix3x4Instance.prototype.ToMatrix3(self)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.ToMatrix3(self)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:ToMatrix3(),
         "Matrix3x4:ToMatrix3 .emmylua/Matrix3x4.d.lua:74 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix3x4Instance.prototype.ToMatrix4(self)
-    return ____makerStack.values(____exports.Matrix4Instance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.ToMatrix4(self)
+    return ____makerStack.values(____exports.Matrix4:wrap(SdkReturn:check(
         self.native:ToMatrix4(),
         "Matrix3x4:ToMatrix4 .emmylua/Matrix3x4.d.lua:77 #1",
         {kind = "Matrix4", classes = {"Matrix4"}}
     )))
 end
-function Matrix3x4Instance.prototype.RotationMatrix(self)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.RotationMatrix(self)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:RotationMatrix(),
         "Matrix3x4:RotationMatrix .emmylua/Matrix3x4.d.lua:80 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix3x4Instance.prototype.Translation(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.Translation(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Translation(),
         "Matrix3x4:Translation .emmylua/Matrix3x4.d.lua:83 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Matrix3x4Instance.prototype.Rotation(self)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.Rotation(self)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Rotation(),
         "Matrix3x4:Rotation .emmylua/Matrix3x4.d.lua:86 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function Matrix3x4Instance.prototype.Scale(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.Scale(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Scale(),
         "Matrix3x4:Scale .emmylua/Matrix3x4.d.lua:89 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Matrix3x4Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix3x4.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Matrix3x4:Equals .emmylua/Matrix3x4.d.lua:93 #1",
         {kind = "boolean"}
     ))
 end
-function Matrix3x4Instance.prototype.Decompose(self, translation, rotation, scale)
+function Matrix3x4.prototype.Decompose(self, translation, rotation, scale)
     local result = self.native:Decompose(translation.native, rotation.native, scale.native)
-    checkSdkReturn(result, "Matrix3x4:Decompose .emmylua/Matrix3x4.d.lua:99 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3x4:Decompose .emmylua/Matrix3x4.d.lua:99 #1", {kind = "nil"})
 end
-function Matrix3x4Instance.prototype.Inverse(self)
-    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+function Matrix3x4.prototype.Inverse(self)
+    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
         self.native:Inverse(),
         "Matrix3x4:Inverse .emmylua/Matrix3x4.d.lua:102 #1",
         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
     )))
 end
-function Matrix3x4Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix3x4.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Matrix3x4:ToString .emmylua/Matrix3x4.d.lua:105 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function Matrix3x4Instance.new(_self, ...)
+function Matrix3x4.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch412 = #args
-        local ____cond412 = ____switch412 == 0
-        if ____cond412 then
+        local ____switch420 = #args
+        local ____cond420 = ____switch420 == 0
+        if ____cond420 then
             do
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4.new(),
                     "Matrix3x4.new .emmylua/Matrix3x4.d.lua:55 #1",
                     {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                 )))
             end
         end
-        ____cond412 = ____cond412 or ____switch412 == 1
-        ---@cast ____cond412 boolean
-        if ____cond412 then
+        ____cond420 = ____cond420 or ____switch420 == 1
+        ---@cast ____cond420 boolean
+        if ____cond420 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, Matrix3x4Instance) then
-                    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Matrix3x4) then
+                    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                         Raw.Matrix3x4.new(v0.native),
                         "Matrix3x4.new .emmylua/Matrix3x4.d.lua:43 #1",
                         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, Matrix3Instance) then
-                    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Matrix3) then
+                    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                         Raw.Matrix3x4.new(v0.native),
                         "Matrix3x4.new .emmylua/Matrix3x4.d.lua:45 #1",
                         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                     )))
                 end
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4.new(v0.native),
                     "Matrix3x4.new .emmylua/Matrix3x4.d.lua:47 #1",
                     {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                 )))
             end
         end
-        ____cond412 = ____cond412 or ____switch412 == 3
-        ---@cast ____cond412 boolean
-        if ____cond412 then
+        ____cond420 = ____cond420 or ____switch420 == 3
+        ---@cast ____cond420 boolean
+        if ____cond420 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
                 if type(v2) == "number" then
-                    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                         Raw.Matrix3x4.new(v0.native, v1.native, v2),
                         "Matrix3x4.new .emmylua/Matrix3x4.d.lua:51 #1",
                         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                     )))
                 end
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4.new(v0.native, v1.native, v2.native),
                     "Matrix3x4.new .emmylua/Matrix3x4.d.lua:53 #1",
                     {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                 )))
             end
         end
-        ____cond412 = ____cond412 or ____switch412 == 12
-        ---@cast ____cond412 boolean
-        if ____cond412 then
+        ____cond420 = ____cond420 or ____switch420 == 12
+        ---@cast ____cond420 boolean
+        if ____cond420 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11 = table.unpack(args, 1, 12)
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4.new(
                         v0,
                         v1,
@@ -3182,238 +3248,76 @@ function Matrix3x4Instance.new(_self, ...)
         end
     until true
 end
-function Matrix3x4Instance.prototype.SetScaleByScale(self, scale)
+function Matrix3x4.prototype.SetScaleByScale(self, scale)
     local result = self.native:SetScale(scale)
-    checkSdkReturn(result, "Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:71 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:71 #1", {kind = "nil"})
 end
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m00",
-    {get = function(self)
-        return self.native.m00
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m01",
-    {get = function(self)
-        return self.native.m01
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m02",
-    {get = function(self)
-        return self.native.m02
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m03",
-    {get = function(self)
-        return self.native.m03
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m10",
-    {get = function(self)
-        return self.native.m10
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m11",
-    {get = function(self)
-        return self.native.m11
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m12",
-    {get = function(self)
-        return self.native.m12
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m13",
-    {get = function(self)
-        return self.native.m13
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m20",
-    {get = function(self)
-        return self.native.m20
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m21",
-    {get = function(self)
-        return self.native.m21
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m22",
-    {get = function(self)
-        return self.native.m22
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "m23",
-    {get = function(self)
-        return self.native.m23
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "rotationMatrix",
-    {get = function(self)
-        return ____makerStack.values(Matrix3Instance:wrap(self.native.rotationMatrix))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "translation",
-    {
-        get = function(self)
-            return ____makerStack.values(Vector3Instance:wrap(self.native.translation))
-        end,
-        set = function(self, value)
-            self.native.translation = value.native
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "rotation",
-    {get = function(self)
-        return ____makerStack.values(QuaternionInstance:wrap(self.native.rotation))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "scale",
-    {
-        get = function(self)
-            return ____makerStack.values(Vector3Instance:wrap(self.native.scale))
-        end,
-        set = function(self, value)
-            self.native.scale = value.native
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(Matrix3x4Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix3x4Instance.prototype,
-    "IDENTITY",
-    {get = function(self)
-        return ____makerStack.values(Matrix3x4Instance:wrap(self.native.IDENTITY))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Matrix3x4(_self, ...)
+function Matrix3x4.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch443 = #args
-        local ____cond443 = ____switch443 == 0
-        if ____cond443 then
+        local ____switch430 = #args
+        local ____cond430 = ____switch430 == 0
+        if ____cond430 then
             do
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4(),
                     "Matrix3x4 .emmylua/Matrix3x4.d.lua:12 #1",
                     {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                 )))
             end
         end
-        ____cond443 = ____cond443 or ____switch443 == 1
-        ---@cast ____cond443 boolean
-        if ____cond443 then
+        ____cond430 = ____cond430 or ____switch430 == 1
+        ---@cast ____cond430 boolean
+        if ____cond430 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, Matrix3x4Instance) then
-                    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Matrix3x4) then
+                    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                         Raw.Matrix3x4(v0.native),
                         "Matrix3x4 .emmylua/Matrix3x4.d.lua:6 #1",
                         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, Matrix3Instance) then
-                    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Matrix3) then
+                    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                         Raw.Matrix3x4(v0.native),
                         "Matrix3x4 .emmylua/Matrix3x4.d.lua:7 #1",
                         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                     )))
                 end
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4(v0.native),
                     "Matrix3x4 .emmylua/Matrix3x4.d.lua:8 #1",
                     {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                 )))
             end
         end
-        ____cond443 = ____cond443 or ____switch443 == 3
-        ---@cast ____cond443 boolean
-        if ____cond443 then
+        ____cond430 = ____cond430 or ____switch430 == 3
+        ---@cast ____cond430 boolean
+        if ____cond430 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
                 if type(v2) == "number" then
-                    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                         Raw.Matrix3x4(v0.native, v1.native, v2),
                         "Matrix3x4 .emmylua/Matrix3x4.d.lua:10 #1",
                         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                     )))
                 end
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4(v0.native, v1.native, v2.native),
                     "Matrix3x4 .emmylua/Matrix3x4.d.lua:11 #1",
                     {kind = "Matrix3x4", classes = {"Matrix3x4"}}
                 )))
             end
         end
-        ____cond443 = ____cond443 or ____switch443 == 12
-        ---@cast ____cond443 boolean
-        if ____cond443 then
+        ____cond430 = ____cond430 or ____switch430 == 12
+        ---@cast ____cond430 boolean
+        if ____cond430 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11 = table.unpack(args, 1, 12)
-                return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
                     Raw.Matrix3x4(
                         v0,
                         v1,
@@ -3435,138 +3339,309 @@ function ____exports.Matrix3x4(_self, ...)
         end
     until true
 end
----
+-- TS this -> _self
+function Matrix3x4.parse(_self, source)
+    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
+        Raw.ToMatrix3x4(source),
+        "ToMatrix3x4 .emmylua/StringUtils.d.lua:76 #1",
+        {kind = "Matrix3x4", classes = {"Matrix3x4"}}
+    )))
+end
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m00",
+    {get = function(self)
+        return self.native.m00
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m01",
+    {get = function(self)
+        return self.native.m01
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m02",
+    {get = function(self)
+        return self.native.m02
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m03",
+    {get = function(self)
+        return self.native.m03
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m10",
+    {get = function(self)
+        return self.native.m10
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m11",
+    {get = function(self)
+        return self.native.m11
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m12",
+    {get = function(self)
+        return self.native.m12
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m13",
+    {get = function(self)
+        return self.native.m13
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m20",
+    {get = function(self)
+        return self.native.m20
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m21",
+    {get = function(self)
+        return self.native.m21
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m22",
+    {get = function(self)
+        return self.native.m22
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "m23",
+    {get = function(self)
+        return self.native.m23
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "rotationMatrix",
+    {get = function(self)
+        return ____makerStack.values(Matrix3:wrap(self.native.rotationMatrix))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "translation",
+    {
+        get = function(self)
+            return ____makerStack.values(Vector3:wrap(self.native.translation))
+        end,
+        set = function(self, value)
+            self.native.translation = value.native
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "rotation",
+    {get = function(self)
+        return ____makerStack.values(Quaternion:wrap(self.native.rotation))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "scale",
+    {
+        get = function(self)
+            return ____makerStack.values(Vector3:wrap(self.native.scale))
+        end,
+        set = function(self, value)
+            self.native.scale = value.native
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Matrix3x4:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix3x4.prototype,
+    "IDENTITY",
+    {get = function(self)
+        return ____makerStack.values(Matrix3x4:wrap(self.native.IDENTITY))
+    end},
+    true
+)
+--- Matrix4 math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.Matrix4Instance = __TS__Class()
-local Matrix4Instance = ____exports.Matrix4Instance
-Matrix4Instance.name = "Matrix4Instance"
-function Matrix4Instance.prototype.____constructor(self, value)
+____exports.Matrix4 = __TS__Class()
+local Matrix4 = ____exports.Matrix4
+Matrix4.name = "Matrix4"
+function Matrix4.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function Matrix4Instance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(Matrix4Instance, value))
+function Matrix4.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Matrix4, value))
 end
-function Matrix4Instance.prototype.SetTranslation(self, translation)
+function Matrix4.prototype.SetTranslation(self, translation)
     local result = self.native:SetTranslation(translation.native)
-    checkSdkReturn(result, "Matrix4:SetTranslation .emmylua/Matrix4.d.lua:54 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix4:SetTranslation .emmylua/Matrix4.d.lua:54 #1", {kind = "nil"})
 end
-function Matrix4Instance.prototype.SetRotation(self, rotation)
+function Matrix4.prototype.SetRotation(self, rotation)
     local result = self.native:SetRotation(rotation.native)
-    checkSdkReturn(result, "Matrix4:SetRotation .emmylua/Matrix4.d.lua:58 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix4:SetRotation .emmylua/Matrix4.d.lua:58 #1", {kind = "nil"})
 end
-function Matrix4Instance.prototype.SetScale(self, scale)
+function Matrix4.prototype.SetScale(self, scale)
     local result = self.native:SetScale(scale.native)
-    checkSdkReturn(result, "Matrix4:SetScale .emmylua/Matrix4.d.lua:62 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix4:SetScale .emmylua/Matrix4.d.lua:62 #1", {kind = "nil"})
 end
-function Matrix4Instance.prototype.ToMatrix3(self)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix4.prototype.ToMatrix3(self)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:ToMatrix3(),
         "Matrix4:ToMatrix3 .emmylua/Matrix4.d.lua:69 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix4Instance.prototype.RotationMatrix(self)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
+function Matrix4.prototype.RotationMatrix(self)
+    return ____makerStack.values(Matrix3:wrap(SdkReturn:check(
         self.native:RotationMatrix(),
         "Matrix4:RotationMatrix .emmylua/Matrix4.d.lua:72 #1",
         {kind = "Matrix3", classes = {"Matrix3"}}
     )))
 end
-function Matrix4Instance.prototype.Translation(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Matrix4.prototype.Translation(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Translation(),
         "Matrix4:Translation .emmylua/Matrix4.d.lua:75 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Matrix4Instance.prototype.Rotation(self)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
+function Matrix4.prototype.Rotation(self)
+    return ____makerStack.values(Quaternion:wrap(SdkReturn:check(
         self.native:Rotation(),
         "Matrix4:Rotation .emmylua/Matrix4.d.lua:78 #1",
         {kind = "Quaternion", classes = {"Quaternion"}}
     )))
 end
-function Matrix4Instance.prototype.Scale(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Matrix4.prototype.Scale(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Scale(),
         "Matrix4:Scale .emmylua/Matrix4.d.lua:81 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function Matrix4Instance.prototype.Transpose(self)
-    return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+function Matrix4.prototype.Transpose(self)
+    return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
         self.native:Transpose(),
         "Matrix4:Transpose .emmylua/Matrix4.d.lua:84 #1",
         {kind = "Matrix4", classes = {"Matrix4"}}
     )))
 end
-function Matrix4Instance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix4.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Matrix4:Equals .emmylua/Matrix4.d.lua:88 #1",
         {kind = "boolean"}
     ))
 end
-function Matrix4Instance.prototype.Decompose(self, translation, rotation, scale)
+function Matrix4.prototype.Decompose(self, translation, rotation, scale)
     local result = self.native:Decompose(translation.native, rotation.native, scale.native)
-    checkSdkReturn(result, "Matrix4:Decompose .emmylua/Matrix4.d.lua:94 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix4:Decompose .emmylua/Matrix4.d.lua:94 #1", {kind = "nil"})
 end
-function Matrix4Instance.prototype.Inverse(self)
-    return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+function Matrix4.prototype.Inverse(self)
+    return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
         self.native:Inverse(),
         "Matrix4:Inverse .emmylua/Matrix4.d.lua:97 #1",
         {kind = "Matrix4", classes = {"Matrix4"}}
     )))
 end
-function Matrix4Instance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Matrix4.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Matrix4:ToString .emmylua/Matrix4.d.lua:100 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function Matrix4Instance.new(_self, ...)
+function Matrix4.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch467 = #args
-        local ____cond467 = ____switch467 == 0
-        if ____cond467 then
+        local ____switch476 = #args
+        local ____cond476 = ____switch476 == 0
+        if ____cond476 then
             do
-                return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                     Raw.Matrix4.new(),
                     "Matrix4.new .emmylua/Matrix4.d.lua:50 #1",
                     {kind = "Matrix4", classes = {"Matrix4"}}
                 )))
             end
         end
-        ____cond467 = ____cond467 or ____switch467 == 1
-        ---@cast ____cond467 boolean
-        if ____cond467 then
+        ____cond476 = ____cond476 or ____switch476 == 1
+        ---@cast ____cond476 boolean
+        if ____cond476 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, Matrix4Instance) then
-                    return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Matrix4) then
+                    return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                         Raw.Matrix4.new(v0.native),
                         "Matrix4.new .emmylua/Matrix4.d.lua:44 #1",
                         {kind = "Matrix4", classes = {"Matrix4"}}
                     )))
                 end
-                return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                     Raw.Matrix4.new(v0.native),
                     "Matrix4.new .emmylua/Matrix4.d.lua:46 #1",
                     {kind = "Matrix4", classes = {"Matrix4"}}
                 )))
             end
         end
-        ____cond467 = ____cond467 or ____switch467 == 16
-        ---@cast ____cond467 boolean
-        if ____cond467 then
+        ____cond476 = ____cond476 or ____switch476 == 16
+        ---@cast ____cond476 boolean
+        if ____cond476 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15 = table.unpack(args, 1, 16)
-                return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                     Raw.Matrix4.new(
                         v0,
                         v1,
@@ -3592,260 +3667,50 @@ function Matrix4Instance.new(_self, ...)
         end
     until true
 end
-function Matrix4Instance.prototype.SetScaleByScale(self, scale)
+function Matrix4.prototype.SetScaleByScale(self, scale)
     local result = self.native:SetScale(scale)
-    checkSdkReturn(result, "Matrix4:SetScale .emmylua/Matrix4.d.lua:66 #1", {kind = "nil"})
+    SdkReturn:check(result, "Matrix4:SetScale .emmylua/Matrix4.d.lua:66 #1", {kind = "nil"})
 end
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m00",
-    {get = function(self)
-        return self.native.m00
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m01",
-    {get = function(self)
-        return self.native.m01
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m02",
-    {get = function(self)
-        return self.native.m02
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m03",
-    {get = function(self)
-        return self.native.m03
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m10",
-    {get = function(self)
-        return self.native.m10
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m11",
-    {get = function(self)
-        return self.native.m11
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m12",
-    {get = function(self)
-        return self.native.m12
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m13",
-    {get = function(self)
-        return self.native.m13
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m20",
-    {get = function(self)
-        return self.native.m20
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m21",
-    {get = function(self)
-        return self.native.m21
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m22",
-    {get = function(self)
-        return self.native.m22
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m23",
-    {get = function(self)
-        return self.native.m23
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m30",
-    {get = function(self)
-        return self.native.m30
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m31",
-    {get = function(self)
-        return self.native.m31
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m32",
-    {get = function(self)
-        return self.native.m32
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "m33",
-    {get = function(self)
-        return self.native.m33
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "rotationMatrix",
-    {get = function(self)
-        return ____makerStack.values(Matrix3Instance:wrap(self.native.rotationMatrix))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "translation",
-    {
-        get = function(self)
-            return ____makerStack.values(Vector3Instance:wrap(self.native.translation))
-        end,
-        set = function(self, value)
-            self.native.translation = value.native
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "rotation",
-    {get = function(self)
-        return ____makerStack.values(QuaternionInstance:wrap(self.native.rotation))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "scale",
-    {
-        get = function(self)
-            return ____makerStack.values(Vector3Instance:wrap(self.native.scale))
-        end,
-        set = function(self, value)
-            self.native.scale = value.native
-        end
-    },
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "transpose",
-    {get = function(self)
-        return ____makerStack.values(Matrix4Instance:wrap(self.native.transpose))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "inverse",
-    {get = function(self)
-        return ____makerStack.values(Matrix4Instance:wrap(self.native.inverse))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(Matrix4Instance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    Matrix4Instance.prototype,
-    "IDENTITY",
-    {get = function(self)
-        return ____makerStack.values(Matrix4Instance:wrap(self.native.IDENTITY))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Matrix4(_self, ...)
+function Matrix4.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch501 = #args
-        local ____cond501 = ____switch501 == 0
-        if ____cond501 then
+        local ____switch483 = #args
+        local ____cond483 = ____switch483 == 0
+        if ____cond483 then
             do
-                return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                     Raw.Matrix4(),
                     "Matrix4 .emmylua/Matrix4.d.lua:9 #1",
                     {kind = "Matrix4", classes = {"Matrix4"}}
                 )))
             end
         end
-        ____cond501 = ____cond501 or ____switch501 == 1
-        ---@cast ____cond501 boolean
-        if ____cond501 then
+        ____cond483 = ____cond483 or ____switch483 == 1
+        ---@cast ____cond483 boolean
+        if ____cond483 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, Matrix4Instance) then
-                    return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Matrix4) then
+                    return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                         Raw.Matrix4(v0.native),
                         "Matrix4 .emmylua/Matrix4.d.lua:6 #1",
                         {kind = "Matrix4", classes = {"Matrix4"}}
                     )))
                 end
-                return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                     Raw.Matrix4(v0.native),
                     "Matrix4 .emmylua/Matrix4.d.lua:7 #1",
                     {kind = "Matrix4", classes = {"Matrix4"}}
                 )))
             end
         end
-        ____cond501 = ____cond501 or ____switch501 == 16
-        ---@cast ____cond501 boolean
-        if ____cond501 then
+        ____cond483 = ____cond483 or ____switch483 == 16
+        ---@cast ____cond483 boolean
+        if ____cond483 then
             do
                 local v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15 = table.unpack(args, 1, 16)
-                return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
+                return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
                     Raw.Matrix4(
                         v0,
                         v1,
@@ -3871,143 +3736,362 @@ function ____exports.Matrix4(_self, ...)
         end
     until true
 end
----
+-- TS this -> _self
+function Matrix4.parse(_self, source)
+    return ____makerStack.values(Matrix4:wrap(SdkReturn:check(
+        Raw.ToMatrix4(source),
+        "ToMatrix4 .emmylua/StringUtils.d.lua:80 #1",
+        {kind = "Matrix4", classes = {"Matrix4"}}
+    )))
+end
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m00",
+    {get = function(self)
+        return self.native.m00
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m01",
+    {get = function(self)
+        return self.native.m01
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m02",
+    {get = function(self)
+        return self.native.m02
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m03",
+    {get = function(self)
+        return self.native.m03
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m10",
+    {get = function(self)
+        return self.native.m10
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m11",
+    {get = function(self)
+        return self.native.m11
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m12",
+    {get = function(self)
+        return self.native.m12
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m13",
+    {get = function(self)
+        return self.native.m13
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m20",
+    {get = function(self)
+        return self.native.m20
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m21",
+    {get = function(self)
+        return self.native.m21
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m22",
+    {get = function(self)
+        return self.native.m22
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m23",
+    {get = function(self)
+        return self.native.m23
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m30",
+    {get = function(self)
+        return self.native.m30
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m31",
+    {get = function(self)
+        return self.native.m31
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m32",
+    {get = function(self)
+        return self.native.m32
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "m33",
+    {get = function(self)
+        return self.native.m33
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "rotationMatrix",
+    {get = function(self)
+        return ____makerStack.values(Matrix3:wrap(self.native.rotationMatrix))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "translation",
+    {
+        get = function(self)
+            return ____makerStack.values(Vector3:wrap(self.native.translation))
+        end,
+        set = function(self, value)
+            self.native.translation = value.native
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "rotation",
+    {get = function(self)
+        return ____makerStack.values(Quaternion:wrap(self.native.rotation))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "scale",
+    {
+        get = function(self)
+            return ____makerStack.values(Vector3:wrap(self.native.scale))
+        end,
+        set = function(self, value)
+            self.native.scale = value.native
+        end
+    },
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "transpose",
+    {get = function(self)
+        return ____makerStack.values(Matrix4:wrap(self.native.transpose))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "inverse",
+    {get = function(self)
+        return ____makerStack.values(Matrix4:wrap(self.native.inverse))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Matrix4:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Matrix4.prototype,
+    "IDENTITY",
+    {get = function(self)
+        return ____makerStack.values(Matrix4:wrap(self.native.IDENTITY))
+    end},
+    true
+)
+--- 以最小和最大坐标表示的二维矩形。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.RectInstance = __TS__Class()
-local RectInstance = ____exports.RectInstance
-RectInstance.name = "RectInstance"
-function RectInstance.prototype.____constructor(self, value)
+____exports.Rect = __TS__Class()
+local Rect = ____exports.Rect
+Rect.name = "Rect"
+function Rect.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function RectInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(RectInstance, value))
+function Rect.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Rect, value))
 end
-function RectInstance.prototype.Define(self, rect)
+function Rect.prototype.Define(self, rect)
     local result = self.native:Define(rect.native)
-    checkSdkReturn(result, "Rect:Define .emmylua/Rect.d.lua:34 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Define .emmylua/Rect.d.lua:34 #1", {kind = "nil"})
 end
-function RectInstance.prototype.Merge(self, point)
+function Rect.prototype.Merge(self, point)
     local result = self.native:Merge(point.native)
-    checkSdkReturn(result, "Rect:Merge .emmylua/Rect.d.lua:47 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Merge .emmylua/Rect.d.lua:47 #1", {kind = "nil"})
 end
-function RectInstance.prototype.Clear(self)
+function Rect.prototype.Clear(self)
     local result = self.native:Clear()
-    checkSdkReturn(result, "Rect:Clear .emmylua/Rect.d.lua:54 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Clear .emmylua/Rect.d.lua:54 #1", {kind = "nil"})
 end
-function RectInstance.prototype.Clip(self, rect)
+function Rect.prototype.Clip(self, rect)
     local result = self.native:Clip(rect.native)
-    checkSdkReturn(result, "Rect:Clip .emmylua/Rect.d.lua:58 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Clip .emmylua/Rect.d.lua:58 #1", {kind = "nil"})
 end
-function RectInstance.prototype.Defined(self)
-    return ____makerStack.values(checkSdkReturn(
+function Rect.prototype.Defined(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Defined(),
         "Rect:Defined .emmylua/Rect.d.lua:61 #1",
         {kind = "boolean"}
     ))
 end
-function RectInstance.prototype.Center(self)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Rect.prototype.Center(self)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:Center(),
         "Rect:Center .emmylua/Rect.d.lua:64 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function RectInstance.prototype.Size(self)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Rect.prototype.Size(self)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:Size(),
         "Rect:Size .emmylua/Rect.d.lua:67 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function RectInstance.prototype.HalfSize(self)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+function Rect.prototype.HalfSize(self)
+    return ____makerStack.values(Vector2:wrap(SdkReturn:check(
         self.native:HalfSize(),
         "Rect:HalfSize .emmylua/Rect.d.lua:70 #1",
         {kind = "Vector2", classes = {"Vector2"}}
     )))
 end
-function RectInstance.prototype.Equals(self, rhs)
-    return ____makerStack.values(checkSdkReturn(
+function Rect.prototype.Equals(self, rhs)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Equals(rhs.native),
         "Rect:Equals .emmylua/Rect.d.lua:74 #1",
         {kind = "boolean"}
     ))
 end
-function RectInstance.prototype.IsInside(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Rect.prototype.IsInside(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(point.native),
         "Rect:IsInside .emmylua/Rect.d.lua:78 #1",
         {kind = "integer"}
     ))
 end
-function RectInstance.prototype.ToVector4(self)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+function Rect.prototype.ToVector4(self)
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         self.native:ToVector4(),
         "Rect:ToVector4 .emmylua/Rect.d.lua:85 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
-function RectInstance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function Rect.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "Rect:ToString .emmylua/Rect.d.lua:88 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function RectInstance.new(_self, ...)
+function Rect.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch521 = #args
-        local ____cond521 = ____switch521 == 0
-        if ____cond521 then
+        local ____switch531 = #args
+        local ____cond531 = ____switch531 == 0
+        if ____cond531 then
             do
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect.new(),
                     "Rect.new .emmylua/Rect.d.lua:30 #1",
                     {kind = "Rect", classes = {"Rect"}}
                 )))
             end
         end
-        ____cond521 = ____cond521 or ____switch521 == 1
-        ---@cast ____cond521 boolean
-        if ____cond521 then
+        ____cond531 = ____cond531 or ____switch531 == 1
+        ---@cast ____cond531 boolean
+        if ____cond531 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, RectInstance) then
-                    return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Rect) then
+                    return ____makerStack.values(Rect:wrap(SdkReturn:check(
                         Raw.Rect.new(v0.native),
                         "Rect.new .emmylua/Rect.d.lua:22 #1",
                         {kind = "Rect", classes = {"Rect"}}
                     )))
                 end
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect.new(v0.native),
                     "Rect.new .emmylua/Rect.d.lua:28 #1",
                     {kind = "Rect", classes = {"Rect"}}
                 )))
             end
         end
-        ____cond521 = ____cond521 or ____switch521 == 2
-        ---@cast ____cond521 boolean
-        if ____cond521 then
+        ____cond531 = ____cond531 or ____switch531 == 2
+        ---@cast ____cond531 boolean
+        if ____cond531 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect.new(v0.native, v1.native),
                     "Rect.new .emmylua/Rect.d.lua:24 #1",
                     {kind = "Rect", classes = {"Rect"}}
                 )))
             end
         end
-        ____cond521 = ____cond521 or ____switch521 == 4
-        ---@cast ____cond521 boolean
-        if ____cond521 then
+        ____cond531 = ____cond531 or ____switch531 == 4
+        ---@cast ____cond531 boolean
+        if ____cond531 then
             do
                 local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect.new(v0, v1, v2, v3),
                     "Rect.new .emmylua/Rect.d.lua:26 #1",
                     {kind = "Rect", classes = {"Rect"}}
@@ -4016,149 +4100,77 @@ function RectInstance.new(_self, ...)
         end
     until true
 end
-function RectInstance.prototype.DefineByVector2AndVector2(self, min, max)
+function Rect.prototype.DefineByVector2AndVector2(self, min, max)
     local result = self.native:Define(min.native, max.native)
-    checkSdkReturn(result, "Rect:Define .emmylua/Rect.d.lua:39 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Define .emmylua/Rect.d.lua:39 #1", {kind = "nil"})
 end
-function RectInstance.prototype.DefineByVector2(self, point)
+function Rect.prototype.DefineByVector2(self, point)
     local result = self.native:Define(point.native)
-    checkSdkReturn(result, "Rect:Define .emmylua/Rect.d.lua:43 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Define .emmylua/Rect.d.lua:43 #1", {kind = "nil"})
 end
-function RectInstance.prototype.MergeByRect(self, rect)
+function Rect.prototype.MergeByRect(self, rect)
     local result = self.native:Merge(rect.native)
-    checkSdkReturn(result, "Rect:Merge .emmylua/Rect.d.lua:51 #1", {kind = "nil"})
+    SdkReturn:check(result, "Rect:Merge .emmylua/Rect.d.lua:51 #1", {kind = "nil"})
 end
-function RectInstance.prototype.IsInsideByRect(self, rect)
-    return ____makerStack.values(checkSdkReturn(
+function Rect.prototype.IsInsideByRect(self, rect)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(rect.native),
         "Rect:IsInside .emmylua/Rect.d.lua:82 #1",
         {kind = "integer"}
     ))
 end
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "min",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.min))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "max",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.max))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "FULL",
-    {get = function(self)
-        return ____makerStack.values(RectInstance:wrap(self.native.FULL))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "POSITIVE",
-    {get = function(self)
-        return ____makerStack.values(RectInstance:wrap(self.native.POSITIVE))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "ZERO",
-    {get = function(self)
-        return ____makerStack.values(RectInstance:wrap(self.native.ZERO))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "center",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.center))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "size",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.size))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RectInstance.prototype,
-    "halfSize",
-    {get = function(self)
-        return ____makerStack.values(Vector2Instance:wrap(self.native.halfSize))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Rect(_self, ...)
+function Rect.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch541 = #args
-        local ____cond541 = ____switch541 == 0
-        if ____cond541 then
+        local ____switch542 = #args
+        local ____cond542 = ____switch542 == 0
+        if ____cond542 then
             do
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect(),
                     "Rect .emmylua/Rect.d.lua:10 #1",
                     {kind = "Rect", classes = {"Rect"}}
                 )))
             end
         end
-        ____cond541 = ____cond541 or ____switch541 == 1
-        ---@cast ____cond541 boolean
-        if ____cond541 then
+        ____cond542 = ____cond542 or ____switch542 == 1
+        ---@cast ____cond542 boolean
+        if ____cond542 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, RectInstance) then
-                    return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Rect) then
+                    return ____makerStack.values(Rect:wrap(SdkReturn:check(
                         Raw.Rect(v0.native),
                         "Rect .emmylua/Rect.d.lua:6 #1",
                         {kind = "Rect", classes = {"Rect"}}
                     )))
                 end
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect(v0.native),
                     "Rect .emmylua/Rect.d.lua:9 #1",
                     {kind = "Rect", classes = {"Rect"}}
                 )))
             end
         end
-        ____cond541 = ____cond541 or ____switch541 == 2
-        ---@cast ____cond541 boolean
-        if ____cond541 then
+        ____cond542 = ____cond542 or ____switch542 == 2
+        ---@cast ____cond542 boolean
+        if ____cond542 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect(v0.native, v1.native),
                     "Rect .emmylua/Rect.d.lua:7 #1",
                     {kind = "Rect", classes = {"Rect"}}
                 )))
             end
         end
-        ____cond541 = ____cond541 or ____switch541 == 4
-        ---@cast ____cond541 boolean
-        if ____cond541 then
+        ____cond542 = ____cond542 or ____switch542 == 4
+        ---@cast ____cond542 boolean
+        if ____cond542 then
             do
                 local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Rect:wrap(SdkReturn:check(
                     Raw.Rect(v0, v1, v2, v3),
                     "Rect .emmylua/Rect.d.lua:8 #1",
                     {kind = "Rect", classes = {"Rect"}}
@@ -4167,88 +4179,177 @@ function ____exports.Rect(_self, ...)
         end
     until true
 end
----
+-- TS this -> _self
+function Rect.GetSafeAreaInsets(_self, ...)
+    return ____makerStack.values(Rect:wrap(SdkReturn:check(
+        Raw.GetSafeAreaInsets(...),
+        "GetSafeAreaInsets .emmylua/Common.d.lua:10 #1",
+        {kind = "Rect", classes = {"Rect"}}
+    )))
+end
+-- TS this -> _self
+function Rect.parse(_self, source)
+    return ____makerStack.values(Rect:wrap(SdkReturn:check(
+        Raw.ToRect(source),
+        "ToRect .emmylua/StringUtils.d.lua:55 #1",
+        {kind = "Rect", classes = {"Rect"}}
+    )))
+end
+__TS__SetDescriptor(
+    Rect.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "min",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.min))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "max",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.max))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "FULL",
+    {get = function(self)
+        return ____makerStack.values(Rect:wrap(self.native.FULL))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "POSITIVE",
+    {get = function(self)
+        return ____makerStack.values(Rect:wrap(self.native.POSITIVE))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "ZERO",
+    {get = function(self)
+        return ____makerStack.values(Rect:wrap(self.native.ZERO))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "center",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.center))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "size",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.size))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Rect.prototype,
+    "halfSize",
+    {get = function(self)
+        return ____makerStack.values(Vector2:wrap(self.native.halfSize))
+    end},
+    true
+)
+--- 以左、上、右、下四个整数边界表示的矩形。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.IntRectInstance = __TS__Class()
-local IntRectInstance = ____exports.IntRectInstance
-IntRectInstance.name = "IntRectInstance"
-function IntRectInstance.prototype.____constructor(self, value)
+____exports.IntRect = __TS__Class()
+local IntRect = ____exports.IntRect
+IntRect.name = "IntRect"
+function IntRect.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function IntRectInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(IntRectInstance, value))
+function IntRect.wrap(_self, value)
+    return ____makerStack.values(__TS__New(IntRect, value))
 end
-function IntRectInstance.prototype.Size(self)
-    return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+function IntRect.prototype.Size(self)
+    return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
         self.native:Size(),
         "IntRect:Size .emmylua/Rect.d.lua:114 #1",
         {kind = "IntVector2", classes = {"IntVector2"}}
     )))
 end
-function IntRectInstance.prototype.Width(self)
-    return ____makerStack.values(checkSdkReturn(
+function IntRect.prototype.Width(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Width(),
         "IntRect:Width .emmylua/Rect.d.lua:117 #1",
         {kind = "integer"}
     ))
 end
-function IntRectInstance.prototype.Height(self)
-    return ____makerStack.values(checkSdkReturn(
+function IntRect.prototype.Height(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Height(),
         "IntRect:Height .emmylua/Rect.d.lua:120 #1",
         {kind = "integer"}
     ))
 end
-function IntRectInstance.prototype.IsInside(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function IntRect.prototype.IsInside(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(point.native),
         "IntRect:IsInside .emmylua/Rect.d.lua:124 #1",
         {kind = "integer"}
     ))
 end
-function IntRectInstance.prototype.Clip(self, rect)
+function IntRect.prototype.Clip(self, rect)
     local result = self.native:Clip(rect.native)
-    checkSdkReturn(result, "IntRect:Clip .emmylua/Rect.d.lua:128 #1", {kind = "nil"})
+    SdkReturn:check(result, "IntRect:Clip .emmylua/Rect.d.lua:128 #1", {kind = "nil"})
 end
-function IntRectInstance.prototype.Merge(self, rect)
+function IntRect.prototype.Merge(self, rect)
     local result = self.native:Merge(rect.native)
-    checkSdkReturn(result, "IntRect:Merge .emmylua/Rect.d.lua:132 #1", {kind = "nil"})
+    SdkReturn:check(result, "IntRect:Merge .emmylua/Rect.d.lua:132 #1", {kind = "nil"})
 end
 -- TS this -> _self
-function IntRectInstance.new(_self, ...)
+function IntRect.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch556 = #args
-        local ____cond556 = ____switch556 == 0
-        if ____cond556 then
+        local ____switch568 = #args
+        local ____cond568 = ____switch568 == 0
+        if ____cond568 then
             do
-                return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntRect:wrap(SdkReturn:check(
                     Raw.IntRect.new(),
                     "IntRect.new .emmylua/Rect.d.lua:111 #1",
                     {kind = "IntRect", classes = {"IntRect"}}
                 )))
             end
         end
-        ____cond556 = ____cond556 or ____switch556 == 2
-        ---@cast ____cond556 boolean
-        if ____cond556 then
+        ____cond568 = ____cond568 or ____switch568 == 2
+        ---@cast ____cond568 boolean
+        if ____cond568 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntRect:wrap(SdkReturn:check(
                     Raw.IntRect.new(v0.native, v1.native),
                     "IntRect.new .emmylua/Rect.d.lua:109 #1",
                     {kind = "IntRect", classes = {"IntRect"}}
                 )))
             end
         end
-        ____cond556 = ____cond556 or ____switch556 == 4
-        ---@cast ____cond556 boolean
-        if ____cond556 then
+        ____cond568 = ____cond568 or ____switch568 == 4
+        ---@cast ____cond568 boolean
+        if ____cond568 then
             do
                 local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(IntRect:wrap(SdkReturn:check(
                     Raw.IntRect.new(v0, v1, v2, v3),
                     "IntRect.new .emmylua/Rect.d.lua:107 #1",
                     {kind = "IntRect", classes = {"IntRect"}}
@@ -4257,8 +4358,57 @@ function IntRectInstance.new(_self, ...)
         end
     until true
 end
+-- TS this -> _self
+function IntRect.create(_self, ...)
+    local args = {...}
+    repeat
+        local ____switch573 = #args
+        local ____cond573 = ____switch573 == 0
+        if ____cond573 then
+            do
+                return ____makerStack.values(IntRect:wrap(SdkReturn:check(
+                    Raw.IntRect(),
+                    "IntRect .emmylua/Rect.d.lua:95 #1",
+                    {kind = "IntRect", classes = {"IntRect"}}
+                )))
+            end
+        end
+        ____cond573 = ____cond573 or ____switch573 == 2
+        ---@cast ____cond573 boolean
+        if ____cond573 then
+            do
+                local v0, v1 = table.unpack(args, 1, 2)
+                return ____makerStack.values(IntRect:wrap(SdkReturn:check(
+                    Raw.IntRect(v0.native, v1.native),
+                    "IntRect .emmylua/Rect.d.lua:94 #1",
+                    {kind = "IntRect", classes = {"IntRect"}}
+                )))
+            end
+        end
+        ____cond573 = ____cond573 or ____switch573 == 4
+        ---@cast ____cond573 boolean
+        if ____cond573 then
+            do
+                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
+                return ____makerStack.values(IntRect:wrap(SdkReturn:check(
+                    Raw.IntRect(v0, v1, v2, v3),
+                    "IntRect .emmylua/Rect.d.lua:93 #1",
+                    {kind = "IntRect", classes = {"IntRect"}}
+                )))
+            end
+        end
+    until true
+end
+-- TS this -> _self
+function IntRect.parse(_self, source)
+    return ____makerStack.values(IntRect:wrap(SdkReturn:check(
+        Raw.ToIntRect(source),
+        "ToIntRect .emmylua/StringUtils.d.lua:39 #1",
+        {kind = "IntRect", classes = {"IntRect"}}
+    )))
+end
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "native",
     {get = function(self)
         return self.handle
@@ -4266,7 +4416,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "left",
     {
         get = function(self)
@@ -4279,7 +4429,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "top",
     {
         get = function(self)
@@ -4292,7 +4442,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "right",
     {
         get = function(self)
@@ -4305,7 +4455,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "bottom",
     {
         get = function(self)
@@ -4318,23 +4468,23 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "ZERO",
     {get = function(self)
-        return ____makerStack.values(IntRectInstance:wrap(self.native.ZERO))
+        return ____makerStack.values(IntRect:wrap(self.native.ZERO))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "size",
     {get = function(self)
-        return ____makerStack.values(IntVector2Instance:wrap(self.native.size))
+        return ____makerStack.values(IntVector2:wrap(self.native.size))
     end},
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "width",
     {get = function(self)
         return self.native.width
@@ -4342,230 +4492,190 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    IntRectInstance.prototype,
+    IntRect.prototype,
     "height",
     {get = function(self)
         return self.native.height
     end},
     true
 )
--- TS this -> _self
-function ____exports.IntRect(_self, ...)
-    local args = {...}
-    repeat
-        local ____switch574 = #args
-        local ____cond574 = ____switch574 == 0
-        if ____cond574 then
-            do
-                return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
-                    Raw.IntRect(),
-                    "IntRect .emmylua/Rect.d.lua:95 #1",
-                    {kind = "IntRect", classes = {"IntRect"}}
-                )))
-            end
-        end
-        ____cond574 = ____cond574 or ____switch574 == 2
-        ---@cast ____cond574 boolean
-        if ____cond574 then
-            do
-                local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
-                    Raw.IntRect(v0.native, v1.native),
-                    "IntRect .emmylua/Rect.d.lua:94 #1",
-                    {kind = "IntRect", classes = {"IntRect"}}
-                )))
-            end
-        end
-        ____cond574 = ____cond574 or ____switch574 == 4
-        ---@cast ____cond574 boolean
-        if ____cond574 then
-            do
-                local v0, v1, v2, v3 = table.unpack(args, 1, 4)
-                return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
-                    Raw.IntRect(v0, v1, v2, v3),
-                    "IntRect .emmylua/Rect.d.lua:93 #1",
-                    {kind = "IntRect", classes = {"IntRect"}}
-                )))
-            end
-        end
-    until true
-end
----
+--- 与坐标轴对齐的三维包围盒。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.BoundingBoxInstance = __TS__Class()
-local BoundingBoxInstance = ____exports.BoundingBoxInstance
-BoundingBoxInstance.name = "BoundingBoxInstance"
-function BoundingBoxInstance.prototype.____constructor(self, value)
+____exports.BoundingBox = __TS__Class()
+local BoundingBox = ____exports.BoundingBox
+BoundingBox.name = "BoundingBox"
+function BoundingBox.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function BoundingBoxInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(BoundingBoxInstance, value))
+function BoundingBox.wrap(_self, value)
+    return ____makerStack.values(__TS__New(BoundingBox, value))
 end
-function BoundingBoxInstance.prototype.Define(self, box)
+function BoundingBox.prototype.Define(self, box)
     local result = self.native:Define(box.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:40 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:40 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.Merge(self, point)
+function BoundingBox.prototype.Merge(self, point)
     local result = self.native:Merge(point.native)
-    checkSdkReturn(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:74 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:74 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.Clip(self, box)
+function BoundingBox.prototype.Clip(self, box)
     local result = self.native:Clip(box.native)
-    checkSdkReturn(result, "BoundingBox:Clip .emmylua/BoundingBox.d.lua:94 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Clip .emmylua/BoundingBox.d.lua:94 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.Transform(self, transform)
+function BoundingBox.prototype.Transform(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "BoundingBox:Transform .emmylua/BoundingBox.d.lua:98 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Transform .emmylua/BoundingBox.d.lua:98 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.Clear(self)
+function BoundingBox.prototype.Clear(self)
     local result = self.native:Clear()
-    checkSdkReturn(result, "BoundingBox:Clear .emmylua/BoundingBox.d.lua:105 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Clear .emmylua/BoundingBox.d.lua:105 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.Defined(self)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.Defined(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Defined(),
         "BoundingBox:Defined .emmylua/BoundingBox.d.lua:108 #1",
         {kind = "boolean"}
     ))
 end
-function BoundingBoxInstance.prototype.Center(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function BoundingBox.prototype.Center(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Center(),
         "BoundingBox:Center .emmylua/BoundingBox.d.lua:111 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function BoundingBoxInstance.prototype.Size(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function BoundingBox.prototype.Size(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Size(),
         "BoundingBox:Size .emmylua/BoundingBox.d.lua:114 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function BoundingBoxInstance.prototype.HalfSize(self)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function BoundingBox.prototype.HalfSize(self)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:HalfSize(),
         "BoundingBox:HalfSize .emmylua/BoundingBox.d.lua:117 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function BoundingBoxInstance.prototype.Transformed(self, transform)
-    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+function BoundingBox.prototype.Transformed(self, transform)
+    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "BoundingBox:Transformed .emmylua/BoundingBox.d.lua:121 #1",
         {kind = "BoundingBox", classes = {"BoundingBox"}}
     )))
 end
-function BoundingBoxInstance.prototype.Projected(self, projection)
-    return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+function BoundingBox.prototype.Projected(self, projection)
+    return ____makerStack.values(Rect:wrap(SdkReturn:check(
         self.native:Projected(projection.native),
         "BoundingBox:Projected .emmylua/BoundingBox.d.lua:129 #1",
         {kind = "Rect", classes = {"Rect"}}
     )))
 end
-function BoundingBoxInstance.prototype.DistanceToPoint(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.DistanceToPoint(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:DistanceToPoint(point.native),
         "BoundingBox:DistanceToPoint .emmylua/BoundingBox.d.lua:133 #1",
         {kind = "number"}
     ))
 end
-function BoundingBoxInstance.prototype.IsInside(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.IsInside(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(point.native),
         "BoundingBox:IsInside .emmylua/BoundingBox.d.lua:137 #1",
         {kind = "integer"}
     ))
 end
-function BoundingBoxInstance.prototype.IsInsideFast(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.IsInsideFast(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInsideFast(box.native),
         "BoundingBox:IsInsideFast .emmylua/BoundingBox.d.lua:149 #1",
         {kind = "integer"}
     ))
 end
-function BoundingBoxInstance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "BoundingBox:ToString .emmylua/BoundingBox.d.lua:156 #1",
         {kind = "string"}
     ))
 end
 -- TS this -> _self
-function BoundingBoxInstance.new(_self, ...)
+function BoundingBox.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch596 = #args
-        local ____cond596 = ____switch596 == 0
-        if ____cond596 then
+        local ____switch609 = #args
+        local ____cond609 = ____switch609 == 0
+        if ____cond609 then
             do
-                return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                     Raw.BoundingBox.new(),
                     "BoundingBox.new .emmylua/BoundingBox.d.lua:36 #1",
                     {kind = "BoundingBox", classes = {"BoundingBox"}}
                 )))
             end
         end
-        ____cond596 = ____cond596 or ____switch596 == 1
-        ---@cast ____cond596 boolean
-        if ____cond596 then
+        ____cond609 = ____cond609 or ____switch609 == 1
+        ---@cast ____cond609 boolean
+        if ____cond609 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, BoundingBoxInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, BoundingBox) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox.new(v0.native),
                         "BoundingBox.new .emmylua/BoundingBox.d.lua:22 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, RectInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Rect) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox.new(v0.native),
                         "BoundingBox.new .emmylua/BoundingBox.d.lua:24 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, ____exports.FrustumInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, ____exports.Frustum) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox.new(v0.native),
                         "BoundingBox.new .emmylua/BoundingBox.d.lua:30 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, ____exports.PolyhedronInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, ____exports.Polyhedron) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox.new(v0.native),
                         "BoundingBox.new .emmylua/BoundingBox.d.lua:32 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                     Raw.BoundingBox.new(v0.native),
                     "BoundingBox.new .emmylua/BoundingBox.d.lua:34 #1",
                     {kind = "BoundingBox", classes = {"BoundingBox"}}
                 )))
             end
         end
-        ____cond596 = ____cond596 or ____switch596 == 2
-        ---@cast ____cond596 boolean
-        if ____cond596 then
+        ____cond609 = ____cond609 or ____switch609 == 2
+        ---@cast ____cond609 boolean
+        if ____cond609 then
             do
                 -- TS this -> _self2
                 local function isVector3Input(_self2, values)
-                    return ____makerStack.values(__TS__InstanceOf(values[1], Vector3Instance))
+                    return ____makerStack.values(__TS__InstanceOf(values[1], Vector3))
                 end
                 if isVector3Input(nil, args) then
                     local v0, v1 = table.unpack(args, 1, 2)
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox.new(v0.native, v1.native),
                         "BoundingBox.new .emmylua/BoundingBox.d.lua:26 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                     Raw.BoundingBox.new(v0, v1),
                     "BoundingBox.new .emmylua/BoundingBox.d.lua:28 #1",
                     {kind = "BoundingBox", classes = {"BoundingBox"}}
@@ -4574,203 +4684,155 @@ function BoundingBoxInstance.new(_self, ...)
         end
     until true
 end
-function BoundingBoxInstance.prototype.DefineByRect(self, rect)
+function BoundingBox.prototype.DefineByRect(self, rect)
     local result = self.native:Define(rect.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:44 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:44 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.DefineByVector3AndVector3(self, min, max)
+function BoundingBox.prototype.DefineByVector3AndVector3(self, min, max)
     local result = self.native:Define(min.native, max.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:49 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:49 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.DefineByMinAndMax(self, min, max)
+function BoundingBox.prototype.DefineByMinAndMax(self, min, max)
     local result = self.native:Define(min, max)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:54 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:54 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.DefineByVector3(self, point)
+function BoundingBox.prototype.DefineByVector3(self, point)
     local result = self.native:Define(point.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:58 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:58 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.DefineByFrustum(self, frustum)
+function BoundingBox.prototype.DefineByFrustum(self, frustum)
     local result = self.native:Define(frustum.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:62 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:62 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.DefineByPolyhedron(self, poly)
+function BoundingBox.prototype.DefineByPolyhedron(self, poly)
     local result = self.native:Define(poly.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:66 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:66 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.DefineBySphere(self, sphere)
+function BoundingBox.prototype.DefineBySphere(self, sphere)
     local result = self.native:Define(sphere.native)
-    checkSdkReturn(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:70 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Define .emmylua/BoundingBox.d.lua:70 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.MergeByBoundingBox(self, box)
+function BoundingBox.prototype.MergeByBoundingBox(self, box)
     local result = self.native:Merge(box.native)
-    checkSdkReturn(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:78 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:78 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.MergeByFrustum(self, frustum)
+function BoundingBox.prototype.MergeByFrustum(self, frustum)
     local result = self.native:Merge(frustum.native)
-    checkSdkReturn(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:82 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:82 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.MergeByPolyhedron(self, poly)
+function BoundingBox.prototype.MergeByPolyhedron(self, poly)
     local result = self.native:Merge(poly.native)
-    checkSdkReturn(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:86 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:86 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.MergeBySphere(self, sphere)
+function BoundingBox.prototype.MergeBySphere(self, sphere)
     local result = self.native:Merge(sphere.native)
-    checkSdkReturn(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:90 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Merge .emmylua/BoundingBox.d.lua:90 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.TransformByMatrix3x4(self, transform)
+function BoundingBox.prototype.TransformByMatrix3x4(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "BoundingBox:Transform .emmylua/BoundingBox.d.lua:102 #1", {kind = "nil"})
+    SdkReturn:check(result, "BoundingBox:Transform .emmylua/BoundingBox.d.lua:102 #1", {kind = "nil"})
 end
-function BoundingBoxInstance.prototype.IsInsideByBoundingBox(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.IsInsideByBoundingBox(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(box.native),
         "BoundingBox:IsInside .emmylua/BoundingBox.d.lua:141 #1",
         {kind = "integer"}
     ))
 end
-function BoundingBoxInstance.prototype.IsInsideBySphere(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.IsInsideBySphere(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(sphere.native),
         "BoundingBox:IsInside .emmylua/BoundingBox.d.lua:145 #1",
         {kind = "integer"}
     ))
 end
-function BoundingBoxInstance.prototype.TransformedByMatrix3x4(self, transform)
-    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+function BoundingBox.prototype.TransformedByMatrix3x4(self, transform)
+    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "BoundingBox:Transformed .emmylua/BoundingBox.d.lua:125 #1",
         {kind = "BoundingBox", classes = {"BoundingBox"}}
     )))
 end
-function BoundingBoxInstance.prototype.IsInsideFastBySphere(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function BoundingBox.prototype.IsInsideFastBySphere(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInsideFast(sphere.native),
         "BoundingBox:IsInsideFast .emmylua/BoundingBox.d.lua:153 #1",
         {kind = "integer"}
     ))
 end
-__TS__SetDescriptor(
-    BoundingBoxInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    BoundingBoxInstance.prototype,
-    "min",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.min))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    BoundingBoxInstance.prototype,
-    "max",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.max))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    BoundingBoxInstance.prototype,
-    "center",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.center))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    BoundingBoxInstance.prototype,
-    "size",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.size))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    BoundingBoxInstance.prototype,
-    "halfSize",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.halfSize))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.BoundingBox(_self, ...)
+function BoundingBox.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch629 = #args
-        local ____cond629 = ____switch629 == 0
-        if ____cond629 then
+        local ____switch636 = #args
+        local ____cond636 = ____switch636 == 0
+        if ____cond636 then
             do
-                return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                     Raw.BoundingBox(),
                     "BoundingBox .emmylua/BoundingBox.d.lua:13 #1",
                     {kind = "BoundingBox", classes = {"BoundingBox"}}
                 )))
             end
         end
-        ____cond629 = ____cond629 or ____switch629 == 1
-        ---@cast ____cond629 boolean
-        if ____cond629 then
+        ____cond636 = ____cond636 or ____switch636 == 1
+        ---@cast ____cond636 boolean
+        if ____cond636 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, BoundingBoxInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, BoundingBox) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox(v0.native),
                         "BoundingBox .emmylua/BoundingBox.d.lua:6 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, RectInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Rect) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox(v0.native),
                         "BoundingBox .emmylua/BoundingBox.d.lua:7 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, ____exports.FrustumInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, ____exports.Frustum) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox(v0.native),
                         "BoundingBox .emmylua/BoundingBox.d.lua:10 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, ____exports.PolyhedronInstance) then
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, ____exports.Polyhedron) then
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox(v0.native),
                         "BoundingBox .emmylua/BoundingBox.d.lua:11 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
-                return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                     Raw.BoundingBox(v0.native),
                     "BoundingBox .emmylua/BoundingBox.d.lua:12 #1",
                     {kind = "BoundingBox", classes = {"BoundingBox"}}
                 )))
             end
         end
-        ____cond629 = ____cond629 or ____switch629 == 2
-        ---@cast ____cond629 boolean
-        if ____cond629 then
+        ____cond636 = ____cond636 or ____switch636 == 2
+        ---@cast ____cond636 boolean
+        if ____cond636 then
             do
                 -- TS this -> _self2
                 local function isVector3Input(_self2, values)
-                    return ____makerStack.values(__TS__InstanceOf(values[1], Vector3Instance))
+                    return ____makerStack.values(__TS__InstanceOf(values[1], Vector3))
                 end
                 if isVector3Input(nil, args) then
                     local v0, v1 = table.unpack(args, 1, 2)
-                    return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                    return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                         Raw.BoundingBox(v0.native, v1.native),
                         "BoundingBox .emmylua/BoundingBox.d.lua:8 #1",
                         {kind = "BoundingBox", classes = {"BoundingBox"}}
                     )))
                 end
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(BoundingBoxInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(BoundingBox:wrap(SdkReturn:check(
                     Raw.BoundingBox(v0, v1),
                     "BoundingBox .emmylua/BoundingBox.d.lua:9 #1",
                     {kind = "BoundingBox", classes = {"BoundingBox"}}
@@ -4779,91 +4841,140 @@ function ____exports.BoundingBox(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    BoundingBox.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    BoundingBox.prototype,
+    "min",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.min))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    BoundingBox.prototype,
+    "max",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.max))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    BoundingBox.prototype,
+    "center",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.center))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    BoundingBox.prototype,
+    "size",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.size))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    BoundingBox.prototype,
+    "halfSize",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.halfSize))
+    end},
+    true
+)
+--- 由起点和方向确定的三维射线。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.RayInstance = __TS__Class()
-local RayInstance = ____exports.RayInstance
-RayInstance.name = "RayInstance"
-function RayInstance.prototype.____constructor(self, value)
+____exports.Ray = __TS__Class()
+local Ray = ____exports.Ray
+Ray.name = "Ray"
+function Ray.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function RayInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(RayInstance, value))
+function Ray.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Ray, value))
 end
-function RayInstance.prototype.Define(self, origin, direction)
+function Ray.prototype.Define(self, origin, direction)
     local result = self.native:Define(origin.native, direction.native)
-    checkSdkReturn(result, "Ray:Define .emmylua/Ray.d.lua:23 #1", {kind = "nil"})
+    SdkReturn:check(result, "Ray:Define .emmylua/Ray.d.lua:23 #1", {kind = "nil"})
 end
-function RayInstance.prototype.Project(self, point)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Ray.prototype.Project(self, point)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Project(point.native),
         "Ray:Project .emmylua/Ray.d.lua:27 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function RayInstance.prototype.Distance(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Ray.prototype.Distance(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Distance(point.native),
         "Ray:Distance .emmylua/Ray.d.lua:31 #1",
         {kind = "number"}
     ))
 end
-function RayInstance.prototype.ClosestPoint(self, ray)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Ray.prototype.ClosestPoint(self, ray)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:ClosestPoint(ray.native),
         "Ray:ClosestPoint .emmylua/Ray.d.lua:35 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function RayInstance.prototype.HitDistance(self, plane)
-    return ____makerStack.values(checkSdkReturn(
+function Ray.prototype.HitDistance(self, plane)
+    return ____makerStack.values(SdkReturn:check(
         self.native:HitDistance(plane.native),
         "Ray:HitDistance .emmylua/Ray.d.lua:39 #1",
         {kind = "number"}
     ))
 end
-function RayInstance.prototype.Transformed(self, transform)
-    return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+function Ray.prototype.Transformed(self, transform)
+    return ____makerStack.values(Ray:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Ray:Transformed .emmylua/Ray.d.lua:62 #1",
         {kind = "Ray", classes = {"Ray"}}
     )))
 end
 -- TS this -> _self
-function RayInstance.new(_self, ...)
+function Ray.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch648 = #args
-        local ____cond648 = ____switch648 == 0
-        if ____cond648 then
+        local ____switch661 = #args
+        local ____cond661 = ____switch661 == 0
+        if ____cond661 then
             do
-                return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Ray:wrap(SdkReturn:check(
                     Raw.Ray.new(),
                     "Ray.new .emmylua/Ray.d.lua:18 #1",
                     {kind = "Ray", classes = {"Ray"}}
                 )))
             end
         end
-        ____cond648 = ____cond648 or ____switch648 == 1
-        ---@cast ____cond648 boolean
-        if ____cond648 then
+        ____cond661 = ____cond661 or ____switch661 == 1
+        ---@cast ____cond661 boolean
+        if ____cond661 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Ray:wrap(SdkReturn:check(
                     Raw.Ray.new(v0.native),
                     "Ray.new .emmylua/Ray.d.lua:16 #1",
                     {kind = "Ray", classes = {"Ray"}}
                 )))
             end
         end
-        ____cond648 = ____cond648 or ____switch648 == 2
-        ---@cast ____cond648 boolean
-        if ____cond648 then
+        ____cond661 = ____cond661 or ____switch661 == 2
+        ---@cast ____cond661 boolean
+        if ____cond661 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Ray:wrap(SdkReturn:check(
                     Raw.Ray.new(v0.native, v1.native),
                     "Ray.new .emmylua/Ray.d.lua:14 #1",
                     {kind = "Ray", classes = {"Ray"}}
@@ -4872,91 +4983,67 @@ function RayInstance.new(_self, ...)
         end
     until true
 end
-function RayInstance.prototype.HitDistanceByBoundingBox(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function Ray.prototype.HitDistanceByBoundingBox(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:HitDistance(box.native),
         "Ray:HitDistance .emmylua/Ray.d.lua:43 #1",
         {kind = "number"}
     ))
 end
-function RayInstance.prototype.HitDistanceByFrustum(self, frustum, ...)
-    return ____makerStack.values(checkSdkReturn(
+function Ray.prototype.HitDistanceByFrustum(self, frustum, ...)
+    return ____makerStack.values(SdkReturn:check(
         self.native:HitDistance(frustum.native, ...),
         "Ray:HitDistance .emmylua/Ray.d.lua:48 #1",
         {kind = "number"}
     ))
 end
-function RayInstance.prototype.HitDistanceBySphere(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function Ray.prototype.HitDistanceBySphere(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:HitDistance(sphere.native),
         "Ray:HitDistance .emmylua/Ray.d.lua:52 #1",
         {kind = "number"}
     ))
 end
-function RayInstance.prototype.HitDistanceByVector3(self, v0, v1, v2)
-    return ____makerStack.values(checkSdkReturn(
+function Ray.prototype.HitDistanceByVector3(self, v0, v1, v2)
+    return ____makerStack.values(SdkReturn:check(
         self.native:HitDistance(v0.native, v1.native, v2.native),
         "Ray:HitDistance .emmylua/Ray.d.lua:58 #1",
         {kind = "number"}
     ))
 end
-__TS__SetDescriptor(
-    RayInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RayInstance.prototype,
-    "origin",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.origin))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    RayInstance.prototype,
-    "direction",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.direction))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Ray(_self, ...)
+function Ray.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch660 = #args
-        local ____cond660 = ____switch660 == 0
-        if ____cond660 then
+        local ____switch670 = #args
+        local ____cond670 = ____switch670 == 0
+        if ____cond670 then
             do
-                return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Ray:wrap(SdkReturn:check(
                     Raw.Ray(),
                     "Ray .emmylua/Ray.d.lua:8 #1",
                     {kind = "Ray", classes = {"Ray"}}
                 )))
             end
         end
-        ____cond660 = ____cond660 or ____switch660 == 1
-        ---@cast ____cond660 boolean
-        if ____cond660 then
+        ____cond670 = ____cond670 or ____switch670 == 1
+        ---@cast ____cond670 boolean
+        if ____cond670 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Ray:wrap(SdkReturn:check(
                     Raw.Ray(v0.native),
                     "Ray .emmylua/Ray.d.lua:7 #1",
                     {kind = "Ray", classes = {"Ray"}}
                 )))
             end
         end
-        ____cond660 = ____cond660 or ____switch660 == 2
-        ---@cast ____cond660 boolean
-        if ____cond660 then
+        ____cond670 = ____cond670 or ____switch670 == 2
+        ---@cast ____cond670 boolean
+        if ____cond670 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(RayInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Ray:wrap(SdkReturn:check(
                     Raw.Ray(v0.native, v1.native),
                     "Ray .emmylua/Ray.d.lua:6 #1",
                     {kind = "Ray", classes = {"Ray"}}
@@ -4965,121 +5052,146 @@ function ____exports.Ray(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    Ray.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Ray.prototype,
+    "origin",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.origin))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Ray.prototype,
+    "direction",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.direction))
+    end},
+    true
+)
+--- Plane math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.PlaneInstance = __TS__Class()
-local PlaneInstance = ____exports.PlaneInstance
-PlaneInstance.name = "PlaneInstance"
-function PlaneInstance.prototype.____constructor(self, value)
+____exports.Plane = __TS__Class()
+local Plane = ____exports.Plane
+Plane.name = "Plane"
+function Plane.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function PlaneInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(PlaneInstance, value))
+function Plane.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Plane, value))
 end
-function PlaneInstance.prototype.Define(self, v0, v1, v2)
+function Plane.prototype.Define(self, v0, v1, v2)
     local result = self.native:Define(v0.native, v1.native, v2.native)
-    checkSdkReturn(result, "Plane:Define .emmylua/Plane.d.lua:32 #1", {kind = "nil"})
+    SdkReturn:check(result, "Plane:Define .emmylua/Plane.d.lua:32 #1", {kind = "nil"})
 end
-function PlaneInstance.prototype.Transform(self, transform)
+function Plane.prototype.Transform(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Plane:Transform .emmylua/Plane.d.lua:45 #1", {kind = "nil"})
+    SdkReturn:check(result, "Plane:Transform .emmylua/Plane.d.lua:45 #1", {kind = "nil"})
 end
-function PlaneInstance.prototype.Project(self, point)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Plane.prototype.Project(self, point)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Project(point.native),
         "Plane:Project .emmylua/Plane.d.lua:57 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function PlaneInstance.prototype.Distance(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Plane.prototype.Distance(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Distance(point.native),
         "Plane:Distance .emmylua/Plane.d.lua:61 #1",
         {kind = "number"}
     ))
 end
-function PlaneInstance.prototype.Reflect(self, direction)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Plane.prototype.Reflect(self, direction)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:Reflect(direction.native),
         "Plane:Reflect .emmylua/Plane.d.lua:65 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function PlaneInstance.prototype.ReflectionMatrix(self)
-    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
+function Plane.prototype.ReflectionMatrix(self)
+    return ____makerStack.values(Matrix3x4:wrap(SdkReturn:check(
         self.native:ReflectionMatrix(),
         "Plane:ReflectionMatrix .emmylua/Plane.d.lua:68 #1",
         {kind = "Matrix3x4", classes = {"Matrix3x4"}}
     )))
 end
-function PlaneInstance.prototype.Transformed(self, transform)
-    return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+function Plane.prototype.Transformed(self, transform)
+    return ____makerStack.values(Plane:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Plane:Transformed .emmylua/Plane.d.lua:72 #1",
         {kind = "Plane", classes = {"Plane"}}
     )))
 end
-function PlaneInstance.prototype.ToVector4(self)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+function Plane.prototype.ToVector4(self)
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         self.native:ToVector4(),
         "Plane:ToVector4 .emmylua/Plane.d.lua:83 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
-function PlaneInstance.new(_self, ...)
+function Plane.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch675 = #args
-        local ____cond675 = ____switch675 == 0
-        if ____cond675 then
+        local ____switch688 = #args
+        local ____cond688 = ____switch688 == 0
+        if ____cond688 then
             do
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane.new(),
                     "Plane.new .emmylua/Plane.d.lua:26 #1",
                     {kind = "Plane", classes = {"Plane"}}
                 )))
             end
         end
-        ____cond675 = ____cond675 or ____switch675 == 1
-        ---@cast ____cond675 boolean
-        if ____cond675 then
+        ____cond688 = ____cond688 or ____switch688 == 1
+        ---@cast ____cond688 boolean
+        if ____cond688 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, PlaneInstance) then
-                    return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Plane) then
+                    return ____makerStack.values(Plane:wrap(SdkReturn:check(
                         Raw.Plane.new(v0.native),
                         "Plane.new .emmylua/Plane.d.lua:18 #1",
                         {kind = "Plane", classes = {"Plane"}}
                     )))
                 end
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane.new(v0.native),
                     "Plane.new .emmylua/Plane.d.lua:24 #1",
                     {kind = "Plane", classes = {"Plane"}}
                 )))
             end
         end
-        ____cond675 = ____cond675 or ____switch675 == 2
-        ---@cast ____cond675 boolean
-        if ____cond675 then
+        ____cond688 = ____cond688 or ____switch688 == 2
+        ---@cast ____cond688 boolean
+        if ____cond688 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane.new(v0.native, v1.native),
                     "Plane.new .emmylua/Plane.d.lua:22 #1",
                     {kind = "Plane", classes = {"Plane"}}
                 )))
             end
         end
-        ____cond675 = ____cond675 or ____switch675 == 3
-        ---@cast ____cond675 boolean
-        if ____cond675 then
+        ____cond688 = ____cond688 or ____switch688 == 3
+        ---@cast ____cond688 boolean
+        if ____cond688 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane.new(v0.native, v1.native, v2.native),
                     "Plane.new .emmylua/Plane.d.lua:20 #1",
                     {kind = "Plane", classes = {"Plane"}}
@@ -5088,136 +5200,88 @@ function PlaneInstance.new(_self, ...)
         end
     until true
 end
-function PlaneInstance.prototype.DefineByVector3AndVector3(self, normal, point)
+function Plane.prototype.DefineByVector3AndVector3(self, normal, point)
     local result = self.native:Define(normal.native, point.native)
-    checkSdkReturn(result, "Plane:Define .emmylua/Plane.d.lua:37 #1", {kind = "nil"})
+    SdkReturn:check(result, "Plane:Define .emmylua/Plane.d.lua:37 #1", {kind = "nil"})
 end
-function PlaneInstance.prototype.DefineByVector4(self, plane)
+function Plane.prototype.DefineByVector4(self, plane)
     local result = self.native:Define(plane.native)
-    checkSdkReturn(result, "Plane:Define .emmylua/Plane.d.lua:41 #1", {kind = "nil"})
+    SdkReturn:check(result, "Plane:Define .emmylua/Plane.d.lua:41 #1", {kind = "nil"})
 end
-function PlaneInstance.prototype.TransformByMatrix3x4(self, transform)
+function Plane.prototype.TransformByMatrix3x4(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Plane:Transform .emmylua/Plane.d.lua:49 #1", {kind = "nil"})
+    SdkReturn:check(result, "Plane:Transform .emmylua/Plane.d.lua:49 #1", {kind = "nil"})
 end
-function PlaneInstance.prototype.TransformByMatrix4(self, transform)
+function Plane.prototype.TransformByMatrix4(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Plane:Transform .emmylua/Plane.d.lua:53 #1", {kind = "nil"})
+    SdkReturn:check(result, "Plane:Transform .emmylua/Plane.d.lua:53 #1", {kind = "nil"})
 end
-function PlaneInstance.prototype.TransformedByMatrix3x4(self, transform)
-    return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+function Plane.prototype.TransformedByMatrix3x4(self, transform)
+    return ____makerStack.values(Plane:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Plane:Transformed .emmylua/Plane.d.lua:76 #1",
         {kind = "Plane", classes = {"Plane"}}
     )))
 end
-function PlaneInstance.prototype.TransformedByMatrix4(self, transform)
-    return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+function Plane.prototype.TransformedByMatrix4(self, transform)
+    return ____makerStack.values(Plane:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Plane:Transformed .emmylua/Plane.d.lua:80 #1",
         {kind = "Plane", classes = {"Plane"}}
     )))
 end
-__TS__SetDescriptor(
-    PlaneInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    PlaneInstance.prototype,
-    "normal",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.normal))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    PlaneInstance.prototype,
-    "absNormal",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.absNormal))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    PlaneInstance.prototype,
-    "d",
-    {get = function(self)
-        return self.native.d
-    end},
-    true
-)
-__TS__SetDescriptor(
-    PlaneInstance.prototype,
-    "reflectionMatrix",
-    {get = function(self)
-        return ____makerStack.values(Matrix3x4Instance:wrap(self.native.reflectionMatrix))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    PlaneInstance.prototype,
-    "UP",
-    {get = function(self)
-        return ____makerStack.values(PlaneInstance:wrap(self.native.UP))
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Plane(_self, ...)
+function Plane.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch694 = #args
-        local ____cond694 = ____switch694 == 0
-        if ____cond694 then
+        local ____switch701 = #args
+        local ____cond701 = ____switch701 == 0
+        if ____cond701 then
             do
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane(),
                     "Plane .emmylua/Plane.d.lua:10 #1",
                     {kind = "Plane", classes = {"Plane"}}
                 )))
             end
         end
-        ____cond694 = ____cond694 or ____switch694 == 1
-        ---@cast ____cond694 boolean
-        if ____cond694 then
+        ____cond701 = ____cond701 or ____switch701 == 1
+        ---@cast ____cond701 boolean
+        if ____cond701 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, PlaneInstance) then
-                    return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Plane) then
+                    return ____makerStack.values(Plane:wrap(SdkReturn:check(
                         Raw.Plane(v0.native),
                         "Plane .emmylua/Plane.d.lua:6 #1",
                         {kind = "Plane", classes = {"Plane"}}
                     )))
                 end
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane(v0.native),
                     "Plane .emmylua/Plane.d.lua:9 #1",
                     {kind = "Plane", classes = {"Plane"}}
                 )))
             end
         end
-        ____cond694 = ____cond694 or ____switch694 == 2
-        ---@cast ____cond694 boolean
-        if ____cond694 then
+        ____cond701 = ____cond701 or ____switch701 == 2
+        ---@cast ____cond701 boolean
+        if ____cond701 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane(v0.native, v1.native),
                     "Plane .emmylua/Plane.d.lua:8 #1",
                     {kind = "Plane", classes = {"Plane"}}
                 )))
             end
         end
-        ____cond694 = ____cond694 or ____switch694 == 3
-        ---@cast ____cond694 boolean
-        if ____cond694 then
+        ____cond701 = ____cond701 or ____switch701 == 3
+        ---@cast ____cond701 boolean
+        if ____cond701 then
             do
                 local v0, v1, v2 = table.unpack(args, 1, 3)
-                return ____makerStack.values(PlaneInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Plane:wrap(SdkReturn:check(
                     Raw.Plane(v0.native, v1.native, v2.native),
                     "Plane .emmylua/Plane.d.lua:7 #1",
                     {kind = "Plane", classes = {"Plane"}}
@@ -5226,91 +5290,140 @@ function ____exports.Plane(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    Plane.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Plane.prototype,
+    "normal",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.normal))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Plane.prototype,
+    "absNormal",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.absNormal))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Plane.prototype,
+    "d",
+    {get = function(self)
+        return self.native.d
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Plane.prototype,
+    "reflectionMatrix",
+    {get = function(self)
+        return ____makerStack.values(Matrix3x4:wrap(self.native.reflectionMatrix))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Plane.prototype,
+    "UP",
+    {get = function(self)
+        return ____makerStack.values(Plane:wrap(self.native.UP))
+    end},
+    true
+)
+--- Frustum math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.FrustumInstance = __TS__Class()
-local FrustumInstance = ____exports.FrustumInstance
-FrustumInstance.name = "FrustumInstance"
-function FrustumInstance.prototype.____constructor(self, value)
+____exports.Frustum = __TS__Class()
+local Frustum = ____exports.Frustum
+Frustum.name = "Frustum"
+function Frustum.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function FrustumInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(FrustumInstance, value))
+function Frustum.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Frustum, value))
 end
-function FrustumInstance.prototype.Define(self, projection)
+function Frustum.prototype.Define(self, projection)
     local result = self.native:Define(projection.native)
-    checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:52 #1", {kind = "nil"})
+    SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:52 #1", {kind = "nil"})
 end
-function FrustumInstance.prototype.DefineSplit(self, projection, near, far)
+function Frustum.prototype.DefineSplit(self, projection, near, far)
     local result = self.native:DefineSplit(projection.native, near, far)
-    checkSdkReturn(result, "Frustum:DefineSplit .emmylua/Frustum.d.lua:67 #1", {kind = "nil"})
+    SdkReturn:check(result, "Frustum:DefineSplit .emmylua/Frustum.d.lua:67 #1", {kind = "nil"})
 end
-function FrustumInstance.prototype.Transform(self, transform)
+function Frustum.prototype.Transform(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Frustum:Transform .emmylua/Frustum.d.lua:71 #1", {kind = "nil"})
+    SdkReturn:check(result, "Frustum:Transform .emmylua/Frustum.d.lua:71 #1", {kind = "nil"})
 end
-function FrustumInstance.prototype.IsInside(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Frustum.prototype.IsInside(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(point.native),
         "Frustum:IsInside .emmylua/Frustum.d.lua:79 #1",
         {kind = "integer"}
     ))
 end
-function FrustumInstance.prototype.IsInsideFast(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function Frustum.prototype.IsInsideFast(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInsideFast(sphere.native),
         "Frustum:IsInsideFast .emmylua/Frustum.d.lua:91 #1",
         {kind = "integer"}
     ))
 end
-function FrustumInstance.prototype.Distance(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Frustum.prototype.Distance(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Distance(point.native),
         "Frustum:Distance .emmylua/Frustum.d.lua:99 #1",
         {kind = "number"}
     ))
 end
-function FrustumInstance.prototype.Transformed(self, transform)
-    return ____makerStack.values(FrustumInstance:wrap(checkSdkReturn(
+function Frustum.prototype.Transformed(self, transform)
+    return ____makerStack.values(Frustum:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Frustum:Transformed .emmylua/Frustum.d.lua:103 #1",
         {kind = "Frustum", classes = {"Frustum"}}
     )))
 end
-function FrustumInstance.prototype.Projected(self, transform)
-    return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
+function Frustum.prototype.Projected(self, transform)
+    return ____makerStack.values(Rect:wrap(SdkReturn:check(
         self.native:Projected(transform.native),
         "Frustum:Projected .emmylua/Frustum.d.lua:111 #1",
         {kind = "Rect", classes = {"Rect"}}
     )))
 end
-function FrustumInstance.prototype.UpdatePlanes(self)
+function Frustum.prototype.UpdatePlanes(self)
     local result = self.native:UpdatePlanes()
-    checkSdkReturn(result, "Frustum:UpdatePlanes .emmylua/Frustum.d.lua:114 #1", {kind = "nil"})
+    SdkReturn:check(result, "Frustum:UpdatePlanes .emmylua/Frustum.d.lua:114 #1", {kind = "nil"})
 end
 -- TS this -> _self
-function FrustumInstance.new(_self, ...)
+function Frustum.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch712 = #args
-        local ____cond712 = ____switch712 == 0
-        if ____cond712 then
+        local ____switch725 = #args
+        local ____cond725 = ____switch725 == 0
+        if ____cond725 then
             do
-                return ____makerStack.values(FrustumInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Frustum:wrap(SdkReturn:check(
                     Raw.Frustum.new(),
                     "Frustum.new .emmylua/Frustum.d.lua:28 #1",
                     {kind = "Frustum", classes = {"Frustum"}}
                 )))
             end
         end
-        ____cond712 = ____cond712 or ____switch712 == 1
-        ---@cast ____cond712 boolean
-        if ____cond712 then
+        ____cond725 = ____cond725 or ____switch725 == 1
+        ---@cast ____cond725 boolean
+        if ____cond725 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(FrustumInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Frustum:wrap(SdkReturn:check(
                     Raw.Frustum.new(v0.native),
                     "Frustum.new .emmylua/Frustum.d.lua:26 #1",
                     {kind = "Frustum", classes = {"Frustum"}}
@@ -5319,30 +5432,30 @@ function FrustumInstance.new(_self, ...)
         end
     until true
 end
-function FrustumInstance.prototype.TransformByMatrix3x4(self, transform)
+function Frustum.prototype.TransformByMatrix3x4(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Frustum:Transform .emmylua/Frustum.d.lua:75 #1", {kind = "nil"})
+    SdkReturn:check(result, "Frustum:Transform .emmylua/Frustum.d.lua:75 #1", {kind = "nil"})
 end
-function FrustumInstance.prototype.IsInsideBySphere(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function Frustum.prototype.IsInsideBySphere(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(sphere.native),
         "Frustum:IsInside .emmylua/Frustum.d.lua:83 #1",
         {kind = "integer"}
     ))
 end
-function FrustumInstance.prototype.IsInsideByBoundingBox(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function Frustum.prototype.IsInsideByBoundingBox(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(box.native),
         "Frustum:IsInside .emmylua/Frustum.d.lua:87 #1",
         {kind = "integer"}
     ))
 end
-function FrustumInstance.prototype.DefineByFov(self, fov, aspectRatio, zoom, nearZ, farZ, ...)
+function Frustum.prototype.DefineByFov(self, fov, aspectRatio, zoom, nearZ, farZ, ...)
     local options = {...}
     repeat
-        local ____switch719 = #options
-        local ____cond719 = ____switch719 == 0
-        if ____cond719 then
+        local ____switch732 = #options
+        local ____cond732 = ____switch732 == 0
+        if ____cond732 then
             do
                 local result = self.native:Define(
                     fov,
@@ -5351,13 +5464,13 @@ function FrustumInstance.prototype.DefineByFov(self, fov, aspectRatio, zoom, nea
                     nearZ,
                     farZ
                 )
-                checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:37 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:37 #1", {kind = "nil"})
                 return
             end
         end
-        ____cond719 = ____cond719 or ____switch719 == 1
-        ---@cast ____cond719 boolean
-        if ____cond719 then
+        ____cond732 = ____cond732 or ____switch732 == 1
+        ---@cast ____cond732 boolean
+        if ____cond732 then
             do
                 local transform = table.unpack(options, 1, 1)
                 local result = self.native:Define(
@@ -5368,66 +5481,66 @@ function FrustumInstance.prototype.DefineByFov(self, fov, aspectRatio, zoom, nea
                     farZ,
                     transform.native
                 )
-                checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:37 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:37 #1", {kind = "nil"})
                 return
             end
         end
     until true
 end
-function FrustumInstance.prototype.DefineByVector3(self, near, far, ...)
+function Frustum.prototype.DefineByVector3(self, near, far, ...)
     local options = {...}
     repeat
-        local ____switch723 = #options
-        local ____cond723 = ____switch723 == 0
-        if ____cond723 then
+        local ____switch736 = #options
+        local ____cond736 = ____switch736 == 0
+        if ____cond736 then
             do
                 local result = self.native:Define(near.native, far.native)
-                checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:43 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:43 #1", {kind = "nil"})
                 return
             end
         end
-        ____cond723 = ____cond723 or ____switch723 == 1
-        ---@cast ____cond723 boolean
-        if ____cond723 then
+        ____cond736 = ____cond736 or ____switch736 == 1
+        ---@cast ____cond736 boolean
+        if ____cond736 then
             do
                 local transform = table.unpack(options, 1, 1)
                 local result = self.native:Define(near.native, far.native, transform.native)
-                checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:43 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:43 #1", {kind = "nil"})
                 return
             end
         end
     until true
 end
-function FrustumInstance.prototype.DefineByBoundingBox(self, box, ...)
+function Frustum.prototype.DefineByBoundingBox(self, box, ...)
     local options = {...}
     repeat
-        local ____switch727 = #options
-        local ____cond727 = ____switch727 == 0
-        if ____cond727 then
+        local ____switch740 = #options
+        local ____cond740 = ____switch740 == 0
+        if ____cond740 then
             do
                 local result = self.native:Define(box.native)
-                checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:48 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:48 #1", {kind = "nil"})
                 return
             end
         end
-        ____cond727 = ____cond727 or ____switch727 == 1
-        ---@cast ____cond727 boolean
-        if ____cond727 then
+        ____cond740 = ____cond740 or ____switch740 == 1
+        ---@cast ____cond740 boolean
+        if ____cond740 then
             do
                 local transform = table.unpack(options, 1, 1)
                 local result = self.native:Define(box.native, transform.native)
-                checkSdkReturn(result, "Frustum:Define .emmylua/Frustum.d.lua:48 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:Define .emmylua/Frustum.d.lua:48 #1", {kind = "nil"})
                 return
             end
         end
     until true
 end
-function FrustumInstance.prototype.DefineOrtho(self, orthoSize, aspectRatio, zoom, nearZ, farZ, ...)
+function Frustum.prototype.DefineOrtho(self, orthoSize, aspectRatio, zoom, nearZ, farZ, ...)
     local options = {...}
     repeat
-        local ____switch731 = #options
-        local ____cond731 = ____switch731 == 0
-        if ____cond731 then
+        local ____switch744 = #options
+        local ____cond744 = ____switch744 == 0
+        if ____cond744 then
             do
                 local result = self.native:DefineOrtho(
                     orthoSize,
@@ -5436,13 +5549,13 @@ function FrustumInstance.prototype.DefineOrtho(self, orthoSize, aspectRatio, zoo
                     nearZ,
                     farZ
                 )
-                checkSdkReturn(result, "Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1", {kind = "nil"})
                 return
             end
         end
-        ____cond731 = ____cond731 or ____switch731 == 1
-        ---@cast ____cond731 boolean
-        if ____cond731 then
+        ____cond744 = ____cond744 or ____switch744 == 1
+        ---@cast ____cond744 boolean
+        if ____cond744 then
             do
                 local transform = table.unpack(options, 1, 1)
                 local result = self.native:DefineOrtho(
@@ -5453,55 +5566,47 @@ function FrustumInstance.prototype.DefineOrtho(self, orthoSize, aspectRatio, zoo
                     farZ,
                     transform.native
                 )
-                checkSdkReturn(result, "Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1", {kind = "nil"})
+                SdkReturn:check(result, "Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1", {kind = "nil"})
                 return
             end
         end
     until true
 end
-function FrustumInstance.prototype.IsInsideFastByBoundingBox(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function Frustum.prototype.IsInsideFastByBoundingBox(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInsideFast(box.native),
         "Frustum:IsInsideFast .emmylua/Frustum.d.lua:95 #1",
         {kind = "integer"}
     ))
 end
-function FrustumInstance.prototype.TransformedByMatrix3x4(self, transform)
-    return ____makerStack.values(FrustumInstance:wrap(checkSdkReturn(
+function Frustum.prototype.TransformedByMatrix3x4(self, transform)
+    return ____makerStack.values(Frustum:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Frustum:Transformed .emmylua/Frustum.d.lua:107 #1",
         {kind = "Frustum", classes = {"Frustum"}}
     )))
 end
-__TS__SetDescriptor(
-    FrustumInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Frustum(_self, ...)
+function Frustum.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch738 = #args
-        local ____cond738 = ____switch738 == 0
-        if ____cond738 then
+        local ____switch750 = #args
+        local ____cond750 = ____switch750 == 0
+        if ____cond750 then
             do
-                return ____makerStack.values(FrustumInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Frustum:wrap(SdkReturn:check(
                     Raw.Frustum(),
                     "Frustum .emmylua/Frustum.d.lua:23 #1",
                     {kind = "Frustum", classes = {"Frustum"}}
                 )))
             end
         end
-        ____cond738 = ____cond738 or ____switch738 == 1
-        ---@cast ____cond738 boolean
-        if ____cond738 then
+        ____cond750 = ____cond750 or ____switch750 == 1
+        ---@cast ____cond750 boolean
+        if ____cond750 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(FrustumInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Frustum:wrap(SdkReturn:check(
                     Raw.Frustum(v0.native),
                     "Frustum .emmylua/Frustum.d.lua:22 #1",
                     {kind = "Frustum", classes = {"Frustum"}}
@@ -5510,127 +5615,136 @@ function ____exports.Frustum(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    Frustum.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+--- Sphere math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.SphereInstance = __TS__Class()
-local SphereInstance = ____exports.SphereInstance
-SphereInstance.name = "SphereInstance"
-function SphereInstance.prototype.____constructor(self, value)
+____exports.Sphere = __TS__Class()
+local Sphere = ____exports.Sphere
+Sphere.name = "Sphere"
+function Sphere.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function SphereInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(SphereInstance, value))
+function Sphere.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Sphere, value))
 end
-function SphereInstance.prototype.Define(self, sphere)
+function Sphere.prototype.Define(self, sphere)
     local result = self.native:Define(sphere.native)
-    checkSdkReturn(result, "Sphere:Define .emmylua/Sphere.d.lua:31 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Define .emmylua/Sphere.d.lua:31 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.Merge(self, point)
+function Sphere.prototype.Merge(self, point)
     local result = self.native:Merge(point.native)
-    checkSdkReturn(result, "Sphere:Merge .emmylua/Sphere.d.lua:52 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Merge .emmylua/Sphere.d.lua:52 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.Clear(self)
+function Sphere.prototype.Clear(self)
     local result = self.native:Clear()
-    checkSdkReturn(result, "Sphere:Clear .emmylua/Sphere.d.lua:71 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Clear .emmylua/Sphere.d.lua:71 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.Defined(self)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.Defined(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Defined(),
         "Sphere:Defined .emmylua/Sphere.d.lua:74 #1",
         {kind = "boolean"}
     ))
 end
-function SphereInstance.prototype.IsInside(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.IsInside(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(point.native),
         "Sphere:IsInside .emmylua/Sphere.d.lua:78 #1",
         {kind = "integer"}
     ))
 end
-function SphereInstance.prototype.IsInsideFast(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.IsInsideFast(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInsideFast(sphere.native),
         "Sphere:IsInsideFast .emmylua/Sphere.d.lua:90 #1",
         {kind = "integer"}
     ))
 end
-function SphereInstance.prototype.Distance(self, point)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.Distance(self, point)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Distance(point.native),
         "Sphere:Distance .emmylua/Sphere.d.lua:98 #1",
         {kind = "number"}
     ))
 end
-function SphereInstance.prototype.GetLocalPoint(self, theta, phi)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Sphere.prototype.GetLocalPoint(self, theta, phi)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:GetLocalPoint(theta, phi),
         "Sphere:GetLocalPoint .emmylua/Sphere.d.lua:103 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
-function SphereInstance.prototype.GetPoint(self, theta, phi)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+function Sphere.prototype.GetPoint(self, theta, phi)
+    return ____makerStack.values(Vector3:wrap(SdkReturn:check(
         self.native:GetPoint(theta, phi),
         "Sphere:GetPoint .emmylua/Sphere.d.lua:108 #1",
         {kind = "Vector3", classes = {"Vector3"}}
     )))
 end
 -- TS this -> _self
-function SphereInstance.new(_self, ...)
+function Sphere.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch753 = #args
-        local ____cond753 = ____switch753 == 0
-        if ____cond753 then
+        local ____switch766 = #args
+        local ____cond766 = ____switch766 == 0
+        if ____cond766 then
             do
-                return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                     Raw.Sphere.new(),
                     "Sphere.new .emmylua/Sphere.d.lua:27 #1",
                     {kind = "Sphere", classes = {"Sphere"}}
                 )))
             end
         end
-        ____cond753 = ____cond753 or ____switch753 == 1
-        ---@cast ____cond753 boolean
-        if ____cond753 then
+        ____cond766 = ____cond766 or ____switch766 == 1
+        ---@cast ____cond766 boolean
+        if ____cond766 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, SphereInstance) then
-                    return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Sphere) then
+                    return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                         Raw.Sphere.new(v0.native),
                         "Sphere.new .emmylua/Sphere.d.lua:17 #1",
                         {kind = "Sphere", classes = {"Sphere"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, BoundingBoxInstance) then
-                    return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, BoundingBox) then
+                    return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                         Raw.Sphere.new(v0.native),
                         "Sphere.new .emmylua/Sphere.d.lua:21 #1",
                         {kind = "Sphere", classes = {"Sphere"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, FrustumInstance) then
-                    return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Frustum) then
+                    return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                         Raw.Sphere.new(v0.native),
                         "Sphere.new .emmylua/Sphere.d.lua:23 #1",
                         {kind = "Sphere", classes = {"Sphere"}}
                     )))
                 end
-                return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                     Raw.Sphere.new(v0.native),
                     "Sphere.new .emmylua/Sphere.d.lua:25 #1",
                     {kind = "Sphere", classes = {"Sphere"}}
                 )))
             end
         end
-        ____cond753 = ____cond753 or ____switch753 == 2
-        ---@cast ____cond753 boolean
-        if ____cond753 then
+        ____cond766 = ____cond766 or ____switch766 == 2
+        ---@cast ____cond766 boolean
+        if ____cond766 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                     Raw.Sphere.new(v0.native, v1),
                     "Sphere.new .emmylua/Sphere.d.lua:19 #1",
                     {kind = "Sphere", classes = {"Sphere"}}
@@ -5639,137 +5753,113 @@ function SphereInstance.new(_self, ...)
         end
     until true
 end
-function SphereInstance.prototype.DefineByVector3AndRadius(self, center, radius)
+function Sphere.prototype.DefineByVector3AndRadius(self, center, radius)
     local result = self.native:Define(center.native, radius)
-    checkSdkReturn(result, "Sphere:Define .emmylua/Sphere.d.lua:36 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Define .emmylua/Sphere.d.lua:36 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.DefineByBoundingBox(self, box)
+function Sphere.prototype.DefineByBoundingBox(self, box)
     local result = self.native:Define(box.native)
-    checkSdkReturn(result, "Sphere:Define .emmylua/Sphere.d.lua:40 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Define .emmylua/Sphere.d.lua:40 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.DefineByFrustum(self, frustum)
+function Sphere.prototype.DefineByFrustum(self, frustum)
     local result = self.native:Define(frustum.native)
-    checkSdkReturn(result, "Sphere:Define .emmylua/Sphere.d.lua:44 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Define .emmylua/Sphere.d.lua:44 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.DefineByPolyhedron(self, poly)
+function Sphere.prototype.DefineByPolyhedron(self, poly)
     local result = self.native:Define(poly.native)
-    checkSdkReturn(result, "Sphere:Define .emmylua/Sphere.d.lua:48 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Define .emmylua/Sphere.d.lua:48 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.MergeByBoundingBox(self, box)
+function Sphere.prototype.MergeByBoundingBox(self, box)
     local result = self.native:Merge(box.native)
-    checkSdkReturn(result, "Sphere:Merge .emmylua/Sphere.d.lua:56 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Merge .emmylua/Sphere.d.lua:56 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.MergeByFrustum(self, frustum)
+function Sphere.prototype.MergeByFrustum(self, frustum)
     local result = self.native:Merge(frustum.native)
-    checkSdkReturn(result, "Sphere:Merge .emmylua/Sphere.d.lua:60 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Merge .emmylua/Sphere.d.lua:60 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.MergeByPolyhedron(self, poly)
+function Sphere.prototype.MergeByPolyhedron(self, poly)
     local result = self.native:Merge(poly.native)
-    checkSdkReturn(result, "Sphere:Merge .emmylua/Sphere.d.lua:64 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Merge .emmylua/Sphere.d.lua:64 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.MergeBySphere(self, sphere)
+function Sphere.prototype.MergeBySphere(self, sphere)
     local result = self.native:Merge(sphere.native)
-    checkSdkReturn(result, "Sphere:Merge .emmylua/Sphere.d.lua:68 #1", {kind = "nil"})
+    SdkReturn:check(result, "Sphere:Merge .emmylua/Sphere.d.lua:68 #1", {kind = "nil"})
 end
-function SphereInstance.prototype.IsInsideBySphere(self, sphere)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.IsInsideBySphere(self, sphere)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(sphere.native),
         "Sphere:IsInside .emmylua/Sphere.d.lua:82 #1",
         {kind = "integer"}
     ))
 end
-function SphereInstance.prototype.IsInsideByBoundingBox(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.IsInsideByBoundingBox(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInside(box.native),
         "Sphere:IsInside .emmylua/Sphere.d.lua:86 #1",
         {kind = "integer"}
     ))
 end
-function SphereInstance.prototype.IsInsideFastByBoundingBox(self, box)
-    return ____makerStack.values(checkSdkReturn(
+function Sphere.prototype.IsInsideFastByBoundingBox(self, box)
+    return ____makerStack.values(SdkReturn:check(
         self.native:IsInsideFast(box.native),
         "Sphere:IsInsideFast .emmylua/Sphere.d.lua:94 #1",
         {kind = "integer"}
     ))
 end
-__TS__SetDescriptor(
-    SphereInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    SphereInstance.prototype,
-    "center",
-    {get = function(self)
-        return ____makerStack.values(Vector3Instance:wrap(self.native.center))
-    end},
-    true
-)
-__TS__SetDescriptor(
-    SphereInstance.prototype,
-    "radius",
-    {get = function(self)
-        return self.native.radius
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Sphere(_self, ...)
+function Sphere.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch775 = #args
-        local ____cond775 = ____switch775 == 0
-        if ____cond775 then
+        local ____switch785 = #args
+        local ____cond785 = ____switch785 == 0
+        if ____cond785 then
             do
-                return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                     Raw.Sphere(),
                     "Sphere .emmylua/Sphere.d.lua:11 #1",
                     {kind = "Sphere", classes = {"Sphere"}}
                 )))
             end
         end
-        ____cond775 = ____cond775 or ____switch775 == 1
-        ---@cast ____cond775 boolean
-        if ____cond775 then
+        ____cond785 = ____cond785 or ____switch785 == 1
+        ---@cast ____cond785 boolean
+        if ____cond785 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, SphereInstance) then
-                    return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Sphere) then
+                    return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                         Raw.Sphere(v0.native),
                         "Sphere .emmylua/Sphere.d.lua:6 #1",
                         {kind = "Sphere", classes = {"Sphere"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, BoundingBoxInstance) then
-                    return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, BoundingBox) then
+                    return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                         Raw.Sphere(v0.native),
                         "Sphere .emmylua/Sphere.d.lua:8 #1",
                         {kind = "Sphere", classes = {"Sphere"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, FrustumInstance) then
-                    return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Frustum) then
+                    return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                         Raw.Sphere(v0.native),
                         "Sphere .emmylua/Sphere.d.lua:9 #1",
                         {kind = "Sphere", classes = {"Sphere"}}
                     )))
                 end
-                return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                     Raw.Sphere(v0.native),
                     "Sphere .emmylua/Sphere.d.lua:10 #1",
                     {kind = "Sphere", classes = {"Sphere"}}
                 )))
             end
         end
-        ____cond775 = ____cond775 or ____switch775 == 2
-        ---@cast ____cond775 boolean
-        if ____cond775 then
+        ____cond785 = ____cond785 or ____switch785 == 2
+        ---@cast ____cond785 boolean
+        if ____cond785 then
             do
                 local v0, v1 = table.unpack(args, 1, 2)
-                return ____makerStack.values(SphereInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Sphere:wrap(SdkReturn:check(
                     Raw.Sphere(v0.native, v1),
                     "Sphere .emmylua/Sphere.d.lua:7 #1",
                     {kind = "Sphere", classes = {"Sphere"}}
@@ -5778,88 +5868,113 @@ function ____exports.Sphere(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    Sphere.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Sphere.prototype,
+    "center",
+    {get = function(self)
+        return ____makerStack.values(Vector3:wrap(self.native.center))
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Sphere.prototype,
+    "radius",
+    {get = function(self)
+        return self.native.radius
+    end},
+    true
+)
+--- Polyhedron math type.
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.PolyhedronInstance = __TS__Class()
-local PolyhedronInstance = ____exports.PolyhedronInstance
-PolyhedronInstance.name = "PolyhedronInstance"
-function PolyhedronInstance.prototype.____constructor(self, value)
+____exports.Polyhedron = __TS__Class()
+local Polyhedron = ____exports.Polyhedron
+Polyhedron.name = "Polyhedron"
+function Polyhedron.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function PolyhedronInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(PolyhedronInstance, value))
+function Polyhedron.wrap(_self, value)
+    return ____makerStack.values(__TS__New(Polyhedron, value))
 end
-function PolyhedronInstance.prototype.Define(self, box)
+function Polyhedron.prototype.Define(self, box)
     local result = self.native:Define(box.native)
-    checkSdkReturn(result, "Polyhedron:Define .emmylua/Polyhedron.d.lua:23 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Define .emmylua/Polyhedron.d.lua:23 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.AddFace(self, v0, v1, v2)
+function Polyhedron.prototype.AddFace(self, v0, v1, v2)
     local result = self.native:AddFace(v0.native, v1.native, v2.native)
-    checkSdkReturn(result, "Polyhedron:AddFace .emmylua/Polyhedron.d.lua:33 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:AddFace .emmylua/Polyhedron.d.lua:33 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.Clip(self, plane)
+function Polyhedron.prototype.Clip(self, plane)
     local result = self.native:Clip(plane.native)
-    checkSdkReturn(result, "Polyhedron:Clip .emmylua/Polyhedron.d.lua:44 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Clip .emmylua/Polyhedron.d.lua:44 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.Clear(self)
+function Polyhedron.prototype.Clear(self)
     local result = self.native:Clear()
-    checkSdkReturn(result, "Polyhedron:Clear .emmylua/Polyhedron.d.lua:55 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Clear .emmylua/Polyhedron.d.lua:55 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.Transform(self, transform)
+function Polyhedron.prototype.Transform(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Polyhedron:Transform .emmylua/Polyhedron.d.lua:59 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Transform .emmylua/Polyhedron.d.lua:59 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.Transformed(self, transform)
-    return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+function Polyhedron.prototype.Transformed(self, transform)
+    return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Polyhedron:Transformed .emmylua/Polyhedron.d.lua:67 #1",
         {kind = "Polyhedron", classes = {"Polyhedron"}}
     )))
 end
-function PolyhedronInstance.prototype.Empty(self)
-    return ____makerStack.values(checkSdkReturn(
+function Polyhedron.prototype.Empty(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Empty(),
         "Polyhedron:Empty .emmylua/Polyhedron.d.lua:74 #1",
         {kind = "boolean"}
     ))
 end
 -- TS this -> _self
-function PolyhedronInstance.new(_self, ...)
+function Polyhedron.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch792 = #args
-        local ____cond792 = ____switch792 == 0
-        if ____cond792 then
+        local ____switch805 = #args
+        local ____cond805 = ____switch805 == 0
+        if ____cond805 then
             do
-                return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                     Raw.Polyhedron.new(),
                     "Polyhedron.new .emmylua/Polyhedron.d.lua:19 #1",
                     {kind = "Polyhedron", classes = {"Polyhedron"}}
                 )))
             end
         end
-        ____cond792 = ____cond792 or ____switch792 == 1
-        ---@cast ____cond792 boolean
-        if ____cond792 then
+        ____cond805 = ____cond805 or ____switch805 == 1
+        ---@cast ____cond805 boolean
+        if ____cond805 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, PolyhedronInstance) then
-                    return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Polyhedron) then
+                    return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                         Raw.Polyhedron.new(v0.native),
                         "Polyhedron.new .emmylua/Polyhedron.d.lua:13 #1",
                         {kind = "Polyhedron", classes = {"Polyhedron"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, BoundingBoxInstance) then
-                    return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, BoundingBox) then
+                    return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                         Raw.Polyhedron.new(v0.native),
                         "Polyhedron.new .emmylua/Polyhedron.d.lua:15 #1",
                         {kind = "Polyhedron", classes = {"Polyhedron"}}
                     )))
                 end
-                return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                     Raw.Polyhedron.new(v0.native),
                     "Polyhedron.new .emmylua/Polyhedron.d.lua:17 #1",
                     {kind = "Polyhedron", classes = {"Polyhedron"}}
@@ -5868,84 +5983,68 @@ function PolyhedronInstance.new(_self, ...)
         end
     until true
 end
-function PolyhedronInstance.prototype.DefineByFrustum(self, frustum)
+function Polyhedron.prototype.DefineByFrustum(self, frustum)
     local result = self.native:Define(frustum.native)
-    checkSdkReturn(result, "Polyhedron:Define .emmylua/Polyhedron.d.lua:27 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Define .emmylua/Polyhedron.d.lua:27 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.TransformByMatrix3x4(self, transform)
+function Polyhedron.prototype.TransformByMatrix3x4(self, transform)
     local result = self.native:Transform(transform.native)
-    checkSdkReturn(result, "Polyhedron:Transform .emmylua/Polyhedron.d.lua:63 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Transform .emmylua/Polyhedron.d.lua:63 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.AddFaceByVector3(self, v0, v1, v2, v3)
+function Polyhedron.prototype.AddFaceByVector3(self, v0, v1, v2, v3)
     local result = self.native:AddFace(v0.native, v1.native, v2.native, v3.native)
-    checkSdkReturn(result, "Polyhedron:AddFace .emmylua/Polyhedron.d.lua:40 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:AddFace .emmylua/Polyhedron.d.lua:40 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.ClipByBoundingBox(self, box)
+function Polyhedron.prototype.ClipByBoundingBox(self, box)
     local result = self.native:Clip(box.native)
-    checkSdkReturn(result, "Polyhedron:Clip .emmylua/Polyhedron.d.lua:48 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Clip .emmylua/Polyhedron.d.lua:48 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.ClipByFrustum(self, box)
+function Polyhedron.prototype.ClipByFrustum(self, box)
     local result = self.native:Clip(box.native)
-    checkSdkReturn(result, "Polyhedron:Clip .emmylua/Polyhedron.d.lua:52 #1", {kind = "nil"})
+    SdkReturn:check(result, "Polyhedron:Clip .emmylua/Polyhedron.d.lua:52 #1", {kind = "nil"})
 end
-function PolyhedronInstance.prototype.TransformedByMatrix3x4(self, transform)
-    return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+function Polyhedron.prototype.TransformedByMatrix3x4(self, transform)
+    return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
         self.native:Transformed(transform.native),
         "Polyhedron:Transformed .emmylua/Polyhedron.d.lua:71 #1",
         {kind = "Polyhedron", classes = {"Polyhedron"}}
     )))
 end
-__TS__SetDescriptor(
-    PolyhedronInstance.prototype,
-    "native",
-    {get = function(self)
-        return self.handle
-    end},
-    true
-)
-__TS__SetDescriptor(
-    PolyhedronInstance.prototype,
-    "empty",
-    {get = function(self)
-        return self.native.empty
-    end},
-    true
-)
 -- TS this -> _self
-function ____exports.Polyhedron(_self, ...)
+function Polyhedron.create(_self, ...)
     local args = {...}
     repeat
-        local ____switch806 = #args
-        local ____cond806 = ____switch806 == 0
-        if ____cond806 then
+        local ____switch817 = #args
+        local ____cond817 = ____switch817 == 0
+        if ____cond817 then
             do
-                return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                     Raw.Polyhedron(),
                     "Polyhedron .emmylua/Polyhedron.d.lua:9 #1",
                     {kind = "Polyhedron", classes = {"Polyhedron"}}
                 )))
             end
         end
-        ____cond806 = ____cond806 or ____switch806 == 1
-        ---@cast ____cond806 boolean
-        if ____cond806 then
+        ____cond817 = ____cond817 or ____switch817 == 1
+        ---@cast ____cond817 boolean
+        if ____cond817 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                if __TS__InstanceOf(v0, PolyhedronInstance) then
-                    return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, Polyhedron) then
+                    return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                         Raw.Polyhedron(v0.native),
                         "Polyhedron .emmylua/Polyhedron.d.lua:6 #1",
                         {kind = "Polyhedron", classes = {"Polyhedron"}}
                     )))
                 end
-                if __TS__InstanceOf(v0, BoundingBoxInstance) then
-                    return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                if __TS__InstanceOf(v0, BoundingBox) then
+                    return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                         Raw.Polyhedron(v0.native),
                         "Polyhedron .emmylua/Polyhedron.d.lua:7 #1",
                         {kind = "Polyhedron", classes = {"Polyhedron"}}
                     )))
                 end
-                return ____makerStack.values(PolyhedronInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(Polyhedron:wrap(SdkReturn:check(
                     Raw.Polyhedron(v0.native),
                     "Polyhedron .emmylua/Polyhedron.d.lua:8 #1",
                     {kind = "Polyhedron", classes = {"Polyhedron"}}
@@ -5954,68 +6053,85 @@ function ____exports.Polyhedron(_self, ...)
         end
     until true
 end
----
+__TS__SetDescriptor(
+    Polyhedron.prototype,
+    "native",
+    {get = function(self)
+        return self.handle
+    end},
+    true
+)
+__TS__SetDescriptor(
+    Polyhedron.prototype,
+    "empty",
+    {get = function(self)
+        return self.native.empty
+    end},
+    true
+)
+--- 用于事件、属性及变量查找的字符串哈希值。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.StringHashInstance = __TS__Class()
-local StringHashInstance = ____exports.StringHashInstance
-StringHashInstance.name = "StringHashInstance"
-function StringHashInstance.prototype.____constructor(self, value)
+____exports.StringHash = __TS__Class()
+local StringHash = ____exports.StringHash
+StringHash.name = "StringHash"
+function StringHash.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function StringHashInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(StringHashInstance, value))
+function StringHash.wrap(_self, value)
+    return ____makerStack.values(__TS__New(StringHash, value))
 end
-function StringHashInstance.prototype.Value(self)
-    return ____makerStack.values(checkSdkReturn(
+function StringHash.prototype.Value(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Value(),
         "StringHash:Value .emmylua/StringHash.d.lua:23 #1",
         {kind = "integer"}
     ))
 end
-function StringHashInstance.prototype.ToString(self)
-    return ____makerStack.values(checkSdkReturn(
+function StringHash.prototype.ToString(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToString(),
         "StringHash:ToString .emmylua/StringHash.d.lua:26 #1",
         {kind = "string"}
     ))
 end
-function StringHashInstance.prototype.ToHash(self)
-    return ____makerStack.values(checkSdkReturn(
+function StringHash.prototype.ToHash(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:ToHash(),
         "StringHash:ToHash .emmylua/StringHash.d.lua:29 #1",
         {kind = "integer"}
     ))
 end
-function StringHashInstance.prototype.Calculate(self, str, ...)
-    return ____makerStack.values(checkSdkReturn(
+function StringHash.prototype.Calculate(self, str, ...)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Calculate(str, ...),
         "StringHash:Calculate .emmylua/StringHash.d.lua:34 #1",
         {kind = "integer"}
     ))
 end
 -- TS this -> _self
-function StringHashInstance.new(_self, ...)
+function StringHash.construct(_self, ...)
     local args = {...}
     repeat
-        local ____switch818 = #args
-        local ____cond818 = ____switch818 == 0
-        if ____cond818 then
+        local ____switch831 = #args
+        local ____cond831 = ____switch831 == 0
+        if ____cond831 then
             do
-                return ____makerStack.values(StringHashInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(StringHash:wrap(SdkReturn:check(
                     Raw.StringHash.new(),
                     "StringHash.new .emmylua/StringHash.d.lua:20 #1",
                     {kind = "StringHash", classes = {"StringHash"}}
                 )))
             end
         end
-        ____cond818 = ____cond818 or ____switch818 == 1
-        ---@cast ____cond818 boolean
-        if ____cond818 then
+        ____cond831 = ____cond831 or ____switch831 == 1
+        ---@cast ____cond831 boolean
+        if ____cond831 then
             do
                 local v0 = table.unpack(args, 1, 1)
-                return ____makerStack.values(StringHashInstance:wrap(checkSdkReturn(
+                return ____makerStack.values(StringHash:wrap(SdkReturn:check(
                     Raw.StringHash.new(v0),
                     "StringHash.new .emmylua/StringHash.d.lua:18 #1",
                     {kind = "StringHash", classes = {"StringHash"}}
@@ -6025,15 +6141,43 @@ function StringHashInstance.new(_self, ...)
     until true
 end
 -- TS this -> _self
-function StringHashInstance.copy(_self, hash)
-    return ____makerStack.values(StringHashInstance:wrap(checkSdkReturn(
+function StringHash.copy(_self, hash)
+    return ____makerStack.values(StringHash:wrap(SdkReturn:check(
         Raw.StringHash.new(hash.native),
         "StringHash.new .emmylua/StringHash.d.lua:16 #1",
         {kind = "StringHash", classes = {"StringHash"}}
     )))
 end
+-- TS this -> _self
+function StringHash.create(_self, text)
+    return ____makerStack.values(StringHash:wrap(SdkReturn:check(
+        Raw.StringHash(text),
+        "StringHash .emmylua/StringHash.d.lua:7 #1",
+        {kind = "StringHash", classes = {"StringHash"}}
+    )))
+end
+-- TS this -> _self
+function StringHash.fromHash(_self, hash)
+    return ____makerStack.values(StringHash:wrap(SdkReturn:check(
+        Raw.StringHash(hash.native),
+        "StringHash .emmylua/StringHash.d.lua:6 #1",
+        {kind = "StringHash", classes = {"StringHash"}}
+    )))
+end
+-- TS this -> _self
+function StringHash.empty(_self)
+    return ____makerStack.values(StringHash:wrap(SdkReturn:check(
+        Raw.StringHash(),
+        "StringHash .emmylua/StringHash.d.lua:8 #1",
+        {kind = "StringHash", classes = {"StringHash"}}
+    )))
+end
+-- TS this -> _self
+function StringHash.read(_self, value)
+    return type(value) == "string" and StringHash:create(value) or StringHash:wrap(value)
+end
 __TS__SetDescriptor(
-    StringHashInstance.prototype,
+    StringHash.prototype,
     "native",
     {get = function(self)
         return self.handle
@@ -6041,7 +6185,7 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    StringHashInstance.prototype,
+    StringHash.prototype,
     "value",
     {get = function(self)
         return self.native.value
@@ -6049,249 +6193,144 @@ __TS__SetDescriptor(
     true
 )
 __TS__SetDescriptor(
-    StringHashInstance.prototype,
+    StringHash.prototype,
     "ZERO",
     {get = function(self)
         local hash = self.native.ZERO
-        return type(hash) == "string" and ____exports.StringHash(nil, hash) or StringHashInstance:wrap(hash)
+        return type(hash) == "string" and StringHash:create(hash) or StringHash:wrap(hash)
     end},
     true
 )
--- TS this -> _self
-function ____exports.CopyStringHash(_self, hash)
-    return ____makerStack.values(StringHashInstance:wrap(checkSdkReturn(
-        Raw.StringHash(hash.native),
-        "StringHash .emmylua/StringHash.d.lua:6 #1",
-        {kind = "StringHash", classes = {"StringHash"}}
-    )))
-end
----
+--- 可指定种子并保存状态的随机数生成器。
+-- 
 -- @need implementation: impl-sdk-option-boundary
 -- @need implementation: impl-sdk-return-contract
-____exports.RandomGeneratorInstance = __TS__Class()
-local RandomGeneratorInstance = ____exports.RandomGeneratorInstance
-RandomGeneratorInstance.name = "RandomGeneratorInstance"
-function RandomGeneratorInstance.prototype.____constructor(self, value)
+____exports.RandomGenerator = __TS__Class()
+local RandomGenerator = ____exports.RandomGenerator
+RandomGenerator.name = "RandomGenerator"
+function RandomGenerator.prototype.____constructor(self, value)
     self.handle = value
 end
 -- TS this -> _self
-function RandomGeneratorInstance.wrap(_self, value)
-    return ____makerStack.values(__TS__New(RandomGeneratorInstance, value))
+function RandomGenerator.wrap(_self, value)
+    return ____makerStack.values(__TS__New(RandomGenerator, value))
 end
-function RandomGeneratorInstance.prototype.SetSeed(self, seed)
+function RandomGenerator.prototype.SetSeed(self, seed)
     local result = self.native:SetSeed(seed)
-    checkSdkReturn(result, "RandomGenerator:SetSeed .emmylua/RandomGenerator.d.lua:17 #1", {kind = "nil"})
+    SdkReturn:check(result, "RandomGenerator:SetSeed .emmylua/RandomGenerator.d.lua:17 #1", {kind = "nil"})
 end
-function RandomGeneratorInstance.prototype.GetState(self)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.GetState(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:GetState(),
         "RandomGenerator:GetState .emmylua/RandomGenerator.d.lua:22 #1",
         {kind = "integer"}
     ))
 end
-function RandomGeneratorInstance.prototype.SetState(self, state)
+function RandomGenerator.prototype.SetState(self, state)
     local result = self.native:SetState(state)
-    checkSdkReturn(result, "RandomGenerator:SetState .emmylua/RandomGenerator.d.lua:27 #1", {kind = "nil"})
+    SdkReturn:check(result, "RandomGenerator:SetState .emmylua/RandomGenerator.d.lua:27 #1", {kind = "nil"})
 end
-function RandomGeneratorInstance.prototype.NextUInt(self)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.NextUInt(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:NextUInt(),
         "RandomGenerator:NextUInt .emmylua/RandomGenerator.d.lua:31 #1",
         {kind = "integer"}
     ))
 end
-function RandomGeneratorInstance.prototype.Next(self)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.Next(self)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Next(),
         "RandomGenerator:Next .emmylua/RandomGenerator.d.lua:35 #1",
         {kind = "number"}
     ))
 end
-function RandomGeneratorInstance.prototype.Range(self, min, max)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.Range(self, min, max)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Range(min, max),
         "RandomGenerator:Range .emmylua/RandomGenerator.d.lua:41 #1",
         {kind = "number"}
     ))
 end
-function RandomGeneratorInstance.prototype.RangeInt(self, min, max)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.RangeInt(self, min, max)
+    return ____makerStack.values(SdkReturn:check(
         self.native:RangeInt(min, max),
         "RandomGenerator:RangeInt .emmylua/RandomGenerator.d.lua:47 #1",
         {kind = "integer"}
     ))
 end
-function RandomGeneratorInstance.prototype.Normal(self, ...)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.Normal(self, ...)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Normal(...),
         "RandomGenerator:Normal .emmylua/RandomGenerator.d.lua:53 #1",
         {kind = "number"}
     ))
 end
-function RandomGeneratorInstance.prototype.Hash(self, text)
-    return ____makerStack.values(checkSdkReturn(
+function RandomGenerator.prototype.Hash(self, text)
+    return ____makerStack.values(SdkReturn:check(
         self.native:Hash(text),
         "RandomGenerator:Hash .emmylua/RandomGenerator.d.lua:58 #1",
         {kind = "integer"}
     ))
 end
 -- TS this -> _self
-function RandomGeneratorInstance.new(_self, ...)
+function RandomGenerator.construct(_self, ...)
     local options = {...}
     if #options == 0 then
-        return ____makerStack.values(RandomGeneratorInstance:wrap(checkSdkReturn(
+        return ____makerStack.values(RandomGenerator:wrap(SdkReturn:check(
             Raw.RandomGenerator.new(),
             "RandomGenerator.new .emmylua/RandomGenerator.d.lua:12 #1",
             {kind = "RandomGenerator", classes = {"RandomGenerator"}}
         )))
     end
-    return ____makerStack.values(RandomGeneratorInstance:wrap(checkSdkReturn(
+    return ____makerStack.values(RandomGenerator:wrap(SdkReturn:check(
         Raw.RandomGenerator.new(table.unpack(options)),
         "RandomGenerator.new .emmylua/RandomGenerator.d.lua:10 #1",
         {kind = "RandomGenerator", classes = {"RandomGenerator"}}
     )))
 end
+-- TS this -> _self
+function RandomGenerator.create(_self, ...)
+    local options = {...}
+    if #options == 0 then
+        return ____makerStack.values(RandomGenerator:wrap(SdkReturn:check(
+            Raw.RandomGenerator(),
+            "RandomGenerator .emmylua/RandomGenerator.d.lua:7 #1",
+            {kind = "RandomGenerator", classes = {"RandomGenerator"}}
+        )))
+    end
+    return ____makerStack.values(RandomGenerator:wrap(SdkReturn:check(
+        Raw.RandomGenerator(table.unpack(options)),
+        "RandomGenerator .emmylua/RandomGenerator.d.lua:6 #1",
+        {kind = "RandomGenerator", classes = {"RandomGenerator"}}
+    )))
+end
 __TS__SetDescriptor(
-    RandomGeneratorInstance.prototype,
+    RandomGenerator.prototype,
     "native",
     {get = function(self)
         return self.handle
     end},
     true
 )
+--- 按相同维度的向量类型进行逐分量运算和插值。
+-- 
+-- @need implementation: impl-sdk-typed-facade
+____exports.VectorMath = __TS__Class()
+local VectorMath = ____exports.VectorMath
+VectorMath.name = "VectorMath"
 -- TS this -> _self
-function ____exports.RandomGenerator(_self, ...)
-    local options = {...}
-    if #options == 0 then
-        return ____makerStack.values(RandomGeneratorInstance:wrap(checkSdkReturn(
-            Raw.RandomGenerator(),
-            "RandomGenerator .emmylua/RandomGenerator.d.lua:7 #1",
-            {kind = "RandomGenerator", classes = {"RandomGenerator"}}
-        )))
-    end
-    return ____makerStack.values(RandomGeneratorInstance:wrap(checkSdkReturn(
-        Raw.RandomGenerator(table.unpack(options)),
-        "RandomGenerator .emmylua/RandomGenerator.d.lua:6 #1",
-        {kind = "RandomGenerator", classes = {"RandomGenerator"}}
-    )))
+function VectorMath.prototype.____constructor(_self)
 end
 -- TS this -> _self
-function ____exports.GetSafeAreaInsets(_self, ...)
-    return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
-        Raw.GetSafeAreaInsets(...),
-        "GetSafeAreaInsets .emmylua/Common.d.lua:10 #1",
-        {kind = "Rect", classes = {"Rect"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToColor(_self, source)
-    return ____makerStack.values(ColorInstance:wrap(checkSdkReturn(
-        Raw.ToColor(source),
-        "ToColor .emmylua/StringUtils.d.lua:35 #1",
-        {kind = "Color", classes = {"Color"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToIntRect(_self, source)
-    return ____makerStack.values(IntRectInstance:wrap(checkSdkReturn(
-        Raw.ToIntRect(source),
-        "ToIntRect .emmylua/StringUtils.d.lua:39 #1",
-        {kind = "IntRect", classes = {"IntRect"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToIntVector2(_self, source)
-    return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
-        Raw.ToIntVector2(source),
-        "ToIntVector2 .emmylua/StringUtils.d.lua:43 #1",
-        {kind = "IntVector2", classes = {"IntVector2"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToIntVector3(_self, source)
-    return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
-        Raw.ToIntVector3(source),
-        "ToIntVector3 .emmylua/StringUtils.d.lua:47 #1",
-        {kind = "IntVector3", classes = {"IntVector3"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToQuaternion(_self, source)
-    return ____makerStack.values(QuaternionInstance:wrap(checkSdkReturn(
-        Raw.ToQuaternion(source),
-        "ToQuaternion .emmylua/StringUtils.d.lua:51 #1",
-        {kind = "Quaternion", classes = {"Quaternion"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToRect(_self, source)
-    return ____makerStack.values(RectInstance:wrap(checkSdkReturn(
-        Raw.ToRect(source),
-        "ToRect .emmylua/StringUtils.d.lua:55 #1",
-        {kind = "Rect", classes = {"Rect"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToVector2(_self, source)
-    return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
-        Raw.ToVector2(source),
-        "ToVector2 .emmylua/StringUtils.d.lua:59 #1",
-        {kind = "Vector2", classes = {"Vector2"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToVector3(_self, source)
-    return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
-        Raw.ToVector3(source),
-        "ToVector3 .emmylua/StringUtils.d.lua:63 #1",
-        {kind = "Vector3", classes = {"Vector3"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToVector4(_self, source, ...)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
-        Raw.ToVector4(source, ...),
-        "ToVector4 .emmylua/StringUtils.d.lua:68 #1",
-        {kind = "Vector4", classes = {"Vector4"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToMatrix3(_self, source)
-    return ____makerStack.values(Matrix3Instance:wrap(checkSdkReturn(
-        Raw.ToMatrix3(source),
-        "ToMatrix3 .emmylua/StringUtils.d.lua:72 #1",
-        {kind = "Matrix3", classes = {"Matrix3"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToMatrix3x4(_self, source)
-    return ____makerStack.values(Matrix3x4Instance:wrap(checkSdkReturn(
-        Raw.ToMatrix3x4(source),
-        "ToMatrix3x4 .emmylua/StringUtils.d.lua:76 #1",
-        {kind = "Matrix3x4", classes = {"Matrix3x4"}}
-    )))
-end
--- TS this -> _self
-function ____exports.ToMatrix4(_self, source)
-    return ____makerStack.values(Matrix4Instance:wrap(checkSdkReturn(
-        Raw.ToMatrix4(source),
-        "ToMatrix4 .emmylua/StringUtils.d.lua:80 #1",
-        {kind = "Matrix4", classes = {"Matrix4"}}
-    )))
-end
--- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorLerp(_self, ...)
+function VectorMath.Lerp(_self, ...)
     local args = {...}
     -- TS this -> _self2
     local function isVector2Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], Vector2Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], Vector2))
     end
     if isVector2Input(nil, args) then
         local v0, v1, v2 = table.unpack(args, 1, 3)
-        return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(Vector2:wrap(SdkReturn:check(
             Raw.VectorLerp(v0.native, v1.native, v2.native),
             "VectorLerp .emmylua/Vector2.d.lua:126 #1",
             {kind = "Vector2", classes = {"Vector2"}}
@@ -6299,36 +6338,33 @@ function ____exports.VectorLerp(_self, ...)
     end
     -- TS this -> _self2
     local function isVector3Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], Vector3Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], Vector3))
     end
     if isVector3Input(nil, args) then
         local v0, v1, v2 = table.unpack(args, 1, 3)
-        return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(Vector3:wrap(SdkReturn:check(
             Raw.VectorLerp(v0.native, v1.native, v2.native),
             "VectorLerp .emmylua/Vector3.d.lua:169 #1",
             {kind = "Vector3", classes = {"Vector3"}}
         )))
     end
     local v0, v1, v2 = table.unpack(args, 1, 3)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         Raw.VectorLerp(v0.native, v1.native, v2.native),
         "VectorLerp .emmylua/Vector4.d.lua:72 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorMin(_self, ...)
+function VectorMath.Min(_self, ...)
     local args = {...}
     -- TS this -> _self2
     local function isVector2Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], Vector2Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], Vector2))
     end
     if isVector2Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(Vector2:wrap(SdkReturn:check(
             Raw.VectorMin(v0.native, v1.native),
             "VectorMin .emmylua/Vector2.d.lua:131 #1",
             {kind = "Vector2", classes = {"Vector2"}}
@@ -6336,11 +6372,11 @@ function ____exports.VectorMin(_self, ...)
     end
     -- TS this -> _self2
     local function isIntVector2Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector2Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector2))
     end
     if isIntVector2Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
             Raw.VectorMin(v0.native, v1.native),
             "VectorMin .emmylua/Vector2.d.lua:165 #1",
             {kind = "IntVector2", classes = {"IntVector2"}}
@@ -6348,11 +6384,11 @@ function ____exports.VectorMin(_self, ...)
     end
     -- TS this -> _self2
     local function isVector3Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], Vector3Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], Vector3))
     end
     if isVector3Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(Vector3:wrap(SdkReturn:check(
             Raw.VectorMin(v0.native, v1.native),
             "VectorMin .emmylua/Vector3.d.lua:174 #1",
             {kind = "Vector3", classes = {"Vector3"}}
@@ -6360,36 +6396,33 @@ function ____exports.VectorMin(_self, ...)
     end
     -- TS this -> _self2
     local function isIntVector3Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector3Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector3))
     end
     if isIntVector3Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
             Raw.VectorMin(v0.native, v1.native),
             "VectorMin .emmylua/Vector3.d.lua:208 #1",
             {kind = "IntVector3", classes = {"IntVector3"}}
         )))
     end
     local v0, v1 = table.unpack(args, 1, 2)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         Raw.VectorMin(v0.native, v1.native),
         "VectorMin .emmylua/Vector4.d.lua:77 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorMax(_self, ...)
+function VectorMath.Max(_self, ...)
     local args = {...}
     -- TS this -> _self2
     local function isVector2Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], Vector2Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], Vector2))
     end
     if isVector2Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(Vector2:wrap(SdkReturn:check(
             Raw.VectorMax(v0.native, v1.native),
             "VectorMax .emmylua/Vector2.d.lua:136 #1",
             {kind = "Vector2", classes = {"Vector2"}}
@@ -6397,11 +6430,11 @@ function ____exports.VectorMax(_self, ...)
     end
     -- TS this -> _self2
     local function isIntVector2Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector2Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector2))
     end
     if isIntVector2Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
             Raw.VectorMax(v0.native, v1.native),
             "VectorMax .emmylua/Vector2.d.lua:170 #1",
             {kind = "IntVector2", classes = {"IntVector2"}}
@@ -6409,11 +6442,11 @@ function ____exports.VectorMax(_self, ...)
     end
     -- TS this -> _self2
     local function isVector3Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], Vector3Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], Vector3))
     end
     if isVector3Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(Vector3:wrap(SdkReturn:check(
             Raw.VectorMax(v0.native, v1.native),
             "VectorMax .emmylua/Vector3.d.lua:179 #1",
             {kind = "Vector3", classes = {"Vector3"}}
@@ -6421,201 +6454,169 @@ function ____exports.VectorMax(_self, ...)
     end
     -- TS this -> _self2
     local function isIntVector3Input(_self2, values)
-        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector3Instance))
+        return ____makerStack.values(__TS__InstanceOf(values[1], IntVector3))
     end
     if isIntVector3Input(nil, args) then
         local v0, v1 = table.unpack(args, 1, 2)
-        return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
+        return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
             Raw.VectorMax(v0.native, v1.native),
             "VectorMax .emmylua/Vector3.d.lua:213 #1",
             {kind = "IntVector3", classes = {"IntVector3"}}
         )))
     end
     local v0, v1 = table.unpack(args, 1, 2)
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         Raw.VectorMax(v0.native, v1.native),
         "VectorMax .emmylua/Vector4.d.lua:82 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorFloor(_self, ...)
+function VectorMath.Floor(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(Vector2:wrap(SdkReturn:check(
             Raw.VectorFloor(v0.native),
             "VectorFloor .emmylua/Vector2.d.lua:140 #1",
             {kind = "Vector2", classes = {"Vector2"}}
         )))
     end
-    if __TS__InstanceOf(v0, Vector3Instance) then
-        return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector3) then
+        return ____makerStack.values(Vector3:wrap(SdkReturn:check(
             Raw.VectorFloor(v0.native),
             "VectorFloor .emmylua/Vector3.d.lua:183 #1",
             {kind = "Vector3", classes = {"Vector3"}}
         )))
     end
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         Raw.VectorFloor(v0.native),
         "VectorFloor .emmylua/Vector4.d.lua:86 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorRound(_self, ...)
+function VectorMath.Round(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(Vector2:wrap(SdkReturn:check(
             Raw.VectorRound(v0.native),
             "VectorRound .emmylua/Vector2.d.lua:144 #1",
             {kind = "Vector2", classes = {"Vector2"}}
         )))
     end
-    if __TS__InstanceOf(v0, Vector3Instance) then
-        return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector3) then
+        return ____makerStack.values(Vector3:wrap(SdkReturn:check(
             Raw.VectorRound(v0.native),
             "VectorRound .emmylua/Vector3.d.lua:187 #1",
             {kind = "Vector3", classes = {"Vector3"}}
         )))
     end
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         Raw.VectorRound(v0.native),
         "VectorRound .emmylua/Vector4.d.lua:90 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorCeil(_self, ...)
+function VectorMath.Ceil(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(Vector2Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(Vector2:wrap(SdkReturn:check(
             Raw.VectorCeil(v0.native),
             "VectorCeil .emmylua/Vector2.d.lua:148 #1",
             {kind = "Vector2", classes = {"Vector2"}}
         )))
     end
-    if __TS__InstanceOf(v0, Vector3Instance) then
-        return ____makerStack.values(Vector3Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector3) then
+        return ____makerStack.values(Vector3:wrap(SdkReturn:check(
             Raw.VectorCeil(v0.native),
             "VectorCeil .emmylua/Vector3.d.lua:191 #1",
             {kind = "Vector3", classes = {"Vector3"}}
         )))
     end
-    return ____makerStack.values(Vector4Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(Vector4:wrap(SdkReturn:check(
         Raw.VectorCeil(v0.native),
         "VectorCeil .emmylua/Vector4.d.lua:94 #1",
         {kind = "Vector4", classes = {"Vector4"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorFloorToInt(_self, ...)
+function VectorMath.FloorToInt(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
             Raw.VectorFloorToInt(v0.native),
             "VectorFloorToInt .emmylua/Vector2.d.lua:152 #1",
             {kind = "IntVector2", classes = {"IntVector2"}}
         )))
     end
-    return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
         Raw.VectorFloorToInt(v0.native),
         "VectorFloorToInt .emmylua/Vector3.d.lua:195 #1",
         {kind = "IntVector3", classes = {"IntVector3"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorRoundToInt(_self, ...)
+function VectorMath.RoundToInt(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
             Raw.VectorRoundToInt(v0.native),
             "VectorRoundToInt .emmylua/Vector2.d.lua:156 #1",
             {kind = "IntVector2", classes = {"IntVector2"}}
         )))
     end
-    return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
         Raw.VectorRoundToInt(v0.native),
         "VectorRoundToInt .emmylua/Vector3.d.lua:199 #1",
         {kind = "IntVector3", classes = {"IntVector3"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.VectorCeilToInt(_self, ...)
+function VectorMath.CeilToInt(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(IntVector2Instance:wrap(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(IntVector2:wrap(SdkReturn:check(
             Raw.VectorCeilToInt(v0.native),
             "VectorCeilToInt .emmylua/Vector2.d.lua:160 #1",
             {kind = "IntVector2", classes = {"IntVector2"}}
         )))
     end
-    return ____makerStack.values(IntVector3Instance:wrap(checkSdkReturn(
+    return ____makerStack.values(IntVector3:wrap(SdkReturn:check(
         Raw.VectorCeilToInt(v0.native),
         "VectorCeilToInt .emmylua/Vector3.d.lua:203 #1",
         {kind = "IntVector3", classes = {"IntVector3"}}
     )))
 end
 -- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.StableRandom(_self, ...)
+function VectorMath.StableRandom(_self, ...)
     local args = {...}
     local v0 = table.unpack(args, 1, 1)
-    if __TS__InstanceOf(v0, Vector2Instance) then
-        return ____makerStack.values(checkSdkReturn(
+    if __TS__InstanceOf(v0, Vector2) then
+        return ____makerStack.values(SdkReturn:check(
             Raw.StableRandom(v0.native),
             "StableRandom .emmylua/Vector2.d.lua:174 #1",
             {kind = "number"}
         ))
     end
     if type(v0) == "number" then
-        return ____makerStack.values(checkSdkReturn(
+        return ____makerStack.values(SdkReturn:check(
             Raw.StableRandom(v0),
             "StableRandom .emmylua/Vector2.d.lua:178 #1",
             {kind = "number"}
         ))
     end
-    return ____makerStack.values(checkSdkReturn(
+    return ____makerStack.values(SdkReturn:check(
         Raw.StableRandom(v0.native),
         "StableRandom .emmylua/Vector3.d.lua:217 #1",
         {kind = "number"}
     ))
-end
--- TS this -> _self
----
--- @need implementation: impl-sdk-option-boundary
--- @need implementation: impl-sdk-return-contract
-function ____exports.EmptyStringHash(_self)
-    return ____makerStack.values(StringHashInstance:wrap(checkSdkReturn(
-        Raw.StringHash(),
-        "StringHash .emmylua/StringHash.d.lua:8 #1",
-        {kind = "StringHash", classes = {"StringHash"}}
-    )))
 end
 return ____exports
 

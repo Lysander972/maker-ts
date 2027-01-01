@@ -192,10 +192,10 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 AOT 实验组逐项一致', 
     writeFileSync(
       join(src, group + '.ts'),
       `${imports.join('\n')}
-import { log, LOG_INFO } from 'maker'
+import { Log, LogLevel } from 'maker'
 function check(id: string, actual: string, expected: string): void {
   if (actual !== expected) {
-    log.Write(LOG_INFO, 'FAIL_' + id + ' actual=' + actual + ' expected=' + expected)
+    Log.instance.Write(LogLevel.LOG_INFO, 'FAIL_' + id + ' actual=' + actual + ' expected=' + expected)
     throw new Error(id + ': ' + actual + ' != ' + expected)
   }
 }
@@ -207,12 +207,12 @@ export function verify(): void {
   }
   writeFileSync(
     join(src, 'main.ts'),
-    `import { log, LOG_INFO } from 'maker'
+    `import { Log, LogLevel } from 'maker'
 ${groups.map((name) => `import { verify as ${name} } from './${name}.js'`).join('\n')}
 export class Game {
   static start(): void {
     ${groups.map((name) => name + '()').join('\n    ')}
-    log.Write(LOG_INFO, '${marker}')
+    Log.instance.Write(LogLevel.LOG_INFO, '${marker}')
   }
 }`,
   )

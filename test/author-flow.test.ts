@@ -140,14 +140,14 @@ export default function Settings({ apply }: Props): JSX.Element {
 }
 `
   const game = `import { assets } from 'maker/assets'
-import { cache, type File, LOG_INFO, log, Vector3 } from 'maker'
+import { ResourceCache, type File, LogLevel, Log, Vector3 } from 'maker'
 import { type Button, type Page, UI } from 'maker/ui'
 import Settings from './settings'
 export class Game {
   private constructor() {}
   public static start(): void {
     UI.Init({ theme: 'default-dark' })
-    const file: File = cache.GetFile(assets.data.mode$txt)
+    const file: File = ResourceCache.instance.GetFile(assets.data.mode$txt)
     const mode: string = file.ReadString()
     file.Close()
     let clicks: number = 0
@@ -163,8 +163,8 @@ export class Game {
     const button: Button = page.Find('apply')
     button.OnClick()
     button.OnClick()
-    if (clicks === 1 && button.IsDisabled() && Vector3(3, 4, 0).Length() === 5 && page.Find('title').GetText() === mode)
-      log.Write(LOG_INFO, 'PASS_' + mode)
+    if (clicks === 1 && button.IsDisabled() && Vector3.create(3, 4, 0).Length() === 5 && page.Find('title').GetText() === mode)
+      Log.instance.Write(LogLevel.LOG_INFO, 'PASS_' + mode)
   }
 }
 `
@@ -228,7 +228,7 @@ export class Game {
   const other = join(cwd, 'src/other.tsx')
   writeFileSync(other, 'export default <Panel><Button id="apply" /></Panel>\n')
   for (const [file, original, token, invalid, reason] of [
-    [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
+    [main, game, 'Vector3.create(3, 4, 0)', "Vector3.create('bad', 4, 0)", 'number'],
     [main, game, '(sender: Button)', '(sender: number)', 'MakerRuntimeButton'],
     [view, page, 'onClick={apply}', 'onChange={apply}', 'onChange'],
     [view, page, 'onClick={apply}', 'onClick="apply"', '事件须使用 JSX 引用表达式'],
@@ -440,10 +440,10 @@ export function collect(): string {
   assert.equal(expected, '2|1|9_5_6,7_6_1|9_5_6,7_6_1|9_5_6,7_6_1|2|2|2|1|1|1')
   writeFileSync(
     join(cwd, 'test/collections.ts'),
-    `import { log, LOG_INFO } from 'maker'
+    `import { Log, LogLevel } from 'maker'
 import { collect } from '../src/collections.js'
 export class Game {
-  static start(): void { log.Write(LOG_INFO, 'COLLECTIONS|' + collect() + '|END') }
+  static start(): void { Log.instance.Write(LogLevel.LOG_INFO, 'COLLECTIONS|' + collect() + '|END') }
 }`,
   )
   await verifyMemory(cwd, 'collections', 'COLLECTIONS|' + expected + '|END')
@@ -456,7 +456,7 @@ test('Maker Runtime 触摸 Panel 时箭头函数捕获控制器，事件与控�
   const { cwd } = AuthorFlow.create(t)
   writeFileSync(
     join(cwd, 'test/pointer.ts'),
-    `import { log, LOG_INFO } from 'maker'
+    `import { Log, LogLevel } from 'maker'
 import { UI, type PointerHandler, type Widget } from 'maker/ui'
 class Controller {
   readonly calls: string[] = []
@@ -493,7 +493,7 @@ export class Game {
     panel.OffEvent('pointerdown', listen)
     UI.HandleTouchBegin(2, 50, 50)
     UI.HandleTouchEnd(2, 50, 50)
-    log.Write(LOG_INFO, 'POINTER|' + controller.calls.join(',') + '|END')
+    Log.instance.Write(LogLevel.LOG_INFO, 'POINTER|' + controller.calls.join(',') + '|END')
   }
 }`,
   )
@@ -550,10 +550,10 @@ export function collect(): string {
   assert.equal(expected, '0|1|8|7|8|7|4|6|12|1|1|1|0')
   writeFileSync(
     join(cwd, 'test/dispatch.ts'),
-    `import { log, LOG_INFO } from 'maker'
+    `import { Log, LogLevel } from 'maker'
 import { collect } from '../src/dispatch.js'
 export class Game {
-  static start(): void { log.Write(LOG_INFO, 'DISPATCH|' + collect() + '|END') }
+  static start(): void { Log.instance.Write(LogLevel.LOG_INFO, 'DISPATCH|' + collect() + '|END') }
 }`,
   )
   await verifyMemory(cwd, 'dispatch', 'DISPATCH|' + expected + '|END')
@@ -568,8 +568,8 @@ test('同一工作区并发验收分离入口、日志与断言', async (t) => {
   for (const name of ['buy', 'sell']) {
     writeFileSync(
       join(cwd, 'test', name + '.ts'),
-      "import { log, LOG_INFO } from 'maker'\n" +
-        "export class Game { public static start(): void { log.Write(LOG_INFO, 'PASS_" +
+      "import { Log, LogLevel } from 'maker'\n" +
+        "export class Game { public static start(): void { Log.instance.Write(LogLevel.LOG_INFO, 'PASS_" +
         name +
         "') } }\n",
     )
@@ -607,7 +607,7 @@ export default function Settings({ open }: Props): JSX.Element {
   writeFileSync(
     join(cwd, 'test/settings-debug.ts'),
     `import { UI } from 'maker/ui'
-import { log, LOG_INFO } from 'maker'
+import { Log, LogLevel } from 'maker'
 import Settings from '../src/settings'
 export class Game {
  public static start():void {
@@ -615,7 +615,7 @@ export class Game {
    const page=UI.LoadJSON(Settings,{open:(sender,event)=>{
      if(event?.IsPrimaryAction()){
        sender.SetText('Settings open')
-       log.Write(LOG_INFO,'PASS_touch')
+       Log.instance.Write(LogLevel.LOG_INFO,'PASS_touch')
      }
    }})
    UI.SetRoot(page.GetRoot())
@@ -747,8 +747,8 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     assert.ok(compiled.has('scripts/__maker_stack.lua'))
     luaparse.parse(main, { luaVersion: '5.3' })
     const calls = ['assert(UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(']
-    calls.push('SubscribeToEvent(', 'input:GetKeyPress(')
-    if (name === 'snake' || name === 'blocks') calls.push('time:GetTimeStep()')
+    calls.push('SubscribeToEvent(', 'Input.instance:GetKeyPress(')
+    if (name === 'snake' || name === 'blocks') calls.push('Time.instance:GetTimeStep()')
     if (name === 'sudoku') calls.push(':OnEvent(')
     const modules = [...compiled]
       .filter(([file]) => file.endsWith('.lua'))
@@ -782,23 +782,23 @@ test('Maker Runtime 将 nil 和错误类型定位到 Lua 声明并保留 TS 调�
   const place = 'string.match .emmylua/Texture.d.lua:1 #1'
   // Lua 的 string.match 无匹配时返回 nil。模拟原文故意把它标成必有字符串。
   const source = `import {string as text} from 'maker/internal'
-import {checkSdkReturn} from './checkSdkReturn.js'
+import {SdkReturn} from './checkSdkReturn.js'
 import * as Runtime from 'static-oop-for-aot'
 export function find():string{
   try{
-    checkSdkReturn(text.len('xyz'),'string.len .emmylua/Texture.d.lua:3 #1',{kind:'boolean'})
+    SdkReturn.check(text.len('xyz'),'string.len .emmylua/Texture.d.lua:3 #1',{kind:'boolean'})
     throw new Error('漏掉 number 与 boolean 不匹配')
   }catch(error){
     if(!(error instanceof Runtime.UncheckedException)||error instanceof Runtime.CheckedException||!error.message.includes('预期 boolean，实际 number 3'))throw error
   }
   try{
     const [result]=text.upper('abc')
-    checkSdkReturn(result,'string.upper .emmylua/Texture.d.lua:5 #1',{kind:'nil'})
+    SdkReturn.check(result,'string.upper .emmylua/Texture.d.lua:5 #1',{kind:'nil'})
     throw new Error('漏掉声明 nil 实际返回字符串')
   }catch(error){
     if(!(error instanceof Runtime.UncheckedException)||!error.message.includes('string.upper .emmylua/Texture.d.lua:5 #1')||!error.message.includes('预期 nil，实际 string "ABC"'))throw error
   }
-  return checkSdkReturn(text.match('x','y'),'${place}',{kind:'string'})
+  return SdkReturn.check(text.match('x','y'),'${place}',{kind:'string'})
 }`
   const coverage = SdkArchitecture.sample(declaration, source, lua)
   assert.deepEqual(coverage.issues, [])

@@ -45,4 +45,4 @@ interface MakerBadgeProps extends Omit<MakerWidgetProps, 'position'> {
   readonly pulse?: boolean
 }
 /** 在 TSX 布局中声明 Badge 控件。 */
-declare function Badge(props: MakerBadgeProps): MakerUiPage
+declare class Badge extends MakerWidgetComponent<MakerBadgeProps> {}

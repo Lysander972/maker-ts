@@ -30,8 +30,18 @@ export declare class SdkReturnTypeError extends UncheckedException {
     /** 用原始声明位置及不匹配的值构造返回类型错误。 */
     constructor(problem: string);
 }
-/**
- * 校验 Lua 返回槽的值域。符合声明时原样返回，否则抛出 SdkReturnTypeError。
- * @need implementation: impl-sdk-return-contract
- */
-export declare function checkSdkReturn<T>(value: T, source: string, range: SdkRange): T;
+/** 校验原生返回值的类型、结构及各个返回槽。 */
+export declare class SdkReturn {
+    private constructor();
+    private static describe;
+    private static actualType;
+    private static mismatch;
+    private static tableMismatch;
+    private static arrayMismatch;
+    private static inspect;
+    /**
+     * 校验 Lua 返回槽的值域。符合声明时原样返回，否则抛出 SdkReturnTypeError。
+     * @need implementation: impl-sdk-return-contract
+     */
+    static check<T>(value: T, source: string, range: SdkRange): T;
+}

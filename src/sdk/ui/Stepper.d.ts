@@ -135,4 +135,4 @@ interface MakerStepperProps extends MakerWidgetProps, MakerEventFields<MakerStep
   readonly alternativeLabel?: boolean
 }
 /** 在 TSX 布局中声明 Stepper 控件。 */
-declare function Stepper(props: MakerStepperProps): MakerUiPage
+declare class Stepper extends MakerWidgetComponent<MakerStepperProps> {}

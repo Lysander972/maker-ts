@@ -118,7 +118,7 @@ npm run init -- --create --name "<游戏名>"
 ## Maker 运行时约定
 
 - 先查 `node_modules/maker-ts/src/sdk/public/` 中的签名、枚举与重载，再用目标 Maker Runtime 验证。用枚举成员表达含义。其他平台的同名接口不能作为依据。
-- 同一全局事件后一次订阅会覆盖前一次。集中调用 `SubscribeToEvent('Update', …)`，由一个入口分发更新。按 `time.GetTimeStep()` 累计秒数，业务帧从场景开始自行计数。
+- 同一全局事件后一次订阅会覆盖前一次。集中调用 `Events.SubscribeToEvent('Update', …)`，由一个入口分发更新。按 `Time.instance.GetTimeStep()` 累计秒数，业务帧从场景开始自行计数。
 - 持有正在使用的 `Scene` 的强引用。坐标等值类型修改后将整个向量写回节点。读取存档失败时保留原数据，先定位失败原因。
 - UI 先 `UI.Init`，再 `UI.LoadJSON` 绑定页面和回调，用 `UI.SetRoot` 挂载。布局按 `UI.GetWidth()` 和 `UI.GetHeight()` 给出的逻辑尺寸计算，截图按实际像素核对。
 

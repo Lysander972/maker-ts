@@ -68,4 +68,4 @@ interface MakerSpriteProps extends MakerWidgetProps, MakerEventFields<MakerSprit
   readonly flipY?: boolean
 }
 /** 在 TSX 布局中声明 Sprite 控件。 */
-declare function Sprite(props: MakerSpriteProps): MakerUiPage
+declare class Sprite extends MakerWidgetComponent<MakerSpriteProps> {}

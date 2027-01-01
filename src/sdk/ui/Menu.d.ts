@@ -109,4 +109,4 @@ interface MakerMenuProps extends MakerWidgetProps, MakerEventFields<MakerMenuEve
   readonly headerItemGap?: number
 }
 /** 在 TSX 布局中声明 Menu 控件。 */
-declare function Menu(props: MakerMenuProps): MakerUiPage
+declare class Menu extends MakerWidgetComponent<MakerMenuProps> {}

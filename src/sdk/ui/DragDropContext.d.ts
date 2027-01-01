@@ -26,4 +26,4 @@ interface MakerEventSchema {
 interface MakerDragDropContextProps
   extends MakerWidgetProps, MakerEventFields<MakerDragDropContextEvents> {}
 /** 在 TSX 布局中声明 DragDropContext 控件。 */
-declare function DragDropContext(props: MakerDragDropContextProps): MakerUiPage
+declare class DragDropContext extends MakerWidgetComponent<MakerDragDropContextProps> {}

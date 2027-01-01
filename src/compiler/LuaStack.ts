@@ -134,7 +134,7 @@ export class LuaStack implements lua.Plugin {
       const type: ts.Type = context.checker.getTypeAtLocation(argument).getNonNullableType()
       // TSX 页面在 Lua 中是路径，LoadJSON 的第二个参数才是事件处理器表。
       if (
-        ts.isMethodSignature(declaration.value) &&
+        ts.isMethodDeclaration(declaration.value) &&
         declaration.value.name.getText() === 'LoadJSON' &&
         i === 0
       )

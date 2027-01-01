@@ -87,4 +87,4 @@ interface MakerTimelineProps
   readonly contentGap?: number
 }
 /** 在 TSX 布局中声明 Timeline 控件。 */
-declare function Timeline(props: MakerTimelineProps): MakerUiPage
+declare class Timeline extends MakerWidgetComponent<MakerTimelineProps> {}

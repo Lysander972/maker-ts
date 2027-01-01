@@ -1,67 +1,44 @@
 import * as ApiScene from './scene.js'
 import * as Raw from 'maker/internal'
-import { checkSdkReturn } from './checkSdkReturn.js'
+import { SdkReturn } from './checkSdkReturn.js'
+import { Node, Scene, Sprite, Text, UIElement, type Camera } from './scene.js'
+import { Color, IntRect, IntVector2, Vector2 } from './math.js'
 import {
-  NodeInstance,
-  SceneInstance,
-  SpriteInstance,
-  TextInstance,
-  UIElementInstance,
-  type Camera,
-  type Node,
-  type Scene,
-  type Sprite,
-  type Text,
-  type UIElement,
-} from './scene.js'
-import {
-  ColorInstance,
-  IntRectInstance,
-  IntVector2Instance,
-  Vector2Instance,
-  type Color,
-  type IntRect,
-  type IntVector2,
-  type Vector2,
-} from './math.js'
-import {
-  Texture2DInstance,
-  TextureInstance,
+  Texture2D,
+  Texture,
   type Image,
   type Serializer,
-  type Texture,
-  type Texture2D,
   type File,
   type XMLFile,
 } from './resources.js'
-import { ViewportInstance, type Viewport } from './rendering.js'
+import { Viewport } from './rendering.js'
 
 /**
  * 管理引擎控件树、输入焦点和光标。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class UIInstance {
+export class UI {
   /** @internal */
   public readonly native: Raw.UI
   private constructor(value: Raw.UI) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.UI): UIInstance {
-    return new UIInstance(value)
+  public static wrap(value: Raw.UI): UI {
+    return new UI(value)
   }
   /** The UI root. */
   public get root(): UIElement {
-    return UIElementInstance.wrap(this.native.root)
+    return UIElement.wrap(this.native.root)
   }
   /** The UI root modal element. */
   public get rootModalElement(): UIElement {
-    return UIElementInstance.wrap(this.native.rootModalElement)
+    return UIElement.wrap(this.native.rootModalElement)
   }
   /** The UI cursor. */
   public get cursor(): Cursor {
-    return CursorInstance.wrap(this.native.cursor)
+    return Cursor.wrap(this.native.cursor)
   }
   /** Set the UI cursor. */
   public set cursor(value: Cursor) {
@@ -69,15 +46,15 @@ export class UIInstance {
   }
   /** The UI cursor position. */
   public get cursorPosition(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.cursorPosition)
+    return IntVector2.wrap(this.native.cursorPosition)
   }
   /** The UI focus element. */
   public get focusElement(): UIElement {
-    return UIElementInstance.wrap(this.native.focusElement)
+    return UIElement.wrap(this.native.focusElement)
   }
   /** The UI front element. */
   public get frontElement(): UIElement {
-    return UIElementInstance.wrap(this.native.frontElement)
+    return UIElement.wrap(this.native.frontElement)
   }
   /** The UI clipboard text. */
   public get clipboardText(): string {
@@ -197,7 +174,7 @@ export class UIInstance {
   }
   /** 缩放系数。 */
   public get scale(): Vector2 {
-    return Vector2Instance.wrap(this.native.scale)
+    return Vector2.wrap(this.native.scale)
   }
   /** 设置缩放系数。 */
   public set scale(value: Vector2) {
@@ -205,7 +182,7 @@ export class UIInstance {
   }
   /** The UI custom size. */
   public get customSize(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.customSize)
+    return IntVector2.wrap(this.native.customSize)
   }
   /** Set the UI custom size. */
   public set customSize(value: IntVector2) {
@@ -214,18 +191,18 @@ export class UIInstance {
   /** Set UI cursor. */
   public SetCursor(cursor: Cursor): void {
     const [result] = this.native.SetCursor(cursor.native)
-    checkSdkReturn(result, 'UI:SetCursor .emmylua/UI.d.lua:42 #1', {
+    SdkReturn.check(result, 'UI:SetCursor .emmylua/UI.d.lua:42 #1', {
       kind: 'nil',
     })
   }
   /** Set UI focus element. */
   public SetFocusElement(element: UIElement, ...options: [byKey?: boolean]): void {
     const [result] = this.native.SetFocusElement(element.native, ...options)
-    checkSdkReturn(result, 'UI:SetFocusElement .emmylua/UI.d.lua:47 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetFocusElement .emmylua/UI.d.lua:47 #1', { kind: 'nil' })
   }
   /** Set UI modal element. */
   public SetModalElement(modalElement: UIElement, enable: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetModalElement(modalElement.native, enable),
       'UI:SetModalElement .emmylua/UI.d.lua:52 #1',
       { kind: 'boolean' },
@@ -234,18 +211,18 @@ export class UIInstance {
   /** 清空当前内容。 */
   public Clear(): void {
     const [result] = this.native.Clear()
-    checkSdkReturn(result, 'UI:Clear .emmylua/UI.d.lua:55 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:Clear .emmylua/UI.d.lua:55 #1', { kind: 'nil' })
   }
   /** Debug draw on UI using element. */
   public DebugDraw(element: UIElement): void {
     const [result] = this.native.DebugDraw(element.native)
-    checkSdkReturn(result, 'UI:DebugDraw .emmylua/UI.d.lua:59 #1', {
+    SdkReturn.check(result, 'UI:DebugDraw .emmylua/UI.d.lua:59 #1', {
       kind: 'nil',
     })
   }
   /** Save UI layout. */
   public SaveLayout(dest: Serializer, element: UIElement): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveLayout(dest.native, element.native),
       'UI:SaveLayout .emmylua/UI.d.lua:79 #1',
       { kind: 'boolean' },
@@ -254,108 +231,108 @@ export class UIInstance {
   /** Set UI clipboard text. */
   public SetClipboardText(text: string): void {
     const [result] = this.native.SetClipboardText(text)
-    checkSdkReturn(result, 'UI:SetClipboardText .emmylua/UI.d.lua:83 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetClipboardText .emmylua/UI.d.lua:83 #1', { kind: 'nil' })
   }
   /** Set UI double click interval. */
   public SetDoubleClickInterval(interval: number): void {
     const [result] = this.native.SetDoubleClickInterval(interval)
-    checkSdkReturn(result, 'UI:SetDoubleClickInterval .emmylua/UI.d.lua:87 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetDoubleClickInterval .emmylua/UI.d.lua:87 #1', { kind: 'nil' })
   }
   /** Set UI maximum double click distance. */
   public SetMaxDoubleClickDistance(pixels: number): void {
     const [result] = this.native.SetMaxDoubleClickDistance(pixels)
-    checkSdkReturn(result, 'UI:SetMaxDoubleClickDistance .emmylua/UI.d.lua:91 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetMaxDoubleClickDistance .emmylua/UI.d.lua:91 #1', { kind: 'nil' })
   }
   /** Set UI drag begin interval. */
   public SetDragBeginInterval(interval: number): void {
     const [result] = this.native.SetDragBeginInterval(interval)
-    checkSdkReturn(result, 'UI:SetDragBeginInterval .emmylua/UI.d.lua:95 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetDragBeginInterval .emmylua/UI.d.lua:95 #1', { kind: 'nil' })
   }
   /** Set UI drag begin distance. */
   public SetDragBeginDistance(pixels: number): void {
     const [result] = this.native.SetDragBeginDistance(pixels)
-    checkSdkReturn(result, 'UI:SetDragBeginDistance .emmylua/UI.d.lua:99 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetDragBeginDistance .emmylua/UI.d.lua:99 #1', { kind: 'nil' })
   }
   /** Set UI default tool tip delay. */
   public SetDefaultToolTipDelay(delay: number): void {
     const [result] = this.native.SetDefaultToolTipDelay(delay)
-    checkSdkReturn(result, 'UI:SetDefaultToolTipDelay .emmylua/UI.d.lua:103 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetDefaultToolTipDelay .emmylua/UI.d.lua:103 #1', { kind: 'nil' })
   }
   /** Set UI maximum font texture size. */
   public SetMaxFontTextureSize(size: number): void {
     const [result] = this.native.SetMaxFontTextureSize(size)
-    checkSdkReturn(result, 'UI:SetMaxFontTextureSize .emmylua/UI.d.lua:107 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetMaxFontTextureSize .emmylua/UI.d.lua:107 #1', { kind: 'nil' })
   }
   /** Set UI non focused mouse wheel. */
   public SetNonFocusedMouseWheel(nonFocusedMouseWheel: boolean): void {
     const [result] = this.native.SetNonFocusedMouseWheel(nonFocusedMouseWheel)
-    checkSdkReturn(result, 'UI:SetNonFocusedMouseWheel .emmylua/UI.d.lua:111 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetNonFocusedMouseWheel .emmylua/UI.d.lua:111 #1', { kind: 'nil' })
   }
   /** Set UI use system clipboard. */
   public SetUseSystemClipboard(enable: boolean): void {
     const [result] = this.native.SetUseSystemClipboard(enable)
-    checkSdkReturn(result, 'UI:SetUseSystemClipboard .emmylua/UI.d.lua:115 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetUseSystemClipboard .emmylua/UI.d.lua:115 #1', { kind: 'nil' })
   }
   /** Set UI use screen keyboard. */
   public SetUseScreenKeyboard(enable: boolean): void {
     const [result] = this.native.SetUseScreenKeyboard(enable)
-    checkSdkReturn(result, 'UI:SetUseScreenKeyboard .emmylua/UI.d.lua:119 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetUseScreenKeyboard .emmylua/UI.d.lua:119 #1', { kind: 'nil' })
   }
   /** Set UI use mutable glyphs. */
   public SetUseMutableGlyphs(enable: boolean): void {
     const [result] = this.native.SetUseMutableGlyphs(enable)
-    checkSdkReturn(result, 'UI:SetUseMutableGlyphs .emmylua/UI.d.lua:123 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetUseMutableGlyphs .emmylua/UI.d.lua:123 #1', { kind: 'nil' })
   }
   /** Set UI force auto hint. */
   public SetForceAutoHint(enable: boolean): void {
     const [result] = this.native.SetForceAutoHint(enable)
-    checkSdkReturn(result, 'UI:SetForceAutoHint .emmylua/UI.d.lua:127 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetForceAutoHint .emmylua/UI.d.lua:127 #1', { kind: 'nil' })
   }
   /** Set UI font hint level. */
   public SetFontHintLevel(level: number): void {
     const [result] = this.native.SetFontHintLevel(level)
-    checkSdkReturn(result, 'UI:SetFontHintLevel .emmylua/UI.d.lua:131 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetFontHintLevel .emmylua/UI.d.lua:131 #1', { kind: 'nil' })
   }
   /** Set UI font subpixel threshold. */
   public SetFontSubpixelThreshold(threshold: number): void {
     const [result] = this.native.SetFontSubpixelThreshold(threshold)
-    checkSdkReturn(result, 'UI:SetFontSubpixelThreshold .emmylua/UI.d.lua:135 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetFontSubpixelThreshold .emmylua/UI.d.lua:135 #1', { kind: 'nil' })
   }
   /** Set UI font oversampling. */
   public SetFontOversampling(limit: number): void {
     const [result] = this.native.SetFontOversampling(limit)
-    checkSdkReturn(result, 'UI:SetFontOversampling .emmylua/UI.d.lua:139 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetFontOversampling .emmylua/UI.d.lua:139 #1', { kind: 'nil' })
   }
   /** 设置当前对象的缩放系数。 */
   public SetScale(scale: Vector2): void {
     const [result] = this.native.SetScale(scale.native)
-    checkSdkReturn(result, 'UI:SetScale .emmylua/UI.d.lua:143 #1', {
+    SdkReturn.check(result, 'UI:SetScale .emmylua/UI.d.lua:143 #1', {
       kind: 'nil',
     })
   }
   /** Set UI width. */
   public SetWidth(width: number): void {
     const [result] = this.native.SetWidth(width)
-    checkSdkReturn(result, 'UI:SetWidth .emmylua/UI.d.lua:147 #1', {
+    SdkReturn.check(result, 'UI:SetWidth .emmylua/UI.d.lua:147 #1', {
       kind: 'nil',
     })
   }
   /** Set UI height. */
   public SetHeight(height: number): void {
     const [result] = this.native.SetHeight(height)
-    checkSdkReturn(result, 'UI:SetHeight .emmylua/UI.d.lua:151 #1', {
+    SdkReturn.check(result, 'UI:SetHeight .emmylua/UI.d.lua:151 #1', {
       kind: 'nil',
     })
   }
   /** Set UI custom size. */
   public SetCustomSize(size: IntVector2): void {
     const [result] = this.native.SetCustomSize(size.native)
-    checkSdkReturn(result, 'UI:SetCustomSize .emmylua/UI.d.lua:155 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetCustomSize .emmylua/UI.d.lua:155 #1', { kind: 'nil' })
   }
   /** 获取层级的根对象。 */
   public GetRoot(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(this.native.GetRoot(), 'UI:GetRoot .emmylua/UI.d.lua:163 #1', {
+    return UIElement.wrap(
+      SdkReturn.check(this.native.GetRoot(), 'UI:GetRoot .emmylua/UI.d.lua:163 #1', {
         kind: 'UIElement',
         classes: [
           'UIElement',
@@ -384,8 +361,8 @@ export class UIInstance {
   }
   /** Return UI root modal element. */
   public GetRootModalElement(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetRootModalElement(),
         'UI:GetRootModalElement .emmylua/UI.d.lua:166 #1',
         {
@@ -418,8 +395,8 @@ export class UIInstance {
   }
   /** Return UI cursor. */
   public GetCursor(): Cursor {
-    return CursorInstance.wrap(
-      checkSdkReturn(this.native.GetCursor(), 'UI:GetCursor .emmylua/UI.d.lua:169 #1', {
+    return Cursor.wrap(
+      SdkReturn.check(this.native.GetCursor(), 'UI:GetCursor .emmylua/UI.d.lua:169 #1', {
         kind: 'Cursor',
         classes: ['Cursor'],
       }),
@@ -427,8 +404,8 @@ export class UIInstance {
   }
   /** Return UI cursor position. */
   public GetCursorPosition(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetCursorPosition(),
         'UI:GetCursorPosition .emmylua/UI.d.lua:172 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -437,8 +414,8 @@ export class UIInstance {
   }
   /** Return UI element at. */
   public GetElementAt(position: IntVector2, ...options: [enabledOnly?: boolean]): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetElementAt(position.native, ...options),
         'UI:GetElementAt .emmylua/UI.d.lua:177 #1',
         {
@@ -471,68 +448,76 @@ export class UIInstance {
   }
   /** Return UI focus element. */
   public GetFocusElement(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(this.native.GetFocusElement(), 'UI:GetFocusElement .emmylua/UI.d.lua:186 #1', {
-        kind: 'UIElement',
-        classes: [
-          'UIElement',
-          'BorderImage',
-          'Button',
-          'CheckBox',
-          'Cursor',
-          'DropDownList',
-          'LineEdit',
-          'HierarchyContainer',
-          'ListView',
-          'Menu',
-          'ProgressBar',
-          'ScrollBar',
-          'ScrollView',
-          'Slider',
-          'Sprite',
-          'Text',
-          'ToolTip',
-          'UISelectable',
-          'View3D',
-          'Window',
-        ],
-      }),
+    return UIElement.wrap(
+      SdkReturn.check(
+        this.native.GetFocusElement(),
+        'UI:GetFocusElement .emmylua/UI.d.lua:186 #1',
+        {
+          kind: 'UIElement',
+          classes: [
+            'UIElement',
+            'BorderImage',
+            'Button',
+            'CheckBox',
+            'Cursor',
+            'DropDownList',
+            'LineEdit',
+            'HierarchyContainer',
+            'ListView',
+            'Menu',
+            'ProgressBar',
+            'ScrollBar',
+            'ScrollView',
+            'Slider',
+            'Sprite',
+            'Text',
+            'ToolTip',
+            'UISelectable',
+            'View3D',
+            'Window',
+          ],
+        },
+      ),
     )
   }
   /** Return UI front element. */
   public GetFrontElement(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(this.native.GetFrontElement(), 'UI:GetFrontElement .emmylua/UI.d.lua:189 #1', {
-        kind: 'UIElement',
-        classes: [
-          'UIElement',
-          'BorderImage',
-          'Button',
-          'CheckBox',
-          'Cursor',
-          'DropDownList',
-          'LineEdit',
-          'HierarchyContainer',
-          'ListView',
-          'Menu',
-          'ProgressBar',
-          'ScrollBar',
-          'ScrollView',
-          'Slider',
-          'Sprite',
-          'Text',
-          'ToolTip',
-          'UISelectable',
-          'View3D',
-          'Window',
-        ],
-      }),
+    return UIElement.wrap(
+      SdkReturn.check(
+        this.native.GetFrontElement(),
+        'UI:GetFrontElement .emmylua/UI.d.lua:189 #1',
+        {
+          kind: 'UIElement',
+          classes: [
+            'UIElement',
+            'BorderImage',
+            'Button',
+            'CheckBox',
+            'Cursor',
+            'DropDownList',
+            'LineEdit',
+            'HierarchyContainer',
+            'ListView',
+            'Menu',
+            'ProgressBar',
+            'ScrollBar',
+            'ScrollView',
+            'Slider',
+            'Sprite',
+            'Text',
+            'ToolTip',
+            'UISelectable',
+            'View3D',
+            'Window',
+          ],
+        },
+      ),
     )
   }
   /** Return UI drag element. */
   public GetDragElement(index: number): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetDragElement(index),
         'UI:GetDragElement .emmylua/UI.d.lua:193 #1',
         {
@@ -565,7 +550,7 @@ export class UIInstance {
   }
   /** Return UI clipboard text. */
   public GetClipboardText(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClipboardText(),
       'UI:GetClipboardText .emmylua/UI.d.lua:196 #1',
       { kind: 'string' },
@@ -573,7 +558,7 @@ export class UIInstance {
   }
   /** Return UI double click interval. */
   public GetDoubleClickInterval(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDoubleClickInterval(),
       'UI:GetDoubleClickInterval .emmylua/UI.d.lua:199 #1',
       { kind: 'number' },
@@ -581,7 +566,7 @@ export class UIInstance {
   }
   /** Return UI maximum double click distance. */
   public GetMaxDoubleClickDistance(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxDoubleClickDistance(),
       'UI:GetMaxDoubleClickDistance .emmylua/UI.d.lua:202 #1',
       { kind: 'number' },
@@ -589,7 +574,7 @@ export class UIInstance {
   }
   /** Return UI drag begin interval. */
   public GetDragBeginInterval(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDragBeginInterval(),
       'UI:GetDragBeginInterval .emmylua/UI.d.lua:205 #1',
       { kind: 'number' },
@@ -597,7 +582,7 @@ export class UIInstance {
   }
   /** Return UI drag begin distance. */
   public GetDragBeginDistance(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDragBeginDistance(),
       'UI:GetDragBeginDistance .emmylua/UI.d.lua:208 #1',
       { kind: 'integer' },
@@ -605,7 +590,7 @@ export class UIInstance {
   }
   /** Return UI default tool tip delay. */
   public GetDefaultToolTipDelay(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDefaultToolTipDelay(),
       'UI:GetDefaultToolTipDelay .emmylua/UI.d.lua:211 #1',
       { kind: 'number' },
@@ -613,7 +598,7 @@ export class UIInstance {
   }
   /** Return UI maximum font texture size. */
   public GetMaxFontTextureSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxFontTextureSize(),
       'UI:GetMaxFontTextureSize .emmylua/UI.d.lua:214 #1',
       { kind: 'integer' },
@@ -621,7 +606,7 @@ export class UIInstance {
   }
   /** Check whether UI is non focused mouse wheel. */
   public IsNonFocusedMouseWheel(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsNonFocusedMouseWheel(),
       'UI:IsNonFocusedMouseWheel .emmylua/UI.d.lua:217 #1',
       { kind: 'boolean' },
@@ -629,7 +614,7 @@ export class UIInstance {
   }
   /** Return UI use system clipboard. */
   public GetUseSystemClipboard(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUseSystemClipboard(),
       'UI:GetUseSystemClipboard .emmylua/UI.d.lua:220 #1',
       { kind: 'boolean' },
@@ -637,7 +622,7 @@ export class UIInstance {
   }
   /** Return UI use screen keyboard. */
   public GetUseScreenKeyboard(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUseScreenKeyboard(),
       'UI:GetUseScreenKeyboard .emmylua/UI.d.lua:223 #1',
       { kind: 'boolean' },
@@ -645,7 +630,7 @@ export class UIInstance {
   }
   /** Return UI use mutable glyphs. */
   public GetUseMutableGlyphs(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUseMutableGlyphs(),
       'UI:GetUseMutableGlyphs .emmylua/UI.d.lua:226 #1',
       { kind: 'boolean' },
@@ -653,7 +638,7 @@ export class UIInstance {
   }
   /** Return UI force auto hint. */
   public GetForceAutoHint(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetForceAutoHint(),
       'UI:GetForceAutoHint .emmylua/UI.d.lua:229 #1',
       { kind: 'boolean' },
@@ -661,7 +646,7 @@ export class UIInstance {
   }
   /** Return UI font hint level. */
   public GetFontHintLevel(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFontHintLevel(),
       'UI:GetFontHintLevel .emmylua/UI.d.lua:232 #1',
       { kind: 'integer' },
@@ -669,7 +654,7 @@ export class UIInstance {
   }
   /** Return UI font subpixel threshold. */
   public GetFontSubpixelThreshold(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFontSubpixelThreshold(),
       'UI:GetFontSubpixelThreshold .emmylua/UI.d.lua:235 #1',
       { kind: 'number' },
@@ -677,7 +662,7 @@ export class UIInstance {
   }
   /** Return UI font oversampling. */
   public GetFontOversampling(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFontOversampling(),
       'UI:GetFontOversampling .emmylua/UI.d.lua:238 #1',
       { kind: 'integer' },
@@ -685,7 +670,7 @@ export class UIInstance {
   }
   /** Check for modal element on UI. */
   public HasModalElement(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasModalElement(),
       'UI:HasModalElement .emmylua/UI.d.lua:241 #1',
       { kind: 'boolean' },
@@ -693,14 +678,14 @@ export class UIInstance {
   }
   /** Check whether UI is dragging. */
   public IsDragging(): boolean {
-    return checkSdkReturn(this.native.IsDragging(), 'UI:IsDragging .emmylua/UI.d.lua:244 #1', {
+    return SdkReturn.check(this.native.IsDragging(), 'UI:IsDragging .emmylua/UI.d.lua:244 #1', {
       kind: 'boolean',
     })
   }
   /** 返回当前对象的缩放系数。 */
   public GetScale(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(this.native.GetScale(), 'UI:GetScale .emmylua/UI.d.lua:247 #1', {
+    return Vector2.wrap(
+      SdkReturn.check(this.native.GetScale(), 'UI:GetScale .emmylua/UI.d.lua:247 #1', {
         kind: 'Vector2',
         classes: ['Vector2'],
       }),
@@ -708,8 +693,8 @@ export class UIInstance {
   }
   /** Return UI custom size. */
   public GetCustomSize(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(this.native.GetCustomSize(), 'UI:GetCustomSize .emmylua/UI.d.lua:250 #1', {
+    return IntVector2.wrap(
+      SdkReturn.check(this.native.GetCustomSize(), 'UI:GetCustomSize .emmylua/UI.d.lua:250 #1', {
         kind: 'IntVector2',
         classes: ['IntVector2'],
       }),
@@ -722,8 +707,8 @@ export class UIInstance {
   public LoadLayout(source: File, ...options: [] | [styleFile: XMLFile]): UIElement {
     switch (options.length) {
       case 0: {
-        return UIElementInstance.wrap(
-          checkSdkReturn(
+        return UIElement.wrap(
+          SdkReturn.check(
             this.native.LoadLayout(source.native),
             'UI:LoadLayout .emmylua/UI.d.lua:64 #1',
             {
@@ -756,8 +741,8 @@ export class UIInstance {
       }
       case 1: {
         const [styleFile] = options
-        return UIElementInstance.wrap(
-          checkSdkReturn(
+        return UIElement.wrap(
+          SdkReturn.check(
             this.native.LoadLayout(source.native, styleFile.native),
             'UI:LoadLayout .emmylua/UI.d.lua:64 #1',
             {
@@ -798,8 +783,8 @@ export class UIInstance {
   public LoadLayoutByFileName(fileName: string, ...options: [] | [styleFile: XMLFile]): UIElement {
     switch (options.length) {
       case 0: {
-        return UIElementInstance.wrap(
-          checkSdkReturn(
+        return UIElement.wrap(
+          SdkReturn.check(
             this.native.LoadLayout(fileName),
             'UI:LoadLayout .emmylua/UI.d.lua:69 #1',
             {
@@ -832,8 +817,8 @@ export class UIInstance {
       }
       case 1: {
         const [styleFile] = options
-        return UIElementInstance.wrap(
-          checkSdkReturn(
+        return UIElement.wrap(
+          SdkReturn.check(
             this.native.LoadLayout(fileName, styleFile.native),
             'UI:LoadLayout .emmylua/UI.d.lua:69 #1',
             {
@@ -874,8 +859,8 @@ export class UIInstance {
   public LoadLayoutByXMLFile(file: XMLFile, ...options: [] | [styleFile: XMLFile]): UIElement {
     switch (options.length) {
       case 0: {
-        return UIElementInstance.wrap(
-          checkSdkReturn(
+        return UIElement.wrap(
+          SdkReturn.check(
             this.native.LoadLayout(file.native),
             'UI:LoadLayout .emmylua/UI.d.lua:74 #1',
             {
@@ -908,8 +893,8 @@ export class UIInstance {
       }
       case 1: {
         const [styleFile] = options
-        return UIElementInstance.wrap(
-          checkSdkReturn(
+        return UIElement.wrap(
+          SdkReturn.check(
             this.native.LoadLayout(file.native, styleFile.native),
             'UI:LoadLayout .emmylua/UI.d.lua:74 #1',
             {
@@ -946,16 +931,16 @@ export class UIInstance {
   /** Set UI custom size by width. */
   public SetCustomSizeByWidth(width: number, height: number): void {
     const [result] = this.native.SetCustomSize(width, height)
-    checkSdkReturn(result, 'UI:SetCustomSize .emmylua/UI.d.lua:160 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'UI:SetCustomSize .emmylua/UI.d.lua:160 #1', { kind: 'nil' })
   }
   /** Return UI element at XY. */
   public GetElementAtXY(
     x: number,
     y: number,
     ...options: [enabledOnly?: boolean]
-  ): ApiScene.UIElementInstance {
-    return ApiScene.UIElementInstance.wrap(
-      checkSdkReturn(
+  ): ApiScene.UIElement {
+    return ApiScene.UIElement.wrap(
+      SdkReturn.check(
         this.native.GetElementAt(x, y, ...options),
         'UI:GetElementAt .emmylua/UI.d.lua:183 #1',
         {
@@ -986,30 +971,257 @@ export class UIInstance {
       ),
     )
   }
+
+  /** Return UI. */
+  public static getInstance(): UI {
+    return UI.wrap(
+      SdkReturn.check(Raw.GetUI(), 'GetUI .emmylua/UI.d.lua:255 #1', {
+        kind: 'UI',
+        classes: ['UI'],
+      }),
+    )
+  }
+  /**
+   * Create UI child.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static CreateChild<K extends keyof ChildTypes>(
+    value: UIElement,
+    type: K,
+    ...options: [name?: string, index?: number]
+  ): ChildTypes[K]
+  public static CreateChild(
+    value: UIElement,
+    type: keyof ChildTypes,
+    ...options: [name?: string, index?: number]
+  ) {
+    switch (type) {
+      case 'BorderImage':
+        return BorderImage.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('BorderImage', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            {
+              kind: 'BorderImage',
+              classes: [
+                'BorderImage',
+                'Button',
+                'CheckBox',
+                'Cursor',
+                'DropDownList',
+                'LineEdit',
+                'Menu',
+                'ProgressBar',
+                'ScrollBar',
+                'Slider',
+                'View3D',
+                'Window',
+              ],
+            },
+          ),
+        )
+      case 'Button':
+        return Button.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Button', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Button', classes: ['Button', 'DropDownList', 'Menu'] },
+          ),
+        )
+      case 'CheckBox':
+        return CheckBox.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('CheckBox', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'CheckBox', classes: ['CheckBox'] },
+          ),
+        )
+      case 'Cursor':
+        return Cursor.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Cursor', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Cursor', classes: ['Cursor'] },
+          ),
+        )
+      case 'DropDownList':
+        return DropDownList.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('DropDownList', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'DropDownList', classes: ['DropDownList'] },
+          ),
+        )
+      case 'HierarchyContainer':
+        return HierarchyContainer.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('HierarchyContainer', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'HierarchyContainer', classes: ['HierarchyContainer'] },
+          ),
+        )
+      case 'LineEdit':
+        return LineEdit.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('LineEdit', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'LineEdit', classes: ['LineEdit'] },
+          ),
+        )
+      case 'ListView':
+        return ListView.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('ListView', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'ListView', classes: ['ListView'] },
+          ),
+        )
+      case 'Menu':
+        return Menu.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Menu', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Menu', classes: ['Menu', 'DropDownList'] },
+          ),
+        )
+      case 'ProgressBar':
+        return ProgressBar.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('ProgressBar', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'ProgressBar', classes: ['ProgressBar'] },
+          ),
+        )
+      case 'ScrollBar':
+        return ScrollBar.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('ScrollBar', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'ScrollBar', classes: ['ScrollBar'] },
+          ),
+        )
+      case 'ScrollView':
+        return ScrollView.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('ScrollView', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'ScrollView', classes: ['ScrollView', 'ListView'] },
+          ),
+        )
+      case 'Slider':
+        return Slider.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Slider', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Slider', classes: ['Slider'] },
+          ),
+        )
+      case 'Sprite':
+        return Sprite.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Sprite', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Sprite', classes: ['Sprite'] },
+          ),
+        )
+      case 'Text':
+        return Text.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Text', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Text', classes: ['Text'] },
+          ),
+        )
+      case 'ToolTip':
+        return ToolTip.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('ToolTip', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'ToolTip', classes: ['ToolTip'] },
+          ),
+        )
+      case 'UIElement':
+        return UIElement.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('UIElement', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            {
+              kind: 'UIElement',
+              classes: [
+                'UIElement',
+                'BorderImage',
+                'Button',
+                'CheckBox',
+                'Cursor',
+                'DropDownList',
+                'LineEdit',
+                'HierarchyContainer',
+                'ListView',
+                'Menu',
+                'ProgressBar',
+                'ScrollBar',
+                'ScrollView',
+                'Slider',
+                'Sprite',
+                'Text',
+                'ToolTip',
+                'UISelectable',
+                'View3D',
+                'Window',
+              ],
+            },
+          ),
+        )
+      case 'UISelectable':
+        return UISelectable.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('UISelectable', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'UISelectable', classes: ['UISelectable', 'Text'] },
+          ),
+        )
+      case 'View3D':
+        return View3D.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('View3D', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'View3D', classes: ['View3D'] },
+          ),
+        )
+      case 'Window':
+        return Window.wrap(
+          SdkReturn.check(
+            value.native.CreateChild('Window', ...options),
+            'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
+            { kind: 'Window', classes: ['Window', 'View3D'] },
+          ),
+        )
+    }
+  }
+
+  /** 管理引擎控件树、输入焦点和光标。 */
+  public static readonly instance: UI = UI.wrap(Raw.ui)
 }
-/** 管理引擎控件树、输入焦点和光标。 */
-export type UI = UIInstance
-/** 管理引擎控件树、输入焦点和光标。 */
-export const ui: UI = UIInstance.wrap(Raw.ui)
 
 /**
  * Border image，继承自 UIElement。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BorderImageInstance {
+export class BorderImage {
   /** @internal */
   public readonly native: Raw.BorderImage
   private constructor(value: Raw.BorderImage) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.BorderImage): BorderImageInstance {
-    return new BorderImageInstance(value)
+  public static wrap(value: Raw.BorderImage): BorderImage {
+    return new BorderImage(value)
   }
   /** The BorderImage texture. */
   public get texture(): Texture {
-    return TextureInstance.wrap(this.native.texture)
+    return Texture.wrap(this.native.texture)
   }
   /** Set the BorderImage texture. */
   public set texture(value: Texture) {
@@ -1017,7 +1229,7 @@ export class BorderImageInstance {
   }
   /** The BorderImage image rect. */
   public get imageRect(): IntRect {
-    return IntRectInstance.wrap(this.native.imageRect)
+    return IntRect.wrap(this.native.imageRect)
   }
   /** Set the BorderImage image rect. */
   public set imageRect(value: IntRect) {
@@ -1025,7 +1237,7 @@ export class BorderImageInstance {
   }
   /** The BorderImage border. */
   public get border(): IntRect {
-    return IntRectInstance.wrap(this.native.border)
+    return IntRect.wrap(this.native.border)
   }
   /** Set the BorderImage border. */
   public set border(value: IntRect) {
@@ -1033,7 +1245,7 @@ export class BorderImageInstance {
   }
   /** The BorderImage image border. */
   public get imageBorder(): IntRect {
-    return IntRectInstance.wrap(this.native.imageBorder)
+    return IntRect.wrap(this.native.imageBorder)
   }
   /** Set the BorderImage image border. */
   public set imageBorder(value: IntRect) {
@@ -1041,7 +1253,7 @@ export class BorderImageInstance {
   }
   /** The BorderImage hover offset. */
   public get hoverOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.hoverOffset)
+    return IntVector2.wrap(this.native.hoverOffset)
   }
   /** Set the BorderImage hover offset. */
   public set hoverOffset(value: IntVector2) {
@@ -1066,61 +1278,63 @@ export class BorderImageInstance {
   /** 绑定绘制所用的纹理资源。 */
   public SetTexture(texture: Texture): void {
     const [result] = this.native.SetTexture(texture.native)
-    checkSdkReturn(result, 'BorderImage:SetTexture .emmylua/BorderImage.d.lua:21 #1', {
+    SdkReturn.check(result, 'BorderImage:SetTexture .emmylua/BorderImage.d.lua:21 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage image rect. */
   public SetImageRect(rect: IntRect): void {
     const [result] = this.native.SetImageRect(rect.native)
-    checkSdkReturn(result, 'BorderImage:SetImageRect .emmylua/BorderImage.d.lua:25 #1', {
+    SdkReturn.check(result, 'BorderImage:SetImageRect .emmylua/BorderImage.d.lua:25 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage full image rect. */
   public SetFullImageRect(): void {
     const [result] = this.native.SetFullImageRect()
-    checkSdkReturn(result, 'BorderImage:SetFullImageRect .emmylua/BorderImage.d.lua:28 #1', {
+    SdkReturn.check(result, 'BorderImage:SetFullImageRect .emmylua/BorderImage.d.lua:28 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage border. */
   public SetBorder(rect: IntRect): void {
     const [result] = this.native.SetBorder(rect.native)
-    checkSdkReturn(result, 'BorderImage:SetBorder .emmylua/BorderImage.d.lua:32 #1', {
+    SdkReturn.check(result, 'BorderImage:SetBorder .emmylua/BorderImage.d.lua:32 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage image border. */
   public SetImageBorder(rect: IntRect): void {
     const [result] = this.native.SetImageBorder(rect.native)
-    checkSdkReturn(result, 'BorderImage:SetImageBorder .emmylua/BorderImage.d.lua:36 #1', {
+    SdkReturn.check(result, 'BorderImage:SetImageBorder .emmylua/BorderImage.d.lua:36 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage hover offset. */
   public SetHoverOffset(offset: IntVector2): void {
     const [result] = this.native.SetHoverOffset(offset.native)
-    checkSdkReturn(result, 'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:40 #1', {
+    SdkReturn.check(result, 'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage blend mode. */
   public SetBlendMode(mode: number): void {
     const [result] = this.native.SetBlendMode(mode)
-    checkSdkReturn(result, 'BorderImage:SetBlendMode .emmylua/BorderImage.d.lua:49 #1', {
+    SdkReturn.check(result, 'BorderImage:SetBlendMode .emmylua/BorderImage.d.lua:49 #1', {
       kind: 'nil',
     })
   }
   /** Set BorderImage tiled. */
   public SetTiled(enable: boolean): void {
     const [result] = this.native.SetTiled(enable)
-    checkSdkReturn(result, 'BorderImage:SetTiled .emmylua/BorderImage.d.lua:53 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'BorderImage:SetTiled .emmylua/BorderImage.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   /** 读取绑定的纹理资源。 */
   public GetTexture(): Texture {
-    return TextureInstance.wrap(
-      checkSdkReturn(
+    return Texture.wrap(
+      SdkReturn.check(
         this.native.GetTexture(),
         'BorderImage:GetTexture .emmylua/BorderImage.d.lua:56 #1',
         {
@@ -1139,8 +1353,8 @@ export class BorderImageInstance {
   }
   /** Return BorderImage image rect. */
   public GetImageRect(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetImageRect(),
         'BorderImage:GetImageRect .emmylua/BorderImage.d.lua:59 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -1149,8 +1363,8 @@ export class BorderImageInstance {
   }
   /** Return BorderImage border. */
   public GetBorder(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetBorder(),
         'BorderImage:GetBorder .emmylua/BorderImage.d.lua:62 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -1159,8 +1373,8 @@ export class BorderImageInstance {
   }
   /** Return BorderImage image border. */
   public GetImageBorder(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetImageBorder(),
         'BorderImage:GetImageBorder .emmylua/BorderImage.d.lua:65 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -1169,8 +1383,8 @@ export class BorderImageInstance {
   }
   /** Return BorderImage hover offset. */
   public GetHoverOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetHoverOffset(),
         'BorderImage:GetHoverOffset .emmylua/BorderImage.d.lua:68 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -1179,7 +1393,7 @@ export class BorderImageInstance {
   }
   /** Return BorderImage blend mode. */
   public GetBlendMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBlendMode(),
       'BorderImage:GetBlendMode .emmylua/BorderImage.d.lua:71 #1',
       { kind: 'integer' },
@@ -1187,16 +1401,16 @@ export class BorderImageInstance {
   }
   /** Check whether BorderImage is tiled. */
   public IsTiled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsTiled(),
       'BorderImage:IsTiled .emmylua/BorderImage.d.lua:74 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 BorderImage。 */
-  public static new(): BorderImage {
-    return BorderImageInstance.wrap(
-      checkSdkReturn(Raw.BorderImage.new(), 'BorderImage.new .emmylua/BorderImage.d.lua:17 #1', {
+  public static construct(): BorderImage {
+    return BorderImage.wrap(
+      SdkReturn.check(Raw.BorderImage.new(), 'BorderImage.new .emmylua/BorderImage.d.lua:17 #1', {
         kind: 'BorderImage',
         classes: [
           'BorderImage',
@@ -1218,34 +1432,33 @@ export class BorderImageInstance {
   /** Set BorderImage hover offset XY. */
   public SetHoverOffsetXY(x: number, y: number): void {
     const [result] = this.native.SetHoverOffset(x, y)
-    checkSdkReturn(result, 'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:45 #1', {
+    SdkReturn.check(result, 'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:45 #1', {
       kind: 'nil',
     })
   }
-}
-/** 以 BorderImageInstance 访问 BorderImage 的属性和实例方法。 */
-export type BorderImage = BorderImageInstance
-/** 创建使用默认参数的 BorderImage。 */
-export function BorderImage(): BorderImage {
-  return BorderImageInstance.wrap(
-    checkSdkReturn(Raw.BorderImage(), 'BorderImage .emmylua/BorderImage.d.lua:7 #1', {
-      kind: 'BorderImage',
-      classes: [
-        'BorderImage',
-        'Button',
-        'CheckBox',
-        'Cursor',
-        'DropDownList',
-        'LineEdit',
-        'Menu',
-        'ProgressBar',
-        'ScrollBar',
-        'Slider',
-        'View3D',
-        'Window',
-      ],
-    }),
-  )
+
+  /** 创建使用默认参数的 BorderImage。 */
+  public static create(): BorderImage {
+    return BorderImage.wrap(
+      SdkReturn.check(Raw.BorderImage(), 'BorderImage .emmylua/BorderImage.d.lua:7 #1', {
+        kind: 'BorderImage',
+        classes: [
+          'BorderImage',
+          'Button',
+          'CheckBox',
+          'Cursor',
+          'DropDownList',
+          'LineEdit',
+          'Menu',
+          'ProgressBar',
+          'ScrollBar',
+          'Slider',
+          'View3D',
+          'Window',
+        ],
+      }),
+    )
+  }
 }
 
 /**
@@ -1253,19 +1466,19 @@ export function BorderImage(): BorderImage {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ButtonInstance {
+export class Button {
   /** @internal */
   public readonly native: Raw.Button
   private constructor(value: Raw.Button) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Button): ButtonInstance {
-    return new ButtonInstance(value)
+  public static wrap(value: Raw.Button): Button {
+    return new Button(value)
   }
   /** The Button pressed offset. */
   public get pressedOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.pressedOffset)
+    return IntVector2.wrap(this.native.pressedOffset)
   }
   /** Set the Button pressed offset. */
   public set pressedOffset(value: IntVector2) {
@@ -1273,7 +1486,7 @@ export class ButtonInstance {
   }
   /** The Button disabled offset. */
   public get disabledOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.disabledOffset)
+    return IntVector2.wrap(this.native.disabledOffset)
   }
   /** Set the Button disabled offset. */
   public set disabledOffset(value: IntVector2) {
@@ -1281,7 +1494,7 @@ export class ButtonInstance {
   }
   /** The Button pressed child offset. */
   public get pressedChildOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.pressedChildOffset)
+    return IntVector2.wrap(this.native.pressedChildOffset)
   }
   /** Set the Button pressed child offset. */
   public set pressedChildOffset(value: IntVector2) {
@@ -1325,57 +1538,57 @@ export class ButtonInstance {
   }
   /** The Button text element. */
   public get textElement(): Text {
-    return TextInstance.wrap(this.native.textElement)
+    return Text.wrap(this.native.textElement)
   }
   /** Set Button pressed offset. */
   public SetPressedOffset(offset: IntVector2): void {
     const [result] = this.native.SetPressedOffset(offset.native)
-    checkSdkReturn(result, 'Button:SetPressedOffset .emmylua/Button.d.lua:22 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetPressedOffset .emmylua/Button.d.lua:22 #1', { kind: 'nil' })
   }
   /** Set Button disabled offset. */
   public SetDisabledOffset(offset: IntVector2): void {
     const [result] = this.native.SetDisabledOffset(offset.native)
-    checkSdkReturn(result, 'Button:SetDisabledOffset .emmylua/Button.d.lua:31 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetDisabledOffset .emmylua/Button.d.lua:31 #1', { kind: 'nil' })
   }
   /** Set Button pressed child offset. */
   public SetPressedChildOffset(offset: IntVector2): void {
     const [result] = this.native.SetPressedChildOffset(offset.native)
-    checkSdkReturn(result, 'Button:SetPressedChildOffset .emmylua/Button.d.lua:40 #1', {
+    SdkReturn.check(result, 'Button:SetPressedChildOffset .emmylua/Button.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   /** Set Button repeat. */
   public SetRepeat(delay: number, rate: number): void {
     const [result] = this.native.SetRepeat(delay, rate)
-    checkSdkReturn(result, 'Button:SetRepeat .emmylua/Button.d.lua:50 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetRepeat .emmylua/Button.d.lua:50 #1', { kind: 'nil' })
   }
   /** Set Button repeat delay. */
   public SetRepeatDelay(delay: number): void {
     const [result] = this.native.SetRepeatDelay(delay)
-    checkSdkReturn(result, 'Button:SetRepeatDelay .emmylua/Button.d.lua:54 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetRepeatDelay .emmylua/Button.d.lua:54 #1', { kind: 'nil' })
   }
   /** Set Button repeat rate. */
   public SetRepeatRate(rate: number): void {
     const [result] = this.native.SetRepeatRate(rate)
-    checkSdkReturn(result, 'Button:SetRepeatRate .emmylua/Button.d.lua:58 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetRepeatRate .emmylua/Button.d.lua:58 #1', { kind: 'nil' })
   }
   /** 设置显示文本。 */
   public SetText(text: string): void {
     const [result] = this.native.SetText(text)
-    checkSdkReturn(result, 'Button:SetText .emmylua/Button.d.lua:62 #1', {
+    SdkReturn.check(result, 'Button:SetText .emmylua/Button.d.lua:62 #1', {
       kind: 'nil',
     })
   }
   /** 读取当前显示的文本。 */
   public GetText(): string {
-    return checkSdkReturn(this.native.GetText(), 'Button:GetText .emmylua/Button.d.lua:65 #1', {
+    return SdkReturn.check(this.native.GetText(), 'Button:GetText .emmylua/Button.d.lua:65 #1', {
       kind: 'string',
     })
   }
   /** Return Button text element. */
   public GetTextElement(): Text {
-    return TextInstance.wrap(
-      checkSdkReturn(
+    return Text.wrap(
+      SdkReturn.check(
         this.native.GetTextElement(),
         'Button:GetTextElement .emmylua/Button.d.lua:68 #1',
         { kind: 'Text', classes: ['Text'] },
@@ -1385,11 +1598,11 @@ export class ButtonInstance {
   /** Set Button show text. */
   public SetShowText(enable: boolean): void {
     const [result] = this.native.SetShowText(enable)
-    checkSdkReturn(result, 'Button:SetShowText .emmylua/Button.d.lua:72 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetShowText .emmylua/Button.d.lua:72 #1', { kind: 'nil' })
   }
   /** Return Button show text. */
   public GetShowText(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShowText(),
       'Button:GetShowText .emmylua/Button.d.lua:75 #1',
       { kind: 'boolean' },
@@ -1397,8 +1610,8 @@ export class ButtonInstance {
   }
   /** Return Button pressed offset. */
   public GetPressedOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetPressedOffset(),
         'Button:GetPressedOffset .emmylua/Button.d.lua:78 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -1407,8 +1620,8 @@ export class ButtonInstance {
   }
   /** Return Button disabled offset. */
   public GetDisabledOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetDisabledOffset(),
         'Button:GetDisabledOffset .emmylua/Button.d.lua:81 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -1417,8 +1630,8 @@ export class ButtonInstance {
   }
   /** Return Button pressed child offset. */
   public GetPressedChildOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetPressedChildOffset(),
         'Button:GetPressedChildOffset .emmylua/Button.d.lua:84 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -1427,7 +1640,7 @@ export class ButtonInstance {
   }
   /** Return Button repeat delay. */
   public GetRepeatDelay(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRepeatDelay(),
       'Button:GetRepeatDelay .emmylua/Button.d.lua:87 #1',
       { kind: 'number' },
@@ -1435,7 +1648,7 @@ export class ButtonInstance {
   }
   /** Return Button repeat rate. */
   public GetRepeatRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRepeatRate(),
       'Button:GetRepeatRate .emmylua/Button.d.lua:90 #1',
       { kind: 'number' },
@@ -1443,14 +1656,18 @@ export class ButtonInstance {
   }
   /** 判断是否处于按下状态。 */
   public IsPressed(): boolean {
-    return checkSdkReturn(this.native.IsPressed(), 'Button:IsPressed .emmylua/Button.d.lua:93 #1', {
-      kind: 'boolean',
-    })
+    return SdkReturn.check(
+      this.native.IsPressed(),
+      'Button:IsPressed .emmylua/Button.d.lua:93 #1',
+      {
+        kind: 'boolean',
+      },
+    )
   }
   /** 创建使用默认参数的 Button。 */
-  public static new(): Button {
-    return ButtonInstance.wrap(
-      checkSdkReturn(Raw.Button.new(), 'Button.new .emmylua/Button.d.lua:18 #1', {
+  public static construct(): Button {
+    return Button.wrap(
+      SdkReturn.check(Raw.Button.new(), 'Button.new .emmylua/Button.d.lua:18 #1', {
         kind: 'Button',
         classes: ['Button', 'DropDownList', 'Menu'],
       }),
@@ -1459,33 +1676,32 @@ export class ButtonInstance {
   /** Set Button pressed offset XY. */
   public SetPressedOffsetXY(x: number, y: number): void {
     const [result] = this.native.SetPressedOffset(x, y)
-    checkSdkReturn(result, 'Button:SetPressedOffset .emmylua/Button.d.lua:27 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetPressedOffset .emmylua/Button.d.lua:27 #1', { kind: 'nil' })
   }
 
   /** Set Button disabled offset XY. */
   public SetDisabledOffsetXY(x: number, y: number): void {
     const [result] = this.native.SetDisabledOffset(x, y)
-    checkSdkReturn(result, 'Button:SetDisabledOffset .emmylua/Button.d.lua:36 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Button:SetDisabledOffset .emmylua/Button.d.lua:36 #1', { kind: 'nil' })
   }
 
   /** Set Button pressed child offset XY. */
   public SetPressedChildOffsetXY(x: number, y: number): void {
     const [result] = this.native.SetPressedChildOffset(x, y)
-    checkSdkReturn(result, 'Button:SetPressedChildOffset .emmylua/Button.d.lua:45 #1', {
+    SdkReturn.check(result, 'Button:SetPressedChildOffset .emmylua/Button.d.lua:45 #1', {
       kind: 'nil',
     })
   }
-}
-/** 以 ButtonInstance 访问 Button 的属性和实例方法。 */
-export type Button = ButtonInstance
-/** 创建使用默认参数的 Button。 */
-export function Button(): Button {
-  return ButtonInstance.wrap(
-    checkSdkReturn(Raw.Button(), 'Button .emmylua/Button.d.lua:6 #1', {
-      kind: 'Button',
-      classes: ['Button', 'DropDownList', 'Menu'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Button。 */
+  public static create(): Button {
+    return Button.wrap(
+      SdkReturn.check(Raw.Button(), 'Button .emmylua/Button.d.lua:6 #1', {
+        kind: 'Button',
+        classes: ['Button', 'DropDownList', 'Menu'],
+      }),
+    )
+  }
 }
 
 /**
@@ -1493,15 +1709,15 @@ export function Button(): Button {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class CheckBoxInstance {
+export class CheckBox {
   /** @internal */
   public readonly native: Raw.CheckBox
   private constructor(value: Raw.CheckBox) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.CheckBox): CheckBoxInstance {
-    return new CheckBoxInstance(value)
+  public static wrap(value: Raw.CheckBox): CheckBox {
+    return new CheckBox(value)
   }
   /** 是否已勾选。 */
   public get checked(): boolean {
@@ -1513,7 +1729,7 @@ export class CheckBoxInstance {
   }
   /** The CheckBox checked offset. */
   public get checkedOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.checkedOffset)
+    return IntVector2.wrap(this.native.checkedOffset)
   }
   /** Set the CheckBox checked offset. */
   public set checkedOffset(value: IntVector2) {
@@ -1522,18 +1738,18 @@ export class CheckBoxInstance {
   /** Set CheckBox checked. */
   public SetChecked(enable: boolean): void {
     const [result] = this.native.SetChecked(enable)
-    checkSdkReturn(result, 'CheckBox:SetChecked .emmylua/CheckBox.d.lua:15 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'CheckBox:SetChecked .emmylua/CheckBox.d.lua:15 #1', { kind: 'nil' })
   }
   /** Set CheckBox checked offset. */
   public SetCheckedOffset(rect: IntVector2): void {
     const [result] = this.native.SetCheckedOffset(rect.native)
-    checkSdkReturn(result, 'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:19 #1', {
+    SdkReturn.check(result, 'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:19 #1', {
       kind: 'nil',
     })
   }
   /** 判断是否已勾选。 */
   public IsChecked(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsChecked(),
       'CheckBox:IsChecked .emmylua/CheckBox.d.lua:27 #1',
       { kind: 'boolean' },
@@ -1541,8 +1757,8 @@ export class CheckBoxInstance {
   }
   /** Return CheckBox checked offset. */
   public GetCheckedOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetCheckedOffset(),
         'CheckBox:GetCheckedOffset .emmylua/CheckBox.d.lua:30 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -1550,9 +1766,9 @@ export class CheckBoxInstance {
     )
   }
   /** 创建使用默认参数的 CheckBox。 */
-  public static new(): CheckBox {
-    return CheckBoxInstance.wrap(
-      checkSdkReturn(Raw.CheckBox.new(), 'CheckBox.new .emmylua/CheckBox.d.lua:11 #1', {
+  public static construct(): CheckBox {
+    return CheckBox.wrap(
+      SdkReturn.check(Raw.CheckBox.new(), 'CheckBox.new .emmylua/CheckBox.d.lua:11 #1', {
         kind: 'CheckBox',
         classes: ['CheckBox'],
       }),
@@ -1561,21 +1777,20 @@ export class CheckBoxInstance {
   /** Set CheckBox checked offset XY. */
   public SetCheckedOffsetXY(x: number, y: number): void {
     const [result] = this.native.SetCheckedOffset(x, y)
-    checkSdkReturn(result, 'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:24 #1', {
+    SdkReturn.check(result, 'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:24 #1', {
       kind: 'nil',
     })
   }
-}
-/** 以 CheckBoxInstance 访问 CheckBox 的属性和实例方法。 */
-export type CheckBox = CheckBoxInstance
-/** 创建使用默认参数的 CheckBox。 */
-export function CheckBox(): CheckBox {
-  return CheckBoxInstance.wrap(
-    checkSdkReturn(Raw.CheckBox(), 'CheckBox .emmylua/CheckBox.d.lua:6 #1', {
-      kind: 'CheckBox',
-      classes: ['CheckBox'],
-    }),
-  )
+
+  /** 创建使用默认参数的 CheckBox。 */
+  public static create(): CheckBox {
+    return CheckBox.wrap(
+      SdkReturn.check(Raw.CheckBox(), 'CheckBox .emmylua/CheckBox.d.lua:6 #1', {
+        kind: 'CheckBox',
+        classes: ['CheckBox'],
+      }),
+    )
+  }
 }
 
 /**
@@ -1583,15 +1798,15 @@ export function CheckBox(): CheckBox {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class CursorInstance {
+export class Cursor {
   /** @internal */
   public readonly native: Raw.Cursor
   private constructor(value: Raw.Cursor) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Cursor): CursorInstance {
-    return new CursorInstance(value)
+  public static wrap(value: Raw.Cursor): Cursor {
+    return new Cursor(value)
   }
   /** The Cursor shape. */
   public get shape(): string {
@@ -1612,38 +1827,40 @@ export class CursorInstance {
   /** Define Cursor shape. */
   public DefineShape(shape: string, image: Image, imageRect: IntRect, hotSpot: IntVector2): void {
     const [result] = this.native.DefineShape(shape, image.native, imageRect.native, hotSpot.native)
-    checkSdkReturn(result, 'Cursor:DefineShape .emmylua/Cursor.d.lua:48 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Cursor:DefineShape .emmylua/Cursor.d.lua:48 #1', { kind: 'nil' })
   }
   /** Set Cursor shape. */
   public SetShape(shape: number): void {
     const [result] = this.native.SetShape(shape)
-    checkSdkReturn(result, 'Cursor:SetShape .emmylua/Cursor.d.lua:59 #1', {
+    SdkReturn.check(result, 'Cursor:SetShape .emmylua/Cursor.d.lua:59 #1', {
       kind: 'nil',
     })
   }
   /** Set Cursor use system shapes. */
   public SetUseSystemShapes(enable: boolean): void {
     const [result] = this.native.SetUseSystemShapes(enable)
-    checkSdkReturn(result, 'Cursor:SetUseSystemShapes .emmylua/Cursor.d.lua:67 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Cursor:SetUseSystemShapes .emmylua/Cursor.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   /** Return Cursor shape. */
   public GetShape(): string {
-    return checkSdkReturn(this.native.GetShape(), 'Cursor:GetShape .emmylua/Cursor.d.lua:70 #1', {
+    return SdkReturn.check(this.native.GetShape(), 'Cursor:GetShape .emmylua/Cursor.d.lua:70 #1', {
       kind: 'string',
     })
   }
   /** Return Cursor use system shapes. */
   public GetUseSystemShapes(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUseSystemShapes(),
       'Cursor:GetUseSystemShapes .emmylua/Cursor.d.lua:73 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 Cursor。 */
-  public static new(): Cursor {
-    return CursorInstance.wrap(
-      checkSdkReturn(Raw.Cursor.new(), 'Cursor.new .emmylua/Cursor.d.lua:41 #1', {
+  public static construct(): Cursor {
+    return Cursor.wrap(
+      SdkReturn.check(Raw.Cursor.new(), 'Cursor.new .emmylua/Cursor.d.lua:41 #1', {
         kind: 'Cursor',
         classes: ['Cursor'],
       }),
@@ -1657,27 +1874,26 @@ export class CursorInstance {
     hotSpot: IntVector2,
   ): void {
     const [result] = this.native.DefineShape(shape, image.native, imageRect.native, hotSpot.native)
-    checkSdkReturn(result, 'Cursor:DefineShape .emmylua/Cursor.d.lua:55 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Cursor:DefineShape .emmylua/Cursor.d.lua:55 #1', { kind: 'nil' })
   }
 
   /** Set Cursor shape by shape. */
   public SetShapeByShape(shape: string): void {
     const [result] = this.native.SetShape(shape)
-    checkSdkReturn(result, 'Cursor:SetShape .emmylua/Cursor.d.lua:63 #1', {
+    SdkReturn.check(result, 'Cursor:SetShape .emmylua/Cursor.d.lua:63 #1', {
       kind: 'nil',
     })
   }
-}
-/** 以 CursorInstance 访问 Cursor 的属性和实例方法。 */
-export type Cursor = CursorInstance
-/** 创建使用默认参数的 Cursor。 */
-export function Cursor(): Cursor {
-  return CursorInstance.wrap(
-    checkSdkReturn(Raw.Cursor(), 'Cursor .emmylua/Cursor.d.lua:36 #1', {
-      kind: 'Cursor',
-      classes: ['Cursor'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Cursor。 */
+  public static create(): Cursor {
+    return Cursor.wrap(
+      SdkReturn.check(Raw.Cursor(), 'Cursor .emmylua/Cursor.d.lua:36 #1', {
+        kind: 'Cursor',
+        classes: ['Cursor'],
+      }),
+    )
+  }
 }
 
 /**
@@ -1685,15 +1901,15 @@ export function Cursor(): Cursor {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class DropDownListInstance {
+export class DropDownList {
   /** @internal */
   public readonly native: Raw.DropDownList
   private constructor(value: Raw.DropDownList) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.DropDownList): DropDownListInstance {
-    return new DropDownListInstance(value)
+  public static wrap(value: Raw.DropDownList): DropDownList {
+    return new DropDownList(value)
   }
   /** The DropDownList number of items. */
   public get numItems(): number {
@@ -1709,15 +1925,15 @@ export class DropDownListInstance {
   }
   /** The DropDownList selected item. */
   public get selectedItem(): UIElement {
-    return UIElementInstance.wrap(this.native.selectedItem)
+    return UIElement.wrap(this.native.selectedItem)
   }
   /** The DropDownList list view. */
   public get listView(): ListView {
-    return ListViewInstance.wrap(this.native.listView)
+    return ListView.wrap(this.native.listView)
   }
   /** The DropDownList placeholder. */
   public get placeholder(): UIElement {
-    return UIElementInstance.wrap(this.native.placeholder)
+    return UIElement.wrap(this.native.placeholder)
   }
   /** The DropDownList placeholder text. */
   public get placeholderText(): string {
@@ -1738,55 +1954,55 @@ export class DropDownListInstance {
   /** Add DropDownList item. */
   public AddItem(item: UIElement): void {
     const [result] = this.native.AddItem(item.native)
-    checkSdkReturn(result, 'DropDownList:AddItem .emmylua/DropDownList.d.lua:20 #1', {
+    SdkReturn.check(result, 'DropDownList:AddItem .emmylua/DropDownList.d.lua:20 #1', {
       kind: 'nil',
     })
   }
   /** Insert DropDownList item. */
   public InsertItem(index: number, item: UIElement): void {
     const [result] = this.native.InsertItem(index, item.native)
-    checkSdkReturn(result, 'DropDownList:InsertItem .emmylua/DropDownList.d.lua:25 #1', {
+    SdkReturn.check(result, 'DropDownList:InsertItem .emmylua/DropDownList.d.lua:25 #1', {
       kind: 'nil',
     })
   }
   /** Remove DropDownList item. */
   public RemoveItem(item: UIElement): void {
     const [result] = this.native.RemoveItem(item.native)
-    checkSdkReturn(result, 'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:29 #1', {
+    SdkReturn.check(result, 'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:29 #1', {
       kind: 'nil',
     })
   }
   /** Remove DropDownList all items. */
   public RemoveAllItems(): void {
     const [result] = this.native.RemoveAllItems()
-    checkSdkReturn(result, 'DropDownList:RemoveAllItems .emmylua/DropDownList.d.lua:36 #1', {
+    SdkReturn.check(result, 'DropDownList:RemoveAllItems .emmylua/DropDownList.d.lua:36 #1', {
       kind: 'nil',
     })
   }
   /** Set DropDownList selection. */
   public SetSelection(index: number): void {
     const [result] = this.native.SetSelection(index)
-    checkSdkReturn(result, 'DropDownList:SetSelection .emmylua/DropDownList.d.lua:40 #1', {
+    SdkReturn.check(result, 'DropDownList:SetSelection .emmylua/DropDownList.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   /** Set DropDownList placeholder text. */
   public SetPlaceholderText(text: string): void {
     const [result] = this.native.SetPlaceholderText(text)
-    checkSdkReturn(result, 'DropDownList:SetPlaceholderText .emmylua/DropDownList.d.lua:44 #1', {
+    SdkReturn.check(result, 'DropDownList:SetPlaceholderText .emmylua/DropDownList.d.lua:44 #1', {
       kind: 'nil',
     })
   }
   /** Set DropDownList resize popup. */
   public SetResizePopup(enable: boolean): void {
     const [result] = this.native.SetResizePopup(enable)
-    checkSdkReturn(result, 'DropDownList:SetResizePopup .emmylua/DropDownList.d.lua:48 #1', {
+    SdkReturn.check(result, 'DropDownList:SetResizePopup .emmylua/DropDownList.d.lua:48 #1', {
       kind: 'nil',
     })
   }
   /** Return DropDownList number of items. */
   public GetNumItems(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumItems(),
       'DropDownList:GetNumItems .emmylua/DropDownList.d.lua:51 #1',
       { kind: 'integer' },
@@ -1794,8 +2010,8 @@ export class DropDownListInstance {
   }
   /** Return DropDownList item. */
   public GetItem(index: number): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetItem(index),
         'DropDownList:GetItem .emmylua/DropDownList.d.lua:55 #1',
         {
@@ -1828,7 +2044,7 @@ export class DropDownListInstance {
   }
   /** Return DropDownList items. */
   public GetItems(): ReadonlyArray<UIElement> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetItems(),
       'DropDownList:GetItems .emmylua/DropDownList.d.lua:58 #1',
       {
@@ -1859,11 +2075,11 @@ export class DropDownListInstance {
           ],
         },
       },
-    ).map((v) => UIElementInstance.wrap(v))
+    ).map((v) => UIElement.wrap(v))
   }
   /** Return DropDownList selection. */
   public GetSelection(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSelection(),
       'DropDownList:GetSelection .emmylua/DropDownList.d.lua:61 #1',
       { kind: 'integer' },
@@ -1871,8 +2087,8 @@ export class DropDownListInstance {
   }
   /** Return DropDownList selected item. */
   public GetSelectedItem(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetSelectedItem(),
         'DropDownList:GetSelectedItem .emmylua/DropDownList.d.lua:64 #1',
         {
@@ -1905,8 +2121,8 @@ export class DropDownListInstance {
   }
   /** Return DropDownList list view. */
   public GetListView(): ListView {
-    return ListViewInstance.wrap(
-      checkSdkReturn(
+    return ListView.wrap(
+      SdkReturn.check(
         this.native.GetListView(),
         'DropDownList:GetListView .emmylua/DropDownList.d.lua:67 #1',
         { kind: 'ListView', classes: ['ListView'] },
@@ -1915,8 +2131,8 @@ export class DropDownListInstance {
   }
   /** Return DropDownList placeholder. */
   public GetPlaceholder(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetPlaceholder(),
         'DropDownList:GetPlaceholder .emmylua/DropDownList.d.lua:70 #1',
         {
@@ -1949,7 +2165,7 @@ export class DropDownListInstance {
   }
   /** Return DropDownList placeholder text. */
   public GetPlaceholderText(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPlaceholderText(),
       'DropDownList:GetPlaceholderText .emmylua/DropDownList.d.lua:73 #1',
       { kind: 'string' },
@@ -1957,39 +2173,42 @@ export class DropDownListInstance {
   }
   /** Return DropDownList resize popup. */
   public GetResizePopup(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResizePopup(),
       'DropDownList:GetResizePopup .emmylua/DropDownList.d.lua:76 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 DropDownList。 */
-  public static new(): DropDownList {
-    return DropDownListInstance.wrap(
-      checkSdkReturn(Raw.DropDownList.new(), 'DropDownList.new .emmylua/DropDownList.d.lua:16 #1', {
-        kind: 'DropDownList',
-        classes: ['DropDownList'],
-      }),
+  public static construct(): DropDownList {
+    return DropDownList.wrap(
+      SdkReturn.check(
+        Raw.DropDownList.new(),
+        'DropDownList.new .emmylua/DropDownList.d.lua:16 #1',
+        {
+          kind: 'DropDownList',
+          classes: ['DropDownList'],
+        },
+      ),
     )
   }
   /** Remove DropDownList item by index. */
   public RemoveItemByIndex(index: number): void {
     const [result] = this.native.RemoveItem(index)
-    checkSdkReturn(result, 'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:33 #1', {
+    SdkReturn.check(result, 'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:33 #1', {
       kind: 'nil',
     })
   }
-}
-/** 以 DropDownListInstance 访问 DropDownList 的属性和实例方法。 */
-export type DropDownList = DropDownListInstance
-/** 创建使用默认参数的 DropDownList。 */
-export function DropDownList(): DropDownList {
-  return DropDownListInstance.wrap(
-    checkSdkReturn(Raw.DropDownList(), 'DropDownList .emmylua/DropDownList.d.lua:6 #1', {
-      kind: 'DropDownList',
-      classes: ['DropDownList'],
-    }),
-  )
+
+  /** 创建使用默认参数的 DropDownList。 */
+  public static create(): DropDownList {
+    return DropDownList.wrap(
+      SdkReturn.check(Raw.DropDownList(), 'DropDownList .emmylua/DropDownList.d.lua:6 #1', {
+        kind: 'DropDownList',
+        classes: ['DropDownList'],
+      }),
+    )
+  }
 }
 
 /**
@@ -1997,15 +2216,15 @@ export function DropDownList(): DropDownList {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class LineEditInstance {
+export class LineEdit {
   /** @internal */
   public readonly native: Raw.LineEdit
   private constructor(value: Raw.LineEdit) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.LineEdit): LineEditInstance {
-    return new LineEditInstance(value)
+  public static wrap(value: Raw.LineEdit): LineEdit {
+    return new LineEdit(value)
   }
   /** 显示文本。 */
   public get text(): string {
@@ -2073,75 +2292,79 @@ export class LineEditInstance {
   }
   /** The LineEdit text element. */
   public get textElement(): Text {
-    return TextInstance.wrap(this.native.textElement)
+    return Text.wrap(this.native.textElement)
   }
   /** The LineEdit cursor. */
   public get cursor(): BorderImage {
-    return BorderImageInstance.wrap(this.native.cursor)
+    return BorderImage.wrap(this.native.cursor)
   }
   /** 设置显示文本。 */
   public SetText(text: string): void {
     const [result] = this.native.SetText(text)
-    checkSdkReturn(result, 'LineEdit:SetText .emmylua/LineEdit.d.lua:23 #1', {
+    SdkReturn.check(result, 'LineEdit:SetText .emmylua/LineEdit.d.lua:23 #1', {
       kind: 'nil',
     })
   }
   /** Set LineEdit cursor position. */
   public SetCursorPosition(position: number): void {
     const [result] = this.native.SetCursorPosition(position)
-    checkSdkReturn(result, 'LineEdit:SetCursorPosition .emmylua/LineEdit.d.lua:27 #1', {
+    SdkReturn.check(result, 'LineEdit:SetCursorPosition .emmylua/LineEdit.d.lua:27 #1', {
       kind: 'nil',
     })
   }
   /** Set LineEdit cursor blink rate. */
   public SetCursorBlinkRate(rate: number): void {
     const [result] = this.native.SetCursorBlinkRate(rate)
-    checkSdkReturn(result, 'LineEdit:SetCursorBlinkRate .emmylua/LineEdit.d.lua:31 #1', {
+    SdkReturn.check(result, 'LineEdit:SetCursorBlinkRate .emmylua/LineEdit.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   /** Set LineEdit maximum length. */
   public SetMaxLength(length: number): void {
     const [result] = this.native.SetMaxLength(length)
-    checkSdkReturn(result, 'LineEdit:SetMaxLength .emmylua/LineEdit.d.lua:35 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'LineEdit:SetMaxLength .emmylua/LineEdit.d.lua:35 #1', { kind: 'nil' })
   }
   /** Set LineEdit echo character. */
   public SetEchoCharacter(c: number): void {
     const [result] = this.native.SetEchoCharacter(c)
-    checkSdkReturn(result, 'LineEdit:SetEchoCharacter .emmylua/LineEdit.d.lua:39 #1', {
+    SdkReturn.check(result, 'LineEdit:SetEchoCharacter .emmylua/LineEdit.d.lua:39 #1', {
       kind: 'nil',
     })
   }
   /** Set LineEdit cursor movable. */
   public SetCursorMovable(enable: boolean): void {
     const [result] = this.native.SetCursorMovable(enable)
-    checkSdkReturn(result, 'LineEdit:SetCursorMovable .emmylua/LineEdit.d.lua:43 #1', {
+    SdkReturn.check(result, 'LineEdit:SetCursorMovable .emmylua/LineEdit.d.lua:43 #1', {
       kind: 'nil',
     })
   }
   /** Set LineEdit text selectable. */
   public SetTextSelectable(enable: boolean): void {
     const [result] = this.native.SetTextSelectable(enable)
-    checkSdkReturn(result, 'LineEdit:SetTextSelectable .emmylua/LineEdit.d.lua:47 #1', {
+    SdkReturn.check(result, 'LineEdit:SetTextSelectable .emmylua/LineEdit.d.lua:47 #1', {
       kind: 'nil',
     })
   }
   /** Set LineEdit text copyable. */
   public SetTextCopyable(enable: boolean): void {
     const [result] = this.native.SetTextCopyable(enable)
-    checkSdkReturn(result, 'LineEdit:SetTextCopyable .emmylua/LineEdit.d.lua:51 #1', {
+    SdkReturn.check(result, 'LineEdit:SetTextCopyable .emmylua/LineEdit.d.lua:51 #1', {
       kind: 'nil',
     })
   }
   /** 读取当前显示的文本。 */
   public GetText(): string {
-    return checkSdkReturn(this.native.GetText(), 'LineEdit:GetText .emmylua/LineEdit.d.lua:54 #1', {
-      kind: 'string',
-    })
+    return SdkReturn.check(
+      this.native.GetText(),
+      'LineEdit:GetText .emmylua/LineEdit.d.lua:54 #1',
+      {
+        kind: 'string',
+      },
+    )
   }
   /** Return LineEdit cursor position. */
   public GetCursorPosition(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCursorPosition(),
       'LineEdit:GetCursorPosition .emmylua/LineEdit.d.lua:57 #1',
       { kind: 'integer' },
@@ -2149,7 +2372,7 @@ export class LineEditInstance {
   }
   /** Return LineEdit cursor blink rate. */
   public GetCursorBlinkRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCursorBlinkRate(),
       'LineEdit:GetCursorBlinkRate .emmylua/LineEdit.d.lua:60 #1',
       { kind: 'number' },
@@ -2157,7 +2380,7 @@ export class LineEditInstance {
   }
   /** Return LineEdit maximum length. */
   public GetMaxLength(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxLength(),
       'LineEdit:GetMaxLength .emmylua/LineEdit.d.lua:63 #1',
       { kind: 'integer' },
@@ -2165,7 +2388,7 @@ export class LineEditInstance {
   }
   /** Return LineEdit echo character. */
   public GetEchoCharacter(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetEchoCharacter(),
       'LineEdit:GetEchoCharacter .emmylua/LineEdit.d.lua:66 #1',
       { kind: 'integer' },
@@ -2173,7 +2396,7 @@ export class LineEditInstance {
   }
   /** Check whether LineEdit is cursor movable. */
   public IsCursorMovable(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsCursorMovable(),
       'LineEdit:IsCursorMovable .emmylua/LineEdit.d.lua:69 #1',
       { kind: 'boolean' },
@@ -2181,7 +2404,7 @@ export class LineEditInstance {
   }
   /** 判断是否允许选择文字。 */
   public IsTextSelectable(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsTextSelectable(),
       'LineEdit:IsTextSelectable .emmylua/LineEdit.d.lua:72 #1',
       { kind: 'boolean' },
@@ -2189,7 +2412,7 @@ export class LineEditInstance {
   }
   /** 判断是否允许复制文字。 */
   public IsTextCopyable(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsTextCopyable(),
       'LineEdit:IsTextCopyable .emmylua/LineEdit.d.lua:75 #1',
       { kind: 'boolean' },
@@ -2197,8 +2420,8 @@ export class LineEditInstance {
   }
   /** Return LineEdit text element. */
   public GetTextElement(): Text {
-    return TextInstance.wrap(
-      checkSdkReturn(
+    return Text.wrap(
+      SdkReturn.check(
         this.native.GetTextElement(),
         'LineEdit:GetTextElement .emmylua/LineEdit.d.lua:78 #1',
         { kind: 'Text', classes: ['Text'] },
@@ -2207,8 +2430,8 @@ export class LineEditInstance {
   }
   /** Return LineEdit cursor. */
   public GetCursor(): BorderImage {
-    return BorderImageInstance.wrap(
-      checkSdkReturn(this.native.GetCursor(), 'LineEdit:GetCursor .emmylua/LineEdit.d.lua:81 #1', {
+    return BorderImage.wrap(
+      SdkReturn.check(this.native.GetCursor(), 'LineEdit:GetCursor .emmylua/LineEdit.d.lua:81 #1', {
         kind: 'BorderImage',
         classes: [
           'BorderImage',
@@ -2228,25 +2451,24 @@ export class LineEditInstance {
     )
   }
   /** 创建使用默认参数的 LineEdit。 */
-  public static new(): LineEdit {
-    return LineEditInstance.wrap(
-      checkSdkReturn(Raw.LineEdit.new(), 'LineEdit.new .emmylua/LineEdit.d.lua:19 #1', {
+  public static construct(): LineEdit {
+    return LineEdit.wrap(
+      SdkReturn.check(Raw.LineEdit.new(), 'LineEdit.new .emmylua/LineEdit.d.lua:19 #1', {
         kind: 'LineEdit',
         classes: ['LineEdit'],
       }),
     )
   }
-}
-/** 以 LineEditInstance 访问 LineEdit 的属性和实例方法。 */
-export type LineEdit = LineEditInstance
-/** 创建使用默认参数的 LineEdit。 */
-export function LineEdit(): LineEdit {
-  return LineEditInstance.wrap(
-    checkSdkReturn(Raw.LineEdit(), 'LineEdit .emmylua/LineEdit.d.lua:6 #1', {
-      kind: 'LineEdit',
-      classes: ['LineEdit'],
-    }),
-  )
+
+  /** 创建使用默认参数的 LineEdit。 */
+  public static create(): LineEdit {
+    return LineEdit.wrap(
+      SdkReturn.check(Raw.LineEdit(), 'LineEdit .emmylua/LineEdit.d.lua:6 #1', {
+        kind: 'LineEdit',
+        classes: ['LineEdit'],
+      }),
+    )
+  }
 }
 
 /**
@@ -2254,15 +2476,15 @@ export function LineEdit(): LineEdit {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ListViewInstance {
+export class ListView {
   /** @internal */
   public readonly native: Raw.ListView
   private constructor(value: Raw.ListView) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ListView): ListViewInstance {
-    return new ListViewInstance(value)
+  public static wrap(value: Raw.ListView): ListView {
+    return new ListView(value)
   }
   /** The ListView number of items. */
   public get numItems(): number {
@@ -2278,7 +2500,7 @@ export class ListViewInstance {
   }
   /** The ListView selected item. */
   public get selectedItem(): UIElement {
-    return UIElementInstance.wrap(this.native.selectedItem)
+    return UIElement.wrap(this.native.selectedItem)
   }
   /** The ListView highlight mode. */
   public get highlightMode(): number {
@@ -2331,131 +2553,139 @@ export class ListViewInstance {
   /** Update ListView internal layout. */
   public UpdateInternalLayout(): void {
     const [result] = this.native.UpdateInternalLayout()
-    checkSdkReturn(result, 'ListView:UpdateInternalLayout .emmylua/ListView.d.lua:35 #1', {
+    SdkReturn.check(result, 'ListView:UpdateInternalLayout .emmylua/ListView.d.lua:35 #1', {
       kind: 'nil',
     })
   }
   /** Disable ListView internal layout update. */
   public DisableInternalLayoutUpdate(): void {
     const [result] = this.native.DisableInternalLayoutUpdate()
-    checkSdkReturn(result, 'ListView:DisableInternalLayoutUpdate .emmylua/ListView.d.lua:38 #1', {
+    SdkReturn.check(result, 'ListView:DisableInternalLayoutUpdate .emmylua/ListView.d.lua:38 #1', {
       kind: 'nil',
     })
   }
   /** Enable ListView internal layout update. */
   public EnableInternalLayoutUpdate(): void {
     const [result] = this.native.EnableInternalLayoutUpdate()
-    checkSdkReturn(result, 'ListView:EnableInternalLayoutUpdate .emmylua/ListView.d.lua:41 #1', {
+    SdkReturn.check(result, 'ListView:EnableInternalLayoutUpdate .emmylua/ListView.d.lua:41 #1', {
       kind: 'nil',
     })
   }
   /** Add ListView item. */
   public AddItem(item: UIElement): void {
     const [result] = this.native.AddItem(item.native)
-    checkSdkReturn(result, 'ListView:AddItem .emmylua/ListView.d.lua:45 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:AddItem .emmylua/ListView.d.lua:45 #1', { kind: 'nil' })
   }
   /** Remove ListView item. */
   public RemoveItem(item: UIElement, ...options: [index?: number]): void {
     const [result] = this.native.RemoveItem(item.native, ...options)
-    checkSdkReturn(result, 'ListView:RemoveItem .emmylua/ListView.d.lua:56 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:RemoveItem .emmylua/ListView.d.lua:56 #1', { kind: 'nil' })
   }
   /** Remove ListView all items. */
   public RemoveAllItems(): void {
     const [result] = this.native.RemoveAllItems()
-    checkSdkReturn(result, 'ListView:RemoveAllItems .emmylua/ListView.d.lua:63 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:RemoveAllItems .emmylua/ListView.d.lua:63 #1', {
+      kind: 'nil',
+    })
   }
   /** Set ListView selection. */
   public SetSelection(index: number): void {
     const [result] = this.native.SetSelection(index)
-    checkSdkReturn(result, 'ListView:SetSelection .emmylua/ListView.d.lua:67 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:SetSelection .emmylua/ListView.d.lua:67 #1', { kind: 'nil' })
   }
   /** Set ListView selections. */
   public SetSelections(indices: ReadonlyArray<number>): void {
     const [result] = this.native.SetSelections(indices)
-    checkSdkReturn(result, 'ListView:SetSelections .emmylua/ListView.d.lua:71 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:SetSelections .emmylua/ListView.d.lua:71 #1', { kind: 'nil' })
   }
   /** Add ListView selection. */
   public AddSelection(index: number): void {
     const [result] = this.native.AddSelection(index)
-    checkSdkReturn(result, 'ListView:AddSelection .emmylua/ListView.d.lua:75 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:AddSelection .emmylua/ListView.d.lua:75 #1', { kind: 'nil' })
   }
   /** Remove ListView selection. */
   public RemoveSelection(index: number): void {
     const [result] = this.native.RemoveSelection(index)
-    checkSdkReturn(result, 'ListView:RemoveSelection .emmylua/ListView.d.lua:79 #1', {
+    SdkReturn.check(result, 'ListView:RemoveSelection .emmylua/ListView.d.lua:79 #1', {
       kind: 'nil',
     })
   }
   /** Toggle ListView selection. */
   public ToggleSelection(index: number): void {
     const [result] = this.native.ToggleSelection(index)
-    checkSdkReturn(result, 'ListView:ToggleSelection .emmylua/ListView.d.lua:83 #1', {
+    SdkReturn.check(result, 'ListView:ToggleSelection .emmylua/ListView.d.lua:83 #1', {
       kind: 'nil',
     })
   }
   /** Change ListView selection. */
   public ChangeSelection(delta: number, ...options: [additive?: boolean]): void {
     const [result] = this.native.ChangeSelection(delta, ...options)
-    checkSdkReturn(result, 'ListView:ChangeSelection .emmylua/ListView.d.lua:88 #1', {
+    SdkReturn.check(result, 'ListView:ChangeSelection .emmylua/ListView.d.lua:88 #1', {
       kind: 'nil',
     })
   }
   /** Clear ListView selection. */
   public ClearSelection(): void {
     const [result] = this.native.ClearSelection()
-    checkSdkReturn(result, 'ListView:ClearSelection .emmylua/ListView.d.lua:91 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:ClearSelection .emmylua/ListView.d.lua:91 #1', {
+      kind: 'nil',
+    })
   }
   /** Set ListView highlight mode. */
   public SetHighlightMode(mode: number): void {
     const [result] = this.native.SetHighlightMode(mode)
-    checkSdkReturn(result, 'ListView:SetHighlightMode .emmylua/ListView.d.lua:95 #1', {
+    SdkReturn.check(result, 'ListView:SetHighlightMode .emmylua/ListView.d.lua:95 #1', {
       kind: 'nil',
     })
   }
   /** Set ListView multiselect. */
   public SetMultiselect(enable: boolean): void {
     const [result] = this.native.SetMultiselect(enable)
-    checkSdkReturn(result, 'ListView:SetMultiselect .emmylua/ListView.d.lua:99 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:SetMultiselect .emmylua/ListView.d.lua:99 #1', {
+      kind: 'nil',
+    })
   }
   /** Set ListView hierarchy mode. */
   public SetHierarchyMode(enable: boolean): void {
     const [result] = this.native.SetHierarchyMode(enable)
-    checkSdkReturn(result, 'ListView:SetHierarchyMode .emmylua/ListView.d.lua:103 #1', {
+    SdkReturn.check(result, 'ListView:SetHierarchyMode .emmylua/ListView.d.lua:103 #1', {
       kind: 'nil',
     })
   }
   /** Set ListView base indent. */
   public SetBaseIndent(baseIndent: number): void {
     const [result] = this.native.SetBaseIndent(baseIndent)
-    checkSdkReturn(result, 'ListView:SetBaseIndent .emmylua/ListView.d.lua:107 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:SetBaseIndent .emmylua/ListView.d.lua:107 #1', {
+      kind: 'nil',
+    })
   }
   /** Set ListView clear selection on defocus. */
   public SetClearSelectionOnDefocus(enable: boolean): void {
     const [result] = this.native.SetClearSelectionOnDefocus(enable)
-    checkSdkReturn(result, 'ListView:SetClearSelectionOnDefocus .emmylua/ListView.d.lua:111 #1', {
+    SdkReturn.check(result, 'ListView:SetClearSelectionOnDefocus .emmylua/ListView.d.lua:111 #1', {
       kind: 'nil',
     })
   }
   /** Set ListView select on click end. */
   public SetSelectOnClickEnd(enable: boolean): void {
     const [result] = this.native.SetSelectOnClickEnd(enable)
-    checkSdkReturn(result, 'ListView:SetSelectOnClickEnd .emmylua/ListView.d.lua:115 #1', {
+    SdkReturn.check(result, 'ListView:SetSelectOnClickEnd .emmylua/ListView.d.lua:115 #1', {
       kind: 'nil',
     })
   }
   /** Expand on ListView using index, enable, recursive. */
   public Expand(index: number, enable: boolean, ...options: [recursive?: boolean]): void {
     const [result] = this.native.Expand(index, enable, ...options)
-    checkSdkReturn(result, 'ListView:Expand .emmylua/ListView.d.lua:121 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:Expand .emmylua/ListView.d.lua:121 #1', { kind: 'nil' })
   }
   /** Toggle ListView expand. */
   public ToggleExpand(index: number, ...options: [recursive?: boolean]): void {
     const [result] = this.native.ToggleExpand(index, ...options)
-    checkSdkReturn(result, 'ListView:ToggleExpand .emmylua/ListView.d.lua:126 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:ToggleExpand .emmylua/ListView.d.lua:126 #1', { kind: 'nil' })
   }
   /** Return ListView number of items. */
   public GetNumItems(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumItems(),
       'ListView:GetNumItems .emmylua/ListView.d.lua:129 #1',
       { kind: 'integer' },
@@ -2463,8 +2693,8 @@ export class ListViewInstance {
   }
   /** Return ListView item. */
   public GetItem(index: number): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetItem(index),
         'ListView:GetItem .emmylua/ListView.d.lua:133 #1',
         {
@@ -2497,7 +2727,7 @@ export class ListViewInstance {
   }
   /** Return ListView items. */
   public GetItems(): ReadonlyArray<UIElement> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetItems(),
       'ListView:GetItems .emmylua/ListView.d.lua:136 #1',
       {
@@ -2528,11 +2758,11 @@ export class ListViewInstance {
           ],
         },
       },
-    ).map((v) => UIElementInstance.wrap(v))
+    ).map((v) => UIElement.wrap(v))
   }
   /** Find ListView item. */
   public FindItem(item: UIElement): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FindItem(item.native),
       'ListView:FindItem .emmylua/ListView.d.lua:140 #1',
       { kind: 'integer' },
@@ -2540,7 +2770,7 @@ export class ListViewInstance {
   }
   /** Return ListView selection. */
   public GetSelection(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSelection(),
       'ListView:GetSelection .emmylua/ListView.d.lua:143 #1',
       { kind: 'integer' },
@@ -2548,7 +2778,7 @@ export class ListViewInstance {
   }
   /** Return ListView selections. */
   public GetSelections(): ReadonlyArray<number> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSelections(),
       'ListView:GetSelections .emmylua/ListView.d.lua:146 #1',
       { kind: 'array', element: { kind: 'integer' } },
@@ -2557,14 +2787,18 @@ export class ListViewInstance {
   /** Copy ListView selected items to clipboard. */
   public CopySelectedItemsToClipboard(): void {
     const [result] = this.native.CopySelectedItemsToClipboard()
-    checkSdkReturn(result, 'ListView:CopySelectedItemsToClipboard .emmylua/ListView.d.lua:149 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ListView:CopySelectedItemsToClipboard .emmylua/ListView.d.lua:149 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Return ListView selected item. */
   public GetSelectedItem(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetSelectedItem(),
         'ListView:GetSelectedItem .emmylua/ListView.d.lua:152 #1',
         {
@@ -2597,7 +2831,7 @@ export class ListViewInstance {
   }
   /** Return ListView selected items. */
   public GetSelectedItems(): ReadonlyArray<UIElement> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSelectedItems(),
       'ListView:GetSelectedItems .emmylua/ListView.d.lua:155 #1',
       {
@@ -2628,11 +2862,11 @@ export class ListViewInstance {
           ],
         },
       },
-    ).map((v) => UIElementInstance.wrap(v))
+    ).map((v) => UIElement.wrap(v))
   }
   /** 判断是否被选中。 */
   public IsSelected(index: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSelected(index),
       'ListView:IsSelected .emmylua/ListView.d.lua:159 #1',
       { kind: 'boolean' },
@@ -2640,7 +2874,7 @@ export class ListViewInstance {
   }
   /** Check whether ListView is expanded. */
   public IsExpanded(index: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsExpanded(index),
       'ListView:IsExpanded .emmylua/ListView.d.lua:163 #1',
       { kind: 'boolean' },
@@ -2648,7 +2882,7 @@ export class ListViewInstance {
   }
   /** Return ListView highlight mode. */
   public GetHighlightMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHighlightMode(),
       'ListView:GetHighlightMode .emmylua/ListView.d.lua:166 #1',
       { kind: 'integer' },
@@ -2656,7 +2890,7 @@ export class ListViewInstance {
   }
   /** Return ListView multiselect. */
   public GetMultiselect(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMultiselect(),
       'ListView:GetMultiselect .emmylua/ListView.d.lua:169 #1',
       { kind: 'boolean' },
@@ -2664,7 +2898,7 @@ export class ListViewInstance {
   }
   /** Return ListView clear selection on defocus. */
   public GetClearSelectionOnDefocus(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClearSelectionOnDefocus(),
       'ListView:GetClearSelectionOnDefocus .emmylua/ListView.d.lua:172 #1',
       { kind: 'boolean' },
@@ -2672,7 +2906,7 @@ export class ListViewInstance {
   }
   /** Return ListView select on click end. */
   public GetSelectOnClickEnd(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSelectOnClickEnd(),
       'ListView:GetSelectOnClickEnd .emmylua/ListView.d.lua:175 #1',
       { kind: 'boolean' },
@@ -2680,7 +2914,7 @@ export class ListViewInstance {
   }
   /** Return ListView hierarchy mode. */
   public GetHierarchyMode(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHierarchyMode(),
       'ListView:GetHierarchyMode .emmylua/ListView.d.lua:178 #1',
       { kind: 'boolean' },
@@ -2688,16 +2922,16 @@ export class ListViewInstance {
   }
   /** Return ListView base indent. */
   public GetBaseIndent(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBaseIndent(),
       'ListView:GetBaseIndent .emmylua/ListView.d.lua:181 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 ListView。 */
-  public static new(): ListView {
-    return ListViewInstance.wrap(
-      checkSdkReturn(Raw.ListView.new(), 'ListView.new .emmylua/ListView.d.lua:32 #1', {
+  public static construct(): ListView {
+    return ListView.wrap(
+      SdkReturn.check(Raw.ListView.new(), 'ListView.new .emmylua/ListView.d.lua:32 #1', {
         kind: 'ListView',
         classes: ['ListView'],
       }),
@@ -2715,13 +2949,17 @@ export class ListViewInstance {
     switch (options.length) {
       case 0: {
         const [result] = this.native.InsertItem(index, item.native)
-        checkSdkReturn(result, 'ListView:InsertItem .emmylua/ListView.d.lua:51 #1', { kind: 'nil' })
+        SdkReturn.check(result, 'ListView:InsertItem .emmylua/ListView.d.lua:51 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [parentItem] = options
         const [result] = this.native.InsertItem(index, item.native, parentItem.native)
-        checkSdkReturn(result, 'ListView:InsertItem .emmylua/ListView.d.lua:51 #1', { kind: 'nil' })
+        SdkReturn.check(result, 'ListView:InsertItem .emmylua/ListView.d.lua:51 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
@@ -2730,19 +2968,18 @@ export class ListViewInstance {
   /** Remove ListView item by index. */
   public RemoveItemByIndex(index: number): void {
     const [result] = this.native.RemoveItem(index)
-    checkSdkReturn(result, 'ListView:RemoveItem .emmylua/ListView.d.lua:60 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ListView:RemoveItem .emmylua/ListView.d.lua:60 #1', { kind: 'nil' })
   }
-}
-/** 以 ListViewInstance 访问 ListView 的属性和实例方法。 */
-export type ListView = ListViewInstance
-/** 创建使用默认参数的 ListView。 */
-export function ListView(): ListView {
-  return ListViewInstance.wrap(
-    checkSdkReturn(Raw.ListView(), 'ListView .emmylua/ListView.d.lua:20 #1', {
-      kind: 'ListView',
-      classes: ['ListView'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ListView。 */
+  public static create(): ListView {
+    return ListView.wrap(
+      SdkReturn.check(Raw.ListView(), 'ListView .emmylua/ListView.d.lua:20 #1', {
+        kind: 'ListView',
+        classes: ['ListView'],
+      }),
+    )
+  }
 }
 
 /**
@@ -2750,19 +2987,19 @@ export function ListView(): ListView {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class MenuInstance {
+export class Menu {
   /** @internal */
   public readonly native: Raw.Menu
   private constructor(value: Raw.Menu) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Menu): MenuInstance {
-    return new MenuInstance(value)
+  public static wrap(value: Raw.Menu): Menu {
+    return new Menu(value)
   }
   /** The Menu popup. */
   public get popup(): UIElement {
-    return UIElementInstance.wrap(this.native.popup)
+    return UIElement.wrap(this.native.popup)
   }
   /** Set the Menu popup. */
   public set popup(value: UIElement) {
@@ -2770,7 +3007,7 @@ export class MenuInstance {
   }
   /** The Menu popup offset. */
   public get popupOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.popupOffset)
+    return IntVector2.wrap(this.native.popupOffset)
   }
   /** Set the Menu popup offset. */
   public set popupOffset(value: IntVector2) {
@@ -2791,29 +3028,29 @@ export class MenuInstance {
   /** Set Menu popup. */
   public SetPopup(element: UIElement): void {
     const [result] = this.native.SetPopup(element.native)
-    checkSdkReturn(result, 'Menu:SetPopup .emmylua/Menu.d.lua:18 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Menu:SetPopup .emmylua/Menu.d.lua:18 #1', { kind: 'nil' })
   }
   /** Set Menu popup offset. */
   public SetPopupOffset(offset: IntVector2): void {
     const [result] = this.native.SetPopupOffset(offset.native)
-    checkSdkReturn(result, 'Menu:SetPopupOffset .emmylua/Menu.d.lua:22 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Menu:SetPopupOffset .emmylua/Menu.d.lua:22 #1', { kind: 'nil' })
   }
   /** Show popup on Menu using enable. */
   public ShowPopup(enable: boolean): void {
     const [result] = this.native.ShowPopup(enable)
-    checkSdkReturn(result, 'Menu:ShowPopup .emmylua/Menu.d.lua:31 #1', {
+    SdkReturn.check(result, 'Menu:ShowPopup .emmylua/Menu.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   /** Set Menu accelerator. */
   public SetAccelerator(key: number, qualifiers: number): void {
     const [result] = this.native.SetAccelerator(key, qualifiers)
-    checkSdkReturn(result, 'Menu:SetAccelerator .emmylua/Menu.d.lua:36 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Menu:SetAccelerator .emmylua/Menu.d.lua:36 #1', { kind: 'nil' })
   }
   /** Return Menu popup. */
   public GetPopup(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(this.native.GetPopup(), 'Menu:GetPopup .emmylua/Menu.d.lua:39 #1', {
+    return UIElement.wrap(
+      SdkReturn.check(this.native.GetPopup(), 'Menu:GetPopup .emmylua/Menu.d.lua:39 #1', {
         kind: 'UIElement',
         classes: [
           'UIElement',
@@ -2842,8 +3079,8 @@ export class MenuInstance {
   }
   /** Return Menu popup offset. */
   public GetPopupOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetPopupOffset(),
         'Menu:GetPopupOffset .emmylua/Menu.d.lua:42 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -2852,7 +3089,7 @@ export class MenuInstance {
   }
   /** Return Menu show popup. */
   public GetShowPopup(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShowPopup(),
       'Menu:GetShowPopup .emmylua/Menu.d.lua:45 #1',
       { kind: 'boolean' },
@@ -2860,7 +3097,7 @@ export class MenuInstance {
   }
   /** Return Menu accelerator key. */
   public GetAcceleratorKey(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAcceleratorKey(),
       'Menu:GetAcceleratorKey .emmylua/Menu.d.lua:48 #1',
       { kind: 'integer' },
@@ -2868,16 +3105,16 @@ export class MenuInstance {
   }
   /** Return Menu accelerator qualifiers. */
   public GetAcceleratorQualifiers(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAcceleratorQualifiers(),
       'Menu:GetAcceleratorQualifiers .emmylua/Menu.d.lua:51 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 Menu。 */
-  public static new(): Menu {
-    return MenuInstance.wrap(
-      checkSdkReturn(Raw.Menu.new(), 'Menu.new .emmylua/Menu.d.lua:14 #1', {
+  public static construct(): Menu {
+    return Menu.wrap(
+      SdkReturn.check(Raw.Menu.new(), 'Menu.new .emmylua/Menu.d.lua:14 #1', {
         kind: 'Menu',
         classes: ['Menu', 'DropDownList'],
       }),
@@ -2886,19 +3123,18 @@ export class MenuInstance {
   /** Set Menu popup offset XY. */
   public SetPopupOffsetXY(x: number, y: number): void {
     const [result] = this.native.SetPopupOffset(x, y)
-    checkSdkReturn(result, 'Menu:SetPopupOffset .emmylua/Menu.d.lua:27 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Menu:SetPopupOffset .emmylua/Menu.d.lua:27 #1', { kind: 'nil' })
   }
-}
-/** 以 MenuInstance 访问 Menu 的属性和实例方法。 */
-export type Menu = MenuInstance
-/** 创建使用默认参数的 Menu。 */
-export function Menu(): Menu {
-  return MenuInstance.wrap(
-    checkSdkReturn(Raw.Menu(), 'Menu .emmylua/Menu.d.lua:6 #1', {
-      kind: 'Menu',
-      classes: ['Menu', 'DropDownList'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Menu。 */
+  public static create(): Menu {
+    return Menu.wrap(
+      SdkReturn.check(Raw.Menu(), 'Menu .emmylua/Menu.d.lua:6 #1', {
+        kind: 'Menu',
+        classes: ['Menu', 'DropDownList'],
+      }),
+    )
+  }
 }
 
 /**
@@ -2906,15 +3142,15 @@ export function Menu(): Menu {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class MessageBoxInstance {
+export class MessageBox {
   /** @internal */
   public readonly native: Raw.MessageBox
   private constructor(value: Raw.MessageBox) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.MessageBox): MessageBoxInstance {
-    return new MessageBoxInstance(value)
+  public static wrap(value: Raw.MessageBox): MessageBox {
+    return new MessageBox(value)
   }
   /** The MessageBox title. */
   public get title(): string {
@@ -2934,21 +3170,23 @@ export class MessageBoxInstance {
   }
   /** The MessageBox window. */
   public get window(): UIElement {
-    return UIElementInstance.wrap(this.native.window)
+    return UIElement.wrap(this.native.window)
   }
   /** Set MessageBox title. */
   public SetTitle(text: string): void {
     const [result] = this.native.SetTitle(text)
-    checkSdkReturn(result, 'MessageBox:SetTitle .emmylua/MessageBox.d.lua:19 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'MessageBox:SetTitle .emmylua/MessageBox.d.lua:19 #1', { kind: 'nil' })
   }
   /** Set MessageBox message. */
   public SetMessage(text: string): void {
     const [result] = this.native.SetMessage(text)
-    checkSdkReturn(result, 'MessageBox:SetMessage .emmylua/MessageBox.d.lua:23 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'MessageBox:SetMessage .emmylua/MessageBox.d.lua:23 #1', {
+      kind: 'nil',
+    })
   }
   /** Return MessageBox title. */
   public GetTitle(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTitle(),
       'MessageBox:GetTitle .emmylua/MessageBox.d.lua:26 #1',
       { kind: 'string' },
@@ -2956,7 +3194,7 @@ export class MessageBoxInstance {
   }
   /** Return MessageBox message. */
   public GetMessage(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMessage(),
       'MessageBox:GetMessage .emmylua/MessageBox.d.lua:29 #1',
       { kind: 'string' },
@@ -2964,8 +3202,8 @@ export class MessageBoxInstance {
   }
   /** Return MessageBox window. */
   public GetWindow(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetWindow(),
         'MessageBox:GetWindow .emmylua/MessageBox.d.lua:32 #1',
         {
@@ -2997,40 +3235,39 @@ export class MessageBoxInstance {
     )
   }
   /** 用 message、title 创建 MessageBox。 */
-  public static new(...options: [message?: string, title?: string]): MessageBox {
+  public static construct(...options: [message?: string, title?: string]): MessageBox {
     if (options.length === 0)
-      return MessageBoxInstance.wrap(
-        checkSdkReturn(Raw.MessageBox.new(), 'MessageBox.new .emmylua/MessageBox.d.lua:15 #1', {
+      return MessageBox.wrap(
+        SdkReturn.check(Raw.MessageBox.new(), 'MessageBox.new .emmylua/MessageBox.d.lua:15 #1', {
           kind: 'MessageBox',
           classes: ['MessageBox'],
         }),
       )
-    return MessageBoxInstance.wrap(
-      checkSdkReturn(
+    return MessageBox.wrap(
+      SdkReturn.check(
         Raw.MessageBox.new(...options),
         'MessageBox.new .emmylua/MessageBox.d.lua:13 #1',
         { kind: 'MessageBox', classes: ['MessageBox'] },
       ),
     )
   }
-}
-/** 以 MessageBoxInstance 访问 MessageBox 的属性和实例方法。 */
-export type MessageBox = MessageBoxInstance
-/** 用 message、title 创建 MessageBox。 */
-export function MessageBox(...options: [message?: string, title?: string]): MessageBox {
-  if (options.length === 0)
-    return MessageBoxInstance.wrap(
-      checkSdkReturn(Raw.MessageBox(), 'MessageBox .emmylua/MessageBox.d.lua:7 #1', {
+
+  /** 用 message、title 创建 MessageBox。 */
+  public static create(...options: [message?: string, title?: string]): MessageBox {
+    if (options.length === 0)
+      return MessageBox.wrap(
+        SdkReturn.check(Raw.MessageBox(), 'MessageBox .emmylua/MessageBox.d.lua:7 #1', {
+          kind: 'MessageBox',
+          classes: ['MessageBox'],
+        }),
+      )
+    return MessageBox.wrap(
+      SdkReturn.check(Raw.MessageBox(...options), 'MessageBox .emmylua/MessageBox.d.lua:6 #1', {
         kind: 'MessageBox',
         classes: ['MessageBox'],
       }),
     )
-  return MessageBoxInstance.wrap(
-    checkSdkReturn(Raw.MessageBox(...options), 'MessageBox .emmylua/MessageBox.d.lua:6 #1', {
-      kind: 'MessageBox',
-      classes: ['MessageBox'],
-    }),
-  )
+  }
 }
 
 /**
@@ -3038,15 +3275,15 @@ export function MessageBox(...options: [message?: string, title?: string]): Mess
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ProgressBarInstance {
+export class ProgressBar {
   /** @internal */
   public readonly native: Raw.ProgressBar
   private constructor(value: Raw.ProgressBar) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ProgressBar): ProgressBarInstance {
-    return new ProgressBarInstance(value)
+  public static wrap(value: Raw.ProgressBar): ProgressBar {
+    return new ProgressBar(value)
   }
   /** The ProgressBar orientation. */
   public get orientation(): number {
@@ -3074,7 +3311,7 @@ export class ProgressBarInstance {
   }
   /** The ProgressBar knob. */
   public get knob(): BorderImage {
-    return BorderImageInstance.wrap(this.native.knob)
+    return BorderImage.wrap(this.native.knob)
   }
   /** The ProgressBar loading percent style. */
   public get loadingPercentStyle(): string {
@@ -3095,44 +3332,48 @@ export class ProgressBarInstance {
   /** Set ProgressBar orientation. */
   public SetOrientation(orientation: number): void {
     const [result] = this.native.SetOrientation(orientation)
-    checkSdkReturn(result, 'ProgressBar:SetOrientation .emmylua/ProgressBar.d.lua:19 #1', {
+    SdkReturn.check(result, 'ProgressBar:SetOrientation .emmylua/ProgressBar.d.lua:19 #1', {
       kind: 'nil',
     })
   }
   /** Set ProgressBar range. */
   public SetRange(range: number): void {
     const [result] = this.native.SetRange(range)
-    checkSdkReturn(result, 'ProgressBar:SetRange .emmylua/ProgressBar.d.lua:23 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ProgressBar:SetRange .emmylua/ProgressBar.d.lua:23 #1', {
+      kind: 'nil',
+    })
   }
   /** 写入当前值。 */
   public SetValue(value: number): void {
     const [result] = this.native.SetValue(value)
-    checkSdkReturn(result, 'ProgressBar:SetValue .emmylua/ProgressBar.d.lua:27 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ProgressBar:SetValue .emmylua/ProgressBar.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   /** Change ProgressBar value. */
   public ChangeValue(delta: number): void {
     const [result] = this.native.ChangeValue(delta)
-    checkSdkReturn(result, 'ProgressBar:ChangeValue .emmylua/ProgressBar.d.lua:31 #1', {
+    SdkReturn.check(result, 'ProgressBar:ChangeValue .emmylua/ProgressBar.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   /** Set ProgressBar loading percent style. */
   public SetLoadingPercentStyle(style: string): void {
     const [result] = this.native.SetLoadingPercentStyle(style)
-    checkSdkReturn(result, 'ProgressBar:SetLoadingPercentStyle .emmylua/ProgressBar.d.lua:35 #1', {
+    SdkReturn.check(result, 'ProgressBar:SetLoadingPercentStyle .emmylua/ProgressBar.d.lua:35 #1', {
       kind: 'nil',
     })
   }
   /** Set ProgressBar show percent text. */
   public SetShowPercentText(showPercentText: boolean): void {
     const [result] = this.native.SetShowPercentText(showPercentText)
-    checkSdkReturn(result, 'ProgressBar:SetShowPercentText .emmylua/ProgressBar.d.lua:39 #1', {
+    SdkReturn.check(result, 'ProgressBar:SetShowPercentText .emmylua/ProgressBar.d.lua:39 #1', {
       kind: 'nil',
     })
   }
   /** Return ProgressBar orientation. */
   public GetOrientation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOrientation(),
       'ProgressBar:GetOrientation .emmylua/ProgressBar.d.lua:42 #1',
       { kind: 'integer' },
@@ -3140,7 +3381,7 @@ export class ProgressBarInstance {
   }
   /** Return ProgressBar range. */
   public GetRange(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRange(),
       'ProgressBar:GetRange .emmylua/ProgressBar.d.lua:45 #1',
       { kind: 'number' },
@@ -3148,7 +3389,7 @@ export class ProgressBarInstance {
   }
   /** 读取当前值。 */
   public GetValue(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetValue(),
       'ProgressBar:GetValue .emmylua/ProgressBar.d.lua:48 #1',
       { kind: 'number' },
@@ -3156,8 +3397,8 @@ export class ProgressBarInstance {
   }
   /** Return ProgressBar knob. */
   public GetKnob(): BorderImage {
-    return BorderImageInstance.wrap(
-      checkSdkReturn(
+    return BorderImage.wrap(
+      SdkReturn.check(
         this.native.GetKnob(),
         'ProgressBar:GetKnob .emmylua/ProgressBar.d.lua:51 #1',
         {
@@ -3182,7 +3423,7 @@ export class ProgressBarInstance {
   }
   /** Return ProgressBar loading percent style. */
   public GetLoadingPercentStyle(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLoadingPercentStyle(),
       'ProgressBar:GetLoadingPercentStyle .emmylua/ProgressBar.d.lua:54 #1',
       { kind: 'string' },
@@ -3190,32 +3431,31 @@ export class ProgressBarInstance {
   }
   /** Return ProgressBar show percent text. */
   public GetShowPercentText(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShowPercentText(),
       'ProgressBar:GetShowPercentText .emmylua/ProgressBar.d.lua:57 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 ProgressBar。 */
-  public static new(): ProgressBar {
-    return ProgressBarInstance.wrap(
-      checkSdkReturn(Raw.ProgressBar.new(), 'ProgressBar.new .emmylua/ProgressBar.d.lua:15 #1', {
+  public static construct(): ProgressBar {
+    return ProgressBar.wrap(
+      SdkReturn.check(Raw.ProgressBar.new(), 'ProgressBar.new .emmylua/ProgressBar.d.lua:15 #1', {
         kind: 'ProgressBar',
         classes: ['ProgressBar'],
       }),
     )
   }
-}
-/** 以 ProgressBarInstance 访问 ProgressBar 的属性和实例方法。 */
-export type ProgressBar = ProgressBarInstance
-/** 创建使用默认参数的 ProgressBar。 */
-export function ProgressBar(): ProgressBar {
-  return ProgressBarInstance.wrap(
-    checkSdkReturn(Raw.ProgressBar(), 'ProgressBar .emmylua/ProgressBar.d.lua:6 #1', {
-      kind: 'ProgressBar',
-      classes: ['ProgressBar'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ProgressBar。 */
+  public static create(): ProgressBar {
+    return ProgressBar.wrap(
+      SdkReturn.check(Raw.ProgressBar(), 'ProgressBar .emmylua/ProgressBar.d.lua:6 #1', {
+        kind: 'ProgressBar',
+        classes: ['ProgressBar'],
+      }),
+    )
+  }
 }
 
 /**
@@ -3223,15 +3463,15 @@ export function ProgressBar(): ProgressBar {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ScrollBarInstance {
+export class ScrollBar {
   /** @internal */
   public readonly native: Raw.ScrollBar
   private constructor(value: Raw.ScrollBar) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ScrollBar): ScrollBarInstance {
-    return new ScrollBarInstance(value)
+  public static wrap(value: Raw.ScrollBar): ScrollBar {
+    return new ScrollBar(value)
   }
   /** The ScrollBar orientation. */
   public get orientation(): number {
@@ -3279,67 +3519,67 @@ export class ScrollBarInstance {
   }
   /** The ScrollBar back button. */
   public get backButton(): Button {
-    return ButtonInstance.wrap(this.native.backButton)
+    return Button.wrap(this.native.backButton)
   }
   /** The ScrollBar forward button. */
   public get forwardButton(): Button {
-    return ButtonInstance.wrap(this.native.forwardButton)
+    return Button.wrap(this.native.forwardButton)
   }
   /** The ScrollBar slider. */
   public get slider(): Slider {
-    return SliderInstance.wrap(this.native.slider)
+    return Slider.wrap(this.native.slider)
   }
   /** Set ScrollBar orientation. */
   public SetOrientation(orientation: number): void {
     const [result] = this.native.SetOrientation(orientation)
-    checkSdkReturn(result, 'ScrollBar:SetOrientation .emmylua/ScrollBar.d.lua:22 #1', {
+    SdkReturn.check(result, 'ScrollBar:SetOrientation .emmylua/ScrollBar.d.lua:22 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollBar range. */
   public SetRange(range: number): void {
     const [result] = this.native.SetRange(range)
-    checkSdkReturn(result, 'ScrollBar:SetRange .emmylua/ScrollBar.d.lua:26 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ScrollBar:SetRange .emmylua/ScrollBar.d.lua:26 #1', { kind: 'nil' })
   }
   /** 写入当前值。 */
   public SetValue(value: number): void {
     const [result] = this.native.SetValue(value)
-    checkSdkReturn(result, 'ScrollBar:SetValue .emmylua/ScrollBar.d.lua:30 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ScrollBar:SetValue .emmylua/ScrollBar.d.lua:30 #1', { kind: 'nil' })
   }
   /** Change ScrollBar value. */
   public ChangeValue(delta: number): void {
     const [result] = this.native.ChangeValue(delta)
-    checkSdkReturn(result, 'ScrollBar:ChangeValue .emmylua/ScrollBar.d.lua:34 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ScrollBar:ChangeValue .emmylua/ScrollBar.d.lua:34 #1', { kind: 'nil' })
   }
   /** Set ScrollBar scroll step. */
   public SetScrollStep(step: number): void {
     const [result] = this.native.SetScrollStep(step)
-    checkSdkReturn(result, 'ScrollBar:SetScrollStep .emmylua/ScrollBar.d.lua:38 #1', {
+    SdkReturn.check(result, 'ScrollBar:SetScrollStep .emmylua/ScrollBar.d.lua:38 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollBar step factor. */
   public SetStepFactor(factor: number): void {
     const [result] = this.native.SetStepFactor(factor)
-    checkSdkReturn(result, 'ScrollBar:SetStepFactor .emmylua/ScrollBar.d.lua:42 #1', {
+    SdkReturn.check(result, 'ScrollBar:SetStepFactor .emmylua/ScrollBar.d.lua:42 #1', {
       kind: 'nil',
     })
   }
   /** Step back on ScrollBar. */
   public StepBack(): void {
     const [result] = this.native.StepBack()
-    checkSdkReturn(result, 'ScrollBar:StepBack .emmylua/ScrollBar.d.lua:45 #1', {
+    SdkReturn.check(result, 'ScrollBar:StepBack .emmylua/ScrollBar.d.lua:45 #1', {
       kind: 'nil',
     })
   }
   /** Step forward on ScrollBar. */
   public StepForward(): void {
     const [result] = this.native.StepForward()
-    checkSdkReturn(result, 'ScrollBar:StepForward .emmylua/ScrollBar.d.lua:48 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'ScrollBar:StepForward .emmylua/ScrollBar.d.lua:48 #1', { kind: 'nil' })
   }
   /** Return ScrollBar orientation. */
   public GetOrientation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOrientation(),
       'ScrollBar:GetOrientation .emmylua/ScrollBar.d.lua:51 #1',
       { kind: 'integer' },
@@ -3347,7 +3587,7 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar range. */
   public GetRange(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRange(),
       'ScrollBar:GetRange .emmylua/ScrollBar.d.lua:54 #1',
       { kind: 'number' },
@@ -3355,7 +3595,7 @@ export class ScrollBarInstance {
   }
   /** 读取当前值。 */
   public GetValue(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetValue(),
       'ScrollBar:GetValue .emmylua/ScrollBar.d.lua:57 #1',
       { kind: 'number' },
@@ -3363,7 +3603,7 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar scroll step. */
   public GetScrollStep(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScrollStep(),
       'ScrollBar:GetScrollStep .emmylua/ScrollBar.d.lua:60 #1',
       { kind: 'number' },
@@ -3371,7 +3611,7 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar step factor. */
   public GetStepFactor(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStepFactor(),
       'ScrollBar:GetStepFactor .emmylua/ScrollBar.d.lua:63 #1',
       { kind: 'number' },
@@ -3379,7 +3619,7 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar effective scroll step. */
   public GetEffectiveScrollStep(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetEffectiveScrollStep(),
       'ScrollBar:GetEffectiveScrollStep .emmylua/ScrollBar.d.lua:66 #1',
       { kind: 'number' },
@@ -3387,8 +3627,8 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar back button. */
   public GetBackButton(): Button {
-    return ButtonInstance.wrap(
-      checkSdkReturn(
+    return Button.wrap(
+      SdkReturn.check(
         this.native.GetBackButton(),
         'ScrollBar:GetBackButton .emmylua/ScrollBar.d.lua:69 #1',
         { kind: 'Button', classes: ['Button', 'DropDownList', 'Menu'] },
@@ -3397,8 +3637,8 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar forward button. */
   public GetForwardButton(): Button {
-    return ButtonInstance.wrap(
-      checkSdkReturn(
+    return Button.wrap(
+      SdkReturn.check(
         this.native.GetForwardButton(),
         'ScrollBar:GetForwardButton .emmylua/ScrollBar.d.lua:72 #1',
         { kind: 'Button', classes: ['Button', 'DropDownList', 'Menu'] },
@@ -3407,8 +3647,8 @@ export class ScrollBarInstance {
   }
   /** Return ScrollBar slider. */
   public GetSlider(): Slider {
-    return SliderInstance.wrap(
-      checkSdkReturn(
+    return Slider.wrap(
+      SdkReturn.check(
         this.native.GetSlider(),
         'ScrollBar:GetSlider .emmylua/ScrollBar.d.lua:75 #1',
         { kind: 'Slider', classes: ['Slider'] },
@@ -3416,25 +3656,24 @@ export class ScrollBarInstance {
     )
   }
   /** 创建使用默认参数的 ScrollBar。 */
-  public static new(): ScrollBar {
-    return ScrollBarInstance.wrap(
-      checkSdkReturn(Raw.ScrollBar.new(), 'ScrollBar.new .emmylua/ScrollBar.d.lua:18 #1', {
+  public static construct(): ScrollBar {
+    return ScrollBar.wrap(
+      SdkReturn.check(Raw.ScrollBar.new(), 'ScrollBar.new .emmylua/ScrollBar.d.lua:18 #1', {
         kind: 'ScrollBar',
         classes: ['ScrollBar'],
       }),
     )
   }
-}
-/** 以 ScrollBarInstance 访问 ScrollBar 的属性和实例方法。 */
-export type ScrollBar = ScrollBarInstance
-/** 创建使用默认参数的 ScrollBar。 */
-export function ScrollBar(): ScrollBar {
-  return ScrollBarInstance.wrap(
-    checkSdkReturn(Raw.ScrollBar(), 'ScrollBar .emmylua/ScrollBar.d.lua:6 #1', {
-      kind: 'ScrollBar',
-      classes: ['ScrollBar'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ScrollBar。 */
+  public static create(): ScrollBar {
+    return ScrollBar.wrap(
+      SdkReturn.check(Raw.ScrollBar(), 'ScrollBar .emmylua/ScrollBar.d.lua:6 #1', {
+        kind: 'ScrollBar',
+        classes: ['ScrollBar'],
+      }),
+    )
+  }
 }
 
 /**
@@ -3442,19 +3681,19 @@ export function ScrollBar(): ScrollBar {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ScrollViewInstance {
+export class ScrollView {
   /** @internal */
   public readonly native: Raw.ScrollView
   private constructor(value: Raw.ScrollView) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ScrollView): ScrollViewInstance {
-    return new ScrollViewInstance(value)
+  public static wrap(value: Raw.ScrollView): ScrollView {
+    return new ScrollView(value)
   }
   /** The ScrollView view position. */
   public get viewPosition(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.viewPosition)
+    return IntVector2.wrap(this.native.viewPosition)
   }
   /** Set the ScrollView view position. */
   public set viewPosition(value: IntVector2) {
@@ -3462,7 +3701,7 @@ export class ScrollViewInstance {
   }
   /** The ScrollView content element. */
   public get contentElement(): UIElement {
-    return UIElementInstance.wrap(this.native.contentElement)
+    return UIElement.wrap(this.native.contentElement)
   }
   /** Set the ScrollView content element. */
   public set contentElement(value: UIElement) {
@@ -3470,15 +3709,15 @@ export class ScrollViewInstance {
   }
   /** The ScrollView horizontal scroll bar. */
   public get horizontalScrollBar(): ScrollBar {
-    return ScrollBarInstance.wrap(this.native.horizontalScrollBar)
+    return ScrollBar.wrap(this.native.horizontalScrollBar)
   }
   /** The ScrollView vertical scroll bar. */
   public get verticalScrollBar(): ScrollBar {
-    return ScrollBarInstance.wrap(this.native.verticalScrollBar)
+    return ScrollBar.wrap(this.native.verticalScrollBar)
   }
   /** The ScrollView scroll panel. */
   public get scrollPanel(): BorderImage {
-    return BorderImageInstance.wrap(this.native.scrollPanel)
+    return BorderImage.wrap(this.native.scrollPanel)
   }
   /** Whether scroll bars auto visible is enabled for ScrollView. */
   public get scrollBarsAutoVisible(): boolean {
@@ -3531,77 +3770,77 @@ export class ScrollViewInstance {
   /** Set ScrollView content element. */
   public SetContentElement(element: UIElement): void {
     const [result] = this.native.SetContentElement(element.native)
-    checkSdkReturn(result, 'ScrollView:SetContentElement .emmylua/ScrollView.d.lua:25 #1', {
+    SdkReturn.check(result, 'ScrollView:SetContentElement .emmylua/ScrollView.d.lua:25 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView view position. */
   public SetViewPosition(position: IntVector2): void {
     const [result] = this.native.SetViewPosition(position.native)
-    checkSdkReturn(result, 'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:29 #1', {
+    SdkReturn.check(result, 'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:29 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView scroll bars visible. */
   public SetScrollBarsVisible(horizontal: boolean, vertical: boolean): void {
     const [result] = this.native.SetScrollBarsVisible(horizontal, vertical)
-    checkSdkReturn(result, 'ScrollView:SetScrollBarsVisible .emmylua/ScrollView.d.lua:39 #1', {
+    SdkReturn.check(result, 'ScrollView:SetScrollBarsVisible .emmylua/ScrollView.d.lua:39 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView scroll bars auto visible. */
   public SetScrollBarsAutoVisible(enable: boolean): void {
     const [result] = this.native.SetScrollBarsAutoVisible(enable)
-    checkSdkReturn(result, 'ScrollView:SetScrollBarsAutoVisible .emmylua/ScrollView.d.lua:43 #1', {
+    SdkReturn.check(result, 'ScrollView:SetScrollBarsAutoVisible .emmylua/ScrollView.d.lua:43 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView scroll step. */
   public SetScrollStep(step: number): void {
     const [result] = this.native.SetScrollStep(step)
-    checkSdkReturn(result, 'ScrollView:SetScrollStep .emmylua/ScrollView.d.lua:47 #1', {
+    SdkReturn.check(result, 'ScrollView:SetScrollStep .emmylua/ScrollView.d.lua:47 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView page step. */
   public SetPageStep(step: number): void {
     const [result] = this.native.SetPageStep(step)
-    checkSdkReturn(result, 'ScrollView:SetPageStep .emmylua/ScrollView.d.lua:51 #1', {
+    SdkReturn.check(result, 'ScrollView:SetPageStep .emmylua/ScrollView.d.lua:51 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView scroll deceleration. */
   public SetScrollDeceleration(deceleration: number): void {
     const [result] = this.native.SetScrollDeceleration(deceleration)
-    checkSdkReturn(result, 'ScrollView:SetScrollDeceleration .emmylua/ScrollView.d.lua:55 #1', {
+    SdkReturn.check(result, 'ScrollView:SetScrollDeceleration .emmylua/ScrollView.d.lua:55 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView scroll snap epsilon. */
   public SetScrollSnapEpsilon(snap: number): void {
     const [result] = this.native.SetScrollSnapEpsilon(snap)
-    checkSdkReturn(result, 'ScrollView:SetScrollSnapEpsilon .emmylua/ScrollView.d.lua:59 #1', {
+    SdkReturn.check(result, 'ScrollView:SetScrollSnapEpsilon .emmylua/ScrollView.d.lua:59 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView auto disable children. */
   public SetAutoDisableChildren(disable: boolean): void {
     const [result] = this.native.SetAutoDisableChildren(disable)
-    checkSdkReturn(result, 'ScrollView:SetAutoDisableChildren .emmylua/ScrollView.d.lua:63 #1', {
+    SdkReturn.check(result, 'ScrollView:SetAutoDisableChildren .emmylua/ScrollView.d.lua:63 #1', {
       kind: 'nil',
     })
   }
   /** Set ScrollView auto disable threshold. */
   public SetAutoDisableThreshold(amount: number): void {
     const [result] = this.native.SetAutoDisableThreshold(amount)
-    checkSdkReturn(result, 'ScrollView:SetAutoDisableThreshold .emmylua/ScrollView.d.lua:67 #1', {
+    SdkReturn.check(result, 'ScrollView:SetAutoDisableThreshold .emmylua/ScrollView.d.lua:67 #1', {
       kind: 'nil',
     })
   }
   /** Return ScrollView view position. */
   public GetViewPosition(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetViewPosition(),
         'ScrollView:GetViewPosition .emmylua/ScrollView.d.lua:70 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -3610,8 +3849,8 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView content element. */
   public GetContentElement(): UIElement {
-    return UIElementInstance.wrap(
-      checkSdkReturn(
+    return UIElement.wrap(
+      SdkReturn.check(
         this.native.GetContentElement(),
         'ScrollView:GetContentElement .emmylua/ScrollView.d.lua:73 #1',
         {
@@ -3644,8 +3883,8 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView horizontal scroll bar. */
   public GetHorizontalScrollBar(): ScrollBar {
-    return ScrollBarInstance.wrap(
-      checkSdkReturn(
+    return ScrollBar.wrap(
+      SdkReturn.check(
         this.native.GetHorizontalScrollBar(),
         'ScrollView:GetHorizontalScrollBar .emmylua/ScrollView.d.lua:76 #1',
         { kind: 'ScrollBar', classes: ['ScrollBar'] },
@@ -3654,8 +3893,8 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView vertical scroll bar. */
   public GetVerticalScrollBar(): ScrollBar {
-    return ScrollBarInstance.wrap(
-      checkSdkReturn(
+    return ScrollBar.wrap(
+      SdkReturn.check(
         this.native.GetVerticalScrollBar(),
         'ScrollView:GetVerticalScrollBar .emmylua/ScrollView.d.lua:79 #1',
         { kind: 'ScrollBar', classes: ['ScrollBar'] },
@@ -3664,8 +3903,8 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView scroll panel. */
   public GetScrollPanel(): BorderImage {
-    return BorderImageInstance.wrap(
-      checkSdkReturn(
+    return BorderImage.wrap(
+      SdkReturn.check(
         this.native.GetScrollPanel(),
         'ScrollView:GetScrollPanel .emmylua/ScrollView.d.lua:82 #1',
         {
@@ -3690,7 +3929,7 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView scroll bars auto visible. */
   public GetScrollBarsAutoVisible(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScrollBarsAutoVisible(),
       'ScrollView:GetScrollBarsAutoVisible .emmylua/ScrollView.d.lua:85 #1',
       { kind: 'boolean' },
@@ -3698,7 +3937,7 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView scroll step. */
   public GetScrollStep(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScrollStep(),
       'ScrollView:GetScrollStep .emmylua/ScrollView.d.lua:88 #1',
       { kind: 'number' },
@@ -3706,7 +3945,7 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView page step. */
   public GetPageStep(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPageStep(),
       'ScrollView:GetPageStep .emmylua/ScrollView.d.lua:91 #1',
       { kind: 'number' },
@@ -3714,7 +3953,7 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView scroll deceleration. */
   public GetScrollDeceleration(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScrollDeceleration(),
       'ScrollView:GetScrollDeceleration .emmylua/ScrollView.d.lua:94 #1',
       { kind: 'number' },
@@ -3722,7 +3961,7 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView scroll snap epsilon. */
   public GetScrollSnapEpsilon(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetScrollSnapEpsilon(),
       'ScrollView:GetScrollSnapEpsilon .emmylua/ScrollView.d.lua:97 #1',
       { kind: 'number' },
@@ -3730,7 +3969,7 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView auto disable children. */
   public GetAutoDisableChildren(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAutoDisableChildren(),
       'ScrollView:GetAutoDisableChildren .emmylua/ScrollView.d.lua:100 #1',
       { kind: 'boolean' },
@@ -3738,16 +3977,16 @@ export class ScrollViewInstance {
   }
   /** Return ScrollView auto disable threshold. */
   public GetAutoDisableThreshold(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAutoDisableThreshold(),
       'ScrollView:GetAutoDisableThreshold .emmylua/ScrollView.d.lua:103 #1',
       { kind: 'number' },
     )
   }
   /** 创建使用默认参数的 ScrollView。 */
-  public static new(): ScrollView {
-    return ScrollViewInstance.wrap(
-      checkSdkReturn(Raw.ScrollView.new(), 'ScrollView.new .emmylua/ScrollView.d.lua:21 #1', {
+  public static construct(): ScrollView {
+    return ScrollView.wrap(
+      SdkReturn.check(Raw.ScrollView.new(), 'ScrollView.new .emmylua/ScrollView.d.lua:21 #1', {
         kind: 'ScrollView',
         classes: ['ScrollView', 'ListView'],
       }),
@@ -3756,21 +3995,20 @@ export class ScrollViewInstance {
   /** Set ScrollView view position XY. */
   public SetViewPositionXY(x: number, y: number): void {
     const [result] = this.native.SetViewPosition(x, y)
-    checkSdkReturn(result, 'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:34 #1', {
+    SdkReturn.check(result, 'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:34 #1', {
       kind: 'nil',
     })
   }
-}
-/** 以 ScrollViewInstance 访问 ScrollView 的属性和实例方法。 */
-export type ScrollView = ScrollViewInstance
-/** 创建使用默认参数的 ScrollView。 */
-export function ScrollView(): ScrollView {
-  return ScrollViewInstance.wrap(
-    checkSdkReturn(Raw.ScrollView(), 'ScrollView .emmylua/ScrollView.d.lua:6 #1', {
-      kind: 'ScrollView',
-      classes: ['ScrollView', 'ListView'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ScrollView。 */
+  public static create(): ScrollView {
+    return ScrollView.wrap(
+      SdkReturn.check(Raw.ScrollView(), 'ScrollView .emmylua/ScrollView.d.lua:6 #1', {
+        kind: 'ScrollView',
+        classes: ['ScrollView', 'ListView'],
+      }),
+    )
+  }
 }
 
 /**
@@ -3778,15 +4016,15 @@ export function ScrollView(): ScrollView {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SliderInstance {
+export class Slider {
   /** @internal */
   public readonly native: Raw.Slider
   private constructor(value: Raw.Slider) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Slider): SliderInstance {
-    return new SliderInstance(value)
+  public static wrap(value: Raw.Slider): Slider {
+    return new Slider(value)
   }
   /** The Slider orientation. */
   public get orientation(): number {
@@ -3814,7 +4052,7 @@ export class SliderInstance {
   }
   /** The Slider knob. */
   public get knob(): BorderImage {
-    return BorderImageInstance.wrap(this.native.knob)
+    return BorderImage.wrap(this.native.knob)
   }
   /** The Slider repeat rate. */
   public get repeatRate(): number {
@@ -3827,35 +4065,35 @@ export class SliderInstance {
   /** Set Slider orientation. */
   public SetOrientation(orientation: number): void {
     const [result] = this.native.SetOrientation(orientation)
-    checkSdkReturn(result, 'Slider:SetOrientation .emmylua/Slider.d.lua:18 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Slider:SetOrientation .emmylua/Slider.d.lua:18 #1', { kind: 'nil' })
   }
   /** Set Slider range. */
   public SetRange(range: number): void {
     const [result] = this.native.SetRange(range)
-    checkSdkReturn(result, 'Slider:SetRange .emmylua/Slider.d.lua:22 #1', {
+    SdkReturn.check(result, 'Slider:SetRange .emmylua/Slider.d.lua:22 #1', {
       kind: 'nil',
     })
   }
   /** 写入当前值。 */
   public SetValue(value: number): void {
     const [result] = this.native.SetValue(value)
-    checkSdkReturn(result, 'Slider:SetValue .emmylua/Slider.d.lua:26 #1', {
+    SdkReturn.check(result, 'Slider:SetValue .emmylua/Slider.d.lua:26 #1', {
       kind: 'nil',
     })
   }
   /** Change Slider value. */
   public ChangeValue(delta: number): void {
     const [result] = this.native.ChangeValue(delta)
-    checkSdkReturn(result, 'Slider:ChangeValue .emmylua/Slider.d.lua:30 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Slider:ChangeValue .emmylua/Slider.d.lua:30 #1', { kind: 'nil' })
   }
   /** Set Slider repeat rate. */
   public SetRepeatRate(rate: number): void {
     const [result] = this.native.SetRepeatRate(rate)
-    checkSdkReturn(result, 'Slider:SetRepeatRate .emmylua/Slider.d.lua:34 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Slider:SetRepeatRate .emmylua/Slider.d.lua:34 #1', { kind: 'nil' })
   }
   /** Return Slider orientation. */
   public GetOrientation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOrientation(),
       'Slider:GetOrientation .emmylua/Slider.d.lua:37 #1',
       { kind: 'integer' },
@@ -3863,20 +4101,20 @@ export class SliderInstance {
   }
   /** Return Slider range. */
   public GetRange(): number {
-    return checkSdkReturn(this.native.GetRange(), 'Slider:GetRange .emmylua/Slider.d.lua:40 #1', {
+    return SdkReturn.check(this.native.GetRange(), 'Slider:GetRange .emmylua/Slider.d.lua:40 #1', {
       kind: 'number',
     })
   }
   /** 读取当前值。 */
   public GetValue(): number {
-    return checkSdkReturn(this.native.GetValue(), 'Slider:GetValue .emmylua/Slider.d.lua:43 #1', {
+    return SdkReturn.check(this.native.GetValue(), 'Slider:GetValue .emmylua/Slider.d.lua:43 #1', {
       kind: 'number',
     })
   }
   /** Return Slider knob. */
   public GetKnob(): BorderImage {
-    return BorderImageInstance.wrap(
-      checkSdkReturn(this.native.GetKnob(), 'Slider:GetKnob .emmylua/Slider.d.lua:46 #1', {
+    return BorderImage.wrap(
+      SdkReturn.check(this.native.GetKnob(), 'Slider:GetKnob .emmylua/Slider.d.lua:46 #1', {
         kind: 'BorderImage',
         classes: [
           'BorderImage',
@@ -3897,32 +4135,31 @@ export class SliderInstance {
   }
   /** Return Slider repeat rate. */
   public GetRepeatRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRepeatRate(),
       'Slider:GetRepeatRate .emmylua/Slider.d.lua:49 #1',
       { kind: 'number' },
     )
   }
   /** 创建使用默认参数的 Slider。 */
-  public static new(): Slider {
-    return SliderInstance.wrap(
-      checkSdkReturn(Raw.Slider.new(), 'Slider.new .emmylua/Slider.d.lua:14 #1', {
+  public static construct(): Slider {
+    return Slider.wrap(
+      SdkReturn.check(Raw.Slider.new(), 'Slider.new .emmylua/Slider.d.lua:14 #1', {
         kind: 'Slider',
         classes: ['Slider'],
       }),
     )
   }
-}
-/** 以 SliderInstance 访问 Slider 的属性和实例方法。 */
-export type Slider = SliderInstance
-/** 创建使用默认参数的 Slider。 */
-export function Slider(): Slider {
-  return SliderInstance.wrap(
-    checkSdkReturn(Raw.Slider(), 'Slider .emmylua/Slider.d.lua:6 #1', {
-      kind: 'Slider',
-      classes: ['Slider'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Slider。 */
+  public static create(): Slider {
+    return Slider.wrap(
+      SdkReturn.check(Raw.Slider(), 'Slider .emmylua/Slider.d.lua:6 #1', {
+        kind: 'Slider',
+        classes: ['Slider'],
+      }),
+    )
+  }
 }
 
 /**
@@ -3930,15 +4167,15 @@ export function Slider(): Slider {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ToolTipInstance {
+export class ToolTip {
   /** @internal */
   public readonly native: Raw.ToolTip
   private constructor(value: Raw.ToolTip) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ToolTip): ToolTipInstance {
-    return new ToolTipInstance(value)
+  public static wrap(value: Raw.ToolTip): ToolTip {
+    return new ToolTip(value)
   }
   /** The ToolTip delay. */
   public get delay(): number {
@@ -3951,36 +4188,39 @@ export class ToolTipInstance {
   /** Set ToolTip delay. */
   public SetDelay(delay: number): void {
     const [result] = this.native.SetDelay(delay)
-    checkSdkReturn(result, 'ToolTip:SetDelay .emmylua/ToolTip.d.lua:14 #1', {
+    SdkReturn.check(result, 'ToolTip:SetDelay .emmylua/ToolTip.d.lua:14 #1', {
       kind: 'nil',
     })
   }
   /** Return ToolTip delay. */
   public GetDelay(): number {
-    return checkSdkReturn(this.native.GetDelay(), 'ToolTip:GetDelay .emmylua/ToolTip.d.lua:17 #1', {
-      kind: 'number',
-    })
+    return SdkReturn.check(
+      this.native.GetDelay(),
+      'ToolTip:GetDelay .emmylua/ToolTip.d.lua:17 #1',
+      {
+        kind: 'number',
+      },
+    )
   }
   /** 创建使用默认参数的 ToolTip。 */
-  public static new(): ToolTip {
-    return ToolTipInstance.wrap(
-      checkSdkReturn(Raw.ToolTip.new(), 'ToolTip.new .emmylua/ToolTip.d.lua:10 #1', {
+  public static construct(): ToolTip {
+    return ToolTip.wrap(
+      SdkReturn.check(Raw.ToolTip.new(), 'ToolTip.new .emmylua/ToolTip.d.lua:10 #1', {
         kind: 'ToolTip',
         classes: ['ToolTip'],
       }),
     )
   }
-}
-/** 以 ToolTipInstance 访问 ToolTip 的属性和实例方法。 */
-export type ToolTip = ToolTipInstance
-/** 创建使用默认参数的 ToolTip。 */
-export function ToolTip(): ToolTip {
-  return ToolTipInstance.wrap(
-    checkSdkReturn(Raw.ToolTip(), 'ToolTip .emmylua/ToolTip.d.lua:6 #1', {
-      kind: 'ToolTip',
-      classes: ['ToolTip'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ToolTip。 */
+  public static create(): ToolTip {
+    return ToolTip.wrap(
+      SdkReturn.check(Raw.ToolTip(), 'ToolTip .emmylua/ToolTip.d.lua:6 #1', {
+        kind: 'ToolTip',
+        classes: ['ToolTip'],
+      }),
+    )
+  }
 }
 
 /**
@@ -3988,19 +4228,19 @@ export function ToolTip(): ToolTip {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class UISelectableInstance {
+export class UISelectable {
   /** @internal */
   public readonly native: Raw.UISelectable
   private constructor(value: Raw.UISelectable) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.UISelectable): UISelectableInstance {
-    return new UISelectableInstance(value)
+  public static wrap(value: Raw.UISelectable): UISelectable {
+    return new UISelectable(value)
   }
   /** The UISelectable selection color. */
   public get selectionColor(): Color {
-    return ColorInstance.wrap(this.native.selectionColor)
+    return Color.wrap(this.native.selectionColor)
   }
   /** Set the UISelectable selection color. */
   public set selectionColor(value: Color) {
@@ -4008,7 +4248,7 @@ export class UISelectableInstance {
   }
   /** The UISelectable hover color. */
   public get hoverColor(): Color {
-    return ColorInstance.wrap(this.native.hoverColor)
+    return Color.wrap(this.native.hoverColor)
   }
   /** Set the UISelectable hover color. */
   public set hoverColor(value: Color) {
@@ -4017,21 +4257,21 @@ export class UISelectableInstance {
   /** Set UISelectable selection color. */
   public SetSelectionColor(color: Color): void {
     const [result] = this.native.SetSelectionColor(color.native)
-    checkSdkReturn(result, 'UISelectable:SetSelectionColor .emmylua/UISelectable.d.lua:15 #1', {
+    SdkReturn.check(result, 'UISelectable:SetSelectionColor .emmylua/UISelectable.d.lua:15 #1', {
       kind: 'nil',
     })
   }
   /** Set UISelectable hover color. */
   public SetHoverColor(color: Color): void {
     const [result] = this.native.SetHoverColor(color.native)
-    checkSdkReturn(result, 'UISelectable:SetHoverColor .emmylua/UISelectable.d.lua:19 #1', {
+    SdkReturn.check(result, 'UISelectable:SetHoverColor .emmylua/UISelectable.d.lua:19 #1', {
       kind: 'nil',
     })
   }
   /** Return UISelectable selection color. */
   public GetSelectionColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetSelectionColor(),
         'UISelectable:GetSelectionColor .emmylua/UISelectable.d.lua:22 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -4040,8 +4280,8 @@ export class UISelectableInstance {
   }
   /** Return UISelectable hover color. */
   public GetHoverColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetHoverColor(),
         'UISelectable:GetHoverColor .emmylua/UISelectable.d.lua:25 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -4049,25 +4289,28 @@ export class UISelectableInstance {
     )
   }
   /** 创建使用默认参数的 UISelectable。 */
-  public static new(): UISelectable {
-    return UISelectableInstance.wrap(
-      checkSdkReturn(Raw.UISelectable.new(), 'UISelectable.new .emmylua/UISelectable.d.lua:11 #1', {
+  public static construct(): UISelectable {
+    return UISelectable.wrap(
+      SdkReturn.check(
+        Raw.UISelectable.new(),
+        'UISelectable.new .emmylua/UISelectable.d.lua:11 #1',
+        {
+          kind: 'UISelectable',
+          classes: ['UISelectable', 'Text'],
+        },
+      ),
+    )
+  }
+
+  /** 创建使用默认参数的 UISelectable。 */
+  public static create(): UISelectable {
+    return UISelectable.wrap(
+      SdkReturn.check(Raw.UISelectable(), 'UISelectable .emmylua/UISelectable.d.lua:6 #1', {
         kind: 'UISelectable',
         classes: ['UISelectable', 'Text'],
       }),
     )
   }
-}
-/** 支持选中状态的界面元素。 */
-export type UISelectable = UISelectableInstance
-/** 创建使用默认参数的 UISelectable。 */
-export function UISelectable(): UISelectable {
-  return UISelectableInstance.wrap(
-    checkSdkReturn(Raw.UISelectable(), 'UISelectable .emmylua/UISelectable.d.lua:6 #1', {
-      kind: 'UISelectable',
-      classes: ['UISelectable', 'Text'],
-    }),
-  )
 }
 
 /**
@@ -4075,15 +4318,15 @@ export function UISelectable(): UISelectable {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class View3DInstance {
+export class View3D {
   /** @internal */
   public readonly native: Raw.View3D
   private constructor(value: Raw.View3D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.View3D): View3DInstance {
-    return new View3DInstance(value)
+  public static wrap(value: Raw.View3D): View3D {
+    return new View3D(value)
   }
   /** The View3D format. */
   public get format(): number {
@@ -4104,36 +4347,40 @@ export class View3DInstance {
   /** Set View3D view. */
   public SetView(scene: Scene, camera: Camera, ...options: [ownScene?: boolean]): void {
     const [result] = this.native.SetView(scene.native, camera.native, ...options)
-    checkSdkReturn(result, 'View3D:SetView .emmylua/View3D.d.lua:17 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'View3D:SetView .emmylua/View3D.d.lua:17 #1', { kind: 'nil' })
   }
   /** Set View3D format. */
   public SetFormat(format: number): void {
     const [result] = this.native.SetFormat(format)
-    checkSdkReturn(result, 'View3D:SetFormat .emmylua/View3D.d.lua:21 #1', {
+    SdkReturn.check(result, 'View3D:SetFormat .emmylua/View3D.d.lua:21 #1', {
       kind: 'nil',
     })
   }
   /** Set View3D auto update. */
   public SetAutoUpdate(enable: boolean): void {
     const [result] = this.native.SetAutoUpdate(enable)
-    checkSdkReturn(result, 'View3D:SetAutoUpdate .emmylua/View3D.d.lua:25 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'View3D:SetAutoUpdate .emmylua/View3D.d.lua:25 #1', { kind: 'nil' })
   }
   /** Queue View3D update. */
   public QueueUpdate(): void {
     const [result] = this.native.QueueUpdate()
-    checkSdkReturn(result, 'View3D:QueueUpdate .emmylua/View3D.d.lua:28 #1', {
+    SdkReturn.check(result, 'View3D:QueueUpdate .emmylua/View3D.d.lua:28 #1', {
       kind: 'nil',
     })
   }
   /** Return View3D format. */
   public GetFormat(): number {
-    return checkSdkReturn(this.native.GetFormat(), 'View3D:GetFormat .emmylua/View3D.d.lua:31 #1', {
-      kind: 'integer',
-    })
+    return SdkReturn.check(
+      this.native.GetFormat(),
+      'View3D:GetFormat .emmylua/View3D.d.lua:31 #1',
+      {
+        kind: 'integer',
+      },
+    )
   }
   /** Return View3D auto update. */
   public GetAutoUpdate(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAutoUpdate(),
       'View3D:GetAutoUpdate .emmylua/View3D.d.lua:34 #1',
       { kind: 'boolean' },
@@ -4141,8 +4388,8 @@ export class View3DInstance {
   }
   /** 返回当前对象所属的场景。 */
   public GetScene(): Scene {
-    return SceneInstance.wrap(
-      checkSdkReturn(this.native.GetScene(), 'View3D:GetScene .emmylua/View3D.d.lua:37 #1', {
+    return Scene.wrap(
+      SdkReturn.check(this.native.GetScene(), 'View3D:GetScene .emmylua/View3D.d.lua:37 #1', {
         kind: 'Scene',
         classes: ['Scene'],
       }),
@@ -4150,8 +4397,8 @@ export class View3DInstance {
   }
   /** Return View3D camera node. */
   public GetCameraNode(): Node {
-    return NodeInstance.wrap(
-      checkSdkReturn(
+    return Node.wrap(
+      SdkReturn.check(
         this.native.GetCameraNode(),
         'View3D:GetCameraNode .emmylua/View3D.d.lua:40 #1',
         { kind: 'Node', classes: ['Node', 'Scene'] },
@@ -4160,8 +4407,8 @@ export class View3DInstance {
   }
   /** Return View3D render texture. */
   public GetRenderTexture(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetRenderTexture(),
         'View3D:GetRenderTexture .emmylua/View3D.d.lua:43 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -4170,8 +4417,8 @@ export class View3DInstance {
   }
   /** Return View3D depth texture. */
   public GetDepthTexture(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetDepthTexture(),
         'View3D:GetDepthTexture .emmylua/View3D.d.lua:46 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -4180,33 +4427,32 @@ export class View3DInstance {
   }
   /** 按索引读取渲染视口，首个视口的索引为 0。 */
   public GetViewport(): Viewport {
-    return ViewportInstance.wrap(
-      checkSdkReturn(this.native.GetViewport(), 'View3D:GetViewport .emmylua/View3D.d.lua:49 #1', {
+    return Viewport.wrap(
+      SdkReturn.check(this.native.GetViewport(), 'View3D:GetViewport .emmylua/View3D.d.lua:49 #1', {
         kind: 'Viewport',
         classes: ['Viewport'],
       }),
     )
   }
   /** 创建使用默认参数的 View3D。 */
-  public static new(): View3D {
-    return View3DInstance.wrap(
-      checkSdkReturn(Raw.View3D.new(), 'View3D.new .emmylua/View3D.d.lua:11 #1', {
+  public static construct(): View3D {
+    return View3D.wrap(
+      SdkReturn.check(Raw.View3D.new(), 'View3D.new .emmylua/View3D.d.lua:11 #1', {
         kind: 'View3D',
         classes: ['View3D'],
       }),
     )
   }
-}
-/** 以 View3DInstance 访问 View3D 的属性和实例方法。 */
-export type View3D = View3DInstance
-/** 创建使用默认参数的 View3D。 */
-export function View3D(): View3D {
-  return View3DInstance.wrap(
-    checkSdkReturn(Raw.View3D(), 'View3D .emmylua/View3D.d.lua:6 #1', {
-      kind: 'View3D',
-      classes: ['View3D'],
-    }),
-  )
+
+  /** 创建使用默认参数的 View3D。 */
+  public static create(): View3D {
+    return View3D.wrap(
+      SdkReturn.check(Raw.View3D(), 'View3D .emmylua/View3D.d.lua:6 #1', {
+        kind: 'View3D',
+        classes: ['View3D'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4214,15 +4460,15 @@ export function View3D(): View3D {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class WindowInstance {
+export class Window {
   /** @internal */
   public readonly native: Raw.Window
   private constructor(value: Raw.Window) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Window): WindowInstance {
-    return new WindowInstance(value)
+  public static wrap(value: Raw.Window): Window {
+    return new Window(value)
   }
   /** 是否允许移动。 */
   public get movable(): boolean {
@@ -4258,7 +4504,7 @@ export class WindowInstance {
   }
   /** The Window resize border. */
   public get resizeBorder(): IntRect {
-    return IntRectInstance.wrap(this.native.resizeBorder)
+    return IntRect.wrap(this.native.resizeBorder)
   }
   /** Set the Window resize border. */
   public set resizeBorder(value: IntRect) {
@@ -4274,7 +4520,7 @@ export class WindowInstance {
   }
   /** The Window modal shade color. */
   public get modalShadeColor(): Color {
-    return ColorInstance.wrap(this.native.modalShadeColor)
+    return Color.wrap(this.native.modalShadeColor)
   }
   /** Set the Window modal shade color. */
   public set modalShadeColor(value: Color) {
@@ -4282,7 +4528,7 @@ export class WindowInstance {
   }
   /** The Window modal frame color. */
   public get modalFrameColor(): Color {
-    return ColorInstance.wrap(this.native.modalFrameColor)
+    return Color.wrap(this.native.modalFrameColor)
   }
   /** Set the Window modal frame color. */
   public set modalFrameColor(value: Color) {
@@ -4290,7 +4536,7 @@ export class WindowInstance {
   }
   /** The Window modal frame size. */
   public get modalFrameSize(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.modalFrameSize)
+    return IntVector2.wrap(this.native.modalFrameSize)
   }
   /** Set the Window modal frame size. */
   public set modalFrameSize(value: IntVector2) {
@@ -4307,70 +4553,78 @@ export class WindowInstance {
   /** Set Window movable. */
   public SetMovable(enable: boolean): void {
     const [result] = this.native.SetMovable(enable)
-    checkSdkReturn(result, 'Window:SetMovable .emmylua/Window.d.lua:47 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Window:SetMovable .emmylua/Window.d.lua:47 #1', { kind: 'nil' })
   }
   /** Set Window resizable. */
   public SetResizable(enable: boolean): void {
     const [result] = this.native.SetResizable(enable)
-    checkSdkReturn(result, 'Window:SetResizable .emmylua/Window.d.lua:51 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Window:SetResizable .emmylua/Window.d.lua:51 #1', { kind: 'nil' })
   }
   /** Set Window fixed width resizing. */
   public SetFixedWidthResizing(enable: boolean): void {
     const [result] = this.native.SetFixedWidthResizing(enable)
-    checkSdkReturn(result, 'Window:SetFixedWidthResizing .emmylua/Window.d.lua:55 #1', {
+    SdkReturn.check(result, 'Window:SetFixedWidthResizing .emmylua/Window.d.lua:55 #1', {
       kind: 'nil',
     })
   }
   /** Set Window fixed height resizing. */
   public SetFixedHeightResizing(enable: boolean): void {
     const [result] = this.native.SetFixedHeightResizing(enable)
-    checkSdkReturn(result, 'Window:SetFixedHeightResizing .emmylua/Window.d.lua:59 #1', {
+    SdkReturn.check(result, 'Window:SetFixedHeightResizing .emmylua/Window.d.lua:59 #1', {
       kind: 'nil',
     })
   }
   /** Set Window resize border. */
   public SetResizeBorder(rect: IntRect): void {
     const [result] = this.native.SetResizeBorder(rect.native)
-    checkSdkReturn(result, 'Window:SetResizeBorder .emmylua/Window.d.lua:63 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Window:SetResizeBorder .emmylua/Window.d.lua:63 #1', { kind: 'nil' })
   }
   /** Set Window modal. */
   public SetModal(modal: boolean): void {
     const [result] = this.native.SetModal(modal)
-    checkSdkReturn(result, 'Window:SetModal .emmylua/Window.d.lua:67 #1', {
+    SdkReturn.check(result, 'Window:SetModal .emmylua/Window.d.lua:67 #1', {
       kind: 'nil',
     })
   }
   /** Set Window modal shade color. */
   public SetModalShadeColor(color: Color): void {
     const [result] = this.native.SetModalShadeColor(color.native)
-    checkSdkReturn(result, 'Window:SetModalShadeColor .emmylua/Window.d.lua:71 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Window:SetModalShadeColor .emmylua/Window.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Window modal frame color. */
   public SetModalFrameColor(color: Color): void {
     const [result] = this.native.SetModalFrameColor(color.native)
-    checkSdkReturn(result, 'Window:SetModalFrameColor .emmylua/Window.d.lua:75 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Window:SetModalFrameColor .emmylua/Window.d.lua:75 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Window modal frame size. */
   public SetModalFrameSize(size: IntVector2): void {
     const [result] = this.native.SetModalFrameSize(size.native)
-    checkSdkReturn(result, 'Window:SetModalFrameSize .emmylua/Window.d.lua:79 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Window:SetModalFrameSize .emmylua/Window.d.lua:79 #1', { kind: 'nil' })
   }
   /** Set Window modal auto dismiss. */
   public SetModalAutoDismiss(enable: boolean): void {
     const [result] = this.native.SetModalAutoDismiss(enable)
-    checkSdkReturn(result, 'Window:SetModalAutoDismiss .emmylua/Window.d.lua:83 #1', {
+    SdkReturn.check(result, 'Window:SetModalAutoDismiss .emmylua/Window.d.lua:83 #1', {
       kind: 'nil',
     })
   }
   /** 判断是否允许移动。 */
   public IsMovable(): boolean {
-    return checkSdkReturn(this.native.IsMovable(), 'Window:IsMovable .emmylua/Window.d.lua:86 #1', {
-      kind: 'boolean',
-    })
+    return SdkReturn.check(
+      this.native.IsMovable(),
+      'Window:IsMovable .emmylua/Window.d.lua:86 #1',
+      {
+        kind: 'boolean',
+      },
+    )
   }
   /** 判断是否允许调整窗口大小。 */
   public IsResizable(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsResizable(),
       'Window:IsResizable .emmylua/Window.d.lua:89 #1',
       { kind: 'boolean' },
@@ -4378,7 +4632,7 @@ export class WindowInstance {
   }
   /** Return Window fixed width resizing. */
   public GetFixedWidthResizing(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFixedWidthResizing(),
       'Window:GetFixedWidthResizing .emmylua/Window.d.lua:92 #1',
       { kind: 'boolean' },
@@ -4386,7 +4640,7 @@ export class WindowInstance {
   }
   /** Return Window fixed height resizing. */
   public GetFixedHeightResizing(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFixedHeightResizing(),
       'Window:GetFixedHeightResizing .emmylua/Window.d.lua:95 #1',
       { kind: 'boolean' },
@@ -4394,8 +4648,8 @@ export class WindowInstance {
   }
   /** Return Window resize border. */
   public GetResizeBorder(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetResizeBorder(),
         'Window:GetResizeBorder .emmylua/Window.d.lua:98 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -4404,14 +4658,14 @@ export class WindowInstance {
   }
   /** 判断是否处于模态状态。 */
   public IsModal(): boolean {
-    return checkSdkReturn(this.native.IsModal(), 'Window:IsModal .emmylua/Window.d.lua:101 #1', {
+    return SdkReturn.check(this.native.IsModal(), 'Window:IsModal .emmylua/Window.d.lua:101 #1', {
       kind: 'boolean',
     })
   }
   /** Return Window modal shade color. */
   public GetModalShadeColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetModalShadeColor(),
         'Window:GetModalShadeColor .emmylua/Window.d.lua:104 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -4420,8 +4674,8 @@ export class WindowInstance {
   }
   /** Return Window modal frame color. */
   public GetModalFrameColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetModalFrameColor(),
         'Window:GetModalFrameColor .emmylua/Window.d.lua:107 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -4430,8 +4684,8 @@ export class WindowInstance {
   }
   /** Return Window modal frame size. */
   public GetModalFrameSize(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetModalFrameSize(),
         'Window:GetModalFrameSize .emmylua/Window.d.lua:110 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -4440,38 +4694,31 @@ export class WindowInstance {
   }
   /** Return Window modal auto dismiss. */
   public GetModalAutoDismiss(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetModalAutoDismiss(),
       'Window:GetModalAutoDismiss .emmylua/Window.d.lua:113 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 Window。 */
-  public static new(): Window {
-    return WindowInstance.wrap(
-      checkSdkReturn(Raw.Window.new(), 'Window.new .emmylua/Window.d.lua:43 #1', {
+  public static construct(): Window {
+    return Window.wrap(
+      SdkReturn.check(Raw.Window.new(), 'Window.new .emmylua/Window.d.lua:43 #1', {
         kind: 'Window',
         classes: ['Window', 'View3D'],
       }),
     )
   }
-}
-/** 以 WindowInstance 访问 Window 的属性和实例方法。 */
-export type Window = WindowInstance
-/** 创建使用默认参数的 Window。 */
-export function Window(): Window {
-  return WindowInstance.wrap(
-    checkSdkReturn(Raw.Window(), 'Window .emmylua/Window.d.lua:30 #1', {
-      kind: 'Window',
-      classes: ['Window', 'View3D'],
-    }),
-  )
-}
-/** Return UI. */
-export function GetUI(): UI {
-  return UIInstance.wrap(
-    checkSdkReturn(Raw.GetUI(), 'GetUI .emmylua/UI.d.lua:255 #1', { kind: 'UI', classes: ['UI'] }),
-  )
+
+  /** 创建使用默认参数的 Window。 */
+  public static create(): Window {
+    return Window.wrap(
+      SdkReturn.check(Raw.Window(), 'Window .emmylua/Window.d.lua:30 #1', {
+        kind: 'Window',
+        classes: ['Window', 'View3D'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4479,19 +4726,18 @@ export function GetUI(): UI {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class HierarchyContainerInstance {
+export class HierarchyContainer {
   /** @internal */
   public readonly native: Raw.HierarchyContainer
   private constructor(value: Raw.HierarchyContainer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.HierarchyContainer): HierarchyContainerInstance {
-    return new HierarchyContainerInstance(value)
+  public static wrap(value: Raw.HierarchyContainer): HierarchyContainer {
+    return new HierarchyContainer(value)
   }
 }
-/** 以 HierarchyContainerInstance 访问 HierarchyContainer 的属性和实例方法。 */
-export type HierarchyContainer = HierarchyContainerInstance
+
 /** 按控件类型名确定子控件的返回类型。 */
 interface ChildTypes {
   /** 以类型名 BorderImage 查询时返回的子控件类型。 */
@@ -4534,223 +4780,4 @@ interface ChildTypes {
   readonly View3D: View3D
   /** 以类型名 Window 查询时返回的子控件类型。 */
   readonly Window: Window
-}
-
-/**
- * Create UI child.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function CreateUIChild<K extends keyof ChildTypes>(
-  value: UIElement,
-  type: K,
-  ...options: [name?: string, index?: number]
-): ChildTypes[K]
-export function CreateUIChild(
-  value: UIElement,
-  type: keyof ChildTypes,
-  ...options: [name?: string, index?: number]
-) {
-  switch (type) {
-    case 'BorderImage':
-      return BorderImageInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('BorderImage', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          {
-            kind: 'BorderImage',
-            classes: [
-              'BorderImage',
-              'Button',
-              'CheckBox',
-              'Cursor',
-              'DropDownList',
-              'LineEdit',
-              'Menu',
-              'ProgressBar',
-              'ScrollBar',
-              'Slider',
-              'View3D',
-              'Window',
-            ],
-          },
-        ),
-      )
-    case 'Button':
-      return ButtonInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Button', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Button', classes: ['Button', 'DropDownList', 'Menu'] },
-        ),
-      )
-    case 'CheckBox':
-      return CheckBoxInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('CheckBox', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'CheckBox', classes: ['CheckBox'] },
-        ),
-      )
-    case 'Cursor':
-      return CursorInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Cursor', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Cursor', classes: ['Cursor'] },
-        ),
-      )
-    case 'DropDownList':
-      return DropDownListInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('DropDownList', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'DropDownList', classes: ['DropDownList'] },
-        ),
-      )
-    case 'HierarchyContainer':
-      return HierarchyContainerInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('HierarchyContainer', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'HierarchyContainer', classes: ['HierarchyContainer'] },
-        ),
-      )
-    case 'LineEdit':
-      return LineEditInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('LineEdit', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'LineEdit', classes: ['LineEdit'] },
-        ),
-      )
-    case 'ListView':
-      return ListViewInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('ListView', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'ListView', classes: ['ListView'] },
-        ),
-      )
-    case 'Menu':
-      return MenuInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Menu', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Menu', classes: ['Menu', 'DropDownList'] },
-        ),
-      )
-    case 'ProgressBar':
-      return ProgressBarInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('ProgressBar', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'ProgressBar', classes: ['ProgressBar'] },
-        ),
-      )
-    case 'ScrollBar':
-      return ScrollBarInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('ScrollBar', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'ScrollBar', classes: ['ScrollBar'] },
-        ),
-      )
-    case 'ScrollView':
-      return ScrollViewInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('ScrollView', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'ScrollView', classes: ['ScrollView', 'ListView'] },
-        ),
-      )
-    case 'Slider':
-      return SliderInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Slider', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Slider', classes: ['Slider'] },
-        ),
-      )
-    case 'Sprite':
-      return SpriteInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Sprite', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Sprite', classes: ['Sprite'] },
-        ),
-      )
-    case 'Text':
-      return TextInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Text', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Text', classes: ['Text'] },
-        ),
-      )
-    case 'ToolTip':
-      return ToolTipInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('ToolTip', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'ToolTip', classes: ['ToolTip'] },
-        ),
-      )
-    case 'UIElement':
-      return UIElementInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('UIElement', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          {
-            kind: 'UIElement',
-            classes: [
-              'UIElement',
-              'BorderImage',
-              'Button',
-              'CheckBox',
-              'Cursor',
-              'DropDownList',
-              'LineEdit',
-              'HierarchyContainer',
-              'ListView',
-              'Menu',
-              'ProgressBar',
-              'ScrollBar',
-              'ScrollView',
-              'Slider',
-              'Sprite',
-              'Text',
-              'ToolTip',
-              'UISelectable',
-              'View3D',
-              'Window',
-            ],
-          },
-        ),
-      )
-    case 'UISelectable':
-      return UISelectableInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('UISelectable', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'UISelectable', classes: ['UISelectable', 'Text'] },
-        ),
-      )
-    case 'View3D':
-      return View3DInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('View3D', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'View3D', classes: ['View3D'] },
-        ),
-      )
-    case 'Window':
-      return WindowInstance.wrap(
-        checkSdkReturn(
-          value.native.CreateChild('Window', ...options),
-          'UIElement:CreateChild .emmylua/UIElement.d.lua:147 #1',
-          { kind: 'Window', classes: ['Window', 'View3D'] },
-        ),
-      )
-  }
 }

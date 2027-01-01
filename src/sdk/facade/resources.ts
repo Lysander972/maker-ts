@@ -1,38 +1,24 @@
 import * as ApiMath from './math.js'
 
 import * as Raw from 'maker/internal'
-import { checkSdkReturn } from './checkSdkReturn.js'
+import { SdkReturn } from './checkSdkReturn.js'
 import { Option } from 'static-oop-for-aot'
 import {
-  BoundingBoxInstance,
-  ColorInstance,
-  IntRectInstance,
-  IntVector2Instance,
-  IntVector3Instance,
-  Matrix3Instance,
-  Matrix3x4Instance,
-  Matrix4Instance,
-  QuaternionInstance,
-  RectInstance,
-  StringHashInstance,
-  Vector2Instance,
-  Vector3Instance,
-  Vector4Instance,
-  type BoundingBox,
-  type Color,
-  type IntRect,
-  type IntVector2,
-  type IntVector3,
-  type Matrix3,
-  type Matrix3x4,
-  type Matrix4,
-  type Quaternion,
-  type RandomGenerator,
-  type Rect,
+  BoundingBox,
+  Color,
+  IntRect,
+  IntVector2,
+  IntVector3,
+  Matrix3,
+  Matrix3x4,
+  Matrix4,
+  Quaternion,
+  Rect,
   StringHash,
-  type Vector2,
-  type Vector3,
-  type Vector4,
+  Vector2,
+  Vector3,
+  Vector4,
+  type RandomGenerator,
 } from './math.js'
 
 /**
@@ -40,15 +26,15 @@ import {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class FileInstance {
+export class File {
   /** @internal */
   public readonly native: Raw.File
   private constructor(value: Raw.File) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.File): FileInstance {
-    return new FileInstance(value)
+  public static wrap(value: Raw.File): File {
+    return new File(value)
   }
   /** The File mode. */
   public get mode(): number {
@@ -88,7 +74,7 @@ export class FileInstance {
   }
   /** 按指定模式打开文件或数据源。 */
   public Open(fileName: string, ...options: [mode?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Open(fileName, ...options),
       'File:Open .emmylua/File.d.lua:38 #1',
       { kind: 'boolean' },
@@ -97,7 +83,7 @@ export class FileInstance {
   /** 关闭当前打开的资源。 */
   public Close(): void {
     const [result] = this.native.Close()
-    checkSdkReturn(result, 'File:Close .emmylua/File.d.lua:46 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'File:Close .emmylua/File.d.lua:46 #1', { kind: 'nil' })
   }
   /**
    * 关闭文件句柄并释放 Lua 端引用 (相当于 Close() + 清空 userdata 一步到位)。
@@ -105,42 +91,42 @@ export class FileInstance {
    */
   public Dispose(): void {
     const [result] = this.native.Dispose()
-    checkSdkReturn(result, 'File:Dispose .emmylua/File.d.lua:51 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'File:Dispose .emmylua/File.d.lua:51 #1', { kind: 'nil' })
   }
   /** 将缓冲区中待写入的数据送至目标。 */
   public Flush(): void {
     const [result] = this.native.Flush()
-    checkSdkReturn(result, 'File:Flush .emmylua/File.d.lua:54 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'File:Flush .emmylua/File.d.lua:54 #1', { kind: 'nil' })
   }
   /** 更改当前对象的名称。 */
   public SetName(name: string): void {
     const [result] = this.native.SetName(name)
-    checkSdkReturn(result, 'File:SetName .emmylua/File.d.lua:58 #1', {
+    SdkReturn.check(result, 'File:SetName .emmylua/File.d.lua:58 #1', {
       kind: 'nil',
     })
   }
   /** Return File mode. */
   public GetMode(): number {
-    return checkSdkReturn(this.native.GetMode(), 'File:GetMode .emmylua/File.d.lua:61 #1', {
+    return SdkReturn.check(this.native.GetMode(), 'File:GetMode .emmylua/File.d.lua:61 #1', {
       kind: 'integer',
     })
   }
   /** 判断文件或连接是否已经打开。 */
   public IsOpen(): boolean {
-    return checkSdkReturn(this.native.IsOpen(), 'File:IsOpen .emmylua/File.d.lua:64 #1', {
+    return SdkReturn.check(this.native.IsOpen(), 'File:IsOpen .emmylua/File.d.lua:64 #1', {
       kind: 'boolean',
     })
   }
   /** 判断是否来自资源包。 */
   public IsPackaged(): boolean {
-    return checkSdkReturn(this.native.IsPackaged(), 'File:IsPackaged .emmylua/File.d.lua:70 #1', {
+    return SdkReturn.check(this.native.IsPackaged(), 'File:IsPackaged .emmylua/File.d.lua:70 #1', {
       kind: 'boolean',
     })
   }
   /** 从当前位置读取指定字节数的数据。 */
   public Read(size: number): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(this.native.Read(size), 'File:Read .emmylua/File.d.lua:74 #1', {
+    return VectorBuffer.wrap(
+      SdkReturn.check(this.native.Read(size), 'File:Read .emmylua/File.d.lua:74 #1', {
         kind: 'VectorBuffer',
         classes: ['VectorBuffer'],
       }),
@@ -148,13 +134,13 @@ export class FileInstance {
   }
   /** 把读写或播放位置移动到指定位置。 */
   public Seek(position: number): number {
-    return checkSdkReturn(this.native.Seek(position), 'File:Seek .emmylua/File.d.lua:78 #1', {
+    return SdkReturn.check(this.native.Seek(position), 'File:Seek .emmylua/File.d.lua:78 #1', {
       kind: 'integer',
     })
   }
   /** 相对当前字节位置移动读写指针。 */
   public SeekRelative(delta: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SeekRelative(delta),
       'File:SeekRelative .emmylua/File.d.lua:82 #1',
       { kind: 'integer' },
@@ -162,110 +148,118 @@ export class FileInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(this.native.GetName(), 'File:GetName .emmylua/File.d.lua:85 #1', {
+    return SdkReturn.check(this.native.GetName(), 'File:GetName .emmylua/File.d.lua:85 #1', {
       kind: 'string',
     })
   }
   /** Return File checksum. */
   public GetChecksum(): number {
-    return checkSdkReturn(this.native.GetChecksum(), 'File:GetChecksum .emmylua/File.d.lua:88 #1', {
-      kind: 'integer',
-    })
+    return SdkReturn.check(
+      this.native.GetChecksum(),
+      'File:GetChecksum .emmylua/File.d.lua:88 #1',
+      {
+        kind: 'integer',
+      },
+    )
   }
   /** 返回文件读写指针的字节偏移量。 */
   public GetPosition(): number {
-    return checkSdkReturn(this.native.GetPosition(), 'File:GetPosition .emmylua/File.d.lua:91 #1', {
-      kind: 'integer',
-    })
+    return SdkReturn.check(
+      this.native.GetPosition(),
+      'File:GetPosition .emmylua/File.d.lua:91 #1',
+      {
+        kind: 'integer',
+      },
+    )
   }
   /** 返回当前的字节偏移量。 */
   public Tell(): number {
-    return checkSdkReturn(this.native.Tell(), 'File:Tell .emmylua/File.d.lua:94 #1', {
+    return SdkReturn.check(this.native.Tell(), 'File:Tell .emmylua/File.d.lua:94 #1', {
       kind: 'integer',
     })
   }
   /** 返回文件长度，单位为字节。 */
   public GetSize(): number {
-    return checkSdkReturn(this.native.GetSize(), 'File:GetSize .emmylua/File.d.lua:97 #1', {
+    return SdkReturn.check(this.native.GetSize(), 'File:GetSize .emmylua/File.d.lua:97 #1', {
       kind: 'integer',
     })
   }
   /** Check whether File is eof. */
   public IsEof(): boolean {
-    return checkSdkReturn(this.native.IsEof(), 'File:IsEof .emmylua/File.d.lua:100 #1', {
+    return SdkReturn.check(this.native.IsEof(), 'File:IsEof .emmylua/File.d.lua:100 #1', {
       kind: 'boolean',
     })
   }
   /** Read int from File. */
   public ReadInt(): number {
-    return checkSdkReturn(this.native.ReadInt(), 'File:ReadInt .emmylua/File.d.lua:103 #1', {
+    return SdkReturn.check(this.native.ReadInt(), 'File:ReadInt .emmylua/File.d.lua:103 #1', {
       kind: 'integer',
     })
   }
   /** Read int64 from File. */
   public ReadInt64(): number {
-    return checkSdkReturn(this.native.ReadInt64(), 'File:ReadInt64 .emmylua/File.d.lua:106 #1', {
+    return SdkReturn.check(this.native.ReadInt64(), 'File:ReadInt64 .emmylua/File.d.lua:106 #1', {
       kind: 'integer',
     })
   }
   /** Read short from File. */
   public ReadShort(): number {
-    return checkSdkReturn(this.native.ReadShort(), 'File:ReadShort .emmylua/File.d.lua:109 #1', {
+    return SdkReturn.check(this.native.ReadShort(), 'File:ReadShort .emmylua/File.d.lua:109 #1', {
       kind: 'integer',
     })
   }
   /** Read byte from File. */
   public ReadByte(): number {
-    return checkSdkReturn(this.native.ReadByte(), 'File:ReadByte .emmylua/File.d.lua:112 #1', {
+    return SdkReturn.check(this.native.ReadByte(), 'File:ReadByte .emmylua/File.d.lua:112 #1', {
       kind: 'integer',
     })
   }
   /** Read U int from File. */
   public ReadUInt(): number {
-    return checkSdkReturn(this.native.ReadUInt(), 'File:ReadUInt .emmylua/File.d.lua:115 #1', {
+    return SdkReturn.check(this.native.ReadUInt(), 'File:ReadUInt .emmylua/File.d.lua:115 #1', {
       kind: 'integer',
     })
   }
   /** Read U int64 from File. */
   public ReadUInt64(): number {
-    return checkSdkReturn(this.native.ReadUInt64(), 'File:ReadUInt64 .emmylua/File.d.lua:118 #1', {
+    return SdkReturn.check(this.native.ReadUInt64(), 'File:ReadUInt64 .emmylua/File.d.lua:118 #1', {
       kind: 'integer',
     })
   }
   /** Read U short from File. */
   public ReadUShort(): number {
-    return checkSdkReturn(this.native.ReadUShort(), 'File:ReadUShort .emmylua/File.d.lua:121 #1', {
+    return SdkReturn.check(this.native.ReadUShort(), 'File:ReadUShort .emmylua/File.d.lua:121 #1', {
       kind: 'integer',
     })
   }
   /** Read U byte from File. */
   public ReadUByte(): number {
-    return checkSdkReturn(this.native.ReadUByte(), 'File:ReadUByte .emmylua/File.d.lua:124 #1', {
+    return SdkReturn.check(this.native.ReadUByte(), 'File:ReadUByte .emmylua/File.d.lua:124 #1', {
       kind: 'number',
     })
   }
   /** Read bool from File. */
   public ReadBool(): boolean {
-    return checkSdkReturn(this.native.ReadBool(), 'File:ReadBool .emmylua/File.d.lua:127 #1', {
+    return SdkReturn.check(this.native.ReadBool(), 'File:ReadBool .emmylua/File.d.lua:127 #1', {
       kind: 'boolean',
     })
   }
   /** Read float from File. */
   public ReadFloat(): number {
-    return checkSdkReturn(this.native.ReadFloat(), 'File:ReadFloat .emmylua/File.d.lua:130 #1', {
+    return SdkReturn.check(this.native.ReadFloat(), 'File:ReadFloat .emmylua/File.d.lua:130 #1', {
       kind: 'number',
     })
   }
   /** Read double from File. */
   public ReadDouble(): number {
-    return checkSdkReturn(this.native.ReadDouble(), 'File:ReadDouble .emmylua/File.d.lua:133 #1', {
+    return SdkReturn.check(this.native.ReadDouble(), 'File:ReadDouble .emmylua/File.d.lua:133 #1', {
       kind: 'number',
     })
   }
   /** Read integer rect from File. */
   public ReadIntRect(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(this.native.ReadIntRect(), 'File:ReadIntRect .emmylua/File.d.lua:136 #1', {
+    return IntRect.wrap(
+      SdkReturn.check(this.native.ReadIntRect(), 'File:ReadIntRect .emmylua/File.d.lua:136 #1', {
         kind: 'IntRect',
         classes: ['IntRect'],
       }),
@@ -273,8 +267,8 @@ export class FileInstance {
   }
   /** Read integer vector2 from File. */
   public ReadIntVector2(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.ReadIntVector2(),
         'File:ReadIntVector2 .emmylua/File.d.lua:139 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -283,8 +277,8 @@ export class FileInstance {
   }
   /** Read integer vector3 from File. */
   public ReadIntVector3(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.ReadIntVector3(),
         'File:ReadIntVector3 .emmylua/File.d.lua:142 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -293,8 +287,8 @@ export class FileInstance {
   }
   /** Read rect from File. */
   public ReadRect(): Rect {
-    return RectInstance.wrap(
-      checkSdkReturn(this.native.ReadRect(), 'File:ReadRect .emmylua/File.d.lua:145 #1', {
+    return Rect.wrap(
+      SdkReturn.check(this.native.ReadRect(), 'File:ReadRect .emmylua/File.d.lua:145 #1', {
         kind: 'Rect',
         classes: ['Rect'],
       }),
@@ -302,8 +296,8 @@ export class FileInstance {
   }
   /** Read vector2 from File. */
   public ReadVector2(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(this.native.ReadVector2(), 'File:ReadVector2 .emmylua/File.d.lua:148 #1', {
+    return Vector2.wrap(
+      SdkReturn.check(this.native.ReadVector2(), 'File:ReadVector2 .emmylua/File.d.lua:148 #1', {
         kind: 'Vector2',
         classes: ['Vector2'],
       }),
@@ -311,8 +305,8 @@ export class FileInstance {
   }
   /** Read vector3 from File. */
   public ReadVector3(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(this.native.ReadVector3(), 'File:ReadVector3 .emmylua/File.d.lua:151 #1', {
+    return Vector3.wrap(
+      SdkReturn.check(this.native.ReadVector3(), 'File:ReadVector3 .emmylua/File.d.lua:151 #1', {
         kind: 'Vector3',
         classes: ['Vector3'],
       }),
@@ -320,8 +314,8 @@ export class FileInstance {
   }
   /** Read packed vector3 from File. */
   public ReadPackedVector3(maxAbsCoord: number): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.ReadPackedVector3(maxAbsCoord),
         'File:ReadPackedVector3 .emmylua/File.d.lua:155 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -330,8 +324,8 @@ export class FileInstance {
   }
   /** Read vector4 from File. */
   public ReadVector4(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(this.native.ReadVector4(), 'File:ReadVector4 .emmylua/File.d.lua:158 #1', {
+    return Vector4.wrap(
+      SdkReturn.check(this.native.ReadVector4(), 'File:ReadVector4 .emmylua/File.d.lua:158 #1', {
         kind: 'Vector4',
         classes: ['Vector4'],
       }),
@@ -339,8 +333,8 @@ export class FileInstance {
   }
   /** Read quaternion from File. */
   public ReadQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.ReadQuaternion(),
         'File:ReadQuaternion .emmylua/File.d.lua:161 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -349,8 +343,8 @@ export class FileInstance {
   }
   /** Read packed quaternion from File. */
   public ReadPackedQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.ReadPackedQuaternion(),
         'File:ReadPackedQuaternion .emmylua/File.d.lua:164 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -359,8 +353,8 @@ export class FileInstance {
   }
   /** Read matrix3 from File. */
   public ReadMatrix3(): Matrix3 {
-    return Matrix3Instance.wrap(
-      checkSdkReturn(this.native.ReadMatrix3(), 'File:ReadMatrix3 .emmylua/File.d.lua:167 #1', {
+    return Matrix3.wrap(
+      SdkReturn.check(this.native.ReadMatrix3(), 'File:ReadMatrix3 .emmylua/File.d.lua:167 #1', {
         kind: 'Matrix3',
         classes: ['Matrix3'],
       }),
@@ -368,17 +362,21 @@ export class FileInstance {
   }
   /** Read matrix3x4 from File. */
   public ReadMatrix3x4(): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(this.native.ReadMatrix3x4(), 'File:ReadMatrix3x4 .emmylua/File.d.lua:170 #1', {
-        kind: 'Matrix3x4',
-        classes: ['Matrix3x4'],
-      }),
+    return Matrix3x4.wrap(
+      SdkReturn.check(
+        this.native.ReadMatrix3x4(),
+        'File:ReadMatrix3x4 .emmylua/File.d.lua:170 #1',
+        {
+          kind: 'Matrix3x4',
+          classes: ['Matrix3x4'],
+        },
+      ),
     )
   }
   /** Read matrix4 from File. */
   public ReadMatrix4(): Matrix4 {
-    return Matrix4Instance.wrap(
-      checkSdkReturn(this.native.ReadMatrix4(), 'File:ReadMatrix4 .emmylua/File.d.lua:173 #1', {
+    return Matrix4.wrap(
+      SdkReturn.check(this.native.ReadMatrix4(), 'File:ReadMatrix4 .emmylua/File.d.lua:173 #1', {
         kind: 'Matrix4',
         classes: ['Matrix4'],
       }),
@@ -386,8 +384,8 @@ export class FileInstance {
   }
   /** Read color from File. */
   public ReadColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(this.native.ReadColor(), 'File:ReadColor .emmylua/File.d.lua:176 #1', {
+    return Color.wrap(
+      SdkReturn.check(this.native.ReadColor(), 'File:ReadColor .emmylua/File.d.lua:176 #1', {
         kind: 'Color',
         classes: ['Color'],
       }),
@@ -395,8 +393,8 @@ export class FileInstance {
   }
   /** Read bounding box from File. */
   public ReadBoundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(
-      checkSdkReturn(
+    return BoundingBox.wrap(
+      SdkReturn.check(
         this.native.ReadBoundingBox(),
         'File:ReadBoundingBox .emmylua/File.d.lua:179 #1',
         { kind: 'BoundingBox', classes: ['BoundingBox'] },
@@ -405,20 +403,20 @@ export class FileInstance {
   }
   /** Read string from File. */
   public ReadString(): string {
-    return checkSdkReturn(this.native.ReadString(), 'File:ReadString .emmylua/File.d.lua:182 #1', {
+    return SdkReturn.check(this.native.ReadString(), 'File:ReadString .emmylua/File.d.lua:182 #1', {
       kind: 'string',
     })
   }
   /** Read file ID from File. */
   public ReadFileID(): string {
-    return checkSdkReturn(this.native.ReadFileID(), 'File:ReadFileID .emmylua/File.d.lua:185 #1', {
+    return SdkReturn.check(this.native.ReadFileID(), 'File:ReadFileID .emmylua/File.d.lua:185 #1', {
       kind: 'string',
     })
   }
   /** Read buffer from File. */
   public ReadBuffer(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(this.native.ReadBuffer(), 'File:ReadBuffer .emmylua/File.d.lua:191 #1', {
+    return VectorBuffer.wrap(
+      SdkReturn.check(this.native.ReadBuffer(), 'File:ReadBuffer .emmylua/File.d.lua:191 #1', {
         kind: 'VectorBuffer',
         classes: ['VectorBuffer'],
       }),
@@ -426,25 +424,25 @@ export class FileInstance {
   }
   /** Read VLE from File. */
   public ReadVLE(): number {
-    return checkSdkReturn(this.native.ReadVLE(), 'File:ReadVLE .emmylua/File.d.lua:213 #1', {
+    return SdkReturn.check(this.native.ReadVLE(), 'File:ReadVLE .emmylua/File.d.lua:213 #1', {
       kind: 'integer',
     })
   }
   /** Read net ID from File. */
   public ReadNetID(): number {
-    return checkSdkReturn(this.native.ReadNetID(), 'File:ReadNetID .emmylua/File.d.lua:216 #1', {
+    return SdkReturn.check(this.native.ReadNetID(), 'File:ReadNetID .emmylua/File.d.lua:216 #1', {
       kind: 'integer',
     })
   }
   /** Read line from File. */
   public ReadLine(): string {
-    return checkSdkReturn(this.native.ReadLine(), 'File:ReadLine .emmylua/File.d.lua:219 #1', {
+    return SdkReturn.check(this.native.ReadLine(), 'File:ReadLine .emmylua/File.d.lua:219 #1', {
       kind: 'string',
     })
   }
   /** 将给定缓冲区的内容写入输出流。 */
   public Write(buffer: VectorBuffer): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Write(buffer.native),
       'File:Write .emmylua/File.d.lua:223 #1',
       { kind: 'integer' },
@@ -452,13 +450,17 @@ export class FileInstance {
   }
   /** Write int to File. */
   public WriteInt(value: number): boolean {
-    return checkSdkReturn(this.native.WriteInt(value), 'File:WriteInt .emmylua/File.d.lua:227 #1', {
-      kind: 'boolean',
-    })
+    return SdkReturn.check(
+      this.native.WriteInt(value),
+      'File:WriteInt .emmylua/File.d.lua:227 #1',
+      {
+        kind: 'boolean',
+      },
+    )
   }
   /** Write int64 to File. */
   public WriteInt64(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteInt64(value),
       'File:WriteInt64 .emmylua/File.d.lua:231 #1',
       { kind: 'boolean' },
@@ -466,7 +468,7 @@ export class FileInstance {
   }
   /** Write short to File. */
   public WriteShort(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteShort(value),
       'File:WriteShort .emmylua/File.d.lua:235 #1',
       { kind: 'boolean' },
@@ -474,7 +476,7 @@ export class FileInstance {
   }
   /** Write byte to File. */
   public WriteByte(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteByte(value),
       'File:WriteByte .emmylua/File.d.lua:239 #1',
       { kind: 'boolean' },
@@ -482,7 +484,7 @@ export class FileInstance {
   }
   /** Write U int to File. */
   public WriteUInt(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUInt(value),
       'File:WriteUInt .emmylua/File.d.lua:243 #1',
       { kind: 'boolean' },
@@ -490,7 +492,7 @@ export class FileInstance {
   }
   /** Write U int64 to File. */
   public WriteUInt64(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUInt64(value),
       'File:WriteUInt64 .emmylua/File.d.lua:247 #1',
       { kind: 'boolean' },
@@ -501,7 +503,7 @@ export class FileInstance {
    * @param value - unsigned short
    */
   public WriteUShort(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUShort(value),
       'File:WriteUShort .emmylua/File.d.lua:251 #1',
       { kind: 'boolean' },
@@ -512,7 +514,7 @@ export class FileInstance {
    * @param value - unsigned char
    */
   public WriteUByte(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUByte(value),
       'File:WriteUByte .emmylua/File.d.lua:255 #1',
       { kind: 'boolean' },
@@ -520,7 +522,7 @@ export class FileInstance {
   }
   /** Write bool to File. */
   public WriteBool(value: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBool(value),
       'File:WriteBool .emmylua/File.d.lua:259 #1',
       { kind: 'boolean' },
@@ -528,7 +530,7 @@ export class FileInstance {
   }
   /** Write float to File. */
   public WriteFloat(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteFloat(value),
       'File:WriteFloat .emmylua/File.d.lua:263 #1',
       { kind: 'boolean' },
@@ -536,7 +538,7 @@ export class FileInstance {
   }
   /** Write double to File. */
   public WriteDouble(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteDouble(value),
       'File:WriteDouble .emmylua/File.d.lua:267 #1',
       { kind: 'boolean' },
@@ -544,7 +546,7 @@ export class FileInstance {
   }
   /** Write integer rect to File. */
   public WriteIntRect(value: IntRect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntRect(value.native),
       'File:WriteIntRect .emmylua/File.d.lua:271 #1',
       { kind: 'boolean' },
@@ -552,7 +554,7 @@ export class FileInstance {
   }
   /** Write integer vector2 to File. */
   public WriteIntVector2(value: IntVector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntVector2(value.native),
       'File:WriteIntVector2 .emmylua/File.d.lua:275 #1',
       { kind: 'boolean' },
@@ -560,7 +562,7 @@ export class FileInstance {
   }
   /** Write integer vector3 to File. */
   public WriteIntVector3(value: IntVector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntVector3(value.native),
       'File:WriteIntVector3 .emmylua/File.d.lua:279 #1',
       { kind: 'boolean' },
@@ -568,7 +570,7 @@ export class FileInstance {
   }
   /** Write rect to File. */
   public WriteRect(value: Rect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteRect(value.native),
       'File:WriteRect .emmylua/File.d.lua:283 #1',
       { kind: 'boolean' },
@@ -576,7 +578,7 @@ export class FileInstance {
   }
   /** Write vector2 to File. */
   public WriteVector2(value: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector2(value.native),
       'File:WriteVector2 .emmylua/File.d.lua:287 #1',
       { kind: 'boolean' },
@@ -584,7 +586,7 @@ export class FileInstance {
   }
   /** Write vector3 to File. */
   public WriteVector3(value: Vector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector3(value.native),
       'File:WriteVector3 .emmylua/File.d.lua:291 #1',
       { kind: 'boolean' },
@@ -592,7 +594,7 @@ export class FileInstance {
   }
   /** Write packed vector3 to File. */
   public WritePackedVector3(value: Vector3, maxAbsCoord: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WritePackedVector3(value.native, maxAbsCoord),
       'File:WritePackedVector3 .emmylua/File.d.lua:296 #1',
       { kind: 'boolean' },
@@ -600,7 +602,7 @@ export class FileInstance {
   }
   /** Write vector4 to File. */
   public WriteVector4(value: Vector4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector4(value.native),
       'File:WriteVector4 .emmylua/File.d.lua:300 #1',
       { kind: 'boolean' },
@@ -608,7 +610,7 @@ export class FileInstance {
   }
   /** Write quaternion to File. */
   public WriteQuaternion(value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteQuaternion(value.native),
       'File:WriteQuaternion .emmylua/File.d.lua:304 #1',
       { kind: 'boolean' },
@@ -616,7 +618,7 @@ export class FileInstance {
   }
   /** Write packed quaternion to File. */
   public WritePackedQuaternion(value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WritePackedQuaternion(value.native),
       'File:WritePackedQuaternion .emmylua/File.d.lua:308 #1',
       { kind: 'boolean' },
@@ -624,7 +626,7 @@ export class FileInstance {
   }
   /** Write matrix3 to File. */
   public WriteMatrix3(value: Matrix3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix3(value.native),
       'File:WriteMatrix3 .emmylua/File.d.lua:312 #1',
       { kind: 'boolean' },
@@ -632,7 +634,7 @@ export class FileInstance {
   }
   /** Write matrix3x4 to File. */
   public WriteMatrix3x4(value: Matrix3x4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix3x4(value.native),
       'File:WriteMatrix3x4 .emmylua/File.d.lua:316 #1',
       { kind: 'boolean' },
@@ -640,7 +642,7 @@ export class FileInstance {
   }
   /** Write matrix4 to File. */
   public WriteMatrix4(value: Matrix4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix4(value.native),
       'File:WriteMatrix4 .emmylua/File.d.lua:320 #1',
       { kind: 'boolean' },
@@ -648,7 +650,7 @@ export class FileInstance {
   }
   /** Write color to File. */
   public WriteColor(value: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteColor(value.native),
       'File:WriteColor .emmylua/File.d.lua:324 #1',
       { kind: 'boolean' },
@@ -656,7 +658,7 @@ export class FileInstance {
   }
   /** Write bounding box to File. */
   public WriteBoundingBox(value: BoundingBox): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBoundingBox(value.native),
       'File:WriteBoundingBox .emmylua/File.d.lua:328 #1',
       { kind: 'boolean' },
@@ -664,7 +666,7 @@ export class FileInstance {
   }
   /** Write string to File. */
   public WriteString(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteString(value),
       'File:WriteString .emmylua/File.d.lua:332 #1',
       { kind: 'boolean' },
@@ -672,7 +674,7 @@ export class FileInstance {
   }
   /** Write file ID to File. */
   public WriteFileID(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteFileID(value),
       'File:WriteFileID .emmylua/File.d.lua:336 #1',
       { kind: 'boolean' },
@@ -680,7 +682,7 @@ export class FileInstance {
   }
   /** Write buffer to File. */
   public WriteBuffer(buffer: VectorBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBuffer(buffer.native),
       'File:WriteBuffer .emmylua/File.d.lua:344 #1',
       { kind: 'boolean' },
@@ -688,13 +690,17 @@ export class FileInstance {
   }
   /** Write VLE to File. */
   public WriteVLE(value: number): boolean {
-    return checkSdkReturn(this.native.WriteVLE(value), 'File:WriteVLE .emmylua/File.d.lua:372 #1', {
-      kind: 'boolean',
-    })
+    return SdkReturn.check(
+      this.native.WriteVLE(value),
+      'File:WriteVLE .emmylua/File.d.lua:372 #1',
+      {
+        kind: 'boolean',
+      },
+    )
   }
   /** Write net ID to File. */
   public WriteNetID(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteNetID(value),
       'File:WriteNetID .emmylua/File.d.lua:376 #1',
       { kind: 'boolean' },
@@ -702,7 +708,7 @@ export class FileInstance {
   }
   /** Write line to File. */
   public WriteLine(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteLine(value),
       'File:WriteLine .emmylua/File.d.lua:380 #1',
       { kind: 'boolean' },
@@ -710,8 +716,8 @@ export class FileInstance {
   }
   /** Read resource ref from File. */
   public ReadResourceRef(): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(
+    return ResourceRef.wrap(
+      SdkReturn.check(
         this.native.ReadResourceRef(),
         'File:ReadResourceRef .emmylua/File.d.lua:194 #1',
         { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -720,8 +726,8 @@ export class FileInstance {
   }
   /** Read resource ref list from File. */
   public ReadResourceRefList(): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         this.native.ReadResourceRefList(),
         'File:ReadResourceRefList .emmylua/File.d.lua:197 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
@@ -730,8 +736,8 @@ export class FileInstance {
   }
   /** Read variant map from File. */
   public ReadVariantMap(): VariantMap {
-    return VariantMapInstance.wrap(
-      checkSdkReturn(
+    return VariantMap.wrap(
+      SdkReturn.check(
         this.native.ReadVariantMap(),
         'File:ReadVariantMap .emmylua/File.d.lua:210 #1',
         { kind: 'VariantMap', classes: ['VariantMap'] },
@@ -740,7 +746,7 @@ export class FileInstance {
   }
   /** Write resource ref to File. */
   public WriteResourceRef(value: ResourceRef): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteResourceRef(value.native),
       'File:WriteResourceRef .emmylua/File.d.lua:348 #1',
       { kind: 'boolean' },
@@ -748,7 +754,7 @@ export class FileInstance {
   }
   /** Write resource ref list to File. */
   public WriteResourceRefList(value: ResourceRefList): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteResourceRefList(value.native),
       'File:WriteResourceRefList .emmylua/File.d.lua:352 #1',
       { kind: 'boolean' },
@@ -756,21 +762,21 @@ export class FileInstance {
   }
   /** Write variant map to File. */
   public WriteVariantMap(value: VariantMap): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariantMap(value.native),
       'File:WriteVariantMap .emmylua/File.d.lua:368 #1',
       { kind: 'boolean' },
     )
   }
   /** 用 packageValue、fileName 创建 File。 */
-  public static new(packageValue: PackageFile, fileName: string): File
+  public static construct(packageValue: PackageFile, fileName: string): File
   /** 创建使用默认参数的 File。 */
-  public static new(): File
-  public static new(...args: [packageValue: PackageFile, fileName: string] | []): File {
+  public static construct(): File
+  public static construct(...args: [packageValue: PackageFile, fileName: string] | []): File {
     switch (args.length) {
       case 0: {
-        return FileInstance.wrap(
-          checkSdkReturn(Raw.File.new(), 'File.new .emmylua/File.d.lua:33 #1', {
+        return File.wrap(
+          SdkReturn.check(Raw.File.new(), 'File.new .emmylua/File.d.lua:33 #1', {
             kind: 'File',
             classes: ['File'],
           }),
@@ -778,8 +784,8 @@ export class FileInstance {
       }
       case 2: {
         const [v0, v1] = args
-        return FileInstance.wrap(
-          checkSdkReturn(Raw.File.new(v0.native, v1), 'File.new .emmylua/File.d.lua:31 #1', {
+        return File.wrap(
+          SdkReturn.check(Raw.File.new(v0.native, v1), 'File.new .emmylua/File.d.lua:31 #1', {
             kind: 'File',
             classes: ['File'],
           }),
@@ -789,8 +795,8 @@ export class FileInstance {
   }
   /** Read variant from File. */
   public ReadVariant(): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(this.native.ReadVariant(), 'File:ReadVariant .emmylua/File.d.lua:200 #1', {
+    return Variant.wrap(
+      SdkReturn.check(this.native.ReadVariant(), 'File:ReadVariant .emmylua/File.d.lua:200 #1', {
         kind: 'Variant',
         classes: ['Variant'],
       }),
@@ -798,7 +804,7 @@ export class FileInstance {
   }
   /** Open File by package file. */
   public OpenByPackageFile(packageValue: PackageFile, fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Open(packageValue.native, fileName),
       'File:Open .emmylua/File.d.lua:43 #1',
       { kind: 'boolean' },
@@ -807,7 +813,7 @@ export class FileInstance {
 
   /** Read string hash from File. */
   public ReadStringHash(): StringHash {
-    const hash = checkSdkReturn(
+    const hash = SdkReturn.check(
       this.native.ReadStringHash(),
       'File:ReadStringHash .emmylua/File.d.lua:188 #1',
       {
@@ -815,13 +821,13 @@ export class FileInstance {
         alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
       },
     )
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 
   /** Read variant by type from File. */
   public ReadVariantByType(typeValue: number): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.ReadVariant(typeValue),
         'File:ReadVariant .emmylua/File.d.lua:204 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -831,7 +837,7 @@ export class FileInstance {
 
   /** Write string hash to File. */
   public WriteStringHash(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteStringHash(value),
       'File:WriteStringHash .emmylua/File.d.lua:340 #1',
       { kind: 'boolean' },
@@ -840,7 +846,7 @@ export class FileInstance {
 
   /** Write variant to File. */
   public WriteVariant(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariant(value.native),
       'File:WriteVariant .emmylua/File.d.lua:356 #1',
       { kind: 'boolean' },
@@ -849,7 +855,7 @@ export class FileInstance {
 
   /** Write variant data to File. */
   public WriteVariantData(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariantData(value.native),
       'File:WriteVariantData .emmylua/File.d.lua:360 #1',
       { kind: 'boolean' },
@@ -857,17 +863,17 @@ export class FileInstance {
   }
 
   /** Read variant vector from File. */
-  public ReadVariantVector(): ReadonlyArray<VariantInstance> {
-    return checkSdkReturn(
+  public ReadVariantVector(): ReadonlyArray<Variant> {
+    return SdkReturn.check(
       this.native.ReadVariantVector(),
       'File:ReadVariantVector .emmylua/File.d.lua:207 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((value) => VariantInstance.wrap(value))
+    ).map((value) => Variant.wrap(value))
   }
 
   /** Write variant vector to File. */
-  public WriteVariantVector(value: ReadonlyArray<VariantInstance>): boolean {
-    return checkSdkReturn(
+  public WriteVariantVector(value: ReadonlyArray<Variant>): boolean {
+    return SdkReturn.check(
       this.native.WriteVariantVector(value.map((value) => value.native)),
       'File:WriteVariantVector .emmylua/File.d.lua:364 #1',
       { kind: 'boolean' },
@@ -875,24 +881,49 @@ export class FileInstance {
   }
   /** 按指定模式打开文件或数据源。 */
   public static open(fileName: string, ...options: [mode?: number]): File {
-    return FileInstance.wrap(
-      checkSdkReturn(Raw.File.new(fileName, ...options), 'File.new .emmylua/File.d.lua:29 #1', {
+    return File.wrap(
+      SdkReturn.check(Raw.File.new(fileName, ...options), 'File.new .emmylua/File.d.lua:29 #1', {
         kind: 'File',
         classes: ['File'],
       }),
     )
   }
-}
-/** 读写文件并管理当前字节位置。 */
-export type File = FileInstance
-/** 用 fileName、mode 创建 File。 */
-export function File(fileName: string, ...options: [mode?: number]): File {
-  return FileInstance.wrap(
-    checkSdkReturn(Raw.File(fileName, ...options), 'File .emmylua/File.d.lua:16 #1', {
-      kind: 'File',
-      classes: ['File'],
-    }),
-  )
+
+  /** 用 fileName、mode 创建 File。 */
+  public static create(fileName: string, ...options: [mode?: number]): File {
+    return File.wrap(
+      SdkReturn.check(Raw.File(fileName, ...options), 'File .emmylua/File.d.lua:16 #1', {
+        kind: 'File',
+        classes: ['File'],
+      }),
+    )
+  }
+  /**
+   * Open package file.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static openPackage(container: PackageFile, fileName: string): File {
+    return File.wrap(
+      SdkReturn.check(Raw.File(container.native, fileName), 'File .emmylua/File.d.lua:17 #1', {
+        kind: 'File',
+        classes: ['File'],
+      }),
+    )
+  }
+  /**
+   * Empty file.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static empty(): File {
+    return File.wrap(
+      SdkReturn.check(Raw.File(), 'File .emmylua/File.d.lua:18 #1', {
+        kind: 'File',
+        classes: ['File'],
+      }),
+    )
+  }
 }
 
 /**
@@ -920,15 +951,15 @@ export interface ResInfo {
  * @need implementation: impl-sdk-return-contract
  */
 
-export class ResourceCacheInstance {
+export class ResourceCache {
   /** @internal */
   public readonly native: Raw.ResourceCache
   private constructor(value: Raw.ResourceCache) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ResourceCache): ResourceCacheInstance {
-    return new ResourceCacheInstance(value)
+  public static wrap(value: Raw.ResourceCache): ResourceCache {
+    return new ResourceCache(value)
   }
   /** The ResourceCache total memory use. */
   public get totalMemoryUse(): number {
@@ -988,128 +1019,128 @@ export class ResourceCacheInstance {
   ) {
     switch (type) {
       case 'Animation':
-        return AnimationInstance.wrap(
-          checkSdkReturn(
+        return Animation.wrap(
+          SdkReturn.check(
             this.native.GetResource('Animation', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Animation', classes: ['Animation'] },
           ),
         )
       case 'AnimationSet2D':
-        return AnimationSet2DInstance.wrap(
-          checkSdkReturn(
+        return AnimationSet2D.wrap(
+          SdkReturn.check(
             this.native.GetResource('AnimationSet2D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'AnimationSet2D', classes: ['AnimationSet2D'] },
           ),
         )
       case 'BlendSpaceResource':
-        return BlendSpaceResourceInstance.wrap(
-          checkSdkReturn(
+        return BlendSpaceResource.wrap(
+          SdkReturn.check(
             this.native.GetResource('BlendSpaceResource', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'BlendSpaceResource', classes: ['BlendSpaceResource'] },
           ),
         )
       case 'CPUTexture':
-        return CPUTextureInstance.wrap(
-          checkSdkReturn(
+        return CPUTexture.wrap(
+          SdkReturn.check(
             this.native.GetResource('CPUTexture', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'CPUTexture', classes: ['CPUTexture'] },
           ),
         )
       case 'CascadeParticleSystem':
-        return CascadeParticleSystemResource.wrap(
-          checkSdkReturn(
+        return CascadeParticleSystem.wrap(
+          SdkReturn.check(
             this.native.GetResource('CascadeParticleSystem', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'CascadeParticleSystem', classes: ['CascadeParticleSystem'] },
           ),
         )
       case 'ColorLUT':
-        return ColorLUTInstance.wrap(
-          checkSdkReturn(
+        return ColorLUT.wrap(
+          SdkReturn.check(
             this.native.GetResource('ColorLUT', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'ColorLUT', classes: ['ColorLUT'] },
           ),
         )
       case 'Font':
-        return FontInstance.wrap(
-          checkSdkReturn(
+        return Font.wrap(
+          SdkReturn.check(
             this.native.GetResource('Font', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Font', classes: ['Font'] },
           ),
         )
       case 'Image':
-        return ImageInstance.wrap(
-          checkSdkReturn(
+        return Image.wrap(
+          SdkReturn.check(
             this.native.GetResource('Image', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Image', classes: ['Image'] },
           ),
         )
       case 'JSONFile':
-        return JSONFileInstance.wrap(
-          checkSdkReturn(
+        return JSONFile.wrap(
+          SdkReturn.check(
             this.native.GetResource('JSONFile', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'JSONFile', classes: ['JSONFile'] },
           ),
         )
       case 'Material':
-        return MaterialInstance.wrap(
-          checkSdkReturn(
+        return Material.wrap(
+          SdkReturn.check(
             this.native.GetResource('Material', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Material', classes: ['Material'] },
           ),
         )
       case 'Model':
-        return ModelInstance.wrap(
-          checkSdkReturn(
+        return Model.wrap(
+          SdkReturn.check(
             this.native.GetResource('Model', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Model', classes: ['Model'] },
           ),
         )
       case 'ObjectAnimation':
-        return ObjectAnimationInstance.wrap(
-          checkSdkReturn(
+        return ObjectAnimation.wrap(
+          SdkReturn.check(
             this.native.GetResource('ObjectAnimation', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'ObjectAnimation', classes: ['ObjectAnimation'] },
           ),
         )
       case 'ParticleEffect':
-        return ParticleEffectInstance.wrap(
-          checkSdkReturn(
+        return ParticleEffect.wrap(
+          SdkReturn.check(
             this.native.GetResource('ParticleEffect', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'ParticleEffect', classes: ['ParticleEffect'] },
           ),
         )
       case 'ParticleEffect2D':
-        return ParticleEffect2DInstance.wrap(
-          checkSdkReturn(
+        return ParticleEffect2D.wrap(
+          SdkReturn.check(
             this.native.GetResource('ParticleEffect2D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'ParticleEffect2D', classes: ['ParticleEffect2D'] },
           ),
         )
       case 'PrefabResource':
-        return PrefabResourceInstance.wrap(
-          checkSdkReturn(
+        return PrefabResource.wrap(
+          SdkReturn.check(
             this.native.GetResource('PrefabResource', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'PrefabResource', classes: ['PrefabResource'] },
           ),
         )
       case 'Resource':
-        return ResourceInstance.wrap(
-          checkSdkReturn(
+        return Resource.wrap(
+          SdkReturn.check(
             this.native.GetResource('Resource', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             {
@@ -1154,8 +1185,8 @@ export class ResourceCacheInstance {
           ),
         )
       case 'ResourceWithMetadata':
-        return ResourceWithMetadataInstance.wrap(
-          checkSdkReturn(
+        return ResourceWithMetadata.wrap(
+          SdkReturn.check(
             this.native.GetResource('ResourceWithMetadata', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             {
@@ -1176,56 +1207,56 @@ export class ResourceCacheInstance {
           ),
         )
       case 'Sound':
-        return SoundInstance.wrap(
-          checkSdkReturn(
+        return Sound.wrap(
+          SdkReturn.check(
             this.native.GetResource('Sound', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Sound', classes: ['Sound'] },
           ),
         )
       case 'Sprite2D':
-        return Sprite2DInstance.wrap(
-          checkSdkReturn(
+        return Sprite2D.wrap(
+          SdkReturn.check(
             this.native.GetResource('Sprite2D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Sprite2D', classes: ['Sprite2D'] },
           ),
         )
       case 'SpriteSheet2D':
-        return SpriteSheet2DInstance.wrap(
-          checkSdkReturn(
+        return SpriteSheet2D.wrap(
+          SdkReturn.check(
             this.native.GetResource('SpriteSheet2D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'SpriteSheet2D', classes: ['SpriteSheet2D'] },
           ),
         )
       case 'SurfaceShader':
-        return SurfaceShaderInstance.wrap(
-          checkSdkReturn(
+        return SurfaceShader.wrap(
+          SdkReturn.check(
             this.native.GetResource('SurfaceShader', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'SurfaceShader', classes: ['SurfaceShader'] },
           ),
         )
       case 'SvgResource':
-        return SvgResourceInstance.wrap(
-          checkSdkReturn(
+        return SvgResource.wrap(
+          SdkReturn.check(
             this.native.GetResource('SvgResource', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'SvgResource', classes: ['SvgResource'] },
           ),
         )
       case 'Technique':
-        return TechniqueInstance.wrap(
-          checkSdkReturn(
+        return Technique.wrap(
+          SdkReturn.check(
             this.native.GetResource('Technique', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Technique', classes: ['Technique'] },
           ),
         )
       case 'Texture':
-        return TextureInstance.wrap(
-          checkSdkReturn(
+        return Texture.wrap(
+          SdkReturn.check(
             this.native.GetResource('Texture', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             {
@@ -1242,72 +1273,72 @@ export class ResourceCacheInstance {
           ),
         )
       case 'Texture2D':
-        return Texture2DInstance.wrap(
-          checkSdkReturn(
+        return Texture2D.wrap(
+          SdkReturn.check(
             this.native.GetResource('Texture2D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
           ),
         )
       case 'Texture2DArray':
-        return Texture2DArrayInstance.wrap(
-          checkSdkReturn(
+        return Texture2DArray.wrap(
+          SdkReturn.check(
             this.native.GetResource('Texture2DArray', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Texture2DArray', classes: ['Texture2DArray'] },
           ),
         )
       case 'Texture3D':
-        return Texture3DInstance.wrap(
-          checkSdkReturn(
+        return Texture3D.wrap(
+          SdkReturn.check(
             this.native.GetResource('Texture3D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'Texture3D', classes: ['Texture3D'] },
           ),
         )
       case 'TextureCube':
-        return TextureCubeInstance.wrap(
-          checkSdkReturn(
+        return TextureCube.wrap(
+          SdkReturn.check(
             this.native.GetResource('TextureCube', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'TextureCube', classes: ['TextureCube'] },
           ),
         )
       case 'TmxFile2D':
-        return TmxFile2DInstance.wrap(
-          checkSdkReturn(
+        return TmxFile2D.wrap(
+          SdkReturn.check(
             this.native.GetResource('TmxFile2D', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'TmxFile2D', classes: ['TmxFile2D'] },
           ),
         )
       case 'ValueAnimation':
-        return ValueAnimationInstance.wrap(
-          checkSdkReturn(
+        return ValueAnimation.wrap(
+          SdkReturn.check(
             this.native.GetResource('ValueAnimation', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'ValueAnimation', classes: ['ValueAnimation'] },
           ),
         )
       case 'VideoTexture':
-        return VideoTextureInstance.wrap(
-          checkSdkReturn(
+        return VideoTexture.wrap(
+          SdkReturn.check(
             this.native.GetResource('VideoTexture', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'VideoTexture', classes: ['VideoTexture'] },
           ),
         )
       case 'VoxelModel':
-        return VoxelModelInstance.wrap(
-          checkSdkReturn(
+        return VoxelModel.wrap(
+          SdkReturn.check(
             this.native.GetResource('VoxelModel', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'VoxelModel', classes: ['VoxelModel'] },
           ),
         )
       case 'XMLFile':
-        return XMLFileInstance.wrap(
-          checkSdkReturn(
+        return XMLFile.wrap(
+          SdkReturn.check(
             this.native.GetResource('XMLFile', name, ...options),
             'ResourceCache:GetResource .emmylua/ResourceCache.d.lua:13 #1',
             { kind: 'XMLFile', classes: ['XMLFile'] },
@@ -1323,7 +1354,7 @@ export class ResourceCacheInstance {
    */
   public GetResInfo(uri: string): Option<ResInfo> {
     return Option.fromUndefined(
-      checkSdkReturn(
+      SdkReturn.check(
         this.native.GetResInfo(uri),
         'ResourceCache:GetResInfo .emmylua/ResourceCache.extensions.d.lua:32 #1',
         {
@@ -1366,7 +1397,7 @@ export class ResourceCacheInstance {
     callback: (this: void, resource: Option<Resource>) => void,
   ): void {
     this.native.GetResourceAsync(typeName, uri, (resource) => {
-      callback(Option.fromUndefined(resource).map((v) => ResourceInstance.wrap(v)))
+      callback(Option.fromUndefined(resource).map((v) => Resource.wrap(v)))
     })
   }
   /** Return ResourceCache res refs for uris. */
@@ -1374,7 +1405,7 @@ export class ResourceCacheInstance {
     uris: ReadonlyArray<string>,
     ...options: [includeSelf?: boolean]
   ): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResRefs(uris, ...options),
       'ResourceCache:GetResRefs .emmylua/ResourceCache.extensions.d.lua:27 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -1410,7 +1441,7 @@ export class ResourceCacheInstance {
       ) => void,
     ]
   ): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.DownloadResources(uris, ...options),
       'ResourceCache:DownloadResources .emmylua/ResourceCache.extensions.d.lua:63 #1',
       { kind: 'integer' },
@@ -1434,7 +1465,7 @@ export class ResourceCacheInstance {
     ) => void,
     ...options: [onComplete?: (this: void, completedBytes: number) => void]
   ): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ObserveDownloads(onProgress, ...options),
       'ResourceCache:ObserveDownloads .emmylua/ResourceCache.extensions.d.lua:101 #1',
       { kind: 'integer' },
@@ -1442,7 +1473,7 @@ export class ResourceCacheInstance {
   }
   /** Add ResourceCache resource dir. */
   public AddResourceDir(pathName: string, ...options: [append?: boolean]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AddResourceDir(pathName, ...options),
       'ResourceCache:AddResourceDir .emmylua/ResourceCache.d.lua:18 #1',
       { kind: 'boolean' },
@@ -1451,13 +1482,17 @@ export class ResourceCacheInstance {
   /** Release ResourceCache all resources. */
   public ReleaseAllResources(...options: [force?: boolean]): void {
     const [result] = this.native.ReleaseAllResources(...options)
-    checkSdkReturn(result, 'ResourceCache:ReleaseAllResources .emmylua/ResourceCache.d.lua:22 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ResourceCache:ReleaseAllResources .emmylua/ResourceCache.d.lua:22 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Reload ResourceCache resource. */
   public ReloadResource(resource: Resource): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReloadResource(resource.native),
       'ResourceCache:ReloadResource .emmylua/ResourceCache.d.lua:26 #1',
       { kind: 'boolean' },
@@ -1466,7 +1501,7 @@ export class ResourceCacheInstance {
   /** Reload ResourceCache resource with dependencies. */
   public ReloadResourceWithDependencies(fileName: string): void {
     const [result] = this.native.ReloadResourceWithDependencies(fileName)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ResourceCache:ReloadResourceWithDependencies .emmylua/ResourceCache.d.lua:30 #1',
       { kind: 'nil' },
@@ -1475,14 +1510,14 @@ export class ResourceCacheInstance {
   /** Set ResourceCache memory budget. */
   public SetMemoryBudget(typeValue: string, budget: number): void {
     const [result] = this.native.SetMemoryBudget(typeValue, budget)
-    checkSdkReturn(result, 'ResourceCache:SetMemoryBudget .emmylua/ResourceCache.d.lua:40 #1', {
+    SdkReturn.check(result, 'ResourceCache:SetMemoryBudget .emmylua/ResourceCache.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   /** Set ResourceCache auto reload resources. */
   public SetAutoReloadResources(enable: boolean): void {
     const [result] = this.native.SetAutoReloadResources(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ResourceCache:SetAutoReloadResources .emmylua/ResourceCache.d.lua:44 #1',
       { kind: 'nil' },
@@ -1491,7 +1526,7 @@ export class ResourceCacheInstance {
   /** Set ResourceCache return failed resources. */
   public SetReturnFailedResources(enable: boolean): void {
     const [result] = this.native.SetReturnFailedResources(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ResourceCache:SetReturnFailedResources .emmylua/ResourceCache.d.lua:48 #1',
       { kind: 'nil' },
@@ -1500,7 +1535,7 @@ export class ResourceCacheInstance {
   /** Set ResourceCache search packages first. */
   public SetSearchPackagesFirst(value: boolean): void {
     const [result] = this.native.SetSearchPackagesFirst(value)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ResourceCache:SetSearchPackagesFirst .emmylua/ResourceCache.d.lua:52 #1',
       { kind: 'nil' },
@@ -1509,7 +1544,7 @@ export class ResourceCacheInstance {
   /** Set ResourceCache finish background resources milliseconds. */
   public SetFinishBackgroundResourcesMs(ms: number): void {
     const [result] = this.native.SetFinishBackgroundResourcesMs(ms)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ResourceCache:SetFinishBackgroundResourcesMs .emmylua/ResourceCache.d.lua:56 #1',
       { kind: 'nil' },
@@ -1517,8 +1552,8 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache file. */
   public GetFile(name: string): File {
-    return FileInstance.wrap(
-      checkSdkReturn(
+    return File.wrap(
+      SdkReturn.check(
         this.native.GetFile(name),
         'ResourceCache:GetFile .emmylua/ResourceCache.d.lua:60 #1',
         { kind: 'File', classes: ['File'] },
@@ -1531,8 +1566,8 @@ export class ResourceCacheInstance {
     name: string,
     ...options: [sendEventOnFailure?: boolean]
   ): Resource {
-    return ResourceInstance.wrap(
-      checkSdkReturn(
+    return Resource.wrap(
+      SdkReturn.check(
         this.native.GetResourceAsyncEx(typeValue, name, ...options),
         'ResourceCache:GetResourceAsyncEx .emmylua/ResourceCache.d.lua:66 #1',
         {
@@ -1579,8 +1614,8 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache existing resource. */
   public GetExistingResource(typeValue: string, name: string): Resource {
-    return ResourceInstance.wrap(
-      checkSdkReturn(
+    return Resource.wrap(
+      SdkReturn.check(
         this.native.GetExistingResource(typeValue, name),
         'ResourceCache:GetExistingResource .emmylua/ResourceCache.d.lua:71 #1',
         {
@@ -1631,7 +1666,7 @@ export class ResourceCacheInstance {
     name: string,
     ...options: [sendEventOnFailure?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.BackgroundLoadResource(typeValue, name, ...options),
       'ResourceCache:BackgroundLoadResource .emmylua/ResourceCache.d.lua:77 #1',
       { kind: 'boolean' },
@@ -1639,7 +1674,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache number of background load resources. */
   public GetNumBackgroundLoadResources(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumBackgroundLoadResources(),
       'ResourceCache:GetNumBackgroundLoadResources .emmylua/ResourceCache.d.lua:80 #1',
       { kind: 'integer' },
@@ -1647,7 +1682,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache resource dirs. */
   public GetResourceDirs(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResourceDirs(),
       'ResourceCache:GetResourceDirs .emmylua/ResourceCache.d.lua:83 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -1655,7 +1690,7 @@ export class ResourceCacheInstance {
   }
   /** 检查给定名称的条目是否存在。 */
   public Exists(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Exists(name),
       'ResourceCache:Exists .emmylua/ResourceCache.d.lua:87 #1',
       { kind: 'boolean' },
@@ -1663,7 +1698,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache total memory use. */
   public GetTotalMemoryUse(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTotalMemoryUse(),
       'ResourceCache:GetTotalMemoryUse .emmylua/ResourceCache.d.lua:98 #1',
       { kind: 'integer' },
@@ -1671,7 +1706,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache resource file name. */
   public GetResourceFileName(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResourceFileName(name),
       'ResourceCache:GetResourceFileName .emmylua/ResourceCache.d.lua:102 #1',
       { kind: 'string' },
@@ -1679,7 +1714,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache auto reload resources. */
   public GetAutoReloadResources(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAutoReloadResources(),
       'ResourceCache:GetAutoReloadResources .emmylua/ResourceCache.d.lua:105 #1',
       { kind: 'boolean' },
@@ -1687,7 +1722,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache return failed resources. */
   public GetReturnFailedResources(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetReturnFailedResources(),
       'ResourceCache:GetReturnFailedResources .emmylua/ResourceCache.d.lua:108 #1',
       { kind: 'boolean' },
@@ -1695,7 +1730,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache search packages first. */
   public GetSearchPackagesFirst(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSearchPackagesFirst(),
       'ResourceCache:GetSearchPackagesFirst .emmylua/ResourceCache.d.lua:111 #1',
       { kind: 'boolean' },
@@ -1703,7 +1738,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache finish background resources milliseconds. */
   public GetFinishBackgroundResourcesMs(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFinishBackgroundResourcesMs(),
       'ResourceCache:GetFinishBackgroundResourcesMs .emmylua/ResourceCache.d.lua:114 #1',
       { kind: 'integer' },
@@ -1711,7 +1746,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache preferred resource dir. */
   public GetPreferredResourceDir(path: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPreferredResourceDir(path),
       'ResourceCache:GetPreferredResourceDir .emmylua/ResourceCache.d.lua:118 #1',
       { kind: 'string' },
@@ -1719,7 +1754,7 @@ export class ResourceCacheInstance {
   }
   /** Sanitate resource name on ResourceCache using name. */
   public SanitateResourceName(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SanitateResourceName(name),
       'ResourceCache:SanitateResourceName .emmylua/ResourceCache.d.lua:122 #1',
       { kind: 'string' },
@@ -1727,7 +1762,7 @@ export class ResourceCacheInstance {
   }
   /** Sanitate resource dir name on ResourceCache using name. */
   public SanitateResourceDirName(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SanitateResourceDirName(name),
       'ResourceCache:SanitateResourceDirName .emmylua/ResourceCache.d.lua:126 #1',
       { kind: 'string' },
@@ -1736,7 +1771,7 @@ export class ResourceCacheInstance {
   /** Release ResourceCache resource. */
   public ReleaseResource(typeValue: string, name: string, ...options: [force?: boolean]): void {
     const [result] = this.native.ReleaseResource(typeValue, name, ...options)
-    checkSdkReturn(result, 'ResourceCache:ReleaseResource .emmylua/ResourceCache.d.lua:132 #1', {
+    SdkReturn.check(result, 'ResourceCache:ReleaseResource .emmylua/ResourceCache.d.lua:132 #1', {
       kind: 'nil',
     })
   }
@@ -1748,7 +1783,7 @@ export class ResourceCacheInstance {
    * @returns refs Array of uuid:// refs
    */
   public GetResRefs(uri: string, ...options: [includeSelf?: boolean]): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResRefs(uri, ...options),
       'ResourceCache:GetResRefs .emmylua/ResourceCache.extensions.d.lua:26 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -1760,7 +1795,7 @@ export class ResourceCacheInstance {
    * @returns fsPath
    */
   public GetResVirtualPath(uri: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResVirtualPath(uri),
       'ResourceCache:GetResVirtualPath .emmylua/ResourceCache.extensions.d.lua:37 #1',
       { kind: 'string' },
@@ -1772,7 +1807,7 @@ export class ResourceCacheInstance {
    * @returns uuid Raw UUID string (e.g. "B_J0gVyL...")
    */
   public GetResUuid(uri: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResUuid(uri),
       'ResourceCache:GetResUuid .emmylua/ResourceCache.extensions.d.lua:42 #1',
       { kind: 'string' },
@@ -1784,7 +1819,7 @@ export class ResourceCacheInstance {
    * @returns uuidPath Full UUID path (e.g. "uuid://B_J0gVyL...")
    */
   public GetResUuidPath(uri: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetResUuidPath(uri),
       'ResourceCache:GetResUuidPath .emmylua/ResourceCache.extensions.d.lua:47 #1',
       { kind: 'string' },
@@ -1796,7 +1831,7 @@ export class ResourceCacheInstance {
    * @returns cancelled
    */
   public CancelDownload(uri: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.CancelDownload(uri),
       'ResourceCache:CancelDownload .emmylua/ResourceCache.extensions.d.lua:68 #1',
       { kind: 'boolean' },
@@ -1815,7 +1850,7 @@ export class ResourceCacheInstance {
    * @returns state
    */
   public GetDownloadState(uri: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDownloadState(uri),
       'ResourceCache:GetDownloadState .emmylua/ResourceCache.extensions.d.lua:77 #1',
       { kind: 'integer' },
@@ -1830,7 +1865,7 @@ export class ResourceCacheInstance {
   }
   /** Return ResourceCache memory budget. */
   public GetMemoryBudget(typeValue: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMemoryBudget(typeValue),
       'ResourceCache:GetMemoryBudget .emmylua/ResourceCache.d.lua:91 #1',
       { kind: 'integer' },
@@ -1839,7 +1874,7 @@ export class ResourceCacheInstance {
 
   /** Return ResourceCache memory use. */
   public GetMemoryUse(typeValue: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMemoryUse(typeValue),
       'ResourceCache:GetMemoryUse .emmylua/ResourceCache.d.lua:95 #1',
       { kind: 'integer' },
@@ -1848,30 +1883,39 @@ export class ResourceCacheInstance {
   /** Set ResourceCache memory budget by hash. */
   public SetMemoryBudgetByHash(typeValue: ApiMath.StringHash, budget: number): void {
     const [result] = this.native.SetMemoryBudget(typeValue.native, budget)
-    checkSdkReturn(result, 'ResourceCache:SetMemoryBudget .emmylua/ResourceCache.d.lua:35 #1', {
+    SdkReturn.check(result, 'ResourceCache:SetMemoryBudget .emmylua/ResourceCache.d.lua:35 #1', {
       kind: 'nil',
     })
   }
+
+  /** Return cache. */
+  public static getInstance(): ResourceCache {
+    return ResourceCache.wrap(
+      SdkReturn.check(Raw.GetCache(), 'GetCache .emmylua/ResourceCache.d.lua:137 #1', {
+        kind: 'ResourceCache',
+        classes: ['ResourceCache'],
+      }),
+    )
+  }
+
+  /** 全局资源缓存，按资源类型和名称加载或取回资源。 */
+  public static readonly instance: ResourceCache = ResourceCache.wrap(Raw.cache)
 }
-/** 按资源类型和名称加载、缓存和释放资源。 */
-export type ResourceCache = ResourceCacheInstance
-/** 全局资源缓存，按资源类型和名称加载或取回资源。 */
-export const cache: ResourceCache = ResourceCacheInstance.wrap(Raw.cache)
 
 /**
  * 可由资源缓存按名称查找的引擎资源。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ResourceInstance {
+export class Resource {
   /** @internal */
   public readonly native: Raw.Resource
   private constructor(value: Raw.Resource) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Resource): ResourceInstance {
-    return new ResourceInstance(value)
+  public static wrap(value: Raw.Resource): Resource {
+    return new Resource(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -1883,7 +1927,7 @@ export class ResourceInstance {
   }
   /** 从指定数据源加载对象内容。 */
   public Load(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Load(fileName),
       'Resource:Load .emmylua/Resource.d.lua:16 #1',
       { kind: 'boolean' },
@@ -1891,7 +1935,7 @@ export class ResourceInstance {
   }
   /** 保存Resource 的数据。 */
   public Save(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Save(fileName),
       'Resource:Save .emmylua/Resource.d.lua:24 #1',
       { kind: 'boolean' },
@@ -1899,13 +1943,17 @@ export class ResourceInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(this.native.GetName(), 'Resource:GetName .emmylua/Resource.d.lua:27 #1', {
-      kind: 'string',
-    })
+    return SdkReturn.check(
+      this.native.GetName(),
+      'Resource:GetName .emmylua/Resource.d.lua:27 #1',
+      {
+        kind: 'string',
+      },
+    )
   }
   /** Return Resource memory use. */
   public GetMemoryUse(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMemoryUse(),
       'Resource:GetMemoryUse .emmylua/Resource.d.lua:33 #1',
       { kind: 'integer' },
@@ -1913,7 +1961,7 @@ export class ResourceInstance {
   }
   /** Load Resource by deserializer. */
   public LoadByDeserializer(source: Deserializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Load(source.native),
       'Resource:Load .emmylua/Resource.d.lua:12 #1',
       { kind: 'boolean' },
@@ -1921,7 +1969,7 @@ export class ResourceInstance {
   }
   /** Save Resource by serializer. */
   public SaveBySerializer(dest: Serializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Save(dest.native),
       'Resource:Save .emmylua/Resource.d.lua:20 #1',
       { kind: 'boolean' },
@@ -1930,12 +1978,12 @@ export class ResourceInstance {
   /** 名称的哈希值。 */
   public get nameHash(): StringHash {
     const hash = this.native.nameHash
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 
   /** Return Resource name hash. */
   public GetNameHash(): StringHash {
-    const hash = checkSdkReturn(
+    const hash = SdkReturn.check(
       this.native.GetNameHash(),
       'Resource:GetNameHash .emmylua/Resource.d.lua:30 #1',
       {
@@ -1943,26 +1991,24 @@ export class ResourceInstance {
         alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
       },
     )
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 }
-/** 可由资源缓存按名称查找的引擎资源。 */
-export type Resource = ResourceInstance
 
 /**
  * Texture，继承自 ResourceWithMetadata。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TextureInstance {
+export class Texture {
   /** @internal */
   public readonly native: Raw.Texture
   private constructor(value: Raw.Texture) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Texture): TextureInstance {
-    return new TextureInstance(value)
+  public static wrap(value: Raw.Texture): Texture {
+    return new Texture(value)
   }
   /** The Texture format. */
   public get format(): number {
@@ -2006,7 +2052,7 @@ export class TextureInstance {
   }
   /** The Texture border color. */
   public get borderColor(): Color {
-    return ColorInstance.wrap(this.native.borderColor)
+    return Color.wrap(this.native.borderColor)
   }
   /** Set the Texture border color. */
   public set borderColor(value: Color) {
@@ -2038,7 +2084,7 @@ export class TextureInstance {
   }
   /** The Texture backup texture. */
   public get backupTexture(): Texture {
-    return TextureInstance.wrap(this.native.backupTexture)
+    return Texture.wrap(this.native.backupTexture)
   }
   /** Set the Texture backup texture. */
   public set backupTexture(value: Texture) {
@@ -2051,11 +2097,11 @@ export class TextureInstance {
   /** Enable storage-image writes before allocating the texture. */
   public SetComputeWrite(enabled: boolean): void {
     const [result] = this.native.SetComputeWrite(enabled)
-    checkSdkReturn(result, 'Texture:SetComputeWrite .emmylua/Texture.d.lua:26 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetComputeWrite .emmylua/Texture.d.lua:26 #1', { kind: 'nil' })
   }
   /** Return the requested allocation flag; set it before SetSize to enable storage-image writes. */
   public IsComputeWrite(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsComputeWrite(),
       'Texture:IsComputeWrite .emmylua/Texture.d.lua:30 #1',
       { kind: 'boolean' },
@@ -2064,53 +2110,57 @@ export class TextureInstance {
   /** Set Texture number of levels. */
   public SetNumLevels(levels: number): void {
     const [result] = this.native.SetNumLevels(levels)
-    checkSdkReturn(result, 'Texture:SetNumLevels .emmylua/Texture.d.lua:34 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetNumLevels .emmylua/Texture.d.lua:34 #1', { kind: 'nil' })
   }
   /** Set Texture filter mode. */
   public SetFilterMode(filter: number): void {
     const [result] = this.native.SetFilterMode(filter)
-    checkSdkReturn(result, 'Texture:SetFilterMode .emmylua/Texture.d.lua:38 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetFilterMode .emmylua/Texture.d.lua:38 #1', { kind: 'nil' })
   }
   /** Set Texture address mode. */
   public SetAddressMode(coord: number, address: number): void {
     const [result] = this.native.SetAddressMode(coord, address)
-    checkSdkReturn(result, 'Texture:SetAddressMode .emmylua/Texture.d.lua:43 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetAddressMode .emmylua/Texture.d.lua:43 #1', { kind: 'nil' })
   }
   /** Set Texture anisotropy. */
   public SetAnisotropy(level: number): void {
     const [result] = this.native.SetAnisotropy(level)
-    checkSdkReturn(result, 'Texture:SetAnisotropy .emmylua/Texture.d.lua:47 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetAnisotropy .emmylua/Texture.d.lua:47 #1', { kind: 'nil' })
   }
   /** Set Texture border color. */
   public SetBorderColor(color: Color): void {
     const [result] = this.native.SetBorderColor(color.native)
-    checkSdkReturn(result, 'Texture:SetBorderColor .emmylua/Texture.d.lua:51 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetBorderColor .emmylua/Texture.d.lua:51 #1', { kind: 'nil' })
   }
   /** Enable depth comparison sampling for a shadow texture. */
   public SetShadowCompare(enable: boolean): void {
     const [result] = this.native.SetShadowCompare(enable)
-    checkSdkReturn(result, 'Texture:SetShadowCompare .emmylua/Texture.d.lua:56 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetShadowCompare .emmylua/Texture.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Texture SRGB. */
   public SetSRGB(enable: boolean): void {
     const [result] = this.native.SetSRGB(enable)
-    checkSdkReturn(result, 'Texture:SetSRGB .emmylua/Texture.d.lua:60 #1', {
+    SdkReturn.check(result, 'Texture:SetSRGB .emmylua/Texture.d.lua:60 #1', {
       kind: 'nil',
     })
   }
   /** Set Texture backup texture. */
   public SetBackupTexture(texture: Texture): void {
     const [result] = this.native.SetBackupTexture(texture.native)
-    checkSdkReturn(result, 'Texture:SetBackupTexture .emmylua/Texture.d.lua:64 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetBackupTexture .emmylua/Texture.d.lua:64 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Texture mips to skip. */
   public SetMipsToSkip(quality: number, toSkip: number): void {
     const [result] = this.native.SetMipsToSkip(quality, toSkip)
-    checkSdkReturn(result, 'Texture:SetMipsToSkip .emmylua/Texture.d.lua:69 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:SetMipsToSkip .emmylua/Texture.d.lua:69 #1', { kind: 'nil' })
   }
   /** Return Texture format. */
   public GetFormat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFormat(),
       'Texture:GetFormat .emmylua/Texture.d.lua:72 #1',
       { kind: 'integer' },
@@ -2118,7 +2168,7 @@ export class TextureInstance {
   }
   /** 判断是否使用了压缩格式。 */
   public IsCompressed(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsCompressed(),
       'Texture:IsCompressed .emmylua/Texture.d.lua:75 #1',
       { kind: 'boolean' },
@@ -2126,7 +2176,7 @@ export class TextureInstance {
   }
   /** Return Texture levels. */
   public GetLevels(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLevels(),
       'Texture:GetLevels .emmylua/Texture.d.lua:78 #1',
       { kind: 'integer' },
@@ -2134,13 +2184,17 @@ export class TextureInstance {
   }
   /** 返回水平方向的尺寸。 */
   public GetWidth(): number {
-    return checkSdkReturn(this.native.GetWidth(), 'Texture:GetWidth .emmylua/Texture.d.lua:81 #1', {
-      kind: 'integer',
-    })
+    return SdkReturn.check(
+      this.native.GetWidth(),
+      'Texture:GetWidth .emmylua/Texture.d.lua:81 #1',
+      {
+        kind: 'integer',
+      },
+    )
   }
   /** 返回垂直方向的尺寸。 */
   public GetHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHeight(),
       'Texture:GetHeight .emmylua/Texture.d.lua:84 #1',
       { kind: 'integer' },
@@ -2148,7 +2202,7 @@ export class TextureInstance {
   }
   /** Return Texture filter mode. */
   public GetFilterMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFilterMode(),
       'Texture:GetFilterMode .emmylua/Texture.d.lua:87 #1',
       { kind: 'integer' },
@@ -2156,7 +2210,7 @@ export class TextureInstance {
   }
   /** Return Texture address mode. */
   public GetAddressMode(coord: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAddressMode(coord),
       'Texture:GetAddressMode .emmylua/Texture.d.lua:91 #1',
       { kind: 'integer' },
@@ -2164,7 +2218,7 @@ export class TextureInstance {
   }
   /** Return Texture anisotropy. */
   public GetAnisotropy(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAnisotropy(),
       'Texture:GetAnisotropy .emmylua/Texture.d.lua:94 #1',
       { kind: 'integer' },
@@ -2172,8 +2226,8 @@ export class TextureInstance {
   }
   /** Return Texture border color. */
   public GetBorderColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetBorderColor(),
         'Texture:GetBorderColor .emmylua/Texture.d.lua:97 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -2182,7 +2236,7 @@ export class TextureInstance {
   }
   /** Return whether depth comparison sampling is enabled. */
   public GetShadowCompare(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowCompare(),
       'Texture:GetShadowCompare .emmylua/Texture.d.lua:101 #1',
       { kind: 'boolean' },
@@ -2190,13 +2244,13 @@ export class TextureInstance {
   }
   /** Return Texture SRGB. */
   public GetSRGB(): boolean {
-    return checkSdkReturn(this.native.GetSRGB(), 'Texture:GetSRGB .emmylua/Texture.d.lua:104 #1', {
+    return SdkReturn.check(this.native.GetSRGB(), 'Texture:GetSRGB .emmylua/Texture.d.lua:104 #1', {
       kind: 'boolean',
     })
   }
   /** Return Texture multi sample. */
   public GetMultiSample(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMultiSample(),
       'Texture:GetMultiSample .emmylua/Texture.d.lua:107 #1',
       { kind: 'integer' },
@@ -2204,7 +2258,7 @@ export class TextureInstance {
   }
   /** Return Texture auto resolve. */
   public GetAutoResolve(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAutoResolve(),
       'Texture:GetAutoResolve .emmylua/Texture.d.lua:110 #1',
       { kind: 'boolean' },
@@ -2212,7 +2266,7 @@ export class TextureInstance {
   }
   /** 判断是否需要重新解析渲染结果。 */
   public IsResolveDirty(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsResolveDirty(),
       'Texture:IsResolveDirty .emmylua/Texture.d.lua:113 #1',
       { kind: 'boolean' },
@@ -2220,7 +2274,7 @@ export class TextureInstance {
   }
   /** Return Texture levels dirty. */
   public GetLevelsDirty(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLevelsDirty(),
       'Texture:GetLevelsDirty .emmylua/Texture.d.lua:116 #1',
       { kind: 'boolean' },
@@ -2228,8 +2282,8 @@ export class TextureInstance {
   }
   /** Return Texture backup texture. */
   public GetBackupTexture(): Texture {
-    return TextureInstance.wrap(
-      checkSdkReturn(
+    return Texture.wrap(
+      SdkReturn.check(
         this.native.GetBackupTexture(),
         'Texture:GetBackupTexture .emmylua/Texture.d.lua:119 #1',
         {
@@ -2248,7 +2302,7 @@ export class TextureInstance {
   }
   /** Return Texture mips to skip. */
   public GetMipsToSkip(quality: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMipsToSkip(quality),
       'Texture:GetMipsToSkip .emmylua/Texture.d.lua:123 #1',
       { kind: 'integer' },
@@ -2256,7 +2310,7 @@ export class TextureInstance {
   }
   /** Return Texture level width. */
   public GetLevelWidth(level: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLevelWidth(level),
       'Texture:GetLevelWidth .emmylua/Texture.d.lua:127 #1',
       { kind: 'integer' },
@@ -2264,7 +2318,7 @@ export class TextureInstance {
   }
   /** Return Texture level height. */
   public GetLevelHeight(level: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLevelHeight(level),
       'Texture:GetLevelHeight .emmylua/Texture.d.lua:131 #1',
       { kind: 'integer' },
@@ -2272,7 +2326,7 @@ export class TextureInstance {
   }
   /** Return Texture usage. */
   public GetUsage(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUsage(),
       'Texture:GetUsage .emmylua/Texture.d.lua:134 #1',
       { kind: 'integer' },
@@ -2280,7 +2334,7 @@ export class TextureInstance {
   }
   /** Return Texture data size. */
   public GetDataSize(width: number, height: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDataSize(width, height),
       'Texture:GetDataSize .emmylua/Texture.d.lua:139 #1',
       { kind: 'integer' },
@@ -2288,7 +2342,7 @@ export class TextureInstance {
   }
   /** Return Texture row data size. */
   public GetRowDataSize(width: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRowDataSize(width),
       'Texture:GetRowDataSize .emmylua/Texture.d.lua:143 #1',
       { kind: 'integer' },
@@ -2296,7 +2350,7 @@ export class TextureInstance {
   }
   /** Return Texture components. */
   public GetComponents(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetComponents(),
       'Texture:GetComponents .emmylua/Texture.d.lua:146 #1',
       { kind: 'integer' },
@@ -2310,13 +2364,13 @@ export class TextureInstance {
    */
   public GetDataAsync(
     level: number,
-    callback: (this: void, success: boolean, image: ImageInstance) => void,
+    callback: (this: void, success: boolean, image: Image) => void,
   ): void {
     const [result] = this.native.GetDataAsync(level, (ok, image) => {
-      callback(ok, ImageInstance.wrap(image))
+      callback(ok, Image.wrap(image))
       return undefined
     })
-    checkSdkReturn(result, 'Texture:GetDataAsync .emmylua/Texture.d.lua:153 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:GetDataAsync .emmylua/Texture.d.lua:153 #1', { kind: 'nil' })
   }
 
   /**
@@ -2328,32 +2382,32 @@ export class TextureInstance {
    */
   public GetDataAsyncCPU(
     level: number,
-    callback: (this: void, success: boolean, image: CPUTextureInstance) => void,
+    callback: (this: void, success: boolean, image: CPUTexture) => void,
   ): void {
     const [result] = this.native.GetDataAsyncCPU(level, (ok, image) => {
-      callback(ok, CPUTextureInstance.wrap(image))
+      callback(ok, CPUTexture.wrap(image))
       return undefined
     })
-    checkSdkReturn(result, 'Texture:GetDataAsyncCPU .emmylua/Texture.d.lua:161 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Texture:GetDataAsyncCPU .emmylua/Texture.d.lua:161 #1', {
+      kind: 'nil',
+    })
   }
 }
-/** 以 TextureInstance 访问 Texture 的属性和实例方法。 */
-export type Texture = TextureInstance
 
 /**
  * 可从图像加载或用作渲染目标的二维纹理。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class Texture2DInstance {
+export class Texture2D {
   /** @internal */
   public readonly native: Raw.Texture2D
   private constructor(value: Raw.Texture2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Texture2D): Texture2DInstance {
-    return new Texture2DInstance(value)
+  public static wrap(value: Raw.Texture2D): Texture2D {
+    return new Texture2D(value)
   }
   /** Set Texture2D size. */
   public SetSize(
@@ -2362,7 +2416,7 @@ export class Texture2DInstance {
     format: number,
     ...options: [usage?: number, multiSample?: number, autoResolve?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(width, height, format, ...options),
       'Texture2D:SetSize .emmylua/Texture2D.d.lua:20 #1',
       { kind: 'boolean' },
@@ -2370,7 +2424,7 @@ export class Texture2DInstance {
   }
   /** Set Texture2D data. */
   public SetData(image: Image, ...options: [useAlpha?: boolean]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetData(image.native, ...options),
       'Texture2D:SetData .emmylua/Texture2D.d.lua:25 #1',
       { kind: 'boolean' },
@@ -2384,10 +2438,10 @@ export class Texture2DInstance {
    */
   public GetImageAsync(callback: (this: void, image: Option<Image>) => void): void {
     const [result] = this.native.GetImageAsync((image) => {
-      callback(Option.fromUndefined(image).map((v) => ImageInstance.wrap(v)))
+      callback(Option.fromUndefined(image).map((v) => Image.wrap(v)))
       return undefined
     })
-    checkSdkReturn(result, 'Texture2D:GetImageAsync .emmylua/Texture2D.d.lua:38 #1', {
+    SdkReturn.check(result, 'Texture2D:GetImageAsync .emmylua/Texture2D.d.lua:38 #1', {
       kind: 'nil',
     })
   }
@@ -2399,32 +2453,31 @@ export class Texture2DInstance {
    */
   public GetImage(): Option<Image> {
     return Option.fromUndefined(
-      checkSdkReturn(this.native.GetImage(), 'Texture2D:GetImage .emmylua/Texture2D.d.lua:31 #1', {
+      SdkReturn.check(this.native.GetImage(), 'Texture2D:GetImage .emmylua/Texture2D.d.lua:31 #1', {
         kind: 'union',
         alternatives: [{ kind: 'Image', classes: ['Image'] }, { kind: 'nil' }],
       }),
-    ).map((v) => ImageInstance.wrap(v))
+    ).map((v) => Image.wrap(v))
   }
   /** 创建使用默认参数的 Texture2D。 */
-  public static new(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(Raw.Texture2D.new(), 'Texture2D.new .emmylua/Texture2D.d.lua:11 #1', {
+  public static construct(): Texture2D {
+    return Texture2D.wrap(
+      SdkReturn.check(Raw.Texture2D.new(), 'Texture2D.new .emmylua/Texture2D.d.lua:11 #1', {
         kind: 'Texture2D',
         classes: ['Texture2D', 'VideoTexture'],
       }),
     )
   }
-}
-/** 可从图像加载或用作渲染目标的二维纹理。 */
-export type Texture2D = Texture2DInstance
-/** 创建使用默认参数的 Texture2D。 */
-export function Texture2D(): Texture2D {
-  return Texture2DInstance.wrap(
-    checkSdkReturn(Raw.Texture2D(), 'Texture2D .emmylua/Texture2D.d.lua:7 #1', {
-      kind: 'Texture2D',
-      classes: ['Texture2D', 'VideoTexture'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Texture2D。 */
+  public static create(): Texture2D {
+    return Texture2D.wrap(
+      SdkReturn.check(Raw.Texture2D(), 'Texture2D .emmylua/Texture2D.d.lua:7 #1', {
+        kind: 'Texture2D',
+        classes: ['Texture2D', 'VideoTexture'],
+      }),
+    )
+  }
 }
 
 /**
@@ -2432,15 +2485,15 @@ export function Texture2D(): Texture2D {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ImageInstance {
+export class Image {
   /** @internal */
   public readonly native: Raw.Image
   private constructor(value: Raw.Image) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Image): ImageInstance {
-    return new ImageInstance(value)
+  public static wrap(value: Raw.Image): Image {
+    return new Image(value)
   }
   /** 宽度。 */
   public get width(): number {
@@ -2484,7 +2537,7 @@ export class ImageInstance {
   }
   /** Set Image size. */
   public SetSize(width: number, height: number, components: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(width, height, components),
       'Image:SetSize .emmylua/Image.d.lua:49 #1',
       { kind: 'boolean' },
@@ -2493,16 +2546,16 @@ export class ImageInstance {
   /** Set Image pixel. */
   public SetPixel(x: number, y: number, color: Color): void {
     const [result] = this.native.SetPixel(x, y, color.native)
-    checkSdkReturn(result, 'Image:SetPixel .emmylua/Image.d.lua:62 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Image:SetPixel .emmylua/Image.d.lua:62 #1', { kind: 'nil' })
   }
   /** Set Image pixel int. */
   public SetPixelInt(x: number, y: number, uintColor: number): void {
     const [result] = this.native.SetPixelInt(x, y, uintColor)
-    checkSdkReturn(result, 'Image:SetPixelInt .emmylua/Image.d.lua:75 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Image:SetPixelInt .emmylua/Image.d.lua:75 #1', { kind: 'nil' })
   }
   /** Load Image color LUT. */
   public LoadColorLUT(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadColorLUT(fileName),
       'Image:LoadColorLUT .emmylua/Image.d.lua:90 #1',
       { kind: 'boolean' },
@@ -2510,7 +2563,7 @@ export class ImageInstance {
   }
   /** Flip horizontal on Image. */
   public FlipHorizontal(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FlipHorizontal(),
       'Image:FlipHorizontal .emmylua/Image.d.lua:93 #1',
       { kind: 'boolean' },
@@ -2518,7 +2571,7 @@ export class ImageInstance {
   }
   /** Flip vertical on Image. */
   public FlipVertical(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FlipVertical(),
       'Image:FlipVertical .emmylua/Image.d.lua:96 #1',
       { kind: 'boolean' },
@@ -2526,7 +2579,7 @@ export class ImageInstance {
   }
   /** 调整当前对象的尺寸。 */
   public Resize(width: number, height: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Resize(width, height),
       'Image:Resize .emmylua/Image.d.lua:101 #1',
       { kind: 'boolean' },
@@ -2535,20 +2588,20 @@ export class ImageInstance {
   /** 清空当前内容。 */
   public Clear(color: Color): void {
     const [result] = this.native.Clear(color.native)
-    checkSdkReturn(result, 'Image:Clear .emmylua/Image.d.lua:105 #1', {
+    SdkReturn.check(result, 'Image:Clear .emmylua/Image.d.lua:105 #1', {
       kind: 'nil',
     })
   }
   /** Clear Image int. */
   public ClearInt(uintColor: number): void {
     const [result] = this.native.ClearInt(uintColor)
-    checkSdkReturn(result, 'Image:ClearInt .emmylua/Image.d.lua:109 #1', {
+    SdkReturn.check(result, 'Image:ClearInt .emmylua/Image.d.lua:109 #1', {
       kind: 'nil',
     })
   }
   /** Save Image BMP. */
   public SaveBMP(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveBMP(fileName),
       'Image:SaveBMP .emmylua/Image.d.lua:113 #1',
       { kind: 'boolean' },
@@ -2556,7 +2609,7 @@ export class ImageInstance {
   }
   /** Save Image PNG. */
   public SavePNG(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SavePNG(fileName),
       'Image:SavePNG .emmylua/Image.d.lua:117 #1',
       { kind: 'boolean' },
@@ -2564,7 +2617,7 @@ export class ImageInstance {
   }
   /** Save Image TGA. */
   public SaveTGA(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveTGA(fileName),
       'Image:SaveTGA .emmylua/Image.d.lua:121 #1',
       { kind: 'boolean' },
@@ -2572,7 +2625,7 @@ export class ImageInstance {
   }
   /** Save Image JPG. */
   public SaveJPG(fileName: string, quality: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveJPG(fileName, quality),
       'Image:SaveJPG .emmylua/Image.d.lua:126 #1',
       { kind: 'boolean' },
@@ -2580,7 +2633,7 @@ export class ImageInstance {
   }
   /** Save Image DDS. */
   public SaveDDS(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveDDS(fileName),
       'Image:SaveDDS .emmylua/Image.d.lua:130 #1',
       { kind: 'boolean' },
@@ -2588,7 +2641,7 @@ export class ImageInstance {
   }
   /** Save Image WEBP. */
   public SaveWEBP(fileName: string, ...options: [compression?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveWEBP(fileName, ...options),
       'Image:SaveWEBP .emmylua/Image.d.lua:135 #1',
       { kind: 'boolean' },
@@ -2596,8 +2649,8 @@ export class ImageInstance {
   }
   /** Return Image pixel. */
   public GetPixel(x: number, y: number): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(this.native.GetPixel(x, y), 'Image:GetPixel .emmylua/Image.d.lua:140 #1', {
+    return Color.wrap(
+      SdkReturn.check(this.native.GetPixel(x, y), 'Image:GetPixel .emmylua/Image.d.lua:140 #1', {
         kind: 'Color',
         classes: ['Color'],
       }),
@@ -2605,7 +2658,7 @@ export class ImageInstance {
   }
   /** Return Image pixel int. */
   public GetPixelInt(x: number, y: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPixelInt(x, y),
       'Image:GetPixelInt .emmylua/Image.d.lua:151 #1',
       { kind: 'integer' },
@@ -2613,8 +2666,8 @@ export class ImageInstance {
   }
   /** Return Image pixel bilinear. */
   public GetPixelBilinear(x: number, y: number): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetPixelBilinear(x, y),
         'Image:GetPixelBilinear .emmylua/Image.d.lua:162 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -2623,8 +2676,8 @@ export class ImageInstance {
   }
   /** Return Image pixel trilinear. */
   public GetPixelTrilinear(x: number, y: number, z: number): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetPixelTrilinear(x, y, z),
         'Image:GetPixelTrilinear .emmylua/Image.d.lua:168 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -2633,25 +2686,25 @@ export class ImageInstance {
   }
   /** 返回水平方向的尺寸。 */
   public GetWidth(): number {
-    return checkSdkReturn(this.native.GetWidth(), 'Image:GetWidth .emmylua/Image.d.lua:171 #1', {
+    return SdkReturn.check(this.native.GetWidth(), 'Image:GetWidth .emmylua/Image.d.lua:171 #1', {
       kind: 'integer',
     })
   }
   /** 返回垂直方向的尺寸。 */
   public GetHeight(): number {
-    return checkSdkReturn(this.native.GetHeight(), 'Image:GetHeight .emmylua/Image.d.lua:174 #1', {
+    return SdkReturn.check(this.native.GetHeight(), 'Image:GetHeight .emmylua/Image.d.lua:174 #1', {
       kind: 'integer',
     })
   }
   /** Return Image depth. */
   public GetDepth(): number {
-    return checkSdkReturn(this.native.GetDepth(), 'Image:GetDepth .emmylua/Image.d.lua:177 #1', {
+    return SdkReturn.check(this.native.GetDepth(), 'Image:GetDepth .emmylua/Image.d.lua:177 #1', {
       kind: 'integer',
     })
   }
   /** Return Image components. */
   public GetComponents(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetComponents(),
       'Image:GetComponents .emmylua/Image.d.lua:180 #1',
       { kind: 'integer' },
@@ -2659,7 +2712,7 @@ export class ImageInstance {
   }
   /** 判断是否使用了压缩格式。 */
   public IsCompressed(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsCompressed(),
       'Image:IsCompressed .emmylua/Image.d.lua:183 #1',
       { kind: 'boolean' },
@@ -2667,7 +2720,7 @@ export class ImageInstance {
   }
   /** Return Image compressed format. */
   public GetCompressedFormat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCompressedFormat(),
       'Image:GetCompressedFormat .emmylua/Image.d.lua:186 #1',
       { kind: 'integer' },
@@ -2675,7 +2728,7 @@ export class ImageInstance {
   }
   /** Return Image number of compressed levels. */
   public GetNumCompressedLevels(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumCompressedLevels(),
       'Image:GetNumCompressedLevels .emmylua/Image.d.lua:189 #1',
       { kind: 'integer' },
@@ -2683,8 +2736,8 @@ export class ImageInstance {
   }
   /** Return Image subimage. */
   public GetSubimage(rect: IntRect): Image {
-    return ImageInstance.wrap(
-      checkSdkReturn(
+    return Image.wrap(
+      SdkReturn.check(
         this.native.GetSubimage(rect.native),
         'Image:GetSubimage .emmylua/Image.d.lua:193 #1',
         { kind: 'Image', classes: ['Image'] },
@@ -2693,7 +2746,7 @@ export class ImageInstance {
   }
   /** Set Image subimage. */
   public SetSubimage(image: Image, rect: IntRect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSubimage(image.native, rect.native),
       'Image:SetSubimage .emmylua/Image.d.lua:198 #1',
       { kind: 'boolean' },
@@ -2701,34 +2754,34 @@ export class ImageInstance {
   }
   /** 判断是否为立方体贴图。 */
   public IsCubemap(): boolean {
-    return checkSdkReturn(this.native.IsCubemap(), 'Image:IsCubemap .emmylua/Image.d.lua:201 #1', {
+    return SdkReturn.check(this.native.IsCubemap(), 'Image:IsCubemap .emmylua/Image.d.lua:201 #1', {
       kind: 'boolean',
     })
   }
   /** 判断是否为数组。 */
   public IsArray(): boolean {
-    return checkSdkReturn(this.native.IsArray(), 'Image:IsArray .emmylua/Image.d.lua:204 #1', {
+    return SdkReturn.check(this.native.IsArray(), 'Image:IsArray .emmylua/Image.d.lua:204 #1', {
       kind: 'boolean',
     })
   }
   /** 判断是否使用 sRGB 色彩空间。 */
   public IsSRGB(): boolean {
-    return checkSdkReturn(this.native.IsSRGB(), 'Image:IsSRGB .emmylua/Image.d.lua:207 #1', {
+    return SdkReturn.check(this.native.IsSRGB(), 'Image:IsSRGB .emmylua/Image.d.lua:207 #1', {
       kind: 'boolean',
     })
   }
   /** Check for alpha channel on Image. */
   public HasAlphaChannel(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasAlphaChannel(),
       'Image:HasAlphaChannel .emmylua/Image.d.lua:210 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 Image。 */
-  public static new(): Image {
-    return ImageInstance.wrap(
-      checkSdkReturn(Raw.Image.new(), 'Image.new .emmylua/Image.d.lua:43 #1', {
+  public static construct(): Image {
+    return Image.wrap(
+      SdkReturn.check(Raw.Image.new(), 'Image.new .emmylua/Image.d.lua:43 #1', {
         kind: 'Image',
         classes: ['Image'],
       }),
@@ -2741,7 +2794,7 @@ export class ImageInstance {
     depth: number,
     components: number,
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(width, height, depth, components),
       'Image:SetSize .emmylua/Image.d.lua:56 #1',
       { kind: 'boolean' },
@@ -2751,18 +2804,18 @@ export class ImageInstance {
   /** Set Image pixel by color. */
   public SetPixelByColor(x: number, y: number, z: number, color: Color): void {
     const [result] = this.native.SetPixel(x, y, z, color.native)
-    checkSdkReturn(result, 'Image:SetPixel .emmylua/Image.d.lua:69 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Image:SetPixel .emmylua/Image.d.lua:69 #1', { kind: 'nil' })
   }
 
   /** Set Image pixel int3D. */
   public SetPixelInt3D(x: number, y: number, z: number, uintColor: number): void {
     const [result] = this.native.SetPixelInt(x, y, z, uintColor)
-    checkSdkReturn(result, 'Image:SetPixelInt .emmylua/Image.d.lua:82 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Image:SetPixelInt .emmylua/Image.d.lua:82 #1', { kind: 'nil' })
   }
 
   /** Load Image color LUT by deserializer. */
   public LoadColorLUTByDeserializer(source: Deserializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadColorLUT(source.native),
       'Image:LoadColorLUT .emmylua/Image.d.lua:86 #1',
       { kind: 'boolean' },
@@ -2771,8 +2824,8 @@ export class ImageInstance {
 
   /** Return Image pixel3D. */
   public GetPixel3D(x: number, y: number, z: number): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(this.native.GetPixel(x, y, z), 'Image:GetPixel .emmylua/Image.d.lua:146 #1', {
+    return Color.wrap(
+      SdkReturn.check(this.native.GetPixel(x, y, z), 'Image:GetPixel .emmylua/Image.d.lua:146 #1', {
         kind: 'Color',
         classes: ['Color'],
       }),
@@ -2781,23 +2834,22 @@ export class ImageInstance {
 
   /** Return Image pixel int3D. */
   public GetPixelInt3D(x: number, y: number, z: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPixelInt(x, y, z),
       'Image:GetPixelInt .emmylua/Image.d.lua:157 #1',
       { kind: 'integer' },
     )
   }
-}
-/** 以 ImageInstance 访问 Image 的属性和实例方法。 */
-export type Image = ImageInstance
-/** 创建使用默认参数的 Image。 */
-export function Image(): Image {
-  return ImageInstance.wrap(
-    checkSdkReturn(Raw.Image(), 'Image .emmylua/Image.d.lua:30 #1', {
-      kind: 'Image',
-      classes: ['Image'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Image。 */
+  public static create(): Image {
+    return Image.wrap(
+      SdkReturn.check(Raw.Image(), 'Image .emmylua/Image.d.lua:30 #1', {
+        kind: 'Image',
+        classes: ['Image'],
+      }),
+    )
+  }
 }
 
 /**
@@ -2805,15 +2857,15 @@ export function Image(): Image {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioInstance {
+export class Audio {
   /** @internal */
   public readonly native: Raw.Audio
   private constructor(value: Raw.Audio) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Audio): AudioInstance {
-    return new AudioInstance(value)
+  public static wrap(value: Raw.Audio): Audio {
+    return new Audio(value)
   }
   /** Bytes per mixed output frame. */
   public get sampleSize(): number {
@@ -2853,7 +2905,7 @@ export class AudioInstance {
     stereo: boolean,
     ...options: [interpolation?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetMode(bufferLengthMSec, mixRate, stereo, ...options),
       'Audio:SetMode .emmylua/Audio.d.lua:20 #1',
       { kind: 'boolean' },
@@ -2864,14 +2916,14 @@ export class AudioInstance {
    * @returns false when SetMode has not initialized an output device.
    */
   public Play(): boolean {
-    return checkSdkReturn(this.native.Play(), 'Audio:Play .emmylua/Audio.d.lua:24 #1', {
+    return SdkReturn.check(this.native.Play(), 'Audio:Play .emmylua/Audio.d.lua:24 #1', {
       kind: 'boolean',
     })
   }
   /** Stop mixing without releasing the initialized output device. */
   public Stop(): void {
     const [result] = this.native.Stop()
-    checkSdkReturn(result, 'Audio:Stop .emmylua/Audio.d.lua:28 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Audio:Stop .emmylua/Audio.d.lua:28 #1', { kind: 'nil' })
   }
   /**
    * Set the linear master gain for a sound type. Values are clamped to [0, 1].
@@ -2879,29 +2931,29 @@ export class AudioInstance {
    */
   public SetMasterGain(typeValue: string, gain: number): void {
     const [result] = this.native.SetMasterGain(typeValue, gain)
-    checkSdkReturn(result, 'Audio:SetMasterGain .emmylua/Audio.d.lua:35 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Audio:SetMasterGain .emmylua/Audio.d.lua:35 #1', { kind: 'nil' })
   }
   /** Pause all sound sources whose sound type matches type. This does not stop the output device. */
   public PauseSoundType(typeValue: string): void {
     const [result] = this.native.PauseSoundType(typeValue)
-    checkSdkReturn(result, 'Audio:PauseSoundType .emmylua/Audio.d.lua:40 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Audio:PauseSoundType .emmylua/Audio.d.lua:40 #1', { kind: 'nil' })
   }
   /** Resume sound sources whose sound type matches type. */
   public ResumeSoundType(typeValue: string): void {
     const [result] = this.native.ResumeSoundType(typeValue)
-    checkSdkReturn(result, 'Audio:ResumeSoundType .emmylua/Audio.d.lua:45 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Audio:ResumeSoundType .emmylua/Audio.d.lua:45 #1', { kind: 'nil' })
   }
   /** Clear all sound-type pauses. This does not unlock a browser AudioContext or start a stopped device. */
   public ResumeAll(): void {
     const [result] = this.native.ResumeAll()
-    checkSdkReturn(result, 'Audio:ResumeAll .emmylua/Audio.d.lua:49 #1', {
+    SdkReturn.check(result, 'Audio:ResumeAll .emmylua/Audio.d.lua:49 #1', {
       kind: 'nil',
     })
   }
   /** Stop every registered source currently playing the specified sound resource. */
   public StopSound(sound: Sound): void {
     const [result] = this.native.StopSound(sound.native)
-    checkSdkReturn(result, 'Audio:StopSound .emmylua/Audio.d.lua:60 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Audio:StopSound .emmylua/Audio.d.lua:60 #1', { kind: 'nil' })
   }
   /**
    * Set the bus a mixer bus outputs to. A bus is a sound type (SoundSource:SetSoundType, custom names allowed);
@@ -2910,7 +2962,7 @@ export class AudioInstance {
    * that form a cycle. Applies from the next mixing fragment.
    */
   public SetBusOutput(bus: string, target: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetBusOutput(bus, target),
       'Audio:SetBusOutput .emmylua/Audio.d.lua:69 #1',
       { kind: 'boolean' },
@@ -2918,7 +2970,7 @@ export class AudioInstance {
   }
   /** Return the bus a mixer bus outputs to; empty for none and for "Master". */
   public GetBusOutput(bus: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBusOutput(bus),
       'Audio:GetBusOutput .emmylua/Audio.d.lua:74 #1',
       { kind: 'string' },
@@ -2929,7 +2981,7 @@ export class AudioInstance {
    * bus's sources and of the buses routed into it. Returns false if the effect is already on a bus.
    */
   public AddBusEffect(bus: string, effect: AudioEffect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AddBusEffect(bus, effect.native),
       'Audio:AddBusEffect .emmylua/Audio.d.lua:81 #1',
       { kind: 'boolean' },
@@ -2937,7 +2989,7 @@ export class AudioInstance {
   }
   /** Remove an effect from the chain of a mixer bus. Returns false if it is not on that bus. */
   public RemoveBusEffect(bus: string, effect: AudioEffect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveBusEffect(bus, effect.native),
       'Audio:RemoveBusEffect .emmylua/Audio.d.lua:87 #1',
       { kind: 'boolean' },
@@ -2946,11 +2998,11 @@ export class AudioInstance {
   /** Remove all effects from the chain of a mixer bus. */
   public ClearBusEffects(bus: string): void {
     const [result] = this.native.ClearBusEffects(bus)
-    checkSdkReturn(result, 'Audio:ClearBusEffects .emmylua/Audio.d.lua:92 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Audio:ClearBusEffects .emmylua/Audio.d.lua:92 #1', { kind: 'nil' })
   }
   /** Return the number of effects on a mixer bus. */
   public GetNumBusEffects(bus: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumBusEffects(bus),
       'Audio:GetNumBusEffects .emmylua/Audio.d.lua:97 #1',
       { kind: 'integer' },
@@ -2959,7 +3011,7 @@ export class AudioInstance {
   /** Return an effect of a mixer bus by index (from 0) as its own class, or Option.None(). */
   public GetBusEffect(bus: string, index: number): Option<AudioEffect> {
     return Option.fromUndefined(
-      checkSdkReturn(
+      SdkReturn.check(
         this.native.GetBusEffect(bus, index),
         'Audio:GetBusEffect .emmylua/Audio.d.lua:103 #1',
         {
@@ -2980,7 +3032,7 @@ export class AudioInstance {
           ],
         },
       ),
-    ).map((v) => AudioEffectInstance.wrap(v))
+    ).map((v) => AudioEffect.wrap(v))
   }
   /**
    * Send a mixer bus, after its effects, to another bus with a gain of 0 or more (0 removes the send), in addition
@@ -2988,7 +3040,7 @@ export class AudioInstance {
    * frame and ramps over 128 frames. Returns false for "Master" as the bus and for routes that form a cycle.
    */
   public SetBusSend(bus: string, target: string, gain: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetBusSend(bus, target, gain),
       'Audio:SetBusSend .emmylua/Audio.d.lua:112 #1',
       { kind: 'boolean' },
@@ -2996,7 +3048,7 @@ export class AudioInstance {
   }
   /** Return the gain of a send between mixer buses, 0 if none. */
   public GetBusSend(bus: string, target: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBusSend(bus, target),
       'Audio:GetBusSend .emmylua/Audio.d.lua:118 #1',
       { kind: 'number' },
@@ -3004,7 +3056,7 @@ export class AudioInstance {
   }
   /** Return bytes per mixed output frame (typically 2 for mono or 4 for stereo 16-bit output). */
   public GetSampleSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSampleSize(),
       'Audio:GetSampleSize .emmylua/Audio.d.lua:122 #1',
       { kind: 'integer' },
@@ -3012,7 +3064,7 @@ export class AudioInstance {
   }
   /** Return the actual output mix rate selected by the backend, in Hz. */
   public GetMixRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMixRate(),
       'Audio:GetMixRate .emmylua/Audio.d.lua:126 #1',
       { kind: 'integer' },
@@ -3020,7 +3072,7 @@ export class AudioInstance {
   }
   /** Return whether sample interpolation is enabled for source mixing. */
   public GetInterpolation(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInterpolation(),
       'Audio:GetInterpolation .emmylua/Audio.d.lua:130 #1',
       { kind: 'boolean' },
@@ -3028,19 +3080,19 @@ export class AudioInstance {
   }
   /** Return whether the initialized output device has two channels. */
   public IsStereo(): boolean {
-    return checkSdkReturn(this.native.IsStereo(), 'Audio:IsStereo .emmylua/Audio.d.lua:134 #1', {
+    return SdkReturn.check(this.native.IsStereo(), 'Audio:IsStereo .emmylua/Audio.d.lua:134 #1', {
       kind: 'boolean',
     })
   }
   /** Return whether the output device is currently mixing. This is not a browser AudioContext state query. */
   public IsPlaying(): boolean {
-    return checkSdkReturn(this.native.IsPlaying(), 'Audio:IsPlaying .emmylua/Audio.d.lua:138 #1', {
+    return SdkReturn.check(this.native.IsPlaying(), 'Audio:IsPlaying .emmylua/Audio.d.lua:138 #1', {
       kind: 'boolean',
     })
   }
   /** Return whether an output device is initialized. An initialized device may still be stopped or suspended by the host. */
   public IsInitialized(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsInitialized(),
       'Audio:IsInitialized .emmylua/Audio.d.lua:142 #1',
       { kind: 'boolean' },
@@ -3048,7 +3100,7 @@ export class AudioInstance {
   }
   /** Return whether an explicit master gain entry exists for the sound type. */
   public HasMasterGain(typeValue: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasMasterGain(typeValue),
       'Audio:HasMasterGain .emmylua/Audio.d.lua:147 #1',
       { kind: 'boolean' },
@@ -3056,7 +3108,7 @@ export class AudioInstance {
   }
   /** Return the explicit gain for a sound type. Unknown types return 1; source mixing separately applies SOUND_MASTER. */
   public GetMasterGain(typeValue: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMasterGain(typeValue),
       'Audio:GetMasterGain .emmylua/Audio.d.lua:152 #1',
       { kind: 'number' },
@@ -3064,32 +3116,41 @@ export class AudioInstance {
   }
   /** Return whether the sound type is currently paused. */
   public IsSoundTypePaused(typeValue: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSoundTypePaused(typeValue),
       'Audio:IsSoundTypePaused .emmylua/Audio.d.lua:157 #1',
       { kind: 'boolean' },
     )
   }
+
+  /** Return audio. */
+  public static getInstance(): Audio {
+    return Audio.wrap(
+      SdkReturn.check(Raw.GetAudio(), 'GetAudio .emmylua/Audio.d.lua:172 #1', {
+        kind: 'Audio',
+        classes: ['Audio'],
+      }),
+    )
+  }
+
+  /** 控制音频输出、混音总线和监听器。 */
+  public static readonly instance: Audio = Audio.wrap(Raw.audio)
 }
-/** 控制音频输出、混音总线和监听器。 */
-export type Audio = AudioInstance
-/** 控制音频输出、混音总线和监听器。 */
-export const audio: Audio = AudioInstance.wrap(Raw.audio)
 
 /**
  * Audio effect，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioEffectInstance {
+export class AudioEffect {
   /** @internal */
   public readonly native: Raw.AudioEffect
   private constructor(value: Raw.AudioEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioEffect): AudioEffectInstance {
-    return new AudioEffectInstance(value)
+  public static wrap(value: Raw.AudioEffect): AudioEffect {
+    return new AudioEffect(value)
   }
   /** Whether the effect processes its bus. */
   public get enabled(): boolean {
@@ -3109,13 +3170,13 @@ export class AudioEffectInstance {
    */
   public SetEnabled(enable: boolean): void {
     const [result] = this.native.SetEnabled(enable)
-    checkSdkReturn(result, 'AudioEffect:SetEnabled .emmylua/AudioEffect.d.lua:13 #1', {
+    SdkReturn.check(result, 'AudioEffect:SetEnabled .emmylua/AudioEffect.d.lua:13 #1', {
       kind: 'nil',
     })
   }
   /** Return whether the effect processes its bus. */
   public IsEnabled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsEnabled(),
       'AudioEffect:IsEnabled .emmylua/AudioEffect.d.lua:17 #1',
       { kind: 'boolean' },
@@ -3123,30 +3184,28 @@ export class AudioEffectInstance {
   }
   /** Return whether the effect is on a bus. */
   public IsAttached(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsAttached(),
       'AudioEffect:IsAttached .emmylua/AudioEffect.d.lua:21 #1',
       { kind: 'boolean' },
     )
   }
 }
-/** 以 AudioEffectInstance 访问 AudioEffect 的属性和实例方法。 */
-export type AudioEffect = AudioEffectInstance
 
 /**
  * Sound，继承自 ResourceWithMetadata。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SoundInstance {
+export class Sound {
   /** @internal */
   public readonly native: Raw.Sound
   private constructor(value: Raw.Sound) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Sound): SoundInstance {
-    return new SoundInstance(value)
+  public static wrap(value: Raw.Sound): Sound {
+    return new Sound(value)
   }
   /** Length in seconds. */
   public get length(): number {
@@ -3190,7 +3249,7 @@ export class SoundInstance {
   }
   /** Load raw bytes from a file path using the Sound object's current format; call SetFormat explicitly. */
   public LoadRaw(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadRaw(fileName),
       'Sound:LoadRaw .emmylua/Sound.d.lua:28 #1',
       { kind: 'boolean' },
@@ -3198,7 +3257,7 @@ export class SoundInstance {
   }
   /** Load WAV data from a file path. */
   public LoadWav(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadWav(fileName),
       'Sound:LoadWav .emmylua/Sound.d.lua:38 #1',
       { kind: 'boolean' },
@@ -3206,7 +3265,7 @@ export class SoundInstance {
   }
   /** Load Ogg Vorbis data from a file path. */
   public LoadOggVorbis(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadOggVorbis(fileName),
       'Sound:LoadOggVorbis .emmylua/Sound.d.lua:48 #1',
       { kind: 'boolean' },
@@ -3214,7 +3273,7 @@ export class SoundInstance {
   }
   /** Load MP3 data from a file path. */
   public LoadMp3(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadMp3(fileName),
       'Sound:LoadMp3 .emmylua/Sound.d.lua:58 #1',
       { kind: 'boolean' },
@@ -3223,7 +3282,7 @@ export class SoundInstance {
   /** Allocate uncompressed sound data. This resets the sound to one-shot raw data. */
   public SetSize(dataSize: number): void {
     const [result] = this.native.SetSize(dataSize)
-    checkSdkReturn(result, 'Sound:SetSize .emmylua/Sound.d.lua:63 #1', {
+    SdkReturn.check(result, 'Sound:SetSize .emmylua/Sound.d.lua:63 #1', {
       kind: 'nil',
     })
   }
@@ -3235,12 +3294,12 @@ export class SoundInstance {
    */
   public SetFormat(frequency: number, sixteenBit: boolean, stereo: boolean): void {
     const [result] = this.native.SetFormat(frequency, sixteenBit, stereo)
-    checkSdkReturn(result, 'Sound:SetFormat .emmylua/Sound.d.lua:72 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sound:SetFormat .emmylua/Sound.d.lua:72 #1', { kind: 'nil' })
   }
   /** Enable or disable looping. Enabling uses the entire sound as the loop range. */
   public SetLooped(enable: boolean): void {
     const [result] = this.native.SetLooped(enable)
-    checkSdkReturn(result, 'Sound:SetLooped .emmylua/Sound.d.lua:77 #1', {
+    SdkReturn.check(result, 'Sound:SetLooped .emmylua/Sound.d.lua:77 #1', {
       kind: 'nil',
     })
   }
@@ -3250,22 +3309,22 @@ export class SoundInstance {
    */
   public SetLoop(repeatOffset: number, endOffset: number): void {
     const [result] = this.native.SetLoop(repeatOffset, endOffset)
-    checkSdkReturn(result, 'Sound:SetLoop .emmylua/Sound.d.lua:84 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sound:SetLoop .emmylua/Sound.d.lua:84 #1', { kind: 'nil' })
   }
   /** Rebuild interpolation safety samples after modifying raw data or loop boundaries. */
   public FixInterpolation(): void {
     const [result] = this.native.FixInterpolation()
-    checkSdkReturn(result, 'Sound:FixInterpolation .emmylua/Sound.d.lua:88 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sound:FixInterpolation .emmylua/Sound.d.lua:88 #1', { kind: 'nil' })
   }
   /** Return the sound length in seconds. */
   public GetLength(): number {
-    return checkSdkReturn(this.native.GetLength(), 'Sound:GetLength .emmylua/Sound.d.lua:92 #1', {
+    return SdkReturn.check(this.native.GetLength(), 'Sound:GetLength .emmylua/Sound.d.lua:92 #1', {
       kind: 'number',
     })
   }
   /** Return the raw data size in bytes. */
   public GetDataSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDataSize(),
       'Sound:GetDataSize .emmylua/Sound.d.lua:96 #1',
       { kind: 'integer' },
@@ -3273,7 +3332,7 @@ export class SoundInstance {
   }
   /** Return bytes per interleaved sample frame (1 or 2 bytes per channel sample, multiplied by channel count). */
   public GetSampleSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSampleSize(),
       'Sound:GetSampleSize .emmylua/Sound.d.lua:100 #1',
       { kind: 'integer' },
@@ -3284,7 +3343,7 @@ export class SoundInstance {
    * @returns sample rate in Hz
    */
   public GetFrequency(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFrequency(),
       'Sound:GetFrequency .emmylua/Sound.d.lua:104 #1',
       { kind: 'number' },
@@ -3295,7 +3354,7 @@ export class SoundInstance {
    * @returns sample rate in Hz
    */
   public GetIntFrequency(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIntFrequency(),
       'Sound:GetIntFrequency .emmylua/Sound.d.lua:108 #1',
       { kind: 'integer' },
@@ -3303,13 +3362,13 @@ export class SoundInstance {
   }
   /** Return whether playback loops. */
   public IsLooped(): boolean {
-    return checkSdkReturn(this.native.IsLooped(), 'Sound:IsLooped .emmylua/Sound.d.lua:112 #1', {
+    return SdkReturn.check(this.native.IsLooped(), 'Sound:IsLooped .emmylua/Sound.d.lua:112 #1', {
       kind: 'boolean',
     })
   }
   /** Return whether samples use 16-bit encoding. */
   public IsSixteenBit(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSixteenBit(),
       'Sound:IsSixteenBit .emmylua/Sound.d.lua:116 #1',
       { kind: 'boolean' },
@@ -3317,22 +3376,22 @@ export class SoundInstance {
   }
   /** Return whether samples have two interleaved channels. */
   public IsStereo(): boolean {
-    return checkSdkReturn(this.native.IsStereo(), 'Sound:IsStereo .emmylua/Sound.d.lua:120 #1', {
+    return SdkReturn.check(this.native.IsStereo(), 'Sound:IsStereo .emmylua/Sound.d.lua:120 #1', {
       kind: 'boolean',
     })
   }
   /** Return whether the resource is compressed and decoded through a streaming decoder. */
   public IsCompressed(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsCompressed(),
       'Sound:IsCompressed .emmylua/Sound.d.lua:124 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 Sound。 */
-  public static new(): Sound {
-    return SoundInstance.wrap(
-      checkSdkReturn(Raw.Sound.new(), 'Sound.new .emmylua/Sound.d.lua:18 #1', {
+  public static construct(): Sound {
+    return Sound.wrap(
+      SdkReturn.check(Raw.Sound.new(), 'Sound.new .emmylua/Sound.d.lua:18 #1', {
         kind: 'Sound',
         classes: ['Sound'],
       }),
@@ -3340,7 +3399,7 @@ export class SoundInstance {
   }
   /** Load raw bytes. Raw data keeps the Sound object's current format; call SetFormat explicitly because raw bytes do not carry format metadata. */
   public LoadRawByDeserializer(source: Deserializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadRaw(source.native),
       'Sound:LoadRaw .emmylua/Sound.d.lua:23 #1',
       { kind: 'boolean' },
@@ -3349,7 +3408,7 @@ export class SoundInstance {
 
   /** Load an uncompressed WAV resource and read its format from the file header. */
   public LoadWavByDeserializer(source: Deserializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadWav(source.native),
       'Sound:LoadWav .emmylua/Sound.d.lua:33 #1',
       { kind: 'boolean' },
@@ -3358,7 +3417,7 @@ export class SoundInstance {
 
   /** Load Ogg Vorbis data. Decoding is performed while the sound is played. */
   public LoadOggVorbisByDeserializer(source: Deserializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadOggVorbis(source.native),
       'Sound:LoadOggVorbis .emmylua/Sound.d.lua:43 #1',
       { kind: 'boolean' },
@@ -3367,23 +3426,22 @@ export class SoundInstance {
 
   /** Load MP3 data. Decoding is performed while the sound is played. */
   public LoadMp3ByDeserializer(source: Deserializer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadMp3(source.native),
       'Sound:LoadMp3 .emmylua/Sound.d.lua:53 #1',
       { kind: 'boolean' },
     )
   }
-}
-/** 以 SoundInstance 访问 Sound 的属性和实例方法。 */
-export type Sound = SoundInstance
-/** 创建使用默认参数的 Sound。 */
-export function Sound(): Sound {
-  return SoundInstance.wrap(
-    checkSdkReturn(Raw.Sound(), 'Sound .emmylua/Sound.d.lua:6 #1', {
-      kind: 'Sound',
-      classes: ['Sound'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Sound。 */
+  public static create(): Sound {
+    return Sound.wrap(
+      SdkReturn.check(Raw.Sound(), 'Sound .emmylua/Sound.d.lua:6 #1', {
+        kind: 'Sound',
+        classes: ['Sound'],
+      }),
+    )
+  }
 }
 
 /**
@@ -3391,19 +3449,19 @@ export function Sound(): Sound {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class FileSystemInstance {
+export class FileSystem {
   /** @internal */
   public readonly native: Raw.FileSystem
   private constructor(value: Raw.FileSystem) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.FileSystem): FileSystemInstance {
-    return new FileSystemInstance(value)
+  public static wrap(value: Raw.FileSystem): FileSystem {
+    return new FileSystem(value)
   }
   /** Set FileSystem current dir. */
   public SetCurrentDir(pathName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetCurrentDir(pathName),
       'FileSystem:SetCurrentDir .emmylua/FileSystem.d.lua:9 #1',
       { kind: 'boolean' },
@@ -3411,7 +3469,7 @@ export class FileSystemInstance {
   }
   /** Create a directory and any missing parents. If existOk is false, an existing target is an error. */
   public CreateDir(pathName: string, ...options: [existOk?: boolean]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.CreateDir(pathName, ...options),
       'FileSystem:CreateDir .emmylua/FileSystem.d.lua:15 #1',
       { kind: 'boolean' },
@@ -3420,13 +3478,17 @@ export class FileSystemInstance {
   /** Set FileSystem execute console commands. */
   public SetExecuteConsoleCommands(enable: boolean): void {
     const [result] = this.native.SetExecuteConsoleCommands(enable)
-    checkSdkReturn(result, 'FileSystem:SetExecuteConsoleCommands .emmylua/FileSystem.d.lua:19 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'FileSystem:SetExecuteConsoleCommands .emmylua/FileSystem.d.lua:19 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** 执行系统命令并返回执行结果。 */
   public SystemCommand(commandLine: string, ...options: [redirectStdOutToLog?: boolean]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SystemCommand(commandLine, ...options),
       'FileSystem:SystemCommand .emmylua/FileSystem.d.lua:24 #1',
       { kind: 'integer' },
@@ -3434,7 +3496,7 @@ export class FileSystemInstance {
   }
   /** System run on FileSystem using fileName, argumentsValue. */
   public SystemRun(fileName: string, argumentsValue: ReadonlyArray<string>): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SystemRun(fileName, argumentsValue),
       'FileSystem:SystemRun .emmylua/FileSystem.d.lua:29 #1',
       { kind: 'integer' },
@@ -3442,7 +3504,7 @@ export class FileSystemInstance {
   }
   /** System command async on FileSystem using commandLine. */
   public SystemCommandAsync(commandLine: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SystemCommandAsync(commandLine),
       'FileSystem:SystemCommandAsync .emmylua/FileSystem.d.lua:33 #1',
       { kind: 'integer' },
@@ -3450,7 +3512,7 @@ export class FileSystemInstance {
   }
   /** System run async on FileSystem using fileName, argumentsValue. */
   public SystemRunAsync(fileName: string, argumentsValue: ReadonlyArray<string>): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SystemRunAsync(fileName, argumentsValue),
       'FileSystem:SystemRunAsync .emmylua/FileSystem.d.lua:38 #1',
       { kind: 'integer' },
@@ -3458,7 +3520,7 @@ export class FileSystemInstance {
   }
   /** 用系统关联的应用打开指定路径。 */
   public SystemOpen(fileName: string, ...options: [mode?: string]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SystemOpen(fileName, ...options),
       'FileSystem:SystemOpen .emmylua/FileSystem.d.lua:43 #1',
       { kind: 'boolean' },
@@ -3466,7 +3528,7 @@ export class FileSystemInstance {
   }
   /** 将源文件复制到指定位置。 */
   public Copy(srcFileName: string, destFileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Copy(srcFileName, destFileName),
       'FileSystem:Copy .emmylua/FileSystem.d.lua:48 #1',
       { kind: 'boolean' },
@@ -3478,7 +3540,7 @@ export class FileSystemInstance {
     destFileName: string,
     ...options: [allowFallback?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Rename(srcFileName, destFileName, ...options),
       'FileSystem:Rename .emmylua/FileSystem.d.lua:55 #1',
       { kind: 'boolean' },
@@ -3486,7 +3548,7 @@ export class FileSystemInstance {
   }
   /** 删除FileSystem 的数据。 */
   public Delete(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Delete(fileName),
       'FileSystem:Delete .emmylua/FileSystem.d.lua:59 #1',
       { kind: 'boolean' },
@@ -3494,7 +3556,7 @@ export class FileSystemInstance {
   }
   /** Set FileSystem last modified time. */
   public SetLastModifiedTime(fileName: string, newTime: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetLastModifiedTime(fileName, newTime),
       'FileSystem:SetLastModifiedTime .emmylua/FileSystem.d.lua:64 #1',
       { kind: 'boolean' },
@@ -3502,7 +3564,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem current dir. */
   public GetCurrentDir(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCurrentDir(),
       'FileSystem:GetCurrentDir .emmylua/FileSystem.d.lua:67 #1',
       { kind: 'string' },
@@ -3510,7 +3572,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem execute console commands. */
   public GetExecuteConsoleCommands(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetExecuteConsoleCommands(),
       'FileSystem:GetExecuteConsoleCommands .emmylua/FileSystem.d.lua:70 #1',
       { kind: 'boolean' },
@@ -3518,7 +3580,7 @@ export class FileSystemInstance {
   }
   /** Check for registered paths on FileSystem. */
   public HasRegisteredPaths(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasRegisteredPaths(),
       'FileSystem:HasRegisteredPaths .emmylua/FileSystem.d.lua:73 #1',
       { kind: 'boolean' },
@@ -3526,7 +3588,7 @@ export class FileSystemInstance {
   }
   /** Check FileSystem access. */
   public CheckAccess(pathName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.CheckAccess(pathName),
       'FileSystem:CheckAccess .emmylua/FileSystem.d.lua:77 #1',
       { kind: 'boolean' },
@@ -3534,7 +3596,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem last modified time. */
   public GetLastModifiedTime(fileName: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLastModifiedTime(fileName),
       'FileSystem:GetLastModifiedTime .emmylua/FileSystem.d.lua:81 #1',
       { kind: 'integer' },
@@ -3542,7 +3604,7 @@ export class FileSystemInstance {
   }
   /** 检查给定路径是否指向已有文件。 */
   public FileExists(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FileExists(fileName),
       'FileSystem:FileExists .emmylua/FileSystem.d.lua:85 #1',
       { kind: 'boolean' },
@@ -3550,7 +3612,7 @@ export class FileSystemInstance {
   }
   /** 检查给定目录是否存在。 */
   public DirExists(pathName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.DirExists(pathName),
       'FileSystem:DirExists .emmylua/FileSystem.d.lua:89 #1',
       { kind: 'boolean' },
@@ -3563,7 +3625,7 @@ export class FileSystemInstance {
     flags: number,
     recursive: boolean,
   ): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ScanDir(pathName, filter, flags, recursive),
       'FileSystem:ScanDir .emmylua/FileSystem.d.lua:96 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -3571,7 +3633,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem program dir. */
   public GetProgramDir(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetProgramDir(),
       'FileSystem:GetProgramDir .emmylua/FileSystem.d.lua:99 #1',
       { kind: 'string' },
@@ -3579,7 +3641,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem user documents dir. */
   public GetUserDocumentsDir(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUserDocumentsDir(),
       'FileSystem:GetUserDocumentsDir .emmylua/FileSystem.d.lua:102 #1',
       { kind: 'string' },
@@ -3587,7 +3649,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem app preferences dir. */
   public GetAppPreferencesDir(org: string, app: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAppPreferencesDir(org, app),
       'FileSystem:GetAppPreferencesDir .emmylua/FileSystem.d.lua:107 #1',
       { kind: 'string' },
@@ -3595,7 +3657,7 @@ export class FileSystemInstance {
   }
   /** Return FileSystem temporary dir. */
   public GetTemporaryDir(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTemporaryDir(),
       'FileSystem:GetTemporaryDir .emmylua/FileSystem.d.lua:110 #1',
       { kind: 'string' },
@@ -3603,32 +3665,41 @@ export class FileSystemInstance {
   }
   /** Check for persistent FS on FileSystem. */
   public HasPersistentFS(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasPersistentFS(),
       'FileSystem:HasPersistentFS .emmylua/FileSystem.d.lua:113 #1',
       { kind: 'boolean' },
     )
   }
+
+  /** Return file system. */
+  public static getInstance(): FileSystem {
+    return FileSystem.wrap(
+      SdkReturn.check(Raw.GetFileSystem(), 'GetFileSystem .emmylua/FileSystem.d.lua:169 #1', {
+        kind: 'FileSystem',
+        classes: ['FileSystem'],
+      }),
+    )
+  }
+
+  /** 查询目录、文件及路径，执行文件系统操作。 */
+  public static readonly instance: FileSystem = FileSystem.wrap(Raw.fileSystem)
 }
-/** 查询目录、文件及路径，执行文件系统操作。 */
-export type FileSystem = FileSystemInstance
-/** 查询目录、文件及路径，执行文件系统操作。 */
-export const fileSystem: FileSystem = FileSystemInstance.wrap(Raw.fileSystem)
 
 /**
  * 定义网格使用的渲染技术、纹理和着色器参数。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class MaterialInstance {
+export class Material {
   /** @internal */
   public readonly native: Raw.Material
   private constructor(value: Raw.Material) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Material): MaterialInstance {
-    return new MaterialInstance(value)
+  public static wrap(value: Raw.Material): Material {
+    return new Material(value)
   }
   /** The Material vertex shader defines. */
   public get vertexShaderDefines(): string {
@@ -3709,13 +3780,13 @@ export class MaterialInstance {
   /** Set Material number of techniques. */
   public SetNumTechniques(num: number): void {
     const [result] = this.native.SetNumTechniques(num)
-    checkSdkReturn(result, 'Material:SetNumTechniques .emmylua/Material.d.lua:31 #1', {
+    SdkReturn.check(result, 'Material:SetNumTechniques .emmylua/Material.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   /** Set Material surface shader. */
   public SetSurfaceShader(resourceName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSurfaceShader(resourceName),
       'Material:SetSurfaceShader .emmylua/Material.d.lua:46 #1',
       { kind: 'boolean' },
@@ -3724,21 +3795,21 @@ export class MaterialInstance {
   /** Set Material vertex shader defines. */
   public SetVertexShaderDefines(defines: string): void {
     const [result] = this.native.SetVertexShaderDefines(defines)
-    checkSdkReturn(result, 'Material:SetVertexShaderDefines .emmylua/Material.d.lua:50 #1', {
+    SdkReturn.check(result, 'Material:SetVertexShaderDefines .emmylua/Material.d.lua:50 #1', {
       kind: 'nil',
     })
   }
   /** Set Material pixel shader defines. */
   public SetPixelShaderDefines(defines: string): void {
     const [result] = this.native.SetPixelShaderDefines(defines)
-    checkSdkReturn(result, 'Material:SetPixelShaderDefines .emmylua/Material.d.lua:54 #1', {
+    SdkReturn.check(result, 'Material:SetPixelShaderDefines .emmylua/Material.d.lua:54 #1', {
       kind: 'nil',
     })
   }
   /** Set Material shader parameter animation wrap mode. */
   public SetShaderParameterAnimationWrapMode(name: string, wrapMode: number): void {
     const [result] = this.native.SetShaderParameterAnimationWrapMode(name, wrapMode)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Material:SetShaderParameterAnimationWrapMode .emmylua/Material.d.lua:75 #1',
       { kind: 'nil' },
@@ -3747,7 +3818,7 @@ export class MaterialInstance {
   /** Set Material shader parameter animation speed. */
   public SetShaderParameterAnimationSpeed(name: string, speed: number): void {
     const [result] = this.native.SetShaderParameterAnimationSpeed(name, speed)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'Material:SetShaderParameterAnimationSpeed .emmylua/Material.d.lua:80 #1',
       { kind: 'nil' },
@@ -3756,11 +3827,11 @@ export class MaterialInstance {
   /** 绑定绘制所用的纹理资源。 */
   public SetTexture(unit: number, texture: Texture): void {
     const [result] = this.native.SetTexture(unit, texture.native)
-    checkSdkReturn(result, 'Material:SetTexture .emmylua/Material.d.lua:85 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetTexture .emmylua/Material.d.lua:85 #1', { kind: 'nil' })
   }
   /** Set Material surface texture. */
   public SetSurfaceTexture(sourceName: string, texture: Texture): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSurfaceTexture(sourceName, texture.native),
       'Material:SetSurfaceTexture .emmylua/Material.d.lua:90 #1',
       { kind: 'boolean' },
@@ -3769,34 +3840,36 @@ export class MaterialInstance {
   /** Set Material UV transform. */
   public SetUVTransform(offset: Vector2, rotation: number, repeat_: Vector2): void {
     const [result] = this.native.SetUVTransform(offset.native, rotation, repeat_.native)
-    checkSdkReturn(result, 'Material:SetUVTransform .emmylua/Material.d.lua:96 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetUVTransform .emmylua/Material.d.lua:96 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Material UV tiling. */
   public SetUVTiling(tiling: Vector2): void {
     const [result] = this.native.SetUVTiling(tiling.native)
-    checkSdkReturn(result, 'Material:SetUVTiling .emmylua/Material.d.lua:106 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetUVTiling .emmylua/Material.d.lua:106 #1', { kind: 'nil' })
   }
   /** Set Material UV offset. */
   public SetUVOffset(offset: Vector2): void {
     const [result] = this.native.SetUVOffset(offset.native)
-    checkSdkReturn(result, 'Material:SetUVOffset .emmylua/Material.d.lua:110 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetUVOffset .emmylua/Material.d.lua:110 #1', { kind: 'nil' })
   }
   /** Set Material UV speed. */
   public SetUVSpeed(speed: Vector2): void {
     const [result] = this.native.SetUVSpeed(speed.native)
-    checkSdkReturn(result, 'Material:SetUVSpeed .emmylua/Material.d.lua:114 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetUVSpeed .emmylua/Material.d.lua:114 #1', { kind: 'nil' })
   }
   /** Set Material tex rotation. */
   public SetTexRotation(rotate: number): void {
     const [result] = this.native.SetTexRotation(rotate)
-    checkSdkReturn(result, 'Material:SetTexRotation .emmylua/Material.d.lua:118 #1', {
+    SdkReturn.check(result, 'Material:SetTexRotation .emmylua/Material.d.lua:118 #1', {
       kind: 'nil',
     })
   }
   /** Return Material UV tiling. */
   public GetUVTiling(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetUVTiling(),
         'Material:GetUVTiling .emmylua/Material.d.lua:121 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -3805,8 +3878,8 @@ export class MaterialInstance {
   }
   /** Return Material UV offset. */
   public GetUVOffset(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetUVOffset(),
         'Material:GetUVOffset .emmylua/Material.d.lua:124 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -3815,8 +3888,8 @@ export class MaterialInstance {
   }
   /** Return Material UV speed. */
   public GetUVSpeed(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetUVSpeed(),
         'Material:GetUVSpeed .emmylua/Material.d.lua:127 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -3825,7 +3898,7 @@ export class MaterialInstance {
   }
   /** Return Material tex rotation. */
   public GetTexRotation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTexRotation(),
       'Material:GetTexRotation .emmylua/Material.d.lua:130 #1',
       { kind: 'number' },
@@ -3834,31 +3907,31 @@ export class MaterialInstance {
   /** Set Material cull mode. */
   public SetCullMode(mode: number): void {
     const [result] = this.native.SetCullMode(mode)
-    checkSdkReturn(result, 'Material:SetCullMode .emmylua/Material.d.lua:134 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetCullMode .emmylua/Material.d.lua:134 #1', { kind: 'nil' })
   }
   /** Set Material shadow cull mode. */
   public SetShadowCullMode(mode: number): void {
     const [result] = this.native.SetShadowCullMode(mode)
-    checkSdkReturn(result, 'Material:SetShadowCullMode .emmylua/Material.d.lua:138 #1', {
+    SdkReturn.check(result, 'Material:SetShadowCullMode .emmylua/Material.d.lua:138 #1', {
       kind: 'nil',
     })
   }
   /** Set Material fill mode. */
   public SetFillMode(mode: number): void {
     const [result] = this.native.SetFillMode(mode)
-    checkSdkReturn(result, 'Material:SetFillMode .emmylua/Material.d.lua:142 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetFillMode .emmylua/Material.d.lua:142 #1', { kind: 'nil' })
   }
   /** Set Material alpha to coverage. */
   public SetAlphaToCoverage(enable: boolean): void {
     const [result] = this.native.SetAlphaToCoverage(enable)
-    checkSdkReturn(result, 'Material:SetAlphaToCoverage .emmylua/Material.d.lua:150 #1', {
+    SdkReturn.check(result, 'Material:SetAlphaToCoverage .emmylua/Material.d.lua:150 #1', {
       kind: 'nil',
     })
   }
   /** Set Material line anti alias. */
   public SetLineAntiAlias(enable: boolean): void {
     const [result] = this.native.SetLineAntiAlias(enable)
-    checkSdkReturn(result, 'Material:SetLineAntiAlias .emmylua/Material.d.lua:154 #1', {
+    SdkReturn.check(result, 'Material:SetLineAntiAlias .emmylua/Material.d.lua:154 #1', {
       kind: 'nil',
     })
   }
@@ -3868,39 +3941,39 @@ export class MaterialInstance {
    */
   public SetRenderOrder(renderOrder: number): void {
     const [result] = this.native.SetRenderOrder(renderOrder)
-    checkSdkReturn(result, 'Material:SetRenderOrder .emmylua/Material.d.lua:158 #1', {
+    SdkReturn.check(result, 'Material:SetRenderOrder .emmylua/Material.d.lua:158 #1', {
       kind: 'nil',
     })
   }
   /** Set Material occlusion. */
   public SetOcclusion(enable: boolean): void {
     const [result] = this.native.SetOcclusion(enable)
-    checkSdkReturn(result, 'Material:SetOcclusion .emmylua/Material.d.lua:162 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetOcclusion .emmylua/Material.d.lua:162 #1', { kind: 'nil' })
   }
   /** Remove Material shader parameter. */
   public RemoveShaderParameter(name: string): void {
     const [result] = this.native.RemoveShaderParameter(name)
-    checkSdkReturn(result, 'Material:RemoveShaderParameter .emmylua/Material.d.lua:170 #1', {
+    SdkReturn.check(result, 'Material:RemoveShaderParameter .emmylua/Material.d.lua:170 #1', {
       kind: 'nil',
     })
   }
   /** Clear Material shader parameters. */
   public ClearShaderParameters(): void {
     const [result] = this.native.ClearShaderParameters()
-    checkSdkReturn(result, 'Material:ClearShaderParameters .emmylua/Material.d.lua:173 #1', {
+    SdkReturn.check(result, 'Material:ClearShaderParameters .emmylua/Material.d.lua:173 #1', {
       kind: 'nil',
     })
   }
   /** Clear Material unused shader parameters. */
   public ClearUnusedShaderParameters(): void {
     const [result] = this.native.ClearUnusedShaderParameters()
-    checkSdkReturn(result, 'Material:ClearUnusedShaderParameters .emmylua/Material.d.lua:176 #1', {
+    SdkReturn.check(result, 'Material:ClearUnusedShaderParameters .emmylua/Material.d.lua:176 #1', {
       kind: 'nil',
     })
   }
   /** 将当前状态以 JSON 格式写入目标。 */
   public SaveJSON(dest: JSONValue): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveJSON(dest.native),
       'Material:SaveJSON .emmylua/Material.d.lua:180 #1',
       { kind: 'boolean' },
@@ -3908,7 +3981,7 @@ export class MaterialInstance {
   }
   /** 从 JSON 数据恢复当前状态。 */
   public LoadJSON(source: JSONValue): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.LoadJSON(source.native),
       'Material:LoadJSON .emmylua/Material.d.lua:188 #1',
       { kind: 'boolean' },
@@ -3917,14 +3990,14 @@ export class MaterialInstance {
   /** Release Material shaders. */
   public ReleaseShaders(): void {
     const [result] = this.native.ReleaseShaders()
-    checkSdkReturn(result, 'Material:ReleaseShaders .emmylua/Material.d.lua:191 #1', {
+    SdkReturn.check(result, 'Material:ReleaseShaders .emmylua/Material.d.lua:191 #1', {
       kind: 'nil',
     })
   }
   /** 创建当前对象的副本。 */
   public Clone(...options: [cloneName?: string]): Material {
-    return MaterialInstance.wrap(
-      checkSdkReturn(
+    return Material.wrap(
+      SdkReturn.check(
         this.native.Clone(...options),
         'Material:Clone .emmylua/Material.d.lua:195 #1',
         { kind: 'Material', classes: ['Material'] },
@@ -3934,20 +4007,20 @@ export class MaterialInstance {
   /** Sort Material techniques. */
   public SortTechniques(): void {
     const [result] = this.native.SortTechniques()
-    checkSdkReturn(result, 'Material:SortTechniques .emmylua/Material.d.lua:198 #1', {
+    SdkReturn.check(result, 'Material:SortTechniques .emmylua/Material.d.lua:198 #1', {
       kind: 'nil',
     })
   }
   /** Mark Material for aux view. */
   public MarkForAuxView(frameNumber: number): void {
     const [result] = this.native.MarkForAuxView(frameNumber)
-    checkSdkReturn(result, 'Material:MarkForAuxView .emmylua/Material.d.lua:202 #1', {
+    SdkReturn.check(result, 'Material:MarkForAuxView .emmylua/Material.d.lua:202 #1', {
       kind: 'nil',
     })
   }
   /** Return Material number of techniques. */
   public GetNumTechniques(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumTechniques(),
       'Material:GetNumTechniques .emmylua/Material.d.lua:205 #1',
       { kind: 'integer' },
@@ -3955,8 +4028,8 @@ export class MaterialInstance {
   }
   /** 读取绑定的纹理资源。 */
   public GetTexture(unit: number): Texture {
-    return TextureInstance.wrap(
-      checkSdkReturn(
+    return Texture.wrap(
+      SdkReturn.check(
         this.native.GetTexture(unit),
         'Material:GetTexture .emmylua/Material.d.lua:221 #1',
         {
@@ -3975,8 +4048,8 @@ export class MaterialInstance {
   }
   /** Return Material surface texture. */
   public GetSurfaceTexture(sourceName: string): Texture {
-    return TextureInstance.wrap(
-      checkSdkReturn(
+    return Texture.wrap(
+      SdkReturn.check(
         this.native.GetSurfaceTexture(sourceName),
         'Material:GetSurfaceTexture .emmylua/Material.d.lua:225 #1',
         {
@@ -3995,7 +4068,7 @@ export class MaterialInstance {
   }
   /** Return Material vertex shader defines. */
   public GetVertexShaderDefines(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexShaderDefines(),
       'Material:GetVertexShaderDefines .emmylua/Material.d.lua:228 #1',
       { kind: 'string' },
@@ -4003,7 +4076,7 @@ export class MaterialInstance {
   }
   /** Return Material pixel shader defines. */
   public GetPixelShaderDefines(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPixelShaderDefines(),
       'Material:GetPixelShaderDefines .emmylua/Material.d.lua:231 #1',
       { kind: 'string' },
@@ -4011,7 +4084,7 @@ export class MaterialInstance {
   }
   /** Return Material shader parameter animation wrap mode. */
   public GetShaderParameterAnimationWrapMode(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShaderParameterAnimationWrapMode(name),
       'Material:GetShaderParameterAnimationWrapMode .emmylua/Material.d.lua:239 #1',
       { kind: 'integer' },
@@ -4019,7 +4092,7 @@ export class MaterialInstance {
   }
   /** Return Material shader parameter animation speed. */
   public GetShaderParameterAnimationSpeed(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShaderParameterAnimationSpeed(name),
       'Material:GetShaderParameterAnimationSpeed .emmylua/Material.d.lua:243 #1',
       { kind: 'number' },
@@ -4027,7 +4100,7 @@ export class MaterialInstance {
   }
   /** Return Material cull mode. */
   public GetCullMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCullMode(),
       'Material:GetCullMode .emmylua/Material.d.lua:246 #1',
       { kind: 'integer' },
@@ -4035,7 +4108,7 @@ export class MaterialInstance {
   }
   /** Return Material shadow cull mode. */
   public GetShadowCullMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetShadowCullMode(),
       'Material:GetShadowCullMode .emmylua/Material.d.lua:249 #1',
       { kind: 'integer' },
@@ -4043,7 +4116,7 @@ export class MaterialInstance {
   }
   /** Return Material fill mode. */
   public GetFillMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFillMode(),
       'Material:GetFillMode .emmylua/Material.d.lua:252 #1',
       { kind: 'integer' },
@@ -4051,7 +4124,7 @@ export class MaterialInstance {
   }
   /** Return Material alpha to coverage. */
   public GetAlphaToCoverage(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAlphaToCoverage(),
       'Material:GetAlphaToCoverage .emmylua/Material.d.lua:258 #1',
       { kind: 'boolean' },
@@ -4059,7 +4132,7 @@ export class MaterialInstance {
   }
   /** Return Material line anti alias. */
   public GetLineAntiAlias(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLineAntiAlias(),
       'Material:GetLineAntiAlias .emmylua/Material.d.lua:261 #1',
       { kind: 'boolean' },
@@ -4067,7 +4140,7 @@ export class MaterialInstance {
   }
   /** Return Material render order. */
   public GetRenderOrder(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRenderOrder(),
       'Material:GetRenderOrder .emmylua/Material.d.lua:264 #1',
       { kind: 'number' },
@@ -4075,7 +4148,7 @@ export class MaterialInstance {
   }
   /** Return Material occlusion. */
   public GetOcclusion(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOcclusion(),
       'Material:GetOcclusion .emmylua/Material.d.lua:267 #1',
       { kind: 'boolean' },
@@ -4083,7 +4156,7 @@ export class MaterialInstance {
   }
   /** Return Material specular. */
   public GetSpecular(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSpecular(),
       'Material:GetSpecular .emmylua/Material.d.lua:270 #1',
       { kind: 'boolean' },
@@ -4091,7 +4164,7 @@ export class MaterialInstance {
   }
   /** The Material depth bias. */
   public get depthBias(): BiasParameters {
-    return BiasParametersInstance.wrap(this.native.depthBias)
+    return BiasParameters.wrap(this.native.depthBias)
   }
   /** Set Material technique. */
   public SetTechnique(
@@ -4100,12 +4173,12 @@ export class MaterialInstance {
     ...options: [qualityLevel?: number, lodDistance?: number]
   ): void {
     const [result] = this.native.SetTechnique(index, tech.native, ...options)
-    checkSdkReturn(result, 'Material:SetTechnique .emmylua/Material.d.lua:38 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetTechnique .emmylua/Material.d.lua:38 #1', { kind: 'nil' })
   }
   /** Return Material shader parameter. */
   public GetShaderParameter(name: string): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetShaderParameter(name),
         'Material:GetShaderParameter .emmylua/Material.d.lua:63 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -4119,19 +4192,19 @@ export class MaterialInstance {
     ...options: [wrapMode?: number, speed?: number]
   ): void {
     const [result] = this.native.SetShaderParameterAnimation(name, animation.native, ...options)
-    checkSdkReturn(result, 'Material:SetShaderParameterAnimation .emmylua/Material.d.lua:70 #1', {
+    SdkReturn.check(result, 'Material:SetShaderParameterAnimation .emmylua/Material.d.lua:70 #1', {
       kind: 'nil',
     })
   }
   /** Set Material depth bias. */
   public SetDepthBias(parameters: BiasParameters): void {
     const [result] = this.native.SetDepthBias(parameters.native)
-    checkSdkReturn(result, 'Material:SetDepthBias .emmylua/Material.d.lua:146 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Material:SetDepthBias .emmylua/Material.d.lua:146 #1', { kind: 'nil' })
   }
   /** Return Material technique. */
   public GetTechnique(index: number): Technique {
-    return TechniqueInstance.wrap(
-      checkSdkReturn(
+    return Technique.wrap(
+      SdkReturn.check(
         this.native.GetTechnique(index),
         'Material:GetTechnique .emmylua/Material.d.lua:209 #1',
         { kind: 'Technique', classes: ['Technique'] },
@@ -4140,8 +4213,8 @@ export class MaterialInstance {
   }
   /** Return Material surface shader. */
   public GetSurfaceShader(): SurfaceShader {
-    return SurfaceShaderInstance.wrap(
-      checkSdkReturn(
+    return SurfaceShader.wrap(
+      SdkReturn.check(
         this.native.GetSurfaceShader(),
         'Material:GetSurfaceShader .emmylua/Material.d.lua:212 #1',
         { kind: 'SurfaceShader', classes: ['SurfaceShader'] },
@@ -4150,8 +4223,8 @@ export class MaterialInstance {
   }
   /** Return Material pass. */
   public GetPass(index: number, passName: string): Pass {
-    return PassInstance.wrap(
-      checkSdkReturn(
+    return Pass.wrap(
+      SdkReturn.check(
         this.native.GetPass(index, passName),
         'Material:GetPass .emmylua/Material.d.lua:217 #1',
         { kind: 'Pass', classes: ['Pass'] },
@@ -4160,8 +4233,8 @@ export class MaterialInstance {
   }
   /** Return Material shader parameter animation. */
   public GetShaderParameterAnimation(name: string): ValueAnimation {
-    return ValueAnimationInstance.wrap(
-      checkSdkReturn(
+    return ValueAnimation.wrap(
+      SdkReturn.check(
         this.native.GetShaderParameterAnimation(name),
         'Material:GetShaderParameterAnimation .emmylua/Material.d.lua:235 #1',
         { kind: 'ValueAnimation', classes: ['ValueAnimation'] },
@@ -4170,8 +4243,8 @@ export class MaterialInstance {
   }
   /** Return Material depth bias. */
   public GetDepthBias(): BiasParameters {
-    return BiasParametersInstance.wrap(
-      checkSdkReturn(
+    return BiasParameters.wrap(
+      SdkReturn.check(
         this.native.GetDepthBias(),
         'Material:GetDepthBias .emmylua/Material.d.lua:255 #1',
         { kind: 'BiasParameters', classes: ['BiasParameters'] },
@@ -4179,9 +4252,9 @@ export class MaterialInstance {
     )
   }
   /** 创建使用默认参数的 Material。 */
-  public static new(): Material {
-    return MaterialInstance.wrap(
-      checkSdkReturn(Raw.Material.new(), 'Material.new .emmylua/Material.d.lua:27 #1', {
+  public static construct(): Material {
+    return Material.wrap(
+      SdkReturn.check(Raw.Material.new(), 'Material.new .emmylua/Material.d.lua:27 #1', {
         kind: 'Material',
         classes: ['Material'],
       }),
@@ -4189,7 +4262,7 @@ export class MaterialInstance {
   }
   /** Save Material JSON by file name. */
   public SaveJSONByFileName(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveJSON(fileName),
       'Material:SaveJSON .emmylua/Material.d.lua:184 #1',
       { kind: 'boolean' },
@@ -4197,7 +4270,7 @@ export class MaterialInstance {
   }
   /** Set Material surface shader by surface shader. */
   public SetSurfaceShaderBySurfaceShader(shader: SurfaceShader): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSurfaceShader(shader.native),
       'Material:SetSurfaceShader .emmylua/Material.d.lua:42 #1',
       { kind: 'boolean' },
@@ -4207,7 +4280,7 @@ export class MaterialInstance {
   /** Set Material shader parameter. */
   public SetShaderParameter(name: string, value: Variant): void {
     const [result] = this.native.SetShaderParameter(name, value.native)
-    checkSdkReturn(result, 'Material:SetShaderParameter .emmylua/Material.d.lua:59 #1', {
+    SdkReturn.check(result, 'Material:SetShaderParameter .emmylua/Material.d.lua:59 #1', {
       kind: 'nil',
     })
   }
@@ -4215,21 +4288,20 @@ export class MaterialInstance {
   /** Set Material UV transform by repeat. */
   public SetUVTransformByRepeat_(offset: Vector2, rotation: number, repeat_: number): void {
     const [result] = this.native.SetUVTransform(offset.native, rotation, repeat_)
-    checkSdkReturn(result, 'Material:SetUVTransform .emmylua/Material.d.lua:102 #1', {
+    SdkReturn.check(result, 'Material:SetUVTransform .emmylua/Material.d.lua:102 #1', {
       kind: 'nil',
     })
   }
-}
-/** 定义网格使用的渲染技术、纹理和着色器参数。 */
-export type Material = MaterialInstance
-/** 创建使用默认参数的 Material。 */
-export function Material(): Material {
-  return MaterialInstance.wrap(
-    checkSdkReturn(Raw.Material(), 'Material .emmylua/Material.d.lua:12 #1', {
-      kind: 'Material',
-      classes: ['Material'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Material。 */
+  public static create(): Material {
+    return Material.wrap(
+      SdkReturn.check(Raw.Material(), 'Material .emmylua/Material.d.lua:12 #1', {
+        kind: 'Material',
+        classes: ['Material'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4237,19 +4309,19 @@ export function Material(): Material {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ModelInstance {
+export class Model {
   /** @internal */
   public readonly native: Raw.Model
   private constructor(value: Raw.Model) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Model): ModelInstance {
-    return new ModelInstance(value)
+  public static wrap(value: Raw.Model): Model {
+    return new Model(value)
   }
   /** The Model bounding box. */
   public get boundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(this.native.boundingBox)
+    return BoundingBox.wrap(this.native.boundingBox)
   }
   /** Set the Model bounding box. */
   public set boundingBox(value: BoundingBox) {
@@ -4269,8 +4341,8 @@ export class ModelInstance {
   }
   /** 创建当前对象的副本。 */
   public Clone(...options: [cloneName?: string]): Model {
-    return ModelInstance.wrap(
-      checkSdkReturn(this.native.Clone(...options), 'Model:Clone .emmylua/Model.d.lua:23 #1', {
+    return Model.wrap(
+      SdkReturn.check(this.native.Clone(...options), 'Model:Clone .emmylua/Model.d.lua:23 #1', {
         kind: 'Model',
         classes: ['Model'],
       }),
@@ -4279,16 +4351,16 @@ export class ModelInstance {
   /** Set Model bounding box. */
   public SetBoundingBox(box: BoundingBox): void {
     const [result] = this.native.SetBoundingBox(box.native)
-    checkSdkReturn(result, 'Model:SetBoundingBox .emmylua/Model.d.lua:27 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Model:SetBoundingBox .emmylua/Model.d.lua:27 #1', { kind: 'nil' })
   }
   /** Set Model number of geometries. */
   public SetNumGeometries(num: number): void {
     const [result] = this.native.SetNumGeometries(num)
-    checkSdkReturn(result, 'Model:SetNumGeometries .emmylua/Model.d.lua:41 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Model:SetNumGeometries .emmylua/Model.d.lua:41 #1', { kind: 'nil' })
   }
   /** Set Model number of geometry lod levels. */
   public SetNumGeometryLodLevels(index: number, num: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetNumGeometryLodLevels(index, num),
       'Model:SetNumGeometryLodLevels .emmylua/Model.d.lua:46 #1',
       { kind: 'boolean' },
@@ -4296,7 +4368,7 @@ export class ModelInstance {
   }
   /** Set Model geometry center. */
   public SetGeometryCenter(index: number, center: Vector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetGeometryCenter(index, center.native),
       'Model:SetGeometryCenter .emmylua/Model.d.lua:57 #1',
       { kind: 'boolean' },
@@ -4304,8 +4376,8 @@ export class ModelInstance {
   }
   /** Return Model bounding box. */
   public GetBoundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(
-      checkSdkReturn(
+    return BoundingBox.wrap(
+      SdkReturn.check(
         this.native.GetBoundingBox(),
         'Model:GetBoundingBox .emmylua/Model.d.lua:60 #1',
         { kind: 'BoundingBox', classes: ['BoundingBox'] },
@@ -4314,7 +4386,7 @@ export class ModelInstance {
   }
   /** Return Model number of geometries. */
   public GetNumGeometries(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumGeometries(),
       'Model:GetNumGeometries .emmylua/Model.d.lua:66 #1',
       { kind: 'integer' },
@@ -4322,7 +4394,7 @@ export class ModelInstance {
   }
   /** Return Model number of geometry lod levels. */
   public GetNumGeometryLodLevels(index: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumGeometryLodLevels(index),
       'Model:GetNumGeometryLodLevels .emmylua/Model.d.lua:70 #1',
       { kind: 'integer' },
@@ -4330,8 +4402,8 @@ export class ModelInstance {
   }
   /** Return Model geometry center. */
   public GetGeometryCenter(index: number): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetGeometryCenter(index),
         'Model:GetGeometryCenter .emmylua/Model.d.lua:79 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -4340,7 +4412,7 @@ export class ModelInstance {
   }
   /** Return Model number of morphs. */
   public GetNumMorphs(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumMorphs(),
       'Model:GetNumMorphs .emmylua/Model.d.lua:82 #1',
       { kind: 'integer' },
@@ -4348,7 +4420,7 @@ export class ModelInstance {
   }
   /** Return Model morph range start. */
   public GetMorphRangeStart(bufferIndex: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMorphRangeStart(bufferIndex),
       'Model:GetMorphRangeStart .emmylua/Model.d.lua:101 #1',
       { kind: 'integer' },
@@ -4356,7 +4428,7 @@ export class ModelInstance {
   }
   /** Return Model morph range count. */
   public GetMorphRangeCount(bufferIndex: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMorphRangeCount(bufferIndex),
       'Model:GetMorphRangeCount .emmylua/Model.d.lua:105 #1',
       { kind: 'integer' },
@@ -4364,11 +4436,11 @@ export class ModelInstance {
   }
   /** The Model skeleton. */
   public get skeleton(): Skeleton {
-    return SkeletonInstance.wrap(this.native.skeleton)
+    return Skeleton.wrap(this.native.skeleton)
   }
   /** Set Model index buffers. */
   public SetIndexBuffers(buffers: ReadonlyArray<IndexBuffer>): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetIndexBuffers(buffers.map((v) => v.native)),
       'Model:SetIndexBuffers .emmylua/Model.d.lua:37 #1',
       { kind: 'boolean' },
@@ -4376,7 +4448,7 @@ export class ModelInstance {
   }
   /** Set Model geometry. */
   public SetGeometry(index: number, lodLevel: number, geometry: Geometry): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetGeometry(index, lodLevel, geometry.native),
       'Model:SetGeometry .emmylua/Model.d.lua:52 #1',
       { kind: 'boolean' },
@@ -4384,8 +4456,8 @@ export class ModelInstance {
   }
   /** Return Model skeleton. */
   public GetSkeleton(): Skeleton {
-    return SkeletonInstance.wrap(
-      checkSdkReturn(this.native.GetSkeleton(), 'Model:GetSkeleton .emmylua/Model.d.lua:63 #1', {
+    return Skeleton.wrap(
+      SdkReturn.check(this.native.GetSkeleton(), 'Model:GetSkeleton .emmylua/Model.d.lua:63 #1', {
         kind: 'Skeleton',
         classes: ['Skeleton'],
       }),
@@ -4393,8 +4465,8 @@ export class ModelInstance {
   }
   /** Return Model geometry. */
   public GetGeometry(index: number, lodLevel: number): Geometry {
-    return GeometryInstance.wrap(
-      checkSdkReturn(
+    return Geometry.wrap(
+      SdkReturn.check(
         this.native.GetGeometry(index, lodLevel),
         'Model:GetGeometry .emmylua/Model.d.lua:75 #1',
         { kind: 'Geometry', classes: ['Geometry'] },
@@ -4402,9 +4474,9 @@ export class ModelInstance {
     )
   }
   /** 创建使用默认参数的 Model。 */
-  public static new(): Model {
-    return ModelInstance.wrap(
-      checkSdkReturn(Raw.Model.new(), 'Model.new .emmylua/Model.d.lua:19 #1', {
+  public static construct(): Model {
+    return Model.wrap(
+      SdkReturn.check(Raw.Model.new(), 'Model.new .emmylua/Model.d.lua:19 #1', {
         kind: 'Model',
         classes: ['Model'],
       }),
@@ -4422,7 +4494,7 @@ export class ModelInstance {
     morphRangeStarts: ReadonlyArray<number>,
     morphRangeCounts: ReadonlyArray<number>,
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVertexBuffers(
         buffers.map((item) => item.native),
         morphRangeStarts,
@@ -4432,17 +4504,16 @@ export class ModelInstance {
       { kind: 'boolean' },
     )
   }
-}
-/** 以 ModelInstance 访问 Model 的属性和实例方法。 */
-export type Model = ModelInstance
-/** 创建使用默认参数的 Model。 */
-export function Model(): Model {
-  return ModelInstance.wrap(
-    checkSdkReturn(Raw.Model(), 'Model .emmylua/Model.d.lua:12 #1', {
-      kind: 'Model',
-      classes: ['Model'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Model。 */
+  public static create(): Model {
+    return Model.wrap(
+      SdkReturn.check(Raw.Model(), 'Model .emmylua/Model.d.lua:12 #1', {
+        kind: 'Model',
+        classes: ['Model'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4450,15 +4521,15 @@ export function Model(): Model {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AnimationInstance {
+export class Animation {
   /** @internal */
   public readonly native: Raw.Animation
   private constructor(value: Raw.Animation) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Animation): AnimationInstance {
-    return new AnimationInstance(value)
+  public static wrap(value: Raw.Animation): Animation {
+    return new Animation(value)
   }
   /** The Animation animation name. */
   public get animationName(): string {
@@ -4487,18 +4558,18 @@ export class AnimationInstance {
   /** Set Animation animation name. */
   public SetAnimationName(name: string): void {
     const [result] = this.native.SetAnimationName(name)
-    checkSdkReturn(result, 'Animation:SetAnimationName .emmylua/Animation.d.lua:72 #1', {
+    SdkReturn.check(result, 'Animation:SetAnimationName .emmylua/Animation.d.lua:72 #1', {
       kind: 'nil',
     })
   }
   /** Set Animation length. */
   public SetLength(length: number): void {
     const [result] = this.native.SetLength(length)
-    checkSdkReturn(result, 'Animation:SetLength .emmylua/Animation.d.lua:76 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Animation:SetLength .emmylua/Animation.d.lua:76 #1', { kind: 'nil' })
   }
   /** Remove Animation track. */
   public RemoveTrack(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveTrack(name),
       'Animation:RemoveTrack .emmylua/Animation.d.lua:84 #1',
       { kind: 'boolean' },
@@ -4507,28 +4578,28 @@ export class AnimationInstance {
   /** Remove Animation all tracks. */
   public RemoveAllTracks(): void {
     const [result] = this.native.RemoveAllTracks()
-    checkSdkReturn(result, 'Animation:RemoveAllTracks .emmylua/Animation.d.lua:87 #1', {
+    SdkReturn.check(result, 'Animation:RemoveAllTracks .emmylua/Animation.d.lua:87 #1', {
       kind: 'nil',
     })
   }
   /** Remove Animation trigger. */
   public RemoveTrigger(index: number): void {
     const [result] = this.native.RemoveTrigger(index)
-    checkSdkReturn(result, 'Animation:RemoveTrigger .emmylua/Animation.d.lua:106 #1', {
+    SdkReturn.check(result, 'Animation:RemoveTrigger .emmylua/Animation.d.lua:106 #1', {
       kind: 'nil',
     })
   }
   /** Remove Animation all triggers. */
   public RemoveAllTriggers(): void {
     const [result] = this.native.RemoveAllTriggers()
-    checkSdkReturn(result, 'Animation:RemoveAllTriggers .emmylua/Animation.d.lua:109 #1', {
+    SdkReturn.check(result, 'Animation:RemoveAllTriggers .emmylua/Animation.d.lua:109 #1', {
       kind: 'nil',
     })
   }
   /** 创建当前对象的副本。 */
   public Clone(...options: [cloneName?: string]): Animation {
-    return AnimationInstance.wrap(
-      checkSdkReturn(
+    return Animation.wrap(
+      SdkReturn.check(
         this.native.Clone(...options),
         'Animation:Clone .emmylua/Animation.d.lua:113 #1',
         { kind: 'Animation', classes: ['Animation'] },
@@ -4537,7 +4608,7 @@ export class AnimationInstance {
   }
   /** Return Animation animation name. */
   public GetAnimationName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAnimationName(),
       'Animation:GetAnimationName .emmylua/Animation.d.lua:116 #1',
       { kind: 'string' },
@@ -4545,7 +4616,7 @@ export class AnimationInstance {
   }
   /** Return Animation length. */
   public GetLength(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLength(),
       'Animation:GetLength .emmylua/Animation.d.lua:119 #1',
       { kind: 'number' },
@@ -4553,7 +4624,7 @@ export class AnimationInstance {
   }
   /** Return Animation number of tracks. */
   public GetNumTracks(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumTracks(),
       'Animation:GetNumTracks .emmylua/Animation.d.lua:122 #1',
       { kind: 'integer' },
@@ -4561,7 +4632,7 @@ export class AnimationInstance {
   }
   /** Return Animation number of triggers. */
   public GetNumTriggers(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumTriggers(),
       'Animation:GetNumTriggers .emmylua/Animation.d.lua:137 #1',
       { kind: 'integer' },
@@ -4569,8 +4640,8 @@ export class AnimationInstance {
   }
   /** Create Animation track. */
   public CreateTrack(name: string): AnimationTrack {
-    return AnimationTrackInstance.wrap(
-      checkSdkReturn(
+    return AnimationTrack.wrap(
+      SdkReturn.check(
         this.native.CreateTrack(name),
         'Animation:CreateTrack .emmylua/Animation.d.lua:80 #1',
         { kind: 'AnimationTrack', classes: ['AnimationTrack'] },
@@ -4580,12 +4651,12 @@ export class AnimationInstance {
   /** Set Animation trigger. */
   public SetTrigger(index: number, trigger: AnimationTriggerPoint): void {
     const [result] = this.native.SetTrigger(index, trigger.native)
-    checkSdkReturn(result, 'Animation:SetTrigger .emmylua/Animation.d.lua:92 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Animation:SetTrigger .emmylua/Animation.d.lua:92 #1', { kind: 'nil' })
   }
   /** Return Animation trigger. */
   public GetTrigger(index: number): AnimationTriggerPoint {
-    return AnimationTriggerPointInstance.wrap(
-      checkSdkReturn(
+    return AnimationTriggerPoint.wrap(
+      SdkReturn.check(
         this.native.GetTrigger(index),
         'Animation:GetTrigger .emmylua/Animation.d.lua:141 #1',
         { kind: 'AnimationTriggerPoint', classes: ['AnimationTriggerPoint'] },
@@ -4593,9 +4664,9 @@ export class AnimationInstance {
     )
   }
   /** 创建使用默认参数的 Animation。 */
-  public static new(): Animation {
-    return AnimationInstance.wrap(
-      checkSdkReturn(Raw.Animation.new(), 'Animation.new .emmylua/Animation.d.lua:68 #1', {
+  public static construct(): Animation {
+    return Animation.wrap(
+      SdkReturn.check(Raw.Animation.new(), 'Animation.new .emmylua/Animation.d.lua:68 #1', {
         kind: 'Animation',
         classes: ['Animation'],
       }),
@@ -4604,12 +4675,12 @@ export class AnimationInstance {
   /** Add Animation trigger. */
   public AddTrigger(trigger: AnimationTriggerPoint): void {
     const [result] = this.native.AddTrigger(trigger.native)
-    checkSdkReturn(result, 'Animation:AddTrigger .emmylua/Animation.d.lua:96 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Animation:AddTrigger .emmylua/Animation.d.lua:96 #1', { kind: 'nil' })
   }
   /** Return Animation track. */
   public GetTrack(name: string): AnimationTrack {
-    return AnimationTrackInstance.wrap(
-      checkSdkReturn(
+    return AnimationTrack.wrap(
+      SdkReturn.check(
         this.native.GetTrack(name),
         'Animation:GetTrack .emmylua/Animation.d.lua:126 #1',
         { kind: 'AnimationTrack', classes: ['AnimationTrack'] },
@@ -4619,13 +4690,13 @@ export class AnimationInstance {
   /** Add Animation trigger by time. */
   public AddTriggerByTime(time: number, timeIsNormalized: boolean, data: Variant): void {
     const [result] = this.native.AddTrigger(time, timeIsNormalized, data.native)
-    checkSdkReturn(result, 'Animation:AddTrigger .emmylua/Animation.d.lua:102 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Animation:AddTrigger .emmylua/Animation.d.lua:102 #1', { kind: 'nil' })
   }
 
   /** Return Animation track by hash. */
   public GetTrackByHash(nameHash: StringHash): AnimationTrack {
-    return AnimationTrackInstance.wrap(
-      checkSdkReturn(
+    return AnimationTrack.wrap(
+      SdkReturn.check(
         this.native.GetTrack(nameHash.native),
         'Animation:GetTrack .emmylua/Animation.d.lua:130 #1',
         { kind: 'AnimationTrack', classes: ['AnimationTrack'] },
@@ -4635,25 +4706,24 @@ export class AnimationInstance {
 
   /** Return Animation track by index. */
   public GetTrackByIndex(index: number): AnimationTrack {
-    return AnimationTrackInstance.wrap(
-      checkSdkReturn(
+    return AnimationTrack.wrap(
+      SdkReturn.check(
         this.native.GetTrack(index),
         'Animation:GetTrack .emmylua/Animation.d.lua:134 #1',
         { kind: 'AnimationTrack', classes: ['AnimationTrack'] },
       ),
     )
   }
-}
-/** 以 AnimationInstance 访问 Animation 的属性和实例方法。 */
-export type Animation = AnimationInstance
-/** 创建使用默认参数的 Animation。 */
-export function Animation(): Animation {
-  return AnimationInstance.wrap(
-    checkSdkReturn(Raw.Animation(), 'Animation .emmylua/Animation.d.lua:61 #1', {
-      kind: 'Animation',
-      classes: ['Animation'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Animation。 */
+  public static create(): Animation {
+    return Animation.wrap(
+      SdkReturn.check(Raw.Animation(), 'Animation .emmylua/Animation.d.lua:61 #1', {
+        kind: 'Animation',
+        classes: ['Animation'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4661,15 +4731,15 @@ export function Animation(): Animation {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TextureCubeInstance {
+export class TextureCube {
   /** @internal */
   public readonly native: Raw.TextureCube
   private constructor(value: Raw.TextureCube) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.TextureCube): TextureCubeInstance {
-    return new TextureCubeInstance(value)
+  public static wrap(value: Raw.TextureCube): TextureCube {
+    return new TextureCube(value)
   }
   /** Set TextureCube size. */
   public SetSize(
@@ -4677,7 +4747,7 @@ export class TextureCubeInstance {
     format: number,
     ...options: [usage?: number, multiSample?: number]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(size, format, ...options),
       'TextureCube:SetSize .emmylua/TextureCube.d.lua:16 #1',
       { kind: 'boolean' },
@@ -4685,7 +4755,7 @@ export class TextureCubeInstance {
   }
   /** Set TextureCube data. */
   public SetData(face: number, image: Image, ...options: [useAlpha?: boolean]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetData(face, image.native, ...options),
       'TextureCube:SetData .emmylua/TextureCube.d.lua:22 #1',
       { kind: 'boolean' },
@@ -4693,8 +4763,8 @@ export class TextureCubeInstance {
   }
   /** Return TextureCube image. */
   public GetImage(face: number): Image {
-    return ImageInstance.wrap(
-      checkSdkReturn(
+    return Image.wrap(
+      SdkReturn.check(
         this.native.GetImage(face),
         'TextureCube:GetImage .emmylua/TextureCube.d.lua:26 #1',
         { kind: 'Image', classes: ['Image'] },
@@ -4702,25 +4772,24 @@ export class TextureCubeInstance {
     )
   }
   /** 创建使用默认参数的 TextureCube。 */
-  public static new(): TextureCube {
-    return TextureCubeInstance.wrap(
-      checkSdkReturn(Raw.TextureCube.new(), 'TextureCube.new .emmylua/TextureCube.d.lua:9 #1', {
+  public static construct(): TextureCube {
+    return TextureCube.wrap(
+      SdkReturn.check(Raw.TextureCube.new(), 'TextureCube.new .emmylua/TextureCube.d.lua:9 #1', {
         kind: 'TextureCube',
         classes: ['TextureCube'],
       }),
     )
   }
-}
-/** 以 TextureCubeInstance 访问 TextureCube 的属性和实例方法。 */
-export type TextureCube = TextureCubeInstance
-/** 创建使用默认参数的 TextureCube。 */
-export function TextureCube(): TextureCube {
-  return TextureCubeInstance.wrap(
-    checkSdkReturn(Raw.TextureCube(), 'TextureCube .emmylua/TextureCube.d.lua:6 #1', {
-      kind: 'TextureCube',
-      classes: ['TextureCube'],
-    }),
-  )
+
+  /** 创建使用默认参数的 TextureCube。 */
+  public static create(): TextureCube {
+    return TextureCube.wrap(
+      SdkReturn.check(Raw.TextureCube(), 'TextureCube .emmylua/TextureCube.d.lua:6 #1', {
+        kind: 'TextureCube',
+        classes: ['TextureCube'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4728,19 +4797,19 @@ export function TextureCube(): TextureCube {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class XMLFileInstance {
+export class XMLFile {
   /** @internal */
   public readonly native: Raw.XMLFile
   private constructor(value: Raw.XMLFile) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.XMLFile): XMLFileInstance {
-    return new XMLFileInstance(value)
+  public static wrap(value: Raw.XMLFile): XMLFile {
+    return new XMLFile(value)
   }
   /** Initialize from string. */
   public FromString(source: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FromString(source),
       'XMLFile:FromString .emmylua/XMLFile.d.lua:13 #1',
       { kind: 'boolean' },
@@ -4748,7 +4817,7 @@ export class XMLFileInstance {
   }
   /** 返回当前值的字符串表示。 */
   public ToString(...options: [indentation?: string]): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ToString(...options),
       'XMLFile:ToString .emmylua/XMLFile.d.lua:29 #1',
       { kind: 'string' },
@@ -4757,11 +4826,11 @@ export class XMLFileInstance {
   /** Patch on XMLFile using patchFile. */
   public Patch(patchFile: XMLFile): void {
     const [result] = this.native.Patch(patchFile.native)
-    checkSdkReturn(result, 'XMLFile:Patch .emmylua/XMLFile.d.lua:33 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'XMLFile:Patch .emmylua/XMLFile.d.lua:33 #1', { kind: 'nil' })
   }
   /** 保存XMLFile 的数据。 */
   public Save(fileName: string, ...options: [indentation?: string]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Save(fileName, ...options),
       'XMLFile:Save .emmylua/XMLFile.d.lua:42 #1',
       { kind: 'boolean' },
@@ -4769,8 +4838,8 @@ export class XMLFileInstance {
   }
   /** Create XMLFile root. */
   public CreateRoot(...options: [name?: string]): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.CreateRoot(...options),
         'XMLFile:CreateRoot .emmylua/XMLFile.d.lua:17 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -4779,8 +4848,8 @@ export class XMLFileInstance {
   }
   /** Return XMLFile or create root. */
   public GetOrCreateRoot(...options: [name?: string]): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetOrCreateRoot(...options),
         'XMLFile:GetOrCreateRoot .emmylua/XMLFile.d.lua:21 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -4789,8 +4858,8 @@ export class XMLFileInstance {
   }
   /** 获取层级的根对象。 */
   public GetRoot(...options: [name?: string]): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetRoot(...options),
         'XMLFile:GetRoot .emmylua/XMLFile.d.lua:25 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -4798,9 +4867,9 @@ export class XMLFileInstance {
     )
   }
   /** 创建使用默认参数的 XMLFile。 */
-  public static new(): XMLFile {
-    return XMLFileInstance.wrap(
-      checkSdkReturn(Raw.XMLFile.new(), 'XMLFile.new .emmylua/XMLFile.d.lua:9 #1', {
+  public static construct(): XMLFile {
+    return XMLFile.wrap(
+      SdkReturn.check(Raw.XMLFile.new(), 'XMLFile.new .emmylua/XMLFile.d.lua:9 #1', {
         kind: 'XMLFile',
         classes: ['XMLFile'],
       }),
@@ -4809,19 +4878,18 @@ export class XMLFileInstance {
   /** Patch by XML element on XMLFile using patchElement. */
   public PatchByXMLElement(patchElement: XMLElement): void {
     const [result] = this.native.Patch(patchElement.native)
-    checkSdkReturn(result, 'XMLFile:Patch .emmylua/XMLFile.d.lua:37 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'XMLFile:Patch .emmylua/XMLFile.d.lua:37 #1', { kind: 'nil' })
   }
-}
-/** 以 XMLFileInstance 访问 XMLFile 的属性和实例方法。 */
-export type XMLFile = XMLFileInstance
-/** 创建使用默认参数的 XMLFile。 */
-export function XMLFile(): XMLFile {
-  return XMLFileInstance.wrap(
-    checkSdkReturn(Raw.XMLFile(), 'XMLFile .emmylua/XMLFile.d.lua:6 #1', {
-      kind: 'XMLFile',
-      classes: ['XMLFile'],
-    }),
-  )
+
+  /** 创建使用默认参数的 XMLFile。 */
+  public static create(): XMLFile {
+    return XMLFile.wrap(
+      SdkReturn.check(Raw.XMLFile(), 'XMLFile .emmylua/XMLFile.d.lua:6 #1', {
+        kind: 'XMLFile',
+        classes: ['XMLFile'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4829,19 +4897,19 @@ export function XMLFile(): XMLFile {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class JSONFileInstance {
+export class JSONFile {
   /** @internal */
   public readonly native: Raw.JSONFile
   private constructor(value: Raw.JSONFile) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.JSONFile): JSONFileInstance {
-    return new JSONFileInstance(value)
+  public static wrap(value: Raw.JSONFile): JSONFile {
+    return new JSONFile(value)
   }
   /** Initialize from string. */
   public FromString(source: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.FromString(source),
       'JSONFile:FromString .emmylua/JSONFile.d.lua:13 #1',
       { kind: 'boolean' },
@@ -4849,7 +4917,7 @@ export class JSONFileInstance {
   }
   /** 返回当前值的字符串表示。 */
   public ToString(...options: [indendation?: string]): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ToString(...options),
       'JSONFile:ToString .emmylua/JSONFile.d.lua:17 #1',
       { kind: 'string' },
@@ -4857,8 +4925,8 @@ export class JSONFileInstance {
   }
   /** 获取层级的根对象。 */
   public GetRoot(): JSONValue {
-    return JSONValueInstance.wrap(
-      checkSdkReturn(this.native.GetRoot(), 'JSONFile:GetRoot .emmylua/JSONFile.d.lua:20 #1', {
+    return JSONValue.wrap(
+      SdkReturn.check(this.native.GetRoot(), 'JSONFile:GetRoot .emmylua/JSONFile.d.lua:20 #1', {
         kind: 'JSONValue',
         classes: ['JSONValue'],
       }),
@@ -4866,32 +4934,31 @@ export class JSONFileInstance {
   }
   /** 保存JSONFile 的数据。 */
   public Save(fileName: string, ...options: [indentation?: string]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Save(fileName, ...options),
       'JSONFile:Save .emmylua/JSONFile.d.lua:25 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 JSONFile。 */
-  public static new(): JSONFile {
-    return JSONFileInstance.wrap(
-      checkSdkReturn(Raw.JSONFile.new(), 'JSONFile.new .emmylua/JSONFile.d.lua:9 #1', {
+  public static construct(): JSONFile {
+    return JSONFile.wrap(
+      SdkReturn.check(Raw.JSONFile.new(), 'JSONFile.new .emmylua/JSONFile.d.lua:9 #1', {
         kind: 'JSONFile',
         classes: ['JSONFile'],
       }),
     )
   }
-}
-/** 以 JSONFileInstance 访问 JSONFile 的属性和实例方法。 */
-export type JSONFile = JSONFileInstance
-/** 创建使用默认参数的 JSONFile。 */
-export function JSONFile(): JSONFile {
-  return JSONFileInstance.wrap(
-    checkSdkReturn(Raw.JSONFile(), 'JSONFile .emmylua/JSONFile.d.lua:6 #1', {
-      kind: 'JSONFile',
-      classes: ['JSONFile'],
-    }),
-  )
+
+  /** 创建使用默认参数的 JSONFile。 */
+  public static create(): JSONFile {
+    return JSONFile.wrap(
+      SdkReturn.check(Raw.JSONFile(), 'JSONFile .emmylua/JSONFile.d.lua:6 #1', {
+        kind: 'JSONFile',
+        classes: ['JSONFile'],
+      }),
+    )
+  }
 }
 
 /**
@@ -4899,19 +4966,19 @@ export function JSONFile(): JSONFile {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class JSONValueInstance {
+export class JSONValue {
   /** @internal */
   public readonly native: Raw.JSONValue
   private constructor(value: Raw.JSONValue) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.JSONValue): JSONValueInstance {
-    return new JSONValueInstance(value)
+  public static wrap(value: Raw.JSONValue): JSONValue {
+    return new JSONValue(value)
   }
   /** The JSONValue EMPTY. */
   public get EMPTY(): JSONValue {
-    return JSONValueInstance.wrap(this.native.EMPTY)
+    return JSONValue.wrap(this.native.EMPTY)
   }
   /** 是否表示空值。 */
   public get null(): boolean {
@@ -4936,42 +5003,42 @@ export class JSONValueInstance {
   /** Set JSONValue bool. */
   public SetBool(value: boolean): void {
     const [result] = this.native.SetBool(value)
-    checkSdkReturn(result, 'JSONValue:SetBool .emmylua/JSONValue.d.lua:75 #1', {
+    SdkReturn.check(result, 'JSONValue:SetBool .emmylua/JSONValue.d.lua:75 #1', {
       kind: 'nil',
     })
   }
   /** Set JSONValue int. */
   public SetInt(value: number): void {
     const [result] = this.native.SetInt(value)
-    checkSdkReturn(result, 'JSONValue:SetInt .emmylua/JSONValue.d.lua:79 #1', {
+    SdkReturn.check(result, 'JSONValue:SetInt .emmylua/JSONValue.d.lua:79 #1', {
       kind: 'nil',
     })
   }
   /** Set JSONValue uint. */
   public SetUint(value: number): void {
     const [result] = this.native.SetUint(value)
-    checkSdkReturn(result, 'JSONValue:SetUint .emmylua/JSONValue.d.lua:83 #1', {
+    SdkReturn.check(result, 'JSONValue:SetUint .emmylua/JSONValue.d.lua:83 #1', {
       kind: 'nil',
     })
   }
   /** Set JSONValue float. */
   public SetFloat(value: number): void {
     const [result] = this.native.SetFloat(value)
-    checkSdkReturn(result, 'JSONValue:SetFloat .emmylua/JSONValue.d.lua:87 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:SetFloat .emmylua/JSONValue.d.lua:87 #1', { kind: 'nil' })
   }
   /** Set JSONValue double. */
   public SetDouble(value: number): void {
     const [result] = this.native.SetDouble(value)
-    checkSdkReturn(result, 'JSONValue:SetDouble .emmylua/JSONValue.d.lua:91 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:SetDouble .emmylua/JSONValue.d.lua:91 #1', { kind: 'nil' })
   }
   /** Set JSONValue string. */
   public SetString(value: string): void {
     const [result] = this.native.SetString(value)
-    checkSdkReturn(result, 'JSONValue:SetString .emmylua/JSONValue.d.lua:95 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:SetString .emmylua/JSONValue.d.lua:95 #1', { kind: 'nil' })
   }
   /** Return JSONValue value type. */
   public GetValueType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetValueType(),
       'JSONValue:GetValueType .emmylua/JSONValue.d.lua:114 #1',
       { kind: 'integer' },
@@ -4979,7 +5046,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue number type. */
   public GetNumberType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumberType(),
       'JSONValue:GetNumberType .emmylua/JSONValue.d.lua:117 #1',
       { kind: 'integer' },
@@ -4987,7 +5054,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue value type name. */
   public GetValueTypeName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetValueTypeName(),
       'JSONValue:GetValueTypeName .emmylua/JSONValue.d.lua:120 #1',
       { kind: 'string' },
@@ -4995,7 +5062,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue number type name. */
   public GetNumberTypeName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumberTypeName(),
       'JSONValue:GetNumberTypeName .emmylua/JSONValue.d.lua:123 #1',
       { kind: 'string' },
@@ -5003,7 +5070,7 @@ export class JSONValueInstance {
   }
   /** 判断是否表示空值。 */
   public IsNull(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsNull(),
       'JSONValue:IsNull .emmylua/JSONValue.d.lua:126 #1',
       { kind: 'boolean' },
@@ -5011,7 +5078,7 @@ export class JSONValueInstance {
   }
   /** Check whether JSONValue is bool. */
   public IsBool(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsBool(),
       'JSONValue:IsBool .emmylua/JSONValue.d.lua:129 #1',
       { kind: 'boolean' },
@@ -5019,7 +5086,7 @@ export class JSONValueInstance {
   }
   /** Check whether JSONValue is number. */
   public IsNumber(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsNumber(),
       'JSONValue:IsNumber .emmylua/JSONValue.d.lua:132 #1',
       { kind: 'boolean' },
@@ -5027,7 +5094,7 @@ export class JSONValueInstance {
   }
   /** Check whether JSONValue is string. */
   public IsString(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsString(),
       'JSONValue:IsString .emmylua/JSONValue.d.lua:135 #1',
       { kind: 'boolean' },
@@ -5035,7 +5102,7 @@ export class JSONValueInstance {
   }
   /** 判断是否为数组。 */
   public IsArray(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsArray(),
       'JSONValue:IsArray .emmylua/JSONValue.d.lua:138 #1',
       { kind: 'boolean' },
@@ -5043,7 +5110,7 @@ export class JSONValueInstance {
   }
   /** Check whether JSONValue is object. */
   public IsObject(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsObject(),
       'JSONValue:IsObject .emmylua/JSONValue.d.lua:141 #1',
       { kind: 'boolean' },
@@ -5051,7 +5118,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue bool. */
   public GetBool(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBool(),
       'JSONValue:GetBool .emmylua/JSONValue.d.lua:144 #1',
       { kind: 'boolean' },
@@ -5059,7 +5126,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue int. */
   public GetInt(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInt(),
       'JSONValue:GetInt .emmylua/JSONValue.d.lua:147 #1',
       { kind: 'integer' },
@@ -5067,7 +5134,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue U int. */
   public GetUInt(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUInt(),
       'JSONValue:GetUInt .emmylua/JSONValue.d.lua:150 #1',
       { kind: 'integer' },
@@ -5075,7 +5142,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue float. */
   public GetFloat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFloat(),
       'JSONValue:GetFloat .emmylua/JSONValue.d.lua:153 #1',
       { kind: 'number' },
@@ -5083,7 +5150,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue double. */
   public GetDouble(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDouble(),
       'JSONValue:GetDouble .emmylua/JSONValue.d.lua:156 #1',
       { kind: 'number' },
@@ -5091,7 +5158,7 @@ export class JSONValueInstance {
   }
   /** Return JSONValue string. */
   public GetString(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetString(),
       'JSONValue:GetString .emmylua/JSONValue.d.lua:159 #1',
       { kind: 'string' },
@@ -5100,45 +5167,45 @@ export class JSONValueInstance {
   /** Push on JSONValue using value. */
   public Push(value: JSONValue): void {
     const [result] = this.native.Push(value.native)
-    checkSdkReturn(result, 'JSONValue:Push .emmylua/JSONValue.d.lua:175 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:Push .emmylua/JSONValue.d.lua:175 #1', { kind: 'nil' })
   }
   /** Pop on JSONValue. */
   public Pop(): void {
     const [result] = this.native.Pop()
-    checkSdkReturn(result, 'JSONValue:Pop .emmylua/JSONValue.d.lua:178 #1', {
+    SdkReturn.check(result, 'JSONValue:Pop .emmylua/JSONValue.d.lua:178 #1', {
       kind: 'nil',
     })
   }
   /** Insert on JSONValue using pos, value. */
   public Insert(pos: number, value: JSONValue): void {
     const [result] = this.native.Insert(pos, value.native)
-    checkSdkReturn(result, 'JSONValue:Insert .emmylua/JSONValue.d.lua:183 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:Insert .emmylua/JSONValue.d.lua:183 #1', { kind: 'nil' })
   }
   /** Erase on JSONValue using pos, length. */
   public Erase(pos: number, ...options: [length?: number]): void {
     const [result] = this.native.Erase(pos, ...options)
-    checkSdkReturn(result, 'JSONValue:Erase .emmylua/JSONValue.d.lua:188 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:Erase .emmylua/JSONValue.d.lua:188 #1', { kind: 'nil' })
   }
   /** 调整当前对象的尺寸。 */
   public Resize(newSize: number): void {
     const [result] = this.native.Resize(newSize)
-    checkSdkReturn(result, 'JSONValue:Resize .emmylua/JSONValue.d.lua:196 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:Resize .emmylua/JSONValue.d.lua:196 #1', { kind: 'nil' })
   }
   /** Size on JSONValue. */
   public Size(): number {
-    return checkSdkReturn(this.native.Size(), 'JSONValue:Size .emmylua/JSONValue.d.lua:199 #1', {
+    return SdkReturn.check(this.native.Size(), 'JSONValue:Size .emmylua/JSONValue.d.lua:199 #1', {
       kind: 'integer',
     })
   }
   /** 设置JSONValue 的指定键值。 */
   public Set(key: string, value: JSONValue): void {
     const [result] = this.native.Set(key, value.native)
-    checkSdkReturn(result, 'JSONValue:Set .emmylua/JSONValue.d.lua:204 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:Set .emmylua/JSONValue.d.lua:204 #1', { kind: 'nil' })
   }
   /** 读取JSONValue 的指定键值。 */
   public Get(key: string): JSONValue {
-    return JSONValueInstance.wrap(
-      checkSdkReturn(this.native.Get(key), 'JSONValue:Get .emmylua/JSONValue.d.lua:208 #1', {
+    return JSONValue.wrap(
+      SdkReturn.check(this.native.Get(key), 'JSONValue:Get .emmylua/JSONValue.d.lua:208 #1', {
         kind: 'JSONValue',
         classes: ['JSONValue'],
       }),
@@ -5146,7 +5213,7 @@ export class JSONValueInstance {
   }
   /** Contains on JSONValue using key. */
   public Contains(key: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Contains(key),
       'JSONValue:Contains .emmylua/JSONValue.d.lua:212 #1',
       { kind: 'boolean' },
@@ -5155,21 +5222,21 @@ export class JSONValueInstance {
   /** 清空当前内容。 */
   public Clear(): void {
     const [result] = this.native.Clear()
-    checkSdkReturn(result, 'JSONValue:Clear .emmylua/JSONValue.d.lua:215 #1', {
+    SdkReturn.check(result, 'JSONValue:Clear .emmylua/JSONValue.d.lua:215 #1', {
       kind: 'nil',
     })
   }
   /** Set JSONValue variant map. */
   public SetVariantMap(value: VariantMap): void {
     const [result] = this.native.SetVariantMap(value.native)
-    checkSdkReturn(result, 'JSONValue:SetVariantMap .emmylua/JSONValue.d.lua:111 #1', {
+    SdkReturn.check(result, 'JSONValue:SetVariantMap .emmylua/JSONValue.d.lua:111 #1', {
       kind: 'nil',
     })
   }
   /** Return JSONValue variant. */
   public GetVariant(): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetVariant(),
         'JSONValue:GetVariant .emmylua/JSONValue.d.lua:168 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -5178,8 +5245,8 @@ export class JSONValueInstance {
   }
   /** Return JSONValue variant map. */
   public GetVariantMap(): VariantMap {
-    return VariantMapInstance.wrap(
-      checkSdkReturn(
+    return VariantMap.wrap(
+      SdkReturn.check(
         this.native.GetVariantMap(),
         'JSONValue:GetVariantMap .emmylua/JSONValue.d.lua:171 #1',
         { kind: 'VariantMap', classes: ['VariantMap'] },
@@ -5187,22 +5254,22 @@ export class JSONValueInstance {
     )
   }
   /** 用 value 创建 JSONValue。 */
-  public static new(...args: [value: boolean]): JSONValue
+  public static construct(...args: [value: boolean]): JSONValue
   /** 用 value 创建 JSONValue。 */
-  public static new(...args: [value: string]): JSONValue
+  public static construct(...args: [value: string]): JSONValue
   /** 用 value 创建 JSONValue。 */
-  public static new(...args: [value: number]): JSONValue
+  public static construct(...args: [value: number]): JSONValue
   /** 从已有的 JSONValue 创建副本。 */
-  public static new(...args: [value: JSONValue]): JSONValue
+  public static construct(...args: [value: JSONValue]): JSONValue
   /** 创建使用默认参数的 JSONValue。 */
-  public static new(...args: []): JSONValue
-  public static new(
+  public static construct(...args: []): JSONValue
+  public static construct(
     ...args: [value: boolean] | [value: string] | [value: number] | [value: JSONValue] | []
   ): JSONValue {
     switch (args.length) {
       case 0: {
-        return JSONValueInstance.wrap(
-          checkSdkReturn(Raw.JSONValue.new(), 'JSONValue.new .emmylua/JSONValue.d.lua:71 #1', {
+        return JSONValue.wrap(
+          SdkReturn.check(Raw.JSONValue.new(), 'JSONValue.new .emmylua/JSONValue.d.lua:71 #1', {
             kind: 'JSONValue',
             classes: ['JSONValue'],
           }),
@@ -5211,28 +5278,28 @@ export class JSONValueInstance {
       case 1: {
         const [v0] = args
         if (typeof v0 === 'boolean')
-          return JSONValueInstance.wrap(
-            checkSdkReturn(Raw.JSONValue.new(v0), 'JSONValue.new .emmylua/JSONValue.d.lua:59 #1', {
+          return JSONValue.wrap(
+            SdkReturn.check(Raw.JSONValue.new(v0), 'JSONValue.new .emmylua/JSONValue.d.lua:59 #1', {
               kind: 'JSONValue',
               classes: ['JSONValue'],
             }),
           )
         if (typeof v0 === 'string')
-          return JSONValueInstance.wrap(
-            checkSdkReturn(Raw.JSONValue.new(v0), 'JSONValue.new .emmylua/JSONValue.d.lua:61 #1', {
+          return JSONValue.wrap(
+            SdkReturn.check(Raw.JSONValue.new(v0), 'JSONValue.new .emmylua/JSONValue.d.lua:61 #1', {
               kind: 'JSONValue',
               classes: ['JSONValue'],
             }),
           )
         if (typeof v0 === 'number')
-          return JSONValueInstance.wrap(
-            checkSdkReturn(Raw.JSONValue.new(v0), 'JSONValue.new .emmylua/JSONValue.d.lua:63 #1', {
+          return JSONValue.wrap(
+            SdkReturn.check(Raw.JSONValue.new(v0), 'JSONValue.new .emmylua/JSONValue.d.lua:63 #1', {
               kind: 'JSONValue',
               classes: ['JSONValue'],
             }),
           )
-        return JSONValueInstance.wrap(
-          checkSdkReturn(
+        return JSONValue.wrap(
+          SdkReturn.check(
             Raw.JSONValue.new(v0.native),
             'JSONValue.new .emmylua/JSONValue.d.lua:69 #1',
             { kind: 'JSONValue', classes: ['JSONValue'] },
@@ -5244,72 +5311,70 @@ export class JSONValueInstance {
   /** Set JSONValue variant. */
   public SetVariant(value: Variant): void {
     const [result] = this.native.SetVariant(value.native)
-    checkSdkReturn(result, 'JSONValue:SetVariant .emmylua/JSONValue.d.lua:107 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'JSONValue:SetVariant .emmylua/JSONValue.d.lua:107 #1', { kind: 'nil' })
   }
 
   /** Erase by key on JSONValue using key. */
   public EraseByKey(key: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Erase(key),
       'JSONValue:Erase .emmylua/JSONValue.d.lua:192 #1',
       { kind: 'boolean' },
     )
   }
-}
-/** 存储单个 JSON 值，按实际类型读取标量、对象或数组。 */
-export type JSONValue = JSONValueInstance
 
-/** 用 value 创建 JSONValue。 */
-export function JSONValue(...args: [value: boolean]): JSONValue
-/** 用 value 创建 JSONValue。 */
-export function JSONValue(...args: [value: string]): JSONValue
-/** 用 value 创建 JSONValue。 */
-export function JSONValue(...args: [value: number]): JSONValue
-/** 从已有的 JSONValue 创建副本。 */
-export function JSONValue(...args: [value: JSONValue]): JSONValue
-/** 创建使用默认参数的 JSONValue。 */
-export function JSONValue(...args: []): JSONValue
-export function JSONValue(
-  ...values: [value: boolean] | [value: string] | [value: number] | [value: JSONValue] | []
-): JSONValue {
-  switch (values.length) {
-    case 0: {
-      return JSONValueInstance.wrap(
-        checkSdkReturn(Raw.JSONValue(), 'JSONValue .emmylua/JSONValue.d.lua:48 #1', {
-          kind: 'JSONValue',
-          classes: ['JSONValue'],
-        }),
-      )
-    }
-    case 1: {
-      const [arg0] = values
-      if (typeof arg0 === 'boolean')
-        return JSONValueInstance.wrap(
-          checkSdkReturn(Raw.JSONValue(arg0), 'JSONValue .emmylua/JSONValue.d.lua:42 #1', {
+  /** 用 value 创建 JSONValue。 */
+  public static create(...args: [value: boolean]): JSONValue
+  /** 用 value 创建 JSONValue。 */
+  public static create(...args: [value: string]): JSONValue
+  /** 用 value 创建 JSONValue。 */
+  public static create(...args: [value: number]): JSONValue
+  /** 从已有的 JSONValue 创建副本。 */
+  public static create(...args: [value: JSONValue]): JSONValue
+  /** 创建使用默认参数的 JSONValue。 */
+  public static create(...args: []): JSONValue
+  public static create(
+    ...values: [value: boolean] | [value: string] | [value: number] | [value: JSONValue] | []
+  ): JSONValue {
+    switch (values.length) {
+      case 0: {
+        return JSONValue.wrap(
+          SdkReturn.check(Raw.JSONValue(), 'JSONValue .emmylua/JSONValue.d.lua:48 #1', {
             kind: 'JSONValue',
             classes: ['JSONValue'],
           }),
         )
-      if (typeof arg0 === 'string')
-        return JSONValueInstance.wrap(
-          checkSdkReturn(Raw.JSONValue(arg0), 'JSONValue .emmylua/JSONValue.d.lua:43 #1', {
+      }
+      case 1: {
+        const [arg0] = values
+        if (typeof arg0 === 'boolean')
+          return JSONValue.wrap(
+            SdkReturn.check(Raw.JSONValue(arg0), 'JSONValue .emmylua/JSONValue.d.lua:42 #1', {
+              kind: 'JSONValue',
+              classes: ['JSONValue'],
+            }),
+          )
+        if (typeof arg0 === 'string')
+          return JSONValue.wrap(
+            SdkReturn.check(Raw.JSONValue(arg0), 'JSONValue .emmylua/JSONValue.d.lua:43 #1', {
+              kind: 'JSONValue',
+              classes: ['JSONValue'],
+            }),
+          )
+        if (typeof arg0 === 'number')
+          return JSONValue.wrap(
+            SdkReturn.check(Raw.JSONValue(arg0), 'JSONValue .emmylua/JSONValue.d.lua:44 #1', {
+              kind: 'JSONValue',
+              classes: ['JSONValue'],
+            }),
+          )
+        return JSONValue.wrap(
+          SdkReturn.check(Raw.JSONValue(arg0.native), 'JSONValue .emmylua/JSONValue.d.lua:47 #1', {
             kind: 'JSONValue',
             classes: ['JSONValue'],
           }),
         )
-      if (typeof arg0 === 'number')
-        return JSONValueInstance.wrap(
-          checkSdkReturn(Raw.JSONValue(arg0), 'JSONValue .emmylua/JSONValue.d.lua:44 #1', {
-            kind: 'JSONValue',
-            classes: ['JSONValue'],
-          }),
-        )
-      return JSONValueInstance.wrap(
-        checkSdkReturn(Raw.JSONValue(arg0.native), 'JSONValue .emmylua/JSONValue.d.lua:47 #1', {
-          kind: 'JSONValue',
-          classes: ['JSONValue'],
-        }),
-      )
+      }
     }
   }
 }
@@ -5319,15 +5384,15 @@ export function JSONValue(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VectorBufferInstance {
+export class VectorBuffer {
   /** @internal */
   public readonly native: Raw.VectorBuffer
   private constructor(value: Raw.VectorBuffer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VectorBuffer): VectorBufferInstance {
-    return new VectorBufferInstance(value)
+  public static wrap(value: Raw.VectorBuffer): VectorBuffer {
+    return new VectorBuffer(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -5352,19 +5417,21 @@ export class VectorBufferInstance {
   /** 清空当前内容。 */
   public Clear(): void {
     const [result] = this.native.Clear()
-    checkSdkReturn(result, 'VectorBuffer:Clear .emmylua/VectorBuffer.d.lua:25 #1', {
+    SdkReturn.check(result, 'VectorBuffer:Clear .emmylua/VectorBuffer.d.lua:25 #1', {
       kind: 'nil',
     })
   }
   /** 调整当前对象的尺寸。 */
   public Resize(size: number): void {
     const [result] = this.native.Resize(size)
-    checkSdkReturn(result, 'VectorBuffer:Resize .emmylua/VectorBuffer.d.lua:29 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'VectorBuffer:Resize .emmylua/VectorBuffer.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   /** 从当前位置读取指定字节数的数据。 */
   public Read(size: number): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.Read(size),
         'VectorBuffer:Read .emmylua/VectorBuffer.d.lua:39 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -5373,7 +5440,7 @@ export class VectorBufferInstance {
   }
   /** 把读写或播放位置移动到指定位置。 */
   public Seek(position: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Seek(position),
       'VectorBuffer:Seek .emmylua/VectorBuffer.d.lua:43 #1',
       { kind: 'integer' },
@@ -5381,7 +5448,7 @@ export class VectorBufferInstance {
   }
   /** 相对当前字节位置移动读写指针。 */
   public SeekRelative(delta: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SeekRelative(delta),
       'VectorBuffer:SeekRelative .emmylua/VectorBuffer.d.lua:47 #1',
       { kind: 'integer' },
@@ -5389,7 +5456,7 @@ export class VectorBufferInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetName(),
       'VectorBuffer:GetName .emmylua/VectorBuffer.d.lua:50 #1',
       { kind: 'string' },
@@ -5397,7 +5464,7 @@ export class VectorBufferInstance {
   }
   /** Return VectorBuffer checksum. */
   public GetChecksum(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetChecksum(),
       'VectorBuffer:GetChecksum .emmylua/VectorBuffer.d.lua:53 #1',
       { kind: 'integer' },
@@ -5405,7 +5472,7 @@ export class VectorBufferInstance {
   }
   /** 返回当前对象的位置。 */
   public GetPosition(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPosition(),
       'VectorBuffer:GetPosition .emmylua/VectorBuffer.d.lua:56 #1',
       { kind: 'integer' },
@@ -5413,7 +5480,7 @@ export class VectorBufferInstance {
   }
   /** 返回当前的字节偏移量。 */
   public Tell(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Tell(),
       'VectorBuffer:Tell .emmylua/VectorBuffer.d.lua:59 #1',
       { kind: 'integer' },
@@ -5421,7 +5488,7 @@ export class VectorBufferInstance {
   }
   /** 返回当前大小。 */
   public GetSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSize(),
       'VectorBuffer:GetSize .emmylua/VectorBuffer.d.lua:62 #1',
       { kind: 'integer' },
@@ -5429,7 +5496,7 @@ export class VectorBufferInstance {
   }
   /** Check whether VectorBuffer is eof. */
   public IsEof(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsEof(),
       'VectorBuffer:IsEof .emmylua/VectorBuffer.d.lua:65 #1',
       { kind: 'boolean' },
@@ -5437,7 +5504,7 @@ export class VectorBufferInstance {
   }
   /** Read int from VectorBuffer. */
   public ReadInt(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadInt(),
       'VectorBuffer:ReadInt .emmylua/VectorBuffer.d.lua:68 #1',
       { kind: 'integer' },
@@ -5445,7 +5512,7 @@ export class VectorBufferInstance {
   }
   /** Read int64 from VectorBuffer. */
   public ReadInt64(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadInt64(),
       'VectorBuffer:ReadInt64 .emmylua/VectorBuffer.d.lua:71 #1',
       { kind: 'integer' },
@@ -5453,7 +5520,7 @@ export class VectorBufferInstance {
   }
   /** Read short from VectorBuffer. */
   public ReadShort(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadShort(),
       'VectorBuffer:ReadShort .emmylua/VectorBuffer.d.lua:74 #1',
       { kind: 'integer' },
@@ -5461,7 +5528,7 @@ export class VectorBufferInstance {
   }
   /** Read byte from VectorBuffer. */
   public ReadByte(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadByte(),
       'VectorBuffer:ReadByte .emmylua/VectorBuffer.d.lua:77 #1',
       { kind: 'integer' },
@@ -5469,7 +5536,7 @@ export class VectorBufferInstance {
   }
   /** Read U int from VectorBuffer. */
   public ReadUInt(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUInt(),
       'VectorBuffer:ReadUInt .emmylua/VectorBuffer.d.lua:80 #1',
       { kind: 'integer' },
@@ -5477,7 +5544,7 @@ export class VectorBufferInstance {
   }
   /** Read U int64 from VectorBuffer. */
   public ReadUInt64(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUInt64(),
       'VectorBuffer:ReadUInt64 .emmylua/VectorBuffer.d.lua:83 #1',
       { kind: 'integer' },
@@ -5485,7 +5552,7 @@ export class VectorBufferInstance {
   }
   /** Read U short from VectorBuffer. */
   public ReadUShort(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUShort(),
       'VectorBuffer:ReadUShort .emmylua/VectorBuffer.d.lua:86 #1',
       { kind: 'integer' },
@@ -5493,7 +5560,7 @@ export class VectorBufferInstance {
   }
   /** Read U byte from VectorBuffer. */
   public ReadUByte(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUByte(),
       'VectorBuffer:ReadUByte .emmylua/VectorBuffer.d.lua:89 #1',
       { kind: 'number' },
@@ -5501,7 +5568,7 @@ export class VectorBufferInstance {
   }
   /** Read bool from VectorBuffer. */
   public ReadBool(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadBool(),
       'VectorBuffer:ReadBool .emmylua/VectorBuffer.d.lua:92 #1',
       { kind: 'boolean' },
@@ -5509,7 +5576,7 @@ export class VectorBufferInstance {
   }
   /** Read float from VectorBuffer. */
   public ReadFloat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadFloat(),
       'VectorBuffer:ReadFloat .emmylua/VectorBuffer.d.lua:95 #1',
       { kind: 'number' },
@@ -5517,7 +5584,7 @@ export class VectorBufferInstance {
   }
   /** Read double from VectorBuffer. */
   public ReadDouble(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadDouble(),
       'VectorBuffer:ReadDouble .emmylua/VectorBuffer.d.lua:98 #1',
       { kind: 'number' },
@@ -5525,8 +5592,8 @@ export class VectorBufferInstance {
   }
   /** Read integer rect from VectorBuffer. */
   public ReadIntRect(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.ReadIntRect(),
         'VectorBuffer:ReadIntRect .emmylua/VectorBuffer.d.lua:101 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -5535,8 +5602,8 @@ export class VectorBufferInstance {
   }
   /** Read integer vector2 from VectorBuffer. */
   public ReadIntVector2(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.ReadIntVector2(),
         'VectorBuffer:ReadIntVector2 .emmylua/VectorBuffer.d.lua:104 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -5545,8 +5612,8 @@ export class VectorBufferInstance {
   }
   /** Read integer vector3 from VectorBuffer. */
   public ReadIntVector3(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.ReadIntVector3(),
         'VectorBuffer:ReadIntVector3 .emmylua/VectorBuffer.d.lua:107 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -5555,8 +5622,8 @@ export class VectorBufferInstance {
   }
   /** Read rect from VectorBuffer. */
   public ReadRect(): Rect {
-    return RectInstance.wrap(
-      checkSdkReturn(
+    return Rect.wrap(
+      SdkReturn.check(
         this.native.ReadRect(),
         'VectorBuffer:ReadRect .emmylua/VectorBuffer.d.lua:110 #1',
         { kind: 'Rect', classes: ['Rect'] },
@@ -5565,8 +5632,8 @@ export class VectorBufferInstance {
   }
   /** Read vector2 from VectorBuffer. */
   public ReadVector2(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.ReadVector2(),
         'VectorBuffer:ReadVector2 .emmylua/VectorBuffer.d.lua:113 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -5575,8 +5642,8 @@ export class VectorBufferInstance {
   }
   /** Read vector3 from VectorBuffer. */
   public ReadVector3(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.ReadVector3(),
         'VectorBuffer:ReadVector3 .emmylua/VectorBuffer.d.lua:116 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -5585,8 +5652,8 @@ export class VectorBufferInstance {
   }
   /** Read packed vector3 from VectorBuffer. */
   public ReadPackedVector3(maxAbsCoord: number): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.ReadPackedVector3(maxAbsCoord),
         'VectorBuffer:ReadPackedVector3 .emmylua/VectorBuffer.d.lua:120 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -5595,8 +5662,8 @@ export class VectorBufferInstance {
   }
   /** Read vector4 from VectorBuffer. */
   public ReadVector4(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.ReadVector4(),
         'VectorBuffer:ReadVector4 .emmylua/VectorBuffer.d.lua:123 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -5605,8 +5672,8 @@ export class VectorBufferInstance {
   }
   /** Read quaternion from VectorBuffer. */
   public ReadQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.ReadQuaternion(),
         'VectorBuffer:ReadQuaternion .emmylua/VectorBuffer.d.lua:126 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -5615,8 +5682,8 @@ export class VectorBufferInstance {
   }
   /** Read packed quaternion from VectorBuffer. */
   public ReadPackedQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.ReadPackedQuaternion(),
         'VectorBuffer:ReadPackedQuaternion .emmylua/VectorBuffer.d.lua:129 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -5625,8 +5692,8 @@ export class VectorBufferInstance {
   }
   /** Read matrix3 from VectorBuffer. */
   public ReadMatrix3(): Matrix3 {
-    return Matrix3Instance.wrap(
-      checkSdkReturn(
+    return Matrix3.wrap(
+      SdkReturn.check(
         this.native.ReadMatrix3(),
         'VectorBuffer:ReadMatrix3 .emmylua/VectorBuffer.d.lua:132 #1',
         { kind: 'Matrix3', classes: ['Matrix3'] },
@@ -5635,8 +5702,8 @@ export class VectorBufferInstance {
   }
   /** Read matrix3x4 from VectorBuffer. */
   public ReadMatrix3x4(): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(
+    return Matrix3x4.wrap(
+      SdkReturn.check(
         this.native.ReadMatrix3x4(),
         'VectorBuffer:ReadMatrix3x4 .emmylua/VectorBuffer.d.lua:135 #1',
         { kind: 'Matrix3x4', classes: ['Matrix3x4'] },
@@ -5645,8 +5712,8 @@ export class VectorBufferInstance {
   }
   /** Read matrix4 from VectorBuffer. */
   public ReadMatrix4(): Matrix4 {
-    return Matrix4Instance.wrap(
-      checkSdkReturn(
+    return Matrix4.wrap(
+      SdkReturn.check(
         this.native.ReadMatrix4(),
         'VectorBuffer:ReadMatrix4 .emmylua/VectorBuffer.d.lua:138 #1',
         { kind: 'Matrix4', classes: ['Matrix4'] },
@@ -5655,8 +5722,8 @@ export class VectorBufferInstance {
   }
   /** Read color from VectorBuffer. */
   public ReadColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.ReadColor(),
         'VectorBuffer:ReadColor .emmylua/VectorBuffer.d.lua:141 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -5665,8 +5732,8 @@ export class VectorBufferInstance {
   }
   /** Read bounding box from VectorBuffer. */
   public ReadBoundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(
-      checkSdkReturn(
+    return BoundingBox.wrap(
+      SdkReturn.check(
         this.native.ReadBoundingBox(),
         'VectorBuffer:ReadBoundingBox .emmylua/VectorBuffer.d.lua:144 #1',
         { kind: 'BoundingBox', classes: ['BoundingBox'] },
@@ -5675,7 +5742,7 @@ export class VectorBufferInstance {
   }
   /** Read string from VectorBuffer. */
   public ReadString(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadString(),
       'VectorBuffer:ReadString .emmylua/VectorBuffer.d.lua:147 #1',
       { kind: 'string' },
@@ -5683,7 +5750,7 @@ export class VectorBufferInstance {
   }
   /** Read file ID from VectorBuffer. */
   public ReadFileID(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadFileID(),
       'VectorBuffer:ReadFileID .emmylua/VectorBuffer.d.lua:150 #1',
       { kind: 'string' },
@@ -5691,8 +5758,8 @@ export class VectorBufferInstance {
   }
   /** Read buffer from VectorBuffer. */
   public ReadBuffer(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.ReadBuffer(),
         'VectorBuffer:ReadBuffer .emmylua/VectorBuffer.d.lua:156 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -5701,7 +5768,7 @@ export class VectorBufferInstance {
   }
   /** Read VLE from VectorBuffer. */
   public ReadVLE(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadVLE(),
       'VectorBuffer:ReadVLE .emmylua/VectorBuffer.d.lua:178 #1',
       { kind: 'integer' },
@@ -5709,7 +5776,7 @@ export class VectorBufferInstance {
   }
   /** Read net ID from VectorBuffer. */
   public ReadNetID(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadNetID(),
       'VectorBuffer:ReadNetID .emmylua/VectorBuffer.d.lua:181 #1',
       { kind: 'integer' },
@@ -5717,7 +5784,7 @@ export class VectorBufferInstance {
   }
   /** Read line from VectorBuffer. */
   public ReadLine(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadLine(),
       'VectorBuffer:ReadLine .emmylua/VectorBuffer.d.lua:184 #1',
       { kind: 'string' },
@@ -5725,7 +5792,7 @@ export class VectorBufferInstance {
   }
   /** 将给定缓冲区的内容写入输出流。 */
   public Write(buffer: VectorBuffer): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Write(buffer.native),
       'VectorBuffer:Write .emmylua/VectorBuffer.d.lua:188 #1',
       { kind: 'integer' },
@@ -5733,7 +5800,7 @@ export class VectorBufferInstance {
   }
   /** Write int to VectorBuffer. */
   public WriteInt(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteInt(value),
       'VectorBuffer:WriteInt .emmylua/VectorBuffer.d.lua:192 #1',
       { kind: 'boolean' },
@@ -5741,7 +5808,7 @@ export class VectorBufferInstance {
   }
   /** Write int64 to VectorBuffer. */
   public WriteInt64(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteInt64(value),
       'VectorBuffer:WriteInt64 .emmylua/VectorBuffer.d.lua:196 #1',
       { kind: 'boolean' },
@@ -5749,7 +5816,7 @@ export class VectorBufferInstance {
   }
   /** Write short to VectorBuffer. */
   public WriteShort(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteShort(value),
       'VectorBuffer:WriteShort .emmylua/VectorBuffer.d.lua:200 #1',
       { kind: 'boolean' },
@@ -5757,7 +5824,7 @@ export class VectorBufferInstance {
   }
   /** Write byte to VectorBuffer. */
   public WriteByte(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteByte(value),
       'VectorBuffer:WriteByte .emmylua/VectorBuffer.d.lua:204 #1',
       { kind: 'boolean' },
@@ -5765,7 +5832,7 @@ export class VectorBufferInstance {
   }
   /** Write U int to VectorBuffer. */
   public WriteUInt(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUInt(value),
       'VectorBuffer:WriteUInt .emmylua/VectorBuffer.d.lua:208 #1',
       { kind: 'boolean' },
@@ -5773,7 +5840,7 @@ export class VectorBufferInstance {
   }
   /** Write U int64 to VectorBuffer. */
   public WriteUInt64(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUInt64(value),
       'VectorBuffer:WriteUInt64 .emmylua/VectorBuffer.d.lua:212 #1',
       { kind: 'boolean' },
@@ -5784,7 +5851,7 @@ export class VectorBufferInstance {
    * @param value - unsigned short
    */
   public WriteUShort(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUShort(value),
       'VectorBuffer:WriteUShort .emmylua/VectorBuffer.d.lua:216 #1',
       { kind: 'boolean' },
@@ -5795,7 +5862,7 @@ export class VectorBufferInstance {
    * @param value - unsigned char
    */
   public WriteUByte(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUByte(value),
       'VectorBuffer:WriteUByte .emmylua/VectorBuffer.d.lua:220 #1',
       { kind: 'boolean' },
@@ -5803,7 +5870,7 @@ export class VectorBufferInstance {
   }
   /** Write bool to VectorBuffer. */
   public WriteBool(value: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBool(value),
       'VectorBuffer:WriteBool .emmylua/VectorBuffer.d.lua:224 #1',
       { kind: 'boolean' },
@@ -5811,7 +5878,7 @@ export class VectorBufferInstance {
   }
   /** Write float to VectorBuffer. */
   public WriteFloat(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteFloat(value),
       'VectorBuffer:WriteFloat .emmylua/VectorBuffer.d.lua:228 #1',
       { kind: 'boolean' },
@@ -5819,7 +5886,7 @@ export class VectorBufferInstance {
   }
   /** Write double to VectorBuffer. */
   public WriteDouble(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteDouble(value),
       'VectorBuffer:WriteDouble .emmylua/VectorBuffer.d.lua:232 #1',
       { kind: 'boolean' },
@@ -5827,7 +5894,7 @@ export class VectorBufferInstance {
   }
   /** Write integer rect to VectorBuffer. */
   public WriteIntRect(value: IntRect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntRect(value.native),
       'VectorBuffer:WriteIntRect .emmylua/VectorBuffer.d.lua:236 #1',
       { kind: 'boolean' },
@@ -5835,7 +5902,7 @@ export class VectorBufferInstance {
   }
   /** Write integer vector2 to VectorBuffer. */
   public WriteIntVector2(value: IntVector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntVector2(value.native),
       'VectorBuffer:WriteIntVector2 .emmylua/VectorBuffer.d.lua:240 #1',
       { kind: 'boolean' },
@@ -5843,7 +5910,7 @@ export class VectorBufferInstance {
   }
   /** Write integer vector3 to VectorBuffer. */
   public WriteIntVector3(value: IntVector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntVector3(value.native),
       'VectorBuffer:WriteIntVector3 .emmylua/VectorBuffer.d.lua:244 #1',
       { kind: 'boolean' },
@@ -5851,7 +5918,7 @@ export class VectorBufferInstance {
   }
   /** Write rect to VectorBuffer. */
   public WriteRect(value: Rect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteRect(value.native),
       'VectorBuffer:WriteRect .emmylua/VectorBuffer.d.lua:248 #1',
       { kind: 'boolean' },
@@ -5859,7 +5926,7 @@ export class VectorBufferInstance {
   }
   /** Write vector2 to VectorBuffer. */
   public WriteVector2(value: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector2(value.native),
       'VectorBuffer:WriteVector2 .emmylua/VectorBuffer.d.lua:252 #1',
       { kind: 'boolean' },
@@ -5867,7 +5934,7 @@ export class VectorBufferInstance {
   }
   /** Write vector3 to VectorBuffer. */
   public WriteVector3(value: Vector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector3(value.native),
       'VectorBuffer:WriteVector3 .emmylua/VectorBuffer.d.lua:256 #1',
       { kind: 'boolean' },
@@ -5875,7 +5942,7 @@ export class VectorBufferInstance {
   }
   /** Write packed vector3 to VectorBuffer. */
   public WritePackedVector3(value: Vector3, maxAbsCoord: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WritePackedVector3(value.native, maxAbsCoord),
       'VectorBuffer:WritePackedVector3 .emmylua/VectorBuffer.d.lua:261 #1',
       { kind: 'boolean' },
@@ -5883,7 +5950,7 @@ export class VectorBufferInstance {
   }
   /** Write vector4 to VectorBuffer. */
   public WriteVector4(value: Vector4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector4(value.native),
       'VectorBuffer:WriteVector4 .emmylua/VectorBuffer.d.lua:265 #1',
       { kind: 'boolean' },
@@ -5891,7 +5958,7 @@ export class VectorBufferInstance {
   }
   /** Write quaternion to VectorBuffer. */
   public WriteQuaternion(value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteQuaternion(value.native),
       'VectorBuffer:WriteQuaternion .emmylua/VectorBuffer.d.lua:269 #1',
       { kind: 'boolean' },
@@ -5899,7 +5966,7 @@ export class VectorBufferInstance {
   }
   /** Write packed quaternion to VectorBuffer. */
   public WritePackedQuaternion(value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WritePackedQuaternion(value.native),
       'VectorBuffer:WritePackedQuaternion .emmylua/VectorBuffer.d.lua:273 #1',
       { kind: 'boolean' },
@@ -5907,7 +5974,7 @@ export class VectorBufferInstance {
   }
   /** Write matrix3 to VectorBuffer. */
   public WriteMatrix3(value: Matrix3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix3(value.native),
       'VectorBuffer:WriteMatrix3 .emmylua/VectorBuffer.d.lua:277 #1',
       { kind: 'boolean' },
@@ -5915,7 +5982,7 @@ export class VectorBufferInstance {
   }
   /** Write matrix3x4 to VectorBuffer. */
   public WriteMatrix3x4(value: Matrix3x4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix3x4(value.native),
       'VectorBuffer:WriteMatrix3x4 .emmylua/VectorBuffer.d.lua:281 #1',
       { kind: 'boolean' },
@@ -5923,7 +5990,7 @@ export class VectorBufferInstance {
   }
   /** Write matrix4 to VectorBuffer. */
   public WriteMatrix4(value: Matrix4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix4(value.native),
       'VectorBuffer:WriteMatrix4 .emmylua/VectorBuffer.d.lua:285 #1',
       { kind: 'boolean' },
@@ -5931,7 +5998,7 @@ export class VectorBufferInstance {
   }
   /** Write color to VectorBuffer. */
   public WriteColor(value: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteColor(value.native),
       'VectorBuffer:WriteColor .emmylua/VectorBuffer.d.lua:289 #1',
       { kind: 'boolean' },
@@ -5939,7 +6006,7 @@ export class VectorBufferInstance {
   }
   /** Write bounding box to VectorBuffer. */
   public WriteBoundingBox(value: BoundingBox): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBoundingBox(value.native),
       'VectorBuffer:WriteBoundingBox .emmylua/VectorBuffer.d.lua:293 #1',
       { kind: 'boolean' },
@@ -5947,7 +6014,7 @@ export class VectorBufferInstance {
   }
   /** Write string to VectorBuffer. */
   public WriteString(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteString(value),
       'VectorBuffer:WriteString .emmylua/VectorBuffer.d.lua:297 #1',
       { kind: 'boolean' },
@@ -5955,7 +6022,7 @@ export class VectorBufferInstance {
   }
   /** Write file ID to VectorBuffer. */
   public WriteFileID(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteFileID(value),
       'VectorBuffer:WriteFileID .emmylua/VectorBuffer.d.lua:301 #1',
       { kind: 'boolean' },
@@ -5963,7 +6030,7 @@ export class VectorBufferInstance {
   }
   /** Write buffer to VectorBuffer. */
   public WriteBuffer(buffer: VectorBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBuffer(buffer.native),
       'VectorBuffer:WriteBuffer .emmylua/VectorBuffer.d.lua:309 #1',
       { kind: 'boolean' },
@@ -5971,7 +6038,7 @@ export class VectorBufferInstance {
   }
   /** Write VLE to VectorBuffer. */
   public WriteVLE(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVLE(value),
       'VectorBuffer:WriteVLE .emmylua/VectorBuffer.d.lua:337 #1',
       { kind: 'boolean' },
@@ -5979,7 +6046,7 @@ export class VectorBufferInstance {
   }
   /** Write net ID to VectorBuffer. */
   public WriteNetID(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteNetID(value),
       'VectorBuffer:WriteNetID .emmylua/VectorBuffer.d.lua:341 #1',
       { kind: 'boolean' },
@@ -5987,7 +6054,7 @@ export class VectorBufferInstance {
   }
   /** Write line to VectorBuffer. */
   public WriteLine(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteLine(value),
       'VectorBuffer:WriteLine .emmylua/VectorBuffer.d.lua:345 #1',
       { kind: 'boolean' },
@@ -5996,14 +6063,14 @@ export class VectorBufferInstance {
   /** Set VectorBuffer data. */
   public SetData(source: Deserializer, size: number): void {
     const [result] = this.native.SetData(source.native, size)
-    checkSdkReturn(result, 'VectorBuffer:SetData .emmylua/VectorBuffer.d.lua:22 #1', {
+    SdkReturn.check(result, 'VectorBuffer:SetData .emmylua/VectorBuffer.d.lua:22 #1', {
       kind: 'nil',
     })
   }
   /** Read resource ref from VectorBuffer. */
   public ReadResourceRef(): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(
+    return ResourceRef.wrap(
+      SdkReturn.check(
         this.native.ReadResourceRef(),
         'VectorBuffer:ReadResourceRef .emmylua/VectorBuffer.d.lua:159 #1',
         { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -6012,8 +6079,8 @@ export class VectorBufferInstance {
   }
   /** Read resource ref list from VectorBuffer. */
   public ReadResourceRefList(): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         this.native.ReadResourceRefList(),
         'VectorBuffer:ReadResourceRefList .emmylua/VectorBuffer.d.lua:162 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
@@ -6022,8 +6089,8 @@ export class VectorBufferInstance {
   }
   /** Read variant map from VectorBuffer. */
   public ReadVariantMap(): VariantMap {
-    return VariantMapInstance.wrap(
-      checkSdkReturn(
+    return VariantMap.wrap(
+      SdkReturn.check(
         this.native.ReadVariantMap(),
         'VectorBuffer:ReadVariantMap .emmylua/VectorBuffer.d.lua:175 #1',
         { kind: 'VariantMap', classes: ['VariantMap'] },
@@ -6032,7 +6099,7 @@ export class VectorBufferInstance {
   }
   /** Write resource ref to VectorBuffer. */
   public WriteResourceRef(value: ResourceRef): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteResourceRef(value.native),
       'VectorBuffer:WriteResourceRef .emmylua/VectorBuffer.d.lua:313 #1',
       { kind: 'boolean' },
@@ -6040,7 +6107,7 @@ export class VectorBufferInstance {
   }
   /** Write resource ref list to VectorBuffer. */
   public WriteResourceRefList(value: ResourceRefList): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteResourceRefList(value.native),
       'VectorBuffer:WriteResourceRefList .emmylua/VectorBuffer.d.lua:317 #1',
       { kind: 'boolean' },
@@ -6048,21 +6115,21 @@ export class VectorBufferInstance {
   }
   /** Write variant map to VectorBuffer. */
   public WriteVariantMap(value: VariantMap): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariantMap(value.native),
       'VectorBuffer:WriteVariantMap .emmylua/VectorBuffer.d.lua:333 #1',
       { kind: 'boolean' },
     )
   }
   /** 用 source、size 创建 VectorBuffer。 */
-  public static new(source: Deserializer, size: number): VectorBuffer
+  public static construct(source: Deserializer, size: number): VectorBuffer
   /** 创建使用默认参数的 VectorBuffer。 */
-  public static new(): VectorBuffer
-  public static new(...args: [source: Deserializer, size: number] | []): VectorBuffer {
+  public static construct(): VectorBuffer
+  public static construct(...args: [source: Deserializer, size: number] | []): VectorBuffer {
     switch (args.length) {
       case 0: {
-        return VectorBufferInstance.wrap(
-          checkSdkReturn(
+        return VectorBuffer.wrap(
+          SdkReturn.check(
             Raw.VectorBuffer.new(),
             'VectorBuffer.new .emmylua/VectorBuffer.d.lua:17 #1',
             { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -6071,8 +6138,8 @@ export class VectorBufferInstance {
       }
       case 2: {
         const [v0, v1] = args
-        return VectorBufferInstance.wrap(
-          checkSdkReturn(
+        return VectorBuffer.wrap(
+          SdkReturn.check(
             Raw.VectorBuffer.new(v0.native, v1),
             'VectorBuffer.new .emmylua/VectorBuffer.d.lua:15 #1',
             { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -6083,8 +6150,8 @@ export class VectorBufferInstance {
   }
   /** Read variant from VectorBuffer. */
   public ReadVariant(): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.ReadVariant(),
         'VectorBuffer:ReadVariant .emmylua/VectorBuffer.d.lua:165 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -6093,7 +6160,7 @@ export class VectorBufferInstance {
   }
   /** Read string hash from VectorBuffer. */
   public ReadStringHash(): StringHash {
-    const hash = checkSdkReturn(
+    const hash = SdkReturn.check(
       this.native.ReadStringHash(),
       'VectorBuffer:ReadStringHash .emmylua/VectorBuffer.d.lua:153 #1',
       {
@@ -6101,13 +6168,13 @@ export class VectorBufferInstance {
         alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
       },
     )
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 
   /** Read variant by type from VectorBuffer. */
   public ReadVariantByType(typeValue: number): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.ReadVariant(typeValue),
         'VectorBuffer:ReadVariant .emmylua/VectorBuffer.d.lua:169 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -6117,7 +6184,7 @@ export class VectorBufferInstance {
 
   /** Write string hash to VectorBuffer. */
   public WriteStringHash(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteStringHash(value),
       'VectorBuffer:WriteStringHash .emmylua/VectorBuffer.d.lua:305 #1',
       { kind: 'boolean' },
@@ -6126,7 +6193,7 @@ export class VectorBufferInstance {
 
   /** Write variant to VectorBuffer. */
   public WriteVariant(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariant(value.native),
       'VectorBuffer:WriteVariant .emmylua/VectorBuffer.d.lua:321 #1',
       { kind: 'boolean' },
@@ -6135,7 +6202,7 @@ export class VectorBufferInstance {
 
   /** Write variant data to VectorBuffer. */
   public WriteVariantData(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariantData(value.native),
       'VectorBuffer:WriteVariantData .emmylua/VectorBuffer.d.lua:325 #1',
       { kind: 'boolean' },
@@ -6143,99 +6210,69 @@ export class VectorBufferInstance {
   }
 
   /** Read variant vector from VectorBuffer. */
-  public ReadVariantVector(): ReadonlyArray<VariantInstance> {
-    return checkSdkReturn(
+  public ReadVariantVector(): ReadonlyArray<Variant> {
+    return SdkReturn.check(
       this.native.ReadVariantVector(),
       'VectorBuffer:ReadVariantVector .emmylua/VectorBuffer.d.lua:172 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((value) => VariantInstance.wrap(value))
+    ).map((value) => Variant.wrap(value))
   }
 
   /** Write variant vector to VectorBuffer. */
-  public WriteVariantVector(value: ReadonlyArray<VariantInstance>): boolean {
-    return checkSdkReturn(
+  public WriteVariantVector(value: ReadonlyArray<Variant>): boolean {
+    return SdkReturn.check(
       this.native.WriteVariantVector(value.map((value) => value.native)),
       'VectorBuffer:WriteVariantVector .emmylua/VectorBuffer.d.lua:329 #1',
       { kind: 'boolean' },
     )
   }
-}
-/** 可按字节位置读写的内存缓冲区。 */
-export type VectorBuffer = VectorBufferInstance
 
-/** 用 source、size 创建 VectorBuffer。 */
-export function VectorBuffer(source: Deserializer, size: number): VectorBuffer
-/** 创建使用默认参数的 VectorBuffer。 */
-export function VectorBuffer(): VectorBuffer
-export function VectorBuffer(...values: [source: Deserializer, size: number] | []): VectorBuffer {
-  switch (values.length) {
-    case 0: {
-      return VectorBufferInstance.wrap(
-        checkSdkReturn(Raw.VectorBuffer(), 'VectorBuffer .emmylua/VectorBuffer.d.lua:7 #1', {
-          kind: 'VectorBuffer',
-          classes: ['VectorBuffer'],
-        }),
-      )
-    }
-    case 2: {
-      const [arg0, arg1] = values
-      return VectorBufferInstance.wrap(
-        checkSdkReturn(
-          Raw.VectorBuffer(arg0.native, arg1),
-          'VectorBuffer .emmylua/VectorBuffer.d.lua:6 #1',
-          { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
-        ),
-      )
+  /** 用 source、size 创建 VectorBuffer。 */
+  public static create(source: Deserializer, size: number): VectorBuffer
+  /** 创建使用默认参数的 VectorBuffer。 */
+  public static create(): VectorBuffer
+  public static create(...values: [source: Deserializer, size: number] | []): VectorBuffer {
+    switch (values.length) {
+      case 0: {
+        return VectorBuffer.wrap(
+          SdkReturn.check(Raw.VectorBuffer(), 'VectorBuffer .emmylua/VectorBuffer.d.lua:7 #1', {
+            kind: 'VectorBuffer',
+            classes: ['VectorBuffer'],
+          }),
+        )
+      }
+      case 2: {
+        const [arg0, arg1] = values
+        return VectorBuffer.wrap(
+          SdkReturn.check(
+            Raw.VectorBuffer(arg0.native, arg1),
+            'VectorBuffer .emmylua/VectorBuffer.d.lua:6 #1',
+            { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
+          ),
+        )
+      }
     }
   }
-}
-
-/** Return audio. */
-export function GetAudio(): Audio {
-  return AudioInstance.wrap(
-    checkSdkReturn(Raw.GetAudio(), 'GetAudio .emmylua/Audio.d.lua:172 #1', {
-      kind: 'Audio',
-      classes: ['Audio'],
-    }),
-  )
-}
-/** Compress vector buffer using src. */
-export function CompressVectorBuffer(src: VectorBuffer): VectorBuffer {
-  return VectorBufferInstance.wrap(
-    checkSdkReturn(
-      Raw.CompressVectorBuffer(src.native),
-      'CompressVectorBuffer .emmylua/Compression.d.lua:7 #1',
-      { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
-    ),
-  )
-}
-/** Decompress vector buffer using src. */
-export function DecompressVectorBuffer(src: VectorBuffer): VectorBuffer {
-  return VectorBufferInstance.wrap(
-    checkSdkReturn(
-      Raw.DecompressVectorBuffer(src.native),
-      'DecompressVectorBuffer .emmylua/Compression.d.lua:11 #1',
-      { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
-    ),
-  )
-}
-/** Return file system. */
-export function GetFileSystem(): FileSystem {
-  return FileSystemInstance.wrap(
-    checkSdkReturn(Raw.GetFileSystem(), 'GetFileSystem .emmylua/FileSystem.d.lua:169 #1', {
-      kind: 'FileSystem',
-      classes: ['FileSystem'],
-    }),
-  )
-}
-/** Return cache. */
-export function GetCache(): ResourceCache {
-  return ResourceCacheInstance.wrap(
-    checkSdkReturn(Raw.GetCache(), 'GetCache .emmylua/ResourceCache.d.lua:137 #1', {
-      kind: 'ResourceCache',
-      classes: ['ResourceCache'],
-    }),
-  )
+  /** Compress vector buffer using src. */
+  public static compress(src: VectorBuffer): VectorBuffer {
+    return VectorBuffer.wrap(
+      SdkReturn.check(
+        Raw.CompressVectorBuffer(src.native),
+        'CompressVectorBuffer .emmylua/Compression.d.lua:7 #1',
+        { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
+      ),
+    )
+  }
+  /** Decompress vector buffer using src. */
+  public static decompress(src: VectorBuffer): VectorBuffer {
+    return VectorBuffer.wrap(
+      SdkReturn.check(
+        Raw.DecompressVectorBuffer(src.native),
+        'DecompressVectorBuffer .emmylua/Compression.d.lua:11 #1',
+        { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
+      ),
+    )
+  }
 }
 
 /** 资源类型名与缓存返回类型的对应表。 */
@@ -6312,15 +6349,15 @@ interface ResourceTypes {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AnimationSet2DInstance {
+export class AnimationSet2D {
   /** @internal */
   public readonly native: Raw.AnimationSet2D
   private constructor(value: Raw.AnimationSet2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AnimationSet2D): AnimationSet2DInstance {
-    return new AnimationSet2DInstance(value)
+  public static wrap(value: Raw.AnimationSet2D): AnimationSet2D {
+    return new AnimationSet2D(value)
   }
   /** The AnimationSet2D number of animations. */
   public get numAnimations(): number {
@@ -6328,7 +6365,7 @@ export class AnimationSet2DInstance {
   }
   /** Return AnimationSet2D number of animations. */
   public GetNumAnimations(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumAnimations(),
       'AnimationSet2D:GetNumAnimations .emmylua/AnimationSet2D.d.lua:9 #1',
       { kind: 'integer' },
@@ -6336,35 +6373,33 @@ export class AnimationSet2DInstance {
   }
   /** Return AnimationSet2D animation. */
   public GetAnimation(index: number): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAnimation(index),
       'AnimationSet2D:GetAnimation .emmylua/AnimationSet2D.d.lua:13 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 AnimationSet2DInstance 访问 AnimationSet2D 的属性和实例方法。 */
-export type AnimationSet2D = AnimationSet2DInstance
 
 /**
  * Blend space resource，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BlendSpaceResourceInstance {
+export class BlendSpaceResource {
   /** @internal */
   public readonly native: Raw.BlendSpaceResource
   private constructor(value: Raw.BlendSpaceResource) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.BlendSpaceResource): BlendSpaceResourceInstance {
-    return new BlendSpaceResourceInstance(value)
+  public static wrap(value: Raw.BlendSpaceResource): BlendSpaceResource {
+    return new BlendSpaceResource(value)
   }
   /** Return BlendSpaceResource blend space. */
   public GetBlendSpace(): BlendSpaceBase {
-    return BlendSpaceBaseInstance.wrap(
-      checkSdkReturn(
+    return BlendSpaceBase.wrap(
+      SdkReturn.check(
         this.native.GetBlendSpace(),
         'BlendSpaceResource:GetBlendSpace .emmylua/BlendSpace.d.lua:33 #1',
         { kind: 'BlendSpaceBase', classes: ['BlendSpaceBase', 'BlendSpace1D', 'BlendSpace2D'] },
@@ -6372,23 +6407,21 @@ export class BlendSpaceResourceInstance {
     )
   }
 }
-/** 以 BlendSpaceResourceInstance 访问 BlendSpaceResource 的属性和实例方法。 */
-export type BlendSpaceResource = BlendSpaceResourceInstance
 
 /**
  * CPU texture，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class CPUTextureInstance {
+export class CPUTexture {
   /** @internal */
   public readonly native: Raw.CPUTexture
   private constructor(value: Raw.CPUTexture) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.CPUTexture): CPUTextureInstance {
-    return new CPUTextureInstance(value)
+  public static wrap(value: Raw.CPUTexture): CPUTexture {
+    return new CPUTexture(value)
   }
   /** The CPUTexture format. */
   public get format(): number {
@@ -6411,7 +6444,7 @@ export class CPUTextureInstance {
    * when the GPU does not support the texture's format.
    */
   public GetFormat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFormat(),
       'CPUTexture:GetFormat .emmylua/CPUTexture.d.lua:14 #1',
       { kind: 'integer' },
@@ -6419,7 +6452,7 @@ export class CPUTextureInstance {
   }
   /** Return the pixel width of mip zero. */
   public GetWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWidth(),
       'CPUTexture:GetWidth .emmylua/CPUTexture.d.lua:18 #1',
       { kind: 'integer' },
@@ -6427,7 +6460,7 @@ export class CPUTextureInstance {
   }
   /** Return the pixel height of mip zero. */
   public GetHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHeight(),
       'CPUTexture:GetHeight .emmylua/CPUTexture.d.lua:22 #1',
       { kind: 'integer' },
@@ -6435,7 +6468,7 @@ export class CPUTextureInstance {
   }
   /** Return the number of stored mip levels. */
   public GetNumMips(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumMips(),
       'CPUTexture:GetNumMips .emmylua/CPUTexture.d.lua:26 #1',
       { kind: 'integer' },
@@ -6446,65 +6479,61 @@ export class CPUTextureInstance {
    * Return false for unsupported layout, format, mip or file write failure. Call during the readback callback.
    */
   public SaveNPY(filePath: string, ...options: [level?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SaveNPY(filePath, ...options),
       'CPUTexture:SaveNPY .emmylua/CPUTexture.d.lua:33 #1',
       { kind: 'boolean' },
     )
   }
 }
-/** 以 CPUTextureInstance 访问 CPUTexture 的属性和实例方法。 */
-export type CPUTexture = CPUTextureInstance
 
 /**
  * Cascade particle system resource，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class CascadeParticleSystemResource {
+export class CascadeParticleSystem {
   /** @internal */
   public readonly native: Raw.CascadeParticleSystem
   private constructor(value: Raw.CascadeParticleSystem) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.CascadeParticleSystem): CascadeParticleSystemResource {
-    return new CascadeParticleSystemResource(value)
+  public static wrap(value: Raw.CascadeParticleSystem): CascadeParticleSystem {
+    return new CascadeParticleSystem(value)
   }
   /** Return CascadeParticleSystemResource number of emitters. */
   public GetNumEmitters(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumEmitters(),
       'CascadeParticleSystem:GetNumEmitters .emmylua/CascadeParticleSystem.d.lua:8 #1',
       { kind: 'integer' },
     )
   }
 }
-/** 以 CascadeParticleSystemResource 访问 CascadeParticleSystem 的属性和实例方法。 */
-export type CascadeParticleSystem = CascadeParticleSystemResource
 
 /**
  * Color LUT，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ColorLUTInstance {
+export class ColorLUT {
   /** @internal */
   public readonly native: Raw.ColorLUT
   private constructor(value: Raw.ColorLUT) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ColorLUT): ColorLUTInstance {
-    return new ColorLUTInstance(value)
+  public static wrap(value: Raw.ColorLUT): ColorLUT {
+    return new ColorLUT(value)
   }
   /** The ColorLUT texture3D. */
   public get texture3D(): Texture3D {
-    return Texture3DInstance.wrap(this.native.texture3D)
+    return Texture3D.wrap(this.native.texture3D)
   }
   /** The ColorLUT texture2D strip. */
   public get texture2DStrip(): Texture2D {
-    return Texture2DInstance.wrap(this.native.texture2DStrip)
+    return Texture2D.wrap(this.native.texture2DStrip)
   }
   /** 尺寸或大小。 */
   public get size(): number {
@@ -6520,8 +6549,8 @@ export class ColorLUTInstance {
   }
   /** Return ColorLUT texture3D. */
   public GetTexture3D(): Texture3D {
-    return Texture3DInstance.wrap(
-      checkSdkReturn(
+    return Texture3D.wrap(
+      SdkReturn.check(
         this.native.GetTexture3D(),
         'ColorLUT:GetTexture3D .emmylua/ColorLUT.d.lua:21 #1',
         { kind: 'Texture3D', classes: ['Texture3D'] },
@@ -6530,8 +6559,8 @@ export class ColorLUTInstance {
   }
   /** Return ColorLUT texture2D strip. */
   public GetTexture2DStrip(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetTexture2DStrip(),
         'ColorLUT:GetTexture2DStrip .emmylua/ColorLUT.d.lua:24 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -6540,13 +6569,17 @@ export class ColorLUTInstance {
   }
   /** 返回当前大小。 */
   public GetSize(): number {
-    return checkSdkReturn(this.native.GetSize(), 'ColorLUT:GetSize .emmylua/ColorLUT.d.lua:27 #1', {
-      kind: 'integer',
-    })
+    return SdkReturn.check(
+      this.native.GetSize(),
+      'ColorLUT:GetSize .emmylua/ColorLUT.d.lua:27 #1',
+      {
+        kind: 'integer',
+      },
+    )
   }
   /** Return ColorLUT format. */
   public GetFormat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFormat(),
       'ColorLUT:GetFormat .emmylua/ColorLUT.d.lua:30 #1',
       { kind: 'integer' },
@@ -6554,7 +6587,7 @@ export class ColorLUTInstance {
   }
   /** Return ColorLUT title. */
   public GetTitle(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTitle(),
       'ColorLUT:GetTitle .emmylua/ColorLUT.d.lua:33 #1',
       { kind: 'string' },
@@ -6562,8 +6595,8 @@ export class ColorLUTInstance {
   }
   /** Sample ColorLUT CPU. */
   public SampleCPU(input: Color): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.SampleCPU(input.native),
         'ColorLUT:SampleCPU .emmylua/ColorLUT.d.lua:37 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -6571,27 +6604,25 @@ export class ColorLUTInstance {
     )
   }
 }
-/** 以 ColorLUTInstance 访问 ColorLUT 的属性和实例方法。 */
-export type ColorLUT = ColorLUTInstance
 
 /**
  * Font，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class FontInstance {
+export class Font {
   /** @internal */
   public readonly native: Raw.Font
   private constructor(value: Raw.Font) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Font): FontInstance {
-    return new FontInstance(value)
+  public static wrap(value: Raw.Font): Font {
+    return new Font(value)
   }
   /** The Font absolute glyph offset. */
   public get absoluteGlyphOffset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.absoluteGlyphOffset)
+    return IntVector2.wrap(this.native.absoluteGlyphOffset)
   }
   /** Set the Font absolute glyph offset. */
   public set absoluteGlyphOffset(value: IntVector2) {
@@ -6599,7 +6630,7 @@ export class FontInstance {
   }
   /** The Font scaled glyph offset. */
   public get scaledGlyphOffset(): Vector2 {
-    return Vector2Instance.wrap(this.native.scaledGlyphOffset)
+    return Vector2.wrap(this.native.scaledGlyphOffset)
   }
   /** Set the Font scaled glyph offset. */
   public set scaledGlyphOffset(value: Vector2) {
@@ -6612,17 +6643,19 @@ export class FontInstance {
   /** Set Font absolute glyph offset. */
   public SetAbsoluteGlyphOffset(offset: IntVector2): void {
     const [result] = this.native.SetAbsoluteGlyphOffset(offset.native)
-    checkSdkReturn(result, 'Font:SetAbsoluteGlyphOffset .emmylua/Font.d.lua:24 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Font:SetAbsoluteGlyphOffset .emmylua/Font.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Font scaled glyph offset. */
   public SetScaledGlyphOffset(offset: Vector2): void {
     const [result] = this.native.SetScaledGlyphOffset(offset.native)
-    checkSdkReturn(result, 'Font:SetScaledGlyphOffset .emmylua/Font.d.lua:28 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Font:SetScaledGlyphOffset .emmylua/Font.d.lua:28 #1', { kind: 'nil' })
   }
   /** Return Font absolute glyph offset. */
   public GetAbsoluteGlyphOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetAbsoluteGlyphOffset(),
         'Font:GetAbsoluteGlyphOffset .emmylua/Font.d.lua:31 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -6631,8 +6664,8 @@ export class FontInstance {
   }
   /** Return Font scaled glyph offset. */
   public GetScaledGlyphOffset(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetScaledGlyphOffset(),
         'Font:GetScaledGlyphOffset .emmylua/Font.d.lua:34 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -6641,8 +6674,8 @@ export class FontInstance {
   }
   /** Return Font total glyph offset. */
   public GetTotalGlyphOffset(pointSize: number): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetTotalGlyphOffset(pointSize),
         'Font:GetTotalGlyphOffset .emmylua/Font.d.lua:38 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -6651,34 +6684,36 @@ export class FontInstance {
   }
   /** Return Font font type. */
   public GetFontType(): number {
-    return checkSdkReturn(this.native.GetFontType(), 'Font:GetFontType .emmylua/Font.d.lua:41 #1', {
-      kind: 'integer',
-    })
+    return SdkReturn.check(
+      this.native.GetFontType(),
+      'Font:GetFontType .emmylua/Font.d.lua:41 #1',
+      {
+        kind: 'integer',
+      },
+    )
   }
   /** Check whether Font is SDF font. */
   public IsSDFFont(): boolean {
-    return checkSdkReturn(this.native.IsSDFFont(), 'Font:IsSDFFont .emmylua/Font.d.lua:44 #1', {
+    return SdkReturn.check(this.native.IsSDFFont(), 'Font:IsSDFFont .emmylua/Font.d.lua:44 #1', {
       kind: 'boolean',
     })
   }
 }
-/** 以 FontInstance 访问 Font 的属性和实例方法。 */
-export type Font = FontInstance
 
 /**
  * Object animation，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ObjectAnimationInstance {
+export class ObjectAnimation {
   /** @internal */
   public readonly native: Raw.ObjectAnimation
   private constructor(value: Raw.ObjectAnimation) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ObjectAnimation): ObjectAnimationInstance {
-    return new ObjectAnimationInstance(value)
+  public static wrap(value: Raw.ObjectAnimation): ObjectAnimation {
+    return new ObjectAnimation(value)
   }
   /** Add ObjectAnimation attribute animation. */
   public AddAttributeAnimation(
@@ -6687,7 +6722,7 @@ export class ObjectAnimationInstance {
     ...options: [wrapMode?: number, speed?: number]
   ): void {
     const [result] = this.native.AddAttributeAnimation(name, attributeAnimation.native, ...options)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ObjectAnimation:AddAttributeAnimation .emmylua/ObjectAnimation.d.lua:26 #1',
       { kind: 'nil' },
@@ -6696,7 +6731,7 @@ export class ObjectAnimationInstance {
   /** Remove ObjectAnimation attribute animation. */
   public RemoveAttributeAnimation(name: string): void {
     const [result] = this.native.RemoveAttributeAnimation(name)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ObjectAnimation:RemoveAttributeAnimation .emmylua/ObjectAnimation.d.lua:30 #1',
       { kind: 'nil' },
@@ -6704,8 +6739,8 @@ export class ObjectAnimationInstance {
   }
   /** Return ObjectAnimation attribute animation. */
   public GetAttributeAnimation(name: string): ValueAnimation {
-    return ValueAnimationInstance.wrap(
-      checkSdkReturn(
+    return ValueAnimation.wrap(
+      SdkReturn.check(
         this.native.GetAttributeAnimation(name),
         'ObjectAnimation:GetAttributeAnimation .emmylua/ObjectAnimation.d.lua:38 #1',
         { kind: 'ValueAnimation', classes: ['ValueAnimation'] },
@@ -6714,7 +6749,7 @@ export class ObjectAnimationInstance {
   }
   /** Return ObjectAnimation attribute animation wrap mode. */
   public GetAttributeAnimationWrapMode(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttributeAnimationWrapMode(name),
       'ObjectAnimation:GetAttributeAnimationWrapMode .emmylua/ObjectAnimation.d.lua:42 #1',
       { kind: 'integer' },
@@ -6722,16 +6757,16 @@ export class ObjectAnimationInstance {
   }
   /** Return ObjectAnimation attribute animation speed. */
   public GetAttributeAnimationSpeed(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttributeAnimationSpeed(name),
       'ObjectAnimation:GetAttributeAnimationSpeed .emmylua/ObjectAnimation.d.lua:46 #1',
       { kind: 'number' },
     )
   }
   /** 创建使用默认参数的 ObjectAnimation。 */
-  public static new(): ObjectAnimation {
-    return ObjectAnimationInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ObjectAnimation {
+    return ObjectAnimation.wrap(
+      SdkReturn.check(
         Raw.ObjectAnimation.new(),
         'ObjectAnimation.new .emmylua/ObjectAnimation.d.lua:19 #1',
         { kind: 'ObjectAnimation', classes: ['ObjectAnimation'] },
@@ -6741,23 +6776,26 @@ export class ObjectAnimationInstance {
   /** Remove ObjectAnimation attribute animation by value animation. */
   public RemoveAttributeAnimationByValueAnimation(attributeAnimation: ValueAnimation): void {
     const [result] = this.native.RemoveAttributeAnimation(attributeAnimation.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ObjectAnimation:RemoveAttributeAnimation .emmylua/ObjectAnimation.d.lua:34 #1',
       { kind: 'nil' },
     )
   }
-}
-/** 以 ObjectAnimationInstance 访问 ObjectAnimation 的属性和实例方法。 */
-export type ObjectAnimation = ObjectAnimationInstance
-/** 创建使用默认参数的 ObjectAnimation。 */
-export function ObjectAnimation(): ObjectAnimation {
-  return ObjectAnimationInstance.wrap(
-    checkSdkReturn(Raw.ObjectAnimation(), 'ObjectAnimation .emmylua/ObjectAnimation.d.lua:16 #1', {
-      kind: 'ObjectAnimation',
-      classes: ['ObjectAnimation'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ObjectAnimation。 */
+  public static create(): ObjectAnimation {
+    return ObjectAnimation.wrap(
+      SdkReturn.check(
+        Raw.ObjectAnimation(),
+        'ObjectAnimation .emmylua/ObjectAnimation.d.lua:16 #1',
+        {
+          kind: 'ObjectAnimation',
+          classes: ['ObjectAnimation'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -6765,19 +6803,19 @@ export function ObjectAnimation(): ObjectAnimation {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ParticleEffectInstance {
+export class ParticleEffect {
   /** @internal */
   public readonly native: Raw.ParticleEffect
   private constructor(value: Raw.ParticleEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ParticleEffect): ParticleEffectInstance {
-    return new ParticleEffectInstance(value)
+  public static wrap(value: Raw.ParticleEffect): ParticleEffect {
+    return new ParticleEffect(value)
   }
   /** The ParticleEffect material. */
   public get material(): Material {
-    return MaterialInstance.wrap(this.native.material)
+    return Material.wrap(this.native.material)
   }
   /** Set the ParticleEffect material. */
   public set material(value: Material) {
@@ -6849,7 +6887,7 @@ export class ParticleEffectInstance {
   }
   /** The ParticleEffect emitter size. */
   public get emitterSize(): Vector3 {
-    return Vector3Instance.wrap(this.native.emitterSize)
+    return Vector3.wrap(this.native.emitterSize)
   }
   /** Set the ParticleEffect emitter size. */
   public set emitterSize(value: Vector3) {
@@ -6857,7 +6895,7 @@ export class ParticleEffectInstance {
   }
   /** The ParticleEffect minimum direction. */
   public get minDirection(): Vector3 {
-    return Vector3Instance.wrap(this.native.minDirection)
+    return Vector3.wrap(this.native.minDirection)
   }
   /** Set the ParticleEffect minimum direction. */
   public set minDirection(value: Vector3) {
@@ -6865,7 +6903,7 @@ export class ParticleEffectInstance {
   }
   /** The ParticleEffect maximum direction. */
   public get maxDirection(): Vector3 {
-    return Vector3Instance.wrap(this.native.maxDirection)
+    return Vector3.wrap(this.native.maxDirection)
   }
   /** Set the ParticleEffect maximum direction. */
   public set maxDirection(value: Vector3) {
@@ -6873,7 +6911,7 @@ export class ParticleEffectInstance {
   }
   /** The ParticleEffect constant force. */
   public get constantForce(): Vector3 {
-    return Vector3Instance.wrap(this.native.constantForce)
+    return Vector3.wrap(this.native.constantForce)
   }
   /** Set the ParticleEffect constant force. */
   public set constantForce(value: Vector3) {
@@ -6921,7 +6959,7 @@ export class ParticleEffectInstance {
   }
   /** The ParticleEffect minimum particle size. */
   public get minParticleSize(): Vector2 {
-    return Vector2Instance.wrap(this.native.minParticleSize)
+    return Vector2.wrap(this.native.minParticleSize)
   }
   /** Set the ParticleEffect minimum particle size. */
   public set minParticleSize(value: Vector2) {
@@ -6929,7 +6967,7 @@ export class ParticleEffectInstance {
   }
   /** The ParticleEffect maximum particle size. */
   public get maxParticleSize(): Vector2 {
-    return Vector2Instance.wrap(this.native.maxParticleSize)
+    return Vector2.wrap(this.native.maxParticleSize)
   }
   /** Set the ParticleEffect maximum particle size. */
   public set maxParticleSize(value: Vector2) {
@@ -7034,21 +7072,21 @@ export class ParticleEffectInstance {
   /** 指定绘制时使用的材质。 */
   public SetMaterial(material: Material): void {
     const [result] = this.native.SetMaterial(material.native)
-    checkSdkReturn(result, 'ParticleEffect:SetMaterial .emmylua/ParticleEffect.d.lua:84 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMaterial .emmylua/ParticleEffect.d.lua:84 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect number of particles. */
   public SetNumParticles(num: number): void {
     const [result] = this.native.SetNumParticles(num)
-    checkSdkReturn(result, 'ParticleEffect:SetNumParticles .emmylua/ParticleEffect.d.lua:88 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetNumParticles .emmylua/ParticleEffect.d.lua:88 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect update invisible. */
   public SetUpdateInvisible(enable: boolean): void {
     const [result] = this.native.SetUpdateInvisible(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetUpdateInvisible .emmylua/ParticleEffect.d.lua:92 #1',
       { kind: 'nil' },
@@ -7057,28 +7095,28 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect relative. */
   public SetRelative(enable: boolean): void {
     const [result] = this.native.SetRelative(enable)
-    checkSdkReturn(result, 'ParticleEffect:SetRelative .emmylua/ParticleEffect.d.lua:96 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetRelative .emmylua/ParticleEffect.d.lua:96 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect scaled. */
   public SetScaled(enable: boolean): void {
     const [result] = this.native.SetScaled(enable)
-    checkSdkReturn(result, 'ParticleEffect:SetScaled .emmylua/ParticleEffect.d.lua:100 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetScaled .emmylua/ParticleEffect.d.lua:100 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect sorted. */
   public SetSorted(enable: boolean): void {
     const [result] = this.native.SetSorted(enable)
-    checkSdkReturn(result, 'ParticleEffect:SetSorted .emmylua/ParticleEffect.d.lua:104 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetSorted .emmylua/ParticleEffect.d.lua:104 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect fixed screen size. */
   public SetFixedScreenSize(enable: boolean): void {
     const [result] = this.native.SetFixedScreenSize(enable)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetFixedScreenSize .emmylua/ParticleEffect.d.lua:108 #1',
       { kind: 'nil' },
@@ -7087,7 +7125,7 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect animation lod bias. */
   public SetAnimationLodBias(lodBias: number): void {
     const [result] = this.native.SetAnimationLodBias(lodBias)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetAnimationLodBias .emmylua/ParticleEffect.d.lua:112 #1',
       { kind: 'nil' },
@@ -7096,63 +7134,67 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect emitter type. */
   public SetEmitterType(typeValue: number): void {
     const [result] = this.native.SetEmitterType(typeValue)
-    checkSdkReturn(result, 'ParticleEffect:SetEmitterType .emmylua/ParticleEffect.d.lua:116 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetEmitterType .emmylua/ParticleEffect.d.lua:116 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect emitter size. */
   public SetEmitterSize(size: Vector3): void {
     const [result] = this.native.SetEmitterSize(size.native)
-    checkSdkReturn(result, 'ParticleEffect:SetEmitterSize .emmylua/ParticleEffect.d.lua:120 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetEmitterSize .emmylua/ParticleEffect.d.lua:120 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect minimum direction. */
   public SetMinDirection(direction: Vector3): void {
     const [result] = this.native.SetMinDirection(direction.native)
-    checkSdkReturn(result, 'ParticleEffect:SetMinDirection .emmylua/ParticleEffect.d.lua:124 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMinDirection .emmylua/ParticleEffect.d.lua:124 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect maximum direction. */
   public SetMaxDirection(direction: Vector3): void {
     const [result] = this.native.SetMaxDirection(direction.native)
-    checkSdkReturn(result, 'ParticleEffect:SetMaxDirection .emmylua/ParticleEffect.d.lua:128 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMaxDirection .emmylua/ParticleEffect.d.lua:128 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect constant force. */
   public SetConstantForce(force: Vector3): void {
     const [result] = this.native.SetConstantForce(force.native)
-    checkSdkReturn(result, 'ParticleEffect:SetConstantForce .emmylua/ParticleEffect.d.lua:132 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ParticleEffect:SetConstantForce .emmylua/ParticleEffect.d.lua:132 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Set ParticleEffect damping force. */
   public SetDampingForce(force: number): void {
     const [result] = this.native.SetDampingForce(force)
-    checkSdkReturn(result, 'ParticleEffect:SetDampingForce .emmylua/ParticleEffect.d.lua:136 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetDampingForce .emmylua/ParticleEffect.d.lua:136 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect active time. */
   public SetActiveTime(time: number): void {
     const [result] = this.native.SetActiveTime(time)
-    checkSdkReturn(result, 'ParticleEffect:SetActiveTime .emmylua/ParticleEffect.d.lua:140 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetActiveTime .emmylua/ParticleEffect.d.lua:140 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect inactive time. */
   public SetInactiveTime(time: number): void {
     const [result] = this.native.SetInactiveTime(time)
-    checkSdkReturn(result, 'ParticleEffect:SetInactiveTime .emmylua/ParticleEffect.d.lua:144 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetInactiveTime .emmylua/ParticleEffect.d.lua:144 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect minimum emission rate. */
   public SetMinEmissionRate(rate: number): void {
     const [result] = this.native.SetMinEmissionRate(rate)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetMinEmissionRate .emmylua/ParticleEffect.d.lua:148 #1',
       { kind: 'nil' },
@@ -7161,7 +7203,7 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect maximum emission rate. */
   public SetMaxEmissionRate(rate: number): void {
     const [result] = this.native.SetMaxEmissionRate(rate)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetMaxEmissionRate .emmylua/ParticleEffect.d.lua:152 #1',
       { kind: 'nil' },
@@ -7170,7 +7212,7 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect minimum particle size. */
   public SetMinParticleSize(size: Vector2): void {
     const [result] = this.native.SetMinParticleSize(size.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetMinParticleSize .emmylua/ParticleEffect.d.lua:156 #1',
       { kind: 'nil' },
@@ -7179,7 +7221,7 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect maximum particle size. */
   public SetMaxParticleSize(size: Vector2): void {
     const [result] = this.native.SetMaxParticleSize(size.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetMaxParticleSize .emmylua/ParticleEffect.d.lua:160 #1',
       { kind: 'nil' },
@@ -7188,49 +7230,57 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect minimum time to live. */
   public SetMinTimeToLive(time: number): void {
     const [result] = this.native.SetMinTimeToLive(time)
-    checkSdkReturn(result, 'ParticleEffect:SetMinTimeToLive .emmylua/ParticleEffect.d.lua:164 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ParticleEffect:SetMinTimeToLive .emmylua/ParticleEffect.d.lua:164 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Set ParticleEffect maximum time to live. */
   public SetMaxTimeToLive(time: number): void {
     const [result] = this.native.SetMaxTimeToLive(time)
-    checkSdkReturn(result, 'ParticleEffect:SetMaxTimeToLive .emmylua/ParticleEffect.d.lua:168 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ParticleEffect:SetMaxTimeToLive .emmylua/ParticleEffect.d.lua:168 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Set ParticleEffect minimum velocity. */
   public SetMinVelocity(velocity: number): void {
     const [result] = this.native.SetMinVelocity(velocity)
-    checkSdkReturn(result, 'ParticleEffect:SetMinVelocity .emmylua/ParticleEffect.d.lua:172 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMinVelocity .emmylua/ParticleEffect.d.lua:172 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect maximum velocity. */
   public SetMaxVelocity(velocity: number): void {
     const [result] = this.native.SetMaxVelocity(velocity)
-    checkSdkReturn(result, 'ParticleEffect:SetMaxVelocity .emmylua/ParticleEffect.d.lua:176 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMaxVelocity .emmylua/ParticleEffect.d.lua:176 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect minimum rotation. */
   public SetMinRotation(rotation: number): void {
     const [result] = this.native.SetMinRotation(rotation)
-    checkSdkReturn(result, 'ParticleEffect:SetMinRotation .emmylua/ParticleEffect.d.lua:180 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMinRotation .emmylua/ParticleEffect.d.lua:180 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect maximum rotation. */
   public SetMaxRotation(rotation: number): void {
     const [result] = this.native.SetMaxRotation(rotation)
-    checkSdkReturn(result, 'ParticleEffect:SetMaxRotation .emmylua/ParticleEffect.d.lua:184 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetMaxRotation .emmylua/ParticleEffect.d.lua:184 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect minimum rotation speed. */
   public SetMinRotationSpeed(speed: number): void {
     const [result] = this.native.SetMinRotationSpeed(speed)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetMinRotationSpeed .emmylua/ParticleEffect.d.lua:188 #1',
       { kind: 'nil' },
@@ -7239,7 +7289,7 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect maximum rotation speed. */
   public SetMaxRotationSpeed(speed: number): void {
     const [result] = this.native.SetMaxRotationSpeed(speed)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetMaxRotationSpeed .emmylua/ParticleEffect.d.lua:192 #1',
       { kind: 'nil' },
@@ -7248,49 +7298,53 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect size add. */
   public SetSizeAdd(sizeAdd: number): void {
     const [result] = this.native.SetSizeAdd(sizeAdd)
-    checkSdkReturn(result, 'ParticleEffect:SetSizeAdd .emmylua/ParticleEffect.d.lua:196 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetSizeAdd .emmylua/ParticleEffect.d.lua:196 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect size mul. */
   public SetSizeMul(sizeMul: number): void {
     const [result] = this.native.SetSizeMul(sizeMul)
-    checkSdkReturn(result, 'ParticleEffect:SetSizeMul .emmylua/ParticleEffect.d.lua:200 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetSizeMul .emmylua/ParticleEffect.d.lua:200 #1', {
       kind: 'nil',
     })
   }
   /** Add ParticleEffect color time. */
   public AddColorTime(color: Color, time: number): void {
     const [result] = this.native.AddColorTime(color.native, time)
-    checkSdkReturn(result, 'ParticleEffect:AddColorTime .emmylua/ParticleEffect.d.lua:205 #1', {
+    SdkReturn.check(result, 'ParticleEffect:AddColorTime .emmylua/ParticleEffect.d.lua:205 #1', {
       kind: 'nil',
     })
   }
   /** Add ParticleEffect color frame. */
   public AddColorFrame(colorFrame: ColorFrame): void {
     const [result] = this.native.AddColorFrame(colorFrame.native)
-    checkSdkReturn(result, 'ParticleEffect:AddColorFrame .emmylua/ParticleEffect.d.lua:209 #1', {
+    SdkReturn.check(result, 'ParticleEffect:AddColorFrame .emmylua/ParticleEffect.d.lua:209 #1', {
       kind: 'nil',
     })
   }
   /** Remove ParticleEffect color frame. */
   public RemoveColorFrame(index: number): void {
     const [result] = this.native.RemoveColorFrame(index)
-    checkSdkReturn(result, 'ParticleEffect:RemoveColorFrame .emmylua/ParticleEffect.d.lua:213 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ParticleEffect:RemoveColorFrame .emmylua/ParticleEffect.d.lua:213 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Set ParticleEffect color frame. */
   public SetColorFrame(index: number, colorFrame: ColorFrame): void {
     const [result] = this.native.SetColorFrame(index, colorFrame.native)
-    checkSdkReturn(result, 'ParticleEffect:SetColorFrame .emmylua/ParticleEffect.d.lua:218 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetColorFrame .emmylua/ParticleEffect.d.lua:218 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect number of color frames. */
   public SetNumColorFrames(numberValue: number): void {
     const [result] = this.native.SetNumColorFrames(numberValue)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetNumColorFrames .emmylua/ParticleEffect.d.lua:222 #1',
       { kind: 'nil' },
@@ -7299,28 +7353,28 @@ export class ParticleEffectInstance {
   /** Sort ParticleEffect color frames. */
   public SortColorFrames(): void {
     const [result] = this.native.SortColorFrames()
-    checkSdkReturn(result, 'ParticleEffect:SortColorFrames .emmylua/ParticleEffect.d.lua:225 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SortColorFrames .emmylua/ParticleEffect.d.lua:225 #1', {
       kind: 'nil',
     })
   }
   /** Add ParticleEffect texture time. */
   public AddTextureTime(uv: Rect, time: number): void {
     const [result] = this.native.AddTextureTime(uv.native, time)
-    checkSdkReturn(result, 'ParticleEffect:AddTextureTime .emmylua/ParticleEffect.d.lua:230 #1', {
+    SdkReturn.check(result, 'ParticleEffect:AddTextureTime .emmylua/ParticleEffect.d.lua:230 #1', {
       kind: 'nil',
     })
   }
   /** Add ParticleEffect texture frame. */
   public AddTextureFrame(textureFrame: TextureFrame): void {
     const [result] = this.native.AddTextureFrame(textureFrame.native)
-    checkSdkReturn(result, 'ParticleEffect:AddTextureFrame .emmylua/ParticleEffect.d.lua:234 #1', {
+    SdkReturn.check(result, 'ParticleEffect:AddTextureFrame .emmylua/ParticleEffect.d.lua:234 #1', {
       kind: 'nil',
     })
   }
   /** Remove ParticleEffect texture frame. */
   public RemoveTextureFrame(index: number): void {
     const [result] = this.native.RemoveTextureFrame(index)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:RemoveTextureFrame .emmylua/ParticleEffect.d.lua:238 #1',
       { kind: 'nil' },
@@ -7329,14 +7383,14 @@ export class ParticleEffectInstance {
   /** Set ParticleEffect texture frame. */
   public SetTextureFrame(index: number, textureFrame: TextureFrame): void {
     const [result] = this.native.SetTextureFrame(index, textureFrame.native)
-    checkSdkReturn(result, 'ParticleEffect:SetTextureFrame .emmylua/ParticleEffect.d.lua:243 #1', {
+    SdkReturn.check(result, 'ParticleEffect:SetTextureFrame .emmylua/ParticleEffect.d.lua:243 #1', {
       kind: 'nil',
     })
   }
   /** Set ParticleEffect number of texture frames. */
   public SetNumTextureFrames(numberValue: number): void {
     const [result] = this.native.SetNumTextureFrames(numberValue)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SetNumTextureFrames .emmylua/ParticleEffect.d.lua:247 #1',
       { kind: 'nil' },
@@ -7345,7 +7399,7 @@ export class ParticleEffectInstance {
   /** Sort ParticleEffect texture frames. */
   public SortTextureFrames(): void {
     const [result] = this.native.SortTextureFrames()
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ParticleEffect:SortTextureFrames .emmylua/ParticleEffect.d.lua:250 #1',
       { kind: 'nil' },
@@ -7353,8 +7407,8 @@ export class ParticleEffectInstance {
   }
   /** 创建当前对象的副本。 */
   public Clone(...options: [cloneName?: string]): ParticleEffect {
-    return ParticleEffectInstance.wrap(
-      checkSdkReturn(
+    return ParticleEffect.wrap(
+      SdkReturn.check(
         this.native.Clone(...options),
         'ParticleEffect:Clone .emmylua/ParticleEffect.d.lua:254 #1',
         { kind: 'ParticleEffect', classes: ['ParticleEffect'] },
@@ -7363,8 +7417,8 @@ export class ParticleEffectInstance {
   }
   /** 返回指定的渲染材质。 */
   public GetMaterial(): Material {
-    return MaterialInstance.wrap(
-      checkSdkReturn(
+    return Material.wrap(
+      SdkReturn.check(
         this.native.GetMaterial(),
         'ParticleEffect:GetMaterial .emmylua/ParticleEffect.d.lua:257 #1',
         { kind: 'Material', classes: ['Material'] },
@@ -7373,7 +7427,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect number of particles. */
   public GetNumParticles(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumParticles(),
       'ParticleEffect:GetNumParticles .emmylua/ParticleEffect.d.lua:260 #1',
       { kind: 'integer' },
@@ -7381,7 +7435,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect update invisible. */
   public GetUpdateInvisible(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUpdateInvisible(),
       'ParticleEffect:GetUpdateInvisible .emmylua/ParticleEffect.d.lua:263 #1',
       { kind: 'boolean' },
@@ -7389,7 +7443,7 @@ export class ParticleEffectInstance {
   }
   /** 判断是否使用相对坐标。 */
   public IsRelative(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsRelative(),
       'ParticleEffect:IsRelative .emmylua/ParticleEffect.d.lua:266 #1',
       { kind: 'boolean' },
@@ -7397,7 +7451,7 @@ export class ParticleEffectInstance {
   }
   /** 判断是否应用缩放。 */
   public IsScaled(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsScaled(),
       'ParticleEffect:IsScaled .emmylua/ParticleEffect.d.lua:269 #1',
       { kind: 'boolean' },
@@ -7405,7 +7459,7 @@ export class ParticleEffectInstance {
   }
   /** 判断是否经过排序。 */
   public IsSorted(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSorted(),
       'ParticleEffect:IsSorted .emmylua/ParticleEffect.d.lua:272 #1',
       { kind: 'boolean' },
@@ -7413,7 +7467,7 @@ export class ParticleEffectInstance {
   }
   /** 判断是否保持固定屏幕尺寸。 */
   public IsFixedScreenSize(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsFixedScreenSize(),
       'ParticleEffect:IsFixedScreenSize .emmylua/ParticleEffect.d.lua:275 #1',
       { kind: 'boolean' },
@@ -7421,7 +7475,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect animation lod bias. */
   public GetAnimationLodBias(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAnimationLodBias(),
       'ParticleEffect:GetAnimationLodBias .emmylua/ParticleEffect.d.lua:278 #1',
       { kind: 'number' },
@@ -7429,7 +7483,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect emitter type. */
   public GetEmitterType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetEmitterType(),
       'ParticleEffect:GetEmitterType .emmylua/ParticleEffect.d.lua:281 #1',
       { kind: 'integer' },
@@ -7437,8 +7491,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect emitter size. */
   public GetEmitterSize(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetEmitterSize(),
         'ParticleEffect:GetEmitterSize .emmylua/ParticleEffect.d.lua:284 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -7447,8 +7501,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum direction. */
   public GetMinDirection(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetMinDirection(),
         'ParticleEffect:GetMinDirection .emmylua/ParticleEffect.d.lua:287 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -7457,8 +7511,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum direction. */
   public GetMaxDirection(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetMaxDirection(),
         'ParticleEffect:GetMaxDirection .emmylua/ParticleEffect.d.lua:290 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -7467,8 +7521,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect constant force. */
   public GetConstantForce(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetConstantForce(),
         'ParticleEffect:GetConstantForce .emmylua/ParticleEffect.d.lua:293 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -7477,7 +7531,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect damping force. */
   public GetDampingForce(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDampingForce(),
       'ParticleEffect:GetDampingForce .emmylua/ParticleEffect.d.lua:296 #1',
       { kind: 'number' },
@@ -7485,7 +7539,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect active time. */
   public GetActiveTime(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetActiveTime(),
       'ParticleEffect:GetActiveTime .emmylua/ParticleEffect.d.lua:299 #1',
       { kind: 'number' },
@@ -7493,7 +7547,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect inactive time. */
   public GetInactiveTime(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInactiveTime(),
       'ParticleEffect:GetInactiveTime .emmylua/ParticleEffect.d.lua:302 #1',
       { kind: 'number' },
@@ -7501,7 +7555,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum emission rate. */
   public GetMinEmissionRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMinEmissionRate(),
       'ParticleEffect:GetMinEmissionRate .emmylua/ParticleEffect.d.lua:305 #1',
       { kind: 'number' },
@@ -7509,7 +7563,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum emission rate. */
   public GetMaxEmissionRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxEmissionRate(),
       'ParticleEffect:GetMaxEmissionRate .emmylua/ParticleEffect.d.lua:308 #1',
       { kind: 'number' },
@@ -7517,8 +7571,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum particle size. */
   public GetMinParticleSize(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetMinParticleSize(),
         'ParticleEffect:GetMinParticleSize .emmylua/ParticleEffect.d.lua:311 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -7527,8 +7581,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum particle size. */
   public GetMaxParticleSize(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetMaxParticleSize(),
         'ParticleEffect:GetMaxParticleSize .emmylua/ParticleEffect.d.lua:314 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -7537,7 +7591,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum time to live. */
   public GetMinTimeToLive(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMinTimeToLive(),
       'ParticleEffect:GetMinTimeToLive .emmylua/ParticleEffect.d.lua:317 #1',
       { kind: 'number' },
@@ -7545,7 +7599,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum time to live. */
   public GetMaxTimeToLive(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxTimeToLive(),
       'ParticleEffect:GetMaxTimeToLive .emmylua/ParticleEffect.d.lua:320 #1',
       { kind: 'number' },
@@ -7553,7 +7607,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum velocity. */
   public GetMinVelocity(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMinVelocity(),
       'ParticleEffect:GetMinVelocity .emmylua/ParticleEffect.d.lua:323 #1',
       { kind: 'number' },
@@ -7561,7 +7615,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum velocity. */
   public GetMaxVelocity(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxVelocity(),
       'ParticleEffect:GetMaxVelocity .emmylua/ParticleEffect.d.lua:326 #1',
       { kind: 'number' },
@@ -7569,7 +7623,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum rotation. */
   public GetMinRotation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMinRotation(),
       'ParticleEffect:GetMinRotation .emmylua/ParticleEffect.d.lua:329 #1',
       { kind: 'number' },
@@ -7577,7 +7631,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum rotation. */
   public GetMaxRotation(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxRotation(),
       'ParticleEffect:GetMaxRotation .emmylua/ParticleEffect.d.lua:332 #1',
       { kind: 'number' },
@@ -7585,7 +7639,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect minimum rotation speed. */
   public GetMinRotationSpeed(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMinRotationSpeed(),
       'ParticleEffect:GetMinRotationSpeed .emmylua/ParticleEffect.d.lua:335 #1',
       { kind: 'number' },
@@ -7593,7 +7647,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect maximum rotation speed. */
   public GetMaxRotationSpeed(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMaxRotationSpeed(),
       'ParticleEffect:GetMaxRotationSpeed .emmylua/ParticleEffect.d.lua:338 #1',
       { kind: 'number' },
@@ -7601,7 +7655,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect size add. */
   public GetSizeAdd(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSizeAdd(),
       'ParticleEffect:GetSizeAdd .emmylua/ParticleEffect.d.lua:341 #1',
       { kind: 'number' },
@@ -7609,7 +7663,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect size mul. */
   public GetSizeMul(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSizeMul(),
       'ParticleEffect:GetSizeMul .emmylua/ParticleEffect.d.lua:344 #1',
       { kind: 'number' },
@@ -7617,7 +7671,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect number of color frames. */
   public GetNumColorFrames(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumColorFrames(),
       'ParticleEffect:GetNumColorFrames .emmylua/ParticleEffect.d.lua:347 #1',
       { kind: 'integer' },
@@ -7625,8 +7679,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect color frame. */
   public GetColorFrame(index: number): ColorFrame {
-    return ColorFrameInstance.wrap(
-      checkSdkReturn(
+    return ColorFrame.wrap(
+      SdkReturn.check(
         this.native.GetColorFrame(index),
         'ParticleEffect:GetColorFrame .emmylua/ParticleEffect.d.lua:351 #1',
         { kind: 'ColorFrame', classes: ['ColorFrame'] },
@@ -7635,7 +7689,7 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect number of texture frames. */
   public GetNumTextureFrames(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumTextureFrames(),
       'ParticleEffect:GetNumTextureFrames .emmylua/ParticleEffect.d.lua:354 #1',
       { kind: 'integer' },
@@ -7643,8 +7697,8 @@ export class ParticleEffectInstance {
   }
   /** Return ParticleEffect texture frame. */
   public GetTextureFrame(index: number): TextureFrame {
-    return TextureFrameInstance.wrap(
-      checkSdkReturn(
+    return TextureFrame.wrap(
+      SdkReturn.check(
         this.native.GetTextureFrame(index),
         'ParticleEffect:GetTextureFrame .emmylua/ParticleEffect.d.lua:358 #1',
         { kind: 'TextureFrame', classes: ['TextureFrame'] },
@@ -7652,26 +7706,25 @@ export class ParticleEffectInstance {
     )
   }
   /** 创建使用默认参数的 ParticleEffect。 */
-  public static new(): ParticleEffect {
-    return ParticleEffectInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ParticleEffect {
+    return ParticleEffect.wrap(
+      SdkReturn.check(
         Raw.ParticleEffect.new(),
         'ParticleEffect.new .emmylua/ParticleEffect.d.lua:80 #1',
         { kind: 'ParticleEffect', classes: ['ParticleEffect'] },
       ),
     )
   }
-}
-/** 以 ParticleEffectInstance 访问 ParticleEffect 的属性和实例方法。 */
-export type ParticleEffect = ParticleEffectInstance
-/** 创建使用默认参数的 ParticleEffect。 */
-export function ParticleEffect(): ParticleEffect {
-  return ParticleEffectInstance.wrap(
-    checkSdkReturn(Raw.ParticleEffect(), 'ParticleEffect .emmylua/ParticleEffect.d.lua:45 #1', {
-      kind: 'ParticleEffect',
-      classes: ['ParticleEffect'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ParticleEffect。 */
+  public static create(): ParticleEffect {
+    return ParticleEffect.wrap(
+      SdkReturn.check(Raw.ParticleEffect(), 'ParticleEffect .emmylua/ParticleEffect.d.lua:45 #1', {
+        kind: 'ParticleEffect',
+        classes: ['ParticleEffect'],
+      }),
+    )
+  }
 }
 
 /**
@@ -7679,20 +7732,20 @@ export function ParticleEffect(): ParticleEffect {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ParticleEffect2DInstance {
+export class ParticleEffect2D {
   /** @internal */
   public readonly native: Raw.ParticleEffect2D
   private constructor(value: Raw.ParticleEffect2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ParticleEffect2D): ParticleEffect2DInstance {
-    return new ParticleEffect2DInstance(value)
+  public static wrap(value: Raw.ParticleEffect2D): ParticleEffect2D {
+    return new ParticleEffect2D(value)
   }
   /** 创建当前对象的副本。 */
   public Clone(...options: [cloneName?: string]): ParticleEffect2D {
-    return ParticleEffect2DInstance.wrap(
-      checkSdkReturn(
+    return ParticleEffect2D.wrap(
+      SdkReturn.check(
         this.native.Clone(...options),
         'ParticleEffect2D:Clone .emmylua/ParticleEffect2D.d.lua:17 #1',
         { kind: 'ParticleEffect2D', classes: ['ParticleEffect2D'] },
@@ -7700,28 +7753,26 @@ export class ParticleEffect2DInstance {
     )
   }
 }
-/** 以 ParticleEffect2DInstance 访问 ParticleEffect2D 的属性和实例方法。 */
-export type ParticleEffect2D = ParticleEffect2DInstance
 
 /**
  * Prefab resource，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class PrefabResourceInstance {
+export class PrefabResource {
   /** @internal */
   public readonly native: Raw.PrefabResource
   private constructor(value: Raw.PrefabResource) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.PrefabResource): PrefabResourceInstance {
-    return new PrefabResourceInstance(value)
+  public static wrap(value: Raw.PrefabResource): PrefabResource {
+    return new PrefabResource(value)
   }
   /** Return the prefab's root node element. */
   public GetRootElement(): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetRootElement(),
         'PrefabResource:GetRootElement .emmylua/PrefabResource.d.lua:9 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -7730,8 +7781,8 @@ export class PrefabResourceInstance {
   }
   /** Return the XML resource that owns the prefab definition. */
   public GetXMLFile(): XMLFile {
-    return XMLFileInstance.wrap(
-      checkSdkReturn(
+    return XMLFile.wrap(
+      SdkReturn.check(
         this.native.GetXMLFile(),
         'PrefabResource:GetXMLFile .emmylua/PrefabResource.d.lua:13 #1',
         { kind: 'XMLFile', classes: ['XMLFile'] },
@@ -7739,42 +7790,44 @@ export class PrefabResourceInstance {
     )
   }
 }
-/** 以 PrefabResourceInstance 访问 PrefabResource 的属性和实例方法。 */
-export type PrefabResource = PrefabResourceInstance
 
 /**
  * Resource with metadata，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ResourceWithMetadataInstance {
+export class ResourceWithMetadata {
   /** @internal */
   public readonly native: Raw.ResourceWithMetadata
   private constructor(value: Raw.ResourceWithMetadata) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ResourceWithMetadata): ResourceWithMetadataInstance {
-    return new ResourceWithMetadataInstance(value)
+  public static wrap(value: Raw.ResourceWithMetadata): ResourceWithMetadata {
+    return new ResourceWithMetadata(value)
   }
   /** Remove ResourceWithMetadata metadata. */
   public RemoveMetadata(name: string): void {
     const [result] = this.native.RemoveMetadata(name)
-    checkSdkReturn(result, 'ResourceWithMetadata:RemoveMetadata .emmylua/Resource.d.lua:46 #1', {
+    SdkReturn.check(result, 'ResourceWithMetadata:RemoveMetadata .emmylua/Resource.d.lua:46 #1', {
       kind: 'nil',
     })
   }
   /** Remove ResourceWithMetadata all metadata. */
   public RemoveAllMetadata(): void {
     const [result] = this.native.RemoveAllMetadata()
-    checkSdkReturn(result, 'ResourceWithMetadata:RemoveAllMetadata .emmylua/Resource.d.lua:49 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'ResourceWithMetadata:RemoveAllMetadata .emmylua/Resource.d.lua:49 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Return ResourceWithMetadata metadata. */
   public GetMetadata(name: string): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetMetadata(name),
         'ResourceWithMetadata:GetMetadata .emmylua/Resource.d.lua:53 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -7783,7 +7836,7 @@ export class ResourceWithMetadataInstance {
   }
   /** Check for metadata on ResourceWithMetadata. */
   public HasMetadata(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasMetadata(),
       'ResourceWithMetadata:HasMetadata .emmylua/Resource.d.lua:56 #1',
       { kind: 'boolean' },
@@ -7792,32 +7845,30 @@ export class ResourceWithMetadataInstance {
   /** Add ResourceWithMetadata metadata. */
   public AddMetadata(name: string, value: Variant): void {
     const [result] = this.native.AddMetadata(name, value.native)
-    checkSdkReturn(result, 'ResourceWithMetadata:AddMetadata .emmylua/Resource.d.lua:42 #1', {
+    SdkReturn.check(result, 'ResourceWithMetadata:AddMetadata .emmylua/Resource.d.lua:42 #1', {
       kind: 'nil',
     })
   }
 }
-/** 以 ResourceWithMetadataInstance 访问 ResourceWithMetadata 的属性和实例方法。 */
-export type ResourceWithMetadata = ResourceWithMetadataInstance
 
 /**
  * Sprite2D，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class Sprite2DInstance {
+export class Sprite2D {
   /** @internal */
   public readonly native: Raw.Sprite2D
   private constructor(value: Raw.Sprite2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Sprite2D): Sprite2DInstance {
-    return new Sprite2DInstance(value)
+  public static wrap(value: Raw.Sprite2D): Sprite2D {
+    return new Sprite2D(value)
   }
   /** The Sprite2D texture. */
   public get texture(): Texture2D {
-    return Texture2DInstance.wrap(this.native.texture)
+    return Texture2D.wrap(this.native.texture)
   }
   /** Set the Sprite2D texture. */
   public set texture(value: Texture2D) {
@@ -7825,7 +7876,7 @@ export class Sprite2DInstance {
   }
   /** The Sprite2D rectangle. */
   public get rectangle(): IntRect {
-    return IntRectInstance.wrap(this.native.rectangle)
+    return IntRect.wrap(this.native.rectangle)
   }
   /** Set the Sprite2D rectangle. */
   public set rectangle(value: IntRect) {
@@ -7833,7 +7884,7 @@ export class Sprite2DInstance {
   }
   /** The Sprite2D hot spot. */
   public get hotSpot(): Vector2 {
-    return Vector2Instance.wrap(this.native.hotSpot)
+    return Vector2.wrap(this.native.hotSpot)
   }
   /** Set the Sprite2D hot spot. */
   public set hotSpot(value: Vector2) {
@@ -7841,7 +7892,7 @@ export class Sprite2DInstance {
   }
   /** The Sprite2D offset. */
   public get offset(): IntVector2 {
-    return IntVector2Instance.wrap(this.native.offset)
+    return IntVector2.wrap(this.native.offset)
   }
   /** Set the Sprite2D offset. */
   public set offset(value: IntVector2) {
@@ -7857,7 +7908,7 @@ export class Sprite2DInstance {
   }
   /** The Sprite2D sprite sheet. */
   public get spriteSheet(): SpriteSheet2D {
-    return SpriteSheet2DInstance.wrap(this.native.spriteSheet)
+    return SpriteSheet2D.wrap(this.native.spriteSheet)
   }
   /** Set the Sprite2D sprite sheet. */
   public set spriteSheet(value: SpriteSheet2D) {
@@ -7866,39 +7917,41 @@ export class Sprite2DInstance {
   /** 绑定绘制所用的纹理资源。 */
   public SetTexture(texture: Texture2D): void {
     const [result] = this.native.SetTexture(texture.native)
-    checkSdkReturn(result, 'Sprite2D:SetTexture .emmylua/Sprite2D.d.lua:15 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sprite2D:SetTexture .emmylua/Sprite2D.d.lua:15 #1', { kind: 'nil' })
   }
   /** Set Sprite2D rectangle. */
   public SetRectangle(rectangle: IntRect): void {
     const [result] = this.native.SetRectangle(rectangle.native)
-    checkSdkReturn(result, 'Sprite2D:SetRectangle .emmylua/Sprite2D.d.lua:19 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sprite2D:SetRectangle .emmylua/Sprite2D.d.lua:19 #1', { kind: 'nil' })
   }
   /** Set Sprite2D hot spot. */
   public SetHotSpot(hotSpot: Vector2): void {
     const [result] = this.native.SetHotSpot(hotSpot.native)
-    checkSdkReturn(result, 'Sprite2D:SetHotSpot .emmylua/Sprite2D.d.lua:23 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sprite2D:SetHotSpot .emmylua/Sprite2D.d.lua:23 #1', { kind: 'nil' })
   }
   /** Set Sprite2D offset. */
   public SetOffset(offset: IntVector2): void {
     const [result] = this.native.SetOffset(offset.native)
-    checkSdkReturn(result, 'Sprite2D:SetOffset .emmylua/Sprite2D.d.lua:27 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sprite2D:SetOffset .emmylua/Sprite2D.d.lua:27 #1', { kind: 'nil' })
   }
   /** Set Sprite2D texture edge offset. */
   public SetTextureEdgeOffset(offset: number): void {
     const [result] = this.native.SetTextureEdgeOffset(offset)
-    checkSdkReturn(result, 'Sprite2D:SetTextureEdgeOffset .emmylua/Sprite2D.d.lua:31 #1', {
+    SdkReturn.check(result, 'Sprite2D:SetTextureEdgeOffset .emmylua/Sprite2D.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   /** Set Sprite2D sprite sheet. */
   public SetSpriteSheet(spriteSheet: SpriteSheet2D): void {
     const [result] = this.native.SetSpriteSheet(spriteSheet.native)
-    checkSdkReturn(result, 'Sprite2D:SetSpriteSheet .emmylua/Sprite2D.d.lua:35 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Sprite2D:SetSpriteSheet .emmylua/Sprite2D.d.lua:35 #1', {
+      kind: 'nil',
+    })
   }
   /** 读取绑定的纹理资源。 */
   public GetTexture(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetTexture(),
         'Sprite2D:GetTexture .emmylua/Sprite2D.d.lua:38 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -7907,8 +7960,8 @@ export class Sprite2DInstance {
   }
   /** Return Sprite2D rectangle. */
   public GetRectangle(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetRectangle(),
         'Sprite2D:GetRectangle .emmylua/Sprite2D.d.lua:41 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -7917,8 +7970,8 @@ export class Sprite2DInstance {
   }
   /** Return Sprite2D hot spot. */
   public GetHotSpot(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetHotSpot(),
         'Sprite2D:GetHotSpot .emmylua/Sprite2D.d.lua:44 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -7927,8 +7980,8 @@ export class Sprite2DInstance {
   }
   /** Return Sprite2D offset. */
   public GetOffset(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(this.native.GetOffset(), 'Sprite2D:GetOffset .emmylua/Sprite2D.d.lua:47 #1', {
+    return IntVector2.wrap(
+      SdkReturn.check(this.native.GetOffset(), 'Sprite2D:GetOffset .emmylua/Sprite2D.d.lua:47 #1', {
         kind: 'IntVector2',
         classes: ['IntVector2'],
       }),
@@ -7936,7 +7989,7 @@ export class Sprite2DInstance {
   }
   /** Return Sprite2D texture edge offset. */
   public GetTextureEdgeOffset(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTextureEdgeOffset(),
       'Sprite2D:GetTextureEdgeOffset .emmylua/Sprite2D.d.lua:50 #1',
       { kind: 'number' },
@@ -7944,8 +7997,8 @@ export class Sprite2DInstance {
   }
   /** Return Sprite2D sprite sheet. */
   public GetSpriteSheet(): SpriteSheet2D {
-    return SpriteSheet2DInstance.wrap(
-      checkSdkReturn(
+    return SpriteSheet2D.wrap(
+      SdkReturn.check(
         this.native.GetSpriteSheet(),
         'Sprite2D:GetSpriteSheet .emmylua/Sprite2D.d.lua:53 #1',
         { kind: 'SpriteSheet2D', classes: ['SpriteSheet2D'] },
@@ -7953,27 +8006,25 @@ export class Sprite2DInstance {
     )
   }
 }
-/** 以 Sprite2DInstance 访问 Sprite2D 的属性和实例方法。 */
-export type Sprite2D = Sprite2DInstance
 
 /**
  * Sprite sheet2D，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SpriteSheet2DInstance {
+export class SpriteSheet2D {
   /** @internal */
   public readonly native: Raw.SpriteSheet2D
   private constructor(value: Raw.SpriteSheet2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SpriteSheet2D): SpriteSheet2DInstance {
-    return new SpriteSheet2DInstance(value)
+  public static wrap(value: Raw.SpriteSheet2D): SpriteSheet2D {
+    return new SpriteSheet2D(value)
   }
   /** The SpriteSheet2D texture. */
   public get texture(): Texture2D {
-    return Texture2DInstance.wrap(this.native.texture)
+    return Texture2D.wrap(this.native.texture)
   }
   /** Set the SpriteSheet2D texture. */
   public set texture(value: Texture2D) {
@@ -7982,14 +8033,14 @@ export class SpriteSheet2DInstance {
   /** 绑定绘制所用的纹理资源。 */
   public SetTexture(texture: Texture2D): void {
     const [result] = this.native.SetTexture(texture.native)
-    checkSdkReturn(result, 'SpriteSheet2D:SetTexture .emmylua/SpriteSheet2D.d.lua:10 #1', {
+    SdkReturn.check(result, 'SpriteSheet2D:SetTexture .emmylua/SpriteSheet2D.d.lua:10 #1', {
       kind: 'nil',
     })
   }
   /** 读取绑定的纹理资源。 */
   public GetTexture(): Texture2D {
-    return Texture2DInstance.wrap(
-      checkSdkReturn(
+    return Texture2D.wrap(
+      SdkReturn.check(
         this.native.GetTexture(),
         'SpriteSheet2D:GetTexture .emmylua/SpriteSheet2D.d.lua:13 #1',
         { kind: 'Texture2D', classes: ['Texture2D', 'VideoTexture'] },
@@ -7998,8 +8049,8 @@ export class SpriteSheet2DInstance {
   }
   /** Return SpriteSheet2D sprite. */
   public GetSprite(name: string): Sprite2D {
-    return Sprite2DInstance.wrap(
-      checkSdkReturn(
+    return Sprite2D.wrap(
+      SdkReturn.check(
         this.native.GetSprite(name),
         'SpriteSheet2D:GetSprite .emmylua/SpriteSheet2D.d.lua:17 #1',
         { kind: 'Sprite2D', classes: ['Sprite2D'] },
@@ -8014,7 +8065,7 @@ export class SpriteSheet2DInstance {
     switch (options.length) {
       case 0: {
         const [result] = this.native.DefineSprite(name, rectangle.native)
-        checkSdkReturn(result, 'SpriteSheet2D:DefineSprite .emmylua/SpriteSheet2D.d.lua:23 #1', {
+        SdkReturn.check(result, 'SpriteSheet2D:DefineSprite .emmylua/SpriteSheet2D.d.lua:23 #1', {
           kind: 'nil',
         })
         return
@@ -8022,7 +8073,7 @@ export class SpriteSheet2DInstance {
       case 1: {
         const [hotSpot] = options
         const [result] = this.native.DefineSprite(name, rectangle.native, hotSpot.native)
-        checkSdkReturn(result, 'SpriteSheet2D:DefineSprite .emmylua/SpriteSheet2D.d.lua:23 #1', {
+        SdkReturn.check(result, 'SpriteSheet2D:DefineSprite .emmylua/SpriteSheet2D.d.lua:23 #1', {
           kind: 'nil',
         })
         return
@@ -8030,61 +8081,55 @@ export class SpriteSheet2DInstance {
     }
   }
 }
-/** 以 SpriteSheet2DInstance 访问 SpriteSheet2D 的属性和实例方法。 */
-export type SpriteSheet2D = SpriteSheet2DInstance
 
 /**
  * Surface shader，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SurfaceShaderInstance {
+export class SurfaceShader {
   /** @internal */
   public readonly native: Raw.SurfaceShader
   private constructor(value: Raw.SurfaceShader) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SurfaceShader): SurfaceShaderInstance {
-    return new SurfaceShaderInstance(value)
+  public static wrap(value: Raw.SurfaceShader): SurfaceShader {
+    return new SurfaceShader(value)
   }
 }
-/** 以 SurfaceShaderInstance 访问 SurfaceShader 的属性和实例方法。 */
-export type SurfaceShader = SurfaceShaderInstance
 
 /**
  * Svg resource，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SvgResourceInstance {
+export class SvgResource {
   /** @internal */
   public readonly native: Raw.SvgResource
   private constructor(value: Raw.SvgResource) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SvgResource): SvgResourceInstance {
-    return new SvgResourceInstance(value)
+  public static wrap(value: Raw.SvgResource): SvgResource {
+    return new SvgResource(value)
   }
 }
-/** 以 SvgResourceInstance 访问 SvgResource 的属性和实例方法。 */
-export type SvgResource = SvgResourceInstance
 
 /**
  * Technique，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TechniqueInstance {
+export class Technique {
   /** @internal */
   public readonly native: Raw.Technique
   private constructor(value: Raw.Technique) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Technique): TechniqueInstance {
-    return new TechniqueInstance(value)
+  public static wrap(value: Raw.Technique): Technique {
+    return new Technique(value)
   }
   /** 是否受当前运行时支持。 */
   public get supported(): boolean {
@@ -8101,14 +8146,14 @@ export class TechniqueInstance {
   /** Set Technique is desktop. */
   public SetIsDesktop(enable: boolean): void {
     const [result] = this.native.SetIsDesktop(enable)
-    checkSdkReturn(result, 'Technique:SetIsDesktop .emmylua/Technique.d.lua:141 #1', {
+    SdkReturn.check(result, 'Technique:SetIsDesktop .emmylua/Technique.d.lua:141 #1', {
       kind: 'nil',
     })
   }
   /** Create Technique pass. */
   public CreatePass(passName: string): Pass {
-    return PassInstance.wrap(
-      checkSdkReturn(
+    return Pass.wrap(
+      SdkReturn.check(
         this.native.CreatePass(passName),
         'Technique:CreatePass .emmylua/Technique.d.lua:145 #1',
         { kind: 'Pass', classes: ['Pass'] },
@@ -8118,19 +8163,19 @@ export class TechniqueInstance {
   /** Remove Technique pass. */
   public RemovePass(passName: string): void {
     const [result] = this.native.RemovePass(passName)
-    checkSdkReturn(result, 'Technique:RemovePass .emmylua/Technique.d.lua:149 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Technique:RemovePass .emmylua/Technique.d.lua:149 #1', { kind: 'nil' })
   }
   /** Release Technique shaders. */
   public ReleaseShaders(): void {
     const [result] = this.native.ReleaseShaders()
-    checkSdkReturn(result, 'Technique:ReleaseShaders .emmylua/Technique.d.lua:152 #1', {
+    SdkReturn.check(result, 'Technique:ReleaseShaders .emmylua/Technique.d.lua:152 #1', {
       kind: 'nil',
     })
   }
   /** 创建当前对象的副本。 */
   public Clone(...options: [cloneName?: string]): Technique {
-    return TechniqueInstance.wrap(
-      checkSdkReturn(
+    return Technique.wrap(
+      SdkReturn.check(
         this.native.Clone(...options),
         'Technique:Clone .emmylua/Technique.d.lua:156 #1',
         { kind: 'Technique', classes: ['Technique'] },
@@ -8139,7 +8184,7 @@ export class TechniqueInstance {
   }
   /** Check for pass on Technique. */
   public HasPass(typeValue: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasPass(typeValue),
       'Technique:HasPass .emmylua/Technique.d.lua:160 #1',
       { kind: 'boolean' },
@@ -8147,8 +8192,8 @@ export class TechniqueInstance {
   }
   /** Return Technique pass. */
   public GetPass(typeValue: string): Pass {
-    return PassInstance.wrap(
-      checkSdkReturn(
+    return Pass.wrap(
+      SdkReturn.check(
         this.native.GetPass(typeValue),
         'Technique:GetPass .emmylua/Technique.d.lua:164 #1',
         { kind: 'Pass', classes: ['Pass'] },
@@ -8157,8 +8202,8 @@ export class TechniqueInstance {
   }
   /** Return Technique supported pass. */
   public GetSupportedPass(typeValue: string): Pass {
-    return PassInstance.wrap(
-      checkSdkReturn(
+    return Pass.wrap(
+      SdkReturn.check(
         this.native.GetSupportedPass(typeValue),
         'Technique:GetSupportedPass .emmylua/Technique.d.lua:168 #1',
         { kind: 'Pass', classes: ['Pass'] },
@@ -8167,7 +8212,7 @@ export class TechniqueInstance {
   }
   /** 判断是否受当前运行时支持。 */
   public IsSupported(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSupported(),
       'Technique:IsSupported .emmylua/Technique.d.lua:171 #1',
       { kind: 'boolean' },
@@ -8175,7 +8220,7 @@ export class TechniqueInstance {
   }
   /** 判断是否使用桌面模式。 */
   public IsDesktop(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsDesktop(),
       'Technique:IsDesktop .emmylua/Technique.d.lua:174 #1',
       { kind: 'boolean' },
@@ -8183,7 +8228,7 @@ export class TechniqueInstance {
   }
   /** Return Technique number of passes. */
   public GetNumPasses(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumPasses(),
       'Technique:GetNumPasses .emmylua/Technique.d.lua:177 #1',
       { kind: 'integer' },
@@ -8191,7 +8236,7 @@ export class TechniqueInstance {
   }
   /** Return a snapshot of the current pass names. */
   public GetPassTypes(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPassTypes(),
       'Technique:GetPassTypes .emmylua/Technique.d.lua:181 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -8199,30 +8244,28 @@ export class TechniqueInstance {
   }
   /** Return a snapshot of current passes; Lua retains each Pass until its handle is collected. */
   public GetPasses(): ReadonlyArray<Pass> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPasses(),
       'Technique:GetPasses .emmylua/Technique.d.lua:185 #1',
       { kind: 'array', element: { kind: 'Pass', classes: ['Pass'] } },
-    ).map((v) => PassInstance.wrap(v))
+    ).map((v) => Pass.wrap(v))
   }
 }
-/** 以 TechniqueInstance 访问 Technique 的属性和实例方法。 */
-export type Technique = TechniqueInstance
 
 /**
  * Texture2D array，继承自 Texture。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class Texture2DArrayInstance {
+export class Texture2DArray {
   /** @internal */
   public readonly native: Raw.Texture2DArray
   private constructor(value: Raw.Texture2DArray) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Texture2DArray): Texture2DArrayInstance {
-    return new Texture2DArrayInstance(value)
+  public static wrap(value: Raw.Texture2DArray): Texture2DArray {
+    return new Texture2DArray(value)
   }
   /** The Texture2DArray layers. */
   public get layers(): number {
@@ -8235,7 +8278,7 @@ export class Texture2DArrayInstance {
   /** Set Texture2DArray layers. */
   public SetLayers(layers: number): void {
     const [result] = this.native.SetLayers(layers)
-    checkSdkReturn(result, 'Texture2DArray:SetLayers .emmylua/Texture2DArray.d.lua:16 #1', {
+    SdkReturn.check(result, 'Texture2DArray:SetLayers .emmylua/Texture2DArray.d.lua:16 #1', {
       kind: 'nil',
     })
   }
@@ -8251,7 +8294,7 @@ export class Texture2DArrayInstance {
     format: number,
     ...options: [usage?: number]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(layers, width, height, format, ...options),
       'Texture2DArray:SetSize .emmylua/Texture2DArray.d.lua:27 #1',
       { kind: 'boolean' },
@@ -8259,7 +8302,7 @@ export class Texture2DArrayInstance {
   }
   /** Set Texture2DArray data. */
   public SetData(layer: number, image: Image, ...options: [useAlpha?: boolean]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetData(layer, image.native, ...options),
       'Texture2DArray:SetData .emmylua/Texture2DArray.d.lua:33 #1',
       { kind: 'boolean' },
@@ -8267,33 +8310,32 @@ export class Texture2DArrayInstance {
   }
   /** Return Texture2DArray layers. */
   public GetLayers(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLayers(),
       'Texture2DArray:GetLayers .emmylua/Texture2DArray.d.lua:36 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 Texture2DArray。 */
-  public static new(): Texture2DArray {
-    return Texture2DArrayInstance.wrap(
-      checkSdkReturn(
+  public static construct(): Texture2DArray {
+    return Texture2DArray.wrap(
+      SdkReturn.check(
         Raw.Texture2DArray.new(),
         'Texture2DArray.new .emmylua/Texture2DArray.d.lua:12 #1',
         { kind: 'Texture2DArray', classes: ['Texture2DArray'] },
       ),
     )
   }
-}
-/** 以 Texture2DArrayInstance 访问 Texture2DArray 的属性和实例方法。 */
-export type Texture2DArray = Texture2DArrayInstance
-/** 创建使用默认参数的 Texture2DArray。 */
-export function Texture2DArray(): Texture2DArray {
-  return Texture2DArrayInstance.wrap(
-    checkSdkReturn(Raw.Texture2DArray(), 'Texture2DArray .emmylua/Texture2DArray.d.lua:7 #1', {
-      kind: 'Texture2DArray',
-      classes: ['Texture2DArray'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Texture2DArray。 */
+  public static create(): Texture2DArray {
+    return Texture2DArray.wrap(
+      SdkReturn.check(Raw.Texture2DArray(), 'Texture2DArray .emmylua/Texture2DArray.d.lua:7 #1', {
+        kind: 'Texture2DArray',
+        classes: ['Texture2DArray'],
+      }),
+    )
+  }
 }
 
 /**
@@ -8301,15 +8343,15 @@ export function Texture2DArray(): Texture2DArray {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class Texture3DInstance {
+export class Texture3D {
   /** @internal */
   public readonly native: Raw.Texture3D
   private constructor(value: Raw.Texture3D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Texture3D): Texture3DInstance {
-    return new Texture3DInstance(value)
+  public static wrap(value: Raw.Texture3D): Texture3D {
+    return new Texture3D(value)
   }
   /** Set Texture3D size. */
   public SetSize(
@@ -8319,7 +8361,7 @@ export class Texture3DInstance {
     format: number,
     ...options: [usage?: number]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(width, height, depth, format, ...options),
       'Texture3D:SetSize .emmylua/Texture3D.d.lua:18 #1',
       { kind: 'boolean' },
@@ -8327,32 +8369,31 @@ export class Texture3DInstance {
   }
   /** Set Texture3D data. */
   public SetData(image: Image, ...options: [useAlpha?: boolean]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetData(image.native, ...options),
       'Texture3D:SetData .emmylua/Texture3D.d.lua:23 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 Texture3D。 */
-  public static new(): Texture3D {
-    return Texture3DInstance.wrap(
-      checkSdkReturn(Raw.Texture3D.new(), 'Texture3D.new .emmylua/Texture3D.d.lua:10 #1', {
+  public static construct(): Texture3D {
+    return Texture3D.wrap(
+      SdkReturn.check(Raw.Texture3D.new(), 'Texture3D.new .emmylua/Texture3D.d.lua:10 #1', {
         kind: 'Texture3D',
         classes: ['Texture3D'],
       }),
     )
   }
-}
-/** 以 Texture3DInstance 访问 Texture3D 的属性和实例方法。 */
-export type Texture3D = Texture3DInstance
-/** 创建使用默认参数的 Texture3D。 */
-export function Texture3D(): Texture3D {
-  return Texture3DInstance.wrap(
-    checkSdkReturn(Raw.Texture3D(), 'Texture3D .emmylua/Texture3D.d.lua:7 #1', {
-      kind: 'Texture3D',
-      classes: ['Texture3D'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Texture3D。 */
+  public static create(): Texture3D {
+    return Texture3D.wrap(
+      SdkReturn.check(Raw.Texture3D(), 'Texture3D .emmylua/Texture3D.d.lua:7 #1', {
+        kind: 'Texture3D',
+        classes: ['Texture3D'],
+      }),
+    )
+  }
 }
 
 /**
@@ -8360,15 +8401,15 @@ export function Texture3D(): Texture3D {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TmxFile2DInstance {
+export class TmxFile2D {
   /** @internal */
   public readonly native: Raw.TmxFile2D
   private constructor(value: Raw.TmxFile2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.TmxFile2D): TmxFile2DInstance {
-    return new TmxFile2DInstance(value)
+  public static wrap(value: Raw.TmxFile2D): TmxFile2D {
+    return new TmxFile2D(value)
   }
   /** The TmxFile2D edge offset. */
   public get edgeOffset(): number {
@@ -8377,36 +8418,34 @@ export class TmxFile2DInstance {
   /** Set TmxFile2D sprite texture edge offset. */
   public SetSpriteTextureEdgeOffset(offset: number): void {
     const [result] = this.native.SetSpriteTextureEdgeOffset(offset)
-    checkSdkReturn(result, 'TmxFile2D:SetSpriteTextureEdgeOffset .emmylua/TmxFile2D.d.lua:10 #1', {
+    SdkReturn.check(result, 'TmxFile2D:SetSpriteTextureEdgeOffset .emmylua/TmxFile2D.d.lua:10 #1', {
       kind: 'nil',
     })
   }
   /** Return TmxFile2D sprite texture edge offset. */
   public GetSpriteTextureEdgeOffset(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSpriteTextureEdgeOffset(),
       'TmxFile2D:GetSpriteTextureEdgeOffset .emmylua/TmxFile2D.d.lua:13 #1',
       { kind: 'number' },
     )
   }
 }
-/** 以 TmxFile2DInstance 访问 TmxFile2D 的属性和实例方法。 */
-export type TmxFile2D = TmxFile2DInstance
 
 /**
  * Value animation，继承自 Resource。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ValueAnimationInstance {
+export class ValueAnimation {
   /** @internal */
   public readonly native: Raw.ValueAnimation
   private constructor(value: Raw.ValueAnimation) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ValueAnimation): ValueAnimationInstance {
-    return new ValueAnimationInstance(value)
+  public static wrap(value: Raw.ValueAnimation): ValueAnimation {
+    return new ValueAnimation(value)
   }
   /** The ValueAnimation interpolation method. */
   public get interpolationMethod(): number {
@@ -8435,7 +8474,7 @@ export class ValueAnimationInstance {
   /** Set ValueAnimation interpolation method. */
   public SetInterpolationMethod(method: number): void {
     const [result] = this.native.SetInterpolationMethod(method)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'ValueAnimation:SetInterpolationMethod .emmylua/ValueAnimation.d.lua:26 #1',
       { kind: 'nil' },
@@ -8444,20 +8483,20 @@ export class ValueAnimationInstance {
   /** Set ValueAnimation spline tension. */
   public SetSplineTension(tension: number): void {
     const [result] = this.native.SetSplineTension(tension)
-    checkSdkReturn(result, 'ValueAnimation:SetSplineTension .emmylua/ValueAnimation.d.lua:30 #1', {
+    SdkReturn.check(result, 'ValueAnimation:SetSplineTension .emmylua/ValueAnimation.d.lua:30 #1', {
       kind: 'nil',
     })
   }
   /** Set ValueAnimation value type. */
   public SetValueType(valueType: number): void {
     const [result] = this.native.SetValueType(valueType)
-    checkSdkReturn(result, 'ValueAnimation:SetValueType .emmylua/ValueAnimation.d.lua:34 #1', {
+    SdkReturn.check(result, 'ValueAnimation:SetValueType .emmylua/ValueAnimation.d.lua:34 #1', {
       kind: 'nil',
     })
   }
   /** Return ValueAnimation interpolation method. */
   public GetInterpolationMethod(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInterpolationMethod(),
       'ValueAnimation:GetInterpolationMethod .emmylua/ValueAnimation.d.lua:48 #1',
       { kind: 'integer' },
@@ -8465,7 +8504,7 @@ export class ValueAnimationInstance {
   }
   /** Return ValueAnimation spline tension. */
   public GetSplineTension(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSplineTension(),
       'ValueAnimation:GetSplineTension .emmylua/ValueAnimation.d.lua:51 #1',
       { kind: 'number' },
@@ -8473,16 +8512,16 @@ export class ValueAnimationInstance {
   }
   /** Return ValueAnimation value type. */
   public GetValueType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetValueType(),
       'ValueAnimation:GetValueType .emmylua/ValueAnimation.d.lua:54 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 ValueAnimation。 */
-  public static new(): ValueAnimation {
-    return ValueAnimationInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ValueAnimation {
+    return ValueAnimation.wrap(
+      SdkReturn.check(
         Raw.ValueAnimation.new(),
         'ValueAnimation.new .emmylua/ValueAnimation.d.lua:22 #1',
         { kind: 'ValueAnimation', classes: ['ValueAnimation'] },
@@ -8491,7 +8530,7 @@ export class ValueAnimationInstance {
   }
   /** Set ValueAnimation key frame. */
   public SetKeyFrame(time: number, value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetKeyFrame(time, value.native),
       'ValueAnimation:SetKeyFrame .emmylua/ValueAnimation.d.lua:39 #1',
       { kind: 'boolean' },
@@ -8510,32 +8549,39 @@ export class ValueAnimationInstance {
     switch (options.length) {
       case 0: {
         const [result] = this.native.SetEventFrame(time, eventType)
-        checkSdkReturn(result, 'ValueAnimation:SetEventFrame .emmylua/ValueAnimation.d.lua:45 #1', {
-          kind: 'nil',
-        })
+        SdkReturn.check(
+          result,
+          'ValueAnimation:SetEventFrame .emmylua/ValueAnimation.d.lua:45 #1',
+          {
+            kind: 'nil',
+          },
+        )
         return
       }
       case 1: {
         const [eventData] = options
         const [result] = this.native.SetEventFrame(time, eventType, eventData.native)
-        checkSdkReturn(result, 'ValueAnimation:SetEventFrame .emmylua/ValueAnimation.d.lua:45 #1', {
-          kind: 'nil',
-        })
+        SdkReturn.check(
+          result,
+          'ValueAnimation:SetEventFrame .emmylua/ValueAnimation.d.lua:45 #1',
+          {
+            kind: 'nil',
+          },
+        )
         return
       }
     }
   }
-}
-/** 以 ValueAnimationInstance 访问 ValueAnimation 的属性和实例方法。 */
-export type ValueAnimation = ValueAnimationInstance
-/** 创建使用默认参数的 ValueAnimation。 */
-export function ValueAnimation(): ValueAnimation {
-  return ValueAnimationInstance.wrap(
-    checkSdkReturn(Raw.ValueAnimation(), 'ValueAnimation .emmylua/ValueAnimation.d.lua:16 #1', {
-      kind: 'ValueAnimation',
-      classes: ['ValueAnimation'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ValueAnimation。 */
+  public static create(): ValueAnimation {
+    return ValueAnimation.wrap(
+      SdkReturn.check(Raw.ValueAnimation(), 'ValueAnimation .emmylua/ValueAnimation.d.lua:16 #1', {
+        kind: 'ValueAnimation',
+        classes: ['ValueAnimation'],
+      }),
+    )
+  }
 }
 
 /**
@@ -8543,15 +8589,15 @@ export function ValueAnimation(): ValueAnimation {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VideoTextureInstance {
+export class VideoTexture {
   /** @internal */
   public readonly native: Raw.VideoTexture
   private constructor(value: Raw.VideoTexture) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VideoTexture): VideoTextureInstance {
-    return new VideoTextureInstance(value)
+  public static wrap(value: Raw.VideoTexture): VideoTexture {
+    return new VideoTexture(value)
   }
   /** The VideoTexture video width. */
   public get videoWidth(): number {
@@ -8563,7 +8609,7 @@ export class VideoTextureInstance {
   }
   /** Initialize on VideoTexture using width, height. */
   public Initialize(width: number, height: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Initialize(width, height),
       'VideoTexture:Initialize .emmylua/VideoPlayer.d.lua:50 #1',
       { kind: 'boolean' },
@@ -8572,13 +8618,13 @@ export class VideoTextureInstance {
   /** Notify update on VideoTexture. */
   public NotifyUpdate(): void {
     const [result] = this.native.NotifyUpdate()
-    checkSdkReturn(result, 'VideoTexture:NotifyUpdate .emmylua/VideoPlayer.d.lua:53 #1', {
+    SdkReturn.check(result, 'VideoTexture:NotifyUpdate .emmylua/VideoPlayer.d.lua:53 #1', {
       kind: 'nil',
     })
   }
   /** Return VideoTexture video width. */
   public GetVideoWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVideoWidth(),
       'VideoTexture:GetVideoWidth .emmylua/VideoPlayer.d.lua:56 #1',
       { kind: 'integer' },
@@ -8586,32 +8632,31 @@ export class VideoTextureInstance {
   }
   /** Return VideoTexture video height. */
   public GetVideoHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVideoHeight(),
       'VideoTexture:GetVideoHeight .emmylua/VideoPlayer.d.lua:59 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 VideoTexture。 */
-  public static new(): VideoTexture {
-    return VideoTextureInstance.wrap(
-      checkSdkReturn(Raw.VideoTexture.new(), 'VideoTexture.new .emmylua/VideoPlayer.d.lua:45 #1', {
+  public static construct(): VideoTexture {
+    return VideoTexture.wrap(
+      SdkReturn.check(Raw.VideoTexture.new(), 'VideoTexture.new .emmylua/VideoPlayer.d.lua:45 #1', {
         kind: 'VideoTexture',
         classes: ['VideoTexture'],
       }),
     )
   }
-}
-/** 以 VideoTextureInstance 访问 VideoTexture 的属性和实例方法。 */
-export type VideoTexture = VideoTextureInstance
-/** 创建使用默认参数的 VideoTexture。 */
-export function VideoTexture(): VideoTexture {
-  return VideoTextureInstance.wrap(
-    checkSdkReturn(Raw.VideoTexture(), 'VideoTexture .emmylua/VideoPlayer.d.lua:40 #1', {
-      kind: 'VideoTexture',
-      classes: ['VideoTexture'],
-    }),
-  )
+
+  /** 创建使用默认参数的 VideoTexture。 */
+  public static create(): VideoTexture {
+    return VideoTexture.wrap(
+      SdkReturn.check(Raw.VideoTexture(), 'VideoTexture .emmylua/VideoPlayer.d.lua:40 #1', {
+        kind: 'VideoTexture',
+        classes: ['VideoTexture'],
+      }),
+    )
+  }
 }
 
 /**
@@ -8619,19 +8664,19 @@ export function VideoTexture(): VideoTexture {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VoxelModelInstance {
+export class VoxelModel {
   /** @internal */
   public readonly native: Raw.VoxelModel
   private constructor(value: Raw.VoxelModel) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VoxelModel): VoxelModelInstance {
-    return new VoxelModelInstance(value)
+  public static wrap(value: Raw.VoxelModel): VoxelModel {
+    return new VoxelModel(value)
   }
   /** The VoxelModel dimensions. */
   public get dimensions(): IntVector3 {
-    return IntVector3Instance.wrap(this.native.dimensions)
+    return IntVector3.wrap(this.native.dimensions)
   }
   /** The VoxelModel voxel count. */
   public get voxelCount(): number {
@@ -8639,8 +8684,8 @@ export class VoxelModelInstance {
   }
   /** Return VoxelModel dimensions. */
   public GetDimensions(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.GetDimensions(),
         'VoxelModel:GetDimensions .emmylua/VoxelModel.d.lua:10 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -8649,7 +8694,7 @@ export class VoxelModelInstance {
   }
   /** Return VoxelModel index at. */
   public GetIndexAt(x: number, y: number, z: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIndexAt(x, y, z),
       'VoxelModel:GetIndexAt .emmylua/VoxelModel.d.lua:16 #1',
       { kind: 'number' },
@@ -8657,8 +8702,8 @@ export class VoxelModelInstance {
   }
   /** Return VoxelModel palette color. */
   public GetPaletteColor(index: number): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetPaletteColor(index),
         'VoxelModel:GetPaletteColor .emmylua/VoxelModel.d.lua:20 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -8667,7 +8712,7 @@ export class VoxelModelInstance {
   }
   /** Check whether VoxelModel is palette index used. */
   public IsPaletteIndexUsed(index: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsPaletteIndexUsed(index),
       'VoxelModel:IsPaletteIndexUsed .emmylua/VoxelModel.d.lua:24 #1',
       { kind: 'boolean' },
@@ -8675,30 +8720,28 @@ export class VoxelModelInstance {
   }
   /** Return VoxelModel voxel count. */
   public GetVoxelCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVoxelCount(),
       'VoxelModel:GetVoxelCount .emmylua/VoxelModel.d.lua:27 #1',
       { kind: 'integer' },
     )
   }
 }
-/** 以 VoxelModelInstance 访问 VoxelModel 的属性和实例方法。 */
-export type VoxelModel = VoxelModelInstance
 
 /**
  * 按时间排列的位置、旋转和缩放关键帧。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AnimationTrackInstance {
+export class AnimationTrack {
   /** @internal */
   public readonly native: Raw.AnimationTrack
   private constructor(value: Raw.AnimationTrack) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AnimationTrack): AnimationTrackInstance {
-    return new AnimationTrackInstance(value)
+  public static wrap(value: Raw.AnimationTrack): AnimationTrack {
+    return new AnimationTrack(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -8715,20 +8758,20 @@ export class AnimationTrackInstance {
   /** Remove AnimationTrack key frame. */
   public RemoveKeyFrame(index: number): void {
     const [result] = this.native.RemoveKeyFrame(index)
-    checkSdkReturn(result, 'AnimationTrack:RemoveKeyFrame .emmylua/Animation.d.lua:36 #1', {
+    SdkReturn.check(result, 'AnimationTrack:RemoveKeyFrame .emmylua/Animation.d.lua:36 #1', {
       kind: 'nil',
     })
   }
   /** Remove AnimationTrack all key frames. */
   public RemoveAllKeyFrames(): void {
     const [result] = this.native.RemoveAllKeyFrames()
-    checkSdkReturn(result, 'AnimationTrack:RemoveAllKeyFrames .emmylua/Animation.d.lua:39 #1', {
+    SdkReturn.check(result, 'AnimationTrack:RemoveAllKeyFrames .emmylua/Animation.d.lua:39 #1', {
       kind: 'nil',
     })
   }
   /** Return AnimationTrack number of key frames. */
   public GetNumKeyFrames(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumKeyFrames(),
       'AnimationTrack:GetNumKeyFrames .emmylua/Animation.d.lua:46 #1',
       { kind: 'integer' },
@@ -8737,26 +8780,24 @@ export class AnimationTrackInstance {
   /** 名称的哈希值。 */
   public get nameHash(): StringHash {
     const hash = this.native.nameHash
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 }
-/** 按时间排列的位置、旋转和缩放关键帧。 */
-export type AnimationTrack = AnimationTrackInstance
 
 /**
  * 在指定动画时间发出事件的触发点。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AnimationTriggerPointInstance {
+export class AnimationTriggerPoint {
   /** @internal */
   public readonly native: Raw.AnimationTriggerPoint
   private constructor(value: Raw.AnimationTriggerPoint) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AnimationTriggerPoint): AnimationTriggerPointInstance {
-    return new AnimationTriggerPointInstance(value)
+  public static wrap(value: Raw.AnimationTriggerPoint): AnimationTriggerPoint {
+    return new AnimationTriggerPoint(value)
   }
   /** 时间值。 */
   public get time(): number {
@@ -8764,30 +8805,29 @@ export class AnimationTriggerPointInstance {
   }
   /** 随场景保存的附加数据。 */
   public get data(): Variant {
-    return VariantInstance.wrap(this.native.data)
+    return Variant.wrap(this.native.data)
   }
   /** 创建使用默认参数的 AnimationTriggerPoint。 */
-  public static new(): AnimationTriggerPoint {
-    return AnimationTriggerPointInstance.wrap(
-      checkSdkReturn(
+  public static construct(): AnimationTriggerPoint {
+    return AnimationTriggerPoint.wrap(
+      SdkReturn.check(
         Raw.AnimationTriggerPoint.new(),
         'AnimationTriggerPoint.new .emmylua/Animation.d.lua:56 #1',
         { kind: 'AnimationTriggerPoint', classes: ['AnimationTriggerPoint'] },
       ),
     )
   }
-}
-/** 在指定动画时间发出事件的触发点。 */
-export type AnimationTriggerPoint = AnimationTriggerPointInstance
-/** 创建使用默认参数的 AnimationTriggerPoint。 */
-export function AnimationTriggerPoint(): AnimationTriggerPoint {
-  return AnimationTriggerPointInstance.wrap(
-    checkSdkReturn(
-      Raw.AnimationTriggerPoint(),
-      'AnimationTriggerPoint .emmylua/Animation.d.lua:51 #1',
-      { kind: 'AnimationTriggerPoint', classes: ['AnimationTriggerPoint'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 AnimationTriggerPoint。 */
+  public static create(): AnimationTriggerPoint {
+    return AnimationTriggerPoint.wrap(
+      SdkReturn.check(
+        Raw.AnimationTriggerPoint(),
+        'AnimationTriggerPoint .emmylua/Animation.d.lua:51 #1',
+        { kind: 'AnimationTriggerPoint', classes: ['AnimationTriggerPoint'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -8795,15 +8835,15 @@ export function AnimationTriggerPoint(): AnimationTriggerPoint {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AnimationControlInstance {
+export class AnimationControl {
   /** @internal */
   public readonly native: Raw.AnimationControl
   private constructor(value: Raw.AnimationControl) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AnimationControl): AnimationControlInstance {
-    return new AnimationControlInstance(value)
+  public static wrap(value: Raw.AnimationControl): AnimationControl {
+    return new AnimationControl(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -8830,9 +8870,9 @@ export class AnimationControlInstance {
     return this.native.removeOnCompletion
   }
   /** 创建使用默认参数的 AnimationControl。 */
-  public static new(): AnimationControl {
-    return AnimationControlInstance.wrap(
-      checkSdkReturn(
+  public static construct(): AnimationControl {
+    return AnimationControl.wrap(
+      SdkReturn.check(
         Raw.AnimationControl.new(),
         'AnimationControl.new .emmylua/AnimationController.d.lua:16 #1',
         { kind: 'AnimationControl', classes: ['AnimationControl'] },
@@ -8842,20 +8882,19 @@ export class AnimationControlInstance {
   /** The AnimationControl hash. */
   public get hash(): StringHash {
     const hash = this.native.hash
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
-}
-/** 以 AnimationControlInstance 访问 AnimationControl 的属性和实例方法。 */
-export type AnimationControl = AnimationControlInstance
-/** 创建使用默认参数的 AnimationControl。 */
-export function AnimationControl(): AnimationControl {
-  return AnimationControlInstance.wrap(
-    checkSdkReturn(
-      Raw.AnimationControl(),
-      'AnimationControl .emmylua/AnimationController.d.lua:6 #1',
-      { kind: 'AnimationControl', classes: ['AnimationControl'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 AnimationControl。 */
+  public static create(): AnimationControl {
+    return AnimationControl.wrap(
+      SdkReturn.check(
+        Raw.AnimationControl(),
+        'AnimationControl .emmylua/AnimationController.d.lua:6 #1',
+        { kind: 'AnimationControl', classes: ['AnimationControl'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -8863,27 +8902,27 @@ export function AnimationControl(): AnimationControl {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class RootMotionDeltaInstance {
+export class RootMotionDelta {
   /** @internal */
   public readonly native: Raw.RootMotionDelta
   private constructor(value: Raw.RootMotionDelta) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.RootMotionDelta): RootMotionDeltaInstance {
-    return new RootMotionDeltaInstance(value)
+  public static wrap(value: Raw.RootMotionDelta): RootMotionDelta {
+    return new RootMotionDelta(value)
   }
   /** The RootMotionDelta translation. */
   public get translation(): Vector3 {
-    return Vector3Instance.wrap(this.native.translation)
+    return Vector3.wrap(this.native.translation)
   }
   /** 相对父级的旋转。 */
   public get rotation(): Quaternion {
-    return QuaternionInstance.wrap(this.native.rotation)
+    return Quaternion.wrap(this.native.rotation)
   }
   /** The RootMotionDelta position weights. */
   public get positionWeights(): Vector3 {
-    return Vector3Instance.wrap(this.native.positionWeights)
+    return Vector3.wrap(this.native.positionWeights)
   }
   /** The RootMotionDelta rotation weight. */
   public get rotationWeight(): number {
@@ -8903,30 +8942,28 @@ export class RootMotionDeltaInstance {
   }
   /** Check whether RootMotionDelta is identity. */
   public IsIdentity(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsIdentity(),
       'RootMotionDelta:IsIdentity .emmylua/AnimationStateMachine.d.lua:31 #1',
       { kind: 'boolean' },
     )
   }
 }
-/** 以 RootMotionDeltaInstance 访问 RootMotionDelta 的属性和实例方法。 */
-export type RootMotionDelta = RootMotionDeltaInstance
 
 /**
  * Animation blend weight，用于配置动画和骨骼数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AnimationBlendWeightInstance {
+export class AnimationBlendWeight {
   /** @internal */
   public readonly native: Raw.AnimationBlendWeight
   private constructor(value: Raw.AnimationBlendWeight) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AnimationBlendWeight): AnimationBlendWeightInstance {
-    return new AnimationBlendWeightInstance(value)
+  public static wrap(value: Raw.AnimationBlendWeight): AnimationBlendWeight {
+    return new AnimationBlendWeight(value)
   }
   /** The AnimationBlendWeight animation path. */
   public get animationPath(): string {
@@ -8941,57 +8978,52 @@ export class AnimationBlendWeightInstance {
     return this.native.speed
   }
   /** 创建使用默认参数的 AnimationBlendWeight。 */
-  public static new(): AnimationBlendWeight
+  public static construct(): AnimationBlendWeight
   /** 用 path、w、s 创建 AnimationBlendWeight。 */
-  public static new(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight
-  public static new(...args: [] | [path: string, w: number, s?: number]): AnimationBlendWeight {
+  public static construct(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight
+  public static construct(
+    ...args: [] | [path: string, w: number, s?: number]
+  ): AnimationBlendWeight {
     if (args.length === 0)
-      return AnimationBlendWeightInstance.wrap(
-        checkSdkReturn(
+      return AnimationBlendWeight.wrap(
+        SdkReturn.check(
           Raw.AnimationBlendWeight.new(),
           'AnimationBlendWeight.new .emmylua/BlendSpace.d.lua:15 #1',
           { kind: 'AnimationBlendWeight', classes: ['AnimationBlendWeight'] },
         ),
       )
     const [path, w, ...options] = args
-    return AnimationBlendWeightInstance.wrap(
-      checkSdkReturn(
+    return AnimationBlendWeight.wrap(
+      SdkReturn.check(
         Raw.AnimationBlendWeight.new(path, w, ...options),
         'AnimationBlendWeight.new .emmylua/BlendSpace.d.lua:13 #1',
         { kind: 'AnimationBlendWeight', classes: ['AnimationBlendWeight'] },
       ),
     )
   }
-}
-/** 以 AnimationBlendWeightInstance 访问 AnimationBlendWeight 的属性和实例方法。 */
-export type AnimationBlendWeight = AnimationBlendWeightInstance
-/** 创建使用默认参数的 AnimationBlendWeight。 */
-export function AnimationBlendWeight(): AnimationBlendWeight
-/** 用 path、w、s 创建 AnimationBlendWeight。 */
-export function AnimationBlendWeight(
-  path: string,
-  w: number,
-  ...options: [s?: number]
-): AnimationBlendWeight
-export function AnimationBlendWeight(
-  ...args: [] | [path: string, w: number, s?: number]
-): AnimationBlendWeight {
-  if (args.length === 0)
-    return AnimationBlendWeightInstance.wrap(
-      checkSdkReturn(
-        Raw.AnimationBlendWeight(),
-        'AnimationBlendWeight .emmylua/BlendSpace.d.lua:7 #1',
+
+  /** 创建使用默认参数的 AnimationBlendWeight。 */
+  public static create(): AnimationBlendWeight
+  /** 用 path、w、s 创建 AnimationBlendWeight。 */
+  public static create(path: string, w: number, ...options: [s?: number]): AnimationBlendWeight
+  public static create(...args: [] | [path: string, w: number, s?: number]): AnimationBlendWeight {
+    if (args.length === 0)
+      return AnimationBlendWeight.wrap(
+        SdkReturn.check(
+          Raw.AnimationBlendWeight(),
+          'AnimationBlendWeight .emmylua/BlendSpace.d.lua:7 #1',
+          { kind: 'AnimationBlendWeight', classes: ['AnimationBlendWeight'] },
+        ),
+      )
+    const [path, w, ...options] = args
+    return AnimationBlendWeight.wrap(
+      SdkReturn.check(
+        Raw.AnimationBlendWeight(path, w, ...options),
+        'AnimationBlendWeight .emmylua/BlendSpace.d.lua:6 #1',
         { kind: 'AnimationBlendWeight', classes: ['AnimationBlendWeight'] },
       ),
     )
-  const [path, w, ...options] = args
-  return AnimationBlendWeightInstance.wrap(
-    checkSdkReturn(
-      Raw.AnimationBlendWeight(path, w, ...options),
-      'AnimationBlendWeight .emmylua/BlendSpace.d.lua:6 #1',
-      { kind: 'AnimationBlendWeight', classes: ['AnimationBlendWeight'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -8999,15 +9031,15 @@ export function AnimationBlendWeight(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BlendSpaceBaseInstance {
+export class BlendSpaceBase {
   /** @internal */
   public readonly native: Raw.BlendSpaceBase
   private constructor(value: Raw.BlendSpaceBase) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.BlendSpaceBase): BlendSpaceBaseInstance {
-    return new BlendSpaceBaseInstance(value)
+  public static wrap(value: Raw.BlendSpaceBase): BlendSpaceBase {
+    return new BlendSpaceBase(value)
   }
   /** The BlendSpaceBase blend space name. */
   public get blendSpaceName(): string {
@@ -9015,7 +9047,7 @@ export class BlendSpaceBaseInstance {
   }
   /** Return BlendSpaceBase blend space name. */
   public GetBlendSpaceName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBlendSpaceName(),
       'BlendSpaceBase:GetBlendSpaceName .emmylua/BlendSpace.d.lua:23 #1',
       { kind: 'string' },
@@ -9023,30 +9055,28 @@ export class BlendSpaceBaseInstance {
   }
   /** Return BlendSpaceBase blend space type. */
   public GetBlendSpaceType(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBlendSpaceType(),
       'BlendSpaceBase:GetBlendSpaceType .emmylua/BlendSpace.d.lua:26 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 BlendSpaceBaseInstance 访问 BlendSpaceBase 的属性和实例方法。 */
-export type BlendSpaceBase = BlendSpaceBaseInstance
 
 /**
  * Blend space1 D，继承自 BlendSpaceBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BlendSpace1DInstance {
+export class BlendSpace1D {
   /** @internal */
   public readonly native: Raw.BlendSpace1D
   private constructor(value: Raw.BlendSpace1D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.BlendSpace1D): BlendSpace1DInstance {
-    return new BlendSpace1DInstance(value)
+  public static wrap(value: Raw.BlendSpace1D): BlendSpace1D {
+    return new BlendSpace1D(value)
   }
   /** The BlendSpace1D parameter name. */
   public get parameterName(): string {
@@ -9054,7 +9084,7 @@ export class BlendSpace1DInstance {
   }
   /** Return BlendSpace1D parameter name. */
   public GetParameterName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetParameterName(),
       'BlendSpace1D:GetParameterName .emmylua/BlendSpace.d.lua:41 #1',
       { kind: 'string' },
@@ -9063,33 +9093,33 @@ export class BlendSpace1DInstance {
   /** Add BlendSpace1D point. */
   public AddPoint(value: number, animation: string, ...options: [speed?: number]): void {
     const [result] = this.native.AddPoint(value, animation, ...options)
-    checkSdkReturn(result, 'BlendSpace1D:AddPoint .emmylua/BlendSpace.d.lua:47 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'BlendSpace1D:AddPoint .emmylua/BlendSpace.d.lua:47 #1', {
+      kind: 'nil',
+    })
   }
   /** Clear BlendSpace1D points. */
   public ClearPoints(): void {
     const [result] = this.native.ClearPoints()
-    checkSdkReturn(result, 'BlendSpace1D:ClearPoints .emmylua/BlendSpace.d.lua:50 #1', {
+    SdkReturn.check(result, 'BlendSpace1D:ClearPoints .emmylua/BlendSpace.d.lua:50 #1', {
       kind: 'nil',
     })
   }
 }
-/** 以 BlendSpace1DInstance 访问 BlendSpace1D 的属性和实例方法。 */
-export type BlendSpace1D = BlendSpace1DInstance
 
 /**
  * Blend space2D，继承自 BlendSpaceBase。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BlendSpace2DInstance {
+export class BlendSpace2D {
   /** @internal */
   public readonly native: Raw.BlendSpace2D
   private constructor(value: Raw.BlendSpace2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.BlendSpace2D): BlendSpace2DInstance {
-    return new BlendSpace2DInstance(value)
+  public static wrap(value: Raw.BlendSpace2D): BlendSpace2D {
+    return new BlendSpace2D(value)
   }
   /** The BlendSpace2D parameter name X. */
   public get parameterNameX(): string {
@@ -9101,7 +9131,7 @@ export class BlendSpace2DInstance {
   }
   /** Return BlendSpace2D parameter name X. */
   public GetParameterNameX(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetParameterNameX(),
       'BlendSpace2D:GetParameterNameX .emmylua/BlendSpace.d.lua:59 #1',
       { kind: 'string' },
@@ -9109,7 +9139,7 @@ export class BlendSpace2DInstance {
   }
   /** Return BlendSpace2D parameter name Y. */
   public GetParameterNameY(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetParameterNameY(),
       'BlendSpace2D:GetParameterNameY .emmylua/BlendSpace.d.lua:62 #1',
       { kind: 'string' },
@@ -9118,40 +9148,40 @@ export class BlendSpace2DInstance {
   /** Add BlendSpace2D point. */
   public AddPoint(x: number, y: number, animation: string, ...options: [speed?: number]): void {
     const [result] = this.native.AddPoint(x, y, animation, ...options)
-    checkSdkReturn(result, 'BlendSpace2D:AddPoint .emmylua/BlendSpace.d.lua:69 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'BlendSpace2D:AddPoint .emmylua/BlendSpace.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   /** Clear BlendSpace2D points. */
   public ClearPoints(): void {
     const [result] = this.native.ClearPoints()
-    checkSdkReturn(result, 'BlendSpace2D:ClearPoints .emmylua/BlendSpace.d.lua:72 #1', {
+    SdkReturn.check(result, 'BlendSpace2D:ClearPoints .emmylua/BlendSpace.d.lua:72 #1', {
       kind: 'nil',
     })
   }
   /** Build BlendSpace2D triangulation. */
   public BuildTriangulation(): void {
     const [result] = this.native.BuildTriangulation()
-    checkSdkReturn(result, 'BlendSpace2D:BuildTriangulation .emmylua/BlendSpace.d.lua:75 #1', {
+    SdkReturn.check(result, 'BlendSpace2D:BuildTriangulation .emmylua/BlendSpace.d.lua:75 #1', {
       kind: 'nil',
     })
   }
 }
-/** 以 BlendSpace2DInstance 访问 BlendSpace2D 的属性和实例方法。 */
-export type BlendSpace2D = BlendSpace2DInstance
 
 /**
  * Audio buffer，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioBufferInstance {
+export class AudioBuffer {
   /** @internal */
   public readonly native: Raw.AudioBuffer
   private constructor(value: Raw.AudioBuffer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioBuffer): AudioBufferInstance {
-    return new AudioBufferInstance(value)
+  public static wrap(value: Raw.AudioBuffer): AudioBuffer {
+    return new AudioBuffer(value)
   }
   /** Sample rate in Hz. */
   public get sampleRate(): number {
@@ -9171,8 +9201,8 @@ export class AudioBufferInstance {
   }
   /** Return one channel (0 left, 1 right) of an uncompressed Sound (8 or 16 bits) as a new buffer. */
   public FromSound(sound: Sound, ...options: [channel?: number]): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.FromSound(sound.native, ...options),
         'AudioBuffer:FromSound .emmylua/AudioBuffer.d.lua:44 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9181,7 +9211,7 @@ export class AudioBufferInstance {
   }
   /** Return the sample rate in Hz. */
   public GetSampleRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSampleRate(),
       'AudioBuffer:GetSampleRate .emmylua/AudioBuffer.d.lua:48 #1',
       { kind: 'integer' },
@@ -9189,7 +9219,7 @@ export class AudioBufferInstance {
   }
   /** Return the number of frames (0 after Release()). */
   public GetFrames(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFrames(),
       'AudioBuffer:GetFrames .emmylua/AudioBuffer.d.lua:52 #1',
       { kind: 'integer' },
@@ -9197,7 +9227,7 @@ export class AudioBufferInstance {
   }
   /** Return the duration in seconds. */
   public GetDuration(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDuration(),
       'AudioBuffer:GetDuration .emmylua/AudioBuffer.d.lua:56 #1',
       { kind: 'number' },
@@ -9205,7 +9235,7 @@ export class AudioBufferInstance {
   }
   /** Return whether Release() freed the samples. */
   public IsReleased(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsReleased(),
       'AudioBuffer:IsReleased .emmylua/AudioBuffer.d.lua:60 #1',
       { kind: 'boolean' },
@@ -9213,7 +9243,7 @@ export class AudioBufferInstance {
   }
   /** Return the largest absolute sample. */
   public GetPeak(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPeak(),
       'AudioBuffer:GetPeak .emmylua/AudioBuffer.d.lua:64 #1',
       { kind: 'number' },
@@ -9221,8 +9251,8 @@ export class AudioBufferInstance {
   }
   /** Return a deep copy. */
   public Clone(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Clone(), 'AudioBuffer:Clone .emmylua/AudioBuffer.d.lua:68 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Clone(), 'AudioBuffer:Clone .emmylua/AudioBuffer.d.lua:68 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9230,8 +9260,8 @@ export class AudioBufferInstance {
   }
   /** Change the number of frames (at least 1, at most 120 seconds); new frames are silent. */
   public Resize(frames: number): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Resize(frames),
         'AudioBuffer:Resize .emmylua/AudioBuffer.d.lua:73 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9240,7 +9270,7 @@ export class AudioBufferInstance {
   }
   /** Return the sample at a frame index (0 to frames - 1). */
   public GetSample(frame: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSample(frame),
       'AudioBuffer:GetSample .emmylua/AudioBuffer.d.lua:78 #1',
       { kind: 'number' },
@@ -9249,30 +9279,34 @@ export class AudioBufferInstance {
   /** Set the sample at a frame index (0 to frames - 1). */
   public SetSample(frame: number, value: number): void {
     const [result] = this.native.SetSample(frame, value)
-    checkSdkReturn(result, 'AudioBuffer:SetSample .emmylua/AudioBuffer.d.lua:84 #1', {
+    SdkReturn.check(result, 'AudioBuffer:SetSample .emmylua/AudioBuffer.d.lua:84 #1', {
       kind: 'nil',
     })
   }
   /** Free the samples now instead of waiting for the garbage collector; other operations raise errors afterwards. */
   public Release(): void {
     const [result] = this.native.Release()
-    checkSdkReturn(result, 'AudioBuffer:Release .emmylua/AudioBuffer.d.lua:88 #1', {
+    SdkReturn.check(result, 'AudioBuffer:Release .emmylua/AudioBuffer.d.lua:88 #1', {
       kind: 'nil',
     })
   }
   /** Set every sample to a value. */
   public Fill(value: number): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Fill(value), 'AudioBuffer:Fill .emmylua/AudioBuffer.d.lua:93 #1', {
-        kind: 'AudioBuffer',
-        classes: ['AudioBuffer'],
-      }),
+    return AudioBuffer.wrap(
+      SdkReturn.check(
+        this.native.Fill(value),
+        'AudioBuffer:Fill .emmylua/AudioBuffer.d.lua:93 #1',
+        {
+          kind: 'AudioBuffer',
+          classes: ['AudioBuffer'],
+        },
+      ),
     )
   }
   /** Set every sample to its time in seconds. */
   public Time(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Time(), 'AudioBuffer:Time .emmylua/AudioBuffer.d.lua:97 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Time(), 'AudioBuffer:Time .emmylua/AudioBuffer.d.lua:97 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9280,8 +9314,8 @@ export class AudioBufferInstance {
   }
   /** Set every sample to its position in the buffer, frame / frames (0 to just below 1). */
   public Position(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Position(),
         'AudioBuffer:Position .emmylua/AudioBuffer.d.lua:101 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9296,8 +9330,8 @@ export class AudioBufferInstance {
     source: AudioBuffer,
     ...options: [atSeconds?: number, gain?: number, wrap?: boolean]
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Mix(source.native, ...options),
         'AudioBuffer:Mix .emmylua/AudioBuffer.d.lua:120 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9306,8 +9340,8 @@ export class AudioBufferInstance {
   }
   /** Replace every sample by its sine. */
   public Sin(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Sin(), 'AudioBuffer:Sin .emmylua/AudioBuffer.d.lua:124 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Sin(), 'AudioBuffer:Sin .emmylua/AudioBuffer.d.lua:124 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9315,8 +9349,8 @@ export class AudioBufferInstance {
   }
   /** Replace every sample by its exponential. */
   public Exp(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Exp(), 'AudioBuffer:Exp .emmylua/AudioBuffer.d.lua:128 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Exp(), 'AudioBuffer:Exp .emmylua/AudioBuffer.d.lua:128 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9324,8 +9358,8 @@ export class AudioBufferInstance {
   }
   /** Raise every sample to a power. */
   public Pow(exponent: number): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Pow(exponent),
         'AudioBuffer:Pow .emmylua/AudioBuffer.d.lua:133 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9334,8 +9368,8 @@ export class AudioBufferInstance {
   }
   /** Replace every sample by its absolute value. */
   public Abs(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Abs(), 'AudioBuffer:Abs .emmylua/AudioBuffer.d.lua:137 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Abs(), 'AudioBuffer:Abs .emmylua/AudioBuffer.d.lua:137 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9343,8 +9377,8 @@ export class AudioBufferInstance {
   }
   /** Replace every sample by its hyperbolic tangent. */
   public Tanh(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Tanh(), 'AudioBuffer:Tanh .emmylua/AudioBuffer.d.lua:141 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Tanh(), 'AudioBuffer:Tanh .emmylua/AudioBuffer.d.lua:141 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9352,8 +9386,8 @@ export class AudioBufferInstance {
   }
   /** Replace every sample by its fractional part, x - floor(x): wraps phases and times into periods. */
   public Fract(): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(this.native.Fract(), 'AudioBuffer:Fract .emmylua/AudioBuffer.d.lua:145 #1', {
+    return AudioBuffer.wrap(
+      SdkReturn.check(this.native.Fract(), 'AudioBuffer:Fract .emmylua/AudioBuffer.d.lua:145 #1', {
         kind: 'AudioBuffer',
         classes: ['AudioBuffer'],
       }),
@@ -9361,8 +9395,8 @@ export class AudioBufferInstance {
   }
   /** Clamp every sample to [min, max]. */
   public Clamp(min: number, max: number): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Clamp(min, max),
         'AudioBuffer:Clamp .emmylua/AudioBuffer.d.lua:151 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9379,8 +9413,8 @@ export class AudioBufferInstance {
     min: number,
     max: number,
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.AddSteps(random.native, interval, min, max),
         'AudioBuffer:AddSteps .emmylua/AudioBuffer.d.lua:175 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9389,8 +9423,8 @@ export class AudioBufferInstance {
   }
   /** Multiply by e^(-t / tau), and by 1 - e^(-t / attack) when attack is above 0. */
   public Decay(tau: number, ...options: [attack?: number]): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Decay(tau, ...options),
         'AudioBuffer:Decay .emmylua/AudioBuffer.d.lua:230 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9399,8 +9433,8 @@ export class AudioBufferInstance {
   }
   /** Fade in linearly over inSeconds and out quadratically over outSeconds, each limited to half the buffer. */
   public Fade(inSeconds: number, outSeconds: number): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Fade(inSeconds, outSeconds),
         'AudioBuffer:Fade .emmylua/AudioBuffer.d.lua:236 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9409,8 +9443,8 @@ export class AudioBufferInstance {
   }
   /** Replace x by tanh(x * drive) / tanh(drive). */
   public SoftClip(drive: number): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.SoftClip(drive),
         'AudioBuffer:SoftClip .emmylua/AudioBuffer.d.lua:241 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9419,8 +9453,8 @@ export class AudioBufferInstance {
   }
   /** Scale so the largest absolute sample becomes peak; a silent buffer stays silent. */
   public Normalize(...options: [peak?: number]): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Normalize(...options),
         'AudioBuffer:Normalize .emmylua/AudioBuffer.d.lua:246 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9432,8 +9466,8 @@ export class AudioBufferInstance {
    * linear when equalPower is false) and the buffer is cut to that length.
    */
   public LoopCrossfade(seconds: number, ...options: [equalPower?: boolean]): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.LoopCrossfade(seconds, ...options),
         'AudioBuffer:LoopCrossfade .emmylua/AudioBuffer.d.lua:253 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9441,14 +9475,14 @@ export class AudioBufferInstance {
     )
   }
   /** 用 sampleRate、seconds 创建 AudioBuffer。 */
-  public static new(sampleRate: number, seconds: number): AudioBuffer
+  public static construct(sampleRate: number, seconds: number): AudioBuffer
   /** 创建使用默认参数的 AudioBuffer。 */
-  public static new(): AudioBuffer
-  public static new(...args: [sampleRate: number, seconds: number] | []): AudioBuffer {
+  public static construct(): AudioBuffer
+  public static construct(...args: [sampleRate: number, seconds: number] | []): AudioBuffer {
     switch (args.length) {
       case 0: {
-        return AudioBufferInstance.wrap(
-          checkSdkReturn(
+        return AudioBuffer.wrap(
+          SdkReturn.check(
             Raw.AudioBuffer.new(),
             'AudioBuffer.new .emmylua/AudioBuffer.d.lua:38 #1',
             { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9457,8 +9491,8 @@ export class AudioBufferInstance {
       }
       case 2: {
         const [v0, v1] = args
-        return AudioBufferInstance.wrap(
-          checkSdkReturn(
+        return AudioBuffer.wrap(
+          SdkReturn.check(
             Raw.AudioBuffer.new(v0, v1),
             'AudioBuffer.new .emmylua/AudioBuffer.d.lua:36 #1',
             { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9487,8 +9521,8 @@ export class AudioBufferInstance {
   ): Sound {
     switch (options.length) {
       case 0: {
-        return SoundInstance.wrap(
-          checkSdkReturn(
+        return Sound.wrap(
+          SdkReturn.check(
             this.native.ToSound(),
             'AudioBuffer:ToSound .emmylua/AudioBuffer.d.lua:260 #1',
             { kind: 'Sound', classes: ['Sound'] },
@@ -9497,8 +9531,8 @@ export class AudioBufferInstance {
       }
       case 1: {
         const [right] = options
-        return SoundInstance.wrap(
-          checkSdkReturn(
+        return Sound.wrap(
+          SdkReturn.check(
             this.native.ToSound(right.native),
             'AudioBuffer:ToSound .emmylua/AudioBuffer.d.lua:260 #1',
             { kind: 'Sound', classes: ['Sound'] },
@@ -9507,8 +9541,8 @@ export class AudioBufferInstance {
       }
       case 2: {
         const [right, looped] = options
-        return SoundInstance.wrap(
-          checkSdkReturn(
+        return Sound.wrap(
+          SdkReturn.check(
             this.native.ToSound(right.native, looped),
             'AudioBuffer:ToSound .emmylua/AudioBuffer.d.lua:260 #1',
             { kind: 'Sound', classes: ['Sound'] },
@@ -9522,8 +9556,8 @@ export class AudioBufferInstance {
   /** Add a constant or a buffer. */
   public Add(...args: [value: AudioBuffer]): AudioBuffer
   public Add(value: number | AudioBuffer): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Add(typeof value === 'number' ? value : value.native),
         'AudioBuffer:Add .emmylua/AudioBuffer.d.lua:106 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9536,8 +9570,8 @@ export class AudioBufferInstance {
   /** Multiply by a constant or a buffer. */
   public Multiply(...args: [value: AudioBuffer]): AudioBuffer
   public Multiply(value: number | AudioBuffer): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Multiply(typeof value === 'number' ? value : value.native),
         'AudioBuffer:Multiply .emmylua/AudioBuffer.d.lua:111 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9555,8 +9589,8 @@ export class AudioBufferInstance {
     offset?: number,
     gain?: AudioLevel,
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.AddSin(phase.native, multiplier, offset, gain?.native),
         'AudioBuffer:AddSin .emmylua/AudioBuffer.d.lua:160 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9565,9 +9599,9 @@ export class AudioBufferInstance {
   }
 
   /** Add white noise in [-gain, gain). */
-  public AddNoise(random: ApiMath.RandomGeneratorInstance, gain?: AudioLevel): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+  public AddNoise(random: ApiMath.RandomGenerator, gain?: AudioLevel): AudioBuffer {
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.AddNoise(random.native, gain?.native),
         'AudioBuffer:AddNoise .emmylua/AudioBuffer.d.lua:166 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9585,8 +9619,8 @@ export class AudioBufferInstance {
     phase?: number,
     gain?: AudioLevel,
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.AddOscillator(wave, frequency.native, phase, gain?.native),
         'AudioBuffer:AddOscillator .emmylua/AudioBuffer.d.lua:184 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9601,11 +9635,11 @@ export class AudioBufferInstance {
    */
   public AddModes(
     modes: ReadonlyArray<ReadonlyArray<number>>,
-    random?: ApiMath.RandomGeneratorInstance,
+    random?: ApiMath.RandomGenerator,
     attack?: number,
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.AddModes(modes, random?.native, attack),
         'AudioBuffer:AddModes .emmylua/AudioBuffer.d.lua:193 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9622,12 +9656,12 @@ export class AudioBufferInstance {
    * continues grains past the end from the beginning, for loops. For debris, sparks, droplets and rain.
    */
   public AddGrains(
-    random: ApiMath.RandomGeneratorInstance,
+    random: ApiMath.RandomGenerator,
     count: number,
     options?: GrainOptions,
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.AddGrains(random.native, count, options?.native),
         'AudioBuffer:AddGrains .emmylua/AudioBuffer.d.lua:205 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9647,8 +9681,8 @@ export class AudioBufferInstance {
     q?: AudioLevel,
     options?: FilterOptions,
   ): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.Biquad(kind, frequency.native, q?.native, options?.native),
         'AudioBuffer:Biquad .emmylua/AudioBuffer.d.lua:216 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
@@ -9662,41 +9696,39 @@ export class AudioBufferInstance {
    * frames (default 32).
    */
   public OnePole(frequency: AudioLevel, options?: PoleOptions): AudioBuffer {
-    return AudioBufferInstance.wrap(
-      checkSdkReturn(
+    return AudioBuffer.wrap(
+      SdkReturn.check(
         this.native.OnePole(frequency.native, options?.native),
         'AudioBuffer:OnePole .emmylua/AudioBuffer.d.lua:224 #1',
         { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
       ),
     )
   }
-}
-/** 以 AudioBufferInstance 访问 AudioBuffer 的属性和实例方法。 */
-export type AudioBuffer = AudioBufferInstance
 
-/** 用 sampleRate、seconds 创建 AudioBuffer。 */
-export function AudioBuffer(sampleRate: number, seconds: number): AudioBuffer
-/** 创建使用默认参数的 AudioBuffer。 */
-export function AudioBuffer(): AudioBuffer
-export function AudioBuffer(...values: [sampleRate: number, seconds: number] | []): AudioBuffer {
-  switch (values.length) {
-    case 0: {
-      return AudioBufferInstance.wrap(
-        checkSdkReturn(Raw.AudioBuffer(), 'AudioBuffer .emmylua/AudioBuffer.d.lua:29 #1', {
-          kind: 'AudioBuffer',
-          classes: ['AudioBuffer'],
-        }),
-      )
-    }
-    case 2: {
-      const [arg0, arg1] = values
-      return AudioBufferInstance.wrap(
-        checkSdkReturn(
-          Raw.AudioBuffer(arg0, arg1),
-          'AudioBuffer .emmylua/AudioBuffer.d.lua:28 #1',
-          { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
-        ),
-      )
+  /** 用 sampleRate、seconds 创建 AudioBuffer。 */
+  public static create(sampleRate: number, seconds: number): AudioBuffer
+  /** 创建使用默认参数的 AudioBuffer。 */
+  public static create(): AudioBuffer
+  public static create(...values: [sampleRate: number, seconds: number] | []): AudioBuffer {
+    switch (values.length) {
+      case 0: {
+        return AudioBuffer.wrap(
+          SdkReturn.check(Raw.AudioBuffer(), 'AudioBuffer .emmylua/AudioBuffer.d.lua:29 #1', {
+            kind: 'AudioBuffer',
+            classes: ['AudioBuffer'],
+          }),
+        )
+      }
+      case 2: {
+        const [arg0, arg1] = values
+        return AudioBuffer.wrap(
+          SdkReturn.check(
+            Raw.AudioBuffer(arg0, arg1),
+            'AudioBuffer .emmylua/AudioBuffer.d.lua:28 #1',
+            { kind: 'AudioBuffer', classes: ['AudioBuffer'] },
+          ),
+        )
+      }
     }
   }
 }
@@ -9706,15 +9738,15 @@ export function AudioBuffer(...values: [sampleRate: number, seconds: number] | [
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioGainEffectInstance {
+export class AudioGainEffect {
   /** @internal */
   public readonly native: Raw.AudioGainEffect
   private constructor(value: Raw.AudioGainEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioGainEffect): AudioGainEffectInstance {
-    return new AudioGainEffectInstance(value)
+  public static wrap(value: Raw.AudioGainEffect): AudioGainEffect {
+    return new AudioGainEffect(value)
   }
   /** Gain, 0 or more. */
   public get gain(): number {
@@ -9727,55 +9759,54 @@ export class AudioGainEffectInstance {
   /** Set the gain (0 or more; other values are ignored). */
   public SetGain(gain: number): void {
     const [result] = this.native.SetGain(gain)
-    checkSdkReturn(result, 'AudioGainEffect:SetGain .emmylua/AudioEffect.d.lua:38 #1', {
+    SdkReturn.check(result, 'AudioGainEffect:SetGain .emmylua/AudioEffect.d.lua:38 #1', {
       kind: 'nil',
     })
   }
   /** Return the gain. */
   public GetGain(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetGain(),
       'AudioGainEffect:GetGain .emmylua/AudioEffect.d.lua:42 #1',
       { kind: 'number' },
     )
   }
   /** 用 gain 创建 AudioGainEffect。 */
-  public static new(...options: [gain?: number]): AudioGainEffect {
+  public static construct(...options: [gain?: number]): AudioGainEffect {
     if (options.length === 0)
-      return AudioGainEffectInstance.wrap(
-        checkSdkReturn(
+      return AudioGainEffect.wrap(
+        SdkReturn.check(
           Raw.AudioGainEffect.new(),
           'AudioGainEffect.new .emmylua/AudioEffect.d.lua:33 #1',
           { kind: 'AudioGainEffect', classes: ['AudioGainEffect'] },
         ),
       )
-    return AudioGainEffectInstance.wrap(
-      checkSdkReturn(
+    return AudioGainEffect.wrap(
+      SdkReturn.check(
         Raw.AudioGainEffect.new(...options),
         'AudioGainEffect.new .emmylua/AudioEffect.d.lua:31 #1',
         { kind: 'AudioGainEffect', classes: ['AudioGainEffect'] },
       ),
     )
   }
-}
-/** 以 AudioGainEffectInstance 访问 AudioGainEffect 的属性和实例方法。 */
-export type AudioGainEffect = AudioGainEffectInstance
-/** 用 gain 创建 AudioGainEffect。 */
-export function AudioGainEffect(...options: [gain?: number]): AudioGainEffect {
-  if (options.length === 0)
-    return AudioGainEffectInstance.wrap(
-      checkSdkReturn(Raw.AudioGainEffect(), 'AudioGainEffect .emmylua/AudioEffect.d.lua:27 #1', {
-        kind: 'AudioGainEffect',
-        classes: ['AudioGainEffect'],
-      }),
+
+  /** 用 gain 创建 AudioGainEffect。 */
+  public static create(...options: [gain?: number]): AudioGainEffect {
+    if (options.length === 0)
+      return AudioGainEffect.wrap(
+        SdkReturn.check(Raw.AudioGainEffect(), 'AudioGainEffect .emmylua/AudioEffect.d.lua:27 #1', {
+          kind: 'AudioGainEffect',
+          classes: ['AudioGainEffect'],
+        }),
+      )
+    return AudioGainEffect.wrap(
+      SdkReturn.check(
+        Raw.AudioGainEffect(...options),
+        'AudioGainEffect .emmylua/AudioEffect.d.lua:26 #1',
+        { kind: 'AudioGainEffect', classes: ['AudioGainEffect'] },
+      ),
     )
-  return AudioGainEffectInstance.wrap(
-    checkSdkReturn(
-      Raw.AudioGainEffect(...options),
-      'AudioGainEffect .emmylua/AudioEffect.d.lua:26 #1',
-      { kind: 'AudioGainEffect', classes: ['AudioGainEffect'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -9783,15 +9814,15 @@ export function AudioGainEffect(...options: [gain?: number]): AudioGainEffect {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioBiquadEffectInstance {
+export class AudioBiquadEffect {
   /** @internal */
   public readonly native: Raw.AudioBiquadEffect
   private constructor(value: Raw.AudioBiquadEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioBiquadEffect): AudioBiquadEffectInstance {
-    return new AudioBiquadEffectInstance(value)
+  public static wrap(value: Raw.AudioBiquadEffect): AudioBiquadEffect {
+    return new AudioBiquadEffect(value)
   }
   /** Response: BIQUAD_LOWPASS, BIQUAD_HIGHPASS or BIQUAD_BANDPASS. */
   public get type(): number {
@@ -9820,13 +9851,13 @@ export class AudioBiquadEffectInstance {
   /** Set the response. */
   public SetType(typeValue: number): void {
     const [result] = this.native.SetType(typeValue)
-    checkSdkReturn(result, 'AudioBiquadEffect:SetType .emmylua/AudioEffect.d.lua:58 #1', {
+    SdkReturn.check(result, 'AudioBiquadEffect:SetType .emmylua/AudioEffect.d.lua:58 #1', {
       kind: 'nil',
     })
   }
   /** Return the response. */
   public GetType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetType(),
       'AudioBiquadEffect:GetType .emmylua/AudioEffect.d.lua:62 #1',
       { kind: 'integer' },
@@ -9835,13 +9866,13 @@ export class AudioBiquadEffectInstance {
   /** Set the cutoff or centre frequency in Hz (above 0; other values are ignored). */
   public SetFrequency(frequency: number): void {
     const [result] = this.native.SetFrequency(frequency)
-    checkSdkReturn(result, 'AudioBiquadEffect:SetFrequency .emmylua/AudioEffect.d.lua:67 #1', {
+    SdkReturn.check(result, 'AudioBiquadEffect:SetFrequency .emmylua/AudioEffect.d.lua:67 #1', {
       kind: 'nil',
     })
   }
   /** Return the cutoff or centre frequency in Hz. */
   public GetFrequency(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFrequency(),
       'AudioBiquadEffect:GetFrequency .emmylua/AudioEffect.d.lua:71 #1',
       { kind: 'number' },
@@ -9850,39 +9881,42 @@ export class AudioBiquadEffectInstance {
   /** Set the linear q (above 0; other values are ignored). For WebAudio's lowpass or highpass Q in dB, pass 10^(Q / 20). */
   public SetQ(q: number): void {
     const [result] = this.native.SetQ(q)
-    checkSdkReturn(result, 'AudioBiquadEffect:SetQ .emmylua/AudioEffect.d.lua:76 #1', {
+    SdkReturn.check(result, 'AudioBiquadEffect:SetQ .emmylua/AudioEffect.d.lua:76 #1', {
       kind: 'nil',
     })
   }
   /** Return the linear q. */
   public GetQ(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetQ(),
       'AudioBiquadEffect:GetQ .emmylua/AudioEffect.d.lua:80 #1',
       { kind: 'number' },
     )
   }
   /** 创建使用默认参数的 AudioBiquadEffect。 */
-  public static new(): AudioBiquadEffect {
-    return AudioBiquadEffectInstance.wrap(
-      checkSdkReturn(
+  public static construct(): AudioBiquadEffect {
+    return AudioBiquadEffect.wrap(
+      SdkReturn.check(
         Raw.AudioBiquadEffect.new(),
         'AudioBiquadEffect.new .emmylua/AudioEffect.d.lua:53 #1',
         { kind: 'AudioBiquadEffect', classes: ['AudioBiquadEffect'] },
       ),
     )
   }
-}
-/** 以 AudioBiquadEffectInstance 访问 AudioBiquadEffect 的属性和实例方法。 */
-export type AudioBiquadEffect = AudioBiquadEffectInstance
-/** 创建使用默认参数的 AudioBiquadEffect。 */
-export function AudioBiquadEffect(): AudioBiquadEffect {
-  return AudioBiquadEffectInstance.wrap(
-    checkSdkReturn(Raw.AudioBiquadEffect(), 'AudioBiquadEffect .emmylua/AudioEffect.d.lua:47 #1', {
-      kind: 'AudioBiquadEffect',
-      classes: ['AudioBiquadEffect'],
-    }),
-  )
+
+  /** 创建使用默认参数的 AudioBiquadEffect。 */
+  public static create(): AudioBiquadEffect {
+    return AudioBiquadEffect.wrap(
+      SdkReturn.check(
+        Raw.AudioBiquadEffect(),
+        'AudioBiquadEffect .emmylua/AudioEffect.d.lua:47 #1',
+        {
+          kind: 'AudioBiquadEffect',
+          classes: ['AudioBiquadEffect'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -9890,15 +9924,15 @@ export function AudioBiquadEffect(): AudioBiquadEffect {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioCompressorEffectInstance {
+export class AudioCompressorEffect {
   /** @internal */
   public readonly native: Raw.AudioCompressorEffect
   private constructor(value: Raw.AudioCompressorEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioCompressorEffect): AudioCompressorEffectInstance {
-    return new AudioCompressorEffectInstance(value)
+  public static wrap(value: Raw.AudioCompressorEffect): AudioCompressorEffect {
+    return new AudioCompressorEffect(value)
   }
   /** Threshold in dB, -100 to 0. */
   public get threshold(): number {
@@ -9943,13 +9977,13 @@ export class AudioCompressorEffectInstance {
   /** Set the threshold in dB, -100 to 0. */
   public SetThreshold(db: number): void {
     const [result] = this.native.SetThreshold(db)
-    checkSdkReturn(result, 'AudioCompressorEffect:SetThreshold .emmylua/AudioEffect.d.lua:98 #1', {
+    SdkReturn.check(result, 'AudioCompressorEffect:SetThreshold .emmylua/AudioEffect.d.lua:98 #1', {
       kind: 'nil',
     })
   }
   /** Return the threshold in dB. */
   public GetThreshold(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetThreshold(),
       'AudioCompressorEffect:GetThreshold .emmylua/AudioEffect.d.lua:102 #1',
       { kind: 'number' },
@@ -9958,13 +9992,13 @@ export class AudioCompressorEffectInstance {
   /** Set the knee width in dB, 0 to 40. */
   public SetKnee(db: number): void {
     const [result] = this.native.SetKnee(db)
-    checkSdkReturn(result, 'AudioCompressorEffect:SetKnee .emmylua/AudioEffect.d.lua:107 #1', {
+    SdkReturn.check(result, 'AudioCompressorEffect:SetKnee .emmylua/AudioEffect.d.lua:107 #1', {
       kind: 'nil',
     })
   }
   /** Return the knee width in dB. */
   public GetKnee(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetKnee(),
       'AudioCompressorEffect:GetKnee .emmylua/AudioEffect.d.lua:111 #1',
       { kind: 'number' },
@@ -9973,13 +10007,13 @@ export class AudioCompressorEffectInstance {
   /** Set the ratio, 1 to 20. */
   public SetRatio(ratio: number): void {
     const [result] = this.native.SetRatio(ratio)
-    checkSdkReturn(result, 'AudioCompressorEffect:SetRatio .emmylua/AudioEffect.d.lua:116 #1', {
+    SdkReturn.check(result, 'AudioCompressorEffect:SetRatio .emmylua/AudioEffect.d.lua:116 #1', {
       kind: 'nil',
     })
   }
   /** Return the ratio. */
   public GetRatio(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRatio(),
       'AudioCompressorEffect:GetRatio .emmylua/AudioEffect.d.lua:120 #1',
       { kind: 'number' },
@@ -9988,13 +10022,13 @@ export class AudioCompressorEffectInstance {
   /** Set the attack time in seconds, 0 to 1. */
   public SetAttack(seconds: number): void {
     const [result] = this.native.SetAttack(seconds)
-    checkSdkReturn(result, 'AudioCompressorEffect:SetAttack .emmylua/AudioEffect.d.lua:125 #1', {
+    SdkReturn.check(result, 'AudioCompressorEffect:SetAttack .emmylua/AudioEffect.d.lua:125 #1', {
       kind: 'nil',
     })
   }
   /** Return the attack time in seconds. */
   public GetAttack(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttack(),
       'AudioCompressorEffect:GetAttack .emmylua/AudioEffect.d.lua:129 #1',
       { kind: 'number' },
@@ -10003,40 +10037,39 @@ export class AudioCompressorEffectInstance {
   /** Set the release time in seconds, 0 to 1. */
   public SetRelease(seconds: number): void {
     const [result] = this.native.SetRelease(seconds)
-    checkSdkReturn(result, 'AudioCompressorEffect:SetRelease .emmylua/AudioEffect.d.lua:134 #1', {
+    SdkReturn.check(result, 'AudioCompressorEffect:SetRelease .emmylua/AudioEffect.d.lua:134 #1', {
       kind: 'nil',
     })
   }
   /** Return the release time in seconds. */
   public GetRelease(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRelease(),
       'AudioCompressorEffect:GetRelease .emmylua/AudioEffect.d.lua:138 #1',
       { kind: 'number' },
     )
   }
   /** 创建使用默认参数的 AudioCompressorEffect。 */
-  public static new(): AudioCompressorEffect {
-    return AudioCompressorEffectInstance.wrap(
-      checkSdkReturn(
+  public static construct(): AudioCompressorEffect {
+    return AudioCompressorEffect.wrap(
+      SdkReturn.check(
         Raw.AudioCompressorEffect.new(),
         'AudioCompressorEffect.new .emmylua/AudioEffect.d.lua:93 #1',
         { kind: 'AudioCompressorEffect', classes: ['AudioCompressorEffect'] },
       ),
     )
   }
-}
-/** 以 AudioCompressorEffectInstance 访问 AudioCompressorEffect 的属性和实例方法。 */
-export type AudioCompressorEffect = AudioCompressorEffectInstance
-/** 创建使用默认参数的 AudioCompressorEffect。 */
-export function AudioCompressorEffect(): AudioCompressorEffect {
-  return AudioCompressorEffectInstance.wrap(
-    checkSdkReturn(
-      Raw.AudioCompressorEffect(),
-      'AudioCompressorEffect .emmylua/AudioEffect.d.lua:85 #1',
-      { kind: 'AudioCompressorEffect', classes: ['AudioCompressorEffect'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 AudioCompressorEffect。 */
+  public static create(): AudioCompressorEffect {
+    return AudioCompressorEffect.wrap(
+      SdkReturn.check(
+        Raw.AudioCompressorEffect(),
+        'AudioCompressorEffect .emmylua/AudioEffect.d.lua:85 #1',
+        { kind: 'AudioCompressorEffect', classes: ['AudioCompressorEffect'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -10044,15 +10077,15 @@ export function AudioCompressorEffect(): AudioCompressorEffect {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioSoftClipEffectInstance {
+export class AudioSoftClipEffect {
   /** @internal */
   public readonly native: Raw.AudioSoftClipEffect
   private constructor(value: Raw.AudioSoftClipEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioSoftClipEffect): AudioSoftClipEffectInstance {
-    return new AudioSoftClipEffectInstance(value)
+  public static wrap(value: Raw.AudioSoftClipEffect): AudioSoftClipEffect {
+    return new AudioSoftClipEffect(value)
   }
   /** Threshold in [0, 1). */
   public get threshold(): number {
@@ -10065,56 +10098,55 @@ export class AudioSoftClipEffectInstance {
   /** Set the threshold in [0, 1) (other values are ignored). */
   public SetThreshold(threshold: number): void {
     const [result] = this.native.SetThreshold(threshold)
-    checkSdkReturn(result, 'AudioSoftClipEffect:SetThreshold .emmylua/AudioEffect.d.lua:155 #1', {
+    SdkReturn.check(result, 'AudioSoftClipEffect:SetThreshold .emmylua/AudioEffect.d.lua:155 #1', {
       kind: 'nil',
     })
   }
   /** Return the threshold. */
   public GetThreshold(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetThreshold(),
       'AudioSoftClipEffect:GetThreshold .emmylua/AudioEffect.d.lua:159 #1',
       { kind: 'number' },
     )
   }
   /** 用 threshold 创建 AudioSoftClipEffect。 */
-  public static new(...options: [threshold?: number]): AudioSoftClipEffect {
+  public static construct(...options: [threshold?: number]): AudioSoftClipEffect {
     if (options.length === 0)
-      return AudioSoftClipEffectInstance.wrap(
-        checkSdkReturn(
+      return AudioSoftClipEffect.wrap(
+        SdkReturn.check(
           Raw.AudioSoftClipEffect.new(),
           'AudioSoftClipEffect.new .emmylua/AudioEffect.d.lua:150 #1',
           { kind: 'AudioSoftClipEffect', classes: ['AudioSoftClipEffect'] },
         ),
       )
-    return AudioSoftClipEffectInstance.wrap(
-      checkSdkReturn(
+    return AudioSoftClipEffect.wrap(
+      SdkReturn.check(
         Raw.AudioSoftClipEffect.new(...options),
         'AudioSoftClipEffect.new .emmylua/AudioEffect.d.lua:148 #1',
         { kind: 'AudioSoftClipEffect', classes: ['AudioSoftClipEffect'] },
       ),
     )
   }
-}
-/** 以 AudioSoftClipEffectInstance 访问 AudioSoftClipEffect 的属性和实例方法。 */
-export type AudioSoftClipEffect = AudioSoftClipEffectInstance
-/** 用 threshold 创建 AudioSoftClipEffect。 */
-export function AudioSoftClipEffect(...options: [threshold?: number]): AudioSoftClipEffect {
-  if (options.length === 0)
-    return AudioSoftClipEffectInstance.wrap(
-      checkSdkReturn(
-        Raw.AudioSoftClipEffect(),
-        'AudioSoftClipEffect .emmylua/AudioEffect.d.lua:144 #1',
+
+  /** 用 threshold 创建 AudioSoftClipEffect。 */
+  public static create(...options: [threshold?: number]): AudioSoftClipEffect {
+    if (options.length === 0)
+      return AudioSoftClipEffect.wrap(
+        SdkReturn.check(
+          Raw.AudioSoftClipEffect(),
+          'AudioSoftClipEffect .emmylua/AudioEffect.d.lua:144 #1',
+          { kind: 'AudioSoftClipEffect', classes: ['AudioSoftClipEffect'] },
+        ),
+      )
+    return AudioSoftClipEffect.wrap(
+      SdkReturn.check(
+        Raw.AudioSoftClipEffect(...options),
+        'AudioSoftClipEffect .emmylua/AudioEffect.d.lua:143 #1',
         { kind: 'AudioSoftClipEffect', classes: ['AudioSoftClipEffect'] },
       ),
     )
-  return AudioSoftClipEffectInstance.wrap(
-    checkSdkReturn(
-      Raw.AudioSoftClipEffect(...options),
-      'AudioSoftClipEffect .emmylua/AudioEffect.d.lua:143 #1',
-      { kind: 'AudioSoftClipEffect', classes: ['AudioSoftClipEffect'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -10122,15 +10154,15 @@ export function AudioSoftClipEffect(...options: [threshold?: number]): AudioSoft
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class AudioReverbEffectInstance {
+export class AudioReverbEffect {
   /** @internal */
   public readonly native: Raw.AudioReverbEffect
   private constructor(value: Raw.AudioReverbEffect) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.AudioReverbEffect): AudioReverbEffectInstance {
-    return new AudioReverbEffectInstance(value)
+  public static wrap(value: Raw.AudioReverbEffect): AudioReverbEffect {
+    return new AudioReverbEffect(value)
   }
   /** Delay before the late reverb in seconds. */
   public get preDelay(): number {
@@ -10183,13 +10215,13 @@ export class AudioReverbEffectInstance {
   /** Set the delay before the late reverb, 0 to 0.5 seconds. */
   public SetPreDelay(seconds: number): void {
     const [result] = this.native.SetPreDelay(seconds)
-    checkSdkReturn(result, 'AudioReverbEffect:SetPreDelay .emmylua/AudioEffect.d.lua:178 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetPreDelay .emmylua/AudioEffect.d.lua:178 #1', {
       kind: 'nil',
     })
   }
   /** Return the pre-delay in seconds. */
   public GetPreDelay(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPreDelay(),
       'AudioReverbEffect:GetPreDelay .emmylua/AudioEffect.d.lua:182 #1',
       { kind: 'number' },
@@ -10198,13 +10230,13 @@ export class AudioReverbEffectInstance {
   /** Set the decay time (T60, the time to fall by 60 dB) of low frequencies, 0.1 to 30 seconds. */
   public SetDecayTime(seconds: number): void {
     const [result] = this.native.SetDecayTime(seconds)
-    checkSdkReturn(result, 'AudioReverbEffect:SetDecayTime .emmylua/AudioEffect.d.lua:187 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetDecayTime .emmylua/AudioEffect.d.lua:187 #1', {
       kind: 'nil',
     })
   }
   /** Return the decay time in seconds. */
   public GetDecayTime(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDecayTime(),
       'AudioReverbEffect:GetDecayTime .emmylua/AudioEffect.d.lua:191 #1',
       { kind: 'number' },
@@ -10213,13 +10245,13 @@ export class AudioReverbEffectInstance {
   /** Set how much faster high frequencies decay, 0 to 0.95: their decay time is decayTime * (1 - damping). */
   public SetDamping(damping: number): void {
     const [result] = this.native.SetDamping(damping)
-    checkSdkReturn(result, 'AudioReverbEffect:SetDamping .emmylua/AudioEffect.d.lua:196 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetDamping .emmylua/AudioEffect.d.lua:196 #1', {
       kind: 'nil',
     })
   }
   /** Return the damping. */
   public GetDamping(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDamping(),
       'AudioReverbEffect:GetDamping .emmylua/AudioEffect.d.lua:200 #1',
       { kind: 'number' },
@@ -10228,13 +10260,13 @@ export class AudioReverbEffectInstance {
   /** Set the room size, 0.1 to 3: scales the delays (larger rooms have sparser, slower echoes); the decay time stays. */
   public SetRoomSize(size: number): void {
     const [result] = this.native.SetRoomSize(size)
-    checkSdkReturn(result, 'AudioReverbEffect:SetRoomSize .emmylua/AudioEffect.d.lua:205 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetRoomSize .emmylua/AudioEffect.d.lua:205 #1', {
       kind: 'nil',
     })
   }
   /** Return the room size. */
   public GetRoomSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRoomSize(),
       'AudioReverbEffect:GetRoomSize .emmylua/AudioEffect.d.lua:209 #1',
       { kind: 'number' },
@@ -10243,13 +10275,13 @@ export class AudioReverbEffectInstance {
   /** Set the stereo width of the reverb, 0 (mono) to 1. */
   public SetWidth(width: number): void {
     const [result] = this.native.SetWidth(width)
-    checkSdkReturn(result, 'AudioReverbEffect:SetWidth .emmylua/AudioEffect.d.lua:214 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetWidth .emmylua/AudioEffect.d.lua:214 #1', {
       kind: 'nil',
     })
   }
   /** Return the width. */
   public GetWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWidth(),
       'AudioReverbEffect:GetWidth .emmylua/AudioEffect.d.lua:218 #1',
       { kind: 'number' },
@@ -10258,13 +10290,13 @@ export class AudioReverbEffectInstance {
   /** Set the gain of the late reverb (0 or more); the early reflections have their own gains. */
   public SetLateGain(gain: number): void {
     const [result] = this.native.SetLateGain(gain)
-    checkSdkReturn(result, 'AudioReverbEffect:SetLateGain .emmylua/AudioEffect.d.lua:223 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetLateGain .emmylua/AudioEffect.d.lua:223 #1', {
       kind: 'nil',
     })
   }
   /** Return the gain of the late reverb. */
   public GetLateGain(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLateGain(),
       'AudioReverbEffect:GetLateGain .emmylua/AudioEffect.d.lua:227 #1',
       { kind: 'number' },
@@ -10273,14 +10305,18 @@ export class AudioReverbEffectInstance {
   /** Remove the early reflections. */
   public ClearReflections(): void {
     const [result] = this.native.ClearReflections()
-    checkSdkReturn(result, 'AudioReverbEffect:ClearReflections .emmylua/AudioEffect.d.lua:241 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'AudioReverbEffect:ClearReflections .emmylua/AudioEffect.d.lua:241 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** 创建使用默认参数的 AudioReverbEffect。 */
-  public static new(): AudioReverbEffect {
-    return AudioReverbEffectInstance.wrap(
-      checkSdkReturn(
+  public static construct(): AudioReverbEffect {
+    return AudioReverbEffect.wrap(
+      SdkReturn.check(
         Raw.AudioReverbEffect.new(),
         'AudioReverbEffect.new .emmylua/AudioEffect.d.lua:173 #1',
         { kind: 'AudioReverbEffect', classes: ['AudioReverbEffect'] },
@@ -10293,30 +10329,33 @@ export class AudioReverbEffectInstance {
    */
   public SetReflections(reflections: ReadonlyArray<ReadonlyArray<number>>): void {
     const [result] = this.native.SetReflections(reflections)
-    checkSdkReturn(result, 'AudioReverbEffect:SetReflections .emmylua/AudioEffect.d.lua:233 #1', {
+    SdkReturn.check(result, 'AudioReverbEffect:SetReflections .emmylua/AudioEffect.d.lua:233 #1', {
       kind: 'nil',
     })
   }
 
   /** Return the early reflections as { time, gain, pan } lists. */
   public GetReflections(): ReadonlyArray<ReadonlyArray<number>> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetReflections(),
       'AudioReverbEffect:GetReflections .emmylua/AudioEffect.d.lua:237 #1',
       { kind: 'array', element: { kind: 'array', element: { kind: 'number' } } },
     ).map((value) => value)
   }
-}
-/** 以 AudioReverbEffectInstance 访问 AudioReverbEffect 的属性和实例方法。 */
-export type AudioReverbEffect = AudioReverbEffectInstance
-/** 创建使用默认参数的 AudioReverbEffect。 */
-export function AudioReverbEffect(): AudioReverbEffect {
-  return AudioReverbEffectInstance.wrap(
-    checkSdkReturn(Raw.AudioReverbEffect(), 'AudioReverbEffect .emmylua/AudioEffect.d.lua:164 #1', {
-      kind: 'AudioReverbEffect',
-      classes: ['AudioReverbEffect'],
-    }),
-  )
+
+  /** 创建使用默认参数的 AudioReverbEffect。 */
+  public static create(): AudioReverbEffect {
+    return AudioReverbEffect.wrap(
+      SdkReturn.check(
+        Raw.AudioReverbEffect(),
+        'AudioReverbEffect .emmylua/AudioEffect.d.lua:164 #1',
+        {
+          kind: 'AudioReverbEffect',
+          classes: ['AudioReverbEffect'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -10324,15 +10363,15 @@ export function AudioReverbEffect(): AudioReverbEffect {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BiasParametersInstance {
+export class BiasParameters {
   /** @internal */
   public readonly native: Raw.BiasParameters
   private constructor(value: Raw.BiasParameters) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.BiasParameters): BiasParametersInstance {
-    return new BiasParametersInstance(value)
+  public static wrap(value: Raw.BiasParameters): BiasParameters {
+    return new BiasParameters(value)
   }
   /** The BiasParameters constant bias. */
   public get constantBias(): number {
@@ -10347,61 +10386,60 @@ export class BiasParametersInstance {
     return this.native.normalOffset
   }
   /** 创建使用默认参数的 BiasParameters。 */
-  public static new(): BiasParameters
+  public static construct(): BiasParameters
   /** 用 constantBias、slopeScaledBias、normalOffset 创建 BiasParameters。 */
-  public static new(
+  public static construct(
     constantBias: number,
     slopeScaledBias: number,
     ...options: [normalOffset?: number]
   ): BiasParameters
-  public static new(
+  public static construct(
     ...args: [] | [constantBias: number, slopeScaledBias: number, normalOffset?: number]
   ): BiasParameters {
     if (args.length === 0)
-      return BiasParametersInstance.wrap(
-        checkSdkReturn(Raw.BiasParameters.new(), 'BiasParameters.new .emmylua/Light.d.lua:27 #1', {
+      return BiasParameters.wrap(
+        SdkReturn.check(Raw.BiasParameters.new(), 'BiasParameters.new .emmylua/Light.d.lua:27 #1', {
           kind: 'BiasParameters',
           classes: ['BiasParameters'],
         }),
       )
     const [constantBias, slopeScaledBias, ...options] = args
-    return BiasParametersInstance.wrap(
-      checkSdkReturn(
+    return BiasParameters.wrap(
+      SdkReturn.check(
         Raw.BiasParameters.new(constantBias, slopeScaledBias, ...options),
         'BiasParameters.new .emmylua/Light.d.lua:25 #1',
         { kind: 'BiasParameters', classes: ['BiasParameters'] },
       ),
     )
   }
-}
-/** 以 BiasParametersInstance 访问 BiasParameters 的属性和实例方法。 */
-export type BiasParameters = BiasParametersInstance
-/** 创建使用默认参数的 BiasParameters。 */
-export function BiasParameters(): BiasParameters
-/** 用 constantBias、slopeScaledBias、normalOffset 创建 BiasParameters。 */
-export function BiasParameters(
-  constantBias: number,
-  slopeScaledBias: number,
-  ...options: [normalOffset?: number]
-): BiasParameters
-export function BiasParameters(
-  ...args: [] | [constantBias: number, slopeScaledBias: number, normalOffset?: number]
-): BiasParameters {
-  if (args.length === 0)
-    return BiasParametersInstance.wrap(
-      checkSdkReturn(Raw.BiasParameters(), 'BiasParameters .emmylua/Light.d.lua:19 #1', {
-        kind: 'BiasParameters',
-        classes: ['BiasParameters'],
-      }),
+
+  /** 创建使用默认参数的 BiasParameters。 */
+  public static create(): BiasParameters
+  /** 用 constantBias、slopeScaledBias、normalOffset 创建 BiasParameters。 */
+  public static create(
+    constantBias: number,
+    slopeScaledBias: number,
+    ...options: [normalOffset?: number]
+  ): BiasParameters
+  public static create(
+    ...args: [] | [constantBias: number, slopeScaledBias: number, normalOffset?: number]
+  ): BiasParameters {
+    if (args.length === 0)
+      return BiasParameters.wrap(
+        SdkReturn.check(Raw.BiasParameters(), 'BiasParameters .emmylua/Light.d.lua:19 #1', {
+          kind: 'BiasParameters',
+          classes: ['BiasParameters'],
+        }),
+      )
+    const [constantBias, slopeScaledBias, ...options] = args
+    return BiasParameters.wrap(
+      SdkReturn.check(
+        Raw.BiasParameters(constantBias, slopeScaledBias, ...options),
+        'BiasParameters .emmylua/Light.d.lua:18 #1',
+        { kind: 'BiasParameters', classes: ['BiasParameters'] },
+      ),
     )
-  const [constantBias, slopeScaledBias, ...options] = args
-  return BiasParametersInstance.wrap(
-    checkSdkReturn(
-      Raw.BiasParameters(constantBias, slopeScaledBias, ...options),
-      'BiasParameters .emmylua/Light.d.lua:18 #1',
-      { kind: 'BiasParameters', classes: ['BiasParameters'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -10409,15 +10447,15 @@ export function BiasParameters(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class CascadeParametersInstance {
+export class CascadeParameters {
   /** @internal */
   public readonly native: Raw.CascadeParameters
   private constructor(value: Raw.CascadeParameters) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.CascadeParameters): CascadeParametersInstance {
-    return new CascadeParametersInstance(value)
+  public static wrap(value: Raw.CascadeParameters): CascadeParameters {
+    return new CascadeParameters(value)
   }
   /** The CascadeParameters fade start. */
   public get fadeStart(): number {
@@ -10428,9 +10466,9 @@ export class CascadeParametersInstance {
     return this.native.biasAutoAdjust
   }
   /** 创建使用默认参数的 CascadeParameters。 */
-  public static new(): CascadeParameters
+  public static construct(): CascadeParameters
   /** 用 split1、split2、split3、split4、fadeStart、biasAutoAdjust 创建 CascadeParameters。 */
-  public static new(
+  public static construct(
     split1: number,
     split2: number,
     split3: number,
@@ -10438,7 +10476,7 @@ export class CascadeParametersInstance {
     fadeStart: number,
     ...options: [biasAutoAdjust?: number]
   ): CascadeParameters
-  public static new(
+  public static construct(
     ...args:
       | []
       | [
@@ -10451,63 +10489,62 @@ export class CascadeParametersInstance {
         ]
   ): CascadeParameters {
     if (args.length === 0)
-      return CascadeParametersInstance.wrap(
-        checkSdkReturn(
+      return CascadeParameters.wrap(
+        SdkReturn.check(
           Raw.CascadeParameters.new(),
           'CascadeParameters.new .emmylua/Light.d.lua:40 #1',
           { kind: 'CascadeParameters', classes: ['CascadeParameters'] },
         ),
       )
     const [split1, split2, split3, split4, fadeStart, ...options] = args
-    return CascadeParametersInstance.wrap(
-      checkSdkReturn(
+    return CascadeParameters.wrap(
+      SdkReturn.check(
         Raw.CascadeParameters.new(split1, split2, split3, split4, fadeStart, ...options),
         'CascadeParameters.new .emmylua/Light.d.lua:38 #1',
         { kind: 'CascadeParameters', classes: ['CascadeParameters'] },
       ),
     )
   }
-}
-/** 以 CascadeParametersInstance 访问 CascadeParameters 的属性和实例方法。 */
-export type CascadeParameters = CascadeParametersInstance
-/** 创建使用默认参数的 CascadeParameters。 */
-export function CascadeParameters(): CascadeParameters
-/** 用 split1、split2、split3、split4、fadeStart、biasAutoAdjust 创建 CascadeParameters。 */
-export function CascadeParameters(
-  split1: number,
-  split2: number,
-  split3: number,
-  split4: number,
-  fadeStart: number,
-  ...options: [biasAutoAdjust?: number]
-): CascadeParameters
-export function CascadeParameters(
-  ...args:
-    | []
-    | [
-        split1: number,
-        split2: number,
-        split3: number,
-        split4: number,
-        fadeStart: number,
-        biasAutoAdjust?: number,
-      ]
-): CascadeParameters {
-  if (args.length === 0)
-    return CascadeParametersInstance.wrap(
-      checkSdkReturn(Raw.CascadeParameters(), 'CascadeParameters .emmylua/Light.d.lua:33 #1', {
-        kind: 'CascadeParameters',
-        classes: ['CascadeParameters'],
-      }),
+
+  /** 创建使用默认参数的 CascadeParameters。 */
+  public static create(): CascadeParameters
+  /** 用 split1、split2、split3、split4、fadeStart、biasAutoAdjust 创建 CascadeParameters。 */
+  public static create(
+    split1: number,
+    split2: number,
+    split3: number,
+    split4: number,
+    fadeStart: number,
+    ...options: [biasAutoAdjust?: number]
+  ): CascadeParameters
+  public static create(
+    ...args:
+      | []
+      | [
+          split1: number,
+          split2: number,
+          split3: number,
+          split4: number,
+          fadeStart: number,
+          biasAutoAdjust?: number,
+        ]
+  ): CascadeParameters {
+    if (args.length === 0)
+      return CascadeParameters.wrap(
+        SdkReturn.check(Raw.CascadeParameters(), 'CascadeParameters .emmylua/Light.d.lua:33 #1', {
+          kind: 'CascadeParameters',
+          classes: ['CascadeParameters'],
+        }),
+      )
+    const [split1, split2, split3, split4, fadeStart, ...options] = args
+    return CascadeParameters.wrap(
+      SdkReturn.check(
+        Raw.CascadeParameters(split1, split2, split3, split4, fadeStart, ...options),
+        'CascadeParameters .emmylua/Light.d.lua:32 #1',
+        { kind: 'CascadeParameters', classes: ['CascadeParameters'] },
+      ),
     )
-  const [split1, split2, split3, split4, fadeStart, ...options] = args
-  return CascadeParametersInstance.wrap(
-    checkSdkReturn(
-      Raw.CascadeParameters(split1, split2, split3, split4, fadeStart, ...options),
-      'CascadeParameters .emmylua/Light.d.lua:32 #1',
-      { kind: 'CascadeParameters', classes: ['CascadeParameters'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -10515,15 +10552,15 @@ export function CascadeParameters(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class FocusParametersInstance {
+export class FocusParameters {
   /** @internal */
   public readonly native: Raw.FocusParameters
   private constructor(value: Raw.FocusParameters) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.FocusParameters): FocusParametersInstance {
-    return new FocusParametersInstance(value)
+  public static wrap(value: Raw.FocusParameters): FocusParameters {
+    return new FocusParameters(value)
   }
   /** 是否拥有焦点。 */
   public get focus(): boolean {
@@ -10546,7 +10583,7 @@ export class FocusParametersInstance {
     return this.native.minView
   }
   /** 用 focus、nonUniform、autoSize、quantize、minView 创建 FocusParameters。 */
-  public static new(
+  public static construct(
     focus: boolean,
     nonUniform: boolean,
     autoSize: boolean,
@@ -10554,16 +10591,16 @@ export class FocusParametersInstance {
     minView: number,
   ): FocusParameters
   /** 创建使用默认参数的 FocusParameters。 */
-  public static new(): FocusParameters
-  public static new(
+  public static construct(): FocusParameters
+  public static construct(
     ...args:
       | [focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number]
       | []
   ): FocusParameters {
     switch (args.length) {
       case 0: {
-        return FocusParametersInstance.wrap(
-          checkSdkReturn(
+        return FocusParameters.wrap(
+          SdkReturn.check(
             Raw.FocusParameters.new(),
             'FocusParameters.new .emmylua/Light.d.lua:56 #1',
             { kind: 'FocusParameters', classes: ['FocusParameters'] },
@@ -10572,8 +10609,8 @@ export class FocusParametersInstance {
       }
       case 5: {
         const [v0, v1, v2, v3, v4] = args
-        return FocusParametersInstance.wrap(
-          checkSdkReturn(
+        return FocusParameters.wrap(
+          SdkReturn.check(
             Raw.FocusParameters.new(v0, v1, v2, v3, v4),
             'FocusParameters.new .emmylua/Light.d.lua:54 #1',
             { kind: 'FocusParameters', classes: ['FocusParameters'] },
@@ -10582,42 +10619,41 @@ export class FocusParametersInstance {
       }
     }
   }
-}
-/** 以 FocusParametersInstance 访问 FocusParameters 的属性和实例方法。 */
-export type FocusParameters = FocusParametersInstance
 
-/** 用 focus、nonUniform、autoSize、quantize、minView 创建 FocusParameters。 */
-export function FocusParameters(
-  focus: boolean,
-  nonUniform: boolean,
-  autoSize: boolean,
-  quantize: number,
-  minView: number,
-): FocusParameters
-/** 创建使用默认参数的 FocusParameters。 */
-export function FocusParameters(): FocusParameters
-export function FocusParameters(
-  ...values:
-    [focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number] | []
-): FocusParameters {
-  switch (values.length) {
-    case 0: {
-      return FocusParametersInstance.wrap(
-        checkSdkReturn(Raw.FocusParameters(), 'FocusParameters .emmylua/Light.d.lua:46 #1', {
-          kind: 'FocusParameters',
-          classes: ['FocusParameters'],
-        }),
-      )
-    }
-    case 5: {
-      const [arg0, arg1, arg2, arg3, arg4] = values
-      return FocusParametersInstance.wrap(
-        checkSdkReturn(
-          Raw.FocusParameters(arg0, arg1, arg2, arg3, arg4),
-          'FocusParameters .emmylua/Light.d.lua:45 #1',
-          { kind: 'FocusParameters', classes: ['FocusParameters'] },
-        ),
-      )
+  /** 用 focus、nonUniform、autoSize、quantize、minView 创建 FocusParameters。 */
+  public static create(
+    focus: boolean,
+    nonUniform: boolean,
+    autoSize: boolean,
+    quantize: number,
+    minView: number,
+  ): FocusParameters
+  /** 创建使用默认参数的 FocusParameters。 */
+  public static create(): FocusParameters
+  public static create(
+    ...values:
+      | [focus: boolean, nonUniform: boolean, autoSize: boolean, quantize: number, minView: number]
+      | []
+  ): FocusParameters {
+    switch (values.length) {
+      case 0: {
+        return FocusParameters.wrap(
+          SdkReturn.check(Raw.FocusParameters(), 'FocusParameters .emmylua/Light.d.lua:46 #1', {
+            kind: 'FocusParameters',
+            classes: ['FocusParameters'],
+          }),
+        )
+      }
+      case 5: {
+        const [arg0, arg1, arg2, arg3, arg4] = values
+        return FocusParameters.wrap(
+          SdkReturn.check(
+            Raw.FocusParameters(arg0, arg1, arg2, arg3, arg4),
+            'FocusParameters .emmylua/Light.d.lua:45 #1',
+            { kind: 'FocusParameters', classes: ['FocusParameters'] },
+          ),
+        )
+      }
     }
   }
 }
@@ -10627,15 +10663,15 @@ export function FocusParameters(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class FloatCurveKeyInstance {
+export class FloatCurveKey {
   /** @internal */
   public readonly native: Raw.FloatCurveKey
   private constructor(value: Raw.FloatCurveKey) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.FloatCurveKey): FloatCurveKeyInstance {
-    return new FloatCurveKeyInstance(value)
+  public static wrap(value: Raw.FloatCurveKey): FloatCurveKey {
+    return new FloatCurveKey(value)
   }
   /** Serialized as "Time". */
   public get time(): number {
@@ -10674,58 +10710,61 @@ export class FloatCurveKeyInstance {
     return this.native.leaveTangentWeight
   }
   /** 创建使用默认参数的 FloatCurveKey。 */
-  public static new(): FloatCurveKey
+  public static construct(): FloatCurveKey
   /** 用 time、value、interpMode 创建 FloatCurveKey。 */
-  public static new(time: number, value: number, ...options: [interpMode?: number]): FloatCurveKey
-  public static new(
+  public static construct(
+    time: number,
+    value: number,
+    ...options: [interpMode?: number]
+  ): FloatCurveKey
+  public static construct(
     ...args: [] | [time: number, value: number, interpMode?: number]
   ): FloatCurveKey {
     if (args.length === 0)
-      return FloatCurveKeyInstance.wrap(
-        checkSdkReturn(
+      return FloatCurveKey.wrap(
+        SdkReturn.check(
           Raw.FloatCurveKey.new(),
           'FloatCurveKey.new .emmylua/FloatCurve.d.lua:82 #1',
           { kind: 'FloatCurveKey', classes: ['FloatCurveKey'] },
         ),
       )
     const [time, value, ...options] = args
-    return FloatCurveKeyInstance.wrap(
-      checkSdkReturn(
+    return FloatCurveKey.wrap(
+      SdkReturn.check(
         Raw.FloatCurveKey.new(time, value, ...options),
         'FloatCurveKey.new .emmylua/FloatCurve.d.lua:80 #1',
         { kind: 'FloatCurveKey', classes: ['FloatCurveKey'] },
       ),
     )
   }
-}
-/** 以 FloatCurveKeyInstance 访问 FloatCurveKey 的属性和实例方法。 */
-export type FloatCurveKey = FloatCurveKeyInstance
-/** 创建使用默认参数的 FloatCurveKey。 */
-export function FloatCurveKey(): FloatCurveKey
-/** 用 time、value、interpMode 创建 FloatCurveKey。 */
-export function FloatCurveKey(
-  time: number,
-  value: number,
-  ...options: [interpMode?: number]
-): FloatCurveKey
-export function FloatCurveKey(
-  ...args: [] | [time: number, value: number, interpMode?: number]
-): FloatCurveKey {
-  if (args.length === 0)
-    return FloatCurveKeyInstance.wrap(
-      checkSdkReturn(Raw.FloatCurveKey(), 'FloatCurveKey .emmylua/FloatCurve.d.lua:68 #1', {
-        kind: 'FloatCurveKey',
-        classes: ['FloatCurveKey'],
-      }),
+
+  /** 创建使用默认参数的 FloatCurveKey。 */
+  public static create(): FloatCurveKey
+  /** 用 time、value、interpMode 创建 FloatCurveKey。 */
+  public static create(
+    time: number,
+    value: number,
+    ...options: [interpMode?: number]
+  ): FloatCurveKey
+  public static create(
+    ...args: [] | [time: number, value: number, interpMode?: number]
+  ): FloatCurveKey {
+    if (args.length === 0)
+      return FloatCurveKey.wrap(
+        SdkReturn.check(Raw.FloatCurveKey(), 'FloatCurveKey .emmylua/FloatCurve.d.lua:68 #1', {
+          kind: 'FloatCurveKey',
+          classes: ['FloatCurveKey'],
+        }),
+      )
+    const [time, value, ...options] = args
+    return FloatCurveKey.wrap(
+      SdkReturn.check(
+        Raw.FloatCurveKey(time, value, ...options),
+        'FloatCurveKey .emmylua/FloatCurve.d.lua:67 #1',
+        { kind: 'FloatCurveKey', classes: ['FloatCurveKey'] },
+      ),
     )
-  const [time, value, ...options] = args
-  return FloatCurveKeyInstance.wrap(
-    checkSdkReturn(
-      Raw.FloatCurveKey(time, value, ...options),
-      'FloatCurveKey .emmylua/FloatCurve.d.lua:67 #1',
-      { kind: 'FloatCurveKey', classes: ['FloatCurveKey'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -10733,15 +10772,15 @@ export function FloatCurveKey(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class FloatCurveInstance {
+export class FloatCurve {
   /** @internal */
   public readonly native: Raw.FloatCurve
   private constructor(value: Raw.FloatCurve) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.FloatCurve): FloatCurveInstance {
-    return new FloatCurveInstance(value)
+  public static wrap(value: Raw.FloatCurve): FloatCurve {
+    return new FloatCurve(value)
   }
   /** The FloatCurve number of keys. */
   public get numKeys(): number {
@@ -10773,7 +10812,7 @@ export class FloatCurveInstance {
   }
   /** Empty curves and non-finite time return defaultValue. */
   public Eval(time: number, ...options: [defaultValue?: number]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Eval(time, ...options),
       'FloatCurve:Eval .emmylua/FloatCurve.d.lua:103 #1',
       { kind: 'number' },
@@ -10781,7 +10820,7 @@ export class FloatCurveInstance {
   }
   /** Add or replace by time; returns the sorted zero-based index. Out-of-range enums and negative weights are clamped; a non-finite time is rejected and returns M_MAX_UNSIGNED. Serialized as "Keys". */
   public AddKey(key: FloatCurveKey): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AddKey(key.native),
       'FloatCurve:AddKey .emmylua/FloatCurve.d.lua:108 #1',
       { kind: 'integer' },
@@ -10789,7 +10828,7 @@ export class FloatCurveInstance {
   }
   /** Set FloatCurve key. */
   public SetKey(index: number, key: FloatCurveKey): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetKey(index, key.native),
       'FloatCurve:SetKey .emmylua/FloatCurve.d.lua:113 #1',
       { kind: 'boolean' },
@@ -10797,8 +10836,8 @@ export class FloatCurveInstance {
   }
   /** Return FloatCurve key. */
   public GetKey(index: number): FloatCurveKey {
-    return FloatCurveKeyInstance.wrap(
-      checkSdkReturn(
+    return FloatCurveKey.wrap(
+      SdkReturn.check(
         this.native.GetKey(index),
         'FloatCurve:GetKey .emmylua/FloatCurve.d.lua:117 #1',
         { kind: 'FloatCurveKey', classes: ['FloatCurveKey'] },
@@ -10807,7 +10846,7 @@ export class FloatCurveInstance {
   }
   /** Remove FloatCurve key. */
   public RemoveKey(index: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveKey(index),
       'FloatCurve:RemoveKey .emmylua/FloatCurve.d.lua:121 #1',
       { kind: 'boolean' },
@@ -10816,11 +10855,13 @@ export class FloatCurveInstance {
   /** Clear FloatCurve keys. */
   public ClearKeys(): void {
     const [result] = this.native.ClearKeys()
-    checkSdkReturn(result, 'FloatCurve:ClearKeys .emmylua/FloatCurve.d.lua:124 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'FloatCurve:ClearKeys .emmylua/FloatCurve.d.lua:124 #1', {
+      kind: 'nil',
+    })
   }
   /** Return FloatCurve number of keys. */
   public GetNumKeys(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumKeys(),
       'FloatCurve:GetNumKeys .emmylua/FloatCurve.d.lua:127 #1',
       { kind: 'integer' },
@@ -10829,13 +10870,13 @@ export class FloatCurveInstance {
   /** Serialized as "Pre Infinity Extrap". */
   public SetPreInfinityExtrap(mode: number): void {
     const [result] = this.native.SetPreInfinityExtrap(mode)
-    checkSdkReturn(result, 'FloatCurve:SetPreInfinityExtrap .emmylua/FloatCurve.d.lua:132 #1', {
+    SdkReturn.check(result, 'FloatCurve:SetPreInfinityExtrap .emmylua/FloatCurve.d.lua:132 #1', {
       kind: 'nil',
     })
   }
   /** Return FloatCurve pre infinity extrap. */
   public GetPreInfinityExtrap(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPreInfinityExtrap(),
       'FloatCurve:GetPreInfinityExtrap .emmylua/FloatCurve.d.lua:135 #1',
       { kind: 'integer' },
@@ -10844,13 +10885,13 @@ export class FloatCurveInstance {
   /** Serialized as "Post Infinity Extrap". */
   public SetPostInfinityExtrap(mode: number): void {
     const [result] = this.native.SetPostInfinityExtrap(mode)
-    checkSdkReturn(result, 'FloatCurve:SetPostInfinityExtrap .emmylua/FloatCurve.d.lua:140 #1', {
+    SdkReturn.check(result, 'FloatCurve:SetPostInfinityExtrap .emmylua/FloatCurve.d.lua:140 #1', {
       kind: 'nil',
     })
   }
   /** Return FloatCurve post infinity extrap. */
   public GetPostInfinityExtrap(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPostInfinityExtrap(),
       'FloatCurve:GetPostInfinityExtrap .emmylua/FloatCurve.d.lua:143 #1',
       { kind: 'integer' },
@@ -10859,27 +10900,27 @@ export class FloatCurveInstance {
   /** Serialized as "Tension". */
   public SetTension(tension: number): void {
     const [result] = this.native.SetTension(tension)
-    checkSdkReturn(result, 'FloatCurve:SetTension .emmylua/FloatCurve.d.lua:148 #1', {
+    SdkReturn.check(result, 'FloatCurve:SetTension .emmylua/FloatCurve.d.lua:148 #1', {
       kind: 'nil',
     })
   }
   /** Return FloatCurve tension. */
   public GetTension(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTension(),
       'FloatCurve:GetTension .emmylua/FloatCurve.d.lua:151 #1',
       { kind: 'number' },
     )
   }
   /** 从已有的 FloatCurve 创建副本。 */
-  public static new(...args: [other: FloatCurve]): FloatCurve
+  public static construct(...args: [other: FloatCurve]): FloatCurve
   /** 创建使用默认参数的 FloatCurve。 */
-  public static new(...args: []): FloatCurve
-  public static new(...args: [other: FloatCurve] | []): FloatCurve {
+  public static construct(...args: []): FloatCurve
+  public static construct(...args: [other: FloatCurve] | []): FloatCurve {
     switch (args.length) {
       case 0: {
-        return FloatCurveInstance.wrap(
-          checkSdkReturn(Raw.FloatCurve.new(), 'FloatCurve.new .emmylua/FloatCurve.d.lua:97 #1', {
+        return FloatCurve.wrap(
+          SdkReturn.check(Raw.FloatCurve.new(), 'FloatCurve.new .emmylua/FloatCurve.d.lua:97 #1', {
             kind: 'FloatCurve',
             classes: ['FloatCurve'],
           }),
@@ -10887,8 +10928,8 @@ export class FloatCurveInstance {
       }
       case 1: {
         const [v0] = args
-        return FloatCurveInstance.wrap(
-          checkSdkReturn(
+        return FloatCurve.wrap(
+          SdkReturn.check(
             Raw.FloatCurve.new(v0.native),
             'FloatCurve.new .emmylua/FloatCurve.d.lua:95 #1',
             { kind: 'FloatCurve', classes: ['FloatCurve'] },
@@ -10897,32 +10938,34 @@ export class FloatCurveInstance {
       }
     }
   }
-}
-/** 以 FloatCurveInstance 访问 FloatCurve 的属性和实例方法。 */
-export type FloatCurve = FloatCurveInstance
 
-/** 从已有的 FloatCurve 创建副本。 */
-export function FloatCurve(...args: [other: FloatCurve]): FloatCurve
-/** 创建使用默认参数的 FloatCurve。 */
-export function FloatCurve(...args: []): FloatCurve
-export function FloatCurve(...values: [other: FloatCurve] | []): FloatCurve {
-  switch (values.length) {
-    case 0: {
-      return FloatCurveInstance.wrap(
-        checkSdkReturn(Raw.FloatCurve(), 'FloatCurve .emmylua/FloatCurve.d.lua:88 #1', {
-          kind: 'FloatCurve',
-          classes: ['FloatCurve'],
-        }),
-      )
-    }
-    case 1: {
-      const [arg0] = values
-      return FloatCurveInstance.wrap(
-        checkSdkReturn(Raw.FloatCurve(arg0.native), 'FloatCurve .emmylua/FloatCurve.d.lua:87 #1', {
-          kind: 'FloatCurve',
-          classes: ['FloatCurve'],
-        }),
-      )
+  /** 从已有的 FloatCurve 创建副本。 */
+  public static create(...args: [other: FloatCurve]): FloatCurve
+  /** 创建使用默认参数的 FloatCurve。 */
+  public static create(...args: []): FloatCurve
+  public static create(...values: [other: FloatCurve] | []): FloatCurve {
+    switch (values.length) {
+      case 0: {
+        return FloatCurve.wrap(
+          SdkReturn.check(Raw.FloatCurve(), 'FloatCurve .emmylua/FloatCurve.d.lua:88 #1', {
+            kind: 'FloatCurve',
+            classes: ['FloatCurve'],
+          }),
+        )
+      }
+      case 1: {
+        const [arg0] = values
+        return FloatCurve.wrap(
+          SdkReturn.check(
+            Raw.FloatCurve(arg0.native),
+            'FloatCurve .emmylua/FloatCurve.d.lua:87 #1',
+            {
+              kind: 'FloatCurve',
+              classes: ['FloatCurve'],
+            },
+          ),
+        )
+      }
     }
   }
 }
@@ -10932,15 +10975,15 @@ export function FloatCurve(...values: [other: FloatCurve] | []): FloatCurve {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class GeometryInstance {
+export class Geometry {
   /** @internal */
   public readonly native: Raw.Geometry
   private constructor(value: Raw.Geometry) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Geometry): GeometryInstance {
-    return new GeometryInstance(value)
+  public static wrap(value: Raw.Geometry): Geometry {
+    return new Geometry(value)
   }
   /** The Geometry number of vertex buffers. */
   public get numVertexBuffers(): number {
@@ -10952,7 +10995,7 @@ export class GeometryInstance {
   }
   /** The Geometry index buffer. */
   public get indexBuffer(): IndexBuffer {
-    return IndexBufferInstance.wrap(this.native.indexBuffer)
+    return IndexBuffer.wrap(this.native.indexBuffer)
   }
   /** Set the Geometry index buffer. */
   public set indexBuffer(value: IndexBuffer) {
@@ -10992,7 +11035,7 @@ export class GeometryInstance {
   }
   /** Set Geometry number of vertex buffers. */
   public SetNumVertexBuffers(num: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetNumVertexBuffers(num),
       'Geometry:SetNumVertexBuffers .emmylua/Geometry.d.lua:22 #1',
       { kind: 'boolean' },
@@ -11000,7 +11043,7 @@ export class GeometryInstance {
   }
   /** Set Geometry vertex buffer. */
   public SetVertexBuffer(index: number, buffer: VertexBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVertexBuffer(index, buffer.native),
       'Geometry:SetVertexBuffer .emmylua/Geometry.d.lua:27 #1',
       { kind: 'boolean' },
@@ -11009,7 +11052,9 @@ export class GeometryInstance {
   /** Set Geometry index buffer. */
   public SetIndexBuffer(buffer: IndexBuffer): void {
     const [result] = this.native.SetIndexBuffer(buffer.native)
-    checkSdkReturn(result, 'Geometry:SetIndexBuffer .emmylua/Geometry.d.lua:31 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Geometry:SetIndexBuffer .emmylua/Geometry.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   /** Set Geometry draw range. */
   public SetDrawRange(
@@ -11018,7 +11063,7 @@ export class GeometryInstance {
     indexCount: number,
     ...options: [getUsedVertexRange?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetDrawRange(typeValue, indexStart, indexCount, ...options),
       'Geometry:SetDrawRange .emmylua/Geometry.d.lua:38 #1',
       { kind: 'boolean' },
@@ -11027,11 +11072,13 @@ export class GeometryInstance {
   /** Set Geometry lod distance. */
   public SetLodDistance(distance: number): void {
     const [result] = this.native.SetLodDistance(distance)
-    checkSdkReturn(result, 'Geometry:SetLodDistance .emmylua/Geometry.d.lua:51 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Geometry:SetLodDistance .emmylua/Geometry.d.lua:51 #1', {
+      kind: 'nil',
+    })
   }
   /** Return Geometry number of vertex buffers. */
   public GetNumVertexBuffers(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumVertexBuffers(),
       'Geometry:GetNumVertexBuffers .emmylua/Geometry.d.lua:54 #1',
       { kind: 'integer' },
@@ -11039,8 +11086,8 @@ export class GeometryInstance {
   }
   /** Return Geometry vertex buffer. */
   public GetVertexBuffer(index: number): VertexBuffer {
-    return VertexBufferInstance.wrap(
-      checkSdkReturn(
+    return VertexBuffer.wrap(
+      SdkReturn.check(
         this.native.GetVertexBuffer(index),
         'Geometry:GetVertexBuffer .emmylua/Geometry.d.lua:58 #1',
         { kind: 'VertexBuffer', classes: ['VertexBuffer'] },
@@ -11049,8 +11096,8 @@ export class GeometryInstance {
   }
   /** Return Geometry index buffer. */
   public GetIndexBuffer(): IndexBuffer {
-    return IndexBufferInstance.wrap(
-      checkSdkReturn(
+    return IndexBuffer.wrap(
+      SdkReturn.check(
         this.native.GetIndexBuffer(),
         'Geometry:GetIndexBuffer .emmylua/Geometry.d.lua:61 #1',
         { kind: 'IndexBuffer', classes: ['IndexBuffer'] },
@@ -11059,7 +11106,7 @@ export class GeometryInstance {
   }
   /** Return Geometry primitive type. */
   public GetPrimitiveType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPrimitiveType(),
       'Geometry:GetPrimitiveType .emmylua/Geometry.d.lua:64 #1',
       { kind: 'integer' },
@@ -11067,7 +11114,7 @@ export class GeometryInstance {
   }
   /** Return Geometry index start. */
   public GetIndexStart(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIndexStart(),
       'Geometry:GetIndexStart .emmylua/Geometry.d.lua:67 #1',
       { kind: 'integer' },
@@ -11075,7 +11122,7 @@ export class GeometryInstance {
   }
   /** Return Geometry index count. */
   public GetIndexCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIndexCount(),
       'Geometry:GetIndexCount .emmylua/Geometry.d.lua:70 #1',
       { kind: 'integer' },
@@ -11083,7 +11130,7 @@ export class GeometryInstance {
   }
   /** Return Geometry vertex start. */
   public GetVertexStart(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexStart(),
       'Geometry:GetVertexStart .emmylua/Geometry.d.lua:73 #1',
       { kind: 'integer' },
@@ -11091,7 +11138,7 @@ export class GeometryInstance {
   }
   /** Return Geometry vertex count. */
   public GetVertexCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexCount(),
       'Geometry:GetVertexCount .emmylua/Geometry.d.lua:76 #1',
       { kind: 'integer' },
@@ -11099,7 +11146,7 @@ export class GeometryInstance {
   }
   /** Return Geometry lod distance. */
   public GetLodDistance(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLodDistance(),
       'Geometry:GetLodDistance .emmylua/Geometry.d.lua:79 #1',
       { kind: 'number' },
@@ -11107,14 +11154,18 @@ export class GeometryInstance {
   }
   /** 判断当前是否为空。 */
   public IsEmpty(): boolean {
-    return checkSdkReturn(this.native.IsEmpty(), 'Geometry:IsEmpty .emmylua/Geometry.d.lua:82 #1', {
-      kind: 'boolean',
-    })
+    return SdkReturn.check(
+      this.native.IsEmpty(),
+      'Geometry:IsEmpty .emmylua/Geometry.d.lua:82 #1',
+      {
+        kind: 'boolean',
+      },
+    )
   }
   /** 创建使用默认参数的 Geometry。 */
-  public static new(): Geometry {
-    return GeometryInstance.wrap(
-      checkSdkReturn(Raw.Geometry.new(), 'Geometry.new .emmylua/Geometry.d.lua:18 #1', {
+  public static construct(): Geometry {
+    return Geometry.wrap(
+      SdkReturn.check(Raw.Geometry.new(), 'Geometry.new .emmylua/Geometry.d.lua:18 #1', {
         kind: 'Geometry',
         classes: ['Geometry'],
       }),
@@ -11129,7 +11180,7 @@ export class GeometryInstance {
     vertexCount: number,
     ...options: [checkIllegal?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetDrawRange(
         typeValue,
         indexStart,
@@ -11142,17 +11193,16 @@ export class GeometryInstance {
       { kind: 'boolean' },
     )
   }
-}
-/** 以 GeometryInstance 访问 Geometry 的属性和实例方法。 */
-export type Geometry = GeometryInstance
-/** 创建使用默认参数的 Geometry。 */
-export function Geometry(): Geometry {
-  return GeometryInstance.wrap(
-    checkSdkReturn(Raw.Geometry(), 'Geometry .emmylua/Geometry.d.lua:6 #1', {
-      kind: 'Geometry',
-      classes: ['Geometry'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Geometry。 */
+  public static create(): Geometry {
+    return Geometry.wrap(
+      SdkReturn.check(Raw.Geometry(), 'Geometry .emmylua/Geometry.d.lua:6 #1', {
+        kind: 'Geometry',
+        classes: ['Geometry'],
+      }),
+    )
+  }
 }
 
 /**
@@ -11160,15 +11210,15 @@ export function Geometry(): Geometry {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VertexElementInstance {
+export class VertexElement {
   /** @internal */
   public readonly native: Raw.VertexElement
   private constructor(value: Raw.VertexElement) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VertexElement): VertexElementInstance {
-    return new VertexElementInstance(value)
+  public static wrap(value: Raw.VertexElement): VertexElement {
+    return new VertexElement(value)
   }
   /** The VertexElement type. */
   public get type(): number {
@@ -11191,62 +11241,61 @@ export class VertexElementInstance {
     return this.native.offset
   }
   /** 创建使用默认参数的 VertexElement。 */
-  public static new(): VertexElement
+  public static construct(): VertexElement
   /** 用 typeValue、semantic、index、perInstance 创建 VertexElement。 */
-  public static new(
+  public static construct(
     typeValue: number,
     semantic: number,
     ...options: [index?: number, perInstance?: boolean]
   ): VertexElement
-  public static new(
+  public static construct(
     ...args: [] | [typeValue: number, semantic: number, index?: number, perInstance?: boolean]
   ): VertexElement {
     if (args.length === 0)
-      return VertexElementInstance.wrap(
-        checkSdkReturn(
+      return VertexElement.wrap(
+        SdkReturn.check(
           Raw.VertexElement.new(),
           'VertexElement.new .emmylua/GraphicsDefs.d.lua:449 #1',
           { kind: 'VertexElement', classes: ['VertexElement'] },
         ),
       )
     const [typeValue, semantic, ...options] = args
-    return VertexElementInstance.wrap(
-      checkSdkReturn(
+    return VertexElement.wrap(
+      SdkReturn.check(
         Raw.VertexElement.new(typeValue, semantic, ...options),
         'VertexElement.new .emmylua/GraphicsDefs.d.lua:447 #1',
         { kind: 'VertexElement', classes: ['VertexElement'] },
       ),
     )
   }
-}
-/** 以 VertexElementInstance 访问 VertexElement 的属性和实例方法。 */
-export type VertexElement = VertexElementInstance
-/** 创建使用默认参数的 VertexElement。 */
-export function VertexElement(): VertexElement
-/** 用 typeValue、semantic、index、perInstance 创建 VertexElement。 */
-export function VertexElement(
-  typeValue: number,
-  semantic: number,
-  ...options: [index?: number, perInstance?: boolean]
-): VertexElement
-export function VertexElement(
-  ...args: [] | [typeValue: number, semantic: number, index?: number, perInstance?: boolean]
-): VertexElement {
-  if (args.length === 0)
-    return VertexElementInstance.wrap(
-      checkSdkReturn(Raw.VertexElement(), 'VertexElement .emmylua/GraphicsDefs.d.lua:439 #1', {
-        kind: 'VertexElement',
-        classes: ['VertexElement'],
-      }),
+
+  /** 创建使用默认参数的 VertexElement。 */
+  public static create(): VertexElement
+  /** 用 typeValue、semantic、index、perInstance 创建 VertexElement。 */
+  public static create(
+    typeValue: number,
+    semantic: number,
+    ...options: [index?: number, perInstance?: boolean]
+  ): VertexElement
+  public static create(
+    ...args: [] | [typeValue: number, semantic: number, index?: number, perInstance?: boolean]
+  ): VertexElement {
+    if (args.length === 0)
+      return VertexElement.wrap(
+        SdkReturn.check(Raw.VertexElement(), 'VertexElement .emmylua/GraphicsDefs.d.lua:439 #1', {
+          kind: 'VertexElement',
+          classes: ['VertexElement'],
+        }),
+      )
+    const [typeValue, semantic, ...options] = args
+    return VertexElement.wrap(
+      SdkReturn.check(
+        Raw.VertexElement(typeValue, semantic, ...options),
+        'VertexElement .emmylua/GraphicsDefs.d.lua:438 #1',
+        { kind: 'VertexElement', classes: ['VertexElement'] },
+      ),
     )
-  const [typeValue, semantic, ...options] = args
-  return VertexElementInstance.wrap(
-    checkSdkReturn(
-      Raw.VertexElement(typeValue, semantic, ...options),
-      'VertexElement .emmylua/GraphicsDefs.d.lua:438 #1',
-      { kind: 'VertexElement', classes: ['VertexElement'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -11254,15 +11303,15 @@ export function VertexElement(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class IndexBufferInstance {
+export class IndexBuffer {
   /** @internal */
   public readonly native: Raw.IndexBuffer
   private constructor(value: Raw.IndexBuffer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.IndexBuffer): IndexBufferInstance {
-    return new IndexBufferInstance(value)
+  public static wrap(value: Raw.IndexBuffer): IndexBuffer {
+    return new IndexBuffer(value)
   }
   /** Whether shadowed is enabled for IndexBuffer. */
   public get shadowed(): boolean {
@@ -11287,7 +11336,7 @@ export class IndexBufferInstance {
   /** Set IndexBuffer shadowed. */
   public SetShadowed(enable: boolean): void {
     const [result] = this.native.SetShadowed(enable)
-    checkSdkReturn(result, 'IndexBuffer:SetShadowed .emmylua/IndexBuffer.d.lua:17 #1', {
+    SdkReturn.check(result, 'IndexBuffer:SetShadowed .emmylua/IndexBuffer.d.lua:17 #1', {
       kind: 'nil',
     })
   }
@@ -11297,7 +11346,7 @@ export class IndexBufferInstance {
     largeIndices: boolean,
     ...options: [dynamic?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(indexCount, largeIndices, ...options),
       'IndexBuffer:SetSize .emmylua/IndexBuffer.d.lua:23 #1',
       { kind: 'boolean' },
@@ -11305,7 +11354,7 @@ export class IndexBufferInstance {
   }
   /** Set IndexBuffer data. */
   public SetData(data: VectorBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetData(data.native),
       'IndexBuffer:SetData .emmylua/IndexBuffer.d.lua:27 #1',
       { kind: 'boolean' },
@@ -11318,7 +11367,7 @@ export class IndexBufferInstance {
     count: number,
     ...options: [discard?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetDataRange(data.native, start, count, ...options),
       'IndexBuffer:SetDataRange .emmylua/IndexBuffer.d.lua:34 #1',
       { kind: 'boolean' },
@@ -11326,8 +11375,8 @@ export class IndexBufferInstance {
   }
   /** Return IndexBuffer data. */
   public GetData(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.GetData(),
         'IndexBuffer:GetData .emmylua/IndexBuffer.d.lua:37 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -11336,7 +11385,7 @@ export class IndexBufferInstance {
   }
   /** Check whether IndexBuffer is shadowed. */
   public IsShadowed(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsShadowed(),
       'IndexBuffer:IsShadowed .emmylua/IndexBuffer.d.lua:40 #1',
       { kind: 'boolean' },
@@ -11344,7 +11393,7 @@ export class IndexBufferInstance {
   }
   /** 判断是否允许动态更新。 */
   public IsDynamic(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsDynamic(),
       'IndexBuffer:IsDynamic .emmylua/IndexBuffer.d.lua:43 #1',
       { kind: 'boolean' },
@@ -11352,7 +11401,7 @@ export class IndexBufferInstance {
   }
   /** Return IndexBuffer index count. */
   public GetIndexCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIndexCount(),
       'IndexBuffer:GetIndexCount .emmylua/IndexBuffer.d.lua:46 #1',
       { kind: 'integer' },
@@ -11360,32 +11409,31 @@ export class IndexBufferInstance {
   }
   /** Return IndexBuffer index size. */
   public GetIndexSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetIndexSize(),
       'IndexBuffer:GetIndexSize .emmylua/IndexBuffer.d.lua:49 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 IndexBuffer。 */
-  public static new(): IndexBuffer {
-    return IndexBufferInstance.wrap(
-      checkSdkReturn(Raw.IndexBuffer.new(), 'IndexBuffer.new .emmylua/IndexBuffer.d.lua:13 #1', {
+  public static construct(): IndexBuffer {
+    return IndexBuffer.wrap(
+      SdkReturn.check(Raw.IndexBuffer.new(), 'IndexBuffer.new .emmylua/IndexBuffer.d.lua:13 #1', {
         kind: 'IndexBuffer',
         classes: ['IndexBuffer'],
       }),
     )
   }
-}
-/** 以 IndexBufferInstance 访问 IndexBuffer 的属性和实例方法。 */
-export type IndexBuffer = IndexBufferInstance
-/** 创建使用默认参数的 IndexBuffer。 */
-export function IndexBuffer(): IndexBuffer {
-  return IndexBufferInstance.wrap(
-    checkSdkReturn(Raw.IndexBuffer(), 'IndexBuffer .emmylua/IndexBuffer.d.lua:6 #1', {
-      kind: 'IndexBuffer',
-      classes: ['IndexBuffer'],
-    }),
-  )
+
+  /** 创建使用默认参数的 IndexBuffer。 */
+  public static create(): IndexBuffer {
+    return IndexBuffer.wrap(
+      SdkReturn.check(Raw.IndexBuffer(), 'IndexBuffer .emmylua/IndexBuffer.d.lua:6 #1', {
+        kind: 'IndexBuffer',
+        classes: ['IndexBuffer'],
+      }),
+    )
+  }
 }
 
 /**
@@ -11393,15 +11441,15 @@ export function IndexBuffer(): IndexBuffer {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VertexBufferInstance {
+export class VertexBuffer {
   /** @internal */
   public readonly native: Raw.VertexBuffer
   private constructor(value: Raw.VertexBuffer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VertexBuffer): VertexBufferInstance {
-    return new VertexBufferInstance(value)
+  public static wrap(value: Raw.VertexBuffer): VertexBuffer {
+    return new VertexBuffer(value)
   }
   /** Whether shadowed is enabled for VertexBuffer. */
   public get shadowed(): boolean {
@@ -11430,7 +11478,7 @@ export class VertexBufferInstance {
   /** Set VertexBuffer shadowed. */
   public SetShadowed(enable: boolean): void {
     const [result] = this.native.SetShadowed(enable)
-    checkSdkReturn(result, 'VertexBuffer:SetShadowed .emmylua/VertexBuffer.d.lua:18 #1', {
+    SdkReturn.check(result, 'VertexBuffer:SetShadowed .emmylua/VertexBuffer.d.lua:18 #1', {
       kind: 'nil',
     })
   }
@@ -11440,7 +11488,7 @@ export class VertexBufferInstance {
     elements: ReadonlyArray<VertexElement>,
     ...options: [dynamic?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(
         vertexCount,
         elements.map((v) => v.native),
@@ -11452,7 +11500,7 @@ export class VertexBufferInstance {
   }
   /** Set VertexBuffer data. */
   public SetData(data: VectorBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetData(data.native),
       'VertexBuffer:SetData .emmylua/VertexBuffer.d.lua:34 #1',
       { kind: 'boolean' },
@@ -11465,7 +11513,7 @@ export class VertexBufferInstance {
     count: number,
     ...options: [discard?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetDataRange(data.native, start, count, ...options),
       'VertexBuffer:SetDataRange .emmylua/VertexBuffer.d.lua:41 #1',
       { kind: 'boolean' },
@@ -11473,8 +11521,8 @@ export class VertexBufferInstance {
   }
   /** Return VertexBuffer data. */
   public GetData(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.GetData(),
         'VertexBuffer:GetData .emmylua/VertexBuffer.d.lua:44 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -11483,7 +11531,7 @@ export class VertexBufferInstance {
   }
   /** Check whether VertexBuffer is shadowed. */
   public IsShadowed(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsShadowed(),
       'VertexBuffer:IsShadowed .emmylua/VertexBuffer.d.lua:47 #1',
       { kind: 'boolean' },
@@ -11491,7 +11539,7 @@ export class VertexBufferInstance {
   }
   /** 判断是否允许动态更新。 */
   public IsDynamic(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsDynamic(),
       'VertexBuffer:IsDynamic .emmylua/VertexBuffer.d.lua:50 #1',
       { kind: 'boolean' },
@@ -11499,7 +11547,7 @@ export class VertexBufferInstance {
   }
   /** Return VertexBuffer vertex count. */
   public GetVertexCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexCount(),
       'VertexBuffer:GetVertexCount .emmylua/VertexBuffer.d.lua:53 #1',
       { kind: 'integer' },
@@ -11507,7 +11555,7 @@ export class VertexBufferInstance {
   }
   /** Return VertexBuffer vertex size. */
   public GetVertexSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexSize(),
       'VertexBuffer:GetVertexSize .emmylua/VertexBuffer.d.lua:56 #1',
       { kind: 'integer' },
@@ -11515,18 +11563,18 @@ export class VertexBufferInstance {
   }
   /** Return VertexBuffer elements. */
   public GetElements(): ReadonlyArray<VertexElement> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetElements(),
       'VertexBuffer:GetElements .emmylua/VertexBuffer.d.lua:59 #1',
       { kind: 'array', element: { kind: 'VertexElement', classes: ['VertexElement'] } },
-    ).map((v) => VertexElementInstance.wrap(v))
+    ).map((v) => VertexElement.wrap(v))
   }
   /**
    * Check for element on VertexBuffer.
    * @param options - index — unsigned char
    */
   public HasElement(semantic: number, ...options: [index?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasElement(semantic, ...options),
       'VertexBuffer:HasElement .emmylua/VertexBuffer.d.lua:64 #1',
       { kind: 'boolean' },
@@ -11537,7 +11585,7 @@ export class VertexBufferInstance {
    * @param options - index — unsigned char
    */
   public GetElementOffset(semantic: number, ...options: [index?: number]): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetElementOffset(semantic, ...options),
       'VertexBuffer:GetElementOffset .emmylua/VertexBuffer.d.lua:75 #1',
       { kind: 'integer' },
@@ -11545,19 +11593,23 @@ export class VertexBufferInstance {
   }
   /** Return VertexBuffer element mask. */
   public GetElementMask(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetElementMask(),
       'VertexBuffer:GetElementMask .emmylua/VertexBuffer.d.lua:84 #1',
       { kind: 'integer' },
     )
   }
   /** 创建使用默认参数的 VertexBuffer。 */
-  public static new(): VertexBuffer {
-    return VertexBufferInstance.wrap(
-      checkSdkReturn(Raw.VertexBuffer.new(), 'VertexBuffer.new .emmylua/VertexBuffer.d.lua:14 #1', {
-        kind: 'VertexBuffer',
-        classes: ['VertexBuffer'],
-      }),
+  public static construct(): VertexBuffer {
+    return VertexBuffer.wrap(
+      SdkReturn.check(
+        Raw.VertexBuffer.new(),
+        'VertexBuffer.new .emmylua/VertexBuffer.d.lua:14 #1',
+        {
+          kind: 'VertexBuffer',
+          classes: ['VertexBuffer'],
+        },
+      ),
     )
   }
   /** Set VertexBuffer size by dimensions. */
@@ -11566,7 +11618,7 @@ export class VertexBufferInstance {
     elementMask: number,
     ...options: [dynamic?: boolean]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetSize(vertexCount, elementMask, ...options),
       'VertexBuffer:SetSize .emmylua/VertexBuffer.d.lua:30 #1',
       { kind: 'boolean' },
@@ -11582,7 +11634,7 @@ export class VertexBufferInstance {
     semantic: number,
     ...options: [index?: number]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasElement(typeValue, semantic, ...options),
       'VertexBuffer:HasElement .emmylua/VertexBuffer.d.lua:70 #1',
       { kind: 'boolean' },
@@ -11598,23 +11650,22 @@ export class VertexBufferInstance {
     semantic: number,
     ...options: [index?: number]
   ): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetElementOffset(typeValue, semantic, ...options),
       'VertexBuffer:GetElementOffset .emmylua/VertexBuffer.d.lua:81 #1',
       { kind: 'integer' },
     )
   }
-}
-/** 以 VertexBufferInstance 访问 VertexBuffer 的属性和实例方法。 */
-export type VertexBuffer = VertexBufferInstance
-/** 创建使用默认参数的 VertexBuffer。 */
-export function VertexBuffer(): VertexBuffer {
-  return VertexBufferInstance.wrap(
-    checkSdkReturn(Raw.VertexBuffer(), 'VertexBuffer .emmylua/VertexBuffer.d.lua:6 #1', {
-      kind: 'VertexBuffer',
-      classes: ['VertexBuffer'],
-    }),
-  )
+
+  /** 创建使用默认参数的 VertexBuffer。 */
+  public static create(): VertexBuffer {
+    return VertexBuffer.wrap(
+      SdkReturn.check(Raw.VertexBuffer(), 'VertexBuffer .emmylua/VertexBuffer.d.lua:6 #1', {
+        kind: 'VertexBuffer',
+        classes: ['VertexBuffer'],
+      }),
+    )
+  }
 }
 
 /**
@@ -11622,15 +11673,15 @@ export function VertexBuffer(): VertexBuffer {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsSettingsInstance {
+export class KawaiiPhysicsSettings {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSettings
   private constructor(value: Raw.KawaiiPhysicsSettings) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsSettings): KawaiiPhysicsSettingsInstance {
-    return new KawaiiPhysicsSettingsInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsSettings): KawaiiPhysicsSettings {
+    return new KawaiiPhysicsSettings(value)
   }
   /** Serialized as "Damping". */
   public get damping(): number {
@@ -11657,27 +11708,26 @@ export class KawaiiPhysicsSettingsInstance {
     return this.native.limitAngle
   }
   /** 创建使用默认参数的 KawaiiPhysicsSettings。 */
-  public static new(): KawaiiPhysicsSettings {
-    return KawaiiPhysicsSettingsInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsSettings {
+    return KawaiiPhysicsSettings.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsSettings.new(),
         'KawaiiPhysicsSettings.new .emmylua/KawaiiPhysics.d.lua:117 #1',
         { kind: 'KawaiiPhysicsSettings', classes: ['KawaiiPhysicsSettings'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsSettingsInstance 访问 KawaiiPhysicsSettings 的属性和实例方法。 */
-export type KawaiiPhysicsSettings = KawaiiPhysicsSettingsInstance
-/** 创建使用默认参数的 KawaiiPhysicsSettings。 */
-export function KawaiiPhysicsSettings(): KawaiiPhysicsSettings {
-  return KawaiiPhysicsSettingsInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsSettings(),
-      'KawaiiPhysicsSettings .emmylua/KawaiiPhysics.d.lua:108 #1',
-      { kind: 'KawaiiPhysicsSettings', classes: ['KawaiiPhysicsSettings'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsSettings。 */
+  public static create(): KawaiiPhysicsSettings {
+    return KawaiiPhysicsSettings.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsSettings(),
+        'KawaiiPhysicsSettings .emmylua/KawaiiPhysics.d.lua:108 #1',
+        { kind: 'KawaiiPhysicsSettings', classes: ['KawaiiPhysicsSettings'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -11685,17 +11735,15 @@ export function KawaiiPhysicsSettings(): KawaiiPhysicsSettings {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsRootBoneSettingInstance {
+export class KawaiiPhysicsRootBoneSetting {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsRootBoneSetting
   private constructor(value: Raw.KawaiiPhysicsRootBoneSetting) {
     this.native = value
   }
   /** @internal */
-  public static wrap(
-    value: Raw.KawaiiPhysicsRootBoneSetting,
-  ): KawaiiPhysicsRootBoneSettingInstance {
-    return new KawaiiPhysicsRootBoneSettingInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsRootBoneSetting): KawaiiPhysicsRootBoneSetting {
+    return new KawaiiPhysicsRootBoneSetting(value)
   }
   /** Serialized as "Root Bone". */
   public get rootBone(): string {
@@ -11710,27 +11758,26 @@ export class KawaiiPhysicsRootBoneSettingInstance {
     return this.native.useOverrideExcludeBones
   }
   /** 创建使用默认参数的 KawaiiPhysicsRootBoneSetting。 */
-  public static new(): KawaiiPhysicsRootBoneSetting {
-    return KawaiiPhysicsRootBoneSettingInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsRootBoneSetting {
+    return KawaiiPhysicsRootBoneSetting.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsRootBoneSetting.new(),
         'KawaiiPhysicsRootBoneSetting.new .emmylua/KawaiiPhysics.d.lua:128 #1',
         { kind: 'KawaiiPhysicsRootBoneSetting', classes: ['KawaiiPhysicsRootBoneSetting'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsRootBoneSettingInstance 访问 KawaiiPhysicsRootBoneSetting 的属性和实例方法。 */
-export type KawaiiPhysicsRootBoneSetting = KawaiiPhysicsRootBoneSettingInstance
-/** 创建使用默认参数的 KawaiiPhysicsRootBoneSetting。 */
-export function KawaiiPhysicsRootBoneSetting(): KawaiiPhysicsRootBoneSetting {
-  return KawaiiPhysicsRootBoneSettingInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsRootBoneSetting(),
-      'KawaiiPhysicsRootBoneSetting .emmylua/KawaiiPhysics.d.lua:122 #1',
-      { kind: 'KawaiiPhysicsRootBoneSetting', classes: ['KawaiiPhysicsRootBoneSetting'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsRootBoneSetting。 */
+  public static create(): KawaiiPhysicsRootBoneSetting {
+    return KawaiiPhysicsRootBoneSetting.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsRootBoneSetting(),
+        'KawaiiPhysicsRootBoneSetting .emmylua/KawaiiPhysics.d.lua:122 #1',
+        { kind: 'KawaiiPhysicsRootBoneSetting', classes: ['KawaiiPhysicsRootBoneSetting'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -11738,15 +11785,15 @@ export function KawaiiPhysicsRootBoneSetting(): KawaiiPhysicsRootBoneSetting {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsSphericalLimitInstance {
+export class KawaiiPhysicsSphericalLimit {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSphericalLimit
   private constructor(value: Raw.KawaiiPhysicsSphericalLimit) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsSphericalLimit): KawaiiPhysicsSphericalLimitInstance {
-    return new KawaiiPhysicsSphericalLimitInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsSphericalLimit): KawaiiPhysicsSphericalLimit {
+    return new KawaiiPhysicsSphericalLimit(value)
   }
   /** Serialized as "Radius". */
   public get radius(): number {
@@ -11757,27 +11804,26 @@ export class KawaiiPhysicsSphericalLimitInstance {
     return this.native.limitType
   }
   /** 创建使用默认参数的 KawaiiPhysicsSphericalLimit。 */
-  public static new(): KawaiiPhysicsSphericalLimit {
-    return KawaiiPhysicsSphericalLimitInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsSphericalLimit {
+    return KawaiiPhysicsSphericalLimit.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsSphericalLimit.new(),
         'KawaiiPhysicsSphericalLimit.new .emmylua/KawaiiPhysics.d.lua:145 #1',
         { kind: 'KawaiiPhysicsSphericalLimit', classes: ['KawaiiPhysicsSphericalLimit'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsSphericalLimitInstance 访问 KawaiiPhysicsSphericalLimit 的属性和实例方法。 */
-export type KawaiiPhysicsSphericalLimit = KawaiiPhysicsSphericalLimitInstance
-/** 创建使用默认参数的 KawaiiPhysicsSphericalLimit。 */
-export function KawaiiPhysicsSphericalLimit(): KawaiiPhysicsSphericalLimit {
-  return KawaiiPhysicsSphericalLimitInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsSphericalLimit(),
-      'KawaiiPhysicsSphericalLimit .emmylua/KawaiiPhysics.d.lua:140 #1',
-      { kind: 'KawaiiPhysicsSphericalLimit', classes: ['KawaiiPhysicsSphericalLimit'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsSphericalLimit。 */
+  public static create(): KawaiiPhysicsSphericalLimit {
+    return KawaiiPhysicsSphericalLimit.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsSphericalLimit(),
+        'KawaiiPhysicsSphericalLimit .emmylua/KawaiiPhysics.d.lua:140 #1',
+        { kind: 'KawaiiPhysicsSphericalLimit', classes: ['KawaiiPhysicsSphericalLimit'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -11785,15 +11831,15 @@ export function KawaiiPhysicsSphericalLimit(): KawaiiPhysicsSphericalLimit {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsCapsuleLimitInstance {
+export class KawaiiPhysicsCapsuleLimit {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsCapsuleLimit
   private constructor(value: Raw.KawaiiPhysicsCapsuleLimit) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsCapsuleLimit): KawaiiPhysicsCapsuleLimitInstance {
-    return new KawaiiPhysicsCapsuleLimitInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsCapsuleLimit): KawaiiPhysicsCapsuleLimit {
+    return new KawaiiPhysicsCapsuleLimit(value)
   }
   /** Serialized as "Radius". */
   public get radius(): number {
@@ -11804,27 +11850,26 @@ export class KawaiiPhysicsCapsuleLimitInstance {
     return this.native.length
   }
   /** 创建使用默认参数的 KawaiiPhysicsCapsuleLimit。 */
-  public static new(): KawaiiPhysicsCapsuleLimit {
-    return KawaiiPhysicsCapsuleLimitInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsCapsuleLimit {
+    return KawaiiPhysicsCapsuleLimit.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsCapsuleLimit.new(),
         'KawaiiPhysicsCapsuleLimit.new .emmylua/KawaiiPhysics.d.lua:155 #1',
         { kind: 'KawaiiPhysicsCapsuleLimit', classes: ['KawaiiPhysicsCapsuleLimit'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsCapsuleLimitInstance 访问 KawaiiPhysicsCapsuleLimit 的属性和实例方法。 */
-export type KawaiiPhysicsCapsuleLimit = KawaiiPhysicsCapsuleLimitInstance
-/** 创建使用默认参数的 KawaiiPhysicsCapsuleLimit。 */
-export function KawaiiPhysicsCapsuleLimit(): KawaiiPhysicsCapsuleLimit {
-  return KawaiiPhysicsCapsuleLimitInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsCapsuleLimit(),
-      'KawaiiPhysicsCapsuleLimit .emmylua/KawaiiPhysics.d.lua:150 #1',
-      { kind: 'KawaiiPhysicsCapsuleLimit', classes: ['KawaiiPhysicsCapsuleLimit'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsCapsuleLimit。 */
+  public static create(): KawaiiPhysicsCapsuleLimit {
+    return KawaiiPhysicsCapsuleLimit.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsCapsuleLimit(),
+        'KawaiiPhysicsCapsuleLimit .emmylua/KawaiiPhysics.d.lua:150 #1',
+        { kind: 'KawaiiPhysicsCapsuleLimit', classes: ['KawaiiPhysicsCapsuleLimit'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -11832,42 +11877,41 @@ export function KawaiiPhysicsCapsuleLimit(): KawaiiPhysicsCapsuleLimit {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsBoxLimitInstance {
+export class KawaiiPhysicsBoxLimit {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsBoxLimit
   private constructor(value: Raw.KawaiiPhysicsBoxLimit) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsBoxLimit): KawaiiPhysicsBoxLimitInstance {
-    return new KawaiiPhysicsBoxLimitInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsBoxLimit): KawaiiPhysicsBoxLimit {
+    return new KawaiiPhysicsBoxLimit(value)
   }
   /** Half size of the box along its local axes. Serialized as "Extent". */
   public get extent(): Vector3 {
-    return Vector3Instance.wrap(this.native.extent)
+    return Vector3.wrap(this.native.extent)
   }
   /** 创建使用默认参数的 KawaiiPhysicsBoxLimit。 */
-  public static new(): KawaiiPhysicsBoxLimit {
-    return KawaiiPhysicsBoxLimitInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsBoxLimit {
+    return KawaiiPhysicsBoxLimit.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsBoxLimit.new(),
         'KawaiiPhysicsBoxLimit.new .emmylua/KawaiiPhysics.d.lua:164 #1',
         { kind: 'KawaiiPhysicsBoxLimit', classes: ['KawaiiPhysicsBoxLimit'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsBoxLimitInstance 访问 KawaiiPhysicsBoxLimit 的属性和实例方法。 */
-export type KawaiiPhysicsBoxLimit = KawaiiPhysicsBoxLimitInstance
-/** 创建使用默认参数的 KawaiiPhysicsBoxLimit。 */
-export function KawaiiPhysicsBoxLimit(): KawaiiPhysicsBoxLimit {
-  return KawaiiPhysicsBoxLimitInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsBoxLimit(),
-      'KawaiiPhysicsBoxLimit .emmylua/KawaiiPhysics.d.lua:160 #1',
-      { kind: 'KawaiiPhysicsBoxLimit', classes: ['KawaiiPhysicsBoxLimit'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsBoxLimit。 */
+  public static create(): KawaiiPhysicsBoxLimit {
+    return KawaiiPhysicsBoxLimit.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsBoxLimit(),
+        'KawaiiPhysicsBoxLimit .emmylua/KawaiiPhysics.d.lua:160 #1',
+        { kind: 'KawaiiPhysicsBoxLimit', classes: ['KawaiiPhysicsBoxLimit'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -11875,38 +11919,37 @@ export function KawaiiPhysicsBoxLimit(): KawaiiPhysicsBoxLimit {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsPlanarLimitInstance {
+export class KawaiiPhysicsPlanarLimit {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsPlanarLimit
   private constructor(value: Raw.KawaiiPhysicsPlanarLimit) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsPlanarLimit): KawaiiPhysicsPlanarLimitInstance {
-    return new KawaiiPhysicsPlanarLimitInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsPlanarLimit): KawaiiPhysicsPlanarLimit {
+    return new KawaiiPhysicsPlanarLimit(value)
   }
   /** 创建使用默认参数的 KawaiiPhysicsPlanarLimit。 */
-  public static new(): KawaiiPhysicsPlanarLimit {
-    return KawaiiPhysicsPlanarLimitInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsPlanarLimit {
+    return KawaiiPhysicsPlanarLimit.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsPlanarLimit.new(),
         'KawaiiPhysicsPlanarLimit.new .emmylua/KawaiiPhysics.d.lua:172 #1',
         { kind: 'KawaiiPhysicsPlanarLimit', classes: ['KawaiiPhysicsPlanarLimit'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsPlanarLimitInstance 访问 KawaiiPhysicsPlanarLimit 的属性和实例方法。 */
-export type KawaiiPhysicsPlanarLimit = KawaiiPhysicsPlanarLimitInstance
-/** 创建使用默认参数的 KawaiiPhysicsPlanarLimit。 */
-export function KawaiiPhysicsPlanarLimit(): KawaiiPhysicsPlanarLimit {
-  return KawaiiPhysicsPlanarLimitInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsPlanarLimit(),
-      'KawaiiPhysicsPlanarLimit .emmylua/KawaiiPhysics.d.lua:169 #1',
-      { kind: 'KawaiiPhysicsPlanarLimit', classes: ['KawaiiPhysicsPlanarLimit'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsPlanarLimit。 */
+  public static create(): KawaiiPhysicsPlanarLimit {
+    return KawaiiPhysicsPlanarLimit.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsPlanarLimit(),
+        'KawaiiPhysicsPlanarLimit .emmylua/KawaiiPhysics.d.lua:169 #1',
+        { kind: 'KawaiiPhysicsPlanarLimit', classes: ['KawaiiPhysicsPlanarLimit'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -11914,7 +11957,7 @@ export function KawaiiPhysicsPlanarLimit(): KawaiiPhysicsPlanarLimit {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsModifyBoneConstraintInstance {
+export class KawaiiPhysicsModifyBoneConstraint {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsModifyBoneConstraint
   private constructor(value: Raw.KawaiiPhysicsModifyBoneConstraint) {
@@ -11923,8 +11966,8 @@ export class KawaiiPhysicsModifyBoneConstraintInstance {
   /** @internal */
   public static wrap(
     value: Raw.KawaiiPhysicsModifyBoneConstraint,
-  ): KawaiiPhysicsModifyBoneConstraintInstance {
-    return new KawaiiPhysicsModifyBoneConstraintInstance(value)
+  ): KawaiiPhysicsModifyBoneConstraint {
+    return new KawaiiPhysicsModifyBoneConstraint(value)
   }
   /** Serialized as "Bone 1". */
   public get bone1(): string {
@@ -11947,9 +11990,9 @@ export class KawaiiPhysicsModifyBoneConstraintInstance {
     return this.native.excludeFromSubdivision
   }
   /** 创建使用默认参数的 KawaiiPhysicsModifyBoneConstraint。 */
-  public static new(): KawaiiPhysicsModifyBoneConstraint {
-    return KawaiiPhysicsModifyBoneConstraintInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsModifyBoneConstraint {
+    return KawaiiPhysicsModifyBoneConstraint.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsModifyBoneConstraint.new(),
         'KawaiiPhysicsModifyBoneConstraint.new .emmylua/KawaiiPhysics.d.lua:185 #1',
         {
@@ -11959,18 +12002,20 @@ export class KawaiiPhysicsModifyBoneConstraintInstance {
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsModifyBoneConstraintInstance 访问 KawaiiPhysicsModifyBoneConstraint 的属性和实例方法。 */
-export type KawaiiPhysicsModifyBoneConstraint = KawaiiPhysicsModifyBoneConstraintInstance
-/** 创建使用默认参数的 KawaiiPhysicsModifyBoneConstraint。 */
-export function KawaiiPhysicsModifyBoneConstraint(): KawaiiPhysicsModifyBoneConstraint {
-  return KawaiiPhysicsModifyBoneConstraintInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsModifyBoneConstraint(),
-      'KawaiiPhysicsModifyBoneConstraint .emmylua/KawaiiPhysics.d.lua:177 #1',
-      { kind: 'KawaiiPhysicsModifyBoneConstraint', classes: ['KawaiiPhysicsModifyBoneConstraint'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsModifyBoneConstraint。 */
+  public static create(): KawaiiPhysicsModifyBoneConstraint {
+    return KawaiiPhysicsModifyBoneConstraint.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsModifyBoneConstraint(),
+        'KawaiiPhysicsModifyBoneConstraint .emmylua/KawaiiPhysics.d.lua:177 #1',
+        {
+          kind: 'KawaiiPhysicsModifyBoneConstraint',
+          classes: ['KawaiiPhysicsModifyBoneConstraint'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -11978,15 +12023,15 @@ export function KawaiiPhysicsModifyBoneConstraint(): KawaiiPhysicsModifyBoneCons
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsSyncTargetRootInstance {
+export class KawaiiPhysicsSyncTargetRoot {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSyncTargetRoot
   private constructor(value: Raw.KawaiiPhysicsSyncTargetRoot) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsSyncTargetRoot): KawaiiPhysicsSyncTargetRootInstance {
-    return new KawaiiPhysicsSyncTargetRootInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsSyncTargetRoot): KawaiiPhysicsSyncTargetRoot {
+    return new KawaiiPhysicsSyncTargetRoot(value)
   }
   /** Serialized as "Bone". */
   public get bone(): string {
@@ -11998,30 +12043,29 @@ export class KawaiiPhysicsSyncTargetRootInstance {
   }
   /** Scale by length rate from this root (X: length rate, Y: scale); empty applies the full movement. Serialized as "Scale Curve By Bone Length Rate". */
   public get scaleCurveByBoneLengthRate(): FloatCurve {
-    return FloatCurveInstance.wrap(this.native.scaleCurveByBoneLengthRate)
+    return FloatCurve.wrap(this.native.scaleCurveByBoneLengthRate)
   }
   /** 创建使用默认参数的 KawaiiPhysicsSyncTargetRoot。 */
-  public static new(): KawaiiPhysicsSyncTargetRoot {
-    return KawaiiPhysicsSyncTargetRootInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsSyncTargetRoot {
+    return KawaiiPhysicsSyncTargetRoot.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsSyncTargetRoot.new(),
         'KawaiiPhysicsSyncTargetRoot.new .emmylua/KawaiiPhysics.d.lua:196 #1',
         { kind: 'KawaiiPhysicsSyncTargetRoot', classes: ['KawaiiPhysicsSyncTargetRoot'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsSyncTargetRootInstance 访问 KawaiiPhysicsSyncTargetRoot 的属性和实例方法。 */
-export type KawaiiPhysicsSyncTargetRoot = KawaiiPhysicsSyncTargetRootInstance
-/** 创建使用默认参数的 KawaiiPhysicsSyncTargetRoot。 */
-export function KawaiiPhysicsSyncTargetRoot(): KawaiiPhysicsSyncTargetRoot {
-  return KawaiiPhysicsSyncTargetRootInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsSyncTargetRoot(),
-      'KawaiiPhysicsSyncTargetRoot .emmylua/KawaiiPhysics.d.lua:190 #1',
-      { kind: 'KawaiiPhysicsSyncTargetRoot', classes: ['KawaiiPhysicsSyncTargetRoot'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsSyncTargetRoot。 */
+  public static create(): KawaiiPhysicsSyncTargetRoot {
+    return KawaiiPhysicsSyncTargetRoot.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsSyncTargetRoot(),
+        'KawaiiPhysicsSyncTargetRoot .emmylua/KawaiiPhysics.d.lua:190 #1',
+        { kind: 'KawaiiPhysicsSyncTargetRoot', classes: ['KawaiiPhysicsSyncTargetRoot'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -12029,15 +12073,15 @@ export function KawaiiPhysicsSyncTargetRoot(): KawaiiPhysicsSyncTargetRoot {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class KawaiiPhysicsSyncBoneInstance {
+export class KawaiiPhysicsSyncBone {
   /** @internal */
   public readonly native: Raw.KawaiiPhysicsSyncBone
   private constructor(value: Raw.KawaiiPhysicsSyncBone) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.KawaiiPhysicsSyncBone): KawaiiPhysicsSyncBoneInstance {
-    return new KawaiiPhysicsSyncBoneInstance(value)
+  public static wrap(value: Raw.KawaiiPhysicsSyncBone): KawaiiPhysicsSyncBone {
+    return new KawaiiPhysicsSyncBone(value)
   }
   /** Serialized as "Bone". */
   public get bone(): string {
@@ -12045,11 +12089,11 @@ export class KawaiiPhysicsSyncBoneInstance {
   }
   /** Overall scale per axis, clamped to [0, 1] when applied to the component. Serialized as "Global Scale". */
   public get globalScale(): Vector3 {
-    return Vector3Instance.wrap(this.native.globalScale)
+    return Vector3.wrap(this.native.globalScale)
   }
   /** Scale by movement distance (X: distance, Y: scale); empty applies the full movement. Serialized as "Scale Curve By Delta Distance". */
   public get scaleCurveByDeltaDistance(): FloatCurve {
-    return FloatCurveInstance.wrap(this.native.scaleCurveByDeltaDistance)
+    return FloatCurve.wrap(this.native.scaleCurveByDeltaDistance)
   }
   /** Serialized as "Apply Direction X". */
   public get applyDirectionX(): number {
@@ -12082,7 +12126,7 @@ export class KawaiiPhysicsSyncBoneInstance {
   /** Add, read or replace target roots; indices are zero-based. Serialized as "Target Roots". */
   public AddTargetRoot(value: KawaiiPhysicsSyncTargetRoot): void {
     const [result] = this.native.AddTargetRoot(value.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'KawaiiPhysicsSyncBone:AddTargetRoot .emmylua/KawaiiPhysics.d.lua:219 #1',
       { kind: 'nil' },
@@ -12091,7 +12135,7 @@ export class KawaiiPhysicsSyncBoneInstance {
   /** Clear KawaiiPhysicsSyncBone target roots. */
   public ClearTargetRoots(): void {
     const [result] = this.native.ClearTargetRoots()
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'KawaiiPhysicsSyncBone:ClearTargetRoots .emmylua/KawaiiPhysics.d.lua:222 #1',
       { kind: 'nil' },
@@ -12099,7 +12143,7 @@ export class KawaiiPhysicsSyncBoneInstance {
   }
   /** Return KawaiiPhysicsSyncBone number of target roots. */
   public GetNumTargetRoots(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumTargetRoots(),
       'KawaiiPhysicsSyncBone:GetNumTargetRoots .emmylua/KawaiiPhysics.d.lua:225 #1',
       { kind: 'integer' },
@@ -12107,8 +12151,8 @@ export class KawaiiPhysicsSyncBoneInstance {
   }
   /** Return KawaiiPhysicsSyncBone target root. */
   public GetTargetRoot(index: number): KawaiiPhysicsSyncTargetRoot {
-    return KawaiiPhysicsSyncTargetRootInstance.wrap(
-      checkSdkReturn(
+    return KawaiiPhysicsSyncTargetRoot.wrap(
+      SdkReturn.check(
         this.native.GetTargetRoot(index),
         'KawaiiPhysicsSyncBone:GetTargetRoot .emmylua/KawaiiPhysics.d.lua:229 #1',
         { kind: 'KawaiiPhysicsSyncTargetRoot', classes: ['KawaiiPhysicsSyncTargetRoot'] },
@@ -12117,34 +12161,33 @@ export class KawaiiPhysicsSyncBoneInstance {
   }
   /** Set KawaiiPhysicsSyncBone target root. */
   public SetTargetRoot(index: number, value: KawaiiPhysicsSyncTargetRoot): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTargetRoot(index, value.native),
       'KawaiiPhysicsSyncBone:SetTargetRoot .emmylua/KawaiiPhysics.d.lua:234 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 KawaiiPhysicsSyncBone。 */
-  public static new(): KawaiiPhysicsSyncBone {
-    return KawaiiPhysicsSyncBoneInstance.wrap(
-      checkSdkReturn(
+  public static construct(): KawaiiPhysicsSyncBone {
+    return KawaiiPhysicsSyncBone.wrap(
+      SdkReturn.check(
         Raw.KawaiiPhysicsSyncBone.new(),
         'KawaiiPhysicsSyncBone.new .emmylua/KawaiiPhysics.d.lua:214 #1',
         { kind: 'KawaiiPhysicsSyncBone', classes: ['KawaiiPhysicsSyncBone'] },
       ),
     )
   }
-}
-/** 以 KawaiiPhysicsSyncBoneInstance 访问 KawaiiPhysicsSyncBone 的属性和实例方法。 */
-export type KawaiiPhysicsSyncBone = KawaiiPhysicsSyncBoneInstance
-/** 创建使用默认参数的 KawaiiPhysicsSyncBone。 */
-export function KawaiiPhysicsSyncBone(): KawaiiPhysicsSyncBone {
-  return KawaiiPhysicsSyncBoneInstance.wrap(
-    checkSdkReturn(
-      Raw.KawaiiPhysicsSyncBone(),
-      'KawaiiPhysicsSyncBone .emmylua/KawaiiPhysics.d.lua:201 #1',
-      { kind: 'KawaiiPhysicsSyncBone', classes: ['KawaiiPhysicsSyncBone'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 KawaiiPhysicsSyncBone。 */
+  public static create(): KawaiiPhysicsSyncBone {
+    return KawaiiPhysicsSyncBone.wrap(
+      SdkReturn.check(
+        Raw.KawaiiPhysicsSyncBone(),
+        'KawaiiPhysicsSyncBone .emmylua/KawaiiPhysics.d.lua:201 #1',
+        { kind: 'KawaiiPhysicsSyncBone', classes: ['KawaiiPhysicsSyncBone'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -12152,19 +12195,19 @@ export function KawaiiPhysicsSyncBone(): KawaiiPhysicsSyncBone {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ColorFrameInstance {
+export class ColorFrame {
   /** @internal */
   public readonly native: Raw.ColorFrame
   private constructor(value: Raw.ColorFrame) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ColorFrame): ColorFrameInstance {
-    return new ColorFrameInstance(value)
+  public static wrap(value: Raw.ColorFrame): ColorFrame {
+    return new ColorFrame(value)
   }
   /** 绘制颜色。 */
   public get color(): Color {
-    return ColorInstance.wrap(this.native.color)
+    return Color.wrap(this.native.color)
   }
   /** 时间值。 */
   public get time(): number {
@@ -12172,8 +12215,8 @@ export class ColorFrameInstance {
   }
   /** 在相邻采样点之间计算给定位置的插值。 */
   public Interpolate(next: ColorFrame, time: number): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.Interpolate(next.native, time),
         'ColorFrame:Interpolate .emmylua/ParticleEffect.d.lua:30 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -12181,16 +12224,16 @@ export class ColorFrameInstance {
     )
   }
   /** 用 color 创建 ColorFrame。 */
-  public static new(...args: [color: Color]): ColorFrame
+  public static construct(...args: [color: Color]): ColorFrame
   /** 用 color、time 创建 ColorFrame。 */
-  public static new(...args: [color: Color, time: number]): ColorFrame
+  public static construct(...args: [color: Color, time: number]): ColorFrame
   /** 创建使用默认参数的 ColorFrame。 */
-  public static new(...args: []): ColorFrame
-  public static new(...args: [color: Color] | [color: Color, time: number] | []): ColorFrame {
+  public static construct(...args: []): ColorFrame
+  public static construct(...args: [color: Color] | [color: Color, time: number] | []): ColorFrame {
     switch (args.length) {
       case 0: {
-        return ColorFrameInstance.wrap(
-          checkSdkReturn(
+        return ColorFrame.wrap(
+          SdkReturn.check(
             Raw.ColorFrame.new(),
             'ColorFrame.new .emmylua/ParticleEffect.d.lua:25 #1',
             { kind: 'ColorFrame', classes: ['ColorFrame'] },
@@ -12199,8 +12242,8 @@ export class ColorFrameInstance {
       }
       case 1: {
         const [v0] = args
-        return ColorFrameInstance.wrap(
-          checkSdkReturn(
+        return ColorFrame.wrap(
+          SdkReturn.check(
             Raw.ColorFrame.new(v0.native),
             'ColorFrame.new .emmylua/ParticleEffect.d.lua:21 #1',
             { kind: 'ColorFrame', classes: ['ColorFrame'] },
@@ -12209,8 +12252,8 @@ export class ColorFrameInstance {
       }
       case 2: {
         const [v0, v1] = args
-        return ColorFrameInstance.wrap(
-          checkSdkReturn(
+        return ColorFrame.wrap(
+          SdkReturn.check(
             Raw.ColorFrame.new(v0.native, v1),
             'ColorFrame.new .emmylua/ParticleEffect.d.lua:23 #1',
             { kind: 'ColorFrame', classes: ['ColorFrame'] },
@@ -12219,47 +12262,43 @@ export class ColorFrameInstance {
       }
     }
   }
-}
-/** 以 ColorFrameInstance 访问 ColorFrame 的属性和实例方法。 */
-export type ColorFrame = ColorFrameInstance
 
-/** 用 color 创建 ColorFrame。 */
-export function ColorFrame(...args: [color: Color]): ColorFrame
-/** 用 color、time 创建 ColorFrame。 */
-export function ColorFrame(...args: [color: Color, time: number]): ColorFrame
-/** 创建使用默认参数的 ColorFrame。 */
-export function ColorFrame(...args: []): ColorFrame
-export function ColorFrame(
-  ...values: [color: Color] | [color: Color, time: number] | []
-): ColorFrame {
-  switch (values.length) {
-    case 0: {
-      return ColorFrameInstance.wrap(
-        checkSdkReturn(Raw.ColorFrame(), 'ColorFrame .emmylua/ParticleEffect.d.lua:16 #1', {
-          kind: 'ColorFrame',
-          classes: ['ColorFrame'],
-        }),
-      )
-    }
-    case 1: {
-      const [arg0] = values
-      return ColorFrameInstance.wrap(
-        checkSdkReturn(
-          Raw.ColorFrame(arg0.native),
-          'ColorFrame .emmylua/ParticleEffect.d.lua:14 #1',
-          { kind: 'ColorFrame', classes: ['ColorFrame'] },
-        ),
-      )
-    }
-    case 2: {
-      const [arg0, arg1] = values
-      return ColorFrameInstance.wrap(
-        checkSdkReturn(
-          Raw.ColorFrame(arg0.native, arg1),
-          'ColorFrame .emmylua/ParticleEffect.d.lua:15 #1',
-          { kind: 'ColorFrame', classes: ['ColorFrame'] },
-        ),
-      )
+  /** 用 color 创建 ColorFrame。 */
+  public static create(...args: [color: Color]): ColorFrame
+  /** 用 color、time 创建 ColorFrame。 */
+  public static create(...args: [color: Color, time: number]): ColorFrame
+  /** 创建使用默认参数的 ColorFrame。 */
+  public static create(...args: []): ColorFrame
+  public static create(...values: [color: Color] | [color: Color, time: number] | []): ColorFrame {
+    switch (values.length) {
+      case 0: {
+        return ColorFrame.wrap(
+          SdkReturn.check(Raw.ColorFrame(), 'ColorFrame .emmylua/ParticleEffect.d.lua:16 #1', {
+            kind: 'ColorFrame',
+            classes: ['ColorFrame'],
+          }),
+        )
+      }
+      case 1: {
+        const [arg0] = values
+        return ColorFrame.wrap(
+          SdkReturn.check(
+            Raw.ColorFrame(arg0.native),
+            'ColorFrame .emmylua/ParticleEffect.d.lua:14 #1',
+            { kind: 'ColorFrame', classes: ['ColorFrame'] },
+          ),
+        )
+      }
+      case 2: {
+        const [arg0, arg1] = values
+        return ColorFrame.wrap(
+          SdkReturn.check(
+            Raw.ColorFrame(arg0.native, arg1),
+            'ColorFrame .emmylua/ParticleEffect.d.lua:15 #1',
+            { kind: 'ColorFrame', classes: ['ColorFrame'] },
+          ),
+        )
+      }
     }
   }
 }
@@ -12269,45 +12308,44 @@ export function ColorFrame(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TextureFrameInstance {
+export class TextureFrame {
   /** @internal */
   public readonly native: Raw.TextureFrame
   private constructor(value: Raw.TextureFrame) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.TextureFrame): TextureFrameInstance {
-    return new TextureFrameInstance(value)
+  public static wrap(value: Raw.TextureFrame): TextureFrame {
+    return new TextureFrame(value)
   }
   /** The TextureFrame uv. */
   public get uv(): Rect {
-    return RectInstance.wrap(this.native.uv)
+    return Rect.wrap(this.native.uv)
   }
   /** 时间值。 */
   public get time(): number {
     return this.native.time
   }
   /** 创建使用默认参数的 TextureFrame。 */
-  public static new(): TextureFrame {
-    return TextureFrameInstance.wrap(
-      checkSdkReturn(
+  public static construct(): TextureFrame {
+    return TextureFrame.wrap(
+      SdkReturn.check(
         Raw.TextureFrame.new(),
         'TextureFrame.new .emmylua/ParticleEffect.d.lua:40 #1',
         { kind: 'TextureFrame', classes: ['TextureFrame'] },
       ),
     )
   }
-}
-/** 以 TextureFrameInstance 访问 TextureFrame 的属性和实例方法。 */
-export type TextureFrame = TextureFrameInstance
-/** 创建使用默认参数的 TextureFrame。 */
-export function TextureFrame(): TextureFrame {
-  return TextureFrameInstance.wrap(
-    checkSdkReturn(Raw.TextureFrame(), 'TextureFrame .emmylua/ParticleEffect.d.lua:35 #1', {
-      kind: 'TextureFrame',
-      classes: ['TextureFrame'],
-    }),
-  )
+
+  /** 创建使用默认参数的 TextureFrame。 */
+  public static create(): TextureFrame {
+    return TextureFrame.wrap(
+      SdkReturn.check(Raw.TextureFrame(), 'TextureFrame .emmylua/ParticleEffect.d.lua:35 #1', {
+        kind: 'TextureFrame',
+        classes: ['TextureFrame'],
+      }),
+    )
+  }
 }
 
 /**
@@ -12315,15 +12353,15 @@ export function TextureFrame(): TextureFrame {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class PassInstance {
+export class Pass {
   /** @internal */
   public readonly native: Raw.Pass
   private constructor(value: Raw.Pass) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Pass): PassInstance {
-    return new PassInstance(value)
+  public static wrap(value: Raw.Pass): Pass {
+    return new Pass(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -12436,98 +12474,98 @@ export class PassInstance {
   /** Set Pass blend mode. */
   public SetBlendMode(mode: number): void {
     const [result] = this.native.SetBlendMode(mode)
-    checkSdkReturn(result, 'Pass:SetBlendMode .emmylua/Technique.d.lua:34 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetBlendMode .emmylua/Technique.d.lua:34 #1', { kind: 'nil' })
   }
   /** Set Pass cull mode. */
   public SetCullMode(mode: number): void {
     const [result] = this.native.SetCullMode(mode)
-    checkSdkReturn(result, 'Pass:SetCullMode .emmylua/Technique.d.lua:38 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetCullMode .emmylua/Technique.d.lua:38 #1', { kind: 'nil' })
   }
   /** Set Pass depth test mode. */
   public SetDepthTestMode(mode: number): void {
     const [result] = this.native.SetDepthTestMode(mode)
-    checkSdkReturn(result, 'Pass:SetDepthTestMode .emmylua/Technique.d.lua:42 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetDepthTestMode .emmylua/Technique.d.lua:42 #1', { kind: 'nil' })
   }
   /** Set Pass lighting mode. */
   public SetLightingMode(mode: number): void {
     const [result] = this.native.SetLightingMode(mode)
-    checkSdkReturn(result, 'Pass:SetLightingMode .emmylua/Technique.d.lua:46 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetLightingMode .emmylua/Technique.d.lua:46 #1', { kind: 'nil' })
   }
   /** Set Pass depth write. */
   public SetDepthWrite(enable: boolean): void {
     const [result] = this.native.SetDepthWrite(enable)
-    checkSdkReturn(result, 'Pass:SetDepthWrite .emmylua/Technique.d.lua:50 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetDepthWrite .emmylua/Technique.d.lua:50 #1', { kind: 'nil' })
   }
   /** Set Pass alpha to coverage. */
   public SetAlphaToCoverage(enable: boolean): void {
     const [result] = this.native.SetAlphaToCoverage(enable)
-    checkSdkReturn(result, 'Pass:SetAlphaToCoverage .emmylua/Technique.d.lua:54 #1', {
+    SdkReturn.check(result, 'Pass:SetAlphaToCoverage .emmylua/Technique.d.lua:54 #1', {
       kind: 'nil',
     })
   }
   /** Set Pass is desktop. */
   public SetIsDesktop(enable: boolean): void {
     const [result] = this.native.SetIsDesktop(enable)
-    checkSdkReturn(result, 'Pass:SetIsDesktop .emmylua/Technique.d.lua:58 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetIsDesktop .emmylua/Technique.d.lua:58 #1', { kind: 'nil' })
   }
   /** Set Pass vertex shader. */
   public SetVertexShader(name: string): void {
     const [result] = this.native.SetVertexShader(name)
-    checkSdkReturn(result, 'Pass:SetVertexShader .emmylua/Technique.d.lua:62 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetVertexShader .emmylua/Technique.d.lua:62 #1', { kind: 'nil' })
   }
   /** Set Pass pixel shader. */
   public SetPixelShader(name: string): void {
     const [result] = this.native.SetPixelShader(name)
-    checkSdkReturn(result, 'Pass:SetPixelShader .emmylua/Technique.d.lua:66 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:SetPixelShader .emmylua/Technique.d.lua:66 #1', { kind: 'nil' })
   }
   /** Set Pass vertex shader defines. */
   public SetVertexShaderDefines(defines: string): void {
     const [result] = this.native.SetVertexShaderDefines(defines)
-    checkSdkReturn(result, 'Pass:SetVertexShaderDefines .emmylua/Technique.d.lua:70 #1', {
+    SdkReturn.check(result, 'Pass:SetVertexShaderDefines .emmylua/Technique.d.lua:70 #1', {
       kind: 'nil',
     })
   }
   /** Set Pass pixel shader defines. */
   public SetPixelShaderDefines(defines: string): void {
     const [result] = this.native.SetPixelShaderDefines(defines)
-    checkSdkReturn(result, 'Pass:SetPixelShaderDefines .emmylua/Technique.d.lua:74 #1', {
+    SdkReturn.check(result, 'Pass:SetPixelShaderDefines .emmylua/Technique.d.lua:74 #1', {
       kind: 'nil',
     })
   }
   /** Set Pass vertex shader define excludes. */
   public SetVertexShaderDefineExcludes(excludes: string): void {
     const [result] = this.native.SetVertexShaderDefineExcludes(excludes)
-    checkSdkReturn(result, 'Pass:SetVertexShaderDefineExcludes .emmylua/Technique.d.lua:78 #1', {
+    SdkReturn.check(result, 'Pass:SetVertexShaderDefineExcludes .emmylua/Technique.d.lua:78 #1', {
       kind: 'nil',
     })
   }
   /** Set Pass pixel shader define excludes. */
   public SetPixelShaderDefineExcludes(excludes: string): void {
     const [result] = this.native.SetPixelShaderDefineExcludes(excludes)
-    checkSdkReturn(result, 'Pass:SetPixelShaderDefineExcludes .emmylua/Technique.d.lua:82 #1', {
+    SdkReturn.check(result, 'Pass:SetPixelShaderDefineExcludes .emmylua/Technique.d.lua:82 #1', {
       kind: 'nil',
     })
   }
   /** Release Pass shaders. */
   public ReleaseShaders(): void {
     const [result] = this.native.ReleaseShaders()
-    checkSdkReturn(result, 'Pass:ReleaseShaders .emmylua/Technique.d.lua:85 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Pass:ReleaseShaders .emmylua/Technique.d.lua:85 #1', { kind: 'nil' })
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(this.native.GetName(), 'Pass:GetName .emmylua/Technique.d.lua:88 #1', {
+    return SdkReturn.check(this.native.GetName(), 'Pass:GetName .emmylua/Technique.d.lua:88 #1', {
       kind: 'string',
     })
   }
   /** Return Pass index. */
   public GetIndex(): number {
-    return checkSdkReturn(this.native.GetIndex(), 'Pass:GetIndex .emmylua/Technique.d.lua:91 #1', {
+    return SdkReturn.check(this.native.GetIndex(), 'Pass:GetIndex .emmylua/Technique.d.lua:91 #1', {
       kind: 'integer',
     })
   }
   /** Return Pass cull mode. */
   public GetCullMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCullMode(),
       'Pass:GetCullMode .emmylua/Technique.d.lua:94 #1',
       { kind: 'integer' },
@@ -12535,7 +12573,7 @@ export class PassInstance {
   }
   /** Return Pass blend mode. */
   public GetBlendMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBlendMode(),
       'Pass:GetBlendMode .emmylua/Technique.d.lua:97 #1',
       { kind: 'integer' },
@@ -12543,7 +12581,7 @@ export class PassInstance {
   }
   /** Return Pass depth test mode. */
   public GetDepthTestMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDepthTestMode(),
       'Pass:GetDepthTestMode .emmylua/Technique.d.lua:100 #1',
       { kind: 'integer' },
@@ -12551,7 +12589,7 @@ export class PassInstance {
   }
   /** Return Pass lighting mode. */
   public GetLightingMode(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLightingMode(),
       'Pass:GetLightingMode .emmylua/Technique.d.lua:103 #1',
       { kind: 'integer' },
@@ -12559,7 +12597,7 @@ export class PassInstance {
   }
   /** Return Pass depth write. */
   public GetDepthWrite(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDepthWrite(),
       'Pass:GetDepthWrite .emmylua/Technique.d.lua:106 #1',
       { kind: 'boolean' },
@@ -12567,7 +12605,7 @@ export class PassInstance {
   }
   /** Return Pass alpha to coverage. */
   public GetAlphaToCoverage(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAlphaToCoverage(),
       'Pass:GetAlphaToCoverage .emmylua/Technique.d.lua:109 #1',
       { kind: 'boolean' },
@@ -12575,7 +12613,7 @@ export class PassInstance {
   }
   /** 判断是否使用桌面模式。 */
   public IsDesktop(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsDesktop(),
       'Pass:IsDesktop .emmylua/Technique.d.lua:112 #1',
       { kind: 'boolean' },
@@ -12583,7 +12621,7 @@ export class PassInstance {
   }
   /** Return Pass vertex shader. */
   public GetVertexShader(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexShader(),
       'Pass:GetVertexShader .emmylua/Technique.d.lua:115 #1',
       { kind: 'string' },
@@ -12591,7 +12629,7 @@ export class PassInstance {
   }
   /** Return Pass pixel shader. */
   public GetPixelShader(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPixelShader(),
       'Pass:GetPixelShader .emmylua/Technique.d.lua:118 #1',
       { kind: 'string' },
@@ -12599,7 +12637,7 @@ export class PassInstance {
   }
   /** Return Pass vertex shader defines. */
   public GetVertexShaderDefines(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexShaderDefines(),
       'Pass:GetVertexShaderDefines .emmylua/Technique.d.lua:121 #1',
       { kind: 'string' },
@@ -12607,7 +12645,7 @@ export class PassInstance {
   }
   /** Return Pass pixel shader defines. */
   public GetPixelShaderDefines(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPixelShaderDefines(),
       'Pass:GetPixelShaderDefines .emmylua/Technique.d.lua:124 #1',
       { kind: 'string' },
@@ -12615,7 +12653,7 @@ export class PassInstance {
   }
   /** Return Pass vertex shader define excludes. */
   public GetVertexShaderDefineExcludes(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVertexShaderDefineExcludes(),
       'Pass:GetVertexShaderDefineExcludes .emmylua/Technique.d.lua:127 #1',
       { kind: 'string' },
@@ -12623,30 +12661,28 @@ export class PassInstance {
   }
   /** Return Pass pixel shader define excludes. */
   public GetPixelShaderDefineExcludes(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPixelShaderDefineExcludes(),
       'Pass:GetPixelShaderDefineExcludes .emmylua/Technique.d.lua:130 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 PassInstance 访问 Pass 的属性和实例方法。 */
-export type Pass = PassInstance
 
 /**
  * Tile map info2D，用于读取二维瓦片地图数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TileMapInfo2DInstance {
+export class TileMapInfo2D {
   /** @internal */
   public readonly native: Raw.TileMapInfo2D
   private constructor(value: Raw.TileMapInfo2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.TileMapInfo2D): TileMapInfo2DInstance {
-    return new TileMapInfo2DInstance(value)
+  public static wrap(value: Raw.TileMapInfo2D): TileMapInfo2D {
+    return new TileMapInfo2D(value)
   }
   /** The TileMapInfo2D orientation. */
   public get orientation(): number {
@@ -12678,7 +12714,7 @@ export class TileMapInfo2DInstance {
   }
   /** Return TileMapInfo2D map width. */
   public GetMapWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMapWidth(),
       'TileMapInfo2D:GetMapWidth .emmylua/TileMapDefs2D.d.lua:55 #1',
       { kind: 'number' },
@@ -12686,34 +12722,32 @@ export class TileMapInfo2DInstance {
   }
   /** Return TileMapInfo2D map height. */
   public GetMapHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetMapHeight(),
       'TileMapInfo2D:GetMapHeight .emmylua/TileMapDefs2D.d.lua:58 #1',
       { kind: 'number' },
     )
   }
 }
-/** 以 TileMapInfo2DInstance 访问 TileMapInfo2D 的属性和实例方法。 */
-export type TileMapInfo2D = TileMapInfo2DInstance
 
 /**
  * Property set2D，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class PropertySet2DInstance {
+export class PropertySet2D {
   /** @internal */
   public readonly native: Raw.PropertySet2D
   private constructor(value: Raw.PropertySet2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.PropertySet2D): PropertySet2DInstance {
-    return new PropertySet2DInstance(value)
+  public static wrap(value: Raw.PropertySet2D): PropertySet2D {
+    return new PropertySet2D(value)
   }
   /** Check for property on PropertySet2D. */
   public HasProperty(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasProperty(name),
       'PropertySet2D:HasProperty .emmylua/TileMapDefs2D.d.lua:66 #1',
       { kind: 'boolean' },
@@ -12721,30 +12755,28 @@ export class PropertySet2DInstance {
   }
   /** Return PropertySet2D property. */
   public GetProperty(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetProperty(name),
       'PropertySet2D:GetProperty .emmylua/TileMapDefs2D.d.lua:70 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 PropertySet2DInstance 访问 PropertySet2D 的属性和实例方法。 */
-export type PropertySet2D = PropertySet2DInstance
 
 /**
  * Tile2D，用于读取二维瓦片地图数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class Tile2DInstance {
+export class Tile2D {
   /** @internal */
   public readonly native: Raw.Tile2D
   private constructor(value: Raw.Tile2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Tile2D): Tile2DInstance {
-    return new Tile2DInstance(value)
+  public static wrap(value: Raw.Tile2D): Tile2D {
+    return new Tile2D(value)
   }
   /** The Tile2D gid. */
   public get gid(): number {
@@ -12752,11 +12784,11 @@ export class Tile2DInstance {
   }
   /** The Tile2D sprite. */
   public get sprite(): Sprite2D {
-    return Sprite2DInstance.wrap(this.native.sprite)
+    return Sprite2D.wrap(this.native.sprite)
   }
   /** Return Tile2D gid. */
   public GetGid(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetGid(),
       'Tile2D:GetGid .emmylua/TileMapDefs2D.d.lua:79 #1',
       { kind: 'integer' },
@@ -12764,7 +12796,7 @@ export class Tile2DInstance {
   }
   /** Return Tile2D flip X. */
   public GetFlipX(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFlipX(),
       'Tile2D:GetFlipX .emmylua/TileMapDefs2D.d.lua:82 #1',
       { kind: 'boolean' },
@@ -12772,7 +12804,7 @@ export class Tile2DInstance {
   }
   /** Return Tile2D flip Y. */
   public GetFlipY(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFlipY(),
       'Tile2D:GetFlipY .emmylua/TileMapDefs2D.d.lua:85 #1',
       { kind: 'boolean' },
@@ -12780,7 +12812,7 @@ export class Tile2DInstance {
   }
   /** Return Tile2D swap XY. */
   public GetSwapXY(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSwapXY(),
       'Tile2D:GetSwapXY .emmylua/TileMapDefs2D.d.lua:88 #1',
       { kind: 'boolean' },
@@ -12788,8 +12820,8 @@ export class Tile2DInstance {
   }
   /** Return Tile2D sprite. */
   public GetSprite(): Sprite2D {
-    return Sprite2DInstance.wrap(
-      checkSdkReturn(
+    return Sprite2D.wrap(
+      SdkReturn.check(
         this.native.GetSprite(),
         'Tile2D:GetSprite .emmylua/TileMapDefs2D.d.lua:91 #1',
         { kind: 'Sprite2D', classes: ['Sprite2D'] },
@@ -12798,7 +12830,7 @@ export class Tile2DInstance {
   }
   /** Check for property on Tile2D. */
   public HasProperty(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasProperty(name),
       'Tile2D:HasProperty .emmylua/TileMapDefs2D.d.lua:95 #1',
       { kind: 'boolean' },
@@ -12806,30 +12838,28 @@ export class Tile2DInstance {
   }
   /** Return Tile2D property. */
   public GetProperty(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetProperty(name),
       'Tile2D:GetProperty .emmylua/TileMapDefs2D.d.lua:99 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 Tile2DInstance 访问 Tile2D 的属性和实例方法。 */
-export type Tile2D = Tile2DInstance
 
 /**
  * Tile map object2D，用于读取二维瓦片地图数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class TileMapObject2DInstance {
+export class TileMapObject2D {
   /** @internal */
   public readonly native: Raw.TileMapObject2D
   private constructor(value: Raw.TileMapObject2D) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.TileMapObject2D): TileMapObject2DInstance {
-    return new TileMapObject2DInstance(value)
+  public static wrap(value: Raw.TileMapObject2D): TileMapObject2D {
+    return new TileMapObject2D(value)
   }
   /** The TileMapObject2D object type. */
   public get objectType(): number {
@@ -12845,11 +12875,11 @@ export class TileMapObject2DInstance {
   }
   /** 当前位置。 */
   public get position(): Vector2 {
-    return Vector2Instance.wrap(this.native.position)
+    return Vector2.wrap(this.native.position)
   }
   /** 尺寸或大小。 */
   public get size(): Vector2 {
-    return Vector2Instance.wrap(this.native.size)
+    return Vector2.wrap(this.native.size)
   }
   /** The TileMapObject2D number of points. */
   public get numPoints(): number {
@@ -12861,11 +12891,11 @@ export class TileMapObject2DInstance {
   }
   /** The TileMapObject2D tile sprite. */
   public get tileSprite(): Sprite2D {
-    return Sprite2DInstance.wrap(this.native.tileSprite)
+    return Sprite2D.wrap(this.native.tileSprite)
   }
   /** Return TileMapObject2D object type. */
   public GetObjectType(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetObjectType(),
       'TileMapObject2D:GetObjectType .emmylua/TileMapDefs2D.d.lua:114 #1',
       { kind: 'integer' },
@@ -12873,7 +12903,7 @@ export class TileMapObject2DInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetName(),
       'TileMapObject2D:GetName .emmylua/TileMapDefs2D.d.lua:117 #1',
       { kind: 'string' },
@@ -12881,7 +12911,7 @@ export class TileMapObject2DInstance {
   }
   /** 返回当前值的类型标识。 */
   public GetType(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetType(),
       'TileMapObject2D:GetType .emmylua/TileMapDefs2D.d.lua:120 #1',
       { kind: 'string' },
@@ -12889,8 +12919,8 @@ export class TileMapObject2DInstance {
   }
   /** 返回当前对象的位置。 */
   public GetPosition(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetPosition(),
         'TileMapObject2D:GetPosition .emmylua/TileMapDefs2D.d.lua:123 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -12899,8 +12929,8 @@ export class TileMapObject2DInstance {
   }
   /** 返回当前大小。 */
   public GetSize(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetSize(),
         'TileMapObject2D:GetSize .emmylua/TileMapDefs2D.d.lua:126 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -12909,7 +12939,7 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D number of points. */
   public GetNumPoints(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumPoints(),
       'TileMapObject2D:GetNumPoints .emmylua/TileMapDefs2D.d.lua:129 #1',
       { kind: 'integer' },
@@ -12917,8 +12947,8 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D point. */
   public GetPoint(index: number): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetPoint(index),
         'TileMapObject2D:GetPoint .emmylua/TileMapDefs2D.d.lua:133 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -12927,7 +12957,7 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D tile gid. */
   public GetTileGid(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTileGid(),
       'TileMapObject2D:GetTileGid .emmylua/TileMapDefs2D.d.lua:136 #1',
       { kind: 'integer' },
@@ -12935,7 +12965,7 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D tile flip X. */
   public GetTileFlipX(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTileFlipX(),
       'TileMapObject2D:GetTileFlipX .emmylua/TileMapDefs2D.d.lua:139 #1',
       { kind: 'boolean' },
@@ -12943,7 +12973,7 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D tile flip Y. */
   public GetTileFlipY(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTileFlipY(),
       'TileMapObject2D:GetTileFlipY .emmylua/TileMapDefs2D.d.lua:142 #1',
       { kind: 'boolean' },
@@ -12951,7 +12981,7 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D tile swap XY. */
   public GetTileSwapXY(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTileSwapXY(),
       'TileMapObject2D:GetTileSwapXY .emmylua/TileMapDefs2D.d.lua:145 #1',
       { kind: 'boolean' },
@@ -12959,8 +12989,8 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D tile sprite. */
   public GetTileSprite(): Sprite2D {
-    return Sprite2DInstance.wrap(
-      checkSdkReturn(
+    return Sprite2D.wrap(
+      SdkReturn.check(
         this.native.GetTileSprite(),
         'TileMapObject2D:GetTileSprite .emmylua/TileMapDefs2D.d.lua:148 #1',
         { kind: 'Sprite2D', classes: ['Sprite2D'] },
@@ -12969,7 +12999,7 @@ export class TileMapObject2DInstance {
   }
   /** Check for property on TileMapObject2D. */
   public HasProperty(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasProperty(name),
       'TileMapObject2D:HasProperty .emmylua/TileMapDefs2D.d.lua:152 #1',
       { kind: 'boolean' },
@@ -12977,48 +13007,46 @@ export class TileMapObject2DInstance {
   }
   /** Return TileMapObject2D property. */
   public GetProperty(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetProperty(name),
       'TileMapObject2D:GetProperty .emmylua/TileMapDefs2D.d.lua:156 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 TileMapObject2DInstance 访问 TileMapObject2D 的属性和实例方法。 */
-export type TileMapObject2D = TileMapObject2DInstance
 
 /**
  * 以类型和资源名标识一项资源。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ResourceRefInstance {
+export class ResourceRef {
   /** @internal */
   public readonly native: Raw.ResourceRef
   private constructor(value: Raw.ResourceRef) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ResourceRef): ResourceRefInstance {
-    return new ResourceRefInstance(value)
+  public static wrap(value: Raw.ResourceRef): ResourceRef {
+    return new ResourceRef(value)
   }
   /** 对象名称。 */
   public get name(): string {
     return this.native.name
   }
   /** 用 typeValue、name 创建 ResourceRef。 */
-  public static new(...args: [typeValue: string, name: string]): ResourceRef
+  public static construct(...args: [typeValue: string, name: string]): ResourceRef
   /** 从已有的 ResourceRef 创建副本。 */
-  public static new(...args: [rhs: ResourceRef]): ResourceRef
+  public static construct(...args: [rhs: ResourceRef]): ResourceRef
   /** 创建使用默认参数的 ResourceRef。 */
-  public static new(...args: []): ResourceRef
-  public static new(
+  public static construct(...args: []): ResourceRef
+  public static construct(
     ...args: [typeValue: string, name: string] | [rhs: ResourceRef] | []
   ): ResourceRef {
     switch (args.length) {
       case 0: {
-        return ResourceRefInstance.wrap(
-          checkSdkReturn(Raw.ResourceRef.new(), 'ResourceRef.new .emmylua/Variant.d.lua:90 #1', {
+        return ResourceRef.wrap(
+          SdkReturn.check(Raw.ResourceRef.new(), 'ResourceRef.new .emmylua/Variant.d.lua:90 #1', {
             kind: 'ResourceRef',
             classes: ['ResourceRef'],
           }),
@@ -13026,8 +13054,8 @@ export class ResourceRefInstance {
       }
       case 1: {
         const [v0] = args
-        return ResourceRefInstance.wrap(
-          checkSdkReturn(
+        return ResourceRef.wrap(
+          SdkReturn.check(
             Raw.ResourceRef.new(v0.native),
             'ResourceRef.new .emmylua/Variant.d.lua:88 #1',
             { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -13036,8 +13064,8 @@ export class ResourceRefInstance {
       }
       case 2: {
         const [v0, v1] = args
-        return ResourceRefInstance.wrap(
-          checkSdkReturn(
+        return ResourceRef.wrap(
+          SdkReturn.check(
             Raw.ResourceRef.new(v0, v1),
             'ResourceRef.new .emmylua/Variant.d.lua:86 #1',
             { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -13048,8 +13076,8 @@ export class ResourceRefInstance {
   }
   /** Named by hash on ResourceRef using type, name. */
   public static namedByHash(type: StringHash, name: string): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(
+    return ResourceRef.wrap(
+      SdkReturn.check(
         Raw.ResourceRef.new(type.native, name),
         'ResourceRef.new .emmylua/Variant.d.lua:84 #1',
         { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -13059,28 +13087,79 @@ export class ResourceRefInstance {
   /** The ResourceRef type. */
   public get type(): StringHash {
     const hash = this.native.type
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
   /** For type on ResourceRef using type. */
   public static forType(type: string): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(Raw.ResourceRef.new(type), 'ResourceRef.new .emmylua/Variant.d.lua:82 #1', {
+    return ResourceRef.wrap(
+      SdkReturn.check(Raw.ResourceRef.new(type), 'ResourceRef.new .emmylua/Variant.d.lua:82 #1', {
         kind: 'ResourceRef',
         classes: ['ResourceRef'],
       }),
     )
   }
-}
-/** 以类型和资源名标识一项资源。 */
-export type ResourceRef = ResourceRefInstance
-/** 创建使用默认参数的 ResourceRef。 */
-export function ResourceRef(): ResourceRef {
-  return ResourceRefInstance.wrap(
-    checkSdkReturn(Raw.ResourceRef(), 'ResourceRef .emmylua/Variant.d.lua:76 #1', {
-      kind: 'ResourceRef',
-      classes: ['ResourceRef'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ResourceRef。 */
+  public static create(): ResourceRef {
+    return ResourceRef.wrap(
+      SdkReturn.check(Raw.ResourceRef(), 'ResourceRef .emmylua/Variant.d.lua:76 #1', {
+        kind: 'ResourceRef',
+        classes: ['ResourceRef'],
+      }),
+    )
+  }
+  /**
+   * Resource ref for type using type.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static fromType(type: string): ResourceRef {
+    return ResourceRef.wrap(
+      SdkReturn.check(Raw.ResourceRef(type), 'ResourceRef .emmylua/Variant.d.lua:72 #1', {
+        kind: 'ResourceRef',
+        classes: ['ResourceRef'],
+      }),
+    )
+  }
+  /**
+   * Named resource ref using type, name.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static fromName(type: string, name: string): ResourceRef {
+    return ResourceRef.wrap(
+      SdkReturn.check(Raw.ResourceRef(type, name), 'ResourceRef .emmylua/Variant.d.lua:74 #1', {
+        kind: 'ResourceRef',
+        classes: ['ResourceRef'],
+      }),
+    )
+  }
+  /** Named resource ref by hash using type, name. */
+  public static fromNameHash(type: StringHash, name: string): ResourceRef {
+    return ResourceRef.wrap(
+      SdkReturn.check(
+        Raw.ResourceRef(type.native, name),
+        'ResourceRef .emmylua/Variant.d.lua:73 #1',
+        {
+          kind: 'ResourceRef',
+          classes: ['ResourceRef'],
+        },
+      ),
+    )
+  }
+  /**
+   * Copy resource ref.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static copy(other: ResourceRef): ResourceRef {
+    return ResourceRef.wrap(
+      SdkReturn.check(Raw.ResourceRef(other.native), 'ResourceRef .emmylua/Variant.d.lua:75 #1', {
+        kind: 'ResourceRef',
+        classes: ['ResourceRef'],
+      }),
+    )
+  }
 }
 
 /**
@@ -13088,20 +13167,20 @@ export function ResourceRef(): ResourceRef {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ResourceRefListInstance {
+export class ResourceRefList {
   /** @internal */
   public readonly native: Raw.ResourceRefList
   private constructor(value: Raw.ResourceRefList) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ResourceRefList): ResourceRefListInstance {
-    return new ResourceRefListInstance(value)
+  public static wrap(value: Raw.ResourceRefList): ResourceRefList {
+    return new ResourceRefList(value)
   }
   /** 创建使用默认参数的 ResourceRefList。 */
-  public static new(): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ResourceRefList {
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         Raw.ResourceRefList.new(),
         'ResourceRefList.new .emmylua/Variant.d.lua:103 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
@@ -13111,29 +13190,41 @@ export class ResourceRefListInstance {
   /** The ResourceRefList type. */
   public get type(): StringHash {
     const hash = this.native.type
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
   /** For type on ResourceRefList using type. */
   public static forType(type: string): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         Raw.ResourceRefList.new(type),
         'ResourceRefList.new .emmylua/Variant.d.lua:101 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
       ),
     )
   }
-}
-/** 由资源类型和一组资源名称组成的引用列表。 */
-export type ResourceRefList = ResourceRefListInstance
-/** 创建使用默认参数的 ResourceRefList。 */
-export function ResourceRefList(): ResourceRefList {
-  return ResourceRefListInstance.wrap(
-    checkSdkReturn(Raw.ResourceRefList(), 'ResourceRefList .emmylua/Variant.d.lua:96 #1', {
-      kind: 'ResourceRefList',
-      classes: ['ResourceRefList'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ResourceRefList。 */
+  public static create(): ResourceRefList {
+    return ResourceRefList.wrap(
+      SdkReturn.check(Raw.ResourceRefList(), 'ResourceRefList .emmylua/Variant.d.lua:96 #1', {
+        kind: 'ResourceRefList',
+        classes: ['ResourceRefList'],
+      }),
+    )
+  }
+  /**
+   * Resource ref list for type using type.
+   * @need implementation: impl-sdk-option-boundary
+   * @need implementation: impl-sdk-return-contract
+   */
+  public static fromType(type: string): ResourceRefList {
+    return ResourceRefList.wrap(
+      SdkReturn.check(Raw.ResourceRefList(type), 'ResourceRefList .emmylua/Variant.d.lua:95 #1', {
+        kind: 'ResourceRefList',
+        classes: ['ResourceRefList'],
+      }),
+    )
+  }
 }
 
 /**
@@ -13141,15 +13232,15 @@ export function ResourceRefList(): ResourceRefList {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VariantInstance {
+export class Variant {
   /** @internal */
   public readonly native: Raw.Variant
   private constructor(value: Raw.Variant) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Variant): VariantInstance {
-    return new VariantInstance(value)
+  public static wrap(value: Raw.Variant): Variant {
+    return new Variant(value)
   }
   /** The Variant type. */
   public get type(): number {
@@ -13170,32 +13261,32 @@ export class VariantInstance {
   /** Setup on Variant using typeValue. */
   public _Setup(typeValue: string): void {
     const [result] = this.native._Setup(typeValue)
-    checkSdkReturn(result, 'Variant:_Setup .emmylua/Variant.d.lua:154 #1', {
+    SdkReturn.check(result, 'Variant:_Setup .emmylua/Variant.d.lua:154 #1', {
       kind: 'nil',
     })
   }
   /** 清空当前内容。 */
   public Clear(): void {
     const [result] = this.native.Clear()
-    checkSdkReturn(result, 'Variant:Clear .emmylua/Variant.d.lua:157 #1', {
+    SdkReturn.check(result, 'Variant:Clear .emmylua/Variant.d.lua:157 #1', {
       kind: 'nil',
     })
   }
   /** Return Variant int. */
   public GetInt(): number {
-    return checkSdkReturn(this.native.GetInt(), 'Variant:GetInt .emmylua/Variant.d.lua:168 #1', {
+    return SdkReturn.check(this.native.GetInt(), 'Variant:GetInt .emmylua/Variant.d.lua:168 #1', {
       kind: 'integer',
     })
   }
   /** Return Variant U int. */
   public GetUInt(): number {
-    return checkSdkReturn(this.native.GetUInt(), 'Variant:GetUInt .emmylua/Variant.d.lua:171 #1', {
+    return SdkReturn.check(this.native.GetUInt(), 'Variant:GetUInt .emmylua/Variant.d.lua:171 #1', {
       kind: 'integer',
     })
   }
   /** Return Variant int64. */
   public GetInt64(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInt64(),
       'Variant:GetInt64 .emmylua/Variant.d.lua:174 #1',
       { kind: 'integer' },
@@ -13203,7 +13294,7 @@ export class VariantInstance {
   }
   /** Return Variant U int64. */
   public GetUInt64(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUInt64(),
       'Variant:GetUInt64 .emmylua/Variant.d.lua:177 #1',
       { kind: 'integer' },
@@ -13211,13 +13302,13 @@ export class VariantInstance {
   }
   /** Return Variant bool. */
   public GetBool(): boolean {
-    return checkSdkReturn(this.native.GetBool(), 'Variant:GetBool .emmylua/Variant.d.lua:183 #1', {
+    return SdkReturn.check(this.native.GetBool(), 'Variant:GetBool .emmylua/Variant.d.lua:183 #1', {
       kind: 'boolean',
     })
   }
   /** Return Variant float. */
   public GetFloat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFloat(),
       'Variant:GetFloat .emmylua/Variant.d.lua:186 #1',
       { kind: 'number' },
@@ -13225,7 +13316,7 @@ export class VariantInstance {
   }
   /** Return Variant double. */
   public GetDouble(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDouble(),
       'Variant:GetDouble .emmylua/Variant.d.lua:189 #1',
       { kind: 'number' },
@@ -13233,35 +13324,47 @@ export class VariantInstance {
   }
   /** Return Variant vector2. */
   public GetVector2(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(this.native.GetVector2(), 'Variant:GetVector2 .emmylua/Variant.d.lua:192 #1', {
-        kind: 'Vector2',
-        classes: ['Vector2'],
-      }),
+    return Vector2.wrap(
+      SdkReturn.check(
+        this.native.GetVector2(),
+        'Variant:GetVector2 .emmylua/Variant.d.lua:192 #1',
+        {
+          kind: 'Vector2',
+          classes: ['Vector2'],
+        },
+      ),
     )
   }
   /** Return Variant vector3. */
   public GetVector3(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(this.native.GetVector3(), 'Variant:GetVector3 .emmylua/Variant.d.lua:195 #1', {
-        kind: 'Vector3',
-        classes: ['Vector3'],
-      }),
+    return Vector3.wrap(
+      SdkReturn.check(
+        this.native.GetVector3(),
+        'Variant:GetVector3 .emmylua/Variant.d.lua:195 #1',
+        {
+          kind: 'Vector3',
+          classes: ['Vector3'],
+        },
+      ),
     )
   }
   /** Return Variant vector4. */
   public GetVector4(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(this.native.GetVector4(), 'Variant:GetVector4 .emmylua/Variant.d.lua:198 #1', {
-        kind: 'Vector4',
-        classes: ['Vector4'],
-      }),
+    return Vector4.wrap(
+      SdkReturn.check(
+        this.native.GetVector4(),
+        'Variant:GetVector4 .emmylua/Variant.d.lua:198 #1',
+        {
+          kind: 'Vector4',
+          classes: ['Vector4'],
+        },
+      ),
     )
   }
   /** Return Variant quaternion. */
   public GetQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.GetQuaternion(),
         'Variant:GetQuaternion .emmylua/Variant.d.lua:201 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -13270,8 +13373,8 @@ export class VariantInstance {
   }
   /** 返回当前使用的颜色。 */
   public GetColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(this.native.GetColor(), 'Variant:GetColor .emmylua/Variant.d.lua:204 #1', {
+    return Color.wrap(
+      SdkReturn.check(this.native.GetColor(), 'Variant:GetColor .emmylua/Variant.d.lua:204 #1', {
         kind: 'Color',
         classes: ['Color'],
       }),
@@ -13279,7 +13382,7 @@ export class VariantInstance {
   }
   /** Return Variant string. */
   public GetString(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetString(),
       'Variant:GetString .emmylua/Variant.d.lua:207 #1',
       { kind: 'string' },
@@ -13287,7 +13390,7 @@ export class VariantInstance {
   }
   /** Return Variant raw buffer. */
   public GetRawBuffer(): ReadonlyArray<number> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRawBuffer(),
       'Variant:GetRawBuffer .emmylua/Variant.d.lua:210 #1',
       { kind: 'array', element: { kind: 'number' } },
@@ -13295,8 +13398,8 @@ export class VariantInstance {
   }
   /** Return Variant buffer. */
   public GetBuffer(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(this.native.GetBuffer(), 'Variant:GetBuffer .emmylua/Variant.d.lua:213 #1', {
+    return VectorBuffer.wrap(
+      SdkReturn.check(this.native.GetBuffer(), 'Variant:GetBuffer .emmylua/Variant.d.lua:213 #1', {
         kind: 'VectorBuffer',
         classes: ['VectorBuffer'],
       }),
@@ -13304,8 +13407,8 @@ export class VariantInstance {
   }
   /** Return Variant resource ref. */
   public GetResourceRef(): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(
+    return ResourceRef.wrap(
+      SdkReturn.check(
         this.native.GetResourceRef(),
         'Variant:GetResourceRef .emmylua/Variant.d.lua:220 #1',
         { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -13314,8 +13417,8 @@ export class VariantInstance {
   }
   /** Return Variant resource ref list. */
   public GetResourceRefList(): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         this.native.GetResourceRefList(),
         'Variant:GetResourceRefList .emmylua/Variant.d.lua:223 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
@@ -13324,16 +13427,16 @@ export class VariantInstance {
   }
   /** Return Variant variant vector. */
   public GetVariantVector(): ReadonlyArray<Variant> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVariantVector(),
       'Variant:GetVariantVector .emmylua/Variant.d.lua:226 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((v) => VariantInstance.wrap(v))
+    ).map((v) => Variant.wrap(v))
   }
   /** Return Variant variant map. */
   public GetVariantMap(): Option<VariantMap> {
     return Option.fromUndefined(
-      checkSdkReturn(
+      SdkReturn.check(
         this.native.GetVariantMap(),
         'Variant:GetVariantMap .emmylua/Variant.manual.d.lua:93 #1',
         {
@@ -13341,11 +13444,11 @@ export class VariantInstance {
           alternatives: [{ kind: 'VariantMap', classes: ['VariantMap'] }, { kind: 'nil' }],
         },
       ),
-    ).map((value) => VariantMapInstance.wrap(value))
+    ).map((value) => VariantMap.wrap(value))
   }
   /** Return Variant string vector. */
   public GetStringVector(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStringVector(),
       'Variant:GetStringVector .emmylua/Variant.d.lua:232 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -13353,8 +13456,8 @@ export class VariantInstance {
   }
   /** Return Variant rect. */
   public GetRect(): Rect {
-    return RectInstance.wrap(
-      checkSdkReturn(this.native.GetRect(), 'Variant:GetRect .emmylua/Variant.d.lua:235 #1', {
+    return Rect.wrap(
+      SdkReturn.check(this.native.GetRect(), 'Variant:GetRect .emmylua/Variant.d.lua:235 #1', {
         kind: 'Rect',
         classes: ['Rect'],
       }),
@@ -13362,17 +13465,21 @@ export class VariantInstance {
   }
   /** Return Variant integer rect. */
   public GetIntRect(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(this.native.GetIntRect(), 'Variant:GetIntRect .emmylua/Variant.d.lua:238 #1', {
-        kind: 'IntRect',
-        classes: ['IntRect'],
-      }),
+    return IntRect.wrap(
+      SdkReturn.check(
+        this.native.GetIntRect(),
+        'Variant:GetIntRect .emmylua/Variant.d.lua:238 #1',
+        {
+          kind: 'IntRect',
+          classes: ['IntRect'],
+        },
+      ),
     )
   }
   /** Return Variant integer vector2. */
   public GetIntVector2(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetIntVector2(),
         'Variant:GetIntVector2 .emmylua/Variant.d.lua:241 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -13381,8 +13488,8 @@ export class VariantInstance {
   }
   /** Return Variant integer vector3. */
   public GetIntVector3(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.GetIntVector3(),
         'Variant:GetIntVector3 .emmylua/Variant.d.lua:244 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -13391,17 +13498,21 @@ export class VariantInstance {
   }
   /** Return Variant matrix3. */
   public GetMatrix3(): Matrix3 {
-    return Matrix3Instance.wrap(
-      checkSdkReturn(this.native.GetMatrix3(), 'Variant:GetMatrix3 .emmylua/Variant.d.lua:247 #1', {
-        kind: 'Matrix3',
-        classes: ['Matrix3'],
-      }),
+    return Matrix3.wrap(
+      SdkReturn.check(
+        this.native.GetMatrix3(),
+        'Variant:GetMatrix3 .emmylua/Variant.d.lua:247 #1',
+        {
+          kind: 'Matrix3',
+          classes: ['Matrix3'],
+        },
+      ),
     )
   }
   /** Return Variant matrix3x4. */
   public GetMatrix3x4(): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(
+    return Matrix3x4.wrap(
+      SdkReturn.check(
         this.native.GetMatrix3x4(),
         'Variant:GetMatrix3x4 .emmylua/Variant.d.lua:250 #1',
         { kind: 'Matrix3x4', classes: ['Matrix3x4'] },
@@ -13410,22 +13521,26 @@ export class VariantInstance {
   }
   /** Return Variant matrix4. */
   public GetMatrix4(): Matrix4 {
-    return Matrix4Instance.wrap(
-      checkSdkReturn(this.native.GetMatrix4(), 'Variant:GetMatrix4 .emmylua/Variant.d.lua:253 #1', {
-        kind: 'Matrix4',
-        classes: ['Matrix4'],
-      }),
+    return Matrix4.wrap(
+      SdkReturn.check(
+        this.native.GetMatrix4(),
+        'Variant:GetMatrix4 .emmylua/Variant.d.lua:253 #1',
+        {
+          kind: 'Matrix4',
+          classes: ['Matrix4'],
+        },
+      ),
     )
   }
   /** 返回当前值的类型标识。 */
   public GetType(): number {
-    return checkSdkReturn(this.native.GetType(), 'Variant:GetType .emmylua/Variant.d.lua:256 #1', {
+    return SdkReturn.check(this.native.GetType(), 'Variant:GetType .emmylua/Variant.d.lua:256 #1', {
       kind: 'integer',
     })
   }
   /** 返回引擎注册的类型名称。 */
   public GetTypeName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTypeName(),
       'Variant:GetTypeName .emmylua/Variant.d.lua:259 #1',
       { kind: 'string' },
@@ -13433,7 +13548,7 @@ export class VariantInstance {
   }
   /** 返回当前值的字符串表示。 */
   public ToString(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ToString(),
       'Variant:ToString .emmylua/Variant.d.lua:262 #1',
       { kind: 'string' },
@@ -13441,45 +13556,45 @@ export class VariantInstance {
   }
   /** 判断是否为零。 */
   public IsZero(): boolean {
-    return checkSdkReturn(this.native.IsZero(), 'Variant:IsZero .emmylua/Variant.d.lua:265 #1', {
+    return SdkReturn.check(this.native.IsZero(), 'Variant:IsZero .emmylua/Variant.d.lua:265 #1', {
       kind: 'boolean',
     })
   }
   /** 判断当前是否为空。 */
   public IsEmpty(): boolean {
-    return checkSdkReturn(this.native.IsEmpty(), 'Variant:IsEmpty .emmylua/Variant.d.lua:268 #1', {
+    return SdkReturn.check(this.native.IsEmpty(), 'Variant:IsEmpty .emmylua/Variant.d.lua:268 #1', {
       kind: 'boolean',
     })
   }
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: boolean]): Variant
+  public static construct(...args: [value: boolean]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: number]): Variant
+  public static construct(...args: [value: number]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: string]): Variant
+  public static construct(...args: [value: string]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: Vector2]): Variant
+  public static construct(...args: [value: Vector2]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: Vector3]): Variant
+  public static construct(...args: [value: Vector3]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: Vector4]): Variant
+  public static construct(...args: [value: Vector4]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: Quaternion]): Variant
+  public static construct(...args: [value: Quaternion]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: Color]): Variant
+  public static construct(...args: [value: Color]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: IntRect]): Variant
+  public static construct(...args: [value: IntRect]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: IntVector2]): Variant
+  public static construct(...args: [value: IntVector2]): Variant
   /** 用 value 创建 Variant。 */
-  public static new(...args: [value: IntVector3]): Variant
+  public static construct(...args: [value: IntVector3]): Variant
   /** 用 typeValue、value 创建 Variant。 */
-  public static new(...args: [typeValue: string, value: string]): Variant
+  public static construct(...args: [typeValue: string, value: string]): Variant
   /** 用 typeValue、value 创建 Variant。 */
-  public static new(...args: [typeValue: number, value: string]): Variant
+  public static construct(...args: [typeValue: number, value: string]): Variant
   /** 创建尚未存入值的 Variant。 */
-  public static new(...args: []): Variant
-  public static new(
+  public static construct(...args: []): Variant
+  public static construct(
     ...args:
       | [value: boolean]
       | [value: number]
@@ -13498,27 +13613,27 @@ export class VariantInstance {
   ): Variant {
     switch (args.length) {
       case 0: {
-        return VariantInstance.wrap(
-          checkSdkReturn(Raw.Variant.new(), 'Variant.new .emmylua/Variant.d.lua:150 #1', {
+        return Variant.wrap(
+          SdkReturn.check(Raw.Variant.new(), 'Variant.new .emmylua/Variant.d.lua:150 #1', {
             kind: 'Variant',
             classes: ['Variant'],
           }),
         )
       }
       case 1:
-        return VariantInstance.fromValue(args[0])
+        return Variant.fromValue(args[0])
 
       case 2: {
         const [v0, v1] = args
         if (typeof v0 === 'string')
-          return VariantInstance.wrap(
-            checkSdkReturn(Raw.Variant.new(v0, v1), 'Variant.new .emmylua/Variant.d.lua:146 #1', {
+          return Variant.wrap(
+            SdkReturn.check(Raw.Variant.new(v0, v1), 'Variant.new .emmylua/Variant.d.lua:146 #1', {
               kind: 'Variant',
               classes: ['Variant'],
             }),
           )
-        return VariantInstance.wrap(
-          checkSdkReturn(Raw.Variant.new(v0, v1), 'Variant.new .emmylua/Variant.d.lua:148 #1', {
+        return Variant.wrap(
+          SdkReturn.check(Raw.Variant.new(v0, v1), 'Variant.new .emmylua/Variant.d.lua:148 #1', {
             kind: 'Variant',
             classes: ['Variant'],
           }),
@@ -13541,77 +13656,77 @@ export class VariantInstance {
       | IntVector3,
   ): Variant {
     if (typeof v0 === 'boolean')
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0), 'Variant.new .emmylua/Variant.d.lua:132 #1', {
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0), 'Variant.new .emmylua/Variant.d.lua:132 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
     if (typeof v0 === 'number')
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0), 'Variant.new .emmylua/Variant.d.lua:133 #1', {
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0), 'Variant.new .emmylua/Variant.d.lua:133 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
     if (typeof v0 === 'string')
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0), 'Variant.new .emmylua/Variant.d.lua:134 #1', {
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0), 'Variant.new .emmylua/Variant.d.lua:134 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof Vector2Instance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:135 #1', {
+    if (v0 instanceof Vector2)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:135 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof Vector3Instance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:136 #1', {
+    if (v0 instanceof Vector3)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:136 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof Vector4Instance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:137 #1', {
+    if (v0 instanceof Vector4)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:137 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof QuaternionInstance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:138 #1', {
+    if (v0 instanceof Quaternion)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:138 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof ColorInstance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:139 #1', {
+    if (v0 instanceof Color)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:139 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof IntRectInstance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:140 #1', {
+    if (v0 instanceof IntRect)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:140 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    if (v0 instanceof IntVector2Instance)
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:141 #1', {
+    if (v0 instanceof IntVector2)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:141 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:142 #1', {
+    return Variant.wrap(
+      SdkReturn.check(Raw.Variant.new(v0.native), 'Variant.new .emmylua/Variant.d.lua:142 #1', {
         kind: 'Variant',
         classes: ['Variant'],
       }),
@@ -13620,14 +13735,14 @@ export class VariantInstance {
   /** 设置Variant 的数据。 */
   public Set(rhs: Variant): void {
     const [result] = this.native.Set(rhs.native)
-    checkSdkReturn(result, 'Variant:Set .emmylua/Variant.d.lua:161 #1', {
+    SdkReturn.check(result, 'Variant:Set .emmylua/Variant.d.lua:161 #1', {
       kind: 'nil',
     })
   }
 
   /** Return Variant string hash. */
   public GetStringHash(): StringHash {
-    const hash = checkSdkReturn(
+    const hash = SdkReturn.check(
       this.native.GetStringHash(),
       'Variant:GetStringHash .emmylua/Variant.d.lua:180 #1',
       {
@@ -13635,158 +13750,157 @@ export class VariantInstance {
         alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
       },
     )
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
-}
-/** 封装一个带引擎类型标识的值，按实际类型选用读取方法。 */
-export type Variant = VariantInstance
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: boolean]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: number]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: string]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: Vector2]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: Vector3]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: Vector4]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: Quaternion]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: Color]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: IntRect]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: IntVector2]): Variant
-/** 用 value 创建 Variant。 */
-export function Variant(...args: [value: IntVector3]): Variant
-/** 创建尚未存入值的 Variant。 */
-export function Variant(...args: []): Variant
-/** 用 type、value 创建 Variant。 */
-export function Variant(...args: [type: string, value: string]): Variant
-/** 用 type、value 创建 Variant。 */
-export function Variant(...args: [type: number, value: string]): Variant
-export function Variant(
-  ...args:
-    | []
-    | [
-        value:
-          | boolean
-          | number
-          | string
-          | Vector2
-          | Vector3
-          | Vector4
-          | Quaternion
-          | Color
-          | IntRect
-          | IntVector2
-          | IntVector3,
-      ]
-    | [type: number | string, value: string]
-): Variant {
-  if (args.length === 0)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(), 'Variant .emmylua/Variant.d.lua:123 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (args.length === 2) {
-    const [type, value] = args
-    if (typeof type === 'number')
-      return VariantInstance.wrap(
-        checkSdkReturn(Raw.Variant(type, value), 'Variant .emmylua/Variant.d.lua:122 #1', {
+
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: boolean]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: number]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: string]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: Vector2]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: Vector3]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: Vector4]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: Quaternion]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: Color]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: IntRect]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: IntVector2]): Variant
+  /** 用 value 创建 Variant。 */
+  public static create(...args: [value: IntVector3]): Variant
+  /** 创建尚未存入值的 Variant。 */
+  public static create(...args: []): Variant
+  /** 用 type、value 创建 Variant。 */
+  public static create(...args: [type: string, value: string]): Variant
+  /** 用 type、value 创建 Variant。 */
+  public static create(...args: [type: number, value: string]): Variant
+  public static create(
+    ...args:
+      | []
+      | [
+          value:
+            | boolean
+            | number
+            | string
+            | Vector2
+            | Vector3
+            | Vector4
+            | Quaternion
+            | Color
+            | IntRect
+            | IntVector2
+            | IntVector3,
+        ]
+      | [type: number | string, value: string]
+  ): Variant {
+    if (args.length === 0)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(), 'Variant .emmylua/Variant.d.lua:123 #1', {
           kind: 'Variant',
           classes: ['Variant'],
         }),
       )
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(type, value), 'Variant .emmylua/Variant.d.lua:121 #1', {
+    if (args.length === 2) {
+      const [type, value] = args
+      if (typeof type === 'number')
+        return Variant.wrap(
+          SdkReturn.check(Raw.Variant(type, value), 'Variant .emmylua/Variant.d.lua:122 #1', {
+            kind: 'Variant',
+            classes: ['Variant'],
+          }),
+        )
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(type, value), 'Variant .emmylua/Variant.d.lua:121 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    }
+    const value = args[0]
+    if (typeof value === 'boolean')
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value), 'Variant .emmylua/Variant.d.lua:108 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (typeof value === 'number')
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value), 'Variant .emmylua/Variant.d.lua:109 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (typeof value === 'string')
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value), 'Variant .emmylua/Variant.d.lua:110 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof Vector2)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:111 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof Vector3)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:112 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof Vector4)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:113 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof Quaternion)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:114 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof Color)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:115 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof IntRect)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:116 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    if (value instanceof IntVector2)
+      return Variant.wrap(
+        SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:117 #1', {
+          kind: 'Variant',
+          classes: ['Variant'],
+        }),
+      )
+    return Variant.wrap(
+      SdkReturn.check(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:118 #1', {
         kind: 'Variant',
         classes: ['Variant'],
       }),
     )
   }
-  const value = args[0]
-  if (typeof value === 'boolean')
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value), 'Variant .emmylua/Variant.d.lua:108 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (typeof value === 'number')
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value), 'Variant .emmylua/Variant.d.lua:109 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (typeof value === 'string')
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value), 'Variant .emmylua/Variant.d.lua:110 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof Vector2Instance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:111 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof Vector3Instance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:112 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof Vector4Instance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:113 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof QuaternionInstance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:114 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof ColorInstance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:115 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof IntRectInstance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:116 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  if (value instanceof IntVector2Instance)
-    return VariantInstance.wrap(
-      checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:117 #1', {
-        kind: 'Variant',
-        classes: ['Variant'],
-      }),
-    )
-  return VariantInstance.wrap(
-    checkSdkReturn(Raw.Variant(value.native), 'Variant .emmylua/Variant.d.lua:118 #1', {
-      kind: 'Variant',
-      classes: ['Variant'],
-    }),
-  )
 }
 
 /**
@@ -13794,24 +13908,24 @@ export function Variant(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VariantMapInstance {
+export class VariantMap {
   /** @internal */
   public readonly native: Raw.VariantMap
   private constructor(value: Raw.VariantMap) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VariantMap): VariantMapInstance {
-    return new VariantMapInstance(value)
+  public static wrap(value: Raw.VariantMap): VariantMap {
+    return new VariantMap(value)
   }
   /** Setup on VariantMap using typeValue. */
   public _Setup(typeValue: string): void {
     const [result] = this.native._Setup(typeValue)
-    checkSdkReturn(result, 'VariantMap:_Setup .emmylua/Variant.d.lua:280 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'VariantMap:_Setup .emmylua/Variant.d.lua:280 #1', { kind: 'nil' })
   }
   /** Get an integer value from the VariantMap by key */
   public GetInt(key: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInt(key),
       'VariantMap:GetInt .emmylua/Variant.manual.d.lua:112 #1',
       { kind: 'integer' },
@@ -13819,7 +13933,7 @@ export class VariantMapInstance {
   }
   /** Get a string value from the VariantMap by key */
   public GetString(key: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetString(key),
       'VariantMap:GetString .emmylua/Variant.manual.d.lua:117 #1',
       { kind: 'string' },
@@ -13827,7 +13941,7 @@ export class VariantMapInstance {
   }
   /** Get a boolean value from the VariantMap by key */
   public GetBool(key: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBool(key),
       'VariantMap:GetBool .emmylua/Variant.manual.d.lua:122 #1',
       { kind: 'boolean' },
@@ -13835,7 +13949,7 @@ export class VariantMapInstance {
   }
   /** Get a float value from the VariantMap by key */
   public GetFloat(key: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFloat(key),
       'VariantMap:GetFloat .emmylua/Variant.manual.d.lua:127 #1',
       { kind: 'number' },
@@ -13843,8 +13957,8 @@ export class VariantMapInstance {
   }
   /** Get a Vector2 value from the VariantMap by key */
   public GetVector2(key: string): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetVector2(key),
         'VariantMap:GetVector2 .emmylua/Variant.manual.d.lua:132 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -13853,8 +13967,8 @@ export class VariantMapInstance {
   }
   /** Get a Vector3 value from the VariantMap by key */
   public GetVector3(key: string): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetVector3(key),
         'VariantMap:GetVector3 .emmylua/Variant.manual.d.lua:137 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -13863,8 +13977,8 @@ export class VariantMapInstance {
   }
   /** Get a Quaternion value from the VariantMap by key */
   public GetQuaternion(key: string): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.GetQuaternion(key),
         'VariantMap:GetQuaternion .emmylua/Variant.manual.d.lua:142 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -13873,8 +13987,8 @@ export class VariantMapInstance {
   }
   /** Get a Color value from the VariantMap by key */
   public GetColor(key: string): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetColor(key),
         'VariantMap:GetColor .emmylua/Variant.manual.d.lua:147 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -13883,8 +13997,8 @@ export class VariantMapInstance {
   }
   /** Get a StringHash value from the VariantMap by key */
   public GetStringHash(key: string): StringHash {
-    return StringHashInstance.wrap(
-      checkSdkReturn(
+    return StringHash.wrap(
+      SdkReturn.check(
         this.native.GetStringHash(key),
         'VariantMap:GetStringHash .emmylua/Variant.manual.d.lua:152 #1',
         { kind: 'StringHash', classes: ['StringHash'] },
@@ -13893,8 +14007,8 @@ export class VariantMapInstance {
   }
   /** Get a buffer value from the VariantMap by key (returns a VectorBuffer copy) */
   public GetBuffer(key: string): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.GetBuffer(key),
         'VariantMap:GetBuffer .emmylua/Variant.manual.d.lua:162 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -13903,15 +14017,15 @@ export class VariantMapInstance {
   }
   /** Get a variant vector value from the VariantMap by key (returns a Lua table) */
   public GetVariantVector(key: string): ReadonlyArray<Variant> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVariantVector(key),
       'VariantMap:GetVariantVector .emmylua/Variant.manual.d.lua:167 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((v) => VariantInstance.wrap(v))
+    ).map((v) => Variant.wrap(v))
   }
   /** Get a string vector value from the VariantMap by key (returns a Lua table) */
   public GetStringVector(key: string): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStringVector(key),
       'VariantMap:GetStringVector .emmylua/Variant.manual.d.lua:172 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -13920,7 +14034,7 @@ export class VariantMapInstance {
   /** Get a nested variant map by key; Option.None() when the value is not a VariantMap */
   public GetVariantMap(key: string): Option<VariantMap> {
     return Option.fromUndefined(
-      checkSdkReturn(
+      SdkReturn.check(
         this.native.GetVariantMap(key),
         'VariantMap:GetVariantMap .emmylua/Variant.manual.d.lua:177 #1',
         {
@@ -13928,12 +14042,12 @@ export class VariantMapInstance {
           alternatives: [{ kind: 'VariantMap', classes: ['VariantMap'] }, { kind: 'nil' }],
         },
       ),
-    ).map((v) => VariantMapInstance.wrap(v))
+    ).map((v) => VariantMap.wrap(v))
   }
   /** Get an IntRect value from the VariantMap by key */
   public GetIntRect(key: string): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetIntRect(key),
         'VariantMap:GetIntRect .emmylua/Variant.manual.d.lua:182 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -13942,8 +14056,8 @@ export class VariantMapInstance {
   }
   /** Get an IntVector2 value from the VariantMap by key */
   public GetIntVector2(key: string): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetIntVector2(key),
         'VariantMap:GetIntVector2 .emmylua/Variant.manual.d.lua:187 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -13952,8 +14066,8 @@ export class VariantMapInstance {
   }
   /** Get an IntVector3 value from the VariantMap by key */
   public GetIntVector3(key: string): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.GetIntVector3(key),
         'VariantMap:GetIntVector3 .emmylua/Variant.manual.d.lua:192 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -13962,8 +14076,8 @@ export class VariantMapInstance {
   }
   /** Get a Matrix3 value from the VariantMap by key */
   public GetMatrix3(key: string): Matrix3 {
-    return Matrix3Instance.wrap(
-      checkSdkReturn(
+    return Matrix3.wrap(
+      SdkReturn.check(
         this.native.GetMatrix3(key),
         'VariantMap:GetMatrix3 .emmylua/Variant.manual.d.lua:197 #1',
         { kind: 'Matrix3', classes: ['Matrix3'] },
@@ -13972,8 +14086,8 @@ export class VariantMapInstance {
   }
   /** Get a Matrix3x4 value from the VariantMap by key */
   public GetMatrix3x4(key: string): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(
+    return Matrix3x4.wrap(
+      SdkReturn.check(
         this.native.GetMatrix3x4(key),
         'VariantMap:GetMatrix3x4 .emmylua/Variant.manual.d.lua:202 #1',
         { kind: 'Matrix3x4', classes: ['Matrix3x4'] },
@@ -13982,8 +14096,8 @@ export class VariantMapInstance {
   }
   /** Get a Matrix4 value from the VariantMap by key */
   public GetMatrix4(key: string): Matrix4 {
-    return Matrix4Instance.wrap(
-      checkSdkReturn(
+    return Matrix4.wrap(
+      SdkReturn.check(
         this.native.GetMatrix4(key),
         'VariantMap:GetMatrix4 .emmylua/Variant.manual.d.lua:207 #1',
         { kind: 'Matrix4', classes: ['Matrix4'] },
@@ -13991,25 +14105,24 @@ export class VariantMapInstance {
     )
   }
   /** 创建使用默认参数的 VariantMap。 */
-  public static new(): VariantMap {
-    return VariantMapInstance.wrap(
-      checkSdkReturn(Raw.VariantMap.new(), 'VariantMap.new .emmylua/Variant.d.lua:276 #1', {
+  public static construct(): VariantMap {
+    return VariantMap.wrap(
+      SdkReturn.check(Raw.VariantMap.new(), 'VariantMap.new .emmylua/Variant.d.lua:276 #1', {
         kind: 'VariantMap',
         classes: ['VariantMap'],
       }),
     )
   }
-}
-/** 以名称为键保存 Variant 值，常用于传递事件参数。 */
-export type VariantMap = VariantMapInstance
-/** 创建使用默认参数的 VariantMap。 */
-export function VariantMap(): VariantMap {
-  return VariantMapInstance.wrap(
-    checkSdkReturn(Raw.VariantMap(), 'VariantMap .emmylua/Variant.d.lua:273 #1', {
-      kind: 'VariantMap',
-      classes: ['VariantMap'],
-    }),
-  )
+
+  /** 创建使用默认参数的 VariantMap。 */
+  public static create(): VariantMap {
+    return VariantMap.wrap(
+      SdkReturn.check(Raw.VariantMap(), 'VariantMap .emmylua/Variant.d.lua:273 #1', {
+        kind: 'VariantMap',
+        classes: ['VariantMap'],
+      }),
+    )
+  }
 }
 
 /**
@@ -14017,19 +14130,19 @@ export function VariantMap(): VariantMap {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VoxelGridInstance {
+export class VoxelGrid {
   /** @internal */
   public readonly native: Raw.VoxelGrid
   private constructor(value: Raw.VoxelGrid) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VoxelGrid): VoxelGridInstance {
-    return new VoxelGridInstance(value)
+  public static wrap(value: Raw.VoxelGrid): VoxelGrid {
+    return new VoxelGrid(value)
   }
   /** The VoxelGrid dimensions. */
   public get dimensions(): IntVector3 {
-    return IntVector3Instance.wrap(this.native.dimensions)
+    return IntVector3.wrap(this.native.dimensions)
   }
   /** The VoxelGrid solid count. */
   public get solidCount(): number {
@@ -14037,7 +14150,7 @@ export class VoxelGridInstance {
   }
   /** Check whether VoxelGrid is solid. */
   public IsSolid(x: number, y: number, z: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSolid(x, y, z),
       'VoxelGrid:IsSolid .emmylua/VoxelGrid.d.lua:13 #1',
       { kind: 'boolean' },
@@ -14046,11 +14159,11 @@ export class VoxelGridInstance {
   /** Set VoxelGrid solid. */
   public SetSolid(x: number, y: number, z: number, solid: boolean): void {
     const [result] = this.native.SetSolid(x, y, z, solid)
-    checkSdkReturn(result, 'VoxelGrid:SetSolid .emmylua/VoxelGrid.d.lua:20 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'VoxelGrid:SetSolid .emmylua/VoxelGrid.d.lua:20 #1', { kind: 'nil' })
   }
   /** Return VoxelGrid voxel material. */
   public GetVoxelMaterial(x: number, y: number, z: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVoxelMaterial(x, y, z),
       'VoxelGrid:GetVoxelMaterial .emmylua/VoxelGrid.d.lua:26 #1',
       { kind: 'number' },
@@ -14062,7 +14175,7 @@ export class VoxelGridInstance {
    */
   public SetVoxelMaterial(x: number, y: number, z: number, material: number): void {
     const [result] = this.native.SetVoxelMaterial(x, y, z, material)
-    checkSdkReturn(result, 'VoxelGrid:SetVoxelMaterial .emmylua/VoxelGrid.d.lua:33 #1', {
+    SdkReturn.check(result, 'VoxelGrid:SetVoxelMaterial .emmylua/VoxelGrid.d.lua:33 #1', {
       kind: 'nil',
     })
   }
@@ -14080,7 +14193,7 @@ export class VoxelGridInstance {
     material: number,
   ): void {
     const [result] = this.native.PaintBox(x0, y0, z0, x1, y1, z1, material)
-    checkSdkReturn(result, 'VoxelGrid:PaintBox .emmylua/VoxelGrid.d.lua:43 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'VoxelGrid:PaintBox .emmylua/VoxelGrid.d.lua:43 #1', { kind: 'nil' })
   }
   /** Fill box on VoxelGrid using x0, y0, z0, x1, y1, z1, solid. */
   public FillBox(
@@ -14093,18 +14206,18 @@ export class VoxelGridInstance {
     solid: boolean,
   ): void {
     const [result] = this.native.FillBox(x0, y0, z0, x1, y1, z1, solid)
-    checkSdkReturn(result, 'VoxelGrid:FillBox .emmylua/VoxelGrid.d.lua:53 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'VoxelGrid:FillBox .emmylua/VoxelGrid.d.lua:53 #1', { kind: 'nil' })
   }
   /** 清空当前内容。 */
   public Clear(): void {
     const [result] = this.native.Clear()
-    checkSdkReturn(result, 'VoxelGrid:Clear .emmylua/VoxelGrid.d.lua:56 #1', {
+    SdkReturn.check(result, 'VoxelGrid:Clear .emmylua/VoxelGrid.d.lua:56 #1', {
       kind: 'nil',
     })
   }
   /** Check whether VoxelGrid is face exposed. */
   public IsFaceExposed(x: number, y: number, z: number, face: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsFaceExposed(x, y, z, face),
       'VoxelGrid:IsFaceExposed .emmylua/VoxelGrid.d.lua:63 #1',
       { kind: 'boolean' },
@@ -14112,8 +14225,8 @@ export class VoxelGridInstance {
   }
   /** Return VoxelGrid dimensions. */
   public GetDimensions(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.GetDimensions(),
         'VoxelGrid:GetDimensions .emmylua/VoxelGrid.d.lua:66 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -14122,30 +14235,28 @@ export class VoxelGridInstance {
   }
   /** Return VoxelGrid solid count. */
   public GetSolidCount(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSolidCount(),
       'VoxelGrid:GetSolidCount .emmylua/VoxelGrid.d.lua:69 #1',
       { kind: 'integer' },
     )
   }
 }
-/** 以 VoxelGridInstance 访问 VoxelGrid 的属性和实例方法。 */
-export type VoxelGrid = VoxelGridInstance
 
 /**
  * Voxel palette slot stats，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class VoxelPaletteSlotStatsInstance {
+export class VoxelPaletteSlotStats {
   /** @internal */
   public readonly native: Raw.VoxelPaletteSlotStats
   private constructor(value: Raw.VoxelPaletteSlotStats) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.VoxelPaletteSlotStats): VoxelPaletteSlotStatsInstance {
-    return new VoxelPaletteSlotStatsInstance(value)
+  public static wrap(value: Raw.VoxelPaletteSlotStats): VoxelPaletteSlotStats {
+    return new VoxelPaletteSlotStats(value)
   }
   /** Slots in the palette atlas (256 with the Legacy layout). */
   public get capacity(): number {
@@ -14172,27 +14283,26 @@ export class VoxelPaletteSlotStatsInstance {
     return this.native.evictions
   }
   /** 创建使用默认参数的 VoxelPaletteSlotStats。 */
-  public static new(): VoxelPaletteSlotStats {
-    return VoxelPaletteSlotStatsInstance.wrap(
-      checkSdkReturn(
+  public static construct(): VoxelPaletteSlotStats {
+    return VoxelPaletteSlotStats.wrap(
+      SdkReturn.check(
         Raw.VoxelPaletteSlotStats.new(),
         'VoxelPaletteSlotStats.new .emmylua/VoxelPhysicsWorld.d.lua:46 #1',
         { kind: 'VoxelPaletteSlotStats', classes: ['VoxelPaletteSlotStats'] },
       ),
     )
   }
-}
-/** 以 VoxelPaletteSlotStatsInstance 访问 VoxelPaletteSlotStats 的属性和实例方法。 */
-export type VoxelPaletteSlotStats = VoxelPaletteSlotStatsInstance
-/** 创建使用默认参数的 VoxelPaletteSlotStats。 */
-export function VoxelPaletteSlotStats(): VoxelPaletteSlotStats {
-  return VoxelPaletteSlotStatsInstance.wrap(
-    checkSdkReturn(
-      Raw.VoxelPaletteSlotStats(),
-      'VoxelPaletteSlotStats .emmylua/VoxelPhysicsWorld.d.lua:37 #1',
-      { kind: 'VoxelPaletteSlotStats', classes: ['VoxelPaletteSlotStats'] },
-    ),
-  )
+
+  /** 创建使用默认参数的 VoxelPaletteSlotStats。 */
+  public static create(): VoxelPaletteSlotStats {
+    return VoxelPaletteSlotStats.wrap(
+      SdkReturn.check(
+        Raw.VoxelPaletteSlotStats(),
+        'VoxelPaletteSlotStats .emmylua/VoxelPhysicsWorld.d.lua:37 #1',
+        { kind: 'VoxelPaletteSlotStats', classes: ['VoxelPaletteSlotStats'] },
+      ),
+    )
+  }
 }
 
 /**
@@ -14200,15 +14310,15 @@ export function VoxelPaletteSlotStats(): VoxelPaletteSlotStats {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class WaterSurfaceSampleInstance {
+export class WaterSurfaceSample {
   /** @internal */
   public readonly native: Raw.WaterSurfaceSample
   private constructor(value: Raw.WaterSurfaceSample) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.WaterSurfaceSample): WaterSurfaceSampleInstance {
-    return new WaterSurfaceSampleInstance(value)
+  public static wrap(value: Raw.WaterSurfaceSample): WaterSurfaceSample {
+    return new WaterSurfaceSample(value)
   }
   /** The WaterSurfaceSample status. */
   public get status(): number {
@@ -14216,7 +14326,7 @@ export class WaterSurfaceSampleInstance {
   }
   /** The WaterSurfaceSample query position. */
   public get queryPosition(): Vector3 {
-    return Vector3Instance.wrap(this.native.queryPosition)
+    return Vector3.wrap(this.native.queryPosition)
   }
   /** 时间值。 */
   public get time(): number {
@@ -14228,11 +14338,11 @@ export class WaterSurfaceSampleInstance {
   }
   /** 当前位置。 */
   public get position(): Vector3 {
-    return Vector3Instance.wrap(this.native.position)
+    return Vector3.wrap(this.native.position)
   }
   /** The WaterSurfaceSample normal. */
   public get normal(): Vector3 {
-    return Vector3Instance.wrap(this.native.normal)
+    return Vector3.wrap(this.native.normal)
   }
   /** The WaterSurfaceSample immersion depth. */
   public get immersionDepth(): number {
@@ -14240,7 +14350,7 @@ export class WaterSurfaceSampleInstance {
   }
   /** The WaterSurfaceSample velocity. */
   public get velocity(): Vector3 {
-    return Vector3Instance.wrap(this.native.velocity)
+    return Vector3.wrap(this.native.velocity)
   }
   /** 是否包含速度数据。 */
   public get hasVelocity(): boolean {
@@ -14252,33 +14362,36 @@ export class WaterSurfaceSampleInstance {
   }
   /** Check whether WaterSurfaceSample is valid. */
   public IsValid(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsValid(),
       'WaterSurfaceSample:IsValid .emmylua/WaterBody.d.lua:34 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 WaterSurfaceSample。 */
-  public static new(): WaterSurfaceSample {
-    return WaterSurfaceSampleInstance.wrap(
-      checkSdkReturn(
+  public static construct(): WaterSurfaceSample {
+    return WaterSurfaceSample.wrap(
+      SdkReturn.check(
         Raw.WaterSurfaceSample.new(),
         'WaterSurfaceSample.new .emmylua/WaterBody.d.lua:31 #1',
         { kind: 'WaterSurfaceSample', classes: ['WaterSurfaceSample'] },
       ),
     )
   }
-}
-/** 以 WaterSurfaceSampleInstance 访问 WaterSurfaceSample 的属性和实例方法。 */
-export type WaterSurfaceSample = WaterSurfaceSampleInstance
-/** 创建使用默认参数的 WaterSurfaceSample。 */
-export function WaterSurfaceSample(): WaterSurfaceSample {
-  return WaterSurfaceSampleInstance.wrap(
-    checkSdkReturn(Raw.WaterSurfaceSample(), 'WaterSurfaceSample .emmylua/WaterBody.d.lua:18 #1', {
-      kind: 'WaterSurfaceSample',
-      classes: ['WaterSurfaceSample'],
-    }),
-  )
+
+  /** 创建使用默认参数的 WaterSurfaceSample。 */
+  public static create(): WaterSurfaceSample {
+    return WaterSurfaceSample.wrap(
+      SdkReturn.check(
+        Raw.WaterSurfaceSample(),
+        'WaterSurfaceSample .emmylua/WaterBody.d.lua:18 #1',
+        {
+          kind: 'WaterSurfaceSample',
+          classes: ['WaterSurfaceSample'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -14286,15 +14399,15 @@ export function WaterSurfaceSample(): WaterSurfaceSample {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class WaterViewStateInstance {
+export class WaterViewState {
   /** @internal */
   public readonly native: Raw.WaterViewState
   private constructor(value: Raw.WaterViewState) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.WaterViewState): WaterViewStateInstance {
-    return new WaterViewStateInstance(value)
+  public static wrap(value: Raw.WaterViewState): WaterViewState {
+    return new WaterViewState(value)
   }
   /**
    * Return whether this view's actual attachments and backend support the Water pipeline. Water materials are
@@ -14303,7 +14416,7 @@ export class WaterViewStateInstance {
    * Capability eligibility is independent of backend validation coverage. Frozen once per rendered frame.
    */
   public IsSupported(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsSupported(),
       'WaterViewState:IsSupported .emmylua/WaterViewState.d.lua:24 #1',
       { kind: 'boolean' },
@@ -14311,7 +14424,7 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState status. */
   public GetStatus(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStatus(),
       'WaterViewState:GetStatus .emmylua/WaterViewState.d.lua:27 #1',
       { kind: 'integer' },
@@ -14319,7 +14432,7 @@ export class WaterViewStateInstance {
   }
   /** Check whether WaterViewState is valid. */
   public IsValid(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsValid(),
       'WaterViewState:IsValid .emmylua/WaterViewState.d.lua:30 #1',
       { kind: 'boolean' },
@@ -14327,7 +14440,7 @@ export class WaterViewStateInstance {
   }
   /** Check whether WaterViewState is underwater. */
   public IsUnderwater(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsUnderwater(),
       'WaterViewState:IsUnderwater .emmylua/WaterViewState.d.lua:33 #1',
       { kind: 'boolean' },
@@ -14335,7 +14448,7 @@ export class WaterViewStateInstance {
   }
   /** Check whether WaterViewState is waterline active. */
   public IsWaterlineActive(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsWaterlineActive(),
       'WaterViewState:IsWaterlineActive .emmylua/WaterViewState.d.lua:36 #1',
       { kind: 'boolean' },
@@ -14343,7 +14456,7 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState immersion depth. */
   public GetImmersionDepth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetImmersionDepth(),
       'WaterViewState:GetImmersionDepth .emmylua/WaterViewState.d.lua:42 #1',
       { kind: 'number' },
@@ -14351,8 +14464,8 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState query position. */
   public GetQueryPosition(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetQueryPosition(),
         'WaterViewState:GetQueryPosition .emmylua/WaterViewState.d.lua:45 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -14361,7 +14474,7 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState query time. */
   public GetQueryTime(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetQueryTime(),
       'WaterViewState:GetQueryTime .emmylua/WaterViewState.d.lua:48 #1',
       { kind: 'number' },
@@ -14369,7 +14482,7 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState latency frames. */
   public GetLatencyFrames(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLatencyFrames(),
       'WaterViewState:GetLatencyFrames .emmylua/WaterViewState.d.lua:51 #1',
       { kind: 'integer' },
@@ -14377,7 +14490,7 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState latency M sec. */
   public GetLatencyMSec(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLatencyMSec(),
       'WaterViewState:GetLatencyMSec .emmylua/WaterViewState.d.lua:54 #1',
       { kind: 'integer' },
@@ -14385,34 +14498,32 @@ export class WaterViewStateInstance {
   }
   /** Return WaterViewState last error. */
   public GetLastError(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLastError(),
       'WaterViewState:GetLastError .emmylua/WaterViewState.d.lua:57 #1',
       { kind: 'string' },
     )
   }
 }
-/** 以 WaterViewStateInstance 访问 WaterViewState 的属性和实例方法。 */
-export type WaterViewState = WaterViewStateInstance
 
 /**
  * XML element，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class XMLElementInstance {
+export class XMLElement {
   /** @internal */
   public readonly native: Raw.XMLElement
   private constructor(value: Raw.XMLElement) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.XMLElement): XMLElementInstance {
-    return new XMLElementInstance(value)
+  public static wrap(value: Raw.XMLElement): XMLElement {
+    return new XMLElement(value)
   }
   /** The XMLElement EMPTY. */
   public get EMPTY(): XMLElement {
-    return XMLElementInstance.wrap(this.native.EMPTY)
+    return XMLElement.wrap(this.native.EMPTY)
   }
   /** 是否表示空值。 */
   public get null(): boolean {
@@ -14424,7 +14535,7 @@ export class XMLElementInstance {
   }
   /** 直接父级。 */
   public get parent(): XMLElement {
-    return XMLElementInstance.wrap(this.native.parent)
+    return XMLElement.wrap(this.native.parent)
   }
   /** 当前值。 */
   public get value(): string {
@@ -14440,11 +14551,11 @@ export class XMLElementInstance {
   }
   /** The XMLElement file. */
   public get file(): XMLFile {
-    return XMLFileInstance.wrap(this.native.file)
+    return XMLFile.wrap(this.native.file)
   }
   /** Append XMLElement child. */
   public AppendChild(element: XMLElement, asCopy: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AppendChild(element.native, asCopy),
       'XMLElement:AppendChild .emmylua/XMLElement.d.lua:17 #1',
       { kind: 'boolean' },
@@ -14452,8 +14563,8 @@ export class XMLElementInstance {
   }
   /** Create XMLElement child. */
   public CreateChild(name: string): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.CreateChild(name),
         'XMLElement:CreateChild .emmylua/XMLElement.d.lua:21 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -14462,8 +14573,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement or create child. */
   public GetOrCreateChild(name: string): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetOrCreateChild(name),
         'XMLElement:GetOrCreateChild .emmylua/XMLElement.d.lua:25 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -14472,7 +14583,7 @@ export class XMLElementInstance {
   }
   /** Remove XMLElement child. */
   public RemoveChild(element: XMLElement): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveChild(element.native),
       'XMLElement:RemoveChild .emmylua/XMLElement.d.lua:29 #1',
       { kind: 'boolean' },
@@ -14480,7 +14591,7 @@ export class XMLElementInstance {
   }
   /** Remove XMLElement children. */
   public RemoveChildren(...options: [name?: string]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveChildren(...options),
       'XMLElement:RemoveChildren .emmylua/XMLElement.d.lua:37 #1',
       { kind: 'boolean' },
@@ -14488,7 +14599,7 @@ export class XMLElementInstance {
   }
   /** Remove XMLElement attribute. */
   public RemoveAttribute(...options: [name?: string]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveAttribute(...options),
       'XMLElement:RemoveAttribute .emmylua/XMLElement.d.lua:41 #1',
       { kind: 'boolean' },
@@ -14496,7 +14607,7 @@ export class XMLElementInstance {
   }
   /** Remove on XMLElement. */
   public Remove(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Remove(),
       'XMLElement:Remove .emmylua/XMLElement.d.lua:44 #1',
       { kind: 'boolean' },
@@ -14504,7 +14615,7 @@ export class XMLElementInstance {
   }
   /** 写入当前值。 */
   public SetValue(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetValue(value),
       'XMLElement:SetValue .emmylua/XMLElement.d.lua:48 #1',
       { kind: 'boolean' },
@@ -14512,7 +14623,7 @@ export class XMLElementInstance {
   }
   /** 写入指定属性的值。 */
   public SetAttribute(name: string, value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetAttribute(name, value),
       'XMLElement:SetAttribute .emmylua/XMLElement.d.lua:53 #1',
       { kind: 'boolean' },
@@ -14520,7 +14631,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement bool. */
   public SetBool(name: string, value: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetBool(name, value),
       'XMLElement:SetBool .emmylua/XMLElement.d.lua:62 #1',
       { kind: 'boolean' },
@@ -14528,7 +14639,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement bounding box. */
   public SetBoundingBox(value: BoundingBox): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetBoundingBox(value.native),
       'XMLElement:SetBoundingBox .emmylua/XMLElement.d.lua:66 #1',
       { kind: 'boolean' },
@@ -14536,7 +14647,7 @@ export class XMLElementInstance {
   }
   /** 设置当前使用的颜色。 */
   public SetColor(name: string, value: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetColor(name, value.native),
       'XMLElement:SetColor .emmylua/XMLElement.d.lua:71 #1',
       { kind: 'boolean' },
@@ -14544,7 +14655,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement float. */
   public SetFloat(name: string, value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetFloat(name, value),
       'XMLElement:SetFloat .emmylua/XMLElement.d.lua:76 #1',
       { kind: 'boolean' },
@@ -14552,7 +14663,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement double. */
   public SetDouble(name: string, value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetDouble(name, value),
       'XMLElement:SetDouble .emmylua/XMLElement.d.lua:81 #1',
       { kind: 'boolean' },
@@ -14560,7 +14671,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement U int. */
   public SetUInt(name: string, value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetUInt(name, value),
       'XMLElement:SetUInt .emmylua/XMLElement.d.lua:86 #1',
       { kind: 'boolean' },
@@ -14568,7 +14679,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement int. */
   public SetInt(name: string, value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetInt(name, value),
       'XMLElement:SetInt .emmylua/XMLElement.d.lua:91 #1',
       { kind: 'boolean' },
@@ -14576,7 +14687,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement U int64. */
   public SetUInt64(name: string, value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetUInt64(name, value),
       'XMLElement:SetUInt64 .emmylua/XMLElement.d.lua:96 #1',
       { kind: 'boolean' },
@@ -14584,7 +14695,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement int64. */
   public SetInt64(name: string, value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetInt64(name, value),
       'XMLElement:SetInt64 .emmylua/XMLElement.d.lua:101 #1',
       { kind: 'boolean' },
@@ -14592,7 +14703,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement integer rect. */
   public SetIntRect(name: string, value: IntRect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetIntRect(name, value.native),
       'XMLElement:SetIntRect .emmylua/XMLElement.d.lua:106 #1',
       { kind: 'boolean' },
@@ -14600,7 +14711,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement integer vector2. */
   public SetIntVector2(name: string, value: IntVector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetIntVector2(name, value.native),
       'XMLElement:SetIntVector2 .emmylua/XMLElement.d.lua:111 #1',
       { kind: 'boolean' },
@@ -14608,7 +14719,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement integer vector3. */
   public SetIntVector3(name: string, value: IntVector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetIntVector3(name, value.native),
       'XMLElement:SetIntVector3 .emmylua/XMLElement.d.lua:116 #1',
       { kind: 'boolean' },
@@ -14616,7 +14727,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement rect. */
   public SetRect(name: string, value: Rect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetRect(name, value.native),
       'XMLElement:SetRect .emmylua/XMLElement.d.lua:121 #1',
       { kind: 'boolean' },
@@ -14624,7 +14735,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement quaternion. */
   public SetQuaternion(name: string, value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetQuaternion(name, value.native),
       'XMLElement:SetQuaternion .emmylua/XMLElement.d.lua:126 #1',
       { kind: 'boolean' },
@@ -14632,7 +14743,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement string. */
   public SetString(name: string, value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetString(name, value),
       'XMLElement:SetString .emmylua/XMLElement.d.lua:131 #1',
       { kind: 'boolean' },
@@ -14640,7 +14751,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement resource ref. */
   public SetResourceRef(value: ResourceRef): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetResourceRef(value.native),
       'XMLElement:SetResourceRef .emmylua/XMLElement.d.lua:143 #1',
       { kind: 'boolean' },
@@ -14648,7 +14759,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement resource ref list. */
   public SetResourceRefList(value: ResourceRefList): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetResourceRefList(value.native),
       'XMLElement:SetResourceRefList .emmylua/XMLElement.d.lua:147 #1',
       { kind: 'boolean' },
@@ -14656,7 +14767,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement vector2. */
   public SetVector2(name: string, value: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVector2(name, value.native),
       'XMLElement:SetVector2 .emmylua/XMLElement.d.lua:152 #1',
       { kind: 'boolean' },
@@ -14664,7 +14775,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement vector3. */
   public SetVector3(name: string, value: Vector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVector3(name, value.native),
       'XMLElement:SetVector3 .emmylua/XMLElement.d.lua:157 #1',
       { kind: 'boolean' },
@@ -14672,7 +14783,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement vector4. */
   public SetVector4(name: string, value: Vector4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVector4(name, value.native),
       'XMLElement:SetVector4 .emmylua/XMLElement.d.lua:162 #1',
       { kind: 'boolean' },
@@ -14680,7 +14791,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement matrix3. */
   public SetMatrix3(name: string, value: Matrix3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetMatrix3(name, value.native),
       'XMLElement:SetMatrix3 .emmylua/XMLElement.d.lua:172 #1',
       { kind: 'boolean' },
@@ -14688,7 +14799,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement matrix3x4. */
   public SetMatrix3x4(name: string, value: Matrix3x4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetMatrix3x4(name, value.native),
       'XMLElement:SetMatrix3x4 .emmylua/XMLElement.d.lua:177 #1',
       { kind: 'boolean' },
@@ -14696,7 +14807,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement matrix4. */
   public SetMatrix4(name: string, value: Matrix4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetMatrix4(name, value.native),
       'XMLElement:SetMatrix4 .emmylua/XMLElement.d.lua:182 #1',
       { kind: 'boolean' },
@@ -14704,7 +14815,7 @@ export class XMLElementInstance {
   }
   /** 判断是否表示空值。 */
   public IsNull(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsNull(),
       'XMLElement:IsNull .emmylua/XMLElement.d.lua:185 #1',
       { kind: 'boolean' },
@@ -14712,7 +14823,7 @@ export class XMLElementInstance {
   }
   /** Not null on XMLElement. */
   public NotNull(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.NotNull(),
       'XMLElement:NotNull .emmylua/XMLElement.d.lua:188 #1',
       { kind: 'boolean' },
@@ -14720,7 +14831,7 @@ export class XMLElementInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetName(),
       'XMLElement:GetName .emmylua/XMLElement.d.lua:191 #1',
       { kind: 'string' },
@@ -14728,7 +14839,7 @@ export class XMLElementInstance {
   }
   /** Check for child on XMLElement. */
   public HasChild(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasChild(name),
       'XMLElement:HasChild .emmylua/XMLElement.d.lua:195 #1',
       { kind: 'boolean' },
@@ -14736,8 +14847,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement child. */
   public GetChild(...options: [name?: string]): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetChild(...options),
         'XMLElement:GetChild .emmylua/XMLElement.d.lua:199 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -14746,8 +14857,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement next. */
   public GetNext(...options: [name?: string]): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetNext(...options),
         'XMLElement:GetNext .emmylua/XMLElement.d.lua:203 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -14756,8 +14867,8 @@ export class XMLElementInstance {
   }
   /** 返回当前对象的直接父级。 */
   public GetParent(): XMLElement {
-    return XMLElementInstance.wrap(
-      checkSdkReturn(
+    return XMLElement.wrap(
+      SdkReturn.check(
         this.native.GetParent(),
         'XMLElement:GetParent .emmylua/XMLElement.d.lua:206 #1',
         { kind: 'XMLElement', classes: ['XMLElement'] },
@@ -14766,7 +14877,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement number of attributes. */
   public GetNumAttributes(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumAttributes(),
       'XMLElement:GetNumAttributes .emmylua/XMLElement.d.lua:209 #1',
       { kind: 'integer' },
@@ -14774,7 +14885,7 @@ export class XMLElementInstance {
   }
   /** Check for attribute on XMLElement. */
   public HasAttribute(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.HasAttribute(name),
       'XMLElement:HasAttribute .emmylua/XMLElement.d.lua:213 #1',
       { kind: 'boolean' },
@@ -14782,7 +14893,7 @@ export class XMLElementInstance {
   }
   /** 读取当前值。 */
   public GetValue(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetValue(),
       'XMLElement:GetValue .emmylua/XMLElement.d.lua:216 #1',
       { kind: 'string' },
@@ -14790,7 +14901,7 @@ export class XMLElementInstance {
   }
   /** 读取指定属性的当前值。 */
   public GetAttribute(...options: [name?: string]): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttribute(...options),
       'XMLElement:GetAttribute .emmylua/XMLElement.d.lua:220 #1',
       { kind: 'string' },
@@ -14798,7 +14909,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement attribute lower. */
   public GetAttributeLower(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttributeLower(name),
       'XMLElement:GetAttributeLower .emmylua/XMLElement.d.lua:224 #1',
       { kind: 'string' },
@@ -14806,7 +14917,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement attribute upper. */
   public GetAttributeUpper(name: string): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttributeUpper(name),
       'XMLElement:GetAttributeUpper .emmylua/XMLElement.d.lua:228 #1',
       { kind: 'string' },
@@ -14814,7 +14925,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement attribute names. */
   public GetAttributeNames(): ReadonlyArray<string> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetAttributeNames(),
       'XMLElement:GetAttributeNames .emmylua/XMLElement.d.lua:231 #1',
       { kind: 'array', element: { kind: 'string' } },
@@ -14822,7 +14933,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement bool. */
   public GetBool(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBool(name),
       'XMLElement:GetBool .emmylua/XMLElement.d.lua:235 #1',
       { kind: 'boolean' },
@@ -14830,8 +14941,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement bounding box. */
   public GetBoundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(
-      checkSdkReturn(
+    return BoundingBox.wrap(
+      SdkReturn.check(
         this.native.GetBoundingBox(),
         'XMLElement:GetBoundingBox .emmylua/XMLElement.d.lua:238 #1',
         { kind: 'BoundingBox', classes: ['BoundingBox'] },
@@ -14840,8 +14951,8 @@ export class XMLElementInstance {
   }
   /** 返回当前使用的颜色。 */
   public GetColor(name: string): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.GetColor(name),
         'XMLElement:GetColor .emmylua/XMLElement.d.lua:242 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -14850,7 +14961,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement float. */
   public GetFloat(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFloat(name),
       'XMLElement:GetFloat .emmylua/XMLElement.d.lua:246 #1',
       { kind: 'number' },
@@ -14858,7 +14969,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement double. */
   public GetDouble(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDouble(name),
       'XMLElement:GetDouble .emmylua/XMLElement.d.lua:250 #1',
       { kind: 'number' },
@@ -14866,7 +14977,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement U int. */
   public GetUInt(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUInt(name),
       'XMLElement:GetUInt .emmylua/XMLElement.d.lua:254 #1',
       { kind: 'integer' },
@@ -14874,7 +14985,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement int. */
   public GetInt(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInt(name),
       'XMLElement:GetInt .emmylua/XMLElement.d.lua:258 #1',
       { kind: 'integer' },
@@ -14882,7 +14993,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement U int64. */
   public GetUInt64(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetUInt64(name),
       'XMLElement:GetUInt64 .emmylua/XMLElement.d.lua:262 #1',
       { kind: 'integer' },
@@ -14890,7 +15001,7 @@ export class XMLElementInstance {
   }
   /** Return XMLElement int64. */
   public GetInt64(name: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetInt64(name),
       'XMLElement:GetInt64 .emmylua/XMLElement.d.lua:266 #1',
       { kind: 'integer' },
@@ -14898,8 +15009,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement integer rect. */
   public GetIntRect(name: string): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.GetIntRect(name),
         'XMLElement:GetIntRect .emmylua/XMLElement.d.lua:270 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -14908,8 +15019,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement integer vector2. */
   public GetIntVector2(name: string): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.GetIntVector2(name),
         'XMLElement:GetIntVector2 .emmylua/XMLElement.d.lua:274 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -14918,8 +15029,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement integer vector3. */
   public GetIntVector3(name: string): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.GetIntVector3(name),
         'XMLElement:GetIntVector3 .emmylua/XMLElement.d.lua:278 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -14928,8 +15039,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement rect. */
   public GetRect(name: string): Rect {
-    return RectInstance.wrap(
-      checkSdkReturn(
+    return Rect.wrap(
+      SdkReturn.check(
         this.native.GetRect(name),
         'XMLElement:GetRect .emmylua/XMLElement.d.lua:282 #1',
         { kind: 'Rect', classes: ['Rect'] },
@@ -14938,8 +15049,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement quaternion. */
   public GetQuaternion(name: string): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.GetQuaternion(name),
         'XMLElement:GetQuaternion .emmylua/XMLElement.d.lua:286 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -14948,8 +15059,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement variant. */
   public GetVariant(): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetVariant(),
         'XMLElement:GetVariant .emmylua/XMLElement.d.lua:289 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -14958,8 +15069,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement variant value. */
   public GetVariantValue(typeValue: number): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetVariantValue(typeValue),
         'XMLElement:GetVariantValue .emmylua/XMLElement.d.lua:293 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -14968,8 +15079,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement resource ref. */
   public GetResourceRef(): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(
+    return ResourceRef.wrap(
+      SdkReturn.check(
         this.native.GetResourceRef(),
         'XMLElement:GetResourceRef .emmylua/XMLElement.d.lua:296 #1',
         { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -14978,8 +15089,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement resource ref list. */
   public GetResourceRefList(): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         this.native.GetResourceRefList(),
         'XMLElement:GetResourceRefList .emmylua/XMLElement.d.lua:299 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
@@ -14988,8 +15099,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement variant map. */
   public GetVariantMap(): VariantMap {
-    return VariantMapInstance.wrap(
-      checkSdkReturn(
+    return VariantMap.wrap(
+      SdkReturn.check(
         this.native.GetVariantMap(),
         'XMLElement:GetVariantMap .emmylua/XMLElement.d.lua:302 #1',
         { kind: 'VariantMap', classes: ['VariantMap'] },
@@ -14998,8 +15109,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement vector2. */
   public GetVector2(name: string): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetVector2(name),
         'XMLElement:GetVector2 .emmylua/XMLElement.d.lua:306 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -15008,8 +15119,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement vector3. */
   public GetVector3(name: string): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.GetVector3(name),
         'XMLElement:GetVector3 .emmylua/XMLElement.d.lua:310 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -15018,8 +15129,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement vector4. */
   public GetVector4(name: string): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetVector4(name),
         'XMLElement:GetVector4 .emmylua/XMLElement.d.lua:314 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -15028,8 +15139,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement vector. */
   public GetVector(name: string): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.GetVector(name),
         'XMLElement:GetVector .emmylua/XMLElement.d.lua:318 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -15038,8 +15149,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement matrix3. */
   public GetMatrix3(name: string): Matrix3 {
-    return Matrix3Instance.wrap(
-      checkSdkReturn(
+    return Matrix3.wrap(
+      SdkReturn.check(
         this.native.GetMatrix3(name),
         'XMLElement:GetMatrix3 .emmylua/XMLElement.d.lua:322 #1',
         { kind: 'Matrix3', classes: ['Matrix3'] },
@@ -15048,8 +15159,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement matrix3x4. */
   public GetMatrix3x4(name: string): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(
+    return Matrix3x4.wrap(
+      SdkReturn.check(
         this.native.GetMatrix3x4(name),
         'XMLElement:GetMatrix3x4 .emmylua/XMLElement.d.lua:326 #1',
         { kind: 'Matrix3x4', classes: ['Matrix3x4'] },
@@ -15058,8 +15169,8 @@ export class XMLElementInstance {
   }
   /** Return XMLElement matrix4. */
   public GetMatrix4(name: string): Matrix4 {
-    return Matrix4Instance.wrap(
-      checkSdkReturn(
+    return Matrix4.wrap(
+      SdkReturn.check(
         this.native.GetMatrix4(name),
         'XMLElement:GetMatrix4 .emmylua/XMLElement.d.lua:330 #1',
         { kind: 'Matrix4', classes: ['Matrix4'] },
@@ -15068,16 +15179,20 @@ export class XMLElementInstance {
   }
   /** Return XMLElement file. */
   public GetFile(): XMLFile {
-    return XMLFileInstance.wrap(
-      checkSdkReturn(this.native.GetFile(), 'XMLElement:GetFile .emmylua/XMLElement.d.lua:333 #1', {
-        kind: 'XMLFile',
-        classes: ['XMLFile'],
-      }),
+    return XMLFile.wrap(
+      SdkReturn.check(
+        this.native.GetFile(),
+        'XMLElement:GetFile .emmylua/XMLElement.d.lua:333 #1',
+        {
+          kind: 'XMLFile',
+          classes: ['XMLFile'],
+        },
+      ),
     )
   }
   /** Remove XMLElement child by name. */
   public RemoveChildByName(name: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.RemoveChild(name),
       'XMLElement:RemoveChild .emmylua/XMLElement.d.lua:33 #1',
       { kind: 'boolean' },
@@ -15085,7 +15200,7 @@ export class XMLElementInstance {
   }
   /** Set XMLElement variant. */
   public SetVariant(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVariant(value.native),
       'XMLElement:SetVariant .emmylua/XMLElement.d.lua:135 #1',
       { kind: 'boolean' },
@@ -15094,7 +15209,7 @@ export class XMLElementInstance {
 
   /** Set XMLElement variant value. */
   public SetVariantValue(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVariantValue(value.native),
       'XMLElement:SetVariantValue .emmylua/XMLElement.d.lua:139 #1',
       { kind: 'boolean' },
@@ -15103,7 +15218,7 @@ export class XMLElementInstance {
 
   /** Set XMLElement vector variant. */
   public SetVectorVariant(name: string, value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVectorVariant(name, value.native),
       'XMLElement:SetVectorVariant .emmylua/XMLElement.d.lua:167 #1',
       { kind: 'boolean' },
@@ -15111,50 +15226,48 @@ export class XMLElementInstance {
   }
   /** Set XMLElement attribute by name. */
   public SetAttributeByName(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetAttribute(value),
       'XMLElement:SetAttribute .emmylua/XMLElement.d.lua:57 #1',
       { kind: 'boolean' },
     )
   }
 }
-/** 以 XMLElementInstance 访问 XMLElement 的属性和实例方法。 */
-export type XMLElement = XMLElementInstance
 
 /**
  * Toon shading params，用于访问引擎资源数据。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class ToonShadingParamsInstance {
+export class ToonShadingParams {
   /** @internal */
   public readonly native: Raw.ToonShadingParams
   private constructor(value: Raw.ToonShadingParams) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.ToonShadingParams): ToonShadingParamsInstance {
-    return new ToonShadingParamsInstance(value)
+  public static wrap(value: Raw.ToonShadingParams): ToonShadingParams {
+    return new ToonShadingParams(value)
   }
   /** The ToonShadingParams shadow HSV. */
   public get shadowHSV(): Vector3 {
-    return Vector3Instance.wrap(this.native.shadowHSV)
+    return Vector3.wrap(this.native.shadowHSV)
   }
   /** The ToonShadingParams skin shadow tint. */
   public get skinShadowTint(): Color {
-    return ColorInstance.wrap(this.native.skinShadowTint)
+    return Color.wrap(this.native.skinShadowTint)
   }
   /** The ToonShadingParams main light maximum contribution. */
   public get mainLightMaxContribution(): Color {
-    return ColorInstance.wrap(this.native.mainLightMaxContribution)
+    return Color.wrap(this.native.mainLightMaxContribution)
   }
   /** The ToonShadingParams main light multiplier. */
   public get mainLightMultiplier(): Color {
-    return ColorInstance.wrap(this.native.mainLightMultiplier)
+    return Color.wrap(this.native.mainLightMultiplier)
   }
   /** The ToonShadingParams rim tint. */
   public get rimTint(): Color {
-    return ColorInstance.wrap(this.native.rimTint)
+    return Color.wrap(this.native.rimTint)
   }
   /** The ToonShadingParams rim intensity. */
   public get rimIntensity(): number {
@@ -15189,26 +15302,25 @@ export class ToonShadingParamsInstance {
     return this.native.depthShadowFadeRange
   }
   /** 创建使用默认参数的 ToonShadingParams。 */
-  public static new(): ToonShadingParams {
-    return ToonShadingParamsInstance.wrap(
-      checkSdkReturn(
+  public static construct(): ToonShadingParams {
+    return ToonShadingParams.wrap(
+      SdkReturn.check(
         Raw.ToonShadingParams.new(),
         'ToonShadingParams.new .emmylua/Zone.d.lua:90 #1',
         { kind: 'ToonShadingParams', classes: ['ToonShadingParams'] },
       ),
     )
   }
-}
-/** 以 ToonShadingParamsInstance 访问 ToonShadingParams 的属性和实例方法。 */
-export type ToonShadingParams = ToonShadingParamsInstance
-/** 创建使用默认参数的 ToonShadingParams。 */
-export function ToonShadingParams(): ToonShadingParams {
-  return ToonShadingParamsInstance.wrap(
-    checkSdkReturn(Raw.ToonShadingParams(), 'ToonShadingParams .emmylua/Zone.d.lua:74 #1', {
-      kind: 'ToonShadingParams',
-      classes: ['ToonShadingParams'],
-    }),
-  )
+
+  /** 创建使用默认参数的 ToonShadingParams。 */
+  public static create(): ToonShadingParams {
+    return ToonShadingParams.wrap(
+      SdkReturn.check(Raw.ToonShadingParams(), 'ToonShadingParams .emmylua/Zone.d.lua:74 #1', {
+        kind: 'ToonShadingParams',
+        classes: ['ToonShadingParams'],
+      }),
+    )
+  }
 }
 
 /**
@@ -15216,15 +15328,15 @@ export function ToonShadingParams(): ToonShadingParams {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class PackageFileInstance {
+export class PackageFile {
   /** @internal */
   public readonly native: Raw.PackageFile
   private constructor(value: Raw.PackageFile) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.PackageFile): PackageFileInstance {
-    return new PackageFileInstance(value)
+  public static wrap(value: Raw.PackageFile): PackageFile {
+    return new PackageFile(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -15252,7 +15364,7 @@ export class PackageFileInstance {
   }
   /** 按指定模式打开文件或数据源。 */
   public Open(fileName: string, ...options: [mode?: number, startOffset?: number]): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Open(fileName, ...options),
       'PackageFile:Open .emmylua/PackageFile.d.lua:42 #1',
       { kind: 'boolean' },
@@ -15260,7 +15372,7 @@ export class PackageFileInstance {
   }
   /** 检查给定名称的条目是否存在。 */
   public Exists(fileName: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Exists(fileName),
       'PackageFile:Exists .emmylua/PackageFile.d.lua:46 #1',
       { kind: 'boolean' },
@@ -15268,7 +15380,7 @@ export class PackageFileInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetName(),
       'PackageFile:GetName .emmylua/PackageFile.d.lua:53 #1',
       { kind: 'string' },
@@ -15276,7 +15388,7 @@ export class PackageFileInstance {
   }
   /** Return PackageFile number of files. */
   public GetNumFiles(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumFiles(),
       'PackageFile:GetNumFiles .emmylua/PackageFile.d.lua:59 #1',
       { kind: 'integer' },
@@ -15284,7 +15396,7 @@ export class PackageFileInstance {
   }
   /** Return PackageFile total size. */
   public GetTotalSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTotalSize(),
       'PackageFile:GetTotalSize .emmylua/PackageFile.d.lua:62 #1',
       { kind: 'integer' },
@@ -15292,7 +15404,7 @@ export class PackageFileInstance {
   }
   /** Return PackageFile total data size. */
   public GetTotalDataSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTotalDataSize(),
       'PackageFile:GetTotalDataSize .emmylua/PackageFile.d.lua:65 #1',
       { kind: 'integer' },
@@ -15300,7 +15412,7 @@ export class PackageFileInstance {
   }
   /** Return PackageFile checksum. */
   public GetChecksum(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetChecksum(),
       'PackageFile:GetChecksum .emmylua/PackageFile.d.lua:68 #1',
       { kind: 'integer' },
@@ -15308,29 +15420,31 @@ export class PackageFileInstance {
   }
   /** 判断是否使用了压缩格式。 */
   public IsCompressed(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsCompressed(),
       'PackageFile:IsCompressed .emmylua/PackageFile.d.lua:71 #1',
       { kind: 'boolean' },
     )
   }
   /** 创建使用默认参数的 PackageFile。 */
-  public static new(...args: []): PackageFile
+  public static construct(...args: []): PackageFile
   /** 用 fileName、mode、startOffset 创建 PackageFile。 */
-  public static new(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile
-  public static new(
+  public static construct(
+    ...args: [fileName: string, mode?: number, startOffset?: number]
+  ): PackageFile
+  public static construct(
     ...args: [] | [fileName: string, mode?: number, startOffset?: number]
   ): PackageFile {
     if (args.length === 0)
-      return PackageFileInstance.wrap(
-        checkSdkReturn(Raw.PackageFile.new(), 'PackageFile.new .emmylua/PackageFile.d.lua:36 #1', {
+      return PackageFile.wrap(
+        SdkReturn.check(Raw.PackageFile.new(), 'PackageFile.new .emmylua/PackageFile.d.lua:36 #1', {
           kind: 'PackageFile',
           classes: ['PackageFile'],
         }),
       )
     const [fileName, ...options] = args
-    return PackageFileInstance.wrap(
-      checkSdkReturn(
+    return PackageFile.wrap(
+      SdkReturn.check(
         Raw.PackageFile.new(fileName, ...options),
         'PackageFile.new .emmylua/PackageFile.d.lua:34 #1',
         { kind: 'PackageFile', classes: ['PackageFile'] },
@@ -15340,12 +15454,12 @@ export class PackageFileInstance {
   /** 名称的哈希值。 */
   public get nameHash(): StringHash {
     const hash = this.native.nameHash
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 
   /** Return PackageFile name hash. */
   public GetNameHash(): StringHash {
-    const hash = checkSdkReturn(
+    const hash = SdkReturn.check(
       this.native.GetNameHash(),
       'PackageFile:GetNameHash .emmylua/PackageFile.d.lua:56 #1',
       {
@@ -15353,35 +15467,34 @@ export class PackageFileInstance {
         alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
       },
     )
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
-}
-/** 以 PackageFileInstance 访问 PackageFile 的属性和实例方法。 */
-export type PackageFile = PackageFileInstance
-/** 创建使用默认参数的 PackageFile。 */
-export function PackageFile(...args: []): PackageFile
-/** 用 fileName、mode、startOffset 创建 PackageFile。 */
-export function PackageFile(
-  ...args: [fileName: string, mode?: number, startOffset?: number]
-): PackageFile
-export function PackageFile(
-  ...args: [] | [fileName: string, mode?: number, startOffset?: number]
-): PackageFile {
-  if (args.length === 0)
-    return PackageFileInstance.wrap(
-      checkSdkReturn(Raw.PackageFile(), 'PackageFile .emmylua/PackageFile.d.lua:24 #1', {
-        kind: 'PackageFile',
-        classes: ['PackageFile'],
-      }),
+
+  /** 创建使用默认参数的 PackageFile。 */
+  public static create(...args: []): PackageFile
+  /** 用 fileName、mode、startOffset 创建 PackageFile。 */
+  public static create(
+    ...args: [fileName: string, mode?: number, startOffset?: number]
+  ): PackageFile
+  public static create(
+    ...args: [] | [fileName: string, mode?: number, startOffset?: number]
+  ): PackageFile {
+    if (args.length === 0)
+      return PackageFile.wrap(
+        SdkReturn.check(Raw.PackageFile(), 'PackageFile .emmylua/PackageFile.d.lua:24 #1', {
+          kind: 'PackageFile',
+          classes: ['PackageFile'],
+        }),
+      )
+    const [fileName, ...options] = args
+    return PackageFile.wrap(
+      SdkReturn.check(
+        Raw.PackageFile(fileName, ...options),
+        'PackageFile .emmylua/PackageFile.d.lua:23 #1',
+        { kind: 'PackageFile', classes: ['PackageFile'] },
+      ),
     )
-  const [fileName, ...options] = args
-  return PackageFileInstance.wrap(
-    checkSdkReturn(
-      Raw.PackageFile(fileName, ...options),
-      'PackageFile .emmylua/PackageFile.d.lua:23 #1',
-      { kind: 'PackageFile', classes: ['PackageFile'] },
-    ),
-  )
+  }
 }
 
 /**
@@ -15389,15 +15502,15 @@ export function PackageFile(
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class RenderTargetInfoInstance {
+export class RenderTargetInfo {
   /** @internal */
   public readonly native: Raw.RenderTargetInfo
   private constructor(value: Raw.RenderTargetInfo) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.RenderTargetInfo): RenderTargetInfoInstance {
-    return new RenderTargetInfoInstance(value)
+  public static wrap(value: Raw.RenderTargetInfo): RenderTargetInfo {
+    return new RenderTargetInfo(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -15413,7 +15526,7 @@ export class RenderTargetInfoInstance {
   }
   /** 尺寸或大小。 */
   public get size(): Vector2 {
-    return Vector2Instance.wrap(this.native.size)
+    return Vector2.wrap(this.native.size)
   }
   /** The RenderTargetInfo size mode. */
   public get sizeMode(): number {
@@ -15454,31 +15567,30 @@ export class RenderTargetInfoInstance {
   /** 从指定数据源加载对象内容。 */
   public Load(element: XMLElement): void {
     const [result] = this.native.Load(element.native)
-    checkSdkReturn(result, 'RenderTargetInfo:Load .emmylua/RenderPath.d.lua:128 #1', {
+    SdkReturn.check(result, 'RenderTargetInfo:Load .emmylua/RenderPath.d.lua:128 #1', {
       kind: 'nil',
     })
   }
   /** 创建使用默认参数的 RenderTargetInfo。 */
-  public static new(): RenderTargetInfo {
-    return RenderTargetInfoInstance.wrap(
-      checkSdkReturn(
+  public static construct(): RenderTargetInfo {
+    return RenderTargetInfo.wrap(
+      SdkReturn.check(
         Raw.RenderTargetInfo.new(),
         'RenderTargetInfo.new .emmylua/RenderPath.d.lua:124 #1',
         { kind: 'RenderTargetInfo', classes: ['RenderTargetInfo'] },
       ),
     )
   }
-}
-/** 以 RenderTargetInfoInstance 访问 RenderTargetInfo 的属性和实例方法。 */
-export type RenderTargetInfo = RenderTargetInfoInstance
-/** 创建使用默认参数的 RenderTargetInfo。 */
-export function RenderTargetInfo(): RenderTargetInfo {
-  return RenderTargetInfoInstance.wrap(
-    checkSdkReturn(Raw.RenderTargetInfo(), 'RenderTargetInfo .emmylua/RenderPath.d.lua:108 #1', {
-      kind: 'RenderTargetInfo',
-      classes: ['RenderTargetInfo'],
-    }),
-  )
+
+  /** 创建使用默认参数的 RenderTargetInfo。 */
+  public static create(): RenderTargetInfo {
+    return RenderTargetInfo.wrap(
+      SdkReturn.check(Raw.RenderTargetInfo(), 'RenderTargetInfo .emmylua/RenderPath.d.lua:108 #1', {
+        kind: 'RenderTargetInfo',
+        classes: ['RenderTargetInfo'],
+      }),
+    )
+  }
 }
 
 /**
@@ -15486,15 +15598,15 @@ export function RenderTargetInfo(): RenderTargetInfo {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class RenderPathCommandInstance {
+export class RenderPathCommand {
   /** @internal */
   public readonly native: Raw.RenderPathCommand
   private constructor(value: Raw.RenderPathCommand) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.RenderPathCommand): RenderPathCommandInstance {
-    return new RenderPathCommandInstance(value)
+  public static wrap(value: Raw.RenderPathCommand): RenderPathCommand {
+    return new RenderPathCommand(value)
   }
   /** The RenderPathCommand tag. */
   public get tag(): string {
@@ -15550,7 +15662,7 @@ export class RenderPathCommandInstance {
   }
   /** The RenderPathCommand clear color. */
   public get clearColor(): Color {
-    return ColorInstance.wrap(this.native.clearColor)
+    return Color.wrap(this.native.clearColor)
   }
   /** The RenderPathCommand clear depth. */
   public get clearDepth(): number {
@@ -15591,23 +15703,27 @@ export class RenderPathCommandInstance {
   /** 从指定数据源加载对象内容。 */
   public Load(element: XMLElement): void {
     const [result] = this.native.Load(element.native)
-    checkSdkReturn(result, 'RenderPathCommand:Load .emmylua/RenderPath.d.lua:163 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:Load .emmylua/RenderPath.d.lua:163 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPathCommand texture name. */
   public SetTextureName(unit: number, name: string): void {
     const [result] = this.native.SetTextureName(unit, name)
-    checkSdkReturn(result, 'RenderPathCommand:SetTextureName .emmylua/RenderPath.d.lua:168 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:SetTextureName .emmylua/RenderPath.d.lua:168 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPathCommand builtin texture. */
   public SetBuiltinTexture(unit: number, texture: number): void {
     const [result] = this.native.SetBuiltinTexture(unit, texture)
-    checkSdkReturn(result, 'RenderPathCommand:SetBuiltinTexture .emmylua/RenderPath.d.lua:173 #1', {
-      kind: 'nil',
-    })
+    SdkReturn.check(
+      result,
+      'RenderPathCommand:SetBuiltinTexture .emmylua/RenderPath.d.lua:173 #1',
+      {
+        kind: 'nil',
+      },
+    )
   }
   /** Set RenderPathCommand input. */
   public SetInput(
@@ -15616,14 +15732,14 @@ export class RenderPathCommandInstance {
     ...options: [typeValue?: number, optional?: boolean]
   ): void {
     const [result] = this.native.SetInput(semantic, name, ...options)
-    checkSdkReturn(result, 'RenderPathCommand:SetInput .emmylua/RenderPath.d.lua:180 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:SetInput .emmylua/RenderPath.d.lua:180 #1', {
       kind: 'nil',
     })
   }
   /** Remove RenderPathCommand input. */
   public RemoveInput(semantic: string): void {
     const [result] = this.native.RemoveInput(semantic)
-    checkSdkReturn(result, 'RenderPathCommand:RemoveInput .emmylua/RenderPath.d.lua:184 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:RemoveInput .emmylua/RenderPath.d.lua:184 #1', {
       kind: 'nil',
     })
   }
@@ -15634,7 +15750,7 @@ export class RenderPathCommandInstance {
     psDefines: string,
   ): void {
     const [result] = this.native.SetConditionalShaderDefines(condition, vsDefines, psDefines)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'RenderPathCommand:SetConditionalShaderDefines .emmylua/RenderPath.d.lua:190 #1',
       { kind: 'nil' },
@@ -15643,7 +15759,7 @@ export class RenderPathCommandInstance {
   /** Remove RenderPathCommand shader parameter. */
   public RemoveShaderParameter(name: string): void {
     const [result] = this.native.RemoveShaderParameter(name)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'RenderPathCommand:RemoveShaderParameter .emmylua/RenderPath.d.lua:199 #1',
       { kind: 'nil' },
@@ -15652,35 +15768,35 @@ export class RenderPathCommandInstance {
   /** Set RenderPathCommand number of outputs. */
   public SetNumOutputs(num: number): void {
     const [result] = this.native.SetNumOutputs(num)
-    checkSdkReturn(result, 'RenderPathCommand:SetNumOutputs .emmylua/RenderPath.d.lua:203 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:SetNumOutputs .emmylua/RenderPath.d.lua:203 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPathCommand output. */
   public SetOutput(index: number, name: string, face: number): void {
     const [result] = this.native.SetOutput(index, name, face)
-    checkSdkReturn(result, 'RenderPathCommand:SetOutput .emmylua/RenderPath.d.lua:209 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:SetOutput .emmylua/RenderPath.d.lua:209 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPathCommand output name. */
   public SetOutputName(index: number, name: string): void {
     const [result] = this.native.SetOutputName(index, name)
-    checkSdkReturn(result, 'RenderPathCommand:SetOutputName .emmylua/RenderPath.d.lua:214 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:SetOutputName .emmylua/RenderPath.d.lua:214 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPathCommand output face. */
   public SetOutputFace(index: number, face: number): void {
     const [result] = this.native.SetOutputFace(index, face)
-    checkSdkReturn(result, 'RenderPathCommand:SetOutputFace .emmylua/RenderPath.d.lua:219 #1', {
+    SdkReturn.check(result, 'RenderPathCommand:SetOutputFace .emmylua/RenderPath.d.lua:219 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPathCommand depth stencil name. */
   public SetDepthStencilName(name: string): void {
     const [result] = this.native.SetDepthStencilName(name)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'RenderPathCommand:SetDepthStencilName .emmylua/RenderPath.d.lua:223 #1',
       { kind: 'nil' },
@@ -15688,7 +15804,7 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand texture name. */
   public GetTextureName(unit: number): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTextureName(unit),
       'RenderPathCommand:GetTextureName .emmylua/RenderPath.d.lua:227 #1',
       { kind: 'string' },
@@ -15696,7 +15812,7 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand builtin texture. */
   public GetBuiltinTexture(unit: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBuiltinTexture(unit),
       'RenderPathCommand:GetBuiltinTexture .emmylua/RenderPath.d.lua:231 #1',
       { kind: 'integer' },
@@ -15704,8 +15820,8 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand shader parameter. */
   public GetShaderParameter(name: string): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetShaderParameter(name),
         'RenderPathCommand:GetShaderParameter .emmylua/RenderPath.d.lua:235 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -15714,7 +15830,7 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand number of outputs. */
   public GetNumOutputs(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumOutputs(),
       'RenderPathCommand:GetNumOutputs .emmylua/RenderPath.d.lua:238 #1',
       { kind: 'integer' },
@@ -15722,7 +15838,7 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand output name. */
   public GetOutputName(index: number): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOutputName(index),
       'RenderPathCommand:GetOutputName .emmylua/RenderPath.d.lua:242 #1',
       { kind: 'string' },
@@ -15730,7 +15846,7 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand output face. */
   public GetOutputFace(index: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOutputFace(index),
       'RenderPathCommand:GetOutputFace .emmylua/RenderPath.d.lua:246 #1',
       { kind: 'integer' },
@@ -15738,16 +15854,16 @@ export class RenderPathCommandInstance {
   }
   /** Return RenderPathCommand depth stencil name. */
   public GetDepthStencilName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDepthStencilName(),
       'RenderPathCommand:GetDepthStencilName .emmylua/RenderPath.d.lua:249 #1',
       { kind: 'string' },
     )
   }
   /** 创建使用默认参数的 RenderPathCommand。 */
-  public static new(): RenderPathCommand {
-    return RenderPathCommandInstance.wrap(
-      checkSdkReturn(
+  public static construct(): RenderPathCommand {
+    return RenderPathCommand.wrap(
+      SdkReturn.check(
         Raw.RenderPathCommand.new(),
         'RenderPathCommand.new .emmylua/RenderPath.d.lua:159 #1',
         { kind: 'RenderPathCommand', classes: ['RenderPathCommand'] },
@@ -15757,23 +15873,26 @@ export class RenderPathCommandInstance {
   /** Set RenderPathCommand shader parameter. */
   public SetShaderParameter(name: string, value: Variant): void {
     const [result] = this.native.SetShaderParameter(name, value.native)
-    checkSdkReturn(
+    SdkReturn.check(
       result,
       'RenderPathCommand:SetShaderParameter .emmylua/RenderPath.d.lua:195 #1',
       { kind: 'nil' },
     )
   }
-}
-/** 以 RenderPathCommandInstance 访问 RenderPathCommand 的属性和实例方法。 */
-export type RenderPathCommand = RenderPathCommandInstance
-/** 创建使用默认参数的 RenderPathCommand。 */
-export function RenderPathCommand(): RenderPathCommand {
-  return RenderPathCommandInstance.wrap(
-    checkSdkReturn(Raw.RenderPathCommand(), 'RenderPathCommand .emmylua/RenderPath.d.lua:133 #1', {
-      kind: 'RenderPathCommand',
-      classes: ['RenderPathCommand'],
-    }),
-  )
+
+  /** 创建使用默认参数的 RenderPathCommand。 */
+  public static create(): RenderPathCommand {
+    return RenderPathCommand.wrap(
+      SdkReturn.check(
+        Raw.RenderPathCommand(),
+        'RenderPathCommand .emmylua/RenderPath.d.lua:133 #1',
+        {
+          kind: 'RenderPathCommand',
+          classes: ['RenderPathCommand'],
+        },
+      ),
+    )
+  }
 }
 
 /**
@@ -15781,20 +15900,20 @@ export function RenderPathCommand(): RenderPathCommand {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class RenderPathInstance {
+export class RenderPath {
   /** @internal */
   public readonly native: Raw.RenderPath
   private constructor(value: Raw.RenderPath) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.RenderPath): RenderPathInstance {
-    return new RenderPathInstance(value)
+  public static wrap(value: Raw.RenderPath): RenderPath {
+    return new RenderPath(value)
   }
   /** 创建当前对象的副本。 */
   public Clone(): RenderPath {
-    return RenderPathInstance.wrap(
-      checkSdkReturn(this.native.Clone(), 'RenderPath:Clone .emmylua/RenderPath.d.lua:256 #1', {
+    return RenderPath.wrap(
+      SdkReturn.check(this.native.Clone(), 'RenderPath:Clone .emmylua/RenderPath.d.lua:256 #1', {
         kind: 'RenderPath',
         classes: ['RenderPath'],
       }),
@@ -15802,7 +15921,7 @@ export class RenderPathInstance {
   }
   /** 从指定数据源加载对象内容。 */
   public Load(file: XMLFile): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Load(file.native),
       'RenderPath:Load .emmylua/RenderPath.d.lua:260 #1',
       { kind: 'boolean' },
@@ -15810,7 +15929,7 @@ export class RenderPathInstance {
   }
   /** 将新内容追加到现有数据的末尾。 */
   public Append(file: XMLFile): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Append(file.native),
       'RenderPath:Append .emmylua/RenderPath.d.lua:264 #1',
       { kind: 'boolean' },
@@ -15819,13 +15938,13 @@ export class RenderPathInstance {
   /** 启用或停用当前对象。 */
   public SetEnabled(tag: string, active: boolean): void {
     const [result] = this.native.SetEnabled(tag, active)
-    checkSdkReturn(result, 'RenderPath:SetEnabled .emmylua/RenderPath.d.lua:269 #1', {
+    SdkReturn.check(result, 'RenderPath:SetEnabled .emmylua/RenderPath.d.lua:269 #1', {
       kind: 'nil',
     })
   }
   /** 检查当前对象是否启用。 */
   public IsEnabled(tag: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsEnabled(tag),
       'RenderPath:IsEnabled .emmylua/RenderPath.d.lua:273 #1',
       { kind: 'boolean' },
@@ -15833,7 +15952,7 @@ export class RenderPathInstance {
   }
   /** Check whether RenderPath is added. */
   public IsAdded(tag: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsAdded(tag),
       'RenderPath:IsAdded .emmylua/RenderPath.d.lua:277 #1',
       { kind: 'boolean' },
@@ -15842,76 +15961,76 @@ export class RenderPathInstance {
   /** Toggle RenderPath enabled. */
   public ToggleEnabled(tag: string): void {
     const [result] = this.native.ToggleEnabled(tag)
-    checkSdkReturn(result, 'RenderPath:ToggleEnabled .emmylua/RenderPath.d.lua:281 #1', {
+    SdkReturn.check(result, 'RenderPath:ToggleEnabled .emmylua/RenderPath.d.lua:281 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPath render target. */
   public SetRenderTarget(index: number, info: RenderTargetInfo): void {
     const [result] = this.native.SetRenderTarget(index, info.native)
-    checkSdkReturn(result, 'RenderPath:SetRenderTarget .emmylua/RenderPath.d.lua:286 #1', {
+    SdkReturn.check(result, 'RenderPath:SetRenderTarget .emmylua/RenderPath.d.lua:286 #1', {
       kind: 'nil',
     })
   }
   /** Add RenderPath render target. */
   public AddRenderTarget(info: RenderTargetInfo): void {
     const [result] = this.native.AddRenderTarget(info.native)
-    checkSdkReturn(result, 'RenderPath:AddRenderTarget .emmylua/RenderPath.d.lua:290 #1', {
+    SdkReturn.check(result, 'RenderPath:AddRenderTarget .emmylua/RenderPath.d.lua:290 #1', {
       kind: 'nil',
     })
   }
   /** Remove RenderPath render target. */
   public RemoveRenderTarget(name: string): void {
     const [result] = this.native.RemoveRenderTarget(name)
-    checkSdkReturn(result, 'RenderPath:RemoveRenderTarget .emmylua/RenderPath.d.lua:294 #1', {
+    SdkReturn.check(result, 'RenderPath:RemoveRenderTarget .emmylua/RenderPath.d.lua:294 #1', {
       kind: 'nil',
     })
   }
   /** Remove RenderPath render targets. */
   public RemoveRenderTargets(tag: string): void {
     const [result] = this.native.RemoveRenderTargets(tag)
-    checkSdkReturn(result, 'RenderPath:RemoveRenderTargets .emmylua/RenderPath.d.lua:302 #1', {
+    SdkReturn.check(result, 'RenderPath:RemoveRenderTargets .emmylua/RenderPath.d.lua:302 #1', {
       kind: 'nil',
     })
   }
   /** Set RenderPath command. */
   public SetCommand(index: number, command: RenderPathCommand): void {
     const [result] = this.native.SetCommand(index, command.native)
-    checkSdkReturn(result, 'RenderPath:SetCommand .emmylua/RenderPath.d.lua:307 #1', {
+    SdkReturn.check(result, 'RenderPath:SetCommand .emmylua/RenderPath.d.lua:307 #1', {
       kind: 'nil',
     })
   }
   /** Add RenderPath command. */
   public AddCommand(command: RenderPathCommand): void {
     const [result] = this.native.AddCommand(command.native)
-    checkSdkReturn(result, 'RenderPath:AddCommand .emmylua/RenderPath.d.lua:311 #1', {
+    SdkReturn.check(result, 'RenderPath:AddCommand .emmylua/RenderPath.d.lua:311 #1', {
       kind: 'nil',
     })
   }
   /** Insert RenderPath command. */
   public InsertCommand(index: number, command: RenderPathCommand): void {
     const [result] = this.native.InsertCommand(index, command.native)
-    checkSdkReturn(result, 'RenderPath:InsertCommand .emmylua/RenderPath.d.lua:316 #1', {
+    SdkReturn.check(result, 'RenderPath:InsertCommand .emmylua/RenderPath.d.lua:316 #1', {
       kind: 'nil',
     })
   }
   /** Remove RenderPath command. */
   public RemoveCommand(index: number): void {
     const [result] = this.native.RemoveCommand(index)
-    checkSdkReturn(result, 'RenderPath:RemoveCommand .emmylua/RenderPath.d.lua:320 #1', {
+    SdkReturn.check(result, 'RenderPath:RemoveCommand .emmylua/RenderPath.d.lua:320 #1', {
       kind: 'nil',
     })
   }
   /** Remove RenderPath commands. */
   public RemoveCommands(tag: string): void {
     const [result] = this.native.RemoveCommands(tag)
-    checkSdkReturn(result, 'RenderPath:RemoveCommands .emmylua/RenderPath.d.lua:324 #1', {
+    SdkReturn.check(result, 'RenderPath:RemoveCommands .emmylua/RenderPath.d.lua:324 #1', {
       kind: 'nil',
     })
   }
   /** Return RenderPath number of render targets. */
   public GetNumRenderTargets(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumRenderTargets(),
       'RenderPath:GetNumRenderTargets .emmylua/RenderPath.d.lua:332 #1',
       { kind: 'integer' },
@@ -15919,7 +16038,7 @@ export class RenderPathInstance {
   }
   /** Return RenderPath number of commands. */
   public GetNumCommands(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumCommands(),
       'RenderPath:GetNumCommands .emmylua/RenderPath.d.lua:335 #1',
       { kind: 'integer' },
@@ -15927,8 +16046,8 @@ export class RenderPathInstance {
   }
   /** Return RenderPath command. */
   public GetCommand(index: number): RenderPathCommand {
-    return RenderPathCommandInstance.wrap(
-      checkSdkReturn(
+    return RenderPathCommand.wrap(
+      SdkReturn.check(
         this.native.GetCommand(index),
         'RenderPath:GetCommand .emmylua/RenderPath.d.lua:339 #1',
         { kind: 'RenderPathCommand', classes: ['RenderPathCommand'] },
@@ -15937,8 +16056,8 @@ export class RenderPathInstance {
   }
   /** Return RenderPath shader parameter. */
   public GetShaderParameter(name: string): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.GetShaderParameter(name),
         'RenderPath:GetShaderParameter .emmylua/RenderPath.d.lua:343 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -15948,7 +16067,7 @@ export class RenderPathInstance {
   /** Remove RenderPath render target by index. */
   public RemoveRenderTargetByIndex(index: number): void {
     const [result] = this.native.RemoveRenderTarget(index)
-    checkSdkReturn(result, 'RenderPath:RemoveRenderTarget .emmylua/RenderPath.d.lua:298 #1', {
+    SdkReturn.check(result, 'RenderPath:RemoveRenderTarget .emmylua/RenderPath.d.lua:298 #1', {
       kind: 'nil',
     })
   }
@@ -15956,32 +16075,30 @@ export class RenderPathInstance {
   /** Set RenderPath shader parameter. */
   public SetShaderParameter(name: string, value: Variant): void {
     const [result] = this.native.SetShaderParameter(name, value.native)
-    checkSdkReturn(result, 'RenderPath:SetShaderParameter .emmylua/RenderPath.d.lua:329 #1', {
+    SdkReturn.check(result, 'RenderPath:SetShaderParameter .emmylua/RenderPath.d.lua:329 #1', {
       kind: 'nil',
     })
   }
 }
-/** 控制视口的渲染目标和绘制命令顺序。 */
-export type RenderPath = RenderPathInstance
 
 /**
  * 按指定的数据类型写入输出流。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SerializerInstance {
+export class Serializer {
   /** @internal */
   public readonly native: Raw.Serializer
   private constructor(value: Raw.Serializer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Serializer): SerializerInstance {
-    return new SerializerInstance(value)
+  public static wrap(value: Raw.Serializer): Serializer {
+    return new Serializer(value)
   }
   /** 将给定缓冲区的内容写入输出流。 */
   public Write(buffer: VectorBuffer): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Write(buffer.native),
       'Serializer:Write .emmylua/Serializer.d.lua:9 #1',
       { kind: 'integer' },
@@ -15989,7 +16106,7 @@ export class SerializerInstance {
   }
   /** Write int to Serializer. */
   public WriteInt(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteInt(value),
       'Serializer:WriteInt .emmylua/Serializer.d.lua:13 #1',
       { kind: 'boolean' },
@@ -15997,7 +16114,7 @@ export class SerializerInstance {
   }
   /** Write int64 to Serializer. */
   public WriteInt64(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteInt64(value),
       'Serializer:WriteInt64 .emmylua/Serializer.d.lua:17 #1',
       { kind: 'boolean' },
@@ -16005,7 +16122,7 @@ export class SerializerInstance {
   }
   /** Write short to Serializer. */
   public WriteShort(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteShort(value),
       'Serializer:WriteShort .emmylua/Serializer.d.lua:21 #1',
       { kind: 'boolean' },
@@ -16013,7 +16130,7 @@ export class SerializerInstance {
   }
   /** Write byte to Serializer. */
   public WriteByte(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteByte(value),
       'Serializer:WriteByte .emmylua/Serializer.d.lua:25 #1',
       { kind: 'boolean' },
@@ -16021,7 +16138,7 @@ export class SerializerInstance {
   }
   /** Write U int to Serializer. */
   public WriteUInt(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUInt(value),
       'Serializer:WriteUInt .emmylua/Serializer.d.lua:29 #1',
       { kind: 'boolean' },
@@ -16029,7 +16146,7 @@ export class SerializerInstance {
   }
   /** Write U int64 to Serializer. */
   public WriteUInt64(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUInt64(value),
       'Serializer:WriteUInt64 .emmylua/Serializer.d.lua:33 #1',
       { kind: 'boolean' },
@@ -16040,7 +16157,7 @@ export class SerializerInstance {
    * @param value - unsigned short
    */
   public WriteUShort(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUShort(value),
       'Serializer:WriteUShort .emmylua/Serializer.d.lua:37 #1',
       { kind: 'boolean' },
@@ -16051,7 +16168,7 @@ export class SerializerInstance {
    * @param value - unsigned char
    */
   public WriteUByte(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteUByte(value),
       'Serializer:WriteUByte .emmylua/Serializer.d.lua:41 #1',
       { kind: 'boolean' },
@@ -16059,7 +16176,7 @@ export class SerializerInstance {
   }
   /** Write bool to Serializer. */
   public WriteBool(value: boolean): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBool(value),
       'Serializer:WriteBool .emmylua/Serializer.d.lua:45 #1',
       { kind: 'boolean' },
@@ -16067,7 +16184,7 @@ export class SerializerInstance {
   }
   /** Write float to Serializer. */
   public WriteFloat(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteFloat(value),
       'Serializer:WriteFloat .emmylua/Serializer.d.lua:49 #1',
       { kind: 'boolean' },
@@ -16075,7 +16192,7 @@ export class SerializerInstance {
   }
   /** Write double to Serializer. */
   public WriteDouble(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteDouble(value),
       'Serializer:WriteDouble .emmylua/Serializer.d.lua:53 #1',
       { kind: 'boolean' },
@@ -16083,7 +16200,7 @@ export class SerializerInstance {
   }
   /** Write integer rect to Serializer. */
   public WriteIntRect(value: IntRect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntRect(value.native),
       'Serializer:WriteIntRect .emmylua/Serializer.d.lua:57 #1',
       { kind: 'boolean' },
@@ -16091,7 +16208,7 @@ export class SerializerInstance {
   }
   /** Write integer vector2 to Serializer. */
   public WriteIntVector2(value: IntVector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntVector2(value.native),
       'Serializer:WriteIntVector2 .emmylua/Serializer.d.lua:61 #1',
       { kind: 'boolean' },
@@ -16099,7 +16216,7 @@ export class SerializerInstance {
   }
   /** Write integer vector3 to Serializer. */
   public WriteIntVector3(value: IntVector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteIntVector3(value.native),
       'Serializer:WriteIntVector3 .emmylua/Serializer.d.lua:65 #1',
       { kind: 'boolean' },
@@ -16107,7 +16224,7 @@ export class SerializerInstance {
   }
   /** Write rect to Serializer. */
   public WriteRect(value: Rect): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteRect(value.native),
       'Serializer:WriteRect .emmylua/Serializer.d.lua:69 #1',
       { kind: 'boolean' },
@@ -16115,7 +16232,7 @@ export class SerializerInstance {
   }
   /** Write vector2 to Serializer. */
   public WriteVector2(value: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector2(value.native),
       'Serializer:WriteVector2 .emmylua/Serializer.d.lua:73 #1',
       { kind: 'boolean' },
@@ -16123,7 +16240,7 @@ export class SerializerInstance {
   }
   /** Write vector3 to Serializer. */
   public WriteVector3(value: Vector3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector3(value.native),
       'Serializer:WriteVector3 .emmylua/Serializer.d.lua:77 #1',
       { kind: 'boolean' },
@@ -16131,7 +16248,7 @@ export class SerializerInstance {
   }
   /** Write packed vector3 to Serializer. */
   public WritePackedVector3(value: Vector3, maxAbsCoord: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WritePackedVector3(value.native, maxAbsCoord),
       'Serializer:WritePackedVector3 .emmylua/Serializer.d.lua:82 #1',
       { kind: 'boolean' },
@@ -16139,7 +16256,7 @@ export class SerializerInstance {
   }
   /** Write vector4 to Serializer. */
   public WriteVector4(value: Vector4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVector4(value.native),
       'Serializer:WriteVector4 .emmylua/Serializer.d.lua:86 #1',
       { kind: 'boolean' },
@@ -16147,7 +16264,7 @@ export class SerializerInstance {
   }
   /** Write quaternion to Serializer. */
   public WriteQuaternion(value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteQuaternion(value.native),
       'Serializer:WriteQuaternion .emmylua/Serializer.d.lua:90 #1',
       { kind: 'boolean' },
@@ -16155,7 +16272,7 @@ export class SerializerInstance {
   }
   /** Write packed quaternion to Serializer. */
   public WritePackedQuaternion(value: Quaternion): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WritePackedQuaternion(value.native),
       'Serializer:WritePackedQuaternion .emmylua/Serializer.d.lua:94 #1',
       { kind: 'boolean' },
@@ -16163,7 +16280,7 @@ export class SerializerInstance {
   }
   /** Write matrix3 to Serializer. */
   public WriteMatrix3(value: Matrix3): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix3(value.native),
       'Serializer:WriteMatrix3 .emmylua/Serializer.d.lua:98 #1',
       { kind: 'boolean' },
@@ -16171,7 +16288,7 @@ export class SerializerInstance {
   }
   /** Write matrix3x4 to Serializer. */
   public WriteMatrix3x4(value: Matrix3x4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix3x4(value.native),
       'Serializer:WriteMatrix3x4 .emmylua/Serializer.d.lua:102 #1',
       { kind: 'boolean' },
@@ -16179,7 +16296,7 @@ export class SerializerInstance {
   }
   /** Write matrix4 to Serializer. */
   public WriteMatrix4(value: Matrix4): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteMatrix4(value.native),
       'Serializer:WriteMatrix4 .emmylua/Serializer.d.lua:106 #1',
       { kind: 'boolean' },
@@ -16187,7 +16304,7 @@ export class SerializerInstance {
   }
   /** Write color to Serializer. */
   public WriteColor(value: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteColor(value.native),
       'Serializer:WriteColor .emmylua/Serializer.d.lua:110 #1',
       { kind: 'boolean' },
@@ -16195,7 +16312,7 @@ export class SerializerInstance {
   }
   /** Write bounding box to Serializer. */
   public WriteBoundingBox(value: BoundingBox): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBoundingBox(value.native),
       'Serializer:WriteBoundingBox .emmylua/Serializer.d.lua:114 #1',
       { kind: 'boolean' },
@@ -16203,7 +16320,7 @@ export class SerializerInstance {
   }
   /** Write string to Serializer. */
   public WriteString(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteString(value),
       'Serializer:WriteString .emmylua/Serializer.d.lua:118 #1',
       { kind: 'boolean' },
@@ -16211,7 +16328,7 @@ export class SerializerInstance {
   }
   /** Write file ID to Serializer. */
   public WriteFileID(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteFileID(value),
       'Serializer:WriteFileID .emmylua/Serializer.d.lua:122 #1',
       { kind: 'boolean' },
@@ -16219,7 +16336,7 @@ export class SerializerInstance {
   }
   /** Write buffer to Serializer. */
   public WriteBuffer(buffer: VectorBuffer): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteBuffer(buffer.native),
       'Serializer:WriteBuffer .emmylua/Serializer.d.lua:130 #1',
       { kind: 'boolean' },
@@ -16227,7 +16344,7 @@ export class SerializerInstance {
   }
   /** Write resource ref to Serializer. */
   public WriteResourceRef(value: ResourceRef): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteResourceRef(value.native),
       'Serializer:WriteResourceRef .emmylua/Serializer.d.lua:134 #1',
       { kind: 'boolean' },
@@ -16235,7 +16352,7 @@ export class SerializerInstance {
   }
   /** Write resource ref list to Serializer. */
   public WriteResourceRefList(value: ResourceRefList): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteResourceRefList(value.native),
       'Serializer:WriteResourceRefList .emmylua/Serializer.d.lua:138 #1',
       { kind: 'boolean' },
@@ -16243,7 +16360,7 @@ export class SerializerInstance {
   }
   /** Write variant map to Serializer. */
   public WriteVariantMap(value: VariantMap): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariantMap(value.native),
       'Serializer:WriteVariantMap .emmylua/Serializer.d.lua:154 #1',
       { kind: 'boolean' },
@@ -16251,7 +16368,7 @@ export class SerializerInstance {
   }
   /** Write VLE to Serializer. */
   public WriteVLE(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVLE(value),
       'Serializer:WriteVLE .emmylua/Serializer.d.lua:158 #1',
       { kind: 'boolean' },
@@ -16259,7 +16376,7 @@ export class SerializerInstance {
   }
   /** Write net ID to Serializer. */
   public WriteNetID(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteNetID(value),
       'Serializer:WriteNetID .emmylua/Serializer.d.lua:162 #1',
       { kind: 'boolean' },
@@ -16267,7 +16384,7 @@ export class SerializerInstance {
   }
   /** Write line to Serializer. */
   public WriteLine(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteLine(value),
       'Serializer:WriteLine .emmylua/Serializer.d.lua:166 #1',
       { kind: 'boolean' },
@@ -16275,7 +16392,7 @@ export class SerializerInstance {
   }
   /** Write string hash to Serializer. */
   public WriteStringHash(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteStringHash(value),
       'Serializer:WriteStringHash .emmylua/Serializer.d.lua:126 #1',
       { kind: 'boolean' },
@@ -16284,7 +16401,7 @@ export class SerializerInstance {
 
   /** Write variant to Serializer. */
   public WriteVariant(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariant(value.native),
       'Serializer:WriteVariant .emmylua/Serializer.d.lua:142 #1',
       { kind: 'boolean' },
@@ -16293,38 +16410,36 @@ export class SerializerInstance {
 
   /** Write variant data to Serializer. */
   public WriteVariantData(value: Variant): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.WriteVariantData(value.native),
       'Serializer:WriteVariantData .emmylua/Serializer.d.lua:146 #1',
       { kind: 'boolean' },
     )
   }
   /** Write variant vector to Serializer. */
-  public WriteVariantVector(value: ReadonlyArray<VariantInstance>): boolean {
-    return checkSdkReturn(
+  public WriteVariantVector(value: ReadonlyArray<Variant>): boolean {
+    return SdkReturn.check(
       this.native.WriteVariantVector(value.map((value) => value.native)),
       'Serializer:WriteVariantVector .emmylua/Serializer.d.lua:150 #1',
       { kind: 'boolean' },
     )
   }
 }
-/** 按指定的数据类型写入输出流。 */
-export type Serializer = SerializerInstance
 
 /**
  * 按写入时的数据类型和次序读取输入流。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class DeserializerInstance {
+export class Deserializer {
   /** @internal */
   public readonly native: Raw.Deserializer
   private constructor(value: Raw.Deserializer) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Deserializer): DeserializerInstance {
-    return new DeserializerInstance(value)
+  public static wrap(value: Raw.Deserializer): Deserializer {
+    return new Deserializer(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -16348,8 +16463,8 @@ export class DeserializerInstance {
   }
   /** 从当前位置读取指定字节数的数据。 */
   public Read(size: number): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.Read(size),
         'Deserializer:Read .emmylua/Deserializer.d.lua:14 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -16358,7 +16473,7 @@ export class DeserializerInstance {
   }
   /** 把读写或播放位置移动到指定位置。 */
   public Seek(position: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Seek(position),
       'Deserializer:Seek .emmylua/Deserializer.d.lua:18 #1',
       { kind: 'integer' },
@@ -16366,7 +16481,7 @@ export class DeserializerInstance {
   }
   /** 相对当前字节位置移动读写指针。 */
   public SeekRelative(delta: number): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SeekRelative(delta),
       'Deserializer:SeekRelative .emmylua/Deserializer.d.lua:22 #1',
       { kind: 'integer' },
@@ -16374,7 +16489,7 @@ export class DeserializerInstance {
   }
   /** 返回当前对象的名称。 */
   public GetName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetName(),
       'Deserializer:GetName .emmylua/Deserializer.d.lua:25 #1',
       { kind: 'string' },
@@ -16382,7 +16497,7 @@ export class DeserializerInstance {
   }
   /** Return Deserializer checksum. */
   public GetChecksum(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetChecksum(),
       'Deserializer:GetChecksum .emmylua/Deserializer.d.lua:28 #1',
       { kind: 'integer' },
@@ -16390,7 +16505,7 @@ export class DeserializerInstance {
   }
   /** 返回当前对象的位置。 */
   public GetPosition(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPosition(),
       'Deserializer:GetPosition .emmylua/Deserializer.d.lua:31 #1',
       { kind: 'integer' },
@@ -16398,7 +16513,7 @@ export class DeserializerInstance {
   }
   /** 返回当前的字节偏移量。 */
   public Tell(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.Tell(),
       'Deserializer:Tell .emmylua/Deserializer.d.lua:34 #1',
       { kind: 'integer' },
@@ -16406,7 +16521,7 @@ export class DeserializerInstance {
   }
   /** 返回当前大小。 */
   public GetSize(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetSize(),
       'Deserializer:GetSize .emmylua/Deserializer.d.lua:37 #1',
       { kind: 'integer' },
@@ -16414,7 +16529,7 @@ export class DeserializerInstance {
   }
   /** Check whether Deserializer is eof. */
   public IsEof(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsEof(),
       'Deserializer:IsEof .emmylua/Deserializer.d.lua:40 #1',
       { kind: 'boolean' },
@@ -16422,7 +16537,7 @@ export class DeserializerInstance {
   }
   /** Read int from Deserializer. */
   public ReadInt(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadInt(),
       'Deserializer:ReadInt .emmylua/Deserializer.d.lua:43 #1',
       { kind: 'integer' },
@@ -16430,7 +16545,7 @@ export class DeserializerInstance {
   }
   /** Read int64 from Deserializer. */
   public ReadInt64(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadInt64(),
       'Deserializer:ReadInt64 .emmylua/Deserializer.d.lua:46 #1',
       { kind: 'integer' },
@@ -16438,7 +16553,7 @@ export class DeserializerInstance {
   }
   /** Read short from Deserializer. */
   public ReadShort(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadShort(),
       'Deserializer:ReadShort .emmylua/Deserializer.d.lua:49 #1',
       { kind: 'integer' },
@@ -16446,7 +16561,7 @@ export class DeserializerInstance {
   }
   /** Read byte from Deserializer. */
   public ReadByte(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadByte(),
       'Deserializer:ReadByte .emmylua/Deserializer.d.lua:52 #1',
       { kind: 'integer' },
@@ -16454,7 +16569,7 @@ export class DeserializerInstance {
   }
   /** Read U int from Deserializer. */
   public ReadUInt(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUInt(),
       'Deserializer:ReadUInt .emmylua/Deserializer.d.lua:55 #1',
       { kind: 'integer' },
@@ -16462,7 +16577,7 @@ export class DeserializerInstance {
   }
   /** Read U int64 from Deserializer. */
   public ReadUInt64(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUInt64(),
       'Deserializer:ReadUInt64 .emmylua/Deserializer.d.lua:58 #1',
       { kind: 'integer' },
@@ -16470,7 +16585,7 @@ export class DeserializerInstance {
   }
   /** Read U short from Deserializer. */
   public ReadUShort(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUShort(),
       'Deserializer:ReadUShort .emmylua/Deserializer.d.lua:61 #1',
       { kind: 'integer' },
@@ -16478,7 +16593,7 @@ export class DeserializerInstance {
   }
   /** Read U byte from Deserializer. */
   public ReadUByte(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadUByte(),
       'Deserializer:ReadUByte .emmylua/Deserializer.d.lua:64 #1',
       { kind: 'number' },
@@ -16486,7 +16601,7 @@ export class DeserializerInstance {
   }
   /** Read bool from Deserializer. */
   public ReadBool(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadBool(),
       'Deserializer:ReadBool .emmylua/Deserializer.d.lua:67 #1',
       { kind: 'boolean' },
@@ -16494,7 +16609,7 @@ export class DeserializerInstance {
   }
   /** Read float from Deserializer. */
   public ReadFloat(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadFloat(),
       'Deserializer:ReadFloat .emmylua/Deserializer.d.lua:70 #1',
       { kind: 'number' },
@@ -16502,7 +16617,7 @@ export class DeserializerInstance {
   }
   /** Read double from Deserializer. */
   public ReadDouble(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadDouble(),
       'Deserializer:ReadDouble .emmylua/Deserializer.d.lua:73 #1',
       { kind: 'number' },
@@ -16510,8 +16625,8 @@ export class DeserializerInstance {
   }
   /** Read integer rect from Deserializer. */
   public ReadIntRect(): IntRect {
-    return IntRectInstance.wrap(
-      checkSdkReturn(
+    return IntRect.wrap(
+      SdkReturn.check(
         this.native.ReadIntRect(),
         'Deserializer:ReadIntRect .emmylua/Deserializer.d.lua:76 #1',
         { kind: 'IntRect', classes: ['IntRect'] },
@@ -16520,8 +16635,8 @@ export class DeserializerInstance {
   }
   /** Read integer vector2 from Deserializer. */
   public ReadIntVector2(): IntVector2 {
-    return IntVector2Instance.wrap(
-      checkSdkReturn(
+    return IntVector2.wrap(
+      SdkReturn.check(
         this.native.ReadIntVector2(),
         'Deserializer:ReadIntVector2 .emmylua/Deserializer.d.lua:79 #1',
         { kind: 'IntVector2', classes: ['IntVector2'] },
@@ -16530,8 +16645,8 @@ export class DeserializerInstance {
   }
   /** Read integer vector3 from Deserializer. */
   public ReadIntVector3(): IntVector3 {
-    return IntVector3Instance.wrap(
-      checkSdkReturn(
+    return IntVector3.wrap(
+      SdkReturn.check(
         this.native.ReadIntVector3(),
         'Deserializer:ReadIntVector3 .emmylua/Deserializer.d.lua:82 #1',
         { kind: 'IntVector3', classes: ['IntVector3'] },
@@ -16540,8 +16655,8 @@ export class DeserializerInstance {
   }
   /** Read rect from Deserializer. */
   public ReadRect(): Rect {
-    return RectInstance.wrap(
-      checkSdkReturn(
+    return Rect.wrap(
+      SdkReturn.check(
         this.native.ReadRect(),
         'Deserializer:ReadRect .emmylua/Deserializer.d.lua:85 #1',
         { kind: 'Rect', classes: ['Rect'] },
@@ -16550,8 +16665,8 @@ export class DeserializerInstance {
   }
   /** Read vector2 from Deserializer. */
   public ReadVector2(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.ReadVector2(),
         'Deserializer:ReadVector2 .emmylua/Deserializer.d.lua:88 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -16560,8 +16675,8 @@ export class DeserializerInstance {
   }
   /** Read vector3 from Deserializer. */
   public ReadVector3(): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.ReadVector3(),
         'Deserializer:ReadVector3 .emmylua/Deserializer.d.lua:91 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -16570,8 +16685,8 @@ export class DeserializerInstance {
   }
   /** Read packed vector3 from Deserializer. */
   public ReadPackedVector3(maxAbsCoord: number): Vector3 {
-    return Vector3Instance.wrap(
-      checkSdkReturn(
+    return Vector3.wrap(
+      SdkReturn.check(
         this.native.ReadPackedVector3(maxAbsCoord),
         'Deserializer:ReadPackedVector3 .emmylua/Deserializer.d.lua:95 #1',
         { kind: 'Vector3', classes: ['Vector3'] },
@@ -16580,8 +16695,8 @@ export class DeserializerInstance {
   }
   /** Read vector4 from Deserializer. */
   public ReadVector4(): Vector4 {
-    return Vector4Instance.wrap(
-      checkSdkReturn(
+    return Vector4.wrap(
+      SdkReturn.check(
         this.native.ReadVector4(),
         'Deserializer:ReadVector4 .emmylua/Deserializer.d.lua:98 #1',
         { kind: 'Vector4', classes: ['Vector4'] },
@@ -16590,8 +16705,8 @@ export class DeserializerInstance {
   }
   /** Read quaternion from Deserializer. */
   public ReadQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.ReadQuaternion(),
         'Deserializer:ReadQuaternion .emmylua/Deserializer.d.lua:101 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -16600,8 +16715,8 @@ export class DeserializerInstance {
   }
   /** Read packed quaternion from Deserializer. */
   public ReadPackedQuaternion(): Quaternion {
-    return QuaternionInstance.wrap(
-      checkSdkReturn(
+    return Quaternion.wrap(
+      SdkReturn.check(
         this.native.ReadPackedQuaternion(),
         'Deserializer:ReadPackedQuaternion .emmylua/Deserializer.d.lua:104 #1',
         { kind: 'Quaternion', classes: ['Quaternion'] },
@@ -16610,8 +16725,8 @@ export class DeserializerInstance {
   }
   /** Read matrix3 from Deserializer. */
   public ReadMatrix3(): Matrix3 {
-    return Matrix3Instance.wrap(
-      checkSdkReturn(
+    return Matrix3.wrap(
+      SdkReturn.check(
         this.native.ReadMatrix3(),
         'Deserializer:ReadMatrix3 .emmylua/Deserializer.d.lua:107 #1',
         { kind: 'Matrix3', classes: ['Matrix3'] },
@@ -16620,8 +16735,8 @@ export class DeserializerInstance {
   }
   /** Read matrix3x4 from Deserializer. */
   public ReadMatrix3x4(): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(
+    return Matrix3x4.wrap(
+      SdkReturn.check(
         this.native.ReadMatrix3x4(),
         'Deserializer:ReadMatrix3x4 .emmylua/Deserializer.d.lua:110 #1',
         { kind: 'Matrix3x4', classes: ['Matrix3x4'] },
@@ -16630,8 +16745,8 @@ export class DeserializerInstance {
   }
   /** Read matrix4 from Deserializer. */
   public ReadMatrix4(): Matrix4 {
-    return Matrix4Instance.wrap(
-      checkSdkReturn(
+    return Matrix4.wrap(
+      SdkReturn.check(
         this.native.ReadMatrix4(),
         'Deserializer:ReadMatrix4 .emmylua/Deserializer.d.lua:113 #1',
         { kind: 'Matrix4', classes: ['Matrix4'] },
@@ -16640,8 +16755,8 @@ export class DeserializerInstance {
   }
   /** Read color from Deserializer. */
   public ReadColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(
+    return Color.wrap(
+      SdkReturn.check(
         this.native.ReadColor(),
         'Deserializer:ReadColor .emmylua/Deserializer.d.lua:116 #1',
         { kind: 'Color', classes: ['Color'] },
@@ -16650,8 +16765,8 @@ export class DeserializerInstance {
   }
   /** Read bounding box from Deserializer. */
   public ReadBoundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(
-      checkSdkReturn(
+    return BoundingBox.wrap(
+      SdkReturn.check(
         this.native.ReadBoundingBox(),
         'Deserializer:ReadBoundingBox .emmylua/Deserializer.d.lua:119 #1',
         { kind: 'BoundingBox', classes: ['BoundingBox'] },
@@ -16660,7 +16775,7 @@ export class DeserializerInstance {
   }
   /** Read string from Deserializer. */
   public ReadString(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadString(),
       'Deserializer:ReadString .emmylua/Deserializer.d.lua:122 #1',
       { kind: 'string' },
@@ -16668,7 +16783,7 @@ export class DeserializerInstance {
   }
   /** Read file ID from Deserializer. */
   public ReadFileID(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadFileID(),
       'Deserializer:ReadFileID .emmylua/Deserializer.d.lua:125 #1',
       { kind: 'string' },
@@ -16676,8 +16791,8 @@ export class DeserializerInstance {
   }
   /** Read buffer from Deserializer. */
   public ReadBuffer(): VectorBuffer {
-    return VectorBufferInstance.wrap(
-      checkSdkReturn(
+    return VectorBuffer.wrap(
+      SdkReturn.check(
         this.native.ReadBuffer(),
         'Deserializer:ReadBuffer .emmylua/Deserializer.d.lua:131 #1',
         { kind: 'VectorBuffer', classes: ['VectorBuffer'] },
@@ -16686,8 +16801,8 @@ export class DeserializerInstance {
   }
   /** Read resource ref from Deserializer. */
   public ReadResourceRef(): ResourceRef {
-    return ResourceRefInstance.wrap(
-      checkSdkReturn(
+    return ResourceRef.wrap(
+      SdkReturn.check(
         this.native.ReadResourceRef(),
         'Deserializer:ReadResourceRef .emmylua/Deserializer.d.lua:134 #1',
         { kind: 'ResourceRef', classes: ['ResourceRef'] },
@@ -16696,8 +16811,8 @@ export class DeserializerInstance {
   }
   /** Read resource ref list from Deserializer. */
   public ReadResourceRefList(): ResourceRefList {
-    return ResourceRefListInstance.wrap(
-      checkSdkReturn(
+    return ResourceRefList.wrap(
+      SdkReturn.check(
         this.native.ReadResourceRefList(),
         'Deserializer:ReadResourceRefList .emmylua/Deserializer.d.lua:137 #1',
         { kind: 'ResourceRefList', classes: ['ResourceRefList'] },
@@ -16706,8 +16821,8 @@ export class DeserializerInstance {
   }
   /** Read variant from Deserializer. */
   public ReadVariant(): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.ReadVariant(),
         'Deserializer:ReadVariant .emmylua/Deserializer.d.lua:140 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -16716,8 +16831,8 @@ export class DeserializerInstance {
   }
   /** Read variant map from Deserializer. */
   public ReadVariantMap(): VariantMap {
-    return VariantMapInstance.wrap(
-      checkSdkReturn(
+    return VariantMap.wrap(
+      SdkReturn.check(
         this.native.ReadVariantMap(),
         'Deserializer:ReadVariantMap .emmylua/Deserializer.d.lua:150 #1',
         { kind: 'VariantMap', classes: ['VariantMap'] },
@@ -16726,7 +16841,7 @@ export class DeserializerInstance {
   }
   /** Read VLE from Deserializer. */
   public ReadVLE(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadVLE(),
       'Deserializer:ReadVLE .emmylua/Deserializer.d.lua:153 #1',
       { kind: 'integer' },
@@ -16734,7 +16849,7 @@ export class DeserializerInstance {
   }
   /** Read net ID from Deserializer. */
   public ReadNetID(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadNetID(),
       'Deserializer:ReadNetID .emmylua/Deserializer.d.lua:156 #1',
       { kind: 'integer' },
@@ -16742,7 +16857,7 @@ export class DeserializerInstance {
   }
   /** Read line from Deserializer. */
   public ReadLine(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ReadLine(),
       'Deserializer:ReadLine .emmylua/Deserializer.d.lua:159 #1',
       { kind: 'string' },
@@ -16750,7 +16865,7 @@ export class DeserializerInstance {
   }
   /** Read string hash from Deserializer. */
   public ReadStringHash(): StringHash {
-    const hash = checkSdkReturn(
+    const hash = SdkReturn.check(
       this.native.ReadStringHash(),
       'Deserializer:ReadStringHash .emmylua/Deserializer.d.lua:128 #1',
       {
@@ -16758,13 +16873,13 @@ export class DeserializerInstance {
         alternatives: [{ kind: 'StringHash', classes: ['StringHash'] }, { kind: 'string' }],
       },
     )
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
 
   /** Read variant by type from Deserializer. */
   public ReadVariantByType(typeValue: number): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(
+    return Variant.wrap(
+      SdkReturn.check(
         this.native.ReadVariant(typeValue),
         'Deserializer:ReadVariant .emmylua/Deserializer.d.lua:144 #1',
         { kind: 'Variant', classes: ['Variant'] },
@@ -16772,31 +16887,29 @@ export class DeserializerInstance {
     )
   }
   /** Read variant vector from Deserializer. */
-  public ReadVariantVector(): ReadonlyArray<VariantInstance> {
-    return checkSdkReturn(
+  public ReadVariantVector(): ReadonlyArray<Variant> {
+    return SdkReturn.check(
       this.native.ReadVariantVector(),
       'Deserializer:ReadVariantVector .emmylua/Deserializer.d.lua:147 #1',
       { kind: 'array', element: { kind: 'Variant', classes: ['Variant'] } },
-    ).map((value) => VariantInstance.wrap(value))
+    ).map((value) => Variant.wrap(value))
   }
 }
-/** 按写入时的数据类型和次序读取输入流。 */
-export type Deserializer = DeserializerInstance
 
 /**
  * Svg element，继承自 RefCounted。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SvgElementInstance {
+export class SvgElement {
   /** @internal */
   public readonly native: Raw.SvgElement
   private constructor(value: Raw.SvgElement) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SvgElement): SvgElementInstance {
-    return new SvgElementInstance(value)
+  public static wrap(value: Raw.SvgElement): SvgElement {
+    return new SvgElement(value)
   }
   /** Whether the instance still owns this element generation. */
   public get valid(): boolean {
@@ -16816,11 +16929,11 @@ export class SvgElementInstance {
   }
   /** 当前 SVG 实例元素的父元素，需在有效的非根元素上读取。 */
   public get parentElement(): SvgElement {
-    return SvgElementInstance.wrap(this.native.parentElement)
+    return SvgElement.wrap(this.native.parentElement)
   }
   /** Local script origin, excluding authored transforms; writes use SetTransformOrigin. */
   public get transformOrigin(): Vector2 {
-    return Vector2Instance.wrap(this.native.transformOrigin)
+    return Vector2.wrap(this.native.transformOrigin)
   }
   /** Set transform origin for SvgElement. Local script origin, excluding authored transforms; writes use SetTransformOrigin. */
   public set transformOrigin(value: Vector2) {
@@ -16828,7 +16941,7 @@ export class SvgElementInstance {
   }
   /** Local script translation, excluding authored transforms; writes use SetTranslate. */
   public get translate(): Vector2 {
-    return Vector2Instance.wrap(this.native.translate)
+    return Vector2.wrap(this.native.translate)
   }
   /** Set translate for SvgElement. Local script translation, excluding authored transforms; writes use SetTranslate. */
   public set translate(value: Vector2) {
@@ -16844,7 +16957,7 @@ export class SvgElementInstance {
   }
   /** Script scale, excluding authored transforms; writes use SetScale. */
   public get scale(): Vector2 {
-    return Vector2Instance.wrap(this.native.scale)
+    return Vector2.wrap(this.native.scale)
   }
   /** Set scale for SvgElement. Script scale, excluding authored transforms; writes use SetScale. */
   public set scale(value: Vector2) {
@@ -16868,7 +16981,7 @@ export class SvgElementInstance {
   }
   /** Evaluated currentColor value copied as Color; writes use SetColor. Use SetColor(string) for CSS colors. */
   public get color(): Color {
-    return ColorInstance.wrap(this.native.color)
+    return Color.wrap(this.native.color)
   }
   /** Set color for SvgElement. Evaluated currentColor value copied as Color; writes use SetColor. Use SetColor(string) for CSS colors. */
   public set color(value: Color) {
@@ -16972,7 +17085,7 @@ export class SvgElementInstance {
   }
   /** Normalized cubic points copied into a Lua array; writes use SetCubicPathPoints with fixed topology. */
   public get cubicPathPoints(): ReadonlyArray<Vector2> {
-    return this.native.cubicPathPoints.map((v) => Vector2Instance.wrap(v))
+    return this.native.cubicPathPoints.map((v) => Vector2.wrap(v))
   }
   /** Set cubic path points for SvgElement. Normalized cubic points copied into a Lua array; writes use SetCubicPathPoints with fixed topology. */
   public set cubicPathPoints(value: ReadonlyArray<Vector2>) {
@@ -16980,19 +17093,19 @@ export class SvgElementInstance {
   }
   /** Return false after the owning instance is destroyed, unloaded or reloaded. */
   public IsValid(): boolean {
-    return checkSdkReturn(this.native.IsValid(), 'SvgElement:IsValid .emmylua/Svg.d.lua:46 #1', {
+    return SdkReturn.check(this.native.IsValid(), 'SvgElement:IsValid .emmylua/Svg.d.lua:46 #1', {
       kind: 'boolean',
     })
   }
   /** Return the original SVG id. */
   public GetId(): string {
-    return checkSdkReturn(this.native.GetId(), 'SvgElement:GetId .emmylua/Svg.d.lua:50 #1', {
+    return SdkReturn.check(this.native.GetId(), 'SvgElement:GetId .emmylua/Svg.d.lua:50 #1', {
       kind: 'string',
     })
   }
   /** Return the parsed SVG tag name; empty after invalidation. */
   public GetTagName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetTagName(),
       'SvgElement:GetTagName .emmylua/Svg.d.lua:54 #1',
       { kind: 'string' },
@@ -17000,7 +17113,7 @@ export class SvgElementInstance {
   }
   /** Return the local tag name; supported SVG element names have no prefix. */
   public GetLocalName(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetLocalName(),
       'SvgElement:GetLocalName .emmylua/Svg.d.lua:58 #1',
       { kind: 'string' },
@@ -17008,8 +17121,8 @@ export class SvgElementInstance {
   }
   /** 返回包含当前 SVG 元素的父元素，需在非根元素上使用。 */
   public GetParentElement(): SvgElement {
-    return SvgElementInstance.wrap(
-      checkSdkReturn(
+    return SvgElement.wrap(
+      SdkReturn.check(
         this.native.GetParentElement(),
         'SvgElement:GetParentElement .emmylua/Svg.d.lua:62 #1',
         { kind: 'SvgElement', classes: ['SvgElement'] },
@@ -17018,8 +17131,8 @@ export class SvgElementInstance {
   }
   /** Find a descendant within this group or use instance. */
   public GetElementById(id: string): SvgElement {
-    return SvgElementInstance.wrap(
-      checkSdkReturn(
+    return SvgElement.wrap(
+      SdkReturn.check(
         this.native.GetElementById(id),
         'SvgElement:GetElementById .emmylua/Svg.d.lua:67 #1',
         { kind: 'SvgElement', classes: ['SvgElement'] },
@@ -17028,7 +17141,7 @@ export class SvgElementInstance {
   }
   /** Set the local script rotation/scale pivot. */
   public SetTransformOrigin(x: number, y: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTransformOrigin(x, y),
       'SvgElement:SetTransformOrigin .emmylua/Svg.d.lua:73 #1',
       { kind: 'boolean' },
@@ -17036,8 +17149,8 @@ export class SvgElementInstance {
   }
   /** Return the local script rotation/scale origin, excluding authored transforms; zero after invalidation. */
   public GetTransformOrigin(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetTransformOrigin(),
         'SvgElement:GetTransformOrigin .emmylua/Svg.d.lua:82 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -17046,7 +17159,7 @@ export class SvgElementInstance {
   }
   /** Set the local script translation modifier. */
   public SetTranslate(x: number, y: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTranslate(x, y),
       'SvgElement:SetTranslate .emmylua/Svg.d.lua:88 #1',
       { kind: 'boolean' },
@@ -17054,8 +17167,8 @@ export class SvgElementInstance {
   }
   /** Return the local script translation modifier, excluding authored transforms; zero after invalidation. */
   public GetTranslate(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(
+    return Vector2.wrap(
+      SdkReturn.check(
         this.native.GetTranslate(),
         'SvgElement:GetTranslate .emmylua/Svg.d.lua:97 #1',
         { kind: 'Vector2', classes: ['Vector2'] },
@@ -17064,7 +17177,7 @@ export class SvgElementInstance {
   }
   /** Set clockwise script rotation in degrees. */
   public SetRotate(degrees: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetRotate(degrees),
       'SvgElement:SetRotate .emmylua/Svg.d.lua:102 #1',
       { kind: 'boolean' },
@@ -17072,7 +17185,7 @@ export class SvgElementInstance {
   }
   /** Return script rotation in degrees, excluding authored transforms; zero after invalidation. */
   public GetRotate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetRotate(),
       'SvgElement:GetRotate .emmylua/Svg.d.lua:106 #1',
       { kind: 'number' },
@@ -17080,7 +17193,7 @@ export class SvgElementInstance {
   }
   /** Set the local script scale modifier. */
   public SetScale(x: number, y: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetScale(x, y),
       'SvgElement:SetScale .emmylua/Svg.d.lua:112 #1',
       { kind: 'boolean' },
@@ -17088,8 +17201,8 @@ export class SvgElementInstance {
   }
   /** Return the local script scale modifier, excluding authored transforms; one after invalidation. */
   public GetScale(): Vector2 {
-    return Vector2Instance.wrap(
-      checkSdkReturn(this.native.GetScale(), 'SvgElement:GetScale .emmylua/Svg.d.lua:121 #1', {
+    return Vector2.wrap(
+      SdkReturn.check(this.native.GetScale(), 'SvgElement:GetScale .emmylua/Svg.d.lua:121 #1', {
         kind: 'Vector2',
         classes: ['Vector2'],
       }),
@@ -17104,7 +17217,7 @@ export class SvgElementInstance {
     e: number,
     f: number,
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTransformOverride(a, b, c, d, e, f),
       'SvgElement:SetTransformOverride .emmylua/Svg.d.lua:131 #1',
       { kind: 'boolean' },
@@ -17112,7 +17225,7 @@ export class SvgElementInstance {
   }
   /** Restore the animated matrix times the script modifier. */
   public ClearTransformOverride(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ClearTransformOverride(),
       'SvgElement:ClearTransformOverride .emmylua/Svg.d.lua:135 #1',
       { kind: 'boolean' },
@@ -17120,7 +17233,7 @@ export class SvgElementInstance {
   }
   /** Override fill with a solid Color, including descendants that inherit fill. */
   public SetFill(color: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetFill(color.native),
       'SvgElement:SetFill .emmylua/Svg.d.lua:140 #1',
       { kind: 'boolean' },
@@ -17128,13 +17241,13 @@ export class SvgElementInstance {
   }
   /** Return evaluated paint with symbolic values and fallback preserved; empty after invalidation. */
   public GetFill(): string {
-    return checkSdkReturn(this.native.GetFill(), 'SvgElement:GetFill .emmylua/Svg.d.lua:150 #1', {
+    return SdkReturn.check(this.native.GetFill(), 'SvgElement:GetFill .emmylua/Svg.d.lua:150 #1', {
       kind: 'string',
     })
   }
   /** Override stroke with a finite solid color; invalid input or handles return false without changes. */
   public SetStroke(color: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStroke(color.native),
       'SvgElement:SetStroke .emmylua/Svg.d.lua:155 #1',
       { kind: 'boolean' },
@@ -17142,7 +17255,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated stroke paint; empty after invalidation. */
   public GetStroke(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStroke(),
       'SvgElement:GetStroke .emmylua/Svg.d.lua:164 #1',
       { kind: 'string' },
@@ -17150,7 +17263,7 @@ export class SvgElementInstance {
   }
   /** Override inherited currentColor with a finite solid color; return false without changes on failure. */
   public SetColor(color: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetColor(color.native),
       'SvgElement:SetColor .emmylua/Svg.d.lua:169 #1',
       { kind: 'boolean' },
@@ -17158,8 +17271,8 @@ export class SvgElementInstance {
   }
   /** Return evaluated currentColor, excluding paint opacity; transparent black after invalidation. */
   public GetColor(): Color {
-    return ColorInstance.wrap(
-      checkSdkReturn(this.native.GetColor(), 'SvgElement:GetColor .emmylua/Svg.d.lua:178 #1', {
+    return Color.wrap(
+      SdkReturn.check(this.native.GetColor(), 'SvgElement:GetColor .emmylua/Svg.d.lua:178 #1', {
         kind: 'Color',
         classes: ['Color'],
       }),
@@ -17167,7 +17280,7 @@ export class SvgElementInstance {
   }
   /** Override stop-color with a finite solid color, clearing currentColor; return false on failure. */
   public SetStopColor(color: Color): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStopColor(color.native),
       'SvgElement:SetStopColor .emmylua/Svg.d.lua:183 #1',
       { kind: 'boolean' },
@@ -17175,7 +17288,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated stop-color, preserving currentColor; empty after invalidation. */
   public GetStopColor(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStopColor(),
       'SvgElement:GetStopColor .emmylua/Svg.d.lua:192 #1',
       { kind: 'string' },
@@ -17183,7 +17296,7 @@ export class SvgElementInstance {
   }
   /** Override stop opacity with a finite value in [0,1]; return false without changes on failure. */
   public SetStopOpacity(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStopOpacity(value),
       'SvgElement:SetStopOpacity .emmylua/Svg.d.lua:197 #1',
       { kind: 'boolean' },
@@ -17191,7 +17304,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated stop opacity, excluding the color's alpha; zero after invalidation. */
   public GetStopOpacity(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStopOpacity(),
       'SvgElement:GetStopOpacity .emmylua/Svg.d.lua:201 #1',
       { kind: 'number' },
@@ -17199,7 +17312,7 @@ export class SvgElementInstance {
   }
   /** Remove fill override and restore the current animated/inherited value. */
   public ClearFillOverride(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ClearFillOverride(),
       'SvgElement:ClearFillOverride .emmylua/Svg.d.lua:215 #1',
       { kind: 'boolean' },
@@ -17207,7 +17320,7 @@ export class SvgElementInstance {
   }
   /** Set element/group opacity in [0,1]. */
   public SetOpacity(opacity: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetOpacity(opacity),
       'SvgElement:SetOpacity .emmylua/Svg.d.lua:220 #1',
       { kind: 'boolean' },
@@ -17215,7 +17328,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated element opacity, excluding ancestor group compositing; zero after invalidation. */
   public GetOpacity(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOpacity(),
       'SvgElement:GetOpacity .emmylua/Svg.d.lua:224 #1',
       { kind: 'number' },
@@ -17223,7 +17336,7 @@ export class SvgElementInstance {
   }
   /** Set subtree display eligibility with inline or none; reject invalid values without changes. */
   public SetDisplay(display: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetDisplay(display),
       'SvgElement:SetDisplay .emmylua/Svg.d.lua:229 #1',
       { kind: 'boolean' },
@@ -17231,7 +17344,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated subtree display eligibility as inline or none; empty after invalidation. */
   public GetDisplay(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetDisplay(),
       'SvgElement:GetDisplay .emmylua/Svg.d.lua:233 #1',
       { kind: 'string' },
@@ -17239,7 +17352,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated visible/hidden, normalizing collapse to hidden; empty after invalidation. */
   public GetVisibility(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetVisibility(),
       'SvgElement:GetVisibility .emmylua/Svg.d.lua:237 #1',
       { kind: 'string' },
@@ -17247,7 +17360,7 @@ export class SvgElementInstance {
   }
   /** Override inherited/animated visibility with visible, hidden or collapse; reject invalid input/handles. */
   public SetVisibility(visibility: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetVisibility(visibility),
       'SvgElement:SetVisibility .emmylua/Svg.d.lua:242 #1',
       { kind: 'boolean' },
@@ -17258,7 +17371,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetFillOpacity(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetFillOpacity(value),
       'SvgElement:SetFillOpacity .emmylua/Svg.d.lua:308 #1',
       { kind: 'boolean' },
@@ -17266,7 +17379,7 @@ export class SvgElementInstance {
   }
   /** Return the evaluated value; zero after invalidation. */
   public GetFillOpacity(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFillOpacity(),
       'SvgElement:GetFillOpacity .emmylua/Svg.d.lua:312 #1',
       { kind: 'number' },
@@ -17277,7 +17390,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetStrokeOpacity(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeOpacity(value),
       'SvgElement:SetStrokeOpacity .emmylua/Svg.d.lua:318 #1',
       { kind: 'boolean' },
@@ -17285,7 +17398,7 @@ export class SvgElementInstance {
   }
   /** Return the evaluated value; zero after invalidation. */
   public GetStrokeOpacity(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeOpacity(),
       'SvgElement:GetStrokeOpacity .emmylua/Svg.d.lua:322 #1',
       { kind: 'number' },
@@ -17296,7 +17409,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetStrokeMiterlimit(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeMiterlimit(value),
       'SvgElement:SetStrokeMiterlimit .emmylua/Svg.d.lua:328 #1',
       { kind: 'boolean' },
@@ -17304,7 +17417,7 @@ export class SvgElementInstance {
   }
   /** Return the evaluated value; zero after invalidation. */
   public GetStrokeMiterlimit(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeMiterlimit(),
       'SvgElement:GetStrokeMiterlimit .emmylua/Svg.d.lua:332 #1',
       { kind: 'number' },
@@ -17315,7 +17428,7 @@ export class SvgElementInstance {
    * Missing/non-clipPath targets resolve to none as during loading; malformed/external values are rejected.
    */
   public SetClipPath(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetClipPath(value),
       'SvgElement:SetClipPath .emmylua/Svg.d.lua:338 #1',
       { kind: 'boolean' },
@@ -17323,7 +17436,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated none/url(#id), or empty after invalidation; clip-path does not inherit by default. */
   public GetClipPath(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClipPath(),
       'SvgElement:GetClipPath .emmylua/Svg.d.lua:342 #1',
       { kind: 'string' },
@@ -17334,7 +17447,7 @@ export class SvgElementInstance {
    * Percentages follow the current viewport diagonal; em/ex use the declaring element's loaded font size.
    */
   public SetStrokeWidth(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeWidth(value),
       'SvgElement:SetStrokeWidth .emmylua/Svg.d.lua:348 #1',
       { kind: 'boolean' },
@@ -17342,7 +17455,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated stroke width in SVG user units; zero after invalidation. */
   public GetStrokeWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeWidth(),
       'SvgElement:GetStrokeWidth .emmylua/Svg.d.lua:357 #1',
       { kind: 'number' },
@@ -17350,7 +17463,7 @@ export class SvgElementInstance {
   }
   /** Override dash offset with the same length syntax as stroke width, including negative lengths/percentages. */
   public SetStrokeDashoffset(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeDashoffset(value),
       'SvgElement:SetStrokeDashoffset .emmylua/Svg.d.lua:362 #1',
       { kind: 'boolean' },
@@ -17358,7 +17471,7 @@ export class SvgElementInstance {
   }
   /** Return evaluated dash offset in SVG user units; zero after invalidation. */
   public GetStrokeDashoffset(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeDashoffset(),
       'SvgElement:GetStrokeDashoffset .emmylua/Svg.d.lua:371 #1',
       { kind: 'number' },
@@ -17369,7 +17482,7 @@ export class SvgElementInstance {
    * Retain percentages through inheritance and viewport changes; invalid input leaves the override unchanged.
    */
   public SetStrokeDasharray(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeDasharray(value),
       'SvgElement:SetStrokeDasharray .emmylua/Svg.d.lua:377 #1',
       { kind: 'boolean' },
@@ -17377,7 +17490,7 @@ export class SvgElementInstance {
   }
   /** Return a copy of evaluated dash lengths in user units; empty for none or after invalidation. */
   public GetStrokeDasharray(): ReadonlyArray<number> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeDasharray(),
       'SvgElement:GetStrokeDasharray .emmylua/Svg.d.lua:387 #1',
       { kind: 'array', element: { kind: 'number' } },
@@ -17385,7 +17498,7 @@ export class SvgElementInstance {
   }
   /** Replace instance line geometry without changing the shared resource. */
   public SetLine(x1: number, y1: number, x2: number, y2: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetLine(x1, y1, x2, y2),
       'SvgElement:SetLine .emmylua/Svg.d.lua:411 #1',
       { kind: 'boolean' },
@@ -17393,15 +17506,15 @@ export class SvgElementInstance {
   }
   /** Return normalized cubic control points in subpath order. */
   public GetCubicPathPoints(): ReadonlyArray<Vector2> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCubicPathPoints(),
       'SvgElement:GetCubicPathPoints .emmylua/Svg.d.lua:415 #1',
       { kind: 'array', element: { kind: 'Vector2', classes: ['Vector2'] } },
-    ).map((v) => Vector2Instance.wrap(v))
+    ).map((v) => Vector2.wrap(v))
   }
   /** Set points using exactly the current normalized subpath layout. */
   public SetCubicPathPoints(points: ReadonlyArray<Vector2>): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetCubicPathPoints(points.map((v) => v.native)),
       'SvgElement:SetCubicPathPoints .emmylua/Svg.d.lua:420 #1',
       { kind: 'boolean' },
@@ -17416,7 +17529,7 @@ export class SvgElementInstance {
     loop: boolean,
     ...options: [transformType?: string]
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.BindKeyframes(property, values, keyTimes, duration, loop, ...options),
       'SvgElement:BindKeyframes .emmylua/Svg.d.lua:430 #1',
       { kind: 'boolean' },
@@ -17424,7 +17537,7 @@ export class SvgElementInstance {
   }
   /** Set the local script scale modifier through the scalar setter. */
   public SetScaleByVector2(scale: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetScale(scale.native),
       'SvgElement:SetScale .emmylua/Svg.d.lua:117 #1',
       { kind: 'boolean' },
@@ -17500,7 +17613,7 @@ export class SvgElementInstance {
 
   /** Set the local script rotation/scale origin through the scalar setter. */
   public SetTransformOriginVector(origin: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTransformOrigin(origin.native),
       'SvgElement:SetTransformOrigin .emmylua/Svg.d.lua:78 #1',
       { kind: 'boolean' },
@@ -17509,7 +17622,7 @@ export class SvgElementInstance {
 
   /** Set the local script translation modifier through the scalar setter. */
   public SetTranslateVector(translate: Vector2): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetTranslate(translate.native),
       'SvgElement:SetTranslate .emmylua/Svg.d.lua:93 #1',
       { kind: 'boolean' },
@@ -17521,7 +17634,7 @@ export class SvgElementInstance {
    * External paint servers are unsupported. Invalid input or handles return false without changes.
    */
   public SetFillText(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetFill(value),
       'SvgElement:SetFill .emmylua/Svg.d.lua:146 #1',
       { kind: 'boolean' },
@@ -17530,7 +17643,7 @@ export class SvgElementInstance {
 
   /** Override stroke with the same supported syntax as SetFill(String). */
   public SetStrokeText(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStroke(value),
       'SvgElement:SetStroke .emmylua/Svg.d.lua:160 #1',
       { kind: 'boolean' },
@@ -17539,7 +17652,7 @@ export class SvgElementInstance {
 
   /** Override inherited currentColor with a supported CSS color; CSS-wide keywords are not accepted. */
   public SetColorText(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetColor(value),
       'SvgElement:SetColor .emmylua/Svg.d.lua:174 #1',
       { kind: 'boolean' },
@@ -17548,7 +17661,7 @@ export class SvgElementInstance {
 
   /** Override stop-color with a supported CSS color or currentColor; invalid values are rejected. */
   public SetStopColorText(value: string): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStopColor(value),
       'SvgElement:SetStopColor .emmylua/Svg.d.lua:188 #1',
       { kind: 'boolean' },
@@ -17560,7 +17673,7 @@ export class SvgElementInstance {
    * Return false for invalid input or handles; this does not enable other SVG interpolation effects.
    */
   public SetColorInterpolation(value: 'sRGB' | 'linearRGB' | 'auto'): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetColorInterpolation(value),
       'SvgElement:SetColorInterpolation .emmylua/Svg.d.lua:207 #1',
       { kind: 'boolean' },
@@ -17569,7 +17682,7 @@ export class SvgElementInstance {
 
   /** Return evaluated sRGB/linearRGB gradient interpolation; empty after invalidation. */
   public GetColorInterpolation(): 'sRGB' | 'linearRGB' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetColorInterpolation(),
       'SvgElement:GetColorInterpolation .emmylua/Svg.d.lua:211 #1',
       {
@@ -17600,7 +17713,7 @@ export class SvgElementInstance {
       | 'stroke'
       | 'all',
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetPointerEvents(value),
       'SvgElement:SetPointerEvents .emmylua/Svg.d.lua:248 #1',
       { kind: 'boolean' },
@@ -17620,7 +17733,7 @@ export class SvgElementInstance {
     | 'stroke'
     | 'all'
     | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPointerEvents(),
       'SvgElement:GetPointerEvents .emmylua/Svg.d.lua:252 #1',
       {
@@ -17647,7 +17760,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetStrokeLinecap(value: 'butt' | 'round' | 'square'): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeLinecap(value),
       'SvgElement:SetStrokeLinecap .emmylua/Svg.d.lua:258 #1',
       { kind: 'boolean' },
@@ -17656,7 +17769,7 @@ export class SvgElementInstance {
 
   /** Return the evaluated value; empty after invalidation. */
   public GetStrokeLinecap(): 'butt' | 'round' | 'square' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeLinecap(),
       'SvgElement:GetStrokeLinecap .emmylua/Svg.d.lua:262 #1',
       {
@@ -17676,7 +17789,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetStrokeLinejoin(value: 'miter' | 'round' | 'bevel'): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeLinejoin(value),
       'SvgElement:SetStrokeLinejoin .emmylua/Svg.d.lua:268 #1',
       { kind: 'boolean' },
@@ -17685,7 +17798,7 @@ export class SvgElementInstance {
 
   /** Return the evaluated value; empty after invalidation. */
   public GetStrokeLinejoin(): 'miter' | 'round' | 'bevel' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetStrokeLinejoin(),
       'SvgElement:GetStrokeLinejoin .emmylua/Svg.d.lua:272 #1',
       {
@@ -17705,7 +17818,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetFillRule(value: 'nonzero' | 'evenodd'): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetFillRule(value),
       'SvgElement:SetFillRule .emmylua/Svg.d.lua:278 #1',
       { kind: 'boolean' },
@@ -17714,7 +17827,7 @@ export class SvgElementInstance {
 
   /** Return the evaluated value; empty after invalidation. */
   public GetFillRule(): 'nonzero' | 'evenodd' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetFillRule(),
       'SvgElement:GetFillRule .emmylua/Svg.d.lua:282 #1',
       {
@@ -17733,7 +17846,7 @@ export class SvgElementInstance {
    * Override this instance; invalid input/handles return false without changes.
    */
   public SetClipRule(value: 'nonzero' | 'evenodd'): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetClipRule(value),
       'SvgElement:SetClipRule .emmylua/Svg.d.lua:288 #1',
       { kind: 'boolean' },
@@ -17742,7 +17855,7 @@ export class SvgElementInstance {
 
   /** Return the evaluated value; empty after invalidation. */
   public GetClipRule(): 'nonzero' | 'evenodd' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetClipRule(),
       'SvgElement:GetClipRule .emmylua/Svg.d.lua:292 #1',
       {
@@ -17779,7 +17892,7 @@ export class SvgElementInstance {
       | 'markers fill stroke'
       | 'markers stroke fill',
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetPaintOrder(value),
       'SvgElement:SetPaintOrder .emmylua/Svg.d.lua:298 #1',
       { kind: 'boolean' },
@@ -17788,7 +17901,7 @@ export class SvgElementInstance {
 
   /** Return the evaluated value; empty after invalidation. */
   public GetPaintOrder(): 'fill stroke' | 'stroke fill' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPaintOrder(),
       'SvgElement:GetPaintOrder .emmylua/Svg.d.lua:302 #1',
       {
@@ -17807,7 +17920,7 @@ export class SvgElementInstance {
    * Odd lists repeat during stroking, and all-zero lists produce a solid stroke. Return false on failure.
    */
   public SetStrokeDasharrayByValues(values: ReadonlyArray<number>): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeDasharray(values),
       'SvgElement:SetStrokeDasharray .emmylua/Svg.d.lua:383 #1',
       { kind: 'boolean' },
@@ -17819,7 +17932,7 @@ export class SvgElementInstance {
    * Invalid input/handles return false without changes; only viewport containers clip.
    */
   public SetOverflow(value: 'visible' | 'hidden' | 'scroll' | 'auto'): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetOverflow(value),
       'SvgElement:SetOverflow .emmylua/Svg.d.lua:393 #1',
       { kind: 'boolean' },
@@ -17828,7 +17941,7 @@ export class SvgElementInstance {
 
   /** Return evaluated visible/hidden overflow; empty after invalidation. */
   public GetOverflow(): 'visible' | 'hidden' | '' {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetOverflow(),
       'SvgElement:GetOverflow .emmylua/Svg.d.lua:397 #1',
       {
@@ -17872,7 +17985,7 @@ export class SvgElementInstance {
       | 'overflow'
       | 'color-interpolation',
   ): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ClearStyleOverride(property),
       'SvgElement:ClearStyleOverride .emmylua/Svg.d.lua:403 #1',
       { kind: 'boolean' },
@@ -17880,7 +17993,7 @@ export class SvgElementInstance {
   }
   /** Override stroke width with finite nonnegative SVG user units; return false without changes on failure. */
   public SetStrokeWidthNumber(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeWidth(value),
       'SvgElement:SetStrokeWidth .emmylua/Svg.d.lua:353 #1',
       { kind: 'boolean' },
@@ -17889,30 +18002,28 @@ export class SvgElementInstance {
 
   /** Override dash offset with finite SVG user units, including negative values; return false on failure. */
   public SetStrokeDashoffsetNumber(value: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetStrokeDashoffset(value),
       'SvgElement:SetStrokeDashoffset .emmylua/Svg.d.lua:367 #1',
       { kind: 'boolean' },
     )
   }
 }
-/** 以 SvgElementInstance 访问 SvgElement 的属性和实例方法。 */
-export type SvgElement = SvgElementInstance
 
 /**
  * Svg instance，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SvgInstanceInstance {
+export class SvgInstance {
   /** @internal */
   public readonly native: Raw.SvgInstance
   private constructor(value: Raw.SvgInstance) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.SvgInstance): SvgInstanceInstance {
-    return new SvgInstanceInstance(value)
+  public static wrap(value: Raw.SvgInstance): SvgInstance {
+    return new SvgInstance(value)
   }
   /** Non-wrapped time in seconds; writes use SetCurrentTime without changing playback state. */
   public get currentTime(): number {
@@ -17952,27 +18063,27 @@ export class SvgInstanceInstance {
   }
   /** Load a .svg resource; failure preserves the previous document and node handles. */
   public Load(path: string): boolean {
-    return checkSdkReturn(this.native.Load(path), 'SvgInstance:Load .emmylua/Svg.d.lua:446 #1', {
+    return SdkReturn.check(this.native.Load(path), 'SvgInstance:Load .emmylua/Svg.d.lua:446 #1', {
       kind: 'boolean',
     })
   }
   /** Unload and invalidate all existing node handles. */
   public Unload(): void {
     const [result] = this.native.Unload()
-    checkSdkReturn(result, 'SvgInstance:Unload .emmylua/Svg.d.lua:450 #1', {
+    SdkReturn.check(result, 'SvgInstance:Unload .emmylua/Svg.d.lua:450 #1', {
       kind: 'nil',
     })
   }
   /** Advance the playing clock by nonnegative seconds. */
   public Update(dt: number): void {
     const [result] = this.native.Update(dt)
-    checkSdkReturn(result, 'SvgInstance:Update .emmylua/Svg.d.lua:455 #1', {
+    SdkReturn.check(result, 'SvgInstance:Update .emmylua/Svg.d.lua:455 #1', {
       kind: 'nil',
     })
   }
   /** Evaluate an absolute nonnegative time without changing playback state. */
   public SetCurrentTime(seconds: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetCurrentTime(seconds),
       'SvgInstance:SetCurrentTime .emmylua/Svg.d.lua:460 #1',
       { kind: 'boolean' },
@@ -17981,18 +18092,20 @@ export class SvgInstanceInstance {
   /** Resume Update-driven playback. */
   public UnpauseAnimations(): void {
     const [result] = this.native.UnpauseAnimations()
-    checkSdkReturn(result, 'SvgInstance:UnpauseAnimations .emmylua/Svg.d.lua:464 #1', {
+    SdkReturn.check(result, 'SvgInstance:UnpauseAnimations .emmylua/Svg.d.lua:464 #1', {
       kind: 'nil',
     })
   }
   /** PauseAnimations clock advancement. */
   public PauseAnimations(): void {
     const [result] = this.native.PauseAnimations()
-    checkSdkReturn(result, 'SvgInstance:PauseAnimations .emmylua/Svg.d.lua:468 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'SvgInstance:PauseAnimations .emmylua/Svg.d.lua:468 #1', {
+      kind: 'nil',
+    })
   }
   /** Set a finite nonnegative playback multiplier. */
   public SetPlaybackRate(speed: number): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.SetPlaybackRate(speed),
       'SvgInstance:SetPlaybackRate .emmylua/Svg.d.lua:473 #1',
       { kind: 'boolean' },
@@ -18000,7 +18113,7 @@ export class SvgInstanceInstance {
   }
   /** Return the nonnegative timeline multiplier. */
   public GetPlaybackRate(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetPlaybackRate(),
       'SvgInstance:GetPlaybackRate .emmylua/Svg.d.lua:477 #1',
       { kind: 'number' },
@@ -18008,7 +18121,7 @@ export class SvgInstanceInstance {
   }
   /** Return the unwrapped time in seconds. */
   public GetCurrentTime(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetCurrentTime(),
       'SvgInstance:GetCurrentTime .emmylua/Svg.d.lua:481 #1',
       { kind: 'number' },
@@ -18016,7 +18129,7 @@ export class SvgInstanceInstance {
   }
   /** Return whether timeline advancement is paused. */
   public AnimationsPaused(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.AnimationsPaused(),
       'SvgInstance:AnimationsPaused .emmylua/Svg.d.lua:485 #1',
       { kind: 'boolean' },
@@ -18024,7 +18137,7 @@ export class SvgInstanceInstance {
   }
   /** Return whether a document is loaded. */
   public IsLoaded(): boolean {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.IsLoaded(),
       'SvgInstance:IsLoaded .emmylua/Svg.d.lua:489 #1',
       { kind: 'boolean' },
@@ -18032,7 +18145,7 @@ export class SvgInstanceInstance {
   }
   /** Return the most recent error. */
   public GetError(): string {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetError(),
       'SvgInstance:GetError .emmylua/Svg.d.lua:493 #1',
       { kind: 'string' },
@@ -18040,7 +18153,7 @@ export class SvgInstanceInstance {
   }
   /** Return the SVG viewport width. */
   public GetWidth(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetWidth(),
       'SvgInstance:GetWidth .emmylua/Svg.d.lua:497 #1',
       { kind: 'number' },
@@ -18048,7 +18161,7 @@ export class SvgInstanceInstance {
   }
   /** Return the SVG viewport height. */
   public GetHeight(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetHeight(),
       'SvgInstance:GetHeight .emmylua/Svg.d.lua:501 #1',
       { kind: 'number' },
@@ -18056,8 +18169,8 @@ export class SvgInstanceInstance {
   }
   /** Find an instance node by SVG id. */
   public GetElementById(id: string): SvgElement {
-    return SvgElementInstance.wrap(
-      checkSdkReturn(
+    return SvgElement.wrap(
+      SdkReturn.check(
         this.native.GetElementById(id),
         'SvgInstance:GetElementById .emmylua/Svg.d.lua:506 #1',
         { kind: 'SvgElement', classes: ['SvgElement'] },
@@ -18073,8 +18186,8 @@ export class SvgInstanceInstance {
    * 封装要求返回有效对象，原生返回空值时会触发 SDK 返回值检查。
    */
   public ElementFromPoint(x: number, y: number, ...options: [tolerance?: number]): SvgElement {
-    return SvgElementInstance.wrap(
-      checkSdkReturn(
+    return SvgElement.wrap(
+      SdkReturn.check(
         this.native.ElementFromPoint(x, y, ...options),
         'SvgInstance:ElementFromPoint .emmylua/Svg.d.lua:517 #1',
         { kind: 'SvgElement', classes: ['SvgElement'] },
@@ -18094,30 +18207,28 @@ export class SvgInstanceInstance {
     y: number,
     ...options: [tolerance?: number]
   ): ReadonlyArray<SvgElement> {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.ElementsFromPoint(x, y, ...options),
       'SvgInstance:ElementsFromPoint .emmylua/Svg.d.lua:529 #1',
       { kind: 'array', element: { kind: 'SvgElement', classes: ['SvgElement'] } },
-    ).map((v) => SvgElementInstance.wrap(v))
+    ).map((v) => SvgElement.wrap(v))
   }
 }
-/** 以 SvgInstanceInstance 访问 SvgInstance 的属性和实例方法。 */
-export type SvgInstance = SvgInstanceInstance
 
 /**
  * 描述骨骼层级、绑定姿势和关联节点。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class BoneInstance {
+export class Bone {
   /** @internal */
   public readonly native: Raw.Bone
   private constructor(value: Raw.Bone) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Bone): BoneInstance {
-    return new BoneInstance(value)
+  public static wrap(value: Raw.Bone): Bone {
+    return new Bone(value)
   }
   /** 对象名称。 */
   public get name(): string {
@@ -18129,19 +18240,19 @@ export class BoneInstance {
   }
   /** The Bone initial position. */
   public get initialPosition(): Vector3 {
-    return Vector3Instance.wrap(this.native.initialPosition)
+    return Vector3.wrap(this.native.initialPosition)
   }
   /** The Bone initial rotation. */
   public get initialRotation(): Quaternion {
-    return QuaternionInstance.wrap(this.native.initialRotation)
+    return Quaternion.wrap(this.native.initialRotation)
   }
   /** The Bone initial scale. */
   public get initialScale(): Vector3 {
-    return Vector3Instance.wrap(this.native.initialScale)
+    return Vector3.wrap(this.native.initialScale)
   }
   /** The Bone offset matrix. */
   public get offsetMatrix(): Matrix3x4 {
-    return Matrix3x4Instance.wrap(this.native.offsetMatrix)
+    return Matrix3x4.wrap(this.native.offsetMatrix)
   }
   /** 是否使用动画。 */
   public get animated(): boolean {
@@ -18157,12 +18268,12 @@ export class BoneInstance {
   }
   /** The Bone bounding box. */
   public get boundingBox(): BoundingBox {
-    return BoundingBoxInstance.wrap(this.native.boundingBox)
+    return BoundingBox.wrap(this.native.boundingBox)
   }
   /** Return Bone final world transform. */
   public GetFinalWorldTransform(): Matrix3x4 {
-    return Matrix3x4Instance.wrap(
-      checkSdkReturn(
+    return Matrix3x4.wrap(
+      SdkReturn.check(
         this.native.GetFinalWorldTransform(),
         'Bone:GetFinalWorldTransform .emmylua/Skeleton.d.lua:24 #1',
         { kind: 'Matrix3x4', classes: ['Matrix3x4'] },
@@ -18170,9 +18281,9 @@ export class BoneInstance {
     )
   }
   /** 创建使用默认参数的 Bone。 */
-  public static new(): Bone {
-    return BoneInstance.wrap(
-      checkSdkReturn(Raw.Bone.new(), 'Bone.new .emmylua/Skeleton.d.lua:21 #1', {
+  public static construct(): Bone {
+    return Bone.wrap(
+      SdkReturn.check(Raw.Bone.new(), 'Bone.new .emmylua/Skeleton.d.lua:21 #1', {
         kind: 'Bone',
         classes: ['Bone'],
       }),
@@ -18181,19 +18292,18 @@ export class BoneInstance {
   /** 名称的哈希值。 */
   public get nameHash(): StringHash {
     const hash = this.native.nameHash
-    return typeof hash === 'string' ? StringHash(hash) : StringHashInstance.wrap(hash)
+    return typeof hash === 'string' ? StringHash.create(hash) : StringHash.wrap(hash)
   }
-}
-/** 描述骨骼层级、绑定姿势和关联节点。 */
-export type Bone = BoneInstance
-/** 创建使用默认参数的 Bone。 */
-export function Bone(): Bone {
-  return BoneInstance.wrap(
-    checkSdkReturn(Raw.Bone(), 'Bone .emmylua/Skeleton.d.lua:6 #1', {
-      kind: 'Bone',
-      classes: ['Bone'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Bone。 */
+  public static create(): Bone {
+    return Bone.wrap(
+      SdkReturn.check(Raw.Bone(), 'Bone .emmylua/Skeleton.d.lua:6 #1', {
+        kind: 'Bone',
+        classes: ['Bone'],
+      }),
+    )
+  }
 }
 
 /**
@@ -18201,15 +18311,15 @@ export function Bone(): Bone {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SkeletonInstance {
+export class Skeleton {
   /** @internal */
   public readonly native: Raw.Skeleton
   private constructor(value: Raw.Skeleton) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Skeleton): SkeletonInstance {
-    return new SkeletonInstance(value)
+  public static wrap(value: Raw.Skeleton): Skeleton {
+    return new Skeleton(value)
   }
   /** The Skeleton number of bones. */
   public get numBones(): number {
@@ -18217,11 +18327,11 @@ export class SkeletonInstance {
   }
   /** The Skeleton root bone. */
   public get rootBone(): Bone {
-    return BoneInstance.wrap(this.native.rootBone)
+    return Bone.wrap(this.native.rootBone)
   }
   /** Return Skeleton number of bones. */
   public GetNumBones(): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetNumBones(),
       'Skeleton:GetNumBones .emmylua/Skeleton.d.lua:46 #1',
       { kind: 'integer' },
@@ -18229,8 +18339,8 @@ export class SkeletonInstance {
   }
   /** Return Skeleton root bone. */
   public GetRootBone(): Bone {
-    return BoneInstance.wrap(
-      checkSdkReturn(
+    return Bone.wrap(
+      SdkReturn.check(
         this.native.GetRootBone(),
         'Skeleton:GetRootBone .emmylua/Skeleton.d.lua:49 #1',
         { kind: 'Bone', classes: ['Bone'] },
@@ -18239,8 +18349,8 @@ export class SkeletonInstance {
   }
   /** Return Skeleton bone. */
   public GetBone(name: string): Bone {
-    return BoneInstance.wrap(
-      checkSdkReturn(this.native.GetBone(name), 'Skeleton:GetBone .emmylua/Skeleton.d.lua:53 #1', {
+    return Bone.wrap(
+      SdkReturn.check(this.native.GetBone(name), 'Skeleton:GetBone .emmylua/Skeleton.d.lua:53 #1', {
         kind: 'Bone',
         classes: ['Bone'],
       }),
@@ -18248,7 +18358,7 @@ export class SkeletonInstance {
   }
   /** Return Skeleton bone index. */
   public GetBoneIndex(boneName: string): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBoneIndex(boneName),
       'Skeleton:GetBoneIndex .emmylua/Skeleton.d.lua:61 #1',
       { kind: 'integer' },
@@ -18256,8 +18366,8 @@ export class SkeletonInstance {
   }
   /** Return Skeleton bone parent. */
   public GetBoneParent(bone: Bone): Bone {
-    return BoneInstance.wrap(
-      checkSdkReturn(
+    return Bone.wrap(
+      SdkReturn.check(
         this.native.GetBoneParent(bone.native),
         'Skeleton:GetBoneParent .emmylua/Skeleton.d.lua:69 #1',
         { kind: 'Bone', classes: ['Bone'] },
@@ -18265,9 +18375,9 @@ export class SkeletonInstance {
     )
   }
   /** 创建使用默认参数的 Skeleton。 */
-  public static new(): Skeleton {
-    return SkeletonInstance.wrap(
-      checkSdkReturn(Raw.Skeleton.new(), 'Skeleton.new .emmylua/Skeleton.d.lua:34 #1', {
+  public static construct(): Skeleton {
+    return Skeleton.wrap(
+      SdkReturn.check(Raw.Skeleton.new(), 'Skeleton.new .emmylua/Skeleton.d.lua:34 #1', {
         kind: 'Skeleton',
         classes: ['Skeleton'],
       }),
@@ -18275,16 +18385,20 @@ export class SkeletonInstance {
   }
   /** Return Skeleton bone by index. */
   public GetBoneByIndex(index: number): Bone {
-    return BoneInstance.wrap(
-      checkSdkReturn(this.native.GetBone(index), 'Skeleton:GetBone .emmylua/Skeleton.d.lua:57 #1', {
-        kind: 'Bone',
-        classes: ['Bone'],
-      }),
+    return Bone.wrap(
+      SdkReturn.check(
+        this.native.GetBone(index),
+        'Skeleton:GetBone .emmylua/Skeleton.d.lua:57 #1',
+        {
+          kind: 'Bone',
+          classes: ['Bone'],
+        },
+      ),
     )
   }
   /** Return Skeleton bone index by bone. */
   public GetBoneIndexByBone(bone: Bone): number {
-    return checkSdkReturn(
+    return SdkReturn.check(
       this.native.GetBoneIndex(bone.native),
       'Skeleton:GetBoneIndex .emmylua/Skeleton.d.lua:65 #1',
       { kind: 'integer' },
@@ -18298,25 +18412,24 @@ export class SkeletonInstance {
    * an error naming the entry. Lua cannot add bones to a skeleton afterwards.
    */
   public FromBones(bones: ReadonlyArray<BoneDefinition>): Skeleton {
-    return SkeletonInstance.wrap(
-      checkSdkReturn(
+    return Skeleton.wrap(
+      SdkReturn.check(
         this.native.FromBones(bones.map((bone) => bone.native)),
         'Skeleton:FromBones .emmylua/Skeleton.d.lua:43 #1',
         { kind: 'Skeleton', classes: ['Skeleton'] },
       ),
     )
   }
-}
-/** 管理模型的骨骼层级并按名称或索引查找骨骼。 */
-export type Skeleton = SkeletonInstance
-/** 创建使用默认参数的 Skeleton。 */
-export function Skeleton(): Skeleton {
-  return SkeletonInstance.wrap(
-    checkSdkReturn(Raw.Skeleton(), 'Skeleton .emmylua/Skeleton.d.lua:29 #1', {
-      kind: 'Skeleton',
-      classes: ['Skeleton'],
-    }),
-  )
+
+  /** 创建使用默认参数的 Skeleton。 */
+  public static create(): Skeleton {
+    return Skeleton.wrap(
+      SdkReturn.check(Raw.Skeleton(), 'Skeleton .emmylua/Skeleton.d.lua:29 #1', {
+        kind: 'Skeleton',
+        classes: ['Skeleton'],
+      }),
+    )
+  }
 }
 
 /**
@@ -18324,15 +18437,15 @@ export function Skeleton(): Skeleton {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export class SplineInstance {
+export class Spline {
   /** @internal */
   public readonly native: Raw.Spline
   private constructor(value: Raw.Spline) {
     this.native = value
   }
   /** @internal */
-  public static wrap(value: Raw.Spline): SplineInstance {
-    return new SplineInstance(value)
+  public static wrap(value: Raw.Spline): Spline {
+    return new Spline(value)
   }
   /** The Spline interpolation mode. */
   public get interpolationMode(): number {
@@ -18340,8 +18453,8 @@ export class SplineInstance {
   }
   /** Return Spline point. */
   public GetPoint(f: number): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(this.native.GetPoint(f), 'Spline:GetPoint .emmylua/Spline.d.lua:33 #1', {
+    return Variant.wrap(
+      SdkReturn.check(this.native.GetPoint(f), 'Spline:GetPoint .emmylua/Spline.d.lua:33 #1', {
         kind: 'Variant',
         classes: ['Variant'],
       }),
@@ -18349,8 +18462,8 @@ export class SplineInstance {
   }
   /** Return Spline knot. */
   public GetKnot(index: number): Variant {
-    return VariantInstance.wrap(
-      checkSdkReturn(this.native.GetKnot(index), 'Spline:GetKnot .emmylua/Spline.d.lua:37 #1', {
+    return Variant.wrap(
+      SdkReturn.check(this.native.GetKnot(index), 'Spline:GetKnot .emmylua/Spline.d.lua:37 #1', {
         kind: 'Variant',
         classes: ['Variant'],
       }),
@@ -18359,27 +18472,27 @@ export class SplineInstance {
   /** Remove Spline knot. */
   public RemoveKnot(): void {
     const [result] = this.native.RemoveKnot()
-    checkSdkReturn(result, 'Spline:RemoveKnot .emmylua/Spline.d.lua:54 #1', {
+    SdkReturn.check(result, 'Spline:RemoveKnot .emmylua/Spline.d.lua:54 #1', {
       kind: 'nil',
     })
   }
   /** 清空当前内容。 */
   public Clear(): void {
     const [result] = this.native.Clear()
-    checkSdkReturn(result, 'Spline:Clear .emmylua/Spline.d.lua:61 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Spline:Clear .emmylua/Spline.d.lua:61 #1', { kind: 'nil' })
   }
 
   /** 用 mode 创建 Spline。 */
-  public static new(...args: [mode: number]): Spline
+  public static construct(...args: [mode: number]): Spline
   /** 从已有的 Spline 创建副本。 */
-  public static new(...args: [rhs: Spline]): Spline
+  public static construct(...args: [rhs: Spline]): Spline
   /** 创建使用默认参数的 Spline。 */
-  public static new(...args: []): Spline
-  public static new(...values: [mode: number] | [rhs: Spline] | []): Spline {
+  public static construct(...args: []): Spline
+  public static construct(...values: [mode: number] | [rhs: Spline] | []): Spline {
     switch (values.length) {
       case 0: {
-        return SplineInstance.wrap(
-          checkSdkReturn(Raw.Spline.new(), 'Spline.new .emmylua/Spline.d.lua:29 #1', {
+        return Spline.wrap(
+          SdkReturn.check(Raw.Spline.new(), 'Spline.new .emmylua/Spline.d.lua:29 #1', {
             kind: 'Spline',
             classes: ['Spline'],
           }),
@@ -18388,14 +18501,14 @@ export class SplineInstance {
       case 1: {
         const [arg0] = values
         if (typeof arg0 === 'number')
-          return SplineInstance.wrap(
-            checkSdkReturn(Raw.Spline.new(arg0), 'Spline.new .emmylua/Spline.d.lua:25 #1', {
+          return Spline.wrap(
+            SdkReturn.check(Raw.Spline.new(arg0), 'Spline.new .emmylua/Spline.d.lua:25 #1', {
               kind: 'Spline',
               classes: ['Spline'],
             }),
           )
-        return SplineInstance.wrap(
-          checkSdkReturn(Raw.Spline.new(arg0.native), 'Spline.new .emmylua/Spline.d.lua:27 #1', {
+        return Spline.wrap(
+          SdkReturn.check(Raw.Spline.new(arg0.native), 'Spline.new .emmylua/Spline.d.lua:27 #1', {
             kind: 'Spline',
             classes: ['Spline'],
           }),
@@ -18406,13 +18519,13 @@ export class SplineInstance {
   /** Set Spline knot. */
   public SetKnot(knot: Variant, param1: number): void {
     const [result] = this.native.SetKnot(knot.native, param1)
-    checkSdkReturn(result, 'Spline:SetKnot .emmylua/Spline.d.lua:42 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Spline:SetKnot .emmylua/Spline.d.lua:42 #1', { kind: 'nil' })
   }
 
   /** Add Spline knot. */
   public AddKnot(knot: Variant): void {
     const [result] = this.native.AddKnot(knot.native)
-    checkSdkReturn(result, 'Spline:AddKnot .emmylua/Spline.d.lua:46 #1', {
+    SdkReturn.check(result, 'Spline:AddKnot .emmylua/Spline.d.lua:46 #1', {
       kind: 'nil',
     })
   }
@@ -18420,77 +18533,51 @@ export class SplineInstance {
   /** Add Spline knot by index. */
   public AddKnotByIndex(knot: Variant, index: number): void {
     const [result] = this.native.AddKnot(knot.native, index)
-    checkSdkReturn(result, 'Spline:AddKnot .emmylua/Spline.d.lua:51 #1', { kind: 'nil' })
+    SdkReturn.check(result, 'Spline:AddKnot .emmylua/Spline.d.lua:51 #1', { kind: 'nil' })
   }
 
   /** Remove Spline knot by index. */
   public RemoveKnotByIndex(index: number): void {
     const [result] = this.native.RemoveKnot(index)
-    checkSdkReturn(result, 'Spline:RemoveKnot .emmylua/Spline.d.lua:58 #1', {
+    SdkReturn.check(result, 'Spline:RemoveKnot .emmylua/Spline.d.lua:58 #1', {
       kind: 'nil',
     })
   }
-}
-/** 通过一组控制点进行插值的曲线。 */
-export type Spline = SplineInstance
 
-/** 用 mode 创建 Spline。 */
-export function Spline(...args: [mode: number]): Spline
-/** 从已有的 Spline 创建副本。 */
-export function Spline(...args: [rhs: Spline]): Spline
-/** 创建使用默认参数的 Spline。 */
-export function Spline(...args: []): Spline
-export function Spline(...values: [mode: number] | [rhs: Spline] | []): Spline {
-  switch (values.length) {
-    case 0: {
-      return SplineInstance.wrap(
-        checkSdkReturn(Raw.Spline(), 'Spline .emmylua/Spline.d.lua:20 #1', {
-          kind: 'Spline',
-          classes: ['Spline'],
-        }),
-      )
-    }
-    case 1: {
-      const [arg0] = values
-      if (typeof arg0 === 'number')
-        return SplineInstance.wrap(
-          checkSdkReturn(Raw.Spline(arg0), 'Spline .emmylua/Spline.d.lua:18 #1', {
+  /** 用 mode 创建 Spline。 */
+  public static create(...args: [mode: number]): Spline
+  /** 从已有的 Spline 创建副本。 */
+  public static create(...args: [rhs: Spline]): Spline
+  /** 创建使用默认参数的 Spline。 */
+  public static create(...args: []): Spline
+  public static create(...values: [mode: number] | [rhs: Spline] | []): Spline {
+    switch (values.length) {
+      case 0: {
+        return Spline.wrap(
+          SdkReturn.check(Raw.Spline(), 'Spline .emmylua/Spline.d.lua:20 #1', {
             kind: 'Spline',
             classes: ['Spline'],
           }),
         )
-      return SplineInstance.wrap(
-        checkSdkReturn(Raw.Spline(arg0.native), 'Spline .emmylua/Spline.d.lua:19 #1', {
-          kind: 'Spline',
-          classes: ['Spline'],
-        }),
-      )
+      }
+      case 1: {
+        const [arg0] = values
+        if (typeof arg0 === 'number')
+          return Spline.wrap(
+            SdkReturn.check(Raw.Spline(arg0), 'Spline .emmylua/Spline.d.lua:18 #1', {
+              kind: 'Spline',
+              classes: ['Spline'],
+            }),
+          )
+        return Spline.wrap(
+          SdkReturn.check(Raw.Spline(arg0.native), 'Spline .emmylua/Spline.d.lua:19 #1', {
+            kind: 'Spline',
+            classes: ['Spline'],
+          }),
+        )
+      }
     }
   }
-}
-
-/** Set global var. */
-export function SetGlobalVar(key: string, value: Variant): void {
-  const [result] = Raw.SetGlobalVar(key, value.native satisfies Raw.VariantGeneric)
-  checkSdkReturn(result, 'SetGlobalVar .emmylua/LuaScript.d.lua:590 #1', { kind: 'nil' })
-}
-/** Return global var. */
-export function GetGlobalVar(key: string): Variant {
-  return VariantInstance.wrap(
-    checkSdkReturn(Raw.GetGlobalVar(key), 'GetGlobalVar .emmylua/LuaScript.d.lua:594 #1', {
-      kind: 'Variant',
-      classes: ['Variant'],
-    }),
-  )
-}
-/** Return global vars. */
-export function GetGlobalVars(): VariantMap {
-  return VariantMapInstance.wrap(
-    checkSdkReturn(Raw.GetGlobalVars(), 'GetGlobalVars .emmylua/LuaScript.d.lua:597 #1', {
-      kind: 'VariantMap',
-      classes: ['VariantMap'],
-    }),
-  )
 }
 
 /**
@@ -18620,99 +18707,6 @@ export class PoleOptions {
 }
 
 /**
- * Open package file.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function OpenPackageFile(container: PackageFile, fileName: string): File {
-  return FileInstance.wrap(
-    checkSdkReturn(Raw.File(container.native, fileName), 'File .emmylua/File.d.lua:17 #1', {
-      kind: 'File',
-      classes: ['File'],
-    }),
-  )
-}
-
-/**
- * Empty file.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function EmptyFile(): File {
-  return FileInstance.wrap(
-    checkSdkReturn(Raw.File(), 'File .emmylua/File.d.lua:18 #1', {
-      kind: 'File',
-      classes: ['File'],
-    }),
-  )
-}
-
-/**
- * Resource ref for type using type.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function ResourceRefForType(type: string): ResourceRef {
-  return ResourceRefInstance.wrap(
-    checkSdkReturn(Raw.ResourceRef(type), 'ResourceRef .emmylua/Variant.d.lua:72 #1', {
-      kind: 'ResourceRef',
-      classes: ['ResourceRef'],
-    }),
-  )
-}
-
-/**
- * Resource ref list for type using type.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function ResourceRefListForType(type: string): ResourceRefList {
-  return ResourceRefListInstance.wrap(
-    checkSdkReturn(Raw.ResourceRefList(type), 'ResourceRefList .emmylua/Variant.d.lua:95 #1', {
-      kind: 'ResourceRefList',
-      classes: ['ResourceRefList'],
-    }),
-  )
-}
-
-/**
- * Named resource ref using type, name.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function NamedResourceRef(type: string, name: string): ResourceRef {
-  return ResourceRefInstance.wrap(
-    checkSdkReturn(Raw.ResourceRef(type, name), 'ResourceRef .emmylua/Variant.d.lua:74 #1', {
-      kind: 'ResourceRef',
-      classes: ['ResourceRef'],
-    }),
-  )
-}
-/** Named resource ref by hash using type, name. */
-export function NamedResourceRefByHash(type: StringHash, name: string): ResourceRef {
-  return ResourceRefInstance.wrap(
-    checkSdkReturn(Raw.ResourceRef(type.native, name), 'ResourceRef .emmylua/Variant.d.lua:73 #1', {
-      kind: 'ResourceRef',
-      classes: ['ResourceRef'],
-    }),
-  )
-}
-
-/**
- * Copy resource ref.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export function CopyResourceRef(other: ResourceRef): ResourceRef {
-  return ResourceRefInstance.wrap(
-    checkSdkReturn(Raw.ResourceRef(other.native), 'ResourceRef .emmylua/Variant.d.lua:75 #1', {
-      kind: 'ResourceRef',
-      classes: ['ResourceRef'],
-    }),
-  )
-}
-
-/**
  * 构建骨架时使用的单根骨骼定义，支持链式指定父级和局部变换。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -18743,5 +18737,36 @@ export class BoneDefinition {
   public scale(value: Vector3): this {
     this.native.scale = value.native
     return this
+  }
+}
+
+/**
+ * 按名称存取全局 Variant 变量。
+ * @need implementation: impl-sdk-typed-facade
+ */
+export class GlobalVariables {
+  private constructor() {}
+  /** Set global var. */
+  public static SetGlobalVar(key: string, value: Variant): void {
+    const [result] = Raw.SetGlobalVar(key, value.native satisfies Raw.VariantGeneric)
+    SdkReturn.check(result, 'SetGlobalVar .emmylua/LuaScript.d.lua:590 #1', { kind: 'nil' })
+  }
+  /** Return global var. */
+  public static GetGlobalVar(key: string): Variant {
+    return Variant.wrap(
+      SdkReturn.check(Raw.GetGlobalVar(key), 'GetGlobalVar .emmylua/LuaScript.d.lua:594 #1', {
+        kind: 'Variant',
+        classes: ['Variant'],
+      }),
+    )
+  }
+  /** Return global vars. */
+  public static GetGlobalVars(): VariantMap {
+    return VariantMap.wrap(
+      SdkReturn.check(Raw.GetGlobalVars(), 'GetGlobalVars .emmylua/LuaScript.d.lua:597 #1', {
+        kind: 'VariantMap',
+        classes: ['VariantMap'],
+      }),
+    )
   }
 }

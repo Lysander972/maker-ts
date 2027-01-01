@@ -148,14 +148,16 @@ export class LuaProject implements lua.Plugin {
   private checkWidgetEvents(
     context: lua.TransformationContext,
     node: ts.CallExpression,
-    method: ts.MethodSignature,
+    identifier: ts.PropertyName,
   ): void {
-    if (!ts.isIdentifier(method.name)) return
-    const name: string = method.name.text
+    if (!ts.isIdentifier(identifier)) return
+    const method: ts.Node = identifier.parent
+    const name: string = identifier.text
     const first: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
     if (first.isNone()) return
     if (name === 'assign') {
-      if (!this.isWidgetAssign(context, method, first.value)) return
+      if (!ts.isMethodSignature(method) || !this.isWidgetAssign(context, method, first.value))
+        return
     } else if (basename(method.getSourceFile().fileName) !== 'maker-ui.d.ts') return
     if (name === 'OnEvent' || name === 'OffEvent') {
       const callback: Option<ts.Expression> = Option.fromUndefined(node.arguments[1])
@@ -187,15 +189,18 @@ export class LuaProject implements lua.Plugin {
     )
     if (declaration.isNone()) return expression
     const method: NonNullable<ts.Signature['declaration']> = declaration.value
-    if (ts.isMethodSignature(method)) this.checkWidgetEvents(context, node, method)
+    if (ts.isMethodSignature(method) || ts.isMethodDeclaration(method))
+      this.checkWidgetEvents(context, node, method.name)
     if (
-      ts.isMethodSignature(method) &&
+      ts.isMethodDeclaration(method) &&
       ts.isIdentifier(method.name) &&
       method.name.text === 'LoadJSON' &&
       basename(method.getSourceFile().fileName) === 'maker-ui.d.ts' &&
-      ts.isTypeLiteralNode(method.parent) &&
-      ts.isVariableDeclaration(method.parent.parent) &&
-      method.parent.parent.name.getText() === 'UI'
+      ts.isClassDeclaration(method.parent) &&
+      Option.fromUndefined(method.parent.name).mapOr(
+        false,
+        (name: ts.Identifier): boolean => name.text === 'UI',
+      )
     ) {
       const handlers: Option<ts.Expression> = Option.fromUndefined(node.arguments[1])
       if (handlers.isSome()) {

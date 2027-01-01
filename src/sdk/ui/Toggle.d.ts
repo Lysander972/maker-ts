@@ -74,4 +74,4 @@ interface MakerToggleProps extends MakerWidgetProps, MakerEventFields<MakerToggl
   readonly trackDisabledBorderColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Toggle 控件。 */
-declare function Toggle(props: MakerToggleProps): MakerUiPage
+declare class Toggle extends MakerWidgetComponent<MakerToggleProps> {}

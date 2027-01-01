@@ -222,4 +222,4 @@ interface MakerDatePickerProps extends MakerWidgetProps, MakerEventFields<MakerD
   readonly dayHoverBgColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 DatePicker 控件。 */
-declare function DatePicker(props: MakerDatePickerProps): MakerUiPage
+declare class DatePicker extends MakerWidgetComponent<MakerDatePickerProps> {}

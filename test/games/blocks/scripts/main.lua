@@ -1,4 +1,4 @@
-local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("main.lua", {[9]="src/main.ts:2:1",[10]="src/main.ts:2:10",[11]="src/main.ts:4:1",[12]="src/main.ts:5:3",[13]="src/main.ts:6:3",[14]="src/main.ts:7:3",[15]="src/main.ts:8:3",[16]="src/main.ts:9:3",[17]="src/main.ts:10:3",[18]="src/main.ts:11:3",[19]="src/main.ts:12:3",[20]="src/main.ts:13:3",[21]="src/main.ts:14:3",[22]="src/main.ts:15:3",[23]="src/main.ts:16:3",[24]="src/main.ts:17:3",[25]="src/main.ts:18:3",[26]="src/main.ts:19:3",[27]="src/main.ts:1:8",[28]="src/main.ts:3:10",[31]="src/main.ts:37:1",[32]="src/main.ts:37:14",[33]="src/main.ts:37:1",[35]="src/main.ts:38:3",[36]="src/main.ts:38:3",[38]="src/main.ts:39:3",[40]="src/main.ts:111:11",[41]="src/main.ts:40:5",[42]="src/main.ts:40:15",[43]="src/main.ts:40:38",[45]="src/main.ts:41:9",[47]="src/main.ts:42:9",[49]="src/main.ts:43:9",[51]="src/main.ts:44:9",[53]="src/main.ts:45:9",[54]="src/main.ts:46:9",[56]="src/main.ts:47:11",[57]="src/main.ts:48:7",[58]="src/main.ts:47:11",[59]="src/main.ts:50:11",[60]="src/main.ts:51:11",[61]="src/main.ts:51:69",[63]="src/main.ts:52:7",[64]="src/main.ts:53:7",[65]="src/main.ts:54:7",[66]="src/main.ts:55:7",[67]="src/main.ts:50:11",[68]="src/main.ts:57:11",[69]="src/main.ts:58:11",[70]="src/main.ts:58:40",[72]="src/main.ts:57:11",[73]="src/main.ts:60:11",[74]="src/main.ts:61:11",[75]="src/main.ts:61:40",[77]="src/main.ts:62:11",[78]="src/main.ts:63:9",[79]="src/main.ts:64:9",[81]="src/main.ts:66:13",[82]="src/main.ts:67:13",[83]="src/main.ts:68:11",[84]="src/main.ts:68:65",[87]="src/main.ts:69:13",[88]="src/main.ts:70:13",[90]="src/main.ts:71:13",[92]="src/main.ts:72:16",[93]="src/main.ts:72:31",[94]="src/main.ts:72:52",[95]="src/main.ts:72:47",[98]="src/main.ts:73:7",[99]="src/main.ts:74:11",[100]="src/main.ts:74:19",[103]="src/main.ts:75:16",[104]="src/main.ts:75:31",[105]="src/main.ts:76:9",[106]="src/main.ts:77:9",[107]="src/main.ts:75:45",[110]="src/main.ts:79:11",[111]="src/main.ts:79:43",[113]="src/main.ts:60:11",[114]="src/main.ts:81:11",[115]="src/main.ts:82:11",[116]="src/main.ts:82:40",[118]="src/main.ts:83:7",[119]="src/main.ts:85:9",[120]="src/main.ts:89:9",[121]="src/main.ts:90:9",[123]="src/main.ts:81:11",[124]="src/main.ts:93:11",[125]="src/main.ts:93:36",[126]="src/main.ts:93:44",[127]="src/main.ts:94:7",[128]="src/main.ts:95:9",[129]="src/main.ts:96:9",[130]="src/main.ts:97:9",[131]="src/main.ts:94:15",[132]="src/main.ts:99:7",[133]="src/main.ts:100:9",[134]="src/main.ts:101:9",[135]="src/main.ts:102:9",[136]="src/main.ts:103:9",[137]="src/main.ts:99:14",[138]="src/main.ts:105:7",[139]="src/main.ts:106:7",[140]="src/main.ts:107:7",[141]="src/main.ts:108:7",[144]="src/main.ts:110:11",[146]="src/main.ts:111:11",[147]="src/main.ts:112:7",[148]="src/main.ts:113:7",[149]="src/main.ts:114:7",[151]="src/main.ts:115:13",[152]="src/main.ts:116:7",[153]="src/main.ts:116:7",[154]="src/main.ts:116:21",[155]="src/main.ts:117:15",[156]="src/main.ts:118:15",[157]="src/main.ts:119:9",[158]="src/main.ts:120:9",[159]="src/main.ts:116:21",[161]="src/main.ts:111:19",[163]="src/main.ts:128:14",[164]="src/main.ts:128:29",[165]="src/main.ts:129:13",[166]="src/main.ts:130:7",[167]="src/main.ts:131:7",[168]="src/main.ts:128:37",[172]="src/main.ts:133:9",[174]="src/main.ts:134:9",[175]="src/main.ts:135:9",[177]="src/main.ts:136:11",[178]="src/main.ts:137:7",[179]="src/main.ts:138:7",[180]="src/main.ts:139:13",[181]="src/main.ts:140:13",[182]="src/main.ts:141:20",[183]="src/main.ts:141:25",[184]="src/main.ts:141:34",[185]="src/main.ts:141:39",[187]="src/main.ts:142:11",[188]="src/main.ts:143:13",[189]="src/main.ts:144:13",[190]="src/main.ts:145:13",[191]="src/main.ts:146:13",[192]="src/main.ts:147:13",[193]="src/main.ts:148:7",[194]="src/main.ts:149:13",[195]="src/main.ts:150:13",[196]="src/main.ts:151:13",[197]="src/main.ts:152:13",[198]="src/main.ts:155:13",[199]="src/main.ts:156:13",[200]="src/main.ts:159:13",[201]="src/main.ts:160:13",[202]="src/main.ts:161:7",[203]="src/main.ts:162:7",[204]="src/main.ts:165:7",[205]="src/main.ts:171:7",[206]="src/main.ts:172:7",[207]="src/main.ts:172:7",[208]="src/main.ts:172:21",[209]="src/main.ts:173:9",[210]="src/main.ts:174:11",[211]="src/main.ts:175:11",[212]="src/main.ts:176:11",[213]="src/main.ts:177:11",[215]="src/main.ts:172:21",[217]="src/main.ts:136:11",[218]="src/main.ts:181:5",[219]="src/main.ts:182:5",[220]="src/main.ts:183:5",[222]="src/main.ts:184:11",[223]="src/main.ts:185:11",[224]="src/main.ts:186:9",[225]="src/main.ts:187:9",[227]="src/main.ts:189:11",[228]="src/main.ts:190:9",[229]="src/main.ts:191:9",[231]="src/main.ts:193:11",[232]="src/main.ts:194:9",[233]="src/main.ts:195:9",[235]="src/main.ts:197:11",[236]="src/main.ts:198:9",[237]="src/main.ts:199:9",[239]="src/main.ts:201:11",[240]="src/main.ts:202:9",[241]="src/main.ts:203:9",[242]="src/main.ts:204:9",[244]="src/main.ts:206:12",[245]="src/main.ts:206:38",[247]="src/main.ts:207:7",[248]="src/main.ts:208:7",[249]="src/main.ts:209:7",[250]="src/main.ts:210:7",[251]="src/main.ts:184:11",[253]="src/main.ts:212:11",[254]="src/main.ts:213:12",[255]="src/main.ts:213:29",[257]="src/main.ts:214:7",[258]="src/main.ts:215:13",[259]="src/main.ts:216:11",[260]="src/main.ts:216:31",[262]="src/main.ts:217:7",[263]="src/main.ts:218:7",[264]="src/main.ts:219:7",[265]="src/main.ts:212:11",[266]="src/main.ts:221:5",[268]="src/main.ts:221:22",[269]="src/main.ts:221:32",[270]="src/main.ts:222:11",[271]="src/main.ts:222:81",[273]="src/main.ts:223:13",[274]="src/main.ts:224:13",[276]="src/main.ts:224:37",[278]="src/main.ts:225:11",[279]="src/main.ts:225:30",[281]="src/main.ts:221:32",[283]="src/main.ts:227:5",[284]="src/main.ts:227:14",[285]="src/main.ts:227:20",[286]="src/main.ts:227:26",[287]="src/main.ts:227:32",[288]="src/main.ts:227:40",[289]="src/main.ts:227:44",[290]="src/main.ts:227:51",[292]="src/main.ts:39:3"}); return ____makerStack.run(function()
+local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("main.lua", {[9]="src/main.ts:2:1",[10]="src/main.ts:2:10",[11]="src/main.ts:4:1",[12]="src/main.ts:4:10",[13]="src/main.ts:4:18",[14]="src/main.ts:4:24",[15]="src/main.ts:4:31",[16]="src/main.ts:1:8",[17]="src/main.ts:3:10",[20]="src/main.ts:21:1",[21]="src/main.ts:21:14",[22]="src/main.ts:21:1",[24]="src/main.ts:22:3",[25]="src/main.ts:22:3",[27]="src/main.ts:23:3",[29]="src/main.ts:95:11",[30]="src/main.ts:24:5",[31]="src/main.ts:24:15",[32]="src/main.ts:24:38",[34]="src/main.ts:25:9",[36]="src/main.ts:26:9",[38]="src/main.ts:27:9",[40]="src/main.ts:28:9",[42]="src/main.ts:29:9",[43]="src/main.ts:30:9",[45]="src/main.ts:31:11",[46]="src/main.ts:32:7",[47]="src/main.ts:31:11",[48]="src/main.ts:34:11",[49]="src/main.ts:35:11",[50]="src/main.ts:35:69",[52]="src/main.ts:36:7",[53]="src/main.ts:37:7",[54]="src/main.ts:38:7",[55]="src/main.ts:39:7",[56]="src/main.ts:34:11",[57]="src/main.ts:41:11",[58]="src/main.ts:42:11",[59]="src/main.ts:42:40",[61]="src/main.ts:41:11",[62]="src/main.ts:44:11",[63]="src/main.ts:45:11",[64]="src/main.ts:45:40",[66]="src/main.ts:46:11",[67]="src/main.ts:47:9",[68]="src/main.ts:48:9",[70]="src/main.ts:50:13",[71]="src/main.ts:51:13",[72]="src/main.ts:52:11",[73]="src/main.ts:52:65",[76]="src/main.ts:53:13",[77]="src/main.ts:54:13",[79]="src/main.ts:55:13",[81]="src/main.ts:56:16",[82]="src/main.ts:56:31",[83]="src/main.ts:56:52",[84]="src/main.ts:56:47",[87]="src/main.ts:57:7",[88]="src/main.ts:58:11",[89]="src/main.ts:58:19",[92]="src/main.ts:59:16",[93]="src/main.ts:59:31",[94]="src/main.ts:60:9",[95]="src/main.ts:61:9",[96]="src/main.ts:59:45",[99]="src/main.ts:63:11",[100]="src/main.ts:63:43",[102]="src/main.ts:44:11",[103]="src/main.ts:65:11",[104]="src/main.ts:66:11",[105]="src/main.ts:66:40",[107]="src/main.ts:67:7",[108]="src/main.ts:69:9",[109]="src/main.ts:73:9",[110]="src/main.ts:74:9",[112]="src/main.ts:65:11",[113]="src/main.ts:77:11",[114]="src/main.ts:77:36",[115]="src/main.ts:77:44",[116]="src/main.ts:78:7",[117]="src/main.ts:79:9",[118]="src/main.ts:80:9",[119]="src/main.ts:81:9",[120]="src/main.ts:78:15",[121]="src/main.ts:83:7",[122]="src/main.ts:84:9",[123]="src/main.ts:85:9",[124]="src/main.ts:86:9",[125]="src/main.ts:87:9",[126]="src/main.ts:83:14",[127]="src/main.ts:89:7",[128]="src/main.ts:90:7",[129]="src/main.ts:91:7",[130]="src/main.ts:92:7",[133]="src/main.ts:94:11",[135]="src/main.ts:95:11",[136]="src/main.ts:96:7",[137]="src/main.ts:97:7",[138]="src/main.ts:98:7",[140]="src/main.ts:99:13",[141]="src/main.ts:100:7",[142]="src/main.ts:100:7",[143]="src/main.ts:100:21",[144]="src/main.ts:101:15",[145]="src/main.ts:102:15",[146]="src/main.ts:103:9",[147]="src/main.ts:104:9",[148]="src/main.ts:100:21",[150]="src/main.ts:95:19",[152]="src/main.ts:112:14",[153]="src/main.ts:112:29",[154]="src/main.ts:113:13",[155]="src/main.ts:114:7",[156]="src/main.ts:115:7",[157]="src/main.ts:112:37",[161]="src/main.ts:117:9",[163]="src/main.ts:118:9",[164]="src/main.ts:119:9",[166]="src/main.ts:120:11",[167]="src/main.ts:121:7",[168]="src/main.ts:122:7",[169]="src/main.ts:123:13",[170]="src/main.ts:124:13",[171]="src/main.ts:125:20",[172]="src/main.ts:125:25",[173]="src/main.ts:125:34",[174]="src/main.ts:125:39",[176]="src/main.ts:126:11",[177]="src/main.ts:127:13",[178]="src/main.ts:128:13",[179]="src/main.ts:129:13",[180]="src/main.ts:130:13",[181]="src/main.ts:131:13",[182]="src/main.ts:132:7",[183]="src/main.ts:133:13",[184]="src/main.ts:134:13",[185]="src/main.ts:135:13",[186]="src/main.ts:136:13",[187]="src/main.ts:139:13",[188]="src/main.ts:140:13",[189]="src/main.ts:143:13",[190]="src/main.ts:144:13",[191]="src/main.ts:145:7",[192]="src/main.ts:146:7",[193]="src/main.ts:149:7",[194]="src/main.ts:155:7",[195]="src/main.ts:156:7",[196]="src/main.ts:156:7",[197]="src/main.ts:156:21",[198]="src/main.ts:157:9",[199]="src/main.ts:158:11",[200]="src/main.ts:159:11",[201]="src/main.ts:160:11",[202]="src/main.ts:161:11",[204]="src/main.ts:156:21",[206]="src/main.ts:120:11",[207]="src/main.ts:165:5",[208]="src/main.ts:166:5",[209]="src/main.ts:167:5",[211]="src/main.ts:168:11",[212]="src/main.ts:169:11",[213]="src/main.ts:170:9",[214]="src/main.ts:171:9",[216]="src/main.ts:173:11",[217]="src/main.ts:174:9",[218]="src/main.ts:175:9",[220]="src/main.ts:178:9",[221]="src/main.ts:182:9",[222]="src/main.ts:183:9",[224]="src/main.ts:185:11",[225]="src/main.ts:186:9",[226]="src/main.ts:187:9",[228]="src/main.ts:189:11",[229]="src/main.ts:190:9",[230]="src/main.ts:191:9",[231]="src/main.ts:192:9",[233]="src/main.ts:194:12",[234]="src/main.ts:194:51",[236]="src/main.ts:195:7",[237]="src/main.ts:196:7",[238]="src/main.ts:197:7",[239]="src/main.ts:198:7",[240]="src/main.ts:168:11",[242]="src/main.ts:200:11",[243]="src/main.ts:201:12",[244]="src/main.ts:201:29",[246]="src/main.ts:202:7",[247]="src/main.ts:203:13",[248]="src/main.ts:207:11",[249]="src/main.ts:207:31",[251]="src/main.ts:208:7",[252]="src/main.ts:209:7",[253]="src/main.ts:210:7",[254]="src/main.ts:200:11",[255]="src/main.ts:212:5",[256]="src/main.ts:212:29",[257]="src/main.ts:212:39",[258]="src/main.ts:213:11",[259]="src/main.ts:213:81",[261]="src/main.ts:214:13",[262]="src/main.ts:215:13",[264]="src/main.ts:215:37",[266]="src/main.ts:216:11",[267]="src/main.ts:216:30",[269]="src/main.ts:212:39",[271]="src/main.ts:218:5",[272]="src/main.ts:218:14",[273]="src/main.ts:218:20",[274]="src/main.ts:218:26",[275]="src/main.ts:218:32",[276]="src/main.ts:218:40",[277]="src/main.ts:218:44",[278]="src/main.ts:218:51",[280]="src/main.ts:23:3"}); return ____makerStack.run(function()
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
@@ -9,21 +9,10 @@ local ____exports = {}
 local ____board = require("board")
 local Board = ____board.Board
 local ____maker = require("__maker_sdk.index")
-local SubscribeToEvent = ____maker.SubscribeToEvent
-local time = ____maker.time
-local input = ____maker.input
-local KEY_A = ____maker.KEY_A
-local KEY_D = ____maker.KEY_D
-local KEY_DOWN = ____maker.KEY_DOWN
-local KEY_LEFT = ____maker.KEY_LEFT
-local KEY_P = ____maker.KEY_P
-local KEY_R = ____maker.KEY_R
-local KEY_RIGHT = ____maker.KEY_RIGHT
-local KEY_S = ____maker.KEY_S
-local KEY_SPACE = ____maker.KEY_SPACE
-local KEY_UP = ____maker.KEY_UP
-local KEY_W = ____maker.KEY_W
-local KEY_X = ____maker.KEY_X
+local Events = ____maker.Events
+local Time = ____maker.Time
+local Input = ____maker.Input
+local Key = ____maker.Key
 local Screen = "ui/screen.ui.json"
 local UI = require("urhox-libs/UI")
 ---
@@ -220,28 +209,28 @@ function Game.start(_self)
     paint(nil)
     ---@overload fun(self: nil): boolean
     local function taps()
-        if input:GetKeyPress(KEY_LEFT) or input:GetKeyPress(KEY_A) then
+        if Input.instance:GetKeyPress(Key.KEY_LEFT) or Input.instance:GetKeyPress(Key.KEY_A) then
             board:slide(-1)
             return true
         end
-        if input:GetKeyPress(KEY_RIGHT) or input:GetKeyPress(KEY_D) then
+        if Input.instance:GetKeyPress(Key.KEY_RIGHT) or Input.instance:GetKeyPress(Key.KEY_D) then
             board:slide(1)
             return true
         end
-        if input:GetKeyPress(KEY_UP) or input:GetKeyPress(KEY_W) or input:GetKeyPress(KEY_X) then
+        if Input.instance:GetKeyPress(Key.KEY_UP) or Input.instance:GetKeyPress(Key.KEY_W) or Input.instance:GetKeyPress(Key.KEY_X) then
             board:rotate()
             return true
         end
-        if input:GetKeyPress(KEY_SPACE) then
+        if Input.instance:GetKeyPress(Key.KEY_SPACE) then
             board:drop()
             return true
         end
-        if input:GetKeyPress(KEY_P) then
+        if Input.instance:GetKeyPress(Key.KEY_P) then
             stop(nil)
             board:toggle()
             return true
         end
-        if not input:GetKeyPress(KEY_R) then
+        if not Input.instance:GetKeyPress(Key.KEY_R) then
             return false
         end
         stop(nil)
@@ -255,7 +244,7 @@ function Game.start(_self)
             return false
         end
         elapsed = elapsed + dt
-        local interval = (input:GetKeyDown(KEY_DOWN) or input:GetKeyDown(KEY_S)) and 0.05 or 0.55
+        local interval = (Input.instance:GetKeyDown(Key.KEY_DOWN) or Input.instance:GetKeyDown(Key.KEY_S)) and 0.05 or 0.55
         if elapsed < interval then
             return false
         end
@@ -263,8 +252,7 @@ function Game.start(_self)
         board:tick()
         return true
     end
-    SubscribeToEvent(
-        nil,
+    Events:SubscribeToEvent(
         "Update",
         function()
             if UI.GetWidth() ~= viewportWidth or UI.GetHeight() ~= viewportHeight then
@@ -273,7 +261,7 @@ function Game.start(_self)
             local tapped = taps(nil)
             local dropped = fall(
                 nil,
-                time:GetTimeStep()
+                Time.instance:GetTimeStep()
             )
             if tapped or dropped then
                 paint(nil)

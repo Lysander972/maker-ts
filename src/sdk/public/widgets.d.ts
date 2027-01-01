@@ -1,14 +1,14 @@
 import * as ApiScene from './scene.js';
-import { type Camera, type Node, type Scene, type Sprite, type Text, type UIElement } from './scene.js';
-import { type Color, type IntRect, type IntVector2, type Vector2 } from './math.js';
-import { type Image, type Serializer, type Texture, type Texture2D, type File, type XMLFile } from './resources.js';
-import { type Viewport } from './rendering.js';
+import { Node, Scene, Sprite, Text, UIElement, type Camera } from './scene.js';
+import { Color, IntRect, IntVector2, Vector2 } from './math.js';
+import { Texture2D, Texture, type Image, type Serializer, type File, type XMLFile } from './resources.js';
+import { Viewport } from './rendering.js';
 /**
  * 管理引擎控件树、输入焦点和光标。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class UIInstance {
+export declare class UI {
     private constructor();
     /** The UI root. */
     get root(): UIElement;
@@ -209,18 +209,24 @@ export declare class UIInstance {
     /** Set UI custom size by width. */
     SetCustomSizeByWidth(width: number, height: number): void;
     /** Return UI element at XY. */
-    GetElementAtXY(x: number, y: number, ...options: [enabledOnly?: boolean]): ApiScene.UIElementInstance;
+    GetElementAtXY(x: number, y: number, ...options: [enabledOnly?: boolean]): ApiScene.UIElement;
+    /** Return UI. */
+    static getInstance(): UI;
+    /**
+     * Create UI child.
+     * @need implementation: impl-sdk-option-boundary
+     * @need implementation: impl-sdk-return-contract
+     */
+    static CreateChild<K extends keyof ChildTypes>(value: UIElement, type: K, ...options: [name?: string, index?: number]): ChildTypes[K];
+    /** 管理引擎控件树、输入焦点和光标。 */
+    static readonly instance: UI;
 }
-/** 管理引擎控件树、输入焦点和光标。 */
-export type UI = UIInstance;
-/** 管理引擎控件树、输入焦点和光标。 */
-export declare const ui: UI;
 /**
  * Border image，继承自 UIElement。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class BorderImageInstance {
+export declare class BorderImage {
     private constructor();
     /** The BorderImage texture. */
     get texture(): Texture;
@@ -281,20 +287,18 @@ export declare class BorderImageInstance {
     /** Check whether BorderImage is tiled. */
     IsTiled(): boolean;
     /** 创建使用默认参数的 BorderImage。 */
-    static new(): BorderImage;
+    static construct(): BorderImage;
     /** Set BorderImage hover offset XY. */
     SetHoverOffsetXY(x: number, y: number): void;
+    /** 创建使用默认参数的 BorderImage。 */
+    static create(): BorderImage;
 }
-/** 以 BorderImageInstance 访问 BorderImage 的属性和实例方法。 */
-export type BorderImage = BorderImageInstance;
-/** 创建使用默认参数的 BorderImage。 */
-export declare function BorderImage(): BorderImage;
 /**
  * Button，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ButtonInstance {
+export declare class Button {
     private constructor();
     /** The Button pressed offset. */
     get pressedOffset(): IntVector2;
@@ -363,24 +367,22 @@ export declare class ButtonInstance {
     /** 判断是否处于按下状态。 */
     IsPressed(): boolean;
     /** 创建使用默认参数的 Button。 */
-    static new(): Button;
+    static construct(): Button;
     /** Set Button pressed offset XY. */
     SetPressedOffsetXY(x: number, y: number): void;
     /** Set Button disabled offset XY. */
     SetDisabledOffsetXY(x: number, y: number): void;
     /** Set Button pressed child offset XY. */
     SetPressedChildOffsetXY(x: number, y: number): void;
+    /** 创建使用默认参数的 Button。 */
+    static create(): Button;
 }
-/** 以 ButtonInstance 访问 Button 的属性和实例方法。 */
-export type Button = ButtonInstance;
-/** 创建使用默认参数的 Button。 */
-export declare function Button(): Button;
 /**
  * Check box，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CheckBoxInstance {
+export declare class CheckBox {
     private constructor();
     /** 是否已勾选。 */
     get checked(): boolean;
@@ -399,20 +401,18 @@ export declare class CheckBoxInstance {
     /** Return CheckBox checked offset. */
     GetCheckedOffset(): IntVector2;
     /** 创建使用默认参数的 CheckBox。 */
-    static new(): CheckBox;
+    static construct(): CheckBox;
     /** Set CheckBox checked offset XY. */
     SetCheckedOffsetXY(x: number, y: number): void;
+    /** 创建使用默认参数的 CheckBox。 */
+    static create(): CheckBox;
 }
-/** 以 CheckBoxInstance 访问 CheckBox 的属性和实例方法。 */
-export type CheckBox = CheckBoxInstance;
-/** 创建使用默认参数的 CheckBox。 */
-export declare function CheckBox(): CheckBox;
 /**
  * Cursor，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class CursorInstance {
+export declare class Cursor {
     private constructor();
     /** The Cursor shape. */
     get shape(): string;
@@ -433,22 +433,20 @@ export declare class CursorInstance {
     /** Return Cursor use system shapes. */
     GetUseSystemShapes(): boolean;
     /** 创建使用默认参数的 Cursor。 */
-    static new(): Cursor;
+    static construct(): Cursor;
     /** Define Cursor shape by shape. */
     DefineShapeByShape(shape: number, image: Image, imageRect: IntRect, hotSpot: IntVector2): void;
     /** Set Cursor shape by shape. */
     SetShapeByShape(shape: string): void;
+    /** 创建使用默认参数的 Cursor。 */
+    static create(): Cursor;
 }
-/** 以 CursorInstance 访问 Cursor 的属性和实例方法。 */
-export type Cursor = CursorInstance;
-/** 创建使用默认参数的 Cursor。 */
-export declare function Cursor(): Cursor;
 /**
  * Drop down list，继承自 Menu。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class DropDownListInstance {
+export declare class DropDownList {
     private constructor();
     /** The DropDownList number of items. */
     get numItems(): number;
@@ -503,20 +501,18 @@ export declare class DropDownListInstance {
     /** Return DropDownList resize popup. */
     GetResizePopup(): boolean;
     /** 创建使用默认参数的 DropDownList。 */
-    static new(): DropDownList;
+    static construct(): DropDownList;
     /** Remove DropDownList item by index. */
     RemoveItemByIndex(index: number): void;
+    /** 创建使用默认参数的 DropDownList。 */
+    static create(): DropDownList;
 }
-/** 以 DropDownListInstance 访问 DropDownList 的属性和实例方法。 */
-export type DropDownList = DropDownListInstance;
-/** 创建使用默认参数的 DropDownList。 */
-export declare function DropDownList(): DropDownList;
 /**
  * Line edit，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class LineEditInstance {
+export declare class LineEdit {
     private constructor();
     /** 显示文本。 */
     get text(): string;
@@ -591,18 +587,16 @@ export declare class LineEditInstance {
     /** Return LineEdit cursor. */
     GetCursor(): BorderImage;
     /** 创建使用默认参数的 LineEdit。 */
-    static new(): LineEdit;
+    static construct(): LineEdit;
+    /** 创建使用默认参数的 LineEdit。 */
+    static create(): LineEdit;
 }
-/** 以 LineEditInstance 访问 LineEdit 的属性和实例方法。 */
-export type LineEdit = LineEditInstance;
-/** 创建使用默认参数的 LineEdit。 */
-export declare function LineEdit(): LineEdit;
 /**
  * List view，继承自 ScrollView。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ListViewInstance {
+export declare class ListView {
     private constructor();
     /** The ListView number of items. */
     get numItems(): number;
@@ -713,24 +707,22 @@ export declare class ListViewInstance {
     /** Return ListView base indent. */
     GetBaseIndent(): number;
     /** 创建使用默认参数的 ListView。 */
-    static new(): ListView;
+    static construct(): ListView;
     /** Insert ListView item. */
     InsertItem(...args: [index: number, item: UIElement]): void;
     /** Insert ListView item. */
     InsertItem(...args: [index: number, item: UIElement, parentItem: UIElement]): void;
     /** Remove ListView item by index. */
     RemoveItemByIndex(index: number): void;
+    /** 创建使用默认参数的 ListView。 */
+    static create(): ListView;
 }
-/** 以 ListViewInstance 访问 ListView 的属性和实例方法。 */
-export type ListView = ListViewInstance;
-/** 创建使用默认参数的 ListView。 */
-export declare function ListView(): ListView;
 /**
  * Menu，继承自 Button。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class MenuInstance {
+export declare class Menu {
     private constructor();
     /** The Menu popup. */
     get popup(): UIElement;
@@ -765,20 +757,18 @@ export declare class MenuInstance {
     /** Return Menu accelerator qualifiers. */
     GetAcceleratorQualifiers(): number;
     /** 创建使用默认参数的 Menu。 */
-    static new(): Menu;
+    static construct(): Menu;
     /** Set Menu popup offset XY. */
     SetPopupOffsetXY(x: number, y: number): void;
+    /** 创建使用默认参数的 Menu。 */
+    static create(): Menu;
 }
-/** 以 MenuInstance 访问 Menu 的属性和实例方法。 */
-export type Menu = MenuInstance;
-/** 创建使用默认参数的 Menu。 */
-export declare function Menu(): Menu;
 /**
  * Message box，继承自 Object。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class MessageBoxInstance {
+export declare class MessageBox {
     private constructor();
     /** The MessageBox title. */
     get title(): string;
@@ -801,18 +791,16 @@ export declare class MessageBoxInstance {
     /** Return MessageBox window. */
     GetWindow(): UIElement;
     /** 用 message、title 创建 MessageBox。 */
-    static new(...options: [message?: string, title?: string]): MessageBox;
+    static construct(...options: [message?: string, title?: string]): MessageBox;
+    /** 用 message、title 创建 MessageBox。 */
+    static create(...options: [message?: string, title?: string]): MessageBox;
 }
-/** 以 MessageBoxInstance 访问 MessageBox 的属性和实例方法。 */
-export type MessageBox = MessageBoxInstance;
-/** 用 message、title 创建 MessageBox。 */
-export declare function MessageBox(...options: [message?: string, title?: string]): MessageBox;
 /**
  * Progress bar，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ProgressBarInstance {
+export declare class ProgressBar {
     private constructor();
     /** The ProgressBar orientation. */
     get orientation(): number;
@@ -861,18 +849,16 @@ export declare class ProgressBarInstance {
     /** Return ProgressBar show percent text. */
     GetShowPercentText(): boolean;
     /** 创建使用默认参数的 ProgressBar。 */
-    static new(): ProgressBar;
+    static construct(): ProgressBar;
+    /** 创建使用默认参数的 ProgressBar。 */
+    static create(): ProgressBar;
 }
-/** 以 ProgressBarInstance 访问 ProgressBar 的属性和实例方法。 */
-export type ProgressBar = ProgressBarInstance;
-/** 创建使用默认参数的 ProgressBar。 */
-export declare function ProgressBar(): ProgressBar;
 /**
  * Scroll bar，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ScrollBarInstance {
+export declare class ScrollBar {
     private constructor();
     /** The ScrollBar orientation. */
     get orientation(): number;
@@ -937,18 +923,16 @@ export declare class ScrollBarInstance {
     /** Return ScrollBar slider. */
     GetSlider(): Slider;
     /** 创建使用默认参数的 ScrollBar。 */
-    static new(): ScrollBar;
+    static construct(): ScrollBar;
+    /** 创建使用默认参数的 ScrollBar。 */
+    static create(): ScrollBar;
 }
-/** 以 ScrollBarInstance 访问 ScrollBar 的属性和实例方法。 */
-export type ScrollBar = ScrollBarInstance;
-/** 创建使用默认参数的 ScrollBar。 */
-export declare function ScrollBar(): ScrollBar;
 /**
  * Scroll view，继承自 UIElement。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ScrollViewInstance {
+export declare class ScrollView {
     private constructor();
     /** The ScrollView view position. */
     get viewPosition(): IntVector2;
@@ -1033,20 +1017,18 @@ export declare class ScrollViewInstance {
     /** Return ScrollView auto disable threshold. */
     GetAutoDisableThreshold(): number;
     /** 创建使用默认参数的 ScrollView。 */
-    static new(): ScrollView;
+    static construct(): ScrollView;
     /** Set ScrollView view position XY. */
     SetViewPositionXY(x: number, y: number): void;
+    /** 创建使用默认参数的 ScrollView。 */
+    static create(): ScrollView;
 }
-/** 以 ScrollViewInstance 访问 ScrollView 的属性和实例方法。 */
-export type ScrollView = ScrollViewInstance;
-/** 创建使用默认参数的 ScrollView。 */
-export declare function ScrollView(): ScrollView;
 /**
  * Slider，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class SliderInstance {
+export declare class Slider {
     private constructor();
     /** The Slider orientation. */
     get orientation(): number;
@@ -1087,18 +1069,16 @@ export declare class SliderInstance {
     /** Return Slider repeat rate. */
     GetRepeatRate(): number;
     /** 创建使用默认参数的 Slider。 */
-    static new(): Slider;
+    static construct(): Slider;
+    /** 创建使用默认参数的 Slider。 */
+    static create(): Slider;
 }
-/** 以 SliderInstance 访问 Slider 的属性和实例方法。 */
-export type Slider = SliderInstance;
-/** 创建使用默认参数的 Slider。 */
-export declare function Slider(): Slider;
 /**
  * Tool tip，继承自 UIElement。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class ToolTipInstance {
+export declare class ToolTip {
     private constructor();
     /** The ToolTip delay. */
     get delay(): number;
@@ -1109,18 +1089,16 @@ export declare class ToolTipInstance {
     /** Return ToolTip delay. */
     GetDelay(): number;
     /** 创建使用默认参数的 ToolTip。 */
-    static new(): ToolTip;
+    static construct(): ToolTip;
+    /** 创建使用默认参数的 ToolTip。 */
+    static create(): ToolTip;
 }
-/** 以 ToolTipInstance 访问 ToolTip 的属性和实例方法。 */
-export type ToolTip = ToolTipInstance;
-/** 创建使用默认参数的 ToolTip。 */
-export declare function ToolTip(): ToolTip;
 /**
  * 支持选中状态的界面元素。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class UISelectableInstance {
+export declare class UISelectable {
     private constructor();
     /** The UISelectable selection color. */
     get selectionColor(): Color;
@@ -1139,18 +1117,16 @@ export declare class UISelectableInstance {
     /** Return UISelectable hover color. */
     GetHoverColor(): Color;
     /** 创建使用默认参数的 UISelectable。 */
-    static new(): UISelectable;
+    static construct(): UISelectable;
+    /** 创建使用默认参数的 UISelectable。 */
+    static create(): UISelectable;
 }
-/** 支持选中状态的界面元素。 */
-export type UISelectable = UISelectableInstance;
-/** 创建使用默认参数的 UISelectable。 */
-export declare function UISelectable(): UISelectable;
 /**
  * View3D，继承自 Window。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class View3DInstance {
+export declare class View3D {
     private constructor();
     /** The View3D format. */
     get format(): number;
@@ -1183,18 +1159,16 @@ export declare class View3DInstance {
     /** 按索引读取渲染视口，首个视口的索引为 0。 */
     GetViewport(): Viewport;
     /** 创建使用默认参数的 View3D。 */
-    static new(): View3D;
+    static construct(): View3D;
+    /** 创建使用默认参数的 View3D。 */
+    static create(): View3D;
 }
-/** 以 View3DInstance 访问 View3D 的属性和实例方法。 */
-export type View3D = View3DInstance;
-/** 创建使用默认参数的 View3D。 */
-export declare function View3D(): View3D;
 /**
  * Window，继承自 BorderImage。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class WindowInstance {
+export declare class Window {
     private constructor();
     /** 是否允许移动。 */
     get movable(): boolean;
@@ -1277,24 +1251,18 @@ export declare class WindowInstance {
     /** Return Window modal auto dismiss. */
     GetModalAutoDismiss(): boolean;
     /** 创建使用默认参数的 Window。 */
-    static new(): Window;
+    static construct(): Window;
+    /** 创建使用默认参数的 Window。 */
+    static create(): Window;
 }
-/** 以 WindowInstance 访问 Window 的属性和实例方法。 */
-export type Window = WindowInstance;
-/** 创建使用默认参数的 Window。 */
-export declare function Window(): Window;
-/** Return UI. */
-export declare function GetUI(): UI;
 /**
  * Hierarchy container，继承自 UIElement。
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare class HierarchyContainerInstance {
+export declare class HierarchyContainer {
     private constructor();
 }
-/** 以 HierarchyContainerInstance 访问 HierarchyContainer 的属性和实例方法。 */
-export type HierarchyContainer = HierarchyContainerInstance;
 /** 按控件类型名确定子控件的返回类型。 */
 interface ChildTypes {
     /** 以类型名 BorderImage 查询时返回的子控件类型。 */
@@ -1338,10 +1306,4 @@ interface ChildTypes {
     /** 以类型名 Window 查询时返回的子控件类型。 */
     readonly Window: Window;
 }
-/**
- * Create UI child.
- * @need implementation: impl-sdk-option-boundary
- * @need implementation: impl-sdk-return-contract
- */
-export declare function CreateUIChild<K extends keyof ChildTypes>(value: UIElement, type: K, ...options: [name?: string, index?: number]): ChildTypes[K];
 export {};

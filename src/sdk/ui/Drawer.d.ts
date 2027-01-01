@@ -141,4 +141,4 @@ interface MakerDrawerProps
   readonly screenHeight?: number
 }
 /** 在 TSX 布局中声明 Drawer 控件。 */
-declare function Drawer(props: MakerDrawerProps): MakerUiPage
+declare class Drawer extends MakerWidgetComponent<MakerDrawerProps> {}

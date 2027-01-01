@@ -27,4 +27,4 @@ interface MakerTooltipProps extends Omit<MakerWidgetProps, 'position'> {
   readonly fontSize?: number
 }
 /** 在 TSX 布局中声明 Tooltip 控件。 */
-declare function Tooltip(props: MakerTooltipProps): MakerUiPage
+declare class Tooltip extends MakerWidgetComponent<MakerTooltipProps> {}

@@ -218,12 +218,12 @@ test('resolves typed TSX page imports and Maker value imports in a single projec
   writeFileSync(
     join(root, 'src/main.ts'),
     `import shop from './pages/shop.jsx'
-import { Vector3 as Vec, type Node, GetAudio } from 'maker'
+import { Vector3 as Vec, type Node, Audio } from 'maker'
 export const page: MakerUiPage = shop
-export function move(node: Node) { node.SetPosition(Vec(1,2,3)) }
+export function move(node: Node) { node.SetPosition(Vec.create(1,2,3)) }
 const frame = { shade: [0, 0, 0, 255] }
 export const shadeColor = [...frame.shade]
-export const audio = GetAudio()
+export const audio = Audio.getInstance()
 export class Game {static start():void{}}`,
   )
   const result = compiler.compile(config)
@@ -247,8 +247,8 @@ export class Game {static start():void{}}`,
   assert.ok(output.includes('table.unpack(frame.shade)'), output)
   assert.ok(!output.includes('{unpack(frame.shade)'), output)
   assert.ok(output.includes('require("__maker_sdk.index")'), output)
-  assert.ok(output.includes(':SetPosition(Vec(nil, 1, 2, 3))'), output)
-  assert.ok(output.includes('GetAudio(nil)'), output)
+  assert.ok(output.includes(':SetPosition(Vec:create(1, 2, 3))'), output)
+  assert.ok(output.includes('Audio:getInstance()'), output)
   assert.ok(output.includes('require("lualib_bundle")'), output)
   assert.ok(output.includes('require("__maker_stack")'), output)
   const [asset] = ui.compile(config).files

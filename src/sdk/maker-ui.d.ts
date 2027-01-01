@@ -57,7 +57,16 @@
  * Maker UI 1.1.0 · Core/UIInspector/Schema.lua · Schema.COMPONENTS
  * @need implementation: impl-author-types
  */
-declare function MakerUI(): MakerUiPage
+declare class MakerUI {
+  private constructor()
+  /** 将 TSX 布局编译为页面引用。 */
+  static create(this: void): MakerUiPage
+}
+/** TSX 控件声明共享的属性构造签名。 */
+declare abstract class MakerWidgetComponent<Props> {
+  /** 使用组件对应的属性和事件创建布局节点。 */
+  constructor(props: Props)
+}
 /**
  * 由资源表提供的项目资源引用。
  * @need implementation: impl-author-projection
@@ -106,7 +115,7 @@ interface MakerContainer {
   readonly children?: MakerUiPage | readonly MakerUiPage[]
 }
 /** 在 TSX 布局中声明 NanoVG 控件。 */
-declare function NanoVG(props: MakerWidgetProps): MakerUiPage
+declare class NanoVG extends MakerWidgetComponent<MakerWidgetProps> {}
 
 /**
  * 允许在运行时绑定的控件事件名。
@@ -312,15 +321,16 @@ declare module 'maker/ui' {
   /** 加载指定页面所需的处理器集合。 */
   export type PageProps<P extends MakerLayout> = MakerPageEvents<P>
   /** 初始化界面、加载布局、管理根节点和转发输入事件。 */
-  export const UI: {
+  export class UI {
+    private constructor()
     /** 用指定属性创建运行时 Panel 控件。 */
-    Panel(this: void, props: MakerPanelProps): MakerRuntimeWidget
+    static Panel(this: void, props: MakerPanelProps): MakerRuntimeWidget
     /** 用指定属性创建运行时 Label 控件。 */
-    Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
+    static Label(this: void, props: MakerLabelProps): MakerRuntimeLabel
     /** 用指定属性创建运行时 Button 控件。 */
-    Button(this: void, props: MakerButtonProps): MakerRuntimeButton
+    static Button(this: void, props: MakerButtonProps): MakerRuntimeButton
     /** 初始化 UI，指定主题和界面缩放策略。 */
-    Init(
+    static Init(
       this: void,
       options: {
         /** 初始化时使用的界面主题。 */
@@ -330,11 +340,11 @@ declare module 'maker/ui' {
       },
     ): void
     /** 重新计算当前控件树的布局。 */
-    Layout(this: void): void
+    static Layout(this: void): void
     /** 读取当前界面使用的缩放倍数。 */
-    GetScale(this: void): number
+    static GetScale(this: void): number
     /** 界面缩放策略集合，可传入 UI.Init。 */
-    readonly Scale: {
+    static readonly Scale: {
       /** 使用引擎默认的界面缩放策略。 */
       readonly DEFAULT: (this: void) => number
       /** 根据设备像素比确定缩放倍数。 */
@@ -347,34 +357,46 @@ declare module 'maker/ui' {
       readonly DESIGN_SHORT_SIDE: (this: void, shortSide: number) => (this: void) => number
     }
     /** 命中测试使用基础像素，触摸输入使用屏幕像素。 */
-    FindWidgetAt(this: void, x: number, y: number): MakerRuntimeWidget | undefined
+    static FindWidgetAt(this: void, x: number, y: number): MakerRuntimeWidget | undefined
     /** Handle touch begin for the current UI. */
-    HandleTouchBegin(this: void, touchId: number, x: number, y: number, pressure?: number): void
+    static HandleTouchBegin(
+      this: void,
+      touchId: number,
+      x: number,
+      y: number,
+      pressure?: number,
+    ): void
     /** Handle touch move for the current UI. */
-    HandleTouchMove(this: void, touchId: number, x: number, y: number, pressure?: number): void
+    static HandleTouchMove(
+      this: void,
+      touchId: number,
+      x: number,
+      y: number,
+      pressure?: number,
+    ): void
     /** Handle touch end for the current UI. */
-    HandleTouchEnd(this: void, touchId: number, x: number, y: number): void
+    static HandleTouchEnd(this: void, touchId: number, x: number, y: number): void
     /** Handle touch cancel for the current UI. */
-    HandleTouchCancel(this: void, touchId: number): void
+    static HandleTouchCancel(this: void, touchId: number): void
     /** Handle pointer down for the current UI. */
-    HandlePointerDown(this: void, event: MakerPointerEvent): void
+    static HandlePointerDown(this: void, event: MakerPointerEvent): void
     /** Handle pointer move for the current UI. */
-    HandlePointerMove(this: void, event: MakerPointerEvent): void
+    static HandlePointerMove(this: void, event: MakerPointerEvent): void
     /** Handle pointer up for the current UI. */
-    HandlePointerUp(this: void, event: MakerPointerEvent): void
+    static HandlePointerUp(this: void, event: MakerPointerEvent): void
     /** 返回水平方向的尺寸。 */
-    GetWidth(this: void): number
+    static GetWidth(this: void): number
     /** 返回垂直方向的尺寸。 */
-    GetHeight(this: void): number
+    static GetHeight(this: void): number
     /** 加载页面布局并返回页面实例。 */
-    LoadJSON(this: void, page: MakerUiPage | (() => MakerUiPage)): MakerUiInstance
+    static LoadJSON(this: void, page: MakerUiPage | (() => MakerUiPage)): MakerUiInstance
     /** 加载带事件参数的页面，将 handlers 中的回调绑定到布局。 */
-    LoadJSON<P extends MakerLayout>(
+    static LoadJSON<P extends MakerLayout>(
       this: void,
       page: P,
       handlers: MakerPageEvents<NoInfer<P>>,
     ): MakerUiInstance
     /** 指定运行时 UI 的根控件。 */
-    SetRoot(this: void, widget: MakerRuntimeWidget): void
+    static SetRoot(this: void, widget: MakerRuntimeWidget): void
   }
 }

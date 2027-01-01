@@ -58,4 +58,4 @@ interface MakerBreadcrumbProps extends MakerWidgetProps, MakerEventFields<MakerB
   readonly separatorColor?: readonly [number, number, number, number?] | string
 }
 /** 在 TSX 布局中声明 Breadcrumb 控件。 */
-declare function Breadcrumb(props: MakerBreadcrumbProps): MakerUiPage
+declare class Breadcrumb extends MakerWidgetComponent<MakerBreadcrumbProps> {}

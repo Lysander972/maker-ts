@@ -38,4 +38,4 @@ interface MakerRichTextProps extends MakerWidgetProps, MakerEventFields<MakerRic
   readonly wrapWidth?: number
 }
 /** 在 TSX 布局中声明 RichText 控件。 */
-declare function RichText(props: MakerRichTextProps): MakerUiPage
+declare class RichText extends MakerWidgetComponent<MakerRichTextProps> {}
