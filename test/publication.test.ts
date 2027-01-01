@@ -406,11 +406,6 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.ok(license.includes('GNU LESSER GENERAL PUBLIC LICENSE'))
   assert.ok(readFileSync('docs/gpl-3.0.txt', 'utf8').includes('GNU GENERAL PUBLIC LICENSE'))
   assert.ok(Object.hasOwn(manifest.dependencies, '@lilysandros/requirements-trace'))
-  const lock = JSON.parse(readFileSync('templates/game/package-lock.json', 'utf8'))
-  const cli = lock.packages['node_modules/maker-ts']
-  assert.equal(cli.version, manifest.version)
-  assert.equal(cli.resolved, manifest.publishConfig.registry + 'maker-ts/-/' + archive)
-  assert.deepEqual(cli.dependencies, manifest.dependencies)
   const project = JSON.parse(readFileSync('package.json', 'utf8'))
   const expected = new Map<string, string>(Object.entries(project.dependencies))
   expected.delete('@taptap/maker-mcp')
@@ -421,9 +416,6 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.equal(Object.hasOwn(manifest.dependencies, 'effect'), false)
   assert.equal(Object.hasOwn(manifest.dependencies, '@bloodyowl/boxed'), false)
   assert.equal(Object.hasOwn(manifest.dependencies, '@lilysandros/checked-exceptions'), false)
-  const rules = 'static-oop-for-aot'
-  assert.equal(manifest.dependencies[rules], lock.packages[''].devDependencies[rules])
-  assert.equal(lock.packages['node_modules/maker-ts/node_modules/' + rules], undefined)
   assert.deepEqual(platforms, ['win32-x64', 'linux-x64', 'darwin-arm64'])
   assert.equal(archive, 'maker-ts-' + manifest.version + '.tgz')
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')
@@ -464,7 +456,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     assert.ok(text.includes('npm ci --include=dev'))
     assert.ok(text.includes('npm run help'))
     assert.ok(text.includes('npx --yes maker-ts@latest init'))
-    assert.ok(text.includes('npm install --save-dev --include=dev maker-ts@latest'))
+    assert.ok(!text.includes('npm install --save-dev --include=dev maker-ts@latest'))
     assert.ok(!text.includes('npm install maker-ts'))
     assert.ok(!text.includes('npm install -g ' + manifest.name))
   }
@@ -681,7 +673,7 @@ test('before, failed click and fixed click have distinct Runtime captures', () =
  */
 test('the language service locates the misspelled TSX reference and suggests purchase', () => {
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve('templates/game/.maker/examples/store/tsconfig.json'),
+    resolve('templates/tsconfig.json'),
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (d) => assert.fail(String(d.messageText)) },
   )!

@@ -134,7 +134,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: int-maker-takeover
 
-   init 使用模板清单写入工作区。更新指南时移除原版托管段。接管前后以同一清单识别原版技能、开发套件目录和忽略规则，保留运行时及用户 tools 内容。根目录 tools 不作为游戏素材或源码扫描。接管时按模板更新内置技能，保留用户配置和自写文件。迁移 package.json 和 TypeScript 配置时按字段保留自定义内容，移除旧版工具的同步命令、依赖和 SDK 引用，重复迁移不重写已生效的配置。复用已安装的项目依赖，缺失时通过 npm 安装。游戏命令和帮助移除工具仓库专用的 sync-sdk。
+   init 使用模板清单写入工作区。更新指南时移除原版托管段。接管前后以同一清单识别原版技能、开发套件目录和忽略规则，保留运行时及用户 tools 内容。根目录 tools 不作为游戏素材或源码扫描。接管时按模板更新内置技能，保留用户配置和自写文件。迁移 package.json 和 TypeScript 配置时按字段保留自定义内容，移除旧版工具的同步命令、依赖和 SDK 引用，重复迁移不重写已生效的配置。通过 npm 按合并后的清单复用和修复项目依赖。游戏命令和帮助移除工具仓库专用的 sync-sdk。
 
 .. implementation:: 工作区初始化与原版残留清理
    :id: impl-maker-takeover
@@ -513,7 +513,7 @@ maker-ts 工具链需求基线
    :status: pending
    :implements: impl-aot-class-calls
 
-   生成实例和静态继承、重写、访问器、类型别名、构造器逃逸、深链和宽树的程序。组合跨模块导入、只读别名、多层函数转发、同实现与不同实现、结构写入及回调逃逸。用只读捕获和形参转发对照，确保增加调用方不会改变被调函数的分派决定。覆盖跨文件传参、直接递归、互递归、递归更换接收者、this 的静态和实例重写、方法借用、具名导入的别名外传与转导出。用不同宽度的类验证局部变量上限和重复调用的绑定优先级，按生成程序类别统计直接和动态调用点。分别核对直接调用与动态调用结构，对照 Node、原版 TSTL 和 Maker Runtime 的行为，验证位编码的边界和异常路径。
+   生成实例和静态继承、重写、访问器、类型别名、构造器逃逸、深链和宽树的程序。组合跨模块导入、只读别名、多层函数转发、同实现与不同实现、结构写入及回调逃逸。用只读捕获和形参转发对照，确保增加调用方不会改变被调函数的分派决定。覆盖跨文件传参、直接递归、互递归、递归更换接收者、this 的静态和实例重写、方法借用、具名导入的别名外传与转导出。用不同宽度的类验证局部变量上限和重复调用的绑定优先级，按产物相对路径写入运行库及嵌套 SDK 模块，按生成程序类别统计直接和动态调用点。分别核对直接调用与动态调用结构，对照 Node、原版 TSTL 和 Maker Runtime 的行为，验证位编码的边界和异常路径。
 
 .. source:: 云端 Lua 诊断的可信度
    :id: req-lua-lsp
@@ -663,7 +663,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-ts-game-cases, req-ts-game-cases, dsn-author-flow, dsn-typescript-lua-runtime-1, dsn-maker-api-coverage-1, dsn-maker-runtime-evidence-1
 
-   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。游戏仓库内交付 SDK、UI 和资产声明及独立编译配置，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，逐文件硬链接到各游戏根目录，使 Git 收录文件内容。复用各自绑定的项目和 Git 历史。保留游戏独立维护的依赖清单、锁文件和云端合并后的 .gitignore。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
+   各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。游戏仓库内交付 SDK、UI 和资产声明及独立编译配置，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，逐文件硬链接到各游戏根目录。Git 检出后保留内容相同的普通文件，内容冲突时报错。测试目录共用仓库内的 maker-ts 包清单和 SDK，独立安装的游戏优先解析自身依赖。复用各自绑定的项目和 Git 历史。依赖清单按游戏独立创建，锁文件由各工程的 npm 生成，两者不参与共享硬链接。保留已有依赖清单、锁文件和云端合并后的 .gitignore。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
 
    仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
 
@@ -1058,7 +1058,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-maker-workspace-commands, req-game-workspace-guide
 
-   游戏工程通过 ``npm ci --include=dev`` 安装 maker-ts，通过 package.json 的 scripts 直接调用本地开发依赖，常用操作使用 ``npm run build``、``npm run check``、``npm run preview``，平台操作通过 ``npm run maker --`` 传参。模板声明 ``latest``，具体版本由 package-lock.json 锁定。官方依赖使用 @taptap/maker-mcp 1.0.1，按新版发行入口核对现有适配。项目内不维护 @taptap/maker-mcp、MCP 服务或其他启动脚本。只公开适用于 TS 游戏工作区的官方操作。按接入前已有的游戏工作区操作和上游提供的功能核对命令来源。已有结果中的字段和执行中可完成的处理不再拆成单独的命令。CLI 和工作台在同一次调用中返回对应的 TS 文件、行、列及原始帧。无法定位的帧原样保留。协作指引直接使用当次结果。
+   游戏工程通过 ``npm ci --include=dev`` 安装 maker-ts，通过 package.json 的 scripts 直接调用本地开发依赖，常用操作使用 ``npm run build``、``npm run check``、``npm run preview``，平台操作通过 ``npm run maker --`` 传参。新工程声明当前 CLI 的确切版本。官方依赖使用 @taptap/maker-mcp 1.0.1，按新版发行入口核对现有适配。项目内不维护 @taptap/maker-mcp、MCP 服务或其他启动脚本。只公开适用于 TS 游戏工作区的官方操作。按接入前已有的游戏工作区操作和上游提供的功能核对命令来源。已有结果中的字段和执行中可完成的处理不再拆成单独的命令。CLI 和工作台在同一次调用中返回对应的 TS 文件、行、列及原始帧。无法定位的帧原样保留。协作指引直接使用当次结果。
 
    直接在现有工作区更新和清理冗余文件，共享已安装的依赖和运行环境。用户使用同一项目命令入口，无需配置本机脚本绝对路径、选择传输协议或重复指定内层目录。技能给出可在项目根目录执行的步骤。普通本地构建保持离线，远端提交由独立命令触发。远端和本地均可编辑同一游戏，不另存云端副本，禁止强推覆盖远端历史。游戏工作区通过项目依赖获得 maker-ts，无需另外安装官方 Maker CLI、IDE 注册或单独运行的 MCP 服务。原生引擎是运行目标，工具负责选择和启动它。运行结果保留原始信息与对应源码位置。工作台按任务指向的 TS 游戏工作区执行，构建失败时不启动预览、提交或生成二维码。帮助查询无需绑定，不执行命令。
 
@@ -1572,7 +1572,7 @@ Maker 声明与自包含初始化
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店示例使用独立资源索引，共享 Maker 声明。
 
-   从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 声明 maker-ts 为 ``latest``，由 package-lock.json 记录解析版本。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。签名从已安装的 maker-ts/src/sdk/api 查阅，原始说明与声明分块同属已安装的 maker-ts 包。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
+   从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 使用当前 maker-ts 版本，由 npm 记录实际解析结果。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。签名从已安装的 maker-ts/src/sdk/api 查阅，原始说明与声明分块同属已安装的 maker-ts 包。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
    指南以预览命令输出的运行目录为入口，按 maker-evidence.json 的 screenshots 相对路径查看截图，说明无头验证和截图预览的区别。
 
@@ -2148,31 +2148,38 @@ UI 双向转换
 
    工具仓库的维护命令统一由 pnpm 调用。
 
+.. source:: 应用模板时建立可用的 Node 环境
+   :id: req-template-node
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   应用游戏模板时，根据实际项目生成 npm 锁文件并安装开发依赖。模板保留固定的项目配置，maker-ts 版本及共用依赖版本从工具自身的包配置取得。程序化生成游戏和 Node 的 TypeScript 配置，按用途区分仓库与交付工程所需的配置。
+
 .. interpretation:: 区分工具仓库和游戏工作区的包管理
    :id: interpretation-pnpm
    :status: active
-   :implements: req-pnpm, req-pnpm-only
+   :implements: req-pnpm, req-pnpm-only, req-template-node
 
-   工具仓库继续使用 pnpm。生成的 TS 游戏工作区使用 npm 安装依赖、运行测试和检查需求图，远端只需 Node.js 自带的 npm。游戏 CLI 操作使用 ``npm ci --include=dev`` 安装的 maker-ts。
+   工具仓库继续使用 pnpm。生成的 TS 游戏工作区使用 npm 安装依赖、运行测试和检查需求图，远端只需 Node.js 自带的 npm。游戏源码只加载游戏 SDK，工具脚本与测试还需要 Node 类型。新建、迁移和再次初始化都以最终清单为准，已有工程保留用户选择。克隆后使用 ``npm ci --include=dev`` 还原。
 
 .. design:: 按工作区交付依赖锁
    :id: dsn-pnpm
    :status: approved
    :implements: interpretation-pnpm
 
-   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏模板使用 package-lock.json 和 npm ci --include=dev，云端和本地通过 npm ls --include=dev maker-ts --depth=0 核对安装版本，模板指南、技能和示例使用 npm test、npm run。
+   工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏与 Node 配置共享严格检查选项，分别指定目标版本、类型和输入范围。迁移保留已有类型，游戏配置补齐 maker-ts，Node 配置和小游戏测试使用 node 与 maker-ts。模板固定脚本与依赖名单，从根清单读取 Node 约束、当前版本和共用依赖版本。init 写入或合并清单后运行 npm install --include=dev，由 npm 更新目标工程的 package-lock.json 和 node_modules。克隆后使用 npm ci --include=dev，云端和本地通过 npm ls --include=dev maker-ts --depth=0 核对安装版本，模板指南、技能和示例使用 npm test、npm run。
 
 .. implementation:: 交付游戏工程的 npm 锁文件
    :id: impl-pnpm
    :status: approved
    :implements: dsn-pnpm
 
-   src/workspace/ProjectScaffolder.ts 将模板 package-lock.json 交付给独立项目。AuthorProject 将它作为工程配置。
+   ProjectScaffolder 生成 package.json、tsconfig.json 和 tsconfig.node.json，子目录通过 extends 使用 Node 配置。模板源码在工具仓库使用 templates/tsconfig.json。InitCommand 统一调用 npm 生成项目锁文件。AuthorProject 将它作为工程配置。
 
 .. verification:: 独立项目安装与检查
    :id: verification-pnpm
    :status: approved
-   :implements: impl-pnpm, dsn-pnpm, req-pnpm
+   :implements: impl-pnpm, dsn-pnpm, req-pnpm, req-template-node
 
    test/sdk.test.ts 核对两份工程清单、npm 脚本别名、依赖锁和协作指南。在独立游戏工程执行 npm ci --include=dev、npm test、需求图命令和 npm run 检查与构建。
 

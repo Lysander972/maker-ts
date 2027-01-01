@@ -26,18 +26,17 @@ maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物�
 
 已有原版 Maker 工程，在根目录运行一次 `npx --yes maker-ts@latest init`。本地复用已有绑定，云端沿用宿主项目，自动清理旧指南并安装开发依赖。已安装的 TS 游戏工作区用 `npm run init` 补齐文件，用 `npm run doctor` 查看接管状态。原有 Lua 玩法保留在 `scripts/`，迁入时将玩法改写到 `src/`。
 
-新建游戏时，在空目录运行以下命令。
+新建游戏时，在空目录运行以下命令。init 会安装开发依赖并生成 package-lock.json。
 
 ```sh
 npx --yes maker-ts@latest init
-npm install --save-dev --include=dev maker-ts@latest
 npm run help
 npm run check
 npm test
 npm run build
 ```
 
-已有游戏仓库克隆后，用 `npm ci --include=dev` 代替前两步。
+已有游戏仓库克隆后，用 `npm ci --include=dev` 代替第一步。
 
 ## 合规说明
 

@@ -75,10 +75,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.project/resources.json',
     '.maker/schemas/resources.schema.json',
     'config/assets.ts',
-    'config/tsconfig.json',
-    'package.json',
     'eslint.config.ts',
-    'package-lock.json',
     'src/main.ts',
     'test/main.test.ts',
     'test/project.test.ts',
@@ -134,14 +131,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.gitignore',
     '.gitattributes',
     '.githooks/pre-commit',
-    'tsconfig.json',
-    '.maker/tsconfig.json',
-    '.githooks/tsconfig.json',
-    'test/tsconfig.json',
     '.maker/vendor/LICENSE',
     '.maker/vendor/THIRD_PARTY_NOTICES.md',
     '.maker/examples/store/README.md',
-    '.maker/examples/store/tsconfig.json',
     '.maker/examples/store/maker-resources.d.ts',
     '.maker/examples/store/src/components/Caption.tsx',
     '.maker/examples/store/src/main.ts',
@@ -152,16 +144,24 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ]
   const expected = [
     'config/AssetOptions.d.ts',
+    'package.json',
+    'tsconfig.json',
+    'config/tsconfig.json',
+    '.maker/tsconfig.json',
+    '.githooks/tsconfig.json',
+    'test/tsconfig.json',
+    '.maker/examples/store/tsconfig.json',
     'tsconfig.node.json',
     '.githooks/check-index.ts',
     'GLOSSARY.toml',
     ...templates,
   ]
   assert.deepEqual([...files.keys()].sort(), expected.sort())
-  assert.equal(
-    files.get('tsconfig.node.json'),
-    SdkSource.read('templates/game/tsconfig.node.base.json'),
-  )
+  const nodeConfig = JSON.parse(files.get('tsconfig.node.json')!)
+  assert.deepEqual(nodeConfig.compilerOptions.types, ['node', 'maker-ts'])
+  assert.equal(nodeConfig.compilerOptions.rootDirs, undefined)
+  assert.ok(nodeConfig.include.includes('.githooks/**/*.ts'))
+  assert.ok(!files.has('package-lock.json'))
   assert.equal(
     files.get('config/AssetOptions.d.ts'),
     SdkSource.read('src/compiler/AssetOptions.d.ts'),
@@ -247,10 +247,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     onFail: 'error',
   })
   assert.equal(manifest.devEngines, undefined)
-  const lock = JSON.parse(files.get('package-lock.json')!)
-  assert.deepEqual(lock.packages[''].devDependencies, manifest.devDependencies)
-  assert.equal(lock.packages['node_modules/maker-ts'].bin['maker-ts'], 'npm-cli.mjs')
-  assert.ok(!files.get('package-lock.json')!.includes('registry.npmmirror.com'))
+  assert.deepEqual(manifest.engines, tool.engines)
+  assert.deepEqual(manifest.prettier, tool.prettier)
   assert.ok(!guide.includes('pnpm'))
   const config = JSON.parse(files.get('tsconfig.json')!)
   assert.equal(config.compilerOptions.strict, true)
@@ -279,30 +277,27 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'typecheck',
     'verify',
   ])
-  const native = '@lilysandros/eslint-plugin-native-methods'
-  assert.equal(manifest.devDependencies[native], '0.1.1')
-  assert.equal(lock.packages['node_modules/' + native].version, manifest.devDependencies[native])
-  assert.equal(tool.dependencies[native], undefined)
   assert.equal(manifest.maker, undefined)
   assert.equal(manifest.scripts.lint, 'eslint .')
   assert.ok(files.has('eslint.config.ts'))
-  const trace = '@lilysandros/requirements-trace'
-  assert.equal(manifest.devDependencies[trace], tool.dependencies[trace])
-  assert.equal(lock.packages['node_modules/' + trace].version, tool.dependencies[trace])
-  assert.equal(lock.packages['node_modules/maker-ts'].dependencies[trace], tool.dependencies[trace])
-  const rules = 'static-oop-for-aot'
-  assert.equal(manifest.devDependencies[rules], tool.dependencies[rules])
-  assert.equal(lock.packages['node_modules/maker-ts'].dependencies[rules], tool.dependencies[rules])
-  assert.equal(lock.packages['node_modules/' + rules].version, tool.dependencies[rules])
-  assert.deepEqual(
-    Object.keys(lock.packages).filter((path) => path.endsWith('/' + rules)),
-    ['node_modules/' + rules],
-  )
-  assert.equal(manifest.devDependencies['@bloodyowl/boxed'], undefined)
-  assert.equal(manifest.devDependencies['@lilysandros/checked-exceptions'], undefined)
-  assert.equal(manifest.devDependencies['jscpd'], tool.dependencies['jscpd'])
-  assert.equal(lock.packages['node_modules/jscpd'].version, tool.dependencies['jscpd'])
-  assert.equal(manifest.devDependencies['maker-ts'], 'latest')
+  const expectedDependencies = new Map([['maker-ts', tool.version]])
+  for (const name of [
+    'eslint',
+    'typescript-eslint',
+    'tsx',
+    'static-oop-for-aot',
+    '@lilysandros/requirements-trace',
+    'jscpd',
+  ])
+    expectedDependencies.set(name, tool.dependencies[name])
+  for (const name of [
+    'typescript',
+    'jiti',
+    '@types/node',
+    '@lilysandros/eslint-plugin-native-methods',
+  ])
+    expectedDependencies.set(name, tool.devDependencies[name])
+  assert.deepEqual(manifest.devDependencies, Object.fromEntries(expectedDependencies))
   assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.maker/jscpd.json src bin')
   assert.equal(manifest.scripts.jscpd, 'jscpd --config .maker/jscpd.json src')
   assert.equal(manifest.scripts.check, 'maker-ts check')
@@ -318,9 +313,15 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   )
   assert.ok(workflow.includes('[workflow]\naudit = "off"\nbdd = false\nrequire_anchors = true'))
   assert.equal(manifest.devDependencies['typescript-to-lua'], undefined)
-  assert.equal(manifest.devDependencies.typescript, '6.0.2')
   for (const [filepath, text] of files) {
-    if (filepath === 'package-lock.json') continue
+    if (
+      ['tsconfig.json', 'tsconfig.node.json', '.maker/examples/store/tsconfig.json'].includes(
+        filepath,
+      )
+    ) {
+      assert.equal(text, JSON.stringify(JSON.parse(text), null, 2) + '\n')
+      continue
+    }
     if (!['.ts', '.json'].some((ext) => filepath.endsWith(ext))) continue
     assert.equal(await prettier.check(text, { filepath, ...manifest.prettier }), true, filepath)
     if (!filepath.endsWith('.json'))
@@ -1403,10 +1404,8 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
  * @need verification: verification-maker-workspace-commands
  */
 test('TypeScript discovers every workspace source and resolves its imports', async (t) => {
-  mkdirSync('.tmp', { recursive: true })
-  const cwd = mkdtempSync(resolve('.tmp/editor-game-'))
-  t.after(() => AuthorWorkspace.close(cwd))
-  execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'init'], { cwd, windowsHide: true })
+  const cwd = AuthorWorkspace.create(t, 'editor-game-')
+  AuthorWorkspace.scaffold(cwd)
   const repository = execFileSync(
     'git',
     ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '*.ts', '*.tsx'],
@@ -1424,17 +1423,20 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
     ...repository.map((path) => resolve(path)),
     ...generated.map((path) => join(cwd, path)),
   ]
-  const projects = Map.groupBy(sources, (file) => {
-    const config = ts.findConfigFile(dirname(file), ts.sys.fileExists)
-    assert.ok(config, file)
-    return config
-  })
+  const projects = new Set(
+    sources.map((file) => {
+      const config = ts.findConfigFile(dirname(file), ts.sys.fileExists)
+      assert.ok(config, file)
+      return config
+    }),
+  )
   const errors: string[] = []
-  for (const [path, inputs] of projects) {
+  const covered = new Set<string>()
+  for (const path of projects) {
     const configs = [path]
     const nodeProject = join(dirname(path), 'tsconfig.node.json')
     if (existsSync(nodeProject)) configs.push(nodeProject)
-    const programs = configs.map((configPath) => {
+    for (const configPath of configs) {
       const config = ts.getParsedCommandLineOfConfigFile(
         configPath,
         {},
@@ -1454,12 +1456,11 @@ test('TypeScript discovers every workspace source and resolves its imports', asy
             getNewLine: () => '\n',
           }),
         )
-      return program
-    })
-    for (const file of inputs)
-      if (!programs.some((program) => program.getSourceFile(file)))
-        errors.push(file + ' outside ' + configs.join(', '))
+      for (const source of program.getSourceFiles()) covered.add(resolve(source.fileName))
+    }
   }
+  for (const file of sources)
+    if (!covered.has(file)) errors.push(file + ' outside TypeScript projects')
   assert.deepEqual(errors, [])
 })
 
@@ -1475,6 +1476,9 @@ test('generated workspace uses the local CLI and selected Maker services', async
   mkdirSync('.tmp', { recursive: true })
   const cwd = mkdtempSync(resolve('.tmp/service-game-'))
   t.after(() => AuthorWorkspace.close(cwd))
+  mkdirSync(join(cwd, '.maker/types'), { recursive: true })
+  writeFileSync(join(cwd, 'package.json'), AuthorWorkspace.localManifest())
+  writeFileSync(join(cwd, 'eslint.config.ts'), files.get('eslint.config.ts')!)
   execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'init'], { cwd, windowsHide: true })
   const npm = (script: string, ...args: string[]) =>
     execFileSync(process.execPath, [resolve('node_modules/npm/bin/' + script), ...args], {
@@ -1483,7 +1487,16 @@ test('generated workspace uses the local CLI and selected Maker services', async
       encoding: 'utf8',
       windowsHide: true,
     })
-  AuthorWorkspace.install(cwd)
+  const resolved = JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8')).packages
+  const project = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))
+  assert.deepEqual(resolved[''].devDependencies, project.devDependencies)
+  assert.ok(resolved['node_modules/maker-ts'].integrity.startsWith('sha512-'))
+  assert.equal(resolved['node_modules/maker-ts'].bin['maker-ts'], 'npm-cli.mjs')
+  assert.equal(
+    resolved['node_modules/maker-ts'].version,
+    JSON.parse(SdkSource.read('package.json')).version,
+  )
+  assert.equal(resolved['node_modules/maker-ts/node_modules/static-oop-for-aot'], undefined)
   const git = (...args: string[]) =>
     execFileSync('git', ['-C', cwd, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
   git('add', '--all')
@@ -2020,7 +2033,7 @@ test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复
     extends: './base.json',
   })
   assert.deepEqual(JSON.parse(readFileSync(node, 'utf8')), {
-    compilerOptions: { types: ['maker-ts'] },
+    compilerOptions: { types: ['node', 'maker-ts'] },
     exclude: ['out'],
   })
   const unchanged = '// keep formatting\n' + readFileSync(game, 'utf8')
@@ -2076,11 +2089,8 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       () => cloud,
       (dir: string) => {
         installed.push(dir)
-        symlinkSync(
-          join(original, 'templates/game/node_modules'),
-          join(dir, 'node_modules'),
-          'junction',
-        )
+        if (installed.length === 1)
+          symlinkSync(join(dirname(dir), 'node_modules'), join(dir, 'node_modules'), 'junction')
       },
     )
     process.chdir(root)
@@ -2095,12 +2105,14 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       assert.equal(pkg.devDependencies['@taptap/maker-mcp'], undefined)
       assert.equal(readFileSync(join(root, 'assets/keep.txt'), 'utf8'), 'original')
       assert.deepEqual(ProjectScaffolder.residue(root), [])
+      rmSync(join(root, 'eslint.config.ts'))
       writeFileSync(join(root, '.agents/skills/maker-sdk-lookup/SKILL.md'), 'stale')
       const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8')
       assert.ok(guide.includes('User guide') && guide.includes('maker-ts:begin'))
       assert.ok(!guide.includes('Old guide'))
       assert.equal(await init.run([]), 0)
-      assert.deepEqual(installed, [root])
+      assert.deepEqual(installed, [root, root])
+      assert.equal(existsSync(join(root, 'eslint.config.ts')), false)
       assert.equal(
         readFileSync(join(root, '.agents/skills/maker-sdk-lookup/SKILL.md'), 'utf8'),
         files.get('.agents/skills/maker-sdk-lookup/SKILL.md'),
@@ -2130,7 +2142,7 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       assert.equal(await command.run(['doctor']), 0)
       assert.ok(status.at(-1)!.includes('已接管'))
       log.mock.restore()
-      assert.deepEqual(installed, [root])
+      assert.deepEqual(installed, [root, root, root])
       const result = spawnSync(process.execPath, [resolve(original, 'bin/maker-ts.ts'), 'build'], {
         cwd: root,
         windowsHide: true,
@@ -2173,7 +2185,7 @@ test('zero argument init creates one repository, checks game sources and uses th
   const cwd = AuthorWorkspace.create(t, 'sdk-game-')
   const run = (program: string, ...args: string[]) =>
     execFileSync(program, [...args], { windowsHide: true, cwd, encoding: 'utf8' }).trim()
-  run(process.execPath, resolve('bin/maker-ts.ts'), 'init')
+  AuthorWorkspace.scaffold(cwd)
   for (const [path, content] of files) assert.equal(SdkSource.read(join(cwd, path)), content, path)
   assert.equal(existsSync(join(cwd, '.maker/sdk')), false)
   assert.equal(run('git', 'config', 'core.hooksPath'), '.githooks')

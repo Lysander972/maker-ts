@@ -76,7 +76,7 @@ class AuthorFlow {
     const command = (args: string[], expected = 0) =>
       invoke([resolve('bin/maker-ts.ts'), ...args], expected)
     const read = (file: string) => readFileSync(join(cwd, file), 'utf8')
-    invoke([resolve('bin/maker-ts.ts'), 'init'])
+    AuthorWorkspace.scaffold(cwd)
     return { cwd, read, command }
   }
   public static async runtimeValidation(
@@ -162,7 +162,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   const second = AuthorWorkspace.create(t, 'store-rebuild-')
   const runSecond = (...args: string[]) =>
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
-  runSecond(resolve('bin/maker-ts.ts'), 'init')
+  AuthorWorkspace.scaffold(second)
   for (const folder of ['src', 'assets'])
     cpSync(join(second, '.maker/examples/store', folder), join(second, folder), { recursive: true })
   AuthorWorkspace.assertWorkspace(second)

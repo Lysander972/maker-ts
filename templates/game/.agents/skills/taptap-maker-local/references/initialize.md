@@ -8,7 +8,7 @@
 
 ## 本地工作区
 
-在 TS 游戏工作区根目录操作。克隆后运行 `npm ci --include=dev`，用 `npm run help` 确认工作区 CLI。空目录先运行 `npx --yes maker-ts@latest init`，再用 `npm install --save-dev --include=dev maker-ts@latest` 安装开发依赖。首次连接且本机缺少登录信息时，通过标准输入向 npm run maker -- login --pat-stdin 提供 PAT。用 npm run maker -- apps 查看已有项目。已有绑定运行 npm run init 即可复用或按记录的 appId 恢复。
+在 TS 游戏工作区根目录操作。克隆后运行 `npm ci --include=dev`，用 `npm run help` 确认工作区 CLI。空目录先运行 `npx --yes maker-ts@latest init`，自动安装开发依赖并生成锁文件。首次连接且本机缺少登录信息时，通过标准输入向 npm run maker -- login --pat-stdin 提供 PAT。用 npm run maker -- apps 查看已有项目。已有绑定运行 npm run init 即可复用或按记录的 appId 恢复。
 
     npm run init -- --app-id "<项目 ID>"
     npm run init -- --create --name "<游戏名>"

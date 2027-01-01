@@ -1,3 +1,4 @@
+import { MakerPackage } from '../bin/package-context.ts'
 import { staticOop, Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
@@ -149,7 +150,7 @@ test('模板白名单覆盖整个 SDK 包及新增模块和 static-oop-for-aot �
   const root = CheckProject.create(t, { 'main.ts': source })
   const sdk = join(root, 'node_modules/maker-ts')
   mkdirSync(join(sdk, 'nested'), { recursive: true })
-  writeFileSync(join(root, 'package.json'), readFileSync('templates/game/package.json', 'utf8'))
+  writeFileSync(join(root, 'package.json'), MakerPackage.gameManifest())
   writeFileSync(
     join(sdk, 'package.json'),
     JSON.stringify({

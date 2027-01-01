@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { AuthorWorkspace } from './author-workspace.ts'
@@ -16,6 +16,11 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
   const invalid = spawnSync(binary, ['init', 'extra'], { cwd, windowsHide: true, encoding: 'utf8' })
   assert.equal(invalid.status, 2)
   assert.equal(invalid.stderr.trim(), '用法 maker-ts init')
+  const files = new Map(new ProjectScaffolder().create())
+  files.set('package.json', AuthorWorkspace.localManifest())
+  mkdirSync(join(cwd, '.maker/types'), { recursive: true })
+  for (const name of ['package.json', 'eslint.config.ts'])
+    writeFileSync(join(cwd, name), files.get(name)!)
   execFileSync(binary, ['init'], { cwd, windowsHide: true })
   const embedded = execFileSync(binary, ['maker', 'doctor'], {
     cwd,
@@ -40,7 +45,11 @@ test('AOT CLI creates the same game workspace and builds TS and TSX', async (t) 
     assert.equal(hidden.status, 2, hidden.stderr)
   }
   execFileSync(binary, ['sync-sdk'], { cwd, windowsHide: true })
-  const files = new ProjectScaffolder().create()
+  assert.ok(
+    JSON.parse(readFileSync(join(cwd, 'package-lock.json'), 'utf8')).packages[
+      'node_modules/maker-ts'
+    ].integrity,
+  )
   for (const [name, content] of files)
     assert.equal(readFileSync(join(cwd, name), 'utf8'), content, name)
   writeFileSync(

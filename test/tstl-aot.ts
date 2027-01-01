@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import luaparse from 'luaparse'
@@ -147,7 +147,7 @@ test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致'
       encoding: 'utf8',
       stdio: 'pipe',
     })
-  cli('init')
+  AuthorWorkspace.scaffold(cwd)
   const cases = [...tstlCases()].filter((sample) => !sample.writableView)
   const ids = new Set(cases.map((sample) => sample.id))
   assert.equal(ids.size, cases.length)
@@ -367,7 +367,10 @@ export class Game {
     assert.ok(!library.includes('____ancestors'))
     assert.equal(library.includes('table.move(items, 1, count, len + 1, self)'), name !== 'TSTL')
     try {
-      for (const { path, contents } of files) writeFileSync(path, contents)
+      for (const { path, contents } of files) {
+        mkdirSync(dirname(path), { recursive: true })
+        writeFileSync(path, contents)
+      }
       const report = JSON.parse(
         cli('verify', '--built', '--json', '--frames', '120', '--expect', marker),
       )

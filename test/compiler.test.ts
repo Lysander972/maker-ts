@@ -42,7 +42,7 @@ test('游戏依赖在 Maker Runtime 保留受检异常和 Option 的行为', (t)
       windowsHide: true,
       encoding: 'utf8',
     })
-  cli('init')
+  AuthorWorkspace.scaffold(cwd)
   writeFileSync(
     join(cwd, 'src/main.ts'),
     `import { CheckedException, Option as O } from 'static-oop-for-aot'

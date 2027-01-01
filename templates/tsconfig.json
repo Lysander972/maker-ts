@@ -1,0 +1,19 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "rootDirs": ["./game/config", "../src/compiler"],
+    "jsx": "preserve"
+  },
+  "exclude": [],
+  "include": [
+    "game/src/**/*.ts",
+    "game/config/*.ts",
+    "game/.maker/**/*.ts",
+    "game/.maker/**/*.tsx",
+    "game/test/**/*.ts",
+    "game/eslint.config.ts",
+    "../src/sdk/index.d.ts"
+  ]
+}

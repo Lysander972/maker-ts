@@ -1,6 +1,6 @@
 import type { MakerLibrary } from './protocol.ts'
 import type { AssetError } from '../../src/compiler/AssetConfig.ts'
-import { Dict, Option } from 'static-oop-for-aot'
+import { Option } from 'static-oop-for-aot'
 import { MakerPackage } from '../package-context.ts'
 import {
   existsSync,
@@ -15,7 +15,7 @@ import { InitCommand } from '../../src/cli/InitCommand.ts'
 import { GitWorkspaceAdapter } from '../../src/infrastructure/GitWorkspaceAdapter.ts'
 import { ProjectScaffolder } from '../../src/workspace/ProjectScaffolder.ts'
 import { MakerConfiguration } from '../../src/compiler/MakerConfiguration.ts'
-import { dirname, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { z } from 'zod'
 class InitializationError extends Error {
   private readonly label: string = 'InitializationError'
@@ -33,9 +33,6 @@ interface ProjectBinding {
   readonly project_id: string
 }
 import type { ProjectMetadata } from './protocol.ts'
-interface DevManifest {
-  readonly devDependencies: readonly string[]
-}
 
 import { CloudWorkspace } from '../cloud.ts'
 import { MakerAdapter, type Request } from './library.ts'
@@ -181,16 +178,13 @@ export class MakerProject {
  * @need implementation: impl-maker-workspace-commands
  */
 export class MakerInitializer {
-  private static readonly manifest: z.ZodType<DevManifest> = z.object({
-    devDependencies: z.record(z.string(), z.string()).default({}).transform(Dict.keys),
-  })
   private readonly bind: MakerLibrary['runInit']
   private readonly inContainer: (root: string) => boolean
   private readonly install: (root: string) => void
   public constructor(
     bind: MakerInitializer['bind'] = MakerAdapter.load().runInit,
     inContainer: (root: string) => boolean = CloudWorkspace.cloudWorkspace,
-    install: (root: string) => void = MakerInitializer.installDependencies,
+    install: (root: string) => void = InitCommand.installDependencies,
   ) {
     this.install = install
     this.bind = bind
@@ -199,41 +193,12 @@ export class MakerInitializer {
 
   /**
    * @need implementation: impl-maker-takeover
-   */
-  private static installDependencies(this: void, root: string): void {
-    const args: string[] = ['install', '--include=dev', '--no-audit', '--no-fund']
-    if (process.platform === 'win32') {
-      const npm: string = resolve(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js')
-      execFileSync(process.execPath, [npm, ...args], {
-        cwd: root,
-        windowsHide: true,
-        stdio: 'inherit',
-      })
-    } else execFileSync('npm', [...args], { cwd: root, windowsHide: true, stdio: 'inherit' })
-  }
-
-  /**
    * @need implementation: impl-cloud-workflow
    * @throws {AssetError}
    */
   private initialize(target: string, fetched: boolean): void {
-    const manifest: string = resolve(target, 'package.json')
-    const before: string = existsSync(manifest) ? readFileSync(manifest, 'utf8') : ''
-    new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run(true)
+    new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter(), this.install).run(true)
     MakerProject.initialize(target, fetched)
-    const after: string = readFileSync(manifest, 'utf8')
-    const dependencies: readonly string[] = MakerInitializer.manifest.parse(
-      JSON.parse(after),
-    ).devDependencies
-    if (
-      before !== after ||
-      !existsSync(resolve(target, 'package-lock.json')) ||
-      dependencies.some(
-        (name: string): boolean =>
-          !existsSync(resolve(target, 'node_modules', name, 'package.json')),
-      )
-    )
-      this.install(target)
   }
   /** @throws {AssetError} */
   private takeover(target: string, selection: readonly string[]): number {

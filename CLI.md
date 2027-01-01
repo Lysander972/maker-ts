@@ -28,11 +28,10 @@ npm run build
 
 **新建游戏**
 
-在空目录里用 npx 一次性运行脚手架，再把 `maker-ts` 安装到该游戏的 `devDependencies`。
+在空目录里用 npx 运行脚手架。init 自动安装当前版本的 maker-ts 和游戏开发依赖，并生成 package-lock.json。
 
 ```sh
 npx --yes maker-ts@latest init
-npm install --save-dev --include=dev maker-ts@latest
 npm run check
 npm test
 npm run build

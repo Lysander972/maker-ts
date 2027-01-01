@@ -1,6 +1,15 @@
 import { CheckedException, Option } from 'static-oop-for-aot'
 import type { Stats } from 'node:fs'
-import { existsSync, linkSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  symlinkSync,
+  linkSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
@@ -21,6 +30,13 @@ class GameTemplateError extends Error {
 class GameTemplates {
   private constructor() {}
   public static run(): void {
+    const cli: string = resolve('test/games/node_modules/maker-ts')
+    mkdirSync(join(cli, 'src'), { recursive: true })
+    const manifest: string = join(cli, 'package.json')
+    if (!existsSync(manifest) || !readFileSync(manifest).equals(readFileSync('package.json')))
+      copyFileSync('package.json', manifest)
+    const sdk: string = join(cli, 'src/sdk')
+    if (!existsSync(sdk)) symlinkSync(resolve('src/sdk'), sdk, 'junction')
     const common: string = resolve('.tmp/game-template')
     const files: ReadonlyMap<string, string> = new ProjectScaffolder().create()
     const shared: Map<string, string> = new Map<string, string>()
@@ -29,6 +45,7 @@ class GameTemplates {
         (file.startsWith('config/') && file !== 'config/AssetOptions.d.ts') ||
         file.startsWith('.project/') ||
         file === 'tsconfig.json' ||
+        file === 'package.json' ||
         // ESLint 配置由各游戏维护，不能共享硬链接。
         file === 'eslint.config.ts' ||
         file.startsWith('src/') ||
@@ -57,7 +74,7 @@ class GameTemplates {
     ProjectScaffolder.migrateSdk(root)
     // 可编辑配置逐游戏保存，不能使用共享硬链接。
     mkdirSync(join(root, 'config'), { recursive: true })
-    for (const file of ['config/assets.ts', 'config/tsconfig.json']) {
+    for (const file of ['package.json', 'config/assets.ts', 'config/tsconfig.json']) {
       const target: string = join(root, file)
       if (existsSync(target)) continue
       const content: Option<string> = Option.fromUndefined(files.get(file))
@@ -84,8 +101,8 @@ class GameTemplates {
       const info: Stats = statSync(source)
       if (existsSync(target)) {
         if (statSync(target).ino === info.ino) continue
-        // Maker 会在云端更新 .gitignore，游戏也可独立维护测试依赖。
-        if (['.gitignore', 'package.json', 'package-lock.json'].includes(file)) continue
+        // Maker 会在云端更新 .gitignore。
+        if (file === '.gitignore' || readFileSync(target).equals(readFileSync(source))) continue
         throw new GameTemplateError('案例共享路径已被占用 ' + target)
       }
       mkdirSync(dirname(target), { recursive: true })

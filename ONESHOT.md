@@ -171,7 +171,7 @@
 
 对应事务：
 
-- 空目录：`npx --yes maker-ts@latest init` 后安装依赖即可写 `src/`
+- 空目录：`npx --yes maker-ts@latest init` 自动安装依赖后即可写 `src/`
 - 原版已绑定本地仓库：同一条 `init` 完成接管
 - 云端已污染工作区：一句 `init` 完成接管
 - 安装说明、README 公开段、模板指南只保留上述入口

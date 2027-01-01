@@ -12,8 +12,13 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { MakerPackage } from '../bin/package-context.ts'
+import { GameConfiguration } from '../src/workspace/GameConfiguration.ts'
+import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
+import { InitCommand } from '../src/cli/InitCommand.ts'
+import { GitWorkspaceAdapter } from '../src/infrastructure/GitWorkspaceAdapter.ts'
 import { archive, manifest } from '../bin/package-npm.ts'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
@@ -27,48 +32,32 @@ export class AuthorWorkspace {
   private static packed = false
   private constructor() {}
   /**
-   * 发布前临时指定当前 CLI 归档，安装后恢复项目清单和公开锁文件。
+   * 发布前使用真实的本地归档，让 npm 解析依赖并记录完整性摘要。
    * @need verification: verification-npm-publish
    */
-  public static install(root: string): void {
+  public static localManifest(): string {
     if (!AuthorWorkspace.packed) {
       execFileSync(process.execPath, ['bin/package-npm.ts', 'pack'], { windowsHide: true })
       AuthorWorkspace.packed = true
     }
-    const path = join(root, 'package-lock.json')
-    const original = readFileSync(path, 'utf8')
-    const lock = JSON.parse(original)
-    const cli = lock.packages['node_modules/maker-ts']
-    assert.equal(cli.version, manifest.version)
-    assert.deepEqual(cli.dependencies, manifest.dependencies)
-    cli.resolved = pathToFileURL(resolve('_build/npm', archive)).href
-    const config = join(root, 'package.json')
-    const previous = readFileSync(config, 'utf8')
-    const project = JSON.parse(previous)
-    project.devDependencies['maker-ts'] = cli.resolved
-    lock.packages[''].devDependencies['maker-ts'] = cli.resolved
-    writeFileSync(config, JSON.stringify(project))
-    writeFileSync(path, JSON.stringify(lock))
+    const project = JSON.parse(MakerPackage.gameManifest())
+    assert.equal(project.devDependencies['maker-ts'], manifest.version)
+    project.devDependencies['maker-ts'] = pathToFileURL(resolve('_build/npm', archive)).href
+    return JSON.stringify(project, null, 2) + '\n'
+  }
+
+  public static scaffold(root: string): void {
+    const previous = process.cwd()
+    process.chdir(root)
     try {
-      execFileSync(
-        process.execPath,
-        [
-          resolve('node_modules/npm/bin/npm-cli.js'),
-          'ci',
-          '--include=dev',
-          '--no-fund',
-          '--no-audit',
-          '--registry=https://registry.npmjs.org',
-        ],
-        { cwd: root, windowsHide: true },
-      )
+      const command = new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter(), () => {})
+      assert.equal(command.run(), 0)
     } finally {
-      writeFileSync(path, original)
-      writeFileSync(config, previous)
+      process.chdir(previous)
     }
   }
   /**
-   * 临时工程共用游戏模板的 npm 开发依赖，检查时从父目录解析游戏插件。
+   * 编译夹具复用工具仓库的 SDK 和开发依赖，独立安装测试使用真实 npm 归档。
    * @need verification: verification-scaffold-complete
    */
   public static create(t: import('node:test').TestContext, prefix: string): string {
@@ -84,19 +73,23 @@ export class AuthorWorkspace {
         rmSync(root, { recursive: true, force: true })
       }
     })
-    const modules = resolve('templates/game/node_modules')
-    if (existsSync(join(modules, '@lilysandros/eslint-plugin-native-methods'))) {
-      symlinkSync(modules, join(root, 'node_modules'), 'junction')
-    } else {
-      for (const file of ['package.json', 'package-lock.json'])
-        cpSync(resolve('templates/game', file), join(root, file))
-      AuthorWorkspace.install(root)
+    const modules = join(root, 'node_modules')
+    const cli = join(modules, 'maker-ts')
+    mkdirSync(join(cli, 'src'), { recursive: true })
+    cpSync('package.json', join(cli, 'package.json'))
+    symlinkSync(resolve('src/sdk'), join(cli, 'src/sdk'), 'junction')
+    const project = JSON.parse(MakerPackage.gameManifest())
+    for (const name of Object.keys(project.devDependencies)) {
+      if (name === 'maker-ts') continue
+      const target = join(modules, name)
+      mkdirSync(dirname(target), { recursive: true })
+      symlinkSync(resolve('node_modules', name), target, 'junction')
     }
     return cwd
   }
 
   public static sdkConfiguration(root: string): void {
-    const config = JSON.parse(readFileSync('templates/game/tsconfig.json', 'utf8'))
+    const config = JSON.parse(GameConfiguration.game)
     config.compilerOptions.types = []
     config.include.push(resolve('src/sdk/index.d.ts').split(sep).join('/'))
     writeFileSync(join(root, 'tsconfig.json'), JSON.stringify(config))
@@ -109,21 +102,21 @@ export class AuthorWorkspace {
   }
   public static assertWorkspace(root: string) {
     const expected = AuthorWorkspace.outputs.get(root)
-    const independent = new Set<string>()
-    for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
-      if (
-        entry.isDirectory() &&
-        AuthorProject.isTemporaryProject(root, join(entry.parentPath, entry.name))
-      )
-        independent.add(join(entry.parentPath, entry.name))
-      if (!entry.name.toLowerCase().endsWith('.lua') || entry.isDirectory()) continue
-      const file = join(entry.parentPath, entry.name)
-      if ([...independent].some((directory) => file.startsWith(directory + sep))) continue
-      const path = relative(root, file)
-      if (path.split(sep)[0] === 'node_modules') continue
-      const source = realpathSync(file)
-      assert.ok(expected && expected.has(source), '独立 Lua 文件 ' + path)
-      assert.equal(readFileSync(file, 'utf8'), expected.get(source), 'Lua 内容与来源不符 ' + path)
+    const directories = [root]
+    for (const directory of directories) {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        const file = join(directory, entry.name)
+        if (directory === root && entry.name === 'node_modules') continue
+        if (entry.isDirectory()) {
+          if (!AuthorProject.isTemporaryProject(root, file)) directories.push(file)
+          continue
+        }
+        if (!entry.name.toLowerCase().endsWith('.lua')) continue
+        const source = realpathSync(file)
+        const path = relative(root, file)
+        assert.ok(expected && expected.has(source), '独立 Lua 文件 ' + path)
+        assert.equal(readFileSync(file, 'utf8'), expected.get(source), 'Lua 内容与来源不符 ' + path)
+      }
     }
   }
   public static assertCompiled(

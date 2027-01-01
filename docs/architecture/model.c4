@@ -27,7 +27,7 @@ model {
         'package.json',
         'pnpm-lock.yaml',
         'bin/',
-        'templates/game/',
+        'templates/',
         'test/'
       ]
     }

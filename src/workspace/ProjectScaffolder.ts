@@ -1,3 +1,4 @@
+import { GameConfiguration } from './GameConfiguration.ts'
 import { resolve } from 'node:path'
 import { existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import ts from 'typescript'
@@ -209,7 +210,10 @@ export class ProjectScaffolder {
    * @need implementation: impl-maker-takeover
    */
   public static migrateSdk(root: string): void {
-    for (const name of ['tsconfig.json', 'tsconfig.node.json']) {
+    for (const [name, required] of new Map<string, readonly string[]>([
+      ['tsconfig.json', GameConfiguration.gameTypes],
+      ['tsconfig.node.json', GameConfiguration.nodeTypes],
+    ])) {
       const file: string = resolve(root, name)
       if (!existsSync(file)) continue
       const config: SdkProject = ProjectScaffolder.sdkFields.parse(
@@ -219,13 +223,13 @@ export class ProjectScaffolder {
       const legacy: string = '.maker/sdk/**/*.ts'
       const includes: Option<readonly string[]> = config.include
       if (
-        types.includes('maker-ts') &&
+        required.every((type: string): boolean => types.includes(type)) &&
         !includes.mapOr(false, (paths: readonly string[]): boolean => paths.includes(legacy))
       )
         continue
       const options: SdkCompilerOptions = {
         ...config.compilerOptions,
-        types: [...new Set([...types, 'maker-ts'])],
+        types: [...new Set([...types, ...required])],
       }
       const { include, ...project }: SdkProject = config
       const next: object = {
@@ -301,10 +305,7 @@ export class ProjectScaffolder {
       '.project/resources.json',
       '.maker/schemas/resources.schema.json',
       'config/assets.ts',
-      'config/tsconfig.json',
-      'package.json',
       'eslint.config.ts',
-      'package-lock.json',
       'src/main.ts',
       'test/main.test.ts',
       'test/project.test.ts',
@@ -361,15 +362,10 @@ export class ProjectScaffolder {
       ].map((file: string): string => '.agents/skills/' + file),
       '.gitattributes',
       '.githooks/pre-commit',
-      'tsconfig.json',
-      '.maker/tsconfig.json',
-      '.githooks/tsconfig.json',
-      'test/tsconfig.json',
       '.maker/vendor/LICENSE',
       '.maker/vendor/THIRD_PARTY_NOTICES.md',
       ...[
         'README.md',
-        'tsconfig.json',
         'maker-resources.d.ts',
         'src/components/Caption.tsx',
         'src/main.ts',
@@ -382,12 +378,17 @@ export class ProjectScaffolder {
   }
   public create(): ReadonlyMap<string, string> {
     const files: Map<string, string> = new Map([
+      ['package.json', MakerPackage.gameManifest()],
       ['.gitignore', readFileSync(MakerPackage.gameIgnore(), 'utf8').replaceAll('\r\n', '\n')],
       ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
-      ['tsconfig.node.json', this.read('templates/game/tsconfig.node.base.json')],
+      ['tsconfig.json', GameConfiguration.game],
+      ['tsconfig.node.json', GameConfiguration.node],
+      ['.maker/examples/store/tsconfig.json', GameConfiguration.store],
       ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
     ])
+    for (const directory of ['config', '.maker', '.githooks', 'test'])
+      files.set(directory + '/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n')
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
     return files
   }
