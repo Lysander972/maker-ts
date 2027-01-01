@@ -113,7 +113,7 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
 /**
  * @need verification: verification-check-diagnostics
  */
-test('工具白名单按声明来源识别重导出成员并拒绝未登记成员', async (t) => {
+test('工具白名单按声明来源识别重导出成员并拒绝未登记成员', async () => {
   const source = [
     "import { Option, Dict, Result } from 'static-oop-for-aot'",
     "const entry=Option.Some('value')",
@@ -123,15 +123,13 @@ test('工具白名单按声明来源识别重导出成员并拒绝未登记成�
     'Object.keys(values)',
     'Dict.fromOptional({one: entry})',
   ].join('\n')
-  const root = CheckProject.create(t, { 'probe.ts': source })
-  writeFileSync(join(root, 'package.json'), JSON.stringify({ type: 'module' }))
-  const config = readFileSync('eslint.config.ts', 'utf8').replace(
-    './src/inspection/rules/CodebaseConfiguration.ts',
-    pathToFileURL(resolve('src/inspection/rules/CodebaseConfiguration.ts')).href,
-  )
-  writeFileSync(join(root, 'eslint.config.ts'), config)
-  const eslint = new ESLint({ cwd: root })
-  const reports = await eslint.lintFiles(['src/probe.ts'])
+  // lintText 的输入与磁盘源码不同，CI 单次运行模式会复用磁盘上的 TypeScript Program。
+  const eslint = new ESLint({
+    overrideConfig: {
+      languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } },
+    },
+  })
+  const reports = await eslint.lintText(source, { filePath: 'src/compiler/ReceiverFlow.ts' })
   assert.deepEqual(
     reports
       .flatMap((report) => report.messages)
