@@ -6,13 +6,10 @@
  * @need implementation: impl-maker-workspace-commands
  * @need implementation: impl-cli-error-stack
  */
-import { MakerAdapter } from '../infrastructure/maker/library.ts'
-import { CloudWorkspace } from '../application/cloud.ts'
 import type { CompilerError } from '../compiler/BuildOutput.ts'
-import { CheckedException, Option } from 'static-oop-for-aot'
+import type { Option } from 'static-oop-for-aot'
 import project from '../../package.json' with { type: 'json' }
 import { existsSync } from 'node:fs'
-import { MakerOutput } from '../application/maker/output.ts'
 
 interface Command {
   usage: string
@@ -25,7 +22,9 @@ interface Command {
 export class Main {
   private constructor() {}
 
-  private static commands(): Map<string, Command> {
+  private static async commands(): Promise<Map<string, Command>> {
+    const { CloudWorkspace }: typeof import('../application/cloud.ts') =
+      await import('../application/cloud.ts')
     const cloud: boolean = CloudWorkspace.cloudWorkspace(process.cwd())
     const common: string =
       '[--scenario 名称] [--expect 标记] [--width 宽] [--height 高] [--frames 帧数] [--json]'
@@ -107,12 +106,13 @@ export class Main {
   }
 
   public static async run(argv: readonly string[]): Promise<number> {
-    const name: string = Option.fromUndefined(argv[0]).getOr('')
+    const [name = '']: readonly string[] = argv
     if (name === '--version' && argv.length === 1) {
       console.log(project.version)
       return 0
     }
-    const commands: Map<string, Command> = Main.commands()
+    const { Option }: typeof import('static-oop-for-aot') = await import('static-oop-for-aot')
+    const commands: Map<string, Command> = await Main.commands()
     const args: readonly string[] = argv.slice(1)
     const topic: string = Main.topic(name, args)
     if (topic.length === 0) return Main.help(commands)
@@ -141,7 +141,10 @@ export class Main {
   }
 
   private static topic(name: string, args: readonly string[]): string {
-    if (name === 'help') return Option.fromUndefined(args[0]).getOr('')
+    if (name === 'help') {
+      const [topic = '']: readonly string[] = args
+      return topic
+    }
     return name === '-h' || name === '--help' ? '' : name
   }
 
@@ -150,6 +153,8 @@ export class Main {
       await import('../cli/maker/maker.ts')
     const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
       await import('./ProjectCommand.ts')
+    const { MakerAdapter }: typeof import('../infrastructure/maker/library.ts') =
+      await import('../infrastructure/maker/library.ts')
     const { MakerWorkflow }: typeof import('../application/maker/MakerWorkflow.ts') =
       await import('../application/maker/MakerWorkflow.ts')
     return new MakerCommand(new MakerWorkflow(ProjectCommand, MakerAdapter.load)).run(args)
@@ -175,7 +180,7 @@ export class Main {
     const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
       await import('./ProjectCommand.ts')
     if (args.length > 0) {
-      if (args.length !== 1 || Option.fromUndefined(args[0]).getOr('') !== '--reinit') {
+      if (args.length !== 1 || !args.includes('--reinit')) {
         console.error('用法 maker-ts build [--reinit]')
         return 2
       }
@@ -204,6 +209,8 @@ export class Main {
   private static async preview(name: string, args: readonly string[]): Promise<number> {
     const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
       await import('./ProjectCommand.ts')
+    const { MakerAdapter }: typeof import('../infrastructure/maker/library.ts') =
+      await import('../infrastructure/maker/library.ts')
     const { PreviewCommand }: typeof import('../cli/PreviewCommand.ts') =
       await import('../cli/PreviewCommand.ts')
     const { WebEngine }: typeof import('../infrastructure/WebEngine.ts') =
@@ -215,9 +222,15 @@ export class Main {
     ).run(name, args)
   }
   /** @external-input-exempt Node 进程入口接收原始异常。 */
-  private static failure(error: unknown, code: number, argv: readonly string[]): number {
+  private static async failure(
+    error: unknown,
+    code: number,
+    argv: readonly string[],
+  ): Promise<number> {
+    const { MakerOutput }: typeof import('../application/maker/output.ts') =
+      await import('../application/maker/output.ts')
     const message: string = MakerOutput.errorText(error)
-    const command: string = Option.fromUndefined(argv[0]).getOr('')
+    const [command = '']: readonly string[] = argv
     if (
       (command === 'preview' || command === 'verify' || command === 'check') &&
       argv.includes('--json')
@@ -228,35 +241,26 @@ export class Main {
   }
   public static async start(...checks: readonly (() => void)[]): Promise<void> {
     const argv: string[] = process.argv.slice(2)
-    if (
-      Option.fromUndefined(process.versions.bun).isNone() &&
-      argv.length > 0 &&
-      Option.fromUndefined(argv[0]).getOr('') !== '--version'
-    ) {
-      /**
-       * @need implementation: impl-tool-cache
-       */
-      const { MakerEnvironment }: typeof import('#maker-environment') =
-        await import('#maker-environment')
-      MakerEnvironment.configureCache()
-      ;(await import('tsx/esm/api')).register()
-    }
+    const [name = '']: readonly string[] = argv
+    if (name !== 'init') for (const check of checks) check()
     try {
-      if (Option.fromUndefined(argv[0]).getOr('') !== 'init') for (const check of checks) check()
-      await Main.execute(argv)
-    } catch (error: unknown) {
-      process.exitCode = Main.failure(error, 1, argv)
-    }
-  }
-  private static async execute(argv: readonly string[]): Promise<void> {
-    try {
+      const { Option }: typeof import('static-oop-for-aot') = await import('static-oop-for-aot')
+      if (
+        Option.fromUndefined(process.versions.bun).isNone() &&
+        argv.length > 0 &&
+        name !== '--version'
+      ) {
+        /**
+         * @need implementation: impl-tool-cache
+         */
+        const { MakerEnvironment }: typeof import('#maker-environment') =
+          await import('#maker-environment')
+        MakerEnvironment.configureCache()
+        ;(await import('tsx/esm/api')).register()
+      }
       process.exitCode = await Main.run(argv)
     } catch (error: unknown) {
-      if (error instanceof CheckedException) {
-        process.exitCode = Main.failure(error, 1, argv)
-      } else {
-        throw error
-      }
+      process.exitCode = await Main.failure(error, 1, argv)
     }
   }
 }

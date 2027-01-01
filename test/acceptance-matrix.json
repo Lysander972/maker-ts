@@ -42,7 +42,12 @@
     {
       "file": "test/architecture.test.ts",
       "job": "check",
-      "needs": ["verification-cli-error-stack", "verification-maker-c4-architecture"],
+      "needs": [
+        "verification-cli-error-stack",
+        "verification-maker-c4-architecture",
+        "verification-game-install",
+        "verification-maker-workspace-commands"
+      ],
       "behavior": "C4 模块依赖与错误调用栈"
     },
     {

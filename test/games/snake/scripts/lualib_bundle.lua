@@ -1,12 +1,7 @@
----@type table<table, integer|nil>
-local ____ranges = setmetatable({}, {__mode = "k"})
----@param first? integer
----@param last? integer
-local function __TS__Class(first, last)
+local function __TS__Class(_self --[[self -> _self]])
     local c = {prototype = {}}
     c.prototype.__index = c.prototype
     c.prototype.constructor = c
-    if first and last then ____ranges[c] = (last << 32) | first end
     return c
 end
 
@@ -101,8 +96,12 @@ local function __TS__ArrayUnshift(self, ...)
     if numItemsToInsert == 0 then
         return #self
     end
-    table.move(self, 1, #self, numItemsToInsert + 1)
-    table.move(items, 1, numItemsToInsert, 1, self)
+    for i = #self, 1, -1 do
+        self[i + numItemsToInsert] = self[i]
+    end
+    for i = 1, numItemsToInsert do
+        self[i] = items[i]
+    end
     return #self
 end
 
@@ -414,25 +413,20 @@ do
     end
 end
 
----@param first? integer
----@param last? integer
-local function __TS__InstanceOf(obj, classTbl, first, last)
+local function __TS__InstanceOf(obj, classTbl)
     if type(classTbl) ~= "table" then
         error("Right-hand side of 'instanceof' is not an object", 0)
     end
+    if classTbl[Symbol.hasInstance] ~= nil then
+        return not not classTbl[Symbol.hasInstance](classTbl, obj)
+    end
     if type(obj) == "table" then
         local luaClass = obj.constructor
-        if luaClass == classTbl then return true end
-        local value = ____ranges[luaClass]
-        local target = first or ____ranges[classTbl]
-        if value and target then
-            local id = value & 0xffffffff
-            if first and last then return ((id - first) | (last - id)) >= 0 end
-            return ((id - (target & 0xffffffff)) | ((target >> 32) - id)) >= 0
-        end
         while luaClass ~= nil do
+            if luaClass == classTbl then
+                return true
+            end
             luaClass = luaClass.____super
-            if luaClass == classTbl then return true end
         end
     end
     return false
@@ -459,7 +453,7 @@ local function __TS__SparseArrayPush(sparseArray, ...)
 end
 
 local function __TS__SparseArraySpread(sparseArray)
-    local _unpack = table.unpack
+    local _unpack = unpack or table.unpack
     return _unpack(sparseArray, 1, sparseArray.sparseLength)
 end
 
@@ -537,7 +531,16 @@ do
                 break
             end
         end
-        return debug.traceback(nil, level)
+        if __TS__StringIncludes(_VERSION, "Lua 5.0") then
+            return debug.traceback(("[Level " .. tostring(level)) .. "]")
+        elseif _VERSION == "Lua 5.1" then
+            return string.sub(
+                debug.traceback("", level),
+                2
+            )
+        else
+            return debug.traceback(nil, level)
+        end
     end
     local function wrapErrorToString(_self3 --[[self -> _self3]], getDescription)
         return function(self2 --[[self -> self2]])

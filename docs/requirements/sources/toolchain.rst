@@ -197,7 +197,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-game-install
 
-   npm-cli 在加载平台实现前核对安装。CodebaseConfiguration 统一插件注册。LuaProject 解析游戏运行依赖。数独的 Board.enter 处理数字键和擦除操作。
+   npm-cli 只装配自带的安装检查和平台入口。Main 读取一次参数，除用于修复安装的 init 外，先核对安装，再加载平台业务依赖。CodebaseConfiguration 统一插件注册。LuaProject 解析游戏运行依赖。数独的 Board.enter 处理数字键和擦除操作。
 
 .. verification:: 核对错位安装与规则涉及的游戏代码
    :id: verification-game-install
@@ -352,6 +352,15 @@ maker-ts 工具链需求基线
    :implements: feat-maker-toolchain-1
 
    Agent 应能遵循一个可重复的周期，从确认行为和发现项目 API 开始，依次完成编辑、静态检查、产物生成、Maker 运行时验证、修正和可复现交付。
+
+   CI 故障要从根因修复并防止同类问题复发。禁止靠一次性补丁、反复推送或重跑维持通过。已要求推送的修复须走正常 CI 并确认结果。
+
+.. interpretation:: 按失败原因修复并验证交付
+   :id: interpretation-ci-repair
+   :status: active
+   :implements: req-agent-change-cycle-1
+
+   根据失败步骤和日志区分工具缺陷、产物漂移和外部依赖故障。同一原因影响多条路径时，在负责该行为的模块修复并验证受影响路径。保留检查范围和失败语义，按目标提交核对远端结果。
 
 .. source:: Maker UI 与 SDK 契约
    :id: req-maker-ui-sdk-contracts-1
@@ -635,7 +644,7 @@ maker-ts 工具链需求基线
 
    各案例使用独立 tsconfig.json 和模板的 JSX 保留模式。游戏仓库内交付 SDK、UI 和资产声明及独立编译配置，资源与页面类型由 StaticResources 单独生成。脚手架公共文件只装配一份，逐文件硬链接到各游戏根目录。Git 检出后保留内容相同的普通文件，内容冲突时报错。测试目录共用仓库内的 maker-ts 包清单和 SDK，独立安装的游戏优先解析自身依赖。复用各自绑定的项目和 Git 历史。依赖清单按游戏独立创建，锁文件由各工程的 npm 生成，两者不参与共享硬链接。保留已有依赖清单、锁文件和云端合并后的 .gitignore。验收在原目录检查类型及声明来源，再对照标准工程执行构建。
 
-   仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。测试从这些文件创建干净的 TS 游戏工作区，执行检查和构建。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
+   仓库保存各工程的源码、资源、构建配置、测试输入与预期结果。在各游戏原目录用仓库当前编译器执行检查和构建，逐文件核对已保存的 Lua 与本次编译结果。对照 Maker SDK 和运行时约定，检查生成脚本中的 API 符号、方法接收者、参数顺序和返回值使用方式。运行同一批产物，记录输入、业务断言及对应的运行报告，分别判定编译结果与游戏行为。
 
    每个案例提供棋盘、操作、状态反馈、结束判定和重新开始。数字合并和数独按操作推进，贪吃蛇与原创落块游戏使用 Maker 帧更新。玩法输入走棋盘指针与键盘，重开和暂停等元操作可以保留按钮。验证以下场景。
 
@@ -759,7 +768,7 @@ maker-ts 工具链需求基线
 .. implementation:: 生成工程运行工作流 CLI
    :id: impl-cli-runtime-workflows
    :status: active
-   :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow, dsn-cli-runtime-platform-selection
+   :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow, dsn-cli-runtime-platform-selection, dsn-maker-agent-change-cycle-1
 
    工作区 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。工具仓库的 check.yml 使用 actions/cache 的 restore 和 save 步骤复用 Maker 的 web-runtime 安装目录。
 
@@ -767,6 +776,8 @@ maker-ts 工具链需求基线
    :id: verification-cli-runtime-workflows
    :status: active
    :implements: impl-cli-runtime-workflows
+
+   test/architecture.test.ts 验证安装检查先于依赖加载，以及首次绑定失败时保留原错误且不写入绑定。test/games.test.ts 在四个游戏目录内核对当前编译器生成的 Lua。
 
    test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，check 与 npm 两个 GitHub Actions 工作流覆盖已映射的 CI 套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
 
@@ -870,9 +881,11 @@ maker-ts 工具链需求基线
 .. design:: Agent 工作流与诊断
    :id: dsn-maker-agent-change-cycle-1
    :status: approved
-   :implements: req-agent-change-cycle-1, req-cli-check-diagnostics-1, req-cli-verify-1
+   :implements: req-agent-change-cycle-1, interpretation-ci-repair, req-cli-check-diagnostics-1, req-cli-verify-1
 
    任务流程如下：确认行为和证据条件，发现 API 与示例，编辑源码，检查类型和架构，确定性地生成产物，在 Maker Runtime 中执行断言并渲染，根据诊断信息或截图修正源码，最后检查暂存的改动并提交。
+
+   在现有工程通过对应入口验证已知失败。编译器输出改变时，用当前编译器重建受控案例并逐文件比较。启动依赖和首次绑定的回归在发起外部操作前验证。修复汇总后按正常提交、推送和检查流程验收。
 
    诊断信息应标明相对于项目的文件、行、列、规则、出错字段、预期类型和修复方法。使用相同输入调用服务和 CLI 时，应返回相同的结构化诊断。`verify` 结果应将截图和运行时失败关联到源码及生成产物的修订版本。
 
@@ -1383,7 +1396,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-sdk-init-source-maker
 
-   init 可零参数创建工程或按参数绑定，sync-sdk 为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化引用 maker-ts 发行包的 SDK 声明并建立产物目录。
+   init 可零参数创建工程或按参数绑定，首次绑定和创建项目均可从空目录发起，sync-sdk 为零参数命令，在当前目录使用固定布局。内部命令直接生成 TypeScript 源码中的 JSON 形状字面量，按条目归属生成声明。初始化引用 maker-ts 发行包的 SDK 声明并建立产物目录。
 
 .. design:: SDK 快照、声明序列化与项目文件清单
    :id: dsn-sdk-init-maker
@@ -1733,7 +1746,7 @@ Maker 声明与自包含初始化
 
    `docs/architecture/` 下的 LikeC4 模型是源码模块归属与允许跨层依赖的基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施等容器。`check:architecture` 与 `maker-ts architecture` 委托 `@lilysandros/requirements-trace`，核对 src/ 下每个 TypeScript 文件恰好归属一个容器，并要求模型依赖边与 dependency-cruiser 报告的真实导入边一致。独立游戏按各自工作区检查。
 
-   package.json 的 bin 字段指向 src/bootstrap/main.ts。Main 按名称登记帮助和执行方法，一次查找确定操作。内部调用直接使用构建、检查等方法。npm 平台加载器和 Bun 构建复用该入口。全部工具源码纳入 src，由 C4 描述职责。
+   package.json 的 bin 字段指向 src/bootstrap/main.ts。Main 按名称登记帮助和执行方法，一次查找确定操作。内部调用直接使用构建、检查等方法。npm 平台加载器和 Bun 构建复用该入口。入口静态依赖只含 Node 内置模块、包清单和编译后消除的类型，安装检查通过后才加载命令所需的模块。全部工具源码纳入 src，由 C4 描述职责。
 
    启动层构造命令并注入实现。CLI 负责解析、帮助和输出。应用层复用 MakerLibrary、GitWorkspace 和构建服务，编排初始化、构建、提交流程与验收。基础设施层实现 Maker 加载、代理、Git、npm 和引擎进程。工作台按项目目录直接检查。图形和内存验收共用脚本入口选择和报告判定。C4 约束跨容器导入，TypeScript 和 dependency-cruiser 检查容器内部的进程调用与反向依赖，包含动态引用。
 

@@ -1,6 +1,8 @@
 import { Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
-import { globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
 import { relative } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
@@ -350,3 +352,61 @@ function dropsStack(block: ts.Block, name: string): boolean {
     text.includes('cause: ' + name)
   )
 }
+
+/**
+ * @need verification: verification-game-install
+ */
+test('安装检查先于命令模块和 TypeScript 加载器', () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '--eval',
+      `import { registerHooks } from 'node:module'
+       registerHooks({
+         resolve(specifier, context, next) {
+           if (specifier === 'static-oop-for-aot' || specifier === 'tsx/esm/api')
+             throw new Error('提前加载 ' + specifier)
+           return next(specifier, context)
+         }
+       })
+       const { Main } = await import('./src/bootstrap/main.ts')
+       await Main.start(() => { throw new Error('安装检查已执行') })`,
+      'maker-ts',
+      'check',
+    ],
+    { windowsHide: true, encoding: 'utf8' },
+  )
+  assert.equal(result.status, 1, result.stderr)
+  assert.ok(result.stderr.includes('Error: 安装检查已执行'), result.stderr)
+})
+
+/**
+ * @need verification: verification-maker-workspace-commands
+ */
+test('首次绑定走同一初始化入口，远端失败时不写绑定', async () => {
+  const previous = process.cwd()
+  const binding = new Error('绑定请求失败')
+  const init = ProjectCommand.initializer(
+    () => ({
+      ...MakerAdapter.load(),
+      async runInit() {
+        throw binding
+      },
+    }),
+    () => assert.fail('绑定失败后安装了依赖'),
+    () => false,
+  )
+  process.chdir('test')
+  try {
+    assert.equal(existsSync('.maker'), false)
+    assert.equal(existsSync('maker.json'), false)
+    assert.equal(existsSync('.maker-mcp/config.json'), false)
+    assert.equal(await init.run(['extra']), 2)
+    await assert.rejects(init.run(['--app-id', 'example']), (error) => error === binding)
+    await assert.rejects(init.run(['--create', '--name', 'Example']), (error) => error === binding)
+    assert.equal(existsSync('maker.json'), false)
+  } finally {
+    process.chdir(previous)
+  }
+})
