@@ -137,7 +137,7 @@ export class MakerPublicApi {
         // eslint-disable-next-line maker-test-regex/usage -- 限定显式类名和方法，实例变量无法静态推断。
         for (const hit of line.matchAll(/\b([A-Z]\w*)[.:](\w+)\s*\(/g)) {
           counts.examples++
-          const [_, name, method] = hit
+          const [, name, method] = hit
           if (!classes.has(name!)) continue
           counts.methods++
           const member = name + '.' + method

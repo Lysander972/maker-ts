@@ -1,73 +1,119 @@
+import { Option } from 'static-oop-for-aot'
 import { existsSync, readFileSync } from 'node:fs'
-import { SourceMap } from 'node:module'
+import { z } from 'zod'
+import { SourceMap, type SourceMapPayload } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
 import type { SourceMapReceiver } from '../../src/cli/BuildCommand.ts'
 
 interface StackInput {
-  files?: ReadonlyMap<string, Uint8Array>
-  sourceMaps?: ReadonlyMap<string, string>
-  load?: () => ReadonlyMap<string, string>
+  files: ReadonlyMap<string, Uint8Array>
+  sourceMaps: ReadonlyMap<string, string>
+  load(this: void): ReadonlyMap<string, string>
+}
+interface MappedScript {
+  readonly map: SourceMap
+  readonly lines: readonly string[]
+}
+interface Frame {
+  generatedLine: number
+  originalSource: string
+  originalLine: number
+  originalColumn: number
 }
 
 /**
  * @need implementation: impl-maker-workspace-commands
  */
 export class RuntimeStack implements SourceMapReceiver {
-  private sourceMaps?: ReadonlyMap<string, string>
-  private readonly maps = new Map<string, { map: SourceMap; lines: string[] }>()
+  private static readonly schema: z.ZodType<SourceMapPayload> = z.looseObject({
+    version: z.number(),
+    file: z.string(),
+    sources: z.array(z.string()),
+    names: z.array(z.string()),
+    mappings: z.string(),
+    sourceRoot: z.string(),
+    sourcesContent: z.array(z.string()).default([]),
+  })
+  private sourceMaps: Option<ReadonlyMap<string, string>>
+  private static readonly frame: z.ZodType<Frame> = z.object({
+    generatedLine: z.number(),
+    originalSource: z.string(),
+    originalLine: z.number(),
+    originalColumn: z.number(),
+  })
+  private readonly maps: Map<string, MappedScript> = new Map()
   private readonly target: string
-  private readonly input: StackInput
-  public constructor(target: string, input: StackInput = {}) {
+  private readonly input: Partial<StackInput>
+  public constructor(target: string, input: Partial<StackInput> = {}) {
     this.target = target
     this.input = input
-    if (input.sourceMaps) this.sourceMaps = input.sourceMaps
+    this.sourceMaps = Option.fromUndefined(input.sourceMaps)
   }
 
-  public receive(maps: ReadonlyMap<string, string>) {
-    this.sourceMaps = maps
+  public receive(maps: ReadonlyMap<string, string>): void {
+    this.sourceMaps = Option.Some(maps)
   }
 
-  private read(file: string) {
-    if (!this.input.files) return readFileSync(join(this.target, file), 'utf8')
-    return new TextDecoder().decode(this.input.files.get(file))
+  private read(file: string): string {
+    const files: Option<ReadonlyMap<string, Uint8Array>> = Option.fromUndefined(this.input.files)
+    if (files.isNone()) return readFileSync(join(this.target, file), 'utf8')
+    return Option.fromUndefined(files.get().get(file)).mapOr('', (data: Uint8Array): string =>
+      new TextDecoder().decode(data),
+    )
+  }
+  private script(file: string, payload: string): MappedScript {
+    const cached: Option<MappedScript> = Option.fromUndefined(this.maps.get(file))
+    if (cached.isSome()) return cached.get()
+    const source: MappedScript = {
+      map: new SourceMap(RuntimeStack.schema.parse(JSON.parse(payload))),
+      lines: this.read(file).split('\n'),
+    }
+    this.maps.set(file, source)
+    return source
   }
   /** @format-exempt Runtime 单行栈使用 [string "模块"]:行 或 文件.lua:行:列。 */
   public map(text: string): string {
     return text.replace(
       /(?:\[string "([^"]+)"\]|@?([^\s"[\]]+\.lua)):(\d+)(?::(\d+))?/g,
-      (raw: string, chunk: string, path: string, line: string, column?: string) => {
-        const name = (chunk === undefined ? path : chunk).replaceAll('\\', '/')
-        const marker = name.lastIndexOf('/scripts/')
-        const script =
+      (raw: string, ...groups: readonly string[]): string => {
+        const name: string = Option.fromUndefined(groups[0])
+          .getOr(Option.fromUndefined(groups[1]).getOr(''))
+          .replaceAll('\\', '/')
+        const marker: number = name.lastIndexOf('/scripts/')
+        const script: string =
           marker >= 0 ? name.slice(marker + 9) : name.startsWith('scripts/') ? name.slice(8) : name
-        const file = 'scripts/' + (script.endsWith('.lua') ? script : script + '.lua')
-        if (!this.sourceMaps) {
+        const file: string = 'scripts/' + (script.endsWith('.lua') ? script : script + '.lua')
+        if (this.sourceMaps.isNone()) {
+          const load: Option<() => ReadonlyMap<string, string>> = Option.fromUndefined(
+            this.input.load,
+          )
           if (
-            !this.input.load ||
+            load.isNone() ||
             script.split('/').includes('..') ||
             !existsSync(join(this.target, file))
           )
             return raw
-          this.sourceMaps = this.input.load()
+          this.sourceMaps = Option.Some(load.get()())
         }
-        const payload = this.sourceMaps.get(file)
-        if (!payload) return raw
-        let source = this.maps.get(file)
-        if (!source) {
-          source = {
-            map: new SourceMap(JSON.parse(payload)),
-            lines: this.read(file).split('\n'),
-          }
-          this.maps.set(file, source)
-        }
-        const row = Number(line) - 1
-        const lua = source.lines[row]
-        if (lua === undefined) return raw
-        const offset =
-          column === undefined ? lua.length - lua.trimStart().length : Number(column) - 1
-        const location = source.map.findEntry(row, offset)
-        if (!('originalSource' in location) || location.generatedLine !== row) return raw
-        const ts = relative(
+        const payload: Option<string> = this.sourceMaps.flatMap(
+          (maps: ReadonlyMap<string, string>): Option<string> =>
+            Option.fromUndefined(maps.get(file)),
+        )
+        if (payload.isNone() || payload.get().length === 0) return raw
+        const source: MappedScript = this.script(file, payload.get())
+        const row: number = Number(Option.fromUndefined(groups[2]).getOr('')) - 1
+        const lua: Option<string> = Option.fromUndefined(source.lines[row])
+        if (lua.isNone()) return raw
+        const offset: number = Option.fromUndefined(groups[3]).mapOr(
+          lua.get().length - lua.get().trimStart().length,
+          (column: string): number => Number(column) - 1,
+        )
+        const result: z.ZodSafeParseResult<Frame> = RuntimeStack.frame.safeParse(
+          source.map.findEntry(row, offset),
+        )
+        if (!result.success || result.data.generatedLine !== row) return raw
+        const location: Frame = result.data
+        const ts: string = relative(
           this.target,
           resolve(this.target, dirname(file), location.originalSource),
         ).replaceAll('\\', '/')

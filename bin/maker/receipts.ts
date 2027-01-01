@@ -4,7 +4,7 @@ import type { Values } from './options.ts'
 import { z } from 'zod'
 import { Dict, Option } from 'static-oop-for-aot'
 
-class ReceiptFields {
+export class ReceiptFields {
   private readonly values: ReadonlyMap<string, z.util.JSONType>
 
   public constructor(values: ReadonlyMap<string, z.util.JSONType>) {
@@ -27,7 +27,7 @@ class ReceiptFields {
     return value.mapOr('', MakerReceipt.text)
   }
 
-  public matches(name: string, expected: string | number | boolean): boolean {
+  public matches(name: string, expected: NonNullable<z.util.JSONType>): boolean {
     const value: Option<NonNullable<z.util.JSONType>> = Option.fromNullable(this.values.get(name))
     return value.mapOr(
       false,
@@ -40,21 +40,15 @@ class ReceiptFields {
   }
 
   public object(name: string): ReceiptFields {
-    return MakerReceipt.record(
-      this.json(name).mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-    )
+    return MakerReceipt.record(this.json(name).toNull())
   }
 
   public objects(name: string): ReceiptFields[] {
-    return MakerReceipt.rows(
-      this.json(name).mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-    )
+    return MakerReceipt.rows(this.json(name).toNull())
   }
 
   public texts(name: string): string[] {
-    return MakerReceipt.rowsOfText(
-      this.json(name).mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-    )
+    return MakerReceipt.rowsOfText(this.json(name).toNull())
   }
 
   public fields(): ReadonlyMap<string, z.util.JSONType> {
@@ -62,34 +56,32 @@ class ReceiptFields {
   }
 }
 
-const receiptFields: z.ZodType<ReadonlyMap<string, z.util.JSONType>> = z
-  .record(z.string(), z.json())
-  .transform(Dict.entries)
-  .transform(
-    (
-      entries: readonly (readonly [string, z.util.JSONType])[],
-    ): ReadonlyMap<string, z.util.JSONType> => new Map(entries),
-  )
-const receiptRows: z.ZodType<z.util.JSONType[]> = z.array(z.json())
-
 /**
  * 只在响应边界解开 MCP 文本。下游按命令读取有用字段，保留原始对象供工作台使用。
  * @need implementation: impl-maker-workspace-commands
  */
-export type Render = (
-  value: ReceiptFields,
-  input: ReceiptFields,
-  advise: (result: ReceiptFields) => void,
-) => string
-interface ReceiptResult {
+export interface Render {
+  (value: ReceiptFields, input: ReceiptFields, advise: (result: ReceiptFields) => void): string
+}
+export interface ReceiptResult {
   readonly ok: boolean
   readonly summary: string
 }
 
 export class MakerReceipt {
+  private static readonly receiptFields: z.ZodType<ReadonlyMap<string, z.util.JSONType>> = z
+    .record(z.string(), z.json())
+    .transform(Dict.entries)
+    .transform(
+      (
+        entries: readonly (readonly [string, z.util.JSONType])[],
+      ): ReadonlyMap<string, z.util.JSONType> => new Map(entries),
+    )
+  private static readonly receiptRows: z.ZodType<z.util.JSONType[]> = z.array(z.json())
+
   private constructor() {}
 
-  public static qrMessage(message: string): string {
+  public static qrMessage(this: void, message: string): string {
     if (message.includes('Maker QR orientation is not configured'))
       return '请用户选择竖屏 portrait 或横屏 landscape，再用 npm run maker -- qrcode --orientation <方向> 重试。'
     if (message.includes('Maker QR project publishing configuration is not ready'))
@@ -106,14 +98,18 @@ export class MakerReceipt {
         return (
           row.slice(0, image) +
           '测试二维码  ' +
-          row.slice(start + 2, end).split(' ')[0] +
+          row
+            .slice(start + 2, end)
+            .split(' ')
+            .slice(0, 1)
+            .join('') +
           row.slice(end + 1)
         )
       })
       .join('\n')
   }
 
-  private static plainMessage(message: string): string {
+  private static plainMessage(this: void, message: string): string {
     if (message.startsWith('Maker project structure')) {
       const issues: readonly string[] = message
         .split('\n')
@@ -122,14 +118,16 @@ export class MakerReceipt {
             s.includes('[error]') || s.includes('[warning]') || s.startsWith('- next_action:'),
         )
       if (issues.length > 0)
-        return issues.map((s) => s.trim().replace('- next_action: ', '')).join('\n')
+        return issues.map((s: string): string => s.trim().replace('- next_action: ', '')).join('\n')
     }
     if (message.startsWith('Maker project initialization')) {
       if (message.includes('missing_taptap_identity'))
         return '缺少 TapTap 应用身份。先运行一次 npm run maker -- qrcode，再运行 npm run maker -- ads。'
-      const error = message.split('\n').find((s) => s.startsWith('- error: '))
+      const error: Option<string> = Option.fromUndefined(
+        message.split('\n').find((s: string): boolean => s.startsWith('- error: ')),
+      )
       return MakerReceipt.lines(
-        error === undefined ? '' : error.slice(9),
+        error.mapOr('', (v: string): string => v.slice(9)),
         '检查 .project/project.json 后重新运行 npm run build，再查询广告状态。',
       )
     }
@@ -140,24 +138,29 @@ export class MakerReceipt {
     return message.replaceAll('confirmed_screen_orientation', '--orientation')
   }
 
-  public static record(value: unknown): ReceiptFields {
+  /** @external-input-exempt 官方 Maker MCP 回执在这里解码。 */
+  public static record(this: void, value: unknown): ReceiptFields {
     const parsed: z.ZodSafeParseResult<ReadonlyMap<string, z.util.JSONType>> =
-      receiptFields.safeParse(typeof value === 'string' ? MakerOutput.decode(value) : value)
+      MakerReceipt.receiptFields.safeParse(
+        typeof value === 'string' ? MakerOutput.decode(value) : value,
+      )
     return new ReceiptFields(parsed.success ? parsed.data : new Map())
   }
 
-  public static rows(value: unknown): ReceiptFields[] {
-    const parsed: z.ZodSafeParseResult<z.util.JSONType[]> = receiptRows.safeParse(value)
+  /** @external-input-exempt 官方 Maker MCP 回执在这里解码。 */
+  public static rows(this: void, value: unknown): ReceiptFields[] {
+    const parsed: z.ZodSafeParseResult<z.util.JSONType[]> =
+      MakerReceipt.receiptRows.safeParse(value)
     return parsed.success ? parsed.data.map(MakerReceipt.record) : []
   }
 
-  public static text(value: z.util.JSONType | undefined): string {
+  public static text(this: void, value: z.util.JSONType): string {
     if (typeof value === 'string')
       return value.startsWith('data:') ? '' : MakerOutput.makerText(value)
     return typeof value === 'number' ? String(value) : ''
   }
 
-  private static firstText(...values: readonly (z.util.JSONType | undefined)[]): string {
+  private static firstText(...values: readonly z.util.JSONType[]): string {
     for (const value of values) {
       const rendered: string = MakerReceipt.text(value)
       if (rendered.length > 0) return rendered
@@ -165,7 +168,7 @@ export class MakerReceipt {
     return ''
   }
 
-  private static line(label: string, value: z.util.JSONType | undefined): string {
+  private static line(label: string, value: z.util.JSONType): string {
     const v: string = MakerReceipt.text(value)
     return v.length > 0 ? label + '  ' + v : ''
   }
@@ -174,11 +177,11 @@ export class MakerReceipt {
     return [...new Set(parts.filter((part: string): boolean => part.length > 0))].join('\n')
   }
 
-  public static rowsOfText(value: z.util.JSONType | undefined): string[] {
+  public static rowsOfText(value: z.util.JSONType): string[] {
     return Array.isArray(value) ? value.map(MakerReceipt.text) : []
   }
 
-  private static paths(value: z.util.JSONType | undefined): string {
+  private static paths(value: z.util.JSONType): string {
     return Array.isArray(value)
       ? MakerReceipt.lines(
           ...value.map((v: z.util.JSONType): string => {
@@ -247,7 +250,7 @@ export class MakerReceipt {
     )
   }
 
-  public static image(v: ReceiptFields): string {
+  public static image(this: void, v: ReceiptFields): string {
     return MakerReceipt.lines(
       MakerReceipt.asset(v),
       MakerReceipt.task(v),
@@ -256,7 +259,7 @@ export class MakerReceipt {
     )
   }
 
-  public static music(v: ReceiptFields): string {
+  public static music(this: void, v: ReceiptFields): string {
     const song: ReceiptFields = v.object('music')
     return MakerReceipt.lines(
       song.text('title'),
@@ -267,10 +270,10 @@ export class MakerReceipt {
     )
   }
 
-  public static video(v: ReceiptFields, input: ReceiptFields): string {
+  public static video(this: void, v: ReceiptFields, input: ReceiptFields): string {
     const id: string = MakerReceipt.firstText(
       v.text('task_id'),
-      v.text('status').length > 0 ? input.text('task_id') : undefined,
+      v.text('status').length > 0 ? input.text('task_id') : '',
     )
     const saved: string = MakerReceipt.firstText(
       v.text('workspace_video_path'),
@@ -296,7 +299,7 @@ export class MakerReceipt {
     )
   }
 
-  public static model(v: ReceiptFields): string {
+  public static model(this: void, v: ReceiptFields): string {
     const delivery: ReceiptFields = v.object('local_delivery')
     const file: ReceiptFields = delivery.object('model')
     const id: string = MakerReceipt.firstText(v.text('asset_id'), delivery.text('asset_id'))
@@ -320,13 +323,7 @@ export class MakerReceipt {
           ),
         ),
       ),
-      !v.has('options')
-        ? ''
-        : MakerOutput.makerText(
-            v
-              .json('options')
-              .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-          ),
+      !v.has('options') ? '' : MakerOutput.makerText(v.json('options').toNull()),
       step.length > 0 &&
         id.length > 0 &&
         !v.matches('status', 'succeeded') &&
@@ -358,7 +355,7 @@ export class MakerReceipt {
     )
   }
 
-  public static sound(v: ReceiptFields, input: ReceiptFields): string {
+  public static sound(this: void, v: ReceiptFields, input: ReceiptFields): string {
     return MakerReceipt.lines(
       MakerReceipt.audioFiles(v),
       MakerReceipt.line(
@@ -369,7 +366,7 @@ export class MakerReceipt {
     )
   }
 
-  public static dialogue(v: ReceiptFields, input: ReceiptFields): string {
+  public static dialogue(this: void, v: ReceiptFields, input: ReceiptFields): string {
     return MakerReceipt.lines(
       MakerReceipt.audioFiles(v),
       MakerReceipt.line(
@@ -385,7 +382,7 @@ export class MakerReceipt {
     )
   }
 
-  public static audition(v: ReceiptFields, input: ReceiptFields): string {
+  public static audition(this: void, v: ReceiptFields, input: ReceiptFields): string {
     return MakerReceipt.lines(
       MakerReceipt.line('角色', input.text('character_name')),
       ...v
@@ -413,7 +410,7 @@ export class MakerReceipt {
     )
   }
 
-  public static voice(v: ReceiptFields, input: ReceiptFields): string {
+  public static voice(this: void, v: ReceiptFields, input: ReceiptFields): string {
     const mapping: ReceiptFields = v.object('mapping')
     return MakerReceipt.lines(
       MakerReceipt.line(
@@ -431,6 +428,7 @@ export class MakerReceipt {
   }
 
   public static feedback(
+    this: void,
     v: ReceiptFields,
     _input: ReceiptFields,
     advise: (result: ReceiptFields) => void,
@@ -438,13 +436,7 @@ export class MakerReceipt {
     const summary: ReceiptFields = v.object('summary')
     advise(summary)
     const items: ReceiptFields[] = MakerReceipt.rows(
-      summary
-        .json('feedbacks')
-        .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value) ??
-        v
-          .json('feedbacks')
-          .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value) ??
-        v.json('list').mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
+      summary.json('feedbacks').orElse(v.json('feedbacks')).orElse(v.json('list')).toNull(),
     )
     return MakerReceipt.lines(
       ...items
@@ -463,26 +455,10 @@ export class MakerReceipt {
             MakerReceipt.line('玩家', item.text('user_id')),
             MakerReceipt.line('游戏局', item.text('game_session_id')),
             item.text('local_dir'),
-            MakerReceipt.paths(
-              item
-                .json('local_log_paths')
-                .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-            ),
-            MakerReceipt.paths(
-              item
-                .json('local_screenshot_paths')
-                .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-            ),
-            MakerReceipt.paths(
-              item
-                .json('local_download_paths')
-                .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-            ),
-            MakerReceipt.paths(
-              item
-                .json('artifact_download_errors')
-                .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-            ),
+            MakerReceipt.paths(item.json('local_log_paths').toNull()),
+            MakerReceipt.paths(item.json('local_screenshot_paths').toNull()),
+            MakerReceipt.paths(item.json('local_download_paths').toNull()),
+            MakerReceipt.paths(item.json('artifact_download_errors').toNull()),
           ),
         )
         .map((s: string, i: number): string => (i > 0 ? '\n' + s : s)),
@@ -503,27 +479,21 @@ export class MakerReceipt {
   }
 
   public static ads(
+    this: void,
     v: ReceiptFields,
     _input: ReceiptFields,
     advise: (result: ReceiptFields) => void,
   ): string {
     const config: ReceiptFields =
       v.has('data') || v.has('config')
-        ? MakerReceipt.record(
-            v
-              .json('data')
-              .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value) ??
-              v
-                .json('config')
-                .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-          )
+        ? MakerReceipt.record(v.json('data').orElse(v.json('config')).toNull())
         : v
     const ad: ReceiptFields = config.object('ad')
     advise(config)
     advise(ad)
     const settings: string[] = [...config.fields()]
       .filter(
-        ([key]) =>
+        ([key]: [string, z.util.JSONType]): boolean =>
           ![
             'success',
             'message',
@@ -545,13 +515,20 @@ export class MakerReceipt {
             'error_code',
           ].includes(key),
       )
-      .map(([key, value]) => MakerReceipt.line(key, MakerOutput.makerText(value)))
+      .map(([key, value]: [string, z.util.JSONType]): string =>
+        MakerReceipt.line(key, MakerOutput.makerText(value)),
+      )
     return MakerReceipt.lines(
       MakerReceipt.line('广告状态', ad.text('status')),
       MakerReceipt.line('开通地址', ad.text('url')),
       ...[...ad.fields()]
-        .filter(([key]) => !['status', 'url', 'warning', 'next_action'].includes(key))
-        .map(([key, value]) => MakerReceipt.line(key, MakerOutput.makerText(value))),
+        .filter(
+          ([key]: [string, z.util.JSONType]): boolean =>
+            !['status', 'url', 'warning', 'next_action'].includes(key),
+        )
+        .map(([key, value]: [string, z.util.JSONType]): string =>
+          MakerReceipt.line(key, MakerOutput.makerText(value)),
+        ),
       ...settings,
       ad.matches('status', 1)
         ? '接入前核对 .project/settings.json 中的 @runtime.ad，远端同步不会修改本地配置。'
@@ -561,7 +538,7 @@ export class MakerReceipt {
     )
   }
 
-  public static whitelist(v: ReceiptFields, input: ReceiptFields): string {
+  public static whitelist(this: void, v: ReceiptFields, input: ReceiptFields): string {
     return MakerReceipt.lines(
       MakerReceipt.line(
         '测试用户',
@@ -571,7 +548,7 @@ export class MakerReceipt {
     )
   }
 
-  public static qrcode(v: ReceiptFields): string {
+  public static qrcode(this: void, v: ReceiptFields): string {
     return MakerReceipt.lines(
       MakerReceipt.line(
         '测试二维码',
@@ -591,19 +568,22 @@ export class MakerReceipt {
   }
 
   public static submission(
+    this: void,
     v: ReceiptFields,
     _input: ReceiptFields,
     advise: (result: ReceiptFields) => void,
   ): string {
-    const submit = v.object('submitResult')
-    const failure = submit.object('failure')
-    const remote = v.object('buildFailure')
-    const result = v.text('resultText') ?? v.object('buildResult').text('resultText')
+    const submit: ReceiptFields = v.object('submitResult')
+    const failure: ReceiptFields = submit.object('failure')
+    const remote: ReceiptFields = v.object('buildFailure')
+    const result: string = v.has('resultText')
+      ? v.text('resultText')
+      : v.object('buildResult').text('resultText')
     if (failure.has('nextAction'))
       advise(MakerReceipt.record({ next_action: failure.text('nextAction') }))
     advise(remote)
     advise(MakerReceipt.record(result))
-    const stages = new Map([
+    const stages: Map<string, string> = new Map([
       ['remote_build', '远端构建完成。用 npm run maker -- logs watch 查看运行日志。'],
       [
         'submit_failed_before_build',
@@ -624,7 +604,7 @@ export class MakerReceipt {
       ['project_invalid_before_build', '按下方诊断修复项目路径或配置后重试。'],
     ])
     return MakerReceipt.lines(
-      stages.get(v.text('mode')) ?? '',
+      Option.fromUndefined(stages.get(v.text('mode'))).getOr(''),
       MakerReceipt.line('提交', submit.text('commitHash')),
       MakerReceipt.line('分支', submit.text('branch')),
       MakerReceipt.line(
@@ -639,37 +619,43 @@ export class MakerReceipt {
       ...v
         .object('projectHealth')
         .objects('issues')
-        .map((issue) => MakerReceipt.line(issue.text('path'), issue.text('message'))),
+        .map((issue: ReceiptFields): string =>
+          MakerReceipt.line(issue.text('path'), issue.text('message')),
+        ),
       MakerReceipt.line('.project/settings.json', v.object('settingsStatus').text('error')),
       ...v
         .object('settingsStatus')
         .texts('issues')
-        .map((issue) => MakerReceipt.line('.project/settings.json', issue)),
-      typeof result === 'string' && typeof MakerOutput.decode(result) === 'string'
+        .map((issue: string): string => MakerReceipt.line('.project/settings.json', issue)),
+      typeof MakerOutput.decode(result) === 'string'
         ? MakerReceipt.text(result)
         : MakerReceipt.text(MakerReceipt.record(result).text('message')),
     )
   }
 
+  private static original(this: void, message: string): string {
+    return message
+  }
+  /** @external-input-exempt 官方 Maker MCP 回执在这里解码。 */
   public static serviceReceipt(
     result: Values,
     input: Values,
     render: Render,
-    renderText = (message: string) => message,
+    renderText: (message: string) => string = MakerReceipt.original,
   ): ReceiptResult {
-    const messages = new Set<string>()
-    const hints = new Set<string>()
+    const messages: Set<string> = new Set<string>()
+    const hints: Set<string> = new Set<string>()
     const envelope: ReceiptFields = MakerReceipt.record(result)
     const request: ReceiptFields = MakerReceipt.record(input)
     let failed: boolean = envelope.matches('isError', true)
-    function advise(value: ReceiptFields) {
+    const advise = (value: ReceiptFields): void => {
       for (const hint of MakerReceipt.guidance(value).split('\n'))
         if (hint.length > 0) hints.add(MakerReceipt.plainMessage(renderText(hint)))
     }
-    function add(value: unknown): void {
+    const add = (value: unknown): void => {
       if (typeof value === 'string') {
-        const raw = value.startsWith('MCP error: ') ? value.slice(11) : value
-        const decoded = MakerOutput.decode(raw)
+        const raw: string = value.startsWith('MCP error: ') ? value.slice(11) : value
+        const decoded: z.util.JSONType = MakerOutput.decode(raw)
         if (decoded !== raw) {
           add(decoded)
           return
@@ -682,59 +668,31 @@ export class MakerReceipt {
         for (const row of value) add(row)
         return
       }
-      const v = MakerReceipt.record(value)
-      if (v.matches('isError', true) === true) failed = true
+      unpack(MakerReceipt.record(value))
+    }
+    const unpack = (v: ReceiptFields): void => {
+      if (v.matches('isError', true)) failed = true
       advise(v)
-      const message: z.util.JSONType = v
-        .json('message')
-        .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value)
-      if (
-        typeof message === 'string' &&
-        message.length > 0 &&
-        (Array.isArray(
-          v
-            .json('results')
-            .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-        ) ||
-          Array.isArray(
-            v
-              .json('content')
-              .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-          ))
-      )
-        add(message)
-      if (
-        Array.isArray(
-          v
-            .json('results')
-            .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-        )
-      ) {
-        add(
-          v
-            .json('results')
-            .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-        )
+      const message: string = v.rawText('message')
+      const results: Option<NonNullable<z.util.JSONType>> = v.json('results')
+      const hasRows: boolean = results.isSome() && Array.isArray(results.get())
+      const content: boolean = v.json('content').mapOr(false, Array.isArray)
+      if (message.length > 0 && (hasRows || content)) add(message)
+      if (hasRows && results.isSome()) {
+        add(results.get())
         return
       }
-      if (
-        Array.isArray(
-          v
-            .json('content')
-            .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-        )
-      ) {
+      if (content) {
         for (const item of v.objects('content')) add(item.rawText('text'))
-        if (v.has('structuredContent'))
-          add(
-            v
-              .json('structuredContent')
-              .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-          )
+        const structured: Option<NonNullable<z.util.JSONType>> = v.json('structuredContent')
+        if (structured.isSome()) add(structured.get())
         return
       }
+      append(v)
+    }
+    const append = (v: ReceiptFields): void => {
       const delivery: ReceiptFields = v.object('local_delivery')
-      const files = [
+      const files: ReceiptFields[] = [
         v,
         v.object('music'),
         delivery.object('model'),
@@ -742,21 +700,21 @@ export class MakerReceipt {
         ...v.objects('audio_files'),
         ...[...v.object('preview_assets').fields().values()].map(MakerReceipt.record),
       ]
-      const error =
+      const error: boolean =
         v.matches('success', false) ||
         v.matches('ok', false) ||
         (v.has('error') && v.text('error') !== '') ||
         v.matches('status', 'failed') ||
         delivery.matches('status', 'failed') ||
         files.some(
-          (file) =>
+          (file: ReceiptFields): boolean =>
             file.object('download').matches('success', false) ||
             file.text('localPersistenceError').length > 0,
         )
       if (error) failed = true
-      const summary = render(v, request, advise)
-      const diagnostic = failed ? MakerReceipt.problem(v) : v.text('message')
-      const detail = MakerReceipt.lines(
+      const summary: string = render(v, request, advise)
+      const diagnostic: string = failed ? MakerReceipt.problem(v) : v.text('message')
+      const detail: string = MakerReceipt.lines(
         summary,
         MakerReceipt.plainMessage(renderText(diagnostic)),
         MakerReceipt.line('错误码', v.text('error_code')),
@@ -764,20 +722,12 @@ export class MakerReceipt {
       if (detail.length > 0) messages.add(detail)
     }
     advise(envelope)
-    if (envelope.has('message'))
-      add(
-        envelope
-          .json('message')
-          .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-      )
+    if (envelope.has('message')) add(envelope.json('message').toNull())
     for (const block of envelope.objects('content')) add(block.rawText('text'))
-    if (envelope.has('structuredContent'))
-      add(
-        envelope
-          .json('structuredContent')
-          .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value),
-      )
-    const shown = new Set([...messages].flatMap((m) => m.split('\n')))
+    if (envelope.has('structuredContent')) add(envelope.json('structuredContent').toNull())
+    const shown: Set<string> = new Set(
+      [...messages].flatMap((m: string): string[] => m.split('\n')),
+    )
     return {
       ok: !failed,
       summary: MakerReceipt.firstText(
@@ -790,7 +740,8 @@ export class MakerReceipt {
     }
   }
 
-  public static apps(v: unknown): string {
+  /** @external-input-exempt 官方 Maker MCP 回执在这里解码。 */
+  public static apps(this: void, v: unknown): string {
     return MakerReceipt.firstText(
       MakerReceipt.lines(
         ...MakerReceipt.rows(v).map(
@@ -801,17 +752,18 @@ export class MakerReceipt {
     )
   }
 
-  public static characters(value: unknown): string {
-    const v = MakerReceipt.record(value)
+  /** @external-input-exempt 官方 Maker MCP 回执在这里解码。 */
+  public static characters(this: void, value: unknown): string {
+    const v: ReceiptFields = MakerReceipt.record(value)
     return MakerReceipt.lines(
       MakerReceipt.line('音色路由', v.text('primaryRoute')),
       ...v
         .objects('characters')
-        .map((c) =>
+        .map((c: ReceiptFields): string =>
           MakerReceipt.lines(
             c.text('name') + '  ' + c.text('id'),
             MakerReceipt.line('别名', c.texts('aliases').join('、')),
-            ...c.objects('lines').map((l) => l.text('text')),
+            ...c.objects('lines').map((l: ReceiptFields): string => l.text('text')),
           ),
         ),
       MakerReceipt.paths(v.texts('legacyNames')),
@@ -821,16 +773,15 @@ export class MakerReceipt {
     )
   }
 
-  public static cloudLog(value: unknown): string {
-    const v = MakerReceipt.record(value)
-    const data = v.object('data')
+  /** @external-input-exempt 官方 Maker MCP 回执在这里解码。 */
+  public static cloudLog(this: void, value: unknown): string {
+    const v: ReceiptFields = MakerReceipt.record(value)
+    const data: ReceiptFields = v.object('data')
     switch (v.text('step')) {
       case 'logs_watch_start':
         return MakerReceipt.line('云端日志', data.text('runtime_log'))
       case 'logs_poll':
-        const written: z.util.JSONType = data
-          .json('written_logs')
-          .mapOr(null, (value: NonNullable<z.util.JSONType>): z.util.JSONType => value)
+        const written: z.util.JSONType = data.json('written_logs').toNull()
         return typeof written === 'number' && written > 0
           ? '新增 ' + data.text('written_logs') + ' 条日志'
           : ''
@@ -846,9 +797,9 @@ export class MakerReceipt {
   public static runtime(action: string, value: Values): string {
     const v: ReceiptFields = MakerReceipt.record(value)
     const state: ReceiptFields = v.object('installation')
-    const logs = v.objects('logs').map((row) => row.text('text'))
-    const errors = v.texts('errors')
-    const status = MakerReceipt.lines(
+    const logs: string[] = v.objects('logs').map((row: ReceiptFields): string => row.text('text'))
+    const errors: string[] = v.texts('errors')
+    const status: string = MakerReceipt.lines(
       MakerReceipt.line(
         '引擎',
         MakerReceipt.firstText(v.text('install_state'), state.text('install_state')),
@@ -862,7 +813,7 @@ export class MakerReceipt {
       MakerReceipt.line('Web 引擎', v.object('web_runtime').text('install_state')),
       MakerReceipt.line('预览', MakerReceipt.firstText(v.text('url'), v.text('preview_url'))),
     )
-    const notices = new Map([
+    const notices: Map<string, string> = new Map([
       ['install', '引擎已安装'],
       ['update', '引擎已更新'],
       ['start', '试玩已启动'],
@@ -871,7 +822,7 @@ export class MakerReceipt {
     ])
     return MakerReceipt.firstText(
       MakerReceipt.lines(
-        v.matches('ok', true) ? (notices.get(action) ?? '') : '',
+        v.matches('ok', true) ? Option.fromUndefined(notices.get(action)).getOr('') : '',
         status,
         ...logs,
         ...errors,

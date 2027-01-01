@@ -50,7 +50,10 @@ export class MakerConfiguration {
       const schema: object = MakerConfiguration.json.parse(
         JSON.parse(
           readFileSync(
-            new URL('templates/game/.maker/schemas/' + name + '.schema.json', MakerPackage.locate()),
+            new URL(
+              'templates/game/.maker/schemas/' + name + '.schema.json',
+              MakerPackage.locate(),
+            ),
             'utf8',
           ),
         ),

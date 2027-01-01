@@ -4,17 +4,22 @@ import { ESLint, Linter } from 'eslint'
 import { runJscpd } from 'jscpd'
 import { createRequire, findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { services as serviceTable, serviceInput, serviceMessage } from '../bin/maker/services.ts'
+import { MakerServices } from '../bin/maker/services.ts'
+const { services: serviceTable, serviceInput, serviceMessage } = MakerServices
 import { MakerOptions } from '../bin/maker/options.ts'
 import { MakerReceipt } from '../bin/maker/receipts.ts'
-import { cloudWorkspace, commitWorkspace, previewArguments } from '../bin/cloud.ts'
-import { assessReport, reportSchema, runtimeOptions } from '../bin/runtime-options.ts'
+import { CloudWorkspace } from '../bin/cloud.ts'
+const { cloudWorkspace, commitWorkspace, previewArguments } = CloudWorkspace
+import { RuntimeCheck } from '../bin/runtime-options.ts'
+const { assessReport, reportSchema, runtimeOptions } = RuntimeCheck
 import { WebRuntimeInstall } from '../bin/web-install.ts'
-import { resourceUuid } from '../bin/maker-meta.ts'
+import { MakerMetadata } from '../bin/maker-meta.ts'
+const { resourceUuid } = MakerMetadata
 import { MakerCommand } from '../bin/maker/maker.ts'
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
 import { MakerProject } from '../bin/maker/initialize.ts'
-import { makerLibrary } from '../bin/maker/library.ts'
+import { MakerAdapter, type MakerLibraryExports } from '../bin/maker/library.ts'
+const makerLibrary = MakerAdapter.load
 import { AuthorWorkspace } from './author-workspace.ts'
 import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
 import assert from 'node:assert/strict'
@@ -466,9 +471,9 @@ test('game skills resolve their references and use the TS workspace for each wor
  * @need verification: verification-maker-workspace-commands
  */
 test('Maker MCP 产物直接导出操作，无需整包工厂与运行时注入', () => {
-  const upstream: Pick<ReturnType<typeof makerLibrary>, 'parseArgs' | 'version'> = createRequire(
-    import.meta.url,
-  )('../templates/game/.maker/vendor/maker.bundle')
+  const upstream: MakerLibraryExports = createRequire(import.meta.url)(
+    '../templates/game/.maker/vendor/maker.bundle',
+  )
   assert.equal(upstream.version, '1.0.1')
   assert.deepEqual(upstream.parseArgs(['apps']).command, ['apps'])
 })
@@ -1167,6 +1172,7 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
     ]),
     1,
   )
+  // eslint-disable-next-line maker-test-regex/usage -- 校验错误消息后紧跟带缩进的首个堆栈帧。
   assert.match(stderr.pop()!, /^Error: message: 输入有误\n\s+at /)
 })
 
@@ -1263,6 +1269,7 @@ test('启动和刷新按目标补装引擎，运行后才警告，安装失败�
   const failure = await invoke('preview.start')
   assert.equal(failure.ok, false)
   assert.ok(failure.error)
+  // eslint-disable-next-line maker-test-regex/usage -- 匹配可变缩进，确认安装失败的首个堆栈帧来自 MakerRuntime.prepare。
   assert.match(failure.error, /^Error: 安装失败\n\s+at MakerRuntime\.prepare/)
 })
 

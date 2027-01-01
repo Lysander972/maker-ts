@@ -14,7 +14,8 @@ import {
   publishOnce,
   requireOidc,
 } from '../bin/package-npm.ts'
-import { assets, publicReadme } from '../bin/publication.ts'
+import { Publication } from '../bin/publication.ts'
+const { assets, publicReadme } = Publication
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
 /**
@@ -404,7 +405,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   const license = readFileSync('LICENSE', 'utf8')
   assert.ok(license.includes('GNU LESSER GENERAL PUBLIC LICENSE'))
   assert.ok(readFileSync('docs/gpl-3.0.txt', 'utf8').includes('GNU GENERAL PUBLIC LICENSE'))
-  assert.ok(manifest.dependencies['@lilysandros/requirements-trace'])
+  assert.ok(Object.hasOwn(manifest.dependencies, '@lilysandros/requirements-trace'))
   const lock = JSON.parse(readFileSync('templates/game/package-lock.json', 'utf8'))
   const cli = lock.packages['node_modules/maker-ts']
   assert.equal(cli.version, manifest.version)

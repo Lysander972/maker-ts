@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 import { staticOop } from 'static-oop-for-aot'
 import nativeMethods from '@lilysandros/eslint-plugin-native-methods'
 
@@ -6,6 +8,7 @@ const options = {
   whitelist: {
     maker: true,
     'maker-ts': true,
+    'static-oop-for-aot': true,
     node: true,
   },
 } as const

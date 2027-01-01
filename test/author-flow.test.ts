@@ -18,7 +18,8 @@ import {
   readdirSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { makerLibrary } from '../bin/maker/library.ts'
+import { MakerAdapter } from '../bin/maker/library.ts'
+const makerLibrary = MakerAdapter.load
 import { test } from 'node:test'
 import { MakerPublicApi } from './maker-public.ts'
 import { UiPatches } from './maker-ui-patches.ts'

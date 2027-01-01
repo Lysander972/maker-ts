@@ -135,7 +135,7 @@ export class TypeScriptProject implements ProjectReader {
     const files: Set<string> = new Set(
       config.value.fileNames.map((file: string): string => resolve(file)),
     )
-    for (const file of virtualSources.keys()) files.add(file)
+    for (const [file, source] of virtualSources) if (source.isDeclarationFile) files.add(file)
     const project: TypeCheck = AuthorProject.typeCheck(
       Array.from(files),
       config.value.options,

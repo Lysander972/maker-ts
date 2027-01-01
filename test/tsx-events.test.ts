@@ -1,5 +1,6 @@
 import { Option } from 'static-oop-for-aot'
-import { workspaceRuntimeRoot, workspaceWebFiles } from '../bin/maker-web.ts'
+import { ValidationResources } from '../bin/maker-web.ts'
+const { workspaceRuntimeRoot, workspaceWebFiles } = ValidationResources
 import assert from 'node:assert/strict'
 import {
   existsSync,

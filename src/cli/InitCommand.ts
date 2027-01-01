@@ -14,7 +14,7 @@ export class InitCommand {
     this.git = git
   }
   private readonly hook: string = '.githooks/pre-commit'
-  public async run(takeover: boolean = false): Promise<number> {
+  public run(takeover: boolean = false): number {
     const files: ReadonlyMap<string, string> = this.scaffolder.create()
     const workspace: boolean = ProjectScaffolder.isWorkspace(resolve('.'))
     for (const path of [...files.keys(), 'scripts', 'built-assets'])
@@ -23,20 +23,7 @@ export class InitCommand {
         return 1
       }
     if (takeover) ProjectScaffolder.cleanOriginal(resolve('.'))
-    for (const [path, content] of files) {
-      mkdirSync(dirname(resolve(path)), { recursive: true })
-      if (path === 'AGENTS.md') ProjectScaffolder.updateGuide(resolve('.'), content)
-      else if (takeover && path === '.gitignore')
-        ProjectScaffolder.mergeIgnore(resolve('.'), content)
-      else if (takeover && path === 'package.json' && existsSync(path))
-        ProjectScaffolder.migratePackage(path, content, workspace)
-      else if (
-        !takeover ||
-        !existsSync(path) ||
-        (path.startsWith('.agents/skills/') && readFileSync(path, 'utf8') !== content)
-      )
-        writeFileSync(path, content)
-    }
+    this.writeFiles(files, takeover, workspace)
     if (takeover) ProjectScaffolder.migrateSdk(resolve('.'))
     chmodSync(this.hook, 0o755)
     this.git.initialize()
@@ -51,5 +38,26 @@ export class InitCommand {
     ])
       mkdirSync(dir, { recursive: true })
     return 0
+  }
+
+  private writeFiles(
+    files: ReadonlyMap<string, string>,
+    takeover: boolean,
+    workspace: boolean,
+  ): void {
+    for (const [path, content] of files) {
+      mkdirSync(dirname(resolve(path)), { recursive: true })
+      if (path === 'AGENTS.md') ProjectScaffolder.updateGuide(resolve('.'), content)
+      else if (takeover && path === '.gitignore')
+        ProjectScaffolder.mergeIgnore(resolve('.'), content)
+      else if (takeover && path === 'package.json' && existsSync(path))
+        ProjectScaffolder.migratePackage(path, content, workspace)
+      else if (
+        !takeover ||
+        !existsSync(path) ||
+        (path.startsWith('.agents/skills/') && readFileSync(path, 'utf8') !== content)
+      )
+        writeFileSync(path, content)
+    }
   }
 }

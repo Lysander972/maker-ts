@@ -98,7 +98,7 @@ export class MakerOutput {
   public static makerText(value: unknown): string {
     if (typeof value === 'string') return MakerOutput.message(value)
     if (value === null) return '无'
-    if (typeof value !== 'object') return String(value)
+    if (typeof value !== 'object') return z.coerce.string().parse(value)
     if (Array.isArray(value)) return MakerOutput.listText(value)
     const receipt: z.ZodSafeParseResult<MakerContentReceipt> =
       MakerOutput.contentReceipt.safeParse(value)
@@ -169,7 +169,8 @@ export class MakerOutput {
       .filter((text: string): boolean => text.length > 0)
     const structured: z.ZodSafeParseResult<MakerStructuredReceipt> =
       MakerOutput.structuredReceipt.safeParse(value)
-    if (structured.success) MakerOutput.appendStructured(blocks, structured.data.structuredContent)
+    if (structured.success)
+      blocks.push(...MakerOutput.structuredText(blocks, structured.data.structuredContent))
     if (blocks.length > 0) return blocks.join('\n')
     const failed: z.ZodSafeParseResult<MakerErrorReceipt> =
       MakerOutput.errorReceipt.safeParse(value)
@@ -177,12 +178,14 @@ export class MakerOutput {
     return '操作完成'
   }
 
-  private static appendStructured(blocks: string[], data: z.util.JSONType): void {
+  private static structuredText(blocks: readonly string[], data: z.util.JSONType): string[] {
+    const extra: Set<string> = new Set()
     const items: readonly z.util.JSONType[] = MakerOutput.structuredItems(data)
     for (const item of items) {
       const text: string = MakerOutput.makerText(item)
-      if (!blocks.includes(text)) blocks.push(text)
+      if (!blocks.includes(text)) extra.add(text)
     }
+    return [...extra]
   }
 
   private static structuredItems(data: z.util.JSONType): readonly z.util.JSONType[] {
@@ -197,7 +200,7 @@ export class MakerOutput {
   private static objectText(value: object): string {
     const fields: z.ZodSafeParseResult<readonly (readonly [string, z.util.JSONType])[]> =
       MakerOutput.fields.safeParse(value)
-    if (!fields.success) return String(value)
+    if (!fields.success) return z.coerce.string().parse(value)
     const rows: string[] = []
     for (const entry of fields.data) {
       const item: Option<z.util.JSONType> = Option.fromNullable(entry[1])

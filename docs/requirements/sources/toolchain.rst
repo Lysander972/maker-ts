@@ -1191,7 +1191,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-field-presence-maker
 
-   使用 static-oop-for-aot 的全部规则。static-oop/no-redundant-option 和 static-oop/no-redundant-nullable 共享工程的 TypeScript Program，合并变量与字段初始化、跨文件赋值和有上下文类型的对象字面量。前者识别 static-oop-for-aot 转发的 Option，后者检查原生可空类型。
+   使用 static-oop-for-aot 的全部规则。static-oop/no-redundant-option 和 static-oop/no-redundant-nullable 共享工程的 TypeScript Program，合并变量与字段初始化、跨文件赋值和有上下文类型的对象字面量。前者识别 static-oop-for-aot 提供的 Option，后者检查原生可空类型。
 
 .. implementation:: 类型化检查服务报告冗余可空声明
    :id: impl-field-presence

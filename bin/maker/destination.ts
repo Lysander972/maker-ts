@@ -107,7 +107,7 @@ export class MakerDestination {
   ): string {
     const ext: string = extname(destination)
     const name: string =
-      index.isSome() && index.value > 0
+      index.isSome() && index.get() > 0
         ? destination.slice(0, -ext.length) + '-' + String(index.get() + 1) + ext
         : destination
     return MakerDestination.asset(targetDir, name, false, '.' + extension.toLowerCase())

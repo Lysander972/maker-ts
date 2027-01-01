@@ -88,6 +88,16 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
   assert.ok(adapter)
   assert.ok(implementation)
   assert.deepEqual(adapter.rules, implementation.rules)
+  const packaging = await eslint.calculateConfigForFile(resolve('bin/npm-package.ts'))
+  assert.deepEqual(packaging.rules, implementation.rules)
+  const entry = await eslint.calculateConfigForFile(resolve('bin/package-npm.ts'))
+  assert.equal(entry.rules['static-oop/closed-world'][0], 0)
+  for (const rule of [
+    'static-oop/read-convergence',
+    '@typescript-eslint/no-unsafe-assignment',
+    'maker-process/background',
+  ])
+    assert.equal(entry.rules[rule][0], 2, rule)
   assert.equal(adapter.rules['static-oop/declarations'][0], 2)
   assert.equal(adapter.rules['@typescript-eslint/no-extraneous-class'][0], 0)
   const template = new ESLint({ cwd: resolve('templates/game') })
