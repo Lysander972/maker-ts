@@ -26,6 +26,9 @@ import { UiPatches } from './maker-ui-patches.ts'
 import { MakerUiInput } from './maker-ui.ts'
 import luaparse from 'luaparse'
 import { AuthorWorkspace } from './author-workspace.ts'
+import { SdkArchitecture, SdkSource } from './sdk-architecture.ts'
+import { BuildCommand } from '../src/application/BuildCommand.ts'
+import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 
 /**
  * @need verification: verification-author-types
@@ -720,3 +723,75 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     assert.ok(!compiled.has('scripts/test/verify.lua'))
   })
 }
+
+/**
+ * @need verification: ver-sdk-return-contract
+ */
+test('Maker Runtime 将 nil 和错误类型定位到 Lua 声明并保留 TS 调用位置', async (t) => {
+  const game = AuthorWorkspace.create(t, 'sdk-nil-')
+  AuthorWorkspace.configuration(game)
+  AuthorWorkspace.sdkConfiguration(game)
+  const sdk = resolve(game, '../sdk')
+  mkdirSync(join(sdk, 'facade'), { recursive: true })
+  mkdirSync(join(game, 'src'))
+  const lua =
+    '---@return string\nfunction string.match(text,pattern) end\n---@return boolean\nfunction string.len(text) end\n---@return nil\nfunction string.upper(text) end'
+  const declaration =
+    "declare module 'maker/internal' { const string:{match(this:void,text:string,pattern:string):string;len(this:void,text:string):boolean; upper(this:void,text:string):LuaMultiReturn<[undefined]>}; type LuaMultiReturn<T extends unknown[]> = T & { readonly __tstlMultiReturn:true } }"
+  const place = 'string.match .emmylua/Texture.d.lua:1 #1'
+  // Lua 的 string.match 无匹配时返回 nil。模拟原文故意把它标成必有字符串。
+  const source = `import {string as text} from 'maker/internal'
+import {checkSdkReturn} from './checkSdkReturn.js'
+import * as Runtime from 'static-oop-for-aot'
+export function find():string{
+  try{
+    checkSdkReturn(text.len('xyz'),'string.len .emmylua/Texture.d.lua:3 #1',{kind:'boolean'})
+    throw new Error('漏掉 number 与 boolean 不匹配')
+  }catch(error){
+    if(!(error instanceof Runtime.UncheckedException)||error instanceof Runtime.CheckedException||!error.message.includes('预期 boolean，实际 number 3'))throw error
+  }
+  try{
+    const [result]=text.upper('abc')
+    checkSdkReturn(result,'string.upper .emmylua/Texture.d.lua:5 #1',{kind:'nil'})
+    throw new Error('漏掉声明 nil 实际返回字符串')
+  }catch(error){
+    if(!(error instanceof Runtime.UncheckedException)||!error.message.includes('string.upper .emmylua/Texture.d.lua:5 #1')||!error.message.includes('预期 nil，实际 string "ABC"'))throw error
+  }
+  return checkSdkReturn(text.match('x','y'),'${place}',{kind:'string'})
+}`
+  const coverage = SdkArchitecture.sample(declaration, source, lua)
+  assert.deepEqual(coverage.issues, [])
+  assert.deepEqual(coverage.missing, [])
+  writeFileSync(join(sdk, 'raw.d.ts'), declaration)
+  writeFileSync(join(sdk, 'facade/index.ts'), source)
+  writeFileSync(
+    join(sdk, 'facade/checkSdkReturn.ts'),
+    SdkSource.read('src/sdk/facade/checkSdkReturn.ts'),
+  )
+  writeFileSync(
+    join(game, 'src/test.d.ts'),
+    "declare module 'maker' {export function find():string}",
+  )
+  writeFileSync(
+    join(game, 'src/main.ts'),
+    "import {find} from 'maker';export class Game{static start():void{find()}}",
+  )
+  const compiler = new TypeScriptToLuaCompiler(pathToFileURL(sdk + '/'))
+  const build = new BuildCommand(compiler, game)
+  assert.equal(await build.build(), 0)
+  AuthorWorkspace.assertCompiled(game, true, compiler)
+  const result = spawnSync(
+    process.execPath,
+    [resolve('src/bootstrap/main.ts'), 'verify', '--built', '--json', '--frames', '30'],
+    { cwd: game, encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(result.status, 1, result.stderr)
+  for (const fragment of [
+    'SdkReturnTypeError',
+    '预期 string，实际 nil',
+    place,
+    'TypeScript stack:',
+    'src/main.ts:1:',
+  ])
+    assert.ok(result.stderr.includes(fragment), result.stderr)
+})

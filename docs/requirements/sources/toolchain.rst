@@ -1027,7 +1027,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-static-ci-no-runtime-download
 
-   check 工作流运行 `test:static`，不得恢复、下载或保存 Web Runtime。Web Runtime 留给实际执行 author-flow 行为验收的入口。
+   check 工作流运行 `test:static`，不得恢复、下载或保存 Web Runtime。Web Runtime 留给实际执行 author-flow 和 SDK 返回值运行时验收的入口。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands
