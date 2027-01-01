@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
@@ -239,6 +240,43 @@ test('the selectable Source Map frames point to the displayed blocks source line
     const line = readFileSync('test/games/blocks/' + file, 'utf8').split('\n')[Number(row) - 1]!
     assert.ok(panel.includes('<code>' + line.trim() + '</code>'), ts)
   }
+})
+
+/**
+ * @need verification: verification-npm-publish
+ */
+test('npm 安装和发布不准备示例游戏，上传必须使用已有归档', () => {
+  const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
+  for (const name of [
+    'preinstall',
+    'install',
+    'postinstall',
+    'prepublish',
+    'preprepare',
+    'prepare',
+    'postprepare',
+    'prepublish:npm',
+    'postpublish:npm',
+  ]) {
+    assert.ok(!Object.hasOwn(scripts, name), name)
+  }
+  assert.equal(scripts['games:prepare'], 'node --import=tsx src/maintenance/prepare-games.ts')
+  assert.equal(scripts['build:npm'], 'node src/maintenance/package-npm.ts pack')
+  assert.ok(!Object.hasOwn(manifest, 'scripts'))
+  assert.ok(!manifest.files.some((path) => path === 'test' || path.startsWith('test/')))
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--permission',
+      '--allow-fs-read=*',
+      '--allow-addons',
+      'src/maintenance/package-npm.ts',
+      'publish',
+    ],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  assert.equal(result.status, 1, result.stderr)
+  assert.ok(result.stderr.includes('pnpm run publish:npm --archive'), result.stderr)
 })
 
 /**

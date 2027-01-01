@@ -1000,14 +1000,14 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   CI 仅执行发布流程。开发检查和测试在本地完成，禁止通过推送或重跑 CI 调试。
+   CI 仅执行发布流程。示例游戏的内容和依赖不属于工具发行包，安装工具依赖和发布时不得准备示例游戏。开发检查和测试在本地完成，禁止通过推送或重跑 CI 调试。
 
 .. interpretation:: 本地验证与 npm 发布分工
    :id: interpretation-release-only-ci
    :status: active
    :implements: req-release-only-ci
 
-   普通推送和拉取请求不触发检查。仅按 npm 发布条件执行版本核对、构建、打包和发布。
+   普通推送和拉取请求不触发检查。仅按 npm 发布条件执行版本核对、构建、打包和发布。游戏准备由开发者显式调用，不能由依赖安装或发布命令间接触发。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands
@@ -2435,6 +2435,8 @@ UI 双向转换
    :implements: interpretation-pnpm
 
    工具仓库通过 devEngines.packageManager 固定 pnpm 版本，CI 使用 pnpm-lock.yaml 冻结安装。游戏与 Node 配置共享严格检查选项，分别指定目标版本、类型和输入范围。迁移保留已有类型，游戏配置补齐 maker-ts，Node 配置和小游戏测试使用 node 与 maker-ts。模板固定脚本与依赖名单，从根清单读取 Node 约束、当前版本和共用依赖版本。init 写入或合并清单后运行 npm install --include=dev，由 npm 更新目标工程的 package-lock.json 和 node_modules。克隆后使用 npm ci --include=dev，云端和本地通过 npm ls --include=dev maker-ts --depth=0 核对安装版本，模板指南、技能和示例使用 npm test、npm run。
+
+   根包不设安装生命周期脚本。四个示例游戏的脚手架和 npm 依赖只由显式 ``pnpm run games:prepare`` 准备。直接运行源码中的 Maker 功能前使用 ``pnpm run build:maker`` 生成内置库。
 
 .. implementation:: 交付游戏工程的 npm 锁文件
    :id: impl-pnpm

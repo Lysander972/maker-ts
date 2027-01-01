@@ -584,7 +584,7 @@ Maker 检查器命名与代码归属
 
    TS 应在网页导航和标签页的小尺寸下可辨认。渐变和单颗十字星体现 Maker 的平台特色。
 
-   `docs/`、四个小游戏源码与网站资源随 `main` 一并推送。GitHub Actions 在官方仓库通过 npm Trusted Publishing（OIDC） 运行 `pnpm run publish:npm`；Bun AOT 二进制和 `_build/` 产物不提交。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
+   `docs/`、四个小游戏源码与网站资源随 `main` 一并推送。GitHub Actions 在官方仓库通过 npm Trusted Publishing（OIDC） 运行 `pnpm run publish:npm --archive`；Bun AOT 二进制和 `_build/` 产物不提交。公开读者可直接理解相同错误在 UI JSON 和 TSX 中被发现的时机。工具名称覆盖工作区术语、命令入口、脚手架及项目说明。
 
    将控制流的认知复杂度、类型检查能发现的错误和人的实际理解成本分开描述。保留工具版本、行为对照、测量范围和文献适用条件。公开标志属于页面资源。
 
@@ -699,7 +699,7 @@ Maker 检查器命名与代码归属
 .. interpretation:: 分发已编译的统一入口
    :id: interpretation-npm-publish
    :status: active
-   :implements: req-npm-publish, req-cloud-workflow
+   :implements: req-npm-publish, req-cloud-workflow, req-release-only-ci
 
    npm 用户在包页面和下载的压缩包中都能读到仓库公开的安装说明、使用示例与许可信息。三个平台共用工作区内的 maker-ts 命令，安装时按平台选择程序。保留单独打包入口。发布相关变更触发 CI 完成构建、打包、身份验证、上传和查询。普通源码提交不触发发布。同一版本已公开或已获得 npm 成功回执时，仅核对状态。模板锁定本次 CLI 和同一版本的静态 OOP 规则包，验证从两个入口解析到同一份规则。发布结果以官方 registry 可查询并可下载安装为准。查询帮助、版本与编译时按命令加载依赖，游戏检查避免重复格式化随包交付的原样 SDK 快照。
 
@@ -707,6 +707,8 @@ Maker 检查器命名与代码归属
    :id: design-npm-publish
    :status: approved
    :implements: interpretation-npm-publish, design-bun-aot, design-public-site
+
+   两个发布作业均使用 ``pnpm install --frozen-lockfile`` 安装工具依赖。版本查重后，只有构建新归档时才生成 Maker 内置库。上传只读取已保存的归档，缺失时直接失败。发行包交付游戏模板，排除 ``test/games/`` 下的示例工程。
 
    打包清单从工程依赖中选取发行所需的运行依赖。注册表响应和本地上传回执按实际使用的字段校验，保留包名、版本和完整性比对。npm 命令显式指定打包或发布目录，避免上传时继承工具仓库的 pnpm 限制。CLI 脚本按命令动态加载工具入口，受静态子集治理的工具源码使用静态模块导入。生成的 SDK 环境模块在声明块顶部集中导入所用类型。发行包位置与版本由 src/workspace/MakerPackage.ts 的 Node ESM 入口提供，模板和 SDK 以包根目录解析。游戏规则插件在工程 eslint.config.ts 中通过标准 ESM 导入已安装的发行包。原样 SDK 文件保留 TypeScript 检查，按字节比对随包源文件后复用工具仓库的风格检查，新增及变更文件走完整检查。
 
@@ -717,11 +719,13 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-npm-publish, dsn-maker-cli-ci-workflow-1
 
-   `.github/workflows/npm.yml` 在官方仓库 `main` 更新包清单、发布工作流或手动派发时准备归档，发布作业下载同一次运行的归档并运行 `pnpm run publish:npm --archive`。发布作业授予 `id-token: write`，执行 npm publish。src/maintenance/package-npm.ts 保留命令入口和工作区安装使用的命名导出。src/maintenance/npm-environment.ts 负责 Node ESM 路径和构建期加载，src/maintenance/npm-package.ts 执行归档、身份校验与发布。打包时用 `src/maintenance/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。新工程使用当前 maker-ts 版本，npm 在目标工程生成锁文件。发布前用本地归档验证安装和完整性摘要。npm 归档和三平台独立程序携带库内 Maker SDK 平台声明、UI 声明和生成所用的事实数据。ProjectCommand 装配检查器，TypeScriptProject 对比 SDK 快照。
+   `.github/workflows/npm.yml` 在官方仓库 `main` 更新包清单、发布工作流或手动派发时准备归档，发布作业下载同一次运行的归档并运行 `pnpm run publish:npm --archive`。发布作业授予 `id-token: write`，执行 npm publish。src/maintenance/package-npm.ts 保留命令入口和工作区安装使用的命名导出。src/maintenance/npm-environment.ts 负责 Node ESM 路径和构建期加载，src/maintenance/npm-package.ts 执行归档、身份校验与发布。打包时用 `src/maintenance/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 是上传必需参数，复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。新工程使用当前 maker-ts 版本，npm 在目标工程生成锁文件。发布前用本地归档验证安装和完整性摘要。npm 归档和三平台独立程序携带库内 Maker SDK 平台声明、UI 声明和生成所用的事实数据。ProjectCommand 装配检查器，TypeScriptProject 对比 SDK 快照。
 
 .. verification:: 验证 npm 交付内容和两种调用方式
    :id: verification-npm-publish
    :status: active
    :implements: impl-npm-publish
+
+   test/publication.test.ts 核对根包与发布清单没有安装生命周期脚本、示例准备只有显式入口，且上传缺少归档参数时在访问 registry 前失败。
 
    核对压缩包根目录 README.md 和 npm 公示的 README 与公开内容一致，核对图标地址、三平台清单、命令分派、第三方许可、OIDC 交换成功与失败、缺少发布身份时禁止上传、同一归档复用、安装本次构建的 CLI、模板与 CLI 的依赖一致性、发布延迟可见时只查询不重传、超时保留回执、npm CI 工作流与验收矩阵。核对新建项目和克隆项目的操作步骤，在没有全局 maker-ts 的游戏仓库执行本地命令。验证三平台分块随包交付，帮助命令可独立启动，改动的 SDK 仍报告诊断。

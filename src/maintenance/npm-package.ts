@@ -14,6 +14,7 @@ import {
   readFileSync,
   cpSync,
 } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve, basename } from 'node:path'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
@@ -57,9 +58,6 @@ interface CompilerDependencies {
 }
 interface Distribution {
   readonly dist: Receipt
-}
-interface PublishOptions {
-  readonly archive: boolean
 }
 interface Target {
   readonly platform: string
@@ -144,9 +142,6 @@ export class NpmPackage {
   private static readonly dist: z.ZodType<Receipt> = z
     .object({ dist: NpmPackage.integrity })
     .transform((value: Distribution): Receipt => value.dist)
-  private static readonly args: z.ZodType<boolean> = z
-    .object({ archive: z.boolean().default(false) })
-    .transform((value: PublishOptions): boolean => value.archive)
 
   public static manifest(): NpmManifest {
     const runtime: Map<string, string> = new Map(Dict.entries(NpmEnvironment.manifest.dependencies))
@@ -336,9 +331,8 @@ export class NpmPackage {
     )
   }
 
-  private static async uploadArchive(reuse: boolean): Promise<void> {
-    if (!reuse) await NpmPackage.buildArchive()
-    const bytes: Buffer = readFileSync(resolve(NpmPackage.destination, NpmPackage.archive))
+  private static async uploadArchive(this: void): Promise<void> {
+    const bytes: Buffer = await readFile(resolve(NpmPackage.destination, NpmPackage.archive))
     const integrity: string = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
     const args: string[] = [
       'publish',
@@ -393,14 +387,16 @@ export class NpmPackage {
       NpmEnvironment.manifest.name + '@' + NpmEnvironment.manifest.version + ' 已公开'
     switch (action.get()) {
       case 'publish': {
-        const reuse: boolean = NpmPackage.args.parse(
-          parseArgs({ args: process.argv.slice(3), options: { archive: { type: 'boolean' } } })
-            .values,
-        )
+        const archive: boolean = parseArgs({
+          args: process.argv.slice(3),
+          options: { archive: { type: 'boolean', default: false } },
+        }).values.archive
+        if (!archive)
+          throw new PublicationError('请使用 pnpm run publish:npm --archive 上传已构建的归档')
         await NpmPackage.publishOnce(
           (): Promise<boolean> => NpmPackage.published(),
           (): boolean => existsSync(NpmPackage.receipt),
-          (): Promise<void> => NpmPackage.uploadArchive(reuse),
+          NpmPackage.uploadArchive,
         )
         console.log(label + ' ' + NpmPackage.versionUrl)
         return
