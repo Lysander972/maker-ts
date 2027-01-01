@@ -60,19 +60,16 @@ export class BuildCommand {
   /**
    * @need implementation: impl-author-flow
    */
-  private analyze(
-    scenario: string = '',
-    persist: boolean = false,
-  ): Result<PreparedBuild, Diagnostic> {
+  private analyze(scenario: string = ''): Result<PreparedBuild, Diagnostic> {
     const rejected: (diagnostic: Diagnostic) => Result<PreparedBuild, Diagnostic> = Result.Error
     try {
       const project: AuthorProject = new AuthorProject(
         resolve(this.projectRoot, 'tsconfig.json'),
         scenario,
       )
-      project.checkLayout()
       const resources: StaticResources = StaticResources.create(project)
-      resources.synchronize(persist)
+      project.checkLayout(resources.catalog.directory)
+      resources.synchronize(false)
       return Result.Ok({
         project,
         resources,
@@ -170,7 +167,7 @@ export class BuildCommand {
       if (existsSync(input)) files.set('.project/' + voice, readFileSync(input))
     }
     const inputs: Map<string, string> = new Map()
-    for (const [source, target] of resources.build.outputs) {
+    for (const [source, target] of resources.build.files()) {
       const encoded: Option<Buffer> = Option.fromUndefined(resources.build.buffers.get(source))
       if (encoded.isNone()) inputs.set('built-assets/' + target, resources.build.input(source))
       files.set(
@@ -321,7 +318,7 @@ export class BuildCommand {
 
   /** @throws {ResourceError} */
   private async run(emit: boolean, receive: Option<SourceMapReceiver>): Promise<number> {
-    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', emit)
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze()
     if (analysis.isError()) {
       console.error(analysis.error.rule + ' ' + analysis.error.message)
       return 1
@@ -353,7 +350,9 @@ export class BuildCommand {
         )
         return 1
       }
+    resources.synchronize(true)
     this.write(resources, result, layouts, ui, retained)
+    resources.catalog.write()
     if (receive.isSome()) receive.value.receive(result.sourceMaps)
     return 0
   }

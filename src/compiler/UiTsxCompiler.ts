@@ -262,10 +262,9 @@ export class UiTsxCompiler {
     for (const entry of bindings.value.elements) {
       if (entry.isTypeOnly) continue
       const original: Option<ts.ModuleExportName> = Option.fromUndefined(entry.propertyName)
-      if (
-        moduleName !== 'maker/assets' ||
-        (original.isSome() ? original.value.text : entry.name.text) !== 'assets'
-      )
+      const imported: string = original.isSome() ? original.value.text : entry.name.text
+      if (moduleName === 'maker' && imported === 'I18n') continue
+      if (moduleName !== 'maker/assets' || imported !== 'assets')
         throw this.invalid(entry, '页面只允许导入类型和静态资源')
       table = Option.Some(entry.name.text)
     }
@@ -398,6 +397,21 @@ export class UiTsxCompiler {
     if (expr.isNone()) throw this.invalid(attr, '需要静态属性值')
     return this.literal(expr.value, ids, path)
   }
+  /** @throws {LayoutError} */
+  private translation(value: ts.CallExpression, ids: DocumentIds, path: string): Option<string> {
+    if (ids.resources.isSome() && value.arguments.length === 1) {
+      const reference: Option<string> = ids.resources.value.reference(value)
+      if (reference.isSome()) {
+        this.bindings.push(path)
+        return reference
+      }
+      const message: Option<string> = Option.fromUndefined(
+        ids.resources.value.catalog.messages.get(value),
+      )
+      if (message.isSome()) return message
+    }
+    throw this.invalid(value, '不接受动态表达式')
+  }
   /**
    * 不支持动态属性表达式。
    * @throws {LayoutError}
@@ -407,6 +421,7 @@ export class UiTsxCompiler {
     ids: DocumentIds,
     path: string,
   ): Option<NonNullable<z.util.JSONType>> {
+    if (ts.isCallExpression(value)) return this.translation(value, ids, path)
     if (ts.isPropertyAccessExpression(value)) return Option.Some(this.assetValue(value, ids, path))
     if (ts.isStringLiteral(value)) return Option.Some(value.text)
     if (ts.isNumericLiteral(value)) return Option.Some(this.number(value))

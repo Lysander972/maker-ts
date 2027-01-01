@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { Dict, Option } from 'static-oop-for-aot'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -5,6 +6,13 @@ import Ajv from 'ajv'
 import { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
 import { MakerPackage } from '../workspace/MakerPackage.ts'
+
+export interface LanguageSettings {
+  readonly enabled: boolean
+  readonly source_lang: string
+  readonly target_langs: readonly string[]
+  readonly translations_dir: string
+}
 
 interface ResourceGroups {
   readonly groups: ReadonlyMap<string, string[]>
@@ -25,6 +33,21 @@ export class MakerConfiguration {
     'elevenlabs-voice-mapping.json',
   ]
   private static readonly schema: Ajv.Ajv = new Ajv({ allErrors: true, jsonPointers: true })
+  /**
+   * @need implementation: impl-typed-i18n
+   */
+  public get languages(): LanguageSettings {
+    const text: Option<string> = Option.fromUndefined(this.documents.get('i18n.json'))
+    assert.ok(text.isSome())
+    return MakerConfiguration.languageSchema.parse(JSON.parse(text.value))
+  }
+  private static readonly languageSchema: z.ZodType<LanguageSettings> = z.object({
+    enabled: z.boolean().default(true),
+    source_lang: z.string(),
+    target_langs: z.array(z.string()),
+    translations_dir: z.string().default('../i18n'),
+  })
+  private constructor() {}
   public readonly documents: Map<string, string> = new Map()
   /**
    * @need implementation: impl-server-entry
@@ -66,7 +89,6 @@ export class MakerConfiguration {
     }
     return config
   }
-  private constructor() {}
   /**
    * JSON 语法错误。
    * @throws {AssetError}

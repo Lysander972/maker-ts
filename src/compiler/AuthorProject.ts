@@ -33,6 +33,7 @@ export class AuthorProject {
   public readonly scripts: string
   public readonly builtAssets: string
   public readonly base: string
+  public readonly libraries: Set<string> = new Set()
   public readonly virtualSources: Map<string, ts.SourceFile> = new Map()
   public readonly entry: string
   public readonly config: ts.ParsedCommandLine
@@ -43,7 +44,9 @@ export class AuthorProject {
     const key: string = resolve(file)
     const current: Option<ts.SourceFile> = Option.fromUndefined(this.pages.get(key))
     if (current.isSome()) return current.value
-    const text: Option<string> = Option.fromUndefined(this.system.readFile(file))
+    const text: Option<string> = Option.fromUndefined(this.virtualSources.get(key))
+      .map((source: ts.SourceFile): string => source.text)
+      .orElse(Option.fromUndefined(this.system.readFile(file)))
     assert.ok(text.isSome())
     const source: ts.SourceFile = ts.createLanguageServiceSourceFile(
       file,
@@ -103,18 +106,20 @@ export class AuthorProject {
    * 作者文件必须放在规定的目录。
    * @throws {AssetError}
    */
-  public checkLayout(): void {
+  public checkLayout(translations: string = resolve(this.base, 'i18n')): void {
     if (this.root !== resolve(this.base, 'src'))
       throw new AssetError('tsconfig.json', 'rootDir 必须为 src/')
-    this.checkDirectory('')
+    this.checkDirectory('', translations)
   }
   /**
    * 检查未被 tsconfig 收录的文件。
    * @throws {AssetError}
    */
-  private checkDirectory(dir: string): void {
+  private checkDirectory(dir: string, translations: string): void {
     for (const entry of readdirSync(resolve(this.base, dir), { withFileTypes: true })) {
       const file: string = dir + entry.name
+      if (entry.isFile() && file.endsWith('.json') && resolve(this.base, dir) === translations)
+        continue
       if (entry.isDirectory()) {
         if (
           ['node_modules', 'bower_components', 'jspm_packages', '.git'].includes(entry.name) ||
@@ -131,7 +136,7 @@ export class AuthorProject {
           ].includes(file)
         )
           continue
-        this.checkDirectory(file + '/')
+        this.checkDirectory(file + '/', translations)
       } else if (entry.isFile() && !entry.name.startsWith('.')) this.checkPath(file)
     }
   }

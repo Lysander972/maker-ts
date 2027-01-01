@@ -162,7 +162,13 @@ export class TypeScriptToLuaCompiler {
         })
       }
     }
-    return { program, options: program.getCompilerOptions(), host, errors, scripts }
+    return {
+      program,
+      options: program.getCompilerOptions(),
+      host,
+      errors,
+      scripts: scripts.filter((file: ts.SourceFile): boolean => !resources.catalog.isData(file)),
+    }
   }
   private static plugins(
     compilation: Compilation,

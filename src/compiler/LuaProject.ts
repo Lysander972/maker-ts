@@ -1,3 +1,4 @@
+import { transformExpressionList } from 'typescript-to-lua/dist/transformation/visitors/expression-list.js'
 import { Dict, Option } from 'static-oop-for-aot'
 import { GameLibraries } from './GameLibraries.ts'
 import assert from 'node:assert/strict'
@@ -48,6 +49,20 @@ export class LuaProject implements lua.Plugin {
   }
 
   public readonly visitors: lua.Visitors = {
+    ...Dict.fromEntries([
+      [
+        ts.SyntaxKind.ClassDeclaration,
+        (node: ts.ClassDeclaration, context: lua.TransformationContext): lua.Statement[] =>
+          this.resources.catalog.erased.has(node) ? [] : context.superTransformStatements(node),
+      ],
+    ]),
+    ...Dict.fromEntries([
+      [
+        ts.SyntaxKind.VariableStatement,
+        (node: ts.VariableStatement, context: lua.TransformationContext): lua.Statement[] =>
+          this.resources.catalog.erased.has(node) ? [] : context.superTransformStatements(node),
+      ],
+    ]),
     // 先让内层访问器处理原调用的参数，再为页面加载结果添加 assert。
     ...Dict.fromEntries([
       [ts.SyntaxKind.CallExpression, { priority: 1, transform: this.call.bind(this) }],
@@ -180,7 +195,53 @@ export class LuaProject implements lua.Plugin {
       this.checkEventFields(context, source, events)
   }
 
+  /**
+   * @format-exempt Maker 原文中的数字位置参数为 {0}、{1} 等。
+   * @need implementation: impl-typed-i18n
+   */
+  private translate(
+    node: ts.CallExpression,
+    context: lua.TransformationContext,
+    text: string,
+  ): lua.Expression {
+    const source: lua.StringLiteral = lua.createStringLiteral(text, node)
+    const args: lua.Expression[] = transformExpressionList(context, node.arguments.slice(1))
+    if (this.resources.catalog.settings.enabled)
+      return lua.createCallExpression(lua.createIdentifier('_tr'), [source, ...args], node)
+    if (args.length === 0) return source
+    const keys: lua.Identifier[] = args.map((_: lua.Expression, i: number): lua.Identifier =>
+      lua.createIdentifier('arg' + String(i)),
+    )
+    const values: lua.Expression[] = []
+    let offset: number = 0
+    const marker: RegExp = new RegExp('\\{(\\d+)\\}', 'g')
+    text.replace(marker, (token: string, slot: string, at: number): string => {
+      const index: number = Number(slot)
+      const key: Option<lua.Identifier> = Option.fromUndefined(keys[index])
+      assert.ok(key.isSome())
+      values.push(
+        lua.createStringLiteral(text.slice(offset, at)),
+        lua.createCallExpression(lua.createIdentifier('tostring'), [key.value]),
+      )
+      offset = at + token.length
+      return token
+    })
+    const value: lua.Expression = values.reduceRight(
+      (right: lua.Expression, left: lua.Expression): lua.Expression =>
+        lua.createBinaryExpression(left, right, lua.SyntaxKind.ConcatOperator),
+      lua.createStringLiteral(text.slice(offset)),
+    )
+    const format: lua.FunctionExpression = lua.createFunctionExpression(
+      lua.createBlock([lua.createReturnStatement([value])]),
+      keys,
+    )
+    return lua.createCallExpression(lua.createParenthesizedExpression(format), args, node)
+  }
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
+    const asset: Option<string> = this.resources.reference(node)
+    if (asset.isSome()) return lua.createStringLiteral(asset.value, node)
+    const message: Option<string> = Option.fromUndefined(this.resources.catalog.messages.get(node))
+    if (message.isSome()) return this.translate(node, context, message.value)
     const expression: lua.Expression = context.superTransformExpression(node)
     const declaration: Option<NonNullable<ts.Signature['declaration']>> = Option.fromUndefined(
       context.checker.getResolvedSignature(node),
@@ -313,6 +374,12 @@ export class LuaProject implements lua.Plugin {
     ).flatMap((symbol: ts.Symbol): Option<ts.Declaration> =>
       Option.fromUndefined(symbol.valueDeclaration),
     )
+    if (
+      module.isSome() &&
+      ts.isSourceFile(module.value) &&
+      this.resources.catalog.isData(module.value)
+    )
+      return []
     const bindings: Option<ts.NamedImportBindings> = Option.fromUndefined(
       statement.importClause,
     ).flatMap((clause: ts.ImportClause): Option<ts.NamedImportBindings> =>

@@ -102,6 +102,48 @@ npm run maker -- doctor
 
 例如把 `.project/settings.json` 中的 `'@runtime'` 设为 `{ multiplayer: { enabled: true, max_players: 4 } }`。将 `enabled` 写成字符串会得到类型错误。命令选项只影响当次请求。
 
+## 类型化多语言
+
+在 `.project/i18n.json` 中设置 `enabled: true`、`source_lang: "zh_CN"` 和 `target_langs: ["en"]`。配置文件使用 JSON。下面的例子使用 `assets/title.png` 和 `assets/en/art.png`。
+
+在 `src/i18n.ts` 导出共享原文和默认资源。
+
+```ts
+import { assets } from 'maker/assets'
+
+export const source = {
+  text: { start: '开始', level: '第 {0} 关' },
+  resources: { title: assets.title$png },
+} as const
+```
+
+maker-ts 根据目标语言从通用基类 `Language` 派生语言抽象类。英文实现可放在 `src/i18n/English.ts`。
+
+```ts
+import { Language_en, type TextTranslations, type ResourceTranslations } from 'maker'
+import { assets } from 'maker/assets'
+import type { source } from '../i18n'
+
+type Source = typeof source
+
+export class English extends Language_en<Source> {
+  public override readonly text = {
+    start: 'Start',
+    level: 'Level {0}',
+  } satisfies TextTranslations<Source>
+
+  public override readonly resources = {
+    title: assets.en.art$png,
+  } satisfies ResourceTranslations<Source>
+}
+```
+
+同一语言最多一个具体实现类。各模块可以导出静态对象，在唯一实现类里用对象展开汇总。重复键会同时报告两处位置。只覆盖有差异的条目，空组写 `{}`。仅使用自动翻译的目标语言可以省略实现类。
+
+游戏从 `maker` 导入 `I18n`。TS 里用 `I18n.text('level', 3)` 传入位置参数。静态 TSX 属性可用 `text={I18n.text('start')}` 和 `backgroundImage={I18n.resource('title')}`。使用字面量键，位置参数从 `{0}` 起依次编号，译文可以调整编号出现的顺序。
+
+运行 `npm run check:types` 检查语言类、参数和资源引用。运行 `npm run build` 将原文到译文的映射合并进 `i18n/en.json`，把英文标题图输出为 `built-assets/title@en.png`。同样的映射适用于配音和字体。默认文件和变体使用相同扩展名。出现已有人工译文冲突时，按报告的原文和文件位置处理。Maker 在多语言构建时完成翻译键替换，运行时按语言加载变体。
+
 ## 本库命令
 
 运行 `npm run` 列出当前工程脚本。查看单项参数用 `npm run test:visual -- --help`，查看 Maker 子命令用 `npm run maker -- --help`。

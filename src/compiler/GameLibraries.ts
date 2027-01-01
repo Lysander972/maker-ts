@@ -336,6 +336,7 @@ export class Option<T> {
   /** @throws {OutputConflict} */
   private static source(project: AuthorProject, path: string, code: string): void {
     if (existsSync(path)) throw new OutputConflict(path, '游戏源码与运行库重名 ' + path)
+    project.libraries.add(path)
     project.virtualSources.set(path, ts.createSourceFile(path, code, ts.ScriptTarget.Latest, true))
   }
 }

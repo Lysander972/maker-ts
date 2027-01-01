@@ -1,3 +1,4 @@
+import { LanguageCatalog } from './LanguageCatalog.ts'
 import { Dict, Option } from 'static-oop-for-aot'
 import type { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
@@ -110,6 +111,10 @@ export class StaticResources {
 
   private readonly root: string
   private readonly project: AuthorProject
+  /**
+   * @need implementation: impl-typed-i18n
+   */
+  public readonly catalog: LanguageCatalog
   public readonly configuration: MakerConfiguration
   public readonly paths: readonly string[]
   public readonly build: AssetBuild
@@ -121,9 +126,11 @@ export class StaticResources {
    * @throws {AssetError}
    * @throws {OutputConflict}
    */
-  public static create(project: AuthorProject): StaticResources {
-    const configuration: MakerConfiguration = MakerConfiguration.load(project.base)
-    const paths: string[] = StaticResources.scan(resolve(project.base, 'assets')).sort()
+  public static create(
+    project: AuthorProject,
+    configuration: MakerConfiguration = MakerConfiguration.load(project.base),
+    paths: readonly string[] = StaticResources.scan(resolve(project.base, 'assets')).sort(),
+  ): StaticResources {
     const build: AssetBuild = AssetBuild.create(project.base, paths, configuration.keep)
     const resources: StaticResources = new StaticResources(project, configuration, paths, build)
     const pages: string[] = project.inputs(true).sort()
@@ -149,6 +156,7 @@ export class StaticResources {
     this.build = build
     this.root = project.base
     this.tree = this.indexAssets(paths, '', '    ')
+    this.catalog = new LanguageCatalog(project, configuration.languages, StaticResources.identifier)
   }
   /**
    * 静态资源与页面共用 Maker 的 assets 目录。
@@ -270,7 +278,7 @@ export class StaticResources {
   public synchronize(persist: boolean = true): void {
     const types: string = resolve(this.root, '_build/types')
     const lines: string[] = ["declare module 'maker/assets' {", '  export const assets: {']
-    lines.push(...this.declarations, '  }', '}')
+    lines.push(...this.declarations, '  }', '}', this.catalog.declarations())
     this.nodes.clear()
     for (const file of this.project.inputs(true)) {
       const ids: Set<string> = new Set()
@@ -395,15 +403,30 @@ export class StaticResources {
       ts.forEachChild(node, visit)
     }
     for (const file of program.getSourceFiles())
-      if (!file.isDeclarationFile && !this.project.virtualSources.has(resolve(file.fileName)))
+      if (!file.isDeclarationFile && !this.project.libraries.has(resolve(file.fileName)))
         visit(file)
     if (errors.length === 0) {
-      this.build.plan(this.references.values())
+      this.planAssets(program)
       errors.push(...this.textureDiagnostics(program, checker))
       for (const [source, target] of this.build.outputs)
         if (source !== target) this.outputs.add('assets/' + source, 'built-assets/' + target)
     }
     return errors
+  }
+  /** @throws {AssetError}
+   * @throws {OutputConflict}
+   */
+  private planAssets(program: ts.Program): void {
+    this.catalog.analyze(program, this.references)
+    for (const [call, file] of this.catalog.resources) this.references.set(call, file)
+    this.build.plan(
+      this.catalog.roots(this.references),
+      this.catalog.variants,
+      this.catalog.settings.enabled ? this.catalog.settings.target_langs : [],
+    )
+    for (const [target, source] of this.build.variants)
+      if (target !== this.build.target(source))
+        this.outputs.add('assets/' + source, 'built-assets/' + target)
   }
   /**
    * @need implementation: impl-text-overflow-lint
@@ -445,7 +468,7 @@ export class StaticResources {
       ts.forEachChild(node, visit)
     }
     for (const file of program.getSourceFiles())
-      if (!file.isDeclarationFile && !this.project.virtualSources.has(resolve(file.fileName)))
+      if (!file.isDeclarationFile && !this.project.libraries.has(resolve(file.fileName)))
         visit(file)
     return errors
   }
@@ -712,7 +735,7 @@ export class StaticResources {
   public copy(compiled: ReadonlyMap<string, string>, retained: ReadonlySet<string>): AssetReport {
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
-    for (const [source, path] of this.build.outputs)
+    for (const [source, path] of this.build.files())
       files.set(resolve(this.project.builtAssets, path), (): Buffer =>
         readFileSync(this.build.input(source)),
       )

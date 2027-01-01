@@ -1,3 +1,4 @@
+import type { LanguageVariant } from './LanguageCatalog.ts'
 import { Option } from 'static-oop-for-aot'
 import sharp from 'sharp'
 import type { Metadata, Sharp } from 'sharp'
@@ -53,6 +54,26 @@ export class AssetBuild {
   private readonly config: AssetOptions
   private readonly dependencies: AssetDependencies
   private readonly overrides: Map<string, ImageFile> = new Map()
+  /**
+   * @need implementation: impl-typed-i18n
+   */
+  public readonly variants: Map<string, string> = new Map()
+  private readonly mappings: LanguageVariant[] = []
+  private readonly variantsOnly: Set<string> = new Set()
+  public files(): [string, string][] {
+    const files: [string, string][] = []
+    for (const [source, target] of this.targets)
+      if (!this.variantsOnly.has(source)) files.push([source, target])
+    for (const [target, source] of this.variants)
+      if (
+        !Option.fromUndefined(this.targets.get(source)).mapOr(
+          false,
+          (name: string): boolean => name === target,
+        )
+      )
+        files.push([source, target])
+    return files
+  }
   private readonly targets: Map<string, string> = new Map()
   private readonly encodings: Map<string, ImageSettings> = new Map()
   private readonly encoded: Map<string, string> = new Map()
@@ -79,8 +100,8 @@ export class AssetBuild {
     root: string,
     paths: readonly string[],
     keep: readonly string[],
+    config: AssetOptions = AssetConfig.read(root),
   ): AssetBuild {
-    const config: AssetOptions = AssetConfig.read(root)
     const build: AssetBuild = new AssetBuild(root, paths, keep, config)
     build.checkImages()
     return build
@@ -119,8 +140,95 @@ export class AssetBuild {
    * 依赖文件解析失败。
    * @throws {AssetError}
    */
-  public plan(roots: Iterable<string>): void {
-    this.dependencies.collect(roots, this.config)
+  public plan(
+    roots: Iterable<string>,
+    variants: readonly LanguageVariant[] = [],
+    codes: readonly string[] = [],
+  ): void {
+    this.planVariants(new Set(roots), variants, codes)
+    this.planTargets()
+    this.resolveVariants()
+  }
+  /** @throws {AssetError} */
+  private planVariants(
+    ordinary: ReadonlySet<string>,
+    variants: readonly LanguageVariant[],
+    codes: readonly string[],
+  ): void {
+    const mappings: LanguageVariant[] = [...variants]
+    mappings.push(...this.nativeVariants(codes))
+    this.dependencies.collect(ordinary, this.config)
+    for (const item of mappings) {
+      if (!this.dependencies.retained.has(item.base)) continue
+      const ext: string = posix.extname(item.base)
+      const target: string =
+        item.base.slice(0, item.base.length - ext.length) + '@' + item.code + ext
+      const previous: Option<string> = Option.fromUndefined(this.variants.get(target))
+      if (previous.isSome() && previous.value !== item.source)
+        throw new AssetError(target, '语言资源冲突 ' + previous.value + ' ' + item.source)
+      this.variants.set(target, item.source)
+      this.mappings.push(item)
+      if (
+        item.source !== target &&
+        !ordinary.has(item.source) &&
+        !this.dependencies.fixed.has(item.source)
+      )
+        this.variantsOnly.add(item.source)
+    }
+    if (this.variants.size > 0) this.dependencies.collect(this.variants.values(), this.config)
+    for (const file of this.dependencies.fixed) this.variantsOnly.delete(file)
+  }
+  // Maker 按默认资源的实际扩展名寻找变体。组内有图片无法转码时，整组保留原格式。
+  private resolveVariants(): void {
+    if (this.mappings.length === 0) return
+    this.alignFormats()
+    for (let i: number = this.imagesBuilt.length - 1; i >= 0; i -= 1) {
+      const image: Option<ImageRecord> = Option.fromUndefined(this.imagesBuilt[i])
+      if (image.isSome() && image.value.target !== this.target(image.value.source))
+        this.imagesBuilt.splice(i, 1)
+    }
+    this.variants.clear()
+    for (const item of this.mappings) {
+      const base: string = this.target(item.base)
+      const ext: string = posix.extname(base)
+      this.variants.set(
+        base.slice(0, base.length - ext.length) + '@' + item.code + ext,
+        item.source,
+      )
+    }
+  }
+  private alignFormats(): void {
+    let changed: boolean = true
+    while (changed) {
+      changed = false
+      for (const item of this.mappings) {
+        if (posix.extname(this.target(item.source)) === posix.extname(this.target(item.base)))
+          continue
+        for (const path of [item.source, item.base]) {
+          if (this.target(path) === path) continue
+          changed = true
+          this.targets.set(path, path)
+          this.encodings.delete(path)
+          this.buffers.delete(path)
+          this.encoded.delete(path)
+        }
+      }
+    }
+  }
+  private nativeVariants(codes: readonly string[]): LanguageVariant[] {
+    const mappings: LanguageVariant[] = []
+    if (codes.length === 0) return mappings
+    const members: Set<string> = new Set(this.paths)
+    for (const base of this.paths) {
+      const ext: string = posix.extname(base)
+      for (const code of codes) {
+        const source: string = base.slice(0, base.length - ext.length) + '@' + code + ext
+        if (members.has(source)) mappings.push({ base, source, code })
+      }
+    }
+    return mappings
+  }
+  private planTargets(): void {
     for (const file of this.dependencies.retained) {
       this.targets.set(file, file)
       if (!this.config.images.enabled || this.dependencies.fixed.has(file)) continue
@@ -171,7 +279,8 @@ export class AssetBuild {
    * @need implementation: impl-typescript-lua-translation
    */
   public useBuiltPaths(): void {
-    for (const [target, source] of this.originalPaths()) this.targets.set(source, target)
+    for (const [target, source] of this.originalPaths())
+      if (!this.variants.has(target)) this.targets.set(source, target)
   }
   private static async compress(image: Sharp, suffix: string, quality: number): Promise<Buffer> {
     if (suffix === '.png') image.png({ palette: true, quality })
@@ -285,6 +394,7 @@ export class AssetBuild {
         }
       }
     }
+    this.resolveVariants()
   }
   /** @fallback 已裁剪的文件没有输出路径，以空串记录。 */
   public summarize(): AssetReport {
@@ -303,7 +413,9 @@ export class AssetBuild {
     let outputBytes: number = 0
     for (const source of this.paths) {
       const before: number = statSync(resolve(this.directory, source)).size
-      const target: string = Option.fromUndefined(this.targets.get(source)).getOr('')
+      const target: string = this.variantsOnly.has(source)
+        ? ''
+        : Option.fromUndefined(this.targets.get(source)).getOr('')
       const after: number = target.length === 0 ? 0 : statSync(this.input(source)).size
       inputBytes += before
       if (target.length === 0) prunedBytes += before
@@ -315,6 +427,17 @@ export class AssetBuild {
         quality = settings.value.quality
       }
       files.push({ source, target, inputBytes: before, outputBytes: after, quality })
+    }
+    const uncounted: Set<string> = new Set(this.variantsOnly)
+    for (const [target, source] of this.variants) {
+      if (target === this.target(source)) continue
+      const after: number = statSync(this.input(source)).size
+      const before: number = uncounted.delete(source)
+        ? statSync(resolve(this.directory, source)).size
+        : 0
+      prunedBytes -= before
+      outputBytes += after
+      files.push({ source, target, inputBytes: before, outputBytes: after, quality: 0 })
     }
     const compressedBytes: number = inputBytes - prunedBytes - outputBytes
     const report: AssetReport = { inputBytes, prunedBytes, compressedBytes, outputBytes, files }

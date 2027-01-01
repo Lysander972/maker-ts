@@ -2197,6 +2197,131 @@ UI 双向转换
 
    node:test 核对提审原图和配置引用的一致性，核对可编辑支持文件白名单与配置诊断、传递引用、资源保留清单、编码格式与质量、路径改写与导回、增量清理和字节统计。
 
+.. source:: 类型化语言继承体系与实现类门禁
+   :id: req-typed-i18n
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   maker-ts 提供通用语言基类和具体语言抽象类。用户继承对应语言的抽象类，实现该语言的标准文本翻译和其他资源的翻译映射。游戏代码与翻译表共享类型约束。
+
+   同一 TS 游戏工作区内，每种语言至多有一个具体实现类。即使翻译内容互补，门禁也必须拒绝同一语言的第二个具体实现类。翻译数据可以分文件维护，由该语言唯一的具体实现类汇总，汇总时拒绝重复键。
+
+.. interpretation:: 由语言抽象类确定身份，由用户实现翻译
+   :id: interpretation-typed-i18n
+   :status: active
+   :implements: req-typed-i18n
+
+   通用基类定义文本和资源映射的共同约束。具体语言抽象类绑定唯一语言码，用户实现类只提供该语言的数据。所有语言共享游戏的原文和默认资源定义。TS 和 TSX 按同一组键引用文本和资源，切换语言无需在业务代码中逐处判断。
+
+   门禁在整个 TS 游戏工作区内按语言码检查具体实现类的唯一性。只使用 Maker 自动翻译和原生资源变体的语言可以没有具体实现类。分文件维护的翻译数据由同一个类汇总，按语言、分组和业务键检查重复定义。
+
+.. design:: 通用语言基类、具体语言抽象类与游戏实现类
+   :id: dsn-typed-i18n
+   :status: proposed
+   :implements: interpretation-typed-i18n, dsn-author-projection, design-build-artifact-agents
+
+   **三层公开契约**
+
+   1. maker-ts 提供抽象基类 ``Language<Code, S>``。Code 表示语言码，S 表示游戏共享的原文和默认资源。基类声明只读的 ``text`` 与 ``resources``，分别由 ``TextTranslations<S>`` 和 ``ResourceTranslations<S>`` 约束。
+   2. maker-ts 按 ``.project/i18n.json`` 的 ``target_langs`` 生成具体语言抽象类声明。例如 ``abstract class Language_en<S> extends Language<'en', S>`` 将英文固定为 ``en``。沿用工程声明生成流程和静态成员标识符编码，类名只用于引用，语言码取自基类的字面量类型。
+   3. 游戏作者继承对应的具体语言抽象类，填写该语言的文本和资源映射。各语言共享 ``src/i18n.ts`` 导出的 ``source``，其中 ``text`` 的值是原文字面量，``resources`` 的值是 ``maker/assets`` 静态成员。源语言由 ``source_lang`` 指定，直接使用原文和默认资源。
+
+   .. code-block:: typescript
+
+      // src/i18n.ts
+      import { assets } from 'maker/assets'
+
+      export const source = {
+        text: { start: '开始', level: '第 {0} 关' },
+        resources: { title: assets.ui.title$png, voice: assets.audio.intro$ogg },
+      } as const
+
+   .. code-block:: typescript
+
+      // src/i18n/English.ts
+      import { Language_en, type TextTranslations, type ResourceTranslations } from 'maker'
+      import { assets } from 'maker/assets'
+      import type { source } from '../i18n'
+
+      type Source = typeof source
+
+      export class English extends Language_en<Source> {
+        public override readonly text = {
+          start: 'Start',
+          level: 'Level {0}',
+        } satisfies TextTranslations<Source>
+
+        public override readonly resources = {
+          title: assets.ui.english$png,
+          voice: assets.audio.welcome$ogg,
+        } satisfies ResourceTranslations<Source>
+      }
+
+   两组映射均允许只填写有差异的项，空组用 ``{}`` 表示。文本只接受已声明文本键和字符串译文，资源只接受已声明资源键和对应类型的静态资源。保留具体键名和文件类型。目标语言可沿用标准 Maker 自动翻译和已有资源变体，无需为此创建空实现类。
+
+   **消费方式**
+
+   游戏从 ``maker`` 使用 ``I18n.text('start')``、``I18n.text('level', 3)`` 和 ``I18n.resource('title')``。工程声明从 S 推导键、位置参数元组和默认资源的具体 Asset 类型。静态 TSX 属性支持无参文本及资源引用，带运行时参数的文本在 TS 更新界面时求值。类型化语言声明和翻译表只供构建使用。源码重命名或删除条目时，同时定位实现类和调用点的失效引用。
+
+.. design:: 每种语言至多一个具体实现类
+   :id: dsn-i18n-implementation-gate
+   :status: approved
+   :implements: interpretation-typed-i18n, dsn-typed-i18n
+
+   采用单一实现类方案。允许将大表拆为多个 TS 数据文件，由该语言唯一的具体实现类汇总。即使两个类的键完全不相交，同一语言的第二个具体实现类也触发门禁。
+
+   * 复用 TypeScript Program 和类型检查器遍历游戏源码中的类声明，沿继承关系解析到 maker-ts 提供的具体语言抽象类。直接绕过该层、改绑语言码或使用与共享定义不一致的契约均报错。抽象类不占用实现名额。按声明身份去重，别名导入和重复导出只计一次。未被游戏入口导入的实现类同样受检。
+   * 按语言码汇总具体类，包含间接继承得到的具体子类。发现重复时列出语言码、类名及各声明的文件和行列，阻止构建。检查在写入译文和资源前完成，不执行用户代码。
+   * 汇总数据文件时，在对象展开覆盖发生前按语言、分组、业务键检查重复定义，值相同也报出双方位置。不同语言可使用相同键。同一语言下不同键最终指向同一原文或同一变体路径时，分别执行文本与资源的产物冲突规则。
+
+.. design:: 标准 Maker 文本翻译与译文归属
+   :id: dsn-i18n-text
+   :status: proposed
+   :implements: dsn-i18n-implementation-gate
+
+   依据标准工程 ``engine-docs/recipes/i18n-translation.md``、``skills/i18n-edit/SKILL.md`` 和 ``urhox-libs/Engine/i18n.lua``。Maker 以原文查重，负责提取、生成翻译键、合并待翻译项和运行时查表。maker-ts 只补足 TS 键、参数检查与标准输入的生成。业务键仅供 TS 引用，构建将示例的 ``level`` 输出为 ``"第 {0} 关": "Level {0}"``。脚本调用交给官方 ``_tr`` 处理，静态界面写入原文供 Maker 提取。无需手写 ``t_xxx`` 或维护另一套运行时字典。
+
+   * ``{0}``、``{1}`` 等从零起按编号绑定位置参数，重复编号复用实参，译文可调整顺序。按原文推导所需参数个数，每项接受字符串或数字。检查编号及出现次数，缺参、多参、错号或漏译占位符均定位到对应表达式。原文中的 ``{name}``、``%d``、``%s`` 等保留原有格式化语义，分别核对命名标记与顺序格式符，避免把它们当成 ``_tr`` 的位置参数。
+   * 按官方 ``translations_dir`` 相对 ``.project/`` 解析目录，默认写入工程根目录 ``i18n/{lang}.json``。同一语言下相同原文的相同译文合并，不同译文报告双方位置。保留原文空白和转义语义。未指定译文交给 Maker 的自动翻译和项目配置处理。
+   * 与现有表逐项合并。保留语言实现类未接管的条目。已有非空译文与首次生成值不同，或上次由语言实现类写入的值又被外部改动且与本次不一致时，报告语言、原文、表路径和语言实现类位置，写入前停止。沿用增量构建清单记录实际新增或更新的条目及上次写入值。撤销映射时仅移除仍与上次写入值一致的自有条目。已有同值条目不因首次匹配而转移归属。``{lang}.pending.json``、``registry.json`` 及提取缓存由 Maker 管理。
+
+.. design:: 资源映射到 Maker 语言变体
+   :id: dsn-i18n-resources
+   :status: proposed
+   :implements: dsn-i18n-implementation-gate, dsn-asset-build
+
+   依据标准工程 ``engine-docs/recipes/i18n-resource.md``。原生引擎按默认路径和语言标签选择同目录变体。已有标准命名直接复用。语言实现类可选取其他目录、其他文件名的已登记资源，复用静态资源表、资源裁剪和产物路径检查，将选择结果写成标准变体。
+
+   * 示例中 ``assets/ui/english.png`` 对应 ``built-assets/ui/title@en.png``，``assets/audio/welcome.ogg`` 对应 ``built-assets/audio/intro@en.ogg``。字体同理。游戏始终引用默认资源，默认文件必须存在。缺少显式映射时保留原生变体。缺少变体时由 Maker 使用默认资源。语言切换、审核和画质等标签优先级沿用引擎。
+   * 复用 ``Asset`` 与路径字面量检查引用。按构建转换后的默认资源主名、语言码和扩展名确定变体路径，核对资源种类与实际格式。图片不能映射到音频，也不能只改扩展名伪装格式。多个来源占用同一变体路径时，同一来源复用，不同来源按既有产物冲突规则报错。
+   * 裁剪时从保留的默认资源追踪原生变体、语言实现类选中的资源和传递依赖。仅用作变体的文件只需输出变体路径，另有独立引用时保留其原路径。资源转换、元数据、增量清理及体积统计使用同一产物清单，保留作者原始文件。
+
+.. design:: 类型化翻译的检查、构建与验收
+   :id: dsn-i18n-acceptance
+   :status: proposed
+   :implements: dsn-i18n-text, dsn-i18n-resources
+
+   ``check:types``、``check``、``build`` 共用当次工程声明和映射分析，均执行实现类门禁。检查仅在内存中进行。构建在所有冲突检查通过后写入。``enabled: false`` 时保留源语言显示、位置参数替换和默认资源，跳过译文与映射变体生成，保留既有翻译表。沿用项目配置和现有命令。
+
+   * 用 ``node:test`` 验证英文和日文各一个实现类通过，英文只有自动翻译时通过。验证英文出现两个具体类时，无论内容相同、互补或冲突均失败，诊断同时定位两处声明。覆盖未导入的类、间接继承、绕过语言抽象类、重复导出和抽象中间类。核对单类汇总多个数据文件时互补条目通过、重复键失败，失败时保留原产物。
+   * 用 ``node:test`` 核对示例的类型推导、TS 与 TSX 产物、原文改名、语言增删、占位符重排和错误参数。覆盖部分翻译、相同原文冲突、已有人工译文、外部修改、映射删除、重复构建及失败前后文件一致性。
+   * 核对图片、配音和字体在裁剪及图片转换后的路径、默认文件保留、原生变体复用、错误类型、目标冲突、源文件删除与失效产物清理。
+   * 在 Maker Runtime 以源语言和目标语言核对同一界面的文本、参数值与实际加载的资源。示例应分别显示“第 3 关”和“Level 3”，英文加载对应标题图和配音。再核对无变体资源、语言切换后重新加载及关闭多语言的结果。
+
+.. implementation:: 类型化语言声明、翻译表与资源变体构建
+   :id: impl-typed-i18n
+   :status: active
+   :implements: dsn-typed-i18n, dsn-i18n-implementation-gate, dsn-i18n-text, dsn-i18n-resources
+
+   MakerConfiguration 使用现有配置与 schema。StaticResources 生成对应工程的声明。LanguageCatalog 复用 TypeScript 类型检查器解析继承和静态声明，按语言码检查唯一性，向 LuaProject 和 UiTsxCompiler 提供原文与静态资源。TranslationTable 合并标准译文并记录写入归属，AssetBuild 处理语言变体。普通检查在内存中完成，构建统一写入。
+
+.. verification:: 类型化语言与唯一实现回归
+   :id: verification-typed-i18n
+   :status: active
+   :implements: impl-typed-i18n, dsn-i18n-acceptance
+
+   test/i18n.test.ts 复用现有游戏工程与编译器的内存源码，检查语言绑定、未引用类与重复实现、分文件汇总、参数与键、TS 和 TSX 输出、译文合并和资源变体。WebEngine 使用 Maker Runtime 执行编译结果并断言源语言位置参数。目标语言按 Maker 提取构建后的结果验收。
+
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source
    :status: approved
