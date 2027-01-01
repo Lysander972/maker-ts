@@ -5,6 +5,7 @@ import { staticOop } from 'static-oop-for-aot'
 import { ESLint, Linter } from 'eslint'
 import { runJscpd } from 'jscpd'
 import { createRequire, findPackageJSON } from 'node:module'
+import fs from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { MakerServices } from '../src/cli/maker/services.ts'
 const { services: serviceTable, serviceInput, serviceMessage } = MakerServices
@@ -2088,7 +2089,7 @@ test('Maker UI declarations type-check nested static TSX authoring and recursive
 /**
  * @need verification: ver-maker-takeover
  */
-test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复执行不改写', (t) => {
+test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复执行不改写', async (t) => {
   const root = AuthorWorkspace.create(t, 'sdk-migrate-')
   const file = join(root, 'package.json')
   const template = files.get('package.json')!
@@ -2127,7 +2128,24 @@ test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复
     '{ // user config\n "compilerOptions":{"types":["node"],"strict":true},"include":["src",".maker/sdk/**/*.ts"],"extends":"./base.json"}',
   )
   writeFileSync(node, '{"exclude":["out"]}')
-  ProjectScaffolder.migrateSdk(root)
+  mkdirSync(join(root, '.githooks'))
+  const hook = join(root, '.githooks/check-index.ts')
+  writeFileSync(hook, '// custom hook')
+  const original = process.cwd()
+  const init = ProjectCommand.initializer(
+    MakerAdapter.load,
+    () => {},
+    () => false,
+  )
+  process.chdir(root)
+  try {
+    assert.equal(await init.run([]), 0)
+    assert.equal(await init.run([]), 0)
+  } finally {
+    process.chdir(original)
+  }
+  assert.equal(readFileSync(hook, 'utf8'), '// custom hook')
+  assert.ok(existsSync(join(root, 'src/main.ts')))
   assert.deepEqual(JSON.parse(readFileSync(game, 'utf8')), {
     compilerOptions: { types: ['node', 'maker-ts'], strict: true },
     include: ['src'],
@@ -2200,7 +2218,32 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
     process.chdir(root)
     try {
       assert.ok(ProjectScaffolder.residue(root).includes('engine-docs'))
-      assert.equal(await init.run([]), 0)
+      const remove = fs.promises.rm
+      let code = cloud ? 'EIO' : 'EPERM'
+      const deletion = t.mock.method(
+        fs.promises,
+        'rm',
+        async (path: fs.PathLike, options: fs.RmOptions) => {
+          if (path === join(root, 'engine-docs')) throw Object.assign(new Error(code), { code })
+          await remove(path, options)
+        },
+      )
+      try {
+        await assert.rejects(init.run([]), { code })
+        if (cloud) {
+          code = 'EPERM'
+          assert.equal(await init.run([]), 0)
+          assert.deepEqual(ProjectScaffolder.residue(root), ['engine-docs'])
+          for (code of ['EACCES', 'EROFS']) {
+            mkdirSync(join(root, 'urhox-libs'))
+            await ProjectScaffolder.cleanOriginal(root, cloud)
+            assert.equal(existsSync(join(root, 'urhox-libs')), false)
+          }
+        }
+      } finally {
+        deletion.mock.restore()
+      }
+      if (!cloud) assert.equal(await init.run([]), 0)
       const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
       assert.equal(readFileSync(join(root, '.project/project.json'), 'utf8'), project)
       assert.equal(pkg.scripts.custom, 'custom')
@@ -2208,7 +2251,7 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       assert.equal(pkg.scripts['sync-sdk'], undefined)
       assert.equal(pkg.devDependencies['@taptap/maker-mcp'], undefined)
       assert.equal(readFileSync(join(root, 'assets/keep.txt'), 'utf8'), 'original')
-      assert.deepEqual(ProjectScaffolder.residue(root), [])
+      assert.deepEqual(ProjectScaffolder.residue(root), cloud ? ['engine-docs'] : [])
       rmSync(join(root, 'eslint.config.ts'))
       writeFileSync(join(root, '.agents/skills/maker-sdk-lookup/SKILL.md'), 'stale')
       const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8')

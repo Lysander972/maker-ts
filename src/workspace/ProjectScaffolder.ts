@@ -1,6 +1,6 @@
 import { GameConfiguration } from './GameConfiguration.ts'
 import { resolve } from 'node:path'
-import { existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { promises, existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import ts from 'typescript'
 import { MakerPackage } from './MakerPackage.ts'
 import { Dict, Option } from 'static-oop-for-aot'
@@ -87,12 +87,9 @@ export class ProjectScaffolder {
     )
   }
 
-  public static isOriginal(root: string): boolean {
-    return (
-      existsSync(resolve(root, '.maker-mcp/config.json')) ||
-      ProjectScaffolder.residue(root).length > 0
-    )
-  }
+  private static readonly permissionError: z.ZodType<object> = z.object({
+    code: z.enum(['EPERM', 'EACCES', 'EROFS']),
+  })
 
   public static residue(root: string): string[] {
     const found: string[] = ProjectScaffolder.originalPaths.filter((path: string): boolean =>
@@ -131,13 +128,21 @@ export class ProjectScaffolder {
     return found
   }
 
-  public static cleanOriginal(root: string): void {
+  /**
+   * @need implementation: impl-maker-takeover
+   */
+  public static async cleanOriginal(root: string, cloud: boolean): Promise<void> {
     for (const path of ProjectScaffolder.residue(root)) {
       if (path === 'AGENTS.md' || path === '.gitignore') continue
       const target: string = path.startsWith('.agents/skills/')
         ? path.slice(0, -'/SKILL.md'.length)
         : path
-      rmSync(resolve(root, target), { recursive: true, force: true })
+      // 云端宿主可能禁止删除挂载的开发套件，继续清理其余项目。
+      await promises
+        .rm(resolve(root, target), { recursive: true, force: true })
+        .catch((error: unknown): void => {
+          if (!cloud || !ProjectScaffolder.permissionError.safeParse(error).success) throw error
+        })
     }
   }
 

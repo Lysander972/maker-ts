@@ -20,17 +20,14 @@ export class InitCommand {
     this.git = git
   }
   private readonly hook: string = '.githooks/pre-commit'
-  public run(takeover: boolean = false): number {
+  /**
+   * @need implementation: impl-maker-takeover
+   */
+  public run(): number {
     const files: ReadonlyMap<string, string> = this.scaffolder.create()
     const workspace: boolean = ProjectScaffolder.isWorkspace(resolve('.'))
-    for (const path of [...files.keys(), 'package-lock.json', 'scripts', 'built-assets'])
-      if (!takeover && path !== 'AGENTS.md' && existsSync(path)) {
-        console.error('目标已存在 ' + path)
-        return 1
-      }
-    if (takeover) ProjectScaffolder.cleanOriginal(resolve('.'))
-    this.writeFiles(files, takeover, workspace)
-    if (takeover) ProjectScaffolder.migrateSdk(resolve('.'))
+    this.writeFiles(files, workspace)
+    ProjectScaffolder.migrateSdk(resolve('.'))
     chmodSync(this.hook, 0o755)
     this.git.initialize()
     for (const dir of [
@@ -50,22 +47,17 @@ export class InitCommand {
   /**
    * @need implementation: impl-official-configuration
    */
-  private writeFiles(
-    files: ReadonlyMap<string, string>,
-    takeover: boolean,
-    workspace: boolean,
-  ): void {
+  private writeFiles(files: ReadonlyMap<string, string>, workspace: boolean): void {
     for (const [path, content] of files) {
       if (path === 'eslint.config.ts' && (workspace || globSync('eslint.config.*').length > 0))
         continue
       mkdirSync(dirname(resolve(path)), { recursive: true })
       if (path === 'AGENTS.md') ProjectScaffolder.updateGuide(resolve('.'), content)
-      else if (takeover && path === '.gitignore')
+      else if (path === '.gitignore' && existsSync(path))
         ProjectScaffolder.mergeIgnore(resolve('.'), content)
-      else if (takeover && path === 'package.json' && existsSync(path))
+      else if (path === 'package.json' && existsSync(path))
         ProjectScaffolder.migratePackage(path, content, workspace)
       else if (
-        !takeover ||
         !existsSync(path) ||
         (path.startsWith('.agents/skills/') && readFileSync(path, 'utf8') !== content)
       )

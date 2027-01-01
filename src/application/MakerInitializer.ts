@@ -44,10 +44,10 @@ export class MakerInitializer {
     const config: string = resolve(root, 'maker.json')
     const bound: boolean = existsSync(config)
     const legacyBinding: boolean = existsSync(resolve(root, '.maker-mcp/config.json'))
-    if (!reinitialize && selection.length === 0 && !bound && !legacyBinding)
-      return this.init.run(
-        ProjectScaffolder.isWorkspace(root) || ProjectScaffolder.isOriginal(root),
-      )
+    if (!reinitialize && selection.length === 0 && !bound && !legacyBinding) {
+      await ProjectScaffolder.cleanOriginal(root, false)
+      return this.init.run()
+    }
     if (bound && (lstatSync(config).isSymbolicLink() || selection.length > 0)) return 2
     if (bound) selection = ['--app-id', MakerProject.appId(root)]
     else if (legacyBinding && selection.length === 0)
@@ -63,7 +63,7 @@ export class MakerInitializer {
     if (legacyBinding) return this.reuse(root, config, bound, request.value.selection)
     const appId: string = await this.bind(root, request.value)
     if (!bound) writeFileSync(config, JSON.stringify({ appId }, null, 2) + '\n', { flag: 'wx' })
-    this.initialize(root, true)
+    await this.initialize(root, true)
     console.log('Maker 已绑定 ' + appId)
     return 0
   }
@@ -88,17 +88,22 @@ export class MakerInitializer {
    * @need implementation: impl-cloud-workflow
    * @throws {AssetError}
    */
-  private initialize(target: string, fetched: boolean): void {
-    this.init.run(true)
+  private async initialize(
+    target: string,
+    fetched: boolean,
+    cloud: boolean = false,
+  ): Promise<void> {
+    await ProjectScaffolder.cleanOriginal(target, cloud)
+    this.init.run()
     MakerProject.initialize(target, fetched ? this.git.remoteProject(target) : Option.None())
   }
   /** @throws {AssetError} */
-  private takeover(target: string, selection: readonly string[]): number {
+  private async takeover(target: string, selection: readonly string[]): Promise<number> {
     if (selection.length > 0) {
       console.error('容器使用宿主当前项目，运行 npm run init 补齐工作区文件。')
       return 2
     }
-    this.initialize(target, false)
+    await this.initialize(target, false, true)
     console.log('已接管当前容器项目。')
     return 0
   }
@@ -116,7 +121,12 @@ export class MakerInitializer {
   }
 
   /** @throws {AssetError} */
-  private reuse(target: string, config: string, bound: boolean, value: string): number {
+  private async reuse(
+    target: string,
+    config: string,
+    bound: boolean,
+    value: string,
+  ): Promise<number> {
     const id: string = MakerProject.bindingId()
     if (id !== value) {
       console.error(
@@ -124,7 +134,7 @@ export class MakerInitializer {
       )
       return 1
     }
-    this.initialize(target, false)
+    await this.initialize(target, false)
     if (!bound) writeFileSync(config, JSON.stringify({ appId: id }, null, 2) + '\n', { flag: 'wx' })
     console.log('已接管 Maker 项目 ' + value)
     return 0

@@ -120,6 +120,8 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1
 
+   云端初始化跳过宿主禁止删除的原版内容。无参数 init 可重跑修复未完成的工作区。
+
    已绑定的本地原版工程和由宿主管理的云端工程通过同一 init 迁入。保留绑定、配置、资源、旧玩法和用户指南正文，铺设 TS 工作区并移除原版 Agent 托管内容。重复初始化清除残留，doctor 报告接管状态。新项目与已有工程共用简短指令，迁入时自动补齐缺失的开发依赖。
 
 .. interpretation:: 通过工作区和绑定识别入口
@@ -127,12 +129,16 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-maker-takeover
 
+   云端逐项清理，遇到权限限制时继续处理其余内容并完成初始化。缺少工作区标记时，已有模板文件也应保留并补齐缺项。
+
    空目录交付完整模板。已有工程保留作者文件，补齐缺失的模板文件。云端复用宿主绑定并沿用无参数约定，本地已有原版绑定复用其项目 ID。
 
 .. design:: 本地与云端共用接管步骤
    :id: dsn-maker-takeover
    :status: approved
    :implements: int-maker-takeover
+
+   沿用云端判定，仅在云端清理原版内容时跳过 fs.promises.rm 返回的 EPERM、EACCES 和 EROFS。取消整批路径冲突检查，复用逐文件写入和配置迁移。
 
    init 使用模板清单写入工作区。更新指南时移除原版托管段。接管前后以同一清单识别原版技能、开发套件目录和忽略规则，保留运行时及用户 tools 内容。根目录 tools 不作为游戏素材或源码扫描。接管时按模板更新内置技能，保留用户配置和自写文件。迁移 package.json 和 TypeScript 配置时按字段保留自定义内容，移除旧版工具的同步命令、依赖和 SDK 引用，重复迁移不重写已生效的配置。通过 npm 按合并后的清单复用和修复项目依赖。游戏命令和帮助移除工具仓库专用的 sync-sdk。
 
@@ -147,6 +153,8 @@ maker-ts 工具链需求基线
    :id: ver-maker-takeover
    :status: active
    :implements: impl-maker-takeover
+
+   验证云端删除受限时继续清理，本地权限错误和其他删除错误仍抛出。验证仅有部分钩子和 TypeScript 配置时可重跑并保留自定义内容。
 
    使用原版绑定和托管内容的工作区验证本地与云端 init、绑定复用、用户内容保留、旧内容清除、依赖安装、诊断、重复执行和编译入口。
 
