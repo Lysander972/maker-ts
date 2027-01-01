@@ -299,7 +299,7 @@ class MakerBuild {
       [
         'async function historyRoot(project,create=!1){',
         'async function runDirectory(project,id2)',
-        'async function historyRoot(project,create=false){const root=path52.resolve(project,".maker/verification");if(create)await fs47.promises.mkdir(root,{recursive:true});return root}',
+        'async function historyRoot(project,create=false){const root=path52.resolve(project,"_build/verification");if(create)await fs47.promises.mkdir(root,{recursive:true});return root}',
       ],
 
       [
@@ -578,7 +578,10 @@ class MakerBuild {
         'args=[runtimeEntry,"-tapcode_dir="+source2]',
         'args=[runtimeEntry,"-tapcode_dir="+workspaceRuntimeRoot(source2)]',
       ],
-      ['"../schemas/settings.schema.json"', '"../.maker/schemas/settings.schema.json"'],
+      [
+        '"../schemas/settings.schema.json"',
+        '"../node_modules/maker-ts/templates/game/.maker/schemas/settings.schema.json"',
+      ],
       ['for(let name of["scripts","assets"])', 'for(let name of["scripts","built-assets"])'],
 
       [

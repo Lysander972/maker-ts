@@ -29,7 +29,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   const config = join(root, 'config/assets.ts')
   const input = join(root, 'assets')
   const output = join(root, 'built-assets')
-  const cache = join(root, '.maker/asset-cache')
+  const cache = join(root, '_build/asset-cache')
   const write = (path: string, content: Parameters<typeof writeFileSync>[1]) => {
     mkdirSync(join(input, path, '..'), { recursive: true })
     writeFileSync(join(input, path), content)
@@ -113,7 +113,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   )
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 83 }).toBuffer())
   assert.equal((await sharp(read('icon.png')).metadata()).hasAlpha, true)
-  const report = JSON.parse(readFileSync(join(root, '.maker/asset-report.json'), 'utf8'))
+  const report = JSON.parse(readFileSync(join(root, '_build/asset-report.json'), 'utf8'))
   assert.equal(report.prunedBytes, image.length + 6)
   assert.equal(
     report.compressedBytes,
@@ -125,7 +125,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     .default
   assert.deepEqual(group, ['**'])
   assert.ok(EventProject.reverse(root, layout).includes('assets.icon$png'))
-  const lock = join(root, '.maker/image-lock.json')
+  const lock = join(root, 'config/image-lock.json')
   const records = JSON.parse(readFileSync(lock, 'utf8'))
   assert.deepEqual(
     records.map((r: { source: string }) => r.source),
@@ -263,7 +263,7 @@ ${gameEntry}`,
   assert.equal(await build.build(), 0)
   assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
   assert.deepEqual(
-    JSON.parse(readFileSync(join(root, '.maker/ui-references/form.ui.json'), 'utf8')),
+    JSON.parse(readFileSync(join(root, '_build/ui-references/form.ui.json'), 'utf8')),
     [
       '$.backgroundImage',
       '$.children[0].icon',
@@ -289,7 +289,7 @@ test('file and directory members remain distinct across replacement and incremen
   const input = join(root, 'assets')
   const output = join(root, 'built-assets')
   const index = () =>
-    JSON.parse(readFileSync(join(root, '.maker/types/maker-registry.json'), 'utf8')).members
+    JSON.parse(readFileSync(join(root, '_build/types/maker-registry.json'), 'utf8')).members
   mkdirSync(input)
   const names = {
     '金币图标.png': '金币图标$png',
@@ -483,10 +483,10 @@ test('relative imports, path subscripts and raw file names cannot expand or bypa
     .map((issue) => issue.file!.getLineAndCharacterOfPosition(issue.start!).line)
   assert.deepEqual(positions, [2, 3, 5, 6, 7, 8, 9, 13])
   assert.ok(issues.some((issue) => issue.code === 2322 && resolve(issue.file!.fileName) === view))
-  const file = join(root, '.maker/types/maker-resources.d.ts')
+  const file = join(root, '_build/types/maker-resources.d.ts')
   assert.ok(report.virtualSources.get(file)!.text.includes('valid$png'))
   assert.equal(existsSync(file), false)
-  assert.equal(existsSync(join(root, '.maker/types/maker-registry.json')), false)
+  assert.equal(existsSync(join(root, '_build/types/maker-registry.json')), false)
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 

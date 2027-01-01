@@ -31,7 +31,7 @@ export class GameConfiguration {
           resolveJsonModule: false,
           noFallthroughCasesInSwitch: true,
         },
-        include: ['src/**/*.ts', 'src/**/*.tsx', '.maker/types/**/*.d.ts'],
+        include: ['src/**/*.ts', 'src/**/*.tsx', '_build/types/**/*.d.ts'],
       },
       null,
       2,
@@ -50,24 +50,10 @@ export class GameConfiguration {
         include: [
           'config/*.ts',
           '.githooks/**/*.ts',
-          '.maker/*.ts',
           'test/**/*.ts',
-          '.maker/types/**/*.d.ts',
+          '_build/types/**/*.d.ts',
           'eslint.config.ts',
         ],
-      },
-      null,
-      2,
-    ) + '\n'
-  public static readonly store: string =
-    JSON.stringify(
-      {
-        extends: '../../../tsconfig.json',
-        compilerOptions: {
-          rootDir: './src',
-        },
-        include: ['src/**/*.ts', 'src/**/*.tsx', 'maker-resources.d.ts', '../../types/**/*.d.ts'],
-        exclude: ['../../types/maker-resources.d.ts'],
       },
       null,
       2,

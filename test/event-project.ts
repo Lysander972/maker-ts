@@ -49,7 +49,7 @@ export class EventProject {
   public static reverse(root: string, file: string) {
     const project = new AuthorProject(join(root, 'tsconfig.json'))
     const layout = file.slice('built-assets/ui/'.length)
-    const refs = JSON.parse(readFileSync(join(root, '.maker/ui-references', layout), 'utf8'))
+    const refs = JSON.parse(readFileSync(join(root, '_build/ui-references', layout), 'utf8'))
     return new UiTsxCompiler().importTsx(
       readFileSync(join(root, file), 'utf8'),
       project.root,

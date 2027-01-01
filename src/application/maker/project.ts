@@ -123,23 +123,19 @@ export class MakerProject {
    * @throws {AssetError}
    */
   public static initialize(root: string, remote: Option<string> = Option.None()): void {
-    for (const folder of ['.project', '.maker/schemas', 'built-assets', 'scripts']) {
+    for (const folder of ['.project', 'built-assets', 'scripts']) {
       const dir: string = resolve(root, folder)
       if (existsSync(dir) && lstatSync(dir).isSymbolicLink())
         throw new InitializationError('初始化目录不能是链接 ' + dir)
       mkdirSync(dir, { recursive: true })
     }
     for (const name of MakerConfiguration.names) {
-      for (const path of [
-        '.project/' + name + '.json',
-        '.maker/schemas/' + name + '.schema.json',
-      ]) {
-        const file: string = resolve(root, path)
-        if (!existsSync(file))
-          copyFileSync(new URL('templates/game/' + path, MakerPackage.locate()), file)
-        else if (lstatSync(file).isSymbolicLink())
-          throw new InitializationError('配置文件不能是链接 ' + file)
-      }
+      const path: string = '.project/' + name + '.json'
+      const file: string = resolve(root, path)
+      if (!existsSync(file))
+        copyFileSync(new URL('templates/game/' + path, MakerPackage.locate()), file)
+      else if (lstatSync(file).isSymbolicLink())
+        throw new InitializationError('配置文件不能是链接 ' + file)
     }
     ProjectScaffolder.updateGuide(
       root,

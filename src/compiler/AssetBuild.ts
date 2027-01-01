@@ -94,10 +94,10 @@ export class AssetBuild {
     this.paths = paths
     this.config = { ...config, prune: { ...config.prune, keep: [...config.prune.keep, ...keep] } }
     this.directory = resolve(root, 'assets')
-    this.imageLock = resolve(root, '.maker/image-lock.json')
+    this.imageLock = resolve(root, 'config/image-lock.json')
     this.builtAssets = resolve(root, 'built-assets')
-    this.cache = resolve(root, '.maker/asset-cache')
-    this.report = resolve(root, '.maker/asset-report.json')
+    this.cache = resolve(root, '_build/asset-cache')
+    this.report = resolve(root, '_build/asset-report.json')
     this.dependencies = new AssetDependencies(this.directory, paths)
   }
   /**

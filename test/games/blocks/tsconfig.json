@@ -18,5 +18,5 @@
     "verbatimModuleSyntax": true,
     "jsx": "preserve"
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", ".maker/types/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "_build/types/**/*.d.ts"]
 }

@@ -20,6 +20,6 @@
 | [maker-sprite-stack-workflow](maker-sprite-stack-workflow/SKILL.md)       | 四视图切片、载具与分层动画              |
 | [maker-hd2d-scene-workflow](maker-hd2d-scene-workflow/SKILL.md)           | 六层景深、雾和相机视差                  |
 
-工作区依赖的 maker-ts 内置 TapTap Team 的 [Maker CLI · @taptap/maker-mcp 1.0.1](https://www.npmjs.com/package/@taptap/maker-mcp/v/1.0.1)。Copyright (c) 2025-2026 TapTap Team。随库交付 [MIT 许可](../../.maker/vendor/LICENSE) 和[第三方声明](../../.maker/vendor/THIRD_PARTY_NOTICES.md)。
+工作区依赖的 maker-ts 内置 TapTap Team 的 [Maker CLI · @taptap/maker-mcp 1.0.1](https://www.npmjs.com/package/@taptap/maker-mcp/v/1.0.1)。Copyright (c) 2025-2026 TapTap Team。MIT 许可见 [LICENSE](LICENSE)，第三方声明见 `node_modules/maker-ts/THIRD_PARTY_NOTICES.md`。
 
 前两项为本项目自有技能。其余 13 项基于 [TapTap Maker 开源技能](https://github.com/taptap/instant-games-open-mcp/tree/93b98894bdbe0b37e922756bf0c593bc4a26bdd1/skills) 按本工作区调整，保留[上游许可](LICENSE)和[UI 转换许可](lua-ui-to-json/LICENSE)。

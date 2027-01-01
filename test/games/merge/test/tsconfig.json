@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "rootDir": "..", "types": ["node", "maker-ts"] },
-  "include": ["*.ts", "../src/**/*.ts", "../src/**/*.tsx", "../.maker/types/**/*.d.ts"]
+  "include": ["*.ts", "../src/**/*.ts", "../src/**/*.tsx", "../_build/types/**/*.d.ts"]
 }

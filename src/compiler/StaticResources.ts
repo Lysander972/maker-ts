@@ -268,7 +268,7 @@ export class StaticResources {
     )
   }
   public synchronize(persist: boolean = true): void {
-    const types: string = resolve(this.root, '.maker/types')
+    const types: string = resolve(this.root, '_build/types')
     const lines: string[] = ["declare module 'maker/assets' {", '  export const assets: {']
     lines.push(...this.declarations, '  }', '}')
     this.nodes.clear()

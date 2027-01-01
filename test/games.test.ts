@@ -44,7 +44,7 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
       'src/main.ts',
       'src/screen.tsx',
       'test/verify.ts',
-      '.maker/types/maker-resources.d.ts',
+      '_build/types/maker-resources.d.ts',
     ])
       assert.ok(program.getSourceFile(resolve(root, file)), file)
     const issues = [...config.errors, ...ts.getPreEmitDiagnostics(program)]

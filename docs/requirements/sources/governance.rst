@@ -347,7 +347,7 @@
    :status: approved
    :implements: interpretation-fallback
 
-   static-oop/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。static-oop-for-aot 不检查 Option.getOrElse 或多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。生成工程的构建与检查模块共享 .maker/tool/src 目录以保留相对类型导入。
+   static-oop/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。static-oop-for-aot 不检查 Option.getOrElse 或多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。构建与检查直接使用已安装的 maker-ts。
 
    出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 static-oop/require-fallback-reason 检查。
 
@@ -428,7 +428,7 @@ Maker 检查器命名与代码归属
    :status: active
    :implements: design-environment-registry
 
-   .maker/environment.ts 统一环境变量和子进程策略。maker-process/environment 定位未授权访问。
+   templates/game/.maker/environment.ts 统一环境变量和子进程策略。maker-process/environment 定位未授权访问。
 
 .. verification:: 环境隔离与旁路诊断
    :id: verification-environment-registry
@@ -501,14 +501,14 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: interpretation-game-jscpd, interpretation-tsx-duplicate-exclusion
 
-   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/，游戏通过 npm run jscpd 扫描 src/。两端显式加载模板的 .maker/jscpd.json，扫描 TypeScript，排除 TSX、声明文件和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。CheckService 不装配或调用 jscpd 扫描器，配置、脚本与依赖由项目自行维护。
+   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/，游戏通过 npm run jscpd 扫描 src/。工具使用模板配置，游戏使用根目录 .jscpd.json，扫描 TypeScript，排除 TSX、声明文件和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。CheckService 不装配或调用 jscpd 扫描器，配置、脚本与依赖由项目自行维护。
 
 .. implementation:: 脚手架交付独立检查命令与配置
    :id: impl-game-jscpd
    :status: active
    :implements: design-game-jscpd
 
-   根目录 package.json 直接引用 templates/game/.maker/jscpd.json。ProjectScaffolder 在新建工程时交付该配置、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。移除 CheckService 的 CloneInspection 依赖和 CloneScanner 实现。
+   根目录 package.json 直接引用 templates/game/.maker/jscpd.json。ProjectScaffolder 在新建工程时交付 .jscpd.json、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。移除 CheckService 的 CloneInspection 依赖和 CloneScanner 实现。
 
 .. verification:: 验证独立检查的交付和检测范围
    :id: verification-game-jscpd

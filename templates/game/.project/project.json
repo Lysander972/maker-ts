@@ -1,5 +1,5 @@
 {
-  "$schema": "../.maker/schemas/project.schema.json",
+  "$schema": "../node_modules/maker-ts/templates/game/.maker/schemas/project.schema.json",
   "version": "1.0.0",
   "entry": "main.lua"
 }

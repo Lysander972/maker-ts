@@ -53,7 +53,7 @@ Linux 图形预览优先使用 `--runtime` 指定的文件，默认检查游戏�
 
 **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。编译成功后 CLI 自动调用 Maker 构建在线预览，默认参数为 `{"scriptsPath":"scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。使用 `npm run maker -- --help` 查看当前环境可用的命令。
 
-将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
+将 `config/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。
 
 ## 绑定 TapTap Maker 项目
 
@@ -90,7 +90,7 @@ npm run doctor
 
 游戏逻辑和界面只写在 `src/`，测试只写在 `test/`，原始素材只放在 `assets/`。提交上传完整游戏仓库。运行包只从 `scripts/` 和 `built-assets/` 取文件。
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run typecheck` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `.maker/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `node_modules/maker-ts/templates/game/.maker/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run typecheck` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
 
 | 编辑位置                  | 用途                                                                       |
 | ------------------------- | -------------------------------------------------------------------------- |
@@ -149,7 +149,7 @@ npm run verify -- --case sell --frames 120 --expect PASS_sell
 npm run preview -- --mode both --case buy --width 1280 --height 720 --screenshot-frame 90
 ```
 
-图形预览默认启动项目入口，用 `--case buy` 选择 `test/buy.ts`，使用 `npm run preview -- --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `.maker/verification/<运行 ID>/`。
+图形预览默认启动项目入口，用 `--case buy` 选择 `test/buy.ts`，使用 `npm run preview -- --mode both` 和 `--screenshot-frame`，保留原生截图与证据目录 `_build/verification/<运行 ID>/`。
 
 | 文件                             | 用途                                                                                                                                |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

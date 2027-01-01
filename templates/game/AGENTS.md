@@ -20,13 +20,13 @@
 
 ## 游戏配置
 
-直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `.maker/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run typecheck` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `.maker/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
+直接编辑根目录 `.project/` 下的 `project.json`、`settings.json`、`i18n.json` 和 `resources.json`。编辑器按 `node_modules/maker-ts/templates/game/.maker/schemas/` 中的 JSON Schema 提示字段。`npm run check`、`npm run typecheck` 和 `npm run build` 都检查配置。检查时资源和界面声明只在内存中更新。运行 `build` 将最新声明和资源索引写入 `_build/types/`。`entry`、`entry@client`、`entry@server` 均相对于 `scripts/`，默认 `main.lua`。`build.asset_dirs` 使用 `../built-assets` 与 `../scripts`。构建只读取和校验配置。
 
 直接编辑 `config/assets.ts` 中的 `export default { … } satisfies AssetOptions` 配置对象，`npm run dev` 会重新构建。路径相对 `assets/`。两项优化默认关闭。
 
 - `prune.enabled` 开启裁剪。TS、TSX 的静态引用及 `keep` 里的路径或 glob 作为根，递归保留 JSON、JSONC、FSM、BlendSpace、glTF、XML 和 Spine 图集依赖。动态加载或外部工具引用的文件用 `keep: ['effects/**', 'data/shop.json']` 登记。
 - `images.enabled` 开启图片压缩，`format` 可用 `'original'`、`'png'`、`'jpeg'` 或 `'webp'`，`quality` 为 1 到 100 的整数。默认原格式、质量 80。用 `exclude` 排除路径或 glob。单文件可设 `files: [{ path: 'ui/home.png', format: 'jpeg', quality: 65 }, { path: 'ui/icon.png', enabled: false }]`。保留名单和间接依赖保留原路径。编码后体积未减小或目标 JPEG 会丢失透明通道时沿用原图。Maker Runtime 1.43.0 实测无法用 Texture2D 加载 WebP，使用该运行时请选原格式或 JPEG。
-- `npm run build` 输出静态资源总量、裁剪和压缩节省的字节数。`.maker/asset-report.json` 列出源文件、输出路径与各自大小。将 `.maker/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。`verify` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
+- `npm run build` 输出静态资源总量、裁剪和压缩节省的字节数。`_build/asset-report.json` 列出源文件、输出路径与各自大小。将 `config/image-lock.json` 与编译产物一起提交。构建按原图、压缩选项和输出摘要复用已有图片。`verify` 按内存编译结果统计脚本和资源，排除 .map 和 .meta。图形预览与同项目上一次图形预览比较。发布包体看发布清单。
 
 修改玩法和界面时编辑外层源码。构建会重写产物。发现独立 Lua 提示时，根据提示路径检查文件来源，将需要保留的逻辑写入 TS，移除独立脚本。保留 Maker 官方库。
 
@@ -90,13 +90,13 @@ npm run init -- --create --name "<游戏名>"
 
 新建与绑定二选一。本地需要登录时通过标准输入向 `npm run maker -- login --pat-stdin` 提供 PAT，禁止把凭据写进参数、文件或日志。`maker.json` 只保存 appId。已有绑定用 `npm run init` 复用或恢复，恢复后立即构建用 `npm run build -- --reinit`。
 
-工作区依赖的 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker-mcp/v/1.0.1)，许可见 [.maker/vendor/LICENSE](.maker/vendor/LICENSE) 和[第三方声明](.maker/vendor/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
+工作区依赖的 maker-ts 已集成 [Maker CLI](https://www.npmjs.com/package/@taptap/maker-mcp/v/1.0.1)，许可见 [node_modules/maker-ts/maker-cli-license.txt](node_modules/maker-ts/maker-cli-license.txt) 和[第三方声明](node_modules/maker-ts/THIRD_PARTY_NOTICES.md)。游戏仓库不需要另一套 CLI 或 MCP 服务。
 
 ## 项目命令
 
 在游戏根目录运行 npm run help 查看本库命令，npm run maker -- --help 查看选用的官方命令。用 npm run doctor 查看版本和项目状态。交付前自动构建，错误直接定位到源码。
 
-用 `npm run jscpd` 单独检查 `src/` 下的 TypeScript 重复代码，跳过 TSX 页面、声明文件和 SDK 支持文件。默认只报告至少 10 行且达到 100 个 token 的重复片段。调整 `.maker/jscpd.json` 只影响这条命令。项目可自行修改或删除配置、npm 脚本和依赖；`check`、构建和提交不强制运行 jscpd。
+用 `npm run jscpd` 单独检查 `src/` 下的 TypeScript 重复代码，跳过 TSX 页面、声明文件和 SDK 支持文件。默认只报告至少 10 行且达到 100 个 token 的重复片段。调整 `.jscpd.json` 只影响这条命令。项目可自行修改或删除配置、npm 脚本和依赖；`check`、构建和提交不强制运行 jscpd。
 
 用 `npm run maker -- feedback` 查反馈，`npm run maker -- ads` 查广告配置，`npm run maker -- logs watch` 看日志。扫码测试用 `npm run maker -- qrcode`。
 
@@ -127,7 +127,7 @@ npm run init -- --create --name "<游戏名>"
 安装依赖后，在游戏根目录操作。`docs/requirements/index.rst` 是需求入口。新项目用 `docs/requirements/sources/game.rst` 中的游戏入口示例走通一次追踪流程。修改玩法时先查现有记录，保留已有 ID。新增条目用字母开头，后接字母、数字、下划线或连字符。
 
 1. **记录行为。** 在 `docs/requirements/sources/game.rst` 写清目标、触发条件和可观察结果。依次补充解读、设计、实现、验证，每项有独立的 `:id:`，用 `:implements:` 指向上一层。入口示例可从 `GAME_ENTRY_TEST → GAME_ENTRY_IMPL → GAME_ENTRY_DESIGN → GAME_ENTRY_SCOPE → GAME_ENTRY` 回溯。在实现和测试前分别用多行 JSDoc 标注 `@need implementation: GAME_ENTRY_IMPL` 与 `@need verification: GAME_ENTRY_TEST`，新功能换用对应 ID。同一对象的标签写在一个 JSDoc 中，每行一个，保留已有说明和标签。
-2. **实现玩法。** 从 `src/main.ts` 进入。从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件，参考 `.maker/examples/store/src/shop.tsx`。页面函数显式返回 `JSX.Element`。用 `UI.LoadJSON(Shop, { purchase: (button: Button): void => button.SetDisabled(true) })` 绑定处理器。实现代码显式标注局部变量、参数和返回类型。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
+2. **实现玩法。** 从 `src/main.ts` 进入。从 `maker` 导入 API。相对导入 TS 和 TSX 时省略扩展名，如 `import Shop from './pages/Shop'`。从 `maker/ui` 导入 `UI` 和类型，如 `ButtonClickHandler`、`Page`、`PointerEvent`。TSX 默认导出只返回静态 JSX 的函数组件。页面函数显式返回 `JSX.Element`。用 `UI.LoadJSON(Shop, { purchase: (button: Button): void => button.SetDisabled(true) })` 绑定处理器。实现代码显式标注局部变量、参数和返回类型。文件资源放进 `assets/`，构建生成静态索引白名单。TS 和 TSX 用 `import { assets } from 'maker/assets'` 和 `assets.ui.icon$png` 引用。文件主名与扩展名用单个 `$` 分隔，无扩展名以 `$` 结尾。目录按原名逐级访问。原名中的 `$`、非法标识符字符和非法首字符用 `$$` 加十六进制码点及下划线转义，按编辑器补全选择成员。动态选择从表中取值，传递资源用 `Asset` 类型。禁止直接导入文件、手写或拼接加载路径。遇到 MKOUTPUT 时，按报告中的来源和目标路径重命名冲突的源文件或目录，更新引用后重建。仅改变大小写或 Unicode 规范形式不能消除冲突。
 3. **检查和构建。** 运行 `npm run check` 和 `npm test`。需要落盘产物时在游戏根目录运行 **`npm run build`**；持续开发用 `npm run dev`。verify 和 preview 自动构建。界面只改 TSX，禁止编辑生成的 UI JSON 或将其写回源码。
 4. **验证行为。** 从当前工程运行 `npm run verify -- --expect <业务断言标记>`。独立验收入口写在 `test/` 中，`--case purchase` 选择 `test/purchase.ts` 导出的 `Game.start()`。各实例独立编译到内存，存档和日志互不共享。`--frames` 设置运行帧数，`--json` 将结果送到 stdout，日志送到 stderr。涉及画面变化时，按下节检查实际截图。
 
@@ -135,10 +135,10 @@ npm run init -- --create --name "<游戏名>"
 
 ## 视觉反馈在哪里
 
-截图保存在 **TS 游戏工作区根目录** 下的 `.maker/verification/<运行 ID>/`。每次图形预览都有独立目录，以本次命令打印的“证据位于”路径为准。
+截图保存在 **TS 游戏工作区根目录** 下的 `_build/verification/<运行 ID>/`。每次图形预览都有独立目录，以本次命令打印的“证据位于”路径为准。
 
 1. 在游戏根目录运行 `npm run preview -- --mode both --scenario opening --width 390 --height 844 --screenshot-frame 60`。按验收目标选择视口和帧。要检查购买成功、游戏结束等状态，加 `--case purchase`，在 `test/purchase.ts` 中触发交互。`--scenario` 只给报告命名。联网或服务端工程在预览命令中加 `--network`，为本次运行分配测试服务。
-2. 打开该目录的 `maker-evidence.json`，核对 `scenario`、`viewport`、`screenshotFrame`。将 `screenshots` 中的每条相对路径拼到该目录下，例如 `.maker/verification/<运行 ID>/screenshot.png`。用图片查看工具逐张检查文字是否截断、控件是否重叠或出界、操作后的画面是否符合预期。布局改动再用 320×568 窄屏复查。
+2. 打开该目录的 `maker-evidence.json`，核对 `scenario`、`viewport`、`screenshotFrame`。将 `screenshots` 中的每条相对路径拼到该目录下，例如 `_build/verification/<运行 ID>/screenshot.png`。用图片查看工具逐张检查文字是否截断、控件是否重叠或出界、操作后的画面是否符合预期。布局改动再用 320×568 窄屏复查。
 3. 若没有截图，先核对运行模式。`verify`、`preview --mode validate` 和仅指定 `--case` 的 `preview` 都在内存中验收，只向输出流返回结果。图形预览启动失败、没有 `maker-evidence.json` 时，先看同目录 `result.json` 的 `error` 和 `next_step`，再查 `runtime.log`。复用当前项目和已安装的引擎。按新运行 ID 复查。
 4. 回复创作者时附上可直接打开的截图链接、场景、视口和实际观察结果，另列业务断言结果。对比多次运行时，用 `sourceHash` 和 `artifactHash` 核对源码和产物版本。
 
@@ -150,5 +150,5 @@ npm run init -- --create --name "<游戏名>"
 
 ## 类型与资源
 
-`.maker/types/` 保存项目资源和页面节点声明。SDK 和 UI 声明由已安装的 maker-ts 提供。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。
+`_build/types/` 保存项目资源和页面节点声明。SDK 和 UI 声明由已安装的 maker-ts 提供。将可复用的 TSX 组件放入 `src/components/`，构建时自动注册。禁止改写生成的声明或添加同名声明绕过检查。
 <!-- maker-ts:end -->

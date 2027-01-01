@@ -255,7 +255,7 @@ test('projects typed asset references and registers TSX components from author f
 
   const previous = process.cwd()
   try {
-    for (const path of ['src/components', 'assets/image', '.maker/types'])
+    for (const path of ['src/components', 'assets/image', '_build/types'])
       mkdirSync(join(root, path), { recursive: true })
     AuthorWorkspace.sdkConfiguration(root)
     writeFileSync(join(root, 'package.json'), '{"type":"module"}')
@@ -317,7 +317,7 @@ export class Game {static start():void{}}`,
       JSON.parse(readFileSync(join(root, '.project/resources.json'), 'utf8')).preload_groups,
       ['default'],
     )
-    const registry = () => JSON.parse(readFileSync('.maker/types/maker-registry.json', 'utf8'))
+    const registry = () => JSON.parse(readFileSync('_build/types/maker-registry.json', 'utf8'))
     assert.deepEqual(registry(), {
       assets: ['image/coin.png'],
       members: { image: { coin$png: 'image/coin.png' } },

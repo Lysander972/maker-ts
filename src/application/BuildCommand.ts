@@ -403,11 +403,11 @@ export class BuildCommand {
         String(compressedBytes) +
         ' 字节，共减少 ' +
         percent +
-        '%。详见 .maker/asset-report.json',
+        '%。详见 _build/asset-report.json',
     )
     for (const [file, refs] of layouts.references)
       BuildOutput.writeChanged(
-        resolve(this.projectRoot, '.maker/ui-references', file),
+        resolve(this.projectRoot, '_build/ui-references', file),
         Buffer.from(JSON.stringify(refs) + '\n'),
       )
     this.log(

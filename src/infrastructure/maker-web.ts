@@ -163,7 +163,7 @@ export class ValidationResources {
    * @need implementation: impl-maker-workspace-commands
    */
   public static workspaceRuntimeRoot(project: string): string {
-    const root: string = join(project, '.maker/verification/runtime')
+    const root: string = join(project, '_build/verification/runtime')
     mkdirSync(root, { recursive: true })
     const outputs: readonly [string, string][] = [
       ['scripts', 'scripts'],

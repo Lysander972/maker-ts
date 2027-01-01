@@ -1,5 +1,5 @@
 {
-  "$schema": "../.maker/schemas/project.schema.json",
+  "$schema": "../node_modules/maker-ts/templates/game/.maker/schemas/project.schema.json",
   "project_id": "m_prxh",
   "author": {
     "id": "1885270733"

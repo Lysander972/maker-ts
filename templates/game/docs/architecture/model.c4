@@ -12,7 +12,7 @@ model {
     metadata {
       checks 'selfcheck'
       sourcePath 'src'
-      files ['{package*.json,maker.json,.maker-mcp/**,eslint.config.*}', 'tsconfig*.json', 'docs/architecture/**/*.c4', '.project/', '.maker/', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
+      files ['{package*.json,maker.json,.maker-mcp/**,eslint.config.*}', 'tsconfig*.json', 'docs/architecture/**/*.c4', '.project/', '.jscpd.json', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
     }
     gameplay = container '游戏逻辑和界面' {
       #tool

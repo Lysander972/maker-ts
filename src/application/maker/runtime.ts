@@ -97,7 +97,7 @@ export class MakerRuntime {
   }
 
   private static reportSize(project: string, appId: string, runId: string, bytes: number): void {
-    const file: string = join(project, '.maker/verification/local-size.json')
+    const file: string = join(project, '_build/verification/local-size.json')
     let change: string = ''
     if (existsSync(file)) {
       const previous: RuntimeSize = MakerRuntime.size.parse(JSON.parse(readFileSync(file, 'utf8')))

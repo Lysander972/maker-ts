@@ -124,8 +124,10 @@ class AuthorFlow {
  */
 test('new author project keeps typed references across check, TSX edits, build and runtime', async (t) => {
   const { cwd, read, command } = AuthorFlow.create(t)
-  cpSync(join(cwd, '.maker/examples/store/src'), join(cwd, 'src'), { recursive: true })
-  cpSync(join(cwd, '.maker/examples/store/assets'), join(cwd, 'assets'), { recursive: true })
+  cpSync(resolve('test/fixtures/store/src'), join(cwd, 'src'), { recursive: true })
+  cpSync(resolve('test/fixtures/store/assets'), join(cwd, 'assets'), {
+    recursive: true,
+  })
   const page = readFileSync(join(cwd, 'src/shop.tsx'), 'utf8')
   const game = readFileSync(join(cwd, 'src/main.ts'), 'utf8')
   const main = join(cwd, 'src/main.ts')
@@ -148,7 +150,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   assert.equal(first.children[4].text, 'data/price.txt')
   command(['build'])
   assert.deepEqual(layout(), first)
-  assert.deepEqual(JSON.parse(read('.maker/ui-references/shop.ui.json')), ['$.children[3].text'])
+  assert.deepEqual(JSON.parse(read('_build/ui-references/shop.ui.json')), ['$.children[3].text'])
   assert.equal(read('scripts/main.lua'), lua)
   const edited = structuredClone(first)
   edited.children[1].fontSize = 25
@@ -162,7 +164,9 @@ test('new author project keeps typed references across check, TSX edits, build a
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
   AuthorWorkspace.scaffold(second)
   for (const folder of ['src', 'assets'])
-    cpSync(join(second, '.maker/examples/store', folder), join(second, folder), { recursive: true })
+    cpSync(resolve('test/fixtures/store', folder), join(second, folder), {
+      recursive: true,
+    })
   AuthorWorkspace.assertWorkspace(second)
   runSecond(resolve('src/bootstrap/main.ts'), 'build')
   AuthorWorkspace.assertCompiled(second)
@@ -551,8 +555,10 @@ test('同一工作区并发验收分离入口、日志与断言', async (t) => {
  */
 test('独立验收入口触摸按钮并在指定帧截图', async (t) => {
   const { cwd, command, read } = AuthorFlow.create(t)
-  cpSync(join(cwd, '.maker/examples/store/src'), join(cwd, 'src'), { recursive: true })
-  cpSync(join(cwd, '.maker/examples/store/assets'), join(cwd, 'assets'), { recursive: true })
+  cpSync(resolve('test/fixtures/store/src'), join(cwd, 'src'), { recursive: true })
+  cpSync(resolve('test/fixtures/store/assets'), join(cwd, 'assets'), {
+    recursive: true,
+  })
   const project = read('.project/project.json')
   writeFileSync(
     join(cwd, 'test/settings-debug.ts'),
@@ -614,7 +620,7 @@ export class Game {
   assert.equal(read('.project/project.json'), project)
   assert.equal(existsSync(join(cwd, 'scripts/test')), false)
   assert.equal(
-    readdirSync(join(cwd, '.maker/verification')).some((name) => name.startsWith('case-')),
+    readdirSync(join(cwd, '_build/verification')).some((name) => name.startsWith('case-')),
     false,
   )
 })

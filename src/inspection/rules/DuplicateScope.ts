@@ -7,8 +7,8 @@ export class DuplicateScope {
   private static readonly supportDirectories: readonly string[] = [
     'reference/',
     'import/',
-    '.maker/types/',
-    '.maker/ui-references/',
+    '_build/types/',
+    '_build/ui-references/',
     'src/sdk/api/',
     'src/sdk/facts/',
   ]

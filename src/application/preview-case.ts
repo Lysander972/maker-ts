@@ -72,7 +72,7 @@ export class Preview {
     runtime: MakerRuntime,
   ): Promise<number> {
     const stack: RuntimeStack = new RuntimeStack(resolve('.'), build)
-    const parent: string = resolve('.maker/verification')
+    const parent: string = resolve('_build/verification')
     mkdirSync(parent, { recursive: true })
     const target: string = mkdtempSync(join(parent, 'case-'))
     try {

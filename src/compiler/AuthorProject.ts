@@ -178,6 +178,7 @@ export class AuthorProject {
         'package-lock.json',
         'npm-shrinkwrap.json',
         'maker.json',
+        'config/image-lock.json',
         'jsconfig.json',
         'tsconfig.json',
       ].includes(name) ||

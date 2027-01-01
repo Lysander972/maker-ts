@@ -50,7 +50,7 @@ export class MakerPackage {
           scripts: {
             init: 'maker-ts init',
             check: 'maker-ts check',
-            jscpd: 'jscpd --config .maker/jscpd.json src',
+            jscpd: 'jscpd --config .jscpd.json src',
             typecheck: 'maker-ts typecheck',
             build: 'maker-ts build',
             dev: 'maker-ts dev',
@@ -63,7 +63,7 @@ export class MakerPackage {
             help: 'maker-ts --help',
             'requirements:check': 'requirements-trace check',
             'hooks:install': 'git config --local core.hooksPath .githooks',
-            test: 'node --import=./.maker/test.ts --test test/*.test.ts',
+            test: 'node --import=tsx --test test/*.test.ts',
             'requirements:build': 'requirements-trace build local',
             'requirements:audit': 'requirements-trace check',
             lint: 'eslint .',

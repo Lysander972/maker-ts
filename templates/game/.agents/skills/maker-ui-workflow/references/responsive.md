@@ -1,6 +1,6 @@
 # 多分辨率 UI 生成与复核
 
-在 TSX 中使用 .maker/types/ui/ 已声明的布局属性。
+在 TSX 中使用 node_modules/maker-ts/src/sdk/ 已声明的布局属性。
 只使用目标项目 UrhoX 已有属性；引擎及其 Skill 不在修改范围。
 
 ## 布局与单位

@@ -36,7 +36,6 @@ class StagedTree {
             'test/',
             'templates/game/',
             '.githooks/',
-            '.maker/',
             'assets/',
             '.project/',
             'config/',
@@ -46,9 +45,9 @@ class StagedTree {
       /**
        * @need implementation: impl-scaffold-complete
        */
-      const directory = resolve('.maker/staged-check')
+      const directory = resolve('_build')
       mkdirSync(directory, { recursive: true })
-      const root = mkdtempSync(join(directory, 'index-'))
+      const root = mkdtempSync(join(directory, 'staged-check-'))
       try {
         for (const file of files) {
           const target = join(root, file)

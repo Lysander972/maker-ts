@@ -28,7 +28,7 @@ import { AuthorWorkspace } from './author-workspace.ts'
 test('Node 测试读取本次检查的内存资源声明，保留失效成员诊断', (t) => {
   const root = AuthorWorkspace.create(t, 'node-types-')
   AuthorWorkspace.scaffold(root)
-  const declaration = join(root, '.maker/types/maker-resources.d.ts')
+  const declaration = join(root, '_build/types/maker-resources.d.ts')
   const testFile = join(root, 'test/resource-probe.ts')
   const sources = new Map([
     [
@@ -627,7 +627,7 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   writeFileSync(settings, original)
   assert.equal(await build.build(), 0)
   assert.equal(readFileSync(project, 'utf8'), custom)
-  const widgetTypes = join(root, '.maker/types/maker-ui.d.ts')
+  const widgetTypes = join(root, '_build/types/maker-ui.d.ts')
   assert.equal(existsSync(widgetTypes), false)
   writeFileSync(
     join(root, 'src/main.ts'),

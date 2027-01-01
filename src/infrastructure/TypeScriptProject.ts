@@ -80,7 +80,7 @@ export class TypeScriptProject implements ProjectReader {
   }
 
   public read(root: string): Project {
-    if (this.author.isSome() && existsSync(join(root, '.maker/environment.ts'))) {
+    if (this.author.isSome() && existsSync(join(root, 'tsconfig.node.json'))) {
       const game: Project = this.author.value(root)
       const node: Project = this.load(root, 'tsconfig.node.json', game.virtualSources)
       return { ...game, errors: [...game.errors, ...node.errors], node: node.program }

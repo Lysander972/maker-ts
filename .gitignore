@@ -3,7 +3,6 @@ node_modules
 !/workspaces/README.md
 !/workspaces/maker-empty-sdk/
 !/workspaces/build-artifacts.bundle
-/.maker/
 *.tsbuildinfo
 /.tmp/
 /_build/

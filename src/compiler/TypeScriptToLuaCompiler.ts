@@ -108,7 +108,7 @@ export class TypeScriptToLuaCompiler {
           ...project.inputs(true),
           ...project.virtualSources.keys(),
           ...ts.sys
-            .readDirectory(resolve(project.base, '.maker/types'), ['.d.ts'])
+            .readDirectory(resolve(project.base, '_build/types'), ['.d.ts'])
             .filter(
               (path: string): boolean =>
                 path.endsWith('maker-resources.d.ts') || path.endsWith('maker-page-nodes.d.ts'),

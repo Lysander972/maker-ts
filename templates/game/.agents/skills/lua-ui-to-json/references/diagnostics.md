@@ -3,6 +3,6 @@
 用 npm run check 检查 TSX，再用 npm run preview 核对当前场景截图。修改 src/ 下的页面，构建重新生成界面。
 
 - 缺节点时对照 TSX 中的组件、id、父级和注册信息。核对页面导入与 UI.LoadJSON 所用组件一致。
-- 缺图时查外层 assets/、maker/assets 成员、.maker/asset-report.json、输出文件和 .meta。裁剪启用时核对动态资源是否登记。
+- 缺图时查外层 assets/、maker/assets 成员、_build/asset-report.json、输出文件和 .meta。裁剪启用时核对动态资源是否登记。
 - 偏移时核对原始设计尺寸、父容器和安全区。使用[布局参考](../../maker-ui-workflow/references/layout.md)，在相同帧检查两种尺寸。
 - 点击无响应时核对参数类型、回调绑定、禁用状态和遮挡。用业务标记与实际截图分别验收。

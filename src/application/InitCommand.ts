@@ -37,7 +37,6 @@ export class InitCommand {
       'assets/audio',
       'scripts',
       'built-assets',
-      '.maker/types',
     ])
       mkdirSync(dir, { recursive: true })
     this.install(resolve('.'))
@@ -49,6 +48,7 @@ export class InitCommand {
    */
   private writeFiles(files: ReadonlyMap<string, string>, workspace: boolean): void {
     for (const [path, content] of files) {
+      if (workspace && path === '.jscpd.json') continue
       if (path === 'eslint.config.ts' && (workspace || globSync('eslint.config.*').length > 0))
         continue
       mkdirSync(dirname(resolve(path)), { recursive: true })

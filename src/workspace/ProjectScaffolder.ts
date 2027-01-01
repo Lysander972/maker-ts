@@ -81,9 +81,7 @@ export class ProjectScaffolder {
    */
   public static isWorkspace(root: string): boolean {
     return (
-      existsSync(resolve(root, '.maker/types')) ||
-      (existsSync(resolve(root, 'tsconfig.json')) &&
-        existsSync(resolve(root, '.maker/environment.ts')))
+      existsSync(resolve(root, 'tsconfig.json')) && existsSync(resolve(root, 'tsconfig.node.json'))
     )
   }
 
@@ -226,10 +224,15 @@ export class ProjectScaffolder {
       )
       const types: readonly string[] = config.compilerOptions.types
       const legacy: string = '.maker/sdk/**/*.ts'
+      const resources: string = '.maker/types/**/*.d.ts'
       const includes: Option<readonly string[]> = config.include
       if (
         required.every((type: string): boolean => types.includes(type)) &&
-        !includes.mapOr(false, (paths: readonly string[]): boolean => paths.includes(legacy))
+        !includes.mapOr(
+          false,
+          (paths: readonly string[]): boolean =>
+            paths.includes(legacy) || paths.includes(resources),
+        )
       )
         continue
       const options: SdkCompilerOptions = {
@@ -241,7 +244,13 @@ export class ProjectScaffolder {
         ...project,
         compilerOptions: options,
         ...(include.isSome()
-          ? { include: include.value.filter((path: string): boolean => path !== legacy) }
+          ? {
+              include: include.value
+                .filter((path: string): boolean => path !== legacy)
+                .map((path: string): string =>
+                  path === resources ? '_build/types/**/*.d.ts' : path,
+                ),
+            }
           : {}),
       }
       writeFileSync(file, JSON.stringify(next, null, 2) + '\n')
@@ -302,22 +311,14 @@ export class ProjectScaffolder {
      */
     templates: [
       '.project/project.json',
-      '.maker/schemas/project.schema.json',
       '.project/settings.json',
-      '.maker/schemas/settings.schema.json',
       '.project/i18n.json',
-      '.maker/schemas/i18n.schema.json',
       '.project/resources.json',
-      '.maker/schemas/resources.schema.json',
       'config/assets.ts',
       'eslint.config.ts',
       'src/main.ts',
       'test/main.test.ts',
       'test/project.test.ts',
-      '.maker/environment.ts',
-      '.maker/environment/tsx.d.ts',
-      '.maker/jscpd.json',
-      '.maker/test.ts',
       'docs/requirements/index.rst',
       'docs/requirements/sources/game.rst',
       'docs/architecture/model.c4',
@@ -367,18 +368,6 @@ export class ProjectScaffolder {
       ].map((file: string): string => '.agents/skills/' + file),
       '.gitattributes',
       '.githooks/pre-commit',
-      '.maker/vendor/LICENSE',
-      '.maker/vendor/THIRD_PARTY_NOTICES.md',
-      ...[
-        'README.md',
-        'maker-resources.d.ts',
-        'src/components/Caption.tsx',
-        'src/main.ts',
-        'src/shop.tsx',
-        'src/store-state.ts',
-        'assets/data/price.txt',
-        'assets/data/balance.txt',
-      ].map((file: string): string => '.maker/examples/store/' + file),
     ],
   }
   public create(): ReadonlyMap<string, string> {
@@ -388,11 +377,11 @@ export class ProjectScaffolder {
       ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
       ['tsconfig.json', GameConfiguration.game],
       ['tsconfig.node.json', GameConfiguration.node],
-      ['.maker/examples/store/tsconfig.json', GameConfiguration.store],
+      ['.jscpd.json', this.read('templates/game/.maker/jscpd.json')],
       ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
     ])
-    for (const directory of ['config', '.maker', '.githooks', 'test'])
+    for (const directory of ['config', '.githooks', 'test'])
       files.set(directory + '/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n')
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
     return files

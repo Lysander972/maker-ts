@@ -16,7 +16,7 @@ import {
 } from '../src/maintenance/package-npm.ts'
 import { Publication } from '../src/maintenance/publication.ts'
 const { assets, publicReadme } = Publication
-import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
+import { Store } from './fixtures/store/src/store-state.ts'
 
 /**
  * @need verification: verification-public-site
@@ -628,11 +628,11 @@ test('before, failed click and fixed click have distinct Runtime captures', () =
  */
 test('the language service locates the misspelled TSX reference and suggests purchase', () => {
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve('templates/tsconfig.json'),
+    resolve('test/fixtures/store/tsconfig.json'),
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (d) => assert.fail(String(d.messageText)) },
   )!
-  const view = resolve('templates/game/.maker/examples/store/src/shop.tsx')
+  const view = resolve('test/fixtures/store/src/shop.tsx')
   const example = readFileSync('test/fixtures/author-comparison/shop.tsx', 'utf8')
   const service = ts.createLanguageService({
     ...ts.sys,
@@ -641,7 +641,7 @@ test('the language service locates the misspelled TSX reference and suggests pur
     getScriptFileNames: () => config.fileNames,
     getScriptVersion: () => '1',
     getDefaultLibFileName: ts.getDefaultLibFilePath,
-    getCurrentDirectory: () => resolve('templates/game/.maker/examples/store'),
+    getCurrentDirectory: () => resolve('test/fixtures/store'),
     getScriptSnapshot(path) {
       const source =
         resolve(path) === view
