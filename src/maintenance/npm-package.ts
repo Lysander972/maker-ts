@@ -95,8 +95,8 @@ export class NpmPackage {
     (target: Target): string => target.platform + '-' + target.arch,
   )
   private static readonly data: readonly string[] = [
-    'src/cli/maker/maker.bundle',
-    'src/cli/validation-worker.ts',
+    'src/infrastructure/maker/maker.bundle',
+    'src/infrastructure/validation-worker.ts',
     'templates/game',
     '.githooks/check-index.ts',
     'GLOSSARY.toml',

@@ -1,0 +1,13 @@
+model {
+  extend maker {
+    application = container '应用工作流' {
+      #tool
+      description '组织项目初始化、构建、SDK 同步、Maker 操作和运行验收，定义调用外部服务的接口。'
+      metadata {
+        sourcePath 'src/application'
+        files ['src/application/**/*.ts']
+        domainLayer 'application'
+      }
+    }
+  }
+}

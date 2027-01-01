@@ -1,6 +1,6 @@
 import { checkSdkReturn, SdkReturnTypeError } from '../src/sdk/facade/checkSdkReturn.ts'
 import { spawnSync } from 'node:child_process'
-import { BuildCommand } from '../src/cli/BuildCommand.ts'
+import { BuildCommand } from '../src/application/BuildCommand.ts'
 import { ESLint } from 'eslint'
 import { CheckedException, UncheckedException } from 'static-oop-for-aot'
 import { MakerFacts } from '../src/sdk/maker-facts.ts'

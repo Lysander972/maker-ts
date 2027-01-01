@@ -6,13 +6,9 @@
 
 maker-ts 内置 TapTap 官方 Maker CLI，在 TS 游戏工作区统一调度所需的 CLI 和 MCP 功能。运行游戏需另行安装官方 UrhoX 运行时。
 
-## 编译与运行效率
+## 编译与调试
 
-maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物补充 EmmyLua 类型注解，并将[运行时调用栈自动映射回 TypeScript](https://lysander972.github.io/maker-ts/#source-map)。在禁止动态替换方法等静态约束下，编译器能提前保存继承方法、直接调用唯一确定的实现，用类编号区间判断 `instanceof`。数组追加、前插和拼接还会用 Lua 5.4 的 `table.move` 批量搬移元素。
-
-[继承方法调用实测](test/author-flow.test.ts)在 Maker Web Runtime 中对照同一份 TypeScript。继承 8 层，每轮调用 50 万次，预热后交替测试 6 轮。原版 TSTL 1.37.5 耗时中位数为 **44 ms**，maker-ts 0.1.18 为 **25 ms**，这段循环耗时减少约 **43%**。
-
-[AOT 优化程度报告](https://github.com/Lysander972/maker-ts/blob/main/docs/aot.md)对照了 1,022 个生成程序。4,019 个方法调用点中有 1,501 处改为直接调用，1,003 处 `instanceof` 中有 848 处写入区间常量。含注解的 Lua 比原版大 26.7%，比为所有派生类展开继承赋值的对照组小 3.5%。[用商店背包看编译前后的代码](https://lysander972.github.io/maker-ts/#aot)
+maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物补充 EmmyLua 类型注解，并将[运行时调用栈自动映射回 TypeScript](https://lysander972.github.io/maker-ts/#source-map)。
 
 ## 需求追踪与架构检查
 

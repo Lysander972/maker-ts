@@ -73,6 +73,7 @@ model {
     }
   }
 
+  maker.bootstrap -> maker.application '装配工作流'
   maker.bootstrap -> maker.cli '分发 CLI 命令'
   maker.bootstrap -> maker.compiler '装配编译器'
   maker.bootstrap -> maker.inspection '装配检查服务'
@@ -84,16 +85,23 @@ model {
   maker.maintenance -> maker.compiler '生成工程资源'
   maker.compiler -> maker.workspace '定位工具包和游戏模板'
 
-  maker.cli -> maker.compiler 'build 工作流'
+  maker.cli -> maker.application '提交命令参数并展示结果'
+  maker.cli -> maker.compiler '接收编译错误'
   maker.cli -> maker.inspection 'check 工作流'
-  maker.cli -> maker.sdk 'SDK 同步工作流'
-  maker.cli -> maker.workspace 'init 工作流与端口'
+  maker.application -> maker.compiler '编译项目与验收用例'
+  maker.application -> maker.workspace '创建、迁移并读取工作区'
+  maker.application -> maker.inspection '共享检查诊断和页面约束'
+  maker.application -> maker.sdk '同步 SDK 声明与事实'
+
+  maker.infrastructure -> maker.application '实现 Maker、Git 和 Web 引擎接口'
 
   maker.infrastructure -> maker.inspection '实现项目读取接口'
   maker.infrastructure -> maker.compiler '复用 TypeScript 增量类型诊断'
   maker.infrastructure -> maker.workspace '实现 Git 工作区端口'
 
   maker.bootstrap -> maker.requirements '遵循工具链需求'
+  maker.application -> maker.requirements '遵循工具链需求'
+  maker.maintenance -> maker.requirements '遵循工具链需求'
   maker.cli -> maker.requirements '遵循工具链需求'
   maker.compiler -> maker.requirements '遵循工具链需求'
   maker.inspection -> maker.requirements '遵循工具链需求'
@@ -103,7 +111,8 @@ model {
   maker.githooks -> maker.requirements '遵循工具链需求'
 
   maker.bootstrap -> node '读取当前进程工作目录'
-  maker.cli -> node '读写命令输入与产物'
+  maker.application -> node '读取项目与运行证据'
+  maker.cli -> node '解析命令行参数并输出结果'
   maker.compiler -> node '访问 TypeScript 项目配置'
   maker.inspection -> node '解析源码'
   maker.infrastructure -> node '访问文件和 Git'
@@ -119,6 +128,7 @@ views {
       maker.bootstrap,
       maker.maintenance,
       maker.cli,
+      maker.application,
       maker.compiler,
       maker.inspection,
       maker.sdk,

@@ -30,7 +30,6 @@ export class Publication {
    */
   public static readonly assets: readonly string[] = [
     'docs/index.html',
-    'docs/aot.md',
     'docs/theme.css',
     'docs/maker-ts.svg',
     'docs/gpl-3.0.txt',

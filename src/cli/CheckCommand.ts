@@ -73,7 +73,19 @@ export class CheckCommand {
       { eslint: selectedStages.has('eslint'), prettier: selectedStages.has('prettier') },
       chunkSize,
     )
-    if (values.json) console.log(JSON.stringify(report))
+    return CheckCommand.print(report, values.json)
+  }
+
+  public async project(root: string): Promise<number> {
+    const report: CheckResult = await this.service.check(root, Option.None(), {
+      eslint: false,
+      prettier: false,
+    })
+    return CheckCommand.print(report, false)
+  }
+
+  private static print(report: CheckResult, json: boolean): number {
+    if (json) console.log(JSON.stringify(report))
     else {
       for (const item of report.diagnostics)
         console.error(

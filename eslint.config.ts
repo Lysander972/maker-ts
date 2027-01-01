@@ -107,7 +107,7 @@ export default [
   },
   // 独立 Node --eval 宿主只读父进程写入的 Request。Emscripten 把 FS 挂在 Module 上，报告送出依赖拦截并恢复 FS.close。
   {
-    files: ['src/cli/validation-worker.ts'],
+    files: ['src/infrastructure/validation-worker.ts'],
     rules: {
       'static-oop/closed-world': 'off',
       'static-oop/no-reflection': 'off',
@@ -118,7 +118,7 @@ export default [
   },
   // 只声明上游 Maker CLI 1.0.1 的原始 JS 契约。可选键、动态字段和回调参数必须与供应方一致。
   {
-    files: ['src/cli/maker/protocol.ts'],
+    files: ['src/application/maker/protocol.ts'],
     rules: {
       'static-oop/declarations': 'off',
       'static-oop/closed-world': 'off',
@@ -134,7 +134,7 @@ export default [
   },
   // Bun compile 只收录字面量 require，Node createRequire 返回未声明的 JS 模块。类型边界止于 MakerVendor.load。
   {
-    files: ['src/cli/maker/vendor.ts'],
+    files: ['src/infrastructure/maker/vendor.ts'],
     rules: {
       // JS 接口的位置参数必须原样传递缺省值，不能传入 Option。
       'static-oop/read-convergence': 'off',
@@ -146,29 +146,33 @@ export default [
       '@typescript-eslint/no-unsafe-assignment': 'off',
     },
   },
-  // CLI 注册 tsx 后才可加载编译器。JSON 模式在构建期间重定向日志，finally 恢复原输出。
+  // CLI 注册 tsx 后才可加载编译器。
   {
     files: ['src/bootstrap/main.ts'],
-    rules: { 'static-oop/closed-world': 'off', 'static-oop/no-reflection': 'off' },
+    rules: { 'static-oop/closed-world': 'off' },
   },
   // 同步入口直接导入带 JSON 属性的 UI 修正清单。
   { files: ['src/maintenance/sync-ui.ts'], rules: { 'static-oop/closed-world': 'off' } },
   // Maker 返回的原始 JSON 可在任意深度包含 null，渲染器须保留其显示和跳过语义。
   {
-    files: ['src/cli/maker/output.ts', 'src/cli/maker/receipts.ts'],
+    files: ['src/application/maker/output.ts', 'src/cli/maker/receipts.ts'],
     rules: { 'static-oop/read-convergence': 'off' },
   },
   // JSON.parse 抛出原生 SyntaxError，必须与受检业务异常区分，其他错误原样重抛。
   {
-    files: ['src/cli/maker-meta.ts', 'src/cli/maker/output.ts', 'src/cli/maker/runtime.ts'],
+    files: [
+      'src/infrastructure/maker-meta.ts',
+      'src/application/maker/output.ts',
+      'src/application/maker/runtime.ts',
+    ],
     rules: { 'static-oop/catch-dispatch': 'off' },
   },
   // 监视器在单次构建失败后继续监听文件变动，记录原始异常。
-  { files: ['src/cli/maker/dev.ts'], rules: { 'static-oop/catch-dispatch': 'off' } },
+  { files: ['src/infrastructure/dev.ts'], rules: { 'static-oop/catch-dispatch': 'off' } },
   // Runtime 栈帧由 Lua 输出，单行格式用 @format-exempt 登记的正则匹配。
-  { files: ['src/cli/maker/stack.ts'], rules: { 'static-oop/closed-world': 'off' } },
+  { files: ['src/application/maker/stack.ts'], rules: { 'static-oop/closed-world': 'off' } },
   // 在 tsx 注册后才按需加载 MakerConfiguration，帮助和版本命令保持离线可用。
-  { files: ['src/cli/cloud.ts'], rules: { 'static-oop/closed-world': 'off' } },
+  { files: ['src/application/cloud.ts'], rules: { 'static-oop/closed-world': 'off' } },
   // Maker 工具用运行时声明的动态键收发 JSON，封闭符号表无法解析这些字段。服务表由 SDK 测试逐项与官方 inputSchema 比对。
   { files: ['src/cli/maker/services.ts'], rules: { 'static-oop/closed-world': 'off' } },
   // 适配官方动态命令参数，动态字段超出静态符号表。

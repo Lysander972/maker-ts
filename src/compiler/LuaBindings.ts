@@ -58,11 +58,10 @@ interface LibraryReceiver {
 /**
  * 每个模块先解析所有词法绑定，再分配名称，避免占用后声明的局部名或全局名。
  * @need implementation: impl-lua-lsp
- * @need implementation: impl-aot-class-calls
  */
 export class LuaBindings {
   // 锁定的 TSTL 运行库以 self 为首参。用 Lua 语法位置区分各层接收者，保留库内原有行号。
-  public static library(source: string): string {
+  public static library(this: void, source: string): string {
     if (!source.includes('self')) return source
     const lines: number[] = []
     let offset: number = 0
@@ -141,14 +140,8 @@ export class LuaBindings {
   private readonly receivers: Map<number, ts.Identifier> = new Map()
 
   private readonly source: ts.SourceFile
-  private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>
-  public constructor(
-    file: lua.File,
-    source: ts.SourceFile,
-    directCalls: WeakMap<lua.Expression, lua.CallExpression>,
-  ) {
+  public constructor(file: lua.File, source: ts.SourceFile) {
     this.source = source
-    this.directCalls = directCalls
     const visit = (node: ts.Node): void => {
       if (ts.isFunctionLike(node)) {
         const first: Option<ts.BindingName> = Option.fromUndefined(node.parameters[0]).map(
@@ -191,7 +184,7 @@ export class LuaBindings {
     statement.leadingComments = [note, ...Option.fromUndefined(statement.leadingComments).getOr([])]
   }
 
-  private declare(id: lua.Identifier, statement: lua.Statement, scope: Scope): Binding {
+  private declareLocal(id: lua.Identifier, statement: lua.Statement, scope: Scope): Binding {
     this.occupied.add(id.text)
     const binding: Binding = {
       scope,
@@ -220,7 +213,7 @@ export class LuaBindings {
 
   private local(statement: lua.VariableDeclarationStatement, scope: Scope): void {
     if (lua.isFunctionDefinition(statement)) {
-      for (const id of statement.left) this.declare(id, statement, scope)
+      for (const id of statement.left) this.declareLocal(id, statement, scope)
       this.expression(statement.right[0], scope, statement)
       return
     }
@@ -231,7 +224,7 @@ export class LuaBindings {
       for (const value of right.value) this.expression(value, initializer, statement)
     }
     for (const [i, id] of statement.left.entries()) {
-      const binding: Binding = this.declare(id, statement, scope)
+      const binding: Binding = this.declareLocal(id, statement, scope)
       const value: Option<lua.Expression> = right.flatMap(
         (values: readonly lua.Expression[]): Option<lua.Expression> =>
           Option.fromUndefined(values.at(i)),
@@ -283,13 +276,13 @@ export class LuaBindings {
     const inner: Scope = scope.child()
     if (lua.isForInStatement(statement)) {
       for (const expr of statement.expressions) this.expression(expr, scope, statement)
-      for (const id of statement.names) this.declare(id, statement, inner)
+      for (const id of statement.names) this.declareLocal(id, statement, inner)
     } else if (lua.isForStatement(statement)) {
       this.expression(statement.controlVariableInitializer, scope, statement)
       this.expression(statement.limitExpression, scope, statement)
       const step: Option<lua.Expression> = Option.fromUndefined(statement.stepExpression)
       if (step.isSome()) this.expression(step.value, scope, statement)
-      this.declare(statement.controlVariable, statement, inner)
+      this.declareLocal(statement.controlVariable, statement, inner)
     } else if (lua.isWhileStatement(statement))
       this.expression(statement.condition, scope, statement)
     this.statements(statement.body.statements, inner)
@@ -310,17 +303,12 @@ export class LuaBindings {
     const inner: Scope = scope.child()
     for (const param of Option.fromUndefined(node.params).getOr([])) {
       if (param.text === 'self') this.receiver(param, node)
-      this.declare(param, statement, inner)
+      this.declareLocal(param, statement, inner)
     }
     this.statements(node.body.statements, inner)
   }
 
-  public resolveCall(node: lua.Expression): lua.Expression {
-    return Option.fromUndefined<lua.Expression>(this.directCalls.get(node)).getOr(node)
-  }
-
-  private expression(original: lua.Expression, scope: Scope, statement: lua.Statement): void {
-    const node: lua.Expression = this.resolveCall(original)
+  private expression(node: lua.Expression, scope: Scope, statement: lua.Statement): void {
     if (lua.isIdentifier(node)) {
       this.occupied.add(node.text)
       const binding: Option<Binding> = scope.lookup(node.text)

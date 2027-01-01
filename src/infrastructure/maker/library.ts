@@ -2,24 +2,18 @@ import { realpathSync } from 'node:fs'
 import { ValidationResources } from '../maker-web.ts'
 import { Option } from 'static-oop-for-aot'
 import { z } from 'zod'
-import { MakerProxy, type MakerProxyManager } from './proxy.ts'
+import { MakerProxy } from './proxy.ts'
 
 import { MakerVendor } from './vendor.ts'
 import type {
+  MakerProxyManager,
   Request,
   LocalOutput,
   MakerLibrary,
   MakerLibraryExports,
   CanvasCharacterOptions,
-} from './protocol.ts'
-export type {
-  MakerLibraryExports,
-  Request,
-  TaskResult,
-  WorkbenchTask,
-  PreviewOwner,
-  ValidationOptions,
-} from './protocol.ts'
+} from '../../application/maker/protocol.ts'
+export type { MakerLibraryExports } from '../../application/maker/protocol.ts'
 class MakerOperationError extends Error {
   private readonly label: string = 'MakerOperationError'
   public override get name(): string {

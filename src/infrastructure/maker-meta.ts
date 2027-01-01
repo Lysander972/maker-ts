@@ -1,5 +1,5 @@
 import { Option, Dict } from 'static-oop-for-aot'
-import type { MetadataResult } from './maker/protocol.ts'
+import type { MetadataResult } from '../application/maker/protocol.ts'
 import { createHash, randomInt } from 'node:crypto'
 import {
   type Stats,

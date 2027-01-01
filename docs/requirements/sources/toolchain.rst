@@ -50,28 +50,28 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-typescript-lua-runtime-contract-1
 
-   游戏脚本应采用标准 TSTL 的调用和继承分派行为。AOT 专用调用绑定与类分派改写不参与常规编译，其他 TSTL 插件继续工作。
+   游戏脚本应采用标准 TSTL 的调用和继承分派行为。AOT 专用调用绑定、类分派和运行库性能改写不参与常规编译，运行时 TypeScript 调用栈还原、Maker Lua LSP 所需注解与注释位置映射、静态约束下的实验性 AOT 优化分别由独立插件承担。
 
 .. interpretation:: 保留项目解析插件并停用 AOT 改写
    :id: interpretation-standard-tstl
    :status: active
    :implements: req-standard-tstl
 
-   TypeScriptToLuaCompiler 不注册 LuaDirectCalls 和 LuaDispatch，也不执行 LuaDispatch 的静态分派诊断。LuaAnnotations、LuaProject 与 LuaRuntime 的注册保持不变。
+   TypeScriptToLuaCompiler 不注册 LuaDirectCalls 和 LuaDispatch，也不执行 LuaDispatch 的静态分派诊断。调用栈和注解可以分别装配。调用栈消费打印后的标准源码映射，注解打印器不持有栈状态或实验调用记录。
 
 .. design:: 标准 TSTL 编译链
    :id: design-standard-tstl
    :status: approved
    :implements: interpretation-standard-tstl
 
-   编译链继续注册 LuaAnnotations、LuaProject 与 LuaRuntime。移除 LuaDirectCalls 和 LuaDispatch，保留 TSTL 对继承方法和调用点的标准生成行为、产物来源校验和源码映射收集。
+   LuaProject 管理项目语义，包括 UI.LoadJSON 加载错误与事件签名检查。LuaStack 通过返回语句与箭头函数访问器保留栈帧，发射时嵌入行映射。LuaAnnotations 独立生成注解、词法绑定与包含注释的源码映射。TSTL 每次编译只允许一个打印器。正式编译用注解打印器，独立实验用自己的调用替换记录及打印器。LuaRuntime 按功能处理共享库片段，注解和实验各自提供处理内容。
 
 .. implementation:: 标准 TSTL 与可选检查阶段
    :id: impl-standard-tstl
    :status: active
    :implements: design-standard-tstl
 
-   TypeScriptToLuaCompiler 保留 LuaAnnotations、LuaProject 和 LuaRuntime。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
+   TypeScriptToLuaCompiler 装配 LuaProject、LuaStack 和 LuaAnnotations。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
 
 .. implementation:: Check 命令选择风格检查阶段
    :id: impl-check-stages
@@ -92,7 +92,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-standard-tstl, design-standard-tstl
 
-   node:test 验证继承、实例与静态方法调用、instanceof 和集合操作采用标准 TSTL 输出，同时核对 LuaProject 的项目模块解析、Maker 运行依赖和资源行为。
+   node:test 验证继承、实例与静态方法调用、instanceof 和集合、数组操作采用标准 TSTL 输出，分别装配调用栈、注解和实验插件，核对注释前后的源码位置、栈帧和实验改写边界。
 
 .. source:: maker-ts init
    :id: req-cli-init-1
@@ -188,7 +188,7 @@ maker-ts 工具链需求基线
 .. design:: 从游戏根目录核对安装并编译规则使用的值
    :id: dsn-game-install
    :status: approved
-   :implements: interpretation-game-install, dsn-pnpm, design-static-oop, dsn-tstl-aot
+   :implements: interpretation-game-install, dsn-pnpm, design-static-oop, design-standard-tstl
 
    npm 入口读取当前工程的锁和实际包清单，暂存检查使用暂存锁。按安装位置比较版本，允许未安装的可选依赖。ESLint 使用同一份 TypeScript 插件与解析器。保留 npm 类型声明，通过 TSTL 的模块解析将值导入指向共享的 TypeScript 运行实现，保留异常类身份和 Option 分支。static-oop-for-aot 运行模块提供 CheckedException 和 Option，未实现的运行值在编译时按源码位置报错，纯类型导入仍由 npm 声明解析。检查 Option 成员时比对编译器类型检查器解析的成员符号，使用 static-oop-for-aot 的公开导出定位 Option。数独用 Option 表示玩家填入或擦除的数字，受检异常传递行、列或宫的填数冲突。
 
@@ -232,7 +232,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: design-cloud-workflow
 
-   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。src/cli/cloud.ts 从工程入口给出宿主构建参数，MakerCommand 在云端区分服务与本地操作。两份 AGENTS.md 记录云端调用顺序、发布资料校验与时间预算。新游戏的 test/project.test.ts 在 npm test 中按索引校验发布截图，项目自行指定原图清单和尺寸。MakerInitializer 在容器内只补齐工作区文件。MakerCommand 共用云服务目录生成容器帮助和执行提示，doctor 报告宿主模式。服务测试注入运行环境并在内存接收命令输出，双端参数测试直接传入配置。
+   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。src/application/cloud.ts 从工程入口给出宿主构建参数，MakerCommand 在云端区分服务与本地操作。两份 AGENTS.md 记录云端调用顺序、发布资料校验与时间预算。新游戏的 test/project.test.ts 在 npm test 中按索引校验发布截图，项目自行指定原图清单和尺寸。MakerInitializer 在容器内只补齐工作区文件。MakerCommand 共用云服务目录生成容器帮助和执行提示，doctor 报告宿主模式。服务测试注入运行环境并在内存接收命令输出，双端参数测试直接传入配置。
 
 .. verification:: 云端工作流回归
    :id: verification-cloud-workflow
@@ -378,142 +378,112 @@ maker-ts 工具链需求基线
 
    保持 TypeScript 语义的模块拆分应保持游戏行为。集合跨模块传递后，复制、遍历、成员查询和类型判断应与在同一模块执行时一致。
 
-   转译应保持 TypeScript 的可观察行为、接收者与模块语义。当前转译采用标准 TSTL 输出，AOT 优化作为非活动方向保留在历史需求记录中。
+   转译应保持 TypeScript 的可观察行为、接收者与模块语义。当前转译采用标准 TSTL 输出，AOT 优化仅保留在内部实验中。
 
-.. source:: 集中管理 TSTL 扩展并规划 AOT 优化
+.. source:: 仅保留内部 AOT 实验
    :id: req-tstl-aot
-   :status: pending
+   :status: active
    :implements: feat-maker-toolchain-1
 
-   暂停启用 AOT 专用 TSTL 扩展。恢复该方向前应重新评估插件范围、静态约束和基准方案。
+   暂停游戏 Lua 的 AOT 优化开发。正式编译使用标准 TSTL 语义，不提供用户开关。保留独立实验和对照基准，撤下公开优化承诺和性能宣传。
 
-.. interpretation:: 从静态约束推导可验证的编译优化
+.. interpretation:: 区分正式转译和实验
    :id: interpretation-tstl-aot
-   :status: pending
+   :status: active
    :implements: req-tstl-aot, req-typescript-lua-runtime-contract-1
 
-   AOT 在这里指编译游戏时提前确定类关系、调用目标和数据操作。以原版 TSTL 为对照，区分编译耗时、初始化成本与重复调用成本。每项改写说明所依赖的静态事实、适用边界和验证办法。基准输入须能重复生成、定位差异并核对运行结果。
+   静态方法初始化时调用 nil、控制流偏差属于正确性问题。固定模板的参数组合无法衡量模糊测试覆盖率。仅在真实游戏定位到 TSTL 性能瓶颈、有差分测试、模糊测试和失败用例缩减能力，且能逐项验证正确性与收益时重新评估。
 
-.. design:: TSTL 插件规范与 AOT 待办
+.. design:: 限制实验插件的装配范围
    :id: dsn-tstl-aot
-   :status: pending
+   :status: active
    :implements: interpretation-tstl-aot, dsn-typescript-lua-translation
 
-   TSTL 1.37.5 提供 visitors、printer、moduleResolution 和 beforeEmit。按编译任务装配插件。游戏代码改写走有类型信息的访问器，未接管的节点交还上一层访问器。注解、绑定和源码映射共用一个打印器。项目入口、资源、导入与模块解析归项目插件。直接编译与检查共用静态约束诊断，在生成任何输出前拒绝违规输入。
+   正式编译保留项目解析、Lua 注解、词法绑定、调用栈和源码映射。RequireMinimal 生成的运行库只处理注解与局部命名。实验入口按编译任务注册专用访问器和运行库改写，禁止修改依赖源码或污染读取缓存。
 
-   向 TSTL 的可写插件接口交付各插件所需的访问器和回调，保留实现对象的只读字段。直接调用优化在访问器中创建新的 Lua 调用节点，按原节点记录替换关系。词法绑定与打印读取同一份替换结果，注解继续按原节点查找。
-
-   RequireMinimal 在打印后组装共享运行库。TSTL 按 Lua 目标和功能跨编译缓存读取结果，禁止改写读取宿主或修改依赖源码。运行库只在 beforeEmit 中处理本次编译器生成的 lualib_bundle.lua。按 LuaLibFeature 限定改写范围，保留依赖顺序和导出。锁定版本的片段结构发生变化时报告功能名并停止输出。writeFile 仅校验来源并收集产物和映射。升级 TSTL 时核对内部接口、运行库片段、原版对照和源码映射。
-
-   待办按以下顺序推进。当前范围包括中间类赋值消除、顶层类树整数区间判断、明确构造的实例、类名及封闭类树中的 this。后续优先在静态约束中消除不确定性，不扩展调用图推断。
-
-   #. 建立分项基线。在现有字节统计上按模块和程序编号拆分成本。以相同 TS、编译选项、运行时和输入规模分别记录编译 CPU 秒和墙钟、加载与类初始化、对象分配和热循环耗时。先核对逐项结果，再预热并交替执行多轮，报告中位数与离散程度。单独统计祖先集合和方法复制随深度、宽度增长的成本。
-   #. 优先减少继承方法赋值。沿用 static-oop/no-reflection，追踪实例方法赋值、别名写入和逃逸。按 Program 汇总每个调用点可能接收的类和实际实现。唯一实现且不经过访问器时，CallExpression 访问器可直接调用已绑定的函数并传入 self，保持接收者只求值一次。ClassDeclaration 访问器仅对仍需动态选择实现的方法复制引用。保留外部可见的方法、构造器和访问器语义。用重写、super、跨模块、多实现和带副作用的接收者对照，核对赋值数量、初始化成本和热循环耗时。
-   #. 收敛类层次。仅对当前 Program 内完整且身份稳定的类树分配类编号和子树区间。由 TSTL 在类初始化时登记，用区间比较替代逐类祖先表。覆盖兄弟类、深链、跨模块和重复构造，外部 SDK 类型保持原有语义。
-   #. 收敛数据布局。先区分字段与访问器、稠密数组与可能有空洞的序列，检查动态键、越界写入和别名。仅在长度及重叠关系可确定时将展开和复制转为定长操作。用空数组、自复制、重叠搬移和不同长度的拼接核对顺序与返回值。
-   #. 收敛调用约定。追踪 this、回调逃逸、参数个数和捕获变量，对固定签名消除多余包装和可证明无用的参数打包。对照事件回调、闭包和变参调用，核对身份、求值次数、实参顺序和映射位置。
-
-   新约束先在独立的 static-oop-for-aot 包里定义并验证，maker-ts 通过 npm 发行版复用判定。每项优化需有可静态确定的正例、改变一个前提的反例和原版运行结果。约束禁止的输入由检查和直接编译报告同一条规则。合法但无法证明的调用保留 TSTL 的语义。优先向上游提议开放按功能转换运行库片段的钩子，参数包含功能标识、已解析依赖和原始片段，执行位置在读取缓存之后、生成导出表之前。
-
-.. implementation:: 按编译任务组合项目、派发、注解和运行库插件
+.. implementation:: 在独立测试中装配实验插件
    :id: impl-tstl-aot
-   :status: pending
+   :status: active
    :implements: dsn-tstl-aot
 
-   TypeScriptToLuaCompiler 集中注册插件。LuaProject 接管项目语义，LuaDispatch 处理继承，LuaAnnotations 负责打印，LuaRuntime 按本次输出计划改写共享运行库。
+   test/tstl-aot.ts 通过 TSTL 插件接口装配实验组。常规编译、脚手架和 CLI 均无实验开关。
 
-.. verification:: TSTL 插件隔离和生成程序对照
+.. verification:: 独立运行差分实验
    :id: verification-tstl-aot
-   :status: pending
+   :status: active
    :implements: impl-tstl-aot
 
-   node:test 在同一进程交错编译原版和 Maker 输入，检查运行库选择、片段变更诊断及缓存隔离。pnpm run test:tstl-aot 按参数组合生成带稳定编号的 TS 程序。覆盖继承深度、方法数量、重写位置、构造方式、接收者类型、数组区间与自复制、集合键与删除顺序、回调参数与闭包。两组共用同一 TS Program、入口和模块解析。对照组使用 TSTL 原版派发、打印器和运行库，实验组使用完整插件。以 Node 的逐项结果作为 Maker Runtime 断言，分别统计共享运行库、模块注释、原型方法赋值和其余 Lua 的字节数。
+   pnpm run test:tstl-aot 按程序编号对照 Node、原版 TSTL 和实验产物，记录调用点及产物大小。正式编译另行核对共享运行库和分派行为。
 
-   组合字符串解析、数组删除与插入、集合展开及正反向归约。跟踪每个涉及改写的运行库功能，验证原版包含对应片段，插件按本次功能集改写，空区间和非末尾展开保持实参顺序。
-
-   对照接收者经绑定、只读容器、工厂及直接调用后的行为。组合基类与重写、数组首尾增删和重排，逐项比较调用顺序、实例状态和返回结果。按生成文件检查 read 的直接绑定、动态方法查找及显式绑定后的函数调用。静态拒绝的输入由独立风格包回归覆盖。
-
-   方法借用通过声明所需的 this 类型并显式绑定另一个满足契约的对象验证。独立规则包同时检查隐式复制实例方法和依赖 this 的静态方法，确保直接提取和绑定到不匹配的对象均被拒绝。
-
-.. source:: 先加强静态约束再消除重复计算
+.. source:: 暂停静态分派优化
    :id: req-static-dispatch-optimization
-   :status: pending
+   :status: active
    :implements: req-tstl-aot
 
-   在独立的 static-oop-for-aot 包先实现更强的静态约束。转译器利用已经确定的信息消除重复计算，提高执行效率。通过行为测试和程序生成的异常、边界及反例验证优化前后可观察行为一致。能用静态检查确立的前提优先在检查阶段落实，保持去虚拟化规则简单。
+   保留继承方法复制实验，正式编译不依赖方法不可替换的假设。
 
-.. interpretation:: 区分违反静态约束的输入与合法的复杂行为
+.. interpretation:: 区分规则检查与转译
    :id: interpretation-static-dispatch-optimization
-   :status: pending
+   :status: active
    :implements: req-static-dispatch-optimization
 
-   对改变方法身份的写入，检查和直接编译共用判定。对允许的程序，优化保留返回值、异常、状态、调用顺序、接收者和类型判断。用相同输入独立验证优化前后的运行结果，并以实际消除的操作数量衡量收益。先检查类型转换是否把方法变为可写字段，再让转译器使用声明已经保证的成员种类。
+   工程自选 ESLint 规则，转译器不额外执行实验所需的分派诊断。
 
-.. design:: 以方法身份和类值的用途决定继承分派
+.. design:: 在实验中观察继承分派
    :id: dsn-static-dispatch-optimization
-   :status: pending
+   :status: active
    :implements: interpretation-static-dispatch-optimization, dsn-tstl-aot
 
-   static-oop/no-reflection 根据 TypeScript 声明拒绝对方法的直接写入、别名写入、解构、删除与批量覆盖，保留普通字段、函数值字段、访问器写入与类声明中的重写。独立包分析具名类作为值的每个引用。只有能确定类仅用于继承或类型判断且构造器没有对外暴露时，才可省略该中间类的继承方法复制。实际构造、导出、构造器传递和其他值用途保留原有分派。方法声明、重写、访问器和原型关系仍由 TSTL 生成。
+   仅在实验组装配 LuaDispatch，原版继承链作为对照。
 
-   在初始化、赋值、传参和返回等有上下文类型的位置，拒绝将类方法或接口方法作为同名的可写数据字段使用。联合类型仅比较可赋值的来源与目标成员。只读视图、方法签名和真正的回调字段保持可用。转译器按声明区分字段、访问器和方法，字段值是否为基本类型不决定接收者是否外传。
-
-.. implementation:: 复用独立包中的静态分派分析
+.. implementation:: 保留继承实验访问器
    :id: impl-static-dispatch-optimization
-   :status: pending
+   :status: active
    :implements: dsn-static-dispatch-optimization
 
-   Maker 通过 npm 发行版复用静态约束与类用途分析。LuaDispatch 在编译任务内共享分析结果，按类决定需要生成的赋值。
+   LuaDispatch 在实验组生成继承方法赋值。
 
-.. verification:: 静态约束反例与运行时差分
+.. verification:: 对照继承行为
    :id: verification-static-dispatch-optimization
-   :status: pending
+   :status: active
    :implements: impl-static-dispatch-optimization
 
-   批量生成不同写入形式、接收者、重写位置和类值用途，对照检查与直接编译诊断，违规输入不产生部分脚本。对合法输入核对 Node、原版 TSTL 与 Maker Runtime 的逐项结果，覆盖异常和副作用，并统计原型方法赋值数量与字节数。覆盖实例、静态和继承方法向可写字段的转换，逐项比对检查与直接编译的拒绝位置。对对象字段和回调字段验证后续调用仍能绑定。
+   实验用例比较继承、重写和接收者的运行结果与原型赋值数量。
 
-.. source:: 实例与静态方法去虚拟化和封闭类树类型判断
+.. source:: 暂停方法提前绑定和类树优化
    :id: req-aot-class-calls
-   :status: pending
+   :status: active
    :implements: req-tstl-aot
 
-   核实实例调用去虚拟化、静态方法查表和封闭世界下 instanceof 的优化程度。进一步消除可提前确定的查找，考察用按位编码比较实现类型判断。在充分静态化的前提下以简单规则实现去虚拟化，只依据明确的静态事实，不以猜测或逐个补充调用模式特判来扩大覆盖。
+   直接调用、类编号区间和接收者推断仅保留为内部实验。
 
-.. interpretation:: 以可观察行为约束提前绑定
+.. interpretation:: 保留运行时方法查找
    :id: interpretation-aot-class-calls
-   :status: pending
+   :status: active
    :implements: req-aot-class-calls, req-static-dispatch-optimization
 
-   区分继承成员复制和调用点去虚拟化。实例与静态调用都要保留原始接收者、求值顺序和子类重写。类型收窄和结构相同本身不能证明构造器身份。类型测试覆盖直接类、祖先、兄弟、无关类、外部类、动态目标与非对象。优先复用已检查的类与方法约束。静态信息不足时保留原分派。
+   正式编译遵循标准 TSTL 的求值顺序、方法查找与类型判断。
 
-.. design:: 直接调用已确定的方法并以整数区间判定继承关系
+.. design:: 仅在实验组绑定方法和编码类树
    :id: dsn-aot-class-calls
-   :status: pending
+   :status: active
    :implements: interpretation-aot-class-calls, dsn-static-dispatch-optimization
 
-   按 Program 分析具名导入、命名空间导入和 const 别名指向的实际类。类方法或原型方法在声明或导入完成后绑定一次，调用点用局部函数引用，沿用 TSTL 已转换的接收者与实参。静态方法继承时传入实际派生类。保留打印前的返回类型注解。循环导入、声明文件、动态构造器、可选调用和访问器保持原分派。
+   实验组组合 LuaDirectCalls、ReceiverFlow、LuaClassRanges 和相应的共享运行库改写。
 
-   绑定只看三个条件：来源确定、方法不可被替换、所有可能的接收者解析到同一方法声明。依赖 static-oop/no-reflection 已经保证的静态继承和方法写入约束。不能仅凭结构类型认定类身份。实例和静态方法均保留真实接收者。
-
-   直接来源只认类名、确定类的 new 和同模块局部 const 的初始化式。封闭类方法中的 this 要求整棵派生树共享同一实现。接收者作为值外传、方法借用、结构写入时保留原分派。普通形参没有确定身份，即使所有已见实参相同也保留原分派。无需枚举函数调用点、猜测回调去向或求解递归关系。
-
-   收集模块内的候选调用，等 Lua 方法定义或导入语句确定后再统一改写。在 Lua 5.4 的局部变量上限内优先绑定复用次数多的方法，计入运行库导入及模块局部变量。宽类超出可用名额的调用保留原分派。
-
-   按 Program 给模块顶层类做深度优先编号，类的子树为闭区间。共享运行库用私有弱键表记录类的整数编码，不向业务类添加字段。对已编号的类通过两端差值按位或的符号位判定区间归属，避免逐层遍历和逐类复制祖先集合。右侧为已编号类名时将区间常量写入调用，省去目标编码读取。动态创建的类和运行库类保留真实类身份与继承链。无继承或无类型判断时省去编码。
-
-.. implementation:: 通过 TSTL 插件绑定方法和编码类树
+.. implementation:: 保留实验调用与区间编码
    :id: impl-aot-class-calls
-   :status: pending
+   :status: active
    :implements: dsn-aot-class-calls
 
-   编译任务共用类关系分析，类工厂接收子树边界，运行库插件处理类型判断。LuaDirectCalls 按模块复用方法绑定，接收者来源与逃逸在 TS Program 上分析，调用改写在 Lua AST 上完成。
+   实验访问器登记已绑定的调用节点，实验打印器输出相应调用，实验运行库处理类区间。
 
-.. verification:: 直接调用与区间判断差分
+.. verification:: 对照直接调用与区间判断
    :id: verification-aot-class-calls
-   :status: pending
+   :status: active
    :implements: impl-aot-class-calls
 
-   生成实例和静态继承、重写、访问器、类型别名、构造器逃逸、深链和宽树的程序。组合跨模块导入、只读别名、多层函数转发、同实现与不同实现、结构写入及回调逃逸。用只读捕获和形参转发对照，确保增加调用方不会改变被调函数的分派决定。覆盖跨文件传参、直接递归、互递归、递归更换接收者、this 的静态和实例重写、方法借用、具名导入的别名外传与转导出。用不同宽度的类验证局部变量上限和重复调用的绑定优先级，按产物相对路径写入运行库及嵌套 SDK 模块，按生成程序类别统计直接和动态调用点。分别核对直接调用与动态调用结构，对照 Node、原版 TSTL 和 Maker Runtime 的行为，验证位编码的边界和异常路径。
+   独立实验按生成程序类别核对调用、继承和类型判断的结果。
 
 .. source:: 云端 Lua 诊断的可信度
    :id: req-lua-lsp
@@ -554,14 +524,14 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-lua-source-map
 
-   GameLibraries 注册运行时壳的 TS 源码和 Lua 原生声明。运行时壳只依赖 Lua 原生接口和 TSTL 运行库。LuaStack 加载壳模块导出的 RuntimeStack，按无接收者的约定传递回调，保留同步重入、回调标识和多返回值中的空位。LuaStack 按原始声明区分引擎实例方法与回调字段，保留引擎对象接收者。在入口和平台回调处接入同一个错误边界，发射时嵌入各游戏脚本的行号映射。壳自身不参与行号映射。
+   GameLibraries 将运行时壳的 TS 源码注册在本次编译的 rootDir，并加载 Lua 原生声明。常规入口和测试入口都从 scripts/__maker_stack.lua 加载同一运行时壳。运行时壳只依赖 Lua 原生接口和 TSTL 运行库。LuaStack 加载壳模块导出的 RuntimeStack，按无接收者的约定传递回调，保留同步重入、回调标识和多返回值中的空位。LuaStack 按原始声明区分引擎实例方法与回调字段，保留引擎对象接收者。在入口和平台回调处接入同一个错误边界，发射时嵌入各游戏脚本的行号映射。壳自身不参与行号映射。
 
 .. verification:: Maker Runtime 显示逐帧 TypeScript 错误
    :id: ver-lua-runtime-stack
    :status: active
    :implements: impl-lua-stack
 
-   从启动、双端入口、事件、UI 和 SDK 异步回调触发异常，核对原始错误、换行分隔的 TypeScript 位置和外部 Lua 错误边界。验证回调包装保持函数身份、重入和多返回值的数量与次序。
+   从启动、双端入口、事件、UI 和 SDK 异步回调触发异常，核对原始错误、换行分隔的 TypeScript 位置和外部 Lua 错误边界。验证回调包装保持函数身份、重入和多返回值的数量与次序。在真实游戏的测试入口核对运行时壳可加载，单独装配注解与调用栈核对同一表达式的 TS 行号。
 
 .. source:: 编译时提示独立 Lua
    :id: req-independent-lua-warning
@@ -889,11 +859,11 @@ maker-ts 工具链需求基线
    保留构造器注入、按职责划分模块、公开服务与类型边界，以及明确的依赖方向。反射扫描、动态代理、AOP 和新增 IoC 容器不在范围内。使用 TypeScript Compiler API 分析作者源码。工具本身的 TypeScript 与作者工作区的 TypeScript/TSX 保持项目边界，但作者只通过 TypeScript/TSX 表达游戏逻辑和 UI；Lua 与 `.ui.json` 是编译产物。
 
    模块职责映射：
-   - `workspace` 和 `integration` 通过 `init` 管理项目映射、规则安装和 Git 配置。
+   - `application`、`workspace` 和 `infrastructure` 通过 `init` 管理项目映射、规则安装和 Git 配置。
    - `sdk` 通过 `sync-sdk` 提取 Lua 声明、生成事实与类型，并测量覆盖率。
    - `inspection` 通过 `check` 执行类型、OOP、架构和代码异味检查。
-   - `compiler`、`ui` 和 `mapping` 通过 `build` 生成 Lua 和 UI JSON，反向转换仅在内存中验证一致性。
-   - `preview` 和 `tracking` 通过 `verify` 记录运行时断言和截图。
+   - `application` 与 `compiler` 通过 `build` 生成 Lua 和 UI JSON，反向转换仅在内存中验证一致性。
+   - `application` 与 `infrastructure` 通过 `verify` 记录运行时断言和截图。
 
    内部 `sync-sdk` 无需参数，读取库内固定的 Maker 声明，生成可直接静态解析的 `maker-facts.ts`、声明和版本锁。项目内同步命令从随项目交付的静态事实重建类型声明。
 
@@ -1108,17 +1078,17 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-workspace-commands, dsn-scaffold-complete, dsn-cli-runtime-platform-selection, design-maker-upstream-check-boundary
 
-   src/maintenance/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。src/cli/web-install.ts 按具名契约解析锁文件的进程 ID，仅回收确认已退出进程的锁。src/cli/maker-web.ts 根据实际文件选择原生或 Web 验收资源，并验证下载清单。src/cli/maker/library.ts 读取上游预览会话和安装记录，将其转换为工作区预览状态。src/bootstrap/validation.ts 校验构建产物中的脚本入口，src/cli/validation-worker.ts 将资源装入内存文件系统。
+   src/maintenance/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。src/infrastructure/web-install.ts 按具名契约解析锁文件的进程 ID，仅回收确认已退出进程的锁。src/infrastructure/maker-web.ts 根据实际文件选择原生或 Web 验收资源，并验证下载清单。src/infrastructure/maker/library.ts 读取上游预览会话和安装记录，将其转换为工作区预览状态。src/application/validation.ts 校验构建产物中的脚本入口，src/infrastructure/validation-worker.ts 将资源装入内存文件系统。
 
    MakerRuntime 在图形预览前选择显式路径、Linux 项目运行时或官方托管引擎。MakerCommand 和内存验收共用安装状态与补装入口。
 
    MakerCommand 按选定的动作读取声明，初始化由工作区入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
 
-   Main 登记顶层命令，MakerCommand 处理 maker 子命令，ProjectCommand 提供构建和检查操作。src/cli/maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理随工具交付，游戏模板只提供脚手架文件及其支持模块。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。src/maintenance/build-maker.ts 将工作台执行器接到 MakerCommand 并提供上游进程内函数。本地命令分派由 src/cli/maker/library.ts 按请求类型调用上游函数。远端预览、工具请求及二维码调用通过同一代理生命周期管理逻辑，在调用完成或抛错后关闭连接。
+   Main 登记顶层命令，MakerCommand 处理 maker 子命令，ProjectCommand 提供构建和检查操作。应用层的项目绑定、验收与基础设施层的 Maker 适配器随工具交付，游戏模板只提供脚手架文件及其支持模块。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。src/maintenance/build-maker.ts 将工作台执行器接到 MakerCommand 并提供上游进程内函数。本地命令分派由 src/infrastructure/maker/library.ts 按请求类型调用上游函数。远端预览、工具请求及二维码调用通过同一代理生命周期管理逻辑，在调用完成或抛错后关闭连接。
 
    MakerConfiguration 由初始化、构建与绑定服务共用。复用 AssetConfig 的静态常量读取和 TypeScript 诊断。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
 
-   ProjectCommand 在最终构建调用 src/cli/maker-meta.ts 的纯 TS 实现。src/maintenance/build-maker.ts 保留官方写锁、素材登记和官方同步。templates/game/.gitignore 与 test/games/.gitignore 允许 Git 追踪项目绑定。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
+   构建工作流通过 Maker 调用 src/infrastructure/maker-meta.ts 的纯 TS 实现。src/maintenance/build-maker.ts 保留官方写锁、素材登记和官方同步。templates/game/.gitignore 与 test/games/.gitignore 允许 Git 追踪项目绑定。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
 
    src/maintenance/build-maker.ts 调整 Git 错误分类顺序并导出官方云端 Git 接口。MakerCommand 通过当前绑定执行诊断和显式路径提交。
 
@@ -1499,7 +1469,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-sdk-init-maker, req-cli-init-1, req-cli-sync-sdk-1
 
-   src/sdk、src/cli/SyncSdkCommand.ts、src/cli/InitCommand.ts、src/workspace/ProjectScaffolder.ts 和 src/infrastructure/GitWorkspaceAdapter.ts。
+   src/sdk、src/application/SyncSdkCommand.ts、src/application/InitCommand.ts、src/workspace/ProjectScaffolder.ts 和 src/infrastructure/GitWorkspaceAdapter.ts。
 
 .. verification:: SDK 全量对照与初始化验证
    :id: verification-sdk-init-maker
@@ -1595,7 +1565,7 @@ Maker 声明与自包含初始化
 
    src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。src/maintenance/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
-   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。src/bootstrap/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。src/application/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
@@ -1631,7 +1601,7 @@ Maker 声明与自包含初始化
 
    保持同一运行环境中标准库对象的身份。跨模块传递 Set 和 Map 后，构造复制、for...of、展开、Array.from、forEach、Symbol.iterator 和 instanceof 的结果应与 Node 执行同一份 TypeScript 一致。
 
-   继承方法应由实例所属类直接提供，调用开销不随继承深度增加。保留重写、父类调用、接收者和访问器，拒绝破坏静态分派的反射。类型判断和数组批量复制也应避免重复执行可合并的操作。
+   保留重写、父类调用、接收者、访问器、类型判断及数组操作的标准行为。
 
    按分阶段路线图实现正向编译，将 TypeScript 游戏逻辑转译为 Lua，并以固定输入、确定性产物和可执行测试验证编译行为。游戏模块必须有 TypeScript 实现。不得通过声明文件、特殊导入、预置脚本或测试注入接入手写 Lua 玩法。Maker SDK 的类型声明仅用于调用平台 API。
 
@@ -1666,7 +1636,7 @@ Maker 声明与自包含初始化
 
    TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。将运行库导入声明送入同一轮词法绑定分析，保留入口组件注册和映射，按实际引用处理未使用的导入。共享运行库在输出前补充函数签名，展开使用 Lua 5.4 的 table.unpack。
 
-   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaRuntime 在输出共享运行库前处理迭代器和未使用形参。
+   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaAnnotations 通过 LuaRuntime 为共享运行库补充迭代器注解并标记未使用形参。
 
 .. verification:: 生成多种语法并运行 Lua 诊断
    :id: verification-lua-lsp
@@ -1686,7 +1656,7 @@ Maker 声明与自包含初始化
 
    使用 TypeScriptToLua 的 RequireMinimal 按需生成一份共享运行库。各模块通过 require 加载同一个 lualib_bundle，复用标准库构造器、原型和迭代符号。仅接收编译器在输出计划中生成的运行库，保留独立 Lua 来源检查与同名输出冲突诊断。
 
-   编译时确定各派生类继承的方法，类初始化时直接写入对应引用，不扫描原型。不复制实例状态或静态字段，保留访问器的元表语义。顶层类树复用整数区间编码。连续数组区间用 Lua 5.4 的 ``table.move`` 复制。
+   继承、类型判断和数组复制采用 TSTL 原生实现。
 
 .. implementation:: TypeScriptToLua 集成与 build 命令
    :id: impl-typescript-lua-translation
@@ -1695,9 +1665,7 @@ Maker 声明与自包含初始化
 
    LuaProject 在入口脚本的前导文本中加入组件注册。TypeScriptToLuaCompiler 从输出计划收集共享运行库，按 TS 来源收集游戏脚本和源码映射。正常构建与验收均使用本次编译生成的 scripts/lualib_bundle.lua。BuildCommand 只将脚本写入 scripts 目录并清理旧映射。RuntimeStack 按脚本路径查询本次命令的内存索引。
 
-   LuaDispatch 按 TypeScript 基类声明生成继承方法的赋值语句。LuaRuntime 在本次共享运行库中按需处理 ClassExtends、InstanceOf 和数组区间复制。
-
-   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/cli/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 scripts/ 与 built-assets/。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
+   src/compiler/TypeScriptToLuaCompiler.ts 使用锁定的 TypeScriptToLua 依赖按项目 tsconfig 编译游戏工作区，收集 Lua 产物及带源码位置的诊断。src/application/BuildCommand.ts 提供零参数 maker-ts build，并把产物写入 scripts/ 与 built-assets/。src/workspace/ProjectScaffolder.ts 将编译器和命令迁移至生成项目，模板 package.json 锁定编译器依赖。 BuildCommand 报告独立 Lua，StaticResources 从资源表和资源复制中排除 Lua。
 
 .. verification:: 从 Lua 产物行号追溯 TypeScript
    :id: verification-lua-source-map
@@ -1715,7 +1683,7 @@ Maker 声明与自包含初始化
 
    核对构建与验收各生成一份共享运行库，运行库没有游戏源码映射，同名模块冲突与独立 Lua 依赖均被拒绝。使用同一组 TypeScript 模块在 Node 和 Maker Runtime 对照集合内容、迭代顺序、符号身份和类型判断。 语言服务行为测试复用本次编译产生的虚拟声明文件，避免缺失模块触发无界重复解析。
 
-   检查编译产物中方法引用的安装时机、类树区间的使用和数组区间复制。跨模块多层继承用例在 Node 和 Maker Runtime 对照构造、重写、父类调用、读写访问器、类型判断和数组操作结果。原型改写与自定义类型判断在生成产物前报错。
+   跨模块多层继承在 Node 和 Maker Runtime 对照构造、重写、父类调用、读写访问器、类型判断和数组操作结果。
 
 单一 CLI 与 C4 自检
 -------------------------
@@ -1745,7 +1713,7 @@ Maker 声明与自包含初始化
 
    整个项目只有一个 CLI 启动入口。命令定义和执行逻辑各维护一份，保持架构简单、统一，避免多处维护同一决定造成行为不一致。按 C4 架构图自检源码分层。
 
-   检查依赖方向、扇入扇出、模块内聚程度和职责边界。统计判断依据实际分布，避免用固定数值划线导致针对检查规则调整代码。
+   架构检查覆盖顶层入口和模块内部。检查分层、依赖方向、扇入扇出、模块内聚程度和职责边界，识别同一职责的分散实现和越界调用。统计判断依据实际分布，避免用固定数值划线导致针对检查规则调整代码。
 
 .. interpretation:: 所有 CLI 命令共用一个启动入口并以 C4 模型自检源码分层
    :id: interpretation-maker-c4-architecture
@@ -1753,6 +1721,8 @@ Maker 声明与自包含初始化
    :implements: req-maker-c4-architecture-source, req-layered-toolchain-1
 
    同一命令在开发、发行和测试时使用相同的定义和执行路径。新增或修改命令时，帮助和执行同步生效。工作区绑定与运行环境只影响对应操作。依赖方向与模块归属由 LikeC4 描述。
+
+   核对实际调用与职责归属，覆盖启动层直接执行业务、展示层直接操作进程、内部调用重新解析命令参数，以及同类操作各自决定执行规则的情况。
 
    依赖方向和装配职责由显式契约约束。统计检查展示每个模块在同类样本中的位置及具体依赖，区分复用、依赖集中和跨职责耦合。固定上限、固定分位线、固定淘汰比例和加权总分均不作为判据。
 
@@ -1764,6 +1734,8 @@ Maker 声明与自包含初始化
    `docs/architecture/` 下的 LikeC4 模型是源码模块归属与允许跨层依赖的基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施等容器。`check:architecture` 与 `maker-ts architecture` 委托 `@lilysandros/requirements-trace`，核对 src/ 下每个 TypeScript 文件恰好归属一个容器，并要求模型依赖边与 dependency-cruiser 报告的真实导入边一致。独立游戏按各自工作区检查。
 
    package.json 的 bin 字段指向 src/bootstrap/main.ts。Main 按名称登记帮助和执行方法，一次查找确定操作。内部调用直接使用构建、检查等方法。npm 平台加载器和 Bun 构建复用该入口。全部工具源码纳入 src，由 C4 描述职责。
+
+   启动层构造命令并注入实现。CLI 负责解析、帮助和输出。应用层复用 MakerLibrary、GitWorkspace 和构建服务，编排初始化、构建、提交流程与验收。基础设施层实现 Maker 加载、代理、Git、npm 和引擎进程。工作台按项目目录直接检查。图形和内存验收共用脚本入口选择和报告判定。C4 约束跨容器导入，TypeScript 和 dependency-cruiser 检查容器内部的进程调用与反向依赖，包含动态引用。
 
    手写 TypeScript 文件间按有向文件对去重。按 LikeC4 容器归组，防止遗漏旁路。生成的 SDK 事实分片和索引不参与手写代码的分布。文件扇入、扇出在各组内比较，容器扇入、扇出按不同相邻容器计数。容器内聚度按内部依赖端点占全部依赖端点的比例计算。无依赖时内聚度未定义。各指标按经验分布给出中秩，保留并列和完整样本。
 
@@ -1784,6 +1756,8 @@ Maker 声明与自包含初始化
    :implements: impl-maker-c4-architecture, dsn-maker-c4-architecture, req-maker-c4-architecture-source
 
    `pnpm run check:architecture` 检查 LikeC4 模型、文件归属与容器依赖边。`test/architecture.test.ts` 核对清单、启动文件、装配边界与实际依赖，按文件和行列报告违规。用违规样例验证动态导入、类型引用和别名构造。另行验证 Main 将 architecture 委托给 requirements-trace。
+
+   验证进程操作归属、工作台检查参数、构建失败阻断后续操作和验收入口一致性。
 
    用有向依赖样例验证扇入和扇出方向、内聚度、并列排名、无依赖、跨组关联与样本顺序无关性。分布报告与契约断言独立执行，确保出现架构违规时仍能定位关联模块。
 
@@ -2248,7 +2222,7 @@ CLI 错误保留完整调用栈
    :status: active
    :implements: dsn-cli-error-stack
 
-   ``src/cli/maker/output.ts`` 的 ``MakerOutput.errorText`` 提供错误文本。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。src/maintenance/package-npm.ts 交付源码映射，src/bootstrap/npm-cli.ts 启用 Node 源码映射。
+   ``src/application/maker/output.ts`` 的 ``MakerOutput.errorText`` 提供错误文本。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。src/maintenance/package-npm.ts 交付源码映射，src/bootstrap/npm-cli.ts 启用 Node 源码映射。
 
 .. verification:: 架构测试禁止吞掉调用栈
    :id: verification-cli-error-stack

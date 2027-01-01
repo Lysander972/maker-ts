@@ -71,7 +71,7 @@
 
 ### 工具与检查
 
-- TSTL 扩展遵循 `docs/requirements/sources/toolchain.rst` 的 `dsn-tstl-aot`。在 `TypeScriptToLuaCompiler` 注册专用插件，游戏代码改写用访问器，共享运行库改写在 `LuaRuntime.beforeEmit` 按功能登记。禁止修改依赖源码或在文件读写回调中打补丁。用 `pnpm run test:tstl-aot` 对照 Node、原版 TSTL 和 Maker 产物。新增基准输入在 `test/tstl-cases.ts` 按参数生成。
+- 正式编译按 `design-standard-tstl` 保留 TSTL 的调用、继承和运行库行为。游戏 Lua 的 AOT 优化暂停开发，仅在 `pnpm run test:tstl-aot` 中按 `dsn-tstl-aot` 装配实验插件，不接入常规编译、默认测试或用户配置。禁止修改依赖源码或在文件读写回调中打补丁。新增基准输入在 `test/tstl-cases.ts` 按参数生成。
 
 - Windows x64、Linux x64、macOS arm64 分别在本机运行 `pnpm run build:aot:windows`、`pnpm run build:aot:linux`、`pnpm run build:aot:macos`。独立程序用 `pnpm run test:aot` 验证。CI 先按 package.json 版本查重，使用 esbuild 打包三平台入口。锁定的 npm CLI 在 dry-run 中明确确认 OIDC 交换成功后才直接发布。认证失败时核对 npm 的 maker-ts 绑定为 Lysander972/maker-ts、npm.yml、环境 npm、允许 npm publish。修复后仅重跑失败的 publish 作业，复用 prepare 的同一归档。只需本地打包时用 `pnpm run build:npm`。发行说明从根 README 提取公开部分，将图标替换为 Pages 绝对地址。Bun AOT 二进制和 npm 压缩包只留在 `_build/`，不提交到 Git。
 - 自动发布只用 GitHub Actions 的 `npm` 环境和 `id-token: write` 直接执行 npm publish。官方仓库为 `Lysander972/maker-ts`，工作流为 `npm.yml`。认证失败停止上传。已获回执的版本只核对 registry 与归档完整性。升级时同步 package.json 与 SDK 的 generatorVersion。游戏依赖从工具清单生成，锁文件由目标工程的 npm 生成。

@@ -1,14 +1,12 @@
-import type { MakerLibrary } from '../cli/maker/protocol.ts'
+import type { MakerLibrary, Request } from './maker/protocol.ts'
 import type { AssetError } from '../compiler/AssetConfig.ts'
 import { Option } from 'static-oop-for-aot'
 import { existsSync, lstatSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { InitCommand } from '../cli/InitCommand.ts'
-import { GitWorkspaceAdapter } from '../infrastructure/GitWorkspaceAdapter.ts'
+import type { InitCommand } from './InitCommand.ts'
+import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
-import { CloudWorkspace } from '../cli/cloud.ts'
-import { MakerAdapter, type Request } from '../cli/maker/library.ts'
-import { MakerProject, InitializationError } from '../cli/maker/project.ts'
+import { MakerProject, InitializationError } from './maker/project.ts'
 
 /**
  * @need implementation: impl-scaffold-complete
@@ -16,17 +14,40 @@ import { MakerProject, InitializationError } from '../cli/maker/project.ts'
  * @need implementation: impl-maker-workspace-commands
  */
 export class MakerInitializer {
-  private readonly bind: MakerLibrary['runInit']
+  private readonly init: InitCommand
+  private readonly git: GitWorkspace
+  private readonly library: () => MakerLibrary
   private readonly inContainer: (root: string) => boolean
-  private readonly install: (root: string) => void
   public constructor(
-    bind: MakerInitializer['bind'] = MakerAdapter.load().runInit,
-    inContainer: (root: string) => boolean = CloudWorkspace.cloudWorkspace,
-    install: (root: string) => void = InitCommand.installDependencies,
+    init: InitCommand,
+    git: GitWorkspace,
+    library: () => MakerLibrary,
+    inContainer: (root: string) => boolean,
   ) {
-    this.install = install
-    this.bind = bind
+    this.init = init
+    this.git = git
+    this.library = library
     this.inContainer = inContainer
+  }
+
+  /** @throws {AssetError} */
+  public async run(selection: readonly string[], reinitialize: boolean = false): Promise<number> {
+    const root: string = process.cwd()
+    const workspace: boolean =
+      ProjectScaffolder.isWorkspace(root) || ProjectScaffolder.isOriginal(root)
+    if (this.inContainer(root)) return this.takeover(root, selection)
+    if (
+      reinitialize ||
+      existsSync('maker.json') ||
+      existsSync('.maker-mcp/config.json') ||
+      (workspace && selection.length > 0)
+    )
+      return this.bind(selection)
+    if (selection.length > 0) {
+      console.error('用法 maker-ts init')
+      return 2
+    }
+    return this.init.run(workspace)
   }
 
   /**
@@ -35,8 +56,8 @@ export class MakerInitializer {
    * @throws {AssetError}
    */
   private initialize(target: string, fetched: boolean): void {
-    new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter(), this.install).run(true)
-    MakerProject.initialize(target, fetched)
+    this.init.run(true)
+    MakerProject.initialize(target, fetched ? this.git.remoteProject(target) : Option.None())
   }
   /** @throws {AssetError} */
   private takeover(target: string, selection: readonly string[]): number {
@@ -56,10 +77,9 @@ export class MakerInitializer {
     )
   }
   /** @throws {AssetError} */
-  public async run(args: readonly string[]): Promise<number> {
+  private async bind(args: readonly string[]): Promise<number> {
     let selection: readonly string[] = args
     const target: string = MakerProject.target()
-    if (this.inContainer(target)) return this.takeover(target, selection)
     const config: string = resolve('maker.json')
     const bound: boolean = existsSync(config)
     const legacyBinding: boolean = existsSync(resolve(target, '.maker-mcp/config.json'))
@@ -81,14 +101,15 @@ export class MakerInitializer {
     if (existsSync(binding) && lstatSync(binding).isSymbolicLink())
       throw new InitializationError('绑定目录不能是链接')
     if (legacyBinding) return this.reuse(target, config, bound, value)
-    const request: Request = MakerAdapter.load().parseArgs([
+    const library: MakerLibrary = this.library()
+    const request: Request = library.parseArgs([
       'init',
       '--target-dir',
       target,
       ...selection,
       '--skip-confirm',
     ])
-    const appId: string = await this.bind(request, { json: true, silent: true })
+    const appId: string = await library.runInit(request, { json: true, silent: true })
     if (reuse && appId !== value) throw new InitializationError('Maker 返回了不同项目')
     if (!bound) writeFileSync(config, JSON.stringify({ appId }, null, 2) + '\n', { flag: 'wx' })
     this.initialize(target, true)

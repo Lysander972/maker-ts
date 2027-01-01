@@ -1,11 +1,10 @@
 model {
   extend maker {
-    cli = container 'CLI 命令与工作流' {
+    cli = container 'CLI 命令与展示' {
       #tool
-      description '接收 CLI 命令并调用编译、检查、SDK 和工作区服务。'
+      description '解析选项、输出帮助、诊断和平台回执。'
       metadata {
         sourcePath 'src/cli'
-        entries ['src/cli/validation-worker.ts', 'src/cli/maker-meta.ts', 'src/cli/web-install.ts']
         files ['src/cli/**/*.ts']
         domainLayer 'presentation'
       }

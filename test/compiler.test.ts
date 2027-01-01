@@ -2,11 +2,11 @@ import { CompilerProject } from './compiler-project.ts'
 
 import { AuthorWorkspace } from './author-workspace.ts'
 import assert from 'node:assert/strict'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 
 import { pathToFileURL } from 'node:url'
-import { BuildCommand } from '../src/cli/BuildCommand.ts'
+import { BuildCommand } from '../src/application/BuildCommand.ts'
 
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
@@ -346,9 +346,9 @@ export class BonusCounter extends Counter {
 })
 
 /**
- * @need verification: verification-typescript-lua-translation
+ * @need verification: verification-standard-tstl
  */
-test('跨模块调用采用标准 TSTL 分派并保留其余运行库插件', (t) => {
+test('跨模块调用、继承判断与数组操作保留标准 TSTL 行为', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'maker-dispatch-'))
   t.after(() => AuthorWorkspace.close(root))
   const config = CompilerProject.configure(root)
@@ -390,9 +390,10 @@ export class Game {
   const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
   luaparse.parse(library, { luaVersion: '5.3' })
   assert.ok(!library.includes('next, base.prototype'))
-  assert.ok(library.includes('____ranges[c] = (last << 32) | first end'))
-  assert.ok(!library.includes('classTbl[Symbol.hasInstance]'))
-  assert.ok(library.includes('table.move(items, 1, count, len + 1, self)'))
+  assert.ok(!library.includes('____ranges'))
+  assert.ok(library.includes('classTbl[Symbol.hasInstance]'))
+  assert.ok(library.includes('for i = 1, #items do'))
+  assert.ok(!library.includes('table.move('))
 })
 
 /**
@@ -415,30 +416,6 @@ new Child()
   const output = result.files.find((file) => basename(file.path) === 'main.lua')
   assert.ok(output)
   assert.ok(output.contents.includes('__TS__ClassExtends(Child, Base)'))
-})
-
-/**
- * @need verification: verification-public-site
- */
-test('Pages 的背包示例不使用 AOT 直接调用', (t) => {
-  const section = readFileSync('docs/index.html', 'utf8')
-    .split('id="aot">')[1]!
-    .split('</section>')[0]!
-  const blocks = section
-    .split('<pre><code>')
-    .slice(1)
-    .map((block) => block.split('</code>')[0]!)
-  const root = mkdtempSync(join(tmpdir(), 'maker-page-aot-'))
-  t.after(() => AuthorWorkspace.close(root))
-  const config = CompilerProject.configure(root)
-  writeFileSync(
-    join(root, 'main.ts'),
-    blocks[0] + '\nexport class Game { static start() { return [normal, gift, isBag] } }',
-  )
-  const result = compiler.compile(config)
-  assert.deepEqual(result.diagnostics, [])
-  const lua = result.files.find((file) => basename(file.path) === 'main.lua')!.contents
-  assert.ok(!lua.includes('____direct_'), lua)
 })
 
 /**

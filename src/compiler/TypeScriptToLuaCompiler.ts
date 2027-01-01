@@ -10,7 +10,6 @@ import { GameLibraries } from './GameLibraries.ts'
 import { MakerPackage } from '../workspace/MakerPackage.ts'
 import { LuaProject } from './LuaProject.ts'
 import { LuaStack } from './LuaStack.ts'
-import { LuaRuntime } from './LuaRuntime.ts'
 import {
   getEmitPath,
   LuaLibImportKind,
@@ -75,6 +74,7 @@ export class TypeScriptToLuaCompiler {
    */
   public prepare(project: AuthorProject, resources: StaticResources): Compilation {
     const parsed: ts.ParsedCommandLine = project.config
+    const rootDir: string = project.scenario === '' ? project.root : project.base
     const options: CompilerOptions = {
       ...parsed.options,
       luaLibImport: LuaLibImportKind.RequireMinimal,
@@ -87,13 +87,18 @@ export class TypeScriptToLuaCompiler {
       sourceRoot: '',
       // 增量检查已取得完整类型诊断，避免 TSTL 对每个脚本再次检查。
       noEmitOnError: false,
-      rootDir: project.scenario === '' ? project.root : project.base,
+      rootDir,
     }
     const inputs: string[] = [
       ...project.inputs(false),
       ...(project.scenario === '' ? [] : [project.entry]),
     ]
-    const declarations: readonly string[] = GameLibraries.register(project, inputs, this.sdk)
+    const declarations: readonly string[] = GameLibraries.register(
+      project,
+      inputs,
+      this.sdk,
+      resolve(rootDir, LuaStack.module + '.ts'),
+    )
     const host: ts.CompilerHost = project.luaHost(options)
     const checked: TypeCheck = AuthorProject.typeCheck(
       [
@@ -163,19 +168,21 @@ export class TypeScriptToLuaCompiler {
     compilation: Compilation,
     project: AuthorProject,
     resources: StaticResources,
-    runtime: LuaRuntime,
     stack: LuaStack,
   ): Plugin[] {
     const annotations: LuaAnnotations = new LuaAnnotations(
       compilation.program.getTypeChecker(),
-      true,
+      project.scripts,
     )
     const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
       { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
-      { beforeEmit: runtime.beforeEmit },
       { visitors: stack.visitors, beforeEmit: stack.beforeEmit },
-      { printer: annotations.printer, visitors: annotations.visitors },
+      {
+        printer: annotations.printer,
+        visitors: annotations.visitors,
+        beforeEmit: annotations.beforeEmit,
+      },
     ]
   }
 
@@ -188,7 +195,7 @@ export class TypeScriptToLuaCompiler {
     const files: LuaOutputFile[] = []
     const sourceMaps: Map<string, string> = new Map()
     const independent: ts.Diagnostic[] = []
-    const runtime: LuaRuntime = new LuaRuntime(project.scripts)
+    const libraryPath: string = resolve(project.scripts, 'lualib_bundle.lua')
     const stack: LuaStack = new LuaStack(project.base, project.scripts)
     const result: EmitResult =
       errors.length > 0
@@ -196,19 +203,13 @@ export class TypeScriptToLuaCompiler {
         : this.transpiler.emit({
             program,
             sourceFiles: scripts,
-            plugins: TypeScriptToLuaCompiler.plugins(
-              compilation,
-              project,
-              resources,
-              runtime,
-              stack,
-            ),
+            plugins: TypeScriptToLuaCompiler.plugins(compilation, project, resources, stack),
             writeFile: (...args: Parameters<ts.WriteFileCallback>): void => {
               const path: string = args[0]
               const contents: string = args[1]
               const sources: Option<readonly ts.SourceFile[]> = Option.fromUndefined(args[4])
               // TSTL 将自动生成的共享库放在输出计划首位。其余脚本仍须有 TS 实现来源。
-              const library: boolean = sources.isNone() && path === runtime.path
+              const library: boolean = sources.isNone() && path === libraryPath
               if (
                 !library &&
                 !sources.mapOr(false, (items: readonly ts.SourceFile[]): boolean =>

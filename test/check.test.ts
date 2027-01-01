@@ -82,7 +82,9 @@ class CheckProject {
  */
 test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', async () => {
   const eslint = new ESLint({ cwd: resolve('.') })
-  const adapter = await eslint.calculateConfigForFile(resolve('src/cli/maker/library.ts'))
+  const adapter = await eslint.calculateConfigForFile(
+    resolve('src/infrastructure/maker/library.ts'),
+  )
   const implementation = await eslint.calculateConfigForFile(
     resolve('src/inspection/StyleInspection.ts'),
   )
@@ -107,6 +109,8 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
     assert.ok(config, file)
     assert.equal(config.rules['@typescript-eslint/no-extraneous-class'][0], 0, file)
     assert.equal(config.rules['static-oop/checked-exceptions'][0], 2, file)
+    assert.equal(config.rules['static-oop/closed-world'][0], 0, file)
+    assert.equal(config.rules['static-oop/no-reflection'][0], 0, file)
   }
 })
 
@@ -142,7 +146,7 @@ test('工具白名单按声明来源识别重导出成员并拒绝未登记成�
 /**
  * @need verification: test-governance-trace
  */
-test('模板白名单覆盖整个 SDK 包及新增模块和 static-oop-for-aot 成员', async (t) => {
+test('模板默认允许新增 SDK 模块，显式开启封闭世界规则时按白名单检查', async (t) => {
   const source = [
     "import { AddedSdk } from 'maker-ts/added-sdk'",
     "import { AddedSdk as NestedSdk } from 'maker-ts/nested/added-sdk'",

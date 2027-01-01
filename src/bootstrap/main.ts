@@ -6,15 +6,13 @@
  * @need implementation: impl-maker-workspace-commands
  * @need implementation: impl-cli-error-stack
  */
-import { CloudWorkspace } from '../cli/cloud.ts'
-import type { RuntimeOptions } from '../cli/runtime-options.ts'
-import type { RuntimeStack as Stack } from '../cli/maker/stack.ts'
+import { MakerAdapter } from '../infrastructure/maker/library.ts'
+import { CloudWorkspace } from '../application/cloud.ts'
 import type { CompilerError } from '../compiler/BuildOutput.ts'
 import { CheckedException, Option } from 'static-oop-for-aot'
 import project from '../../package.json' with { type: 'json' }
 import { existsSync } from 'node:fs'
-import { MakerOutput } from '../cli/maker/output.ts'
-import { resolve } from 'node:path'
+import { MakerOutput } from '../application/maker/output.ts'
 
 interface Command {
   usage: string
@@ -48,7 +46,7 @@ export class Main {
           usage:
             '[--project 目录] [--game-entry 相对路径] [--stages eslint,prettier|all|none] [--chunk-size 数量] [--json]',
           run: async (args: readonly string[]): Promise<number> =>
-            (await import('./ProjectCommand.ts')).ProjectCommand.check(args),
+            (await import('./ProjectCommand.ts')).ProjectCommand.checkCommand().run(args),
         },
       ],
       [
@@ -152,12 +150,14 @@ export class Main {
       await import('../cli/maker/maker.ts')
     const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
       await import('./ProjectCommand.ts')
-    return new MakerCommand(ProjectCommand).run(args)
+    const { MakerWorkflow }: typeof import('../application/maker/MakerWorkflow.ts') =
+      await import('../application/maker/MakerWorkflow.ts')
+    return new MakerCommand(new MakerWorkflow(ProjectCommand, MakerAdapter.load)).run(args)
   }
 
   private static async syncSdk(this: void): Promise<number> {
-    const { SyncSdkCommand }: typeof import('../cli/SyncSdkCommand.ts') =
-      await import('../cli/SyncSdkCommand.ts')
+    const { SyncSdkCommand }: typeof import('../application/SyncSdkCommand.ts') =
+      await import('../application/SyncSdkCommand.ts')
     const { LuaDeclarationAnalyzer }: typeof import('../sdk/LuaDeclarationAnalyzer.ts') =
       await import('../sdk/LuaDeclarationAnalyzer.ts')
     const {
@@ -172,46 +172,27 @@ export class Main {
 
   /** @throws {CompilerError} */
   private static async build(this: void, args: readonly string[]): Promise<number> {
+    const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
+      await import('./ProjectCommand.ts')
     if (args.length > 0) {
       if (args.length !== 1 || Option.fromUndefined(args[0]).getOr('') !== '--reinit') {
         console.error('用法 maker-ts build [--reinit]')
         return 2
       }
-      const { MakerInitializer }: typeof import('./MakerInitializer.ts') =
-        await import('./MakerInitializer.ts')
-      const code: number = await new MakerInitializer().run([])
+      const code: number = await ProjectCommand.initializer().run([], true)
       if (code !== 0) return code
     }
-    return (await import('./ProjectCommand.ts')).ProjectCommand.buildWorkspace()
+    return ProjectCommand.buildWorkspace()
   }
 
   /** @throws {CompilerError} */
   private static async initialize(this: void, args: readonly string[]): Promise<number> {
-    const root: string = process.cwd()
-    const { ProjectScaffolder }: typeof import('../workspace/ProjectScaffolder.ts') =
-      await import('../workspace/ProjectScaffolder.ts')
-    const workspace: boolean =
-      ProjectScaffolder.isWorkspace(root) || ProjectScaffolder.isOriginal(root)
-    const bound: boolean = existsSync('maker.json') || existsSync('.maker-mcp/config.json')
-    if (CloudWorkspace.cloudWorkspace(root) || bound || (workspace && args.length > 0)) {
-      const { MakerInitializer }: typeof import('./MakerInitializer.ts') =
-        await import('./MakerInitializer.ts')
-      return new MakerInitializer().run(args)
-    }
-    if (args.length > 0) {
-      console.error('用法 maker-ts init')
-      return 2
-    }
-    const { InitCommand }: typeof import('../cli/InitCommand.ts') =
-      await import('../cli/InitCommand.ts')
-    const { GitWorkspaceAdapter }: typeof import('../infrastructure/GitWorkspaceAdapter.ts') =
-      await import('../infrastructure/GitWorkspaceAdapter.ts')
-    return new InitCommand(new ProjectScaffolder(), new GitWorkspaceAdapter()).run(workspace)
+    return (await import('./ProjectCommand.ts')).ProjectCommand.initializer().run(args)
   }
   /** @throws {CompilerError} */
   private static async watch(this: void): Promise<number> {
-    const { DevelopmentWatch }: typeof import('../cli/maker/dev.ts') =
-      await import('../cli/maker/dev.ts')
+    const { DevelopmentWatch }: typeof import('../infrastructure/dev.ts') =
+      await import('../infrastructure/dev.ts')
     const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
       await import('./ProjectCommand.ts')
     await new DevelopmentWatch(process.cwd(), ProjectCommand.buildWorkspace).run()
@@ -221,49 +202,17 @@ export class Main {
    * @throws {CompilerError}
    */
   private static async preview(name: string, args: readonly string[]): Promise<number> {
-    const { RuntimeCheck }: typeof import('../cli/runtime-options.ts') =
-      await import('../cli/runtime-options.ts')
-    let config: RuntimeOptions
-    try {
-      config = RuntimeCheck.runtimeOptions(name, args)
-    } catch (error: unknown) {
-      return Main.failure(error, 2, [name, ...args])
-    }
-    if (config.mode === 'validate') {
-      const { Validation }: typeof import('./validation.ts') = await import('./validation.ts')
-      if (config.runtime.length > 0) {
-        try {
-          config.runtime = Validation.resourceDirectory(config.runtime)
-        } catch (error: unknown) {
-          return Main.failure(error, 2, [name, ...args])
-        }
-      }
-      return Validation.validate(config)
-    }
-    if (config.name.length > 0) {
-      const { PreviewCase }: typeof import('./preview-case.ts') = await import('./preview-case.ts')
-      return PreviewCase.run(config)
-    }
-    const { MakerRuntime }: typeof import('../cli/maker/runtime.ts') =
-      await import('../cli/maker/runtime.ts')
-    const { RuntimeStack }: typeof import('../cli/maker/stack.ts') =
-      await import('../cli/maker/stack.ts')
-    const stack: Stack = new RuntimeStack(resolve('.'))
-    const output: Console['log'] = console.log
-    try {
-      if (config.json) console.log = console.error
-      const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
-        await import('./ProjectCommand.ts')
-      const code: number = await ProjectCommand.build(process.cwd(), Option.Some(stack))
-      if (code !== 0) {
-        if (config.json)
-          output(JSON.stringify({ ok: false, errors: ['项目构建失败，详见标准错误输出'] }))
-        return code
-      }
-    } finally {
-      console.log = output
-    }
-    return new MakerRuntime().run(config, stack)
+    const { ProjectCommand }: typeof import('./ProjectCommand.ts') =
+      await import('./ProjectCommand.ts')
+    const { PreviewCommand }: typeof import('../cli/PreviewCommand.ts') =
+      await import('../cli/PreviewCommand.ts')
+    const { WebEngine }: typeof import('../infrastructure/WebEngine.ts') =
+      await import('../infrastructure/WebEngine.ts')
+    const { Preview }: typeof import('../application/preview-case.ts') =
+      await import('../application/preview-case.ts')
+    return new PreviewCommand(
+      new Preview(ProjectCommand, new WebEngine(MakerAdapter.load), MakerAdapter.load),
+    ).run(name, args)
   }
   /** @external-input-exempt Node 进程入口接收原始异常。 */
   private static failure(error: unknown, code: number, argv: readonly string[]): number {

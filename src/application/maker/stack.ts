@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { SourceMap, type SourceMapPayload } from 'node:module'
 import { dirname, join, relative, resolve } from 'node:path'
-import type { SourceMapReceiver } from '../BuildCommand.ts'
+import type { SourceMapReceiver } from './protocol.ts'
 
 interface StackInput {
   files: ReadonlyMap<string, Uint8Array>

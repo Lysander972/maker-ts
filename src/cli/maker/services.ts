@@ -2,7 +2,10 @@ import { basename, extname } from 'node:path'
 import { MakerOptions, type Field, type Fields, type Values } from './options.ts'
 import { z } from 'zod'
 import { Dict, Option } from 'static-oop-for-aot'
-import { MakerDestination, type MakerDestinationError } from './destination.ts'
+import {
+  MakerDestination,
+  type MakerDestinationError,
+} from '../../application/maker/destination.ts'
 import { MakerReceipt, type Render } from './receipts.ts'
 
 /**
@@ -38,10 +41,7 @@ class ServiceInputError extends Error {
     super(message)
   }
 }
-export interface ServiceRequest {
-  payload: Values
-  destination: Option<string>
-}
+import type { ServiceRequest } from '../../application/maker/protocol.ts'
 interface DialogueLine {
   character_name: string
   text: string

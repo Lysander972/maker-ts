@@ -5,11 +5,8 @@ import { basename } from 'node:path'
 import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { loadImportedLualibFeatures } from 'typescript-to-lua/dist/LuaLib.js'
-import {
-  ContextType,
-  getFunctionContextType,
-} from 'typescript-to-lua/dist/transformation/utils/function-context.js'
 import { LuaBindings } from './LuaBindings.ts'
+import { LuaRuntime, type LibraryEdit, type LibraryPlan } from './LuaRuntime.ts'
 
 interface ModuleBindings {
   readonly types: ReadonlyMap<lua.SymbolId, string>
@@ -27,7 +24,6 @@ class AnnotatedPrinter extends lua.LuaPrinter {
   private readonly bindings: ReadonlyMap<lua.SymbolId, string>
   private readonly results: WeakMap<lua.Expression, string>
   private readonly locals: LuaBindings
-  private readonly preserveStack: boolean
   public constructor(
     host: lua.EmitHost,
     program: ts.Program,
@@ -37,7 +33,6 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     bindings: ReadonlyMap<lua.SymbolId, string>,
     results: WeakMap<lua.Expression, string>,
     locals: LuaBindings,
-    preserveStack: boolean,
   ) {
     super(host, program, file)
     this.signatures = signatures
@@ -45,49 +40,6 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     this.bindings = bindings
     this.results = results
     this.locals = locals
-    this.preserveStack = preserveStack
-  }
-  public override printFunctionExpression(
-    expression: lua.FunctionExpression,
-  ): ReturnType<lua.LuaPrinter['printFunctionExpression']> {
-    // TSTL 的单行箭头函数绕过 printReturnStatement，尾调用会丢掉事件处理器所在的帧。
-    if (this.preserveStack && lua.isInlineFunctionExpression(expression)) {
-      const first: Option<lua.Expression> = Option.fromUndefined(
-        expression.body.statements[0].expressions[0],
-      )
-      if (
-        first.isSome() &&
-        (lua.isCallExpression(first.value) || lua.isMethodCallExpression(first.value))
-      )
-        return super.printFunctionExpression({
-          ...expression,
-          flags: expression.flags & ~lua.NodeFlags.Inline,
-        })
-    }
-    return super.printFunctionExpression(expression)
-  }
-
-  public override printReturnStatement(
-    statement: lua.ReturnStatement,
-  ): ReturnType<lua.LuaPrinter['printReturnStatement']> {
-    const call: Option<lua.Expression> = Option.fromUndefined(statement.expressions[0])
-    if (
-      !this.preserveStack ||
-      statement.expressions.length !== 1 ||
-      call.isNone() ||
-      // 合成的 Start 必须尾调用运行时壳，只有带 TS 位置的调用才保留栈帧。
-      Option.fromUndefined(call.value.line).isNone() ||
-      (!lua.isCallExpression(call.value) && !lua.isMethodCallExpression(call.value))
-    )
-      return super.printReturnStatement(statement)
-    const values: lua.TableIndexExpression = lua.createTableIndexExpression(
-      lua.createIdentifier('____makerStack'),
-      lua.createStringLiteral('values'),
-    )
-    return super.printReturnStatement({
-      ...statement,
-      expressions: [lua.createCallExpression(values, [call.value])],
-    })
   }
   public override printExpression(
     expression: lua.Expression,
@@ -97,9 +49,7 @@ class AnnotatedPrinter extends lua.LuaPrinter {
       if (alias.isSome())
         return this.createSourceNode(expression, alias.value.text, alias.value.text)
     }
-    const code: ReturnType<lua.LuaPrinter['printExpression']> = super.printExpression(
-      this.locals.resolveCall(expression),
-    )
+    const code: ReturnType<lua.LuaPrinter['printExpression']> = super.printExpression(expression)
     const result: Option<string> = Option.fromUndefined(this.results.get(expression))
     if (result.isSome()) return this.concatNodes('(', code, ' --[[@as ' + result.value + ']])')
     const comments: Option<EventParameter[]> = Option.fromUndefined(this.parameters.get(expression))
@@ -172,19 +122,65 @@ class AnnotatedPrinter extends lua.LuaPrinter {
  * @need implementation: impl-lua-lsp
  * @need implementation: impl-typescript-lua-translation
  * @need implementation: impl-runtime-pointer-handlers
- * @need implementation: impl-aot-class-calls
  */
 export class LuaAnnotations implements lua.Plugin {
-  public readonly directCalls: WeakMap<lua.Expression, lua.CallExpression> = new WeakMap()
+  public readonly beforeEmit: LuaRuntime['beforeEmit']
+  private static library(this: void): LibraryPlan {
+    const edits: LibraryEdit[] = []
+    const replace = (feature: lua.LuaLibFeature, pattern: string, replacement: string): void => {
+      edits.push({ feature, pattern, replacement, count: 1 })
+    }
+    for (const feature of [lua.LuaLibFeature.ArrayReduce, lua.LuaLibFeature.ArrayReduceRight]) {
+      const declaration: string = 'local function __TS__' + feature
+      replace(feature, declaration, '---@generic T\n---@param ... T\n---@return T\n' + declaration)
+    }
+
+    // 三条分支都已确定删除数量，循环下标按整数处理。
+    replace(
+      lua.LuaLibFeature.ArraySplice,
+      'local out = {}',
+      '---@cast actualDeleteCount integer\n    local out = {}',
+    )
+    // 运行库使用零次或多次匹配，即使没有有效数字也会捕获空串。
+    replace(
+      lua.LuaLibFeature.ParseInt,
+      '__TS__Match(digits, pattern)',
+      '__TS__Match(digits, pattern) --[[@as string]]',
+    )
+    replace(
+      lua.LuaLibFeature.StringReplace,
+      'local after = sub(source, endPos',
+      '---@cast endPos integer\n        local after = sub(source, endPos',
+    )
+    replace(
+      lua.LuaLibFeature.StringSplit,
+      'function __TS__StringSplit',
+      '---@return string[]\n    function __TS__StringSplit',
+    )
+    replace(
+      lua.LuaLibFeature.StringSplit,
+      'currentPos = endPos',
+      '---@cast endPos integer\n                currentPos = endPos',
+    )
+
+    // 迭代器调用会传入一个 nil 接收者。
+    for (const feature of [lua.LuaLibFeature.Map, lua.LuaLibFeature.Set])
+      edits.push({
+        feature,
+        pattern: 'local function getFirstKey()',
+        replacement: '---@overload fun(self: nil)\n        local function getFirstKey()',
+        count: 3,
+      })
+    return { prefix: '', edits, render: LuaBindings.library }
+  }
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly parameters: WeakMap<lua.Expression, EventParameter[]> = new WeakMap()
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
   private readonly results: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly checker: ts.TypeChecker
-  private readonly preserveStack: boolean
-  public constructor(checker: ts.TypeChecker, preserveStack: boolean = false) {
+  public constructor(checker: ts.TypeChecker, scripts: string) {
     this.checker = checker
-    this.preserveStack = preserveStack
+    this.beforeEmit = new LuaRuntime(scripts, LuaAnnotations.library).beforeEmit
   }
   public readonly printer = (
     program: ts.Program,
@@ -212,8 +208,7 @@ export class LuaAnnotations implements lua.Plugin {
       this.parameters,
       moduleBindings.value.types,
       this.results,
-      new LuaBindings(tree, sourceFile.value, this.directCalls),
-      this.preserveStack && basename(file) !== '__maker_stack.ts',
+      new LuaBindings(tree, sourceFile.value),
     ).print(tree)
   }
 
@@ -341,99 +336,6 @@ export class LuaAnnotations implements lua.Plugin {
     return result
   }
 
-  // TS 允许把无 this 声明的独立函数赋给 this: void，TSTL 仍按原函数的上下文生成参数。
-  private checkHandler(
-    context: lua.TransformationContext,
-    site: ts.Expression,
-    name: string,
-    type: ts.Type,
-  ): void {
-    const handler: ts.Type = type.getNonNullableType()
-    if (
-      (handler.flags & ts.TypeFlags.Never) !== 0 ||
-      getFunctionContextType(context, handler) === ContextType.Void
-    )
-      return
-    context.diagnostics.push({
-      category: ts.DiagnosticCategory.Error,
-      code: 9007,
-      file: site.getSourceFile(),
-      start: site.getStart(),
-      length: site.getWidth(),
-      messageText: name + ' 回调按点号调用，请为处理器声明 this: void 或使用对应的事件类型',
-    })
-  }
-
-  private checkEventFields(
-    context: lua.TransformationContext,
-    source: ts.Expression,
-    events: ts.Type,
-  ): void {
-    const type: ts.Type = this.checker.getTypeAtLocation(source)
-    for (const part of type.isUnion() ? type.types : [type]) {
-      for (const field of part.getProperties()) {
-        if (Option.fromUndefined(events.getProperty(field.name)).isSome())
-          this.checkHandler(
-            context,
-            source,
-            field.name,
-            this.checker.getTypeOfSymbolAtLocation(field, source),
-          )
-      }
-    }
-  }
-
-  // Object.assign 也能匹配标准库的泛型重载，按目标类型检查所有源对象。
-  private isWidgetAssign(method: ts.MethodSignature, target: ts.Expression): boolean {
-    return (
-      ts.isInterfaceDeclaration(method.parent) &&
-      method.parent.name.text === 'ObjectConstructor' &&
-      Option.fromUndefined(this.checker.getTypeAtLocation(target).getProperty('__makerWidgetProps'))
-        .flatMap((symbol: ts.Symbol): Option<readonly ts.Declaration[]> =>
-          Option.fromUndefined(symbol.declarations),
-        )
-        .mapOr(false, (decls: readonly ts.Declaration[]): boolean =>
-          decls.some(
-            (d: ts.Declaration): boolean =>
-              basename(d.getSourceFile().fileName) === 'maker-ui.d.ts',
-          ),
-        )
-    )
-  }
-
-  private checkWidgetEvents(
-    context: lua.TransformationContext,
-    node: ts.CallExpression,
-    method: ts.MethodSignature,
-  ): void {
-    if (!ts.isIdentifier(method.name)) return
-    const name: string = method.name.text
-    const first: Option<ts.Expression> = Option.fromUndefined(node.arguments[0])
-    if (first.isNone()) return
-    if (name === 'assign') {
-      if (!this.isWidgetAssign(method, first.value)) return
-    } else if (basename(method.getSourceFile().fileName) !== 'maker-ui.d.ts') return
-    if (name === 'OnEvent' || name === 'OffEvent') {
-      const callback: Option<ts.Expression> = Option.fromUndefined(node.arguments[1])
-      if (callback.isSome())
-        this.checkHandler(
-          context,
-          callback.value,
-          first.value.getText(),
-          this.checker.getTypeAtLocation(callback.value),
-        )
-      return
-    }
-    if (!['assign', 'Panel', 'Button', 'Label', 'SetStyle'].includes(name)) return
-    const eventSymbol: Option<ts.Symbol> = Option.fromUndefined(
-      this.checker.resolveName('MakerWidgetEvents', method, ts.SymbolFlags.Type, false),
-    )
-    assert.ok(eventSymbol.isSome())
-    const events: ts.Type = this.checker.getDeclaredTypeOfSymbol(eventSymbol.value)
-    for (const source of name === 'assign' ? node.arguments.slice(1) : [first.value])
-      this.checkEventFields(context, source, events)
-  }
-
   private call(node: ts.CallExpression, context: lua.TransformationContext): lua.Expression {
     const expression: lua.Expression = context.superTransformExpression(node)
     const declaration: Option<NonNullable<ts.Signature['declaration']>> = Option.fromUndefined(
@@ -443,27 +345,6 @@ export class LuaAnnotations implements lua.Plugin {
     )
     if (declaration.isNone()) return expression
     const method: NonNullable<ts.Signature['declaration']> = declaration.value
-    if (ts.isMethodSignature(method)) this.checkWidgetEvents(context, node, method)
-    if (
-      ts.isMethodSignature(method) &&
-      ts.isIdentifier(method.name) &&
-      method.name.text === 'LoadJSON' &&
-      basename(method.getSourceFile().fileName) === 'maker-ui.d.ts' &&
-      ts.isTypeLiteralNode(method.parent) &&
-      ts.isVariableDeclaration(method.parent.parent) &&
-      method.parent.parent.name.getText() === 'UI'
-    ) {
-      const handlers: Option<ts.Expression> = Option.fromUndefined(node.arguments[1])
-      if (handlers.isSome()) {
-        const type: Option<ts.Type> = Option.fromUndefined(
-          this.checker.getContextualType(handlers.value),
-        )
-        assert.ok(type.isSome())
-        this.checkEventFields(context, handlers.value, type.value)
-      }
-      // 页面实例是 TS 的必需返回值。Lua 加载失败时直接将第二个返回值传给 assert。
-      return lua.createCallExpression(lua.createIdentifier('assert'), [expression], node)
-    }
     if (
       (!ts.isMethodDeclaration(method) && !ts.isFunctionDeclaration(method)) ||
       Option.fromUndefined(method.type).isNone() ||

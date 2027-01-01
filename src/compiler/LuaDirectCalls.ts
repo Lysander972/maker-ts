@@ -6,6 +6,26 @@ import { getLuaLibExportToFeatureMap } from 'typescript-to-lua/dist/LuaLib.js'
 import { ReceiverFlow, type CallTarget } from './ReceiverFlow.ts'
 import type { LuaClassRanges } from './LuaClassRanges.ts'
 
+class DirectPrinter extends lua.LuaPrinter {
+  private readonly replacements: WeakMap<lua.Expression, lua.CallExpression>
+  public constructor(
+    host: lua.EmitHost,
+    program: ts.Program,
+    file: string,
+    replacements: WeakMap<lua.Expression, lua.CallExpression>,
+  ) {
+    super(host, program, file)
+    this.replacements = replacements
+  }
+  public override printExpression(
+    expression: lua.Expression,
+  ): ReturnType<lua.LuaPrinter['printExpression']> {
+    return super.printExpression(
+      Option.fromUndefined<lua.Expression>(this.replacements.get(expression)).getOr(expression),
+    )
+  }
+}
+
 interface CallSite {
   readonly call: lua.MethodCallExpression
   readonly node: ts.CallExpression
@@ -21,19 +41,25 @@ interface MethodBinding {
  * @need implementation: impl-aot-class-calls
  */
 export class LuaDirectCalls implements lua.Plugin {
+  private readonly replacements: WeakMap<lua.Expression, lua.CallExpression> = new WeakMap()
+  public readonly printer = (
+    program: ts.Program,
+    host: lua.EmitHost,
+    file: string,
+    tree: lua.File,
+  ): lua.PrintResult => {
+    return new DirectPrinter(host, program, file, this.replacements).print(tree)
+  }
   private exports: readonly lua.LuaLibFeature[] = []
   private readonly methods: Map<ts.MethodDeclaration, MethodBinding> = new Map()
   private readonly sites: Map<ts.MethodDeclaration, CallSite[]> = new Map()
   private readonly flow: ReceiverFlow
-  private readonly directCalls: WeakMap<lua.Expression, lua.CallExpression>
 
   public constructor(
     checker: ts.TypeChecker,
     scripts: readonly ts.SourceFile[],
     ranges: LuaClassRanges,
-    directCalls: WeakMap<lua.Expression, lua.CallExpression>,
   ) {
-    this.directCalls = directCalls
     this.flow = new ReceiverFlow(checker, scripts, ranges)
   }
 
@@ -136,7 +162,7 @@ export class LuaDirectCalls implements lua.Plugin {
           lua.cloneIdentifier(binding.value.name),
           call.name,
         )
-        this.directCalls.set(
+        this.replacements.set(
           call,
           lua.createCallExpression(name, [call.prefixExpression, ...call.params], node),
         )
@@ -212,33 +238,12 @@ export class LuaDirectCalls implements lua.Plugin {
         ),
       )
       if (method.isNone() || method.value.name.getText() !== slot.value.index.value) continue
-      const result: Option<string> = LuaDirectCalls.returnAnnotation(method.value)
-      if (result.isSome())
-        statement.leadingComments = [
-          ...Option.fromUndefined(statement.leadingComments).getOr([]),
-          result.value,
-        ]
       this.methods.set(method.value, {
         slot: slot.value,
         declaration: statement,
         name: lua.createIdentifier(context.createTempName('direct_' + slot.value.index.value)),
       })
     }
-  }
-
-  private static returnAnnotation(method: ts.MethodDeclaration): Option<string> {
-    // 直接绑定后 Lua 能看到函数体。保留声明的标量返回类型，避免将返回值收窄为常量。
-    const result: Option<ts.TypeNode> = Option.fromUndefined(method.type)
-    if (
-      result.isSome() &&
-      [
-        ts.SyntaxKind.BooleanKeyword,
-        ts.SyntaxKind.NumberKeyword,
-        ts.SyntaxKind.StringKeyword,
-      ].includes(result.value.kind)
-    )
-      return Option.Some('-@return ' + result.value.getText())
-    return Option.None()
   }
 
   private bindImport(target: CallTarget, context: lua.TransformationContext): void {

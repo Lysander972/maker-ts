@@ -29,7 +29,7 @@ interface AssetEntry {
   readonly quality: number
 }
 
-interface AssetReport {
+export interface AssetReport {
   readonly inputBytes: number
   readonly prunedBytes: number
   readonly compressedBytes: number
@@ -287,7 +287,7 @@ export class AssetBuild {
     }
   }
   /** @fallback 已裁剪的文件没有输出路径，以空串记录。 */
-  public summarize(): void {
+  public summarize(): AssetReport {
     if (this.imagesBuilt.length > 0 || existsSync(this.imageLock)) {
       this.imagesBuilt.sort((a: ImageRecord, b: ImageRecord): number =>
         a.source < b.source ? -1 : a.source > b.source ? 1 : 0,
@@ -325,20 +325,6 @@ export class AssetBuild {
         'WebP 已输出。Maker Runtime 1.43.0 实测无法以 Texture2D 加载 WebP，供该运行时加载的图片请选 original。',
       )
     BuildOutput.writeChanged(this.report, Buffer.from(JSON.stringify(report, null, 2) + '\n'))
-    const percent: string =
-      inputBytes === 0 ? '0' : ((1 - outputBytes / inputBytes) * 100).toFixed(1)
-    console.log(
-      '静态资源 ' +
-        String(inputBytes) +
-        ' → ' +
-        String(outputBytes) +
-        ' 字节，裁剪 ' +
-        String(prunedBytes) +
-        ' 字节，图片压缩节省 ' +
-        String(compressedBytes) +
-        ' 字节，共减少 ' +
-        percent +
-        '%。详见 .maker/asset-report.json',
-    )
+    return report
   }
 }

@@ -9,7 +9,7 @@ import { LuaProject } from './LuaProject.ts'
 /**
  * @need implementation: impl-lua-stack
  */
-export class LuaStack {
+export class LuaStack implements lua.Plugin {
   public static readonly module: string = '__maker_stack'
   private static readonly sourceMap: z.ZodType<Omit<SourceMapPayload, 'sourcesContent'>> =
     z.looseObject({
@@ -28,7 +28,54 @@ export class LuaStack {
     this.path = resolve(scripts, LuaStack.module + '.lua')
   }
 
+  // Lua 尾调用会丢失当前帧。values 透传多返回值及其中的 nil。
+  private static preserveReturn(statement: lua.ReturnStatement): void {
+    const call: Option<lua.Expression> = Option.fromUndefined(statement.expressions[0])
+    if (
+      statement.expressions.length !== 1 ||
+      call.isNone() ||
+      Option.fromUndefined(call.value.line).isNone() ||
+      (!lua.isCallExpression(call.value) && !lua.isMethodCallExpression(call.value))
+    )
+      return
+    const values: lua.TableIndexExpression = lua.createTableIndexExpression(
+      lua.createIdentifier('____makerStack'),
+      lua.createStringLiteral('values'),
+    )
+    statement.expressions.splice(0, 1, lua.createCallExpression(values, [call.value]))
+  }
+
   public readonly visitors: lua.Visitors = {
+    ...Dict.fromEntries([
+      [
+        ts.SyntaxKind.ReturnStatement,
+        (node: ts.ReturnStatement, context: lua.TransformationContext): lua.Statement[] => {
+          const statements: lua.Statement[] = context.superTransformStatements(node)
+          if (basename(context.sourceFile.fileName) !== LuaStack.module + '.ts')
+            for (const statement of statements)
+              if (lua.isReturnStatement(statement)) LuaStack.preserveReturn(statement)
+          return statements
+        },
+      ],
+    ]),
+    ...Dict.fromEntries([
+      [
+        ts.SyntaxKind.ArrowFunction,
+        (node: ts.ArrowFunction, context: lua.TransformationContext): lua.Expression => {
+          const arrow: lua.Expression = context.superTransformExpression(node)
+          // 表达式形式的箭头函数由 TSTL 直接合成 return，不经过返回语句访问器。
+          if (
+            !ts.isBlock(node.body) &&
+            lua.isFunctionExpression(arrow) &&
+            basename(context.sourceFile.fileName) !== LuaStack.module + '.ts'
+          ) {
+            for (const statement of arrow.body.statements)
+              if (lua.isReturnStatement(statement)) LuaStack.preserveReturn(statement)
+          }
+          return arrow
+        },
+      ],
+    ]),
     ...Dict.fromEntries([
       [
         ts.SyntaxKind.CallExpression,

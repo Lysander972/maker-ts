@@ -19,8 +19,8 @@ export class MakerOptionsError extends CheckedException {
   }
 }
 
-import type { Field, Fields, Values } from './protocol.ts'
-export type { Field, Fields, Values } from './protocol.ts'
+import type { Field, Fields, Values } from '../../application/maker/protocol.ts'
+export type { Field, Fields, Values } from '../../application/maker/protocol.ts'
 export class MakerOptions {
   private constructor() {}
   public static option(label: string, description: string, settings: Partial<Field> = {}): Field {

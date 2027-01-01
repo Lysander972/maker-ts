@@ -1,4 +1,4 @@
-import { Option, Dict } from 'static-oop-for-aot'
+import { Option } from 'static-oop-for-aot'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -13,33 +13,8 @@ class RuntimeOptionError extends Error {
     super(message)
   }
 }
-export interface RuntimeOptions {
-  command: string
-  mode: string
-  name: string
-  frame: number
-  frames: number
-  width: Option<number>
-  height: Option<number>
-  network: boolean
-  built: boolean
-  scenario: string
-  expected: string[]
-  json: boolean
-  runtime: string
-}
-export interface Assessment {
-  passed: boolean
-  warnings: Failure[]
-}
-import type {
-  Failure,
-  Summary,
-  Phase,
-  ValidationReport,
-  RuntimeArguments,
-} from './maker/protocol.ts'
-export type { Failure, ValidationReport } from './maker/protocol.ts'
+import type { RuntimeOptions } from '../application/RuntimeReport.ts'
+import type { RuntimeArguments } from '../application/maker/protocol.ts'
 export class RuntimeCheck {
   private constructor() {}
   /**
@@ -123,68 +98,5 @@ export class RuntimeCheck {
         !existsSync(resolve('test', name + '.ts')))
     )
       throw new RuntimeOptionError('请指定 test/ 下存在的 TS 入口，省略 .ts 后缀')
-  }
-  private static readonly failureSchema: z.ZodType<Failure> = z.looseObject({
-    category: z.string(),
-    message: z.string(),
-  })
-  private static readonly phaseSchema: z.ZodType<Phase> = z.looseObject({
-    result: z.string(),
-    errors: z.array(RuntimeCheck.failureSchema),
-  })
-  private static readonly summarySchema: z.ZodType<Summary> = z.looseObject({
-    lua_errors: z.number(),
-    js_errors: z.number().exactOptional(),
-    resource_errors: z.number(),
-    engine_errors: z.number(),
-    total_errors: z.number(),
-  })
-  public static readonly reportSchema: z.ZodType<ValidationReport> = z.looseObject({
-    result: z.string(),
-    frames_completed: z.number(),
-    phases: z.record(z.string(), RuntimeCheck.phaseSchema),
-    summary: RuntimeCheck.summarySchema,
-    test_result: z.string().exactOptional(),
-    missing_resources: z.array(z.json()),
-    missing_engine_resources: z.array(z.json()).exactOptional(),
-  })
-  public static assessReport(
-    report: ValidationReport,
-    frames: number,
-    software: boolean,
-  ): Assessment {
-    const phases: readonly Phase[] = Dict.values(report.phases)
-    const errors: Failure[] = phases.flatMap((phase: Phase): Failure[] => phase.errors)
-    const spikes: Failure[] = errors.filter(
-      (e: Failure): boolean => e.category === 'engine' && e.message.startsWith('Frame time spike:'),
-    )
-    const counts: Summary = report.summary
-    const complete: boolean =
-      report.frames_completed >= frames &&
-      counts.lua_errors === 0 &&
-      Option.fromUndefined(counts.js_errors).getOr(0) === 0 &&
-      counts.resource_errors === 0 &&
-      report.missing_resources.length === 0 &&
-      Option.fromUndefined(report.missing_engine_resources).mapOr(
-        true,
-        (items: readonly z.util.JSONType[]): boolean => items.length === 0,
-      ) &&
-      Option.fromUndefined(report.test_result).getOr('') !== 'FAILED'
-    const onlySpikes: boolean =
-      software &&
-      report.result === 'FAIL' &&
-      spikes.length > 0 &&
-      spikes.length === errors.length &&
-      counts.engine_errors === spikes.length &&
-      counts.total_errors === spikes.length &&
-      phases.every(
-        (p: Phase): boolean => p.result === 'PASS' || (p.result === 'FAIL' && p.errors.length > 0),
-      )
-    const pass: boolean =
-      report.result === 'PASS' &&
-      counts.total_errors === 0 &&
-      counts.engine_errors === 0 &&
-      errors.length === 0
-    return { passed: complete && (pass || onlySpikes), warnings: onlySpikes ? spikes : [] }
   }
 }

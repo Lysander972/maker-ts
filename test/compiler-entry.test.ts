@@ -1,3 +1,4 @@
+import { MakerWorkflow } from '../src/application/maker/MakerWorkflow.ts'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
 import { CompilerProject } from './compiler-project.ts'
 import { Option } from 'static-oop-for-aot'
@@ -15,11 +16,11 @@ import {
 
 import { SourceMap } from 'node:module'
 
-import { BuildCommand } from '../src/cli/BuildCommand.ts'
+import { BuildCommand } from '../src/application/BuildCommand.ts'
 import { MakerCommand } from '../src/cli/maker/maker.ts'
-import { MakerAdapter } from '../src/cli/maker/library.ts'
+import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
 const makerLibrary = MakerAdapter.load
-import { RuntimeStack } from '../src/cli/maker/stack.ts'
+import { RuntimeStack } from '../src/application/maker/stack.ts'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -96,20 +97,23 @@ export class Game {
   let builds = 0
   let mainFrame = ''
   const command = new MakerCommand(
-    {
-      sourceMaps: ProjectCommand.sourceMaps,
-      async check() {
-        assert.fail('unexpected check')
+    new MakerWorkflow(
+      {
+        sourceMaps: ProjectCommand.sourceMaps,
+        commit: ProjectCommand.commit,
+        async check() {
+          assert.fail('unexpected check')
+        },
+        async build(directory, receiver) {
+          assert.equal(directory, root)
+          assert.ok(receiver.isSome())
+          builds++
+          receiver.value.receive(memory.sourceMaps)
+          return 0
+        },
       },
-      async build(directory, receiver) {
-        assert.equal(directory, root)
-        assert.ok(receiver.isSome())
-        builds++
-        receiver.value.receive(memory.sourceMaps)
-        return 0
-      },
-    },
-    () => lib,
+      () => lib,
+    ),
   )
   const live = lib.createConsoleExecutor({
     previewOwner: owner,

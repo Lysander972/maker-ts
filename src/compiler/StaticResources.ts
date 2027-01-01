@@ -6,7 +6,7 @@ import { existsSync, readdirSync, lstatSync, readFileSync, unlinkSync, rmdirSync
 import ts from 'typescript'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
-import { AssetBuild } from './AssetBuild.ts'
+import { AssetBuild, type AssetReport } from './AssetBuild.ts'
 import { BuildOutput, CompilerError } from './BuildOutput.ts'
 import { MakerConfiguration } from './MakerConfiguration.ts'
 
@@ -707,7 +707,7 @@ export class StaticResources {
    * @need implementation: impl-maker-workspace-commands
    * @throws {ResourceError}
    */
-  public copy(compiled: ReadonlyMap<string, string>, retained: ReadonlySet<string>): void {
+  public copy(compiled: ReadonlyMap<string, string>, retained: ReadonlySet<string>): AssetReport {
     const files: Map<string, () => Buffer> = new Map()
     for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
     for (const [source, path] of this.build.outputs)
@@ -728,7 +728,7 @@ export class StaticResources {
     for (const path of stale) this.verifyTarget(path)
     for (const path of stale) this.removeOutput(path)
     for (const [path, contents] of files) BuildOutput.writeChanged(path, contents())
-    this.build.summarize()
+    return this.build.summarize()
   }
   /**
    * 禁止写入链接目标。

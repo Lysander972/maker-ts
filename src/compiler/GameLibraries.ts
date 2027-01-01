@@ -298,13 +298,14 @@ export class Option<T> {
     project: AuthorProject,
     inputs: readonly string[],
     sdk: URL,
+    stackSource: string,
   ): readonly string[] {
     const declarations: string[] = [
       fileURLToPath(new URL('src/compiler/runtime/lua.d.ts', MakerPackage.locate())),
     ]
     GameLibraries.source(
       project,
-      GameLibraries.path(project, 'stack'),
+      stackSource,
       readFileSync(new URL('src/compiler/runtime/stack.ts', MakerPackage.locate()), 'utf8'),
     )
     const imports: Set<string> = new Set()

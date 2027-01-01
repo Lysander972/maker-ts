@@ -9,7 +9,6 @@ import {
   writeFileSync,
   copyFileSync,
 } from 'node:fs'
-import { execFileSync } from 'node:child_process'
 import { ProjectScaffolder } from '../../workspace/ProjectScaffolder.ts'
 import { MakerConfiguration } from '../../compiler/MakerConfiguration.ts'
 import { resolve } from 'node:path'
@@ -123,7 +122,7 @@ export class MakerProject {
   /**
    * @throws {AssetError}
    */
-  public static initialize(root: string, fetched: boolean): void {
+  public static initialize(root: string, remote: Option<string> = Option.None()): void {
     for (const folder of ['.project', '.maker/schemas', 'built-assets', 'scripts']) {
       const dir: string = resolve(root, folder)
       if (existsSync(dir) && lstatSync(dir).isSymbolicLink())
@@ -149,19 +148,8 @@ export class MakerProject {
         '\n',
       ),
     )
-    if (fetched && existsSync(resolve(root, '.git'))) MakerProject.mergeRemoteProject(root)
+    if (remote.isSome())
+      MakerProject.completeProject(root, MakerProject.metadata.parse(JSON.parse(remote.get())))
     MakerConfiguration.load(root)
-  }
-  private static mergeRemoteProject(root: string): void {
-    const git = (...args: string[]): string =>
-      execFileSync('git', ['-C', root, ...args], { windowsHide: true, encoding: 'utf8' })
-    if (
-      git('branch', '-r', '--list', 'origin/main').trim().length > 0 &&
-      git('ls-tree', '--name-only', 'origin/main', '--', '.project/project.json').trim().length > 0
-    )
-      this.completeProject(
-        root,
-        MakerProject.metadata.parse(JSON.parse(git('show', 'origin/main:.project/project.json'))),
-      )
   }
 }

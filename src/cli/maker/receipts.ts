@@ -1,5 +1,5 @@
 import { relative, isAbsolute } from 'node:path'
-import { MakerOutput } from './output.ts'
+import { MakerOutput } from '../../application/maker/output.ts'
 import type { Values } from './options.ts'
 import { z } from 'zod'
 import { Dict, Option } from 'static-oop-for-aot'
@@ -63,10 +63,7 @@ export class ReceiptFields {
 export interface Render {
   (value: ReceiptFields, input: ReceiptFields, advise: (result: ReceiptFields) => void): string
 }
-export interface ReceiptResult {
-  readonly ok: boolean
-  readonly summary: string
-}
+import type { ServiceResult } from '../../application/maker/protocol.ts'
 
 export class MakerReceipt {
   private static readonly receiptFields: z.ZodType<ReadonlyMap<string, z.util.JSONType>> = z
@@ -642,7 +639,7 @@ export class MakerReceipt {
     input: Values,
     render: Render,
     renderText: (message: string) => string = MakerReceipt.original,
-  ): ReceiptResult {
+  ): ServiceResult {
     const messages: Set<string> = new Set<string>()
     const hints: Set<string> = new Set<string>()
     const envelope: ReceiptFields = MakerReceipt.record(result)

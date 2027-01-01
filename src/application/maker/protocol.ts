@@ -1,4 +1,7 @@
-import type { MakerProxyManager } from './proxy.ts'
+import { Option } from 'static-oop-for-aot'
+export interface MakerProxyManager {
+  closeAll(): Promise<void>
+}
 /**
  * @need implementation: impl-maker-workspace-commands
  */
@@ -288,12 +291,38 @@ export interface RuntimeArguments {
   'screenshot-frame'?: string
 }
 
+export type ToolResponse = Awaited<ReturnType<MakerLibrary['workspaceTool']>>
+export interface WorkspaceStatus extends ReturnType<MakerLibrary['inspectMakerProjectHealth']> {
+  initialization: ReturnType<MakerLibrary['inspectMakerProjectInitialization']>
+  appId: string
+  residue: string[]
+  cloud: boolean
+  version: string
+  engine: string
+  workspace: boolean
+  diff: string[]
+}
+export interface ServiceRequest {
+  payload: Values
+  destination: Option<string>
+}
+export interface ServiceResult {
+  readonly ok: boolean
+  readonly summary: string
+}
+export interface WorkspaceCommit {
+  ok: boolean
+  pushed: boolean
+  committed: boolean
+  summary: string
+}
+export interface SourceMapReceiver {
+  receive(maps: ReadonlyMap<string, string>): void
+}
 export interface ProjectRunner {
-  build(
-    directory: string,
-    receive: import('static-oop-for-aot').Option<import('../BuildCommand.ts').SourceMapReceiver>,
-  ): Promise<number>
-  check(args: readonly string[]): Promise<number>
+  commit(root: string, message: string): WorkspaceCommit
+  build(directory: string, receive: Option<SourceMapReceiver>): Promise<number>
+  check(root: string): Promise<number>
   sourceMaps(directory: string): ReadonlyMap<string, string>
 }
 export interface CloudFile {
@@ -308,4 +337,61 @@ export interface CommandLog {
 export interface HealthIssue {
   path: string
   message: string
+}
+
+/** 将 Option 转为上游接口约定的位置参数。
+ * @need implementation: impl-maker-workspace-commands
+ */
+export class MakerCalls {
+  private constructor() {}
+  public static output({ onOutput }: WorkbenchTask): Option<(message: string) => void> {
+    return Option.fromUndefined(onOutput)
+  }
+  public static preview(
+    lib: MakerLibrary,
+    action: string,
+    options: Values,
+    signal: Option<AbortSignal>,
+    session: Option<PreviewOwner>,
+    output: Option<(message: string) => void>,
+    task: Option<WorkbenchTask>,
+    translate: (value: string) => string,
+  ): Promise<TaskResult> {
+    return lib.executePreviewOperation(
+      action === 'update' ? 'install' : action,
+      options,
+      signal.toUndefined(),
+      session.toUndefined(),
+      output
+        .map(
+          (write: (message: string) => void): ((message: string) => void) =>
+            (message: string): void => {
+              write(translate(message))
+            },
+        )
+        .toUndefined(),
+      [],
+      task
+        .flatMap(
+          ({ onProgress }: WorkbenchTask): Option<NonNullable<WorkbenchTask['onProgress']>> =>
+            Option.fromUndefined(onProgress),
+        )
+        .toUndefined(),
+    )
+  }
+  public static qrcode(
+    lib: MakerLibrary,
+    target: string,
+    task: WorkbenchTask,
+  ): Promise<TaskResult> {
+    return lib.executeQrcodeCommand(target, task.confirmedOrientation, undefined, task)
+  }
+  public static callTool(
+    lib: MakerLibrary,
+    tool: string,
+    request: Values,
+    destination: Option<string>,
+  ): ReturnType<MakerLibrary['workspaceTool']> {
+    return lib.workspaceTool(tool, request, destination.toUndefined())
+  }
 }

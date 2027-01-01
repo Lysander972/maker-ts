@@ -64,7 +64,7 @@ export class CodebaseConfiguration {
       'src/maintenance/build-maker.ts',
       'src/maintenance/prepare-games.ts',
       'src/maintenance/sync-ui.ts',
-      'src/cli/validation-worker.ts',
+      'src/infrastructure/validation-worker.ts',
       'templates/game/.maker/test.ts',
     ]
     const preset: Linter.Config[] = staticOop({

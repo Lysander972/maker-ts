@@ -18,14 +18,12 @@ import {
   readdirSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { MakerAdapter } from '../src/cli/maker/library.ts'
+import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
 const makerLibrary = MakerAdapter.load
 import { test } from 'node:test'
 import { MakerPublicApi } from './maker-public.ts'
 import { UiPatches } from './maker-ui-patches.ts'
 import { MakerUiInput } from './maker-ui.ts'
-import { LuaLibImportKind, LuaTarget, transpileString } from 'typescript-to-lua'
-import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import luaparse from 'luaparse'
 import { AuthorWorkspace } from './author-workspace.ts'
 
@@ -140,8 +138,8 @@ test('new author project keeps typed references across check, TSX edits, build a
   AuthorWorkspace.assertCompiled(cwd)
   assert.ok(read('scripts/store-state.lua').length > 0)
   const lua = read('scripts/main.lua')
-  assert.ok(lua.includes('= Store.prototype.purchase'), lua)
-  assert.ok(lua.includes('= Store.prototype.getBalance'), lua)
+  assert.ok(lua.includes('store:purchase(price)'), lua)
+  assert.ok(lua.includes('store:getBalance()'), lua)
   luaparse.parse(lua, { luaVersion: '5.3' })
   const layout = () => JSON.parse(read('built-assets/ui/shop.ui.json'))
   const first = layout()
@@ -485,9 +483,16 @@ export class Mid extends Base {
 class Child extends Mid {}
 class Leaf extends Child {}
 class Sibling extends Base {}
+class Initial {
+  static pick(enabled: boolean): Base {
+    if (enabled) return new Leaf(3)
+    return new Sibling(7)
+  }
+  static readonly first = Initial.pick(true)
+}
 export function collect(): string {
-  const item: Base = new Leaf(3)
-  const other = new Sibling(7)
+  const item: Base = Initial.first
+  const other = Initial.pick(false)
   const values = [item.twice(), other.read()]
   item.score = 5
   const count = values.push(...values)
@@ -509,88 +514,6 @@ export class Game {
 }`,
   )
   await verifyMemory(cwd, 'dispatch', 'DISPATCH|' + expected + '|END')
-})
-
-/**
- * @need verification: verification-typescript-lua-translation
- * @need verification: verification-public-site
- */
-test('原版 TSTL 与 maker-ts 的继承方法调用对照', (t) => {
-  const { cwd, command } = AuthorFlow.create(t)
-  const source = [
-    'class C0 { value = 1; read(): number { return this.value } }',
-    ...Array.from({ length: 8 }, (_, i) => `class C${i + 1} extends C${i} {}`),
-    'export { C8 }',
-  ].join('\n')
-  for (const name of ['stock', 'optimized']) writeFileSync(join(cwd, 'src', name + '.ts'), source)
-  writeFileSync(
-    join(cwd, 'src/main.ts'),
-    `import { log, LOG_INFO, Time } from 'maker'
-import { C8 as Stock } from './stock.js'
-import { C8 as Optimized } from './optimized.js'
-function measure(item: Stock): number {
-  const start = Time.GetTimeSinceEpochMs()
-  let sum = 0
-  for (let i = 0; i < 500000; i++) sum += item.read()
-  const elapsed = Time.GetTimeSinceEpochMs() - start
-  if (sum !== 500000) throw new Error('dispatch')
-  return elapsed
-}
-export class Game {
-  static start(): void {
-    const a = new Stock()
-    const b = new Optimized()
-    measure(a)
-    measure(b)
-    for (let i = 0; i < 6; i++) {
-      let stock: number
-      let optimized: number
-      if (i % 2 === 0) { stock = measure(a); optimized = measure(b) }
-      else { optimized = measure(b); stock = measure(a) }
-      log.Write(LOG_INFO, 'DISPATCH_MS|' + stock + '|' + optimized)
-    }
-    log.Write(LOG_INFO, 'PASS_dispatch')
-  }
-}`,
-  )
-  // 原版独立生成自己的运行库，两个模块只共用计时入口和 Web 引擎。
-  const stock = transpileString(source, {
-    luaTarget: LuaTarget.Lua54,
-    luaLibImport: LuaLibImportKind.Inline,
-  })
-  assert.deepEqual(
-    stock.diagnostics.map((d) => d.messageText),
-    [],
-  )
-  const original = stock.file!.lua!
-  const result = new TypeScriptToLuaCompiler().compile(join(cwd, 'tsconfig.json'))
-  assert.deepEqual(result.diagnostics, [])
-  const assignment = 'C8.prototype.read = C7.prototype.read'
-  assert.ok(original.includes('setmetatable(target.prototype, base.prototype)'))
-  assert.ok(!original.includes(assignment))
-  assert.ok(
-    result.files.some(
-      (file) => basename(file.path) === 'optimized.lua' && file.contents.includes(assignment),
-    ),
-  )
-  const outputs = new Map(
-    result.files.map(
-      ({ path, contents }) => [path, basename(path) === 'stock.lua' ? original : contents] as const,
-    ),
-  )
-  mkdirSync(join(cwd, 'scripts'), { recursive: true })
-  try {
-    for (const [path, contents] of outputs) writeFileSync(path, contents)
-    const log = command(['verify', '--built', '--expect', 'PASS_dispatch', '--frames', '120'])
-    const pairs = log.split('\n').filter((line) => line.includes('DISPATCH_MS|'))
-    assert.equal(pairs.length, 6, log)
-    for (const line of pairs) t.diagnostic(line.slice(line.indexOf('DISPATCH_MS|')))
-  } finally {
-    for (const [path, contents] of outputs) {
-      assert.equal(readFileSync(path, 'utf8'), contents)
-      rmSync(path)
-    }
-  }
 })
 
 /**
@@ -697,19 +620,83 @@ export class Game {
 })
 
 /**
+ * @need verification: verification-standard-tstl
+ * @need verification: ver-lua-runtime-stack
+ * @need verification: verification-lua-lsp
+ */
+test('调用栈和 Lua 注解可独立装配并定位到同一条 TS 返回语句', async () => {
+  const { SourceMap } = await import('node:module')
+  const { Transpiler } = await import('typescript-to-lua')
+  const { AuthorProject } = await import('../src/compiler/AuthorProject.ts')
+  const { StaticResources } = await import('../src/compiler/StaticResources.ts')
+  const { TypeScriptToLuaCompiler } = await import('../src/compiler/TypeScriptToLuaCompiler.ts')
+  const { LuaAnnotations } = await import('../src/compiler/LuaAnnotations.ts')
+  const { LuaStack } = await import('../src/compiler/LuaStack.ts')
+  const project = new AuthorProject(resolve('test/games/blocks/tsconfig.json'))
+  const { program, errors, scripts } = new TypeScriptToLuaCompiler().prepare(
+    project,
+    StaticResources.create(project),
+  )
+  assert.deepEqual(
+    errors.map((error) => error.messageText),
+    [],
+  )
+  const board = scripts.find((source) => basename(source.fileName) === 'board.ts')!
+  const expected = board.text
+    .split('\n')
+    .findIndex((line) => line.includes('return this.shape.map('))
+  assert.ok(expected >= 0)
+  const stack = new LuaStack(project.base, project.scripts)
+  const notes = new LuaAnnotations(program.getTypeChecker(), project.scripts)
+  for (const plugins of [[stack], [notes], [stack, notes]]) {
+    const files = new Map<string, string>()
+    const result = new Transpiler().emit({
+      program,
+      sourceFiles: [board],
+      plugins,
+      writeFile(path, code) {
+        files.set(basename(path), code)
+      },
+    })
+    assert.deepEqual(
+      result.diagnostics.map((error) => error.messageText),
+      [],
+    )
+    const lua = files.get('board.lua')!
+    assert.equal(
+      lua.includes('____makerStack.values('),
+      plugins.some((plugin) => plugin === stack),
+    )
+    assert.equal(
+      lua.includes('---@'),
+      plugins.some((plugin) => plugin === notes),
+    )
+    assert.ok(!lua.includes('____direct_'))
+    const map = new SourceMap(JSON.parse(files.get('board.lua.map')!))
+    const lines = lua.split('\n')
+    const row = lines.findIndex((line) => line.includes('__TS__ArrayMap('))
+    assert.ok(row >= 0)
+    const entry = map.findEntry(row, lines[row]!.indexOf('__TS__ArrayMap'))
+    assert.ok('originalLine' in entry)
+    assert.equal(entry.originalLine, expected)
+  }
+})
+
+/**
  * @need verification: verification-ts-game-cases
  */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
   test('Maker mini game ' + name, async () => {
     const game = resolve('test/games', name)
-    const { BuildCommand } = await import('../src/cli/BuildCommand.ts')
+    const { BuildCommand } = await import('../src/application/BuildCommand.ts')
     const { TypeScriptToLuaCompiler } = await import('../src/compiler/TypeScriptToLuaCompiler.ts')
     const build = new BuildCommand(new TypeScriptToLuaCompiler(), game)
     const { files: compiled } = await build.validation('')
     const main = new TextDecoder().decode(compiled.get('scripts/main.lua'))
     assert.ok(main.includes('function Start()'))
+    assert.ok(compiled.has('scripts/__maker_stack.lua'))
     luaparse.parse(main, { luaVersion: '5.3' })
-    const calls = ['UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(']
+    const calls = ['assert(UI.LoadJSON(', 'UI.SetRoot(', ':AddChild(', ':SetBackgroundColor(']
     calls.push('SubscribeToEvent(', 'input:GetKeyPress(')
     if (name === 'snake' || name === 'blocks') calls.push('time:GetTimeStep()')
     if (name === 'sudoku') calls.push(':OnEvent(')

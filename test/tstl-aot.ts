@@ -6,10 +6,7 @@ import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import luaparse from 'luaparse'
 import ts from 'typescript'
-import { LuaAnnotations } from '../src/compiler/LuaAnnotations.ts'
-import { LuaDirectCalls } from '../src/compiler/LuaDirectCalls.ts'
-import { LuaDispatch } from '../src/compiler/LuaDispatch.ts'
-import { LuaRuntime } from '../src/compiler/LuaRuntime.ts'
+import { experimentalPlugins } from './tstl-experiment.ts'
 import { LuaLibFeature as Feature, LuaTarget, Transpiler } from 'typescript-to-lua'
 import { readLuaLibFeature } from 'typescript-to-lua/dist/LuaLib.js'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
@@ -138,7 +135,7 @@ function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
  * @need verification: verification-static-dispatch-optimization
  * @need verification: verification-aot-class-calls
  */
-test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致', async (t) => {
+test('生成的 TS 程序在 Node、原版 TSTL 和 AOT 实验组逐项一致', async (t) => {
   const cwd = AuthorWorkspace.create(t, 'tstl-aot-')
   const cli = (...args: string[]) =>
     execFileSync(process.execPath, [resolve('src/bootstrap/main.ts'), ...args], {
@@ -248,23 +245,17 @@ export class Game {
   }
   const stock = reference([new LuaProject(project, resources, host)])
   const previous = reference([
-    new LuaAnnotations(checker),
-    new LuaDispatch(checker, []),
+    ...experimentalPlugins(checker, scripts, project.scripts, false),
     new LuaProject(project, resources, host),
-    new LuaRuntime(project.scripts),
   ])
-  const annotations = new LuaAnnotations(checker)
-  const dispatch = new LuaDispatch(checker, scripts)
-  const directCalls = new LuaDirectCalls(checker, scripts, dispatch.ranges, annotations.directCalls)
-  const modules = new LuaProject(project, resources, host)
-  const runtime = new LuaRuntime(project.scripts)
   const optimized = reference([
-    { beforeTransform: directCalls.beforeTransform, visitors: directCalls.visitors },
-    { printer: annotations.printer, visitors: annotations.visitors },
-    { visitors: dispatch.visitors },
-    { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
-    { beforeEmit: runtime.beforeEmit },
+    ...experimentalPlugins(checker, scripts, project.scripts, true),
+    new LuaProject(project, resources, host),
   ])
+  for (const file of optimized) {
+    assert.ok(!file.contents.includes('____makerStack.register('), file.path)
+    assert.ok(!file.contents.includes('---@return '), file.path)
+  }
   const calls = optimized.filter((file) => basename(file.path).startsWith('calls_'))
   assert.equal(calls.length, 48)
   for (const { path, contents } of calls) {
@@ -327,41 +318,25 @@ export class Game {
   mkdirSync(project.scripts, { recursive: true })
   const variants: readonly [string, readonly LuaOutputFile[]][] = [
     ['TSTL', stock],
-    ['Maker-unbound', previous],
-    ['Maker', optimized],
+    ['AOT-unbound', previous],
+    ['AOT', optimized],
   ]
   const features = [
     Feature.Class,
     Feature.InstanceOf,
     Feature.Error,
-    Feature.ArrayReduce,
-    Feature.ArrayReduceRight,
     Feature.Unpack,
     Feature.SparseArraySpread,
     Feature.ArrayPushArray,
     Feature.ArrayUnshift,
     Feature.ArrayConcat,
-    Feature.ArraySplice,
-    Feature.ParseInt,
-    Feature.StringReplace,
-    Feature.StringSplit,
-    Feature.Map,
-    Feature.Set,
   ]
   const measurements = new Map<string, ReturnType<typeof luaBytes>>()
   for (const [name, files] of variants) {
     const library = files.find((file) => basename(file.path) === 'lualib_bundle.lua')!.contents
     for (const feature of features) {
       const original = readLuaLibFeature(feature, LuaTarget.Lua54, ts.sys)
-      // 归约函数只在声明前增加签名，函数体逐字保留。
-      if (feature === Feature.ArrayReduce || feature === Feature.ArrayReduceRight) {
-        assert.equal(
-          library.includes('---@generic T\n---@param ... T\n---@return T\n' + original),
-          name !== 'TSTL',
-          name + ' ' + feature,
-        )
-        assert.ok(library.includes(original))
-      } else assert.equal(library.includes(original), name === 'TSTL', name + ' ' + feature)
+      assert.equal(library.includes(original), name === 'TSTL', name + ' ' + feature)
     }
     assert.equal(library.includes('____ranges[c] = (last << 32) | first'), name !== 'TSTL')
     assert.ok(!library.includes('____ancestors'))
@@ -376,7 +351,7 @@ export class Game {
       )
       assert.equal(report.ok, true)
       assert.deepEqual(report.missingMarkers, [])
-      const bytes = luaBytes(files, name === 'Maker')
+      const bytes = luaBytes(files, name === 'AOT')
       measurements.set(name, bytes)
       assert.equal(bytes.copies > 0, name !== 'TSTL')
       t.diagnostic(
@@ -389,8 +364,8 @@ export class Game {
       }
     }
   }
-  const before = measurements.get('Maker-unbound')!
-  const after = measurements.get('Maker')!
+  const before = measurements.get('AOT-unbound')!
+  const after = measurements.get('AOT')!
   assert.ok(after.assignments < before.assignments)
   assert.ok(after.total < before.total)
   assert.equal(after.library, before.library)

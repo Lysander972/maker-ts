@@ -52,6 +52,8 @@ export function inspectCli(
 ) {
   const dispatch: string[] = []
   const construction: string[] = []
+  const processes: string[] = []
+  const workers = new Set(['child_process', 'worker_threads', 'vm'])
   const outside: string[] = []
   const graph = new DirectedGraph()
   for (const source of sources) graph.addNode(pathOf(source))
@@ -60,6 +62,16 @@ export function inspectCli(
     const file = pathOf(source)
     const dependencies = refs.get(file)
     assert.ok(dependencies, file)
+    const commandLayer =
+      file.startsWith('src/bootstrap/') ||
+      file.startsWith('src/cli/') ||
+      file.startsWith('src/application/')
+    if (commandLayer) {
+      for (const dependency of dependencies) {
+        if (workers.has(dependency.module.replace('node:', '')))
+          processes.push(file + ' 直接引用 ' + dependency.module)
+      }
+    }
     const targets = new Map(
       dependencies.filter((d) => graph.hasNode(d.resolved)).map((d) => [d.module, d.resolved]),
     )
@@ -78,7 +90,7 @@ export function inspectCli(
         ts.isPropertyAccessExpression(node) &&
         node.expression.getText() === 'process' &&
         node.name.text === 'argv' &&
-        (file.startsWith('src/bootstrap/') || file.startsWith('src/cli/'))
+        commandLayer
       )
         dispatch.push(location(node) + ' 读取 process.argv')
       if (ts.isNewExpression(node) && !file.startsWith('src/bootstrap/')) {
@@ -86,8 +98,12 @@ export function inspectCli(
         if (owner && ts.isClassDeclaration(owner) && owner.name) {
           const path = pathOf(owner.getSourceFile())
           if (
-            path.startsWith('src/infrastructure/') ||
-            (path.startsWith('src/cli/') && owner.name.text.endsWith('Command'))
+            (path.startsWith('src/infrastructure/') &&
+              owner.heritageClauses?.some(
+                (clause) => clause.token === ts.SyntaxKind.ImplementsKeyword,
+              )) ||
+            ((path.startsWith('src/cli/') || path.startsWith('src/application/')) &&
+              owner.name.text.endsWith('Command'))
           )
             construction.push(location(node) + ' 装配 ' + owner.name.text)
         }
@@ -108,6 +124,7 @@ export function inspectCli(
   })
   const findings = new Map([
     ['命令参数只由清单入口读取', dispatch],
+    ['启动、展示和应用层通过基础设施执行外部进程和引擎脚本', processes],
     ['CLI 依赖的工具模块归入 src 源码容器', outside],
     ['具体命令与基础设施适配器由 bootstrap 装配', construction],
   ])

@@ -1,3 +1,5 @@
+import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
+import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { cpSync, symlinkSync, renameSync } from 'node:fs'
 import luaparse from 'luaparse'
@@ -8,8 +10,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { Main } from '../src/bootstrap/main.ts'
-import { MakerInitializer } from '../src/bootstrap/MakerInitializer.ts'
-import { MakerProject } from '../src/cli/maker/project.ts'
+import { MakerProject } from '../src/application/maker/project.ts'
 
 /**
  * @need verification: verification-tsx-ui-json-roundtrip
@@ -147,33 +148,42 @@ test('Maker binds in process, preserves existing guides and installs the workspa
   const target = root
   writeFileSync(join(target, 'AGENTS.md'), 'my instructions')
   const calls: string[][] = []
-  const init = new MakerInitializer(
-    async (request, context) => {
-      assert.equal(context.silent, true)
-      assert.deepEqual(request.positionals, [])
-      assert.equal(request.options.target_dir, target)
-      assert.equal(request.options.skip_confirm, true)
-      calls.push(request.command)
-      mkdirSync(join(target, '.maker-mcp'))
-      writeFileSync(join(target, '.maker-mcp/config.json'), JSON.stringify({ project_id: 'shop' }))
-      mkdirSync(join(target, '.project'), { recursive: true })
-      writeFileSync(
-        join(target, '.project/project.json'),
-        JSON.stringify({
-          version: '1.0.0',
-          entry: 'main.lua',
-          project_id: 'm_shop',
-          author: { id: 'shop-owner' },
-        }),
-      )
-      return 'shop'
-    },
-    () => false,
+  const init = ProjectCommand.initializer(
+    () => ({
+      ...MakerAdapter.load(),
+      runInit: async (request, context) => {
+        assert.equal(context.silent, true)
+        assert.deepEqual(request.positionals, [])
+        assert.equal(request.options.target_dir, target)
+        assert.equal(request.options.skip_confirm, true)
+        calls.push(request.command)
+        mkdirSync(join(target, '.maker-mcp'))
+        writeFileSync(
+          join(target, '.maker-mcp/config.json'),
+          JSON.stringify({ project_id: 'shop' }),
+        )
+        mkdirSync(join(target, '.project'), { recursive: true })
+        writeFileSync(
+          join(target, '.project/project.json'),
+          JSON.stringify({
+            version: '1.0.0',
+            entry: 'main.lua',
+            project_id: 'm_shop',
+            author: { id: 'shop-owner' },
+          }),
+        )
+        return 'shop'
+      },
+    }),
     () => {},
+    () => false,
   )
-  const failure = new MakerInitializer(async () => {
-    throw new Error('bind failed')
-  })
+  const failure = ProjectCommand.initializer(() => ({
+    ...MakerAdapter.load(),
+    runInit: async () => {
+      throw new Error('bind failed')
+    },
+  }))
   await assert.rejects(failure.run(['--app-id', 'shop']), { message: 'bind failed' })
   assert.equal(existsSync('maker.json'), false)
   assert.equal(await init.run(['--create', '--name', 'Shop']), 0)

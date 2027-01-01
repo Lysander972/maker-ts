@@ -8,4 +8,4 @@ node_modules
 /.tmp/
 /_build/
 /templates/game/.maker/vendor/
-/src/cli/maker/maker.bundle
+/src/infrastructure/maker/maker.bundle

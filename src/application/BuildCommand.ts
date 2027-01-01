@@ -3,6 +3,7 @@ import type { Project } from '../inspection/CheckService.ts'
 import type ts from 'typescript'
 import { relative } from 'node:path'
 import type { Compilation, TypeScriptToLuaResult } from '../compiler/TypeScriptToLuaCompiler.ts'
+import type { AssetReport } from '../compiler/AssetBuild.ts'
 import { AssetError } from '../compiler/AssetConfig.ts'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 import type { UiIssue, UiTsxResult } from '../compiler/UiTsxCompiler.ts'
@@ -15,6 +16,9 @@ import { resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
 import { TextOverflow } from '../inspection/rules/TextOverflow.ts'
+
+import { CloudWorkspace } from './cloud.ts'
+import type { MakerLibrary, PreviewArguments, SourceMapReceiver } from './maker/protocol.ts'
 
 interface PreparedBuild {
   readonly project: AuthorProject
@@ -32,9 +36,6 @@ export interface ValidationBuild {
   readonly tests: readonly string[]
   readonly inputs: ReadonlyMap<string, string>
 }
-export interface SourceMapReceiver {
-  receive(maps: ReadonlyMap<string, string>): void
-}
 /**
  * @need implementation: impl-typescript-lua-translation
  */
@@ -42,7 +43,16 @@ export class BuildCommand {
   private readonly compiler: TypeScriptToLuaCompiler
   private readonly projectRoot: string
 
-  public constructor(compiler: TypeScriptToLuaCompiler, projectRoot: string) {
+  public static log(this: void, text: string): void {
+    console.log(text)
+  }
+  private readonly log: (text: string) => void
+  public constructor(
+    compiler: TypeScriptToLuaCompiler,
+    projectRoot: string,
+    log: (text: string) => void = BuildCommand.log,
+  ) {
+    this.log = log
     this.compiler = compiler
     this.projectRoot = projectRoot
   }
@@ -278,6 +288,28 @@ export class BuildCommand {
    * 构建产物路径越界。
    * @throws {ResourceError}
    */
+  public async buildWorkspace(library: () => MakerLibrary): Promise<number> {
+    const status: number = await this.buildProject(library)
+    if (status === 0 && CloudWorkspace.cloudWorkspace(this.projectRoot)) {
+      const preview: PreviewArguments = await CloudWorkspace.preview(this.projectRoot, library())
+      this.log('云端预览已构建 ' + JSON.stringify(preview))
+    }
+    return status
+  }
+
+  /** @throws {ResourceError} */
+  public async buildProject(
+    library: () => MakerLibrary,
+    receive: Option<SourceMapReceiver> = Option.None(),
+  ): Promise<number> {
+    const code: number = await this.build(receive)
+    if (code !== 0) return code
+    const changed: number = await CloudWorkspace.metadata(this.projectRoot, library)
+    if (changed > 0) this.log('已补齐或修复 ' + String(changed) + ' 个产物元数据文件。')
+    return code
+  }
+
+  /** @throws {ResourceError} */
   public build(receive: Option<SourceMapReceiver> = Option.None()): Promise<number> {
     return this.run(true, receive)
   }
@@ -354,13 +386,31 @@ export class BuildCommand {
     const files: Map<string, string> = new Map()
     for (const output of [...result.files, ...ui.files])
       files.set(resolve(output.path), output.contents)
-    resources.copy(files, retained)
+    const { inputBytes, outputBytes, prunedBytes, compressedBytes }: AssetReport = resources.copy(
+      files,
+      retained,
+    )
+    const percent: string =
+      inputBytes === 0 ? '0' : ((1 - outputBytes / inputBytes) * 100).toFixed(1)
+    this.log(
+      '静态资源 ' +
+        String(inputBytes) +
+        ' → ' +
+        String(outputBytes) +
+        ' 字节，裁剪 ' +
+        String(prunedBytes) +
+        ' 字节，图片压缩节省 ' +
+        String(compressedBytes) +
+        ' 字节，共减少 ' +
+        percent +
+        '%。详见 .maker/asset-report.json',
+    )
     for (const [file, refs] of layouts.references)
       BuildOutput.writeChanged(
         resolve(this.projectRoot, '.maker/ui-references', file),
         Buffer.from(JSON.stringify(refs) + '\n'),
       )
-    console.log(
+    this.log(
       `已生成 ${String(result.files.length)} 个 Lua 文件和 ${String(ui.files.length)} 个 UI 文件。`,
     )
   }

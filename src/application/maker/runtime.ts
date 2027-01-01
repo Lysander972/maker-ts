@@ -1,7 +1,7 @@
 import type { MakerLibrary } from './protocol.ts'
 import { Option } from 'static-oop-for-aot'
 import { createHash, type Hash } from 'node:crypto'
-import { MakerAdapter, type TaskResult, type ValidationOptions } from './library.ts'
+import type { TaskResult, ValidationOptions } from './protocol.ts'
 import type { RuntimeStack } from './stack.ts'
 import { MakerOutput } from './output.ts'
 import {
@@ -14,7 +14,7 @@ import {
 } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
-import { RuntimeCheck, type Assessment, type RuntimeOptions } from '../runtime-options.ts'
+import { RuntimeReport, type Assessment, type RuntimeOptions } from '../RuntimeReport.ts'
 import { MakerProject } from './project.ts'
 
 /**
@@ -40,10 +40,6 @@ interface RuntimeLog {
 interface RuntimeInvocation {
   readonly runtime_version: string
 }
-interface RuntimeEntry {
-  entry: Option<string>
-  'entry@client': Option<string>
-}
 interface RuntimeTarget {
   web: boolean
   validation: boolean
@@ -56,10 +52,6 @@ export class MakerRuntime {
   private static readonly row: z.ZodType<RuntimeLog> = z.object({ text: z.string() })
   private static readonly invocation: z.ZodType<RuntimeInvocation> = z.object({
     runtime_version: z.string(),
-  })
-  private static readonly entry: z.ZodType<RuntimeEntry> = z.object({
-    entry: z.string().optional().transform(Option.fromUndefined),
-    'entry@client': z.string().optional().transform(Option.fromUndefined),
   })
   /**
    * @need implementation: impl-maker-workspace-commands
@@ -166,6 +158,10 @@ export class MakerRuntime {
     )
   }
   private readonly project: string = resolve('.')
+  private readonly library: () => MakerLibrary
+  public constructor(library: () => MakerLibrary) {
+    this.library = library
+  }
   public async run(
     config: RuntimeOptions,
     stack: RuntimeStack,
@@ -186,16 +182,10 @@ export class MakerRuntime {
         .filter((file: string): boolean => !file.endsWith('.meta')),
       target,
     )
-    const description: RuntimeEntry = MakerRuntime.entry.parse(
-      JSON.parse(readFileSync(resolve(target, '.project/project.json'), 'utf8')),
+    const entry: string = RuntimeReport.script(
+      readFileSync(resolve(target, '.project/project.json'), 'utf8'),
+      config.name,
     )
-    const { 'entry@client': client }: RuntimeEntry = description
-    const selected: Option<string> =
-      config.name.length > 0
-        ? Option.Some('test/' + config.name + '.lua')
-        : client.filter((v: string): boolean => v.length > 0).orElse(description.entry)
-    if (selected.isNone()) throw new RuntimeExecutionError('验收工程缺少客户端脚本入口')
-    const entry: string = selected.get()
     const startedAt: string = new Date().toISOString()
     const options: ValidationOptions = MakerRuntime.options(config, target, entry)
     const completed: Option<Awaited<ReturnType<MakerLibrary['runSkillValidation']>>> =
@@ -232,8 +222,8 @@ export class MakerRuntime {
     const missing: string[] = expected.filter(
       (marker: string): boolean => !messages.has('[lua] INFO: ' + marker),
     )
-    const { passed, warnings }: Assessment = RuntimeCheck.assessReport(
-      RuntimeCheck.reportSchema.parse(report.get()),
+    const { passed, warnings }: Assessment = RuntimeReport.assessReport(
+      RuntimeReport.reportSchema.parse(report.get()),
       config.frames,
       process.platform === 'linux',
     )
@@ -313,7 +303,7 @@ export class MakerRuntime {
     let outcome: Awaited<ReturnType<MakerLibrary['runSkillValidation']>>
     let warning: string = ''
     try {
-      const lib: MakerLibrary = MakerAdapter.load()
+      const lib: MakerLibrary = this.library()
       if (runtime.length === 0 && process.platform === 'linux') {
         const executable: Option<string> = Option.fromUndefined(
           lib.previewInstallation(project).executable,

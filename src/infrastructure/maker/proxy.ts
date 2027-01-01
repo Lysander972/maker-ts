@@ -1,6 +1,4 @@
-export interface MakerProxyManager {
-  closeAll(): Promise<void>
-}
+import type { MakerProxyManager } from '../../application/maker/protocol.ts'
 
 /**
  * @need implementation: impl-maker-workspace-commands

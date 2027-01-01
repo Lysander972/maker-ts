@@ -1,5 +1,3 @@
-import { execFileSync } from 'node:child_process'
-import { MakerPackage } from '../workspace/MakerPackage.ts'
 import { globSync, chmodSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
@@ -15,41 +13,12 @@ export class InitCommand {
   public constructor(
     scaffolder: ProjectScaffolder,
     git: GitWorkspace,
-    install: (root: string) => void = InitCommand.installDependencies,
+    install: (root: string) => void,
   ) {
     this.install = install
     this.scaffolder = scaffolder
     this.git = git
   }
-  /**
-   * @need implementation: impl-pnpm
-   * @need implementation: impl-maker-takeover
-   */
-  public static installDependencies(this: void, root: string): void {
-    const args: string[] = [
-      'install',
-      '--include=dev',
-      '--package-lock=true',
-      '--engine-strict',
-      '--no-audit',
-      '--no-fund',
-    ]
-    if (process.platform === 'win32') {
-      const node: string = MakerPackage.isBun()
-        ? execFileSync('node', ['-p', 'process.execPath'], {
-            windowsHide: true,
-            encoding: 'utf8',
-          }).trim()
-        : process.execPath
-      const npm: string = resolve(dirname(node), 'node_modules/npm/bin/npm-cli.js')
-      execFileSync(node, [npm, ...args], {
-        cwd: root,
-        windowsHide: true,
-        stdio: 'inherit',
-      })
-    } else execFileSync('npm', [...args], { cwd: root, windowsHide: true, stdio: 'inherit' })
-  }
-
   private readonly hook: string = '.githooks/pre-commit'
   public run(takeover: boolean = false): number {
     const files: ReadonlyMap<string, string> = this.scaffolder.create()

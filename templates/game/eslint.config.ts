@@ -5,6 +5,7 @@ import nativeMethods from '@lilysandros/eslint-plugin-native-methods'
 
 const options = {
   parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+  rules: { 'static-oop/closed-world': false, 'static-oop/no-reflection': false },
   whitelist: {
     maker: true,
     'maker-ts': true,

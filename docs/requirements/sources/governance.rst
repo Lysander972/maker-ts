@@ -62,15 +62,11 @@
 
    上述要求覆盖类的实例成员和静态成员，也覆盖只能写签名的位置。接口、抽象方法和重写链上的受检异常契约保持连续：签名给出可逸出范围，实现和重写不得扩大该范围，调用方按静态签名上的契约处理。全部可声明位置统一使用官方 JSDoc ``@throws {异常类}``，不使用方法装饰器。异常基类由 static-oop-for-aot 自包含提供。Option、Dict 和 Result 由同一库提供。异常类必须来自当前文件作用域中的普通导入或本地声明。``jsdoc/no-undefined-types`` 校验该类型已定义，并把该引用标为对应导入或声明的使用。``jsdoc/require-throws-type`` 要求 ``@throws`` 带类型。禁止在 JSDoc 里再写 ``import()`` 或 ``@import``。
 
-   静态 AOT 风格检查应保护方法身份、接收者、异常契约、实例布局和稠密数组，补齐通过隐式动态类型、反射别名与类型断言绕过约束的路径。
+   静态检查保留接收者、异常契约、实例布局和稠密数组等独立约束。游戏模板默认关闭专为优化设置的封闭世界与反射限制，工具仓库自检保持原配置。
 
    只读函数成员跨函数传递后仍须保持只读。实例方法默认保留接收者，显式声明 ``this: void`` 或绑定后允许独立调用。集合传参、展开、遍历时须保留被调用元素的受检异常。数组长度以实际控制流和闭包执行时机为准。
 
    泛型和接口形参须保留方法、接收者及布局约束。批量写入经绑定和参数展开也受检查。集合操作只在执行回调时传播受检异常，按更新后的元素判定。检查循环、switch 和长度运算造成的数组空洞。
-
-   通过组合用例持续探测和加强 AOT 静态约束，既检查可能改变调用结果的输入，也检查行为正常的对照。覆盖容器和函数签名中的类型转换、显式接收者、展开的元组形参、集合更新、分支与长度表达式。
-
-   明确给出 AOT 可用的 TypeScript 语法子集。检查结果必须与子集一致，既不放行集合外的写法，也不拒绝集合内的写法。
 
    迭代使用新组合验证批量写入、回调集合返回值、键覆盖和数组空洞，消除漏检与误拒。
 
@@ -110,7 +106,7 @@
    :status: active
    :implements: req-maker-upstream-check-boundary
 
-   src/cli/maker/ 使用本仓库的完整检查配置。规则适配在本库声明、调用和构建入口内完成，上游 Maker MCP 保持普通依赖的加载方式。
+   Maker 适配代码使用本仓库的完整检查配置。规则适配在本库声明、调用和构建入口内完成，上游 Maker MCP 保持普通依赖的加载方式。
 
 .. interpretation:: 建立 Maker 工程检查与需求追踪
    :id: interpretation-governance-migration
@@ -180,7 +176,7 @@
    :status: approved
    :implements: interpretation-maker-upstream-check-boundary
 
-   CodebaseConfiguration 删除针对 src/cli/maker/ 的局部预设排除。构建脚本沿用上游 ESM 格式输出 src/cli/maker/maker.bundle，模板只交付上游许可文件，static-oop-for-aot 使用正常外部依赖。makerLibrary 通过 Node 原生加载器直接读取模块导出，移除整个上游包的工厂包装和治理运行时注入。
+   CodebaseConfiguration 删除针对 Maker 适配代码的局部预设排除。构建脚本沿用上游 ESM 格式输出 src/infrastructure/maker/maker.bundle，模板只交付上游许可文件，static-oop-for-aot 使用正常外部依赖。makerLibrary 通过 Node 原生加载器直接读取模块导出，移除整个上游包的工厂包装和治理运行时注入。
 
 .. design:: 需求图与源码锚点
    :id: design-governance-trace
@@ -241,7 +237,7 @@
 
    CodebaseConfiguration 通过 static-oop-for-aot 的 staticOop 预设共享工程的 TypeScript Program 和边界标签。工具仓库自检显式传入 rules=all，实现文件包括 `src/` 与 `templates/game/.maker/`。StyleInspection 用 ESLint 原生配置发现选择检查工程根目录的 flat config，嵌套的模板配置只在该模板作为检查工程时生效。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。Node 加载 TypeScript 源码入口时使用官方 `--import tsx`，入口静态导入具名类。`templates/game/.maker/test.ts` 在 tsx 已注册后配置编译缓存。入口文件通过 staticOop 官方 `topLevelExceptions` 允许顶层调用具名类静态方法。游戏模板在 eslint.config.ts 中提供推荐预设，使用者直接编辑 ESLint 配置。冗余可空字段检查识别 static-oop-for-aot 提供的 Option。SDK 返回契约异常继承 static-oop-for-aot 的 UncheckedException。受检异常以同一包的 CheckedException 为根类，使用官方 JSDoc ``@throws {异常类}`` 声明。编译异常继承 CheckedException，受检初始化使用工厂方法。普通 Error 不产生受检异常诊断。按 req-sdk-option-boundary 排除 SDK 第一层生成物和 tsc 输出的公开声明的静态 OOP 和 strictTypeChecked 预设检查，保留基础 ESLint 规则和 TypeScript 编译检查。手写第二层 src/sdk/facade/ 整目录排除静态 OOP 规则，保留基础 ESLint 规则、strictTypeChecked 与 TypeScript 编译检查。生成器继续启用完整预设。公开导出的类型约束由 SDK 架构测试核对。认知复杂度由同一份 ESLint 配置中的 sonarjs/cognitive-complexity 检查，阈值为 15。测试与脚本也检查空值兜底。TSX 页面和可编辑配置文件按各自的导出契约配置。
 
-   static-oop/no-reflection 和直接编译复用规则包导出的静态分派判定。违规代码不产生 Lua。工具仓库通过 pnpm-lock.yaml 锁定规则包，新建游戏由 npm 在 package-lock.json 锁定同一版本。游戏可独立更新或移除规则包开发依赖。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 eslint.config.ts 的 staticOop 配置中按整包登记 maker 和 maker-ts，覆盖整个 SDK 及新增模块，不逐项枚举模块或成员。同时按整包登记 static-oop-for-aot 及 Node.js 声明。对该包从 @bloodyowl/boxed 重导出的 Option 和 Dict，仅列出实际使用的成员。源码检查将该配置交给上游完整预设。工具仓库在自身 ESLint 配置中登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。Option、Dict、Result 从 static-oop-for-aot 导入。
+   游戏模板通过 staticOop 的 rules 关闭 static-oop/closed-world 和 static-oop/no-reflection。直接编译不追加分派诊断。工具仓库通过 pnpm-lock.yaml 锁定规则包，新建游戏由 npm 在 package-lock.json 锁定同一版本。游戏可独立更新或移除规则包开发依赖。验收检查安装后的实际解析路径，防止 CLI 使用嵌套旧版。两端核对实际生效的规则集合，验证受检异常、冗余声明和可空字段的诊断。完整预设同时检查封闭世界白名单、布尔运算的操作数和可空读取的收敛。可空检查按联合类型的成员和泛型约束区分缺值来源。含 null 的读取用 Option.fromNullable，仅含 undefined 的读取用 Option.fromUndefined。0.10.2 的语法白名单允许默认导出，资源配置和 TSX 页面继续按各自的导出契约检查。游戏模板在 eslint.config.ts 的 staticOop 配置中按整包登记 maker 和 maker-ts，覆盖整个 SDK 及新增模块，不逐项枚举模块或成员。同时按整包登记 static-oop-for-aot 及 Node.js 声明。对该包从 @bloodyowl/boxed 重导出的 Option 和 Dict，仅列出实际使用的成员。源码检查将该配置交给上游预设。工具仓库在自身 ESLint 配置中登记 Node.js、TypeScriptToLua 及实际使用的 npm 库。Option、Dict、Result 从 static-oop-for-aot 导入。
 
 .. design:: 实例成员识别与游戏对象边界
    :id: design-oop-diagnostics
@@ -537,9 +533,9 @@ Maker 检查器命名与代码归属
 
    公开文案保持简洁，去掉重复解释。README 和 Pages 介绍统一调度提供的 TS 开发环境，展示如何用 Source Map 还原调用栈中的源码位置。
 
-   精简版 README 说明 TSTL 转译、生成注解及静态约束支持的 AOT 优化，附原版 TSTL 与本工具编译产物的运行时对照数据。说明需求追踪和架构检查、默认严格程度、可选设置及过度治理的时间成本。
+   精简版 README 说明 TSTL 转译、生成注解和调用栈映射。说明需求追踪和架构检查、默认严格程度、可选设置及过度治理的时间成本。
 
-   独立文档报告静态约束下各项 AOT 优化的实现程度。README 和 GitHub Pages 同步反映报告结论，提供报告入口。
+   README、npm 文案和 GitHub Pages 只介绍正式编译行为，撤下实验优化报告、示例和性能对照。
 
    README 和 Pages 的合规说明标明上游 Maker CLI 依赖、来源、版本、版权和 MIT 许可。说明出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时，并给出安装命令。Pages 各页在页面最底部展示相同内容，随页面滚动。
 
@@ -559,7 +555,7 @@ Maker 检查器命名与代码归属
 
    案例代码应提供理解调用和运行结果所需的上下文。通过更复杂的改动，比较 AI 直接编写的 TypeScript 和原生 Lua，验证自定义类型、类型推导与面向对象设计能否减少代码量和认知复杂度。不得用编译后的 Lua 替代手写 Lua 作为开发成本对照。
 
-   正文依次讲述简单案例、复杂案例、使用 TypeScript 的好处和选用高资源语言的原因。用独立章节展示静态约束下的 AOT 优化。最后以“更多的扩展”介绍编译输出 Maker Lua 工作区时的未引用资源裁剪和图片压缩，说明包体与运行时内存收益。导航区分章节层级与主题，页面一侧提供便于上下切换章节的索引。
+   正文依次讲述简单案例、复杂案例、使用 TypeScript 的好处和选用高资源语言的原因。最后以“更多的扩展”介绍编译输出 Maker Lua 工作区时的未引用资源裁剪和图片压缩，说明包体与运行时内存收益。导航区分章节层级与主题，页面一侧提供便于上下切换章节的索引。
 
 .. interpretation:: 单仓库开源与可核对的示例
    :id: interpretation-public-site
@@ -588,24 +584,18 @@ Maker 检查器命名与代码归属
 
    用独立章节归纳前两个案例中的维护收益，并引出语言资源的影响。章节标题、导航和索引使用一致的顺序，读者可直接跳转或逐章阅读。
 
-   用同一个游戏例子说明哪些静态约束让编译器能提前确定方法，生成的 Lua 省去哪些查找，以及哪些调用仍需在运行时选择实现。将实测数据对应到具体优化。
-
-   报告分别说明静态前提、编译产物变化、适用范围和保留的运行时操作。区分生成程序的覆盖情况、产物大小和执行耗时，标明样本、版本、验证入口及待办。
-
    末章从创作者替换素材的场景说明哪些文件进入构建输出，区分客户端项目资源大小、加载时的临时内存与解码后的纹理占用。
 
 .. design:: maker-ts 开源仓库与 Pages
    :id: design-public-site
    :status: approved
-   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint, dsn-tstl-aot, dsn-aot-class-calls
+   :implements: interpretation-public-site, dsn-asset-build, dsn-maker-workspace-commands, dsn-lua-source-map, design-case-run, design-text-overflow-lint, design-standard-tstl
 
    两页共用配色和页头开关。首次按系统偏好选择明暗，手动切换后在本站保存选择，打开另一页或刷新时在正文显示前应用。深蓝底配浅色文字，保留金色选中标记和红绿诊断色。
 
    README 公开区与各页页脚按组件链接 docs 下的许可和第三方声明原文，列出原生引擎与 Web 引擎安装命令。合规说明放在页脚导航之后，沿用正常文档流。
 
-   使用同一份 TypeScript 分别生成原版 TSTL 和 maker-ts 模块，在同一 Maker Runtime 中交替计时并核对计算结果。文档给出模板的工作流开关和架构检查入口。
-
-   AOT 报告对照原版 TSTL、保留全部继承赋值的中间对照组和 maker-ts，按程序类别统计调用点，单列继承赋值、类型判断、共享运行库、注解与产物大小，另列运行时计时和静态拒绝用例。README 摘录主要结果。Pages 沿用商店背包案例，对照 TypeScript 与生成的 Lua，展示继承方法引用、直接调用、动态分派、类型判断、数组操作和实测结果。
+   文档给出模板的工作流开关和架构检查入口。
 
    官方仓库 `Lysander972/maker-ts` 的 `main` 保存全量源码。GitHub Pages 从 `/docs` 发布。根目录 LICENSE 收录 LGPL v3，docs/gpl-3.0.txt 收录其引用的 GPL v3 全文，仓库与 npm 包元数据声明 LGPL-3.0-only。页面与示例游戏的源码链接指向 `tree/main`。首页引用 roblox-ts 官网的熔岩伤害案例，区分 Roblox 的 Luau 和 TapTap Maker 的 Lua 与 UI JSON。
 
@@ -636,7 +626,7 @@ Maker 检查器命名与代码归属
 
    docs/theme.css 提供两页共用的配色、开关与合规说明样式，随源码发布。两页在页头加载前读取主题选择，开关状态与浏览器主题色同步更新。
 
-   docs/aot.md 汇总 test/tstl-aot.ts、test/check.test.ts 和 test/author-flow.test.ts 的验证数据。README 和 docs/index.html 的 #aot 章节链接到同一份报告。
+   Publication.assets 与页面导航只收录正式功能资料。
 
 .. verification:: 检查公开历史与片段诊断
    :id: verification-public-site
@@ -645,12 +635,12 @@ Maker 检查器命名与代码归属
 
    test/publication.test.ts 核对公开文档边界、发行包版本、Maker CLI 与 TypeScriptToLua 许可原文、npm 文件清单、调用栈示例与页面诊断、网站资源清单、npm CI 工作流和源码树链接。
    核对两页主题文件的引用、系统偏好、手动切换和跨页保留，以及验收命令与结果位置。
-   检查 npm 文案保留性能对照、治理说明和源码映射链接。继承方法调用的耗时仅作实测记录，回归断言检查两份产物的分派方式和结果，不以固定耗时作为门禁。
+   检查 npm 文案保留治理说明和源码映射链接，排除实验性能宣传。
    核对 README 公开区与各页合规说明中的上游署名、全部许可和第三方声明链接、UrhoX 安装命令，检查各页说明位于页脚末尾且内容一致。核对自有代码许可标识、完整条款和第三方声明。
    对照购买结果和剩余余额，验证页面引用的复杂度数值、标志和公开文件列表。
    核对 README 和两个页面的标志引用，按标签页、页脚和导航栏尺寸渲染，检查十字星与 TS 字形。
    test/store-evolution.test.ts 验证新增购买方式的类型诊断、价格错误和交易状态。独立 Lua 实验在 Maker Runtime 中使用相同输入逐笔对照。核对页面所示计数、截图和诊断位置。
-   解析发布页面，核对六章顺序、链接目标、长章节内的高亮、相邻章节跳转与首尾边界。核对 AOT 示例的编译产物、报告链接与三处公开数据的一致性。核对末章的资源处理阶段、构建报告和内存说明。
+   解析发布页面，核对五章顺序、链接目标、长章节内的高亮、相邻章节跳转与首尾边界。核对 README 和网页不包含实验报告或优化宣传。核对末章的资源处理阶段、构建报告和内存说明。
    对照公开树逐文件核实四组游戏源文件，运行初始局面测试，检查案例页图像与公开入口。
    核对 roblox-ts 案例的来源及两种转译目标。
    test/publication.test.ts 核对研究章节的模型与论文日期、任务、相对基准、语言对应值和原图链接。按原文核对样本量与指标含义。

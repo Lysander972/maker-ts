@@ -1,6 +1,6 @@
 import { EventProject, gameEntry, form, main } from './event-project.ts'
 import { Option } from 'static-oop-for-aot'
-import { ValidationResources } from '../src/cli/maker-web.ts'
+import { ValidationResources } from '../src/infrastructure/maker-web.ts'
 const { workspaceRuntimeRoot, workspaceWebFiles } = ValidationResources
 import assert from 'node:assert/strict'
 import {
@@ -300,12 +300,6 @@ export class Game {
         node.base.base.type === 'Identifier'
       )
         calls.set(node.base.base.name + node.base.indexer + node.base.identifier.name, node)
-      if (
-        node.type === 'CallExpression' &&
-        node.base.type === 'Identifier' &&
-        node.base.name.startsWith('____direct_bind_')
-      )
-        calls.set('bind', node)
     },
   })
   // Lua 可为不同作用域的 this 改名；用字段访问的接收者核对第一个形参。

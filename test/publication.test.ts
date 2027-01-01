@@ -130,12 +130,8 @@ test('npm README links to the public source and leaves maintainer instructions i
   assert.ok(text.startsWith('# <img src="docs/maker-ts.svg"'))
   assert.ok(text.split('\n')[0]!.endsWith(' maker-ts'))
   assert.ok(text.includes('https://lysander972.github.io/maker-ts/'))
-  const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
   for (const term of [
     'EmmyLua',
-    'AOT',
-    '原版 TSTL ' + pkg.devDependencies['typescript-to-lua'],
-    '耗时中位数',
     'npm run requirements:build',
     'npm run architecture',
     'audit = "required"',
@@ -145,9 +141,6 @@ test('npm README links to the public source and leaves maintainer instructions i
   ])
     assert.ok(text.includes(term), term)
   for (const link of text.split('](').slice(1)) assert.ok(link.startsWith('https://'))
-  assert.ok(
-    text.includes('https://github.com/Lysander972/maker-ts/blob/main/test/author-flow.test.ts'),
-  )
   assert.ok(!text.includes('## 构建 maker-ts 可执行文件'))
   assert.throws(() => publicReadme('# maker-ts'))
 })
@@ -429,8 +422,8 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     ...platforms.map((target) => target + '.mjs.map'),
     'chunks',
     'templates/game',
-    'src/cli/maker/maker.bundle',
-    'src/cli/validation-worker.ts',
+    'src/infrastructure/maker/maker.bundle',
+    'src/infrastructure/validation-worker.ts',
     'src/compiler/runtime/stack.ts',
     'src/compiler/runtime/lua.d.ts',
     'src/sdk/api',
@@ -475,7 +468,6 @@ test('the site manifest lists the four example games and their sources', () => {
   const page = readFileSync('docs/games.html', 'utf8')
   const expected = [
     'docs/index.html',
-    'docs/aot.md',
     'docs/games.html',
     'docs/theme.css',
     'docs/maker-ts.svg',
@@ -559,9 +551,9 @@ test('the research section dates the study and model and labels the relative Pas
 /**
  * @need verification: verification-public-site
  */
-test('both chapter menus follow the stories from checkout through AOT and asset optimization', () => {
+test('both chapter menus follow the stories from checkout through asset optimization', () => {
   const html = readFileSync('docs/index.html', 'utf8')
-  const chapters = ['binding', 'store', 'benefits', 'research', 'aot', 'extensions']
+  const chapters = ['binding', 'store', 'benefits', 'research', 'extensions']
   const menus = html
     .split('<nav ')
     .slice(1)
@@ -601,50 +593,12 @@ test('both chapter menus follow the stories from checkout through AOT and asset 
 /**
  * @need verification: verification-public-site
  */
-test('the README and Pages match the AOT report and inheritance benchmark', () => {
-  const guide = publicReadme(readFileSync('README.md', 'utf8')).replaceAll('**', '')
-  const report = readFileSync('docs/aot.md', 'utf8')
-  assert.ok(guide.includes('https://lysander972.github.io/maker-ts/#aot'))
-  const section = readFileSync('docs/index.html', 'utf8')
-    .split('id="aot">')[1]!
-    .split('</section>')[0]!
-  for (const link of [
-    'https://github.com/Lysander972/maker-ts/blob/main/docs/aot.md',
-    'https://github.com/Lysander972/maker-ts/blob/main/test/author-flow.test.ts',
-  ]) {
-    assert.ok(guide.includes(link), link)
-    assert.ok(section.includes(link), link)
-  }
-  const stock = 44
-  const optimized = 25
-  for (const label of [
-    '1,022',
-    '4,019',
-    '1,501',
-    '1,003',
-    '848',
-    'table.move',
-    '26.7%',
-    '3.5%',
-    'Maker Web Runtime',
-    '8 层',
-    '50 万次',
-    '6 轮',
-    '耗时中位数',
-    '约 ' + Math.round(((stock - optimized) / stock) * 100) + '%',
-  ]) {
-    assert.ok(report.includes(label), label)
-    assert.ok(guide.includes(label), label)
-    assert.ok(section.includes(label), label)
-  }
-  for (const [name, ms] of [
-    ['原版 TSTL 1.37.5', stock],
-    ['maker-ts 0.1.18', optimized],
-  ] as const) {
-    assert.ok(report.includes(name) && report.includes(ms + ' ms'))
-    assert.ok(guide.includes(name) && guide.includes(ms + ' ms'))
-    const row = section.split('<dt>' + name + '</dt>')[1]!.split('</dd>')[0]!
-    assert.ok(row.includes('<dd style="--ms: ' + ms + '">' + ms + ' ms'))
+test('公开资料只介绍正式转译行为', () => {
+  const guide = publicReadme(readFileSync('README.md', 'utf8'))
+  const page = readFileSync('docs/index.html', 'utf8')
+  for (const text of [guide, page]) {
+    for (const term of ['AOT 优化', '#aot', 'docs/aot.md', '继承方法调用实测'])
+      assert.ok(!text.includes(term), term)
   }
 })
 

@@ -6,8 +6,12 @@ import { test } from 'node:test'
 import ts from 'typescript'
 import manifest from '../package.json' with { type: 'json' }
 import { Main } from '../src/bootstrap/main.ts'
+import { RuntimeReport } from '../src/application/RuntimeReport.ts'
+import { MakerWorkflow } from '../src/application/maker/MakerWorkflow.ts'
+import { CheckService } from '../src/inspection/CheckService.ts'
+import { CheckCommand } from '../src/cli/CheckCommand.ts'
 import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
-import { MakerOutput } from '../src/cli/maker/output.ts'
+import { MakerOutput } from '../src/application/maker/output.ts'
 import { DirectedGraph } from 'graphology'
 import { subgraph } from 'graphology-operators'
 import { dependencies, inspectCli } from './cli-architecture.ts'
@@ -31,7 +35,7 @@ test('architecture is routed through requirements-trace', async () => {
  */
 test('Main 使用同一份登记处理构建、帮助和未知命令', async (t) => {
   const build = t.mock.method(ProjectCommand, 'buildWorkspace', async () => 0)
-  const check = t.mock.method(ProjectCommand, 'check', async () => 0)
+  const check = t.mock.method(CheckCommand.prototype, 'run', async () => 0)
   const output = t.mock.method(console, 'log', () => {})
   const error = t.mock.method(console, 'error', () => {})
   assert.equal(await Main.run(['help', 'build']), 0)
@@ -48,6 +52,95 @@ test('Main 使用同一份登记处理构建、帮助和未知命令', async (t)
   assert.equal(build.mock.callCount(), 1)
   assert.equal(await Main.run(['check', '--json']), 0)
   assert.deepEqual(check.mock.calls[0]!.arguments, [['--json']])
+})
+
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
+test('工作台直接检查目标目录，构建失败后停止 Maker 操作', async (t) => {
+  const check = t.mock.method(CheckService.prototype, 'check', async () => ({
+    files: 1,
+    diagnostics: [],
+  }))
+  t.mock.method(console, 'log', () => {})
+  const cli = t.mock.method(CheckCommand.prototype, 'run', async () =>
+    assert.fail('工作台重新解析 CLI 参数'),
+  )
+  const workflow = new MakerWorkflow(
+    ProjectCommand,
+    () => assert.fail('加载了 Maker'),
+    () => false,
+  )
+  const root = process.cwd()
+  assert.deepEqual(await workflow.check(root), { ok: true, code: 0 })
+  assert.equal(cli.mock.callCount(), 0)
+  const [directory, entry, stages] = check.mock.calls[0]!.arguments
+  assert.equal(directory, root)
+  assert.ok(entry?.isNone())
+  assert.deepEqual(stages, { eslint: false, prettier: false })
+  const build = t.mock.method(ProjectCommand, 'build', async () => 1)
+  const outcome = await workflow.dispatch(
+    {
+      bound: false,
+      build: true,
+      configuration: false,
+      workbench: 'preview.start',
+      async execute() {
+        return assert.fail('编译失败后启动了引擎')
+      },
+    },
+    {
+      root,
+      payload: {},
+      target: '',
+      task: Option.None(),
+      owner: Option.None(),
+      stack: Option.None(),
+    },
+  )
+  assert.equal(build.mock.callCount(), 1)
+  assert.equal(outcome.ok, false)
+  assert.equal(outcome.code, 1)
+})
+
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
+test('JSON 预览的构建日志写入标准错误，构建失败只输出一份 JSON', async (t) => {
+  const messages: string[] = []
+  const errors: string[] = []
+  t.mock.method(console, 'log', (text: string) => messages.push(text))
+  t.mock.method(console, 'error', (text: string) => errors.push(text))
+  t.mock.method(
+    ProjectCommand,
+    'build',
+    async (_root: string, _receive: unknown, log: (message: string) => void) => {
+      log('编译诊断')
+      return 1
+    },
+  )
+  assert.equal(await Main.run(['preview', '--json']), 1)
+  assert.deepEqual(errors, ['编译诊断'])
+  assert.equal(messages.length, 1)
+  assert.deepEqual(JSON.parse(messages[0]!), {
+    ok: false,
+    errors: ['项目构建失败，详见标准错误输出'],
+  })
+})
+
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
+test('图形预览和内存验收使用相同的客户端、单端和用例入口', () => {
+  assert.equal(
+    RuntimeReport.script('{"entry":"main.lua","entry@client":"client.lua"}', ''),
+    'client.lua',
+  )
+  assert.equal(RuntimeReport.script('{"entry":"main.lua","entry@client":""}', ''), 'main.lua')
+  assert.equal(RuntimeReport.script('{}', 'scene/first'), 'test/scene/first.lua')
+  assert.throws(() => RuntimeReport.script('{"entry@server":"server.lua"}', ''), {
+    message: '验收工程缺少客户端脚本入口',
+  })
 })
 
 /**
@@ -161,9 +254,18 @@ test('定位动态导入、类型回引、二次读取参数和别名装配', ()
       `import { InitCommand as Start } from './InitCommand.ts'
 new Start()
 const args = process.argv
-type Outside = typeof import('../../outside.ts')`,
+type Outside = typeof import('../../outside.ts')
+await import('node:child_process')
+import { Adapter } from '../infrastructure/Adapter.ts'
+new Adapter()`,
     ],
     ['src/cli/InitCommand.ts', 'export class InitCommand {}'],
+    [
+      'src/infrastructure/Adapter.ts',
+      `interface Port {run(): void}
+class Failure extends Error {}
+export class Adapter implements Port { run() { throw new Failure() } }`,
+    ],
     ['outside.ts', 'export class Outside {}'],
   ])
   const options: ts.CompilerOptions = { noLib: true, types: [], module: ts.ModuleKind.NodeNext }
@@ -183,15 +285,20 @@ type Outside = typeof import('../../outside.ts')`,
       dependencies: [
         { module: './InitCommand.ts', resolved: 'src/cli/InitCommand.ts' },
         { module: '../../outside.ts', resolved: 'outside.ts' },
+        { module: 'node:child_process', resolved: 'node:child_process' },
+        { module: '../infrastructure/Adapter.ts', resolved: 'src/infrastructure/Adapter.ts' },
       ],
     },
     { source: 'src/cli/InitCommand.ts', dependencies: [] },
+    { source: 'src/infrastructure/Adapter.ts', dependencies: [] },
     { source: 'outside.ts', dependencies: [] },
   ])
   assert.deepEqual([...findings.values()].flat().sort(), [
+    'src/cli/preview.ts 直接引用 node:child_process',
     'src/cli/preview.ts:2:1 装配 InitCommand',
     'src/cli/preview.ts:3:14 读取 process.argv',
     'src/cli/preview.ts:4:30 引用 outside.ts',
+    'src/cli/preview.ts:7:1 装配 Adapter',
   ])
 })
 

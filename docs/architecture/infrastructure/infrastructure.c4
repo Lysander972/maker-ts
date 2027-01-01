@@ -2,9 +2,10 @@ model {
   extend maker {
     infrastructure = container '基础设施适配器' {
       #tool
-      description '实现 Git 工作区端口并提供 TypeScript 项目读取适配器。'
+      description '访问 Git、npm、Maker 和原生引擎，加载 TypeScript 项目并监听工作区文件。'
       metadata {
         sourcePath 'src/infrastructure'
+        entries ['src/infrastructure/validation-worker.ts', 'src/infrastructure/maker-meta.ts', 'src/infrastructure/web-install.ts']
         files ['src/infrastructure/**/*.ts']
         domainLayer 'infrastructure'
       }
