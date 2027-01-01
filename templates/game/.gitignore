@@ -5,7 +5,5 @@ node_modules/
 *.tsbuildinfo
 .tmp/
 /_build/
-.maker/assets/
-.maker/logs/
 logs/
 dist/

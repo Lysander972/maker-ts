@@ -53,6 +53,19 @@ import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 import { SdkSource } from './sdk-architecture.ts'
 const files = new ProjectScaffolder().create()
 /**
+ * @need verification: verification-scaffold-complete
+ */
+test('脚手架和内置 Maker 服务禁止向游戏根目录写入 .maker 或 examples', () => {
+  const embedded = SdkSource.read('src/infrastructure/maker/maker.bundle')
+  for (const path of ['".maker"', '".maker/', '"examples/', '".maker\\\\']) {
+    assert.equal(embedded.includes(path), false, path)
+  }
+  for (const path of files.keys()) {
+    assert.ok(!['.maker', 'examples'].includes(path.split('/')[0]!.toLowerCase()), path)
+  }
+})
+
+/**
  * @need verification: verification-tsx-duplicate-exclusion
  */
 test('games run staged checks with their installed maker-ts dependency', () => {
@@ -74,8 +87,9 @@ test('games run staged checks with their installed maker-ts dependency', () => {
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   assert.ok(!files.has('docs/maker-api.md'))
   assert.equal(existsSync('templates/game/.maker/examples'), false)
+  assert.equal(existsSync('test/fixtures/store'), false)
   assert.equal(
-    [...files.keys()].some((file) => file.includes('examples/store/')),
+    [...files.keys()].some((file) => file.startsWith('examples/')),
     false,
   )
   const templates = [
@@ -1764,6 +1778,8 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.ok(invoke(['runtime', 'status']).includes('Web 引擎'))
   assert.ok(!existsSync(join(cwd, '.maker-mcp/config.json')))
   assert.ok(!existsSync(join(cwd, '.github/workflows/check.yml')))
+  assert.equal(existsSync(join(cwd, '.maker')), false)
+  assert.equal(existsSync(join(cwd, 'examples')), false)
   assert.ok(invoke(['ui', 'capabilities'], 2).includes('未知命令'))
   assert.ok(invoke(['init'], 2).includes('未知命令'))
   const embedded = SdkSource.read('src/infrastructure/maker/maker.bundle')
@@ -1834,7 +1850,8 @@ test('generated workspace uses the local CLI and selected Maker services', async
   })
   assert.equal(reuse.image, data)
   assert.equal(SdkSource.read(image.absolutePath), 'source')
-  assert.ok(existsSync(join(cwd, '.maker/assets/generated-assets.json')))
+  assert.ok(existsSync(join(cwd, '_build/assets/generated-assets.json')))
+  assert.equal(existsSync(join(cwd, '.maker')), false)
   assert.equal(
     existsSync(join(target, 'built-assets', image.localPath.slice('assets/'.length))),
     false,

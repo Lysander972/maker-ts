@@ -154,7 +154,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-maker-takeover
 
-   验证云端删除受限时继续清理，本地权限错误和其他删除错误仍抛出。验证仅有部分钩子和 TypeScript 配置时可重跑并保留自定义内容。
+   验证项目初始化和素材落地后均无 .maker/。验证云端删除受限时继续清理，本地权限错误和其他删除错误仍抛出。验证仅有部分钩子和 TypeScript 配置时可重跑并保留自定义内容。
 
    使用原版绑定和托管内容的工作区验证本地与云端 init、绑定复用、用户内容保留、旧内容清除、依赖安装、诊断、重复执行和编译入口。
 
@@ -752,27 +752,6 @@ maker-ts 工具链需求基线
 
    云端合并后执行 games:prepare，核对各游戏的 .gitignore 与提交内容一致。使用 node:test 验证玩法规则、合并路径和落点。通过 Maker Runtime 核对横竖屏格子尺寸、屏幕边界和截图。验证 2048 动效，落块悬停、按下、移动、释放、取消和重开，核对 PASS_merge、PASS_snake、PASS_blocks、PASS_sudoku。以 maker-ts maker submit 上传四个 Maker 工程，核对源码、配置、脚本及远端构建结果。
 
-.. source:: 商店示例验收
-   :id: req-maker-store-sample-acceptance-1
-   :status: approved
-   :implements: feat-maker-toolchain-1
-
-   首个集成式 Maker 示例应实现一套商店购买流程，串联 TSX 布局、TypeScript 编写的行为和状态、运行时断言和截图。该示例应验证余额不足时的反馈、购买成功及余额更新、窄屏布局、带源码位置的 UI 或事件错误、TSX 编辑与内存往返后的标识一致性，以及干净检出环境中的可复现产物。
-
-.. implementation:: 商店运行样例
-   :id: impl-maker-store-sample
-   :status: active
-   :implements: dsn-maker-store-sample-1, dsn-author-flow
-
-   test/fixtures/store/ 提供 TSX 商店、TypeScript 交互与购买状态模块、价格和余额资源。验收从测试目录读取样例，由工作区 CLI 预览、验证及监听。单一集成测试从样例源码运行检查、构建、修改 TSX、重新构建和 Maker Runtime。
-
-.. verification:: 商店断言和四视口截图
-   :id: verification-maker-store-sample
-   :status: active
-   :implements: impl-maker-store-sample
-
-   默认 pnpm test 运行 test/author-flow.test.ts。两个新工程都只复制 TS、TSX 和数据资源，由构建生成入口与商店状态脚本并比较产物。测试用内置 Maker 库定位已安装的 Runtime，不依赖环境变量。Runtime 不可用时测试失败并报告缺失安装。验证余额不足及购买成功断言。分别对 390×844、320×568 两种视口和两种商店状态收集 PNG，核对 PNG 尺寸、运行报告、来源与产物哈希。
-
 .. implementation:: 生成工程运行工作流 CLI
    :id: impl-cli-runtime-workflows
    :status: active
@@ -787,12 +766,12 @@ maker-ts 工具链需求基线
 
    test/architecture.test.ts 验证安装检查先于依赖加载，以及首次绑定失败时保留原错误且不写入绑定。test/games.test.ts 在四个游戏目录内核对当前编译器生成的 Lua。
 
-   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，并核对 npm 发布工作流的触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
+   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，并核对 npm 发布工作流的触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。工作区集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
 
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
    :status: active
-   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample, impl-requirements-trace, impl-npm-publish
+   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-requirements-trace, impl-npm-publish
 
    验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。核对仓库工作流清单只包含 npm.yml，且只执行发布准备和发布作业。
 
@@ -933,7 +912,7 @@ maker-ts 工具链需求基线
 
    直接在当前项目目录运行已安装的原生引擎。图形测试使用后台桌面，复用本机安装。分别测量类型检查、编译、运行时启动和截图耗时。只有在测量确认重复解析是主要成本时，才复用编译器进程。dev 持续监听源码、配置和资源，在修复错误后自动重新构建。
 
-   每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及余额充足和不足的状态。在本地执行无头断言和固定帧截图。截图用于证明渲染状态，断言和引擎结果则应单独报告。
+   每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及两种文本状态。在本地执行无头断言和固定帧截图。截图用于证明渲染状态，断言和引擎结果则应单独报告。
 
 .. design:: 联机工程的 Maker Runtime 预览
    :id: dsn-cli-network-preview
@@ -941,19 +920,6 @@ maker-ts 工具链需求基线
    :implements: interpretation-cli-network-preview, req-cli-preview-1
 
    图形预览命令以显式 `--network` 向 Maker Runtime 提交联机模式，并从编译项目版本生成 ``dist/latest.json`` 供测试服务读取。Maker Runtime 据工程网络配置分配本次预览的测试服务；单机工程拒绝网络选项。预览仍使用原有截图帧、视口和运行证据目录。
-
-.. design:: 商店示例验收
-   :id: dsn-maker-store-sample-1
-   :status: approved
-   :implements: req-maker-store-sample-acceptance-1, interpretation-author-flow, interpretation-typescript-lua-translation
-
-   首个完整 Maker 任务是实现一套商店购买流程，使用 TSX 描述页面，用 TypeScript 实现商品、余额、购买规则和页面交互。验收证据包括：
-   - 余额不足时禁用购买并显示原因，通过断言和截图验证；
-   - 购买成功后更新余额，通过事件/余额断言和截图验证；
-   - 商品名称较长时仍能在窄屏上完整显示，通过固定视口和固定文本验证；
-   - 无效的控件属性和事件参数会产生包含文件与行号的诊断；
-   - 编辑 TSX 并重新生成后仍保留稳定的页面和节点数据，通过树结构和产物对比验证；
-   - 干净检出后重新构建能得到相同产物，通过产物哈希验证。
 
 .. design:: 对比评估
    :id: dsn-maker-workflow-evaluation-1
@@ -1096,7 +1062,7 @@ maker-ts 工具链需求基线
 
    工具仓库锁定 @taptap/maker-mcp 1.0.1 并按发行包摘要核对补丁输入。构建期去掉应用入口及全局监听，导出原有项目、工具、云连接和验证函数。库随工作区 CLI 交付，保留上游许可。复用上游 generateResourceMeta 的参数检查和写锁，用纯 TS 复现该版本的 UUID 编码、文件筛选、路径引用和同名配置关联。去掉上游解释器的检测、安装和资源生成脚本。3D 素材归档直接复用官方进程内解压函数。无头验收由内存文件系统与输出流承载，图形预览直接使用原生引擎的本地目录模式。项目目录为游戏根目录，maker.json 记录 appId。移除模板和案例的 .maker-mcp 忽略项，构建内置库时移除上游保存绑定时写入的通配忽略规则。按项目注入参数和工作目录，帮助只展示选定的能力。初始化统一使用 maker-ts init。工作台按请求在当前进程提供服务，遵循工具仓库的版本锁，按需安装或更新引擎，检查 TS 源码时无需独立 Lua 语言服务。命令表登记执行函数、参数、绑定、构建前置条件及工作台动作，复用上游本地选项和服务输入声明。公开命令由 TS 游戏工作区根目录解析项目上下文，在根目录执行服务调用。工作台回调按实际项目根目录调度，不改进程工作目录。引擎按 scripts/ 的相对路径启动。Web 和无头验收将 built-assets/ 挂载到内存文件系统的 assets/。原生预览在 _build/verification/ 下通过目录链接提供引擎固定的 scripts/ 和 assets/，只引用编译产物，状态与日志保留原始位置及 TS 回映。Web 预览复用已安装的 Web 引擎与官方资源服务，在引擎启动前将同一份产物加载到内存文件系统。远端调用保留上游认证、授权检查和资源落地，提交前先完成本地构建。运行错误以同次构建的源码映射 解析脚本位置，保留原始证据。
 
-   Maker 平台保留根目录 examples 和 schemas。配置 schema 由已安装的 maker-ts 提供，远端与本地使用同一份文件。统一工作区按 《工作区根目录与运行包边界》 组织。dev 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
+   上游 1.0.1 使用固定的项目目录名，未提供统一路径选项。构建内置库时在已有路径适配步骤将服务工作文件、索引、锁和日志定位到 _build/，同步路径引用与校验规则。配置 schema 由已安装的 maker-ts 提供，远端与本地使用同一份文件。统一工作区按 《工作区根目录与运行包边界》 组织。dev 监听 .project/ 和 config/assets.ts。config/assets.ts 保留资源优化选项。绑定时只补齐平台资料。
 
    构建读取配置并写入脚本、UI 和资源后，已绑定项目在编译产物区生成 .meta，保留有效 UUID，重建损坏或缺少 UUID 的产物元数据并修复同名关联。重复有效 UUID 涉及引用歧义，提交前报告对应路径并停止。未绑定项目在平台分配身份前可离线构建。提交复用最终构建结果并执行官方工程检查。复用上游鉴权、暂存、提交和网络重试。在游戏仓库直接使用官方快进、分叉合并、普通推送及云端工作区阻塞处理。合并冲突保留现场，由用户手动解决后继续。
 
@@ -1157,7 +1123,7 @@ maker-ts 工具链需求基线
 
    **阶段 B — SDK 同步与覆盖率。** 根据锁定的 Lua 声明生成事实和类型声明，对每个公共签名进行编译检查，并保留升级差异。验收标准：相同输入不产生变更；签名变更能定位受影响的调用；报告分别列出声明、编译和运行时覆盖率。
 
-   **阶段 C — 类型化 UI 与视觉反馈。** 使用 TSX 构建商店对话框，生成 `.ui.json`，检查事件/控制器契约，并与导入的现有页面进行比较。在常规/窄屏视口下验证余额充足/不足的情况。验收标准：属性/事件错误修复能定位到源码；购买成功断言通过；四张运行时截图均关联到源码。
+   **阶段 C — 类型化 UI 与视觉反馈。** 核对 TSX 生成的 .ui.json、事件回调、源码诊断和运行时截图。两种文本状态分别在两个视口验证。
 
    **阶段 D — Maker 工作区交付。** 使用 `init` 将经过验证的命令、声明、检查和钩子交付到示例项目。验收标准：干净检出后可以完成初始化、构建和验证，并能检测声明/产物偏移。
 
@@ -1536,7 +1502,7 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   maker-ts 统一通过工作区命令提供能力，不向项目的 .maker/ 写入支持文件、示例或产物。仅允许官方 maker-mcp 为完成所调用功能写入必需文件。已有项目保留用户文件。商店示例只用于工具验收，不随游戏工程和 npm 包交付。
+   maker-ts 统一通过工作区命令提供能力，游戏工作区根目录禁止存在 .maker/。初始化、更新、编译、验证及内置 Maker 服务均不得创建或恢复该目录。已有项目保留用户文件。删除随工作区复制的商店示例及其源目录。游戏工作区不接收工具自测文件。
 
 .. source:: 云端游戏项目的暂存检查
    :id: req-staged-check-workspace
@@ -1563,7 +1529,7 @@ Maker 声明与自包含初始化
    :status: active
    :implements: req-scaffold-complete-source, req-sdk-init-source-maker, req-cli-init-1, req-game-workspace-guide, req-staged-check-workspace, req-maker-project-files
 
-   初始化、接管和重新初始化共用交付清单。项目直接使用已安装的工具和标准配置，检查、构建、预览和提交钩子不依赖 .maker/ 识别项目。
+   初始化、接管和重新初始化共用交付清单。工具验收直接构造所需的控件和资源，不复制示例工程。项目直接使用已安装的工具和标准配置，检查、构建、预览和提交钩子不依赖 .maker/ 识别项目。内置服务与脚手架遵守同一目录约束。
 
    暂存检查避开平台的 ``.tmp``，让检查进程从快照根目录直接解析工作区的 TypeScript 和 ESLint 依赖，临时文件不进入 Git。
 
@@ -1588,7 +1554,7 @@ Maker 声明与自包含初始化
 
    在游戏指南的托管段开头明确禁止 NIH，要求优先复用现有项目、Maker SDK、CLI 和成熟依赖的公开接口。
 
-   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店验收数据只放在 test/fixtures/store/，脚手架清单和 npm 归档均排除该示例。
+   Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。ProjectScaffolder 在返回交付清单前拒绝指向游戏 .maker/ 和 examples/ 的路径。
 
    从固定模板交付 src/main.ts、需求示例、docs/requirements/ubproject.toml、项目技能和锁定依赖。模板的 devDependencies 使用当前 maker-ts 版本，由 npm 记录实际解析结果。模板在项目根目录提供 requirements:build 与 requirements:audit，示范从需求记录到行为验证的关联。需求图输出到 _build/，不纳入作者资产检查和 Git 提交。模板 ``.gitignore`` 写 ``/.cache/``，该目录不纳入 Git 提交。暂存区钩子通过 Node 运行工作区内的 ``node_modules/maker-ts/npm-cli.mjs``，对暂存树执行 check。签名从已安装的 maker-ts/src/sdk/api 查阅，原始说明与声明分块同属已安装的 maker-ts 包。Lua 运算符用类型描述操作数和结果，不生成运行时成员。源声明未限定的值保留为 unknown。
 
@@ -1953,7 +1919,7 @@ UI 双向转换
    :status: active
    :implements: impl-author-types
 
-   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对函数组件、补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。验证无扩展名模块导入、静态资源表引用、错误路径和导回。商店示例用运行时断言核对回调接收者和购买结果。LoadJSON 指针处理器的 Lua 形参以 event 开头，不得插入隐式 self。
+   test/tsx-events.test.ts 使用 TypeScript 语言服务和项目编译入口核对函数组件、补全、跨文件重命名、动态选页、参数类型、非法绑定、嵌套引用和 UI JSON 往返，检查 Lua 只加载静态页面。验证无扩展名模块导入、静态资源表引用、错误路径和导回。运行时断言核对按钮回调接收者和调用次数。LoadJSON 指针处理器的 Lua 形参以 event 开头，不得插入隐式 self。
 
 .. source:: 运行时指针回调按点号调用转译
    :id: req-runtime-pointer-handlers-source
@@ -2007,7 +1973,7 @@ UI 双向转换
 
    本地默认测试检查组件声明并用故意损坏的声明验证报错。本地运行时验收核对官方输入。
 
-   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。使用 ``MakerRuntimeWidget.Destroy`` 验证声明可供 UI 所有权管理器释放节点树。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在商店运行中断言实际回调接收者和调用次数。
+   在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。使用 ``MakerRuntimeWidget.Destroy`` 验证声明可供 UI 所有权管理器释放节点树。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在运行时断言实际回调接收者和调用次数。
 
 .. source:: 支持文件的位置、组织与维护
    :id: req-support-files-source
@@ -2158,12 +2124,12 @@ UI 双向转换
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。统一追踪 TypeScript 到 Lua 的单向编译、UI、Maker 初始化、预览、开发、验证和商店验收要求，默认测试须实际运行 Maker 并提供统一验收索引。
+   全流程的 TS 表达能力须用实际测试确认。验收从作者源码持续追踪到运行结果，保留失败路径与复现条件。统一追踪 TypeScript 到 Lua 的单向编译、UI、Maker 初始化、预览、开发、验证要求，默认测试须实际运行 Maker 并提供统一验收索引。
 
 .. interpretation:: 以交付给作者的入口执行验收
    :id: interpretation-author-flow
    :status: active
-   :implements: req-author-flow-source, req-maker-store-sample-acceptance-1, req-cli-dev-1, req-cli-preview-1, req-cli-verify-1, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
+   :implements: req-author-flow-source, req-cli-dev-1, req-cli-preview-1, req-cli-verify-1, req-author-types-source, req-static-tables-source, req-support-files-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1
 
    只提供 TS、TSX 和数据资源，不预置任何玩法脚本。在同一新工程中检查类型、构建、在内存中验证往返、再构建并运行原产物。验证器不得代写启动、加载页面或绑定业务。删除资源、改错参数和节点引用应能暴露错误。此前分散的需求和验收通过 Need 关系汇入同一默认验收矩阵。 验收按文件来源判断，目录名、同名 TS 或类型声明都不能证明 Lua 来自编译。
 

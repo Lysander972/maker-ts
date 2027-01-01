@@ -122,54 +122,93 @@ class AuthorFlow {
 
 /**
  * @need verification: verification-author-flow
- * @need verification: verification-maker-store-sample
  * @need verification: verification-cli-runtime-workflows
  */
 test('new author project keeps typed references across check, TSX edits, build and runtime', async (t) => {
   const { cwd, read, command } = AuthorFlow.create(t)
-  cpSync(resolve('test/fixtures/store/src'), join(cwd, 'src'), { recursive: true })
-  cpSync(resolve('test/fixtures/store/assets'), join(cwd, 'assets'), {
-    recursive: true,
-  })
-  const page = readFileSync(join(cwd, 'src/shop.tsx'), 'utf8')
-  const game = readFileSync(join(cwd, 'src/main.ts'), 'utf8')
+  const page = `import { assets } from 'maker/assets'
+import type { ButtonClickHandler } from 'maker/ui'
+interface Props { apply: ButtonClickHandler }
+export default function Settings({ apply }: Props): JSX.Element {
+  return (
+    <Panel width="100%" height="100%" flexDirection="column" backgroundColor={[26, 32, 52, 255]}>
+      <Label id="title" text="Settings" fontSize={24} />
+      <Button id="apply" width={160} height={48} onClick={apply} text={assets.data.mode$txt} />
+      <Label visible={false} text="data/mode.txt" />
+    </Panel>
+  )
+}
+`
+  const game = `import { assets } from 'maker/assets'
+import { cache, type File, LOG_INFO, log, Vector3 } from 'maker'
+import { type Button, type Page, UI } from 'maker/ui'
+import Settings from './settings'
+export class Game {
+  private constructor() {}
+  public static start(): void {
+    UI.Init({ theme: 'default-dark' })
+    const file: File = cache.GetFile(assets.data.mode$txt)
+    const mode: string = file.ReadString()
+    file.Close()
+    let clicks: number = 0
+    const page: Page = UI.LoadJSON(Settings, {
+      apply: (sender: Button): void => {
+        if (sender !== button) return
+        clicks++
+        sender.SetDisabled(true)
+        page.Find('title').SetText(mode)
+      },
+    })
+    UI.SetRoot(page.GetRoot())
+    const button: Button = page.Find('apply')
+    button.OnClick()
+    button.OnClick()
+    if (clicks === 1 && button.IsDisabled() && Vector3(3, 4, 0).Length() === 5 && page.Find('title').GetText() === mode)
+      log.Write(LOG_INFO, 'PASS_' + mode)
+  }
+}
+`
+  function writeInputs(directory: string) {
+    mkdirSync(join(directory, 'assets/data'), { recursive: true })
+    writeFileSync(join(directory, 'assets/data/mode.txt'), 'Light')
+    writeFileSync(join(directory, 'src/settings.tsx'), page)
+    writeFileSync(join(directory, 'src/main.ts'), game)
+  }
+  writeInputs(cwd)
   const main = join(cwd, 'src/main.ts')
-  const view = join(cwd, 'src/shop.tsx')
+  const view = join(cwd, 'src/settings.tsx')
   AuthorWorkspace.assertWorkspace(cwd)
   command(['typecheck'])
   command(['check'])
   command(['build'])
   const target = cwd
   AuthorWorkspace.assertCompiled(cwd)
-  assert.ok(read('scripts/store-state.lua').length > 0)
   const lua = read('scripts/main.lua')
-  assert.ok(lua.includes('store:purchase(price)'), lua)
-  assert.ok(lua.includes('store:getBalance()'), lua)
+  assert.ok(lua.includes('button:OnClick()'), lua)
   luaparse.parse(lua, { luaVersion: '5.3' })
-  const layout = () => JSON.parse(read('built-assets/ui/shop.ui.json'))
+  const layout = () => JSON.parse(read('built-assets/ui/settings.ui.json'))
   const first = layout()
-  assert.equal(first.children[3].onClick, '$purchase')
-  assert.equal(first.children[3].text, 'data/price.txt')
-  assert.equal(first.children[4].text, 'data/price.txt')
+  assert.equal(first.children[1].onClick, '$apply')
+  assert.equal(first.children[1].text, 'data/mode.txt')
+  assert.equal(first.children[2].text, 'data/mode.txt')
   command(['build'])
   assert.deepEqual(layout(), first)
-  assert.deepEqual(JSON.parse(read('_build/ui-references/shop.ui.json')), ['$.children[3].text'])
+  assert.deepEqual(JSON.parse(read('_build/ui-references/settings.ui.json')), [
+    '$.children[1].text',
+  ])
   assert.equal(read('scripts/main.lua'), lua)
   const edited = structuredClone(first)
-  edited.children[1].fontSize = 25
+  edited.children[0].fontSize = 25
   writeFileSync(view, page.replace('fontSize={24}', 'fontSize={25}'))
   command(['build'])
   assert.deepEqual(layout(), edited)
   writeFileSync(view, page)
   command(['build'])
-  const second = AuthorWorkspace.create(t, 'store-rebuild-')
+  const second = AuthorWorkspace.create(t, 'ui-rebuild-')
   const runSecond = (...args: string[]) =>
     execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
   AuthorWorkspace.scaffold(second)
-  for (const folder of ['src', 'assets'])
-    cpSync(resolve('test/fixtures/store', folder), join(second, folder), {
-      recursive: true,
-    })
+  writeInputs(second)
   AuthorWorkspace.assertWorkspace(second)
   runSecond(resolve('src/bootstrap/main.ts'), 'build')
   AuthorWorkspace.assertCompiled(second)
@@ -187,15 +226,15 @@ test('new author project keeps typed references across check, TSX edits, build a
   }
   assert.equal(digest(cwd), digest(second))
   const other = join(cwd, 'src/other.tsx')
-  writeFileSync(other, 'export default <Panel><Button id="buy" /></Panel>\n')
+  writeFileSync(other, 'export default <Panel><Button id="apply" /></Panel>\n')
   for (const [file, original, token, invalid, reason] of [
     [main, game, 'Vector3(3, 4, 0)', "Vector3('bad', 4, 0)", 'number'],
     [main, game, '(sender: Button)', '(sender: number)', 'MakerRuntimeButton'],
-    [view, page, 'onClick={purchase}', 'onChange={purchase}', 'onChange'],
-    [view, page, 'onClick={purchase}', 'onClick="purchase"', '事件须使用 JSX 引用表达式'],
-    [main, game, 'purchase: (sender: Button)', 'unknown: (sender: Button)', 'unknown'],
+    [view, page, 'onClick={apply}', 'onChange={apply}', 'onChange'],
+    [view, page, 'onClick={apply}', 'onClick="apply"', '事件须使用 JSX 引用表达式'],
+    [main, game, 'apply: (sender: Button)', 'unknown: (sender: Button)', 'unknown'],
     [view, page, 'width="100%"', 'misspelled="100%"', 'misspelled'],
-    [view, page, 'id="buy"', 'id="renamed"', '不存在节点 buy'],
+    [view, page, 'id="apply"', 'id="renamed"', '不存在节点 apply'],
   ] as const) {
     const changed = original.replace(token, invalid)
     assert.notEqual(changed, original)
@@ -237,26 +276,26 @@ test('new author project keeps typed references across check, TSX edits, build a
     await waitForBuild(() => messages.includes('misspelled'))
     writeFileSync(view, page.replace('fontSize={24}', 'fontSize={26}'))
     await waitForBuild(() => messages.split('已生成').length >= 3)
-    assert.equal(layout().children[1].fontSize, 26)
+    assert.equal(layout().children[0].fontSize, 26)
   } finally {
     const stopped = once(watcher, 'exit')
     watcher.kill()
     await stopped
   }
   writeFileSync(view, page)
-  const price = join(cwd, 'assets/data/price.txt')
-  rmSync(price)
+  const modeFile = join(cwd, 'assets/data/mode.txt')
+  rmSync(modeFile)
   const missing = command(['build'], 1)
-  assert.ok(missing.includes('shop.tsx:') && missing.includes('price$txt'), missing)
-  writeFileSync(join(cwd, 'assets/data/cost.txt'), '30')
-  writeFileSync(view, page.replace('assets.data.price$txt', 'assets.data.cost$txt'))
-  writeFileSync(main, game.replace('assets.data.price$txt', 'assets.data.cost$txt'))
+  assert.ok(missing.includes('settings.tsx:') && missing.includes('mode$txt'), missing)
+  writeFileSync(join(cwd, 'assets/data/cost.txt'), 'Light')
+  writeFileSync(view, page.replace('assets.data.mode$txt', 'assets.data.cost$txt'))
+  writeFileSync(main, game.replace('assets.data.mode$txt', 'assets.data.cost$txt'))
   command(['build'])
-  assert.equal(existsSync(join(target, 'built-assets/data/price.txt')), false)
-  assert.equal(layout().children[3].text, 'data/cost.txt')
-  assert.equal(layout().children[4].text, 'data/price.txt')
+  assert.equal(existsSync(join(target, 'built-assets/data/mode.txt')), false)
+  assert.equal(layout().children[1].text, 'data/cost.txt')
+  assert.equal(layout().children[2].text, 'data/mode.txt')
   rmSync(join(cwd, 'assets/data/cost.txt'))
-  writeFileSync(price, '30')
+  writeFileSync(modeFile, 'Light')
   writeFileSync(main, game)
   writeFileSync(view, page)
   command(['build'])
@@ -278,11 +317,9 @@ test('new author project keeps typed references across check, TSX edits, build a
     invalidNetworkPreview,
   )
   const hashes = new Set()
-  for (const [amount, marker] of [
-    ['20', 'STORE_ASSERT_INSUFFICIENT'],
-    ['100', 'STORE_ASSERT_PURCHASED'],
-  ] as const) {
-    writeFileSync(join(cwd, 'assets/data/balance.txt'), amount)
+  for (const mode of ['Light', 'Dark']) {
+    const marker = 'PASS_' + mode
+    writeFileSync(join(cwd, 'assets/data/mode.txt'), mode)
     const check = await verifyMemory(cwd, '', marker)
     assert.deepEqual(check.data.missingMarkers, [])
     for (const [width, height] of [
@@ -317,10 +354,9 @@ test('new author project keeps typed references across check, TSX edits, build a
   }
   assert.equal(hashes.size, 4)
   assert.equal(read('scripts/main.lua'), lua)
-  assert.deepEqual(
-    (await verifyMemory(cwd, '', 'STORE_ASSERT_INSUFFICIENT', 1)).data.missingMarkers,
-    ['STORE_ASSERT_INSUFFICIENT'],
-  )
+  assert.deepEqual((await verifyMemory(cwd, '', 'PASS_Light', 1)).data.missingMarkers, [
+    'PASS_Light',
+  ])
 })
 
 /**
@@ -558,20 +594,25 @@ test('同一工作区并发验收分离入口、日志与断言', async (t) => {
  */
 test('独立验收入口触摸按钮并在指定帧截图', async (t) => {
   const { cwd, command, read } = AuthorFlow.create(t)
-  cpSync(resolve('test/fixtures/store/src'), join(cwd, 'src'), { recursive: true })
-  cpSync(resolve('test/fixtures/store/assets'), join(cwd, 'assets'), {
-    recursive: true,
-  })
+  writeFileSync(
+    join(cwd, 'src/settings.tsx'),
+    `import type { ButtonClickHandler } from 'maker/ui'
+interface Props { open: ButtonClickHandler }
+export default function Settings({ open }: Props): JSX.Element {
+  return <Panel width="100%" height="100%"><Button id="open" width={160} height={48} text="Settings" onClick={open} /></Panel>
+}
+`,
+  )
   const project = read('.project/project.json')
   writeFileSync(
     join(cwd, 'test/settings-debug.ts'),
     `import { UI } from 'maker/ui'
 import { log, LOG_INFO } from 'maker'
-import Shop from '../src/shop'
+import Settings from '../src/settings'
 export class Game {
  public static start():void {
    UI.Init({theme:'default-dark',scale:1.25})
-   const page=UI.LoadJSON(Shop,{purchase:(sender,event)=>{
+   const page=UI.LoadJSON(Settings,{open:(sender,event)=>{
      if(event?.IsPrimaryAction()){
        sender.SetText('Settings open')
        log.Write(LOG_INFO,'PASS_touch')
@@ -579,7 +620,7 @@ export class Game {
    }})
    UI.SetRoot(page.GetRoot())
    UI.Layout()
-   const button=page.Find('buy')
+   const button=page.Find('open')
    const rect=button.GetAbsoluteLayoutForHitTest()
    const x=rect.x+rect.w/2
    const y=rect.y+rect.h/2

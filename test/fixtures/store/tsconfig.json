@@ -1,4 +1,0 @@
-{
-  "extends": "../../../templates/tsconfig.json",
-  "include": ["src/**/*.ts", "src/**/*.tsx", "maker-resources.d.ts", "../../../src/sdk/index.d.ts"]
-}

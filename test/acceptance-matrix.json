@@ -140,7 +140,6 @@
         "verification-build-artifact-agents",
         "verification-author-types",
         "verification-author-flow",
-        "verification-maker-store-sample",
         "verification-cli-runtime-workflows",
         "verification-maker-workspace-commands",
         "verification-case-run",
@@ -151,7 +150,7 @@
         "verification-lua-lsp",
         "ver-sdk-return-contract"
       ],
-      "behavior": "（本地 Maker Runtime）新工程、TSX 购买事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种余额 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新、SDK 返回值错误经 Maker Runtime 映射到 Lua 声明和 TS 调用位置"
+      "behavior": "（本地 Maker Runtime）新工程、TSX 按钮事件与 TS 回调、三入口诊断、导回编辑、重建、dev、verify 无头断言、preview 两种文本 × 两种视口截图，四个小游戏的生成代码、按钮交互和帧更新、SDK 返回值错误经 Maker Runtime 映射到 Lua 声明和 TS 调用位置"
     },
     {
       "file": "test/publication.test.ts",

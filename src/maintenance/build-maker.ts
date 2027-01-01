@@ -573,6 +573,14 @@ class MakerBuild {
     code = code
       .replace('isOwnGitRoot(target)&&hasGitHead(target)', 'isOwnGitRoot(target)')
       .replaceAll('"../assets"', '"../built-assets"')
+      // 上游将服务目录写死在路径拼接、资源引用与画布校验中，三处必须一致。
+      .replaceAll('".maker"', '"_build"')
+      .replaceAll('".maker/', '"_build/')
+      .replaceAll('.maker/canvases/', '_build/canvases/')
+      .replaceAll('.maker/svg-canvases', '_build/svg-canvases')
+      .replaceAll('[.]maker/canvases/', '_build/canvases/')
+      .replaceAll('[.]maker\\/canvases', '_build\\/canvases')
+      .replaceAll('\\.maker\\/canvases', '_build\\/canvases')
     const workspacePaths: [string, string][] = [
       [
         'args=[runtimeEntry,"-tapcode_dir="+source2]',

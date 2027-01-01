@@ -161,7 +161,7 @@ npm run preview -- --mode both --case buy --width 1280 --height 720 --screenshot
 
 下方命令表均省略 `npm run maker --`。例如 `runtime install` 的完整写法为 `npm run maker -- runtime install`。无参数、help、--help 和 -h 均可查询帮助。`npm run maker -- runtime --help` 列出分组，`npm run maker -- image generate --help` 列出字段类型、必填项和取值约束。未列出的操作不透传给上游。
 
-- **目录与绑定**　用 `npm run doctor` 查看当前游戏目录、项目 ID 和配置状态。maker-ts 自动校验绑定并指定 Maker 工程。参考图、源素材和 `--output` 路径以游戏根目录为准。生成素材在 `assets/`，反馈附件在 `logs/`，云端日志在 `.maker/logs/runtime/`。
+- **目录与绑定**　用 `npm run doctor` 查看当前游戏目录、项目 ID 和配置状态。maker-ts 自动校验绑定并指定 Maker 工程。参考图、源素材和 `--output` 路径以游戏根目录为准。生成素材在 `assets/`，反馈附件在 `logs/`，云端日志在 `_build/logs/runtime/`。
 - **自动构建**　`verify`、`preview`、`runtime start`、`runtime refresh`、`submit`、`qrcode` 先执行本地 TS 构建。失败时停止后续操作。需要绑定的命令先校验绑定。首次构建前即可生成、编辑素材。已绑定项目在构建收尾时自动补齐产物元数据，保留有效 UUID 并修复同名配置关联。
 - **输出与退出码**　命令按操作展示结果、任务 ID、下一步和文件路径。自动构建会先输出构建摘要。显式返回码优先，否则成功为 0、执行失败为 1。未知命令、无参命令多传参数及明确的用法错误通常为 2。工作区捕获的解析异常、绑定错误等为 1，错误写入标准错误。
 - **符号**　`<…>` 表示需替换的值，方括号表示可选，竖线表示择一，省略号表示可重复。

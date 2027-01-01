@@ -16,7 +16,6 @@ import {
 } from '../src/maintenance/package-npm.ts'
 import { Publication } from '../src/maintenance/publication.ts'
 const { assets, publicReadme } = Publication
-import { Store } from './fixtures/store/src/store-state.ts'
 
 /**
  * @need verification: verification-public-site
@@ -96,30 +95,6 @@ test('guides distinguish validation output from graphical preview logs', () => {
     ['npm run verify -- --json', 'localBytes'],
   ])
     assert.ok(paragraphs.some((paragraph) => terms.every((term) => paragraph.includes(term))))
-})
-
-/**
- * @need verification: verification-public-site
- */
-test('store example reports the result and remaining balance after each purchase', () => {
-  const transactions = [20, 30, 100].map((initial) => {
-    const store = new Store(initial)
-    return [30, 30].map((price) => [store.purchase(price), store.getBalance()])
-  })
-  assert.deepEqual(transactions, [
-    [
-      [false, 20],
-      [false, 20],
-    ],
-    [
-      [true, 0],
-      [false, 0],
-    ],
-    [
-      [true, 70],
-      [true, 40],
-    ],
-  ])
 })
 
 /**
@@ -628,12 +603,12 @@ test('before, failed click and fixed click have distinct Runtime captures', () =
  */
 test('the language service locates the misspelled TSX reference and suggests purchase', () => {
   const config = ts.getParsedCommandLineOfConfigFile(
-    resolve('test/fixtures/store/tsconfig.json'),
+    resolve('test/fixtures/author-comparison/tsconfig.json'),
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (d) => assert.fail(String(d.messageText)) },
   )!
-  const view = resolve('test/fixtures/store/src/shop.tsx')
-  const example = readFileSync('test/fixtures/author-comparison/shop.tsx', 'utf8')
+  const view = resolve('test/fixtures/author-comparison/shop.tsx')
+  const example = readFileSync(view, 'utf8')
   const service = ts.createLanguageService({
     ...ts.sys,
     useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
@@ -641,7 +616,7 @@ test('the language service locates the misspelled TSX reference and suggests pur
     getScriptFileNames: () => config.fileNames,
     getScriptVersion: () => '1',
     getDefaultLibFileName: ts.getDefaultLibFilePath,
-    getCurrentDirectory: () => resolve('test/fixtures/store'),
+    getCurrentDirectory: () => resolve('test/fixtures/author-comparison'),
     getScriptSnapshot(path) {
       const source =
         resolve(path) === view

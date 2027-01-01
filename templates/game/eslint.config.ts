@@ -17,7 +17,7 @@ const options = {
 } as const
 
 export default [
-  { ignores: ['.maker/**', '.githooks/**', 'scripts/**', 'built-assets/**'] },
+  { ignores: ['.githooks/**', 'scripts/**', 'built-assets/**'] },
   ...staticOop({ ...options, files: ['src/**/*.ts'] }),
   ...staticOop({
     ...options,

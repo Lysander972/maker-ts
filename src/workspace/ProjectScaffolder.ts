@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import { GameConfiguration } from './GameConfiguration.ts'
 import { resolve } from 'node:path'
 import { promises, existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
@@ -370,6 +371,9 @@ export class ProjectScaffolder {
       '.githooks/pre-commit',
     ],
   }
+  /**
+   * @need implementation: impl-scaffold-complete
+   */
   public create(): ReadonlyMap<string, string> {
     const files: Map<string, string> = new Map([
       ['package.json', MakerPackage.gameManifest()],
@@ -384,6 +388,13 @@ export class ProjectScaffolder {
     for (const directory of ['config', '.githooks', 'test'])
       files.set(directory + '/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n')
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
+    // 工具内部文件和示例禁止下发到游戏工作区。
+    for (const path of files.keys()) {
+      assert(
+        !path.startsWith('.maker/') && !path.startsWith('examples/'),
+        '工作区交付清单包含工具专用路径 ' + path,
+      )
+    }
     return files
   }
   private read(path: string): string {
