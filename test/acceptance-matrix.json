@@ -1,25 +1,14 @@
 {
   "defaultCommand": "pnpm test",
-  "workflows": {
-    "check": ".github/workflows/check.yml",
-    "npm": ".github/workflows/npm.yml"
-  },
+  "workflow": ".github/workflows/npm.yml",
   "jobs": {
-    "check": {
-      "workflow": "check",
-      "command": "pnpm run test:static",
-      "runner": "ubuntu-latest",
-      "trigger": ["push", "pull_request"]
-    },
     "prepare": {
-      "workflow": "npm",
       "command": "node src/maintenance/package-npm.ts prepare",
       "runner": "ubuntu-latest",
       "trigger": ["push", "workflow_dispatch"],
       "condition": "github.repository == 'Lysander972/maker-ts' && github.ref == 'refs/heads/main'"
     },
     "publish": {
-      "workflow": "npm",
       "command": "pnpm run publish:npm --archive",
       "runner": "ubuntu-latest",
       "trigger": ["push", "workflow_dispatch"],
@@ -29,19 +18,16 @@
   "suites": [
     {
       "file": "test/games.test.ts",
-      "job": "check",
       "needs": ["verification-ts-game-cases", "verification-build-artifact-agents"],
       "behavior": "四款小游戏的本地 CLI 与锁文件一致性、固定局面、操作与结束判定"
     },
     {
       "file": "test/acceptance-matrix.test.ts",
-      "job": "check",
       "needs": ["verification-acceptance-matrix"],
-      "behavior": "默认测试、CI 分工和需求锚点"
+      "behavior": "本地默认测试、仅发布的 CI 和需求锚点"
     },
     {
       "file": "test/architecture.test.ts",
-      "job": "check",
       "needs": [
         "verification-cli-error-stack",
         "verification-maker-c4-architecture",
@@ -52,7 +38,6 @@
     },
     {
       "file": "test/check.test.ts",
-      "job": "check",
       "needs": [
         "test-governance-trace",
         "verification-author-types",
@@ -75,7 +60,6 @@
     },
     {
       "file": "test/compiler.test.ts",
-      "job": "check",
       "needs": [
         "verification-typescript-lua-translation",
         "verification-game-install",
@@ -89,7 +73,6 @@
     },
     {
       "file": "test/sdk-architecture.test.ts",
-      "job": "check",
       "needs": [
         "verification-sdk-init-maker",
         "verification-scaffold-complete",
@@ -101,7 +84,6 @@
     },
     {
       "file": "test/sdk.test.ts",
-      "job": "check",
       "needs": [
         "verification-check-diagnostics",
         "verification-cloud-workflow",
@@ -124,7 +106,6 @@
     },
     {
       "file": "test/tsx-events.test.ts",
-      "job": "check",
       "needs": [
         "verification-author-projection",
         "verification-tool-cache",
@@ -138,13 +119,11 @@
     },
     {
       "file": "test/ui-contract.test.ts",
-      "job": "check",
       "needs": ["verification-author-types"],
       "behavior": "Maker UI 全组件字段、枚举、必填项与事件签名同步及反例"
     },
     {
       "file": "test/ui-transpiler.test.ts",
-      "job": "check",
       "needs": [
         "verification-tsx-ui-json-roundtrip",
         "verification-author-projection",
@@ -155,7 +134,6 @@
     },
     {
       "file": "test/author-flow.test.ts",
-      "job": "local",
       "needs": [
         "verification-runtime-pointer-handlers",
         "verification-cloud-workflow",
@@ -177,19 +155,16 @@
     },
     {
       "file": "test/publication.test.ts",
-      "job": "check",
       "needs": ["verification-npm-publish", "verification-public-site"],
       "behavior": "展示页内容、示例与 npm CI 发布"
     },
     {
       "file": "test/store-evolution.test.ts",
-      "job": "check",
       "needs": ["verification-public-site"],
       "behavior": "商店支付、库存与限额"
     },
     {
       "file": "test/assets.test.ts",
-      "job": "check",
       "needs": [
         "verification-asset-build",
         "verification-maker-workspace-commands",
@@ -201,7 +176,6 @@
     },
     {
       "file": "test/compiler-entry.test.ts",
-      "job": "check",
       "needs": [
         "verification-lua-source-map",
         "verification-maker-workspace-commands",

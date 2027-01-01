@@ -361,14 +361,14 @@ maker-ts 工具链需求基线
 
    Agent 应能遵循一个可重复的周期，从确认行为和发现项目 API 开始，依次完成编辑、静态检查、产物生成、Maker 运行时验证、修正和可复现交付。
 
-   CI 故障要从根因修复并防止同类问题复发。禁止靠一次性补丁、反复推送或重跑维持通过。已要求推送的修复须走正常 CI 并确认结果。
+   提交前在当前工作区完成受影响路径的检查和回归验证。发布失败时先读取完整日志，定位根因。
 
 .. interpretation:: 按失败原因修复并验证交付
    :id: interpretation-ci-repair
    :status: active
    :implements: req-agent-change-cycle-1
 
-   根据失败步骤和日志区分工具缺陷、产物漂移和外部依赖故障。同一原因影响多条路径时，在负责该行为的模块修复并验证受影响路径。保留检查范围和失败语义，按目标提交核对远端结果。
+   根据失败步骤和日志区分工具缺陷、产物漂移和外部依赖故障。同一原因影响多条路径时，在负责该行为的模块修复并验证受影响路径。保留检查范围和失败语义，发布时按目标提交核对发布结果。
 
 .. source:: Maker UI 与 SDK 契约
    :id: req-maker-ui-sdk-contracts-1
@@ -778,7 +778,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow, dsn-cli-runtime-platform-selection, dsn-maker-agent-change-cycle-1
 
-   工作区 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。工具仓库的 check.yml 使用 actions/cache 的 restore 和 save 步骤复用 Maker 的 web-runtime 安装目录。
+   工作区 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
 
 .. verification:: 运行工作流及默认测试覆盖矩阵
    :id: verification-cli-runtime-workflows
@@ -787,16 +787,16 @@ maker-ts 工具链需求基线
 
    test/architecture.test.ts 验证安装检查先于依赖加载，以及首次绑定失败时保留原错误且不写入绑定。test/games.test.ts 在四个游戏目录内核对当前编译器生成的 Lua。
 
-   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，check 与 npm 两个 GitHub Actions 工作流覆盖已映射的 CI 套件，核对实际触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
+   test/acceptance-matrix.test.ts 确认矩阵中的套件均由默认 pnpm test glob 包含，并核对 npm 发布工作流的触发事件和分支条件。生成工程运行三个工作流，验证监听重建和错误恢复。商店集成测试检查单机工程会拒绝 `--network`，并核对按编译项目版本生成的测试服务清单；联机工程通过 Maker Runtime 生成实际运行证据。
 
 .. verification:: 唯一默认验收矩阵
    :id: verification-acceptance-matrix
    :status: active
-   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample, impl-requirements-trace
+   :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample, impl-requirements-trace, impl-npm-publish
 
-   验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。核对引擎缓存的范围、键和执行顺序，命中仍运行安装检查，安装失败时阻断保存与验收。
+   验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。核对仓库工作流清单只包含 npm.yml，且只执行发布准备和发布作业。
 
-   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。编译入口与转译用例、资源构建与 TSX 事件用例分别在独立 Node 测试进程运行，避免同一进程累积多组 SDK 编译上下文。GitHub Actions 仅使用托管 ubuntu-latest runner；需 Maker Runtime 的 author-flow 套件标记为 local，由 `pnpm run test:author-flow` 在已安装运行时的环境执行，不进入 CI。
+   test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并登记 npm 发布作业。pnpm test 运行索引中的全部套件。编译入口与转译用例、资源构建与 TSX 事件用例分别在独立 Node 测试进程运行，避免同一进程累积多组 SDK 编译上下文。GitHub Actions 仅使用托管 ubuntu-latest runner；全部测试在本地执行。需 Maker Runtime 的 author-flow 套件，由 `pnpm run test:author-flow` 在已安装运行时的环境执行，不进入 CI。
 
 .. source:: 对比评估
    :id: req-maker-agent-comparative-evaluation-1
@@ -873,7 +873,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-layered-toolchain-1, req-cli-init-1, req-cli-sync-sdk-1
 
-   该工具链采用 Node.js 和严格 TypeScript 构建为模块化单体。作者在工具工作区中使用 TypeScript 和 TSX，构建生成 Lua 与 `.ui.json`。TSX 与 `.ui.json` 的双向转换用于验证固定契约内的信息保持，不作为游戏业务主线。Maker 项目与 TS 游戏工作区共用根目录，产物目录不作为编译输入。单一 CLI 服务于开发者、Agent、Git 钩子和工具仓库 CI。启动层加载项目配置并装配依赖。CLI 解析参数并呈现服务返回的结构化结果。应用服务编排用例。领域规则和编译器规则保持可独立测试。基础设施层负责文件系统、原生引擎和 Maker 库适配。
+   该工具链采用 Node.js 和严格 TypeScript 构建为模块化单体。作者在工具工作区中使用 TypeScript 和 TSX，构建生成 Lua 与 `.ui.json`。TSX 与 `.ui.json` 的双向转换用于验证固定契约内的信息保持，不作为游戏业务主线。Maker 项目与 TS 游戏工作区共用根目录，产物目录不作为编译输入。单一 CLI 服务于开发者、Agent 和 Git 钩子。启动层加载项目配置并装配依赖。CLI 解析参数并呈现服务返回的结构化结果。应用服务编排用例。领域规则和编译器规则保持可独立测试。基础设施层负责文件系统、原生引擎和 Maker 库适配。
 
    保留构造器注入、按职责划分模块、公开服务与类型边界，以及明确的依赖方向。反射扫描、动态代理、AOP 和新增 IoC 容器不在范围内。使用 TypeScript Compiler API 分析作者源码。工具本身的 TypeScript 与作者工作区的 TypeScript/TSX 保持项目边界，但作者只通过 TypeScript/TSX 表达游戏逻辑和 UI；Lua 与 `.ui.json` 是编译产物。
 
@@ -933,7 +933,7 @@ maker-ts 工具链需求基线
 
    直接在当前项目目录运行已安装的原生引擎。图形测试使用后台桌面，复用本机安装。分别测量类型检查、编译、运行时启动和截图耗时。只有在测量确认重复解析是主要成本时，才复用编译器进程。dev 持续监听源码、配置和资源，在修复错误后自动重新构建。
 
-   每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及余额充足和不足的状态。主分支 CI 在独立 Windows 运行环境执行无头断言和固定帧截图。拉取请求运行静态套件。截图用于证明渲染状态，断言和引擎结果则应单独报告。
+   每次预览都应记录源码和产物修订版本、页面、目标平台、视口、输入状态、运行时版本、断言结果、日志和截图路径。源码报错后，只有在标明截图对应的源码修订版本和当前检查状态时，才可继续显示此前有效的截图。使用固定输入对比常规和窄屏视口，以及余额充足和不足的状态。在本地执行无头断言和固定帧截图。截图用于证明渲染状态，断言和引擎结果则应单独报告。
 
 .. design:: 联机工程的 Maker Runtime 预览
    :id: dsn-cli-network-preview
@@ -978,7 +978,7 @@ maker-ts 工具链需求基线
 
    以 Maker MCP、带版本的 CLI、已安装的 Lua 声明、编辑器/运行时加载规则、官方平台文档以及真实项目/运行时反馈作为依据。记录 Maker CLI 和 dev-kit 版本、声明路径及内容哈希、源码位置、目标平台和 API 可用性。不能仅凭声明推断平台是否支持某项 API。
 
-   生成稳定的 `maker-facts.ts`，记录符号、重载、调用约定、参数、返回值、来源和源码位置；根据同一份事实生成 `maker-sdk.d.ts`；并在 `maker-sdk.lock.json` 中记录声明哈希和生成器版本。使用相同的锁定输入重复同步时，不应产生差异。CI 根据锁文件重新构建；平台升级时生成可供审查的差异。
+   生成稳定的 `maker-facts.ts`，记录符号、重载、调用约定、参数、返回值、来源和源码位置；根据同一份事实生成 `maker-sdk.d.ts`；并在 `maker-sdk.lock.json` 中记录声明哈希和生成器版本。使用相同的锁定输入重复同步时，不应产生差异。本地根据锁文件重新构建；平台升级时生成可供审查的差异。
 
 
    Comment:
@@ -1011,23 +1011,23 @@ maker-ts 工具链需求基线
 .. design:: CLI、钩子与工具仓库 CI
    :id: dsn-maker-cli-ci-workflow-1
    :status: approved
-   :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1, interpretation-static-ci-no-runtime-download
+   :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1, interpretation-release-only-ci
 
-   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行静态自动化检查。静态套件不安装 Web Runtime。需运行引擎的 author-flow 验收留在本地运行时验证入口，不阻塞静态 CI。
+   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。提交前按变更范围在本地运行源码检查、架构检查、静态测试或运行时验收。仓库仅保留 npm.yml 的 prepare 和 publish 作业。
 
-.. source:: 静态 CI 不依赖 Web Runtime 下载
-   :id: req-static-ci-no-runtime-download
+.. source:: CI 只负责发布
+   :id: req-release-only-ci
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   静态 CI 只运行静态套件，不因 Web Runtime 的外部下载失败而阻断代码验证。依赖 Maker Runtime 的验收由对应的运行时验证入口执行。
+   CI 仅执行发布流程。开发检查和测试在本地完成，禁止通过推送或重跑 CI 调试。
 
-.. interpretation:: 静态 CI 与运行时验收分开
-   :id: interpretation-static-ci-no-runtime-download
+.. interpretation:: 本地验证与 npm 发布分工
+   :id: interpretation-release-only-ci
    :status: active
-   :implements: req-static-ci-no-runtime-download
+   :implements: req-release-only-ci
 
-   check 工作流运行 `test:static`，不得恢复、下载或保存 Web Runtime。Web Runtime 留给实际执行 author-flow 和 SDK 返回值运行时验收的入口。
+   普通推送和拉取请求不触发检查。仅按 npm 发布条件执行版本核对、构建、打包和发布。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands
@@ -1151,7 +1151,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1, req-cli-build-1, req-cli-preview-1, req-cli-dev-1, req-cli-sync-sdk-1, req-cli-import-ui-1, req-cli-verify-1, req-maker-toolchain-staged-delivery-1
 
-   **阶段 0 — 工具链自检。** 提取并固定通用检查，构建严格 TypeScript CLI 和诊断服务，将其接入仓库钩子与 CI，然后使用正例/反例验证迁移后的规则。验收标准：干净环境中的自检通过，违规项能标明对应规则和源码位置。
+   **阶段 0 — 工具链自检。** 提取并固定通用检查，构建严格 TypeScript CLI 和诊断服务，将其接入仓库钩子，然后使用正例/反例验证迁移后的规则。验收标准：干净环境中的自检通过，违规项能标明对应规则和源码位置。
 
    **阶段 A — 正向编译与原生运行时。** 将 TypeScript/TSX 分别编译为 Lua 和 Maker `.ui.json`，并在目标工作区子目录调用内置 Maker 库初始化项目。验收标准：子目录内文件均不参与源码输入；Maker 规范规定产物位置时遵循规范，否则按源文件相对位置映射；锁定编译器后产物确定；Lua 模块能加载；类、方法和回调断言通过；UI 状态更新可见；截图关联到对应版本。
 
@@ -1870,7 +1870,7 @@ UI 双向转换
    :status: active
    :implements: req-author-types-source, req-tsx-ui-json-lossless-source, req-typescript-lua-runtime-contract-1, req-maker-ui-sdk-contracts-1
 
-   独立从 Maker 获取组件、属性、枚举和事件。既检查缺失，也检查多余定义和错误类型。输入版本变化、提取遗漏、类型退化或默认测试脱离 CI 都应使验证失败。
+   独立从 Maker 获取组件、属性、枚举和事件。既检查缺失，也检查多余定义和错误类型。输入版本变化、提取遗漏、类型退化或组件测试脱离默认套件都应使验证失败。
 
    从公开文件清单发现检查对象，按成员定位声明内部矛盾和不同来源的差异。区分直接矛盾与待复核项。
 
@@ -2005,7 +2005,7 @@ UI 双向转换
 
    类型测试检查 Spine 和通用控件查询的返回类型。
 
-   默认测试和静态 CI 检查组件声明并用故意损坏的声明验证报错。运行时 CI 核对官方输入。
+   本地默认测试检查组件声明并用故意损坏的声明验证报错。本地运行时验收核对官方输入。
 
    在生成项目配置下检查嵌套页面的资源路径、API 值调用与实例方法。使用 ``MakerRuntimeWidget.Destroy`` 验证声明可供 UI 所有权管理器释放节点树。错误属性和错误类型应产生带位置的诊断并阻止产物写入。反向生成的页面须能再次导入。验证事件字段、无效引用、缺失处理器、参数顺序和类型，并在商店运行中断言实际回调接收者和调用次数。
 

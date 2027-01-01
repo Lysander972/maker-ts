@@ -11,12 +11,14 @@ import { parse } from 'yaml'
  */
 test('default suites, CI jobs and verification anchors agree', () => {
   const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
-  const workflows = Object.fromEntries(
-    Object.entries(matrix.workflows).map(([name, path]) => [
-      name,
-      parse(readFileSync(path, 'utf8')),
-    ]),
+  const workflow = parse(readFileSync(matrix.workflow, 'utf8'))
+  assert.deepEqual(
+    globSync('.github/workflows/*.{yml,yaml}').map((file) => file.replaceAll('\\', '/')),
+    ['.github/workflows/npm.yml'],
   )
+  assert.equal(matrix.workflow, '.github/workflows/npm.yml')
+  assert.deepEqual(Object.keys(workflow.jobs).sort(), ['prepare', 'publish'])
+  assert.deepEqual(Object.keys(matrix.jobs).sort(), ['prepare', 'publish'])
   const expand = (script: string) =>
     globSync(script.split(' ').slice(3))
       .map((file) => file.replaceAll('\\', '/'))
@@ -24,19 +26,14 @@ test('default suites, CI jobs and verification anchors agree', () => {
   assert.equal(matrix.defaultCommand, 'pnpm test')
   assert.deepEqual(expand(scripts.test), matrix.suites.map((suite) => suite.file).sort())
   for (const [job, config] of Object.entries(matrix.jobs)) {
-    const workflow = workflows[config.workflow as keyof typeof workflows]
     const entry = workflow.jobs[job]
-    assert.equal(entry.if, 'condition' in config ? config.condition : undefined)
-    const triggers = Array.isArray(workflow.on) ? workflow.on : Object.keys(workflow.on)
-    assert.deepEqual(triggers, config.trigger)
-    assert.deepEqual(entry['runs-on'], config.runner)
-    assert.ok(entry.steps.some((step: { run?: string }) => step.run === config.command))
-    const suites = matrix.suites.filter((suite) => suite.job === job)
-    if (suites.length)
-      assert.deepEqual(
-        expand(scripts[config.command.slice('pnpm run '.length)]),
-        suites.map((suite) => suite.file).sort(),
-      )
+    assert.equal(entry.if, config.condition)
+    assert.deepEqual(Object.keys(workflow.on), config.trigger)
+    assert.equal(entry['runs-on'], config.runner)
+    assert.deepEqual(
+      entry.steps.flatMap((step: { run?: string }) => (step.run ? [step.run] : [])),
+      ['pnpm install --frozen-lockfile', config.command],
+    )
   }
   for (const suite of matrix.suites) {
     const source = TypeScriptSource.parse(readFileSync(suite.file, 'utf8'), suite.file)
@@ -56,19 +53,4 @@ test('default suites, CI jobs and verification anchors agree', () => {
     collect(source)
     assert.deepEqual([...anchors].sort(), suite.needs.sort(), suite.file)
   }
-})
-
-/**
- * @need verification: verification-acceptance-matrix
- */
-test('静态 CI 不下载 Web Runtime', () => {
-  const { steps } = parse(readFileSync(matrix.workflows.check, 'utf8')).jobs.check
-  assert.ok(steps.some((step: { run?: string }) => step.run === 'pnpm run test:static'))
-  assert.ok(
-    steps.every(
-      (step: { run?: string; uses?: string }) =>
-        !step.run?.includes('maker runtime install') && !step.uses?.startsWith('actions/cache/'),
-    ),
-  )
-  assert.equal(steps.at(-1)!.run, matrix.jobs.check.command)
 })

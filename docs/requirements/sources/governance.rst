@@ -707,7 +707,7 @@ Maker 检查器命名与代码归属
 .. implementation:: 本地打包与 CI 发布 npm 包
    :id: impl-npm-publish
    :status: active
-   :implements: design-npm-publish
+   :implements: design-npm-publish, dsn-maker-cli-ci-workflow-1
 
    `.github/workflows/npm.yml` 在官方仓库 `main` 更新包清单、发布工作流或手动派发时准备归档，发布作业下载同一次运行的归档并运行 `pnpm run publish:npm --archive`。发布作业授予 `id-token: write`，执行 npm publish。src/maintenance/package-npm.ts 保留命令入口和工作区安装使用的命名导出。src/maintenance/npm-environment.ts 负责 Node ESM 路径和构建期加载，src/maintenance/npm-package.ts 执行归档、身份校验与发布。打包时用 `src/maintenance/publication.ts` 的 publicReadme 生成 README.md。build:aot 选择目标，build:npm 准备本地压缩包，publish:npm 使用项目锁定的 npm CLI，--archive 复用本版本已检查的压缩包。publishOnce 收到回执后只轮询版本，超时明确报告。README、CLI 手册和模板指南给出工作区安装和调用命令。新工程使用当前 maker-ts 版本，npm 在目标工程生成锁文件。发布前用本地归档验证安装和完整性摘要。npm 归档和三平台独立程序携带库内 Maker SDK 平台声明、UI 声明和生成所用的事实数据。ProjectCommand 装配检查器，TypeScriptProject 对比 SDK 快照。
 
