@@ -53,10 +53,8 @@
         "verification-author-types",
         "verification-tsx-duplicate-exclusion",
         "verification-game-jscpd",
-        "verification-npm-publish",
         "verification-maker-naming",
         "verification-check-diagnostics",
-        "verification-check-exception-details",
         "verification-regex-scripts",
         "verification-fallback",
         "verification-field-presence",
@@ -64,7 +62,9 @@
         "verification-asset-build",
         "verification-text-overflow-lint",
         "verification-check-stages",
-        "verification-tool-cache"
+        "verification-tool-cache",
+        "ver-sdk-option-boundary",
+        "verification-cli-error-stack"
       ],
       "behavior": "工程诊断与检查规则"
     },
@@ -81,9 +81,24 @@
         "verification-author-types",
         "verification-build-artifact-agents",
         "verification-game-install",
-        "verification-standard-tstl"
+        "verification-standard-tstl",
+        "ver-sdk-return-contract",
+        "ver-lua-runtime-stack",
+        "verification-cli-error-stack"
       ],
       "behavior": "Lua 5.4 编译目标、源码映射、统一工作区、JSON Schema、启动点与资源白名单、数组展开、接收者、TSX 事件引用与页面处理器参数"
+    },
+    {
+      "file": "test/sdk-architecture.test.ts",
+      "job": "check",
+      "needs": [
+        "verification-sdk-init-maker",
+        "verification-scaffold-complete",
+        "ver-sdk-option-boundary",
+        "ver-sdk-return-contract",
+        "ver-lua-runtime-stack"
+      ],
+      "behavior": "SDK 原始声明及公开封装覆盖、返回值约束、回调与运行时错误定位"
     },
     {
       "file": "test/sdk.test.ts",
@@ -93,7 +108,6 @@
         "verification-cloud-workflow",
         "verification-game-install",
         "verification-game-jscpd",
-        "verification-sdk-init-maker",
         "verification-build-artifact-agents",
         "verification-tsx-duplicate-exclusion",
         "verification-scaffold-complete",
@@ -104,7 +118,8 @@
         "verification-maker-naming",
         "verification-maker-command-selection",
         "verification-maker-workspace-commands",
-        "verification-author-types"
+        "verification-author-types",
+        "ver-maker-takeover"
       ],
       "behavior": "声明生成、初始化、本地提交钩子、Maker 双向参数与回执翻译、指定素材路径、构建元数据和官方同步与冲突处理"
     },
