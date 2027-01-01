@@ -13,7 +13,6 @@
     "game/.maker/**/*.ts",
     "game/.maker/**/*.tsx",
     "game/test/**/*.ts",
-    "game/eslint.config.ts",
     "../src/sdk/index.d.ts"
   ]
 }

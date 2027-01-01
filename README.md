@@ -12,7 +12,7 @@ maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物�
 
 ## 需求追踪与架构检查
 
-用 `npm run requirements:build` 查看需求、实现与测试的关联。模板在 `docs/architecture/model.c4` 提供 LikeC4 架构图。将新文件加入 Git 后，用 `npm run architecture` 核对源码依赖是否符合设计。需求默认放在 `docs/requirements/`。如需调整，在仓库根目录的 `requirements-trace.toml` 中设置 `requirements` 或 `architecture`，路径相对仓库根目录。
+用 `npm run requirements:build` 查看需求、实现与测试的关联。模板在 `docs/architecture/model.c4` 提供 LikeC4 架构图。将新文件加入 Git 后，用 `npm run check:architecture` 核对源码依赖是否符合设计。需求默认放在 `docs/requirements/`。如需调整，在仓库根目录的 `requirements-trace.toml` 中设置 `requirements` 或 `architecture`，路径相对仓库根目录。
 
 模板默认关闭审计和 BDD。可按需在 `docs/requirements/ubproject.toml` 的 `[workflow]` 中设置 `audit = "required"` 或 `bdd = true`，用 `npx --yes=false requirements-trace verify --strict` 连同存量问题一起检查。审计、补证和维护行为用例都会增加治理成本，全部开启可能拖慢迭代。
 
@@ -20,13 +20,13 @@ maker-ts 用 TypeScriptToLua（TSTL）把 TypeScript 转译为 Lua，为产物�
 
 需要 Node.js 24.11.1 或更高版本、npm 和 Git。支持 Windows x64、Linux x64 和 macOS arm64。
 
-已有原版 Maker 工程，在根目录运行一次 `npx --yes maker-ts@latest init`。本地复用已有绑定，云端沿用宿主项目，自动清理旧指南并安装开发依赖。已安装的 TS 游戏工作区用 `npm run init` 补齐文件，用 `npm run doctor` 查看接管状态。原有 Lua 玩法保留在 `scripts/`，迁入时将玩法改写到 `src/`。
+已有原版 Maker 工程，在根目录运行一次 `npx --yes maker-ts@latest init`。本地复用已有绑定，云端沿用宿主项目，自动清理旧指南并安装开发依赖。已安装的 TS 游戏工作区用 `npm run init` 补齐文件，用 `npm run maker -- doctor` 查看接管状态。原有 Lua 玩法保留在 `scripts/`，迁入时将玩法改写到 `src/`。
 
 新建游戏时，在空目录运行以下命令。init 会安装开发依赖并生成 package-lock.json。
 
 ```sh
 npx --yes maker-ts@latest init
-npm run help
+npm run
 npm run check
 npm test
 npm run build
@@ -49,6 +49,6 @@ maker-ts 调整了官方命令 `taptap-maker` 的启动、调度和预览方式�
 出于合规要求，maker-ts 并非完全自包含，运行游戏仍需官方 UrhoX 运行时。缺少引擎时，maker-ts 会自动安装并继续运行，结束后提示本次安装。离线使用前可提前安装。
 
 - 桌面试玩用 `npm run maker -- runtime install` 安装原生引擎。
-- 内存验收用 `npm run maker -- runtime install --target web` 安装 Web 引擎及验收资源。`npm run verify` 无需桌面引擎和项目绑定。
+- 内存验收用 `npm run maker -- runtime install --target web` 安装 Web 引擎及验收资源。`npm run test:runtime` 无需桌面引擎和项目绑定。
 
 <!-- public:end -->

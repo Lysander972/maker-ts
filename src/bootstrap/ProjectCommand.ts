@@ -88,6 +88,6 @@ export class ProjectCommand {
       Option.Some((root: string): Project => ProjectCommand.compiler(root).read()),
     )
     const service: CheckService = new CheckService(projects)
-    return new CheckCommand(service)
+    return new CheckCommand(service, ProjectScaffolder.checkStages)
   }
 }

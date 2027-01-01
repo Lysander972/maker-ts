@@ -48,6 +48,7 @@ class GameTemplates {
         file === 'package.json' ||
         // ESLint 配置由各游戏维护，不能共享硬链接。
         file === 'eslint.config.ts' ||
+        file === '.jscpd.json' ||
         file.startsWith('src/') ||
         file.startsWith('test/') ||
         file === 'docs/requirements/index.rst' ||
@@ -74,7 +75,12 @@ class GameTemplates {
     ProjectScaffolder.migrateSdk(root)
     // 可编辑配置逐游戏保存，不能使用共享硬链接。
     mkdirSync(join(root, 'config'), { recursive: true })
-    for (const file of ['package.json', 'config/assets.ts', 'config/tsconfig.json']) {
+    for (const file of [
+      'package.json',
+      '.jscpd.json',
+      'config/assets.ts',
+      'config/tsconfig.json',
+    ]) {
       const target: string = join(root, file)
       if (existsSync(target)) continue
       const content: Option<string> = Option.fromUndefined(files.get(file))

@@ -90,9 +90,9 @@ test('guides distinguish validation output from graphical preview logs', () => {
     .split('<p>')
     .map((part) => part.split('</p>')[0]!)
   for (const terms of [
-    ['npm run verify -- --json', '标准输出', '标准错误'],
-    ['npm run preview', 'typescript.log', 'runtime.log'],
-    ['npm run verify -- --json', 'localBytes'],
+    ['npm run test:runtime -- --json', '标准输出', '标准错误'],
+    ['npm run test:visual', 'typescript.log', 'runtime.log'],
+    ['npm run test:runtime -- --json', 'localBytes'],
   ])
     assert.ok(paragraphs.some((paragraph) => terms.every((term) => paragraph.includes(term))))
 })
@@ -108,7 +108,7 @@ test('npm README links to the public source and leaves maintainer instructions i
   for (const term of [
     'EmmyLua',
     'npm run requirements:build',
-    'npm run architecture',
+    'npm run check:architecture',
     'audit = "required"',
     'bdd = true',
     'verify --strict',
@@ -423,7 +423,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   )
   for (const text of [readme, readFileSync('CLI.md', 'utf8')]) {
     assert.ok(text.includes('npm ci --include=dev'))
-    assert.ok(text.includes('npm run help'))
+    assert.ok(text.includes('npm run check'))
     assert.ok(text.includes('npx --yes maker-ts@latest init'))
     assert.ok(!text.includes('npm install --save-dev --include=dev maker-ts@latest'))
     assert.ok(!text.includes('npm install maker-ts'))

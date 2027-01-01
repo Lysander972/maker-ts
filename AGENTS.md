@@ -48,7 +48,7 @@
 
 ## 工具仓库维护
 
-处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。游戏项目使用开发依赖，安装用 `npm ci --include=dev`，命令用 `npm run <命令>`。用 `npm run doctor` 查看当前工作区。容器内生成图片直接调用宿主 `generate_image`，本地用 `npm run maker -- image generate`。本地即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `scripts/` 或 `built-assets/`、指定目标目录或改客户端配置。
+处理 `test/games/<游戏>/` 时，把该游戏目录作为 TS 游戏工作区根目录，先读该目录的 `AGENTS.md`。游戏项目使用开发依赖，安装用 `npm ci --include=dev`，命令用 `npm run <命令>`。用 `npm run maker -- doctor` 查看当前工作区。容器内生成图片直接调用宿主 `generate_image`，本地用 `npm run maker -- image generate`。本地即使会话列出了独立 Maker MCP 工具，也按项目 CLI 执行。maker-ts 自动定位绑定、转换路径、检查配置并管理产物，无需进入 `scripts/` 或 `built-assets/`、指定目标目录或改客户端配置。
 
 **已在远端工作区开发**（Linux 且项目根目录存在 `.cli/UrhoXRuntime`）时，先用工作区 CLI 编译。编译成功后 CLI 自动调用 Maker 构建在线预览，默认参数为 `{"scriptsPath":"scripts","entry":"main.lua"}`。以本次成功回执和 `dist/latest.json` 核对在线预览。`maker submit` 只提交当前仓库，无需执行 `git push` 或额外同步。
 
@@ -68,7 +68,7 @@
 - GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支保存完整工具链源码。GitHub Pages 从 `/docs` 发布。本机 `maker` 远端可继续保留 TapTap 游戏项目绑定。根目录 `LICENSE` 和 `docs/gpl-3.0.txt` 随 npm 包一起交付。
 - README 在 `<!-- public:end -->` 之前的内容进入 npm 发行包和对外文案；之后保留进一步的操作和维护说明。`src/maintenance/publication.ts` 提取 npm 文案并将源码链接指向 GitHub main。
 - 官方仓库 `main` 的 package.json 或 npm.yml 更新时，`.github/workflows/npm.yml` 检查版本。已公开的版本只查询 registry。新版本由 prepare 保存归档，publish 通过 npm Trusted Publishing（OIDC）运行 `pnpm run publish:npm --archive`。本地使用 `pnpm run build:npm` 打包，手动发布从 GitHub Actions 派发该工作流。公开页面随附上游 Maker CLI 的 MIT 许可原文，更新依赖时从发行包 LICENSE 同步到 `docs/maker-cli-license.txt` 并核对版本和署名。自有代码采用 LGPL-3.0-only，仓库和 npm 包随附根目录 LICENSE，不建立标签或 Release。
-- 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `npm run check`、`npm test`、`npm run build` 检查和构建。运行 `npm run preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
+- 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `npm run check`、`npm test`、`npm run build` 检查和构建。运行 `npm run test:visual` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
 
 ### 工具与检查
 
@@ -78,7 +78,7 @@
 - 自动发布只用 GitHub Actions 的 `npm` 环境和 `id-token: write` 直接执行 npm publish。官方仓库为 `Lysander972/maker-ts`，工作流为 `npm.yml`。认证失败停止上传。已获回执的版本只核对 registry 与归档完整性。升级时同步 package.json 与 SDK 的 generatorVersion。游戏依赖从工具清单生成，锁文件由目标工程的 npm 生成。
 
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `docs/architecture/` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check -- --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
-- 用 `pnpm run jscpd` 检查 `src/` 的重复代码，与游戏模板的 `npm run jscpd` 共用 `templates/game/.maker/jscpd.json`。
+- 用 `pnpm run jscpd` 检查 `src/` 的重复代码，与游戏模板的 `npm run check:duplicates` 共用 `templates/game/.jscpd.json`。
 - 检查独立游戏工程时，使用 `pnpm run check -- --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。Native Method 由 Packages 中的独立 ESLint 包判定；maker-ts 不按 Node 模块名整表禁用。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
 - 更新 SDK 输入时，在工具仓库运行 `pnpm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。TS 游戏工作区使用 npm，模板依赖由 MakerPackage.gameManifest 从根清单选取。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.ts` 的独立预期清单。

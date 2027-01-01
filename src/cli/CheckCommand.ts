@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { CommandArguments } from './CommandArguments.ts'
 import type { ParsedCommand } from './CommandArguments.ts'
 import type { CheckService, CheckResult } from '../inspection/CheckService.ts'
+import type { CheckStages } from '../inspection/StyleInspection.ts'
 import type { Diagnostic } from '../inspection/Diagnostic.ts'
 
 interface Options {
@@ -16,6 +17,7 @@ interface Options {
 
 export class CheckCommand {
   private readonly service: CheckService
+  private readonly stages: (root: string) => string[]
   private static readonly options: z.ZodType<Options> = z.object({
     project: z.string(),
     json: z.boolean(),
@@ -24,7 +26,8 @@ export class CheckCommand {
     'chunk-size': z.coerce.number().int().positive(),
   })
 
-  public constructor(service: CheckService) {
+  public constructor(service: CheckService, stages: (root: string) => string[]) {
+    this.stages = stages
     this.service = service
   }
 
@@ -50,12 +53,15 @@ export class CheckCommand {
       )
       return 2
     }
+    const root: string = resolve(values.project)
     const selectedStages: Set<string> = new Set(
-      values.stages === '' || values.stages === 'none'
-        ? []
-        : values.stages === 'all'
-          ? ['eslint', 'prettier']
-          : values.stages.split(','),
+      values.stages === ''
+        ? this.stages(root)
+        : values.stages === 'none'
+          ? []
+          : values.stages === 'all'
+            ? ['eslint', 'prettier']
+            : values.stages.split(','),
     )
     if (
       [...selectedStages].some((stage: string): boolean => !['eslint', 'prettier'].includes(stage))
@@ -63,25 +69,29 @@ export class CheckCommand {
       console.error('检查阶段只支持 eslint、prettier、all 或 none。')
       return 2
     }
-    const root: string = resolve(values.project)
     const { 'game-entry': entry, 'chunk-size': chunkSize }: Options = values
     const report: CheckResult = await this.service.check(
       root,
       entry === ''
         ? Option.None()
         : Option.Some(relative(root, resolve(root, entry)).replaceAll('\\', '/')),
-      { eslint: selectedStages.has('eslint'), prettier: selectedStages.has('prettier') },
+      CheckCommand.selection(selectedStages),
       chunkSize,
     )
     return CheckCommand.print(report, values.json)
   }
 
   public async project(root: string): Promise<number> {
-    const report: CheckResult = await this.service.check(root, Option.None(), {
-      eslint: false,
-      prettier: false,
-    })
+    const report: CheckResult = await this.service.check(
+      root,
+      Option.None(),
+      CheckCommand.selection(new Set(this.stages(root))),
+    )
     return CheckCommand.print(report, false)
+  }
+
+  private static selection(stages: ReadonlySet<string>): CheckStages {
+    return { eslint: stages.has('eslint'), prettier: stages.has('prettier') }
   }
 
   private static print(report: CheckResult, json: boolean): number {

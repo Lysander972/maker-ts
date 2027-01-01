@@ -77,6 +77,8 @@
         "verification-sdk-init-maker",
         "verification-scaffold-complete",
         "ver-sdk-option-boundary",
+        "ver-sdk-jsdoc",
+        "ver-sdk-typed-facade",
         "ver-sdk-return-contract",
         "ver-lua-runtime-stack"
       ],
@@ -102,7 +104,7 @@
         "verification-author-types",
         "ver-maker-takeover"
       ],
-      "behavior": "声明生成、初始化、本地提交钩子、Maker 双向参数与回执翻译、指定素材路径、构建元数据和官方同步与冲突处理"
+      "behavior": "声明生成、初始化、ESLint 配置与 JSDoc 类型引用、本地提交钩子、Maker 双向参数与回执翻译、指定素材路径、构建元数据和官方同步与冲突处理"
     },
     {
       "file": "test/tsx-events.test.ts",

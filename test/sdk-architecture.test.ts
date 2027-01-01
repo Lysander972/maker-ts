@@ -836,7 +836,7 @@ export class Game {
     process.execPath,
     [
       resolve('src/bootstrap/main.ts'),
-      'verify',
+      'test:runtime',
       '--built',
       '--json',
       '--frames',

@@ -80,11 +80,11 @@ export class Game {
 `,
   )
   cli('check')
-  cli('typecheck')
+  cli('check:types')
   cli('build')
   AuthorWorkspace.assertCompiled(cwd)
   const report = cli(
-    'verify',
+    'test:runtime',
     '--built',
     '--json',
     '--frames',
@@ -221,7 +221,7 @@ export class Game {
     process.execPath,
     [
       resolve('src/bootstrap/main.ts'),
-      'verify',
+      'test:runtime',
       '--built',
       '--json',
       '--frames',
@@ -288,7 +288,7 @@ export class Game {
     )
     assert.equal(await build.build(), 0)
     AuthorWorkspace.assertCompiled(root, true, stackCompiler)
-    const report = cli(['verify', '--built', '--json', '--frames', '30'])
+    const report = cli(['test:runtime', '--built', '--json', '--frames', '30'])
     assert.equal(report.status, 1)
     assert.ok(report.stderr.includes('MAKER_STACK_TEST'), report.stderr)
     const frames = report.stderr.split('TypeScript stack:')[1]!

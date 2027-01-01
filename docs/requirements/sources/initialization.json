@@ -1,0 +1,19 @@
+{
+  "scripts": {
+    "init": "maker-ts init",
+    "check": "maker-ts check",
+    "check:types": "maker-ts check:types",
+    "check:eslint": "eslint .",
+    "check:prettier": "prettier --check \"src/**/*.{ts,tsx}\" \"test/**/*.ts\" eslint.config.ts --no-error-on-unmatched-pattern",
+    "check:duplicates": "jscpd --config .jscpd.json src",
+    "check:architecture": "maker-ts check:architecture",
+    "build": "maker-ts build",
+    "build:watch": "maker-ts build:watch",
+    "test": "node --import=tsx --test test/*.test.ts",
+    "test:runtime": "maker-ts test:runtime",
+    "test:visual": "maker-ts test:visual",
+    "requirements:build": "requirements-trace build local",
+    "requirements:audit": "requirements-trace check",
+    "maker": "maker-ts maker"
+  }
+}

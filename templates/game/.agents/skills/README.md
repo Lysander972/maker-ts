@@ -1,6 +1,6 @@
 # TS 游戏工作区技能
 
-从根目录 [AGENTS.md](../../AGENTS.md) 开始。克隆后在 TS 游戏工作区根目录运行 `npm ci --include=dev`，用 `npm run` 调用本地开发依赖。用 `npm run doctor` 查看项目状态。生成图片用 `npm run maker -- image generate`。玩法和界面写在 src/，在 .project/ 编辑 JSON，测试写在 test/，素材在 assets/。本地编译、预览、验证和查帮助无需绑定。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
+从根目录 [AGENTS.md](../../AGENTS.md) 开始。克隆后在 TS 游戏工作区根目录运行 `npm ci --include=dev`，用 `npm run` 调用本地开发依赖。用 `npm run maker -- doctor` 查看项目状态。生成图片用 `npm run maker -- image generate`。玩法和界面写在 src/，在 .project/ 编辑 JSON，测试写在 test/，素材在 assets/。本地编译、预览、验证和查帮助无需绑定。排查脚本栈见[运行诊断](taptap-maker-local/references/diagnostics.md)。
 
 | 技能                                                                      | 使用场景                                |
 | ------------------------------------------------------------------------- | --------------------------------------- |

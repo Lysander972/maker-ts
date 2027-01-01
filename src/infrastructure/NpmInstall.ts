@@ -1,8 +1,23 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync, type SpawnSyncReturns } from 'node:child_process'
+import { Option } from 'static-oop-for-aot'
 import { dirname, resolve } from 'node:path'
 import { MakerPackage } from '../workspace/MakerPackage.ts'
 export class NpmInstall {
   private constructor() {}
+  /**
+   * @need implementation: impl-maker-c4-architecture
+   * @fallback Node 被信号终止时，命令失败。
+   */
+  public static script(name: string, args: readonly string[]): number {
+    const result: SpawnSyncReturns<Buffer> = spawnSync(
+      MakerPackage.isBun() ? 'node' : process.execPath,
+      ['--run', name, '--', ...args],
+      { windowsHide: true, stdio: 'inherit' },
+    )
+    const error: Option<Error> = Option.fromUndefined(result.error)
+    if (error.isSome()) throw error.value
+    return Option.fromNullable(result.status).getOr(1)
+  }
   /**
    * @need implementation: impl-pnpm
    * @need implementation: impl-maker-takeover

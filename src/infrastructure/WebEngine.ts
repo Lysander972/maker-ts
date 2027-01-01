@@ -72,7 +72,7 @@ export class WebEngine implements ValidationEngine {
           runtime +
           ' 需要完整的 Web 验收资源，缺少 ' +
           missing.join('、') +
-          '。省略 --runtime 可自动准备资源，原生引擎截图使用 preview --mode both。',
+          '。省略 --runtime 可自动准备资源，原生引擎截图使用 test:visual。',
       )
     return directory
   }

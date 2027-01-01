@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { GameCommands } from './GameCommands.ts'
 import { GameConfiguration } from './GameConfiguration.ts'
 import { resolve } from 'node:path'
 import { promises, existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
@@ -155,6 +156,19 @@ export class ProjectScaffolder {
     dependencies: ProjectScaffolder.fields.optional().transform(Option.fromUndefined),
     devDependencies: ProjectScaffolder.fields.optional().transform(Option.fromUndefined),
   })
+  /**
+   * @need implementation: impl-check-stages
+   */
+  public static checkStages(this: void, root: string): string[] {
+    const file: string = resolve(root, 'package.json')
+    if (!existsSync(file)) return []
+    const fields: PackageFields = ProjectScaffolder.packageFields.parse(
+      JSON.parse(readFileSync(file, 'utf8')),
+    )
+    if (fields.scripts.isNone() || fields.devDependencies.isNone()) return []
+    return GameCommands.stages(fields.scripts.value, fields.devDependencies.value)
+  }
+
   private static readonly sdkFields: z.ZodType<SdkProject> = z.looseObject({
     compilerOptions: z.looseObject({ types: z.array(z.string()).default([]) }).prefault({}),
     include: z.array(z.string()).optional().transform(Option.fromUndefined),
@@ -316,7 +330,7 @@ export class ProjectScaffolder {
       '.project/i18n.json',
       '.project/resources.json',
       'config/assets.ts',
-      'eslint.config.ts',
+      '.jscpd.json',
       'src/main.ts',
       'test/main.test.ts',
       'test/project.test.ts',
@@ -373,6 +387,7 @@ export class ProjectScaffolder {
   }
   /**
    * @need implementation: impl-scaffold-complete
+   * @need implementation: impl-official-configuration
    */
   public create(): ReadonlyMap<string, string> {
     const files: Map<string, string> = new Map([
@@ -381,7 +396,7 @@ export class ProjectScaffolder {
       ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
       ['tsconfig.json', GameConfiguration.game],
       ['tsconfig.node.json', GameConfiguration.node],
-      ['.jscpd.json', this.read('templates/game/.maker/jscpd.json')],
+      ['eslint.config.ts', GameConfiguration.eslint()],
       ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
     ])

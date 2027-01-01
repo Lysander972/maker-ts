@@ -347,7 +347,7 @@ export class Game {
         writeFileSync(path, contents)
       }
       const report = JSON.parse(
-        cli('verify', '--built', '--json', '--frames', '120', '--expect', marker),
+        cli('test:runtime', '--built', '--json', '--frames', '120', '--expect', marker),
       )
       assert.equal(report.ok, true)
       assert.deepEqual(report.missingMarkers, [])

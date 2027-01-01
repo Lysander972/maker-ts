@@ -1,3 +1,4 @@
+import { GameCommands } from './GameCommands.ts'
 import { Option } from 'static-oop-for-aot'
 import manifest from '../../package.json' with { type: 'json' }
 
@@ -37,6 +38,7 @@ export class MakerPackage {
       '@lilysandros/requirements-trace': trace,
       eslint,
       jscpd,
+      prettier,
       'static-oop-for-aot': staticOop,
       tsx,
       'typescript-eslint': typescriptEslint,
@@ -47,27 +49,7 @@ export class MakerPackage {
           name: 'maker-game',
           private: true,
           type: 'module',
-          scripts: {
-            init: 'maker-ts init',
-            check: 'maker-ts check',
-            jscpd: 'jscpd --config .jscpd.json src',
-            typecheck: 'maker-ts typecheck',
-            build: 'maker-ts build',
-            dev: 'maker-ts dev',
-            verify: 'maker-ts verify',
-            preview: 'maker-ts preview',
-            maker: 'maker-ts maker',
-            doctor: 'maker-ts maker doctor',
-            submit: 'maker-ts maker submit',
-            architecture: 'maker-ts architecture',
-            help: 'maker-ts --help',
-            'requirements:check': 'requirements-trace check',
-            'hooks:install': 'git config --local core.hooksPath .githooks',
-            test: 'node --import=tsx --test test/*.test.ts',
-            'requirements:build': 'requirements-trace build local',
-            'requirements:audit': 'requirements-trace check',
-            lint: 'eslint .',
-          },
+          scripts: GameCommands.scripts(),
           prettier: manifest.prettier,
           engines: manifest.engines,
           devDependencies: {
@@ -77,6 +59,7 @@ export class MakerPackage {
             eslint,
             jiti,
             jscpd,
+            prettier,
             'maker-ts': manifest.version,
             'static-oop-for-aot': staticOop,
             tsx,

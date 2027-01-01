@@ -2,13 +2,7 @@ import { CodebaseConfiguration } from './src/inspection/rules/CodebaseConfigurat
 
 export default [
   {
-    ignores: [
-      '.tmp/**',
-      '_build/**',
-      'workspaces/**',
-      'test/games/**',
-      'templates/game/eslint.config.ts',
-    ],
+    ignores: ['.tmp/**', '_build/**', 'workspaces/**', 'test/games/**'],
   },
   ...CodebaseConfiguration.create(
     ['src/**/*.ts', 'templates/game/.maker/*.ts'],

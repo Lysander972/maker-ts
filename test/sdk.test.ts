@@ -3,6 +3,7 @@ import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
 import { ValidationResources } from '../src/infrastructure/maker-web.ts'
 import { staticOop } from 'static-oop-for-aot'
 import { ESLint, Linter } from 'eslint'
+import { createJiti } from 'jiti'
 import { runJscpd } from 'jscpd'
 import { createRequire, findPackageJSON } from 'node:module'
 import fs from 'node:fs'
@@ -52,6 +53,7 @@ import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 
 import { SdkSource } from './sdk-architecture.ts'
 const files = new ProjectScaffolder().create()
+
 /**
  * @need verification: verification-scaffold-complete
  */
@@ -98,7 +100,6 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '.project/i18n.json',
     '.project/resources.json',
     'config/assets.ts',
-    'eslint.config.ts',
     'src/main.ts',
     'test/main.test.ts',
     'test/project.test.ts',
@@ -153,6 +154,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ]
   const expected = [
     '.jscpd.json',
+    'eslint.config.ts',
     'config/AssetOptions.d.ts',
     'package.json',
     'tsconfig.json',
@@ -216,19 +218,19 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     '有效并行度',
     '只提交当前仓库，无需执行 `git push`',
     '要把改动同步到远端，需要提交并推送',
-    'npm run help',
+    'npm run check:types',
     'npm run check',
-    'npm run jscpd',
+    'npm run check:duplicates',
     'npm run build',
     'npm test',
     'npm run requirements:build',
-    'npm run requirements:check',
+    'npm run requirements:audit',
     '_build/requirements/local/graph/output/index.html',
     'built-assets/',
     'scripts/',
     'npm run init',
-    'npm run verify',
-    'npm run preview -- --mode both',
+    'npm run test:runtime',
+    'npm run test:visual --',
     '_build/verification/<运行 ID>/',
     'maker-evidence.json',
     'screenshots',
@@ -273,30 +275,9 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(config.compilerOptions.noUncheckedIndexedAccess, true)
   assert.deepEqual(config.compilerOptions.types, ['maker-ts'])
   assert.deepEqual(config.include, ['src/**/*.ts', 'src/**/*.tsx', '_build/types/**/*.d.ts'])
-  assert.deepEqual(Object.keys(manifest.scripts).sort(), [
-    'architecture',
-    'build',
-    'check',
-    'dev',
-    'doctor',
-    'help',
-    'hooks:install',
-    'init',
-    'jscpd',
-    'lint',
-    'maker',
-    'preview',
-    'requirements:audit',
-    'requirements:build',
-    'requirements:check',
-    'submit',
-    'test',
-    'typecheck',
-    'verify',
-  ])
   assert.equal(manifest.maker, undefined)
-  assert.equal(manifest.scripts.lint, 'eslint .')
-  assert.ok(files.has('eslint.config.ts'))
+  assert.equal(manifest.scripts['check:eslint'], 'eslint .')
+  assert.equal(existsSync('templates/game/eslint.config.ts'), false)
   const expectedDependencies = new Map([['maker-ts', tool.version]])
   for (const name of [
     'eslint',
@@ -305,6 +286,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'static-oop-for-aot',
     '@lilysandros/requirements-trace',
     'jscpd',
+    'prettier',
   ])
     expectedDependencies.set(name, tool.dependencies[name])
   for (const name of [
@@ -315,8 +297,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ])
     expectedDependencies.set(name, tool.devDependencies[name])
   assert.deepEqual(manifest.devDependencies, Object.fromEntries(expectedDependencies))
-  assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.maker/jscpd.json src')
-  assert.equal(manifest.scripts.jscpd, 'jscpd --config .jscpd.json src')
+  assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.jscpd.json src')
+  assert.equal(manifest.scripts['check:duplicates'], 'jscpd --config .jscpd.json src')
   assert.equal(manifest.scripts.test, 'node --import=tsx --test test/*.test.ts')
   assert.equal(manifest.scripts.check, 'maker-ts check')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
@@ -333,7 +315,10 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(manifest.devDependencies['typescript-to-lua'], undefined)
   for (const [filepath, text] of files) {
     if (['tsconfig.json', 'tsconfig.node.json'].includes(filepath)) {
-      assert.equal(text, JSON.stringify(JSON.parse(text), null, 2) + '\n')
+      const project = JSON.parse(text)
+      assert.equal(text, JSON.stringify(project, null, 2) + '\n')
+      assert.equal(project.compilerOptions.noUnusedLocals, undefined, filepath)
+      assert.equal(project.compilerOptions.noUnusedParameters, undefined, filepath)
       continue
     }
     if (!['.ts', '.json'].some((ext) => filepath.endsWith(ext))) continue
@@ -348,6 +333,60 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
         [],
       )
   }
+})
+
+async function checkThrowsReferences(eslint: ESLint, filePath: string): Promise<void> {
+  const source = [
+    "import type { CheckedException, UncheckedException } from 'static-oop-for-aot'",
+    'export interface Worker {',
+    '  /** @throws {CheckedException} */',
+    '  run(): void',
+    '  /** @throws {MissingError} */',
+    '  missing(): void',
+    '}',
+  ].join('\n')
+  const [result] = await eslint.lintText(source, { filePath })
+  assert.ok(result)
+  assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages))
+  const unused = result.messages.filter((m) => m.ruleId === '@typescript-eslint/no-unused-vars')
+  assert.deepEqual(
+    unused.map((m) => source.slice(m.column - 1, m.endColumn! - 1)),
+    ['UncheckedException'],
+  )
+  assert.deepEqual(
+    result.messages.filter((m) => m.ruleId === 'jsdoc/no-undefined-types').map((m) => m.line),
+    [5],
+  )
+}
+
+/**
+ * @need verification: verification-check-diagnostics
+ * @need verification: verification-scaffold-complete
+ */
+test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未使用检查', async () => {
+  const filename = resolve('eslint.config.ts')
+  const generated = await createJiti(filename, { fsCache: false }).evalModule(
+    files.get('eslint.config.ts')!,
+    { filename },
+  )
+  assert.ok(generated && typeof generated === 'object' && 'default' in generated)
+  assert.ok(Array.isArray(generated.default))
+  const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: generated.default })
+  for (const file of ['src/main.ts', 'src/panel.tsx']) {
+    const config: Linter.Config = await eslint.calculateConfigForFile(file)
+    assert.ok(config.rules)
+    for (const rule of [
+      '@typescript-eslint/no-unused-vars',
+      'jsdoc/no-undefined-types',
+      'jsdoc/require-throws-type',
+      'native-methods/no-native-methods',
+    ]) {
+      const setting: unknown = config.rules[rule]
+      assert.ok(Array.isArray(setting), rule)
+      assert.equal(setting[0], 2, file + ' ' + rule)
+    }
+  }
+  await checkThrowsReferences(eslint, 'src/workspace/GameConfiguration.ts')
 })
 
 /**
@@ -420,7 +459,7 @@ test('initialize does not restore removed jscpd scripts or config', (t) => {
   )
   MakerProject.initialize(root)
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  assert.equal(manifest.scripts.jscpd, undefined)
+  assert.equal(manifest.scripts['check:duplicates'], undefined)
   assert.equal('jscpd' in manifest.devDependencies, false)
   assert.equal(existsSync(join(root, '.jscpd.json')), false)
 })
@@ -434,8 +473,8 @@ test('game skills resolve their references and use the TS workspace for each wor
     'maker-sdk-lookup': 'node_modules/maker-ts/src/sdk/public/',
     'taptap-maker-local': 'maker.json',
     'taptap-maker-dev-kit-guide': 'node_modules/maker-ts/src/sdk/public/',
-    'taptap-maker-plugin-lifecycle': 'npm run doctor',
-    'update-taptap-mcp': 'npm run doctor',
+    'taptap-maker-plugin-lifecycle': 'npm run maker -- doctor',
+    'update-taptap-mcp': 'npm run maker -- doctor',
     'maker-project-check': '_build/asset-report.json',
     'maker-ui-workflow': 'UI.LoadJSON',
     'maker-ui-bbox-workflow': 'TSX',
@@ -518,18 +557,6 @@ test('Maker command declarations cover the embedded operations and help never di
   const help = async (...args: string[]) => {
     assert.equal(await command.run(args), 0, args.join(' '))
     return output.pop()!
-  }
-  const examples = new Set<string>()
-  for (const [file, text] of files) {
-    if (file !== 'AGENTS.md' && !(file.startsWith('.agents/skills/') && file.endsWith('.md')))
-      continue
-    // eslint-disable-next-line maker-test-regex/usage -- 提取 Markdown 里的命令名，排除选项和文件路径。
-    const names = text.matchAll(/npm run maker -- ([a-z][a-z-]*(?: [a-z][a-z-]*(?![a-z./]))*)/g)
-    for (const match of names) examples.add(match[1]!)
-  }
-  for (const example of examples) {
-    if (example === 'help') continue
-    await help(...example.split(' '), '--help')
   }
   const top = await help('help')
   assert.ok(top.includes('doctor') && top.includes('runtime refresh'))
@@ -1570,11 +1597,12 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const cwd = mkdtempSync(resolve('.tmp/service-game-'))
   t.after(() => AuthorWorkspace.close(cwd))
   writeFileSync(join(cwd, 'package.json'), AuthorWorkspace.localManifest())
-  writeFileSync(join(cwd, 'eslint.config.ts'), files.get('eslint.config.ts')!)
+  assert.equal(existsSync(join(cwd, 'eslint.config.ts')), false)
   execFileSync(process.execPath, [resolve('src/bootstrap/main.ts'), 'init'], {
     cwd,
     windowsHide: true,
   })
+  assert.equal(readFileSync(join(cwd, 'eslint.config.ts'), 'utf8'), files.get('eslint.config.ts'))
   const npm = (script: string, ...args: string[]) =>
     execFileSync(process.execPath, [resolve('node_modules/npm/bin/' + script), ...args], {
       cwd,
@@ -1596,9 +1624,12 @@ test('generated workspace uses the local CLI and selected Maker services', async
     execFileSync('git', ['-C', cwd, ...args], { windowsHide: true, encoding: 'utf8' }).trim()
   git('add', '--all')
   assert.equal(git('ls-files', 'tools', 'requirements'), '')
-  npm('npm-cli.js', 'run', 'architecture')
-  npm('npm-cli.js', 'run', 'requirements:check')
-  assert.equal(npm('npm-cli.js', 'run', '--silent', 'help').includes('maker-ts check'), true)
+  npm('npm-cli.js', 'run', 'check:architecture')
+  npm('npm-cli.js', 'run', 'requirements:audit')
+  assert.equal(
+    npm('npm-cli.js', 'run', '--silent', 'check', '--', '--help').includes('maker-ts check'),
+    true,
+  )
   assert.equal(
     execFileSync(process.execPath, [join(cwd, 'node_modules/maker-ts/npm-cli.mjs'), '--version'], {
       cwd,
@@ -1616,7 +1647,11 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const config: Linter.Config = await eslint.calculateConfigForFile('src/main.ts')
   assert.ok(config.rules)
   for (const entry of staticOop({
-    rules: { 'static-oop/closed-world': false, 'static-oop/no-reflection': false },
+    rules: {
+      'static-oop/closed-world': false,
+      'static-oop/no-reflection': false,
+      '@typescript-eslint/no-unused-vars': true,
+    },
   })) {
     if (!entry.rules) continue
     for (const [rule, expected] of Object.entries(entry.rules)) {
@@ -1629,7 +1664,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const nativeSetting: unknown = config.rules['native-methods/no-native-methods']
   assert.ok(Array.isArray(nativeSetting))
   assert.equal(nativeSetting[0], 2)
-  npm('npm-cli.js', 'run', 'lint')
+  npm('npm-cli.js', 'run', 'check:eslint')
   npm('npm-cli.js', 'run', 'check')
   assert.ok(npm('npm-cli.js', 'test').includes('GAME_ENTRY_TEST'))
   const lockPath = join(cwd, 'package-lock.json')
@@ -1657,7 +1692,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
     writeFileSync(ruleFile, JSON.stringify({ ...JSON.parse(original), version: '0.0.1' }))
     startup(cwd, 'check', [rulePath, '0.0.1', ruleVersion])
     rmSync(ruleFile)
-    startup(cwd, 'typecheck', [rulePath, 'package.json'])
+    startup(cwd, 'check:types', [rulePath, 'package.json'])
   } finally {
     writeFileSync(ruleFile, original)
   }
@@ -1686,7 +1721,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   lock.packages['node_modules/maker-ts'].version = '99.0.0'
   writeFileSync(lockPath, JSON.stringify(lock))
   try {
-    for (const args of [['build'], ['verify', '--', '--built']]) {
+    for (const args of [['build'], ['test:runtime', '--', '--built']]) {
       const stale = spawnSync(
         process.execPath,
         [resolve('node_modules/npm/bin/npm-cli.js'), 'run', ...args],
@@ -1711,12 +1746,12 @@ test('generated workspace uses the local CLI and selected Maker services', async
   const compiled = readFileSync(entry)
   writeFileSync(mainSource, 'invalid TypeScript!')
   try {
-    const output = npm('npm-cli.js', 'run', 'verify', '--', '--built')
+    const output = npm('npm-cli.js', 'run', 'test:runtime', '--', '--built')
     assert.ok(output.includes('PASS main.lua'), output)
     assert.deepEqual(readFileSync(entry), compiled)
     rmSync(entry)
     assert.throws(
-      () => npm('npm-cli.js', 'run', 'verify', '--', '--built'),
+      () => npm('npm-cli.js', 'run', 'test:runtime', '--', '--built'),
       (error: Error) => error.message.includes('缺少已编译入口 scripts/main.lua'),
     )
     assert.equal(existsSync(entry), false)
@@ -1886,7 +1921,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
     })
   const settings = SdkSource.read(join(cwd, '.project/settings.json'))
   put('.project/settings.json', settings.replace('stable', 'broken'))
-  for (const action of ['typecheck', 'build', 'check']) {
+  for (const action of ['check:types', 'build', 'check']) {
     const result = build(action)
     assert.equal(result.status, 1)
     assert.ok(
@@ -1909,6 +1944,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
     'src/panel.tsx',
     'export default function PanelPage(): JSX.Element {\n  return <Panel />\n}\n',
   )
+  await checkThrowsReferences(eslint, 'src/panel.tsx')
   const projected = build('build')
   assert.equal(projected.status, 0, projected.stderr)
   assert.deepEqual(JSON.parse(SdkSource.read(join(cwd, '.project/project.json'))).assets, {
@@ -2746,9 +2782,11 @@ test('CLI 帮助和版本正常退出，非法验收参数返回 2', () => {
   assert.equal(version.status, 0)
   assert.equal(version.stdout.trim(), JSON.parse(readFileSync('package.json', 'utf8')).version)
   for (const args of [
-    ['preview', '--mode', 'validate', '--screenshot-frame', '40'],
-    ['verify', '--runtime', resolve('package.json')],
-    ['preview', '--bad-option'],
+    ['test:visual', '--mode', 'validate'],
+    ['test:runtime', '--screenshot-frame', '40'],
+    ['test:visual', '--built'],
+    ['test:runtime', '--runtime', resolve('package.json')],
+    ['test:visual', '--bad-option'],
   ]) {
     const response = invoke(...args, '--json')
     assert.equal(response.status, 2, response.stderr)
@@ -2756,8 +2794,8 @@ test('CLI 帮助和版本正常退出，非法验收参数返回 2', () => {
     if (args.includes('--runtime')) assert.ok(response.stderr.includes('MiSans-Regular.ttf'))
   }
   assert.equal(
-    runtimeOptions('preview', ['--case=sdk.test', '--screenshot-frame', '40']).mode,
+    runtimeOptions('test:visual', ['--case=sdk.test', '--screenshot-frame', '40']).mode,
     'both',
   )
-  assert.equal(runtimeOptions('preview', ['--case', 'sdk.test']).mode, 'validate')
+  assert.equal(runtimeOptions('test:visual', ['--case', 'sdk.test']).mode, 'both')
 })

@@ -285,7 +285,6 @@ export interface RuntimeArguments {
   height?: string
   expect: string[]
   json: boolean
-  mode?: string
   runtime: string
   network: boolean
   'screenshot-frame'?: string

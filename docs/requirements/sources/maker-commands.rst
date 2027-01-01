@@ -6,7 +6,7 @@ Maker 命令的展示与隐藏
    :status: approved
    :implements: req-maker-workspace-commands
 
-   保留 maker-ts maker 以区分官方能力与本库命令。逐条判断具体命令对当前工作场景是否合理、是否必要，决定是否保留。只有具备不可替代的必要性时才保留。禁止整组透传和堆砌入口。UI 只有 TSX 一条编辑路径，禁止引入编辑旁路。展示和隐藏清单均纳入需求追踪。已有本库初始化流程，不提供 maker-ts maker init。
+   保留 maker-ts maker 以区分官方能力与本库命令。逐条判断具体命令对当前工作场景是否合理、是否必要，决定是否保留。只有具备不可替代的必要性时才保留。禁止整组透传和堆砌入口。UI 只有 TSX 一条编辑路径，禁止引入编辑旁路。展示和隐藏清单均纳入需求追踪。初始化由顶层 init 统一负责，Maker 分组禁止重复提供初始化命令。
 
 .. interpretation:: 以具体任务和操作对象判断必要性
    :id: interpretation-maker-command-selection
@@ -25,7 +25,7 @@ Maker 命令的展示与隐藏
 工作区与文件归属
 ----------------
 
-顶层 init 准备标准配置并管理绑定。check、typecheck、sync-sdk 读取 TS 游戏工作区，architecture 检查工具仓库。build、dev 统一投影源码、配置与资源，verify、preview 在构建后运行并将证据写回 TS 游戏工作区。所有帮助均可离线查询。
+顶层 init 准备标准配置并管理绑定。check 和 check:types 检查工程，check:architecture 检查模块依赖。build 和 build:watch 构建源码与资源，test:runtime 执行内存验收，test:visual 运行图形预览并写入证据。所有帮助均可离线查询。
 
 下列官方命令从同一个根目录调用。login、apps 使用账号。doctor 返回当前游戏的绑定及配置诊断。runtime 分组管理引擎和运行会话，start、refresh、submit 和 qrcode 先构建。提交范围与脚本目录由工具确定。最终构建自动管理产物元数据。图像、模型、音乐、视频、音效、对白、试音和音色确认使用当前游戏的素材与映射。canvas audio-characters 查询同一角色配置。ads、whitelist 使用已绑定的项目身份。feedback 和 logs watch 将附件和日志交给当前游戏。
 
@@ -95,7 +95,7 @@ Maker 命令的展示与隐藏
 * ``ui create`` 页面从 TSX 构建，直接新建 UI JSON 会产生无源码的页面。
 * ``ui patch`` 修改生成文件会被下次构建覆盖，修改 TSX 后再检查产物。
 * ``ui check`` 本库 check 已校验 TSX 属性、事件与静态文本框高度。上游 ui check 跳过 layout-and-fonts，且会把编译后的回调引用误报。
-* ``ui preview`` 依赖独立 UI 编辑页，使用顶层 preview 验收真实游戏。
+* ``ui preview`` 依赖独立 UI 编辑页，使用test:visual 验收真实游戏。
 * ``ui layout`` 依赖编辑页，布局以 TSX 和实际视口截图核对。
 * ``ui open`` 会打开可修改生成物的编辑器。
 * ``project-check capabilities`` 不提供额外检查报告工作流。
@@ -216,10 +216,10 @@ Maker 命令的展示与隐藏
 * ``check`` 使用顶层 check 检查 TS、TSX 和入口依赖。
 * ``build`` 顶层 build 生成产物，远端构建使用 submit。
 * ``import`` 反向转换只做内存往返验证，不提供 UI 写回命令。
-* ``dev`` 顶层 dev 监听游戏源码和资源。
-* ``typecheck`` 顶层 typecheck 处理游戏类型。
-* ``preview`` 顶层 preview 执行截图验收，交互试玩由 runtime 子命令管理。
-* ``verify`` 顶层 verify 处理运行断言。
+* ``dev`` build:watch 监听游戏源码和资源。
+* ``typecheck`` check:types 处理游戏类型。
+* ``preview`` test:visual 执行截图验收，交互试玩由 runtime 子命令管理。
+* ``verify`` test:runtime 处理运行断言。
 * ``version`` doctor 已包含内置库版本。
 * ``status`` doctor 已包含项目状态。
 * ``trace`` 本次运行直接映射堆栈。

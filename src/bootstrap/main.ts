@@ -10,6 +10,7 @@ import type { CompilerError } from '../compiler/BuildOutput.ts'
 import type { Option } from 'static-oop-for-aot'
 import project from '../../package.json' with { type: 'json' }
 import { existsSync } from 'node:fs'
+import assert from 'node:assert/strict'
 
 interface Command {
   usage: string
@@ -26,12 +27,14 @@ export class Main {
     const { CloudWorkspace }: typeof import('../application/cloud.ts') =
       await import('../application/cloud.ts')
     const cloud: boolean = CloudWorkspace.cloudWorkspace(process.cwd())
+    const { GameCommands }: typeof import('../workspace/GameCommands.ts') =
+      await import('../workspace/GameCommands.ts')
+    const { Option }: typeof import('static-oop-for-aot') = await import('static-oop-for-aot')
     const common: string =
       '[--scenario 名称] [--expect 标记] [--width 宽] [--height 高] [--frames 帧数] [--json]'
-    const memory: string = '[--runtime 同目录含Autoload和Res的运行时文件] [--case 测试名] ' + common
     const commands: Map<string, Command> = new Map<string, Command>([
       [
-        'init',
+        GameCommands.init.name,
         {
           usage: cloud
             ? '（接管当前容器项目，复用宿主绑定）'
@@ -40,7 +43,7 @@ export class Main {
         },
       ],
       [
-        'check',
+        GameCommands.check.name,
         {
           usage:
             '[--project 目录] [--game-entry 相对路径] [--stages eslint,prettier|all|none] [--chunk-size 数量] [--json]',
@@ -49,7 +52,7 @@ export class Main {
         },
       ],
       [
-        'typecheck',
+        GameCommands.types.name,
         {
           usage: '',
           run: async (): Promise<number> =>
@@ -57,30 +60,30 @@ export class Main {
         },
       ],
       [
-        'build',
+        GameCommands.build.name,
         { usage: cloud ? '[--reinit]  编译成功后自动更新在线预览' : '[--reinit]', run: Main.build },
       ],
-      ['dev', { usage: '', run: Main.watch }],
+      [GameCommands.watch.name, { usage: '', run: Main.watch }],
       [
-        'verify',
+        GameCommands.runtime.name,
         {
-          usage: memory.replace('[--case 测试名]', '[--built | --case 测试名]'),
-          run: (args: readonly string[]): Promise<number> => Main.preview('verify', args),
+          usage: '[--runtime 运行时文件] [--built | --case 测试名] ' + common,
+          run: (args: readonly string[]): Promise<number> =>
+            Main.preview(GameCommands.runtime.name, args),
         },
       ],
       [
-        'preview',
+        GameCommands.visual.name,
         {
           usage:
-            '[--mode both] [--runtime 原生可执行文件] [--case 测试名] [--screenshot-frame 帧] [--network] ' +
-            common +
-            '\nmaker-ts preview --mode validate ' +
-            memory,
-          run: (args: readonly string[]): Promise<number> => Main.preview('preview', args),
+            '[--runtime 原生可执行文件] [--case 测试名] [--screenshot-frame 帧] [--network] ' +
+            common,
+          run: (args: readonly string[]): Promise<number> =>
+            Main.preview(GameCommands.visual.name, args),
         },
       ],
       [
-        'architecture',
+        GameCommands.architecture.name,
         {
           usage: '',
           run: async (): Promise<number> => {
@@ -93,16 +96,30 @@ export class Main {
         },
       ],
       [
-        'maker',
+        GameCommands.maker.name,
         {
           usage: cloud ? '<命令> [参数]  用 npm run maker -- --help 查看可用命令' : '<命令> [参数]',
           run: Main.maker,
         },
       ],
     ])
+    const registered: Map<string, Command> = new Map()
+    for (const command of GameCommands.all) {
+      if (command.script.startsWith('maker-ts ')) {
+        const handler: Option<Command> = Option.fromUndefined(commands.get(command.name))
+        assert.ok(handler.isSome(), command.name)
+        registered.set(command.name, handler.value)
+        continue
+      }
+      registered.set(command.name, {
+        usage: '[参数]  ' + command.description,
+        run: async (args: readonly string[]): Promise<number> =>
+          (await import('../infrastructure/NpmInstall.ts')).NpmInstall.script(command.name, args),
+      })
+    }
     if (existsSync('workspaces/maker-empty-sdk/.emmylua'))
-      commands.set('sync-sdk', { usage: '', run: Main.syncSdk })
-    return commands
+      registered.set('sync-sdk', { usage: '', run: Main.syncSdk })
+    return registered
   }
 
   public static async run(argv: readonly string[]): Promise<number> {
@@ -232,7 +249,7 @@ export class Main {
     const message: string = MakerOutput.errorText(error)
     const [command = '']: readonly string[] = argv
     if (
-      (command === 'preview' || command === 'verify' || command === 'check') &&
+      (command === 'test:visual' || command === 'test:runtime' || command === 'check') &&
       argv.includes('--json')
     )
       console.log(JSON.stringify({ ok: false, errors: [message] }))

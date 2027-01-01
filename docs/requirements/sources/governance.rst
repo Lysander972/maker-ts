@@ -12,26 +12,32 @@
 
    工具仓库对自身开发启用全部规则。用户工程的模板只提供可修改的推荐起点。用户自行决定规则、选项、严重程度、插件和白名单，也可关闭或删除推荐配置、命令及依赖。工具遵循用户选择，禁止强迫用户接受工具仓库自检策略，禁止另行恢复或执行用户已经关闭或删除的推荐检查。
 
+   init 必须程序化生成游戏工程的 ESLint 配置。仅在 JSDoc 中引用的类型也算已使用。测试要验证实际生成的配置内容和诊断行为。
+
 .. interpretation:: 用户配置通过标准工具生效
    :id: interpretation-official-configuration
    :status: active
-   :implements: req-official-configuration
+   :implements: req-official-configuration, req-static-oop
 
-   游戏模板提供 eslint.config.ts 和 eslint 命令。Maker 显式 ESLint 阶段调用 ESLint 官方 API，由 ESLint 自行发现和加载工程配置，执行规则合并、严重程度、文件范围和忽略设置。库自身全开策略只出现在库的自检配置。
+   首次初始化没有 ESLint 配置的工程时，生成可编辑的 eslint.config.ts。游戏 TS 与 TSX 使用同一套未使用检查，JSDoc 中的 @throws 类型和普通代码引用都计入使用，同一条导入中的其他未使用名称仍需报告。
+
+   游戏模板提供 eslint.config.ts 和 eslint 命令。Maker 选用的 ESLint 阶段调用 ESLint 官方 API，由 ESLint 自行发现和加载工程配置，执行规则合并、严重程度、文件范围和忽略设置。库自身全开策略只出现在库的自检配置。
 
 .. design:: ESLint 原生配置发现与推荐模板
    :id: design-official-configuration
    :status: active
-   :implements: interpretation-official-configuration
+   :implements: interpretation-official-configuration, interpretation-static-oop
 
-   StyleInspection 使用 ESLint.findConfigFile 与 ESLint.lintText。工程 eslint.config.ts 直接导入 static-oop-for-aot 和 Native Method 插件，通过标准 flat config 声明推荐配置及 SDK 整包白名单。删除 package.json 中的 maker 静态规则配置协议和对应解析、插件加载代码。首次应用时保留已有的 eslint.config.*，无配置时交付可编辑的推荐文件。再次初始化 TS 工作区时保持用户修改或删除的结果。提交快照包含配置文件。游戏提交钩子默认运行常规检查。ESLint 警告保留在报告中，退出码遵循 ESLint 对警告和错误的区分。
+   GameConfiguration 按规则选项和源码范围生成 ESLint flat config，ProjectScaffolder 与 tsconfig 一同交付。复用 staticOop 的 jsdoc/no-undefined-types、jsdoc/require-throws-type 和 @typescript-eslint/no-unused-vars。TypeScript 的 noUnusedLocals 和 noUnusedParameters 独立于 ESLint。游戏和 Node 的 tsconfig 都不启用这两项，游戏源码由 ESLint 统一检查未使用声明。
+
+   StyleInspection 使用 ESLint.findConfigFile 与 ESLint.lintText。工程 eslint.config.ts 直接导入 static-oop-for-aot 和 Native Method 插件，通过标准 flat config 声明推荐配置及 SDK 整包白名单。删除 package.json 中的 maker 静态规则配置协议和对应解析、插件加载代码。首次应用时保留已有的 eslint.config.*，无配置时交付可编辑的推荐文件。再次初始化 TS 工作区时保持用户修改或删除的结果。提交快照包含配置文件。游戏提交钩子复用项目检查选择。ESLint 警告保留在报告中，退出码遵循 ESLint 对警告和错误的区分。
 
 .. implementation:: 工程检查遵循官方 ESLint 配置
    :id: impl-official-configuration
    :status: active
    :implements: design-official-configuration
 
-   游戏模板提供 eslint.config.ts 与 npm run lint。Maker 显式 ESLint 阶段使用官方 API 读取项目的配置并保留 ESLint 严重程度。
+   GameConfiguration 生成 eslint.config.ts，InitCommand 首次写入推荐配置，npm run check:eslint 运行工程的 ESLint。Maker 选用的 ESLint 阶段使用官方 API 读取项目的配置并保留 ESLint 严重程度。
 
 .. source:: 首次提出的迁移要求
    :id: req-governance-migration-source
@@ -311,7 +317,9 @@
 .. verification:: CLI 与检查服务返回相同的结构化诊断
    :id: verification-check-diagnostics
    :status: approved
-   :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker
+   :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker, impl-official-configuration
+
+   test/sdk.test.ts 验证初始无 ESLint 配置时 init 写出的内容。独立核对 TS 和 TSX 的有效规则与严重程度，验证只在 @throws 中引用的类型、真正未使用的导入和未定义的异常类型。test/aot.ts 核对独立程序初始化写出的配置。
 
    `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。用联合类型收窄前后的 typeof 比较验证 0.9.0 只报告收窄后多余的比较。名义类用例核对构造器参数属性的提醒，以及仅含该语法糖的类仍缺少名义屏障。隐式构造器与指向隐式基类的 ``super()`` 不使检查中断。游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
 
@@ -487,7 +495,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   maker-ts 和游戏模板都提供可单独运行的 jscpd，使用同等配置，比官方默认值更宽松。模板提供默认配置，生成项目可以修改或删除 jscpd 配置、命令和依赖。工程检查、构建和提交不得强制运行 jscpd，也不得恢复用户已删除的配置。
+   maker-ts 和游戏模板都提供可单独运行的 jscpd，使用同等配置，比官方默认值更宽松。初始化保留项目根目录的 .jscpd.json，check:duplicates 直接读取该文件。生成项目可以修改或删除 jscpd 配置、命令和依赖。工程检查、构建和提交不得强制运行 jscpd，也不得恢复用户已删除的配置。
 
 .. interpretation:: 单独检查较长的重复片段
    :id: interpretation-game-jscpd
@@ -501,14 +509,14 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: interpretation-game-jscpd, interpretation-tsx-duplicate-exclusion
 
-   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/，游戏通过 npm run jscpd 扫描 src/。工具使用模板配置，游戏使用根目录 .jscpd.json，扫描 TypeScript，排除 TSX、声明文件和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。CheckService 不装配或调用 jscpd 扫描器，配置、脚本与依赖由项目自行维护。
+   模板直接依赖工具仓库锁定的 jscpd。工具仓库通过 pnpm run jscpd 扫描 src/，游戏通过 npm run check:duplicates 扫描 src/。工具使用 templates/game/.jscpd.json，游戏使用初始化交付的根目录 .jscpd.json。两者扫描 src/，排除 TSX、类型声明和 SDK 支持文件。最少行数从 5 提到 10，最少 token 数从 50 提到 100。结果输出到控制台。CheckService 不装配或调用 jscpd 扫描器，配置、脚本与依赖由项目自行维护。
 
 .. implementation:: 脚手架交付独立检查命令与配置
    :id: impl-game-jscpd
    :status: active
    :implements: design-game-jscpd
 
-   根目录 package.json 直接引用 templates/game/.maker/jscpd.json。ProjectScaffolder 在新建工程时交付 .jscpd.json、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。移除 CheckService 的 CloneInspection 依赖和 CloneScanner 实现。
+   根目录 package.json 直接引用 templates/game/.jscpd.json。ProjectScaffolder 在新建工程时交付 .jscpd.json、npm 脚本、开发依赖、锁文件和 AGENTS.md 操作说明。移除 CheckService 的 CloneInspection 依赖和 CloneScanner 实现。
 
 .. verification:: 验证独立检查的交付和检测范围
    :id: verification-game-jscpd

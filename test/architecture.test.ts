@@ -3,10 +3,14 @@ import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
-import { relative } from 'node:path'
+import { extname, relative } from 'node:path'
 import { test } from 'node:test'
 import ts from 'typescript'
 import manifest from '../package.json' with { type: 'json' }
+import initialization from '../docs/requirements/sources/initialization.json' with { type: 'json' }
+import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
+import { GameCommands } from '../src/workspace/GameCommands.ts'
+import { NpmInstall } from '../src/infrastructure/NpmInstall.ts'
 import { Main } from '../src/bootstrap/main.ts'
 import { RuntimeReport } from '../src/application/RuntimeReport.ts'
 import { MakerWorkflow } from '../src/application/maker/MakerWorkflow.ts'
@@ -27,9 +31,148 @@ import {
 /**
  * @need verification: verification-maker-c4-architecture
  */
+test('游戏脚本、CLI 帮助和工具分发共用分层命令，旧入口不再执行', async (t) => {
+  const files = new ProjectScaffolder().create()
+  const { scripts } = JSON.parse(files.get('package.json')!)
+  assert.deepEqual(scripts, initialization.scripts)
+  assert.equal(scripts['check:duplicates'], 'jscpd --config .jscpd.json src')
+  assert.equal(
+    files.get('.jscpd.json'),
+    readFileSync('templates/game/.jscpd.json', 'utf8').replaceAll('\r\n', '\n'),
+  )
+  assert.equal(manifest.scripts.jscpd, 'jscpd --config templates/game/.jscpd.json src')
+  const output: string[] = []
+  t.mock.method(console, 'log', (line: string) => output.push(line))
+  t.mock.method(console, 'error', () => {})
+  const script = t.mock.method(NpmInstall, 'script', () => 7)
+  assert.equal(await Main.run(['--help']), 0)
+  const names = output.map((line) => line.split(' ')[1]!)
+  assert.deepEqual(names, [
+    '--version',
+    ...Object.keys(scripts),
+    ...(existsSync('workspaces/maker-empty-sdk/.emmylua') ? ['sync-sdk'] : []),
+  ])
+  assert.equal(new Set(names).size, names.length)
+  assert.equal(new Set(Object.values(scripts)).size, Object.keys(scripts).length)
+  for (const [name, target] of Object.entries<string>(scripts)) {
+    if (target.startsWith('maker-ts ')) {
+      assert.equal(target, 'maker-ts ' + name)
+      continue
+    }
+    assert.equal(await Main.run([name, '--version']), 7, name)
+    assert.deepEqual(script.mock.calls.at(-1)!.arguments, [name, ['--version']])
+  }
+  for (const name of [
+    'typecheck',
+    'lint',
+    'jscpd',
+    'architecture',
+    'dev',
+    'verify',
+    'preview',
+    'doctor',
+    'submit',
+    'requirements:check',
+  ])
+    assert.equal(await Main.run([name, '--help']), 2, name)
+})
+
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
+test('工程默认检查遵循项目保留的脚本和开发依赖，显式参数可以选择阶段', async (t) => {
+  const game = JSON.parse(new ProjectScaffolder().create().get('package.json')!)
+  const scripts = new Map(Object.entries<string>(game.scripts))
+  const deps = new Map(Object.entries<string>(game.devDependencies))
+  const check = t.mock.method(CheckService.prototype, 'check', async () => ({
+    files: 1,
+    diagnostics: [],
+  }))
+  t.mock.method(console, 'log', () => {})
+  t.mock.method(ProjectScaffolder, 'checkStages', () => GameCommands.stages(scripts, deps))
+  const stages = async (...args: string[]) => {
+    assert.equal(await Main.run(['check', ...args]), 0)
+    return check.mock.calls.at(-1)!.arguments[2]
+  }
+  const defaults = await stages()
+  assert.deepEqual(defaults, { eslint: true, prettier: true })
+  assert.equal(await ProjectCommand.check(process.cwd()), 0)
+  assert.deepEqual(check.mock.calls.at(-1)!.arguments[2], defaults)
+  assert.deepEqual(await stages('--stages', 'none'), { eslint: false, prettier: false })
+  assert.deepEqual(await stages('--stages', 'eslint'), { eslint: true, prettier: false })
+  assert.deepEqual(await stages('--stages', 'prettier'), { eslint: false, prettier: true })
+  scripts.delete('check:eslint')
+  assert.deepEqual(await stages(), { eslint: false, prettier: true })
+  scripts.set('check:eslint', 'eslint test')
+  deps.delete('prettier')
+  assert.deepEqual(await stages(), { eslint: false, prettier: false })
+})
+
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
+test('手册命令表、公开页面、指南和技能示例与游戏 CLI 一致', async (t) => {
+  const files = new ProjectScaffolder().create()
+  const help = new Map<string, string>()
+  t.mock.method(console, 'log', (line: string) => help.set(line.split(' ')[1]!, line))
+  assert.equal(await Main.run(['--help']), 0)
+  const manual = readFileSync('CLI.md', 'utf8').replaceAll('\r\n', '\n')
+  const table = manual
+    .split('<!-- game-commands:begin -->')[1]!
+    .split('<!-- game-commands:end -->')[0]!
+  assert.equal(table.trim(), GameCommands.table())
+  const documents = new Map(files)
+  for (const path of [
+    'README.md',
+    'AGENTS.md',
+    'CLI.md',
+    'test/games/README.md',
+    ...globSync(['docs/*.html', 'docs/requirements/sources/*.rst']),
+  ])
+    documents.set(path, readFileSync(path, 'utf8'))
+  const scripts = new Set(Object.keys(JSON.parse(files.get('package.json')!).scripts))
+  const errors: string[] = []
+  const makerExamples = new Map<string, string>()
+  for (const [path, text] of documents) {
+    if (!['.md', '.html', '.rst'].includes(extname(path))) continue
+    for (const [index, line] of text.split('\n').entries()) {
+      const examples =
+        // eslint-disable-next-line maker-test-regex/usage -- 每条命令独立取参，遇到下一条命令或 Markdown 分隔符时停止。
+        /(?<![\w-])(npm run|maker-ts) ([a-z][\w:-]*)([^`。<，]*?)(?=npm run |maker-ts |[`。<，]|$)/g
+      for (const [, prefix, name, args] of line.matchAll(examples)) {
+        const location = path + ':' + (index + 1) + ' ' + name
+        if (!(prefix === 'npm run' ? scripts.has(name!) : help.has(name!))) errors.push(location)
+        if (name === 'maker') {
+          // eslint-disable-next-line maker-test-regex/usage -- 提取 Maker 子命令，省略 npm 参数分隔符及后面的选项。
+          const action = args!.match(/^(?: --)? ([a-z][a-z-]*(?: [a-z][a-z-]*)*)/)
+          if (action) makerExamples.set(action[1]!, location)
+          continue
+        }
+        // eslint-disable-next-line maker-test-regex/usage -- 将文档与帮助中的完整选项名逐项比对。
+        const flags = /--[a-z][a-z-]*/g
+        const allowed = new Set(help.get(name!)?.match(flags))
+        allowed.add('--help')
+        for (const [flag] of args!.matchAll(flags))
+          if (!allowed.has(flag)) errors.push(location + ' ' + flag)
+      }
+    }
+  }
+  assert.deepEqual(errors, [])
+  assert.ok(makerExamples.has('image generate'))
+  for (const [action, location] of makerExamples)
+    assert.equal(
+      await Main.run(['maker', 'help', ...action.split(' ')]),
+      0,
+      location + ' ' + action,
+    )
+})
+
+/**
+ * @need verification: verification-maker-c4-architecture
+ */
 test('architecture is routed through requirements-trace', async () => {
   assert.deepEqual(manifest.bin, { 'maker-ts': 'src/bootstrap/main.ts' })
-  assert.equal(await Main.run(['architecture']), 0)
+  assert.equal(await Main.run(['check:architecture']), 0)
 })
 
 /**
@@ -121,7 +264,7 @@ test('JSON 预览的构建日志写入标准错误，构建失败只输出一份
       return 1
     },
   )
-  assert.equal(await Main.run(['preview', '--json']), 1)
+  assert.equal(await Main.run(['test:visual', '--json']), 1)
   assert.deepEqual(errors, ['编译诊断'])
   assert.equal(messages.length, 1)
   assert.deepEqual(JSON.parse(messages[0]!), {

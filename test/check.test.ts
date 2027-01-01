@@ -1,4 +1,5 @@
 import { MakerPackage } from '../src/workspace/MakerPackage.ts'
+import { GameConfiguration } from '../src/workspace/GameConfiguration.ts'
 import { staticOop, Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
@@ -179,10 +180,7 @@ test('模板默认允许新增 SDK 模块，显式开启封闭世界规则时按
   assert.deepEqual(project.errors, [])
   assert.ok(project.program.isSome())
   const program = project.program.value
-  writeFileSync(
-    join(root, 'eslint.config.ts'),
-    readFileSync('templates/game/eslint.config.ts', 'utf8'),
-  )
+  writeFileSync(join(root, 'eslint.config.ts'), GameConfiguration.eslint())
   const eslint = new ESLint({ cwd: root })
   const reports = await eslint.lintText(source, { filePath: join(root, 'src/main.ts') })
   const forbidden = reports

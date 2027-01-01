@@ -19,7 +19,7 @@ export class RuntimeCheck {
   private constructor() {}
   /**
    * @need implementation: impl-cloud-workflow
-   * @fallback verify 和单独指定用例时默认内存验收，指定截图帧时选择图形预览。
+   * @need implementation: impl-maker-c4-architecture
    * @fallback 未指定截图帧时用第 60 帧。
    * @fallback 图形验收默认在截图后继续 80 帧，内存验收默认运行 120 帧。
    */
@@ -35,7 +35,6 @@ export class RuntimeCheck {
         height: { type: 'string' },
         expect: { type: 'string', multiple: true, default: [] },
         json: { type: 'boolean', default: false },
-        mode: { type: 'string' },
         runtime: { type: 'string', default: '' },
         network: { type: 'boolean', default: false },
         'screenshot-frame': { type: 'string' },
@@ -44,18 +43,11 @@ export class RuntimeCheck {
     const name: string = values.case
     const { 'screenshot-frame': screenshot }: RuntimeArguments = values
     const capture: Option<string> = Option.fromUndefined(screenshot)
-    const selected: Option<string> = Option.fromUndefined(values.mode)
-    const mode: string = selected.getOr(
-      command === 'verify' || (name.length > 0 && capture.isNone()) ? 'validate' : 'both',
-    )
-    if (mode !== 'validate' && mode !== 'both')
-      throw new RuntimeOptionError('--mode 只能是 validate 或 both')
-    if (command === 'verify' && selected.isSome())
-      throw new RuntimeOptionError('verify 使用内存验收，请用 preview 指定 --mode')
-    if (values.built && (command !== 'verify' || name.length > 0))
-      throw new RuntimeOptionError('--built 仅用于 verify 正式入口，不能同时指定 --case')
+    const mode: string = command === 'test:runtime' ? 'validate' : 'both'
+    if (values.built && (mode !== 'validate' || name.length > 0))
+      throw new RuntimeOptionError('--built 仅用于 test:runtime 正式入口，不能同时指定 --case')
     if (mode === 'validate' && (capture.isSome() || values.network))
-      throw new RuntimeOptionError('--screenshot-frame 和 --network 需要 preview --mode both')
+      throw new RuntimeOptionError('--screenshot-frame 和 --network 需要 test:visual')
     RuntimeCheck.checkCase(name)
     if (values.runtime.length > 0 && mode === 'both' && !existsSync(values.runtime))
       throw new RuntimeOptionError('--runtime 找不到原生可执行文件 ' + values.runtime)

@@ -63,8 +63,8 @@ class AuthorFlow {
     )
     const invoke = (args: string[], expected = 0) => {
       const result = spawnSync(
-        args[1] === 'preview' ? isolated : process.execPath,
-        [...(args[1] === 'preview' ? [process.execPath] : []), ...args],
+        args[1] === 'test:visual' ? isolated : process.execPath,
+        [...(args[1] === 'test:visual' ? [process.execPath] : []), ...args],
         {
           cwd,
           encoding: 'utf8',
@@ -178,7 +178,7 @@ export class Game {
   const main = join(cwd, 'src/main.ts')
   const view = join(cwd, 'src/settings.tsx')
   AuthorWorkspace.assertWorkspace(cwd)
-  command(['typecheck'])
+  command(['check:types'])
   command(['check'])
   command(['build'])
   const target = cwd
@@ -245,14 +245,14 @@ export class Game {
     )
     assert.ok(issue, JSON.stringify(report))
     const location = basename(issue.file) + ':' + issue.line + ':' + issue.column
-    for (const action of ['typecheck', 'build']) {
+    for (const action of ['check:types', 'build']) {
       const output = command([action], 1)
       assert.ok(output.includes(location) && output.includes(reason), output)
     }
     writeFileSync(file, original)
   }
   rmSync(other)
-  const watcher = spawn(process.execPath, [resolve('src/bootstrap/main.ts'), 'dev'], {
+  const watcher = spawn(process.execPath, [resolve('src/bootstrap/main.ts'), 'build:watch'], {
     cwd,
     windowsHide: true,
   })
@@ -304,14 +304,11 @@ export class Game {
    * @need verification: verification-build-artifact-agents
    */
   writeFileSync(main, 'invalid TypeScript!')
-  const built = command(['verify', '--built', '--frames', '120'])
+  const built = command(['test:runtime', '--built', '--frames', '120'])
   assert.ok(built.includes('PASS main.lua'), built)
   writeFileSync(main, game)
   const validate = await AuthorFlow.runtimeValidation(t, cwd, command)
-  const invalidNetworkPreview = command(
-    ['preview', '--mode', 'both', '--network', '--screenshot-frame', '60'],
-    1,
-  )
+  const invalidNetworkPreview = command(['test:visual', '--network', '--screenshot-frame', '60'], 1)
   assert.ok(
     invalidNetworkPreview.includes('--network is only valid for network/server projects.'),
     invalidNetworkPreview,
@@ -328,11 +325,9 @@ export class Game {
     ] as const) {
       const { data, directory } = validate(
         [
-          'preview',
+          'test:visual',
           '--expect',
           marker,
-          '--mode',
-          'both',
           '--width',
           String(width),
           '--height',
@@ -370,7 +365,7 @@ async function verifyMemory(cwd: string, name: string, marker: string, expected 
     '--allow-child-process',
     '--allow-addons',
     resolve('src/bootstrap/main.ts'),
-    'verify',
+    'test:runtime',
     '--json',
     '--expect',
     marker,
@@ -632,9 +627,7 @@ export class Game {
 }`,
   )
   const output = command([
-    'preview',
-    '--mode',
-    'both',
+    'test:visual',
     '--scenario',
     'settings-debug',
     '--case',
@@ -823,7 +816,7 @@ export function find():string{
   AuthorWorkspace.assertCompiled(game, true, compiler)
   const result = spawnSync(
     process.execPath,
-    [resolve('src/bootstrap/main.ts'), 'verify', '--built', '--json', '--frames', '30'],
+    [resolve('src/bootstrap/main.ts'), 'test:runtime', '--built', '--json', '--frames', '30'],
     { cwd: game, encoding: 'utf8', windowsHide: true },
   )
   assert.equal(result.status, 1, result.stderr)
