@@ -57,3 +57,31 @@ test('default suites, CI jobs and verification anchors agree', () => {
     assert.deepEqual([...anchors].sort(), suite.needs.sort(), suite.file)
   }
 })
+
+/**
+ * @need verification: verification-acceptance-matrix
+ */
+test('CI 恢复 Web 引擎后始终校验安装，首次安装成功即保存再运行验收', () => {
+  const { steps } = parse(readFileSync(matrix.workflows.check, 'utf8')).jobs.check
+  const index = steps.findIndex(
+    (step: { run?: string }) =>
+      step.run === 'node src/bootstrap/main.ts maker runtime install --target web',
+  )
+  assert.ok(index > 0)
+  const restore = steps[index - 1]
+  const install = steps[index]
+  const save = steps[index + 1]
+  assert.equal(restore.uses.split('@')[0], 'actions/cache/restore')
+  assert.deepEqual(restore.with.path.trim().split('\n'), [
+    '~/.taptap-maker/web-runtime/installation.json',
+    '~/.taptap-maker/web-runtime/runtime-*',
+  ])
+  assert.ok(restore.with.key.includes('hashFiles('))
+  assert.equal(install.if, undefined)
+  assert.equal(install['continue-on-error'], undefined)
+  assert.equal(save.uses.split('@')[0], 'actions/cache/save')
+  assert.equal(save.if, 'steps.' + restore.id + ".outputs.cache-hit != 'true'")
+  assert.equal(save.with.key, '${{ steps.' + restore.id + '.outputs.cache-primary-key }}')
+  assert.equal(save.with.path, restore.with.path)
+  assert.equal(steps[index + 2].run, matrix.jobs.check.command)
+})

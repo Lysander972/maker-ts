@@ -761,7 +761,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-runtime-evidence-1, dsn-cli-network-preview, dsn-maker-workspace-mapping-1, dsn-author-flow, dsn-cli-runtime-platform-selection
 
-   工作区 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。
+   工作区 CLI 提供 preview、verify、dev。预览可选运行报告、截图帧及视口，`--network` 将联机模式及按本地构建版本生成的测试服务清单传递给 Maker Runtime；验证要求运行标记并保留来源/产物哈希；开发命令监听源码和资源变化后重建。产品工作流验收矩阵唯一位于 test/acceptance-matrix.json。工具仓库的 check.yml 使用 actions/cache 的 restore 和 save 步骤复用 Maker 的 web-runtime 安装目录。
 
 .. verification:: 运行工作流及默认测试覆盖矩阵
    :id: verification-cli-runtime-workflows
@@ -775,7 +775,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: impl-author-flow, impl-cli-runtime-workflows, impl-maker-store-sample, impl-requirements-trace
 
-   验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。
+   验证同一多行 JSDoc 中的多个验证 ID 均被收录，单行注释不作为锚点。核对引擎缓存的范围、键和执行顺序，命中仍运行安装检查，安装失败时阻断保存与验收。
 
    test/acceptance-matrix.json 是项目工作流的唯一验收索引，逐项列出需求 ID、测试文件、默认命令和行为案例，并映射 check 与 npm 工作流。pnpm test 运行索引中的全部套件。编译入口与转译用例、资源构建与 TSX 事件用例分别在独立 Node 测试进程运行，避免同一进程累积多组 SDK 编译上下文。GitHub Actions 仅使用托管 ubuntu-latest runner；需 Maker Runtime 的 author-flow 套件标记为 local，由 `pnpm run test:author-flow` 在已安装运行时的环境执行，不进入 CI。
 
@@ -992,7 +992,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1
 
-   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。并行验收用例共享同一套 Web 引擎和验收资源，CI 在运行用例前通过 `maker runtime install --target web` 完成安装。运行时证据应关联源码、生成结果、声明版本和需求 ID。
+   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。并行验收用例共享同一套 Web 引擎和验收资源。CI 按平台、依赖锁和引擎安装实现恢复官方 Web Runtime 的安装记录、引擎及验收资源。每次都执行 `maker runtime install --target web` 检查并补齐安装。缓存未命中时在安装成功后、运行测试前保存，排除凭据、安装锁和未完成的下载。运行时证据应关联源码、生成结果、声明版本和需求 ID。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands

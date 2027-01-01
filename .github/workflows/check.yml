@@ -17,5 +17,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
       - run: pnpm run check:architecture
+      - uses: actions/cache/restore@v6
+        id: runtime
+        with:
+          path: &runtime-paths |
+            ~/.taptap-maker/web-runtime/installation.json
+            ~/.taptap-maker/web-runtime/runtime-*
+          key: maker-web-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'src/maintenance/build-maker.ts', 'src/infrastructure/web-install.ts', 'src/infrastructure/maker-web.ts') }}
       - run: node src/bootstrap/main.ts maker runtime install --target web
+      - uses: actions/cache/save@v6
+        if: steps.runtime.outputs.cache-hit != 'true'
+        with:
+          path: *runtime-paths
+          key: ${{ steps.runtime.outputs.cache-primary-key }}
       - run: pnpm run test:static
