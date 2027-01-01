@@ -596,12 +596,12 @@ class MakerBuild {
       code = code.replace(sourcePath, outputPath)
     }
     code +=
-      '\nimport {WebRuntimeInstall} from "./web-install.ts";\nimport {ValidationResources} from "./maker-web.ts";const {workspaceRuntimeRoot,workspaceWebFiles,workspacePlayer,installValidationResources}=ValidationResources;\n'
+      '\nimport {WebRuntimeInstall} from "../cli/web-install.ts";\nimport {ValidationResources} from "../cli/maker-web.ts";const {workspaceRuntimeRoot,workspaceWebFiles,workspacePlayer,installValidationResources}=ValidationResources;\n'
     code += '\nexport {webRuntimeInstallation,readPreviewRecord};\n'
-    code += '\nimport {MakerMetadata} from "./maker-meta.ts";\n'
+    code += '\nimport {MakerMetadata} from "../cli/maker-meta.ts";\n'
     code +=
       '\nimport {Option} from "static-oop-for-aot";\nimport {MakerEnvironment} from "#maker-environment";\n'
-    code += 'import {MakerOutput} from "./maker/output.ts";\n'
+    code += 'import {MakerOutput} from "../cli/maker/output.ts";\n'
     code = code
       .replaceAll(
         'JSON.stringify(sanitizeDiagnosticValue(progress))',
@@ -705,7 +705,7 @@ class MakerBuild {
       code = code.replace(start, replacement)
     }
     code +=
-      '\nimport {MakerDestination} from "./maker/destination.ts";\nfunction saveSelectedAsset(options){return materializeAssetAtPath({...options,relativePath:MakerDestination.selected(options.targetDir,options.destination,Option.fromUndefined(options.index),options.extension)})}\n'
+      '\nimport {MakerDestination} from "../cli/maker/destination.ts";\nfunction saveSelectedAsset(options){return materializeAssetAtPath({...options,relativePath:MakerDestination.selected(options.targetDir,options.destination,Option.fromUndefined(options.index),options.extension)})}\n'
 
     code = code
       .replace(
@@ -830,7 +830,7 @@ class MakerBuild {
   }`,
       'export {prepareRemoteProxyToolArgsAsync as prepareWorkspaceArgs,materializeRemoteProxyToolAssets as saveWorkspaceResult};',
       'export {getCloudGitStatus,getCloudGitDiff,commitCloudGit};',
-      'import {MakerProxy} from "./maker/proxy.ts";',
+      'import {MakerProxy} from "../cli/maker/proxy.ts";',
       'export {submitWorkspace,runApps,runLogsWatch,queryCharacters,createConsoleExecutor,executePreviewOperation,executeQrcodeCommand,PreviewOwner,runPatSet,parseArgs,runInit,listMakerTools,createMakerRemoteProxyManager,invokeMaker,runRemoteBuildCurrentDirectory,inspectMakerProjectHealth,inspectMakerProjectInitialization,previewInstallation,runSkillValidation,generateResourceMeta,VERSION4 as version};',
     ].join('\n')
 
@@ -859,7 +859,7 @@ class MakerBuild {
     })
     const bundle: Option<OutputFile> = Option.fromUndefined(result.outputFiles[0])
     if (bundle.isNone()) throw new MakerBuildError('esbuild 未生成 Maker 入口')
-    writeFileSync(join(output, 'maker.bundle'), bundle.value.contents)
+    writeFileSync('src/cli/maker/maker.bundle', bundle.value.contents)
     for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
       copyFileSync(join(dirname(source), '..', file), join(output, file))
   }

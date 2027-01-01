@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { MakerPackage } from '../../bin/package-context.ts'
+import { MakerPackage } from '../workspace/MakerPackage.ts'
 import { globSync, chmodSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'

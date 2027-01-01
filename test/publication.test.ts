@@ -13,8 +13,8 @@ import {
   npmReadme,
   publishOnce,
   requireOidc,
-} from '../bin/package-npm.ts'
-import { Publication } from '../bin/publication.ts'
+} from '../src/maintenance/package-npm.ts'
+import { Publication } from '../src/maintenance/publication.ts'
 const { assets, publicReadme } = Publication
 import { Store } from '../templates/game/.maker/examples/store/src/store-state.ts'
 
@@ -429,7 +429,8 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
     ...platforms.map((target) => target + '.mjs.map'),
     'chunks',
     'templates/game',
-    'bin/validation-worker.ts',
+    'src/cli/maker/maker.bundle',
+    'src/cli/validation-worker.ts',
     'src/compiler/runtime/stack.ts',
     'src/compiler/runtime/lua.d.ts',
     'src/sdk/api',
@@ -463,7 +464,7 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   assert.ok(existsSync('.github/workflows/npm.yml'))
   assert.equal(
     JSON.parse(readFileSync('package.json', 'utf8')).scripts['publish:npm'],
-    'node bin/package-npm.ts publish',
+    'node src/maintenance/package-npm.ts publish',
   )
 })
 

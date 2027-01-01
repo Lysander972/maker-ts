@@ -26,7 +26,7 @@ const compiler = new TypeScriptToLuaCompiler()
 test('游戏依赖在 Maker Runtime 保留受检异常和 Option 的行为', (t) => {
   const cwd = AuthorWorkspace.create(t, 'library-')
   const cli = (...args: string[]) =>
-    execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+    execFileSync(process.execPath, [resolve('src/bootstrap/main.ts'), ...args], {
       cwd,
       windowsHide: true,
       encoding: 'utf8',
@@ -215,12 +215,12 @@ export class Game {
 `,
   )
   const build = new BuildCommand(compiler, root)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root, true, compiler)
   const result = spawnSync(
     process.execPath,
     [
-      resolve('bin/maker-ts.ts'),
+      resolve('src/bootstrap/main.ts'),
       'verify',
       '--built',
       '--json',
@@ -253,7 +253,7 @@ test('Maker Runtime reports game exceptions with TypeScript frames', async (t) =
 `,
   )
   const cli = (args: string[]) =>
-    spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+    spawnSync(process.execPath, [resolve('src/bootstrap/main.ts'), ...args], {
       cwd: root,
       windowsHide: true,
       encoding: 'utf8',
@@ -286,7 +286,7 @@ export class Game {
 }
 `,
     )
-    assert.equal(await build.run(['build']), 0)
+    assert.equal(await build.build(), 0)
     AuthorWorkspace.assertCompiled(root, true, stackCompiler)
     const report = cli(['verify', '--built', '--json', '--frames', '30'])
     assert.equal(report.status, 1)

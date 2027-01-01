@@ -19,22 +19,8 @@ export class MakerOptionsError extends CheckedException {
   }
 }
 
-/**
- * @need implementation: impl-maker-workspace-commands
- */
-export interface Field {
-  label: string
-  description: string
-  required: boolean
-  multiple: boolean
-  choices: readonly string[]
-  number: boolean
-  target: string
-  negative: boolean
-}
-
-import type { Fields, Values } from './protocol.ts'
-export type { Fields, Values } from './protocol.ts'
+import type { Field, Fields, Values } from './protocol.ts'
+export type { Field, Fields, Values } from './protocol.ts'
 export class MakerOptions {
   private constructor() {}
   public static option(label: string, description: string, settings: Partial<Field> = {}): Field {

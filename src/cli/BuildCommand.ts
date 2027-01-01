@@ -278,31 +278,24 @@ export class BuildCommand {
    * 构建产物路径越界。
    * @throws {ResourceError}
    */
-  public async run(
-    args: readonly string[],
-    receive: Option<SourceMapReceiver> = Option.None(),
-  ): Promise<number> {
-    const command: Option<string> = Option.fromUndefined(args[0])
-    if (
-      args.length !== 1 ||
-      command.isNone() ||
-      (command.value !== 'build' && command.value !== 'typecheck')
-    ) {
-      console.error('用法 maker-ts build | typecheck')
-      return 2
-    }
-    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', command.value === 'build')
+  public build(receive: Option<SourceMapReceiver> = Option.None()): Promise<number> {
+    return this.run(true, receive)
+  }
+
+  /** @throws {ResourceError} */
+  public typecheck(): Promise<number> {
+    return this.run(false, Option.None())
+  }
+
+  /** @throws {ResourceError} */
+  private async run(emit: boolean, receive: Option<SourceMapReceiver>): Promise<number> {
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', emit)
     if (analysis.isError()) {
       console.error(analysis.error.rule + ' ' + analysis.error.message)
       return 1
     }
     const { project, resources, compilation }: PreparedBuild = analysis.value
-    if (
-      command.value === 'build' &&
-      compilation.errors.length === 0 &&
-      !(await this.encode(resources))
-    )
-      return 1
+    if (emit && compilation.errors.length === 0 && !(await this.encode(resources))) return 1
     const { result, layouts, ui }: AuthorAnalysis = this.compile(analysis.value)
     const diagnostics: string[] = [
       ...result.diagnostics,
@@ -313,7 +306,7 @@ export class BuildCommand {
       for (const diagnostic of diagnostics) console.error(diagnostic)
       return 1
     }
-    if (command.value === 'typecheck') return 0
+    if (!emit) return 0
     if ((result.emitSkipped || result.files.length === 0) && ui.files.length === 0) {
       console.error('TypeScriptToLua 未生成 Lua 文件。')
       return 1

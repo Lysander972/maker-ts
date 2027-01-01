@@ -3,7 +3,7 @@ import { Option } from 'static-oop-for-aot'
 import { createRequire } from 'node:module'
 import type { MakerProxyManager } from './proxy.ts'
 import type { MakerLibraryExports, MakerLibrary, CanvasCharacterOptions } from './protocol.ts'
-import { MakerPackage } from '../package-context.ts'
+import { MakerPackage } from '../../workspace/MakerPackage.ts'
 /** Bun 编译需要静态字面量，Node 从安装包位置加载同一份构建产物。
  * @need implementation: impl-maker-workspace-commands
  */
@@ -74,9 +74,9 @@ export class MakerVendor {
   public static load(): MakerLibraryExports {
     const upstream: MakerLibraryExports =
       process.versions.bun !== undefined
-        ? require('../../templates/game/.maker/vendor/maker.bundle')
+        ? require('./maker.bundle')
         : createRequire(new URL('package.json', MakerPackage.locate()))(
-            './templates/game/.maker/vendor/maker.bundle',
+            './src/cli/maker/maker.bundle',
           )
     return upstream
   }

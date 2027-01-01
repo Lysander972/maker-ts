@@ -33,7 +33,6 @@ class StagedTree {
         (path) =>
           [
             'src/',
-            'bin/',
             'test/',
             'templates/game/',
             '.githooks/',

@@ -5,6 +5,7 @@ model {
       description '接收 CLI 命令并调用编译、检查、SDK 和工作区服务。'
       metadata {
         sourcePath 'src/cli'
+        entries ['src/cli/validation-worker.ts', 'src/cli/maker-meta.ts', 'src/cli/web-install.ts']
         files ['src/cli/**/*.ts']
         domainLayer 'presentation'
       }

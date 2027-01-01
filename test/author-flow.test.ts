@@ -18,7 +18,7 @@ import {
   readdirSync,
 } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { MakerAdapter } from '../bin/maker/library.ts'
+import { MakerAdapter } from '../src/cli/maker/library.ts'
 const makerLibrary = MakerAdapter.load
 import { test } from 'node:test'
 import { MakerPublicApi } from './maker-public.ts'
@@ -74,7 +74,7 @@ class AuthorFlow {
       return result.stdout + result.stderr
     }
     const command = (args: string[], expected = 0) =>
-      invoke([resolve('bin/maker-ts.ts'), ...args], expected)
+      invoke([resolve('src/bootstrap/main.ts'), ...args], expected)
     const read = (file: string) => readFileSync(join(cwd, file), 'utf8')
     AuthorWorkspace.scaffold(cwd)
     return { cwd, read, command }
@@ -166,7 +166,7 @@ test('new author project keeps typed references across check, TSX edits, build a
   for (const folder of ['src', 'assets'])
     cpSync(join(second, '.maker/examples/store', folder), join(second, folder), { recursive: true })
   AuthorWorkspace.assertWorkspace(second)
-  runSecond(resolve('bin/maker-ts.ts'), 'build')
+  runSecond(resolve('src/bootstrap/main.ts'), 'build')
   AuthorWorkspace.assertCompiled(second)
   function digest(root: string) {
     const hash = createHash('sha256')
@@ -208,7 +208,7 @@ test('new author project keeps typed references across check, TSX edits, build a
     writeFileSync(file, original)
   }
   rmSync(other)
-  const watcher = spawn(process.execPath, [resolve('bin/maker-ts.ts'), 'dev'], {
+  const watcher = spawn(process.execPath, [resolve('src/bootstrap/main.ts'), 'dev'], {
     cwd,
     windowsHide: true,
   })
@@ -328,7 +328,7 @@ async function verifyMemory(cwd: string, name: string, marker: string, expected 
     '--allow-worker',
     '--allow-child-process',
     '--allow-addons',
-    resolve('bin/maker-ts.ts'),
+    resolve('src/bootstrap/main.ts'),
     'verify',
     '--json',
     '--expect',

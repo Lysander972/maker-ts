@@ -2,6 +2,8 @@
 
 # TS 游戏工作区协作指南
 
+**硬性禁止 NIH（Not Invented Here，重复造轮子）。** 设计玩法、界面、测试和工具流程前，先核对项目已有实现、Maker SDK、maker-ts CLI 和成熟外部依赖。已有能力能满足需求时，必须直接复用其公开接口，禁止自行重写、复制源码或另建并行实现。只有部分需求未覆盖时，说明具体缺口，只补足缺失部分。
+
 **本地操作都在本目录用 `npm run` 查看脚本，用 `npm run check` 检查工程。** maker-ts 自动定位绑定、读写素材、检查配置、构建和运行。无需进入 `scripts/` 或 `built-assets/`、指定目标目录或手工搬运文件。云端服务按下方环境规则调用。用 `npm run doctor` 查看当前工作区。生成图片用 `npm run maker -- image generate`。
 
 游戏逻辑、状态和事件处理只写 TypeScript，界面只写 TSX。Lua 只作为编译产物。禁止手写、复制或通过声明文件接入 Lua 玩法模块。

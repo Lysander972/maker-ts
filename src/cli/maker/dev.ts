@@ -1,8 +1,5 @@
 import { Option } from 'static-oop-for-aot'
 import { watch, type FSWatcher, type WatchEventType, type WatchListener } from 'node:fs'
-interface DevelopmentBuild {
-  run(args: readonly string[]): Promise<number>
-}
 /**
  * @need implementation: impl-cli-runtime-workflows
  */
@@ -12,7 +9,7 @@ export class DevelopmentWatch {
   private running: boolean = false
 
   private readonly projectRoot: string
-  private readonly build: DevelopmentBuild
+  private readonly build: () => Promise<number>
 
   public constructor(projectRoot: string, build: DevelopmentWatch['build']) {
     this.projectRoot = projectRoot
@@ -21,7 +18,7 @@ export class DevelopmentWatch {
 
   private async rebuild(): Promise<number> {
     try {
-      return await this.build.run(['build'])
+      return await this.build()
     } catch (error: unknown) {
       console.error(error)
       return 1

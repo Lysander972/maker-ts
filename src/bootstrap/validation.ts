@@ -1,12 +1,12 @@
-import { MakerPackage } from './package-context.ts'
+import { MakerPackage } from '../workspace/MakerPackage.ts'
 /**
  * @need implementation: impl-case-run
  */
-import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
+import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
 import { type Stats, readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { createHash, type Hash } from 'node:crypto'
-import { MakerRuntime } from './maker/runtime.ts'
-import { RuntimeStack } from './maker/stack.ts'
+import { MakerRuntime } from '../cli/maker/runtime.ts'
+import { RuntimeStack } from '../cli/maker/stack.ts'
 import { dirname, join, resolve } from 'node:path'
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { createInterface, type Interface } from 'node:readline'
@@ -18,13 +18,13 @@ import {
   type Assessment,
   type ValidationReport,
   type RuntimeOptions,
-} from './runtime-options.ts'
-import { ValidationResources } from './maker-web.ts'
+} from '../cli/runtime-options.ts'
+import { ValidationResources } from '../cli/maker-web.ts'
 
 import { z } from 'zod'
 import { Option } from 'static-oop-for-aot'
-import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
-import { MakerAdapter } from './maker/library.ts'
+import { ProjectCommand } from './ProjectCommand.ts'
+import { MakerAdapter } from '../cli/maker/library.ts'
 
 class ValidationError extends Error {
   private readonly label: string = 'ValidationError'
@@ -35,8 +35,8 @@ class ValidationError extends Error {
     super(message)
   }
 }
-import type { ExitCode, ExitSignal, MakerLibrary } from './maker/protocol.ts'
-import type { AssetError } from '../src/compiler/AssetConfig.ts'
+import type { ExitCode, ExitSignal, MakerLibrary } from '../cli/maker/protocol.ts'
+import type { AssetError } from '../compiler/AssetConfig.ts'
 interface EngineFiles {
   script: string
   wasm: string
@@ -255,7 +255,7 @@ export class Validation {
     const pending: Set<string> = new Set(config.expected)
     const errors: string[] = []
     const source: string = readFileSync(
-      new URL('bin/validation-worker.ts', MakerPackage.locate()),
+      new URL('src/cli/validation-worker.ts', MakerPackage.locate()),
       'utf8',
     )
     const payload: string = JSON.stringify({

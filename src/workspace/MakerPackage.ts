@@ -1,5 +1,5 @@
 import { Option } from 'static-oop-for-aot'
-import manifest from '../package.json' with { type: 'json' }
+import manifest from '../../package.json' with { type: 'json' }
 
 /**
  * @need implementation: impl-bun-aot
@@ -13,7 +13,7 @@ export class MakerPackage {
   }
   public static locate(): URL {
     return MakerPackage.isBun()
-      ? new URL('../', import.meta.url)
+      ? new URL('../../', import.meta.url)
       : new URL('.', import.meta.resolve('#maker-package'))
   }
 

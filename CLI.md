@@ -238,4 +238,4 @@ npm run maker -- dialogue --line "店主:欢迎！" --line "玩家:你好" --out
 
 游戏工程的 `npm test` 运行 Node 测试，`npm run hooks:install` 在克隆后配置 Git 钩子。暂存树检查调用工作区 `node node_modules/maker-ts/npm-cli.mjs check`。
 
-工具仓库的 [CLI 入口](bin/maker-ts.ts) 调用[项目命令](src/bootstrap/ProjectCommand.ts)及[官方操作](bin/maker/maker.ts)。[项目绑定](bin/maker/initialize.ts)、[监听](bin/maker/dev.ts)、[图形预览](bin/maker/runtime.ts)和[内存验收](bin/validation.ts)随 npm 依赖安装的 maker-ts 运行。构建安装见 [README](README.md)。
+工具仓库的 [唯一 CLI 入口](src/bootstrap/main.ts) 登记命令与帮助，调用[项目操作](src/bootstrap/ProjectCommand.ts)及[官方操作](src/cli/maker/maker.ts)。[项目绑定](src/bootstrap/MakerInitializer.ts)、[监听](src/cli/maker/dev.ts)、[图形预览](src/cli/maker/runtime.ts)和[内存验收](src/bootstrap/validation.ts)随 npm 依赖安装的 maker-ts 运行。构建安装见 [README](README.md)。

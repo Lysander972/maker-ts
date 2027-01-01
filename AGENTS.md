@@ -7,6 +7,8 @@
 
 ## 反复点名过的明确要求
 
+- **硬性禁止 NIH（Not Invented Here，重复造轮子）。** 所有功能、检查、测试和工作流在设计前先核对已有工程能力、官方原生支持和成熟外部依赖。已有成熟实现能满足需求时，必须直接复用其公开接口，禁止自行重写、复制源码、另建并行实现或用私有封装替代。某项默认策略不符合需求时，复用其余能力，只实现有明确依据的项目差异。确有缺口时，在设计中写明核对过的接口、具体缺口和最小自有实现范围。评审和修复时删除被替代的重复实现及旁路。
+
 - 工具对自身开发启用全部规则，使用者通过官方配置自行决定规则、选项、严重程度、插件和白名单。游戏模板只提供可修改的推荐起点。禁止将工具仓库自检要求强加给用户工程，禁止恢复或另行执行用户已经修改、关闭、删除的推荐配置。
 - 已有官方入口、原生支持、通用规范和明确的标准配置文件位置时，必须直接采用。禁止自造私有配置字段、配置加载器、规则开关或其他旁路替代官方机制。ESLint 使用工程自己的 eslint.config.* 和官方执行入口，禁止在 package.json 的 maker 字段另设 ESLint 配置协议，禁止通过程序内追加规则覆盖用户选择。
 - 从来没说过TS和Lua混写 没有任何混合!!!!!! 一直是非常明确地只写TS和TSX以利用其类型能力 没有任何歧义; 工具要做的事是把Lua当成转译产物,类似于TS编译器生成JS一样只是改成生成Lua
@@ -63,7 +65,7 @@
 ### maker-ts 开源仓库
 
 - GitHub 仓库 `Lysander972/maker-ts` 的 `main` 分支保存完整工具链源码。GitHub Pages 从 `/docs` 发布。本机 `maker` 远端可继续保留 TapTap 游戏项目绑定。根目录 `LICENSE` 和 `docs/gpl-3.0.txt` 随 npm 包一起交付。
-- README 在 `<!-- public:end -->` 之前的内容进入 npm 发行包和对外文案；之后保留进一步的操作和维护说明。`bin/publication.ts` 提取 npm 文案并将源码链接指向 GitHub main。
+- README 在 `<!-- public:end -->` 之前的内容进入 npm 发行包和对外文案；之后保留进一步的操作和维护说明。`src/maintenance/publication.ts` 提取 npm 文案并将源码链接指向 GitHub main。
 - 官方仓库 `main` 的 package.json 或 npm.yml 更新时，`.github/workflows/npm.yml` 检查版本。已公开的版本只查询 registry。新版本由 prepare 保存归档，publish 通过 npm Trusted Publishing（OIDC）运行 `pnpm run publish:npm --archive`。本地使用 `pnpm run build:npm` 打包，手动发布从 GitHub Actions 派发该工作流。公开页面随附上游 Maker CLI 的 MIT 许可原文，更新依赖时从发行包 LICENSE 同步到 `docs/maker-cli-license.txt` 并核对版本和署名。自有代码采用 LGPL-3.0-only，仓库和 npm 包随附根目录 LICENSE，不建立标签或 Release。
 - 在完整仓库运行 `pnpm run games:prepare` 生成四个小游戏共享的脚手架与类型索引。各游戏目录通过 `npm run check`、`npm test`、`npm run build` 检查和构建。运行 `npm run preview` 后，按输出路径查看 `maker-evidence.json` 内的截图。在根目录运行 `pnpm run test:author-flow`，各独立工程的截图位于 `.tmp/maker-evidence-<随机后缀>/<运行 ID>/`。
 
@@ -75,7 +77,7 @@
 - 自动发布只用 GitHub Actions 的 `npm` 环境和 `id-token: write` 直接执行 npm publish。官方仓库为 `Lysander972/maker-ts`，工作流为 `npm.yml`。认证失败停止上传。已获回执的版本只核对 registry 与归档完整性。升级时同步 package.json 与 SDK 的 generatorVersion。游戏依赖从工具清单生成，锁文件由目标工程的 npm 生成。
 
 - 在仓库根目录执行 `pnpm install --frozen-lockfile` 安装锁定依赖。修改源码后使用项目格式化入口 `pnpm run format -- <文件或目录>`，由锁定的 Prettier 按 `package.json` 配置格式化。禁止直接调用 `node_modules` 内部路径或其他临时旁路运行格式化工具。`pnpm run check` 检查工具源码，`pnpm run check:architecture` 根据 `docs/architecture/` 自检源码分层和实际模块依赖，`pnpm test` 验证工程规则、SDK 生成和脚手架。`pnpm run check -- --json` 返回诊断数组，包含相对路径、行列、规则编号和修正建议。
-- 用 `pnpm run jscpd` 单独检查 `src/` 和 `bin/` 的重复代码，与游戏模板的 `npm run jscpd` 共用 `templates/game/.maker/jscpd.json`。
+- 用 `pnpm run jscpd` 检查 `src/` 的重复代码，与游戏模板的 `npm run jscpd` 共用 `templates/game/.maker/jscpd.json`。
 - 检查独立游戏工程时，使用 `pnpm run check -- --project ../Game --game-entry src/main.ts`。入口相对于项目目录解析。Native Method 由 Packages 中的独立 ESLint 包判定；maker-ts 不按 Node 模块名整表禁用。
 - `src/bootstrap` 负责装配。`inspection` 通过接口读取项目，运行时依赖不得指向 `cli`、`bootstrap` 和 `infrastructure`。`cli` 与 `infrastructure` 不互相引入，也不回引 `bootstrap`。
 - 更新 SDK 输入时，在工具仓库运行 `pnpm run sync-sdk`。核对 `workspaces/maker-empty-sdk/` 与 `src/sdk/` 中的静态事实、声明和版本锁。TS 游戏工作区使用 npm，模板依赖由 MakerPackage.gameManifest 从根清单选取。修改脚手架时，同步核对 `src/workspace/ProjectScaffolder.ts` 的迁移白名单和 `test/sdk.test.ts` 的独立预期清单。

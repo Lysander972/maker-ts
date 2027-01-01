@@ -80,9 +80,9 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   configure(83)
   // 源目录中的旧旁文件不应被复制到转码结果。
   write('home.png.meta', '{"uuid":"same"}')
-  assert.equal(await build.run(['typecheck']), 0)
+  assert.equal(await build.typecheck(), 0)
   assert.equal(existsSync(cache), false)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   const lua = () => readFileSync(join(root, 'scripts/main.lua'), 'utf8')
   const layout = 'built-assets/ui/form.ui.json'
   const ui = () => JSON.parse(readFileSync(join(root, layout), 'utf8'))
@@ -134,15 +134,15 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   const icon = read('icon.png')
   rmSync(cache, { recursive: true })
   writeFileSync(controller, readFileSync(controller, 'utf8') + '\n')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.deepEqual(readdirSync(cache), [])
   assert.deepEqual(read('icon.png'), icon)
   writeFileSync(join(output, 'icon.png'), 'broken')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.deepEqual(read('icon.png'), icon)
   const times = readdirSync(cache).map((f) => statSync(join(cache, f)).mtimeMs)
   configure(60)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.deepEqual(read('home.webp'), await sharp(image).webp({ quality: 60 }).toBuffer())
   assert.ok(readdirSync(cache).some((f) => times.includes(statSync(join(cache, f)).mtimeMs)))
   assert.equal(ui().backgroundImage, 'icon.png')
@@ -163,7 +163,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
     config,
     "export default {prune:{enabled:true},images:{enabled:true,format:'jpeg',quality:75}}",
   )
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.deepEqual(read('home.jpg'), await sharp(opaque).jpeg({ quality: 75 }).toBuffer())
   assert.ok(lua().includes('home.jpg'))
   assert.deepEqual(read('icon.png'), image)
@@ -175,7 +175,7 @@ test('asset build follows dependencies, converts bound paths and reconciles incr
   assert.equal(existsSync(join(output, 'home.jpg.meta')), false)
   write('home.png', image)
   writeFileSync(config, 'export default {}')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(existsSync(join(output, 'home.jpg')), false)
   assert.deepEqual(read('home.png'), image)
@@ -219,7 +219,7 @@ declare const selected:boolean
 export const image:Asset = selected ? files.icons.buy$png : files.icons.$$32_$$2d_背景$png
 ${gameEntry}`,
   )
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   const output = root
   const layout = 'built-assets/ui/form.ui.json'
@@ -260,7 +260,7 @@ ${gameEntry}`,
     [['button']],
   )
   const original = readFileSync(view, 'utf8')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.deepEqual(JSON.parse(readFileSync(join(output, layout), 'utf8')), json)
   assert.deepEqual(
     JSON.parse(readFileSync(join(root, '.maker/ui-references/form.ui.json'), 'utf8')),
@@ -315,7 +315,7 @@ test('file and directory members remain distinct across replacement and incremen
     header + 'export const refs = [' + bindings.join(',') + ']\n' + gameEntry,
   )
   writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   const original = index()
   assert.deepEqual(
@@ -341,7 +341,7 @@ test('file and directory members remain distinct across replacement and incremen
     view,
     header + 'export default <Panel backgroundImage={assets.金币图标$$2e_png.图标.小$png}/>',
   )
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(index().金币图标_png$, '金币图标_png')
   assert.equal(index().金币图标$$2e_png.图标.小$png, '金币图标.png/图标/小.png')
@@ -358,7 +358,7 @@ test('file and directory members remain distinct across replacement and incremen
       ),
   )
   writeFileSync(view, header + 'export default <Panel backgroundImage={assets.金币图标$png}/>')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(readFileSync(target, 'utf8'), 'restored')
   assert.deepEqual(index(), original)
@@ -398,8 +398,8 @@ test('output conflicts name both inputs, explain the collision and preserve earl
     ])
       assert.ok(diagnostic.message.includes(part), diagnostic.message)
     if (name.endsWith('.ui.json')) assert.ok(diagnostic.message.includes('避免使用 .ui.json 后缀'))
-    assert.equal(await build.run(['build']), 1)
-    assert.equal(await build.run(['typecheck']), 1)
+    assert.equal(await build.build(), 1)
+    assert.equal(await build.typecheck(), 1)
     const calls = errors.mock.calls.slice(-2)
     assert.equal(calls.length, 2)
     for (const call of calls) {
@@ -417,7 +417,7 @@ test('output conflicts name both inputs, explain the collision and preserve earl
   assert.ok(build.read().projection[0]!.message.includes('TSX 页面保留路径'))
   unlinkSync(join(ui, 'other.ui.json'))
   writeFileSync(join(ui, 'form-data.json'), 'resource')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.equal(JSON.parse(readFileSync(prior, 'utf8')).type, 'Panel')
   assert.equal(readFileSync(join(root, 'built-assets/ui/form-data.json'), 'utf8'), 'resource')
@@ -431,7 +431,7 @@ test('Unicode-equivalent outputs and Lua module names cannot alias another sourc
   writeFileSync(page, 'export default <Panel />')
   const asset = join(root, 'assets/ui/cafe\u0301.ui.json')
   writeFileSync(asset, 'resource')
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   const unicode = String(log.mock.calls[0]!.arguments[0])
   for (const part of [
     'Unicode 规范化后相同',
@@ -443,7 +443,7 @@ test('Unicode-equivalent outputs and Lua module names cannot alias another sourc
   unlinkSync(asset)
   for (const name of ['a.b', 'a_b'])
     writeFileSync(join(root, 'src', name + '.ts'), 'export const key = 1')
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   const lua = String(log.mock.calls[1]!.arguments[0])
   for (const part of ['src/a.b.ts', 'src/a_b.ts', 'scripts/a_b.lua', '重命名'])
     assert.ok(lua.includes(part), lua)
@@ -511,7 +511,7 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
     .read()
     .errors.filter((x) => String(x.messageText).includes('Texture2D 无法加载'))
   assert.equal(issues.length, 3)
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   assert.ok(!existsSync(join(root, 'build-artifacts')))
   writeFileSync(controller, calls + gameEntry)
   writeFileSync(
@@ -519,7 +519,7 @@ test('texture uses reject SVG and WebP while Svg and raw file access remain avai
     header +
       'export default <Panel backgroundImage={assets.good$png}><Svg src={assets.icon$svg}/></Panel>',
   )
-  assert.equal(await build.run(['typecheck']), 0)
+  assert.equal(await build.typecheck(), 0)
   mkdirSync(join(root, 'config'))
   writeFileSync(
     join(root, 'config/assets.ts'),

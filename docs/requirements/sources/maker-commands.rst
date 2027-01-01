@@ -18,7 +18,7 @@ Maker 命令的展示与隐藏
 .. design:: 逐项公开与拒绝调用的命令清单
    :id: dsn-maker-command-selection
    :status: active
-   :implements: interpretation-maker-command-selection, dsn-maker-workspace-commands
+   :implements: interpretation-maker-command-selection, dsn-maker-workspace-commands, dsn-maker-c4-architecture
 
    下方展示清单和隐藏清单是本设计的规范，以 @taptap/maker-mcp 1.0.1 和当前工作区为基线。具体取舍是设计决定。名称省略 maker-ts maker 前缀。展示项才可在帮助、参数查询、示例和执行入口出现。以下只统计完整动作名，分组名称与帮助语法均不算独立动作。隐藏项不注册，显式调用返回未知命令。工作台内部调用不会自动产生公开命令。新增上游动作默认不公开，先登记任务、必要性和结论，再同步实现与测试。
 
@@ -253,7 +253,7 @@ Maker 命令的展示与隐藏
    :status: active
    :implements: dsn-maker-command-selection
 
-   bin/maker-ts.ts 负责顶层分派。bin/maker/maker.ts 显式选取命令，集中登记各命令的选项、帮助、执行和结果翻译。services.ts 对接上游服务字段并登记逐项操作引导，receipts.ts 按结果状态翻译回执与下一步提示。内部构建和检查不另设官方入口。
+   maker 子命令由 MakerCommand 显式选取，集中登记各命令的选项、帮助、执行和结果翻译。services.ts 对接上游服务字段并登记逐项操作引导，receipts.ts 按结果状态翻译回执与下一步提示。内部构建和检查不另设官方入口。顶层分派遵循 dsn-maker-c4-architecture。
 
 .. verification:: 展示清单与实际操作一一相符
    :id: verification-maker-command-selection

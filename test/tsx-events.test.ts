@@ -1,6 +1,6 @@
 import { EventProject, gameEntry, form, main } from './event-project.ts'
 import { Option } from 'static-oop-for-aot'
-import { ValidationResources } from '../bin/maker-web.ts'
+import { ValidationResources } from '../src/cli/maker-web.ts'
 const { workspaceRuntimeRoot, workspaceWebFiles } = ValidationResources
 import assert from 'node:assert/strict'
 import {
@@ -91,7 +91,7 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   mkdirSync(join(root, 'assets'), { recursive: true })
   writeFileSync(asset, 'abc')
   writeFileSync(server, 'export const value = 1')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   const runtime = workspaceRuntimeRoot(root)
   const web = workspaceWebFiles(root)
@@ -113,18 +113,18 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   const before = times()
   writeFileSync(join(target, 'scripts/.luarc.json'), '{}')
   writeFileSync(join(target, 'built-assets/message.txt.meta'), 'identity')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.deepEqual(times(), before)
   unlinkSync(server)
   unlinkSync(view)
   writeFileSync(controller, 'export const value = ;')
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   assert.deepEqual(times(), before)
   assert.ok(existsSync(join(target, expired[0]!)))
   writeFileSync(controller, 'export const value = 2\n' + gameEntry)
   writeFileSync(asset, 'def')
   writeFileSync(join(target, 'built-assets/orphan.png'), 'orphan')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   for (const file of expired) {
     assert.equal(existsSync(join(target, file)), false)
@@ -137,7 +137,7 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
   writeFileSync(join(target, 'built-assets/message.txt'), 'xyz')
   assert.equal(readFileSync(join(runtime, 'assets/message.txt'), 'utf8'), 'xyz')
   assert.equal(readFileSync(asset, 'utf8'), 'def')
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.equal(readFileSync(join(target, 'built-assets/message.txt'), 'utf8'), 'def')
 })
 
@@ -146,7 +146,7 @@ test('构建按完整输出清除失效文件，仅改写内容变化的产物',
  */
 test('TSX event references survive in-memory conversion and remain static in Lua', async (t) => {
   const { root, view, build } = EventProject.create(t)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   const file = 'built-assets/ui/form.ui.json'
   const output = join(root, file)
@@ -212,7 +212,7 @@ test('TSX event references survive in-memory conversion and remain static in Lua
   const restored = EventProject.reverse(root, file)
   assert.equal(readFileSync(view, 'utf8'), form)
   assert.deepEqual(JSON.parse(new UiTsxCompiler().toJson(restored, view)), json)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.equal(readFileSync(output, 'utf8'), layout)
   assert.equal(readFileSync(join(scripts, 'main.lua'), 'utf8'), lua)
 })
@@ -274,7 +274,7 @@ export class Game {
   }
 }`,
   )
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(root)
   const lua = readFileSync(join(root, 'scripts/main.lua'), 'utf8')
   const params: string[] = []
@@ -385,7 +385,7 @@ export class Game {
       (key) => [9007, key],
     ),
   )
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   assert.equal(existsSync(join(root, 'scripts/main.lua')), false)
 })
 
@@ -462,7 +462,7 @@ UI.LoadJSON(form,wrong)`,
   )
   const first = main.split('\n').length
   for (const offset of [0, 1, 3, 4, 5, 6]) assert.ok(lines.includes(first + offset), String(offset))
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   assert.equal(existsSync(join(root, 'build-artifacts')), false)
 })
 
@@ -628,10 +628,10 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   const invalid = original.replace('../built-assets', '../assets')
   writeFileSync(settings, invalid)
   assert.equal(build.read().projection[0]?.file, '.project/settings.json')
-  assert.equal(await build.run(['build']), 1)
+  assert.equal(await build.build(), 1)
   assert.equal(readFileSync(settings, 'utf8'), invalid)
   writeFileSync(settings, original)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   assert.equal(readFileSync(project, 'utf8'), custom)
   const widgetTypes = join(root, '.maker/types/maker-ui.d.ts')
   assert.equal(existsSync(widgetTypes), false)
@@ -643,8 +643,8 @@ test('游戏仓库约束未引用的文件、脚本入口和打包目录，构�
   config.build['asset_dirs@web'] = ['../scripts', '../built-assets']
   const settingsText = JSON.stringify(config)
   writeFileSync(settings, settingsText)
-  assert.equal(await build.run(['typecheck']), 0)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.typecheck(), 0)
+  assert.equal(await build.build(), 0)
   assert.equal(readFileSync(project, 'utf8'), custom)
   assert.equal(readFileSync(settings, 'utf8'), settingsText)
   assert.equal(existsSync(join(root, 'build-artifacts')), false)

@@ -5,11 +5,11 @@ import ts from 'typescript'
 import { z } from 'zod'
 import prettier from 'prettier'
 import assert from 'node:assert/strict'
-import { UiContract } from '../test/maker-ui-contract.ts'
-import { MakerUiInput } from '../test/maker-ui.ts'
-import { UiPatches } from '../test/maker-ui-patches.ts'
-import { MakerPublicApi } from '../test/maker-public.ts'
-import patches from '../test/maker-ui-patches.json' with { type: 'json' }
+import { UiContract } from '../../test/maker-ui-contract.ts'
+import { MakerUiInput } from '../../test/maker-ui.ts'
+import { UiPatches } from '../../test/maker-ui-patches.ts'
+import { MakerPublicApi } from '../../test/maker-public.ts'
+import patches from '../../test/maker-ui-patches.json' with { type: 'json' }
 
 /**
  * @need implementation: impl-author-types

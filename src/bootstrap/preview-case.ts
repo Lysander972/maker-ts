@@ -1,12 +1,12 @@
-import type { AssetError } from '../src/compiler/AssetConfig.ts'
+import type { AssetError } from '../compiler/AssetConfig.ts'
 import { linkSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
-import { MakerRuntime } from './maker/runtime.ts'
-import { RuntimeStack } from './maker/stack.ts'
+import { ProjectCommand } from './ProjectCommand.ts'
+import { MakerRuntime } from '../cli/maker/runtime.ts'
+import { RuntimeStack } from '../cli/maker/stack.ts'
 import { Option } from 'static-oop-for-aot'
-import type { ValidationBuild } from '../src/cli/BuildCommand.ts'
-import type { RuntimeOptions } from './runtime-options.ts'
+import type { ValidationBuild } from '../cli/BuildCommand.ts'
+import type { RuntimeOptions } from '../cli/runtime-options.ts'
 
 /**
  * @need implementation: impl-cloud-workflow

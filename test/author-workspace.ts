@@ -14,12 +14,12 @@ import {
 } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { MakerPackage } from '../bin/package-context.ts'
+import { MakerPackage } from '../src/workspace/MakerPackage.ts'
 import { GameConfiguration } from '../src/workspace/GameConfiguration.ts'
 import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
 import { InitCommand } from '../src/cli/InitCommand.ts'
 import { GitWorkspaceAdapter } from '../src/infrastructure/GitWorkspaceAdapter.ts'
-import { archive, manifest } from '../bin/package-npm.ts'
+import { archive, manifest } from '../src/maintenance/package-npm.ts'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
@@ -37,7 +37,9 @@ export class AuthorWorkspace {
    */
   public static localManifest(): string {
     if (!AuthorWorkspace.packed) {
-      execFileSync(process.execPath, ['bin/package-npm.ts', 'pack'], { windowsHide: true })
+      execFileSync(process.execPath, ['src/maintenance/package-npm.ts', 'pack'], {
+        windowsHide: true,
+      })
       AuthorWorkspace.packed = true
     }
     const project = JSON.parse(MakerPackage.gameManifest())

@@ -13,7 +13,7 @@
     },
     "prepare": {
       "workflow": "npm",
-      "command": "node bin/package-npm.ts prepare",
+      "command": "node src/maintenance/package-npm.ts prepare",
       "runner": "ubuntu-latest",
       "trigger": ["push", "workflow_dispatch"],
       "condition": "github.repository == 'Lysander972/maker-ts' && github.ref == 'refs/heads/main'"

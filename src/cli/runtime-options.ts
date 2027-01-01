@@ -32,15 +32,14 @@ export interface Assessment {
   passed: boolean
   warnings: Failure[]
 }
-/**
- * @need implementation: impl-cloud-workflow
- */
-export interface Failure {
-  category: string
-  message: string
-}
-import type { Summary, Phase, ValidationReport, RuntimeArguments } from './maker/protocol.ts'
-export type { ValidationReport } from './maker/protocol.ts'
+import type {
+  Failure,
+  Summary,
+  Phase,
+  ValidationReport,
+  RuntimeArguments,
+} from './maker/protocol.ts'
+export type { Failure, ValidationReport } from './maker/protocol.ts'
 export class RuntimeCheck {
   private constructor() {}
   /**

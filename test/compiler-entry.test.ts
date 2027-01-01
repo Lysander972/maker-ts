@@ -1,3 +1,4 @@
+import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
 import { CompilerProject } from './compiler-project.ts'
 import { Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
@@ -15,10 +16,10 @@ import {
 import { SourceMap } from 'node:module'
 
 import { BuildCommand } from '../src/cli/BuildCommand.ts'
-import { MakerCommand } from '../bin/maker/maker.ts'
-import { MakerAdapter } from '../bin/maker/library.ts'
+import { MakerCommand } from '../src/cli/maker/maker.ts'
+import { MakerAdapter } from '../src/cli/maker/library.ts'
 const makerLibrary = MakerAdapter.load
-import { RuntimeStack } from '../bin/maker/stack.ts'
+import { RuntimeStack } from '../src/cli/maker/stack.ts'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -65,7 +66,7 @@ export class Game {
   const build = new BuildCommand(compiler, root)
   const scripts = join(root, 'scripts')
   const target = dirname(scripts)
-  assert.equal(await build.run(['typecheck']), 0)
+  assert.equal(await build.typecheck(), 0)
   assert.equal(existsSync(scripts), false)
   const memory = await build.validation('')
   assert.equal(existsSync(scripts), false)
@@ -81,7 +82,7 @@ export class Game {
   assert.equal(memory.sourceMaps.has(library), false)
   const validation = new RuntimeStack(target, memory)
   const stack = new RuntimeStack(target)
-  assert.equal(await build.run(['build'], Option.Some(stack)), 0)
+  assert.equal(await build.build(Option.Some(stack)), 0)
   AuthorWorkspace.assertCompiled(root)
   assert.deepEqual(readFileSync(join(target, library)), memory.files.get(library))
   assert.equal(stack.map(library + ':1'), library + ':1')
@@ -96,12 +97,15 @@ export class Game {
   let mainFrame = ''
   const command = new MakerCommand(
     {
-      async run(args, directory, receiver) {
-        assert.deepEqual(args, ['build'])
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check() {
+        assert.fail('unexpected check')
+      },
+      async build(directory, receiver) {
         assert.equal(directory, root)
-        assert.ok(receiver)
+        assert.ok(receiver.isSome())
         builds++
-        receiver.receive(memory.sourceMaps)
+        receiver.value.receive(memory.sourceMaps)
         return 0
       },
     },
@@ -365,10 +369,10 @@ test('build writes Lua files without injecting a guide', async (t) => {
     assert.ok(output.path.endsWith('main.lua'))
     const build = new BuildCommand(compiler, root)
     const warnings = t.mock.method(console, 'warn', () => {})
-    assert.equal(await build.run(['build']), 0)
+    assert.equal(await build.build(), 0)
     const valid = readFileSync(sourcePath, 'utf8')
     writeFileSync(sourcePath, 'export const value = ;')
-    assert.equal(await build.run(['build']), 1)
+    assert.equal(await build.build(), 1)
     writeFileSync(sourcePath, valid)
     assert.equal(warnings.mock.callCount(), 0)
     const nested = join(root, '.tmp', 'reference')
@@ -384,7 +388,7 @@ test('build writes Lua files without injecting a guide', async (t) => {
       writeFileSync(file, '{}')
     }
     AuthorWorkspace.assertWorkspace(root)
-    assert.equal(await build.run(['build']), 0)
+    assert.equal(await build.build(), 0)
     assert.equal(warnings.mock.callCount(), 0)
     rmSync(script)
     for (const path of ['unused.lua', '.tmp/other/unused.lua', 'assets/extra.LUA']) {
@@ -394,7 +398,7 @@ test('build writes Lua files without injecting a guide', async (t) => {
       assert.throws(() => AuthorWorkspace.assertWorkspace(root), {
         message: '独立 Lua 文件 ' + relative(root, file),
       })
-      assert.equal(await build.run(['build']), 0)
+      assert.equal(await build.build(), 0)
       assert.deepEqual(
         warnings.mock.calls.map((call) => call.arguments),
         [['工具不支持Lua与TS的混合 因此建议移除Lua以消除歧义和干扰\n' + relative(root, file)]],
@@ -406,12 +410,12 @@ test('build writes Lua files without injecting a guide', async (t) => {
     writeFileSync(old, '-- previous game')
     writeFileSync(old + '.meta', 'old id')
     try {
-      assert.equal(await build.run(['build']), 0)
+      assert.equal(await build.build(), 0)
       assert.ok(warnings.mock.calls.at(-1)!.arguments.join('').includes(relative(root, old)))
       assert.equal(readFileSync(old + '.meta', 'utf8'), 'old id')
       assert.equal(readFileSync(old, 'utf8'), '-- previous game')
       writeFileSync(output.path, '-- original entry')
-      assert.equal(await build.run(['build']), 1)
+      assert.equal(await build.build(), 1)
       assert.equal(readFileSync(output.path, 'utf8'), '-- original entry')
     } finally {
       rmSync(old, { force: true })

@@ -733,11 +733,11 @@ export function find():string{
   )
   const compiler = new TypeScriptToLuaCompiler(pathToFileURL(sdk + '/'))
   const build = new BuildCommand(compiler, game)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(game, true, compiler)
   const result = spawnSync(
     process.execPath,
-    [resolve('bin/maker-ts.ts'), 'verify', '--built', '--json', '--frames', '30'],
+    [resolve('src/bootstrap/main.ts'), 'verify', '--built', '--json', '--frames', '30'],
     { cwd: game, encoding: 'utf8', windowsHide: true },
   )
   assert.equal(result.status, 1, result.stderr)
@@ -834,12 +834,12 @@ export class Game {
   )
   const compiler = new TypeScriptToLuaCompiler()
   const build = new BuildCommand(compiler, game)
-  assert.equal(await build.run(['build']), 0)
+  assert.equal(await build.build(), 0)
   AuthorWorkspace.assertCompiled(game, true, compiler)
   const result = spawnSync(
     process.execPath,
     [
-      resolve('bin/maker-ts.ts'),
+      resolve('src/bootstrap/main.ts'),
       'verify',
       '--built',
       '--json',

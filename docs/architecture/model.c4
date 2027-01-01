@@ -19,14 +19,21 @@ model {
     metadata {
       checks 'selfcheck'
       sourcePath 'src'
-      publicFiles ['package.json', 'bin/package-context.ts']
+      publicFiles [
+        'package.json',
+        'templates/game/.maker/environment.ts',
+        'test/maker-public.ts',
+        'test/maker-ui.ts',
+        'test/maker-ui-contract.ts',
+        'test/maker-ui-patches.ts',
+        'test/maker-ui-patches.json'
+      ]
       files [
         'docs/architecture/**/*.c4',
         'tsconfig.json',
         'eslint.config.ts',
         'package.json',
         'pnpm-lock.yaml',
-        'bin/',
         'templates/',
         'test/'
       ]
@@ -73,6 +80,10 @@ model {
   maker.bootstrap -> maker.workspace '装配工作区服务'
   maker.bootstrap -> maker.infrastructure '注入基础设施适配器'
 
+  maker.maintenance -> maker.workspace '准备游戏脚手架'
+  maker.maintenance -> maker.compiler '生成工程资源'
+  maker.compiler -> maker.workspace '定位工具包和游戏模板'
+
   maker.cli -> maker.compiler 'build 工作流'
   maker.cli -> maker.inspection 'check 工作流'
   maker.cli -> maker.sdk 'SDK 同步工作流'
@@ -106,6 +117,7 @@ views {
     include
       maker,
       maker.bootstrap,
+      maker.maintenance,
       maker.cli,
       maker.compiler,
       maker.inspection,

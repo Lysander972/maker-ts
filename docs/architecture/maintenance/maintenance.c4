@@ -1,0 +1,14 @@
+model {
+  extend maker {
+    maintenance = container '仓库维护与发行' {
+      #tool
+      description '准备示例游戏，构建 Maker 依赖，生成并发布 npm 包。'
+      metadata {
+        sourcePath 'src/maintenance'
+        files ['src/maintenance/**/*.ts']
+        entries ['src/maintenance/build-maker.ts', 'src/maintenance/package-npm.ts', 'src/maintenance/prepare-games.ts', 'src/maintenance/sdk-reporter.ts', 'src/maintenance/sync-ui.ts']
+        domainLayer 'composition'
+      }
+    }
+  }
+}

@@ -1,25 +1,26 @@
-import { ValidationResources } from '../bin/maker-web.ts'
-import { MakerInitializer } from '../bin/maker/initialize.ts'
+import { ProjectCommand } from '../src/bootstrap/ProjectCommand.ts'
+import { ValidationResources } from '../src/cli/maker-web.ts'
+import { MakerInitializer } from '../src/bootstrap/MakerInitializer.ts'
 import { staticOop } from 'static-oop-for-aot'
 import { ESLint, Linter } from 'eslint'
 import { runJscpd } from 'jscpd'
 import { createRequire, findPackageJSON } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { MakerServices } from '../bin/maker/services.ts'
+import { MakerServices } from '../src/cli/maker/services.ts'
 const { services: serviceTable, serviceInput, serviceMessage } = MakerServices
-import { MakerOptions } from '../bin/maker/options.ts'
-import { MakerReceipt } from '../bin/maker/receipts.ts'
-import { CloudWorkspace } from '../bin/cloud.ts'
+import { MakerOptions } from '../src/cli/maker/options.ts'
+import { MakerReceipt } from '../src/cli/maker/receipts.ts'
+import { CloudWorkspace } from '../src/cli/cloud.ts'
 const { cloudWorkspace, commitWorkspace, previewArguments } = CloudWorkspace
-import { RuntimeCheck } from '../bin/runtime-options.ts'
+import { RuntimeCheck } from '../src/cli/runtime-options.ts'
 const { assessReport, reportSchema, runtimeOptions } = RuntimeCheck
-import { WebRuntimeInstall } from '../bin/web-install.ts'
-import { MakerMetadata } from '../bin/maker-meta.ts'
+import { WebRuntimeInstall } from '../src/cli/web-install.ts'
+import { MakerMetadata } from '../src/cli/maker-meta.ts'
 const { resourceUuid } = MakerMetadata
-import { MakerCommand } from '../bin/maker/maker.ts'
+import { MakerCommand } from '../src/cli/maker/maker.ts'
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
-import { MakerProject } from '../bin/maker/initialize.ts'
-import { MakerAdapter, type MakerLibraryExports } from '../bin/maker/library.ts'
+import { MakerProject } from '../src/cli/maker/project.ts'
+import { MakerAdapter, type MakerLibraryExports } from '../src/cli/maker/library.ts'
 const makerLibrary = MakerAdapter.load
 import { AuthorWorkspace } from './author-workspace.ts'
 import { MakerEnvironment } from '../templates/game/.maker/environment.ts'
@@ -63,6 +64,7 @@ test('games run staged checks with their installed maker-ts dependency', () => {
  * @need verification: verification-pnpm
  * @need verification: test-governance-trace
  * @need verification: verification-game-jscpd
+ * @need verification: verification-scaffold-complete
  */
 test('virtual project contains exactly the allowed SDK sources, config and formatted declarations', async () => {
   assert.ok(!files.has('docs/maker-api.md'))
@@ -170,6 +172,12 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   assert.equal(files.get('GLOSSARY.toml')!, SdkSource.read('GLOSSARY.toml'))
   const guide = files.get('AGENTS.md')!
   assert.notEqual(guide, SdkSource.read('AGENTS.md'))
+  const begin = guide.indexOf('<!-- maker-ts:begin -->')
+  const end = guide.indexOf('<!-- maker-ts:end -->')
+  assert.ok(begin >= 0 && end > begin)
+  const managed = guide.slice(begin, end)
+  for (const rule of ['硬性禁止 NIH', '成熟外部依赖', '必须直接复用其公开接口'])
+    assert.ok(managed.includes(rule), rule)
   const upstream = 'node_modules/@taptap/maker-mcp/'
   for (const name of ['LICENSE', 'THIRD_PARTY_NOTICES.md'])
     assert.equal(files.get('.maker/vendor/' + name), SdkSource.read(upstream + name))
@@ -299,7 +307,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   ])
     expectedDependencies.set(name, tool.devDependencies[name])
   assert.deepEqual(manifest.devDependencies, Object.fromEntries(expectedDependencies))
-  assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.maker/jscpd.json src bin')
+  assert.equal(tool.scripts.jscpd, 'jscpd --config templates/game/.maker/jscpd.json src')
   assert.equal(manifest.scripts.jscpd, 'jscpd --config .maker/jscpd.json src')
   assert.equal(manifest.scripts.check, 'maker-ts check')
   assert.equal(manifest.scripts['requirements:build'], 'requirements-trace build local')
@@ -474,7 +482,7 @@ test('game skills resolve their references and use the TS workspace for each wor
  */
 test('Maker MCP 产物直接导出操作，无需整包工厂与运行时注入', () => {
   const upstream: MakerLibraryExports = createRequire(import.meta.url)(
-    '../templates/game/.maker/vendor/maker.bundle',
+    '../src/cli/maker/maker.bundle',
   )
   assert.equal(upstream.version, '1.0.1')
   assert.deepEqual(upstream.parseArgs(['apps']).command, ['apps'])
@@ -486,7 +494,11 @@ test('Maker MCP 产物直接导出操作，无需整包工厂与运行时注入'
  */
 test('Maker command declarations cover the embedded operations and help never dispatches them', async (t) => {
   const command = new MakerCommand({
-    async run() {
+    sourceMaps: ProjectCommand.sourceMaps,
+    async check() {
+      assert.fail('unexpected check')
+    },
+    async build() {
       assert.fail('help invoked project')
     },
   })
@@ -593,9 +605,15 @@ test('Maker routes every public operation from the game root without calling the
   const calls: string[] = []
   const command = new MakerCommand(
     {
-      async run(args, directory) {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check(args) {
+        assert.deepEqual(args, ['--project', root])
+        calls.push('check')
+        return 0
+      },
+      async build(directory) {
         assert.equal(directory, root)
-        calls.push(args[0]!)
+        calls.push('build')
         return 0
       },
     },
@@ -1095,7 +1113,11 @@ test('Maker CLI renders nested MCP text, paths and errors without serializing th
   const lib = { ...makerLibrary() }
   const command = new MakerCommand(
     {
-      async run() {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check() {
+        assert.fail('unexpected check')
+      },
+      async build() {
         return 0
       },
     },
@@ -1280,7 +1302,11 @@ test('启动和刷新按目标补装引擎，运行后才警告，安装失败�
   }
   const command = new MakerCommand(
     {
-      async run() {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check() {
+        assert.fail('unexpected check')
+      },
+      async build() {
         return 0
       },
     },
@@ -1326,9 +1352,15 @@ test('Maker workbench uses the selected TS root, gates side effects on build, an
   let failed = true
   const command = new MakerCommand(
     {
-      async run(args, directory) {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check(args) {
+        assert.deepEqual(args, ['--project', root])
+        calls.push('check')
+        return Number(failed)
+      },
+      async build(directory) {
         assert.equal(directory, root)
-        calls.push(args[0]!)
+        calls.push('build')
         return Number(failed)
       },
     },
@@ -1517,7 +1549,10 @@ test('generated workspace uses the local CLI and selected Maker services', async
   mkdirSync(join(cwd, '.maker/types'), { recursive: true })
   writeFileSync(join(cwd, 'package.json'), AuthorWorkspace.localManifest())
   writeFileSync(join(cwd, 'eslint.config.ts'), files.get('eslint.config.ts')!)
-  execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), 'init'], { cwd, windowsHide: true })
+  execFileSync(process.execPath, [resolve('src/bootstrap/main.ts'), 'init'], {
+    cwd,
+    windowsHide: true,
+  })
   const npm = (script: string, ...args: string[]) =>
     execFileSync(process.execPath, [resolve('node_modules/npm/bin/' + script), ...args], {
       cwd,
@@ -1694,11 +1729,15 @@ test('generated workspace uses the local CLI and selected Maker services', async
     }),
   )
   const invoke = (args: string[], expected = 0) => {
-    const result = spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), 'maker', ...args], {
-      cwd,
-      encoding: 'utf8',
-      windowsHide: true,
-    })
+    const result = spawnSync(
+      process.execPath,
+      [resolve('src/bootstrap/main.ts'), 'maker', ...args],
+      {
+        cwd,
+        encoding: 'utf8',
+        windowsHide: true,
+      },
+    )
     assert.equal(result.status, expected, result.stdout + result.stderr)
     return result.stdout + result.stderr
   }
@@ -1712,7 +1751,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   assert.ok(!existsSync(join(cwd, '.github/workflows/check.yml')))
   assert.ok(invoke(['ui', 'capabilities'], 2).includes('未知命令'))
   assert.ok(invoke(['init'], 2).includes('未知命令'))
-  const embedded = SdkSource.read('templates/game/.maker/vendor/maker.bundle')
+  const embedded = SdkSource.read('src/cli/maker/maker.bundle')
   for (const removed of [
     'python setup',
     'python/setup',
@@ -1808,7 +1847,7 @@ test('generated workspace uses the local CLI and selected Maker services', async
   })
   assert.equal(JSON.parse(feedback.content[0]!.text).local_path_hint.local_project_dir, cwd)
   const build = (action: string) =>
-    spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), action], {
+    spawnSync(process.execPath, [resolve('src/bootstrap/main.ts'), action], {
       cwd,
       encoding: 'utf8',
       windowsHide: true,
@@ -2164,7 +2203,11 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       assert.equal(existsSync(join(root, 'src/main.ts')), true)
       const command = new MakerCommand(
         {
-          async run() {
+          sourceMaps: ProjectCommand.sourceMaps,
+          async check() {
+            assert.fail('unexpected check')
+          },
+          async build() {
             assert.fail()
           },
         },
@@ -2181,11 +2224,15 @@ test('init reuses original bindings and cleans local and hosted workspaces', asy
       assert.ok(status.at(-1)!.includes('已接管'))
       log.mock.restore()
       assert.deepEqual(installed, [root, root, root])
-      const result = spawnSync(process.execPath, [resolve(original, 'bin/maker-ts.ts'), 'build'], {
-        cwd: root,
-        windowsHide: true,
-        encoding: 'utf8',
-      })
+      const result = spawnSync(
+        process.execPath,
+        [resolve(original, 'src/bootstrap/main.ts'), 'build'],
+        {
+          cwd: root,
+          windowsHide: true,
+          encoding: 'utf8',
+        },
+      )
       assert.equal(result.status, 0, result.stderr)
       AuthorWorkspace.assertCompiled(root)
       if (!cloud)
@@ -2201,11 +2248,15 @@ test('init and sync-sdk reject extra input before writing a project', (t) => {
   const cwd = mkdtempSync(resolve('.tmp/invalid-cli-'))
   t.after(() => AuthorWorkspace.close(cwd))
   for (const command of ['init', 'sync-sdk']) {
-    const result = spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), command, 'extra'], {
-      cwd,
-      windowsHide: true,
-      encoding: 'utf8',
-    })
+    const result = spawnSync(
+      process.execPath,
+      [resolve('src/bootstrap/main.ts'), command, 'extra'],
+      {
+        cwd,
+        windowsHide: true,
+        encoding: 'utf8',
+      },
+    )
     assert.equal(result.status, 2, result.stderr)
     assert.ok(
       result.stderr.includes(command === 'init' ? '用法 maker-ts init' : '未知命令 sync-sdk'),
@@ -2254,11 +2305,11 @@ test('zero argument init creates one repository, checks game sources and uses th
     },
   )
   assert.ok(gameTests.includes('ok 1 - GAME_ENTRY_TEST'), gameTests)
-  run(process.execPath, resolve('bin/maker-ts.ts'), 'check', '--stages', 'eslint')
+  run(process.execPath, resolve('src/bootstrap/main.ts'), 'check', '--stages', 'eslint')
   assert.equal(existsSync(join(cwd, '.maker/types/maker-resources.d.ts')), false)
   assert.equal(existsSync(join(cwd, '.maker/types/maker-registry.json')), false)
   AuthorWorkspace.assertWorkspace(cwd)
-  run(process.execPath, resolve('bin/maker-ts.ts'), 'build')
+  run(process.execPath, resolve('src/bootstrap/main.ts'), 'build')
   AuthorWorkspace.assertCompiled(cwd)
   luaparse.parse(SdkSource.read(join(cwd, 'scripts/main.lua')), {
     luaVersion: '5.3',
@@ -2285,7 +2336,7 @@ test('zero argument init creates one repository, checks game sources and uses th
     main,
     "import 'node:fs'\nprocess.env.NAME\nexport class Bad {}\nexport const bad: number = 'oops'\n",
   )
-  const stagedCheck = ['.githooks/check-index.ts', resolve('bin/maker-ts.ts')]
+  const stagedCheck = ['.githooks/check-index.ts', resolve('src/bootstrap/main.ts')]
   run(process.execPath, ...stagedCheck)
   assert.deepEqual(readdirSync(stagedDirectory), [])
   mkdirSync(join(cwd, 'src/nested'), { recursive: true })
@@ -2329,7 +2380,11 @@ test('容器帮助与调用共用宿主工具名，切回本地仍校验 CLI 参
   t.mock.method(console, 'error', (message: string) => output.push(message))
   const command = new MakerCommand(
     {
-      async run() {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check() {
+        assert.fail('unexpected check')
+      },
+      async build() {
         assert.fail('云服务不应执行本地构建')
       },
     },
@@ -2349,7 +2404,11 @@ test('容器帮助与调用共用宿主工具名，切回本地仍校验 CLI 参
   }
   const routed = new MakerCommand(
     {
-      async run() {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check() {
+        assert.fail('unexpected check')
+      },
+      async build() {
         assert.fail('云服务不应回到项目命令')
       },
     },
@@ -2385,7 +2444,11 @@ test('容器帮助与调用共用宿主工具名，切回本地仍校验 CLI 参
   }
   const status = new MakerCommand(
     {
-      async run() {
+      sourceMaps: ProjectCommand.sourceMaps,
+      async check() {
+        assert.fail('unexpected check')
+      },
+      async build() {
         assert.fail()
       },
     },
@@ -2571,7 +2634,7 @@ test('Web 安装锁仅回收已退出进程，失败后释放锁', async (t) => 
 
 test('CLI 帮助和版本正常退出，非法验收参数返回 2', () => {
   const invoke = (...args: string[]) =>
-    spawnSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+    spawnSync(process.execPath, [resolve('src/bootstrap/main.ts'), ...args], {
       windowsHide: true,
       encoding: 'utf8',
       timeout: 15000,

@@ -26,7 +26,7 @@ jobs:
           node-version: 24.11.1
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node bin/package-npm.ts prepare
+      - run: node src/maintenance/package-npm.ts prepare
       - id: save
         if: hashFiles('_build/npm/*.tgz') != ''
         uses: actions/upload-artifact@v4

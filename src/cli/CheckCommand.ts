@@ -44,8 +44,7 @@ export class CheckCommand {
       },
       CheckCommand.options,
     )
-    const command: Option<string> = Option.fromUndefined(positionals[0])
-    if (positionals.length !== 1 || command.isNone() || command.value !== 'check') {
+    if (positionals.length !== 0) {
       console.error(
         '用法 maker-ts check [--project 目录] [--game-entry 相对路径] [--stages eslint,prettier] [--chunk-size 数量] [--json]',
       )

@@ -162,7 +162,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: design-build-artifact-agents, dsn-pnpm
 
-   bin/npm-cli.ts 在本地安装入口核对版本。MakerConfiguration 读取 JSON 参与构建分析。AuthorProject 约束输入，按目录名跳过依赖目录、构建产物区、隐藏工具目录与隐藏文件。BuildCommand 写入脚本和处理后的资源，仅同步 scripts/ 和 built-assets/。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
+   src/bootstrap/npm-cli.ts 从工程已有的开发依赖声明和已安装的 maker-ts 识别安装检查范围，核对锁文件和实际版本。普通包清单不要求自定义 maker 字段。MakerConfiguration 读取 JSON 参与构建分析。AuthorProject 约束输入，按目录名跳过依赖目录、构建产物区、隐藏工具目录与隐藏文件。BuildCommand 写入脚本和处理后的资源，仅同步 scripts/ 和 built-assets/。MakerProject 定位仓库根目录，提交沿用官方 Git 入口。verify --built 从上述两个目录和根目录配置读取已提交产物，复用无头引擎验收。
 
 .. verification:: 验证统一工作区
    :id: verification-build-artifact-agents
@@ -232,7 +232,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: design-cloud-workflow
 
-   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。bin/cloud.ts 从工程入口给出宿主构建参数，MakerCommand 在云端区分服务与本地操作。两份 AGENTS.md 记录云端调用顺序、发布资料校验与时间预算。新游戏的 test/project.test.ts 在 npm test 中按索引校验发布截图，项目自行指定原图清单和尺寸。MakerInitializer 在容器内只补齐工作区文件。MakerCommand 共用云服务目录生成容器帮助和执行提示，doctor 报告宿主模式。服务测试注入运行环境并在内存接收命令输出，双端参数测试直接传入配置。
+   MakerConfiguration 统一入口，AssetBuild 维护图片清单。工作区 CLI 调度打包、Web 引擎安装和图形验收，统一报告判定。模板 ``.gitignore`` 写 ``/.cli``。commitWorkspace 把已有 ``/.cli/`` 规范为 ``/.cli``，缺失则写入，再 ``git add -A``；提交时传入 ``user.name`` 与 ``user.email``。模板交付 UI 类型和命令说明。AGENTS.md 分别列出远端只提交、本地提交并推送的操作和适用条件。src/cli/cloud.ts 从工程入口给出宿主构建参数，MakerCommand 在云端区分服务与本地操作。两份 AGENTS.md 记录云端调用顺序、发布资料校验与时间预算。新游戏的 test/project.test.ts 在 npm test 中按索引校验发布截图，项目自行指定原图清单和尺寸。MakerInitializer 在容器内只补齐工作区文件。MakerCommand 共用云服务目录生成容器帮助和执行提示，doctor 报告宿主模式。服务测试注入运行环境并在内存接收命令输出，双端参数测试直接传入配置。
 
 .. verification:: 云端工作流回归
    :id: verification-cloud-workflow
@@ -756,7 +756,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-ts-game-cases, dsn-ts-game-controls, dsn-ts-game-layout, dsn-playable-maker-builds
 
-   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。bin/prepare-games.ts 保留各游戏已有的独立配置，Maker 回写的 scripts/.luarc.json 留在游戏仓库。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。棋盘区按 dsn-ts-game-layout 在视口内缩放。
+   test/games 下分别保存四套 TS 源码和静态 TSX 页面。游戏工程由脚手架生成。src/maintenance/prepare-games.ts 保留各游戏已有的独立配置，Maker 回写的 scripts/.luarc.json 留在游戏仓库。棋盘使用 Maker 组件的 SetBackgroundColor 更新颜色。玩法输入走棋盘指针与键盘，起点和步进用数字字段，元操作按钮走页面事件。棋盘区按 dsn-ts-game-layout 在视口内缩放。
 
 .. verification:: 小游戏行为和 Maker 运行
    :id: verification-ts-game-cases
@@ -1108,19 +1108,19 @@ maker-ts 工具链需求基线
    :status: active
    :implements: dsn-maker-workspace-commands, dsn-scaffold-complete, dsn-cli-runtime-platform-selection, design-maker-upstream-check-boundary
 
-   bin/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。bin/web-install.ts 按具名契约解析锁文件的进程 ID，仅回收确认已退出进程的锁。bin/maker-web.ts 根据实际文件选择原生或 Web 验收资源，并验证下载清单。bin/maker/library.ts 读取上游预览会话和安装记录，将其转换为工作区预览状态。bin/validation.ts 校验构建产物中的脚本入口，bin/validation-worker.ts 将资源装入内存文件系统。
+   src/maintenance/build-maker.ts 在引擎管理入口保留目录检查并复用官方安装锁与下载。src/cli/web-install.ts 按具名契约解析锁文件的进程 ID，仅回收确认已退出进程的锁。src/cli/maker-web.ts 根据实际文件选择原生或 Web 验收资源，并验证下载清单。src/cli/maker/library.ts 读取上游预览会话和安装记录，将其转换为工作区预览状态。src/bootstrap/validation.ts 校验构建产物中的脚本入口，src/cli/validation-worker.ts 将资源装入内存文件系统。
 
    MakerRuntime 在图形预览前选择显式路径、Linux 项目运行时或官方托管引擎。MakerCommand 和内存验收共用安装状态与补装入口。
 
    MakerCommand 按选定的动作读取声明，初始化由工作区入口调度。MakerCommand 合并版本与状态查询到 doctor。MakerCommand 和 MakerRuntime 在本次调用中使用 RuntimeStack 处理运行输出和异常。
 
-   bin/maker-ts.ts 使用 MakerCommand 与 src/bootstrap/ProjectCommand.ts，统一分派项目动作。bin/maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理随工具交付，游戏模板只提供脚手架文件及其支持模块。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。bin/build-maker.ts 将工作台执行器接到 MakerCommand 并提供上游进程内函数。本地命令分派由 bin/maker/library.ts 按请求类型调用上游函数。远端预览、工具请求及二维码调用通过同一代理生命周期管理逻辑，在调用完成或抛错后关闭连接。
+   Main 登记顶层命令，MakerCommand 处理 maker 子命令，ProjectCommand 提供构建和检查操作。src/cli/maker/ 下的项目绑定、进程内 Maker 接口和运行证据处理随工具交付，游戏模板只提供脚手架文件及其支持模块。工作区技能和 AGENTS.md 按来源使用 maker-ts 或 maker-ts maker。src/maintenance/build-maker.ts 将工作台执行器接到 MakerCommand 并提供上游进程内函数。本地命令分派由 src/cli/maker/library.ts 按请求类型调用上游函数。远端预览、工具请求及二维码调用通过同一代理生命周期管理逻辑，在调用完成或抛错后关闭连接。
 
    MakerConfiguration 由初始化、构建与绑定服务共用。复用 AssetConfig 的静态常量读取和 TypeScript 诊断。内置库将本次调用的 TS 游戏工作区路径用于本地文件操作，绑定与远端提交仍使用 Maker 工程。构建按资源清单管理产物和对应的元数据，源资源索引排除 .meta。
 
-   bin/maker-ts.ts 在最终构建调用 bin/maker-meta.ts 的纯 TS 实现。bin/build-maker.ts 保留官方写锁、素材登记和官方同步。templates/game/.gitignore 与 test/games/.gitignore 允许 Git 追踪项目绑定。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
+   ProjectCommand 在最终构建调用 src/cli/maker-meta.ts 的纯 TS 实现。src/maintenance/build-maker.ts 保留官方写锁、素材登记和官方同步。templates/game/.gitignore 与 test/games/.gitignore 允许 Git 追踪项目绑定。MakerCommand 统一注册命令并在本地和服务操作中使用相应的请求与回执翻译。
 
-   bin/build-maker.ts 调整 Git 错误分类顺序并导出官方云端 Git 接口。MakerCommand 通过当前绑定执行诊断和显式路径提交。
+   src/maintenance/build-maker.ts 调整 Git 错误分类顺序并导出官方云端 Git 接口。MakerCommand 通过当前绑定执行诊断和显式路径提交。
 
 .. verification:: 工作区命令和官方调用边界
    :id: verification-maker-workspace-commands
@@ -1564,11 +1564,13 @@ Maker 声明与自包含初始化
 .. design:: 游戏项目自检与 SDK 交付
    :id: dsn-scaffold-complete
    :status: approved
-   :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1
+   :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1, interpretation-maker-no-nih
 
    在 Git 忽略的 ``.maker/staged-check/`` 下为每次检查创建独立目录。快照保留暂存树中的 TypeScript 工程配置、JSON 输入、ESLint 和 Prettier 配置及忽略文件。导出暂存文件后，将快照的 ``node_modules`` 链接到工作区同名目录，Windows 使用目录联接，其他平台使用目录符号链接。检查结束先解除链接，再删除本次快照。
 
    从 templates/game/AGENTS.md 交付独立的游戏操作指南，并复制工具仓库的 GLOSSARY.toml，使三个工作区的名称和含义一致。需求记录与设计分别追踪。游戏项目初始化保留用户自行编写的指南内容，检查已跟踪的实现和验证锚点。init 接受绑定选项，sync-sdk 拒绝额外参数。
+
+   在游戏指南的托管段开头明确禁止 NIH，要求优先复用现有项目、Maker SDK、CLI 和成熟依赖的公开接口。
 
    Node 入口目录以 tsconfig.json 引用统一的 Node 配置。游戏项目保留配置、测试和 SDK 声明，使用工作区开发依赖。商店示例使用独立资源索引，共享 Maker 声明。
 
@@ -1591,9 +1593,9 @@ Maker 声明与自包含初始化
 
    工具仓库与游戏模板共用 ``.githooks/check-index.ts``，由 ``templates/game/.gitignore`` 忽略游戏项目的暂存检查目录。
 
-   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。bin/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
+   src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。src/maintenance/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
-   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。bin/maker/initialize.ts 管理绑定复用并调用裁剪后的官方初始化函数。
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。src/bootstrap/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
@@ -1604,7 +1606,7 @@ Maker 声明与自包含初始化
 
    test/sdk.test.ts 独立对照虚拟文件及实际项目树，编译类型用例，核对声明、原始注释、白名单和脚本，确认初始化和同步均不生成重复 API 手册，执行工程检查、暂存正反例、同步与偏移检测。 核对游戏指南与工具仓库指南相互独立，检查三个工作区术语、固定输出目录和操作入口。
 
-   脚手架测试核对模板的 npm 版本、两条需求命令、审计与 BDD 设置、需求图输出目录，忽略清单含 ``/.cache/`` 且该目录不入库，以及视觉反馈指引中的预览命令、运行目录和截图索引。
+   脚手架测试核对生成的 AGENTS.md 托管段包含禁止 NIH 和复用公开接口的要求。核对模板的 npm 版本、两条需求命令、审计与 BDD 设置、需求图输出目录，忽略清单含 ``/.cache/`` 且该目录不入库，以及视觉反馈指引中的预览命令、运行目录和截图索引。
 
    test/sdk.test.ts 独立核对技能清单、命令示例、许可和场景指引。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、根目录配置补齐以及用户文件保留。
 
@@ -1718,40 +1720,72 @@ Maker 声明与自包含初始化
 单一 CLI 与 C4 自检
 -------------------------
 
+.. source:: 禁止 NIH，复用成熟工具与依赖
+   :id: req-maker-no-nih
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   整个工程禁止 NIH。官方能力、已有工程能力或成熟外部工具能够满足的功能，直接复用其公开接口。实现、测试和治理工具均受此约束。
+
+   游戏项目的 AI 协作提示词模板也必须明确禁止 NIH。
+
+.. interpretation:: 以实际能力缺口限定自有实现
+   :id: interpretation-maker-no-nih
+   :status: active
+   :implements: req-maker-no-nih
+
+   设计前核对可复用接口。局部策略不适用时只补足明确缺口，保留其余可复用能力。移除已被成熟实现覆盖的重复代码。
+
+   新建游戏和更新工作区指南时，均通过模板交付同一禁令。
+
 .. source:: 明确单一 CLI 入口与 C4 架构自检要求
    :id: req-maker-c4-architecture-source
    :status: approved
    :implements: feat-maker-toolchain-1
 
-   | 什么单入口CLI? 整个项目不是唯一的CLI启动入口吗? 又有旁路? 我需要架构检查! 现在是不是没做架构检查 我需要和旁边Toolkit一样地引用C4架构图自检 并且设置清晰的架构图 进行分层
+   整个项目只有一个 CLI 启动入口。命令定义和执行逻辑各维护一份，保持架构简单、统一，避免多处维护同一决定造成行为不一致。按 C4 架构图自检源码分层。
+
+   检查依赖方向、扇入扇出、模块内聚程度和职责边界。统计判断依据实际分布，避免用固定数值划线导致针对检查规则调整代码。
 
 .. interpretation:: 所有 CLI 命令共用一个启动入口并以 C4 模型自检源码分层
    :id: interpretation-maker-c4-architecture
    :status: active
    :implements: req-maker-c4-architecture-source, req-layered-toolchain-1
 
-   build、check、init、sync-sdk 和 architecture 都从 bin/maker-ts.ts 进入并由 Main 路由，不新增旁路启动脚本。LikeC4 C4 图定义源码容器、层级和允许依赖。架构自检解析图并对照 TypeScript 实际模块依赖，容器归属和依赖关系均由该图推导。
+   同一命令在开发、发行和测试时使用相同的定义和执行路径。新增或修改命令时，帮助和执行同步生效。工作区绑定与运行环境只影响对应操作。依赖方向与模块归属由 LikeC4 描述。
+
+   依赖方向和装配职责由显式契约约束。统计检查展示每个模块在同类样本中的位置及具体依赖，区分复用、依赖集中和跨职责耦合。固定上限、固定分位线、固定淘汰比例和加权总分均不作为判据。
 
 .. design:: LikeC4 源码分层图与依赖边自检
    :id: dsn-maker-c4-architecture
    :status: approved
-   :implements: interpretation-maker-c4-architecture, dsn-maker-modular-architecture-1, req-maker-c4-architecture-source
+   :implements: interpretation-maker-c4-architecture, dsn-maker-modular-architecture-1, req-maker-c4-architecture-source, interpretation-maker-no-nih
 
    `docs/architecture/` 下的 LikeC4 模型是源码模块归属与允许跨层依赖的基线。图中分别声明启动装配、CLI 命令、编译器、检查服务、SDK、工作区和基础设施等容器。`check:architecture` 与 `maker-ts architecture` 委托 `@lilysandros/requirements-trace`，核对 src/ 下每个 TypeScript 文件恰好归属一个容器，并要求模型依赖边与 dependency-cruiser 报告的真实导入边一致。独立游戏按各自工作区检查。
+
+   package.json 的 bin 字段指向 src/bootstrap/main.ts。Main 按名称登记帮助和执行方法，一次查找确定操作。内部调用直接使用构建、检查等方法。npm 平台加载器和 Bun 构建复用该入口。全部工具源码纳入 src，由 C4 描述职责。
+
+   手写 TypeScript 文件间按有向文件对去重。按 LikeC4 容器归组，防止遗漏旁路。生成的 SDK 事实分片和索引不参与手写代码的分布。文件扇入、扇出在各组内比较，容器扇入、扇出按不同相邻容器计数。容器内聚度按内部依赖端点占全部依赖端点的比例计算。无依赖时内聚度未定义。各指标按经验分布给出中秩，保留并列和完整样本。
+
+   职责边界按文件的实际入边和出边与各组的关联分析。用保持入度、出度期望的有向配置模型扣除组规模影响，比较文件归入各组时的模块度贡献，排除自身。其他组贡献严格高于本组时列出对应文件与依赖供审查。统计信号不改写 C4 允许的方向，也不单独判定业务职责错误。
 
 .. implementation:: 单一 CLI 分发和 C4 架构检查
    :id: impl-maker-c4-architecture
    :status: approved
    :implements: dsn-maker-c4-architecture, interpretation-maker-c4-architecture
 
-   `src/bootstrap/main.ts` 将 `architecture` 命令委托给 `@lilysandros/requirements-trace` 的 `RequirementsCli`。LikeC4 模型放在 `docs/architecture/`，由该包解析并与 dependency-cruiser 核对容器归属和依赖边。
+   `src/bootstrap/main.ts` 统一处理参数、帮助、执行和退出状态，将 `architecture` 命令委托给 `@lilysandros/requirements-trace` 的 `RequirementsCli`。LikeC4 模型放在 `docs/architecture/`，由该包解析并与 dependency-cruiser 核对容器归属和依赖边。
+
+   requirements-trace 的 ArchitectureSolver.compare 需要固定扇入扇出预算。统计检查复用其 C4 模型和文件匹配接口，用 dependency-cruiser 解析依赖，Graphology 处理有向图和模块度，统计库计算排名。TypeScript 负责源码位置和命令装配判定。项目保留样本选择、按 C4 归组、比较策略和诊断输出。
 
 .. verification:: C4 分层与唯一 CLI 入口验证
    :id: verification-maker-c4-architecture
    :status: approved
    :implements: impl-maker-c4-architecture, dsn-maker-c4-architecture, req-maker-c4-architecture-source
 
-   `pnpm run check:architecture` 与 `test/architecture.test.ts` 验证唯一 CLI 入口、LikeC4 模型、文件归属与容器依赖边。`maker-ts architecture` 经同一 Main 入口路由到 `requirements-trace`。
+   `pnpm run check:architecture` 检查 LikeC4 模型、文件归属与容器依赖边。`test/architecture.test.ts` 核对清单、启动文件、装配边界与实际依赖，按文件和行列报告违规。用违规样例验证动态导入、类型引用和别名构造。另行验证 Main 将 architecture 委托给 requirements-trace。
+
+   用有向依赖样例验证扇入和扇出方向、内聚度、并列排名、无依赖、跨组关联与样本顺序无关性。分布报告与契约断言独立执行，确保出现架构违规时仍能定位关联模块。
 
 UI 双向转换
 -----------------------
@@ -2207,18 +2241,18 @@ CLI 错误保留完整调用栈
 
    npm 发行包随附 CLI 入口和分块的源码映射，启动时启用 Node 源码映射支持。发行包资源位置与版本由工具模块的 URL 和内置清单确定，调用者的启动脚本与工作目录不参与定位。Node 通过 package.json 的 imports 定位包清单和模板忽略文件，Bun 独立程序使用内嵌资源路径。esbuild 直接编译源码。
 
-   ``MakerOutput.errorText`` 输出 Error 的 stack，并沿 cause 链继续输出。``bin/maker-ts.ts`` 的失败出口、Maker 命令和工作流报告捕获错误时调用它。架构测试扫描 catch 子句：报告错误却只取 message、包装时丢掉 cause、且未重抛原错误的写法失败。
+   ``MakerOutput.errorText`` 输出 Error 的 stack，并沿 cause 链继续输出。``src/bootstrap/main.ts`` 的失败出口、Maker 命令和工作流报告捕获错误时调用它。架构测试扫描 catch 子句：报告错误却只取 message、包装时丢掉 cause、且未重抛原错误的写法失败。
 
 .. implementation:: 错误文本与失败出口输出完整栈
    :id: impl-cli-error-stack
    :status: active
    :implements: dsn-cli-error-stack
 
-   ``bin/maker/output.ts`` 的 ``MakerOutput.errorText`` 提供错误文本。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。bin/package-npm.ts 交付源码映射，bin/npm-cli.ts 启用 Node 源码映射。
+   ``src/cli/maker/output.ts`` 的 ``MakerOutput.errorText`` 提供错误文本。CLI 失败出口、Maker 命令、运行时与开发监视使用该文本。StyleInspection 在 ESLint 执行抛错时把完整栈与 cause 写入诊断。配置解析等包装异常补上 cause。src/maintenance/package-npm.ts 交付源码映射，src/bootstrap/npm-cli.ts 启用 Node 源码映射。
 
 .. verification:: 架构测试禁止吞掉调用栈
    :id: verification-cli-error-stack
    :status: active
    :implements: impl-cli-error-stack, dsn-cli-error-stack, req-cli-error-stack
 
-   ``test/architecture.test.ts`` 扫描 ``bin/``、``src/`` 与 ``templates/game/.maker/`` 的 catch 子句，并核对 ``MakerOutput.errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。
+   ``test/architecture.test.ts`` 扫描 ``src/`` 与 ``templates/game/.maker/`` 的 catch 子句，并核对 ``MakerOutput.errorText`` 含栈帧与 cause。test/check.test.ts 验证带原因链的 ESLint 配置异常保留失败退出码、可解析 JSON、堆栈及 cause。

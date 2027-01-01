@@ -15,7 +15,7 @@ import {
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import { RuntimeCheck, type Assessment, type RuntimeOptions } from '../runtime-options.ts'
-import { MakerProject } from './initialize.ts'
+import { MakerProject } from './project.ts'
 
 /**
  * @need implementation: impl-cli-runtime-workflows

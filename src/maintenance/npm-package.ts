@@ -95,7 +95,8 @@ export class NpmPackage {
     (target: Target): string => target.platform + '-' + target.arch,
   )
   private static readonly data: readonly string[] = [
-    'bin/validation-worker.ts',
+    'src/cli/maker/maker.bundle',
+    'src/cli/validation-worker.ts',
     'templates/game',
     '.githooks/check-index.ts',
     'GLOSSARY.toml',
@@ -228,7 +229,7 @@ export class NpmPackage {
     for (const { platform, arch } of NpmPackage.targets) {
       const target: string = platform + '-' + arch
       await build({
-        entryPoints: [{ out: target, in: 'bin/maker-ts.ts' }],
+        entryPoints: [{ out: target, in: NpmEnvironment.entry() }],
         outdir: cwd,
         splitting: true,
         chunkNames: 'chunks/[name]-[hash]',
@@ -280,7 +281,7 @@ export class NpmPackage {
     await NpmPackage.compile(cwd)
     const outfile: string = resolve(cwd, 'npm-cli.mjs')
     buildSync({
-      entryPoints: ['bin/npm-cli.ts'],
+      entryPoints: ['src/bootstrap/npm-cli.ts'],
       outfile,
       format: 'esm',
       platform: 'node',

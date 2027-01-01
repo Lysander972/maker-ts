@@ -2,7 +2,7 @@ import { GameConfiguration } from './GameConfiguration.ts'
 import { resolve } from 'node:path'
 import { existsSync, writeFileSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import ts from 'typescript'
-import { MakerPackage } from '../../bin/package-context.ts'
+import { MakerPackage } from './MakerPackage.ts'
 import { Dict, Option } from 'static-oop-for-aot'
 import { z } from 'zod'
 

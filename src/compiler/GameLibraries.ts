@@ -4,7 +4,7 @@ import { OutputConflict } from './StaticResources.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MakerPackage } from '../../bin/package-context.ts'
+import { MakerPackage } from '../workspace/MakerPackage.ts'
 import type { AuthorProject } from './AuthorProject.ts'
 
 /**

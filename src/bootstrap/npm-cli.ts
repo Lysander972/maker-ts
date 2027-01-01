@@ -23,9 +23,6 @@ interface Declarations {
 interface PackageLock {
   readonly packages: Map<string, InstalledPackage>
 }
-interface ProjectFlag {
-  readonly maker: boolean
-}
 class InstallCheck {
   private constructor() {}
   private static readonly versions: z.ZodType<Map<string, string>> = z
@@ -56,9 +53,6 @@ class InstallCheck {
   private static readonly rootSchema: z.ZodType<Declarations> = z
     .object({ packages: z.object({ '': InstallCheck.declarations }) })
     .transform(({ packages: { '': root } }: RootLock): Declarations => root)
-  private static readonly projectSchema: z.ZodType<ProjectFlag> = z.object({
-    maker: z.coerce.boolean(),
-  })
   private static manifest(file: string): object {
     return z.looseObject({}).parse(JSON.parse(readFileSync(file, 'utf8')))
   }
@@ -104,24 +98,18 @@ class InstallCheck {
    * @need implementation: impl-game-install
    */
   public static run(directory: string): void {
-    if (!(
-      process.argv.slice(2, 3).join('') !== 'init' &&
-      (existsSync('node_modules/maker-ts') ||
-        (existsSync('package.json') &&
-          InstallCheck.projectSchema.parse(InstallCheck.manifest('package.json')).maker))
-    ))
-      return
-
     const cli: string = 'node_modules/maker-ts'
+    if (!existsSync('package.json')) return
+    const project: Declarations = InstallCheck.declarations.parse(
+      InstallCheck.manifest('package.json'),
+    )
+    if (!project.devDependencies.has('maker-ts') && !existsSync(cli)) return
     if (!existsSync(cli) || realpathSync(cli) !== directory)
       InstallCheck.fail('请使用游戏工作区安装的 maker-ts')
     if (!existsSync('package-lock.json')) InstallCheck.fail('游戏工作区缺少 package-lock.json')
     const lock: object = InstallCheck.manifest('package-lock.json')
     const packages: ReadonlyMap<string, InstalledPackage> =
       InstallCheck.lockSchema.parse(lock).packages
-    const project: Declarations = InstallCheck.declarations.parse(
-      InstallCheck.manifest('package.json'),
-    )
     const locked: Declarations = InstallCheck.rootSchema.parse(lock)
     InstallCheck.compare(project.dependencies, locked.dependencies)
     InstallCheck.compare(project.devDependencies, locked.devDependencies)
@@ -145,9 +133,13 @@ class InstallCheck {
     }
   }
 }
-InstallCheck.run(import.meta.dirname)
 /**
  * @need implementation: impl-cli-error-stack
  */
 setSourceMapsSupport(true, { nodeModules: true })
-await import(['./', process.platform, '-', process.arch, '.mjs'].join(''))
+await import(['./', process.platform, '-', process.arch, '.mjs'].join('')).then(
+  ({ Main }: typeof import('./main.ts')): Promise<void> =>
+    Main.start((): void => {
+      InstallCheck.run(import.meta.dirname)
+    }),
+)

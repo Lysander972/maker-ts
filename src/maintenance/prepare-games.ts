@@ -11,9 +11,9 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { ProjectScaffolder } from '../src/workspace/ProjectScaffolder.ts'
-import { AuthorProject } from '../src/compiler/AuthorProject.ts'
-import { StaticResources } from '../src/compiler/StaticResources.ts'
+import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
+import { AuthorProject } from '../compiler/AuthorProject.ts'
+import { StaticResources } from '../compiler/StaticResources.ts'
 
 class GameTemplateError extends Error {
   private readonly label: string = 'GameTemplateError'

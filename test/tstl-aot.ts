@@ -141,7 +141,7 @@ function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
 test('生成的 TS 程序在 Node、原版 TSTL 和 Maker 优化后逐项一致', async (t) => {
   const cwd = AuthorWorkspace.create(t, 'tstl-aot-')
   const cli = (...args: string[]) =>
-    execFileSync(process.execPath, [resolve('bin/maker-ts.ts'), ...args], {
+    execFileSync(process.execPath, [resolve('src/bootstrap/main.ts'), ...args], {
       cwd,
       windowsHide: true,
       encoding: 'utf8',

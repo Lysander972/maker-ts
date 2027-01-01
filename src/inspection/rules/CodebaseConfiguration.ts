@@ -58,13 +58,13 @@ export class CodebaseConfiguration {
     )
     const sources: string = '**/*.{ts,tsx,mts,cts,js,mjs,cjs,jsx}'
     const entries: readonly string[] = [
-      'bin/maker-ts.ts',
-      'bin/npm-cli.ts',
-      'bin/package-npm.ts',
-      'bin/build-maker.ts',
-      'bin/prepare-games.ts',
-      'bin/sync-ui.ts',
-      'bin/validation-worker.ts',
+      'src/bootstrap/main.ts',
+      'src/bootstrap/npm-cli.ts',
+      'src/maintenance/package-npm.ts',
+      'src/maintenance/build-maker.ts',
+      'src/maintenance/prepare-games.ts',
+      'src/maintenance/sync-ui.ts',
+      'src/cli/validation-worker.ts',
       'templates/game/.maker/test.ts',
     ]
     const preset: Linter.Config[] = staticOop({
@@ -72,7 +72,7 @@ export class CodebaseConfiguration {
       files: implementation,
       ignores: [...pageFiles, ...entries, ...oopIgnores],
     }).map(
-      // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src、bin 与 templates/game/.maker。
+      // 脚本和测试也使用共享规则。完整预设按实现文件生效，工具仓库覆盖 src 与 templates/game/.maker。
       (entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/plugins'
           ? { ...entry, files: [sources], ignores: [...entries, ...pageFiles] }

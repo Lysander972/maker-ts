@@ -204,7 +204,21 @@ export interface MakerLibraryExports extends Omit<
 
 /** 官方 Maker 工具声明决定请求键，parseArgs 直接读写这些对象。 */
 export type Values = Record<string, unknown>
-export type Fields = Record<string, import('./options.ts').Field>
+/**
+ * @need implementation: impl-maker-workspace-commands
+ */
+export interface Field {
+  label: string
+  description: string
+  required: boolean
+  multiple: boolean
+  choices: readonly string[]
+  number: boolean
+  target: string
+  negative: boolean
+}
+
+export type Fields = Record<string, Field>
 export interface PreviewProject {
   entry?: string
   'entry@client'?: string
@@ -232,9 +246,16 @@ export interface ProjectMetadata {
   readonly taptap_publish?: object
 }
 
+/**
+ * @need implementation: impl-cloud-workflow
+ */
+export interface Failure {
+  category: string
+  message: string
+}
 export interface Phase {
   result: string
-  errors: import('../runtime-options.ts').Failure[]
+  errors: Failure[]
 }
 export interface Summary {
   lua_errors: number
@@ -268,11 +289,12 @@ export interface RuntimeArguments {
 }
 
 export interface ProjectRunner {
-  run(
-    args: string[],
-    directory?: string,
-    receive?: import('../../src/cli/BuildCommand.ts').SourceMapReceiver,
+  build(
+    directory: string,
+    receive: import('static-oop-for-aot').Option<import('../BuildCommand.ts').SourceMapReceiver>,
   ): Promise<number>
+  check(args: readonly string[]): Promise<number>
+  sourceMaps(directory: string): ReadonlyMap<string, string>
 }
 export interface CloudFile {
   path: string

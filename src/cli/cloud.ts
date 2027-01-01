@@ -45,8 +45,8 @@ export class CloudWorkspace {
    * @need implementation: impl-cloud-workflow
    */
   public static async previewArguments(project: PreviewProject): Promise<PreviewArguments> {
-    const { MakerConfiguration }: typeof import('../src/compiler/MakerConfiguration.ts') =
-      await import('../src/compiler/MakerConfiguration.ts')
+    const { MakerConfiguration }: typeof import('../compiler/MakerConfiguration.ts') =
+      await import('../compiler/MakerConfiguration.ts')
     const result: PreviewArguments = { scriptsPath: MakerConfiguration.scripts }
     const { entry, 'entry@client': client, 'entry@server': server }: PreviewProject = project
     const single: Option<string> = Option.fromUndefined(entry)

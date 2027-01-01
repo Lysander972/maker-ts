@@ -1,4 +1,4 @@
-import { MakerPackage } from '../bin/package-context.ts'
+import { MakerPackage } from '../src/workspace/MakerPackage.ts'
 import { staticOop, Option } from 'static-oop-for-aot'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
@@ -82,16 +82,16 @@ class CheckProject {
  */
 test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', async () => {
   const eslint = new ESLint({ cwd: resolve('.') })
-  const adapter = await eslint.calculateConfigForFile(resolve('bin/maker/library.ts'))
+  const adapter = await eslint.calculateConfigForFile(resolve('src/cli/maker/library.ts'))
   const implementation = await eslint.calculateConfigForFile(
     resolve('src/inspection/StyleInspection.ts'),
   )
   assert.ok(adapter)
   assert.ok(implementation)
   assert.deepEqual(adapter.rules, implementation.rules)
-  const packaging = await eslint.calculateConfigForFile(resolve('bin/npm-package.ts'))
+  const packaging = await eslint.calculateConfigForFile(resolve('src/maintenance/npm-package.ts'))
   assert.deepEqual(packaging.rules, implementation.rules)
-  const entry = await eslint.calculateConfigForFile(resolve('bin/package-npm.ts'))
+  const entry = await eslint.calculateConfigForFile(resolve('src/maintenance/package-npm.ts'))
   assert.equal(entry.rules['static-oop/closed-world'][0], 0)
   for (const rule of [
     'static-oop/read-convergence',
@@ -626,7 +626,7 @@ test('CLI and service agree on file, rule, line, column, remediation and exit st
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
+    ['src/bootstrap/main.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -644,7 +644,7 @@ test('check preserves unexpected exception stacks and causes with JSON output', 
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
+    ['src/bootstrap/main.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -674,7 +674,7 @@ const text = 'RegExp(/foo/)'
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
+    ['src/bootstrap/main.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -736,7 +736,7 @@ export function update(instance: Fixed): void { instance.value = O.Some(3) }
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
+    ['src/bootstrap/main.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)
@@ -783,7 +783,7 @@ function outer() {
   writeFileSync(join(root, 'config.cjs'), 'const text = "a ?? b"\nmodule.exports = a ?? b\n')
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
+    ['src/bootstrap/main.ts', 'check', '--project', root, '--stages', 'eslint', '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   const report: import('../src/inspection/CheckService.ts').CheckResult = JSON.parse(cli.stdout)
@@ -1198,7 +1198,7 @@ test('MK059 is reported by check with source position and failure status', async
   )
   const cli = spawnSync(
     process.execPath,
-    ['bin/maker-ts.ts', 'check', '--project', root, '--json'],
+    ['src/bootstrap/main.ts', 'check', '--project', root, '--json'],
     { encoding: 'utf8', windowsHide: true },
   )
   assert.equal(cli.status, 1, cli.stderr)

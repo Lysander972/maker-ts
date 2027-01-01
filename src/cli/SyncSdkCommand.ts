@@ -7,7 +7,7 @@ import type { LuaDeclarationAnalyzer } from '../sdk/LuaDeclarationAnalyzer.ts'
 import type { MakerApiEntry, MakerApiFacts } from '../sdk/MakerApiFacts.ts'
 import type { TypeScriptDeclarationSerializer } from '../sdk/TypeScriptDeclarationSerializer.ts'
 import { ApiReference } from '../sdk/ApiReference.ts'
-import { MakerPackage } from '../../bin/package-context.ts'
+import { MakerPackage } from '../workspace/MakerPackage.ts'
 
 /**
  * @need implementation: impl-sdk-init-maker

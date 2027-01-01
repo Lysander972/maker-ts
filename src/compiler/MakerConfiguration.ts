@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import Ajv from 'ajv'
 import { z } from 'zod'
 import { AssetError } from './AssetConfig.ts'
-import { MakerPackage } from '../../bin/package-context.ts'
+import { MakerPackage } from '../workspace/MakerPackage.ts'
 
 interface ResourceGroups {
   readonly groups: ReadonlyMap<string, string[]>

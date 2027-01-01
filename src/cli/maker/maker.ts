@@ -1,16 +1,16 @@
 import { MakerVendor } from './vendor.ts'
 import { Option, Dict, CheckedException } from 'static-oop-for-aot'
-import type { AssetError } from '../../src/compiler/AssetConfig.ts'
+import type { AssetError } from '../../compiler/AssetConfig.ts'
 import type { MakerDestinationError } from './destination.ts'
 import type { MakerLibrary, ProjectRunner, CloudFile, CommandLog, HealthIssue } from './protocol.ts'
-import { ProjectScaffolder } from '../../src/workspace/ProjectScaffolder.ts'
+import { ProjectScaffolder } from '../../workspace/ProjectScaffolder.ts'
 import { CloudWorkspace, type WorkspaceCommit } from '../cloud.ts'
 import { MakerAdapter, type WorkbenchTask, type TaskResult, type PreviewOwner } from './library.ts'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { z } from 'zod'
-import { MakerProject } from './initialize.ts'
-import { MakerConfiguration } from '../../src/compiler/MakerConfiguration.ts'
+import { MakerProject } from './project.ts'
+import { MakerConfiguration } from '../../compiler/MakerConfiguration.ts'
 import { RuntimeStack } from './stack.ts'
 import { MakerRuntime } from './runtime.ts'
 import { MakerOutput } from './output.ts'
@@ -451,13 +451,7 @@ export class MakerCommand {
     if (command.build) {
       if (command.workbench.startsWith('preview.'))
         input.stack = Option.Some(new RuntimeStack(root))
-      const build: TaskResult = MakerCommand.result(
-        await this.project.run(
-          ['build'],
-          root,
-          ...input.stack.mapOr([], (value: RuntimeStack): RuntimeStack[] => [value]),
-        ),
-      )
+      const build: TaskResult = MakerCommand.result(await this.project.build(root, input.stack))
       if (!build.ok) return { ...build, error: 'TS 构建失败，已停止本次操作。' }
       if (signal.isSome()) signal.get().throwIfAborted()
     }
@@ -477,7 +471,7 @@ export class MakerCommand {
           error: '工作台项目与当前游戏不匹配，请在 TS 游戏工作区运行 npm run maker -- doctor',
         }
       if (task.action === 'lua-lsp.check')
-        return MakerCommand.result(await this.project.run(['check', '--project', root], root))
+        return MakerCommand.result(await this.project.check(['--project', root]))
       const command: Option<Command> = Option.fromUndefined(
         [...this.commands.values()].find(
           (entry: Command): boolean => entry.workbench === task.action,
@@ -497,16 +491,10 @@ export class MakerCommand {
     }
   }
 
-  private static async stack(
-    root: string,
-    target: string,
-    stack: Option<RuntimeStack>,
-  ): Promise<RuntimeStack> {
+  private stack(root: string, target: string, stack: Option<RuntimeStack>): RuntimeStack {
     if (stack.isSome()) return stack.get()
-    const { ProjectCommand }: typeof import('../../src/bootstrap/ProjectCommand.ts') =
-      await import('../../src/bootstrap/ProjectCommand.ts')
     return new RuntimeStack(target, {
-      load: (): ReadonlyMap<string, string> => ProjectCommand.sourceMaps(root),
+      load: (): ReadonlyMap<string, string> => this.project.sourceMaps(root),
     })
   }
   private static previewOptions(action: string, target: string, input: Invocation): Values {
@@ -532,7 +520,7 @@ export class MakerCommand {
     const options: Values = MakerCommand.previewOptions(action, target, input)
     const owned: boolean = action === 'start' && input.owner.isNone()
     const session: Option<PreviewOwner> = owned ? Option.Some(new lib.PreviewOwner()) : input.owner
-    const stack: RuntimeStack = await MakerCommand.stack(input.root, target, input.stack)
+    const stack: RuntimeStack = this.stack(input.root, target, input.stack)
     const translate = (raw: string): string => stack.map(MakerOutput.makerText(raw))
     const output: Option<(message: string) => void> = MakerCommand.output(input.task)
     const signal: Option<AbortSignal> = MakerCommand.signal(input.task)
@@ -751,7 +739,7 @@ export class MakerCommand {
       throw new MakerCommandError(
         '云端 submit 仅提交当前工作区，支持 --message。入口和多人设置由 .project/ 指定。',
       )
-    const code: number = await this.project.run(['build'], root)
+    const code: number = await this.project.build(root, Option.None())
     if (code !== 0) return MakerCommand.result(code)
     const receipt: WorkspaceCommit = CloudWorkspace.commitWorkspace(
       root,

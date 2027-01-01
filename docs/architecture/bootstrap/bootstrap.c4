@@ -5,7 +5,7 @@ model {
       description '唯一命令分发和依赖装配点。'
       metadata {
         sourcePath 'src/bootstrap'
-        entries ['src/bootstrap/main.ts']
+        entries ['src/bootstrap/main.ts', 'src/bootstrap/npm-cli.ts']
         files ['src/bootstrap/**/*.ts']
         domainLayer 'composition'
       }
