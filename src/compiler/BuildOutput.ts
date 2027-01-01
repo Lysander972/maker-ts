@@ -18,6 +18,16 @@ export abstract class CompilerError extends CheckedException {
   }
 }
 
+export interface CompiledFile {
+  readonly path: string
+  readonly contents: string
+}
+
+export interface BuildFiles {
+  readonly files: ReadonlyMap<string, () => Buffer>
+  readonly inputs: ReadonlyMap<string, string>
+}
+
 /**
  * @need implementation: impl-build-output-sync
  */

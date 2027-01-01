@@ -1,5 +1,7 @@
-local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("__maker_sdk/index.lua", {[5]="src/__maker_sdk/index.ts:1:15",[13]="src/__maker_sdk/index.ts:2:15",[21]="src/__maker_sdk/index.ts:3:15",[29]="src/__maker_sdk/index.ts:4:15",[37]="src/__maker_sdk/index.ts:5:15",[45]="src/__maker_sdk/index.ts:6:15",[53]="src/__maker_sdk/index.ts:7:15",[61]="src/__maker_sdk/index.ts:8:15",[69]="src/__maker_sdk/index.ts:9:15",[77]="src/__maker_sdk/index.ts:10:15",[85]="src/__maker_sdk/index.ts:11:15",[93]="src/__maker_sdk/index.ts:12:15",[101]="src/__maker_sdk/index.ts:13:15",[109]="src/__maker_sdk/index.ts:14:15",[117]="src/__maker_sdk/index.ts:15:15"}); return ____makerStack.run(function()
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____makerStack = require("__maker_stack").RuntimeStack
+____makerStack.register("__maker_sdk/index.lua", {[7] = "src/__maker_sdk/index.ts:1:15", [15] = "src/__maker_sdk/index.ts:2:15", [23] = "src/__maker_sdk/index.ts:3:15", [31] = "src/__maker_sdk/index.ts:4:15", [39] = "src/__maker_sdk/index.ts:5:15", [47] = "src/__maker_sdk/index.ts:6:15", [55] = "src/__maker_sdk/index.ts:7:15", [63] = "src/__maker_sdk/index.ts:8:15", [71] = "src/__maker_sdk/index.ts:9:15", [79] = "src/__maker_sdk/index.ts:10:15", [87] = "src/__maker_sdk/index.ts:11:15", [95] = "src/__maker_sdk/index.ts:12:15", [103] = "src/__maker_sdk/index.ts:13:15", [111] = "src/__maker_sdk/index.ts:14:15", [119] = "src/__maker_sdk/index.ts:15:15"})
+return ____makerStack.run(function()
 local ____exports = {}
 do
     local ____export = require("__maker_sdk.platform")
@@ -122,5 +124,4 @@ do
     end
 end
 return ____exports
-
 end)

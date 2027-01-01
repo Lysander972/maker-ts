@@ -61,6 +61,7 @@ export default [
       timeout: true,
       Promise: true,
       SourceMap: true,
+      'source-map': ['walk', 'add'],
       process: true,
       ProcessEnv: true,
       SyntaxError: true,

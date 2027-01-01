@@ -672,11 +672,14 @@ test('调用栈和 Lua 注解可独立装配并定位到同一条 TS 返回语�
   const { TypeScriptToLuaCompiler } = await import('../src/compiler/TypeScriptToLuaCompiler.ts')
   const { LuaAnnotations } = await import('../src/compiler/LuaAnnotations.ts')
   const { LuaStack } = await import('../src/compiler/LuaStack.ts')
+  const { LuaProject } = await import('../src/compiler/LuaProject.ts')
   const project = new AuthorProject(resolve('test/games/blocks/tsconfig.json'))
-  const { program, errors, scripts } = new TypeScriptToLuaCompiler().prepare(
+  const resources = StaticResources.create(project)
+  const { program, errors, scripts, host } = new TypeScriptToLuaCompiler().prepare(
     project,
-    StaticResources.create(project),
+    resources,
   )
+  const modules = new LuaProject(project, resources, host)
   assert.deepEqual(
     errors.map((error) => error.messageText),
     [],
@@ -687,13 +690,22 @@ test('调用栈和 Lua 注解可独立装配并定位到同一条 TS 返回语�
     .findIndex((line) => line.includes('return this.shape.map('))
   assert.ok(expected >= 0)
   const stack = new LuaStack(project.base, project.scripts)
-  const notes = new LuaAnnotations(program.getTypeChecker(), project.scripts)
-  for (const plugins of [[stack], [notes], [stack, notes]]) {
+  const { Option } = await import('static-oop-for-aot')
+  const notes = new LuaAnnotations(program.getTypeChecker())
+  const combined = new LuaAnnotations(program.getTypeChecker(), Option.Some(stack))
+  const configurations: import('typescript-to-lua').Plugin[][] = [
+    [stack],
+    [notes],
+    [{ visitors: stack.visitors }, combined],
+  ]
+  for (const plugins of configurations) {
     const files = new Map<string, string>()
     const result = new Transpiler().emit({
       program,
-      sourceFiles: [board],
-      plugins,
+      sourceFiles: scripts.filter(
+        (source) => source === board || project.libraries.has(resolve(source.fileName)),
+      ),
+      plugins: [modules, ...plugins],
       writeFile(path, code) {
         files.set(basename(path), code)
       },
@@ -703,14 +715,12 @@ test('调用栈和 Lua 注解可独立装配并定位到同一条 TS 返回语�
       [],
     )
     const lua = files.get('board.lua')!
-    assert.equal(
-      lua.includes('____makerStack.values('),
-      plugins.some((plugin) => plugin === stack),
-    )
+    assert.equal(lua.includes('____makerStack.values('), !plugins.includes(notes))
     assert.equal(
       lua.includes('---@'),
-      plugins.some((plugin) => plugin === notes),
+      plugins.some((plugin) => plugin === notes || plugin === combined),
     )
+    assert.equal(lua.includes('____makerStack.register('), !plugins.includes(notes))
     assert.ok(!lua.includes('____direct_'))
     const map = new SourceMap(JSON.parse(files.get('board.lua.map')!))
     const lines = lua.split('\n')
@@ -719,6 +729,11 @@ test('调用栈和 Lua 注解可独立装配并定位到同一条 TS 返回语�
     const entry = map.findEntry(row, lines[row]!.indexOf('__TS__ArrayMap'))
     assert.ok('originalLine' in entry)
     assert.equal(entry.originalLine, expected)
+    if (!plugins.includes(notes))
+      assert.ok(
+        lua.includes('[' + String(row + 1) + '] = "src/board.ts:' + String(expected + 1) + ':'),
+        lines[row],
+      )
   }
 })
 

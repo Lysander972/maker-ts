@@ -45,6 +45,20 @@ maker-ts 工具链需求基线
 
    ``maker-ts check --stages`` 接受 ``eslint``、``prettier``、``all`` 或 ``none``，也接受以逗号分隔的 ESLint 和 Prettier 阶段。未指定时按游戏工程声明的 check:eslint 和 check:prettier 及开发依赖选择阶段，读取工程已有配置。移除或替换推荐脚本后不再隐式执行原检查。``--chunk-size`` 默认每批 16 个文件，逐批并行检查并在批次间等待完成。ESLint 通过标准 flat config 执行，Prettier 读取项目自身配置与忽略文件。缺少对应项目配置时跳过该阶段。模板提供独立检查命令，提交钩子复用常规检查。
 
+.. source:: 收敛正式编译和运行验收入口
+   :id: req-unified-transpile
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   正式编译和运行验收使用统一的工程与产物路径。删除重复的编译、拼装和输出文本补丁，保留 i18n 与 TSX 各自的插件职责。
+
+.. interpretation:: 编译器产物直接交给验收和写盘
+   :id: interpretation-unified-transpile
+   :status: active
+   :implements: req-unified-transpile
+
+   组件注册、调用栈捕获及类型注解在正式 TSTL 访问器和打印器内完成。游戏脚本和共享运行库生成后保持原样。测试直接消费正式编译产物，不能自行拼装待测脚本、页面、翻译表和资源。
+
 .. source:: 游戏转译使用标准 TSTL
    :id: req-standard-tstl
    :status: approved
@@ -57,21 +71,21 @@ maker-ts 工具链需求基线
    :status: active
    :implements: req-standard-tstl
 
-   TypeScriptToLuaCompiler 不注册 LuaDirectCalls 和 LuaDispatch，也不执行 LuaDispatch 的静态分派诊断。调用栈和注解可以分别装配。调用栈消费打印后的标准源码映射，注解打印器不持有栈状态或实验调用记录。
+   TypeScriptToLuaCompiler 不注册 LuaDirectCalls 和 LuaDispatch，也不执行 LuaDispatch 的静态分派诊断。调用栈和注解可以分别装配。调用栈使用 TSTL 打印节点的源码位置，注解与栈映射共用一次打印。
 
 .. design:: 标准 TSTL 编译链
    :id: design-standard-tstl
    :status: approved
-   :implements: interpretation-standard-tstl
+   :implements: interpretation-standard-tstl, interpretation-unified-transpile
 
-   LuaProject 管理项目语义，包括 UI.LoadJSON 加载错误与事件签名检查。LuaStack 通过返回语句与箭头函数访问器保留栈帧，发射时嵌入行映射。LuaAnnotations 独立生成注解、词法绑定与包含注释的源码映射。TSTL 每次编译只允许一个打印器。正式编译用注解打印器，独立实验用自己的调用替换记录及打印器。LuaRuntime 按功能处理共享库片段，注解和实验各自提供处理内容。
+   LuaProject 管理工程模块和游戏入口。UiTsxPlugin 用 Lua AST 注册客户端组件并处理页面导入、事件绑定和 UI.LoadJSON。I18nPlugin 处理语言类和调用。LuaStack 保留调用帧和运行时错误边界。TSTL 只允许一个打印器，打印时复用 SourceNode 的原始行列生成内联映射，最终 Lua 与源码映射由同一棵树生成。RequireMinimal 原样生成共享库，EmmyLua 类型信息放在游戏调用侧。AOT 实验只从专用测试入口装配。
 
 .. implementation:: 标准 TSTL 与可选检查阶段
    :id: impl-standard-tstl
    :status: active
    :implements: design-standard-tstl
 
-   TypeScriptToLuaCompiler 装配 LuaProject、LuaStack 和 LuaAnnotations。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
+   TypeScriptToLuaCompiler 统一装配 LuaProject、I18nPlugin、UiTsxPlugin、LuaStack 和 LuaAnnotations。BuildCommand.validation 与磁盘构建共用编译结果和资源清单。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
 
 .. implementation:: Check 命令选择风格检查阶段
    :id: impl-check-stages
@@ -416,7 +430,7 @@ maker-ts 工具链需求基线
    :status: active
    :implements: interpretation-tstl-aot, dsn-typescript-lua-translation
 
-   正式编译保留项目解析、Lua 注解、词法绑定、调用栈和源码映射。RequireMinimal 生成的运行库只处理注解与局部命名。实验入口按编译任务注册专用访问器和运行库改写，禁止修改依赖源码或污染读取缓存。
+   正式编译保留项目解析、Lua 注解、词法绑定、调用栈和源码映射。RequireMinimal 生成的运行库保持原样。实验入口按编译任务注册专用访问器和运行库改写，禁止修改依赖源码或污染读取缓存。
 
 .. implementation:: 在独立测试中装配实验插件
    :id: impl-tstl-aot
@@ -534,7 +548,7 @@ maker-ts 工具链需求基线
    :status: approved
    :implements: interpretation-lua-source-map
 
-   TSTL 打印后将行映射内联到对应 Lua 模块。运行时共用 xpcall 错误处理器，使用 debug.getinfo 收集栈帧并映射源码位置。游戏返回表达式保留调用帧和原有返回值位置。内部错误被边界截获，处理完成后调用 error(message, 0)。工具仍使用完整 Source Map 来定位带列号的 Lua 诊断。构建清理 scripts 下旧版生成的 ``.lua.map`` 及其元数据。
+   TSTL 打印时将行映射内联到对应 Lua 模块。运行时共用 xpcall 错误处理器，使用 debug.getinfo 收集栈帧并映射源码位置。游戏返回表达式保留调用帧和原有返回值位置。内部错误被边界截获，处理完成后调用 error(message, 0)。工具仍使用完整 Source Map 来定位带列号的 Lua 诊断。构建清理 scripts 下旧版生成的 ``.lua.map`` 及其元数据。
 
 .. implementation:: 内联映射和运行时错误壳
    :id: impl-lua-stack
@@ -1720,9 +1734,9 @@ Maker 声明与自包含初始化
    :status: approved
    :implements: dsn-lua-lsp
 
-   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。将运行库导入声明送入同一轮词法绑定分析，保留入口组件注册和映射，按实际引用处理未使用的导入。共享运行库在输出前补充函数签名，展开使用 Lua 5.4 的 table.unpack。
+   TypeScriptToLuaCompiler 装配 LuaAnnotations。转换时按 TypeScript 符号识别局部枚举、数组、对象和回调，在打印前补充提升声明、事件参数和异常分支的类型。将运行库导入声明送入同一轮词法绑定分析，保留入口组件注册和映射，按实际引用处理未使用的导入。在运行库导入的 AST 节点上补充调用签名，展开使用 Lua 5.4 的 table.unpack。
 
-   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。LuaAnnotations 通过 LuaRuntime 为共享运行库补充迭代器注解并标记未使用形参。
+   LuaBindings 分析模块内的词法绑定，AnnotatedPrinter 在生成 source map 前输出改名和局部别名。共享运行库交给 TSTL 原生输出。
 
 .. verification:: 生成多种语法并运行 Lua 诊断
    :id: verification-lua-lsp
@@ -2230,6 +2244,8 @@ UI 双向转换
    2. maker-ts 按 ``.project/i18n.json`` 的 ``target_langs`` 生成具体语言抽象类声明。例如 ``abstract class Language_en<S> extends Language<'en', S>`` 将英文固定为 ``en``。沿用工程声明生成流程和静态成员标识符编码，类名只用于引用，语言码取自基类的字面量类型。
    3. 游戏作者继承对应的具体语言抽象类，填写该语言的文本和资源映射。各语言共享 ``src/i18n.ts`` 导出的 ``source``，其中 ``text`` 的值是原文字面量，``resources`` 的值是 ``maker/assets`` 静态成员。源语言由 ``source_lang`` 指定，直接使用原文和默认资源。
 
+   推荐 ESLint 配置对 ``src/i18n.ts`` 和 ``src/i18n/`` 的静态数据声明允许导出的常量对象及字面量推断。使用 TypeScript 解析测试和配置脚本。游戏工作区保留自己的 ESLint 配置。
+
    .. code-block:: typescript
 
       // src/i18n.ts
@@ -2348,7 +2364,7 @@ UI 双向转换
    :status: active
    :implements: impl-typed-i18n, dsn-i18n-acceptance
 
-   test/i18n.test.ts 复用现有游戏工程与编译器的内存源码，检查语言绑定、未引用类与重复实现、分文件汇总、参数与键、TS 和 TSX 输出、译文合并和资源变体。WebEngine 使用 Maker Runtime 执行编译结果，分别断言关闭多语言、启用源语言和启用目标语言时的实际文本和参数值。核对运行资源与合并后的翻译表内容一致。
+   test/i18n.test.ts 通过 BuildCommand.validation 读取现有游戏工程与正式产物，检查语言绑定、未引用类与重复实现、分文件汇总、参数与键、TS 和 TSX 输出、译文合并和资源变体。WebEngine 使用 Maker Runtime 执行编译结果，分别断言关闭多语言、启用源语言和启用目标语言时的实际文本和参数值。核对运行资源与合并后的翻译表内容一致。
 
 .. source:: 以同一作者工程的实际行为确认全流程
    :id: req-author-flow-source

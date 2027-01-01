@@ -1,6 +1,6 @@
 import { Option } from 'static-oop-for-aot'
 import { AssetError } from './AssetConfig.ts'
-import { CompilerError } from './BuildOutput.ts'
+import { CompilerError, type CompiledFile } from './BuildOutput.ts'
 import { OutputConflict, OutputPaths, StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { relative, resolve, sep } from 'node:path'
@@ -22,11 +22,6 @@ import {
   type Plugin,
 } from 'typescript-to-lua'
 
-export interface LuaOutputFile {
-  readonly path: string
-  readonly contents: string
-}
-
 export interface Compilation {
   readonly program: ts.Program
   readonly options: CompilerOptions
@@ -39,7 +34,7 @@ export interface Compilation {
 export interface TypeScriptToLuaResult {
   readonly program: ts.Program
   readonly issues: readonly ts.Diagnostic[]
-  readonly files: readonly LuaOutputFile[]
+  readonly files: readonly CompiledFile[]
   readonly sourceMaps: ReadonlyMap<string, string>
   readonly diagnostics: readonly string[]
   readonly emitSkipped: boolean
@@ -76,6 +71,7 @@ export class TypeScriptToLuaCompiler {
    * @throws {AssetError}
    */
   public prepare(project: AuthorProject, resources: StaticResources): Compilation {
+    resources.synchronize()
     const parsed: ts.ParsedCommandLine = project.config
     const rootDir: string = project.scenario === '' ? project.root : project.base
     const options: CompilerOptions = {
@@ -110,12 +106,6 @@ export class TypeScriptToLuaCompiler {
           ...declarations,
           ...project.inputs(true),
           ...project.virtualSources.keys(),
-          ...ts.sys
-            .readDirectory(resolve(project.base, '_build/types'), ['.d.ts'])
-            .filter(
-              (path: string): boolean =>
-                path.endsWith('maker-resources.d.ts') || path.endsWith('maker-page-nodes.d.ts'),
-            ),
         ]),
       ],
       options,
@@ -125,14 +115,21 @@ export class TypeScriptToLuaCompiler {
     program.getCompilerOptions().noEmit = false
     program.getCompilerOptions().outDir = project.scripts
     const i18n: I18nPlugin = new I18nPlugin(resources)
-    const issues: ts.Diagnostic[] = i18n.prepare(project, program)
-    const scripts: ts.SourceFile[] = i18n.scripts(
-      program
-        .getSourceFiles()
-        .filter(
-          (source: ts.SourceFile): boolean =>
-            !source.isDeclarationFile && !source.fileName.endsWith('.tsx'),
+    const sources: ts.SourceFile[] = program
+      .getSourceFiles()
+      .filter((file: ts.SourceFile): boolean => !file.isDeclarationFile)
+    let issues: ts.Diagnostic[] = resources.pageDiagnostics(program)
+    if (issues.length === 0) {
+      i18n.prepare(
+        program,
+        sources.filter(
+          (file: ts.SourceFile): boolean => !project.libraries.has(resolve(file.fileName)),
         ),
+      )
+      issues = resources.planAssets(program)
+    }
+    const scripts: ts.SourceFile[] = i18n.scripts(
+      sources.filter((file: ts.SourceFile): boolean => !file.fileName.endsWith('.tsx')),
     )
     const outputs: OutputPaths = new OutputPaths()
     for (const script of scripts) {
@@ -186,18 +183,17 @@ export class TypeScriptToLuaCompiler {
   ): Plugin[] {
     const annotations: LuaAnnotations = new LuaAnnotations(
       compilation.program.getTypeChecker(),
-      project.scripts,
+      Option.Some(stack),
     )
     const modules: LuaProject = new LuaProject(project, resources, compilation.host)
     return [
       { moduleResolution: modules.moduleResolution, visitors: modules.visitors },
       { visitors: compilation.i18n.visitors },
       { visitors: new UiTsxPlugin(project, modules, resources.registeredComponents).visitors },
-      { visitors: stack.visitors, beforeEmit: stack.beforeEmit },
+      { visitors: stack.visitors },
       {
         printer: annotations.printer,
         visitors: annotations.visitors,
-        beforeEmit: annotations.beforeEmit,
       },
     ]
   }
@@ -208,7 +204,7 @@ export class TypeScriptToLuaCompiler {
     resources: StaticResources,
   ): TypeScriptToLuaResult {
     const { program, errors, scripts }: Compilation = compilation
-    const files: LuaOutputFile[] = []
+    const files: CompiledFile[] = []
     const sourceMaps: Map<string, string> = new Map()
     const independent: ts.Diagnostic[] = []
     const libraryPath: string = resolve(project.scripts, 'lualib_bundle.lua')

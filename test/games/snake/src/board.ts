@@ -1,3 +1,5 @@
+import { Option } from 'static-oop-for-aot'
+
 /**
  * @need implementation: impl-ts-game-cases
  */
@@ -6,10 +8,12 @@ export class Board {
   private next: number = 1
   private active: boolean = false
   private end: string = ''
-  public constructor(
-    private readonly body: number[] = [76, 75, 74, 73],
-    private food: number = 79,
-  ) {}
+  private readonly body: [number, ...number[]]
+  private food: number
+  public constructor(body: [number, ...number[]] = [76, 75, 74, 73], food: number = 79) {
+    this.body = body
+    this.food = food
+  }
   public stats(): string {
     return '长度  ' + String(this.body.length)
   }
@@ -30,19 +34,21 @@ export class Board {
   }
   private feed(): void {
     const free: number[] = []
-    for (let i: number = 0; i < 144; i++) if (!this.body.includes(i)) free.push(i)
+    for (let i: number = 0; i < 144; i += 1) if (!this.body.includes(i)) free.push(i)
     if (free.length === 0) {
       this.end = '填满全场，挑战成功！'
       this.active = false
     } else {
       const slot: number = Math.floor(Math.random() * free.length)
-      this.food = Number(free[slot])
+      Option.fromUndefined(free[slot]).tapSome((cell: number): void => {
+        this.food = cell
+      })
     }
   }
   public tick(): void {
     if (!this.active) return
     this.heading = this.next
-    const head: number = Number(this.body[0])
+    const head: number = this.body[0]
     const pos: number = head + this.heading
     const wall: boolean = pos < 0 || pos >= 144 || Math.abs((pos % 12) - (head % 12)) > 1
     if (wall || this.body.slice(0, -1).includes(pos)) {

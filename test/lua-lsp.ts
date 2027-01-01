@@ -371,7 +371,10 @@ async function diagnose(project: string, name: string, signal: AbortSignal) {
     assert.ok(code.includes('local Local = {}'))
     assert.ok(code.includes('Local[Local.One] = "One"'))
     const library = result.files.find((file) => basename(file.path) === 'lualib_bundle.lua')!
-    assert.ok(library.contents.includes('---@return string[]'))
+    assert.ok(
+      code.includes('---@type fun(value: string, separator?: string, limit?: integer): string[]'),
+    )
+    assert.ok(!library.contents.includes('---@return string[]'))
     assert.ok(code.includes('---@type string[]'))
     const map = new SourceMap(JSON.parse(result.sourceMaps.get('scripts/mapping.lua')!))
     const lines = code.split('\n')

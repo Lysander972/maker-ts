@@ -26,6 +26,8 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 import luaparse from 'luaparse'
 import { Main } from '../src/bootstrap/main.ts'
+import { AuthorProject } from '../src/compiler/AuthorProject.ts'
+import { StaticResources } from '../src/compiler/StaticResources.ts'
 import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 
@@ -226,7 +228,9 @@ export const shadeColor = [...frame.shade]
 export const audio = Audio.getInstance()
 export class Game {static start():void{}}`,
   )
-  const result = compiler.compile(config)
+  const project = new AuthorProject(config)
+  const resources = StaticResources.create(project)
+  const result = compiler.compile(config, project, resources)
   assert.deepEqual(result.diagnostics, [])
   const sdk = result.files.filter((file) => basename(dirname(file.path)) === '__maker_sdk')
   assert.ok(sdk.some((file) => basename(file.path) === 'index.lua'))
@@ -251,7 +255,10 @@ export class Game {static start():void{}}`,
   assert.ok(output.includes('Audio:getInstance()'), output)
   assert.ok(output.includes('require("lualib_bundle")'), output)
   assert.ok(output.includes('require("__maker_stack")'), output)
-  const [asset] = ui.compile(config).files
+  const pages = ui.compileProgram(project, result.program, resources)
+  assert.deepEqual(pages.diagnostics, [])
+  assert.equal(pages.files.length, 1)
+  const [asset] = pages.files
   assert.ok(asset)
   assert.equal(resolve(asset.path), join(root, 'built-assets/ui/pages/shop.ui.json'))
   assert.deepEqual(JSON.parse(asset.contents), JSON.parse(json))

@@ -134,10 +134,7 @@ test('snake grows, ignores reversal, pauses and stops at walls or its body', () 
   loop.turn(12)
   loop.tick()
   assert.ok(loop.message().includes('撞'))
-  const full = new Snake(
-    Array.from({ length: 143 }, (_, i) => 142 - i),
-    143,
-  )
+  const full = new Snake([142, ...Array.from({ length: 142 }, (_, i) => 141 - i)], 143)
   full.toggle()
   full.tick()
   assert.ok(full.message().includes('成功'))

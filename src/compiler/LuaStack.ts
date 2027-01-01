@@ -1,8 +1,6 @@
 import { Dict, Option } from 'static-oop-for-aot'
-import { SourceMap, type SourceMapPayload, type SourceMapping } from 'node:module'
 import { basename, dirname, relative, resolve } from 'node:path'
 import ts from 'typescript'
-import { z } from 'zod'
 import * as lua from 'typescript-to-lua'
 import { LuaProject } from './LuaProject.ts'
 
@@ -11,22 +9,19 @@ import { LuaProject } from './LuaProject.ts'
  */
 export class LuaStack implements lua.Plugin {
   public static readonly module: string = '__maker_stack'
-  private static readonly sourceMap: z.ZodType<Omit<SourceMapPayload, 'sourcesContent'>> =
-    z.looseObject({
-      version: z.number(),
-      file: z.string(),
-      sourceRoot: z.string(),
-      sources: z.array(z.string()),
-      names: z.array(z.string()),
-      mappings: z.string(),
-    })
   private readonly root: string
   public readonly path: string
-
   public constructor(root: string, scripts: string) {
     this.root = root
     this.path = resolve(scripts, LuaStack.module + '.lua')
   }
+
+  public readonly printer = (
+    program: ts.Program,
+    host: lua.EmitHost,
+    file: string,
+    tree: lua.File,
+  ): lua.PrintResult => new StackPrinter(host, program, file, Option.Some(this)).print(tree)
 
   // Lua 尾调用会丢失当前帧。values 透传多返回值及其中的 nil。
   private static preserveReturn(statement: lua.ReturnStatement): void {
@@ -237,71 +232,121 @@ export class LuaStack implements lua.Plugin {
     return lua.createCallExpression(guard, [callback])
   }
 
-  public readonly beforeEmit = (
-    ...[, , , files]: Parameters<NonNullable<lua.Plugin['beforeEmit']>>
-  ): void => {
-    for (const file of files) {
-      if (resolve(file.outputPath) === this.path) continue
-      const raw: Option<string> = Option.fromUndefined(file.sourceMap)
-      if (raw.isNone()) continue
-      const payload: Omit<SourceMapPayload, 'sourcesContent'> = LuaStack.sourceMap.parse(
-        JSON.parse(raw.value),
-      )
-      // TSTL 输出源码路径，Node 的 SourceMapPayload 还要求提供内嵌源码列表。
-      file.code = this.mappedCode(file, new SourceMap({ sourcesContent: [], ...payload }))
-      payload.mappings = ';' + payload.mappings
-      file.sourceMap = JSON.stringify(payload)
-    }
-  }
-
-  private mappedCode(file: lua.EmitFile, map: SourceMap): string {
-    const directory: string = dirname(file.outputPath)
-    const key: string = relative(dirname(this.path), file.outputPath).replaceAll('\\', '/')
-    const entries: string[] = []
-    for (const [index, line] of file.code.split('\n').entries()) {
-      const location: Option<string> = this.lineLocation(map, index, line, directory)
-      if (location.isSome())
-        entries.push('[' + String(index + 2) + ']=' + JSON.stringify(location.value))
-    }
-    return (
-      'local ____makerStack = require("' +
-      LuaStack.module +
-      '").RuntimeStack; ____makerStack.register(' +
-      JSON.stringify(key) +
-      ', {' +
-      entries.join(',') +
-      '}); return ____makerStack.run(function()\n' +
-      file.code +
-      '\nend)\n'
+  /**
+   * @need implementation: impl-lua-stack
+   */
+  public moduleBody(file: lua.File, output: string): StackModule {
+    const key: string = relative(dirname(this.path), output).replaceAll('\\', '/')
+    const stack: lua.Identifier = lua.createIdentifier('____makerStack')
+    const library: lua.CallExpression = lua.createCallExpression(lua.createIdentifier('require'), [
+      lua.createStringLiteral(LuaStack.module),
+    ])
+    const load: lua.VariableDeclarationStatement = lua.createVariableDeclarationStatement(
+      stack,
+      lua.createTableIndexExpression(library, lua.createStringLiteral('RuntimeStack')),
     )
+    const locations: lua.TableExpression = lua.createTableExpression()
+    const register: lua.CallExpression = lua.createCallExpression(
+      lua.createTableIndexExpression(stack, lua.createStringLiteral('register')),
+      [lua.createStringLiteral(key), locations],
+    )
+    const body: lua.Block = lua.createBlock(file.statements)
+    const run: lua.CallExpression = lua.createCallExpression(
+      lua.createTableIndexExpression(stack, lua.createStringLiteral('run')),
+      [lua.createFunctionExpression(body)],
+    )
+    const wrapper: lua.File = lua.createFile(
+      [load, lua.createExpressionStatement(register), lua.createReturnStatement([run])],
+      file.luaLibFeatures,
+      file.trivia,
+    )
+    return { file: wrapper, locations, body }
   }
+  public location(file: string, source: string, line: number, column: number): string {
+    const path: string = relative(this.root, resolve(dirname(file), source)).replaceAll('\\', '/')
+    return path + ':' + String(line) + ':' + String(column + 1)
+  }
+}
 
-  // findEntry 在没有映射时返回空对象。只接受当前 Lua 行上第一个有原文坐标的条目。
-  private lineLocation(
-    map: SourceMap,
-    index: number,
-    line: string,
-    directory: string,
-  ): Option<string> {
-    for (
-      let column: number = line.length - line.trimStart().length;
-      column <= line.length;
-      column += 1
-    ) {
-      const entry: Partial<SourceMapping> = map.findEntry(index, column)
-      const generated: Option<number> = Option.fromUndefined(entry.generatedLine)
-      if (generated.isNone() || generated.value !== index) continue
-      const source: Option<string> = Option.fromUndefined(entry.originalSource)
-      const row: Option<number> = Option.fromUndefined(entry.originalLine)
-      const offset: Option<number> = Option.fromUndefined(entry.originalColumn)
-      if (source.isSome() && row.isSome() && offset.isSome()) {
-        const path: string = relative(this.root, resolve(directory, source.value)).replaceAll(
-          '\\',
-          '/',
+interface StackModule {
+  readonly file: lua.File
+  readonly locations: lua.TableExpression
+  readonly body: lua.Block
+}
+
+interface OriginalPosition {
+  readonly source: string
+  readonly line: number
+  readonly column: number
+}
+
+/**
+ * @need implementation: impl-lua-stack
+ */
+export class StackPrinter extends lua.LuaPrinter {
+  private readonly stack: Option<LuaStack>
+  private scope: Option<StackModule> = Option.None()
+  private readonly entries: lua.PrintResult['sourceMapNode']
+  public constructor(
+    host: lua.EmitHost,
+    program: ts.Program,
+    file: string,
+    stack: Option<LuaStack>,
+  ) {
+    super(host, program, file)
+    this.stack = stack
+    this.entries = this.concatNodes()
+  }
+  protected override printFile(file: lua.File): lua.PrintResult['sourceMapNode'] {
+    if (this.stack.isNone()) return super.printFile(file)
+    const stack: LuaStack = this.stack.value
+    if (resolve(this.luaFile) === stack.path) return super.printFile(file)
+    const module: StackModule = stack.moduleBody(file, this.luaFile)
+    this.scope = Option.Some(module)
+    const printed: lua.PrintResult['sourceMapNode'] = super.printFile(module.file)
+    // SourceNode 在 TSTL 生成 Lua 和 source map 前已有最终位置。行表保持单行，不移动任何映射。
+    const fields: lua.TableFieldExpression[] = []
+    let row: number = 1
+    let recorded: number = 0
+    printed.walk((chunk: string, position: OriginalPosition): void => {
+      if (position.line > 0 && row !== recorded) {
+        const value: string = stack.location(
+          this.luaFile,
+          position.source,
+          position.line,
+          position.column,
         )
-        return Option.Some(path + ':' + String(row.value + 1) + ':' + String(offset.value + 1))
+        fields.push(
+          lua.createTableFieldExpression(
+            lua.createStringLiteral(value),
+            lua.createNumericLiteral(row),
+          ),
+        )
+        recorded = row
       }
-    }
-    return Option.None()
+      row += chunk.split('\n').length - 1
+    })
+    this.entries.add(
+      this.joinChunksWithComma(
+        fields.map((field: lua.TableFieldExpression): lua.PrintResult['sourceMapNode'] =>
+          this.printTableFieldExpression(field),
+        ),
+      ),
+    )
+    return printed
+  }
+  public override printTableExpression(
+    node: lua.TableExpression,
+  ): lua.PrintResult['sourceMapNode'] {
+    if (this.scope.isSome() && node === this.scope.value.locations)
+      return this.concatNodes('{', this.entries, '}')
+    return super.printTableExpression(node)
+  }
+  protected override printBlock(block: lua.Block): lua.PrintResult['sourceMapNode'] {
+    if (this.scope.isNone() || block !== this.scope.value.body) return super.printBlock(block)
+    this.popIndent()
+    const body: lua.PrintResult['sourceMapNode'] = super.printBlock(block)
+    this.pushIndent()
+    return body
   }
 }

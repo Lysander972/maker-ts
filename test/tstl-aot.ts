@@ -10,12 +10,10 @@ import { experimentalPlugins } from './tstl-experiment.ts'
 import { LuaLibFeature as Feature, LuaTarget, Transpiler } from 'typescript-to-lua'
 import { readLuaLibFeature } from 'typescript-to-lua/dist/LuaLib.js'
 import { AuthorProject } from '../src/compiler/AuthorProject.ts'
+import type { CompiledFile } from '../src/compiler/BuildOutput.ts'
 import { LuaProject } from '../src/compiler/LuaProject.ts'
 import { StaticResources } from '../src/compiler/StaticResources.ts'
-import {
-  TypeScriptToLuaCompiler,
-  type LuaOutputFile,
-} from '../src/compiler/TypeScriptToLuaCompiler.ts'
+import { TypeScriptToLuaCompiler } from '../src/compiler/TypeScriptToLuaCompiler.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
 import { tstlCases } from './tstl-cases.ts'
 
@@ -42,7 +40,7 @@ function verifyDispatch(file: string, direct: string[], dynamic: string[]) {
 }
 
 // 共享库单列。游戏模块按语法节点统计注释和原型方法赋值，其余字节含空白和换行。
-function luaBytes(files: readonly LuaOutputFile[], optimized: boolean) {
+function luaBytes(files: readonly CompiledFile[], optimized: boolean) {
   let total = 0
   let library = 0
   let comments = 0
@@ -228,7 +226,7 @@ export class Game {
   // 对照组保留每个派生类的赋值，不绑定调用点、不写入类树编号，共用本次运行库插件。
   const checker = program.getTypeChecker()
   function reference(plugins: import('typescript-to-lua').Plugin[]) {
-    const files: LuaOutputFile[] = []
+    const files: CompiledFile[] = []
     const baseline = new Transpiler().emit({
       program,
       sourceFiles: scripts,
@@ -316,7 +314,7 @@ export class Game {
   assert.equal(wide.length, counts.wide!.length)
   assert.deepEqual(optimized.map((f) => f.path).sort(), stock.map((f) => f.path).sort())
   mkdirSync(project.scripts, { recursive: true })
-  const variants: readonly [string, readonly LuaOutputFile[]][] = [
+  const variants: readonly [string, readonly CompiledFile[]][] = [
     ['TSTL', stock],
     ['AOT-unbound', previous],
     ['AOT', optimized],

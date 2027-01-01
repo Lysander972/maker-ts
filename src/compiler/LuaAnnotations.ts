@@ -1,4 +1,5 @@
 import { Dict, Option } from 'static-oop-for-aot'
+import { StackPrinter, type LuaStack } from './LuaStack.ts'
 import { LuaProject } from './LuaProject.ts'
 import assert from 'node:assert/strict'
 import { basename } from 'node:path'
@@ -6,7 +7,6 @@ import ts from 'typescript'
 import * as lua from 'typescript-to-lua'
 import { loadImportedLualibFeatures } from 'typescript-to-lua/dist/LuaLib.js'
 import { LuaBindings } from './LuaBindings.ts'
-import { LuaRuntime, type LibraryEdit, type LibraryPlan } from './LuaRuntime.ts'
 
 interface ModuleBindings {
   readonly types: ReadonlyMap<lua.SymbolId, string>
@@ -18,7 +18,7 @@ interface EventParameter {
 }
 
 // 变量提升可能把 local 函数改写成赋值，在打印时给两种形式保留相同的调用签名。
-class AnnotatedPrinter extends lua.LuaPrinter {
+class AnnotatedPrinter extends StackPrinter {
   private readonly signatures: WeakMap<lua.Expression, string>
   private readonly parameters: WeakMap<lua.Expression, EventParameter[]>
   private readonly bindings: ReadonlyMap<lua.SymbolId, string>
@@ -33,8 +33,9 @@ class AnnotatedPrinter extends lua.LuaPrinter {
     bindings: ReadonlyMap<lua.SymbolId, string>,
     results: WeakMap<lua.Expression, string>,
     locals: LuaBindings,
+    stack: Option<LuaStack>,
   ) {
-    super(host, program, file)
+    super(host, program, file, stack)
     this.signatures = signatures
     this.parameters = parameters
     this.bindings = bindings
@@ -124,63 +125,15 @@ class AnnotatedPrinter extends lua.LuaPrinter {
  * @need implementation: impl-runtime-pointer-handlers
  */
 export class LuaAnnotations implements lua.Plugin {
-  public readonly beforeEmit: LuaRuntime['beforeEmit']
-  private static library(this: void): LibraryPlan {
-    const edits: LibraryEdit[] = []
-    const replace = (feature: lua.LuaLibFeature, pattern: string, replacement: string): void => {
-      edits.push({ feature, pattern, replacement, count: 1 })
-    }
-    for (const feature of [lua.LuaLibFeature.ArrayReduce, lua.LuaLibFeature.ArrayReduceRight]) {
-      const declaration: string = 'local function __TS__' + feature
-      replace(feature, declaration, '---@generic T\n---@param ... T\n---@return T\n' + declaration)
-    }
-
-    // 三条分支都已确定删除数量，循环下标按整数处理。
-    replace(
-      lua.LuaLibFeature.ArraySplice,
-      'local out = {}',
-      '---@cast actualDeleteCount integer\n    local out = {}',
-    )
-    // 运行库使用零次或多次匹配，即使没有有效数字也会捕获空串。
-    replace(
-      lua.LuaLibFeature.ParseInt,
-      '__TS__Match(digits, pattern)',
-      '__TS__Match(digits, pattern) --[[@as string]]',
-    )
-    replace(
-      lua.LuaLibFeature.StringReplace,
-      'local after = sub(source, endPos',
-      '---@cast endPos integer\n        local after = sub(source, endPos',
-    )
-    replace(
-      lua.LuaLibFeature.StringSplit,
-      'function __TS__StringSplit',
-      '---@return string[]\n    function __TS__StringSplit',
-    )
-    replace(
-      lua.LuaLibFeature.StringSplit,
-      'currentPos = endPos',
-      '---@cast endPos integer\n                currentPos = endPos',
-    )
-
-    // 迭代器调用会传入一个 nil 接收者。
-    for (const feature of [lua.LuaLibFeature.Map, lua.LuaLibFeature.Set])
-      edits.push({
-        feature,
-        pattern: 'local function getFirstKey()',
-        replacement: '---@overload fun(self: nil)\n        local function getFirstKey()',
-        count: 3,
-      })
-    return { prefix: '', edits, render: LuaBindings.library }
-  }
   private readonly signatures: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly parameters: WeakMap<lua.Expression, EventParameter[]> = new WeakMap()
   private readonly bindings: WeakMap<lua.File, ModuleBindings> = new WeakMap()
   private readonly results: WeakMap<lua.Expression, string> = new WeakMap()
   private readonly checker: ts.TypeChecker
-  public constructor(checker: ts.TypeChecker, scripts: string) {
+  private readonly stack: Option<LuaStack>
+  public constructor(checker: ts.TypeChecker, stack: Option<LuaStack> = Option.None()) {
+    this.stack = stack
     this.checker = checker
-    this.beforeEmit = new LuaRuntime(scripts, LuaAnnotations.library).beforeEmit
   }
   public readonly printer = (
     program: ts.Program,
@@ -188,12 +141,20 @@ export class LuaAnnotations implements lua.Plugin {
     file: string,
     tree: lua.File,
   ): lua.PrintResult => {
-    // TSTL 在打印共享库导入时会替换文件前导文本。提前展开导入，让组件注册与词法绑定都参与打印。
+    // 将官方运行库导入和业务声明交给同一轮词法绑定分析。
     const imports: lua.Statement[] = loadImportedLualibFeatures(
       tree.luaLibFeatures,
       lua.LuaTarget.Lua54,
       host,
     )
+    for (const statement of imports) {
+      if (!lua.isVariableDeclarationStatement(statement)) continue
+      const binding: Option<lua.Identifier> = Option.fromUndefined(statement.left[0])
+      if (binding.isSome() && binding.value.text === '__TS__StringSplit')
+        statement.leadingComments = [
+          '-@type fun(value: string, separator?: string, limit?: integer): string[]',
+        ]
+    }
     tree.statements.unshift(...imports)
     tree.luaLibFeatures.clear()
     const sourceFile: Option<ts.SourceFile> = Option.fromUndefined(program.getSourceFile(file))
@@ -209,6 +170,7 @@ export class LuaAnnotations implements lua.Plugin {
       moduleBindings.value.types,
       this.results,
       new LuaBindings(tree, sourceFile.value),
+      this.stack,
     ).print(tree)
   }
 

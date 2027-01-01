@@ -1,4 +1,4 @@
-local function __TS__Class(_self --[[self -> _self]])
+local function __TS__Class(self)
     local c = {prototype = {}}
     c.prototype.__index = c.prototype
     c.prototype.constructor = c
@@ -514,7 +514,7 @@ end
 
 local Error, RangeError, ReferenceError, SyntaxError, TypeError, URIError
 do
-    local function getErrorStack(_self2 --[[self -> _self2]], constructor)
+    local function getErrorStack(self, constructor)
         if debug == nil then
             return nil
         end
@@ -540,19 +540,19 @@ do
             return debug.traceback(nil, level)
         end
     end
-    local function wrapErrorToString(_self3 --[[self -> _self3]], getDescription)
-        return function(self2 --[[self -> self2]])
-            local description = getDescription(self2)
+    local function wrapErrorToString(self, getDescription)
+        return function(self)
+            local description = getDescription(self)
             local caller = debug.getinfo(3, "f")
             local isClassicLua = __TS__StringIncludes(_VERSION, "Lua 5.0")
             if isClassicLua or caller and caller.func ~= error then
                 return description
             else
-                return (description .. "\n") .. tostring(self2.stack)
+                return (description .. "\n") .. tostring(self.stack)
             end
         end
     end
-    local function initErrorClass(_self4 --[[self -> _self4]], Type, name)
+    local function initErrorClass(self, Type, name)
         Type.name = name
         return setmetatable(
             Type,
@@ -579,14 +579,14 @@ do
         return self.message ~= "" and (self.name .. ": ") .. self.message or self.name
     end
     Error = ____initErrorClass_1(nil, ____class_0, "Error")
-    local function createErrorClass(_self5 --[[self -> _self5]], name)
+    local function createErrorClass(self, name)
         local ____initErrorClass_3 = initErrorClass
         local ____class_2 = __TS__Class()
         ____class_2.name = ____class_2.name
         __TS__ClassExtends(____class_2, Error)
-        function ____class_2.prototype.____constructor(self3 --[[self -> self3]], ...)
-            ____class_2.____super.prototype.____constructor(self3, ...)
-            self3.name = name
+        function ____class_2.prototype.____constructor(self, ...)
+            ____class_2.____super.prototype.____constructor(self, ...)
+            self.name = name
         end
         return ____initErrorClass_3(nil, ____class_2, name)
     end

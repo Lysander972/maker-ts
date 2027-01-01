@@ -105,7 +105,7 @@ export class LanguageCatalog {
     return Option.fromUndefined(this.names.get(name))
   }
   public declarations(): string {
-    const found: boolean = existsSync(this.source) || this.project.virtualSources.has(this.source)
+    const found: boolean = existsSync(this.source)
     const current: string = found
       ? 'typeof import("../../src/i18n").source'
       : '{readonly text:{};readonly resources:{}}'

@@ -73,6 +73,9 @@ export class GameConfiguration {
 
 import { staticOop } from 'static-oop-for-aot'
 import nativeMethods from '@lilysandros/eslint-plugin-native-methods'
+import tseslint from 'typescript-eslint'
+
+const data = ['src/i18n.ts', 'src/i18n/**/*.ts']
 
 const options = {
   parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
@@ -91,7 +94,33 @@ ${settings.join('\n')}
 
 export default [
   { ignores: ['scripts/**', 'built-assets/**'] },
-  ...staticOop({ ...options, files: ['${GameConfiguration.ts}'] }),
+  { files: ['test/**/*.ts', 'eslint.config.ts'], languageOptions: { parser: tseslint.parser } },
+  ...staticOop({ ...options, files: ['${GameConfiguration.ts}'], ignores: data }),
+  ...staticOop({
+    ...options,
+    files: data,
+    syntax: { topLevel: false, typeAssertions: false },
+    exportExceptions: ':not([declaration.kind="const"])',
+    rules: {
+      ...options.rules,
+      '@typescript-eslint/typedef': [
+        'error',
+        { parameter: true, arrowParameter: true, memberVariableDeclaration: true },
+      ],
+    },
+  }),
+  {
+    files: data,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        'Program > VariableDeclaration:not([kind="const"])',
+        'Program > ExportNamedDeclaration > VariableDeclaration:not([kind="const"])',
+        'TSAsExpression:not([typeAnnotation.typeName.name="const"])',
+        'TSTypeAssertion',
+      ],
+    },
+  },
   ...staticOop({
     ...options,
     files: ['${GameConfiguration.tsx}'],

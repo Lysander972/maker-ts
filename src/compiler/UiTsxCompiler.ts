@@ -1,17 +1,12 @@
 import { Dict, Option } from 'static-oop-for-aot'
 import assert from 'node:assert/strict'
-import { CompilerError } from './BuildOutput.ts'
+import { CompilerError, type CompiledFile } from './BuildOutput.ts'
 import { basename, resolve } from 'node:path'
-import { I18nPlugin } from './I18nPlugin.ts'
 import { StaticResources } from './StaticResources.ts'
 import ts from 'typescript'
 import { z } from 'zod'
-import { AuthorProject } from './AuthorProject.ts'
+import type { AuthorProject } from './AuthorProject.ts'
 
-export interface UiJsonFile {
-  readonly path: string
-  readonly contents: string
-}
 export interface UiIssue {
   readonly file: string
   readonly line: number
@@ -20,7 +15,7 @@ export interface UiIssue {
 }
 export interface UiTsxResult {
   readonly issues: readonly UiIssue[]
-  readonly files: readonly UiJsonFile[]
+  readonly files: readonly CompiledFile[]
   readonly diagnostics: readonly string[]
 }
 
@@ -87,44 +82,19 @@ export class UiTsxCompiler {
     uiRelative: string,
     assets: ReadonlySet<string>,
     resources: StaticResources,
-  ): UiJsonFile {
+  ): CompiledFile {
     const path: string = resolve(sourceRoot, uiRelative.slice(0, -8) + '.tsx')
     return {
       path,
       contents: this.toTsx(text, path, assets, Option.Some(resources)),
     }
   }
-  /**
-   * 页面资源或输出路径无效。
-   * @throws {CompilerError}
-   */
-  public compile(configFile: string): UiTsxResult {
-    const project: AuthorProject = new AuthorProject(configFile)
-    const resources: StaticResources = StaticResources.create(project)
-    resources.synchronize(false)
-    const program: ts.Program = ts.createProgram(
-      [...new Set([...project.config.fileNames, ...project.virtualSources.keys()])],
-      project.config.options,
-      project.luaHost(project.config.options),
-    )
-    const errors: ts.Diagnostic[] = [...program.getSyntacticDiagnostics()]
-    if (errors.length === 0) errors.push(...new I18nPlugin(resources).prepare(project, program))
-    if (errors.length > 0)
-      return {
-        files: [],
-        issues: [],
-        diagnostics: errors.map((error: ts.Diagnostic): string =>
-          ts.flattenDiagnosticMessageText(error.messageText, '\n'),
-        ),
-      }
-    return this.compileProgram(project, program, resources)
-  }
   public compileProgram(
     project: AuthorProject,
     program: ts.Program,
     resources: StaticResources,
   ): UiTsxResult {
-    const files: UiJsonFile[] = []
+    const files: CompiledFile[] = []
     const issues: UiIssue[] = []
     for (const file of project.inputs(true)) {
       if (project.outside(project.root, file)) {

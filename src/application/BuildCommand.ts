@@ -11,7 +11,7 @@ import { OutputConflict, ResourceError, StaticResources } from '../compiler/Stat
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { readdirSync, readFileSync, existsSync, type Dirent } from 'node:fs'
 import { MakerConfiguration } from '../compiler/MakerConfiguration.ts'
-import { BuildOutput } from '../compiler/BuildOutput.ts'
+import { BuildOutput, type BuildFiles } from '../compiler/BuildOutput.ts'
 import { resolve } from 'node:path'
 import type { TypeScriptToLuaCompiler } from '../compiler/TypeScriptToLuaCompiler.ts'
 import { UiTsxCompiler } from '../compiler/UiTsxCompiler.ts'
@@ -63,10 +63,7 @@ export class BuildCommand {
   /**
    * @need implementation: impl-author-flow
    */
-  private analyze(
-    scenario: string = '',
-    persist: boolean = false,
-  ): Result<PreparedBuild, Diagnostic> {
+  private analyze(scenario: string = ''): Result<PreparedBuild, Diagnostic> {
     const rejected: (diagnostic: Diagnostic) => Result<PreparedBuild, Diagnostic> = Result.Error
     try {
       const project: AuthorProject = new AuthorProject(
@@ -75,7 +72,6 @@ export class BuildCommand {
       )
       const resources: StaticResources = StaticResources.create(project, this.assets)
       project.checkLayout(resources.catalog.directory)
-      resources.synchronize(persist)
       return Result.Ok({
         project,
         resources,
@@ -161,27 +157,17 @@ export class BuildCommand {
     ]
     if (diagnostics.length > 0) throw new AssetError('验收编译', diagnostics.join('\n'))
     const files: Map<string, Uint8Array> = new Map()
-    for (const output of [...result.files, ...ui.files])
-      files.set(
-        relative(project.base, output.path).replaceAll('\\', '/'),
-        Buffer.from(output.contents),
-      )
-    for (const [target, contents] of resources.catalog.runtime)
-      files.set(target, Buffer.from(contents))
+    const { files: outputs, inputs }: BuildFiles = resources.manifest([
+      ...result.files,
+      ...ui.files,
+    ])
+    for (const [path, read] of outputs)
+      files.set(relative(project.base, path).replaceAll('\\', '/'), read())
     for (const [file, contents] of resources.configuration.documents)
       files.set('.project/' + file, Buffer.from(contents))
     for (const voice of MakerConfiguration.voices) {
       const input: string = resolve(this.projectRoot, '.project', voice)
       if (existsSync(input)) files.set('.project/' + voice, readFileSync(input))
-    }
-    const inputs: Map<string, string> = new Map()
-    for (const [source, target] of resources.build.files()) {
-      const encoded: Option<Buffer> = Option.fromUndefined(resources.build.buffers.get(source))
-      if (encoded.isNone()) inputs.set('built-assets/' + target, resources.build.input(source))
-      files.set(
-        'built-assets/' + target,
-        encoded.isSome() ? encoded.value : readFileSync(resources.build.input(source)),
-      )
     }
     const directory: string = resolve(project.base, 'test')
     const tests: string[] = compilation.scripts
@@ -326,7 +312,7 @@ export class BuildCommand {
 
   /** @throws {ResourceError} */
   private async run(emit: boolean, receive: Option<SourceMapReceiver>): Promise<number> {
-    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', emit)
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze()
     if (analysis.isError()) {
       console.error(analysis.error.rule + ' ' + analysis.error.message)
       return 1
@@ -358,6 +344,7 @@ export class BuildCommand {
         )
         return 1
       }
+    resources.persist()
     this.write(resources, result, layouts, ui, retained)
     resources.catalog.write()
     if (receive.isSome()) receive.value.receive(result.sourceMaps)
@@ -389,11 +376,8 @@ export class BuildCommand {
     ui: UiTsxResult,
     retained: ReadonlySet<string>,
   ): void {
-    const files: Map<string, string> = new Map()
-    for (const output of [...result.files, ...ui.files])
-      files.set(resolve(output.path), output.contents)
     const { inputBytes, outputBytes, prunedBytes, compressedBytes }: AssetReport = resources.copy(
-      files,
+      resources.manifest([...result.files, ...ui.files]),
       retained,
     )
     const percent: string =

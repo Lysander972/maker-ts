@@ -17,7 +17,7 @@ import type { AuthorProject } from './AuthorProject.ts'
 export class UiTsxPlugin implements lua.Plugin {
   private readonly project: AuthorProject
   private readonly modules: LuaProject
-  private readonly registration: string
+  private readonly components: ReadonlyMap<string, string>
   public constructor(
     project: AuthorProject,
     modules: LuaProject,
@@ -25,16 +25,34 @@ export class UiTsxPlugin implements lua.Plugin {
   ) {
     this.project = project
     this.modules = modules
-    this.registration = UiTsxPlugin.registrations(components)
+    this.components = components
   }
-  private static registrations(components: ReadonlyMap<string, string>): string {
-    if (components.size === 0) return ''
-    const lines: string[] = ['local ____loader = require("urhox-libs/UI/Core/UILoader")']
-    for (const [name, path] of components)
-      lines.push(
-        '____loader.RegisterComponent(' + JSON.stringify(name) + ', ' + JSON.stringify(path) + ')',
+  private register(file: lua.File): void {
+    if (this.components.size === 0) return
+    const loader: lua.Identifier = lua.createIdentifier('____loader')
+    const statements: lua.Statement[] = [
+      lua.createVariableDeclarationStatement(
+        loader,
+        lua.createCallExpression(lua.createIdentifier('require'), [
+          lua.createStringLiteral('urhox-libs/UI/Core/UILoader'),
+        ]),
+      ),
+    ]
+    for (const [name, path] of this.components) {
+      const register: lua.TableIndexExpression = lua.createTableIndexExpression(
+        loader,
+        lua.createStringLiteral('RegisterComponent'),
       )
-    return lines.join('\n') + '\n'
+      statements.push(
+        lua.createExpressionStatement(
+          lua.createCallExpression(register, [
+            lua.createStringLiteral(name),
+            lua.createStringLiteral(path),
+          ]),
+        ),
+      )
+    }
+    file.statements.unshift(...statements)
   }
   public readonly visitors: lua.Visitors = {
     ...Dict.fromEntries([
@@ -42,8 +60,7 @@ export class UiTsxPlugin implements lua.Plugin {
         ts.SyntaxKind.SourceFile,
         (source: ts.SourceFile, context: lua.TransformationContext): lua.File => {
           const file: lua.File = LuaProject.transformFile(source, context)
-          if (this.modules.clientEntry(resolve(source.fileName)))
-            file.trivia = this.registration + file.trivia
+          if (this.modules.clientEntry(resolve(source.fileName))) this.register(file)
           return file
         },
       ],

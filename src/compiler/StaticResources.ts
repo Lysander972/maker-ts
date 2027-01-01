@@ -8,7 +8,7 @@ import ts from 'typescript'
 import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
 import type { AuthorProject } from './AuthorProject.ts'
 import { AssetBuild, type AssetReport } from './AssetBuild.ts'
-import { BuildOutput, CompilerError } from './BuildOutput.ts'
+import { BuildOutput, CompilerError, type BuildFiles, type CompiledFile } from './BuildOutput.ts'
 import { MakerConfiguration } from './MakerConfiguration.ts'
 
 export class ResourceError extends CompilerError {
@@ -126,12 +126,9 @@ export class StaticResources {
    * @throws {AssetError}
    * @throws {OutputConflict}
    */
-  public static create(
-    project: AuthorProject,
-    options: string = '{}',
-    configuration: MakerConfiguration = MakerConfiguration.load(project.base),
-    paths: readonly string[] = StaticResources.scan(resolve(project.base, 'assets')).sort(),
-  ): StaticResources {
+  public static create(project: AuthorProject, options: string = '{}'): StaticResources {
+    const configuration: MakerConfiguration = MakerConfiguration.load(project.base)
+    const paths: string[] = StaticResources.scan(resolve(project.base, 'assets')).sort()
     const build: AssetBuild = AssetBuild.create(project.base, paths, configuration.keep, options)
     const resources: StaticResources = new StaticResources(project, configuration, paths, build)
     const pages: string[] = project.inputs(true).sort()
@@ -276,7 +273,7 @@ export class StaticResources {
       !['.ts', '.tsx', '.js', '.jsx', '.mts', '.cts', '.cjs', '.mjs', '.lua'].includes(extension)
     )
   }
-  public synchronize(persist: boolean = true): void {
+  public synchronize(): void {
     const types: string = resolve(this.root, '_build/types')
     const lines: string[] = ["declare module 'maker/assets' {", '  export const assets: {']
     lines.push(...this.declarations, '  }', '}', this.catalog.declarations())
@@ -307,14 +304,19 @@ export class StaticResources {
       )
     const file: string = resolve(types, 'maker-resources.d.ts')
     const declarations: string = lines.join('\n') + '\n'
-    if (!persist) {
-      this.project.virtualSources.set(
-        file,
-        ts.createSourceFile(file, declarations, ts.ScriptTarget.Latest, true),
-      )
-      return
-    }
-    BuildOutput.writeChanged(file, Buffer.from(declarations))
+    this.project.virtualSources.set(
+      file,
+      ts.createSourceFile(file, declarations, ts.ScriptTarget.Latest, true),
+    )
+  }
+  public persist(): void {
+    const types: string = resolve(this.root, '_build/types')
+    const file: string = resolve(types, 'maker-resources.d.ts')
+    const source: Option<ts.SourceFile> = Option.fromUndefined(
+      this.project.virtualSources.get(file),
+    )
+    assert.ok(source.isSome())
+    BuildOutput.writeChanged(file, Buffer.from(source.value.text))
     const registry: string =
       JSON.stringify(
         { assets: this.paths, members: this.tree, components: Dict.fromEntries(this.components) },
@@ -719,21 +721,32 @@ export class StaticResources {
     }
   }
 
+  public manifest(compiled: readonly CompiledFile[]): BuildFiles {
+    const files: Map<string, () => Buffer> = new Map()
+    const inputs: Map<string, string> = new Map()
+    for (const output of compiled)
+      files.set(resolve(output.path), (): Buffer => Buffer.from(output.contents))
+    for (const [target, contents] of this.catalog.runtime)
+      files.set(resolve(this.root, target), (): Buffer => Buffer.from(contents))
+    for (const [source, path] of this.build.files()) {
+      const target: string = resolve(this.project.builtAssets, path)
+      const bytes: Option<Buffer> = Option.fromUndefined(this.build.buffers.get(source))
+      if (bytes.isSome()) files.set(target, (): Buffer => bytes.value)
+      else {
+        const input: string = this.build.input(source)
+        inputs.set(relative(this.root, target).replaceAll('\\', '/'), input)
+        files.set(target, (): Buffer => readFileSync(input))
+      }
+    }
+    return { files, inputs }
+  }
   /**
    * 清理或写入的目标路径越界。
    * @need implementation: impl-build-output-sync
    * @need implementation: impl-maker-workspace-commands
    * @throws {ResourceError}
    */
-  public copy(compiled: ReadonlyMap<string, string>, retained: ReadonlySet<string>): AssetReport {
-    const files: Map<string, () => Buffer> = new Map()
-    for (const [path, contents] of compiled) files.set(path, (): Buffer => Buffer.from(contents))
-    for (const [target, contents] of this.catalog.runtime)
-      files.set(resolve(this.root, target), (): Buffer => Buffer.from(contents))
-    for (const [source, path] of this.build.files())
-      files.set(resolve(this.project.builtAssets, path), (): Buffer =>
-        readFileSync(this.build.input(source)),
-      )
+  public copy({ files }: BuildFiles, retained: ReadonlySet<string>): AssetReport {
     const targets: Set<string> = new Set([resolve(this.project.scripts, '.luarc.json')])
     for (const path of files.keys()) {
       this.verifyTarget(path)

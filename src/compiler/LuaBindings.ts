@@ -1,8 +1,6 @@
 import { Option } from 'static-oop-for-aot'
-import assert from 'node:assert/strict'
 import * as lua from 'typescript-to-lua'
 import ts from 'typescript'
-import luaparse from 'luaparse'
 
 interface Binding {
   readonly scope: Scope
@@ -49,88 +47,11 @@ class Scope {
   }
 }
 
-interface LibraryReceiver {
-  readonly start: number
-  readonly end: number
-  readonly uses: number[]
-}
-
 /**
  * 每个模块先解析所有词法绑定，再分配名称，避免占用后声明的局部名或全局名。
  * @need implementation: impl-lua-lsp
  */
 export class LuaBindings {
-  // 锁定的 TSTL 运行库以 self 为首参。用 Lua 语法位置区分各层接收者，保留库内原有行号。
-  public static library(this: void, source: string): string {
-    if (!source.includes('self')) return source
-    const lines: number[] = []
-    let offset: number = 0
-    for (const line of source.split('\n')) {
-      lines.push(offset)
-      offset += line.length + 1
-    }
-    const position = (node: luaparse.Node, end: boolean): number => {
-      const locOption: Option<NonNullable<luaparse.Node['loc']>> = Option.fromUndefined(node.loc)
-      assert.ok(locOption.isSome())
-      const loc: NonNullable<luaparse.Node['loc']> = locOption.value
-      const point: NonNullable<luaparse.Node['loc']>['start'] = end ? loc.end : loc.start
-      const lineOffset: Option<number> = Option.fromUndefined(lines.at(point.line - 1))
-      assert.ok(lineOffset.isSome())
-      return lineOffset.value + point.column
-    }
-    const occupied: Set<string> = new Set()
-    const receivers: LibraryReceiver[] = []
-    const identifiers: number[] = []
-    luaparse.parse(source, {
-      luaVersion: '5.3',
-      locations: true,
-      comments: false,
-      onCreateNode(node: luaparse.Node): void {
-        if (node.type === 'Identifier') {
-          occupied.add(node.name)
-          if (node.name === 'self') identifiers.push(position(node, false))
-        }
-        if (node.type !== 'FunctionDeclaration') return
-        const first: Option<luaparse.Node> = Option.fromUndefined(node.parameters[0])
-        if (first.isSome() && first.value.type === 'Identifier' && first.value.name === 'self')
-          receivers.push({
-            start: position(first.value, false),
-            end: position(node, true),
-            uses: [],
-          })
-      },
-    })
-    // onCreateNode 按内层到外层完成函数，第一个包含该位置的函数即绑定来源。
-    for (const index of identifiers) {
-      const receiver: Option<LibraryReceiver> = Option.fromUndefined(
-        receivers.find((item: LibraryReceiver): boolean => item.start <= index && index < item.end),
-      )
-      if (receiver.isSome()) receiver.value.uses.push(index)
-    }
-    const edits: Map<number, string> = new Map()
-    const scope: Scope = new Scope()
-    for (const receiver of receivers) {
-      const unused: boolean = receiver.uses.length === 1
-      if (
-        !unused &&
-        !receivers.some(
-          (outer: LibraryReceiver): boolean =>
-            outer.start < receiver.start && receiver.end < outer.end,
-        )
-      )
-        continue
-      const name: string = scope.allocate(unused ? '_self' : 'self', occupied)
-      for (const index of receiver.uses) edits.set(index, name)
-      edits.set(receiver.start, name + ' --[[self -> ' + name + ']]')
-    }
-    let result: string = source
-    for (const [index, name] of [...edits].sort(
-      (a: [number, string], b: [number, string]): number => b[0] - a[0],
-    ))
-      result = result.slice(0, index) + name + result.slice(index + 4)
-    return result
-  }
-
   private readonly occupied: Set<string> = new Set()
   private readonly locals: Binding[] = []
   private readonly exports: Map<string, Binding> = new Map()

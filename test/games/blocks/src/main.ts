@@ -53,10 +53,10 @@ export class Game {
       const horizontal: number = Math.floor(Math.abs(dx) / pitch)
       const direction: number = dx < 0 ? -1 : 1
       const vertical: number = Math.floor(dy / pitch)
-      for (let i: number = 0; i < horizontal; i++) board.slide(direction)
+      for (let i: number = 0; i < horizontal; i += 1) board.slide(direction)
       lastX += direction * horizontal * pitch
       if (dy < 0) lastY = event.y
-      for (let i: number = 0; i < vertical; i++) {
+      for (let i: number = 0; i < vertical; i += 1) {
         board.tick()
         lastY += pitch
       }
@@ -109,7 +109,7 @@ export class Game {
         })
       })
     }
-    for (let i: number = 0; i < 96; i++) {
+    for (let i: number = 0; i < 96; i += 1) {
       const cell: Widget = UI.Panel({ position: 'absolute', borderRadius: 5 })
       cells.push(cell)
       page.Find('grid').AddChild(cell)

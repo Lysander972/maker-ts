@@ -16,77 +16,50 @@ import { MakerProject } from '../src/application/maker/project.ts'
  * @need verification: verification-tsx-ui-json-roundtrip
  */
 test('translates a TSX module into Maker JSON and preserves its tree on round trip', () => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
-  AuthorWorkspace.configuration(root)
-
-  try {
-    mkdirSync(join(root, 'src'), { recursive: true })
-    writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ include: ['src/**/*.tsx'] }))
-    writeFileSync(
-      join(root, 'src', 'shop.tsx'),
-      'export default <Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" backgroundColor={[1, 2, 3, 255]} /></Panel>',
-    )
-    const compiler = new UiTsxCompiler()
-    const result = compiler.compile(join(root, 'tsconfig.json'))
-    assert.deepEqual(result.diagnostics, [])
-    assert.equal(result.files.length, 1)
-    const value = JSON.parse(result.files[0]!.contents)
-    assert.deepEqual(value, {
-      type: 'Panel',
-      id: 'shop',
-      width: 320,
-      children: [
-        { type: 'Label', id: 'title', text: '金币' },
-        { type: 'Button', id: 'buy', backgroundColor: [1, 2, 3, 255] },
-      ],
-    })
-    writeFileSync(
-      join(root, 'src', 'shop.tsx'),
-      compiler.toTsx(result.files[0]!.contents, 'shop.ui.json'),
-    )
-    assert.deepEqual(
-      JSON.parse(compiler.compile(join(root, 'tsconfig.json')).files[0]!.contents),
-      value,
-    )
-    const duplicateId =
-      'export default <Panel id="shop"><Label id="same" /><Label id="same" /></Panel>'
-    assert.throws(
-      () => compiler.toJson(duplicateId, 'duplicate.tsx'),
-      (error) => error instanceof Error && error.message.includes('id 必须是文档内唯一'),
-    )
-  } finally {
-    AuthorWorkspace.close(root)
-  }
+  const compiler = new UiTsxCompiler()
+  const file = 'shop.tsx'
+  const json = compiler.toJson(
+    'export default <Panel id="shop" width={320}><Label id="title" text="金币" /><Button id="buy" backgroundColor={[1, 2, 3, 255]} /></Panel>',
+    file,
+  )
+  const value = JSON.parse(json)
+  assert.deepEqual(value, {
+    type: 'Panel',
+    id: 'shop',
+    width: 320,
+    children: [
+      { type: 'Label', id: 'title', text: '金币' },
+      { type: 'Button', id: 'buy', backgroundColor: [1, 2, 3, 255] },
+    ],
+  })
+  assert.deepEqual(JSON.parse(compiler.toJson(compiler.toTsx(json, 'shop.ui.json'), file)), value)
+  const duplicateId =
+    'export default <Panel id="shop"><Label id="same" /><Label id="same" /></Panel>'
+  assert.throws(
+    () => compiler.toJson(duplicateId, 'duplicate.tsx'),
+    (error) => error instanceof Error && error.message.includes('id 必须是文档内唯一'),
+  )
 })
 
 test('rejects bare elements, dynamic TSX and invalid UI JSON', () => {
-  const root = mkdtempSync(join(tmpdir(), 'maker-ui-'))
-  AuthorWorkspace.configuration(root)
-
-  try {
-    writeFileSync(join(root, 'tsconfig.json'), JSON.stringify({ include: ['*.tsx'] }))
-    const compiler = new UiTsxCompiler()
-    for (const source of [
-      '<Panel />',
-      'export default <Panel width={value} />',
-      'export default <Panel {...props} />',
-      'export default <Panel><Label></Panel>',
-    ]) {
-      writeFileSync(join(root, 'bad.tsx'), source)
-      assert.ok(compiler.compile(join(root, 'tsconfig.json')).diagnostics.length > 0)
-    }
-    assert.throws(() => compiler.toTsx('{"type":"invalid name"}', 'bad.ui.json'))
-    const custom = { type: 'CustomWidget', text: '<&"\n', children: [] }
-    assert.deepEqual(
-      JSON.parse(
-        compiler.toJson(compiler.toTsx(JSON.stringify(custom), 'custom.ui.json'), 'custom.tsx'),
-      ),
-      custom,
-    )
-    assert.throws(() => compiler.toTsx('{"type":"Panel","children":{}}', 'bad.ui.json'))
-  } finally {
-    AuthorWorkspace.close(root)
+  const compiler = new UiTsxCompiler()
+  for (const source of [
+    '<Panel />',
+    'export default <Panel width={value} />',
+    'export default <Panel {...props} />',
+    'export default <Panel><Label></Panel>',
+  ]) {
+    assert.throws(() => compiler.toJson(source, 'bad.tsx'))
   }
+  assert.throws(() => compiler.toTsx('{"type":"invalid name"}', 'bad.ui.json'))
+  const custom = { type: 'CustomWidget', text: '<&"\n', children: [] }
+  assert.deepEqual(
+    JSON.parse(
+      compiler.toJson(compiler.toTsx(JSON.stringify(custom), 'custom.ui.json'), 'custom.tsx'),
+    ),
+    custom,
+  )
+  assert.throws(() => compiler.toTsx('{"type":"Panel","children":{}}', 'bad.ui.json'))
 })
 
 test('build writes mapped UI and ignores the entire Maker project subtree', async () => {

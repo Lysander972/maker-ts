@@ -44,9 +44,7 @@ export class AuthorProject {
     const key: string = resolve(file)
     const current: Option<ts.SourceFile> = Option.fromUndefined(this.pages.get(key))
     if (current.isSome()) return current.value
-    const text: Option<string> = Option.fromUndefined(this.virtualSources.get(key))
-      .map((source: ts.SourceFile): string => source.text)
-      .orElse(Option.fromUndefined(this.system.readFile(file)))
+    const text: Option<string> = Option.fromUndefined(this.system.readFile(file))
     assert.ok(text.isSome())
     const source: ts.SourceFile = ts.createLanguageServiceSourceFile(
       file,

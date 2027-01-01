@@ -1,7 +1,7 @@
 import Screen from './screen'
 import { Board } from './board'
 import { UI, type Page, type PointerEvent, type PointerHandler, type Widget } from 'maker/ui'
-import { Events, Time, Input, Key } from 'maker'
+import { I18n, Events, Time, Input, Key } from 'maker'
 
 interface Turn {
   readonly key: number
@@ -58,7 +58,7 @@ export class Game {
     const paint = (): void => {
       page.Find('stats').SetText(board.stats())
       page.Find('hint').SetText(board.message())
-      page.Find('play').SetText(board.playing() ? '暂停' : '开始')
+      page.Find('play').SetText(board.playing() ? '暂停' : I18n.text('start'))
       cells.forEach((cell: Widget, i: number): void => {
         const color: string = board.color(i)
         cell.SetBackgroundColor(color)
@@ -67,7 +67,7 @@ export class Game {
         })
       })
     }
-    for (let i: number = 0; i < 144; i++) {
+    for (let i: number = 0; i < 144; i += 1) {
       const cell: Widget = UI.Panel({ position: 'absolute', borderRadius: 6 })
       cells.push(cell)
       page.Find('grid').AddChild(cell)

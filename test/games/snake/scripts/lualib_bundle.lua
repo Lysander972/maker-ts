@@ -1,4 +1,4 @@
-local function __TS__Class(_self --[[self -> _self]])
+local function __TS__Class(self)
     local c = {prototype = {}}
     c.prototype.__index = c.prototype
     c.prototype.constructor = c
@@ -25,33 +25,6 @@ local function __TS__ArrayIncludes(self, searchElement, fromIndex)
         end
     end
     return false
-end
-
-local function __TS__Number(value)
-    local valueType = type(value)
-    if valueType == "number" then
-        return value
-    elseif valueType == "string" then
-        local numberValue = tonumber(value)
-        if numberValue then
-            return numberValue
-        end
-        if value == "Infinity" then
-            return math.huge
-        end
-        if value == "-Infinity" then
-            return -math.huge
-        end
-        local stringWithoutSpaces = string.gsub(value, "%s", "")
-        if stringWithoutSpaces == "" then
-            return 0
-        end
-        return 0 / 0
-    elseif valueType == "boolean" then
-        return value and 1 or 0
-    else
-        return 0 / 0
-    end
 end
 
 local function __TS__ArraySlice(self, first, last)
@@ -516,7 +489,7 @@ end
 
 local Error, RangeError, ReferenceError, SyntaxError, TypeError, URIError
 do
-    local function getErrorStack(_self2 --[[self -> _self2]], constructor)
+    local function getErrorStack(self, constructor)
         if debug == nil then
             return nil
         end
@@ -542,19 +515,19 @@ do
             return debug.traceback(nil, level)
         end
     end
-    local function wrapErrorToString(_self3 --[[self -> _self3]], getDescription)
-        return function(self2 --[[self -> self2]])
-            local description = getDescription(self2)
+    local function wrapErrorToString(self, getDescription)
+        return function(self)
+            local description = getDescription(self)
             local caller = debug.getinfo(3, "f")
             local isClassicLua = __TS__StringIncludes(_VERSION, "Lua 5.0")
             if isClassicLua or caller and caller.func ~= error then
                 return description
             else
-                return (description .. "\n") .. tostring(self2.stack)
+                return (description .. "\n") .. tostring(self.stack)
             end
         end
     end
-    local function initErrorClass(_self4 --[[self -> _self4]], Type, name)
+    local function initErrorClass(self, Type, name)
         Type.name = name
         return setmetatable(
             Type,
@@ -581,14 +554,14 @@ do
         return self.message ~= "" and (self.name .. ": ") .. self.message or self.name
     end
     Error = ____initErrorClass_1(nil, ____class_0, "Error")
-    local function createErrorClass(_self5 --[[self -> _self5]], name)
+    local function createErrorClass(self, name)
         local ____initErrorClass_3 = initErrorClass
         local ____class_2 = __TS__Class()
         ____class_2.name = ____class_2.name
         __TS__ClassExtends(____class_2, Error)
-        function ____class_2.prototype.____constructor(self3 --[[self -> self3]], ...)
-            ____class_2.____super.prototype.____constructor(self3, ...)
-            self3.name = name
+        function ____class_2.prototype.____constructor(self, ...)
+            ____class_2.____super.prototype.____constructor(self, ...)
+            self.name = name
         end
         return ____initErrorClass_3(nil, ____class_2, name)
     end
@@ -602,7 +575,6 @@ end
 return {
   __TS__Class = __TS__Class,
   __TS__ArrayIncludes = __TS__ArrayIncludes,
-  __TS__Number = __TS__Number,
   __TS__ArraySlice = __TS__ArraySlice,
   __TS__ArrayUnshift = __TS__ArrayUnshift,
   __TS__New = __TS__New,

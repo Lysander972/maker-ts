@@ -5,9 +5,8 @@ import * as lua from 'typescript-to-lua'
 import { transformExpressionList } from 'typescript-to-lua/dist/transformation/visitors/expression-list.js'
 import { resolve } from 'node:path'
 import { LuaProject } from './LuaProject.ts'
-import type { OutputConflict, StaticResources } from './StaticResources.ts'
+import type { StaticResources } from './StaticResources.ts'
 import type { LanguageCatalog } from './LanguageCatalog.ts'
-import type { AuthorProject } from './AuthorProject.ts'
 import type { AssetError } from './AssetConfig.ts'
 /**
  * @need implementation: impl-typed-i18n
@@ -22,27 +21,16 @@ export class I18nPlugin implements lua.Plugin {
     this.catalog = resources.catalog
   }
   /**
-   * @throws {OutputConflict}
    * @throws {AssetError}
    */
-  public prepare(project: AuthorProject, program: ts.Program): ts.Diagnostic[] {
-    const errors: ts.Diagnostic[] = this.resources.pageDiagnostics(program)
-    if (errors.length > 0) return errors
+  public prepare(program: ts.Program, sources: readonly ts.SourceFile[]): void {
     const checker: ts.TypeChecker = program.getTypeChecker()
     const visit = (node: ts.Node): void => {
       this.collect(node, checker)
       ts.forEachChild(node, visit)
     }
-    for (const file of program.getSourceFiles())
-      if (
-        !file.isDeclarationFile &&
-        !project.libraries.has(resolve(file.fileName)) &&
-        !project.outside(project.root, file.fileName)
-      )
-        visit(file)
-
+    for (const file of sources) visit(file)
     this.catalog.analyze(program, this.resources.assetReferences, this.classes, this.calls)
-    return this.resources.planAssets(program)
   }
   public scripts(sources: readonly ts.SourceFile[]): ts.SourceFile[] {
     return sources.filter((file: ts.SourceFile): boolean => !this.catalog.isData(file))
@@ -149,7 +137,35 @@ export class I18nPlugin implements lua.Plugin {
   ): lua.Statement[] {
     const file: Option<ts.SourceFile> = LuaProject.importSource(statement, context)
     if (file.isSome() && this.catalog.isData(file.value)) return []
-    return context.superTransformStatements(statement)
+    const clause: Option<ts.ImportClause> = Option.fromUndefined(statement.importClause)
+    if (clause.isNone()) return context.superTransformStatements(statement)
+    const names: Option<ts.NamedImportBindings> = Option.fromUndefined(clause.value.namedBindings)
+    if (names.isNone() || !ts.isNamedImports(names.value))
+      return context.superTransformStatements(statement)
+    const keep: ts.ImportSpecifier[] = names.value.elements.filter(
+      (item: ts.ImportSpecifier): boolean =>
+        !this.catalog
+          .definition(item.name, context.checker)
+          .mapOr(
+            false,
+            (target: ts.Declaration): boolean =>
+              this.catalog.erased.has(target) ||
+              resolve(target.getSourceFile().fileName) === this.catalog.declaration,
+          ),
+    )
+    if (keep.length === names.value.elements.length)
+      return context.superTransformStatements(statement)
+    if (
+      keep.every((item: ts.ImportSpecifier): boolean => item.isTypeOnly) &&
+      Option.fromUndefined(clause.value.name).isNone()
+    )
+      return []
+    const updated: ts.NamedImports = ts.factory.updateNamedImports(names.value, keep)
+    const visit = (node: ts.Node): ts.Node => {
+      if (node === names.value) return updated
+      return ts.isImportClause(node) ? ts.visitEachChild(node, visit, undefined) : node
+    }
+    return context.superTransformStatements(ts.visitEachChild(statement, visit, undefined))
   }
   /**
    * @format-exempt Maker 原文中的数字位置参数为 {0}、{1} 等。

@@ -1,7 +1,11 @@
-local ____makerStack = require("__maker_stack").RuntimeStack; ____makerStack.register("board.lua", {[17]="src/board.ts:4:1",[18]="src/board.ts:4:14",[19]="src/board.ts:4:1",[20]="src/board.ts:20:3",[21]="src/board.ts:20:22",[22]="src/board.ts:20:22",[24]="src/board.ts:5:3",[25]="src/board.ts:6:5",[26]="src/board.ts:7:5",[27]="src/board.ts:8:5",[28]="src/board.ts:8:6",[29]="src/board.ts:8:9",[30]="src/board.ts:8:12",[31]="src/board.ts:8:15",[32]="src/board.ts:8:18",[34]="src/board.ts:9:5",[35]="src/board.ts:9:6",[36]="src/board.ts:9:9",[37]="src/board.ts:9:12",[38]="src/board.ts:9:15",[39]="src/board.ts:9:19",[41]="src/board.ts:10:5",[42]="src/board.ts:10:6",[43]="src/board.ts:10:9",[44]="src/board.ts:10:12",[45]="src/board.ts:10:16",[46]="src/board.ts:10:20",[49]="src/board.ts:12:3",[50]="src/board.ts:13:3",[51]="src/board.ts:14:3",[52]="src/board.ts:15:3",[53]="src/board.ts:16:3",[54]="src/board.ts:17:3",[55]="src/board.ts:18:3",[56]="src/board.ts:21:5",[57]="src/board.ts:22:9",[59]="src/board.ts:22:43",[60]="src/board.ts:22:58",[61]="src/board.ts:22:71",[62]="src/board.ts:22:71",[63]="src/board.ts:22:66",[67]="src/board.ts:20:3",[68]="src/board.ts:24:3",[69]="src/board.ts:25:5",[70]="src/board.ts:24:3",[71]="src/board.ts:27:3",[72]="src/board.ts:28:9",[73]="src/board.ts:28:20",[75]="src/board.ts:29:5",[76]="src/board.ts:27:3",[77]="src/board.ts:31:3",[78]="src/board.ts:32:5",[79]="src/board.ts:31:3",[80]="src/board.ts:34:3",[81]="src/board.ts:35:9",[82]="src/board.ts:35:20",[84]="src/board.ts:36:5",[85]="src/board.ts:34:3",[86]="src/board.ts:38:3",[87]="src/board.ts:39:5",[88]="src/board.ts:39:12",[89]="src/board.ts:39:27",[91]="src/board.ts:38:3",[92]="src/board.ts:41:3",[93]="src/board.ts:42:5",[94]="src/board.ts:42:12",[95]="src/board.ts:43:7",[97]="src/board.ts:41:3",[98]="src/board.ts:47:3",[100]="src/board.ts:48:9",[101]="src/board.ts:49:12",[102]="src/board.ts:49:52",[104]="src/board.ts:50:5",[105]="src/board.ts:50:12",[106]="src/board.ts:50:27",[108]="src/board.ts:47:3",[109]="src/board.ts:52:3",[110]="src/board.ts:53:9",[111]="src/board.ts:53:68",[113]="src/board.ts:52:3",[114]="src/board.ts:55:3",[115]="src/board.ts:56:10",[116]="src/board.ts:56:23",[119]="src/board.ts:57:9",[120]="src/board.ts:58:5",[121]="src/board.ts:58:33",[122]="src/board.ts:58:51",[123]="src/board.ts:58:59",[127]="src/board.ts:59:11",[128]="src/board.ts:59:31",[129]="src/board.ts:60:7",[131]="src/board.ts:62:9",[132]="src/board.ts:62:45",[134]="src/board.ts:55:3",[135]="src/board.ts:64:3",[136]="src/board.ts:65:5",[137]="src/board.ts:65:5",[138]="src/board.ts:65:30",[139]="src/board.ts:66:7",[140]="src/board.ts:65:30",[143]="src/board.ts:68:14",[144]="src/board.ts:68:29",[145]="src/board.ts:69:12",[146]="src/board.ts:69:12",[147]="src/board.ts:69:56",[149]="src/board.ts:70:9",[150]="src/board.ts:71:9",[151]="src/board.ts:71:9",[152]="src/board.ts:71:28",[153]="src/board.ts:71:31",[154]="src/board.ts:71:34",[155]="src/board.ts:71:37",[156]="src/board.ts:71:40",[157]="src/board.ts:71:43",[158]="src/board.ts:71:46",[159]="src/board.ts:71:49",[161]="src/board.ts:72:9",[163]="src/board.ts:68:37",[166]="src/board.ts:75:5",[167]="src/board.ts:76:5",[168]="src/board.ts:77:5",[169]="src/board.ts:78:5",[170]="src/board.ts:79:5",[171]="src/board.ts:80:9",[172]="src/board.ts:80:20",[174]="src/board.ts:64:3",[175]="src/board.ts:82:3",[176]="src/board.ts:83:10",[177]="src/board.ts:83:23",[179]="src/board.ts:84:9",[180]="src/board.ts:84:52",[182]="src/board.ts:85:10",[184]="src/board.ts:82:3",[185]="src/board.ts:87:3",[186]="src/board.ts:88:10",[187]="src/board.ts:88:23",[189]="src/board.ts:89:12",[190]="src/board.ts:89:55",[192]="src/board.ts:90:5",[193]="src/board.ts:87:3",[194]="src/board.ts:92:3",[196]="src/board.ts:93:11",[197]="src/board.ts:93:32",[198]="src/board.ts:93:43",[199]="src/board.ts:93:54",[200]="src/board.ts:93:65",[201]="src/board.ts:93:76",[202]="src/board.ts:93:87",[204]="src/board.ts:94:11",[205]="src/board.ts:94:25",[206]="src/board.ts:94:51",[207]="src/board.ts:94:56",[208]="src/board.ts:95:5",[209]="src/board.ts:92:3"}); return ____makerStack.run(function()
 --[[ Generated with https://github.com/TypeScriptToLua/TypeScriptToLua ]]
+local ____makerStack = require("__maker_stack").RuntimeStack
+____makerStack.register("board.lua", {[19] = "src/board.ts:1:1", [20] = "src/board.ts:1:10", [21] = "src/board.ts:1:18", [22] = "src/board.ts:3:7", [23] = "src/board.ts:3:1", [24] = "src/board.ts:3:19", [25] = "src/board.ts:5:22", [26] = "src/board.ts:3:27", [27] = "src/board.ts:7:5", [28] = "src/board.ts:5:3", [33] = "src/board.ts:10:5", [39] = "src/board.ts:17:1", [40] = "src/board.ts:17:14", [41] = "src/board.ts:17:1", [42] = "src/board.ts:33:22", [43] = "src/board.ts:33:22", [44] = "src/board.ts:33:22", [46] = "src/board.ts:18:3", [47] = "src/board.ts:19:5", [48] = "src/board.ts:20:5", [49] = "src/board.ts:21:5", [50] = "src/board.ts:21:6", [51] = "src/board.ts:21:9", [52] = "src/board.ts:21:12", [53] = "src/board.ts:21:15", [54] = "src/board.ts:21:18", [55] = "src/board.ts:21:5", [56] = "src/board.ts:22:5", [57] = "src/board.ts:22:6", [58] = "src/board.ts:22:9", [59] = "src/board.ts:22:12", [60] = "src/board.ts:22:15", [61] = "src/board.ts:22:19", [62] = "src/board.ts:22:5", [63] = "src/board.ts:23:5", [64] = "src/board.ts:23:6", [65] = "src/board.ts:23:9", [66] = "src/board.ts:23:12", [67] = "src/board.ts:23:16", [68] = "src/board.ts:23:20", [69] = "src/board.ts:23:5", [70] = "src/board.ts:18:41", [71] = "src/board.ts:25:3", [72] = "src/board.ts:26:3", [73] = "src/board.ts:27:3", [74] = "src/board.ts:28:3", [75] = "src/board.ts:29:3", [76] = "src/board.ts:30:3", [77] = "src/board.ts:31:3", [78] = "src/board.ts:34:5", [79] = "src/board.ts:35:9", [81] = "src/board.ts:35:43", [82] = "src/board.ts:35:58", [83] = "src/board.ts:35:74", [84] = "src/board.ts:35:74", [85] = "src/board.ts:35:66", [89] = "src/board.ts:33:3", [90] = "src/board.ts:37:3", [91] = "src/board.ts:38:5", [92] = "src/board.ts:37:3", [93] = "src/board.ts:40:3", [94] = "src/board.ts:41:9", [95] = "src/board.ts:41:20", [97] = "src/board.ts:42:5", [98] = "src/board.ts:40:3", [99] = "src/board.ts:44:3", [100] = "src/board.ts:45:5", [101] = "src/board.ts:44:3", [102] = "src/board.ts:47:3", [103] = "src/board.ts:48:9", [106] = "src/board.ts:49:5", [107] = "src/board.ts:47:3", [108] = "src/board.ts:51:3", [109] = "src/board.ts:52:5", [110] = "src/board.ts:52:12", [111] = "src/board.ts:52:27", [112] = "src/board.ts:52:12", [113] = "src/board.ts:51:3", [114] = "src/board.ts:54:3", [115] = "src/board.ts:55:5", [116] = "src/board.ts:55:12", [117] = "src/board.ts:56:7", [118] = "src/board.ts:55:12", [119] = "src/board.ts:54:3", [120] = "src/board.ts:64:3", [122] = "src/board.ts:65:9", [123] = "src/board.ts:66:12", [124] = "src/board.ts:66:52", [126] = "src/board.ts:67:5", [127] = "src/board.ts:67:12", [128] = "src/board.ts:67:27", [129] = "src/board.ts:67:12", [130] = "src/board.ts:64:3", [131] = "src/board.ts:69:3", [132] = "src/board.ts:70:9", [133] = "src/board.ts:70:68", [135] = "src/board.ts:69:3", [136] = "src/board.ts:72:3", [137] = "src/board.ts:73:10", [141] = "src/board.ts:74:9", [142] = "src/board.ts:75:5", [143] = "src/board.ts:75:33", [144] = "src/board.ts:75:51", [145] = "src/board.ts:75:59", [146] = "src/board.ts:75:42", [149] = "src/board.ts:76:11", [150] = "src/board.ts:76:31", [151] = "src/board.ts:77:7", [152] = "src/board.ts:76:31", [153] = "src/board.ts:79:9", [154] = "src/board.ts:79:45", [156] = "src/board.ts:72:3", [157] = "src/board.ts:81:3", [158] = "src/board.ts:82:5", [159] = "src/board.ts:82:5", [160] = "src/board.ts:82:30", [161] = "src/board.ts:83:7", [162] = "src/board.ts:82:30", [163] = "src/board.ts:82:5", [165] = "src/board.ts:85:14", [166] = "src/board.ts:85:29", [167] = "src/board.ts:86:12", [168] = "src/board.ts:86:12", [169] = "src/board.ts:86:56", [170] = "src/board.ts:86:12", [171] = "src/board.ts:87:9", [172] = "src/board.ts:88:9", [173] = "src/board.ts:88:9", [174] = "src/board.ts:88:28", [175] = "src/board.ts:88:31", [176] = "src/board.ts:88:34", [177] = "src/board.ts:88:37", [178] = "src/board.ts:88:40", [179] = "src/board.ts:88:43", [180] = "src/board.ts:88:46", [181] = "src/board.ts:88:49", [182] = "src/board.ts:88:9", [183] = "src/board.ts:89:9", [185] = "src/board.ts:85:37", [188] = "src/board.ts:92:5", [189] = "src/board.ts:93:5", [190] = "src/board.ts:94:5", [191] = "src/board.ts:95:5", [192] = "src/board.ts:96:5", [193] = "src/board.ts:97:9", [194] = "src/board.ts:97:20", [196] = "src/board.ts:81:3", [197] = "src/board.ts:99:3", [198] = "src/board.ts:100:10", [201] = "src/board.ts:101:9", [202] = "src/board.ts:101:52", [204] = "src/board.ts:102:10", [206] = "src/board.ts:99:3", [207] = "src/board.ts:104:3", [208] = "src/board.ts:105:10", [211] = "src/board.ts:106:12", [212] = "src/board.ts:106:55", [214] = "src/board.ts:107:5", [215] = "src/board.ts:104:3", [216] = "src/board.ts:109:3", [218] = "src/board.ts:110:11", [219] = "src/board.ts:110:32", [220] = "src/board.ts:110:43", [221] = "src/board.ts:110:54", [222] = "src/board.ts:110:65", [223] = "src/board.ts:110:76", [224] = "src/board.ts:110:87", [225] = "src/board.ts:110:31", [226] = "src/board.ts:111:11", [227] = "src/board.ts:111:33", [228] = "src/board.ts:111:59", [229] = "src/board.ts:111:33", [230] = "src/board.ts:114:11", [231] = "src/board.ts:117:9", [233] = "src/board.ts:117:31", [237] = "src/board.ts:118:5", [238] = "src/board.ts:109:3"})
+return ____makerStack.run(function()
 local ____lualib = require("lualib_bundle")
 local __TS__Class = ____lualib.__TS__Class
+local __TS__ClassExtends = ____lualib.__TS__ClassExtends
+local __TS__SetDescriptor = ____lualib.__TS__SetDescriptor
 local __TS__ArrayMap = ____lualib.__TS__ArrayMap
 local __TS__ArrayEvery = ____lualib.__TS__ArrayEvery
 local __TS__ArrayForEach = ____lualib.__TS__ArrayForEach
@@ -10,8 +14,26 @@ local __TS__ArrayIncludes = ____lualib.__TS__ArrayIncludes
 local __TS__ArraySplice = ____lualib.__TS__ArraySplice
 local __TS__ArrayUnshift = ____lualib.__TS__ArrayUnshift
 local __TS__ArrayFlat = ____lualib.__TS__ArrayFlat
-local __TS__Number = ____lualib.__TS__Number
+local __TS__New = ____lualib.__TS__New
 local ____exports = {}
+local ____static_2Doop_2Dfor_2Daot = require("__maker_static-oop-for-aot")
+local Option = ____static_2Doop_2Dfor_2Daot.Option
+local UncheckedException = ____static_2Doop_2Dfor_2Daot.UncheckedException
+local InvalidCell = __TS__Class()
+InvalidCell.name = "InvalidCell"
+__TS__ClassExtends(InvalidCell, UncheckedException)
+function InvalidCell.prototype.____constructor(self, index)
+    UncheckedException.prototype.____constructor(self, "无效的棋盘格")
+    self.index = index
+end
+__TS__SetDescriptor(
+    InvalidCell.prototype,
+    "name",
+    {get = function(self)
+        return ("InvalidCell(" .. tostring(self.index)) .. ")"
+    end},
+    true
+)
 ---
 -- @need implementation: impl-ts-game-cases
 ____exports.Board = __TS__Class()
@@ -92,7 +114,7 @@ end
 function Board.prototype.fits(self, x, y, shape)
     return ____makerStack.values(__TS__ArrayEvery(
         shape,
-        function(____, p) return x + p % 8 >= 0 and x + p % 8 < 8 and self.field[p + x + y * 8 + 1] == 0 end
+        function(____, p) return x + p % 8 >= 0 and x + p % 8 < 8 and Option:fromUndefined(self.field[p + x + y * 8 + 1]):filter(function(____, cell) return cell == 0 end):isSome() end
     ))
 end
 function Board.prototype.landing(self)
@@ -204,9 +226,15 @@ function Board.prototype.color(self, i)
     local key = __TS__ArrayIncludes(
         self:positions(),
         i
-    ) and self.kind + 1 or __TS__Number(self.field[i + 1])
-    return ____makerStack.values(tostring(palette[key + 1]))
+    ) and Option:Some(self.kind + 1) or Option:fromUndefined(self.field[i + 1])
+    local color = key:flatMap(function(____, value) return ____makerStack.values(Option:fromUndefined(palette[value + 1])) end)
+    if color:isNone() then
+        error(
+            __TS__New(InvalidCell, i),
+            0
+        )
+    end
+    return color.value
 end
 return ____exports
-
 end)

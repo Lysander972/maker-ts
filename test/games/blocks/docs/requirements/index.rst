@@ -22,10 +22,10 @@
    :id: GAME_BLOCKS_IMPL
    :implements: GAME_BLOCKS_DESIGN
 
-   src/main.ts 绑定 src/screen.tsx 和 src/board.ts。
+   src/main.ts 绑定 src/screen.tsx 和 src/board.ts。关闭多语言时直接使用带参数的原文。
 
 .. verification:: 初始状态和运行时操作
    :id: GAME_BLOCKS_TEST
    :implements: GAME_BLOCKS_IMPL
 
-   test/main.test.ts 检查初始状态。test/verify.ts 验证悬停、按住拖动、释放、取消、点按旋转、自动下落和重开。
+   test/main.test.ts 检查初始状态。test/verify.ts 验证悬停、按住拖动、释放、取消、点按旋转、自动下落和重开。test/i18n.ts 验证同一参数重复出现时只求值一次，运行包不包含翻译表。

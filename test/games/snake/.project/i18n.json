@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/maker-ts/templates/game/.maker/schemas/i18n.schema.json",
-  "enabled": false,
+  "enabled": true,
   "source_lang": "zh_CN",
-  "target_langs": ["en"],
+  "target_langs": ["en", "ja"],
   "extract_rules": [
     {
       "name": "chinese_double_quote",

@@ -79,7 +79,11 @@ class GameTemplates {
     for (const directory of ['assets', 'scripts', 'built-assets'])
       mkdirSync(join(root, directory), { recursive: true })
     try {
-      StaticResources.create(new AuthorProject(join(root, 'tsconfig.json'))).synchronize()
+      const resources: StaticResources = StaticResources.create(
+        new AuthorProject(join(root, 'tsconfig.json')),
+      )
+      resources.synchronize()
+      resources.persist()
     } catch (error: unknown) {
       if (error instanceof CheckedException) {
         throw new GameTemplateError(error.message, { cause: error })

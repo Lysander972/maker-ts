@@ -1,6 +1,7 @@
 /**
  * @need implementation: impl-ts-game-cases
  */
+import { I18n } from 'maker'
 import type { ButtonClickHandler, PointerHandler } from 'maker/ui'
 
 interface Props {
@@ -12,7 +13,12 @@ interface Props {
 
 export default function Screen({ down, up, toggle, reset }: Props): JSX.Element {
   return (
-    <Panel width="100%" height="100%" backgroundColor="#0b2928">
+    <Panel
+      width="100%"
+      height="100%"
+      backgroundColor="#0b2928"
+      backgroundImage={I18n.resource('title')}
+    >
       <Panel
         id="heading"
         position="absolute"
@@ -71,7 +77,7 @@ export default function Screen({ down, up, toggle, reset }: Props): JSX.Element 
       <Panel id="actions" position="absolute" height={58} flexDirection="row" gap={12}>
         <Button
           id="play"
-          text="开始"
+          text={I18n.text('start')}
           flexBasis={0}
           flexGrow={1}
           minWidth={0}
