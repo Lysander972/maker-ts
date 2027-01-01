@@ -98,7 +98,6 @@ export class NpmPackage {
     'src/infrastructure/maker/maker.bundle',
     'src/infrastructure/validation-worker.ts',
     'templates/game',
-    '.githooks/check-index.ts',
     'GLOSSARY.toml',
     'src/compiler/AssetOptions.d.ts',
     'src/compiler/runtime/stack.ts',

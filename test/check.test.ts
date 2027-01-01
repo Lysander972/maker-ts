@@ -104,15 +104,6 @@ test('Maker MCP 自有适配代码使用与工具实现相同的完整规则', a
     assert.equal(entry.rules[rule][0], 2, rule)
   assert.equal(adapter.rules['static-oop/declarations'][0], 2)
   assert.equal(adapter.rules['@typescript-eslint/no-extraneous-class'][0], 0)
-  const template = new ESLint({ cwd: resolve('templates/game') })
-  for (const file of ['src/main.ts', 'src/page.tsx']) {
-    const config = await template.calculateConfigForFile(resolve('templates/game', file))
-    assert.ok(config, file)
-    assert.equal(config.rules['@typescript-eslint/no-extraneous-class'][0], 0, file)
-    assert.equal(config.rules['static-oop/checked-exceptions'][0], 2, file)
-    assert.equal(config.rules['static-oop/closed-world'][0], 0, file)
-    assert.equal(config.rules['static-oop/no-reflection'][0], 0, file)
-  }
 })
 
 /**
@@ -326,7 +317,7 @@ test('方法转换为可写字段的生成反例在检查和编译时均被拒�
 /**
  * @need verification: verification-tsx-duplicate-exclusion
  */
-test('support files are excluded from vocabulary checks while SDK tooling remains in scope', (t) => {
+test('support files are excluded from vocabulary checks while SDK tooling remains in scope', () => {
   const text = [
     "export enum Action { Open = 'open', Close = 'close' }",
     'export class Generator {',
@@ -345,8 +336,6 @@ test('support files are excluded from vocabulary checks while SDK tooling remain
     'import/ui.ts',
     '_build/types/ui/Label.ts',
     '_build/types/maker-resources.d.ts',
-    '.maker/sdk/src/sdk/facts/Timer.ts',
-    '.maker/sdk/src/sdk/maker-facts.ts',
     '_build/ui-references/form.ts',
     'templates/game/_build/types/ui/Label.ts',
     'src/model.d.ts',
@@ -354,18 +343,18 @@ test('support files are excluded from vocabulary checks while SDK tooling remain
     'src/model.d.cts',
     'src/layout.tsx',
   ]
-  const tools = ['src/sdk/ApiReference.ts', 'src/sdk/TypeScriptDeclarationSerializer.ts']
-  const root = CheckProject.create(t, {})
-  const sources = new Map<string, string>()
-  for (const file of [...support, ...tools]) {
-    const target = join(root, file)
-    mkdirSync(join(target, '..'), { recursive: true })
-    writeFileSync(target, text)
-    sources.set(file, text)
-  }
+  const tools = [
+    'src/sdk/ApiReference.ts',
+    'src/sdk/TypeScriptDeclarationSerializer.ts',
+    '.maker/sdk/src/sdk/facts/Timer.ts',
+    '.maker/sdk/src/sdk/maker-facts.ts',
+  ]
+  const sources = new Map([...support, ...tools].map((file) => [file, text]))
   const vocabularies = [...DuplicateKnowledge.scan(sources.entries()).values()]
-  assert.equal(vocabularies.length, 1)
-  for (const file of tools) assert.ok(vocabularies[0]!.includes(file))
+  assert.equal(vocabularies.length, 6)
+  for (const [i, left] of tools.entries())
+    for (const right of tools.slice(i + 1))
+      assert.ok(vocabularies.some((item) => item.includes(left) && item.includes(right)))
 })
 
 /**

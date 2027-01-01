@@ -76,10 +76,8 @@ export class AuthorWorkspace {
       }
     })
     const modules = join(root, 'node_modules')
-    const cli = join(modules, 'maker-ts')
-    mkdirSync(join(cli, 'src'), { recursive: true })
-    cpSync('package.json', join(cli, 'package.json'))
-    symlinkSync(resolve('src/sdk'), join(cli, 'src/sdk'), 'junction')
+    mkdirSync(modules)
+    symlinkSync(resolve('.'), join(modules, 'maker-ts'), 'junction')
     const project = JSON.parse(MakerPackage.gameManifest())
     for (const name of Object.keys(project.devDependencies)) {
       if (name === 'maker-ts') continue

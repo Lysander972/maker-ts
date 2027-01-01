@@ -49,13 +49,7 @@ export class GameConfiguration {
           allowImportingTsExtensions: true,
           skipLibCheck: true,
         },
-        include: [
-          'config/*.ts',
-          '.githooks/**/*.ts',
-          'test/**/*.ts',
-          '_build/types/**/*.d.ts',
-          'eslint.config.ts',
-        ],
+        include: ['config/*.ts', 'test/**/*.ts', '_build/types/**/*.d.ts', 'eslint.config.ts'],
       },
       null,
       2,
@@ -81,7 +75,7 @@ import { staticOop } from 'static-oop-for-aot'
 import nativeMethods from '@lilysandros/eslint-plugin-native-methods'
 
 const options = {
-  parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+  parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname },
   rules: {
 ${settings.join('\n')}
   },

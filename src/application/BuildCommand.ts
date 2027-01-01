@@ -60,7 +60,10 @@ export class BuildCommand {
   /**
    * @need implementation: impl-author-flow
    */
-  private analyze(scenario: string = ''): Result<PreparedBuild, Diagnostic> {
+  private analyze(
+    scenario: string = '',
+    persist: boolean = false,
+  ): Result<PreparedBuild, Diagnostic> {
     const rejected: (diagnostic: Diagnostic) => Result<PreparedBuild, Diagnostic> = Result.Error
     try {
       const project: AuthorProject = new AuthorProject(
@@ -69,7 +72,7 @@ export class BuildCommand {
       )
       const resources: StaticResources = StaticResources.create(project)
       project.checkLayout(resources.catalog.directory)
-      resources.synchronize(false)
+      resources.synchronize(persist)
       return Result.Ok({
         project,
         resources,
@@ -318,7 +321,7 @@ export class BuildCommand {
 
   /** @throws {ResourceError} */
   private async run(emit: boolean, receive: Option<SourceMapReceiver>): Promise<number> {
-    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze()
+    const analysis: Result<PreparedBuild, Diagnostic> = this.analyze('', emit)
     if (analysis.isError()) {
       console.error(analysis.error.rule + ' ' + analysis.error.message)
       return 1
@@ -350,7 +353,6 @@ export class BuildCommand {
         )
         return 1
       }
-    resources.synchronize(true)
     this.write(resources, result, layouts, ui, retained)
     resources.catalog.write()
     if (receive.isSome()) receive.value.receive(result.sourceMaps)

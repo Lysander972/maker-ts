@@ -30,7 +30,7 @@
 
    GameConfiguration 按规则选项和源码范围生成 ESLint flat config，ProjectScaffolder 与 tsconfig 一同交付。复用 staticOop 的 jsdoc/no-undefined-types、jsdoc/require-throws-type 和 @typescript-eslint/no-unused-vars。TypeScript 的 noUnusedLocals 和 noUnusedParameters 独立于 ESLint。游戏和 Node 的 tsconfig 都不启用这两项，游戏源码由 ESLint 统一检查未使用声明。
 
-   StyleInspection 使用 ESLint.findConfigFile 与 ESLint.lintText。工程 eslint.config.ts 直接导入 static-oop-for-aot 和 Native Method 插件，通过标准 flat config 声明推荐配置及 SDK 整包白名单。删除 package.json 中的 maker 静态规则配置协议和对应解析、插件加载代码。首次应用时保留已有的 eslint.config.*，无配置时交付可编辑的推荐文件。再次初始化 TS 工作区时保持用户修改或删除的结果。提交快照包含配置文件。游戏提交钩子复用项目检查选择。ESLint 警告保留在报告中，退出码遵循 ESLint 对警告和错误的区分。
+   StyleInspection 使用 ESLint.findConfigFile 与 ESLint.lintText。生成配置通过解析器的 project 指向游戏 tsconfig.json。工程检查通过 typescript-eslint 的 parserOptions.programs 复用同一份 TypeScript Program，检查规则与严重程度由工程配置决定。工程 eslint.config.ts 直接导入 static-oop-for-aot 和 Native Method 插件，通过标准 flat config 声明推荐配置及 SDK 整包白名单。删除 package.json 中的 maker 静态规则配置协议和对应解析、插件加载代码。首次应用时保留已有的 eslint.config.*，无配置时交付可编辑的推荐文件。再次初始化 TS 工作区时保持用户修改或删除的结果。游戏提交钩子复用项目检查选择。ESLint 警告保留在报告中，退出码遵循 ESLint 对警告和错误的区分。
 
 .. implementation:: 工程检查遵循官方 ESLint 配置
    :id: impl-official-configuration
@@ -200,7 +200,7 @@
    :status: approved
    :implements: interpretation-governance-migration, interpretation-trace-baseline
 
-   需求图构建与结构检查由显式命令运行，关闭审计与 BDD 后仍检查 ID 和关系目标。提交钩子保持仓库现有暂存内容检查，不调用需求审计或需求图构建作为提交条件。
+   需求图构建与结构检查由显式命令运行，关闭审计与 BDD 后仍检查 ID 和关系目标。提交钩子直接检查当前工作区，不调用需求审计或需求图构建作为提交条件。
 
 .. design:: 通过 ESLint 预设检查实现文件
    :id: design-static-oop
@@ -330,7 +330,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-audit-boundary
 
-   `.githooks/check-index.ts` 只从暂存树运行 `maker-ts check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用需求图构建或审计命令。
+   两个提交钩子直接在各自的工作区执行 `check`。根 `package.json` 的 `pnpm test` 和 CI 工作流不调用需求图构建或审计命令。
 
 空值兜底检查
 ------------
@@ -355,7 +355,7 @@
    :status: approved
    :implements: interpretation-fallback
 
-   static-oop/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。static-oop-for-aot 不检查 Option.getOrElse 或多余登记。MK058 在工程树与暂存树中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。构建与检查直接使用已安装的 maker-ts。
+   static-oop/require-fallback-reason 按所属函数核对每个 ``??`` 和 ``??=`` 的登记。static-oop-for-aot 不检查 Option.getOrElse 或多余登记。MK058 在当前工程中拒绝 JavaScript 源文件，包括任意子目录中的 mjs、cjs、js、jsx。工具和生成工程对 Node 端测试与脚本执行严格类型检查，保持游戏编译范围独立。构建与检查直接使用已安装的 maker-ts。
 
    出现首个必要例外时，在 MK058 中按工程相对路径逐文件登记并注明依据。禁止按目录或通配符放行。例外仍接受 static-oop/require-fallback-reason 检查。
 
@@ -364,7 +364,7 @@
    :status: approved
    :implements: design-fallback
 
-   TypeScriptProject 枚举脚本并检查类型，CheckService 报告语言违规，两个提交钩子提取暂存脚本，StyleInspection 通过 ESLint 运行空值兜底检查。
+   TypeScriptProject 枚举脚本并检查类型，CheckService 报告语言违规，两个提交钩子复用相同的工程检查，StyleInspection 通过 ESLint 运行空值兜底检查。
 
 .. verification:: 通过检查服务和 CLI 验证 static-oop/require-fallback-reason
    :id: verification-fallback
@@ -409,7 +409,7 @@ Maker 检查器命名与代码归属
    :status: approved
    :implements: impl-maker-naming, design-maker-naming
 
-   test/check.test.ts 对照 107 组样本的诊断编号与数量，验证含环依赖图的最短路径。test/sdk.test.ts 核对项目检查器和提交钩子的诊断。
+   test/check.test.ts 对照 107 组样本的诊断编号与数量，验证含环依赖图的最短路径。test/sdk.test.ts 核对两个提交钩子的命令和工程检查的诊断。
 
 .. source:: 环境变量集中管理
    :id: req-environment-registry

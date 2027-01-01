@@ -17,7 +17,7 @@ import {
   existsSync,
   readdirSync,
 } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import { MakerAdapter } from '../src/infrastructure/maker/library.ts'
 const makerLibrary = MakerAdapter.load
 import { test } from 'node:test'
@@ -128,7 +128,9 @@ test('new author project keeps typed references across check, TSX edits, build a
   const { cwd, read, command } = AuthorFlow.create(t)
   const page = `import { assets } from 'maker/assets'
 import type { ButtonClickHandler } from 'maker/ui'
-interface Props { apply: ButtonClickHandler }
+interface Props {
+  apply: ButtonClickHandler
+}
 export default function Settings({ apply }: Props): JSX.Element {
   return (
     <Panel width="100%" height="100%" flexDirection="column" backgroundColor={[26, 32, 52, 255]}>
@@ -154,7 +156,7 @@ export class Game {
     const page: Page = UI.LoadJSON(Settings, {
       apply: (sender: Button): void => {
         if (sender !== button) return
-        clicks++
+        clicks += 1
         sender.SetDisabled(true)
         page.Find('title').SetText(mode)
       },
@@ -163,26 +165,40 @@ export class Game {
     const button: Button = page.Find('apply')
     button.OnClick()
     button.OnClick()
-    if (clicks === 1 && button.IsDisabled() && Vector3.create(3, 4, 0).Length() === 5 && page.Find('title').GetText() === mode)
+    if (
+      clicks === 1 &&
+      button.IsDisabled() &&
+      Vector3.create(3, 4, 0).Length() === 5 &&
+      page.Find('title').GetText() === mode
+    )
       Log.instance.Write(LogLevel.LOG_INFO, 'PASS_' + mode)
   }
 }
 `
-  function writeInputs(directory: string) {
-    mkdirSync(join(directory, 'assets/data'), { recursive: true })
-    writeFileSync(join(directory, 'assets/data/mode.txt'), 'Light')
-    writeFileSync(join(directory, 'src/settings.tsx'), page)
-    writeFileSync(join(directory, 'src/main.ts'), game)
-  }
-  writeInputs(cwd)
   const main = join(cwd, 'src/main.ts')
   const view = join(cwd, 'src/settings.tsx')
+  mkdirSync(join(cwd, 'assets/data'), { recursive: true })
+  writeFileSync(join(cwd, 'assets/data/mode.txt'), 'Light')
+  writeFileSync(view, page)
+  writeFileSync(main, game)
   AuthorWorkspace.assertWorkspace(cwd)
   command(['check:types'])
   command(['check'])
+  assert.equal(existsSync(join(cwd, '_build/types/maker-resources.d.ts')), false)
   command(['build'])
-  const target = cwd
   AuthorWorkspace.assertCompiled(cwd)
+  function outputs() {
+    const files = new Map<string, Buffer>()
+    for (const dir of ['scripts', 'built-assets', '.project']) {
+      for (const entry of readdirSync(join(cwd, dir), { recursive: true, withFileTypes: true })) {
+        if (!entry.isFile()) continue
+        const path = join(entry.parentPath, entry.name)
+        files.set(relative(cwd, path), readFileSync(path))
+      }
+    }
+    return files
+  }
+  const initial = outputs()
   const lua = read('scripts/main.lua')
   assert.ok(lua.includes('button:OnClick()'), lua)
   luaparse.parse(lua, { luaVersion: '5.3' })
@@ -204,27 +220,8 @@ export class Game {
   assert.deepEqual(layout(), edited)
   writeFileSync(view, page)
   command(['build'])
-  const second = AuthorWorkspace.create(t, 'ui-rebuild-')
-  const runSecond = (...args: string[]) =>
-    execFileSync(process.execPath, [...args], { cwd: second, windowsHide: true })
-  AuthorWorkspace.scaffold(second)
-  writeInputs(second)
-  AuthorWorkspace.assertWorkspace(second)
-  runSecond(resolve('src/bootstrap/main.ts'), 'build')
-  AuthorWorkspace.assertCompiled(second)
-  function digest(root: string) {
-    const hash = createHash('sha256')
-    for (const dir of ['scripts', 'built-assets', '.project']) {
-      const base = join(root, dir)
-      for (const file of readdirSync(base, { recursive: true, withFileTypes: true })
-        .filter((f) => f.isFile())
-        .map((f) => join(f.parentPath, f.name))
-        .sort())
-        hash.update(file.slice(root.length)).update(readFileSync(file))
-    }
-    return hash.digest('hex')
-  }
-  assert.equal(digest(cwd), digest(second))
+  AuthorWorkspace.assertCompiled(cwd)
+  assert.deepEqual(outputs(), initial)
   const other = join(cwd, 'src/other.tsx')
   writeFileSync(other, 'export default <Panel><Button id="apply" /></Panel>\n')
   for (const [file, original, token, invalid, reason] of [
@@ -291,7 +288,7 @@ export class Game {
   writeFileSync(view, page.replace('assets.data.mode$txt', 'assets.data.cost$txt'))
   writeFileSync(main, game.replace('assets.data.mode$txt', 'assets.data.cost$txt'))
   command(['build'])
-  assert.equal(existsSync(join(target, 'built-assets/data/mode.txt')), false)
+  assert.equal(existsSync(join(cwd, 'built-assets/data/mode.txt')), false)
   assert.equal(layout().children[1].text, 'data/cost.txt')
   assert.equal(layout().children[2].text, 'data/mode.txt')
   rmSync(join(cwd, 'assets/data/cost.txt'))

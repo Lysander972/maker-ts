@@ -24,15 +24,12 @@ export class DuplicateScope {
     const project: string = file.startsWith('templates/game/')
       ? file.slice('templates/game/'.length)
       : file
-    const path: string = project.startsWith('.maker/sdk/')
-      ? project.slice('.maker/sdk/'.length)
-      : project
     return (
       !['config/assets.ts'].includes(project) &&
-      path !== 'src/sdk/maker-facts.ts' &&
-      path !== 'src/sdk/MakerApiFacts.ts' &&
+      project !== 'src/sdk/maker-facts.ts' &&
+      project !== 'src/sdk/MakerApiFacts.ts' &&
       !DuplicateScope.supportDirectories.some((directory: string): boolean =>
-        path.startsWith(directory),
+        project.startsWith(directory),
       )
     )
   }

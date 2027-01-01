@@ -7,23 +7,68 @@ import { Board as Sudoku } from './games/sudoku/src/board.ts'
 import { AuthorWorkspace } from './author-workspace.ts'
 import ts from 'typescript'
 import { resolve } from 'node:path'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import manifest from '../package.json' with { type: 'json' }
+import { GameCommands } from '../src/workspace/GameCommands.ts'
 
 /**
  * @need verification: verification-ts-game-cases
  * @need verification: verification-build-artifact-agents
  */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
-  test(name + ' uses the locked workspace CLI', (t) => {
+  test(name + ' 的 CLI、锁文件和三个 TypeScript 工程只解析当前 SDK', () => {
     const root = resolve('test/games', name)
-    const installed = resolve(root, 'node_modules/maker-ts/package.json')
-    if (!existsSync(installed)) return t.skip('游戏尚未安装开发依赖')
+    const game = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
     const lock = JSON.parse(readFileSync(resolve(root, 'package-lock.json'), 'utf8'))
-    assert.equal(
-      JSON.parse(readFileSync(installed, 'utf8')).version,
-      lock.packages['node_modules/maker-ts'].version,
-      root + ' 请运行 npm ci --include=dev',
+    const installed = resolve(root, 'node_modules/maker-ts')
+    assert.deepEqual(game.scripts, GameCommands.scripts(), root)
+    assert.equal(game.devDependencies['maker-ts'], 'file:../../..', root)
+    assert.equal(lock.packages[''].devDependencies['maker-ts'], 'file:../../..', root)
+    assert.equal(lock.packages['../../..'].version, manifest.version, root)
+    assert.deepEqual(
+      lock.packages['node_modules/maker-ts'],
+      { resolved: '../../..', link: true },
+      root,
     )
+    assert.equal(realpathSync(installed), realpathSync('.'), installed)
+    assert.equal(
+      realpathSync(resolve(installed, manifest.bin['maker-ts'])),
+      realpathSync(manifest.bin['maker-ts']),
+    )
+    assert.equal(existsSync(resolve(root, '.maker/sdk')), false, root)
+    assert.equal(existsSync(resolve(root, '../node_modules/maker-ts')), false, root)
+    assert.equal(
+      readFileSync(resolve(root, 'AGENTS.md'), 'utf8'),
+      readFileSync('templates/game/AGENTS.md', 'utf8'),
+      root,
+    )
+    for (const path of ['tsconfig.json', 'tsconfig.node.json', 'test/tsconfig.json']) {
+      const project = resolve(root, path)
+      const config = ts.getParsedCommandLineOfConfigFile(
+        project,
+        {},
+        {
+          ...ts.sys,
+          onUnRecoverableConfigFileDiagnostic: (d) =>
+            assert.fail(ts.flattenDiagnosticMessageText(d.messageText, ' ')),
+        },
+      )
+      assert.ok(config, project)
+      assert.ok(config.options.types?.includes('maker-ts'), project)
+      const resolveSdk = (host: ts.ModuleResolutionHost) =>
+        ts.resolveTypeReferenceDirective('maker-ts', project, config.options, host)
+          .resolvedTypeReferenceDirective
+      const sdk = resolveSdk(ts.sys)
+      assert.ok(sdk?.resolvedFileName, project)
+      assert.equal(sdk.packageId?.version, manifest.version, project)
+      assert.equal(realpathSync(sdk.resolvedFileName), realpathSync(manifest.types), project)
+      // 在 TypeScript 的文件系统中隐藏当前包，任何其他来源都意味着存在回退。
+      const missing = resolveSdk({
+        ...ts.sys,
+        directoryExists: (path) => resolve(path) !== installed && ts.sys.directoryExists(path),
+      })
+      assert.equal(missing, undefined, project)
+    }
   })
   test(name + ' resolves Maker types in place and contains no independent Lua', () => {
     const root = resolve('test/games', name)

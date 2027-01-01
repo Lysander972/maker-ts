@@ -69,15 +69,19 @@ test('脚手架和内置 Maker 服务禁止向游戏根目录写入 .maker 或 e
 
 /**
  * @need verification: verification-tsx-duplicate-exclusion
+ * @need verification: verification-scaffold-complete
+ * @need verification: test-audit-not-commit-gate
  */
-test('games run staged checks with their installed maker-ts dependency', () => {
+test('提交钩子直接使用当前工作区的检查入口', () => {
   assert.deepEqual(
     [...files.keys()].filter((path) => path.startsWith('.maker/') || path.startsWith('bin/')),
     [],
   )
-  assert.ok(
-    files.get('.githooks/pre-commit')!.includes('check-index.ts node_modules/maker-ts/npm-cli.mjs'),
+  assert.equal(
+    readFileSync('.githooks/pre-commit', 'utf8').replaceAll('\r\n', '\n'),
+    '#!/bin/sh\nset -eu\nexec node src/bootstrap/main.ts check --stages all\n',
   )
+  assert.equal(files.get('.githooks/pre-commit'), '#!/bin/sh\nset -eu\nexec node --run check\n')
 })
 
 /**
@@ -159,10 +163,8 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
     'package.json',
     'tsconfig.json',
     'config/tsconfig.json',
-    '.githooks/tsconfig.json',
     'test/tsconfig.json',
     'tsconfig.node.json',
-    '.githooks/check-index.ts',
     'GLOSSARY.toml',
     ...templates,
   ]
@@ -170,7 +172,7 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   const nodeConfig = JSON.parse(files.get('tsconfig.node.json')!)
   assert.deepEqual(nodeConfig.compilerOptions.types, ['node', 'maker-ts'])
   assert.equal(nodeConfig.compilerOptions.rootDirs, undefined)
-  assert.ok(nodeConfig.include.includes('.githooks/**/*.ts'))
+  assert.ok(!nodeConfig.include.includes('.githooks/**/*.ts'))
   assert.ok(!files.has('package-lock.json'))
   assert.equal(
     files.get('config/AssetOptions.d.ts'),
@@ -380,10 +382,20 @@ test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未�
       'jsdoc/no-undefined-types',
       'jsdoc/require-throws-type',
       'native-methods/no-native-methods',
+      'static-oop/checked-exceptions',
     ]) {
       const setting: unknown = config.rules[rule]
       assert.ok(Array.isArray(setting), rule)
       assert.equal(setting[0], 2, file + ' ' + rule)
+    }
+    for (const rule of [
+      '@typescript-eslint/no-extraneous-class',
+      'static-oop/closed-world',
+      'static-oop/no-reflection',
+    ]) {
+      const setting: unknown = config.rules[rule]
+      assert.ok(Array.isArray(setting), rule)
+      assert.equal(setting[0], 0, file + ' ' + rule)
     }
   }
   await checkThrowsReferences(eslint, 'src/workspace/GameConfiguration.ts')
@@ -1704,18 +1716,15 @@ test('generated workspace uses the local CLI and selected Maker services', async
   } finally {
     rmSync(join(cwd, nested), { recursive: true })
   }
-  mkdirSync(join(cwd, '_build'), { recursive: true })
-  const snapshot = mkdtempSync(join(cwd, '_build/index-'))
   try {
-    symlinkSync(join(cwd, 'node_modules'), join(snapshot, 'node_modules'), 'junction')
-    writeFileSync(join(snapshot, 'package.json'), readFileSync(join(cwd, 'package.json')))
-    startup(snapshot, 'check', ['package-lock.json'])
-    const staged = JSON.parse(originalLock)
-    staged.packages[rulePath].version = '99.0.0'
-    writeFileSync(join(snapshot, 'package-lock.json'), JSON.stringify(staged))
-    startup(snapshot, 'check', [rulePath, ruleVersion, '99.0.0'])
+    rmSync(lockPath)
+    startup(cwd, 'check', ['package-lock.json'])
+    const outdated = JSON.parse(originalLock)
+    outdated.packages[rulePath].version = '99.0.0'
+    writeFileSync(lockPath, JSON.stringify(outdated))
+    startup(cwd, 'check', [rulePath, ruleVersion, '99.0.0'])
   } finally {
-    rmSync(snapshot, { recursive: true })
+    writeFileSync(lockPath, originalLock)
   }
   const installed = lock.packages['node_modules/maker-ts'].version
   lock.packages['node_modules/maker-ts'].version = '99.0.0'
@@ -2172,7 +2181,7 @@ test('迁移保留用户脚本和未知配置，只清理旧 SDK 字段且重复
   )
   writeFileSync(node, '{"exclude":["out"]}')
   mkdirSync(join(root, '.githooks'))
-  const hook = join(root, '.githooks/check-index.ts')
+  const hook = join(root, '.githooks/pre-commit')
   writeFileSync(hook, '// custom hook')
   const original = process.cwd()
   const init = ProjectCommand.initializer(
@@ -2433,60 +2442,25 @@ test('zero argument init creates one repository, checks game sources and uses th
   luaparse.parse(SdkSource.read(join(cwd, 'scripts/main.lua')), {
     luaVersion: '5.3',
   })
-  const stagedDirectory = join(cwd, '_build')
-  assert.equal(
-    run('git', 'check-ignore', '_build/staged-check-test/package.json'),
-    '_build/staged-check-test/package.json',
-  )
-  // 相对引用只能从快照自身读取依赖，避免上级目录的 node_modules 掩盖缺失的链接。
-  writeFileSync(
-    join(cwd, 'test/staged.test.ts'),
-    "export type { Node } from '../node_modules/typescript/lib/typescript.js'\n",
-  )
-  run('git', 'add', '.')
-  const linkType = process.platform === 'win32' ? 'junction' : 'dir'
-  const platformTemp = join(dirname(cwd), 'platform-tmp')
-  mkdirSync(platformTemp)
-  symlinkSync(platformTemp, join(cwd, '.tmp'), linkType)
-  symlinkSync(join(dirname(cwd), 'node_modules'), join(cwd, 'node_modules'), linkType)
-  const main = join(cwd, 'src/main.ts')
-  const good = SdkSource.read(main)
-  writeFileSync(
-    main,
-    "import 'node:fs'\nprocess.env.NAME\nexport class Bad {}\nexport const bad: number = 'oops'\n",
-  )
-  const stagedCheck = ['.githooks/check-index.ts', resolve('src/bootstrap/main.ts')]
-  run(process.execPath, ...stagedCheck)
-  assert.deepEqual(
-    readdirSync(stagedDirectory).filter((name) => name.startsWith('staged-check-')),
-    [],
-  )
-  assert.equal(existsSync(join(cwd, '.maker')), false)
   mkdirSync(join(cwd, 'src/nested'), { recursive: true })
   writeFileSync(join(cwd, 'src/nested/part.mjs'), 'export const part = 1\n')
   writeFileSync(join(cwd, 'test/bad.test.ts'), "export const count: number = 'wrong'\n")
-  run('git', 'add', 'src/main.ts', 'src/nested/part.mjs', 'test/bad.test.ts')
-  writeFileSync(main, good)
-  const rejected = spawnSync(process.execPath, [...stagedCheck], {
+  const rejected = spawnSync(process.execPath, [resolve('src/bootstrap/main.ts'), 'check'], {
     cwd,
     encoding: 'utf8',
     windowsHide: true,
   })
   assert.notEqual(rejected.status, 0)
-  assert.deepEqual(
-    readdirSync(stagedDirectory).filter((name) => name.startsWith('staged-check-')),
-    [],
-  )
   assert.equal(existsSync(join(cwd, '.maker')), false)
-  assert.deepEqual(readdirSync(platformTemp), [])
   assert.ok(
-    existsSync(join(cwd, 'node_modules/@lilysandros/eslint-plugin-native-methods/package.json')),
+    existsSync(
+      join(dirname(cwd), 'node_modules/@lilysandros/eslint-plugin-native-methods/package.json'),
+    ),
   )
   assert.ok(rejected.stderr.includes('src/nested/part.mjs:1:1 MK058'), rejected.stderr)
   assert.ok(rejected.stderr.includes('test/bad.test.ts:1:14 TS2322'), rejected.stderr)
   assert.ok(rejected.stderr.includes('TS2322'), rejected.stderr)
   assert.ok(!rejected.stderr.includes('static-oop/nominal-class'), rejected.stderr)
-  run('git', 'add', 'src/main.ts')
 
   writeFileSync(
     join(cwd, 'src/main.ts'),

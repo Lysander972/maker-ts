@@ -393,14 +393,13 @@ export class ProjectScaffolder {
     const files: Map<string, string> = new Map([
       ['package.json', MakerPackage.gameManifest()],
       ['.gitignore', readFileSync(MakerPackage.gameIgnore(), 'utf8').replaceAll('\r\n', '\n')],
-      ['.githooks/check-index.ts', this.read('.githooks/check-index.ts')],
       ['tsconfig.json', GameConfiguration.game],
       ['tsconfig.node.json', GameConfiguration.node],
       ['eslint.config.ts', GameConfiguration.eslint()],
       ['config/AssetOptions.d.ts', this.read('src/compiler/AssetOptions.d.ts')],
       ['GLOSSARY.toml', this.read('GLOSSARY.toml')],
     ])
-    for (const directory of ['config', '.githooks', 'test'])
+    for (const directory of ['config', 'test'])
       files.set(directory + '/tsconfig.json', '{ "extends": "../tsconfig.node.json" }\n')
     for (const path of this.files.templates) files.set(path, this.read('templates/game/' + path))
     // 工具内部文件和示例禁止下发到游戏工作区。

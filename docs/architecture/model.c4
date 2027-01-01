@@ -79,6 +79,7 @@ model {
   maker.bootstrap -> maker.workspace '装配工作区服务'
   maker.bootstrap -> maker.infrastructure '注入基础设施适配器'
 
+  maker.maintenance -> maker.infrastructure '使用工程的 npm 安装入口'
   maker.maintenance -> maker.workspace '准备游戏脚手架'
   maker.maintenance -> maker.compiler '生成工程资源'
   maker.compiler -> maker.workspace '定位工具包和游戏模板'

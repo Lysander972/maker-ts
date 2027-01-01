@@ -1,4 +1,6 @@
 import { Option } from 'static-oop-for-aot'
+import { ArchitectureFiles } from '@lilysandros/requirements-trace/ArchitectureFiles'
+import { ArchitectureRules } from '@lilysandros/requirements-trace/ArchitectureRules'
 import assert from 'node:assert/strict'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
@@ -33,6 +35,9 @@ import {
  */
 test('游戏脚本、CLI 帮助和工具分发共用分层命令，旧入口不再执行', async (t) => {
   const files = new ProjectScaffolder().create()
+  const model = await ArchitectureRules.declarations(files.get('docs/architecture/model.c4')!)
+  const { violations } = ArchitectureFiles.inspect(model, 'templates/game', [...files.keys()])
+  assert.deepEqual(violations, [])
   const { scripts } = JSON.parse(files.get('package.json')!)
   assert.deepEqual(scripts, initialization.scripts)
   assert.equal(scripts['check:duplicates'], 'jscpd --config .jscpd.json src')
@@ -121,6 +126,14 @@ test('手册命令表、公开页面、指南和技能示例与游戏 CLI 一致
     .split('<!-- game-commands:begin -->')[1]!
     .split('<!-- game-commands:end -->')[0]!
   assert.equal(table.trim(), GameCommands.table())
+  const section = '## 硬性禁令：禁止擅自兼容、回退和版本分叉'
+  const policies = [readFileSync('AGENTS.md', 'utf8'), files.get('AGENTS.md')!].map((guide) => {
+    const block = guide.replaceAll('\r\n', '\n').split(section)
+    assert.equal(block.length, 2)
+    return block[1]!.split('\n\n')[1]
+  })
+  assert.ok(policies[0]?.includes('禁止以兼容为由添加或保留 fallback'))
+  assert.equal(policies[0], policies[1])
   const documents = new Map(files)
   for (const path of [
     'README.md',

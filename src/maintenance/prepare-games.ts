@@ -1,16 +1,9 @@
 import { CheckedException, Option } from 'static-oop-for-aot'
 import type { Stats } from 'node:fs'
-import {
-  copyFileSync,
-  existsSync,
-  symlinkSync,
-  linkSync,
-  mkdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, linkSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { NpmInstall } from '../infrastructure/NpmInstall.ts'
+import { MakerPackage } from '../workspace/MakerPackage.ts'
 import { ProjectScaffolder } from '../workspace/ProjectScaffolder.ts'
 import { AuthorProject } from '../compiler/AuthorProject.ts'
 import { StaticResources } from '../compiler/StaticResources.ts'
@@ -30,13 +23,6 @@ class GameTemplateError extends Error {
 class GameTemplates {
   private constructor() {}
   public static run(): void {
-    const cli: string = resolve('test/games/node_modules/maker-ts')
-    mkdirSync(join(cli, 'src'), { recursive: true })
-    const manifest: string = join(cli, 'package.json')
-    if (!existsSync(manifest) || !readFileSync(manifest).equals(readFileSync('package.json')))
-      copyFileSync('package.json', manifest)
-    const sdk: string = join(cli, 'src/sdk')
-    if (!existsSync(sdk)) symlinkSync(resolve('src/sdk'), sdk, 'junction')
     const common: string = resolve('.tmp/game-template')
     const files: ReadonlyMap<string, string> = new ProjectScaffolder().create()
     const shared: Map<string, string> = new Map<string, string>()
@@ -72,11 +58,20 @@ class GameTemplates {
     shared: ReadonlyMap<string, string>,
   ): void {
     const root: string = resolve('test/games', name)
-    ProjectScaffolder.migrateSdk(root)
-    // 可编辑配置逐游戏保存，不能使用共享硬链接。
+    const manifest: string = MakerPackage.gameManifest('file:../../..')
+    const packageFile: string = join(root, 'package.json')
+    const changed: boolean =
+      !existsSync(packageFile) || readFileSync(packageFile, 'utf8') !== manifest
+    if (changed) writeFileSync(packageFile, manifest)
+    if (
+      changed ||
+      !existsSync(join(root, 'node_modules/maker-ts')) ||
+      !existsSync(join(root, 'package-lock.json'))
+    )
+      NpmInstall.run(root)
     mkdirSync(join(root, 'config'), { recursive: true })
     for (const file of [
-      'package.json',
+      'eslint.config.ts',
       '.jscpd.json',
       'config/assets.ts',
       'config/tsconfig.json',
@@ -85,7 +80,7 @@ class GameTemplates {
       if (existsSync(target)) continue
       const content: Option<string> = Option.fromUndefined(files.get(file))
       if (content.isNone()) throw new GameTemplateError(file)
-      writeFileSync(target, content.get())
+      writeFileSync(target, content.value)
     }
     GameTemplates.link(root, shared)
     for (const directory of ['assets', 'scripts', 'built-assets'])

@@ -12,7 +12,7 @@ model {
     metadata {
       checks 'selfcheck'
       sourcePath 'src'
-      files ['{package*.json,maker.json,.maker-mcp/**,eslint.config.*}', 'tsconfig*.json', 'docs/architecture/**/*.c4', '.project/', '.jscpd.json', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
+      files ['{package*.json,maker.json,.maker-mcp/**,eslint.config.*}', 'tsconfig*.json', 'docs/architecture/**/*.c4', '.jscpd.json', '.githooks/', '.agents/', '.gitignore', '.gitattributes', 'AGENTS.md', 'GLOSSARY.toml']
     }
     gameplay = container '游戏逻辑和界面' {
       #tool
@@ -38,8 +38,8 @@ model {
     }
     resources = container '素材和构建产物' {
       #doc
-      description 'assets 保存原始素材。scripts 和 built-assets 保存编译产物。'
-      metadata { files ['{assets,scripts,built-assets,config}/**'] }
+      description '.project 保存项目配置。assets 保存原始素材。scripts 和 built-assets 保存编译产物。'
+      metadata { files ['{.project,assets,scripts,built-assets,config}/**'] }
     }
   }
   game.gameplay -> game.requirements '实现需求'

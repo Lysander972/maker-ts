@@ -27,7 +27,7 @@ export class MakerPackage {
   /**
    * @need implementation: impl-pnpm
    */
-  public static gameManifest(): string {
+  public static gameManifest(maker: string = manifest.version): string {
     const {
       '@lilysandros/eslint-plugin-native-methods': native,
       '@types/node': node,
@@ -60,7 +60,7 @@ export class MakerPackage {
             jiti,
             jscpd,
             prettier,
-            'maker-ts': manifest.version,
+            'maker-ts': maker,
             'static-oop-for-aot': staticOop,
             tsx,
             typescript,

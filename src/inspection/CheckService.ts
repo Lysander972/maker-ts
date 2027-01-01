@@ -73,7 +73,7 @@ export class CheckService {
         .filter(
           (file: string): boolean => !file.endsWith('.d.ts') && !virtualSources.has(resolve(file)),
         )
-      const style: StyleInspection = new StyleInspection(root, [], results, stages)
+      const style: StyleInspection = new StyleInspection(root, [], results, stages, node.value)
       for (let start: number = 0; start < entries.length; start += chunkSize) {
         const chunk: readonly string[] = entries.slice(start, start + chunkSize)
         await Promise.all(
@@ -157,7 +157,7 @@ export class CheckService {
       })
     for (const file of files) scripts.delete(file)
     const { packages }: ProjectPackages = await this.projects.packages(root, files)
-    const style: StyleInspection = new StyleInspection(root, packages, results, stages)
+    const style: StyleInspection = new StyleInspection(root, packages, results, stages, program)
     for (let start: number = 0; start < sources.length; start += chunkSize) {
       const chunk: readonly ts.SourceFile[] = sources.slice(start, start + chunkSize)
       await Promise.all(

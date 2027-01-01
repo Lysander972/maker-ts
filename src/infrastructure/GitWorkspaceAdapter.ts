@@ -22,6 +22,9 @@ import type { GitWorkspace } from '../workspace/GitWorkspace.ts'
  */
 export class GitWorkspaceAdapter implements GitWorkspace {
   private readonly root: string = process.cwd()
+  /**
+   * @need implementation: design-audit-boundary
+   */
   public initialize(): void {
     GitWorkspaceAdapter.run(this.root, ['init', '--quiet', '--initial-branch=main'])
     GitWorkspaceAdapter.run(this.root, ['config', '--local', 'core.hooksPath', '.githooks'])

@@ -1,6 +1,6 @@
 import { Option } from 'static-oop-for-aot'
 import { ESLint, type Linter } from 'eslint'
-import { dirname, isAbsolute, join, relative, sep } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { format, resolveConfig, getFileInfo, type Options, type FileInfoResult } from 'prettier'
 import ts from 'typescript'
 import { ModuleImportRules, StructuralRules, type SourcePackage } from './rules/StructuralRules.ts'
@@ -18,7 +18,7 @@ export interface CheckStages {
  * @need implementation: impl-cli-error-stack
  */
 export class StyleInspection {
-  private readonly eslint: Option<Promise<ESLint>>
+  private readonly eslint: Promise<Option<ESLint>>
   private readonly root: string
   private readonly results: Diagnostics
   private readonly packages: readonly SourcePackage[]
@@ -29,28 +29,38 @@ export class StyleInspection {
     packages: readonly SourcePackage[],
     results: Diagnostics,
     stages: CheckStages,
+    program: ts.Program,
   ) {
     this.results = results
     this.packages = packages
     this.stages = stages
     this.root = root
-    this.eslint = stages.eslint ? Option.Some(StyleInspection.projectEslint(root)) : Option.None()
+    this.eslint = stages.eslint
+      ? StyleInspection.projectEslint(root, program)
+      : Promise.resolve(Option.None())
   }
 
-  private static async projectEslint(root: string): Promise<ESLint> {
-    const eslint: ESLint = new ESLint({ cwd: root })
-    const config: Option<string> = Option.fromUndefined(await eslint.findConfigFile())
-    if (config.isSome() && relative(root, dirname(config.value)) === '')
-      return new ESLint({ cwd: root, overrideConfigFile: config.value })
-    return eslint
+  private static async projectEslint(root: string, program: ts.Program): Promise<Option<ESLint>> {
+    const config: Option<string> = Option.fromUndefined(
+      await new ESLint({ cwd: root }).findConfigFile(),
+    )
+    if (config.isNone() || relative(root, dirname(config.value)) !== '') return Option.None()
+    return Option.Some(
+      new ESLint({
+        overrideConfigFile: config.value,
+        cwd: root,
+        overrideConfig: {
+          files: ['**/*.{ts,tsx,mts,cts}'],
+          languageOptions: { parserOptions: { programs: [program] } },
+        },
+      }),
+    )
   }
 
   private static isImplementation(file: string): boolean {
     return (
       !StyleInspection.isTest(file) &&
-      !['.githooks/', 'eslint.config.', '.maker/'].some((prefix: string): boolean =>
-        file.startsWith(prefix),
-      ) &&
+      !file.startsWith('eslint.config.') &&
       (!file.startsWith('templates/game/') || file.startsWith('templates/game/.maker/'))
     )
   }
@@ -100,20 +110,16 @@ export class StyleInspection {
   }
 
   private async lint(file: string, text: string): Promise<void> {
-    if (this.eslint.isSome()) {
-      const eslint: ESLint = await this.eslint.value
-      const path: string = join(this.root, file)
-      const config: Option<string> = Option.fromUndefined(await eslint.findConfigFile(path))
-      const configPath: string = config.mapOr('', (name: string): string =>
-        relative(this.root, name),
+    const eslint: Option<ESLint> = await this.eslint
+    if (eslint.isSome()) {
+      const reports: Option<ESLint.LintResult[]> = await this.lintSource(
+        eslint.value,
+        join(this.root, file),
+        text,
+        file,
       )
-      let reports: ESLint.LintResult[] = []
-      if (configPath !== '' && !configPath.startsWith('..' + sep) && !isAbsolute(configPath)) {
-        const linted: Option<ESLint.LintResult[]> = await this.lintSource(eslint, path, text, file)
-        if (linted.isNone()) return
-        reports = linted.get()
-      }
-      const messages: Linter.LintMessage[] = reports.flatMap(
+      if (reports.isNone()) return
+      const messages: Linter.LintMessage[] = reports.value.flatMap(
         (report: ESLint.LintResult): Linter.LintMessage[] => report.messages,
       )
       for (const item of messages) {
