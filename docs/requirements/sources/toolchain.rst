@@ -1444,6 +1444,76 @@ Maker 声明与自包含初始化
 
    小样例验证实际值、漏检、错位、伪实现、错误范围、重载、可空值和多返回值。在 Node 和 Maker Runtime 中验证该异常属于 UncheckedException 且不属于 CheckedException，并核对错误消息及调用栈。同一检查函数用于真实 SDK。
 
+.. source:: 逐层验证 SDK 类型和实际调用
+   :id: req-sdk-probe
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   SDK 原始声明和手写封装必须类型完整。分别检查第一层直接转译的 Lua 与应用手工修正的原版声明、第二层与第一层的 TypeScript 类型，以及第二层模糊测试级联转译后的 Lua 诊断与实际行为。按签名自动构造用例，验证接收者、继承、调用顺序、返回类型及可变性、宿主能力、对象身份、存档往返、静态初始化与回调语义。报告各层覆盖、失败和未覆盖原因，发现矛盾时阻止通过。
+
+.. interpretation:: 声明覆盖与调用正确性分别计数
+   :id: int-sdk-probe
+   :status: active
+   :implements: req-sdk-probe
+
+   从生效签名推导调用和继承关系。使用实际编译结果、原版语言服务器和 Maker Runtime 独立判定。无宿主时可查询能力和可选信息，脚本表按声明验证，原生只读引用只公开读取，重复取得同一声音可比较身份。存档保留嵌套对象、数组和标量。验证逻辑不按类名维护修补名单。
+
+.. design:: 分层编译、诊断与运行对照
+   :id: dsn-sdk-probe
+   :status: approved
+   :implements: int-sdk-probe, dsn-sdk-option-boundary, dsn-sdk-return-contract, design-standard-tstl
+
+   复用 TypeScript 类型检查器、LuaSignatures、AuthorProject 内存源码、正式 TSTL 编译链、EmmyLua 和 WebEngine。原有覆盖只核实引用和检查位置，增加按签名生成的调用、Lua 接收者与参数核对、LSP 反例及可复现的数据变异。运行验证使用有构造条件的只读查询和受控场景，单列其余签名。标准 TSTL 对静态字段展开和作为值的内建转换函数缺少正确求值，保留其余原生转译。使用 cjson 处理标量及转义，补足 Lua 空表与 nil 丢失的容器信息。检查接入本地 SDK 测试，CI 仍只发布 npm。
+
+.. implementation:: SDK 边界与转译语义
+   :id: impl-sdk-probe
+   :status: active
+   :implements: dsn-sdk-probe
+
+   公开入口区分接收者与读写能力，按底层对象比较身份。编译器在静态字段求值位置生成前置语句，保持回调参数位置。
+
+.. verification:: 原始调用、手写层和级联运行
+   :id: ver-sdk-probe
+   :status: active
+   :implements: impl-sdk-probe
+
+   分层检查正反例，按签名核对实际生成 Lua，通过运行日志比较 Node 与 Maker Runtime 的可观察值，失败时保留来源及复现输入。
+
+.. source:: SDK 手工补丁与 Lua 原文逐条对应
+   :id: req-sdk-patches
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   手工修正集中登记。生成应用补丁后的 Lua 声明源码供检查。对照原版的差异与补丁逐条对应。
+
+.. interpretation:: 原文与补丁共同确定生效版本
+   :id: int-sdk-patches
+   :status: active
+   :implements: req-sdk-patches
+
+   保留原版快照。补丁原文失配、重复登记、额外改动、遗漏或过期产物均使检查失败。
+
+.. design:: 按文件和原文行号登记替换
+   :id: dsn-sdk-patches
+   :status: approved
+   :implements: int-sdk-patches, dsn-sdk-probe
+
+   SdkPatches 以原文坐标和替换前后行登记项目修正。sync-sdk 将生效源码写入 _build/sdk/.emmylua，保留原始行号，类型事实及 LSP 共用生效内容。对整个目录独立逐行比较并与注册表双向核对。上游随附的 manual 文件属于原版输入。
+
+.. implementation:: 集中应用 SDK 声明修正
+   :id: impl-sdk-patches
+   :status: active
+   :implements: dsn-sdk-patches
+
+   同步时校验每项原文和唯一位置，从生效源码生成事实、哈希和声明。
+
+.. verification:: 核对原版和生效源码差异
+   :id: ver-sdk-patches
+   :status: active
+   :implements: impl-sdk-patches
+
+   比较文件集合及所有差异行，验证缺失、重复、失配和未登记改动。
+
 .. source:: SDK 对外声明提供 JSDoc
    :id: req-sdk-jsdoc
    :status: approved
@@ -1608,6 +1678,8 @@ Maker 声明与自包含初始化
 
    TS 游戏工作区应直接提供 Maker 官方开源仓库的 Skills。保留上游原文基线，逐项按 TS 游戏工作区的使用场景调整。调用 Maker 时避免重复生成 Skills 和 Agent 配置。随命令和设计变化复核技能，从 Maker CLI 初始化指南选取适用内容纳入游戏协作指南，说明调用栈定位方法并保留上游许可。
 
+   更新 i18n 和 UI 的专项技能。缺少对应技能时，初始化应提供可直接使用的技能模板。
+
 .. interpretation:: 补齐初始化交付与验收
    :id: interpretation-scaffold-complete
    :status: active
@@ -1623,12 +1695,14 @@ Maker 声明与自包含初始化
 
    新建项目和示例从同一模板获得官方技能。技能在外层发现，游戏源码和资源由外层维护，本 CLI 在外层调度，内置库在根目录执行项目操作。重复使用已有绑定时避免重复安装。保留已有项目和用户配置。
 
+   从游戏工作区能分别找到多语言和界面开发指引。示例覆盖原文与译文、静态页面、动态文本和事件，并说明如何验证多语言界面。示例留在技能文档内，初始化沿用项目语言配置。
+
    模板和初始化后的项目都要检查编辑器自动发现的配置，覆盖 SDK、工具、测试和示例。游戏源码保持独立的 Maker 类型环境。
 
 .. design:: 游戏项目自检与 SDK 交付
    :id: dsn-scaffold-complete
    :status: approved
-   :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1, interpretation-maker-no-nih
+   :implements: interpretation-scaffold-complete, interpretation-maker-workspace-commands, design-governance-trace, dsn-sdk-init-maker, dsn-toolchain-self-hosting-1, dsn-maker-cli-ci-workflow-1, dsn-maker-agent-change-cycle-1, interpretation-maker-no-nih, dsn-typed-i18n, dsn-tsx-event-references
 
    通过 tsconfig.json 和 tsconfig.node.json 识别游戏工作区。Schema 随 npm 包提供，验收数据保留在测试目录，测试直接加载 tsx，项目自有 .jscpd.json 保留在版本库。派生文件统一使用 _build/，图片复用信息并入已有的资源报告。
 
@@ -1650,6 +1724,8 @@ Maker 声明与自包含初始化
 
    项目、开发套件、插件和升级四项分别处理绑定、内置声明查询、注册和版本切换。项目检查从产物定位 TS 源码。UI 设计、框选复核、图层分离、素材切分与已有 Lua 界面迁移最终交付外层资源或 TSX。家具、精灵堆叠和景深场景使用外层资源与 TS 播放逻辑。原文引用的独立脚本改用已绑定的官方能力或本工程构建与验证入口。
 
+   新增 ``maker-i18n-workflow`` 说明语言配置、翻译类和资源变体。扩展 ``maker-ui-workflow`` 说明 TSX 页面和 TS 事件绑定。两份技能在静态属性和运行时更新处互相引用，沿用工作区的运行时断言与截图命令。
+
    Maker 在启动前拒绝预览时，保留本次运行目录，显示 result.json 中的原始错误和证据位置，避免读取未生成的运行时信息。
 
    初始化白名单见同目录 initialization.json。templates 和 generated 按需求 ID 分别列出模板原文和生成文件。skills 限定技能和随附参考资料，scripts 对应 req-maker-c4-architecture-source 的命令分组。directories 仅保留素材和编译产物目录。根目录 .jscpd.json 由 req-game-jscpd-source 规定，独立命令读取该文件，重复初始化保留项目的修改和删除。源码和测试区保留空白入口及行为验证，需求和架构只描述实际交付内容。提交钩子限于调用 maker-ts check。Git 和 npm 自行管理 .git、node_modules 和 package-lock.json。绑定时由 Maker 写入 maker.json 和 .maker-mcp/config.json。接管保留已有用户内容，只核对新增项。
@@ -1663,7 +1739,7 @@ Maker 声明与自包含初始化
 
    ProjectScaffolder 与示例准备共用清单，默认资源选项由构建命令提供。src/workspace/ProjectScaffolder.ts 与 templates/game 交付作者文件、LikeC4 模型和类型配置。用独占行的 maker-ts 开始与结束标签定位模板段。检查未闭合、重复更新和前后内容保留。templates/game/.gitignore 收录 ``/.cache/``。模板与独立验收清单均移除游戏 CI 工作流。src/sdk 生成签名与运算符类型。初始化在游戏根目录写入专用 AGENTS.md 和同源 GLOSSARY.toml，在 docs/requirements/ 写入需求示例与配置。src/maintenance/prepare-games.ts 共享模板配置，保留各游戏的需求正文。
 
-   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。src/application/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
+   ProjectScaffolder 交付 .agents/skills/ 下的技能与资料及上游许可。游戏 AGENTS.md 与技能索引指向 maker-i18n-workflow 和 maker-ui-workflow。src/application/MakerInitializer.ts 管理绑定复用并调用裁剪后的官方初始化函数。
 
 .. verification:: 独立清单及真实项目检查
    :id: verification-scaffold-complete
@@ -1678,7 +1754,7 @@ Maker 声明与自包含初始化
 
    脚手架测试核对生成的 AGENTS.md 托管段包含禁止 NIH 和复用公开接口的要求。核对模板的 npm 版本、两条需求命令、审计与 BDD 设置、需求图输出目录，忽略清单含 ``/.cache/`` 且该目录不入库，以及视觉反馈指引中的预览命令、运行目录和截图索引。
 
-   test/sdk.test.ts 独立核对技能清单、命令示例、许可和场景指引。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、根目录配置补齐以及用户文件保留。
+   test/sdk.test.ts 独立核对技能清单、命令示例、许可和场景指引，检查初始化交付的 i18n 与 UI 技能入口、相互引用和示例。test/ui-transpiler.test.ts 检查初始化参数、绑定复用、根目录配置补齐以及用户文件保留。
 
    按源码所在目录自动查找 TypeScript 项目，检查模板和新建项目的文件归属、语法及类型诊断，核对全仓 TS、TSX 文件覆盖范围。
 

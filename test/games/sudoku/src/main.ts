@@ -45,7 +45,7 @@ export class Game {
         cell.SetText(value === 0 ? '' : String(value))
       })
     }
-    for (let i: number = 0; i < 81; i++) {
+    for (let i: number = 0; i < 81; i += 1) {
       const index: number = i
       const cell: Button = UI.Button({
         position: 'absolute',
@@ -68,7 +68,7 @@ export class Game {
       cells.push(cell)
       page.Find('grid').AddChild(cell)
     }
-    for (let n: number = 1; n <= 9; n++) {
+    for (let n: number = 1; n <= 9; n += 1) {
       const value: number = n
       const key: Button = UI.Button({
         text: String(value),
@@ -160,7 +160,7 @@ export class Game {
     paint()
     Events.SubscribeToEvent('Update', (): void => {
       if (UI.GetWidth() !== viewportWidth || UI.GetHeight() !== viewportHeight) layout()
-      for (let n: number = 1; n <= 9; n++) {
+      for (let n: number = 1; n <= 9; n += 1) {
         if (
           Input.instance.GetKeyPress(Key.KEY_1 + (n - 1)) ||
           Input.instance.GetKeyPress(Key.KEY_KP_1 + (n - 1))

@@ -11,9 +11,6 @@ const options = {
   rules: {
     'static-oop/closed-world': false,
     'static-oop/no-reflection': false,
-    '@typescript-eslint/no-unused-vars': true,
-    'jsdoc/no-undefined-types': true,
-    'jsdoc/require-throws-type': true,
   },
   whitelist: {
     maker: true,
@@ -63,5 +60,4 @@ export default [
     ...nativeMethods.configs.recommended,
     files: ['src/**/*.ts', 'src/**/*.tsx'],
   },
-  { rules: { '@typescript-eslint/no-extraneous-class': 'off' } },
 ]

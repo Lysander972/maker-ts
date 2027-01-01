@@ -1,3 +1,4 @@
+import {SdkPatches} from '../src/sdk/SdkPatches.ts'
 import { SdkReturn, SdkReturnTypeError } from '../src/sdk/facade/checkSdkReturn.ts'
 import { spawnSync } from 'node:child_process'
 import { BuildCommand } from '../src/application/BuildCommand.ts'
@@ -18,7 +19,7 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { SdkArchitecture, SdkSource } from './sdk-architecture.ts'
 
-const root = 'workspaces/maker-empty-sdk'
+const root = resolve(SdkPatches.output,'..')
 const sources = readdirSync(join(root, '.emmylua'), { recursive: true, encoding: 'utf8' })
   .filter((p) => p.endsWith('.d.lua'))
   .map((p) => '.emmylua/' + p.replaceAll('\\', '/'))
@@ -34,6 +35,29 @@ const chunks = sources.map((source) => 'src/sdk/facts/' + source.slice(9, -6) + 
 const facts = MakerFacts.data
 const declaration = await new TypeScriptDeclarationSerializer().serialize(facts)
 const dts = 'src/sdk/raw.d.ts'
+
+
+/**
+ * @need verification: ver-sdk-patches
+ */
+test('补丁与原版 Lua 的每一行差异一一对应',()=>{
+ const originals=readdirSync(SdkPatches.original,{recursive:true,encoding:'utf8'}).filter(p=>p.endsWith('.d.lua')).sort()
+ const generated=readdirSync(SdkPatches.output,{recursive:true,encoding:'utf8'}).sort()
+ assert.deepEqual(generated,originals)
+ const diff=[]
+ for(const file of originals){
+ const before=SdkSource.read(join(SdkPatches.original,file)).split('\n')
+ const after=SdkSource.read(join(SdkPatches.output,file)).split('\n')
+ assert.equal(after.length,before.length,file)
+ for(const [index,line] of before.entries())if(line!==after[index])diff.push({file,line:index+1,before:line,after:after[index]})
+ }
+ assert.deepEqual(diff,SdkPatches.registry.toSorted((a,b)=>a.file<b.file?-1:a.file>b.file?1:a.line-b.line))
+ const patch=SdkPatches.registry[0]!
+ const input=new Map([[patch.file,SdkSource.read(join(SdkPatches.original,patch.file))]])
+ assert.throws(()=>SdkPatches.apply(input,[patch,patch]),/重复补丁/)
+ assert.throws(()=>SdkPatches.apply(input,[{...patch,before:''}]),/原文失配/)
+ assert.throws(()=>SdkPatches.apply(new Map(),[patch]),/缺少原文/)
+})
 
 test('facts are a typed static literal matching the complete SDK and lock', () => {
   assert.deepEqual(
@@ -81,7 +105,7 @@ test('facts are a typed static literal matching the complete SDK and lock', () =
  */
 test('the epoch millisecond clock on the global Time receiver uses the SDK signature', () => {
   const timer = declaration.get('api/Timer.d.ts')!
-  assert.ok(timer.includes("const Time: Pick<Time, 'GetTimeSinceEpochMs'>"))
+  assert.ok(timer.includes('const Time: {'))
   assert.ok(timer.includes('GetTimeSinceEpochMs(): number'))
   assert.ok(timer.includes('const time: Time'))
 })
@@ -132,6 +156,7 @@ test('source locations and every declaration, receiver and overload agree with t
     if (kind === 'class' || kind === 'alias') {
       const key = kind + ' ' + name.split('<')[0]
       expected.push(key)
+      if(item.declaration.includes(' # const members '))expected.push('alias Const'+name)
       expectSignature(key, item)
       continue
     }
@@ -257,9 +282,8 @@ test('source locations and every declaration, receiver and overload agree with t
       for (const variable of statement.declarationList.declarations) {
         const name = variable.name.getText()
         record(name, statement)
-        const type = ts.isIntersectionTypeNode(variable.type!)
-          ? variable.type!.types.at(-1)!
-          : variable.type!
+        const binding=ts.isUnionTypeNode(variable.type!)?variable.type!.types.find(t=>ts.isParenthesizedTypeNode(t))?.type ?? variable.type! : variable.type!
+        const type = ts.isIntersectionTypeNode(binding)?binding.types.at(-1)!:binding
         if (ts.isTypeLiteralNode(type))
           for (const member of type.members)
             record(

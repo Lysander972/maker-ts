@@ -416,10 +416,18 @@ test('npm ships the licensed workspace CLI with three compiled targets', () => {
   const project = JSON.parse(readFileSync('package.json', 'utf8'))
   const expected = new Map<string, string>(Object.entries(project.dependencies))
   expected.delete('@taptap/maker-mcp')
-  expected.delete('@types/esquery')
   for (const name of ['typescript', 'typescript-to-lua', 'luaparse'])
     expected.set(name, project.devDependencies[name])
   assert.deepEqual(manifest.dependencies, Object.fromEntries(expected))
+  for (const name of [
+    '@types/esquery',
+    'eslint-plugin-jsdoc',
+    'eslint-plugin-sonarjs',
+    'jscpd',
+    'ts-api-utils',
+    'typescript-eslint',
+  ])
+    assert.equal(Object.hasOwn(manifest.dependencies, name), false, name)
   assert.equal(Object.hasOwn(manifest.dependencies, 'effect'), false)
   assert.equal(Object.hasOwn(manifest.dependencies, '@bloodyowl/boxed'), false)
   assert.equal(Object.hasOwn(manifest.dependencies, '@lilysandros/checked-exceptions'), false)

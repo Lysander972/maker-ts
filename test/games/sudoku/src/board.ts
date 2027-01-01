@@ -1,4 +1,15 @@
-import { CheckedException, Option } from 'static-oop-for-aot'
+import { CheckedException, Option, UncheckedException } from 'static-oop-for-aot'
+
+class InvalidCell extends UncheckedException {
+  private readonly index: number
+  public constructor(index: number) {
+    super('无效的棋盘格')
+    this.index = index
+  }
+  public override get name(): string {
+    return 'InvalidCell(' + String(this.index) + ')'
+  }
+}
 
 class DigitConflict extends CheckedException {
   private readonly digit: number
@@ -26,10 +37,12 @@ export class Board {
   private note: string = '点格后点数字，或按键盘 1-9'
   private done: boolean = false
   public constructor() {
-    for (let i: number = 0; i < 81; i++) this.digits.push(Number(this.puzzle.charAt(i)))
+    for (let i: number = 0; i < 81; i += 1) this.digits.push(Number(this.puzzle.charAt(i)))
   }
   public value(i: number): number {
-    return Number(this.digits[i])
+    const digit: Option<number> = Option.fromUndefined(this.digits[i])
+    if (digit.isNone()) throw new InvalidCell(i)
+    return digit.value
   }
   public stats(): string {
     return '剩余  ' + String(this.digits.filter((n: number): boolean => n === 0).length)
@@ -56,7 +69,7 @@ export class Board {
   }
   /** @throws {DigitConflict} */
   private validate(n: number): void {
-    for (let i: number = 0; i < 81; i++) {
+    for (let i: number = 0; i < 81; i += 1) {
       if (i !== this.selected && this.peer(i) && this.value(i) === n) throw new DigitConflict(n)
     }
   }

@@ -10,9 +10,11 @@ import { resolve } from 'node:path'
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import manifest from '../package.json' with { type: 'json' }
 import { GameCommands } from '../src/workspace/GameCommands.ts'
+import { ESLint } from 'eslint'
 
 /**
  * @need verification: verification-ts-game-cases
+ * @need verification: verification-check-diagnostics
  * @need verification: verification-build-artifact-agents
  */
 for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
@@ -25,6 +27,16 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
     assert.equal(game.devDependencies['maker-ts'], 'file:../../..', root)
     assert.equal(lock.packages[''].devDependencies['maker-ts'], 'file:../../..', root)
     assert.equal(lock.packages['../../..'].version, manifest.version, root)
+    const rules = 'static-oop-for-aot'
+    const version = manifest.dependencies[rules]
+    assert.equal(game.devDependencies[rules], version, root)
+    assert.equal(lock.packages['node_modules/' + rules].version, version, root)
+    assert.equal(
+      JSON.parse(readFileSync(resolve(root, 'node_modules', rules, 'package.json'), 'utf8'))
+        .version,
+      version,
+      root,
+    )
     assert.deepEqual(
       lock.packages['node_modules/maker-ts'],
       { resolved: '../../..', link: true },
@@ -54,6 +66,8 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
         },
       )
       assert.ok(config, project)
+      assert.equal(config.options.noUnusedLocals, undefined, project)
+      assert.equal(config.options.noUnusedParameters, undefined, project)
       assert.ok(config.options.types?.includes('maker-ts'), project)
       const resolveSdk = (host: ts.ModuleResolutionHost) =>
         ts.resolveTypeReferenceDirective('maker-ts', project, config.options, host)
@@ -68,6 +82,29 @@ for (const name of ['merge', 'snake', 'blocks', 'sudoku']) {
         directoryExists: (path) => resolve(path) !== installed && ts.sys.directoryExists(path),
       })
       assert.equal(missing, undefined, project)
+    }
+  })
+  test(name + ' 的 TS 和 TSX 只报告同一导入中未被引用的名称', async () => {
+    const eslint = new ESLint({ cwd: resolve('test/games', name) })
+    const source = [
+      "import type { CheckedException, UncheckedException } from 'static-oop-for-aot'",
+      'export interface Port {',
+      '  /** @throws {CheckedException} */',
+      '  read(): void',
+      '}',
+    ].join('\n')
+    for (const filePath of ['src/main.ts', 'src/screen.tsx']) {
+      const [result] = await eslint.lintText(source, { filePath })
+      assert.ok(result, filePath)
+      assert.deepEqual(
+        result.messages.map((m) => [
+          m.ruleId,
+          m.severity,
+          source.slice(m.column - 1, m.endColumn! - 1),
+        ]),
+        [['@typescript-eslint/no-unused-vars', 2, 'UncheckedException']],
+        filePath,
+      )
     }
   })
   test(name + ' resolves Maker types in place and contains no independent Lua', () => {

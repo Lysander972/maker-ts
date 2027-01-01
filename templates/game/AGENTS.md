@@ -41,6 +41,8 @@
 
 从 [.agents/skills/README.md](.agents/skills/README.md) 按任务选用技能。改玩法先看 maker-game-change，查类型用 maker-sdk-lookup，绑定、素材、预览和交付用 taptap-maker-local。生成素材按返回的 `assets/` 路径核对，在 TS 或 TSX 引用后重建。
 
+多语言文案、占位符和资源变体见 [maker-i18n-workflow](.agents/skills/maker-i18n-workflow/SKILL.md)。新建或修改 TSX 页面、绑定交互和检查布局见 [maker-ui-workflow](.agents/skills/maker-ui-workflow/SKILL.md)。
+
 ## 在云端和本地使用游戏仓库的 maker-ts
 
 maker-ts 自动识别并适配远端和本地开发环境。两种环境都在游戏根目录使用 `npm run build` 构建，需要提交时使用 `npm run maker -- submit --message "说明"`。

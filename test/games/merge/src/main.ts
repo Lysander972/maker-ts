@@ -61,7 +61,7 @@ export class Game {
     const cells: Label[] = []
     const slots: Widget[] = []
     const axis = (n: number): number => 14 + n * pitch
-    for (let i: number = 0; i < 16; i++) {
+    for (let i: number = 0; i < 16; i += 1) {
       const slot: Widget = UI.Panel({
         position: 'absolute',
         backgroundColor: '#d9bda2',
@@ -70,7 +70,7 @@ export class Game {
       slots.push(slot)
       page.Find('grid').AddChild(slot)
     }
-    for (let i: number = 0; i < 16; i++) {
+    for (let i: number = 0; i < 16; i += 1) {
       const cell: Label = UI.Label({
         position: 'absolute',
         padding: 0,

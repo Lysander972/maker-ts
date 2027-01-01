@@ -41,6 +41,7 @@
       "references/nanovg.md"
     ],
     "maker-game-change": ["SKILL.md"],
+    "maker-i18n-workflow": ["SKILL.md"],
     "maker-sdk-lookup": ["SKILL.md"],
     "maker-hd2d-scene-workflow": ["SKILL.md"],
     "maker-project-check": ["SKILL.md"],

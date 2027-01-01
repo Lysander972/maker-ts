@@ -12,12 +12,12 @@
 ## 方块消行的自动映射结果
 
 ```text
-src/board.ts:42:5 [scripts/board.lua:323]
-src/board.ts:49:12 [scripts/board.lua:331:11]
-src/main.ts:99:13 [scripts/main.lua:140]
+src/board.ts:55:5 [scripts/board.lua:115]
+src/board.ts:66:12 [scripts/board.lua:123:11]
+src/main.ts:99:13 [scripts/main.lua:142]
 engine.lua:3
 ```
 
-从栈顶的 `Board.fits` 查碰撞条件，再查 `Board.landing` 传入的行号和 `paint` 如何使用落点。方括号保留原始位置。脚本位置也支持 `[string "board"]:320`。有列号时完整保留，省略列时取本行首个非空白字符。只接受生成行相同的映射，未匹配的脚本位置与引擎帧原样输出。
+从栈顶的 `Board.fits` 查碰撞条件，再查 `Board.landing` 传入的行号和 `paint` 如何使用落点。方括号保留原始位置。脚本位置也支持 `[string "board"]:115`。有列号时完整保留，省略列时取本行首个非空白字符。只接受生成行相同的映射，未匹配的脚本位置与引擎帧原样输出。
 
 Source Map 还原已有帧的源码位置。调用顺序取自原始栈。若已重建，使用当次保存的日志，避免用新映射解释旧日志。改源码后按原场景复验。

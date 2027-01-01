@@ -12,14 +12,14 @@
 
    工具仓库对自身开发启用全部规则。用户工程的模板只提供可修改的推荐起点。用户自行决定规则、选项、严重程度、插件和白名单，也可关闭或删除推荐配置、命令及依赖。工具遵循用户选择，禁止强迫用户接受工具仓库自检策略，禁止另行恢复或执行用户已经关闭或删除的推荐检查。
 
-   init 必须程序化生成游戏工程的 ESLint 配置。仅在 JSDoc 中引用的类型也算已使用。测试要验证实际生成的配置内容和诊断行为。
+   init 必须程序化生成游戏工程的 ESLint 配置。仅在 JSDoc 中引用的类型也算已使用。上游预设已整合的规则由模板直接继承，移除多余的运行依赖和重复设置。测试要验证实际生成的配置内容和诊断行为。
 
 .. interpretation:: 用户配置通过标准工具生效
    :id: interpretation-official-configuration
    :status: active
    :implements: req-official-configuration, req-static-oop
 
-   首次初始化没有 ESLint 配置的工程时，生成可编辑的 eslint.config.ts。游戏 TS 与 TSX 使用同一套未使用检查，JSDoc 中的 @throws 类型和普通代码引用都计入使用，同一条导入中的其他未使用名称仍需报告。
+   首次初始化没有 ESLint 配置的工程时，生成可编辑的 eslint.config.ts。游戏 TS 与 TSX 使用同一套未使用检查，JSDoc 中的 @throws 类型和普通代码引用都计入使用，同一条导入中的其他未使用名称仍需报告。模板保留游戏特有的配置，仓库自检和脚手架专用工具由开发依赖提供。
 
    游戏模板提供 eslint.config.ts 和 eslint 命令。Maker 选用的 ESLint 阶段调用 ESLint 官方 API，由 ESLint 自行发现和加载工程配置，执行规则合并、严重程度、文件范围和忽略设置。库自身全开策略只出现在库的自检配置。
 
@@ -28,7 +28,7 @@
    :status: active
    :implements: interpretation-official-configuration, interpretation-static-oop
 
-   GameConfiguration 按规则选项和源码范围生成 ESLint flat config，ProjectScaffolder 与 tsconfig 一同交付。复用 staticOop 的 jsdoc/no-undefined-types、jsdoc/require-throws-type 和 @typescript-eslint/no-unused-vars。TypeScript 的 noUnusedLocals 和 noUnusedParameters 独立于 ESLint。游戏和 Node 的 tsconfig 都不启用这两项，游戏源码由 ESLint 统一检查未使用声明。
+   GameConfiguration 按规则选项和源码范围生成 ESLint flat config，ProjectScaffolder 与 tsconfig 一同交付。直接继承 staticOop 预设默认启用的 jsdoc/no-undefined-types、jsdoc/require-throws-type 和 @typescript-eslint/no-unused-vars。TypeScript 的 noUnusedLocals 和 noUnusedParameters 独立于 ESLint。游戏模板、四个示例和 Node 的 tsconfig 都不启用这两项，游戏源码由 ESLint 统一检查未使用声明。
 
    StyleInspection 使用 ESLint.findConfigFile 与 ESLint.lintText。生成配置通过解析器的 project 指向游戏 tsconfig.json。工程检查通过 typescript-eslint 的 parserOptions.programs 复用同一份 TypeScript Program，检查规则与严重程度由工程配置决定。工程 eslint.config.ts 直接导入 static-oop-for-aot 和 Native Method 插件，通过标准 flat config 声明推荐配置及 SDK 整包白名单。删除 package.json 中的 maker 静态规则配置协议和对应解析、插件加载代码。首次应用时保留已有的 eslint.config.*，无配置时交付可编辑的推荐文件。再次初始化 TS 工作区时保持用户修改或删除的结果。游戏提交钩子复用项目检查选择。ESLint 警告保留在报告中，退出码遵循 ESLint 对警告和错误的区分。
 
@@ -37,7 +37,7 @@
    :status: active
    :implements: design-official-configuration
 
-   GameConfiguration 生成 eslint.config.ts，InitCommand 首次写入推荐配置，npm run check:eslint 运行工程的 ESLint。Maker 选用的 ESLint 阶段使用官方 API 读取项目的配置并保留 ESLint 严重程度。
+   GameConfiguration 生成 eslint.config.ts，只写入游戏需要调整的规则，InitCommand 首次写入推荐配置，npm run check:eslint 运行工程的 ESLint。Maker 选用的 ESLint 阶段使用官方 API 读取项目的配置并保留 ESLint 严重程度。
 
 .. source:: 首次提出的迁移要求
    :id: req-governance-migration-source
@@ -86,7 +86,7 @@
 
    对互斥条件、短路求值、跨模块引用和集合间的连续操作进行组合探测，保留已知失败的输入与合法对照。
 
-   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.14.2，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
+   在独立的 static-oop-for-aot 规则包中限制破坏静态编译、增加运行时查询的反射特性。工具仓库、游戏模板和四个小游戏的直接依赖统一使用 npm 发行版 0.15.0，清单与锁文件保持一致。统一使用主线检查契约，丢弃旧的可配置 Option 来源和异常根类，不为此维护另一套规则。规则检查遇到没有声明节点的隐式构造器时继续完成。规则执行异常退出时保留完整调用栈与原因链。
 
    static-oop-for-aot 支持逐条开关。工具仓库自检开启全部规则。游戏模板提供标准 ESLint flat config 推荐起点，使用者通过 ESLint 官方配置调整规则、选项、白名单及插件。检查读取工程自己的配置。风格包分层并在开发时自举，与 requirements-trace 互相使用对方的 npm 发行版作为开发依赖，共同检查架构与代码风格。maker-ts 与 Toolkit 开发时均使用这两个包。游戏模板另从 npm 直接引入 Native Method 插件，并将整个 Maker SDK 纳入库白名单，不逐项枚举 SDK 模块或成员；模板同时声明其他必要库的白名单。工具仓库声明实际使用的外部库白名单。
 
@@ -139,7 +139,7 @@
 
    工具和游戏工作区共享规则实现。移除规则时同步清理上游预设及公开规则名，并核对其他预设是否重新启用该规则。工具仓库对 `src/` 自检开启完整预设，游戏工程的规则由自身 ESLint 配置决定，TSX 页面保留导出契约。Node 执行入口文件与其余实现文件使用同一份完整预设；入口调用具名类静态方法。工具仓库的 check 脚本与提交检查均运行 ESLint 和 Prettier。两个治理包使用当前构建自检，跨仓库依赖使用 npm 发行版。检查服务、CLI 和测试沿用 ESLint 的规则名、位置和消息。采用规则包固定的 Option 和受检异常声明，源码使用受规则检查的真实声明，避免只更新依赖和测试。
 
-   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.14.2。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；static-oop-for-aot 与 Node.js 类型所需的库也整体登记。游戏模板不再依赖 @bloodyowl/boxed 和 @lilysandros/checked-exceptions。
+   maker-ts 的运行依赖和游戏模板的开发依赖均固定为 0.15.0。游戏项目中的 CLI 与游戏源码使用同一份规则包。模板以库级白名单覆盖完整 SDK，新增 SDK 模块和成员自动沿用该声明；static-oop-for-aot 与 Node.js 类型所需的库也整体登记。游戏模板不再依赖 @bloodyowl/boxed 和 @lilysandros/checked-exceptions。
 
    字段声明中的 ``field!: T`` 会跳过初始化检查，实例字段、静态字段和自动访问器都应拒绝这种写法。创建或保存函数时不执行函数体。调用时，未被局部捕获的受检异常沿调用链传递，直至调用者捕获、所属声明上的 JSDoc ``@throws``，或到达必须处理的执行入口。
 
@@ -207,7 +207,7 @@
    :status: approved
    :implements: interpretation-static-oop, interpretation-game-native-method-policy-1
 
-   开发检查使用同一份 ESLint 配置。static-oop-for-aot 不再注册 @typescript-eslint/no-extraneous-class。仓库与模板在 ESLint flat config 中关闭该规则，防止依赖预设重复启用。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，工具仓库保留编译与 CLI 所需的两个运行依赖。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
+   开发检查使用同一份 ESLint 配置。static-oop-for-aot 不再注册 @typescript-eslint/no-extraneous-class。工具仓库关闭 strictTypeChecked 引入的该规则，游戏模板直接沿用上游预设。游戏工程从自身安装的 npm 依赖加载 Native Method 规则，Maker CLI 保留运行时直接加载的包。仓库自检使用的 eslint-plugin-sonarjs、ts-api-utils、@types/esquery 和用于开发与模板的 jscpd、typescript-eslint 放入开发依赖。游戏清单继续声明独立命令所需的 jscpd 和预设所需的 typescript-eslint。风格包分开预设、ESLint 接入和 TypeScript 语义分析，以 LikeC4 模型核对依赖方向。
 
    static-oop/no-type-assertion 通过字段的 definite 标记识别确定赋值断言。static-oop/checked-exceptions 按实际调用、构造、属性读写和回调执行位置汇总异常。普通函数和对象字面量方法使用推断结果。类方法、接口方法、抽象方法、构造器、访问器和重载签名读取同一份官方 JSDoc ``@throws {异常类}``。缺失声明和冗余声明共用同一组逸出异常。未声明时接口方法和抽象方法为空契约。预设启用 eslint-plugin-jsdoc 的 ``jsdoc/require-throws-type`` 与 ``jsdoc/no-undefined-types``。后者把 JSDoc 类型引用标为已使用。仓库通过 ESLint 的未使用声明规则检查导入、局部声明及参数，JSDoc 类型引用由同一检查识别。TypeScript 按工程的原有编译选项返回诊断。
 
@@ -319,7 +319,7 @@
    :status: approved
    :implements: interpretation-governance-migration, design-governance-trace, design-oop-diagnostics, impl-governance-checker, impl-official-configuration
 
-   test/sdk.test.ts 验证初始无 ESLint 配置时 init 写出的内容。独立核对 TS 和 TSX 的有效规则与严重程度，验证只在 @throws 中引用的类型、真正未使用的导入和未定义的异常类型。test/aot.ts 核对独立程序初始化写出的配置。
+   test/sdk.test.ts 验证初始无 ESLint 配置时 init 写出的内容。确认模板没有重复登记上游默认规则，独立核对 TS、TSX 和多语言文件的有效规则与严重程度，验证只在 @throws 中引用的类型、真正未使用的导入和未定义的异常类型。test/aot.ts 核对独立程序初始化写出的配置。
 
    `test/check.test.ts` 验证 CLI 与检查服务对文件、规则、行列、修复建议和退出状态给出一致结果。用联合类型收窄前后的 typeof 比较验证 0.9.0 只报告收窄后多余的比较。名义类用例核对构造器参数属性的提醒，以及仅含该语法糖的类仍缺少名义屏障。隐式构造器与指向隐式基类的 ``super()`` 不使检查中断。游戏检查逐条核对预设规则，并用原生绑定与纯 JavaScript 方法验证插件生效。
 

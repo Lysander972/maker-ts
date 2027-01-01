@@ -25,6 +25,7 @@ import { MakerMetadata } from '../src/infrastructure/maker-meta.ts'
 const { resourceUuid } = MakerMetadata
 import { MakerCommand } from '../src/cli/maker/maker.ts'
 import { MakerConfiguration } from '../src/compiler/MakerConfiguration.ts'
+import { UiTsxCompiler } from '../src/compiler/UiTsxCompiler.ts'
 import { MakerProject } from '../src/application/maker/project.ts'
 import { MakerAdapter, type MakerLibraryExports } from '../src/infrastructure/maker/library.ts'
 const makerLibrary = MakerAdapter.load
@@ -211,17 +212,17 @@ test('virtual project contains exactly the allowed SDK sources, config and forma
   const expectedDependencies = new Map([['maker-ts', tool.version]])
   for (const name of [
     'eslint',
-    'typescript-eslint',
     'tsx',
     'static-oop-for-aot',
     '@lilysandros/requirements-trace',
-    'jscpd',
     'prettier',
   ])
     expectedDependencies.set(name, tool.dependencies[name])
   for (const name of [
     'typescript',
+    'typescript-eslint',
     'jiti',
+    'jscpd',
     '@types/node',
     '@lilysandros/eslint-plugin-native-methods',
   ])
@@ -295,20 +296,22 @@ async function checkThrowsReferences(eslint: ESLint, filePath: string): Promise<
  */
 test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未使用检查', async () => {
   const filename = resolve('eslint.config.ts')
-  const generated = await createJiti(filename, { fsCache: false }).evalModule(
-    files.get('eslint.config.ts')!,
-    { filename },
-  )
+  const source = files.get('eslint.config.ts')!
+  const inherited = [
+    '@typescript-eslint/no-unused-vars',
+    'jsdoc/no-undefined-types',
+    'jsdoc/require-throws-type',
+  ]
+  for (const rule of inherited) assert.equal(source.includes(rule), false, rule)
+  const generated = await createJiti(filename, { fsCache: false }).evalModule(source, { filename })
   assert.ok(generated && typeof generated === 'object' && 'default' in generated)
   assert.ok(Array.isArray(generated.default))
   const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: generated.default })
-  for (const file of ['src/main.ts', 'src/panel.tsx']) {
+  for (const file of ['src/main.ts', 'src/panel.tsx', 'src/i18n.ts', 'src/i18n/en.ts']) {
     const config: Linter.Config = await eslint.calculateConfigForFile(file)
     assert.ok(config.rules)
     for (const rule of [
-      '@typescript-eslint/no-unused-vars',
-      'jsdoc/no-undefined-types',
-      'jsdoc/require-throws-type',
+      ...inherited,
       'native-methods/no-native-methods',
       'static-oop/checked-exceptions',
     ]) {
@@ -316,11 +319,8 @@ test('生成的 ESLint 配置在 TS 和 TSX 中启用 JSDoc 引用计数与未�
       assert.ok(Array.isArray(setting), rule)
       assert.equal(setting[0], 2, file + ' ' + rule)
     }
-    for (const rule of [
-      '@typescript-eslint/no-extraneous-class',
-      'static-oop/closed-world',
-      'static-oop/no-reflection',
-    ]) {
+    assert.equal(Object.hasOwn(config.rules, '@typescript-eslint/no-extraneous-class'), false, file)
+    for (const rule of ['static-oop/closed-world', 'static-oop/no-reflection']) {
       const setting: unknown = config.rules[rule]
       assert.ok(Array.isArray(setting), rule)
       assert.equal(setting[0], 0, file + ' ' + rule)
@@ -410,6 +410,7 @@ test('initialize does not restore removed jscpd scripts or config', (t) => {
 test('game skills resolve their references and use the TS workspace for each workflow', () => {
   const tasks = {
     'maker-game-change': 'docs/requirements/index.rst',
+    'maker-i18n-workflow': 'Language_en<typeof source>',
     'maker-sdk-lookup': 'node_modules/maker-ts/src/sdk/public/',
     'taptap-maker-local': 'maker.json',
     'taptap-maker-dev-kit-guide': 'node_modules/maker-ts/src/sdk/public/',
@@ -459,6 +460,35 @@ test('game skills resolve their references and use the TS workspace for each wor
     ])
       assert.ok(!text.includes(legacy), path + ' -> ' + legacy)
   }
+})
+
+/**
+ * @need verification: verification-scaffold-complete
+ */
+test('初始化指南连接多语言与 UI 技能，关卡示例保留节点和点击绑定', () => {
+  const i18n = 'maker-i18n-workflow/SKILL.md'
+  const ui = 'maker-ui-workflow/SKILL.md'
+  for (const [path, related] of [
+    [i18n, ui],
+    [ui, i18n],
+  ] as const) {
+    assert.ok(files.get('AGENTS.md')!.includes('](.agents/skills/' + path + ')'), path)
+    const skill = files.get('.agents/skills/' + path)!
+    assert.ok(skill.includes('](../' + related + ')'), path)
+    const examples = skill.split('```ts\n').slice(1)
+    assert.ok(examples.length > 0, path)
+    for (const block of examples) {
+      const code = block.split('```')[0]!
+      assert.deepEqual(ts.transpileModule(code, { reportDiagnostics: true }).diagnostics, [], path)
+    }
+  }
+  const page = files
+    .get('.agents/skills/' + ui)!
+    .split('```tsx\n')[1]!
+    .split('```')[0]!
+  const layout = JSON.parse(new UiTsxCompiler().toJson(page, 'LevelPanel.tsx'))
+  assert.equal(layout.children[0].id, 'level')
+  assert.equal(layout.children[1].onClick, '$advance')
 })
 
 /**
@@ -1595,7 +1625,6 @@ test('generated workspace uses the local CLI and selected Maker services', async
     rules: {
       'static-oop/closed-world': false,
       'static-oop/no-reflection': false,
-      '@typescript-eslint/no-unused-vars': true,
     },
   })) {
     if (!entry.rules) continue
