@@ -46,11 +46,9 @@ model {
         files [
           'AGENTS.md',
           'maker.json',
-          '.maker-mcp/config.json',
           'LICENSE',
           'README.md',
           'CLI.md',
-          'ONESHOT.md',
           'GLOSSARY.toml',
           'MAKER_LUA_ISSUES.md',
           '.gitignore',

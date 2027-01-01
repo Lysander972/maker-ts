@@ -145,6 +145,7 @@ export class AuthorProject {
       file.endsWith('.d.ts') ||
       [
         'config/assets.ts',
+        'config/image-lock.json',
         'eslint.config.ts',
         'eslint.config.mts',
         'eslint.config.cts',

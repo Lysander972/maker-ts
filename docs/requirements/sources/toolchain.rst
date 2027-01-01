@@ -1011,9 +1011,23 @@ maker-ts 工具链需求基线
 .. design:: CLI、钩子与工具仓库 CI
    :id: dsn-maker-cli-ci-workflow-1
    :status: approved
-   :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1
+   :implements: req-cli-init-1, req-cli-sync-sdk-1, req-cli-check-diagnostics-1, req-cli-build-1, req-cli-verify-1, req-cli-import-ui-1, interpretation-static-ci-no-runtime-download
 
-   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行相同的自动化检查。并行验收用例共享同一套 Web 引擎和验收资源。CI 按平台、依赖锁和引擎安装实现恢复官方 Web Runtime 的安装记录、引擎及验收资源。每次都执行 `maker runtime install --target web` 检查并补齐安装。缓存未命中时在安装成功后、运行测试前保存，排除凭据、安装锁和未完成的下载。运行时证据应关联源码、生成结果、声明版本和需求 ID。
+   共享命令包括 `init`、`sync-sdk`、`check`、`build` 和 `verify`。Git 钩子针对暂存快照执行快速检查。构建会明确更新映射的 Maker 产物，供开发者审查差异。工具仓库 CI 安装锁定的依赖，根据锁定事实重新构建，检查产物偏移，并运行静态自动化检查。静态套件不安装 Web Runtime。需运行引擎的 author-flow 验收留在本地运行时验证入口，不阻塞静态 CI。
+
+.. source:: 静态 CI 不依赖 Web Runtime 下载
+   :id: req-static-ci-no-runtime-download
+   :status: approved
+   :implements: feat-maker-toolchain-1
+
+   静态 CI 只运行静态套件，不因 Web Runtime 的外部下载失败而阻断代码验证。依赖 Maker Runtime 的验收由对应的运行时验证入口执行。
+
+.. interpretation:: 静态 CI 与运行时验收分开
+   :id: interpretation-static-ci-no-runtime-download
+   :status: active
+   :implements: req-static-ci-no-runtime-download
+
+   check 工作流运行 `test:static`，不得恢复、下载或保存 Web Runtime。Web Runtime 留给实际执行 author-flow 行为验收的入口。
 
 .. source:: TS 游戏工作区统一提供 Maker 能力
    :id: req-maker-workspace-commands
