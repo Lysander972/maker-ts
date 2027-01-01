@@ -123,7 +123,7 @@ test('工具白名单按声明来源识别重导出成员并拒绝未登记成�
     'const values=Dict.fromEntries(Dict.entries({one: entry.isSome()?entry.value:""}))',
     'if(result.isError()) Dict.keys({reason: result.error})',
     'Object.keys(values)',
-    'Object.getOwnPropertyNames(values)',
+    'Dict.fromOptional({one: entry})',
   ].join('\n')
   const reports = await eslint.lintText(source, { filePath })
   assert.deepEqual(

@@ -172,7 +172,7 @@ export class Game {
     assert.equal(failure.ok, false)
     if (failure.error === undefined) assert.fail('缺少错误文本')
     assert.ok(failure.error.startsWith('Error: ' + translated), failure.error)
-    assert.ok(failure.error.includes('compiler.test.ts:'), failure.error)
+    assert.ok(failure.error.includes(basename(import.meta.filename) + ':'), failure.error)
     assert.equal(stack.map(module + '.lua:1'), module + '.lua:1')
     assert.equal(stack.map('engine.lua:3'), 'engine.lua:3')
   }
