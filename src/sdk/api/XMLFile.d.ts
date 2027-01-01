@@ -16,8 +16,8 @@ declare module 'maker/internal' {
     GetOrCreateRoot(name?: string): XMLElement
     GetRoot(name?: string): XMLElement
     ToString(indentation?: string): string
-    Patch(patchFile: XMLFile): undefined
-    Patch(patchElement: XMLElement): undefined
+    Patch(patchFile: XMLFile): LuaMultiReturn<[undefined]>
+    Patch(patchElement: XMLElement): LuaMultiReturn<[undefined]>
     Save(fileName: string, indentation?: string): boolean
   }
   const XMLFile: {

@@ -365,11 +365,11 @@ declare module 'maker/internal' {
     width: number
     height: number
     Load(path: string): boolean
-    Unload(): undefined
-    Update(dt: number): undefined
+    Unload(): LuaMultiReturn<[undefined]>
+    Update(dt: number): LuaMultiReturn<[undefined]>
     SetCurrentTime(seconds: number): boolean
-    UnpauseAnimations(): undefined
-    PauseAnimations(): undefined
+    UnpauseAnimations(): LuaMultiReturn<[undefined]>
+    PauseAnimations(): LuaMultiReturn<[undefined]>
     SetPlaybackRate(speed: number): boolean
     GetPlaybackRate(): number
     GetCurrentTime(): number

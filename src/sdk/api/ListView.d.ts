@@ -67,36 +67,36 @@ declare module 'maker/internal' {
     selectOnClickEnd: boolean
     hierarchyMode: boolean
     baseIndent: number
-    UpdateInternalLayout(): undefined
-    DisableInternalLayoutUpdate(): undefined
-    EnableInternalLayoutUpdate(): undefined
-    AddItem(item: UIElement): undefined
-    InsertItem(index: number, item: UIElement, parentItem?: UIElement): undefined
-    RemoveItem(item: UIElement, index?: number): undefined
-    RemoveItem(index: number): undefined
-    RemoveAllItems(): undefined
-    SetSelection(index: number): undefined
-    SetSelections(indices: ReadonlyArray<number>): undefined
-    AddSelection(index: number): undefined
-    RemoveSelection(index: number): undefined
-    ToggleSelection(index: number): undefined
-    ChangeSelection(delta: number, additive?: boolean): undefined
-    ClearSelection(): undefined
-    SetHighlightMode(mode: HighlightMode): undefined
-    SetMultiselect(enable: boolean): undefined
-    SetHierarchyMode(enable: boolean): undefined
-    SetBaseIndent(baseIndent: number): undefined
-    SetClearSelectionOnDefocus(enable: boolean): undefined
-    SetSelectOnClickEnd(enable: boolean): undefined
-    Expand(index: number, enable: boolean, recursive?: boolean): undefined
-    ToggleExpand(index: number, recursive?: boolean): undefined
+    UpdateInternalLayout(): LuaMultiReturn<[undefined]>
+    DisableInternalLayoutUpdate(): LuaMultiReturn<[undefined]>
+    EnableInternalLayoutUpdate(): LuaMultiReturn<[undefined]>
+    AddItem(item: UIElement): LuaMultiReturn<[undefined]>
+    InsertItem(index: number, item: UIElement, parentItem?: UIElement): LuaMultiReturn<[undefined]>
+    RemoveItem(item: UIElement, index?: number): LuaMultiReturn<[undefined]>
+    RemoveItem(index: number): LuaMultiReturn<[undefined]>
+    RemoveAllItems(): LuaMultiReturn<[undefined]>
+    SetSelection(index: number): LuaMultiReturn<[undefined]>
+    SetSelections(indices: ReadonlyArray<number>): LuaMultiReturn<[undefined]>
+    AddSelection(index: number): LuaMultiReturn<[undefined]>
+    RemoveSelection(index: number): LuaMultiReturn<[undefined]>
+    ToggleSelection(index: number): LuaMultiReturn<[undefined]>
+    ChangeSelection(delta: number, additive?: boolean): LuaMultiReturn<[undefined]>
+    ClearSelection(): LuaMultiReturn<[undefined]>
+    SetHighlightMode(mode: HighlightMode): LuaMultiReturn<[undefined]>
+    SetMultiselect(enable: boolean): LuaMultiReturn<[undefined]>
+    SetHierarchyMode(enable: boolean): LuaMultiReturn<[undefined]>
+    SetBaseIndent(baseIndent: number): LuaMultiReturn<[undefined]>
+    SetClearSelectionOnDefocus(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSelectOnClickEnd(enable: boolean): LuaMultiReturn<[undefined]>
+    Expand(index: number, enable: boolean, recursive?: boolean): LuaMultiReturn<[undefined]>
+    ToggleExpand(index: number, recursive?: boolean): LuaMultiReturn<[undefined]>
     GetNumItems(): number
     GetItem(index: number): UIElement
     GetItems(): ReadonlyArray<UIElement>
     FindItem(item: UIElement): number
     GetSelection(): number
     GetSelections(): ReadonlyArray<number>
-    CopySelectedItemsToClipboard(): undefined
+    CopySelectedItemsToClipboard(): LuaMultiReturn<[undefined]>
     GetSelectedItem(): UIElement
     GetSelectedItems(): ReadonlyArray<UIElement>
     IsSelected(index: number): boolean

@@ -36,7 +36,7 @@
     "requirements:build": "requirements-trace build local",
     "requirements:audit": "requirements-trace check",
     "test": "node --import=./templates/game/.maker/test.ts --test test/*.test.ts",
-    "test:sdk": "node --import=./templates/game/.maker/test.ts --test test/sdk-architecture.test.ts",
+    "test:sdk": "node --import=./templates/game/.maker/test.ts --test --test-reporter=./bin/sdk-reporter.ts test/sdk-architecture.test.ts",
     "test:aot": "node --import=./templates/game/.maker/test.ts --test test/aot.ts",
     "test:tstl-aot": "node --import=./templates/game/.maker/test.ts --test test/tstl-aot.ts",
     "test:lua-lsp": "node --import=./templates/game/.maker/test.ts --test test/lua-lsp.ts",

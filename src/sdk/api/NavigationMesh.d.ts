@@ -114,35 +114,35 @@ declare module 'maker/internal' {
     boundingBox: BoundingBox
     worldBoundingBox: BoundingBox
     numTiles: IntVector2
-    SetTileSize(size: number): undefined
-    SetCellSize(size: number): undefined
-    SetCellHeight(height: number): undefined
-    SetAgentHeight(height: number): undefined
-    SetAgentRadius(radius: number): undefined
-    SetAgentMaxClimb(maxClimb: number): undefined
-    SetAgentMaxSlope(maxSlope: number): undefined
-    SetRegionMinSize(size: number): undefined
-    SetRegionMergeSize(size: number): undefined
-    SetEdgeMaxLength(length: number): undefined
-    SetEdgeMaxError(error: number): undefined
-    SetDetailSampleDistance(distance: number): undefined
-    SetDetailSampleMaxError(error: number): undefined
-    SetPadding(padding: Vector3): undefined
-    SetAreaCost(areaID: number, cost: number): undefined
+    SetTileSize(size: number): LuaMultiReturn<[undefined]>
+    SetCellSize(size: number): LuaMultiReturn<[undefined]>
+    SetCellHeight(height: number): LuaMultiReturn<[undefined]>
+    SetAgentHeight(height: number): LuaMultiReturn<[undefined]>
+    SetAgentRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetAgentMaxClimb(maxClimb: number): LuaMultiReturn<[undefined]>
+    SetAgentMaxSlope(maxSlope: number): LuaMultiReturn<[undefined]>
+    SetRegionMinSize(size: number): LuaMultiReturn<[undefined]>
+    SetRegionMergeSize(size: number): LuaMultiReturn<[undefined]>
+    SetEdgeMaxLength(length: number): LuaMultiReturn<[undefined]>
+    SetEdgeMaxError(error: number): LuaMultiReturn<[undefined]>
+    SetDetailSampleDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetDetailSampleMaxError(error: number): LuaMultiReturn<[undefined]>
+    SetPadding(padding: Vector3): LuaMultiReturn<[undefined]>
+    SetAreaCost(areaID: number, cost: number): LuaMultiReturn<[undefined]>
     Allocate(boundingBox: BoundingBox, maxTiles: number): boolean
     Build(): boolean
     Build(boundingBox: BoundingBox): boolean
     Build(from: IntVector2, to: IntVector2): boolean
     GetTileData(tile: IntVector2): VectorBuffer
     AddTile(tileData: VectorBuffer): boolean
-    RemoveTile(tile: IntVector2): undefined
-    RemoveAllTiles(): undefined
+    RemoveTile(tile: IntVector2): LuaMultiReturn<[undefined]>
+    RemoveAllTiles(): LuaMultiReturn<[undefined]>
     HasTile(tile: IntVector2): boolean
     GetTileBoudningBox(tile: IntVector2): BoundingBox
     GetTileIndex(position: Vector3): IntVector2
-    SetPartitionType(aType: NavmeshPartitionType): undefined
-    SetDrawOffMeshConnections(enable: boolean): undefined
-    SetDrawNavAreas(enable: boolean): undefined
+    SetPartitionType(aType: NavmeshPartitionType): LuaMultiReturn<[undefined]>
+    SetDrawOffMeshConnections(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDrawNavAreas(enable: boolean): LuaMultiReturn<[undefined]>
     FindNearestPoint(point: Vector3, extents?: Vector3): Vector3
     MoveAlongSurface(start: Vector3, end_: Vector3, extents?: Vector3, maxVisited?: number): Vector3
     FindPath(start: Vector3, end_: Vector3, extents?: Vector3): ReadonlyArray<Vector3>
@@ -150,7 +150,7 @@ declare module 'maker/internal' {
     GetRandomPointInCircle(center: Vector3, radius: number, extents?: Vector3): Vector3
     GetDistanceToWall(point: Vector3, radius: number, extents?: Vector3): number
     Raycast(start: Vector3, end_: Vector3, extents?: Vector3): Vector3
-    DrawDebugGeometry(depthTest: boolean): undefined
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
     GetTileSize(): number
     GetCellSize(): number
     GetCellHeight(): number

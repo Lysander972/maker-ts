@@ -32,9 +32,9 @@ declare module 'maker/internal' {
     numGeometries: number
     numMorphs: number
     Clone(cloneName?: string): Model
-    SetBoundingBox(box: BoundingBox): undefined
+    SetBoundingBox(box: BoundingBox): LuaMultiReturn<[undefined]>
     SetIndexBuffers(buffers: ReadonlyArray<IndexBuffer>): boolean
-    SetNumGeometries(num: number): undefined
+    SetNumGeometries(num: number): LuaMultiReturn<[undefined]>
     SetNumGeometryLodLevels(index: number, num: number): boolean
     SetGeometry(index: number, lodLevel: number, geometry: Geometry): boolean
     SetGeometryCenter(index: number, center: Vector3): boolean

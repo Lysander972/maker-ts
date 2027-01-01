@@ -39,16 +39,16 @@ declare module 'maker/internal' {
     ONE_BONE: number
     TWO_BONE: number
     FABRIK: number
-    RebuildChainTrees(): undefined
-    RecalculateSegmentLengths(): undefined
-    CalculateJointRotations(): undefined
-    Solve(): undefined
-    ApplyOriginalPoseToScene(): undefined
-    ApplySceneToOriginalPose(): undefined
-    ApplyActivePoseToScene(): undefined
-    ApplySceneToActivePose(): undefined
-    ApplyOriginalPoseToActivePose(): undefined
-    DrawDebugGeometry(depthTest: boolean): undefined
+    RebuildChainTrees(): LuaMultiReturn<[undefined]>
+    RecalculateSegmentLengths(): LuaMultiReturn<[undefined]>
+    CalculateJointRotations(): LuaMultiReturn<[undefined]>
+    Solve(): LuaMultiReturn<[undefined]>
+    ApplyOriginalPoseToScene(): LuaMultiReturn<[undefined]>
+    ApplySceneToOriginalPose(): LuaMultiReturn<[undefined]>
+    ApplyActivePoseToScene(): LuaMultiReturn<[undefined]>
+    ApplySceneToActivePose(): LuaMultiReturn<[undefined]>
+    ApplyOriginalPoseToActivePose(): LuaMultiReturn<[undefined]>
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
   }
   const IKSolver: {}
 }

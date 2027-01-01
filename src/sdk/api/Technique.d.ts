@@ -66,20 +66,20 @@ declare module 'maker/internal' {
     pixelShaderDefines: string
     vertexShaderDefineExcludes: string
     pixelShaderDefineExcludes: string
-    SetBlendMode(mode: BlendMode): undefined
-    SetCullMode(mode: CullMode): undefined
-    SetDepthTestMode(mode: CompareMode): undefined
-    SetLightingMode(mode: PassLightingMode): undefined
-    SetDepthWrite(enable: boolean): undefined
-    SetAlphaToCoverage(enable: boolean): undefined
-    SetIsDesktop(enable: boolean): undefined
-    SetVertexShader(name: string): undefined
-    SetPixelShader(name: string): undefined
-    SetVertexShaderDefines(defines: string): undefined
-    SetPixelShaderDefines(defines: string): undefined
-    SetVertexShaderDefineExcludes(excludes: string): undefined
-    SetPixelShaderDefineExcludes(excludes: string): undefined
-    ReleaseShaders(): undefined
+    SetBlendMode(mode: BlendMode): LuaMultiReturn<[undefined]>
+    SetCullMode(mode: CullMode): LuaMultiReturn<[undefined]>
+    SetDepthTestMode(mode: CompareMode): LuaMultiReturn<[undefined]>
+    SetLightingMode(mode: PassLightingMode): LuaMultiReturn<[undefined]>
+    SetDepthWrite(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAlphaToCoverage(enable: boolean): LuaMultiReturn<[undefined]>
+    SetIsDesktop(enable: boolean): LuaMultiReturn<[undefined]>
+    SetVertexShader(name: string): LuaMultiReturn<[undefined]>
+    SetPixelShader(name: string): LuaMultiReturn<[undefined]>
+    SetVertexShaderDefines(defines: string): LuaMultiReturn<[undefined]>
+    SetPixelShaderDefines(defines: string): LuaMultiReturn<[undefined]>
+    SetVertexShaderDefineExcludes(excludes: string): LuaMultiReturn<[undefined]>
+    SetPixelShaderDefineExcludes(excludes: string): LuaMultiReturn<[undefined]>
+    ReleaseShaders(): LuaMultiReturn<[undefined]>
     GetName(): string
     GetIndex(): number
     GetCullMode(): CullMode
@@ -119,10 +119,10 @@ declare module 'maker/internal' {
     supported: boolean
     desktop: boolean
     numPasses: number
-    SetIsDesktop(enable: boolean): undefined
+    SetIsDesktop(enable: boolean): LuaMultiReturn<[undefined]>
     CreatePass(passName: string): Pass
-    RemovePass(passName: string): undefined
-    ReleaseShaders(): undefined
+    RemovePass(passName: string): LuaMultiReturn<[undefined]>
+    ReleaseShaders(): LuaMultiReturn<[undefined]>
     Clone(cloneName?: string): Technique
     HasPass(type: string): boolean
     GetPass(type: string): Pass

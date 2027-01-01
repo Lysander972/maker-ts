@@ -3961,18 +3961,20 @@ declare module 'maker/internal' {
       eventData: WorldPartitionReadyEventData,
     ) => void,
   ): void
-  function UnsubscribeFromEvent(eventName: string): undefined
-  function UnsubscribeFromEvent(sender: Object, eventName: string): undefined
-  function UnsubscribeFromEvents(sender: Object): undefined
-  function UnsubscribeFromAllEvents(): undefined
-  function UnsubscribeFromAllEventsExcept(exceptionNames: ReadonlyArray<string>): undefined
+  function UnsubscribeFromEvent(eventName: string): LuaMultiReturn<[undefined]>
+  function UnsubscribeFromEvent(sender: Object, eventName: string): LuaMultiReturn<[undefined]>
+  function UnsubscribeFromEvents(sender: Object): LuaMultiReturn<[undefined]>
+  function UnsubscribeFromAllEvents(): LuaMultiReturn<[undefined]>
+  function UnsubscribeFromAllEventsExcept(
+    exceptionNames: ReadonlyArray<string>,
+  ): LuaMultiReturn<[undefined]>
   function HasSubscribedToEvent(eventName: string): boolean
   function HasSubscribedToEvent(sender: Object, eventName: string): boolean
-  function SendEvent(eventName: string, eventData?: VariantMap): undefined
-  function SetExecuteConsoleCommands(enable: boolean): undefined
+  function SendEvent(eventName: string, eventData?: VariantMap): LuaMultiReturn<[undefined]>
+  function SetExecuteConsoleCommands(enable: boolean): LuaMultiReturn<[undefined]>
   function GetExecuteConsoleCommands(): boolean
-  function SetGlobalVar(key: string, value: Variant): undefined
+  function SetGlobalVar(key: string, value: Variant): LuaMultiReturn<[undefined]>
   function GetGlobalVar(key: string): Variant
   function GetGlobalVars(): VariantMap
-  function RegisterEventName(eventName: string): undefined
+  function RegisterEventName(eventName: string): LuaMultiReturn<[undefined]>
 }

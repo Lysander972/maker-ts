@@ -29,9 +29,9 @@ declare module 'maker/internal' {
     Resource,
     'AddMetadata' | 'RemoveMetadata' | 'RemoveAllMetadata' | 'GetMetadata' | 'HasMetadata'
   > {
-    AddMetadata(name: string, value: VariantInput): undefined
-    RemoveMetadata(name: string): undefined
-    RemoveAllMetadata(): undefined
+    AddMetadata(name: string, value: VariantInput): LuaMultiReturn<[undefined]>
+    RemoveMetadata(name: string): LuaMultiReturn<[undefined]>
+    RemoveAllMetadata(): LuaMultiReturn<[undefined]>
     GetMetadata(name: string): Variant
     HasMetadata(): boolean
   }

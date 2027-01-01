@@ -102,10 +102,8 @@ function arrayMismatch(value: unknown, range: SdkRange, element: SdkRange, path:
 
 function inspect(value: unknown, range: SdkRange, path: string): string {
   if (range.kind === 'any') return ''
-  if (range.alternatives)
-    return range.alternatives.some((item) => inspect(value, item, path) === '')
-      ? ''
-      : mismatch(value, range, path)
+  if (range.alternatives?.some((item) => inspect(value, item, path) === '')) return ''
+  if (range.alternatives) return mismatch(value, range, path)
   if (range.element) return arrayMismatch(value, range, range.element, path)
   const type = actualType(value)
   if (type === 'table' && (range.dictionary || range.fields))

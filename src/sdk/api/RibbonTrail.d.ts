@@ -67,22 +67,22 @@ declare module 'maker/internal' {
     emitting: boolean
     updateInvisible: boolean
     animationLodBias: number
-    SetMaterial(material: Material): undefined
-    SetVertexDistance(length: number): undefined
-    SetWidth(width: number): undefined
-    SetStartColor(c: Color): undefined
-    SetEndColor(c: Color): undefined
-    SetStartScale(startScale: number): undefined
-    SetEndScale(endScale: number): undefined
-    SetTrailType(type: TrailType): undefined
-    SetBaseVelocity(baseVelocity: Vector3): undefined
-    SetSorted(enable: boolean): undefined
-    SetLifetime(time: number): undefined
-    SetEmitting(emitting: boolean): undefined
-    SetUpdateInvisible(updateInvisible: boolean): undefined
-    SetTailColumn(tailColumn: number): undefined
-    SetAnimationLodBias(bias: number): undefined
-    Commit(): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetVertexDistance(length: number): LuaMultiReturn<[undefined]>
+    SetWidth(width: number): LuaMultiReturn<[undefined]>
+    SetStartColor(c: Color): LuaMultiReturn<[undefined]>
+    SetEndColor(c: Color): LuaMultiReturn<[undefined]>
+    SetStartScale(startScale: number): LuaMultiReturn<[undefined]>
+    SetEndScale(endScale: number): LuaMultiReturn<[undefined]>
+    SetTrailType(type: TrailType): LuaMultiReturn<[undefined]>
+    SetBaseVelocity(baseVelocity: Vector3): LuaMultiReturn<[undefined]>
+    SetSorted(enable: boolean): LuaMultiReturn<[undefined]>
+    SetLifetime(time: number): LuaMultiReturn<[undefined]>
+    SetEmitting(emitting: boolean): LuaMultiReturn<[undefined]>
+    SetUpdateInvisible(updateInvisible: boolean): LuaMultiReturn<[undefined]>
+    SetTailColumn(tailColumn: number): LuaMultiReturn<[undefined]>
+    SetAnimationLodBias(bias: number): LuaMultiReturn<[undefined]>
+    Commit(): LuaMultiReturn<[undefined]>
     GetMaterial(): Material
     GetVertexDistance(): number
     GetWidth(): number

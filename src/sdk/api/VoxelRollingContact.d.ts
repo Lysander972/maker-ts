@@ -74,7 +74,7 @@ declare module 'maker/internal' {
       peakFriction: number,
       slideSlipRatio: number,
       slideFriction: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetLongitudinalPeakSlipRatio(): number
     GetLongitudinalPeakFriction(): number
     GetLongitudinalSlideSlipRatio(): number
@@ -84,21 +84,21 @@ declare module 'maker/internal' {
       peakFriction: number,
       slideSlipAngleDegrees: number,
       slideFriction: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetLateralPeakSlipAngle(): number
     GetLateralPeakFriction(): number
     GetLateralSlideSlipAngle(): number
     GetLateralSlideFriction(): number
-    SetSidewallFriction(friction: number): undefined
-    ResetSidewallFriction(): undefined
+    SetSidewallFriction(friction: number): LuaMultiReturn<[undefined]>
+    ResetSidewallFriction(): LuaMultiReturn<[undefined]>
     GetSidewallFriction(): number
-    SetNonSupportFriction(friction: number): undefined
-    ResetNonSupportFriction(): undefined
+    SetNonSupportFriction(friction: number): LuaMultiReturn<[undefined]>
+    ResetNonSupportFriction(): LuaMultiReturn<[undefined]>
     GetNonSupportFriction(): number
-    SetSupportRange(noGripDot: number, fullGripDot: number): undefined
+    SetSupportRange(noGripDot: number, fullGripDot: number): LuaMultiReturn<[undefined]>
     GetNoGripDot(): number
     GetFullGripDot(): number
-    SetRollingResistance(coefficient: number): undefined
+    SetRollingResistance(coefficient: number): LuaMultiReturn<[undefined]>
     GetRollingResistance(): number
     HasSupport(): boolean
     GetSupportContactCount(): number

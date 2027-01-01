@@ -40,13 +40,13 @@ declare module 'maker/internal' {
     mass: number
     inertia: number
     massCenter: Vector2
-    SetTrigger(trigger: boolean): undefined
-    SetCategoryBits(categoryBits: number): undefined
-    SetMaskBits(maskBits: number): undefined
-    SetGroupIndex(groupIndex: number): undefined
-    SetDensity(density: number): undefined
-    SetFriction(friction: number): undefined
-    SetRestitution(restitution: number): undefined
+    SetTrigger(trigger: boolean): LuaMultiReturn<[undefined]>
+    SetCategoryBits(categoryBits: number): LuaMultiReturn<[undefined]>
+    SetMaskBits(maskBits: number): LuaMultiReturn<[undefined]>
+    SetGroupIndex(groupIndex: number): LuaMultiReturn<[undefined]>
+    SetDensity(density: number): LuaMultiReturn<[undefined]>
+    SetFriction(friction: number): LuaMultiReturn<[undefined]>
+    SetRestitution(restitution: number): LuaMultiReturn<[undefined]>
     IsTrigger(): boolean
     GetCategoryBits(): number
     GetMaskBits(): number

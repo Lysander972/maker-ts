@@ -6,9 +6,9 @@ declare module 'maker/internal' {
     position: number
     size: number
     eof: boolean
-    SetData(source: Deserializer, size: number): undefined
-    Clear(): undefined
-    Resize(size: number): undefined
+    SetData(source: Deserializer, size: number): LuaMultiReturn<[undefined]>
+    Clear(): LuaMultiReturn<[undefined]>
+    Resize(size: number): LuaMultiReturn<[undefined]>
     GetData(): unknown
     GetModifiableData(): unknown
     Read(size: number): VectorBuffer

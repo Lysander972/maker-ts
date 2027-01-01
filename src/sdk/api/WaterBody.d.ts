@@ -28,7 +28,7 @@ declare module 'maker/internal' {
   }
   const WaterSurface: {}
   interface PlaneWaterSurface extends Omit<WaterSurface, 'SetHeight' | 'GetHeight'> {
-    SetHeight(height: number): undefined
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
     GetHeight(): number
   }
   const PlaneWaterSurface: {}
@@ -68,22 +68,22 @@ declare module 'maker/internal' {
     | 'GetWaveAttenuationDepth'
     | 'GetMaxWaveHeight'
   > {
-    SetHeight(height: number): undefined
-    SetWaveCount(count: number): undefined
-    SetSeed(seed: number): undefined
-    SetRandomness(randomness: number): undefined
-    SetMinWavelength(wavelength: number): undefined
-    SetMaxWavelength(wavelength: number): undefined
-    SetWavelengthFalloff(falloff: number): undefined
-    SetMinAmplitude(amplitude: number): undefined
-    SetMaxAmplitude(amplitude: number): undefined
-    SetAmplitudeFalloff(falloff: number): undefined
-    SetWindAngle(degrees: number): undefined
-    SetDirectionAngularSpread(degrees: number): undefined
-    SetSmallWaveSteepness(steepness: number): undefined
-    SetLargeWaveSteepness(steepness: number): undefined
-    SetSteepnessFalloff(falloff: number): undefined
-    SetWaveAttenuationDepth(depth: number): undefined
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
+    SetWaveCount(count: number): LuaMultiReturn<[undefined]>
+    SetSeed(seed: number): LuaMultiReturn<[undefined]>
+    SetRandomness(randomness: number): LuaMultiReturn<[undefined]>
+    SetMinWavelength(wavelength: number): LuaMultiReturn<[undefined]>
+    SetMaxWavelength(wavelength: number): LuaMultiReturn<[undefined]>
+    SetWavelengthFalloff(falloff: number): LuaMultiReturn<[undefined]>
+    SetMinAmplitude(amplitude: number): LuaMultiReturn<[undefined]>
+    SetMaxAmplitude(amplitude: number): LuaMultiReturn<[undefined]>
+    SetAmplitudeFalloff(falloff: number): LuaMultiReturn<[undefined]>
+    SetWindAngle(degrees: number): LuaMultiReturn<[undefined]>
+    SetDirectionAngularSpread(degrees: number): LuaMultiReturn<[undefined]>
+    SetSmallWaveSteepness(steepness: number): LuaMultiReturn<[undefined]>
+    SetLargeWaveSteepness(steepness: number): LuaMultiReturn<[undefined]>
+    SetSteepnessFalloff(falloff: number): LuaMultiReturn<[undefined]>
+    SetWaveAttenuationDepth(depth: number): LuaMultiReturn<[undefined]>
     GetHeight(): number
     GetWaveCount(): number
     GetSeed(): number
@@ -131,17 +131,17 @@ declare module 'maker/internal' {
     | 'GetDisplacementBound'
     | 'GetDisplacement'
   > {
-    SetHeight(height: number): undefined
-    SetPatchLength(length: number): undefined
-    SetWindSpeed(speed: number): undefined
-    SetWindAngle(degrees: number): undefined
-    SetFetch(kilometers: number): undefined
-    SetSwell(ratio: number): undefined
-    SetEnergyScale(scale: number): undefined
-    SetChoppiness(choppiness: number): undefined
-    SetSeed(seed: number): undefined
-    SetRepeatPeriod(seconds: number): undefined
-    SetWaveAttenuationDepth(depth: number): undefined
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
+    SetPatchLength(length: number): LuaMultiReturn<[undefined]>
+    SetWindSpeed(speed: number): LuaMultiReturn<[undefined]>
+    SetWindAngle(degrees: number): LuaMultiReturn<[undefined]>
+    SetFetch(kilometers: number): LuaMultiReturn<[undefined]>
+    SetSwell(ratio: number): LuaMultiReturn<[undefined]>
+    SetEnergyScale(scale: number): LuaMultiReturn<[undefined]>
+    SetChoppiness(choppiness: number): LuaMultiReturn<[undefined]>
+    SetSeed(seed: number): LuaMultiReturn<[undefined]>
+    SetRepeatPeriod(seconds: number): LuaMultiReturn<[undefined]>
+    SetWaveAttenuationDepth(depth: number): LuaMultiReturn<[undefined]>
     GetHeight(): number
     GetPatchLength(): number
     GetWindSpeed(): number
@@ -194,42 +194,42 @@ declare module 'maker/internal' {
     | 'HasGround'
     | 'GetGroundHeight'
   > {
-    SetBounds(minimum: Vector3, maximum: Vector3): undefined
+    SetBounds(minimum: Vector3, maximum: Vector3): LuaMultiReturn<[undefined]>
     GetBounds(): BoundingBox
-    SetMaterialSlot(slot: number): undefined
+    SetMaterialSlot(slot: number): LuaMultiReturn<[undefined]>
     GetMaterialSlot(): number
-    SetPriority(priority: number): undefined
+    SetPriority(priority: number): LuaMultiReturn<[undefined]>
     GetPriority(): number
-    SetDensity(density: number): undefined
+    SetDensity(density: number): LuaMultiReturn<[undefined]>
     GetDensity(): number
-    SetUnderwaterMaterial(material: Material): undefined
+    SetUnderwaterMaterial(material: Material): LuaMultiReturn<[undefined]>
     GetUnderwaterMaterial(): Material
-    SetMediumEnabled(enable: boolean): undefined
+    SetMediumEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsMediumEnabled(): boolean
-    SetMediumAbsorption(absorption: Vector3): undefined
+    SetMediumAbsorption(absorption: Vector3): LuaMultiReturn<[undefined]>
     GetMediumAbsorption(): Vector3
-    SetMediumScattering(scattering: Vector3): undefined
+    SetMediumScattering(scattering: Vector3): LuaMultiReturn<[undefined]>
     GetMediumScattering(): Vector3
-    SetMediumPhaseG(g: number): undefined
+    SetMediumPhaseG(g: number): LuaMultiReturn<[undefined]>
     GetMediumPhaseG(): number
-    SetCausticsMaterial(material: Material): undefined
+    SetCausticsMaterial(material: Material): LuaMultiReturn<[undefined]>
     GetCausticsMaterial(): Material
-    SetCausticsExtent(extent: number): undefined
+    SetCausticsExtent(extent: number): LuaMultiReturn<[undefined]>
     GetCausticsExtent(): number
     Contains(worldPosition: Vector3): boolean
     SampleSurface(worldPosition: Vector3, time: number): WaterSurfaceSample
-    SetGroundViewMask(mask: number): undefined
+    SetGroundViewMask(mask: number): LuaMultiReturn<[undefined]>
     GetGroundViewMask(): number
-    SetGroundResolution(resolution: number): undefined
+    SetGroundResolution(resolution: number): LuaMultiReturn<[undefined]>
     GetGroundResolution(): number
-    CaptureGround(): undefined
+    CaptureGround(): LuaMultiReturn<[undefined]>
     SetGroundHeights(
       worldXZ: Rect,
       width: number,
       height: number,
       heights: ReadonlyArray<number>,
-    ): undefined
-    ClearGround(): undefined
+    ): LuaMultiReturn<[undefined]>
+    ClearGround(): LuaMultiReturn<[undefined]>
     HasGround(): boolean
     GetGroundHeight(worldPosition: Vector3, height: number): boolean
   }

@@ -20,7 +20,7 @@ declare module 'maker/internal' {
   > {
     SetSize(elementType: string, count: number): boolean
     SetSize(elementType: string, count: number, data: VectorBuffer): boolean
-    Release(): undefined
+    Release(): LuaMultiReturn<[undefined]>
     GetElementType(): string
     GetCount(): number
     GetStride(): number

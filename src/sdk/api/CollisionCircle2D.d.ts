@@ -6,9 +6,9 @@ declare module 'maker/internal' {
   > {
     radius: number
     center: Vector2
-    SetRadius(radius: number): undefined
-    SetCenter(center: Vector2): undefined
-    SetCenter(x: number, y: number): undefined
+    SetRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetCenter(center: Vector2): LuaMultiReturn<[undefined]>
+    SetCenter(x: number, y: number): LuaMultiReturn<[undefined]>
     GetRadius(): number
     GetCenter(): Vector2
   }

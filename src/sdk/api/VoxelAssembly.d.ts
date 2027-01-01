@@ -77,36 +77,40 @@ declare module 'maker/internal' {
     ContainsVolume(volume: VoxelVolume): boolean
     GetVolumeCount(): number
     GetVolume(index: number): VoxelVolume
-    SetRootVolume(volume: VoxelVolume): undefined
+    SetRootVolume(volume: VoxelVolume): LuaMultiReturn<[undefined]>
     GetRootVolume(): VoxelVolume
-    Dissolve(): undefined
-    ApplyForce(force: Vector3): undefined
-    ApplyForce(force: Vector3, worldPosition: Vector3): undefined
-    ApplyImpulse(impulse: Vector3): undefined
-    ApplyImpulse(impulse: Vector3, worldPosition: Vector3): undefined
-    ApplyTorque(torque: Vector3): undefined
-    ApplyTorqueImpulse(impulse: Vector3): undefined
-    ResetForces(): undefined
+    Dissolve(): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector3): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector3, worldPosition: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3, worldPosition: Vector3): LuaMultiReturn<[undefined]>
+    ApplyTorque(torque: Vector3): LuaMultiReturn<[undefined]>
+    ApplyTorqueImpulse(impulse: Vector3): LuaMultiReturn<[undefined]>
+    ResetForces(): LuaMultiReturn<[undefined]>
     GetVelocityAtPoint(worldPosition: Vector3): Vector3
     GetMass(): number
     GetLinearVelocity(): Vector3
-    SetLinearVelocity(velocity: Vector3): undefined
+    SetLinearVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
     GetAngularVelocity(): Vector3
-    SetAngularVelocity(velocity: Vector3): undefined
-    SetLinearDamping(damping: number): undefined
+    SetAngularVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
+    SetLinearDamping(damping: number): LuaMultiReturn<[undefined]>
     GetLinearDamping(): number
-    SetAngularDamping(damping: number): undefined
+    SetAngularDamping(damping: number): LuaMultiReturn<[undefined]>
     GetAngularDamping(): number
-    SetGravityFactor(factor: number): undefined
+    SetGravityFactor(factor: number): LuaMultiReturn<[undefined]>
     GetGravityFactor(): number
-    SetUseGravity(enable: boolean): undefined
+    SetUseGravity(enable: boolean): LuaMultiReturn<[undefined]>
     GetUseGravity(): boolean
-    SetCcdEnabled(enable: boolean): undefined
+    SetCcdEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsCcdEnabled(): boolean
-    Activate(): undefined
+    Activate(): LuaMultiReturn<[undefined]>
     IsActive(): boolean
-    SetMemberBreakThreshold(volume: VoxelVolume, breakForce: number, breakTorque: number): undefined
-    ClearMemberBreakThreshold(volume: VoxelVolume): undefined
+    SetMemberBreakThreshold(
+      volume: VoxelVolume,
+      breakForce: number,
+      breakTorque: number,
+    ): LuaMultiReturn<[undefined]>
+    ClearMemberBreakThreshold(volume: VoxelVolume): LuaMultiReturn<[undefined]>
     IsMemberBreakable(volume: VoxelVolume): boolean
     GetMemberStress(volume: VoxelVolume): VoxelMemberStress
   }

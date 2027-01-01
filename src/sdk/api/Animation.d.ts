@@ -13,11 +13,11 @@ declare module 'maker/internal' {
     channelMask: number
     keyFrames: ReadonlyArray<AnimationKeyFrame>
     numKeyFrames: number
-    SetKeyFrame(index: number, keyFrame: AnimationKeyFrame): undefined
-    AddKeyFrame(keyFrame: AnimationKeyFrame): undefined
-    InsertKeyFrame(index: number, keyFrame: AnimationKeyFrame): undefined
-    RemoveKeyFrame(index: number): undefined
-    RemoveAllKeyFrames(): undefined
+    SetKeyFrame(index: number, keyFrame: AnimationKeyFrame): LuaMultiReturn<[undefined]>
+    AddKeyFrame(keyFrame: AnimationKeyFrame): LuaMultiReturn<[undefined]>
+    InsertKeyFrame(index: number, keyFrame: AnimationKeyFrame): LuaMultiReturn<[undefined]>
+    RemoveKeyFrame(index: number): LuaMultiReturn<[undefined]>
+    RemoveAllKeyFrames(): LuaMultiReturn<[undefined]>
     GetKeyFrame(index: number): AnimationKeyFrame
     GetNumKeyFrames(): number
   }
@@ -61,16 +61,20 @@ declare module 'maker/internal' {
     length: number
     numTracks: number
     numTriggers: number
-    SetAnimationName(name: string): undefined
-    SetLength(length: number): undefined
+    SetAnimationName(name: string): LuaMultiReturn<[undefined]>
+    SetLength(length: number): LuaMultiReturn<[undefined]>
     CreateTrack(name: string): AnimationTrack
     RemoveTrack(name: string): boolean
-    RemoveAllTracks(): undefined
-    SetTrigger(index: number, trigger: AnimationTriggerPoint): undefined
-    AddTrigger(trigger: AnimationTriggerPoint): undefined
-    AddTrigger(time: number, timeIsNormalized: boolean, data: VariantInput): undefined
-    RemoveTrigger(index: number): undefined
-    RemoveAllTriggers(): undefined
+    RemoveAllTracks(): LuaMultiReturn<[undefined]>
+    SetTrigger(index: number, trigger: AnimationTriggerPoint): LuaMultiReturn<[undefined]>
+    AddTrigger(trigger: AnimationTriggerPoint): LuaMultiReturn<[undefined]>
+    AddTrigger(
+      time: number,
+      timeIsNormalized: boolean,
+      data: VariantInput,
+    ): LuaMultiReturn<[undefined]>
+    RemoveTrigger(index: number): LuaMultiReturn<[undefined]>
+    RemoveAllTriggers(): LuaMultiReturn<[undefined]>
     Clone(cloneName?: string): Animation
     GetAnimationName(): string
     GetLength(): number

@@ -144,11 +144,10 @@ export class SerializableInstance {
     this.native.temporary = value
   }
   public SetTemporary(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTemporary(enable),
-      'Serializable:SetTemporary .emmylua/Serializable.d.lua:10 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporary(enable)
+    checkSdkReturn(result, 'Serializable:SetTemporary .emmylua/Serializable.d.lua:10 #1', {
+      kind: 'nil',
+    })
   }
   public IsTemporary(): boolean {
     return checkSdkReturn(
@@ -158,8 +157,9 @@ export class SerializableInstance {
     )
   }
   public SetInterceptNetworkUpdate(attributeName: string, enable: boolean): void {
+    const [result] = this.native.SetInterceptNetworkUpdate(attributeName, enable)
     checkSdkReturn(
-      this.native.SetInterceptNetworkUpdate(attributeName, enable),
+      result,
       'Serializable:SetInterceptNetworkUpdate .emmylua/Serializable.d.lua:18 #1',
       { kind: 'nil' },
     )
@@ -172,11 +172,10 @@ export class SerializableInstance {
     )
   }
   public ApplyAttributes(): void {
-    checkSdkReturn(
-      this.native.ApplyAttributes(),
-      'Serializable:ApplyAttributes .emmylua/Serializable.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyAttributes()
+    checkSdkReturn(result, 'Serializable:ApplyAttributes .emmylua/Serializable.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public GetAttribute(index: number): Variant {
     return VariantInstance.wrap(
@@ -280,12 +279,12 @@ export interface EventData {
     readonly Data: Variant
   }
   AnimationUpdate: { readonly Scene: Scene; readonly TimeStep: number }
-  AppDidEnterBackground: void
-  AppDidEnterForebackground: void
-  AppLowMemory: void
-  AppTerminating: void
-  AppWillEnterBackground: void
-  AppWillEnterForeground: void
+  AppDidEnterBackground: never
+  AppDidEnterForebackground: never
+  AppLowMemory: never
+  AppTerminating: never
+  AppWillEnterBackground: never
+  AppWillEnterForeground: never
   AsyncExecFinished: { readonly RequestID: number; readonly ExitCode: number }
   AsyncLoadFinished: { readonly Scene: Scene }
   AsyncLoadProgress: {
@@ -306,10 +305,10 @@ export interface EventData {
   }
   AttributeAnimationUpdate: { readonly Scene: Scene; readonly TimeStep: number }
   BeforeBeginFrame: { readonly FrameNumber: number; readonly TimeStep: number }
-  BeforeRestartGame: void
-  BeginAllViewRender: void
+  BeforeRestartGame: never
+  BeginAllViewRender: never
   BeginFrame: { readonly FrameNumber: number; readonly TimeStep: number }
-  BeginRendering: void
+  BeginRendering: never
   BeginReplayFrame: { readonly FrameNumber: number; readonly TimeStep: number }
   BeginViewRender: {
     readonly View: View
@@ -326,7 +325,7 @@ export interface EventData {
     readonly Camera: Camera
   }
   BoneHierarchyCreated: { readonly Node: Node }
-  ChangeLanguage: void
+  ChangeLanguage: never
   Click: {
     readonly Element: UIElement
     readonly X: number
@@ -366,7 +365,7 @@ export interface EventData {
     readonly Sequence: number
     readonly Error: string
   }
-  ConnectFailed: void
+  ConnectFailed: never
   ConsoleCommand: { readonly Command: string; readonly Id: string }
   CrowdAgentFailure: {
     readonly Node: Node
@@ -430,7 +429,7 @@ export interface EventData {
     readonly CrowdAgentState: number
     readonly CrowdTargetState: number
   }
-  CustomValue: void
+  CustomValue: never
   DbCursor: {
     readonly DbConnection: DbConnection
     readonly SQL: string
@@ -441,8 +440,8 @@ export interface EventData {
     readonly Abort: boolean
   }
   Defocused: { readonly Element: UIElement }
-  DeviceLost: void
-  DeviceReset: void
+  DeviceLost: never
+  DeviceReset: never
   DiskQuotaExceeded: { readonly Path: string }
   DoubleClick: {
     readonly Element: UIElement
@@ -500,7 +499,7 @@ export interface EventData {
   }
   DrawableBatchesChanged: { readonly Drawable: Drawable }
   DropFile: { readonly FileName: string }
-  DumpTest: void
+  DumpTest: never
   ElementAdded: {
     readonly Root: UIElement
     readonly Parent: UIElement
@@ -511,9 +510,9 @@ export interface EventData {
     readonly Parent: UIElement
     readonly Element: UIElement
   }
-  EndAllViewsRender: void
-  EndFrame: void
-  EndRendering: void
+  EndAllViewsRender: never
+  EndFrame: never
+  EndRendering: never
   EndViewRender: {
     readonly View: View
     readonly Texture: Texture
@@ -528,14 +527,14 @@ export interface EventData {
     readonly Scene: Scene
     readonly Camera: Camera
   }
-  ExitRequested: void
+  ExitRequested: never
   FileChanged: { readonly FileName: string; readonly ResourceName: string }
   FileSelected: { readonly FileName: string; readonly Filter: string; readonly OK: boolean }
-  FinishResources: void
+  FinishResources: never
   FocusChanged: { readonly Element: UIElement; readonly ClickedElement: UIElement }
   Focused: { readonly Element: UIElement; readonly ByKey: boolean }
   FrameIdle: { readonly Budget: number }
-  GPUHandleChanged: void
+  GPUHandleChanged: never
   GameSessionStarted: { readonly IsReconnect: boolean; readonly SessionId: string }
   GestureInput: {
     readonly GestureID: number
@@ -554,10 +553,10 @@ export interface EventData {
   }
   HoverEnd: { readonly Element: UIElement }
   IKEffectorTargetChanged: { readonly EffectorNode: Node; readonly TargetNode: Node }
-  InputBegin: void
-  InputEnd: void
+  InputBegin: never
+  InputEnd: never
   InputFocus: { readonly Focus: boolean; readonly Minimized: boolean }
-  InputReset: void
+  InputReset: never
   InterceptNetworkUpdate: {
     readonly Serializable: Serializable
     readonly TimeStamp: number
@@ -614,7 +613,7 @@ export interface EventData {
   LoadFailed: { readonly ResourceName: string }
   LogMessage: { readonly Message: string; readonly Level: number; readonly CustomLog: string }
   MenuSelected: { readonly Element: UIElement }
-  MergeLight: void
+  MergeLight: never
   MessageACK: { readonly OK: boolean }
   ModalChanged: { readonly Element: UIElement; readonly Modal: boolean }
   MouseButtonDown: {
@@ -650,7 +649,7 @@ export interface EventData {
     readonly DDist: number
   }
   NameChanged: { readonly Element: UIElement }
-  NanoVGRender: void
+  NanoVGRender: never
   NavigationAllTilesRemoved: { readonly Node: Node; readonly Mesh: NavigationMesh }
   NavigationAreaRebuilt: {
     readonly Node: Node
@@ -683,13 +682,13 @@ export interface EventData {
     readonly Mesh: NavigationMesh
     readonly Tile: IntVector2
   }
-  NetworkBanned: void
+  NetworkBanned: never
   NetworkHostDiscovered: {
     readonly Address: string
     readonly Port: number
     readonly Beacon: Option<VariantMap>
   }
-  NetworkInvalidPassword: void
+  NetworkInvalidPassword: never
   NetworkMessage: {
     readonly Connection: Connection
     readonly MessageID: number
@@ -699,11 +698,11 @@ export interface EventData {
   NetworkNatMasterConnectionSucceeded: { readonly Address: string; readonly Port: number }
   NetworkNatPunchtroughFailed: { readonly Address: string; readonly Port: number }
   NetworkNatPunchtroughSucceeded: { readonly Address: string; readonly Port: number }
-  NetworkReconnected: void
-  NetworkReconnecting: void
+  NetworkReconnected: never
+  NetworkReconnecting: never
   NetworkSceneLoadFailed: { readonly Connection: Connection }
-  NetworkUpdate: void
-  NetworkUpdateSent: void
+  NetworkUpdate: never
+  NetworkUpdateSent: never
   NodeAdded: { readonly Scene: Scene; readonly Parent: Node; readonly Node: Node }
   NodeBeginContact2D: {
     readonly Body: RigidBody2D
@@ -844,27 +843,27 @@ export interface EventData {
   PlayerSessionLeft: { readonly UserId: number; readonly Reason: string }
   PlayerSessionReconnected: { readonly Connection: Connection; readonly UserId: number }
   Positioned: { readonly Element: UIElement; readonly X: number; readonly Y: number }
-  PostPreRenderUI: void
-  PostRenderUI: void
+  PostPreRenderUI: never
+  PostRenderUI: never
   PostRenderUpdate: { readonly TimeStep: number }
   PostUpdate: { readonly TimeStep: number }
-  PreEndFrame: void
-  PreRenderUI: void
-  PreRenderUpdate: void
+  PreEndFrame: never
+  PreRenderUI: never
+  PreRenderUpdate: never
   Pressed: { readonly Element: UIElement }
   ProgressBarChanged: { readonly Element: UIElement; readonly Value: number }
   Released: { readonly Element: UIElement }
-  ReloadFailed: void
-  ReloadFinished: void
-  ReloadStarted: void
+  ReloadFailed: never
+  ReloadFinished: never
+  ReloadStarted: never
   RemoteEventData: { readonly Connection: Connection }
   RenderPathEvent: {
     readonly Name: string
     readonly Scene: Scene
     readonly RenderTarget: Texture2D
   }
-  RenderQualityApply: void
-  RenderSurfaceUpdate: void
+  RenderQualityApply: never
+  RenderSurfaceUpdate: never
   RenderUpdate: { readonly TimeStep: number }
   Resized: {
     readonly Element: UIElement
@@ -898,15 +897,15 @@ export interface EventData {
   }
   ScrollBarChanged: { readonly Element: UIElement; readonly Value: number }
   SelectionChanged: { readonly Element: UIElement }
-  ServerConnected: void
-  ServerDisconnected: void
+  ServerConnected: never
+  ServerDisconnected: never
   ShaderCompile: { readonly Name: string; readonly ShortName: string; readonly Status: number }
   ShaderUncompress: { readonly Name: string }
   SliderChanged: { readonly Element: UIElement; readonly Value: number }
   SliderPaged: { readonly Element: UIElement; readonly Offset: number; readonly Pressed: boolean }
   SoundFinished: { readonly Node: Node; readonly SoundSource: SoundSource; readonly Sound: Sound }
-  TargetPositionChanged: void
-  TargetRotationChanged: void
+  TargetPositionChanged: never
+  TargetRotationChanged: never
   TemporaryChanged: { readonly Serializable: Serializable }
   TerrainCreated: { readonly Node: Node }
   TextChanged: { readonly Element: UIElement; readonly Text: string }
@@ -918,7 +917,7 @@ export interface EventData {
   TextEntry: { readonly Element: UIElement; readonly Text: string }
   TextFinished: { readonly Element: UIElement; readonly Text: string; readonly Value: number }
   TextInput: { readonly Text: string }
-  TextureFroamtWarn: void
+  TextureFroamtWarn: never
   Toggled: { readonly Element: UIElement; readonly State: boolean }
   Touch: { readonly Element: UIElement; readonly X: number; readonly Y: number }
   TouchBegin: {
@@ -1040,7 +1039,7 @@ export interface EventData {
   Update: { readonly TimeStep: number }
   UpdateSmoothing: { readonly Constant: number; readonly SquaredSnapThreshold: number }
   UserStat: { readonly Type: string; readonly Arg: string }
-  ViewBakeShadowMap: void
+  ViewBakeShadowMap: never
   ViewBuffersReady: {
     readonly View: View
     readonly Texture: Texture
@@ -1093,11 +1092,15 @@ export interface EventData {
     readonly Anchored: boolean
   }
   VoxelSyncFailed: { readonly Reason: string }
-  WindowClosed: void
+  WindowClosed: never
   WindowPos: { readonly X: number; readonly Y: number }
   WorldPartitionReady: { readonly Component: WorldPartitionComponent }
 }
-type EventCallback<K extends keyof EventData> = (this: void, event: K, data: EventData[K]) => void
+type EventCallback<K extends keyof EventData> = (
+  this: void,
+  event: K,
+  ...payload: EventData[K] extends never ? [] : [data: EventData[K]]
+) => void
 type EventReceiver<K extends keyof EventData> =
   | { readonly kind: 'snapshot'; readonly receive: EventCallback<K> }
   | (K extends keyof EventFields
@@ -12504,24 +12507,16 @@ const subscriptions: {
  */
 
 export function SubscribeToEvent<K extends keyof EventData>(
-  eventName: K,
-  callback: EventCallback<K>,
-  sender?: Node,
+  ...args: [eventName: K, callback: EventCallback<K>, sender?: Node]
 ): void
 export function SubscribeToEvent<K extends keyof EventData>(
-  eventName: K,
-  callback: EventCallback<K>,
-  sender: Scene,
+  ...args: [eventName: K, callback: EventCallback<K>, sender: Scene]
 ): void
 export function SubscribeToEvent<K extends keyof EventData>(
-  eventName: K,
-  callback: EventCallback<K>,
-  sender: Component,
+  ...args: [eventName: K, callback: EventCallback<K>, sender: Component]
 ): void
 export function SubscribeToEvent<K extends keyof EventData>(
-  eventName: K,
-  callback: EventCallback<K>,
-  sender: UIElement,
+  ...args: [eventName: K, callback: EventCallback<K>, sender: UIElement]
 ): void
 export function SubscribeToEvent<K extends keyof EventData>(
   eventName: K,
@@ -12531,33 +12526,27 @@ export function SubscribeToEvent<K extends keyof EventData>(
   subscriptions[eventName]({ kind: 'snapshot', receive: callback }, sender?.native)
 }
 
-export function UnsubscribeFromEvent(eventName: string, sender?: Node): void
-export function UnsubscribeFromEvent(eventName: string, sender: Scene): void
-export function UnsubscribeFromEvent(eventName: string, sender: Component): void
-export function UnsubscribeFromEvent(eventName: string, sender: UIElement): void
+export function UnsubscribeFromEvent(...args: [eventName: string, sender?: Node]): void
+export function UnsubscribeFromEvent(...args: [eventName: string, sender: Scene]): void
+export function UnsubscribeFromEvent(...args: [eventName: string, sender: Component]): void
+export function UnsubscribeFromEvent(...args: [eventName: string, sender: UIElement]): void
 export function UnsubscribeFromEvent(
   eventName: string,
   sender?: { readonly native: Raw.Object },
 ): void {
   if (sender === undefined) {
-    checkSdkReturn(
-      Raw.UnsubscribeFromEvent(eventName),
-      'UnsubscribeFromEvent .emmylua/LuaScript.d.lua:548 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.UnsubscribeFromEvent(eventName)
+    checkSdkReturn(result, 'UnsubscribeFromEvent .emmylua/LuaScript.d.lua:548 #1', { kind: 'nil' })
   } else {
-    checkSdkReturn(
-      Raw.UnsubscribeFromEvent(sender.native, eventName),
-      'UnsubscribeFromEvent .emmylua/LuaScript.d.lua:553 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.UnsubscribeFromEvent(sender.native, eventName)
+    checkSdkReturn(result, 'UnsubscribeFromEvent .emmylua/LuaScript.d.lua:553 #1', { kind: 'nil' })
   }
 }
 
-export function HasSubscribedToEvent(eventName: string, sender?: Node): boolean
-export function HasSubscribedToEvent(eventName: string, sender: Scene): boolean
-export function HasSubscribedToEvent(eventName: string, sender: Component): boolean
-export function HasSubscribedToEvent(eventName: string, sender: UIElement): boolean
+export function HasSubscribedToEvent(...args: [eventName: string, sender?: Node]): boolean
+export function HasSubscribedToEvent(...args: [eventName: string, sender: Scene]): boolean
+export function HasSubscribedToEvent(...args: [eventName: string, sender: Component]): boolean
+export function HasSubscribedToEvent(...args: [eventName: string, sender: UIElement]): boolean
 export function HasSubscribedToEvent(
   eventName: string,
   sender?: { readonly native: Raw.Object },
@@ -12575,24 +12564,18 @@ export function HasSubscribedToEvent(
   )
 }
 
-export function UnsubscribeFromEvents(sender: Node): void
-export function UnsubscribeFromEvents(sender: Scene): void
-export function UnsubscribeFromEvents(sender: Component): void
-export function UnsubscribeFromEvents(sender: UIElement): void
+export function UnsubscribeFromEvents(...args: [sender: Node]): void
+export function UnsubscribeFromEvents(...args: [sender: Scene]): void
+export function UnsubscribeFromEvents(...args: [sender: Component]): void
+export function UnsubscribeFromEvents(...args: [sender: UIElement]): void
 export function UnsubscribeFromEvents(sender: { readonly native: Raw.Object }): void {
-  checkSdkReturn(
-    Raw.UnsubscribeFromEvents(sender.native),
-    'UnsubscribeFromEvents .emmylua/LuaScript.d.lua:557 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.UnsubscribeFromEvents(sender.native)
+  checkSdkReturn(result, 'UnsubscribeFromEvents .emmylua/LuaScript.d.lua:557 #1', { kind: 'nil' })
 }
 
 export function SendEvent(eventName: string, data?: VariantMap): void {
-  checkSdkReturn(
-    Raw.SendEvent(eventName, data?.native),
-    'SendEvent .emmylua/LuaScript.d.lua:578 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.SendEvent(eventName, data?.native)
+  checkSdkReturn(result, 'SendEvent .emmylua/LuaScript.d.lua:578 #1', { kind: 'nil' })
 }
 
 /**
@@ -13874,24 +13857,16 @@ type FieldCallback<K extends keyof EventFields> = (
  */
 
 export function SubscribeToEventFields<K extends keyof EventFields>(
-  eventName: K,
-  callback: FieldCallback<K>,
-  sender?: Node,
+  ...args: [eventName: K, callback: FieldCallback<K>, sender?: Node]
 ): void
 export function SubscribeToEventFields<K extends keyof EventFields>(
-  eventName: K,
-  callback: FieldCallback<K>,
-  sender: Scene,
+  ...args: [eventName: K, callback: FieldCallback<K>, sender: Scene]
 ): void
 export function SubscribeToEventFields<K extends keyof EventFields>(
-  eventName: K,
-  callback: FieldCallback<K>,
-  sender: Component,
+  ...args: [eventName: K, callback: FieldCallback<K>, sender: Component]
 ): void
 export function SubscribeToEventFields<K extends keyof EventFields>(
-  eventName: K,
-  callback: FieldCallback<K>,
-  sender: UIElement,
+  ...args: [eventName: K, callback: FieldCallback<K>, sender: UIElement]
 ): void
 export function SubscribeToEventFields<K extends keyof EventFields>(
   eventName: K,

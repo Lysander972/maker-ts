@@ -10,11 +10,11 @@ declare module 'maker/internal' {
     | 'SetLengthConstraints'
   > {
     GetStiffness(): number
-    SetStiffness(stiffness: number): undefined
+    SetStiffness(stiffness: number): LuaMultiReturn<[undefined]>
     GetStretchiness(): number
-    SetStretchiness(stretchiness: number): undefined
+    SetStretchiness(stretchiness: number): LuaMultiReturn<[undefined]>
     GetLengthConstraints(): Vector2
-    SetLengthConstraints(lengthConstraints: Vector2): undefined
+    SetLengthConstraints(lengthConstraints: Vector2): LuaMultiReturn<[undefined]>
   }
   const IKConstraint: {}
 }

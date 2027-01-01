@@ -40,12 +40,12 @@ declare module 'maker/internal' {
     numMergedDrawables: number
     numSkipped: number
     Merge(): boolean
-    Unmerge(): undefined
-    SetCellSize(size: number): undefined
+    Unmerge(): LuaMultiReturn<[undefined]>
+    SetCellSize(size: number): LuaMultiReturn<[undefined]>
     GetCellSize(): number
-    SetInstanceThreshold(threshold: number): undefined
+    SetInstanceThreshold(threshold: number): LuaMultiReturn<[undefined]>
     GetInstanceThreshold(): number
-    SetKeepVertexData(enable: boolean): undefined
+    SetKeepVertexData(enable: boolean): LuaMultiReturn<[undefined]>
     GetKeepVertexData(): boolean
     IsMerged(): boolean
     GetNumSourceDrawables(): number

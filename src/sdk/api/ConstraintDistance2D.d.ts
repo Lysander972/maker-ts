@@ -23,11 +23,11 @@ declare module 'maker/internal' {
     frequencyHz: number
     dampingRatio: number
     length: number
-    SetOwnerBodyAnchor(anchor: Vector2): undefined
-    SetOtherBodyAnchor(anchor: Vector2): undefined
-    SetFrequencyHz(frequencyHz: number): undefined
-    SetDampingRatio(dampingRatio: number): undefined
-    SetLength(length: number): undefined
+    SetOwnerBodyAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetOtherBodyAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetFrequencyHz(frequencyHz: number): LuaMultiReturn<[undefined]>
+    SetDampingRatio(dampingRatio: number): LuaMultiReturn<[undefined]>
+    SetLength(length: number): LuaMultiReturn<[undefined]>
     GetOwnerBodyAnchor(): Vector2
     GetOtherBodyAnchor(): Vector2
     GetFrequencyHz(): number

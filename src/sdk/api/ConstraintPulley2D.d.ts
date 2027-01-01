@@ -23,11 +23,11 @@ declare module 'maker/internal' {
     ownerBodyAnchor: Vector2
     otherBodyAnchor: Vector2
     ratio: number
-    SetOwnerBodyGroundAnchor(groundAnchor: Vector2): undefined
-    SetOtherBodyGroundAnchor(groundAnchor: Vector2): undefined
-    SetOwnerBodyAnchor(anchor: Vector2): undefined
-    SetOtherBodyAnchor(anchor: Vector2): undefined
-    SetRatio(ratio: number): undefined
+    SetOwnerBodyGroundAnchor(groundAnchor: Vector2): LuaMultiReturn<[undefined]>
+    SetOtherBodyGroundAnchor(groundAnchor: Vector2): LuaMultiReturn<[undefined]>
+    SetOwnerBodyAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetOtherBodyAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetRatio(ratio: number): LuaMultiReturn<[undefined]>
     GetOwnerBodyGroundAnchor(): Vector2
     GetOtherBodyGroundAnchor(): Vector2
     GetOwnerBodyAnchor(): Vector2

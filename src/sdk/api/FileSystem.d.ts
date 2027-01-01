@@ -30,7 +30,7 @@ declare module 'maker/internal' {
   > {
     SetCurrentDir(pathName: string): boolean
     CreateDir(pathName: string, existOk?: boolean): boolean
-    SetExecuteConsoleCommands(enable: boolean): undefined
+    SetExecuteConsoleCommands(enable: boolean): LuaMultiReturn<[undefined]>
     SystemCommand(commandLine: string, redirectStdOutToLog?: boolean): number
     SystemRun(fileName: string, arguments: ReadonlyArray<string>): number
     SystemCommandAsync(commandLine: string): number

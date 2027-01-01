@@ -20,7 +20,7 @@ declare module 'maker/internal' {
     dynamic: boolean
     indexCount: number
     indexSize: number
-    SetShadowed(enable: boolean): undefined
+    SetShadowed(enable: boolean): LuaMultiReturn<[undefined]>
     SetSize(indexCount: number, largeIndices: boolean, dynamic?: boolean): boolean
     SetData(data: VectorBuffer): boolean
     SetDataRange(data: VectorBuffer, start: number, count: number, discard?: boolean): boolean

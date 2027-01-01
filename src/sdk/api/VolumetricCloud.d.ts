@@ -175,89 +175,89 @@ declare module 'maker/internal' {
     weatherMap: Texture2D
     shapeNoise: Texture3D
     material: Material
-    SetLayerBottomAltitude(altitude: number): undefined
+    SetLayerBottomAltitude(altitude: number): LuaMultiReturn<[undefined]>
     GetLayerBottomAltitude(): number
-    SetLayerHeight(height: number): undefined
+    SetLayerHeight(height: number): LuaMultiReturn<[undefined]>
     GetLayerHeight(): number
-    SetPlanetRadius(radius: number): undefined
+    SetPlanetRadius(radius: number): LuaMultiReturn<[undefined]>
     GetPlanetRadius(): number
-    SetPlanetCenter(center: Vector3): undefined
+    SetPlanetCenter(center: Vector3): LuaMultiReturn<[undefined]>
     GetPlanetCenter(): Vector3
-    SetTracingStartDistance(distance: number): undefined
+    SetTracingStartDistance(distance: number): LuaMultiReturn<[undefined]>
     GetTracingStartDistance(): number
-    SetTracingMaxDistance(distance: number): undefined
+    SetTracingMaxDistance(distance: number): LuaMultiReturn<[undefined]>
     GetTracingMaxDistance(): number
-    SetGroundAlbedo(color: Color): undefined
+    SetGroundAlbedo(color: Color): LuaMultiReturn<[undefined]>
     GetGroundAlbedo(): Color
-    SetSkyLightBottomOcclusion(value: number): undefined
+    SetSkyLightBottomOcclusion(value: number): LuaMultiReturn<[undefined]>
     GetSkyLightBottomOcclusion(): number
-    SetDensityScale(value: number): undefined
+    SetDensityScale(value: number): LuaMultiReturn<[undefined]>
     GetDensityScale(): number
-    SetAlbedo(color: Color): undefined
+    SetAlbedo(color: Color): LuaMultiReturn<[undefined]>
     GetAlbedo(): Color
-    SetEmissive(color: Color): undefined
+    SetEmissive(color: Color): LuaMultiReturn<[undefined]>
     GetEmissive(): Color
-    SetPhaseG(value: number): undefined
+    SetPhaseG(value: number): LuaMultiReturn<[undefined]>
     GetPhaseG(): number
-    SetPhaseG2(value: number): undefined
+    SetPhaseG2(value: number): LuaMultiReturn<[undefined]>
     GetPhaseG2(): number
-    SetPhaseBlend(value: number): undefined
+    SetPhaseBlend(value: number): LuaMultiReturn<[undefined]>
     GetPhaseBlend(): number
-    SetMultiScattering(value: number): undefined
+    SetMultiScattering(value: number): LuaMultiReturn<[undefined]>
     GetMultiScattering(): number
-    SetMultiScatteringOcclusion(value: number): undefined
+    SetMultiScatteringOcclusion(value: number): LuaMultiReturn<[undefined]>
     GetMultiScatteringOcclusion(): number
-    SetMultiScatteringEccentricity(value: number): undefined
+    SetMultiScatteringEccentricity(value: number): LuaMultiReturn<[undefined]>
     GetMultiScatteringEccentricity(): number
-    SetMultiScatteringOctaves(value: number): undefined
+    SetMultiScatteringOctaves(value: number): LuaMultiReturn<[undefined]>
     GetMultiScatteringOctaves(): number
-    SetGroundContribution(value: boolean): undefined
+    SetGroundContribution(value: boolean): LuaMultiReturn<[undefined]>
     GetGroundContribution(): boolean
-    SetCloudGlobalScale(value: number): undefined
+    SetCloudGlobalScale(value: number): LuaMultiReturn<[undefined]>
     GetCloudGlobalScale(): number
-    SetCloudGlobalCoverage(value: number): undefined
+    SetCloudGlobalCoverage(value: number): LuaMultiReturn<[undefined]>
     GetCloudGlobalCoverage(): number
-    SetViewSampleCountScale(value: number): undefined
+    SetViewSampleCountScale(value: number): LuaMultiReturn<[undefined]>
     GetViewSampleCountScale(): number
-    SetShadowSampleCountScale(value: number): undefined
+    SetShadowSampleCountScale(value: number): LuaMultiReturn<[undefined]>
     GetShadowSampleCountScale(): number
-    SetShadowTracingDistance(value: number): undefined
+    SetShadowTracingDistance(value: number): LuaMultiReturn<[undefined]>
     GetShadowTracingDistance(): number
-    SetTracingStartMaxDistance(value: number): undefined
+    SetTracingStartMaxDistance(value: number): LuaMultiReturn<[undefined]>
     GetTracingStartMaxDistance(): number
-    SetTracingMaxDistanceFromCamera(value: boolean): undefined
+    SetTracingMaxDistanceFromCamera(value: boolean): LuaMultiReturn<[undefined]>
     GetTracingMaxDistanceFromCamera(): boolean
-    SetConservativeDensity(value: number): undefined
+    SetConservativeDensity(value: number): LuaMultiReturn<[undefined]>
     GetConservativeDensity(): number
-    SetGrayscaleLighting(enable: boolean): undefined
+    SetGrayscaleLighting(enable: boolean): LuaMultiReturn<[undefined]>
     GetGrayscaleLighting(): boolean
-    SetWindVelocity(velocity: Vector2): undefined
+    SetWindVelocity(velocity: Vector2): LuaMultiReturn<[undefined]>
     GetWindVelocity(): Vector2
-    SetWeatherTime(time: number): undefined
+    SetWeatherTime(time: number): LuaMultiReturn<[undefined]>
     GetWeatherTime(): number
-    SetPerSampleAtmosphereTransmittance(enable: boolean): undefined
+    SetPerSampleAtmosphereTransmittance(enable: boolean): LuaMultiReturn<[undefined]>
     GetPerSampleAtmosphereTransmittance(): boolean
-    SetAerialPerspectiveEnabled(enable: boolean): undefined
+    SetAerialPerspectiveEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetAerialPerspectiveEnabled(): boolean
-    SetCloudShadowEnabled(enable: boolean): undefined
+    SetCloudShadowEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetCloudShadowEnabled(): boolean
-    SetCloudShadowExtent(extent: number): undefined
+    SetCloudShadowExtent(extent: number): LuaMultiReturn<[undefined]>
     GetCloudShadowExtent(): number
-    SetSkyAOEnabled(enable: boolean): undefined
+    SetSkyAOEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetSkyAOEnabled(): boolean
-    SetRenderInMainPass(enable: boolean): undefined
+    SetRenderInMainPass(enable: boolean): LuaMultiReturn<[undefined]>
     GetRenderInMainPass(): boolean
-    SetStopTracingTransmittance(value: number): undefined
+    SetStopTracingTransmittance(value: number): LuaMultiReturn<[undefined]>
     GetStopTracingTransmittance(): number
-    SetSkyLightingMode(mode: VolumetricCloudSkyLightingMode): undefined
+    SetSkyLightingMode(mode: VolumetricCloudSkyLightingMode): LuaMultiReturn<[undefined]>
     GetSkyLightingMode(): VolumetricCloudSkyLightingMode
-    SetHeightProfile(texture: Texture2D): undefined
+    SetHeightProfile(texture: Texture2D): LuaMultiReturn<[undefined]>
     GetHeightProfile(): Texture2D
-    SetWeatherMap(texture: Texture2D): undefined
+    SetWeatherMap(texture: Texture2D): LuaMultiReturn<[undefined]>
     GetWeatherMap(): Texture2D
-    SetShapeNoise(texture: Texture3D): undefined
+    SetShapeNoise(texture: Texture3D): LuaMultiReturn<[undefined]>
     GetShapeNoise(): Texture3D
-    SetMaterial(material: Material): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
     GetMaterial(): Material
   }
   const VolumetricCloud: {}

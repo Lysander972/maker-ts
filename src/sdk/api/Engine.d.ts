@@ -45,21 +45,21 @@ declare module 'maker/internal' {
     initialized: boolean
     exiting: boolean
     headless: boolean
-    RunFrame(): undefined
+    RunFrame(): LuaMultiReturn<[undefined]>
     CreateConsole(): Console
     CreateDebugHud(): DebugHud
-    SetMinFps(fps: number): undefined
-    SetMaxFps(fps: number): undefined
-    SetMaxInactiveFps(fps: number): undefined
-    SetTimeStepSmoothing(frames: number): undefined
-    SetPauseMinimized(enable: boolean): undefined
-    SetAutoExit(enable: boolean): undefined
-    Exit(): undefined
-    DumpProfiler(): undefined
-    DumpResources(dumpFileName?: boolean): undefined
-    DumpMemory(): undefined
-    BeginLongTask(): undefined
-    EndLongTask(): undefined
+    SetMinFps(fps: number): LuaMultiReturn<[undefined]>
+    SetMaxFps(fps: number): LuaMultiReturn<[undefined]>
+    SetMaxInactiveFps(fps: number): LuaMultiReturn<[undefined]>
+    SetTimeStepSmoothing(frames: number): LuaMultiReturn<[undefined]>
+    SetPauseMinimized(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAutoExit(enable: boolean): LuaMultiReturn<[undefined]>
+    Exit(): LuaMultiReturn<[undefined]>
+    DumpProfiler(): LuaMultiReturn<[undefined]>
+    DumpResources(dumpFileName?: boolean): LuaMultiReturn<[undefined]>
+    DumpMemory(): LuaMultiReturn<[undefined]>
+    BeginLongTask(): LuaMultiReturn<[undefined]>
+    EndLongTask(): LuaMultiReturn<[undefined]>
     GetMinFps(): number
     GetMaxFps(): number
     GetMaxInactiveFps(): number

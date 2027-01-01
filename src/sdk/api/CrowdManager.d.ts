@@ -38,20 +38,20 @@ declare module 'maker/internal' {
     maxAgents: number
     maxAgentRadius: number
     navigationMesh: NavigationMesh
-    DrawDebugGeometry(depthTest: boolean): undefined
-    SetCrowdTarget(position: Vector3, node?: Node): undefined
-    SetCrowdVelocity(velocity: Vector3, node?: Node): undefined
-    ResetCrowdTarget(node?: Node): undefined
-    SetMaxAgents(agentCt: number): undefined
-    SetMaxAgentRadius(maxAgentRadius: number): undefined
-    SetNavigationMesh(navMesh: NavigationMesh): undefined
-    SetIncludeFlags(queryFilterType: number, flags: number): undefined
-    SetExcludeFlags(queryFilterType: number, flags: number): undefined
-    SetAreaCost(queryFilterType: number, areaID: number, cost: number): undefined
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
+    SetCrowdTarget(position: Vector3, node?: Node): LuaMultiReturn<[undefined]>
+    SetCrowdVelocity(velocity: Vector3, node?: Node): LuaMultiReturn<[undefined]>
+    ResetCrowdTarget(node?: Node): LuaMultiReturn<[undefined]>
+    SetMaxAgents(agentCt: number): LuaMultiReturn<[undefined]>
+    SetMaxAgentRadius(maxAgentRadius: number): LuaMultiReturn<[undefined]>
+    SetNavigationMesh(navMesh: NavigationMesh): LuaMultiReturn<[undefined]>
+    SetIncludeFlags(queryFilterType: number, flags: number): LuaMultiReturn<[undefined]>
+    SetExcludeFlags(queryFilterType: number, flags: number): LuaMultiReturn<[undefined]>
+    SetAreaCost(queryFilterType: number, areaID: number, cost: number): LuaMultiReturn<[undefined]>
     SetObstacleAvoidanceParams(
       obstacleAvoidanceType: number,
       params: CrowdObstacleAvoidanceParams,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetAgents(node?: Node, inCrowdFilter?: boolean): ReadonlyArray<CrowdAgent>
     FindNearestPoint(point: Vector3, queryFilterType: number): Vector3
     MoveAlongSurface(

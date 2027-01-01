@@ -27,12 +27,12 @@ declare module 'maker/internal' {
     offset: IntVector2
     textureEdgeOffset: number
     spriteSheet: SpriteSheet2D
-    SetTexture(texture: Texture2D): undefined
-    SetRectangle(rectangle: IntRect): undefined
-    SetHotSpot(hotSpot: Vector2): undefined
-    SetOffset(offset: IntVector2): undefined
-    SetTextureEdgeOffset(offset: number): undefined
-    SetSpriteSheet(spriteSheet: SpriteSheet2D): undefined
+    SetTexture(texture: Texture2D): LuaMultiReturn<[undefined]>
+    SetRectangle(rectangle: IntRect): LuaMultiReturn<[undefined]>
+    SetHotSpot(hotSpot: Vector2): LuaMultiReturn<[undefined]>
+    SetOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetTextureEdgeOffset(offset: number): LuaMultiReturn<[undefined]>
+    SetSpriteSheet(spriteSheet: SpriteSheet2D): LuaMultiReturn<[undefined]>
     GetTexture(): Texture2D
     GetRectangle(): IntRect
     GetHotSpot(): Vector2

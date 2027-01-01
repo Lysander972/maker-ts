@@ -45,20 +45,20 @@ declare module 'maker/internal' {
     updateInvisible: boolean
     numMorphs: number
     master: boolean
-    SetModel(model: Model): undefined
+    SetModel(model: Model): LuaMultiReturn<[undefined]>
     AddAnimationState(animation: Animation): AnimationState
-    RemoveAnimationState(animation: Animation): undefined
-    RemoveAnimationState(animationName: string): undefined
-    RemoveAnimationState(animationNameHash: StringHash | string): undefined
-    RemoveAnimationState(state: AnimationState): undefined
-    RemoveAnimationState(index: number): undefined
-    RemoveAllAnimationStates(): undefined
-    SetAnimationLodBias(bias: number): undefined
-    SetUpdateInvisible(enable: boolean): undefined
-    SetMorphWeight(name: string, weight: number): undefined
-    SetMorphWeight(nameHash: StringHash | string, weight: number): undefined
-    SetMorphWeight(index: number, weight: number): undefined
-    ResetMorphWeights(): undefined
+    RemoveAnimationState(animation: Animation): LuaMultiReturn<[undefined]>
+    RemoveAnimationState(animationName: string): LuaMultiReturn<[undefined]>
+    RemoveAnimationState(animationNameHash: StringHash | string): LuaMultiReturn<[undefined]>
+    RemoveAnimationState(state: AnimationState): LuaMultiReturn<[undefined]>
+    RemoveAnimationState(index: number): LuaMultiReturn<[undefined]>
+    RemoveAllAnimationStates(): LuaMultiReturn<[undefined]>
+    SetAnimationLodBias(bias: number): LuaMultiReturn<[undefined]>
+    SetUpdateInvisible(enable: boolean): LuaMultiReturn<[undefined]>
+    SetMorphWeight(name: string, weight: number): LuaMultiReturn<[undefined]>
+    SetMorphWeight(nameHash: StringHash | string, weight: number): LuaMultiReturn<[undefined]>
+    SetMorphWeight(index: number, weight: number): LuaMultiReturn<[undefined]>
+    ResetMorphWeights(): LuaMultiReturn<[undefined]>
     GetSkeleton(): Skeleton
     GetNumAnimationStates(): number
     GetAnimationState(animation: Animation): AnimationState
@@ -72,7 +72,7 @@ declare module 'maker/internal' {
     GetMorphWeight(nameHash: StringHash | string): number
     GetMorphWeight(index: number): number
     IsMaster(): boolean
-    UpdateBoneBoundingBox(): undefined
+    UpdateBoneBoundingBox(): LuaMultiReturn<[undefined]>
   }
   const AnimatedModel: {}
 }

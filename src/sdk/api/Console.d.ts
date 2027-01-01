@@ -53,18 +53,18 @@ declare module 'maker/internal' {
     numHistoryRows: number
     historyPosition: number
     focusOnShow: boolean
-    SetDefaultStyle(style: XMLFile): undefined
-    SetVisible(enable: boolean): undefined
-    Toggle(): undefined
-    SetAutoVisibleOnError(enable: boolean): undefined
-    SetCommandInterpreter(interpreter: string): undefined
-    SetNumBufferedRows(rows: number): undefined
-    SetNumRows(rows: number): undefined
-    SetNumHistoryRows(rows: number): undefined
-    SetFocusOnShow(enable: boolean): undefined
-    AddAutoComplete(option: string): undefined
-    RemoveAutoComplete(option: string): undefined
-    UpdateElements(): undefined
+    SetDefaultStyle(style: XMLFile): LuaMultiReturn<[undefined]>
+    SetVisible(enable: boolean): LuaMultiReturn<[undefined]>
+    Toggle(): LuaMultiReturn<[undefined]>
+    SetAutoVisibleOnError(enable: boolean): LuaMultiReturn<[undefined]>
+    SetCommandInterpreter(interpreter: string): LuaMultiReturn<[undefined]>
+    SetNumBufferedRows(rows: number): LuaMultiReturn<[undefined]>
+    SetNumRows(rows: number): LuaMultiReturn<[undefined]>
+    SetNumHistoryRows(rows: number): LuaMultiReturn<[undefined]>
+    SetFocusOnShow(enable: boolean): LuaMultiReturn<[undefined]>
+    AddAutoComplete(option: string): LuaMultiReturn<[undefined]>
+    RemoveAutoComplete(option: string): LuaMultiReturn<[undefined]>
+    UpdateElements(): LuaMultiReturn<[undefined]>
     GetDefaultStyle(): XMLFile
     GetBackground(): BorderImage
     GetLineEdit(): LineEdit
@@ -74,7 +74,7 @@ declare module 'maker/internal' {
     GetCommandInterpreter(): string
     GetNumBufferedRows(): number
     GetNumRows(): number
-    CopySelectedRows(): undefined
+    CopySelectedRows(): LuaMultiReturn<[undefined]>
     GetNumHistoryRows(): number
     GetHistoryPosition(): number
     GetHistoryRow(index: number): string

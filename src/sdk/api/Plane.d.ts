@@ -6,12 +6,12 @@ declare module 'maker/internal' {
     d: number
     reflectionMatrix: Matrix3x4
     UP: Plane
-    Define(v0: Vector3, v1: Vector3, v2: Vector3): undefined
-    Define(normal: Vector3, point: Vector3): undefined
-    Define(plane: Vector4): undefined
-    Transform(transform: Matrix3): undefined
-    Transform(transform: Matrix3x4): undefined
-    Transform(transform: Matrix4): undefined
+    Define(v0: Vector3, v1: Vector3, v2: Vector3): LuaMultiReturn<[undefined]>
+    Define(normal: Vector3, point: Vector3): LuaMultiReturn<[undefined]>
+    Define(plane: Vector4): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix3): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix3x4): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix4): LuaMultiReturn<[undefined]>
     Project(point: Vector3): Vector3
     Distance(point: Vector3): number
     Reflect(direction: Vector3): Vector3

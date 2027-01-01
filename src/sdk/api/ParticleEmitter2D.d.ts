@@ -19,10 +19,10 @@ declare module 'maker/internal' {
     sprite: Sprite2D
     blendMode: BlendMode
     emitting: boolean
-    SetEffect(effect: ParticleEffect2D): undefined
-    SetSprite(sprite: Sprite2D): undefined
-    SetBlendMode(blendMode: BlendMode): undefined
-    SetEmitting(emitting: boolean): undefined
+    SetEffect(effect: ParticleEffect2D): LuaMultiReturn<[undefined]>
+    SetSprite(sprite: Sprite2D): LuaMultiReturn<[undefined]>
+    SetBlendMode(blendMode: BlendMode): LuaMultiReturn<[undefined]>
+    SetEmitting(emitting: boolean): LuaMultiReturn<[undefined]>
     GetEffect(): ParticleEffect2D
     GetSprite(): Sprite2D
     GetBlendMode(): BlendMode

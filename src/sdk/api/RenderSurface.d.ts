@@ -10,13 +10,13 @@ declare module 'maker/internal' {
     linkedRenderTarget: RenderSurface
     linkedDepthStencil: RenderSurface
     resolveDirty: boolean
-    SetNumViewports(num: number): undefined
-    SetViewport(index: number, viewport: Viewport): undefined
-    SetUpdateMode(mode: RenderSurfaceUpdateMode): undefined
-    SetLinkedRenderTarget(renderTarget: RenderSurface): undefined
-    SetLinkedDepthStencil(depthStencil: RenderSurface): undefined
-    QueueUpdate(): undefined
-    Release(): undefined
+    SetNumViewports(num: number): LuaMultiReturn<[undefined]>
+    SetViewport(index: number, viewport: Viewport): LuaMultiReturn<[undefined]>
+    SetUpdateMode(mode: RenderSurfaceUpdateMode): LuaMultiReturn<[undefined]>
+    SetLinkedRenderTarget(renderTarget: RenderSurface): LuaMultiReturn<[undefined]>
+    SetLinkedDepthStencil(depthStencil: RenderSurface): LuaMultiReturn<[undefined]>
+    QueueUpdate(): LuaMultiReturn<[undefined]>
+    Release(): LuaMultiReturn<[undefined]>
     GetParentTexture(): Texture
     GetWidth(): number
     GetHeight(): number

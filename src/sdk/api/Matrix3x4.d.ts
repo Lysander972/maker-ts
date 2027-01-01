@@ -29,10 +29,10 @@ declare module 'maker/internal' {
     scale: Vector3
     ZERO: Matrix3x4
     IDENTITY: Matrix3x4
-    SetTranslation(translation: Vector3): undefined
-    SetRotation(rotation: Matrix3): undefined
-    SetScale(scale: Vector3): undefined
-    SetScale(scale: number): undefined
+    SetTranslation(translation: Vector3): LuaMultiReturn<[undefined]>
+    SetRotation(rotation: Matrix3): LuaMultiReturn<[undefined]>
+    SetScale(scale: Vector3): LuaMultiReturn<[undefined]>
+    SetScale(scale: number): LuaMultiReturn<[undefined]>
     ToMatrix3(): Matrix3
     ToMatrix4(): Matrix4
     RotationMatrix(): Matrix3
@@ -40,7 +40,11 @@ declare module 'maker/internal' {
     Rotation(): Quaternion
     Scale(): Vector3
     Equals(rhs: Matrix3x4): boolean
-    Decompose(translation: Vector3, rotation: Quaternion, scale: Vector3): undefined
+    Decompose(
+      translation: Vector3,
+      rotation: Quaternion,
+      scale: Vector3,
+    ): LuaMultiReturn<[undefined]>
     Inverse(): Matrix3x4
     ToString(): string
   }

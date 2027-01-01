@@ -74,17 +74,17 @@ declare module 'maker/internal' {
     sRGB: boolean
     SetSize(width: number, height: number, components: number): boolean
     SetSize(width: number, height: number, depth: number, components: number): boolean
-    SetPixel(x: number, y: number, color: Color): undefined
-    SetPixel(x: number, y: number, z: number, color: Color): undefined
-    SetPixelInt(x: number, y: number, uintColor: number): undefined
-    SetPixelInt(x: number, y: number, z: number, uintColor: number): undefined
+    SetPixel(x: number, y: number, color: Color): LuaMultiReturn<[undefined]>
+    SetPixel(x: number, y: number, z: number, color: Color): LuaMultiReturn<[undefined]>
+    SetPixelInt(x: number, y: number, uintColor: number): LuaMultiReturn<[undefined]>
+    SetPixelInt(x: number, y: number, z: number, uintColor: number): LuaMultiReturn<[undefined]>
     LoadColorLUT(source: Deserializer): boolean
     LoadColorLUT(fileName: string): boolean
     FlipHorizontal(): boolean
     FlipVertical(): boolean
     Resize(width: number, height: number): boolean
-    Clear(color: Color): undefined
-    ClearInt(uintColor: number): undefined
+    Clear(color: Color): LuaMultiReturn<[undefined]>
+    ClearInt(uintColor: number): LuaMultiReturn<[undefined]>
     SaveBMP(fileName: string): boolean
     SavePNG(fileName: string): boolean
     SaveTGA(fileName: string): boolean

@@ -23,13 +23,13 @@ declare module 'maker/internal' {
     angle: number
     rotationMatrix: Matrix3
     IDENTITY: Quaternion
-    FromAngleAxis(angle: number, axis: Vector3): undefined
-    FromEulerAngles(x: number, y: number, z: number): undefined
-    FromRotationTo(start: Vector3, end_: Vector3): undefined
-    FromAxes(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): undefined
-    FromRotationMatrix(matrix: Matrix3): undefined
+    FromAngleAxis(angle: number, axis: Vector3): LuaMultiReturn<[undefined]>
+    FromEulerAngles(x: number, y: number, z: number): LuaMultiReturn<[undefined]>
+    FromRotationTo(start: Vector3, end_: Vector3): LuaMultiReturn<[undefined]>
+    FromAxes(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): LuaMultiReturn<[undefined]>
+    FromRotationMatrix(matrix: Matrix3): LuaMultiReturn<[undefined]>
     FromLookRotation(direction: Vector3, up?: Vector3): boolean
-    Normalize(): undefined
+    Normalize(): LuaMultiReturn<[undefined]>
     Normalized(): Quaternion
     Inverse(): Quaternion
     LengthSquared(): number

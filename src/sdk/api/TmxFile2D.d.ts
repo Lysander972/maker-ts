@@ -5,7 +5,7 @@ declare module 'maker/internal' {
     'edgeOffset' | 'SetSpriteTextureEdgeOffset' | 'GetSpriteTextureEdgeOffset'
   > {
     edgeOffset: number
-    SetSpriteTextureEdgeOffset(offset: number): undefined
+    SetSpriteTextureEdgeOffset(offset: number): LuaMultiReturn<[undefined]>
     GetSpriteTextureEdgeOffset(): number
   }
   const TmxFile2D: {}

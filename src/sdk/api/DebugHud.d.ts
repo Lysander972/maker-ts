@@ -39,14 +39,14 @@ declare module 'maker/internal' {
     profilerMaxDepth: number
     profilerInterval: number
     useRendererStats: boolean
-    Update(): undefined
-    SetDefaultStyle(style: XMLFile): undefined
-    SetMode(mode: number): undefined
-    SetProfilerMaxDepth(depth: number): undefined
-    SetProfilerInterval(interval: number): undefined
-    SetUseRendererStats(enable: boolean): undefined
-    Toggle(mode: number): undefined
-    ToggleAll(): undefined
+    Update(): LuaMultiReturn<[undefined]>
+    SetDefaultStyle(style: XMLFile): LuaMultiReturn<[undefined]>
+    SetMode(mode: number): LuaMultiReturn<[undefined]>
+    SetProfilerMaxDepth(depth: number): LuaMultiReturn<[undefined]>
+    SetProfilerInterval(interval: number): LuaMultiReturn<[undefined]>
+    SetUseRendererStats(enable: boolean): LuaMultiReturn<[undefined]>
+    Toggle(mode: number): LuaMultiReturn<[undefined]>
+    ToggleAll(): LuaMultiReturn<[undefined]>
     GetDefaultStyle(): XMLFile
     GetStatsText(): Text
     GetModeText(): Text
@@ -55,10 +55,10 @@ declare module 'maker/internal' {
     GetProfilerMaxDepth(): number
     GetProfilerInterval(): number
     GetUseRendererStats(): boolean
-    SetAppStats(label: string, stats: VariantInput): undefined
-    SetAppStats(label: string, stats: string): undefined
+    SetAppStats(label: string, stats: VariantInput): LuaMultiReturn<[undefined]>
+    SetAppStats(label: string, stats: string): LuaMultiReturn<[undefined]>
     ResetAppStats(label: string): boolean
-    ClearAppStats(): undefined
+    ClearAppStats(): LuaMultiReturn<[undefined]>
   }
   const DebugHud: {}
   function GetDebugHud(): DebugHud

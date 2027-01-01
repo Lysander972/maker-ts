@@ -18,9 +18,9 @@ declare module 'maker/internal' {
       attributeAnimation: ValueAnimation,
       wrapMode?: WrapMode,
       speed?: number,
-    ): undefined
-    RemoveAttributeAnimation(name: string): undefined
-    RemoveAttributeAnimation(attributeAnimation: ValueAnimation): undefined
+    ): LuaMultiReturn<[undefined]>
+    RemoveAttributeAnimation(name: string): LuaMultiReturn<[undefined]>
+    RemoveAttributeAnimation(attributeAnimation: ValueAnimation): LuaMultiReturn<[undefined]>
     GetAttributeAnimation(name: string): ValueAnimation
     GetAttributeAnimationWrapMode(name: string): WrapMode
     GetAttributeAnimationSpeed(name: string): number

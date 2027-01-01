@@ -222,9 +222,9 @@ declare module 'maker/internal' {
     waterLevel: number
     updateEnabled: boolean
     collisionSteps: number
-    Update(timeStep: number, collisionSteps?: number): undefined
+    Update(timeStep: number, collisionSteps?: number): LuaMultiReturn<[undefined]>
     GetBodyCount(): number
-    SetGravity(gravity: Vector3): undefined
+    SetGravity(gravity: Vector3): LuaMultiReturn<[undefined]>
     GetGravity(): Vector3
     CreateVolume(
       dimX: number,
@@ -236,13 +236,13 @@ declare module 'maker/internal' {
       mode?: number,
     ): VoxelVolume
     CreateAssembly(rootVolume: VoxelVolume): VoxelAssembly
-    SetUpdateEnabled(enable: boolean): undefined
-    SetDerivedRenderingEnabled(enable: boolean): undefined
+    SetUpdateEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDerivedRenderingEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsDerivedRenderingEnabled(): boolean
     IsUpdateEnabled(): boolean
-    SetSimulationPaused(paused: boolean): undefined
+    SetSimulationPaused(paused: boolean): LuaMultiReturn<[undefined]>
     IsSimulationPaused(): boolean
-    SetCollisionSteps(steps: number): undefined
+    SetCollisionSteps(steps: number): LuaMultiReturn<[undefined]>
     GetCollisionSteps(): number
     CreateVolumeFromModel(
       model: VoxelModel,
@@ -252,39 +252,42 @@ declare module 'maker/internal' {
       mode?: number,
     ): VoxelVolume
     CreateCharacter(height: number, radius: number, position: Vector3): number
-    RemoveCharacter(handle: number): undefined
+    RemoveCharacter(handle: number): LuaMultiReturn<[undefined]>
     MoveCharacter(
       handle: number,
       desiredVelocity: Vector3,
       jumpSpeed: number,
       timeStep: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetCharacterPosition(handle: number): Vector3
-    SetCharacterPosition(handle: number, position: Vector3): undefined
+    SetCharacterPosition(handle: number, position: Vector3): LuaMultiReturn<[undefined]>
     GetCharacterLinearVelocity(handle: number): Vector3
-    SetCharacterLinearVelocity(handle: number, velocity: Vector3): undefined
+    SetCharacterLinearVelocity(handle: number, velocity: Vector3): LuaMultiReturn<[undefined]>
     IsCharacterOnGround(handle: number): boolean
     GetCharacterGroundState(handle: number): VoxelCharacterGroundState
     GetCharacterGroundNormal(handle: number): Vector3
     GetCharacterGroundVelocity(handle: number): Vector3
     IsCharacterSwimming(handle: number): boolean
-    SetCharacterGravityFactor(handle: number, factor: number): undefined
+    SetCharacterGravityFactor(handle: number, factor: number): LuaMultiReturn<[undefined]>
     GetCharacterGravityFactor(handle: number): number
-    SetCharacterMass(handle: number, mass: number): undefined
+    SetCharacterMass(handle: number, mass: number): LuaMultiReturn<[undefined]>
     GetCharacterMass(handle: number): number
-    SetCharacterMaxStrength(handle: number, strength: number): undefined
+    SetCharacterMaxStrength(handle: number, strength: number): LuaMultiReturn<[undefined]>
     GetCharacterMaxStrength(handle: number): number
-    SetCharacterMaxSlopeAngle(handle: number, degrees: number): undefined
+    SetCharacterMaxSlopeAngle(handle: number, degrees: number): LuaMultiReturn<[undefined]>
     GetCharacterMaxSlopeAngle(handle: number): number
-    SetCharacterStepHeight(handle: number, height: number): undefined
+    SetCharacterStepHeight(handle: number, height: number): LuaMultiReturn<[undefined]>
     GetCharacterStepHeight(handle: number): number
-    SetCharacterStickToFloorDistance(handle: number, distance: number): undefined
+    SetCharacterStickToFloorDistance(handle: number, distance: number): LuaMultiReturn<[undefined]>
     GetCharacterStickToFloorDistance(handle: number): number
-    SetCharacterPenetrationRecoverySpeed(handle: number, speed: number): undefined
+    SetCharacterPenetrationRecoverySpeed(handle: number, speed: number): LuaMultiReturn<[undefined]>
     GetCharacterPenetrationRecoverySpeed(handle: number): number
-    SetCharacterEnhancedInternalEdgeRemoval(handle: number, enable: boolean): undefined
+    SetCharacterEnhancedInternalEdgeRemoval(
+      handle: number,
+      enable: boolean,
+    ): LuaMultiReturn<[undefined]>
     GetCharacterEnhancedInternalEdgeRemoval(handle: number): boolean
-    SetCharacterMaxNumHits(handle: number, maxHits: number): undefined
+    SetCharacterMaxNumHits(handle: number, maxHits: number): LuaMultiReturn<[undefined]>
     GetCharacterMaxNumHits(handle: number): number
     GetCharacterMaxHitsExceeded(handle: number): boolean
     SetCharacterShape(handle: number, height: number, radius: number): boolean
@@ -296,34 +299,38 @@ declare module 'maker/internal' {
       maxSpeed?: number,
       breakDistance?: number,
     ): boolean
-    EndGrab(handle: number): undefined
+    EndGrab(handle: number): LuaMultiReturn<[undefined]>
     GetGrabbedVolume(handle: number): VoxelVolume
-    FinalizeVolume(volume: VoxelVolume): undefined
-    FinalizeVolumeAsDynamic(volume: VoxelVolume): undefined
-    RebuildDynamicProxy(volume: VoxelVolume): undefined
-    SetMinFragmentVoxels(voxels: number): undefined
+    FinalizeVolume(volume: VoxelVolume): LuaMultiReturn<[undefined]>
+    FinalizeVolumeAsDynamic(volume: VoxelVolume): LuaMultiReturn<[undefined]>
+    RebuildDynamicProxy(volume: VoxelVolume): LuaMultiReturn<[undefined]>
+    SetMinFragmentVoxels(voxels: number): LuaMultiReturn<[undefined]>
     GetMinFragmentVoxels(): number
-    SetMaxFrozenFragments(count: number): undefined
+    SetMaxFrozenFragments(count: number): LuaMultiReturn<[undefined]>
     GetMaxFrozenFragments(): number
     GetFrozenFragmentCount(): number
-    SetSpallChunkVoxels(voxelsPerSide: number): undefined
+    SetSpallChunkVoxels(voxelsPerSide: number): LuaMultiReturn<[undefined]>
     GetSpallChunkVoxels(): number
-    SetSpallSpeed(speed: number): undefined
+    SetSpallSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetSpallSpeed(): number
-    SetMaxSpallChunks(count: number): undefined
+    SetMaxSpallChunks(count: number): LuaMultiReturn<[undefined]>
     GetMaxSpallChunks(): number
-    SetDamageNoise(amount: number): undefined
-    SetStressBreakFactor(factor: number): undefined
+    SetDamageNoise(amount: number): LuaMultiReturn<[undefined]>
+    SetStressBreakFactor(factor: number): LuaMultiReturn<[undefined]>
     GetStressBreakFactor(): number
-    SetContactEventThreshold(minClosingSpeed: number): undefined
+    SetContactEventThreshold(minClosingSpeed: number): LuaMultiReturn<[undefined]>
     GetContactEventThreshold(): number
     GetDamageNoise(): number
-    SetMinDamageableVoxels(voxels: number): undefined
+    SetMinDamageableVoxels(voxels: number): LuaMultiReturn<[undefined]>
     GetMinDamageableVoxels(): number
-    SetDebrisMaxAge(seconds: number): undefined
+    SetDebrisMaxAge(seconds: number): LuaMultiReturn<[undefined]>
     GetDebrisMaxAge(): number
-    RemoveVolume(volume: VoxelVolume): undefined
-    ApplyRadialImpulse(worldCenter: Vector3, radius: number, impulse: number): undefined
+    RemoveVolume(volume: VoxelVolume): LuaMultiReturn<[undefined]>
+    ApplyRadialImpulse(
+      worldCenter: Vector3,
+      radius: number,
+      impulse: number,
+    ): LuaMultiReturn<[undefined]>
     ApplyDamage(
       volume: VoxelVolume,
       worldCenter: Vector3,
@@ -370,22 +377,22 @@ declare module 'maker/internal' {
     GetVolume(index: number): VoxelVolume
     GetLastSpawnedFragmentCount(): number
     GetLastSpawnedFragment(index: number): VoxelVolume
-    OptimizeBroadPhase(): undefined
-    SetMeshStreamingEnabled(enable: boolean): undefined
+    OptimizeBroadPhase(): LuaMultiReturn<[undefined]>
+    SetMeshStreamingEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsMeshStreamingEnabled(): boolean
-    SetMeshStreamingDistance(distance: number): undefined
+    SetMeshStreamingDistance(distance: number): LuaMultiReturn<[undefined]>
     GetMeshStreamingDistance(): number
-    SetMeshStreamingReferencePosition(position: Vector3): undefined
-    ClearMeshStreamingReferencePosition(): undefined
+    SetMeshStreamingReferencePosition(position: Vector3): LuaMultiReturn<[undefined]>
+    ClearMeshStreamingReferencePosition(): LuaMultiReturn<[undefined]>
     SetDdaResidencySourcePosition(sourceId: number, position: Vector3): boolean
     RemoveDdaResidencySource(sourceId: number): boolean
-    ClearDdaResidencySources(): undefined
+    ClearDdaResidencySources(): LuaMultiReturn<[undefined]>
     GetPendingMeshJobCount(): number
     GetDdaStatsString(): string
     GetNetworkStatsString(): string
-    SetMeshLodDistance(distance: number): undefined
+    SetMeshLodDistance(distance: number): LuaMultiReturn<[undefined]>
     GetMeshLodDistance(): number
-    SetMeshScreenCullSize(pixels: number): undefined
+    SetMeshScreenCullSize(pixels: number): LuaMultiReturn<[undefined]>
     GetMeshScreenCullSize(): number
     SetPaletteEntry(
       index: number,
@@ -393,7 +400,7 @@ declare module 'maker/internal' {
       hardness: number,
       debrisStyle?: number,
       domain?: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetPaletteBankCount(domain?: number): number
     GetPaletteBankLimit(): number
     GetPaletteSlotStats(domain?: number): VoxelPaletteSlotStats
@@ -407,24 +414,24 @@ declare module 'maker/internal' {
       specular: number,
       emissive?: Color,
       domain?: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetPaletteRoughness(index: number, domain?: number): number
     GetPaletteMetallic(index: number, domain?: number): number
     GetPaletteSpecular(index: number, domain?: number): number
     GetPaletteEmissive(index: number, domain?: number): Color
-    SetPaletteCutColor(index: number, color: Color, domain?: number): undefined
+    SetPaletteCutColor(index: number, color: Color, domain?: number): LuaMultiReturn<[undefined]>
     GetPaletteCutColor(index: number, domain?: number): Color
     GetPaletteTexture(domain?: number): Texture2D
     GetPaletteMaterial(bank?: number, domain?: number): Material
-    SetDdaRenderingEnabled(enable: boolean): undefined
+    SetDdaRenderingEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsDdaRenderingEnabled(): boolean
     InitializeShadowVolume(boundsMin: Vector3, boundsMax: Vector3, texelSize: number): boolean
     InitializeShadowVolumeFromCurrentVolumes(texelSize: number, sunExtend?: number): boolean
-    ShutdownShadowVolume(): undefined
+    ShutdownShadowVolume(): LuaMultiReturn<[undefined]>
     IsShadowVolumeEnabled(): boolean
-    SetShadowVolumeQuery(query: VoxelShadowVolumeQuery): undefined
+    SetShadowVolumeQuery(query: VoxelShadowVolumeQuery): LuaMultiReturn<[undefined]>
     GetShadowVolumeQuery(): VoxelShadowVolumeQuery
-    SetShadowVolumeJitter(scale: number): undefined
+    SetShadowVolumeJitter(scale: number): LuaMultiReturn<[undefined]>
     GetShadowVolumeJitter(): number
     Raycast(
       ray: Ray,
@@ -450,13 +457,13 @@ declare module 'maker/internal' {
       maxDistance: number,
       collisionMask?: number,
     ): VoxelRaycastResult
-    SetDefaultFriction(friction: number): undefined
+    SetDefaultFriction(friction: number): LuaMultiReturn<[undefined]>
     GetDefaultFriction(): number
-    SetWaterEnabled(enable: boolean): undefined
+    SetWaterEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsWaterEnabled(): boolean
-    SetWaterLevel(level: number): undefined
+    SetWaterLevel(level: number): LuaMultiReturn<[undefined]>
     GetWaterLevel(): number
-    SetWaterDrag(linearDrag: number, angularDrag: number): undefined
+    SetWaterDrag(linearDrag: number, angularDrag: number): LuaMultiReturn<[undefined]>
   }
   const VoxelPhysicsWorld: {}
   const VOXEL_PALETTE_REPLICATED: number

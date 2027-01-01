@@ -31,13 +31,13 @@ declare module 'maker/internal' {
     motorSpeed: number
     frequencyHz: number
     dampingRatio: number
-    SetAnchor(anchor: Vector2): undefined
-    SetAxis(axis: Vector2): undefined
-    SetEnableMotor(enableMotor: boolean): undefined
-    SetMaxMotorTorque(maxMotorTorque: number): undefined
-    SetMotorSpeed(motorSpeed: number): undefined
-    SetFrequencyHz(frequencyHz: number): undefined
-    SetDampingRatio(dampingRatio: number): undefined
+    SetAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetAxis(axis: Vector2): LuaMultiReturn<[undefined]>
+    SetEnableMotor(enableMotor: boolean): LuaMultiReturn<[undefined]>
+    SetMaxMotorTorque(maxMotorTorque: number): LuaMultiReturn<[undefined]>
+    SetMotorSpeed(motorSpeed: number): LuaMultiReturn<[undefined]>
+    SetFrequencyHz(frequencyHz: number): LuaMultiReturn<[undefined]>
+    SetDampingRatio(dampingRatio: number): LuaMultiReturn<[undefined]>
     GetAnchor(): Vector2
     GetAxis(): Vector2
     GetEnableMotor(): boolean

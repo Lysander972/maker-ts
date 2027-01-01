@@ -10,13 +10,13 @@ declare module 'maker/internal' {
     center: Vector2
     size: Vector2
     halfSize: Vector2
-    Define(rect: Rect): undefined
-    Define(min: Vector2, max: Vector2): undefined
-    Define(point: Vector2): undefined
-    Merge(point: Vector2): undefined
-    Merge(rect: Rect): undefined
-    Clear(): undefined
-    Clip(rect: Rect): undefined
+    Define(rect: Rect): LuaMultiReturn<[undefined]>
+    Define(min: Vector2, max: Vector2): LuaMultiReturn<[undefined]>
+    Define(point: Vector2): LuaMultiReturn<[undefined]>
+    Merge(point: Vector2): LuaMultiReturn<[undefined]>
+    Merge(rect: Rect): LuaMultiReturn<[undefined]>
+    Clear(): LuaMultiReturn<[undefined]>
+    Clip(rect: Rect): LuaMultiReturn<[undefined]>
     Defined(): boolean
     Center(): Vector2
     Size(): Vector2
@@ -58,8 +58,8 @@ declare module 'maker/internal' {
     Width(): number
     Height(): number
     IsInside(point: IntVector2): Intersection
-    Clip(rect: IntRect): undefined
-    Merge(rect: IntRect): undefined
+    Clip(rect: IntRect): LuaMultiReturn<[undefined]>
+    Merge(rect: IntRect): LuaMultiReturn<[undefined]>
   }
   const IntRect: {
     (left: number, top: number, right: number, bottom: number): IntRect

@@ -64,17 +64,17 @@ declare module 'maker/internal' {
     splitImpulse: boolean
     fps: number
     maxNetworkAngularVelocity: number
-    Update(timeStep: number): undefined
-    UpdateCollisions(): undefined
-    SetFps(fps: number): undefined
-    SetGravity(gravity: Vector3): undefined
-    SetMaxSubSteps(num: number): undefined
-    SetNumIterations(num: number): undefined
-    SetUpdateEnabled(enable: boolean): undefined
-    SetInterpolation(enable: boolean): undefined
-    SetInternalEdge(enable: boolean): undefined
-    SetSplitImpulse(enable: boolean): undefined
-    SetMaxNetworkAngularVelocity(velocity: number): undefined
+    Update(timeStep: number): LuaMultiReturn<[undefined]>
+    UpdateCollisions(): LuaMultiReturn<[undefined]>
+    SetFps(fps: number): LuaMultiReturn<[undefined]>
+    SetGravity(gravity: Vector3): LuaMultiReturn<[undefined]>
+    SetMaxSubSteps(num: number): LuaMultiReturn<[undefined]>
+    SetNumIterations(num: number): LuaMultiReturn<[undefined]>
+    SetUpdateEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetInterpolation(enable: boolean): LuaMultiReturn<[undefined]>
+    SetInternalEdge(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSplitImpulse(enable: boolean): LuaMultiReturn<[undefined]>
+    SetMaxNetworkAngularVelocity(velocity: number): LuaMultiReturn<[undefined]>
     Raycast(
       ray: Ray,
       maxDistance: number,
@@ -106,8 +106,8 @@ declare module 'maker/internal' {
     GetRigidBodies(box: BoundingBox, collisionMask?: number): ReadonlyArray<RigidBody>
     GetRigidBodies(body: RigidBody): ReadonlyArray<RigidBody>
     GetCollidingBodies(body: RigidBody): ReadonlyArray<RigidBody>
-    DrawDebugGeometry(depthTest: boolean): undefined
-    RemoveCachedGeometry(model: Model): undefined
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
+    RemoveCachedGeometry(model: Model): LuaMultiReturn<[undefined]>
     GetGravity(): Vector3
     GetMaxSubSteps(): number
     GetNumIterations(): number

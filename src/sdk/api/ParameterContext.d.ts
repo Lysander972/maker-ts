@@ -30,22 +30,22 @@ declare module 'maker/internal' {
       defaultValue?: VariantInput,
       minValue?: number,
       maxValue?: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     HasParameter(name: string): boolean
-    SetFloat(name: string, value: number): undefined
-    SetInt(name: string, value: number): undefined
-    SetBool(name: string, value: boolean): undefined
-    SetTrigger(name: string): undefined
+    SetFloat(name: string, value: number): LuaMultiReturn<[undefined]>
+    SetInt(name: string, value: number): LuaMultiReturn<[undefined]>
+    SetBool(name: string, value: boolean): LuaMultiReturn<[undefined]>
+    SetTrigger(name: string): LuaMultiReturn<[undefined]>
     GetFloat(name: string): number
     GetInt(name: string): number
     GetBool(name: string): boolean
     IsTriggerActivated(name: string): boolean
-    SetValue(name: string, value: VariantInput): undefined
+    SetValue(name: string, value: VariantInput): LuaMultiReturn<[undefined]>
     GetValue(name: string): Variant
-    Clear(): undefined
-    ResetToDefaults(): undefined
-    ResetTriggers(): undefined
-    DebugPrint(): undefined
+    Clear(): LuaMultiReturn<[undefined]>
+    ResetToDefaults(): LuaMultiReturn<[undefined]>
+    ResetTriggers(): LuaMultiReturn<[undefined]>
+    DebugPrint(): LuaMultiReturn<[undefined]>
   }
   const ParameterContext: {}
 }

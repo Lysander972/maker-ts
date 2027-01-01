@@ -7,16 +7,16 @@ declare module 'maker/internal' {
     rect: IntRect
     renderPath: RenderPath
     drawDebug: boolean
-    SetScene(scene: Scene): undefined
-    SetCamera(camera: Camera): undefined
-    SetCullCamera(camera: Camera): undefined
-    SetRect(rect: IntRect): undefined
-    SetRenderPath(path: RenderPath): undefined
-    SetRenderPath(file: XMLFile): undefined
-    SetDrawDebug(enable: boolean): undefined
-    SetViewClusterEnabled(enable: boolean): undefined
+    SetScene(scene: Scene): LuaMultiReturn<[undefined]>
+    SetCamera(camera: Camera): LuaMultiReturn<[undefined]>
+    SetCullCamera(camera: Camera): LuaMultiReturn<[undefined]>
+    SetRect(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetRenderPath(path: RenderPath): LuaMultiReturn<[undefined]>
+    SetRenderPath(file: XMLFile): LuaMultiReturn<[undefined]>
+    SetDrawDebug(enable: boolean): LuaMultiReturn<[undefined]>
+    SetViewClusterEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsViewClusterEnabled(): boolean
-    ResetView(): undefined
+    ResetView(): LuaMultiReturn<[undefined]>
     GetScene(): Scene
     GetCamera(): Camera
     GetWaterState(): WaterViewState
@@ -30,11 +30,11 @@ declare module 'maker/internal' {
     CaptureRenderTarget(
       targetName: string,
       callback: (this: void, success: boolean, image: Image) => undefined,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     CaptureRenderTargetCPU(
       targetName: string,
       callback: (this: void, success: boolean, texture: CPUTexture) => undefined,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
   }
   const Viewport: {
     (scene: Scene, camera: Camera, renderPath?: RenderPath): Viewport

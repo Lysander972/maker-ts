@@ -72,25 +72,25 @@ declare module 'maker/internal' {
     localVelocityY: number
     smoothMoveSpeed: number
     moveDirection: number
-    SetRotationSpeed(speed: number): undefined
+    SetRotationSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetRotationSpeed(): number
-    SetAutoRotateToMoveDir(enable: boolean): undefined
+    SetAutoRotateToMoveDir(enable: boolean): LuaMultiReturn<[undefined]>
     GetAutoRotateToMoveDir(): boolean
-    SetAirControlFactor(factor: number): undefined
+    SetAirControlFactor(factor: number): LuaMultiReturn<[undefined]>
     GetAirControlFactor(): number
-    SetAirFriction(friction: number): undefined
+    SetAirFriction(friction: number): LuaMultiReturn<[undefined]>
     GetAirFriction(): number
-    SetAirSpeedRatio(ratio: number): undefined
+    SetAirSpeedRatio(ratio: number): LuaMultiReturn<[undefined]>
     GetAirSpeedRatio(): number
-    SetWalkSpeed(speed: number): undefined
+    SetWalkSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetWalkSpeed(): number
-    SetRunSpeed(speed: number): undefined
+    SetRunSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetRunSpeed(): number
-    SetEnableWalkMode(enable: boolean): undefined
+    SetEnableWalkMode(enable: boolean): LuaMultiReturn<[undefined]>
     GetEnableWalkMode(): boolean
-    SetApplyRootMotion(enable: boolean): undefined
+    SetApplyRootMotion(enable: boolean): LuaMultiReturn<[undefined]>
     GetApplyRootMotion(): boolean
-    SetApplyRootMotionChannels(channels: number): undefined
+    SetApplyRootMotionChannels(channels: number): LuaMultiReturn<[undefined]>
     GetApplyRootMotionChannels(): number
     GetMoveSpeed(): number
     IsMoving(): boolean

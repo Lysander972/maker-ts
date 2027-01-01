@@ -141,9 +141,9 @@ export class Vector2Instance {
       kind: 'string',
     })
   }
-  public static new(vector: Vector2): Vector2
-  public static new(x: number, y: number): Vector2
-  public static new(): Vector2
+  public static new(...args: [vector: Vector2]): Vector2
+  public static new(...args: [x: number, y: number]): Vector2
+  public static new(...args: []): Vector2
   public static new(...args: [vector: Vector2] | [x: number, y: number] | []): Vector2 {
     switch (args.length) {
       case 0: {
@@ -176,9 +176,9 @@ export class Vector2Instance {
   }
 }
 export type Vector2 = Vector2Instance
-export function Vector2(vector: Vector2): Vector2
-export function Vector2(x: number, y: number): Vector2
-export function Vector2(): Vector2
+export function Vector2(...args: [vector: Vector2]): Vector2
+export function Vector2(...args: [x: number, y: number]): Vector2
+export function Vector2(...args: []): Vector2
 export function Vector2(...args: [vector: Vector2] | [x: number, y: number] | []): Vector2 {
   switch (args.length) {
     case 0: {
@@ -415,12 +415,12 @@ export class Vector3Instance {
       { kind: 'string' },
     )
   }
-  public static new(vector: Vector3): Vector3
-  public static new(vector: Vector2, z: number): Vector3
-  public static new(vector: Vector2): Vector3
-  public static new(x: number, y: number, z: number): Vector3
-  public static new(x: number, y: number): Vector3
-  public static new(): Vector3
+  public static new(...args: [vector: Vector3]): Vector3
+  public static new(...args: [vector: Vector2, z: number]): Vector3
+  public static new(...args: [vector: Vector2]): Vector3
+  public static new(...args: [x: number, y: number, z: number]): Vector3
+  public static new(...args: [x: number, y: number]): Vector3
+  public static new(...args: []): Vector3
   public static new(
     ...args:
       | [vector: Vector3]
@@ -485,12 +485,12 @@ export class Vector3Instance {
   }
 }
 export type Vector3 = Vector3Instance
-export function Vector3(vector: Vector3): Vector3
-export function Vector3(vector: Vector2, z: number): Vector3
-export function Vector3(vector: Vector2): Vector3
-export function Vector3(x: number, y: number, z: number): Vector3
-export function Vector3(x: number, y: number): Vector3
-export function Vector3(): Vector3
+export function Vector3(...args: [vector: Vector3]): Vector3
+export function Vector3(...args: [vector: Vector2, z: number]): Vector3
+export function Vector3(...args: [vector: Vector2]): Vector3
+export function Vector3(...args: [x: number, y: number, z: number]): Vector3
+export function Vector3(...args: [x: number, y: number]): Vector3
+export function Vector3(...args: []): Vector3
 export function Vector3(
   ...args:
     | [vector: Vector3]
@@ -657,10 +657,10 @@ export class Vector4Instance {
       kind: 'string',
     })
   }
-  public static new(vector: Vector4): Vector4
-  public static new(vector: Vector3, w: number): Vector4
-  public static new(x: number, y: number, z: number, w: number): Vector4
-  public static new(): Vector4
+  public static new(...args: [vector: Vector4]): Vector4
+  public static new(...args: [vector: Vector3, w: number]): Vector4
+  public static new(...args: [x: number, y: number, z: number, w: number]): Vector4
+  public static new(...args: []): Vector4
   public static new(
     ...args:
       | [vector: Vector4]
@@ -710,10 +710,10 @@ export class Vector4Instance {
   }
 }
 export type Vector4 = Vector4Instance
-export function Vector4(vector: Vector4): Vector4
-export function Vector4(vector: Vector3, w: number): Vector4
-export function Vector4(x: number, y: number, z: number, w: number): Vector4
-export function Vector4(): Vector4
+export function Vector4(...args: [vector: Vector4]): Vector4
+export function Vector4(...args: [vector: Vector3, w: number]): Vector4
+export function Vector4(...args: [x: number, y: number, z: number, w: number]): Vector4
+export function Vector4(...args: []): Vector4
 export function Vector4(
   ...args:
     | [vector: Vector4]
@@ -824,9 +824,9 @@ export class IntVector2Instance {
       kind: 'number',
     })
   }
-  public static new(x: number, y: number): IntVector2
-  public static new(rhs: IntVector2): IntVector2
-  public static new(): IntVector2
+  public static new(...args: [x: number, y: number]): IntVector2
+  public static new(...args: [rhs: IntVector2]): IntVector2
+  public static new(...args: []): IntVector2
   public static new(...args: [x: number, y: number] | [rhs: IntVector2] | []): IntVector2 {
     switch (args.length) {
       case 0: {
@@ -861,9 +861,9 @@ export class IntVector2Instance {
   }
 }
 export type IntVector2 = IntVector2Instance
-export function IntVector2(x: number, y: number): IntVector2
-export function IntVector2(rhs: IntVector2): IntVector2
-export function IntVector2(): IntVector2
+export function IntVector2(...args: [x: number, y: number]): IntVector2
+export function IntVector2(...args: [rhs: IntVector2]): IntVector2
+export function IntVector2(...args: []): IntVector2
 export function IntVector2(...args: [x: number, y: number] | [rhs: IntVector2] | []): IntVector2 {
   switch (args.length) {
     case 0: {
@@ -971,9 +971,9 @@ export class IntVector3Instance {
       kind: 'number',
     })
   }
-  public static new(x: number, y: number, z: number): IntVector3
-  public static new(rhs: IntVector3): IntVector3
-  public static new(): IntVector3
+  public static new(...args: [x: number, y: number, z: number]): IntVector3
+  public static new(...args: [rhs: IntVector3]): IntVector3
+  public static new(...args: []): IntVector3
   public static new(
     ...args: [x: number, y: number, z: number] | [rhs: IntVector3] | []
   ): IntVector3 {
@@ -1010,9 +1010,9 @@ export class IntVector3Instance {
   }
 }
 export type IntVector3 = IntVector3Instance
-export function IntVector3(x: number, y: number, z: number): IntVector3
-export function IntVector3(rhs: IntVector3): IntVector3
-export function IntVector3(): IntVector3
+export function IntVector3(...args: [x: number, y: number, z: number]): IntVector3
+export function IntVector3(...args: [rhs: IntVector3]): IntVector3
+export function IntVector3(...args: []): IntVector3
 export function IntVector3(
   ...args: [x: number, y: number, z: number] | [rhs: IntVector3] | []
 ): IntVector3 {
@@ -1178,17 +1178,20 @@ export class ColorInstance {
     )
   }
   public FromUInt(color: number): void {
-    checkSdkReturn(this.native.FromUInt(color), 'Color:FromUInt .emmylua/Color.d.lua:66 #1', {
+    const [result] = this.native.FromUInt(color)
+    checkSdkReturn(result, 'Color:FromUInt .emmylua/Color.d.lua:66 #1', {
       kind: 'nil',
     })
   }
   public FromHSL(h: number, s: number, l: number, a: number): void {
-    checkSdkReturn(this.native.FromHSL(h, s, l, a), 'Color:FromHSL .emmylua/Color.d.lua:73 #1', {
+    const [result] = this.native.FromHSL(h, s, l, a)
+    checkSdkReturn(result, 'Color:FromHSL .emmylua/Color.d.lua:73 #1', {
       kind: 'nil',
     })
   }
   public FromHSV(h: number, s: number, v: number, a: number): void {
-    checkSdkReturn(this.native.FromHSV(h, s, v, a), 'Color:FromHSV .emmylua/Color.d.lua:80 #1', {
+    const [result] = this.native.FromHSV(h, s, v, a)
+    checkSdkReturn(result, 'Color:FromHSV .emmylua/Color.d.lua:80 #1', {
       kind: 'nil',
     })
   }
@@ -1273,12 +1276,14 @@ export class ColorInstance {
     })
   }
   public Clip(...options: [clipAlpha?: boolean]): void {
-    checkSdkReturn(this.native.Clip(...options), 'Color:Clip .emmylua/Color.d.lua:126 #1', {
+    const [result] = this.native.Clip(...options)
+    checkSdkReturn(result, 'Color:Clip .emmylua/Color.d.lua:126 #1', {
       kind: 'nil',
     })
   }
   public Invert(...options: [invertAlpha?: boolean]): void {
-    checkSdkReturn(this.native.Invert(...options), 'Color:Invert .emmylua/Color.d.lua:130 #1', {
+    const [result] = this.native.Invert(...options)
+    checkSdkReturn(result, 'Color:Invert .emmylua/Color.d.lua:130 #1', {
       kind: 'nil',
     })
   }
@@ -1310,11 +1315,11 @@ export class ColorInstance {
       kind: 'string',
     })
   }
-  public static new(color: Color): Color
-  public static new(color: Color, a: number): Color
-  public static new(r: number, g: number, b: number): Color
-  public static new(r: number, g: number, b: number, a: number): Color
-  public static new(): Color
+  public static new(...args: [color: Color]): Color
+  public static new(...args: [color: Color, a: number]): Color
+  public static new(...args: [r: number, g: number, b: number]): Color
+  public static new(...args: [r: number, g: number, b: number, a: number]): Color
+  public static new(...args: []): Color
   public static new(
     ...args:
       | [color: Color]
@@ -1372,11 +1377,11 @@ export class ColorInstance {
   }
 }
 export type Color = ColorInstance
-export function Color(color: Color): Color
-export function Color(color: Color, a: number): Color
-export function Color(r: number, g: number, b: number): Color
-export function Color(r: number, g: number, b: number, a: number): Color
-export function Color(): Color
+export function Color(...args: [color: Color]): Color
+export function Color(...args: [color: Color, a: number]): Color
+export function Color(...args: [r: number, g: number, b: number]): Color
+export function Color(...args: [r: number, g: number, b: number, a: number]): Color
+export function Color(...args: []): Color
 export function Color(
   ...args:
     | [color: Color]
@@ -1508,46 +1513,36 @@ export class QuaternionInstance {
     return QuaternionInstance.wrap(this.native.IDENTITY)
   }
   public FromAngleAxis(angle: number, axis: Vector3): void {
-    checkSdkReturn(
-      this.native.FromAngleAxis(angle, axis.native),
-      'Quaternion:FromAngleAxis .emmylua/Quaternion.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FromAngleAxis(angle, axis.native)
+    checkSdkReturn(result, 'Quaternion:FromAngleAxis .emmylua/Quaternion.d.lua:60 #1', {
+      kind: 'nil',
+    })
   }
   public FromEulerAngles(x: number, y: number, z: number): void {
-    checkSdkReturn(
-      this.native.FromEulerAngles(x, y, z),
-      'Quaternion:FromEulerAngles .emmylua/Quaternion.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FromEulerAngles(x, y, z)
+    checkSdkReturn(result, 'Quaternion:FromEulerAngles .emmylua/Quaternion.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
   public FromRotationTo(start: Vector3, end_: Vector3): void {
-    checkSdkReturn(
-      this.native.FromRotationTo(start.native, end_.native),
-      'Quaternion:FromRotationTo .emmylua/Quaternion.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FromRotationTo(start.native, end_.native)
+    checkSdkReturn(result, 'Quaternion:FromRotationTo .emmylua/Quaternion.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
   public FromAxes(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): void {
-    checkSdkReturn(
-      this.native.FromAxes(xAxis.native, yAxis.native, zAxis.native),
-      'Quaternion:FromAxes .emmylua/Quaternion.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FromAxes(xAxis.native, yAxis.native, zAxis.native)
+    checkSdkReturn(result, 'Quaternion:FromAxes .emmylua/Quaternion.d.lua:77 #1', { kind: 'nil' })
   }
   public FromRotationMatrix(matrix: Matrix3): void {
-    checkSdkReturn(
-      this.native.FromRotationMatrix(matrix.native),
-      'Quaternion:FromRotationMatrix .emmylua/Quaternion.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FromRotationMatrix(matrix.native)
+    checkSdkReturn(result, 'Quaternion:FromRotationMatrix .emmylua/Quaternion.d.lua:81 #1', {
+      kind: 'nil',
+    })
   }
   public Normalize(): void {
-    checkSdkReturn(
-      this.native.Normalize(),
-      'Quaternion:Normalize .emmylua/Quaternion.d.lua:89 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Normalize()
+    checkSdkReturn(result, 'Quaternion:Normalize .emmylua/Quaternion.d.lua:89 #1', { kind: 'nil' })
   }
   public Normalized(): Quaternion {
     return QuaternionInstance.wrap(
@@ -1682,15 +1677,15 @@ export class QuaternionInstance {
       { kind: 'string' },
     )
   }
-  public static new(quat: Quaternion): Quaternion
-  public static new(w: number, x: number, y: number, z: number): Quaternion
-  public static new(angle: number, axis: Vector3): Quaternion
-  public static new(angle: number): Quaternion
-  public static new(x: number, y: number, z: number): Quaternion
-  public static new(start: Vector3, endValue: Vector3): Quaternion
-  public static new(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
-  public static new(matrix: Matrix3): Quaternion
-  public static new(): Quaternion
+  public static new(...args: [quat: Quaternion]): Quaternion
+  public static new(...args: [w: number, x: number, y: number, z: number]): Quaternion
+  public static new(...args: [angle: number, axis: Vector3]): Quaternion
+  public static new(...args: [angle: number]): Quaternion
+  public static new(...args: [x: number, y: number, z: number]): Quaternion
+  public static new(...args: [start: Vector3, endValue: Vector3]): Quaternion
+  public static new(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion
+  public static new(...args: [matrix: Matrix3]): Quaternion
+  public static new(...args: []): Quaternion
   public static new(
     ...args:
       | [quat: Quaternion]
@@ -1794,8 +1789,8 @@ export class QuaternionInstance {
       }
     }
   }
-  public FromLookRotation(direction: Vector3): boolean
-  public FromLookRotation(direction: Vector3, up: Vector3): boolean
+  public FromLookRotation(...args: [direction: Vector3]): boolean
+  public FromLookRotation(...args: [direction: Vector3, up: Vector3]): boolean
   public FromLookRotation(direction: Vector3, ...options: [] | [up: Vector3]): boolean {
     switch (options.length) {
       case 0: {
@@ -1817,15 +1812,15 @@ export class QuaternionInstance {
   }
 }
 export type Quaternion = QuaternionInstance
-export function Quaternion(quat: Quaternion): Quaternion
-export function Quaternion(w: number, x: number, y: number, z: number): Quaternion
-export function Quaternion(angle: number, axis: Vector3): Quaternion
-export function Quaternion(angle: number): Quaternion
-export function Quaternion(x: number, y: number, z: number): Quaternion
-export function Quaternion(start: Vector3, endValue: Vector3): Quaternion
-export function Quaternion(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion
-export function Quaternion(matrix: Matrix3): Quaternion
-export function Quaternion(): Quaternion
+export function Quaternion(...args: [quat: Quaternion]): Quaternion
+export function Quaternion(...args: [w: number, x: number, y: number, z: number]): Quaternion
+export function Quaternion(...args: [angle: number, axis: Vector3]): Quaternion
+export function Quaternion(...args: [angle: number]): Quaternion
+export function Quaternion(...args: [x: number, y: number, z: number]): Quaternion
+export function Quaternion(...args: [start: Vector3, endValue: Vector3]): Quaternion
+export function Quaternion(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion
+export function Quaternion(...args: [matrix: Matrix3]): Quaternion
+export function Quaternion(...args: []): Quaternion
 export function Quaternion(
   ...args:
     | [quat: Quaternion]
@@ -1962,11 +1957,8 @@ export class Matrix2Instance {
     return Matrix2Instance.wrap(this.native.IDENTITY)
   }
   public SetScale(scale: Vector2): void {
-    checkSdkReturn(
-      this.native.SetScale(scale.native),
-      'Matrix2:SetScale .emmylua/Matrix2.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'Matrix2:SetScale .emmylua/Matrix2.d.lua:31 #1', { kind: 'nil' })
   }
   public Scale(): Vector2 {
     return Vector2Instance.wrap(
@@ -2013,19 +2005,21 @@ export class Matrix2Instance {
       kind: 'string',
     })
   }
-  public static new(matrix: Matrix2): Matrix2
+  public static new(...args: [matrix: Matrix2]): Matrix2
   public static new(
-    v00: number,
-    v01: number,
-    v02: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v20: number,
-    v21: number,
-    v22: number,
+    ...args: [
+      v00: number,
+      v01: number,
+      v02: number,
+      v10: number,
+      v11: number,
+      v12: number,
+      v20: number,
+      v21: number,
+      v22: number,
+    ]
   ): Matrix2
-  public static new(): Matrix2
+  public static new(...args: []): Matrix2
   public static new(
     ...args:
       | [matrix: Matrix2]
@@ -2073,25 +2067,28 @@ export class Matrix2Instance {
     }
   }
   public SetScaleByScale(scale: number): void {
-    checkSdkReturn(this.native.SetScale(scale), 'Matrix2:SetScale .emmylua/Matrix2.d.lua:35 #1', {
+    const [result] = this.native.SetScale(scale)
+    checkSdkReturn(result, 'Matrix2:SetScale .emmylua/Matrix2.d.lua:35 #1', {
       kind: 'nil',
     })
   }
 }
 export type Matrix2 = Matrix2Instance
-export function Matrix2(matrix: Matrix2): Matrix2
+export function Matrix2(...args: [matrix: Matrix2]): Matrix2
 export function Matrix2(
-  v00: number,
-  v01: number,
-  v02: number,
-  v10: number,
-  v11: number,
-  v12: number,
-  v20: number,
-  v21: number,
-  v22: number,
+  ...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v20: number,
+    v21: number,
+    v22: number,
+  ]
 ): Matrix2
-export function Matrix2(): Matrix2
+export function Matrix2(...args: []): Matrix2
 export function Matrix2(
   ...args:
     | [matrix: Matrix2]
@@ -2202,11 +2199,8 @@ export class Matrix3Instance {
     return Matrix3Instance.wrap(this.native.IDENTITY)
   }
   public SetScale(scale: Vector3): void {
-    checkSdkReturn(
-      this.native.SetScale(scale.native),
-      'Matrix3:SetScale .emmylua/Matrix3.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'Matrix3:SetScale .emmylua/Matrix3.d.lua:39 #1', { kind: 'nil' })
   }
   public Scale(): Vector3 {
     return Vector3Instance.wrap(
@@ -2253,19 +2247,21 @@ export class Matrix3Instance {
       kind: 'string',
     })
   }
-  public static new(matrix: Matrix3): Matrix3
+  public static new(...args: [matrix: Matrix3]): Matrix3
   public static new(
-    v00: number,
-    v01: number,
-    v02: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v20: number,
-    v21: number,
-    v22: number,
+    ...args: [
+      v00: number,
+      v01: number,
+      v02: number,
+      v10: number,
+      v11: number,
+      v12: number,
+      v20: number,
+      v21: number,
+      v22: number,
+    ]
   ): Matrix3
-  public static new(): Matrix3
+  public static new(...args: []): Matrix3
   public static new(
     ...args:
       | [matrix: Matrix3]
@@ -2313,25 +2309,28 @@ export class Matrix3Instance {
     }
   }
   public SetScaleByScale(scale: number): void {
-    checkSdkReturn(this.native.SetScale(scale), 'Matrix3:SetScale .emmylua/Matrix3.d.lua:43 #1', {
+    const [result] = this.native.SetScale(scale)
+    checkSdkReturn(result, 'Matrix3:SetScale .emmylua/Matrix3.d.lua:43 #1', {
       kind: 'nil',
     })
   }
 }
 export type Matrix3 = Matrix3Instance
-export function Matrix3(matrix: Matrix3): Matrix3
+export function Matrix3(...args: [matrix: Matrix3]): Matrix3
 export function Matrix3(
-  v00: number,
-  v01: number,
-  v02: number,
-  v10: number,
-  v11: number,
-  v12: number,
-  v20: number,
-  v21: number,
-  v22: number,
+  ...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v20: number,
+    v21: number,
+    v22: number,
+  ]
 ): Matrix3
-export function Matrix3(): Matrix3
+export function Matrix3(...args: []): Matrix3
 export function Matrix3(
   ...args:
     | [matrix: Matrix3]
@@ -2457,25 +2456,18 @@ export class Matrix3x4Instance {
     return Matrix3x4Instance.wrap(this.native.IDENTITY)
   }
   public SetTranslation(translation: Vector3): void {
-    checkSdkReturn(
-      this.native.SetTranslation(translation.native),
-      'Matrix3x4:SetTranslation .emmylua/Matrix3x4.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTranslation(translation.native)
+    checkSdkReturn(result, 'Matrix3x4:SetTranslation .emmylua/Matrix3x4.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public SetRotation(rotation: Matrix3): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'Matrix3x4:SetRotation .emmylua/Matrix3x4.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'Matrix3x4:SetRotation .emmylua/Matrix3x4.d.lua:63 #1', { kind: 'nil' })
   }
   public SetScale(scale: Vector3): void {
-    checkSdkReturn(
-      this.native.SetScale(scale.native),
-      'Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:67 #1', { kind: 'nil' })
   }
   public ToMatrix3(): Matrix3 {
     return Matrix3Instance.wrap(
@@ -2537,11 +2529,8 @@ export class Matrix3x4Instance {
     )
   }
   public Decompose(translation: Vector3, rotation: Quaternion, scale: Vector3): void {
-    checkSdkReturn(
-      this.native.Decompose(translation.native, rotation.native, scale.native),
-      'Matrix3x4:Decompose .emmylua/Matrix3x4.d.lua:99 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Decompose(translation.native, rotation.native, scale.native)
+    checkSdkReturn(result, 'Matrix3x4:Decompose .emmylua/Matrix3x4.d.lua:99 #1', { kind: 'nil' })
   }
   public Inverse(): Matrix3x4 {
     return Matrix3x4Instance.wrap(
@@ -2558,26 +2547,30 @@ export class Matrix3x4Instance {
       { kind: 'string' },
     )
   }
-  public static new(matrix: Matrix3x4): Matrix3x4
-  public static new(matrix: Matrix3): Matrix3x4
-  public static new(matrix: Matrix4): Matrix3x4
+  public static new(...args: [matrix: Matrix3x4]): Matrix3x4
+  public static new(...args: [matrix: Matrix3]): Matrix3x4
+  public static new(...args: [matrix: Matrix4]): Matrix3x4
   public static new(
-    v00: number,
-    v01: number,
-    v02: number,
-    v03: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v13: number,
-    v20: number,
-    v21: number,
-    v22: number,
-    v23: number,
+    ...args: [
+      v00: number,
+      v01: number,
+      v02: number,
+      v03: number,
+      v10: number,
+      v11: number,
+      v12: number,
+      v13: number,
+      v20: number,
+      v21: number,
+      v22: number,
+      v23: number,
+    ]
   ): Matrix3x4
-  public static new(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
-  public static new(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
-  public static new(): Matrix3x4
+  public static new(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4
+  public static new(
+    ...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]
+  ): Matrix3x4
+  public static new(...args: []): Matrix3x4
   public static new(
     ...args:
       | [matrix: Matrix3x4]
@@ -2667,34 +2660,37 @@ export class Matrix3x4Instance {
     }
   }
   public SetScaleByScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetScale(scale),
-      'Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale)
+    checkSdkReturn(result, 'Matrix3x4:SetScale .emmylua/Matrix3x4.d.lua:71 #1', { kind: 'nil' })
   }
 }
 export type Matrix3x4 = Matrix3x4Instance
-export function Matrix3x4(matrix: Matrix3x4): Matrix3x4
-export function Matrix3x4(matrix: Matrix3): Matrix3x4
-export function Matrix3x4(matrix: Matrix4): Matrix3x4
+export function Matrix3x4(...args: [matrix: Matrix3x4]): Matrix3x4
+export function Matrix3x4(...args: [matrix: Matrix3]): Matrix3x4
+export function Matrix3x4(...args: [matrix: Matrix4]): Matrix3x4
 export function Matrix3x4(
-  v00: number,
-  v01: number,
-  v02: number,
-  v03: number,
-  v10: number,
-  v11: number,
-  v12: number,
-  v13: number,
-  v20: number,
-  v21: number,
-  v22: number,
-  v23: number,
+  ...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v03: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v13: number,
+    v20: number,
+    v21: number,
+    v22: number,
+    v23: number,
+  ]
 ): Matrix3x4
-export function Matrix3x4(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4
-export function Matrix3x4(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4
-export function Matrix3x4(): Matrix3x4
+export function Matrix3x4(
+  ...args: [translation: Vector3, rotation: Quaternion, scale: number]
+): Matrix3x4
+export function Matrix3x4(
+  ...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]
+): Matrix3x4
+export function Matrix3x4(...args: []): Matrix3x4
 export function Matrix3x4(
   ...args:
     | [matrix: Matrix3x4]
@@ -2877,25 +2873,16 @@ export class Matrix4Instance {
     return Matrix4Instance.wrap(this.native.IDENTITY)
   }
   public SetTranslation(translation: Vector3): void {
-    checkSdkReturn(
-      this.native.SetTranslation(translation.native),
-      'Matrix4:SetTranslation .emmylua/Matrix4.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTranslation(translation.native)
+    checkSdkReturn(result, 'Matrix4:SetTranslation .emmylua/Matrix4.d.lua:54 #1', { kind: 'nil' })
   }
   public SetRotation(rotation: Matrix3): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'Matrix4:SetRotation .emmylua/Matrix4.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'Matrix4:SetRotation .emmylua/Matrix4.d.lua:58 #1', { kind: 'nil' })
   }
   public SetScale(scale: Vector3): void {
-    checkSdkReturn(
-      this.native.SetScale(scale.native),
-      'Matrix4:SetScale .emmylua/Matrix4.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'Matrix4:SetScale .emmylua/Matrix4.d.lua:62 #1', { kind: 'nil' })
   }
   public ToMatrix3(): Matrix3 {
     return Matrix3Instance.wrap(
@@ -2955,11 +2942,8 @@ export class Matrix4Instance {
     )
   }
   public Decompose(translation: Vector3, rotation: Quaternion, scale: Vector3): void {
-    checkSdkReturn(
-      this.native.Decompose(translation.native, rotation.native, scale.native),
-      'Matrix4:Decompose .emmylua/Matrix4.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Decompose(translation.native, rotation.native, scale.native)
+    checkSdkReturn(result, 'Matrix4:Decompose .emmylua/Matrix4.d.lua:94 #1', { kind: 'nil' })
   }
   public Inverse(): Matrix4 {
     return Matrix4Instance.wrap(
@@ -2976,27 +2960,29 @@ export class Matrix4Instance {
       { kind: 'string' },
     )
   }
-  public static new(matrix: Matrix4): Matrix4
-  public static new(matrix: Matrix3): Matrix4
+  public static new(...args: [matrix: Matrix4]): Matrix4
+  public static new(...args: [matrix: Matrix3]): Matrix4
   public static new(
-    v00: number,
-    v01: number,
-    v02: number,
-    v03: number,
-    v10: number,
-    v11: number,
-    v12: number,
-    v13: number,
-    v20: number,
-    v21: number,
-    v22: number,
-    v23: number,
-    v30: number,
-    v31: number,
-    v32: number,
-    v33: number,
+    ...args: [
+      v00: number,
+      v01: number,
+      v02: number,
+      v03: number,
+      v10: number,
+      v11: number,
+      v12: number,
+      v13: number,
+      v20: number,
+      v21: number,
+      v22: number,
+      v23: number,
+      v30: number,
+      v31: number,
+      v32: number,
+      v33: number,
+    ]
   ): Matrix4
-  public static new(): Matrix4
+  public static new(...args: []): Matrix4
   public static new(
     ...args:
       | [matrix: Matrix4]
@@ -3059,33 +3045,36 @@ export class Matrix4Instance {
     }
   }
   public SetScaleByScale(scale: number): void {
-    checkSdkReturn(this.native.SetScale(scale), 'Matrix4:SetScale .emmylua/Matrix4.d.lua:66 #1', {
+    const [result] = this.native.SetScale(scale)
+    checkSdkReturn(result, 'Matrix4:SetScale .emmylua/Matrix4.d.lua:66 #1', {
       kind: 'nil',
     })
   }
 }
 export type Matrix4 = Matrix4Instance
-export function Matrix4(matrix: Matrix4): Matrix4
-export function Matrix4(matrix: Matrix3): Matrix4
+export function Matrix4(...args: [matrix: Matrix4]): Matrix4
+export function Matrix4(...args: [matrix: Matrix3]): Matrix4
 export function Matrix4(
-  v00: number,
-  v01: number,
-  v02: number,
-  v03: number,
-  v10: number,
-  v11: number,
-  v12: number,
-  v13: number,
-  v20: number,
-  v21: number,
-  v22: number,
-  v23: number,
-  v30: number,
-  v31: number,
-  v32: number,
-  v33: number,
+  ...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v03: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v13: number,
+    v20: number,
+    v21: number,
+    v22: number,
+    v23: number,
+    v30: number,
+    v31: number,
+    v32: number,
+    v33: number,
+  ]
 ): Matrix4
-export function Matrix4(): Matrix4
+export function Matrix4(...args: []): Matrix4
 export function Matrix4(
   ...args:
     | [matrix: Matrix4]
@@ -3190,20 +3179,24 @@ export class RectInstance {
     return Vector2Instance.wrap(this.native.halfSize)
   }
   public Define(rect: Rect): void {
-    checkSdkReturn(this.native.Define(rect.native), 'Rect:Define .emmylua/Rect.d.lua:34 #1', {
+    const [result] = this.native.Define(rect.native)
+    checkSdkReturn(result, 'Rect:Define .emmylua/Rect.d.lua:34 #1', {
       kind: 'nil',
     })
   }
   public Merge(point: Vector2): void {
-    checkSdkReturn(this.native.Merge(point.native), 'Rect:Merge .emmylua/Rect.d.lua:47 #1', {
+    const [result] = this.native.Merge(point.native)
+    checkSdkReturn(result, 'Rect:Merge .emmylua/Rect.d.lua:47 #1', {
       kind: 'nil',
     })
   }
   public Clear(): void {
-    checkSdkReturn(this.native.Clear(), 'Rect:Clear .emmylua/Rect.d.lua:54 #1', { kind: 'nil' })
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'Rect:Clear .emmylua/Rect.d.lua:54 #1', { kind: 'nil' })
   }
   public Clip(rect: Rect): void {
-    checkSdkReturn(this.native.Clip(rect.native), 'Rect:Clip .emmylua/Rect.d.lua:58 #1', {
+    const [result] = this.native.Clip(rect.native)
+    checkSdkReturn(result, 'Rect:Clip .emmylua/Rect.d.lua:58 #1', {
       kind: 'nil',
     })
   }
@@ -3261,11 +3254,11 @@ export class RectInstance {
       kind: 'string',
     })
   }
-  public static new(rect: Rect): Rect
-  public static new(min: Vector2, max: Vector2): Rect
-  public static new(left: number, top: number, right: number, bottom: number): Rect
-  public static new(vector: Vector4): Rect
-  public static new(): Rect
+  public static new(...args: [rect: Rect]): Rect
+  public static new(...args: [min: Vector2, max: Vector2]): Rect
+  public static new(...args: [left: number, top: number, right: number, bottom: number]): Rect
+  public static new(...args: [vector: Vector4]): Rect
+  public static new(...args: []): Rect
   public static new(
     ...args:
       | [rect: Rect]
@@ -3320,19 +3313,18 @@ export class RectInstance {
     }
   }
   public DefineByVector2AndVector2(min: Vector2, max: Vector2): void {
-    checkSdkReturn(
-      this.native.Define(min.native, max.native),
-      'Rect:Define .emmylua/Rect.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(min.native, max.native)
+    checkSdkReturn(result, 'Rect:Define .emmylua/Rect.d.lua:39 #1', { kind: 'nil' })
   }
   public DefineByVector2(point: Vector2): void {
-    checkSdkReturn(this.native.Define(point.native), 'Rect:Define .emmylua/Rect.d.lua:43 #1', {
+    const [result] = this.native.Define(point.native)
+    checkSdkReturn(result, 'Rect:Define .emmylua/Rect.d.lua:43 #1', {
       kind: 'nil',
     })
   }
   public MergeByRect(rect: Rect): void {
-    checkSdkReturn(this.native.Merge(rect.native), 'Rect:Merge .emmylua/Rect.d.lua:51 #1', {
+    const [result] = this.native.Merge(rect.native)
+    checkSdkReturn(result, 'Rect:Merge .emmylua/Rect.d.lua:51 #1', {
       kind: 'nil',
     })
   }
@@ -3345,11 +3337,11 @@ export class RectInstance {
   }
 }
 export type Rect = RectInstance
-export function Rect(rect: Rect): Rect
-export function Rect(min: Vector2, max: Vector2): Rect
-export function Rect(left: number, top: number, right: number, bottom: number): Rect
-export function Rect(vector: Vector4): Rect
-export function Rect(): Rect
+export function Rect(...args: [rect: Rect]): Rect
+export function Rect(...args: [min: Vector2, max: Vector2]): Rect
+export function Rect(...args: [left: number, top: number, right: number, bottom: number]): Rect
+export function Rect(...args: [vector: Vector4]): Rect
+export function Rect(...args: []): Rect
 export function Rect(
   ...args:
     | [rect: Rect]
@@ -3483,12 +3475,14 @@ export class IntRectInstance {
     )
   }
   public Clip(rect: IntRect): void {
-    checkSdkReturn(this.native.Clip(rect.native), 'IntRect:Clip .emmylua/Rect.d.lua:128 #1', {
+    const [result] = this.native.Clip(rect.native)
+    checkSdkReturn(result, 'IntRect:Clip .emmylua/Rect.d.lua:128 #1', {
       kind: 'nil',
     })
   }
   public Merge(rect: IntRect): void {
-    checkSdkReturn(this.native.Merge(rect.native), 'IntRect:Merge .emmylua/Rect.d.lua:132 #1', {
+    const [result] = this.native.Merge(rect.native)
+    checkSdkReturn(result, 'IntRect:Merge .emmylua/Rect.d.lua:132 #1', {
       kind: 'nil',
     })
   }
@@ -3606,35 +3600,26 @@ export class BoundingBoxInstance {
     return Vector3Instance.wrap(this.native.halfSize)
   }
   public Define(box: BoundingBox): void {
-    checkSdkReturn(
-      this.native.Define(box.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(box.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:40 #1', { kind: 'nil' })
   }
   public Merge(point: Vector3): void {
-    checkSdkReturn(
-      this.native.Merge(point.native),
-      'BoundingBox:Merge .emmylua/BoundingBox.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Merge(point.native)
+    checkSdkReturn(result, 'BoundingBox:Merge .emmylua/BoundingBox.d.lua:74 #1', { kind: 'nil' })
   }
   public Clip(box: BoundingBox): void {
-    checkSdkReturn(
-      this.native.Clip(box.native),
-      'BoundingBox:Clip .emmylua/BoundingBox.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Clip(box.native)
+    checkSdkReturn(result, 'BoundingBox:Clip .emmylua/BoundingBox.d.lua:94 #1', { kind: 'nil' })
   }
   public Transform(transform: Matrix3): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'BoundingBox:Transform .emmylua/BoundingBox.d.lua:98 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'BoundingBox:Transform .emmylua/BoundingBox.d.lua:98 #1', {
+      kind: 'nil',
+    })
   }
   public Clear(): void {
-    checkSdkReturn(this.native.Clear(), 'BoundingBox:Clear .emmylua/BoundingBox.d.lua:105 #1', {
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'BoundingBox:Clear .emmylua/BoundingBox.d.lua:105 #1', {
       kind: 'nil',
     })
   }
@@ -3716,14 +3701,14 @@ export class BoundingBoxInstance {
       { kind: 'string' },
     )
   }
-  public static new(box: BoundingBox): BoundingBox
-  public static new(rect: Rect): BoundingBox
-  public static new(min: Vector3, max: Vector3): BoundingBox
-  public static new(min: number, max: number): BoundingBox
-  public static new(frustum: Frustum): BoundingBox
-  public static new(poly: Polyhedron): BoundingBox
-  public static new(sphere: Sphere): BoundingBox
-  public static new(): BoundingBox
+  public static new(...args: [box: BoundingBox]): BoundingBox
+  public static new(...args: [rect: Rect]): BoundingBox
+  public static new(...args: [min: Vector3, max: Vector3]): BoundingBox
+  public static new(...args: [min: number, max: number]): BoundingBox
+  public static new(...args: [frustum: Frustum]): BoundingBox
+  public static new(...args: [poly: Polyhedron]): BoundingBox
+  public static new(...args: [sphere: Sphere]): BoundingBox
+  public static new(...args: []): BoundingBox
   public static new(
     ...args:
       | [box: BoundingBox]
@@ -3815,88 +3800,54 @@ export class BoundingBoxInstance {
     }
   }
   public DefineByRect(rect: Rect): void {
-    checkSdkReturn(
-      this.native.Define(rect.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(rect.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:44 #1', { kind: 'nil' })
   }
   public DefineByVector3AndVector3(min: Vector3, max: Vector3): void {
-    checkSdkReturn(
-      this.native.Define(min.native, max.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(min.native, max.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:49 #1', { kind: 'nil' })
   }
   public DefineByMinAndMax(min: number, max: number): void {
-    checkSdkReturn(
-      this.native.Define(min, max),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(min, max)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:54 #1', { kind: 'nil' })
   }
   public DefineByVector3(point: Vector3): void {
-    checkSdkReturn(
-      this.native.Define(point.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(point.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:58 #1', { kind: 'nil' })
   }
   public DefineByFrustum(frustum: Frustum): void {
-    checkSdkReturn(
-      this.native.Define(frustum.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(frustum.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:62 #1', { kind: 'nil' })
   }
   public DefineByPolyhedron(poly: Polyhedron): void {
-    checkSdkReturn(
-      this.native.Define(poly.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(poly.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:66 #1', { kind: 'nil' })
   }
   public DefineBySphere(sphere: Sphere): void {
-    checkSdkReturn(
-      this.native.Define(sphere.native),
-      'BoundingBox:Define .emmylua/BoundingBox.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(sphere.native)
+    checkSdkReturn(result, 'BoundingBox:Define .emmylua/BoundingBox.d.lua:70 #1', { kind: 'nil' })
   }
   public MergeByBoundingBox(box: BoundingBox): void {
-    checkSdkReturn(
-      this.native.Merge(box.native),
-      'BoundingBox:Merge .emmylua/BoundingBox.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Merge(box.native)
+    checkSdkReturn(result, 'BoundingBox:Merge .emmylua/BoundingBox.d.lua:78 #1', { kind: 'nil' })
   }
   public MergeByFrustum(frustum: Frustum): void {
-    checkSdkReturn(
-      this.native.Merge(frustum.native),
-      'BoundingBox:Merge .emmylua/BoundingBox.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Merge(frustum.native)
+    checkSdkReturn(result, 'BoundingBox:Merge .emmylua/BoundingBox.d.lua:82 #1', { kind: 'nil' })
   }
   public MergeByPolyhedron(poly: Polyhedron): void {
-    checkSdkReturn(
-      this.native.Merge(poly.native),
-      'BoundingBox:Merge .emmylua/BoundingBox.d.lua:86 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Merge(poly.native)
+    checkSdkReturn(result, 'BoundingBox:Merge .emmylua/BoundingBox.d.lua:86 #1', { kind: 'nil' })
   }
   public MergeBySphere(sphere: Sphere): void {
-    checkSdkReturn(
-      this.native.Merge(sphere.native),
-      'BoundingBox:Merge .emmylua/BoundingBox.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Merge(sphere.native)
+    checkSdkReturn(result, 'BoundingBox:Merge .emmylua/BoundingBox.d.lua:90 #1', { kind: 'nil' })
   }
   public TransformByMatrix3x4(transform: Matrix3x4): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'BoundingBox:Transform .emmylua/BoundingBox.d.lua:102 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'BoundingBox:Transform .emmylua/BoundingBox.d.lua:102 #1', {
+      kind: 'nil',
+    })
   }
   public IsInsideByBoundingBox(box: BoundingBox): number {
     return checkSdkReturn(
@@ -3931,14 +3882,14 @@ export class BoundingBoxInstance {
   }
 }
 export type BoundingBox = BoundingBoxInstance
-export function BoundingBox(box: BoundingBox): BoundingBox
-export function BoundingBox(rect: Rect): BoundingBox
-export function BoundingBox(min: Vector3, max: Vector3): BoundingBox
-export function BoundingBox(min: number, max: number): BoundingBox
-export function BoundingBox(frustum: Frustum): BoundingBox
-export function BoundingBox(poly: Polyhedron): BoundingBox
-export function BoundingBox(sphere: Sphere): BoundingBox
-export function BoundingBox(): BoundingBox
+export function BoundingBox(...args: [box: BoundingBox]): BoundingBox
+export function BoundingBox(...args: [rect: Rect]): BoundingBox
+export function BoundingBox(...args: [min: Vector3, max: Vector3]): BoundingBox
+export function BoundingBox(...args: [min: number, max: number]): BoundingBox
+export function BoundingBox(...args: [frustum: Frustum]): BoundingBox
+export function BoundingBox(...args: [poly: Polyhedron]): BoundingBox
+export function BoundingBox(...args: [sphere: Sphere]): BoundingBox
+export function BoundingBox(...args: []): BoundingBox
 export function BoundingBox(
   ...args:
     | [box: BoundingBox]
@@ -4051,11 +4002,8 @@ export class RayInstance {
     return Vector3Instance.wrap(this.native.direction)
   }
   public Define(origin: Vector3, direction: Vector3): void {
-    checkSdkReturn(
-      this.native.Define(origin.native, direction.native),
-      'Ray:Define .emmylua/Ray.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(origin.native, direction.native)
+    checkSdkReturn(result, 'Ray:Define .emmylua/Ray.d.lua:23 #1', { kind: 'nil' })
   }
   public Project(point: Vector3): Vector3 {
     return Vector3Instance.wrap(
@@ -4097,9 +4045,9 @@ export class RayInstance {
       ),
     )
   }
-  public static new(origin: Vector3, direction: Vector3): Ray
-  public static new(ray: Ray): Ray
-  public static new(): Ray
+  public static new(...args: [origin: Vector3, direction: Vector3]): Ray
+  public static new(...args: [ray: Ray]): Ray
+  public static new(...args: []): Ray
   public static new(...args: [origin: Vector3, direction: Vector3] | [ray: Ray] | []): Ray {
     switch (args.length) {
       case 0: {
@@ -4163,9 +4111,9 @@ export class RayInstance {
   }
 }
 export type Ray = RayInstance
-export function Ray(origin: Vector3, direction: Vector3): Ray
-export function Ray(ray: Ray): Ray
-export function Ray(): Ray
+export function Ray(...args: [origin: Vector3, direction: Vector3]): Ray
+export function Ray(...args: [ray: Ray]): Ray
+export function Ray(...args: []): Ray
 export function Ray(...args: [origin: Vector3, direction: Vector3] | [ray: Ray] | []): Ray {
   switch (args.length) {
     case 0: {
@@ -4227,18 +4175,12 @@ export class PlaneInstance {
     return PlaneInstance.wrap(this.native.UP)
   }
   public Define(v0: Vector3, v1: Vector3, v2: Vector3): void {
-    checkSdkReturn(
-      this.native.Define(v0.native, v1.native, v2.native),
-      'Plane:Define .emmylua/Plane.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(v0.native, v1.native, v2.native)
+    checkSdkReturn(result, 'Plane:Define .emmylua/Plane.d.lua:32 #1', { kind: 'nil' })
   }
   public Transform(transform: Matrix3): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Plane:Transform .emmylua/Plane.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Plane:Transform .emmylua/Plane.d.lua:45 #1', { kind: 'nil' })
   }
   public Project(point: Vector3): Vector3 {
     return Vector3Instance.wrap(
@@ -4291,11 +4233,11 @@ export class PlaneInstance {
       }),
     )
   }
-  public static new(plane: Plane): Plane
-  public static new(v0: Vector3, v1: Vector3, v2: Vector3): Plane
-  public static new(normal: Vector3, point: Vector3): Plane
-  public static new(plane: Vector4): Plane
-  public static new(): Plane
+  public static new(...args: [plane: Plane]): Plane
+  public static new(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane
+  public static new(...args: [normal: Vector3, point: Vector3]): Plane
+  public static new(...args: [plane: Vector4]): Plane
+  public static new(...args: []): Plane
   public static new(
     ...args:
       | [plane: Plane]
@@ -4352,30 +4294,22 @@ export class PlaneInstance {
     }
   }
   public DefineByVector3AndVector3(normal: Vector3, point: Vector3): void {
-    checkSdkReturn(
-      this.native.Define(normal.native, point.native),
-      'Plane:Define .emmylua/Plane.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(normal.native, point.native)
+    checkSdkReturn(result, 'Plane:Define .emmylua/Plane.d.lua:37 #1', { kind: 'nil' })
   }
   public DefineByVector4(plane: Vector4): void {
-    checkSdkReturn(this.native.Define(plane.native), 'Plane:Define .emmylua/Plane.d.lua:41 #1', {
+    const [result] = this.native.Define(plane.native)
+    checkSdkReturn(result, 'Plane:Define .emmylua/Plane.d.lua:41 #1', {
       kind: 'nil',
     })
   }
   public TransformByMatrix3x4(transform: Matrix3x4): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Plane:Transform .emmylua/Plane.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Plane:Transform .emmylua/Plane.d.lua:49 #1', { kind: 'nil' })
   }
   public TransformByMatrix4(transform: Matrix4): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Plane:Transform .emmylua/Plane.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Plane:Transform .emmylua/Plane.d.lua:53 #1', { kind: 'nil' })
   }
   public TransformedByMatrix3x4(transform: Matrix3x4): Plane {
     return PlaneInstance.wrap(
@@ -4398,11 +4332,11 @@ export class PlaneInstance {
   }
 }
 export type Plane = PlaneInstance
-export function Plane(plane: Plane): Plane
-export function Plane(v0: Vector3, v1: Vector3, v2: Vector3): Plane
-export function Plane(normal: Vector3, point: Vector3): Plane
-export function Plane(plane: Vector4): Plane
-export function Plane(): Plane
+export function Plane(...args: [plane: Plane]): Plane
+export function Plane(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane
+export function Plane(...args: [normal: Vector3, point: Vector3]): Plane
+export function Plane(...args: [plane: Vector4]): Plane
+export function Plane(...args: []): Plane
 export function Plane(
   ...args:
     | [plane: Plane]
@@ -4476,25 +4410,16 @@ export class FrustumInstance {
     return new FrustumInstance(value)
   }
   public Define(projection: Matrix4): void {
-    checkSdkReturn(
-      this.native.Define(projection.native),
-      'Frustum:Define .emmylua/Frustum.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(projection.native)
+    checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:52 #1', { kind: 'nil' })
   }
   public DefineSplit(projection: Matrix4, near: number, far: number): void {
-    checkSdkReturn(
-      this.native.DefineSplit(projection.native, near, far),
-      'Frustum:DefineSplit .emmylua/Frustum.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineSplit(projection.native, near, far)
+    checkSdkReturn(result, 'Frustum:DefineSplit .emmylua/Frustum.d.lua:67 #1', { kind: 'nil' })
   }
   public Transform(transform: Matrix3): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Frustum:Transform .emmylua/Frustum.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Frustum:Transform .emmylua/Frustum.d.lua:71 #1', { kind: 'nil' })
   }
   public IsInside(point: Vector3): number {
     return checkSdkReturn(
@@ -4536,14 +4461,11 @@ export class FrustumInstance {
     )
   }
   public UpdatePlanes(): void {
-    checkSdkReturn(
-      this.native.UpdatePlanes(),
-      'Frustum:UpdatePlanes .emmylua/Frustum.d.lua:114 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UpdatePlanes()
+    checkSdkReturn(result, 'Frustum:UpdatePlanes .emmylua/Frustum.d.lua:114 #1', { kind: 'nil' })
   }
-  public static new(frustum: Frustum): Frustum
-  public static new(): Frustum
+  public static new(...args: [frustum: Frustum]): Frustum
+  public static new(...args: []): Frustum
   public static new(...args: [frustum: Frustum] | []): Frustum {
     switch (args.length) {
       case 0: {
@@ -4566,11 +4488,8 @@ export class FrustumInstance {
     }
   }
   public TransformByMatrix3x4(transform: Matrix3x4): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Frustum:Transform .emmylua/Frustum.d.lua:75 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Frustum:Transform .emmylua/Frustum.d.lua:75 #1', { kind: 'nil' })
   }
   public IsInsideBySphere(sphere: Sphere): number {
     return checkSdkReturn(
@@ -4587,19 +4506,17 @@ export class FrustumInstance {
     )
   }
   public DefineByFov(
-    fov: number,
-    aspectRatio: number,
-    zoom: number,
-    nearZ: number,
-    farZ: number,
+    ...args: [fov: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number]
   ): void
   public DefineByFov(
-    fov: number,
-    aspectRatio: number,
-    zoom: number,
-    nearZ: number,
-    farZ: number,
-    transform: Matrix3x4,
+    ...args: [
+      fov: number,
+      aspectRatio: number,
+      zoom: number,
+      nearZ: number,
+      farZ: number,
+      transform: Matrix3x4,
+    ]
   ): void
   public DefineByFov(
     fov: number,
@@ -4611,27 +4528,21 @@ export class FrustumInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.Define(fov, aspectRatio, zoom, nearZ, farZ),
-          'Frustum:Define .emmylua/Frustum.d.lua:37 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.Define(fov, aspectRatio, zoom, nearZ, farZ)
+        checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:37 #1', { kind: 'nil' })
         return
       }
       case 1: {
         const [transform] = options
-        checkSdkReturn(
-          this.native.Define(fov, aspectRatio, zoom, nearZ, farZ, transform.native),
-          'Frustum:Define .emmylua/Frustum.d.lua:37 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.Define(fov, aspectRatio, zoom, nearZ, farZ, transform.native)
+        checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:37 #1', { kind: 'nil' })
         return
       }
     }
   }
 
-  public DefineByVector3(near: Vector3, far: Vector3): void
-  public DefineByVector3(near: Vector3, far: Vector3, transform: Matrix3x4): void
+  public DefineByVector3(...args: [near: Vector3, far: Vector3]): void
+  public DefineByVector3(...args: [near: Vector3, far: Vector3, transform: Matrix3x4]): void
   public DefineByVector3(
     near: Vector3,
     far: Vector3,
@@ -4639,63 +4550,49 @@ export class FrustumInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.Define(near.native, far.native),
-          'Frustum:Define .emmylua/Frustum.d.lua:43 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.Define(near.native, far.native)
+        checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:43 #1', { kind: 'nil' })
         return
       }
       case 1: {
         const [transform] = options
-        checkSdkReturn(
-          this.native.Define(near.native, far.native, transform.native),
-          'Frustum:Define .emmylua/Frustum.d.lua:43 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.Define(near.native, far.native, transform.native)
+        checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:43 #1', { kind: 'nil' })
         return
       }
     }
   }
 
-  public DefineByBoundingBox(box: BoundingBox): void
-  public DefineByBoundingBox(box: BoundingBox, transform: Matrix3x4): void
+  public DefineByBoundingBox(...args: [box: BoundingBox]): void
+  public DefineByBoundingBox(...args: [box: BoundingBox, transform: Matrix3x4]): void
   public DefineByBoundingBox(box: BoundingBox, ...options: [] | [transform: Matrix3x4]): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.Define(box.native),
-          'Frustum:Define .emmylua/Frustum.d.lua:48 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.Define(box.native)
+        checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:48 #1', { kind: 'nil' })
         return
       }
       case 1: {
         const [transform] = options
-        checkSdkReturn(
-          this.native.Define(box.native, transform.native),
-          'Frustum:Define .emmylua/Frustum.d.lua:48 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.Define(box.native, transform.native)
+        checkSdkReturn(result, 'Frustum:Define .emmylua/Frustum.d.lua:48 #1', { kind: 'nil' })
         return
       }
     }
   }
 
   public DefineOrtho(
-    orthoSize: number,
-    aspectRatio: number,
-    zoom: number,
-    nearZ: number,
-    farZ: number,
+    ...args: [orthoSize: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number]
   ): void
   public DefineOrtho(
-    orthoSize: number,
-    aspectRatio: number,
-    zoom: number,
-    nearZ: number,
-    farZ: number,
-    transform: Matrix3x4,
+    ...args: [
+      orthoSize: number,
+      aspectRatio: number,
+      zoom: number,
+      nearZ: number,
+      farZ: number,
+      transform: Matrix3x4,
+    ]
   ): void
   public DefineOrtho(
     orthoSize: number,
@@ -4707,20 +4604,21 @@ export class FrustumInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.DefineOrtho(orthoSize, aspectRatio, zoom, nearZ, farZ),
-          'Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.DefineOrtho(orthoSize, aspectRatio, zoom, nearZ, farZ)
+        checkSdkReturn(result, 'Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1', { kind: 'nil' })
         return
       }
       case 1: {
         const [transform] = options
-        checkSdkReturn(
-          this.native.DefineOrtho(orthoSize, aspectRatio, zoom, nearZ, farZ, transform.native),
-          'Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1',
-          { kind: 'nil' },
+        const [result] = this.native.DefineOrtho(
+          orthoSize,
+          aspectRatio,
+          zoom,
+          nearZ,
+          farZ,
+          transform.native,
         )
+        checkSdkReturn(result, 'Frustum:DefineOrtho .emmylua/Frustum.d.lua:61 #1', { kind: 'nil' })
         return
       }
     }
@@ -4745,8 +4643,8 @@ export class FrustumInstance {
   }
 }
 export type Frustum = FrustumInstance
-export function Frustum(frustum: Frustum): Frustum
-export function Frustum(): Frustum
+export function Frustum(...args: [frustum: Frustum]): Frustum
+export function Frustum(...args: []): Frustum
 export function Frustum(...args: [frustum: Frustum] | []): Frustum {
   switch (args.length) {
     case 0: {
@@ -4793,17 +4691,20 @@ export class SphereInstance {
     return this.native.radius
   }
   public Define(sphere: Sphere): void {
-    checkSdkReturn(this.native.Define(sphere.native), 'Sphere:Define .emmylua/Sphere.d.lua:31 #1', {
+    const [result] = this.native.Define(sphere.native)
+    checkSdkReturn(result, 'Sphere:Define .emmylua/Sphere.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   public Merge(point: Vector3): void {
-    checkSdkReturn(this.native.Merge(point.native), 'Sphere:Merge .emmylua/Sphere.d.lua:52 #1', {
+    const [result] = this.native.Merge(point.native)
+    checkSdkReturn(result, 'Sphere:Merge .emmylua/Sphere.d.lua:52 #1', {
       kind: 'nil',
     })
   }
   public Clear(): void {
-    checkSdkReturn(this.native.Clear(), 'Sphere:Clear .emmylua/Sphere.d.lua:71 #1', { kind: 'nil' })
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'Sphere:Clear .emmylua/Sphere.d.lua:71 #1', { kind: 'nil' })
   }
   public Defined(): boolean {
     return checkSdkReturn(this.native.Defined(), 'Sphere:Defined .emmylua/Sphere.d.lua:74 #1', {
@@ -4849,12 +4750,12 @@ export class SphereInstance {
       ),
     )
   }
-  public static new(sphere: Sphere): Sphere
-  public static new(center: Vector3, radius: number): Sphere
-  public static new(box: BoundingBox): Sphere
-  public static new(frustum: Frustum): Sphere
-  public static new(poly: Polyhedron): Sphere
-  public static new(): Sphere
+  public static new(...args: [sphere: Sphere]): Sphere
+  public static new(...args: [center: Vector3, radius: number]): Sphere
+  public static new(...args: [box: BoundingBox]): Sphere
+  public static new(...args: [frustum: Frustum]): Sphere
+  public static new(...args: [poly: Polyhedron]): Sphere
+  public static new(...args: []): Sphere
   public static new(
     ...args:
       | [sphere: Sphere]
@@ -4915,46 +4816,46 @@ export class SphereInstance {
     }
   }
   public DefineByVector3AndRadius(center: Vector3, radius: number): void {
-    checkSdkReturn(
-      this.native.Define(center.native, radius),
-      'Sphere:Define .emmylua/Sphere.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(center.native, radius)
+    checkSdkReturn(result, 'Sphere:Define .emmylua/Sphere.d.lua:36 #1', { kind: 'nil' })
   }
   public DefineByBoundingBox(box: BoundingBox): void {
-    checkSdkReturn(this.native.Define(box.native), 'Sphere:Define .emmylua/Sphere.d.lua:40 #1', {
+    const [result] = this.native.Define(box.native)
+    checkSdkReturn(result, 'Sphere:Define .emmylua/Sphere.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   public DefineByFrustum(frustum: Frustum): void {
-    checkSdkReturn(
-      this.native.Define(frustum.native),
-      'Sphere:Define .emmylua/Sphere.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(frustum.native)
+    checkSdkReturn(result, 'Sphere:Define .emmylua/Sphere.d.lua:44 #1', { kind: 'nil' })
   }
   public DefineByPolyhedron(poly: Polyhedron): void {
-    checkSdkReturn(this.native.Define(poly.native), 'Sphere:Define .emmylua/Sphere.d.lua:48 #1', {
+    const [result] = this.native.Define(poly.native)
+    checkSdkReturn(result, 'Sphere:Define .emmylua/Sphere.d.lua:48 #1', {
       kind: 'nil',
     })
   }
   public MergeByBoundingBox(box: BoundingBox): void {
-    checkSdkReturn(this.native.Merge(box.native), 'Sphere:Merge .emmylua/Sphere.d.lua:56 #1', {
+    const [result] = this.native.Merge(box.native)
+    checkSdkReturn(result, 'Sphere:Merge .emmylua/Sphere.d.lua:56 #1', {
       kind: 'nil',
     })
   }
   public MergeByFrustum(frustum: Frustum): void {
-    checkSdkReturn(this.native.Merge(frustum.native), 'Sphere:Merge .emmylua/Sphere.d.lua:60 #1', {
+    const [result] = this.native.Merge(frustum.native)
+    checkSdkReturn(result, 'Sphere:Merge .emmylua/Sphere.d.lua:60 #1', {
       kind: 'nil',
     })
   }
   public MergeByPolyhedron(poly: Polyhedron): void {
-    checkSdkReturn(this.native.Merge(poly.native), 'Sphere:Merge .emmylua/Sphere.d.lua:64 #1', {
+    const [result] = this.native.Merge(poly.native)
+    checkSdkReturn(result, 'Sphere:Merge .emmylua/Sphere.d.lua:64 #1', {
       kind: 'nil',
     })
   }
   public MergeBySphere(sphere: Sphere): void {
-    checkSdkReturn(this.native.Merge(sphere.native), 'Sphere:Merge .emmylua/Sphere.d.lua:68 #1', {
+    const [result] = this.native.Merge(sphere.native)
+    checkSdkReturn(result, 'Sphere:Merge .emmylua/Sphere.d.lua:68 #1', {
       kind: 'nil',
     })
   }
@@ -4981,12 +4882,12 @@ export class SphereInstance {
   }
 }
 export type Sphere = SphereInstance
-export function Sphere(sphere: Sphere): Sphere
-export function Sphere(center: Vector3, radius: number): Sphere
-export function Sphere(box: BoundingBox): Sphere
-export function Sphere(frustum: Frustum): Sphere
-export function Sphere(poly: Polyhedron): Sphere
-export function Sphere(): Sphere
+export function Sphere(...args: [sphere: Sphere]): Sphere
+export function Sphere(...args: [center: Vector3, radius: number]): Sphere
+export function Sphere(...args: [box: BoundingBox]): Sphere
+export function Sphere(...args: [frustum: Frustum]): Sphere
+export function Sphere(...args: [poly: Polyhedron]): Sphere
+export function Sphere(...args: []): Sphere
 export function Sphere(
   ...args:
     | [sphere: Sphere]
@@ -5068,37 +4969,26 @@ export class PolyhedronInstance {
     return this.native.empty
   }
   public Define(box: BoundingBox): void {
-    checkSdkReturn(
-      this.native.Define(box.native),
-      'Polyhedron:Define .emmylua/Polyhedron.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(box.native)
+    checkSdkReturn(result, 'Polyhedron:Define .emmylua/Polyhedron.d.lua:23 #1', { kind: 'nil' })
   }
   public AddFace(v0: Vector3, v1: Vector3, v2: Vector3): void {
-    checkSdkReturn(
-      this.native.AddFace(v0.native, v1.native, v2.native),
-      'Polyhedron:AddFace .emmylua/Polyhedron.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddFace(v0.native, v1.native, v2.native)
+    checkSdkReturn(result, 'Polyhedron:AddFace .emmylua/Polyhedron.d.lua:33 #1', { kind: 'nil' })
   }
   public Clip(plane: Plane): void {
-    checkSdkReturn(
-      this.native.Clip(plane.native),
-      'Polyhedron:Clip .emmylua/Polyhedron.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Clip(plane.native)
+    checkSdkReturn(result, 'Polyhedron:Clip .emmylua/Polyhedron.d.lua:44 #1', { kind: 'nil' })
   }
   public Clear(): void {
-    checkSdkReturn(this.native.Clear(), 'Polyhedron:Clear .emmylua/Polyhedron.d.lua:55 #1', {
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'Polyhedron:Clear .emmylua/Polyhedron.d.lua:55 #1', {
       kind: 'nil',
     })
   }
   public Transform(transform: Matrix3): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Polyhedron:Transform .emmylua/Polyhedron.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Polyhedron:Transform .emmylua/Polyhedron.d.lua:59 #1', { kind: 'nil' })
   }
   public Transformed(transform: Matrix3): Polyhedron {
     return PolyhedronInstance.wrap(
@@ -5114,10 +5004,10 @@ export class PolyhedronInstance {
       kind: 'boolean',
     })
   }
-  public static new(polyhedron: Polyhedron): Polyhedron
-  public static new(box: BoundingBox): Polyhedron
-  public static new(frustum: Frustum): Polyhedron
-  public static new(): Polyhedron
+  public static new(...args: [polyhedron: Polyhedron]): Polyhedron
+  public static new(...args: [box: BoundingBox]): Polyhedron
+  public static new(...args: [frustum: Frustum]): Polyhedron
+  public static new(...args: []): Polyhedron
   public static new(
     ...args: [polyhedron: Polyhedron] | [box: BoundingBox] | [frustum: Frustum] | []
   ): Polyhedron {
@@ -5159,41 +5049,26 @@ export class PolyhedronInstance {
     }
   }
   public DefineByFrustum(frustum: Frustum): void {
-    checkSdkReturn(
-      this.native.Define(frustum.native),
-      'Polyhedron:Define .emmylua/Polyhedron.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Define(frustum.native)
+    checkSdkReturn(result, 'Polyhedron:Define .emmylua/Polyhedron.d.lua:27 #1', { kind: 'nil' })
   }
   public TransformByMatrix3x4(transform: Matrix3x4): void {
-    checkSdkReturn(
-      this.native.Transform(transform.native),
-      'Polyhedron:Transform .emmylua/Polyhedron.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Transform(transform.native)
+    checkSdkReturn(result, 'Polyhedron:Transform .emmylua/Polyhedron.d.lua:63 #1', { kind: 'nil' })
   }
   public AddFaceByVector3(v0: Vector3, v1: Vector3, v2: Vector3, v3: Vector3): void {
-    checkSdkReturn(
-      this.native.AddFace(v0.native, v1.native, v2.native, v3.native),
-      'Polyhedron:AddFace .emmylua/Polyhedron.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddFace(v0.native, v1.native, v2.native, v3.native)
+    checkSdkReturn(result, 'Polyhedron:AddFace .emmylua/Polyhedron.d.lua:40 #1', { kind: 'nil' })
   }
 
   public ClipByBoundingBox(box: BoundingBox): void {
-    checkSdkReturn(
-      this.native.Clip(box.native),
-      'Polyhedron:Clip .emmylua/Polyhedron.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Clip(box.native)
+    checkSdkReturn(result, 'Polyhedron:Clip .emmylua/Polyhedron.d.lua:48 #1', { kind: 'nil' })
   }
 
   public ClipByFrustum(box: Frustum): void {
-    checkSdkReturn(
-      this.native.Clip(box.native),
-      'Polyhedron:Clip .emmylua/Polyhedron.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Clip(box.native)
+    checkSdkReturn(result, 'Polyhedron:Clip .emmylua/Polyhedron.d.lua:52 #1', { kind: 'nil' })
   }
 
   public TransformedByMatrix3x4(transform: Matrix3x4): Polyhedron {
@@ -5207,10 +5082,10 @@ export class PolyhedronInstance {
   }
 }
 export type Polyhedron = PolyhedronInstance
-export function Polyhedron(polyhedron: Polyhedron): Polyhedron
-export function Polyhedron(box: BoundingBox): Polyhedron
-export function Polyhedron(frustum: Frustum): Polyhedron
-export function Polyhedron(): Polyhedron
+export function Polyhedron(...args: [polyhedron: Polyhedron]): Polyhedron
+export function Polyhedron(...args: [box: BoundingBox]): Polyhedron
+export function Polyhedron(...args: [frustum: Frustum]): Polyhedron
+export function Polyhedron(...args: []): Polyhedron
 export function Polyhedron(
   ...args: [polyhedron: Polyhedron] | [box: BoundingBox] | [frustum: Frustum] | []
 ): Polyhedron {
@@ -5295,8 +5170,8 @@ export class StringHashInstance {
       { kind: 'integer' },
     )
   }
-  public static new(str: string): StringHash
-  public static new(): StringHash
+  public static new(...args: [str: string]): StringHash
+  public static new(...args: []): StringHash
   public static new(...args: [str: string] | []): StringHash {
     switch (args.length) {
       case 0: {
@@ -5368,11 +5243,10 @@ export class RandomGeneratorInstance {
     return new RandomGeneratorInstance(value)
   }
   public SetSeed(seed: number): void {
-    checkSdkReturn(
-      this.native.SetSeed(seed),
-      'RandomGenerator:SetSeed .emmylua/RandomGenerator.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSeed(seed)
+    checkSdkReturn(result, 'RandomGenerator:SetSeed .emmylua/RandomGenerator.d.lua:17 #1', {
+      kind: 'nil',
+    })
   }
   public GetState(): number {
     return checkSdkReturn(
@@ -5382,11 +5256,10 @@ export class RandomGeneratorInstance {
     )
   }
   public SetState(state: number): void {
-    checkSdkReturn(
-      this.native.SetState(state),
-      'RandomGenerator:SetState .emmylua/RandomGenerator.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetState(state)
+    checkSdkReturn(result, 'RandomGenerator:SetState .emmylua/RandomGenerator.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public NextUInt(): number {
     return checkSdkReturn(
@@ -5996,9 +5869,9 @@ export function VectorCeilToInt(...args: [vec: Vector2] | [vec: Vector3]) {
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export function StableRandom(seed: Vector2): number
-export function StableRandom(seed: number): number
-export function StableRandom(seed: Vector3): number
+export function StableRandom(...args: [seed: Vector2]): number
+export function StableRandom(...args: [seed: number]): number
+export function StableRandom(...args: [seed: Vector3]): number
 export function StableRandom(...args: [seed: Vector2] | [seed: number] | [seed: Vector3]): number {
   const [v0] = args
   if (v0 instanceof Vector2Instance)

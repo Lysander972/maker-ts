@@ -98,25 +98,22 @@ export function GetFileSizeString(memorySize: number): string {
   )
 }
 export function UnsubscribeFromAllEvents(): void {
-  checkSdkReturn(
-    Raw.UnsubscribeFromAllEvents(),
-    'UnsubscribeFromAllEvents .emmylua/LuaScript.d.lua:560 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.UnsubscribeFromAllEvents()
+  checkSdkReturn(result, 'UnsubscribeFromAllEvents .emmylua/LuaScript.d.lua:560 #1', {
+    kind: 'nil',
+  })
 }
 export function UnsubscribeFromAllEventsExcept(exceptionNames: ReadonlyArray<string>): void {
-  checkSdkReturn(
-    Raw.UnsubscribeFromAllEventsExcept(exceptionNames),
-    'UnsubscribeFromAllEventsExcept .emmylua/LuaScript.d.lua:564 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.UnsubscribeFromAllEventsExcept(exceptionNames)
+  checkSdkReturn(result, 'UnsubscribeFromAllEventsExcept .emmylua/LuaScript.d.lua:564 #1', {
+    kind: 'nil',
+  })
 }
 export function SetExecuteConsoleCommands(enable: boolean): void {
-  checkSdkReturn(
-    Raw.SetExecuteConsoleCommands(enable),
-    'SetExecuteConsoleCommands .emmylua/LuaScript.d.lua:582 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.SetExecuteConsoleCommands(enable)
+  checkSdkReturn(result, 'SetExecuteConsoleCommands .emmylua/LuaScript.d.lua:582 #1', {
+    kind: 'nil',
+  })
 }
 export function GetExecuteConsoleCommands(): boolean {
   return checkSdkReturn(
@@ -126,11 +123,8 @@ export function GetExecuteConsoleCommands(): boolean {
   )
 }
 export function RegisterEventName(eventName: string): void {
-  checkSdkReturn(
-    Raw.RegisterEventName(eventName),
-    'RegisterEventName .emmylua/LuaScript.d.lua:601 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.RegisterEventName(eventName)
+  checkSdkReturn(result, 'RegisterEventName .emmylua/LuaScript.d.lua:601 #1', { kind: 'nil' })
 }
 export function Equals(lhs: number, rhs: number): boolean {
   return checkSdkReturn(Raw.Equals(lhs, rhs), 'Equals .emmylua/MathDefs.d.lua:18 #1', {
@@ -299,17 +293,20 @@ export function nvgRadToDeg(rad: number): number {
   })
 }
 export function ErrorDialog(title: string, message: string): void {
-  checkSdkReturn(Raw.ErrorDialog(title, message), 'ErrorDialog .emmylua/ProcessUtils.d.lua:8 #1', {
+  const [result] = Raw.ErrorDialog(title, message)
+  checkSdkReturn(result, 'ErrorDialog .emmylua/ProcessUtils.d.lua:8 #1', {
     kind: 'nil',
   })
 }
 export function ErrorExit(...options: [message?: string, exitCode?: number]): void {
-  checkSdkReturn(Raw.ErrorExit(...options), 'ErrorExit .emmylua/ProcessUtils.d.lua:13 #1', {
+  const [result] = Raw.ErrorExit(...options)
+  checkSdkReturn(result, 'ErrorExit .emmylua/ProcessUtils.d.lua:13 #1', {
     kind: 'nil',
   })
 }
 export function OpenConsoleWindow(): void {
-  checkSdkReturn(Raw.OpenConsoleWindow(), 'OpenConsoleWindow .emmylua/ProcessUtils.d.lua:16 #1', {
+  const [result] = Raw.OpenConsoleWindow()
+  checkSdkReturn(result, 'OpenConsoleWindow .emmylua/ProcessUtils.d.lua:16 #1', {
     kind: 'nil',
   })
 }
@@ -353,7 +350,8 @@ export function GetNumLogicalCPUs(): number {
   )
 }
 export function SetMiniDumpDir(pathName: string): void {
-  checkSdkReturn(Raw.SetMiniDumpDir(pathName), 'SetMiniDumpDir .emmylua/ProcessUtils.d.lua:48 #1', {
+  const [result] = Raw.SetMiniDumpDir(pathName)
+  checkSdkReturn(result, 'SetMiniDumpDir .emmylua/ProcessUtils.d.lua:48 #1', {
     kind: 'nil',
   })
 }
@@ -383,7 +381,8 @@ export function GetOSVersion(): string {
   })
 }
 export function SetRandomSeed(seed: number): void {
-  checkSdkReturn(Raw.SetRandomSeed(seed), 'SetRandomSeed .emmylua/Random.d.lua:7 #1', {
+  const [result] = Raw.SetRandomSeed(seed)
+  checkSdkReturn(result, 'SetRandomSeed .emmylua/Random.d.lua:7 #1', {
     kind: 'nil',
   })
 }
@@ -505,9 +504,9 @@ export function GetUserId(): number {
     kind: 'integer',
   })
 }
-export function Random(): number
-export function Random(range: number): number
-export function Random(min: number, max: number): number
+export function Random(...args: []): number
+export function Random(...args: [range: number]): number
+export function Random(...args: [min: number, max: number]): number
 export function Random(first?: number, last?: number): number {
   if (first === undefined)
     return checkSdkReturn(Raw.Random(), 'Random .emmylua/MathDefs.d.lua:183 #1', { kind: 'number' })
@@ -519,8 +518,8 @@ export function Random(first?: number, last?: number): number {
     kind: 'number',
   })
 }
-export function RandomInt(range: number): number
-export function RandomInt(min: number, max: number): number
+export function RandomInt(...args: [range: number]): number
+export function RandomInt(...args: [min: number, max: number]): number
 export function RandomInt(first: number, last?: number): number {
   if (last === undefined)
     return checkSdkReturn(Raw.RandomInt(first), 'RandomInt .emmylua/MathDefs.d.lua:196 #1', {
@@ -539,7 +538,8 @@ export function CheckText(text: string): [boolean, string] {
 }
 
 export function PrintLine(text: string, ...options: [error?: boolean]): void {
-  checkSdkReturn(Raw.PrintLine(text, ...options), 'PrintLine .emmylua/ProcessUtils.d.lua:21 #1', {
+  const [result] = Raw.PrintLine(text, ...options)
+  checkSdkReturn(result, 'PrintLine .emmylua/ProcessUtils.d.lua:21 #1', {
     kind: 'nil',
   })
 }

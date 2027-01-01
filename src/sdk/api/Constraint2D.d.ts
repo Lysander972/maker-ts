@@ -14,8 +14,8 @@ declare module 'maker/internal' {
     ownerBody: RigidBody2D
     otherBody: RigidBody2D
     collideConnected: boolean
-    SetOtherBody(body: RigidBody2D): undefined
-    SetCollideConnected(collideConnected: boolean): undefined
+    SetOtherBody(body: RigidBody2D): LuaMultiReturn<[undefined]>
+    SetCollideConnected(collideConnected: boolean): LuaMultiReturn<[undefined]>
     GetOwnerBody(): RigidBody2D
     GetOtherBody(): RigidBody2D
     GetCollideConnected(): boolean

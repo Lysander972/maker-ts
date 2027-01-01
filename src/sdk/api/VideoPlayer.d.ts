@@ -24,7 +24,7 @@ declare module 'maker/internal' {
     videoWidth: number
     videoHeight: number
     Initialize(width: number, height: number): boolean
-    NotifyUpdate(): undefined
+    NotifyUpdate(): LuaMultiReturn<[undefined]>
     GetVideoWidth(): number
     GetVideoHeight(): number
   }
@@ -87,14 +87,14 @@ declare module 'maker/internal' {
     videoWidth: number
     videoHeight: number
     Load(source: string, width?: number, height?: number): boolean
-    Play(): undefined
-    Pause(): undefined
-    Stop(): undefined
-    Seek(time: number): undefined
-    SetVolume(volume: number): undefined
-    SetMuted(muted: boolean): undefined
-    SetLoop(loop: boolean): undefined
-    SetPlaybackRate(rate: number): undefined
+    Play(): LuaMultiReturn<[undefined]>
+    Pause(): LuaMultiReturn<[undefined]>
+    Stop(): LuaMultiReturn<[undefined]>
+    Seek(time: number): LuaMultiReturn<[undefined]>
+    SetVolume(volume: number): LuaMultiReturn<[undefined]>
+    SetMuted(muted: boolean): LuaMultiReturn<[undefined]>
+    SetLoop(loop: boolean): LuaMultiReturn<[undefined]>
+    SetPlaybackRate(rate: number): LuaMultiReturn<[undefined]>
     GetVolume(): number
     IsMuted(): boolean
     IsLooping(): boolean
@@ -107,7 +107,7 @@ declare module 'maker/internal' {
     GetTexture(): VideoTexture
     GetVideoWidth(): number
     GetVideoHeight(): number
-    Update(): undefined
+    Update(): LuaMultiReturn<[undefined]>
     AsyncLoad(
       source: string,
       width?: number,

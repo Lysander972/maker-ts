@@ -53,7 +53,7 @@ declare module 'maker/internal' {
   > {
     paintResolution: number
     targetDrawable: Drawable
-    SetPaintResolution(resolution: number): undefined
+    SetPaintResolution(resolution: number): LuaMultiReturn<[undefined]>
     GetPaintResolution(): number
     GetTargetDrawable(): Drawable
     GetPaintMap(paintSurfaceIndex?: number): Texture2DArray

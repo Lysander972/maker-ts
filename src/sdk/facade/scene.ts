@@ -11,11 +11,8 @@ import { Option } from 'static-oop-for-aot'
  */
 export class NodeInstance {
   public SetVar(key: string, value: ApiResources.Variant): void {
-    checkSdkReturn(
-      this.native.SetVar(key, value.native),
-      'Node:SetVar .emmylua/Node.d.lua:429 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVar(key, value.native)
+    checkSdkReturn(result, 'Node:SetVar .emmylua/Node.d.lua:429 #1', { kind: 'nil' })
   }
   public GetVar(key: string): ApiResources.Variant {
     return ApiResources.VariantInstance.wrap(
@@ -25,8 +22,10 @@ export class NodeInstance {
       }),
     )
   }
-  public LookAt(target: ApiMath.Vector3): boolean
-  public LookAt(target: ApiMath.Vector3, upAxis: ApiMath.Vector3, space?: number): boolean
+  public LookAt(...args: [target: ApiMath.Vector3]): boolean
+  public LookAt(
+    ...args: [target: ApiMath.Vector3, upAxis: ApiMath.Vector3, space?: number]
+  ): boolean
   public LookAt(target: ApiMath.Vector3, upAxis?: ApiMath.Vector3, space?: number): boolean {
     if (upAxis === undefined)
       return checkSdkReturn(
@@ -47,51 +46,36 @@ export class NodeInstance {
     )
   }
   public RemoveComponentByName(name: string): void {
-    checkSdkReturn(
-      this.native.RemoveComponent(name),
-      'Node:RemoveComponent .emmylua/Node.d.lua:388 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveComponent(name)
+    checkSdkReturn(result, 'Node:RemoveComponent .emmylua/Node.d.lua:388 #1', { kind: 'nil' })
   }
   public SetScaledTransform2D(
     position: ApiMath.Vector2,
     rotation: number,
     scale: ApiMath.Vector2,
   ): void {
-    checkSdkReturn(
-      this.native.SetTransform2D(position.native, rotation, scale.native),
-      'Node:SetTransform2D .emmylua/Node.d.lua:170 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform2D(position.native, rotation, scale.native)
+    checkSdkReturn(result, 'Node:SetTransform2D .emmylua/Node.d.lua:170 #1', { kind: 'nil' })
   }
   public SetUniformTransform2D(position: ApiMath.Vector2, rotation: number, scale: number): void {
-    checkSdkReturn(
-      this.native.SetTransform2D(position.native, rotation, scale),
-      'Node:SetTransform2D .emmylua/Node.d.lua:176 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform2D(position.native, rotation, scale)
+    checkSdkReturn(result, 'Node:SetTransform2D .emmylua/Node.d.lua:176 #1', { kind: 'nil' })
   }
   public SetScaledWorldTransform2D(
     position: ApiMath.Vector2,
     rotation: number,
     scale: ApiMath.Vector2,
   ): void {
-    checkSdkReturn(
-      this.native.SetWorldTransform2D(position.native, rotation, scale.native),
-      'Node:SetWorldTransform2D .emmylua/Node.d.lua:246 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldTransform2D(position.native, rotation, scale.native)
+    checkSdkReturn(result, 'Node:SetWorldTransform2D .emmylua/Node.d.lua:246 #1', { kind: 'nil' })
   }
   public SetUniformWorldTransform2D(
     position: ApiMath.Vector2,
     rotation: number,
     scale: number,
   ): void {
-    checkSdkReturn(
-      this.native.SetWorldTransform2D(position.native, rotation, scale),
-      'Node:SetWorldTransform2D .emmylua/Node.d.lua:252 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldTransform2D(position.native, rotation, scale)
+    checkSdkReturn(result, 'Node:SetWorldTransform2D .emmylua/Node.d.lua:252 #1', { kind: 'nil' })
   }
   public LocalVectorToWorld(vector: ApiMath.Vector4): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -289,17 +273,20 @@ export class NodeInstance {
     )
   }
   public SetName(name: string): void {
-    checkSdkReturn(this.native.SetName(name), 'Node:SetName .emmylua/Node.d.lua:80 #1', {
+    const [result] = this.native.SetName(name)
+    checkSdkReturn(result, 'Node:SetName .emmylua/Node.d.lua:80 #1', {
       kind: 'nil',
     })
   }
   public AddTag(tag: string): void {
-    checkSdkReturn(this.native.AddTag(tag), 'Node:AddTag .emmylua/Node.d.lua:84 #1', {
+    const [result] = this.native.AddTag(tag)
+    checkSdkReturn(result, 'Node:AddTag .emmylua/Node.d.lua:84 #1', {
       kind: 'nil',
     })
   }
   public AddTags(tags: string, separator: string): void {
-    checkSdkReturn(this.native.AddTags(tags, separator), 'Node:AddTags .emmylua/Node.d.lua:89 #1', {
+    const [result] = this.native.AddTags(tags, separator)
+    checkSdkReturn(result, 'Node:AddTags .emmylua/Node.d.lua:89 #1', {
       kind: 'nil',
     })
   }
@@ -309,7 +296,8 @@ export class NodeInstance {
     })
   }
   public RemoveAllTags(): void {
-    checkSdkReturn(this.native.RemoveAllTags(), 'Node:RemoveAllTags .emmylua/Node.d.lua:96 #1', {
+    const [result] = this.native.RemoveAllTags()
+    checkSdkReturn(result, 'Node:RemoveAllTags .emmylua/Node.d.lua:96 #1', {
       kind: 'nil',
     })
   }
@@ -317,38 +305,27 @@ export class NodeInstance {
     nodeSetPosition(this.native, position)
   }
   public SetPosition2D(position: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetPosition2D(position.native),
-      'Node:SetPosition2D .emmylua/Node.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition2D(position.native)
+    checkSdkReturn(result, 'Node:SetPosition2D .emmylua/Node.d.lua:104 #1', { kind: 'nil' })
   }
   public SetPositionXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPosition2D(x, y),
-      'Node:SetPosition2D .emmylua/Node.d.lua:109 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition2D(x, y)
+    checkSdkReturn(result, 'Node:SetPosition2D .emmylua/Node.d.lua:109 #1', { kind: 'nil' })
   }
   public SetRotation(rotation: ApiMath.Quaternion): void {
     nodeSetRotation(this.native, rotation)
   }
   public SetRotation2D(rotation: number): void {
-    checkSdkReturn(
-      this.native.SetRotation2D(rotation),
-      'Node:SetRotation2D .emmylua/Node.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation2D(rotation)
+    checkSdkReturn(result, 'Node:SetRotation2D .emmylua/Node.d.lua:117 #1', { kind: 'nil' })
   }
   public SetDirection(direction: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetDirection(direction.native),
-      'Node:SetDirection .emmylua/Node.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDirection(direction.native)
+    checkSdkReturn(result, 'Node:SetDirection .emmylua/Node.d.lua:121 #1', { kind: 'nil' })
   }
   public SetUniformScale(scale: number): void {
-    checkSdkReturn(this.native.SetScale(scale), 'Node:SetScale .emmylua/Node.d.lua:125 #1', {
+    const [result] = this.native.SetScale(scale)
+    checkSdkReturn(result, 'Node:SetScale .emmylua/Node.d.lua:125 #1', {
       kind: 'nil',
     })
   }
@@ -356,270 +333,192 @@ export class NodeInstance {
     nodeSetScale(this.native, scale)
   }
   public SetScale2D(scale: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetScale2D(scale.native),
-      'Node:SetScale2D .emmylua/Node.d.lua:133 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale2D(scale.native)
+    checkSdkReturn(result, 'Node:SetScale2D .emmylua/Node.d.lua:133 #1', { kind: 'nil' })
   }
   public SetScaleXY(x: number, y: number): void {
-    checkSdkReturn(this.native.SetScale2D(x, y), 'Node:SetScale2D .emmylua/Node.d.lua:138 #1', {
+    const [result] = this.native.SetScale2D(x, y)
+    checkSdkReturn(result, 'Node:SetScale2D .emmylua/Node.d.lua:138 #1', {
       kind: 'nil',
     })
   }
   public SetTransform(position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetTransform(position.native, rotation.native),
-      'Node:SetTransform .emmylua/Node.d.lua:143 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform(position.native, rotation.native)
+    checkSdkReturn(result, 'Node:SetTransform .emmylua/Node.d.lua:143 #1', { kind: 'nil' })
   }
   public SetScaledTransform(
     position: ApiMath.Vector3,
     rotation: ApiMath.Quaternion,
     scale: ApiMath.Vector3,
   ): void {
-    checkSdkReturn(
-      this.native.SetTransform(position.native, rotation.native, scale.native),
-      'Node:SetTransform .emmylua/Node.d.lua:149 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform(position.native, rotation.native, scale.native)
+    checkSdkReturn(result, 'Node:SetTransform .emmylua/Node.d.lua:149 #1', { kind: 'nil' })
   }
   public SetUniformTransform(
     position: ApiMath.Vector3,
     rotation: ApiMath.Quaternion,
     scale: number,
   ): void {
-    checkSdkReturn(
-      this.native.SetTransform(position.native, rotation.native, scale),
-      'Node:SetTransform .emmylua/Node.d.lua:155 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform(position.native, rotation.native, scale)
+    checkSdkReturn(result, 'Node:SetTransform .emmylua/Node.d.lua:155 #1', { kind: 'nil' })
   }
   public SetTransformMatrix(transform: ApiMath.Matrix3x4): void {
-    checkSdkReturn(
-      this.native.SetTransform(transform.native),
-      'Node:SetTransform .emmylua/Node.d.lua:159 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform(transform.native)
+    checkSdkReturn(result, 'Node:SetTransform .emmylua/Node.d.lua:159 #1', { kind: 'nil' })
   }
   public SetTransform2D(position: ApiMath.Vector2, rotation: number): void {
-    checkSdkReturn(
-      this.native.SetTransform2D(position.native, rotation),
-      'Node:SetTransform2D .emmylua/Node.d.lua:164 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform2D(position.native, rotation)
+    checkSdkReturn(result, 'Node:SetTransform2D .emmylua/Node.d.lua:164 #1', { kind: 'nil' })
   }
   public SetWorldPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetWorldPosition(position.native),
-      'Node:SetWorldPosition .emmylua/Node.d.lua:180 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldPosition(position.native)
+    checkSdkReturn(result, 'Node:SetWorldPosition .emmylua/Node.d.lua:180 #1', { kind: 'nil' })
   }
   public SetWorldPosition2D(position: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetWorldPosition2D(position.native),
-      'Node:SetWorldPosition2D .emmylua/Node.d.lua:184 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldPosition2D(position.native)
+    checkSdkReturn(result, 'Node:SetWorldPosition2D .emmylua/Node.d.lua:184 #1', { kind: 'nil' })
   }
   public SetWorldPositionXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetWorldPosition2D(x, y),
-      'Node:SetWorldPosition2D .emmylua/Node.d.lua:189 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldPosition2D(x, y)
+    checkSdkReturn(result, 'Node:SetWorldPosition2D .emmylua/Node.d.lua:189 #1', { kind: 'nil' })
   }
   public SetWorldRotation(rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetWorldRotation(rotation.native),
-      'Node:SetWorldRotation .emmylua/Node.d.lua:193 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldRotation(rotation.native)
+    checkSdkReturn(result, 'Node:SetWorldRotation .emmylua/Node.d.lua:193 #1', { kind: 'nil' })
   }
   public SetWorldRotation2D(rotation: number): void {
-    checkSdkReturn(
-      this.native.SetWorldRotation2D(rotation),
-      'Node:SetWorldRotation2D .emmylua/Node.d.lua:197 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldRotation2D(rotation)
+    checkSdkReturn(result, 'Node:SetWorldRotation2D .emmylua/Node.d.lua:197 #1', { kind: 'nil' })
   }
   public SetWorldDirection(direction: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetWorldDirection(direction.native),
-      'Node:SetWorldDirection .emmylua/Node.d.lua:201 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldDirection(direction.native)
+    checkSdkReturn(result, 'Node:SetWorldDirection .emmylua/Node.d.lua:201 #1', { kind: 'nil' })
   }
   public SetUniformWorldScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetWorldScale(scale),
-      'Node:SetWorldScale .emmylua/Node.d.lua:205 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldScale(scale)
+    checkSdkReturn(result, 'Node:SetWorldScale .emmylua/Node.d.lua:205 #1', { kind: 'nil' })
   }
   public SetWorldScale(scale: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetWorldScale(scale.native),
-      'Node:SetWorldScale .emmylua/Node.d.lua:209 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldScale(scale.native)
+    checkSdkReturn(result, 'Node:SetWorldScale .emmylua/Node.d.lua:209 #1', { kind: 'nil' })
   }
   public SetWorldScale2D(scale: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetWorldScale2D(scale.native),
-      'Node:SetWorldScale2D .emmylua/Node.d.lua:213 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldScale2D(scale.native)
+    checkSdkReturn(result, 'Node:SetWorldScale2D .emmylua/Node.d.lua:213 #1', { kind: 'nil' })
   }
   public SetWorldScaleXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetWorldScale2D(x, y),
-      'Node:SetWorldScale2D .emmylua/Node.d.lua:218 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldScale2D(x, y)
+    checkSdkReturn(result, 'Node:SetWorldScale2D .emmylua/Node.d.lua:218 #1', { kind: 'nil' })
   }
   public SetWorldTransform(position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetWorldTransform(position.native, rotation.native),
-      'Node:SetWorldTransform .emmylua/Node.d.lua:223 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldTransform(position.native, rotation.native)
+    checkSdkReturn(result, 'Node:SetWorldTransform .emmylua/Node.d.lua:223 #1', { kind: 'nil' })
   }
   public SetScaledWorldTransform(
     position: ApiMath.Vector3,
     rotation: ApiMath.Quaternion,
     scale: ApiMath.Vector3,
   ): void {
-    checkSdkReturn(
-      this.native.SetWorldTransform(position.native, rotation.native, scale.native),
-      'Node:SetWorldTransform .emmylua/Node.d.lua:229 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldTransform(position.native, rotation.native, scale.native)
+    checkSdkReturn(result, 'Node:SetWorldTransform .emmylua/Node.d.lua:229 #1', { kind: 'nil' })
   }
   public SetUniformWorldTransform(
     position: ApiMath.Vector3,
     rotation: ApiMath.Quaternion,
     scale: number,
   ): void {
-    checkSdkReturn(
-      this.native.SetWorldTransform(position.native, rotation.native, scale),
-      'Node:SetWorldTransform .emmylua/Node.d.lua:235 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldTransform(position.native, rotation.native, scale)
+    checkSdkReturn(result, 'Node:SetWorldTransform .emmylua/Node.d.lua:235 #1', { kind: 'nil' })
   }
   public SetWorldTransform2D(position: ApiMath.Vector2, rotation: number): void {
-    checkSdkReturn(
-      this.native.SetWorldTransform2D(position.native, rotation),
-      'Node:SetWorldTransform2D .emmylua/Node.d.lua:240 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldTransform2D(position.native, rotation)
+    checkSdkReturn(result, 'Node:SetWorldTransform2D .emmylua/Node.d.lua:240 #1', { kind: 'nil' })
   }
   public Translate(delta: ApiMath.Vector3, ...options: [space?: number]): void {
-    checkSdkReturn(
-      this.native.Translate(delta.native, ...options),
-      'Node:Translate .emmylua/Node.d.lua:257 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Translate(delta.native, ...options)
+    checkSdkReturn(result, 'Node:Translate .emmylua/Node.d.lua:257 #1', { kind: 'nil' })
   }
   public Translate2D(delta: ApiMath.Vector2, ...options: [space?: number]): void {
-    checkSdkReturn(
-      this.native.Translate2D(delta.native, ...options),
-      'Node:Translate2D .emmylua/Node.d.lua:262 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Translate2D(delta.native, ...options)
+    checkSdkReturn(result, 'Node:Translate2D .emmylua/Node.d.lua:262 #1', { kind: 'nil' })
   }
   public Rotate(delta: ApiMath.Quaternion, ...options: [space?: number]): void {
-    checkSdkReturn(
-      this.native.Rotate(delta.native, ...options),
-      'Node:Rotate .emmylua/Node.d.lua:267 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Rotate(delta.native, ...options)
+    checkSdkReturn(result, 'Node:Rotate .emmylua/Node.d.lua:267 #1', { kind: 'nil' })
   }
   public Rotate2D(delta: number, ...options: [space?: number]): void {
-    checkSdkReturn(
-      this.native.Rotate2D(delta, ...options),
-      'Node:Rotate2D .emmylua/Node.d.lua:272 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Rotate2D(delta, ...options)
+    checkSdkReturn(result, 'Node:Rotate2D .emmylua/Node.d.lua:272 #1', { kind: 'nil' })
   }
   public RotateAround(
     point: ApiMath.Vector3,
     delta: ApiMath.Quaternion,
     ...options: [space?: number]
   ): void {
-    checkSdkReturn(
-      this.native.RotateAround(point.native, delta.native, ...options),
-      'Node:RotateAround .emmylua/Node.d.lua:278 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RotateAround(point.native, delta.native, ...options)
+    checkSdkReturn(result, 'Node:RotateAround .emmylua/Node.d.lua:278 #1', { kind: 'nil' })
   }
   public RotateAround2D(point: ApiMath.Vector2, delta: number, ...options: [space?: number]): void {
-    checkSdkReturn(
-      this.native.RotateAround2D(point.native, delta, ...options),
-      'Node:RotateAround2D .emmylua/Node.d.lua:284 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RotateAround2D(point.native, delta, ...options)
+    checkSdkReturn(result, 'Node:RotateAround2D .emmylua/Node.d.lua:284 #1', { kind: 'nil' })
   }
   public Pitch(angle: number, ...options: [space?: number]): void {
-    checkSdkReturn(this.native.Pitch(angle, ...options), 'Node:Pitch .emmylua/Node.d.lua:289 #1', {
+    const [result] = this.native.Pitch(angle, ...options)
+    checkSdkReturn(result, 'Node:Pitch .emmylua/Node.d.lua:289 #1', {
       kind: 'nil',
     })
   }
   public Yaw(angle: number, ...options: [space?: number]): void {
-    checkSdkReturn(this.native.Yaw(angle, ...options), 'Node:Yaw .emmylua/Node.d.lua:294 #1', {
+    const [result] = this.native.Yaw(angle, ...options)
+    checkSdkReturn(result, 'Node:Yaw .emmylua/Node.d.lua:294 #1', {
       kind: 'nil',
     })
   }
   public Roll(angle: number, ...options: [space?: number]): void {
-    checkSdkReturn(this.native.Roll(angle, ...options), 'Node:Roll .emmylua/Node.d.lua:299 #1', {
+    const [result] = this.native.Roll(angle, ...options)
+    checkSdkReturn(result, 'Node:Roll .emmylua/Node.d.lua:299 #1', {
       kind: 'nil',
     })
   }
   public ScaleUniformly(scale: number): void {
-    checkSdkReturn(this.native.Scale(scale), 'Node:Scale .emmylua/Node.d.lua:309 #1', {
+    const [result] = this.native.Scale(scale)
+    checkSdkReturn(result, 'Node:Scale .emmylua/Node.d.lua:309 #1', {
       kind: 'nil',
     })
   }
   public Scale(scale: ApiMath.Vector3): void {
-    checkSdkReturn(this.native.Scale(scale.native), 'Node:Scale .emmylua/Node.d.lua:313 #1', {
+    const [result] = this.native.Scale(scale.native)
+    checkSdkReturn(result, 'Node:Scale .emmylua/Node.d.lua:313 #1', {
       kind: 'nil',
     })
   }
   public Scale2D(scale: ApiMath.Vector2): void {
-    checkSdkReturn(this.native.Scale2D(scale.native), 'Node:Scale2D .emmylua/Node.d.lua:317 #1', {
+    const [result] = this.native.Scale2D(scale.native)
+    checkSdkReturn(result, 'Node:Scale2D .emmylua/Node.d.lua:317 #1', {
       kind: 'nil',
     })
   }
   public SetEnabled(enable: boolean): void {
-    checkSdkReturn(this.native.SetEnabled(enable), 'Node:SetEnabled .emmylua/Node.d.lua:321 #1', {
+    const [result] = this.native.SetEnabled(enable)
+    checkSdkReturn(result, 'Node:SetEnabled .emmylua/Node.d.lua:321 #1', {
       kind: 'nil',
     })
   }
   public SetDeepEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDeepEnabled(enable),
-      'Node:SetDeepEnabled .emmylua/Node.d.lua:325 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDeepEnabled(enable)
+    checkSdkReturn(result, 'Node:SetDeepEnabled .emmylua/Node.d.lua:325 #1', { kind: 'nil' })
   }
   public ResetDeepEnabled(): void {
-    checkSdkReturn(
-      this.native.ResetDeepEnabled(),
-      'Node:ResetDeepEnabled .emmylua/Node.d.lua:328 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetDeepEnabled()
+    checkSdkReturn(result, 'Node:ResetDeepEnabled .emmylua/Node.d.lua:328 #1', { kind: 'nil' })
   }
   public SetEnabledRecursive(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnabledRecursive(enable),
-      'Node:SetEnabledRecursive .emmylua/Node.d.lua:332 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnabledRecursive(enable)
+    checkSdkReturn(result, 'Node:SetEnabledRecursive .emmylua/Node.d.lua:332 #1', { kind: 'nil' })
   }
   public MarkDirty(): void {
-    checkSdkReturn(this.native.MarkDirty(), 'Node:MarkDirty .emmylua/Node.d.lua:339 #1', {
+    const [result] = this.native.MarkDirty()
+    checkSdkReturn(result, 'Node:MarkDirty .emmylua/Node.d.lua:339 #1', {
       kind: 'nil',
     })
   }
@@ -5735,60 +5634,36 @@ export class NodeInstance {
     )
   }
   public AddChild(node: Node, ...options: [index?: number]): void {
-    checkSdkReturn(
-      this.native.AddChild(node.native, ...options),
-      'Node:AddChild .emmylua/Node.d.lua:363 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddChild(node.native, ...options)
+    checkSdkReturn(result, 'Node:AddChild .emmylua/Node.d.lua:363 #1', { kind: 'nil' })
   }
   public RemoveChild(node: Node): void {
-    checkSdkReturn(
-      this.native.RemoveChild(node.native),
-      'Node:RemoveChild .emmylua/Node.d.lua:367 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveChild(node.native)
+    checkSdkReturn(result, 'Node:RemoveChild .emmylua/Node.d.lua:367 #1', { kind: 'nil' })
   }
   public RemoveAllChildren(): void {
-    checkSdkReturn(
-      this.native.RemoveAllChildren(),
-      'Node:RemoveAllChildren .emmylua/Node.d.lua:370 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllChildren()
+    checkSdkReturn(result, 'Node:RemoveAllChildren .emmylua/Node.d.lua:370 #1', { kind: 'nil' })
   }
   public RemoveChildren(removeReplicated: boolean, removeLocal: boolean, recursive: boolean): void {
-    checkSdkReturn(
-      this.native.RemoveChildren(removeReplicated, removeLocal, recursive),
-      'Node:RemoveChildren .emmylua/Node.d.lua:376 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveChildren(removeReplicated, removeLocal, recursive)
+    checkSdkReturn(result, 'Node:RemoveChildren .emmylua/Node.d.lua:376 #1', { kind: 'nil' })
   }
   public RemoveComponent(component: Component): void {
-    checkSdkReturn(
-      this.native.RemoveComponent(component.native),
-      'Node:RemoveComponent .emmylua/Node.d.lua:380 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveComponent(component.native)
+    checkSdkReturn(result, 'Node:RemoveComponent .emmylua/Node.d.lua:380 #1', { kind: 'nil' })
   }
   public RemoveComponents(removeReplicated: boolean, removeLocal: boolean): void {
-    checkSdkReturn(
-      this.native.RemoveComponents(removeReplicated, removeLocal),
-      'Node:RemoveComponents .emmylua/Node.d.lua:393 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveComponents(removeReplicated, removeLocal)
+    checkSdkReturn(result, 'Node:RemoveComponents .emmylua/Node.d.lua:393 #1', { kind: 'nil' })
   }
   public RemoveAllComponents(): void {
-    checkSdkReturn(
-      this.native.RemoveAllComponents(),
-      'Node:RemoveAllComponents .emmylua/Node.d.lua:400 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllComponents()
+    checkSdkReturn(result, 'Node:RemoveAllComponents .emmylua/Node.d.lua:400 #1', { kind: 'nil' })
   }
   public ReorderComponent(component: Component, index: number): void {
-    checkSdkReturn(
-      this.native.ReorderComponent(component.native, index),
-      'Node:ReorderComponent .emmylua/Node.d.lua:405 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ReorderComponent(component.native, index)
+    checkSdkReturn(result, 'Node:ReorderComponent .emmylua/Node.d.lua:405 #1', { kind: 'nil' })
   }
   public Clone(...options: [mode?: number]): Node {
     return NodeInstance.wrap(
@@ -5799,33 +5674,26 @@ export class NodeInstance {
     )
   }
   public Remove(): void {
-    checkSdkReturn(this.native.Remove(), 'Node:Remove .emmylua/Node.d.lua:412 #1', { kind: 'nil' })
+    const [result] = this.native.Remove()
+    checkSdkReturn(result, 'Node:Remove .emmylua/Node.d.lua:412 #1', { kind: 'nil' })
   }
   public Dispose(): void {
-    checkSdkReturn(this.native.Dispose(), 'Node:Dispose .emmylua/Node.d.lua:415 #1', {
+    const [result] = this.native.Dispose()
+    checkSdkReturn(result, 'Node:Dispose .emmylua/Node.d.lua:415 #1', {
       kind: 'nil',
     })
   }
   public SetParent(parent: Node): void {
-    checkSdkReturn(
-      this.native.SetParent(parent.native),
-      'Node:SetParent .emmylua/Node.d.lua:419 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetParent(parent.native)
+    checkSdkReturn(result, 'Node:SetParent .emmylua/Node.d.lua:419 #1', { kind: 'nil' })
   }
   public AddListener(component: Component): void {
-    checkSdkReturn(
-      this.native.AddListener(component.native),
-      'Node:AddListener .emmylua/Node.d.lua:433 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddListener(component.native)
+    checkSdkReturn(result, 'Node:AddListener .emmylua/Node.d.lua:433 #1', { kind: 'nil' })
   }
   public RemoveListener(component: Component): void {
-    checkSdkReturn(
-      this.native.RemoveListener(component.native),
-      'Node:RemoveListener .emmylua/Node.d.lua:437 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveListener(component.native)
+    checkSdkReturn(result, 'Node:RemoveListener .emmylua/Node.d.lua:437 #1', { kind: 'nil' })
   }
   public CloneComponent(component: Component, ...options: [id?: number]): Component {
     return ComponentInstance.wrap(
@@ -6256,11 +6124,8 @@ export class NodeInstance {
     )
   }
   public AddComponent(component: Component, id: number, mode: number): void {
-    checkSdkReturn(
-      this.native.AddComponent(component.native, id, mode),
-      'Node:AddComponent .emmylua/Node.d.lua:675 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddComponent(component.native, id, mode)
+    checkSdkReturn(result, 'Node:AddComponent .emmylua/Node.d.lua:675 #1', { kind: 'nil' })
   }
   public HasTag(tag: string): boolean {
     return checkSdkReturn(this.native.HasTag(tag), 'Node:HasTag .emmylua/Node.d.lua:679 #1', {
@@ -6282,7 +6147,8 @@ export class NodeInstance {
     ).map((v) => NodeInstance.wrap(v))
   }
   public SetID(id: number): void {
-    checkSdkReturn(this.native.SetID(id), 'Node:SetID .emmylua/Node.d.lua:696 #1', { kind: 'nil' })
+    const [result] = this.native.SetID(id)
+    checkSdkReturn(result, 'Node:SetID .emmylua/Node.d.lua:696 #1', { kind: 'nil' })
   }
   public GetVars(): ApiResources.VariantMap {
     return ApiResources.VariantMapInstance.wrap(
@@ -6315,11 +6181,8 @@ export class NodeInstance {
   }
 
   public RemoveComponentsByType(typeValue: string): void {
-    checkSdkReturn(
-      this.native.RemoveComponents(typeValue),
-      'Node:RemoveComponents .emmylua/Node.d.lua:397 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveComponents(typeValue)
+    checkSdkReturn(result, 'Node:RemoveComponents .emmylua/Node.d.lua:397 #1', { kind: 'nil' })
   }
 
   public CloneComponentByMode(
@@ -6476,18 +6339,12 @@ export class NodeInstance {
     })
   }
   public RemoveComponentByHash(typeValue: ApiMath.StringHash): void {
-    checkSdkReturn(
-      this.native.RemoveComponent(typeValue.native),
-      'Node:RemoveComponent .emmylua/Node.d.lua:384 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveComponent(typeValue.native)
+    checkSdkReturn(result, 'Node:RemoveComponent .emmylua/Node.d.lua:384 #1', { kind: 'nil' })
   }
   public SetVarByHash(key: ApiMath.StringHash, value: ApiResources.Variant): void {
-    checkSdkReturn(
-      this.native.SetVar(key.native, value.native),
-      'Node:SetVar .emmylua/Node.d.lua:424 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVar(key.native, value.native)
+    checkSdkReturn(result, 'Node:SetVar .emmylua/Node.d.lua:424 #1', { kind: 'nil' })
   }
   public HasComponentByHash(typeValue: ApiMath.StringHash): boolean {
     return checkSdkReturn(
@@ -7755,58 +7612,40 @@ export class SceneInstance {
     )
   }
   public StopAsyncLoading(): void {
-    checkSdkReturn(
-      this.native.StopAsyncLoading(),
-      'Scene:StopAsyncLoading .emmylua/Scene.d.lua:161 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.StopAsyncLoading()
+    checkSdkReturn(result, 'Scene:StopAsyncLoading .emmylua/Scene.d.lua:161 #1', { kind: 'nil' })
   }
   public Clear(...options: [clearReplicated?: boolean, clearLocal?: boolean]): void {
-    checkSdkReturn(this.native.Clear(...options), 'Scene:Clear .emmylua/Scene.d.lua:166 #1', {
+    const [result] = this.native.Clear(...options)
+    checkSdkReturn(result, 'Scene:Clear .emmylua/Scene.d.lua:166 #1', {
       kind: 'nil',
     })
   }
   public SetUpdateEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUpdateEnabled(enable),
-      'Scene:SetUpdateEnabled .emmylua/Scene.d.lua:170 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateEnabled(enable)
+    checkSdkReturn(result, 'Scene:SetUpdateEnabled .emmylua/Scene.d.lua:170 #1', { kind: 'nil' })
   }
   public SetTimeScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetTimeScale(scale),
-      'Scene:SetTimeScale .emmylua/Scene.d.lua:174 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTimeScale(scale)
+    checkSdkReturn(result, 'Scene:SetTimeScale .emmylua/Scene.d.lua:174 #1', { kind: 'nil' })
   }
   public SetElapsedTime(time: number): void {
-    checkSdkReturn(
-      this.native.SetElapsedTime(time),
-      'Scene:SetElapsedTime .emmylua/Scene.d.lua:178 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetElapsedTime(time)
+    checkSdkReturn(result, 'Scene:SetElapsedTime .emmylua/Scene.d.lua:178 #1', { kind: 'nil' })
   }
   public SetSmoothingConstant(constant: number): void {
-    checkSdkReturn(
-      this.native.SetSmoothingConstant(constant),
-      'Scene:SetSmoothingConstant .emmylua/Scene.d.lua:182 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSmoothingConstant(constant)
+    checkSdkReturn(result, 'Scene:SetSmoothingConstant .emmylua/Scene.d.lua:182 #1', {
+      kind: 'nil',
+    })
   }
   public SetSnapThreshold(threshold: number): void {
-    checkSdkReturn(
-      this.native.SetSnapThreshold(threshold),
-      'Scene:SetSnapThreshold .emmylua/Scene.d.lua:186 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSnapThreshold(threshold)
+    checkSdkReturn(result, 'Scene:SetSnapThreshold .emmylua/Scene.d.lua:186 #1', { kind: 'nil' })
   }
   public SetAsyncLoadingMs(ms: number): void {
-    checkSdkReturn(
-      this.native.SetAsyncLoadingMs(ms),
-      'Scene:SetAsyncLoadingMs .emmylua/Scene.d.lua:190 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAsyncLoadingMs(ms)
+    checkSdkReturn(result, 'Scene:SetAsyncLoadingMs .emmylua/Scene.d.lua:190 #1', { kind: 'nil' })
   }
   public GetNode(id: number): Node {
     return NodeInstance.wrap(
@@ -7901,30 +7740,22 @@ export class SceneInstance {
     )
   }
   public Update(timeStep: number): void {
-    checkSdkReturn(this.native.Update(timeStep), 'Scene:Update .emmylua/Scene.d.lua:243 #1', {
+    const [result] = this.native.Update(timeStep)
+    checkSdkReturn(result, 'Scene:Update .emmylua/Scene.d.lua:243 #1', {
       kind: 'nil',
     })
   }
   public BeginThreadedUpdate(): void {
-    checkSdkReturn(
-      this.native.BeginThreadedUpdate(),
-      'Scene:BeginThreadedUpdate .emmylua/Scene.d.lua:246 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BeginThreadedUpdate()
+    checkSdkReturn(result, 'Scene:BeginThreadedUpdate .emmylua/Scene.d.lua:246 #1', { kind: 'nil' })
   }
   public EndThreadedUpdate(): void {
-    checkSdkReturn(
-      this.native.EndThreadedUpdate(),
-      'Scene:EndThreadedUpdate .emmylua/Scene.d.lua:249 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EndThreadedUpdate()
+    checkSdkReturn(result, 'Scene:EndThreadedUpdate .emmylua/Scene.d.lua:249 #1', { kind: 'nil' })
   }
   public DelayedMarkedDirty(component: Component): void {
-    checkSdkReturn(
-      this.native.DelayedMarkedDirty(component.native),
-      'Scene:DelayedMarkedDirty .emmylua/Scene.d.lua:253 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DelayedMarkedDirty(component.native)
+    checkSdkReturn(result, 'Scene:DelayedMarkedDirty .emmylua/Scene.d.lua:253 #1', { kind: 'nil' })
   }
   public IsThreadedUpdate(): boolean {
     return checkSdkReturn(
@@ -7948,39 +7779,24 @@ export class SceneInstance {
     )
   }
   public NodeAdded(node: Node): void {
-    checkSdkReturn(
-      this.native.NodeAdded(node.native),
-      'Scene:NodeAdded .emmylua/Scene.d.lua:268 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.NodeAdded(node.native)
+    checkSdkReturn(result, 'Scene:NodeAdded .emmylua/Scene.d.lua:268 #1', { kind: 'nil' })
   }
   public NodeRemoved(node: Node): void {
-    checkSdkReturn(
-      this.native.NodeRemoved(node.native),
-      'Scene:NodeRemoved .emmylua/Scene.d.lua:272 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.NodeRemoved(node.native)
+    checkSdkReturn(result, 'Scene:NodeRemoved .emmylua/Scene.d.lua:272 #1', { kind: 'nil' })
   }
   public ComponentAdded(component: Component): void {
-    checkSdkReturn(
-      this.native.ComponentAdded(component.native),
-      'Scene:ComponentAdded .emmylua/Scene.d.lua:276 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ComponentAdded(component.native)
+    checkSdkReturn(result, 'Scene:ComponentAdded .emmylua/Scene.d.lua:276 #1', { kind: 'nil' })
   }
   public ComponentRemoved(component: Component): void {
-    checkSdkReturn(
-      this.native.ComponentRemoved(component.native),
-      'Scene:ComponentRemoved .emmylua/Scene.d.lua:280 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ComponentRemoved(component.native)
+    checkSdkReturn(result, 'Scene:ComponentRemoved .emmylua/Scene.d.lua:280 #1', { kind: 'nil' })
   }
   public SetVarNamesAttr(value: string): void {
-    checkSdkReturn(
-      this.native.SetVarNamesAttr(value),
-      'Scene:SetVarNamesAttr .emmylua/Scene.d.lua:284 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVarNamesAttr(value)
+    checkSdkReturn(result, 'Scene:SetVarNamesAttr .emmylua/Scene.d.lua:284 #1', { kind: 'nil' })
   }
   public GetVarNamesAttr(): string {
     return checkSdkReturn(
@@ -7990,25 +7806,20 @@ export class SceneInstance {
     )
   }
   public PrepareNetworkUpdate(): void {
-    checkSdkReturn(
-      this.native.PrepareNetworkUpdate(),
-      'Scene:PrepareNetworkUpdate .emmylua/Scene.d.lua:290 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.PrepareNetworkUpdate()
+    checkSdkReturn(result, 'Scene:PrepareNetworkUpdate .emmylua/Scene.d.lua:290 #1', {
+      kind: 'nil',
+    })
   }
   public MarkNetworkUpdate(node: Node): void {
-    checkSdkReturn(
-      this.native.MarkNetworkUpdate(node.native),
-      'Scene:MarkNetworkUpdate .emmylua/Scene.d.lua:298 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkNetworkUpdate(node.native)
+    checkSdkReturn(result, 'Scene:MarkNetworkUpdate .emmylua/Scene.d.lua:298 #1', { kind: 'nil' })
   }
   public MarkReplicationDirty(node: Node): void {
-    checkSdkReturn(
-      this.native.MarkReplicationDirty(node.native),
-      'Scene:MarkReplicationDirty .emmylua/Scene.d.lua:306 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkReplicationDirty(node.native)
+    checkSdkReturn(result, 'Scene:MarkReplicationDirty .emmylua/Scene.d.lua:306 #1', {
+      kind: 'nil',
+    })
   }
   public GetNodesWithTag(tag: string): ReadonlyArray<Node> {
     return checkSdkReturn(
@@ -8166,11 +7977,8 @@ export class SceneInstance {
   }
 
   public MarkNetworkUpdateByComponent(component: Component): void {
-    checkSdkReturn(
-      this.native.MarkNetworkUpdate(component.native),
-      'Scene:MarkNetworkUpdate .emmylua/Scene.d.lua:302 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkNetworkUpdate(component.native)
+    checkSdkReturn(result, 'Scene:MarkNetworkUpdate .emmylua/Scene.d.lua:302 #1', { kind: 'nil' })
   }
 }
 export type Scene = SceneInstance
@@ -8333,138 +8141,94 @@ export class CameraInstance {
     return ApiMath.Matrix3x4Instance.wrap(this.native.effectiveWorldTransform)
   }
   public SetNearClip(nearClip: number): void {
-    checkSdkReturn(
-      this.native.SetNearClip(nearClip),
-      'Camera:SetNearClip .emmylua/Camera.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNearClip(nearClip)
+    checkSdkReturn(result, 'Camera:SetNearClip .emmylua/Camera.d.lua:36 #1', { kind: 'nil' })
   }
   public SetFarClip(farClip: number): void {
-    checkSdkReturn(
-      this.native.SetFarClip(farClip),
-      'Camera:SetFarClip .emmylua/Camera.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFarClip(farClip)
+    checkSdkReturn(result, 'Camera:SetFarClip .emmylua/Camera.d.lua:40 #1', { kind: 'nil' })
   }
   public SetFov(fov: number): void {
-    checkSdkReturn(this.native.SetFov(fov), 'Camera:SetFov .emmylua/Camera.d.lua:44 #1', {
+    const [result] = this.native.SetFov(fov)
+    checkSdkReturn(result, 'Camera:SetFov .emmylua/Camera.d.lua:44 #1', {
       kind: 'nil',
     })
   }
   public SetOrthoSize(orthoSize: number): void {
-    checkSdkReturn(
-      this.native.SetOrthoSize(orthoSize),
-      'Camera:SetOrthoSize .emmylua/Camera.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrthoSize(orthoSize)
+    checkSdkReturn(result, 'Camera:SetOrthoSize .emmylua/Camera.d.lua:48 #1', { kind: 'nil' })
   }
   public SetOrthoDimensions(orthoSize: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetOrthoSize(orthoSize.native),
-      'Camera:SetOrthoSize .emmylua/Camera.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrthoSize(orthoSize.native)
+    checkSdkReturn(result, 'Camera:SetOrthoSize .emmylua/Camera.d.lua:52 #1', { kind: 'nil' })
   }
   public SetAspectRatio(aspectRatio: number): void {
-    checkSdkReturn(
-      this.native.SetAspectRatio(aspectRatio),
-      'Camera:SetAspectRatio .emmylua/Camera.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAspectRatio(aspectRatio)
+    checkSdkReturn(result, 'Camera:SetAspectRatio .emmylua/Camera.d.lua:56 #1', { kind: 'nil' })
   }
   public SetFillMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetFillMode(mode),
-      'Camera:SetFillMode .emmylua/Camera.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFillMode(mode)
+    checkSdkReturn(result, 'Camera:SetFillMode .emmylua/Camera.d.lua:60 #1', { kind: 'nil' })
   }
   public SetZoom(zoom: number): void {
-    checkSdkReturn(this.native.SetZoom(zoom), 'Camera:SetZoom .emmylua/Camera.d.lua:64 #1', {
+    const [result] = this.native.SetZoom(zoom)
+    checkSdkReturn(result, 'Camera:SetZoom .emmylua/Camera.d.lua:64 #1', {
       kind: 'nil',
     })
   }
   public SetLodBias(bias: number): void {
-    checkSdkReturn(this.native.SetLodBias(bias), 'Camera:SetLodBias .emmylua/Camera.d.lua:68 #1', {
+    const [result] = this.native.SetLodBias(bias)
+    checkSdkReturn(result, 'Camera:SetLodBias .emmylua/Camera.d.lua:68 #1', {
       kind: 'nil',
     })
   }
   public SetViewMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetViewMask(mask),
-      'Camera:SetViewMask .emmylua/Camera.d.lua:72 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewMask(mask)
+    checkSdkReturn(result, 'Camera:SetViewMask .emmylua/Camera.d.lua:72 #1', { kind: 'nil' })
   }
   public SetViewOverrideFlags(flags: number): void {
-    checkSdkReturn(
-      this.native.SetViewOverrideFlags(flags),
-      'Camera:SetViewOverrideFlags .emmylua/Camera.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewOverrideFlags(flags)
+    checkSdkReturn(result, 'Camera:SetViewOverrideFlags .emmylua/Camera.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public SetOrthographic(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOrthographic(enable),
-      'Camera:SetOrthographic .emmylua/Camera.d.lua:80 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrthographic(enable)
+    checkSdkReturn(result, 'Camera:SetOrthographic .emmylua/Camera.d.lua:80 #1', { kind: 'nil' })
   }
   public SetAutoAspectRatio(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoAspectRatio(enable),
-      'Camera:SetAutoAspectRatio .emmylua/Camera.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoAspectRatio(enable)
+    checkSdkReturn(result, 'Camera:SetAutoAspectRatio .emmylua/Camera.d.lua:84 #1', { kind: 'nil' })
   }
   public SetProjectionOffset(offset: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetProjectionOffset(offset.native),
-      'Camera:SetProjectionOffset .emmylua/Camera.d.lua:88 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetProjectionOffset(offset.native)
+    checkSdkReturn(result, 'Camera:SetProjectionOffset .emmylua/Camera.d.lua:88 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseReflection(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseReflection(enable),
-      'Camera:SetUseReflection .emmylua/Camera.d.lua:92 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseReflection(enable)
+    checkSdkReturn(result, 'Camera:SetUseReflection .emmylua/Camera.d.lua:92 #1', { kind: 'nil' })
   }
   public SetReflectionPlane(reflectionPlane: ApiMath.Plane): void {
-    checkSdkReturn(
-      this.native.SetReflectionPlane(reflectionPlane.native),
-      'Camera:SetReflectionPlane .emmylua/Camera.d.lua:96 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetReflectionPlane(reflectionPlane.native)
+    checkSdkReturn(result, 'Camera:SetReflectionPlane .emmylua/Camera.d.lua:96 #1', { kind: 'nil' })
   }
   public SetUseClipping(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseClipping(enable),
-      'Camera:SetUseClipping .emmylua/Camera.d.lua:100 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseClipping(enable)
+    checkSdkReturn(result, 'Camera:SetUseClipping .emmylua/Camera.d.lua:100 #1', { kind: 'nil' })
   }
   public SetClipPlane(clipPlane: ApiMath.Plane): void {
-    checkSdkReturn(
-      this.native.SetClipPlane(clipPlane.native),
-      'Camera:SetClipPlane .emmylua/Camera.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClipPlane(clipPlane.native)
+    checkSdkReturn(result, 'Camera:SetClipPlane .emmylua/Camera.d.lua:104 #1', { kind: 'nil' })
   }
   public SetProjection(projection: ApiMath.Matrix4): void {
-    checkSdkReturn(
-      this.native.SetProjection(projection.native),
-      'Camera:SetProjection .emmylua/Camera.d.lua:108 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetProjection(projection.native)
+    checkSdkReturn(result, 'Camera:SetProjection .emmylua/Camera.d.lua:108 #1', { kind: 'nil' })
   }
   public SetReverseZ(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetReverseZ(enable),
-      'Camera:SetReverseZ .emmylua/Camera.d.lua:112 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetReverseZ(enable)
+    checkSdkReturn(result, 'Camera:SetReverseZ .emmylua/Camera.d.lua:112 #1', { kind: 'nil' })
   }
   public GetFarClip(): number {
     return checkSdkReturn(
@@ -8581,11 +8345,8 @@ export class CameraInstance {
     )
   }
   public GetFrustumSize(near: ApiMath.Vector3, far: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.GetFrustumSize(near.native, far.native),
-      'Camera:GetFrustumSize .emmylua/Camera.d.lua:165 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.GetFrustumSize(near.native, far.native)
+    checkSdkReturn(result, 'Camera:GetFrustumSize .emmylua/Camera.d.lua:165 #1', { kind: 'nil' })
   }
   public GetHalfViewSize(): number {
     return checkSdkReturn(
@@ -9050,164 +8811,118 @@ export class LightInstance {
     this.native.outerConeAngle = value
   }
   public SetLightType(typeValue: number): void {
-    checkSdkReturn(
-      this.native.SetLightType(typeValue),
-      'Light:SetLightType .emmylua/Light.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightType(typeValue)
+    checkSdkReturn(result, 'Light:SetLightType .emmylua/Light.d.lua:117 #1', { kind: 'nil' })
   }
   public SetPerVertex(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetPerVertex(enable),
-      'Light:SetPerVertex .emmylua/Light.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPerVertex(enable)
+    checkSdkReturn(result, 'Light:SetPerVertex .emmylua/Light.d.lua:121 #1', { kind: 'nil' })
   }
   public SetColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetColor(color.native),
-      'Light:SetColor .emmylua/Light.d.lua:125 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColor(color.native)
+    checkSdkReturn(result, 'Light:SetColor .emmylua/Light.d.lua:125 #1', { kind: 'nil' })
   }
   public SetTemperature(temperature: number): void {
-    checkSdkReturn(
-      this.native.SetTemperature(temperature),
-      'Light:SetTemperature .emmylua/Light.d.lua:129 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemperature(temperature)
+    checkSdkReturn(result, 'Light:SetTemperature .emmylua/Light.d.lua:129 #1', { kind: 'nil' })
   }
   public SetUseTemperature(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseTemperature(enable),
-      'Light:SetUseTemperature .emmylua/Light.d.lua:133 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseTemperature(enable)
+    checkSdkReturn(result, 'Light:SetUseTemperature .emmylua/Light.d.lua:133 #1', { kind: 'nil' })
   }
   public SetPerPixelAtmosphereTransmittance(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetPerPixelAtmosphereTransmittance(enable),
-      'Light:SetPerPixelAtmosphereTransmittance .emmylua/Light.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPerPixelAtmosphereTransmittance(enable)
+    checkSdkReturn(result, 'Light:SetPerPixelAtmosphereTransmittance .emmylua/Light.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public SetAtmosphereSunDiskColorScale(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetAtmosphereSunDiskColorScale(color.native),
-      'Light:SetAtmosphereSunDiskColorScale .emmylua/Light.d.lua:143 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAtmosphereSunDiskColorScale(color.native)
+    checkSdkReturn(result, 'Light:SetAtmosphereSunDiskColorScale .emmylua/Light.d.lua:143 #1', {
+      kind: 'nil',
+    })
   }
   public SetRadius(redius: number): void {
-    checkSdkReturn(this.native.SetRadius(redius), 'Light:SetRadius .emmylua/Light.d.lua:147 #1', {
+    const [result] = this.native.SetRadius(redius)
+    checkSdkReturn(result, 'Light:SetRadius .emmylua/Light.d.lua:147 #1', {
       kind: 'nil',
     })
   }
   public SetSoftRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetSoftRadius(radius),
-      'Light:SetSoftRadius .emmylua/Light.d.lua:151 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSoftRadius(radius)
+    checkSdkReturn(result, 'Light:SetSoftRadius .emmylua/Light.d.lua:151 #1', { kind: 'nil' })
   }
   public SetLength(length: number): void {
-    checkSdkReturn(this.native.SetLength(length), 'Light:SetLength .emmylua/Light.d.lua:155 #1', {
+    const [result] = this.native.SetLength(length)
+    checkSdkReturn(result, 'Light:SetLength .emmylua/Light.d.lua:155 #1', {
       kind: 'nil',
     })
   }
   public SetSourceAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetSourceAngle(angle),
-      'Light:SetSourceAngle .emmylua/Light.d.lua:160 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSourceAngle(angle)
+    checkSdkReturn(result, 'Light:SetSourceAngle .emmylua/Light.d.lua:160 #1', { kind: 'nil' })
   }
   public SetSourceWidth(width: number): void {
-    checkSdkReturn(
-      this.native.SetSourceWidth(width),
-      'Light:SetSourceWidth .emmylua/Light.d.lua:164 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSourceWidth(width)
+    checkSdkReturn(result, 'Light:SetSourceWidth .emmylua/Light.d.lua:164 #1', { kind: 'nil' })
   }
   public SetSourceHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetSourceHeight(height),
-      'Light:SetSourceHeight .emmylua/Light.d.lua:168 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSourceHeight(height)
+    checkSdkReturn(result, 'Light:SetSourceHeight .emmylua/Light.d.lua:168 #1', { kind: 'nil' })
   }
   public SetBarnDoorAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetBarnDoorAngle(angle),
-      'Light:SetBarnDoorAngle .emmylua/Light.d.lua:172 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBarnDoorAngle(angle)
+    checkSdkReturn(result, 'Light:SetBarnDoorAngle .emmylua/Light.d.lua:172 #1', { kind: 'nil' })
   }
   public SetBarnDoorLength(length: number): void {
-    checkSdkReturn(
-      this.native.SetBarnDoorLength(length),
-      'Light:SetBarnDoorLength .emmylua/Light.d.lua:176 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBarnDoorLength(length)
+    checkSdkReturn(result, 'Light:SetBarnDoorLength .emmylua/Light.d.lua:176 #1', { kind: 'nil' })
   }
   public SetUsePhysicalValues(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUsePhysicalValues(enable),
-      'Light:SetUsePhysicalValues .emmylua/Light.d.lua:180 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUsePhysicalValues(enable)
+    checkSdkReturn(result, 'Light:SetUsePhysicalValues .emmylua/Light.d.lua:180 #1', {
+      kind: 'nil',
+    })
   }
   public SetSpecularIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetSpecularIntensity(intensity),
-      'Light:SetSpecularIntensity .emmylua/Light.d.lua:184 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSpecularIntensity(intensity)
+    checkSdkReturn(result, 'Light:SetSpecularIntensity .emmylua/Light.d.lua:184 #1', {
+      kind: 'nil',
+    })
   }
   public SetBrightness(brightness: number): void {
-    checkSdkReturn(
-      this.native.SetBrightness(brightness),
-      'Light:SetBrightness .emmylua/Light.d.lua:188 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBrightness(brightness)
+    checkSdkReturn(result, 'Light:SetBrightness .emmylua/Light.d.lua:188 #1', { kind: 'nil' })
   }
   public SetRange(range: number): void {
-    checkSdkReturn(this.native.SetRange(range), 'Light:SetRange .emmylua/Light.d.lua:192 #1', {
+    const [result] = this.native.SetRange(range)
+    checkSdkReturn(result, 'Light:SetRange .emmylua/Light.d.lua:192 #1', {
       kind: 'nil',
     })
   }
   public SetFov(fov: number): void {
-    checkSdkReturn(this.native.SetFov(fov), 'Light:SetFov .emmylua/Light.d.lua:197 #1', {
+    const [result] = this.native.SetFov(fov)
+    checkSdkReturn(result, 'Light:SetFov .emmylua/Light.d.lua:197 #1', {
       kind: 'nil',
     })
   }
   public SetAspectRatio(aspectRatio: number): void {
-    checkSdkReturn(
-      this.native.SetAspectRatio(aspectRatio),
-      'Light:SetAspectRatio .emmylua/Light.d.lua:201 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAspectRatio(aspectRatio)
+    checkSdkReturn(result, 'Light:SetAspectRatio .emmylua/Light.d.lua:201 #1', { kind: 'nil' })
   }
   public SetFadeDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetFadeDistance(distance),
-      'Light:SetFadeDistance .emmylua/Light.d.lua:205 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFadeDistance(distance)
+    checkSdkReturn(result, 'Light:SetFadeDistance .emmylua/Light.d.lua:205 #1', { kind: 'nil' })
   }
   public SetShadowFadeDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetShadowFadeDistance(distance),
-      'Light:SetShadowFadeDistance .emmylua/Light.d.lua:209 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowFadeDistance(distance)
+    checkSdkReturn(result, 'Light:SetShadowFadeDistance .emmylua/Light.d.lua:209 #1', {
+      kind: 'nil',
+    })
   }
   public SetTemporalShadows(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTemporalShadows(enable),
-      'Light:SetTemporalShadows .emmylua/Light.d.lua:222 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporalShadows(enable)
+    checkSdkReturn(result, 'Light:SetTemporalShadows .emmylua/Light.d.lua:222 #1', { kind: 'nil' })
   }
   public GetTemporalShadows(): boolean {
     return checkSdkReturn(
@@ -9217,11 +8932,10 @@ export class LightInstance {
     )
   }
   public SetTemporalShadowIntervals(intervals: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetTemporalShadowIntervals(intervals.native),
-      'Light:SetTemporalShadowIntervals .emmylua/Light.d.lua:231 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporalShadowIntervals(intervals.native)
+    checkSdkReturn(result, 'Light:SetTemporalShadowIntervals .emmylua/Light.d.lua:231 #1', {
+      kind: 'nil',
+    })
   }
   public GetTemporalShadowIntervals(): ApiMath.Vector4 {
     return ApiMath.Vector4Instance.wrap(
@@ -9233,11 +8947,10 @@ export class LightInstance {
     )
   }
   public SetTemporalShadowPadding(padding: number): void {
-    checkSdkReturn(
-      this.native.SetTemporalShadowPadding(padding),
-      'Light:SetTemporalShadowPadding .emmylua/Light.d.lua:240 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporalShadowPadding(padding)
+    checkSdkReturn(result, 'Light:SetTemporalShadowPadding .emmylua/Light.d.lua:240 #1', {
+      kind: 'nil',
+    })
   }
   public GetTemporalShadowPadding(): number {
     return checkSdkReturn(
@@ -9247,11 +8960,10 @@ export class LightInstance {
     )
   }
   public SetTemporalShadowBlend(blend: number): void {
-    checkSdkReturn(
-      this.native.SetTemporalShadowBlend(blend),
-      'Light:SetTemporalShadowBlend .emmylua/Light.d.lua:249 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporalShadowBlend(blend)
+    checkSdkReturn(result, 'Light:SetTemporalShadowBlend .emmylua/Light.d.lua:249 #1', {
+      kind: 'nil',
+    })
   }
   public GetTemporalShadowBlend(): number {
     return checkSdkReturn(
@@ -9261,11 +8973,10 @@ export class LightInstance {
     )
   }
   public SetTemporalShadowDynamicDirty(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTemporalShadowDynamicDirty(enable),
-      'Light:SetTemporalShadowDynamicDirty .emmylua/Light.d.lua:258 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporalShadowDynamicDirty(enable)
+    checkSdkReturn(result, 'Light:SetTemporalShadowDynamicDirty .emmylua/Light.d.lua:258 #1', {
+      kind: 'nil',
+    })
   }
   public GetTemporalShadowDynamicDirty(): boolean {
     return checkSdkReturn(
@@ -9275,11 +8986,10 @@ export class LightInstance {
     )
   }
   public SetTemporalShadowStaticMargin(margin: number): void {
-    checkSdkReturn(
-      this.native.SetTemporalShadowStaticMargin(margin),
-      'Light:SetTemporalShadowStaticMargin .emmylua/Light.d.lua:267 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemporalShadowStaticMargin(margin)
+    checkSdkReturn(result, 'Light:SetTemporalShadowStaticMargin .emmylua/Light.d.lua:267 #1', {
+      kind: 'nil',
+    })
   }
   public GetTemporalShadowStaticMargin(): number {
     return checkSdkReturn(
@@ -9289,18 +8999,16 @@ export class LightInstance {
     )
   }
   public InvalidateTemporalShadows(): void {
-    checkSdkReturn(
-      this.native.InvalidateTemporalShadows(),
-      'Light:InvalidateTemporalShadows .emmylua/Light.d.lua:275 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.InvalidateTemporalShadows()
+    checkSdkReturn(result, 'Light:InvalidateTemporalShadows .emmylua/Light.d.lua:275 #1', {
+      kind: 'nil',
+    })
   }
   public SetAffectVolumetricFog(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAffectVolumetricFog(enable),
-      'Light:SetAffectVolumetricFog .emmylua/Light.d.lua:280 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAffectVolumetricFog(enable)
+    checkSdkReturn(result, 'Light:SetAffectVolumetricFog .emmylua/Light.d.lua:280 #1', {
+      kind: 'nil',
+    })
   }
   public GetAffectVolumetricFog(): boolean {
     return checkSdkReturn(
@@ -9310,11 +9018,10 @@ export class LightInstance {
     )
   }
   public SetVolumetricFogIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogIntensity(intensity),
-      'Light:SetVolumetricFogIntensity .emmylua/Light.d.lua:289 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogIntensity(intensity)
+    checkSdkReturn(result, 'Light:SetVolumetricFogIntensity .emmylua/Light.d.lua:289 #1', {
+      kind: 'nil',
+    })
   }
   public GetVolumetricFogIntensity(): number {
     return checkSdkReturn(
@@ -9324,11 +9031,10 @@ export class LightInstance {
     )
   }
   public SetVolumetricFogShadows(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogShadows(enable),
-      'Light:SetVolumetricFogShadows .emmylua/Light.d.lua:298 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogShadows(enable)
+    checkSdkReturn(result, 'Light:SetVolumetricFogShadows .emmylua/Light.d.lua:298 #1', {
+      kind: 'nil',
+    })
   }
   public GetVolumetricFogShadows(): boolean {
     return checkSdkReturn(
@@ -9338,81 +9044,62 @@ export class LightInstance {
     )
   }
   public SetShadowIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetShadowIntensity(intensity),
-      'Light:SetShadowIntensity .emmylua/Light.d.lua:310 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowIntensity(intensity)
+    checkSdkReturn(result, 'Light:SetShadowIntensity .emmylua/Light.d.lua:310 #1', { kind: 'nil' })
   }
   public SetShadowResolution(resolution: number): void {
-    checkSdkReturn(
-      this.native.SetShadowResolution(resolution),
-      'Light:SetShadowResolution .emmylua/Light.d.lua:314 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowResolution(resolution)
+    checkSdkReturn(result, 'Light:SetShadowResolution .emmylua/Light.d.lua:314 #1', { kind: 'nil' })
   }
   public SetShadowNearFarRatio(nearFarRatio: number): void {
-    checkSdkReturn(
-      this.native.SetShadowNearFarRatio(nearFarRatio),
-      'Light:SetShadowNearFarRatio .emmylua/Light.d.lua:318 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowNearFarRatio(nearFarRatio)
+    checkSdkReturn(result, 'Light:SetShadowNearFarRatio .emmylua/Light.d.lua:318 #1', {
+      kind: 'nil',
+    })
   }
   public SetShadowMaxExtrusion(extrusion: number): void {
-    checkSdkReturn(
-      this.native.SetShadowMaxExtrusion(extrusion),
-      'Light:SetShadowMaxExtrusion .emmylua/Light.d.lua:322 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowMaxExtrusion(extrusion)
+    checkSdkReturn(result, 'Light:SetShadowMaxExtrusion .emmylua/Light.d.lua:322 #1', {
+      kind: 'nil',
+    })
   }
   public SetRampTexture(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetRampTexture(texture.native),
-      'Light:SetRampTexture .emmylua/Light.d.lua:326 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRampTexture(texture.native)
+    checkSdkReturn(result, 'Light:SetRampTexture .emmylua/Light.d.lua:326 #1', { kind: 'nil' })
   }
   public SetShapeTexture(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetShapeTexture(texture.native),
-      'Light:SetShapeTexture .emmylua/Light.d.lua:330 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShapeTexture(texture.native)
+    checkSdkReturn(result, 'Light:SetShapeTexture .emmylua/Light.d.lua:330 #1', { kind: 'nil' })
   }
   public SetLightFunctionMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetLightFunctionMaterial(material.native),
-      'Light:SetLightFunctionMaterial .emmylua/Light.d.lua:335 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightFunctionMaterial(material.native)
+    checkSdkReturn(result, 'Light:SetLightFunctionMaterial .emmylua/Light.d.lua:335 #1', {
+      kind: 'nil',
+    })
   }
   public SetLightFunctionExtent(extent: number): void {
-    checkSdkReturn(
-      this.native.SetLightFunctionExtent(extent),
-      'Light:SetLightFunctionExtent .emmylua/Light.d.lua:340 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightFunctionExtent(extent)
+    checkSdkReturn(result, 'Light:SetLightFunctionExtent .emmylua/Light.d.lua:340 #1', {
+      kind: 'nil',
+    })
   }
   public SetLightFunctionResolution(resolution: number): void {
-    checkSdkReturn(
-      this.native.SetLightFunctionResolution(resolution),
-      'Light:SetLightFunctionResolution .emmylua/Light.d.lua:345 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightFunctionResolution(resolution)
+    checkSdkReturn(result, 'Light:SetLightFunctionResolution .emmylua/Light.d.lua:345 #1', {
+      kind: 'nil',
+    })
   }
   public SetLightFunctionColored(colored: boolean): void {
-    checkSdkReturn(
-      this.native.SetLightFunctionColored(colored),
-      'Light:SetLightFunctionColored .emmylua/Light.d.lua:350 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightFunctionColored(colored)
+    checkSdkReturn(result, 'Light:SetLightFunctionColored .emmylua/Light.d.lua:350 #1', {
+      kind: 'nil',
+    })
   }
   public SetLightFunctionDisabledBrightness(brightness: number): void {
-    checkSdkReturn(
-      this.native.SetLightFunctionDisabledBrightness(brightness),
-      'Light:SetLightFunctionDisabledBrightness .emmylua/Light.d.lua:355 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightFunctionDisabledBrightness(brightness)
+    checkSdkReturn(result, 'Light:SetLightFunctionDisabledBrightness .emmylua/Light.d.lua:355 #1', {
+      kind: 'nil',
+    })
   }
   public GetLightType(): number {
     return checkSdkReturn(
@@ -9721,16 +9408,14 @@ export class LightInstance {
     )
   }
   public SetStatic(flag: boolean): void {
-    checkSdkReturn(this.native.SetStatic(flag), 'Light:SetStatic .emmylua/Light.d.lua:491 #1', {
+    const [result] = this.native.SetStatic(flag)
+    checkSdkReturn(result, 'Light:SetStatic .emmylua/Light.d.lua:491 #1', {
       kind: 'nil',
     })
   }
   public SetPunctualLight(f: boolean): void {
-    checkSdkReturn(
-      this.native.SetPunctualLight(f),
-      'Light:SetPunctualLight .emmylua/Light.d.lua:495 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPunctualLight(f)
+    checkSdkReturn(result, 'Light:SetPunctualLight .emmylua/Light.d.lua:495 #1', { kind: 'nil' })
   }
   public GetPunctualLight(): boolean {
     return checkSdkReturn(
@@ -9740,18 +9425,12 @@ export class LightInstance {
     )
   }
   public SetInnerConeAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetInnerConeAngle(angle),
-      'Light:SetInnerConeAngle .emmylua/Light.d.lua:502 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInnerConeAngle(angle)
+    checkSdkReturn(result, 'Light:SetInnerConeAngle .emmylua/Light.d.lua:502 #1', { kind: 'nil' })
   }
   public SetOuterConeAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetOuterConeAngle(angle),
-      'Light:SetOuterConeAngle .emmylua/Light.d.lua:506 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOuterConeAngle(angle)
+    checkSdkReturn(result, 'Light:SetOuterConeAngle .emmylua/Light.d.lua:506 #1', { kind: 'nil' })
   }
   public GetInnerConeAngle(): number {
     return checkSdkReturn(
@@ -9777,25 +9456,16 @@ export class LightInstance {
     return ApiResources.FocusParametersInstance.wrap(this.native.shadowFocus)
   }
   public SetShadowBias(parameters: ApiResources.BiasParameters): void {
-    checkSdkReturn(
-      this.native.SetShadowBias(parameters.native),
-      'Light:SetShadowBias .emmylua/Light.d.lua:213 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowBias(parameters.native)
+    checkSdkReturn(result, 'Light:SetShadowBias .emmylua/Light.d.lua:213 #1', { kind: 'nil' })
   }
   public SetShadowCascade(parameters: ApiResources.CascadeParameters): void {
-    checkSdkReturn(
-      this.native.SetShadowCascade(parameters.native),
-      'Light:SetShadowCascade .emmylua/Light.d.lua:217 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowCascade(parameters.native)
+    checkSdkReturn(result, 'Light:SetShadowCascade .emmylua/Light.d.lua:217 #1', { kind: 'nil' })
   }
   public SetShadowFocus(parameters: ApiResources.FocusParameters): void {
-    checkSdkReturn(
-      this.native.SetShadowFocus(parameters.native),
-      'Light:SetShadowFocus .emmylua/Light.d.lua:306 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowFocus(parameters.native)
+    checkSdkReturn(result, 'Light:SetShadowFocus .emmylua/Light.d.lua:306 #1', { kind: 'nil' })
   }
   public GetShadowBias(): ApiResources.BiasParameters {
     return ApiResources.BiasParametersInstance.wrap(
@@ -9863,19 +9533,18 @@ export class ComponentInstance {
     return SceneInstance.wrap(this.native.scene)
   }
   public SetEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnabled(enable),
-      'Component:SetEnabled .emmylua/Component.d.lua:26 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnabled(enable)
+    checkSdkReturn(result, 'Component:SetEnabled .emmylua/Component.d.lua:26 #1', { kind: 'nil' })
   }
   public Remove(): void {
-    checkSdkReturn(this.native.Remove(), 'Component:Remove .emmylua/Component.d.lua:29 #1', {
+    const [result] = this.native.Remove()
+    checkSdkReturn(result, 'Component:Remove .emmylua/Component.d.lua:29 #1', {
       kind: 'nil',
     })
   }
   public Dispose(): void {
-    checkSdkReturn(this.native.Dispose(), 'Component:Dispose .emmylua/Component.d.lua:32 #1', {
+    const [result] = this.native.Dispose()
+    checkSdkReturn(result, 'Component:Dispose .emmylua/Component.d.lua:32 #1', {
       kind: 'nil',
     })
   }
@@ -9922,11 +9591,10 @@ export class ComponentInstance {
     )
   }
   public DrawDebugGeometry(debug: DebugRenderer, depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(debug.native, depthTest),
-      'Component:DrawDebugGeometry .emmylua/Component.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(debug.native, depthTest)
+    checkSdkReturn(result, 'Component:DrawDebugGeometry .emmylua/Component.d.lua:37 #1', {
+      kind: 'nil',
+    })
   }
   public GetComponent<T extends keyof ComponentTypes>(type: T): ComponentTypes[T]
   public GetComponent(type: keyof ComponentTypes) {
@@ -11023,32 +10691,26 @@ export class StaticModelInstance {
     this.native.instanceCustomData = value.native
   }
   public SetModel(model: ApiResources.Model): void {
-    checkSdkReturn(
-      this.native.SetModel(model.native),
-      'StaticModel:SetModel .emmylua/StaticModel.d.lua:18 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModel(model.native)
+    checkSdkReturn(result, 'StaticModel:SetModel .emmylua/StaticModel.d.lua:18 #1', { kind: 'nil' })
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'StaticModel:SetMaterial .emmylua/StaticModel.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'StaticModel:SetMaterial .emmylua/StaticModel.d.lua:22 #1', {
+      kind: 'nil',
+    })
   }
   public SetOcclusionLodLevel(level: number): void {
-    checkSdkReturn(
-      this.native.SetOcclusionLodLevel(level),
-      'StaticModel:SetOcclusionLodLevel .emmylua/StaticModel.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOcclusionLodLevel(level)
+    checkSdkReturn(result, 'StaticModel:SetOcclusionLodLevel .emmylua/StaticModel.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyMaterialList(...options: [fileName?: string]): void {
-    checkSdkReturn(
-      this.native.ApplyMaterialList(...options),
-      'StaticModel:ApplyMaterialList .emmylua/StaticModel.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyMaterialList(...options)
+    checkSdkReturn(result, 'StaticModel:ApplyMaterialList .emmylua/StaticModel.d.lua:35 #1', {
+      kind: 'nil',
+    })
   }
   public GetModel(): ApiResources.Model {
     return ApiResources.ModelInstance.wrap(
@@ -11097,11 +10759,10 @@ export class StaticModelInstance {
     )
   }
   public SetInstanceColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetInstanceColor(color.native),
-      'StaticModel:SetInstanceColor .emmylua/StaticModel.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInstanceColor(color.native)
+    checkSdkReturn(result, 'StaticModel:SetInstanceColor .emmylua/StaticModel.d.lua:64 #1', {
+      kind: 'nil',
+    })
   }
   public GetInstanceColor(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -11113,11 +10774,10 @@ export class StaticModelInstance {
     )
   }
   public SetInstanceCustomData(data: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetInstanceCustomData(data.native),
-      'StaticModel:SetInstanceCustomData .emmylua/StaticModel.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInstanceCustomData(data.native)
+    checkSdkReturn(result, 'StaticModel:SetInstanceCustomData .emmylua/StaticModel.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public GetInstanceCustomData(): ApiMath.Vector4 {
     return ApiMath.Vector4Instance.wrap(
@@ -11189,53 +10849,50 @@ export class AnimatedModelInstance {
     return this.native.master
   }
   public SetModel(model: ApiResources.Model): void {
-    checkSdkReturn(
-      this.native.SetModel(model.native),
-      'AnimatedModel:SetModel .emmylua/AnimatedModel.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModel(model.native)
+    checkSdkReturn(result, 'AnimatedModel:SetModel .emmylua/AnimatedModel.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveAnimationState(animation: ApiResources.Animation): void {
+    const [result] = this.native.RemoveAnimationState(animation.native)
     checkSdkReturn(
-      this.native.RemoveAnimationState(animation.native),
+      result,
       'AnimatedModel:RemoveAnimationState .emmylua/AnimatedModel.d.lua:24 #1',
       { kind: 'nil' },
     )
   }
   public RemoveAllAnimationStates(): void {
+    const [result] = this.native.RemoveAllAnimationStates()
     checkSdkReturn(
-      this.native.RemoveAllAnimationStates(),
+      result,
       'AnimatedModel:RemoveAllAnimationStates .emmylua/AnimatedModel.d.lua:43 #1',
       { kind: 'nil' },
     )
   }
   public SetAnimationLodBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetAnimationLodBias(bias),
-      'AnimatedModel:SetAnimationLodBias .emmylua/AnimatedModel.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnimationLodBias(bias)
+    checkSdkReturn(result, 'AnimatedModel:SetAnimationLodBias .emmylua/AnimatedModel.d.lua:47 #1', {
+      kind: 'nil',
+    })
   }
   public SetUpdateInvisible(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUpdateInvisible(enable),
-      'AnimatedModel:SetUpdateInvisible .emmylua/AnimatedModel.d.lua:51 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateInvisible(enable)
+    checkSdkReturn(result, 'AnimatedModel:SetUpdateInvisible .emmylua/AnimatedModel.d.lua:51 #1', {
+      kind: 'nil',
+    })
   }
   public SetMorphWeight(name: string, weight: number): void {
-    checkSdkReturn(
-      this.native.SetMorphWeight(name, weight),
-      'AnimatedModel:SetMorphWeight .emmylua/AnimatedModel.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMorphWeight(name, weight)
+    checkSdkReturn(result, 'AnimatedModel:SetMorphWeight .emmylua/AnimatedModel.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   public ResetMorphWeights(): void {
-    checkSdkReturn(
-      this.native.ResetMorphWeights(),
-      'AnimatedModel:ResetMorphWeights .emmylua/AnimatedModel.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetMorphWeights()
+    checkSdkReturn(result, 'AnimatedModel:ResetMorphWeights .emmylua/AnimatedModel.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumAnimationStates(): number {
     return checkSdkReturn(
@@ -11280,8 +10937,9 @@ export class AnimatedModelInstance {
     )
   }
   public UpdateBoneBoundingBox(): void {
+    const [result] = this.native.UpdateBoneBoundingBox()
     checkSdkReturn(
-      this.native.UpdateBoneBoundingBox(),
+      result,
       'AnimatedModel:UpdateBoneBoundingBox .emmylua/AnimatedModel.d.lua:118 #1',
       { kind: 'nil' },
     )
@@ -11308,22 +10966,25 @@ export class AnimatedModelInstance {
     )
   }
   public RemoveAnimationStateByAnimationName(animationName: string): void {
+    const [result] = this.native.RemoveAnimationState(animationName)
     checkSdkReturn(
-      this.native.RemoveAnimationState(animationName),
+      result,
       'AnimatedModel:RemoveAnimationState .emmylua/AnimatedModel.d.lua:28 #1',
       { kind: 'nil' },
     )
   }
   public RemoveAnimationStateByAnimationState(state: AnimationState): void {
+    const [result] = this.native.RemoveAnimationState(state.native)
     checkSdkReturn(
-      this.native.RemoveAnimationState(state.native),
+      result,
       'AnimatedModel:RemoveAnimationState .emmylua/AnimatedModel.d.lua:36 #1',
       { kind: 'nil' },
     )
   }
   public RemoveAnimationStateByIndex(index: number): void {
+    const [result] = this.native.RemoveAnimationState(index)
     checkSdkReturn(
-      this.native.RemoveAnimationState(index),
+      result,
       'AnimatedModel:RemoveAnimationState .emmylua/AnimatedModel.d.lua:40 #1',
       { kind: 'nil' },
     )
@@ -11356,27 +11017,26 @@ export class AnimatedModelInstance {
     )
   }
   public RemoveAnimationStateByHash(animationNameHash: ApiMath.StringHash): void {
+    const [result] = this.native.RemoveAnimationState(animationNameHash.native)
     checkSdkReturn(
-      this.native.RemoveAnimationState(animationNameHash.native),
+      result,
       'AnimatedModel:RemoveAnimationState .emmylua/AnimatedModel.d.lua:32 #1',
       { kind: 'nil' },
     )
   }
 
   public SetMorphWeightByHash(nameHash: ApiMath.StringHash, weight: number): void {
-    checkSdkReturn(
-      this.native.SetMorphWeight(nameHash.native, weight),
-      'AnimatedModel:SetMorphWeight .emmylua/AnimatedModel.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMorphWeight(nameHash.native, weight)
+    checkSdkReturn(result, 'AnimatedModel:SetMorphWeight .emmylua/AnimatedModel.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
 
   public SetMorphWeightByIndex(index: number, weight: number): void {
-    checkSdkReturn(
-      this.native.SetMorphWeight(index, weight),
-      'AnimatedModel:SetMorphWeight .emmylua/AnimatedModel.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMorphWeight(index, weight)
+    checkSdkReturn(result, 'AnimatedModel:SetMorphWeight .emmylua/AnimatedModel.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
 
   public GetAnimationStateByHash(animationNameHash: ApiMath.StringHash): AnimationState {
@@ -11581,252 +11241,206 @@ export class RigidBodyInstance {
     this.native.collisionEventMode = value
   }
   public SetMass(mass: number): void {
-    checkSdkReturn(this.native.SetMass(mass), 'RigidBody:SetMass .emmylua/RigidBody.d.lua:51 #1', {
+    const [result] = this.native.SetMass(mass)
+    checkSdkReturn(result, 'RigidBody:SetMass .emmylua/RigidBody.d.lua:51 #1', {
       kind: 'nil',
     })
   }
   public SetPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'RigidBody:SetPosition .emmylua/RigidBody.d.lua:55 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'RigidBody:SetPosition .emmylua/RigidBody.d.lua:55 #1', { kind: 'nil' })
   }
   public SetRotation(rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'RigidBody:SetRotation .emmylua/RigidBody.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'RigidBody:SetRotation .emmylua/RigidBody.d.lua:59 #1', { kind: 'nil' })
   }
   public SetTransform(position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetTransform(position.native, rotation.native),
-      'RigidBody:SetTransform .emmylua/RigidBody.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform(position.native, rotation.native)
+    checkSdkReturn(result, 'RigidBody:SetTransform .emmylua/RigidBody.d.lua:64 #1', { kind: 'nil' })
   }
   public SetLinearVelocity(velocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetLinearVelocity(velocity.native),
-      'RigidBody:SetLinearVelocity .emmylua/RigidBody.d.lua:68 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearVelocity(velocity.native)
+    checkSdkReturn(result, 'RigidBody:SetLinearVelocity .emmylua/RigidBody.d.lua:68 #1', {
+      kind: 'nil',
+    })
   }
   public SetLinearFactor(factor: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetLinearFactor(factor.native),
-      'RigidBody:SetLinearFactor .emmylua/RigidBody.d.lua:72 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearFactor(factor.native)
+    checkSdkReturn(result, 'RigidBody:SetLinearFactor .emmylua/RigidBody.d.lua:72 #1', {
+      kind: 'nil',
+    })
   }
   public SetLinearRestThreshold(threshold: number): void {
-    checkSdkReturn(
-      this.native.SetLinearRestThreshold(threshold),
-      'RigidBody:SetLinearRestThreshold .emmylua/RigidBody.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearRestThreshold(threshold)
+    checkSdkReturn(result, 'RigidBody:SetLinearRestThreshold .emmylua/RigidBody.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public SetLinearDamping(damping: number): void {
-    checkSdkReturn(
-      this.native.SetLinearDamping(damping),
-      'RigidBody:SetLinearDamping .emmylua/RigidBody.d.lua:80 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearDamping(damping)
+    checkSdkReturn(result, 'RigidBody:SetLinearDamping .emmylua/RigidBody.d.lua:80 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngularVelocity(angularVelocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetAngularVelocity(angularVelocity.native),
-      'RigidBody:SetAngularVelocity .emmylua/RigidBody.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularVelocity(angularVelocity.native)
+    checkSdkReturn(result, 'RigidBody:SetAngularVelocity .emmylua/RigidBody.d.lua:84 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngularFactor(factor: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetAngularFactor(factor.native),
-      'RigidBody:SetAngularFactor .emmylua/RigidBody.d.lua:88 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularFactor(factor.native)
+    checkSdkReturn(result, 'RigidBody:SetAngularFactor .emmylua/RigidBody.d.lua:88 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngularRestThreshold(threshold: number): void {
-    checkSdkReturn(
-      this.native.SetAngularRestThreshold(threshold),
-      'RigidBody:SetAngularRestThreshold .emmylua/RigidBody.d.lua:92 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularRestThreshold(threshold)
+    checkSdkReturn(result, 'RigidBody:SetAngularRestThreshold .emmylua/RigidBody.d.lua:92 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngularDamping(factor: number): void {
-    checkSdkReturn(
-      this.native.SetAngularDamping(factor),
-      'RigidBody:SetAngularDamping .emmylua/RigidBody.d.lua:96 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularDamping(factor)
+    checkSdkReturn(result, 'RigidBody:SetAngularDamping .emmylua/RigidBody.d.lua:96 #1', {
+      kind: 'nil',
+    })
   }
   public SetFriction(friction: number): void {
-    checkSdkReturn(
-      this.native.SetFriction(friction),
-      'RigidBody:SetFriction .emmylua/RigidBody.d.lua:100 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFriction(friction)
+    checkSdkReturn(result, 'RigidBody:SetFriction .emmylua/RigidBody.d.lua:100 #1', { kind: 'nil' })
   }
   public SetAnisotropicFriction(friction: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetAnisotropicFriction(friction.native),
-      'RigidBody:SetAnisotropicFriction .emmylua/RigidBody.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnisotropicFriction(friction.native)
+    checkSdkReturn(result, 'RigidBody:SetAnisotropicFriction .emmylua/RigidBody.d.lua:104 #1', {
+      kind: 'nil',
+    })
   }
   public SetRollingFriction(friction: number): void {
-    checkSdkReturn(
-      this.native.SetRollingFriction(friction),
-      'RigidBody:SetRollingFriction .emmylua/RigidBody.d.lua:108 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRollingFriction(friction)
+    checkSdkReturn(result, 'RigidBody:SetRollingFriction .emmylua/RigidBody.d.lua:108 #1', {
+      kind: 'nil',
+    })
   }
   public SetRestitution(restitution: number): void {
-    checkSdkReturn(
-      this.native.SetRestitution(restitution),
-      'RigidBody:SetRestitution .emmylua/RigidBody.d.lua:112 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRestitution(restitution)
+    checkSdkReturn(result, 'RigidBody:SetRestitution .emmylua/RigidBody.d.lua:112 #1', {
+      kind: 'nil',
+    })
   }
   public SetContactProcessingThreshold(threshold: number): void {
+    const [result] = this.native.SetContactProcessingThreshold(threshold)
     checkSdkReturn(
-      this.native.SetContactProcessingThreshold(threshold),
+      result,
       'RigidBody:SetContactProcessingThreshold .emmylua/RigidBody.d.lua:116 #1',
       { kind: 'nil' },
     )
   }
   public SetCcdRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetCcdRadius(radius),
-      'RigidBody:SetCcdRadius .emmylua/RigidBody.d.lua:120 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCcdRadius(radius)
+    checkSdkReturn(result, 'RigidBody:SetCcdRadius .emmylua/RigidBody.d.lua:120 #1', {
+      kind: 'nil',
+    })
   }
   public SetCcdMotionThreshold(threshold: number): void {
-    checkSdkReturn(
-      this.native.SetCcdMotionThreshold(threshold),
-      'RigidBody:SetCcdMotionThreshold .emmylua/RigidBody.d.lua:124 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCcdMotionThreshold(threshold)
+    checkSdkReturn(result, 'RigidBody:SetCcdMotionThreshold .emmylua/RigidBody.d.lua:124 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseGravity(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseGravity(enable),
-      'RigidBody:SetUseGravity .emmylua/RigidBody.d.lua:128 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseGravity(enable)
+    checkSdkReturn(result, 'RigidBody:SetUseGravity .emmylua/RigidBody.d.lua:128 #1', {
+      kind: 'nil',
+    })
   }
   public SetGravityOverride(gravity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetGravityOverride(gravity.native),
-      'RigidBody:SetGravityOverride .emmylua/RigidBody.d.lua:132 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravityOverride(gravity.native)
+    checkSdkReturn(result, 'RigidBody:SetGravityOverride .emmylua/RigidBody.d.lua:132 #1', {
+      kind: 'nil',
+    })
   }
   public SetKinematic(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetKinematic(enable),
-      'RigidBody:SetKinematic .emmylua/RigidBody.d.lua:136 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetKinematic(enable)
+    checkSdkReturn(result, 'RigidBody:SetKinematic .emmylua/RigidBody.d.lua:136 #1', {
+      kind: 'nil',
+    })
   }
   public SetTrigger(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTrigger(enable),
-      'RigidBody:SetTrigger .emmylua/RigidBody.d.lua:140 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTrigger(enable)
+    checkSdkReturn(result, 'RigidBody:SetTrigger .emmylua/RigidBody.d.lua:140 #1', { kind: 'nil' })
   }
   public SetCollisionLayer(layer: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionLayer(layer),
-      'RigidBody:SetCollisionLayer .emmylua/RigidBody.d.lua:144 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionLayer(layer)
+    checkSdkReturn(result, 'RigidBody:SetCollisionLayer .emmylua/RigidBody.d.lua:144 #1', {
+      kind: 'nil',
+    })
   }
   public SetCollisionMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionMask(mask),
-      'RigidBody:SetCollisionMask .emmylua/RigidBody.d.lua:148 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionMask(mask)
+    checkSdkReturn(result, 'RigidBody:SetCollisionMask .emmylua/RigidBody.d.lua:148 #1', {
+      kind: 'nil',
+    })
   }
   public SetCollisionLayerAndMask(layer: number, mask: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionLayerAndMask(layer, mask),
-      'RigidBody:SetCollisionLayerAndMask .emmylua/RigidBody.d.lua:153 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionLayerAndMask(layer, mask)
+    checkSdkReturn(result, 'RigidBody:SetCollisionLayerAndMask .emmylua/RigidBody.d.lua:153 #1', {
+      kind: 'nil',
+    })
   }
   public SetCollisionEventMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionEventMode(mode),
-      'RigidBody:SetCollisionEventMode .emmylua/RigidBody.d.lua:157 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionEventMode(mode)
+    checkSdkReturn(result, 'RigidBody:SetCollisionEventMode .emmylua/RigidBody.d.lua:157 #1', {
+      kind: 'nil',
+    })
   }
   public DisableMassUpdate(): void {
-    checkSdkReturn(
-      this.native.DisableMassUpdate(),
-      'RigidBody:DisableMassUpdate .emmylua/RigidBody.d.lua:160 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DisableMassUpdate()
+    checkSdkReturn(result, 'RigidBody:DisableMassUpdate .emmylua/RigidBody.d.lua:160 #1', {
+      kind: 'nil',
+    })
   }
   public EnableMassUpdate(): void {
-    checkSdkReturn(
-      this.native.EnableMassUpdate(),
-      'RigidBody:EnableMassUpdate .emmylua/RigidBody.d.lua:163 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EnableMassUpdate()
+    checkSdkReturn(result, 'RigidBody:EnableMassUpdate .emmylua/RigidBody.d.lua:163 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyForce(force: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native),
-      'RigidBody:ApplyForce .emmylua/RigidBody.d.lua:167 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native)
+    checkSdkReturn(result, 'RigidBody:ApplyForce .emmylua/RigidBody.d.lua:167 #1', { kind: 'nil' })
   }
   public ApplyTorque(torque: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyTorque(torque.native),
-      'RigidBody:ApplyTorque .emmylua/RigidBody.d.lua:176 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorque(torque.native)
+    checkSdkReturn(result, 'RigidBody:ApplyTorque .emmylua/RigidBody.d.lua:176 #1', { kind: 'nil' })
   }
   public ApplyImpulse(impulse: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native),
-      'RigidBody:ApplyImpulse .emmylua/RigidBody.d.lua:180 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyImpulse(impulse.native)
+    checkSdkReturn(result, 'RigidBody:ApplyImpulse .emmylua/RigidBody.d.lua:180 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyTorqueImpulse(torque: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyTorqueImpulse(torque.native),
-      'RigidBody:ApplyTorqueImpulse .emmylua/RigidBody.d.lua:189 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorqueImpulse(torque.native)
+    checkSdkReturn(result, 'RigidBody:ApplyTorqueImpulse .emmylua/RigidBody.d.lua:189 #1', {
+      kind: 'nil',
+    })
   }
   public ResetForces(): void {
-    checkSdkReturn(
-      this.native.ResetForces(),
-      'RigidBody:ResetForces .emmylua/RigidBody.d.lua:192 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetForces()
+    checkSdkReturn(result, 'RigidBody:ResetForces .emmylua/RigidBody.d.lua:192 #1', { kind: 'nil' })
   }
   public Activate(): void {
-    checkSdkReturn(this.native.Activate(), 'RigidBody:Activate .emmylua/RigidBody.d.lua:195 #1', {
+    const [result] = this.native.Activate()
+    checkSdkReturn(result, 'RigidBody:Activate .emmylua/RigidBody.d.lua:195 #1', {
       kind: 'nil',
     })
   }
   public ReAddBodyToWorld(): void {
-    checkSdkReturn(
-      this.native.ReAddBodyToWorld(),
-      'RigidBody:ReAddBodyToWorld .emmylua/RigidBody.d.lua:198 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ReAddBodyToWorld()
+    checkSdkReturn(result, 'RigidBody:ReAddBodyToWorld .emmylua/RigidBody.d.lua:198 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhysicsWorld(): PhysicsWorld {
     return PhysicsWorldInstance.wrap(
@@ -12062,19 +11676,15 @@ export class RigidBodyInstance {
     )
   }
   public ApplyForceByVector3(force: ApiMath.Vector3, position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native, position.native),
-      'RigidBody:ApplyForce .emmylua/RigidBody.d.lua:172 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native, position.native)
+    checkSdkReturn(result, 'RigidBody:ApplyForce .emmylua/RigidBody.d.lua:172 #1', { kind: 'nil' })
   }
 
   public ApplyImpulseByVector3(impulse: ApiMath.Vector3, position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native, position.native),
-      'RigidBody:ApplyImpulse .emmylua/RigidBody.d.lua:185 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyImpulse(impulse.native, position.native)
+    checkSdkReturn(result, 'RigidBody:ApplyImpulse .emmylua/RigidBody.d.lua:185 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type RigidBody = RigidBodyInstance
@@ -12150,67 +11760,58 @@ export class CollisionShapeInstance {
     return ApiMath.BoundingBoxInstance.wrap(this.native.worldBoundingBox)
   }
   public SetTerrain(...options: [lodLevel?: number]): void {
-    checkSdkReturn(
-      this.native.SetTerrain(...options),
-      'CollisionShape:SetTerrain .emmylua/CollisionShape.d.lua:113 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTerrain(...options)
+    checkSdkReturn(result, 'CollisionShape:SetTerrain .emmylua/CollisionShape.d.lua:113 #1', {
+      kind: 'nil',
+    })
   }
   public SetShapeType(typeValue: number): void {
-    checkSdkReturn(
-      this.native.SetShapeType(typeValue),
-      'CollisionShape:SetShapeType .emmylua/CollisionShape.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShapeType(typeValue)
+    checkSdkReturn(result, 'CollisionShape:SetShapeType .emmylua/CollisionShape.d.lua:117 #1', {
+      kind: 'nil',
+    })
   }
   public SetSize(size: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetSize(size.native),
-      'CollisionShape:SetSize .emmylua/CollisionShape.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSize(size.native)
+    checkSdkReturn(result, 'CollisionShape:SetSize .emmylua/CollisionShape.d.lua:121 #1', {
+      kind: 'nil',
+    })
   }
   public SetPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'CollisionShape:SetPosition .emmylua/CollisionShape.d.lua:125 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'CollisionShape:SetPosition .emmylua/CollisionShape.d.lua:125 #1', {
+      kind: 'nil',
+    })
   }
   public SetRotation(rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'CollisionShape:SetRotation .emmylua/CollisionShape.d.lua:129 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'CollisionShape:SetRotation .emmylua/CollisionShape.d.lua:129 #1', {
+      kind: 'nil',
+    })
   }
   public SetTransform(position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetTransform(position.native, rotation.native),
-      'CollisionShape:SetTransform .emmylua/CollisionShape.d.lua:134 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransform(position.native, rotation.native)
+    checkSdkReturn(result, 'CollisionShape:SetTransform .emmylua/CollisionShape.d.lua:134 #1', {
+      kind: 'nil',
+    })
   }
   public SetMargin(margin: number): void {
-    checkSdkReturn(
-      this.native.SetMargin(margin),
-      'CollisionShape:SetMargin .emmylua/CollisionShape.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMargin(margin)
+    checkSdkReturn(result, 'CollisionShape:SetMargin .emmylua/CollisionShape.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public SetModel(model: ApiResources.Model): void {
-    checkSdkReturn(
-      this.native.SetModel(model.native),
-      'CollisionShape:SetModel .emmylua/CollisionShape.d.lua:142 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModel(model.native)
+    checkSdkReturn(result, 'CollisionShape:SetModel .emmylua/CollisionShape.d.lua:142 #1', {
+      kind: 'nil',
+    })
   }
   public SetLodLevel(lodLevel: number): void {
-    checkSdkReturn(
-      this.native.SetLodLevel(lodLevel),
-      'CollisionShape:SetLodLevel .emmylua/CollisionShape.d.lua:146 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLodLevel(lodLevel)
+    checkSdkReturn(result, 'CollisionShape:SetLodLevel .emmylua/CollisionShape.d.lua:146 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhysicsWorld(): PhysicsWorld {
     return PhysicsWorldInstance.wrap(
@@ -12299,12 +11900,10 @@ export class CollisionShapeInstance {
       ),
     )
   }
-  public SetBox(size: ApiMath.Vector3): void
-  public SetBox(size: ApiMath.Vector3, position: ApiMath.Vector3): void
+  public SetBox(...args: [size: ApiMath.Vector3]): void
+  public SetBox(...args: [size: ApiMath.Vector3, position: ApiMath.Vector3]): void
   public SetBox(
-    size: ApiMath.Vector3,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [size: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion]
   ): void
   public SetBox(
     size: ApiMath.Vector3,
@@ -12313,37 +11912,36 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetBox(size.native),
-          'CollisionShape:SetBox .emmylua/CollisionShape.d.lua:47 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetBox(size.native)
+        checkSdkReturn(result, 'CollisionShape:SetBox .emmylua/CollisionShape.d.lua:47 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [position] = options
-        checkSdkReturn(
-          this.native.SetBox(size.native, position.native),
-          'CollisionShape:SetBox .emmylua/CollisionShape.d.lua:47 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetBox(size.native, position.native)
+        checkSdkReturn(result, 'CollisionShape:SetBox .emmylua/CollisionShape.d.lua:47 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [position, rotation] = options
-        checkSdkReturn(
-          this.native.SetBox(size.native, position.native, rotation.native),
-          'CollisionShape:SetBox .emmylua/CollisionShape.d.lua:47 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetBox(size.native, position.native, rotation.native)
+        checkSdkReturn(result, 'CollisionShape:SetBox .emmylua/CollisionShape.d.lua:47 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetSphere(diameter: number): void
-  public SetSphere(diameter: number, position: ApiMath.Vector3): void
-  public SetSphere(diameter: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void
+  public SetSphere(...args: [diameter: number]): void
+  public SetSphere(...args: [diameter: number, position: ApiMath.Vector3]): void
+  public SetSphere(
+    ...args: [diameter: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion]
+  ): void
   public SetSphere(
     diameter: number,
     ...options:
@@ -12351,45 +11949,43 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetSphere(diameter),
-          'CollisionShape:SetSphere .emmylua/CollisionShape.d.lua:53 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetSphere(diameter)
+        checkSdkReturn(result, 'CollisionShape:SetSphere .emmylua/CollisionShape.d.lua:53 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [position] = options
-        checkSdkReturn(
-          this.native.SetSphere(diameter, position.native),
-          'CollisionShape:SetSphere .emmylua/CollisionShape.d.lua:53 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetSphere(diameter, position.native)
+        checkSdkReturn(result, 'CollisionShape:SetSphere .emmylua/CollisionShape.d.lua:53 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [position, rotation] = options
-        checkSdkReturn(
-          this.native.SetSphere(diameter, position.native, rotation.native),
-          'CollisionShape:SetSphere .emmylua/CollisionShape.d.lua:53 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetSphere(diameter, position.native, rotation.native)
+        checkSdkReturn(result, 'CollisionShape:SetSphere .emmylua/CollisionShape.d.lua:53 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetStaticPlane(): void
-  public SetStaticPlane(position: ApiMath.Vector3): void
-  public SetStaticPlane(position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void
+  public SetStaticPlane(...args: []): void
+  public SetStaticPlane(...args: [position: ApiMath.Vector3]): void
+  public SetStaticPlane(...args: [position: ApiMath.Vector3, rotation: ApiMath.Quaternion]): void
   public SetStaticPlane(
     ...options:
       [] | [position: ApiMath.Vector3] | [position: ApiMath.Vector3, rotation: ApiMath.Quaternion]
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetStaticPlane()
         checkSdkReturn(
-          this.native.SetStaticPlane(),
+          result,
           'CollisionShape:SetStaticPlane .emmylua/CollisionShape.d.lua:58 #1',
           { kind: 'nil' },
         )
@@ -12397,8 +11993,9 @@ export class CollisionShapeInstance {
       }
       case 1: {
         const [position] = options
+        const [result] = this.native.SetStaticPlane(position.native)
         checkSdkReturn(
-          this.native.SetStaticPlane(position.native),
+          result,
           'CollisionShape:SetStaticPlane .emmylua/CollisionShape.d.lua:58 #1',
           { kind: 'nil' },
         )
@@ -12406,8 +12003,9 @@ export class CollisionShapeInstance {
       }
       case 2: {
         const [position, rotation] = options
+        const [result] = this.native.SetStaticPlane(position.native, rotation.native)
         checkSdkReturn(
-          this.native.SetStaticPlane(position.native, rotation.native),
+          result,
           'CollisionShape:SetStaticPlane .emmylua/CollisionShape.d.lua:58 #1',
           { kind: 'nil' },
         )
@@ -12416,57 +12014,58 @@ export class CollisionShapeInstance {
     }
   }
 
-  public SetCylinder(diameter: number, height: number): void
-  public SetCylinder(diameter: number, height: number, position: ApiMath.Vector3): void
+  public SetCylinder(...args: [diameter: number, height: number]): void
+  public SetCylinder(...args: [diameter: number, height: number, position: ApiMath.Vector3]): void
+  public SetCylinder(
+    ...args: [
+      diameter: number,
+      height: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
+  ): void
   public SetCylinder(
     diameter: number,
     height: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
-  ): void
-  public SetCylinder(
-    diameter: number,
-    height: number,
     ...options:
       [] | [position: ApiMath.Vector3] | [position: ApiMath.Vector3, rotation: ApiMath.Quaternion]
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCylinder(diameter, height),
-          'CollisionShape:SetCylinder .emmylua/CollisionShape.d.lua:65 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCylinder(diameter, height)
+        checkSdkReturn(result, 'CollisionShape:SetCylinder .emmylua/CollisionShape.d.lua:65 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [position] = options
-        checkSdkReturn(
-          this.native.SetCylinder(diameter, height, position.native),
-          'CollisionShape:SetCylinder .emmylua/CollisionShape.d.lua:65 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCylinder(diameter, height, position.native)
+        checkSdkReturn(result, 'CollisionShape:SetCylinder .emmylua/CollisionShape.d.lua:65 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [position, rotation] = options
-        checkSdkReturn(
-          this.native.SetCylinder(diameter, height, position.native, rotation.native),
-          'CollisionShape:SetCylinder .emmylua/CollisionShape.d.lua:65 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCylinder(diameter, height, position.native, rotation.native)
+        checkSdkReturn(result, 'CollisionShape:SetCylinder .emmylua/CollisionShape.d.lua:65 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetCapsule(diameter: number, height: number): void
-  public SetCapsule(diameter: number, height: number, position: ApiMath.Vector3): void
+  public SetCapsule(...args: [diameter: number, height: number]): void
+  public SetCapsule(...args: [diameter: number, height: number, position: ApiMath.Vector3]): void
   public SetCapsule(
-    diameter: number,
-    height: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      diameter: number,
+      height: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCapsule(
     diameter: number,
@@ -12476,41 +12075,40 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCapsule(diameter, height),
-          'CollisionShape:SetCapsule .emmylua/CollisionShape.d.lua:72 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCapsule(diameter, height)
+        checkSdkReturn(result, 'CollisionShape:SetCapsule .emmylua/CollisionShape.d.lua:72 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [position] = options
-        checkSdkReturn(
-          this.native.SetCapsule(diameter, height, position.native),
-          'CollisionShape:SetCapsule .emmylua/CollisionShape.d.lua:72 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCapsule(diameter, height, position.native)
+        checkSdkReturn(result, 'CollisionShape:SetCapsule .emmylua/CollisionShape.d.lua:72 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [position, rotation] = options
-        checkSdkReturn(
-          this.native.SetCapsule(diameter, height, position.native, rotation.native),
-          'CollisionShape:SetCapsule .emmylua/CollisionShape.d.lua:72 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCapsule(diameter, height, position.native, rotation.native)
+        checkSdkReturn(result, 'CollisionShape:SetCapsule .emmylua/CollisionShape.d.lua:72 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetCone(diameter: number, height: number): void
-  public SetCone(diameter: number, height: number, position: ApiMath.Vector3): void
+  public SetCone(...args: [diameter: number, height: number]): void
+  public SetCone(...args: [diameter: number, height: number, position: ApiMath.Vector3]): void
   public SetCone(
-    diameter: number,
-    height: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      diameter: number,
+      height: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCone(
     diameter: number,
@@ -12520,49 +12118,52 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCone(diameter, height),
-          'CollisionShape:SetCone .emmylua/CollisionShape.d.lua:79 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCone(diameter, height)
+        checkSdkReturn(result, 'CollisionShape:SetCone .emmylua/CollisionShape.d.lua:79 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [position] = options
-        checkSdkReturn(
-          this.native.SetCone(diameter, height, position.native),
-          'CollisionShape:SetCone .emmylua/CollisionShape.d.lua:79 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCone(diameter, height, position.native)
+        checkSdkReturn(result, 'CollisionShape:SetCone .emmylua/CollisionShape.d.lua:79 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [position, rotation] = options
-        checkSdkReturn(
-          this.native.SetCone(diameter, height, position.native, rotation.native),
-          'CollisionShape:SetCone .emmylua/CollisionShape.d.lua:79 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCone(diameter, height, position.native, rotation.native)
+        checkSdkReturn(result, 'CollisionShape:SetCone .emmylua/CollisionShape.d.lua:79 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetTriangleMesh(model: ApiResources.Model): void
-  public SetTriangleMesh(model: ApiResources.Model, lodLevel: number): void
-  public SetTriangleMesh(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3): void
+  public SetTriangleMesh(...args: [model: ApiResources.Model]): void
+  public SetTriangleMesh(...args: [model: ApiResources.Model, lodLevel: number]): void
   public SetTriangleMesh(
-    model: ApiResources.Model,
-    lodLevel: number,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
+    ...args: [model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3]
   ): void
   public SetTriangleMesh(
-    model: ApiResources.Model,
-    lodLevel: number,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      model: ApiResources.Model,
+      lodLevel: number,
+      scale: ApiMath.Vector3,
+      position: ApiMath.Vector3,
+    ]
+  ): void
+  public SetTriangleMesh(
+    ...args: [
+      model: ApiResources.Model,
+      lodLevel: number,
+      scale: ApiMath.Vector3,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetTriangleMesh(
     model: ApiResources.Model,
@@ -12580,8 +12181,9 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetTriangleMesh(model.native)
         checkSdkReturn(
-          this.native.SetTriangleMesh(model.native),
+          result,
           'CollisionShape:SetTriangleMesh .emmylua/CollisionShape.d.lua:87 #1',
           { kind: 'nil' },
         )
@@ -12589,8 +12191,9 @@ export class CollisionShapeInstance {
       }
       case 1: {
         const [lodLevel] = options
+        const [result] = this.native.SetTriangleMesh(model.native, lodLevel)
         checkSdkReturn(
-          this.native.SetTriangleMesh(model.native, lodLevel),
+          result,
           'CollisionShape:SetTriangleMesh .emmylua/CollisionShape.d.lua:87 #1',
           { kind: 'nil' },
         )
@@ -12598,8 +12201,9 @@ export class CollisionShapeInstance {
       }
       case 2: {
         const [lodLevel, scale] = options
+        const [result] = this.native.SetTriangleMesh(model.native, lodLevel, scale.native)
         checkSdkReturn(
-          this.native.SetTriangleMesh(model.native, lodLevel, scale.native),
+          result,
           'CollisionShape:SetTriangleMesh .emmylua/CollisionShape.d.lua:87 #1',
           { kind: 'nil' },
         )
@@ -12607,8 +12211,14 @@ export class CollisionShapeInstance {
       }
       case 3: {
         const [lodLevel, scale, position] = options
+        const [result] = this.native.SetTriangleMesh(
+          model.native,
+          lodLevel,
+          scale.native,
+          position.native,
+        )
         checkSdkReturn(
-          this.native.SetTriangleMesh(model.native, lodLevel, scale.native, position.native),
+          result,
           'CollisionShape:SetTriangleMesh .emmylua/CollisionShape.d.lua:87 #1',
           { kind: 'nil' },
         )
@@ -12616,14 +12226,15 @@ export class CollisionShapeInstance {
       }
       case 4: {
         const [lodLevel, scale, position, rotation] = options
+        const [result] = this.native.SetTriangleMesh(
+          model.native,
+          lodLevel,
+          scale.native,
+          position.native,
+          rotation.native,
+        )
         checkSdkReturn(
-          this.native.SetTriangleMesh(
-            model.native,
-            lodLevel,
-            scale.native,
-            position.native,
-            rotation.native,
-          ),
+          result,
           'CollisionShape:SetTriangleMesh .emmylua/CollisionShape.d.lua:87 #1',
           { kind: 'nil' },
         )
@@ -12632,18 +12243,18 @@ export class CollisionShapeInstance {
     }
   }
 
-  public SetCustomTriangleMesh(custom: CustomGeometry): void
-  public SetCustomTriangleMesh(custom: CustomGeometry, scale: ApiMath.Vector3): void
+  public SetCustomTriangleMesh(...args: [custom: CustomGeometry]): void
+  public SetCustomTriangleMesh(...args: [custom: CustomGeometry, scale: ApiMath.Vector3]): void
   public SetCustomTriangleMesh(
-    custom: CustomGeometry,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
+    ...args: [custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3]
   ): void
   public SetCustomTriangleMesh(
-    custom: CustomGeometry,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      custom: CustomGeometry,
+      scale: ApiMath.Vector3,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCustomTriangleMesh(
     custom: CustomGeometry,
@@ -12655,8 +12266,9 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetCustomTriangleMesh(custom.native)
         checkSdkReturn(
-          this.native.SetCustomTriangleMesh(custom.native),
+          result,
           'CollisionShape:SetCustomTriangleMesh .emmylua/CollisionShape.d.lua:94 #1',
           { kind: 'nil' },
         )
@@ -12664,8 +12276,9 @@ export class CollisionShapeInstance {
       }
       case 1: {
         const [scale] = options
+        const [result] = this.native.SetCustomTriangleMesh(custom.native, scale.native)
         checkSdkReturn(
-          this.native.SetCustomTriangleMesh(custom.native, scale.native),
+          result,
           'CollisionShape:SetCustomTriangleMesh .emmylua/CollisionShape.d.lua:94 #1',
           { kind: 'nil' },
         )
@@ -12673,8 +12286,13 @@ export class CollisionShapeInstance {
       }
       case 2: {
         const [scale, position] = options
+        const [result] = this.native.SetCustomTriangleMesh(
+          custom.native,
+          scale.native,
+          position.native,
+        )
         checkSdkReturn(
-          this.native.SetCustomTriangleMesh(custom.native, scale.native, position.native),
+          result,
           'CollisionShape:SetCustomTriangleMesh .emmylua/CollisionShape.d.lua:94 #1',
           { kind: 'nil' },
         )
@@ -12682,13 +12300,14 @@ export class CollisionShapeInstance {
       }
       case 3: {
         const [scale, position, rotation] = options
+        const [result] = this.native.SetCustomTriangleMesh(
+          custom.native,
+          scale.native,
+          position.native,
+          rotation.native,
+        )
         checkSdkReturn(
-          this.native.SetCustomTriangleMesh(
-            custom.native,
-            scale.native,
-            position.native,
-            rotation.native,
-          ),
+          result,
           'CollisionShape:SetCustomTriangleMesh .emmylua/CollisionShape.d.lua:94 #1',
           { kind: 'nil' },
         )
@@ -12697,21 +12316,27 @@ export class CollisionShapeInstance {
     }
   }
 
-  public SetConvexHull(model: ApiResources.Model): void
-  public SetConvexHull(model: ApiResources.Model, lodLevel: number): void
-  public SetConvexHull(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3): void
+  public SetConvexHull(...args: [model: ApiResources.Model]): void
+  public SetConvexHull(...args: [model: ApiResources.Model, lodLevel: number]): void
   public SetConvexHull(
-    model: ApiResources.Model,
-    lodLevel: number,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
+    ...args: [model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3]
   ): void
   public SetConvexHull(
-    model: ApiResources.Model,
-    lodLevel: number,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      model: ApiResources.Model,
+      lodLevel: number,
+      scale: ApiMath.Vector3,
+      position: ApiMath.Vector3,
+    ]
+  ): void
+  public SetConvexHull(
+    ...args: [
+      model: ApiResources.Model,
+      lodLevel: number,
+      scale: ApiMath.Vector3,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetConvexHull(
     model: ApiResources.Model,
@@ -12729,8 +12354,9 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetConvexHull(model.native)
         checkSdkReturn(
-          this.native.SetConvexHull(model.native),
+          result,
           'CollisionShape:SetConvexHull .emmylua/CollisionShape.d.lua:102 #1',
           { kind: 'nil' },
         )
@@ -12738,8 +12364,9 @@ export class CollisionShapeInstance {
       }
       case 1: {
         const [lodLevel] = options
+        const [result] = this.native.SetConvexHull(model.native, lodLevel)
         checkSdkReturn(
-          this.native.SetConvexHull(model.native, lodLevel),
+          result,
           'CollisionShape:SetConvexHull .emmylua/CollisionShape.d.lua:102 #1',
           { kind: 'nil' },
         )
@@ -12747,8 +12374,9 @@ export class CollisionShapeInstance {
       }
       case 2: {
         const [lodLevel, scale] = options
+        const [result] = this.native.SetConvexHull(model.native, lodLevel, scale.native)
         checkSdkReturn(
-          this.native.SetConvexHull(model.native, lodLevel, scale.native),
+          result,
           'CollisionShape:SetConvexHull .emmylua/CollisionShape.d.lua:102 #1',
           { kind: 'nil' },
         )
@@ -12756,8 +12384,14 @@ export class CollisionShapeInstance {
       }
       case 3: {
         const [lodLevel, scale, position] = options
+        const [result] = this.native.SetConvexHull(
+          model.native,
+          lodLevel,
+          scale.native,
+          position.native,
+        )
         checkSdkReturn(
-          this.native.SetConvexHull(model.native, lodLevel, scale.native, position.native),
+          result,
           'CollisionShape:SetConvexHull .emmylua/CollisionShape.d.lua:102 #1',
           { kind: 'nil' },
         )
@@ -12765,14 +12399,15 @@ export class CollisionShapeInstance {
       }
       case 4: {
         const [lodLevel, scale, position, rotation] = options
+        const [result] = this.native.SetConvexHull(
+          model.native,
+          lodLevel,
+          scale.native,
+          position.native,
+          rotation.native,
+        )
         checkSdkReturn(
-          this.native.SetConvexHull(
-            model.native,
-            lodLevel,
-            scale.native,
-            position.native,
-            rotation.native,
-          ),
+          result,
           'CollisionShape:SetConvexHull .emmylua/CollisionShape.d.lua:102 #1',
           { kind: 'nil' },
         )
@@ -12781,18 +12416,18 @@ export class CollisionShapeInstance {
     }
   }
 
-  public SetCustomConvexHull(custom: CustomGeometry): void
-  public SetCustomConvexHull(custom: CustomGeometry, scale: ApiMath.Vector3): void
+  public SetCustomConvexHull(...args: [custom: CustomGeometry]): void
+  public SetCustomConvexHull(...args: [custom: CustomGeometry, scale: ApiMath.Vector3]): void
   public SetCustomConvexHull(
-    custom: CustomGeometry,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
+    ...args: [custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3]
   ): void
   public SetCustomConvexHull(
-    custom: CustomGeometry,
-    scale: ApiMath.Vector3,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      custom: CustomGeometry,
+      scale: ApiMath.Vector3,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCustomConvexHull(
     custom: CustomGeometry,
@@ -12804,8 +12439,9 @@ export class CollisionShapeInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetCustomConvexHull(custom.native)
         checkSdkReturn(
-          this.native.SetCustomConvexHull(custom.native),
+          result,
           'CollisionShape:SetCustomConvexHull .emmylua/CollisionShape.d.lua:109 #1',
           { kind: 'nil' },
         )
@@ -12813,8 +12449,9 @@ export class CollisionShapeInstance {
       }
       case 1: {
         const [scale] = options
+        const [result] = this.native.SetCustomConvexHull(custom.native, scale.native)
         checkSdkReturn(
-          this.native.SetCustomConvexHull(custom.native, scale.native),
+          result,
           'CollisionShape:SetCustomConvexHull .emmylua/CollisionShape.d.lua:109 #1',
           { kind: 'nil' },
         )
@@ -12822,8 +12459,13 @@ export class CollisionShapeInstance {
       }
       case 2: {
         const [scale, position] = options
+        const [result] = this.native.SetCustomConvexHull(
+          custom.native,
+          scale.native,
+          position.native,
+        )
         checkSdkReturn(
-          this.native.SetCustomConvexHull(custom.native, scale.native, position.native),
+          result,
           'CollisionShape:SetCustomConvexHull .emmylua/CollisionShape.d.lua:109 #1',
           { kind: 'nil' },
         )
@@ -12831,13 +12473,14 @@ export class CollisionShapeInstance {
       }
       case 3: {
         const [scale, position, rotation] = options
+        const [result] = this.native.SetCustomConvexHull(
+          custom.native,
+          scale.native,
+          position.native,
+          rotation.native,
+        )
         checkSdkReturn(
-          this.native.SetCustomConvexHull(
-            custom.native,
-            scale.native,
-            position.native,
-            rotation.native,
-          ),
+          result,
           'CollisionShape:SetCustomConvexHull .emmylua/CollisionShape.d.lua:109 #1',
           { kind: 'nil' },
         )
@@ -12925,78 +12568,65 @@ export class PhysicsWorldInstance {
     this.native.maxNetworkAngularVelocity = value
   }
   public Update(timeStep: number): void {
-    checkSdkReturn(
-      this.native.Update(timeStep),
-      'PhysicsWorld:Update .emmylua/PhysicsWorld.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Update(timeStep)
+    checkSdkReturn(result, 'PhysicsWorld:Update .emmylua/PhysicsWorld.d.lua:35 #1', { kind: 'nil' })
   }
   public UpdateCollisions(): void {
-    checkSdkReturn(
-      this.native.UpdateCollisions(),
-      'PhysicsWorld:UpdateCollisions .emmylua/PhysicsWorld.d.lua:38 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UpdateCollisions()
+    checkSdkReturn(result, 'PhysicsWorld:UpdateCollisions .emmylua/PhysicsWorld.d.lua:38 #1', {
+      kind: 'nil',
+    })
   }
   public SetFps(fps: number): void {
-    checkSdkReturn(
-      this.native.SetFps(fps),
-      'PhysicsWorld:SetFps .emmylua/PhysicsWorld.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFps(fps)
+    checkSdkReturn(result, 'PhysicsWorld:SetFps .emmylua/PhysicsWorld.d.lua:42 #1', { kind: 'nil' })
   }
   public SetGravity(gravity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetGravity(gravity.native),
-      'PhysicsWorld:SetGravity .emmylua/PhysicsWorld.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravity(gravity.native)
+    checkSdkReturn(result, 'PhysicsWorld:SetGravity .emmylua/PhysicsWorld.d.lua:46 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxSubSteps(num: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSubSteps(num),
-      'PhysicsWorld:SetMaxSubSteps .emmylua/PhysicsWorld.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSubSteps(num)
+    checkSdkReturn(result, 'PhysicsWorld:SetMaxSubSteps .emmylua/PhysicsWorld.d.lua:50 #1', {
+      kind: 'nil',
+    })
   }
   public SetNumIterations(num: number): void {
-    checkSdkReturn(
-      this.native.SetNumIterations(num),
-      'PhysicsWorld:SetNumIterations .emmylua/PhysicsWorld.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumIterations(num)
+    checkSdkReturn(result, 'PhysicsWorld:SetNumIterations .emmylua/PhysicsWorld.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public SetUpdateEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUpdateEnabled(enable),
-      'PhysicsWorld:SetUpdateEnabled .emmylua/PhysicsWorld.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateEnabled(enable)
+    checkSdkReturn(result, 'PhysicsWorld:SetUpdateEnabled .emmylua/PhysicsWorld.d.lua:58 #1', {
+      kind: 'nil',
+    })
   }
   public SetInterpolation(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetInterpolation(enable),
-      'PhysicsWorld:SetInterpolation .emmylua/PhysicsWorld.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInterpolation(enable)
+    checkSdkReturn(result, 'PhysicsWorld:SetInterpolation .emmylua/PhysicsWorld.d.lua:62 #1', {
+      kind: 'nil',
+    })
   }
   public SetInternalEdge(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetInternalEdge(enable),
-      'PhysicsWorld:SetInternalEdge .emmylua/PhysicsWorld.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInternalEdge(enable)
+    checkSdkReturn(result, 'PhysicsWorld:SetInternalEdge .emmylua/PhysicsWorld.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
   public SetSplitImpulse(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSplitImpulse(enable),
-      'PhysicsWorld:SetSplitImpulse .emmylua/PhysicsWorld.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSplitImpulse(enable)
+    checkSdkReturn(result, 'PhysicsWorld:SetSplitImpulse .emmylua/PhysicsWorld.d.lua:70 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxNetworkAngularVelocity(velocity: number): void {
+    const [result] = this.native.SetMaxNetworkAngularVelocity(velocity)
     checkSdkReturn(
-      this.native.SetMaxNetworkAngularVelocity(velocity),
+      result,
       'PhysicsWorld:SetMaxNetworkAngularVelocity .emmylua/PhysicsWorld.d.lua:74 #1',
       { kind: 'nil' },
     )
@@ -13019,18 +12649,16 @@ export class PhysicsWorldInstance {
     ).map((v) => RigidBodyInstance.wrap(v))
   }
   public DrawDebugGeometry(depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
-      'PhysicsWorld:DrawDebugGeometry .emmylua/PhysicsWorld.d.lua:132 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(depthTest)
+    checkSdkReturn(result, 'PhysicsWorld:DrawDebugGeometry .emmylua/PhysicsWorld.d.lua:132 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveCachedGeometry(model: ApiResources.Model): void {
-    checkSdkReturn(
-      this.native.RemoveCachedGeometry(model.native),
-      'PhysicsWorld:RemoveCachedGeometry .emmylua/PhysicsWorld.d.lua:136 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveCachedGeometry(model.native)
+    checkSdkReturn(result, 'PhysicsWorld:RemoveCachedGeometry .emmylua/PhysicsWorld.d.lua:136 #1', {
+      kind: 'nil',
+    })
   }
   public GetGravity(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -13258,18 +12886,18 @@ export class AnimationControllerInstance {
     )
   }
   public StopLayer(layer: number, ...options: [fadeOutTime?: number]): void {
+    const [result] = this.native.StopLayer(layer, ...options)
     checkSdkReturn(
-      this.native.StopLayer(layer, ...options),
+      result,
       'AnimationController:StopLayer .emmylua/AnimationController.d.lua:44 #1',
       { kind: 'nil' },
     )
   }
   public StopAll(...options: [fadeTime?: number]): void {
-    checkSdkReturn(
-      this.native.StopAll(...options),
-      'AnimationController:StopAll .emmylua/AnimationController.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.StopAll(...options)
+    checkSdkReturn(result, 'AnimationController:StopAll .emmylua/AnimationController.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public Fade(name: string, targetWeight: number, fadeTime: number): boolean {
     return checkSdkReturn(
@@ -13586,44 +13214,36 @@ export class SoundSourceInstance {
     this.native.declickEnabled = value
   }
   public Seek(seekTime: number): void {
-    checkSdkReturn(
-      this.native.Seek(seekTime),
-      'SoundSource:Seek .emmylua/SoundSource.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Seek(seekTime)
+    checkSdkReturn(result, 'SoundSource:Seek .emmylua/SoundSource.d.lua:24 #1', { kind: 'nil' })
   }
   public Play(sound: ApiResources.Sound): void {
-    checkSdkReturn(
-      this.native.Play(sound.native),
-      'SoundSource:Play .emmylua/SoundSource.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Play(sound.native)
+    checkSdkReturn(result, 'SoundSource:Play .emmylua/SoundSource.d.lua:29 #1', { kind: 'nil' })
   }
   public PlayInSync(sound: ApiResources.Sound, reference: SoundSource): void {
-    checkSdkReturn(
-      this.native.PlayInSync(sound.native, reference.native),
-      'SoundSource:PlayInSync .emmylua/SoundSource.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.PlayInSync(sound.native, reference.native)
+    checkSdkReturn(result, 'SoundSource:PlayInSync .emmylua/SoundSource.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public Stop(): void {
-    checkSdkReturn(this.native.Stop(), 'SoundSource:Stop .emmylua/SoundSource.d.lua:63 #1', {
+    const [result] = this.native.Stop()
+    checkSdkReturn(result, 'SoundSource:Stop .emmylua/SoundSource.d.lua:63 #1', {
       kind: 'nil',
     })
   }
   public StopImmediate(): void {
-    checkSdkReturn(
-      this.native.StopImmediate(),
-      'SoundSource:StopImmediate .emmylua/SoundSource.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.StopImmediate()
+    checkSdkReturn(result, 'SoundSource:StopImmediate .emmylua/SoundSource.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   public SetDeclickEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDeclickEnabled(enable),
-      'SoundSource:SetDeclickEnabled .emmylua/SoundSource.d.lua:72 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDeclickEnabled(enable)
+    checkSdkReturn(result, 'SoundSource:SetDeclickEnabled .emmylua/SoundSource.d.lua:72 #1', {
+      kind: 'nil',
+    })
   }
   public GetDeclickEnabled(): boolean {
     return checkSdkReturn(
@@ -13633,46 +13253,38 @@ export class SoundSourceInstance {
     )
   }
   public SetSoundType(typeValue: string): void {
-    checkSdkReturn(
-      this.native.SetSoundType(typeValue),
-      'SoundSource:SetSoundType .emmylua/SoundSource.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSoundType(typeValue)
+    checkSdkReturn(result, 'SoundSource:SetSoundType .emmylua/SoundSource.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public SetFrequency(frequency: number): void {
-    checkSdkReturn(
-      this.native.SetFrequency(frequency),
-      'SoundSource:SetFrequency .emmylua/SoundSource.d.lua:87 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFrequency(frequency)
+    checkSdkReturn(result, 'SoundSource:SetFrequency .emmylua/SoundSource.d.lua:87 #1', {
+      kind: 'nil',
+    })
   }
   public SetGain(gain: number): void {
-    checkSdkReturn(
-      this.native.SetGain(gain),
-      'SoundSource:SetGain .emmylua/SoundSource.d.lua:92 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGain(gain)
+    checkSdkReturn(result, 'SoundSource:SetGain .emmylua/SoundSource.d.lua:92 #1', { kind: 'nil' })
   }
   public SetAttenuation(attenuation: number): void {
-    checkSdkReturn(
-      this.native.SetAttenuation(attenuation),
-      'SoundSource:SetAttenuation .emmylua/SoundSource.d.lua:98 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAttenuation(attenuation)
+    checkSdkReturn(result, 'SoundSource:SetAttenuation .emmylua/SoundSource.d.lua:98 #1', {
+      kind: 'nil',
+    })
   }
   public SetPanning(panning: number): void {
-    checkSdkReturn(
-      this.native.SetPanning(panning),
-      'SoundSource:SetPanning .emmylua/SoundSource.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPanning(panning)
+    checkSdkReturn(result, 'SoundSource:SetPanning .emmylua/SoundSource.d.lua:104 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoRemoveMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetAutoRemoveMode(mode),
-      'SoundSource:SetAutoRemoveMode .emmylua/SoundSource.d.lua:109 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoRemoveMode(mode)
+    checkSdkReturn(result, 'SoundSource:SetAutoRemoveMode .emmylua/SoundSource.d.lua:109 #1', {
+      kind: 'nil',
+    })
   }
   public GetSound(): ApiResources.Sound {
     return ApiResources.SoundInstance.wrap(
@@ -13754,22 +13366,16 @@ export class SoundSourceInstance {
     )
   }
   public PlayBySoundAndFrequency(sound: ApiResources.Sound, frequency: number): void {
-    checkSdkReturn(
-      this.native.Play(sound.native, frequency),
-      'SoundSource:Play .emmylua/SoundSource.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Play(sound.native, frequency)
+    checkSdkReturn(result, 'SoundSource:Play .emmylua/SoundSource.d.lua:35 #1', { kind: 'nil' })
   }
   public PlayBySoundAndFrequencyAndGain(
     sound: ApiResources.Sound,
     frequency: number,
     gain: number,
   ): void {
-    checkSdkReturn(
-      this.native.Play(sound.native, frequency, gain),
-      'SoundSource:Play .emmylua/SoundSource.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Play(sound.native, frequency, gain)
+    checkSdkReturn(result, 'SoundSource:Play .emmylua/SoundSource.d.lua:42 #1', { kind: 'nil' })
   }
   public PlayByFrequency(
     sound: ApiResources.Sound,
@@ -13777,11 +13383,8 @@ export class SoundSourceInstance {
     gain: number,
     panning: number,
   ): void {
-    checkSdkReturn(
-      this.native.Play(sound.native, frequency, gain, panning),
-      'SoundSource:Play .emmylua/SoundSource.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Play(sound.native, frequency, gain, panning)
+    checkSdkReturn(result, 'SoundSource:Play .emmylua/SoundSource.d.lua:50 #1', { kind: 'nil' })
   }
 }
 export type SoundSource = SoundSourceInstance
@@ -13846,60 +13449,36 @@ export class SpriteInstance {
     return ApiMath.Matrix3x4Instance.wrap(this.native.transform)
   }
   public SetPosition(position: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'Sprite:SetPosition .emmylua/Sprite.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'Sprite:SetPosition .emmylua/Sprite.d.lua:22 #1', { kind: 'nil' })
   }
   public SetHotSpot(hotSpot: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetHotSpot(hotSpot.native),
-      'Sprite:SetHotSpot .emmylua/Sprite.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHotSpot(hotSpot.native)
+    checkSdkReturn(result, 'Sprite:SetHotSpot .emmylua/Sprite.d.lua:31 #1', { kind: 'nil' })
   }
   public SetScale(scale: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetScale(scale.native),
-      'Sprite:SetScale .emmylua/Sprite.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'Sprite:SetScale .emmylua/Sprite.d.lua:40 #1', { kind: 'nil' })
   }
   public SetRotation(angle: number): void {
-    checkSdkReturn(
-      this.native.SetRotation(angle),
-      'Sprite:SetRotation .emmylua/Sprite.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(angle)
+    checkSdkReturn(result, 'Sprite:SetRotation .emmylua/Sprite.d.lua:53 #1', { kind: 'nil' })
   }
   public SetTexture(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetTexture(texture.native),
-      'Sprite:SetTexture .emmylua/Sprite.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTexture(texture.native)
+    checkSdkReturn(result, 'Sprite:SetTexture .emmylua/Sprite.d.lua:57 #1', { kind: 'nil' })
   }
   public SetImageRect(rect: ApiMath.IntRect): void {
-    checkSdkReturn(
-      this.native.SetImageRect(rect.native),
-      'Sprite:SetImageRect .emmylua/Sprite.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetImageRect(rect.native)
+    checkSdkReturn(result, 'Sprite:SetImageRect .emmylua/Sprite.d.lua:61 #1', { kind: 'nil' })
   }
   public SetFullImageRect(): void {
-    checkSdkReturn(
-      this.native.SetFullImageRect(),
-      'Sprite:SetFullImageRect .emmylua/Sprite.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFullImageRect()
+    checkSdkReturn(result, 'Sprite:SetFullImageRect .emmylua/Sprite.d.lua:64 #1', { kind: 'nil' })
   }
   public SetBlendMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetBlendMode(mode),
-      'Sprite:SetBlendMode .emmylua/Sprite.d.lua:68 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBlendMode(mode)
+    checkSdkReturn(result, 'Sprite:SetBlendMode .emmylua/Sprite.d.lua:68 #1', { kind: 'nil' })
   }
   public GetPosition(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -13981,24 +13560,24 @@ export class SpriteInstance {
     )
   }
   public SetPositionByXAndY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPosition(x, y),
-      'Sprite:SetPosition .emmylua/Sprite.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(x, y)
+    checkSdkReturn(result, 'Sprite:SetPosition .emmylua/Sprite.d.lua:27 #1', { kind: 'nil' })
   }
   public SetScaleByXAndY(x: number, y: number): void {
-    checkSdkReturn(this.native.SetScale(x, y), 'Sprite:SetScale .emmylua/Sprite.d.lua:45 #1', {
+    const [result] = this.native.SetScale(x, y)
+    checkSdkReturn(result, 'Sprite:SetScale .emmylua/Sprite.d.lua:45 #1', {
       kind: 'nil',
     })
   }
   public SetScaleByScale(scale: number): void {
-    checkSdkReturn(this.native.SetScale(scale), 'Sprite:SetScale .emmylua/Sprite.d.lua:49 #1', {
+    const [result] = this.native.SetScale(scale)
+    checkSdkReturn(result, 'Sprite:SetScale .emmylua/Sprite.d.lua:49 #1', {
       kind: 'nil',
     })
   }
   public SetHotSpotXY(x: number, y: number): void {
-    checkSdkReturn(this.native.SetHotSpot(x, y), 'Sprite:SetHotSpot .emmylua/Sprite.d.lua:36 #1', {
+    const [result] = this.native.SetHotSpot(x, y)
+    checkSdkReturn(result, 'Sprite:SetHotSpot .emmylua/Sprite.d.lua:36 #1', {
       kind: 'nil',
     })
   }
@@ -14123,75 +13702,56 @@ export class TextInstance {
     )
   }
   public SetText(text: string): void {
-    checkSdkReturn(this.native.SetText(text), 'Text:SetText .emmylua/Text.d.lua:54 #1', {
+    const [result] = this.native.SetText(text)
+    checkSdkReturn(result, 'Text:SetText .emmylua/Text.d.lua:54 #1', {
       kind: 'nil',
     })
   }
   public SetTextAlignment(align: number): void {
-    checkSdkReturn(
-      this.native.SetTextAlignment(align),
-      'Text:SetTextAlignment .emmylua/Text.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextAlignment(align)
+    checkSdkReturn(result, 'Text:SetTextAlignment .emmylua/Text.d.lua:58 #1', { kind: 'nil' })
   }
   public SetRowSpacing(spacing: number): void {
-    checkSdkReturn(
-      this.native.SetRowSpacing(spacing),
-      'Text:SetRowSpacing .emmylua/Text.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRowSpacing(spacing)
+    checkSdkReturn(result, 'Text:SetRowSpacing .emmylua/Text.d.lua:62 #1', { kind: 'nil' })
   }
   public SetWordwrap(enable: boolean): void {
-    checkSdkReturn(this.native.SetWordwrap(enable), 'Text:SetWordwrap .emmylua/Text.d.lua:66 #1', {
+    const [result] = this.native.SetWordwrap(enable)
+    checkSdkReturn(result, 'Text:SetWordwrap .emmylua/Text.d.lua:66 #1', {
       kind: 'nil',
     })
   }
   public SetSelection(start: number, ...options: [length?: number]): void {
-    checkSdkReturn(
-      this.native.SetSelection(start, ...options),
-      'Text:SetSelection .emmylua/Text.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelection(start, ...options)
+    checkSdkReturn(result, 'Text:SetSelection .emmylua/Text.d.lua:71 #1', { kind: 'nil' })
   }
   public ClearSelection(): void {
-    checkSdkReturn(this.native.ClearSelection(), 'Text:ClearSelection .emmylua/Text.d.lua:74 #1', {
+    const [result] = this.native.ClearSelection()
+    checkSdkReturn(result, 'Text:ClearSelection .emmylua/Text.d.lua:74 #1', {
       kind: 'nil',
     })
   }
   public SetTextEffect(textEffect: number): void {
-    checkSdkReturn(
-      this.native.SetTextEffect(textEffect),
-      'Text:SetTextEffect .emmylua/Text.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextEffect(textEffect)
+    checkSdkReturn(result, 'Text:SetTextEffect .emmylua/Text.d.lua:78 #1', { kind: 'nil' })
   }
   public SetEffectShadowOffset(offset: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetEffectShadowOffset(offset.native),
-      'Text:SetEffectShadowOffset .emmylua/Text.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectShadowOffset(offset.native)
+    checkSdkReturn(result, 'Text:SetEffectShadowOffset .emmylua/Text.d.lua:82 #1', { kind: 'nil' })
   }
   public SetEffectStrokeThickness(thickness: number): void {
-    checkSdkReturn(
-      this.native.SetEffectStrokeThickness(thickness),
-      'Text:SetEffectStrokeThickness .emmylua/Text.d.lua:86 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectStrokeThickness(thickness)
+    checkSdkReturn(result, 'Text:SetEffectStrokeThickness .emmylua/Text.d.lua:86 #1', {
+      kind: 'nil',
+    })
   }
   public SetEffectRoundStroke(roundStroke: boolean): void {
-    checkSdkReturn(
-      this.native.SetEffectRoundStroke(roundStroke),
-      'Text:SetEffectRoundStroke .emmylua/Text.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectRoundStroke(roundStroke)
+    checkSdkReturn(result, 'Text:SetEffectRoundStroke .emmylua/Text.d.lua:90 #1', { kind: 'nil' })
   }
   public SetEffectColor(effectColor: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetEffectColor(effectColor.native),
-      'Text:SetEffectColor .emmylua/Text.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectColor(effectColor.native)
+    checkSdkReturn(result, 'Text:SetEffectColor .emmylua/Text.d.lua:94 #1', { kind: 'nil' })
   }
   public GetAutoLocalizable(): boolean {
     return checkSdkReturn(
@@ -14201,11 +13761,8 @@ export class TextInstance {
     )
   }
   public SetAutoLocalizable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoLocalizable(enable),
-      'Text:SetAutoLocalizable .emmylua/Text.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoLocalizable(enable)
+    checkSdkReturn(result, 'Text:SetAutoLocalizable .emmylua/Text.d.lua:101 #1', { kind: 'nil' })
   }
   public GetFontSize(): number {
     return checkSdkReturn(
@@ -14338,11 +13895,8 @@ export class TextInstance {
     )
   }
   public SetEffectDepthBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetEffectDepthBias(bias),
-      'Text:SetEffectDepthBias .emmylua/Text.d.lua:165 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectDepthBias(bias)
+    checkSdkReturn(result, 'Text:SetEffectDepthBias .emmylua/Text.d.lua:165 #1', { kind: 'nil' })
   }
   public GetEffectDepthBias(): number {
     return checkSdkReturn(
@@ -14394,11 +13948,8 @@ export function Text(): Text {
  */
 export class UIElementInstance {
   public SetVar(key: string, value: ApiResources.Variant): void {
-    checkSdkReturn(
-      this.native.SetVar(key, value.native),
-      'UIElement:SetVar .emmylua/UIElement.d.lua:509 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVar(key, value.native)
+    checkSdkReturn(result, 'UIElement:SetVar .emmylua/UIElement.d.lua:509 #1', { kind: 'nil' })
   }
   public GetVar(key: string): ApiResources.Variant {
     return ApiResources.VariantInstance.wrap(
@@ -14409,11 +13960,8 @@ export class UIElementInstance {
     )
   }
   public SetVarByHash(key: ApiMath.StringHash, value: ApiResources.Variant): void {
-    checkSdkReturn(
-      this.native.SetVar(key.native, value.native),
-      'UIElement:SetVar .emmylua/UIElement.d.lua:504 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVar(key.native, value.native)
+    checkSdkReturn(result, 'UIElement:SetVar .emmylua/UIElement.d.lua:504 #1', { kind: 'nil' })
   }
   public GetVarByHash(key: ApiMath.StringHash): ApiResources.Variant {
     return ApiResources.VariantInstance.wrap(
@@ -14794,170 +14342,128 @@ export class UIElementInstance {
     )
   }
   public SetName(name: string): void {
-    checkSdkReturn(this.native.SetName(name), 'UIElement:SetName .emmylua/UIElement.d.lua:179 #1', {
+    const [result] = this.native.SetName(name)
+    checkSdkReturn(result, 'UIElement:SetName .emmylua/UIElement.d.lua:179 #1', {
       kind: 'nil',
     })
   }
   public SetPosition(position: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'UIElement:SetPosition .emmylua/UIElement.d.lua:183 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'UIElement:SetPosition .emmylua/UIElement.d.lua:183 #1', { kind: 'nil' })
   }
   public SetSize(size: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetSize(size.native),
-      'UIElement:SetSize .emmylua/UIElement.d.lua:192 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSize(size.native)
+    checkSdkReturn(result, 'UIElement:SetSize .emmylua/UIElement.d.lua:192 #1', { kind: 'nil' })
   }
   public SetWidth(width: number): void {
-    checkSdkReturn(
-      this.native.SetWidth(width),
-      'UIElement:SetWidth .emmylua/UIElement.d.lua:201 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWidth(width)
+    checkSdkReturn(result, 'UIElement:SetWidth .emmylua/UIElement.d.lua:201 #1', { kind: 'nil' })
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetHeight(height),
-      'UIElement:SetHeight .emmylua/UIElement.d.lua:205 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'UIElement:SetHeight .emmylua/UIElement.d.lua:205 #1', { kind: 'nil' })
   }
   public SetMinSize(minSize: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetMinSize(minSize.native),
-      'UIElement:SetMinSize .emmylua/UIElement.d.lua:209 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinSize(minSize.native)
+    checkSdkReturn(result, 'UIElement:SetMinSize .emmylua/UIElement.d.lua:209 #1', { kind: 'nil' })
   }
   public SetMinWidth(width: number): void {
-    checkSdkReturn(
-      this.native.SetMinWidth(width),
-      'UIElement:SetMinWidth .emmylua/UIElement.d.lua:218 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinWidth(width)
+    checkSdkReturn(result, 'UIElement:SetMinWidth .emmylua/UIElement.d.lua:218 #1', { kind: 'nil' })
   }
   public SetMinHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetMinHeight(height),
-      'UIElement:SetMinHeight .emmylua/UIElement.d.lua:222 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinHeight(height)
+    checkSdkReturn(result, 'UIElement:SetMinHeight .emmylua/UIElement.d.lua:222 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxSize(maxSize: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetMaxSize(maxSize.native),
-      'UIElement:SetMaxSize .emmylua/UIElement.d.lua:226 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSize(maxSize.native)
+    checkSdkReturn(result, 'UIElement:SetMaxSize .emmylua/UIElement.d.lua:226 #1', { kind: 'nil' })
   }
   public SetMaxWidth(width: number): void {
-    checkSdkReturn(
-      this.native.SetMaxWidth(width),
-      'UIElement:SetMaxWidth .emmylua/UIElement.d.lua:235 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxWidth(width)
+    checkSdkReturn(result, 'UIElement:SetMaxWidth .emmylua/UIElement.d.lua:235 #1', { kind: 'nil' })
   }
   public SetMaxHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetMaxHeight(height),
-      'UIElement:SetMaxHeight .emmylua/UIElement.d.lua:239 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxHeight(height)
+    checkSdkReturn(result, 'UIElement:SetMaxHeight .emmylua/UIElement.d.lua:239 #1', {
+      kind: 'nil',
+    })
   }
   public SetFixedSize(size: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetFixedSize(size.native),
-      'UIElement:SetFixedSize .emmylua/UIElement.d.lua:243 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedSize(size.native)
+    checkSdkReturn(result, 'UIElement:SetFixedSize .emmylua/UIElement.d.lua:243 #1', {
+      kind: 'nil',
+    })
   }
   public SetFixedWidth(width: number): void {
-    checkSdkReturn(
-      this.native.SetFixedWidth(width),
-      'UIElement:SetFixedWidth .emmylua/UIElement.d.lua:252 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedWidth(width)
+    checkSdkReturn(result, 'UIElement:SetFixedWidth .emmylua/UIElement.d.lua:252 #1', {
+      kind: 'nil',
+    })
   }
   public SetFixedHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetFixedHeight(height),
-      'UIElement:SetFixedHeight .emmylua/UIElement.d.lua:256 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedHeight(height)
+    checkSdkReturn(result, 'UIElement:SetFixedHeight .emmylua/UIElement.d.lua:256 #1', {
+      kind: 'nil',
+    })
   }
   public SetAlignment(hAlign: number, vAlign: number): void {
-    checkSdkReturn(
-      this.native.SetAlignment(hAlign, vAlign),
-      'UIElement:SetAlignment .emmylua/UIElement.d.lua:261 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAlignment(hAlign, vAlign)
+    checkSdkReturn(result, 'UIElement:SetAlignment .emmylua/UIElement.d.lua:261 #1', {
+      kind: 'nil',
+    })
   }
   public SetHorizontalAlignment(align: number): void {
-    checkSdkReturn(
-      this.native.SetHorizontalAlignment(align),
-      'UIElement:SetHorizontalAlignment .emmylua/UIElement.d.lua:265 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHorizontalAlignment(align)
+    checkSdkReturn(result, 'UIElement:SetHorizontalAlignment .emmylua/UIElement.d.lua:265 #1', {
+      kind: 'nil',
+    })
   }
   public SetVerticalAlignment(align: number): void {
-    checkSdkReturn(
-      this.native.SetVerticalAlignment(align),
-      'UIElement:SetVerticalAlignment .emmylua/UIElement.d.lua:269 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVerticalAlignment(align)
+    checkSdkReturn(result, 'UIElement:SetVerticalAlignment .emmylua/UIElement.d.lua:269 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnableAnchor(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnableAnchor(enable),
-      'UIElement:SetEnableAnchor .emmylua/UIElement.d.lua:273 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnableAnchor(enable)
+    checkSdkReturn(result, 'UIElement:SetEnableAnchor .emmylua/UIElement.d.lua:273 #1', {
+      kind: 'nil',
+    })
   }
   public SetMinAnchor(anchor: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetMinAnchor(anchor.native),
-      'UIElement:SetMinAnchor .emmylua/UIElement.d.lua:277 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinAnchor(anchor.native)
+    checkSdkReturn(result, 'UIElement:SetMinAnchor .emmylua/UIElement.d.lua:277 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxAnchor(anchor: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetMaxAnchor(anchor.native),
-      'UIElement:SetMaxAnchor .emmylua/UIElement.d.lua:286 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxAnchor(anchor.native)
+    checkSdkReturn(result, 'UIElement:SetMaxAnchor .emmylua/UIElement.d.lua:286 #1', {
+      kind: 'nil',
+    })
   }
   public SetMinOffset(offset: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetMinOffset(offset.native),
-      'UIElement:SetMinOffset .emmylua/UIElement.d.lua:295 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinOffset(offset.native)
+    checkSdkReturn(result, 'UIElement:SetMinOffset .emmylua/UIElement.d.lua:295 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxOffset(offset: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetMaxOffset(offset.native),
-      'UIElement:SetMaxOffset .emmylua/UIElement.d.lua:299 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxOffset(offset.native)
+    checkSdkReturn(result, 'UIElement:SetMaxOffset .emmylua/UIElement.d.lua:299 #1', {
+      kind: 'nil',
+    })
   }
   public SetPivot(pivot: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetPivot(pivot.native),
-      'UIElement:SetPivot .emmylua/UIElement.d.lua:303 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPivot(pivot.native)
+    checkSdkReturn(result, 'UIElement:SetPivot .emmylua/UIElement.d.lua:303 #1', { kind: 'nil' })
   }
   public SetScale(scale: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetScale(scale.native),
-      'UIElement:SetScale .emmylua/UIElement.d.lua:312 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'UIElement:SetScale .emmylua/UIElement.d.lua:312 #1', { kind: 'nil' })
   }
   public GetScale(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -14968,11 +14474,8 @@ export class UIElementInstance {
     )
   }
   public SetRotate(angle: number): void {
-    checkSdkReturn(
-      this.native.SetRotate(angle),
-      'UIElement:SetRotate .emmylua/UIElement.d.lua:324 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotate(angle)
+    checkSdkReturn(result, 'UIElement:SetRotate .emmylua/UIElement.d.lua:324 #1', { kind: 'nil' })
   }
   public GetRotate(): number {
     return checkSdkReturn(
@@ -14982,252 +14485,194 @@ export class UIElementInstance {
     )
   }
   public SetClipBorder(rect: ApiMath.IntRect): void {
-    checkSdkReturn(
-      this.native.SetClipBorder(rect.native),
-      'UIElement:SetClipBorder .emmylua/UIElement.d.lua:331 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClipBorder(rect.native)
+    checkSdkReturn(result, 'UIElement:SetClipBorder .emmylua/UIElement.d.lua:331 #1', {
+      kind: 'nil',
+    })
   }
   public SetColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetColor(color.native),
-      'UIElement:SetColor .emmylua/UIElement.d.lua:335 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColor(color.native)
+    checkSdkReturn(result, 'UIElement:SetColor .emmylua/UIElement.d.lua:335 #1', { kind: 'nil' })
   }
   public SetPriority(priority: number): void {
-    checkSdkReturn(
-      this.native.SetPriority(priority),
-      'UIElement:SetPriority .emmylua/UIElement.d.lua:344 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPriority(priority)
+    checkSdkReturn(result, 'UIElement:SetPriority .emmylua/UIElement.d.lua:344 #1', { kind: 'nil' })
   }
   public SetOpacity(opacity: number): void {
-    checkSdkReturn(
-      this.native.SetOpacity(opacity),
-      'UIElement:SetOpacity .emmylua/UIElement.d.lua:348 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOpacity(opacity)
+    checkSdkReturn(result, 'UIElement:SetOpacity .emmylua/UIElement.d.lua:348 #1', { kind: 'nil' })
   }
   public SetBringToFront(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetBringToFront(enable),
-      'UIElement:SetBringToFront .emmylua/UIElement.d.lua:352 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBringToFront(enable)
+    checkSdkReturn(result, 'UIElement:SetBringToFront .emmylua/UIElement.d.lua:352 #1', {
+      kind: 'nil',
+    })
   }
   public SetBringToBack(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetBringToBack(enable),
-      'UIElement:SetBringToBack .emmylua/UIElement.d.lua:356 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBringToBack(enable)
+    checkSdkReturn(result, 'UIElement:SetBringToBack .emmylua/UIElement.d.lua:356 #1', {
+      kind: 'nil',
+    })
   }
   public SetClipChildren(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetClipChildren(enable),
-      'UIElement:SetClipChildren .emmylua/UIElement.d.lua:360 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClipChildren(enable)
+    checkSdkReturn(result, 'UIElement:SetClipChildren .emmylua/UIElement.d.lua:360 #1', {
+      kind: 'nil',
+    })
   }
   public SetSortChildren(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSortChildren(enable),
-      'UIElement:SetSortChildren .emmylua/UIElement.d.lua:364 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSortChildren(enable)
+    checkSdkReturn(result, 'UIElement:SetSortChildren .emmylua/UIElement.d.lua:364 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseDerivedOpacity(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseDerivedOpacity(enable),
-      'UIElement:SetUseDerivedOpacity .emmylua/UIElement.d.lua:368 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseDerivedOpacity(enable)
+    checkSdkReturn(result, 'UIElement:SetUseDerivedOpacity .emmylua/UIElement.d.lua:368 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnabled(enable),
-      'UIElement:SetEnabled .emmylua/UIElement.d.lua:372 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnabled(enable)
+    checkSdkReturn(result, 'UIElement:SetEnabled .emmylua/UIElement.d.lua:372 #1', { kind: 'nil' })
   }
   public SetDeepEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDeepEnabled(enable),
-      'UIElement:SetDeepEnabled .emmylua/UIElement.d.lua:376 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDeepEnabled(enable)
+    checkSdkReturn(result, 'UIElement:SetDeepEnabled .emmylua/UIElement.d.lua:376 #1', {
+      kind: 'nil',
+    })
   }
   public ResetDeepEnabled(): void {
-    checkSdkReturn(
-      this.native.ResetDeepEnabled(),
-      'UIElement:ResetDeepEnabled .emmylua/UIElement.d.lua:379 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetDeepEnabled()
+    checkSdkReturn(result, 'UIElement:ResetDeepEnabled .emmylua/UIElement.d.lua:379 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnabledRecursive(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnabledRecursive(enable),
-      'UIElement:SetEnabledRecursive .emmylua/UIElement.d.lua:383 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnabledRecursive(enable)
+    checkSdkReturn(result, 'UIElement:SetEnabledRecursive .emmylua/UIElement.d.lua:383 #1', {
+      kind: 'nil',
+    })
   }
   public SetEditable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEditable(enable),
-      'UIElement:SetEditable .emmylua/UIElement.d.lua:387 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEditable(enable)
+    checkSdkReturn(result, 'UIElement:SetEditable .emmylua/UIElement.d.lua:387 #1', { kind: 'nil' })
   }
   public SetFocus(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFocus(enable),
-      'UIElement:SetFocus .emmylua/UIElement.d.lua:391 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFocus(enable)
+    checkSdkReturn(result, 'UIElement:SetFocus .emmylua/UIElement.d.lua:391 #1', { kind: 'nil' })
   }
   public SetSelected(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSelected(enable),
-      'UIElement:SetSelected .emmylua/UIElement.d.lua:395 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelected(enable)
+    checkSdkReturn(result, 'UIElement:SetSelected .emmylua/UIElement.d.lua:395 #1', { kind: 'nil' })
   }
   public SetVisible(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVisible(enable),
-      'UIElement:SetVisible .emmylua/UIElement.d.lua:399 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVisible(enable)
+    checkSdkReturn(result, 'UIElement:SetVisible .emmylua/UIElement.d.lua:399 #1', { kind: 'nil' })
   }
   public SetFocusMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetFocusMode(mode),
-      'UIElement:SetFocusMode .emmylua/UIElement.d.lua:403 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFocusMode(mode)
+    checkSdkReturn(result, 'UIElement:SetFocusMode .emmylua/UIElement.d.lua:403 #1', {
+      kind: 'nil',
+    })
   }
   public SetDragDropMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetDragDropMode(mode),
-      'UIElement:SetDragDropMode .emmylua/UIElement.d.lua:407 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDragDropMode(mode)
+    checkSdkReturn(result, 'UIElement:SetDragDropMode .emmylua/UIElement.d.lua:407 #1', {
+      kind: 'nil',
+    })
   }
   public SetDefaultStyle(style: ApiResources.XMLFile): void {
-    checkSdkReturn(
-      this.native.SetDefaultStyle(style.native),
-      'UIElement:SetDefaultStyle .emmylua/UIElement.d.lua:424 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDefaultStyle(style.native)
+    checkSdkReturn(result, 'UIElement:SetDefaultStyle .emmylua/UIElement.d.lua:424 #1', {
+      kind: 'nil',
+    })
   }
   public SetLayoutMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetLayoutMode(mode),
-      'UIElement:SetLayoutMode .emmylua/UIElement.d.lua:434 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayoutMode(mode)
+    checkSdkReturn(result, 'UIElement:SetLayoutMode .emmylua/UIElement.d.lua:434 #1', {
+      kind: 'nil',
+    })
   }
   public SetLayoutSpacing(spacing: number): void {
-    checkSdkReturn(
-      this.native.SetLayoutSpacing(spacing),
-      'UIElement:SetLayoutSpacing .emmylua/UIElement.d.lua:438 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayoutSpacing(spacing)
+    checkSdkReturn(result, 'UIElement:SetLayoutSpacing .emmylua/UIElement.d.lua:438 #1', {
+      kind: 'nil',
+    })
   }
   public SetLayoutBorder(border: ApiMath.IntRect): void {
-    checkSdkReturn(
-      this.native.SetLayoutBorder(border.native),
-      'UIElement:SetLayoutBorder .emmylua/UIElement.d.lua:442 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayoutBorder(border.native)
+    checkSdkReturn(result, 'UIElement:SetLayoutBorder .emmylua/UIElement.d.lua:442 #1', {
+      kind: 'nil',
+    })
   }
   public SetLayoutFlexScale(scale: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetLayoutFlexScale(scale.native),
-      'UIElement:SetLayoutFlexScale .emmylua/UIElement.d.lua:446 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayoutFlexScale(scale.native)
+    checkSdkReturn(result, 'UIElement:SetLayoutFlexScale .emmylua/UIElement.d.lua:446 #1', {
+      kind: 'nil',
+    })
   }
   public SetIndent(indent: number): void {
-    checkSdkReturn(
-      this.native.SetIndent(indent),
-      'UIElement:SetIndent .emmylua/UIElement.d.lua:450 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetIndent(indent)
+    checkSdkReturn(result, 'UIElement:SetIndent .emmylua/UIElement.d.lua:450 #1', { kind: 'nil' })
   }
   public SetIndentSpacing(indentSpacing: number): void {
-    checkSdkReturn(
-      this.native.SetIndentSpacing(indentSpacing),
-      'UIElement:SetIndentSpacing .emmylua/UIElement.d.lua:454 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetIndentSpacing(indentSpacing)
+    checkSdkReturn(result, 'UIElement:SetIndentSpacing .emmylua/UIElement.d.lua:454 #1', {
+      kind: 'nil',
+    })
   }
   public UpdateLayout(): void {
-    checkSdkReturn(
-      this.native.UpdateLayout(),
-      'UIElement:UpdateLayout .emmylua/UIElement.d.lua:457 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UpdateLayout()
+    checkSdkReturn(result, 'UIElement:UpdateLayout .emmylua/UIElement.d.lua:457 #1', {
+      kind: 'nil',
+    })
   }
   public DisableLayoutUpdate(): void {
-    checkSdkReturn(
-      this.native.DisableLayoutUpdate(),
-      'UIElement:DisableLayoutUpdate .emmylua/UIElement.d.lua:460 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DisableLayoutUpdate()
+    checkSdkReturn(result, 'UIElement:DisableLayoutUpdate .emmylua/UIElement.d.lua:460 #1', {
+      kind: 'nil',
+    })
   }
   public EnableLayoutUpdate(): void {
-    checkSdkReturn(
-      this.native.EnableLayoutUpdate(),
-      'UIElement:EnableLayoutUpdate .emmylua/UIElement.d.lua:463 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EnableLayoutUpdate()
+    checkSdkReturn(result, 'UIElement:EnableLayoutUpdate .emmylua/UIElement.d.lua:463 #1', {
+      kind: 'nil',
+    })
   }
   public BringToFront(): void {
-    checkSdkReturn(
-      this.native.BringToFront(),
-      'UIElement:BringToFront .emmylua/UIElement.d.lua:466 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BringToFront()
+    checkSdkReturn(result, 'UIElement:BringToFront .emmylua/UIElement.d.lua:466 #1', {
+      kind: 'nil',
+    })
   }
   public AddChild(element: UIElement): void {
-    checkSdkReturn(
-      this.native.AddChild(element.native),
-      'UIElement:AddChild .emmylua/UIElement.d.lua:470 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddChild(element.native)
+    checkSdkReturn(result, 'UIElement:AddChild .emmylua/UIElement.d.lua:470 #1', { kind: 'nil' })
   }
   public InsertChild(index: number, element: UIElement): void {
-    checkSdkReturn(
-      this.native.InsertChild(index, element.native),
-      'UIElement:InsertChild .emmylua/UIElement.d.lua:475 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.InsertChild(index, element.native)
+    checkSdkReturn(result, 'UIElement:InsertChild .emmylua/UIElement.d.lua:475 #1', { kind: 'nil' })
   }
   public RemoveChild(element: UIElement, ...options: [index?: number]): void {
-    checkSdkReturn(
-      this.native.RemoveChild(element.native, ...options),
-      'UIElement:RemoveChild .emmylua/UIElement.d.lua:480 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveChild(element.native, ...options)
+    checkSdkReturn(result, 'UIElement:RemoveChild .emmylua/UIElement.d.lua:480 #1', { kind: 'nil' })
   }
   public RemoveChildAtIndex(index: number): void {
-    checkSdkReturn(
-      this.native.RemoveChildAtIndex(index),
-      'UIElement:RemoveChildAtIndex .emmylua/UIElement.d.lua:484 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveChildAtIndex(index)
+    checkSdkReturn(result, 'UIElement:RemoveChildAtIndex .emmylua/UIElement.d.lua:484 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveAllChildren(): void {
-    checkSdkReturn(
-      this.native.RemoveAllChildren(),
-      'UIElement:RemoveAllChildren .emmylua/UIElement.d.lua:487 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllChildren()
+    checkSdkReturn(result, 'UIElement:RemoveAllChildren .emmylua/UIElement.d.lua:487 #1', {
+      kind: 'nil',
+    })
   }
   public Remove(): void {
-    checkSdkReturn(this.native.Remove(), 'UIElement:Remove .emmylua/UIElement.d.lua:490 #1', {
+    const [result] = this.native.Remove()
+    checkSdkReturn(result, 'UIElement:Remove .emmylua/UIElement.d.lua:490 #1', {
       kind: 'nil',
     })
   }
@@ -15239,44 +14684,34 @@ export class UIElementInstance {
     )
   }
   public SetParent(parent: UIElement, ...options: [index?: number]): void {
-    checkSdkReturn(
-      this.native.SetParent(parent.native, ...options),
-      'UIElement:SetParent .emmylua/UIElement.d.lua:499 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetParent(parent.native, ...options)
+    checkSdkReturn(result, 'UIElement:SetParent .emmylua/UIElement.d.lua:499 #1', { kind: 'nil' })
   }
   public SetInternal(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetInternal(enable),
-      'UIElement:SetInternal .emmylua/UIElement.d.lua:513 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInternal(enable)
+    checkSdkReturn(result, 'UIElement:SetInternal .emmylua/UIElement.d.lua:513 #1', { kind: 'nil' })
   }
   public SetTraversalMode(traversalMode: number): void {
-    checkSdkReturn(
-      this.native.SetTraversalMode(traversalMode),
-      'UIElement:SetTraversalMode .emmylua/UIElement.d.lua:517 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTraversalMode(traversalMode)
+    checkSdkReturn(result, 'UIElement:SetTraversalMode .emmylua/UIElement.d.lua:517 #1', {
+      kind: 'nil',
+    })
   }
   public SetElementEventSender(flag: boolean): void {
-    checkSdkReturn(
-      this.native.SetElementEventSender(flag),
-      'UIElement:SetElementEventSender .emmylua/UIElement.d.lua:521 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetElementEventSender(flag)
+    checkSdkReturn(result, 'UIElement:SetElementEventSender .emmylua/UIElement.d.lua:521 #1', {
+      kind: 'nil',
+    })
   }
   public AddTag(tag: string): void {
-    checkSdkReturn(this.native.AddTag(tag), 'UIElement:AddTag .emmylua/UIElement.d.lua:525 #1', {
+    const [result] = this.native.AddTag(tag)
+    checkSdkReturn(result, 'UIElement:AddTag .emmylua/UIElement.d.lua:525 #1', {
       kind: 'nil',
     })
   }
   public AddTags(tags: string, separator: string): void {
-    checkSdkReturn(
-      this.native.AddTags(tags, separator),
-      'UIElement:AddTags .emmylua/UIElement.d.lua:530 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddTags(tags, separator)
+    checkSdkReturn(result, 'UIElement:AddTags .emmylua/UIElement.d.lua:530 #1', { kind: 'nil' })
   }
   public RemoveTag(tag: string): boolean {
     return checkSdkReturn(
@@ -15286,11 +14721,10 @@ export class UIElementInstance {
     )
   }
   public RemoveAllTags(): void {
-    checkSdkReturn(
-      this.native.RemoveAllTags(),
-      'UIElement:RemoveAllTags .emmylua/UIElement.d.lua:537 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllTags()
+    checkSdkReturn(result, 'UIElement:RemoveAllTags .emmylua/UIElement.d.lua:537 #1', {
+      kind: 'nil',
+    })
   }
   public GetName(): string {
     return checkSdkReturn(
@@ -15895,11 +15329,10 @@ export class UIElementInstance {
     )
   }
   public SortChildren(): void {
-    checkSdkReturn(
-      this.native.SortChildren(),
-      'UIElement:SortChildren .emmylua/UIElement.d.lua:774 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SortChildren()
+    checkSdkReturn(result, 'UIElement:SortChildren .emmylua/UIElement.d.lua:774 #1', {
+      kind: 'nil',
+    })
   }
   public GetIndent(): number {
     return checkSdkReturn(
@@ -15923,18 +15356,14 @@ export class UIElementInstance {
     )
   }
   public SetChildOffset(offset: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetChildOffset(offset.native),
-      'UIElement:SetChildOffset .emmylua/UIElement.d.lua:787 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetChildOffset(offset.native)
+    checkSdkReturn(result, 'UIElement:SetChildOffset .emmylua/UIElement.d.lua:787 #1', {
+      kind: 'nil',
+    })
   }
   public SetHovering(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetHovering(enable),
-      'UIElement:SetHovering .emmylua/UIElement.d.lua:791 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHovering(enable)
+    checkSdkReturn(result, 'UIElement:SetHovering .emmylua/UIElement.d.lua:791 #1', { kind: 'nil' })
   }
   public GetTraversalMode(): number {
     return checkSdkReturn(
@@ -16028,32 +15457,20 @@ export class UIElementInstance {
     )
   }
   public SetPositionByXAndY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPosition(x, y),
-      'UIElement:SetPosition .emmylua/UIElement.d.lua:188 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(x, y)
+    checkSdkReturn(result, 'UIElement:SetPosition .emmylua/UIElement.d.lua:188 #1', { kind: 'nil' })
   }
   public SetSizeByWidthAndHeight(width: number, height: number): void {
-    checkSdkReturn(
-      this.native.SetSize(width, height),
-      'UIElement:SetSize .emmylua/UIElement.d.lua:197 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSize(width, height)
+    checkSdkReturn(result, 'UIElement:SetSize .emmylua/UIElement.d.lua:197 #1', { kind: 'nil' })
   }
   public SetScaleByXAndY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetScale(x, y),
-      'UIElement:SetScale .emmylua/UIElement.d.lua:317 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScale(x, y)
+    checkSdkReturn(result, 'UIElement:SetScale .emmylua/UIElement.d.lua:317 #1', { kind: 'nil' })
   }
   public SetColorByCornerAndColor(corner: number, color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetColor(corner, color.native),
-      'UIElement:SetColor .emmylua/UIElement.d.lua:340 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColor(corner, color.native)
+    checkSdkReturn(result, 'UIElement:SetColor .emmylua/UIElement.d.lua:340 #1', { kind: 'nil' })
   }
   public SetStyle(element: ApiResources.XMLElement): boolean {
     return checkSdkReturn(
@@ -16115,31 +15532,24 @@ export class UIElementInstance {
   }
 
   public SetMinSizeByWidth(width: number, height: number): void {
-    checkSdkReturn(
-      this.native.SetMinSize(width, height),
-      'UIElement:SetMinSize .emmylua/UIElement.d.lua:214 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinSize(width, height)
+    checkSdkReturn(result, 'UIElement:SetMinSize .emmylua/UIElement.d.lua:214 #1', { kind: 'nil' })
   }
 
   public SetMaxSizeByWidth(width: number, height: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSize(width, height),
-      'UIElement:SetMaxSize .emmylua/UIElement.d.lua:231 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSize(width, height)
+    checkSdkReturn(result, 'UIElement:SetMaxSize .emmylua/UIElement.d.lua:231 #1', { kind: 'nil' })
   }
 
   public SetFixedSizeByWidth(width: number, height: number): void {
-    checkSdkReturn(
-      this.native.SetFixedSize(width, height),
-      'UIElement:SetFixedSize .emmylua/UIElement.d.lua:248 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedSize(width, height)
+    checkSdkReturn(result, 'UIElement:SetFixedSize .emmylua/UIElement.d.lua:248 #1', {
+      kind: 'nil',
+    })
   }
 
-  public SetStyleByStyleName(styleName: string): boolean
-  public SetStyleByStyleName(styleName: string, file: ApiResources.XMLFile): boolean
+  public SetStyleByStyleName(...args: [styleName: string]): boolean
+  public SetStyleByStyleName(...args: [styleName: string, file: ApiResources.XMLFile]): boolean
   public SetStyleByStyleName(
     styleName: string,
     ...options: [] | [file: ApiResources.XMLFile]
@@ -16163,8 +15573,8 @@ export class UIElementInstance {
     }
   }
 
-  public SetStyleAuto(): boolean
-  public SetStyleAuto(file: ApiResources.XMLFile): boolean
+  public SetStyleAuto(...args: []): boolean
+  public SetStyleAuto(...args: [file: ApiResources.XMLFile]): boolean
   public SetStyleAuto(...options: [] | [file: ApiResources.XMLFile]): boolean {
     switch (options.length) {
       case 0: {
@@ -16185,64 +15595,56 @@ export class UIElementInstance {
     }
   }
 
-  public SetLayout(mode: number): void
-  public SetLayout(mode: number, spacing: number): void
-  public SetLayout(mode: number, spacing: number, border: ApiMath.IntRect): void
+  public SetLayout(...args: [mode: number]): void
+  public SetLayout(...args: [mode: number, spacing: number]): void
+  public SetLayout(...args: [mode: number, spacing: number, border: ApiMath.IntRect]): void
   public SetLayout(
     mode: number,
     ...options: [] | [spacing: number] | [spacing: number, border: ApiMath.IntRect]
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetLayout(mode),
-          'UIElement:SetLayout .emmylua/UIElement.d.lua:430 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetLayout(mode)
+        checkSdkReturn(result, 'UIElement:SetLayout .emmylua/UIElement.d.lua:430 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [spacing] = options
-        checkSdkReturn(
-          this.native.SetLayout(mode, spacing),
-          'UIElement:SetLayout .emmylua/UIElement.d.lua:430 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetLayout(mode, spacing)
+        checkSdkReturn(result, 'UIElement:SetLayout .emmylua/UIElement.d.lua:430 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [spacing, border] = options
-        checkSdkReturn(
-          this.native.SetLayout(mode, spacing, border.native),
-          'UIElement:SetLayout .emmylua/UIElement.d.lua:430 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetLayout(mode, spacing, border.native)
+        checkSdkReturn(result, 'UIElement:SetLayout .emmylua/UIElement.d.lua:430 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
   public SetMinAnchorXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetMinAnchor(x, y),
-      'UIElement:SetMinAnchor .emmylua/UIElement.d.lua:282 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinAnchor(x, y)
+    checkSdkReturn(result, 'UIElement:SetMinAnchor .emmylua/UIElement.d.lua:282 #1', {
+      kind: 'nil',
+    })
   }
 
   public SetMaxAnchorXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetMaxAnchor(x, y),
-      'UIElement:SetMaxAnchor .emmylua/UIElement.d.lua:291 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxAnchor(x, y)
+    checkSdkReturn(result, 'UIElement:SetMaxAnchor .emmylua/UIElement.d.lua:291 #1', {
+      kind: 'nil',
+    })
   }
 
   public SetPivotXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPivot(x, y),
-      'UIElement:SetPivot .emmylua/UIElement.d.lua:308 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPivot(x, y)
+    checkSdkReturn(result, 'UIElement:SetPivot .emmylua/UIElement.d.lua:308 #1', { kind: 'nil' })
   }
 
   public GetDefaultColor(): ApiMath.ColorInstance {
@@ -16311,11 +15713,8 @@ export class OctreeInstance {
     return this.native.numLevels
   }
   public SetSize(box: ApiMath.BoundingBox, numLevels: number): void {
-    checkSdkReturn(
-      this.native.SetSize(box.native, numLevels),
-      'Octree:SetSize .emmylua/Octree.d.lua:11 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSize(box.native, numLevels)
+    checkSdkReturn(result, 'Octree:SetSize .emmylua/Octree.d.lua:11 #1', { kind: 'nil' })
   }
   public GetNumLevels(): number {
     return checkSdkReturn(
@@ -16325,25 +15724,18 @@ export class OctreeInstance {
     )
   }
   public DrawDebugGeometry(depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
-      'Octree:DrawDebugGeometry .emmylua/Octree.d.lua:75 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(depthTest)
+    checkSdkReturn(result, 'Octree:DrawDebugGeometry .emmylua/Octree.d.lua:75 #1', { kind: 'nil' })
   }
   public AddManualDrawable(drawable: Drawable): void {
-    checkSdkReturn(
-      this.native.AddManualDrawable(drawable.native),
-      'Octree:AddManualDrawable .emmylua/Octree.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddManualDrawable(drawable.native)
+    checkSdkReturn(result, 'Octree:AddManualDrawable .emmylua/Octree.d.lua:15 #1', { kind: 'nil' })
   }
   public RemoveManualDrawable(drawable: Drawable): void {
-    checkSdkReturn(
-      this.native.RemoveManualDrawable(drawable.native),
-      'Octree:RemoveManualDrawable .emmylua/Octree.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveManualDrawable(drawable.native)
+    checkSdkReturn(result, 'Octree:RemoveManualDrawable .emmylua/Octree.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public GetAllDrawables(
     ...options: [drawableFlags?: number, viewMask?: number]
@@ -16383,11 +15775,8 @@ export class OctreeInstance {
     )
   }
   public QueueUpdate(drawable: Drawable): void {
-    checkSdkReturn(
-      this.native.QueueUpdate(drawable.native),
-      'Octree:QueueUpdate .emmylua/Octree.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.QueueUpdate(drawable.native)
+    checkSdkReturn(result, 'Octree:QueueUpdate .emmylua/Octree.d.lua:71 #1', { kind: 'nil' })
   }
   public GetDrawables(
     point: ApiMath.Vector3,
@@ -16614,25 +16003,16 @@ export class AimOffsetInstance {
     this.native.enabled = value
   }
   public AddBone(boneName: string, pitchWeight: number, yawWeight: number): void {
-    checkSdkReturn(
-      this.native.AddBone(boneName, pitchWeight, yawWeight),
-      'AimOffset:AddBone .emmylua/AimOffset.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddBone(boneName, pitchWeight, yawWeight)
+    checkSdkReturn(result, 'AimOffset:AddBone .emmylua/AimOffset.d.lua:21 #1', { kind: 'nil' })
   }
   public RemoveBone(boneName: string): void {
-    checkSdkReturn(
-      this.native.RemoveBone(boneName),
-      'AimOffset:RemoveBone .emmylua/AimOffset.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveBone(boneName)
+    checkSdkReturn(result, 'AimOffset:RemoveBone .emmylua/AimOffset.d.lua:30 #1', { kind: 'nil' })
   }
   public ClearBones(): void {
-    checkSdkReturn(
-      this.native.ClearBones(),
-      'AimOffset:ClearBones .emmylua/AimOffset.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearBones()
+    checkSdkReturn(result, 'AimOffset:ClearBones .emmylua/AimOffset.d.lua:33 #1', { kind: 'nil' })
   }
   public GetNumBones(): number {
     return checkSdkReturn(
@@ -16642,25 +16022,20 @@ export class AimOffsetInstance {
     )
   }
   public SetTargetPitch(pitch: number): void {
-    checkSdkReturn(
-      this.native.SetTargetPitch(pitch),
-      'AimOffset:SetTargetPitch .emmylua/AimOffset.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetPitch(pitch)
+    checkSdkReturn(result, 'AimOffset:SetTargetPitch .emmylua/AimOffset.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public SetTargetYaw(yaw: number): void {
-    checkSdkReturn(
-      this.native.SetTargetYaw(yaw),
-      'AimOffset:SetTargetYaw .emmylua/AimOffset.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetYaw(yaw)
+    checkSdkReturn(result, 'AimOffset:SetTargetYaw .emmylua/AimOffset.d.lua:44 #1', { kind: 'nil' })
   }
   public SetTargetAngles(pitch: number, yaw: number): void {
-    checkSdkReturn(
-      this.native.SetTargetAngles(pitch, yaw),
-      'AimOffset:SetTargetAngles .emmylua/AimOffset.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetAngles(pitch, yaw)
+    checkSdkReturn(result, 'AimOffset:SetTargetAngles .emmylua/AimOffset.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public GetTargetPitch(): number {
     return checkSdkReturn(
@@ -16677,18 +16052,12 @@ export class AimOffsetInstance {
     )
   }
   public SetMaxPitch(maxPitch: number): void {
-    checkSdkReturn(
-      this.native.SetMaxPitch(maxPitch),
-      'AimOffset:SetMaxPitch .emmylua/AimOffset.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxPitch(maxPitch)
+    checkSdkReturn(result, 'AimOffset:SetMaxPitch .emmylua/AimOffset.d.lua:59 #1', { kind: 'nil' })
   }
   public SetMaxYaw(maxYaw: number): void {
-    checkSdkReturn(
-      this.native.SetMaxYaw(maxYaw),
-      'AimOffset:SetMaxYaw .emmylua/AimOffset.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxYaw(maxYaw)
+    checkSdkReturn(result, 'AimOffset:SetMaxYaw .emmylua/AimOffset.d.lua:63 #1', { kind: 'nil' })
   }
   public GetMaxPitch(): number {
     return checkSdkReturn(
@@ -16705,11 +16074,10 @@ export class AimOffsetInstance {
     )
   }
   public SetSmoothSpeed(speed: number): void {
-    checkSdkReturn(
-      this.native.SetSmoothSpeed(speed),
-      'AimOffset:SetSmoothSpeed .emmylua/AimOffset.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSmoothSpeed(speed)
+    checkSdkReturn(result, 'AimOffset:SetSmoothSpeed .emmylua/AimOffset.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public GetSmoothSpeed(): number {
     return checkSdkReturn(
@@ -16719,11 +16087,10 @@ export class AimOffsetInstance {
     )
   }
   public SetYawCompensation(compensation: number): void {
-    checkSdkReturn(
-      this.native.SetYawCompensation(compensation),
-      'AimOffset:SetYawCompensation .emmylua/AimOffset.d.lua:80 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetYawCompensation(compensation)
+    checkSdkReturn(result, 'AimOffset:SetYawCompensation .emmylua/AimOffset.d.lua:80 #1', {
+      kind: 'nil',
+    })
   }
   public GetYawCompensation(): number {
     return checkSdkReturn(
@@ -16733,11 +16100,8 @@ export class AimOffsetInstance {
     )
   }
   public SetStabilize(stabilize: boolean): void {
-    checkSdkReturn(
-      this.native.SetStabilize(stabilize),
-      'AimOffset:SetStabilize .emmylua/AimOffset.d.lua:87 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStabilize(stabilize)
+    checkSdkReturn(result, 'AimOffset:SetStabilize .emmylua/AimOffset.d.lua:87 #1', { kind: 'nil' })
   }
   public IsStabilize(): boolean {
     return checkSdkReturn(
@@ -16747,11 +16111,10 @@ export class AimOffsetInstance {
     )
   }
   public SetStabilizeParentCount(count: number): void {
-    checkSdkReturn(
-      this.native.SetStabilizeParentCount(count),
-      'AimOffset:SetStabilizeParentCount .emmylua/AimOffset.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStabilizeParentCount(count)
+    checkSdkReturn(result, 'AimOffset:SetStabilizeParentCount .emmylua/AimOffset.d.lua:94 #1', {
+      kind: 'nil',
+    })
   }
   public GetStabilizeParentCount(): number {
     return checkSdkReturn(
@@ -16761,11 +16124,8 @@ export class AimOffsetInstance {
     )
   }
   public SetEnabled(enabled: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnabled(enabled),
-      'AimOffset:SetEnabled .emmylua/AimOffset.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnabled(enabled)
+    checkSdkReturn(result, 'AimOffset:SetEnabled .emmylua/AimOffset.d.lua:101 #1', { kind: 'nil' })
   }
   public IsEnabled(): boolean {
     return checkSdkReturn(
@@ -16775,18 +16135,14 @@ export class AimOffsetInstance {
     )
   }
   public DebugPrintBones(): void {
-    checkSdkReturn(
-      this.native.DebugPrintBones(),
-      'AimOffset:DebugPrintBones .emmylua/AimOffset.d.lua:107 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DebugPrintBones()
+    checkSdkReturn(result, 'AimOffset:DebugPrintBones .emmylua/AimOffset.d.lua:107 #1', {
+      kind: 'nil',
+    })
   }
   public AddBoneByBoneName(boneName: string, weight: number): void {
-    checkSdkReturn(
-      this.native.AddBone(boneName, weight),
-      'AimOffset:AddBone .emmylua/AimOffset.d.lua:26 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddBone(boneName, weight)
+    checkSdkReturn(result, 'AimOffset:AddBone .emmylua/AimOffset.d.lua:26 #1', { kind: 'nil' })
   }
 }
 export type AimOffset = AimOffsetInstance
@@ -16833,39 +16189,36 @@ export class AnimatedSprite2DInstance {
     this.native.loopMode = value
   }
   public SetAnimationSet(animationSet: ApiResources.AnimationSet2D): void {
+    const [result] = this.native.SetAnimationSet(animationSet.native)
     checkSdkReturn(
-      this.native.SetAnimationSet(animationSet.native),
+      result,
       'AnimatedSprite2D:SetAnimationSet .emmylua/AnimatedSprite2D.d.lua:24 #1',
       { kind: 'nil' },
     )
   }
   public SetEntity(entity: string): void {
-    checkSdkReturn(
-      this.native.SetEntity(entity),
-      'AnimatedSprite2D:SetEntity .emmylua/AnimatedSprite2D.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEntity(entity)
+    checkSdkReturn(result, 'AnimatedSprite2D:SetEntity .emmylua/AnimatedSprite2D.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public SetAnimation(name: string, ...options: [loopMode?: number]): void {
-    checkSdkReturn(
-      this.native.SetAnimation(name, ...options),
-      'AnimatedSprite2D:SetAnimation .emmylua/AnimatedSprite2D.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnimation(name, ...options)
+    checkSdkReturn(result, 'AnimatedSprite2D:SetAnimation .emmylua/AnimatedSprite2D.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public SetLoopMode(loopMode: number): void {
-    checkSdkReturn(
-      this.native.SetLoopMode(loopMode),
-      'AnimatedSprite2D:SetLoopMode .emmylua/AnimatedSprite2D.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLoopMode(loopMode)
+    checkSdkReturn(result, 'AnimatedSprite2D:SetLoopMode .emmylua/AnimatedSprite2D.d.lua:37 #1', {
+      kind: 'nil',
+    })
   }
   public SetSpeed(speed: number): void {
-    checkSdkReturn(
-      this.native.SetSpeed(speed),
-      'AnimatedSprite2D:SetSpeed .emmylua/AnimatedSprite2D.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSpeed(speed)
+    checkSdkReturn(result, 'AnimatedSprite2D:SetSpeed .emmylua/AnimatedSprite2D.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public GetAnimationSet(): ApiResources.AnimationSet2D {
     return ApiResources.AnimationSet2DInstance.wrap(
@@ -16948,8 +16301,9 @@ export class AnimationStateMachineInstance {
     )
   }
   public SetName(name: string): void {
+    const [result] = this.native.SetName(name)
     checkSdkReturn(
-      this.native.SetName(name),
+      result,
       'AnimationStateMachine:SetName .emmylua/AnimationStateMachine.d.lua:51 #1',
       { kind: 'nil' },
     )
@@ -16962,22 +16316,25 @@ export class AnimationStateMachineInstance {
     )
   }
   public SetDefaultState(stateName: string): void {
+    const [result] = this.native.SetDefaultState(stateName)
     checkSdkReturn(
-      this.native.SetDefaultState(stateName),
+      result,
       'AnimationStateMachine:SetDefaultState .emmylua/AnimationStateMachine.d.lua:58 #1',
       { kind: 'nil' },
     )
   }
   public SetDefaultBlendTime(time: number): void {
+    const [result] = this.native.SetDefaultBlendTime(time)
     checkSdkReturn(
-      this.native.SetDefaultBlendTime(time),
+      result,
       'AnimationStateMachine:SetDefaultBlendTime .emmylua/AnimationStateMachine.d.lua:62 #1',
       { kind: 'nil' },
     )
   }
   public Start(): void {
+    const [result] = this.native.Start()
     checkSdkReturn(
-      this.native.Start(),
+      result,
       'AnimationStateMachine:Start .emmylua/AnimationStateMachine.d.lua:65 #1',
       { kind: 'nil' },
     )
@@ -16990,8 +16347,9 @@ export class AnimationStateMachineInstance {
     )
   }
   public SetLayerWeight(layerIndex: number, weight: number): void {
+    const [result] = this.native.SetLayerWeight(layerIndex, weight)
     checkSdkReturn(
-      this.native.SetLayerWeight(layerIndex, weight),
+      result,
       'AnimationStateMachine:SetLayerWeight .emmylua/AnimationStateMachine.d.lua:73 #1',
       { kind: 'nil' },
     )
@@ -17008,8 +16366,9 @@ export class AnimationStateMachineInstance {
     animationPath: string,
     ...options: [loop?: boolean, speed?: number]
   ): void {
+    const [result] = this.native.AddStateFromPath(stateName, animationPath, ...options)
     checkSdkReturn(
-      this.native.AddStateFromPath(stateName, animationPath, ...options),
+      result,
       'AnimationStateMachine:AddStateFromPath .emmylua/AnimationStateMachine.d.lua:84 #1',
       { kind: 'nil' },
     )
@@ -17020,15 +16379,17 @@ export class AnimationStateMachineInstance {
     condition: string,
     ...options: [priority?: number, blendTime?: number]
   ): void {
+    const [result] = this.native.AddTransition(fromState, toState, condition, ...options)
     checkSdkReturn(
-      this.native.AddTransition(fromState, toState, condition, ...options),
+      result,
       'AnimationStateMachine:AddTransition .emmylua/AnimationStateMachine.d.lua:92 #1',
       { kind: 'nil' },
     )
   }
   public AddTransitionSimple(fromState: string, toState: string, condition: string): void {
+    const [result] = this.native.AddTransitionSimple(fromState, toState, condition)
     checkSdkReturn(
-      this.native.AddTransitionSimple(fromState, toState, condition),
+      result,
       'AnimationStateMachine:AddTransitionSimple .emmylua/AnimationStateMachine.d.lua:98 #1',
       { kind: 'nil' },
     )
@@ -17037,8 +16398,9 @@ export class AnimationStateMachineInstance {
     name: string,
     ...options: [defaultValue?: number, min?: number, max?: number]
   ): void {
+    const [result] = this.native.DefineFloat(name, ...options)
     checkSdkReturn(
-      this.native.DefineFloat(name, ...options),
+      result,
       'AnimationStateMachine:DefineFloat .emmylua/AnimationStateMachine.d.lua:105 #1',
       { kind: 'nil' },
     )
@@ -17047,50 +16409,57 @@ export class AnimationStateMachineInstance {
     name: string,
     ...options: [defaultValue?: number, min?: number, max?: number]
   ): void {
+    const [result] = this.native.DefineInt(name, ...options)
     checkSdkReturn(
-      this.native.DefineInt(name, ...options),
+      result,
       'AnimationStateMachine:DefineInt .emmylua/AnimationStateMachine.d.lua:112 #1',
       { kind: 'nil' },
     )
   }
   public DefineBool(name: string, ...options: [defaultValue?: boolean]): void {
+    const [result] = this.native.DefineBool(name, ...options)
     checkSdkReturn(
-      this.native.DefineBool(name, ...options),
+      result,
       'AnimationStateMachine:DefineBool .emmylua/AnimationStateMachine.d.lua:117 #1',
       { kind: 'nil' },
     )
   }
   public DefineTrigger(name: string): void {
+    const [result] = this.native.DefineTrigger(name)
     checkSdkReturn(
-      this.native.DefineTrigger(name),
+      result,
       'AnimationStateMachine:DefineTrigger .emmylua/AnimationStateMachine.d.lua:121 #1',
       { kind: 'nil' },
     )
   }
   public SetFloat(name: string, value: number): void {
+    const [result] = this.native.SetFloat(name, value)
     checkSdkReturn(
-      this.native.SetFloat(name, value),
+      result,
       'AnimationStateMachine:SetFloat .emmylua/AnimationStateMachine.d.lua:133 #1',
       { kind: 'nil' },
     )
   }
   public SetInt(name: string, value: number): void {
+    const [result] = this.native.SetInt(name, value)
     checkSdkReturn(
-      this.native.SetInt(name, value),
+      result,
       'AnimationStateMachine:SetInt .emmylua/AnimationStateMachine.d.lua:138 #1',
       { kind: 'nil' },
     )
   }
   public SetBool(name: string, value: boolean): void {
+    const [result] = this.native.SetBool(name, value)
     checkSdkReturn(
-      this.native.SetBool(name, value),
+      result,
       'AnimationStateMachine:SetBool .emmylua/AnimationStateMachine.d.lua:143 #1',
       { kind: 'nil' },
     )
   }
   public SetTrigger(name: string): void {
+    const [result] = this.native.SetTrigger(name)
     checkSdkReturn(
-      this.native.SetTrigger(name),
+      result,
       'AnimationStateMachine:SetTrigger .emmylua/AnimationStateMachine.d.lua:147 #1',
       { kind: 'nil' },
     )
@@ -17159,8 +16528,9 @@ export class AnimationStateMachineInstance {
     )
   }
   public ForceState(stateName: string, ...options: [layerIndex?: number]): void {
+    const [result] = this.native.ForceState(stateName, ...options)
     checkSdkReturn(
-      this.native.ForceState(stateName, ...options),
+      result,
       'AnimationStateMachine:ForceState .emmylua/AnimationStateMachine.d.lua:189 #1',
       { kind: 'nil' },
     )
@@ -17173,8 +16543,9 @@ export class AnimationStateMachineInstance {
     )
   }
   public Update(timeStep: number): void {
+    const [result] = this.native.Update(timeStep)
     checkSdkReturn(
-      this.native.Update(timeStep),
+      result,
       'AnimationStateMachine:Update .emmylua/AnimationStateMachine.d.lua:197 #1',
       { kind: 'nil' },
     )
@@ -17205,57 +16576,65 @@ export class AnimationStateMachineInstance {
     )
   }
   public ClearRootMotionDeltas(): void {
+    const [result] = this.native.ClearRootMotionDeltas()
     checkSdkReturn(
-      this.native.ClearRootMotionDeltas(),
+      result,
       'AnimationStateMachine:ClearRootMotionDeltas .emmylua/AnimationStateMachine.d.lua:211 #1',
       { kind: 'nil' },
     )
   }
   public DebugPrintParameters(): void {
+    const [result] = this.native.DebugPrintParameters()
     checkSdkReturn(
-      this.native.DebugPrintParameters(),
+      result,
       'AnimationStateMachine:DebugPrintParameters .emmylua/AnimationStateMachine.d.lua:214 #1',
       { kind: 'nil' },
     )
   }
   public DebugPrintState(): void {
+    const [result] = this.native.DebugPrintState()
     checkSdkReturn(
-      this.native.DebugPrintState(),
+      result,
       'AnimationStateMachine:DebugPrintState .emmylua/AnimationStateMachine.d.lua:217 #1',
       { kind: 'nil' },
     )
   }
   public DebugPrintTransitions(): void {
+    const [result] = this.native.DebugPrintTransitions()
     checkSdkReturn(
-      this.native.DebugPrintTransitions(),
+      result,
       'AnimationStateMachine:DebugPrintTransitions .emmylua/AnimationStateMachine.d.lua:220 #1',
       { kind: 'nil' },
     )
   }
   public DebugPrintLayers(): void {
+    const [result] = this.native.DebugPrintLayers()
     checkSdkReturn(
-      this.native.DebugPrintLayers(),
+      result,
       'AnimationStateMachine:DebugPrintLayers .emmylua/AnimationStateMachine.d.lua:223 #1',
       { kind: 'nil' },
     )
   }
   public DebugEvaluateCondition(condition: string): void {
+    const [result] = this.native.DebugEvaluateCondition(condition)
     checkSdkReturn(
-      this.native.DebugEvaluateCondition(condition),
+      result,
       'AnimationStateMachine:DebugEvaluateCondition .emmylua/AnimationStateMachine.d.lua:227 #1',
       { kind: 'nil' },
     )
   }
   public DebugPrintSkeleton(): void {
+    const [result] = this.native.DebugPrintSkeleton()
     checkSdkReturn(
-      this.native.DebugPrintSkeleton(),
+      result,
       'AnimationStateMachine:DebugPrintSkeleton .emmylua/AnimationStateMachine.d.lua:230 #1',
       { kind: 'nil' },
     )
   }
   public DebugPrintBlendSpaceTracks(): void {
+    const [result] = this.native.DebugPrintBlendSpaceTracks()
     checkSdkReturn(
-      this.native.DebugPrintBlendSpaceTracks(),
+      result,
       'AnimationStateMachine:DebugPrintBlendSpaceTracks .emmylua/AnimationStateMachine.d.lua:233 #1',
       { kind: 'nil' },
     )
@@ -17332,70 +16711,62 @@ export class BillboardSetInstance {
     this.native.animationLodBias = value
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'BillboardSet:SetMaterial .emmylua/BillboardSet.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'BillboardSet:SetMaterial .emmylua/BillboardSet.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public SetNumBillboards(num: number): void {
-    checkSdkReturn(
-      this.native.SetNumBillboards(num),
-      'BillboardSet:SetNumBillboards .emmylua/BillboardSet.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumBillboards(num)
+    checkSdkReturn(result, 'BillboardSet:SetNumBillboards .emmylua/BillboardSet.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public SetRelative(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetRelative(enable),
-      'BillboardSet:SetRelative .emmylua/BillboardSet.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRelative(enable)
+    checkSdkReturn(result, 'BillboardSet:SetRelative .emmylua/BillboardSet.d.lua:37 #1', {
+      kind: 'nil',
+    })
   }
   public SetScaled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetScaled(enable),
-      'BillboardSet:SetScaled .emmylua/BillboardSet.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScaled(enable)
+    checkSdkReturn(result, 'BillboardSet:SetScaled .emmylua/BillboardSet.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public SetSorted(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSorted(enable),
-      'BillboardSet:SetSorted .emmylua/BillboardSet.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSorted(enable)
+    checkSdkReturn(result, 'BillboardSet:SetSorted .emmylua/BillboardSet.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public SetFixedScreenSize(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFixedScreenSize(enable),
-      'BillboardSet:SetFixedScreenSize .emmylua/BillboardSet.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedScreenSize(enable)
+    checkSdkReturn(result, 'BillboardSet:SetFixedScreenSize .emmylua/BillboardSet.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetFaceCameraMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetFaceCameraMode(mode),
-      'BillboardSet:SetFaceCameraMode .emmylua/BillboardSet.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFaceCameraMode(mode)
+    checkSdkReturn(result, 'BillboardSet:SetFaceCameraMode .emmylua/BillboardSet.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   public SetMinAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetMinAngle(angle),
-      'BillboardSet:SetMinAngle .emmylua/BillboardSet.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinAngle(angle)
+    checkSdkReturn(result, 'BillboardSet:SetMinAngle .emmylua/BillboardSet.d.lua:57 #1', {
+      kind: 'nil',
+    })
   }
   public SetAnimationLodBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetAnimationLodBias(bias),
-      'BillboardSet:SetAnimationLodBias .emmylua/BillboardSet.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnimationLodBias(bias)
+    checkSdkReturn(result, 'BillboardSet:SetAnimationLodBias .emmylua/BillboardSet.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
   public Commit(): void {
-    checkSdkReturn(this.native.Commit(), 'BillboardSet:Commit .emmylua/BillboardSet.d.lua:64 #1', {
+    const [result] = this.native.Commit()
+    checkSdkReturn(result, 'BillboardSet:Commit .emmylua/BillboardSet.d.lua:64 #1', {
       kind: 'nil',
     })
   }
@@ -17484,29 +16855,33 @@ export class CascadeParticleSystemInstanceInstance {
     return new CascadeParticleSystemInstanceInstance(value)
   }
   public Activate(...options: [reset?: boolean]): void {
+    const [result] = this.native.Activate(...options)
     checkSdkReturn(
-      this.native.Activate(...options),
+      result,
       'CascadeParticleSystemInstance:Activate .emmylua/CascadeParticleSystemInstance.d.lua:22 #1',
       { kind: 'nil' },
     )
   }
   public Deactivate(): void {
+    const [result] = this.native.Deactivate()
     checkSdkReturn(
-      this.native.Deactivate(),
+      result,
       'CascadeParticleSystemInstance:Deactivate .emmylua/CascadeParticleSystemInstance.d.lua:25 #1',
       { kind: 'nil' },
     )
   }
   public SetActive(active: boolean, ...options: [reset?: boolean]): void {
+    const [result] = this.native.SetActive(active, ...options)
     checkSdkReturn(
-      this.native.SetActive(active, ...options),
+      result,
       'CascadeParticleSystemInstance:SetActive .emmylua/CascadeParticleSystemInstance.d.lua:30 #1',
       { kind: 'nil' },
     )
   }
   public ToggleActive(): void {
+    const [result] = this.native.ToggleActive()
     checkSdkReturn(
-      this.native.ToggleActive(),
+      result,
       'CascadeParticleSystemInstance:ToggleActive .emmylua/CascadeParticleSystemInstance.d.lua:33 #1',
       { kind: 'nil' },
     )
@@ -17519,8 +16894,9 @@ export class CascadeParticleSystemInstanceInstance {
     )
   }
   public SetAutoDestroy(autoDestroy: boolean): void {
+    const [result] = this.native.SetAutoDestroy(autoDestroy)
     checkSdkReturn(
-      this.native.SetAutoDestroy(autoDestroy),
+      result,
       'CascadeParticleSystemInstance:SetAutoDestroy .emmylua/CascadeParticleSystemInstance.d.lua:40 #1',
       { kind: 'nil' },
     )
@@ -17540,8 +16916,9 @@ export class CascadeParticleSystemInstanceInstance {
     )
   }
   public ReleaseToPool(): void {
+    const [result] = this.native.ReleaseToPool()
     checkSdkReturn(
-      this.native.ReleaseToPool(),
+      result,
       'CascadeParticleSystemInstance:ReleaseToPool .emmylua/CascadeParticleSystemInstance.d.lua:49 #1',
       { kind: 'nil' },
     )
@@ -17554,8 +16931,9 @@ export class CascadeParticleSystemInstanceInstance {
     )
   }
   public SetTemplate(system: ApiResources.CascadeParticleSystem): void {
+    const [result] = this.native.SetTemplate(system.native)
     checkSdkReturn(
-      this.native.SetTemplate(system.native),
+      result,
       'CascadeParticleSystemInstance:SetTemplate .emmylua/CascadeParticleSystemInstance.d.lua:56 #1',
       { kind: 'nil' },
     )
@@ -17570,8 +16948,9 @@ export class CascadeParticleSystemInstanceInstance {
     )
   }
   public SetEmitterEnable(emitterName: string, enable: boolean): void {
+    const [result] = this.native.SetEmitterEnable(emitterName, enable)
     checkSdkReturn(
-      this.native.SetEmitterEnable(emitterName, enable),
+      result,
       'CascadeParticleSystemInstance:SetEmitterEnable .emmylua/CascadeParticleSystemInstance.d.lua:64 #1',
       { kind: 'nil' },
     )
@@ -17584,8 +16963,9 @@ export class CascadeParticleSystemInstanceInstance {
     )
   }
   public SetAnimationLodBias(bias: number): void {
+    const [result] = this.native.SetAnimationLodBias(bias)
     checkSdkReturn(
-      this.native.SetAnimationLodBias(bias),
+      result,
       'CascadeParticleSystemInstance:SetAnimationLodBias .emmylua/CascadeParticleSystemInstance.d.lua:71 #1',
       { kind: 'nil' },
     )
@@ -17598,43 +16978,49 @@ export class CascadeParticleSystemInstanceInstance {
     )
   }
   public SetFloatParameter(name: string, value: number): void {
+    const [result] = this.native.SetFloatParameter(name, value)
     checkSdkReturn(
-      this.native.SetFloatParameter(name, value),
+      result,
       'CascadeParticleSystemInstance:SetFloatParameter .emmylua/CascadeParticleSystemInstance.d.lua:79 #1',
       { kind: 'nil' },
     )
   }
   public SetIntParameter(name: string, value: number): void {
+    const [result] = this.native.SetIntParameter(name, value)
     checkSdkReturn(
-      this.native.SetIntParameter(name, value),
+      result,
       'CascadeParticleSystemInstance:SetIntParameter .emmylua/CascadeParticleSystemInstance.d.lua:84 #1',
       { kind: 'nil' },
     )
   }
   public SetBoolParameter(name: string, value: boolean): void {
+    const [result] = this.native.SetBoolParameter(name, value)
     checkSdkReturn(
-      this.native.SetBoolParameter(name, value),
+      result,
       'CascadeParticleSystemInstance:SetBoolParameter .emmylua/CascadeParticleSystemInstance.d.lua:89 #1',
       { kind: 'nil' },
     )
   }
   public SetVectorParameter(name: string, value: ApiMath.Vector3): void {
+    const [result] = this.native.SetVectorParameter(name, value.native)
     checkSdkReturn(
-      this.native.SetVectorParameter(name, value.native),
+      result,
       'CascadeParticleSystemInstance:SetVectorParameter .emmylua/CascadeParticleSystemInstance.d.lua:94 #1',
       { kind: 'nil' },
     )
   }
   public SetColorParameter(name: string, value: ApiMath.Color): void {
+    const [result] = this.native.SetColorParameter(name, value.native)
     checkSdkReturn(
-      this.native.SetColorParameter(name, value.native),
+      result,
       'CascadeParticleSystemInstance:SetColorParameter .emmylua/CascadeParticleSystemInstance.d.lua:99 #1',
       { kind: 'nil' },
     )
   }
   public SetBeamEndPoint(emitterIndex: number, point: ApiMath.Vector3): void {
+    const [result] = this.native.SetBeamEndPoint(emitterIndex, point.native)
     checkSdkReturn(
-      this.native.SetBeamEndPoint(emitterIndex, point.native),
+      result,
       'CascadeParticleSystemInstance:SetBeamEndPoint .emmylua/CascadeParticleSystemInstance.d.lua:104 #1',
       { kind: 'nil' },
     )
@@ -17644,8 +17030,9 @@ export class CascadeParticleSystemInstanceInstance {
     point: ApiMath.Vector3,
     sourceIndex: number,
   ): void {
+    const [result] = this.native.SetBeamSourcePoint(emitterIndex, point.native, sourceIndex)
     checkSdkReturn(
-      this.native.SetBeamSourcePoint(emitterIndex, point.native, sourceIndex),
+      result,
       'CascadeParticleSystemInstance:SetBeamSourcePoint .emmylua/CascadeParticleSystemInstance.d.lua:110 #1',
       { kind: 'nil' },
     )
@@ -17655,15 +17042,17 @@ export class CascadeParticleSystemInstanceInstance {
     tangent: ApiMath.Vector3,
     sourceIndex: number,
   ): void {
+    const [result] = this.native.SetBeamSourceTangent(emitterIndex, tangent.native, sourceIndex)
     checkSdkReturn(
-      this.native.SetBeamSourceTangent(emitterIndex, tangent.native, sourceIndex),
+      result,
       'CascadeParticleSystemInstance:SetBeamSourceTangent .emmylua/CascadeParticleSystemInstance.d.lua:116 #1',
       { kind: 'nil' },
     )
   }
   public SetBeamSourceStrength(emitterIndex: number, strength: number, sourceIndex: number): void {
+    const [result] = this.native.SetBeamSourceStrength(emitterIndex, strength, sourceIndex)
     checkSdkReturn(
-      this.native.SetBeamSourceStrength(emitterIndex, strength, sourceIndex),
+      result,
       'CascadeParticleSystemInstance:SetBeamSourceStrength .emmylua/CascadeParticleSystemInstance.d.lua:122 #1',
       { kind: 'nil' },
     )
@@ -17673,8 +17062,9 @@ export class CascadeParticleSystemInstanceInstance {
     point: ApiMath.Vector3,
     targetIndex: number,
   ): void {
+    const [result] = this.native.SetBeamTargetPoint(emitterIndex, point.native, targetIndex)
     checkSdkReturn(
-      this.native.SetBeamTargetPoint(emitterIndex, point.native, targetIndex),
+      result,
       'CascadeParticleSystemInstance:SetBeamTargetPoint .emmylua/CascadeParticleSystemInstance.d.lua:128 #1',
       { kind: 'nil' },
     )
@@ -17684,15 +17074,17 @@ export class CascadeParticleSystemInstanceInstance {
     tangent: ApiMath.Vector3,
     targetIndex: number,
   ): void {
+    const [result] = this.native.SetBeamTargetTangent(emitterIndex, tangent.native, targetIndex)
     checkSdkReturn(
-      this.native.SetBeamTargetTangent(emitterIndex, tangent.native, targetIndex),
+      result,
       'CascadeParticleSystemInstance:SetBeamTargetTangent .emmylua/CascadeParticleSystemInstance.d.lua:134 #1',
       { kind: 'nil' },
     )
   }
   public SetBeamTargetStrength(emitterIndex: number, strength: number, targetIndex: number): void {
+    const [result] = this.native.SetBeamTargetStrength(emitterIndex, strength, targetIndex)
     checkSdkReturn(
-      this.native.SetBeamTargetStrength(emitterIndex, strength, targetIndex),
+      result,
       'CascadeParticleSystemInstance:SetBeamTargetStrength .emmylua/CascadeParticleSystemInstance.d.lua:140 #1',
       { kind: 'nil' },
     )
@@ -17703,15 +17095,17 @@ export class CascadeParticleSystemInstanceInstance {
     widthMode: number,
     width: number,
   ): void {
+    const [result] = this.native.BeginTrails(firstSocketName, secondSocketName, widthMode, width)
     checkSdkReturn(
-      this.native.BeginTrails(firstSocketName, secondSocketName, widthMode, width),
+      result,
       'CascadeParticleSystemInstance:BeginTrails .emmylua/CascadeParticleSystemInstance.d.lua:147 #1',
       { kind: 'nil' },
     )
   }
   public EndTrails(): void {
+    const [result] = this.native.EndTrails()
     checkSdkReturn(
-      this.native.EndTrails(),
+      result,
       'CascadeParticleSystemInstance:EndTrails .emmylua/CascadeParticleSystemInstance.d.lua:150 #1',
       { kind: 'nil' },
     )
@@ -17722,8 +17116,14 @@ export class CascadeParticleSystemInstanceInstance {
     widthMode: number,
     width: number,
   ): void {
+    const [result] = this.native.SetTrailSourceData(
+      firstSocketName,
+      secondSocketName,
+      widthMode,
+      width,
+    )
     checkSdkReturn(
-      this.native.SetTrailSourceData(firstSocketName, secondSocketName, widthMode, width),
+      result,
       'CascadeParticleSystemInstance:SetTrailSourceData .emmylua/CascadeParticleSystemInstance.d.lua:157 #1',
       { kind: 'nil' },
     )
@@ -17991,8 +17391,9 @@ export class CharacterComponentInstance {
     return this.native.moveDirection
   }
   public SetRotationSpeed(speed: number): void {
+    const [result] = this.native.SetRotationSpeed(speed)
     checkSdkReturn(
-      this.native.SetRotationSpeed(speed),
+      result,
       'CharacterComponent:SetRotationSpeed .emmylua/CharacterComponent.d.lua:33 #1',
       { kind: 'nil' },
     )
@@ -18005,8 +17406,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetAutoRotateToMoveDir(enable: boolean): void {
+    const [result] = this.native.SetAutoRotateToMoveDir(enable)
     checkSdkReturn(
-      this.native.SetAutoRotateToMoveDir(enable),
+      result,
       'CharacterComponent:SetAutoRotateToMoveDir .emmylua/CharacterComponent.d.lua:40 #1',
       { kind: 'nil' },
     )
@@ -18019,8 +17421,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetAirControlFactor(factor: number): void {
+    const [result] = this.native.SetAirControlFactor(factor)
     checkSdkReturn(
-      this.native.SetAirControlFactor(factor),
+      result,
       'CharacterComponent:SetAirControlFactor .emmylua/CharacterComponent.d.lua:47 #1',
       { kind: 'nil' },
     )
@@ -18033,8 +17436,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetAirFriction(friction: number): void {
+    const [result] = this.native.SetAirFriction(friction)
     checkSdkReturn(
-      this.native.SetAirFriction(friction),
+      result,
       'CharacterComponent:SetAirFriction .emmylua/CharacterComponent.d.lua:54 #1',
       { kind: 'nil' },
     )
@@ -18047,8 +17451,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetAirSpeedRatio(ratio: number): void {
+    const [result] = this.native.SetAirSpeedRatio(ratio)
     checkSdkReturn(
-      this.native.SetAirSpeedRatio(ratio),
+      result,
       'CharacterComponent:SetAirSpeedRatio .emmylua/CharacterComponent.d.lua:61 #1',
       { kind: 'nil' },
     )
@@ -18061,8 +17466,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetWalkSpeed(speed: number): void {
+    const [result] = this.native.SetWalkSpeed(speed)
     checkSdkReturn(
-      this.native.SetWalkSpeed(speed),
+      result,
       'CharacterComponent:SetWalkSpeed .emmylua/CharacterComponent.d.lua:68 #1',
       { kind: 'nil' },
     )
@@ -18075,8 +17481,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetRunSpeed(speed: number): void {
+    const [result] = this.native.SetRunSpeed(speed)
     checkSdkReturn(
-      this.native.SetRunSpeed(speed),
+      result,
       'CharacterComponent:SetRunSpeed .emmylua/CharacterComponent.d.lua:75 #1',
       { kind: 'nil' },
     )
@@ -18089,8 +17496,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetEnableWalkMode(enable: boolean): void {
+    const [result] = this.native.SetEnableWalkMode(enable)
     checkSdkReturn(
-      this.native.SetEnableWalkMode(enable),
+      result,
       'CharacterComponent:SetEnableWalkMode .emmylua/CharacterComponent.d.lua:82 #1',
       { kind: 'nil' },
     )
@@ -18103,8 +17511,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetApplyRootMotion(enable: boolean): void {
+    const [result] = this.native.SetApplyRootMotion(enable)
     checkSdkReturn(
-      this.native.SetApplyRootMotion(enable),
+      result,
       'CharacterComponent:SetApplyRootMotion .emmylua/CharacterComponent.d.lua:89 #1',
       { kind: 'nil' },
     )
@@ -18117,8 +17526,9 @@ export class CharacterComponentInstance {
     )
   }
   public SetApplyRootMotionChannels(channels: number): void {
+    const [result] = this.native.SetApplyRootMotionChannels(channels)
     checkSdkReturn(
-      this.native.SetApplyRootMotionChannels(channels),
+      result,
       'CharacterComponent:SetApplyRootMotionChannels .emmylua/CharacterComponent.d.lua:96 #1',
       { kind: 'nil' },
     )
@@ -18247,25 +17657,22 @@ export class CollisionBox2DInstance {
     this.native.angle = value
   }
   public SetSize(size: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetSize(size.native),
-      'CollisionBox2D:SetSize .emmylua/CollisionBox2D.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSize(size.native)
+    checkSdkReturn(result, 'CollisionBox2D:SetSize .emmylua/CollisionBox2D.d.lua:12 #1', {
+      kind: 'nil',
+    })
   }
   public SetCenter(center: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetCenter(center.native),
-      'CollisionBox2D:SetCenter .emmylua/CollisionBox2D.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCenter(center.native)
+    checkSdkReturn(result, 'CollisionBox2D:SetCenter .emmylua/CollisionBox2D.d.lua:21 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetAngle(angle),
-      'CollisionBox2D:SetAngle .emmylua/CollisionBox2D.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngle(angle)
+    checkSdkReturn(result, 'CollisionBox2D:SetAngle .emmylua/CollisionBox2D.d.lua:30 #1', {
+      kind: 'nil',
+    })
   }
   public GetSize(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -18293,18 +17700,16 @@ export class CollisionBox2DInstance {
     )
   }
   public SetSizeByWidthAndHeight(width: number, height: number): void {
-    checkSdkReturn(
-      this.native.SetSize(width, height),
-      'CollisionBox2D:SetSize .emmylua/CollisionBox2D.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSize(width, height)
+    checkSdkReturn(result, 'CollisionBox2D:SetSize .emmylua/CollisionBox2D.d.lua:17 #1', {
+      kind: 'nil',
+    })
   }
   public SetCenterXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetCenter(x, y),
-      'CollisionBox2D:SetCenter .emmylua/CollisionBox2D.d.lua:26 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCenter(x, y)
+    checkSdkReturn(result, 'CollisionBox2D:SetCenter .emmylua/CollisionBox2D.d.lua:26 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type CollisionBox2D = CollisionBox2DInstance
@@ -18336,32 +17741,30 @@ export class CollisionChain2DInstance {
     this.native.vertexCount = value
   }
   public SetLoop(loop: boolean): void {
-    checkSdkReturn(
-      this.native.SetLoop(loop),
-      'CollisionChain2D:SetLoop .emmylua/CollisionChain2D.d.lua:11 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLoop(loop)
+    checkSdkReturn(result, 'CollisionChain2D:SetLoop .emmylua/CollisionChain2D.d.lua:11 #1', {
+      kind: 'nil',
+    })
   }
   public SetVertexCount(count: number): void {
+    const [result] = this.native.SetVertexCount(count)
     checkSdkReturn(
-      this.native.SetVertexCount(count),
+      result,
       'CollisionChain2D:SetVertexCount .emmylua/CollisionChain2D.d.lua:15 #1',
       { kind: 'nil' },
     )
   }
   public SetVertex(index: number, vertex: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetVertex(index, vertex.native),
-      'CollisionChain2D:SetVertex .emmylua/CollisionChain2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertex(index, vertex.native)
+    checkSdkReturn(result, 'CollisionChain2D:SetVertex .emmylua/CollisionChain2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public SetVertices(vertices: ReadonlyArray<ApiMath.Vector2>): void {
-    checkSdkReturn(
-      this.native.SetVertices(vertices.map((v) => v.native)),
-      'CollisionChain2D:SetVertices .emmylua/CollisionChain2D.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertices(vertices.map((v) => v.native))
+    checkSdkReturn(result, 'CollisionChain2D:SetVertices .emmylua/CollisionChain2D.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
   public GetLoop(): boolean {
     return checkSdkReturn(
@@ -18416,18 +17819,16 @@ export class CollisionCircle2DInstance {
     this.native.center = value.native
   }
   public SetRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetRadius(radius),
-      'CollisionCircle2D:SetRadius .emmylua/CollisionCircle2D.d.lua:11 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRadius(radius)
+    checkSdkReturn(result, 'CollisionCircle2D:SetRadius .emmylua/CollisionCircle2D.d.lua:11 #1', {
+      kind: 'nil',
+    })
   }
   public SetCenter(center: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetCenter(center.native),
-      'CollisionCircle2D:SetCenter .emmylua/CollisionCircle2D.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCenter(center.native)
+    checkSdkReturn(result, 'CollisionCircle2D:SetCenter .emmylua/CollisionCircle2D.d.lua:15 #1', {
+      kind: 'nil',
+    })
   }
   public GetRadius(): number {
     return checkSdkReturn(
@@ -18446,11 +17847,10 @@ export class CollisionCircle2DInstance {
     )
   }
   public SetCenterXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetCenter(x, y),
-      'CollisionCircle2D:SetCenter .emmylua/CollisionCircle2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCenter(x, y)
+    checkSdkReturn(result, 'CollisionCircle2D:SetCenter .emmylua/CollisionCircle2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type CollisionCircle2D = CollisionCircle2DInstance
@@ -18482,25 +17882,22 @@ export class CollisionEdge2DInstance {
     this.native.vertex2 = value.native
   }
   public SetVertex1(vertex: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetVertex1(vertex.native),
-      'CollisionEdge2D:SetVertex1 .emmylua/CollisionEdge2D.d.lua:11 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertex1(vertex.native)
+    checkSdkReturn(result, 'CollisionEdge2D:SetVertex1 .emmylua/CollisionEdge2D.d.lua:11 #1', {
+      kind: 'nil',
+    })
   }
   public SetVertex2(vertex: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetVertex2(vertex.native),
-      'CollisionEdge2D:SetVertex2 .emmylua/CollisionEdge2D.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertex2(vertex.native)
+    checkSdkReturn(result, 'CollisionEdge2D:SetVertex2 .emmylua/CollisionEdge2D.d.lua:15 #1', {
+      kind: 'nil',
+    })
   }
   public SetVertices(vertex1: ApiMath.Vector2, vertex2: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetVertices(vertex1.native, vertex2.native),
-      'CollisionEdge2D:SetVertices .emmylua/CollisionEdge2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertices(vertex1.native, vertex2.native)
+    checkSdkReturn(result, 'CollisionEdge2D:SetVertices .emmylua/CollisionEdge2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public GetVertex1(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -18544,22 +17941,23 @@ export class CollisionPolygon2DInstance {
     this.native.vertexCount = value
   }
   public SetVertexCount(count: number): void {
+    const [result] = this.native.SetVertexCount(count)
     checkSdkReturn(
-      this.native.SetVertexCount(count),
+      result,
       'CollisionPolygon2D:SetVertexCount .emmylua/CollisionPolygon2D.d.lua:10 #1',
       { kind: 'nil' },
     )
   }
   public SetVertex(index: number, vertex: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetVertex(index, vertex.native),
-      'CollisionPolygon2D:SetVertex .emmylua/CollisionPolygon2D.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertex(index, vertex.native)
+    checkSdkReturn(result, 'CollisionPolygon2D:SetVertex .emmylua/CollisionPolygon2D.d.lua:15 #1', {
+      kind: 'nil',
+    })
   }
   public SetVertices(vertices: ReadonlyArray<ApiMath.Vector2>): void {
+    const [result] = this.native.SetVertices(vertices.map((v) => v.native))
     checkSdkReturn(
-      this.native.SetVertices(vertices.map((v) => v.native)),
+      result,
       'CollisionPolygon2D:SetVertices .emmylua/CollisionPolygon2D.d.lua:19 #1',
       { kind: 'nil' },
     )
@@ -18649,50 +18047,47 @@ export class CollisionShape2DInstance {
     return ApiMath.Vector2Instance.wrap(this.native.massCenter)
   }
   public SetTrigger(trigger: boolean): void {
-    checkSdkReturn(
-      this.native.SetTrigger(trigger),
-      'CollisionShape2D:SetTrigger .emmylua/CollisionShape2D.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTrigger(trigger)
+    checkSdkReturn(result, 'CollisionShape2D:SetTrigger .emmylua/CollisionShape2D.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public SetCategoryBits(categoryBits: number): void {
+    const [result] = this.native.SetCategoryBits(categoryBits)
     checkSdkReturn(
-      this.native.SetCategoryBits(categoryBits),
+      result,
       'CollisionShape2D:SetCategoryBits .emmylua/CollisionShape2D.d.lua:23 #1',
       { kind: 'nil' },
     )
   }
   public SetMaskBits(maskBits: number): void {
-    checkSdkReturn(
-      this.native.SetMaskBits(maskBits),
-      'CollisionShape2D:SetMaskBits .emmylua/CollisionShape2D.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaskBits(maskBits)
+    checkSdkReturn(result, 'CollisionShape2D:SetMaskBits .emmylua/CollisionShape2D.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public SetGroupIndex(groupIndex: number): void {
-    checkSdkReturn(
-      this.native.SetGroupIndex(groupIndex),
-      'CollisionShape2D:SetGroupIndex .emmylua/CollisionShape2D.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroupIndex(groupIndex)
+    checkSdkReturn(result, 'CollisionShape2D:SetGroupIndex .emmylua/CollisionShape2D.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public SetDensity(density: number): void {
-    checkSdkReturn(
-      this.native.SetDensity(density),
-      'CollisionShape2D:SetDensity .emmylua/CollisionShape2D.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensity(density)
+    checkSdkReturn(result, 'CollisionShape2D:SetDensity .emmylua/CollisionShape2D.d.lua:35 #1', {
+      kind: 'nil',
+    })
   }
   public SetFriction(friction: number): void {
-    checkSdkReturn(
-      this.native.SetFriction(friction),
-      'CollisionShape2D:SetFriction .emmylua/CollisionShape2D.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFriction(friction)
+    checkSdkReturn(result, 'CollisionShape2D:SetFriction .emmylua/CollisionShape2D.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public SetRestitution(restitution: number): void {
+    const [result] = this.native.SetRestitution(restitution)
     checkSdkReturn(
-      this.native.SetRestitution(restitution),
+      result,
       'CollisionShape2D:SetRestitution .emmylua/CollisionShape2D.d.lua:43 #1',
       { kind: 'nil' },
     )
@@ -18877,98 +18272,86 @@ export class ConstraintInstance {
     this.native.disableCollision = value
   }
   public SetConstraintType(typeValue: number): void {
-    checkSdkReturn(
-      this.native.SetConstraintType(typeValue),
-      'Constraint:SetConstraintType .emmylua/Constraint.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetConstraintType(typeValue)
+    checkSdkReturn(result, 'Constraint:SetConstraintType .emmylua/Constraint.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public SetOtherBody(body: RigidBody): void {
-    checkSdkReturn(
-      this.native.SetOtherBody(body.native),
-      'Constraint:SetOtherBody .emmylua/Constraint.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOtherBody(body.native)
+    checkSdkReturn(result, 'Constraint:SetOtherBody .emmylua/Constraint.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public SetPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'Constraint:SetPosition .emmylua/Constraint.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'Constraint:SetPosition .emmylua/Constraint.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetRotation(rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'Constraint:SetRotation .emmylua/Constraint.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'Constraint:SetRotation .emmylua/Constraint.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   public SetAxis(axis: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetAxis(axis.native),
-      'Constraint:SetAxis .emmylua/Constraint.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAxis(axis.native)
+    checkSdkReturn(result, 'Constraint:SetAxis .emmylua/Constraint.d.lua:57 #1', { kind: 'nil' })
   }
   public SetOtherPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetOtherPosition(position.native),
-      'Constraint:SetOtherPosition .emmylua/Constraint.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOtherPosition(position.native)
+    checkSdkReturn(result, 'Constraint:SetOtherPosition .emmylua/Constraint.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
   public SetOtherRotation(rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetOtherRotation(rotation.native),
-      'Constraint:SetOtherRotation .emmylua/Constraint.d.lua:65 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOtherRotation(rotation.native)
+    checkSdkReturn(result, 'Constraint:SetOtherRotation .emmylua/Constraint.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
   public SetOtherAxis(axis: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetOtherAxis(axis.native),
-      'Constraint:SetOtherAxis .emmylua/Constraint.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOtherAxis(axis.native)
+    checkSdkReturn(result, 'Constraint:SetOtherAxis .emmylua/Constraint.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public SetWorldPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetWorldPosition(position.native),
-      'Constraint:SetWorldPosition .emmylua/Constraint.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWorldPosition(position.native)
+    checkSdkReturn(result, 'Constraint:SetWorldPosition .emmylua/Constraint.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public SetHighLimit(limit: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetHighLimit(limit.native),
-      'Constraint:SetHighLimit .emmylua/Constraint.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHighLimit(limit.native)
+    checkSdkReturn(result, 'Constraint:SetHighLimit .emmylua/Constraint.d.lua:77 #1', {
+      kind: 'nil',
+    })
   }
   public SetLowLimit(limit: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetLowLimit(limit.native),
-      'Constraint:SetLowLimit .emmylua/Constraint.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLowLimit(limit.native)
+    checkSdkReturn(result, 'Constraint:SetLowLimit .emmylua/Constraint.d.lua:81 #1', {
+      kind: 'nil',
+    })
   }
   public SetERP(erp: number): void {
-    checkSdkReturn(this.native.SetERP(erp), 'Constraint:SetERP .emmylua/Constraint.d.lua:85 #1', {
+    const [result] = this.native.SetERP(erp)
+    checkSdkReturn(result, 'Constraint:SetERP .emmylua/Constraint.d.lua:85 #1', {
       kind: 'nil',
     })
   }
   public SetCFM(cfm: number): void {
-    checkSdkReturn(this.native.SetCFM(cfm), 'Constraint:SetCFM .emmylua/Constraint.d.lua:89 #1', {
+    const [result] = this.native.SetCFM(cfm)
+    checkSdkReturn(result, 'Constraint:SetCFM .emmylua/Constraint.d.lua:89 #1', {
       kind: 'nil',
     })
   }
   public SetDisableCollision(disable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDisableCollision(disable),
-      'Constraint:SetDisableCollision .emmylua/Constraint.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDisableCollision(disable)
+    checkSdkReturn(result, 'Constraint:SetDisableCollision .emmylua/Constraint.d.lua:93 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhysicsWorld(): PhysicsWorld {
     return PhysicsWorldInstance.wrap(
@@ -19137,18 +18520,16 @@ export class Constraint2DInstance {
     this.native.collideConnected = value
   }
   public SetOtherBody(body: RigidBody2D): void {
-    checkSdkReturn(
-      this.native.SetOtherBody(body.native),
-      'Constraint2D:SetOtherBody .emmylua/Constraint2D.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOtherBody(body.native)
+    checkSdkReturn(result, 'Constraint2D:SetOtherBody .emmylua/Constraint2D.d.lua:12 #1', {
+      kind: 'nil',
+    })
   }
   public SetCollideConnected(collideConnected: boolean): void {
-    checkSdkReturn(
-      this.native.SetCollideConnected(collideConnected),
-      'Constraint2D:SetCollideConnected .emmylua/Constraint2D.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollideConnected(collideConnected)
+    checkSdkReturn(result, 'Constraint2D:SetCollideConnected .emmylua/Constraint2D.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public GetOwnerBody(): RigidBody2D {
     return RigidBody2DInstance.wrap(
@@ -19223,36 +18604,41 @@ export class ConstraintDistance2DInstance {
     this.native.length = value
   }
   public SetOwnerBodyAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOwnerBodyAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetOwnerBodyAnchor(anchor.native),
+      result,
       'ConstraintDistance2D:SetOwnerBodyAnchor .emmylua/ConstraintDistance2D.d.lua:14 #1',
       { kind: 'nil' },
     )
   }
   public SetOtherBodyAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOtherBodyAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetOtherBodyAnchor(anchor.native),
+      result,
       'ConstraintDistance2D:SetOtherBodyAnchor .emmylua/ConstraintDistance2D.d.lua:18 #1',
       { kind: 'nil' },
     )
   }
   public SetFrequencyHz(frequencyHz: number): void {
+    const [result] = this.native.SetFrequencyHz(frequencyHz)
     checkSdkReturn(
-      this.native.SetFrequencyHz(frequencyHz),
+      result,
       'ConstraintDistance2D:SetFrequencyHz .emmylua/ConstraintDistance2D.d.lua:22 #1',
       { kind: 'nil' },
     )
   }
   public SetDampingRatio(dampingRatio: number): void {
+    const [result] = this.native.SetDampingRatio(dampingRatio)
     checkSdkReturn(
-      this.native.SetDampingRatio(dampingRatio),
+      result,
       'ConstraintDistance2D:SetDampingRatio .emmylua/ConstraintDistance2D.d.lua:26 #1',
       { kind: 'nil' },
     )
   }
   public SetLength(length: number): void {
+    const [result] = this.native.SetLength(length)
     checkSdkReturn(
-      this.native.SetLength(length),
+      result,
       'ConstraintDistance2D:SetLength .emmylua/ConstraintDistance2D.d.lua:30 #1',
       { kind: 'nil' },
     )
@@ -19332,22 +18718,25 @@ export class ConstraintFriction2DInstance {
     this.native.maxTorque = value
   }
   public SetAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetAnchor(anchor.native),
+      result,
       'ConstraintFriction2D:SetAnchor .emmylua/ConstraintFriction2D.d.lua:12 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxForce(maxForce: number): void {
+    const [result] = this.native.SetMaxForce(maxForce)
     checkSdkReturn(
-      this.native.SetMaxForce(maxForce),
+      result,
       'ConstraintFriction2D:SetMaxForce .emmylua/ConstraintFriction2D.d.lua:16 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxTorque(maxTorque: number): void {
+    const [result] = this.native.SetMaxTorque(maxTorque)
     checkSdkReturn(
-      this.native.SetMaxTorque(maxTorque),
+      result,
       'ConstraintFriction2D:SetMaxTorque .emmylua/ConstraintFriction2D.d.lua:20 #1',
       { kind: 'nil' },
     )
@@ -19411,25 +18800,26 @@ export class ConstraintGear2DInstance {
     this.native.ratio = value
   }
   public SetOwnerConstraint(constraint: Constraint2D): void {
+    const [result] = this.native.SetOwnerConstraint(constraint.native)
     checkSdkReturn(
-      this.native.SetOwnerConstraint(constraint.native),
+      result,
       'ConstraintGear2D:SetOwnerConstraint .emmylua/ConstraintGear2D.d.lua:12 #1',
       { kind: 'nil' },
     )
   }
   public SetOtherConstraint(constraint: Constraint2D): void {
+    const [result] = this.native.SetOtherConstraint(constraint.native)
     checkSdkReturn(
-      this.native.SetOtherConstraint(constraint.native),
+      result,
       'ConstraintGear2D:SetOtherConstraint .emmylua/ConstraintGear2D.d.lua:16 #1',
       { kind: 'nil' },
     )
   }
   public SetRatio(ratio: number): void {
-    checkSdkReturn(
-      this.native.SetRatio(ratio),
-      'ConstraintGear2D:SetRatio .emmylua/ConstraintGear2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRatio(ratio)
+    checkSdkReturn(result, 'ConstraintGear2D:SetRatio .emmylua/ConstraintGear2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public GetOwnerConstraint(): Constraint2D {
     return Constraint2DInstance.wrap(
@@ -19536,36 +18926,39 @@ export class ConstraintMotor2DInstance {
     this.native.correctionFactor = value
   }
   public SetLinearOffset(linearOffset: ApiMath.Vector2): void {
+    const [result] = this.native.SetLinearOffset(linearOffset.native)
     checkSdkReturn(
-      this.native.SetLinearOffset(linearOffset.native),
+      result,
       'ConstraintMotor2D:SetLinearOffset .emmylua/ConstraintMotor2D.d.lua:14 #1',
       { kind: 'nil' },
     )
   }
   public SetAngularOffset(angularOffset: number): void {
+    const [result] = this.native.SetAngularOffset(angularOffset)
     checkSdkReturn(
-      this.native.SetAngularOffset(angularOffset),
+      result,
       'ConstraintMotor2D:SetAngularOffset .emmylua/ConstraintMotor2D.d.lua:18 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxForce(maxForce: number): void {
-    checkSdkReturn(
-      this.native.SetMaxForce(maxForce),
-      'ConstraintMotor2D:SetMaxForce .emmylua/ConstraintMotor2D.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxForce(maxForce)
+    checkSdkReturn(result, 'ConstraintMotor2D:SetMaxForce .emmylua/ConstraintMotor2D.d.lua:22 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxTorque(maxTorque: number): void {
+    const [result] = this.native.SetMaxTorque(maxTorque)
     checkSdkReturn(
-      this.native.SetMaxTorque(maxTorque),
+      result,
       'ConstraintMotor2D:SetMaxTorque .emmylua/ConstraintMotor2D.d.lua:26 #1',
       { kind: 'nil' },
     )
   }
   public SetCorrectionFactor(correctionFactor: number): void {
+    const [result] = this.native.SetCorrectionFactor(correctionFactor)
     checkSdkReturn(
-      this.native.SetCorrectionFactor(correctionFactor),
+      result,
       'ConstraintMotor2D:SetCorrectionFactor .emmylua/ConstraintMotor2D.d.lua:30 #1',
       { kind: 'nil' },
     )
@@ -19649,29 +19042,29 @@ export class ConstraintMouse2DInstance {
     this.native.dampingRatio = value
   }
   public SetTarget(target: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetTarget(target.native),
-      'ConstraintMouse2D:SetTarget .emmylua/ConstraintMouse2D.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTarget(target.native)
+    checkSdkReturn(result, 'ConstraintMouse2D:SetTarget .emmylua/ConstraintMouse2D.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxForce(maxForce: number): void {
-    checkSdkReturn(
-      this.native.SetMaxForce(maxForce),
-      'ConstraintMouse2D:SetMaxForce .emmylua/ConstraintMouse2D.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxForce(maxForce)
+    checkSdkReturn(result, 'ConstraintMouse2D:SetMaxForce .emmylua/ConstraintMouse2D.d.lua:17 #1', {
+      kind: 'nil',
+    })
   }
   public SetFrequencyHz(frequencyHz: number): void {
+    const [result] = this.native.SetFrequencyHz(frequencyHz)
     checkSdkReturn(
-      this.native.SetFrequencyHz(frequencyHz),
+      result,
       'ConstraintMouse2D:SetFrequencyHz .emmylua/ConstraintMouse2D.d.lua:21 #1',
       { kind: 'nil' },
     )
   }
   public SetDampingRatio(dampingRatio: number): void {
+    const [result] = this.native.SetDampingRatio(dampingRatio)
     checkSdkReturn(
-      this.native.SetDampingRatio(dampingRatio),
+      result,
       'ConstraintMouse2D:SetDampingRatio .emmylua/ConstraintMouse2D.d.lua:25 #1',
       { kind: 'nil' },
     )
@@ -19772,57 +19165,65 @@ export class ConstraintPrismatic2DInstance {
     this.native.motorSpeed = value
   }
   public SetAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetAnchor(anchor.native),
+      result,
       'ConstraintPrismatic2D:SetAnchor .emmylua/ConstraintPrismatic2D.d.lua:17 #1',
       { kind: 'nil' },
     )
   }
   public SetAxis(axis: ApiMath.Vector2): void {
+    const [result] = this.native.SetAxis(axis.native)
     checkSdkReturn(
-      this.native.SetAxis(axis.native),
+      result,
       'ConstraintPrismatic2D:SetAxis .emmylua/ConstraintPrismatic2D.d.lua:21 #1',
       { kind: 'nil' },
     )
   }
   public SetEnableLimit(enableLimit: boolean): void {
+    const [result] = this.native.SetEnableLimit(enableLimit)
     checkSdkReturn(
-      this.native.SetEnableLimit(enableLimit),
+      result,
       'ConstraintPrismatic2D:SetEnableLimit .emmylua/ConstraintPrismatic2D.d.lua:25 #1',
       { kind: 'nil' },
     )
   }
   public SetLowerTranslation(lowerTranslation: number): void {
+    const [result] = this.native.SetLowerTranslation(lowerTranslation)
     checkSdkReturn(
-      this.native.SetLowerTranslation(lowerTranslation),
+      result,
       'ConstraintPrismatic2D:SetLowerTranslation .emmylua/ConstraintPrismatic2D.d.lua:29 #1',
       { kind: 'nil' },
     )
   }
   public SetUpperTranslation(upperTranslation: number): void {
+    const [result] = this.native.SetUpperTranslation(upperTranslation)
     checkSdkReturn(
-      this.native.SetUpperTranslation(upperTranslation),
+      result,
       'ConstraintPrismatic2D:SetUpperTranslation .emmylua/ConstraintPrismatic2D.d.lua:33 #1',
       { kind: 'nil' },
     )
   }
   public SetEnableMotor(enableMotor: boolean): void {
+    const [result] = this.native.SetEnableMotor(enableMotor)
     checkSdkReturn(
-      this.native.SetEnableMotor(enableMotor),
+      result,
       'ConstraintPrismatic2D:SetEnableMotor .emmylua/ConstraintPrismatic2D.d.lua:37 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxMotorForce(maxMotorForce: number): void {
+    const [result] = this.native.SetMaxMotorForce(maxMotorForce)
     checkSdkReturn(
-      this.native.SetMaxMotorForce(maxMotorForce),
+      result,
       'ConstraintPrismatic2D:SetMaxMotorForce .emmylua/ConstraintPrismatic2D.d.lua:41 #1',
       { kind: 'nil' },
     )
   }
   public SetMotorSpeed(motorSpeed: number): void {
+    const [result] = this.native.SetMotorSpeed(motorSpeed)
     checkSdkReturn(
-      this.native.SetMotorSpeed(motorSpeed),
+      result,
       'ConstraintPrismatic2D:SetMotorSpeed .emmylua/ConstraintPrismatic2D.d.lua:45 #1',
       { kind: 'nil' },
     )
@@ -19935,39 +19336,42 @@ export class ConstraintPulley2DInstance {
     this.native.ratio = value
   }
   public SetOwnerBodyGroundAnchor(groundAnchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOwnerBodyGroundAnchor(groundAnchor.native)
     checkSdkReturn(
-      this.native.SetOwnerBodyGroundAnchor(groundAnchor.native),
+      result,
       'ConstraintPulley2D:SetOwnerBodyGroundAnchor .emmylua/ConstraintPulley2D.d.lua:14 #1',
       { kind: 'nil' },
     )
   }
   public SetOtherBodyGroundAnchor(groundAnchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOtherBodyGroundAnchor(groundAnchor.native)
     checkSdkReturn(
-      this.native.SetOtherBodyGroundAnchor(groundAnchor.native),
+      result,
       'ConstraintPulley2D:SetOtherBodyGroundAnchor .emmylua/ConstraintPulley2D.d.lua:18 #1',
       { kind: 'nil' },
     )
   }
   public SetOwnerBodyAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOwnerBodyAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetOwnerBodyAnchor(anchor.native),
+      result,
       'ConstraintPulley2D:SetOwnerBodyAnchor .emmylua/ConstraintPulley2D.d.lua:22 #1',
       { kind: 'nil' },
     )
   }
   public SetOtherBodyAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOtherBodyAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetOtherBodyAnchor(anchor.native),
+      result,
       'ConstraintPulley2D:SetOtherBodyAnchor .emmylua/ConstraintPulley2D.d.lua:26 #1',
       { kind: 'nil' },
     )
   }
   public SetRatio(ratio: number): void {
-    checkSdkReturn(
-      this.native.SetRatio(ratio),
-      'ConstraintPulley2D:SetRatio .emmylua/ConstraintPulley2D.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRatio(ratio)
+    checkSdkReturn(result, 'ConstraintPulley2D:SetRatio .emmylua/ConstraintPulley2D.d.lua:30 #1', {
+      kind: 'nil',
+    })
   }
   public GetOwnerBodyGroundAnchor(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -20072,50 +19476,57 @@ export class ConstraintRevolute2DInstance {
     this.native.maxMotorTorque = value
   }
   public SetAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetAnchor(anchor.native),
+      result,
       'ConstraintRevolute2D:SetAnchor .emmylua/ConstraintRevolute2D.d.lua:16 #1',
       { kind: 'nil' },
     )
   }
   public SetEnableLimit(enableLimit: boolean): void {
+    const [result] = this.native.SetEnableLimit(enableLimit)
     checkSdkReturn(
-      this.native.SetEnableLimit(enableLimit),
+      result,
       'ConstraintRevolute2D:SetEnableLimit .emmylua/ConstraintRevolute2D.d.lua:20 #1',
       { kind: 'nil' },
     )
   }
   public SetLowerAngle(lowerAngle: number): void {
+    const [result] = this.native.SetLowerAngle(lowerAngle)
     checkSdkReturn(
-      this.native.SetLowerAngle(lowerAngle),
+      result,
       'ConstraintRevolute2D:SetLowerAngle .emmylua/ConstraintRevolute2D.d.lua:24 #1',
       { kind: 'nil' },
     )
   }
   public SetUpperAngle(upperAngle: number): void {
+    const [result] = this.native.SetUpperAngle(upperAngle)
     checkSdkReturn(
-      this.native.SetUpperAngle(upperAngle),
+      result,
       'ConstraintRevolute2D:SetUpperAngle .emmylua/ConstraintRevolute2D.d.lua:28 #1',
       { kind: 'nil' },
     )
   }
   public SetEnableMotor(enableMotor: boolean): void {
+    const [result] = this.native.SetEnableMotor(enableMotor)
     checkSdkReturn(
-      this.native.SetEnableMotor(enableMotor),
+      result,
       'ConstraintRevolute2D:SetEnableMotor .emmylua/ConstraintRevolute2D.d.lua:32 #1',
       { kind: 'nil' },
     )
   }
   public SetMotorSpeed(motorSpeed: number): void {
+    const [result] = this.native.SetMotorSpeed(motorSpeed)
     checkSdkReturn(
-      this.native.SetMotorSpeed(motorSpeed),
+      result,
       'ConstraintRevolute2D:SetMotorSpeed .emmylua/ConstraintRevolute2D.d.lua:36 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxMotorTorque(maxMotorTorque: number): void {
+    const [result] = this.native.SetMaxMotorTorque(maxMotorTorque)
     checkSdkReturn(
-      this.native.SetMaxMotorTorque(maxMotorTorque),
+      result,
       'ConstraintRevolute2D:SetMaxMotorTorque .emmylua/ConstraintRevolute2D.d.lua:40 #1',
       { kind: 'nil' },
     )
@@ -20207,25 +19618,26 @@ export class ConstraintRope2DInstance {
     this.native.maxLength = value
   }
   public SetOwnerBodyAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOwnerBodyAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetOwnerBodyAnchor(anchor.native),
+      result,
       'ConstraintRope2D:SetOwnerBodyAnchor .emmylua/ConstraintRope2D.d.lua:12 #1',
       { kind: 'nil' },
     )
   }
   public SetOtherBodyAnchor(anchor: ApiMath.Vector2): void {
+    const [result] = this.native.SetOtherBodyAnchor(anchor.native)
     checkSdkReturn(
-      this.native.SetOtherBodyAnchor(anchor.native),
+      result,
       'ConstraintRope2D:SetOtherBodyAnchor .emmylua/ConstraintRope2D.d.lua:16 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxLength(maxLength: number): void {
-    checkSdkReturn(
-      this.native.SetMaxLength(maxLength),
-      'ConstraintRope2D:SetMaxLength .emmylua/ConstraintRope2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxLength(maxLength)
+    checkSdkReturn(result, 'ConstraintRope2D:SetMaxLength .emmylua/ConstraintRope2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public GetOwnerBodyAnchor(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -20288,22 +19700,23 @@ export class ConstraintWeld2DInstance {
     this.native.dampingRatio = value
   }
   public SetAnchor(anchor: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetAnchor(anchor.native),
-      'ConstraintWeld2D:SetAnchor .emmylua/ConstraintWeld2D.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnchor(anchor.native)
+    checkSdkReturn(result, 'ConstraintWeld2D:SetAnchor .emmylua/ConstraintWeld2D.d.lua:12 #1', {
+      kind: 'nil',
+    })
   }
   public SetFrequencyHz(frequencyHz: number): void {
+    const [result] = this.native.SetFrequencyHz(frequencyHz)
     checkSdkReturn(
-      this.native.SetFrequencyHz(frequencyHz),
+      result,
       'ConstraintWeld2D:SetFrequencyHz .emmylua/ConstraintWeld2D.d.lua:16 #1',
       { kind: 'nil' },
     )
   }
   public SetDampingRatio(dampingRatio: number): void {
+    const [result] = this.native.SetDampingRatio(dampingRatio)
     checkSdkReturn(
-      this.native.SetDampingRatio(dampingRatio),
+      result,
       'ConstraintWeld2D:SetDampingRatio .emmylua/ConstraintWeld2D.d.lua:20 #1',
       { kind: 'nil' },
     )
@@ -20391,50 +19804,53 @@ export class ConstraintWheel2DInstance {
     this.native.dampingRatio = value
   }
   public SetAnchor(anchor: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetAnchor(anchor.native),
-      'ConstraintWheel2D:SetAnchor .emmylua/ConstraintWheel2D.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnchor(anchor.native)
+    checkSdkReturn(result, 'ConstraintWheel2D:SetAnchor .emmylua/ConstraintWheel2D.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public SetAxis(axis: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetAxis(axis.native),
-      'ConstraintWheel2D:SetAxis .emmylua/ConstraintWheel2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAxis(axis.native)
+    checkSdkReturn(result, 'ConstraintWheel2D:SetAxis .emmylua/ConstraintWheel2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnableMotor(enableMotor: boolean): void {
+    const [result] = this.native.SetEnableMotor(enableMotor)
     checkSdkReturn(
-      this.native.SetEnableMotor(enableMotor),
+      result,
       'ConstraintWheel2D:SetEnableMotor .emmylua/ConstraintWheel2D.d.lua:24 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxMotorTorque(maxMotorTorque: number): void {
+    const [result] = this.native.SetMaxMotorTorque(maxMotorTorque)
     checkSdkReturn(
-      this.native.SetMaxMotorTorque(maxMotorTorque),
+      result,
       'ConstraintWheel2D:SetMaxMotorTorque .emmylua/ConstraintWheel2D.d.lua:28 #1',
       { kind: 'nil' },
     )
   }
   public SetMotorSpeed(motorSpeed: number): void {
+    const [result] = this.native.SetMotorSpeed(motorSpeed)
     checkSdkReturn(
-      this.native.SetMotorSpeed(motorSpeed),
+      result,
       'ConstraintWheel2D:SetMotorSpeed .emmylua/ConstraintWheel2D.d.lua:32 #1',
       { kind: 'nil' },
     )
   }
   public SetFrequencyHz(frequencyHz: number): void {
+    const [result] = this.native.SetFrequencyHz(frequencyHz)
     checkSdkReturn(
-      this.native.SetFrequencyHz(frequencyHz),
+      result,
       'ConstraintWheel2D:SetFrequencyHz .emmylua/ConstraintWheel2D.d.lua:36 #1',
       { kind: 'nil' },
     )
   }
   public SetDampingRatio(dampingRatio: number): void {
+    const [result] = this.native.SetDampingRatio(dampingRatio)
     checkSdkReturn(
-      this.native.SetDampingRatio(dampingRatio),
+      result,
       'ConstraintWheel2D:SetDampingRatio .emmylua/ConstraintWheel2D.d.lua:40 #1',
       { kind: 'nil' },
     )
@@ -20603,95 +20019,78 @@ export class CrowdAgentInstance {
     return this.native.inCrowd
   }
   public DrawDebugGeometry(depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
-      'CrowdAgent:DrawDebugGeometry .emmylua/CrowdAgent.d.lua:89 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(depthTest)
+    checkSdkReturn(result, 'CrowdAgent:DrawDebugGeometry .emmylua/CrowdAgent.d.lua:89 #1', {
+      kind: 'nil',
+    })
   }
   public SetTargetPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetTargetPosition(position.native),
-      'CrowdAgent:SetTargetPosition .emmylua/CrowdAgent.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetPosition(position.native)
+    checkSdkReturn(result, 'CrowdAgent:SetTargetPosition .emmylua/CrowdAgent.d.lua:93 #1', {
+      kind: 'nil',
+    })
   }
   public SetTargetVelocity(velocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetTargetVelocity(velocity.native),
-      'CrowdAgent:SetTargetVelocity .emmylua/CrowdAgent.d.lua:97 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetVelocity(velocity.native)
+    checkSdkReturn(result, 'CrowdAgent:SetTargetVelocity .emmylua/CrowdAgent.d.lua:97 #1', {
+      kind: 'nil',
+    })
   }
   public ResetTarget(): void {
-    checkSdkReturn(
-      this.native.ResetTarget(),
-      'CrowdAgent:ResetTarget .emmylua/CrowdAgent.d.lua:100 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetTarget()
+    checkSdkReturn(result, 'CrowdAgent:ResetTarget .emmylua/CrowdAgent.d.lua:100 #1', {
+      kind: 'nil',
+    })
   }
   public SetUpdateNodePosition(unodepos: boolean): void {
-    checkSdkReturn(
-      this.native.SetUpdateNodePosition(unodepos),
-      'CrowdAgent:SetUpdateNodePosition .emmylua/CrowdAgent.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateNodePosition(unodepos)
+    checkSdkReturn(result, 'CrowdAgent:SetUpdateNodePosition .emmylua/CrowdAgent.d.lua:104 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxAccel(maxAccel: number): void {
-    checkSdkReturn(
-      this.native.SetMaxAccel(maxAccel),
-      'CrowdAgent:SetMaxAccel .emmylua/CrowdAgent.d.lua:108 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxAccel(maxAccel)
+    checkSdkReturn(result, 'CrowdAgent:SetMaxAccel .emmylua/CrowdAgent.d.lua:108 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxSpeed(maxSpeed: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSpeed(maxSpeed),
-      'CrowdAgent:SetMaxSpeed .emmylua/CrowdAgent.d.lua:112 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSpeed(maxSpeed)
+    checkSdkReturn(result, 'CrowdAgent:SetMaxSpeed .emmylua/CrowdAgent.d.lua:112 #1', {
+      kind: 'nil',
+    })
   }
   public SetRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetRadius(radius),
-      'CrowdAgent:SetRadius .emmylua/CrowdAgent.d.lua:116 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRadius(radius)
+    checkSdkReturn(result, 'CrowdAgent:SetRadius .emmylua/CrowdAgent.d.lua:116 #1', { kind: 'nil' })
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetHeight(height),
-      'CrowdAgent:SetHeight .emmylua/CrowdAgent.d.lua:120 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'CrowdAgent:SetHeight .emmylua/CrowdAgent.d.lua:120 #1', { kind: 'nil' })
   }
   public SetQueryFilterType(queryFilterType: number): void {
-    checkSdkReturn(
-      this.native.SetQueryFilterType(queryFilterType),
-      'CrowdAgent:SetQueryFilterType .emmylua/CrowdAgent.d.lua:124 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetQueryFilterType(queryFilterType)
+    checkSdkReturn(result, 'CrowdAgent:SetQueryFilterType .emmylua/CrowdAgent.d.lua:124 #1', {
+      kind: 'nil',
+    })
   }
   public SetObstacleAvoidanceType(obstacleOvoidanceType: number): void {
-    checkSdkReturn(
-      this.native.SetObstacleAvoidanceType(obstacleOvoidanceType),
-      'CrowdAgent:SetObstacleAvoidanceType .emmylua/CrowdAgent.d.lua:128 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetObstacleAvoidanceType(obstacleOvoidanceType)
+    checkSdkReturn(result, 'CrowdAgent:SetObstacleAvoidanceType .emmylua/CrowdAgent.d.lua:128 #1', {
+      kind: 'nil',
+    })
   }
   public SetNavigationQuality(val: number): void {
-    checkSdkReturn(
-      this.native.SetNavigationQuality(val),
-      'CrowdAgent:SetNavigationQuality .emmylua/CrowdAgent.d.lua:132 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNavigationQuality(val)
+    checkSdkReturn(result, 'CrowdAgent:SetNavigationQuality .emmylua/CrowdAgent.d.lua:132 #1', {
+      kind: 'nil',
+    })
   }
   public SetNavigationPushiness(val: number): void {
-    checkSdkReturn(
-      this.native.SetNavigationPushiness(val),
-      'CrowdAgent:SetNavigationPushiness .emmylua/CrowdAgent.d.lua:136 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNavigationPushiness(val)
+    checkSdkReturn(result, 'CrowdAgent:SetNavigationPushiness .emmylua/CrowdAgent.d.lua:136 #1', {
+      kind: 'nil',
+    })
   }
   public GetPosition(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -20879,53 +20278,46 @@ export class CrowdManagerInstance {
     this.native.navigationMesh = value.native
   }
   public DrawDebugGeometry(depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
-      'CrowdManager:DrawDebugGeometry .emmylua/CrowdManager.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(depthTest)
+    checkSdkReturn(result, 'CrowdManager:DrawDebugGeometry .emmylua/CrowdManager.d.lua:12 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxAgents(agentCt: number): void {
-    checkSdkReturn(
-      this.native.SetMaxAgents(agentCt),
-      'CrowdManager:SetMaxAgents .emmylua/CrowdManager.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxAgents(agentCt)
+    checkSdkReturn(result, 'CrowdManager:SetMaxAgents .emmylua/CrowdManager.d.lua:30 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxAgentRadius(maxAgentRadius: number): void {
-    checkSdkReturn(
-      this.native.SetMaxAgentRadius(maxAgentRadius),
-      'CrowdManager:SetMaxAgentRadius .emmylua/CrowdManager.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxAgentRadius(maxAgentRadius)
+    checkSdkReturn(result, 'CrowdManager:SetMaxAgentRadius .emmylua/CrowdManager.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
   public SetNavigationMesh(navMesh: NavigationMesh): void {
-    checkSdkReturn(
-      this.native.SetNavigationMesh(navMesh.native),
-      'CrowdManager:SetNavigationMesh .emmylua/CrowdManager.d.lua:38 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNavigationMesh(navMesh.native)
+    checkSdkReturn(result, 'CrowdManager:SetNavigationMesh .emmylua/CrowdManager.d.lua:38 #1', {
+      kind: 'nil',
+    })
   }
   public SetIncludeFlags(queryFilterType: number, flags: number): void {
-    checkSdkReturn(
-      this.native.SetIncludeFlags(queryFilterType, flags),
-      'CrowdManager:SetIncludeFlags .emmylua/CrowdManager.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetIncludeFlags(queryFilterType, flags)
+    checkSdkReturn(result, 'CrowdManager:SetIncludeFlags .emmylua/CrowdManager.d.lua:43 #1', {
+      kind: 'nil',
+    })
   }
   public SetExcludeFlags(queryFilterType: number, flags: number): void {
-    checkSdkReturn(
-      this.native.SetExcludeFlags(queryFilterType, flags),
-      'CrowdManager:SetExcludeFlags .emmylua/CrowdManager.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetExcludeFlags(queryFilterType, flags)
+    checkSdkReturn(result, 'CrowdManager:SetExcludeFlags .emmylua/CrowdManager.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public SetAreaCost(queryFilterType: number, areaID: number, cost: number): void {
-    checkSdkReturn(
-      this.native.SetAreaCost(queryFilterType, areaID, cost),
-      'CrowdManager:SetAreaCost .emmylua/CrowdManager.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAreaCost(queryFilterType, areaID, cost)
+    checkSdkReturn(result, 'CrowdManager:SetAreaCost .emmylua/CrowdManager.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public FindNearestPoint(point: ApiMath.Vector3, queryFilterType: number): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -21048,81 +20440,75 @@ export class CrowdManagerInstance {
       { kind: 'integer' },
     )
   }
-  public SetCrowdTarget(position: ApiMath.Vector3): void
-  public SetCrowdTarget(position: ApiMath.Vector3, node: Node): void
+  public SetCrowdTarget(...args: [position: ApiMath.Vector3]): void
+  public SetCrowdTarget(...args: [position: ApiMath.Vector3, node: Node]): void
   public SetCrowdTarget(position: ApiMath.Vector3, ...options: [] | [node: Node]): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCrowdTarget(position.native),
-          'CrowdManager:SetCrowdTarget .emmylua/CrowdManager.d.lua:17 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCrowdTarget(position.native)
+        checkSdkReturn(result, 'CrowdManager:SetCrowdTarget .emmylua/CrowdManager.d.lua:17 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [node] = options
-        checkSdkReturn(
-          this.native.SetCrowdTarget(position.native, node.native),
-          'CrowdManager:SetCrowdTarget .emmylua/CrowdManager.d.lua:17 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCrowdTarget(position.native, node.native)
+        checkSdkReturn(result, 'CrowdManager:SetCrowdTarget .emmylua/CrowdManager.d.lua:17 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetCrowdVelocity(velocity: ApiMath.Vector3): void
-  public SetCrowdVelocity(velocity: ApiMath.Vector3, node: Node): void
+  public SetCrowdVelocity(...args: [velocity: ApiMath.Vector3]): void
+  public SetCrowdVelocity(...args: [velocity: ApiMath.Vector3, node: Node]): void
   public SetCrowdVelocity(velocity: ApiMath.Vector3, ...options: [] | [node: Node]): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCrowdVelocity(velocity.native),
-          'CrowdManager:SetCrowdVelocity .emmylua/CrowdManager.d.lua:22 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCrowdVelocity(velocity.native)
+        checkSdkReturn(result, 'CrowdManager:SetCrowdVelocity .emmylua/CrowdManager.d.lua:22 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [node] = options
-        checkSdkReturn(
-          this.native.SetCrowdVelocity(velocity.native, node.native),
-          'CrowdManager:SetCrowdVelocity .emmylua/CrowdManager.d.lua:22 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCrowdVelocity(velocity.native, node.native)
+        checkSdkReturn(result, 'CrowdManager:SetCrowdVelocity .emmylua/CrowdManager.d.lua:22 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public ResetCrowdTarget(): void
-  public ResetCrowdTarget(node: Node): void
+  public ResetCrowdTarget(...args: []): void
+  public ResetCrowdTarget(...args: [node: Node]): void
   public ResetCrowdTarget(...options: [] | [node: Node]): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.ResetCrowdTarget(),
-          'CrowdManager:ResetCrowdTarget .emmylua/CrowdManager.d.lua:26 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.ResetCrowdTarget()
+        checkSdkReturn(result, 'CrowdManager:ResetCrowdTarget .emmylua/CrowdManager.d.lua:26 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [node] = options
-        checkSdkReturn(
-          this.native.ResetCrowdTarget(node.native),
-          'CrowdManager:ResetCrowdTarget .emmylua/CrowdManager.d.lua:26 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.ResetCrowdTarget(node.native)
+        checkSdkReturn(result, 'CrowdManager:ResetCrowdTarget .emmylua/CrowdManager.d.lua:26 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public GetAgents(): ReadonlyArray<CrowdAgent>
-  public GetAgents(node: Node): ReadonlyArray<CrowdAgent>
-  public GetAgents(node: Node, inCrowdFilter: boolean): ReadonlyArray<CrowdAgent>
+  public GetAgents(...args: []): ReadonlyArray<CrowdAgent>
+  public GetAgents(...args: [node: Node]): ReadonlyArray<CrowdAgent>
+  public GetAgents(...args: [node: Node, inCrowdFilter: boolean]): ReadonlyArray<CrowdAgent>
   public GetAgents(
     ...options: [] | [node: Node] | [node: Node, inCrowdFilter: boolean]
   ): ReadonlyArray<CrowdAgent> {
@@ -21153,19 +20539,25 @@ export class CrowdManagerInstance {
     }
   }
 
-  public GetDistanceToWall(point: ApiMath.Vector3, radius: number, queryFilterType: number): number
   public GetDistanceToWall(
-    point: ApiMath.Vector3,
-    radius: number,
-    queryFilterType: number,
-    hitPos: ApiMath.Vector3,
+    ...args: [point: ApiMath.Vector3, radius: number, queryFilterType: number]
   ): number
   public GetDistanceToWall(
-    point: ApiMath.Vector3,
-    radius: number,
-    queryFilterType: number,
-    hitPos: ApiMath.Vector3,
-    hitNormal: ApiMath.Vector3,
+    ...args: [
+      point: ApiMath.Vector3,
+      radius: number,
+      queryFilterType: number,
+      hitPos: ApiMath.Vector3,
+    ]
+  ): number
+  public GetDistanceToWall(
+    ...args: [
+      point: ApiMath.Vector3,
+      radius: number,
+      queryFilterType: number,
+      hitPos: ApiMath.Vector3,
+      hitNormal: ApiMath.Vector3,
+    ]
   ): number
   public GetDistanceToWall(
     point: ApiMath.Vector3,
@@ -21208,15 +20600,15 @@ export class CrowdManagerInstance {
   }
 
   public Raycast(
-    start: ApiMath.Vector3,
-    end_: ApiMath.Vector3,
-    queryFilterType: number,
+    ...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, queryFilterType: number]
   ): ApiMath.Vector3
   public Raycast(
-    start: ApiMath.Vector3,
-    end_: ApiMath.Vector3,
-    queryFilterType: number,
-    hitNormal: ApiMath.Vector3,
+    ...args: [
+      start: ApiMath.Vector3,
+      end_: ApiMath.Vector3,
+      queryFilterType: number,
+      hitNormal: ApiMath.Vector3,
+    ]
   ): ApiMath.Vector3
   public Raycast(
     start: ApiMath.Vector3,
@@ -21300,67 +20692,58 @@ export class CustomGeometryInstance {
     this.native.instanceCustomData = value.native
   }
   public Clear(): void {
-    checkSdkReturn(
-      this.native.Clear(),
-      'CustomGeometry:Clear .emmylua/CustomGeometry.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'CustomGeometry:Clear .emmylua/CustomGeometry.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
   public SetNumGeometries(num: number): void {
-    checkSdkReturn(
-      this.native.SetNumGeometries(num),
-      'CustomGeometry:SetNumGeometries .emmylua/CustomGeometry.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumGeometries(num)
+    checkSdkReturn(result, 'CustomGeometry:SetNumGeometries .emmylua/CustomGeometry.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public SetDynamic(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDynamic(enable),
-      'CustomGeometry:SetDynamic .emmylua/CustomGeometry.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDynamic(enable)
+    checkSdkReturn(result, 'CustomGeometry:SetDynamic .emmylua/CustomGeometry.d.lua:32 #1', {
+      kind: 'nil',
+    })
   }
   public BeginGeometry(index: number, typeValue: number): void {
-    checkSdkReturn(
-      this.native.BeginGeometry(index, typeValue),
-      'CustomGeometry:BeginGeometry .emmylua/CustomGeometry.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BeginGeometry(index, typeValue)
+    checkSdkReturn(result, 'CustomGeometry:BeginGeometry .emmylua/CustomGeometry.d.lua:37 #1', {
+      kind: 'nil',
+    })
   }
   public DefineVertex(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.DefineVertex(position.native),
-      'CustomGeometry:DefineVertex .emmylua/CustomGeometry.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineVertex(position.native)
+    checkSdkReturn(result, 'CustomGeometry:DefineVertex .emmylua/CustomGeometry.d.lua:42 #1', {
+      kind: 'nil',
+    })
   }
   public DefineNormal(normal: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.DefineNormal(normal.native),
-      'CustomGeometry:DefineNormal .emmylua/CustomGeometry.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineNormal(normal.native)
+    checkSdkReturn(result, 'CustomGeometry:DefineNormal .emmylua/CustomGeometry.d.lua:46 #1', {
+      kind: 'nil',
+    })
   }
   public DefineTangent(tangent: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.DefineTangent(tangent.native),
-      'CustomGeometry:DefineTangent .emmylua/CustomGeometry.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineTangent(tangent.native)
+    checkSdkReturn(result, 'CustomGeometry:DefineTangent .emmylua/CustomGeometry.d.lua:50 #1', {
+      kind: 'nil',
+    })
   }
   public DefineColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.DefineColor(color.native),
-      'CustomGeometry:DefineColor .emmylua/CustomGeometry.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineColor(color.native)
+    checkSdkReturn(result, 'CustomGeometry:DefineColor .emmylua/CustomGeometry.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public DefineTexCoord(texCoord: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.DefineTexCoord(texCoord.native),
-      'CustomGeometry:DefineTexCoord .emmylua/CustomGeometry.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineTexCoord(texCoord.native)
+    checkSdkReturn(result, 'CustomGeometry:DefineTexCoord .emmylua/CustomGeometry.d.lua:58 #1', {
+      kind: 'nil',
+    })
   }
   public DefineGeometry(
     index: number,
@@ -21371,19 +20754,18 @@ export class CustomGeometryInstance {
     hasTexCoords: boolean,
     hasTangents: boolean,
   ): void {
-    checkSdkReturn(
-      this.native.DefineGeometry(
-        index,
-        typeValue,
-        numVertices,
-        hasNormals,
-        hasColors,
-        hasTexCoords,
-        hasTangents,
-      ),
-      'CustomGeometry:DefineGeometry .emmylua/CustomGeometry.d.lua:68 #1',
-      { kind: 'nil' },
+    const [result] = this.native.DefineGeometry(
+      index,
+      typeValue,
+      numVertices,
+      hasNormals,
+      hasColors,
+      hasTexCoords,
+      hasTangents,
     )
+    checkSdkReturn(result, 'CustomGeometry:DefineGeometry .emmylua/CustomGeometry.d.lua:68 #1', {
+      kind: 'nil',
+    })
   }
   public GenerateTangents(): boolean {
     return checkSdkReturn(
@@ -21393,18 +20775,16 @@ export class CustomGeometryInstance {
     )
   }
   public Commit(): void {
-    checkSdkReturn(
-      this.native.Commit(),
-      'CustomGeometry:Commit .emmylua/CustomGeometry.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Commit()
+    checkSdkReturn(result, 'CustomGeometry:Commit .emmylua/CustomGeometry.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'CustomGeometry:SetMaterial .emmylua/CustomGeometry.d.lua:80 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'CustomGeometry:SetMaterial .emmylua/CustomGeometry.d.lua:80 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumGeometries(): number {
     return checkSdkReturn(
@@ -21444,11 +20824,10 @@ export class CustomGeometryInstance {
     )
   }
   public SetInstanceColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetInstanceColor(color.native),
-      'CustomGeometry:SetInstanceColor .emmylua/CustomGeometry.d.lua:115 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInstanceColor(color.native)
+    checkSdkReturn(result, 'CustomGeometry:SetInstanceColor .emmylua/CustomGeometry.d.lua:115 #1', {
+      kind: 'nil',
+    })
   }
   public GetInstanceColor(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -21460,8 +20839,9 @@ export class CustomGeometryInstance {
     )
   }
   public SetInstanceCustomData(data: ApiMath.Vector4): void {
+    const [result] = this.native.SetInstanceCustomData(data.native)
     checkSdkReturn(
-      this.native.SetInstanceCustomData(data.native),
+      result,
       'CustomGeometry:SetInstanceCustomData .emmylua/CustomGeometry.d.lua:124 #1',
       { kind: 'nil' },
     )
@@ -21515,18 +20895,16 @@ export class DebugRendererInstance {
     return ApiMath.FrustumInstance.wrap(this.native.frustum)
   }
   public SetLineAntiAlias(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetLineAntiAlias(enable),
-      'DebugRenderer:SetLineAntiAlias .emmylua/DebugRenderer.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLineAntiAlias(enable)
+    checkSdkReturn(result, 'DebugRenderer:SetLineAntiAlias .emmylua/DebugRenderer.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public SetView(camera: Camera): void {
-    checkSdkReturn(
-      this.native.SetView(camera.native),
-      'DebugRenderer:SetView .emmylua/DebugRenderer.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetView(camera.native)
+    checkSdkReturn(result, 'DebugRenderer:SetView .emmylua/DebugRenderer.d.lua:17 #1', {
+      kind: 'nil',
+    })
   }
   public AddLine(
     start: ApiMath.Vector3,
@@ -21534,11 +20912,10 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddLine(start.native, end_.native, color.native, ...options),
-      'DebugRenderer:AddLine .emmylua/DebugRenderer.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddLine(start.native, end_.native, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddLine .emmylua/DebugRenderer.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
   public AddTriangle(
     v1: ApiMath.Vector3,
@@ -21547,11 +20924,16 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddTriangle(v1.native, v2.native, v3.native, color.native, ...options),
-      'DebugRenderer:AddTriangle .emmylua/DebugRenderer.d.lua:39 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddTriangle(
+      v1.native,
+      v2.native,
+      v3.native,
+      color.native,
+      ...options,
     )
+    checkSdkReturn(result, 'DebugRenderer:AddTriangle .emmylua/DebugRenderer.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public AddPolygon(
     v1: ApiMath.Vector3,
@@ -21561,62 +20943,63 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddPolygon(v1.native, v2.native, v3.native, v4.native, color.native, ...options),
-      'DebugRenderer:AddPolygon .emmylua/DebugRenderer.d.lua:56 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddPolygon(
+      v1.native,
+      v2.native,
+      v3.native,
+      v4.native,
+      color.native,
+      ...options,
     )
+    checkSdkReturn(result, 'DebugRenderer:AddPolygon .emmylua/DebugRenderer.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   public AddNode(node: Node, ...options: [scale?: number, depthTest?: boolean]): void {
-    checkSdkReturn(
-      this.native.AddNode(node.native, ...options),
-      'DebugRenderer:AddNode .emmylua/DebugRenderer.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddNode(node.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddNode .emmylua/DebugRenderer.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
   public AddBoundingBox(
     box: ApiMath.BoundingBox,
     color: ApiMath.Color,
     ...options: [depthTest?: boolean, solid?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddBoundingBox(box.native, color.native, ...options),
-      'DebugRenderer:AddBoundingBox .emmylua/DebugRenderer.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddBoundingBox(box.native, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddBoundingBox .emmylua/DebugRenderer.d.lua:78 #1', {
+      kind: 'nil',
+    })
   }
   public AddFrustum(
     frustum: ApiMath.Frustum,
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddFrustum(frustum.native, color.native, ...options),
-      'DebugRenderer:AddFrustum .emmylua/DebugRenderer.d.lua:92 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddFrustum(frustum.native, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddFrustum .emmylua/DebugRenderer.d.lua:92 #1', {
+      kind: 'nil',
+    })
   }
   public AddPolyhedron(
     poly: ApiMath.Polyhedron,
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddPolyhedron(poly.native, color.native, ...options),
-      'DebugRenderer:AddPolyhedron .emmylua/DebugRenderer.d.lua:98 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddPolyhedron(poly.native, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddPolyhedron .emmylua/DebugRenderer.d.lua:98 #1', {
+      kind: 'nil',
+    })
   }
   public AddSphere(
     sphere: ApiMath.Sphere,
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddSphere(sphere.native, color.native, ...options),
-      'DebugRenderer:AddSphere .emmylua/DebugRenderer.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddSphere(sphere.native, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddSphere .emmylua/DebugRenderer.d.lua:104 #1', {
+      kind: 'nil',
+    })
   }
   public AddSphereSector(
     sphere: ApiMath.Sphere,
@@ -21626,29 +21009,27 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddSphereSector(
-        sphere.native,
-        rotation.native,
-        angle,
-        drawLines,
-        color.native,
-        ...options,
-      ),
-      'DebugRenderer:AddSphereSector .emmylua/DebugRenderer.d.lua:113 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddSphereSector(
+      sphere.native,
+      rotation.native,
+      angle,
+      drawLines,
+      color.native,
+      ...options,
     )
+    checkSdkReturn(result, 'DebugRenderer:AddSphereSector .emmylua/DebugRenderer.d.lua:113 #1', {
+      kind: 'nil',
+    })
   }
   public AddSkeleton(
     skeleton: ApiResources.Skeleton,
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddSkeleton(skeleton.native, color.native, ...options),
-      'DebugRenderer:AddSkeleton .emmylua/DebugRenderer.d.lua:119 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddSkeleton(skeleton.native, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddSkeleton .emmylua/DebugRenderer.d.lua:119 #1', {
+      kind: 'nil',
+    })
   }
   public AddCircle(
     center: ApiMath.Vector3,
@@ -21657,11 +21038,16 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [steps?: number, depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddCircle(center.native, normal.native, radius, color.native, ...options),
-      'DebugRenderer:AddCircle .emmylua/DebugRenderer.d.lua:132 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddCircle(
+      center.native,
+      normal.native,
+      radius,
+      color.native,
+      ...options,
     )
+    checkSdkReturn(result, 'DebugRenderer:AddCircle .emmylua/DebugRenderer.d.lua:132 #1', {
+      kind: 'nil',
+    })
   }
   public AddCross(
     center: ApiMath.Vector3,
@@ -21669,11 +21055,10 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddCross(center.native, size, color.native, ...options),
-      'DebugRenderer:AddCross .emmylua/DebugRenderer.d.lua:139 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddCross(center.native, size, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddCross .emmylua/DebugRenderer.d.lua:139 #1', {
+      kind: 'nil',
+    })
   }
   public AddQuad(
     center: ApiMath.Vector3,
@@ -21682,18 +21067,16 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddQuad(center.native, width, height, color.native, ...options),
-      'DebugRenderer:AddQuad .emmylua/DebugRenderer.d.lua:147 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddQuad(center.native, width, height, color.native, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddQuad .emmylua/DebugRenderer.d.lua:147 #1', {
+      kind: 'nil',
+    })
   }
   public Render(): void {
-    checkSdkReturn(
-      this.native.Render(),
-      'DebugRenderer:Render .emmylua/DebugRenderer.d.lua:150 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Render()
+    checkSdkReturn(result, 'DebugRenderer:Render .emmylua/DebugRenderer.d.lua:150 #1', {
+      kind: 'nil',
+    })
   }
   public GetLineAntiAlias(): boolean {
     return checkSdkReturn(
@@ -21742,11 +21125,10 @@ export class DebugRendererInstance {
     color: number,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddLine(start.native, end_.native, color, ...options),
-      'DebugRenderer:AddLine .emmylua/DebugRenderer.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddLine(start.native, end_.native, color, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddLine .emmylua/DebugRenderer.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
 
   public AddTriangleByColor(
@@ -21756,11 +21138,10 @@ export class DebugRendererInstance {
     color: number,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddTriangle(v1.native, v2.native, v3.native, color, ...options),
-      'DebugRenderer:AddTriangle .emmylua/DebugRenderer.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddTriangle(v1.native, v2.native, v3.native, color, ...options)
+    checkSdkReturn(result, 'DebugRenderer:AddTriangle .emmylua/DebugRenderer.d.lua:47 #1', {
+      kind: 'nil',
+    })
   }
 
   public AddPolygonByColor(
@@ -21771,11 +21152,17 @@ export class DebugRendererInstance {
     color: number,
     ...options: [depthTest?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddPolygon(v1.native, v2.native, v3.native, v4.native, color, ...options),
-      'DebugRenderer:AddPolygon .emmylua/DebugRenderer.d.lua:65 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddPolygon(
+      v1.native,
+      v2.native,
+      v3.native,
+      v4.native,
+      color,
+      ...options,
     )
+    checkSdkReturn(result, 'DebugRenderer:AddPolygon .emmylua/DebugRenderer.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
 
   public AddBoundingBoxByMatrix3x4(
@@ -21784,11 +21171,15 @@ export class DebugRendererInstance {
     color: ApiMath.Color,
     ...options: [depthTest?: boolean, solid?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.AddBoundingBox(box.native, transform.native, color.native, ...options),
-      'DebugRenderer:AddBoundingBox .emmylua/DebugRenderer.d.lua:86 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddBoundingBox(
+      box.native,
+      transform.native,
+      color.native,
+      ...options,
     )
+    checkSdkReturn(result, 'DebugRenderer:AddBoundingBox .emmylua/DebugRenderer.d.lua:86 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type DebugRenderer = DebugRendererInstance
@@ -21841,32 +21232,22 @@ export class DecalSetInstance {
     this.native.optimizeBufferSize = value
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'DecalSet:SetMaterial .emmylua/DecalSet.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'DecalSet:SetMaterial .emmylua/DecalSet.d.lua:16 #1', { kind: 'nil' })
   }
   public SetMaxVertices(num: number): void {
-    checkSdkReturn(
-      this.native.SetMaxVertices(num),
-      'DecalSet:SetMaxVertices .emmylua/DecalSet.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxVertices(num)
+    checkSdkReturn(result, 'DecalSet:SetMaxVertices .emmylua/DecalSet.d.lua:20 #1', { kind: 'nil' })
   }
   public SetMaxIndices(num: number): void {
-    checkSdkReturn(
-      this.native.SetMaxIndices(num),
-      'DecalSet:SetMaxIndices .emmylua/DecalSet.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxIndices(num)
+    checkSdkReturn(result, 'DecalSet:SetMaxIndices .emmylua/DecalSet.d.lua:24 #1', { kind: 'nil' })
   }
   public SetOptimizeBufferSize(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOptimizeBufferSize(enable),
-      'DecalSet:SetOptimizeBufferSize .emmylua/DecalSet.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOptimizeBufferSize(enable)
+    checkSdkReturn(result, 'DecalSet:SetOptimizeBufferSize .emmylua/DecalSet.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public AddDecal(
     target: Drawable,
@@ -21896,18 +21277,14 @@ export class DecalSetInstance {
     )
   }
   public RemoveDecals(num: number): void {
-    checkSdkReturn(
-      this.native.RemoveDecals(num),
-      'DecalSet:RemoveDecals .emmylua/DecalSet.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveDecals(num)
+    checkSdkReturn(result, 'DecalSet:RemoveDecals .emmylua/DecalSet.d.lua:46 #1', { kind: 'nil' })
   }
   public RemoveAllDecals(): void {
-    checkSdkReturn(
-      this.native.RemoveAllDecals(),
-      'DecalSet:RemoveAllDecals .emmylua/DecalSet.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllDecals()
+    checkSdkReturn(result, 'DecalSet:RemoveAllDecals .emmylua/DecalSet.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaterial(): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -22026,11 +21403,10 @@ export class DepthOfFieldInstance {
     this.native.bokehBrightness = value
   }
   public SetEnabled(enabled: boolean): void {
-    checkSdkReturn(
-      this.native.SetEnabled(enabled),
-      'DepthOfField:SetEnabled .emmylua/DepthOfField.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnabled(enabled)
+    checkSdkReturn(result, 'DepthOfField:SetEnabled .emmylua/DepthOfField.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public IsEnabled(): boolean {
     return checkSdkReturn(
@@ -22040,11 +21416,10 @@ export class DepthOfFieldInstance {
     )
   }
   public SetFocalDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetFocalDistance(distance),
-      'DepthOfField:SetFocalDistance .emmylua/DepthOfField.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFocalDistance(distance)
+    checkSdkReturn(result, 'DepthOfField:SetFocalDistance .emmylua/DepthOfField.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
   public GetFocalDistance(): number {
     return checkSdkReturn(
@@ -22054,11 +21429,10 @@ export class DepthOfFieldInstance {
     )
   }
   public SetFocalRange(range: number): void {
-    checkSdkReturn(
-      this.native.SetFocalRange(range),
-      'DepthOfField:SetFocalRange .emmylua/DepthOfField.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFocalRange(range)
+    checkSdkReturn(result, 'DepthOfField:SetFocalRange .emmylua/DepthOfField.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public GetFocalRange(): number {
     return checkSdkReturn(
@@ -22068,25 +21442,22 @@ export class DepthOfFieldInstance {
     )
   }
   public FocusOnPosition(worldPos: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.FocusOnPosition(worldPos.native),
-      'DepthOfField:FocusOnPosition .emmylua/DepthOfField.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FocusOnPosition(worldPos.native)
+    checkSdkReturn(result, 'DepthOfField:FocusOnPosition .emmylua/DepthOfField.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public FocusOnNode(node: Node): void {
-    checkSdkReturn(
-      this.native.FocusOnNode(node.native),
-      'DepthOfField:FocusOnNode .emmylua/DepthOfField.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.FocusOnNode(node.native)
+    checkSdkReturn(result, 'DepthOfField:FocusOnNode .emmylua/DepthOfField.d.lua:52 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxBlur(blur: number): void {
-    checkSdkReturn(
-      this.native.SetMaxBlur(blur),
-      'DepthOfField:SetMaxBlur .emmylua/DepthOfField.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxBlur(blur)
+    checkSdkReturn(result, 'DepthOfField:SetMaxBlur .emmylua/DepthOfField.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaxBlur(): number {
     return checkSdkReturn(
@@ -22096,11 +21467,10 @@ export class DepthOfFieldInstance {
     )
   }
   public SetQuality(quality: number): void {
-    checkSdkReturn(
-      this.native.SetQuality(quality),
-      'DepthOfField:SetQuality .emmylua/DepthOfField.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetQuality(quality)
+    checkSdkReturn(result, 'DepthOfField:SetQuality .emmylua/DepthOfField.d.lua:63 #1', {
+      kind: 'nil',
+    })
   }
   public GetQuality(): number {
     return checkSdkReturn(
@@ -22110,11 +21480,10 @@ export class DepthOfFieldInstance {
     )
   }
   public SetNearBlurScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetNearBlurScale(scale),
-      'DepthOfField:SetNearBlurScale .emmylua/DepthOfField.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNearBlurScale(scale)
+    checkSdkReturn(result, 'DepthOfField:SetNearBlurScale .emmylua/DepthOfField.d.lua:70 #1', {
+      kind: 'nil',
+    })
   }
   public GetNearBlurScale(): number {
     return checkSdkReturn(
@@ -22124,11 +21493,10 @@ export class DepthOfFieldInstance {
     )
   }
   public SetFarBlurScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetFarBlurScale(scale),
-      'DepthOfField:SetFarBlurScale .emmylua/DepthOfField.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFarBlurScale(scale)
+    checkSdkReturn(result, 'DepthOfField:SetFarBlurScale .emmylua/DepthOfField.d.lua:77 #1', {
+      kind: 'nil',
+    })
   }
   public GetFarBlurScale(): number {
     return checkSdkReturn(
@@ -22138,11 +21506,10 @@ export class DepthOfFieldInstance {
     )
   }
   public SetBokehBrightness(brightness: number): void {
-    checkSdkReturn(
-      this.native.SetBokehBrightness(brightness),
-      'DepthOfField:SetBokehBrightness .emmylua/DepthOfField.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBokehBrightness(brightness)
+    checkSdkReturn(result, 'DepthOfField:SetBokehBrightness .emmylua/DepthOfField.d.lua:84 #1', {
+      kind: 'nil',
+    })
   }
   public GetBokehBrightness(): number {
     return checkSdkReturn(
@@ -22152,18 +21519,18 @@ export class DepthOfFieldInstance {
     )
   }
   public TransitionFocalDistance(targetDistance: number, duration: number): void {
+    const [result] = this.native.TransitionFocalDistance(targetDistance, duration)
     checkSdkReturn(
-      this.native.TransitionFocalDistance(targetDistance, duration),
+      result,
       'DepthOfField:TransitionFocalDistance .emmylua/DepthOfField.d.lua:92 #1',
       { kind: 'nil' },
     )
   }
   public ResetToDefaults(): void {
-    checkSdkReturn(
-      this.native.ResetToDefaults(),
-      'DepthOfField:ResetToDefaults .emmylua/DepthOfField.d.lua:95 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetToDefaults()
+    checkSdkReturn(result, 'DepthOfField:ResetToDefaults .emmylua/DepthOfField.d.lua:95 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type DepthOfField = DepthOfFieldInstance
@@ -22294,88 +21661,62 @@ export class DrawableInstance {
     )
   }
   public ClearInstanceShaderParameter(name: string): void {
-    checkSdkReturn(
-      this.native.ClearInstanceShaderParameter(name),
-      'Drawable:ClearInstanceShaderParameter .emmylua/Drawable.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearInstanceShaderParameter(name)
+    checkSdkReturn(result, 'Drawable:ClearInstanceShaderParameter .emmylua/Drawable.d.lua:46 #1', {
+      kind: 'nil',
+    })
   }
   public ClearInstanceShaderParameters(): void {
-    checkSdkReturn(
-      this.native.ClearInstanceShaderParameters(),
-      'Drawable:ClearInstanceShaderParameters .emmylua/Drawable.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearInstanceShaderParameters()
+    checkSdkReturn(result, 'Drawable:ClearInstanceShaderParameters .emmylua/Drawable.d.lua:50 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetDrawDistance(distance),
-      'Drawable:SetDrawDistance .emmylua/Drawable.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawDistance(distance)
+    checkSdkReturn(result, 'Drawable:SetDrawDistance .emmylua/Drawable.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public SetShadowDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetShadowDistance(distance),
-      'Drawable:SetShadowDistance .emmylua/Drawable.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowDistance(distance)
+    checkSdkReturn(result, 'Drawable:SetShadowDistance .emmylua/Drawable.d.lua:58 #1', {
+      kind: 'nil',
+    })
   }
   public SetLodBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetLodBias(bias),
-      'Drawable:SetLodBias .emmylua/Drawable.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLodBias(bias)
+    checkSdkReturn(result, 'Drawable:SetLodBias .emmylua/Drawable.d.lua:62 #1', { kind: 'nil' })
   }
   public SetViewMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetViewMask(mask),
-      'Drawable:SetViewMask .emmylua/Drawable.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewMask(mask)
+    checkSdkReturn(result, 'Drawable:SetViewMask .emmylua/Drawable.d.lua:66 #1', { kind: 'nil' })
   }
   public SetLightMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetLightMask(mask),
-      'Drawable:SetLightMask .emmylua/Drawable.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightMask(mask)
+    checkSdkReturn(result, 'Drawable:SetLightMask .emmylua/Drawable.d.lua:70 #1', { kind: 'nil' })
   }
   public SetShadowMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetShadowMask(mask),
-      'Drawable:SetShadowMask .emmylua/Drawable.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowMask(mask)
+    checkSdkReturn(result, 'Drawable:SetShadowMask .emmylua/Drawable.d.lua:74 #1', { kind: 'nil' })
   }
   public SetZoneMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetZoneMask(mask),
-      'Drawable:SetZoneMask .emmylua/Drawable.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetZoneMask(mask)
+    checkSdkReturn(result, 'Drawable:SetZoneMask .emmylua/Drawable.d.lua:78 #1', { kind: 'nil' })
   }
   public SetMaxLights(num: number): void {
-    checkSdkReturn(
-      this.native.SetMaxLights(num),
-      'Drawable:SetMaxLights .emmylua/Drawable.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxLights(num)
+    checkSdkReturn(result, 'Drawable:SetMaxLights .emmylua/Drawable.d.lua:82 #1', { kind: 'nil' })
   }
   public SetCastShadows(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetCastShadows(enable),
-      'Drawable:SetCastShadows .emmylua/Drawable.d.lua:86 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCastShadows(enable)
+    checkSdkReturn(result, 'Drawable:SetCastShadows .emmylua/Drawable.d.lua:86 #1', { kind: 'nil' })
   }
   public SetOutlineEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOutlineEnabled(enable),
-      'Drawable:SetOutlineEnabled .emmylua/Drawable.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOutlineEnabled(enable)
+    checkSdkReturn(result, 'Drawable:SetOutlineEnabled .emmylua/Drawable.d.lua:90 #1', {
+      kind: 'nil',
+    })
   }
   public GetOutlineEnabled(): boolean {
     return checkSdkReturn(
@@ -22385,11 +21726,10 @@ export class DrawableInstance {
     )
   }
   public SetOutlineColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetOutlineColor(color.native),
-      'Drawable:SetOutlineColor .emmylua/Drawable.d.lua:97 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOutlineColor(color.native)
+    checkSdkReturn(result, 'Drawable:SetOutlineColor .emmylua/Drawable.d.lua:97 #1', {
+      kind: 'nil',
+    })
   }
   public GetOutlineColor(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -22401,11 +21741,10 @@ export class DrawableInstance {
     )
   }
   public SetOutlineThickness(thickness: number): void {
-    checkSdkReturn(
-      this.native.SetOutlineThickness(thickness),
-      'Drawable:SetOutlineThickness .emmylua/Drawable.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOutlineThickness(thickness)
+    checkSdkReturn(result, 'Drawable:SetOutlineThickness .emmylua/Drawable.d.lua:104 #1', {
+      kind: 'nil',
+    })
   }
   public GetOutlineThickness(): number {
     return checkSdkReturn(
@@ -22415,11 +21754,10 @@ export class DrawableInstance {
     )
   }
   public SetOutlineZBias(zBias: number): void {
-    checkSdkReturn(
-      this.native.SetOutlineZBias(zBias),
-      'Drawable:SetOutlineZBias .emmylua/Drawable.d.lua:112 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOutlineZBias(zBias)
+    checkSdkReturn(result, 'Drawable:SetOutlineZBias .emmylua/Drawable.d.lua:112 #1', {
+      kind: 'nil',
+    })
   }
   public GetOutlineZBias(): number {
     return checkSdkReturn(
@@ -22429,32 +21767,22 @@ export class DrawableInstance {
     )
   }
   public SetOccluder(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOccluder(enable),
-      'Drawable:SetOccluder .emmylua/Drawable.d.lua:120 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOccluder(enable)
+    checkSdkReturn(result, 'Drawable:SetOccluder .emmylua/Drawable.d.lua:120 #1', { kind: 'nil' })
   }
   public SetOccludee(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOccludee(enable),
-      'Drawable:SetOccludee .emmylua/Drawable.d.lua:124 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOccludee(enable)
+    checkSdkReturn(result, 'Drawable:SetOccludee .emmylua/Drawable.d.lua:124 #1', { kind: 'nil' })
   }
   public MarkForUpdate(): void {
-    checkSdkReturn(
-      this.native.MarkForUpdate(),
-      'Drawable:MarkForUpdate .emmylua/Drawable.d.lua:127 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkForUpdate()
+    checkSdkReturn(result, 'Drawable:MarkForUpdate .emmylua/Drawable.d.lua:127 #1', { kind: 'nil' })
   }
   public MarkShadowContentDirty(): void {
-    checkSdkReturn(
-      this.native.MarkShadowContentDirty(),
-      'Drawable:MarkShadowContentDirty .emmylua/Drawable.d.lua:131 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkShadowContentDirty()
+    checkSdkReturn(result, 'Drawable:MarkShadowContentDirty .emmylua/Drawable.d.lua:131 #1', {
+      kind: 'nil',
+    })
   }
   public GetBoundingBox(): ApiMath.BoundingBox {
     return ApiMath.BoundingBoxInstance.wrap(
@@ -22581,20 +21909,18 @@ export class DrawableInstance {
     )
   }
   public SetInstanceShaderParameter(name: string, value: InstanceShaderValue): void {
-    checkSdkReturn(
-      this.native.SetInstanceShaderParameter(name, value.native),
-      'Drawable:SetInstanceShaderParameter .emmylua/Drawable.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInstanceShaderParameter(name, value.native)
+    checkSdkReturn(result, 'Drawable:SetInstanceShaderParameter .emmylua/Drawable.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public SetInstanceShaderParameters(values: Readonly<Record<string, InstanceShaderValue>>): void {
     const uniforms: Parameters<Raw.Drawable['SetInstanceShaderParameters']>[0] = {}
     for (const [name, value] of Object.entries(values)) uniforms[name] = value.native
-    checkSdkReturn(
-      this.native.SetInstanceShaderParameters(uniforms),
-      'Drawable:SetInstanceShaderParameters .emmylua/Drawable.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInstanceShaderParameters(uniforms)
+    checkSdkReturn(result, 'Drawable:SetInstanceShaderParameters .emmylua/Drawable.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type Drawable = DrawableInstance
@@ -22626,18 +21952,14 @@ export class Drawable2DInstance {
     this.native.orderInLayer = value
   }
   public SetLayer(layer: number): void {
-    checkSdkReturn(
-      this.native.SetLayer(layer),
-      'Drawable2D:SetLayer .emmylua/Drawable2D.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayer(layer)
+    checkSdkReturn(result, 'Drawable2D:SetLayer .emmylua/Drawable2D.d.lua:12 #1', { kind: 'nil' })
   }
   public SetOrderInLayer(orderInLayer: number): void {
-    checkSdkReturn(
-      this.native.SetOrderInLayer(orderInLayer),
-      'Drawable2D:SetOrderInLayer .emmylua/Drawable2D.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrderInLayer(orderInLayer)
+    checkSdkReturn(result, 'Drawable2D:SetOrderInLayer .emmylua/Drawable2D.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public GetLayer(): number {
     return checkSdkReturn(
@@ -22689,22 +22011,25 @@ export class DynamicNavigationMeshInstance {
     this.native.maxLayers = value
   }
   public SetDrawObstacles(enable: boolean): void {
+    const [result] = this.native.SetDrawObstacles(enable)
     checkSdkReturn(
-      this.native.SetDrawObstacles(enable),
+      result,
       'DynamicNavigationMesh:SetDrawObstacles .emmylua/DynamicNavigationMesh.d.lua:12 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxLayers(maxLayers: number): void {
+    const [result] = this.native.SetMaxLayers(maxLayers)
     checkSdkReturn(
-      this.native.SetMaxLayers(maxLayers),
+      result,
       'DynamicNavigationMesh:SetMaxLayers .emmylua/DynamicNavigationMesh.d.lua:16 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxObstacles(maxObstacles: number): void {
+    const [result] = this.native.SetMaxObstacles(maxObstacles)
     checkSdkReturn(
-      this.native.SetMaxObstacles(maxObstacles),
+      result,
       'DynamicNavigationMesh:SetMaxObstacles .emmylua/DynamicNavigationMesh.d.lua:20 #1',
       { kind: 'nil' },
     )
@@ -22748,78 +22073,69 @@ export class FFTWaterSurfaceInstance {
     return new FFTWaterSurfaceInstance(value)
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetHeight(height),
-      'FFTWaterSurface:SetHeight .emmylua/WaterBody.d.lua:181 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'FFTWaterSurface:SetHeight .emmylua/WaterBody.d.lua:181 #1', {
+      kind: 'nil',
+    })
   }
   public SetPatchLength(length: number): void {
-    checkSdkReturn(
-      this.native.SetPatchLength(length),
-      'FFTWaterSurface:SetPatchLength .emmylua/WaterBody.d.lua:185 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPatchLength(length)
+    checkSdkReturn(result, 'FFTWaterSurface:SetPatchLength .emmylua/WaterBody.d.lua:185 #1', {
+      kind: 'nil',
+    })
   }
   public SetWindSpeed(speed: number): void {
-    checkSdkReturn(
-      this.native.SetWindSpeed(speed),
-      'FFTWaterSurface:SetWindSpeed .emmylua/WaterBody.d.lua:189 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindSpeed(speed)
+    checkSdkReturn(result, 'FFTWaterSurface:SetWindSpeed .emmylua/WaterBody.d.lua:189 #1', {
+      kind: 'nil',
+    })
   }
   public SetWindAngle(degrees: number): void {
-    checkSdkReturn(
-      this.native.SetWindAngle(degrees),
-      'FFTWaterSurface:SetWindAngle .emmylua/WaterBody.d.lua:193 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindAngle(degrees)
+    checkSdkReturn(result, 'FFTWaterSurface:SetWindAngle .emmylua/WaterBody.d.lua:193 #1', {
+      kind: 'nil',
+    })
   }
   public SetFetch(kilometers: number): void {
-    checkSdkReturn(
-      this.native.SetFetch(kilometers),
-      'FFTWaterSurface:SetFetch .emmylua/WaterBody.d.lua:197 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFetch(kilometers)
+    checkSdkReturn(result, 'FFTWaterSurface:SetFetch .emmylua/WaterBody.d.lua:197 #1', {
+      kind: 'nil',
+    })
   }
   public SetSwell(ratio: number): void {
-    checkSdkReturn(
-      this.native.SetSwell(ratio),
-      'FFTWaterSurface:SetSwell .emmylua/WaterBody.d.lua:201 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSwell(ratio)
+    checkSdkReturn(result, 'FFTWaterSurface:SetSwell .emmylua/WaterBody.d.lua:201 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnergyScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetEnergyScale(scale),
-      'FFTWaterSurface:SetEnergyScale .emmylua/WaterBody.d.lua:205 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnergyScale(scale)
+    checkSdkReturn(result, 'FFTWaterSurface:SetEnergyScale .emmylua/WaterBody.d.lua:205 #1', {
+      kind: 'nil',
+    })
   }
   public SetChoppiness(choppiness: number): void {
-    checkSdkReturn(
-      this.native.SetChoppiness(choppiness),
-      'FFTWaterSurface:SetChoppiness .emmylua/WaterBody.d.lua:209 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetChoppiness(choppiness)
+    checkSdkReturn(result, 'FFTWaterSurface:SetChoppiness .emmylua/WaterBody.d.lua:209 #1', {
+      kind: 'nil',
+    })
   }
   public SetSeed(seed: number): void {
-    checkSdkReturn(
-      this.native.SetSeed(seed),
-      'FFTWaterSurface:SetSeed .emmylua/WaterBody.d.lua:213 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSeed(seed)
+    checkSdkReturn(result, 'FFTWaterSurface:SetSeed .emmylua/WaterBody.d.lua:213 #1', {
+      kind: 'nil',
+    })
   }
   public SetRepeatPeriod(seconds: number): void {
-    checkSdkReturn(
-      this.native.SetRepeatPeriod(seconds),
-      'FFTWaterSurface:SetRepeatPeriod .emmylua/WaterBody.d.lua:217 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRepeatPeriod(seconds)
+    checkSdkReturn(result, 'FFTWaterSurface:SetRepeatPeriod .emmylua/WaterBody.d.lua:217 #1', {
+      kind: 'nil',
+    })
   }
   public SetWaveAttenuationDepth(depth: number): void {
+    const [result] = this.native.SetWaveAttenuationDepth(depth)
     checkSdkReturn(
-      this.native.SetWaveAttenuationDepth(depth),
+      result,
       'FFTWaterSurface:SetWaveAttenuationDepth .emmylua/WaterBody.d.lua:221 #1',
       { kind: 'nil' },
     )
@@ -22942,113 +22258,111 @@ export class GerstnerWaterSurfaceInstance {
     return new GerstnerWaterSurfaceInstance(value)
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetHeight(height),
-      'GerstnerWaterSurface:SetHeight .emmylua/WaterBody.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetHeight .emmylua/WaterBody.d.lua:62 #1', {
+      kind: 'nil',
+    })
   }
   public SetWaveCount(count: number): void {
-    checkSdkReturn(
-      this.native.SetWaveCount(count),
-      'GerstnerWaterSurface:SetWaveCount .emmylua/WaterBody.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWaveCount(count)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetWaveCount .emmylua/WaterBody.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
   public SetSeed(seed: number): void {
-    checkSdkReturn(
-      this.native.SetSeed(seed),
-      'GerstnerWaterSurface:SetSeed .emmylua/WaterBody.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSeed(seed)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetSeed .emmylua/WaterBody.d.lua:70 #1', {
+      kind: 'nil',
+    })
   }
   public SetRandomness(randomness: number): void {
-    checkSdkReturn(
-      this.native.SetRandomness(randomness),
-      'GerstnerWaterSurface:SetRandomness .emmylua/WaterBody.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRandomness(randomness)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetRandomness .emmylua/WaterBody.d.lua:74 #1', {
+      kind: 'nil',
+    })
   }
   public SetMinWavelength(wavelength: number): void {
-    checkSdkReturn(
-      this.native.SetMinWavelength(wavelength),
-      'GerstnerWaterSurface:SetMinWavelength .emmylua/WaterBody.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinWavelength(wavelength)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetMinWavelength .emmylua/WaterBody.d.lua:78 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxWavelength(wavelength: number): void {
-    checkSdkReturn(
-      this.native.SetMaxWavelength(wavelength),
-      'GerstnerWaterSurface:SetMaxWavelength .emmylua/WaterBody.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxWavelength(wavelength)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetMaxWavelength .emmylua/WaterBody.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public SetWavelengthFalloff(falloff: number): void {
+    const [result] = this.native.SetWavelengthFalloff(falloff)
     checkSdkReturn(
-      this.native.SetWavelengthFalloff(falloff),
+      result,
       'GerstnerWaterSurface:SetWavelengthFalloff .emmylua/WaterBody.d.lua:86 #1',
       { kind: 'nil' },
     )
   }
   public SetMinAmplitude(amplitude: number): void {
-    checkSdkReturn(
-      this.native.SetMinAmplitude(amplitude),
-      'GerstnerWaterSurface:SetMinAmplitude .emmylua/WaterBody.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinAmplitude(amplitude)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetMinAmplitude .emmylua/WaterBody.d.lua:90 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxAmplitude(amplitude: number): void {
-    checkSdkReturn(
-      this.native.SetMaxAmplitude(amplitude),
-      'GerstnerWaterSurface:SetMaxAmplitude .emmylua/WaterBody.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxAmplitude(amplitude)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetMaxAmplitude .emmylua/WaterBody.d.lua:94 #1', {
+      kind: 'nil',
+    })
   }
   public SetAmplitudeFalloff(falloff: number): void {
+    const [result] = this.native.SetAmplitudeFalloff(falloff)
     checkSdkReturn(
-      this.native.SetAmplitudeFalloff(falloff),
+      result,
       'GerstnerWaterSurface:SetAmplitudeFalloff .emmylua/WaterBody.d.lua:98 #1',
       { kind: 'nil' },
     )
   }
   public SetWindAngle(degrees: number): void {
-    checkSdkReturn(
-      this.native.SetWindAngle(degrees),
-      'GerstnerWaterSurface:SetWindAngle .emmylua/WaterBody.d.lua:102 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindAngle(degrees)
+    checkSdkReturn(result, 'GerstnerWaterSurface:SetWindAngle .emmylua/WaterBody.d.lua:102 #1', {
+      kind: 'nil',
+    })
   }
   public SetDirectionAngularSpread(degrees: number): void {
+    const [result] = this.native.SetDirectionAngularSpread(degrees)
     checkSdkReturn(
-      this.native.SetDirectionAngularSpread(degrees),
+      result,
       'GerstnerWaterSurface:SetDirectionAngularSpread .emmylua/WaterBody.d.lua:106 #1',
       { kind: 'nil' },
     )
   }
   public SetSmallWaveSteepness(steepness: number): void {
+    const [result] = this.native.SetSmallWaveSteepness(steepness)
     checkSdkReturn(
-      this.native.SetSmallWaveSteepness(steepness),
+      result,
       'GerstnerWaterSurface:SetSmallWaveSteepness .emmylua/WaterBody.d.lua:110 #1',
       { kind: 'nil' },
     )
   }
   public SetLargeWaveSteepness(steepness: number): void {
+    const [result] = this.native.SetLargeWaveSteepness(steepness)
     checkSdkReturn(
-      this.native.SetLargeWaveSteepness(steepness),
+      result,
       'GerstnerWaterSurface:SetLargeWaveSteepness .emmylua/WaterBody.d.lua:114 #1',
       { kind: 'nil' },
     )
   }
   public SetSteepnessFalloff(falloff: number): void {
+    const [result] = this.native.SetSteepnessFalloff(falloff)
     checkSdkReturn(
-      this.native.SetSteepnessFalloff(falloff),
+      result,
       'GerstnerWaterSurface:SetSteepnessFalloff .emmylua/WaterBody.d.lua:118 #1',
       { kind: 'nil' },
     )
   }
   public SetWaveAttenuationDepth(depth: number): void {
+    const [result] = this.native.SetWaveAttenuationDepth(depth)
     checkSdkReturn(
-      this.native.SetWaveAttenuationDepth(depth),
+      result,
       'GerstnerWaterSurface:SetWaveAttenuationDepth .emmylua/WaterBody.d.lua:122 #1',
       { kind: 'nil' },
     )
@@ -23367,235 +22681,200 @@ export class GrassFieldInstance {
     return this.native.supported
   }
   public SetMaterial(material: Option<ApiResources.Material>): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.map((v) => v.native).toUndefined()),
-      'GrassField:SetMaterial .emmylua/GrassField.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.map((v) => v.native).toUndefined())
+    checkSdkReturn(result, 'GrassField:SetMaterial .emmylua/GrassField.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   public SetDensity(density: number): void {
-    checkSdkReturn(
-      this.native.SetDensity(density),
-      'GrassField:SetDensity .emmylua/GrassField.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensity(density)
+    checkSdkReturn(result, 'GrassField:SetDensity .emmylua/GrassField.d.lua:57 #1', { kind: 'nil' })
   }
   public SetPlantType(typeValue: number): void {
-    checkSdkReturn(
-      this.native.SetPlantType(typeValue),
-      'GrassField:SetPlantType .emmylua/GrassField.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPlantType(typeValue)
+    checkSdkReturn(result, 'GrassField:SetPlantType .emmylua/GrassField.d.lua:63 #1', {
+      kind: 'nil',
+    })
   }
   public SetPetalCount(count: number): void {
-    checkSdkReturn(
-      this.native.SetPetalCount(count),
-      'GrassField:SetPetalCount .emmylua/GrassField.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPetalCount(count)
+    checkSdkReturn(result, 'GrassField:SetPetalCount .emmylua/GrassField.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   public SetFlowerSize(radius: number): void {
-    checkSdkReturn(
-      this.native.SetFlowerSize(radius),
-      'GrassField:SetFlowerSize .emmylua/GrassField.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlowerSize(radius)
+    checkSdkReturn(result, 'GrassField:SetFlowerSize .emmylua/GrassField.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
   public SetFlowerCup(cup: number): void {
-    checkSdkReturn(
-      this.native.SetFlowerCup(cup),
-      'GrassField:SetFlowerCup .emmylua/GrassField.d.lua:75 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlowerCup(cup)
+    checkSdkReturn(result, 'GrassField:SetFlowerCup .emmylua/GrassField.d.lua:75 #1', {
+      kind: 'nil',
+    })
   }
   public SetBladeHeight(range: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetBladeHeight(range.native),
-      'GrassField:SetBladeHeight .emmylua/GrassField.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBladeHeight(range.native)
+    checkSdkReturn(result, 'GrassField:SetBladeHeight .emmylua/GrassField.d.lua:79 #1', {
+      kind: 'nil',
+    })
   }
   public SetBladeWidth(range: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetBladeWidth(range.native),
-      'GrassField:SetBladeWidth .emmylua/GrassField.d.lua:83 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBladeWidth(range.native)
+    checkSdkReturn(result, 'GrassField:SetBladeWidth .emmylua/GrassField.d.lua:83 #1', {
+      kind: 'nil',
+    })
   }
   public SetLean(lean: number): void {
-    checkSdkReturn(
-      this.native.SetLean(lean),
-      'GrassField:SetLean .emmylua/GrassField.d.lua:87 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLean(lean)
+    checkSdkReturn(result, 'GrassField:SetLean .emmylua/GrassField.d.lua:87 #1', { kind: 'nil' })
   }
   public SetClumpSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetClumpSize(size),
-      'GrassField:SetClumpSize .emmylua/GrassField.d.lua:91 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClumpSize(size)
+    checkSdkReturn(result, 'GrassField:SetClumpSize .emmylua/GrassField.d.lua:91 #1', {
+      kind: 'nil',
+    })
   }
   public SetClumpHeightVariation(variation: number): void {
-    checkSdkReturn(
-      this.native.SetClumpHeightVariation(variation),
-      'GrassField:SetClumpHeightVariation .emmylua/GrassField.d.lua:95 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClumpHeightVariation(variation)
+    checkSdkReturn(result, 'GrassField:SetClumpHeightVariation .emmylua/GrassField.d.lua:95 #1', {
+      kind: 'nil',
+    })
   }
   public SetClumpPointing(pointing: number): void {
-    checkSdkReturn(
-      this.native.SetClumpPointing(pointing),
-      'GrassField:SetClumpPointing .emmylua/GrassField.d.lua:99 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClumpPointing(pointing)
+    checkSdkReturn(result, 'GrassField:SetClumpPointing .emmylua/GrassField.d.lua:99 #1', {
+      kind: 'nil',
+    })
   }
   public SetViewDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetViewDistance(distance),
-      'GrassField:SetViewDistance .emmylua/GrassField.d.lua:103 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewDistance(distance)
+    checkSdkReturn(result, 'GrassField:SetViewDistance .emmylua/GrassField.d.lua:103 #1', {
+      kind: 'nil',
+    })
   }
   public SetLodDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetLodDistance(distance),
-      'GrassField:SetLodDistance .emmylua/GrassField.d.lua:107 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLodDistance(distance)
+    checkSdkReturn(result, 'GrassField:SetLodDistance .emmylua/GrassField.d.lua:107 #1', {
+      kind: 'nil',
+    })
   }
   public SetFarLodDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetFarLodDistance(distance),
-      'GrassField:SetFarLodDistance .emmylua/GrassField.d.lua:111 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFarLodDistance(distance)
+    checkSdkReturn(result, 'GrassField:SetFarLodDistance .emmylua/GrassField.d.lua:111 #1', {
+      kind: 'nil',
+    })
   }
   public SetDensityFalloffDistance(distance: number): void {
+    const [result] = this.native.SetDensityFalloffDistance(distance)
     checkSdkReturn(
-      this.native.SetDensityFalloffDistance(distance),
+      result,
       'GrassField:SetDensityFalloffDistance .emmylua/GrassField.d.lua:115 #1',
       { kind: 'nil' },
     )
   }
   public SetMaxSlope(degrees: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSlope(degrees),
-      'GrassField:SetMaxSlope .emmylua/GrassField.d.lua:119 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSlope(degrees)
+    checkSdkReturn(result, 'GrassField:SetMaxSlope .emmylua/GrassField.d.lua:119 #1', {
+      kind: 'nil',
+    })
   }
   public SetWindDirection(direction: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetWindDirection(direction.native),
-      'GrassField:SetWindDirection .emmylua/GrassField.d.lua:123 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindDirection(direction.native)
+    checkSdkReturn(result, 'GrassField:SetWindDirection .emmylua/GrassField.d.lua:123 #1', {
+      kind: 'nil',
+    })
   }
   public SetWindStrength(strength: number): void {
-    checkSdkReturn(
-      this.native.SetWindStrength(strength),
-      'GrassField:SetWindStrength .emmylua/GrassField.d.lua:127 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindStrength(strength)
+    checkSdkReturn(result, 'GrassField:SetWindStrength .emmylua/GrassField.d.lua:127 #1', {
+      kind: 'nil',
+    })
   }
   public SetWindSpeed(speed: number): void {
-    checkSdkReturn(
-      this.native.SetWindSpeed(speed),
-      'GrassField:SetWindSpeed .emmylua/GrassField.d.lua:131 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindSpeed(speed)
+    checkSdkReturn(result, 'GrassField:SetWindSpeed .emmylua/GrassField.d.lua:131 #1', {
+      kind: 'nil',
+    })
   }
   public SetGustSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetGustSize(size),
-      'GrassField:SetGustSize .emmylua/GrassField.d.lua:135 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGustSize(size)
+    checkSdkReturn(result, 'GrassField:SetGustSize .emmylua/GrassField.d.lua:135 #1', {
+      kind: 'nil',
+    })
   }
   public SetFlutter(flutter: number): void {
-    checkSdkReturn(
-      this.native.SetFlutter(flutter),
-      'GrassField:SetFlutter .emmylua/GrassField.d.lua:139 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlutter(flutter)
+    checkSdkReturn(result, 'GrassField:SetFlutter .emmylua/GrassField.d.lua:139 #1', {
+      kind: 'nil',
+    })
   }
   public SetDensityMap(texture: Option<ApiResources.Texture2D>): void {
-    checkSdkReturn(
-      this.native.SetDensityMap(texture.map((v) => v.native).toUndefined()),
-      'GrassField:SetDensityMap .emmylua/GrassField.d.lua:145 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensityMap(texture.map((v) => v.native).toUndefined())
+    checkSdkReturn(result, 'GrassField:SetDensityMap .emmylua/GrassField.d.lua:145 #1', {
+      kind: 'nil',
+    })
   }
   public SetDensityChannel(channel: number): void {
-    checkSdkReturn(
-      this.native.SetDensityChannel(channel),
-      'GrassField:SetDensityChannel .emmylua/GrassField.d.lua:149 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensityChannel(channel)
+    checkSdkReturn(result, 'GrassField:SetDensityChannel .emmylua/GrassField.d.lua:149 #1', {
+      kind: 'nil',
+    })
   }
   public SetDensityRange(range: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetDensityRange(range.native),
-      'GrassField:SetDensityRange .emmylua/GrassField.d.lua:153 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensityRange(range.native)
+    checkSdkReturn(result, 'GrassField:SetDensityRange .emmylua/GrassField.d.lua:153 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorMap(texture: Option<ApiResources.Texture2D>): void {
-    checkSdkReturn(
-      this.native.SetColorMap(texture.map((v) => v.native).toUndefined()),
-      'GrassField:SetColorMap .emmylua/GrassField.d.lua:158 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorMap(texture.map((v) => v.native).toUndefined())
+    checkSdkReturn(result, 'GrassField:SetColorMap .emmylua/GrassField.d.lua:158 #1', {
+      kind: 'nil',
+    })
   }
   public SetControlMap(texture: Option<ApiResources.Texture2D>): void {
-    checkSdkReturn(
-      this.native.SetControlMap(texture.map((v) => v.native).toUndefined()),
-      'GrassField:SetControlMap .emmylua/GrassField.d.lua:164 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetControlMap(texture.map((v) => v.native).toUndefined())
+    checkSdkReturn(result, 'GrassField:SetControlMap .emmylua/GrassField.d.lua:164 #1', {
+      kind: 'nil',
+    })
   }
   public SetFieldSize(size: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetFieldSize(size.native),
-      'GrassField:SetFieldSize .emmylua/GrassField.d.lua:168 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFieldSize(size.native)
+    checkSdkReturn(result, 'GrassField:SetFieldSize .emmylua/GrassField.d.lua:168 #1', {
+      kind: 'nil',
+    })
   }
   public SetInteractor(index: number, position: ApiMath.Vector3, radius: number): void {
-    checkSdkReturn(
-      this.native.SetInteractor(index, position.native, radius),
-      'GrassField:SetInteractor .emmylua/GrassField.d.lua:175 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInteractor(index, position.native, radius)
+    checkSdkReturn(result, 'GrassField:SetInteractor .emmylua/GrassField.d.lua:175 #1', {
+      kind: 'nil',
+    })
   }
   public ClearInteractors(): void {
-    checkSdkReturn(
-      this.native.ClearInteractors(),
-      'GrassField:ClearInteractors .emmylua/GrassField.d.lua:179 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearInteractors()
+    checkSdkReturn(result, 'GrassField:ClearInteractors .emmylua/GrassField.d.lua:179 #1', {
+      kind: 'nil',
+    })
   }
   public SetInteractionStrength(strength: number): void {
-    checkSdkReturn(
-      this.native.SetInteractionStrength(strength),
-      'GrassField:SetInteractionStrength .emmylua/GrassField.d.lua:183 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInteractionStrength(strength)
+    checkSdkReturn(result, 'GrassField:SetInteractionStrength .emmylua/GrassField.d.lua:183 #1', {
+      kind: 'nil',
+    })
   }
   public SetTrampleRecoveryTime(seconds: number): void {
-    checkSdkReturn(
-      this.native.SetTrampleRecoveryTime(seconds),
-      'GrassField:SetTrampleRecoveryTime .emmylua/GrassField.d.lua:188 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTrampleRecoveryTime(seconds)
+    checkSdkReturn(result, 'GrassField:SetTrampleRecoveryTime .emmylua/GrassField.d.lua:188 #1', {
+      kind: 'nil',
+    })
   }
   public SetTrampleAreaSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetTrampleAreaSize(size),
-      'GrassField:SetTrampleAreaSize .emmylua/GrassField.d.lua:193 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTrampleAreaSize(size)
+    checkSdkReturn(result, 'GrassField:SetTrampleAreaSize .emmylua/GrassField.d.lua:193 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaterial(): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -23864,11 +23143,10 @@ export class IKConstraintInstance {
     )
   }
   public SetStiffness(stiffness: number): void {
-    checkSdkReturn(
-      this.native.SetStiffness(stiffness),
-      'IKConstraint:SetStiffness .emmylua/IKConstraint.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStiffness(stiffness)
+    checkSdkReturn(result, 'IKConstraint:SetStiffness .emmylua/IKConstraint.d.lua:12 #1', {
+      kind: 'nil',
+    })
   }
   public GetStretchiness(): number {
     return checkSdkReturn(
@@ -23878,11 +23156,10 @@ export class IKConstraintInstance {
     )
   }
   public SetStretchiness(stretchiness: number): void {
-    checkSdkReturn(
-      this.native.SetStretchiness(stretchiness),
-      'IKConstraint:SetStretchiness .emmylua/IKConstraint.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStretchiness(stretchiness)
+    checkSdkReturn(result, 'IKConstraint:SetStretchiness .emmylua/IKConstraint.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public GetLengthConstraints(): ApiMath.Vector2 {
     return ApiMath.Vector2Instance.wrap(
@@ -23894,11 +23171,10 @@ export class IKConstraintInstance {
     )
   }
   public SetLengthConstraints(lengthConstraints: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetLengthConstraints(lengthConstraints.native),
-      'IKConstraint:SetLengthConstraints .emmylua/IKConstraint.d.lua:26 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLengthConstraints(lengthConstraints.native)
+    checkSdkReturn(result, 'IKConstraint:SetLengthConstraints .emmylua/IKConstraint.d.lua:26 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type IKConstraint = IKConstraintInstance
@@ -23981,11 +23257,10 @@ export class IKEffectorInstance {
     )
   }
   public SetTargetNode(targetNode: Node): void {
-    checkSdkReturn(
-      this.native.SetTargetNode(targetNode.native),
-      'IKEffector:SetTargetNode .emmylua/IKEffector.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetNode(targetNode.native)
+    checkSdkReturn(result, 'IKEffector:SetTargetNode .emmylua/IKEffector.d.lua:22 #1', {
+      kind: 'nil',
+    })
   }
   public GetTargetName(): string {
     return checkSdkReturn(
@@ -23995,11 +23270,10 @@ export class IKEffectorInstance {
     )
   }
   public SetTargetName(nodeName: string): void {
-    checkSdkReturn(
-      this.native.SetTargetName(nodeName),
-      'IKEffector:SetTargetName .emmylua/IKEffector.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetName(nodeName)
+    checkSdkReturn(result, 'IKEffector:SetTargetName .emmylua/IKEffector.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public GetTargetPosition(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -24011,11 +23285,10 @@ export class IKEffectorInstance {
     )
   }
   public SetTargetPosition(targetPosition: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetTargetPosition(targetPosition.native),
-      'IKEffector:SetTargetPosition .emmylua/IKEffector.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetPosition(targetPosition.native)
+    checkSdkReturn(result, 'IKEffector:SetTargetPosition .emmylua/IKEffector.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public GetTargetRotation(): ApiMath.Quaternion {
     return ApiMath.QuaternionInstance.wrap(
@@ -24027,11 +23300,10 @@ export class IKEffectorInstance {
     )
   }
   public SetTargetRotation(targetRotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetTargetRotation(targetRotation.native),
-      'IKEffector:SetTargetRotation .emmylua/IKEffector.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetRotation(targetRotation.native)
+    checkSdkReturn(result, 'IKEffector:SetTargetRotation .emmylua/IKEffector.d.lua:43 #1', {
+      kind: 'nil',
+    })
   }
   public GetChainLength(): number {
     return checkSdkReturn(
@@ -24041,11 +23313,10 @@ export class IKEffectorInstance {
     )
   }
   public SetChainLength(chainLength: number): void {
-    checkSdkReturn(
-      this.native.SetChainLength(chainLength),
-      'IKEffector:SetChainLength .emmylua/IKEffector.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetChainLength(chainLength)
+    checkSdkReturn(result, 'IKEffector:SetChainLength .emmylua/IKEffector.d.lua:50 #1', {
+      kind: 'nil',
+    })
   }
   public GetWeight(): number {
     return checkSdkReturn(
@@ -24055,11 +23326,8 @@ export class IKEffectorInstance {
     )
   }
   public SetWeight(weight: number): void {
-    checkSdkReturn(
-      this.native.SetWeight(weight),
-      'IKEffector:SetWeight .emmylua/IKEffector.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWeight(weight)
+    checkSdkReturn(result, 'IKEffector:SetWeight .emmylua/IKEffector.d.lua:57 #1', { kind: 'nil' })
   }
   public GetRotationWeight(): number {
     return checkSdkReturn(
@@ -24069,11 +23337,10 @@ export class IKEffectorInstance {
     )
   }
   public SetRotationWeight(weight: number): void {
-    checkSdkReturn(
-      this.native.SetRotationWeight(weight),
-      'IKEffector:SetRotationWeight .emmylua/IKEffector.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotationWeight(weight)
+    checkSdkReturn(result, 'IKEffector:SetRotationWeight .emmylua/IKEffector.d.lua:64 #1', {
+      kind: 'nil',
+    })
   }
   public GetRotationDecay(): number {
     return checkSdkReturn(
@@ -24083,11 +23350,10 @@ export class IKEffectorInstance {
     )
   }
   public SetRotationDecay(decay: number): void {
-    checkSdkReturn(
-      this.native.SetRotationDecay(decay),
-      'IKEffector:SetRotationDecay .emmylua/IKEffector.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotationDecay(decay)
+    checkSdkReturn(result, 'IKEffector:SetRotationDecay .emmylua/IKEffector.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type IKEffector = IKEffectorInstance
@@ -24146,72 +23412,64 @@ export class IKSolverInstance {
     return this.native.FABRIK
   }
   public RebuildChainTrees(): void {
-    checkSdkReturn(
-      this.native.RebuildChainTrees(),
-      'IKSolver:RebuildChainTrees .emmylua/IKSolver.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RebuildChainTrees()
+    checkSdkReturn(result, 'IKSolver:RebuildChainTrees .emmylua/IKSolver.d.lua:21 #1', {
+      kind: 'nil',
+    })
   }
   public RecalculateSegmentLengths(): void {
-    checkSdkReturn(
-      this.native.RecalculateSegmentLengths(),
-      'IKSolver:RecalculateSegmentLengths .emmylua/IKSolver.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RecalculateSegmentLengths()
+    checkSdkReturn(result, 'IKSolver:RecalculateSegmentLengths .emmylua/IKSolver.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
   public CalculateJointRotations(): void {
-    checkSdkReturn(
-      this.native.CalculateJointRotations(),
-      'IKSolver:CalculateJointRotations .emmylua/IKSolver.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CalculateJointRotations()
+    checkSdkReturn(result, 'IKSolver:CalculateJointRotations .emmylua/IKSolver.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public Solve(): void {
-    checkSdkReturn(this.native.Solve(), 'IKSolver:Solve .emmylua/IKSolver.d.lua:30 #1', {
+    const [result] = this.native.Solve()
+    checkSdkReturn(result, 'IKSolver:Solve .emmylua/IKSolver.d.lua:30 #1', {
       kind: 'nil',
     })
   }
   public ApplyOriginalPoseToScene(): void {
-    checkSdkReturn(
-      this.native.ApplyOriginalPoseToScene(),
-      'IKSolver:ApplyOriginalPoseToScene .emmylua/IKSolver.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyOriginalPoseToScene()
+    checkSdkReturn(result, 'IKSolver:ApplyOriginalPoseToScene .emmylua/IKSolver.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public ApplySceneToOriginalPose(): void {
-    checkSdkReturn(
-      this.native.ApplySceneToOriginalPose(),
-      'IKSolver:ApplySceneToOriginalPose .emmylua/IKSolver.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplySceneToOriginalPose()
+    checkSdkReturn(result, 'IKSolver:ApplySceneToOriginalPose .emmylua/IKSolver.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyActivePoseToScene(): void {
-    checkSdkReturn(
-      this.native.ApplyActivePoseToScene(),
-      'IKSolver:ApplyActivePoseToScene .emmylua/IKSolver.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyActivePoseToScene()
+    checkSdkReturn(result, 'IKSolver:ApplyActivePoseToScene .emmylua/IKSolver.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public ApplySceneToActivePose(): void {
-    checkSdkReturn(
-      this.native.ApplySceneToActivePose(),
-      'IKSolver:ApplySceneToActivePose .emmylua/IKSolver.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplySceneToActivePose()
+    checkSdkReturn(result, 'IKSolver:ApplySceneToActivePose .emmylua/IKSolver.d.lua:42 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyOriginalPoseToActivePose(): void {
-    checkSdkReturn(
-      this.native.ApplyOriginalPoseToActivePose(),
-      'IKSolver:ApplyOriginalPoseToActivePose .emmylua/IKSolver.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyOriginalPoseToActivePose()
+    checkSdkReturn(result, 'IKSolver:ApplyOriginalPoseToActivePose .emmylua/IKSolver.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public DrawDebugGeometry(depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
-      'IKSolver:DrawDebugGeometry .emmylua/IKSolver.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(depthTest)
+    checkSdkReturn(result, 'IKSolver:DrawDebugGeometry .emmylua/IKSolver.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type IKSolver = IKSolverInstance
@@ -24240,11 +23498,10 @@ export class KawaiiPhysicsInstance {
     return this.native.diagnostic
   }
   public SetRootBoneName(value: string): void {
-    checkSdkReturn(
-      this.native.SetRootBoneName(value),
-      'KawaiiPhysics:SetRootBoneName .emmylua/KawaiiPhysics.d.lua:252 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRootBoneName(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetRootBoneName .emmylua/KawaiiPhysics.d.lua:252 #1', {
+      kind: 'nil',
+    })
   }
   public GetRootBoneName(): string {
     return checkSdkReturn(
@@ -24254,8 +23511,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetExcludeBoneNames(value: ReadonlyArray<string>): void {
+    const [result] = this.native.SetExcludeBoneNames(value)
     checkSdkReturn(
-      this.native.SetExcludeBoneNames(value),
+      result,
       'KawaiiPhysics:SetExcludeBoneNames .emmylua/KawaiiPhysics.d.lua:260 #1',
       { kind: 'nil' },
     )
@@ -24268,11 +23526,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetDummyBoneLength(value: number): void {
-    checkSdkReturn(
-      this.native.SetDummyBoneLength(value),
-      'KawaiiPhysics:SetDummyBoneLength .emmylua/KawaiiPhysics.d.lua:268 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDummyBoneLength(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetDummyBoneLength .emmylua/KawaiiPhysics.d.lua:268 #1', {
+      kind: 'nil',
+    })
   }
   public GetDummyBoneLength(): number {
     return checkSdkReturn(
@@ -24282,8 +23539,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneSubdivisionCount(value: number): void {
+    const [result] = this.native.SetBoneSubdivisionCount(value)
     checkSdkReturn(
-      this.native.SetBoneSubdivisionCount(value),
+      result,
       'KawaiiPhysics:SetBoneSubdivisionCount .emmylua/KawaiiPhysics.d.lua:276 #1',
       { kind: 'nil' },
     )
@@ -24296,8 +23554,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneSubdivisionCollisionOnly(value: boolean): void {
+    const [result] = this.native.SetBoneSubdivisionCollisionOnly(value)
     checkSdkReturn(
-      this.native.SetBoneSubdivisionCollisionOnly(value),
+      result,
       'KawaiiPhysics:SetBoneSubdivisionCollisionOnly .emmylua/KawaiiPhysics.d.lua:284 #1',
       { kind: 'nil' },
     )
@@ -24310,8 +23569,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneSubdivisionDensifyByRadius(value: boolean): void {
+    const [result] = this.native.SetBoneSubdivisionDensifyByRadius(value)
     checkSdkReturn(
-      this.native.SetBoneSubdivisionDensifyByRadius(value),
+      result,
       'KawaiiPhysics:SetBoneSubdivisionDensifyByRadius .emmylua/KawaiiPhysics.d.lua:292 #1',
       { kind: 'nil' },
     )
@@ -24324,8 +23584,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneConstraintSubdivisionCount(value: number): void {
+    const [result] = this.native.SetBoneConstraintSubdivisionCount(value)
     checkSdkReturn(
-      this.native.SetBoneConstraintSubdivisionCount(value),
+      result,
       'KawaiiPhysics:SetBoneConstraintSubdivisionCount .emmylua/KawaiiPhysics.d.lua:300 #1',
       { kind: 'nil' },
     )
@@ -24338,8 +23599,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneConstraintSubdivisionFeedbackScale(value: number): void {
+    const [result] = this.native.SetBoneConstraintSubdivisionFeedbackScale(value)
     checkSdkReturn(
-      this.native.SetBoneConstraintSubdivisionFeedbackScale(value),
+      result,
       'KawaiiPhysics:SetBoneConstraintSubdivisionFeedbackScale .emmylua/KawaiiPhysics.d.lua:308 #1',
       { kind: 'nil' },
     )
@@ -24352,8 +23614,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneConstraintGlobalComplianceType(value: number): void {
+    const [result] = this.native.SetBoneConstraintGlobalComplianceType(value)
     checkSdkReturn(
-      this.native.SetBoneConstraintGlobalComplianceType(value),
+      result,
       'KawaiiPhysics:SetBoneConstraintGlobalComplianceType .emmylua/KawaiiPhysics.d.lua:316 #1',
       { kind: 'nil' },
     )
@@ -24366,8 +23629,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneConstraintIterationCountBeforeCollision(value: number): void {
+    const [result] = this.native.SetBoneConstraintIterationCountBeforeCollision(value)
     checkSdkReturn(
-      this.native.SetBoneConstraintIterationCountBeforeCollision(value),
+      result,
       'KawaiiPhysics:SetBoneConstraintIterationCountBeforeCollision .emmylua/KawaiiPhysics.d.lua:324 #1',
       { kind: 'nil' },
     )
@@ -24380,8 +23644,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneConstraintIterationCountAfterCollision(value: number): void {
+    const [result] = this.native.SetBoneConstraintIterationCountAfterCollision(value)
     checkSdkReturn(
-      this.native.SetBoneConstraintIterationCountAfterCollision(value),
+      result,
       'KawaiiPhysics:SetBoneConstraintIterationCountAfterCollision .emmylua/KawaiiPhysics.d.lua:332 #1',
       { kind: 'nil' },
     )
@@ -24394,8 +23659,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetAutoAddChildDummyBoneConstraint(value: boolean): void {
+    const [result] = this.native.SetAutoAddChildDummyBoneConstraint(value)
     checkSdkReturn(
-      this.native.SetAutoAddChildDummyBoneConstraint(value),
+      result,
       'KawaiiPhysics:SetAutoAddChildDummyBoneConstraint .emmylua/KawaiiPhysics.d.lua:340 #1',
       { kind: 'nil' },
     )
@@ -24408,8 +23674,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetSimpleExternalForce(value: ApiMath.Vector3): void {
+    const [result] = this.native.SetSimpleExternalForce(value.native)
     checkSdkReturn(
-      this.native.SetSimpleExternalForce(value.native),
+      result,
       'KawaiiPhysics:SetSimpleExternalForce .emmylua/KawaiiPhysics.d.lua:348 #1',
       { kind: 'nil' },
     )
@@ -24424,8 +23691,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetUseWorldSpaceSimpleExternalForce(value: boolean): void {
+    const [result] = this.native.SetUseWorldSpaceSimpleExternalForce(value)
     checkSdkReturn(
-      this.native.SetUseWorldSpaceSimpleExternalForce(value),
+      result,
       'KawaiiPhysics:SetUseWorldSpaceSimpleExternalForce .emmylua/KawaiiPhysics.d.lua:356 #1',
       { kind: 'nil' },
     )
@@ -24438,11 +23706,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetPhysicsSettings(value: ApiResources.KawaiiPhysicsSettings): void {
-    checkSdkReturn(
-      this.native.SetPhysicsSettings(value.native),
-      'KawaiiPhysics:SetPhysicsSettings .emmylua/KawaiiPhysics.d.lua:364 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPhysicsSettings(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:SetPhysicsSettings .emmylua/KawaiiPhysics.d.lua:364 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhysicsSettings(): ApiResources.KawaiiPhysicsSettings {
     return ApiResources.KawaiiPhysicsSettingsInstance.wrap(
@@ -24454,11 +23721,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetGravity(value: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetGravity(value.native),
-      'KawaiiPhysics:SetGravity .emmylua/KawaiiPhysics.d.lua:372 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravity(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:SetGravity .emmylua/KawaiiPhysics.d.lua:372 #1', {
+      kind: 'nil',
+    })
   }
   public GetGravity(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -24470,8 +23736,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetTeleportDistanceThreshold(value: number): void {
+    const [result] = this.native.SetTeleportDistanceThreshold(value)
     checkSdkReturn(
-      this.native.SetTeleportDistanceThreshold(value),
+      result,
       'KawaiiPhysics:SetTeleportDistanceThreshold .emmylua/KawaiiPhysics.d.lua:380 #1',
       { kind: 'nil' },
     )
@@ -24484,8 +23751,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetTeleportRotationThreshold(value: number): void {
+    const [result] = this.native.SetTeleportRotationThreshold(value)
     checkSdkReturn(
-      this.native.SetTeleportRotationThreshold(value),
+      result,
       'KawaiiPhysics:SetTeleportRotationThreshold .emmylua/KawaiiPhysics.d.lua:388 #1',
       { kind: 'nil' },
     )
@@ -24498,11 +23766,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetBoneForwardAxis(value: number): void {
-    checkSdkReturn(
-      this.native.SetBoneForwardAxis(value),
-      'KawaiiPhysics:SetBoneForwardAxis .emmylua/KawaiiPhysics.d.lua:396 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoneForwardAxis(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetBoneForwardAxis .emmylua/KawaiiPhysics.d.lua:396 #1', {
+      kind: 'nil',
+    })
   }
   public GetBoneForwardAxis(): number {
     return checkSdkReturn(
@@ -24512,11 +23779,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetTargetFramerate(value: number): void {
-    checkSdkReturn(
-      this.native.SetTargetFramerate(value),
-      'KawaiiPhysics:SetTargetFramerate .emmylua/KawaiiPhysics.d.lua:404 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTargetFramerate(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetTargetFramerate .emmylua/KawaiiPhysics.d.lua:404 #1', {
+      kind: 'nil',
+    })
   }
   public GetTargetFramerate(): number {
     return checkSdkReturn(
@@ -24526,8 +23792,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetPlanarConstraint(value: number): void {
+    const [result] = this.native.SetPlanarConstraint(value)
     checkSdkReturn(
-      this.native.SetPlanarConstraint(value),
+      result,
       'KawaiiPhysics:SetPlanarConstraint .emmylua/KawaiiPhysics.d.lua:412 #1',
       { kind: 'nil' },
     )
@@ -24540,8 +23807,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetSkelCompMoveScale(value: ApiMath.Vector3): void {
+    const [result] = this.native.SetSkelCompMoveScale(value.native)
     checkSdkReturn(
-      this.native.SetSkelCompMoveScale(value.native),
+      result,
       'KawaiiPhysics:SetSkelCompMoveScale .emmylua/KawaiiPhysics.d.lua:420 #1',
       { kind: 'nil' },
     )
@@ -24556,11 +23824,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetWarmUpFrames(value: number): void {
-    checkSdkReturn(
-      this.native.SetWarmUpFrames(value),
-      'KawaiiPhysics:SetWarmUpFrames .emmylua/KawaiiPhysics.d.lua:428 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWarmUpFrames(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetWarmUpFrames .emmylua/KawaiiPhysics.d.lua:428 #1', {
+      kind: 'nil',
+    })
   }
   public GetWarmUpFrames(): number {
     return checkSdkReturn(
@@ -24570,8 +23837,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetUseWarmUpWhenResetDynamics(value: boolean): void {
+    const [result] = this.native.SetUseWarmUpWhenResetDynamics(value)
     checkSdkReturn(
-      this.native.SetUseWarmUpWhenResetDynamics(value),
+      result,
       'KawaiiPhysics:SetUseWarmUpWhenResetDynamics .emmylua/KawaiiPhysics.d.lua:436 #1',
       { kind: 'nil' },
     )
@@ -24584,8 +23852,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetUseWorldSpaceGravity(value: boolean): void {
+    const [result] = this.native.SetUseWorldSpaceGravity(value)
     checkSdkReturn(
-      this.native.SetUseWorldSpaceGravity(value),
+      result,
       'KawaiiPhysics:SetUseWorldSpaceGravity .emmylua/KawaiiPhysics.d.lua:444 #1',
       { kind: 'nil' },
     )
@@ -24598,8 +23867,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetUseFixedSubstepping(value: boolean): void {
+    const [result] = this.native.SetUseFixedSubstepping(value)
     checkSdkReturn(
-      this.native.SetUseFixedSubstepping(value),
+      result,
       'KawaiiPhysics:SetUseFixedSubstepping .emmylua/KawaiiPhysics.d.lua:452 #1',
       { kind: 'nil' },
     )
@@ -24612,11 +23882,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetMaxSubsteps(value: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSubsteps(value),
-      'KawaiiPhysics:SetMaxSubsteps .emmylua/KawaiiPhysics.d.lua:460 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSubsteps(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetMaxSubsteps .emmylua/KawaiiPhysics.d.lua:460 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaxSubsteps(): number {
     return checkSdkReturn(
@@ -24626,11 +23895,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetSimulationSpace(value: number): void {
-    checkSdkReturn(
-      this.native.SetSimulationSpace(value),
-      'KawaiiPhysics:SetSimulationSpace .emmylua/KawaiiPhysics.d.lua:468 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSimulationSpace(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetSimulationSpace .emmylua/KawaiiPhysics.d.lua:468 #1', {
+      kind: 'nil',
+    })
   }
   public GetSimulationSpace(): number {
     return checkSdkReturn(
@@ -24640,8 +23908,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetSimulationBaseBoneName(value: string): void {
+    const [result] = this.native.SetSimulationBaseBoneName(value)
     checkSdkReturn(
-      this.native.SetSimulationBaseBoneName(value),
+      result,
       'KawaiiPhysics:SetSimulationBaseBoneName .emmylua/KawaiiPhysics.d.lua:476 #1',
       { kind: 'nil' },
     )
@@ -24654,15 +23923,17 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddAdditionalRootBone(value: ApiResources.KawaiiPhysicsRootBoneSetting): void {
+    const [result] = this.native.AddAdditionalRootBone(value.native)
     checkSdkReturn(
-      this.native.AddAdditionalRootBone(value.native),
+      result,
       'KawaiiPhysics:AddAdditionalRootBone .emmylua/KawaiiPhysics.d.lua:484 #1',
       { kind: 'nil' },
     )
   }
   public ClearAdditionalRootBones(): void {
+    const [result] = this.native.ClearAdditionalRootBones()
     checkSdkReturn(
-      this.native.ClearAdditionalRootBones(),
+      result,
       'KawaiiPhysics:ClearAdditionalRootBones .emmylua/KawaiiPhysics.d.lua:487 #1',
       { kind: 'nil' },
     )
@@ -24694,15 +23965,15 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddSphericalLimit(value: ApiResources.KawaiiPhysicsSphericalLimit): void {
-    checkSdkReturn(
-      this.native.AddSphericalLimit(value.native),
-      'KawaiiPhysics:AddSphericalLimit .emmylua/KawaiiPhysics.d.lua:504 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddSphericalLimit(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:AddSphericalLimit .emmylua/KawaiiPhysics.d.lua:504 #1', {
+      kind: 'nil',
+    })
   }
   public ClearSphericalLimits(): void {
+    const [result] = this.native.ClearSphericalLimits()
     checkSdkReturn(
-      this.native.ClearSphericalLimits(),
+      result,
       'KawaiiPhysics:ClearSphericalLimits .emmylua/KawaiiPhysics.d.lua:507 #1',
       { kind: 'nil' },
     )
@@ -24734,18 +24005,16 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddCapsuleLimit(value: ApiResources.KawaiiPhysicsCapsuleLimit): void {
-    checkSdkReturn(
-      this.native.AddCapsuleLimit(value.native),
-      'KawaiiPhysics:AddCapsuleLimit .emmylua/KawaiiPhysics.d.lua:524 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddCapsuleLimit(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:AddCapsuleLimit .emmylua/KawaiiPhysics.d.lua:524 #1', {
+      kind: 'nil',
+    })
   }
   public ClearCapsuleLimits(): void {
-    checkSdkReturn(
-      this.native.ClearCapsuleLimits(),
-      'KawaiiPhysics:ClearCapsuleLimits .emmylua/KawaiiPhysics.d.lua:527 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearCapsuleLimits()
+    checkSdkReturn(result, 'KawaiiPhysics:ClearCapsuleLimits .emmylua/KawaiiPhysics.d.lua:527 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumCapsuleLimits(): number {
     return checkSdkReturn(
@@ -24771,18 +24040,16 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddBoxLimit(value: ApiResources.KawaiiPhysicsBoxLimit): void {
-    checkSdkReturn(
-      this.native.AddBoxLimit(value.native),
-      'KawaiiPhysics:AddBoxLimit .emmylua/KawaiiPhysics.d.lua:544 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddBoxLimit(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:AddBoxLimit .emmylua/KawaiiPhysics.d.lua:544 #1', {
+      kind: 'nil',
+    })
   }
   public ClearBoxLimits(): void {
-    checkSdkReturn(
-      this.native.ClearBoxLimits(),
-      'KawaiiPhysics:ClearBoxLimits .emmylua/KawaiiPhysics.d.lua:547 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearBoxLimits()
+    checkSdkReturn(result, 'KawaiiPhysics:ClearBoxLimits .emmylua/KawaiiPhysics.d.lua:547 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumBoxLimits(): number {
     return checkSdkReturn(
@@ -24808,18 +24075,16 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddPlanarLimit(value: ApiResources.KawaiiPhysicsPlanarLimit): void {
-    checkSdkReturn(
-      this.native.AddPlanarLimit(value.native),
-      'KawaiiPhysics:AddPlanarLimit .emmylua/KawaiiPhysics.d.lua:564 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddPlanarLimit(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:AddPlanarLimit .emmylua/KawaiiPhysics.d.lua:564 #1', {
+      kind: 'nil',
+    })
   }
   public ClearPlanarLimits(): void {
-    checkSdkReturn(
-      this.native.ClearPlanarLimits(),
-      'KawaiiPhysics:ClearPlanarLimits .emmylua/KawaiiPhysics.d.lua:567 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearPlanarLimits()
+    checkSdkReturn(result, 'KawaiiPhysics:ClearPlanarLimits .emmylua/KawaiiPhysics.d.lua:567 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumPlanarLimits(): number {
     return checkSdkReturn(
@@ -24845,15 +24110,15 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddBoneConstraint(value: ApiResources.KawaiiPhysicsModifyBoneConstraint): void {
-    checkSdkReturn(
-      this.native.AddBoneConstraint(value.native),
-      'KawaiiPhysics:AddBoneConstraint .emmylua/KawaiiPhysics.d.lua:584 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddBoneConstraint(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:AddBoneConstraint .emmylua/KawaiiPhysics.d.lua:584 #1', {
+      kind: 'nil',
+    })
   }
   public ClearBoneConstraints(): void {
+    const [result] = this.native.ClearBoneConstraints()
     checkSdkReturn(
-      this.native.ClearBoneConstraints(),
+      result,
       'KawaiiPhysics:ClearBoneConstraints .emmylua/KawaiiPhysics.d.lua:587 #1',
       { kind: 'nil' },
     )
@@ -24888,18 +24153,16 @@ export class KawaiiPhysicsInstance {
     )
   }
   public AddSyncBone(value: ApiResources.KawaiiPhysicsSyncBone): void {
-    checkSdkReturn(
-      this.native.AddSyncBone(value.native),
-      'KawaiiPhysics:AddSyncBone .emmylua/KawaiiPhysics.d.lua:604 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddSyncBone(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:AddSyncBone .emmylua/KawaiiPhysics.d.lua:604 #1', {
+      kind: 'nil',
+    })
   }
   public ClearSyncBones(): void {
-    checkSdkReturn(
-      this.native.ClearSyncBones(),
-      'KawaiiPhysics:ClearSyncBones .emmylua/KawaiiPhysics.d.lua:607 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearSyncBones()
+    checkSdkReturn(result, 'KawaiiPhysics:ClearSyncBones .emmylua/KawaiiPhysics.d.lua:607 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumSyncBones(): number {
     return checkSdkReturn(
@@ -24925,8 +24188,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetDampingCurveData(value: ApiResources.FloatCurve): void {
+    const [result] = this.native.SetDampingCurveData(value.native)
     checkSdkReturn(
-      this.native.SetDampingCurveData(value.native),
+      result,
       'KawaiiPhysics:SetDampingCurveData .emmylua/KawaiiPhysics.d.lua:624 #1',
       { kind: 'nil' },
     )
@@ -24941,8 +24205,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetStiffnessCurveData(value: ApiResources.FloatCurve): void {
+    const [result] = this.native.SetStiffnessCurveData(value.native)
     checkSdkReturn(
-      this.native.SetStiffnessCurveData(value.native),
+      result,
       'KawaiiPhysics:SetStiffnessCurveData .emmylua/KawaiiPhysics.d.lua:632 #1',
       { kind: 'nil' },
     )
@@ -24957,8 +24222,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetWorldDampingLocationCurveData(value: ApiResources.FloatCurve): void {
+    const [result] = this.native.SetWorldDampingLocationCurveData(value.native)
     checkSdkReturn(
-      this.native.SetWorldDampingLocationCurveData(value.native),
+      result,
       'KawaiiPhysics:SetWorldDampingLocationCurveData .emmylua/KawaiiPhysics.d.lua:640 #1',
       { kind: 'nil' },
     )
@@ -24973,8 +24239,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetWorldDampingRotationCurveData(value: ApiResources.FloatCurve): void {
+    const [result] = this.native.SetWorldDampingRotationCurveData(value.native)
     checkSdkReturn(
-      this.native.SetWorldDampingRotationCurveData(value.native),
+      result,
       'KawaiiPhysics:SetWorldDampingRotationCurveData .emmylua/KawaiiPhysics.d.lua:648 #1',
       { kind: 'nil' },
     )
@@ -24989,11 +24256,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetRadiusCurveData(value: ApiResources.FloatCurve): void {
-    checkSdkReturn(
-      this.native.SetRadiusCurveData(value.native),
-      'KawaiiPhysics:SetRadiusCurveData .emmylua/KawaiiPhysics.d.lua:656 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRadiusCurveData(value.native)
+    checkSdkReturn(result, 'KawaiiPhysics:SetRadiusCurveData .emmylua/KawaiiPhysics.d.lua:656 #1', {
+      kind: 'nil',
+    })
   }
   public GetRadiusCurveData(): ApiResources.FloatCurve {
     return ApiResources.FloatCurveInstance.wrap(
@@ -25005,8 +24271,9 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetLimitAngleCurveData(value: ApiResources.FloatCurve): void {
+    const [result] = this.native.SetLimitAngleCurveData(value.native)
     checkSdkReturn(
-      this.native.SetLimitAngleCurveData(value.native),
+      result,
       'KawaiiPhysics:SetLimitAngleCurveData .emmylua/KawaiiPhysics.d.lua:664 #1',
       { kind: 'nil' },
     )
@@ -25021,11 +24288,10 @@ export class KawaiiPhysicsInstance {
     )
   }
   public SetAlpha(alpha: number): void {
-    checkSdkReturn(
-      this.native.SetAlpha(alpha),
-      'KawaiiPhysics:SetAlpha .emmylua/KawaiiPhysics.d.lua:672 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAlpha(alpha)
+    checkSdkReturn(result, 'KawaiiPhysics:SetAlpha .emmylua/KawaiiPhysics.d.lua:672 #1', {
+      kind: 'nil',
+    })
   }
   public GetAlpha(): number {
     return checkSdkReturn(
@@ -25035,18 +24301,16 @@ export class KawaiiPhysicsInstance {
     )
   }
   public ResetDynamics(): void {
-    checkSdkReturn(
-      this.native.ResetDynamics(),
-      'KawaiiPhysics:ResetDynamics .emmylua/KawaiiPhysics.d.lua:679 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetDynamics()
+    checkSdkReturn(result, 'KawaiiPhysics:ResetDynamics .emmylua/KawaiiPhysics.d.lua:679 #1', {
+      kind: 'nil',
+    })
   }
   public SetNeedWarmUp(value: boolean): void {
-    checkSdkReturn(
-      this.native.SetNeedWarmUp(value),
-      'KawaiiPhysics:SetNeedWarmUp .emmylua/KawaiiPhysics.d.lua:684 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNeedWarmUp(value)
+    checkSdkReturn(result, 'KawaiiPhysics:SetNeedWarmUp .emmylua/KawaiiPhysics.d.lua:684 #1', {
+      kind: 'nil',
+    })
   }
   public GetNeedWarmUp(): boolean {
     return checkSdkReturn(
@@ -25168,36 +24432,41 @@ export class KinematicCharacterControllerInstance {
     return PhysicsWorldInstance.wrap(this.native.physicsWorld)
   }
   public SetCollisionLayer(layer: number): void {
+    const [result] = this.native.SetCollisionLayer(layer)
     checkSdkReturn(
-      this.native.SetCollisionLayer(layer),
+      result,
       'KinematicCharacterController:SetCollisionLayer .emmylua/KinematicCharacterController.d.lua:25 #1',
       { kind: 'nil' },
     )
   }
   public SetCollisionMask(mask: number): void {
+    const [result] = this.native.SetCollisionMask(mask)
     checkSdkReturn(
-      this.native.SetCollisionMask(mask),
+      result,
       'KinematicCharacterController:SetCollisionMask .emmylua/KinematicCharacterController.d.lua:29 #1',
       { kind: 'nil' },
     )
   }
   public SetCollisionLayerAndMask(layer: number, mask: number): void {
+    const [result] = this.native.SetCollisionLayerAndMask(layer, mask)
     checkSdkReturn(
-      this.native.SetCollisionLayerAndMask(layer, mask),
+      result,
       'KinematicCharacterController:SetCollisionLayerAndMask .emmylua/KinematicCharacterController.d.lua:34 #1',
       { kind: 'nil' },
     )
   }
   public SetGravity(gravity: ApiMath.Vector3): void {
+    const [result] = this.native.SetGravity(gravity.native)
     checkSdkReturn(
-      this.native.SetGravity(gravity.native),
+      result,
       'KinematicCharacterController:SetGravity .emmylua/KinematicCharacterController.d.lua:38 #1',
       { kind: 'nil' },
     )
   }
   public SetGravityFactor(factor: number): void {
+    const [result] = this.native.SetGravityFactor(factor)
     checkSdkReturn(
-      this.native.SetGravityFactor(factor),
+      result,
       'KinematicCharacterController:SetGravityFactor .emmylua/KinematicCharacterController.d.lua:42 #1',
       { kind: 'nil' },
     )
@@ -25210,8 +24479,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetLinearDamping(damping: number): void {
+    const [result] = this.native.SetLinearDamping(damping)
     checkSdkReturn(
-      this.native.SetLinearDamping(damping),
+      result,
       'KinematicCharacterController:SetLinearDamping .emmylua/KinematicCharacterController.d.lua:49 #1',
       { kind: 'nil' },
     )
@@ -25224,8 +24494,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetAngularDamping(angularDamping: number): void {
+    const [result] = this.native.SetAngularDamping(angularDamping)
     checkSdkReturn(
-      this.native.SetAngularDamping(angularDamping),
+      result,
       'KinematicCharacterController:SetAngularDamping .emmylua/KinematicCharacterController.d.lua:56 #1',
       { kind: 'nil' },
     )
@@ -25238,8 +24509,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetStepHeight(stepHeight: number): void {
+    const [result] = this.native.SetStepHeight(stepHeight)
     checkSdkReturn(
-      this.native.SetStepHeight(stepHeight),
+      result,
       'KinematicCharacterController:SetStepHeight .emmylua/KinematicCharacterController.d.lua:63 #1',
       { kind: 'nil' },
     )
@@ -25252,8 +24524,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetMaxJumpHeight(maxJumpHeight: number): void {
+    const [result] = this.native.SetMaxJumpHeight(maxJumpHeight)
     checkSdkReturn(
-      this.native.SetMaxJumpHeight(maxJumpHeight),
+      result,
       'KinematicCharacterController:SetMaxJumpHeight .emmylua/KinematicCharacterController.d.lua:70 #1',
       { kind: 'nil' },
     )
@@ -25266,8 +24539,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetFallSpeed(fallSpeed: number): void {
+    const [result] = this.native.SetFallSpeed(fallSpeed)
     checkSdkReturn(
-      this.native.SetFallSpeed(fallSpeed),
+      result,
       'KinematicCharacterController:SetFallSpeed .emmylua/KinematicCharacterController.d.lua:77 #1',
       { kind: 'nil' },
     )
@@ -25280,8 +24554,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetJumpSpeed(jumpSpeed: number): void {
+    const [result] = this.native.SetJumpSpeed(jumpSpeed)
     checkSdkReturn(
-      this.native.SetJumpSpeed(jumpSpeed),
+      result,
       'KinematicCharacterController:SetJumpSpeed .emmylua/KinematicCharacterController.d.lua:84 #1',
       { kind: 'nil' },
     )
@@ -25294,8 +24569,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetMaxSlope(maxSlope: number): void {
+    const [result] = this.native.SetMaxSlope(maxSlope)
     checkSdkReturn(
-      this.native.SetMaxSlope(maxSlope),
+      result,
       'KinematicCharacterController:SetMaxSlope .emmylua/KinematicCharacterController.d.lua:91 #1',
       { kind: 'nil' },
     )
@@ -25308,8 +24584,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetWalkDirection(walkDir: ApiMath.Vector3): void {
+    const [result] = this.native.SetWalkDirection(walkDir.native)
     checkSdkReturn(
-      this.native.SetWalkDirection(walkDir.native),
+      result,
       'KinematicCharacterController:SetWalkDirection .emmylua/KinematicCharacterController.d.lua:98 #1',
       { kind: 'nil' },
     )
@@ -25322,8 +24599,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public ApplyImpulse(impulse: ApiMath.Vector3): void {
+    const [result] = this.native.ApplyImpulse(impulse.native)
     checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native),
+      result,
       'KinematicCharacterController:ApplyImpulse .emmylua/KinematicCharacterController.d.lua:109 #1',
       { kind: 'nil' },
     )
@@ -25336,8 +24614,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetAngularVelocity(velocity: ApiMath.Vector3): void {
+    const [result] = this.native.SetAngularVelocity(velocity.native)
     checkSdkReturn(
-      this.native.SetAngularVelocity(velocity.native),
+      result,
       'KinematicCharacterController:SetAngularVelocity .emmylua/KinematicCharacterController.d.lua:116 #1',
       { kind: 'nil' },
     )
@@ -25352,8 +24631,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public SetLinearVelocity(velocity: ApiMath.Vector3): void {
+    const [result] = this.native.SetLinearVelocity(velocity.native)
     checkSdkReturn(
-      this.native.SetLinearVelocity(velocity.native),
+      result,
       'KinematicCharacterController:SetLinearVelocity .emmylua/KinematicCharacterController.d.lua:123 #1',
       { kind: 'nil' },
     )
@@ -25368,8 +24648,9 @@ export class KinematicCharacterControllerInstance {
     )
   }
   public Warp(position: ApiMath.Vector3): void {
+    const [result] = this.native.Warp(position.native)
     checkSdkReturn(
-      this.native.Warp(position.native),
+      result,
       'KinematicCharacterController:Warp .emmylua/KinematicCharacterController.d.lua:130 #1',
       { kind: 'nil' },
     )
@@ -25383,13 +24664,14 @@ export class KinematicCharacterControllerInstance {
       ),
     )
   }
-  public Jump(): void
-  public Jump(jump: ApiMath.Vector3): void
+  public Jump(...args: []): void
+  public Jump(...args: [jump: ApiMath.Vector3]): void
   public Jump(...options: [] | [jump: ApiMath.Vector3]): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.Jump()
         checkSdkReturn(
-          this.native.Jump(),
+          result,
           'KinematicCharacterController:Jump .emmylua/KinematicCharacterController.d.lua:105 #1',
           { kind: 'nil' },
         )
@@ -25397,8 +24679,9 @@ export class KinematicCharacterControllerInstance {
       }
       case 1: {
         const [jump] = options
+        const [result] = this.native.Jump(jump.native)
         checkSdkReturn(
-          this.native.Jump(jump.native),
+          result,
           'KinematicCharacterController:Jump .emmylua/KinematicCharacterController.d.lua:105 #1',
           { kind: 'nil' },
         )
@@ -25481,11 +24764,10 @@ export class LocalFogVolumeInstance {
     this.native.maxDrawDistance = value
   }
   public SetAlbedo(albedo: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetAlbedo(albedo.native),
-      'LocalFogVolume:SetAlbedo .emmylua/LocalFogVolume.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAlbedo(albedo.native)
+    checkSdkReturn(result, 'LocalFogVolume:SetAlbedo .emmylua/LocalFogVolume.d.lua:17 #1', {
+      kind: 'nil',
+    })
   }
   public GetAlbedo(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -25497,11 +24779,10 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetEmissive(emissive: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetEmissive(emissive.native),
-      'LocalFogVolume:SetEmissive .emmylua/LocalFogVolume.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEmissive(emissive.native)
+    checkSdkReturn(result, 'LocalFogVolume:SetEmissive .emmylua/LocalFogVolume.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
   public GetEmissive(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -25513,8 +24794,9 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetRadialExtinction(extinction: number): void {
+    const [result] = this.native.SetRadialExtinction(extinction)
     checkSdkReturn(
-      this.native.SetRadialExtinction(extinction),
+      result,
       'LocalFogVolume:SetRadialExtinction .emmylua/LocalFogVolume.d.lua:31 #1',
       { kind: 'nil' },
     )
@@ -25527,8 +24809,9 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetHeightExtinction(extinction: number): void {
+    const [result] = this.native.SetHeightExtinction(extinction)
     checkSdkReturn(
-      this.native.SetHeightExtinction(extinction),
+      result,
       'LocalFogVolume:SetHeightExtinction .emmylua/LocalFogVolume.d.lua:38 #1',
       { kind: 'nil' },
     )
@@ -25541,11 +24824,10 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetHeightFalloff(falloff: number): void {
-    checkSdkReturn(
-      this.native.SetHeightFalloff(falloff),
-      'LocalFogVolume:SetHeightFalloff .emmylua/LocalFogVolume.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeightFalloff(falloff)
+    checkSdkReturn(result, 'LocalFogVolume:SetHeightFalloff .emmylua/LocalFogVolume.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public GetHeightFalloff(): number {
     return checkSdkReturn(
@@ -25555,11 +24837,10 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetRadialFalloff(falloff: number): void {
-    checkSdkReturn(
-      this.native.SetRadialFalloff(falloff),
-      'LocalFogVolume:SetRadialFalloff .emmylua/LocalFogVolume.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRadialFalloff(falloff)
+    checkSdkReturn(result, 'LocalFogVolume:SetRadialFalloff .emmylua/LocalFogVolume.d.lua:52 #1', {
+      kind: 'nil',
+    })
   }
   public GetRadialFalloff(): number {
     return checkSdkReturn(
@@ -25569,11 +24850,10 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetPhaseG(phaseG: number): void {
-    checkSdkReturn(
-      this.native.SetPhaseG(phaseG),
-      'LocalFogVolume:SetPhaseG .emmylua/LocalFogVolume.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPhaseG(phaseG)
+    checkSdkReturn(result, 'LocalFogVolume:SetPhaseG .emmylua/LocalFogVolume.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhaseG(): number {
     return checkSdkReturn(
@@ -25583,8 +24863,9 @@ export class LocalFogVolumeInstance {
     )
   }
   public SetMaxDrawDistance(distance: number): void {
+    const [result] = this.native.SetMaxDrawDistance(distance)
     checkSdkReturn(
-      this.native.SetMaxDrawDistance(distance),
+      result,
       'LocalFogVolume:SetMaxDrawDistance .emmylua/LocalFogVolume.d.lua:66 #1',
       { kind: 'nil' },
     )
@@ -25644,29 +24925,33 @@ export class LuaScriptInstanceInstance {
     )
   }
   public SetScriptObjectType(scriptObjectType: string): void {
+    const [result] = this.native.SetScriptObjectType(scriptObjectType)
     checkSdkReturn(
-      this.native.SetScriptObjectType(scriptObjectType),
+      result,
       'LuaScriptInstance:SetScriptObjectType .emmylua/LuaScriptInstance.d.lua:24 #1',
       { kind: 'nil' },
     )
   }
   public UnsubscribeFromEvent(eventName: string): void {
+    const [result] = this.native.UnsubscribeFromEvent(eventName)
     checkSdkReturn(
-      this.native.UnsubscribeFromEvent(eventName),
+      result,
       'LuaScriptInstance:UnsubscribeFromEvent .emmylua/LuaScriptInstance.d.lua:32 #1',
       { kind: 'nil' },
     )
   }
   public UnsubscribeFromAllEvents(): void {
+    const [result] = this.native.UnsubscribeFromAllEvents()
     checkSdkReturn(
-      this.native.UnsubscribeFromAllEvents(),
+      result,
       'LuaScriptInstance:UnsubscribeFromAllEvents .emmylua/LuaScriptInstance.d.lua:44 #1',
       { kind: 'nil' },
     )
   }
   public UnsubscribeFromAllEventsExcept(exceptionNames: ReadonlyArray<string>): void {
+    const [result] = this.native.UnsubscribeFromAllEventsExcept(exceptionNames)
     checkSdkReturn(
-      this.native.UnsubscribeFromAllEventsExcept(exceptionNames),
+      result,
       'LuaScriptInstance:UnsubscribeFromAllEventsExcept .emmylua/LuaScriptInstance.d.lua:48 #1',
       { kind: 'nil' },
     )
@@ -25770,11 +25055,8 @@ export class NavAreaInstance {
     )
   }
   public SetAreaID(param0: number): void {
-    checkSdkReturn(
-      this.native.SetAreaID(param0),
-      'NavArea:SetAreaID .emmylua/NavArea.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAreaID(param0)
+    checkSdkReturn(result, 'NavArea:SetAreaID .emmylua/NavArea.d.lua:15 #1', { kind: 'nil' })
   }
   public GetBoundingBox(): ApiMath.BoundingBox {
     return ApiMath.BoundingBoxInstance.wrap(
@@ -25786,11 +25068,8 @@ export class NavAreaInstance {
     )
   }
   public SetBoundingBox(bnds: ApiMath.BoundingBox): void {
-    checkSdkReturn(
-      this.native.SetBoundingBox(bnds.native),
-      'NavArea:SetBoundingBox .emmylua/NavArea.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoundingBox(bnds.native)
+    checkSdkReturn(result, 'NavArea:SetBoundingBox .emmylua/NavArea.d.lua:22 #1', { kind: 'nil' })
   }
   public GetWorldBoundingBox(): ApiMath.BoundingBox {
     return ApiMath.BoundingBoxInstance.wrap(
@@ -25825,11 +25104,8 @@ export class NavigableInstance {
     this.native.recursive = value
   }
   public SetRecursive(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetRecursive(enable),
-      'Navigable:SetRecursive .emmylua/Navigable.d.lua:10 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRecursive(enable)
+    checkSdkReturn(result, 'Navigable:SetRecursive .emmylua/Navigable.d.lua:10 #1', { kind: 'nil' })
   }
   public IsRecursive(): boolean {
     return checkSdkReturn(
@@ -25970,109 +25246,100 @@ export class NavigationMeshInstance {
     return ApiMath.IntVector2Instance.wrap(this.native.numTiles)
   }
   public SetTileSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetTileSize(size),
-      'NavigationMesh:SetTileSize .emmylua/NavigationMesh.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTileSize(size)
+    checkSdkReturn(result, 'NavigationMesh:SetTileSize .emmylua/NavigationMesh.d.lua:46 #1', {
+      kind: 'nil',
+    })
   }
   public SetCellSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetCellSize(size),
-      'NavigationMesh:SetCellSize .emmylua/NavigationMesh.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCellSize(size)
+    checkSdkReturn(result, 'NavigationMesh:SetCellSize .emmylua/NavigationMesh.d.lua:50 #1', {
+      kind: 'nil',
+    })
   }
   public SetCellHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetCellHeight(height),
-      'NavigationMesh:SetCellHeight .emmylua/NavigationMesh.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCellHeight(height)
+    checkSdkReturn(result, 'NavigationMesh:SetCellHeight .emmylua/NavigationMesh.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public SetAgentHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetAgentHeight(height),
-      'NavigationMesh:SetAgentHeight .emmylua/NavigationMesh.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAgentHeight(height)
+    checkSdkReturn(result, 'NavigationMesh:SetAgentHeight .emmylua/NavigationMesh.d.lua:58 #1', {
+      kind: 'nil',
+    })
   }
   public SetAgentRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetAgentRadius(radius),
-      'NavigationMesh:SetAgentRadius .emmylua/NavigationMesh.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAgentRadius(radius)
+    checkSdkReturn(result, 'NavigationMesh:SetAgentRadius .emmylua/NavigationMesh.d.lua:62 #1', {
+      kind: 'nil',
+    })
   }
   public SetAgentMaxClimb(maxClimb: number): void {
-    checkSdkReturn(
-      this.native.SetAgentMaxClimb(maxClimb),
-      'NavigationMesh:SetAgentMaxClimb .emmylua/NavigationMesh.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAgentMaxClimb(maxClimb)
+    checkSdkReturn(result, 'NavigationMesh:SetAgentMaxClimb .emmylua/NavigationMesh.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
   public SetAgentMaxSlope(maxSlope: number): void {
-    checkSdkReturn(
-      this.native.SetAgentMaxSlope(maxSlope),
-      'NavigationMesh:SetAgentMaxSlope .emmylua/NavigationMesh.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAgentMaxSlope(maxSlope)
+    checkSdkReturn(result, 'NavigationMesh:SetAgentMaxSlope .emmylua/NavigationMesh.d.lua:70 #1', {
+      kind: 'nil',
+    })
   }
   public SetRegionMinSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetRegionMinSize(size),
-      'NavigationMesh:SetRegionMinSize .emmylua/NavigationMesh.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRegionMinSize(size)
+    checkSdkReturn(result, 'NavigationMesh:SetRegionMinSize .emmylua/NavigationMesh.d.lua:74 #1', {
+      kind: 'nil',
+    })
   }
   public SetRegionMergeSize(size: number): void {
+    const [result] = this.native.SetRegionMergeSize(size)
     checkSdkReturn(
-      this.native.SetRegionMergeSize(size),
+      result,
       'NavigationMesh:SetRegionMergeSize .emmylua/NavigationMesh.d.lua:78 #1',
       { kind: 'nil' },
     )
   }
   public SetEdgeMaxLength(length: number): void {
-    checkSdkReturn(
-      this.native.SetEdgeMaxLength(length),
-      'NavigationMesh:SetEdgeMaxLength .emmylua/NavigationMesh.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEdgeMaxLength(length)
+    checkSdkReturn(result, 'NavigationMesh:SetEdgeMaxLength .emmylua/NavigationMesh.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public SetEdgeMaxError(error: number): void {
-    checkSdkReturn(
-      this.native.SetEdgeMaxError(error),
-      'NavigationMesh:SetEdgeMaxError .emmylua/NavigationMesh.d.lua:86 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEdgeMaxError(error)
+    checkSdkReturn(result, 'NavigationMesh:SetEdgeMaxError .emmylua/NavigationMesh.d.lua:86 #1', {
+      kind: 'nil',
+    })
   }
   public SetDetailSampleDistance(distance: number): void {
+    const [result] = this.native.SetDetailSampleDistance(distance)
     checkSdkReturn(
-      this.native.SetDetailSampleDistance(distance),
+      result,
       'NavigationMesh:SetDetailSampleDistance .emmylua/NavigationMesh.d.lua:90 #1',
       { kind: 'nil' },
     )
   }
   public SetDetailSampleMaxError(error: number): void {
+    const [result] = this.native.SetDetailSampleMaxError(error)
     checkSdkReturn(
-      this.native.SetDetailSampleMaxError(error),
+      result,
       'NavigationMesh:SetDetailSampleMaxError .emmylua/NavigationMesh.d.lua:94 #1',
       { kind: 'nil' },
     )
   }
   public SetPadding(padding: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetPadding(padding.native),
-      'NavigationMesh:SetPadding .emmylua/NavigationMesh.d.lua:98 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPadding(padding.native)
+    checkSdkReturn(result, 'NavigationMesh:SetPadding .emmylua/NavigationMesh.d.lua:98 #1', {
+      kind: 'nil',
+    })
   }
   public SetAreaCost(areaID: number, cost: number): void {
-    checkSdkReturn(
-      this.native.SetAreaCost(areaID, cost),
-      'NavigationMesh:SetAreaCost .emmylua/NavigationMesh.d.lua:103 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAreaCost(areaID, cost)
+    checkSdkReturn(result, 'NavigationMesh:SetAreaCost .emmylua/NavigationMesh.d.lua:103 #1', {
+      kind: 'nil',
+    })
   }
   public Allocate(boundingBox: ApiMath.BoundingBox, maxTiles: number): boolean {
     return checkSdkReturn(
@@ -26105,18 +25372,16 @@ export class NavigationMeshInstance {
     )
   }
   public RemoveTile(tile: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.RemoveTile(tile.native),
-      'NavigationMesh:RemoveTile .emmylua/NavigationMesh.d.lua:132 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveTile(tile.native)
+    checkSdkReturn(result, 'NavigationMesh:RemoveTile .emmylua/NavigationMesh.d.lua:132 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveAllTiles(): void {
-    checkSdkReturn(
-      this.native.RemoveAllTiles(),
-      'NavigationMesh:RemoveAllTiles .emmylua/NavigationMesh.d.lua:135 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllTiles()
+    checkSdkReturn(result, 'NavigationMesh:RemoveAllTiles .emmylua/NavigationMesh.d.lua:135 #1', {
+      kind: 'nil',
+    })
   }
   public HasTile(tile: ApiMath.IntVector2): boolean {
     return checkSdkReturn(
@@ -26144,25 +25409,24 @@ export class NavigationMeshInstance {
     )
   }
   public SetPartitionType(aType: number): void {
-    checkSdkReturn(
-      this.native.SetPartitionType(aType),
-      'NavigationMesh:SetPartitionType .emmylua/NavigationMesh.d.lua:151 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPartitionType(aType)
+    checkSdkReturn(result, 'NavigationMesh:SetPartitionType .emmylua/NavigationMesh.d.lua:151 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawOffMeshConnections(enable: boolean): void {
+    const [result] = this.native.SetDrawOffMeshConnections(enable)
     checkSdkReturn(
-      this.native.SetDrawOffMeshConnections(enable),
+      result,
       'NavigationMesh:SetDrawOffMeshConnections .emmylua/NavigationMesh.d.lua:155 #1',
       { kind: 'nil' },
     )
   }
   public SetDrawNavAreas(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDrawNavAreas(enable),
-      'NavigationMesh:SetDrawNavAreas .emmylua/NavigationMesh.d.lua:159 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawNavAreas(enable)
+    checkSdkReturn(result, 'NavigationMesh:SetDrawNavAreas .emmylua/NavigationMesh.d.lua:159 #1', {
+      kind: 'nil',
+    })
   }
   public GetRandomPoint(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -26174,8 +25438,9 @@ export class NavigationMeshInstance {
     )
   }
   public DrawDebugGeometry(depthTest: boolean): void {
+    const [result] = this.native.DrawDebugGeometry(depthTest)
     checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
+      result,
       'NavigationMesh:DrawDebugGeometry .emmylua/NavigationMesh.d.lua:202 #1',
       { kind: 'nil' },
     )
@@ -26358,8 +25623,10 @@ export class NavigationMeshInstance {
     )
   }
 
-  public FindNearestPoint(point: ApiMath.Vector3): ApiMath.Vector3
-  public FindNearestPoint(point: ApiMath.Vector3, extents: ApiMath.Vector3): ApiMath.Vector3
+  public FindNearestPoint(...args: [point: ApiMath.Vector3]): ApiMath.Vector3
+  public FindNearestPoint(
+    ...args: [point: ApiMath.Vector3, extents: ApiMath.Vector3]
+  ): ApiMath.Vector3
   public FindNearestPoint(
     point: ApiMath.Vector3,
     ...options: [] | [extents: ApiMath.Vector3]
@@ -26387,17 +25654,17 @@ export class NavigationMeshInstance {
     }
   }
 
-  public MoveAlongSurface(start: ApiMath.Vector3, end_: ApiMath.Vector3): ApiMath.Vector3
+  public MoveAlongSurface(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3]): ApiMath.Vector3
   public MoveAlongSurface(
-    start: ApiMath.Vector3,
-    end_: ApiMath.Vector3,
-    extents: ApiMath.Vector3,
+    ...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]
   ): ApiMath.Vector3
   public MoveAlongSurface(
-    start: ApiMath.Vector3,
-    end_: ApiMath.Vector3,
-    extents: ApiMath.Vector3,
-    maxVisited: number,
+    ...args: [
+      start: ApiMath.Vector3,
+      end_: ApiMath.Vector3,
+      extents: ApiMath.Vector3,
+      maxVisited: number,
+    ]
   ): ApiMath.Vector3
   public MoveAlongSurface(
     start: ApiMath.Vector3,
@@ -26437,11 +25704,11 @@ export class NavigationMeshInstance {
     }
   }
 
-  public FindPath(start: ApiMath.Vector3, end_: ApiMath.Vector3): ReadonlyArray<ApiMath.Vector3>
   public FindPath(
-    start: ApiMath.Vector3,
-    end_: ApiMath.Vector3,
-    extents: ApiMath.Vector3,
+    ...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3]
+  ): ReadonlyArray<ApiMath.Vector3>
+  public FindPath(
+    ...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]
   ): ReadonlyArray<ApiMath.Vector3>
   public FindPath(
     start: ApiMath.Vector3,
@@ -26467,11 +25734,9 @@ export class NavigationMeshInstance {
     }
   }
 
-  public GetRandomPointInCircle(center: ApiMath.Vector3, radius: number): ApiMath.Vector3
+  public GetRandomPointInCircle(...args: [center: ApiMath.Vector3, radius: number]): ApiMath.Vector3
   public GetRandomPointInCircle(
-    center: ApiMath.Vector3,
-    radius: number,
-    extents: ApiMath.Vector3,
+    ...args: [center: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3]
   ): ApiMath.Vector3
   public GetRandomPointInCircle(
     center: ApiMath.Vector3,
@@ -26501,8 +25766,10 @@ export class NavigationMeshInstance {
     }
   }
 
-  public GetDistanceToWall(point: ApiMath.Vector3, radius: number): number
-  public GetDistanceToWall(point: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3): number
+  public GetDistanceToWall(...args: [point: ApiMath.Vector3, radius: number]): number
+  public GetDistanceToWall(
+    ...args: [point: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3]
+  ): number
   public GetDistanceToWall(
     point: ApiMath.Vector3,
     radius: number,
@@ -26527,11 +25794,9 @@ export class NavigationMeshInstance {
     }
   }
 
-  public Raycast(start: ApiMath.Vector3, end_: ApiMath.Vector3): ApiMath.Vector3
+  public Raycast(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3]): ApiMath.Vector3
   public Raycast(
-    start: ApiMath.Vector3,
-    end_: ApiMath.Vector3,
-    extents: ApiMath.Vector3,
+    ...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]
   ): ApiMath.Vector3
   public Raycast(
     start: ApiMath.Vector3,
@@ -26602,29 +25867,29 @@ export class NetworkPriorityInstance {
     this.native.alwaysUpdateOwner = value
   }
   public SetBasePriority(priority: number): void {
-    checkSdkReturn(
-      this.native.SetBasePriority(priority),
-      'NetworkPriority:SetBasePriority .emmylua/NetworkPriority.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBasePriority(priority)
+    checkSdkReturn(result, 'NetworkPriority:SetBasePriority .emmylua/NetworkPriority.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public SetDistanceFactor(factor: number): void {
+    const [result] = this.native.SetDistanceFactor(factor)
     checkSdkReturn(
-      this.native.SetDistanceFactor(factor),
+      result,
       'NetworkPriority:SetDistanceFactor .emmylua/NetworkPriority.d.lua:17 #1',
       { kind: 'nil' },
     )
   }
   public SetMinPriority(priority: number): void {
-    checkSdkReturn(
-      this.native.SetMinPriority(priority),
-      'NetworkPriority:SetMinPriority .emmylua/NetworkPriority.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMinPriority(priority)
+    checkSdkReturn(result, 'NetworkPriority:SetMinPriority .emmylua/NetworkPriority.d.lua:21 #1', {
+      kind: 'nil',
+    })
   }
   public SetAlwaysUpdateOwner(enable: boolean): void {
+    const [result] = this.native.SetAlwaysUpdateOwner(enable)
     checkSdkReturn(
-      this.native.SetAlwaysUpdateOwner(enable),
+      result,
       'NetworkPriority:SetAlwaysUpdateOwner .emmylua/NetworkPriority.d.lua:25 #1',
       { kind: 'nil' },
     )
@@ -26694,25 +25959,18 @@ export class ObstacleInstance {
     this.native.height = value
   }
   public DrawDebugGeometry(depthTest: boolean): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(depthTest),
-      'Obstacle:DrawDebugGeometry .emmylua/Obstacle.d.lua:11 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry(depthTest)
+    checkSdkReturn(result, 'Obstacle:DrawDebugGeometry .emmylua/Obstacle.d.lua:11 #1', {
+      kind: 'nil',
+    })
   }
   public SetRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetRadius(radius),
-      'Obstacle:SetRadius .emmylua/Obstacle.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRadius(radius)
+    checkSdkReturn(result, 'Obstacle:SetRadius .emmylua/Obstacle.d.lua:15 #1', { kind: 'nil' })
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetHeight(height),
-      'Obstacle:SetHeight .emmylua/Obstacle.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'Obstacle:SetHeight .emmylua/Obstacle.d.lua:19 #1', { kind: 'nil' })
   }
   public GetRadius(): number {
     return checkSdkReturn(
@@ -26776,39 +26034,36 @@ export class OffMeshConnectionInstance {
     this.native.areaID = value
   }
   public SetEndPoint(node: Node): void {
-    checkSdkReturn(
-      this.native.SetEndPoint(node.native),
-      'OffMeshConnection:SetEndPoint .emmylua/OffMeshConnection.d.lua:14 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEndPoint(node.native)
+    checkSdkReturn(result, 'OffMeshConnection:SetEndPoint .emmylua/OffMeshConnection.d.lua:14 #1', {
+      kind: 'nil',
+    })
   }
   public SetRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetRadius(radius),
-      'OffMeshConnection:SetRadius .emmylua/OffMeshConnection.d.lua:18 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRadius(radius)
+    checkSdkReturn(result, 'OffMeshConnection:SetRadius .emmylua/OffMeshConnection.d.lua:18 #1', {
+      kind: 'nil',
+    })
   }
   public SetBidirectional(enabled: boolean): void {
+    const [result] = this.native.SetBidirectional(enabled)
     checkSdkReturn(
-      this.native.SetBidirectional(enabled),
+      result,
       'OffMeshConnection:SetBidirectional .emmylua/OffMeshConnection.d.lua:22 #1',
       { kind: 'nil' },
     )
   }
   public SetMask(newMask: number): void {
-    checkSdkReturn(
-      this.native.SetMask(newMask),
-      'OffMeshConnection:SetMask .emmylua/OffMeshConnection.d.lua:26 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMask(newMask)
+    checkSdkReturn(result, 'OffMeshConnection:SetMask .emmylua/OffMeshConnection.d.lua:26 #1', {
+      kind: 'nil',
+    })
   }
   public SetAreaID(newAreaID: number): void {
-    checkSdkReturn(
-      this.native.SetAreaID(newAreaID),
-      'OffMeshConnection:SetAreaID .emmylua/OffMeshConnection.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAreaID(newAreaID)
+    checkSdkReturn(result, 'OffMeshConnection:SetAreaID .emmylua/OffMeshConnection.d.lua:30 #1', {
+      kind: 'nil',
+    })
   }
   public GetEndPoint(): Node {
     return NodeInstance.wrap(
@@ -26874,11 +26129,10 @@ export class PaintableInstance {
     return DrawableInstance.wrap(this.native.targetDrawable)
   }
   public SetPaintResolution(resolution: number): void {
-    checkSdkReturn(
-      this.native.SetPaintResolution(resolution),
-      'Paintable:SetPaintResolution .emmylua/Paintable.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPaintResolution(resolution)
+    checkSdkReturn(result, 'Paintable:SetPaintResolution .emmylua/Paintable.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   public GetPaintResolution(): number {
     return checkSdkReturn(
@@ -27020,67 +26274,66 @@ export class ParticleEmitterInstance {
     this.native.autoRemoveMode = value
   }
   public SetEffect(effect: ApiResources.ParticleEffect): void {
-    checkSdkReturn(
-      this.native.SetEffect(effect.native),
-      'ParticleEmitter:SetEffect .emmylua/ParticleEmitter.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffect(effect.native)
+    checkSdkReturn(result, 'ParticleEmitter:SetEffect .emmylua/ParticleEmitter.d.lua:15 #1', {
+      kind: 'nil',
+    })
   }
   public SetNumParticles(num: number): void {
-    checkSdkReturn(
-      this.native.SetNumParticles(num),
-      'ParticleEmitter:SetNumParticles .emmylua/ParticleEmitter.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumParticles(num)
+    checkSdkReturn(result, 'ParticleEmitter:SetNumParticles .emmylua/ParticleEmitter.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public SetEmitting(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEmitting(enable),
-      'ParticleEmitter:SetEmitting .emmylua/ParticleEmitter.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEmitting(enable)
+    checkSdkReturn(result, 'ParticleEmitter:SetEmitting .emmylua/ParticleEmitter.d.lua:23 #1', {
+      kind: 'nil',
+    })
   }
   public SetSerializeParticles(enable: boolean): void {
+    const [result] = this.native.SetSerializeParticles(enable)
     checkSdkReturn(
-      this.native.SetSerializeParticles(enable),
+      result,
       'ParticleEmitter:SetSerializeParticles .emmylua/ParticleEmitter.d.lua:27 #1',
       { kind: 'nil' },
     )
   }
   public SetAutoRemoveMode(mode: number): void {
+    const [result] = this.native.SetAutoRemoveMode(mode)
     checkSdkReturn(
-      this.native.SetAutoRemoveMode(mode),
+      result,
       'ParticleEmitter:SetAutoRemoveMode .emmylua/ParticleEmitter.d.lua:31 #1',
       { kind: 'nil' },
     )
   }
   public ResetEmissionTimer(): void {
+    const [result] = this.native.ResetEmissionTimer()
     checkSdkReturn(
-      this.native.ResetEmissionTimer(),
+      result,
       'ParticleEmitter:ResetEmissionTimer .emmylua/ParticleEmitter.d.lua:34 #1',
       { kind: 'nil' },
     )
   }
   public RemoveAllParticles(): void {
+    const [result] = this.native.RemoveAllParticles()
     checkSdkReturn(
-      this.native.RemoveAllParticles(),
+      result,
       'ParticleEmitter:RemoveAllParticles .emmylua/ParticleEmitter.d.lua:37 #1',
       { kind: 'nil' },
     )
   }
   public Reset(): void {
-    checkSdkReturn(
-      this.native.Reset(),
-      'ParticleEmitter:Reset .emmylua/ParticleEmitter.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Reset()
+    checkSdkReturn(result, 'ParticleEmitter:Reset .emmylua/ParticleEmitter.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyEffect(): void {
-    checkSdkReturn(
-      this.native.ApplyEffect(),
-      'ParticleEmitter:ApplyEffect .emmylua/ParticleEmitter.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyEffect()
+    checkSdkReturn(result, 'ParticleEmitter:ApplyEffect .emmylua/ParticleEmitter.d.lua:43 #1', {
+      kind: 'nil',
+    })
   }
   public GetEffect(): ApiResources.ParticleEffect {
     return ApiResources.ParticleEffectInstance.wrap(
@@ -27161,32 +26414,30 @@ export class ParticleEmitter2DInstance {
     this.native.emitting = value
   }
   public SetEffect(effect: ApiResources.ParticleEffect2D): void {
-    checkSdkReturn(
-      this.native.SetEffect(effect.native),
-      'ParticleEmitter2D:SetEffect .emmylua/ParticleEmitter2D.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffect(effect.native)
+    checkSdkReturn(result, 'ParticleEmitter2D:SetEffect .emmylua/ParticleEmitter2D.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public SetSprite(sprite: ApiResources.Sprite2D): void {
-    checkSdkReturn(
-      this.native.SetSprite(sprite.native),
-      'ParticleEmitter2D:SetSprite .emmylua/ParticleEmitter2D.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSprite(sprite.native)
+    checkSdkReturn(result, 'ParticleEmitter2D:SetSprite .emmylua/ParticleEmitter2D.d.lua:17 #1', {
+      kind: 'nil',
+    })
   }
   public SetBlendMode(blendMode: number): void {
+    const [result] = this.native.SetBlendMode(blendMode)
     checkSdkReturn(
-      this.native.SetBlendMode(blendMode),
+      result,
       'ParticleEmitter2D:SetBlendMode .emmylua/ParticleEmitter2D.d.lua:21 #1',
       { kind: 'nil' },
     )
   }
   public SetEmitting(emitting: boolean): void {
-    checkSdkReturn(
-      this.native.SetEmitting(emitting),
-      'ParticleEmitter2D:SetEmitting .emmylua/ParticleEmitter2D.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEmitting(emitting)
+    checkSdkReturn(result, 'ParticleEmitter2D:SetEmitting .emmylua/ParticleEmitter2D.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public GetEffect(): ApiResources.ParticleEffect2D {
     return ApiResources.ParticleEffect2DInstance.wrap(
@@ -27322,106 +26573,101 @@ export class PhysicsWorld2DInstance {
     this.native.positionIterations = value
   }
   public DrawDebugGeometry(): void {
-    checkSdkReturn(
-      this.native.DrawDebugGeometry(),
-      'PhysicsWorld2D:DrawDebugGeometry .emmylua/PhysicsWorld2D.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DrawDebugGeometry()
+    checkSdkReturn(result, 'PhysicsWorld2D:DrawDebugGeometry .emmylua/PhysicsWorld2D.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
   public SetUpdateEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUpdateEnabled(enable),
-      'PhysicsWorld2D:SetUpdateEnabled .emmylua/PhysicsWorld2D.d.lua:38 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateEnabled(enable)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetUpdateEnabled .emmylua/PhysicsWorld2D.d.lua:38 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawShape(drawShape: boolean): void {
-    checkSdkReturn(
-      this.native.SetDrawShape(drawShape),
-      'PhysicsWorld2D:SetDrawShape .emmylua/PhysicsWorld2D.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawShape(drawShape)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetDrawShape .emmylua/PhysicsWorld2D.d.lua:42 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawJoint(drawJoint: boolean): void {
-    checkSdkReturn(
-      this.native.SetDrawJoint(drawJoint),
-      'PhysicsWorld2D:SetDrawJoint .emmylua/PhysicsWorld2D.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawJoint(drawJoint)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetDrawJoint .emmylua/PhysicsWorld2D.d.lua:46 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawAabb(drawAabb: boolean): void {
-    checkSdkReturn(
-      this.native.SetDrawAabb(drawAabb),
-      'PhysicsWorld2D:SetDrawAabb .emmylua/PhysicsWorld2D.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawAabb(drawAabb)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetDrawAabb .emmylua/PhysicsWorld2D.d.lua:50 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawPair(drawPair: boolean): void {
-    checkSdkReturn(
-      this.native.SetDrawPair(drawPair),
-      'PhysicsWorld2D:SetDrawPair .emmylua/PhysicsWorld2D.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawPair(drawPair)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetDrawPair .emmylua/PhysicsWorld2D.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawCenterOfMass(drawCenterOfMass: boolean): void {
+    const [result] = this.native.SetDrawCenterOfMass(drawCenterOfMass)
     checkSdkReturn(
-      this.native.SetDrawCenterOfMass(drawCenterOfMass),
+      result,
       'PhysicsWorld2D:SetDrawCenterOfMass .emmylua/PhysicsWorld2D.d.lua:58 #1',
       { kind: 'nil' },
     )
   }
   public SetAllowSleeping(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAllowSleeping(enable),
-      'PhysicsWorld2D:SetAllowSleeping .emmylua/PhysicsWorld2D.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAllowSleeping(enable)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetAllowSleeping .emmylua/PhysicsWorld2D.d.lua:62 #1', {
+      kind: 'nil',
+    })
   }
   public SetWarmStarting(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetWarmStarting(enable),
-      'PhysicsWorld2D:SetWarmStarting .emmylua/PhysicsWorld2D.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWarmStarting(enable)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetWarmStarting .emmylua/PhysicsWorld2D.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
   public SetContinuousPhysics(enable: boolean): void {
+    const [result] = this.native.SetContinuousPhysics(enable)
     checkSdkReturn(
-      this.native.SetContinuousPhysics(enable),
+      result,
       'PhysicsWorld2D:SetContinuousPhysics .emmylua/PhysicsWorld2D.d.lua:70 #1',
       { kind: 'nil' },
     )
   }
   public SetSubStepping(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSubStepping(enable),
-      'PhysicsWorld2D:SetSubStepping .emmylua/PhysicsWorld2D.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSubStepping(enable)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetSubStepping .emmylua/PhysicsWorld2D.d.lua:74 #1', {
+      kind: 'nil',
+    })
   }
   public SetGravity(gravity: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetGravity(gravity.native),
-      'PhysicsWorld2D:SetGravity .emmylua/PhysicsWorld2D.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravity(gravity.native)
+    checkSdkReturn(result, 'PhysicsWorld2D:SetGravity .emmylua/PhysicsWorld2D.d.lua:78 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoClearForces(enable: boolean): void {
+    const [result] = this.native.SetAutoClearForces(enable)
     checkSdkReturn(
-      this.native.SetAutoClearForces(enable),
+      result,
       'PhysicsWorld2D:SetAutoClearForces .emmylua/PhysicsWorld2D.d.lua:82 #1',
       { kind: 'nil' },
     )
   }
   public SetVelocityIterations(velocityIterations: number): void {
+    const [result] = this.native.SetVelocityIterations(velocityIterations)
     checkSdkReturn(
-      this.native.SetVelocityIterations(velocityIterations),
+      result,
       'PhysicsWorld2D:SetVelocityIterations .emmylua/PhysicsWorld2D.d.lua:86 #1',
       { kind: 'nil' },
     )
   }
   public SetPositionIterations(positionIterations: number): void {
+    const [result] = this.native.SetPositionIterations(positionIterations)
     checkSdkReturn(
-      this.native.SetPositionIterations(positionIterations),
+      result,
       'PhysicsWorld2D:SetPositionIterations .emmylua/PhysicsWorld2D.d.lua:90 #1',
       { kind: 'nil' },
     )
@@ -27603,11 +26849,10 @@ export class PlaneWaterSurfaceInstance {
     return new PlaneWaterSurfaceInstance(value)
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetHeight(height),
-      'PlaneWaterSurface:SetHeight .emmylua/WaterBody.d.lua:51 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'PlaneWaterSurface:SetHeight .emmylua/WaterBody.d.lua:51 #1', {
+      kind: 'nil',
+    })
   }
   public GetHeight(): number {
     return checkSdkReturn(
@@ -27643,11 +26888,10 @@ export class PrefabReferenceInstance {
     return NodeInstance.wrap(this.native.instanceNode)
   }
   public SetPrefab(resourceName: string): void {
-    checkSdkReturn(
-      this.native.SetPrefab(resourceName),
-      'PrefabReference:SetPrefab .emmylua/PrefabReference.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPrefab(resourceName)
+    checkSdkReturn(result, 'PrefabReference:SetPrefab .emmylua/PrefabReference.d.lua:15 #1', {
+      kind: 'nil',
+    })
   }
   public GetPrefab(): ApiResources.PrefabResource {
     return ApiResources.PrefabResourceInstance.wrap(
@@ -27675,11 +26919,10 @@ export class PrefabReferenceInstance {
     )
   }
   public Inline(): void {
-    checkSdkReturn(
-      this.native.Inline(),
-      'PrefabReference:Inline .emmylua/PrefabReference.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Inline()
+    checkSdkReturn(result, 'PrefabReference:Inline .emmylua/PrefabReference.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type PrefabReference = PrefabReferenceInstance
@@ -27786,102 +27029,92 @@ export class ProceduralSkyInstance {
     return ApiResources.MaterialInstance.wrap(this.native.material)
   }
   public SetSkyTopColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetSkyTopColor(color.native),
-      'ProceduralSky:SetSkyTopColor .emmylua/ProceduralSky.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkyTopColor(color.native)
+    checkSdkReturn(result, 'ProceduralSky:SetSkyTopColor .emmylua/ProceduralSky.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public SetSkyHorizonColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetSkyHorizonColor(color.native),
-      'ProceduralSky:SetSkyHorizonColor .emmylua/ProceduralSky.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkyHorizonColor(color.native)
+    checkSdkReturn(result, 'ProceduralSky:SetSkyHorizonColor .emmylua/ProceduralSky.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public SetSkyCurve(curve: number): void {
-    checkSdkReturn(
-      this.native.SetSkyCurve(curve),
-      'ProceduralSky:SetSkyCurve .emmylua/ProceduralSky.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkyCurve(curve)
+    checkSdkReturn(result, 'ProceduralSky:SetSkyCurve .emmylua/ProceduralSky.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public SetSkyEnergy(energy: number): void {
-    checkSdkReturn(
-      this.native.SetSkyEnergy(energy),
-      'ProceduralSky:SetSkyEnergy .emmylua/ProceduralSky.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkyEnergy(energy)
+    checkSdkReturn(result, 'ProceduralSky:SetSkyEnergy .emmylua/ProceduralSky.d.lua:37 #1', {
+      kind: 'nil',
+    })
   }
   public SetGroundBottomColor(color: ApiMath.Color): void {
+    const [result] = this.native.SetGroundBottomColor(color.native)
     checkSdkReturn(
-      this.native.SetGroundBottomColor(color.native),
+      result,
       'ProceduralSky:SetGroundBottomColor .emmylua/ProceduralSky.d.lua:41 #1',
       { kind: 'nil' },
     )
   }
   public SetGroundHorizonColor(color: ApiMath.Color): void {
+    const [result] = this.native.SetGroundHorizonColor(color.native)
     checkSdkReturn(
-      this.native.SetGroundHorizonColor(color.native),
+      result,
       'ProceduralSky:SetGroundHorizonColor .emmylua/ProceduralSky.d.lua:45 #1',
       { kind: 'nil' },
     )
   }
   public SetGroundCurve(curve: number): void {
-    checkSdkReturn(
-      this.native.SetGroundCurve(curve),
-      'ProceduralSky:SetGroundCurve .emmylua/ProceduralSky.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroundCurve(curve)
+    checkSdkReturn(result, 'ProceduralSky:SetGroundCurve .emmylua/ProceduralSky.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetGroundEnergy(energy: number): void {
-    checkSdkReturn(
-      this.native.SetGroundEnergy(energy),
-      'ProceduralSky:SetGroundEnergy .emmylua/ProceduralSky.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroundEnergy(energy)
+    checkSdkReturn(result, 'ProceduralSky:SetGroundEnergy .emmylua/ProceduralSky.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   public SetSunAngleMax(degrees: number): void {
-    checkSdkReturn(
-      this.native.SetSunAngleMax(degrees),
-      'ProceduralSky:SetSunAngleMax .emmylua/ProceduralSky.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSunAngleMax(degrees)
+    checkSdkReturn(result, 'ProceduralSky:SetSunAngleMax .emmylua/ProceduralSky.d.lua:57 #1', {
+      kind: 'nil',
+    })
   }
   public SetSunCurve(curve: number): void {
-    checkSdkReturn(
-      this.native.SetSunCurve(curve),
-      'ProceduralSky:SetSunCurve .emmylua/ProceduralSky.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSunCurve(curve)
+    checkSdkReturn(result, 'ProceduralSky:SetSunCurve .emmylua/ProceduralSky.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
   public SetSunDiskSize(degrees: number): void {
-    checkSdkReturn(
-      this.native.SetSunDiskSize(degrees),
-      'ProceduralSky:SetSunDiskSize .emmylua/ProceduralSky.d.lua:65 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSunDiskSize(degrees)
+    checkSdkReturn(result, 'ProceduralSky:SetSunDiskSize .emmylua/ProceduralSky.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
   public SetSunEnergy(energy: number): void {
-    checkSdkReturn(
-      this.native.SetSunEnergy(energy),
-      'ProceduralSky:SetSunEnergy .emmylua/ProceduralSky.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSunEnergy(energy)
+    checkSdkReturn(result, 'ProceduralSky:SetSunEnergy .emmylua/ProceduralSky.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public SetExposure(exposure: number): void {
-    checkSdkReturn(
-      this.native.SetExposure(exposure),
-      'ProceduralSky:SetExposure .emmylua/ProceduralSky.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetExposure(exposure)
+    checkSdkReturn(result, 'ProceduralSky:SetExposure .emmylua/ProceduralSky.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public SetSunLight(light: Option<Light>): void {
-    checkSdkReturn(
-      this.native.SetSunLight(light.map((v) => v.native).toUndefined()),
-      'ProceduralSky:SetSunLight .emmylua/ProceduralSky.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSunLight(light.map((v) => v.native).toUndefined())
+    checkSdkReturn(result, 'ProceduralSky:SetSunLight .emmylua/ProceduralSky.d.lua:78 #1', {
+      kind: 'nil',
+    })
   }
   public GetSkyTopColor(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -28045,11 +27278,10 @@ export class RaycastVehicleInstance {
     return ApiMath.IntVector3Instance.wrap(this.native.FORWARD_UP_RIGHT)
   }
   public ApplyAttributes(): void {
-    checkSdkReturn(
-      this.native.ApplyAttributes(),
-      'RaycastVehicle:ApplyAttributes .emmylua/RaycastVehicle.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyAttributes()
+    checkSdkReturn(result, 'RaycastVehicle:ApplyAttributes .emmylua/RaycastVehicle.d.lua:22 #1', {
+      kind: 'nil',
+    })
   }
   public AddWheel(
     wheelNode: Node,
@@ -28059,116 +27291,115 @@ export class RaycastVehicleInstance {
     wheelRadius: number,
     frontWheel: boolean,
   ): void {
-    checkSdkReturn(
-      this.native.AddWheel(
-        wheelNode.native,
-        wheelDirection.native,
-        wheelAxle.native,
-        restLength,
-        wheelRadius,
-        frontWheel,
-      ),
-      'RaycastVehicle:AddWheel .emmylua/RaycastVehicle.d.lua:31 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddWheel(
+      wheelNode.native,
+      wheelDirection.native,
+      wheelAxle.native,
+      restLength,
+      wheelRadius,
+      frontWheel,
     )
+    checkSdkReturn(result, 'RaycastVehicle:AddWheel .emmylua/RaycastVehicle.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public ResetSuspension(): void {
-    checkSdkReturn(
-      this.native.ResetSuspension(),
-      'RaycastVehicle:ResetSuspension .emmylua/RaycastVehicle.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetSuspension()
+    checkSdkReturn(result, 'RaycastVehicle:ResetSuspension .emmylua/RaycastVehicle.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
   public UpdateWheelTransform(wheel: number, interpolated: boolean): void {
+    const [result] = this.native.UpdateWheelTransform(wheel, interpolated)
     checkSdkReturn(
-      this.native.UpdateWheelTransform(wheel, interpolated),
+      result,
       'RaycastVehicle:UpdateWheelTransform .emmylua/RaycastVehicle.d.lua:39 #1',
       { kind: 'nil' },
     )
   }
   public SetSteeringValue(wheel: number, steeringValue: number): void {
-    checkSdkReturn(
-      this.native.SetSteeringValue(wheel, steeringValue),
-      'RaycastVehicle:SetSteeringValue .emmylua/RaycastVehicle.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSteeringValue(wheel, steeringValue)
+    checkSdkReturn(result, 'RaycastVehicle:SetSteeringValue .emmylua/RaycastVehicle.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetWheelSuspensionStiffness(wheel: number, stiffness: number): void {
+    const [result] = this.native.SetWheelSuspensionStiffness(wheel, stiffness)
     checkSdkReturn(
-      this.native.SetWheelSuspensionStiffness(wheel, stiffness),
+      result,
       'RaycastVehicle:SetWheelSuspensionStiffness .emmylua/RaycastVehicle.d.lua:49 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelDampingRelaxation(wheel: number, damping: number): void {
+    const [result] = this.native.SetWheelDampingRelaxation(wheel, damping)
     checkSdkReturn(
-      this.native.SetWheelDampingRelaxation(wheel, damping),
+      result,
       'RaycastVehicle:SetWheelDampingRelaxation .emmylua/RaycastVehicle.d.lua:54 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelDampingCompression(wheel: number, compression: number): void {
+    const [result] = this.native.SetWheelDampingCompression(wheel, compression)
     checkSdkReturn(
-      this.native.SetWheelDampingCompression(wheel, compression),
+      result,
       'RaycastVehicle:SetWheelDampingCompression .emmylua/RaycastVehicle.d.lua:59 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelFrictionSlip(wheel: number, slip: number): void {
+    const [result] = this.native.SetWheelFrictionSlip(wheel, slip)
     checkSdkReturn(
-      this.native.SetWheelFrictionSlip(wheel, slip),
+      result,
       'RaycastVehicle:SetWheelFrictionSlip .emmylua/RaycastVehicle.d.lua:64 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelRollInfluence(wheel: number, rollInfluence: number): void {
+    const [result] = this.native.SetWheelRollInfluence(wheel, rollInfluence)
     checkSdkReturn(
-      this.native.SetWheelRollInfluence(wheel, rollInfluence),
+      result,
       'RaycastVehicle:SetWheelRollInfluence .emmylua/RaycastVehicle.d.lua:69 #1',
       { kind: 'nil' },
     )
   }
   public SetEngineForce(wheel: number, force: number): void {
-    checkSdkReturn(
-      this.native.SetEngineForce(wheel, force),
-      'RaycastVehicle:SetEngineForce .emmylua/RaycastVehicle.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEngineForce(wheel, force)
+    checkSdkReturn(result, 'RaycastVehicle:SetEngineForce .emmylua/RaycastVehicle.d.lua:74 #1', {
+      kind: 'nil',
+    })
   }
   public SetBrake(wheel: number, force: number): void {
-    checkSdkReturn(
-      this.native.SetBrake(wheel, force),
-      'RaycastVehicle:SetBrake .emmylua/RaycastVehicle.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBrake(wheel, force)
+    checkSdkReturn(result, 'RaycastVehicle:SetBrake .emmylua/RaycastVehicle.d.lua:79 #1', {
+      kind: 'nil',
+    })
   }
   public SetWheelRadius(wheel: number, wheelRadius: number): void {
-    checkSdkReturn(
-      this.native.SetWheelRadius(wheel, wheelRadius),
-      'RaycastVehicle:SetWheelRadius .emmylua/RaycastVehicle.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWheelRadius(wheel, wheelRadius)
+    checkSdkReturn(result, 'RaycastVehicle:SetWheelRadius .emmylua/RaycastVehicle.d.lua:84 #1', {
+      kind: 'nil',
+    })
   }
   public ResetWheels(): void {
-    checkSdkReturn(
-      this.native.ResetWheels(),
-      'RaycastVehicle:ResetWheels .emmylua/RaycastVehicle.d.lua:87 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetWheels()
+    checkSdkReturn(result, 'RaycastVehicle:ResetWheels .emmylua/RaycastVehicle.d.lua:87 #1', {
+      kind: 'nil',
+    })
   }
   public SetWheelRestLength(wheel: number, length: number): void {
+    const [result] = this.native.SetWheelRestLength(wheel, length)
     checkSdkReturn(
-      this.native.SetWheelRestLength(wheel, length),
+      result,
       'RaycastVehicle:SetWheelRestLength .emmylua/RaycastVehicle.d.lua:92 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelSkidInfo(wheel: number, factor: number): void {
-    checkSdkReturn(
-      this.native.SetWheelSkidInfo(wheel, factor),
-      'RaycastVehicle:SetWheelSkidInfo .emmylua/RaycastVehicle.d.lua:97 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWheelSkidInfo(wheel, factor)
+    checkSdkReturn(result, 'RaycastVehicle:SetWheelSkidInfo .emmylua/RaycastVehicle.d.lua:97 #1', {
+      kind: 'nil',
+    })
   }
   public WheelIsGrounded(wheel: number): boolean {
     return checkSdkReturn(
@@ -28178,49 +27409,52 @@ export class RaycastVehicleInstance {
     )
   }
   public SetMaxSuspensionTravel(wheel: number, maxSuspensionTravel: number): void {
+    const [result] = this.native.SetMaxSuspensionTravel(wheel, maxSuspensionTravel)
     checkSdkReturn(
-      this.native.SetMaxSuspensionTravel(wheel, maxSuspensionTravel),
+      result,
       'RaycastVehicle:SetMaxSuspensionTravel .emmylua/RaycastVehicle.d.lua:106 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelDirection(wheel: number, direction: ApiMath.Vector3): void {
+    const [result] = this.native.SetWheelDirection(wheel, direction.native)
     checkSdkReturn(
-      this.native.SetWheelDirection(wheel, direction.native),
+      result,
       'RaycastVehicle:SetWheelDirection .emmylua/RaycastVehicle.d.lua:111 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelAxle(wheel: number, axle: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetWheelAxle(wheel, axle.native),
-      'RaycastVehicle:SetWheelAxle .emmylua/RaycastVehicle.d.lua:116 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWheelAxle(wheel, axle.native)
+    checkSdkReturn(result, 'RaycastVehicle:SetWheelAxle .emmylua/RaycastVehicle.d.lua:116 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxSideSlipSpeed(speed: number): void {
+    const [result] = this.native.SetMaxSideSlipSpeed(speed)
     checkSdkReturn(
-      this.native.SetMaxSideSlipSpeed(speed),
+      result,
       'RaycastVehicle:SetMaxSideSlipSpeed .emmylua/RaycastVehicle.d.lua:120 #1',
       { kind: 'nil' },
     )
   }
   public SetWheelSkidInfoCumulative(wheel: number, skid: number): void {
+    const [result] = this.native.SetWheelSkidInfoCumulative(wheel, skid)
     checkSdkReturn(
-      this.native.SetWheelSkidInfoCumulative(wheel, skid),
+      result,
       'RaycastVehicle:SetWheelSkidInfoCumulative .emmylua/RaycastVehicle.d.lua:125 #1',
       { kind: 'nil' },
     )
   }
   public SetInAirRPM(rpm: number): void {
-    checkSdkReturn(
-      this.native.SetInAirRPM(rpm),
-      'RaycastVehicle:SetInAirRPM .emmylua/RaycastVehicle.d.lua:129 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInAirRPM(rpm)
+    checkSdkReturn(result, 'RaycastVehicle:SetInAirRPM .emmylua/RaycastVehicle.d.lua:129 #1', {
+      kind: 'nil',
+    })
   }
   public Init(): void {
-    checkSdkReturn(this.native.Init(), 'RaycastVehicle:Init .emmylua/RaycastVehicle.d.lua:136 #1', {
+    const [result] = this.native.Init()
+    checkSdkReturn(result, 'RaycastVehicle:Init .emmylua/RaycastVehicle.d.lua:136 #1', {
       kind: 'nil',
     })
   }
@@ -28431,13 +27665,14 @@ export class RaycastVehicleInstance {
       ),
     )
   }
-  public SetCoordinateSystem(): void
-  public SetCoordinateSystem(coordinateSystem: ApiMath.IntVector3): void
+  public SetCoordinateSystem(...args: []): void
+  public SetCoordinateSystem(...args: [coordinateSystem: ApiMath.IntVector3]): void
   public SetCoordinateSystem(...options: [] | [coordinateSystem: ApiMath.IntVector3]): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetCoordinateSystem()
         checkSdkReturn(
-          this.native.SetCoordinateSystem(),
+          result,
           'RaycastVehicle:SetCoordinateSystem .emmylua/RaycastVehicle.d.lua:133 #1',
           { kind: 'nil' },
         )
@@ -28445,8 +27680,9 @@ export class RaycastVehicleInstance {
       }
       case 1: {
         const [coordinateSystem] = options
+        const [result] = this.native.SetCoordinateSystem(coordinateSystem.native)
         checkSdkReturn(
-          this.native.SetCoordinateSystem(coordinateSystem.native),
+          result,
           'RaycastVehicle:SetCoordinateSystem .emmylua/RaycastVehicle.d.lua:133 #1',
           { kind: 'nil' },
         )
@@ -28480,18 +27716,14 @@ export class Renderer2DInstance {
     return new Renderer2DInstance(value)
   }
   public AddDrawable(drawable: Drawable2D): void {
-    checkSdkReturn(
-      this.native.AddDrawable(drawable.native),
-      'Renderer2D:AddDrawable .emmylua/Renderer2D.d.lua:9 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddDrawable(drawable.native)
+    checkSdkReturn(result, 'Renderer2D:AddDrawable .emmylua/Renderer2D.d.lua:9 #1', { kind: 'nil' })
   }
   public RemoveDrawable(drawable: Drawable2D): void {
-    checkSdkReturn(
-      this.native.RemoveDrawable(drawable.native),
-      'Renderer2D:RemoveDrawable .emmylua/Renderer2D.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveDrawable(drawable.native)
+    checkSdkReturn(result, 'Renderer2D:RemoveDrawable .emmylua/Renderer2D.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaterial(texture: ApiResources.Texture2D, blendMode: number): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -28610,112 +27842,96 @@ export class RibbonTrailInstance {
     this.native.animationLodBias = value
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'RibbonTrail:SetMaterial .emmylua/RibbonTrail.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'RibbonTrail:SetMaterial .emmylua/RibbonTrail.d.lua:32 #1', {
+      kind: 'nil',
+    })
   }
   public SetVertexDistance(length: number): void {
-    checkSdkReturn(
-      this.native.SetVertexDistance(length),
-      'RibbonTrail:SetVertexDistance .emmylua/RibbonTrail.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVertexDistance(length)
+    checkSdkReturn(result, 'RibbonTrail:SetVertexDistance .emmylua/RibbonTrail.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public SetWidth(width: number): void {
-    checkSdkReturn(
-      this.native.SetWidth(width),
-      'RibbonTrail:SetWidth .emmylua/RibbonTrail.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWidth(width)
+    checkSdkReturn(result, 'RibbonTrail:SetWidth .emmylua/RibbonTrail.d.lua:40 #1', { kind: 'nil' })
   }
   public SetStartColor(c: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetStartColor(c.native),
-      'RibbonTrail:SetStartColor .emmylua/RibbonTrail.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStartColor(c.native)
+    checkSdkReturn(result, 'RibbonTrail:SetStartColor .emmylua/RibbonTrail.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetEndColor(c: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetEndColor(c.native),
-      'RibbonTrail:SetEndColor .emmylua/RibbonTrail.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEndColor(c.native)
+    checkSdkReturn(result, 'RibbonTrail:SetEndColor .emmylua/RibbonTrail.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public SetStartScale(startScale: number): void {
-    checkSdkReturn(
-      this.native.SetStartScale(startScale),
-      'RibbonTrail:SetStartScale .emmylua/RibbonTrail.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStartScale(startScale)
+    checkSdkReturn(result, 'RibbonTrail:SetStartScale .emmylua/RibbonTrail.d.lua:52 #1', {
+      kind: 'nil',
+    })
   }
   public SetEndScale(endScale: number): void {
-    checkSdkReturn(
-      this.native.SetEndScale(endScale),
-      'RibbonTrail:SetEndScale .emmylua/RibbonTrail.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEndScale(endScale)
+    checkSdkReturn(result, 'RibbonTrail:SetEndScale .emmylua/RibbonTrail.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   public SetTrailType(typeValue: number): void {
-    checkSdkReturn(
-      this.native.SetTrailType(typeValue),
-      'RibbonTrail:SetTrailType .emmylua/RibbonTrail.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTrailType(typeValue)
+    checkSdkReturn(result, 'RibbonTrail:SetTrailType .emmylua/RibbonTrail.d.lua:60 #1', {
+      kind: 'nil',
+    })
   }
   public SetBaseVelocity(baseVelocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetBaseVelocity(baseVelocity.native),
-      'RibbonTrail:SetBaseVelocity .emmylua/RibbonTrail.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBaseVelocity(baseVelocity.native)
+    checkSdkReturn(result, 'RibbonTrail:SetBaseVelocity .emmylua/RibbonTrail.d.lua:64 #1', {
+      kind: 'nil',
+    })
   }
   public SetSorted(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSorted(enable),
-      'RibbonTrail:SetSorted .emmylua/RibbonTrail.d.lua:68 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSorted(enable)
+    checkSdkReturn(result, 'RibbonTrail:SetSorted .emmylua/RibbonTrail.d.lua:68 #1', {
+      kind: 'nil',
+    })
   }
   public SetLifetime(time: number): void {
-    checkSdkReturn(
-      this.native.SetLifetime(time),
-      'RibbonTrail:SetLifetime .emmylua/RibbonTrail.d.lua:72 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLifetime(time)
+    checkSdkReturn(result, 'RibbonTrail:SetLifetime .emmylua/RibbonTrail.d.lua:72 #1', {
+      kind: 'nil',
+    })
   }
   public SetEmitting(emitting: boolean): void {
-    checkSdkReturn(
-      this.native.SetEmitting(emitting),
-      'RibbonTrail:SetEmitting .emmylua/RibbonTrail.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEmitting(emitting)
+    checkSdkReturn(result, 'RibbonTrail:SetEmitting .emmylua/RibbonTrail.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public SetUpdateInvisible(updateInvisible: boolean): void {
-    checkSdkReturn(
-      this.native.SetUpdateInvisible(updateInvisible),
-      'RibbonTrail:SetUpdateInvisible .emmylua/RibbonTrail.d.lua:80 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateInvisible(updateInvisible)
+    checkSdkReturn(result, 'RibbonTrail:SetUpdateInvisible .emmylua/RibbonTrail.d.lua:80 #1', {
+      kind: 'nil',
+    })
   }
   public SetTailColumn(tailColumn: number): void {
-    checkSdkReturn(
-      this.native.SetTailColumn(tailColumn),
-      'RibbonTrail:SetTailColumn .emmylua/RibbonTrail.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTailColumn(tailColumn)
+    checkSdkReturn(result, 'RibbonTrail:SetTailColumn .emmylua/RibbonTrail.d.lua:84 #1', {
+      kind: 'nil',
+    })
   }
   public SetAnimationLodBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetAnimationLodBias(bias),
-      'RibbonTrail:SetAnimationLodBias .emmylua/RibbonTrail.d.lua:88 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnimationLodBias(bias)
+    checkSdkReturn(result, 'RibbonTrail:SetAnimationLodBias .emmylua/RibbonTrail.d.lua:88 #1', {
+      kind: 'nil',
+    })
   }
   public Commit(): void {
-    checkSdkReturn(this.native.Commit(), 'RibbonTrail:Commit .emmylua/RibbonTrail.d.lua:91 #1', {
+    const [result] = this.native.Commit()
+    checkSdkReturn(result, 'RibbonTrail:Commit .emmylua/RibbonTrail.d.lua:91 #1', {
       kind: 'nil',
     })
   }
@@ -28934,144 +28150,122 @@ export class RigidBody2DInstance {
     this.native.angularVelocity = value
   }
   public SetBodyType(bodyType: number): void {
-    checkSdkReturn(
-      this.native.SetBodyType(bodyType),
-      'RigidBody2D:SetBodyType .emmylua/RigidBody2D.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBodyType(bodyType)
+    checkSdkReturn(result, 'RigidBody2D:SetBodyType .emmylua/RigidBody2D.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public SetMass(mass: number): void {
-    checkSdkReturn(
-      this.native.SetMass(mass),
-      'RigidBody2D:SetMass .emmylua/RigidBody2D.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMass(mass)
+    checkSdkReturn(result, 'RigidBody2D:SetMass .emmylua/RigidBody2D.d.lua:37 #1', { kind: 'nil' })
   }
   public SetInertia(inertia: number): void {
-    checkSdkReturn(
-      this.native.SetInertia(inertia),
-      'RigidBody2D:SetInertia .emmylua/RigidBody2D.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInertia(inertia)
+    checkSdkReturn(result, 'RigidBody2D:SetInertia .emmylua/RigidBody2D.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public SetMassCenter(center: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetMassCenter(center.native),
-      'RigidBody2D:SetMassCenter .emmylua/RigidBody2D.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMassCenter(center.native)
+    checkSdkReturn(result, 'RigidBody2D:SetMassCenter .emmylua/RigidBody2D.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseFixtureMass(useFixtureMass: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseFixtureMass(useFixtureMass),
-      'RigidBody2D:SetUseFixtureMass .emmylua/RigidBody2D.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseFixtureMass(useFixtureMass)
+    checkSdkReturn(result, 'RigidBody2D:SetUseFixtureMass .emmylua/RigidBody2D.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetLinearDamping(linearDamping: number): void {
-    checkSdkReturn(
-      this.native.SetLinearDamping(linearDamping),
-      'RigidBody2D:SetLinearDamping .emmylua/RigidBody2D.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearDamping(linearDamping)
+    checkSdkReturn(result, 'RigidBody2D:SetLinearDamping .emmylua/RigidBody2D.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngularDamping(angularDamping: number): void {
-    checkSdkReturn(
-      this.native.SetAngularDamping(angularDamping),
-      'RigidBody2D:SetAngularDamping .emmylua/RigidBody2D.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularDamping(angularDamping)
+    checkSdkReturn(result, 'RigidBody2D:SetAngularDamping .emmylua/RigidBody2D.d.lua:57 #1', {
+      kind: 'nil',
+    })
   }
   public SetAllowSleep(allowSleep: boolean): void {
-    checkSdkReturn(
-      this.native.SetAllowSleep(allowSleep),
-      'RigidBody2D:SetAllowSleep .emmylua/RigidBody2D.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAllowSleep(allowSleep)
+    checkSdkReturn(result, 'RigidBody2D:SetAllowSleep .emmylua/RigidBody2D.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
   public SetFixedRotation(fixedRotation: boolean): void {
-    checkSdkReturn(
-      this.native.SetFixedRotation(fixedRotation),
-      'RigidBody2D:SetFixedRotation .emmylua/RigidBody2D.d.lua:65 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedRotation(fixedRotation)
+    checkSdkReturn(result, 'RigidBody2D:SetFixedRotation .emmylua/RigidBody2D.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
   public SetBullet(bullet: boolean): void {
-    checkSdkReturn(
-      this.native.SetBullet(bullet),
-      'RigidBody2D:SetBullet .emmylua/RigidBody2D.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBullet(bullet)
+    checkSdkReturn(result, 'RigidBody2D:SetBullet .emmylua/RigidBody2D.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public SetGravityScale(gravityScale: number): void {
-    checkSdkReturn(
-      this.native.SetGravityScale(gravityScale),
-      'RigidBody2D:SetGravityScale .emmylua/RigidBody2D.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravityScale(gravityScale)
+    checkSdkReturn(result, 'RigidBody2D:SetGravityScale .emmylua/RigidBody2D.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public SetAwake(awake: boolean): void {
-    checkSdkReturn(
-      this.native.SetAwake(awake),
-      'RigidBody2D:SetAwake .emmylua/RigidBody2D.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAwake(awake)
+    checkSdkReturn(result, 'RigidBody2D:SetAwake .emmylua/RigidBody2D.d.lua:77 #1', { kind: 'nil' })
   }
   public SetLinearVelocity(linearVelocity: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetLinearVelocity(linearVelocity.native),
-      'RigidBody2D:SetLinearVelocity .emmylua/RigidBody2D.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearVelocity(linearVelocity.native)
+    checkSdkReturn(result, 'RigidBody2D:SetLinearVelocity .emmylua/RigidBody2D.d.lua:81 #1', {
+      kind: 'nil',
+    })
   }
   public SetAngularVelocity(angularVelocity: number): void {
-    checkSdkReturn(
-      this.native.SetAngularVelocity(angularVelocity),
-      'RigidBody2D:SetAngularVelocity .emmylua/RigidBody2D.d.lua:85 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularVelocity(angularVelocity)
+    checkSdkReturn(result, 'RigidBody2D:SetAngularVelocity .emmylua/RigidBody2D.d.lua:85 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyForce(force: ApiMath.Vector2, point: ApiMath.Vector2, wake: boolean): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native, point.native, wake),
-      'RigidBody2D:ApplyForce .emmylua/RigidBody2D.d.lua:91 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native, point.native, wake)
+    checkSdkReturn(result, 'RigidBody2D:ApplyForce .emmylua/RigidBody2D.d.lua:91 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyForceToCenter(force: ApiMath.Vector2, wake: boolean): void {
-    checkSdkReturn(
-      this.native.ApplyForceToCenter(force.native, wake),
-      'RigidBody2D:ApplyForceToCenter .emmylua/RigidBody2D.d.lua:96 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForceToCenter(force.native, wake)
+    checkSdkReturn(result, 'RigidBody2D:ApplyForceToCenter .emmylua/RigidBody2D.d.lua:96 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyTorque(torque: number, wake: boolean): void {
-    checkSdkReturn(
-      this.native.ApplyTorque(torque, wake),
-      'RigidBody2D:ApplyTorque .emmylua/RigidBody2D.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorque(torque, wake)
+    checkSdkReturn(result, 'RigidBody2D:ApplyTorque .emmylua/RigidBody2D.d.lua:101 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyLinearImpulse(impulse: ApiMath.Vector2, point: ApiMath.Vector2, wake: boolean): void {
-    checkSdkReturn(
-      this.native.ApplyLinearImpulse(impulse.native, point.native, wake),
-      'RigidBody2D:ApplyLinearImpulse .emmylua/RigidBody2D.d.lua:107 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyLinearImpulse(impulse.native, point.native, wake)
+    checkSdkReturn(result, 'RigidBody2D:ApplyLinearImpulse .emmylua/RigidBody2D.d.lua:107 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyLinearImpulseToCenter(impulse: ApiMath.Vector2, wake: boolean): void {
+    const [result] = this.native.ApplyLinearImpulseToCenter(impulse.native, wake)
     checkSdkReturn(
-      this.native.ApplyLinearImpulseToCenter(impulse.native, wake),
+      result,
       'RigidBody2D:ApplyLinearImpulseToCenter .emmylua/RigidBody2D.d.lua:112 #1',
       { kind: 'nil' },
     )
   }
   public ApplyAngularImpulse(impulse: number, wake: boolean): void {
-    checkSdkReturn(
-      this.native.ApplyAngularImpulse(impulse, wake),
-      'RigidBody2D:ApplyAngularImpulse .emmylua/RigidBody2D.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyAngularImpulse(impulse, wake)
+    checkSdkReturn(result, 'RigidBody2D:ApplyAngularImpulse .emmylua/RigidBody2D.d.lua:117 #1', {
+      kind: 'nil',
+    })
   }
   public GetBodyType(): number {
     return checkSdkReturn(
@@ -29390,11 +28584,10 @@ export class SkyAtmosphereInstance {
     return this.native.parameterRevision
   }
   public SetRenderSky(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetRenderSky(enable),
-      'SkyAtmosphere:SetRenderSky .emmylua/SkyAtmosphere.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRenderSky(enable)
+    checkSdkReturn(result, 'SkyAtmosphere:SetRenderSky .emmylua/SkyAtmosphere.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public GetRenderSky(): boolean {
     return checkSdkReturn(
@@ -29404,11 +28597,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetBottomRadius(value: number): void {
-    checkSdkReturn(
-      this.native.SetBottomRadius(value),
-      'SkyAtmosphere:SetBottomRadius .emmylua/SkyAtmosphere.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBottomRadius(value)
+    checkSdkReturn(result, 'SkyAtmosphere:SetBottomRadius .emmylua/SkyAtmosphere.d.lua:58 #1', {
+      kind: 'nil',
+    })
   }
   public GetBottomRadius(): number {
     return checkSdkReturn(
@@ -29418,11 +28610,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAtmosphereHeight(value: number): void {
-    checkSdkReturn(
-      this.native.SetAtmosphereHeight(value),
-      'SkyAtmosphere:SetAtmosphereHeight .emmylua/SkyAtmosphere.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAtmosphereHeight(value)
+    checkSdkReturn(result, 'SkyAtmosphere:SetAtmosphereHeight .emmylua/SkyAtmosphere.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   public GetAtmosphereHeight(): number {
     return checkSdkReturn(
@@ -29432,11 +28623,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetGroundAlbedo(value: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetGroundAlbedo(value.native),
-      'SkyAtmosphere:SetGroundAlbedo .emmylua/SkyAtmosphere.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroundAlbedo(value.native)
+    checkSdkReturn(result, 'SkyAtmosphere:SetGroundAlbedo .emmylua/SkyAtmosphere.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public GetGroundAlbedo(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -29448,8 +28638,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetRayleighScattering(value: ApiMath.Color): void {
+    const [result] = this.native.SetRayleighScattering(value.native)
     checkSdkReturn(
-      this.native.SetRayleighScattering(value.native),
+      result,
       'SkyAtmosphere:SetRayleighScattering .emmylua/SkyAtmosphere.d.lua:85 #1',
       { kind: 'nil' },
     )
@@ -29464,8 +28655,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetRayleighScatteringScale(value: number): void {
+    const [result] = this.native.SetRayleighScatteringScale(value)
     checkSdkReturn(
-      this.native.SetRayleighScatteringScale(value),
+      result,
       'SkyAtmosphere:SetRayleighScatteringScale .emmylua/SkyAtmosphere.d.lua:94 #1',
       { kind: 'nil' },
     )
@@ -29478,8 +28670,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetRayleighScaleHeight(value: number): void {
+    const [result] = this.native.SetRayleighScaleHeight(value)
     checkSdkReturn(
-      this.native.SetRayleighScaleHeight(value),
+      result,
       'SkyAtmosphere:SetRayleighScaleHeight .emmylua/SkyAtmosphere.d.lua:103 #1',
       { kind: 'nil' },
     )
@@ -29492,11 +28685,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMieScattering(value: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetMieScattering(value.native),
-      'SkyAtmosphere:SetMieScattering .emmylua/SkyAtmosphere.d.lua:112 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMieScattering(value.native)
+    checkSdkReturn(result, 'SkyAtmosphere:SetMieScattering .emmylua/SkyAtmosphere.d.lua:112 #1', {
+      kind: 'nil',
+    })
   }
   public GetMieScattering(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -29508,8 +28700,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMieScatteringScale(value: number): void {
+    const [result] = this.native.SetMieScatteringScale(value)
     checkSdkReturn(
-      this.native.SetMieScatteringScale(value),
+      result,
       'SkyAtmosphere:SetMieScatteringScale .emmylua/SkyAtmosphere.d.lua:121 #1',
       { kind: 'nil' },
     )
@@ -29522,11 +28715,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMieAbsorption(value: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetMieAbsorption(value.native),
-      'SkyAtmosphere:SetMieAbsorption .emmylua/SkyAtmosphere.d.lua:130 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMieAbsorption(value.native)
+    checkSdkReturn(result, 'SkyAtmosphere:SetMieAbsorption .emmylua/SkyAtmosphere.d.lua:130 #1', {
+      kind: 'nil',
+    })
   }
   public GetMieAbsorption(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -29538,8 +28730,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMieAbsorptionScale(value: number): void {
+    const [result] = this.native.SetMieAbsorptionScale(value)
     checkSdkReturn(
-      this.native.SetMieAbsorptionScale(value),
+      result,
       'SkyAtmosphere:SetMieAbsorptionScale .emmylua/SkyAtmosphere.d.lua:139 #1',
       { kind: 'nil' },
     )
@@ -29552,11 +28745,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMieScaleHeight(value: number): void {
-    checkSdkReturn(
-      this.native.SetMieScaleHeight(value),
-      'SkyAtmosphere:SetMieScaleHeight .emmylua/SkyAtmosphere.d.lua:148 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMieScaleHeight(value)
+    checkSdkReturn(result, 'SkyAtmosphere:SetMieScaleHeight .emmylua/SkyAtmosphere.d.lua:148 #1', {
+      kind: 'nil',
+    })
   }
   public GetMieScaleHeight(): number {
     return checkSdkReturn(
@@ -29566,11 +28758,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMieAnisotropy(value: number): void {
-    checkSdkReturn(
-      this.native.SetMieAnisotropy(value),
-      'SkyAtmosphere:SetMieAnisotropy .emmylua/SkyAtmosphere.d.lua:157 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMieAnisotropy(value)
+    checkSdkReturn(result, 'SkyAtmosphere:SetMieAnisotropy .emmylua/SkyAtmosphere.d.lua:157 #1', {
+      kind: 'nil',
+    })
   }
   public GetMieAnisotropy(): number {
     return checkSdkReturn(
@@ -29580,11 +28771,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAbsorption(value: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetAbsorption(value.native),
-      'SkyAtmosphere:SetAbsorption .emmylua/SkyAtmosphere.d.lua:166 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAbsorption(value.native)
+    checkSdkReturn(result, 'SkyAtmosphere:SetAbsorption .emmylua/SkyAtmosphere.d.lua:166 #1', {
+      kind: 'nil',
+    })
   }
   public GetAbsorption(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -29596,11 +28786,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAbsorptionScale(value: number): void {
-    checkSdkReturn(
-      this.native.SetAbsorptionScale(value),
-      'SkyAtmosphere:SetAbsorptionScale .emmylua/SkyAtmosphere.d.lua:175 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAbsorptionScale(value)
+    checkSdkReturn(result, 'SkyAtmosphere:SetAbsorptionScale .emmylua/SkyAtmosphere.d.lua:175 #1', {
+      kind: 'nil',
+    })
   }
   public GetAbsorptionScale(): number {
     return checkSdkReturn(
@@ -29610,8 +28799,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAbsorptionTipAltitude(value: number): void {
+    const [result] = this.native.SetAbsorptionTipAltitude(value)
     checkSdkReturn(
-      this.native.SetAbsorptionTipAltitude(value),
+      result,
       'SkyAtmosphere:SetAbsorptionTipAltitude .emmylua/SkyAtmosphere.d.lua:184 #1',
       { kind: 'nil' },
     )
@@ -29624,8 +28814,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAbsorptionTipValue(value: number): void {
+    const [result] = this.native.SetAbsorptionTipValue(value)
     checkSdkReturn(
-      this.native.SetAbsorptionTipValue(value),
+      result,
       'SkyAtmosphere:SetAbsorptionTipValue .emmylua/SkyAtmosphere.d.lua:193 #1',
       { kind: 'nil' },
     )
@@ -29638,11 +28829,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAbsorptionWidth(value: number): void {
-    checkSdkReturn(
-      this.native.SetAbsorptionWidth(value),
-      'SkyAtmosphere:SetAbsorptionWidth .emmylua/SkyAtmosphere.d.lua:202 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAbsorptionWidth(value)
+    checkSdkReturn(result, 'SkyAtmosphere:SetAbsorptionWidth .emmylua/SkyAtmosphere.d.lua:202 #1', {
+      kind: 'nil',
+    })
   }
   public GetAbsorptionWidth(): number {
     return checkSdkReturn(
@@ -29652,8 +28842,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetMultiScatteringFactor(value: number): void {
+    const [result] = this.native.SetMultiScatteringFactor(value)
     checkSdkReturn(
-      this.native.SetMultiScatteringFactor(value),
+      result,
       'SkyAtmosphere:SetMultiScatteringFactor .emmylua/SkyAtmosphere.d.lua:211 #1',
       { kind: 'nil' },
     )
@@ -29666,8 +28857,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetSkyLuminanceFactor(value: ApiMath.Color): void {
+    const [result] = this.native.SetSkyLuminanceFactor(value.native)
     checkSdkReturn(
-      this.native.SetSkyLuminanceFactor(value.native),
+      result,
       'SkyAtmosphere:SetSkyLuminanceFactor .emmylua/SkyAtmosphere.d.lua:220 #1',
       { kind: 'nil' },
     )
@@ -29682,8 +28874,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAerialPerspectiveDistanceScale(value: number): void {
+    const [result] = this.native.SetAerialPerspectiveDistanceScale(value)
     checkSdkReturn(
-      this.native.SetAerialPerspectiveDistanceScale(value),
+      result,
       'SkyAtmosphere:SetAerialPerspectiveDistanceScale .emmylua/SkyAtmosphere.d.lua:229 #1',
       { kind: 'nil' },
     )
@@ -29696,8 +28889,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetAerialPerspectiveStartDepth(value: number): void {
+    const [result] = this.native.SetAerialPerspectiveStartDepth(value)
     checkSdkReturn(
-      this.native.SetAerialPerspectiveStartDepth(value),
+      result,
       'SkyAtmosphere:SetAerialPerspectiveStartDepth .emmylua/SkyAtmosphere.d.lua:238 #1',
       { kind: 'nil' },
     )
@@ -29710,8 +28904,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetTraceSampleCountScale(value: number): void {
+    const [result] = this.native.SetTraceSampleCountScale(value)
     checkSdkReturn(
-      this.native.SetTraceSampleCountScale(value),
+      result,
       'SkyAtmosphere:SetTraceSampleCountScale .emmylua/SkyAtmosphere.d.lua:247 #1',
       { kind: 'nil' },
     )
@@ -29724,8 +28919,9 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetTransmittanceMinLightElevation(value: number): void {
+    const [result] = this.native.SetTransmittanceMinLightElevation(value)
     checkSdkReturn(
-      this.native.SetTransmittanceMinLightElevation(value),
+      result,
       'SkyAtmosphere:SetTransmittanceMinLightElevation .emmylua/SkyAtmosphere.d.lua:256 #1',
       { kind: 'nil' },
     )
@@ -29738,11 +28934,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetTransformMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetTransformMode(mode),
-      'SkyAtmosphere:SetTransformMode .emmylua/SkyAtmosphere.d.lua:265 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransformMode(mode)
+    checkSdkReturn(result, 'SkyAtmosphere:SetTransformMode .emmylua/SkyAtmosphere.d.lua:265 #1', {
+      kind: 'nil',
+    })
   }
   public GetTransformMode(): number {
     return checkSdkReturn(
@@ -29761,11 +28956,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetSunLight(light: Light): void {
-    checkSdkReturn(
-      this.native.SetSunLight(light.native),
-      'SkyAtmosphere:SetSunLight .emmylua/SkyAtmosphere.d.lua:278 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSunLight(light.native)
+    checkSdkReturn(result, 'SkyAtmosphere:SetSunLight .emmylua/SkyAtmosphere.d.lua:278 #1', {
+      kind: 'nil',
+    })
   }
   public GetSunLight(): Light {
     return LightInstance.wrap(
@@ -29777,11 +28971,10 @@ export class SkyAtmosphereInstance {
     )
   }
   public SetSecondLight(light: Light): void {
-    checkSdkReturn(
-      this.native.SetSecondLight(light.native),
-      'SkyAtmosphere:SetSecondLight .emmylua/SkyAtmosphere.d.lua:287 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSecondLight(light.native)
+    checkSdkReturn(result, 'SkyAtmosphere:SetSecondLight .emmylua/SkyAtmosphere.d.lua:287 #1', {
+      kind: 'nil',
+    })
   }
   public GetSecondLight(): Light {
     return LightInstance.wrap(
@@ -29877,8 +29070,9 @@ export class SkyLightCaptureInstance {
     return this.native.supported
   }
   public SetIncludeClouds(enable: boolean): void {
+    const [result] = this.native.SetIncludeClouds(enable)
     checkSdkReturn(
-      this.native.SetIncludeClouds(enable),
+      result,
       'SkyLightCapture:SetIncludeClouds .emmylua/SkyLightCapture.d.lua:42 #1',
       { kind: 'nil' },
     )
@@ -29891,8 +29085,9 @@ export class SkyLightCaptureInstance {
     )
   }
   public SetCaptureSource(source: number): void {
+    const [result] = this.native.SetCaptureSource(source)
     checkSdkReturn(
-      this.native.SetCaptureSource(source),
+      result,
       'SkyLightCapture:SetCaptureSource .emmylua/SkyLightCapture.d.lua:55 #1',
       { kind: 'nil' },
     )
@@ -29905,53 +29100,48 @@ export class SkyLightCaptureInstance {
     )
   }
   public SetSkybox(skybox: Option<Skybox>): void {
-    checkSdkReturn(
-      this.native.SetSkybox(skybox.map((v) => v.native).toUndefined()),
-      'SkyLightCapture:SetSkybox .emmylua/SkyLightCapture.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkybox(skybox.map((v) => v.native).toUndefined())
+    checkSdkReturn(result, 'SkyLightCapture:SetSkybox .emmylua/SkyLightCapture.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
   public SetResolution(resolution: number): void {
-    checkSdkReturn(
-      this.native.SetResolution(resolution),
-      'SkyLightCapture:SetResolution .emmylua/SkyLightCapture.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetResolution(resolution)
+    checkSdkReturn(result, 'SkyLightCapture:SetResolution .emmylua/SkyLightCapture.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
   public SetTimeSliced(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTimeSliced(enable),
-      'SkyLightCapture:SetTimeSliced .emmylua/SkyLightCapture.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTimeSliced(enable)
+    checkSdkReturn(result, 'SkyLightCapture:SetTimeSliced .emmylua/SkyLightCapture.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public SetUpdateMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetUpdateMode(mode),
-      'SkyLightCapture:SetUpdateMode .emmylua/SkyLightCapture.d.lua:83 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateMode(mode)
+    checkSdkReturn(result, 'SkyLightCapture:SetUpdateMode .emmylua/SkyLightCapture.d.lua:83 #1', {
+      kind: 'nil',
+    })
   }
   public SetMinCaptureInterval(seconds: number): void {
+    const [result] = this.native.SetMinCaptureInterval(seconds)
     checkSdkReturn(
-      this.native.SetMinCaptureInterval(seconds),
+      result,
       'SkyLightCapture:SetMinCaptureInterval .emmylua/SkyLightCapture.d.lua:89 #1',
       { kind: 'nil' },
     )
   }
   public SetViewMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetViewMask(mask),
-      'SkyLightCapture:SetViewMask .emmylua/SkyLightCapture.d.lua:95 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewMask(mask)
+    checkSdkReturn(result, 'SkyLightCapture:SetViewMask .emmylua/SkyLightCapture.d.lua:95 #1', {
+      kind: 'nil',
+    })
   }
   public RequestCapture(): void {
-    checkSdkReturn(
-      this.native.RequestCapture(),
-      'SkyLightCapture:RequestCapture .emmylua/SkyLightCapture.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RequestCapture()
+    checkSdkReturn(result, 'SkyLightCapture:RequestCapture .emmylua/SkyLightCapture.d.lua:101 #1', {
+      kind: 'nil',
+    })
   }
   public GetSkybox(): Skybox {
     return SkyboxInstance.wrap(
@@ -30142,71 +29332,65 @@ export class SoundSource3DInstance {
     farDistance: number,
     rolloffFactor: number,
   ): void {
+    const [result] = this.native.SetDistanceAttenuation(nearDistance, farDistance, rolloffFactor)
     checkSdkReturn(
-      this.native.SetDistanceAttenuation(nearDistance, farDistance, rolloffFactor),
+      result,
       'SoundSource3D:SetDistanceAttenuation .emmylua/SoundSource3D.d.lua:38 #1',
       { kind: 'nil' },
     )
   }
   public SetAngleAttenuation(innerAngle: number, outerAngle: number): void {
-    checkSdkReturn(
-      this.native.SetAngleAttenuation(innerAngle, outerAngle),
-      'SoundSource3D:SetAngleAttenuation .emmylua/SoundSource3D.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngleAttenuation(innerAngle, outerAngle)
+    checkSdkReturn(result, 'SoundSource3D:SetAngleAttenuation .emmylua/SoundSource3D.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetNearDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetNearDistance(distance),
-      'SoundSource3D:SetNearDistance .emmylua/SoundSource3D.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNearDistance(distance)
+    checkSdkReturn(result, 'SoundSource3D:SetNearDistance .emmylua/SoundSource3D.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetFarDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetFarDistance(distance),
-      'SoundSource3D:SetFarDistance .emmylua/SoundSource3D.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFarDistance(distance)
+    checkSdkReturn(result, 'SoundSource3D:SetFarDistance .emmylua/SoundSource3D.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public SetInnerAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetInnerAngle(angle),
-      'SoundSource3D:SetInnerAngle .emmylua/SoundSource3D.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInnerAngle(angle)
+    checkSdkReturn(result, 'SoundSource3D:SetInnerAngle .emmylua/SoundSource3D.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public SetOuterAngle(angle: number): void {
-    checkSdkReturn(
-      this.native.SetOuterAngle(angle),
-      'SoundSource3D:SetOuterAngle .emmylua/SoundSource3D.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOuterAngle(angle)
+    checkSdkReturn(result, 'SoundSource3D:SetOuterAngle .emmylua/SoundSource3D.d.lua:64 #1', {
+      kind: 'nil',
+    })
   }
   public SetRolloffFactor(factor: number): void {
-    checkSdkReturn(
-      this.native.SetRolloffFactor(factor),
-      'SoundSource3D:SetRolloffFactor .emmylua/SoundSource3D.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRolloffFactor(factor)
+    checkSdkReturn(result, 'SoundSource3D:SetRolloffFactor .emmylua/SoundSource3D.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public SetDistanceModel(model: number): void {
-    checkSdkReturn(
-      this.native.SetDistanceModel(model),
-      'SoundSource3D:SetDistanceModel .emmylua/SoundSource3D.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDistanceModel(model)
+    checkSdkReturn(result, 'SoundSource3D:SetDistanceModel .emmylua/SoundSource3D.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public SetPanningModel(model: number): void {
-    checkSdkReturn(
-      this.native.SetPanningModel(model),
-      'SoundSource3D:SetPanningModel .emmylua/SoundSource3D.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPanningModel(model)
+    checkSdkReturn(result, 'SoundSource3D:SetPanningModel .emmylua/SoundSource3D.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public CalculateAttenuation(): void {
+    const [result] = this.native.CalculateAttenuation()
     checkSdkReturn(
-      this.native.CalculateAttenuation(),
+      result,
       'SoundSource3D:CalculateAttenuation .emmylua/SoundSource3D.d.lua:87 #1',
       { kind: 'nil' },
     )
@@ -30296,46 +29480,40 @@ export class SplinePathInstance {
     this.native.controlledNode = value.native
   }
   public AddControlPoint(point: Node, ...options: [index?: number]): void {
-    checkSdkReturn(
-      this.native.AddControlPoint(point.native, ...options),
-      'SplinePath:AddControlPoint .emmylua/SplinePath.d.lua:14 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddControlPoint(point.native, ...options)
+    checkSdkReturn(result, 'SplinePath:AddControlPoint .emmylua/SplinePath.d.lua:14 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveControlPoint(point: Node): void {
-    checkSdkReturn(
-      this.native.RemoveControlPoint(point.native),
-      'SplinePath:RemoveControlPoint .emmylua/SplinePath.d.lua:18 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveControlPoint(point.native)
+    checkSdkReturn(result, 'SplinePath:RemoveControlPoint .emmylua/SplinePath.d.lua:18 #1', {
+      kind: 'nil',
+    })
   }
   public ClearControlPoints(): void {
-    checkSdkReturn(
-      this.native.ClearControlPoints(),
-      'SplinePath:ClearControlPoints .emmylua/SplinePath.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearControlPoints()
+    checkSdkReturn(result, 'SplinePath:ClearControlPoints .emmylua/SplinePath.d.lua:21 #1', {
+      kind: 'nil',
+    })
   }
   public SetInterpolationMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetInterpolationMode(mode),
-      'SplinePath:SetInterpolationMode .emmylua/SplinePath.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInterpolationMode(mode)
+    checkSdkReturn(result, 'SplinePath:SetInterpolationMode .emmylua/SplinePath.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public SetPosition(factor: number): void {
-    checkSdkReturn(
-      this.native.SetPosition(factor),
-      'SplinePath:SetPosition .emmylua/SplinePath.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(factor)
+    checkSdkReturn(result, 'SplinePath:SetPosition .emmylua/SplinePath.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public SetControlledNode(controlled: Node): void {
-    checkSdkReturn(
-      this.native.SetControlledNode(controlled.native),
-      'SplinePath:SetControlledNode .emmylua/SplinePath.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetControlledNode(controlled.native)
+    checkSdkReturn(result, 'SplinePath:SetControlledNode .emmylua/SplinePath.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public GetInterpolationMode(): number {
     return checkSdkReturn(
@@ -30386,12 +29564,14 @@ export class SplinePathInstance {
     )
   }
   public Move(timeStep: number): void {
-    checkSdkReturn(this.native.Move(timeStep), 'SplinePath:Move .emmylua/SplinePath.d.lua:56 #1', {
+    const [result] = this.native.Move(timeStep)
+    checkSdkReturn(result, 'SplinePath:Move .emmylua/SplinePath.d.lua:56 #1', {
       kind: 'nil',
     })
   }
   public Reset(): void {
-    checkSdkReturn(this.native.Reset(), 'SplinePath:Reset .emmylua/SplinePath.d.lua:59 #1', {
+    const [result] = this.native.Reset()
+    checkSdkReturn(result, 'SplinePath:Reset .emmylua/SplinePath.d.lua:59 #1', {
       kind: 'nil',
     })
   }
@@ -30423,22 +29603,25 @@ export class StaticModelGroupInstance {
     return this.native.numInstanceNodes
   }
   public AddInstanceNode(node: Node): void {
+    const [result] = this.native.AddInstanceNode(node.native)
     checkSdkReturn(
-      this.native.AddInstanceNode(node.native),
+      result,
       'StaticModelGroup:AddInstanceNode .emmylua/StaticModelGroup.d.lua:10 #1',
       { kind: 'nil' },
     )
   }
   public RemoveInstanceNode(node: Node): void {
+    const [result] = this.native.RemoveInstanceNode(node.native)
     checkSdkReturn(
-      this.native.RemoveInstanceNode(node.native),
+      result,
       'StaticModelGroup:RemoveInstanceNode .emmylua/StaticModelGroup.d.lua:14 #1',
       { kind: 'nil' },
     )
   }
   public RemoveAllInstanceNodes(): void {
+    const [result] = this.native.RemoveAllInstanceNodes()
     checkSdkReturn(
-      this.native.RemoveAllInstanceNodes(),
+      result,
       'StaticModelGroup:RemoveAllInstanceNodes .emmylua/StaticModelGroup.d.lua:17 #1',
       { kind: 'nil' },
     )
@@ -30514,18 +29697,16 @@ export class StaticModelMergerInstance {
     )
   }
   public Unmerge(): void {
-    checkSdkReturn(
-      this.native.Unmerge(),
-      'StaticModelMerger:Unmerge .emmylua/StaticModelMerger.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Unmerge()
+    checkSdkReturn(result, 'StaticModelMerger:Unmerge .emmylua/StaticModelMerger.d.lua:30 #1', {
+      kind: 'nil',
+    })
   }
   public SetCellSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetCellSize(size),
-      'StaticModelMerger:SetCellSize .emmylua/StaticModelMerger.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCellSize(size)
+    checkSdkReturn(result, 'StaticModelMerger:SetCellSize .emmylua/StaticModelMerger.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
   public GetCellSize(): number {
     return checkSdkReturn(
@@ -30535,8 +29716,9 @@ export class StaticModelMergerInstance {
     )
   }
   public SetInstanceThreshold(threshold: number): void {
+    const [result] = this.native.SetInstanceThreshold(threshold)
     checkSdkReturn(
-      this.native.SetInstanceThreshold(threshold),
+      result,
       'StaticModelMerger:SetInstanceThreshold .emmylua/StaticModelMerger.d.lua:41 #1',
       { kind: 'nil' },
     )
@@ -30549,8 +29731,9 @@ export class StaticModelMergerInstance {
     )
   }
   public SetKeepVertexData(enable: boolean): void {
+    const [result] = this.native.SetKeepVertexData(enable)
     checkSdkReturn(
-      this.native.SetKeepVertexData(enable),
+      result,
       'StaticModelMerger:SetKeepVertexData .emmylua/StaticModelMerger.d.lua:48 #1',
       { kind: 'nil' },
     )
@@ -30701,109 +29884,94 @@ export class StaticSprite2DInstance {
     this.native.useTextureRect = value
   }
   public SetSprite(sprite: ApiResources.Sprite2D): void {
-    checkSdkReturn(
-      this.native.SetSprite(sprite.native),
-      'StaticSprite2D:SetSprite .emmylua/StaticSprite2D.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSprite(sprite.native)
+    checkSdkReturn(result, 'StaticSprite2D:SetSprite .emmylua/StaticSprite2D.d.lua:23 #1', {
+      kind: 'nil',
+    })
   }
   public SetBlendMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetBlendMode(mode),
-      'StaticSprite2D:SetBlendMode .emmylua/StaticSprite2D.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBlendMode(mode)
+    checkSdkReturn(result, 'StaticSprite2D:SetBlendMode .emmylua/StaticSprite2D.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public SetFlip(flipX: boolean, flipY: boolean, ...options: [swapXY?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetFlip(flipX, flipY, ...options),
-      'StaticSprite2D:SetFlip .emmylua/StaticSprite2D.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlip(flipX, flipY, ...options)
+    checkSdkReturn(result, 'StaticSprite2D:SetFlip .emmylua/StaticSprite2D.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
   public SetFlipX(flipX: boolean): void {
-    checkSdkReturn(
-      this.native.SetFlipX(flipX),
-      'StaticSprite2D:SetFlipX .emmylua/StaticSprite2D.d.lua:37 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlipX(flipX)
+    checkSdkReturn(result, 'StaticSprite2D:SetFlipX .emmylua/StaticSprite2D.d.lua:37 #1', {
+      kind: 'nil',
+    })
   }
   public SetFlipY(flipY: boolean): void {
-    checkSdkReturn(
-      this.native.SetFlipY(flipY),
-      'StaticSprite2D:SetFlipY .emmylua/StaticSprite2D.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlipY(flipY)
+    checkSdkReturn(result, 'StaticSprite2D:SetFlipY .emmylua/StaticSprite2D.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public SetSwapXY(swapXY: boolean): void {
-    checkSdkReturn(
-      this.native.SetSwapXY(swapXY),
-      'StaticSprite2D:SetSwapXY .emmylua/StaticSprite2D.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSwapXY(swapXY)
+    checkSdkReturn(result, 'StaticSprite2D:SetSwapXY .emmylua/StaticSprite2D.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public SetColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetColor(color.native),
-      'StaticSprite2D:SetColor .emmylua/StaticSprite2D.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColor(color.native)
+    checkSdkReturn(result, 'StaticSprite2D:SetColor .emmylua/StaticSprite2D.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetAlpha(alpha: number): void {
-    checkSdkReturn(
-      this.native.SetAlpha(alpha),
-      'StaticSprite2D:SetAlpha .emmylua/StaticSprite2D.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAlpha(alpha)
+    checkSdkReturn(result, 'StaticSprite2D:SetAlpha .emmylua/StaticSprite2D.d.lua:53 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseHotSpot(useHotSpot: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseHotSpot(useHotSpot),
-      'StaticSprite2D:SetUseHotSpot .emmylua/StaticSprite2D.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseHotSpot(useHotSpot)
+    checkSdkReturn(result, 'StaticSprite2D:SetUseHotSpot .emmylua/StaticSprite2D.d.lua:57 #1', {
+      kind: 'nil',
+    })
   }
   public SetHotSpot(hotspot: ApiMath.Vector2): void {
-    checkSdkReturn(
-      this.native.SetHotSpot(hotspot.native),
-      'StaticSprite2D:SetHotSpot .emmylua/StaticSprite2D.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHotSpot(hotspot.native)
+    checkSdkReturn(result, 'StaticSprite2D:SetHotSpot .emmylua/StaticSprite2D.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseDrawRect(useDrawRect: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseDrawRect(useDrawRect),
-      'StaticSprite2D:SetUseDrawRect .emmylua/StaticSprite2D.d.lua:65 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseDrawRect(useDrawRect)
+    checkSdkReturn(result, 'StaticSprite2D:SetUseDrawRect .emmylua/StaticSprite2D.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
   public SetDrawRect(rect: ApiMath.Rect): void {
-    checkSdkReturn(
-      this.native.SetDrawRect(rect.native),
-      'StaticSprite2D:SetDrawRect .emmylua/StaticSprite2D.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawRect(rect.native)
+    checkSdkReturn(result, 'StaticSprite2D:SetDrawRect .emmylua/StaticSprite2D.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseTextureRect(useTextureRect: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseTextureRect(useTextureRect),
-      'StaticSprite2D:SetUseTextureRect .emmylua/StaticSprite2D.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseTextureRect(useTextureRect)
+    checkSdkReturn(result, 'StaticSprite2D:SetUseTextureRect .emmylua/StaticSprite2D.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public SetTextureRect(rect: ApiMath.Rect): void {
-    checkSdkReturn(
-      this.native.SetTextureRect(rect.native),
-      'StaticSprite2D:SetTextureRect .emmylua/StaticSprite2D.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextureRect(rect.native)
+    checkSdkReturn(result, 'StaticSprite2D:SetTextureRect .emmylua/StaticSprite2D.d.lua:77 #1', {
+      kind: 'nil',
+    })
   }
   public SetCustomMaterial(customMaterial: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetCustomMaterial(customMaterial.native),
-      'StaticSprite2D:SetCustomMaterial .emmylua/StaticSprite2D.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCustomMaterial(customMaterial.native)
+    checkSdkReturn(result, 'StaticSprite2D:SetCustomMaterial .emmylua/StaticSprite2D.d.lua:81 #1', {
+      kind: 'nil',
+    })
   }
   public GetSprite(): ApiResources.Sprite2D {
     return ApiResources.Sprite2DInstance.wrap(
@@ -30939,8 +30107,9 @@ export class StretchableSprite2DInstance {
     this.native.border = value.native
   }
   public SetBorder(border: ApiMath.IntRect): void {
+    const [result] = this.native.SetBorder(border.native)
     checkSdkReturn(
-      this.native.SetBorder(border.native),
+      result,
       'StretchableSprite2D:SetBorder .emmylua/StretchableSprite2D.d.lua:10 #1',
       { kind: 'nil' },
     )
@@ -31113,39 +30282,26 @@ export class TerrainInstance {
     this.native.occludee = value
   }
   public SetPatchSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetPatchSize(size),
-      'Terrain:SetPatchSize .emmylua/Terrain.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPatchSize(size)
+    checkSdkReturn(result, 'Terrain:SetPatchSize .emmylua/Terrain.d.lua:34 #1', { kind: 'nil' })
   }
   public SetSpacing(spacing: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetSpacing(spacing.native),
-      'Terrain:SetSpacing .emmylua/Terrain.d.lua:38 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSpacing(spacing.native)
+    checkSdkReturn(result, 'Terrain:SetSpacing .emmylua/Terrain.d.lua:38 #1', { kind: 'nil' })
   }
   public SetMaxLodLevels(levels: number): void {
-    checkSdkReturn(
-      this.native.SetMaxLodLevels(levels),
-      'Terrain:SetMaxLodLevels .emmylua/Terrain.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxLodLevels(levels)
+    checkSdkReturn(result, 'Terrain:SetMaxLodLevels .emmylua/Terrain.d.lua:42 #1', { kind: 'nil' })
   }
   public SetOcclusionLodLevel(level: number): void {
-    checkSdkReturn(
-      this.native.SetOcclusionLodLevel(level),
-      'Terrain:SetOcclusionLodLevel .emmylua/Terrain.d.lua:46 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOcclusionLodLevel(level)
+    checkSdkReturn(result, 'Terrain:SetOcclusionLodLevel .emmylua/Terrain.d.lua:46 #1', {
+      kind: 'nil',
+    })
   }
   public SetSmoothing(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSmoothing(enable),
-      'Terrain:SetSmoothing .emmylua/Terrain.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSmoothing(enable)
+    checkSdkReturn(result, 'Terrain:SetSmoothing .emmylua/Terrain.d.lua:50 #1', { kind: 'nil' })
   }
   public SetHeightMap(image: ApiResources.Image): boolean {
     return checkSdkReturn(
@@ -31155,130 +30311,78 @@ export class TerrainInstance {
     )
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'Terrain:SetMaterial .emmylua/Terrain.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'Terrain:SetMaterial .emmylua/Terrain.d.lua:58 #1', { kind: 'nil' })
   }
   public SetNorthNeighbor(north: Terrain): void {
-    checkSdkReturn(
-      this.native.SetNorthNeighbor(north.native),
-      'Terrain:SetNorthNeighbor .emmylua/Terrain.d.lua:62 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNorthNeighbor(north.native)
+    checkSdkReturn(result, 'Terrain:SetNorthNeighbor .emmylua/Terrain.d.lua:62 #1', { kind: 'nil' })
   }
   public SetSouthNeighbor(south: Terrain): void {
-    checkSdkReturn(
-      this.native.SetSouthNeighbor(south.native),
-      'Terrain:SetSouthNeighbor .emmylua/Terrain.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSouthNeighbor(south.native)
+    checkSdkReturn(result, 'Terrain:SetSouthNeighbor .emmylua/Terrain.d.lua:66 #1', { kind: 'nil' })
   }
   public SetWestNeighbor(west: Terrain): void {
-    checkSdkReturn(
-      this.native.SetWestNeighbor(west.native),
-      'Terrain:SetWestNeighbor .emmylua/Terrain.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWestNeighbor(west.native)
+    checkSdkReturn(result, 'Terrain:SetWestNeighbor .emmylua/Terrain.d.lua:70 #1', { kind: 'nil' })
   }
   public SetEastNeighbor(east: Terrain): void {
-    checkSdkReturn(
-      this.native.SetEastNeighbor(east.native),
-      'Terrain:SetEastNeighbor .emmylua/Terrain.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEastNeighbor(east.native)
+    checkSdkReturn(result, 'Terrain:SetEastNeighbor .emmylua/Terrain.d.lua:74 #1', { kind: 'nil' })
   }
   public SetNeighbors(north: Terrain, south: Terrain, west: Terrain, east: Terrain): void {
-    checkSdkReturn(
-      this.native.SetNeighbors(north.native, south.native, west.native, east.native),
-      'Terrain:SetNeighbors .emmylua/Terrain.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNeighbors(north.native, south.native, west.native, east.native)
+    checkSdkReturn(result, 'Terrain:SetNeighbors .emmylua/Terrain.d.lua:81 #1', { kind: 'nil' })
   }
   public SetDrawDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetDrawDistance(distance),
-      'Terrain:SetDrawDistance .emmylua/Terrain.d.lua:85 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawDistance(distance)
+    checkSdkReturn(result, 'Terrain:SetDrawDistance .emmylua/Terrain.d.lua:85 #1', { kind: 'nil' })
   }
   public SetShadowDistance(distance: number): void {
-    checkSdkReturn(
-      this.native.SetShadowDistance(distance),
-      'Terrain:SetShadowDistance .emmylua/Terrain.d.lua:89 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowDistance(distance)
+    checkSdkReturn(result, 'Terrain:SetShadowDistance .emmylua/Terrain.d.lua:89 #1', {
+      kind: 'nil',
+    })
   }
   public SetLodBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetLodBias(bias),
-      'Terrain:SetLodBias .emmylua/Terrain.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLodBias(bias)
+    checkSdkReturn(result, 'Terrain:SetLodBias .emmylua/Terrain.d.lua:93 #1', { kind: 'nil' })
   }
   public SetViewMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetViewMask(mask),
-      'Terrain:SetViewMask .emmylua/Terrain.d.lua:97 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewMask(mask)
+    checkSdkReturn(result, 'Terrain:SetViewMask .emmylua/Terrain.d.lua:97 #1', { kind: 'nil' })
   }
   public SetLightMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetLightMask(mask),
-      'Terrain:SetLightMask .emmylua/Terrain.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLightMask(mask)
+    checkSdkReturn(result, 'Terrain:SetLightMask .emmylua/Terrain.d.lua:101 #1', { kind: 'nil' })
   }
   public SetShadowMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetShadowMask(mask),
-      'Terrain:SetShadowMask .emmylua/Terrain.d.lua:105 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShadowMask(mask)
+    checkSdkReturn(result, 'Terrain:SetShadowMask .emmylua/Terrain.d.lua:105 #1', { kind: 'nil' })
   }
   public SetZoneMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetZoneMask(mask),
-      'Terrain:SetZoneMask .emmylua/Terrain.d.lua:109 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetZoneMask(mask)
+    checkSdkReturn(result, 'Terrain:SetZoneMask .emmylua/Terrain.d.lua:109 #1', { kind: 'nil' })
   }
   public SetMaxLights(num: number): void {
-    checkSdkReturn(
-      this.native.SetMaxLights(num),
-      'Terrain:SetMaxLights .emmylua/Terrain.d.lua:113 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxLights(num)
+    checkSdkReturn(result, 'Terrain:SetMaxLights .emmylua/Terrain.d.lua:113 #1', { kind: 'nil' })
   }
   public SetCastShadows(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetCastShadows(enable),
-      'Terrain:SetCastShadows .emmylua/Terrain.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCastShadows(enable)
+    checkSdkReturn(result, 'Terrain:SetCastShadows .emmylua/Terrain.d.lua:117 #1', { kind: 'nil' })
   }
   public SetOccluder(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOccluder(enable),
-      'Terrain:SetOccluder .emmylua/Terrain.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOccluder(enable)
+    checkSdkReturn(result, 'Terrain:SetOccluder .emmylua/Terrain.d.lua:121 #1', { kind: 'nil' })
   }
   public SetOccludee(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetOccludee(enable),
-      'Terrain:SetOccludee .emmylua/Terrain.d.lua:125 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOccludee(enable)
+    checkSdkReturn(result, 'Terrain:SetOccludee .emmylua/Terrain.d.lua:125 #1', { kind: 'nil' })
   }
   public ApplyHeightMap(): void {
-    checkSdkReturn(
-      this.native.ApplyHeightMap(),
-      'Terrain:ApplyHeightMap .emmylua/Terrain.d.lua:128 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyHeightMap()
+    checkSdkReturn(result, 'Terrain:ApplyHeightMap .emmylua/Terrain.d.lua:128 #1', { kind: 'nil' })
   }
   public GetPatchSize(): number {
     return checkSdkReturn(
@@ -31602,11 +30706,10 @@ export class TerrainPatchInstance {
     return this.native.lodLevel
   }
   public SetOwner(terrain: Terrain): void {
-    checkSdkReturn(
-      this.native.SetOwner(terrain.native),
-      'TerrainPatch:SetOwner .emmylua/TerrainPatch.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOwner(terrain.native)
+    checkSdkReturn(result, 'TerrainPatch:SetOwner .emmylua/TerrainPatch.d.lua:21 #1', {
+      kind: 'nil',
+    })
   }
   public SetNeighbors(
     north: TerrainPatch,
@@ -31614,39 +30717,34 @@ export class TerrainPatchInstance {
     west: TerrainPatch,
     east: TerrainPatch,
   ): void {
-    checkSdkReturn(
-      this.native.SetNeighbors(north.native, south.native, west.native, east.native),
-      'TerrainPatch:SetNeighbors .emmylua/TerrainPatch.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNeighbors(north.native, south.native, west.native, east.native)
+    checkSdkReturn(result, 'TerrainPatch:SetNeighbors .emmylua/TerrainPatch.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'TerrainPatch:SetMaterial .emmylua/TerrainPatch.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'TerrainPatch:SetMaterial .emmylua/TerrainPatch.d.lua:32 #1', {
+      kind: 'nil',
+    })
   }
   public SetBoundingBox(box: ApiMath.BoundingBox): void {
-    checkSdkReturn(
-      this.native.SetBoundingBox(box.native),
-      'TerrainPatch:SetBoundingBox .emmylua/TerrainPatch.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoundingBox(box.native)
+    checkSdkReturn(result, 'TerrainPatch:SetBoundingBox .emmylua/TerrainPatch.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public SetCoordinates(coordinates: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetCoordinates(coordinates.native),
-      'TerrainPatch:SetCoordinates .emmylua/TerrainPatch.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCoordinates(coordinates.native)
+    checkSdkReturn(result, 'TerrainPatch:SetCoordinates .emmylua/TerrainPatch.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public ResetLod(): void {
-    checkSdkReturn(
-      this.native.ResetLod(),
-      'TerrainPatch:ResetLod .emmylua/TerrainPatch.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetLod()
+    checkSdkReturn(result, 'TerrainPatch:ResetLod .emmylua/TerrainPatch.d.lua:43 #1', {
+      kind: 'nil',
+    })
   }
   public GetGeometry(): ApiResources.Geometry {
     return ApiResources.GeometryInstance.wrap(
@@ -31906,133 +31004,98 @@ export class Text3DInstance {
     )
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'Text3D:SetMaterial .emmylua/Text3D.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'Text3D:SetMaterial .emmylua/Text3D.d.lua:52 #1', { kind: 'nil' })
   }
   public SetText(text: string): void {
-    checkSdkReturn(this.native.SetText(text), 'Text3D:SetText .emmylua/Text3D.d.lua:56 #1', {
+    const [result] = this.native.SetText(text)
+    checkSdkReturn(result, 'Text3D:SetText .emmylua/Text3D.d.lua:56 #1', {
       kind: 'nil',
     })
   }
   public SetAlignment(hAlign: number, vAlign: number): void {
-    checkSdkReturn(
-      this.native.SetAlignment(hAlign, vAlign),
-      'Text3D:SetAlignment .emmylua/Text3D.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAlignment(hAlign, vAlign)
+    checkSdkReturn(result, 'Text3D:SetAlignment .emmylua/Text3D.d.lua:61 #1', { kind: 'nil' })
   }
   public SetHorizontalAlignment(align: number): void {
-    checkSdkReturn(
-      this.native.SetHorizontalAlignment(align),
-      'Text3D:SetHorizontalAlignment .emmylua/Text3D.d.lua:65 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHorizontalAlignment(align)
+    checkSdkReturn(result, 'Text3D:SetHorizontalAlignment .emmylua/Text3D.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
   public SetVerticalAlignment(align: number): void {
-    checkSdkReturn(
-      this.native.SetVerticalAlignment(align),
-      'Text3D:SetVerticalAlignment .emmylua/Text3D.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVerticalAlignment(align)
+    checkSdkReturn(result, 'Text3D:SetVerticalAlignment .emmylua/Text3D.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public SetTextAlignment(align: number): void {
-    checkSdkReturn(
-      this.native.SetTextAlignment(align),
-      'Text3D:SetTextAlignment .emmylua/Text3D.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextAlignment(align)
+    checkSdkReturn(result, 'Text3D:SetTextAlignment .emmylua/Text3D.d.lua:73 #1', { kind: 'nil' })
   }
   public SetRowSpacing(spacing: number): void {
-    checkSdkReturn(
-      this.native.SetRowSpacing(spacing),
-      'Text3D:SetRowSpacing .emmylua/Text3D.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRowSpacing(spacing)
+    checkSdkReturn(result, 'Text3D:SetRowSpacing .emmylua/Text3D.d.lua:77 #1', { kind: 'nil' })
   }
   public SetWordwrap(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetWordwrap(enable),
-      'Text3D:SetWordwrap .emmylua/Text3D.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWordwrap(enable)
+    checkSdkReturn(result, 'Text3D:SetWordwrap .emmylua/Text3D.d.lua:81 #1', { kind: 'nil' })
   }
   public SetTextEffect(textEffect: number): void {
-    checkSdkReturn(
-      this.native.SetTextEffect(textEffect),
-      'Text3D:SetTextEffect .emmylua/Text3D.d.lua:85 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextEffect(textEffect)
+    checkSdkReturn(result, 'Text3D:SetTextEffect .emmylua/Text3D.d.lua:85 #1', { kind: 'nil' })
   }
   public SetEffectShadowOffset(offset: ApiMath.IntVector2): void {
-    checkSdkReturn(
-      this.native.SetEffectShadowOffset(offset.native),
-      'Text3D:SetEffectShadowOffset .emmylua/Text3D.d.lua:89 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectShadowOffset(offset.native)
+    checkSdkReturn(result, 'Text3D:SetEffectShadowOffset .emmylua/Text3D.d.lua:89 #1', {
+      kind: 'nil',
+    })
   }
   public SetEffectStrokeThickness(thickness: number): void {
-    checkSdkReturn(
-      this.native.SetEffectStrokeThickness(thickness),
-      'Text3D:SetEffectStrokeThickness .emmylua/Text3D.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectStrokeThickness(thickness)
+    checkSdkReturn(result, 'Text3D:SetEffectStrokeThickness .emmylua/Text3D.d.lua:93 #1', {
+      kind: 'nil',
+    })
   }
   public SetEffectRoundStroke(roundStroke: boolean): void {
-    checkSdkReturn(
-      this.native.SetEffectRoundStroke(roundStroke),
-      'Text3D:SetEffectRoundStroke .emmylua/Text3D.d.lua:97 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectRoundStroke(roundStroke)
+    checkSdkReturn(result, 'Text3D:SetEffectRoundStroke .emmylua/Text3D.d.lua:97 #1', {
+      kind: 'nil',
+    })
   }
   public SetEffectColor(effectColor: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetEffectColor(effectColor.native),
-      'Text3D:SetEffectColor .emmylua/Text3D.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectColor(effectColor.native)
+    checkSdkReturn(result, 'Text3D:SetEffectColor .emmylua/Text3D.d.lua:101 #1', { kind: 'nil' })
   }
   public SetEffectDepthBias(bias: number): void {
-    checkSdkReturn(
-      this.native.SetEffectDepthBias(bias),
-      'Text3D:SetEffectDepthBias .emmylua/Text3D.d.lua:105 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEffectDepthBias(bias)
+    checkSdkReturn(result, 'Text3D:SetEffectDepthBias .emmylua/Text3D.d.lua:105 #1', {
+      kind: 'nil',
+    })
   }
   public SetWidth(width: number): void {
-    checkSdkReturn(this.native.SetWidth(width), 'Text3D:SetWidth .emmylua/Text3D.d.lua:109 #1', {
+    const [result] = this.native.SetWidth(width)
+    checkSdkReturn(result, 'Text3D:SetWidth .emmylua/Text3D.d.lua:109 #1', {
       kind: 'nil',
     })
   }
   public SetColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetColor(color.native),
-      'Text3D:SetColor .emmylua/Text3D.d.lua:113 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColor(color.native)
+    checkSdkReturn(result, 'Text3D:SetColor .emmylua/Text3D.d.lua:113 #1', { kind: 'nil' })
   }
   public SetOpacity(opacity: number): void {
-    checkSdkReturn(
-      this.native.SetOpacity(opacity),
-      'Text3D:SetOpacity .emmylua/Text3D.d.lua:122 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOpacity(opacity)
+    checkSdkReturn(result, 'Text3D:SetOpacity .emmylua/Text3D.d.lua:122 #1', { kind: 'nil' })
   }
   public SetFixedScreenSize(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFixedScreenSize(enable),
-      'Text3D:SetFixedScreenSize .emmylua/Text3D.d.lua:126 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedScreenSize(enable)
+    checkSdkReturn(result, 'Text3D:SetFixedScreenSize .emmylua/Text3D.d.lua:126 #1', {
+      kind: 'nil',
+    })
   }
   public SetFaceCameraMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetFaceCameraMode(mode),
-      'Text3D:SetFaceCameraMode .emmylua/Text3D.d.lua:130 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFaceCameraMode(mode)
+    checkSdkReturn(result, 'Text3D:SetFaceCameraMode .emmylua/Text3D.d.lua:130 #1', { kind: 'nil' })
   }
   public GetFont(): ApiResources.Font {
     return ApiResources.FontInstance.wrap(
@@ -32239,11 +31302,8 @@ export class Text3DInstance {
     )
   }
   public SetColorByCornerAndColor(corner: number, color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetColor(corner, color.native),
-      'Text3D:SetColor .emmylua/Text3D.d.lua:118 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColor(corner, color.native)
+    checkSdkReturn(result, 'Text3D:SetColor .emmylua/Text3D.d.lua:118 #1', { kind: 'nil' })
   }
   public SetFontByFont(font: ApiResources.Font, ...options: [size?: number]): boolean {
     return checkSdkReturn(
@@ -32290,11 +31350,8 @@ export class TileMap2DInstance {
     return this.native.numLayers
   }
   public SetTmxFile(tmxFile: ApiResources.TmxFile2D): void {
-    checkSdkReturn(
-      this.native.SetTmxFile(tmxFile.native),
-      'TileMap2D:SetTmxFile .emmylua/TileMap2D.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTmxFile(tmxFile.native)
+    checkSdkReturn(result, 'TileMap2D:SetTmxFile .emmylua/TileMap2D.d.lua:12 #1', { kind: 'nil' })
   }
   public GetTmxFile(): ApiResources.TmxFile2D {
     return ApiResources.TmxFile2DInstance.wrap(
@@ -32397,18 +31454,16 @@ export class TileMapLayer2DInstance {
     return NodeInstance.wrap(this.native.imageNode)
   }
   public SetDrawOrder(drawOrder: number): void {
-    checkSdkReturn(
-      this.native.SetDrawOrder(drawOrder),
-      'TileMapLayer2D:SetDrawOrder .emmylua/TileMapLayer2D.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDrawOrder(drawOrder)
+    checkSdkReturn(result, 'TileMapLayer2D:SetDrawOrder .emmylua/TileMapLayer2D.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public SetVisible(visible: boolean): void {
-    checkSdkReturn(
-      this.native.SetVisible(visible),
-      'TileMapLayer2D:SetVisible .emmylua/TileMapLayer2D.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVisible(visible)
+    checkSdkReturn(result, 'TileMapLayer2D:SetVisible .emmylua/TileMapLayer2D.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public GetDrawOrder(): number {
     return checkSdkReturn(
@@ -32874,8 +31929,9 @@ export class VolumetricCloudInstance {
     this.native.material = value.native
   }
   public SetLayerBottomAltitude(altitude: number): void {
+    const [result] = this.native.SetLayerBottomAltitude(altitude)
     checkSdkReturn(
-      this.native.SetLayerBottomAltitude(altitude),
+      result,
       'VolumetricCloud:SetLayerBottomAltitude .emmylua/VolumetricCloud.d.lua:61 #1',
       { kind: 'nil' },
     )
@@ -32888,11 +31944,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetLayerHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetLayerHeight(height),
-      'VolumetricCloud:SetLayerHeight .emmylua/VolumetricCloud.d.lua:68 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayerHeight(height)
+    checkSdkReturn(result, 'VolumetricCloud:SetLayerHeight .emmylua/VolumetricCloud.d.lua:68 #1', {
+      kind: 'nil',
+    })
   }
   public GetLayerHeight(): number {
     return checkSdkReturn(
@@ -32902,11 +31957,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetPlanetRadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetPlanetRadius(radius),
-      'VolumetricCloud:SetPlanetRadius .emmylua/VolumetricCloud.d.lua:75 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPlanetRadius(radius)
+    checkSdkReturn(result, 'VolumetricCloud:SetPlanetRadius .emmylua/VolumetricCloud.d.lua:75 #1', {
+      kind: 'nil',
+    })
   }
   public GetPlanetRadius(): number {
     return checkSdkReturn(
@@ -32916,11 +31970,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetPlanetCenter(center: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetPlanetCenter(center.native),
-      'VolumetricCloud:SetPlanetCenter .emmylua/VolumetricCloud.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPlanetCenter(center.native)
+    checkSdkReturn(result, 'VolumetricCloud:SetPlanetCenter .emmylua/VolumetricCloud.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public GetPlanetCenter(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -32932,8 +31985,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetTracingStartDistance(distance: number): void {
+    const [result] = this.native.SetTracingStartDistance(distance)
     checkSdkReturn(
-      this.native.SetTracingStartDistance(distance),
+      result,
       'VolumetricCloud:SetTracingStartDistance .emmylua/VolumetricCloud.d.lua:89 #1',
       { kind: 'nil' },
     )
@@ -32946,8 +32000,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetTracingMaxDistance(distance: number): void {
+    const [result] = this.native.SetTracingMaxDistance(distance)
     checkSdkReturn(
-      this.native.SetTracingMaxDistance(distance),
+      result,
       'VolumetricCloud:SetTracingMaxDistance .emmylua/VolumetricCloud.d.lua:96 #1',
       { kind: 'nil' },
     )
@@ -32960,8 +32015,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetGroundAlbedo(color: ApiMath.Color): void {
+    const [result] = this.native.SetGroundAlbedo(color.native)
     checkSdkReturn(
-      this.native.SetGroundAlbedo(color.native),
+      result,
       'VolumetricCloud:SetGroundAlbedo .emmylua/VolumetricCloud.d.lua:103 #1',
       { kind: 'nil' },
     )
@@ -32976,8 +32032,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetSkyLightBottomOcclusion(value: number): void {
+    const [result] = this.native.SetSkyLightBottomOcclusion(value)
     checkSdkReturn(
-      this.native.SetSkyLightBottomOcclusion(value),
+      result,
       'VolumetricCloud:SetSkyLightBottomOcclusion .emmylua/VolumetricCloud.d.lua:110 #1',
       { kind: 'nil' },
     )
@@ -32990,8 +32047,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetDensityScale(value: number): void {
+    const [result] = this.native.SetDensityScale(value)
     checkSdkReturn(
-      this.native.SetDensityScale(value),
+      result,
       'VolumetricCloud:SetDensityScale .emmylua/VolumetricCloud.d.lua:117 #1',
       { kind: 'nil' },
     )
@@ -33004,11 +32062,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetAlbedo(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetAlbedo(color.native),
-      'VolumetricCloud:SetAlbedo .emmylua/VolumetricCloud.d.lua:124 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAlbedo(color.native)
+    checkSdkReturn(result, 'VolumetricCloud:SetAlbedo .emmylua/VolumetricCloud.d.lua:124 #1', {
+      kind: 'nil',
+    })
   }
   public GetAlbedo(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -33020,11 +32077,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetEmissive(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetEmissive(color.native),
-      'VolumetricCloud:SetEmissive .emmylua/VolumetricCloud.d.lua:131 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEmissive(color.native)
+    checkSdkReturn(result, 'VolumetricCloud:SetEmissive .emmylua/VolumetricCloud.d.lua:131 #1', {
+      kind: 'nil',
+    })
   }
   public GetEmissive(): ApiMath.Color {
     return ApiMath.ColorInstance.wrap(
@@ -33036,11 +32092,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetPhaseG(value: number): void {
-    checkSdkReturn(
-      this.native.SetPhaseG(value),
-      'VolumetricCloud:SetPhaseG .emmylua/VolumetricCloud.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPhaseG(value)
+    checkSdkReturn(result, 'VolumetricCloud:SetPhaseG .emmylua/VolumetricCloud.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhaseG(): number {
     return checkSdkReturn(
@@ -33050,11 +32105,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetPhaseG2(value: number): void {
-    checkSdkReturn(
-      this.native.SetPhaseG2(value),
-      'VolumetricCloud:SetPhaseG2 .emmylua/VolumetricCloud.d.lua:145 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPhaseG2(value)
+    checkSdkReturn(result, 'VolumetricCloud:SetPhaseG2 .emmylua/VolumetricCloud.d.lua:145 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhaseG2(): number {
     return checkSdkReturn(
@@ -33064,11 +32118,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetPhaseBlend(value: number): void {
-    checkSdkReturn(
-      this.native.SetPhaseBlend(value),
-      'VolumetricCloud:SetPhaseBlend .emmylua/VolumetricCloud.d.lua:152 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPhaseBlend(value)
+    checkSdkReturn(result, 'VolumetricCloud:SetPhaseBlend .emmylua/VolumetricCloud.d.lua:152 #1', {
+      kind: 'nil',
+    })
   }
   public GetPhaseBlend(): number {
     return checkSdkReturn(
@@ -33078,8 +32131,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetMultiScattering(value: number): void {
+    const [result] = this.native.SetMultiScattering(value)
     checkSdkReturn(
-      this.native.SetMultiScattering(value),
+      result,
       'VolumetricCloud:SetMultiScattering .emmylua/VolumetricCloud.d.lua:159 #1',
       { kind: 'nil' },
     )
@@ -33092,8 +32146,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetMultiScatteringOcclusion(value: number): void {
+    const [result] = this.native.SetMultiScatteringOcclusion(value)
     checkSdkReturn(
-      this.native.SetMultiScatteringOcclusion(value),
+      result,
       'VolumetricCloud:SetMultiScatteringOcclusion .emmylua/VolumetricCloud.d.lua:166 #1',
       { kind: 'nil' },
     )
@@ -33106,8 +32161,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetMultiScatteringEccentricity(value: number): void {
+    const [result] = this.native.SetMultiScatteringEccentricity(value)
     checkSdkReturn(
-      this.native.SetMultiScatteringEccentricity(value),
+      result,
       'VolumetricCloud:SetMultiScatteringEccentricity .emmylua/VolumetricCloud.d.lua:173 #1',
       { kind: 'nil' },
     )
@@ -33120,8 +32176,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetMultiScatteringOctaves(value: number): void {
+    const [result] = this.native.SetMultiScatteringOctaves(value)
     checkSdkReturn(
-      this.native.SetMultiScatteringOctaves(value),
+      result,
       'VolumetricCloud:SetMultiScatteringOctaves .emmylua/VolumetricCloud.d.lua:180 #1',
       { kind: 'nil' },
     )
@@ -33134,8 +32191,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetGroundContribution(value: boolean): void {
+    const [result] = this.native.SetGroundContribution(value)
     checkSdkReturn(
-      this.native.SetGroundContribution(value),
+      result,
       'VolumetricCloud:SetGroundContribution .emmylua/VolumetricCloud.d.lua:187 #1',
       { kind: 'nil' },
     )
@@ -33148,8 +32206,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetCloudGlobalScale(value: number): void {
+    const [result] = this.native.SetCloudGlobalScale(value)
     checkSdkReturn(
-      this.native.SetCloudGlobalScale(value),
+      result,
       'VolumetricCloud:SetCloudGlobalScale .emmylua/VolumetricCloud.d.lua:194 #1',
       { kind: 'nil' },
     )
@@ -33162,8 +32221,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetCloudGlobalCoverage(value: number): void {
+    const [result] = this.native.SetCloudGlobalCoverage(value)
     checkSdkReturn(
-      this.native.SetCloudGlobalCoverage(value),
+      result,
       'VolumetricCloud:SetCloudGlobalCoverage .emmylua/VolumetricCloud.d.lua:201 #1',
       { kind: 'nil' },
     )
@@ -33176,8 +32236,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetViewSampleCountScale(value: number): void {
+    const [result] = this.native.SetViewSampleCountScale(value)
     checkSdkReturn(
-      this.native.SetViewSampleCountScale(value),
+      result,
       'VolumetricCloud:SetViewSampleCountScale .emmylua/VolumetricCloud.d.lua:208 #1',
       { kind: 'nil' },
     )
@@ -33190,8 +32251,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetShadowSampleCountScale(value: number): void {
+    const [result] = this.native.SetShadowSampleCountScale(value)
     checkSdkReturn(
-      this.native.SetShadowSampleCountScale(value),
+      result,
       'VolumetricCloud:SetShadowSampleCountScale .emmylua/VolumetricCloud.d.lua:215 #1',
       { kind: 'nil' },
     )
@@ -33204,8 +32266,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetShadowTracingDistance(value: number): void {
+    const [result] = this.native.SetShadowTracingDistance(value)
     checkSdkReturn(
-      this.native.SetShadowTracingDistance(value),
+      result,
       'VolumetricCloud:SetShadowTracingDistance .emmylua/VolumetricCloud.d.lua:222 #1',
       { kind: 'nil' },
     )
@@ -33218,8 +32281,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetTracingStartMaxDistance(value: number): void {
+    const [result] = this.native.SetTracingStartMaxDistance(value)
     checkSdkReturn(
-      this.native.SetTracingStartMaxDistance(value),
+      result,
       'VolumetricCloud:SetTracingStartMaxDistance .emmylua/VolumetricCloud.d.lua:229 #1',
       { kind: 'nil' },
     )
@@ -33232,8 +32296,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetTracingMaxDistanceFromCamera(value: boolean): void {
+    const [result] = this.native.SetTracingMaxDistanceFromCamera(value)
     checkSdkReturn(
-      this.native.SetTracingMaxDistanceFromCamera(value),
+      result,
       'VolumetricCloud:SetTracingMaxDistanceFromCamera .emmylua/VolumetricCloud.d.lua:236 #1',
       { kind: 'nil' },
     )
@@ -33246,8 +32311,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetConservativeDensity(value: number): void {
+    const [result] = this.native.SetConservativeDensity(value)
     checkSdkReturn(
-      this.native.SetConservativeDensity(value),
+      result,
       'VolumetricCloud:SetConservativeDensity .emmylua/VolumetricCloud.d.lua:243 #1',
       { kind: 'nil' },
     )
@@ -33260,8 +32326,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetGrayscaleLighting(enable: boolean): void {
+    const [result] = this.native.SetGrayscaleLighting(enable)
     checkSdkReturn(
-      this.native.SetGrayscaleLighting(enable),
+      result,
       'VolumetricCloud:SetGrayscaleLighting .emmylua/VolumetricCloud.d.lua:250 #1',
       { kind: 'nil' },
     )
@@ -33274,8 +32341,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetWindVelocity(velocity: ApiMath.Vector2): void {
+    const [result] = this.native.SetWindVelocity(velocity.native)
     checkSdkReturn(
-      this.native.SetWindVelocity(velocity.native),
+      result,
       'VolumetricCloud:SetWindVelocity .emmylua/VolumetricCloud.d.lua:257 #1',
       { kind: 'nil' },
     )
@@ -33290,11 +32358,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetWeatherTime(time: number): void {
-    checkSdkReturn(
-      this.native.SetWeatherTime(time),
-      'VolumetricCloud:SetWeatherTime .emmylua/VolumetricCloud.d.lua:264 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWeatherTime(time)
+    checkSdkReturn(result, 'VolumetricCloud:SetWeatherTime .emmylua/VolumetricCloud.d.lua:264 #1', {
+      kind: 'nil',
+    })
   }
   public GetWeatherTime(): number {
     return checkSdkReturn(
@@ -33304,8 +32371,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetPerSampleAtmosphereTransmittance(enable: boolean): void {
+    const [result] = this.native.SetPerSampleAtmosphereTransmittance(enable)
     checkSdkReturn(
-      this.native.SetPerSampleAtmosphereTransmittance(enable),
+      result,
       'VolumetricCloud:SetPerSampleAtmosphereTransmittance .emmylua/VolumetricCloud.d.lua:271 #1',
       { kind: 'nil' },
     )
@@ -33318,8 +32386,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetAerialPerspectiveEnabled(enable: boolean): void {
+    const [result] = this.native.SetAerialPerspectiveEnabled(enable)
     checkSdkReturn(
-      this.native.SetAerialPerspectiveEnabled(enable),
+      result,
       'VolumetricCloud:SetAerialPerspectiveEnabled .emmylua/VolumetricCloud.d.lua:278 #1',
       { kind: 'nil' },
     )
@@ -33332,8 +32401,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetCloudShadowEnabled(enable: boolean): void {
+    const [result] = this.native.SetCloudShadowEnabled(enable)
     checkSdkReturn(
-      this.native.SetCloudShadowEnabled(enable),
+      result,
       'VolumetricCloud:SetCloudShadowEnabled .emmylua/VolumetricCloud.d.lua:285 #1',
       { kind: 'nil' },
     )
@@ -33346,8 +32416,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetCloudShadowExtent(extent: number): void {
+    const [result] = this.native.SetCloudShadowExtent(extent)
     checkSdkReturn(
-      this.native.SetCloudShadowExtent(extent),
+      result,
       'VolumetricCloud:SetCloudShadowExtent .emmylua/VolumetricCloud.d.lua:293 #1',
       { kind: 'nil' },
     )
@@ -33360,8 +32431,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetSkyAOEnabled(enable: boolean): void {
+    const [result] = this.native.SetSkyAOEnabled(enable)
     checkSdkReturn(
-      this.native.SetSkyAOEnabled(enable),
+      result,
       'VolumetricCloud:SetSkyAOEnabled .emmylua/VolumetricCloud.d.lua:301 #1',
       { kind: 'nil' },
     )
@@ -33374,8 +32446,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetRenderInMainPass(enable: boolean): void {
+    const [result] = this.native.SetRenderInMainPass(enable)
     checkSdkReturn(
-      this.native.SetRenderInMainPass(enable),
+      result,
       'VolumetricCloud:SetRenderInMainPass .emmylua/VolumetricCloud.d.lua:308 #1',
       { kind: 'nil' },
     )
@@ -33388,8 +32461,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetStopTracingTransmittance(value: number): void {
+    const [result] = this.native.SetStopTracingTransmittance(value)
     checkSdkReturn(
-      this.native.SetStopTracingTransmittance(value),
+      result,
       'VolumetricCloud:SetStopTracingTransmittance .emmylua/VolumetricCloud.d.lua:315 #1',
       { kind: 'nil' },
     )
@@ -33402,8 +32476,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetSkyLightingMode(mode: number): void {
+    const [result] = this.native.SetSkyLightingMode(mode)
     checkSdkReturn(
-      this.native.SetSkyLightingMode(mode),
+      result,
       'VolumetricCloud:SetSkyLightingMode .emmylua/VolumetricCloud.d.lua:322 #1',
       { kind: 'nil' },
     )
@@ -33416,8 +32491,9 @@ export class VolumetricCloudInstance {
     )
   }
   public SetHeightProfile(texture: ApiResources.Texture2D): void {
+    const [result] = this.native.SetHeightProfile(texture.native)
     checkSdkReturn(
-      this.native.SetHeightProfile(texture.native),
+      result,
       'VolumetricCloud:SetHeightProfile .emmylua/VolumetricCloud.d.lua:329 #1',
       { kind: 'nil' },
     )
@@ -33432,11 +32508,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetWeatherMap(texture: ApiResources.Texture2D): void {
-    checkSdkReturn(
-      this.native.SetWeatherMap(texture.native),
-      'VolumetricCloud:SetWeatherMap .emmylua/VolumetricCloud.d.lua:336 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWeatherMap(texture.native)
+    checkSdkReturn(result, 'VolumetricCloud:SetWeatherMap .emmylua/VolumetricCloud.d.lua:336 #1', {
+      kind: 'nil',
+    })
   }
   public GetWeatherMap(): ApiResources.Texture2D {
     return ApiResources.Texture2DInstance.wrap(
@@ -33448,11 +32523,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetShapeNoise(texture: ApiResources.Texture3D): void {
-    checkSdkReturn(
-      this.native.SetShapeNoise(texture.native),
-      'VolumetricCloud:SetShapeNoise .emmylua/VolumetricCloud.d.lua:343 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShapeNoise(texture.native)
+    checkSdkReturn(result, 'VolumetricCloud:SetShapeNoise .emmylua/VolumetricCloud.d.lua:343 #1', {
+      kind: 'nil',
+    })
   }
   public GetShapeNoise(): ApiResources.Texture3D {
     return ApiResources.Texture3DInstance.wrap(
@@ -33464,11 +32538,10 @@ export class VolumetricCloudInstance {
     )
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'VolumetricCloud:SetMaterial .emmylua/VolumetricCloud.d.lua:351 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'VolumetricCloud:SetMaterial .emmylua/VolumetricCloud.d.lua:351 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaterial(): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -33581,11 +32654,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetRootVolume(volume: VoxelVolume): void {
-    checkSdkReturn(
-      this.native.SetRootVolume(volume.native),
-      'VoxelAssembly:SetRootVolume .emmylua/VoxelAssembly.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRootVolume(volume.native)
+    checkSdkReturn(result, 'VoxelAssembly:SetRootVolume .emmylua/VoxelAssembly.d.lua:60 #1', {
+      kind: 'nil',
+    })
   }
   public GetRootVolume(): VoxelVolume {
     return VoxelVolumeInstance.wrap(
@@ -33597,46 +32669,40 @@ export class VoxelAssemblyInstance {
     )
   }
   public Dissolve(): void {
-    checkSdkReturn(
-      this.native.Dissolve(),
-      'VoxelAssembly:Dissolve .emmylua/VoxelAssembly.d.lua:68 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Dissolve()
+    checkSdkReturn(result, 'VoxelAssembly:Dissolve .emmylua/VoxelAssembly.d.lua:68 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyForce(force: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native),
-      'VoxelAssembly:ApplyForce .emmylua/VoxelAssembly.d.lua:73 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native)
+    checkSdkReturn(result, 'VoxelAssembly:ApplyForce .emmylua/VoxelAssembly.d.lua:73 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyImpulse(impulse: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native),
-      'VoxelAssembly:ApplyImpulse .emmylua/VoxelAssembly.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyImpulse(impulse.native)
+    checkSdkReturn(result, 'VoxelAssembly:ApplyImpulse .emmylua/VoxelAssembly.d.lua:84 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyTorque(torque: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyTorque(torque.native),
-      'VoxelAssembly:ApplyTorque .emmylua/VoxelAssembly.d.lua:95 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorque(torque.native)
+    checkSdkReturn(result, 'VoxelAssembly:ApplyTorque .emmylua/VoxelAssembly.d.lua:95 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyTorqueImpulse(impulse: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyTorqueImpulse(impulse.native),
-      'VoxelAssembly:ApplyTorqueImpulse .emmylua/VoxelAssembly.d.lua:100 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorqueImpulse(impulse.native)
+    checkSdkReturn(result, 'VoxelAssembly:ApplyTorqueImpulse .emmylua/VoxelAssembly.d.lua:100 #1', {
+      kind: 'nil',
+    })
   }
   public ResetForces(): void {
-    checkSdkReturn(
-      this.native.ResetForces(),
-      'VoxelAssembly:ResetForces .emmylua/VoxelAssembly.d.lua:104 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetForces()
+    checkSdkReturn(result, 'VoxelAssembly:ResetForces .emmylua/VoxelAssembly.d.lua:104 #1', {
+      kind: 'nil',
+    })
   }
   public GetVelocityAtPoint(worldPosition: ApiMath.Vector3): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -33664,11 +32730,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetLinearVelocity(velocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetLinearVelocity(velocity.native),
-      'VoxelAssembly:SetLinearVelocity .emmylua/VoxelAssembly.d.lua:122 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearVelocity(velocity.native)
+    checkSdkReturn(result, 'VoxelAssembly:SetLinearVelocity .emmylua/VoxelAssembly.d.lua:122 #1', {
+      kind: 'nil',
+    })
   }
   public GetAngularVelocity(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -33680,18 +32745,16 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetAngularVelocity(velocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetAngularVelocity(velocity.native),
-      'VoxelAssembly:SetAngularVelocity .emmylua/VoxelAssembly.d.lua:131 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularVelocity(velocity.native)
+    checkSdkReturn(result, 'VoxelAssembly:SetAngularVelocity .emmylua/VoxelAssembly.d.lua:131 #1', {
+      kind: 'nil',
+    })
   }
   public SetLinearDamping(damping: number): void {
-    checkSdkReturn(
-      this.native.SetLinearDamping(damping),
-      'VoxelAssembly:SetLinearDamping .emmylua/VoxelAssembly.d.lua:136 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearDamping(damping)
+    checkSdkReturn(result, 'VoxelAssembly:SetLinearDamping .emmylua/VoxelAssembly.d.lua:136 #1', {
+      kind: 'nil',
+    })
   }
   public GetLinearDamping(): number {
     return checkSdkReturn(
@@ -33701,11 +32764,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetAngularDamping(damping: number): void {
-    checkSdkReturn(
-      this.native.SetAngularDamping(damping),
-      'VoxelAssembly:SetAngularDamping .emmylua/VoxelAssembly.d.lua:145 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularDamping(damping)
+    checkSdkReturn(result, 'VoxelAssembly:SetAngularDamping .emmylua/VoxelAssembly.d.lua:145 #1', {
+      kind: 'nil',
+    })
   }
   public GetAngularDamping(): number {
     return checkSdkReturn(
@@ -33715,11 +32777,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetGravityFactor(factor: number): void {
-    checkSdkReturn(
-      this.native.SetGravityFactor(factor),
-      'VoxelAssembly:SetGravityFactor .emmylua/VoxelAssembly.d.lua:154 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravityFactor(factor)
+    checkSdkReturn(result, 'VoxelAssembly:SetGravityFactor .emmylua/VoxelAssembly.d.lua:154 #1', {
+      kind: 'nil',
+    })
   }
   public GetGravityFactor(): number {
     return checkSdkReturn(
@@ -33729,11 +32790,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetUseGravity(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseGravity(enable),
-      'VoxelAssembly:SetUseGravity .emmylua/VoxelAssembly.d.lua:163 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseGravity(enable)
+    checkSdkReturn(result, 'VoxelAssembly:SetUseGravity .emmylua/VoxelAssembly.d.lua:163 #1', {
+      kind: 'nil',
+    })
   }
   public GetUseGravity(): boolean {
     return checkSdkReturn(
@@ -33743,11 +32803,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public SetCcdEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetCcdEnabled(enable),
-      'VoxelAssembly:SetCcdEnabled .emmylua/VoxelAssembly.d.lua:172 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCcdEnabled(enable)
+    checkSdkReturn(result, 'VoxelAssembly:SetCcdEnabled .emmylua/VoxelAssembly.d.lua:172 #1', {
+      kind: 'nil',
+    })
   }
   public IsCcdEnabled(): boolean {
     return checkSdkReturn(
@@ -33757,11 +32816,10 @@ export class VoxelAssemblyInstance {
     )
   }
   public Activate(): void {
-    checkSdkReturn(
-      this.native.Activate(),
-      'VoxelAssembly:Activate .emmylua/VoxelAssembly.d.lua:180 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Activate()
+    checkSdkReturn(result, 'VoxelAssembly:Activate .emmylua/VoxelAssembly.d.lua:180 #1', {
+      kind: 'nil',
+    })
   }
   public IsActive(): boolean {
     return checkSdkReturn(
@@ -33775,15 +32833,17 @@ export class VoxelAssemblyInstance {
     breakForce: number,
     breakTorque: number,
   ): void {
+    const [result] = this.native.SetMemberBreakThreshold(volume.native, breakForce, breakTorque)
     checkSdkReturn(
-      this.native.SetMemberBreakThreshold(volume.native, breakForce, breakTorque),
+      result,
       'VoxelAssembly:SetMemberBreakThreshold .emmylua/VoxelAssembly.d.lua:193 #1',
       { kind: 'nil' },
     )
   }
   public ClearMemberBreakThreshold(volume: VoxelVolume): void {
+    const [result] = this.native.ClearMemberBreakThreshold(volume.native)
     checkSdkReturn(
-      this.native.ClearMemberBreakThreshold(volume.native),
+      result,
       'VoxelAssembly:ClearMemberBreakThreshold .emmylua/VoxelAssembly.d.lua:198 #1',
       { kind: 'nil' },
     )
@@ -33804,8 +32864,8 @@ export class VoxelAssemblyInstance {
       ),
     )
   }
-  public RemoveVolume(volume: VoxelVolume): boolean
-  public RemoveVolume(volume: VoxelVolume, newRoot: VoxelVolume): boolean
+  public RemoveVolume(...args: [volume: VoxelVolume]): boolean
+  public RemoveVolume(...args: [volume: VoxelVolume, newRoot: VoxelVolume]): boolean
   public RemoveVolume(volume: VoxelVolume, ...options: [] | [newRoot: VoxelVolume]): boolean {
     switch (options.length) {
       case 0: {
@@ -33827,19 +32887,17 @@ export class VoxelAssemblyInstance {
   }
 
   public ApplyForceByVector3(force: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native, worldPosition.native),
-      'VoxelAssembly:ApplyForce .emmylua/VoxelAssembly.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native, worldPosition.native)
+    checkSdkReturn(result, 'VoxelAssembly:ApplyForce .emmylua/VoxelAssembly.d.lua:79 #1', {
+      kind: 'nil',
+    })
   }
 
   public ApplyImpulseByVector3(impulse: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native, worldPosition.native),
-      'VoxelAssembly:ApplyImpulse .emmylua/VoxelAssembly.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyImpulse(impulse.native, worldPosition.native)
+    checkSdkReturn(result, 'VoxelAssembly:ApplyImpulse .emmylua/VoxelAssembly.d.lua:90 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type VoxelAssembly = VoxelAssemblyInstance
@@ -33982,22 +33040,25 @@ export class VoxelCharacterControllerInstance {
     return this.native.created
   }
   public Jump(): void {
+    const [result] = this.native.Jump()
     checkSdkReturn(
-      this.native.Jump(),
+      result,
       'VoxelCharacterController:Jump .emmylua/VoxelCharacterController.d.lua:49 #1',
       { kind: 'nil' },
     )
   }
   public Teleport(worldPosition: ApiMath.Vector3): void {
+    const [result] = this.native.Teleport(worldPosition.native)
     checkSdkReturn(
-      this.native.Teleport(worldPosition.native),
+      result,
       'VoxelCharacterController:Teleport .emmylua/VoxelCharacterController.d.lua:59 #1',
       { kind: 'nil' },
     )
   }
   public SetCollisionLayer(layer: number): void {
+    const [result] = this.native.SetCollisionLayer(layer)
     checkSdkReturn(
-      this.native.SetCollisionLayer(layer),
+      result,
       'VoxelCharacterController:SetCollisionLayer .emmylua/VoxelCharacterController.d.lua:67 #1',
       { kind: 'nil' },
     )
@@ -34010,8 +33071,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetCollisionMask(mask: number): void {
+    const [result] = this.native.SetCollisionMask(mask)
     checkSdkReturn(
-      this.native.SetCollisionMask(mask),
+      result,
       'VoxelCharacterController:SetCollisionMask .emmylua/VoxelCharacterController.d.lua:78 #1',
       { kind: 'nil' },
     )
@@ -34024,8 +33086,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetHeight(height: number): void {
+    const [result] = this.native.SetHeight(height)
     checkSdkReturn(
-      this.native.SetHeight(height),
+      result,
       'VoxelCharacterController:SetHeight .emmylua/VoxelCharacterController.d.lua:87 #1',
       { kind: 'nil' },
     )
@@ -34038,8 +33101,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetRadius(radius: number): void {
+    const [result] = this.native.SetRadius(radius)
     checkSdkReturn(
-      this.native.SetRadius(radius),
+      result,
       'VoxelCharacterController:SetRadius .emmylua/VoxelCharacterController.d.lua:96 #1',
       { kind: 'nil' },
     )
@@ -34052,8 +33116,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetSupportRadius(radius: number): void {
+    const [result] = this.native.SetSupportRadius(radius)
     checkSdkReturn(
-      this.native.SetSupportRadius(radius),
+      result,
       'VoxelCharacterController:SetSupportRadius .emmylua/VoxelCharacterController.d.lua:107 #1',
       { kind: 'nil' },
     )
@@ -34066,8 +33131,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetGravityFactor(factor: number): void {
+    const [result] = this.native.SetGravityFactor(factor)
     checkSdkReturn(
-      this.native.SetGravityFactor(factor),
+      result,
       'VoxelCharacterController:SetGravityFactor .emmylua/VoxelCharacterController.d.lua:116 #1',
       { kind: 'nil' },
     )
@@ -34080,8 +33146,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetMass(mass: number): void {
+    const [result] = this.native.SetMass(mass)
     checkSdkReturn(
-      this.native.SetMass(mass),
+      result,
       'VoxelCharacterController:SetMass .emmylua/VoxelCharacterController.d.lua:125 #1',
       { kind: 'nil' },
     )
@@ -34094,8 +33161,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetMaxStrength(strength: number): void {
+    const [result] = this.native.SetMaxStrength(strength)
     checkSdkReturn(
-      this.native.SetMaxStrength(strength),
+      result,
       'VoxelCharacterController:SetMaxStrength .emmylua/VoxelCharacterController.d.lua:134 #1',
       { kind: 'nil' },
     )
@@ -34108,8 +33176,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetJumpSpeed(speed: number): void {
+    const [result] = this.native.SetJumpSpeed(speed)
     checkSdkReturn(
-      this.native.SetJumpSpeed(speed),
+      result,
       'VoxelCharacterController:SetJumpSpeed .emmylua/VoxelCharacterController.d.lua:143 #1',
       { kind: 'nil' },
     )
@@ -34122,8 +33191,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetMaxSlopeAngle(degrees: number): void {
+    const [result] = this.native.SetMaxSlopeAngle(degrees)
     checkSdkReturn(
-      this.native.SetMaxSlopeAngle(degrees),
+      result,
       'VoxelCharacterController:SetMaxSlopeAngle .emmylua/VoxelCharacterController.d.lua:152 #1',
       { kind: 'nil' },
     )
@@ -34136,8 +33206,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetStepHeight(height: number): void {
+    const [result] = this.native.SetStepHeight(height)
     checkSdkReturn(
-      this.native.SetStepHeight(height),
+      result,
       'VoxelCharacterController:SetStepHeight .emmylua/VoxelCharacterController.d.lua:161 #1',
       { kind: 'nil' },
     )
@@ -34150,8 +33221,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetStickToFloorDistance(distance: number): void {
+    const [result] = this.native.SetStickToFloorDistance(distance)
     checkSdkReturn(
-      this.native.SetStickToFloorDistance(distance),
+      result,
       'VoxelCharacterController:SetStickToFloorDistance .emmylua/VoxelCharacterController.d.lua:170 #1',
       { kind: 'nil' },
     )
@@ -34164,8 +33236,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetPenetrationRecoverySpeed(speed: number): void {
+    const [result] = this.native.SetPenetrationRecoverySpeed(speed)
     checkSdkReturn(
-      this.native.SetPenetrationRecoverySpeed(speed),
+      result,
       'VoxelCharacterController:SetPenetrationRecoverySpeed .emmylua/VoxelCharacterController.d.lua:179 #1',
       { kind: 'nil' },
     )
@@ -34178,8 +33251,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetEnhancedInternalEdgeRemoval(enable: boolean): void {
+    const [result] = this.native.SetEnhancedInternalEdgeRemoval(enable)
     checkSdkReturn(
-      this.native.SetEnhancedInternalEdgeRemoval(enable),
+      result,
       'VoxelCharacterController:SetEnhancedInternalEdgeRemoval .emmylua/VoxelCharacterController.d.lua:188 #1',
       { kind: 'nil' },
     )
@@ -34192,8 +33266,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetMaxNumHits(maxHits: number): void {
+    const [result] = this.native.SetMaxNumHits(maxHits)
     checkSdkReturn(
-      this.native.SetMaxNumHits(maxHits),
+      result,
       'VoxelCharacterController:SetMaxNumHits .emmylua/VoxelCharacterController.d.lua:197 #1',
       { kind: 'nil' },
     )
@@ -34206,8 +33281,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetDesiredVelocity(velocity: ApiMath.Vector3): void {
+    const [result] = this.native.SetDesiredVelocity(velocity.native)
     checkSdkReturn(
-      this.native.SetDesiredVelocity(velocity.native),
+      result,
       'VoxelCharacterController:SetDesiredVelocity .emmylua/VoxelCharacterController.d.lua:206 #1',
       { kind: 'nil' },
     )
@@ -34231,8 +33307,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public SetLinearVelocity(velocity: ApiMath.Vector3): void {
+    const [result] = this.native.SetLinearVelocity(velocity.native)
     checkSdkReturn(
-      this.native.SetLinearVelocity(velocity.native),
+      result,
       'VoxelCharacterController:SetLinearVelocity .emmylua/VoxelCharacterController.d.lua:219 #1',
       { kind: 'nil' },
     )
@@ -34291,8 +33368,9 @@ export class VoxelCharacterControllerInstance {
     )
   }
   public JumpBySpeed(speed: number): void {
+    const [result] = this.native.Jump(speed)
     checkSdkReturn(
-      this.native.Jump(speed),
+      result,
       'VoxelCharacterController:Jump .emmylua/VoxelCharacterController.d.lua:54 #1',
       { kind: 'nil' },
     )
@@ -34438,8 +33516,9 @@ export class VoxelConstraintInstance {
     return this.native.sliderPosition
   }
   public SetConstraintType(typeValue: number): void {
+    const [result] = this.native.SetConstraintType(typeValue)
     checkSdkReturn(
-      this.native.SetConstraintType(typeValue),
+      result,
       'VoxelConstraint:SetConstraintType .emmylua/VoxelConstraint.d.lua:55 #1',
       { kind: 'nil' },
     )
@@ -34452,11 +33531,10 @@ export class VoxelConstraintInstance {
     )
   }
   public SetOtherVolume(volume: VoxelVolume): void {
-    checkSdkReturn(
-      this.native.SetOtherVolume(volume.native),
-      'VoxelConstraint:SetOtherVolume .emmylua/VoxelConstraint.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOtherVolume(volume.native)
+    checkSdkReturn(result, 'VoxelConstraint:SetOtherVolume .emmylua/VoxelConstraint.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   public GetOwnVolume(): VoxelVolume {
     return VoxelVolumeInstance.wrap(
@@ -34477,11 +33555,10 @@ export class VoxelConstraintInstance {
     )
   }
   public SetPosition(position: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'VoxelConstraint:SetPosition .emmylua/VoxelConstraint.d.lua:80 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'VoxelConstraint:SetPosition .emmylua/VoxelConstraint.d.lua:80 #1', {
+      kind: 'nil',
+    })
   }
   public GetPosition(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -34493,11 +33570,10 @@ export class VoxelConstraintInstance {
     )
   }
   public SetRotation(rotation: ApiMath.Quaternion): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'VoxelConstraint:SetRotation .emmylua/VoxelConstraint.d.lua:89 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'VoxelConstraint:SetRotation .emmylua/VoxelConstraint.d.lua:89 #1', {
+      kind: 'nil',
+    })
   }
   public GetRotation(): ApiMath.Quaternion {
     return ApiMath.QuaternionInstance.wrap(
@@ -34509,8 +33585,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetOtherPosition(position: ApiMath.Vector3): void {
+    const [result] = this.native.SetOtherPosition(position.native)
     checkSdkReturn(
-      this.native.SetOtherPosition(position.native),
+      result,
       'VoxelConstraint:SetOtherPosition .emmylua/VoxelConstraint.d.lua:98 #1',
       { kind: 'nil' },
     )
@@ -34525,8 +33602,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetOtherRotation(rotation: ApiMath.Quaternion): void {
+    const [result] = this.native.SetOtherRotation(rotation.native)
     checkSdkReturn(
-      this.native.SetOtherRotation(rotation.native),
+      result,
       'VoxelConstraint:SetOtherRotation .emmylua/VoxelConstraint.d.lua:107 #1',
       { kind: 'nil' },
     )
@@ -34541,8 +33619,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetWorldPosition(position: ApiMath.Vector3): void {
+    const [result] = this.native.SetWorldPosition(position.native)
     checkSdkReturn(
-      this.native.SetWorldPosition(position.native),
+      result,
       'VoxelConstraint:SetWorldPosition .emmylua/VoxelConstraint.d.lua:116 #1',
       { kind: 'nil' },
     )
@@ -34557,8 +33636,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetDisableCollision(disable: boolean): void {
+    const [result] = this.native.SetDisableCollision(disable)
     checkSdkReturn(
-      this.native.SetDisableCollision(disable),
+      result,
       'VoxelConstraint:SetDisableCollision .emmylua/VoxelConstraint.d.lua:125 #1',
       { kind: 'nil' },
     )
@@ -34571,15 +33651,17 @@ export class VoxelConstraintInstance {
     )
   }
   public SetAngularMotorVelocity(targetDegreesPerSecond: number, maxTorque: number): void {
+    const [result] = this.native.SetAngularMotorVelocity(targetDegreesPerSecond, maxTorque)
     checkSdkReturn(
-      this.native.SetAngularMotorVelocity(targetDegreesPerSecond, maxTorque),
+      result,
       'VoxelConstraint:SetAngularMotorVelocity .emmylua/VoxelConstraint.d.lua:135 #1',
       { kind: 'nil' },
     )
   }
   public SetLinearMotorVelocity(targetMetersPerSecond: number, maxForce: number): void {
+    const [result] = this.native.SetLinearMotorVelocity(targetMetersPerSecond, maxForce)
     checkSdkReturn(
-      this.native.SetLinearMotorVelocity(targetMetersPerSecond, maxForce),
+      result,
       'VoxelConstraint:SetLinearMotorVelocity .emmylua/VoxelConstraint.d.lua:141 #1',
       { kind: 'nil' },
     )
@@ -34589,22 +33671,21 @@ export class VoxelConstraintInstance {
     maxTorque: number,
     maxSpeedDegreesPerSecond: number,
   ): void {
-    checkSdkReturn(
-      this.native.SetServo(targetAngleDegrees, maxTorque, maxSpeedDegreesPerSecond),
-      'VoxelConstraint:SetServo .emmylua/VoxelConstraint.d.lua:149 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetServo(targetAngleDegrees, maxTorque, maxSpeedDegreesPerSecond)
+    checkSdkReturn(result, 'VoxelConstraint:SetServo .emmylua/VoxelConstraint.d.lua:149 #1', {
+      kind: 'nil',
+    })
   }
   public DisableMotor(): void {
-    checkSdkReturn(
-      this.native.DisableMotor(),
-      'VoxelConstraint:DisableMotor .emmylua/VoxelConstraint.d.lua:153 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DisableMotor()
+    checkSdkReturn(result, 'VoxelConstraint:DisableMotor .emmylua/VoxelConstraint.d.lua:153 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxFrictionForce(force: number): void {
+    const [result] = this.native.SetMaxFrictionForce(force)
     checkSdkReturn(
-      this.native.SetMaxFrictionForce(force),
+      result,
       'VoxelConstraint:SetMaxFrictionForce .emmylua/VoxelConstraint.d.lua:158 #1',
       { kind: 'nil' },
     )
@@ -34617,8 +33698,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetMaxFrictionTorque(torque: number): void {
+    const [result] = this.native.SetMaxFrictionTorque(torque)
     checkSdkReturn(
-      this.native.SetMaxFrictionTorque(torque),
+      result,
       'VoxelConstraint:SetMaxFrictionTorque .emmylua/VoxelConstraint.d.lua:167 #1',
       { kind: 'nil' },
     )
@@ -34631,15 +33713,17 @@ export class VoxelConstraintInstance {
     )
   }
   public SetAngularLimits(minimumDegrees: number, maximumDegrees: number): void {
+    const [result] = this.native.SetAngularLimits(minimumDegrees, maximumDegrees)
     checkSdkReturn(
-      this.native.SetAngularLimits(minimumDegrees, maximumDegrees),
+      result,
       'VoxelConstraint:SetAngularLimits .emmylua/VoxelConstraint.d.lua:177 #1',
       { kind: 'nil' },
     )
   }
   public SetLinearLimits(minimumMeters: number, maximumMeters: number): void {
+    const [result] = this.native.SetLinearLimits(minimumMeters, maximumMeters)
     checkSdkReturn(
-      this.native.SetLinearLimits(minimumMeters, maximumMeters),
+      result,
       'VoxelConstraint:SetLinearLimits .emmylua/VoxelConstraint.d.lua:183 #1',
       { kind: 'nil' },
     )
@@ -34649,19 +33733,21 @@ export class VoxelConstraintInstance {
     stiffnessNewtonsPerMeter: number,
     dampingNewtonSecondsPerMeter: number,
   ): void {
+    const [result] = this.native.SetLinearSpring(
+      restPositionMeters,
+      stiffnessNewtonsPerMeter,
+      dampingNewtonSecondsPerMeter,
+    )
     checkSdkReturn(
-      this.native.SetLinearSpring(
-        restPositionMeters,
-        stiffnessNewtonsPerMeter,
-        dampingNewtonSecondsPerMeter,
-      ),
+      result,
       'VoxelConstraint:SetLinearSpring .emmylua/VoxelConstraint.d.lua:190 #1',
       { kind: 'nil' },
     )
   }
   public ClearLinearSpring(): void {
+    const [result] = this.native.ClearLinearSpring()
     checkSdkReturn(
-      this.native.ClearLinearSpring(),
+      result,
       'VoxelConstraint:ClearLinearSpring .emmylua/VoxelConstraint.d.lua:194 #1',
       { kind: 'nil' },
     )
@@ -34695,8 +33781,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetAxisAngularDamping(damping: number, ...options: [maxTorque?: number]): void {
+    const [result] = this.native.SetAxisAngularDamping(damping, ...options)
     checkSdkReturn(
-      this.native.SetAxisAngularDamping(damping, ...options),
+      result,
       'VoxelConstraint:SetAxisAngularDamping .emmylua/VoxelConstraint.d.lua:216 #1',
       { kind: 'nil' },
     )
@@ -34716,8 +33803,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetSolverVelocitySteps(steps: number): void {
+    const [result] = this.native.SetSolverVelocitySteps(steps)
     checkSdkReturn(
-      this.native.SetSolverVelocitySteps(steps),
+      result,
       'VoxelConstraint:SetSolverVelocitySteps .emmylua/VoxelConstraint.d.lua:230 #1',
       { kind: 'nil' },
     )
@@ -34730,8 +33818,9 @@ export class VoxelConstraintInstance {
     )
   }
   public SetSolverPositionSteps(steps: number): void {
+    const [result] = this.native.SetSolverPositionSteps(steps)
     checkSdkReturn(
-      this.native.SetSolverPositionSteps(steps),
+      result,
       'VoxelConstraint:SetSolverPositionSteps .emmylua/VoxelConstraint.d.lua:240 #1',
       { kind: 'nil' },
     )
@@ -34956,11 +34045,10 @@ export class VoxelPhysicsWorldInstance {
     this.native.collisionSteps = value
   }
   public Update(timeStep: number, ...options: [collisionSteps?: number]): void {
-    checkSdkReturn(
-      this.native.Update(timeStep, ...options),
-      'VoxelPhysicsWorld:Update .emmylua/VoxelPhysicsWorld.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Update(timeStep, ...options)
+    checkSdkReturn(result, 'VoxelPhysicsWorld:Update .emmylua/VoxelPhysicsWorld.d.lua:79 #1', {
+      kind: 'nil',
+    })
   }
   public GetBodyCount(): number {
     return checkSdkReturn(
@@ -34970,11 +34058,10 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetGravity(gravity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetGravity(gravity.native),
-      'VoxelPhysicsWorld:SetGravity .emmylua/VoxelPhysicsWorld.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravity(gravity.native)
+    checkSdkReturn(result, 'VoxelPhysicsWorld:SetGravity .emmylua/VoxelPhysicsWorld.d.lua:90 #1', {
+      kind: 'nil',
+    })
   }
   public GetGravity(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -34995,15 +34082,17 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetUpdateEnabled(enable: boolean): void {
+    const [result] = this.native.SetUpdateEnabled(enable)
     checkSdkReturn(
-      this.native.SetUpdateEnabled(enable),
+      result,
       'VoxelPhysicsWorld:SetUpdateEnabled .emmylua/VoxelPhysicsWorld.d.lua:117 #1',
       { kind: 'nil' },
     )
   }
   public SetDerivedRenderingEnabled(enable: boolean): void {
+    const [result] = this.native.SetDerivedRenderingEnabled(enable)
     checkSdkReturn(
-      this.native.SetDerivedRenderingEnabled(enable),
+      result,
       'VoxelPhysicsWorld:SetDerivedRenderingEnabled .emmylua/VoxelPhysicsWorld.d.lua:122 #1',
       { kind: 'nil' },
     )
@@ -35023,8 +34112,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetSimulationPaused(paused: boolean): void {
+    const [result] = this.native.SetSimulationPaused(paused)
     checkSdkReturn(
-      this.native.SetSimulationPaused(paused),
+      result,
       'VoxelPhysicsWorld:SetSimulationPaused .emmylua/VoxelPhysicsWorld.d.lua:134 #1',
       { kind: 'nil' },
     )
@@ -35037,8 +34127,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCollisionSteps(steps: number): void {
+    const [result] = this.native.SetCollisionSteps(steps)
     checkSdkReturn(
-      this.native.SetCollisionSteps(steps),
+      result,
       'VoxelPhysicsWorld:SetCollisionSteps .emmylua/VoxelPhysicsWorld.d.lua:143 #1',
       { kind: 'nil' },
     )
@@ -35058,8 +34149,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public RemoveCharacter(handle: number): void {
+    const [result] = this.native.RemoveCharacter(handle)
     checkSdkReturn(
-      this.native.RemoveCharacter(handle),
+      result,
       'VoxelPhysicsWorld:RemoveCharacter .emmylua/VoxelPhysicsWorld.d.lua:170 #1',
       { kind: 'nil' },
     )
@@ -35070,8 +34162,9 @@ export class VoxelPhysicsWorldInstance {
     jumpSpeed: number,
     timeStep: number,
   ): void {
+    const [result] = this.native.MoveCharacter(handle, desiredVelocity.native, jumpSpeed, timeStep)
     checkSdkReturn(
-      this.native.MoveCharacter(handle, desiredVelocity.native, jumpSpeed, timeStep),
+      result,
       'VoxelPhysicsWorld:MoveCharacter .emmylua/VoxelPhysicsWorld.d.lua:181 #1',
       { kind: 'nil' },
     )
@@ -35086,8 +34179,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterPosition(handle: number, position: ApiMath.Vector3): void {
+    const [result] = this.native.SetCharacterPosition(handle, position.native)
     checkSdkReturn(
-      this.native.SetCharacterPosition(handle, position.native),
+      result,
       'VoxelPhysicsWorld:SetCharacterPosition .emmylua/VoxelPhysicsWorld.d.lua:192 #1',
       { kind: 'nil' },
     )
@@ -35102,8 +34196,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterLinearVelocity(handle: number, velocity: ApiMath.Vector3): void {
+    const [result] = this.native.SetCharacterLinearVelocity(handle, velocity.native)
     checkSdkReturn(
-      this.native.SetCharacterLinearVelocity(handle, velocity.native),
+      result,
       'VoxelPhysicsWorld:SetCharacterLinearVelocity .emmylua/VoxelPhysicsWorld.d.lua:203 #1',
       { kind: 'nil' },
     )
@@ -35148,8 +34243,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterGravityFactor(handle: number, factor: number): void {
+    const [result] = this.native.SetCharacterGravityFactor(handle, factor)
     checkSdkReturn(
-      this.native.SetCharacterGravityFactor(handle, factor),
+      result,
       'VoxelPhysicsWorld:SetCharacterGravityFactor .emmylua/VoxelPhysicsWorld.d.lua:236 #1',
       { kind: 'nil' },
     )
@@ -35162,8 +34258,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterMass(handle: number, mass: number): void {
+    const [result] = this.native.SetCharacterMass(handle, mass)
     checkSdkReturn(
-      this.native.SetCharacterMass(handle, mass),
+      result,
       'VoxelPhysicsWorld:SetCharacterMass .emmylua/VoxelPhysicsWorld.d.lua:247 #1',
       { kind: 'nil' },
     )
@@ -35176,8 +34273,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterMaxStrength(handle: number, strength: number): void {
+    const [result] = this.native.SetCharacterMaxStrength(handle, strength)
     checkSdkReturn(
-      this.native.SetCharacterMaxStrength(handle, strength),
+      result,
       'VoxelPhysicsWorld:SetCharacterMaxStrength .emmylua/VoxelPhysicsWorld.d.lua:258 #1',
       { kind: 'nil' },
     )
@@ -35190,8 +34288,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterMaxSlopeAngle(handle: number, degrees: number): void {
+    const [result] = this.native.SetCharacterMaxSlopeAngle(handle, degrees)
     checkSdkReturn(
-      this.native.SetCharacterMaxSlopeAngle(handle, degrees),
+      result,
       'VoxelPhysicsWorld:SetCharacterMaxSlopeAngle .emmylua/VoxelPhysicsWorld.d.lua:269 #1',
       { kind: 'nil' },
     )
@@ -35204,8 +34303,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterStepHeight(handle: number, height: number): void {
+    const [result] = this.native.SetCharacterStepHeight(handle, height)
     checkSdkReturn(
-      this.native.SetCharacterStepHeight(handle, height),
+      result,
       'VoxelPhysicsWorld:SetCharacterStepHeight .emmylua/VoxelPhysicsWorld.d.lua:280 #1',
       { kind: 'nil' },
     )
@@ -35218,8 +34318,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterStickToFloorDistance(handle: number, distance: number): void {
+    const [result] = this.native.SetCharacterStickToFloorDistance(handle, distance)
     checkSdkReturn(
-      this.native.SetCharacterStickToFloorDistance(handle, distance),
+      result,
       'VoxelPhysicsWorld:SetCharacterStickToFloorDistance .emmylua/VoxelPhysicsWorld.d.lua:291 #1',
       { kind: 'nil' },
     )
@@ -35232,8 +34333,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterPenetrationRecoverySpeed(handle: number, speed: number): void {
+    const [result] = this.native.SetCharacterPenetrationRecoverySpeed(handle, speed)
     checkSdkReturn(
-      this.native.SetCharacterPenetrationRecoverySpeed(handle, speed),
+      result,
       'VoxelPhysicsWorld:SetCharacterPenetrationRecoverySpeed .emmylua/VoxelPhysicsWorld.d.lua:302 #1',
       { kind: 'nil' },
     )
@@ -35246,8 +34348,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterEnhancedInternalEdgeRemoval(handle: number, enable: boolean): void {
+    const [result] = this.native.SetCharacterEnhancedInternalEdgeRemoval(handle, enable)
     checkSdkReturn(
-      this.native.SetCharacterEnhancedInternalEdgeRemoval(handle, enable),
+      result,
       'VoxelPhysicsWorld:SetCharacterEnhancedInternalEdgeRemoval .emmylua/VoxelPhysicsWorld.d.lua:313 #1',
       { kind: 'nil' },
     )
@@ -35260,8 +34363,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetCharacterMaxNumHits(handle: number, maxHits: number): void {
+    const [result] = this.native.SetCharacterMaxNumHits(handle, maxHits)
     checkSdkReturn(
-      this.native.SetCharacterMaxNumHits(handle, maxHits),
+      result,
       'VoxelPhysicsWorld:SetCharacterMaxNumHits .emmylua/VoxelPhysicsWorld.d.lua:324 #1',
       { kind: 'nil' },
     )
@@ -35307,11 +34411,10 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public EndGrab(handle: number): void {
-    checkSdkReturn(
-      this.native.EndGrab(handle),
-      'VoxelPhysicsWorld:EndGrab .emmylua/VoxelPhysicsWorld.d.lua:370 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EndGrab(handle)
+    checkSdkReturn(result, 'VoxelPhysicsWorld:EndGrab .emmylua/VoxelPhysicsWorld.d.lua:370 #1', {
+      kind: 'nil',
+    })
   }
   public GetGrabbedVolume(handle: number): VoxelVolume {
     return VoxelVolumeInstance.wrap(
@@ -35323,29 +34426,33 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public FinalizeVolume(volume: VoxelVolume): void {
+    const [result] = this.native.FinalizeVolume(volume.native)
     checkSdkReturn(
-      this.native.FinalizeVolume(volume.native),
+      result,
       'VoxelPhysicsWorld:FinalizeVolume .emmylua/VoxelPhysicsWorld.d.lua:383 #1',
       { kind: 'nil' },
     )
   }
   public FinalizeVolumeAsDynamic(volume: VoxelVolume): void {
+    const [result] = this.native.FinalizeVolumeAsDynamic(volume.native)
     checkSdkReturn(
-      this.native.FinalizeVolumeAsDynamic(volume.native),
+      result,
       'VoxelPhysicsWorld:FinalizeVolumeAsDynamic .emmylua/VoxelPhysicsWorld.d.lua:389 #1',
       { kind: 'nil' },
     )
   }
   public RebuildDynamicProxy(volume: VoxelVolume): void {
+    const [result] = this.native.RebuildDynamicProxy(volume.native)
     checkSdkReturn(
-      this.native.RebuildDynamicProxy(volume.native),
+      result,
       'VoxelPhysicsWorld:RebuildDynamicProxy .emmylua/VoxelPhysicsWorld.d.lua:395 #1',
       { kind: 'nil' },
     )
   }
   public SetMinFragmentVoxels(voxels: number): void {
+    const [result] = this.native.SetMinFragmentVoxels(voxels)
     checkSdkReturn(
-      this.native.SetMinFragmentVoxels(voxels),
+      result,
       'VoxelPhysicsWorld:SetMinFragmentVoxels .emmylua/VoxelPhysicsWorld.d.lua:400 #1',
       { kind: 'nil' },
     )
@@ -35358,8 +34465,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMaxFrozenFragments(count: number): void {
+    const [result] = this.native.SetMaxFrozenFragments(count)
     checkSdkReturn(
-      this.native.SetMaxFrozenFragments(count),
+      result,
       'VoxelPhysicsWorld:SetMaxFrozenFragments .emmylua/VoxelPhysicsWorld.d.lua:409 #1',
       { kind: 'nil' },
     )
@@ -35379,8 +34487,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetSpallChunkVoxels(voxelsPerSide: number): void {
+    const [result] = this.native.SetSpallChunkVoxels(voxelsPerSide)
     checkSdkReturn(
-      this.native.SetSpallChunkVoxels(voxelsPerSide),
+      result,
       'VoxelPhysicsWorld:SetSpallChunkVoxels .emmylua/VoxelPhysicsWorld.d.lua:425 #1',
       { kind: 'nil' },
     )
@@ -35393,8 +34502,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetSpallSpeed(speed: number): void {
+    const [result] = this.native.SetSpallSpeed(speed)
     checkSdkReturn(
-      this.native.SetSpallSpeed(speed),
+      result,
       'VoxelPhysicsWorld:SetSpallSpeed .emmylua/VoxelPhysicsWorld.d.lua:434 #1',
       { kind: 'nil' },
     )
@@ -35407,8 +34517,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMaxSpallChunks(count: number): void {
+    const [result] = this.native.SetMaxSpallChunks(count)
     checkSdkReturn(
-      this.native.SetMaxSpallChunks(count),
+      result,
       'VoxelPhysicsWorld:SetMaxSpallChunks .emmylua/VoxelPhysicsWorld.d.lua:444 #1',
       { kind: 'nil' },
     )
@@ -35421,15 +34532,17 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetDamageNoise(amount: number): void {
+    const [result] = this.native.SetDamageNoise(amount)
     checkSdkReturn(
-      this.native.SetDamageNoise(amount),
+      result,
       'VoxelPhysicsWorld:SetDamageNoise .emmylua/VoxelPhysicsWorld.d.lua:454 #1',
       { kind: 'nil' },
     )
   }
   public SetStressBreakFactor(factor: number): void {
+    const [result] = this.native.SetStressBreakFactor(factor)
     checkSdkReturn(
-      this.native.SetStressBreakFactor(factor),
+      result,
       'VoxelPhysicsWorld:SetStressBreakFactor .emmylua/VoxelPhysicsWorld.d.lua:460 #1',
       { kind: 'nil' },
     )
@@ -35442,8 +34555,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetContactEventThreshold(minClosingSpeed: number): void {
+    const [result] = this.native.SetContactEventThreshold(minClosingSpeed)
     checkSdkReturn(
-      this.native.SetContactEventThreshold(minClosingSpeed),
+      result,
       'VoxelPhysicsWorld:SetContactEventThreshold .emmylua/VoxelPhysicsWorld.d.lua:471 #1',
       { kind: 'nil' },
     )
@@ -35463,8 +34577,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMinDamageableVoxels(voxels: number): void {
+    const [result] = this.native.SetMinDamageableVoxels(voxels)
     checkSdkReturn(
-      this.native.SetMinDamageableVoxels(voxels),
+      result,
       'VoxelPhysicsWorld:SetMinDamageableVoxels .emmylua/VoxelPhysicsWorld.d.lua:485 #1',
       { kind: 'nil' },
     )
@@ -35477,8 +34592,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetDebrisMaxAge(seconds: number): void {
+    const [result] = this.native.SetDebrisMaxAge(seconds)
     checkSdkReturn(
-      this.native.SetDebrisMaxAge(seconds),
+      result,
       'VoxelPhysicsWorld:SetDebrisMaxAge .emmylua/VoxelPhysicsWorld.d.lua:496 #1',
       { kind: 'nil' },
     )
@@ -35491,15 +34607,17 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public RemoveVolume(volume: VoxelVolume): void {
+    const [result] = this.native.RemoveVolume(volume.native)
     checkSdkReturn(
-      this.native.RemoveVolume(volume.native),
+      result,
       'VoxelPhysicsWorld:RemoveVolume .emmylua/VoxelPhysicsWorld.d.lua:509 #1',
       { kind: 'nil' },
     )
   }
   public ApplyRadialImpulse(worldCenter: ApiMath.Vector3, radius: number, impulse: number): void {
+    const [result] = this.native.ApplyRadialImpulse(worldCenter.native, radius, impulse)
     checkSdkReturn(
-      this.native.ApplyRadialImpulse(worldCenter.native, radius, impulse),
+      result,
       'VoxelPhysicsWorld:ApplyRadialImpulse .emmylua/VoxelPhysicsWorld.d.lua:518 #1',
       { kind: 'nil' },
     )
@@ -35620,15 +34738,17 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public OptimizeBroadPhase(): void {
+    const [result] = this.native.OptimizeBroadPhase()
     checkSdkReturn(
-      this.native.OptimizeBroadPhase(),
+      result,
       'VoxelPhysicsWorld:OptimizeBroadPhase .emmylua/VoxelPhysicsWorld.d.lua:619 #1',
       { kind: 'nil' },
     )
   }
   public SetMeshStreamingEnabled(enable: boolean): void {
+    const [result] = this.native.SetMeshStreamingEnabled(enable)
     checkSdkReturn(
-      this.native.SetMeshStreamingEnabled(enable),
+      result,
       'VoxelPhysicsWorld:SetMeshStreamingEnabled .emmylua/VoxelPhysicsWorld.d.lua:627 #1',
       { kind: 'nil' },
     )
@@ -35641,8 +34761,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMeshStreamingDistance(distance: number): void {
+    const [result] = this.native.SetMeshStreamingDistance(distance)
     checkSdkReturn(
-      this.native.SetMeshStreamingDistance(distance),
+      result,
       'VoxelPhysicsWorld:SetMeshStreamingDistance .emmylua/VoxelPhysicsWorld.d.lua:639 #1',
       { kind: 'nil' },
     )
@@ -35655,15 +34776,17 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMeshStreamingReferencePosition(position: ApiMath.Vector3): void {
+    const [result] = this.native.SetMeshStreamingReferencePosition(position.native)
     checkSdkReturn(
-      this.native.SetMeshStreamingReferencePosition(position.native),
+      result,
       'VoxelPhysicsWorld:SetMeshStreamingReferencePosition .emmylua/VoxelPhysicsWorld.d.lua:650 #1',
       { kind: 'nil' },
     )
   }
   public ClearMeshStreamingReferencePosition(): void {
+    const [result] = this.native.ClearMeshStreamingReferencePosition()
     checkSdkReturn(
-      this.native.ClearMeshStreamingReferencePosition(),
+      result,
       'VoxelPhysicsWorld:ClearMeshStreamingReferencePosition .emmylua/VoxelPhysicsWorld.d.lua:654 #1',
       { kind: 'nil' },
     )
@@ -35683,8 +34806,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public ClearDdaResidencySources(): void {
+    const [result] = this.native.ClearDdaResidencySources()
     checkSdkReturn(
-      this.native.ClearDdaResidencySources(),
+      result,
       'VoxelPhysicsWorld:ClearDdaResidencySources .emmylua/VoxelPhysicsWorld.d.lua:672 #1',
       { kind: 'nil' },
     )
@@ -35711,8 +34835,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMeshLodDistance(distance: number): void {
+    const [result] = this.native.SetMeshLodDistance(distance)
     checkSdkReturn(
-      this.native.SetMeshLodDistance(distance),
+      result,
       'VoxelPhysicsWorld:SetMeshLodDistance .emmylua/VoxelPhysicsWorld.d.lua:698 #1',
       { kind: 'nil' },
     )
@@ -35725,8 +34850,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetMeshScreenCullSize(pixels: number): void {
+    const [result] = this.native.SetMeshScreenCullSize(pixels)
     checkSdkReturn(
-      this.native.SetMeshScreenCullSize(pixels),
+      result,
       'VoxelPhysicsWorld:SetMeshScreenCullSize .emmylua/VoxelPhysicsWorld.d.lua:711 #1',
       { kind: 'nil' },
     )
@@ -35744,8 +34870,9 @@ export class VoxelPhysicsWorldInstance {
     hardness: number,
     ...options: [debrisStyle?: number, domain?: number]
   ): void {
+    const [result] = this.native.SetPaletteEntry(index, color.native, hardness, ...options)
     checkSdkReturn(
-      this.native.SetPaletteEntry(index, color.native, hardness, ...options),
+      result,
       'VoxelPhysicsWorld:SetPaletteEntry .emmylua/VoxelPhysicsWorld.d.lua:730 #1',
       { kind: 'nil' },
     )
@@ -35831,8 +34958,9 @@ export class VoxelPhysicsWorldInstance {
     color: ApiMath.Color,
     ...options: [domain?: number]
   ): void {
+    const [result] = this.native.SetPaletteCutColor(index, color.native, ...options)
     checkSdkReturn(
-      this.native.SetPaletteCutColor(index, color.native, ...options),
+      result,
       'VoxelPhysicsWorld:SetPaletteCutColor .emmylua/VoxelPhysicsWorld.d.lua:816 #1',
       { kind: 'nil' },
     )
@@ -35865,8 +34993,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetDdaRenderingEnabled(enable: boolean): void {
+    const [result] = this.native.SetDdaRenderingEnabled(enable)
     checkSdkReturn(
-      this.native.SetDdaRenderingEnabled(enable),
+      result,
       'VoxelPhysicsWorld:SetDdaRenderingEnabled .emmylua/VoxelPhysicsWorld.d.lua:860 #1',
       { kind: 'nil' },
     )
@@ -35900,8 +35029,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public ShutdownShadowVolume(): void {
+    const [result] = this.native.ShutdownShadowVolume()
     checkSdkReturn(
-      this.native.ShutdownShadowVolume(),
+      result,
       'VoxelPhysicsWorld:ShutdownShadowVolume .emmylua/VoxelPhysicsWorld.d.lua:884 #1',
       { kind: 'nil' },
     )
@@ -35914,8 +35044,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetShadowVolumeQuery(query: number): void {
+    const [result] = this.native.SetShadowVolumeQuery(query)
     checkSdkReturn(
-      this.native.SetShadowVolumeQuery(query),
+      result,
       'VoxelPhysicsWorld:SetShadowVolumeQuery .emmylua/VoxelPhysicsWorld.d.lua:893 #1',
       { kind: 'nil' },
     )
@@ -35928,8 +35059,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetShadowVolumeJitter(scale: number): void {
+    const [result] = this.native.SetShadowVolumeJitter(scale)
     checkSdkReturn(
-      this.native.SetShadowVolumeJitter(scale),
+      result,
       'VoxelPhysicsWorld:SetShadowVolumeJitter .emmylua/VoxelPhysicsWorld.d.lua:903 #1',
       { kind: 'nil' },
     )
@@ -35980,8 +35112,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetDefaultFriction(friction: number): void {
+    const [result] = this.native.SetDefaultFriction(friction)
     checkSdkReturn(
-      this.native.SetDefaultFriction(friction),
+      result,
       'VoxelPhysicsWorld:SetDefaultFriction .emmylua/VoxelPhysicsWorld.d.lua:946 #1',
       { kind: 'nil' },
     )
@@ -35994,8 +35127,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetWaterEnabled(enable: boolean): void {
+    const [result] = this.native.SetWaterEnabled(enable)
     checkSdkReturn(
-      this.native.SetWaterEnabled(enable),
+      result,
       'VoxelPhysicsWorld:SetWaterEnabled .emmylua/VoxelPhysicsWorld.d.lua:957 #1',
       { kind: 'nil' },
     )
@@ -36008,8 +35142,9 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetWaterLevel(level: number): void {
+    const [result] = this.native.SetWaterLevel(level)
     checkSdkReturn(
-      this.native.SetWaterLevel(level),
+      result,
       'VoxelPhysicsWorld:SetWaterLevel .emmylua/VoxelPhysicsWorld.d.lua:966 #1',
       { kind: 'nil' },
     )
@@ -36022,35 +35157,42 @@ export class VoxelPhysicsWorldInstance {
     )
   }
   public SetWaterDrag(linearDrag: number, angularDrag: number): void {
+    const [result] = this.native.SetWaterDrag(linearDrag, angularDrag)
     checkSdkReturn(
-      this.native.SetWaterDrag(linearDrag, angularDrag),
+      result,
       'VoxelPhysicsWorld:SetWaterDrag .emmylua/VoxelPhysicsWorld.d.lua:976 #1',
       { kind: 'nil' },
     )
   }
   public CreateVolume(
-    dimX: number,
-    dimY: number,
-    dimZ: number,
-    voxelSize: number,
-    position: ApiMath.Vector3,
+    ...args: [
+      dimX: number,
+      dimY: number,
+      dimZ: number,
+      voxelSize: number,
+      position: ApiMath.Vector3,
+    ]
   ): VoxelVolume
   public CreateVolume(
-    dimX: number,
-    dimY: number,
-    dimZ: number,
-    voxelSize: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      dimX: number,
+      dimY: number,
+      dimZ: number,
+      voxelSize: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): VoxelVolume
   public CreateVolume(
-    dimX: number,
-    dimY: number,
-    dimZ: number,
-    voxelSize: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
-    mode: number,
+    ...args: [
+      dimX: number,
+      dimY: number,
+      dimZ: number,
+      voxelSize: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+      mode: number,
+    ]
   ): VoxelVolume
   public CreateVolume(
     dimX: number,
@@ -36102,22 +35244,24 @@ export class VoxelPhysicsWorldInstance {
   }
 
   public CreateVolumeFromModel(
-    model: ApiResources.VoxelModel,
-    voxelSize: number,
-    position: ApiMath.Vector3,
+    ...args: [model: ApiResources.VoxelModel, voxelSize: number, position: ApiMath.Vector3]
   ): VoxelVolume
   public CreateVolumeFromModel(
-    model: ApiResources.VoxelModel,
-    voxelSize: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
+    ...args: [
+      model: ApiResources.VoxelModel,
+      voxelSize: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+    ]
   ): VoxelVolume
   public CreateVolumeFromModel(
-    model: ApiResources.VoxelModel,
-    voxelSize: number,
-    position: ApiMath.Vector3,
-    rotation: ApiMath.Quaternion,
-    mode: number,
+    ...args: [
+      model: ApiResources.VoxelModel,
+      voxelSize: number,
+      position: ApiMath.Vector3,
+      rotation: ApiMath.Quaternion,
+      mode: number,
+    ]
   ): VoxelVolume
   public CreateVolumeFromModel(
     model: ApiResources.VoxelModel,
@@ -36170,25 +35314,26 @@ export class VoxelPhysicsWorldInstance {
   }
 
   public SetPaletteEntryPBR(
-    index: number,
-    roughness: number,
-    metallic: number,
-    specular: number,
+    ...args: [index: number, roughness: number, metallic: number, specular: number]
   ): void
   public SetPaletteEntryPBR(
-    index: number,
-    roughness: number,
-    metallic: number,
-    specular: number,
-    emissive: ApiMath.Color,
+    ...args: [
+      index: number,
+      roughness: number,
+      metallic: number,
+      specular: number,
+      emissive: ApiMath.Color,
+    ]
   ): void
   public SetPaletteEntryPBR(
-    index: number,
-    roughness: number,
-    metallic: number,
-    specular: number,
-    emissive: ApiMath.Color,
-    domain: number,
+    ...args: [
+      index: number,
+      roughness: number,
+      metallic: number,
+      specular: number,
+      emissive: ApiMath.Color,
+      domain: number,
+    ]
   ): void
   public SetPaletteEntryPBR(
     index: number,
@@ -36199,8 +35344,9 @@ export class VoxelPhysicsWorldInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetPaletteEntryPBR(index, roughness, metallic, specular)
         checkSdkReturn(
-          this.native.SetPaletteEntryPBR(index, roughness, metallic, specular),
+          result,
           'VoxelPhysicsWorld:SetPaletteEntryPBR .emmylua/VoxelPhysicsWorld.d.lua:782 #1',
           { kind: 'nil' },
         )
@@ -36208,8 +35354,15 @@ export class VoxelPhysicsWorldInstance {
       }
       case 1: {
         const [emissive] = options
+        const [result] = this.native.SetPaletteEntryPBR(
+          index,
+          roughness,
+          metallic,
+          specular,
+          emissive.native,
+        )
         checkSdkReturn(
-          this.native.SetPaletteEntryPBR(index, roughness, metallic, specular, emissive.native),
+          result,
           'VoxelPhysicsWorld:SetPaletteEntryPBR .emmylua/VoxelPhysicsWorld.d.lua:782 #1',
           { kind: 'nil' },
         )
@@ -36217,15 +35370,16 @@ export class VoxelPhysicsWorldInstance {
       }
       case 2: {
         const [emissive, domain] = options
+        const [result] = this.native.SetPaletteEntryPBR(
+          index,
+          roughness,
+          metallic,
+          specular,
+          emissive.native,
+          domain,
+        )
         checkSdkReturn(
-          this.native.SetPaletteEntryPBR(
-            index,
-            roughness,
-            metallic,
-            specular,
-            emissive.native,
-            domain,
-          ),
+          result,
           'VoxelPhysicsWorld:SetPaletteEntryPBR .emmylua/VoxelPhysicsWorld.d.lua:782 #1',
           { kind: 'nil' },
         )
@@ -36234,17 +35388,14 @@ export class VoxelPhysicsWorldInstance {
     }
   }
 
-  public RaycastGrid(ray: ApiMath.Ray, maxDistance: number): ReadonlyArray<VoxelRaycastResult>
   public RaycastGrid(
-    ray: ApiMath.Ray,
-    maxDistance: number,
-    layerMask: number,
+    ...args: [ray: ApiMath.Ray, maxDistance: number]
   ): ReadonlyArray<VoxelRaycastResult>
   public RaycastGrid(
-    ray: ApiMath.Ray,
-    maxDistance: number,
-    layerMask: number,
-    ignoreVolume: VoxelVolume,
+    ...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number]
+  ): ReadonlyArray<VoxelRaycastResult>
+  public RaycastGrid(
+    ...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume]
   ): ReadonlyArray<VoxelRaycastResult>
   public RaycastGrid(
     ray: ApiMath.Ray,
@@ -36287,17 +35438,12 @@ export class VoxelPhysicsWorldInstance {
     }
   }
 
-  public RaycastGridSingle(ray: ApiMath.Ray, maxDistance: number): VoxelRaycastResult
+  public RaycastGridSingle(...args: [ray: ApiMath.Ray, maxDistance: number]): VoxelRaycastResult
   public RaycastGridSingle(
-    ray: ApiMath.Ray,
-    maxDistance: number,
-    layerMask: number,
+    ...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number]
   ): VoxelRaycastResult
   public RaycastGridSingle(
-    ray: ApiMath.Ray,
-    maxDistance: number,
-    layerMask: number,
-    ignoreVolume: VoxelVolume,
+    ...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume]
   ): VoxelRaycastResult
   public RaycastGridSingle(
     ray: ApiMath.Ray,
@@ -36429,8 +35575,14 @@ export class VoxelRollingContactInstance {
     slideSlipRatio: number,
     slideFriction: number,
   ): void {
+    const [result] = this.native.SetLongitudinalGrip(
+      peakSlipRatio,
+      peakFriction,
+      slideSlipRatio,
+      slideFriction,
+    )
     checkSdkReturn(
-      this.native.SetLongitudinalGrip(peakSlipRatio, peakFriction, slideSlipRatio, slideFriction),
+      result,
       'VoxelRollingContact:SetLongitudinalGrip .emmylua/VoxelRollingContact.d.lua:36 #1',
       { kind: 'nil' },
     )
@@ -36469,13 +35621,14 @@ export class VoxelRollingContactInstance {
     slideSlipAngleDegrees: number,
     slideFriction: number,
   ): void {
+    const [result] = this.native.SetLateralGrip(
+      peakSlipAngleDegrees,
+      peakFriction,
+      slideSlipAngleDegrees,
+      slideFriction,
+    )
     checkSdkReturn(
-      this.native.SetLateralGrip(
-        peakSlipAngleDegrees,
-        peakFriction,
-        slideSlipAngleDegrees,
-        slideFriction,
-      ),
+      result,
       'VoxelRollingContact:SetLateralGrip .emmylua/VoxelRollingContact.d.lua:56 #1',
       { kind: 'nil' },
     )
@@ -36509,15 +35662,17 @@ export class VoxelRollingContactInstance {
     )
   }
   public SetSidewallFriction(friction: number): void {
+    const [result] = this.native.SetSidewallFriction(friction)
     checkSdkReturn(
-      this.native.SetSidewallFriction(friction),
+      result,
       'VoxelRollingContact:SetSidewallFriction .emmylua/VoxelRollingContact.d.lua:73 #1',
       { kind: 'nil' },
     )
   }
   public ResetSidewallFriction(): void {
+    const [result] = this.native.ResetSidewallFriction()
     checkSdkReturn(
-      this.native.ResetSidewallFriction(),
+      result,
       'VoxelRollingContact:ResetSidewallFriction .emmylua/VoxelRollingContact.d.lua:76 #1',
       { kind: 'nil' },
     )
@@ -36530,15 +35685,17 @@ export class VoxelRollingContactInstance {
     )
   }
   public SetNonSupportFriction(friction: number): void {
+    const [result] = this.native.SetNonSupportFriction(friction)
     checkSdkReturn(
-      this.native.SetNonSupportFriction(friction),
+      result,
       'VoxelRollingContact:SetNonSupportFriction .emmylua/VoxelRollingContact.d.lua:84 #1',
       { kind: 'nil' },
     )
   }
   public ResetNonSupportFriction(): void {
+    const [result] = this.native.ResetNonSupportFriction()
     checkSdkReturn(
-      this.native.ResetNonSupportFriction(),
+      result,
       'VoxelRollingContact:ResetNonSupportFriction .emmylua/VoxelRollingContact.d.lua:87 #1',
       { kind: 'nil' },
     )
@@ -36551,8 +35708,9 @@ export class VoxelRollingContactInstance {
     )
   }
   public SetSupportRange(noGripDot: number, fullGripDot: number): void {
+    const [result] = this.native.SetSupportRange(noGripDot, fullGripDot)
     checkSdkReturn(
-      this.native.SetSupportRange(noGripDot, fullGripDot),
+      result,
       'VoxelRollingContact:SetSupportRange .emmylua/VoxelRollingContact.d.lua:96 #1',
       { kind: 'nil' },
     )
@@ -36572,8 +35730,9 @@ export class VoxelRollingContactInstance {
     )
   }
   public SetRollingResistance(coefficient: number): void {
+    const [result] = this.native.SetRollingResistance(coefficient)
     checkSdkReturn(
-      this.native.SetRollingResistance(coefficient),
+      result,
       'VoxelRollingContact:SetRollingResistance .emmylua/VoxelRollingContact.d.lua:107 #1',
       { kind: 'nil' },
     )
@@ -36736,26 +35895,24 @@ export class VoxelVehicleInstance {
     steers: boolean,
     drives: boolean,
   ): void {
-    checkSdkReturn(
-      this.native.AddWheel(
-        attachLocal.native,
-        radius,
-        restLength,
-        stiffness,
-        damping,
-        steers,
-        drives,
-      ),
-      'VoxelVehicle:AddWheel .emmylua/VoxelVehicle.d.lua:26 #1',
-      { kind: 'nil' },
+    const [result] = this.native.AddWheel(
+      attachLocal.native,
+      radius,
+      restLength,
+      stiffness,
+      damping,
+      steers,
+      drives,
     )
+    checkSdkReturn(result, 'VoxelVehicle:AddWheel .emmylua/VoxelVehicle.d.lua:26 #1', {
+      kind: 'nil',
+    })
   }
   public ClearWheels(): void {
-    checkSdkReturn(
-      this.native.ClearWheels(),
-      'VoxelVehicle:ClearWheels .emmylua/VoxelVehicle.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearWheels()
+    checkSdkReturn(result, 'VoxelVehicle:ClearWheels .emmylua/VoxelVehicle.d.lua:30 #1', {
+      kind: 'nil',
+    })
   }
   public GetWheelCount(): number {
     return checkSdkReturn(
@@ -36765,18 +35922,16 @@ export class VoxelVehicleInstance {
     )
   }
   public SetInput(throttle: number, steer: number, brake: number): void {
-    checkSdkReturn(
-      this.native.SetInput(throttle, steer, brake),
-      'VoxelVehicle:SetInput .emmylua/VoxelVehicle.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInput(throttle, steer, brake)
+    checkSdkReturn(result, 'VoxelVehicle:SetInput .emmylua/VoxelVehicle.d.lua:42 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxDriveForce(force: number): void {
-    checkSdkReturn(
-      this.native.SetMaxDriveForce(force),
-      'VoxelVehicle:SetMaxDriveForce .emmylua/VoxelVehicle.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxDriveForce(force)
+    checkSdkReturn(result, 'VoxelVehicle:SetMaxDriveForce .emmylua/VoxelVehicle.d.lua:47 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaxDriveForce(): number {
     return checkSdkReturn(
@@ -36786,11 +35941,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetMaxSteerAngle(degrees: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSteerAngle(degrees),
-      'VoxelVehicle:SetMaxSteerAngle .emmylua/VoxelVehicle.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSteerAngle(degrees)
+    checkSdkReturn(result, 'VoxelVehicle:SetMaxSteerAngle .emmylua/VoxelVehicle.d.lua:56 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaxSteerAngle(): number {
     return checkSdkReturn(
@@ -36800,11 +35954,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetSteerSpeedFalloff(perMs: number): void {
-    checkSdkReturn(
-      this.native.SetSteerSpeedFalloff(perMs),
-      'VoxelVehicle:SetSteerSpeedFalloff .emmylua/VoxelVehicle.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSteerSpeedFalloff(perMs)
+    checkSdkReturn(result, 'VoxelVehicle:SetSteerSpeedFalloff .emmylua/VoxelVehicle.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   public GetSteerSpeedFalloff(): number {
     return checkSdkReturn(
@@ -36814,11 +35967,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetMaxSpeed(metersPerSecond: number): void {
-    checkSdkReturn(
-      this.native.SetMaxSpeed(metersPerSecond),
-      'VoxelVehicle:SetMaxSpeed .emmylua/VoxelVehicle.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxSpeed(metersPerSecond)
+    checkSdkReturn(result, 'VoxelVehicle:SetMaxSpeed .emmylua/VoxelVehicle.d.lua:79 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaxSpeed(): number {
     return checkSdkReturn(
@@ -36828,11 +35980,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetGrip(grip: number): void {
-    checkSdkReturn(
-      this.native.SetGrip(grip),
-      'VoxelVehicle:SetGrip .emmylua/VoxelVehicle.d.lua:88 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGrip(grip)
+    checkSdkReturn(result, 'VoxelVehicle:SetGrip .emmylua/VoxelVehicle.d.lua:88 #1', {
+      kind: 'nil',
+    })
   }
   public GetGrip(): number {
     return checkSdkReturn(
@@ -36842,11 +35993,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetRollingResistance(perStep: number): void {
-    checkSdkReturn(
-      this.native.SetRollingResistance(perStep),
-      'VoxelVehicle:SetRollingResistance .emmylua/VoxelVehicle.d.lua:100 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRollingResistance(perStep)
+    checkSdkReturn(result, 'VoxelVehicle:SetRollingResistance .emmylua/VoxelVehicle.d.lua:100 #1', {
+      kind: 'nil',
+    })
   }
   public GetRollingResistance(): number {
     return checkSdkReturn(
@@ -36877,11 +36027,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetSkidSteer(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSkidSteer(enable),
-      'VoxelVehicle:SetSkidSteer .emmylua/VoxelVehicle.d.lua:127 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkidSteer(enable)
+    checkSdkReturn(result, 'VoxelVehicle:SetSkidSteer .emmylua/VoxelVehicle.d.lua:127 #1', {
+      kind: 'nil',
+    })
   }
   public IsSkidSteer(): boolean {
     return checkSdkReturn(
@@ -36891,11 +36040,10 @@ export class VoxelVehicleInstance {
     )
   }
   public SetWheelSteerFactor(index: number, factor: number): void {
-    checkSdkReturn(
-      this.native.SetWheelSteerFactor(index, factor),
-      'VoxelVehicle:SetWheelSteerFactor .emmylua/VoxelVehicle.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWheelSteerFactor(index, factor)
+    checkSdkReturn(result, 'VoxelVehicle:SetWheelSteerFactor .emmylua/VoxelVehicle.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public GetWheelSteerFactor(index: number): number {
     return checkSdkReturn(
@@ -37135,11 +36283,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetClientBodyMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetClientBodyMode(mode),
-      'VoxelVolume:SetClientBodyMode .emmylua/VoxelVolume.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClientBodyMode(mode)
+    checkSdkReturn(result, 'VoxelVolume:SetClientBodyMode .emmylua/VoxelVolume.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public GetClientBodyMode(): number {
     return checkSdkReturn(
@@ -37149,18 +36296,16 @@ export class VoxelVolumeInstance {
     )
   }
   public SetDimensions(dimX: number, dimY: number, dimZ: number): void {
-    checkSdkReturn(
-      this.native.SetDimensions(dimX, dimY, dimZ),
-      'VoxelVolume:SetDimensions .emmylua/VoxelVolume.d.lua:89 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDimensions(dimX, dimY, dimZ)
+    checkSdkReturn(result, 'VoxelVolume:SetDimensions .emmylua/VoxelVolume.d.lua:89 #1', {
+      kind: 'nil',
+    })
   }
   public SetVoxelSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetVoxelSize(size),
-      'VoxelVolume:SetVoxelSize .emmylua/VoxelVolume.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVoxelSize(size)
+    checkSdkReturn(result, 'VoxelVolume:SetVoxelSize .emmylua/VoxelVolume.d.lua:94 #1', {
+      kind: 'nil',
+    })
   }
   public GetVoxelSize(): number {
     return checkSdkReturn(
@@ -37186,11 +36331,10 @@ export class VoxelVolumeInstance {
     )
   }
   public MarkGeometryDirty(): void {
-    checkSdkReturn(
-      this.native.MarkGeometryDirty(),
-      'VoxelVolume:MarkGeometryDirty .emmylua/VoxelVolume.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkGeometryDirty()
+    checkSdkReturn(result, 'VoxelVolume:MarkGeometryDirty .emmylua/VoxelVolume.d.lua:117 #1', {
+      kind: 'nil',
+    })
   }
   public MarkRegionDirty(
     x0: number,
@@ -37200,11 +36344,10 @@ export class VoxelVolumeInstance {
     y1: number,
     z1: number,
   ): void {
-    checkSdkReturn(
-      this.native.MarkRegionDirty(x0, y0, z0, x1, y1, z1),
-      'VoxelVolume:MarkRegionDirty .emmylua/VoxelVolume.d.lua:129 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.MarkRegionDirty(x0, y0, z0, x1, y1, z1)
+    checkSdkReturn(result, 'VoxelVolume:MarkRegionDirty .emmylua/VoxelVolume.d.lua:129 #1', {
+      kind: 'nil',
+    })
   }
   public IsGeometryDirty(): boolean {
     return checkSdkReturn(
@@ -37214,18 +36357,16 @@ export class VoxelVolumeInstance {
     )
   }
   public RebuildGeometry(): void {
-    checkSdkReturn(
-      this.native.RebuildGeometry(),
-      'VoxelVolume:RebuildGeometry .emmylua/VoxelVolume.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RebuildGeometry()
+    checkSdkReturn(result, 'VoxelVolume:RebuildGeometry .emmylua/VoxelVolume.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetMaterial(material.native),
-      'VoxelVolume:SetMaterial .emmylua/VoxelVolume.d.lua:143 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterial(material.native)
+    checkSdkReturn(result, 'VoxelVolume:SetMaterial .emmylua/VoxelVolume.d.lua:143 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaterial(): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -37258,11 +36399,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetPaletteBank(bank: number): void {
-    checkSdkReturn(
-      this.native.SetPaletteBank(bank),
-      'VoxelVolume:SetPaletteBank .emmylua/VoxelVolume.d.lua:171 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPaletteBank(bank)
+    checkSdkReturn(result, 'VoxelVolume:SetPaletteBank .emmylua/VoxelVolume.d.lua:171 #1', {
+      kind: 'nil',
+    })
   }
   public GetVertexCount(): number {
     return checkSdkReturn(
@@ -37300,11 +36440,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetDestructible(destructible: boolean): void {
-    checkSdkReturn(
-      this.native.SetDestructible(destructible),
-      'VoxelVolume:SetDestructible .emmylua/VoxelVolume.d.lua:211 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDestructible(destructible)
+    checkSdkReturn(result, 'VoxelVolume:SetDestructible .emmylua/VoxelVolume.d.lua:211 #1', {
+      kind: 'nil',
+    })
   }
   public IsDestructible(): boolean {
     return checkSdkReturn(
@@ -37314,11 +36453,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetEvictable(evictable: boolean): void {
-    checkSdkReturn(
-      this.native.SetEvictable(evictable),
-      'VoxelVolume:SetEvictable .emmylua/VoxelVolume.d.lua:222 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEvictable(evictable)
+    checkSdkReturn(result, 'VoxelVolume:SetEvictable .emmylua/VoxelVolume.d.lua:222 #1', {
+      kind: 'nil',
+    })
   }
   public IsEvictable(): boolean {
     return checkSdkReturn(
@@ -37328,11 +36466,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetCollidable(collidable: boolean): void {
-    checkSdkReturn(
-      this.native.SetCollidable(collidable),
-      'VoxelVolume:SetCollidable .emmylua/VoxelVolume.d.lua:240 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollidable(collidable)
+    checkSdkReturn(result, 'VoxelVolume:SetCollidable .emmylua/VoxelVolume.d.lua:240 #1', {
+      kind: 'nil',
+    })
   }
   public IsCollidable(): boolean {
     return checkSdkReturn(
@@ -37342,11 +36479,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetDensity(density: number): void {
-    checkSdkReturn(
-      this.native.SetDensity(density),
-      'VoxelVolume:SetDensity .emmylua/VoxelVolume.d.lua:253 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensity(density)
+    checkSdkReturn(result, 'VoxelVolume:SetDensity .emmylua/VoxelVolume.d.lua:253 #1', {
+      kind: 'nil',
+    })
   }
   public GetDensity(): number {
     return checkSdkReturn(
@@ -37370,11 +36506,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetBuoyancy(buoyancy: number): void {
-    checkSdkReturn(
-      this.native.SetBuoyancy(buoyancy),
-      'VoxelVolume:SetBuoyancy .emmylua/VoxelVolume.d.lua:275 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBuoyancy(buoyancy)
+    checkSdkReturn(result, 'VoxelVolume:SetBuoyancy .emmylua/VoxelVolume.d.lua:275 #1', {
+      kind: 'nil',
+    })
   }
   public GetBuoyancy(): number {
     return checkSdkReturn(
@@ -37384,11 +36519,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetComOffset(offset: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetComOffset(offset.native),
-      'VoxelVolume:SetComOffset .emmylua/VoxelVolume.d.lua:289 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetComOffset(offset.native)
+    checkSdkReturn(result, 'VoxelVolume:SetComOffset .emmylua/VoxelVolume.d.lua:289 #1', {
+      kind: 'nil',
+    })
   }
   public GetComOffset(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -37409,11 +36543,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetLinearVelocity(velocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetLinearVelocity(velocity.native),
-      'VoxelVolume:SetLinearVelocity .emmylua/VoxelVolume.d.lua:304 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearVelocity(velocity.native)
+    checkSdkReturn(result, 'VoxelVolume:SetLinearVelocity .emmylua/VoxelVolume.d.lua:304 #1', {
+      kind: 'nil',
+    })
   }
   public GetAngularVelocity(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -37425,18 +36558,16 @@ export class VoxelVolumeInstance {
     )
   }
   public SetAngularVelocity(velocity: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetAngularVelocity(velocity.native),
-      'VoxelVolume:SetAngularVelocity .emmylua/VoxelVolume.d.lua:313 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularVelocity(velocity.native)
+    checkSdkReturn(result, 'VoxelVolume:SetAngularVelocity .emmylua/VoxelVolume.d.lua:313 #1', {
+      kind: 'nil',
+    })
   }
   public SetLinearDamping(damping: number): void {
-    checkSdkReturn(
-      this.native.SetLinearDamping(damping),
-      'VoxelVolume:SetLinearDamping .emmylua/VoxelVolume.d.lua:320 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLinearDamping(damping)
+    checkSdkReturn(result, 'VoxelVolume:SetLinearDamping .emmylua/VoxelVolume.d.lua:320 #1', {
+      kind: 'nil',
+    })
   }
   public GetLinearDamping(): number {
     return checkSdkReturn(
@@ -37446,11 +36577,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetAngularDamping(damping: number): void {
-    checkSdkReturn(
-      this.native.SetAngularDamping(damping),
-      'VoxelVolume:SetAngularDamping .emmylua/VoxelVolume.d.lua:329 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAngularDamping(damping)
+    checkSdkReturn(result, 'VoxelVolume:SetAngularDamping .emmylua/VoxelVolume.d.lua:329 #1', {
+      kind: 'nil',
+    })
   }
   public GetAngularDamping(): number {
     return checkSdkReturn(
@@ -37460,11 +36590,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetGravityFactor(factor: number): void {
-    checkSdkReturn(
-      this.native.SetGravityFactor(factor),
-      'VoxelVolume:SetGravityFactor .emmylua/VoxelVolume.d.lua:339 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGravityFactor(factor)
+    checkSdkReturn(result, 'VoxelVolume:SetGravityFactor .emmylua/VoxelVolume.d.lua:339 #1', {
+      kind: 'nil',
+    })
   }
   public GetGravityFactor(): number {
     return checkSdkReturn(
@@ -37474,11 +36603,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetUseGravity(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseGravity(enable),
-      'VoxelVolume:SetUseGravity .emmylua/VoxelVolume.d.lua:348 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseGravity(enable)
+    checkSdkReturn(result, 'VoxelVolume:SetUseGravity .emmylua/VoxelVolume.d.lua:348 #1', {
+      kind: 'nil',
+    })
   }
   public GetUseGravity(): boolean {
     return checkSdkReturn(
@@ -37488,11 +36616,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetCcdEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetCcdEnabled(enable),
-      'VoxelVolume:SetCcdEnabled .emmylua/VoxelVolume.d.lua:359 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCcdEnabled(enable)
+    checkSdkReturn(result, 'VoxelVolume:SetCcdEnabled .emmylua/VoxelVolume.d.lua:359 #1', {
+      kind: 'nil',
+    })
   }
   public IsCcdEnabled(): boolean {
     return checkSdkReturn(
@@ -37506,53 +36633,50 @@ export class VoxelVolumeInstance {
     damping: number,
     ...options: [maxTorque?: number]
   ): void {
+    const [result] = this.native.SetDirectionalAngularDamping(localAxis.native, damping, ...options)
     checkSdkReturn(
-      this.native.SetDirectionalAngularDamping(localAxis.native, damping, ...options),
+      result,
       'VoxelVolume:SetDirectionalAngularDamping .emmylua/VoxelVolume.d.lua:372 #1',
       { kind: 'nil' },
     )
   }
   public ClearDirectionalAngularDamping(localAxis: ApiMath.Vector3): void {
+    const [result] = this.native.ClearDirectionalAngularDamping(localAxis.native)
     checkSdkReturn(
-      this.native.ClearDirectionalAngularDamping(localAxis.native),
+      result,
       'VoxelVolume:ClearDirectionalAngularDamping .emmylua/VoxelVolume.d.lua:377 #1',
       { kind: 'nil' },
     )
   }
   public ApplyForce(force: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native),
-      'VoxelVolume:ApplyForce .emmylua/VoxelVolume.d.lua:383 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native)
+    checkSdkReturn(result, 'VoxelVolume:ApplyForce .emmylua/VoxelVolume.d.lua:383 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyImpulse(impulse: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native),
-      'VoxelVolume:ApplyImpulse .emmylua/VoxelVolume.d.lua:394 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyImpulse(impulse.native)
+    checkSdkReturn(result, 'VoxelVolume:ApplyImpulse .emmylua/VoxelVolume.d.lua:394 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyTorque(torque: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyTorque(torque.native),
-      'VoxelVolume:ApplyTorque .emmylua/VoxelVolume.d.lua:405 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorque(torque.native)
+    checkSdkReturn(result, 'VoxelVolume:ApplyTorque .emmylua/VoxelVolume.d.lua:405 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyTorqueImpulse(torqueImpulse: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyTorqueImpulse(torqueImpulse.native),
-      'VoxelVolume:ApplyTorqueImpulse .emmylua/VoxelVolume.d.lua:410 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyTorqueImpulse(torqueImpulse.native)
+    checkSdkReturn(result, 'VoxelVolume:ApplyTorqueImpulse .emmylua/VoxelVolume.d.lua:410 #1', {
+      kind: 'nil',
+    })
   }
   public ResetForces(): void {
-    checkSdkReturn(
-      this.native.ResetForces(),
-      'VoxelVolume:ResetForces .emmylua/VoxelVolume.d.lua:414 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetForces()
+    checkSdkReturn(result, 'VoxelVolume:ResetForces .emmylua/VoxelVolume.d.lua:414 #1', {
+      kind: 'nil',
+    })
   }
   public GetVelocityAtPoint(worldPosition: ApiMath.Vector3): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -37564,11 +36688,10 @@ export class VoxelVolumeInstance {
     )
   }
   public Activate(): void {
-    checkSdkReturn(
-      this.native.Activate(),
-      'VoxelVolume:Activate .emmylua/VoxelVolume.d.lua:423 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Activate()
+    checkSdkReturn(result, 'VoxelVolume:Activate .emmylua/VoxelVolume.d.lua:423 #1', {
+      kind: 'nil',
+    })
   }
   public IsActive(): boolean {
     return checkSdkReturn(
@@ -37578,11 +36701,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetFriction(friction: number): void {
-    checkSdkReturn(
-      this.native.SetFriction(friction),
-      'VoxelVolume:SetFriction .emmylua/VoxelVolume.d.lua:433 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFriction(friction)
+    checkSdkReturn(result, 'VoxelVolume:SetFriction .emmylua/VoxelVolume.d.lua:433 #1', {
+      kind: 'nil',
+    })
   }
   public GetFriction(): number {
     return checkSdkReturn(
@@ -37592,8 +36714,9 @@ export class VoxelVolumeInstance {
     )
   }
   public ResetFrictionToWorldDefault(): void {
+    const [result] = this.native.ResetFrictionToWorldDefault()
     checkSdkReturn(
-      this.native.ResetFrictionToWorldDefault(),
+      result,
       'VoxelVolume:ResetFrictionToWorldDefault .emmylua/VoxelVolume.d.lua:441 #1',
       { kind: 'nil' },
     )
@@ -37606,11 +36729,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetRestitution(restitution: number): void {
-    checkSdkReturn(
-      this.native.SetRestitution(restitution),
-      'VoxelVolume:SetRestitution .emmylua/VoxelVolume.d.lua:450 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRestitution(restitution)
+    checkSdkReturn(result, 'VoxelVolume:SetRestitution .emmylua/VoxelVolume.d.lua:450 #1', {
+      kind: 'nil',
+    })
   }
   public GetRestitution(): number {
     return checkSdkReturn(
@@ -37620,8 +36742,9 @@ export class VoxelVolumeInstance {
     )
   }
   public ResetRestitutionToWorldDefault(): void {
+    const [result] = this.native.ResetRestitutionToWorldDefault()
     checkSdkReturn(
-      this.native.ResetRestitutionToWorldDefault(),
+      result,
       'VoxelVolume:ResetRestitutionToWorldDefault .emmylua/VoxelVolume.d.lua:458 #1',
       { kind: 'nil' },
     )
@@ -37634,11 +36757,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetCollisionLayer(layer: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionLayer(layer),
-      'VoxelVolume:SetCollisionLayer .emmylua/VoxelVolume.d.lua:469 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionLayer(layer)
+    checkSdkReturn(result, 'VoxelVolume:SetCollisionLayer .emmylua/VoxelVolume.d.lua:469 #1', {
+      kind: 'nil',
+    })
   }
   public GetCollisionLayer(): number {
     return checkSdkReturn(
@@ -37648,11 +36770,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetCollisionMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionMask(mask),
-      'VoxelVolume:SetCollisionMask .emmylua/VoxelVolume.d.lua:478 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionMask(mask)
+    checkSdkReturn(result, 'VoxelVolume:SetCollisionMask .emmylua/VoxelVolume.d.lua:478 #1', {
+      kind: 'nil',
+    })
   }
   public GetCollisionMask(): number {
     return checkSdkReturn(
@@ -37662,18 +36783,18 @@ export class VoxelVolumeInstance {
     )
   }
   public SetCollisionLayerAndMask(layer: number, mask: number): void {
+    const [result] = this.native.SetCollisionLayerAndMask(layer, mask)
     checkSdkReturn(
-      this.native.SetCollisionLayerAndMask(layer, mask),
+      result,
       'VoxelVolume:SetCollisionLayerAndMask .emmylua/VoxelVolume.d.lua:488 #1',
       { kind: 'nil' },
     )
   }
   public SetCollisionGroup(group: number): void {
-    checkSdkReturn(
-      this.native.SetCollisionGroup(group),
-      'VoxelVolume:SetCollisionGroup .emmylua/VoxelVolume.d.lua:493 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionGroup(group)
+    checkSdkReturn(result, 'VoxelVolume:SetCollisionGroup .emmylua/VoxelVolume.d.lua:493 #1', {
+      kind: 'nil',
+    })
   }
   public GetCollisionGroup(): number {
     return checkSdkReturn(
@@ -37690,15 +36811,15 @@ export class VoxelVolumeInstance {
     )
   }
   public SetCollisionShapeAuto(): void {
-    checkSdkReturn(
-      this.native.SetCollisionShapeAuto(),
-      'VoxelVolume:SetCollisionShapeAuto .emmylua/VoxelVolume.d.lua:507 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCollisionShapeAuto()
+    checkSdkReturn(result, 'VoxelVolume:SetCollisionShapeAuto .emmylua/VoxelVolume.d.lua:507 #1', {
+      kind: 'nil',
+    })
   }
   public SetCollisionCylinderAuto(localAxis: ApiMath.Vector3): void {
+    const [result] = this.native.SetCollisionCylinderAuto(localAxis.native)
     checkSdkReturn(
-      this.native.SetCollisionCylinderAuto(localAxis.native),
+      result,
       'VoxelVolume:SetCollisionCylinderAuto .emmylua/VoxelVolume.d.lua:541 #1',
       { kind: 'nil' },
     )
@@ -37763,11 +36884,10 @@ export class VoxelVolumeInstance {
     )
   }
   public SetVoxelModel(model: ApiResources.VoxelModel): void {
-    checkSdkReturn(
-      this.native.SetVoxelModel(model.native),
-      'VoxelVolume:SetVoxelModel .emmylua/VoxelVolume.d.lua:584 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVoxelModel(model.native)
+    checkSdkReturn(result, 'VoxelVolume:SetVoxelModel .emmylua/VoxelVolume.d.lua:584 #1', {
+      kind: 'nil',
+    })
   }
   public GetVoxelModel(): ApiResources.VoxelModel {
     return ApiResources.VoxelModelInstance.wrap(
@@ -37793,34 +36913,33 @@ export class VoxelVolumeInstance {
     )
   }
   public DetachFromVoxelModel(): void {
-    checkSdkReturn(
-      this.native.DetachFromVoxelModel(),
-      'VoxelVolume:DetachFromVoxelModel .emmylua/VoxelVolume.d.lua:607 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DetachFromVoxelModel()
+    checkSdkReturn(result, 'VoxelVolume:DetachFromVoxelModel .emmylua/VoxelVolume.d.lua:607 #1', {
+      kind: 'nil',
+    })
   }
   public ApplyForceByVector3(force: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyForce(force.native, worldPosition.native),
-      'VoxelVolume:ApplyForce .emmylua/VoxelVolume.d.lua:389 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyForce(force.native, worldPosition.native)
+    checkSdkReturn(result, 'VoxelVolume:ApplyForce .emmylua/VoxelVolume.d.lua:389 #1', {
+      kind: 'nil',
+    })
   }
 
   public ApplyImpulseByVector3(impulse: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.ApplyImpulse(impulse.native, worldPosition.native),
-      'VoxelVolume:ApplyImpulse .emmylua/VoxelVolume.d.lua:400 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ApplyImpulse(impulse.native, worldPosition.native)
+    checkSdkReturn(result, 'VoxelVolume:ApplyImpulse .emmylua/VoxelVolume.d.lua:400 #1', {
+      kind: 'nil',
+    })
   }
 
-  public SetCollisionBox(size: ApiMath.Vector3): void
-  public SetCollisionBox(size: ApiMath.Vector3, localOffset: ApiMath.Vector3): void
+  public SetCollisionBox(...args: [size: ApiMath.Vector3]): void
+  public SetCollisionBox(...args: [size: ApiMath.Vector3, localOffset: ApiMath.Vector3]): void
   public SetCollisionBox(
-    size: ApiMath.Vector3,
-    localOffset: ApiMath.Vector3,
-    localRotation: ApiMath.Quaternion,
+    ...args: [
+      size: ApiMath.Vector3,
+      localOffset: ApiMath.Vector3,
+      localRotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCollisionBox(
     size: ApiMath.Vector3,
@@ -37831,68 +36950,71 @@ export class VoxelVolumeInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCollisionBox(size.native),
-          'VoxelVolume:SetCollisionBox .emmylua/VoxelVolume.d.lua:514 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCollisionBox(size.native)
+        checkSdkReturn(result, 'VoxelVolume:SetCollisionBox .emmylua/VoxelVolume.d.lua:514 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [localOffset] = options
-        checkSdkReturn(
-          this.native.SetCollisionBox(size.native, localOffset.native),
-          'VoxelVolume:SetCollisionBox .emmylua/VoxelVolume.d.lua:514 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCollisionBox(size.native, localOffset.native)
+        checkSdkReturn(result, 'VoxelVolume:SetCollisionBox .emmylua/VoxelVolume.d.lua:514 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [localOffset, localRotation] = options
-        checkSdkReturn(
-          this.native.SetCollisionBox(size.native, localOffset.native, localRotation.native),
-          'VoxelVolume:SetCollisionBox .emmylua/VoxelVolume.d.lua:514 #1',
-          { kind: 'nil' },
+        const [result] = this.native.SetCollisionBox(
+          size.native,
+          localOffset.native,
+          localRotation.native,
         )
+        checkSdkReturn(result, 'VoxelVolume:SetCollisionBox .emmylua/VoxelVolume.d.lua:514 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetCollisionSphere(diameter: number): void
-  public SetCollisionSphere(diameter: number, localOffset: ApiMath.Vector3): void
+  public SetCollisionSphere(...args: [diameter: number]): void
+  public SetCollisionSphere(...args: [diameter: number, localOffset: ApiMath.Vector3]): void
   public SetCollisionSphere(
     diameter: number,
     ...options: [] | [localOffset: ApiMath.Vector3]
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SetCollisionSphere(diameter),
-          'VoxelVolume:SetCollisionSphere .emmylua/VoxelVolume.d.lua:520 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCollisionSphere(diameter)
+        checkSdkReturn(result, 'VoxelVolume:SetCollisionSphere .emmylua/VoxelVolume.d.lua:520 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [localOffset] = options
-        checkSdkReturn(
-          this.native.SetCollisionSphere(diameter, localOffset.native),
-          'VoxelVolume:SetCollisionSphere .emmylua/VoxelVolume.d.lua:520 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SetCollisionSphere(diameter, localOffset.native)
+        checkSdkReturn(result, 'VoxelVolume:SetCollisionSphere .emmylua/VoxelVolume.d.lua:520 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SetCollisionCapsule(diameter: number, height: number): void
-  public SetCollisionCapsule(diameter: number, height: number, localOffset: ApiMath.Vector3): void
+  public SetCollisionCapsule(...args: [diameter: number, height: number]): void
   public SetCollisionCapsule(
-    diameter: number,
-    height: number,
-    localOffset: ApiMath.Vector3,
-    localRotation: ApiMath.Quaternion,
+    ...args: [diameter: number, height: number, localOffset: ApiMath.Vector3]
+  ): void
+  public SetCollisionCapsule(
+    ...args: [
+      diameter: number,
+      height: number,
+      localOffset: ApiMath.Vector3,
+      localRotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCollisionCapsule(
     diameter: number,
@@ -37904,8 +37026,9 @@ export class VoxelVolumeInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetCollisionCapsule(diameter, height)
         checkSdkReturn(
-          this.native.SetCollisionCapsule(diameter, height),
+          result,
           'VoxelVolume:SetCollisionCapsule .emmylua/VoxelVolume.d.lua:528 #1',
           { kind: 'nil' },
         )
@@ -37913,8 +37036,9 @@ export class VoxelVolumeInstance {
       }
       case 1: {
         const [localOffset] = options
+        const [result] = this.native.SetCollisionCapsule(diameter, height, localOffset.native)
         checkSdkReturn(
-          this.native.SetCollisionCapsule(diameter, height, localOffset.native),
+          result,
           'VoxelVolume:SetCollisionCapsule .emmylua/VoxelVolume.d.lua:528 #1',
           { kind: 'nil' },
         )
@@ -37922,13 +37046,14 @@ export class VoxelVolumeInstance {
       }
       case 2: {
         const [localOffset, localRotation] = options
+        const [result] = this.native.SetCollisionCapsule(
+          diameter,
+          height,
+          localOffset.native,
+          localRotation.native,
+        )
         checkSdkReturn(
-          this.native.SetCollisionCapsule(
-            diameter,
-            height,
-            localOffset.native,
-            localRotation.native,
-          ),
+          result,
           'VoxelVolume:SetCollisionCapsule .emmylua/VoxelVolume.d.lua:528 #1',
           { kind: 'nil' },
         )
@@ -37937,15 +37062,19 @@ export class VoxelVolumeInstance {
     }
   }
 
-  public SetCollisionCylinder(): void
-  public SetCollisionCylinder(diameter: number): void
-  public SetCollisionCylinder(diameter: number, height: number): void
-  public SetCollisionCylinder(diameter: number, height: number, localOffset: ApiMath.Vector3): void
+  public SetCollisionCylinder(...args: []): void
+  public SetCollisionCylinder(...args: [diameter: number]): void
+  public SetCollisionCylinder(...args: [diameter: number, height: number]): void
   public SetCollisionCylinder(
-    diameter: number,
-    height: number,
-    localOffset: ApiMath.Vector3,
-    localRotation: ApiMath.Quaternion,
+    ...args: [diameter: number, height: number, localOffset: ApiMath.Vector3]
+  ): void
+  public SetCollisionCylinder(
+    ...args: [
+      diameter: number,
+      height: number,
+      localOffset: ApiMath.Vector3,
+      localRotation: ApiMath.Quaternion,
+    ]
   ): void
   public SetCollisionCylinder(
     ...options:
@@ -37962,8 +37091,9 @@ export class VoxelVolumeInstance {
   ): void {
     switch (options.length) {
       case 0: {
+        const [result] = this.native.SetCollisionCylinder()
         checkSdkReturn(
-          this.native.SetCollisionCylinder(),
+          result,
           'VoxelVolume:SetCollisionCylinder .emmylua/VoxelVolume.d.lua:536 #1',
           { kind: 'nil' },
         )
@@ -37971,8 +37101,9 @@ export class VoxelVolumeInstance {
       }
       case 1: {
         const [diameter] = options
+        const [result] = this.native.SetCollisionCylinder(diameter)
         checkSdkReturn(
-          this.native.SetCollisionCylinder(diameter),
+          result,
           'VoxelVolume:SetCollisionCylinder .emmylua/VoxelVolume.d.lua:536 #1',
           { kind: 'nil' },
         )
@@ -37980,8 +37111,9 @@ export class VoxelVolumeInstance {
       }
       case 2: {
         const [diameter, height] = options
+        const [result] = this.native.SetCollisionCylinder(diameter, height)
         checkSdkReturn(
-          this.native.SetCollisionCylinder(diameter, height),
+          result,
           'VoxelVolume:SetCollisionCylinder .emmylua/VoxelVolume.d.lua:536 #1',
           { kind: 'nil' },
         )
@@ -37989,8 +37121,9 @@ export class VoxelVolumeInstance {
       }
       case 3: {
         const [diameter, height, localOffset] = options
+        const [result] = this.native.SetCollisionCylinder(diameter, height, localOffset.native)
         checkSdkReturn(
-          this.native.SetCollisionCylinder(diameter, height, localOffset.native),
+          result,
           'VoxelVolume:SetCollisionCylinder .emmylua/VoxelVolume.d.lua:536 #1',
           { kind: 'nil' },
         )
@@ -37998,13 +37131,14 @@ export class VoxelVolumeInstance {
       }
       case 4: {
         const [diameter, height, localOffset, localRotation] = options
+        const [result] = this.native.SetCollisionCylinder(
+          diameter,
+          height,
+          localOffset.native,
+          localRotation.native,
+        )
         checkSdkReturn(
-          this.native.SetCollisionCylinder(
-            diameter,
-            height,
-            localOffset.native,
-            localRotation.native,
-          ),
+          result,
           'VoxelVolume:SetCollisionCylinder .emmylua/VoxelVolume.d.lua:536 #1',
           { kind: 'nil' },
         )
@@ -38030,11 +37164,8 @@ export class WaterBodyInstance {
     return new WaterBodyInstance(value)
   }
   public SetBounds(minimum: ApiMath.Vector3, maximum: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetBounds(minimum.native, maximum.native),
-      'WaterBody:SetBounds .emmylua/WaterBody.d.lua:275 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBounds(minimum.native, maximum.native)
+    checkSdkReturn(result, 'WaterBody:SetBounds .emmylua/WaterBody.d.lua:275 #1', { kind: 'nil' })
   }
   public GetBounds(): ApiMath.BoundingBox {
     return ApiMath.BoundingBoxInstance.wrap(
@@ -38046,11 +37177,10 @@ export class WaterBodyInstance {
     )
   }
   public SetMaterialSlot(slot: number): void {
-    checkSdkReturn(
-      this.native.SetMaterialSlot(slot),
-      'WaterBody:SetMaterialSlot .emmylua/WaterBody.d.lua:282 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaterialSlot(slot)
+    checkSdkReturn(result, 'WaterBody:SetMaterialSlot .emmylua/WaterBody.d.lua:282 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaterialSlot(): number {
     return checkSdkReturn(
@@ -38060,11 +37190,8 @@ export class WaterBodyInstance {
     )
   }
   public SetPriority(priority: number): void {
-    checkSdkReturn(
-      this.native.SetPriority(priority),
-      'WaterBody:SetPriority .emmylua/WaterBody.d.lua:289 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPriority(priority)
+    checkSdkReturn(result, 'WaterBody:SetPriority .emmylua/WaterBody.d.lua:289 #1', { kind: 'nil' })
   }
   public GetPriority(): number {
     return checkSdkReturn(
@@ -38074,11 +37201,8 @@ export class WaterBodyInstance {
     )
   }
   public SetDensity(density: number): void {
-    checkSdkReturn(
-      this.native.SetDensity(density),
-      'WaterBody:SetDensity .emmylua/WaterBody.d.lua:296 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDensity(density)
+    checkSdkReturn(result, 'WaterBody:SetDensity .emmylua/WaterBody.d.lua:296 #1', { kind: 'nil' })
   }
   public GetDensity(): number {
     return checkSdkReturn(
@@ -38088,11 +37212,10 @@ export class WaterBodyInstance {
     )
   }
   public SetUnderwaterMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetUnderwaterMaterial(material.native),
-      'WaterBody:SetUnderwaterMaterial .emmylua/WaterBody.d.lua:303 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUnderwaterMaterial(material.native)
+    checkSdkReturn(result, 'WaterBody:SetUnderwaterMaterial .emmylua/WaterBody.d.lua:303 #1', {
+      kind: 'nil',
+    })
   }
   public GetUnderwaterMaterial(): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -38104,11 +37227,10 @@ export class WaterBodyInstance {
     )
   }
   public SetMediumEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetMediumEnabled(enable),
-      'WaterBody:SetMediumEnabled .emmylua/WaterBody.d.lua:310 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMediumEnabled(enable)
+    checkSdkReturn(result, 'WaterBody:SetMediumEnabled .emmylua/WaterBody.d.lua:310 #1', {
+      kind: 'nil',
+    })
   }
   public IsMediumEnabled(): boolean {
     return checkSdkReturn(
@@ -38118,11 +37240,10 @@ export class WaterBodyInstance {
     )
   }
   public SetMediumAbsorption(absorption: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetMediumAbsorption(absorption.native),
-      'WaterBody:SetMediumAbsorption .emmylua/WaterBody.d.lua:317 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMediumAbsorption(absorption.native)
+    checkSdkReturn(result, 'WaterBody:SetMediumAbsorption .emmylua/WaterBody.d.lua:317 #1', {
+      kind: 'nil',
+    })
   }
   public GetMediumAbsorption(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -38134,11 +37255,10 @@ export class WaterBodyInstance {
     )
   }
   public SetMediumScattering(scattering: ApiMath.Vector3): void {
-    checkSdkReturn(
-      this.native.SetMediumScattering(scattering.native),
-      'WaterBody:SetMediumScattering .emmylua/WaterBody.d.lua:324 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMediumScattering(scattering.native)
+    checkSdkReturn(result, 'WaterBody:SetMediumScattering .emmylua/WaterBody.d.lua:324 #1', {
+      kind: 'nil',
+    })
   }
   public GetMediumScattering(): ApiMath.Vector3 {
     return ApiMath.Vector3Instance.wrap(
@@ -38150,11 +37270,10 @@ export class WaterBodyInstance {
     )
   }
   public SetMediumPhaseG(g: number): void {
-    checkSdkReturn(
-      this.native.SetMediumPhaseG(g),
-      'WaterBody:SetMediumPhaseG .emmylua/WaterBody.d.lua:331 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMediumPhaseG(g)
+    checkSdkReturn(result, 'WaterBody:SetMediumPhaseG .emmylua/WaterBody.d.lua:331 #1', {
+      kind: 'nil',
+    })
   }
   public GetMediumPhaseG(): number {
     return checkSdkReturn(
@@ -38164,11 +37283,10 @@ export class WaterBodyInstance {
     )
   }
   public SetCausticsMaterial(material: ApiResources.Material): void {
-    checkSdkReturn(
-      this.native.SetCausticsMaterial(material.native),
-      'WaterBody:SetCausticsMaterial .emmylua/WaterBody.d.lua:338 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCausticsMaterial(material.native)
+    checkSdkReturn(result, 'WaterBody:SetCausticsMaterial .emmylua/WaterBody.d.lua:338 #1', {
+      kind: 'nil',
+    })
   }
   public GetCausticsMaterial(): ApiResources.Material {
     return ApiResources.MaterialInstance.wrap(
@@ -38180,11 +37298,10 @@ export class WaterBodyInstance {
     )
   }
   public SetCausticsExtent(extent: number): void {
-    checkSdkReturn(
-      this.native.SetCausticsExtent(extent),
-      'WaterBody:SetCausticsExtent .emmylua/WaterBody.d.lua:345 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCausticsExtent(extent)
+    checkSdkReturn(result, 'WaterBody:SetCausticsExtent .emmylua/WaterBody.d.lua:345 #1', {
+      kind: 'nil',
+    })
   }
   public GetCausticsExtent(): number {
     return checkSdkReturn(
@@ -38213,11 +37330,10 @@ export class WaterBodyInstance {
     )
   }
   public SetGroundViewMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetGroundViewMask(mask),
-      'WaterBody:SetGroundViewMask .emmylua/WaterBody.d.lua:361 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroundViewMask(mask)
+    checkSdkReturn(result, 'WaterBody:SetGroundViewMask .emmylua/WaterBody.d.lua:361 #1', {
+      kind: 'nil',
+    })
   }
   public GetGroundViewMask(): number {
     return checkSdkReturn(
@@ -38227,11 +37343,10 @@ export class WaterBodyInstance {
     )
   }
   public SetGroundResolution(resolution: number): void {
-    checkSdkReturn(
-      this.native.SetGroundResolution(resolution),
-      'WaterBody:SetGroundResolution .emmylua/WaterBody.d.lua:368 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroundResolution(resolution)
+    checkSdkReturn(result, 'WaterBody:SetGroundResolution .emmylua/WaterBody.d.lua:368 #1', {
+      kind: 'nil',
+    })
   }
   public GetGroundResolution(): number {
     return checkSdkReturn(
@@ -38241,11 +37356,10 @@ export class WaterBodyInstance {
     )
   }
   public CaptureGround(): void {
-    checkSdkReturn(
-      this.native.CaptureGround(),
-      'WaterBody:CaptureGround .emmylua/WaterBody.d.lua:374 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CaptureGround()
+    checkSdkReturn(result, 'WaterBody:CaptureGround .emmylua/WaterBody.d.lua:374 #1', {
+      kind: 'nil',
+    })
   }
   public SetGroundHeights(
     worldXZ: ApiMath.Rect,
@@ -38253,18 +37367,14 @@ export class WaterBodyInstance {
     height: number,
     heights: ReadonlyArray<number>,
   ): void {
-    checkSdkReturn(
-      this.native.SetGroundHeights(worldXZ.native, width, height, heights),
-      'WaterBody:SetGroundHeights .emmylua/WaterBody.d.lua:381 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetGroundHeights(worldXZ.native, width, height, heights)
+    checkSdkReturn(result, 'WaterBody:SetGroundHeights .emmylua/WaterBody.d.lua:381 #1', {
+      kind: 'nil',
+    })
   }
   public ClearGround(): void {
-    checkSdkReturn(
-      this.native.ClearGround(),
-      'WaterBody:ClearGround .emmylua/WaterBody.d.lua:384 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearGround()
+    checkSdkReturn(result, 'WaterBody:ClearGround .emmylua/WaterBody.d.lua:384 #1', { kind: 'nil' })
   }
   public HasGround(): boolean {
     return checkSdkReturn(
@@ -38382,15 +37492,17 @@ export class WorldPartitionCellInstance {
     return this.native.ready
   }
   public IncrementPending(): void {
+    const [result] = this.native.IncrementPending()
     checkSdkReturn(
-      this.native.IncrementPending(),
+      result,
       'WorldPartitionCell:IncrementPending .emmylua/WorldPartitionCell.d.lua:10 #1',
       { kind: 'nil' },
     )
   }
   public DecrementPending(): void {
+    const [result] = this.native.DecrementPending()
     checkSdkReturn(
-      this.native.DecrementPending(),
+      result,
       'WorldPartitionCell:DecrementPending .emmylua/WorldPartitionCell.d.lua:13 #1',
       { kind: 'nil' },
     )
@@ -38474,8 +37586,9 @@ export class WorldPartitionComponentInstance {
     loadingRange: number,
     ...options: [unloadMargin?: number]
   ): void {
+    const [result] = this.native.AddGridLevel(level, cellSize, loadingRange, ...options)
     checkSdkReturn(
-      this.native.AddGridLevel(level, cellSize, loadingRange, ...options),
+      result,
       'WorldPartitionComponent:AddGridLevel .emmylua/WorldPartition.d.lua:20 #1',
       { kind: 'nil' },
     )
@@ -38495,8 +37608,9 @@ export class WorldPartitionComponentInstance {
     )
   }
   public SetDebugDrawEnabled(enabled: boolean): void {
+    const [result] = this.native.SetDebugDrawEnabled(enabled)
     checkSdkReturn(
-      this.native.SetDebugDrawEnabled(enabled),
+      result,
       'WorldPartitionComponent:SetDebugDrawEnabled .emmylua/WorldPartition.d.lua:31 #1',
       { kind: 'nil' },
     )
@@ -38509,8 +37623,9 @@ export class WorldPartitionComponentInstance {
     )
   }
   public SetMaxLoadingCells(maxCells: number): void {
+    const [result] = this.native.SetMaxLoadingCells(maxCells)
     checkSdkReturn(
-      this.native.SetMaxLoadingCells(maxCells),
+      result,
       'WorldPartitionComponent:SetMaxLoadingCells .emmylua/WorldPartition.d.lua:38 #1',
       { kind: 'nil' },
     )
@@ -38523,8 +37638,9 @@ export class WorldPartitionComponentInstance {
     )
   }
   public SetActivationBudgetUsec(usec: number): void {
+    const [result] = this.native.SetActivationBudgetUsec(usec)
     checkSdkReturn(
-      this.native.SetActivationBudgetUsec(usec),
+      result,
       'WorldPartitionComponent:SetActivationBudgetUsec .emmylua/WorldPartition.d.lua:45 #1',
       { kind: 'nil' },
     )
@@ -39333,899 +38449,644 @@ export class ZoneInstance {
     )
   }
   public ClearGBufferPostProcesses(): void {
-    checkSdkReturn(
-      this.native.ClearGBufferPostProcesses(),
-      'Zone:ClearGBufferPostProcesses .emmylua/Zone.d.lua:247 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearGBufferPostProcesses()
+    checkSdkReturn(result, 'Zone:ClearGBufferPostProcesses .emmylua/Zone.d.lua:247 #1', {
+      kind: 'nil',
+    })
   }
   public SetBoundingBox(box: ApiMath.BoundingBox): void {
-    checkSdkReturn(
-      this.native.SetBoundingBox(box.native),
-      'Zone:SetBoundingBox .emmylua/Zone.d.lua:251 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoundingBox(box.native)
+    checkSdkReturn(result, 'Zone:SetBoundingBox .emmylua/Zone.d.lua:251 #1', { kind: 'nil' })
   }
   public SetAmbientColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetAmbientColor(color.native),
-      'Zone:SetAmbientColor .emmylua/Zone.d.lua:258 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAmbientColor(color.native)
+    checkSdkReturn(result, 'Zone:SetAmbientColor .emmylua/Zone.d.lua:258 #1', { kind: 'nil' })
   }
   public SetFogColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetFogColor(color.native),
-      'Zone:SetFogColor .emmylua/Zone.d.lua:262 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFogColor(color.native)
+    checkSdkReturn(result, 'Zone:SetFogColor .emmylua/Zone.d.lua:262 #1', { kind: 'nil' })
   }
   public SetFogDensity(density: number): void {
-    checkSdkReturn(
-      this.native.SetFogDensity(density),
-      'Zone:SetFogDensity .emmylua/Zone.d.lua:268 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFogDensity(density)
+    checkSdkReturn(result, 'Zone:SetFogDensity .emmylua/Zone.d.lua:268 #1', { kind: 'nil' })
   }
   public SetFogStart(start: number): void {
-    checkSdkReturn(this.native.SetFogStart(start), 'Zone:SetFogStart .emmylua/Zone.d.lua:274 #1', {
+    const [result] = this.native.SetFogStart(start)
+    checkSdkReturn(result, 'Zone:SetFogStart .emmylua/Zone.d.lua:274 #1', {
       kind: 'nil',
     })
   }
   public SetFogEnd(end_: number): void {
-    checkSdkReturn(this.native.SetFogEnd(end_), 'Zone:SetFogEnd .emmylua/Zone.d.lua:280 #1', {
+    const [result] = this.native.SetFogEnd(end_)
+    checkSdkReturn(result, 'Zone:SetFogEnd .emmylua/Zone.d.lua:280 #1', {
       kind: 'nil',
     })
   }
   public SetFogHeight(height: number): void {
-    checkSdkReturn(
-      this.native.SetFogHeight(height),
-      'Zone:SetFogHeight .emmylua/Zone.d.lua:286 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFogHeight(height)
+    checkSdkReturn(result, 'Zone:SetFogHeight .emmylua/Zone.d.lua:286 #1', { kind: 'nil' })
   }
   public SetFogHeightScale(scale: number): void {
-    checkSdkReturn(
-      this.native.SetFogHeightScale(scale),
-      'Zone:SetFogHeightScale .emmylua/Zone.d.lua:292 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFogHeightScale(scale)
+    checkSdkReturn(result, 'Zone:SetFogHeightScale .emmylua/Zone.d.lua:292 #1', { kind: 'nil' })
   }
   public SetPriority(priority: number): void {
-    checkSdkReturn(
-      this.native.SetPriority(priority),
-      'Zone:SetPriority .emmylua/Zone.d.lua:296 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPriority(priority)
+    checkSdkReturn(result, 'Zone:SetPriority .emmylua/Zone.d.lua:296 #1', { kind: 'nil' })
   }
   public SetHeightFog(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetHeightFog(enable),
-      'Zone:SetHeightFog .emmylua/Zone.d.lua:302 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeightFog(enable)
+    checkSdkReturn(result, 'Zone:SetHeightFog .emmylua/Zone.d.lua:302 #1', { kind: 'nil' })
   }
   public SetSkyFogIntensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetSkyFogIntensity(value),
-      'Zone:SetSkyFogIntensity .emmylua/Zone.d.lua:306 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSkyFogIntensity(value)
+    checkSdkReturn(result, 'Zone:SetSkyFogIntensity .emmylua/Zone.d.lua:306 #1', { kind: 'nil' })
   }
   public SetOverride(enable: boolean): void {
-    checkSdkReturn(this.native.SetOverride(enable), 'Zone:SetOverride .emmylua/Zone.d.lua:310 #1', {
+    const [result] = this.native.SetOverride(enable)
+    checkSdkReturn(result, 'Zone:SetOverride .emmylua/Zone.d.lua:310 #1', {
       kind: 'nil',
     })
   }
   public SetAmbientGradient(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAmbientGradient(enable),
-      'Zone:SetAmbientGradient .emmylua/Zone.d.lua:314 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAmbientGradient(enable)
+    checkSdkReturn(result, 'Zone:SetAmbientGradient .emmylua/Zone.d.lua:314 #1', { kind: 'nil' })
   }
   public SetZoneTexture(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetZoneTexture(texture.native),
-      'Zone:SetZoneTexture .emmylua/Zone.d.lua:318 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetZoneTexture(texture.native)
+    checkSdkReturn(result, 'Zone:SetZoneTexture .emmylua/Zone.d.lua:318 #1', { kind: 'nil' })
   }
   public SetAmbientSource(source: number): void {
-    checkSdkReturn(
-      this.native.SetAmbientSource(source),
-      'Zone:SetAmbientSource .emmylua/Zone.d.lua:324 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAmbientSource(source)
+    checkSdkReturn(result, 'Zone:SetAmbientSource .emmylua/Zone.d.lua:324 #1', { kind: 'nil' })
   }
   public SetSourceTexture(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetSourceTexture(texture.native),
-      'Zone:SetSourceTexture .emmylua/Zone.d.lua:328 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSourceTexture(texture.native)
+    checkSdkReturn(result, 'Zone:SetSourceTexture .emmylua/Zone.d.lua:328 #1', { kind: 'nil' })
   }
   public SetSourceTextureFromBakeCache(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetSourceTextureFromBakeCache(texture.native),
-      'Zone:SetSourceTextureFromBakeCache .emmylua/Zone.d.lua:332 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSourceTextureFromBakeCache(texture.native)
+    checkSdkReturn(result, 'Zone:SetSourceTextureFromBakeCache .emmylua/Zone.d.lua:332 #1', {
+      kind: 'nil',
+    })
   }
   public ClearCapturedEnvironment(): void {
-    checkSdkReturn(
-      this.native.ClearCapturedEnvironment(),
-      'Zone:ClearCapturedEnvironment .emmylua/Zone.d.lua:336 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearCapturedEnvironment()
+    checkSdkReturn(result, 'Zone:ClearCapturedEnvironment .emmylua/Zone.d.lua:336 #1', {
+      kind: 'nil',
+    })
   }
   public SetAmbientIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetAmbientIntensity(intensity),
-      'Zone:SetAmbientIntensity .emmylua/Zone.d.lua:340 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAmbientIntensity(intensity)
+    checkSdkReturn(result, 'Zone:SetAmbientIntensity .emmylua/Zone.d.lua:340 #1', { kind: 'nil' })
   }
   public SetAutoExposureEnabled(value: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureEnabled(value),
-      'Zone:SetAutoExposureEnabled .emmylua/Zone.d.lua:344 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureEnabled(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposureEnabled .emmylua/Zone.d.lua:344 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoExposurePlusEnabled(value: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoExposurePlusEnabled(value),
-      'Zone:SetAutoExposurePlusEnabled .emmylua/Zone.d.lua:349 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposurePlusEnabled(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposurePlusEnabled .emmylua/Zone.d.lua:349 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoExposureMinBrightness(value: number): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureMinBrightness(value),
-      'Zone:SetAutoExposureMinBrightness .emmylua/Zone.d.lua:354 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureMinBrightness(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposureMinBrightness .emmylua/Zone.d.lua:354 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoExposureMaxBrightness(value: number): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureMaxBrightness(value),
-      'Zone:SetAutoExposureMaxBrightness .emmylua/Zone.d.lua:359 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureMaxBrightness(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposureMaxBrightness .emmylua/Zone.d.lua:359 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoExposureBias(value: number): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureBias(value),
-      'Zone:SetAutoExposureBias .emmylua/Zone.d.lua:364 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureBias(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposureBias .emmylua/Zone.d.lua:364 #1', { kind: 'nil' })
   }
   public SetAutoExposureSpeedUp(value: number): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureSpeedUp(value),
-      'Zone:SetAutoExposureSpeedUp .emmylua/Zone.d.lua:369 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureSpeedUp(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposureSpeedUp .emmylua/Zone.d.lua:369 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoExposureSpeedDown(value: number): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureSpeedDown(value),
-      'Zone:SetAutoExposureSpeedDown .emmylua/Zone.d.lua:374 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureSpeedDown(value)
+    checkSdkReturn(result, 'Zone:SetAutoExposureSpeedDown .emmylua/Zone.d.lua:374 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoExposureForceTarget(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoExposureForceTarget(enable),
-      'Zone:SetAutoExposureForceTarget .emmylua/Zone.d.lua:379 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExposureForceTarget(enable)
+    checkSdkReturn(result, 'Zone:SetAutoExposureForceTarget .emmylua/Zone.d.lua:379 #1', {
+      kind: 'nil',
+    })
   }
   public SetSSREnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSSREnabled(enable),
-      'Zone:SetSSREnabled .emmylua/Zone.d.lua:383 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSREnabled(enable)
+    checkSdkReturn(result, 'Zone:SetSSREnabled .emmylua/Zone.d.lua:383 #1', { kind: 'nil' })
   }
   public SetSSRUsePrevFrameColor(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSSRUsePrevFrameColor(enable),
-      'Zone:SetSSRUsePrevFrameColor .emmylua/Zone.d.lua:387 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSRUsePrevFrameColor(enable)
+    checkSdkReturn(result, 'Zone:SetSSRUsePrevFrameColor .emmylua/Zone.d.lua:387 #1', {
+      kind: 'nil',
+    })
   }
   public SetSSRQuality(quality: number): void {
-    checkSdkReturn(
-      this.native.SetSSRQuality(quality),
-      'Zone:SetSSRQuality .emmylua/Zone.d.lua:391 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSRQuality(quality)
+    checkSdkReturn(result, 'Zone:SetSSRQuality .emmylua/Zone.d.lua:391 #1', { kind: 'nil' })
   }
   public SetSSRDenoiserEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSSRDenoiserEnabled(enable),
-      'Zone:SetSSRDenoiserEnabled .emmylua/Zone.d.lua:395 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSRDenoiserEnabled(enable)
+    checkSdkReturn(result, 'Zone:SetSSRDenoiserEnabled .emmylua/Zone.d.lua:395 #1', { kind: 'nil' })
   }
   public SetSSGIEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSSGIEnabled(enable),
-      'Zone:SetSSGIEnabled .emmylua/Zone.d.lua:399 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSGIEnabled(enable)
+    checkSdkReturn(result, 'Zone:SetSSGIEnabled .emmylua/Zone.d.lua:399 #1', { kind: 'nil' })
   }
   public SetSSGIQuality(quality: number): void {
-    checkSdkReturn(
-      this.native.SetSSGIQuality(quality),
-      'Zone:SetSSGIQuality .emmylua/Zone.d.lua:403 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSGIQuality(quality)
+    checkSdkReturn(result, 'Zone:SetSSGIQuality .emmylua/Zone.d.lua:403 #1', { kind: 'nil' })
   }
   public SetSSGIIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetSSGIIntensity(intensity),
-      'Zone:SetSSGIIntensity .emmylua/Zone.d.lua:407 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSGIIntensity(intensity)
+    checkSdkReturn(result, 'Zone:SetSSGIIntensity .emmylua/Zone.d.lua:407 #1', { kind: 'nil' })
   }
   public SetSSAORadius(radius: number): void {
-    checkSdkReturn(
-      this.native.SetSSAORadius(radius),
-      'Zone:SetSSAORadius .emmylua/Zone.d.lua:411 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSAORadius(radius)
+    checkSdkReturn(result, 'Zone:SetSSAORadius .emmylua/Zone.d.lua:411 #1', { kind: 'nil' })
   }
   public SetSSAOIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetSSAOIntensity(intensity),
-      'Zone:SetSSAOIntensity .emmylua/Zone.d.lua:415 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSSAOIntensity(intensity)
+    checkSdkReturn(result, 'Zone:SetSSAOIntensity .emmylua/Zone.d.lua:415 #1', { kind: 'nil' })
   }
   public SetMotionBlurEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetMotionBlurEnabled(enable),
-      'Zone:SetMotionBlurEnabled .emmylua/Zone.d.lua:419 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMotionBlurEnabled(enable)
+    checkSdkReturn(result, 'Zone:SetMotionBlurEnabled .emmylua/Zone.d.lua:419 #1', { kind: 'nil' })
   }
   public SetMotionBlurAmount(amount: number): void {
-    checkSdkReturn(
-      this.native.SetMotionBlurAmount(amount),
-      'Zone:SetMotionBlurAmount .emmylua/Zone.d.lua:423 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMotionBlurAmount(amount)
+    checkSdkReturn(result, 'Zone:SetMotionBlurAmount .emmylua/Zone.d.lua:423 #1', { kind: 'nil' })
   }
   public SetMotionBlurMaxDistortion(percent: number): void {
-    checkSdkReturn(
-      this.native.SetMotionBlurMaxDistortion(percent),
-      'Zone:SetMotionBlurMaxDistortion .emmylua/Zone.d.lua:427 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMotionBlurMaxDistortion(percent)
+    checkSdkReturn(result, 'Zone:SetMotionBlurMaxDistortion .emmylua/Zone.d.lua:427 #1', {
+      kind: 'nil',
+    })
   }
   public SetTonemapLUTEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTonemapLUTEnabled(enable),
-      'Zone:SetTonemapLUTEnabled .emmylua/Zone.d.lua:431 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapLUTEnabled(enable)
+    checkSdkReturn(result, 'Zone:SetTonemapLUTEnabled .emmylua/Zone.d.lua:431 #1', { kind: 'nil' })
   }
   public SetTonemapMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapMode(mode),
-      'Zone:SetTonemapMode .emmylua/Zone.d.lua:435 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapMode(mode)
+    checkSdkReturn(result, 'Zone:SetTonemapMode .emmylua/Zone.d.lua:435 #1', { kind: 'nil' })
   }
   public SetTonemapLUT(lut: ApiResources.ColorLUT): void {
-    checkSdkReturn(
-      this.native.SetTonemapLUT(lut.native),
-      'Zone:SetTonemapLUT .emmylua/Zone.d.lua:439 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapLUT(lut.native)
+    checkSdkReturn(result, 'Zone:SetTonemapLUT .emmylua/Zone.d.lua:439 #1', { kind: 'nil' })
   }
   public SetTonemapExposure(value: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapExposure(value),
-      'Zone:SetTonemapExposure .emmylua/Zone.d.lua:443 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapExposure(value)
+    checkSdkReturn(result, 'Zone:SetTonemapExposure .emmylua/Zone.d.lua:443 #1', { kind: 'nil' })
   }
   public SetTonemapFilmSlope(value: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapFilmSlope(value),
-      'Zone:SetTonemapFilmSlope .emmylua/Zone.d.lua:447 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapFilmSlope(value)
+    checkSdkReturn(result, 'Zone:SetTonemapFilmSlope .emmylua/Zone.d.lua:447 #1', { kind: 'nil' })
   }
   public SetTonemapFilmToe(value: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapFilmToe(value),
-      'Zone:SetTonemapFilmToe .emmylua/Zone.d.lua:451 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapFilmToe(value)
+    checkSdkReturn(result, 'Zone:SetTonemapFilmToe .emmylua/Zone.d.lua:451 #1', { kind: 'nil' })
   }
   public SetTonemapFilmShoulder(value: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapFilmShoulder(value),
-      'Zone:SetTonemapFilmShoulder .emmylua/Zone.d.lua:455 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapFilmShoulder(value)
+    checkSdkReturn(result, 'Zone:SetTonemapFilmShoulder .emmylua/Zone.d.lua:455 #1', {
+      kind: 'nil',
+    })
   }
   public SetTonemapFilmBlackClip(value: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapFilmBlackClip(value),
-      'Zone:SetTonemapFilmBlackClip .emmylua/Zone.d.lua:459 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapFilmBlackClip(value)
+    checkSdkReturn(result, 'Zone:SetTonemapFilmBlackClip .emmylua/Zone.d.lua:459 #1', {
+      kind: 'nil',
+    })
   }
   public SetTonemapFilmWhiteClip(value: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapFilmWhiteClip(value),
-      'Zone:SetTonemapFilmWhiteClip .emmylua/Zone.d.lua:463 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapFilmWhiteClip(value)
+    checkSdkReturn(result, 'Zone:SetTonemapFilmWhiteClip .emmylua/Zone.d.lua:463 #1', {
+      kind: 'nil',
+    })
   }
   public SetTonemapAgXLook(look: number): void {
-    checkSdkReturn(
-      this.native.SetTonemapAgXLook(look),
-      'Zone:SetTonemapAgXLook .emmylua/Zone.d.lua:467 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTonemapAgXLook(look)
+    checkSdkReturn(result, 'Zone:SetTonemapAgXLook .emmylua/Zone.d.lua:467 #1', { kind: 'nil' })
   }
   public SetTemperatureType(typeValue: number): void {
-    checkSdkReturn(
-      this.native.SetTemperatureType(typeValue),
-      'Zone:SetTemperatureType .emmylua/Zone.d.lua:471 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTemperatureType(typeValue)
+    checkSdkReturn(result, 'Zone:SetTemperatureType .emmylua/Zone.d.lua:471 #1', { kind: 'nil' })
   }
   public SetWhiteTemp(value: number): void {
-    checkSdkReturn(
-      this.native.SetWhiteTemp(value),
-      'Zone:SetWhiteTemp .emmylua/Zone.d.lua:475 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWhiteTemp(value)
+    checkSdkReturn(result, 'Zone:SetWhiteTemp .emmylua/Zone.d.lua:475 #1', { kind: 'nil' })
   }
   public SetWhiteTint(value: number): void {
-    checkSdkReturn(
-      this.native.SetWhiteTint(value),
-      'Zone:SetWhiteTint .emmylua/Zone.d.lua:479 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWhiteTint(value)
+    checkSdkReturn(result, 'Zone:SetWhiteTint .emmylua/Zone.d.lua:479 #1', { kind: 'nil' })
   }
   public SetColorSaturation(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorSaturation(value.native),
-      'Zone:SetColorSaturation .emmylua/Zone.d.lua:483 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorSaturation(value.native)
+    checkSdkReturn(result, 'Zone:SetColorSaturation .emmylua/Zone.d.lua:483 #1', { kind: 'nil' })
   }
   public SetColorSaturationShadows(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorSaturationShadows(value.native),
-      'Zone:SetColorSaturationShadows .emmylua/Zone.d.lua:487 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorSaturationShadows(value.native)
+    checkSdkReturn(result, 'Zone:SetColorSaturationShadows .emmylua/Zone.d.lua:487 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorSaturationMidtones(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorSaturationMidtones(value.native),
-      'Zone:SetColorSaturationMidtones .emmylua/Zone.d.lua:491 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorSaturationMidtones(value.native)
+    checkSdkReturn(result, 'Zone:SetColorSaturationMidtones .emmylua/Zone.d.lua:491 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorSaturationHighlights(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorSaturationHighlights(value.native),
-      'Zone:SetColorSaturationHighlights .emmylua/Zone.d.lua:495 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorSaturationHighlights(value.native)
+    checkSdkReturn(result, 'Zone:SetColorSaturationHighlights .emmylua/Zone.d.lua:495 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorContrast(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorContrast(value.native),
-      'Zone:SetColorContrast .emmylua/Zone.d.lua:499 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorContrast(value.native)
+    checkSdkReturn(result, 'Zone:SetColorContrast .emmylua/Zone.d.lua:499 #1', { kind: 'nil' })
   }
   public SetColorContrastShadows(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorContrastShadows(value.native),
-      'Zone:SetColorContrastShadows .emmylua/Zone.d.lua:503 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorContrastShadows(value.native)
+    checkSdkReturn(result, 'Zone:SetColorContrastShadows .emmylua/Zone.d.lua:503 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorContrastMidtones(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorContrastMidtones(value.native),
-      'Zone:SetColorContrastMidtones .emmylua/Zone.d.lua:507 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorContrastMidtones(value.native)
+    checkSdkReturn(result, 'Zone:SetColorContrastMidtones .emmylua/Zone.d.lua:507 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorContrastHighlights(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorContrastHighlights(value.native),
-      'Zone:SetColorContrastHighlights .emmylua/Zone.d.lua:511 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorContrastHighlights(value.native)
+    checkSdkReturn(result, 'Zone:SetColorContrastHighlights .emmylua/Zone.d.lua:511 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorGamma(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGamma(value.native),
-      'Zone:SetColorGamma .emmylua/Zone.d.lua:515 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGamma(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGamma .emmylua/Zone.d.lua:515 #1', { kind: 'nil' })
   }
   public SetColorGammaShadows(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGammaShadows(value.native),
-      'Zone:SetColorGammaShadows .emmylua/Zone.d.lua:519 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGammaShadows(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGammaShadows .emmylua/Zone.d.lua:519 #1', { kind: 'nil' })
   }
   public SetColorGammaMidtones(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGammaMidtones(value.native),
-      'Zone:SetColorGammaMidtones .emmylua/Zone.d.lua:523 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGammaMidtones(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGammaMidtones .emmylua/Zone.d.lua:523 #1', { kind: 'nil' })
   }
   public SetColorGammaHighlights(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGammaHighlights(value.native),
-      'Zone:SetColorGammaHighlights .emmylua/Zone.d.lua:527 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGammaHighlights(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGammaHighlights .emmylua/Zone.d.lua:527 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorGain(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGain(value.native),
-      'Zone:SetColorGain .emmylua/Zone.d.lua:531 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGain(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGain .emmylua/Zone.d.lua:531 #1', { kind: 'nil' })
   }
   public SetColorGainShadows(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGainShadows(value.native),
-      'Zone:SetColorGainShadows .emmylua/Zone.d.lua:535 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGainShadows(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGainShadows .emmylua/Zone.d.lua:535 #1', { kind: 'nil' })
   }
   public SetColorGainMidtones(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGainMidtones(value.native),
-      'Zone:SetColorGainMidtones .emmylua/Zone.d.lua:539 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGainMidtones(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGainMidtones .emmylua/Zone.d.lua:539 #1', { kind: 'nil' })
   }
   public SetColorGainHighlights(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorGainHighlights(value.native),
-      'Zone:SetColorGainHighlights .emmylua/Zone.d.lua:543 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorGainHighlights(value.native)
+    checkSdkReturn(result, 'Zone:SetColorGainHighlights .emmylua/Zone.d.lua:543 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorOffset(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorOffset(value.native),
-      'Zone:SetColorOffset .emmylua/Zone.d.lua:547 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorOffset(value.native)
+    checkSdkReturn(result, 'Zone:SetColorOffset .emmylua/Zone.d.lua:547 #1', { kind: 'nil' })
   }
   public SetColorOffsetShadows(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorOffsetShadows(value.native),
-      'Zone:SetColorOffsetShadows .emmylua/Zone.d.lua:551 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorOffsetShadows(value.native)
+    checkSdkReturn(result, 'Zone:SetColorOffsetShadows .emmylua/Zone.d.lua:551 #1', { kind: 'nil' })
   }
   public SetColorOffsetMidtones(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorOffsetMidtones(value.native),
-      'Zone:SetColorOffsetMidtones .emmylua/Zone.d.lua:555 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorOffsetMidtones(value.native)
+    checkSdkReturn(result, 'Zone:SetColorOffsetMidtones .emmylua/Zone.d.lua:555 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorOffsetHighlights(value: ApiMath.Vector4): void {
-    checkSdkReturn(
-      this.native.SetColorOffsetHighlights(value.native),
-      'Zone:SetColorOffsetHighlights .emmylua/Zone.d.lua:559 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorOffsetHighlights(value.native)
+    checkSdkReturn(result, 'Zone:SetColorOffsetHighlights .emmylua/Zone.d.lua:559 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorCorrectionShadowsMax(value: number): void {
-    checkSdkReturn(
-      this.native.SetColorCorrectionShadowsMax(value),
-      'Zone:SetColorCorrectionShadowsMax .emmylua/Zone.d.lua:563 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorCorrectionShadowsMax(value)
+    checkSdkReturn(result, 'Zone:SetColorCorrectionShadowsMax .emmylua/Zone.d.lua:563 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorCorrectionHighlightsMin(value: number): void {
-    checkSdkReturn(
-      this.native.SetColorCorrectionHighlightsMin(value),
-      'Zone:SetColorCorrectionHighlightsMin .emmylua/Zone.d.lua:567 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorCorrectionHighlightsMin(value)
+    checkSdkReturn(result, 'Zone:SetColorCorrectionHighlightsMin .emmylua/Zone.d.lua:567 #1', {
+      kind: 'nil',
+    })
   }
   public SetColorCorrectionHighlightsMax(value: number): void {
-    checkSdkReturn(
-      this.native.SetColorCorrectionHighlightsMax(value),
-      'Zone:SetColorCorrectionHighlightsMax .emmylua/Zone.d.lua:571 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetColorCorrectionHighlightsMax(value)
+    checkSdkReturn(result, 'Zone:SetColorCorrectionHighlightsMax .emmylua/Zone.d.lua:571 #1', {
+      kind: 'nil',
+    })
   }
   public SetBlueCorrection(value: number): void {
-    checkSdkReturn(
-      this.native.SetBlueCorrection(value),
-      'Zone:SetBlueCorrection .emmylua/Zone.d.lua:575 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBlueCorrection(value)
+    checkSdkReturn(result, 'Zone:SetBlueCorrection .emmylua/Zone.d.lua:575 #1', { kind: 'nil' })
   }
   public SetExpandGamut(value: number): void {
-    checkSdkReturn(
-      this.native.SetExpandGamut(value),
-      'Zone:SetExpandGamut .emmylua/Zone.d.lua:579 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetExpandGamut(value)
+    checkSdkReturn(result, 'Zone:SetExpandGamut .emmylua/Zone.d.lua:579 #1', { kind: 'nil' })
   }
   public SetToneCurveAmount(value: number): void {
-    checkSdkReturn(
-      this.native.SetToneCurveAmount(value),
-      'Zone:SetToneCurveAmount .emmylua/Zone.d.lua:583 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetToneCurveAmount(value)
+    checkSdkReturn(result, 'Zone:SetToneCurveAmount .emmylua/Zone.d.lua:583 #1', { kind: 'nil' })
   }
   public SetToonShadingParams(params: ApiResources.ToonShadingParams): void {
-    checkSdkReturn(
-      this.native.SetToonShadingParams(params.native),
-      'Zone:SetToonShadingParams .emmylua/Zone.d.lua:587 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetToonShadingParams(params.native)
+    checkSdkReturn(result, 'Zone:SetToonShadingParams .emmylua/Zone.d.lua:587 #1', { kind: 'nil' })
   }
   public SetBloomPlusEnabled(value: boolean): void {
-    checkSdkReturn(
-      this.native.SetBloomPlusEnabled(value),
-      'Zone:SetBloomPlusEnabled .emmylua/Zone.d.lua:591 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomPlusEnabled(value)
+    checkSdkReturn(result, 'Zone:SetBloomPlusEnabled .emmylua/Zone.d.lua:591 #1', { kind: 'nil' })
   }
   public SetBloomThreshold(value: number): void {
-    checkSdkReturn(
-      this.native.SetBloomThreshold(value),
-      'Zone:SetBloomThreshold .emmylua/Zone.d.lua:595 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomThreshold(value)
+    checkSdkReturn(result, 'Zone:SetBloomThreshold .emmylua/Zone.d.lua:595 #1', { kind: 'nil' })
   }
   public SetBloomWeight(value: number): void {
-    checkSdkReturn(
-      this.native.SetBloomWeight(value),
-      'Zone:SetBloomWeight .emmylua/Zone.d.lua:599 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomWeight(value)
+    checkSdkReturn(result, 'Zone:SetBloomWeight .emmylua/Zone.d.lua:599 #1', { kind: 'nil' })
   }
   public SetBloomPlusIntensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetBloomPlusIntensity(value),
-      'Zone:SetBloomPlusIntensity .emmylua/Zone.d.lua:603 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomPlusIntensity(value)
+    checkSdkReturn(result, 'Zone:SetBloomPlusIntensity .emmylua/Zone.d.lua:603 #1', { kind: 'nil' })
   }
   public SetBloomMode(mode: number): void {
-    checkSdkReturn(this.native.SetBloomMode(mode), 'Zone:SetBloomMode .emmylua/Zone.d.lua:607 #1', {
+    const [result] = this.native.SetBloomMode(mode)
+    checkSdkReturn(result, 'Zone:SetBloomMode .emmylua/Zone.d.lua:607 #1', {
       kind: 'nil',
     })
   }
   public SetBloomUEIntensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetBloomUEIntensity(value),
-      'Zone:SetBloomUEIntensity .emmylua/Zone.d.lua:611 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomUEIntensity(value)
+    checkSdkReturn(result, 'Zone:SetBloomUEIntensity .emmylua/Zone.d.lua:611 #1', { kind: 'nil' })
   }
   public SetBloomUEThreshold(value: number): void {
-    checkSdkReturn(
-      this.native.SetBloomUEThreshold(value),
-      'Zone:SetBloomUEThreshold .emmylua/Zone.d.lua:615 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomUEThreshold(value)
+    checkSdkReturn(result, 'Zone:SetBloomUEThreshold .emmylua/Zone.d.lua:615 #1', { kind: 'nil' })
   }
   public SetBloomUESizeScale(value: number): void {
-    checkSdkReturn(
-      this.native.SetBloomUESizeScale(value),
-      'Zone:SetBloomUESizeScale .emmylua/Zone.d.lua:619 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomUESizeScale(value)
+    checkSdkReturn(result, 'Zone:SetBloomUESizeScale .emmylua/Zone.d.lua:619 #1', { kind: 'nil' })
   }
   public SetBloomUESize(stage: number, size: number): void {
-    checkSdkReturn(
-      this.native.SetBloomUESize(stage, size),
-      'Zone:SetBloomUESize .emmylua/Zone.d.lua:624 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomUESize(stage, size)
+    checkSdkReturn(result, 'Zone:SetBloomUESize .emmylua/Zone.d.lua:624 #1', { kind: 'nil' })
   }
   public SetBloomUETint(stage: number, tint: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetBloomUETint(stage, tint.native),
-      'Zone:SetBloomUETint .emmylua/Zone.d.lua:629 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBloomUETint(stage, tint.native)
+    checkSdkReturn(result, 'Zone:SetBloomUETint .emmylua/Zone.d.lua:629 #1', { kind: 'nil' })
   }
   public SetVolumetricFogEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogEnabled(enable),
-      'Zone:SetVolumetricFogEnabled .emmylua/Zone.d.lua:633 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogEnabled(enable)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogEnabled .emmylua/Zone.d.lua:633 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogOverrideLightColors(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogOverrideLightColors(enable),
-      'Zone:SetVolumetricFogOverrideLightColors .emmylua/Zone.d.lua:637 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogOverrideLightColors(enable)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogOverrideLightColors .emmylua/Zone.d.lua:637 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogDirectionalInscatteringColor(color: ApiMath.Color): void {
+    const [result] = this.native.SetVolumetricFogDirectionalInscatteringColor(color.native)
     checkSdkReturn(
-      this.native.SetVolumetricFogDirectionalInscatteringColor(color.native),
+      result,
       'Zone:SetVolumetricFogDirectionalInscatteringColor .emmylua/Zone.d.lua:641 #1',
       { kind: 'nil' },
     )
   }
   public SetSkyLightVolumetricScatteringIntensity(intensity: number): void {
+    const [result] = this.native.SetSkyLightVolumetricScatteringIntensity(intensity)
     checkSdkReturn(
-      this.native.SetSkyLightVolumetricScatteringIntensity(intensity),
+      result,
       'Zone:SetSkyLightVolumetricScatteringIntensity .emmylua/Zone.d.lua:645 #1',
       { kind: 'nil' },
     )
   }
   public SetDepthFogDensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetDepthFogDensity(value),
-      'Zone:SetDepthFogDensity .emmylua/Zone.d.lua:650 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDepthFogDensity(value)
+    checkSdkReturn(result, 'Zone:SetDepthFogDensity .emmylua/Zone.d.lua:650 #1', { kind: 'nil' })
   }
   public SetDepthFogStart(value: number): void {
-    checkSdkReturn(
-      this.native.SetDepthFogStart(value),
-      'Zone:SetDepthFogStart .emmylua/Zone.d.lua:655 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDepthFogStart(value)
+    checkSdkReturn(result, 'Zone:SetDepthFogStart .emmylua/Zone.d.lua:655 #1', { kind: 'nil' })
   }
   public SetDepthFogEnd(value: number): void {
-    checkSdkReturn(
-      this.native.SetDepthFogEnd(value),
-      'Zone:SetDepthFogEnd .emmylua/Zone.d.lua:660 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDepthFogEnd(value)
+    checkSdkReturn(result, 'Zone:SetDepthFogEnd .emmylua/Zone.d.lua:660 #1', { kind: 'nil' })
   }
   public SetDepthFogEnable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDepthFogEnable(enable),
-      'Zone:SetDepthFogEnable .emmylua/Zone.d.lua:665 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDepthFogEnable(enable)
+    checkSdkReturn(result, 'Zone:SetDepthFogEnable .emmylua/Zone.d.lua:665 #1', { kind: 'nil' })
   }
   public SetHeightFogDensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetHeightFogDensity(value),
-      'Zone:SetHeightFogDensity .emmylua/Zone.d.lua:670 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeightFogDensity(value)
+    checkSdkReturn(result, 'Zone:SetHeightFogDensity .emmylua/Zone.d.lua:670 #1', { kind: 'nil' })
   }
   public SetHeightFogEnable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetHeightFogEnable(enable),
-      'Zone:SetHeightFogEnable .emmylua/Zone.d.lua:675 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeightFogEnable(enable)
+    checkSdkReturn(result, 'Zone:SetHeightFogEnable .emmylua/Zone.d.lua:675 #1', { kind: 'nil' })
   }
   public SetHeightFogFalloff(value: number): void {
-    checkSdkReturn(
-      this.native.SetHeightFogFalloff(value),
-      'Zone:SetHeightFogFalloff .emmylua/Zone.d.lua:680 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeightFogFalloff(value)
+    checkSdkReturn(result, 'Zone:SetHeightFogFalloff .emmylua/Zone.d.lua:680 #1', { kind: 'nil' })
   }
   public SetHeightFogHeight(value: number): void {
-    checkSdkReturn(
-      this.native.SetHeightFogHeight(value),
-      'Zone:SetHeightFogHeight .emmylua/Zone.d.lua:685 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHeightFogHeight(value)
+    checkSdkReturn(result, 'Zone:SetHeightFogHeight .emmylua/Zone.d.lua:685 #1', { kind: 'nil' })
   }
   public SetVolumetricFogDensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogDensity(value),
-      'Zone:SetVolumetricFogDensity .emmylua/Zone.d.lua:690 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogDensity(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogDensity .emmylua/Zone.d.lua:690 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogHeight(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogHeight(value),
-      'Zone:SetVolumetricFogHeight .emmylua/Zone.d.lua:695 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogHeight(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogHeight .emmylua/Zone.d.lua:695 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogHeightFalloff(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogHeightFalloff(value),
-      'Zone:SetVolumetricFogHeightFalloff .emmylua/Zone.d.lua:700 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogHeightFalloff(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogHeightFalloff .emmylua/Zone.d.lua:700 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogScatteringColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogScatteringColor(color.native),
-      'Zone:SetVolumetricFogScatteringColor .emmylua/Zone.d.lua:705 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogScatteringColor(color.native)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogScatteringColor .emmylua/Zone.d.lua:705 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogAbsorptionColor(color: ApiMath.Color): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogAbsorptionColor(color.native),
-      'Zone:SetVolumetricFogAbsorptionColor .emmylua/Zone.d.lua:710 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogAbsorptionColor(color.native)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogAbsorptionColor .emmylua/Zone.d.lua:710 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogAbsorptionIntensity(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogAbsorptionIntensity(value),
-      'Zone:SetVolumetricFogAbsorptionIntensity .emmylua/Zone.d.lua:715 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogAbsorptionIntensity(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogAbsorptionIntensity .emmylua/Zone.d.lua:715 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogPhaseG(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogPhaseG(value),
-      'Zone:SetVolumetricFogPhaseG .emmylua/Zone.d.lua:720 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogPhaseG(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogPhaseG .emmylua/Zone.d.lua:720 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogViewDistance(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogViewDistance(value),
-      'Zone:SetVolumetricFogViewDistance .emmylua/Zone.d.lua:725 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogViewDistance(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogViewDistance .emmylua/Zone.d.lua:725 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogStartDistance(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogStartDistance(value),
-      'Zone:SetVolumetricFogStartDistance .emmylua/Zone.d.lua:730 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogStartDistance(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogStartDistance .emmylua/Zone.d.lua:730 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogMaxOpacity(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogMaxOpacity(value),
-      'Zone:SetVolumetricFogMaxOpacity .emmylua/Zone.d.lua:735 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogMaxOpacity(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogMaxOpacity .emmylua/Zone.d.lua:735 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogShaftContrast(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogShaftContrast(value),
-      'Zone:SetVolumetricFogShaftContrast .emmylua/Zone.d.lua:740 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogShaftContrast(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogShaftContrast .emmylua/Zone.d.lua:740 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogShaftEdgeThreshold(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogShaftEdgeThreshold(value),
-      'Zone:SetVolumetricFogShaftEdgeThreshold .emmylua/Zone.d.lua:745 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogShaftEdgeThreshold(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogShaftEdgeThreshold .emmylua/Zone.d.lua:745 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogShaftEdgeSoftness(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogShaftEdgeSoftness(value),
-      'Zone:SetVolumetricFogShaftEdgeSoftness .emmylua/Zone.d.lua:750 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogShaftEdgeSoftness(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogShaftEdgeSoftness .emmylua/Zone.d.lua:750 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogShaftOcclusionThreshold(value: number): void {
+    const [result] = this.native.SetVolumetricFogShaftOcclusionThreshold(value)
     checkSdkReturn(
-      this.native.SetVolumetricFogShaftOcclusionThreshold(value),
+      result,
       'Zone:SetVolumetricFogShaftOcclusionThreshold .emmylua/Zone.d.lua:755 #1',
       { kind: 'nil' },
     )
   }
   public SetVolumetricFogShaftGroundFadeHeight(value: number): void {
+    const [result] = this.native.SetVolumetricFogShaftGroundFadeHeight(value)
     checkSdkReturn(
-      this.native.SetVolumetricFogShaftGroundFadeHeight(value),
+      result,
       'Zone:SetVolumetricFogShaftGroundFadeHeight .emmylua/Zone.d.lua:760 #1',
       { kind: 'nil' },
     )
   }
   public SetVolumetricFogShaftGroundFadeRange(value: number): void {
-    checkSdkReturn(
-      this.native.SetVolumetricFogShaftGroundFadeRange(value),
-      'Zone:SetVolumetricFogShaftGroundFadeRange .emmylua/Zone.d.lua:765 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVolumetricFogShaftGroundFadeRange(value)
+    checkSdkReturn(result, 'Zone:SetVolumetricFogShaftGroundFadeRange .emmylua/Zone.d.lua:765 #1', {
+      kind: 'nil',
+    })
   }
   public SetVolumetricFogShaftDistanceFadeLength(value: number): void {
+    const [result] = this.native.SetVolumetricFogShaftDistanceFadeLength(value)
     checkSdkReturn(
-      this.native.SetVolumetricFogShaftDistanceFadeLength(value),
+      result,
       'Zone:SetVolumetricFogShaftDistanceFadeLength .emmylua/Zone.d.lua:770 #1',
       { kind: 'nil' },
     )
   }
   public SetVolumetricFogShaftSurfaceFadeRange(value: number): void {
+    const [result] = this.native.SetVolumetricFogShaftSurfaceFadeRange(value)
     checkSdkReturn(
-      this.native.SetVolumetricFogShaftSurfaceFadeRange(value),
+      result,
       'Zone:SetVolumetricFogShaftSurfaceFadeRange .emmylua/Zone.d.lua:775 #1',
       { kind: 'nil' },
     )
   }
   public SetEnvSpecTexture(texture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetEnvSpecTexture(texture.native),
-      'Zone:SetEnvSpecTexture .emmylua/Zone.d.lua:780 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnvSpecTexture(texture.native)
+    checkSdkReturn(result, 'Zone:SetEnvSpecTexture .emmylua/Zone.d.lua:780 #1', { kind: 'nil' })
   }
   public SetEnvTextureDiffIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetEnvTextureDiffIntensity(intensity),
-      'Zone:SetEnvTextureDiffIntensity .emmylua/Zone.d.lua:785 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnvTextureDiffIntensity(intensity)
+    checkSdkReturn(result, 'Zone:SetEnvTextureDiffIntensity .emmylua/Zone.d.lua:785 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnvTextureSpecIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetEnvTextureSpecIntensity(intensity),
-      'Zone:SetEnvTextureSpecIntensity .emmylua/Zone.d.lua:790 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnvTextureSpecIntensity(intensity)
+    checkSdkReturn(result, 'Zone:SetEnvTextureSpecIntensity .emmylua/Zone.d.lua:790 #1', {
+      kind: 'nil',
+    })
   }
   public SetEnvCubeAngle(value: number): void {
-    checkSdkReturn(
-      this.native.SetEnvCubeAngle(value),
-      'Zone:SetEnvCubeAngle .emmylua/Zone.d.lua:795 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnvCubeAngle(value)
+    checkSdkReturn(result, 'Zone:SetEnvCubeAngle .emmylua/Zone.d.lua:795 #1', { kind: 'nil' })
   }
   public SetEnvCubeFollowAngle(value: number): void {
-    checkSdkReturn(
-      this.native.SetEnvCubeFollowAngle(value),
-      'Zone:SetEnvCubeFollowAngle .emmylua/Zone.d.lua:800 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEnvCubeFollowAngle(value)
+    checkSdkReturn(result, 'Zone:SetEnvCubeFollowAngle .emmylua/Zone.d.lua:800 #1', { kind: 'nil' })
   }
   public SetFXAAEnabled(value: boolean): void {
-    checkSdkReturn(
-      this.native.SetFXAAEnabled(value),
-      'Zone:SetFXAAEnabled .emmylua/Zone.d.lua:804 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFXAAEnabled(value)
+    checkSdkReturn(result, 'Zone:SetFXAAEnabled .emmylua/Zone.d.lua:804 #1', { kind: 'nil' })
   }
   public SetVignetteEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVignetteEnabled(enable),
-      'Zone:SetVignetteEnabled .emmylua/Zone.d.lua:808 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVignetteEnabled(enable)
+    checkSdkReturn(result, 'Zone:SetVignetteEnabled .emmylua/Zone.d.lua:808 #1', { kind: 'nil' })
   }
   public SetVignetteIntensity(intensity: number): void {
-    checkSdkReturn(
-      this.native.SetVignetteIntensity(intensity),
-      'Zone:SetVignetteIntensity .emmylua/Zone.d.lua:812 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVignetteIntensity(intensity)
+    checkSdkReturn(result, 'Zone:SetVignetteIntensity .emmylua/Zone.d.lua:812 #1', { kind: 'nil' })
   }
   public SetVignetteTexture(vignetteTexture: ApiResources.Texture): void {
-    checkSdkReturn(
-      this.native.SetVignetteTexture(vignetteTexture.native),
-      'Zone:SetVignetteTexture .emmylua/Zone.d.lua:816 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVignetteTexture(vignetteTexture.native)
+    checkSdkReturn(result, 'Zone:SetVignetteTexture .emmylua/Zone.d.lua:816 #1', { kind: 'nil' })
   }
   public GetInverseWorldTransform(): ApiMath.Matrix3x4 {
     return ApiMath.Matrix3x4Instance.wrap(
@@ -41305,67 +40166,58 @@ export class AnimationStateInstance {
     this.native.blendMode = value
   }
   public SetStartBone(bone: ApiResources.Bone): void {
-    checkSdkReturn(
-      this.native.SetStartBone(bone.native),
-      'AnimationState:SetStartBone .emmylua/AnimationState.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStartBone(bone.native)
+    checkSdkReturn(result, 'AnimationState:SetStartBone .emmylua/AnimationState.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public SetLooped(looped: boolean): void {
-    checkSdkReturn(
-      this.native.SetLooped(looped),
-      'AnimationState:SetLooped .emmylua/AnimationState.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLooped(looped)
+    checkSdkReturn(result, 'AnimationState:SetLooped .emmylua/AnimationState.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public SetWeight(weight: number): void {
-    checkSdkReturn(
-      this.native.SetWeight(weight),
-      'AnimationState:SetWeight .emmylua/AnimationState.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWeight(weight)
+    checkSdkReturn(result, 'AnimationState:SetWeight .emmylua/AnimationState.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetTime(time: number): void {
-    checkSdkReturn(
-      this.native.SetTime(time),
-      'AnimationState:SetTime .emmylua/AnimationState.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTime(time)
+    checkSdkReturn(result, 'AnimationState:SetTime .emmylua/AnimationState.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public SetBoneWeight(name: string, weight: number, ...options: [recursive?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetBoneWeight(name, weight, ...options),
-      'AnimationState:SetBoneWeight .emmylua/AnimationState.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoneWeight(name, weight, ...options)
+    checkSdkReturn(result, 'AnimationState:SetBoneWeight .emmylua/AnimationState.d.lua:54 #1', {
+      kind: 'nil',
+    })
   }
   public AddWeight(delta: number): void {
-    checkSdkReturn(
-      this.native.AddWeight(delta),
-      'AnimationState:AddWeight .emmylua/AnimationState.d.lua:70 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddWeight(delta)
+    checkSdkReturn(result, 'AnimationState:AddWeight .emmylua/AnimationState.d.lua:70 #1', {
+      kind: 'nil',
+    })
   }
   public AddTime(delta: number): void {
-    checkSdkReturn(
-      this.native.AddTime(delta),
-      'AnimationState:AddTime .emmylua/AnimationState.d.lua:74 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddTime(delta)
+    checkSdkReturn(result, 'AnimationState:AddTime .emmylua/AnimationState.d.lua:74 #1', {
+      kind: 'nil',
+    })
   }
   public SetLayer(layer: number): void {
-    checkSdkReturn(
-      this.native.SetLayer(layer),
-      'AnimationState:SetLayer .emmylua/AnimationState.d.lua:78 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLayer(layer)
+    checkSdkReturn(result, 'AnimationState:SetLayer .emmylua/AnimationState.d.lua:78 #1', {
+      kind: 'nil',
+    })
   }
   public SetBlendMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetBlendMode(mode),
-      'AnimationState:SetBlendMode .emmylua/AnimationState.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBlendMode(mode)
+    checkSdkReturn(result, 'AnimationState:SetBlendMode .emmylua/AnimationState.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public GetAnimation(): ApiResources.Animation {
     return ApiResources.AnimationInstance.wrap(
@@ -41448,9 +40300,11 @@ export class AnimationStateInstance {
       { kind: 'integer' },
     )
   }
-  public static new(model: AnimatedModel, animation: ApiResources.Animation): AnimationState
-  public static new(node: Node, animation: ApiResources.Animation): AnimationState
-  public static new(): AnimationState
+  public static new(
+    ...args: [model: AnimatedModel, animation: ApiResources.Animation]
+  ): AnimationState
+  public static new(...args: [node: Node, animation: ApiResources.Animation]): AnimationState
+  public static new(...args: []): AnimationState
   public static new(
     ...args:
       | [model: AnimatedModel, animation: ApiResources.Animation]
@@ -41492,11 +40346,10 @@ export class AnimationStateInstance {
     weight: number,
     ...options: [recursive?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.SetBoneWeight(nameHash.native, weight, ...options),
-      'AnimationState:SetBoneWeight .emmylua/AnimationState.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoneWeight(nameHash.native, weight, ...options)
+    checkSdkReturn(result, 'AnimationState:SetBoneWeight .emmylua/AnimationState.d.lua:60 #1', {
+      kind: 'nil',
+    })
   }
 
   public SetBoneWeightByIndex(
@@ -41504,11 +40357,10 @@ export class AnimationStateInstance {
     weight: number,
     ...options: [recursive?: boolean]
   ): void {
-    checkSdkReturn(
-      this.native.SetBoneWeight(index, weight, ...options),
-      'AnimationState:SetBoneWeight .emmylua/AnimationState.d.lua:66 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBoneWeight(index, weight, ...options)
+    checkSdkReturn(result, 'AnimationState:SetBoneWeight .emmylua/AnimationState.d.lua:66 #1', {
+      kind: 'nil',
+    })
   }
 
   public GetBoneWeightByHash(nameHash: ApiMath.StringHash): number {
@@ -41538,11 +40390,12 @@ export class AnimationStateInstance {
 export type AnimationState = AnimationStateInstance
 
 export function AnimationState(
-  model: AnimatedModel,
-  animation: ApiResources.Animation,
+  ...args: [model: AnimatedModel, animation: ApiResources.Animation]
 ): AnimationState
-export function AnimationState(node: Node, animation: ApiResources.Animation): AnimationState
-export function AnimationState(): AnimationState
+export function AnimationState(
+  ...args: [node: Node, animation: ApiResources.Animation]
+): AnimationState
+export function AnimationState(...args: []): AnimationState
 export function AnimationState(
   ...values:
     | [model: AnimatedModel, animation: ApiResources.Animation]
@@ -42124,24 +40977,19 @@ export class InstanceShaderValue {
 }
 
 function nodeSetPosition(native: Pick<Raw.Node, 'SetPosition'>, position: ApiMath.Vector3): void {
-  checkSdkReturn(
-    native.SetPosition(position.native),
-    'Node:SetPosition .emmylua/Node.d.lua:100 #1',
-    { kind: 'nil' },
-  )
+  const [result] = native.SetPosition(position.native)
+  checkSdkReturn(result, 'Node:SetPosition .emmylua/Node.d.lua:100 #1', { kind: 'nil' })
 }
 function nodeSetRotation(
   native: Pick<Raw.Node, 'SetRotation'>,
   rotation: ApiMath.Quaternion,
 ): void {
-  checkSdkReturn(
-    native.SetRotation(rotation.native),
-    'Node:SetRotation .emmylua/Node.d.lua:113 #1',
-    { kind: 'nil' },
-  )
+  const [result] = native.SetRotation(rotation.native)
+  checkSdkReturn(result, 'Node:SetRotation .emmylua/Node.d.lua:113 #1', { kind: 'nil' })
 }
 function nodeSetScale(native: Pick<Raw.Node, 'SetScale'>, scale: ApiMath.Vector3): void {
-  checkSdkReturn(native.SetScale(scale.native), 'Node:SetScale .emmylua/Node.d.lua:129 #1', {
+  const [result] = native.SetScale(scale.native)
+  checkSdkReturn(result, 'Node:SetScale .emmylua/Node.d.lua:129 #1', {
     kind: 'nil',
   })
 }

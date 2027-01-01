@@ -43,26 +43,26 @@ declare module 'maker/internal' {
     nearBlurScale: number
     farBlurScale: number
     bokehBrightness: number
-    SetEnabled(enabled: boolean): undefined
+    SetEnabled(enabled: boolean): LuaMultiReturn<[undefined]>
     IsEnabled(): boolean
-    SetFocalDistance(distance: number): undefined
+    SetFocalDistance(distance: number): LuaMultiReturn<[undefined]>
     GetFocalDistance(): number
-    SetFocalRange(range: number): undefined
+    SetFocalRange(range: number): LuaMultiReturn<[undefined]>
     GetFocalRange(): number
-    FocusOnPosition(worldPos: Vector3): undefined
-    FocusOnNode(node: Node): undefined
-    SetMaxBlur(blur: number): undefined
+    FocusOnPosition(worldPos: Vector3): LuaMultiReturn<[undefined]>
+    FocusOnNode(node: Node): LuaMultiReturn<[undefined]>
+    SetMaxBlur(blur: number): LuaMultiReturn<[undefined]>
     GetMaxBlur(): number
-    SetQuality(quality: number): undefined
+    SetQuality(quality: number): LuaMultiReturn<[undefined]>
     GetQuality(): number
-    SetNearBlurScale(scale: number): undefined
+    SetNearBlurScale(scale: number): LuaMultiReturn<[undefined]>
     GetNearBlurScale(): number
-    SetFarBlurScale(scale: number): undefined
+    SetFarBlurScale(scale: number): LuaMultiReturn<[undefined]>
     GetFarBlurScale(): number
-    SetBokehBrightness(brightness: number): undefined
+    SetBokehBrightness(brightness: number): LuaMultiReturn<[undefined]>
     GetBokehBrightness(): number
-    TransitionFocalDistance(targetDistance: number, duration: number): undefined
-    ResetToDefaults(): undefined
+    TransitionFocalDistance(targetDistance: number, duration: number): LuaMultiReturn<[undefined]>
+    ResetToDefaults(): LuaMultiReturn<[undefined]>
   }
   const DepthOfField: {}
 }

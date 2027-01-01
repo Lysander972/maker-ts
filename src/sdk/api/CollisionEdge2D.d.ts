@@ -12,9 +12,9 @@ declare module 'maker/internal' {
   > {
     vertex1: Vector2
     vertex2: Vector2
-    SetVertex1(vertex: Vector2): undefined
-    SetVertex2(vertex: Vector2): undefined
-    SetVertices(vertex1: Vector2, vertex2: Vector2): undefined
+    SetVertex1(vertex: Vector2): LuaMultiReturn<[undefined]>
+    SetVertex2(vertex: Vector2): LuaMultiReturn<[undefined]>
+    SetVertices(vertex1: Vector2, vertex2: Vector2): LuaMultiReturn<[undefined]>
     GetVertex1(): Vector2
     GetVertex2(): Vector2
   }

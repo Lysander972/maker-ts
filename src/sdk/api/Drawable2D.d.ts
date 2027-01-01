@@ -6,8 +6,8 @@ declare module 'maker/internal' {
   > {
     layer: number
     orderInLayer: number
-    SetLayer(layer: number): undefined
-    SetOrderInLayer(orderInLayer: number): undefined
+    SetLayer(layer: number): LuaMultiReturn<[undefined]>
+    SetOrderInLayer(orderInLayer: number): LuaMultiReturn<[undefined]>
     GetLayer(): number
     GetOrderInLayer(): number
   }

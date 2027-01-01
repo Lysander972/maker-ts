@@ -58,8 +58,8 @@ declare module 'maker/internal' {
     Play(name: string, layer: number, looped: boolean, fadeInTime?: number): boolean
     PlayExclusive(name: string, layer: number, looped: boolean, fadeTime?: number): boolean
     Stop(name: string, fadeOutTime?: number): boolean
-    StopLayer(layer: number, fadeOutTime?: number): undefined
-    StopAll(fadeTime?: number): undefined
+    StopLayer(layer: number, fadeOutTime?: number): LuaMultiReturn<[undefined]>
+    StopAll(fadeTime?: number): LuaMultiReturn<[undefined]>
     Fade(name: string, targetWeight: number, fadeTime: number): boolean
     FadeOthers(name: string, targetWeight: number, fadeTime: number): boolean
     SetLayer(name: string, layer: number): boolean

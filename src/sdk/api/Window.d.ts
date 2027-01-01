@@ -54,16 +54,16 @@ declare module 'maker/internal' {
     modalFrameColor: Color
     modalFrameSize: IntVector2
     modalAutoDismiss: boolean
-    SetMovable(enable: boolean): undefined
-    SetResizable(enable: boolean): undefined
-    SetFixedWidthResizing(enable: boolean): undefined
-    SetFixedHeightResizing(enable: boolean): undefined
-    SetResizeBorder(rect: IntRect): undefined
-    SetModal(modal: boolean): undefined
-    SetModalShadeColor(color: Color): undefined
-    SetModalFrameColor(color: Color): undefined
-    SetModalFrameSize(size: IntVector2): undefined
-    SetModalAutoDismiss(enable: boolean): undefined
+    SetMovable(enable: boolean): LuaMultiReturn<[undefined]>
+    SetResizable(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFixedWidthResizing(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFixedHeightResizing(enable: boolean): LuaMultiReturn<[undefined]>
+    SetResizeBorder(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetModal(modal: boolean): LuaMultiReturn<[undefined]>
+    SetModalShadeColor(color: Color): LuaMultiReturn<[undefined]>
+    SetModalFrameColor(color: Color): LuaMultiReturn<[undefined]>
+    SetModalFrameSize(size: IntVector2): LuaMultiReturn<[undefined]>
+    SetModalAutoDismiss(enable: boolean): LuaMultiReturn<[undefined]>
     IsMovable(): boolean
     IsResizable(): boolean
     GetFixedWidthResizing(): boolean

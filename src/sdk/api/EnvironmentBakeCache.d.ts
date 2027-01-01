@@ -2,10 +2,10 @@
 declare module 'maker/internal' {
   interface EnvironmentBakeCache {
     gpuBakeEnabled: boolean
-    SetGPUBakeEnabled(enabled: boolean): undefined
+    SetGPUBakeEnabled(enabled: boolean): LuaMultiReturn<[undefined]>
     GetGPUBakeEnabled(): boolean
-    ClearCache(): undefined
-    InvalidateSource(sourceTexture: Texture): undefined
+    ClearCache(): LuaMultiReturn<[undefined]>
+    InvalidateSource(sourceTexture: Texture): LuaMultiReturn<[undefined]>
     RequestBake(sourceTexture: Texture): boolean
   }
   const EnvironmentBakeCache: {}

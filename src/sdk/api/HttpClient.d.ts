@@ -38,8 +38,8 @@ declare module 'maker/internal' {
     OnProgress(
       callback: (this: void, client: HttpClient, downloaded: number, total: number) => void,
     ): HttpClient
-    Send(): undefined
-    Cancel(): undefined
+    Send(): LuaMultiReturn<[undefined]>
+    Cancel(): LuaMultiReturn<[undefined]>
     GetContext(): Context
   }
   const HttpClient: {}

@@ -32,8 +32,9 @@ export class JsonCodec {
     )
   }
   public static nullValue(): ApiServices.CloudValue {
+    const [result] = Raw.cjson.null()
     return ApiServices.CloudValue.wrap(
-      checkSdkReturn(Raw.cjson.null(), 'cjson.null .emmylua/__manual_types.d.lua:290 #1', {
+      checkSdkReturn<unknown>(result, 'cjson.null .emmylua/__manual_types.d.lua:290 #1', {
         kind: 'nil',
       }),
     )
@@ -67,7 +68,9 @@ export class NativeType {
 export class Coroutine {
   private constructor() {}
   public static start(callback: (this: void) => void): [boolean, ApiServices.CloudValue] {
-    const [ok, result] = Raw.coroutine.start(() => callback())
+    const [ok, result] = Raw.coroutine.start(() => {
+      callback()
+    })
     return [
       checkSdkReturn(ok, 'coroutine.start .emmylua/__manual_types.d.lua:93 #1', {
         kind: 'boolean',
@@ -141,11 +144,8 @@ export function AudioSetListener(
   receiver: ApiResources.AudioInstance,
   listener: ApiScene.SoundListenerInstance,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetListener(listener.native),
-    'Audio:SetListener .emmylua/Audio.d.lua:55 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetListener(listener.native)
+  checkSdkReturn(result, 'Audio:SetListener .emmylua/Audio.d.lua:55 #1', { kind: 'nil' })
 }
 
 export function AudioGetListener(
@@ -177,11 +177,8 @@ export function MaterialSetScene(
   receiver: ApiResources.MaterialInstance,
   scene: ApiScene.SceneInstance,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetScene(scene.native),
-    'Material:SetScene .emmylua/Material.d.lua:166 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetScene(scene.native)
+  checkSdkReturn(result, 'Material:SetScene .emmylua/Material.d.lua:166 #1', { kind: 'nil' })
 }
 
 export function MaterialGetScene(receiver: ApiResources.MaterialInstance): ApiScene.SceneInstance {
@@ -283,22 +280,16 @@ export function JSONValueSetArray(
   receiver: ApiResources.JSONValueInstance,
   value: ApiValues.JSONArrayValue,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetArray(value.native),
-    'JSONValue:SetArray .emmylua/JSONValue.d.lua:99 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetArray(value.native)
+  checkSdkReturn(result, 'JSONValue:SetArray .emmylua/JSONValue.d.lua:99 #1', { kind: 'nil' })
 }
 
 export function JSONValueSetObject(
   receiver: ApiResources.JSONValueInstance,
   value: ApiValues.JSONObjectValue,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetObject(value.native),
-    'JSONValue:SetObject .emmylua/JSONValue.d.lua:103 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetObject(value.native)
+  checkSdkReturn(result, 'JSONValue:SetObject .emmylua/JSONValue.d.lua:103 #1', { kind: 'nil' })
 }
 
 export function JSONValueGetArray(
@@ -379,22 +370,20 @@ export function AnimationTrackSetKeyFrame(
   index: number,
   keyFrame: ApiValues.AnimationKeyFrameValue,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetKeyFrame(index, keyFrame.native),
-    'AnimationTrack:SetKeyFrame .emmylua/Animation.d.lua:23 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetKeyFrame(index, keyFrame.native)
+  checkSdkReturn(result, 'AnimationTrack:SetKeyFrame .emmylua/Animation.d.lua:23 #1', {
+    kind: 'nil',
+  })
 }
 
 export function AnimationTrackAddKeyFrame(
   receiver: ApiResources.AnimationTrackInstance,
   keyFrame: ApiValues.AnimationKeyFrameValue,
 ): void {
-  checkSdkReturn(
-    receiver.native.AddKeyFrame(keyFrame.native),
-    'AnimationTrack:AddKeyFrame .emmylua/Animation.d.lua:27 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.AddKeyFrame(keyFrame.native)
+  checkSdkReturn(result, 'AnimationTrack:AddKeyFrame .emmylua/Animation.d.lua:27 #1', {
+    kind: 'nil',
+  })
 }
 
 export function AnimationTrackInsertKeyFrame(
@@ -402,11 +391,10 @@ export function AnimationTrackInsertKeyFrame(
   index: number,
   keyFrame: ApiValues.AnimationKeyFrameValue,
 ): void {
-  checkSdkReturn(
-    receiver.native.InsertKeyFrame(index, keyFrame.native),
-    'AnimationTrack:InsertKeyFrame .emmylua/Animation.d.lua:32 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.InsertKeyFrame(index, keyFrame.native)
+  checkSdkReturn(result, 'AnimationTrack:InsertKeyFrame .emmylua/Animation.d.lua:32 #1', {
+    kind: 'nil',
+  })
 }
 
 export function AnimationTrackGetKeyFrame(
@@ -730,11 +718,8 @@ export function NodeSetOwner(
   receiver: ApiScene.NodeInstance,
   owner: ApiServices.ConnectionInstance,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetOwner(owner.native),
-    'Node:SetOwner .emmylua/Node.d.lua:336 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetOwner(owner.native)
+  checkSdkReturn(result, 'Node:SetOwner .emmylua/Node.d.lua:336 #1', { kind: 'nil' })
 }
 
 export function NodeGetOwner(receiver: ApiScene.NodeInstance): ApiServices.ConnectionInstance {
@@ -789,11 +774,8 @@ export function SceneCleanupConnection(
   receiver: ApiScene.SceneInstance,
   connection: ApiServices.ConnectionInstance,
 ): void {
-  checkSdkReturn(
-    receiver.native.CleanupConnection(connection.native),
-    'Scene:CleanupConnection .emmylua/Scene.d.lua:294 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.CleanupConnection(connection.native)
+  checkSdkReturn(result, 'Scene:CleanupConnection .emmylua/Scene.d.lua:294 #1', { kind: 'nil' })
 }
 
 export function readAnimationStateMachineParameterContext(
@@ -818,8 +800,9 @@ export function AnimationStateMachineSetParameterContext(
   receiver: ApiScene.AnimationStateMachineInstance,
   context: ApiPointers.ParameterContextInstance,
 ): void {
+  const [result] = receiver.native.SetParameterContext(context.native)
   checkSdkReturn(
-    receiver.native.SetParameterContext(context.native),
+    result,
     'AnimationStateMachine:SetParameterContext .emmylua/AnimationStateMachine.d.lua:128 #1',
     { kind: 'nil' },
   )
@@ -861,8 +844,9 @@ export function CrowdManagerSetObstacleAvoidanceParams(
   obstacleAvoidanceType: number,
   params: ApiValues.CrowdObstacleAvoidanceParamsValue,
 ): void {
+  const [result] = receiver.native.SetObstacleAvoidanceParams(obstacleAvoidanceType, params.native)
   checkSdkReturn(
-    receiver.native.SetObstacleAvoidanceParams(obstacleAvoidanceType, params.native),
+    result,
     'CrowdManager:SetObstacleAvoidanceParams .emmylua/CrowdManager.d.lua:59 #1',
     { kind: 'nil' },
   )
@@ -930,11 +914,10 @@ export function LuaScriptInstanceSetScriptFile(
   receiver: ApiScene.LuaScriptInstanceInstance,
   scriptFile: ApiValues.LuaFileValue,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetScriptFile(scriptFile.native),
-    'LuaScriptInstance:SetScriptFile .emmylua/LuaScriptInstance.d.lua:20 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetScriptFile(scriptFile.native)
+  checkSdkReturn(result, 'LuaScriptInstance:SetScriptFile .emmylua/LuaScriptInstance.d.lua:20 #1', {
+    kind: 'nil',
+  })
 }
 
 export function LuaScriptInstanceUnsubscribeFromEventFrom(
@@ -942,8 +925,9 @@ export function LuaScriptInstanceUnsubscribeFromEventFrom(
   sender: ApiPointers.EngineObjectInstance,
   eventName: string,
 ): void {
+  const [result] = receiver.native.UnsubscribeFromEvent(sender.native, eventName)
   checkSdkReturn(
-    receiver.native.UnsubscribeFromEvent(sender.native, eventName),
+    result,
     'LuaScriptInstance:UnsubscribeFromEvent .emmylua/LuaScriptInstance.d.lua:37 #1',
     { kind: 'nil' },
   )
@@ -953,8 +937,9 @@ export function LuaScriptInstanceUnsubscribeFromEvents(
   receiver: ApiScene.LuaScriptInstanceInstance,
   sender: ApiPointers.EngineObjectInstance,
 ): void {
+  const [result] = receiver.native.UnsubscribeFromEvents(sender.native)
   checkSdkReturn(
-    receiver.native.UnsubscribeFromEvents(sender.native),
+    result,
     'LuaScriptInstance:UnsubscribeFromEvents .emmylua/LuaScriptInstance.d.lua:41 #1',
     { kind: 'nil' },
   )
@@ -1000,11 +985,10 @@ export function RaycastVehicleRegisterObject(
   receiver: ApiScene.RaycastVehicleInstance,
   context: ApiScripts.Context,
 ): void {
-  checkSdkReturn(
-    receiver.native.RegisterObject(context.native),
-    'RaycastVehicle:RegisterObject .emmylua/RaycastVehicle.d.lua:19 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.RegisterObject(context.native)
+  checkSdkReturn(result, 'RaycastVehicle:RegisterObject .emmylua/RaycastVehicle.d.lua:19 #1', {
+    kind: 'nil',
+  })
 }
 
 export function HttpClientGetContext(receiver: ApiServices.HttpClientInstance): ApiScripts.Context {
@@ -1038,65 +1022,60 @@ export function SpineInstanceSetCompleteListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetCompleteListener((...args) =>
-      callback(...args.map((value) => ApiServices.CloudValue.wrap(value))),
-    ),
-    'SpineInstance:SetCompleteListener .emmylua/Spine.d.lua:314 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetCompleteListener((...args) => {
+    callback(...args.map((value) => ApiServices.CloudValue.wrap(value)))
+  })
+  checkSdkReturn(result, 'SpineInstance:SetCompleteListener .emmylua/Spine.d.lua:314 #1', {
+    kind: 'nil',
+  })
 }
 
 export function SpineInstanceSetStartListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetStartListener((...args) =>
-      callback(...args.map((value) => ApiServices.CloudValue.wrap(value))),
-    ),
-    'SpineInstance:SetStartListener .emmylua/Spine.d.lua:319 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetStartListener((...args) => {
+    callback(...args.map((value) => ApiServices.CloudValue.wrap(value)))
+  })
+  checkSdkReturn(result, 'SpineInstance:SetStartListener .emmylua/Spine.d.lua:319 #1', {
+    kind: 'nil',
+  })
 }
 
 export function SpineInstanceSetEndListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetEndListener((...args) =>
-      callback(...args.map((value) => ApiServices.CloudValue.wrap(value))),
-    ),
-    'SpineInstance:SetEndListener .emmylua/Spine.d.lua:324 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetEndListener((...args) => {
+    callback(...args.map((value) => ApiServices.CloudValue.wrap(value)))
+  })
+  checkSdkReturn(result, 'SpineInstance:SetEndListener .emmylua/Spine.d.lua:324 #1', {
+    kind: 'nil',
+  })
 }
 
 export function SpineInstanceSetDisposeListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetDisposeListener((...args) =>
-      callback(...args.map((value) => ApiServices.CloudValue.wrap(value))),
-    ),
-    'SpineInstance:SetDisposeListener .emmylua/Spine.d.lua:329 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetDisposeListener((...args) => {
+    callback(...args.map((value) => ApiServices.CloudValue.wrap(value)))
+  })
+  checkSdkReturn(result, 'SpineInstance:SetDisposeListener .emmylua/Spine.d.lua:329 #1', {
+    kind: 'nil',
+  })
 }
 
 export function SpineInstanceSetEventListener(
   receiver: ApiRendering.SpineInstanceInstance,
   callback: (this: void, ...args: ApiServices.CloudValue[]) => void,
 ): void {
-  checkSdkReturn(
-    receiver.native.SetEventListener((...args) =>
-      callback(...args.map((value) => ApiServices.CloudValue.wrap(value))),
-    ),
-    'SpineInstance:SetEventListener .emmylua/Spine.d.lua:334 #1',
-    { kind: 'nil' },
-  )
+  const [result] = receiver.native.SetEventListener((...args) => {
+    callback(...args.map((value) => ApiServices.CloudValue.wrap(value)))
+  })
+  checkSdkReturn(result, 'SpineInstance:SetEventListener .emmylua/Spine.d.lua:334 #1', {
+    kind: 'nil',
+  })
 }
 
 export function NewKawaiiPhysics(context: ApiScripts.Context): ApiScene.KawaiiPhysicsInstance {

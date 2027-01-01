@@ -15,7 +15,9 @@ declare module 'maker/internal' {
     ): boolean
     SetData(image: Image, useAlpha?: boolean): boolean
     GetImage(): Image | undefined
-    GetImageAsync(callback: (this: void, image: Image | undefined) => undefined): undefined
+    GetImageAsync(
+      callback: (this: void, image: Image | undefined) => undefined,
+    ): LuaMultiReturn<[undefined]>
     GetRenderSurface(): RenderSurface
   }
   const Texture2D: {

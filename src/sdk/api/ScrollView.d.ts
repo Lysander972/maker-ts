@@ -50,17 +50,17 @@ declare module 'maker/internal' {
     pageStep: number
     scrollDeceleration: number
     scrollSnapEpsilon: number
-    SetContentElement(element: UIElement): undefined
-    SetViewPosition(position: IntVector2): undefined
-    SetViewPosition(x: number, y: number): undefined
-    SetScrollBarsVisible(horizontal: boolean, vertical: boolean): undefined
-    SetScrollBarsAutoVisible(enable: boolean): undefined
-    SetScrollStep(step: number): undefined
-    SetPageStep(step: number): undefined
-    SetScrollDeceleration(deceleration: number): undefined
-    SetScrollSnapEpsilon(snap: number): undefined
-    SetAutoDisableChildren(disable: boolean): undefined
-    SetAutoDisableThreshold(amount: number): undefined
+    SetContentElement(element: UIElement): LuaMultiReturn<[undefined]>
+    SetViewPosition(position: IntVector2): LuaMultiReturn<[undefined]>
+    SetViewPosition(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetScrollBarsVisible(horizontal: boolean, vertical: boolean): LuaMultiReturn<[undefined]>
+    SetScrollBarsAutoVisible(enable: boolean): LuaMultiReturn<[undefined]>
+    SetScrollStep(step: number): LuaMultiReturn<[undefined]>
+    SetPageStep(step: number): LuaMultiReturn<[undefined]>
+    SetScrollDeceleration(deceleration: number): LuaMultiReturn<[undefined]>
+    SetScrollSnapEpsilon(snap: number): LuaMultiReturn<[undefined]>
+    SetAutoDisableChildren(disable: boolean): LuaMultiReturn<[undefined]>
+    SetAutoDisableThreshold(amount: number): LuaMultiReturn<[undefined]>
     GetViewPosition(): IntVector2
     GetContentElement(): UIElement
     GetHorizontalScrollBar(): ScrollBar

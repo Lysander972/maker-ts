@@ -195,6 +195,7 @@ export declare class SceneResolverValue {
  * @need implementation: impl-sdk-return-contract
  */
 export declare class EngineBindings {
+    private static isBound;
     private constructor();
     static get AimOffset(): boolean;
     static get Animatable(): boolean;

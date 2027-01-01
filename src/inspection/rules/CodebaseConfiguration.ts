@@ -145,6 +145,13 @@ export class CodebaseConfiguration {
         files: [...implementation],
         ignores: generatedSdk,
       })),
+      {
+        files: ['src/sdk/facade/**/*.ts'],
+        // TSTL 依据 this: void 保留 Lua 回调的无接收者调用约定。
+        rules: {
+          '@typescript-eslint/no-invalid-void-type': ['error', { allowAsThisParameter: true }],
+        },
+      },
       ...preset.map((entry: Linter.Config): Linter.Config =>
         Option.fromUndefined(entry.name).getOr('') === 'static-oop/typescript'
           ? {

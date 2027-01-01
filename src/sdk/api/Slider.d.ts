@@ -23,11 +23,11 @@ declare module 'maker/internal' {
     value: number
     knob: BorderImage
     repeatRate: number
-    SetOrientation(orientation: Orientation): undefined
-    SetRange(range: number): undefined
-    SetValue(value: number): undefined
-    ChangeValue(delta: number): undefined
-    SetRepeatRate(rate: number): undefined
+    SetOrientation(orientation: Orientation): LuaMultiReturn<[undefined]>
+    SetRange(range: number): LuaMultiReturn<[undefined]>
+    SetValue(value: number): LuaMultiReturn<[undefined]>
+    ChangeValue(delta: number): LuaMultiReturn<[undefined]>
+    SetRepeatRate(rate: number): LuaMultiReturn<[undefined]>
     GetOrientation(): Orientation
     GetRange(): number
     GetValue(): number

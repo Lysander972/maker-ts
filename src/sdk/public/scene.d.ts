@@ -8,8 +8,8 @@ import { Option } from 'static-oop-for-aot';
 export declare class NodeInstance {
     SetVar(key: string, value: ApiResources.Variant): void;
     GetVar(key: string): ApiResources.Variant;
-    LookAt(target: ApiMath.Vector3): boolean;
-    LookAt(target: ApiMath.Vector3, upAxis: ApiMath.Vector3, space?: number): boolean;
+    LookAt(...args: [target: ApiMath.Vector3]): boolean;
+    LookAt(...args: [target: ApiMath.Vector3, upAxis: ApiMath.Vector3, space?: number]): boolean;
     RemoveComponentByName(name: string): void;
     SetScaledTransform2D(position: ApiMath.Vector2, rotation: number, scale: ApiMath.Vector2): void;
     SetUniformTransform2D(position: ApiMath.Vector2, rotation: number, scale: number): void;
@@ -918,42 +918,89 @@ export declare class CollisionShapeInstance {
     GetWorldBoundingBox(): ApiMath.BoundingBox;
     get modelAttr(): ApiResources.ResourceRef;
     static new(): CollisionShape;
-    SetBox(size: ApiMath.Vector3): void;
-    SetBox(size: ApiMath.Vector3, position: ApiMath.Vector3): void;
-    SetBox(size: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetSphere(diameter: number): void;
-    SetSphere(diameter: number, position: ApiMath.Vector3): void;
-    SetSphere(diameter: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetStaticPlane(): void;
-    SetStaticPlane(position: ApiMath.Vector3): void;
-    SetStaticPlane(position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetCylinder(diameter: number, height: number): void;
-    SetCylinder(diameter: number, height: number, position: ApiMath.Vector3): void;
-    SetCylinder(diameter: number, height: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetCapsule(diameter: number, height: number): void;
-    SetCapsule(diameter: number, height: number, position: ApiMath.Vector3): void;
-    SetCapsule(diameter: number, height: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetCone(diameter: number, height: number): void;
-    SetCone(diameter: number, height: number, position: ApiMath.Vector3): void;
-    SetCone(diameter: number, height: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetTriangleMesh(model: ApiResources.Model): void;
-    SetTriangleMesh(model: ApiResources.Model, lodLevel: number): void;
-    SetTriangleMesh(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3): void;
-    SetTriangleMesh(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3, position: ApiMath.Vector3): void;
-    SetTriangleMesh(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetCustomTriangleMesh(custom: CustomGeometry): void;
-    SetCustomTriangleMesh(custom: CustomGeometry, scale: ApiMath.Vector3): void;
-    SetCustomTriangleMesh(custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3): void;
-    SetCustomTriangleMesh(custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetConvexHull(model: ApiResources.Model): void;
-    SetConvexHull(model: ApiResources.Model, lodLevel: number): void;
-    SetConvexHull(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3): void;
-    SetConvexHull(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3, position: ApiMath.Vector3): void;
-    SetConvexHull(model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
-    SetCustomConvexHull(custom: CustomGeometry): void;
-    SetCustomConvexHull(custom: CustomGeometry, scale: ApiMath.Vector3): void;
-    SetCustomConvexHull(custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3): void;
-    SetCustomConvexHull(custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): void;
+    SetBox(...args: [size: ApiMath.Vector3]): void;
+    SetBox(...args: [size: ApiMath.Vector3, position: ApiMath.Vector3]): void;
+    SetBox(...args: [size: ApiMath.Vector3, position: ApiMath.Vector3, rotation: ApiMath.Quaternion]): void;
+    SetSphere(...args: [diameter: number]): void;
+    SetSphere(...args: [diameter: number, position: ApiMath.Vector3]): void;
+    SetSphere(...args: [diameter: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion]): void;
+    SetStaticPlane(...args: []): void;
+    SetStaticPlane(...args: [position: ApiMath.Vector3]): void;
+    SetStaticPlane(...args: [position: ApiMath.Vector3, rotation: ApiMath.Quaternion]): void;
+    SetCylinder(...args: [diameter: number, height: number]): void;
+    SetCylinder(...args: [diameter: number, height: number, position: ApiMath.Vector3]): void;
+    SetCylinder(...args: [
+        diameter: number,
+        height: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
+    SetCapsule(...args: [diameter: number, height: number]): void;
+    SetCapsule(...args: [diameter: number, height: number, position: ApiMath.Vector3]): void;
+    SetCapsule(...args: [
+        diameter: number,
+        height: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
+    SetCone(...args: [diameter: number, height: number]): void;
+    SetCone(...args: [diameter: number, height: number, position: ApiMath.Vector3]): void;
+    SetCone(...args: [
+        diameter: number,
+        height: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
+    SetTriangleMesh(...args: [model: ApiResources.Model]): void;
+    SetTriangleMesh(...args: [model: ApiResources.Model, lodLevel: number]): void;
+    SetTriangleMesh(...args: [model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3]): void;
+    SetTriangleMesh(...args: [
+        model: ApiResources.Model,
+        lodLevel: number,
+        scale: ApiMath.Vector3,
+        position: ApiMath.Vector3
+    ]): void;
+    SetTriangleMesh(...args: [
+        model: ApiResources.Model,
+        lodLevel: number,
+        scale: ApiMath.Vector3,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
+    SetCustomTriangleMesh(...args: [custom: CustomGeometry]): void;
+    SetCustomTriangleMesh(...args: [custom: CustomGeometry, scale: ApiMath.Vector3]): void;
+    SetCustomTriangleMesh(...args: [custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3]): void;
+    SetCustomTriangleMesh(...args: [
+        custom: CustomGeometry,
+        scale: ApiMath.Vector3,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
+    SetConvexHull(...args: [model: ApiResources.Model]): void;
+    SetConvexHull(...args: [model: ApiResources.Model, lodLevel: number]): void;
+    SetConvexHull(...args: [model: ApiResources.Model, lodLevel: number, scale: ApiMath.Vector3]): void;
+    SetConvexHull(...args: [
+        model: ApiResources.Model,
+        lodLevel: number,
+        scale: ApiMath.Vector3,
+        position: ApiMath.Vector3
+    ]): void;
+    SetConvexHull(...args: [
+        model: ApiResources.Model,
+        lodLevel: number,
+        scale: ApiMath.Vector3,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
+    SetCustomConvexHull(...args: [custom: CustomGeometry]): void;
+    SetCustomConvexHull(...args: [custom: CustomGeometry, scale: ApiMath.Vector3]): void;
+    SetCustomConvexHull(...args: [custom: CustomGeometry, scale: ApiMath.Vector3, position: ApiMath.Vector3]): void;
+    SetCustomConvexHull(...args: [
+        custom: CustomGeometry,
+        scale: ApiMath.Vector3,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): void;
 }
 export type CollisionShape = CollisionShapeInstance;
 export declare function CollisionShape(): CollisionShape;
@@ -1522,13 +1569,13 @@ export declare class UIElementInstance {
     SetMinSizeByWidth(width: number, height: number): void;
     SetMaxSizeByWidth(width: number, height: number): void;
     SetFixedSizeByWidth(width: number, height: number): void;
-    SetStyleByStyleName(styleName: string): boolean;
-    SetStyleByStyleName(styleName: string, file: ApiResources.XMLFile): boolean;
-    SetStyleAuto(): boolean;
-    SetStyleAuto(file: ApiResources.XMLFile): boolean;
-    SetLayout(mode: number): void;
-    SetLayout(mode: number, spacing: number): void;
-    SetLayout(mode: number, spacing: number, border: ApiMath.IntRect): void;
+    SetStyleByStyleName(...args: [styleName: string]): boolean;
+    SetStyleByStyleName(...args: [styleName: string, file: ApiResources.XMLFile]): boolean;
+    SetStyleAuto(...args: []): boolean;
+    SetStyleAuto(...args: [file: ApiResources.XMLFile]): boolean;
+    SetLayout(...args: [mode: number]): void;
+    SetLayout(...args: [mode: number, spacing: number]): void;
+    SetLayout(...args: [mode: number, spacing: number, border: ApiMath.IntRect]): void;
     SetMinAnchorXY(x: number, y: number): void;
     SetMaxAnchorXY(x: number, y: number): void;
     SetPivotXY(x: number, y: number): void;
@@ -2583,20 +2630,36 @@ export declare class CrowdManagerInstance {
     GetExcludeFlags(queryFilterType: number): number;
     GetAreaCost(queryFilterType: number, areaID: number): number;
     GetNumObstacleAvoidanceTypes(): number;
-    SetCrowdTarget(position: ApiMath.Vector3): void;
-    SetCrowdTarget(position: ApiMath.Vector3, node: Node): void;
-    SetCrowdVelocity(velocity: ApiMath.Vector3): void;
-    SetCrowdVelocity(velocity: ApiMath.Vector3, node: Node): void;
-    ResetCrowdTarget(): void;
-    ResetCrowdTarget(node: Node): void;
-    GetAgents(): ReadonlyArray<CrowdAgent>;
-    GetAgents(node: Node): ReadonlyArray<CrowdAgent>;
-    GetAgents(node: Node, inCrowdFilter: boolean): ReadonlyArray<CrowdAgent>;
-    GetDistanceToWall(point: ApiMath.Vector3, radius: number, queryFilterType: number): number;
-    GetDistanceToWall(point: ApiMath.Vector3, radius: number, queryFilterType: number, hitPos: ApiMath.Vector3): number;
-    GetDistanceToWall(point: ApiMath.Vector3, radius: number, queryFilterType: number, hitPos: ApiMath.Vector3, hitNormal: ApiMath.Vector3): number;
-    Raycast(start: ApiMath.Vector3, end_: ApiMath.Vector3, queryFilterType: number): ApiMath.Vector3;
-    Raycast(start: ApiMath.Vector3, end_: ApiMath.Vector3, queryFilterType: number, hitNormal: ApiMath.Vector3): ApiMath.Vector3;
+    SetCrowdTarget(...args: [position: ApiMath.Vector3]): void;
+    SetCrowdTarget(...args: [position: ApiMath.Vector3, node: Node]): void;
+    SetCrowdVelocity(...args: [velocity: ApiMath.Vector3]): void;
+    SetCrowdVelocity(...args: [velocity: ApiMath.Vector3, node: Node]): void;
+    ResetCrowdTarget(...args: []): void;
+    ResetCrowdTarget(...args: [node: Node]): void;
+    GetAgents(...args: []): ReadonlyArray<CrowdAgent>;
+    GetAgents(...args: [node: Node]): ReadonlyArray<CrowdAgent>;
+    GetAgents(...args: [node: Node, inCrowdFilter: boolean]): ReadonlyArray<CrowdAgent>;
+    GetDistanceToWall(...args: [point: ApiMath.Vector3, radius: number, queryFilterType: number]): number;
+    GetDistanceToWall(...args: [
+        point: ApiMath.Vector3,
+        radius: number,
+        queryFilterType: number,
+        hitPos: ApiMath.Vector3
+    ]): number;
+    GetDistanceToWall(...args: [
+        point: ApiMath.Vector3,
+        radius: number,
+        queryFilterType: number,
+        hitPos: ApiMath.Vector3,
+        hitNormal: ApiMath.Vector3
+    ]): number;
+    Raycast(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, queryFilterType: number]): ApiMath.Vector3;
+    Raycast(...args: [
+        start: ApiMath.Vector3,
+        end_: ApiMath.Vector3,
+        queryFilterType: number,
+        hitNormal: ApiMath.Vector3
+    ]): ApiMath.Vector3;
 }
 export type CrowdManager = CrowdManagerInstance;
 /**
@@ -3354,8 +3417,8 @@ export declare class KinematicCharacterControllerInstance {
     GetLinearVelocity(): ApiMath.Vector3;
     Warp(position: ApiMath.Vector3): void;
     static new(): KinematicCharacterController;
-    Jump(): void;
-    Jump(jump: ApiMath.Vector3): void;
+    Jump(...args: []): void;
+    Jump(...args: [jump: ApiMath.Vector3]): void;
 }
 export type KinematicCharacterController = KinematicCharacterControllerInstance;
 export declare function KinematicCharacterController(): KinematicCharacterController;
@@ -3562,19 +3625,24 @@ export declare class NavigationMeshInstance {
     GetDrawNavAreas(): boolean;
     BuildByBoundingBox(boundingBox: ApiMath.BoundingBox): boolean;
     BuildByIntVector2(from: ApiMath.IntVector2, to: ApiMath.IntVector2): boolean;
-    FindNearestPoint(point: ApiMath.Vector3): ApiMath.Vector3;
-    FindNearestPoint(point: ApiMath.Vector3, extents: ApiMath.Vector3): ApiMath.Vector3;
-    MoveAlongSurface(start: ApiMath.Vector3, end_: ApiMath.Vector3): ApiMath.Vector3;
-    MoveAlongSurface(start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3): ApiMath.Vector3;
-    MoveAlongSurface(start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3, maxVisited: number): ApiMath.Vector3;
-    FindPath(start: ApiMath.Vector3, end_: ApiMath.Vector3): ReadonlyArray<ApiMath.Vector3>;
-    FindPath(start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3): ReadonlyArray<ApiMath.Vector3>;
-    GetRandomPointInCircle(center: ApiMath.Vector3, radius: number): ApiMath.Vector3;
-    GetRandomPointInCircle(center: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3): ApiMath.Vector3;
-    GetDistanceToWall(point: ApiMath.Vector3, radius: number): number;
-    GetDistanceToWall(point: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3): number;
-    Raycast(start: ApiMath.Vector3, end_: ApiMath.Vector3): ApiMath.Vector3;
-    Raycast(start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3): ApiMath.Vector3;
+    FindNearestPoint(...args: [point: ApiMath.Vector3]): ApiMath.Vector3;
+    FindNearestPoint(...args: [point: ApiMath.Vector3, extents: ApiMath.Vector3]): ApiMath.Vector3;
+    MoveAlongSurface(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3]): ApiMath.Vector3;
+    MoveAlongSurface(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]): ApiMath.Vector3;
+    MoveAlongSurface(...args: [
+        start: ApiMath.Vector3,
+        end_: ApiMath.Vector3,
+        extents: ApiMath.Vector3,
+        maxVisited: number
+    ]): ApiMath.Vector3;
+    FindPath(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3]): ReadonlyArray<ApiMath.Vector3>;
+    FindPath(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]): ReadonlyArray<ApiMath.Vector3>;
+    GetRandomPointInCircle(...args: [center: ApiMath.Vector3, radius: number]): ApiMath.Vector3;
+    GetRandomPointInCircle(...args: [center: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3]): ApiMath.Vector3;
+    GetDistanceToWall(...args: [point: ApiMath.Vector3, radius: number]): number;
+    GetDistanceToWall(...args: [point: ApiMath.Vector3, radius: number, extents: ApiMath.Vector3]): number;
+    Raycast(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3]): ApiMath.Vector3;
+    Raycast(...args: [start: ApiMath.Vector3, end_: ApiMath.Vector3, extents: ApiMath.Vector3]): ApiMath.Vector3;
 }
 export type NavigationMesh = NavigationMeshInstance;
 /**
@@ -3949,8 +4017,8 @@ export declare class RaycastVehicleInstance {
     GetInAirRPM(): number;
     GetCoordinateSystem(): ApiMath.IntVector3;
     static new(): RaycastVehicle;
-    SetCoordinateSystem(): void;
-    SetCoordinateSystem(coordinateSystem: ApiMath.IntVector3): void;
+    SetCoordinateSystem(...args: []): void;
+    SetCoordinateSystem(...args: [coordinateSystem: ApiMath.IntVector3]): void;
 }
 export type RaycastVehicle = RaycastVehicleInstance;
 export declare function RaycastVehicle(): RaycastVehicle;
@@ -5047,8 +5115,8 @@ export declare class VoxelAssemblyInstance {
     ClearMemberBreakThreshold(volume: VoxelVolume): void;
     IsMemberBreakable(volume: VoxelVolume): boolean;
     GetMemberStress(volume: VoxelVolume): VoxelMemberStress;
-    RemoveVolume(volume: VoxelVolume): boolean;
-    RemoveVolume(volume: VoxelVolume, newRoot: VoxelVolume): boolean;
+    RemoveVolume(...args: [volume: VoxelVolume]): boolean;
+    RemoveVolume(...args: [volume: VoxelVolume, newRoot: VoxelVolume]): boolean;
     ApplyForceByVector3(force: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void;
     ApplyImpulseByVector3(impulse: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void;
 }
@@ -5428,21 +5496,66 @@ export declare class VoxelPhysicsWorldInstance {
     SetWaterLevel(level: number): void;
     GetWaterLevel(): number;
     SetWaterDrag(linearDrag: number, angularDrag: number): void;
-    CreateVolume(dimX: number, dimY: number, dimZ: number, voxelSize: number, position: ApiMath.Vector3): VoxelVolume;
-    CreateVolume(dimX: number, dimY: number, dimZ: number, voxelSize: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): VoxelVolume;
-    CreateVolume(dimX: number, dimY: number, dimZ: number, voxelSize: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion, mode: number): VoxelVolume;
-    CreateVolumeFromModel(model: ApiResources.VoxelModel, voxelSize: number, position: ApiMath.Vector3): VoxelVolume;
-    CreateVolumeFromModel(model: ApiResources.VoxelModel, voxelSize: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion): VoxelVolume;
-    CreateVolumeFromModel(model: ApiResources.VoxelModel, voxelSize: number, position: ApiMath.Vector3, rotation: ApiMath.Quaternion, mode: number): VoxelVolume;
-    SetPaletteEntryPBR(index: number, roughness: number, metallic: number, specular: number): void;
-    SetPaletteEntryPBR(index: number, roughness: number, metallic: number, specular: number, emissive: ApiMath.Color): void;
-    SetPaletteEntryPBR(index: number, roughness: number, metallic: number, specular: number, emissive: ApiMath.Color, domain: number): void;
-    RaycastGrid(ray: ApiMath.Ray, maxDistance: number): ReadonlyArray<VoxelRaycastResult>;
-    RaycastGrid(ray: ApiMath.Ray, maxDistance: number, layerMask: number): ReadonlyArray<VoxelRaycastResult>;
-    RaycastGrid(ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume): ReadonlyArray<VoxelRaycastResult>;
-    RaycastGridSingle(ray: ApiMath.Ray, maxDistance: number): VoxelRaycastResult;
-    RaycastGridSingle(ray: ApiMath.Ray, maxDistance: number, layerMask: number): VoxelRaycastResult;
-    RaycastGridSingle(ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume): VoxelRaycastResult;
+    CreateVolume(...args: [
+        dimX: number,
+        dimY: number,
+        dimZ: number,
+        voxelSize: number,
+        position: ApiMath.Vector3
+    ]): VoxelVolume;
+    CreateVolume(...args: [
+        dimX: number,
+        dimY: number,
+        dimZ: number,
+        voxelSize: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): VoxelVolume;
+    CreateVolume(...args: [
+        dimX: number,
+        dimY: number,
+        dimZ: number,
+        voxelSize: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion,
+        mode: number
+    ]): VoxelVolume;
+    CreateVolumeFromModel(...args: [model: ApiResources.VoxelModel, voxelSize: number, position: ApiMath.Vector3]): VoxelVolume;
+    CreateVolumeFromModel(...args: [
+        model: ApiResources.VoxelModel,
+        voxelSize: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion
+    ]): VoxelVolume;
+    CreateVolumeFromModel(...args: [
+        model: ApiResources.VoxelModel,
+        voxelSize: number,
+        position: ApiMath.Vector3,
+        rotation: ApiMath.Quaternion,
+        mode: number
+    ]): VoxelVolume;
+    SetPaletteEntryPBR(...args: [index: number, roughness: number, metallic: number, specular: number]): void;
+    SetPaletteEntryPBR(...args: [
+        index: number,
+        roughness: number,
+        metallic: number,
+        specular: number,
+        emissive: ApiMath.Color
+    ]): void;
+    SetPaletteEntryPBR(...args: [
+        index: number,
+        roughness: number,
+        metallic: number,
+        specular: number,
+        emissive: ApiMath.Color,
+        domain: number
+    ]): void;
+    RaycastGrid(...args: [ray: ApiMath.Ray, maxDistance: number]): ReadonlyArray<VoxelRaycastResult>;
+    RaycastGrid(...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number]): ReadonlyArray<VoxelRaycastResult>;
+    RaycastGrid(...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume]): ReadonlyArray<VoxelRaycastResult>;
+    RaycastGridSingle(...args: [ray: ApiMath.Ray, maxDistance: number]): VoxelRaycastResult;
+    RaycastGridSingle(...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number]): VoxelRaycastResult;
+    RaycastGridSingle(...args: [ray: ApiMath.Ray, maxDistance: number, layerMask: number, ignoreVolume: VoxelVolume]): VoxelRaycastResult;
 }
 export type VoxelPhysicsWorld = VoxelPhysicsWorldInstance;
 /**
@@ -5715,19 +5828,33 @@ export declare class VoxelVolumeInstance {
     DetachFromVoxelModel(): void;
     ApplyForceByVector3(force: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void;
     ApplyImpulseByVector3(impulse: ApiMath.Vector3, worldPosition: ApiMath.Vector3): void;
-    SetCollisionBox(size: ApiMath.Vector3): void;
-    SetCollisionBox(size: ApiMath.Vector3, localOffset: ApiMath.Vector3): void;
-    SetCollisionBox(size: ApiMath.Vector3, localOffset: ApiMath.Vector3, localRotation: ApiMath.Quaternion): void;
-    SetCollisionSphere(diameter: number): void;
-    SetCollisionSphere(diameter: number, localOffset: ApiMath.Vector3): void;
-    SetCollisionCapsule(diameter: number, height: number): void;
-    SetCollisionCapsule(diameter: number, height: number, localOffset: ApiMath.Vector3): void;
-    SetCollisionCapsule(diameter: number, height: number, localOffset: ApiMath.Vector3, localRotation: ApiMath.Quaternion): void;
-    SetCollisionCylinder(): void;
-    SetCollisionCylinder(diameter: number): void;
-    SetCollisionCylinder(diameter: number, height: number): void;
-    SetCollisionCylinder(diameter: number, height: number, localOffset: ApiMath.Vector3): void;
-    SetCollisionCylinder(diameter: number, height: number, localOffset: ApiMath.Vector3, localRotation: ApiMath.Quaternion): void;
+    SetCollisionBox(...args: [size: ApiMath.Vector3]): void;
+    SetCollisionBox(...args: [size: ApiMath.Vector3, localOffset: ApiMath.Vector3]): void;
+    SetCollisionBox(...args: [
+        size: ApiMath.Vector3,
+        localOffset: ApiMath.Vector3,
+        localRotation: ApiMath.Quaternion
+    ]): void;
+    SetCollisionSphere(...args: [diameter: number]): void;
+    SetCollisionSphere(...args: [diameter: number, localOffset: ApiMath.Vector3]): void;
+    SetCollisionCapsule(...args: [diameter: number, height: number]): void;
+    SetCollisionCapsule(...args: [diameter: number, height: number, localOffset: ApiMath.Vector3]): void;
+    SetCollisionCapsule(...args: [
+        diameter: number,
+        height: number,
+        localOffset: ApiMath.Vector3,
+        localRotation: ApiMath.Quaternion
+    ]): void;
+    SetCollisionCylinder(...args: []): void;
+    SetCollisionCylinder(...args: [diameter: number]): void;
+    SetCollisionCylinder(...args: [diameter: number, height: number]): void;
+    SetCollisionCylinder(...args: [diameter: number, height: number, localOffset: ApiMath.Vector3]): void;
+    SetCollisionCylinder(...args: [
+        diameter: number,
+        height: number,
+        localOffset: ApiMath.Vector3,
+        localRotation: ApiMath.Quaternion
+    ]): void;
 }
 export type VoxelVolume = VoxelVolumeInstance;
 /**
@@ -6391,9 +6518,9 @@ export declare class AnimationStateInstance {
     GetLength(): number;
     GetLayer(): number;
     GetBlendMode(): number;
-    static new(model: AnimatedModel, animation: ApiResources.Animation): AnimationState;
-    static new(node: Node, animation: ApiResources.Animation): AnimationState;
-    static new(): AnimationState;
+    static new(...args: [model: AnimatedModel, animation: ApiResources.Animation]): AnimationState;
+    static new(...args: [node: Node, animation: ApiResources.Animation]): AnimationState;
+    static new(...args: []): AnimationState;
     SetBoneWeightByHash(nameHash: ApiMath.StringHash, weight: number, ...options: [recursive?: boolean]): void;
     SetBoneWeightByIndex(index: number, weight: number, ...options: [recursive?: boolean]): void;
     GetBoneWeightByHash(nameHash: ApiMath.StringHash): number;
@@ -6401,9 +6528,9 @@ export declare class AnimationStateInstance {
     GetTrackIndexByHash(nameHash: ApiMath.StringHash): number;
 }
 export type AnimationState = AnimationStateInstance;
-export declare function AnimationState(model: AnimatedModel, animation: ApiResources.Animation): AnimationState;
-export declare function AnimationState(node: Node, animation: ApiResources.Animation): AnimationState;
-export declare function AnimationState(): AnimationState;
+export declare function AnimationState(...args: [model: AnimatedModel, animation: ApiResources.Animation]): AnimationState;
+export declare function AnimationState(...args: [node: Node, animation: ApiResources.Animation]): AnimationState;
+export declare function AnimationState(...args: []): AnimationState;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract

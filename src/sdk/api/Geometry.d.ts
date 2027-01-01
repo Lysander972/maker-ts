@@ -39,7 +39,7 @@ declare module 'maker/internal' {
     empty: boolean
     SetNumVertexBuffers(num: number): boolean
     SetVertexBuffer(index: number, buffer: VertexBuffer): boolean
-    SetIndexBuffer(buffer: IndexBuffer): undefined
+    SetIndexBuffer(buffer: IndexBuffer): LuaMultiReturn<[undefined]>
     SetDrawRange(
       type: PrimitiveType,
       indexStart: number,
@@ -54,7 +54,7 @@ declare module 'maker/internal' {
       vertexCount: number,
       checkIllegal?: boolean,
     ): boolean
-    SetLodDistance(distance: number): undefined
+    SetLodDistance(distance: number): LuaMultiReturn<[undefined]>
     GetNumVertexBuffers(): number
     GetVertexBuffer(index: number): VertexBuffer
     GetIndexBuffer(): IndexBuffer

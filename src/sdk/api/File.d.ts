@@ -123,10 +123,10 @@ declare module 'maker/internal' {
     eof: boolean
     Open(fileName: string, mode?: FileMode): boolean
     Open(package: PackageFile, fileName: string): boolean
-    Close(): undefined
-    Dispose(): undefined
-    Flush(): undefined
-    SetName(name: string): undefined
+    Close(): LuaMultiReturn<[undefined]>
+    Dispose(): LuaMultiReturn<[undefined]>
+    Flush(): LuaMultiReturn<[undefined]>
+    SetName(name: string): LuaMultiReturn<[undefined]>
     GetMode(): FileMode
     IsOpen(): boolean
     GetHandle(): unknown

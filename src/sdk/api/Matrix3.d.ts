@@ -21,8 +21,8 @@ declare module 'maker/internal' {
     inverse: Matrix3
     ZERO: Matrix3
     IDENTITY: Matrix3
-    SetScale(scale: Vector3): undefined
-    SetScale(scale: number): undefined
+    SetScale(scale: Vector3): LuaMultiReturn<[undefined]>
+    SetScale(scale: number): LuaMultiReturn<[undefined]>
     Scale(): Vector3
     Transpose(): Matrix3
     Scaled(scale: Vector3): Matrix3

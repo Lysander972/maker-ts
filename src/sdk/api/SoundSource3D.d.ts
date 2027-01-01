@@ -45,16 +45,16 @@ declare module 'maker/internal' {
       nearDistance: number,
       farDistance: number,
       rolloffFactor: number,
-    ): undefined
-    SetAngleAttenuation(innerAngle: number, outerAngle: number): undefined
-    SetNearDistance(distance: number): undefined
-    SetFarDistance(distance: number): undefined
-    SetInnerAngle(angle: number): undefined
-    SetOuterAngle(angle: number): undefined
-    SetRolloffFactor(factor: number): undefined
-    SetDistanceModel(model: SoundDistanceModel): undefined
-    SetPanningModel(model: SoundPanningModel): undefined
-    CalculateAttenuation(): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetAngleAttenuation(innerAngle: number, outerAngle: number): LuaMultiReturn<[undefined]>
+    SetNearDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetFarDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetInnerAngle(angle: number): LuaMultiReturn<[undefined]>
+    SetOuterAngle(angle: number): LuaMultiReturn<[undefined]>
+    SetRolloffFactor(factor: number): LuaMultiReturn<[undefined]>
+    SetDistanceModel(model: SoundDistanceModel): LuaMultiReturn<[undefined]>
+    SetPanningModel(model: SoundPanningModel): LuaMultiReturn<[undefined]>
+    CalculateAttenuation(): LuaMultiReturn<[undefined]>
     GetNearDistance(): number
     GetFarDistance(): number
     GetInnerAngle(): number

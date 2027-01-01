@@ -20,19 +20,19 @@ declare module 'maker/internal' {
   > {
     visible: boolean
     paused: boolean
-    Show(): undefined
-    Hide(): undefined
-    Toggle(): undefined
+    Show(): LuaMultiReturn<[undefined]>
+    Hide(): LuaMultiReturn<[undefined]>
+    Toggle(): LuaMultiReturn<[undefined]>
     IsVisible(): boolean
-    Pause(): undefined
-    Resume(): undefined
-    TogglePause(): undefined
-    Step(): undefined
+    Pause(): LuaMultiReturn<[undefined]>
+    Resume(): LuaMultiReturn<[undefined]>
+    TogglePause(): LuaMultiReturn<[undefined]>
+    Step(): LuaMultiReturn<[undefined]>
     IsPaused(): boolean
     GetSelectedNode(): Node
     GetSelectedComponent(): Component
-    SetSelectedNode(node: Node): undefined
-    SetSelectedComponent(component: Component): undefined
+    SetSelectedNode(node: Node): LuaMultiReturn<[undefined]>
+    SetSelectedComponent(component: Component): LuaMultiReturn<[undefined]>
   }
   const RuntimeDebugger: {}
   function GetRuntimeDebugger(): RuntimeDebugger

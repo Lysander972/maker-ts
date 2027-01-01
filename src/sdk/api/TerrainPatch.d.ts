@@ -44,17 +44,17 @@ declare module 'maker/internal' {
     boundingBox: BoundingBox
     coordinates: IntVector2
     lodLevel: number
-    SetOwner(terrain: Terrain): undefined
+    SetOwner(terrain: Terrain): LuaMultiReturn<[undefined]>
     SetNeighbors(
       north: TerrainPatch,
       south: TerrainPatch,
       west: TerrainPatch,
       east: TerrainPatch,
-    ): undefined
-    SetMaterial(material: Material): undefined
-    SetBoundingBox(box: BoundingBox): undefined
-    SetCoordinates(coordinates: IntVector2): undefined
-    ResetLod(): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetBoundingBox(box: BoundingBox): LuaMultiReturn<[undefined]>
+    SetCoordinates(coordinates: IntVector2): LuaMultiReturn<[undefined]>
+    ResetLod(): LuaMultiReturn<[undefined]>
     GetGeometry(): Geometry
     GetMaxLodGeometry(): Geometry
     GetOcclusionGeometry(): Geometry

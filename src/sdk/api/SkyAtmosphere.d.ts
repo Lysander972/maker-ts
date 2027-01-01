@@ -121,60 +121,60 @@ declare module 'maker/internal' {
     secondLight: Light
     planetCenter: Vector3
     parameterRevision: number
-    SetRenderSky(enable: boolean): undefined
+    SetRenderSky(enable: boolean): LuaMultiReturn<[undefined]>
     GetRenderSky(): boolean
-    SetBottomRadius(value: number): undefined
+    SetBottomRadius(value: number): LuaMultiReturn<[undefined]>
     GetBottomRadius(): number
-    SetAtmosphereHeight(value: number): undefined
+    SetAtmosphereHeight(value: number): LuaMultiReturn<[undefined]>
     GetAtmosphereHeight(): number
-    SetGroundAlbedo(value: Color): undefined
+    SetGroundAlbedo(value: Color): LuaMultiReturn<[undefined]>
     GetGroundAlbedo(): Color
-    SetRayleighScattering(value: Color): undefined
+    SetRayleighScattering(value: Color): LuaMultiReturn<[undefined]>
     GetRayleighScattering(): Color
-    SetRayleighScatteringScale(value: number): undefined
+    SetRayleighScatteringScale(value: number): LuaMultiReturn<[undefined]>
     GetRayleighScatteringScale(): number
-    SetRayleighScaleHeight(value: number): undefined
+    SetRayleighScaleHeight(value: number): LuaMultiReturn<[undefined]>
     GetRayleighScaleHeight(): number
-    SetMieScattering(value: Color): undefined
+    SetMieScattering(value: Color): LuaMultiReturn<[undefined]>
     GetMieScattering(): Color
-    SetMieScatteringScale(value: number): undefined
+    SetMieScatteringScale(value: number): LuaMultiReturn<[undefined]>
     GetMieScatteringScale(): number
-    SetMieAbsorption(value: Color): undefined
+    SetMieAbsorption(value: Color): LuaMultiReturn<[undefined]>
     GetMieAbsorption(): Color
-    SetMieAbsorptionScale(value: number): undefined
+    SetMieAbsorptionScale(value: number): LuaMultiReturn<[undefined]>
     GetMieAbsorptionScale(): number
-    SetMieScaleHeight(value: number): undefined
+    SetMieScaleHeight(value: number): LuaMultiReturn<[undefined]>
     GetMieScaleHeight(): number
-    SetMieAnisotropy(value: number): undefined
+    SetMieAnisotropy(value: number): LuaMultiReturn<[undefined]>
     GetMieAnisotropy(): number
-    SetAbsorption(value: Color): undefined
+    SetAbsorption(value: Color): LuaMultiReturn<[undefined]>
     GetAbsorption(): Color
-    SetAbsorptionScale(value: number): undefined
+    SetAbsorptionScale(value: number): LuaMultiReturn<[undefined]>
     GetAbsorptionScale(): number
-    SetAbsorptionTipAltitude(value: number): undefined
+    SetAbsorptionTipAltitude(value: number): LuaMultiReturn<[undefined]>
     GetAbsorptionTipAltitude(): number
-    SetAbsorptionTipValue(value: number): undefined
+    SetAbsorptionTipValue(value: number): LuaMultiReturn<[undefined]>
     GetAbsorptionTipValue(): number
-    SetAbsorptionWidth(value: number): undefined
+    SetAbsorptionWidth(value: number): LuaMultiReturn<[undefined]>
     GetAbsorptionWidth(): number
-    SetMultiScatteringFactor(value: number): undefined
+    SetMultiScatteringFactor(value: number): LuaMultiReturn<[undefined]>
     GetMultiScatteringFactor(): number
-    SetSkyLuminanceFactor(value: Color): undefined
+    SetSkyLuminanceFactor(value: Color): LuaMultiReturn<[undefined]>
     GetSkyLuminanceFactor(): Color
-    SetAerialPerspectiveDistanceScale(value: number): undefined
+    SetAerialPerspectiveDistanceScale(value: number): LuaMultiReturn<[undefined]>
     GetAerialPerspectiveDistanceScale(): number
-    SetAerialPerspectiveStartDepth(value: number): undefined
+    SetAerialPerspectiveStartDepth(value: number): LuaMultiReturn<[undefined]>
     GetAerialPerspectiveStartDepth(): number
-    SetTraceSampleCountScale(value: number): undefined
+    SetTraceSampleCountScale(value: number): LuaMultiReturn<[undefined]>
     GetTraceSampleCountScale(): number
-    SetTransmittanceMinLightElevation(value: number): undefined
+    SetTransmittanceMinLightElevation(value: number): LuaMultiReturn<[undefined]>
     GetTransmittanceMinLightElevation(): number
-    SetTransformMode(mode: SkyAtmosphereTransformMode): undefined
+    SetTransformMode(mode: SkyAtmosphereTransformMode): LuaMultiReturn<[undefined]>
     GetTransformMode(): SkyAtmosphereTransformMode
     GetPlanetCenter(): Vector3
-    SetSunLight(light: Light): undefined
+    SetSunLight(light: Light): LuaMultiReturn<[undefined]>
     GetSunLight(): Light
-    SetSecondLight(light: Light): undefined
+    SetSecondLight(light: Light): LuaMultiReturn<[undefined]>
     GetSecondLight(): Light
     GetParameterRevision(): number
   }

@@ -62,28 +62,28 @@ declare module 'maker/internal' {
     compressionEnabled: boolean
     activeCount: number
     pendingCount: number
-    SetConcurrency(count: number): undefined
+    SetConcurrency(count: number): LuaMultiReturn<[undefined]>
     GetConcurrency(): number
-    SetMaxRetry(count: number): undefined
+    SetMaxRetry(count: number): LuaMultiReturn<[undefined]>
     GetMaxRetry(): number
-    SetTimeout(ms: number): undefined
+    SetTimeout(ms: number): LuaMultiReturn<[undefined]>
     GetTimeout(): number
     GetDefaultDirectory(): string
-    SetCompressionEnabled(enabled: boolean): undefined
+    SetCompressionEnabled(enabled: boolean): LuaMultiReturn<[undefined]>
     GetCompressionEnabled(): boolean
-    SetStreamThreshold(bytes: number): undefined
+    SetStreamThreshold(bytes: number): LuaMultiReturn<[undefined]>
     GetStreamThreshold(): number
     CanResolve(resourcePath: string): boolean
-    DownloadResource(resourcePath: string): undefined
+    DownloadResource(resourcePath: string): LuaMultiReturn<[undefined]>
     DownloadResources(resourcePaths: StringVector): number
     CancelResourceTask(resourcePath: string): boolean
-    CancelGroup(groupId: number): undefined
-    CancelAll(): undefined
+    CancelGroup(groupId: number): LuaMultiReturn<[undefined]>
+    CancelAll(): LuaMultiReturn<[undefined]>
     GetResourceTaskState(resourcePath: string): DownloadTaskState
     GetActiveCount(): number
     GetPendingCount(): number
-    SetDownloadObserver(): undefined
-    ClearDownloadObserver(): undefined
+    SetDownloadObserver(): LuaMultiReturn<[undefined]>
+    ClearDownloadObserver(): LuaMultiReturn<[undefined]>
   }
   const DownloadManager: {}
   function GetDownloadManager(): DownloadManager

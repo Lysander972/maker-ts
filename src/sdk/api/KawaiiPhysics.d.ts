@@ -132,8 +132,8 @@ declare module 'maker/internal' {
     attenuationInnerRadius: number
     attenuationOuterRadius: number
     maxAttenuationRate: number
-    AddTargetRoot(value: KawaiiPhysicsSyncTargetRoot): undefined
-    ClearTargetRoots(): undefined
+    AddTargetRoot(value: KawaiiPhysicsSyncTargetRoot): LuaMultiReturn<[undefined]>
+    ClearTargetRoots(): LuaMultiReturn<[undefined]>
     GetNumTargetRoots(): number
     GetTargetRoot(index: number): KawaiiPhysicsSyncTargetRoot
     SetTargetRoot(index: number, value: KawaiiPhysicsSyncTargetRoot): boolean
@@ -261,115 +261,117 @@ declare module 'maker/internal' {
   > {
     alpha: number
     diagnostic: string
-    SetRootBoneName(value: string): undefined
+    SetRootBoneName(value: string): LuaMultiReturn<[undefined]>
     GetRootBoneName(): string
-    SetExcludeBoneNames(value: ReadonlyArray<string>): undefined
+    SetExcludeBoneNames(value: ReadonlyArray<string>): LuaMultiReturn<[undefined]>
     GetExcludeBoneNames(): ReadonlyArray<string>
-    SetDummyBoneLength(value: number): undefined
+    SetDummyBoneLength(value: number): LuaMultiReturn<[undefined]>
     GetDummyBoneLength(): number
-    SetBoneSubdivisionCount(value: number): undefined
+    SetBoneSubdivisionCount(value: number): LuaMultiReturn<[undefined]>
     GetBoneSubdivisionCount(): number
-    SetBoneSubdivisionCollisionOnly(value: boolean): undefined
+    SetBoneSubdivisionCollisionOnly(value: boolean): LuaMultiReturn<[undefined]>
     GetBoneSubdivisionCollisionOnly(): boolean
-    SetBoneSubdivisionDensifyByRadius(value: boolean): undefined
+    SetBoneSubdivisionDensifyByRadius(value: boolean): LuaMultiReturn<[undefined]>
     GetBoneSubdivisionDensifyByRadius(): boolean
-    SetBoneConstraintSubdivisionCount(value: number): undefined
+    SetBoneConstraintSubdivisionCount(value: number): LuaMultiReturn<[undefined]>
     GetBoneConstraintSubdivisionCount(): number
-    SetBoneConstraintSubdivisionFeedbackScale(value: number): undefined
+    SetBoneConstraintSubdivisionFeedbackScale(value: number): LuaMultiReturn<[undefined]>
     GetBoneConstraintSubdivisionFeedbackScale(): number
-    SetBoneConstraintGlobalComplianceType(value: KawaiiPhysicsXPBDComplianceType): undefined
+    SetBoneConstraintGlobalComplianceType(
+      value: KawaiiPhysicsXPBDComplianceType,
+    ): LuaMultiReturn<[undefined]>
     GetBoneConstraintGlobalComplianceType(): KawaiiPhysicsXPBDComplianceType
-    SetBoneConstraintIterationCountBeforeCollision(value: number): undefined
+    SetBoneConstraintIterationCountBeforeCollision(value: number): LuaMultiReturn<[undefined]>
     GetBoneConstraintIterationCountBeforeCollision(): number
-    SetBoneConstraintIterationCountAfterCollision(value: number): undefined
+    SetBoneConstraintIterationCountAfterCollision(value: number): LuaMultiReturn<[undefined]>
     GetBoneConstraintIterationCountAfterCollision(): number
-    SetAutoAddChildDummyBoneConstraint(value: boolean): undefined
+    SetAutoAddChildDummyBoneConstraint(value: boolean): LuaMultiReturn<[undefined]>
     GetAutoAddChildDummyBoneConstraint(): boolean
-    SetSimpleExternalForce(value: Vector3): undefined
+    SetSimpleExternalForce(value: Vector3): LuaMultiReturn<[undefined]>
     GetSimpleExternalForce(): Vector3
-    SetUseWorldSpaceSimpleExternalForce(value: boolean): undefined
+    SetUseWorldSpaceSimpleExternalForce(value: boolean): LuaMultiReturn<[undefined]>
     GetUseWorldSpaceSimpleExternalForce(): boolean
-    SetPhysicsSettings(value: KawaiiPhysicsSettings): undefined
+    SetPhysicsSettings(value: KawaiiPhysicsSettings): LuaMultiReturn<[undefined]>
     GetPhysicsSettings(): KawaiiPhysicsSettings
-    SetGravity(value: Vector3): undefined
+    SetGravity(value: Vector3): LuaMultiReturn<[undefined]>
     GetGravity(): Vector3
-    SetTeleportDistanceThreshold(value: number): undefined
+    SetTeleportDistanceThreshold(value: number): LuaMultiReturn<[undefined]>
     GetTeleportDistanceThreshold(): number
-    SetTeleportRotationThreshold(value: number): undefined
+    SetTeleportRotationThreshold(value: number): LuaMultiReturn<[undefined]>
     GetTeleportRotationThreshold(): number
-    SetBoneForwardAxis(value: KawaiiPhysicsBoneForwardAxis): undefined
+    SetBoneForwardAxis(value: KawaiiPhysicsBoneForwardAxis): LuaMultiReturn<[undefined]>
     GetBoneForwardAxis(): KawaiiPhysicsBoneForwardAxis
-    SetTargetFramerate(value: number): undefined
+    SetTargetFramerate(value: number): LuaMultiReturn<[undefined]>
     GetTargetFramerate(): number
-    SetPlanarConstraint(value: KawaiiPhysicsPlanarConstraint): undefined
+    SetPlanarConstraint(value: KawaiiPhysicsPlanarConstraint): LuaMultiReturn<[undefined]>
     GetPlanarConstraint(): KawaiiPhysicsPlanarConstraint
-    SetSkelCompMoveScale(value: Vector3): undefined
+    SetSkelCompMoveScale(value: Vector3): LuaMultiReturn<[undefined]>
     GetSkelCompMoveScale(): Vector3
-    SetWarmUpFrames(value: number): undefined
+    SetWarmUpFrames(value: number): LuaMultiReturn<[undefined]>
     GetWarmUpFrames(): number
-    SetUseWarmUpWhenResetDynamics(value: boolean): undefined
+    SetUseWarmUpWhenResetDynamics(value: boolean): LuaMultiReturn<[undefined]>
     GetUseWarmUpWhenResetDynamics(): boolean
-    SetUseWorldSpaceGravity(value: boolean): undefined
+    SetUseWorldSpaceGravity(value: boolean): LuaMultiReturn<[undefined]>
     GetUseWorldSpaceGravity(): boolean
-    SetUseFixedSubstepping(value: boolean): undefined
+    SetUseFixedSubstepping(value: boolean): LuaMultiReturn<[undefined]>
     GetUseFixedSubstepping(): boolean
-    SetMaxSubsteps(value: number): undefined
+    SetMaxSubsteps(value: number): LuaMultiReturn<[undefined]>
     GetMaxSubsteps(): number
-    SetSimulationSpace(value: KawaiiPhysicsSimulationSpace): undefined
+    SetSimulationSpace(value: KawaiiPhysicsSimulationSpace): LuaMultiReturn<[undefined]>
     GetSimulationSpace(): KawaiiPhysicsSimulationSpace
-    SetSimulationBaseBoneName(value: string): undefined
+    SetSimulationBaseBoneName(value: string): LuaMultiReturn<[undefined]>
     GetSimulationBaseBoneName(): string
-    AddAdditionalRootBone(value: KawaiiPhysicsRootBoneSetting): undefined
-    ClearAdditionalRootBones(): undefined
+    AddAdditionalRootBone(value: KawaiiPhysicsRootBoneSetting): LuaMultiReturn<[undefined]>
+    ClearAdditionalRootBones(): LuaMultiReturn<[undefined]>
     GetNumAdditionalRootBones(): number
     GetAdditionalRootBone(index: number): KawaiiPhysicsRootBoneSetting
     SetAdditionalRootBone(index: number, value: KawaiiPhysicsRootBoneSetting): boolean
-    AddSphericalLimit(value: KawaiiPhysicsSphericalLimit): undefined
-    ClearSphericalLimits(): undefined
+    AddSphericalLimit(value: KawaiiPhysicsSphericalLimit): LuaMultiReturn<[undefined]>
+    ClearSphericalLimits(): LuaMultiReturn<[undefined]>
     GetNumSphericalLimits(): number
     GetSphericalLimit(index: number): KawaiiPhysicsSphericalLimit
     SetSphericalLimit(index: number, value: KawaiiPhysicsSphericalLimit): boolean
-    AddCapsuleLimit(value: KawaiiPhysicsCapsuleLimit): undefined
-    ClearCapsuleLimits(): undefined
+    AddCapsuleLimit(value: KawaiiPhysicsCapsuleLimit): LuaMultiReturn<[undefined]>
+    ClearCapsuleLimits(): LuaMultiReturn<[undefined]>
     GetNumCapsuleLimits(): number
     GetCapsuleLimit(index: number): KawaiiPhysicsCapsuleLimit
     SetCapsuleLimit(index: number, value: KawaiiPhysicsCapsuleLimit): boolean
-    AddBoxLimit(value: KawaiiPhysicsBoxLimit): undefined
-    ClearBoxLimits(): undefined
+    AddBoxLimit(value: KawaiiPhysicsBoxLimit): LuaMultiReturn<[undefined]>
+    ClearBoxLimits(): LuaMultiReturn<[undefined]>
     GetNumBoxLimits(): number
     GetBoxLimit(index: number): KawaiiPhysicsBoxLimit
     SetBoxLimit(index: number, value: KawaiiPhysicsBoxLimit): boolean
-    AddPlanarLimit(value: KawaiiPhysicsPlanarLimit): undefined
-    ClearPlanarLimits(): undefined
+    AddPlanarLimit(value: KawaiiPhysicsPlanarLimit): LuaMultiReturn<[undefined]>
+    ClearPlanarLimits(): LuaMultiReturn<[undefined]>
     GetNumPlanarLimits(): number
     GetPlanarLimit(index: number): KawaiiPhysicsPlanarLimit
     SetPlanarLimit(index: number, value: KawaiiPhysicsPlanarLimit): boolean
-    AddBoneConstraint(value: KawaiiPhysicsModifyBoneConstraint): undefined
-    ClearBoneConstraints(): undefined
+    AddBoneConstraint(value: KawaiiPhysicsModifyBoneConstraint): LuaMultiReturn<[undefined]>
+    ClearBoneConstraints(): LuaMultiReturn<[undefined]>
     GetNumBoneConstraints(): number
     GetBoneConstraint(index: number): KawaiiPhysicsModifyBoneConstraint
     SetBoneConstraint(index: number, value: KawaiiPhysicsModifyBoneConstraint): boolean
-    AddSyncBone(value: KawaiiPhysicsSyncBone): undefined
-    ClearSyncBones(): undefined
+    AddSyncBone(value: KawaiiPhysicsSyncBone): LuaMultiReturn<[undefined]>
+    ClearSyncBones(): LuaMultiReturn<[undefined]>
     GetNumSyncBones(): number
     GetSyncBone(index: number): KawaiiPhysicsSyncBone
     SetSyncBone(index: number, value: KawaiiPhysicsSyncBone): boolean
-    SetDampingCurveData(value: FloatCurve): undefined
+    SetDampingCurveData(value: FloatCurve): LuaMultiReturn<[undefined]>
     GetDampingCurveData(): FloatCurve
-    SetStiffnessCurveData(value: FloatCurve): undefined
+    SetStiffnessCurveData(value: FloatCurve): LuaMultiReturn<[undefined]>
     GetStiffnessCurveData(): FloatCurve
-    SetWorldDampingLocationCurveData(value: FloatCurve): undefined
+    SetWorldDampingLocationCurveData(value: FloatCurve): LuaMultiReturn<[undefined]>
     GetWorldDampingLocationCurveData(): FloatCurve
-    SetWorldDampingRotationCurveData(value: FloatCurve): undefined
+    SetWorldDampingRotationCurveData(value: FloatCurve): LuaMultiReturn<[undefined]>
     GetWorldDampingRotationCurveData(): FloatCurve
-    SetRadiusCurveData(value: FloatCurve): undefined
+    SetRadiusCurveData(value: FloatCurve): LuaMultiReturn<[undefined]>
     GetRadiusCurveData(): FloatCurve
-    SetLimitAngleCurveData(value: FloatCurve): undefined
+    SetLimitAngleCurveData(value: FloatCurve): LuaMultiReturn<[undefined]>
     GetLimitAngleCurveData(): FloatCurve
-    SetAlpha(alpha: number): undefined
+    SetAlpha(alpha: number): LuaMultiReturn<[undefined]>
     GetAlpha(): number
-    ResetDynamics(): undefined
-    SetNeedWarmUp(value: boolean): undefined
+    ResetDynamics(): LuaMultiReturn<[undefined]>
+    SetNeedWarmUp(value: boolean): LuaMultiReturn<[undefined]>
     GetNeedWarmUp(): boolean
     GetDiagnostic(): string
   }

@@ -26,20 +26,20 @@ declare module 'maker/internal' {
     speed: number
     length: number
     controlledNode: Node
-    AddControlPoint(point: Node, index?: number): undefined
-    RemoveControlPoint(point: Node): undefined
-    ClearControlPoints(): undefined
-    SetInterpolationMode(mode: InterpolationMode): undefined
-    SetPosition(factor: number): undefined
-    SetControlledNode(controlled: Node): undefined
+    AddControlPoint(point: Node, index?: number): LuaMultiReturn<[undefined]>
+    RemoveControlPoint(point: Node): LuaMultiReturn<[undefined]>
+    ClearControlPoints(): LuaMultiReturn<[undefined]>
+    SetInterpolationMode(mode: InterpolationMode): LuaMultiReturn<[undefined]>
+    SetPosition(factor: number): LuaMultiReturn<[undefined]>
+    SetControlledNode(controlled: Node): LuaMultiReturn<[undefined]>
     GetInterpolationMode(): InterpolationMode
     GetSpeed(): number
     GetLength(): number
     GetPosition(): Vector3
     GetControlledNode(): Node
     GetPoint(factor: number): Vector3
-    Move(timeStep: number): undefined
-    Reset(): undefined
+    Move(timeStep: number): LuaMultiReturn<[undefined]>
+    Reset(): LuaMultiReturn<[undefined]>
     IsFinished(): boolean
   }
   const SplinePath: {}

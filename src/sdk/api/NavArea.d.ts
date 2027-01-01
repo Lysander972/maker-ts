@@ -15,9 +15,9 @@ declare module 'maker/internal' {
     boundingBox: BoundingBox
     worldBoundingBox: BoundingBox
     GetAreaID(): number
-    SetAreaID(param0: number): undefined
+    SetAreaID(param0: number): LuaMultiReturn<[undefined]>
     GetBoundingBox(): BoundingBox
-    SetBoundingBox(bnds: BoundingBox): undefined
+    SetBoundingBox(bnds: BoundingBox): LuaMultiReturn<[undefined]>
     GetWorldBoundingBox(): BoundingBox
   }
   const NavArea: {}

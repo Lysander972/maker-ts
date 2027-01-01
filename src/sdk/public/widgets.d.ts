@@ -101,12 +101,12 @@ export declare class UIInstance {
     IsDragging(): boolean;
     GetScale(): Vector2;
     GetCustomSize(): IntVector2;
-    LoadLayout(source: File): UIElement;
-    LoadLayout(source: File, styleFile: XMLFile): UIElement;
-    LoadLayoutByFileName(fileName: string): UIElement;
-    LoadLayoutByFileName(fileName: string, styleFile: XMLFile): UIElement;
-    LoadLayoutByXMLFile(file: XMLFile): UIElement;
-    LoadLayoutByXMLFile(file: XMLFile, styleFile: XMLFile): UIElement;
+    LoadLayout(...args: [source: File]): UIElement;
+    LoadLayout(...args: [source: File, styleFile: XMLFile]): UIElement;
+    LoadLayoutByFileName(...args: [fileName: string]): UIElement;
+    LoadLayoutByFileName(...args: [fileName: string, styleFile: XMLFile]): UIElement;
+    LoadLayoutByXMLFile(...args: [file: XMLFile]): UIElement;
+    LoadLayoutByXMLFile(...args: [file: XMLFile, styleFile: XMLFile]): UIElement;
     SetCustomSizeByWidth(width: number, height: number): void;
     GetElementAtXY(x: number, y: number, ...options: [enabledOnly?: boolean]): ApiScene.UIElementInstance;
 }
@@ -382,8 +382,8 @@ export declare class ListViewInstance {
     GetHierarchyMode(): boolean;
     GetBaseIndent(): number;
     static new(): ListView;
-    InsertItem(index: number, item: UIElement): void;
-    InsertItem(index: number, item: UIElement, parentItem: UIElement): void;
+    InsertItem(...args: [index: number, item: UIElement]): void;
+    InsertItem(...args: [index: number, item: UIElement, parentItem: UIElement]): void;
     RemoveItemByIndex(index: number): void;
 }
 export type ListView = ListViewInstance;

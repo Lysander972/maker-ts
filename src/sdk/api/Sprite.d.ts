@@ -39,18 +39,18 @@ declare module 'maker/internal' {
     imageRect: IntRect
     blendMode: BlendMode
     transform: Matrix3x4
-    SetPosition(position: Vector2): undefined
-    SetPosition(x: number, y: number): undefined
-    SetHotSpot(hotSpot: IntVector2): undefined
-    SetHotSpot(x: number, y: number): undefined
-    SetScale(scale: Vector2): undefined
-    SetScale(x: number, y: number): undefined
-    SetScale(scale: number): undefined
-    SetRotation(angle: number): undefined
-    SetTexture(texture: Texture): undefined
-    SetImageRect(rect: IntRect): undefined
-    SetFullImageRect(): undefined
-    SetBlendMode(mode: BlendMode): undefined
+    SetPosition(position: Vector2): LuaMultiReturn<[undefined]>
+    SetPosition(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetHotSpot(hotSpot: IntVector2): LuaMultiReturn<[undefined]>
+    SetHotSpot(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetScale(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetScale(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetScale(scale: number): LuaMultiReturn<[undefined]>
+    SetRotation(angle: number): LuaMultiReturn<[undefined]>
+    SetTexture(texture: Texture): LuaMultiReturn<[undefined]>
+    SetImageRect(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetFullImageRect(): LuaMultiReturn<[undefined]>
+    SetBlendMode(mode: BlendMode): LuaMultiReturn<[undefined]>
     GetPosition(): Vector2
     GetHotSpot(): IntVector2
     GetScale(): Vector2

@@ -20,10 +20,10 @@ declare module 'maker/internal' {
     distanceFactor: number
     minPriority: number
     alwaysUpdateOwner: boolean
-    SetBasePriority(priority: number): undefined
-    SetDistanceFactor(factor: number): undefined
-    SetMinPriority(priority: number): undefined
-    SetAlwaysUpdateOwner(enable: boolean): undefined
+    SetBasePriority(priority: number): LuaMultiReturn<[undefined]>
+    SetDistanceFactor(factor: number): LuaMultiReturn<[undefined]>
+    SetMinPriority(priority: number): LuaMultiReturn<[undefined]>
+    SetAlwaysUpdateOwner(enable: boolean): LuaMultiReturn<[undefined]>
     GetBasePriority(): number
     GetDistanceFactor(): number
     GetMinPriority(): number

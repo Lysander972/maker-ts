@@ -19,10 +19,10 @@ declare module 'maker/internal' {
     maxForce: number
     frequencyHz: number
     dampingRatio: number
-    SetTarget(target: Vector2): undefined
-    SetMaxForce(maxForce: number): undefined
-    SetFrequencyHz(frequencyHz: number): undefined
-    SetDampingRatio(dampingRatio: number): undefined
+    SetTarget(target: Vector2): LuaMultiReturn<[undefined]>
+    SetMaxForce(maxForce: number): LuaMultiReturn<[undefined]>
+    SetFrequencyHz(frequencyHz: number): LuaMultiReturn<[undefined]>
+    SetDampingRatio(dampingRatio: number): LuaMultiReturn<[undefined]>
     GetTarget(): Vector2
     GetMaxForce(): number
     GetFrequencyHz(): number

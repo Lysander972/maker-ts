@@ -21,16 +21,16 @@ declare module 'maker/internal' {
     numberType: JSONNumberType
     valueTypeName: string
     numberTypeName: string
-    SetBool(value: boolean): undefined
-    SetInt(value: number): undefined
-    SetUint(value: number): undefined
-    SetFloat(value: number): undefined
-    SetDouble(value: number): undefined
-    SetString(value: string): undefined
-    SetArray(value: JSONArray): undefined
-    SetObject(value: JSONObject): undefined
-    SetVariant(value: VariantInput): undefined
-    SetVariantMap(value: VariantMap): undefined
+    SetBool(value: boolean): LuaMultiReturn<[undefined]>
+    SetInt(value: number): LuaMultiReturn<[undefined]>
+    SetUint(value: number): LuaMultiReturn<[undefined]>
+    SetFloat(value: number): LuaMultiReturn<[undefined]>
+    SetDouble(value: number): LuaMultiReturn<[undefined]>
+    SetString(value: string): LuaMultiReturn<[undefined]>
+    SetArray(value: JSONArray): LuaMultiReturn<[undefined]>
+    SetObject(value: JSONObject): LuaMultiReturn<[undefined]>
+    SetVariant(value: VariantInput): LuaMultiReturn<[undefined]>
+    SetVariantMap(value: VariantMap): LuaMultiReturn<[undefined]>
     GetValueType(): JSONValueType
     GetNumberType(): JSONNumberType
     GetValueTypeName(): string
@@ -51,17 +51,17 @@ declare module 'maker/internal' {
     GetObject(): JSONObject
     GetVariant(): Variant
     GetVariantMap(): VariantMap
-    Push(value: JSONValue): undefined
-    Pop(): undefined
-    Insert(pos: number, value: JSONValue): undefined
-    Erase(pos: number, length?: number): undefined
+    Push(value: JSONValue): LuaMultiReturn<[undefined]>
+    Pop(): LuaMultiReturn<[undefined]>
+    Insert(pos: number, value: JSONValue): LuaMultiReturn<[undefined]>
+    Erase(pos: number, length?: number): LuaMultiReturn<[undefined]>
     Erase(key: string): boolean
-    Resize(newSize: number): undefined
+    Resize(newSize: number): LuaMultiReturn<[undefined]>
     Size(): number
-    Set(key: string, value: JSONValue): undefined
+    Set(key: string, value: JSONValue): LuaMultiReturn<[undefined]>
     Get(key: string): JSONValue
     Contains(key: string): boolean
-    Clear(): undefined
+    Clear(): LuaMultiReturn<[undefined]>
   }
   const JSONValue: {
     (value: boolean): JSONValue

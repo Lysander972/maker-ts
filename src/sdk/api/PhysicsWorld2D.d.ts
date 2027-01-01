@@ -76,21 +76,21 @@ declare module 'maker/internal' {
     gravity: Vector2
     velocityIterations: number
     positionIterations: number
-    DrawDebugGeometry(): undefined
-    SetUpdateEnabled(enable: boolean): undefined
-    SetDrawShape(drawShape: boolean): undefined
-    SetDrawJoint(drawJoint: boolean): undefined
-    SetDrawAabb(drawAabb: boolean): undefined
-    SetDrawPair(drawPair: boolean): undefined
-    SetDrawCenterOfMass(drawCenterOfMass: boolean): undefined
-    SetAllowSleeping(enable: boolean): undefined
-    SetWarmStarting(enable: boolean): undefined
-    SetContinuousPhysics(enable: boolean): undefined
-    SetSubStepping(enable: boolean): undefined
-    SetGravity(gravity: Vector2): undefined
-    SetAutoClearForces(enable: boolean): undefined
-    SetVelocityIterations(velocityIterations: number): undefined
-    SetPositionIterations(positionIterations: number): undefined
+    DrawDebugGeometry(): LuaMultiReturn<[undefined]>
+    SetUpdateEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDrawShape(drawShape: boolean): LuaMultiReturn<[undefined]>
+    SetDrawJoint(drawJoint: boolean): LuaMultiReturn<[undefined]>
+    SetDrawAabb(drawAabb: boolean): LuaMultiReturn<[undefined]>
+    SetDrawPair(drawPair: boolean): LuaMultiReturn<[undefined]>
+    SetDrawCenterOfMass(drawCenterOfMass: boolean): LuaMultiReturn<[undefined]>
+    SetAllowSleeping(enable: boolean): LuaMultiReturn<[undefined]>
+    SetWarmStarting(enable: boolean): LuaMultiReturn<[undefined]>
+    SetContinuousPhysics(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSubStepping(enable: boolean): LuaMultiReturn<[undefined]>
+    SetGravity(gravity: Vector2): LuaMultiReturn<[undefined]>
+    SetAutoClearForces(enable: boolean): LuaMultiReturn<[undefined]>
+    SetVelocityIterations(velocityIterations: number): LuaMultiReturn<[undefined]>
+    SetPositionIterations(positionIterations: number): LuaMultiReturn<[undefined]>
     Raycast(
       startPoint: Vector2,
       endPoint: Vector2,

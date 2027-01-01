@@ -148,22 +148,22 @@ declare module 'maker/internal' {
     mouseLocked: boolean
     focus: boolean
     minimized: boolean
-    SetToggleFullscreen(enable: boolean): undefined
-    SetMouseVisible(enable: boolean, suppressEvent?: boolean): undefined
-    ResetMouseVisible(): undefined
-    SetMouseGrabbed(grab: boolean, suppressEvent?: boolean): undefined
-    ResetMouseGrabbed(): undefined
-    SetMouseMode(mode: MouseMode, suppressEvent?: boolean): undefined
-    ResetMouseMode(): undefined
+    SetToggleFullscreen(enable: boolean): LuaMultiReturn<[undefined]>
+    SetMouseVisible(enable: boolean, suppressEvent?: boolean): LuaMultiReturn<[undefined]>
+    ResetMouseVisible(): LuaMultiReturn<[undefined]>
+    SetMouseGrabbed(grab: boolean, suppressEvent?: boolean): LuaMultiReturn<[undefined]>
+    ResetMouseGrabbed(): LuaMultiReturn<[undefined]>
+    SetMouseMode(mode: MouseMode, suppressEvent?: boolean): LuaMultiReturn<[undefined]>
+    ResetMouseMode(): LuaMultiReturn<[undefined]>
     IsMouseLocked(): boolean
     AddScreenJoystick(layoutFile?: XMLFile, styleFile?: XMLFile): number
     RemoveScreenJoystick(id: number): boolean
-    SetScreenJoystickVisible(id: number, enable: boolean): undefined
-    SetScreenKeyboardVisible(enable: boolean): undefined
+    SetScreenJoystickVisible(id: number, enable: boolean): LuaMultiReturn<[undefined]>
+    SetScreenKeyboardVisible(enable: boolean): LuaMultiReturn<[undefined]>
     ShowWebGamepadPicker(): boolean
-    SetTouchEmulation(enable: boolean): undefined
-    EnableAccelerometer(): undefined
-    DisableAccelerometer(): undefined
+    SetTouchEmulation(enable: boolean): LuaMultiReturn<[undefined]>
+    EnableAccelerometer(): LuaMultiReturn<[undefined]>
+    DisableAccelerometer(): LuaMultiReturn<[undefined]>
     IsAccelerometerEnabled(): boolean
     RecordGesture(): boolean
     SaveGestures(dest: File): boolean
@@ -173,9 +173,9 @@ declare module 'maker/internal' {
     LoadGestures(source: File): number
     LoadGestures(fileName: string): number
     RemoveGesture(gestureID: number): boolean
-    RemoveAllGestures(): undefined
-    SetMousePosition(position: IntVector2): undefined
-    CenterMousePosition(): undefined
+    RemoveAllGestures(): LuaMultiReturn<[undefined]>
+    SetMousePosition(position: IntVector2): LuaMultiReturn<[undefined]>
+    CenterMousePosition(): LuaMultiReturn<[undefined]>
     GetKeyFromName(name: string): Key
     GetKeyFromScancode(scancode: Scancode): Key
     GetKeyName(key: Key): string

@@ -169,10 +169,10 @@ declare module 'maker/internal' {
     topmost: boolean
     compositionBacked: boolean
     GetComputeShaderSupport(): boolean
-    SetWindowTitle(windowTitle: string): undefined
-    SetWindowIcon(windowIcon: Image): undefined
-    SetWindowPosition(position: IntVector2): undefined
-    SetWindowPosition(x: number, y: number): undefined
+    SetWindowTitle(windowTitle: string): LuaMultiReturn<[undefined]>
+    SetWindowIcon(windowIcon: Image): LuaMultiReturn<[undefined]>
+    SetWindowPosition(position: IntVector2): LuaMultiReturn<[undefined]>
+    SetWindowPosition(x: number, y: number): LuaMultiReturn<[undefined]>
     SetMode(
       width: number,
       height: number,
@@ -187,24 +187,24 @@ declare module 'maker/internal' {
       refreshRate: number,
     ): boolean
     SetMode(width: number, height: number): boolean
-    SetTransparent(enable: boolean): undefined
-    SetClickThrough(enable: boolean): undefined
-    SetTopmost(enable: boolean): undefined
-    SetSRGB(enable: boolean): undefined
-    SetDither(enable: boolean): undefined
-    SetFlushGPU(enable: boolean): undefined
-    SetOrientations(orientations: string): undefined
+    SetTransparent(enable: boolean): LuaMultiReturn<[undefined]>
+    SetClickThrough(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTopmost(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSRGB(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDither(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFlushGPU(enable: boolean): LuaMultiReturn<[undefined]>
+    SetOrientations(orientations: string): LuaMultiReturn<[undefined]>
     ToggleFullscreen(): boolean
-    Maximize(): undefined
-    Minimize(): undefined
-    Raise(): undefined
-    Close(): undefined
+    Maximize(): LuaMultiReturn<[undefined]>
+    Minimize(): LuaMultiReturn<[undefined]>
+    Raise(): LuaMultiReturn<[undefined]>
+    Close(): LuaMultiReturn<[undefined]>
     TakeScreenShot(destImage: Image): boolean
-    BeginDumpShaders(fileName: string): undefined
-    EndDumpShaders(): undefined
-    PrecacheShaders(source: Deserializer): undefined
-    PrecacheShaders(fileName: string): undefined
-    SetShaderCacheDir(path: string): undefined
+    BeginDumpShaders(fileName: string): LuaMultiReturn<[undefined]>
+    EndDumpShaders(): LuaMultiReturn<[undefined]>
+    PrecacheShaders(source: Deserializer): LuaMultiReturn<[undefined]>
+    PrecacheShaders(fileName: string): LuaMultiReturn<[undefined]>
+    SetShaderCacheDir(path: string): LuaMultiReturn<[undefined]>
     ClearShaderCache(): boolean
     IsInitialized(): boolean
     GetExternalWindow(): unknown
@@ -223,7 +223,7 @@ declare module 'maker/internal' {
     IsClickThrough(): boolean
     IsTopmost(): boolean
     IsCompositionBacked(): boolean
-    SetVSync(enable: boolean): undefined
+    SetVSync(enable: boolean): LuaMultiReturn<[undefined]>
     GetVSync(): boolean
     GetMonitor(): number
     GetRefreshRate(): number
@@ -244,7 +244,7 @@ declare module 'maker/internal' {
     GetReadableDepthSupport(): boolean
     GetSRGBSupport(): boolean
     GetSRGBWriteSupport(): boolean
-    SetProfilerEnabled(profilerEnabled: boolean): undefined
+    SetProfilerEnabled(profilerEnabled: boolean): LuaMultiReturn<[undefined]>
     GetGpuTimingStatsString(): string
     GetMainThreadFrameTime(): number
     GetDesktopResolution(monitor: number): IntVector2

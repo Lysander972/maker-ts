@@ -14,10 +14,10 @@ declare module 'maker/internal' {
   > {
     loop: boolean
     vertexCount: number
-    SetLoop(loop: boolean): undefined
-    SetVertexCount(count: number): undefined
-    SetVertex(index: number, vertex: Vector2): undefined
-    SetVertices(vertices: ReadonlyArray<Vector2>): undefined
+    SetLoop(loop: boolean): LuaMultiReturn<[undefined]>
+    SetVertexCount(count: number): LuaMultiReturn<[undefined]>
+    SetVertex(index: number, vertex: Vector2): LuaMultiReturn<[undefined]>
+    SetVertices(vertices: ReadonlyArray<Vector2>): LuaMultiReturn<[undefined]>
     GetLoop(): boolean
     GetVertexCount(): number
     GetVertex(index: number): Vector2

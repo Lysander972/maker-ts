@@ -18,9 +18,9 @@ declare module 'maker/internal' {
     | 'DrawDebugGeometry'
   > {
     numLevels: number
-    SetSize(box: BoundingBox, numLevels: number): undefined
-    AddManualDrawable(drawable: Drawable): undefined
-    RemoveManualDrawable(drawable: Drawable): undefined
+    SetSize(box: BoundingBox, numLevels: number): LuaMultiReturn<[undefined]>
+    AddManualDrawable(drawable: Drawable): LuaMultiReturn<[undefined]>
+    RemoveManualDrawable(drawable: Drawable): LuaMultiReturn<[undefined]>
     GetDrawables(
       point: Vector3,
       drawableFlags?: number,
@@ -57,8 +57,8 @@ declare module 'maker/internal' {
       viewMask?: number,
     ): RayQueryResult
     GetNumLevels(): number
-    QueueUpdate(drawable: Drawable): undefined
-    DrawDebugGeometry(depthTest: boolean): undefined
+    QueueUpdate(drawable: Drawable): LuaMultiReturn<[undefined]>
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
   }
   const Octree: {}
 }

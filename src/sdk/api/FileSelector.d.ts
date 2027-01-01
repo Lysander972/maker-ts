@@ -64,14 +64,14 @@ declare module 'maker/internal' {
     filter: string
     filterIndex: number
     directoryMode: boolean
-    SetDefaultStyle(style: XMLFile): undefined
-    SetTitle(text: string): undefined
-    SetButtonTexts(okText: string, cancelText: string): undefined
-    SetPath(path: string): undefined
-    SetFileName(fileName: string): undefined
-    SetFilters(filters: ReadonlyArray<string>, defaultIndex: number): undefined
-    SetDirectoryMode(enable: boolean): undefined
-    UpdateElements(): undefined
+    SetDefaultStyle(style: XMLFile): LuaMultiReturn<[undefined]>
+    SetTitle(text: string): LuaMultiReturn<[undefined]>
+    SetButtonTexts(okText: string, cancelText: string): LuaMultiReturn<[undefined]>
+    SetPath(path: string): LuaMultiReturn<[undefined]>
+    SetFileName(fileName: string): LuaMultiReturn<[undefined]>
+    SetFilters(filters: ReadonlyArray<string>, defaultIndex: number): LuaMultiReturn<[undefined]>
+    SetDirectoryMode(enable: boolean): LuaMultiReturn<[undefined]>
+    UpdateElements(): LuaMultiReturn<[undefined]>
     GetDefaultStyle(): XMLFile
     GetWindow(): Window
     GetTitleText(): Text

@@ -100,37 +100,46 @@ declare module 'maker/internal' {
     downloadName: string
     downloadProgress: number
     pulseButtonMask: number
-    SendMessage(msgID: number, reliable: boolean, inOrder: boolean, msg: VectorBuffer): undefined
+    SendMessage(
+      msgID: number,
+      reliable: boolean,
+      inOrder: boolean,
+      msg: VectorBuffer,
+    ): LuaMultiReturn<[undefined]>
     SendRemoteEvent(
       eventType: StringHash | string,
       inOrder: boolean,
       eventData?: VariantMap,
-    ): undefined
-    SendRemoteEvent(eventType: string, inOrder: boolean, eventData?: VariantMap): undefined
+    ): LuaMultiReturn<[undefined]>
+    SendRemoteEvent(
+      eventType: string,
+      inOrder: boolean,
+      eventData?: VariantMap,
+    ): LuaMultiReturn<[undefined]>
     SendRemoteEvent(
       node: Node,
       eventType: StringHash | string,
       inOrder: boolean,
       eventData?: VariantMap,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SendRemoteEvent(
       node: Node,
       eventType: string,
       inOrder: boolean,
       eventData?: VariantMap,
-    ): undefined
-    SetScene(newScene: Scene): undefined
-    SetScene(newScene: Scene, mode: SceneSyncMode): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetScene(newScene: Scene): LuaMultiReturn<[undefined]>
+    SetScene(newScene: Scene, mode: SceneSyncMode): LuaMultiReturn<[undefined]>
     GetSceneSyncMode(): SceneSyncMode
-    SetIdentity(identity: VariantMap): undefined
-    SetControls(newControls: Controls): undefined
-    SetPosition(position: Vector3): undefined
-    SetRotation(rotation: Quaternion): undefined
-    SetConnectPending(connectPending: boolean): undefined
-    SetLogStatistics(enable: boolean): undefined
-    Disconnect(waitMSec?: number): undefined
-    SendPackageToClient(package: PackageFile): undefined
-    SetPulseButtonMask(mask: number): undefined
+    SetIdentity(identity: VariantMap): LuaMultiReturn<[undefined]>
+    SetControls(newControls: Controls): LuaMultiReturn<[undefined]>
+    SetPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetConnectPending(connectPending: boolean): LuaMultiReturn<[undefined]>
+    SetLogStatistics(enable: boolean): LuaMultiReturn<[undefined]>
+    Disconnect(waitMSec?: number): LuaMultiReturn<[undefined]>
+    SendPackageToClient(package: PackageFile): LuaMultiReturn<[undefined]>
+    SetPulseButtonMask(mask: number): LuaMultiReturn<[undefined]>
     GetPulseButtonMask(): number
     GetIdentity(): VariantMap
     GetScene(): Scene

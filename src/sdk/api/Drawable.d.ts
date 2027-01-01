@@ -87,37 +87,37 @@ declare module 'maker/internal' {
     SetInstanceShaderParameter(
       name: string,
       value: boolean | number | Vector2 | Vector3 | Vector4 | Color | IntVector2 | IntVector3,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetInstanceShaderParameters(
       values: Record<
         string,
         boolean | number | Vector2 | Vector3 | Vector4 | Color | IntVector2 | IntVector3
       >,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetInstanceShaderParameter(name: string): Variant
-    ClearInstanceShaderParameter(name: string): undefined
-    ClearInstanceShaderParameters(): undefined
-    SetDrawDistance(distance: number): undefined
-    SetShadowDistance(distance: number): undefined
-    SetLodBias(bias: number): undefined
-    SetViewMask(mask: number): undefined
-    SetLightMask(mask: number): undefined
-    SetShadowMask(mask: number): undefined
-    SetZoneMask(mask: number): undefined
-    SetMaxLights(num: number): undefined
-    SetCastShadows(enable: boolean): undefined
-    SetOutlineEnabled(enable: boolean): undefined
+    ClearInstanceShaderParameter(name: string): LuaMultiReturn<[undefined]>
+    ClearInstanceShaderParameters(): LuaMultiReturn<[undefined]>
+    SetDrawDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetShadowDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetLodBias(bias: number): LuaMultiReturn<[undefined]>
+    SetViewMask(mask: number): LuaMultiReturn<[undefined]>
+    SetLightMask(mask: number): LuaMultiReturn<[undefined]>
+    SetShadowMask(mask: number): LuaMultiReturn<[undefined]>
+    SetZoneMask(mask: number): LuaMultiReturn<[undefined]>
+    SetMaxLights(num: number): LuaMultiReturn<[undefined]>
+    SetCastShadows(enable: boolean): LuaMultiReturn<[undefined]>
+    SetOutlineEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetOutlineEnabled(): boolean
-    SetOutlineColor(color: Color): undefined
+    SetOutlineColor(color: Color): LuaMultiReturn<[undefined]>
     GetOutlineColor(): Color
-    SetOutlineThickness(thickness: number): undefined
+    SetOutlineThickness(thickness: number): LuaMultiReturn<[undefined]>
     GetOutlineThickness(): number
-    SetOutlineZBias(zBias: number): undefined
+    SetOutlineZBias(zBias: number): LuaMultiReturn<[undefined]>
     GetOutlineZBias(): number
-    SetOccluder(enable: boolean): undefined
-    SetOccludee(enable: boolean): undefined
-    MarkForUpdate(): undefined
-    MarkShadowContentDirty(): undefined
+    SetOccluder(enable: boolean): LuaMultiReturn<[undefined]>
+    SetOccludee(enable: boolean): LuaMultiReturn<[undefined]>
+    MarkForUpdate(): LuaMultiReturn<[undefined]>
+    MarkShadowContentDirty(): LuaMultiReturn<[undefined]>
     GetBoundingBox(): BoundingBox
     GetWorldBoundingBox(): BoundingBox
     GetDrawableFlags(): number

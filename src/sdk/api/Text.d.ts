@@ -81,19 +81,19 @@ declare module 'maker/internal' {
     SetFont(fontName: string, size?: number): boolean
     SetFont(font: Font, size?: number): boolean
     SetFontSize(size: number): boolean
-    SetText(text: string): undefined
-    SetTextAlignment(align: HorizontalAlignment): undefined
-    SetRowSpacing(spacing: number): undefined
-    SetWordwrap(enable: boolean): undefined
-    SetSelection(start: number, length?: number): undefined
-    ClearSelection(): undefined
-    SetTextEffect(textEffect: TextEffect): undefined
-    SetEffectShadowOffset(offset: IntVector2): undefined
-    SetEffectStrokeThickness(thickness: number): undefined
-    SetEffectRoundStroke(roundStroke: boolean): undefined
-    SetEffectColor(effectColor: Color): undefined
+    SetText(text: string): LuaMultiReturn<[undefined]>
+    SetTextAlignment(align: HorizontalAlignment): LuaMultiReturn<[undefined]>
+    SetRowSpacing(spacing: number): LuaMultiReturn<[undefined]>
+    SetWordwrap(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSelection(start: number, length?: number): LuaMultiReturn<[undefined]>
+    ClearSelection(): LuaMultiReturn<[undefined]>
+    SetTextEffect(textEffect: TextEffect): LuaMultiReturn<[undefined]>
+    SetEffectShadowOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetEffectStrokeThickness(thickness: number): LuaMultiReturn<[undefined]>
+    SetEffectRoundStroke(roundStroke: boolean): LuaMultiReturn<[undefined]>
+    SetEffectColor(effectColor: Color): LuaMultiReturn<[undefined]>
     GetAutoLocalizable(): boolean
-    SetAutoLocalizable(enable: boolean): undefined
+    SetAutoLocalizable(enable: boolean): LuaMultiReturn<[undefined]>
     GetFont(): Font
     GetFontSize(): number
     GetText(): string
@@ -113,7 +113,7 @@ declare module 'maker/internal' {
     GetRowWidth(index: number): number
     GetCharPosition(index: number): Vector2
     GetCharSize(index: number): Vector2
-    SetEffectDepthBias(bias: number): undefined
+    SetEffectDepthBias(bias: number): LuaMultiReturn<[undefined]>
     GetEffectDepthBias(): number
   }
   const Text: {

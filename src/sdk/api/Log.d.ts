@@ -20,17 +20,17 @@ declare module 'maker/internal' {
     level: number
     timeStamp: boolean
     quiet: boolean
-    Open(fileName: string): undefined
-    Close(): undefined
-    SetLevel(level: number): undefined
-    SetTimeStamp(enable: boolean): undefined
-    SetQuiet(quiet: boolean): undefined
+    Open(fileName: string): LuaMultiReturn<[undefined]>
+    Close(): LuaMultiReturn<[undefined]>
+    SetLevel(level: number): LuaMultiReturn<[undefined]>
+    SetTimeStamp(enable: boolean): LuaMultiReturn<[undefined]>
+    SetQuiet(quiet: boolean): LuaMultiReturn<[undefined]>
     GetLevel(): number
     GetTimeStamp(): boolean
     GetLastMessage(): string
     IsQuiet(): boolean
-    Write(level: number, message: string): undefined
-    WriteRaw(message: string, error?: boolean): undefined
+    Write(level: number, message: string): LuaMultiReturn<[undefined]>
+    WriteRaw(message: string, error?: boolean): LuaMultiReturn<[undefined]>
   }
   const Log: {}
   function GetLog(): Log

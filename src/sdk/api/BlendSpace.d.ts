@@ -32,8 +32,8 @@ declare module 'maker/internal' {
   > {
     parameterName: string
     GetParameterName(): string
-    AddPoint(value: number, animation: string, speed?: number): undefined
-    ClearPoints(): undefined
+    AddPoint(value: number, animation: string, speed?: number): LuaMultiReturn<[undefined]>
+    ClearPoints(): LuaMultiReturn<[undefined]>
   }
   const BlendSpace1D: {}
   interface BlendSpace2D extends Omit<
@@ -50,9 +50,9 @@ declare module 'maker/internal' {
     parameterNameY: string
     GetParameterNameX(): string
     GetParameterNameY(): string
-    AddPoint(x: number, y: number, animation: string, speed?: number): undefined
-    ClearPoints(): undefined
-    BuildTriangulation(): undefined
+    AddPoint(x: number, y: number, animation: string, speed?: number): LuaMultiReturn<[undefined]>
+    ClearPoints(): LuaMultiReturn<[undefined]>
+    BuildTriangulation(): LuaMultiReturn<[undefined]>
   }
   const BlendSpace2D: {}
 }

@@ -36,9 +36,9 @@ declare module 'maker/internal' {
     ToUInt(): number
     ToHSL(): Vector3
     ToHSV(): Vector3
-    FromUInt(color: number): undefined
-    FromHSL(h: number, s: number, l: number, a: number): undefined
-    FromHSV(h: number, s: number, v: number, a: number): undefined
+    FromUInt(color: number): LuaMultiReturn<[undefined]>
+    FromHSL(h: number, s: number, l: number, a: number): LuaMultiReturn<[undefined]>
+    FromHSV(h: number, s: number, v: number, a: number): LuaMultiReturn<[undefined]>
     ToVector3(): Vector3
     ToVector4(): Vector4
     SumRGB(): number
@@ -53,8 +53,8 @@ declare module 'maker/internal' {
     MaxRGB(): number
     MinRGB(): number
     Range(): number
-    Clip(clipAlpha?: boolean): undefined
-    Invert(invertAlpha?: boolean): undefined
+    Clip(clipAlpha?: boolean): LuaMultiReturn<[undefined]>
+    Invert(invertAlpha?: boolean): LuaMultiReturn<[undefined]>
     Lerp(rhs: Color, t: number): Color
     Abs(): Color
     Equals(rhs: Color): boolean

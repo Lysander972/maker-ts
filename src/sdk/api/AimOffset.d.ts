@@ -48,31 +48,31 @@ declare module 'maker/internal' {
     stabilize: boolean
     stabilizeParentCount: number
     enabled: boolean
-    AddBone(boneName: string, pitchWeight: number, yawWeight: number): undefined
-    AddBone(boneName: string, weight: number): undefined
-    RemoveBone(boneName: string): undefined
-    ClearBones(): undefined
+    AddBone(boneName: string, pitchWeight: number, yawWeight: number): LuaMultiReturn<[undefined]>
+    AddBone(boneName: string, weight: number): LuaMultiReturn<[undefined]>
+    RemoveBone(boneName: string): LuaMultiReturn<[undefined]>
+    ClearBones(): LuaMultiReturn<[undefined]>
     GetNumBones(): number
-    SetTargetPitch(pitch: number): undefined
-    SetTargetYaw(yaw: number): undefined
-    SetTargetAngles(pitch: number, yaw: number): undefined
+    SetTargetPitch(pitch: number): LuaMultiReturn<[undefined]>
+    SetTargetYaw(yaw: number): LuaMultiReturn<[undefined]>
+    SetTargetAngles(pitch: number, yaw: number): LuaMultiReturn<[undefined]>
     GetTargetPitch(): number
     GetTargetYaw(): number
-    SetMaxPitch(maxPitch: number): undefined
-    SetMaxYaw(maxYaw: number): undefined
+    SetMaxPitch(maxPitch: number): LuaMultiReturn<[undefined]>
+    SetMaxYaw(maxYaw: number): LuaMultiReturn<[undefined]>
     GetMaxPitch(): number
     GetMaxYaw(): number
-    SetSmoothSpeed(speed: number): undefined
+    SetSmoothSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetSmoothSpeed(): number
-    SetYawCompensation(compensation: number): undefined
+    SetYawCompensation(compensation: number): LuaMultiReturn<[undefined]>
     GetYawCompensation(): number
-    SetStabilize(stabilize: boolean): undefined
+    SetStabilize(stabilize: boolean): LuaMultiReturn<[undefined]>
     IsStabilize(): boolean
-    SetStabilizeParentCount(count: number): undefined
+    SetStabilizeParentCount(count: number): LuaMultiReturn<[undefined]>
     GetStabilizeParentCount(): number
-    SetEnabled(enabled: boolean): undefined
+    SetEnabled(enabled: boolean): LuaMultiReturn<[undefined]>
     IsEnabled(): boolean
-    DebugPrintBones(): undefined
+    DebugPrintBones(): LuaMultiReturn<[undefined]>
   }
   const AimOffset: {}
 }

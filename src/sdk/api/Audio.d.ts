@@ -53,18 +53,18 @@ declare module 'maker/internal' {
       interpolation?: boolean,
     ): boolean
     Play(): boolean
-    Stop(): undefined
-    SetMasterGain(type: string, gain: number): undefined
-    PauseSoundType(type: string): undefined
-    ResumeSoundType(type: string): undefined
-    ResumeAll(): undefined
-    SetListener(listener: SoundListener): undefined
-    StopSound(sound: Sound): undefined
+    Stop(): LuaMultiReturn<[undefined]>
+    SetMasterGain(type: string, gain: number): LuaMultiReturn<[undefined]>
+    PauseSoundType(type: string): LuaMultiReturn<[undefined]>
+    ResumeSoundType(type: string): LuaMultiReturn<[undefined]>
+    ResumeAll(): LuaMultiReturn<[undefined]>
+    SetListener(listener: SoundListener): LuaMultiReturn<[undefined]>
+    StopSound(sound: Sound): LuaMultiReturn<[undefined]>
     SetBusOutput(bus: string, target: string): boolean
     GetBusOutput(bus: string): string
     AddBusEffect(bus: string, effect: AudioEffect): boolean
     RemoveBusEffect(bus: string, effect: AudioEffect): boolean
-    ClearBusEffects(bus: string): undefined
+    ClearBusEffects(bus: string): LuaMultiReturn<[undefined]>
     GetNumBusEffects(bus: string): number
     GetBusEffect(bus: string, index: number): AudioEffect | undefined
     SetBusSend(bus: string, target: string, gain: number): boolean

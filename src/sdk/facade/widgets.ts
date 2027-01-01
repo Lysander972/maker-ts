@@ -171,16 +171,14 @@ export class UIInstance {
     this.native.customSize = value.native
   }
   public SetCursor(cursor: Cursor): void {
-    checkSdkReturn(this.native.SetCursor(cursor.native), 'UI:SetCursor .emmylua/UI.d.lua:42 #1', {
+    const [result] = this.native.SetCursor(cursor.native)
+    checkSdkReturn(result, 'UI:SetCursor .emmylua/UI.d.lua:42 #1', {
       kind: 'nil',
     })
   }
   public SetFocusElement(element: UIElement, ...options: [byKey?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetFocusElement(element.native, ...options),
-      'UI:SetFocusElement .emmylua/UI.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFocusElement(element.native, ...options)
+    checkSdkReturn(result, 'UI:SetFocusElement .emmylua/UI.d.lua:47 #1', { kind: 'nil' })
   }
   public SetModalElement(modalElement: UIElement, enable: boolean): boolean {
     return checkSdkReturn(
@@ -190,10 +188,12 @@ export class UIInstance {
     )
   }
   public Clear(): void {
-    checkSdkReturn(this.native.Clear(), 'UI:Clear .emmylua/UI.d.lua:55 #1', { kind: 'nil' })
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'UI:Clear .emmylua/UI.d.lua:55 #1', { kind: 'nil' })
   }
   public DebugDraw(element: UIElement): void {
-    checkSdkReturn(this.native.DebugDraw(element.native), 'UI:DebugDraw .emmylua/UI.d.lua:59 #1', {
+    const [result] = this.native.DebugDraw(element.native)
+    checkSdkReturn(result, 'UI:DebugDraw .emmylua/UI.d.lua:59 #1', {
       kind: 'nil',
     })
   }
@@ -205,131 +205,86 @@ export class UIInstance {
     )
   }
   public SetClipboardText(text: string): void {
-    checkSdkReturn(
-      this.native.SetClipboardText(text),
-      'UI:SetClipboardText .emmylua/UI.d.lua:83 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClipboardText(text)
+    checkSdkReturn(result, 'UI:SetClipboardText .emmylua/UI.d.lua:83 #1', { kind: 'nil' })
   }
   public SetDoubleClickInterval(interval: number): void {
-    checkSdkReturn(
-      this.native.SetDoubleClickInterval(interval),
-      'UI:SetDoubleClickInterval .emmylua/UI.d.lua:87 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDoubleClickInterval(interval)
+    checkSdkReturn(result, 'UI:SetDoubleClickInterval .emmylua/UI.d.lua:87 #1', { kind: 'nil' })
   }
   public SetMaxDoubleClickDistance(pixels: number): void {
-    checkSdkReturn(
-      this.native.SetMaxDoubleClickDistance(pixels),
-      'UI:SetMaxDoubleClickDistance .emmylua/UI.d.lua:91 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxDoubleClickDistance(pixels)
+    checkSdkReturn(result, 'UI:SetMaxDoubleClickDistance .emmylua/UI.d.lua:91 #1', { kind: 'nil' })
   }
   public SetDragBeginInterval(interval: number): void {
-    checkSdkReturn(
-      this.native.SetDragBeginInterval(interval),
-      'UI:SetDragBeginInterval .emmylua/UI.d.lua:95 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDragBeginInterval(interval)
+    checkSdkReturn(result, 'UI:SetDragBeginInterval .emmylua/UI.d.lua:95 #1', { kind: 'nil' })
   }
   public SetDragBeginDistance(pixels: number): void {
-    checkSdkReturn(
-      this.native.SetDragBeginDistance(pixels),
-      'UI:SetDragBeginDistance .emmylua/UI.d.lua:99 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDragBeginDistance(pixels)
+    checkSdkReturn(result, 'UI:SetDragBeginDistance .emmylua/UI.d.lua:99 #1', { kind: 'nil' })
   }
   public SetDefaultToolTipDelay(delay: number): void {
-    checkSdkReturn(
-      this.native.SetDefaultToolTipDelay(delay),
-      'UI:SetDefaultToolTipDelay .emmylua/UI.d.lua:103 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDefaultToolTipDelay(delay)
+    checkSdkReturn(result, 'UI:SetDefaultToolTipDelay .emmylua/UI.d.lua:103 #1', { kind: 'nil' })
   }
   public SetMaxFontTextureSize(size: number): void {
-    checkSdkReturn(
-      this.native.SetMaxFontTextureSize(size),
-      'UI:SetMaxFontTextureSize .emmylua/UI.d.lua:107 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxFontTextureSize(size)
+    checkSdkReturn(result, 'UI:SetMaxFontTextureSize .emmylua/UI.d.lua:107 #1', { kind: 'nil' })
   }
   public SetNonFocusedMouseWheel(nonFocusedMouseWheel: boolean): void {
-    checkSdkReturn(
-      this.native.SetNonFocusedMouseWheel(nonFocusedMouseWheel),
-      'UI:SetNonFocusedMouseWheel .emmylua/UI.d.lua:111 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNonFocusedMouseWheel(nonFocusedMouseWheel)
+    checkSdkReturn(result, 'UI:SetNonFocusedMouseWheel .emmylua/UI.d.lua:111 #1', { kind: 'nil' })
   }
   public SetUseSystemClipboard(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseSystemClipboard(enable),
-      'UI:SetUseSystemClipboard .emmylua/UI.d.lua:115 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseSystemClipboard(enable)
+    checkSdkReturn(result, 'UI:SetUseSystemClipboard .emmylua/UI.d.lua:115 #1', { kind: 'nil' })
   }
   public SetUseScreenKeyboard(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseScreenKeyboard(enable),
-      'UI:SetUseScreenKeyboard .emmylua/UI.d.lua:119 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseScreenKeyboard(enable)
+    checkSdkReturn(result, 'UI:SetUseScreenKeyboard .emmylua/UI.d.lua:119 #1', { kind: 'nil' })
   }
   public SetUseMutableGlyphs(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseMutableGlyphs(enable),
-      'UI:SetUseMutableGlyphs .emmylua/UI.d.lua:123 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseMutableGlyphs(enable)
+    checkSdkReturn(result, 'UI:SetUseMutableGlyphs .emmylua/UI.d.lua:123 #1', { kind: 'nil' })
   }
   public SetForceAutoHint(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetForceAutoHint(enable),
-      'UI:SetForceAutoHint .emmylua/UI.d.lua:127 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetForceAutoHint(enable)
+    checkSdkReturn(result, 'UI:SetForceAutoHint .emmylua/UI.d.lua:127 #1', { kind: 'nil' })
   }
   public SetFontHintLevel(level: number): void {
-    checkSdkReturn(
-      this.native.SetFontHintLevel(level),
-      'UI:SetFontHintLevel .emmylua/UI.d.lua:131 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFontHintLevel(level)
+    checkSdkReturn(result, 'UI:SetFontHintLevel .emmylua/UI.d.lua:131 #1', { kind: 'nil' })
   }
   public SetFontSubpixelThreshold(threshold: number): void {
-    checkSdkReturn(
-      this.native.SetFontSubpixelThreshold(threshold),
-      'UI:SetFontSubpixelThreshold .emmylua/UI.d.lua:135 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFontSubpixelThreshold(threshold)
+    checkSdkReturn(result, 'UI:SetFontSubpixelThreshold .emmylua/UI.d.lua:135 #1', { kind: 'nil' })
   }
   public SetFontOversampling(limit: number): void {
-    checkSdkReturn(
-      this.native.SetFontOversampling(limit),
-      'UI:SetFontOversampling .emmylua/UI.d.lua:139 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFontOversampling(limit)
+    checkSdkReturn(result, 'UI:SetFontOversampling .emmylua/UI.d.lua:139 #1', { kind: 'nil' })
   }
   public SetScale(scale: Vector2): void {
-    checkSdkReturn(this.native.SetScale(scale.native), 'UI:SetScale .emmylua/UI.d.lua:143 #1', {
+    const [result] = this.native.SetScale(scale.native)
+    checkSdkReturn(result, 'UI:SetScale .emmylua/UI.d.lua:143 #1', {
       kind: 'nil',
     })
   }
   public SetWidth(width: number): void {
-    checkSdkReturn(this.native.SetWidth(width), 'UI:SetWidth .emmylua/UI.d.lua:147 #1', {
+    const [result] = this.native.SetWidth(width)
+    checkSdkReturn(result, 'UI:SetWidth .emmylua/UI.d.lua:147 #1', {
       kind: 'nil',
     })
   }
   public SetHeight(height: number): void {
-    checkSdkReturn(this.native.SetHeight(height), 'UI:SetHeight .emmylua/UI.d.lua:151 #1', {
+    const [result] = this.native.SetHeight(height)
+    checkSdkReturn(result, 'UI:SetHeight .emmylua/UI.d.lua:151 #1', {
       kind: 'nil',
     })
   }
   public SetCustomSize(size: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetCustomSize(size.native),
-      'UI:SetCustomSize .emmylua/UI.d.lua:155 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCustomSize(size.native)
+    checkSdkReturn(result, 'UI:SetCustomSize .emmylua/UI.d.lua:155 #1', { kind: 'nil' })
   }
   public GetRoot(): UIElement {
     return UIElementInstance.wrap(
@@ -667,8 +622,8 @@ export class UIInstance {
       }),
     )
   }
-  public LoadLayout(source: File): UIElement
-  public LoadLayout(source: File, styleFile: XMLFile): UIElement
+  public LoadLayout(...args: [source: File]): UIElement
+  public LoadLayout(...args: [source: File, styleFile: XMLFile]): UIElement
   public LoadLayout(source: File, ...options: [] | [styleFile: XMLFile]): UIElement {
     switch (options.length) {
       case 0: {
@@ -741,8 +696,8 @@ export class UIInstance {
     }
   }
 
-  public LoadLayoutByFileName(fileName: string): UIElement
-  public LoadLayoutByFileName(fileName: string, styleFile: XMLFile): UIElement
+  public LoadLayoutByFileName(...args: [fileName: string]): UIElement
+  public LoadLayoutByFileName(...args: [fileName: string, styleFile: XMLFile]): UIElement
   public LoadLayoutByFileName(fileName: string, ...options: [] | [styleFile: XMLFile]): UIElement {
     switch (options.length) {
       case 0: {
@@ -815,8 +770,8 @@ export class UIInstance {
     }
   }
 
-  public LoadLayoutByXMLFile(file: XMLFile): UIElement
-  public LoadLayoutByXMLFile(file: XMLFile, styleFile: XMLFile): UIElement
+  public LoadLayoutByXMLFile(...args: [file: XMLFile]): UIElement
+  public LoadLayoutByXMLFile(...args: [file: XMLFile, styleFile: XMLFile]): UIElement
   public LoadLayoutByXMLFile(file: XMLFile, ...options: [] | [styleFile: XMLFile]): UIElement {
     switch (options.length) {
       case 0: {
@@ -890,11 +845,8 @@ export class UIInstance {
   }
 
   public SetCustomSizeByWidth(width: number, height: number): void {
-    checkSdkReturn(
-      this.native.SetCustomSize(width, height),
-      'UI:SetCustomSize .emmylua/UI.d.lua:160 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCustomSize(width, height)
+    checkSdkReturn(result, 'UI:SetCustomSize .emmylua/UI.d.lua:160 #1', { kind: 'nil' })
   }
   public GetElementAtXY(
     x: number,
@@ -994,60 +946,50 @@ export class BorderImageInstance {
     this.native.tiled = value
   }
   public SetTexture(texture: Texture): void {
-    checkSdkReturn(
-      this.native.SetTexture(texture.native),
-      'BorderImage:SetTexture .emmylua/BorderImage.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTexture(texture.native)
+    checkSdkReturn(result, 'BorderImage:SetTexture .emmylua/BorderImage.d.lua:21 #1', {
+      kind: 'nil',
+    })
   }
   public SetImageRect(rect: IntRect): void {
-    checkSdkReturn(
-      this.native.SetImageRect(rect.native),
-      'BorderImage:SetImageRect .emmylua/BorderImage.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetImageRect(rect.native)
+    checkSdkReturn(result, 'BorderImage:SetImageRect .emmylua/BorderImage.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public SetFullImageRect(): void {
-    checkSdkReturn(
-      this.native.SetFullImageRect(),
-      'BorderImage:SetFullImageRect .emmylua/BorderImage.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFullImageRect()
+    checkSdkReturn(result, 'BorderImage:SetFullImageRect .emmylua/BorderImage.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public SetBorder(rect: IntRect): void {
-    checkSdkReturn(
-      this.native.SetBorder(rect.native),
-      'BorderImage:SetBorder .emmylua/BorderImage.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBorder(rect.native)
+    checkSdkReturn(result, 'BorderImage:SetBorder .emmylua/BorderImage.d.lua:32 #1', {
+      kind: 'nil',
+    })
   }
   public SetImageBorder(rect: IntRect): void {
-    checkSdkReturn(
-      this.native.SetImageBorder(rect.native),
-      'BorderImage:SetImageBorder .emmylua/BorderImage.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetImageBorder(rect.native)
+    checkSdkReturn(result, 'BorderImage:SetImageBorder .emmylua/BorderImage.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public SetHoverOffset(offset: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetHoverOffset(offset.native),
-      'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHoverOffset(offset.native)
+    checkSdkReturn(result, 'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public SetBlendMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetBlendMode(mode),
-      'BorderImage:SetBlendMode .emmylua/BorderImage.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBlendMode(mode)
+    checkSdkReturn(result, 'BorderImage:SetBlendMode .emmylua/BorderImage.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public SetTiled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTiled(enable),
-      'BorderImage:SetTiled .emmylua/BorderImage.d.lua:53 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTiled(enable)
+    checkSdkReturn(result, 'BorderImage:SetTiled .emmylua/BorderImage.d.lua:53 #1', { kind: 'nil' })
   }
   public GetTexture(): Texture {
     return TextureInstance.wrap(
@@ -1140,11 +1082,10 @@ export class BorderImageInstance {
     )
   }
   public SetHoverOffsetXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetHoverOffset(x, y),
-      'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHoverOffset(x, y)
+    checkSdkReturn(result, 'BorderImage:SetHoverOffset .emmylua/BorderImage.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type BorderImage = BorderImageInstance
@@ -1233,49 +1174,34 @@ export class ButtonInstance {
     return TextInstance.wrap(this.native.textElement)
   }
   public SetPressedOffset(offset: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetPressedOffset(offset.native),
-      'Button:SetPressedOffset .emmylua/Button.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPressedOffset(offset.native)
+    checkSdkReturn(result, 'Button:SetPressedOffset .emmylua/Button.d.lua:22 #1', { kind: 'nil' })
   }
   public SetDisabledOffset(offset: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetDisabledOffset(offset.native),
-      'Button:SetDisabledOffset .emmylua/Button.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDisabledOffset(offset.native)
+    checkSdkReturn(result, 'Button:SetDisabledOffset .emmylua/Button.d.lua:31 #1', { kind: 'nil' })
   }
   public SetPressedChildOffset(offset: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetPressedChildOffset(offset.native),
-      'Button:SetPressedChildOffset .emmylua/Button.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPressedChildOffset(offset.native)
+    checkSdkReturn(result, 'Button:SetPressedChildOffset .emmylua/Button.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public SetRepeat(delay: number, rate: number): void {
-    checkSdkReturn(
-      this.native.SetRepeat(delay, rate),
-      'Button:SetRepeat .emmylua/Button.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRepeat(delay, rate)
+    checkSdkReturn(result, 'Button:SetRepeat .emmylua/Button.d.lua:50 #1', { kind: 'nil' })
   }
   public SetRepeatDelay(delay: number): void {
-    checkSdkReturn(
-      this.native.SetRepeatDelay(delay),
-      'Button:SetRepeatDelay .emmylua/Button.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRepeatDelay(delay)
+    checkSdkReturn(result, 'Button:SetRepeatDelay .emmylua/Button.d.lua:54 #1', { kind: 'nil' })
   }
   public SetRepeatRate(rate: number): void {
-    checkSdkReturn(
-      this.native.SetRepeatRate(rate),
-      'Button:SetRepeatRate .emmylua/Button.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRepeatRate(rate)
+    checkSdkReturn(result, 'Button:SetRepeatRate .emmylua/Button.d.lua:58 #1', { kind: 'nil' })
   }
   public SetText(text: string): void {
-    checkSdkReturn(this.native.SetText(text), 'Button:SetText .emmylua/Button.d.lua:62 #1', {
+    const [result] = this.native.SetText(text)
+    checkSdkReturn(result, 'Button:SetText .emmylua/Button.d.lua:62 #1', {
       kind: 'nil',
     })
   }
@@ -1294,11 +1220,8 @@ export class ButtonInstance {
     )
   }
   public SetShowText(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetShowText(enable),
-      'Button:SetShowText .emmylua/Button.d.lua:72 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShowText(enable)
+    checkSdkReturn(result, 'Button:SetShowText .emmylua/Button.d.lua:72 #1', { kind: 'nil' })
   }
   public GetShowText(): boolean {
     return checkSdkReturn(
@@ -1362,27 +1285,20 @@ export class ButtonInstance {
     )
   }
   public SetPressedOffsetXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPressedOffset(x, y),
-      'Button:SetPressedOffset .emmylua/Button.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPressedOffset(x, y)
+    checkSdkReturn(result, 'Button:SetPressedOffset .emmylua/Button.d.lua:27 #1', { kind: 'nil' })
   }
 
   public SetDisabledOffsetXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetDisabledOffset(x, y),
-      'Button:SetDisabledOffset .emmylua/Button.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDisabledOffset(x, y)
+    checkSdkReturn(result, 'Button:SetDisabledOffset .emmylua/Button.d.lua:36 #1', { kind: 'nil' })
   }
 
   public SetPressedChildOffsetXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPressedChildOffset(x, y),
-      'Button:SetPressedChildOffset .emmylua/Button.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPressedChildOffset(x, y)
+    checkSdkReturn(result, 'Button:SetPressedChildOffset .emmylua/Button.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type Button = ButtonInstance
@@ -1422,18 +1338,14 @@ export class CheckBoxInstance {
     this.native.checkedOffset = value.native
   }
   public SetChecked(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetChecked(enable),
-      'CheckBox:SetChecked .emmylua/CheckBox.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetChecked(enable)
+    checkSdkReturn(result, 'CheckBox:SetChecked .emmylua/CheckBox.d.lua:15 #1', { kind: 'nil' })
   }
   public SetCheckedOffset(rect: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetCheckedOffset(rect.native),
-      'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCheckedOffset(rect.native)
+    checkSdkReturn(result, 'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public IsChecked(): boolean {
     return checkSdkReturn(
@@ -1460,11 +1372,10 @@ export class CheckBoxInstance {
     )
   }
   public SetCheckedOffsetXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetCheckedOffset(x, y),
-      'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:24 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCheckedOffset(x, y)
+    checkSdkReturn(result, 'CheckBox:SetCheckedOffset .emmylua/CheckBox.d.lua:24 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type CheckBox = CheckBoxInstance
@@ -1504,23 +1415,18 @@ export class CursorInstance {
     this.native.useSystemShapes = value
   }
   public DefineShape(shape: string, image: Image, imageRect: IntRect, hotSpot: IntVector2): void {
-    checkSdkReturn(
-      this.native.DefineShape(shape, image.native, imageRect.native, hotSpot.native),
-      'Cursor:DefineShape .emmylua/Cursor.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineShape(shape, image.native, imageRect.native, hotSpot.native)
+    checkSdkReturn(result, 'Cursor:DefineShape .emmylua/Cursor.d.lua:48 #1', { kind: 'nil' })
   }
   public SetShape(shape: number): void {
-    checkSdkReturn(this.native.SetShape(shape), 'Cursor:SetShape .emmylua/Cursor.d.lua:59 #1', {
+    const [result] = this.native.SetShape(shape)
+    checkSdkReturn(result, 'Cursor:SetShape .emmylua/Cursor.d.lua:59 #1', {
       kind: 'nil',
     })
   }
   public SetUseSystemShapes(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseSystemShapes(enable),
-      'Cursor:SetUseSystemShapes .emmylua/Cursor.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseSystemShapes(enable)
+    checkSdkReturn(result, 'Cursor:SetUseSystemShapes .emmylua/Cursor.d.lua:67 #1', { kind: 'nil' })
   }
   public GetShape(): string {
     return checkSdkReturn(this.native.GetShape(), 'Cursor:GetShape .emmylua/Cursor.d.lua:70 #1', {
@@ -1548,15 +1454,13 @@ export class CursorInstance {
     imageRect: IntRect,
     hotSpot: IntVector2,
   ): void {
-    checkSdkReturn(
-      this.native.DefineShape(shape, image.native, imageRect.native, hotSpot.native),
-      'Cursor:DefineShape .emmylua/Cursor.d.lua:55 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DefineShape(shape, image.native, imageRect.native, hotSpot.native)
+    checkSdkReturn(result, 'Cursor:DefineShape .emmylua/Cursor.d.lua:55 #1', { kind: 'nil' })
   }
 
   public SetShapeByShape(shape: string): void {
-    checkSdkReturn(this.native.SetShape(shape), 'Cursor:SetShape .emmylua/Cursor.d.lua:63 #1', {
+    const [result] = this.native.SetShape(shape)
+    checkSdkReturn(result, 'Cursor:SetShape .emmylua/Cursor.d.lua:63 #1', {
       kind: 'nil',
     })
   }
@@ -1616,53 +1520,46 @@ export class DropDownListInstance {
     this.native.resizePopup = value
   }
   public AddItem(item: UIElement): void {
-    checkSdkReturn(
-      this.native.AddItem(item.native),
-      'DropDownList:AddItem .emmylua/DropDownList.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddItem(item.native)
+    checkSdkReturn(result, 'DropDownList:AddItem .emmylua/DropDownList.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public InsertItem(index: number, item: UIElement): void {
-    checkSdkReturn(
-      this.native.InsertItem(index, item.native),
-      'DropDownList:InsertItem .emmylua/DropDownList.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.InsertItem(index, item.native)
+    checkSdkReturn(result, 'DropDownList:InsertItem .emmylua/DropDownList.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveItem(item: UIElement): void {
-    checkSdkReturn(
-      this.native.RemoveItem(item.native),
-      'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveItem(item.native)
+    checkSdkReturn(result, 'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveAllItems(): void {
-    checkSdkReturn(
-      this.native.RemoveAllItems(),
-      'DropDownList:RemoveAllItems .emmylua/DropDownList.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllItems()
+    checkSdkReturn(result, 'DropDownList:RemoveAllItems .emmylua/DropDownList.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public SetSelection(index: number): void {
-    checkSdkReturn(
-      this.native.SetSelection(index),
-      'DropDownList:SetSelection .emmylua/DropDownList.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelection(index)
+    checkSdkReturn(result, 'DropDownList:SetSelection .emmylua/DropDownList.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public SetPlaceholderText(text: string): void {
-    checkSdkReturn(
-      this.native.SetPlaceholderText(text),
-      'DropDownList:SetPlaceholderText .emmylua/DropDownList.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPlaceholderText(text)
+    checkSdkReturn(result, 'DropDownList:SetPlaceholderText .emmylua/DropDownList.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetResizePopup(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetResizePopup(enable),
-      'DropDownList:SetResizePopup .emmylua/DropDownList.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetResizePopup(enable)
+    checkSdkReturn(result, 'DropDownList:SetResizePopup .emmylua/DropDownList.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public GetNumItems(): number {
     return checkSdkReturn(
@@ -1843,11 +1740,10 @@ export class DropDownListInstance {
     )
   }
   public RemoveItemByIndex(index: number): void {
-    checkSdkReturn(
-      this.native.RemoveItem(index),
-      'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveItem(index)
+    checkSdkReturn(result, 'DropDownList:RemoveItem .emmylua/DropDownList.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type DropDownList = DropDownListInstance
@@ -1929,58 +1825,50 @@ export class LineEditInstance {
     return BorderImageInstance.wrap(this.native.cursor)
   }
   public SetText(text: string): void {
-    checkSdkReturn(this.native.SetText(text), 'LineEdit:SetText .emmylua/LineEdit.d.lua:23 #1', {
+    const [result] = this.native.SetText(text)
+    checkSdkReturn(result, 'LineEdit:SetText .emmylua/LineEdit.d.lua:23 #1', {
       kind: 'nil',
     })
   }
   public SetCursorPosition(position: number): void {
-    checkSdkReturn(
-      this.native.SetCursorPosition(position),
-      'LineEdit:SetCursorPosition .emmylua/LineEdit.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCursorPosition(position)
+    checkSdkReturn(result, 'LineEdit:SetCursorPosition .emmylua/LineEdit.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public SetCursorBlinkRate(rate: number): void {
-    checkSdkReturn(
-      this.native.SetCursorBlinkRate(rate),
-      'LineEdit:SetCursorBlinkRate .emmylua/LineEdit.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCursorBlinkRate(rate)
+    checkSdkReturn(result, 'LineEdit:SetCursorBlinkRate .emmylua/LineEdit.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public SetMaxLength(length: number): void {
-    checkSdkReturn(
-      this.native.SetMaxLength(length),
-      'LineEdit:SetMaxLength .emmylua/LineEdit.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxLength(length)
+    checkSdkReturn(result, 'LineEdit:SetMaxLength .emmylua/LineEdit.d.lua:35 #1', { kind: 'nil' })
   }
   public SetEchoCharacter(c: number): void {
-    checkSdkReturn(
-      this.native.SetEchoCharacter(c),
-      'LineEdit:SetEchoCharacter .emmylua/LineEdit.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetEchoCharacter(c)
+    checkSdkReturn(result, 'LineEdit:SetEchoCharacter .emmylua/LineEdit.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public SetCursorMovable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetCursorMovable(enable),
-      'LineEdit:SetCursorMovable .emmylua/LineEdit.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCursorMovable(enable)
+    checkSdkReturn(result, 'LineEdit:SetCursorMovable .emmylua/LineEdit.d.lua:43 #1', {
+      kind: 'nil',
+    })
   }
   public SetTextSelectable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTextSelectable(enable),
-      'LineEdit:SetTextSelectable .emmylua/LineEdit.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextSelectable(enable)
+    checkSdkReturn(result, 'LineEdit:SetTextSelectable .emmylua/LineEdit.d.lua:47 #1', {
+      kind: 'nil',
+    })
   }
   public SetTextCopyable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTextCopyable(enable),
-      'LineEdit:SetTextCopyable .emmylua/LineEdit.d.lua:51 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTextCopyable(enable)
+    checkSdkReturn(result, 'LineEdit:SetTextCopyable .emmylua/LineEdit.d.lua:51 #1', {
+      kind: 'nil',
+    })
   }
   public GetText(): string {
     return checkSdkReturn(this.native.GetText(), 'LineEdit:GetText .emmylua/LineEdit.d.lua:54 #1', {
@@ -2148,151 +2036,108 @@ export class ListViewInstance {
     this.native.baseIndent = value
   }
   public UpdateInternalLayout(): void {
-    checkSdkReturn(
-      this.native.UpdateInternalLayout(),
-      'ListView:UpdateInternalLayout .emmylua/ListView.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UpdateInternalLayout()
+    checkSdkReturn(result, 'ListView:UpdateInternalLayout .emmylua/ListView.d.lua:35 #1', {
+      kind: 'nil',
+    })
   }
   public DisableInternalLayoutUpdate(): void {
-    checkSdkReturn(
-      this.native.DisableInternalLayoutUpdate(),
-      'ListView:DisableInternalLayoutUpdate .emmylua/ListView.d.lua:38 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DisableInternalLayoutUpdate()
+    checkSdkReturn(result, 'ListView:DisableInternalLayoutUpdate .emmylua/ListView.d.lua:38 #1', {
+      kind: 'nil',
+    })
   }
   public EnableInternalLayoutUpdate(): void {
-    checkSdkReturn(
-      this.native.EnableInternalLayoutUpdate(),
-      'ListView:EnableInternalLayoutUpdate .emmylua/ListView.d.lua:41 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EnableInternalLayoutUpdate()
+    checkSdkReturn(result, 'ListView:EnableInternalLayoutUpdate .emmylua/ListView.d.lua:41 #1', {
+      kind: 'nil',
+    })
   }
   public AddItem(item: UIElement): void {
-    checkSdkReturn(
-      this.native.AddItem(item.native),
-      'ListView:AddItem .emmylua/ListView.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddItem(item.native)
+    checkSdkReturn(result, 'ListView:AddItem .emmylua/ListView.d.lua:45 #1', { kind: 'nil' })
   }
   public RemoveItem(item: UIElement, ...options: [index?: number]): void {
-    checkSdkReturn(
-      this.native.RemoveItem(item.native, ...options),
-      'ListView:RemoveItem .emmylua/ListView.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveItem(item.native, ...options)
+    checkSdkReturn(result, 'ListView:RemoveItem .emmylua/ListView.d.lua:56 #1', { kind: 'nil' })
   }
   public RemoveAllItems(): void {
-    checkSdkReturn(
-      this.native.RemoveAllItems(),
-      'ListView:RemoveAllItems .emmylua/ListView.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllItems()
+    checkSdkReturn(result, 'ListView:RemoveAllItems .emmylua/ListView.d.lua:63 #1', { kind: 'nil' })
   }
   public SetSelection(index: number): void {
-    checkSdkReturn(
-      this.native.SetSelection(index),
-      'ListView:SetSelection .emmylua/ListView.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelection(index)
+    checkSdkReturn(result, 'ListView:SetSelection .emmylua/ListView.d.lua:67 #1', { kind: 'nil' })
   }
   public SetSelections(indices: ReadonlyArray<number>): void {
-    checkSdkReturn(
-      this.native.SetSelections(indices),
-      'ListView:SetSelections .emmylua/ListView.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelections(indices)
+    checkSdkReturn(result, 'ListView:SetSelections .emmylua/ListView.d.lua:71 #1', { kind: 'nil' })
   }
   public AddSelection(index: number): void {
-    checkSdkReturn(
-      this.native.AddSelection(index),
-      'ListView:AddSelection .emmylua/ListView.d.lua:75 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddSelection(index)
+    checkSdkReturn(result, 'ListView:AddSelection .emmylua/ListView.d.lua:75 #1', { kind: 'nil' })
   }
   public RemoveSelection(index: number): void {
-    checkSdkReturn(
-      this.native.RemoveSelection(index),
-      'ListView:RemoveSelection .emmylua/ListView.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveSelection(index)
+    checkSdkReturn(result, 'ListView:RemoveSelection .emmylua/ListView.d.lua:79 #1', {
+      kind: 'nil',
+    })
   }
   public ToggleSelection(index: number): void {
-    checkSdkReturn(
-      this.native.ToggleSelection(index),
-      'ListView:ToggleSelection .emmylua/ListView.d.lua:83 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ToggleSelection(index)
+    checkSdkReturn(result, 'ListView:ToggleSelection .emmylua/ListView.d.lua:83 #1', {
+      kind: 'nil',
+    })
   }
   public ChangeSelection(delta: number, ...options: [additive?: boolean]): void {
-    checkSdkReturn(
-      this.native.ChangeSelection(delta, ...options),
-      'ListView:ChangeSelection .emmylua/ListView.d.lua:88 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ChangeSelection(delta, ...options)
+    checkSdkReturn(result, 'ListView:ChangeSelection .emmylua/ListView.d.lua:88 #1', {
+      kind: 'nil',
+    })
   }
   public ClearSelection(): void {
-    checkSdkReturn(
-      this.native.ClearSelection(),
-      'ListView:ClearSelection .emmylua/ListView.d.lua:91 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearSelection()
+    checkSdkReturn(result, 'ListView:ClearSelection .emmylua/ListView.d.lua:91 #1', { kind: 'nil' })
   }
   public SetHighlightMode(mode: number): void {
-    checkSdkReturn(
-      this.native.SetHighlightMode(mode),
-      'ListView:SetHighlightMode .emmylua/ListView.d.lua:95 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHighlightMode(mode)
+    checkSdkReturn(result, 'ListView:SetHighlightMode .emmylua/ListView.d.lua:95 #1', {
+      kind: 'nil',
+    })
   }
   public SetMultiselect(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetMultiselect(enable),
-      'ListView:SetMultiselect .emmylua/ListView.d.lua:99 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMultiselect(enable)
+    checkSdkReturn(result, 'ListView:SetMultiselect .emmylua/ListView.d.lua:99 #1', { kind: 'nil' })
   }
   public SetHierarchyMode(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetHierarchyMode(enable),
-      'ListView:SetHierarchyMode .emmylua/ListView.d.lua:103 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHierarchyMode(enable)
+    checkSdkReturn(result, 'ListView:SetHierarchyMode .emmylua/ListView.d.lua:103 #1', {
+      kind: 'nil',
+    })
   }
   public SetBaseIndent(baseIndent: number): void {
-    checkSdkReturn(
-      this.native.SetBaseIndent(baseIndent),
-      'ListView:SetBaseIndent .emmylua/ListView.d.lua:107 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBaseIndent(baseIndent)
+    checkSdkReturn(result, 'ListView:SetBaseIndent .emmylua/ListView.d.lua:107 #1', { kind: 'nil' })
   }
   public SetClearSelectionOnDefocus(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetClearSelectionOnDefocus(enable),
-      'ListView:SetClearSelectionOnDefocus .emmylua/ListView.d.lua:111 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClearSelectionOnDefocus(enable)
+    checkSdkReturn(result, 'ListView:SetClearSelectionOnDefocus .emmylua/ListView.d.lua:111 #1', {
+      kind: 'nil',
+    })
   }
   public SetSelectOnClickEnd(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetSelectOnClickEnd(enable),
-      'ListView:SetSelectOnClickEnd .emmylua/ListView.d.lua:115 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelectOnClickEnd(enable)
+    checkSdkReturn(result, 'ListView:SetSelectOnClickEnd .emmylua/ListView.d.lua:115 #1', {
+      kind: 'nil',
+    })
   }
   public Expand(index: number, enable: boolean, ...options: [recursive?: boolean]): void {
-    checkSdkReturn(
-      this.native.Expand(index, enable, ...options),
-      'ListView:Expand .emmylua/ListView.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Expand(index, enable, ...options)
+    checkSdkReturn(result, 'ListView:Expand .emmylua/ListView.d.lua:121 #1', { kind: 'nil' })
   }
   public ToggleExpand(index: number, ...options: [recursive?: boolean]): void {
-    checkSdkReturn(
-      this.native.ToggleExpand(index, ...options),
-      'ListView:ToggleExpand .emmylua/ListView.d.lua:126 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ToggleExpand(index, ...options)
+    checkSdkReturn(result, 'ListView:ToggleExpand .emmylua/ListView.d.lua:126 #1', { kind: 'nil' })
   }
   public GetNumItems(): number {
     return checkSdkReturn(
@@ -2390,11 +2235,10 @@ export class ListViewInstance {
     )
   }
   public CopySelectedItemsToClipboard(): void {
-    checkSdkReturn(
-      this.native.CopySelectedItemsToClipboard(),
-      'ListView:CopySelectedItemsToClipboard .emmylua/ListView.d.lua:149 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CopySelectedItemsToClipboard()
+    checkSdkReturn(result, 'ListView:CopySelectedItemsToClipboard .emmylua/ListView.d.lua:149 #1', {
+      kind: 'nil',
+    })
   }
   public GetSelectedItem(): UIElement {
     return UIElementInstance.wrap(
@@ -2527,8 +2371,8 @@ export class ListViewInstance {
       }),
     )
   }
-  public InsertItem(index: number, item: UIElement): void
-  public InsertItem(index: number, item: UIElement, parentItem: UIElement): void
+  public InsertItem(...args: [index: number, item: UIElement]): void
+  public InsertItem(...args: [index: number, item: UIElement, parentItem: UIElement]): void
   public InsertItem(
     index: number,
     item: UIElement,
@@ -2536,31 +2380,22 @@ export class ListViewInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.InsertItem(index, item.native),
-          'ListView:InsertItem .emmylua/ListView.d.lua:51 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.InsertItem(index, item.native)
+        checkSdkReturn(result, 'ListView:InsertItem .emmylua/ListView.d.lua:51 #1', { kind: 'nil' })
         return
       }
       case 1: {
         const [parentItem] = options
-        checkSdkReturn(
-          this.native.InsertItem(index, item.native, parentItem.native),
-          'ListView:InsertItem .emmylua/ListView.d.lua:51 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.InsertItem(index, item.native, parentItem.native)
+        checkSdkReturn(result, 'ListView:InsertItem .emmylua/ListView.d.lua:51 #1', { kind: 'nil' })
         return
       }
     }
   }
 
   public RemoveItemByIndex(index: number): void {
-    checkSdkReturn(
-      this.native.RemoveItem(index),
-      'ListView:RemoveItem .emmylua/ListView.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveItem(index)
+    checkSdkReturn(result, 'ListView:RemoveItem .emmylua/ListView.d.lua:60 #1', { kind: 'nil' })
   }
 }
 export type ListView = ListViewInstance
@@ -2609,30 +2444,22 @@ export class MenuInstance {
     return this.native.acceleratorQualifiers
   }
   public SetPopup(element: UIElement): void {
-    checkSdkReturn(
-      this.native.SetPopup(element.native),
-      'Menu:SetPopup .emmylua/Menu.d.lua:18 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPopup(element.native)
+    checkSdkReturn(result, 'Menu:SetPopup .emmylua/Menu.d.lua:18 #1', { kind: 'nil' })
   }
   public SetPopupOffset(offset: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetPopupOffset(offset.native),
-      'Menu:SetPopupOffset .emmylua/Menu.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPopupOffset(offset.native)
+    checkSdkReturn(result, 'Menu:SetPopupOffset .emmylua/Menu.d.lua:22 #1', { kind: 'nil' })
   }
   public ShowPopup(enable: boolean): void {
-    checkSdkReturn(this.native.ShowPopup(enable), 'Menu:ShowPopup .emmylua/Menu.d.lua:31 #1', {
+    const [result] = this.native.ShowPopup(enable)
+    checkSdkReturn(result, 'Menu:ShowPopup .emmylua/Menu.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   public SetAccelerator(key: number, qualifiers: number): void {
-    checkSdkReturn(
-      this.native.SetAccelerator(key, qualifiers),
-      'Menu:SetAccelerator .emmylua/Menu.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAccelerator(key, qualifiers)
+    checkSdkReturn(result, 'Menu:SetAccelerator .emmylua/Menu.d.lua:36 #1', { kind: 'nil' })
   }
   public GetPopup(): UIElement {
     return UIElementInstance.wrap(
@@ -2702,11 +2529,8 @@ export class MenuInstance {
     )
   }
   public SetPopupOffsetXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetPopupOffset(x, y),
-      'Menu:SetPopupOffset .emmylua/Menu.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPopupOffset(x, y)
+    checkSdkReturn(result, 'Menu:SetPopupOffset .emmylua/Menu.d.lua:27 #1', { kind: 'nil' })
   }
 }
 export type Menu = MenuInstance
@@ -2749,18 +2573,12 @@ export class MessageBoxInstance {
     return UIElementInstance.wrap(this.native.window)
   }
   public SetTitle(text: string): void {
-    checkSdkReturn(
-      this.native.SetTitle(text),
-      'MessageBox:SetTitle .emmylua/MessageBox.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTitle(text)
+    checkSdkReturn(result, 'MessageBox:SetTitle .emmylua/MessageBox.d.lua:19 #1', { kind: 'nil' })
   }
   public SetMessage(text: string): void {
-    checkSdkReturn(
-      this.native.SetMessage(text),
-      'MessageBox:SetMessage .emmylua/MessageBox.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMessage(text)
+    checkSdkReturn(result, 'MessageBox:SetMessage .emmylua/MessageBox.d.lua:23 #1', { kind: 'nil' })
   }
   public GetTitle(): string {
     return checkSdkReturn(
@@ -2891,46 +2709,36 @@ export class ProgressBarInstance {
     this.native.showPercentText = value
   }
   public SetOrientation(orientation: number): void {
-    checkSdkReturn(
-      this.native.SetOrientation(orientation),
-      'ProgressBar:SetOrientation .emmylua/ProgressBar.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrientation(orientation)
+    checkSdkReturn(result, 'ProgressBar:SetOrientation .emmylua/ProgressBar.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public SetRange(range: number): void {
-    checkSdkReturn(
-      this.native.SetRange(range),
-      'ProgressBar:SetRange .emmylua/ProgressBar.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRange(range)
+    checkSdkReturn(result, 'ProgressBar:SetRange .emmylua/ProgressBar.d.lua:23 #1', { kind: 'nil' })
   }
   public SetValue(value: number): void {
-    checkSdkReturn(
-      this.native.SetValue(value),
-      'ProgressBar:SetValue .emmylua/ProgressBar.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetValue(value)
+    checkSdkReturn(result, 'ProgressBar:SetValue .emmylua/ProgressBar.d.lua:27 #1', { kind: 'nil' })
   }
   public ChangeValue(delta: number): void {
-    checkSdkReturn(
-      this.native.ChangeValue(delta),
-      'ProgressBar:ChangeValue .emmylua/ProgressBar.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ChangeValue(delta)
+    checkSdkReturn(result, 'ProgressBar:ChangeValue .emmylua/ProgressBar.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public SetLoadingPercentStyle(style: string): void {
-    checkSdkReturn(
-      this.native.SetLoadingPercentStyle(style),
-      'ProgressBar:SetLoadingPercentStyle .emmylua/ProgressBar.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLoadingPercentStyle(style)
+    checkSdkReturn(result, 'ProgressBar:SetLoadingPercentStyle .emmylua/ProgressBar.d.lua:35 #1', {
+      kind: 'nil',
+    })
   }
   public SetShowPercentText(showPercentText: boolean): void {
-    checkSdkReturn(
-      this.native.SetShowPercentText(showPercentText),
-      'ProgressBar:SetShowPercentText .emmylua/ProgressBar.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShowPercentText(showPercentText)
+    checkSdkReturn(result, 'ProgressBar:SetShowPercentText .emmylua/ProgressBar.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public GetOrientation(): number {
     return checkSdkReturn(
@@ -3068,58 +2876,44 @@ export class ScrollBarInstance {
     return SliderInstance.wrap(this.native.slider)
   }
   public SetOrientation(orientation: number): void {
-    checkSdkReturn(
-      this.native.SetOrientation(orientation),
-      'ScrollBar:SetOrientation .emmylua/ScrollBar.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrientation(orientation)
+    checkSdkReturn(result, 'ScrollBar:SetOrientation .emmylua/ScrollBar.d.lua:22 #1', {
+      kind: 'nil',
+    })
   }
   public SetRange(range: number): void {
-    checkSdkReturn(
-      this.native.SetRange(range),
-      'ScrollBar:SetRange .emmylua/ScrollBar.d.lua:26 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRange(range)
+    checkSdkReturn(result, 'ScrollBar:SetRange .emmylua/ScrollBar.d.lua:26 #1', { kind: 'nil' })
   }
   public SetValue(value: number): void {
-    checkSdkReturn(
-      this.native.SetValue(value),
-      'ScrollBar:SetValue .emmylua/ScrollBar.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetValue(value)
+    checkSdkReturn(result, 'ScrollBar:SetValue .emmylua/ScrollBar.d.lua:30 #1', { kind: 'nil' })
   }
   public ChangeValue(delta: number): void {
-    checkSdkReturn(
-      this.native.ChangeValue(delta),
-      'ScrollBar:ChangeValue .emmylua/ScrollBar.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ChangeValue(delta)
+    checkSdkReturn(result, 'ScrollBar:ChangeValue .emmylua/ScrollBar.d.lua:34 #1', { kind: 'nil' })
   }
   public SetScrollStep(step: number): void {
-    checkSdkReturn(
-      this.native.SetScrollStep(step),
-      'ScrollBar:SetScrollStep .emmylua/ScrollBar.d.lua:38 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScrollStep(step)
+    checkSdkReturn(result, 'ScrollBar:SetScrollStep .emmylua/ScrollBar.d.lua:38 #1', {
+      kind: 'nil',
+    })
   }
   public SetStepFactor(factor: number): void {
-    checkSdkReturn(
-      this.native.SetStepFactor(factor),
-      'ScrollBar:SetStepFactor .emmylua/ScrollBar.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetStepFactor(factor)
+    checkSdkReturn(result, 'ScrollBar:SetStepFactor .emmylua/ScrollBar.d.lua:42 #1', {
+      kind: 'nil',
+    })
   }
   public StepBack(): void {
-    checkSdkReturn(this.native.StepBack(), 'ScrollBar:StepBack .emmylua/ScrollBar.d.lua:45 #1', {
+    const [result] = this.native.StepBack()
+    checkSdkReturn(result, 'ScrollBar:StepBack .emmylua/ScrollBar.d.lua:45 #1', {
       kind: 'nil',
     })
   }
   public StepForward(): void {
-    checkSdkReturn(
-      this.native.StepForward(),
-      'ScrollBar:StepForward .emmylua/ScrollBar.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.StepForward()
+    checkSdkReturn(result, 'ScrollBar:StepForward .emmylua/ScrollBar.d.lua:48 #1', { kind: 'nil' })
   }
   public GetOrientation(): number {
     return checkSdkReturn(
@@ -3281,74 +3075,64 @@ export class ScrollViewInstance {
     this.native.scrollSnapEpsilon = value
   }
   public SetContentElement(element: UIElement): void {
-    checkSdkReturn(
-      this.native.SetContentElement(element.native),
-      'ScrollView:SetContentElement .emmylua/ScrollView.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetContentElement(element.native)
+    checkSdkReturn(result, 'ScrollView:SetContentElement .emmylua/ScrollView.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public SetViewPosition(position: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetViewPosition(position.native),
-      'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewPosition(position.native)
+    checkSdkReturn(result, 'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public SetScrollBarsVisible(horizontal: boolean, vertical: boolean): void {
-    checkSdkReturn(
-      this.native.SetScrollBarsVisible(horizontal, vertical),
-      'ScrollView:SetScrollBarsVisible .emmylua/ScrollView.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScrollBarsVisible(horizontal, vertical)
+    checkSdkReturn(result, 'ScrollView:SetScrollBarsVisible .emmylua/ScrollView.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public SetScrollBarsAutoVisible(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetScrollBarsAutoVisible(enable),
-      'ScrollView:SetScrollBarsAutoVisible .emmylua/ScrollView.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScrollBarsAutoVisible(enable)
+    checkSdkReturn(result, 'ScrollView:SetScrollBarsAutoVisible .emmylua/ScrollView.d.lua:43 #1', {
+      kind: 'nil',
+    })
   }
   public SetScrollStep(step: number): void {
-    checkSdkReturn(
-      this.native.SetScrollStep(step),
-      'ScrollView:SetScrollStep .emmylua/ScrollView.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScrollStep(step)
+    checkSdkReturn(result, 'ScrollView:SetScrollStep .emmylua/ScrollView.d.lua:47 #1', {
+      kind: 'nil',
+    })
   }
   public SetPageStep(step: number): void {
-    checkSdkReturn(
-      this.native.SetPageStep(step),
-      'ScrollView:SetPageStep .emmylua/ScrollView.d.lua:51 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPageStep(step)
+    checkSdkReturn(result, 'ScrollView:SetPageStep .emmylua/ScrollView.d.lua:51 #1', {
+      kind: 'nil',
+    })
   }
   public SetScrollDeceleration(deceleration: number): void {
-    checkSdkReturn(
-      this.native.SetScrollDeceleration(deceleration),
-      'ScrollView:SetScrollDeceleration .emmylua/ScrollView.d.lua:55 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScrollDeceleration(deceleration)
+    checkSdkReturn(result, 'ScrollView:SetScrollDeceleration .emmylua/ScrollView.d.lua:55 #1', {
+      kind: 'nil',
+    })
   }
   public SetScrollSnapEpsilon(snap: number): void {
-    checkSdkReturn(
-      this.native.SetScrollSnapEpsilon(snap),
-      'ScrollView:SetScrollSnapEpsilon .emmylua/ScrollView.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScrollSnapEpsilon(snap)
+    checkSdkReturn(result, 'ScrollView:SetScrollSnapEpsilon .emmylua/ScrollView.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoDisableChildren(disable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoDisableChildren(disable),
-      'ScrollView:SetAutoDisableChildren .emmylua/ScrollView.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoDisableChildren(disable)
+    checkSdkReturn(result, 'ScrollView:SetAutoDisableChildren .emmylua/ScrollView.d.lua:63 #1', {
+      kind: 'nil',
+    })
   }
   public SetAutoDisableThreshold(amount: number): void {
-    checkSdkReturn(
-      this.native.SetAutoDisableThreshold(amount),
-      'ScrollView:SetAutoDisableThreshold .emmylua/ScrollView.d.lua:67 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoDisableThreshold(amount)
+    checkSdkReturn(result, 'ScrollView:SetAutoDisableThreshold .emmylua/ScrollView.d.lua:67 #1', {
+      kind: 'nil',
+    })
   }
   public GetViewPosition(): IntVector2 {
     return IntVector2Instance.wrap(
@@ -3493,11 +3277,10 @@ export class ScrollViewInstance {
     )
   }
   public SetViewPositionXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetViewPosition(x, y),
-      'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetViewPosition(x, y)
+    checkSdkReturn(result, 'ScrollView:SetViewPosition .emmylua/ScrollView.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type ScrollView = ScrollViewInstance
@@ -3552,35 +3335,28 @@ export class SliderInstance {
     this.native.repeatRate = value
   }
   public SetOrientation(orientation: number): void {
-    checkSdkReturn(
-      this.native.SetOrientation(orientation),
-      'Slider:SetOrientation .emmylua/Slider.d.lua:18 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrientation(orientation)
+    checkSdkReturn(result, 'Slider:SetOrientation .emmylua/Slider.d.lua:18 #1', { kind: 'nil' })
   }
   public SetRange(range: number): void {
-    checkSdkReturn(this.native.SetRange(range), 'Slider:SetRange .emmylua/Slider.d.lua:22 #1', {
+    const [result] = this.native.SetRange(range)
+    checkSdkReturn(result, 'Slider:SetRange .emmylua/Slider.d.lua:22 #1', {
       kind: 'nil',
     })
   }
   public SetValue(value: number): void {
-    checkSdkReturn(this.native.SetValue(value), 'Slider:SetValue .emmylua/Slider.d.lua:26 #1', {
+    const [result] = this.native.SetValue(value)
+    checkSdkReturn(result, 'Slider:SetValue .emmylua/Slider.d.lua:26 #1', {
       kind: 'nil',
     })
   }
   public ChangeValue(delta: number): void {
-    checkSdkReturn(
-      this.native.ChangeValue(delta),
-      'Slider:ChangeValue .emmylua/Slider.d.lua:30 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ChangeValue(delta)
+    checkSdkReturn(result, 'Slider:ChangeValue .emmylua/Slider.d.lua:30 #1', { kind: 'nil' })
   }
   public SetRepeatRate(rate: number): void {
-    checkSdkReturn(
-      this.native.SetRepeatRate(rate),
-      'Slider:SetRepeatRate .emmylua/Slider.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRepeatRate(rate)
+    checkSdkReturn(result, 'Slider:SetRepeatRate .emmylua/Slider.d.lua:34 #1', { kind: 'nil' })
   }
   public GetOrientation(): number {
     return checkSdkReturn(
@@ -3667,7 +3443,8 @@ export class ToolTipInstance {
     this.native.delay = value
   }
   public SetDelay(delay: number): void {
-    checkSdkReturn(this.native.SetDelay(delay), 'ToolTip:SetDelay .emmylua/ToolTip.d.lua:14 #1', {
+    const [result] = this.native.SetDelay(delay)
+    checkSdkReturn(result, 'ToolTip:SetDelay .emmylua/ToolTip.d.lua:14 #1', {
       kind: 'nil',
     })
   }
@@ -3722,18 +3499,16 @@ export class UISelectableInstance {
     this.native.hoverColor = value.native
   }
   public SetSelectionColor(color: Color): void {
-    checkSdkReturn(
-      this.native.SetSelectionColor(color.native),
-      'UISelectable:SetSelectionColor .emmylua/UISelectable.d.lua:15 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelectionColor(color.native)
+    checkSdkReturn(result, 'UISelectable:SetSelectionColor .emmylua/UISelectable.d.lua:15 #1', {
+      kind: 'nil',
+    })
   }
   public SetHoverColor(color: Color): void {
-    checkSdkReturn(
-      this.native.SetHoverColor(color.native),
-      'UISelectable:SetHoverColor .emmylua/UISelectable.d.lua:19 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetHoverColor(color.native)
+    checkSdkReturn(result, 'UISelectable:SetHoverColor .emmylua/UISelectable.d.lua:19 #1', {
+      kind: 'nil',
+    })
   }
   public GetSelectionColor(): Color {
     return ColorInstance.wrap(
@@ -3799,26 +3574,22 @@ export class View3DInstance {
     this.native.autoUpdate = value
   }
   public SetView(scene: Scene, camera: Camera, ...options: [ownScene?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetView(scene.native, camera.native, ...options),
-      'View3D:SetView .emmylua/View3D.d.lua:17 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetView(scene.native, camera.native, ...options)
+    checkSdkReturn(result, 'View3D:SetView .emmylua/View3D.d.lua:17 #1', { kind: 'nil' })
   }
   public SetFormat(format: number): void {
-    checkSdkReturn(this.native.SetFormat(format), 'View3D:SetFormat .emmylua/View3D.d.lua:21 #1', {
+    const [result] = this.native.SetFormat(format)
+    checkSdkReturn(result, 'View3D:SetFormat .emmylua/View3D.d.lua:21 #1', {
       kind: 'nil',
     })
   }
   public SetAutoUpdate(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoUpdate(enable),
-      'View3D:SetAutoUpdate .emmylua/View3D.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoUpdate(enable)
+    checkSdkReturn(result, 'View3D:SetAutoUpdate .emmylua/View3D.d.lua:25 #1', { kind: 'nil' })
   }
   public QueueUpdate(): void {
-    checkSdkReturn(this.native.QueueUpdate(), 'View3D:QueueUpdate .emmylua/View3D.d.lua:28 #1', {
+    const [result] = this.native.QueueUpdate()
+    checkSdkReturn(result, 'View3D:QueueUpdate .emmylua/View3D.d.lua:28 #1', {
       kind: 'nil',
     })
   }
@@ -3971,72 +3742,52 @@ export class WindowInstance {
     this.native.modalAutoDismiss = value
   }
   public SetMovable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetMovable(enable),
-      'Window:SetMovable .emmylua/Window.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMovable(enable)
+    checkSdkReturn(result, 'Window:SetMovable .emmylua/Window.d.lua:47 #1', { kind: 'nil' })
   }
   public SetResizable(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetResizable(enable),
-      'Window:SetResizable .emmylua/Window.d.lua:51 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetResizable(enable)
+    checkSdkReturn(result, 'Window:SetResizable .emmylua/Window.d.lua:51 #1', { kind: 'nil' })
   }
   public SetFixedWidthResizing(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFixedWidthResizing(enable),
-      'Window:SetFixedWidthResizing .emmylua/Window.d.lua:55 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedWidthResizing(enable)
+    checkSdkReturn(result, 'Window:SetFixedWidthResizing .emmylua/Window.d.lua:55 #1', {
+      kind: 'nil',
+    })
   }
   public SetFixedHeightResizing(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFixedHeightResizing(enable),
-      'Window:SetFixedHeightResizing .emmylua/Window.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFixedHeightResizing(enable)
+    checkSdkReturn(result, 'Window:SetFixedHeightResizing .emmylua/Window.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public SetResizeBorder(rect: IntRect): void {
-    checkSdkReturn(
-      this.native.SetResizeBorder(rect.native),
-      'Window:SetResizeBorder .emmylua/Window.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetResizeBorder(rect.native)
+    checkSdkReturn(result, 'Window:SetResizeBorder .emmylua/Window.d.lua:63 #1', { kind: 'nil' })
   }
   public SetModal(modal: boolean): void {
-    checkSdkReturn(this.native.SetModal(modal), 'Window:SetModal .emmylua/Window.d.lua:67 #1', {
+    const [result] = this.native.SetModal(modal)
+    checkSdkReturn(result, 'Window:SetModal .emmylua/Window.d.lua:67 #1', {
       kind: 'nil',
     })
   }
   public SetModalShadeColor(color: Color): void {
-    checkSdkReturn(
-      this.native.SetModalShadeColor(color.native),
-      'Window:SetModalShadeColor .emmylua/Window.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModalShadeColor(color.native)
+    checkSdkReturn(result, 'Window:SetModalShadeColor .emmylua/Window.d.lua:71 #1', { kind: 'nil' })
   }
   public SetModalFrameColor(color: Color): void {
-    checkSdkReturn(
-      this.native.SetModalFrameColor(color.native),
-      'Window:SetModalFrameColor .emmylua/Window.d.lua:75 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModalFrameColor(color.native)
+    checkSdkReturn(result, 'Window:SetModalFrameColor .emmylua/Window.d.lua:75 #1', { kind: 'nil' })
   }
   public SetModalFrameSize(size: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetModalFrameSize(size.native),
-      'Window:SetModalFrameSize .emmylua/Window.d.lua:79 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModalFrameSize(size.native)
+    checkSdkReturn(result, 'Window:SetModalFrameSize .emmylua/Window.d.lua:79 #1', { kind: 'nil' })
   }
   public SetModalAutoDismiss(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetModalAutoDismiss(enable),
-      'Window:SetModalAutoDismiss .emmylua/Window.d.lua:83 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetModalAutoDismiss(enable)
+    checkSdkReturn(result, 'Window:SetModalAutoDismiss .emmylua/Window.d.lua:83 #1', {
+      kind: 'nil',
+    })
   }
   public IsMovable(): boolean {
     return checkSdkReturn(this.native.IsMovable(), 'Window:IsMovable .emmylua/Window.d.lua:86 #1', {

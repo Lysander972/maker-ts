@@ -34,14 +34,14 @@ declare module 'maker/internal' {
     placeholder: UIElement
     placeholderText: string
     resizePopup: boolean
-    AddItem(item: UIElement): undefined
-    InsertItem(index: number, item: UIElement): undefined
-    RemoveItem(item: UIElement): undefined
-    RemoveItem(index: number): undefined
-    RemoveAllItems(): undefined
-    SetSelection(index: number): undefined
-    SetPlaceholderText(text: string): undefined
-    SetResizePopup(enable: boolean): undefined
+    AddItem(item: UIElement): LuaMultiReturn<[undefined]>
+    InsertItem(index: number, item: UIElement): LuaMultiReturn<[undefined]>
+    RemoveItem(item: UIElement): LuaMultiReturn<[undefined]>
+    RemoveItem(index: number): LuaMultiReturn<[undefined]>
+    RemoveAllItems(): LuaMultiReturn<[undefined]>
+    SetSelection(index: number): LuaMultiReturn<[undefined]>
+    SetPlaceholderText(text: string): LuaMultiReturn<[undefined]>
+    SetResizePopup(enable: boolean): LuaMultiReturn<[undefined]>
     GetNumItems(): number
     GetItem(index: number): UIElement
     GetItems(): ReadonlyArray<UIElement>

@@ -40,21 +40,21 @@ declare module 'maker/internal' {
     WEIGHT_NLERP: boolean
     INHERIT_PARENT_ROTATION: boolean
     GetTargetNode(): Node
-    SetTargetNode(targetNode: Node): undefined
+    SetTargetNode(targetNode: Node): LuaMultiReturn<[undefined]>
     GetTargetName(): string
-    SetTargetName(nodeName: string): undefined
+    SetTargetName(nodeName: string): LuaMultiReturn<[undefined]>
     GetTargetPosition(): Vector3
-    SetTargetPosition(targetPosition: Vector3): undefined
+    SetTargetPosition(targetPosition: Vector3): LuaMultiReturn<[undefined]>
     GetTargetRotation(): Quaternion
-    SetTargetRotation(targetRotation: Quaternion): undefined
+    SetTargetRotation(targetRotation: Quaternion): LuaMultiReturn<[undefined]>
     GetChainLength(): number
-    SetChainLength(chainLength: number): undefined
+    SetChainLength(chainLength: number): LuaMultiReturn<[undefined]>
     GetWeight(): number
-    SetWeight(weight: number): undefined
+    SetWeight(weight: number): LuaMultiReturn<[undefined]>
     GetRotationWeight(): number
-    SetRotationWeight(weight: number): undefined
+    SetRotationWeight(weight: number): LuaMultiReturn<[undefined]>
     GetRotationDecay(): number
-    SetRotationDecay(decay: number): undefined
+    SetRotationDecay(decay: number): LuaMultiReturn<[undefined]>
   }
   const IKEffector: {}
 }

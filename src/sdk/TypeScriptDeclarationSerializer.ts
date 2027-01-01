@@ -377,12 +377,7 @@ export class TypeScriptDeclarationSerializer {
         for (const value of this.returnTypes(a.slice(8)))
           returns.push(this.typeScriptType(this.annotationType(value)))
     }
-    const result: string =
-      returns.length > 1
-        ? 'LuaMultiReturn<[' + returns.join(',') + ']>'
-        : returns.length === 0
-          ? 'void'
-          : returns.join('')
+    const result: string = this.resultType(returns)
     return [...this.overloads(e, name), `${name}(${this.argumentsList(params)}): ${result};`].join(
       '\n',
     )
@@ -473,19 +468,26 @@ export class TypeScriptDeclarationSerializer {
       return [type, ...this.returnTypes(tail.slice(comma + 1).trim())]
     return this.splitParameters(type)
   }
-  private callbackResult(value: string): string {
+  // 显式 nil 有一个受检返回槽，未声明返回值的方法才是 void。
+  private resultType(returns: readonly string[]): string {
+    if (returns.length === 0) return 'void'
+    if (returns.length > 1 || returns.includes('undefined'))
+      return 'LuaMultiReturn<[' + returns.join(',') + ']>'
+    return returns.join('')
+  }
+  private callbackResult(value: string, method: boolean): string {
     if (!value.startsWith(':')) return 'void'
     const returns: string[] = this.returnTypes(value.slice(1)).map((part: string): string =>
       this.typeScriptType(part),
     )
-    return returns.length > 1 ? 'LuaMultiReturn<[' + returns.join(',') + ']>' : returns.join('')
+    return method || returns.length > 1 ? this.resultType(returns) : returns.join('')
   }
   private functionType(value: string, separator: string = ' => '): string {
     const open: number = value.indexOf('(')
     const close: number = this.closingParenthesis(value, open)
     const parameters: string = this.parameterTypes(value.slice(open + 1, close))
     const returnAnnotation: string = value.slice(close + 1).trim()
-    const result: string = this.callbackResult(returnAnnotation)
+    const result: string = this.callbackResult(returnAnnotation, separator === ': ')
     const callback: string = parameters === '' ? 'this: void' : 'this: void, ' + parameters
     if (returnAnnotation.startsWith('|'))
       return '((' + callback + ') => void) | ' + this.typeScriptType(returnAnnotation.slice(1))

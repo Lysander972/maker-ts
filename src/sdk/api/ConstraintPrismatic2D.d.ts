@@ -35,14 +35,14 @@ declare module 'maker/internal' {
     enableMotor: boolean
     maxMotorForce: number
     motorSpeed: number
-    SetAnchor(anchor: Vector2): undefined
-    SetAxis(axis: Vector2): undefined
-    SetEnableLimit(enableLimit: boolean): undefined
-    SetLowerTranslation(lowerTranslation: number): undefined
-    SetUpperTranslation(upperTranslation: number): undefined
-    SetEnableMotor(enableMotor: boolean): undefined
-    SetMaxMotorForce(maxMotorForce: number): undefined
-    SetMotorSpeed(motorSpeed: number): undefined
+    SetAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetAxis(axis: Vector2): LuaMultiReturn<[undefined]>
+    SetEnableLimit(enableLimit: boolean): LuaMultiReturn<[undefined]>
+    SetLowerTranslation(lowerTranslation: number): LuaMultiReturn<[undefined]>
+    SetUpperTranslation(upperTranslation: number): LuaMultiReturn<[undefined]>
+    SetEnableMotor(enableMotor: boolean): LuaMultiReturn<[undefined]>
+    SetMaxMotorForce(maxMotorForce: number): LuaMultiReturn<[undefined]>
+    SetMotorSpeed(motorSpeed: number): LuaMultiReturn<[undefined]>
     GetAnchor(): Vector2
     GetAxis(): Vector2
     GetEnableLimit(): boolean

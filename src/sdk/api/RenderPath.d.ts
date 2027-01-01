@@ -59,7 +59,7 @@ declare module 'maker/internal' {
     sRGB: boolean
     persistent: boolean
     roundUpSize: boolean
-    Load(element: XMLElement): undefined
+    Load(element: XMLElement): LuaMultiReturn<[undefined]>
   }
   const RenderTargetInfo: {
     (): RenderTargetInfo
@@ -90,24 +90,28 @@ declare module 'maker/internal' {
     useLitBase: boolean
     vertexLights: boolean
     eventName: string
-    Load(element: XMLElement): undefined
-    SetTextureName(unit: TextureUnit, name: string): undefined
-    SetBuiltinTexture(unit: TextureUnit, texture: BuiltinTexture): undefined
+    Load(element: XMLElement): LuaMultiReturn<[undefined]>
+    SetTextureName(unit: TextureUnit, name: string): LuaMultiReturn<[undefined]>
+    SetBuiltinTexture(unit: TextureUnit, texture: BuiltinTexture): LuaMultiReturn<[undefined]>
     SetInput(
       semantic: string,
       name: string,
       type?: RenderPathInputType,
       optional?: boolean,
-    ): undefined
-    RemoveInput(semantic: string): undefined
-    SetConditionalShaderDefines(condition: string, vsDefines: string, psDefines: string): undefined
-    SetShaderParameter(name: string, value: VariantInput): undefined
-    RemoveShaderParameter(name: string): undefined
-    SetNumOutputs(num: number): undefined
-    SetOutput(index: number, name: string, face: CubeMapFace): undefined
-    SetOutputName(index: number, name: string): undefined
-    SetOutputFace(index: number, face: CubeMapFace): undefined
-    SetDepthStencilName(name: string): undefined
+    ): LuaMultiReturn<[undefined]>
+    RemoveInput(semantic: string): LuaMultiReturn<[undefined]>
+    SetConditionalShaderDefines(
+      condition: string,
+      vsDefines: string,
+      psDefines: string,
+    ): LuaMultiReturn<[undefined]>
+    SetShaderParameter(name: string, value: VariantInput): LuaMultiReturn<[undefined]>
+    RemoveShaderParameter(name: string): LuaMultiReturn<[undefined]>
+    SetNumOutputs(num: number): LuaMultiReturn<[undefined]>
+    SetOutput(index: number, name: string, face: CubeMapFace): LuaMultiReturn<[undefined]>
+    SetOutputName(index: number, name: string): LuaMultiReturn<[undefined]>
+    SetOutputFace(index: number, face: CubeMapFace): LuaMultiReturn<[undefined]>
+    SetDepthStencilName(name: string): LuaMultiReturn<[undefined]>
     GetTextureName(unit: TextureUnit): string
     GetBuiltinTexture(unit: TextureUnit): BuiltinTexture
     GetShaderParameter(name: string): Variant
@@ -125,21 +129,21 @@ declare module 'maker/internal' {
     Clone(): RenderPath
     Load(file: XMLFile): boolean
     Append(file: XMLFile): boolean
-    SetEnabled(tag: string, active: boolean): undefined
+    SetEnabled(tag: string, active: boolean): LuaMultiReturn<[undefined]>
     IsEnabled(tag: string): boolean
     IsAdded(tag: string): boolean
-    ToggleEnabled(tag: string): undefined
-    SetRenderTarget(index: number, info: RenderTargetInfo): undefined
-    AddRenderTarget(info: RenderTargetInfo): undefined
-    RemoveRenderTarget(name: string): undefined
-    RemoveRenderTarget(index: number): undefined
-    RemoveRenderTargets(tag: string): undefined
-    SetCommand(index: number, command: RenderPathCommand): undefined
-    AddCommand(command: RenderPathCommand): undefined
-    InsertCommand(index: number, command: RenderPathCommand): undefined
-    RemoveCommand(index: number): undefined
-    RemoveCommands(tag: string): undefined
-    SetShaderParameter(name: string, value: VariantInput): undefined
+    ToggleEnabled(tag: string): LuaMultiReturn<[undefined]>
+    SetRenderTarget(index: number, info: RenderTargetInfo): LuaMultiReturn<[undefined]>
+    AddRenderTarget(info: RenderTargetInfo): LuaMultiReturn<[undefined]>
+    RemoveRenderTarget(name: string): LuaMultiReturn<[undefined]>
+    RemoveRenderTarget(index: number): LuaMultiReturn<[undefined]>
+    RemoveRenderTargets(tag: string): LuaMultiReturn<[undefined]>
+    SetCommand(index: number, command: RenderPathCommand): LuaMultiReturn<[undefined]>
+    AddCommand(command: RenderPathCommand): LuaMultiReturn<[undefined]>
+    InsertCommand(index: number, command: RenderPathCommand): LuaMultiReturn<[undefined]>
+    RemoveCommand(index: number): LuaMultiReturn<[undefined]>
+    RemoveCommands(tag: string): LuaMultiReturn<[undefined]>
+    SetShaderParameter(name: string, value: VariantInput): LuaMultiReturn<[undefined]>
     GetNumRenderTargets(): number
     GetNumCommands(): number
     GetCommand(index: number): RenderPathCommand

@@ -23,11 +23,11 @@ declare module 'maker/internal' {
     showPopup: boolean
     acceleratorKey: number
     acceleratorQualifiers: number
-    SetPopup(element: UIElement): undefined
-    SetPopupOffset(offset: IntVector2): undefined
-    SetPopupOffset(x: number, y: number): undefined
-    ShowPopup(enable: boolean): undefined
-    SetAccelerator(key: number, qualifiers: number): undefined
+    SetPopup(element: UIElement): LuaMultiReturn<[undefined]>
+    SetPopupOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetPopupOffset(x: number, y: number): LuaMultiReturn<[undefined]>
+    ShowPopup(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAccelerator(key: number, qualifiers: number): LuaMultiReturn<[undefined]>
     GetPopup(): UIElement
     GetPopupOffset(): IntVector2
     GetShowPopup(): boolean

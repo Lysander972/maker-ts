@@ -10,9 +10,9 @@ declare module 'maker/internal' {
     | 'GetInstanceNode'
   > {
     numInstanceNodes: number
-    AddInstanceNode(node: Node): undefined
-    RemoveInstanceNode(node: Node): undefined
-    RemoveAllInstanceNodes(): undefined
+    AddInstanceNode(node: Node): LuaMultiReturn<[undefined]>
+    RemoveInstanceNode(node: Node): LuaMultiReturn<[undefined]>
+    RemoveAllInstanceNodes(): LuaMultiReturn<[undefined]>
     GetNumInstanceNodes(): number
     GetInstanceNode(index: number): Node
   }

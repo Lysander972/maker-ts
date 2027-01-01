@@ -31,15 +31,15 @@ declare module 'maker/internal' {
     GetLanguageIndex(language: string): number
     GetLanguage(): string
     GetLanguage(index: number): string
-    SetLanguage(language: string): undefined
-    SetLanguage(index: number): undefined
+    SetLanguage(language: string): LuaMultiReturn<[undefined]>
+    SetLanguage(index: number): LuaMultiReturn<[undefined]>
     Get(id: string): string
-    Reset(): undefined
-    LoadJSON(source: JSONValue): undefined
-    LoadJSONFile(name: string): undefined
-    SetUserPrefPath(path: string): undefined
+    Reset(): LuaMultiReturn<[undefined]>
+    LoadJSON(source: JSONValue): LuaMultiReturn<[undefined]>
+    LoadJSONFile(name: string): LuaMultiReturn<[undefined]>
+    SetUserPrefPath(path: string): LuaMultiReturn<[undefined]>
     ReadUserPrefLanguage(): string
-    SaveUserPrefLanguage(language: string): undefined
+    SaveUserPrefLanguage(language: string): LuaMultiReturn<[undefined]>
     GetSystemLanguage(): string
     MatchLanguage(lang: string): string
     MatchLanguage(lang: string, availableLangs: string): string

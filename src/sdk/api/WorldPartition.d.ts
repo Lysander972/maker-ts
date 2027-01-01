@@ -37,14 +37,14 @@ declare module 'maker/internal' {
       cellSize: number,
       loadingRange: number,
       unloadMargin?: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     LoadWorldData(worldPartitionJsonPath: string): boolean
     GetNumGridLevels(): number
-    SetDebugDrawEnabled(enabled: boolean): undefined
+    SetDebugDrawEnabled(enabled: boolean): LuaMultiReturn<[undefined]>
     GetDebugDrawEnabled(): boolean
-    SetMaxLoadingCells(maxCells: number): undefined
+    SetMaxLoadingCells(maxCells: number): LuaMultiReturn<[undefined]>
     GetMaxLoadingCells(): number
-    SetActivationBudgetUsec(usec: number): undefined
+    SetActivationBudgetUsec(usec: number): LuaMultiReturn<[undefined]>
     GetActivationBudgetUsec(): number
     IsInitialLoadComplete(): boolean
     GetLoadingProgress(): number

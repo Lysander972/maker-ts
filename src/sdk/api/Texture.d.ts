@@ -71,17 +71,20 @@ declare module 'maker/internal' {
     levelsDirty: boolean
     backupTexture: Texture
     usage: TextureUsage
-    SetComputeWrite(enabled: boolean): undefined
+    SetComputeWrite(enabled: boolean): LuaMultiReturn<[undefined]>
     IsComputeWrite(): boolean
-    SetNumLevels(levels: number): undefined
-    SetFilterMode(filter: TextureFilterMode): undefined
-    SetAddressMode(coord: TextureCoordinate, address: TextureAddressMode): undefined
-    SetAnisotropy(level: number): undefined
-    SetBorderColor(color: Color): undefined
-    SetShadowCompare(enable: boolean): undefined
-    SetSRGB(enable: boolean): undefined
-    SetBackupTexture(texture: Texture): undefined
-    SetMipsToSkip(quality: MaterialQuality, toSkip: number): undefined
+    SetNumLevels(levels: number): LuaMultiReturn<[undefined]>
+    SetFilterMode(filter: TextureFilterMode): LuaMultiReturn<[undefined]>
+    SetAddressMode(
+      coord: TextureCoordinate,
+      address: TextureAddressMode,
+    ): LuaMultiReturn<[undefined]>
+    SetAnisotropy(level: number): LuaMultiReturn<[undefined]>
+    SetBorderColor(color: Color): LuaMultiReturn<[undefined]>
+    SetShadowCompare(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSRGB(enable: boolean): LuaMultiReturn<[undefined]>
+    SetBackupTexture(texture: Texture): LuaMultiReturn<[undefined]>
+    SetMipsToSkip(quality: MaterialQuality, toSkip: number): LuaMultiReturn<[undefined]>
     GetFormat(): number
     IsCompressed(): boolean
     GetLevels(): number
@@ -108,11 +111,11 @@ declare module 'maker/internal' {
     GetDataAsync(
       level: number,
       callback: (this: void, success: boolean, image: Image) => undefined,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GetDataAsyncCPU(
       level: number,
       callback: (this: void, success: boolean, texture: CPUTexture) => undefined,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
   }
   const Texture: {}
 }

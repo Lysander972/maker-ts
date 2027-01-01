@@ -13,17 +13,21 @@ declare module 'maker/internal' {
     length: number
     layer: number
     blendMode: AnimationBlendMode
-    SetStartBone(bone: Bone): undefined
-    SetLooped(looped: boolean): undefined
-    SetWeight(weight: number): undefined
-    SetTime(time: number): undefined
-    SetBoneWeight(name: string, weight: number, recursive?: boolean): undefined
-    SetBoneWeight(nameHash: StringHash | string, weight: number, recursive?: boolean): undefined
-    SetBoneWeight(index: number, weight: number, recursive?: boolean): undefined
-    AddWeight(delta: number): undefined
-    AddTime(delta: number): undefined
-    SetLayer(layer: number): undefined
-    SetBlendMode(mode: AnimationBlendMode): undefined
+    SetStartBone(bone: Bone): LuaMultiReturn<[undefined]>
+    SetLooped(looped: boolean): LuaMultiReturn<[undefined]>
+    SetWeight(weight: number): LuaMultiReturn<[undefined]>
+    SetTime(time: number): LuaMultiReturn<[undefined]>
+    SetBoneWeight(name: string, weight: number, recursive?: boolean): LuaMultiReturn<[undefined]>
+    SetBoneWeight(
+      nameHash: StringHash | string,
+      weight: number,
+      recursive?: boolean,
+    ): LuaMultiReturn<[undefined]>
+    SetBoneWeight(index: number, weight: number, recursive?: boolean): LuaMultiReturn<[undefined]>
+    AddWeight(delta: number): LuaMultiReturn<[undefined]>
+    AddTime(delta: number): LuaMultiReturn<[undefined]>
+    SetLayer(layer: number): LuaMultiReturn<[undefined]>
+    SetBlendMode(mode: AnimationBlendMode): LuaMultiReturn<[undefined]>
     GetAnimation(): Animation
     GetStartBone(): Bone
     GetBoneWeight(name: string): number

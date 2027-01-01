@@ -54,28 +54,28 @@ declare module 'maker/internal' {
       damping: number,
       steers: boolean,
       drives: boolean,
-    ): undefined
-    ClearWheels(): undefined
+    ): LuaMultiReturn<[undefined]>
+    ClearWheels(): LuaMultiReturn<[undefined]>
     GetWheelCount(): number
-    SetInput(throttle: number, steer: number, brake: number): undefined
-    SetMaxDriveForce(force: number): undefined
+    SetInput(throttle: number, steer: number, brake: number): LuaMultiReturn<[undefined]>
+    SetMaxDriveForce(force: number): LuaMultiReturn<[undefined]>
     GetMaxDriveForce(): number
-    SetMaxSteerAngle(degrees: number): undefined
+    SetMaxSteerAngle(degrees: number): LuaMultiReturn<[undefined]>
     GetMaxSteerAngle(): number
-    SetSteerSpeedFalloff(perMs: number): undefined
+    SetSteerSpeedFalloff(perMs: number): LuaMultiReturn<[undefined]>
     GetSteerSpeedFalloff(): number
-    SetMaxSpeed(metersPerSecond: number): undefined
+    SetMaxSpeed(metersPerSecond: number): LuaMultiReturn<[undefined]>
     GetMaxSpeed(): number
-    SetGrip(grip: number): undefined
+    SetGrip(grip: number): LuaMultiReturn<[undefined]>
     GetGrip(): number
-    SetRollingResistance(perStep: number): undefined
+    SetRollingResistance(perStep: number): LuaMultiReturn<[undefined]>
     GetRollingResistance(): number
     GetForwardSpeed(): number
     GetWheelCompression(index: number): number
     IsWheelGrounded(index: number): boolean
-    SetSkidSteer(enable: boolean): undefined
+    SetSkidSteer(enable: boolean): LuaMultiReturn<[undefined]>
     IsSkidSteer(): boolean
-    SetWheelSteerFactor(index: number, factor: number): undefined
+    SetWheelSteerFactor(index: number, factor: number): LuaMultiReturn<[undefined]>
     GetWheelSteerFactor(index: number): number
     GetWheelContactPoint(index: number): Vector3
     GetWheelSteerAngle(index: number): number

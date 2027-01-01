@@ -77,38 +77,52 @@ declare module 'maker/internal' {
     rootMotionDelta: boolean
     LoadFromJSON(json: JSONValue): boolean
     LoadFromJSONFile(file: JSONFile): boolean
-    SetName(name: string): undefined
+    SetName(name: string): LuaMultiReturn<[undefined]>
     GetName(): string
-    SetDefaultState(stateName: string): undefined
-    SetDefaultBlendTime(time: number): undefined
-    Start(): undefined
+    SetDefaultState(stateName: string): LuaMultiReturn<[undefined]>
+    SetDefaultBlendTime(time: number): LuaMultiReturn<[undefined]>
+    Start(): LuaMultiReturn<[undefined]>
     GetNumLayers(): number
-    SetLayerWeight(layerIndex: number, weight: number): undefined
+    SetLayerWeight(layerIndex: number, weight: number): LuaMultiReturn<[undefined]>
     GetLayerWeight(layerIndex: number): number
     AddStateFromPath(
       stateName: string,
       animationPath: string,
       loop?: boolean,
       speed?: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     AddTransition(
       fromState: string,
       toState: string,
       condition: string,
       priority?: number,
       blendTime?: number,
-    ): undefined
-    AddTransitionSimple(fromState: string, toState: string, condition: string): undefined
-    DefineFloat(name: string, defaultValue?: number, min?: number, max?: number): undefined
-    DefineInt(name: string, defaultValue?: number, min?: number, max?: number): undefined
-    DefineBool(name: string, defaultValue?: boolean): undefined
-    DefineTrigger(name: string): undefined
+    ): LuaMultiReturn<[undefined]>
+    AddTransitionSimple(
+      fromState: string,
+      toState: string,
+      condition: string,
+    ): LuaMultiReturn<[undefined]>
+    DefineFloat(
+      name: string,
+      defaultValue?: number,
+      min?: number,
+      max?: number,
+    ): LuaMultiReturn<[undefined]>
+    DefineInt(
+      name: string,
+      defaultValue?: number,
+      min?: number,
+      max?: number,
+    ): LuaMultiReturn<[undefined]>
+    DefineBool(name: string, defaultValue?: boolean): LuaMultiReturn<[undefined]>
+    DefineTrigger(name: string): LuaMultiReturn<[undefined]>
     GetParameterContext(): ParameterContext
-    SetParameterContext(context: ParameterContext): undefined
-    SetFloat(name: string, value: number): undefined
-    SetInt(name: string, value: number): undefined
-    SetBool(name: string, value: boolean): undefined
-    SetTrigger(name: string): undefined
+    SetParameterContext(context: ParameterContext): LuaMultiReturn<[undefined]>
+    SetFloat(name: string, value: number): LuaMultiReturn<[undefined]>
+    SetInt(name: string, value: number): LuaMultiReturn<[undefined]>
+    SetBool(name: string, value: boolean): LuaMultiReturn<[undefined]>
+    SetTrigger(name: string): LuaMultiReturn<[undefined]>
     GetFloat(name: string): number
     GetInt(name: string): number
     GetBool(name: string): boolean
@@ -118,20 +132,20 @@ declare module 'maker/internal' {
     GetStateTime(layerIndex?: number): number
     GetNormalizedTime(layerIndex?: number): number
     IsAnimationFinished(layerIndex?: number): boolean
-    ForceState(stateName: string, layerIndex?: number): undefined
+    ForceState(stateName: string, layerIndex?: number): LuaMultiReturn<[undefined]>
     IsTransitioning(layerIndex?: number): boolean
-    Update(timeStep: number): undefined
+    Update(timeStep: number): LuaMultiReturn<[undefined]>
     HasRootMotionDelta(): boolean
     PeekRootMotionDelta(duration: number): RootMotionDelta
     ConsumeRootMotionDelta(duration: number): RootMotionDelta
-    ClearRootMotionDeltas(): undefined
-    DebugPrintParameters(): undefined
-    DebugPrintState(): undefined
-    DebugPrintTransitions(): undefined
-    DebugPrintLayers(): undefined
-    DebugEvaluateCondition(condition: string): undefined
-    DebugPrintSkeleton(): undefined
-    DebugPrintBlendSpaceTracks(): undefined
+    ClearRootMotionDeltas(): LuaMultiReturn<[undefined]>
+    DebugPrintParameters(): LuaMultiReturn<[undefined]>
+    DebugPrintState(): LuaMultiReturn<[undefined]>
+    DebugPrintTransitions(): LuaMultiReturn<[undefined]>
+    DebugPrintLayers(): LuaMultiReturn<[undefined]>
+    DebugEvaluateCondition(condition: string): LuaMultiReturn<[undefined]>
+    DebugPrintSkeleton(): LuaMultiReturn<[undefined]>
+    DebugPrintBlendSpaceTracks(): LuaMultiReturn<[undefined]>
   }
   const AnimationStateMachine: {}
 }

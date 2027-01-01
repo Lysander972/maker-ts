@@ -14,11 +14,11 @@ declare module 'maker/internal' {
     prefab: PrefabResource
     prefabPath: string
     instanceNode: Node
-    SetPrefab(resourceName: string): undefined
+    SetPrefab(resourceName: string): LuaMultiReturn<[undefined]>
     GetPrefab(): PrefabResource
     GetPrefabPath(): string
     GetInstanceNode(): Node
-    Inline(): undefined
+    Inline(): LuaMultiReturn<[undefined]>
   }
   const PrefabReference: {}
 }

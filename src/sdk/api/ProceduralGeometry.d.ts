@@ -29,10 +29,10 @@ declare module 'maker/internal' {
     | 'GetBoundingBox'
     | 'IsBaked'
   > {
-    SetConvertHandedness(enable: boolean): undefined
-    SetDynamic(enable: boolean): undefined
-    SetShadowed(enable: boolean): undefined
-    SetGenerateTangents(enable: boolean): undefined
+    SetConvertHandedness(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDynamic(enable: boolean): LuaMultiReturn<[undefined]>
+    SetShadowed(enable: boolean): LuaMultiReturn<[undefined]>
+    SetGenerateTangents(enable: boolean): LuaMultiReturn<[undefined]>
     ApplyMatrix4(matrix: Matrix3x4): ProceduralGeometry
     ApplyQuaternion(rotation: Quaternion): ProceduralGeometry
     Translate(x: number, y: number, z: number): ProceduralGeometry

@@ -27,11 +27,11 @@ declare module 'maker/internal' {
     animation: string
     animationSet: AnimationSet2D
     loopMode: LoopMode2D
-    SetAnimationSet(animationSet: AnimationSet2D): undefined
-    SetEntity(entity: string): undefined
-    SetAnimation(name: string, loopMode?: LoopMode2D): undefined
-    SetLoopMode(loopMode: LoopMode2D): undefined
-    SetSpeed(speed: number): undefined
+    SetAnimationSet(animationSet: AnimationSet2D): LuaMultiReturn<[undefined]>
+    SetEntity(entity: string): LuaMultiReturn<[undefined]>
+    SetAnimation(name: string, loopMode?: LoopMode2D): LuaMultiReturn<[undefined]>
+    SetLoopMode(loopMode: LoopMode2D): LuaMultiReturn<[undefined]>
+    SetSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetAnimationSet(): AnimationSet2D
     GetEntity(): string
     GetAnimation(): string

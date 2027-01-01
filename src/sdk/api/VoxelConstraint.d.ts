@@ -117,53 +117,59 @@ declare module 'maker/internal' {
     reactionTorque: Vector3
     hingeAngle: number
     sliderPosition: number
-    SetConstraintType(type: VoxelConstraintType): undefined
+    SetConstraintType(type: VoxelConstraintType): LuaMultiReturn<[undefined]>
     GetConstraintType(): VoxelConstraintType
-    SetOtherVolume(volume: VoxelVolume): undefined
+    SetOtherVolume(volume: VoxelVolume): LuaMultiReturn<[undefined]>
     GetOwnVolume(): VoxelVolume
     GetOtherVolume(): VoxelVolume
-    SetPosition(position: Vector3): undefined
+    SetPosition(position: Vector3): LuaMultiReturn<[undefined]>
     GetPosition(): Vector3
-    SetRotation(rotation: Quaternion): undefined
+    SetRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
     GetRotation(): Quaternion
-    SetOtherPosition(position: Vector3): undefined
+    SetOtherPosition(position: Vector3): LuaMultiReturn<[undefined]>
     GetOtherPosition(): Vector3
-    SetOtherRotation(rotation: Quaternion): undefined
+    SetOtherRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
     GetOtherRotation(): Quaternion
-    SetWorldPosition(position: Vector3): undefined
+    SetWorldPosition(position: Vector3): LuaMultiReturn<[undefined]>
     GetWorldPosition(): Vector3
-    SetDisableCollision(disable: boolean): undefined
+    SetDisableCollision(disable: boolean): LuaMultiReturn<[undefined]>
     GetDisableCollision(): boolean
-    SetAngularMotorVelocity(targetDegreesPerSecond: number, maxTorque: number): undefined
-    SetLinearMotorVelocity(targetMetersPerSecond: number, maxForce: number): undefined
+    SetAngularMotorVelocity(
+      targetDegreesPerSecond: number,
+      maxTorque: number,
+    ): LuaMultiReturn<[undefined]>
+    SetLinearMotorVelocity(
+      targetMetersPerSecond: number,
+      maxForce: number,
+    ): LuaMultiReturn<[undefined]>
     SetServo(
       targetAngleDegrees: number,
       maxTorque: number,
       maxSpeedDegreesPerSecond: number,
-    ): undefined
-    DisableMotor(): undefined
-    SetMaxFrictionForce(force: number): undefined
+    ): LuaMultiReturn<[undefined]>
+    DisableMotor(): LuaMultiReturn<[undefined]>
+    SetMaxFrictionForce(force: number): LuaMultiReturn<[undefined]>
     GetMaxFrictionForce(): number
-    SetMaxFrictionTorque(torque: number): undefined
+    SetMaxFrictionTorque(torque: number): LuaMultiReturn<[undefined]>
     GetMaxFrictionTorque(): number
-    SetAngularLimits(minimumDegrees: number, maximumDegrees: number): undefined
-    SetLinearLimits(minimumMeters: number, maximumMeters: number): undefined
+    SetAngularLimits(minimumDegrees: number, maximumDegrees: number): LuaMultiReturn<[undefined]>
+    SetLinearLimits(minimumMeters: number, maximumMeters: number): LuaMultiReturn<[undefined]>
     SetLinearSpring(
       restPositionMeters: number,
       stiffnessNewtonsPerMeter: number,
       dampingNewtonSecondsPerMeter: number,
-    ): undefined
-    ClearLinearSpring(): undefined
+    ): LuaMultiReturn<[undefined]>
+    ClearLinearSpring(): LuaMultiReturn<[undefined]>
     HasLinearSpring(): boolean
     GetLinearSpringRestPosition(): number
     GetLinearSpringStiffness(): number
     GetLinearSpringDamping(): number
-    SetAxisAngularDamping(damping: number, maxTorque?: number): undefined
+    SetAxisAngularDamping(damping: number, maxTorque?: number): LuaMultiReturn<[undefined]>
     GetAxisAngularDamping(): number
     GetAxisAngularDampingMaxTorque(): number
-    SetSolverVelocitySteps(steps: number): undefined
+    SetSolverVelocitySteps(steps: number): LuaMultiReturn<[undefined]>
     GetSolverVelocitySteps(): number
-    SetSolverPositionSteps(steps: number): undefined
+    SetSolverPositionSteps(steps: number): LuaMultiReturn<[undefined]>
     GetSolverPositionSteps(): number
     GetAngularLimitMin(): number
     GetAngularLimitMax(): number

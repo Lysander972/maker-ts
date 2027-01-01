@@ -23,11 +23,11 @@ declare module 'maker/internal' {
     bidirectional: boolean
     mask: number
     areaID: number
-    SetEndPoint(node: Node): undefined
-    SetRadius(radius: number): undefined
-    SetBidirectional(enabled: boolean): undefined
-    SetMask(newMask: number): undefined
-    SetAreaID(newAreaID: number): undefined
+    SetEndPoint(node: Node): LuaMultiReturn<[undefined]>
+    SetRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetBidirectional(enabled: boolean): LuaMultiReturn<[undefined]>
+    SetMask(newMask: number): LuaMultiReturn<[undefined]>
+    SetAreaID(newAreaID: number): LuaMultiReturn<[undefined]>
     GetEndPoint(): Node
     GetRadius(): number
     IsBidirectional(): boolean

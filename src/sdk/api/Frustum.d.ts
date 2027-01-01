@@ -15,10 +15,10 @@ declare module 'maker/internal' {
       nearZ: number,
       farZ: number,
       transform?: Matrix3x4,
-    ): undefined
-    Define(near: Vector3, far: Vector3, transform?: Matrix3x4): undefined
-    Define(box: BoundingBox, transform?: Matrix3x4): undefined
-    Define(projection: Matrix4): undefined
+    ): LuaMultiReturn<[undefined]>
+    Define(near: Vector3, far: Vector3, transform?: Matrix3x4): LuaMultiReturn<[undefined]>
+    Define(box: BoundingBox, transform?: Matrix3x4): LuaMultiReturn<[undefined]>
+    Define(projection: Matrix4): LuaMultiReturn<[undefined]>
     DefineOrtho(
       orthoSize: number,
       aspectRatio: number,
@@ -26,10 +26,10 @@ declare module 'maker/internal' {
       nearZ: number,
       farZ: number,
       transform?: Matrix3x4,
-    ): undefined
-    DefineSplit(projection: Matrix4, near: number, far: number): undefined
-    Transform(transform: Matrix3): undefined
-    Transform(transform: Matrix3x4): undefined
+    ): LuaMultiReturn<[undefined]>
+    DefineSplit(projection: Matrix4, near: number, far: number): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix3): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix3x4): LuaMultiReturn<[undefined]>
     IsInside(point: Vector3): Intersection
     IsInside(sphere: Sphere): Intersection
     IsInside(box: BoundingBox): Intersection
@@ -39,7 +39,7 @@ declare module 'maker/internal' {
     Transformed(transform: Matrix3): Frustum
     Transformed(transform: Matrix3x4): Frustum
     Projected(transform: Matrix4): Rect
-    UpdatePlanes(): undefined
+    UpdatePlanes(): LuaMultiReturn<[undefined]>
   }
   const Frustum: {
     (frustum: Frustum): Frustum

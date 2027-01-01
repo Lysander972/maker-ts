@@ -140,8 +140,8 @@ export interface NicknameListener {
     onSuccess(users: ReadonlyArray<NicknameInfo>): void;
     onError(code: number): void;
 }
-export declare function GetUserNickname(userIds: ReadonlyArray<number>, listener: NicknameListener): void;
-export declare function GetUserNickname(userIds: ReadonlyArray<string>, listener: NicknameListener): void;
+export declare function GetUserNickname(...args: [userIds: ReadonlyArray<number>, listener: NicknameListener]): void;
+export declare function GetUserNickname(...args: [userIds: ReadonlyArray<string>, listener: NicknameListener]): void;
 export interface LaunchReferrer {
     readonly appId: Option<string>;
     readonly extraData: Option<CloudValue>;

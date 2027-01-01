@@ -259,9 +259,9 @@ export declare class ViewportInstance {
     static fromRect(scene: Scene, camera: Camera, rect: IntRect, renderPath?: RenderPath): Viewport;
 }
 export type Viewport = ViewportInstance;
-export declare function Viewport(): Viewport;
-export declare function Viewport(scene: Scene, camera: Camera): Viewport;
-export declare function Viewport(scene: Scene, camera: Camera, rect: IntRect): Viewport;
+export declare function Viewport(...args: []): Viewport;
+export declare function Viewport(...args: [scene: Scene, camera: Camera]): Viewport;
+export declare function Viewport(...args: [scene: Scene, camera: Camera, rect: IntRect]): Viewport;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -298,12 +298,12 @@ export declare class RenderSurfaceInstance {
     GetLinkedRenderTarget(): RenderSurface;
     GetLinkedDepthStencil(): RenderSurface;
     IsResolveDirty(): boolean;
-    static new(parentTexture: Texture): RenderSurface;
-    static new(): RenderSurface;
+    static new(...args: [parentTexture: Texture]): RenderSurface;
+    static new(...args: []): RenderSurface;
 }
 export type RenderSurface = RenderSurfaceInstance;
-export declare function RenderSurface(parentTexture: Texture): RenderSurface;
-export declare function RenderSurface(): RenderSurface;
+export declare function RenderSurface(...args: [parentTexture: Texture]): RenderSurface;
+export declare function RenderSurface(...args: []): RenderSurface;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -330,10 +330,10 @@ export declare class ProceduralGeometryInstance {
     GetGroupCount(): number;
     GetBoundingBox(): BoundingBox;
     IsBaked(): boolean;
-    TransformUV(scale: Vector2): ProceduralGeometry;
-    TransformUV(scale: Vector2, offset: Vector2): ProceduralGeometry;
-    ToModel(): Model;
-    ToModel(skeleton: Skeleton): Model;
+    TransformUV(...args: [scale: Vector2]): ProceduralGeometry;
+    TransformUV(...args: [scale: Vector2, offset: Vector2]): ProceduralGeometry;
+    ToModel(...args: []): Model;
+    ToModel(...args: [skeleton: Skeleton]): Model;
     ApplyNoiseColor(options?: NoiseColorOptions): ProceduralGeometry;
     ApplyGradientColor(options?: GradientColorOptions): ProceduralGeometry;
     ApplyGrime(options?: GrimeOptions): ProceduralGeometry;

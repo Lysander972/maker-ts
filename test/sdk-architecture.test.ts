@@ -436,7 +436,7 @@ test('返回值检查区分多返回、无返回、明确可空和允许省略�
     function read(id?:number): LuaMultiReturn<[boolean,string|undefined,number]>
     function find(): string | undefined
     function stop(): void
-    function clear():undefined
+    function clear():LuaMultiReturn<[undefined]>
   }`
   const lua = `---@param id? number
 ---@return boolean
@@ -452,7 +452,8 @@ function clear() end`
     import {checkSdkReturn} from './checkSdkReturn.js'
     export function run():number{
       stop()
-      checkSdkReturn(clear(),'clear .emmylua/Texture.d.lua:9 #1',{kind:'nil'})
+      const [cleared]=clear()
+      checkSdkReturn(cleared,'clear .emmylua/Texture.d.lua:9 #1',{kind:'nil'})
       const [ready,label,count]=read()
       checkSdkReturn(label,'read .emmylua/Texture.d.lua:3 #2',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
       const ok=checkSdkReturn(ready,'read .emmylua/Texture.d.lua:2 #1',{kind:'boolean'})
@@ -525,6 +526,13 @@ test('SDK 第一层生成物和手写第二层排除静态 OOP，生成器继续
       file,
     )
     assert.equal(config.rules['@typescript-eslint/no-unused-vars'][0], 2, file)
+    if (file.startsWith('facade/')) {
+      assert.equal(
+        config.rules['@typescript-eslint/no-invalid-void-type'][1].allowAsThisParameter,
+        true,
+      )
+      assert.equal(config.rules['@typescript-eslint/no-confusing-void-expression'][0], 2)
+    }
     for (const rule of ['unified-signatures', 'no-invalid-void-type']) {
       const level = config.rules['@typescript-eslint/' + rule]?.[0]
       assert.equal(Boolean(level), file.startsWith('facade/'), file + ' ' + rule)
@@ -682,9 +690,9 @@ test('Maker Runtime 将 nil 和错误类型定位到 Lua 声明并保留 TS 调�
   mkdirSync(join(sdk, 'facade'), { recursive: true })
   mkdirSync(join(game, 'src'))
   const lua =
-    '---@return string\nfunction string.match(text,pattern) end\n---@return boolean\nfunction string.len(text) end'
+    '---@return string\nfunction string.match(text,pattern) end\n---@return boolean\nfunction string.len(text) end\n---@return nil\nfunction string.upper(text) end'
   const declaration =
-    "declare module 'maker/internal' { const string:{match(this:void,text:string,pattern:string):string;len(this:void,text:string):boolean} }"
+    "declare module 'maker/internal' { const string:{match(this:void,text:string,pattern:string):string;len(this:void,text:string):boolean; upper(this:void,text:string):LuaMultiReturn<[undefined]>}; type LuaMultiReturn<T extends unknown[]> = T & { readonly __tstlMultiReturn:true } }"
   const place = 'string.match .emmylua/Texture.d.lua:1 #1'
   // Lua 的 string.match 无匹配时返回 nil。模拟原文故意把它标成必有字符串。
   const source = `import {string as text} from 'maker/internal'
@@ -696,6 +704,13 @@ export function find():string{
     throw new Error('漏掉 number 与 boolean 不匹配')
   }catch(error){
     if(!(error instanceof Runtime.UncheckedException)||error instanceof Runtime.CheckedException||!error.message.includes('预期 boolean，实际 number 3'))throw error
+  }
+  try{
+    const [result]=text.upper('abc')
+    checkSdkReturn(result,'string.upper .emmylua/Texture.d.lua:5 #1',{kind:'nil'})
+    throw new Error('漏掉声明 nil 实际返回字符串')
+  }catch(error){
+    if(!(error instanceof Runtime.UncheckedException)||!error.message.includes('string.upper .emmylua/Texture.d.lua:5 #1')||!error.message.includes('预期 nil，实际 string "ABC"'))throw error
   }
   return checkSdkReturn(text.match('x','y'),'${place}',{kind:'string'})
 }`
@@ -773,6 +788,7 @@ export class Game {
  const button=CreateUIChild(panel,'Button','button')
  button.SetRepeatRate(4)
  if(button.GetRepeatRate()!==4)throw new Error('button')
+ if(Variant('no map').GetVariantMap().isSome())throw new Error('Variant.manual GetVariantMap')
  if(Variant(false).GetBool()||Variant('hello').GetString()!=='hello')throw new Error('variant')
  const layout=YGNodeNew()
  YGNodeStyleSetWidth(layout,48)
@@ -841,8 +857,8 @@ export class Game {
 /**
  * @need verification: ver-sdk-option-boundary
  */
-test('公开向量重载保留维度并拒绝混用', () => {
-  const filename = resolve('test/sdk-vector-usage.ts')
+test('公开声明保留精确重载、事件参数和手工修正后的返回类型', () => {
+  const filename = resolve('test/sdk-public-usage.ts')
   const options: ts.CompilerOptions = {
     strict: true,
     noEmit: true,
@@ -856,13 +872,23 @@ test('公开向量重载保留维度并拒绝混用', () => {
   host.readFile = (path) =>
     resolve(path) === filename
       ? [
-          "import {Vector2,Vector3,VectorMin, VectorLerp, score, ScoreValue} from 'maker'",
+          "import {Vector2,Vector3,VectorMin,VectorLerp,score,ScoreValue,Variant,VariantMap,TileMap2D,Coroutine,CloudValue,SubscribeToEvent,Model} from 'maker'",
           'const a=Vector2(1,2), b=Vector3(a,3)',
           'const v:Vector3=VectorMin(b,b)',
           "score.get_commit().score_set(1,'points',ScoreValue.number(0))",
           'VectorMin(a,b)',
           'VectorLerp(b,b,a)',
           'const wrong:Vector2=v',
+          'declare const map:TileMap2D,model:Model',
+          'const tile:[boolean,number,number]=map.PositionToTileIndex(a)',
+          'const buffers:boolean=model.SetVertexBuffers([],[],[])',
+          'const task:[boolean,CloudValue]=Coroutine.start(()=>{})',
+          "const none:boolean=Variant('a').GetVariantMap().isNone()",
+          "SubscribeToEvent('AppDidEnterBackground',event=>{const key:'AppDidEnterBackground'=event})",
+          "SubscribeToEvent('Update',(_event,data)=>{const step:number=data.TimeStep})",
+          'map.PositionToTileIndex(a,0,0)',
+          "const old:VariantMap=Variant('a').GetVariantMap()",
+          "SubscribeToEvent('AppDidEnterBackground',(_event:string,data:number)=>{})",
         ].join('\n')
       : read(path)
   const program = ts.createProgram([resolve('src/sdk/index.d.ts'), filename], options, host)
@@ -877,6 +903,9 @@ test('公开向量重载保留维度并拒绝混用', () => {
       [true, 4, 2769],
       [true, 5, 2769],
       [true, 6, 2322],
+      [true, 14, 2554],
+      [true, 15, 2322],
+      [true, 16, 2345],
     ],
     diagnostics.map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' ')).join('\n'),
   )
@@ -978,11 +1007,84 @@ texture = nil`
   )
 })
 
-test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', () => {
+/**
+ * @need verification: ver-sdk-option-boundary
+ * @need verification: ver-sdk-return-contract
+ */
+test('修正声明的单个 nil 返回槽与无返回值、可空返回、重载严格区分', async () => {
+  const sources = new Map([
+    [
+      '.emmylua/Texture.d.lua',
+      `---@class Texture
+---@return boolean
+function Texture:clear() end
+function Texture:stop() end
+---@type Texture
+texture = nil`,
+    ],
+    [
+      '.emmylua/Texture.manual.d.lua',
+      `---@class Texture
+---@field clear fun(self: Texture): nil
+---@field find fun(self: Texture): string|nil
+---@overload fun(id: number): nil
+---@param path string
+---@return nil
+function Texture:reset(path) end`,
+    ],
+  ])
+  const entries = [...sources].flatMap(([file, text]) => LuaDeclarationAnalyzer.parse(file, text))
+  const generated = await new TypeScriptDeclarationSerializer().serialize({
+    sourceVersion: 'sample',
+    declarationHash: 'sample',
+    entries,
+  })
+  const api = [...generated.values()].join('\n')
+  assert.equal(api.split('clear(): LuaMultiReturn<[undefined]>').length, 2)
+  assert.ok(!api.includes('clear(): boolean'))
+  assert.ok(api.includes('stop(): void'))
+  assert.ok(api.includes('find(): string | undefined'))
+  assert.ok(api.includes('reset(id: number): LuaMultiReturn<[undefined]>'))
+  assert.ok(api.includes('reset(path: string): LuaMultiReturn<[undefined]>'))
+  const code = `import {texture} from 'maker/internal'
+ import {checkSdkReturn} from './checkSdkReturn.js'
+ export function apply():void{
+ texture.stop()
+ const [cleared]=texture.clear()
+ checkSdkReturn(cleared,'Texture:clear .emmylua/Texture.manual.d.lua:2 #1',{kind:'nil'})
+ const [byId]=texture.reset(3)
+ checkSdkReturn(byId,'Texture:reset .emmylua/Texture.manual.d.lua:4 #1',{kind:'nil'})
+ const [byPath]=texture.reset('file')
+ checkSdkReturn(byPath,'Texture:reset .emmylua/Texture.manual.d.lua:6 #1',{kind:'nil'})
+ checkSdkReturn(texture.find(),'Texture:find .emmylua/Texture.manual.d.lua:3 #1',{kind:'union',alternatives:[{kind:'string'},{kind:'nil'}]})
+ }`
+  const audit = SdkArchitecture.sampleSources(api, code, sources)
+  assert.deepEqual(audit.issues, [])
+  assert.deepEqual(audit.missing, [])
+  const unwrapped = SdkArchitecture.sampleSources(
+    api,
+    code.replace('const [cleared]=texture.clear()', 'const cleared=texture.clear()'),
+    sources,
+  )
+  assert.deepEqual(
+    unwrapped.missing.map((gap) => gap.name),
+    ['Texture.clear'],
+  )
+  const stale = SdkArchitecture.sampleSources(
+    api,
+    code.replace('Texture.manual.d.lua:2', 'Texture.d.lua:2'),
+    sources,
+  )
+  assert.deepEqual(
+    stale.missing.map((gap) => gap.name),
+    ['Texture.clear'],
+  )
+})
+
+test('SDK 公开入口只导出手写 ESM，所有平台签名都有实现', (t) => {
   const report = SdkArchitecture.inspect(facts.entries)
-  mkdirSync('_build/sdk', { recursive: true })
   const file = '_build/sdk/coverage.json'
-  writeFileSync(file, JSON.stringify(report, null, 2) + '\n')
+  t.diagnostic('SDK coverage ' + JSON.stringify(report, null, 2))
   const summary = [
     'SDK 覆盖 ' +
       report.covered +

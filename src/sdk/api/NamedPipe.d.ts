@@ -91,7 +91,7 @@ declare module 'maker/internal' {
     eof: boolean
     open: boolean
     Open(pipeName: string, isServer: boolean): boolean
-    Close(): undefined
+    Close(): LuaMultiReturn<[undefined]>
     IsOpen(): boolean
     Read(size: number): VectorBuffer
     GetName(): string

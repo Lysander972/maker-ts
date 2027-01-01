@@ -32,8 +32,8 @@ declare module 'maker/internal' {
     height: number
     numObjects: number
     imageNode: Node
-    SetDrawOrder(drawOrder: number): undefined
-    SetVisible(visible: boolean): undefined
+    SetDrawOrder(drawOrder: number): LuaMultiReturn<[undefined]>
+    SetVisible(visible: boolean): LuaMultiReturn<[undefined]>
     GetDrawOrder(): number
     IsVisible(): boolean
     HasProperty(name: string): boolean

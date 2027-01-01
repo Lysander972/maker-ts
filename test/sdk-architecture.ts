@@ -555,7 +555,8 @@ export class SdkArchitecture {
           !this.checkedLocal(slot.name, check)
         )
       }
-      if (gap.requiredChecks!.length > 1) return true
+      // LuaMultiReturn 必须逐槽解构。仅含 nil 时也不能把整个返回元组当作该值。
+      if (gap.requiredChecks!.length > 1 || check.range.kind === 'nil') return true
       if (ts.isVariableDeclaration(binding) && ts.isIdentifier(binding.name))
         return !this.checkedLocal(binding.name, check)
       return !this.checked(call, check)

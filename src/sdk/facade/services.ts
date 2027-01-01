@@ -164,7 +164,8 @@ export class TimeInstance {
     )
   }
   public Sleep(mSec: number): void {
-    checkSdkReturn(this.native.Sleep(mSec), 'Time:Sleep .emmylua/Timer.d.lua:40 #1', {
+    const [result] = this.native.Sleep(mSec)
+    checkSdkReturn(result, 'Time:Sleep .emmylua/Timer.d.lua:40 #1', {
       kind: 'nil',
     })
   }
@@ -212,23 +213,28 @@ export class LogInstance {
     this.native.quiet = value
   }
   public Open(fileName: string): void {
-    checkSdkReturn(this.native.Open(fileName), 'Log:Open .emmylua/Log.d.lua:12 #1', { kind: 'nil' })
+    const [result] = this.native.Open(fileName)
+    checkSdkReturn(result, 'Log:Open .emmylua/Log.d.lua:12 #1', { kind: 'nil' })
   }
   public Close(): void {
-    checkSdkReturn(this.native.Close(), 'Log:Close .emmylua/Log.d.lua:15 #1', { kind: 'nil' })
+    const [result] = this.native.Close()
+    checkSdkReturn(result, 'Log:Close .emmylua/Log.d.lua:15 #1', { kind: 'nil' })
   }
   public SetLevel(level: number): void {
-    checkSdkReturn(this.native.SetLevel(level), 'Log:SetLevel .emmylua/Log.d.lua:19 #1', {
+    const [result] = this.native.SetLevel(level)
+    checkSdkReturn(result, 'Log:SetLevel .emmylua/Log.d.lua:19 #1', {
       kind: 'nil',
     })
   }
   public SetTimeStamp(enable: boolean): void {
-    checkSdkReturn(this.native.SetTimeStamp(enable), 'Log:SetTimeStamp .emmylua/Log.d.lua:23 #1', {
+    const [result] = this.native.SetTimeStamp(enable)
+    checkSdkReturn(result, 'Log:SetTimeStamp .emmylua/Log.d.lua:23 #1', {
       kind: 'nil',
     })
   }
   public SetQuiet(quiet: boolean): void {
-    checkSdkReturn(this.native.SetQuiet(quiet), 'Log:SetQuiet .emmylua/Log.d.lua:27 #1', {
+    const [result] = this.native.SetQuiet(quiet)
+    checkSdkReturn(result, 'Log:SetQuiet .emmylua/Log.d.lua:27 #1', {
       kind: 'nil',
     })
   }
@@ -255,16 +261,14 @@ export class LogInstance {
     })
   }
   public Write(level: number, message: string): void {
-    checkSdkReturn(this.native.Write(level, message), 'Log:Write .emmylua/Log.d.lua:44 #1', {
+    const [result] = this.native.Write(level, message)
+    checkSdkReturn(result, 'Log:Write .emmylua/Log.d.lua:44 #1', {
       kind: 'nil',
     })
   }
   public WriteRaw(message: string, ...options: [error?: boolean]): void {
-    checkSdkReturn(
-      this.native.WriteRaw(message, ...options),
-      'Log:WriteRaw .emmylua/Log.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.WriteRaw(message, ...options)
+    checkSdkReturn(result, 'Log:WriteRaw .emmylua/Log.d.lua:49 #1', { kind: 'nil' })
   }
 }
 export type Log = LogInstance
@@ -360,53 +364,32 @@ export class InputInstance {
     return this.native.minimized
   }
   public SetToggleFullscreen(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetToggleFullscreen(enable),
-      'Input:SetToggleFullscreen .emmylua/Input.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetToggleFullscreen(enable)
+    checkSdkReturn(result, 'Input:SetToggleFullscreen .emmylua/Input.d.lua:93 #1', { kind: 'nil' })
   }
   public SetMouseVisible(enable: boolean, ...options: [suppressEvent?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetMouseVisible(enable, ...options),
-      'Input:SetMouseVisible .emmylua/Input.d.lua:98 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMouseVisible(enable, ...options)
+    checkSdkReturn(result, 'Input:SetMouseVisible .emmylua/Input.d.lua:98 #1', { kind: 'nil' })
   }
   public ResetMouseVisible(): void {
-    checkSdkReturn(
-      this.native.ResetMouseVisible(),
-      'Input:ResetMouseVisible .emmylua/Input.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetMouseVisible()
+    checkSdkReturn(result, 'Input:ResetMouseVisible .emmylua/Input.d.lua:101 #1', { kind: 'nil' })
   }
   public SetMouseGrabbed(grab: boolean, ...options: [suppressEvent?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetMouseGrabbed(grab, ...options),
-      'Input:SetMouseGrabbed .emmylua/Input.d.lua:106 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMouseGrabbed(grab, ...options)
+    checkSdkReturn(result, 'Input:SetMouseGrabbed .emmylua/Input.d.lua:106 #1', { kind: 'nil' })
   }
   public ResetMouseGrabbed(): void {
-    checkSdkReturn(
-      this.native.ResetMouseGrabbed(),
-      'Input:ResetMouseGrabbed .emmylua/Input.d.lua:109 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetMouseGrabbed()
+    checkSdkReturn(result, 'Input:ResetMouseGrabbed .emmylua/Input.d.lua:109 #1', { kind: 'nil' })
   }
   public SetMouseMode(mode: number, ...options: [suppressEvent?: boolean]): void {
-    checkSdkReturn(
-      this.native.SetMouseMode(mode, ...options),
-      'Input:SetMouseMode .emmylua/Input.d.lua:114 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMouseMode(mode, ...options)
+    checkSdkReturn(result, 'Input:SetMouseMode .emmylua/Input.d.lua:114 #1', { kind: 'nil' })
   }
   public ResetMouseMode(): void {
-    checkSdkReturn(
-      this.native.ResetMouseMode(),
-      'Input:ResetMouseMode .emmylua/Input.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetMouseMode()
+    checkSdkReturn(result, 'Input:ResetMouseMode .emmylua/Input.d.lua:117 #1', { kind: 'nil' })
   }
   public IsMouseLocked(): boolean {
     return checkSdkReturn(
@@ -423,18 +406,16 @@ export class InputInstance {
     )
   }
   public SetScreenJoystickVisible(id: number, enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetScreenJoystickVisible(id, enable),
-      'Input:SetScreenJoystickVisible .emmylua/Input.d.lua:134 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScreenJoystickVisible(id, enable)
+    checkSdkReturn(result, 'Input:SetScreenJoystickVisible .emmylua/Input.d.lua:134 #1', {
+      kind: 'nil',
+    })
   }
   public SetScreenKeyboardVisible(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetScreenKeyboardVisible(enable),
-      'Input:SetScreenKeyboardVisible .emmylua/Input.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScreenKeyboardVisible(enable)
+    checkSdkReturn(result, 'Input:SetScreenKeyboardVisible .emmylua/Input.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public ShowWebGamepadPicker(): boolean {
     return checkSdkReturn(
@@ -444,25 +425,18 @@ export class InputInstance {
     )
   }
   public SetTouchEmulation(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTouchEmulation(enable),
-      'Input:SetTouchEmulation .emmylua/Input.d.lua:145 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTouchEmulation(enable)
+    checkSdkReturn(result, 'Input:SetTouchEmulation .emmylua/Input.d.lua:145 #1', { kind: 'nil' })
   }
   public EnableAccelerometer(): void {
-    checkSdkReturn(
-      this.native.EnableAccelerometer(),
-      'Input:EnableAccelerometer .emmylua/Input.d.lua:148 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EnableAccelerometer()
+    checkSdkReturn(result, 'Input:EnableAccelerometer .emmylua/Input.d.lua:148 #1', { kind: 'nil' })
   }
   public DisableAccelerometer(): void {
-    checkSdkReturn(
-      this.native.DisableAccelerometer(),
-      'Input:DisableAccelerometer .emmylua/Input.d.lua:151 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DisableAccelerometer()
+    checkSdkReturn(result, 'Input:DisableAccelerometer .emmylua/Input.d.lua:151 #1', {
+      kind: 'nil',
+    })
   }
   public IsAccelerometerEnabled(): boolean {
     return checkSdkReturn(
@@ -528,25 +502,16 @@ export class InputInstance {
     )
   }
   public RemoveAllGestures(): void {
-    checkSdkReturn(
-      this.native.RemoveAllGestures(),
-      'Input:RemoveAllGestures .emmylua/Input.d.lua:190 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAllGestures()
+    checkSdkReturn(result, 'Input:RemoveAllGestures .emmylua/Input.d.lua:190 #1', { kind: 'nil' })
   }
   public SetMousePosition(position: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetMousePosition(position.native),
-      'Input:SetMousePosition .emmylua/Input.d.lua:194 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMousePosition(position.native)
+    checkSdkReturn(result, 'Input:SetMousePosition .emmylua/Input.d.lua:194 #1', { kind: 'nil' })
   }
   public CenterMousePosition(): void {
-    checkSdkReturn(
-      this.native.CenterMousePosition(),
-      'Input:CenterMousePosition .emmylua/Input.d.lua:197 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CenterMousePosition()
+    checkSdkReturn(result, 'Input:CenterMousePosition .emmylua/Input.d.lua:197 #1', { kind: 'nil' })
   }
   public GetKeyFromName(name: string): number {
     return checkSdkReturn(
@@ -858,9 +823,9 @@ export class InputInstance {
       { kind: 'boolean' },
     )
   }
-  public AddScreenJoystick(): number
-  public AddScreenJoystick(layoutFile: XMLFile): number
-  public AddScreenJoystick(layoutFile: XMLFile, styleFile: XMLFile): number
+  public AddScreenJoystick(...args: []): number
+  public AddScreenJoystick(...args: [layoutFile: XMLFile]): number
+  public AddScreenJoystick(...args: [layoutFile: XMLFile, styleFile: XMLFile]): number
   public AddScreenJoystick(
     ...options: [] | [layoutFile: XMLFile] | [layoutFile: XMLFile, styleFile: XMLFile]
   ): number {
@@ -1219,25 +1184,18 @@ export class GraphicsInstance {
     )
   }
   public SetWindowTitle(windowTitle: string): void {
-    checkSdkReturn(
-      this.native.SetWindowTitle(windowTitle),
-      'Graphics:SetWindowTitle .emmylua/Graphics.d.lua:50 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindowTitle(windowTitle)
+    checkSdkReturn(result, 'Graphics:SetWindowTitle .emmylua/Graphics.d.lua:50 #1', { kind: 'nil' })
   }
   public SetWindowIcon(windowIcon: Image): void {
-    checkSdkReturn(
-      this.native.SetWindowIcon(windowIcon.native),
-      'Graphics:SetWindowIcon .emmylua/Graphics.d.lua:54 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindowIcon(windowIcon.native)
+    checkSdkReturn(result, 'Graphics:SetWindowIcon .emmylua/Graphics.d.lua:54 #1', { kind: 'nil' })
   }
   public SetWindowPosition(position: IntVector2): void {
-    checkSdkReturn(
-      this.native.SetWindowPosition(position.native),
-      'Graphics:SetWindowPosition .emmylua/Graphics.d.lua:58 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindowPosition(position.native)
+    checkSdkReturn(result, 'Graphics:SetWindowPosition .emmylua/Graphics.d.lua:58 #1', {
+      kind: 'nil',
+    })
   }
   public SetMode(
     width: number,
@@ -1271,51 +1229,38 @@ export class GraphicsInstance {
     )
   }
   public SetTransparent(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTransparent(enable),
-      'Graphics:SetTransparent .emmylua/Graphics.d.lua:86 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTransparent(enable)
+    checkSdkReturn(result, 'Graphics:SetTransparent .emmylua/Graphics.d.lua:86 #1', { kind: 'nil' })
   }
   public SetClickThrough(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetClickThrough(enable),
-      'Graphics:SetClickThrough .emmylua/Graphics.d.lua:90 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClickThrough(enable)
+    checkSdkReturn(result, 'Graphics:SetClickThrough .emmylua/Graphics.d.lua:90 #1', {
+      kind: 'nil',
+    })
   }
   public SetTopmost(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetTopmost(enable),
-      'Graphics:SetTopmost .emmylua/Graphics.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTopmost(enable)
+    checkSdkReturn(result, 'Graphics:SetTopmost .emmylua/Graphics.d.lua:94 #1', { kind: 'nil' })
   }
   public SetSRGB(enable: boolean): void {
-    checkSdkReturn(this.native.SetSRGB(enable), 'Graphics:SetSRGB .emmylua/Graphics.d.lua:98 #1', {
+    const [result] = this.native.SetSRGB(enable)
+    checkSdkReturn(result, 'Graphics:SetSRGB .emmylua/Graphics.d.lua:98 #1', {
       kind: 'nil',
     })
   }
   public SetDither(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDither(enable),
-      'Graphics:SetDither .emmylua/Graphics.d.lua:102 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDither(enable)
+    checkSdkReturn(result, 'Graphics:SetDither .emmylua/Graphics.d.lua:102 #1', { kind: 'nil' })
   }
   public SetFlushGPU(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFlushGPU(enable),
-      'Graphics:SetFlushGPU .emmylua/Graphics.d.lua:106 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFlushGPU(enable)
+    checkSdkReturn(result, 'Graphics:SetFlushGPU .emmylua/Graphics.d.lua:106 #1', { kind: 'nil' })
   }
   public SetOrientations(orientations: string): void {
-    checkSdkReturn(
-      this.native.SetOrientations(orientations),
-      'Graphics:SetOrientations .emmylua/Graphics.d.lua:112 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetOrientations(orientations)
+    checkSdkReturn(result, 'Graphics:SetOrientations .emmylua/Graphics.d.lua:112 #1', {
+      kind: 'nil',
+    })
   }
   public ToggleFullscreen(): boolean {
     return checkSdkReturn(
@@ -1325,22 +1270,26 @@ export class GraphicsInstance {
     )
   }
   public Maximize(): void {
-    checkSdkReturn(this.native.Maximize(), 'Graphics:Maximize .emmylua/Graphics.d.lua:118 #1', {
+    const [result] = this.native.Maximize()
+    checkSdkReturn(result, 'Graphics:Maximize .emmylua/Graphics.d.lua:118 #1', {
       kind: 'nil',
     })
   }
   public Minimize(): void {
-    checkSdkReturn(this.native.Minimize(), 'Graphics:Minimize .emmylua/Graphics.d.lua:121 #1', {
+    const [result] = this.native.Minimize()
+    checkSdkReturn(result, 'Graphics:Minimize .emmylua/Graphics.d.lua:121 #1', {
       kind: 'nil',
     })
   }
   public Raise(): void {
-    checkSdkReturn(this.native.Raise(), 'Graphics:Raise .emmylua/Graphics.d.lua:124 #1', {
+    const [result] = this.native.Raise()
+    checkSdkReturn(result, 'Graphics:Raise .emmylua/Graphics.d.lua:124 #1', {
       kind: 'nil',
     })
   }
   public Close(): void {
-    checkSdkReturn(this.native.Close(), 'Graphics:Close .emmylua/Graphics.d.lua:130 #1', {
+    const [result] = this.native.Close()
+    checkSdkReturn(result, 'Graphics:Close .emmylua/Graphics.d.lua:130 #1', {
       kind: 'nil',
     })
   }
@@ -1352,32 +1301,28 @@ export class GraphicsInstance {
     )
   }
   public BeginDumpShaders(fileName: string): void {
-    checkSdkReturn(
-      this.native.BeginDumpShaders(fileName),
-      'Graphics:BeginDumpShaders .emmylua/Graphics.d.lua:138 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BeginDumpShaders(fileName)
+    checkSdkReturn(result, 'Graphics:BeginDumpShaders .emmylua/Graphics.d.lua:138 #1', {
+      kind: 'nil',
+    })
   }
   public EndDumpShaders(): void {
-    checkSdkReturn(
-      this.native.EndDumpShaders(),
-      'Graphics:EndDumpShaders .emmylua/Graphics.d.lua:141 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.EndDumpShaders()
+    checkSdkReturn(result, 'Graphics:EndDumpShaders .emmylua/Graphics.d.lua:141 #1', {
+      kind: 'nil',
+    })
   }
   public PrecacheShaders(fileName: string): void {
-    checkSdkReturn(
-      this.native.PrecacheShaders(fileName),
-      'Graphics:PrecacheShaders .emmylua/Graphics.d.lua:149 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.PrecacheShaders(fileName)
+    checkSdkReturn(result, 'Graphics:PrecacheShaders .emmylua/Graphics.d.lua:149 #1', {
+      kind: 'nil',
+    })
   }
   public SetShaderCacheDir(path: string): void {
-    checkSdkReturn(
-      this.native.SetShaderCacheDir(path),
-      'Graphics:SetShaderCacheDir .emmylua/Graphics.d.lua:153 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetShaderCacheDir(path)
+    checkSdkReturn(result, 'Graphics:SetShaderCacheDir .emmylua/Graphics.d.lua:153 #1', {
+      kind: 'nil',
+    })
   }
   public ClearShaderCache(): boolean {
     return checkSdkReturn(
@@ -1500,11 +1445,8 @@ export class GraphicsInstance {
     )
   }
   public SetVSync(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVSync(enable),
-      'Graphics:SetVSync .emmylua/Graphics.d.lua:211 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVSync(enable)
+    checkSdkReturn(result, 'Graphics:SetVSync .emmylua/Graphics.d.lua:211 #1', { kind: 'nil' })
   }
   public GetVSync(): boolean {
     return checkSdkReturn(
@@ -1647,11 +1589,10 @@ export class GraphicsInstance {
     )
   }
   public SetProfilerEnabled(profilerEnabled: boolean): void {
-    checkSdkReturn(
-      this.native.SetProfilerEnabled(profilerEnabled),
-      'Graphics:SetProfilerEnabled .emmylua/Graphics.d.lua:277 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetProfilerEnabled(profilerEnabled)
+    checkSdkReturn(result, 'Graphics:SetProfilerEnabled .emmylua/Graphics.d.lua:277 #1', {
+      kind: 'nil',
+    })
   }
   public GetGpuTimingStatsString(): string {
     return checkSdkReturn(
@@ -1840,11 +1781,10 @@ export class GraphicsInstance {
     )
   }
   public SetWindowPositionXY(x: number, y: number): void {
-    checkSdkReturn(
-      this.native.SetWindowPosition(x, y),
-      'Graphics:SetWindowPosition .emmylua/Graphics.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetWindowPosition(x, y)
+    checkSdkReturn(result, 'Graphics:SetWindowPosition .emmylua/Graphics.d.lua:63 #1', {
+      kind: 'nil',
+    })
   }
 
   public SetModeByWidth(width: number, height: number): boolean {
@@ -1856,11 +1796,10 @@ export class GraphicsInstance {
   }
 
   public PrecacheShadersByDeserializer(source: Deserializer): void {
-    checkSdkReturn(
-      this.native.PrecacheShaders(source.native),
-      'Graphics:PrecacheShaders .emmylua/Graphics.d.lua:145 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.PrecacheShaders(source.native)
+    checkSdkReturn(result, 'Graphics:PrecacheShaders .emmylua/Graphics.d.lua:145 #1', {
+      kind: 'nil',
+    })
   }
   public GetExternalWindow(): CloudValue {
     return CloudValue.wrap(
@@ -1935,7 +1874,8 @@ export class EngineInstance {
     return this.native.headless
   }
   public RunFrame(): void {
-    checkSdkReturn(this.native.RunFrame(), 'Engine:RunFrame .emmylua/Engine.d.lua:17 #1', {
+    const [result] = this.native.RunFrame()
+    checkSdkReturn(result, 'Engine:RunFrame .emmylua/Engine.d.lua:17 #1', {
       kind: 'nil',
     })
   }
@@ -1949,72 +1889,62 @@ export class EngineInstance {
     )
   }
   public SetMinFps(fps: number): void {
-    checkSdkReturn(this.native.SetMinFps(fps), 'Engine:SetMinFps .emmylua/Engine.d.lua:27 #1', {
+    const [result] = this.native.SetMinFps(fps)
+    checkSdkReturn(result, 'Engine:SetMinFps .emmylua/Engine.d.lua:27 #1', {
       kind: 'nil',
     })
   }
   public SetMaxFps(fps: number): void {
-    checkSdkReturn(this.native.SetMaxFps(fps), 'Engine:SetMaxFps .emmylua/Engine.d.lua:31 #1', {
+    const [result] = this.native.SetMaxFps(fps)
+    checkSdkReturn(result, 'Engine:SetMaxFps .emmylua/Engine.d.lua:31 #1', {
       kind: 'nil',
     })
   }
   public SetMaxInactiveFps(fps: number): void {
-    checkSdkReturn(
-      this.native.SetMaxInactiveFps(fps),
-      'Engine:SetMaxInactiveFps .emmylua/Engine.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxInactiveFps(fps)
+    checkSdkReturn(result, 'Engine:SetMaxInactiveFps .emmylua/Engine.d.lua:35 #1', { kind: 'nil' })
   }
   public SetTimeStepSmoothing(frames: number): void {
-    checkSdkReturn(
-      this.native.SetTimeStepSmoothing(frames),
-      'Engine:SetTimeStepSmoothing .emmylua/Engine.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTimeStepSmoothing(frames)
+    checkSdkReturn(result, 'Engine:SetTimeStepSmoothing .emmylua/Engine.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public SetPauseMinimized(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetPauseMinimized(enable),
-      'Engine:SetPauseMinimized .emmylua/Engine.d.lua:43 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPauseMinimized(enable)
+    checkSdkReturn(result, 'Engine:SetPauseMinimized .emmylua/Engine.d.lua:43 #1', { kind: 'nil' })
   }
   public SetAutoExit(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoExit(enable),
-      'Engine:SetAutoExit .emmylua/Engine.d.lua:47 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoExit(enable)
+    checkSdkReturn(result, 'Engine:SetAutoExit .emmylua/Engine.d.lua:47 #1', { kind: 'nil' })
   }
   public Exit(): void {
-    checkSdkReturn(this.native.Exit(), 'Engine:Exit .emmylua/Engine.d.lua:50 #1', { kind: 'nil' })
+    const [result] = this.native.Exit()
+    checkSdkReturn(result, 'Engine:Exit .emmylua/Engine.d.lua:50 #1', { kind: 'nil' })
   }
   public DumpProfiler(): void {
-    checkSdkReturn(this.native.DumpProfiler(), 'Engine:DumpProfiler .emmylua/Engine.d.lua:53 #1', {
+    const [result] = this.native.DumpProfiler()
+    checkSdkReturn(result, 'Engine:DumpProfiler .emmylua/Engine.d.lua:53 #1', {
       kind: 'nil',
     })
   }
   public DumpResources(...options: [dumpFileName?: boolean]): void {
-    checkSdkReturn(
-      this.native.DumpResources(...options),
-      'Engine:DumpResources .emmylua/Engine.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DumpResources(...options)
+    checkSdkReturn(result, 'Engine:DumpResources .emmylua/Engine.d.lua:57 #1', { kind: 'nil' })
   }
   public DumpMemory(): void {
-    checkSdkReturn(this.native.DumpMemory(), 'Engine:DumpMemory .emmylua/Engine.d.lua:60 #1', {
+    const [result] = this.native.DumpMemory()
+    checkSdkReturn(result, 'Engine:DumpMemory .emmylua/Engine.d.lua:60 #1', {
       kind: 'nil',
     })
   }
   public BeginLongTask(): void {
-    checkSdkReturn(
-      this.native.BeginLongTask(),
-      'Engine:BeginLongTask .emmylua/Engine.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BeginLongTask()
+    checkSdkReturn(result, 'Engine:BeginLongTask .emmylua/Engine.d.lua:63 #1', { kind: 'nil' })
   }
   public EndLongTask(): void {
-    checkSdkReturn(this.native.EndLongTask(), 'Engine:EndLongTask .emmylua/Engine.d.lua:66 #1', {
+    const [result] = this.native.EndLongTask()
+    checkSdkReturn(result, 'Engine:EndLongTask .emmylua/Engine.d.lua:66 #1', {
       kind: 'nil',
     })
   }
@@ -2136,11 +2066,10 @@ export class LocalizationInstance {
     )
   }
   public SetLanguage(language: string): void {
-    checkSdkReturn(
-      this.native.SetLanguage(language),
-      'Localization:SetLanguage .emmylua/Localization.d.lua:29 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLanguage(language)
+    checkSdkReturn(result, 'Localization:SetLanguage .emmylua/Localization.d.lua:29 #1', {
+      kind: 'nil',
+    })
   }
   public Get(id: string): string {
     return checkSdkReturn(
@@ -2150,30 +2079,28 @@ export class LocalizationInstance {
     )
   }
   public Reset(): void {
-    checkSdkReturn(this.native.Reset(), 'Localization:Reset .emmylua/Localization.d.lua:40 #1', {
+    const [result] = this.native.Reset()
+    checkSdkReturn(result, 'Localization:Reset .emmylua/Localization.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   public LoadJSON(source: JSONValue): void {
-    checkSdkReturn(
-      this.native.LoadJSON(source.native),
-      'Localization:LoadJSON .emmylua/Localization.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.LoadJSON(source.native)
+    checkSdkReturn(result, 'Localization:LoadJSON .emmylua/Localization.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public LoadJSONFile(name: string): void {
-    checkSdkReturn(
-      this.native.LoadJSONFile(name),
-      'Localization:LoadJSONFile .emmylua/Localization.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.LoadJSONFile(name)
+    checkSdkReturn(result, 'Localization:LoadJSONFile .emmylua/Localization.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public SetUserPrefPath(path: string): void {
-    checkSdkReturn(
-      this.native.SetUserPrefPath(path),
-      'Localization:SetUserPrefPath .emmylua/Localization.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUserPrefPath(path)
+    checkSdkReturn(result, 'Localization:SetUserPrefPath .emmylua/Localization.d.lua:52 #1', {
+      kind: 'nil',
+    })
   }
   public ReadUserPrefLanguage(): string {
     return checkSdkReturn(
@@ -2183,11 +2110,10 @@ export class LocalizationInstance {
     )
   }
   public SaveUserPrefLanguage(language: string): void {
-    checkSdkReturn(
-      this.native.SaveUserPrefLanguage(language),
-      'Localization:SaveUserPrefLanguage .emmylua/Localization.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SaveUserPrefLanguage(language)
+    checkSdkReturn(result, 'Localization:SaveUserPrefLanguage .emmylua/Localization.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public GetSystemLanguage(): string {
     return checkSdkReturn(
@@ -2220,11 +2146,10 @@ export class LocalizationInstance {
   }
 
   public SetLanguageByIndex(index: number): void {
-    checkSdkReturn(
-      this.native.SetLanguage(index),
-      'Localization:SetLanguage .emmylua/Localization.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLanguage(index)
+    checkSdkReturn(result, 'Localization:SetLanguage .emmylua/Localization.d.lua:33 #1', {
+      kind: 'nil',
+    })
   }
 
   public MatchLanguageByAvailableLangs(lang: string, availableLangs: string): string {
@@ -2304,11 +2229,8 @@ export class NetworkInstance {
     this.native.packageCacheDir = value
   }
   public Disconnect(...options: [waitMSec?: number]): void {
-    checkSdkReturn(
-      this.native.Disconnect(...options),
-      'Network:Disconnect .emmylua/Network.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Disconnect(...options)
+    checkSdkReturn(result, 'Network:Disconnect .emmylua/Network.d.lua:34 #1', { kind: 'nil' })
   }
   public StartServer(port: number): boolean {
     return checkSdkReturn(
@@ -2339,7 +2261,8 @@ export class NetworkInstance {
     )
   }
   public StopServer(): void {
-    checkSdkReturn(this.native.StopServer(), 'Network:StopServer .emmylua/Network.d.lua:55 #1', {
+    const [result] = this.native.StopServer()
+    checkSdkReturn(result, 'Network:StopServer .emmylua/Network.d.lua:55 #1', {
       kind: 'nil',
     })
   }
@@ -2365,11 +2288,10 @@ export class NetworkInstance {
     )
   }
   public SetPreferredTransport(protocol: number): void {
-    checkSdkReturn(
-      this.native.SetPreferredTransport(protocol),
-      'Network:SetPreferredTransport .emmylua/Network.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPreferredTransport(protocol)
+    checkSdkReturn(result, 'Network:SetPreferredTransport .emmylua/Network.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
   public BroadcastMessage(
     msgID: number,
@@ -2378,39 +2300,30 @@ export class NetworkInstance {
     msg: VectorBuffer,
     ...options: [contentID?: number]
   ): void {
-    checkSdkReturn(
-      this.native.BroadcastMessage(msgID, reliable, inOrder, msg.native, ...options),
-      'Network:BroadcastMessage .emmylua/Network.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BroadcastMessage(msgID, reliable, inOrder, msg.native, ...options)
+    checkSdkReturn(result, 'Network:BroadcastMessage .emmylua/Network.d.lua:77 #1', { kind: 'nil' })
   }
   public SetUpdateFps(fps: number): void {
-    checkSdkReturn(
-      this.native.SetUpdateFps(fps),
-      'Network:SetUpdateFps .emmylua/Network.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUpdateFps(fps)
+    checkSdkReturn(result, 'Network:SetUpdateFps .emmylua/Network.d.lua:121 #1', { kind: 'nil' })
   }
   public SetSimulatedLatency(ms: number): void {
-    checkSdkReturn(
-      this.native.SetSimulatedLatency(ms),
-      'Network:SetSimulatedLatency .emmylua/Network.d.lua:125 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSimulatedLatency(ms)
+    checkSdkReturn(result, 'Network:SetSimulatedLatency .emmylua/Network.d.lua:125 #1', {
+      kind: 'nil',
+    })
   }
   public SetSimulatedPacketLoss(loss: number): void {
-    checkSdkReturn(
-      this.native.SetSimulatedPacketLoss(loss),
-      'Network:SetSimulatedPacketLoss .emmylua/Network.d.lua:129 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSimulatedPacketLoss(loss)
+    checkSdkReturn(result, 'Network:SetSimulatedPacketLoss .emmylua/Network.d.lua:129 #1', {
+      kind: 'nil',
+    })
   }
   public SetClientConnectionTimeout(timeoutMs: number): void {
-    checkSdkReturn(
-      this.native.SetClientConnectionTimeout(timeoutMs),
-      'Network:SetClientConnectionTimeout .emmylua/Network.d.lua:133 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetClientConnectionTimeout(timeoutMs)
+    checkSdkReturn(result, 'Network:SetClientConnectionTimeout .emmylua/Network.d.lua:133 #1', {
+      kind: 'nil',
+    })
   }
   public GetClientConnectionTimeout(): number {
     return checkSdkReturn(
@@ -2420,11 +2333,10 @@ export class NetworkInstance {
     )
   }
   public SetServerConnectionTimeout(timeoutMs: number): void {
-    checkSdkReturn(
-      this.native.SetServerConnectionTimeout(timeoutMs),
-      'Network:SetServerConnectionTimeout .emmylua/Network.d.lua:140 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetServerConnectionTimeout(timeoutMs)
+    checkSdkReturn(result, 'Network:SetServerConnectionTimeout .emmylua/Network.d.lua:140 #1', {
+      kind: 'nil',
+    })
   }
   public GetServerConnectionTimeout(): number {
     return checkSdkReturn(
@@ -2434,11 +2346,10 @@ export class NetworkInstance {
     )
   }
   public SetPausedTimeout(timeoutMs: number): void {
-    checkSdkReturn(
-      this.native.SetPausedTimeout(timeoutMs),
-      'Network:SetPausedTimeout .emmylua/Network.d.lua:147 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPausedTimeout(timeoutMs)
+    checkSdkReturn(result, 'Network:SetPausedTimeout .emmylua/Network.d.lua:147 #1', {
+      kind: 'nil',
+    })
   }
   public GetPausedTimeout(): number {
     return checkSdkReturn(
@@ -2448,11 +2359,10 @@ export class NetworkInstance {
     )
   }
   public SetReplicateRemovalOnDetach(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetReplicateRemovalOnDetach(enable),
-      'Network:SetReplicateRemovalOnDetach .emmylua/Network.d.lua:156 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetReplicateRemovalOnDetach(enable)
+    checkSdkReturn(result, 'Network:SetReplicateRemovalOnDetach .emmylua/Network.d.lua:156 #1', {
+      kind: 'nil',
+    })
   }
   public GetReplicateRemovalOnDetach(): boolean {
     return checkSdkReturn(
@@ -2462,32 +2372,28 @@ export class NetworkInstance {
     )
   }
   public RegisterRemoteEvent(eventType: string): void {
-    checkSdkReturn(
-      this.native.RegisterRemoteEvent(eventType),
-      'Network:RegisterRemoteEvent .emmylua/Network.d.lua:168 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RegisterRemoteEvent(eventType)
+    checkSdkReturn(result, 'Network:RegisterRemoteEvent .emmylua/Network.d.lua:168 #1', {
+      kind: 'nil',
+    })
   }
   public UnregisterRemoteEvent(eventType: string): void {
-    checkSdkReturn(
-      this.native.UnregisterRemoteEvent(eventType),
-      'Network:UnregisterRemoteEvent .emmylua/Network.d.lua:176 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UnregisterRemoteEvent(eventType)
+    checkSdkReturn(result, 'Network:UnregisterRemoteEvent .emmylua/Network.d.lua:176 #1', {
+      kind: 'nil',
+    })
   }
   public UnregisterAllRemoteEvents(): void {
-    checkSdkReturn(
-      this.native.UnregisterAllRemoteEvents(),
-      'Network:UnregisterAllRemoteEvents .emmylua/Network.d.lua:179 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UnregisterAllRemoteEvents()
+    checkSdkReturn(result, 'Network:UnregisterAllRemoteEvents .emmylua/Network.d.lua:179 #1', {
+      kind: 'nil',
+    })
   }
   public SetPackageCacheDir(path: string): void {
-    checkSdkReturn(
-      this.native.SetPackageCacheDir(path),
-      'Network:SetPackageCacheDir .emmylua/Network.d.lua:183 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPackageCacheDir(path)
+    checkSdkReturn(result, 'Network:SetPackageCacheDir .emmylua/Network.d.lua:183 #1', {
+      kind: 'nil',
+    })
   }
   public GetUpdateFps(): number {
     return checkSdkReturn(
@@ -2539,18 +2445,12 @@ export class NetworkInstance {
     )
   }
   public SetPassword(password: string): void {
-    checkSdkReturn(
-      this.native.SetPassword(password),
-      'Network:SetPassword .emmylua/Network.d.lua:229 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPassword(password)
+    checkSdkReturn(result, 'Network:SetPassword .emmylua/Network.d.lua:229 #1', { kind: 'nil' })
   }
   public StartNATClient(): void {
-    checkSdkReturn(
-      this.native.StartNATClient(),
-      'Network:StartNATClient .emmylua/Network.d.lua:232 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.StartNATClient()
+    checkSdkReturn(result, 'Network:StartNATClient .emmylua/Network.d.lua:232 #1', { kind: 'nil' })
   }
   public GetGUID(): string {
     return checkSdkReturn(this.native.GetGUID(), 'Network:GetGUID .emmylua/Network.d.lua:235 #1', {
@@ -2558,28 +2458,23 @@ export class NetworkInstance {
     })
   }
   public DiscoverHosts(port: number): void {
-    checkSdkReturn(
-      this.native.DiscoverHosts(port),
-      'Network:DiscoverHosts .emmylua/Network.d.lua:239 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DiscoverHosts(port)
+    checkSdkReturn(result, 'Network:DiscoverHosts .emmylua/Network.d.lua:239 #1', { kind: 'nil' })
   }
   public SetNATServerInfo(address: string, port: number): void {
-    checkSdkReturn(
-      this.native.SetNATServerInfo(address, port),
-      'Network:SetNATServerInfo .emmylua/Network.d.lua:248 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNATServerInfo(address, port)
+    checkSdkReturn(result, 'Network:SetNATServerInfo .emmylua/Network.d.lua:248 #1', {
+      kind: 'nil',
+    })
   }
   public get serverConnection(): Connection {
     return ConnectionInstance.wrap(this.native.serverConnection)
   }
   public SendPackageToClients(scene: Scene, packageValue: PackageFile): void {
-    checkSdkReturn(
-      this.native.SendPackageToClients(scene.native, packageValue.native),
-      'Network:SendPackageToClients .emmylua/Network.d.lua:188 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SendPackageToClients(scene.native, packageValue.native)
+    checkSdkReturn(result, 'Network:SendPackageToClients .emmylua/Network.d.lua:188 #1', {
+      kind: 'nil',
+    })
   }
   public MakeHttpRequest(
     url: string,
@@ -2610,15 +2505,16 @@ export class NetworkInstance {
     ).map((v) => ConnectionInstance.wrap(v))
   }
   public SetDiscoveryBeacon(data: VariantMap): void {
-    checkSdkReturn(
-      this.native.SetDiscoveryBeacon(data.native),
-      'Network:SetDiscoveryBeacon .emmylua/Network.d.lua:243 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDiscoveryBeacon(data.native)
+    checkSdkReturn(result, 'Network:SetDiscoveryBeacon .emmylua/Network.d.lua:243 #1', {
+      kind: 'nil',
+    })
   }
-  public Connect(address: string, port: number): boolean
-  public Connect(address: string, port: number, scene: Scene): boolean
-  public Connect(address: string, port: number, scene: Scene, identity: VariantMap): boolean
+  public Connect(...args: [address: string, port: number]): boolean
+  public Connect(...args: [address: string, port: number, scene: Scene]): boolean
+  public Connect(
+    ...args: [address: string, port: number, scene: Scene, identity: VariantMap]
+  ): boolean
   public Connect(
     address: string,
     port: number,
@@ -2652,17 +2548,10 @@ export class NetworkInstance {
   }
 
   public ConnectWithTransport(
-    address: string,
-    port: number,
-    scene: Scene,
-    protocol: number,
+    ...args: [address: string, port: number, scene: Scene, protocol: number]
   ): boolean
   public ConnectWithTransport(
-    address: string,
-    port: number,
-    scene: Scene,
-    protocol: number,
-    identity: VariantMap,
+    ...args: [address: string, port: number, scene: Scene, protocol: number, identity: VariantMap]
   ): boolean
   public ConnectWithTransport(
     address: string,
@@ -2690,8 +2579,10 @@ export class NetworkInstance {
     }
   }
 
-  public BroadcastRemoteEvent(eventType: string, inOrder: boolean): void
-  public BroadcastRemoteEvent(eventType: string, inOrder: boolean, eventData: VariantMap): void
+  public BroadcastRemoteEvent(...args: [eventType: string, inOrder: boolean]): void
+  public BroadcastRemoteEvent(
+    ...args: [eventType: string, inOrder: boolean, eventData: VariantMap]
+  ): void
   public BroadcastRemoteEvent(
     eventType: string,
     inOrder: boolean,
@@ -2699,31 +2590,28 @@ export class NetworkInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.BroadcastRemoteEvent(eventType, inOrder),
-          'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:89 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.BroadcastRemoteEvent(eventType, inOrder)
+        checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:89 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [eventData] = options
-        checkSdkReturn(
-          this.native.BroadcastRemoteEvent(eventType, inOrder, eventData.native),
-          'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:89 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.BroadcastRemoteEvent(eventType, inOrder, eventData.native)
+        checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:89 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public BroadcastRemoteEventByScene(scene: Scene, eventType: string, inOrder: boolean): void
   public BroadcastRemoteEventByScene(
-    scene: Scene,
-    eventType: string,
-    inOrder: boolean,
-    eventData: VariantMap,
+    ...args: [scene: Scene, eventType: string, inOrder: boolean]
+  ): void
+  public BroadcastRemoteEventByScene(
+    ...args: [scene: Scene, eventType: string, inOrder: boolean, eventData: VariantMap]
   ): void
   public BroadcastRemoteEventByScene(
     scene: Scene,
@@ -2733,20 +2621,23 @@ export class NetworkInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.BroadcastRemoteEvent(scene.native, eventType, inOrder),
-          'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:103 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.BroadcastRemoteEvent(scene.native, eventType, inOrder)
+        checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:103 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [eventData] = options
-        checkSdkReturn(
-          this.native.BroadcastRemoteEvent(scene.native, eventType, inOrder, eventData.native),
-          'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:103 #1',
-          { kind: 'nil' },
+        const [result] = this.native.BroadcastRemoteEvent(
+          scene.native,
+          eventType,
+          inOrder,
+          eventData.native,
         )
+        checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:103 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
@@ -2757,19 +2648,22 @@ export class NetworkInstance {
     inOrder: boolean,
     eventData?: VariantMap,
   ): void {
-    checkSdkReturn(
-      this.native.BroadcastRemoteEvent(scene.native, eventType.native, inOrder, eventData?.native),
-      'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:96 #1',
-      { kind: 'nil' },
+    const [result] = this.native.BroadcastRemoteEvent(
+      scene.native,
+      eventType.native,
+      inOrder,
+      eventData?.native,
     )
+    checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:96 #1', {
+      kind: 'nil',
+    })
   }
 
-  public BroadcastRemoteEventByNode(node: Node, eventType: string, inOrder: boolean): void
   public BroadcastRemoteEventByNode(
-    node: Node,
-    eventType: string,
-    inOrder: boolean,
-    eventData: VariantMap,
+    ...args: [node: Node, eventType: string, inOrder: boolean]
+  ): void
+  public BroadcastRemoteEventByNode(
+    ...args: [node: Node, eventType: string, inOrder: boolean, eventData: VariantMap]
   ): void
   public BroadcastRemoteEventByNode(
     node: Node,
@@ -2779,20 +2673,23 @@ export class NetworkInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.BroadcastRemoteEvent(node.native, eventType, inOrder),
-          'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:117 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.BroadcastRemoteEvent(node.native, eventType, inOrder)
+        checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:117 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [eventData] = options
-        checkSdkReturn(
-          this.native.BroadcastRemoteEvent(node.native, eventType, inOrder, eventData.native),
-          'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:117 #1',
-          { kind: 'nil' },
+        const [result] = this.native.BroadcastRemoteEvent(
+          node.native,
+          eventType,
+          inOrder,
+          eventData.native,
         )
+        checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:117 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
@@ -2803,11 +2700,15 @@ export class NetworkInstance {
     inOrder: boolean,
     eventData?: VariantMap,
   ): void {
-    checkSdkReturn(
-      this.native.BroadcastRemoteEvent(node.native, eventType.native, inOrder, eventData?.native),
-      'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:110 #1',
-      { kind: 'nil' },
+    const [result] = this.native.BroadcastRemoteEvent(
+      node.native,
+      eventType.native,
+      inOrder,
+      eventData?.native,
     )
+    checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:110 #1', {
+      kind: 'nil',
+    })
   }
 
   public CheckRemoteEvent(eventType: string): boolean {
@@ -2818,38 +2719,35 @@ export class NetworkInstance {
     )
   }
 
-  public AttemptNATPunchtrough(guid: string): void
-  public AttemptNATPunchtrough(guid: string, scene: Scene): void
-  public AttemptNATPunchtrough(guid: string, scene: Scene, identity: VariantMap): void
+  public AttemptNATPunchtrough(...args: [guid: string]): void
+  public AttemptNATPunchtrough(...args: [guid: string, scene: Scene]): void
+  public AttemptNATPunchtrough(...args: [guid: string, scene: Scene, identity: VariantMap]): void
   public AttemptNATPunchtrough(
     guid: string,
     ...options: [] | [scene: Scene] | [scene: Scene, identity: VariantMap]
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.AttemptNATPunchtrough(guid),
-          'Network:AttemptNATPunchtrough .emmylua/Network.d.lua:254 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.AttemptNATPunchtrough(guid)
+        checkSdkReturn(result, 'Network:AttemptNATPunchtrough .emmylua/Network.d.lua:254 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [scene] = options
-        checkSdkReturn(
-          this.native.AttemptNATPunchtrough(guid, scene.native),
-          'Network:AttemptNATPunchtrough .emmylua/Network.d.lua:254 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.AttemptNATPunchtrough(guid, scene.native)
+        checkSdkReturn(result, 'Network:AttemptNATPunchtrough .emmylua/Network.d.lua:254 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 2: {
         const [scene, identity] = options
-        checkSdkReturn(
-          this.native.AttemptNATPunchtrough(guid, scene.native, identity.native),
-          'Network:AttemptNATPunchtrough .emmylua/Network.d.lua:254 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.AttemptNATPunchtrough(guid, scene.native, identity.native)
+        checkSdkReturn(result, 'Network:AttemptNATPunchtrough .emmylua/Network.d.lua:254 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
@@ -2859,25 +2757,22 @@ export class NetworkInstance {
     inOrder: boolean,
     eventData?: ApiResources.VariantMapInstance,
   ): void {
-    checkSdkReturn(
-      this.native.BroadcastRemoteEvent(eventType.native, inOrder, eventData?.native),
-      'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:83 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.BroadcastRemoteEvent(eventType.native, inOrder, eventData?.native)
+    checkSdkReturn(result, 'Network:BroadcastRemoteEvent .emmylua/Network.d.lua:83 #1', {
+      kind: 'nil',
+    })
   }
   public RegisterRemoteEventByHash(eventType: ApiMath.StringHash): void {
-    checkSdkReturn(
-      this.native.RegisterRemoteEvent(eventType.native),
-      'Network:RegisterRemoteEvent .emmylua/Network.d.lua:164 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RegisterRemoteEvent(eventType.native)
+    checkSdkReturn(result, 'Network:RegisterRemoteEvent .emmylua/Network.d.lua:164 #1', {
+      kind: 'nil',
+    })
   }
   public UnregisterRemoteEventByHash(eventType: ApiMath.StringHash): void {
-    checkSdkReturn(
-      this.native.UnregisterRemoteEvent(eventType.native),
-      'Network:UnregisterRemoteEvent .emmylua/Network.d.lua:172 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UnregisterRemoteEvent(eventType.native)
+    checkSdkReturn(result, 'Network:UnregisterRemoteEvent .emmylua/Network.d.lua:172 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type Network = NetworkInstance
@@ -2949,86 +2844,64 @@ export class ConsoleInstance {
     this.native.focusOnShow = value
   }
   public SetDefaultStyle(style: XMLFile): void {
-    checkSdkReturn(
-      this.native.SetDefaultStyle(style.native),
-      'Console:SetDefaultStyle .emmylua/Console.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDefaultStyle(style.native)
+    checkSdkReturn(result, 'Console:SetDefaultStyle .emmylua/Console.d.lua:21 #1', { kind: 'nil' })
   }
   public SetVisible(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetVisible(enable),
-      'Console:SetVisible .emmylua/Console.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetVisible(enable)
+    checkSdkReturn(result, 'Console:SetVisible .emmylua/Console.d.lua:25 #1', { kind: 'nil' })
   }
   public Toggle(): void {
-    checkSdkReturn(this.native.Toggle(), 'Console:Toggle .emmylua/Console.d.lua:28 #1', {
+    const [result] = this.native.Toggle()
+    checkSdkReturn(result, 'Console:Toggle .emmylua/Console.d.lua:28 #1', {
       kind: 'nil',
     })
   }
   public SetAutoVisibleOnError(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAutoVisibleOnError(enable),
-      'Console:SetAutoVisibleOnError .emmylua/Console.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAutoVisibleOnError(enable)
+    checkSdkReturn(result, 'Console:SetAutoVisibleOnError .emmylua/Console.d.lua:32 #1', {
+      kind: 'nil',
+    })
   }
   public SetCommandInterpreter(interpreter: string): void {
-    checkSdkReturn(
-      this.native.SetCommandInterpreter(interpreter),
-      'Console:SetCommandInterpreter .emmylua/Console.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetCommandInterpreter(interpreter)
+    checkSdkReturn(result, 'Console:SetCommandInterpreter .emmylua/Console.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public SetNumBufferedRows(rows: number): void {
-    checkSdkReturn(
-      this.native.SetNumBufferedRows(rows),
-      'Console:SetNumBufferedRows .emmylua/Console.d.lua:40 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumBufferedRows(rows)
+    checkSdkReturn(result, 'Console:SetNumBufferedRows .emmylua/Console.d.lua:40 #1', {
+      kind: 'nil',
+    })
   }
   public SetNumRows(rows: number): void {
-    checkSdkReturn(
-      this.native.SetNumRows(rows),
-      'Console:SetNumRows .emmylua/Console.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumRows(rows)
+    checkSdkReturn(result, 'Console:SetNumRows .emmylua/Console.d.lua:44 #1', { kind: 'nil' })
   }
   public SetNumHistoryRows(rows: number): void {
-    checkSdkReturn(
-      this.native.SetNumHistoryRows(rows),
-      'Console:SetNumHistoryRows .emmylua/Console.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetNumHistoryRows(rows)
+    checkSdkReturn(result, 'Console:SetNumHistoryRows .emmylua/Console.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public SetFocusOnShow(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetFocusOnShow(enable),
-      'Console:SetFocusOnShow .emmylua/Console.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFocusOnShow(enable)
+    checkSdkReturn(result, 'Console:SetFocusOnShow .emmylua/Console.d.lua:52 #1', { kind: 'nil' })
   }
   public AddAutoComplete(option: string): void {
-    checkSdkReturn(
-      this.native.AddAutoComplete(option),
-      'Console:AddAutoComplete .emmylua/Console.d.lua:56 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.AddAutoComplete(option)
+    checkSdkReturn(result, 'Console:AddAutoComplete .emmylua/Console.d.lua:56 #1', { kind: 'nil' })
   }
   public RemoveAutoComplete(option: string): void {
-    checkSdkReturn(
-      this.native.RemoveAutoComplete(option),
-      'Console:RemoveAutoComplete .emmylua/Console.d.lua:60 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAutoComplete(option)
+    checkSdkReturn(result, 'Console:RemoveAutoComplete .emmylua/Console.d.lua:60 #1', {
+      kind: 'nil',
+    })
   }
   public UpdateElements(): void {
-    checkSdkReturn(
-      this.native.UpdateElements(),
-      'Console:UpdateElements .emmylua/Console.d.lua:63 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UpdateElements()
+    checkSdkReturn(result, 'Console:UpdateElements .emmylua/Console.d.lua:63 #1', { kind: 'nil' })
   }
   public GetDefaultStyle(): XMLFile {
     return XMLFileInstance.wrap(
@@ -3075,11 +2948,8 @@ export class ConsoleInstance {
     )
   }
   public CopySelectedRows(): void {
-    checkSdkReturn(
-      this.native.CopySelectedRows(),
-      'Console:CopySelectedRows .emmylua/Console.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CopySelectedRows()
+    checkSdkReturn(result, 'Console:CopySelectedRows .emmylua/Console.d.lua:93 #1', { kind: 'nil' })
   }
   public GetNumHistoryRows(): number {
     return checkSdkReturn(
@@ -3630,11 +3500,7 @@ export class ServerCloudBatchSetInstance {
     )
   }
   public Save(description: string, events?: CloudListener): void {
-    if (events === undefined) {
-      this.native.Save(description)
-      return
-    }
-    this.native.Save(description, cloudEvents(events))
+    this.native.Save(description, ...batchCallbacks(events))
   }
 }
 export type ServerCloudBatchSet = ServerCloudBatchSetInstance
@@ -3859,11 +3725,7 @@ export class ClientCloudBatchSetInstance {
     )
   }
   public Save(description: string, events?: CloudListener): void {
-    if (events === undefined) {
-      this.native.Save(description)
-      return
-    }
-    this.native.Save(description, cloudEvents(events))
+    this.native.Save(description, ...batchCallbacks(events))
   }
 }
 export type ClientCloudBatchSet = ClientCloudBatchSetInstance
@@ -4297,18 +4159,14 @@ export class ConnectionInstance {
     this.native.pulseButtonMask = value
   }
   public SendMessage(msgID: number, reliable: boolean, inOrder: boolean, msg: VectorBuffer): void {
-    checkSdkReturn(
-      this.native.SendMessage(msgID, reliable, inOrder, msg.native),
-      'Connection:SendMessage .emmylua/Connection.d.lua:51 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SendMessage(msgID, reliable, inOrder, msg.native)
+    checkSdkReturn(result, 'Connection:SendMessage .emmylua/Connection.d.lua:51 #1', {
+      kind: 'nil',
+    })
   }
   public SetScene(newScene: Scene): void {
-    checkSdkReturn(
-      this.native.SetScene(newScene.native),
-      'Connection:SetScene .emmylua/Connection.d.lua:81 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScene(newScene.native)
+    checkSdkReturn(result, 'Connection:SetScene .emmylua/Connection.d.lua:81 #1', { kind: 'nil' })
   }
   public GetSceneSyncMode(): number {
     return checkSdkReturn(
@@ -4318,67 +4176,58 @@ export class ConnectionInstance {
     )
   }
   public SetIdentity(identity: VariantMap): void {
-    checkSdkReturn(
-      this.native.SetIdentity(identity.native),
-      'Connection:SetIdentity .emmylua/Connection.d.lua:93 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetIdentity(identity.native)
+    checkSdkReturn(result, 'Connection:SetIdentity .emmylua/Connection.d.lua:93 #1', {
+      kind: 'nil',
+    })
   }
   public SetControls(newControls: Controls): void {
-    checkSdkReturn(
-      this.native.SetControls(newControls.native),
-      'Connection:SetControls .emmylua/Connection.d.lua:97 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetControls(newControls.native)
+    checkSdkReturn(result, 'Connection:SetControls .emmylua/Connection.d.lua:97 #1', {
+      kind: 'nil',
+    })
   }
   public SetPosition(position: Vector3): void {
-    checkSdkReturn(
-      this.native.SetPosition(position.native),
-      'Connection:SetPosition .emmylua/Connection.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPosition(position.native)
+    checkSdkReturn(result, 'Connection:SetPosition .emmylua/Connection.d.lua:101 #1', {
+      kind: 'nil',
+    })
   }
   public SetRotation(rotation: Quaternion): void {
-    checkSdkReturn(
-      this.native.SetRotation(rotation.native),
-      'Connection:SetRotation .emmylua/Connection.d.lua:105 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetRotation(rotation.native)
+    checkSdkReturn(result, 'Connection:SetRotation .emmylua/Connection.d.lua:105 #1', {
+      kind: 'nil',
+    })
   }
   public SetConnectPending(connectPending: boolean): void {
-    checkSdkReturn(
-      this.native.SetConnectPending(connectPending),
-      'Connection:SetConnectPending .emmylua/Connection.d.lua:109 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetConnectPending(connectPending)
+    checkSdkReturn(result, 'Connection:SetConnectPending .emmylua/Connection.d.lua:109 #1', {
+      kind: 'nil',
+    })
   }
   public SetLogStatistics(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetLogStatistics(enable),
-      'Connection:SetLogStatistics .emmylua/Connection.d.lua:113 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetLogStatistics(enable)
+    checkSdkReturn(result, 'Connection:SetLogStatistics .emmylua/Connection.d.lua:113 #1', {
+      kind: 'nil',
+    })
   }
   public Disconnect(...options: [waitMSec?: number]): void {
-    checkSdkReturn(
-      this.native.Disconnect(...options),
-      'Connection:Disconnect .emmylua/Connection.d.lua:117 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Disconnect(...options)
+    checkSdkReturn(result, 'Connection:Disconnect .emmylua/Connection.d.lua:117 #1', {
+      kind: 'nil',
+    })
   }
   public SendPackageToClient(packageValue: PackageFile): void {
-    checkSdkReturn(
-      this.native.SendPackageToClient(packageValue.native),
-      'Connection:SendPackageToClient .emmylua/Connection.d.lua:121 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SendPackageToClient(packageValue.native)
+    checkSdkReturn(result, 'Connection:SendPackageToClient .emmylua/Connection.d.lua:121 #1', {
+      kind: 'nil',
+    })
   }
   public SetPulseButtonMask(mask: number): void {
-    checkSdkReturn(
-      this.native.SetPulseButtonMask(mask),
-      'Connection:SetPulseButtonMask .emmylua/Connection.d.lua:125 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPulseButtonMask(mask)
+    checkSdkReturn(result, 'Connection:SetPulseButtonMask .emmylua/Connection.d.lua:125 #1', {
+      kind: 'nil',
+    })
   }
   public GetPulseButtonMask(): number {
     return checkSdkReturn(
@@ -4558,8 +4407,10 @@ export class ConnectionInstance {
       { kind: 'number' },
     )
   }
-  public SendRemoteEvent(eventType: string, inOrder: boolean): void
-  public SendRemoteEvent(eventType: string, inOrder: boolean, eventData: VariantMap): void
+  public SendRemoteEvent(...args: [eventType: string, inOrder: boolean]): void
+  public SendRemoteEvent(
+    ...args: [eventType: string, inOrder: boolean, eventData: VariantMap]
+  ): void
   public SendRemoteEvent(
     eventType: string,
     inOrder: boolean,
@@ -4567,31 +4418,26 @@ export class ConnectionInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SendRemoteEvent(eventType, inOrder),
-          'Connection:SendRemoteEvent .emmylua/Connection.d.lua:63 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SendRemoteEvent(eventType, inOrder)
+        checkSdkReturn(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:63 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [eventData] = options
-        checkSdkReturn(
-          this.native.SendRemoteEvent(eventType, inOrder, eventData.native),
-          'Connection:SendRemoteEvent .emmylua/Connection.d.lua:63 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SendRemoteEvent(eventType, inOrder, eventData.native)
+        checkSdkReturn(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:63 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
   }
 
-  public SendRemoteEventByNode(node: Node, eventType: string, inOrder: boolean): void
+  public SendRemoteEventByNode(...args: [node: Node, eventType: string, inOrder: boolean]): void
   public SendRemoteEventByNode(
-    node: Node,
-    eventType: string,
-    inOrder: boolean,
-    eventData: VariantMap,
+    ...args: [node: Node, eventType: string, inOrder: boolean, eventData: VariantMap]
   ): void
   public SendRemoteEventByNode(
     node: Node,
@@ -4601,20 +4447,23 @@ export class ConnectionInstance {
   ): void {
     switch (options.length) {
       case 0: {
-        checkSdkReturn(
-          this.native.SendRemoteEvent(node.native, eventType, inOrder),
-          'Connection:SendRemoteEvent .emmylua/Connection.d.lua:77 #1',
-          { kind: 'nil' },
-        )
+        const [result] = this.native.SendRemoteEvent(node.native, eventType, inOrder)
+        checkSdkReturn(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:77 #1', {
+          kind: 'nil',
+        })
         return
       }
       case 1: {
         const [eventData] = options
-        checkSdkReturn(
-          this.native.SendRemoteEvent(node.native, eventType, inOrder, eventData.native),
-          'Connection:SendRemoteEvent .emmylua/Connection.d.lua:77 #1',
-          { kind: 'nil' },
+        const [result] = this.native.SendRemoteEvent(
+          node.native,
+          eventType,
+          inOrder,
+          eventData.native,
         )
+        checkSdkReturn(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:77 #1', {
+          kind: 'nil',
+        })
         return
       }
     }
@@ -4625,30 +4474,30 @@ export class ConnectionInstance {
     inOrder: boolean,
     eventData?: VariantMap,
   ): void {
-    checkSdkReturn(
-      this.native.SendRemoteEvent(node.native, eventType.native, inOrder, eventData?.native),
-      'Connection:SendRemoteEvent .emmylua/Connection.d.lua:70 #1',
-      { kind: 'nil' },
+    const [result] = this.native.SendRemoteEvent(
+      node.native,
+      eventType.native,
+      inOrder,
+      eventData?.native,
     )
+    checkSdkReturn(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:70 #1', {
+      kind: 'nil',
+    })
   }
 
   public SetSceneByMode(newScene: Scene, mode: number): void {
-    checkSdkReturn(
-      this.native.SetScene(newScene.native, mode),
-      'Connection:SetScene .emmylua/Connection.d.lua:86 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetScene(newScene.native, mode)
+    checkSdkReturn(result, 'Connection:SetScene .emmylua/Connection.d.lua:86 #1', { kind: 'nil' })
   }
   public SendRemoteEventByHash(
     eventType: ApiMath.StringHash,
     inOrder: boolean,
     eventData?: ApiResources.VariantMapInstance,
   ): void {
-    checkSdkReturn(
-      this.native.SendRemoteEvent(eventType.native, inOrder, eventData?.native),
-      'Connection:SendRemoteEvent .emmylua/Connection.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SendRemoteEvent(eventType.native, inOrder, eventData?.native)
+    checkSdkReturn(result, 'Connection:SendRemoteEvent .emmylua/Connection.d.lua:57 #1', {
+      kind: 'nil',
+    })
   }
 }
 export type Connection = ConnectionInstance
@@ -4680,16 +4529,14 @@ export class ControlsInstance {
     return VariantMapInstance.wrap(this.native.extraData)
   }
   public Reset(): void {
-    checkSdkReturn(this.native.Reset(), 'Controls:Reset .emmylua/Controls.d.lua:16 #1', {
+    const [result] = this.native.Reset()
+    checkSdkReturn(result, 'Controls:Reset .emmylua/Controls.d.lua:16 #1', {
       kind: 'nil',
     })
   }
   public Set(buttons: number, ...options: [down?: boolean]): void {
-    checkSdkReturn(
-      this.native.Set(buttons, ...options),
-      'Controls:Set .emmylua/Controls.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Set(buttons, ...options)
+    checkSdkReturn(result, 'Controls:Set .emmylua/Controls.d.lua:21 #1', { kind: 'nil' })
   }
   public IsDown(button: number): boolean {
     return checkSdkReturn(
@@ -4757,11 +4604,8 @@ export class DatabaseInstance {
     )
   }
   public Disconnect(connection: DbConnection): void {
-    checkSdkReturn(
-      this.native.Disconnect(connection.native),
-      'Database:Disconnect .emmylua/Database.d.lua:23 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Disconnect(connection.native)
+    checkSdkReturn(result, 'Database:Disconnect .emmylua/Database.d.lua:23 #1', { kind: 'nil' })
   }
   public IsPooling(): boolean {
     return checkSdkReturn(
@@ -4778,11 +4622,8 @@ export class DatabaseInstance {
     )
   }
   public SetPoolSize(poolSize: number): void {
-    checkSdkReturn(
-      this.native.SetPoolSize(poolSize),
-      'Database:SetPoolSize .emmylua/Database.d.lua:33 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPoolSize(poolSize)
+    checkSdkReturn(result, 'Database:SetPoolSize .emmylua/Database.d.lua:33 #1', { kind: 'nil' })
   }
 }
 export type Database = DatabaseInstance
@@ -4809,11 +4650,10 @@ export class DbConnectionInstance {
     return this.native.connected
   }
   public Finalize(): void {
-    checkSdkReturn(
-      this.native.Finalize(),
-      'DbConnection:Finalize .emmylua/DbConnection.d.lua:10 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Finalize()
+    checkSdkReturn(result, 'DbConnection:Finalize .emmylua/DbConnection.d.lua:10 #1', {
+      kind: 'nil',
+    })
   }
   public Execute(sql: string, ...options: [useCursorEvent?: boolean]): DbResult {
     return DbResultInstance.wrap(
@@ -4942,50 +4782,50 @@ export class DebugHudInstance {
     this.native.useRendererStats = value
   }
   public Update(): void {
-    checkSdkReturn(this.native.Update(), 'DebugHud:Update .emmylua/DebugHud.d.lua:16 #1', {
+    const [result] = this.native.Update()
+    checkSdkReturn(result, 'DebugHud:Update .emmylua/DebugHud.d.lua:16 #1', {
       kind: 'nil',
     })
   }
   public SetDefaultStyle(style: XMLFile): void {
-    checkSdkReturn(
-      this.native.SetDefaultStyle(style.native),
-      'DebugHud:SetDefaultStyle .emmylua/DebugHud.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDefaultStyle(style.native)
+    checkSdkReturn(result, 'DebugHud:SetDefaultStyle .emmylua/DebugHud.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public SetMode(mode: number): void {
-    checkSdkReturn(this.native.SetMode(mode), 'DebugHud:SetMode .emmylua/DebugHud.d.lua:24 #1', {
+    const [result] = this.native.SetMode(mode)
+    checkSdkReturn(result, 'DebugHud:SetMode .emmylua/DebugHud.d.lua:24 #1', {
       kind: 'nil',
     })
   }
   public SetProfilerMaxDepth(depth: number): void {
-    checkSdkReturn(
-      this.native.SetProfilerMaxDepth(depth),
-      'DebugHud:SetProfilerMaxDepth .emmylua/DebugHud.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetProfilerMaxDepth(depth)
+    checkSdkReturn(result, 'DebugHud:SetProfilerMaxDepth .emmylua/DebugHud.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public SetProfilerInterval(interval: number): void {
-    checkSdkReturn(
-      this.native.SetProfilerInterval(interval),
-      'DebugHud:SetProfilerInterval .emmylua/DebugHud.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetProfilerInterval(interval)
+    checkSdkReturn(result, 'DebugHud:SetProfilerInterval .emmylua/DebugHud.d.lua:32 #1', {
+      kind: 'nil',
+    })
   }
   public SetUseRendererStats(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetUseRendererStats(enable),
-      'DebugHud:SetUseRendererStats .emmylua/DebugHud.d.lua:36 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetUseRendererStats(enable)
+    checkSdkReturn(result, 'DebugHud:SetUseRendererStats .emmylua/DebugHud.d.lua:36 #1', {
+      kind: 'nil',
+    })
   }
   public Toggle(mode: number): void {
-    checkSdkReturn(this.native.Toggle(mode), 'DebugHud:Toggle .emmylua/DebugHud.d.lua:40 #1', {
+    const [result] = this.native.Toggle(mode)
+    checkSdkReturn(result, 'DebugHud:Toggle .emmylua/DebugHud.d.lua:40 #1', {
       kind: 'nil',
     })
   }
   public ToggleAll(): void {
-    checkSdkReturn(this.native.ToggleAll(), 'DebugHud:ToggleAll .emmylua/DebugHud.d.lua:43 #1', {
+    const [result] = this.native.ToggleAll()
+    checkSdkReturn(result, 'DebugHud:ToggleAll .emmylua/DebugHud.d.lua:43 #1', {
       kind: 'nil',
     })
   }
@@ -5052,18 +4892,12 @@ export class DebugHudInstance {
     )
   }
   public SetAppStats(label: string, stats: string): void {
-    checkSdkReturn(
-      this.native.SetAppStats(label, stats),
-      'DebugHud:SetAppStats .emmylua/DebugHud.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAppStats(label, stats)
+    checkSdkReturn(result, 'DebugHud:SetAppStats .emmylua/DebugHud.d.lua:77 #1', { kind: 'nil' })
   }
   public SetVariantStats(label: string, stats: ApiResources.Variant): void {
-    checkSdkReturn(
-      this.native.SetAppStats(label, stats.native),
-      'DebugHud:SetAppStats .emmylua/DebugHud.d.lua:72 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAppStats(label, stats.native)
+    checkSdkReturn(result, 'DebugHud:SetAppStats .emmylua/DebugHud.d.lua:72 #1', { kind: 'nil' })
   }
   public ResetAppStats(label: string): boolean {
     return checkSdkReturn(
@@ -5073,11 +4907,8 @@ export class DebugHudInstance {
     )
   }
   public ClearAppStats(): void {
-    checkSdkReturn(
-      this.native.ClearAppStats(),
-      'DebugHud:ClearAppStats .emmylua/DebugHud.d.lua:84 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ClearAppStats()
+    checkSdkReturn(result, 'DebugHud:ClearAppStats .emmylua/DebugHud.d.lua:84 #1', { kind: 'nil' })
   }
 }
 export type DebugHud = DebugHudInstance
@@ -5131,11 +4962,10 @@ export class DownloadManagerInstance {
     return this.native.pendingCount
   }
   public SetConcurrency(count: number): void {
-    checkSdkReturn(
-      this.native.SetConcurrency(count),
-      'DownloadManager:SetConcurrency .emmylua/DownloadManager.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetConcurrency(count)
+    checkSdkReturn(result, 'DownloadManager:SetConcurrency .emmylua/DownloadManager.d.lua:59 #1', {
+      kind: 'nil',
+    })
   }
   public GetConcurrency(): number {
     return checkSdkReturn(
@@ -5145,11 +4975,10 @@ export class DownloadManagerInstance {
     )
   }
   public SetMaxRetry(count: number): void {
-    checkSdkReturn(
-      this.native.SetMaxRetry(count),
-      'DownloadManager:SetMaxRetry .emmylua/DownloadManager.d.lua:68 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetMaxRetry(count)
+    checkSdkReturn(result, 'DownloadManager:SetMaxRetry .emmylua/DownloadManager.d.lua:68 #1', {
+      kind: 'nil',
+    })
   }
   public GetMaxRetry(): number {
     return checkSdkReturn(
@@ -5159,11 +4988,10 @@ export class DownloadManagerInstance {
     )
   }
   public SetTimeout(ms: number): void {
-    checkSdkReturn(
-      this.native.SetTimeout(ms),
-      'DownloadManager:SetTimeout .emmylua/DownloadManager.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTimeout(ms)
+    checkSdkReturn(result, 'DownloadManager:SetTimeout .emmylua/DownloadManager.d.lua:77 #1', {
+      kind: 'nil',
+    })
   }
   public GetTimeout(): number {
     return checkSdkReturn(
@@ -5180,8 +5008,9 @@ export class DownloadManagerInstance {
     )
   }
   public SetCompressionEnabled(enabled: boolean): void {
+    const [result] = this.native.SetCompressionEnabled(enabled)
     checkSdkReturn(
-      this.native.SetCompressionEnabled(enabled),
+      result,
       'DownloadManager:SetCompressionEnabled .emmylua/DownloadManager.d.lua:92 #1',
       { kind: 'nil' },
     )
@@ -5194,8 +5023,9 @@ export class DownloadManagerInstance {
     )
   }
   public SetStreamThreshold(bytes: number): void {
+    const [result] = this.native.SetStreamThreshold(bytes)
     checkSdkReturn(
-      this.native.SetStreamThreshold(bytes),
+      result,
       'DownloadManager:SetStreamThreshold .emmylua/DownloadManager.d.lua:102 #1',
       { kind: 'nil' },
     )
@@ -5215,8 +5045,9 @@ export class DownloadManagerInstance {
     )
   }
   public DownloadResource(resourcePath: string): void {
+    const [result] = this.native.DownloadResource(resourcePath)
     checkSdkReturn(
-      this.native.DownloadResource(resourcePath),
+      result,
       'DownloadManager:DownloadResource .emmylua/DownloadManager.d.lua:116 #1',
       { kind: 'nil' },
     )
@@ -5229,18 +5060,16 @@ export class DownloadManagerInstance {
     )
   }
   public CancelGroup(groupId: number): void {
-    checkSdkReturn(
-      this.native.CancelGroup(groupId),
-      'DownloadManager:CancelGroup .emmylua/DownloadManager.d.lua:131 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CancelGroup(groupId)
+    checkSdkReturn(result, 'DownloadManager:CancelGroup .emmylua/DownloadManager.d.lua:131 #1', {
+      kind: 'nil',
+    })
   }
   public CancelAll(): void {
-    checkSdkReturn(
-      this.native.CancelAll(),
-      'DownloadManager:CancelAll .emmylua/DownloadManager.d.lua:135 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CancelAll()
+    checkSdkReturn(result, 'DownloadManager:CancelAll .emmylua/DownloadManager.d.lua:135 #1', {
+      kind: 'nil',
+    })
   }
   public GetResourceTaskState(resourcePath: string): number {
     return checkSdkReturn(
@@ -5264,15 +5093,17 @@ export class DownloadManagerInstance {
     )
   }
   public SetDownloadObserver(): void {
+    const [result] = this.native.SetDownloadObserver()
     checkSdkReturn(
-      this.native.SetDownloadObserver(),
+      result,
       'DownloadManager:SetDownloadObserver .emmylua/DownloadManager.d.lua:153 #1',
       { kind: 'nil' },
     )
   }
   public ClearDownloadObserver(): void {
+    const [result] = this.native.ClearDownloadObserver()
     checkSdkReturn(
-      this.native.ClearDownloadObserver(),
+      result,
       'DownloadManager:ClearDownloadObserver .emmylua/DownloadManager.d.lua:157 #1',
       { kind: 'nil' },
     )
@@ -5384,60 +5215,52 @@ export class FileSelectorInstance {
     this.native.directoryMode = value
   }
   public SetDefaultStyle(style: XMLFile): void {
-    checkSdkReturn(
-      this.native.SetDefaultStyle(style.native),
-      'FileSelector:SetDefaultStyle .emmylua/FileSelector.d.lua:35 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDefaultStyle(style.native)
+    checkSdkReturn(result, 'FileSelector:SetDefaultStyle .emmylua/FileSelector.d.lua:35 #1', {
+      kind: 'nil',
+    })
   }
   public SetTitle(text: string): void {
-    checkSdkReturn(
-      this.native.SetTitle(text),
-      'FileSelector:SetTitle .emmylua/FileSelector.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTitle(text)
+    checkSdkReturn(result, 'FileSelector:SetTitle .emmylua/FileSelector.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public SetButtonTexts(okText: string, cancelText: string): void {
-    checkSdkReturn(
-      this.native.SetButtonTexts(okText, cancelText),
-      'FileSelector:SetButtonTexts .emmylua/FileSelector.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetButtonTexts(okText, cancelText)
+    checkSdkReturn(result, 'FileSelector:SetButtonTexts .emmylua/FileSelector.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetPath(path: string): void {
-    checkSdkReturn(
-      this.native.SetPath(path),
-      'FileSelector:SetPath .emmylua/FileSelector.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetPath(path)
+    checkSdkReturn(result, 'FileSelector:SetPath .emmylua/FileSelector.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public SetFileName(fileName: string): void {
-    checkSdkReturn(
-      this.native.SetFileName(fileName),
-      'FileSelector:SetFileName .emmylua/FileSelector.d.lua:52 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFileName(fileName)
+    checkSdkReturn(result, 'FileSelector:SetFileName .emmylua/FileSelector.d.lua:52 #1', {
+      kind: 'nil',
+    })
   }
   public SetFilters(filters: ReadonlyArray<string>, defaultIndex: number): void {
-    checkSdkReturn(
-      this.native.SetFilters(filters, defaultIndex),
-      'FileSelector:SetFilters .emmylua/FileSelector.d.lua:57 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFilters(filters, defaultIndex)
+    checkSdkReturn(result, 'FileSelector:SetFilters .emmylua/FileSelector.d.lua:57 #1', {
+      kind: 'nil',
+    })
   }
   public SetDirectoryMode(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetDirectoryMode(enable),
-      'FileSelector:SetDirectoryMode .emmylua/FileSelector.d.lua:61 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetDirectoryMode(enable)
+    checkSdkReturn(result, 'FileSelector:SetDirectoryMode .emmylua/FileSelector.d.lua:61 #1', {
+      kind: 'nil',
+    })
   }
   public UpdateElements(): void {
-    checkSdkReturn(
-      this.native.UpdateElements(),
-      'FileSelector:UpdateElements .emmylua/FileSelector.d.lua:64 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.UpdateElements()
+    checkSdkReturn(result, 'FileSelector:UpdateElements .emmylua/FileSelector.d.lua:64 #1', {
+      kind: 'nil',
+    })
   }
   public GetDefaultStyle(): XMLFile {
     return XMLFileInstance.wrap(
@@ -5706,12 +5529,14 @@ export class HttpClientInstance {
     )
   }
   public Send(): void {
-    checkSdkReturn(this.native.Send(), 'HttpClient:Send .emmylua/HttpClient.d.lua:64 #1', {
+    const [result] = this.native.Send()
+    checkSdkReturn(result, 'HttpClient:Send .emmylua/HttpClient.d.lua:64 #1', {
       kind: 'nil',
     })
   }
   public Cancel(): void {
-    checkSdkReturn(this.native.Cancel(), 'HttpClient:Cancel .emmylua/HttpClient.d.lua:67 #1', {
+    const [result] = this.native.Cancel()
+    checkSdkReturn(result, 'HttpClient:Cancel .emmylua/HttpClient.d.lua:67 #1', {
       kind: 'nil',
     })
   }
@@ -5721,9 +5546,9 @@ export class HttpClientInstance {
   ): HttpClientInstance {
     return HttpClientInstance.wrap(
       checkSdkReturn(
-        this.native.OnSuccess((client, response) =>
-          callback(HttpClientInstance.wrap(client), HttpResponseInstance.wrap(response)),
-        ),
+        this.native.OnSuccess((client, response) => {
+          callback(HttpClientInstance.wrap(client), HttpResponseInstance.wrap(response))
+        }),
         'HttpClient:OnSuccess .emmylua/HttpClient.d.lua:53 #1',
         { kind: 'HttpClient', classes: ['HttpClient'] },
       ),
@@ -5735,9 +5560,9 @@ export class HttpClientInstance {
   ): HttpClientInstance {
     return HttpClientInstance.wrap(
       checkSdkReturn(
-        this.native.OnError((client, statusCode, message) =>
-          callback(HttpClientInstance.wrap(client), statusCode, message),
-        ),
+        this.native.OnError((client, statusCode, message) => {
+          callback(HttpClientInstance.wrap(client), statusCode, message)
+        }),
         'HttpClient:OnError .emmylua/HttpClient.d.lua:57 #1',
         { kind: 'HttpClient', classes: ['HttpClient'] },
       ),
@@ -5749,9 +5574,9 @@ export class HttpClientInstance {
   ): HttpClientInstance {
     return HttpClientInstance.wrap(
       checkSdkReturn(
-        this.native.OnProgress((client, downloaded, total) =>
-          callback(HttpClientInstance.wrap(client), downloaded, total),
-        ),
+        this.native.OnProgress((client, downloaded, total) => {
+          callback(HttpClientInstance.wrap(client), downloaded, total)
+        }),
         'HttpClient:OnProgress .emmylua/HttpClient.d.lua:61 #1',
         { kind: 'HttpClient', classes: ['HttpClient'] },
       ),
@@ -5786,11 +5611,10 @@ export class HttpManagerInstance {
     )
   }
   public CancelAllRequests(): void {
-    checkSdkReturn(
-      this.native.CancelAllRequests(),
-      'HttpManager:CancelAllRequests .emmylua/HttpManager.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.CancelAllRequests()
+    checkSdkReturn(result, 'HttpManager:CancelAllRequests .emmylua/HttpManager.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public GetActiveRequestCount(): number {
     return checkSdkReturn(
@@ -6326,7 +6150,8 @@ export class NamedPipeInstance {
     )
   }
   public Close(): void {
-    checkSdkReturn(this.native.Close(), 'NamedPipe:Close .emmylua/NamedPipe.d.lua:23 #1', {
+    const [result] = this.native.Close()
+    checkSdkReturn(result, 'NamedPipe:Close .emmylua/NamedPipe.d.lua:23 #1', {
       kind: 'nil',
     })
   }
@@ -7002,25 +6827,22 @@ export class RuntimeDebuggerInstance {
     return this.native.paused
   }
   public Show(): void {
-    checkSdkReturn(
-      this.native.Show(),
-      'RuntimeDebugger:Show .emmylua/RuntimeDebugger.d.lua:10 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Show()
+    checkSdkReturn(result, 'RuntimeDebugger:Show .emmylua/RuntimeDebugger.d.lua:10 #1', {
+      kind: 'nil',
+    })
   }
   public Hide(): void {
-    checkSdkReturn(
-      this.native.Hide(),
-      'RuntimeDebugger:Hide .emmylua/RuntimeDebugger.d.lua:13 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Hide()
+    checkSdkReturn(result, 'RuntimeDebugger:Hide .emmylua/RuntimeDebugger.d.lua:13 #1', {
+      kind: 'nil',
+    })
   }
   public Toggle(): void {
-    checkSdkReturn(
-      this.native.Toggle(),
-      'RuntimeDebugger:Toggle .emmylua/RuntimeDebugger.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Toggle()
+    checkSdkReturn(result, 'RuntimeDebugger:Toggle .emmylua/RuntimeDebugger.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public IsVisible(): boolean {
     return checkSdkReturn(
@@ -7030,32 +6852,28 @@ export class RuntimeDebuggerInstance {
     )
   }
   public Pause(): void {
-    checkSdkReturn(
-      this.native.Pause(),
-      'RuntimeDebugger:Pause .emmylua/RuntimeDebugger.d.lua:22 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Pause()
+    checkSdkReturn(result, 'RuntimeDebugger:Pause .emmylua/RuntimeDebugger.d.lua:22 #1', {
+      kind: 'nil',
+    })
   }
   public Resume(): void {
-    checkSdkReturn(
-      this.native.Resume(),
-      'RuntimeDebugger:Resume .emmylua/RuntimeDebugger.d.lua:25 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Resume()
+    checkSdkReturn(result, 'RuntimeDebugger:Resume .emmylua/RuntimeDebugger.d.lua:25 #1', {
+      kind: 'nil',
+    })
   }
   public TogglePause(): void {
-    checkSdkReturn(
-      this.native.TogglePause(),
-      'RuntimeDebugger:TogglePause .emmylua/RuntimeDebugger.d.lua:28 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.TogglePause()
+    checkSdkReturn(result, 'RuntimeDebugger:TogglePause .emmylua/RuntimeDebugger.d.lua:28 #1', {
+      kind: 'nil',
+    })
   }
   public Step(): void {
-    checkSdkReturn(
-      this.native.Step(),
-      'RuntimeDebugger:Step .emmylua/RuntimeDebugger.d.lua:31 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Step()
+    checkSdkReturn(result, 'RuntimeDebugger:Step .emmylua/RuntimeDebugger.d.lua:31 #1', {
+      kind: 'nil',
+    })
   }
   public IsPaused(): boolean {
     return checkSdkReturn(
@@ -7192,15 +7010,15 @@ export class RuntimeDebuggerInstance {
     )
   }
   public SetSelectedNode(node: Node): void {
-    checkSdkReturn(
-      this.native.SetSelectedNode(node.native),
-      'RuntimeDebugger:SetSelectedNode .emmylua/RuntimeDebugger.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetSelectedNode(node.native)
+    checkSdkReturn(result, 'RuntimeDebugger:SetSelectedNode .emmylua/RuntimeDebugger.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetSelectedComponent(component: Component): void {
+    const [result] = this.native.SetSelectedComponent(component.native)
     checkSdkReturn(
-      this.native.SetSelectedComponent(component.native),
+      result,
       'RuntimeDebugger:SetSelectedComponent .emmylua/RuntimeDebugger.d.lua:48 #1',
       { kind: 'nil' },
     )
@@ -7332,15 +7150,22 @@ function archiveInfo(info: Raw.CloudSceneInfo): ArchiveInfo {
 }
 function saveEvents(listener: SaveListener): Raw.CloudSceneSaveEvents {
   return {
-    ok: (info) => listener.saved(archiveInfo(info)),
-    error: (code, reason) => listener.failed(code, reason),
+    ok: (info) => {
+      listener.saved(archiveInfo(info))
+    },
+    error: (code, reason) => {
+      listener.failed(code, reason)
+    },
   }
 }
 function loadEvents(listener: LoadListener): Raw.CloudSceneLoadEvents {
   return {
-    ok: (scene, data, info) =>
-      listener.loaded(SceneInstance.wrap(scene), CloudValue.wrap(data), archiveInfo(info)),
-    error: (code, reason) => listener.failed(code, reason),
+    ok: (scene, data, info) => {
+      listener.loaded(SceneInstance.wrap(scene), CloudValue.wrap(data), archiveInfo(info))
+    },
+    error: (code, reason) => {
+      listener.failed(code, reason)
+    },
   }
 }
 export class CloudValue {
@@ -7388,10 +7213,13 @@ export interface CloudListener {
   error(code: number, reason: string): void
   timeout(): void
 }
+function batchCallbacks(events?: CloudListener): [] | [Raw.ScoreEvents] {
+  return events === undefined ? [] : [cloudEvents(events)]
+}
 function cloudEvents(listener: CloudListener): Raw.ScoreEvents {
-  return scoreEvents(listener, (...values) =>
-    listener.ok(...values.map((value) => CloudValue.wrap(value))),
-  )
+  return scoreEvents(listener, (...values) => {
+    listener.ok(...values.map((value) => CloudValue.wrap(value)))
+  })
 }
 function scoreEvents(
   listener: Pick<CloudListener, 'error' | 'timeout'>,
@@ -7399,8 +7227,12 @@ function scoreEvents(
 ): Raw.ScoreEvents {
   return {
     ok: ok,
-    error: (code, reason) => listener.error(code, reason),
-    timeout: () => listener.timeout(),
+    error: (code, reason) => {
+      listener.error(code, reason)
+    },
+    timeout: () => {
+      listener.timeout()
+    },
   }
 }
 
@@ -7446,138 +7278,99 @@ export class ScoreCommit {
   }
   public commit(description: string, events?: CloudListener): void {
     if (events === undefined) {
-      checkSdkReturn(
-        this.native.commit(description),
-        'ScoreCommit:commit .emmylua/Score.d.lua:59 #1',
-        { kind: 'nil' },
-      )
+      const [result] = this.native.commit(description)
+      checkSdkReturn(result, 'ScoreCommit:commit .emmylua/Score.d.lua:59 #1', { kind: 'nil' })
       return
     }
-    checkSdkReturn(
-      this.native.commit(description, cloudEvents(events)),
-      'ScoreCommit:commit .emmylua/Score.d.lua:59 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.commit(description, cloudEvents(events))
+    checkSdkReturn(result, 'ScoreCommit:commit .emmylua/Score.d.lua:59 #1', { kind: 'nil' })
   }
 
   public client_score_set(key: string, value: ScoreValue): void {
-    checkSdkReturn(
-      this.native.client_score_set(key, value.native),
-      'ScoreCommit:client_score_set .emmylua/Score.d.lua:65 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.client_score_set(key, value.native)
+    checkSdkReturn(result, 'ScoreCommit:client_score_set .emmylua/Score.d.lua:65 #1', {
+      kind: 'nil',
+    })
   }
 
   public client_score_seti(key: string, value: number): void {
-    checkSdkReturn(
-      this.native.client_score_seti(key, value),
-      'ScoreCommit:client_score_seti .emmylua/Score.d.lua:71 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.client_score_seti(key, value)
+    checkSdkReturn(result, 'ScoreCommit:client_score_seti .emmylua/Score.d.lua:71 #1', {
+      kind: 'nil',
+    })
   }
 
   public client_score_addi(key: string, delta: number): void {
-    checkSdkReturn(
-      this.native.client_score_addi(key, delta),
-      'ScoreCommit:client_score_addi .emmylua/Score.d.lua:77 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.client_score_addi(key, delta)
+    checkSdkReturn(result, 'ScoreCommit:client_score_addi .emmylua/Score.d.lua:77 #1', {
+      kind: 'nil',
+    })
   }
 
   public client_score_delete(key: string): void {
-    checkSdkReturn(
-      this.native.client_score_delete(key),
-      'ScoreCommit:client_score_delete .emmylua/Score.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.client_score_delete(key)
+    checkSdkReturn(result, 'ScoreCommit:client_score_delete .emmylua/Score.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
 
   public client_score_deletei(key: string): void {
-    checkSdkReturn(
-      this.native.client_score_deletei(key),
-      'ScoreCommit:client_score_deletei .emmylua/Score.d.lua:87 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.client_score_deletei(key)
+    checkSdkReturn(result, 'ScoreCommit:client_score_deletei .emmylua/Score.d.lua:87 #1', {
+      kind: 'nil',
+    })
   }
 
   public score_set(player_id: number, key: string, value: ScoreValue): void {
-    checkSdkReturn(
-      this.native.score_set(player_id, key, value.native),
-      'ScoreCommit:score_set .emmylua/Score.d.lua:94 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_set(player_id, key, value.native)
+    checkSdkReturn(result, 'ScoreCommit:score_set .emmylua/Score.d.lua:94 #1', { kind: 'nil' })
   }
 
   public score_seti(player_id: number, key: string, value: number): void {
-    checkSdkReturn(
-      this.native.score_seti(player_id, key, value),
-      'ScoreCommit:score_seti .emmylua/Score.d.lua:101 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_seti(player_id, key, value)
+    checkSdkReturn(result, 'ScoreCommit:score_seti .emmylua/Score.d.lua:101 #1', { kind: 'nil' })
   }
 
   public score_addi(player_id: number, key: string, delta: number, target_map?: string): void {
-    checkSdkReturn(
-      this.native.score_addi(player_id, key, delta, target_map),
-      'ScoreCommit:score_addi .emmylua/Score.d.lua:109 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_addi(player_id, key, delta, target_map)
+    checkSdkReturn(result, 'ScoreCommit:score_addi .emmylua/Score.d.lua:109 #1', { kind: 'nil' })
   }
 
   public score_sets(player_id: number, key: string, value: string): void {
-    checkSdkReturn(
-      this.native.score_sets(player_id, key, value),
-      'ScoreCommit:score_sets .emmylua/Score.d.lua:116 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_sets(player_id, key, value)
+    checkSdkReturn(result, 'ScoreCommit:score_sets .emmylua/Score.d.lua:116 #1', { kind: 'nil' })
   }
 
   public score_delete(player_id: number, key: string): void {
-    checkSdkReturn(
-      this.native.score_delete(player_id, key),
-      'ScoreCommit:score_delete .emmylua/Score.d.lua:122 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_delete(player_id, key)
+    checkSdkReturn(result, 'ScoreCommit:score_delete .emmylua/Score.d.lua:122 #1', { kind: 'nil' })
   }
 
   public score_deletei(player_id: number, key: string): void {
-    checkSdkReturn(
-      this.native.score_deletei(player_id, key),
-      'ScoreCommit:score_deletei .emmylua/Score.d.lua:128 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_deletei(player_id, key)
+    checkSdkReturn(result, 'ScoreCommit:score_deletei .emmylua/Score.d.lua:128 #1', { kind: 'nil' })
   }
 
   public score_deletes(player_id: number, key: string): void {
-    checkSdkReturn(
-      this.native.score_deletes(player_id, key),
-      'ScoreCommit:score_deletes .emmylua/Score.d.lua:134 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.score_deletes(player_id, key)
+    checkSdkReturn(result, 'ScoreCommit:score_deletes .emmylua/Score.d.lua:134 #1', { kind: 'nil' })
   }
 
   public money_add(player_id: number, key: string, amount: number): void {
-    checkSdkReturn(
-      this.native.money_add(player_id, key, amount),
-      'ScoreCommit:money_add .emmylua/Score.d.lua:141 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.money_add(player_id, key, amount)
+    checkSdkReturn(result, 'ScoreCommit:money_add .emmylua/Score.d.lua:141 #1', { kind: 'nil' })
   }
 
   public money_cost(player_id: number, key: string, amount: number): void {
-    checkSdkReturn(
-      this.native.money_cost(player_id, key, amount),
-      'ScoreCommit:money_cost .emmylua/Score.d.lua:148 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.money_cost(player_id, key, amount)
+    checkSdkReturn(result, 'ScoreCommit:money_cost .emmylua/Score.d.lua:148 #1', { kind: 'nil' })
   }
 
   public platform_money_cost(player_id: number, order: CloudValue): void {
-    checkSdkReturn(
-      this.native.platform_money_cost(player_id, order.native),
-      'ScoreCommit:platform_money_cost .emmylua/Score.d.lua:154 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.platform_money_cost(player_id, order.native)
+    checkSdkReturn(result, 'ScoreCommit:platform_money_cost .emmylua/Score.d.lua:154 #1', {
+      kind: 'nil',
+    })
   }
 
   public list_add(player_id: number, key: string, value: CloudValue): number {
@@ -7589,27 +7382,20 @@ export class ScoreCommit {
   }
 
   public list_modify(list_id: number, value: CloudValue): void {
-    checkSdkReturn(
-      this.native.list_modify(undefined, undefined, list_id, value.native),
-      'ScoreCommit:list_modify .emmylua/Score.d.lua:169 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.list_modify(undefined, undefined, list_id, value.native)
+    checkSdkReturn(result, 'ScoreCommit:list_modify .emmylua/Score.d.lua:169 #1', { kind: 'nil' })
   }
 
   public list_delete(list_id: number): void {
-    checkSdkReturn(
-      this.native.list_delete(undefined, undefined, list_id),
-      'ScoreCommit:list_delete .emmylua/Score.d.lua:176 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.list_delete(undefined, undefined, list_id)
+    checkSdkReturn(result, 'ScoreCommit:list_delete .emmylua/Score.d.lua:176 #1', { kind: 'nil' })
   }
 
   public list_modify_key(list_id: number, key: string): void {
-    checkSdkReturn(
-      this.native.list_modify_key(list_id, key),
-      'ScoreCommit:list_modify_key .emmylua/Score.d.lua:182 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.list_modify_key(list_id, key)
+    checkSdkReturn(result, 'ScoreCommit:list_modify_key .emmylua/Score.d.lua:182 #1', {
+      kind: 'nil',
+    })
   }
 
   public item_add(
@@ -7639,43 +7425,31 @@ export class ScoreCommit {
     expire_type: number,
     expire_time?: number | string,
   ): void {
-    checkSdkReturn(
-      this.native.item_add(
-        player_id,
-        key,
-        item_name,
-        count,
-        value.native,
-        expire_type,
-        expire_time,
-      ),
-      'ScoreCommit:item_add .emmylua/Score.d.lua:193 #1',
-      { kind: 'nil' },
+    const [result] = this.native.item_add(
+      player_id,
+      key,
+      item_name,
+      count,
+      value.native,
+      expire_type,
+      expire_time,
     )
+    checkSdkReturn(result, 'ScoreCommit:item_add .emmylua/Score.d.lua:193 #1', { kind: 'nil' })
   }
 
   public item_use(player_id: number, item_id: number, count: number): void {
-    checkSdkReturn(
-      this.native.item_use(player_id, item_id, count),
-      'ScoreCommit:item_use .emmylua/Score.d.lua:200 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.item_use(player_id, item_id, count)
+    checkSdkReturn(result, 'ScoreCommit:item_use .emmylua/Score.d.lua:200 #1', { kind: 'nil' })
   }
 
   public name_new(key: string, name: string, value: CloudValue): void {
-    checkSdkReturn(
-      this.native.name_new(key, name, value.native),
-      'ScoreCommit:name_new .emmylua/Score.d.lua:207 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.name_new(key, name, value.native)
+    checkSdkReturn(result, 'ScoreCommit:name_new .emmylua/Score.d.lua:207 #1', { kind: 'nil' })
   }
 
   public name_delete(key: string, name: string): void {
-    checkSdkReturn(
-      this.native.name_delete(key, name),
-      'ScoreCommit:name_delete .emmylua/Score.d.lua:213 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.name_delete(key, name)
+    checkSdkReturn(result, 'ScoreCommit:name_delete .emmylua/Score.d.lua:213 #1', { kind: 'nil' })
   }
 
   public withlimit_add(
@@ -7686,59 +7460,57 @@ export class ScoreCommit {
     refresh_type?: string,
     refresh_count?: number,
   ): void {
-    checkSdkReturn(
-      this.native.withlimit_add(player_id, key, value, limit, refresh_type, refresh_count),
-      'ScoreCommit:withlimit_add .emmylua/Score.d.lua:223 #1',
-      { kind: 'nil' },
+    const [result] = this.native.withlimit_add(
+      player_id,
+      key,
+      value,
+      limit,
+      refresh_type,
+      refresh_count,
     )
+    checkSdkReturn(result, 'ScoreCommit:withlimit_add .emmylua/Score.d.lua:223 #1', { kind: 'nil' })
   }
 
   public withlimit_reset(player_id: number, key: string): void {
-    checkSdkReturn(
-      this.native.withlimit_reset(player_id, key),
-      'ScoreCommit:withlimit_reset .emmylua/Score.d.lua:229 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.withlimit_reset(player_id, key)
+    checkSdkReturn(result, 'ScoreCommit:withlimit_reset .emmylua/Score.d.lua:229 #1', {
+      kind: 'nil',
+    })
   }
 
   public world_data_set(player_id: number, key: string, world_id: number, value: CloudValue): void {
-    checkSdkReturn(
-      this.native.world_data_set(player_id, key, world_id, value.native),
-      'ScoreCommit:world_data_set .emmylua/Score.d.lua:237 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.world_data_set(player_id, key, world_id, value.native)
+    checkSdkReturn(result, 'ScoreCommit:world_data_set .emmylua/Score.d.lua:237 #1', {
+      kind: 'nil',
+    })
   }
 
   public world_data_delete(player_id: number, key: string, world_id: number): void {
-    checkSdkReturn(
-      this.native.world_data_delete(player_id, key, world_id),
-      'ScoreCommit:world_data_delete .emmylua/Score.d.lua:244 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.world_data_delete(player_id, key, world_id)
+    checkSdkReturn(result, 'ScoreCommit:world_data_delete .emmylua/Score.d.lua:244 #1', {
+      kind: 'nil',
+    })
   }
 
   public world_list_add(player_id: number, key: string, world_id: number, value: CloudValue): void {
-    checkSdkReturn(
-      this.native.world_list_add(player_id, key, world_id, value.native),
-      'ScoreCommit:world_list_add .emmylua/Score.d.lua:252 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.world_list_add(player_id, key, world_id, value.native)
+    checkSdkReturn(result, 'ScoreCommit:world_list_add .emmylua/Score.d.lua:252 #1', {
+      kind: 'nil',
+    })
   }
 
   public world_list_modify(list_id: number, value: CloudValue): void {
-    checkSdkReturn(
-      this.native.world_list_modify(list_id, value.native),
-      'ScoreCommit:world_list_modify .emmylua/Score.d.lua:258 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.world_list_modify(list_id, value.native)
+    checkSdkReturn(result, 'ScoreCommit:world_list_modify .emmylua/Score.d.lua:258 #1', {
+      kind: 'nil',
+    })
   }
 
   public world_list_delete(list_id: number): void {
-    checkSdkReturn(
-      this.native.world_list_delete(list_id),
-      'ScoreCommit:world_list_delete .emmylua/Score.d.lua:263 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.world_list_delete(list_id)
+    checkSdkReturn(result, 'ScoreCommit:world_list_delete .emmylua/Score.d.lua:263 #1', {
+      kind: 'nil',
+    })
   }
 }
 /**
@@ -7759,11 +7531,8 @@ export class Score {
     key1: string,
     ...args: string[]
   ): void {
-    checkSdkReturn(
-      Raw.score.client_score_init(player_id.toUndefined(), key1, ...args),
-      'score.client_score_init .emmylua/Score.d.lua:286 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.client_score_init(player_id.toUndefined(), key1, ...args)
+    checkSdkReturn(result, 'score.client_score_init .emmylua/Score.d.lua:286 #1', { kind: 'nil' })
   }
 
   public static client_score_init(
@@ -7771,15 +7540,12 @@ export class Score {
     events?: CloudListener,
     ...args: string[]
   ): void {
-    checkSdkReturn(
-      Raw.score.client_score_init(
-        player_id.toUndefined(),
-        events === undefined ? undefined : cloudEvents(events),
-        ...args,
-      ),
-      'score.client_score_init .emmylua/Score.d.lua:285 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.client_score_init(
+      player_id.toUndefined(),
+      events === undefined ? undefined : cloudEvents(events),
+      ...args,
     )
+    checkSdkReturn(result, 'score.client_score_init .emmylua/Score.d.lua:285 #1', { kind: 'nil' })
   }
 
   public static client_get_rank_list(
@@ -7790,18 +7556,17 @@ export class Score {
     events: QueryListener<RankItem>,
     ...args: string[]
   ): void {
-    checkSdkReturn(
-      Raw.score.client_get_rank_list(
-        key,
-        start,
-        count,
-        type.toUndefined(),
-        queryEvents(events, readRankItem),
-        ...args,
-      ),
-      'score.client_get_rank_list .emmylua/Score.d.lua:296 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.client_get_rank_list(
+      key,
+      start,
+      count,
+      type.toUndefined(),
+      queryEvents(events, readRankItem),
+      ...args,
     )
+    checkSdkReturn(result, 'score.client_get_rank_list .emmylua/Score.d.lua:296 #1', {
+      kind: 'nil',
+    })
   }
 
   public static client_get_user_rank(
@@ -7811,18 +7576,16 @@ export class Score {
     events?: CloudListener,
   ): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.client_get_user_rank(player_id, key, type),
-        'score.client_get_user_rank .emmylua/Score.d.lua:304 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.client_get_user_rank(player_id, key, type)
+      checkSdkReturn(result, 'score.client_get_user_rank .emmylua/Score.d.lua:304 #1', {
+        kind: 'nil',
+      })
       return
     }
-    checkSdkReturn(
-      Raw.score.client_get_user_rank(player_id, key, type, cloudEvents(events)),
-      'score.client_get_user_rank .emmylua/Score.d.lua:304 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.client_get_user_rank(player_id, key, type, cloudEvents(events))
+    checkSdkReturn(result, 'score.client_get_user_rank .emmylua/Score.d.lua:304 #1', {
+      kind: 'nil',
+    })
   }
 
   public static client_get_rank_total(
@@ -7830,11 +7593,10 @@ export class Score {
     type: Option<string>,
     events: CloudListener,
   ): void {
-    checkSdkReturn(
-      Raw.score.client_get_rank_total(key, type.toUndefined(), cloudEvents(events)),
-      'score.client_get_rank_total .emmylua/Score.d.lua:311 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.client_get_rank_total(key, type.toUndefined(), cloudEvents(events))
+    checkSdkReturn(result, 'score.client_get_rank_total .emmylua/Score.d.lua:311 #1', {
+      kind: 'nil',
+    })
   }
 
   public static get_commit(): ScoreCommit {
@@ -7852,16 +7614,13 @@ export class Score {
     events?: CloudListener,
     ...args: string[]
   ): void {
-    checkSdkReturn(
-      Raw.score.score_init(
-        map_name.toUndefined(),
-        player_id.toUndefined(),
-        events === undefined ? undefined : cloudEvents(events),
-        ...args,
-      ),
-      'score.score_init .emmylua/Score.d.lua:327 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.score_init(
+      map_name.toUndefined(),
+      player_id.toUndefined(),
+      events === undefined ? undefined : cloudEvents(events),
+      ...args,
     )
+    checkSdkReturn(result, 'score.score_init .emmylua/Score.d.lua:327 #1', { kind: 'nil' })
   }
 
   public static money_init(
@@ -7870,16 +7629,13 @@ export class Score {
     events?: CloudListener,
     ...args: string[]
   ): void {
-    checkSdkReturn(
-      Raw.score.money_init(
-        map_name.toUndefined(),
-        player_id.toUndefined(),
-        events === undefined ? undefined : cloudEvents(events),
-        ...args,
-      ),
-      'score.money_init .emmylua/Score.d.lua:335 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.money_init(
+      map_name.toUndefined(),
+      player_id.toUndefined(),
+      events === undefined ? undefined : cloudEvents(events),
+      ...args,
     )
+    checkSdkReturn(result, 'score.money_init .emmylua/Score.d.lua:335 #1', { kind: 'nil' })
   }
 
   public static message_query(
@@ -7888,16 +7644,13 @@ export class Score {
     read: Option<boolean>,
     events: QueryListener<MessageItem>,
   ): void {
-    checkSdkReturn(
-      Raw.score.message_query(
-        player_id.toUndefined(),
-        key,
-        read.toUndefined(),
-        queryEvents(events, readMessageItem),
-      ),
-      'score.message_query .emmylua/Score.d.lua:343 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.message_query(
+      player_id.toUndefined(),
+      key,
+      read.toUndefined(),
+      queryEvents(events, readMessageItem),
     )
+    checkSdkReturn(result, 'score.message_query .emmylua/Score.d.lua:343 #1', { kind: 'nil' })
   }
 
   public static message_send(
@@ -7927,34 +7680,24 @@ export class Score {
     events?: CloudListener,
   ): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.message_modify_read(undefined, message_id, read),
-        'score.message_modify_read .emmylua/Score.d.lua:360 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.message_modify_read(undefined, message_id, read)
+      checkSdkReturn(result, 'score.message_modify_read .emmylua/Score.d.lua:360 #1', {
+        kind: 'nil',
+      })
       return
     }
-    checkSdkReturn(
-      Raw.score.message_modify_read(undefined, message_id, read, cloudEvents(events)),
-      'score.message_modify_read .emmylua/Score.d.lua:360 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.message_modify_read(undefined, message_id, read, cloudEvents(events))
+    checkSdkReturn(result, 'score.message_modify_read .emmylua/Score.d.lua:360 #1', { kind: 'nil' })
   }
 
   public static message_delete(message_id: number, events?: CloudListener): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.message_delete(undefined, message_id),
-        'score.message_delete .emmylua/Score.d.lua:367 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.message_delete(undefined, message_id)
+      checkSdkReturn(result, 'score.message_delete .emmylua/Score.d.lua:367 #1', { kind: 'nil' })
       return
     }
-    checkSdkReturn(
-      Raw.score.message_delete(undefined, message_id, cloudEvents(events)),
-      'score.message_delete .emmylua/Score.d.lua:367 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.message_delete(undefined, message_id, cloudEvents(events))
+    checkSdkReturn(result, 'score.message_delete .emmylua/Score.d.lua:367 #1', { kind: 'nil' })
   }
 
   public static subscribe_channel(
@@ -7986,19 +7729,13 @@ export class Score {
   }
 
   public static publish_message(channel_name: string, value: CloudValue): void {
-    checkSdkReturn(
-      Raw.score.publish_message(channel_name, value.native),
-      'score.publish_message .emmylua/Score.d.lua:391 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.publish_message(channel_name, value.native)
+    checkSdkReturn(result, 'score.publish_message .emmylua/Score.d.lua:391 #1', { kind: 'nil' })
   }
 
   public static unsubscribe_channel(player_id: number, channel_name: string): void {
-    checkSdkReturn(
-      Raw.score.unsubscribe_channel(player_id, channel_name),
-      'score.unsubscribe_channel .emmylua/Score.d.lua:397 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.unsubscribe_channel(player_id, channel_name)
+    checkSdkReturn(result, 'score.unsubscribe_channel .emmylua/Score.d.lua:397 #1', { kind: 'nil' })
   }
 
   public static list_query(
@@ -8009,18 +7746,15 @@ export class Score {
     events: QueryListener<ListItem>,
     timetype?: string,
   ): void {
-    checkSdkReturn(
-      Raw.score.list_query(
-        map_name.toUndefined(),
-        player_id.toUndefined(),
-        key,
-        limit.toUndefined(),
-        queryEvents(events, readListItem),
-        timetype,
-      ),
-      'score.list_query .emmylua/Score.d.lua:407 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.list_query(
+      map_name.toUndefined(),
+      player_id.toUndefined(),
+      key,
+      limit.toUndefined(),
+      queryEvents(events, readListItem),
+      timetype,
     )
+    checkSdkReturn(result, 'score.list_query .emmylua/Score.d.lua:407 #1', { kind: 'nil' })
   }
 
   public static list_query_by_listid(
@@ -8029,24 +7763,20 @@ export class Score {
     events: CloudListener,
     timetype?: string,
   ): void {
-    checkSdkReturn(
-      Raw.score.list_query_by_listid(
-        map_name.toUndefined(),
-        list_id,
-        cloudEvents(events),
-        timetype,
-      ),
-      'score.list_query_by_listid .emmylua/Score.d.lua:415 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.list_query_by_listid(
+      map_name.toUndefined(),
+      list_id,
+      cloudEvents(events),
+      timetype,
     )
+    checkSdkReturn(result, 'score.list_query_by_listid .emmylua/Score.d.lua:415 #1', {
+      kind: 'nil',
+    })
   }
 
   public static query_item(player_id: number, events: QueryListener<Item>, key?: string): void {
-    checkSdkReturn(
-      Raw.score.query_item(player_id, queryEvents(events, readItem), key),
-      'score.query_item .emmylua/Score.d.lua:422 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.query_item(player_id, queryEvents(events, readItem), key)
+    checkSdkReturn(result, 'score.query_item .emmylua/Score.d.lua:422 #1', { kind: 'nil' })
   }
 
   public static name_search(
@@ -8056,18 +7786,17 @@ export class Score {
     events?: CloudListener,
   ): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.name_search(map_name.toUndefined(), key, name_substr),
-        'score.name_search .emmylua/Score.d.lua:430 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.name_search(map_name.toUndefined(), key, name_substr)
+      checkSdkReturn(result, 'score.name_search .emmylua/Score.d.lua:430 #1', { kind: 'nil' })
       return
     }
-    checkSdkReturn(
-      Raw.score.name_search(map_name.toUndefined(), key, name_substr, cloudEvents(events)),
-      'score.name_search .emmylua/Score.d.lua:430 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.name_search(
+      map_name.toUndefined(),
+      key,
+      name_substr,
+      cloudEvents(events),
     )
+    checkSdkReturn(result, 'score.name_search .emmylua/Score.d.lua:430 #1', { kind: 'nil' })
   }
 
   public static name_exist(
@@ -8077,18 +7806,12 @@ export class Score {
     events?: CloudListener,
   ): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.name_exist(map_name.toUndefined(), key, name),
-        'score.name_exist .emmylua/Score.d.lua:438 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.name_exist(map_name.toUndefined(), key, name)
+      checkSdkReturn(result, 'score.name_exist .emmylua/Score.d.lua:438 #1', { kind: 'nil' })
       return
     }
-    checkSdkReturn(
-      Raw.score.name_exist(map_name.toUndefined(), key, name, cloudEvents(events)),
-      'score.name_exist .emmylua/Score.d.lua:438 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.name_exist(map_name.toUndefined(), key, name, cloudEvents(events))
+    checkSdkReturn(result, 'score.name_exist .emmylua/Score.d.lua:438 #1', { kind: 'nil' })
   }
 
   public static get_user_status(player_id: number): CloudValue {
@@ -8105,19 +7828,17 @@ export class Score {
     player_or_players: ReadonlyArray<number>,
     events: CloudListener,
   ): void {
-    checkSdkReturn(
-      Raw.score.async_get_user_status(player_or_players, cloudEvents(events)),
-      'score.async_get_user_status .emmylua/Score.d.lua:449 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.async_get_user_status(player_or_players, cloudEvents(events))
+    checkSdkReturn(result, 'score.async_get_user_status .emmylua/Score.d.lua:449 #1', {
+      kind: 'nil',
+    })
   }
 
   public static async_set_user_status(player_id: number, status: CloudValue): void {
-    checkSdkReturn(
-      Raw.score.async_set_user_status(player_id, status.native),
-      'score.async_set_user_status .emmylua/Score.d.lua:455 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.async_set_user_status(player_id, status.native)
+    checkSdkReturn(result, 'score.async_set_user_status .emmylua/Score.d.lua:455 #1', {
+      kind: 'nil',
+    })
   }
 
   public static world_data_init(
@@ -8127,17 +7848,14 @@ export class Score {
     events?: CloudListener,
     ...args: string[]
   ): void {
-    checkSdkReturn(
-      Raw.score.world_data_init(
-        map_name.toUndefined(),
-        world_id,
-        player_id.toUndefined(),
-        events === undefined ? undefined : cloudEvents(events),
-        ...args,
-      ),
-      'score.world_data_init .emmylua/Score.d.lua:464 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.world_data_init(
+      map_name.toUndefined(),
+      world_id,
+      player_id.toUndefined(),
+      events === undefined ? undefined : cloudEvents(events),
+      ...args,
     )
+    checkSdkReturn(result, 'score.world_data_init .emmylua/Score.d.lua:464 #1', { kind: 'nil' })
   }
 
   public static world_list_query(
@@ -8149,19 +7867,16 @@ export class Score {
     events: CloudListener,
     timetype?: string,
   ): void {
-    checkSdkReturn(
-      Raw.score.world_list_query(
-        map_name.toUndefined(),
-        world_id,
-        player_id.toUndefined(),
-        key,
-        limit.toUndefined(),
-        cloudEvents(events),
-        timetype,
-      ),
-      'score.world_list_query .emmylua/Score.d.lua:475 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.world_list_query(
+      map_name.toUndefined(),
+      world_id,
+      player_id.toUndefined(),
+      key,
+      limit.toUndefined(),
+      cloudEvents(events),
+      timetype,
     )
+    checkSdkReturn(result, 'score.world_list_query .emmylua/Score.d.lua:475 #1', { kind: 'nil' })
   }
 
   public static world_list_query_by_listid(
@@ -8170,16 +7885,15 @@ export class Score {
     events: CloudListener,
     timetype?: string,
   ): void {
-    checkSdkReturn(
-      Raw.score.world_list_query_by_listid(
-        map_name.toUndefined(),
-        list_id,
-        cloudEvents(events),
-        timetype,
-      ),
-      'score.world_list_query_by_listid .emmylua/Score.d.lua:483 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.world_list_query_by_listid(
+      map_name.toUndefined(),
+      list_id,
+      cloudEvents(events),
+      timetype,
     )
+    checkSdkReturn(result, 'score.world_list_query_by_listid .emmylua/Score.d.lua:483 #1', {
+      kind: 'nil',
+    })
   }
 
   public static withlimit_query(
@@ -8188,40 +7902,28 @@ export class Score {
     key: string,
     events: CloudListener,
   ): void {
-    checkSdkReturn(
-      Raw.score.withlimit_query(
-        map_name.toUndefined(),
-        player_id.toUndefined(),
-        key,
-        cloudEvents(events),
-      ),
-      'score.withlimit_query .emmylua/Score.d.lua:491 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.withlimit_query(
+      map_name.toUndefined(),
+      player_id.toUndefined(),
+      key,
+      cloudEvents(events),
     )
+    checkSdkReturn(result, 'score.withlimit_query .emmylua/Score.d.lua:491 #1', { kind: 'nil' })
   }
 
   public static async_hset(key: string, field: string, value: CloudValue): void {
-    checkSdkReturn(
-      Raw.score.async_hset(key, field, value.native),
-      'score.async_hset .emmylua/Score.d.lua:498 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.async_hset(key, field, value.native)
+    checkSdkReturn(result, 'score.async_hset .emmylua/Score.d.lua:498 #1', { kind: 'nil' })
   }
 
   public static async_hdel(key: string, field: string): void {
-    checkSdkReturn(
-      Raw.score.async_hdel(key, field),
-      'score.async_hdel .emmylua/Score.d.lua:504 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.async_hdel(key, field)
+    checkSdkReturn(result, 'score.async_hdel .emmylua/Score.d.lua:504 #1', { kind: 'nil' })
   }
 
   public static channel_push(channel: string, value: CloudValue): void {
-    checkSdkReturn(
-      Raw.score.channel_push(channel, value.native),
-      'score.channel_push .emmylua/Score.d.lua:510 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.channel_push(channel, value.native)
+    checkSdkReturn(result, 'score.channel_push .emmylua/Score.d.lua:510 #1', { kind: 'nil' })
   }
 
   public static stat_upload(
@@ -8231,18 +7933,12 @@ export class Score {
     events?: CloudListener,
   ): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.stat_upload(player_id, key, value.native),
-        'score.stat_upload .emmylua/Score.d.lua:518 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.stat_upload(player_id, key, value.native)
+      checkSdkReturn(result, 'score.stat_upload .emmylua/Score.d.lua:518 #1', { kind: 'nil' })
       return
     }
-    checkSdkReturn(
-      Raw.score.stat_upload(player_id, key, value.native, cloudEvents(events)),
-      'score.stat_upload .emmylua/Score.d.lua:518 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.stat_upload(player_id, key, value.native, cloudEvents(events))
+    checkSdkReturn(result, 'score.stat_upload .emmylua/Score.d.lua:518 #1', { kind: 'nil' })
   }
 
   public static rollback_score(
@@ -8252,34 +7948,27 @@ export class Score {
     events?: CloudListener,
   ): void {
     if (events === undefined) {
-      checkSdkReturn(
-        Raw.score.rollback_score(map_name, player_id.toUndefined(), req_id),
-        'score.rollback_score .emmylua/Score.d.lua:526 #1',
-        { kind: 'nil' },
-      )
+      const [result] = Raw.score.rollback_score(map_name, player_id.toUndefined(), req_id)
+      checkSdkReturn(result, 'score.rollback_score .emmylua/Score.d.lua:526 #1', { kind: 'nil' })
       return
     }
-    checkSdkReturn(
-      Raw.score.rollback_score(map_name, player_id.toUndefined(), req_id, cloudEvents(events)),
-      'score.rollback_score .emmylua/Score.d.lua:526 #1',
-      { kind: 'nil' },
+    const [result] = Raw.score.rollback_score(
+      map_name,
+      player_id.toUndefined(),
+      req_id,
+      cloudEvents(events),
     )
+    checkSdkReturn(result, 'score.rollback_score .emmylua/Score.d.lua:526 #1', { kind: 'nil' })
   }
 
   public static is_old_player(player_id: number, events: CloudListener): void {
-    checkSdkReturn(
-      Raw.score.is_old_player(player_id, cloudEvents(events)),
-      'score.is_old_player .emmylua/Score.d.lua:532 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.is_old_player(player_id, cloudEvents(events))
+    checkSdkReturn(result, 'score.is_old_player .emmylua/Score.d.lua:532 #1', { kind: 'nil' })
   }
 
   public static test_cloud_value(value: CloudValue, events: CloudListener): void {
-    checkSdkReturn(
-      Raw.score.test_cloud_value(value.native, cloudEvents(events)),
-      'score.test_cloud_value .emmylua/Score.d.lua:538 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.score.test_cloud_value(value.native, cloudEvents(events))
+    checkSdkReturn(result, 'score.test_cloud_value .emmylua/Score.d.lua:538 #1', { kind: 'nil' })
   }
 }
 export const score = Score
@@ -8451,10 +8140,13 @@ export interface QueryListener<T> {
   error(code: number, reason: string): void
   timeout(): void
 }
-function queryEvents<T, U>(listener: QueryListener<U>, decode: (value: T) => U): Raw.ScoreEvents {
+function queryEvents<T, U>(
+  listener: QueryListener<U>,
+  decode: (value: T, index: number, rows: readonly T[]) => U,
+): Raw.ScoreEvents {
   return scoreEvents(listener, (...args) => {
     const values = args[0] as ReadonlyArray<T>
-    listener.ok(values.map((item) => decode(item)))
+    listener.ok(values.map(decode))
   })
 }
 

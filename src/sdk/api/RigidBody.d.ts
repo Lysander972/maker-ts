@@ -130,44 +130,44 @@ declare module 'maker/internal' {
     collisionLayer: number
     collisionMask: number
     collisionEventMode: CollisionEventMode
-    SetMass(mass: number): undefined
-    SetPosition(position: Vector3): undefined
-    SetRotation(rotation: Quaternion): undefined
-    SetTransform(position: Vector3, rotation: Quaternion): undefined
-    SetLinearVelocity(velocity: Vector3): undefined
-    SetLinearFactor(factor: Vector3): undefined
-    SetLinearRestThreshold(threshold: number): undefined
-    SetLinearDamping(damping: number): undefined
-    SetAngularVelocity(angularVelocity: Vector3): undefined
-    SetAngularFactor(factor: Vector3): undefined
-    SetAngularRestThreshold(threshold: number): undefined
-    SetAngularDamping(factor: number): undefined
-    SetFriction(friction: number): undefined
-    SetAnisotropicFriction(friction: Vector3): undefined
-    SetRollingFriction(friction: number): undefined
-    SetRestitution(restitution: number): undefined
-    SetContactProcessingThreshold(threshold: number): undefined
-    SetCcdRadius(radius: number): undefined
-    SetCcdMotionThreshold(threshold: number): undefined
-    SetUseGravity(enable: boolean): undefined
-    SetGravityOverride(gravity: Vector3): undefined
-    SetKinematic(enable: boolean): undefined
-    SetTrigger(enable: boolean): undefined
-    SetCollisionLayer(layer: number): undefined
-    SetCollisionMask(mask: number): undefined
-    SetCollisionLayerAndMask(layer: number, mask: number): undefined
-    SetCollisionEventMode(mode: CollisionEventMode): undefined
-    DisableMassUpdate(): undefined
-    EnableMassUpdate(): undefined
-    ApplyForce(force: Vector3): undefined
-    ApplyForce(force: Vector3, position: Vector3): undefined
-    ApplyTorque(torque: Vector3): undefined
-    ApplyImpulse(impulse: Vector3): undefined
-    ApplyImpulse(impulse: Vector3, position: Vector3): undefined
-    ApplyTorqueImpulse(torque: Vector3): undefined
-    ResetForces(): undefined
-    Activate(): undefined
-    ReAddBodyToWorld(): undefined
+    SetMass(mass: number): LuaMultiReturn<[undefined]>
+    SetPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetTransform(position: Vector3, rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetLinearVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
+    SetLinearFactor(factor: Vector3): LuaMultiReturn<[undefined]>
+    SetLinearRestThreshold(threshold: number): LuaMultiReturn<[undefined]>
+    SetLinearDamping(damping: number): LuaMultiReturn<[undefined]>
+    SetAngularVelocity(angularVelocity: Vector3): LuaMultiReturn<[undefined]>
+    SetAngularFactor(factor: Vector3): LuaMultiReturn<[undefined]>
+    SetAngularRestThreshold(threshold: number): LuaMultiReturn<[undefined]>
+    SetAngularDamping(factor: number): LuaMultiReturn<[undefined]>
+    SetFriction(friction: number): LuaMultiReturn<[undefined]>
+    SetAnisotropicFriction(friction: Vector3): LuaMultiReturn<[undefined]>
+    SetRollingFriction(friction: number): LuaMultiReturn<[undefined]>
+    SetRestitution(restitution: number): LuaMultiReturn<[undefined]>
+    SetContactProcessingThreshold(threshold: number): LuaMultiReturn<[undefined]>
+    SetCcdRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetCcdMotionThreshold(threshold: number): LuaMultiReturn<[undefined]>
+    SetUseGravity(enable: boolean): LuaMultiReturn<[undefined]>
+    SetGravityOverride(gravity: Vector3): LuaMultiReturn<[undefined]>
+    SetKinematic(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTrigger(enable: boolean): LuaMultiReturn<[undefined]>
+    SetCollisionLayer(layer: number): LuaMultiReturn<[undefined]>
+    SetCollisionMask(mask: number): LuaMultiReturn<[undefined]>
+    SetCollisionLayerAndMask(layer: number, mask: number): LuaMultiReturn<[undefined]>
+    SetCollisionEventMode(mode: CollisionEventMode): LuaMultiReturn<[undefined]>
+    DisableMassUpdate(): LuaMultiReturn<[undefined]>
+    EnableMassUpdate(): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector3): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector3, position: Vector3): LuaMultiReturn<[undefined]>
+    ApplyTorque(torque: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3, position: Vector3): LuaMultiReturn<[undefined]>
+    ApplyTorqueImpulse(torque: Vector3): LuaMultiReturn<[undefined]>
+    ResetForces(): LuaMultiReturn<[undefined]>
+    Activate(): LuaMultiReturn<[undefined]>
+    ReAddBodyToWorld(): LuaMultiReturn<[undefined]>
     GetPhysicsWorld(): PhysicsWorld
     GetMass(): number
     GetPosition(): Vector3

@@ -38,14 +38,14 @@ declare module 'maker/internal' {
     backButton: Button
     forwardButton: Button
     slider: Slider
-    SetOrientation(orientation: Orientation): undefined
-    SetRange(range: number): undefined
-    SetValue(value: number): undefined
-    ChangeValue(delta: number): undefined
-    SetScrollStep(step: number): undefined
-    SetStepFactor(factor: number): undefined
-    StepBack(): undefined
-    StepForward(): undefined
+    SetOrientation(orientation: Orientation): LuaMultiReturn<[undefined]>
+    SetRange(range: number): LuaMultiReturn<[undefined]>
+    SetValue(value: number): LuaMultiReturn<[undefined]>
+    ChangeValue(delta: number): LuaMultiReturn<[undefined]>
+    SetScrollStep(step: number): LuaMultiReturn<[undefined]>
+    SetStepFactor(factor: number): LuaMultiReturn<[undefined]>
+    StepBack(): LuaMultiReturn<[undefined]>
+    StepForward(): LuaMultiReturn<[undefined]>
     GetOrientation(): Orientation
     GetRange(): number
     GetValue(): number

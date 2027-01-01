@@ -139,41 +139,26 @@ export function nvgCreate(edgeAntiAlias: number): NVGContextWrapper {
   )
 }
 export function nvgDelete(ctx: NVGContextWrapper): void {
-  checkSdkReturn(
-    Raw.nvgDelete(ctx.native satisfies Raw.NVGcontext),
-    'nvgDelete .emmylua/NanoVG.d.lua:31 #1',
-    {
-      kind: 'nil',
-    },
-  )
+  const [result] = Raw.nvgDelete(ctx.native satisfies Raw.NVGcontext)
+  checkSdkReturn(result, 'nvgDelete .emmylua/NanoVG.d.lua:31 #1', {
+    kind: 'nil',
+  })
 }
 export function nvgSetBloomEnabled(wrapper: NVGContextWrapper, enable: boolean): void {
-  checkSdkReturn(
-    Raw.nvgSetBloomEnabled(wrapper.native, enable),
-    'nvgSetBloomEnabled .emmylua/NanoVG.d.lua:37 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgSetBloomEnabled(wrapper.native, enable)
+  checkSdkReturn(result, 'nvgSetBloomEnabled .emmylua/NanoVG.d.lua:37 #1', { kind: 'nil' })
 }
 export function nvgSetColorSpace(wrapper: NVGContextWrapper, colorSpace: number): void {
-  checkSdkReturn(
-    Raw.nvgSetColorSpace(wrapper.native, colorSpace),
-    'nvgSetColorSpace .emmylua/NanoVG.d.lua:43 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgSetColorSpace(wrapper.native, colorSpace)
+  checkSdkReturn(result, 'nvgSetColorSpace .emmylua/NanoVG.d.lua:43 #1', { kind: 'nil' })
 }
 export function nvgSetRenderTarget(ctx: NVGContextWrapper, renderTarget: Texture2D): void {
-  checkSdkReturn(
-    Raw.nvgSetRenderTarget(ctx.native, renderTarget.native),
-    'nvgSetRenderTarget .emmylua/NanoVG.d.lua:49 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgSetRenderTarget(ctx.native, renderTarget.native)
+  checkSdkReturn(result, 'nvgSetRenderTarget .emmylua/NanoVG.d.lua:49 #1', { kind: 'nil' })
 }
 export function nvgSetRenderOrder(ctx: NVGContextWrapper, renderOrder: number): void {
-  checkSdkReturn(
-    Raw.nvgSetRenderOrder(ctx.native, renderOrder),
-    'nvgSetRenderOrder .emmylua/NanoVG.d.lua:56 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgSetRenderOrder(ctx.native, renderOrder)
+  checkSdkReturn(result, 'nvgSetRenderOrder .emmylua/NanoVG.d.lua:56 #1', { kind: 'nil' })
 }
 export function nvgBeginFrame(
   ctx: NVGContextWrapper,
@@ -181,39 +166,32 @@ export function nvgBeginFrame(
   windowHeight: number,
   ...options: [devicePixelRatio?: number]
 ): void {
-  checkSdkReturn(
-    Raw.nvgBeginFrame(ctx.native, windowWidth, windowHeight, ...options),
-    'nvgBeginFrame .emmylua/NanoVG.d.lua:64 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgBeginFrame(ctx.native, windowWidth, windowHeight, ...options)
+  checkSdkReturn(result, 'nvgBeginFrame .emmylua/NanoVG.d.lua:64 #1', { kind: 'nil' })
 }
 export function nvgCancelFrame(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgCancelFrame(ctx.native), 'nvgCancelFrame .emmylua/NanoVG.d.lua:69 #1', {
+  const [result] = Raw.nvgCancelFrame(ctx.native)
+  checkSdkReturn(result, 'nvgCancelFrame .emmylua/NanoVG.d.lua:69 #1', {
     kind: 'nil',
   })
 }
 export function nvgEndFrame(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgEndFrame(ctx.native), 'nvgEndFrame .emmylua/NanoVG.d.lua:74 #1', {
+  const [result] = Raw.nvgEndFrame(ctx.native)
+  checkSdkReturn(result, 'nvgEndFrame .emmylua/NanoVG.d.lua:74 #1', {
     kind: 'nil',
   })
 }
 export function nvgGlobalCompositeOperation(ctx: NVGContextWrapper, op: number): void {
-  checkSdkReturn(
-    Raw.nvgGlobalCompositeOperation(ctx.native, op),
-    'nvgGlobalCompositeOperation .emmylua/NanoVG.d.lua:80 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgGlobalCompositeOperation(ctx.native, op)
+  checkSdkReturn(result, 'nvgGlobalCompositeOperation .emmylua/NanoVG.d.lua:80 #1', { kind: 'nil' })
 }
 export function nvgGlobalCompositeBlendFunc(
   ctx: NVGContextWrapper,
   sfactor: number,
   dfactor: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgGlobalCompositeBlendFunc(ctx.native, sfactor, dfactor),
-    'nvgGlobalCompositeBlendFunc .emmylua/NanoVG.d.lua:87 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgGlobalCompositeBlendFunc(ctx.native, sfactor, dfactor)
+  checkSdkReturn(result, 'nvgGlobalCompositeBlendFunc .emmylua/NanoVG.d.lua:87 #1', { kind: 'nil' })
 }
 export function nvgGlobalCompositeBlendFuncSeparate(
   ctx: NVGContextWrapper,
@@ -222,102 +200,82 @@ export function nvgGlobalCompositeBlendFuncSeparate(
   srcAlpha: number,
   dstAlpha: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgGlobalCompositeBlendFuncSeparate(ctx.native, srcRGB, dstRGB, srcAlpha, dstAlpha),
-    'nvgGlobalCompositeBlendFuncSeparate .emmylua/NanoVG.d.lua:96 #1',
-    { kind: 'nil' },
+  const [result] = Raw.nvgGlobalCompositeBlendFuncSeparate(
+    ctx.native,
+    srcRGB,
+    dstRGB,
+    srcAlpha,
+    dstAlpha,
   )
+  checkSdkReturn(result, 'nvgGlobalCompositeBlendFuncSeparate .emmylua/NanoVG.d.lua:96 #1', {
+    kind: 'nil',
+  })
 }
 export function nvgSave(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgSave(ctx.native), 'nvgSave .emmylua/NanoVG.d.lua:101 #1', { kind: 'nil' })
+  const [result] = Raw.nvgSave(ctx.native)
+  checkSdkReturn(result, 'nvgSave .emmylua/NanoVG.d.lua:101 #1', { kind: 'nil' })
 }
 export function nvgRestore(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgRestore(ctx.native), 'nvgRestore .emmylua/NanoVG.d.lua:106 #1', {
+  const [result] = Raw.nvgRestore(ctx.native)
+  checkSdkReturn(result, 'nvgRestore .emmylua/NanoVG.d.lua:106 #1', {
     kind: 'nil',
   })
 }
 export function nvgReset(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgReset(ctx.native), 'nvgReset .emmylua/NanoVG.d.lua:111 #1', { kind: 'nil' })
+  const [result] = Raw.nvgReset(ctx.native)
+  checkSdkReturn(result, 'nvgReset .emmylua/NanoVG.d.lua:111 #1', { kind: 'nil' })
 }
 export function nvgShapeAntiAlias(ctx: NVGContextWrapper, enabled: number): void {
-  checkSdkReturn(
-    Raw.nvgShapeAntiAlias(ctx.native, enabled),
-    'nvgShapeAntiAlias .emmylua/NanoVG.d.lua:117 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgShapeAntiAlias(ctx.native, enabled)
+  checkSdkReturn(result, 'nvgShapeAntiAlias .emmylua/NanoVG.d.lua:117 #1', { kind: 'nil' })
 }
 export function nvgFillThinDedup(ctx: NVGContextWrapper, enabled: number): void {
-  checkSdkReturn(
-    Raw.nvgFillThinDedup(ctx.native, enabled),
-    'nvgFillThinDedup .emmylua/NanoVG.d.lua:122 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgFillThinDedup(ctx.native, enabled)
+  checkSdkReturn(result, 'nvgFillThinDedup .emmylua/NanoVG.d.lua:122 #1', { kind: 'nil' })
 }
 export function nvgStrokeColor(ctx: NVGContextWrapper, color: NVGcolor): void {
-  checkSdkReturn(
-    Raw.nvgStrokeColor(ctx.native, color.native),
-    'nvgStrokeColor .emmylua/NanoVG.d.lua:128 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgStrokeColor(ctx.native, color.native)
+  checkSdkReturn(result, 'nvgStrokeColor .emmylua/NanoVG.d.lua:128 #1', { kind: 'nil' })
 }
 export function nvgStrokePaint(ctx: NVGContextWrapper, paint: NVGpaint): void {
-  checkSdkReturn(
-    Raw.nvgStrokePaint(ctx.native, paint.native),
-    'nvgStrokePaint .emmylua/NanoVG.d.lua:134 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgStrokePaint(ctx.native, paint.native)
+  checkSdkReturn(result, 'nvgStrokePaint .emmylua/NanoVG.d.lua:134 #1', { kind: 'nil' })
 }
 export function nvgFillColor(ctx: NVGContextWrapper, color: NVGcolor): void {
-  checkSdkReturn(
-    Raw.nvgFillColor(ctx.native, color.native),
-    'nvgFillColor .emmylua/NanoVG.d.lua:140 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgFillColor(ctx.native, color.native)
+  checkSdkReturn(result, 'nvgFillColor .emmylua/NanoVG.d.lua:140 #1', { kind: 'nil' })
 }
 export function nvgFillPaint(ctx: NVGContextWrapper, paint: NVGpaint): void {
-  checkSdkReturn(
-    Raw.nvgFillPaint(ctx.native, paint.native),
-    'nvgFillPaint .emmylua/NanoVG.d.lua:146 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgFillPaint(ctx.native, paint.native)
+  checkSdkReturn(result, 'nvgFillPaint .emmylua/NanoVG.d.lua:146 #1', { kind: 'nil' })
 }
 export function nvgMiterLimit(ctx: NVGContextWrapper, limit: number): void {
-  checkSdkReturn(
-    Raw.nvgMiterLimit(ctx.native, limit),
-    'nvgMiterLimit .emmylua/NanoVG.d.lua:152 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgMiterLimit(ctx.native, limit)
+  checkSdkReturn(result, 'nvgMiterLimit .emmylua/NanoVG.d.lua:152 #1', { kind: 'nil' })
 }
 export function nvgStrokeWidth(ctx: NVGContextWrapper, size: number): void {
-  checkSdkReturn(
-    Raw.nvgStrokeWidth(ctx.native, size),
-    'nvgStrokeWidth .emmylua/NanoVG.d.lua:158 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgStrokeWidth(ctx.native, size)
+  checkSdkReturn(result, 'nvgStrokeWidth .emmylua/NanoVG.d.lua:158 #1', { kind: 'nil' })
 }
 export function nvgLineCap(ctx: NVGContextWrapper, cap: number): void {
-  checkSdkReturn(Raw.nvgLineCap(ctx.native, cap), 'nvgLineCap .emmylua/NanoVG.d.lua:164 #1', {
+  const [result] = Raw.nvgLineCap(ctx.native, cap)
+  checkSdkReturn(result, 'nvgLineCap .emmylua/NanoVG.d.lua:164 #1', {
     kind: 'nil',
   })
 }
 export function nvgLineJoin(ctx: NVGContextWrapper, join: number): void {
-  checkSdkReturn(Raw.nvgLineJoin(ctx.native, join), 'nvgLineJoin .emmylua/NanoVG.d.lua:170 #1', {
+  const [result] = Raw.nvgLineJoin(ctx.native, join)
+  checkSdkReturn(result, 'nvgLineJoin .emmylua/NanoVG.d.lua:170 #1', {
     kind: 'nil',
   })
 }
 export function nvgGlobalAlpha(ctx: NVGContextWrapper, alpha: number): void {
-  checkSdkReturn(
-    Raw.nvgGlobalAlpha(ctx.native, alpha),
-    'nvgGlobalAlpha .emmylua/NanoVG.d.lua:176 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgGlobalAlpha(ctx.native, alpha)
+  checkSdkReturn(result, 'nvgGlobalAlpha .emmylua/NanoVG.d.lua:176 #1', { kind: 'nil' })
 }
 export function nvgResetTransform(ctx: NVGContextWrapper): void {
-  checkSdkReturn(
-    Raw.nvgResetTransform(ctx.native),
-    'nvgResetTransform .emmylua/NanoVG.d.lua:181 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgResetTransform(ctx.native)
+  checkSdkReturn(result, 'nvgResetTransform .emmylua/NanoVG.d.lua:181 #1', { kind: 'nil' })
 }
 export function nvgTransform(
   ctx: NVGContextWrapper,
@@ -328,79 +286,68 @@ export function nvgTransform(
   e: number,
   f: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgTransform(ctx.native, a, b, c, d, e, f),
-    'nvgTransform .emmylua/NanoVG.d.lua:192 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTransform(ctx.native, a, b, c, d, e, f)
+  checkSdkReturn(result, 'nvgTransform .emmylua/NanoVG.d.lua:192 #1', { kind: 'nil' })
 }
 export function nvgTranslate(ctx: NVGContextWrapper, x: number, y: number): void {
-  checkSdkReturn(Raw.nvgTranslate(ctx.native, x, y), 'nvgTranslate .emmylua/NanoVG.d.lua:199 #1', {
+  const [result] = Raw.nvgTranslate(ctx.native, x, y)
+  checkSdkReturn(result, 'nvgTranslate .emmylua/NanoVG.d.lua:199 #1', {
     kind: 'nil',
   })
 }
 export function nvgRotate(ctx: NVGContextWrapper, angle: number): void {
-  checkSdkReturn(Raw.nvgRotate(ctx.native, angle), 'nvgRotate .emmylua/NanoVG.d.lua:205 #1', {
+  const [result] = Raw.nvgRotate(ctx.native, angle)
+  checkSdkReturn(result, 'nvgRotate .emmylua/NanoVG.d.lua:205 #1', {
     kind: 'nil',
   })
 }
 export function nvgSkewX(ctx: NVGContextWrapper, angle: number): void {
-  checkSdkReturn(Raw.nvgSkewX(ctx.native, angle), 'nvgSkewX .emmylua/NanoVG.d.lua:211 #1', {
+  const [result] = Raw.nvgSkewX(ctx.native, angle)
+  checkSdkReturn(result, 'nvgSkewX .emmylua/NanoVG.d.lua:211 #1', {
     kind: 'nil',
   })
 }
 export function nvgSkewY(ctx: NVGContextWrapper, angle: number): void {
-  checkSdkReturn(Raw.nvgSkewY(ctx.native, angle), 'nvgSkewY .emmylua/NanoVG.d.lua:217 #1', {
+  const [result] = Raw.nvgSkewY(ctx.native, angle)
+  checkSdkReturn(result, 'nvgSkewY .emmylua/NanoVG.d.lua:217 #1', {
     kind: 'nil',
   })
 }
 export function nvgScale(ctx: NVGContextWrapper, x: number, y: number): void {
-  checkSdkReturn(Raw.nvgScale(ctx.native, x, y), 'nvgScale .emmylua/NanoVG.d.lua:224 #1', {
+  const [result] = Raw.nvgScale(ctx.native, x, y)
+  checkSdkReturn(result, 'nvgScale .emmylua/NanoVG.d.lua:224 #1', {
     kind: 'nil',
   })
 }
 export function nvgCurrentTransform(ctx: NVGContextWrapper, xform: Record<number, number>): void {
-  checkSdkReturn(
-    Raw.nvgCurrentTransform(ctx.native, xform),
-    'nvgCurrentTransform .emmylua/NanoVG.d.lua:230 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgCurrentTransform(ctx.native, xform)
+  checkSdkReturn(result, 'nvgCurrentTransform .emmylua/NanoVG.d.lua:230 #1', { kind: 'nil' })
 }
 export function nvgTransformIdentity(dst: Record<number, number>): void {
-  checkSdkReturn(
-    Raw.nvgTransformIdentity(dst),
-    'nvgTransformIdentity .emmylua/NanoVG.d.lua:235 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTransformIdentity(dst)
+  checkSdkReturn(result, 'nvgTransformIdentity .emmylua/NanoVG.d.lua:235 #1', { kind: 'nil' })
 }
 export function nvgTransformTranslate(dst: Record<number, number>, tx: number, ty: number): void {
-  checkSdkReturn(
-    Raw.nvgTransformTranslate(dst, tx, ty),
-    'nvgTransformTranslate .emmylua/NanoVG.d.lua:242 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTransformTranslate(dst, tx, ty)
+  checkSdkReturn(result, 'nvgTransformTranslate .emmylua/NanoVG.d.lua:242 #1', { kind: 'nil' })
 }
 export function nvgTransformScale(dst: Record<number, number>, sx: number, sy: number): void {
-  checkSdkReturn(
-    Raw.nvgTransformScale(dst, sx, sy),
-    'nvgTransformScale .emmylua/NanoVG.d.lua:249 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTransformScale(dst, sx, sy)
+  checkSdkReturn(result, 'nvgTransformScale .emmylua/NanoVG.d.lua:249 #1', { kind: 'nil' })
 }
 export function nvgTransformRotate(dst: Record<number, number>, a: number): void {
-  checkSdkReturn(
-    Raw.nvgTransformRotate(dst, a),
-    'nvgTransformRotate .emmylua/NanoVG.d.lua:255 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTransformRotate(dst, a)
+  checkSdkReturn(result, 'nvgTransformRotate .emmylua/NanoVG.d.lua:255 #1', { kind: 'nil' })
 }
 export function nvgTransformSkewX(dst: Record<number, number>, a: number): void {
-  checkSdkReturn(Raw.nvgTransformSkewX(dst, a), 'nvgTransformSkewX .emmylua/NanoVG.d.lua:261 #1', {
+  const [result] = Raw.nvgTransformSkewX(dst, a)
+  checkSdkReturn(result, 'nvgTransformSkewX .emmylua/NanoVG.d.lua:261 #1', {
     kind: 'nil',
   })
 }
 export function nvgTransformSkewY(dst: Record<number, number>, a: number): void {
-  checkSdkReturn(Raw.nvgTransformSkewY(dst, a), 'nvgTransformSkewY .emmylua/NanoVG.d.lua:267 #1', {
+  const [result] = Raw.nvgTransformSkewY(dst, a)
+  checkSdkReturn(result, 'nvgTransformSkewY .emmylua/NanoVG.d.lua:267 #1', {
     kind: 'nil',
   })
 }
@@ -426,11 +373,8 @@ export function nvgImageSize(
   ]
 }
 export function nvgDeleteImage(ctx: NVGContextWrapper, image: number): void {
-  checkSdkReturn(
-    Raw.nvgDeleteImage(ctx.native, image),
-    'nvgDeleteImage .emmylua/NanoVG.d.lua:298 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgDeleteImage(ctx.native, image)
+  checkSdkReturn(result, 'nvgDeleteImage .emmylua/NanoVG.d.lua:298 #1', { kind: 'nil' })
 }
 export function nvgCreateVideo(ctx: NVGContextWrapper, texture: Texture2D): number {
   return checkSdkReturn(
@@ -440,11 +384,8 @@ export function nvgCreateVideo(ctx: NVGContextWrapper, texture: Texture2D): numb
   )
 }
 export function nvgDeleteVideo(ctx: NVGContextWrapper, image: number): void {
-  checkSdkReturn(
-    Raw.nvgDeleteVideo(ctx.native, image),
-    'nvgDeleteVideo .emmylua/NanoVG.d.lua:311 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgDeleteVideo(ctx.native, image)
+  checkSdkReturn(result, 'nvgDeleteVideo .emmylua/NanoVG.d.lua:311 #1', { kind: 'nil' })
 }
 export function nvgLinearGradient(
   ctx: NVGContextWrapper,
@@ -741,11 +682,8 @@ export function nvgScissor(
   w: number,
   h: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgScissor(ctx.native, x, y, w, h),
-    'nvgScissor .emmylua/NanoVG.d.lua:392 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgScissor(ctx.native, x, y, w, h)
+  checkSdkReturn(result, 'nvgScissor .emmylua/NanoVG.d.lua:392 #1', { kind: 'nil' })
 }
 export function nvgIntersectScissor(
   ctx: NVGContextWrapper,
@@ -754,29 +692,30 @@ export function nvgIntersectScissor(
   w: number,
   h: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgIntersectScissor(ctx.native, x, y, w, h),
-    'nvgIntersectScissor .emmylua/NanoVG.d.lua:401 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgIntersectScissor(ctx.native, x, y, w, h)
+  checkSdkReturn(result, 'nvgIntersectScissor .emmylua/NanoVG.d.lua:401 #1', { kind: 'nil' })
 }
 export function nvgResetScissor(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgResetScissor(ctx.native), 'nvgResetScissor .emmylua/NanoVG.d.lua:406 #1', {
+  const [result] = Raw.nvgResetScissor(ctx.native)
+  checkSdkReturn(result, 'nvgResetScissor .emmylua/NanoVG.d.lua:406 #1', {
     kind: 'nil',
   })
 }
 export function nvgBeginPath(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgBeginPath(ctx.native), 'nvgBeginPath .emmylua/NanoVG.d.lua:411 #1', {
+  const [result] = Raw.nvgBeginPath(ctx.native)
+  checkSdkReturn(result, 'nvgBeginPath .emmylua/NanoVG.d.lua:411 #1', {
     kind: 'nil',
   })
 }
 export function nvgMoveTo(ctx: NVGContextWrapper, x: number, y: number): void {
-  checkSdkReturn(Raw.nvgMoveTo(ctx.native, x, y), 'nvgMoveTo .emmylua/NanoVG.d.lua:418 #1', {
+  const [result] = Raw.nvgMoveTo(ctx.native, x, y)
+  checkSdkReturn(result, 'nvgMoveTo .emmylua/NanoVG.d.lua:418 #1', {
     kind: 'nil',
   })
 }
 export function nvgLineTo(ctx: NVGContextWrapper, x: number, y: number): void {
-  checkSdkReturn(Raw.nvgLineTo(ctx.native, x, y), 'nvgLineTo .emmylua/NanoVG.d.lua:425 #1', {
+  const [result] = Raw.nvgLineTo(ctx.native, x, y)
+  checkSdkReturn(result, 'nvgLineTo .emmylua/NanoVG.d.lua:425 #1', {
     kind: 'nil',
   })
 }
@@ -789,11 +728,8 @@ export function nvgBezierTo(
   x: number,
   y: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgBezierTo(ctx.native, c1x, c1y, c2x, c2y, x, y),
-    'nvgBezierTo .emmylua/NanoVG.d.lua:436 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgBezierTo(ctx.native, c1x, c1y, c2x, c2y, x, y)
+  checkSdkReturn(result, 'nvgBezierTo .emmylua/NanoVG.d.lua:436 #1', { kind: 'nil' })
 }
 export function nvgQuadTo(
   ctx: NVGContextWrapper,
@@ -802,11 +738,8 @@ export function nvgQuadTo(
   x: number,
   y: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgQuadTo(ctx.native, cx, cy, x, y),
-    'nvgQuadTo .emmylua/NanoVG.d.lua:445 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgQuadTo(ctx.native, cx, cy, x, y)
+  checkSdkReturn(result, 'nvgQuadTo .emmylua/NanoVG.d.lua:445 #1', { kind: 'nil' })
 }
 export function nvgArcTo(
   ctx: NVGContextWrapper,
@@ -816,23 +749,18 @@ export function nvgArcTo(
   y2: number,
   radius: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgArcTo(ctx.native, x1, y1, x2, y2, radius),
-    'nvgArcTo .emmylua/NanoVG.d.lua:455 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgArcTo(ctx.native, x1, y1, x2, y2, radius)
+  checkSdkReturn(result, 'nvgArcTo .emmylua/NanoVG.d.lua:455 #1', { kind: 'nil' })
 }
 export function nvgClosePath(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgClosePath(ctx.native), 'nvgClosePath .emmylua/NanoVG.d.lua:460 #1', {
+  const [result] = Raw.nvgClosePath(ctx.native)
+  checkSdkReturn(result, 'nvgClosePath .emmylua/NanoVG.d.lua:460 #1', {
     kind: 'nil',
   })
 }
 export function nvgPathWinding(ctx: NVGContextWrapper, dir: number): void {
-  checkSdkReturn(
-    Raw.nvgPathWinding(ctx.native, dir),
-    'nvgPathWinding .emmylua/NanoVG.d.lua:466 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgPathWinding(ctx.native, dir)
+  checkSdkReturn(result, 'nvgPathWinding .emmylua/NanoVG.d.lua:466 #1', { kind: 'nil' })
 }
 export function nvgArc(
   ctx: NVGContextWrapper,
@@ -843,11 +771,8 @@ export function nvgArc(
   a1: number,
   dir: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgArc(ctx.native, cx, cy, r, a0, a1, dir),
-    'nvgArc .emmylua/NanoVG.d.lua:477 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgArc(ctx.native, cx, cy, r, a0, a1, dir)
+  checkSdkReturn(result, 'nvgArc .emmylua/NanoVG.d.lua:477 #1', { kind: 'nil' })
 }
 export function nvgEllipseArc(
   ctx: NVGContextWrapper,
@@ -860,14 +785,12 @@ export function nvgEllipseArc(
   a1: number,
   dir: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgEllipseArc(ctx.native, cx, cy, rx, ry, rotation, a0, a1, dir),
-    'nvgEllipseArc .emmylua/NanoVG.d.lua:490 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgEllipseArc(ctx.native, cx, cy, rx, ry, rotation, a0, a1, dir)
+  checkSdkReturn(result, 'nvgEllipseArc .emmylua/NanoVG.d.lua:490 #1', { kind: 'nil' })
 }
 export function nvgRect(ctx: NVGContextWrapper, x: number, y: number, w: number, h: number): void {
-  checkSdkReturn(Raw.nvgRect(ctx.native, x, y, w, h), 'nvgRect .emmylua/NanoVG.d.lua:499 #1', {
+  const [result] = Raw.nvgRect(ctx.native, x, y, w, h)
+  checkSdkReturn(result, 'nvgRect .emmylua/NanoVG.d.lua:499 #1', {
     kind: 'nil',
   })
 }
@@ -879,11 +802,8 @@ export function nvgRoundedRect(
   h: number,
   r: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgRoundedRect(ctx.native, x, y, w, h, r),
-    'nvgRoundedRect .emmylua/NanoVG.d.lua:509 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgRoundedRect(ctx.native, x, y, w, h, r)
+  checkSdkReturn(result, 'nvgRoundedRect .emmylua/NanoVG.d.lua:509 #1', { kind: 'nil' })
 }
 export function nvgRoundedRectVarying(
   ctx: NVGContextWrapper,
@@ -896,21 +816,18 @@ export function nvgRoundedRectVarying(
   radBottomRight: number,
   radBottomLeft: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgRoundedRectVarying(
-      ctx.native,
-      x,
-      y,
-      w,
-      h,
-      radTopLeft,
-      radTopRight,
-      radBottomRight,
-      radBottomLeft,
-    ),
-    'nvgRoundedRectVarying .emmylua/NanoVG.d.lua:522 #1',
-    { kind: 'nil' },
+  const [result] = Raw.nvgRoundedRectVarying(
+    ctx.native,
+    x,
+    y,
+    w,
+    h,
+    radTopLeft,
+    radTopRight,
+    radBottomRight,
+    radBottomLeft,
   )
+  checkSdkReturn(result, 'nvgRoundedRectVarying .emmylua/NanoVG.d.lua:522 #1', { kind: 'nil' })
 }
 export function nvgEllipse(
   ctx: NVGContextWrapper,
@@ -919,22 +836,22 @@ export function nvgEllipse(
   rx: number,
   ry: number,
 ): void {
-  checkSdkReturn(
-    Raw.nvgEllipse(ctx.native, cx, cy, rx, ry),
-    'nvgEllipse .emmylua/NanoVG.d.lua:531 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgEllipse(ctx.native, cx, cy, rx, ry)
+  checkSdkReturn(result, 'nvgEllipse .emmylua/NanoVG.d.lua:531 #1', { kind: 'nil' })
 }
 export function nvgCircle(ctx: NVGContextWrapper, cx: number, cy: number, r: number): void {
-  checkSdkReturn(Raw.nvgCircle(ctx.native, cx, cy, r), 'nvgCircle .emmylua/NanoVG.d.lua:539 #1', {
+  const [result] = Raw.nvgCircle(ctx.native, cx, cy, r)
+  checkSdkReturn(result, 'nvgCircle .emmylua/NanoVG.d.lua:539 #1', {
     kind: 'nil',
   })
 }
 export function nvgFill(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgFill(ctx.native), 'nvgFill .emmylua/NanoVG.d.lua:544 #1', { kind: 'nil' })
+  const [result] = Raw.nvgFill(ctx.native)
+  checkSdkReturn(result, 'nvgFill .emmylua/NanoVG.d.lua:544 #1', { kind: 'nil' })
 }
 export function nvgStroke(ctx: NVGContextWrapper): void {
-  checkSdkReturn(Raw.nvgStroke(ctx.native), 'nvgStroke .emmylua/NanoVG.d.lua:549 #1', {
+  const [result] = Raw.nvgStroke(ctx.native)
+  checkSdkReturn(result, 'nvgStroke .emmylua/NanoVG.d.lua:549 #1', {
     kind: 'nil',
   })
 }
@@ -982,7 +899,8 @@ export function nvgAddFallbackFont(
   )
 }
 export function nvgFontSize(ctx: NVGContextWrapper, size: number): void {
-  checkSdkReturn(Raw.nvgFontSize(ctx.native, size), 'nvgFontSize .emmylua/NanoVG.d.lua:588 #1', {
+  const [result] = Raw.nvgFontSize(ctx.native, size)
+  checkSdkReturn(result, 'nvgFontSize .emmylua/NanoVG.d.lua:588 #1', {
     kind: 'nil',
   })
 }
@@ -994,47 +912,38 @@ export function nvgGetFontSize(ctx: NVGContextWrapper): number {
   )
 }
 export function nvgFontBlur(ctx: NVGContextWrapper, blur: number): void {
-  checkSdkReturn(Raw.nvgFontBlur(ctx.native, blur), 'nvgFontBlur .emmylua/NanoVG.d.lua:599 #1', {
+  const [result] = Raw.nvgFontBlur(ctx.native, blur)
+  checkSdkReturn(result, 'nvgFontBlur .emmylua/NanoVG.d.lua:599 #1', {
     kind: 'nil',
   })
 }
 export function nvgTextLetterSpacing(ctx: NVGContextWrapper, spacing: number): void {
-  checkSdkReturn(
-    Raw.nvgTextLetterSpacing(ctx.native, spacing),
-    'nvgTextLetterSpacing .emmylua/NanoVG.d.lua:605 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTextLetterSpacing(ctx.native, spacing)
+  checkSdkReturn(result, 'nvgTextLetterSpacing .emmylua/NanoVG.d.lua:605 #1', { kind: 'nil' })
 }
 export function nvgTextLineHeight(ctx: NVGContextWrapper, lineHeight: number): void {
-  checkSdkReturn(
-    Raw.nvgTextLineHeight(ctx.native, lineHeight),
-    'nvgTextLineHeight .emmylua/NanoVG.d.lua:611 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTextLineHeight(ctx.native, lineHeight)
+  checkSdkReturn(result, 'nvgTextLineHeight .emmylua/NanoVG.d.lua:611 #1', { kind: 'nil' })
 }
 export function nvgTextAlign(ctx: NVGContextWrapper, align: number): void {
-  checkSdkReturn(Raw.nvgTextAlign(ctx.native, align), 'nvgTextAlign .emmylua/NanoVG.d.lua:617 #1', {
+  const [result] = Raw.nvgTextAlign(ctx.native, align)
+  checkSdkReturn(result, 'nvgTextAlign .emmylua/NanoVG.d.lua:617 #1', {
     kind: 'nil',
   })
 }
 export function nvgFontFaceId(ctx: NVGContextWrapper, font: number): void {
-  checkSdkReturn(
-    Raw.nvgFontFaceId(ctx.native, font),
-    'nvgFontFaceId .emmylua/NanoVG.d.lua:623 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgFontFaceId(ctx.native, font)
+  checkSdkReturn(result, 'nvgFontFaceId .emmylua/NanoVG.d.lua:623 #1', { kind: 'nil' })
 }
 export function nvgFontFace(ctx: NVGContextWrapper, font: string): void {
-  checkSdkReturn(Raw.nvgFontFace(ctx.native, font), 'nvgFontFace .emmylua/NanoVG.d.lua:629 #1', {
+  const [result] = Raw.nvgFontFace(ctx.native, font)
+  checkSdkReturn(result, 'nvgFontFace .emmylua/NanoVG.d.lua:629 #1', {
     kind: 'nil',
   })
 }
 export function nvgForceAutoHint(ctx: NVGContextWrapper, enabled: number): void {
-  checkSdkReturn(
-    Raw.nvgForceAutoHint(ctx.native, enabled),
-    'nvgForceAutoHint .emmylua/NanoVG.d.lua:636 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgForceAutoHint(ctx.native, enabled)
+  checkSdkReturn(result, 'nvgForceAutoHint .emmylua/NanoVG.d.lua:636 #1', { kind: 'nil' })
 }
 export function nvgGetForceAutoHint(ctx: NVGContextWrapper): number {
   return checkSdkReturn(
@@ -1044,11 +953,8 @@ export function nvgGetForceAutoHint(ctx: NVGContextWrapper): number {
   )
 }
 export function nvgFontSizeMethod(ctx: NVGContextWrapper, method: number): void {
-  checkSdkReturn(
-    Raw.nvgFontSizeMethod(ctx.native, method),
-    'nvgFontSizeMethod .emmylua/NanoVG.d.lua:649 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgFontSizeMethod(ctx.native, method)
+  checkSdkReturn(result, 'nvgFontSizeMethod .emmylua/NanoVG.d.lua:649 #1', { kind: 'nil' })
 }
 export function nvgGetFontSizeMethod(ctx: NVGContextWrapper): number {
   return checkSdkReturn(
@@ -1058,11 +964,8 @@ export function nvgGetFontSizeMethod(ctx: NVGContextWrapper): number {
   )
 }
 export function nvgTextScaleMode(ctx: NVGContextWrapper, mode: number): void {
-  checkSdkReturn(
-    Raw.nvgTextScaleMode(ctx.native, mode),
-    'nvgTextScaleMode .emmylua/NanoVG.d.lua:663 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTextScaleMode(ctx.native, mode)
+  checkSdkReturn(result, 'nvgTextScaleMode .emmylua/NanoVG.d.lua:663 #1', { kind: 'nil' })
 }
 export function nvgText(
   ctx: NVGContextWrapper,
@@ -1085,11 +988,8 @@ export function nvgTextBox(
   stringValue: string,
   ...options: [end_?: string]
 ): void {
-  checkSdkReturn(
-    Raw.nvgTextBox(ctx.native, x, y, breakRowWidth, stringValue, ...options),
-    'nvgTextBox .emmylua/NanoVG.d.lua:682 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgTextBox(ctx.native, x, y, breakRowWidth, stringValue, ...options)
+  checkSdkReturn(result, 'nvgTextBox .emmylua/NanoVG.d.lua:682 #1', { kind: 'nil' })
 }
 export function nvgTextMetrics(
   ctx: NVGContextWrapper,
@@ -1256,11 +1156,10 @@ export function YGConfigGetDefault(): YGConfigRef {
   )
 }
 export function YGConfigSetPointScaleFactor(config: YGConfigRef, pixelsInPoint: number): void {
-  checkSdkReturn(
-    Raw.YGConfigSetPointScaleFactor(config.native, pixelsInPoint),
-    'YGConfigSetPointScaleFactor .emmylua/YogaLayout.d.lua:15 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGConfigSetPointScaleFactor(config.native, pixelsInPoint)
+  checkSdkReturn(result, 'YGConfigSetPointScaleFactor .emmylua/YogaLayout.d.lua:15 #1', {
+    kind: 'nil',
+  })
 }
 export function YGConfigGetPointScaleFactor(config: YGConfigRef): number {
   return checkSdkReturn(
@@ -1278,42 +1177,32 @@ export function YGNodeNew(): YGNodeRef {
   )
 }
 export function YGNodeFreeRecursive(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeFreeRecursive(node.native),
-    'YGNodeFreeRecursive .emmylua/YogaLayout.d.lua:29 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeFreeRecursive(node.native)
+  checkSdkReturn(result, 'YGNodeFreeRecursive .emmylua/YogaLayout.d.lua:29 #1', { kind: 'nil' })
 }
 export function YGNodeFree(node: YGNodeRef): void {
-  checkSdkReturn(Raw.YGNodeFree(node.native), 'YGNodeFree .emmylua/YogaLayout.d.lua:34 #1', {
+  const [result] = Raw.YGNodeFree(node.native)
+  checkSdkReturn(result, 'YGNodeFree .emmylua/YogaLayout.d.lua:34 #1', {
     kind: 'nil',
   })
 }
 export function YGNodeReset(node: YGNodeRef): void {
-  checkSdkReturn(Raw.YGNodeReset(node.native), 'YGNodeReset .emmylua/YogaLayout.d.lua:39 #1', {
+  const [result] = Raw.YGNodeReset(node.native)
+  checkSdkReturn(result, 'YGNodeReset .emmylua/YogaLayout.d.lua:39 #1', {
     kind: 'nil',
   })
 }
 export function YGNodeInsertChild(node: YGNodeRef, child: YGNodeRef, index: number): void {
-  checkSdkReturn(
-    Raw.YGNodeInsertChild(node.native, child.native, index),
-    'YGNodeInsertChild .emmylua/YogaLayout.d.lua:46 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeInsertChild(node.native, child.native, index)
+  checkSdkReturn(result, 'YGNodeInsertChild .emmylua/YogaLayout.d.lua:46 #1', { kind: 'nil' })
 }
 export function YGNodeRemoveChild(node: YGNodeRef, child: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeRemoveChild(node.native, child.native),
-    'YGNodeRemoveChild .emmylua/YogaLayout.d.lua:52 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeRemoveChild(node.native, child.native)
+  checkSdkReturn(result, 'YGNodeRemoveChild .emmylua/YogaLayout.d.lua:52 #1', { kind: 'nil' })
 }
 export function YGNodeRemoveAllChildren(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeRemoveAllChildren(node.native),
-    'YGNodeRemoveAllChildren .emmylua/YogaLayout.d.lua:57 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeRemoveAllChildren(node.native)
+  checkSdkReturn(result, 'YGNodeRemoveAllChildren .emmylua/YogaLayout.d.lua:57 #1', { kind: 'nil' })
 }
 export function YGNodeGetChild(node: YGNodeRef, index: number): YGNodeRef {
   return YGNodeRefInstance.wrap(
@@ -1346,18 +1235,17 @@ export function YGNodeCalculateLayout(
   availableHeight: number,
   ...options: [direction?: number]
 ): void {
-  checkSdkReturn(
-    Raw.YGNodeCalculateLayout(node.native, availableWidth, availableHeight, ...options),
-    'YGNodeCalculateLayout .emmylua/YogaLayout.d.lua:81 #1',
-    { kind: 'nil' },
+  const [result] = Raw.YGNodeCalculateLayout(
+    node.native,
+    availableWidth,
+    availableHeight,
+    ...options,
   )
+  checkSdkReturn(result, 'YGNodeCalculateLayout .emmylua/YogaLayout.d.lua:81 #1', { kind: 'nil' })
 }
 export function YGNodeMarkDirty(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeMarkDirty(node.native),
-    'YGNodeMarkDirty .emmylua/YogaLayout.d.lua:86 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeMarkDirty(node.native)
+  checkSdkReturn(result, 'YGNodeMarkDirty .emmylua/YogaLayout.d.lua:86 #1', { kind: 'nil' })
 }
 export function YGNodeIsDirty(node: YGNodeRef): boolean {
   return checkSdkReturn(
@@ -1430,400 +1318,316 @@ export function YGNodeLayoutGetBorder(node: YGNodeRef, edge: number): number {
   )
 }
 export function YGNodeStyleSetDirection(node: YGNodeRef, direction: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetDirection(node.native, direction),
-    'YGNodeStyleSetDirection .emmylua/YogaLayout.d.lua:145 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetDirection(node.native, direction)
+  checkSdkReturn(result, 'YGNodeStyleSetDirection .emmylua/YogaLayout.d.lua:145 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexDirection(node: YGNodeRef, flexDirection: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexDirection(node.native, flexDirection),
-    'YGNodeStyleSetFlexDirection .emmylua/YogaLayout.d.lua:151 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexDirection(node.native, flexDirection)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexDirection .emmylua/YogaLayout.d.lua:151 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetJustifyContent(node: YGNodeRef, justifyContent: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetJustifyContent(node.native, justifyContent),
-    'YGNodeStyleSetJustifyContent .emmylua/YogaLayout.d.lua:157 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetJustifyContent(node.native, justifyContent)
+  checkSdkReturn(result, 'YGNodeStyleSetJustifyContent .emmylua/YogaLayout.d.lua:157 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetAlignContent(node: YGNodeRef, alignContent: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetAlignContent(node.native, alignContent),
-    'YGNodeStyleSetAlignContent .emmylua/YogaLayout.d.lua:163 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetAlignContent(node.native, alignContent)
+  checkSdkReturn(result, 'YGNodeStyleSetAlignContent .emmylua/YogaLayout.d.lua:163 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetAlignItems(node: YGNodeRef, alignItems: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetAlignItems(node.native, alignItems),
-    'YGNodeStyleSetAlignItems .emmylua/YogaLayout.d.lua:169 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetAlignItems(node.native, alignItems)
+  checkSdkReturn(result, 'YGNodeStyleSetAlignItems .emmylua/YogaLayout.d.lua:169 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetAlignSelf(node: YGNodeRef, alignSelf: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetAlignSelf(node.native, alignSelf),
-    'YGNodeStyleSetAlignSelf .emmylua/YogaLayout.d.lua:175 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetAlignSelf(node.native, alignSelf)
+  checkSdkReturn(result, 'YGNodeStyleSetAlignSelf .emmylua/YogaLayout.d.lua:175 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetPositionType(node: YGNodeRef, positionType: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetPositionType(node.native, positionType),
-    'YGNodeStyleSetPositionType .emmylua/YogaLayout.d.lua:181 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetPositionType(node.native, positionType)
+  checkSdkReturn(result, 'YGNodeStyleSetPositionType .emmylua/YogaLayout.d.lua:181 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexWrap(node: YGNodeRef, flexWrap: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexWrap(node.native, flexWrap),
-    'YGNodeStyleSetFlexWrap .emmylua/YogaLayout.d.lua:187 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexWrap(node.native, flexWrap)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexWrap .emmylua/YogaLayout.d.lua:187 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetOverflow(node: YGNodeRef, overflow: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetOverflow(node.native, overflow),
-    'YGNodeStyleSetOverflow .emmylua/YogaLayout.d.lua:193 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetOverflow(node.native, overflow)
+  checkSdkReturn(result, 'YGNodeStyleSetOverflow .emmylua/YogaLayout.d.lua:193 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetDisplay(node: YGNodeRef, display: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetDisplay(node.native, display),
-    'YGNodeStyleSetDisplay .emmylua/YogaLayout.d.lua:199 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetDisplay(node.native, display)
+  checkSdkReturn(result, 'YGNodeStyleSetDisplay .emmylua/YogaLayout.d.lua:199 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetFlex(node: YGNodeRef, flex: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlex(node.native, flex),
-    'YGNodeStyleSetFlex .emmylua/YogaLayout.d.lua:205 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlex(node.native, flex)
+  checkSdkReturn(result, 'YGNodeStyleSetFlex .emmylua/YogaLayout.d.lua:205 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetFlexGrow(node: YGNodeRef, flexGrow: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexGrow(node.native, flexGrow),
-    'YGNodeStyleSetFlexGrow .emmylua/YogaLayout.d.lua:211 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexGrow(node.native, flexGrow)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexGrow .emmylua/YogaLayout.d.lua:211 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetFlexShrink(node: YGNodeRef, flexShrink: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexShrink(node.native, flexShrink),
-    'YGNodeStyleSetFlexShrink .emmylua/YogaLayout.d.lua:217 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexShrink(node.native, flexShrink)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexShrink .emmylua/YogaLayout.d.lua:217 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexBasis(node: YGNodeRef, flexBasis: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexBasis(node.native, flexBasis),
-    'YGNodeStyleSetFlexBasis .emmylua/YogaLayout.d.lua:223 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexBasis(node.native, flexBasis)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexBasis .emmylua/YogaLayout.d.lua:223 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexBasisPercent(node: YGNodeRef, flexBasis: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexBasisPercent(node.native, flexBasis),
-    'YGNodeStyleSetFlexBasisPercent .emmylua/YogaLayout.d.lua:229 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexBasisPercent(node.native, flexBasis)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexBasisPercent .emmylua/YogaLayout.d.lua:229 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexBasisAuto(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexBasisAuto(node.native),
-    'YGNodeStyleSetFlexBasisAuto .emmylua/YogaLayout.d.lua:234 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexBasisAuto(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexBasisAuto .emmylua/YogaLayout.d.lua:234 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexBasisMaxContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexBasisMaxContent(node.native),
-    'YGNodeStyleSetFlexBasisMaxContent .emmylua/YogaLayout.d.lua:239 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexBasisMaxContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexBasisMaxContent .emmylua/YogaLayout.d.lua:239 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexBasisFitContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexBasisFitContent(node.native),
-    'YGNodeStyleSetFlexBasisFitContent .emmylua/YogaLayout.d.lua:244 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexBasisFitContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexBasisFitContent .emmylua/YogaLayout.d.lua:244 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetFlexBasisStretch(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetFlexBasisStretch(node.native),
-    'YGNodeStyleSetFlexBasisStretch .emmylua/YogaLayout.d.lua:249 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetFlexBasisStretch(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetFlexBasisStretch .emmylua/YogaLayout.d.lua:249 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetPosition(node: YGNodeRef, edge: number, position: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetPosition(node.native, edge, position),
-    'YGNodeStyleSetPosition .emmylua/YogaLayout.d.lua:256 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetPosition(node.native, edge, position)
+  checkSdkReturn(result, 'YGNodeStyleSetPosition .emmylua/YogaLayout.d.lua:256 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetPositionPercent(
   node: YGNodeRef,
   edge: number,
   position: number,
 ): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetPositionPercent(node.native, edge, position),
-    'YGNodeStyleSetPositionPercent .emmylua/YogaLayout.d.lua:263 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetPositionPercent(node.native, edge, position)
+  checkSdkReturn(result, 'YGNodeStyleSetPositionPercent .emmylua/YogaLayout.d.lua:263 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMargin(node: YGNodeRef, edge: number, margin: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMargin(node.native, edge, margin),
-    'YGNodeStyleSetMargin .emmylua/YogaLayout.d.lua:270 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMargin(node.native, edge, margin)
+  checkSdkReturn(result, 'YGNodeStyleSetMargin .emmylua/YogaLayout.d.lua:270 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetMarginPercent(node: YGNodeRef, edge: number, margin: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMarginPercent(node.native, edge, margin),
-    'YGNodeStyleSetMarginPercent .emmylua/YogaLayout.d.lua:277 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMarginPercent(node.native, edge, margin)
+  checkSdkReturn(result, 'YGNodeStyleSetMarginPercent .emmylua/YogaLayout.d.lua:277 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMarginAuto(node: YGNodeRef, edge: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMarginAuto(node.native, edge),
-    'YGNodeStyleSetMarginAuto .emmylua/YogaLayout.d.lua:283 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMarginAuto(node.native, edge)
+  checkSdkReturn(result, 'YGNodeStyleSetMarginAuto .emmylua/YogaLayout.d.lua:283 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetPadding(node: YGNodeRef, edge: number, padding: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetPadding(node.native, edge, padding),
-    'YGNodeStyleSetPadding .emmylua/YogaLayout.d.lua:290 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetPadding(node.native, edge, padding)
+  checkSdkReturn(result, 'YGNodeStyleSetPadding .emmylua/YogaLayout.d.lua:290 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetPaddingPercent(node: YGNodeRef, edge: number, padding: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetPaddingPercent(node.native, edge, padding),
-    'YGNodeStyleSetPaddingPercent .emmylua/YogaLayout.d.lua:297 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetPaddingPercent(node.native, edge, padding)
+  checkSdkReturn(result, 'YGNodeStyleSetPaddingPercent .emmylua/YogaLayout.d.lua:297 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetBorder(node: YGNodeRef, edge: number, border: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetBorder(node.native, edge, border),
-    'YGNodeStyleSetBorder .emmylua/YogaLayout.d.lua:304 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetBorder(node.native, edge, border)
+  checkSdkReturn(result, 'YGNodeStyleSetBorder .emmylua/YogaLayout.d.lua:304 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetWidth(node: YGNodeRef, width: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetWidth(node.native, width),
-    'YGNodeStyleSetWidth .emmylua/YogaLayout.d.lua:310 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetWidth(node.native, width)
+  checkSdkReturn(result, 'YGNodeStyleSetWidth .emmylua/YogaLayout.d.lua:310 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetWidthPercent(node: YGNodeRef, width: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetWidthPercent(node.native, width),
-    'YGNodeStyleSetWidthPercent .emmylua/YogaLayout.d.lua:316 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetWidthPercent(node.native, width)
+  checkSdkReturn(result, 'YGNodeStyleSetWidthPercent .emmylua/YogaLayout.d.lua:316 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetWidthAuto(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetWidthAuto(node.native),
-    'YGNodeStyleSetWidthAuto .emmylua/YogaLayout.d.lua:321 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetWidthAuto(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetWidthAuto .emmylua/YogaLayout.d.lua:321 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetHeight(node: YGNodeRef, height: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetHeight(node.native, height),
-    'YGNodeStyleSetHeight .emmylua/YogaLayout.d.lua:327 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetHeight(node.native, height)
+  checkSdkReturn(result, 'YGNodeStyleSetHeight .emmylua/YogaLayout.d.lua:327 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetHeightPercent(node: YGNodeRef, height: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetHeightPercent(node.native, height),
-    'YGNodeStyleSetHeightPercent .emmylua/YogaLayout.d.lua:333 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetHeightPercent(node.native, height)
+  checkSdkReturn(result, 'YGNodeStyleSetHeightPercent .emmylua/YogaLayout.d.lua:333 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetHeightAuto(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetHeightAuto(node.native),
-    'YGNodeStyleSetHeightAuto .emmylua/YogaLayout.d.lua:338 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetHeightAuto(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetHeightAuto .emmylua/YogaLayout.d.lua:338 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinWidth(node: YGNodeRef, minWidth: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinWidth(node.native, minWidth),
-    'YGNodeStyleSetMinWidth .emmylua/YogaLayout.d.lua:344 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinWidth(node.native, minWidth)
+  checkSdkReturn(result, 'YGNodeStyleSetMinWidth .emmylua/YogaLayout.d.lua:344 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetMinWidthPercent(node: YGNodeRef, minWidth: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinWidthPercent(node.native, minWidth),
-    'YGNodeStyleSetMinWidthPercent .emmylua/YogaLayout.d.lua:350 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinWidthPercent(node.native, minWidth)
+  checkSdkReturn(result, 'YGNodeStyleSetMinWidthPercent .emmylua/YogaLayout.d.lua:350 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinWidthMaxContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinWidthMaxContent(node.native),
-    'YGNodeStyleSetMinWidthMaxContent .emmylua/YogaLayout.d.lua:355 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinWidthMaxContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMinWidthMaxContent .emmylua/YogaLayout.d.lua:355 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinWidthFitContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinWidthFitContent(node.native),
-    'YGNodeStyleSetMinWidthFitContent .emmylua/YogaLayout.d.lua:360 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinWidthFitContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMinWidthFitContent .emmylua/YogaLayout.d.lua:360 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinWidthStretch(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinWidthStretch(node.native),
-    'YGNodeStyleSetMinWidthStretch .emmylua/YogaLayout.d.lua:365 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinWidthStretch(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMinWidthStretch .emmylua/YogaLayout.d.lua:365 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinHeight(node: YGNodeRef, minHeight: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinHeight(node.native, minHeight),
-    'YGNodeStyleSetMinHeight .emmylua/YogaLayout.d.lua:371 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinHeight(node.native, minHeight)
+  checkSdkReturn(result, 'YGNodeStyleSetMinHeight .emmylua/YogaLayout.d.lua:371 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinHeightPercent(node: YGNodeRef, minHeight: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinHeightPercent(node.native, minHeight),
-    'YGNodeStyleSetMinHeightPercent .emmylua/YogaLayout.d.lua:377 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinHeightPercent(node.native, minHeight)
+  checkSdkReturn(result, 'YGNodeStyleSetMinHeightPercent .emmylua/YogaLayout.d.lua:377 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinHeightMaxContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinHeightMaxContent(node.native),
-    'YGNodeStyleSetMinHeightMaxContent .emmylua/YogaLayout.d.lua:382 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinHeightMaxContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMinHeightMaxContent .emmylua/YogaLayout.d.lua:382 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinHeightFitContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinHeightFitContent(node.native),
-    'YGNodeStyleSetMinHeightFitContent .emmylua/YogaLayout.d.lua:387 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinHeightFitContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMinHeightFitContent .emmylua/YogaLayout.d.lua:387 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMinHeightStretch(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMinHeightStretch(node.native),
-    'YGNodeStyleSetMinHeightStretch .emmylua/YogaLayout.d.lua:392 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMinHeightStretch(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMinHeightStretch .emmylua/YogaLayout.d.lua:392 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxWidth(node: YGNodeRef, maxWidth: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxWidth(node.native, maxWidth),
-    'YGNodeStyleSetMaxWidth .emmylua/YogaLayout.d.lua:398 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxWidth(node.native, maxWidth)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxWidth .emmylua/YogaLayout.d.lua:398 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetMaxWidthPercent(node: YGNodeRef, maxWidth: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxWidthPercent(node.native, maxWidth),
-    'YGNodeStyleSetMaxWidthPercent .emmylua/YogaLayout.d.lua:404 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxWidthPercent(node.native, maxWidth)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxWidthPercent .emmylua/YogaLayout.d.lua:404 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxWidthMaxContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxWidthMaxContent(node.native),
-    'YGNodeStyleSetMaxWidthMaxContent .emmylua/YogaLayout.d.lua:409 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxWidthMaxContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxWidthMaxContent .emmylua/YogaLayout.d.lua:409 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxWidthFitContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxWidthFitContent(node.native),
-    'YGNodeStyleSetMaxWidthFitContent .emmylua/YogaLayout.d.lua:414 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxWidthFitContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxWidthFitContent .emmylua/YogaLayout.d.lua:414 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxWidthStretch(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxWidthStretch(node.native),
-    'YGNodeStyleSetMaxWidthStretch .emmylua/YogaLayout.d.lua:419 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxWidthStretch(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxWidthStretch .emmylua/YogaLayout.d.lua:419 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxHeight(node: YGNodeRef, maxHeight: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxHeight(node.native, maxHeight),
-    'YGNodeStyleSetMaxHeight .emmylua/YogaLayout.d.lua:425 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxHeight(node.native, maxHeight)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxHeight .emmylua/YogaLayout.d.lua:425 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxHeightPercent(node: YGNodeRef, maxHeight: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxHeightPercent(node.native, maxHeight),
-    'YGNodeStyleSetMaxHeightPercent .emmylua/YogaLayout.d.lua:431 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxHeightPercent(node.native, maxHeight)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxHeightPercent .emmylua/YogaLayout.d.lua:431 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxHeightMaxContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxHeightMaxContent(node.native),
-    'YGNodeStyleSetMaxHeightMaxContent .emmylua/YogaLayout.d.lua:436 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxHeightMaxContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxHeightMaxContent .emmylua/YogaLayout.d.lua:436 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxHeightFitContent(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxHeightFitContent(node.native),
-    'YGNodeStyleSetMaxHeightFitContent .emmylua/YogaLayout.d.lua:441 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxHeightFitContent(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxHeightFitContent .emmylua/YogaLayout.d.lua:441 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetMaxHeightStretch(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetMaxHeightStretch(node.native),
-    'YGNodeStyleSetMaxHeightStretch .emmylua/YogaLayout.d.lua:446 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetMaxHeightStretch(node.native)
+  checkSdkReturn(result, 'YGNodeStyleSetMaxHeightStretch .emmylua/YogaLayout.d.lua:446 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetAspectRatio(node: YGNodeRef, aspectRatio: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetAspectRatio(node.native, aspectRatio),
-    'YGNodeStyleSetAspectRatio .emmylua/YogaLayout.d.lua:452 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetAspectRatio(node.native, aspectRatio)
+  checkSdkReturn(result, 'YGNodeStyleSetAspectRatio .emmylua/YogaLayout.d.lua:452 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleSetGap(node: YGNodeRef, gutter: number, gapLength: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetGap(node.native, gutter, gapLength),
-    'YGNodeStyleSetGap .emmylua/YogaLayout.d.lua:459 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetGap(node.native, gutter, gapLength)
+  checkSdkReturn(result, 'YGNodeStyleSetGap .emmylua/YogaLayout.d.lua:459 #1', { kind: 'nil' })
 }
 export function YGNodeStyleSetGapPercent(node: YGNodeRef, gutter: number, gapLength: number): void {
-  checkSdkReturn(
-    Raw.YGNodeStyleSetGapPercent(node.native, gutter, gapLength),
-    'YGNodeStyleSetGapPercent .emmylua/YogaLayout.d.lua:466 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeStyleSetGapPercent(node.native, gutter, gapLength)
+  checkSdkReturn(result, 'YGNodeStyleSetGapPercent .emmylua/YogaLayout.d.lua:466 #1', {
+    kind: 'nil',
+  })
 }
 export function YGNodeStyleGetFlexDirection(node: YGNodeRef): number {
   return checkSdkReturn(
@@ -1959,18 +1763,14 @@ export function YGNodeStyleGetGap(node: YGNodeRef, gutter: number): YogaValue {
   )
 }
 export function YGNodeSetBaselineValue(node: YGNodeRef, baseline: number): void {
-  checkSdkReturn(
-    Raw.YGNodeSetBaselineValue(node.native, baseline),
-    'YGNodeSetBaselineValue .emmylua/YogaLayout.d.lua:581 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeSetBaselineValue(node.native, baseline)
+  checkSdkReturn(result, 'YGNodeSetBaselineValue .emmylua/YogaLayout.d.lua:581 #1', { kind: 'nil' })
 }
 export function YGNodeClearBaselineValue(node: YGNodeRef): void {
-  checkSdkReturn(
-    Raw.YGNodeClearBaselineValue(node.native),
-    'YGNodeClearBaselineValue .emmylua/YogaLayout.d.lua:586 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.YGNodeClearBaselineValue(node.native)
+  checkSdkReturn(result, 'YGNodeClearBaselineValue .emmylua/YogaLayout.d.lua:586 #1', {
+    kind: 'nil',
+  })
 }
 
 export function nvgTextBounds(
@@ -2040,11 +1840,8 @@ export function nvgSpineRender(
   ctx: NVGContextWrapperInstance,
   instance: ApiRendering.SpineInstanceInstance,
 ): void {
-  checkSdkReturn(
-    Raw.nvgSpineRender(ctx.native, instance.native),
-    'nvgSpineRender .emmylua/Spine.d.lua:348 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.nvgSpineRender(ctx.native, instance.native)
+  checkSdkReturn(result, 'nvgSpineRender .emmylua/Spine.d.lua:348 #1', { kind: 'nil' })
 }
 
 export function nvgGetRenderStats(ctx: NVGContextWrapperInstance): number {

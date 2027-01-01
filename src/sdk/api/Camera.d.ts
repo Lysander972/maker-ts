@@ -112,26 +112,26 @@ declare module 'maker/internal' {
     reverseZ: boolean
     projectionValid: boolean
     effectiveWorldTransform: Matrix3x4
-    SetNearClip(nearClip: number): undefined
-    SetFarClip(farClip: number): undefined
-    SetFov(fov: number): undefined
-    SetOrthoSize(orthoSize: number): undefined
-    SetOrthoSize(orthoSize: Vector2): undefined
-    SetAspectRatio(aspectRatio: number): undefined
-    SetFillMode(mode: FillMode): undefined
-    SetZoom(zoom: number): undefined
-    SetLodBias(bias: number): undefined
-    SetViewMask(mask: number): undefined
-    SetViewOverrideFlags(flags: ViewOverride): undefined
-    SetOrthographic(enable: boolean): undefined
-    SetAutoAspectRatio(enable: boolean): undefined
-    SetProjectionOffset(offset: Vector2): undefined
-    SetUseReflection(enable: boolean): undefined
-    SetReflectionPlane(reflectionPlane: Plane): undefined
-    SetUseClipping(enable: boolean): undefined
-    SetClipPlane(clipPlane: Plane): undefined
-    SetProjection(projection: Matrix4): undefined
-    SetReverseZ(enable: boolean): undefined
+    SetNearClip(nearClip: number): LuaMultiReturn<[undefined]>
+    SetFarClip(farClip: number): LuaMultiReturn<[undefined]>
+    SetFov(fov: number): LuaMultiReturn<[undefined]>
+    SetOrthoSize(orthoSize: number): LuaMultiReturn<[undefined]>
+    SetOrthoSize(orthoSize: Vector2): LuaMultiReturn<[undefined]>
+    SetAspectRatio(aspectRatio: number): LuaMultiReturn<[undefined]>
+    SetFillMode(mode: FillMode): LuaMultiReturn<[undefined]>
+    SetZoom(zoom: number): LuaMultiReturn<[undefined]>
+    SetLodBias(bias: number): LuaMultiReturn<[undefined]>
+    SetViewMask(mask: number): LuaMultiReturn<[undefined]>
+    SetViewOverrideFlags(flags: ViewOverride): LuaMultiReturn<[undefined]>
+    SetOrthographic(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAutoAspectRatio(enable: boolean): LuaMultiReturn<[undefined]>
+    SetProjectionOffset(offset: Vector2): LuaMultiReturn<[undefined]>
+    SetUseReflection(enable: boolean): LuaMultiReturn<[undefined]>
+    SetReflectionPlane(reflectionPlane: Plane): LuaMultiReturn<[undefined]>
+    SetUseClipping(enable: boolean): LuaMultiReturn<[undefined]>
+    SetClipPlane(clipPlane: Plane): LuaMultiReturn<[undefined]>
+    SetProjection(projection: Matrix4): LuaMultiReturn<[undefined]>
+    SetReverseZ(enable: boolean): LuaMultiReturn<[undefined]>
     GetFarClip(): number
     GetNearClip(): number
     GetFov(): number
@@ -148,7 +148,7 @@ declare module 'maker/internal' {
     GetProjection(): Matrix4
     GetGPUProjection(): Matrix4
     GetView(): Matrix3x4
-    GetFrustumSize(near: Vector3, far: Vector3): undefined
+    GetFrustumSize(near: Vector3, far: Vector3): LuaMultiReturn<[undefined]>
     GetHalfViewSize(): number
     GetSplitFrustum(nearClip: number, farClip: number): Frustum
     GetViewSpaceFrustum(): Frustum

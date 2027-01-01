@@ -5,8 +5,8 @@ declare module 'maker/internal' {
     yaw: number
     pitch: number
     extraData: VariantMap
-    Reset(): undefined
-    Set(buttons: number, down?: boolean): undefined
+    Reset(): LuaMultiReturn<[undefined]>
+    Set(buttons: number, down?: boolean): LuaMultiReturn<[undefined]>
     IsDown(button: number): boolean
     IsPressed(button: number, previousControls: Controls): boolean
   }

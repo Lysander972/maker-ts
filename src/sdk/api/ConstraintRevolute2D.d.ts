@@ -31,13 +31,13 @@ declare module 'maker/internal' {
     enableMotor: boolean
     motorSpeed: number
     maxMotorTorque: number
-    SetAnchor(anchor: Vector2): undefined
-    SetEnableLimit(enableLimit: boolean): undefined
-    SetLowerAngle(lowerAngle: number): undefined
-    SetUpperAngle(upperAngle: number): undefined
-    SetEnableMotor(enableMotor: boolean): undefined
-    SetMotorSpeed(motorSpeed: number): undefined
-    SetMaxMotorTorque(maxMotorTorque: number): undefined
+    SetAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetEnableLimit(enableLimit: boolean): LuaMultiReturn<[undefined]>
+    SetLowerAngle(lowerAngle: number): LuaMultiReturn<[undefined]>
+    SetUpperAngle(upperAngle: number): LuaMultiReturn<[undefined]>
+    SetEnableMotor(enableMotor: boolean): LuaMultiReturn<[undefined]>
+    SetMotorSpeed(motorSpeed: number): LuaMultiReturn<[undefined]>
+    SetMaxMotorTorque(maxMotorTorque: number): LuaMultiReturn<[undefined]>
     GetAnchor(): Vector2
     GetEnableLimit(): boolean
     GetLowerAngle(): number

@@ -11,7 +11,7 @@ declare module 'maker/internal' {
   > {
     connectionString: string
     connected: boolean
-    Finalize(): undefined
+    Finalize(): LuaMultiReturn<[undefined]>
     Execute(sql: string, useCursorEvent?: boolean): DbResult
     GetConnectionString(): string
     IsConnected(): boolean

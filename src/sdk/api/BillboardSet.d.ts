@@ -51,16 +51,16 @@ declare module 'maker/internal' {
     faceCameraMode: FaceCameraMode
     minAngle: number
     animationLodBias: number
-    SetMaterial(material: Material): undefined
-    SetNumBillboards(num: number): undefined
-    SetRelative(enable: boolean): undefined
-    SetScaled(enable: boolean): undefined
-    SetSorted(enable: boolean): undefined
-    SetFixedScreenSize(enable: boolean): undefined
-    SetFaceCameraMode(mode: FaceCameraMode): undefined
-    SetMinAngle(angle: number): undefined
-    SetAnimationLodBias(bias: number): undefined
-    Commit(): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetNumBillboards(num: number): LuaMultiReturn<[undefined]>
+    SetRelative(enable: boolean): LuaMultiReturn<[undefined]>
+    SetScaled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSorted(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFixedScreenSize(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFaceCameraMode(mode: FaceCameraMode): LuaMultiReturn<[undefined]>
+    SetMinAngle(angle: number): LuaMultiReturn<[undefined]>
+    SetAnimationLodBias(bias: number): LuaMultiReturn<[undefined]>
+    Commit(): LuaMultiReturn<[undefined]>
     GetMaterial(): Material
     GetNumBillboards(): number
     GetBillboard(index: number): Billboard

@@ -67,8 +67,8 @@ declare module 'maker/internal' {
     UP_RIGHT_FORWARD: IntVector3
     FORWARD_RIGHT_UP: IntVector3
     FORWARD_UP_RIGHT: IntVector3
-    RegisterObject(context: Context): undefined
-    ApplyAttributes(): undefined
+    RegisterObject(context: Context): LuaMultiReturn<[undefined]>
+    ApplyAttributes(): LuaMultiReturn<[undefined]>
     AddWheel(
       wheelNode: Node,
       wheelDirection: Vector3,
@@ -76,30 +76,30 @@ declare module 'maker/internal' {
       restLength: number,
       wheelRadius: number,
       frontWheel: boolean,
-    ): undefined
-    ResetSuspension(): undefined
-    UpdateWheelTransform(wheel: number, interpolated: boolean): undefined
-    SetSteeringValue(wheel: number, steeringValue: number): undefined
-    SetWheelSuspensionStiffness(wheel: number, stiffness: number): undefined
-    SetWheelDampingRelaxation(wheel: number, damping: number): undefined
-    SetWheelDampingCompression(wheel: number, compression: number): undefined
-    SetWheelFrictionSlip(wheel: number, slip: number): undefined
-    SetWheelRollInfluence(wheel: number, rollInfluence: number): undefined
-    SetEngineForce(wheel: number, force: number): undefined
-    SetBrake(wheel: number, force: number): undefined
-    SetWheelRadius(wheel: number, wheelRadius: number): undefined
-    ResetWheels(): undefined
-    SetWheelRestLength(wheel: number, length: number): undefined
-    SetWheelSkidInfo(wheel: number, factor: number): undefined
+    ): LuaMultiReturn<[undefined]>
+    ResetSuspension(): LuaMultiReturn<[undefined]>
+    UpdateWheelTransform(wheel: number, interpolated: boolean): LuaMultiReturn<[undefined]>
+    SetSteeringValue(wheel: number, steeringValue: number): LuaMultiReturn<[undefined]>
+    SetWheelSuspensionStiffness(wheel: number, stiffness: number): LuaMultiReturn<[undefined]>
+    SetWheelDampingRelaxation(wheel: number, damping: number): LuaMultiReturn<[undefined]>
+    SetWheelDampingCompression(wheel: number, compression: number): LuaMultiReturn<[undefined]>
+    SetWheelFrictionSlip(wheel: number, slip: number): LuaMultiReturn<[undefined]>
+    SetWheelRollInfluence(wheel: number, rollInfluence: number): LuaMultiReturn<[undefined]>
+    SetEngineForce(wheel: number, force: number): LuaMultiReturn<[undefined]>
+    SetBrake(wheel: number, force: number): LuaMultiReturn<[undefined]>
+    SetWheelRadius(wheel: number, wheelRadius: number): LuaMultiReturn<[undefined]>
+    ResetWheels(): LuaMultiReturn<[undefined]>
+    SetWheelRestLength(wheel: number, length: number): LuaMultiReturn<[undefined]>
+    SetWheelSkidInfo(wheel: number, factor: number): LuaMultiReturn<[undefined]>
     WheelIsGrounded(wheel: number): boolean
-    SetMaxSuspensionTravel(wheel: number, maxSuspensionTravel: number): undefined
-    SetWheelDirection(wheel: number, direction: Vector3): undefined
-    SetWheelAxle(wheel: number, axle: Vector3): undefined
-    SetMaxSideSlipSpeed(speed: number): undefined
-    SetWheelSkidInfoCumulative(wheel: number, skid: number): undefined
-    SetInAirRPM(rpm: number): undefined
-    SetCoordinateSystem(coordinateSystem?: IntVector3): undefined
-    Init(): undefined
+    SetMaxSuspensionTravel(wheel: number, maxSuspensionTravel: number): LuaMultiReturn<[undefined]>
+    SetWheelDirection(wheel: number, direction: Vector3): LuaMultiReturn<[undefined]>
+    SetWheelAxle(wheel: number, axle: Vector3): LuaMultiReturn<[undefined]>
+    SetMaxSideSlipSpeed(speed: number): LuaMultiReturn<[undefined]>
+    SetWheelSkidInfoCumulative(wheel: number, skid: number): LuaMultiReturn<[undefined]>
+    SetInAirRPM(rpm: number): LuaMultiReturn<[undefined]>
+    SetCoordinateSystem(coordinateSystem?: IntVector3): LuaMultiReturn<[undefined]>
+    Init(): LuaMultiReturn<[undefined]>
     GetWheelPosition(wheel: number): Vector3
     GetWheelRotation(wheel: number): Quaternion
     GetWheelConnectionPoint(wheel: number): Vector3

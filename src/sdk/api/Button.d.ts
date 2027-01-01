@@ -41,19 +41,19 @@ declare module 'maker/internal' {
     text: string
     showText: boolean
     textElement: Text
-    SetPressedOffset(offset: IntVector2): undefined
-    SetPressedOffset(x: number, y: number): undefined
-    SetDisabledOffset(offset: IntVector2): undefined
-    SetDisabledOffset(x: number, y: number): undefined
-    SetPressedChildOffset(offset: IntVector2): undefined
-    SetPressedChildOffset(x: number, y: number): undefined
-    SetRepeat(delay: number, rate: number): undefined
-    SetRepeatDelay(delay: number): undefined
-    SetRepeatRate(rate: number): undefined
-    SetText(text: string): undefined
+    SetPressedOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetPressedOffset(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetDisabledOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetDisabledOffset(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetPressedChildOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetPressedChildOffset(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetRepeat(delay: number, rate: number): LuaMultiReturn<[undefined]>
+    SetRepeatDelay(delay: number): LuaMultiReturn<[undefined]>
+    SetRepeatRate(rate: number): LuaMultiReturn<[undefined]>
+    SetText(text: string): LuaMultiReturn<[undefined]>
     GetText(): string
     GetTextElement(): Text
-    SetShowText(enable: boolean): undefined
+    SetShowText(enable: boolean): LuaMultiReturn<[undefined]>
     GetShowText(): boolean
     GetPressedOffset(): IntVector2
     GetDisabledOffset(): IntVector2

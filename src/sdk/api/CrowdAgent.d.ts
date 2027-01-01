@@ -101,19 +101,19 @@ declare module 'maker/internal' {
     requestedTarget: boolean
     arrived: boolean
     inCrowd: boolean
-    DrawDebugGeometry(depthTest: boolean): undefined
-    SetTargetPosition(position: Vector3): undefined
-    SetTargetVelocity(velocity: Vector3): undefined
-    ResetTarget(): undefined
-    SetUpdateNodePosition(unodepos: boolean): undefined
-    SetMaxAccel(maxAccel: number): undefined
-    SetMaxSpeed(maxSpeed: number): undefined
-    SetRadius(radius: number): undefined
-    SetHeight(height: number): undefined
-    SetQueryFilterType(queryFilterType: number): undefined
-    SetObstacleAvoidanceType(obstacleOvoidanceType: number): undefined
-    SetNavigationQuality(val: NavigationQuality): undefined
-    SetNavigationPushiness(val: NavigationPushiness): undefined
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
+    SetTargetPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetTargetVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
+    ResetTarget(): LuaMultiReturn<[undefined]>
+    SetUpdateNodePosition(unodepos: boolean): LuaMultiReturn<[undefined]>
+    SetMaxAccel(maxAccel: number): LuaMultiReturn<[undefined]>
+    SetMaxSpeed(maxSpeed: number): LuaMultiReturn<[undefined]>
+    SetRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
+    SetQueryFilterType(queryFilterType: number): LuaMultiReturn<[undefined]>
+    SetObstacleAvoidanceType(obstacleOvoidanceType: number): LuaMultiReturn<[undefined]>
+    SetNavigationQuality(val: NavigationQuality): LuaMultiReturn<[undefined]>
+    SetNavigationPushiness(val: NavigationPushiness): LuaMultiReturn<[undefined]>
     GetPosition(): Vector3
     GetDesiredVelocity(): Vector3
     GetActualVelocity(): Vector3

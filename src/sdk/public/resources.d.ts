@@ -735,20 +735,20 @@ export declare class JSONValueInstance {
     SetVariantMap(value: VariantMap): void;
     GetVariant(): Variant;
     GetVariantMap(): VariantMap;
-    static new(value: boolean): JSONValue;
-    static new(value: string): JSONValue;
-    static new(value: number): JSONValue;
-    static new(value: JSONValue): JSONValue;
-    static new(): JSONValue;
+    static new(...args: [value: boolean]): JSONValue;
+    static new(...args: [value: string]): JSONValue;
+    static new(...args: [value: number]): JSONValue;
+    static new(...args: [value: JSONValue]): JSONValue;
+    static new(...args: []): JSONValue;
     SetVariant(value: Variant): void;
     EraseByKey(key: string): boolean;
 }
 export type JSONValue = JSONValueInstance;
-export declare function JSONValue(value: boolean): JSONValue;
-export declare function JSONValue(value: string): JSONValue;
-export declare function JSONValue(value: number): JSONValue;
-export declare function JSONValue(value: JSONValue): JSONValue;
-export declare function JSONValue(): JSONValue;
+export declare function JSONValue(...args: [value: boolean]): JSONValue;
+export declare function JSONValue(...args: [value: string]): JSONValue;
+export declare function JSONValue(...args: [value: number]): JSONValue;
+export declare function JSONValue(...args: [value: JSONValue]): JSONValue;
+export declare function JSONValue(...args: []): JSONValue;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -1224,8 +1224,8 @@ export declare class SpriteSheet2DInstance {
     SetTexture(texture: Texture2D): void;
     GetTexture(): Texture2D;
     GetSprite(name: string): Sprite2D;
-    DefineSprite(name: string, rectangle: IntRect): void;
-    DefineSprite(name: string, rectangle: IntRect, hotSpot: Vector2): void;
+    DefineSprite(...args: [name: string, rectangle: IntRect]): void;
+    DefineSprite(...args: [name: string, rectangle: IntRect, hotSpot: Vector2]): void;
 }
 export type SpriteSheet2D = SpriteSheet2DInstance;
 /**
@@ -1327,8 +1327,8 @@ export declare class ValueAnimationInstance {
     GetValueType(): number;
     static new(): ValueAnimation;
     SetKeyFrame(time: number, value: Variant): boolean;
-    SetEventFrame(time: number, eventType: string): void;
-    SetEventFrame(time: number, eventType: string, eventData: VariantMap): void;
+    SetEventFrame(...args: [time: number, eventType: string]): void;
+    SetEventFrame(...args: [time: number, eventType: string, eventData: VariantMap]): void;
 }
 export type ValueAnimation = ValueAnimationInstance;
 export declare function ValueAnimation(): ValueAnimation;
@@ -1516,13 +1516,13 @@ export declare class AudioBufferInstance {
     LoopCrossfade(seconds: number, ...options: [equalPower?: boolean]): AudioBuffer;
     static new(sampleRate: number, seconds: number): AudioBuffer;
     static new(): AudioBuffer;
-    ToSound(): Sound;
-    ToSound(right: AudioBuffer): Sound;
-    ToSound(right: AudioBuffer, looped: boolean): Sound;
-    Add(value: number): AudioBuffer;
-    Add(value: AudioBuffer): AudioBuffer;
-    Multiply(value: number): AudioBuffer;
-    Multiply(value: AudioBuffer): AudioBuffer;
+    ToSound(...args: []): Sound;
+    ToSound(...args: [right: AudioBuffer]): Sound;
+    ToSound(...args: [right: AudioBuffer, looped: boolean]): Sound;
+    Add(...args: [value: number]): AudioBuffer;
+    Add(...args: [value: AudioBuffer]): AudioBuffer;
+    Multiply(...args: [value: number]): AudioBuffer;
+    Multiply(...args: [value: AudioBuffer]): AudioBuffer;
     AddSin(phase: AudioBuffer, multiplier?: number, offset?: number, gain?: AudioLevel): AudioBuffer;
     AddNoise(random: ApiMath.RandomGeneratorInstance, gain?: AudioLevel): AudioBuffer;
     AddOscillator(wave: number, frequency: AudioLevel, phase?: number, gain?: AudioLevel): AudioBuffer;
@@ -1744,12 +1744,12 @@ export declare class FloatCurveInstance {
     GetPostInfinityExtrap(): number;
     SetTension(tension: number): void;
     GetTension(): number;
-    static new(other: FloatCurve): FloatCurve;
-    static new(): FloatCurve;
+    static new(...args: [other: FloatCurve]): FloatCurve;
+    static new(...args: []): FloatCurve;
 }
 export type FloatCurve = FloatCurveInstance;
-export declare function FloatCurve(other: FloatCurve): FloatCurve;
-export declare function FloatCurve(): FloatCurve;
+export declare function FloatCurve(...args: [other: FloatCurve]): FloatCurve;
+export declare function FloatCurve(...args: []): FloatCurve;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -1997,14 +1997,14 @@ export declare class ColorFrameInstance {
     get color(): Color;
     get time(): number;
     Interpolate(next: ColorFrame, time: number): Color;
-    static new(color: Color): ColorFrame;
-    static new(color: Color, time: number): ColorFrame;
-    static new(): ColorFrame;
+    static new(...args: [color: Color]): ColorFrame;
+    static new(...args: [color: Color, time: number]): ColorFrame;
+    static new(...args: []): ColorFrame;
 }
 export type ColorFrame = ColorFrameInstance;
-export declare function ColorFrame(color: Color): ColorFrame;
-export declare function ColorFrame(color: Color, time: number): ColorFrame;
-export declare function ColorFrame(): ColorFrame;
+export declare function ColorFrame(...args: [color: Color]): ColorFrame;
+export declare function ColorFrame(...args: [color: Color, time: number]): ColorFrame;
+export declare function ColorFrame(...args: []): ColorFrame;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -2162,9 +2162,9 @@ export type TileMapObject2D = TileMapObject2DInstance;
 export declare class ResourceRefInstance {
     private constructor();
     get name(): string;
-    static new(typeValue: string, name: string): ResourceRef;
-    static new(rhs: ResourceRef): ResourceRef;
-    static new(): ResourceRef;
+    static new(...args: [typeValue: string, name: string]): ResourceRef;
+    static new(...args: [rhs: ResourceRef]): ResourceRef;
+    static new(...args: []): ResourceRef;
     static namedByHash(type: StringHash, name: string): ResourceRef;
     get type(): StringHash;
     static forType(type: string): ResourceRef;
@@ -2227,38 +2227,39 @@ export declare class VariantInstance {
     ToString(): string;
     IsZero(): boolean;
     IsEmpty(): boolean;
-    static new(value: boolean): Variant;
-    static new(value: number): Variant;
-    static new(value: string): Variant;
-    static new(value: Vector2): Variant;
-    static new(value: Vector3): Variant;
-    static new(value: Vector4): Variant;
-    static new(value: Quaternion): Variant;
-    static new(value: Color): Variant;
-    static new(value: IntRect): Variant;
-    static new(value: IntVector2): Variant;
-    static new(value: IntVector3): Variant;
-    static new(typeValue: string, value: string): Variant;
-    static new(typeValue: number, value: string): Variant;
-    static new(): Variant;
+    static new(...args: [value: boolean]): Variant;
+    static new(...args: [value: number]): Variant;
+    static new(...args: [value: string]): Variant;
+    static new(...args: [value: Vector2]): Variant;
+    static new(...args: [value: Vector3]): Variant;
+    static new(...args: [value: Vector4]): Variant;
+    static new(...args: [value: Quaternion]): Variant;
+    static new(...args: [value: Color]): Variant;
+    static new(...args: [value: IntRect]): Variant;
+    static new(...args: [value: IntVector2]): Variant;
+    static new(...args: [value: IntVector3]): Variant;
+    static new(...args: [typeValue: string, value: string]): Variant;
+    static new(...args: [typeValue: number, value: string]): Variant;
+    static new(...args: []): Variant;
+    private static fromValue;
     Set(rhs: Variant): void;
     GetStringHash(): StringHash;
 }
 export type Variant = VariantInstance;
-export declare function Variant(value: boolean): Variant;
-export declare function Variant(value: number): Variant;
-export declare function Variant(value: string): Variant;
-export declare function Variant(value: Vector2): Variant;
-export declare function Variant(value: Vector3): Variant;
-export declare function Variant(value: Vector4): Variant;
-export declare function Variant(value: Quaternion): Variant;
-export declare function Variant(value: Color): Variant;
-export declare function Variant(value: IntRect): Variant;
-export declare function Variant(value: IntVector2): Variant;
-export declare function Variant(value: IntVector3): Variant;
-export declare function Variant(): Variant;
-export declare function Variant(type: string, value: string): Variant;
-export declare function Variant(type: number, value: string): Variant;
+export declare function Variant(...args: [value: boolean]): Variant;
+export declare function Variant(...args: [value: number]): Variant;
+export declare function Variant(...args: [value: string]): Variant;
+export declare function Variant(...args: [value: Vector2]): Variant;
+export declare function Variant(...args: [value: Vector3]): Variant;
+export declare function Variant(...args: [value: Vector4]): Variant;
+export declare function Variant(...args: [value: Quaternion]): Variant;
+export declare function Variant(...args: [value: Color]): Variant;
+export declare function Variant(...args: [value: IntRect]): Variant;
+export declare function Variant(...args: [value: IntVector2]): Variant;
+export declare function Variant(...args: [value: IntVector3]): Variant;
+export declare function Variant(...args: []): Variant;
+export declare function Variant(...args: [type: string, value: string]): Variant;
+export declare function Variant(...args: [type: number, value: string]): Variant;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -2502,14 +2503,14 @@ export declare class PackageFileInstance {
     GetTotalDataSize(): number;
     GetChecksum(): number;
     IsCompressed(): boolean;
-    static new(): PackageFile;
-    static new(fileName: string, ...options: [mode?: number, startOffset?: number]): PackageFile;
+    static new(...args: []): PackageFile;
+    static new(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile;
     get nameHash(): StringHash;
     GetNameHash(): StringHash;
 }
 export type PackageFile = PackageFileInstance;
-export declare function PackageFile(): PackageFile;
-export declare function PackageFile(fileName: string, ...options: [mode?: number, startOffset?: number]): PackageFile;
+export declare function PackageFile(...args: []): PackageFile;
+export declare function PackageFile(...args: [fileName: string, mode?: number, startOffset?: number]): PackageFile;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -2952,18 +2953,18 @@ export declare class SplineInstance {
     GetKnot(index: number): Variant;
     RemoveKnot(): void;
     Clear(): void;
-    static new(mode: number): Spline;
-    static new(rhs: Spline): Spline;
-    static new(): Spline;
+    static new(...args: [mode: number]): Spline;
+    static new(...args: [rhs: Spline]): Spline;
+    static new(...args: []): Spline;
     SetKnot(knot: Variant, param1: number): void;
     AddKnot(knot: Variant): void;
     AddKnotByIndex(knot: Variant, index: number): void;
     RemoveKnotByIndex(index: number): void;
 }
 export type Spline = SplineInstance;
-export declare function Spline(mode: number): Spline;
-export declare function Spline(rhs: Spline): Spline;
-export declare function Spline(): Spline;
+export declare function Spline(...args: [mode: number]): Spline;
+export declare function Spline(...args: [rhs: Spline]): Spline;
+export declare function Spline(...args: []): Spline;
 export declare function SetGlobalVar(key: string, value: Variant): void;
 export declare function GetGlobalVar(key: string): Variant;
 export declare function GetGlobalVars(): VariantMap;

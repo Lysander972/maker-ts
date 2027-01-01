@@ -589,8 +589,10 @@ export function ScriptObject(): ScriptInstance {
     ),
   )
 }
-export function CreateScriptObject(node: Node, type: string): Option<ScriptInstance>
-export function CreateScriptObject(node: Node, file: string, type: string): Option<ScriptInstance>
+export function CreateScriptObject(...args: [node: Node, type: string]): Option<ScriptInstance>
+export function CreateScriptObject(
+  ...args: [node: Node, file: string, type: string]
+): Option<ScriptInstance>
 export function CreateScriptObject(
   node: Node,
   ...args: [string] | [string, string]
@@ -675,16 +677,24 @@ export class ScriptLifecycle {
     Raw.LuaScriptObject.FixedPostUpdate = callback
   }
   public static Load(callback: (this: void, source: Deserializer) => void): void {
-    Raw.LuaScriptObject.Load = (source) => callback(DeserializerInstance.wrap(source))
+    Raw.LuaScriptObject.Load = (source) => {
+      callback(DeserializerInstance.wrap(source))
+    }
   }
   public static Save(callback: (this: void, target: Serializer) => void): void {
-    Raw.LuaScriptObject.Save = (target) => callback(SerializerInstance.wrap(target))
+    Raw.LuaScriptObject.Save = (target) => {
+      callback(SerializerInstance.wrap(target))
+    }
   }
   public static ReadNetworkUpdate(callback: (this: void, source: Deserializer) => void): void {
-    Raw.LuaScriptObject.ReadNetworkUpdate = (source) => callback(DeserializerInstance.wrap(source))
+    Raw.LuaScriptObject.ReadNetworkUpdate = (source) => {
+      callback(DeserializerInstance.wrap(source))
+    }
   }
   public static WriteNetworkUpdate(callback: (this: void, target: Serializer) => void): void {
-    Raw.LuaScriptObject.WriteNetworkUpdate = (target) => callback(SerializerInstance.wrap(target))
+    Raw.LuaScriptObject.WriteNetworkUpdate = (target) => {
+      callback(SerializerInstance.wrap(target))
+    }
   }
   public static ApplyAttributes(callback: (this: void) => void): void {
     Raw.LuaScriptObject.ApplyAttributes = callback
@@ -708,8 +718,8 @@ export interface ArchiveLoadResult {
 
 export class SceneArchive {
   private constructor() {}
-  public static Save(scene: Scene, destination: File): ArchiveSaveResult
-  public static Save(scene: Scene, destination: VectorBuffer): ArchiveSaveResult
+  public static Save(...args: [scene: Scene, destination: File]): ArchiveSaveResult
+  public static Save(...args: [scene: Scene, destination: VectorBuffer]): ArchiveSaveResult
   public static Save(scene: Scene, destination: File | VectorBuffer): ArchiveSaveResult {
     const [saved, error] = Raw.sceneArchive.Save(scene.native, destination.native)
     return {
@@ -724,8 +734,8 @@ export class SceneArchive {
       ),
     }
   }
-  public static Load(source: File): ArchiveLoadResult
-  public static Load(source: VectorBuffer): ArchiveLoadResult
+  public static Load(...args: [source: File]): ArchiveLoadResult
+  public static Load(...args: [source: VectorBuffer]): ArchiveLoadResult
   public static Load(source: File | VectorBuffer): ArchiveLoadResult {
     const [scene, data] = Raw.sceneArchive.Load(source.native)
     return {

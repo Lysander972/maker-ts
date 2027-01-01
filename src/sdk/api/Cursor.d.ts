@@ -28,16 +28,21 @@ declare module 'maker/internal' {
   > {
     shape: string
     useSystemShapes: boolean
-    DefineShape(shape: string, image: Image, imageRect: IntRect, hotSpot: IntVector2): undefined
+    DefineShape(
+      shape: string,
+      image: Image,
+      imageRect: IntRect,
+      hotSpot: IntVector2,
+    ): LuaMultiReturn<[undefined]>
     DefineShape(
       shape: CursorShape,
       image: Image,
       imageRect: IntRect,
       hotSpot: IntVector2,
-    ): undefined
-    SetShape(shape: CursorShape): undefined
-    SetShape(shape: string): undefined
-    SetUseSystemShapes(enable: boolean): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetShape(shape: CursorShape): LuaMultiReturn<[undefined]>
+    SetShape(shape: string): LuaMultiReturn<[undefined]>
+    SetUseSystemShapes(enable: boolean): LuaMultiReturn<[undefined]>
     GetShape(): string
     GetUseSystemShapes(): boolean
   }

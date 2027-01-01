@@ -68,20 +68,20 @@ declare module 'maker/internal' {
     ERP: number
     CFM: number
     disableCollision: boolean
-    SetConstraintType(type: ConstraintType): undefined
-    SetOtherBody(body: RigidBody): undefined
-    SetPosition(position: Vector3): undefined
-    SetRotation(rotation: Quaternion): undefined
-    SetAxis(axis: Vector3): undefined
-    SetOtherPosition(position: Vector3): undefined
-    SetOtherRotation(rotation: Quaternion): undefined
-    SetOtherAxis(axis: Vector3): undefined
-    SetWorldPosition(position: Vector3): undefined
-    SetHighLimit(limit: Vector2): undefined
-    SetLowLimit(limit: Vector2): undefined
-    SetERP(erp: number): undefined
-    SetCFM(cfm: number): undefined
-    SetDisableCollision(disable: boolean): undefined
+    SetConstraintType(type: ConstraintType): LuaMultiReturn<[undefined]>
+    SetOtherBody(body: RigidBody): LuaMultiReturn<[undefined]>
+    SetPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetAxis(axis: Vector3): LuaMultiReturn<[undefined]>
+    SetOtherPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetOtherRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetOtherAxis(axis: Vector3): LuaMultiReturn<[undefined]>
+    SetWorldPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetHighLimit(limit: Vector2): LuaMultiReturn<[undefined]>
+    SetLowLimit(limit: Vector2): LuaMultiReturn<[undefined]>
+    SetERP(erp: number): LuaMultiReturn<[undefined]>
+    SetCFM(cfm: number): LuaMultiReturn<[undefined]>
+    SetDisableCollision(disable: boolean): LuaMultiReturn<[undefined]>
     GetPhysicsWorld(): PhysicsWorld
     GetConstraintType(): ConstraintType
     GetOwnBody(): RigidBody

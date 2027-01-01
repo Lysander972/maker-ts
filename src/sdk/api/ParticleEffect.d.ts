@@ -172,48 +172,48 @@ declare module 'maker/internal' {
     sizeMul: number
     numColorFrames: number
     numTextureFrames: number
-    SetMaterial(material: Material): undefined
-    SetNumParticles(num: number): undefined
-    SetUpdateInvisible(enable: boolean): undefined
-    SetRelative(enable: boolean): undefined
-    SetScaled(enable: boolean): undefined
-    SetSorted(enable: boolean): undefined
-    SetFixedScreenSize(enable: boolean): undefined
-    SetAnimationLodBias(lodBias: number): undefined
-    SetEmitterType(type: EmitterType): undefined
-    SetEmitterSize(size: Vector3): undefined
-    SetMinDirection(direction: Vector3): undefined
-    SetMaxDirection(direction: Vector3): undefined
-    SetConstantForce(force: Vector3): undefined
-    SetDampingForce(force: number): undefined
-    SetActiveTime(time: number): undefined
-    SetInactiveTime(time: number): undefined
-    SetMinEmissionRate(rate: number): undefined
-    SetMaxEmissionRate(rate: number): undefined
-    SetMinParticleSize(size: Vector2): undefined
-    SetMaxParticleSize(size: Vector2): undefined
-    SetMinTimeToLive(time: number): undefined
-    SetMaxTimeToLive(time: number): undefined
-    SetMinVelocity(velocity: number): undefined
-    SetMaxVelocity(velocity: number): undefined
-    SetMinRotation(rotation: number): undefined
-    SetMaxRotation(rotation: number): undefined
-    SetMinRotationSpeed(speed: number): undefined
-    SetMaxRotationSpeed(speed: number): undefined
-    SetSizeAdd(sizeAdd: number): undefined
-    SetSizeMul(sizeMul: number): undefined
-    AddColorTime(color: Color, time: number): undefined
-    AddColorFrame(colorFrame: ColorFrame): undefined
-    RemoveColorFrame(index: number): undefined
-    SetColorFrame(index: number, colorFrame: ColorFrame): undefined
-    SetNumColorFrames(number: number): undefined
-    SortColorFrames(): undefined
-    AddTextureTime(uv: Rect, time: number): undefined
-    AddTextureFrame(textureFrame: TextureFrame): undefined
-    RemoveTextureFrame(index: number): undefined
-    SetTextureFrame(index: number, textureFrame: TextureFrame): undefined
-    SetNumTextureFrames(number: number): undefined
-    SortTextureFrames(): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetNumParticles(num: number): LuaMultiReturn<[undefined]>
+    SetUpdateInvisible(enable: boolean): LuaMultiReturn<[undefined]>
+    SetRelative(enable: boolean): LuaMultiReturn<[undefined]>
+    SetScaled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSorted(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFixedScreenSize(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAnimationLodBias(lodBias: number): LuaMultiReturn<[undefined]>
+    SetEmitterType(type: EmitterType): LuaMultiReturn<[undefined]>
+    SetEmitterSize(size: Vector3): LuaMultiReturn<[undefined]>
+    SetMinDirection(direction: Vector3): LuaMultiReturn<[undefined]>
+    SetMaxDirection(direction: Vector3): LuaMultiReturn<[undefined]>
+    SetConstantForce(force: Vector3): LuaMultiReturn<[undefined]>
+    SetDampingForce(force: number): LuaMultiReturn<[undefined]>
+    SetActiveTime(time: number): LuaMultiReturn<[undefined]>
+    SetInactiveTime(time: number): LuaMultiReturn<[undefined]>
+    SetMinEmissionRate(rate: number): LuaMultiReturn<[undefined]>
+    SetMaxEmissionRate(rate: number): LuaMultiReturn<[undefined]>
+    SetMinParticleSize(size: Vector2): LuaMultiReturn<[undefined]>
+    SetMaxParticleSize(size: Vector2): LuaMultiReturn<[undefined]>
+    SetMinTimeToLive(time: number): LuaMultiReturn<[undefined]>
+    SetMaxTimeToLive(time: number): LuaMultiReturn<[undefined]>
+    SetMinVelocity(velocity: number): LuaMultiReturn<[undefined]>
+    SetMaxVelocity(velocity: number): LuaMultiReturn<[undefined]>
+    SetMinRotation(rotation: number): LuaMultiReturn<[undefined]>
+    SetMaxRotation(rotation: number): LuaMultiReturn<[undefined]>
+    SetMinRotationSpeed(speed: number): LuaMultiReturn<[undefined]>
+    SetMaxRotationSpeed(speed: number): LuaMultiReturn<[undefined]>
+    SetSizeAdd(sizeAdd: number): LuaMultiReturn<[undefined]>
+    SetSizeMul(sizeMul: number): LuaMultiReturn<[undefined]>
+    AddColorTime(color: Color, time: number): LuaMultiReturn<[undefined]>
+    AddColorFrame(colorFrame: ColorFrame): LuaMultiReturn<[undefined]>
+    RemoveColorFrame(index: number): LuaMultiReturn<[undefined]>
+    SetColorFrame(index: number, colorFrame: ColorFrame): LuaMultiReturn<[undefined]>
+    SetNumColorFrames(number: number): LuaMultiReturn<[undefined]>
+    SortColorFrames(): LuaMultiReturn<[undefined]>
+    AddTextureTime(uv: Rect, time: number): LuaMultiReturn<[undefined]>
+    AddTextureFrame(textureFrame: TextureFrame): LuaMultiReturn<[undefined]>
+    RemoveTextureFrame(index: number): LuaMultiReturn<[undefined]>
+    SetTextureFrame(index: number, textureFrame: TextureFrame): LuaMultiReturn<[undefined]>
+    SetNumTextureFrames(number: number): LuaMultiReturn<[undefined]>
+    SortTextureFrames(): LuaMultiReturn<[undefined]>
     Clone(cloneName?: string): ParticleEffect
     GetMaterial(): Material
     GetNumParticles(): number

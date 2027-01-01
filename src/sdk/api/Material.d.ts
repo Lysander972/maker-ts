@@ -92,58 +92,61 @@ declare module 'maker/internal' {
     occlusion: boolean
     specular: boolean
     scene: Scene
-    SetNumTechniques(num: number): undefined
+    SetNumTechniques(num: number): LuaMultiReturn<[undefined]>
     SetTechnique(
       index: number,
       tech: Technique,
       qualityLevel?: MaterialQuality,
       lodDistance?: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetSurfaceShader(shader: SurfaceShader): boolean
     SetSurfaceShader(resourceName: string): boolean
-    SetVertexShaderDefines(defines: string): undefined
-    SetPixelShaderDefines(defines: string): undefined
-    SetShaderParameter(name: string, value: VariantInput): undefined
+    SetVertexShaderDefines(defines: string): LuaMultiReturn<[undefined]>
+    SetPixelShaderDefines(defines: string): LuaMultiReturn<[undefined]>
+    SetShaderParameter(name: string, value: VariantInput): LuaMultiReturn<[undefined]>
     GetShaderParameter(name: string): Variant
     SetShaderParameterAnimation(
       name: string,
       animation: ValueAnimation,
       wrapMode?: WrapMode,
       speed?: number,
-    ): undefined
-    SetShaderParameterAnimationWrapMode(name: string, wrapMode: WrapMode): undefined
-    SetShaderParameterAnimationSpeed(name: string, speed: number): undefined
-    SetTexture(unit: TextureUnit, texture: Texture): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetShaderParameterAnimationWrapMode(
+      name: string,
+      wrapMode: WrapMode,
+    ): LuaMultiReturn<[undefined]>
+    SetShaderParameterAnimationSpeed(name: string, speed: number): LuaMultiReturn<[undefined]>
+    SetTexture(unit: TextureUnit, texture: Texture): LuaMultiReturn<[undefined]>
     SetSurfaceTexture(sourceName: string, texture: Texture): boolean
-    SetUVTransform(offset: Vector2, rotation: number, repeat_: Vector2): undefined
-    SetUVTransform(offset: Vector2, rotation: number, repeat_: number): undefined
-    SetUVTiling(tiling: Vector2): undefined
-    SetUVOffset(offset: Vector2): undefined
-    SetUVSpeed(speed: Vector2): undefined
-    SetTexRotation(rotate: number): undefined
+    SetUVTransform(offset: Vector2, rotation: number, repeat_: Vector2): LuaMultiReturn<[undefined]>
+    SetUVTransform(offset: Vector2, rotation: number, repeat_: number): LuaMultiReturn<[undefined]>
+    SetUVTiling(tiling: Vector2): LuaMultiReturn<[undefined]>
+    SetUVOffset(offset: Vector2): LuaMultiReturn<[undefined]>
+    SetUVSpeed(speed: Vector2): LuaMultiReturn<[undefined]>
+    SetTexRotation(rotate: number): LuaMultiReturn<[undefined]>
     GetUVTiling(): Vector2
     GetUVOffset(): Vector2
     GetUVSpeed(): Vector2
     GetTexRotation(): number
-    SetCullMode(mode: CullMode): undefined
-    SetShadowCullMode(mode: CullMode): undefined
-    SetFillMode(mode: FillMode): undefined
-    SetDepthBias(parameters: BiasParameters): undefined
-    SetAlphaToCoverage(enable: boolean): undefined
-    SetLineAntiAlias(enable: boolean): undefined
-    SetRenderOrder(renderOrder: number): undefined
-    SetOcclusion(enable: boolean): undefined
-    SetScene(scene: Scene): undefined
-    RemoveShaderParameter(name: string): undefined
-    ClearShaderParameters(): undefined
-    ClearUnusedShaderParameters(): undefined
+    SetCullMode(mode: CullMode): LuaMultiReturn<[undefined]>
+    SetShadowCullMode(mode: CullMode): LuaMultiReturn<[undefined]>
+    SetFillMode(mode: FillMode): LuaMultiReturn<[undefined]>
+    SetDepthBias(parameters: BiasParameters): LuaMultiReturn<[undefined]>
+    SetAlphaToCoverage(enable: boolean): LuaMultiReturn<[undefined]>
+    SetLineAntiAlias(enable: boolean): LuaMultiReturn<[undefined]>
+    SetRenderOrder(renderOrder: number): LuaMultiReturn<[undefined]>
+    SetOcclusion(enable: boolean): LuaMultiReturn<[undefined]>
+    SetScene(scene: Scene): LuaMultiReturn<[undefined]>
+    RemoveShaderParameter(name: string): LuaMultiReturn<[undefined]>
+    ClearShaderParameters(): LuaMultiReturn<[undefined]>
+    ClearUnusedShaderParameters(): LuaMultiReturn<[undefined]>
     SaveJSON(dest: JSONValue): boolean
     SaveJSON(fileName: string): boolean
     LoadJSON(source: JSONValue): boolean
-    ReleaseShaders(): undefined
+    ReleaseShaders(): LuaMultiReturn<[undefined]>
     Clone(cloneName?: string): Material
-    SortTechniques(): undefined
-    MarkForAuxView(frameNumber: number): undefined
+    SortTechniques(): LuaMultiReturn<[undefined]>
+    MarkForAuxView(frameNumber: number): LuaMultiReturn<[undefined]>
     GetNumTechniques(): number
     GetTechnique(index: number): Technique
     GetSurfaceShader(): SurfaceShader

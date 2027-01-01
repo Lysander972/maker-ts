@@ -102,9 +102,9 @@ declare module 'maker/internal' {
       type: K,
       ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
     ): ReturnType<F>
-    _Setup(type: string): undefined
-    Clear(): undefined
-    Set(rhs: VariantInput): undefined
+    _Setup(type: string): LuaMultiReturn<[undefined]>
+    Clear(): LuaMultiReturn<[undefined]>
+    Set(rhs: VariantInput): LuaMultiReturn<[undefined]>
     Get(type?: string): unknown
     GetInt(): number
     GetUInt(): number
@@ -147,7 +147,7 @@ declare module 'maker/internal' {
   }
   type VariantGeneric = Variant
   interface VariantMap {
-    _Setup(type: string): undefined
+    _Setup(type: string): LuaMultiReturn<[undefined]>
     [key: string]:
       | Variant
       | number

@@ -1,9 +1,9 @@
 /** @noSelf */
 declare module 'maker/internal' {
   interface RandomGenerator {
-    SetSeed(seed: number): undefined
+    SetSeed(seed: number): LuaMultiReturn<[undefined]>
     GetState(): number
-    SetState(state: number): undefined
+    SetState(state: number): LuaMultiReturn<[undefined]>
     NextUInt(): number
     Next(): number
     Range(min: number, max: number): number

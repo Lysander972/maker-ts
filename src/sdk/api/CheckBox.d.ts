@@ -12,9 +12,9 @@ declare module 'maker/internal' {
   > {
     checked: boolean
     checkedOffset: IntVector2
-    SetChecked(enable: boolean): undefined
-    SetCheckedOffset(rect: IntVector2): undefined
-    SetCheckedOffset(x: number, y: number): undefined
+    SetChecked(enable: boolean): LuaMultiReturn<[undefined]>
+    SetCheckedOffset(rect: IntVector2): LuaMultiReturn<[undefined]>
+    SetCheckedOffset(x: number, y: number): LuaMultiReturn<[undefined]>
     IsChecked(): boolean
     GetCheckedOffset(): IntVector2
   }

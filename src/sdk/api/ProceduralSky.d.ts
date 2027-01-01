@@ -65,20 +65,20 @@ declare module 'maker/internal' {
     sunLight: Light
     skybox: Skybox
     material: Material
-    SetSkyTopColor(color: Color): undefined
-    SetSkyHorizonColor(color: Color): undefined
-    SetSkyCurve(curve: number): undefined
-    SetSkyEnergy(energy: number): undefined
-    SetGroundBottomColor(color: Color): undefined
-    SetGroundHorizonColor(color: Color): undefined
-    SetGroundCurve(curve: number): undefined
-    SetGroundEnergy(energy: number): undefined
-    SetSunAngleMax(degrees: number): undefined
-    SetSunCurve(curve: number): undefined
-    SetSunDiskSize(degrees: number): undefined
-    SetSunEnergy(energy: number): undefined
-    SetExposure(exposure: number): undefined
-    SetSunLight(light: Light | undefined): undefined
+    SetSkyTopColor(color: Color): LuaMultiReturn<[undefined]>
+    SetSkyHorizonColor(color: Color): LuaMultiReturn<[undefined]>
+    SetSkyCurve(curve: number): LuaMultiReturn<[undefined]>
+    SetSkyEnergy(energy: number): LuaMultiReturn<[undefined]>
+    SetGroundBottomColor(color: Color): LuaMultiReturn<[undefined]>
+    SetGroundHorizonColor(color: Color): LuaMultiReturn<[undefined]>
+    SetGroundCurve(curve: number): LuaMultiReturn<[undefined]>
+    SetGroundEnergy(energy: number): LuaMultiReturn<[undefined]>
+    SetSunAngleMax(degrees: number): LuaMultiReturn<[undefined]>
+    SetSunCurve(curve: number): LuaMultiReturn<[undefined]>
+    SetSunDiskSize(degrees: number): LuaMultiReturn<[undefined]>
+    SetSunEnergy(energy: number): LuaMultiReturn<[undefined]>
+    SetExposure(exposure: number): LuaMultiReturn<[undefined]>
+    SetSunLight(light: Light | undefined): LuaMultiReturn<[undefined]>
     GetSkyTopColor(): Color
     GetSkyHorizonColor(): Color
     GetSkyCurve(): number

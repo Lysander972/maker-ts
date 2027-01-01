@@ -48,13 +48,13 @@ declare module 'maker/internal' {
     SetKey(index: number, key: FloatCurveKey): boolean
     GetKey(index: number): FloatCurveKey
     RemoveKey(index: number): boolean
-    ClearKeys(): undefined
+    ClearKeys(): LuaMultiReturn<[undefined]>
     GetNumKeys(): number
-    SetPreInfinityExtrap(mode: FloatCurveExtrapolation): undefined
+    SetPreInfinityExtrap(mode: FloatCurveExtrapolation): LuaMultiReturn<[undefined]>
     GetPreInfinityExtrap(): FloatCurveExtrapolation
-    SetPostInfinityExtrap(mode: FloatCurveExtrapolation): undefined
+    SetPostInfinityExtrap(mode: FloatCurveExtrapolation): LuaMultiReturn<[undefined]>
     GetPostInfinityExtrap(): FloatCurveExtrapolation
-    SetTension(tension: number): undefined
+    SetTension(tension: number): LuaMultiReturn<[undefined]>
     GetTension(): number
   }
   const FloatCurve: {

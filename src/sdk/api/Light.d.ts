@@ -286,62 +286,62 @@ declare module 'maker/internal' {
     punctualLight: boolean
     innerConeAngle: number
     outerConeAngle: number
-    SetLightType(type: LightType): undefined
-    SetPerVertex(enable: boolean): undefined
-    SetColor(color: Color): undefined
-    SetTemperature(temperature: number): undefined
-    SetUseTemperature(enable: boolean): undefined
-    SetPerPixelAtmosphereTransmittance(enable: boolean): undefined
-    SetAtmosphereSunDiskColorScale(color: Color): undefined
-    SetRadius(redius: number): undefined
-    SetSoftRadius(radius: number): undefined
-    SetLength(length: number): undefined
-    SetSourceAngle(angle: number): undefined
-    SetSourceWidth(width: number): undefined
-    SetSourceHeight(height: number): undefined
-    SetBarnDoorAngle(angle: number): undefined
-    SetBarnDoorLength(length: number): undefined
-    SetUsePhysicalValues(enable: boolean): undefined
-    SetSpecularIntensity(intensity: number): undefined
-    SetBrightness(brightness: number): undefined
-    SetRange(range: number): undefined
-    SetFov(fov: number): undefined
-    SetAspectRatio(aspectRatio: number): undefined
-    SetFadeDistance(distance: number): undefined
-    SetShadowFadeDistance(distance: number): undefined
-    SetShadowBias(parameters: BiasParameters): undefined
-    SetShadowCascade(parameters: CascadeParameters): undefined
-    SetTemporalShadows(enable: boolean): undefined
+    SetLightType(type: LightType): LuaMultiReturn<[undefined]>
+    SetPerVertex(enable: boolean): LuaMultiReturn<[undefined]>
+    SetColor(color: Color): LuaMultiReturn<[undefined]>
+    SetTemperature(temperature: number): LuaMultiReturn<[undefined]>
+    SetUseTemperature(enable: boolean): LuaMultiReturn<[undefined]>
+    SetPerPixelAtmosphereTransmittance(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAtmosphereSunDiskColorScale(color: Color): LuaMultiReturn<[undefined]>
+    SetRadius(redius: number): LuaMultiReturn<[undefined]>
+    SetSoftRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetLength(length: number): LuaMultiReturn<[undefined]>
+    SetSourceAngle(angle: number): LuaMultiReturn<[undefined]>
+    SetSourceWidth(width: number): LuaMultiReturn<[undefined]>
+    SetSourceHeight(height: number): LuaMultiReturn<[undefined]>
+    SetBarnDoorAngle(angle: number): LuaMultiReturn<[undefined]>
+    SetBarnDoorLength(length: number): LuaMultiReturn<[undefined]>
+    SetUsePhysicalValues(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSpecularIntensity(intensity: number): LuaMultiReturn<[undefined]>
+    SetBrightness(brightness: number): LuaMultiReturn<[undefined]>
+    SetRange(range: number): LuaMultiReturn<[undefined]>
+    SetFov(fov: number): LuaMultiReturn<[undefined]>
+    SetAspectRatio(aspectRatio: number): LuaMultiReturn<[undefined]>
+    SetFadeDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetShadowFadeDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetShadowBias(parameters: BiasParameters): LuaMultiReturn<[undefined]>
+    SetShadowCascade(parameters: CascadeParameters): LuaMultiReturn<[undefined]>
+    SetTemporalShadows(enable: boolean): LuaMultiReturn<[undefined]>
     GetTemporalShadows(): boolean
-    SetTemporalShadowIntervals(intervals: Vector4): undefined
+    SetTemporalShadowIntervals(intervals: Vector4): LuaMultiReturn<[undefined]>
     GetTemporalShadowIntervals(): Vector4
-    SetTemporalShadowPadding(padding: number): undefined
+    SetTemporalShadowPadding(padding: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowPadding(): number
-    SetTemporalShadowBlend(blend: number): undefined
+    SetTemporalShadowBlend(blend: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowBlend(): number
-    SetTemporalShadowDynamicDirty(enable: boolean): undefined
+    SetTemporalShadowDynamicDirty(enable: boolean): LuaMultiReturn<[undefined]>
     GetTemporalShadowDynamicDirty(): boolean
-    SetTemporalShadowStaticMargin(margin: number): undefined
+    SetTemporalShadowStaticMargin(margin: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowStaticMargin(): number
-    InvalidateTemporalShadows(): undefined
-    SetAffectVolumetricFog(enable: boolean): undefined
+    InvalidateTemporalShadows(): LuaMultiReturn<[undefined]>
+    SetAffectVolumetricFog(enable: boolean): LuaMultiReturn<[undefined]>
     GetAffectVolumetricFog(): boolean
-    SetVolumetricFogIntensity(intensity: number): undefined
+    SetVolumetricFogIntensity(intensity: number): LuaMultiReturn<[undefined]>
     GetVolumetricFogIntensity(): number
-    SetVolumetricFogShadows(enable: boolean): undefined
+    SetVolumetricFogShadows(enable: boolean): LuaMultiReturn<[undefined]>
     GetVolumetricFogShadows(): boolean
-    SetShadowFocus(parameters: FocusParameters): undefined
-    SetShadowIntensity(intensity: number): undefined
-    SetShadowResolution(resolution: number): undefined
-    SetShadowNearFarRatio(nearFarRatio: number): undefined
-    SetShadowMaxExtrusion(extrusion: number): undefined
-    SetRampTexture(texture: Texture): undefined
-    SetShapeTexture(texture: Texture): undefined
-    SetLightFunctionMaterial(material: Material): undefined
-    SetLightFunctionExtent(extent: number): undefined
-    SetLightFunctionResolution(resolution: number): undefined
-    SetLightFunctionColored(colored: boolean): undefined
-    SetLightFunctionDisabledBrightness(brightness: number): undefined
+    SetShadowFocus(parameters: FocusParameters): LuaMultiReturn<[undefined]>
+    SetShadowIntensity(intensity: number): LuaMultiReturn<[undefined]>
+    SetShadowResolution(resolution: number): LuaMultiReturn<[undefined]>
+    SetShadowNearFarRatio(nearFarRatio: number): LuaMultiReturn<[undefined]>
+    SetShadowMaxExtrusion(extrusion: number): LuaMultiReturn<[undefined]>
+    SetRampTexture(texture: Texture): LuaMultiReturn<[undefined]>
+    SetShapeTexture(texture: Texture): LuaMultiReturn<[undefined]>
+    SetLightFunctionMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetLightFunctionExtent(extent: number): LuaMultiReturn<[undefined]>
+    SetLightFunctionResolution(resolution: number): LuaMultiReturn<[undefined]>
+    SetLightFunctionColored(colored: boolean): LuaMultiReturn<[undefined]>
+    SetLightFunctionDisabledBrightness(brightness: number): LuaMultiReturn<[undefined]>
     GetLightType(): LightType
     GetPerVertex(): boolean
     GetColor(): Color
@@ -385,11 +385,11 @@ declare module 'maker/internal' {
     GetFrustum(): Frustum
     GetNumShadowSplits(): number
     IsNegative(): boolean
-    SetStatic(flag: boolean): undefined
-    SetPunctualLight(f: boolean): undefined
+    SetStatic(flag: boolean): LuaMultiReturn<[undefined]>
+    SetPunctualLight(f: boolean): LuaMultiReturn<[undefined]>
     GetPunctualLight(): boolean
-    SetInnerConeAngle(angle: number): undefined
-    SetOuterConeAngle(angle: number): undefined
+    SetInnerConeAngle(angle: number): LuaMultiReturn<[undefined]>
+    SetOuterConeAngle(angle: number): LuaMultiReturn<[undefined]>
     GetInnerConeAngle(): number
     GetOuterConeAngle(): number
   }

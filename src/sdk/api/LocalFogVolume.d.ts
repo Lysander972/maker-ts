@@ -35,21 +35,21 @@ declare module 'maker/internal' {
     radialFalloff: number
     phaseG: number
     maxDrawDistance: number
-    SetAlbedo(albedo: Color): undefined
+    SetAlbedo(albedo: Color): LuaMultiReturn<[undefined]>
     GetAlbedo(): Color
-    SetEmissive(emissive: Color): undefined
+    SetEmissive(emissive: Color): LuaMultiReturn<[undefined]>
     GetEmissive(): Color
-    SetRadialExtinction(extinction: number): undefined
+    SetRadialExtinction(extinction: number): LuaMultiReturn<[undefined]>
     GetRadialExtinction(): number
-    SetHeightExtinction(extinction: number): undefined
+    SetHeightExtinction(extinction: number): LuaMultiReturn<[undefined]>
     GetHeightExtinction(): number
-    SetHeightFalloff(falloff: number): undefined
+    SetHeightFalloff(falloff: number): LuaMultiReturn<[undefined]>
     GetHeightFalloff(): number
-    SetRadialFalloff(falloff: number): undefined
+    SetRadialFalloff(falloff: number): LuaMultiReturn<[undefined]>
     GetRadialFalloff(): number
-    SetPhaseG(phaseG: number): undefined
+    SetPhaseG(phaseG: number): LuaMultiReturn<[undefined]>
     GetPhaseG(): number
-    SetMaxDrawDistance(distance: number): undefined
+    SetMaxDrawDistance(distance: number): LuaMultiReturn<[undefined]>
     GetMaxDrawDistance(): number
   }
   const LocalFogVolume: {}

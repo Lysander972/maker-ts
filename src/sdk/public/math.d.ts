@@ -31,14 +31,14 @@ export declare class Vector2Instance {
     IsNaN(): boolean;
     Normalized(): Vector2;
     ToString(): string;
-    static new(vector: Vector2): Vector2;
-    static new(x: number, y: number): Vector2;
-    static new(): Vector2;
+    static new(...args: [vector: Vector2]): Vector2;
+    static new(...args: [x: number, y: number]): Vector2;
+    static new(...args: []): Vector2;
 }
 export type Vector2 = Vector2Instance;
-export declare function Vector2(vector: Vector2): Vector2;
-export declare function Vector2(x: number, y: number): Vector2;
-export declare function Vector2(): Vector2;
+export declare function Vector2(...args: [vector: Vector2]): Vector2;
+export declare function Vector2(...args: [x: number, y: number]): Vector2;
+export declare function Vector2(...args: []): Vector2;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -82,20 +82,20 @@ export declare class Vector3Instance {
     Angle(rhs: Vector3): number;
     Normalized(): Vector3;
     ToString(): string;
-    static new(vector: Vector3): Vector3;
-    static new(vector: Vector2, z: number): Vector3;
-    static new(vector: Vector2): Vector3;
-    static new(x: number, y: number, z: number): Vector3;
-    static new(x: number, y: number): Vector3;
-    static new(): Vector3;
+    static new(...args: [vector: Vector3]): Vector3;
+    static new(...args: [vector: Vector2, z: number]): Vector3;
+    static new(...args: [vector: Vector2]): Vector3;
+    static new(...args: [x: number, y: number, z: number]): Vector3;
+    static new(...args: [x: number, y: number]): Vector3;
+    static new(...args: []): Vector3;
 }
 export type Vector3 = Vector3Instance;
-export declare function Vector3(vector: Vector3): Vector3;
-export declare function Vector3(vector: Vector2, z: number): Vector3;
-export declare function Vector3(vector: Vector2): Vector3;
-export declare function Vector3(x: number, y: number, z: number): Vector3;
-export declare function Vector3(x: number, y: number): Vector3;
-export declare function Vector3(): Vector3;
+export declare function Vector3(...args: [vector: Vector3]): Vector3;
+export declare function Vector3(...args: [vector: Vector2, z: number]): Vector3;
+export declare function Vector3(...args: [vector: Vector2]): Vector3;
+export declare function Vector3(...args: [x: number, y: number, z: number]): Vector3;
+export declare function Vector3(...args: [x: number, y: number]): Vector3;
+export declare function Vector3(...args: []): Vector3;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -122,16 +122,16 @@ export declare class Vector4Instance {
     Equals(rhs: Vector4): boolean;
     IsNaN(): boolean;
     ToString(): string;
-    static new(vector: Vector4): Vector4;
-    static new(vector: Vector3, w: number): Vector4;
-    static new(x: number, y: number, z: number, w: number): Vector4;
-    static new(): Vector4;
+    static new(...args: [vector: Vector4]): Vector4;
+    static new(...args: [vector: Vector3, w: number]): Vector4;
+    static new(...args: [x: number, y: number, z: number, w: number]): Vector4;
+    static new(...args: []): Vector4;
 }
 export type Vector4 = Vector4Instance;
-export declare function Vector4(vector: Vector4): Vector4;
-export declare function Vector4(vector: Vector3, w: number): Vector4;
-export declare function Vector4(x: number, y: number, z: number, w: number): Vector4;
-export declare function Vector4(): Vector4;
+export declare function Vector4(...args: [vector: Vector4]): Vector4;
+export declare function Vector4(...args: [vector: Vector3, w: number]): Vector4;
+export declare function Vector4(...args: [x: number, y: number, z: number, w: number]): Vector4;
+export declare function Vector4(...args: []): Vector4;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -152,14 +152,14 @@ export declare class IntVector2Instance {
     ToString(): string;
     ToHash(): number;
     Length(): number;
-    static new(x: number, y: number): IntVector2;
-    static new(rhs: IntVector2): IntVector2;
-    static new(): IntVector2;
+    static new(...args: [x: number, y: number]): IntVector2;
+    static new(...args: [rhs: IntVector2]): IntVector2;
+    static new(...args: []): IntVector2;
 }
 export type IntVector2 = IntVector2Instance;
-export declare function IntVector2(x: number, y: number): IntVector2;
-export declare function IntVector2(rhs: IntVector2): IntVector2;
-export declare function IntVector2(): IntVector2;
+export declare function IntVector2(...args: [x: number, y: number]): IntVector2;
+export declare function IntVector2(...args: [rhs: IntVector2]): IntVector2;
+export declare function IntVector2(...args: []): IntVector2;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -184,14 +184,14 @@ export declare class IntVector3Instance {
     ToString(): string;
     ToHash(): number;
     Length(): number;
-    static new(x: number, y: number, z: number): IntVector3;
-    static new(rhs: IntVector3): IntVector3;
-    static new(): IntVector3;
+    static new(...args: [x: number, y: number, z: number]): IntVector3;
+    static new(...args: [rhs: IntVector3]): IntVector3;
+    static new(...args: []): IntVector3;
 }
 export type IntVector3 = IntVector3Instance;
-export declare function IntVector3(x: number, y: number, z: number): IntVector3;
-export declare function IntVector3(rhs: IntVector3): IntVector3;
-export declare function IntVector3(): IntVector3;
+export declare function IntVector3(...args: [x: number, y: number, z: number]): IntVector3;
+export declare function IntVector3(...args: [rhs: IntVector3]): IntVector3;
+export declare function IntVector3(...args: []): IntVector3;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -256,18 +256,18 @@ export declare class ColorInstance {
     Abs(): Color;
     Equals(rhs: Color): boolean;
     ToString(): string;
-    static new(color: Color): Color;
-    static new(color: Color, a: number): Color;
-    static new(r: number, g: number, b: number): Color;
-    static new(r: number, g: number, b: number, a: number): Color;
-    static new(): Color;
+    static new(...args: [color: Color]): Color;
+    static new(...args: [color: Color, a: number]): Color;
+    static new(...args: [r: number, g: number, b: number]): Color;
+    static new(...args: [r: number, g: number, b: number, a: number]): Color;
+    static new(...args: []): Color;
 }
 export type Color = ColorInstance;
-export declare function Color(color: Color): Color;
-export declare function Color(color: Color, a: number): Color;
-export declare function Color(r: number, g: number, b: number): Color;
-export declare function Color(r: number, g: number, b: number, a: number): Color;
-export declare function Color(): Color;
+export declare function Color(...args: [color: Color]): Color;
+export declare function Color(...args: [color: Color, a: number]): Color;
+export declare function Color(...args: [r: number, g: number, b: number]): Color;
+export declare function Color(...args: [r: number, g: number, b: number, a: number]): Color;
+export declare function Color(...args: []): Color;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -317,28 +317,28 @@ export declare class QuaternionInstance {
     Slerp(rhs: Quaternion, t: number): Quaternion;
     Nlerp(rhs: Quaternion, t: number, shortestPath: boolean): Quaternion;
     ToString(): string;
-    static new(quat: Quaternion): Quaternion;
-    static new(w: number, x: number, y: number, z: number): Quaternion;
-    static new(angle: number, axis: Vector3): Quaternion;
-    static new(angle: number): Quaternion;
-    static new(x: number, y: number, z: number): Quaternion;
-    static new(start: Vector3, endValue: Vector3): Quaternion;
-    static new(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion;
-    static new(matrix: Matrix3): Quaternion;
-    static new(): Quaternion;
-    FromLookRotation(direction: Vector3): boolean;
-    FromLookRotation(direction: Vector3, up: Vector3): boolean;
+    static new(...args: [quat: Quaternion]): Quaternion;
+    static new(...args: [w: number, x: number, y: number, z: number]): Quaternion;
+    static new(...args: [angle: number, axis: Vector3]): Quaternion;
+    static new(...args: [angle: number]): Quaternion;
+    static new(...args: [x: number, y: number, z: number]): Quaternion;
+    static new(...args: [start: Vector3, endValue: Vector3]): Quaternion;
+    static new(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion;
+    static new(...args: [matrix: Matrix3]): Quaternion;
+    static new(...args: []): Quaternion;
+    FromLookRotation(...args: [direction: Vector3]): boolean;
+    FromLookRotation(...args: [direction: Vector3, up: Vector3]): boolean;
 }
 export type Quaternion = QuaternionInstance;
-export declare function Quaternion(quat: Quaternion): Quaternion;
-export declare function Quaternion(w: number, x: number, y: number, z: number): Quaternion;
-export declare function Quaternion(angle: number, axis: Vector3): Quaternion;
-export declare function Quaternion(angle: number): Quaternion;
-export declare function Quaternion(x: number, y: number, z: number): Quaternion;
-export declare function Quaternion(start: Vector3, endValue: Vector3): Quaternion;
-export declare function Quaternion(xAxis: Vector3, yAxis: Vector3, zAxis: Vector3): Quaternion;
-export declare function Quaternion(matrix: Matrix3): Quaternion;
-export declare function Quaternion(): Quaternion;
+export declare function Quaternion(...args: [quat: Quaternion]): Quaternion;
+export declare function Quaternion(...args: [w: number, x: number, y: number, z: number]): Quaternion;
+export declare function Quaternion(...args: [angle: number, axis: Vector3]): Quaternion;
+export declare function Quaternion(...args: [angle: number]): Quaternion;
+export declare function Quaternion(...args: [x: number, y: number, z: number]): Quaternion;
+export declare function Quaternion(...args: [start: Vector3, endValue: Vector3]): Quaternion;
+export declare function Quaternion(...args: [xAxis: Vector3, yAxis: Vector3, zAxis: Vector3]): Quaternion;
+export declare function Quaternion(...args: [matrix: Matrix3]): Quaternion;
+export declare function Quaternion(...args: []): Quaternion;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -359,15 +359,35 @@ export declare class Matrix2Instance {
     Equals(rhs: Matrix2): boolean;
     Inverse(): Matrix2;
     ToString(): string;
-    static new(matrix: Matrix2): Matrix2;
-    static new(v00: number, v01: number, v02: number, v10: number, v11: number, v12: number, v20: number, v21: number, v22: number): Matrix2;
-    static new(): Matrix2;
+    static new(...args: [matrix: Matrix2]): Matrix2;
+    static new(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v20: number,
+        v21: number,
+        v22: number
+    ]): Matrix2;
+    static new(...args: []): Matrix2;
     SetScaleByScale(scale: number): void;
 }
 export type Matrix2 = Matrix2Instance;
-export declare function Matrix2(matrix: Matrix2): Matrix2;
-export declare function Matrix2(v00: number, v01: number, v02: number, v10: number, v11: number, v12: number, v20: number, v21: number, v22: number): Matrix2;
-export declare function Matrix2(): Matrix2;
+export declare function Matrix2(...args: [matrix: Matrix2]): Matrix2;
+export declare function Matrix2(...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v20: number,
+    v21: number,
+    v22: number
+]): Matrix2;
+export declare function Matrix2(...args: []): Matrix2;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -397,15 +417,35 @@ export declare class Matrix3Instance {
     Equals(rhs: Matrix3): boolean;
     Inverse(): Matrix3;
     ToString(): string;
-    static new(matrix: Matrix3): Matrix3;
-    static new(v00: number, v01: number, v02: number, v10: number, v11: number, v12: number, v20: number, v21: number, v22: number): Matrix3;
-    static new(): Matrix3;
+    static new(...args: [matrix: Matrix3]): Matrix3;
+    static new(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v20: number,
+        v21: number,
+        v22: number
+    ]): Matrix3;
+    static new(...args: []): Matrix3;
     SetScaleByScale(scale: number): void;
 }
 export type Matrix3 = Matrix3Instance;
-export declare function Matrix3(matrix: Matrix3): Matrix3;
-export declare function Matrix3(v00: number, v01: number, v02: number, v10: number, v11: number, v12: number, v20: number, v21: number, v22: number): Matrix3;
-export declare function Matrix3(): Matrix3;
+export declare function Matrix3(...args: [matrix: Matrix3]): Matrix3;
+export declare function Matrix3(...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v20: number,
+    v21: number,
+    v22: number
+]): Matrix3;
+export declare function Matrix3(...args: []): Matrix3;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -446,23 +486,49 @@ export declare class Matrix3x4Instance {
     Decompose(translation: Vector3, rotation: Quaternion, scale: Vector3): void;
     Inverse(): Matrix3x4;
     ToString(): string;
-    static new(matrix: Matrix3x4): Matrix3x4;
-    static new(matrix: Matrix3): Matrix3x4;
-    static new(matrix: Matrix4): Matrix3x4;
-    static new(v00: number, v01: number, v02: number, v03: number, v10: number, v11: number, v12: number, v13: number, v20: number, v21: number, v22: number, v23: number): Matrix3x4;
-    static new(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4;
-    static new(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4;
-    static new(): Matrix3x4;
+    static new(...args: [matrix: Matrix3x4]): Matrix3x4;
+    static new(...args: [matrix: Matrix3]): Matrix3x4;
+    static new(...args: [matrix: Matrix4]): Matrix3x4;
+    static new(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v03: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v13: number,
+        v20: number,
+        v21: number,
+        v22: number,
+        v23: number
+    ]): Matrix3x4;
+    static new(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4;
+    static new(...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]): Matrix3x4;
+    static new(...args: []): Matrix3x4;
     SetScaleByScale(scale: number): void;
 }
 export type Matrix3x4 = Matrix3x4Instance;
-export declare function Matrix3x4(matrix: Matrix3x4): Matrix3x4;
-export declare function Matrix3x4(matrix: Matrix3): Matrix3x4;
-export declare function Matrix3x4(matrix: Matrix4): Matrix3x4;
-export declare function Matrix3x4(v00: number, v01: number, v02: number, v03: number, v10: number, v11: number, v12: number, v13: number, v20: number, v21: number, v22: number, v23: number): Matrix3x4;
-export declare function Matrix3x4(translation: Vector3, rotation: Quaternion, scale: number): Matrix3x4;
-export declare function Matrix3x4(translation: Vector3, rotation: Quaternion, scale: Vector3): Matrix3x4;
-export declare function Matrix3x4(): Matrix3x4;
+export declare function Matrix3x4(...args: [matrix: Matrix3x4]): Matrix3x4;
+export declare function Matrix3x4(...args: [matrix: Matrix3]): Matrix3x4;
+export declare function Matrix3x4(...args: [matrix: Matrix4]): Matrix3x4;
+export declare function Matrix3x4(...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v03: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v13: number,
+    v20: number,
+    v21: number,
+    v22: number,
+    v23: number
+]): Matrix3x4;
+export declare function Matrix3x4(...args: [translation: Vector3, rotation: Quaternion, scale: number]): Matrix3x4;
+export declare function Matrix3x4(...args: [translation: Vector3, rotation: Quaternion, scale: Vector3]): Matrix3x4;
+export declare function Matrix3x4(...args: []): Matrix3x4;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -509,17 +575,51 @@ export declare class Matrix4Instance {
     Decompose(translation: Vector3, rotation: Quaternion, scale: Vector3): void;
     Inverse(): Matrix4;
     ToString(): string;
-    static new(matrix: Matrix4): Matrix4;
-    static new(matrix: Matrix3): Matrix4;
-    static new(v00: number, v01: number, v02: number, v03: number, v10: number, v11: number, v12: number, v13: number, v20: number, v21: number, v22: number, v23: number, v30: number, v31: number, v32: number, v33: number): Matrix4;
-    static new(): Matrix4;
+    static new(...args: [matrix: Matrix4]): Matrix4;
+    static new(...args: [matrix: Matrix3]): Matrix4;
+    static new(...args: [
+        v00: number,
+        v01: number,
+        v02: number,
+        v03: number,
+        v10: number,
+        v11: number,
+        v12: number,
+        v13: number,
+        v20: number,
+        v21: number,
+        v22: number,
+        v23: number,
+        v30: number,
+        v31: number,
+        v32: number,
+        v33: number
+    ]): Matrix4;
+    static new(...args: []): Matrix4;
     SetScaleByScale(scale: number): void;
 }
 export type Matrix4 = Matrix4Instance;
-export declare function Matrix4(matrix: Matrix4): Matrix4;
-export declare function Matrix4(matrix: Matrix3): Matrix4;
-export declare function Matrix4(v00: number, v01: number, v02: number, v03: number, v10: number, v11: number, v12: number, v13: number, v20: number, v21: number, v22: number, v23: number, v30: number, v31: number, v32: number, v33: number): Matrix4;
-export declare function Matrix4(): Matrix4;
+export declare function Matrix4(...args: [matrix: Matrix4]): Matrix4;
+export declare function Matrix4(...args: [matrix: Matrix3]): Matrix4;
+export declare function Matrix4(...args: [
+    v00: number,
+    v01: number,
+    v02: number,
+    v03: number,
+    v10: number,
+    v11: number,
+    v12: number,
+    v13: number,
+    v20: number,
+    v21: number,
+    v22: number,
+    v23: number,
+    v30: number,
+    v31: number,
+    v32: number,
+    v33: number
+]): Matrix4;
+export declare function Matrix4(...args: []): Matrix4;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -547,22 +647,22 @@ export declare class RectInstance {
     IsInside(point: Vector2): number;
     ToVector4(): Vector4;
     ToString(): string;
-    static new(rect: Rect): Rect;
-    static new(min: Vector2, max: Vector2): Rect;
-    static new(left: number, top: number, right: number, bottom: number): Rect;
-    static new(vector: Vector4): Rect;
-    static new(): Rect;
+    static new(...args: [rect: Rect]): Rect;
+    static new(...args: [min: Vector2, max: Vector2]): Rect;
+    static new(...args: [left: number, top: number, right: number, bottom: number]): Rect;
+    static new(...args: [vector: Vector4]): Rect;
+    static new(...args: []): Rect;
     DefineByVector2AndVector2(min: Vector2, max: Vector2): void;
     DefineByVector2(point: Vector2): void;
     MergeByRect(rect: Rect): void;
     IsInsideByRect(rect: Rect): number;
 }
 export type Rect = RectInstance;
-export declare function Rect(rect: Rect): Rect;
-export declare function Rect(min: Vector2, max: Vector2): Rect;
-export declare function Rect(left: number, top: number, right: number, bottom: number): Rect;
-export declare function Rect(vector: Vector4): Rect;
-export declare function Rect(): Rect;
+export declare function Rect(...args: [rect: Rect]): Rect;
+export declare function Rect(...args: [min: Vector2, max: Vector2]): Rect;
+export declare function Rect(...args: [left: number, top: number, right: number, bottom: number]): Rect;
+export declare function Rect(...args: [vector: Vector4]): Rect;
+export declare function Rect(...args: []): Rect;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -623,14 +723,14 @@ export declare class BoundingBoxInstance {
     IsInside(point: Vector3): number;
     IsInsideFast(box: BoundingBox): number;
     ToString(): string;
-    static new(box: BoundingBox): BoundingBox;
-    static new(rect: Rect): BoundingBox;
-    static new(min: Vector3, max: Vector3): BoundingBox;
-    static new(min: number, max: number): BoundingBox;
-    static new(frustum: Frustum): BoundingBox;
-    static new(poly: Polyhedron): BoundingBox;
-    static new(sphere: Sphere): BoundingBox;
-    static new(): BoundingBox;
+    static new(...args: [box: BoundingBox]): BoundingBox;
+    static new(...args: [rect: Rect]): BoundingBox;
+    static new(...args: [min: Vector3, max: Vector3]): BoundingBox;
+    static new(...args: [min: number, max: number]): BoundingBox;
+    static new(...args: [frustum: Frustum]): BoundingBox;
+    static new(...args: [poly: Polyhedron]): BoundingBox;
+    static new(...args: [sphere: Sphere]): BoundingBox;
+    static new(...args: []): BoundingBox;
     DefineByRect(rect: Rect): void;
     DefineByVector3AndVector3(min: Vector3, max: Vector3): void;
     DefineByMinAndMax(min: number, max: number): void;
@@ -649,14 +749,14 @@ export declare class BoundingBoxInstance {
     IsInsideFastBySphere(sphere: Sphere): number;
 }
 export type BoundingBox = BoundingBoxInstance;
-export declare function BoundingBox(box: BoundingBox): BoundingBox;
-export declare function BoundingBox(rect: Rect): BoundingBox;
-export declare function BoundingBox(min: Vector3, max: Vector3): BoundingBox;
-export declare function BoundingBox(min: number, max: number): BoundingBox;
-export declare function BoundingBox(frustum: Frustum): BoundingBox;
-export declare function BoundingBox(poly: Polyhedron): BoundingBox;
-export declare function BoundingBox(sphere: Sphere): BoundingBox;
-export declare function BoundingBox(): BoundingBox;
+export declare function BoundingBox(...args: [box: BoundingBox]): BoundingBox;
+export declare function BoundingBox(...args: [rect: Rect]): BoundingBox;
+export declare function BoundingBox(...args: [min: Vector3, max: Vector3]): BoundingBox;
+export declare function BoundingBox(...args: [min: number, max: number]): BoundingBox;
+export declare function BoundingBox(...args: [frustum: Frustum]): BoundingBox;
+export declare function BoundingBox(...args: [poly: Polyhedron]): BoundingBox;
+export declare function BoundingBox(...args: [sphere: Sphere]): BoundingBox;
+export declare function BoundingBox(...args: []): BoundingBox;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -672,18 +772,18 @@ export declare class RayInstance {
     ClosestPoint(ray: Ray): Vector3;
     HitDistance(plane: Plane): number;
     Transformed(transform: Matrix3x4): Ray;
-    static new(origin: Vector3, direction: Vector3): Ray;
-    static new(ray: Ray): Ray;
-    static new(): Ray;
+    static new(...args: [origin: Vector3, direction: Vector3]): Ray;
+    static new(...args: [ray: Ray]): Ray;
+    static new(...args: []): Ray;
     HitDistanceByBoundingBox(box: BoundingBox): number;
     HitDistanceByFrustum(frustum: Frustum, ...options: [solidInside?: boolean]): number;
     HitDistanceBySphere(sphere: Sphere): number;
     HitDistanceByVector3(v0: Vector3, v1: Vector3, v2: Vector3): number;
 }
 export type Ray = RayInstance;
-export declare function Ray(origin: Vector3, direction: Vector3): Ray;
-export declare function Ray(ray: Ray): Ray;
-export declare function Ray(): Ray;
+export declare function Ray(...args: [origin: Vector3, direction: Vector3]): Ray;
+export declare function Ray(...args: [ray: Ray]): Ray;
+export declare function Ray(...args: []): Ray;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -704,11 +804,11 @@ export declare class PlaneInstance {
     ReflectionMatrix(): Matrix3x4;
     Transformed(transform: Matrix3): Plane;
     ToVector4(): Vector4;
-    static new(plane: Plane): Plane;
-    static new(v0: Vector3, v1: Vector3, v2: Vector3): Plane;
-    static new(normal: Vector3, point: Vector3): Plane;
-    static new(plane: Vector4): Plane;
-    static new(): Plane;
+    static new(...args: [plane: Plane]): Plane;
+    static new(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane;
+    static new(...args: [normal: Vector3, point: Vector3]): Plane;
+    static new(...args: [plane: Vector4]): Plane;
+    static new(...args: []): Plane;
     DefineByVector3AndVector3(normal: Vector3, point: Vector3): void;
     DefineByVector4(plane: Vector4): void;
     TransformByMatrix3x4(transform: Matrix3x4): void;
@@ -717,11 +817,11 @@ export declare class PlaneInstance {
     TransformedByMatrix4(transform: Matrix4): Plane;
 }
 export type Plane = PlaneInstance;
-export declare function Plane(plane: Plane): Plane;
-export declare function Plane(v0: Vector3, v1: Vector3, v2: Vector3): Plane;
-export declare function Plane(normal: Vector3, point: Vector3): Plane;
-export declare function Plane(plane: Vector4): Plane;
-export declare function Plane(): Plane;
+export declare function Plane(...args: [plane: Plane]): Plane;
+export declare function Plane(...args: [v0: Vector3, v1: Vector3, v2: Vector3]): Plane;
+export declare function Plane(...args: [normal: Vector3, point: Vector3]): Plane;
+export declare function Plane(...args: [plane: Vector4]): Plane;
+export declare function Plane(...args: []): Plane;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -738,25 +838,39 @@ export declare class FrustumInstance {
     Transformed(transform: Matrix3): Frustum;
     Projected(transform: Matrix4): Rect;
     UpdatePlanes(): void;
-    static new(frustum: Frustum): Frustum;
-    static new(): Frustum;
+    static new(...args: [frustum: Frustum]): Frustum;
+    static new(...args: []): Frustum;
     TransformByMatrix3x4(transform: Matrix3x4): void;
     IsInsideBySphere(sphere: Sphere): number;
     IsInsideByBoundingBox(box: BoundingBox): number;
-    DefineByFov(fov: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number): void;
-    DefineByFov(fov: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number, transform: Matrix3x4): void;
-    DefineByVector3(near: Vector3, far: Vector3): void;
-    DefineByVector3(near: Vector3, far: Vector3, transform: Matrix3x4): void;
-    DefineByBoundingBox(box: BoundingBox): void;
-    DefineByBoundingBox(box: BoundingBox, transform: Matrix3x4): void;
-    DefineOrtho(orthoSize: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number): void;
-    DefineOrtho(orthoSize: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number, transform: Matrix3x4): void;
+    DefineByFov(...args: [fov: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number]): void;
+    DefineByFov(...args: [
+        fov: number,
+        aspectRatio: number,
+        zoom: number,
+        nearZ: number,
+        farZ: number,
+        transform: Matrix3x4
+    ]): void;
+    DefineByVector3(...args: [near: Vector3, far: Vector3]): void;
+    DefineByVector3(...args: [near: Vector3, far: Vector3, transform: Matrix3x4]): void;
+    DefineByBoundingBox(...args: [box: BoundingBox]): void;
+    DefineByBoundingBox(...args: [box: BoundingBox, transform: Matrix3x4]): void;
+    DefineOrtho(...args: [orthoSize: number, aspectRatio: number, zoom: number, nearZ: number, farZ: number]): void;
+    DefineOrtho(...args: [
+        orthoSize: number,
+        aspectRatio: number,
+        zoom: number,
+        nearZ: number,
+        farZ: number,
+        transform: Matrix3x4
+    ]): void;
     IsInsideFastByBoundingBox(box: BoundingBox): number;
     TransformedByMatrix3x4(transform: Matrix3x4): Frustum;
 }
 export type Frustum = FrustumInstance;
-export declare function Frustum(frustum: Frustum): Frustum;
-export declare function Frustum(): Frustum;
+export declare function Frustum(...args: [frustum: Frustum]): Frustum;
+export declare function Frustum(...args: []): Frustum;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -775,12 +889,12 @@ export declare class SphereInstance {
     Distance(point: Vector3): number;
     GetLocalPoint(theta: number, phi: number): Vector3;
     GetPoint(theta: number, phi: number): Vector3;
-    static new(sphere: Sphere): Sphere;
-    static new(center: Vector3, radius: number): Sphere;
-    static new(box: BoundingBox): Sphere;
-    static new(frustum: Frustum): Sphere;
-    static new(poly: Polyhedron): Sphere;
-    static new(): Sphere;
+    static new(...args: [sphere: Sphere]): Sphere;
+    static new(...args: [center: Vector3, radius: number]): Sphere;
+    static new(...args: [box: BoundingBox]): Sphere;
+    static new(...args: [frustum: Frustum]): Sphere;
+    static new(...args: [poly: Polyhedron]): Sphere;
+    static new(...args: []): Sphere;
     DefineByVector3AndRadius(center: Vector3, radius: number): void;
     DefineByBoundingBox(box: BoundingBox): void;
     DefineByFrustum(frustum: Frustum): void;
@@ -794,12 +908,12 @@ export declare class SphereInstance {
     IsInsideFastByBoundingBox(box: BoundingBox): number;
 }
 export type Sphere = SphereInstance;
-export declare function Sphere(sphere: Sphere): Sphere;
-export declare function Sphere(center: Vector3, radius: number): Sphere;
-export declare function Sphere(box: BoundingBox): Sphere;
-export declare function Sphere(frustum: Frustum): Sphere;
-export declare function Sphere(poly: Polyhedron): Sphere;
-export declare function Sphere(): Sphere;
+export declare function Sphere(...args: [sphere: Sphere]): Sphere;
+export declare function Sphere(...args: [center: Vector3, radius: number]): Sphere;
+export declare function Sphere(...args: [box: BoundingBox]): Sphere;
+export declare function Sphere(...args: [frustum: Frustum]): Sphere;
+export declare function Sphere(...args: [poly: Polyhedron]): Sphere;
+export declare function Sphere(...args: []): Sphere;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -815,10 +929,10 @@ export declare class PolyhedronInstance {
     Transform(transform: Matrix3): void;
     Transformed(transform: Matrix3): Polyhedron;
     Empty(): boolean;
-    static new(polyhedron: Polyhedron): Polyhedron;
-    static new(box: BoundingBox): Polyhedron;
-    static new(frustum: Frustum): Polyhedron;
-    static new(): Polyhedron;
+    static new(...args: [polyhedron: Polyhedron]): Polyhedron;
+    static new(...args: [box: BoundingBox]): Polyhedron;
+    static new(...args: [frustum: Frustum]): Polyhedron;
+    static new(...args: []): Polyhedron;
     DefineByFrustum(frustum: Frustum): void;
     TransformByMatrix3x4(transform: Matrix3x4): void;
     AddFaceByVector3(v0: Vector3, v1: Vector3, v2: Vector3, v3: Vector3): void;
@@ -827,10 +941,10 @@ export declare class PolyhedronInstance {
     TransformedByMatrix3x4(transform: Matrix3x4): Polyhedron;
 }
 export type Polyhedron = PolyhedronInstance;
-export declare function Polyhedron(polyhedron: Polyhedron): Polyhedron;
-export declare function Polyhedron(box: BoundingBox): Polyhedron;
-export declare function Polyhedron(frustum: Frustum): Polyhedron;
-export declare function Polyhedron(): Polyhedron;
+export declare function Polyhedron(...args: [polyhedron: Polyhedron]): Polyhedron;
+export declare function Polyhedron(...args: [box: BoundingBox]): Polyhedron;
+export declare function Polyhedron(...args: [frustum: Frustum]): Polyhedron;
+export declare function Polyhedron(...args: []): Polyhedron;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
@@ -843,8 +957,8 @@ export declare class StringHashInstance {
     ToString(): string;
     ToHash(): number;
     Calculate(str: string, ...options: [hash?: number]): number;
-    static new(str: string): StringHash;
-    static new(): StringHash;
+    static new(...args: [str: string]): StringHash;
+    static new(...args: []): StringHash;
     static copy(hash: StringHash): StringHash;
     get ZERO(): StringHash;
 }
@@ -952,9 +1066,9 @@ export declare function VectorCeilToInt(vec: Vector3): IntVector3;
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract
  */
-export declare function StableRandom(seed: Vector2): number;
-export declare function StableRandom(seed: number): number;
-export declare function StableRandom(seed: Vector3): number;
+export declare function StableRandom(...args: [seed: Vector2]): number;
+export declare function StableRandom(...args: [seed: number]): number;
+export declare function StableRandom(...args: [seed: Vector3]): number;
 /**
  * @need implementation: impl-sdk-option-boundary
  * @need implementation: impl-sdk-return-contract

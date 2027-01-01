@@ -110,30 +110,35 @@ declare module 'maker/internal' {
     castShadows: boolean
     occluder: boolean
     occludee: boolean
-    SetPatchSize(size: number): undefined
-    SetSpacing(spacing: Vector3): undefined
-    SetMaxLodLevels(levels: number): undefined
-    SetOcclusionLodLevel(level: number): undefined
-    SetSmoothing(enable: boolean): undefined
+    SetPatchSize(size: number): LuaMultiReturn<[undefined]>
+    SetSpacing(spacing: Vector3): LuaMultiReturn<[undefined]>
+    SetMaxLodLevels(levels: number): LuaMultiReturn<[undefined]>
+    SetOcclusionLodLevel(level: number): LuaMultiReturn<[undefined]>
+    SetSmoothing(enable: boolean): LuaMultiReturn<[undefined]>
     SetHeightMap(image: Image): boolean
-    SetMaterial(material: Material): undefined
-    SetNorthNeighbor(north: Terrain): undefined
-    SetSouthNeighbor(south: Terrain): undefined
-    SetWestNeighbor(west: Terrain): undefined
-    SetEastNeighbor(east: Terrain): undefined
-    SetNeighbors(north: Terrain, south: Terrain, west: Terrain, east: Terrain): undefined
-    SetDrawDistance(distance: number): undefined
-    SetShadowDistance(distance: number): undefined
-    SetLodBias(bias: number): undefined
-    SetViewMask(mask: number): undefined
-    SetLightMask(mask: number): undefined
-    SetShadowMask(mask: number): undefined
-    SetZoneMask(mask: number): undefined
-    SetMaxLights(num: number): undefined
-    SetCastShadows(enable: boolean): undefined
-    SetOccluder(enable: boolean): undefined
-    SetOccludee(enable: boolean): undefined
-    ApplyHeightMap(): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetNorthNeighbor(north: Terrain): LuaMultiReturn<[undefined]>
+    SetSouthNeighbor(south: Terrain): LuaMultiReturn<[undefined]>
+    SetWestNeighbor(west: Terrain): LuaMultiReturn<[undefined]>
+    SetEastNeighbor(east: Terrain): LuaMultiReturn<[undefined]>
+    SetNeighbors(
+      north: Terrain,
+      south: Terrain,
+      west: Terrain,
+      east: Terrain,
+    ): LuaMultiReturn<[undefined]>
+    SetDrawDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetShadowDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetLodBias(bias: number): LuaMultiReturn<[undefined]>
+    SetViewMask(mask: number): LuaMultiReturn<[undefined]>
+    SetLightMask(mask: number): LuaMultiReturn<[undefined]>
+    SetShadowMask(mask: number): LuaMultiReturn<[undefined]>
+    SetZoneMask(mask: number): LuaMultiReturn<[undefined]>
+    SetMaxLights(num: number): LuaMultiReturn<[undefined]>
+    SetCastShadows(enable: boolean): LuaMultiReturn<[undefined]>
+    SetOccluder(enable: boolean): LuaMultiReturn<[undefined]>
+    SetOccludee(enable: boolean): LuaMultiReturn<[undefined]>
+    ApplyHeightMap(): LuaMultiReturn<[undefined]>
     GetPatchSize(): number
     GetSpacing(): Vector3
     GetNumVertices(): IntVector2

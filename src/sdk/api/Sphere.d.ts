@@ -4,17 +4,17 @@ declare module 'maker/internal' {
     // @operator eq(Sphere): boolean
     center: Vector3
     radius: number
-    Define(sphere: Sphere): undefined
-    Define(center: Vector3, radius: number): undefined
-    Define(box: BoundingBox): undefined
-    Define(frustum: Frustum): undefined
-    Define(poly: Polyhedron): undefined
-    Merge(point: Vector3): undefined
-    Merge(box: BoundingBox): undefined
-    Merge(frustum: Frustum): undefined
-    Merge(poly: Polyhedron): undefined
-    Merge(sphere: Sphere): undefined
-    Clear(): undefined
+    Define(sphere: Sphere): LuaMultiReturn<[undefined]>
+    Define(center: Vector3, radius: number): LuaMultiReturn<[undefined]>
+    Define(box: BoundingBox): LuaMultiReturn<[undefined]>
+    Define(frustum: Frustum): LuaMultiReturn<[undefined]>
+    Define(poly: Polyhedron): LuaMultiReturn<[undefined]>
+    Merge(point: Vector3): LuaMultiReturn<[undefined]>
+    Merge(box: BoundingBox): LuaMultiReturn<[undefined]>
+    Merge(frustum: Frustum): LuaMultiReturn<[undefined]>
+    Merge(poly: Polyhedron): LuaMultiReturn<[undefined]>
+    Merge(sphere: Sphere): LuaMultiReturn<[undefined]>
+    Clear(): LuaMultiReturn<[undefined]>
     Defined(): boolean
     IsInside(point: Vector3): Intersection
     IsInside(sphere: Sphere): Intersection

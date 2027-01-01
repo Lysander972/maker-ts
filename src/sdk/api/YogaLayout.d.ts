@@ -1,15 +1,22 @@
 /** @noSelf */
 declare module 'maker/internal' {
   function YGConfigGetDefault(): YGConfigRef
-  function YGConfigSetPointScaleFactor(config: YGConfigRef, pixelsInPoint: number): undefined
+  function YGConfigSetPointScaleFactor(
+    config: YGConfigRef,
+    pixelsInPoint: number,
+  ): LuaMultiReturn<[undefined]>
   function YGConfigGetPointScaleFactor(config: YGConfigRef): number
   function YGNodeNew(): YGNodeRef
-  function YGNodeFreeRecursive(node: YGNodeRef): undefined
-  function YGNodeFree(node: YGNodeRef): undefined
-  function YGNodeReset(node: YGNodeRef): undefined
-  function YGNodeInsertChild(node: YGNodeRef, child: YGNodeRef, index: number): undefined
-  function YGNodeRemoveChild(node: YGNodeRef, child: YGNodeRef): undefined
-  function YGNodeRemoveAllChildren(node: YGNodeRef): undefined
+  function YGNodeFreeRecursive(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeFree(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeReset(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeInsertChild(
+    node: YGNodeRef,
+    child: YGNodeRef,
+    index: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeRemoveChild(node: YGNodeRef, child: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeRemoveAllChildren(node: YGNodeRef): LuaMultiReturn<[undefined]>
   function YGNodeGetChild(node: YGNodeRef, index: number): YGNodeRef
   function YGNodeGetChildCount(node: YGNodeRef): number
   function YGNodeGetParent(node: YGNodeRef): YGNodeRef
@@ -18,8 +25,8 @@ declare module 'maker/internal' {
     availableWidth: number,
     availableHeight: number,
     direction?: number,
-  ): undefined
-  function YGNodeMarkDirty(node: YGNodeRef): undefined
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeMarkDirty(node: YGNodeRef): LuaMultiReturn<[undefined]>
   function YGNodeIsDirty(node: YGNodeRef): boolean
   function YGNodeLayoutGetLeft(node: YGNodeRef): number
   function YGNodeLayoutGetTop(node: YGNodeRef): number
@@ -30,62 +37,134 @@ declare module 'maker/internal' {
   function YGNodeLayoutGetMargin(node: YGNodeRef, edge: number): number
   function YGNodeLayoutGetPadding(node: YGNodeRef, edge: number): number
   function YGNodeLayoutGetBorder(node: YGNodeRef, edge: number): number
-  function YGNodeStyleSetDirection(node: YGNodeRef, direction: number): undefined
-  function YGNodeStyleSetFlexDirection(node: YGNodeRef, flexDirection: number): undefined
-  function YGNodeStyleSetJustifyContent(node: YGNodeRef, justifyContent: number): undefined
-  function YGNodeStyleSetAlignContent(node: YGNodeRef, alignContent: number): undefined
-  function YGNodeStyleSetAlignItems(node: YGNodeRef, alignItems: number): undefined
-  function YGNodeStyleSetAlignSelf(node: YGNodeRef, alignSelf: number): undefined
-  function YGNodeStyleSetPositionType(node: YGNodeRef, positionType: number): undefined
-  function YGNodeStyleSetFlexWrap(node: YGNodeRef, flexWrap: number): undefined
-  function YGNodeStyleSetOverflow(node: YGNodeRef, overflow: number): undefined
-  function YGNodeStyleSetDisplay(node: YGNodeRef, display: number): undefined
-  function YGNodeStyleSetFlex(node: YGNodeRef, flex: number): undefined
-  function YGNodeStyleSetFlexGrow(node: YGNodeRef, flexGrow: number): undefined
-  function YGNodeStyleSetFlexShrink(node: YGNodeRef, flexShrink: number): undefined
-  function YGNodeStyleSetFlexBasis(node: YGNodeRef, flexBasis: number): undefined
-  function YGNodeStyleSetFlexBasisPercent(node: YGNodeRef, flexBasis: number): undefined
-  function YGNodeStyleSetFlexBasisAuto(node: YGNodeRef): undefined
-  function YGNodeStyleSetFlexBasisMaxContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetFlexBasisFitContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetFlexBasisStretch(node: YGNodeRef): undefined
-  function YGNodeStyleSetPosition(node: YGNodeRef, edge: number, position: number): undefined
-  function YGNodeStyleSetPositionPercent(node: YGNodeRef, edge: number, position: number): undefined
-  function YGNodeStyleSetMargin(node: YGNodeRef, edge: number, margin: number): undefined
-  function YGNodeStyleSetMarginPercent(node: YGNodeRef, edge: number, margin: number): undefined
-  function YGNodeStyleSetMarginAuto(node: YGNodeRef, edge: number): undefined
-  function YGNodeStyleSetPadding(node: YGNodeRef, edge: number, padding: number): undefined
-  function YGNodeStyleSetPaddingPercent(node: YGNodeRef, edge: number, padding: number): undefined
-  function YGNodeStyleSetBorder(node: YGNodeRef, edge: number, border: number): undefined
-  function YGNodeStyleSetWidth(node: YGNodeRef, width: number): undefined
-  function YGNodeStyleSetWidthPercent(node: YGNodeRef, width: number): undefined
-  function YGNodeStyleSetWidthAuto(node: YGNodeRef): undefined
-  function YGNodeStyleSetHeight(node: YGNodeRef, height: number): undefined
-  function YGNodeStyleSetHeightPercent(node: YGNodeRef, height: number): undefined
-  function YGNodeStyleSetHeightAuto(node: YGNodeRef): undefined
-  function YGNodeStyleSetMinWidth(node: YGNodeRef, minWidth: number): undefined
-  function YGNodeStyleSetMinWidthPercent(node: YGNodeRef, minWidth: number): undefined
-  function YGNodeStyleSetMinWidthMaxContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMinWidthFitContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMinWidthStretch(node: YGNodeRef): undefined
-  function YGNodeStyleSetMinHeight(node: YGNodeRef, minHeight: number): undefined
-  function YGNodeStyleSetMinHeightPercent(node: YGNodeRef, minHeight: number): undefined
-  function YGNodeStyleSetMinHeightMaxContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMinHeightFitContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMinHeightStretch(node: YGNodeRef): undefined
-  function YGNodeStyleSetMaxWidth(node: YGNodeRef, maxWidth: number): undefined
-  function YGNodeStyleSetMaxWidthPercent(node: YGNodeRef, maxWidth: number): undefined
-  function YGNodeStyleSetMaxWidthMaxContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMaxWidthFitContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMaxWidthStretch(node: YGNodeRef): undefined
-  function YGNodeStyleSetMaxHeight(node: YGNodeRef, maxHeight: number): undefined
-  function YGNodeStyleSetMaxHeightPercent(node: YGNodeRef, maxHeight: number): undefined
-  function YGNodeStyleSetMaxHeightMaxContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMaxHeightFitContent(node: YGNodeRef): undefined
-  function YGNodeStyleSetMaxHeightStretch(node: YGNodeRef): undefined
-  function YGNodeStyleSetAspectRatio(node: YGNodeRef, aspectRatio: number): undefined
-  function YGNodeStyleSetGap(node: YGNodeRef, gutter: number, gapLength: number): undefined
-  function YGNodeStyleSetGapPercent(node: YGNodeRef, gutter: number, gapLength: number): undefined
+  function YGNodeStyleSetDirection(node: YGNodeRef, direction: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexDirection(
+    node: YGNodeRef,
+    flexDirection: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetJustifyContent(
+    node: YGNodeRef,
+    justifyContent: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetAlignContent(
+    node: YGNodeRef,
+    alignContent: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetAlignItems(
+    node: YGNodeRef,
+    alignItems: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetAlignSelf(node: YGNodeRef, alignSelf: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetPositionType(
+    node: YGNodeRef,
+    positionType: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexWrap(node: YGNodeRef, flexWrap: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetOverflow(node: YGNodeRef, overflow: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetDisplay(node: YGNodeRef, display: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlex(node: YGNodeRef, flex: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexGrow(node: YGNodeRef, flexGrow: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexShrink(
+    node: YGNodeRef,
+    flexShrink: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexBasis(node: YGNodeRef, flexBasis: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexBasisPercent(
+    node: YGNodeRef,
+    flexBasis: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexBasisAuto(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexBasisMaxContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexBasisFitContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetFlexBasisStretch(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetPosition(
+    node: YGNodeRef,
+    edge: number,
+    position: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetPositionPercent(
+    node: YGNodeRef,
+    edge: number,
+    position: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMargin(
+    node: YGNodeRef,
+    edge: number,
+    margin: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMarginPercent(
+    node: YGNodeRef,
+    edge: number,
+    margin: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMarginAuto(node: YGNodeRef, edge: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetPadding(
+    node: YGNodeRef,
+    edge: number,
+    padding: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetPaddingPercent(
+    node: YGNodeRef,
+    edge: number,
+    padding: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetBorder(
+    node: YGNodeRef,
+    edge: number,
+    border: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetWidth(node: YGNodeRef, width: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetWidthPercent(node: YGNodeRef, width: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetWidthAuto(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetHeight(node: YGNodeRef, height: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetHeightPercent(node: YGNodeRef, height: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetHeightAuto(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinWidth(node: YGNodeRef, minWidth: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinWidthPercent(
+    node: YGNodeRef,
+    minWidth: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinWidthMaxContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinWidthFitContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinWidthStretch(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinHeight(node: YGNodeRef, minHeight: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinHeightPercent(
+    node: YGNodeRef,
+    minHeight: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinHeightMaxContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinHeightFitContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMinHeightStretch(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxWidth(node: YGNodeRef, maxWidth: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxWidthPercent(
+    node: YGNodeRef,
+    maxWidth: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxWidthMaxContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxWidthFitContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxWidthStretch(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxHeight(node: YGNodeRef, maxHeight: number): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxHeightPercent(
+    node: YGNodeRef,
+    maxHeight: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxHeightMaxContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxHeightFitContent(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetMaxHeightStretch(node: YGNodeRef): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetAspectRatio(
+    node: YGNodeRef,
+    aspectRatio: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetGap(
+    node: YGNodeRef,
+    gutter: number,
+    gapLength: number,
+  ): LuaMultiReturn<[undefined]>
+  function YGNodeStyleSetGapPercent(
+    node: YGNodeRef,
+    gutter: number,
+    gapLength: number,
+  ): LuaMultiReturn<[undefined]>
   function YGNodeStyleGetFlexDirection(node: YGNodeRef): number
   function YGNodeStyleGetJustifyContent(node: YGNodeRef): number
   function YGNodeStyleGetAlignItems(node: YGNodeRef): number
@@ -107,6 +186,6 @@ declare module 'maker/internal' {
   function YGNodeStyleGetGap(node: YGNodeRef, gutter: number): { value: number; unit: number }
   function YGNodeGetLiveCount(): number
   function YGGetUndefined(): number
-  function YGNodeSetBaselineValue(node: YGNodeRef, baseline: number): undefined
-  function YGNodeClearBaselineValue(node: YGNodeRef): undefined
+  function YGNodeSetBaselineValue(node: YGNodeRef, baseline: number): LuaMultiReturn<[undefined]>
+  function YGNodeClearBaselineValue(node: YGNodeRef): LuaMultiReturn<[undefined]>
 }

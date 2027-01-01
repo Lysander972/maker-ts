@@ -6,14 +6,14 @@ declare module 'maker/internal' {
   > {
     enabled: boolean
     attached: boolean
-    SetEnabled(enable: boolean): undefined
+    SetEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsEnabled(): boolean
     IsAttached(): boolean
   }
   const AudioEffect: {}
   interface AudioGainEffect extends Omit<AudioEffect, 'gain' | 'SetGain' | 'GetGain'> {
     gain: number
-    SetGain(gain: number): undefined
+    SetGain(gain: number): LuaMultiReturn<[undefined]>
     GetGain(): number
   }
   const AudioGainEffect: {
@@ -39,11 +39,11 @@ declare module 'maker/internal' {
     type: BiquadType
     frequency: number
     q: number
-    SetType(type: BiquadType): undefined
+    SetType(type: BiquadType): LuaMultiReturn<[undefined]>
     GetType(): BiquadType
-    SetFrequency(frequency: number): undefined
+    SetFrequency(frequency: number): LuaMultiReturn<[undefined]>
     GetFrequency(): number
-    SetQ(q: number): undefined
+    SetQ(q: number): LuaMultiReturn<[undefined]>
     GetQ(): number
   }
   const AudioBiquadEffect: {
@@ -74,15 +74,15 @@ declare module 'maker/internal' {
     ratio: number
     attack: number
     release: number
-    SetThreshold(db: number): undefined
+    SetThreshold(db: number): LuaMultiReturn<[undefined]>
     GetThreshold(): number
-    SetKnee(db: number): undefined
+    SetKnee(db: number): LuaMultiReturn<[undefined]>
     GetKnee(): number
-    SetRatio(ratio: number): undefined
+    SetRatio(ratio: number): LuaMultiReturn<[undefined]>
     GetRatio(): number
-    SetAttack(seconds: number): undefined
+    SetAttack(seconds: number): LuaMultiReturn<[undefined]>
     GetAttack(): number
-    SetRelease(seconds: number): undefined
+    SetRelease(seconds: number): LuaMultiReturn<[undefined]>
     GetRelease(): number
   }
   const AudioCompressorEffect: {
@@ -95,7 +95,7 @@ declare module 'maker/internal' {
     'threshold' | 'SetThreshold' | 'GetThreshold'
   > {
     threshold: number
-    SetThreshold(threshold: number): undefined
+    SetThreshold(threshold: number): LuaMultiReturn<[undefined]>
     GetThreshold(): number
   }
   const AudioSoftClipEffect: {
@@ -136,21 +136,21 @@ declare module 'maker/internal' {
     roomSize: number
     width: number
     lateGain: number
-    SetPreDelay(seconds: number): undefined
+    SetPreDelay(seconds: number): LuaMultiReturn<[undefined]>
     GetPreDelay(): number
-    SetDecayTime(seconds: number): undefined
+    SetDecayTime(seconds: number): LuaMultiReturn<[undefined]>
     GetDecayTime(): number
-    SetDamping(damping: number): undefined
+    SetDamping(damping: number): LuaMultiReturn<[undefined]>
     GetDamping(): number
-    SetRoomSize(size: number): undefined
+    SetRoomSize(size: number): LuaMultiReturn<[undefined]>
     GetRoomSize(): number
-    SetWidth(width: number): undefined
+    SetWidth(width: number): LuaMultiReturn<[undefined]>
     GetWidth(): number
-    SetLateGain(gain: number): undefined
+    SetLateGain(gain: number): LuaMultiReturn<[undefined]>
     GetLateGain(): number
-    SetReflections(reflections: ReadonlyArray<ReadonlyArray<number>>): undefined
+    SetReflections(reflections: ReadonlyArray<ReadonlyArray<number>>): LuaMultiReturn<[undefined]>
     GetReflections(): ReadonlyArray<ReadonlyArray<number>>
-    ClearReflections(): undefined
+    ClearReflections(): LuaMultiReturn<[undefined]>
   }
   const AudioReverbEffect: {
     (): AudioReverbEffect

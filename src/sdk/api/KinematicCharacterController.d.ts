@@ -57,36 +57,36 @@ declare module 'maker/internal' {
     angularDamping: number
     gravity: Vector3
     physicsWorld: PhysicsWorld
-    SetCollisionLayer(layer: number): undefined
-    SetCollisionMask(mask: number): undefined
-    SetCollisionLayerAndMask(layer: number, mask: number): undefined
-    SetGravity(gravity: Vector3): undefined
-    SetGravityFactor(factor: number): undefined
+    SetCollisionLayer(layer: number): LuaMultiReturn<[undefined]>
+    SetCollisionMask(mask: number): LuaMultiReturn<[undefined]>
+    SetCollisionLayerAndMask(layer: number, mask: number): LuaMultiReturn<[undefined]>
+    SetGravity(gravity: Vector3): LuaMultiReturn<[undefined]>
+    SetGravityFactor(factor: number): LuaMultiReturn<[undefined]>
     GetGravityFactor(): number
-    SetLinearDamping(damping: number): undefined
+    SetLinearDamping(damping: number): LuaMultiReturn<[undefined]>
     GetLinearDamping(): number
-    SetAngularDamping(angularDamping: number): undefined
+    SetAngularDamping(angularDamping: number): LuaMultiReturn<[undefined]>
     GetAngularDamping(): number
-    SetStepHeight(stepHeight: number): undefined
+    SetStepHeight(stepHeight: number): LuaMultiReturn<[undefined]>
     GetStepHeight(): number
-    SetMaxJumpHeight(maxJumpHeight: number): undefined
+    SetMaxJumpHeight(maxJumpHeight: number): LuaMultiReturn<[undefined]>
     GetMaxJumpHeight(): number
-    SetFallSpeed(fallSpeed: number): undefined
+    SetFallSpeed(fallSpeed: number): LuaMultiReturn<[undefined]>
     GetFallSpeed(): number
-    SetJumpSpeed(jumpSpeed: number): undefined
+    SetJumpSpeed(jumpSpeed: number): LuaMultiReturn<[undefined]>
     GetJumpSpeed(): number
-    SetMaxSlope(maxSlope: number): undefined
+    SetMaxSlope(maxSlope: number): LuaMultiReturn<[undefined]>
     GetMaxSlope(): number
-    SetWalkDirection(walkDir: Vector3): undefined
+    SetWalkDirection(walkDir: Vector3): LuaMultiReturn<[undefined]>
     OnGround(): boolean
-    Jump(jump?: Vector3): undefined
-    ApplyImpulse(impulse: Vector3): undefined
+    Jump(jump?: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3): LuaMultiReturn<[undefined]>
     CanJump(): boolean
-    SetAngularVelocity(velocity: Vector3): undefined
+    SetAngularVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
     GetAngularVelocity(): Vector3
-    SetLinearVelocity(velocity: Vector3): undefined
+    SetLinearVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
     GetLinearVelocity(): Vector3
-    Warp(position: Vector3): undefined
+    Warp(position: Vector3): LuaMultiReturn<[undefined]>
   }
   const KinematicCharacterController: {
     (): KinematicCharacterController

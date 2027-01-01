@@ -27,12 +27,12 @@ declare module 'maker/internal' {
     knob: BorderImage
     loadingPercentStyle: string
     showPercentText: boolean
-    SetOrientation(orientation: Orientation): undefined
-    SetRange(range: number): undefined
-    SetValue(value: number): undefined
-    ChangeValue(delta: number): undefined
-    SetLoadingPercentStyle(style: string): undefined
-    SetShowPercentText(showPercentText: boolean): undefined
+    SetOrientation(orientation: Orientation): LuaMultiReturn<[undefined]>
+    SetRange(range: number): LuaMultiReturn<[undefined]>
+    SetValue(value: number): LuaMultiReturn<[undefined]>
+    ChangeValue(delta: number): LuaMultiReturn<[undefined]>
+    SetLoadingPercentStyle(style: string): LuaMultiReturn<[undefined]>
+    SetShowPercentText(showPercentText: boolean): LuaMultiReturn<[undefined]>
     GetOrientation(): Orientation
     GetRange(): number
     GetValue(): number

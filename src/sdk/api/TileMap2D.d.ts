@@ -16,7 +16,7 @@ declare module 'maker/internal' {
     tmxFile: TmxFile2D
     info: TileMapInfo2D
     numLayers: number
-    SetTmxFile(tmxFile: TmxFile2D): undefined
+    SetTmxFile(tmxFile: TmxFile2D): LuaMultiReturn<[undefined]>
     GetTmxFile(): TmxFile2D
     GetInfo(): TileMapInfo2D
     GetNumLayers(): number

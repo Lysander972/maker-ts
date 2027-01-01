@@ -41,14 +41,14 @@ declare module 'maker/internal' {
     textCopyable: boolean
     textElement: Text
     cursor: BorderImage
-    SetText(text: string): undefined
-    SetCursorPosition(position: number): undefined
-    SetCursorBlinkRate(rate: number): undefined
-    SetMaxLength(length: number): undefined
-    SetEchoCharacter(c: number): undefined
-    SetCursorMovable(enable: boolean): undefined
-    SetTextSelectable(enable: boolean): undefined
-    SetTextCopyable(enable: boolean): undefined
+    SetText(text: string): LuaMultiReturn<[undefined]>
+    SetCursorPosition(position: number): LuaMultiReturn<[undefined]>
+    SetCursorBlinkRate(rate: number): LuaMultiReturn<[undefined]>
+    SetMaxLength(length: number): LuaMultiReturn<[undefined]>
+    SetEchoCharacter(c: number): LuaMultiReturn<[undefined]>
+    SetCursorMovable(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTextSelectable(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTextCopyable(enable: boolean): LuaMultiReturn<[undefined]>
     GetText(): string
     GetCursorPosition(): number
     GetCursorBlinkRate(): number

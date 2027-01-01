@@ -80,11 +80,11 @@ declare module 'maker/internal' {
     /** @noSelf */
     get_server_time(): number
     /** @noSelf */
-    setDeviceOrientation(options: DeviceOrientationRequest): undefined
+    setDeviceOrientation(options: DeviceOrientationRequest): LuaMultiReturn<[undefined]>
     /** @noSelf */
     onDeviceOrientationChange(
       listener: ((this: void, res: DeviceOrientationChangeResult) => void) | undefined,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
   }
   interface LaunchReferrerInfo {
     appId: string | undefined
@@ -118,7 +118,7 @@ declare module 'maker/internal' {
   }
   function IsNetworkMode(): boolean
   function GetUserId(): number
-  function GetUserNickname(options: GetUserNicknameOptions): undefined
+  function GetUserNickname(options: GetUserNicknameOptions): LuaMultiReturn<[undefined]>
   function CheckText(text: string): LuaMultiReturn<[boolean, string]>
   interface cjson {
     _NAME: string
@@ -130,6 +130,6 @@ declare module 'maker/internal' {
     /** @noSelf */
     decode(json: string): unknown
     /** @noSelf */
-    null(): undefined
+    null(): LuaMultiReturn<[undefined]>
   }
 }

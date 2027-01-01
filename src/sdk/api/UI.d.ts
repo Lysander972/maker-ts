@@ -110,35 +110,35 @@ declare module 'maker/internal' {
     modalElement: boolean
     scale: Vector2
     customSize: IntVector2
-    SetCursor(cursor: Cursor): undefined
-    SetFocusElement(element: UIElement, byKey?: boolean): undefined
+    SetCursor(cursor: Cursor): LuaMultiReturn<[undefined]>
+    SetFocusElement(element: UIElement, byKey?: boolean): LuaMultiReturn<[undefined]>
     SetModalElement(modalElement: UIElement, enable: boolean): boolean
-    Clear(): undefined
-    DebugDraw(element: UIElement): undefined
+    Clear(): LuaMultiReturn<[undefined]>
+    DebugDraw(element: UIElement): LuaMultiReturn<[undefined]>
     LoadLayout(source: File, styleFile?: XMLFile): UIElement
     LoadLayout(fileName: string, styleFile?: XMLFile): UIElement
     LoadLayout(file: XMLFile, styleFile?: XMLFile): UIElement
     SaveLayout(dest: Serializer, element: UIElement): boolean
-    SetClipboardText(text: string): undefined
-    SetDoubleClickInterval(interval: number): undefined
-    SetMaxDoubleClickDistance(pixels: number): undefined
-    SetDragBeginInterval(interval: number): undefined
-    SetDragBeginDistance(pixels: number): undefined
-    SetDefaultToolTipDelay(delay: number): undefined
-    SetMaxFontTextureSize(size: number): undefined
-    SetNonFocusedMouseWheel(nonFocusedMouseWheel: boolean): undefined
-    SetUseSystemClipboard(enable: boolean): undefined
-    SetUseScreenKeyboard(enable: boolean): undefined
-    SetUseMutableGlyphs(enable: boolean): undefined
-    SetForceAutoHint(enable: boolean): undefined
-    SetFontHintLevel(level: FontHintLevel): undefined
-    SetFontSubpixelThreshold(threshold: number): undefined
-    SetFontOversampling(limit: number): undefined
-    SetScale(scale: Vector2): undefined
-    SetWidth(width: number): undefined
-    SetHeight(height: number): undefined
-    SetCustomSize(size: IntVector2): undefined
-    SetCustomSize(width: number, height: number): undefined
+    SetClipboardText(text: string): LuaMultiReturn<[undefined]>
+    SetDoubleClickInterval(interval: number): LuaMultiReturn<[undefined]>
+    SetMaxDoubleClickDistance(pixels: number): LuaMultiReturn<[undefined]>
+    SetDragBeginInterval(interval: number): LuaMultiReturn<[undefined]>
+    SetDragBeginDistance(pixels: number): LuaMultiReturn<[undefined]>
+    SetDefaultToolTipDelay(delay: number): LuaMultiReturn<[undefined]>
+    SetMaxFontTextureSize(size: number): LuaMultiReturn<[undefined]>
+    SetNonFocusedMouseWheel(nonFocusedMouseWheel: boolean): LuaMultiReturn<[undefined]>
+    SetUseSystemClipboard(enable: boolean): LuaMultiReturn<[undefined]>
+    SetUseScreenKeyboard(enable: boolean): LuaMultiReturn<[undefined]>
+    SetUseMutableGlyphs(enable: boolean): LuaMultiReturn<[undefined]>
+    SetForceAutoHint(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFontHintLevel(level: FontHintLevel): LuaMultiReturn<[undefined]>
+    SetFontSubpixelThreshold(threshold: number): LuaMultiReturn<[undefined]>
+    SetFontOversampling(limit: number): LuaMultiReturn<[undefined]>
+    SetScale(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetWidth(width: number): LuaMultiReturn<[undefined]>
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
+    SetCustomSize(size: IntVector2): LuaMultiReturn<[undefined]>
+    SetCustomSize(width: number, height: number): LuaMultiReturn<[undefined]>
     GetRoot(): UIElement
     GetRootModalElement(): UIElement
     GetCursor(): Cursor

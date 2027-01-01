@@ -59,17 +59,17 @@ declare module 'maker/internal' {
     capturing: boolean
     completedCaptures: number
     supported: boolean
-    SetIncludeClouds(enable: boolean): undefined
+    SetIncludeClouds(enable: boolean): LuaMultiReturn<[undefined]>
     GetIncludeClouds(): boolean
-    SetCaptureSource(source: SkyCaptureSource): undefined
+    SetCaptureSource(source: SkyCaptureSource): LuaMultiReturn<[undefined]>
     GetCaptureSource(): SkyCaptureSource
-    SetSkybox(skybox: Skybox | undefined): undefined
-    SetResolution(resolution: number): undefined
-    SetTimeSliced(enable: boolean): undefined
-    SetUpdateMode(mode: SkyCaptureUpdateMode): undefined
-    SetMinCaptureInterval(seconds: number): undefined
-    SetViewMask(mask: number): undefined
-    RequestCapture(): undefined
+    SetSkybox(skybox: Skybox | undefined): LuaMultiReturn<[undefined]>
+    SetResolution(resolution: number): LuaMultiReturn<[undefined]>
+    SetTimeSliced(enable: boolean): LuaMultiReturn<[undefined]>
+    SetUpdateMode(mode: SkyCaptureUpdateMode): LuaMultiReturn<[undefined]>
+    SetMinCaptureInterval(seconds: number): LuaMultiReturn<[undefined]>
+    SetViewMask(mask: number): LuaMultiReturn<[undefined]>
+    RequestCapture(): LuaMultiReturn<[undefined]>
     GetSkybox(): Skybox
     GetResolution(): number
     GetTimeSliced(): boolean

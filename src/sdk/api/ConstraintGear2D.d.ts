@@ -15,9 +15,9 @@ declare module 'maker/internal' {
     ownerConstraint: Constraint2D
     otherConstraint: Constraint2D
     ratio: number
-    SetOwnerConstraint(constraint: Constraint2D): undefined
-    SetOtherConstraint(constraint: Constraint2D): undefined
-    SetRatio(ratio: number): undefined
+    SetOwnerConstraint(constraint: Constraint2D): LuaMultiReturn<[undefined]>
+    SetOtherConstraint(constraint: Constraint2D): LuaMultiReturn<[undefined]>
+    SetRatio(ratio: number): LuaMultiReturn<[undefined]>
     GetOwnerConstraint(): Constraint2D
     GetOtherConstraint(): Constraint2D
     GetRatio(): number

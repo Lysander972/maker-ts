@@ -49,15 +49,15 @@ declare module 'maker/internal' {
     instanceColor: Color
     useInstanceCustomData: boolean
     instanceCustomData: Vector4
-    Clear(): undefined
-    SetNumGeometries(num: number): undefined
-    SetDynamic(enable: boolean): undefined
-    BeginGeometry(index: number, type: PrimitiveType): undefined
-    DefineVertex(position: Vector3): undefined
-    DefineNormal(normal: Vector3): undefined
-    DefineTangent(tangent: Vector4): undefined
-    DefineColor(color: Color): undefined
-    DefineTexCoord(texCoord: Vector2): undefined
+    Clear(): LuaMultiReturn<[undefined]>
+    SetNumGeometries(num: number): LuaMultiReturn<[undefined]>
+    SetDynamic(enable: boolean): LuaMultiReturn<[undefined]>
+    BeginGeometry(index: number, type: PrimitiveType): LuaMultiReturn<[undefined]>
+    DefineVertex(position: Vector3): LuaMultiReturn<[undefined]>
+    DefineNormal(normal: Vector3): LuaMultiReturn<[undefined]>
+    DefineTangent(tangent: Vector4): LuaMultiReturn<[undefined]>
+    DefineColor(color: Color): LuaMultiReturn<[undefined]>
+    DefineTexCoord(texCoord: Vector2): LuaMultiReturn<[undefined]>
     DefineGeometry(
       index: number,
       type: PrimitiveType,
@@ -66,10 +66,10 @@ declare module 'maker/internal' {
       hasColors: boolean,
       hasTexCoords: boolean,
       hasTangents: boolean,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     GenerateTangents(): boolean
-    Commit(): undefined
-    SetMaterial(material: Material): undefined
+    Commit(): LuaMultiReturn<[undefined]>
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
     SetMaterial(index: number, material: Material): boolean
     GetNumGeometries(): number
     GetNumVertices(index: number): number
@@ -77,9 +77,9 @@ declare module 'maker/internal' {
     IsDynamic(): boolean
     GetMaterial(index?: number): Material
     GetVertex(geometryIndex: number, vertexNum: number): CustomGeometryVertex
-    SetInstanceColor(color: Color): undefined
+    SetInstanceColor(color: Color): LuaMultiReturn<[undefined]>
     GetInstanceColor(): Color
-    SetInstanceCustomData(data: Vector4): undefined
+    SetInstanceCustomData(data: Vector4): LuaMultiReturn<[undefined]>
     GetInstanceCustomData(): Vector4
   }
   const CustomGeometry: {}

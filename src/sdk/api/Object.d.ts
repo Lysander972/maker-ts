@@ -21,10 +21,10 @@ declare module 'maker/internal' {
     GetType(): StringHash | string
     GetTypeName(): string
     GetCategory(): string
-    SetBlockEvents(block: boolean): undefined
+    SetBlockEvents(block: boolean): LuaMultiReturn<[undefined]>
     GetBlockEvents(): boolean
-    Dispose(): undefined
-    SendEvent(eventName: string, eventData?: VariantMap): undefined
+    Dispose(): LuaMultiReturn<[undefined]>
+    SendEvent(eventName: string, eventData?: VariantMap): LuaMultiReturn<[undefined]>
     HasSubscribedToEvent(eventName: string): boolean
     HasSubscribedToEvent(sender: Object, eventName: string): boolean
   }

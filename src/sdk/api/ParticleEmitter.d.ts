@@ -27,15 +27,15 @@ declare module 'maker/internal' {
     emitting: boolean
     serializeParticles: boolean
     autoRemoveMode: AutoRemoveMode
-    SetEffect(effect: ParticleEffect): undefined
-    SetNumParticles(num: number): undefined
-    SetEmitting(enable: boolean): undefined
-    SetSerializeParticles(enable: boolean): undefined
-    SetAutoRemoveMode(mode: AutoRemoveMode): undefined
-    ResetEmissionTimer(): undefined
-    RemoveAllParticles(): undefined
-    Reset(): undefined
-    ApplyEffect(): undefined
+    SetEffect(effect: ParticleEffect): LuaMultiReturn<[undefined]>
+    SetNumParticles(num: number): LuaMultiReturn<[undefined]>
+    SetEmitting(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSerializeParticles(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAutoRemoveMode(mode: AutoRemoveMode): LuaMultiReturn<[undefined]>
+    ResetEmissionTimer(): LuaMultiReturn<[undefined]>
+    RemoveAllParticles(): LuaMultiReturn<[undefined]>
+    Reset(): LuaMultiReturn<[undefined]>
+    ApplyEffect(): LuaMultiReturn<[undefined]>
     GetEffect(): ParticleEffect
     GetNumParticles(): number
     IsEmitting(): boolean

@@ -22,20 +22,20 @@ declare module 'maker/internal' {
   > {
     animationEnabled: boolean
     objectAnimation: ObjectAnimation
-    SetAnimationEnabled(enable: boolean): undefined
-    SetAnimationTime(time: number): undefined
-    SetObjectAnimation(objectAnimation: ObjectAnimation): undefined
+    SetAnimationEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetAnimationTime(time: number): LuaMultiReturn<[undefined]>
+    SetObjectAnimation(objectAnimation: ObjectAnimation): LuaMultiReturn<[undefined]>
     SetAttributeAnimation(
       name: string,
       attributeAnimation: ValueAnimation,
       wrapMode?: WrapMode,
       speed?: number,
-    ): undefined
-    SetAttributeAnimationWrapMode(name: string, wrapMode: WrapMode): undefined
-    SetAttributeAnimationSpeed(name: string, speed: number): undefined
-    SetAttributeAnimationTime(name: string, time: number): undefined
-    RemoveObjectAnimation(): undefined
-    RemoveAttributeAnimation(name: string): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetAttributeAnimationWrapMode(name: string, wrapMode: WrapMode): LuaMultiReturn<[undefined]>
+    SetAttributeAnimationSpeed(name: string, speed: number): LuaMultiReturn<[undefined]>
+    SetAttributeAnimationTime(name: string, time: number): LuaMultiReturn<[undefined]>
+    RemoveObjectAnimation(): LuaMultiReturn<[undefined]>
+    RemoveAttributeAnimation(name: string): LuaMultiReturn<[undefined]>
     GetAnimationEnabled(): boolean
     GetObjectAnimation(): ObjectAnimation
     GetAttributeAnimation(name: string): ValueAnimation

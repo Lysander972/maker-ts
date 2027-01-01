@@ -301,85 +301,121 @@ declare module 'maker/internal' {
     ): ReturnType<F>
     SaveXML(dest: File, indentation?: string): boolean
     SaveJSON(dest: File, indentation?: string): boolean
-    SetName(name: string): undefined
-    AddTag(tag: string): undefined
-    AddTags(tags: string, separator: string): undefined
+    SetName(name: string): LuaMultiReturn<[undefined]>
+    AddTag(tag: string): LuaMultiReturn<[undefined]>
+    AddTags(tags: string, separator: string): LuaMultiReturn<[undefined]>
     RemoveTag(tag: string): boolean
-    RemoveAllTags(): undefined
-    SetPosition(position: Vector3): undefined
-    SetPosition2D(position: Vector2): undefined
-    SetPosition2D(x: number, y: number): undefined
-    SetRotation(rotation: Quaternion): undefined
-    SetRotation2D(rotation: number): undefined
-    SetDirection(direction: Vector3): undefined
-    SetScale(scale: number): undefined
-    SetScale(scale: Vector3): undefined
-    SetScale2D(scale: Vector2): undefined
-    SetScale2D(x: number, y: number): undefined
-    SetTransform(position: Vector3, rotation: Quaternion): undefined
-    SetTransform(position: Vector3, rotation: Quaternion, scale: Vector3): undefined
-    SetTransform(position: Vector3, rotation: Quaternion, scale: number): undefined
-    SetTransform(transform: Matrix3x4): undefined
-    SetTransform2D(position: Vector2, rotation: number): undefined
-    SetTransform2D(position: Vector2, rotation: number, scale: Vector2): undefined
-    SetTransform2D(position: Vector2, rotation: number, scale: number): undefined
-    SetWorldPosition(position: Vector3): undefined
-    SetWorldPosition2D(position: Vector2): undefined
-    SetWorldPosition2D(x: number, y: number): undefined
-    SetWorldRotation(rotation: Quaternion): undefined
-    SetWorldRotation2D(rotation: number): undefined
-    SetWorldDirection(direction: Vector3): undefined
-    SetWorldScale(scale: number): undefined
-    SetWorldScale(scale: Vector3): undefined
-    SetWorldScale2D(scale: Vector2): undefined
-    SetWorldScale2D(x: number, y: number): undefined
-    SetWorldTransform(position: Vector3, rotation: Quaternion): undefined
-    SetWorldTransform(position: Vector3, rotation: Quaternion, scale: Vector3): undefined
-    SetWorldTransform(position: Vector3, rotation: Quaternion, scale: number): undefined
-    SetWorldTransform2D(position: Vector2, rotation: number): undefined
-    SetWorldTransform2D(position: Vector2, rotation: number, scale: Vector2): undefined
-    SetWorldTransform2D(position: Vector2, rotation: number, scale: number): undefined
-    Translate(delta: Vector3, space?: TransformSpace): undefined
-    Translate2D(delta: Vector2, space?: TransformSpace): undefined
-    Rotate(delta: Quaternion, space?: TransformSpace): undefined
-    Rotate2D(delta: number, space?: TransformSpace): undefined
-    RotateAround(point: Vector3, delta: Quaternion, space?: TransformSpace): undefined
-    RotateAround2D(point: Vector2, delta: number, space?: TransformSpace): undefined
-    Pitch(angle: number, space?: TransformSpace): undefined
-    Yaw(angle: number, space?: TransformSpace): undefined
-    Roll(angle: number, space?: TransformSpace): undefined
+    RemoveAllTags(): LuaMultiReturn<[undefined]>
+    SetPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetPosition2D(position: Vector2): LuaMultiReturn<[undefined]>
+    SetPosition2D(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetRotation2D(rotation: number): LuaMultiReturn<[undefined]>
+    SetDirection(direction: Vector3): LuaMultiReturn<[undefined]>
+    SetScale(scale: number): LuaMultiReturn<[undefined]>
+    SetScale(scale: Vector3): LuaMultiReturn<[undefined]>
+    SetScale2D(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetScale2D(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetTransform(position: Vector3, rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetTransform(
+      position: Vector3,
+      rotation: Quaternion,
+      scale: Vector3,
+    ): LuaMultiReturn<[undefined]>
+    SetTransform(
+      position: Vector3,
+      rotation: Quaternion,
+      scale: number,
+    ): LuaMultiReturn<[undefined]>
+    SetTransform(transform: Matrix3x4): LuaMultiReturn<[undefined]>
+    SetTransform2D(position: Vector2, rotation: number): LuaMultiReturn<[undefined]>
+    SetTransform2D(position: Vector2, rotation: number, scale: Vector2): LuaMultiReturn<[undefined]>
+    SetTransform2D(position: Vector2, rotation: number, scale: number): LuaMultiReturn<[undefined]>
+    SetWorldPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetWorldPosition2D(position: Vector2): LuaMultiReturn<[undefined]>
+    SetWorldPosition2D(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetWorldRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetWorldRotation2D(rotation: number): LuaMultiReturn<[undefined]>
+    SetWorldDirection(direction: Vector3): LuaMultiReturn<[undefined]>
+    SetWorldScale(scale: number): LuaMultiReturn<[undefined]>
+    SetWorldScale(scale: Vector3): LuaMultiReturn<[undefined]>
+    SetWorldScale2D(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetWorldScale2D(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetWorldTransform(position: Vector3, rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetWorldTransform(
+      position: Vector3,
+      rotation: Quaternion,
+      scale: Vector3,
+    ): LuaMultiReturn<[undefined]>
+    SetWorldTransform(
+      position: Vector3,
+      rotation: Quaternion,
+      scale: number,
+    ): LuaMultiReturn<[undefined]>
+    SetWorldTransform2D(position: Vector2, rotation: number): LuaMultiReturn<[undefined]>
+    SetWorldTransform2D(
+      position: Vector2,
+      rotation: number,
+      scale: Vector2,
+    ): LuaMultiReturn<[undefined]>
+    SetWorldTransform2D(
+      position: Vector2,
+      rotation: number,
+      scale: number,
+    ): LuaMultiReturn<[undefined]>
+    Translate(delta: Vector3, space?: TransformSpace): LuaMultiReturn<[undefined]>
+    Translate2D(delta: Vector2, space?: TransformSpace): LuaMultiReturn<[undefined]>
+    Rotate(delta: Quaternion, space?: TransformSpace): LuaMultiReturn<[undefined]>
+    Rotate2D(delta: number, space?: TransformSpace): LuaMultiReturn<[undefined]>
+    RotateAround(
+      point: Vector3,
+      delta: Quaternion,
+      space?: TransformSpace,
+    ): LuaMultiReturn<[undefined]>
+    RotateAround2D(
+      point: Vector2,
+      delta: number,
+      space?: TransformSpace,
+    ): LuaMultiReturn<[undefined]>
+    Pitch(angle: number, space?: TransformSpace): LuaMultiReturn<[undefined]>
+    Yaw(angle: number, space?: TransformSpace): LuaMultiReturn<[undefined]>
+    Roll(angle: number, space?: TransformSpace): LuaMultiReturn<[undefined]>
     LookAt(target: Vector3, upAxis?: Vector3, space?: TransformSpace): boolean
-    Scale(scale: number): undefined
-    Scale(scale: Vector3): undefined
-    Scale2D(scale: Vector2): undefined
-    SetEnabled(enable: boolean): undefined
-    SetDeepEnabled(enable: boolean): undefined
-    ResetDeepEnabled(): undefined
-    SetEnabledRecursive(enable: boolean): undefined
-    SetOwner(owner: Connection): undefined
-    MarkDirty(): undefined
+    Scale(scale: number): LuaMultiReturn<[undefined]>
+    Scale(scale: Vector3): LuaMultiReturn<[undefined]>
+    Scale2D(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDeepEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    ResetDeepEnabled(): LuaMultiReturn<[undefined]>
+    SetEnabledRecursive(enable: boolean): LuaMultiReturn<[undefined]>
+    SetOwner(owner: Connection): LuaMultiReturn<[undefined]>
+    MarkDirty(): LuaMultiReturn<[undefined]>
     CreateChild(name?: string, mode?: CreateMode, id?: number, temporary?: boolean): Node
     CreateChild(id: number, mode: CreateMode, temporary?: boolean): Node
     CreateTemporaryChild(name?: string, mode?: CreateMode, id?: number): Node
-    AddChild(node: Node, index?: number): undefined
-    RemoveChild(node: Node): undefined
-    RemoveAllChildren(): undefined
-    RemoveChildren(removeReplicated: boolean, removeLocal: boolean, recursive: boolean): undefined
-    RemoveComponent(component: Component): undefined
-    RemoveComponent(type: StringHash | string): undefined
-    RemoveComponent(type: string): undefined
-    RemoveComponents(removeReplicated: boolean, removeLocal: boolean): undefined
-    RemoveComponents(type: string): undefined
-    RemoveAllComponents(): undefined
-    ReorderComponent(component: Component, index: number): undefined
+    AddChild(node: Node, index?: number): LuaMultiReturn<[undefined]>
+    RemoveChild(node: Node): LuaMultiReturn<[undefined]>
+    RemoveAllChildren(): LuaMultiReturn<[undefined]>
+    RemoveChildren(
+      removeReplicated: boolean,
+      removeLocal: boolean,
+      recursive: boolean,
+    ): LuaMultiReturn<[undefined]>
+    RemoveComponent(component: Component): LuaMultiReturn<[undefined]>
+    RemoveComponent(type: StringHash | string): LuaMultiReturn<[undefined]>
+    RemoveComponent(type: string): LuaMultiReturn<[undefined]>
+    RemoveComponents(removeReplicated: boolean, removeLocal: boolean): LuaMultiReturn<[undefined]>
+    RemoveComponents(type: string): LuaMultiReturn<[undefined]>
+    RemoveAllComponents(): LuaMultiReturn<[undefined]>
+    ReorderComponent(component: Component, index: number): LuaMultiReturn<[undefined]>
     Clone(mode?: CreateMode): Node
-    Remove(): undefined
-    Dispose(): undefined
-    SetParent(parent: Node): undefined
-    SetVar(key: StringHash | string, value: VariantInput): undefined
-    SetVar(key: string, value: VariantInput): undefined
-    AddListener(component: Component): undefined
-    RemoveListener(component: Component): undefined
+    Remove(): LuaMultiReturn<[undefined]>
+    Dispose(): LuaMultiReturn<[undefined]>
+    SetParent(parent: Node): LuaMultiReturn<[undefined]>
+    SetVar(key: StringHash | string, value: VariantInput): LuaMultiReturn<[undefined]>
+    SetVar(key: string, value: VariantInput): LuaMultiReturn<[undefined]>
+    AddListener(component: Component): LuaMultiReturn<[undefined]>
+    RemoveListener(component: Component): LuaMultiReturn<[undefined]>
     CloneComponent(component: Component, id?: number): Component
     CloneComponent(component: Component, mode: CreateMode, id?: number): Component
     CreateScriptObject(scriptObjectType: string): LuaScriptObject | undefined
@@ -460,12 +496,12 @@ declare module 'maker/internal' {
       rewriteIDs?: boolean,
       mode?: CreateMode,
     ): boolean
-    AddComponent(component: Component, id: number, mode: CreateMode): undefined
+    AddComponent(component: Component, id: number, mode: CreateMode): LuaMultiReturn<[undefined]>
     HasTag(tag: string): boolean
     GetTags(): StringVector
     GetChildrenWithTag(tag: string, recursive?: boolean): ReadonlyArray<Node>
     GetChildrenWithName(tag: string, recursive?: boolean): ReadonlyArray<Node>
-    SetID(id: number): undefined
+    SetID(id: number): LuaMultiReturn<[undefined]>
   }
   const Node: {
     (): Node

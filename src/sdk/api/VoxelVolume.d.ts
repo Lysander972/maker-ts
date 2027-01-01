@@ -189,14 +189,14 @@ declare module 'maker/internal' {
     reSettling: boolean
     IsContentReady(): boolean
     IsRemoteReplica(): boolean
-    SetClientBodyMode(mode: number): undefined
+    SetClientBodyMode(mode: number): LuaMultiReturn<[undefined]>
     GetClientBodyMode(): number
-    SetDimensions(dimX: number, dimY: number, dimZ: number): undefined
-    SetVoxelSize(size: number): undefined
+    SetDimensions(dimX: number, dimY: number, dimZ: number): LuaMultiReturn<[undefined]>
+    SetVoxelSize(size: number): LuaMultiReturn<[undefined]>
     GetVoxelSize(): number
     GetGrid(): VoxelGrid
     GetSolidCount(): number
-    MarkGeometryDirty(): undefined
+    MarkGeometryDirty(): LuaMultiReturn<[undefined]>
     MarkRegionDirty(
       x0: number,
       y0: number,
@@ -204,92 +204,100 @@ declare module 'maker/internal' {
       x1: number,
       y1: number,
       z1: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     IsGeometryDirty(): boolean
-    RebuildGeometry(): undefined
-    SetMaterial(material: Material): undefined
+    RebuildGeometry(): LuaMultiReturn<[undefined]>
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
     GetMaterial(): Material
     GetPaletteDomain(): number
     GetPaletteBank(): number
     GetPaletteSlot(): number
-    SetPaletteBank(bank: number): undefined
+    SetPaletteBank(bank: number): LuaMultiReturn<[undefined]>
     GetVertexCount(): number
     GetMeshLodLevel(): number
     IsStatic(): boolean
     IsTumbling(): boolean
     IsReSettling(): boolean
-    SetDestructible(destructible: boolean): undefined
+    SetDestructible(destructible: boolean): LuaMultiReturn<[undefined]>
     IsDestructible(): boolean
-    SetEvictable(evictable: boolean): undefined
+    SetEvictable(evictable: boolean): LuaMultiReturn<[undefined]>
     IsEvictable(): boolean
-    SetCollidable(collidable: boolean): undefined
+    SetCollidable(collidable: boolean): LuaMultiReturn<[undefined]>
     IsCollidable(): boolean
-    SetDensity(density: number): undefined
+    SetDensity(density: number): LuaMultiReturn<[undefined]>
     GetDensity(): number
     GetMass(): number
     GetSolidVolume(): number
-    SetBuoyancy(buoyancy: number): undefined
+    SetBuoyancy(buoyancy: number): LuaMultiReturn<[undefined]>
     GetBuoyancy(): number
-    SetComOffset(offset: Vector3): undefined
+    SetComOffset(offset: Vector3): LuaMultiReturn<[undefined]>
     GetComOffset(): Vector3
     GetLinearVelocity(): Vector3
-    SetLinearVelocity(velocity: Vector3): undefined
+    SetLinearVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
     GetAngularVelocity(): Vector3
-    SetAngularVelocity(velocity: Vector3): undefined
-    SetLinearDamping(damping: number): undefined
+    SetAngularVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
+    SetLinearDamping(damping: number): LuaMultiReturn<[undefined]>
     GetLinearDamping(): number
-    SetAngularDamping(damping: number): undefined
+    SetAngularDamping(damping: number): LuaMultiReturn<[undefined]>
     GetAngularDamping(): number
-    SetGravityFactor(factor: number): undefined
+    SetGravityFactor(factor: number): LuaMultiReturn<[undefined]>
     GetGravityFactor(): number
-    SetUseGravity(enable: boolean): undefined
+    SetUseGravity(enable: boolean): LuaMultiReturn<[undefined]>
     GetUseGravity(): boolean
-    SetCcdEnabled(enable: boolean): undefined
+    SetCcdEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     IsCcdEnabled(): boolean
-    SetDirectionalAngularDamping(localAxis: Vector3, damping: number, maxTorque?: number): undefined
-    ClearDirectionalAngularDamping(localAxis: Vector3): undefined
-    ApplyForce(force: Vector3): undefined
-    ApplyForce(force: Vector3, worldPosition: Vector3): undefined
-    ApplyImpulse(impulse: Vector3): undefined
-    ApplyImpulse(impulse: Vector3, worldPosition: Vector3): undefined
-    ApplyTorque(torque: Vector3): undefined
-    ApplyTorqueImpulse(torqueImpulse: Vector3): undefined
-    ResetForces(): undefined
+    SetDirectionalAngularDamping(
+      localAxis: Vector3,
+      damping: number,
+      maxTorque?: number,
+    ): LuaMultiReturn<[undefined]>
+    ClearDirectionalAngularDamping(localAxis: Vector3): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector3): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector3, worldPosition: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3): LuaMultiReturn<[undefined]>
+    ApplyImpulse(impulse: Vector3, worldPosition: Vector3): LuaMultiReturn<[undefined]>
+    ApplyTorque(torque: Vector3): LuaMultiReturn<[undefined]>
+    ApplyTorqueImpulse(torqueImpulse: Vector3): LuaMultiReturn<[undefined]>
+    ResetForces(): LuaMultiReturn<[undefined]>
     GetVelocityAtPoint(worldPosition: Vector3): Vector3
-    Activate(): undefined
+    Activate(): LuaMultiReturn<[undefined]>
     IsActive(): boolean
-    SetFriction(friction: number): undefined
+    SetFriction(friction: number): LuaMultiReturn<[undefined]>
     GetFriction(): number
-    ResetFrictionToWorldDefault(): undefined
+    ResetFrictionToWorldDefault(): LuaMultiReturn<[undefined]>
     HasFrictionOverride(): boolean
-    SetRestitution(restitution: number): undefined
+    SetRestitution(restitution: number): LuaMultiReturn<[undefined]>
     GetRestitution(): number
-    ResetRestitutionToWorldDefault(): undefined
+    ResetRestitutionToWorldDefault(): LuaMultiReturn<[undefined]>
     HasRestitutionOverride(): boolean
-    SetCollisionLayer(layer: number): undefined
+    SetCollisionLayer(layer: number): LuaMultiReturn<[undefined]>
     GetCollisionLayer(): number
-    SetCollisionMask(mask: number): undefined
+    SetCollisionMask(mask: number): LuaMultiReturn<[undefined]>
     GetCollisionMask(): number
-    SetCollisionLayerAndMask(layer: number, mask: number): undefined
-    SetCollisionGroup(group: number): undefined
+    SetCollisionLayerAndMask(layer: number, mask: number): LuaMultiReturn<[undefined]>
+    SetCollisionGroup(group: number): LuaMultiReturn<[undefined]>
     GetCollisionGroup(): number
     GetVolumeId(): number
-    SetCollisionShapeAuto(): undefined
-    SetCollisionBox(size: Vector3, localOffset?: Vector3, localRotation?: Quaternion): undefined
-    SetCollisionSphere(diameter: number, localOffset?: Vector3): undefined
+    SetCollisionShapeAuto(): LuaMultiReturn<[undefined]>
+    SetCollisionBox(
+      size: Vector3,
+      localOffset?: Vector3,
+      localRotation?: Quaternion,
+    ): LuaMultiReturn<[undefined]>
+    SetCollisionSphere(diameter: number, localOffset?: Vector3): LuaMultiReturn<[undefined]>
     SetCollisionCapsule(
       diameter: number,
       height: number,
       localOffset?: Vector3,
       localRotation?: Quaternion,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetCollisionCylinder(
       diameter?: number,
       height?: number,
       localOffset?: Vector3,
       localRotation?: Quaternion,
-    ): undefined
-    SetCollisionCylinderAuto(localAxis: Vector3): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetCollisionCylinderAuto(localAxis: Vector3): LuaMultiReturn<[undefined]>
     GetCollisionShapeType(): VoxelCollisionShapeType
     GetCollisionShapeSize(): Vector3
     GetCollisionShapeOffset(): Vector3
@@ -297,11 +305,11 @@ declare module 'maker/internal' {
     GetAssembly(): VoxelAssembly
     GetAssemblyRootVolume(): VoxelVolume
     IsAssemblyRoot(): boolean
-    SetVoxelModel(model: VoxelModel): undefined
+    SetVoxelModel(model: VoxelModel): LuaMultiReturn<[undefined]>
     GetVoxelModel(): VoxelModel
     GetVoxelModelName(): string
     HasVoxelModel(): boolean
-    DetachFromVoxelModel(): undefined
+    DetachFromVoxelModel(): LuaMultiReturn<[undefined]>
   }
   const VoxelVolume: {}
   const VOXEL_CLIENT_PRESENTATION_ONLY: number

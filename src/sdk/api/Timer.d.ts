@@ -30,7 +30,7 @@ declare module 'maker/internal' {
     GetTimeSinceEpoch(): number
     GetTimeSinceEpochMs(): number
     GetTimeStamp(): string
-    Sleep(mSec: number): undefined
+    Sleep(mSec: number): LuaMultiReturn<[undefined]>
   }
   const Time: Pick<Time, 'GetTimeSinceEpochMs'>
   function GetTime(): Time

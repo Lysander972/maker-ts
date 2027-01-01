@@ -61,57 +61,66 @@ declare module 'maker/internal' {
     lodLevel: number
     worldBoundingBox: BoundingBox
     modelAttr: ResourceRef
-    SetBox(size: Vector3, position?: Vector3, rotation?: Quaternion): undefined
-    SetSphere(diameter: number, position?: Vector3, rotation?: Quaternion): undefined
-    SetStaticPlane(position?: Vector3, rotation?: Quaternion): undefined
+    SetBox(size: Vector3, position?: Vector3, rotation?: Quaternion): LuaMultiReturn<[undefined]>
+    SetSphere(
+      diameter: number,
+      position?: Vector3,
+      rotation?: Quaternion,
+    ): LuaMultiReturn<[undefined]>
+    SetStaticPlane(position?: Vector3, rotation?: Quaternion): LuaMultiReturn<[undefined]>
     SetCylinder(
       diameter: number,
       height: number,
       position?: Vector3,
       rotation?: Quaternion,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetCapsule(
       diameter: number,
       height: number,
       position?: Vector3,
       rotation?: Quaternion,
-    ): undefined
-    SetCone(diameter: number, height: number, position?: Vector3, rotation?: Quaternion): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetCone(
+      diameter: number,
+      height: number,
+      position?: Vector3,
+      rotation?: Quaternion,
+    ): LuaMultiReturn<[undefined]>
     SetTriangleMesh(
       model: Model,
       lodLevel?: number,
       scale?: Vector3,
       position?: Vector3,
       rotation?: Quaternion,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetCustomTriangleMesh(
       custom: CustomGeometry,
       scale?: Vector3,
       position?: Vector3,
       rotation?: Quaternion,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetConvexHull(
       model: Model,
       lodLevel?: number,
       scale?: Vector3,
       position?: Vector3,
       rotation?: Quaternion,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     SetCustomConvexHull(
       custom: CustomGeometry,
       scale?: Vector3,
       position?: Vector3,
       rotation?: Quaternion,
-    ): undefined
-    SetTerrain(lodLevel?: number): undefined
-    SetShapeType(type: ShapeType): undefined
-    SetSize(size: Vector3): undefined
-    SetPosition(position: Vector3): undefined
-    SetRotation(rotation: Quaternion): undefined
-    SetTransform(position: Vector3, rotation: Quaternion): undefined
-    SetMargin(margin: number): undefined
-    SetModel(model: Model): undefined
-    SetLodLevel(lodLevel: number): undefined
+    ): LuaMultiReturn<[undefined]>
+    SetTerrain(lodLevel?: number): LuaMultiReturn<[undefined]>
+    SetShapeType(type: ShapeType): LuaMultiReturn<[undefined]>
+    SetSize(size: Vector3): LuaMultiReturn<[undefined]>
+    SetPosition(position: Vector3): LuaMultiReturn<[undefined]>
+    SetRotation(rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetTransform(position: Vector3, rotation: Quaternion): LuaMultiReturn<[undefined]>
+    SetMargin(margin: number): LuaMultiReturn<[undefined]>
+    SetModel(model: Model): LuaMultiReturn<[undefined]>
+    SetLodLevel(lodLevel: number): LuaMultiReturn<[undefined]>
     GetPhysicsWorld(): PhysicsWorld
     GetShapeType(): ShapeType
     GetSize(): Vector3

@@ -10,12 +10,12 @@ declare module 'maker/internal' {
     interpolationMode: InterpolationMode
     GetPoint(f: number): Variant
     GetKnot(index: number): Variant
-    SetKnot(knot: VariantInput, param1: number): undefined
-    AddKnot(knot: VariantInput): undefined
-    AddKnot(knot: VariantInput, index: number): undefined
-    RemoveKnot(): undefined
-    RemoveKnot(index: number): undefined
-    Clear(): undefined
+    SetKnot(knot: VariantInput, param1: number): LuaMultiReturn<[undefined]>
+    AddKnot(knot: VariantInput): LuaMultiReturn<[undefined]>
+    AddKnot(knot: VariantInput, index: number): LuaMultiReturn<[undefined]>
+    RemoveKnot(): LuaMultiReturn<[undefined]>
+    RemoveKnot(index: number): LuaMultiReturn<[undefined]>
+    Clear(): LuaMultiReturn<[undefined]>
   }
   const Spline: {
     (mode: InterpolationMode): Spline

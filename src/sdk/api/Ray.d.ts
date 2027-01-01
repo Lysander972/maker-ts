@@ -4,7 +4,7 @@ declare module 'maker/internal' {
     // @operator eq(Ray): boolean
     origin: Vector3
     direction: Vector3
-    Define(origin: Vector3, direction: Vector3): undefined
+    Define(origin: Vector3, direction: Vector3): LuaMultiReturn<[undefined]>
     Project(point: Vector3): Vector3
     Distance(point: Vector3): number
     ClosestPoint(ray: Ray): Vector3

@@ -13,8 +13,8 @@ declare module 'maker/internal' {
     m11: number
     ZERO: Matrix2
     IDENTITY: Matrix2
-    SetScale(scale: Vector2): undefined
-    SetScale(scale: number): undefined
+    SetScale(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetScale(scale: number): LuaMultiReturn<[undefined]>
     Scale(): Vector2
     Transpose(): Matrix2
     Scaled(scale: Vector2): Matrix2

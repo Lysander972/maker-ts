@@ -11,8 +11,8 @@ declare module 'maker/internal' {
   > {
     selectionColor: Color
     hoverColor: Color
-    SetSelectionColor(color: Color): undefined
-    SetHoverColor(color: Color): undefined
+    SetSelectionColor(color: Color): LuaMultiReturn<[undefined]>
+    SetHoverColor(color: Color): LuaMultiReturn<[undefined]>
     GetSelectionColor(): Color
     GetHoverColor(): Color
   }

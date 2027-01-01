@@ -15,9 +15,9 @@ declare module 'maker/internal' {
     ownerBodyAnchor: Vector2
     otherBodyAnchor: Vector2
     maxLength: number
-    SetOwnerBodyAnchor(anchor: Vector2): undefined
-    SetOtherBodyAnchor(anchor: Vector2): undefined
-    SetMaxLength(maxLength: number): undefined
+    SetOwnerBodyAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetOtherBodyAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetMaxLength(maxLength: number): LuaMultiReturn<[undefined]>
     GetOwnerBodyAnchor(): Vector2
     GetOtherBodyAnchor(): Vector2
     GetMaxLength(): number

@@ -5,9 +5,9 @@ declare module 'maker/internal' {
     'vertexCount' | 'SetVertexCount' | 'SetVertex' | 'SetVertices' | 'GetVertexCount' | 'GetVertex'
   > {
     vertexCount: number
-    SetVertexCount(count: number): undefined
-    SetVertex(index: number, vertex: Vector2): undefined
-    SetVertices(vertices: ReadonlyArray<Vector2>): undefined
+    SetVertexCount(count: number): LuaMultiReturn<[undefined]>
+    SetVertex(index: number, vertex: Vector2): LuaMultiReturn<[undefined]>
+    SetVertices(vertices: ReadonlyArray<Vector2>): LuaMultiReturn<[undefined]>
     GetVertexCount(): number
     GetVertex(index: number): Vector2
   }

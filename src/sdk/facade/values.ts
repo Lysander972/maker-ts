@@ -595,297 +595,300 @@ export class SceneResolverValue {
  * @need implementation: impl-sdk-return-contract
  */
 export class EngineBindings {
+  private static isBound(binding: unknown): boolean {
+    return binding !== undefined
+  }
   private constructor() {}
   public static get AimOffset(): boolean {
-    return Raw.AimOffset !== undefined
+    return EngineBindings.isBound(Raw.AimOffset)
   }
   public static get Animatable(): boolean {
-    return Raw.Animatable !== undefined
+    return EngineBindings.isBound(Raw.Animatable)
   }
   public static get AnimatedSprite2D(): boolean {
-    return Raw.AnimatedSprite2D !== undefined
+    return EngineBindings.isBound(Raw.AnimatedSprite2D)
   }
   public static get AnimationKeyFrame(): boolean {
-    return Raw.AnimationKeyFrame !== undefined
+    return EngineBindings.isBound(Raw.AnimationKeyFrame)
   }
   public static get AnimationController(): boolean {
-    return Raw.AnimationController !== undefined
+    return EngineBindings.isBound(Raw.AnimationController)
   }
   public static get AnimationStateMachine(): boolean {
-    return Raw.AnimationStateMachine !== undefined
+    return EngineBindings.isBound(Raw.AnimationStateMachine)
   }
   public static get AttributeInfo(): boolean {
-    return Raw.AttributeInfo !== undefined
+    return EngineBindings.isBound(Raw.AttributeInfo)
   }
   public static get Billboard(): boolean {
-    return Raw.Billboard !== undefined
+    return EngineBindings.isBound(Raw.Billboard)
   }
   public static get BillboardSet(): boolean {
-    return Raw.BillboardSet !== undefined
+    return EngineBindings.isBound(Raw.BillboardSet)
   }
   public static get BlendSpaceResource(): boolean {
-    return Raw.BlendSpaceResource !== undefined
+    return EngineBindings.isBound(Raw.BlendSpaceResource)
   }
   public static get BlendSpace1D(): boolean {
-    return Raw.BlendSpace1D !== undefined
+    return EngineBindings.isBound(Raw.BlendSpace1D)
   }
   public static get BlendSpace2D(): boolean {
-    return Raw.BlendSpace2D !== undefined
+    return EngineBindings.isBound(Raw.BlendSpace2D)
   }
   public static get CPUTexture(): boolean {
-    return Raw.CPUTexture !== undefined
+    return EngineBindings.isBound(Raw.CPUTexture)
   }
   public static get CascadeParticleSystemInstance(): boolean {
-    return Raw.CascadeParticleSystemInstance !== undefined
+    return EngineBindings.isBound(Raw.CascadeParticleSystemInstance)
   }
   public static get CollisionBox2D(): boolean {
-    return Raw.CollisionBox2D !== undefined
+    return EngineBindings.isBound(Raw.CollisionBox2D)
   }
   public static get CollisionChain2D(): boolean {
-    return Raw.CollisionChain2D !== undefined
+    return EngineBindings.isBound(Raw.CollisionChain2D)
   }
   public static get CollisionCircle2D(): boolean {
-    return Raw.CollisionCircle2D !== undefined
+    return EngineBindings.isBound(Raw.CollisionCircle2D)
   }
   public static get CollisionEdge2D(): boolean {
-    return Raw.CollisionEdge2D !== undefined
+    return EngineBindings.isBound(Raw.CollisionEdge2D)
   }
   public static get CollisionPolygon2D(): boolean {
-    return Raw.CollisionPolygon2D !== undefined
+    return EngineBindings.isBound(Raw.CollisionPolygon2D)
   }
   public static get RemoteEvent(): boolean {
-    return Raw.RemoteEvent !== undefined
+    return EngineBindings.isBound(Raw.RemoteEvent)
   }
   public static get ConstraintDistance2D(): boolean {
-    return Raw.ConstraintDistance2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintDistance2D)
   }
   public static get ConstraintFriction2D(): boolean {
-    return Raw.ConstraintFriction2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintFriction2D)
   }
   public static get ConstraintGear2D(): boolean {
-    return Raw.ConstraintGear2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintGear2D)
   }
   public static get ConstraintMotor2D(): boolean {
-    return Raw.ConstraintMotor2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintMotor2D)
   }
   public static get ConstraintMouse2D(): boolean {
-    return Raw.ConstraintMouse2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintMouse2D)
   }
   public static get ConstraintPrismatic2D(): boolean {
-    return Raw.ConstraintPrismatic2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintPrismatic2D)
   }
   public static get ConstraintPulley2D(): boolean {
-    return Raw.ConstraintPulley2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintPulley2D)
   }
   public static get ConstraintRevolute2D(): boolean {
-    return Raw.ConstraintRevolute2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintRevolute2D)
   }
   public static get ConstraintRope2D(): boolean {
-    return Raw.ConstraintRope2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintRope2D)
   }
   public static get ConstraintWeld2D(): boolean {
-    return Raw.ConstraintWeld2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintWeld2D)
   }
   public static get ConstraintWheel2D(): boolean {
-    return Raw.ConstraintWheel2D !== undefined
+    return EngineBindings.isBound(Raw.ConstraintWheel2D)
   }
   public static get CrowdManager(): boolean {
-    return Raw.CrowdManager !== undefined
+    return EngineBindings.isBound(Raw.CrowdManager)
   }
   public static get CustomGeometryVertex(): boolean {
-    return Raw.CustomGeometryVertex !== undefined
+    return EngineBindings.isBound(Raw.CustomGeometryVertex)
   }
   public static get DecalSet(): boolean {
-    return Raw.DecalSet !== undefined
+    return EngineBindings.isBound(Raw.DecalSet)
   }
   public static get DepthOfField(): boolean {
-    return Raw.DepthOfField !== undefined
+    return EngineBindings.isBound(Raw.DepthOfField)
   }
   public static get DownloadTask(): boolean {
-    return Raw.DownloadTask !== undefined
+    return EngineBindings.isBound(Raw.DownloadTask)
   }
   public static get DynamicNavigationMesh(): boolean {
-    return Raw.DynamicNavigationMesh !== undefined
+    return EngineBindings.isBound(Raw.DynamicNavigationMesh)
   }
   public static get FileSelectorEntry(): boolean {
-    return Raw.FileSelectorEntry !== undefined
+    return EngineBindings.isBound(Raw.FileSelectorEntry)
   }
   public static get FontManager(): boolean {
-    return Raw.FontManager !== undefined
+    return EngineBindings.isBound(Raw.FontManager)
   }
   public static get GrassField(): boolean {
-    return Raw.GrassField !== undefined
+    return EngineBindings.isBound(Raw.GrassField)
   }
   public static get HttpResponse(): boolean {
-    return Raw.HttpResponse !== undefined
+    return EngineBindings.isBound(Raw.HttpResponse)
   }
   public static get IKConstraint(): boolean {
-    return Raw.IKConstraint !== undefined
+    return EngineBindings.isBound(Raw.IKConstraint)
   }
   public static get IKEffector(): boolean {
-    return Raw.IKEffector !== undefined
+    return EngineBindings.isBound(Raw.IKEffector)
   }
   public static get IKSolver(): boolean {
-    return Raw.IKSolver !== undefined
+    return EngineBindings.isBound(Raw.IKSolver)
   }
   public static get JSONObject(): boolean {
-    return Raw.JSONObject !== undefined
+    return EngineBindings.isBound(Raw.JSONObject)
   }
   public static get KawaiiPhysicsCollisionLimitBase(): boolean {
-    return Raw.KawaiiPhysicsCollisionLimitBase !== undefined
+    return EngineBindings.isBound(Raw.KawaiiPhysicsCollisionLimitBase)
   }
   public static get HierarchyContainer(): boolean {
-    return Raw.HierarchyContainer !== undefined
+    return EngineBindings.isBound(Raw.HierarchyContainer)
   }
   public static get LocalFogVolume(): boolean {
-    return Raw.LocalFogVolume !== undefined
+    return EngineBindings.isBound(Raw.LocalFogVolume)
   }
   public static get ModelMorph(): boolean {
-    return Raw.ModelMorph !== undefined
+    return EngineBindings.isBound(Raw.ModelMorph)
   }
   public static get NVGglyphPosition(): boolean {
-    return Raw.NVGglyphPosition !== undefined
+    return EngineBindings.isBound(Raw.NVGglyphPosition)
   }
   public static get NVGtextRow(): boolean {
-    return Raw.NVGtextRow !== undefined
+    return EngineBindings.isBound(Raw.NVGtextRow)
   }
   public static get NavArea(): boolean {
-    return Raw.NavArea !== undefined
+    return EngineBindings.isBound(Raw.NavArea)
   }
   public static get Navigable(): boolean {
-    return Raw.Navigable !== undefined
+    return EngineBindings.isBound(Raw.Navigable)
   }
   public static get NavigationGeometryInfo(): boolean {
-    return Raw.NavigationGeometryInfo !== undefined
+    return EngineBindings.isBound(Raw.NavigationGeometryInfo)
   }
   public static get NetworkPriority(): boolean {
-    return Raw.NetworkPriority !== undefined
+    return EngineBindings.isBound(Raw.NetworkPriority)
   }
   public static get Octree(): boolean {
-    return Raw.Octree !== undefined
+    return EngineBindings.isBound(Raw.Octree)
   }
   public static get OffMeshConnection(): boolean {
-    return Raw.OffMeshConnection !== undefined
+    return EngineBindings.isBound(Raw.OffMeshConnection)
   }
   public static get PackageEntry(): boolean {
-    return Raw.PackageEntry !== undefined
+    return EngineBindings.isBound(Raw.PackageEntry)
   }
   public static get Paintable(): boolean {
-    return Raw.Paintable !== undefined
+    return EngineBindings.isBound(Raw.Paintable)
   }
   public static get ParameterContext(): boolean {
-    return Raw.ParameterContext !== undefined
+    return EngineBindings.isBound(Raw.ParameterContext)
   }
   public static get ParticleEmitter(): boolean {
-    return Raw.ParticleEmitter !== undefined
+    return EngineBindings.isBound(Raw.ParticleEmitter)
   }
   public static get ParticleEmitter2D(): boolean {
-    return Raw.ParticleEmitter2D !== undefined
+    return EngineBindings.isBound(Raw.ParticleEmitter2D)
   }
   public static get PrefabReference(): boolean {
-    return Raw.PrefabReference !== undefined
+    return EngineBindings.isBound(Raw.PrefabReference)
   }
   public static get ProceduralSky(): boolean {
-    return Raw.ProceduralSky !== undefined
+    return EngineBindings.isBound(Raw.ProceduralSky)
   }
   public static get Renderer2D(): boolean {
-    return Raw.Renderer2D !== undefined
+    return EngineBindings.isBound(Raw.Renderer2D)
   }
   public static get ResourceWithMetadata(): boolean {
-    return Raw.ResourceWithMetadata !== undefined
+    return EngineBindings.isBound(Raw.ResourceWithMetadata)
   }
   public static get RibbonTrail(): boolean {
-    return Raw.RibbonTrail !== undefined
+    return EngineBindings.isBound(Raw.RibbonTrail)
   }
   public static get SceneArchive(): boolean {
-    return Raw.SceneArchive !== undefined
+    return EngineBindings.isBound(Raw.SceneArchive)
   }
   public static get SkinTextureBuffer(): boolean {
-    return Raw.SkinTextureBuffer !== undefined
+    return EngineBindings.isBound(Raw.SkinTextureBuffer)
   }
   public static get SkyAtmosphere(): boolean {
-    return Raw.SkyAtmosphere !== undefined
+    return EngineBindings.isBound(Raw.SkyAtmosphere)
   }
   public static get SkyLightCapture(): boolean {
-    return Raw.SkyLightCapture !== undefined
+    return EngineBindings.isBound(Raw.SkyLightCapture)
   }
   public static get SoundListener(): boolean {
-    return Raw.SoundListener !== undefined
+    return EngineBindings.isBound(Raw.SoundListener)
   }
   public static get SoundSource3D(): boolean {
-    return Raw.SoundSource3D !== undefined
+    return EngineBindings.isBound(Raw.SoundSource3D)
   }
   public static get SpineInstance(): boolean {
-    return Raw.SpineInstance !== undefined
+    return EngineBindings.isBound(Raw.SpineInstance)
   }
   public static get SplinePath(): boolean {
-    return Raw.SplinePath !== undefined
+    return EngineBindings.isBound(Raw.SplinePath)
   }
   public static get StaticModelGroup(): boolean {
-    return Raw.StaticModelGroup !== undefined
+    return EngineBindings.isBound(Raw.StaticModelGroup)
   }
   public static get StaticModelMerger(): boolean {
-    return Raw.StaticModelMerger !== undefined
+    return EngineBindings.isBound(Raw.StaticModelMerger)
   }
   public static get StaticSprite2D(): boolean {
-    return Raw.StaticSprite2D !== undefined
+    return EngineBindings.isBound(Raw.StaticSprite2D)
   }
   public static get StretchableSprite2D(): boolean {
-    return Raw.StretchableSprite2D !== undefined
+    return EngineBindings.isBound(Raw.StretchableSprite2D)
   }
   public static get SvgResource(): boolean {
-    return Raw.SvgResource !== undefined
+    return EngineBindings.isBound(Raw.SvgResource)
   }
   public static get TileMap2D(): boolean {
-    return Raw.TileMap2D !== undefined
+    return EngineBindings.isBound(Raw.TileMap2D)
   }
   public static get PropertySet2D(): boolean {
-    return Raw.PropertySet2D !== undefined
+    return EngineBindings.isBound(Raw.PropertySet2D)
   }
   public static get VolumetricCloud(): boolean {
-    return Raw.VolumetricCloud !== undefined
+    return EngineBindings.isBound(Raw.VolumetricCloud)
   }
   public static get VoxelCharacterController(): boolean {
-    return Raw.VoxelCharacterController !== undefined
+    return EngineBindings.isBound(Raw.VoxelCharacterController)
   }
   public static get VoxelConstraint(): boolean {
-    return Raw.VoxelConstraint !== undefined
+    return EngineBindings.isBound(Raw.VoxelConstraint)
   }
   public static get VoxelRollingContact(): boolean {
-    return Raw.VoxelRollingContact !== undefined
+    return EngineBindings.isBound(Raw.VoxelRollingContact)
   }
   public static get VoxelVehicle(): boolean {
-    return Raw.VoxelVehicle !== undefined
+    return EngineBindings.isBound(Raw.VoxelVehicle)
   }
   public static get WaterSurface(): boolean {
-    return Raw.WaterSurface !== undefined
+    return EngineBindings.isBound(Raw.WaterSurface)
   }
   public static get PlaneWaterSurface(): boolean {
-    return Raw.PlaneWaterSurface !== undefined
+    return EngineBindings.isBound(Raw.PlaneWaterSurface)
   }
   public static get GerstnerWaterSurface(): boolean {
-    return Raw.GerstnerWaterSurface !== undefined
+    return EngineBindings.isBound(Raw.GerstnerWaterSurface)
   }
   public static get FFTWaterSurface(): boolean {
-    return Raw.FFTWaterSurface !== undefined
+    return EngineBindings.isBound(Raw.FFTWaterSurface)
   }
   public static get WaterBody(): boolean {
-    return Raw.WaterBody !== undefined
+    return EngineBindings.isBound(Raw.WaterBody)
   }
   public static get CrowdObstacleAvoidanceParams(): boolean {
-    return Raw.CrowdObstacleAvoidanceParams !== undefined
+    return EngineBindings.isBound(Raw.CrowdObstacleAvoidanceParams)
   }
   public static get RefCounted(): boolean {
-    return Raw.RefCounted !== undefined
+    return EngineBindings.isBound(Raw.RefCounted)
   }
   public static get LogicComponent(): boolean {
-    return Raw.LogicComponent !== undefined
+    return EngineBindings.isBound(Raw.LogicComponent)
   }
   public static get LuaFile(): boolean {
-    return Raw.LuaFile !== undefined
+    return EngineBindings.isBound(Raw.LuaFile)
   }
   public static get SceneResolver(): boolean {
-    return Raw.SceneResolver !== undefined
+    return EngineBindings.isBound(Raw.SceneResolver)
   }
 }
 

@@ -37,11 +37,11 @@ declare module 'maker/internal' {
     instanceColor: Color
     useInstanceCustomData: boolean
     instanceCustomData: Vector4
-    SetModel(model: Model): undefined
-    SetMaterial(material: Material): undefined
+    SetModel(model: Model): LuaMultiReturn<[undefined]>
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
     SetMaterial(index: number, material: Material): boolean
-    SetOcclusionLodLevel(level: number): undefined
-    ApplyMaterialList(fileName?: string): undefined
+    SetOcclusionLodLevel(level: number): LuaMultiReturn<[undefined]>
+    ApplyMaterialList(fileName?: string): LuaMultiReturn<[undefined]>
     GetModel(): Model
     GetNumGeometries(): number
     GetMaterial(): Material
@@ -49,9 +49,9 @@ declare module 'maker/internal' {
     GetOcclusionLodLevel(): number
     IsInside(point: Vector3): boolean
     IsInsideLocal(point: Vector3): boolean
-    SetInstanceColor(color: Color): undefined
+    SetInstanceColor(color: Color): LuaMultiReturn<[undefined]>
     GetInstanceColor(): Color
-    SetInstanceCustomData(data: Vector4): undefined
+    SetInstanceCustomData(data: Vector4): LuaMultiReturn<[undefined]>
     GetInstanceCustomData(): Vector4
   }
   const StaticModel: {}

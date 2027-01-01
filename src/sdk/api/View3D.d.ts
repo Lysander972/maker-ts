@@ -18,10 +18,10 @@ declare module 'maker/internal' {
   > {
     format: number
     autoUpdate: boolean
-    SetView(scene: Scene, camera: Camera, ownScene?: boolean): undefined
-    SetFormat(format: number): undefined
-    SetAutoUpdate(enable: boolean): undefined
-    QueueUpdate(): undefined
+    SetView(scene: Scene, camera: Camera, ownScene?: boolean): LuaMultiReturn<[undefined]>
+    SetFormat(format: number): LuaMultiReturn<[undefined]>
+    SetAutoUpdate(enable: boolean): LuaMultiReturn<[undefined]>
+    QueueUpdate(): LuaMultiReturn<[undefined]>
     GetFormat(): number
     GetAutoUpdate(): boolean
     GetScene(): Scene

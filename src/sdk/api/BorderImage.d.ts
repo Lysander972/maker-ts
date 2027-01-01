@@ -33,15 +33,15 @@ declare module 'maker/internal' {
     hoverOffset: IntVector2
     blendMode: BlendMode
     tiled: boolean
-    SetTexture(texture: Texture): undefined
-    SetImageRect(rect: IntRect): undefined
-    SetFullImageRect(): undefined
-    SetBorder(rect: IntRect): undefined
-    SetImageBorder(rect: IntRect): undefined
-    SetHoverOffset(offset: IntVector2): undefined
-    SetHoverOffset(x: number, y: number): undefined
-    SetBlendMode(mode: BlendMode): undefined
-    SetTiled(enable: boolean): undefined
+    SetTexture(texture: Texture): LuaMultiReturn<[undefined]>
+    SetImageRect(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetFullImageRect(): LuaMultiReturn<[undefined]>
+    SetBorder(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetImageBorder(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetHoverOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetHoverOffset(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetBlendMode(mode: BlendMode): LuaMultiReturn<[undefined]>
+    SetTiled(enable: boolean): LuaMultiReturn<[undefined]>
     GetTexture(): Texture
     GetImageRect(): IntRect
     GetBorder(): IntRect

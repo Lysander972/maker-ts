@@ -60,21 +60,21 @@ declare module 'maker/internal' {
     useDrawRect: boolean
     textureRect: Rect
     useTextureRect: boolean
-    SetSprite(sprite: Sprite2D): undefined
-    SetBlendMode(mode: BlendMode): undefined
-    SetFlip(flipX: boolean, flipY: boolean, swapXY?: boolean): undefined
-    SetFlipX(flipX: boolean): undefined
-    SetFlipY(flipY: boolean): undefined
-    SetSwapXY(swapXY: boolean): undefined
-    SetColor(color: Color): undefined
-    SetAlpha(alpha: number): undefined
-    SetUseHotSpot(useHotSpot: boolean): undefined
-    SetHotSpot(hotspot: Vector2): undefined
-    SetUseDrawRect(useDrawRect: boolean): undefined
-    SetDrawRect(rect: Rect): undefined
-    SetUseTextureRect(useTextureRect: boolean): undefined
-    SetTextureRect(rect: Rect): undefined
-    SetCustomMaterial(customMaterial: Material): undefined
+    SetSprite(sprite: Sprite2D): LuaMultiReturn<[undefined]>
+    SetBlendMode(mode: BlendMode): LuaMultiReturn<[undefined]>
+    SetFlip(flipX: boolean, flipY: boolean, swapXY?: boolean): LuaMultiReturn<[undefined]>
+    SetFlipX(flipX: boolean): LuaMultiReturn<[undefined]>
+    SetFlipY(flipY: boolean): LuaMultiReturn<[undefined]>
+    SetSwapXY(swapXY: boolean): LuaMultiReturn<[undefined]>
+    SetColor(color: Color): LuaMultiReturn<[undefined]>
+    SetAlpha(alpha: number): LuaMultiReturn<[undefined]>
+    SetUseHotSpot(useHotSpot: boolean): LuaMultiReturn<[undefined]>
+    SetHotSpot(hotspot: Vector2): LuaMultiReturn<[undefined]>
+    SetUseDrawRect(useDrawRect: boolean): LuaMultiReturn<[undefined]>
+    SetDrawRect(rect: Rect): LuaMultiReturn<[undefined]>
+    SetUseTextureRect(useTextureRect: boolean): LuaMultiReturn<[undefined]>
+    SetTextureRect(rect: Rect): LuaMultiReturn<[undefined]>
+    SetCustomMaterial(customMaterial: Material): LuaMultiReturn<[undefined]>
     GetSprite(): Sprite2D
     GetBlendMode(): BlendMode
     GetFlipX(): boolean

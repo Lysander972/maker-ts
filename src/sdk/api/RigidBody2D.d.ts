@@ -69,26 +69,26 @@ declare module 'maker/internal' {
     awake: boolean
     linearVelocity: Vector2
     angularVelocity: number
-    SetBodyType(bodyType: BodyType2D): undefined
-    SetMass(mass: number): undefined
-    SetInertia(inertia: number): undefined
-    SetMassCenter(center: Vector2): undefined
-    SetUseFixtureMass(useFixtureMass: boolean): undefined
-    SetLinearDamping(linearDamping: number): undefined
-    SetAngularDamping(angularDamping: number): undefined
-    SetAllowSleep(allowSleep: boolean): undefined
-    SetFixedRotation(fixedRotation: boolean): undefined
-    SetBullet(bullet: boolean): undefined
-    SetGravityScale(gravityScale: number): undefined
-    SetAwake(awake: boolean): undefined
-    SetLinearVelocity(linearVelocity: Vector2): undefined
-    SetAngularVelocity(angularVelocity: number): undefined
-    ApplyForce(force: Vector2, point: Vector2, wake: boolean): undefined
-    ApplyForceToCenter(force: Vector2, wake: boolean): undefined
-    ApplyTorque(torque: number, wake: boolean): undefined
-    ApplyLinearImpulse(impulse: Vector2, point: Vector2, wake: boolean): undefined
-    ApplyLinearImpulseToCenter(impulse: Vector2, wake: boolean): undefined
-    ApplyAngularImpulse(impulse: number, wake: boolean): undefined
+    SetBodyType(bodyType: BodyType2D): LuaMultiReturn<[undefined]>
+    SetMass(mass: number): LuaMultiReturn<[undefined]>
+    SetInertia(inertia: number): LuaMultiReturn<[undefined]>
+    SetMassCenter(center: Vector2): LuaMultiReturn<[undefined]>
+    SetUseFixtureMass(useFixtureMass: boolean): LuaMultiReturn<[undefined]>
+    SetLinearDamping(linearDamping: number): LuaMultiReturn<[undefined]>
+    SetAngularDamping(angularDamping: number): LuaMultiReturn<[undefined]>
+    SetAllowSleep(allowSleep: boolean): LuaMultiReturn<[undefined]>
+    SetFixedRotation(fixedRotation: boolean): LuaMultiReturn<[undefined]>
+    SetBullet(bullet: boolean): LuaMultiReturn<[undefined]>
+    SetGravityScale(gravityScale: number): LuaMultiReturn<[undefined]>
+    SetAwake(awake: boolean): LuaMultiReturn<[undefined]>
+    SetLinearVelocity(linearVelocity: Vector2): LuaMultiReturn<[undefined]>
+    SetAngularVelocity(angularVelocity: number): LuaMultiReturn<[undefined]>
+    ApplyForce(force: Vector2, point: Vector2, wake: boolean): LuaMultiReturn<[undefined]>
+    ApplyForceToCenter(force: Vector2, wake: boolean): LuaMultiReturn<[undefined]>
+    ApplyTorque(torque: number, wake: boolean): LuaMultiReturn<[undefined]>
+    ApplyLinearImpulse(impulse: Vector2, point: Vector2, wake: boolean): LuaMultiReturn<[undefined]>
+    ApplyLinearImpulseToCenter(impulse: Vector2, wake: boolean): LuaMultiReturn<[undefined]>
+    ApplyAngularImpulse(impulse: number, wake: boolean): LuaMultiReturn<[undefined]>
     GetBodyType(): BodyType2D
     GetMass(): number
     GetInertia(): number

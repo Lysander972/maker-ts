@@ -15,9 +15,9 @@ declare module 'maker/internal' {
     anchor: Vector2
     maxForce: number
     maxTorque: number
-    SetAnchor(anchor: Vector2): undefined
-    SetMaxForce(maxForce: number): undefined
-    SetMaxTorque(maxTorque: number): undefined
+    SetAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetMaxForce(maxForce: number): LuaMultiReturn<[undefined]>
+    SetMaxTorque(maxTorque: number): LuaMultiReturn<[undefined]>
     GetAnchor(): Vector2
     GetMaxForce(): number
     GetMaxTorque(): number

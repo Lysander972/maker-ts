@@ -22,13 +22,15 @@ declare module 'maker/internal' {
     scriptObjectType: string
     CreateObject(scriptObjectType: string): boolean
     CreateObject(scriptFile: LuaFile, scriptObjectType: string): boolean
-    SetScriptFile(scriptFile: LuaFile): undefined
-    SetScriptObjectType(scriptObjectType: string): undefined
-    UnsubscribeFromEvent(eventName: string): undefined
-    UnsubscribeFromEvent(sender: Object, eventName: string): undefined
-    UnsubscribeFromEvents(sender: Object): undefined
-    UnsubscribeFromAllEvents(): undefined
-    UnsubscribeFromAllEventsExcept(exceptionNames: ReadonlyArray<string>): undefined
+    SetScriptFile(scriptFile: LuaFile): LuaMultiReturn<[undefined]>
+    SetScriptObjectType(scriptObjectType: string): LuaMultiReturn<[undefined]>
+    UnsubscribeFromEvent(eventName: string): LuaMultiReturn<[undefined]>
+    UnsubscribeFromEvent(sender: Object, eventName: string): LuaMultiReturn<[undefined]>
+    UnsubscribeFromEvents(sender: Object): LuaMultiReturn<[undefined]>
+    UnsubscribeFromAllEvents(): LuaMultiReturn<[undefined]>
+    UnsubscribeFromAllEventsExcept(
+      exceptionNames: ReadonlyArray<string>,
+    ): LuaMultiReturn<[undefined]>
     HasSubscribedToEvent(eventName: string): boolean
     HasSubscribedToEvent(sender: Object, eventName: string): boolean
     GetScriptFile(): LuaFile

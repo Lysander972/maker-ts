@@ -21,11 +21,15 @@ declare module 'maker/internal' {
     interpolationMethod: InterpMethod
     splineTension: number
     valueType: VariantType
-    SetInterpolationMethod(method: InterpMethod): undefined
-    SetSplineTension(tension: number): undefined
-    SetValueType(valueType: VariantType): undefined
+    SetInterpolationMethod(method: InterpMethod): LuaMultiReturn<[undefined]>
+    SetSplineTension(tension: number): LuaMultiReturn<[undefined]>
+    SetValueType(valueType: VariantType): LuaMultiReturn<[undefined]>
     SetKeyFrame(time: number, value: VariantInput): boolean
-    SetEventFrame(time: number, eventType: StringHash | string, eventData?: VariantMap): undefined
+    SetEventFrame(
+      time: number,
+      eventType: StringHash | string,
+      eventData?: VariantMap,
+    ): LuaMultiReturn<[undefined]>
     GetInterpolationMethod(): InterpMethod
     GetSplineTension(): number
     GetValueType(): VariantType

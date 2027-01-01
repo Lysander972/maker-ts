@@ -23,15 +23,15 @@ declare module 'maker/internal' {
       ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
     ): ReturnType<F>
     AddResourceDir(pathName: string, append?: boolean): boolean
-    ReleaseAllResources(force?: boolean): undefined
+    ReleaseAllResources(force?: boolean): LuaMultiReturn<[undefined]>
     ReloadResource(resource: Resource): boolean
-    ReloadResourceWithDependencies(fileName: string): undefined
-    SetMemoryBudget(type: StringHash | string, budget: number): undefined
-    SetMemoryBudget(type: string, budget: number): undefined
-    SetAutoReloadResources(enable: boolean): undefined
-    SetReturnFailedResources(enable: boolean): undefined
-    SetSearchPackagesFirst(value: boolean): undefined
-    SetFinishBackgroundResourcesMs(ms: number): undefined
+    ReloadResourceWithDependencies(fileName: string): LuaMultiReturn<[undefined]>
+    SetMemoryBudget(type: StringHash | string, budget: number): LuaMultiReturn<[undefined]>
+    SetMemoryBudget(type: string, budget: number): LuaMultiReturn<[undefined]>
+    SetAutoReloadResources(enable: boolean): LuaMultiReturn<[undefined]>
+    SetReturnFailedResources(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSearchPackagesFirst(value: boolean): LuaMultiReturn<[undefined]>
+    SetFinishBackgroundResourcesMs(ms: number): LuaMultiReturn<[undefined]>
     GetFile(name: string): File
     GetResourceAsyncEx(type: string, name: string, sendEventOnFailure?: boolean): Resource
     GetExistingResource(type: string, name: string): Resource
@@ -50,7 +50,7 @@ declare module 'maker/internal' {
     GetPreferredResourceDir(path: string): string
     SanitateResourceName(name: string): string
     SanitateResourceDirName(name: string): string
-    ReleaseResource(type: string, name: string, force?: boolean): undefined
+    ReleaseResource(type: string, name: string, force?: boolean): LuaMultiReturn<[undefined]>
     GetResRefs(uris: ReadonlyArray<string>, includeSelf?: boolean): ReadonlyArray<string>
     GetResRefs(uri: string, includeSelf?: boolean): ReadonlyArray<string>
     GetResInfo(uri: string): ResInfo | undefined

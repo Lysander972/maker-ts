@@ -18,11 +18,11 @@ declare module 'maker/internal' {
     | 'GetNumAttributes'
   > {
     temporary: boolean
-    SetTemporary(enable: boolean): undefined
+    SetTemporary(enable: boolean): LuaMultiReturn<[undefined]>
     IsTemporary(): boolean
-    SetInterceptNetworkUpdate(attributeName: string, enable: boolean): undefined
+    SetInterceptNetworkUpdate(attributeName: string, enable: boolean): LuaMultiReturn<[undefined]>
     GetInterceptNetworkUpdate(attributeName: string): boolean
-    ApplyAttributes(): undefined
+    ApplyAttributes(): LuaMultiReturn<[undefined]>
     GetAttributeInfo(index: number): AttributeInfo
     SetAttribute(index: number, value: VariantInput): boolean
     SetAttribute(name: string, value: VariantInput): boolean

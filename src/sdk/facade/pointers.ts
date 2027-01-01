@@ -67,11 +67,8 @@ export class EngineObjectInstance {
     )
   }
   public SetBlockEvents(block: boolean): void {
-    checkSdkReturn(
-      this.native.SetBlockEvents(block),
-      'Object:SetBlockEvents .emmylua/Object.d.lua:21 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBlockEvents(block)
+    checkSdkReturn(result, 'Object:SetBlockEvents .emmylua/Object.d.lua:21 #1', { kind: 'nil' })
   }
   public GetBlockEvents(): boolean {
     return checkSdkReturn(
@@ -81,7 +78,8 @@ export class EngineObjectInstance {
     )
   }
   public Dispose(): void {
-    checkSdkReturn(this.native.Dispose(), 'Object:Dispose .emmylua/Object.d.lua:27 #1', {
+    const [result] = this.native.Dispose()
+    checkSdkReturn(result, 'Object:Dispose .emmylua/Object.d.lua:27 #1', {
       kind: 'nil',
     })
   }
@@ -114,11 +112,8 @@ export class EngineObjectInstance {
   }
 
   public SendEvent(name: string, data?: Resources.VariantMap): void {
-    checkSdkReturn(
-      this.native.SendEvent(name, data?.native),
-      'Object:SendEvent .emmylua/Object.d.lua:32 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SendEvent(name, data?.native)
+    checkSdkReturn(result, 'Object:SendEvent .emmylua/Object.d.lua:32 #1', { kind: 'nil' })
   }
 }
 export type EngineObject = EngineObjectInstance
@@ -150,71 +145,66 @@ export class AnimatableInstance {
     this.native.objectAnimation = value.native
   }
   public SetAnimationEnabled(enable: boolean): void {
-    checkSdkReturn(
-      this.native.SetAnimationEnabled(enable),
-      'Animatable:SetAnimationEnabled .emmylua/Animatable.d.lua:12 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnimationEnabled(enable)
+    checkSdkReturn(result, 'Animatable:SetAnimationEnabled .emmylua/Animatable.d.lua:12 #1', {
+      kind: 'nil',
+    })
   }
   public SetAnimationTime(time: number): void {
-    checkSdkReturn(
-      this.native.SetAnimationTime(time),
-      'Animatable:SetAnimationTime .emmylua/Animatable.d.lua:16 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAnimationTime(time)
+    checkSdkReturn(result, 'Animatable:SetAnimationTime .emmylua/Animatable.d.lua:16 #1', {
+      kind: 'nil',
+    })
   }
   public SetObjectAnimation(objectAnimation: ObjectAnimation): void {
-    checkSdkReturn(
-      this.native.SetObjectAnimation(objectAnimation.native),
-      'Animatable:SetObjectAnimation .emmylua/Animatable.d.lua:20 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetObjectAnimation(objectAnimation.native)
+    checkSdkReturn(result, 'Animatable:SetObjectAnimation .emmylua/Animatable.d.lua:20 #1', {
+      kind: 'nil',
+    })
   }
   public SetAttributeAnimation(
     name: string,
     attributeAnimation: ValueAnimation,
     ...options: [wrapMode?: number, speed?: number]
   ): void {
-    checkSdkReturn(
-      this.native.SetAttributeAnimation(name, attributeAnimation.native, ...options),
-      'Animatable:SetAttributeAnimation .emmylua/Animatable.d.lua:27 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAttributeAnimation(name, attributeAnimation.native, ...options)
+    checkSdkReturn(result, 'Animatable:SetAttributeAnimation .emmylua/Animatable.d.lua:27 #1', {
+      kind: 'nil',
+    })
   }
   public SetAttributeAnimationWrapMode(name: string, wrapMode: number): void {
+    const [result] = this.native.SetAttributeAnimationWrapMode(name, wrapMode)
     checkSdkReturn(
-      this.native.SetAttributeAnimationWrapMode(name, wrapMode),
+      result,
       'Animatable:SetAttributeAnimationWrapMode .emmylua/Animatable.d.lua:32 #1',
       { kind: 'nil' },
     )
   }
   public SetAttributeAnimationSpeed(name: string, speed: number): void {
+    const [result] = this.native.SetAttributeAnimationSpeed(name, speed)
     checkSdkReturn(
-      this.native.SetAttributeAnimationSpeed(name, speed),
+      result,
       'Animatable:SetAttributeAnimationSpeed .emmylua/Animatable.d.lua:37 #1',
       { kind: 'nil' },
     )
   }
   public SetAttributeAnimationTime(name: string, time: number): void {
-    checkSdkReturn(
-      this.native.SetAttributeAnimationTime(name, time),
-      'Animatable:SetAttributeAnimationTime .emmylua/Animatable.d.lua:42 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetAttributeAnimationTime(name, time)
+    checkSdkReturn(result, 'Animatable:SetAttributeAnimationTime .emmylua/Animatable.d.lua:42 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveObjectAnimation(): void {
-    checkSdkReturn(
-      this.native.RemoveObjectAnimation(),
-      'Animatable:RemoveObjectAnimation .emmylua/Animatable.d.lua:45 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveObjectAnimation()
+    checkSdkReturn(result, 'Animatable:RemoveObjectAnimation .emmylua/Animatable.d.lua:45 #1', {
+      kind: 'nil',
+    })
   }
   public RemoveAttributeAnimation(name: string): void {
-    checkSdkReturn(
-      this.native.RemoveAttributeAnimation(name),
-      'Animatable:RemoveAttributeAnimation .emmylua/Animatable.d.lua:49 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.RemoveAttributeAnimation(name)
+    checkSdkReturn(result, 'Animatable:RemoveAttributeAnimation .emmylua/Animatable.d.lua:49 #1', {
+      kind: 'nil',
+    })
   }
   public GetAnimationEnabled(): boolean {
     return checkSdkReturn(
@@ -287,32 +277,28 @@ export class ParameterContextInstance {
     )
   }
   public SetFloat(name: string, value: number): void {
-    checkSdkReturn(
-      this.native.SetFloat(name, value),
-      'ParameterContext:SetFloat .emmylua/ParameterContext.d.lua:34 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetFloat(name, value)
+    checkSdkReturn(result, 'ParameterContext:SetFloat .emmylua/ParameterContext.d.lua:34 #1', {
+      kind: 'nil',
+    })
   }
   public SetInt(name: string, value: number): void {
-    checkSdkReturn(
-      this.native.SetInt(name, value),
-      'ParameterContext:SetInt .emmylua/ParameterContext.d.lua:39 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetInt(name, value)
+    checkSdkReturn(result, 'ParameterContext:SetInt .emmylua/ParameterContext.d.lua:39 #1', {
+      kind: 'nil',
+    })
   }
   public SetBool(name: string, value: boolean): void {
-    checkSdkReturn(
-      this.native.SetBool(name, value),
-      'ParameterContext:SetBool .emmylua/ParameterContext.d.lua:44 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetBool(name, value)
+    checkSdkReturn(result, 'ParameterContext:SetBool .emmylua/ParameterContext.d.lua:44 #1', {
+      kind: 'nil',
+    })
   }
   public SetTrigger(name: string): void {
-    checkSdkReturn(
-      this.native.SetTrigger(name),
-      'ParameterContext:SetTrigger .emmylua/ParameterContext.d.lua:48 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetTrigger(name)
+    checkSdkReturn(result, 'ParameterContext:SetTrigger .emmylua/ParameterContext.d.lua:48 #1', {
+      kind: 'nil',
+    })
   }
   public GetFloat(name: string): number {
     return checkSdkReturn(
@@ -352,39 +338,36 @@ export class ParameterContextInstance {
     )
   }
   public Clear(): void {
-    checkSdkReturn(
-      this.native.Clear(),
-      'ParameterContext:Clear .emmylua/ParameterContext.d.lua:76 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.Clear()
+    checkSdkReturn(result, 'ParameterContext:Clear .emmylua/ParameterContext.d.lua:76 #1', {
+      kind: 'nil',
+    })
   }
   public ResetToDefaults(): void {
+    const [result] = this.native.ResetToDefaults()
     checkSdkReturn(
-      this.native.ResetToDefaults(),
+      result,
       'ParameterContext:ResetToDefaults .emmylua/ParameterContext.d.lua:79 #1',
       { kind: 'nil' },
     )
   }
   public ResetTriggers(): void {
-    checkSdkReturn(
-      this.native.ResetTriggers(),
-      'ParameterContext:ResetTriggers .emmylua/ParameterContext.d.lua:82 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.ResetTriggers()
+    checkSdkReturn(result, 'ParameterContext:ResetTriggers .emmylua/ParameterContext.d.lua:82 #1', {
+      kind: 'nil',
+    })
   }
   public DebugPrint(): void {
-    checkSdkReturn(
-      this.native.DebugPrint(),
-      'ParameterContext:DebugPrint .emmylua/ParameterContext.d.lua:85 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.DebugPrint()
+    checkSdkReturn(result, 'ParameterContext:DebugPrint .emmylua/ParameterContext.d.lua:85 #1', {
+      kind: 'nil',
+    })
   }
   public SetValue(name: string, value: ApiResources.VariantInstance): void {
-    checkSdkReturn(
-      this.native.SetValue(name, value.native),
-      'ParameterContext:SetValue .emmylua/ParameterContext.d.lua:69 #1',
-      { kind: 'nil' },
-    )
+    const [result] = this.native.SetValue(name, value.native)
+    checkSdkReturn(result, 'ParameterContext:SetValue .emmylua/ParameterContext.d.lua:69 #1', {
+      kind: 'nil',
+    })
   }
 
   public DefineParameter(
@@ -394,8 +377,9 @@ export class ParameterContextInstance {
     min?: number,
     max?: number,
   ): void {
+    const [result] = this.native.DefineParameter(name, kind, value?.native, min, max)
     checkSdkReturn(
-      this.native.DefineParameter(name, kind, value?.native, min, max),
+      result,
       'ParameterContext:DefineParameter .emmylua/ParameterContext.d.lua:25 #1',
       { kind: 'nil' },
     )

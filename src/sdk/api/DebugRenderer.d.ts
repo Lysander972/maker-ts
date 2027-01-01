@@ -36,18 +36,34 @@ declare module 'maker/internal' {
     view: Matrix3x4
     projection: Matrix4
     frustum: Frustum
-    SetLineAntiAlias(enable: boolean): undefined
-    SetView(camera: Camera): undefined
-    AddLine(start: Vector3, end_: Vector3, color: Color, depthTest?: boolean): undefined
-    AddLine(start: Vector3, end_: Vector3, color: number, depthTest?: boolean): undefined
-    AddTriangle(v1: Vector3, v2: Vector3, v3: Vector3, color: Color, depthTest?: boolean): undefined
+    SetLineAntiAlias(enable: boolean): LuaMultiReturn<[undefined]>
+    SetView(camera: Camera): LuaMultiReturn<[undefined]>
+    AddLine(
+      start: Vector3,
+      end_: Vector3,
+      color: Color,
+      depthTest?: boolean,
+    ): LuaMultiReturn<[undefined]>
+    AddLine(
+      start: Vector3,
+      end_: Vector3,
+      color: number,
+      depthTest?: boolean,
+    ): LuaMultiReturn<[undefined]>
+    AddTriangle(
+      v1: Vector3,
+      v2: Vector3,
+      v3: Vector3,
+      color: Color,
+      depthTest?: boolean,
+    ): LuaMultiReturn<[undefined]>
     AddTriangle(
       v1: Vector3,
       v2: Vector3,
       v3: Vector3,
       color: number,
       depthTest?: boolean,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     AddPolygon(
       v1: Vector3,
       v2: Vector3,
@@ -55,7 +71,7 @@ declare module 'maker/internal' {
       v4: Vector3,
       color: Color,
       depthTest?: boolean,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
     AddPolygon(
       v1: Vector3,
       v2: Vector3,
@@ -63,19 +79,24 @@ declare module 'maker/internal' {
       v4: Vector3,
       color: number,
       depthTest?: boolean,
-    ): undefined
-    AddNode(node: Node, scale?: number, depthTest?: boolean): undefined
-    AddBoundingBox(box: BoundingBox, color: Color, depthTest?: boolean, solid?: boolean): undefined
+    ): LuaMultiReturn<[undefined]>
+    AddNode(node: Node, scale?: number, depthTest?: boolean): LuaMultiReturn<[undefined]>
+    AddBoundingBox(
+      box: BoundingBox,
+      color: Color,
+      depthTest?: boolean,
+      solid?: boolean,
+    ): LuaMultiReturn<[undefined]>
     AddBoundingBox(
       box: BoundingBox,
       transform: Matrix3x4,
       color: Color,
       depthTest?: boolean,
       solid?: boolean,
-    ): undefined
-    AddFrustum(frustum: Frustum, color: Color, depthTest?: boolean): undefined
-    AddPolyhedron(poly: Polyhedron, color: Color, depthTest?: boolean): undefined
-    AddSphere(sphere: Sphere, color: Color, depthTest?: boolean): undefined
+    ): LuaMultiReturn<[undefined]>
+    AddFrustum(frustum: Frustum, color: Color, depthTest?: boolean): LuaMultiReturn<[undefined]>
+    AddPolyhedron(poly: Polyhedron, color: Color, depthTest?: boolean): LuaMultiReturn<[undefined]>
+    AddSphere(sphere: Sphere, color: Color, depthTest?: boolean): LuaMultiReturn<[undefined]>
     AddSphereSector(
       sphere: Sphere,
       rotation: Quaternion,
@@ -83,8 +104,8 @@ declare module 'maker/internal' {
       drawLines: boolean,
       color: Color,
       depthTest?: boolean,
-    ): undefined
-    AddSkeleton(skeleton: Skeleton, color: Color, depthTest?: boolean): undefined
+    ): LuaMultiReturn<[undefined]>
+    AddSkeleton(skeleton: Skeleton, color: Color, depthTest?: boolean): LuaMultiReturn<[undefined]>
     AddCircle(
       center: Vector3,
       normal: Vector3,
@@ -92,16 +113,21 @@ declare module 'maker/internal' {
       color: Color,
       steps?: number,
       depthTest?: boolean,
-    ): undefined
-    AddCross(center: Vector3, size: number, color: Color, depthTest?: boolean): undefined
+    ): LuaMultiReturn<[undefined]>
+    AddCross(
+      center: Vector3,
+      size: number,
+      color: Color,
+      depthTest?: boolean,
+    ): LuaMultiReturn<[undefined]>
     AddQuad(
       center: Vector3,
       width: number,
       height: number,
       color: Color,
       depthTest?: boolean,
-    ): undefined
-    Render(): undefined
+    ): LuaMultiReturn<[undefined]>
+    Render(): LuaMultiReturn<[undefined]>
     GetLineAntiAlias(): boolean
     GetView(): Matrix3x4
     GetProjection(): Matrix4

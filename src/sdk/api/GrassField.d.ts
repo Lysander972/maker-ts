@@ -135,39 +135,39 @@ declare module 'maker/internal' {
     trampleRecoveryTime: number
     trampleAreaSize: number
     supported: boolean
-    SetMaterial(material: Material | undefined): undefined
-    SetDensity(density: number): undefined
-    SetPlantType(type: GrassPlantType): undefined
-    SetPetalCount(count: number): undefined
-    SetFlowerSize(radius: number): undefined
-    SetFlowerCup(cup: number): undefined
-    SetBladeHeight(range: Vector2): undefined
-    SetBladeWidth(range: Vector2): undefined
-    SetLean(lean: number): undefined
-    SetClumpSize(size: number): undefined
-    SetClumpHeightVariation(variation: number): undefined
-    SetClumpPointing(pointing: number): undefined
-    SetViewDistance(distance: number): undefined
-    SetLodDistance(distance: number): undefined
-    SetFarLodDistance(distance: number): undefined
-    SetDensityFalloffDistance(distance: number): undefined
-    SetMaxSlope(degrees: number): undefined
-    SetWindDirection(direction: Vector2): undefined
-    SetWindStrength(strength: number): undefined
-    SetWindSpeed(speed: number): undefined
-    SetGustSize(size: number): undefined
-    SetFlutter(flutter: number): undefined
-    SetDensityMap(texture: Texture2D | undefined): undefined
-    SetDensityChannel(channel: number): undefined
-    SetDensityRange(range: Vector2): undefined
-    SetColorMap(texture: Texture2D | undefined): undefined
-    SetControlMap(texture: Texture2D | undefined): undefined
-    SetFieldSize(size: Vector2): undefined
-    SetInteractor(index: number, position: Vector3, radius: number): undefined
-    ClearInteractors(): undefined
-    SetInteractionStrength(strength: number): undefined
-    SetTrampleRecoveryTime(seconds: number): undefined
-    SetTrampleAreaSize(size: number): undefined
+    SetMaterial(material: Material | undefined): LuaMultiReturn<[undefined]>
+    SetDensity(density: number): LuaMultiReturn<[undefined]>
+    SetPlantType(type: GrassPlantType): LuaMultiReturn<[undefined]>
+    SetPetalCount(count: number): LuaMultiReturn<[undefined]>
+    SetFlowerSize(radius: number): LuaMultiReturn<[undefined]>
+    SetFlowerCup(cup: number): LuaMultiReturn<[undefined]>
+    SetBladeHeight(range: Vector2): LuaMultiReturn<[undefined]>
+    SetBladeWidth(range: Vector2): LuaMultiReturn<[undefined]>
+    SetLean(lean: number): LuaMultiReturn<[undefined]>
+    SetClumpSize(size: number): LuaMultiReturn<[undefined]>
+    SetClumpHeightVariation(variation: number): LuaMultiReturn<[undefined]>
+    SetClumpPointing(pointing: number): LuaMultiReturn<[undefined]>
+    SetViewDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetLodDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetFarLodDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetDensityFalloffDistance(distance: number): LuaMultiReturn<[undefined]>
+    SetMaxSlope(degrees: number): LuaMultiReturn<[undefined]>
+    SetWindDirection(direction: Vector2): LuaMultiReturn<[undefined]>
+    SetWindStrength(strength: number): LuaMultiReturn<[undefined]>
+    SetWindSpeed(speed: number): LuaMultiReturn<[undefined]>
+    SetGustSize(size: number): LuaMultiReturn<[undefined]>
+    SetFlutter(flutter: number): LuaMultiReturn<[undefined]>
+    SetDensityMap(texture: Texture2D | undefined): LuaMultiReturn<[undefined]>
+    SetDensityChannel(channel: number): LuaMultiReturn<[undefined]>
+    SetDensityRange(range: Vector2): LuaMultiReturn<[undefined]>
+    SetColorMap(texture: Texture2D | undefined): LuaMultiReturn<[undefined]>
+    SetControlMap(texture: Texture2D | undefined): LuaMultiReturn<[undefined]>
+    SetFieldSize(size: Vector2): LuaMultiReturn<[undefined]>
+    SetInteractor(index: number, position: Vector3, radius: number): LuaMultiReturn<[undefined]>
+    ClearInteractors(): LuaMultiReturn<[undefined]>
+    SetInteractionStrength(strength: number): LuaMultiReturn<[undefined]>
+    SetTrampleRecoveryTime(seconds: number): LuaMultiReturn<[undefined]>
+    SetTrampleAreaSize(size: number): LuaMultiReturn<[undefined]>
     GetMaterial(): Material
     GetDensity(): number
     GetPlantType(): GrassPlantType

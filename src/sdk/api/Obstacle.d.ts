@@ -12,9 +12,9 @@ declare module 'maker/internal' {
   > {
     radius: number
     height: number
-    DrawDebugGeometry(depthTest: boolean): undefined
-    SetRadius(radius: number): undefined
-    SetHeight(height: number): undefined
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
+    SetRadius(radius: number): LuaMultiReturn<[undefined]>
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
     GetRadius(): number
     GetHeight(): number
   }

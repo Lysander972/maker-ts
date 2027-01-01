@@ -152,14 +152,14 @@ declare module 'maker/internal' {
     LoadAsync(fileName: string, mode?: LoadMode): boolean
     LoadAsyncXML(file: File, mode?: LoadMode): boolean
     LoadAsyncXML(fileName: string, mode?: LoadMode): boolean
-    StopAsyncLoading(): undefined
-    Clear(clearReplicated?: boolean, clearLocal?: boolean): undefined
-    SetUpdateEnabled(enable: boolean): undefined
-    SetTimeScale(scale: number): undefined
-    SetElapsedTime(time: number): undefined
-    SetSmoothingConstant(constant: number): undefined
-    SetSnapThreshold(threshold: number): undefined
-    SetAsyncLoadingMs(ms: number): undefined
+    StopAsyncLoading(): LuaMultiReturn<[undefined]>
+    Clear(clearReplicated?: boolean, clearLocal?: boolean): LuaMultiReturn<[undefined]>
+    SetUpdateEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTimeScale(scale: number): LuaMultiReturn<[undefined]>
+    SetElapsedTime(time: number): LuaMultiReturn<[undefined]>
+    SetSmoothingConstant(constant: number): LuaMultiReturn<[undefined]>
+    SetSnapThreshold(threshold: number): LuaMultiReturn<[undefined]>
+    SetAsyncLoadingMs(ms: number): LuaMultiReturn<[undefined]>
     GetWaterWorld(): WaterWorld
     GetNode(id: number): Node
     IsReplicatedID(id: number): boolean
@@ -175,24 +175,24 @@ declare module 'maker/internal' {
     GetSnapThreshold(): number
     GetAsyncLoadingMs(): number
     GetVarName(hash: StringHash | string): string
-    Update(timeStep: number): undefined
-    BeginThreadedUpdate(): undefined
-    EndThreadedUpdate(): undefined
-    DelayedMarkedDirty(component: Component): undefined
+    Update(timeStep: number): LuaMultiReturn<[undefined]>
+    BeginThreadedUpdate(): LuaMultiReturn<[undefined]>
+    EndThreadedUpdate(): LuaMultiReturn<[undefined]>
+    DelayedMarkedDirty(component: Component): LuaMultiReturn<[undefined]>
     IsThreadedUpdate(): boolean
     GetFreeNodeID(mode: CreateMode): number
     GetFreeComponentID(mode: CreateMode): number
-    NodeAdded(node: Node): undefined
-    NodeRemoved(node: Node): undefined
-    ComponentAdded(component: Component): undefined
-    ComponentRemoved(component: Component): undefined
-    SetVarNamesAttr(value: string): undefined
+    NodeAdded(node: Node): LuaMultiReturn<[undefined]>
+    NodeRemoved(node: Node): LuaMultiReturn<[undefined]>
+    ComponentAdded(component: Component): LuaMultiReturn<[undefined]>
+    ComponentRemoved(component: Component): LuaMultiReturn<[undefined]>
+    SetVarNamesAttr(value: string): LuaMultiReturn<[undefined]>
     GetVarNamesAttr(): string
-    PrepareNetworkUpdate(): undefined
-    CleanupConnection(connection: Connection): undefined
-    MarkNetworkUpdate(node: Node): undefined
-    MarkNetworkUpdate(component: Component): undefined
-    MarkReplicationDirty(node: Node): undefined
+    PrepareNetworkUpdate(): LuaMultiReturn<[undefined]>
+    CleanupConnection(connection: Connection): LuaMultiReturn<[undefined]>
+    MarkNetworkUpdate(node: Node): LuaMultiReturn<[undefined]>
+    MarkNetworkUpdate(component: Component): LuaMultiReturn<[undefined]>
+    MarkReplicationDirty(node: Node): LuaMultiReturn<[undefined]>
     GetNodesWithTag(tag: string): ReadonlyArray<Node>
   }
   const Scene: {

@@ -41,81 +41,84 @@ declare module 'maker/internal' {
     defaultLightRamp: Texture2D
     defaultLightSpot: Texture2D
     DumpSkyAtmosphereLuts(scene: Scene, pathPrefix: string): boolean
-    SetNumViewports(num: number): undefined
-    SetViewport(index: number, viewport: Viewport): undefined
-    SetDefaultRenderPath(renderPath: RenderPath): undefined
-    SetDefaultRenderPath(file: XMLFile): undefined
-    SetDefaultTechnique(technique: Technique): undefined
-    SetHDRRendering(enable: boolean): undefined
-    SetMaxRenderShortSide(pixels: number): undefined
+    SetNumViewports(num: number): LuaMultiReturn<[undefined]>
+    SetViewport(index: number, viewport: Viewport): LuaMultiReturn<[undefined]>
+    SetDefaultRenderPath(renderPath: RenderPath): LuaMultiReturn<[undefined]>
+    SetDefaultRenderPath(file: XMLFile): LuaMultiReturn<[undefined]>
+    SetDefaultTechnique(technique: Technique): LuaMultiReturn<[undefined]>
+    SetHDRRendering(enable: boolean): LuaMultiReturn<[undefined]>
+    SetMaxRenderShortSide(pixels: number): LuaMultiReturn<[undefined]>
     GetMaxRenderShortSide(): number
-    SetSpecularLighting(enable: boolean): undefined
-    SetTextureAnisotropy(level: number): undefined
-    SetTextureFilterMode(mode: TextureFilterMode): undefined
-    SetTextureQuality(quality: MaterialQuality): undefined
-    SetMaterialQuality(quality: MaterialQuality): undefined
-    SetDrawShadows(enable: boolean): undefined
-    SetClusterLocalShadowsEnabled(enable: boolean): undefined
-    SetClusterLocalShadowCacheEnabled(enable: boolean): undefined
-    SetClusterLocalShadowMaxLights(maxLights: number): undefined
-    SetClusterLocalShadowMaxFaces(maxFaces: number): undefined
-    SetShadowMapSize(size: number): undefined
-    SetShadowQuality(quality: ShadowQuality): undefined
-    SetShadowPCFSamples(samples: number): undefined
-    SetShadowCascadeLayout(layout: ShadowCascadeLayout): undefined
+    SetSpecularLighting(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTextureAnisotropy(level: number): LuaMultiReturn<[undefined]>
+    SetTextureFilterMode(mode: TextureFilterMode): LuaMultiReturn<[undefined]>
+    SetTextureQuality(quality: MaterialQuality): LuaMultiReturn<[undefined]>
+    SetMaterialQuality(quality: MaterialQuality): LuaMultiReturn<[undefined]>
+    SetDrawShadows(enable: boolean): LuaMultiReturn<[undefined]>
+    SetClusterLocalShadowsEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetClusterLocalShadowCacheEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetClusterLocalShadowMaxLights(maxLights: number): LuaMultiReturn<[undefined]>
+    SetClusterLocalShadowMaxFaces(maxFaces: number): LuaMultiReturn<[undefined]>
+    SetShadowMapSize(size: number): LuaMultiReturn<[undefined]>
+    SetShadowQuality(quality: ShadowQuality): LuaMultiReturn<[undefined]>
+    SetShadowPCFSamples(samples: number): LuaMultiReturn<[undefined]>
+    SetShadowCascadeLayout(layout: ShadowCascadeLayout): LuaMultiReturn<[undefined]>
     GetShadowCascadeLayout(): ShadowCascadeLayout
     GetMaxShadowCascades(): number
-    SetShadowSoftness(shadowSoftness: number): undefined
-    SetVSMShadowParameters(minVariance: number, lightBleedingReduction: number): undefined
-    SetVSMMultiSample(multiSample: number): undefined
-    SetReuseShadowMaps(enable: boolean): undefined
-    SetTemporalShadows(enable: boolean): undefined
+    SetShadowSoftness(shadowSoftness: number): LuaMultiReturn<[undefined]>
+    SetVSMShadowParameters(
+      minVariance: number,
+      lightBleedingReduction: number,
+    ): LuaMultiReturn<[undefined]>
+    SetVSMMultiSample(multiSample: number): LuaMultiReturn<[undefined]>
+    SetReuseShadowMaps(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTemporalShadows(enable: boolean): LuaMultiReturn<[undefined]>
     GetTemporalShadows(): boolean
-    SetTemporalShadowMaxAtlases(count: number): undefined
+    SetTemporalShadowMaxAtlases(count: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowMaxAtlases(): number
-    SetTemporalShadowMaxBytes(bytes: number): undefined
+    SetTemporalShadowMaxBytes(bytes: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowMaxBytes(): number
     GetNumTemporalShadowAtlases(): number
     GetTemporalShadowMemoryUse(): number
     GetTemporalShadowStatistics(): Vector4
     GetTemporalShadowDirtyStatistics(): Vector4
-    SetTemporalShadowFarUpdates(count: number): undefined
+    SetTemporalShadowFarUpdates(count: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowFarUpdates(): number
-    SetTemporalShadowForcedUpdateMask(mask: number): undefined
+    SetTemporalShadowForcedUpdateMask(mask: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowForcedUpdateMask(): number
-    SetTemporalShadowStaticCache(enable: boolean): undefined
+    SetTemporalShadowStaticCache(enable: boolean): LuaMultiReturn<[undefined]>
     GetTemporalShadowStaticCache(): boolean
     GetTemporalShadowStaticCacheStatistics(): Vector4
     GetTemporalShadowStaticScrollStatistics(): Vector4
     GetTemporalShadowStaticRepairStatistics(): Vector4
     GetTemporalShadowHardReasonStatistics(): Vector4
-    SetTemporalShadowFilter(enable: boolean): undefined
+    SetTemporalShadowFilter(enable: boolean): LuaMultiReturn<[undefined]>
     GetTemporalShadowFilter(): boolean
-    SetTemporalShadowHistoryBytes(bytes: number): undefined
+    SetTemporalShadowHistoryBytes(bytes: number): LuaMultiReturn<[undefined]>
     GetTemporalShadowHistoryBytes(): number
     GetTemporalShadowFilterStatistics(): Vector4
-    SetMaxShadowMaps(shadowMaps: number): undefined
-    SetDynamicInstancing(enable: boolean): undefined
-    SetNumExtraInstancingBufferElements(elements: number): undefined
-    SetMinInstances(instances: number): undefined
-    SetMaxSortedInstances(instances: number): undefined
-    SetMaxOccluderTriangles(triangles: number): undefined
-    SetOcclusionBufferSize(size: number): undefined
-    SetOccluderSizeThreshold(screenSize: number): undefined
-    SetThreadedOcclusion(enable: boolean): undefined
-    SetMobileShadowBiasMul(mul: number): undefined
-    SetMobileShadowBiasAdd(add: number): undefined
-    SetMobileNormalOffsetMul(mul: number): undefined
-    SetVolumetricFogFroxelEnabled(enable: boolean): undefined
-    SetWaterMediumHalfResolution(enable: boolean): undefined
-    SetVolumetricFogConservativeDepthEnabled(enable: boolean): undefined
-    SetVolumetricFogDebugMode(mode: number): undefined
-    SetVolumetricFogGridPixelSize(pixels: number): undefined
-    SetVolumetricFogGridSizeZ(slices: number): undefined
-    SetVolumetricFogQuality(quality: VolumetricFogQuality): undefined
-    SetVolumetricFogHistoryWeight(weight: number): undefined
-    SetVolumetricFogLightSoftFading(value: number): undefined
-    ReloadShaders(): undefined
+    SetMaxShadowMaps(shadowMaps: number): LuaMultiReturn<[undefined]>
+    SetDynamicInstancing(enable: boolean): LuaMultiReturn<[undefined]>
+    SetNumExtraInstancingBufferElements(elements: number): LuaMultiReturn<[undefined]>
+    SetMinInstances(instances: number): LuaMultiReturn<[undefined]>
+    SetMaxSortedInstances(instances: number): LuaMultiReturn<[undefined]>
+    SetMaxOccluderTriangles(triangles: number): LuaMultiReturn<[undefined]>
+    SetOcclusionBufferSize(size: number): LuaMultiReturn<[undefined]>
+    SetOccluderSizeThreshold(screenSize: number): LuaMultiReturn<[undefined]>
+    SetThreadedOcclusion(enable: boolean): LuaMultiReturn<[undefined]>
+    SetMobileShadowBiasMul(mul: number): LuaMultiReturn<[undefined]>
+    SetMobileShadowBiasAdd(add: number): LuaMultiReturn<[undefined]>
+    SetMobileNormalOffsetMul(mul: number): LuaMultiReturn<[undefined]>
+    SetVolumetricFogFroxelEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetWaterMediumHalfResolution(enable: boolean): LuaMultiReturn<[undefined]>
+    SetVolumetricFogConservativeDepthEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetVolumetricFogDebugMode(mode: number): LuaMultiReturn<[undefined]>
+    SetVolumetricFogGridPixelSize(pixels: number): LuaMultiReturn<[undefined]>
+    SetVolumetricFogGridSizeZ(slices: number): LuaMultiReturn<[undefined]>
+    SetVolumetricFogQuality(quality: VolumetricFogQuality): LuaMultiReturn<[undefined]>
+    SetVolumetricFogHistoryWeight(weight: number): LuaMultiReturn<[undefined]>
+    SetVolumetricFogLightSoftFading(value: number): LuaMultiReturn<[undefined]>
+    ReloadShaders(): LuaMultiReturn<[undefined]>
     GetNumViewports(): number
     GetViewport(index: number): Viewport
     GetViewportForScene(scene: Scene, index: number): Viewport
@@ -171,7 +174,7 @@ declare module 'maker/internal' {
     GetDefaultMaterial(): Material
     GetDefaultLightRamp(): Texture2D
     GetDefaultLightSpot(): Texture2D
-    DrawDebugGeometry(depthTest: boolean): undefined
+    DrawDebugGeometry(depthTest: boolean): LuaMultiReturn<[undefined]>
   }
   const Renderer: {}
   function GetRenderer(): Renderer

@@ -12,7 +12,7 @@ declare module 'maker/internal' {
   > {
     layers: number
     renderSurface: RenderSurface
-    SetLayers(layers: number): undefined
+    SetLayers(layers: number): LuaMultiReturn<[undefined]>
     SetSize(
       layers: number,
       width: number,

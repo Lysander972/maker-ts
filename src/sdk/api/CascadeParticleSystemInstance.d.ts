@@ -70,47 +70,71 @@ declare module 'maker/internal' {
       emitterIndex: number,
       targetIndex: number,
     ): LuaMultiReturn<[boolean, number | undefined]>
-    Activate(reset?: boolean): undefined
-    Deactivate(): undefined
-    SetActive(active: boolean, reset?: boolean): undefined
-    ToggleActive(): undefined
+    Activate(reset?: boolean): LuaMultiReturn<[undefined]>
+    Deactivate(): LuaMultiReturn<[undefined]>
+    SetActive(active: boolean, reset?: boolean): LuaMultiReturn<[undefined]>
+    ToggleActive(): LuaMultiReturn<[undefined]>
     IsActive(): boolean
-    SetAutoDestroy(autoDestroy: boolean): undefined
+    SetAutoDestroy(autoDestroy: boolean): LuaMultiReturn<[undefined]>
     GetAutoDestroy(): boolean
     GetAutoActivate(): boolean
-    ReleaseToPool(): undefined
+    ReleaseToPool(): LuaMultiReturn<[undefined]>
     GetPoolMethod(): CascadePoolMethod
-    SetTemplate(system: CascadeParticleSystem): undefined
+    SetTemplate(system: CascadeParticleSystem): LuaMultiReturn<[undefined]>
     GetTemplate(): CascadeParticleSystem
-    SetEmitterEnable(emitterName: string, enable: boolean): undefined
+    SetEmitterEnable(emitterName: string, enable: boolean): LuaMultiReturn<[undefined]>
     GetNumActiveParticles(): number
-    SetAnimationLodBias(bias: number): undefined
+    SetAnimationLodBias(bias: number): LuaMultiReturn<[undefined]>
     GetAnimationLodBias(): number
-    SetFloatParameter(name: string, value: number): undefined
-    SetIntParameter(name: string, value: number): undefined
-    SetBoolParameter(name: string, value: boolean): undefined
-    SetVectorParameter(name: string, value: Vector3): undefined
-    SetColorParameter(name: string, value: Color): undefined
-    SetBeamEndPoint(emitterIndex: number, point: Vector3): undefined
-    SetBeamSourcePoint(emitterIndex: number, point: Vector3, sourceIndex: number): undefined
-    SetBeamSourceTangent(emitterIndex: number, tangent: Vector3, sourceIndex: number): undefined
-    SetBeamSourceStrength(emitterIndex: number, strength: number, sourceIndex: number): undefined
-    SetBeamTargetPoint(emitterIndex: number, point: Vector3, targetIndex: number): undefined
-    SetBeamTargetTangent(emitterIndex: number, tangent: Vector3, targetIndex: number): undefined
-    SetBeamTargetStrength(emitterIndex: number, strength: number, targetIndex: number): undefined
+    SetFloatParameter(name: string, value: number): LuaMultiReturn<[undefined]>
+    SetIntParameter(name: string, value: number): LuaMultiReturn<[undefined]>
+    SetBoolParameter(name: string, value: boolean): LuaMultiReturn<[undefined]>
+    SetVectorParameter(name: string, value: Vector3): LuaMultiReturn<[undefined]>
+    SetColorParameter(name: string, value: Color): LuaMultiReturn<[undefined]>
+    SetBeamEndPoint(emitterIndex: number, point: Vector3): LuaMultiReturn<[undefined]>
+    SetBeamSourcePoint(
+      emitterIndex: number,
+      point: Vector3,
+      sourceIndex: number,
+    ): LuaMultiReturn<[undefined]>
+    SetBeamSourceTangent(
+      emitterIndex: number,
+      tangent: Vector3,
+      sourceIndex: number,
+    ): LuaMultiReturn<[undefined]>
+    SetBeamSourceStrength(
+      emitterIndex: number,
+      strength: number,
+      sourceIndex: number,
+    ): LuaMultiReturn<[undefined]>
+    SetBeamTargetPoint(
+      emitterIndex: number,
+      point: Vector3,
+      targetIndex: number,
+    ): LuaMultiReturn<[undefined]>
+    SetBeamTargetTangent(
+      emitterIndex: number,
+      tangent: Vector3,
+      targetIndex: number,
+    ): LuaMultiReturn<[undefined]>
+    SetBeamTargetStrength(
+      emitterIndex: number,
+      strength: number,
+      targetIndex: number,
+    ): LuaMultiReturn<[undefined]>
     BeginTrails(
       firstSocketName: string,
       secondSocketName: string,
       widthMode: CascadeTrailWidthMode,
       width: number,
-    ): undefined
-    EndTrails(): undefined
+    ): LuaMultiReturn<[undefined]>
+    EndTrails(): LuaMultiReturn<[undefined]>
     SetTrailSourceData(
       firstSocketName: string,
       secondSocketName: string,
       widthMode: CascadeTrailWidthMode,
       width: number,
-    ): undefined
+    ): LuaMultiReturn<[undefined]>
   }
   const CascadeParticleSystemInstance: {}
 }

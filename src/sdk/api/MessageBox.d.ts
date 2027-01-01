@@ -14,8 +14,8 @@ declare module 'maker/internal' {
     title: string
     message: string
     window: UIElement
-    SetTitle(text: string): undefined
-    SetMessage(text: string): undefined
+    SetTitle(text: string): LuaMultiReturn<[undefined]>
+    SetMessage(text: string): LuaMultiReturn<[undefined]>
     GetTitle(): string
     GetMessage(): string
     GetWindow(): UIElement

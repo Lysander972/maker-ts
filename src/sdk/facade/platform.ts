@@ -66,8 +66,12 @@ function leaderboardData(data: Record<string | number, unknown>): LeaderboardDat
 }
 function leaderboardCallbacks(listener: LeaderboardListener): Raw.LeaderboardCallbacks {
   return {
-    onSuccess: (data) => listener.onSuccess(Option.fromUndefined(data).map(leaderboardData)),
-    onFailure: (code, message) => listener.onFailure(code, message),
+    onSuccess: (data) => {
+      listener.onSuccess(Option.fromUndefined(data).map(leaderboardData))
+    },
+    onFailure: (code, message) => {
+      listener.onFailure(code, message)
+    },
   }
 }
 export class EventProperties {
@@ -121,16 +125,18 @@ export class PlatformSdk {
   }
   public static registerAchievementListener(listener: AchievementListener): void {
     Raw.sdk.RegisterAchievementListener({
-      onSuccess: (result) =>
+      onSuccess: (result) => {
         listener.onSuccess({
           operation: result.operation,
           achievementId: result.achievementId,
           achievementName: result.achievementName,
           achievementType: result.achievementType,
           currentStep: result.currentStep,
-        }),
-      onFailure: (code, error) =>
-        listener.onFailure(code, { achievementId: error.achievementId, message: error.message }),
+        })
+      },
+      onFailure: (code, error) => {
+        listener.onFailure(code, { achievementId: error.achievementId, message: error.message })
+      },
     })
   }
   public static unregisterAchievementListener(): void {
@@ -140,14 +146,14 @@ export class PlatformSdk {
     callback: (this: void, result: RewardVideoAdResult) => void,
   ): boolean {
     return checkSdkReturn(
-      Raw.sdk.ShowRewardVideoAd((result) =>
+      Raw.sdk.ShowRewardVideoAd((result) => {
         callback({
           success: result.success,
           code: result.code,
           message: result.msg,
           extra: result.extra,
-        }),
-      ),
+        })
+      }),
       'SDK:ShowRewardVideoAd .emmylua/Achievement.d.lua:61 #1',
       { kind: 'boolean' },
     )
@@ -390,7 +396,9 @@ export class Shop {
   ): void {
     if (args.length === 1) {
       const [callback] = args
-      Raw.Shop.getUserOrders(userId, (result) => callback(readOrders(result)))
+      Raw.Shop.getUserOrders(userId, (result) => {
+        callback(readOrders(result))
+      })
       return
     }
     const [query, callback] = args
@@ -403,18 +411,20 @@ export class Shop {
         createdAt: query.cursor.value.createdAt,
         orderId: query.cursor.value.orderId,
       }
-    Raw.Shop.getUserOrders(userId, options, (result) => callback(readOrders(result)))
+    Raw.Shop.getUserOrders(userId, options, (result) => {
+      callback(readOrders(result))
+    })
   }
   public static onDeliver(callback: (this: void, delivery: DeliveryContext) => void): void {
-    ;(Raw.Shop satisfies Raw.ServerShop).onDeliver((context) =>
+    ;(Raw.Shop satisfies Raw.ServerShop).onDeliver((context) => {
       callback({
         orderId: context.orderId,
         userId: context.userId,
         productId: context.productId,
         productJson: context.productJson,
         connection: Option.fromUndefined(context.conn).map((v) => ConnectionInstance.wrap(v)),
-      }),
-    )
+      })
+    })
   }
 }
 export interface NicknameInfo {
@@ -425,22 +435,26 @@ export interface NicknameListener {
   onSuccess(users: ReadonlyArray<NicknameInfo>): void
   onError(code: number): void
 }
-export function GetUserNickname(userIds: ReadonlyArray<number>, listener: NicknameListener): void
-export function GetUserNickname(userIds: ReadonlyArray<string>, listener: NicknameListener): void
+export function GetUserNickname(
+  ...args: [userIds: ReadonlyArray<number>, listener: NicknameListener]
+): void
+export function GetUserNickname(
+  ...args: [userIds: ReadonlyArray<string>, listener: NicknameListener]
+): void
 export function GetUserNickname(
   userIds: ReadonlyArray<number | string>,
   listener: NicknameListener,
 ): void {
-  checkSdkReturn(
-    Raw.GetUserNickname({
-      userIds: userIds satisfies ReadonlyArray<Raw.UserNicknameId>,
-      onSuccess: (users) =>
-        listener.onSuccess(users.map((user) => ({ userId: user.userId, nickname: user.nickname }))),
-      onError: (code) => listener.onError(code),
-    }),
-    'GetUserNickname .emmylua/__manual_types.d.lua:255 #1',
-    { kind: 'nil' },
-  )
+  const [result] = Raw.GetUserNickname({
+    userIds: userIds satisfies ReadonlyArray<Raw.UserNicknameId>,
+    onSuccess: (users) => {
+      listener.onSuccess(users.map((user) => ({ userId: user.userId, nickname: user.nickname })))
+    },
+    onError: (code) => {
+      listener.onError(code)
+    },
+  })
+  checkSdkReturn(result, 'GetUserNickname .emmylua/__manual_types.d.lua:255 #1', { kind: 'nil' })
 }
 export interface LaunchReferrer {
   readonly appId: Option<string>
@@ -550,23 +564,31 @@ export class Common {
     value: 'portrait' | 'landscape',
     listener: OrientationListener,
   ): void {
-    checkSdkReturn(
-      Raw.common.setDeviceOrientation({
-        value: value,
-        onSuccess: () => listener.onSuccess(),
-        onError: (error) => listener.onError(error.errMsg),
-      }),
-      'common.setDeviceOrientation .emmylua/__manual_types.d.lua:221 #1',
-      { kind: 'nil' },
-    )
+    const [result] = Raw.common.setDeviceOrientation({
+      value: value,
+      onSuccess: () => {
+        listener.onSuccess()
+      },
+      onError: (error) => {
+        listener.onError(error.errMsg)
+      },
+    })
+    checkSdkReturn(result, 'common.setDeviceOrientation .emmylua/__manual_types.d.lua:221 #1', {
+      kind: 'nil',
+    })
   }
   public static onDeviceOrientationChange(
     listener?: (this: void, value: Orientation) => void,
   ): void {
+    const [result] = Raw.common.onDeviceOrientationChange(
+      listener === undefined
+        ? undefined
+        : (result) => {
+            listener(result.value)
+          },
+    )
     checkSdkReturn(
-      Raw.common.onDeviceOrientationChange(
-        listener === undefined ? undefined : (result) => listener(result.value),
-      ),
+      result,
       'common.onDeviceOrientationChange .emmylua/__manual_types.d.lua:226 #1',
       { kind: 'nil' },
     )

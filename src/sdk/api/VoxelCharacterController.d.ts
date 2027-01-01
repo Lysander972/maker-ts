@@ -100,43 +100,43 @@ declare module 'maker/internal' {
     swimming: boolean
     maxHitsExceeded: boolean
     created: boolean
-    Jump(): undefined
-    Jump(speed: number): undefined
-    Teleport(worldPosition: Vector3): undefined
-    SetCollisionLayer(layer: number): undefined
+    Jump(): LuaMultiReturn<[undefined]>
+    Jump(speed: number): LuaMultiReturn<[undefined]>
+    Teleport(worldPosition: Vector3): LuaMultiReturn<[undefined]>
+    SetCollisionLayer(layer: number): LuaMultiReturn<[undefined]>
     GetCollisionLayer(): number
-    SetCollisionMask(mask: number): undefined
+    SetCollisionMask(mask: number): LuaMultiReturn<[undefined]>
     GetCollisionMask(): number
-    SetHeight(height: number): undefined
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
     GetHeight(): number
-    SetRadius(radius: number): undefined
+    SetRadius(radius: number): LuaMultiReturn<[undefined]>
     GetRadius(): number
-    SetSupportRadius(radius: number): undefined
+    SetSupportRadius(radius: number): LuaMultiReturn<[undefined]>
     GetSupportRadius(): number
-    SetGravityFactor(factor: number): undefined
+    SetGravityFactor(factor: number): LuaMultiReturn<[undefined]>
     GetGravityFactor(): number
-    SetMass(mass: number): undefined
+    SetMass(mass: number): LuaMultiReturn<[undefined]>
     GetMass(): number
-    SetMaxStrength(strength: number): undefined
+    SetMaxStrength(strength: number): LuaMultiReturn<[undefined]>
     GetMaxStrength(): number
-    SetJumpSpeed(speed: number): undefined
+    SetJumpSpeed(speed: number): LuaMultiReturn<[undefined]>
     GetJumpSpeed(): number
-    SetMaxSlopeAngle(degrees: number): undefined
+    SetMaxSlopeAngle(degrees: number): LuaMultiReturn<[undefined]>
     GetMaxSlopeAngle(): number
-    SetStepHeight(height: number): undefined
+    SetStepHeight(height: number): LuaMultiReturn<[undefined]>
     GetStepHeight(): number
-    SetStickToFloorDistance(distance: number): undefined
+    SetStickToFloorDistance(distance: number): LuaMultiReturn<[undefined]>
     GetStickToFloorDistance(): number
-    SetPenetrationRecoverySpeed(speed: number): undefined
+    SetPenetrationRecoverySpeed(speed: number): LuaMultiReturn<[undefined]>
     GetPenetrationRecoverySpeed(): number
-    SetEnhancedInternalEdgeRemoval(enable: boolean): undefined
+    SetEnhancedInternalEdgeRemoval(enable: boolean): LuaMultiReturn<[undefined]>
     GetEnhancedInternalEdgeRemoval(): boolean
-    SetMaxNumHits(maxHits: number): undefined
+    SetMaxNumHits(maxHits: number): LuaMultiReturn<[undefined]>
     GetMaxNumHits(): number
-    SetDesiredVelocity(velocity: Vector3): undefined
+    SetDesiredVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
     GetDesiredVelocity(): Vector3
     GetLinearVelocity(): Vector3
-    SetLinearVelocity(velocity: Vector3): undefined
+    SetLinearVelocity(velocity: Vector3): LuaMultiReturn<[undefined]>
     IsOnGround(): boolean
     GetGroundState(): VoxelCharacterGroundState
     GetGroundNormal(): Vector3

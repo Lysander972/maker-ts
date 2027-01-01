@@ -21,8 +21,8 @@ declare module 'maker/internal' {
     absoluteGlyphOffset: IntVector2
     scaledGlyphOffset: Vector2
     fontType: FontType
-    SetAbsoluteGlyphOffset(offset: IntVector2): undefined
-    SetScaledGlyphOffset(offset: Vector2): undefined
+    SetAbsoluteGlyphOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetScaledGlyphOffset(offset: Vector2): LuaMultiReturn<[undefined]>
     GetAbsoluteGlyphOffset(): IntVector2
     GetScaledGlyphOffset(): Vector2
     GetTotalGlyphOffset(pointSize: number): IntVector2

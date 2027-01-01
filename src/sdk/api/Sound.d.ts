@@ -51,11 +51,11 @@ declare module 'maker/internal' {
     LoadOggVorbis(fileName: string): boolean
     LoadMp3(source: Deserializer): boolean
     LoadMp3(fileName: string): boolean
-    SetSize(dataSize: number): undefined
-    SetFormat(frequency: number, sixteenBit: boolean, stereo: boolean): undefined
-    SetLooped(enable: boolean): undefined
-    SetLoop(repeatOffset: number, endOffset: number): undefined
-    FixInterpolation(): undefined
+    SetSize(dataSize: number): LuaMultiReturn<[undefined]>
+    SetFormat(frequency: number, sixteenBit: boolean, stereo: boolean): LuaMultiReturn<[undefined]>
+    SetLooped(enable: boolean): LuaMultiReturn<[undefined]>
+    SetLoop(repeatOffset: number, endOffset: number): LuaMultiReturn<[undefined]>
+    FixInterpolation(): LuaMultiReturn<[undefined]>
     GetLength(): number
     GetDataSize(): number
     GetSampleSize(): number

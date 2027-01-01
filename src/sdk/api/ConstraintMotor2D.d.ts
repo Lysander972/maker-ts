@@ -23,11 +23,11 @@ declare module 'maker/internal' {
     maxForce: number
     maxTorque: number
     correctionFactor: number
-    SetLinearOffset(linearOffset: Vector2): undefined
-    SetAngularOffset(angularOffset: number): undefined
-    SetMaxForce(maxForce: number): undefined
-    SetMaxTorque(maxTorque: number): undefined
-    SetCorrectionFactor(correctionFactor: number): undefined
+    SetLinearOffset(linearOffset: Vector2): LuaMultiReturn<[undefined]>
+    SetAngularOffset(angularOffset: number): LuaMultiReturn<[undefined]>
+    SetMaxForce(maxForce: number): LuaMultiReturn<[undefined]>
+    SetMaxTorque(maxTorque: number): LuaMultiReturn<[undefined]>
+    SetCorrectionFactor(correctionFactor: number): LuaMultiReturn<[undefined]>
     GetLinearOffset(): Vector2
     GetAngularOffset(): number
     GetMaxForce(): number

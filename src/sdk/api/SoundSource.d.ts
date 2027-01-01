@@ -54,22 +54,27 @@ declare module 'maker/internal' {
     fadingIn: boolean
     fadingOut: boolean
     declickEnabled: boolean
-    Seek(seekTime: number): undefined
-    Play(sound: Sound): undefined
-    Play(sound: Sound, frequency: number): undefined
-    Play(sound: Sound, frequency: number, gain: number): undefined
-    Play(sound: Sound, frequency: number, gain: number, panning: number): undefined
-    PlayInSync(sound: Sound, reference: SoundSource): undefined
-    Stop(): undefined
-    StopImmediate(): undefined
-    SetDeclickEnabled(enable: boolean): undefined
+    Seek(seekTime: number): LuaMultiReturn<[undefined]>
+    Play(sound: Sound): LuaMultiReturn<[undefined]>
+    Play(sound: Sound, frequency: number): LuaMultiReturn<[undefined]>
+    Play(sound: Sound, frequency: number, gain: number): LuaMultiReturn<[undefined]>
+    Play(
+      sound: Sound,
+      frequency: number,
+      gain: number,
+      panning: number,
+    ): LuaMultiReturn<[undefined]>
+    PlayInSync(sound: Sound, reference: SoundSource): LuaMultiReturn<[undefined]>
+    Stop(): LuaMultiReturn<[undefined]>
+    StopImmediate(): LuaMultiReturn<[undefined]>
+    SetDeclickEnabled(enable: boolean): LuaMultiReturn<[undefined]>
     GetDeclickEnabled(): boolean
-    SetSoundType(type: string): undefined
-    SetFrequency(frequency: number): undefined
-    SetGain(gain: number): undefined
-    SetAttenuation(attenuation: number): undefined
-    SetPanning(panning: number): undefined
-    SetAutoRemoveMode(mode: AutoRemoveMode): undefined
+    SetSoundType(type: string): LuaMultiReturn<[undefined]>
+    SetFrequency(frequency: number): LuaMultiReturn<[undefined]>
+    SetGain(gain: number): LuaMultiReturn<[undefined]>
+    SetAttenuation(attenuation: number): LuaMultiReturn<[undefined]>
+    SetPanning(panning: number): LuaMultiReturn<[undefined]>
+    SetAutoRemoveMode(mode: AutoRemoveMode): LuaMultiReturn<[undefined]>
     GetSound(): Sound
     GetSoundType(): string
     GetTimePosition(): number

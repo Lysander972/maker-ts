@@ -67,8 +67,8 @@ declare module 'maker/internal' {
     Clone(): AudioBuffer
     Resize(frames: number): AudioBuffer
     GetSample(frame: number): number
-    SetSample(frame: number, value: number): undefined
-    Release(): undefined
+    SetSample(frame: number, value: number): LuaMultiReturn<[undefined]>
+    Release(): LuaMultiReturn<[undefined]>
     Fill(value: number): AudioBuffer
     Time(): AudioBuffer
     Position(): AudioBuffer

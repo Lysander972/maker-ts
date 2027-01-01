@@ -31,10 +31,10 @@ declare module 'maker/internal' {
     maxVertices: number
     maxIndices: number
     optimizeBufferSize: boolean
-    SetMaterial(material: Material): undefined
-    SetMaxVertices(num: number): undefined
-    SetMaxIndices(num: number): undefined
-    SetOptimizeBufferSize(enable: boolean): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetMaxVertices(num: number): LuaMultiReturn<[undefined]>
+    SetMaxIndices(num: number): LuaMultiReturn<[undefined]>
+    SetOptimizeBufferSize(enable: boolean): LuaMultiReturn<[undefined]>
     AddDecal(
       target: Drawable,
       worldPosition: Vector3,
@@ -48,8 +48,8 @@ declare module 'maker/internal' {
       normalCutoff?: number,
       subGeometry?: number,
     ): boolean
-    RemoveDecals(num: number): undefined
-    RemoveAllDecals(): undefined
+    RemoveDecals(num: number): LuaMultiReturn<[undefined]>
+    RemoveAllDecals(): LuaMultiReturn<[undefined]>
     GetMaterial(): Material
     GetNumDecals(): number
     GetNumVertices(): number

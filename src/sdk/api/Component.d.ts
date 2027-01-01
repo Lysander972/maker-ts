@@ -40,10 +40,10 @@ declare module 'maker/internal' {
       type: K,
       ...args: Parameters<F> extends [unknown, ...infer Rest] ? Rest : never
     ): ReturnType<F>
-    SetEnabled(enable: boolean): undefined
-    Remove(): undefined
-    Dispose(): undefined
-    DrawDebugGeometry(debug: DebugRenderer, depthTest: boolean): undefined
+    SetEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    Remove(): LuaMultiReturn<[undefined]>
+    Dispose(): LuaMultiReturn<[undefined]>
+    DrawDebugGeometry(debug: DebugRenderer, depthTest: boolean): LuaMultiReturn<[undefined]>
     GetID(): number
     IsReplicated(): boolean
     GetNode(): Node

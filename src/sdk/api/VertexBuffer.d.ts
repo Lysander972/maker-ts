@@ -29,7 +29,7 @@ declare module 'maker/internal' {
     vertexCount: number
     vertexSize: number
     elementMask: number
-    SetShadowed(enable: boolean): undefined
+    SetShadowed(enable: boolean): LuaMultiReturn<[undefined]>
     SetSize(vertexCount: number, elements: ReadonlyArray<VertexElement>, dynamic?: boolean): boolean
     SetSize(vertexCount: number, elementMask: number, dynamic?: boolean): boolean
     SetData(data: VectorBuffer): boolean

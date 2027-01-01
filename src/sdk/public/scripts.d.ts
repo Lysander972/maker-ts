@@ -47,8 +47,8 @@ export declare class ScriptInstance {
     HasSubscribedToEvent(name: string, sender?: Node): boolean;
 }
 export declare function ScriptObject(): ScriptInstance;
-export declare function CreateScriptObject(node: Node, type: string): Option<ScriptInstance>;
-export declare function CreateScriptObject(node: Node, file: string, type: string): Option<ScriptInstance>;
+export declare function CreateScriptObject(...args: [node: Node, type: string]): Option<ScriptInstance>;
+export declare function CreateScriptObject(...args: [node: Node, file: string, type: string]): Option<ScriptInstance>;
 export declare function GetScriptObject(node: Node, type?: string): Option<ScriptInstance>;
 /**
  * @need implementation: impl-sdk-option-boundary
@@ -84,10 +84,10 @@ export interface ArchiveLoadResult {
  */
 export declare class SceneArchive {
     private constructor();
-    static Save(scene: Scene, destination: File): ArchiveSaveResult;
-    static Save(scene: Scene, destination: VectorBuffer): ArchiveSaveResult;
-    static Load(source: File): ArchiveLoadResult;
-    static Load(source: VectorBuffer): ArchiveLoadResult;
+    static Save(...args: [scene: Scene, destination: File]): ArchiveSaveResult;
+    static Save(...args: [scene: Scene, destination: VectorBuffer]): ArchiveSaveResult;
+    static Load(...args: [source: File]): ArchiveLoadResult;
+    static Load(...args: [source: VectorBuffer]): ArchiveLoadResult;
 }
 export declare const sceneArchive: typeof SceneArchive;
 export {};

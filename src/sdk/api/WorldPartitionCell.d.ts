@@ -12,8 +12,8 @@ declare module 'maker/internal' {
   > {
     pendingCount: number
     ready: boolean
-    IncrementPending(): undefined
-    DecrementPending(): undefined
+    IncrementPending(): LuaMultiReturn<[undefined]>
+    DecrementPending(): LuaMultiReturn<[undefined]>
     GetPendingCount(): number
     IsReady(): boolean
     FindInParents(node: Node): WorldPartitionCell

@@ -357,94 +357,97 @@ declare module 'maker/internal' {
     SaveXML(dest: Serializer, indentation?: string): boolean
     SaveXML(fileName: string, indentation?: string): boolean
     FilterAttributes(dest: XMLElement): boolean
-    SetName(name: string): undefined
-    SetPosition(position: IntVector2): undefined
-    SetPosition(x: number, y: number): undefined
-    SetSize(size: IntVector2): undefined
-    SetSize(width: number, height: number): undefined
-    SetWidth(width: number): undefined
-    SetHeight(height: number): undefined
-    SetMinSize(minSize: IntVector2): undefined
-    SetMinSize(width: number, height: number): undefined
-    SetMinWidth(width: number): undefined
-    SetMinHeight(height: number): undefined
-    SetMaxSize(maxSize: IntVector2): undefined
-    SetMaxSize(width: number, height: number): undefined
-    SetMaxWidth(width: number): undefined
-    SetMaxHeight(height: number): undefined
-    SetFixedSize(size: IntVector2): undefined
-    SetFixedSize(width: number, height: number): undefined
-    SetFixedWidth(width: number): undefined
-    SetFixedHeight(height: number): undefined
-    SetAlignment(hAlign: HorizontalAlignment, vAlign: VerticalAlignment): undefined
-    SetHorizontalAlignment(align: HorizontalAlignment): undefined
-    SetVerticalAlignment(align: VerticalAlignment): undefined
-    SetEnableAnchor(enable: boolean): undefined
-    SetMinAnchor(anchor: Vector2): undefined
-    SetMinAnchor(x: number, y: number): undefined
-    SetMaxAnchor(anchor: Vector2): undefined
-    SetMaxAnchor(x: number, y: number): undefined
-    SetMinOffset(offset: IntVector2): undefined
-    SetMaxOffset(offset: IntVector2): undefined
-    SetPivot(pivot: Vector2): undefined
-    SetPivot(x: number, y: number): undefined
-    SetScale(scale: Vector2): undefined
-    SetScale(x: number, y: number): undefined
+    SetName(name: string): LuaMultiReturn<[undefined]>
+    SetPosition(position: IntVector2): LuaMultiReturn<[undefined]>
+    SetPosition(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetSize(size: IntVector2): LuaMultiReturn<[undefined]>
+    SetSize(width: number, height: number): LuaMultiReturn<[undefined]>
+    SetWidth(width: number): LuaMultiReturn<[undefined]>
+    SetHeight(height: number): LuaMultiReturn<[undefined]>
+    SetMinSize(minSize: IntVector2): LuaMultiReturn<[undefined]>
+    SetMinSize(width: number, height: number): LuaMultiReturn<[undefined]>
+    SetMinWidth(width: number): LuaMultiReturn<[undefined]>
+    SetMinHeight(height: number): LuaMultiReturn<[undefined]>
+    SetMaxSize(maxSize: IntVector2): LuaMultiReturn<[undefined]>
+    SetMaxSize(width: number, height: number): LuaMultiReturn<[undefined]>
+    SetMaxWidth(width: number): LuaMultiReturn<[undefined]>
+    SetMaxHeight(height: number): LuaMultiReturn<[undefined]>
+    SetFixedSize(size: IntVector2): LuaMultiReturn<[undefined]>
+    SetFixedSize(width: number, height: number): LuaMultiReturn<[undefined]>
+    SetFixedWidth(width: number): LuaMultiReturn<[undefined]>
+    SetFixedHeight(height: number): LuaMultiReturn<[undefined]>
+    SetAlignment(
+      hAlign: HorizontalAlignment,
+      vAlign: VerticalAlignment,
+    ): LuaMultiReturn<[undefined]>
+    SetHorizontalAlignment(align: HorizontalAlignment): LuaMultiReturn<[undefined]>
+    SetVerticalAlignment(align: VerticalAlignment): LuaMultiReturn<[undefined]>
+    SetEnableAnchor(enable: boolean): LuaMultiReturn<[undefined]>
+    SetMinAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetMinAnchor(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetMaxAnchor(anchor: Vector2): LuaMultiReturn<[undefined]>
+    SetMaxAnchor(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetMinOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetMaxOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetPivot(pivot: Vector2): LuaMultiReturn<[undefined]>
+    SetPivot(x: number, y: number): LuaMultiReturn<[undefined]>
+    SetScale(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetScale(x: number, y: number): LuaMultiReturn<[undefined]>
     GetScale(): Vector2
-    SetRotate(angle: number): undefined
+    SetRotate(angle: number): LuaMultiReturn<[undefined]>
     GetRotate(): number
-    SetClipBorder(rect: IntRect): undefined
-    SetColor(color: Color): undefined
-    SetColor(corner: Corner, color: Color): undefined
-    SetPriority(priority: number): undefined
-    SetOpacity(opacity: number): undefined
-    SetBringToFront(enable: boolean): undefined
-    SetBringToBack(enable: boolean): undefined
-    SetClipChildren(enable: boolean): undefined
-    SetSortChildren(enable: boolean): undefined
-    SetUseDerivedOpacity(enable: boolean): undefined
-    SetEnabled(enable: boolean): undefined
-    SetDeepEnabled(enable: boolean): undefined
-    ResetDeepEnabled(): undefined
-    SetEnabledRecursive(enable: boolean): undefined
-    SetEditable(enable: boolean): undefined
-    SetFocus(enable: boolean): undefined
-    SetSelected(enable: boolean): undefined
-    SetVisible(enable: boolean): undefined
-    SetFocusMode(mode: FocusMode): undefined
-    SetDragDropMode(mode: DragAndDropMode): undefined
+    SetClipBorder(rect: IntRect): LuaMultiReturn<[undefined]>
+    SetColor(color: Color): LuaMultiReturn<[undefined]>
+    SetColor(corner: Corner, color: Color): LuaMultiReturn<[undefined]>
+    SetPriority(priority: number): LuaMultiReturn<[undefined]>
+    SetOpacity(opacity: number): LuaMultiReturn<[undefined]>
+    SetBringToFront(enable: boolean): LuaMultiReturn<[undefined]>
+    SetBringToBack(enable: boolean): LuaMultiReturn<[undefined]>
+    SetClipChildren(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSortChildren(enable: boolean): LuaMultiReturn<[undefined]>
+    SetUseDerivedOpacity(enable: boolean): LuaMultiReturn<[undefined]>
+    SetEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    SetDeepEnabled(enable: boolean): LuaMultiReturn<[undefined]>
+    ResetDeepEnabled(): LuaMultiReturn<[undefined]>
+    SetEnabledRecursive(enable: boolean): LuaMultiReturn<[undefined]>
+    SetEditable(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFocus(enable: boolean): LuaMultiReturn<[undefined]>
+    SetSelected(enable: boolean): LuaMultiReturn<[undefined]>
+    SetVisible(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFocusMode(mode: FocusMode): LuaMultiReturn<[undefined]>
+    SetDragDropMode(mode: DragAndDropMode): LuaMultiReturn<[undefined]>
     SetStyle(styleName: string, file?: XMLFile): boolean
     SetStyle(element: XMLElement): boolean
     SetStyleAuto(file?: XMLFile): boolean
-    SetDefaultStyle(style: XMLFile): undefined
-    SetLayout(mode: LayoutMode, spacing?: number, border?: IntRect): undefined
-    SetLayoutMode(mode: LayoutMode): undefined
-    SetLayoutSpacing(spacing: number): undefined
-    SetLayoutBorder(border: IntRect): undefined
-    SetLayoutFlexScale(scale: Vector2): undefined
-    SetIndent(indent: number): undefined
-    SetIndentSpacing(indentSpacing: number): undefined
-    UpdateLayout(): undefined
-    DisableLayoutUpdate(): undefined
-    EnableLayoutUpdate(): undefined
-    BringToFront(): undefined
-    AddChild(element: UIElement): undefined
-    InsertChild(index: number, element: UIElement): undefined
-    RemoveChild(element: UIElement, index?: number): undefined
-    RemoveChildAtIndex(index: number): undefined
-    RemoveAllChildren(): undefined
-    Remove(): undefined
+    SetDefaultStyle(style: XMLFile): LuaMultiReturn<[undefined]>
+    SetLayout(mode: LayoutMode, spacing?: number, border?: IntRect): LuaMultiReturn<[undefined]>
+    SetLayoutMode(mode: LayoutMode): LuaMultiReturn<[undefined]>
+    SetLayoutSpacing(spacing: number): LuaMultiReturn<[undefined]>
+    SetLayoutBorder(border: IntRect): LuaMultiReturn<[undefined]>
+    SetLayoutFlexScale(scale: Vector2): LuaMultiReturn<[undefined]>
+    SetIndent(indent: number): LuaMultiReturn<[undefined]>
+    SetIndentSpacing(indentSpacing: number): LuaMultiReturn<[undefined]>
+    UpdateLayout(): LuaMultiReturn<[undefined]>
+    DisableLayoutUpdate(): LuaMultiReturn<[undefined]>
+    EnableLayoutUpdate(): LuaMultiReturn<[undefined]>
+    BringToFront(): LuaMultiReturn<[undefined]>
+    AddChild(element: UIElement): LuaMultiReturn<[undefined]>
+    InsertChild(index: number, element: UIElement): LuaMultiReturn<[undefined]>
+    RemoveChild(element: UIElement, index?: number): LuaMultiReturn<[undefined]>
+    RemoveChildAtIndex(index: number): LuaMultiReturn<[undefined]>
+    RemoveAllChildren(): LuaMultiReturn<[undefined]>
+    Remove(): LuaMultiReturn<[undefined]>
     FindChild(element: UIElement): number
-    SetParent(parent: UIElement, index?: number): undefined
-    SetVar(key: StringHash | string, value: VariantInput): undefined
-    SetVar(key: string, value: VariantInput): undefined
-    SetInternal(enable: boolean): undefined
-    SetTraversalMode(traversalMode: TraversalMode): undefined
-    SetElementEventSender(flag: boolean): undefined
-    AddTag(tag: string): undefined
-    AddTags(tags: string, separator: string): undefined
+    SetParent(parent: UIElement, index?: number): LuaMultiReturn<[undefined]>
+    SetVar(key: StringHash | string, value: VariantInput): LuaMultiReturn<[undefined]>
+    SetVar(key: string, value: VariantInput): LuaMultiReturn<[undefined]>
+    SetInternal(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTraversalMode(traversalMode: TraversalMode): LuaMultiReturn<[undefined]>
+    SetElementEventSender(flag: boolean): LuaMultiReturn<[undefined]>
+    AddTag(tag: string): LuaMultiReturn<[undefined]>
+    AddTags(tags: string, separator: string): LuaMultiReturn<[undefined]>
     RemoveTag(tag: string): boolean
-    RemoveAllTags(): undefined
+    RemoveAllTags(): LuaMultiReturn<[undefined]>
     GetName(): string
     GetPosition(): IntVector2
     GetSize(): IntVector2
@@ -517,12 +520,12 @@ declare module 'maker/internal' {
     IsInside(position: IntVector2, isScreen: boolean): boolean
     IsInsideCombined(position: IntVector2, isScreen: boolean): boolean
     GetCombinedScreenRect(): IntRect
-    SortChildren(): undefined
+    SortChildren(): LuaMultiReturn<[undefined]>
     GetIndent(): number
     GetIndentSpacing(): number
     GetIndentWidth(): number
-    SetChildOffset(offset: IntVector2): undefined
-    SetHovering(enable: boolean): undefined
+    SetChildOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetHovering(enable: boolean): LuaMultiReturn<[undefined]>
     GetTraversalMode(): TraversalMode
     IsElementEventSender(): boolean
     GetElementEventSender(): UIElement

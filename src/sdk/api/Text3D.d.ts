@@ -104,26 +104,29 @@ declare module 'maker/internal' {
     SetFont(fontName: string, size?: number): boolean
     SetFont(font: Font, size?: number): boolean
     SetFontSize(size: number): boolean
-    SetMaterial(material: Material): undefined
-    SetText(text: string): undefined
-    SetAlignment(hAlign: HorizontalAlignment, vAlign: VerticalAlignment): undefined
-    SetHorizontalAlignment(align: HorizontalAlignment): undefined
-    SetVerticalAlignment(align: VerticalAlignment): undefined
-    SetTextAlignment(align: HorizontalAlignment): undefined
-    SetRowSpacing(spacing: number): undefined
-    SetWordwrap(enable: boolean): undefined
-    SetTextEffect(textEffect: TextEffect): undefined
-    SetEffectShadowOffset(offset: IntVector2): undefined
-    SetEffectStrokeThickness(thickness: number): undefined
-    SetEffectRoundStroke(roundStroke: boolean): undefined
-    SetEffectColor(effectColor: Color): undefined
-    SetEffectDepthBias(bias: number): undefined
-    SetWidth(width: number): undefined
-    SetColor(color: Color): undefined
-    SetColor(corner: Corner, color: Color): undefined
-    SetOpacity(opacity: number): undefined
-    SetFixedScreenSize(enable: boolean): undefined
-    SetFaceCameraMode(mode: FaceCameraMode): undefined
+    SetMaterial(material: Material): LuaMultiReturn<[undefined]>
+    SetText(text: string): LuaMultiReturn<[undefined]>
+    SetAlignment(
+      hAlign: HorizontalAlignment,
+      vAlign: VerticalAlignment,
+    ): LuaMultiReturn<[undefined]>
+    SetHorizontalAlignment(align: HorizontalAlignment): LuaMultiReturn<[undefined]>
+    SetVerticalAlignment(align: VerticalAlignment): LuaMultiReturn<[undefined]>
+    SetTextAlignment(align: HorizontalAlignment): LuaMultiReturn<[undefined]>
+    SetRowSpacing(spacing: number): LuaMultiReturn<[undefined]>
+    SetWordwrap(enable: boolean): LuaMultiReturn<[undefined]>
+    SetTextEffect(textEffect: TextEffect): LuaMultiReturn<[undefined]>
+    SetEffectShadowOffset(offset: IntVector2): LuaMultiReturn<[undefined]>
+    SetEffectStrokeThickness(thickness: number): LuaMultiReturn<[undefined]>
+    SetEffectRoundStroke(roundStroke: boolean): LuaMultiReturn<[undefined]>
+    SetEffectColor(effectColor: Color): LuaMultiReturn<[undefined]>
+    SetEffectDepthBias(bias: number): LuaMultiReturn<[undefined]>
+    SetWidth(width: number): LuaMultiReturn<[undefined]>
+    SetColor(color: Color): LuaMultiReturn<[undefined]>
+    SetColor(corner: Corner, color: Color): LuaMultiReturn<[undefined]>
+    SetOpacity(opacity: number): LuaMultiReturn<[undefined]>
+    SetFixedScreenSize(enable: boolean): LuaMultiReturn<[undefined]>
+    SetFaceCameraMode(mode: FaceCameraMode): LuaMultiReturn<[undefined]>
     GetFont(): Font
     GetMaterial(): Material
     GetFontSize(): number

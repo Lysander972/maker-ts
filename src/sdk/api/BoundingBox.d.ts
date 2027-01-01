@@ -7,23 +7,23 @@ declare module 'maker/internal' {
     center: Vector3
     size: Vector3
     halfSize: Vector3
-    Define(box: BoundingBox): undefined
-    Define(rect: Rect): undefined
-    Define(min: Vector3, max: Vector3): undefined
-    Define(min: number, max: number): undefined
-    Define(point: Vector3): undefined
-    Define(frustum: Frustum): undefined
-    Define(poly: Polyhedron): undefined
-    Define(sphere: Sphere): undefined
-    Merge(point: Vector3): undefined
-    Merge(box: BoundingBox): undefined
-    Merge(frustum: Frustum): undefined
-    Merge(poly: Polyhedron): undefined
-    Merge(sphere: Sphere): undefined
-    Clip(box: BoundingBox): undefined
-    Transform(transform: Matrix3): undefined
-    Transform(transform: Matrix3x4): undefined
-    Clear(): undefined
+    Define(box: BoundingBox): LuaMultiReturn<[undefined]>
+    Define(rect: Rect): LuaMultiReturn<[undefined]>
+    Define(min: Vector3, max: Vector3): LuaMultiReturn<[undefined]>
+    Define(min: number, max: number): LuaMultiReturn<[undefined]>
+    Define(point: Vector3): LuaMultiReturn<[undefined]>
+    Define(frustum: Frustum): LuaMultiReturn<[undefined]>
+    Define(poly: Polyhedron): LuaMultiReturn<[undefined]>
+    Define(sphere: Sphere): LuaMultiReturn<[undefined]>
+    Merge(point: Vector3): LuaMultiReturn<[undefined]>
+    Merge(box: BoundingBox): LuaMultiReturn<[undefined]>
+    Merge(frustum: Frustum): LuaMultiReturn<[undefined]>
+    Merge(poly: Polyhedron): LuaMultiReturn<[undefined]>
+    Merge(sphere: Sphere): LuaMultiReturn<[undefined]>
+    Clip(box: BoundingBox): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix3): LuaMultiReturn<[undefined]>
+    Transform(transform: Matrix3x4): LuaMultiReturn<[undefined]>
+    Clear(): LuaMultiReturn<[undefined]>
     Defined(): boolean
     Center(): Vector3
     Size(): Vector3
