@@ -87,19 +87,19 @@ maker-ts 工具链需求基线
 
    TypeScriptToLuaCompiler 统一装配 LuaProject、I18nPlugin、UiTsxPlugin、LuaStack 和 LuaAnnotations。BuildCommand.validation 与磁盘构建共用编译结果和资源清单。CheckCommand 解析 ``--stages``，CheckService 将 ESLint 与 Prettier 阶段传递给 StyleInspection。
 
-.. source:: 游戏脚本支持 JSON.stringify
+.. source:: 游戏脚本的 JSON 编解码与 JavaScript 一致
    :id: req-json-stringify
    :status: approved
    :implements: req-standard-tstl
 
-   调查 TSTL 的 JSON.stringify 插件并在游戏脚本中支持该调用。没有适用的成熟依赖时，将转换合入已有主插件。JSON 对象的测试使用模糊测试，广泛覆盖输入组合和异常路径。
+   游戏脚本对相同输入执行 JSON.stringify 和 JSON.parse 时，Lua 与 JavaScript 的可观察行为一致，两个方向的往返也要一致。只为保持 JSON 语义保留必要的信息。先调查成熟依赖，缺失的转换合入已有主插件。用模糊测试覆盖输入组合和异常路径，验证行为。
 
 .. interpretation:: 沿用 TypeScript 标准库的调用方式
    :id: int-json-stringify
    :status: active
    :implements: req-json-stringify
 
-   游戏代码直接调用 JSON.stringify，传入值、替换函数或字段列表及缩进。同名局部对象保留自己的方法。对普通数据、空容器、空值、嵌套数据及可选参数生成可复现的组合，在 Maker Runtime 中与 Node 差分验证。
+   游戏代码直接调用 JSON.stringify 和 JSON.parse，包括替换函数、字段列表、缩进和还原函数。同名局部对象保留自己的方法。区分空数组、空对象、null 和缺省字段，按实际值处理长度与键顺序。类型注解、函数传递和展开不应改变结果。JSON 不负责恢复 TS 类型或校验业务字段。
 
 .. design:: 在 LuaProject 中接入 Maker JSON 编码
    :id: dsn-json-stringify
@@ -108,23 +108,23 @@ maker-ts 工具链需求基线
 
    TSTL 上游议题 #624 和当前内建转换均未提供 JSON.stringify。@gamely/tstl-json-gly 固定调用 Gly 的 std.json，tstl-json-lua 与 @inklesspen1rus/tstl-json 依赖独立 Lua 实现。复用 LuaProject 访问器、TSTL 参数转换和 JsonCodec 的 cjson 编码。按 TypeScript 标准库声明识别调用，在 Lua 表丢失数组、字段顺序和 null 信息前保留字面量结构。替换、缩进和循环引用处理集中在 JsonCodec。
 
-   使用 fast-check 生成多层对象、数组、边界标量和参数组合，按种子和序号定位输入。共用正式编译和运行入口，断言每个结果与 Node 输出一致，覆盖抛错和属性省略。
+   复用引擎 cjson 解析 JSON，补足 Lua 空表、nil 和无序键丢失的信息。按值记录容器元数据，避免依赖接口字段顺序或写入私有 JSON 字段。使用 fast-check 同时变化数据、声明方式和产生值的表达式，按种子和序号定位输入。共用正式编译和运行入口，分别比较编码、解析结果、双向往返、回调和异常。
 
    引擎 cjson 编码 1e21 会截为 9223372036854775807，编码 -1960464.2509765625 时末位变化。字符串及键名保留 cjson 编码。数值复用 Lua 5.4 的 string.format 和 tonumber 确定可往返的十进制精度，按 ECMAScript 的指数范围输出。
 
-.. implementation:: 转换标准库 JSON.stringify 调用
+.. implementation:: 转换标准库 JSON 调用
    :id: impl-json-stringify
    :status: active
    :implements: dsn-json-stringify
 
-   GameLibraries 提供运行所需的 SDK，LuaProject 将调用转到 JsonCodec 的内部入口，标量和键名由现有编码接口处理。
+   GameLibraries 提供运行所需的 SDK，LuaProject 将标准 JSON 调用转到 JsonCodec 的内部入口，复用现有标量和键名编解码。
 
-.. verification:: 比对游戏脚本与 Node 的 JSON 序列化
+.. verification:: 比对游戏脚本与 Node 的 JSON 编解码
    :id: ver-json-stringify
    :status: active
    :implements: impl-json-stringify, dsn-json-stringify
 
-   node:test 通过正式编译链在 Maker Runtime 执行生成的输入，对照 Node 的 JSON.stringify，覆盖可选参数、同名对象、求值次数与循环引用。失败时给出种子、序号、输入和差异。
+   node:test 通过正式编译链在 Maker Runtime 执行生成的输入，对照 Node 的 JSON.stringify 和 JSON.parse，覆盖具名存档、嵌套数组、空容器、双向往返、可选参数、同名对象、求值次数、非法输入与循环引用。失败时给出种子、序号、输入和差异。
 
 .. source:: 游戏模板提供 Lua 基础功能类型
    :id: req-lua-types
